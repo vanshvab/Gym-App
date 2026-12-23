@@ -59,7 +59,6 @@ function accAiCount(){return AI_FEATS.filter(accFeatOn).length+(accBfOn()?1:0)}
 /* What a feature's switch shows. Reading programs with AI is asked before its first use and
    shares its record with Settings › Private (data/ai-feat.js): unanswered, both show it off. */
 function accFeatOn(k){if(k!=='import')return aiFeatOn(k);const r=aiFeatRec(k);return!!(r&&r.on)}
-function accFeatV(k){return k==='import'&&!aiFeatRec(k)?t('access.v.undecided'):accOnOff(accFeatOn(k))}
 /* Questions still waiting for an answer: the account's two consents and who sees your workouts. */
 function accWaiting(){
   if(!signedIn())return 0;
@@ -86,8 +85,7 @@ function viewAccess(){
     data.push(switchRow(t('consent.row.cycle'),consentOk('cycle'),'consentCycleS',{sub:t('consent.row.cycleSub')}));
   data.push(stRow({ic:'crew',label:t('access.research'),value:accOnOff(researchOn()),onclick:"go('accDet',{k:'research'})"}));
   g.push(stGroup(t('access.g.data'),data,t('access.f.data')));
-  g.push(stGroup(t('access.g.ai'),[stRow({ic:'flash',label:t('access.ai'),
-    value:s&&accAllOff()?t('access.v.off'):t('access.v.ofN',{n:accAiCount(),all:AI_FEATS.length+1}),onclick:"go('accAi')"})]));
+  g.push(stGroup(t('access.g.ai'),[accAiSettingsRow()]));
   if(s){
     const fr=[];
     if(typeof visOf==='function')fr.push(stRow({ic:'person',label:t('access.vis'),
@@ -112,6 +110,47 @@ function viewAccess(){
   return uiScreen({title:t('access.title'),body:stPage(g)});
 }
 
+/* One feature: its name opens what it sends and to whom, the switch beside it answers here and now
+   (Ivan, 23 Dec: «свічі на кожну фічу»). With everything off, or a feature the person may not have, the
+   switch is shown and held; the name still opens the explanation. */
+function accAiRow(k,ic,label,on,held){
+  return'<div class="k-row acc-ai" data-feat="'+k+'"><button type="button" class="acc-aib" onclick="go(\'accDet\',{k:\''+k+'\'})">'+stTile(ic)+
+    '<span class="k-main"><span class="k-label">'+esc(label)+'</span></span></button>'+
+    '<button type="button" class="acc-ais" role="switch" aria-checked="'+(!!on)+'" aria-label="'+esc(label)+'"'+(held?' disabled':'')+' onclick="accAiFlip(\''+k+'\','+(!on)+')"><i class="sw" aria-hidden="true"></i></button></div>';
+}
+/* Two of them have a consent of their own that explains what is sent, so a switch in a list never gives it unread:
+   reading programs asks with its own sheet, the body-photo estimate opens its page. Turning off is always one tap. */
+function accAiFlip(k,on){
+  if(k==='bodyfat'){if(on)go('accDet',{k:'bodyfat'});else bfaiOff();return}
+  if(k==='import'&&on){piConsent(accAiImportOn);return}
+  aiFeatSet(k,on);render();
+}
+function accAiImportOn(){aiFeatSet('import',true);render()}
+/* Turning everything off asks once (Ivan, 23 Dec: «застереження та рекомендації, де варто лишити… і потім вимкнути
+   усюди і лишити рекомендовані»). Recommended are the three whose work is done by hand without AI: reading a program or
+   a file, a label, a supplement's name. The rest have the app's own rules behind them. */
+const ACC_AI_KEEP=['import','label','supp'];
+function accAiOffSheet(){
+  sheet('<h3>'+esc(t('access.off.q'))+'</h3>'+uiStack('<p class="sm">'+esc(t('access.off.what'))+'</p>',
+    uiList(ACC_AI_KEEP.map(k=>uiRow({raw:true,cls:'wk-wrap',pic:stTile(ACC_TXT[k].ic),label:esc(t(ACC_TXT[k].title)),sub:esc(t({import:'access.off.import',label:'access.off.label',supp:'access.off.supp'}[k]))})),t('access.off.keepT')),
+    '<p class="sm muted">'+esc(t('access.off.rest'))+'</p>',
+    uiBtn(t('access.off.keep'),'accAiKeep()','',' id="aikeep"'),uiBtn(t('access.off.all'),'accAiOffAll()','',' id="aioff"')));
+}
+function accAiOffAll(){closeSheet();accConsent('ai',false)}
+/* Only the three stay on, each a decision of its own; the account's consent stays given. Reading programs, when it was
+   never allowed, is asked for in the same sheet by its own question. */
+async function accAiKeep(){
+  if(accBfOn())bfaiOff();
+  const ask=!accFeatOn('import');
+  const done=Promise.all(AI_FEATS.filter(k=>k!=='import').map(k=>aiFeatSet(k,ACC_AI_KEEP.indexOf(k)>=0)));
+  if(ask)piConsent(accAiImportOn);else closeSheet();
+  render();await done;if(!ask)toast(t('consent.saved'),{kind:'ok'});
+}
+/* The row in Settings: AI has a place of its own there, as well as under Access and privacy. */
+function accAiSettingsRow(){
+  return stRow({ic:'flash',label:t('access.ai'),value:signedIn()&&accAllOff()?t('access.v.off'):t('access.v.ofN',{n:accAiCount(),all:AI_FEATS.length+1}),onclick:"go('accAi')",attr:'id="p_ai"'});
+}
+
 function viewAccAi(){
   const s=signedIn(), off=s&&accAllOff(), g=[];
   if(s){
@@ -120,10 +159,10 @@ function viewAccAi(){
   }
   ACC_AI.forEach(function(gr){
     g.push(stGroup(t(gr[0]),gr[1].map(function(f){
-      return stRow({ic:ACC_TXT[f].ic,label:t(ACC_TXT[f].title),value:off?t('access.v.off'):accFeatV(f),onclick:"go('accDet',{k:'"+f+"'})"});
+      return accAiRow(f,ACC_TXT[f].ic,t(ACC_TXT[f].title),!off&&accFeatOn(f),off);
     }),'',off?'st-dim':''));
   });
-  g.push(stGroup(t('access.g.body'),[stRow({ic:'poseFront',label:t('access.f.bodyfat'),value:off?t('access.v.off'):accOnOff(accBfOn()),onclick:"go('accDet',{k:'bodyfat'})"})],
+  g.push(stGroup(t('access.g.body'),[accAiRow('bodyfat','poseFront',t('access.f.bodyfat'),!off&&accBfOn(),off||(!!accDef('bodyfat').why&&!accBfOn()))],
     t('access.f.body'),off?'st-dim':''));
   return uiScreen({title:t('access.g.ai'),body:stPage(g)});
 }
@@ -178,7 +217,7 @@ async function accConsent(kind,on){
   }catch(e){toast(t('consent.fail'),{kind:'warn'})}
   render();
 }
-function accAiAllS(v){accConsent('ai',v==='1')}
+function accAiAllS(v){if(v==='1')accConsent('ai',true);else accAiOffSheet()}
 function accSyncS(v){
   if(v==='1'){accConsent('sync',true);return}
   /* Off deletes the account's copy: asked first, said plainly (as Settings › Private asks). */

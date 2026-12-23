@@ -142,6 +142,7 @@ const SHEETS=[
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
   ['zones: what a threshold is', 'thrInfo'],
+  ['AI: off everywhere', 'accAiOffSheet'],
   ['curve: what the power curve is', 'curveInfo'],
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
