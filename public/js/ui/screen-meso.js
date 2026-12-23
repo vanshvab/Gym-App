@@ -46,6 +46,8 @@ function planState(from){
     days:from?from.days.map(d=>({name:dayBare(d.name),slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
   /* What the days were taken from, by name, for the line under the title. */
   P.src=from&&from.src?from.src:null;
+  /* Whose work the days are (domain/program-share.js): said by what they came from, else made here. */
+  P.orig=from&&from.orig!==undefined?from.orig:from&&from.tpl?'':'own';
   /* The folder the plan lands in when it is started: one that exists (dir),
      or one by name, made if it is not there yet (dirName). */
   P.dir=from&&from.dir?from.dir:planDirNow();P.dirName=from&&from.dirName?from.dirName:'';

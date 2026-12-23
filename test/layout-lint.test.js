@@ -81,7 +81,7 @@ const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartb
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
-const {SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
+const {SHR_SCREENS,SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 /* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
@@ -240,6 +240,7 @@ const SCREENS=[
   {id:'plans',     go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}]"},
   {id:'planFolder',go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
+  ...SHR_SCREENS.map(([id,go])=>({id:id.replace(' ','-'),go})),   // a program that was sent (ui/program-send.js)
   {id:'planLook',  go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
   {id:'finish fb', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}]"},
   {id:'finish fb skipped', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};(ST.draft.fin=ST.draft.fin||{}).fbSkip=true;NAV=[{screen:'finish',params:{}}]"},

@@ -1787,6 +1787,13 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .clb{position:relative;display:flex;flex-direction:column;gap:var(--sp-1);max-width:100%;padding:8px 13px;border-radius:var(--r-sm);
   font-size:15px;line-height:1.35;white-space:pre-wrap;word-break:break-word;touch-action:pan-y;transition:transform .18s}
 .clb.sw{transition:none}
+/* a program or a folder sent in the thread (ui/program-send.js shareCard): the list row stands for the bubble */
+#thread .clb.shr{padding:0;background:none;box-shadow:none;color:var(--fg);width:290px;white-space:normal}
+#thread .clb.shr::before,#thread .clb.shr::after{display:none}
+.cl-bubs:has(.shr){max-width:84%}
+.sharecard{display:grid;gap:var(--sp-2)}
+.sharebtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--sp-2)}
+.sharebtns .k-btn{padding-inline:var(--sp-2);white-space:nowrap}
 /* reactions (ui/crew-look.js): the badge on the corner, the bar over a held message, who reacted */
 .clb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .clb.rx{margin-top:22px}
@@ -6517,6 +6524,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/prio.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
+<script src="js/data/strings/progshare.js"></script>
 <script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/recap.js"></script>
@@ -6556,6 +6564,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/meso.js"></script>
 <script src="js/domain/plan-list.js"></script>
 <script src="js/domain/plan-folders.js"></script>
+<script src="js/domain/program-share.js"></script>
 <script src="js/domain/week-flow.js"></script>
 <script src="js/domain/plan-status.js"></script>
 <script src="js/domain/ex-progress.js"></script>
@@ -6686,6 +6695,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/body-photocheck.js"></script>
 <script src="js/data/ex-match.js"></script>
 <script src="js/data/new-exercise.js"></script>
+<script src="js/data/program-take.js"></script>
 <script src="js/data/garmin-link.js"></script>
 <script src="js/data/workout-import.js"></script>
 <script src="js/data/program-import.js"></script>
@@ -6729,6 +6739,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-onboard-new.js"></script>
 <script src="js/ui/screen-onboard-start.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
+<script src="js/ui/program-send.js"></script>
 <script src="js/ui/plan-switch.js"></script>
 <script src="js/ui/plan-drag.js"></script>
 <script src="js/ui/plan-peak-screen.js"></script>

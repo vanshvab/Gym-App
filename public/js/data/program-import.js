@@ -662,7 +662,7 @@ function draftToPlan(dr){
   /* A Hevy folder is a program here (its routines are the days), so it keeps
      the folder's name and lands in a folder of its own kind, "Hevy", beside
      whatever else came from there (ui/screen-onboard.js, runStartNow). */
-  const base={name:dr.name||'',kind:'custom',src:'import',dirName:dr.from==='hevy'?'Hevy':''};
+  const base={name:dr.name||'',kind:'custom',src:'import',orig:dr.from==='hevy'?'hevy':'file',dirName:dr.from==='hevy'?'Hevy':''};
   if(!draftWeeks(dr))return Object.assign(base,{days:dr.days.map(d=>({name:d.name,
     slots:draftSsPairs(d.items.filter(it=>it.on&&it.exId&&it.how!=='similar').map(draftSlot))})).filter(d=>d.slots.length)});
   const prog=draftProgram(dr), shape=PROGF.compat(prog);

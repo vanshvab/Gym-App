@@ -152,6 +152,7 @@ function newMeso(o){
         rest:s.rest>0?s.rest:null,              /* null: the rest in Settings, read live (restFor) */
         ws:wk?Array.from({length:weeks},(_,i)=>clamp(Math.round(wk[Math.min(i,wk.length-1)])||n,1,SLOT_MAX)):Array(weeks).fill(n),
         dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
+      if(wk){sl.wk=wk.slice();if(s.dlw>0)sl.dlw=sl.dl}   /* what the author wrote, kept beside what the block became: a program sent on carries it (program-share.js) */
       if(s.ss)sl.ss=s.ss;
       if(s.pa)sl.pa=1;                        /* added for a priority muscle (plan-prio.js) */
       /* a starting weight the person brought with the program (Hevy) */
@@ -164,6 +165,7 @@ function newMeso(o){
       return sl;
     })}))};
   if(plain)m.plain=true;
+  if(o.orig)m.orig=o.orig;                    /* whose work it is: domain/program-share.js */
   /* The priority muscles these days were built for (plan-prio.js): the same answer, on the new plan. */
   if(o.prio&&Array.isArray(o.prio.v)&&o.prio.at>0){
     m.prio={v:o.prio.v.slice(),at:o.prio.at,was:Object.assign({},o.prio.was),w:1};
@@ -1231,7 +1233,7 @@ function repeatMeso(m){
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
   const next=newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
-    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain});
+    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain,orig:m.orig});
   if(!prioGrow(next).length)applyLearnedStarts(next);
   return next;
 }
@@ -1308,7 +1310,7 @@ function startPlan(o){
   const m=newMeso({name:String(o.name||'').trim(),days,plain,
     weeks:o.weeks||rampForecast(days).weeks,
     startRIR:plain?null:o.startRIR,endRIR:plain?null:o.endRIR,
-    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus,prio:o.prio});
+    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus,prio:o.prio,orig:o.orig});
   /* o.idle — saved for later: the plan is made and stands in the list, and
      whatever is on stays on. */
   /* A starting volume the lifter's own blocks showed and the lifter accepted
