@@ -293,7 +293,7 @@ const CONTROLS=[
   {name:'a dish saved from two foods, 750 g cooked in 3 servings',
    do:"const r=FOOD_BASE.find(x=>x.base==='rice-w-r'),c=FOOD_BASE.find(x=>x.base==='chk-raw');NAV=[];openRecipe();"+
       "RC.items=[{name:r.en,g:150,per:r.per},{name:c.en,g:300,per:c.per}];RC.name='Rice bowl';RC.w='750';RC.s='3';render();rcSave()",
-   read:"JSON.stringify(dishList().filter(d=>!d.drink).map(d=>[d.name,d.cook.w,d.cook.s,typeof d.id]))"},
+   read:"JSON.stringify(dishList().filter(d=>!d.drink&&!d.rcp).map(d=>[d.name,d.cook.w,d.cook.s,typeof d.id]))"},
 
   {name:'a drink of one\'s own: an espresso and 200 g of orange juice, with its caffeine',
    do:"const e=FOOD_BASE.find(x=>x.base==='orange-j');NAV=[];openDrink();RC.items=[{name:'Espresso',g:30,per:{kcal:9,p:0.1,c:1.7,f:0.2}},rcItem(e,200)];RC.name='Bumblebee';render();rcSave()",
@@ -616,6 +616,10 @@ const CONTROLS=[
    do:"ST.food.recent=[Object.assign(foodCore(baseById('yog-lf')),{g:150}),Object.assign(foodCore(baseById('raspb')),{g:50})];NAV=[];TAB='food';rcpOpen('yogurt-berries');rcpSwapSheet('gy-0');document.querySelector('#scrim [onclick^=\"rcpTake\"]').click();rcpSwapSheet('strawb');document.querySelector('#scrim [onclick^=\"rcpTake\"]').click();rcpSwapSheet('strawb');document.querySelector('#scrim [onclick*=\",null\"]').click()",
    read:"({own:(recipeSwap('yogurt-berries','gy-0')||{}).base,back:recipeSwap('yogurt-berries','strawb'),kept:ST.food.rswap['yogurt-berries/strawb'].f,at:ST.food.rswap['yogurt-berries/strawb'].at>0})",
    also:x=>is(x,{own:'yog-lf',back:null,kept:null,at:true},'taken back is a value with its time')},
+  {name:'A recipe of ours made one\'s own: grams on the pad, one ingredient out, saved to my recipes',
+   do:"NAV=[];TAB='food';rcpOpen('yogurt-berries');document.getElementById('rcp_make').click();const g=document.getElementById('rcpo_g0');g.value='300';g.dispatchEvent(new Event('input',{bubbles:true}));document.querySelectorAll('.rcp-del')[2].click();document.querySelector('#view .k-bar [data-save]').click()",
+   read:"dishList().filter(d=>d.rcp).map(d=>[d.rcp,d.parts.map(x=>[x.of,x.g])])",
+   also:x=>is(x,[['yogurt-berries',[['gy-0',300],['strawb',100]]]],'the origin and the parts are kept')},
   {name:'Analytics on Run, tapped on its switch',
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",

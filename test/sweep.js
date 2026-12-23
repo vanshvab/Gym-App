@@ -322,6 +322,8 @@ const UK_KNOWN_SET=new Set([].concat.apply([],Object.keys(UK_KNOWN).map(k=>UK_KN
    go LAST in any list that draws them: after them the setting stays on. A mode is
    put in the view state as its switch would put it. */
 const nd=(go)=>"ST.settings.newDesign=true;"+go;
+/* a recipe of ours made one's own: chicken instead of the beef, a carrot added */
+const ndOwnRcp="ST.food.rswap={};ST.food.custom=ST.food.custom.filter(function(d){return!d.rcp});TAB='food';NAV=[{screen:'rcp',params:{id:'chili',n:1}}];rcpMake('chili');rcpOwnPut(0,baseById('chk-raw'));RC.items=RC.items.concat(rcpPart(baseById('carrot'),80));rcpOwnKeep();";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
 const CYCLE_STARTS=['2025-07-17','2025-08-25','2025-10-12','2025-11-18','2026-01-01','2026-02-09','2026-03-13',
   '2026-04-16','2026-05-19','2026-07-19','2026-09-07','2026-10-14','2026-11-22'];
@@ -345,7 +347,11 @@ const ND_SCREENS=[
   /* a recipe of the catalogue (ui/screen-recipes.js), for one and for two; the catalogue with one meal chosen, then nothing found */
   ['nd-recipe',        nd("NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
   ['nd-recipe-two',    nd("NAV=[{screen:'rcp',params:{id:'chili',n:2}}]")],
-  ['nd-recipe-own',    nd("ST.food.rswap={'yogurt-berries/gy-0':{at:1,f:foodCore(baseById('yog-lf'))}};NAV=[{screen:'rcp',params:{id:'yogurt-berries',n:1}}]")],
+  ['nd-recipe-own',    nd("ST.food.rswap={'chicken-rice-broccoli/chk-raw':{at:1,f:foodCore(baseById('beef90-r'))}};NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
+  ['nd-recipe-mine',   nd(ndOwnRcp+"render()")],
+  ['nd-recipe-kept',   nd(ndOwnRcp+"rcpOwnSave()")],
+  ['nd-recipes-mine',  nd(ndOwnRcp+"rcpOwnSave();"+ndMode('food.scope','recipes')+"NAV=[];TAB='food'")],
+  ['nd-recipes-mine0', nd("ST.food.custom=ST.food.custom.filter(function(d){return!d.rcp});NAV=[];TAB='food'")],
   ['nd-recipes-meal',  nd(ndMode('food.scope','recipes')+ndMode('rcp.meal','dinner')+ndMode('rcp.level','balanced')+"NAV=[];TAB='food'")],
   ['nd-recipes-none',  nd(ndMode('food.scope','recipes')+ndMode('rcp.meal','')+ndMode('rcp.level','')+"viewSet('rcp.fav',1);NAV=[];TAB='food'")],
   ['nd-recipes-reset', nd("viewSet('rcp.fav',0);NAV=[];TAB='food'")],
