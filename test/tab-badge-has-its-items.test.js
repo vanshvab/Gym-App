@@ -70,7 +70,7 @@ const READ=function(a){
 };
 
 const CASES=[
-  {name:'the measurement check-in alone',signed:false,ms:1,req:0,msg:0,inv:0,want:{health:1,me:0},me:[],icon:1},
+  {name:'the measurement check-in alone',signed:true,alone:true,ms:1,req:0,msg:0,inv:0,want:{health:1,me:0},me:[],icon:1},
   {name:'friend requests',signed:true,ms:0,req:2,msg:0,inv:0,want:{health:0,me:2},me:['friends'],icon:2},
   {name:'new messages',signed:true,ms:0,req:0,msg:3,inv:0,want:{health:0,me:3},me:['chats'],icon:3},
   {name:'workout invites',signed:true,ms:0,req:0,msg:0,inv:1,want:{health:0,me:1},me:['invites'],icon:1},
@@ -79,7 +79,7 @@ const CASES=[
      through the real engine: the app proposes one step down for chest, and waits for a yes */
   /* how many limits it proposes is test/learn.test.js's business (chest's ceiling, and here its start too);
      what is held here is that More's badge and its row carry that number, whatever it is */
-  {name:'a limit the app learned, waiting for a yes',signed:false,ms:0,req:0,msg:0,inv:0,learn:true,seed:'none',want:{health:0,me:'learn'},me:['learn'],icon:'learn'},
+  {name:'a limit the app learned, waiting for a yes',signed:true,ms:0,req:0,msg:0,inv:0,learn:true,seed:'none',want:{health:0,me:'learn'},me:['learn'],icon:'learn'},
   {name:'nothing waiting',signed:true,ms:0,req:0,msg:0,inv:0,want:{health:0,me:0},me:[],icon:0}
 ];
 
@@ -115,7 +115,7 @@ const CASES=[
       });
       /* What Ivan saw, then the two ways it goes out. */
       let after=null;
-      if(c.ms&&!c.signed)after=await p.page.evaluate(function(){
+      if(c.alone)after=await p.page.evaluate(function(){
         const n=function(tab){const b=document.querySelector('nav.tabbar [data-tab="'+tab+'"] .badge');return b?+b.textContent.trim():0};
         closeSheet&&closeSheet();TAB='health';NAV=[];
         ST.settings.msRemind=false;save();render();const off=[n('health'),n('me')];

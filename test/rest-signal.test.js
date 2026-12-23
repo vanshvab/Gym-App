@@ -10,7 +10,7 @@ let pass=0,fail=0;const ok=(n,c,m)=>{if(c){pass++;console.log('PASS '+n)}else{fa
     await p.addInitScript(()=>{window.__perm='default';window.__ask='granted';
       window.Notification=function(){};Object.defineProperty(Notification,'permission',{get:()=>window.__perm});Notification.requestPermission=async()=>window.__perm=window.__ask});
     await p.route('**/api/**',r=>{if(down)return r.abort();sent.push(r.request().method()+' '+new URL(r.request().url()).pathname);return r.fulfill({json:{}})})}}),p=a.page;
-  await p.evaluate(()=>{const m=ST.mesos.find(x=>x.active);startDay(m.id,0,mesoWeek(m));if(SHEET)closeSheet();window.pushSubscribe=async()=>{};window.__acc=JSON.parse(JSON.stringify(ST.cloud||null))});
+  await p.evaluate(()=>{const m=ST.mesos.find(x=>x.active);startDay(m.id,0,mesoWeek(m));if(SHEET)closeSheet();window.pushSubscribe=async()=>{};CL().token='';CL().user=null;window.__acc=JSON.parse(JSON.stringify(ST.cloud||null))});   // a session that ended while the workout runs
   await p.waitForTimeout(500);
   const row=()=>p.evaluate(()=>{const r=document.querySelector('#scrim .rsignal');return r&&{v:r.querySelector('.k-value').textContent,s:r.querySelector('.k-sub').textContent,b:r.tagName==='BUTTON',cut:['.k-sub','.k-label'].some(c=>r.querySelector(c).scrollWidth>r.querySelector(c).clientWidth+1)}});
   const open=async()=>{await p.evaluate(()=>{if(SHEET)closeSheet()});await p.waitForTimeout(450);await p.evaluate(()=>editRest(0));await p.waitForTimeout(350);return row()};

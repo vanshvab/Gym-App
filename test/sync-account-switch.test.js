@@ -183,7 +183,7 @@ async function run(lang){
   await p.close();
 
   /* ---- a new phone, nobody signed in: a workout, then Carl, then Anna ---- */
-  const q=await boot({lang,seed:'none'});
+  const q=await boot({lang,seed:'none',session:false});
   await wire(q.page,W,{down:null});
   await q.page.evaluate(s=>{ST.sessions.unshift(s);save()},Object.assign({},bobSess,{id:'anon-1',date:'2026-12-18'}));
   await q.page.evaluate(()=>{setPrivDay('2026-12-18',{note:'before any account'})});

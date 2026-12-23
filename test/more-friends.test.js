@@ -183,9 +183,10 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     ok(!(await pg.evaluate(() => !!document.querySelector('.toast'))), 'an error was shown');
     down = false;
   });
-  await t('signed out: the card leads to sign in and invites nobody', async () => {
+  await t('signed out: the sign-in screen stands there, no friends card and nobody to invite', async () => {
     await more(null);
-    is(await pg.evaluate(() => [document.querySelector('.frcard .frhead').getAttribute('onclick'), document.querySelectorAll('[onclick="clInviteSheet()"]').length]), ['authSheet()', 0]);
+    is(await pg.evaluate(() => [!!document.querySelector('.signin #au_mail'), document.querySelectorAll('.frcard').length, document.querySelectorAll('[onclick="clInviteSheet()"]').length]), [true, 0, 0]);
+    await more(me);
   });
   await t('three tiles stand in one row of equal width, on the narrowest phone too', async () => {
     for (const w of [375, 390, 430]) {
