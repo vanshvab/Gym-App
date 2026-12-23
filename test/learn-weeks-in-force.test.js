@@ -86,6 +86,8 @@ t('a lifter whose blocks run 6 weeks is offered one week down from 6, "6 → 5",
 t('the latest block of the goal group decides, and an accepted length still outranks it',()=>{
   const {api:B}=boot();
   cutShort(B,6,'Old',-120);
+  /* Trained on between the two, so the second does not begin after time off (test/after-break.test.js). */
+  for(let d=-112;d<-60;d+=7)B.ST.sessions.push({id:'mid'+d,date:B.addDays(B.today(),d),entries:[]});
   cutShort(B,4,'New',-60);
   is(B.learnWeeks().inForce,4,'the older block decided');
   B.ST.learn={on:true,dec:{'weeks:gain':{choice:'accept',v:5,n:1,from:6,at:1}}};

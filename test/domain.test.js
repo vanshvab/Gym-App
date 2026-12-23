@@ -2936,6 +2936,8 @@ t('only the lifts trained now are checked for a plateau, over the last weeks',()
     for(let k=0;k<5;k++)B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-400-k*7-i),entries:[{exId:e.id,sets:[S(50,10,2)]}]});
   });
   ok(!note(B,'Без прогресу')&&!note(B,'Сила падає'),'old history is history');
+  /* Between the two there were other workouts, so the block does not begin after time off (test/after-break.test.js). */
+  [51,58].forEach(d=>B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-d),entries:[]}));
   /* liftTrend (domain/training.js): the last 3 sessions against the 3
      before, six at least. The bench stands still for six sessions (weeks 2–7,
      a week apart); the row climbs 2.5 kg a week. Week 1 of the block is
@@ -2956,6 +2958,7 @@ t('only the lifts trained now are checked for a plateau, over the last weeks',()
   B.ST.sessions.shift();
   ok(!note(B,'Без прогресу'),'five sessions: not enough to call it');
   /* On a cut holding the weight on the bar is the plan working. */
+  B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-7),entries:[]});   // another workout that day: no time off before the next
   trainDay(B,m,6,0,{back:1,w:100});B.ST.profile.goal='cut';
   ok(!note(B,'Без прогресу'),'a cut: standing still is not a fault');
   /* …and falling is one on any goal: 100×10 down to 100×7 on the newest
