@@ -80,6 +80,21 @@ function cards(){
     }
     const nEx=W.DB.db.prepare("SELECT payload FROM workouts WHERE user_id=?").all(masha.id).map(r=>JSON.parse(r.payload).exercises.length)[0];
 
+    /* 0. Another question is on screen (the consents, right after signing in): the Feed's waits for it, and neither
+       takes the other's place. */
+    if(lang==='uk'){
+      await P.page.evaluate("CL().consent={sync:null,ai:null};consentAsk()");
+      await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
+      await P.page.waitForSelector('.fcard',{timeout:8000});await P.page.waitForTimeout(300);
+      const on=()=>P.value("(document.querySelector('#scrim .cnsheet')?'consent':document.querySelector('#vissh')?'feed':'none')");
+      const first=await on();
+      await P.page.evaluate("CL().consent={sync:{granted:true},ai:{granted:true}};closeSheet()");
+      await P.page.waitForSelector('#vissh',{timeout:8000});
+      await P.page.evaluate("CONSENTQ='sync';CL().consent={sync:null,ai:null};consentAsk()");await P.page.waitForTimeout(300);
+      const after=await on();
+      t('the Feed question waits for the consents, and the consents do not take its place',function(){is([first,after],['consent','feed'])});
+      await P.page.evaluate("CONSENTTRY=99;CL().consent={sync:{granted:true},ai:{granted:true}};closeSheet();VISASKED=false");
+    }
     /* 1. The first time the Feed opens: the question, once, Everyone chosen. */
     await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
     await P.page.waitForSelector('#vissh',{timeout:8000});
