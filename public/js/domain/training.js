@@ -296,13 +296,35 @@ function exTrend(exId,lim){
    compared), from, last}. Thresholds and windows are conventions; the
    repeatability that makes one rep the step is Grgic 2020 (≈ 4 % per test). */
 const LIFT_DAYS=56, LIFT_RECENT=42, LIFT_K=3, LIFT_MIN=2*LIFT_K, LIFT_STEP=0.025, LIFT_AGREE=8;  // @source S13
+/* ---------- back after time off ----------
+   A gap of BACK.GAP days or more with no workout at all, and for BACK.DAYS after the first one back the
+   strength is still returning (Ivan, 23 Dec: «Перші тренування після 10 і більше днів паузи не рахувати як
+   перевтому, застій чи втрату сили»). The sets of those days are kept and shown like any other; they are not
+   evidence of too much volume (meso.js, learn-obs.js), of a plateau or of lost strength (below), nor of
+   fatigue (deload-signal.js). */
+const BACK={GAP:10,DAYS:14};   // @source S281
+/* The first day of each return, between two dates. Both ends included; the order of the list is not trusted. */
+function backDates(from,to){
+  const ds={}; let prev='';
+  (Array.isArray(ST.sessions)?ST.sessions:[]).forEach(s=>{
+    if(!s||!s.date||s.date>to)return;
+    if(s.date>=from)ds[s.date]=1; else if(s.date>prev)prev=s.date;
+  });
+  const out=[], ms=d=>Date.parse(d+'T00:00:00Z');
+  Object.keys(ds).sort().forEach(d=>{if(prev&&Math.round((ms(d)-ms(prev))/864e5)>=BACK.GAP)out.push(d);prev=d});
+  return out;
+}
+/* Is this day one of the first after time off? */
+function afterBreak(date){return backDates(addDays(date,-BACK.DAYS),date).length>0}
 /* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
+   first days back after time off, no
    recovery entry, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
    how many such sessions a movement has when the rule says "too few". */
 function liftRowsAll(exId,asOf){
-  const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[];
+  const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[], back=backDates(addDays(since,-BACK.DAYS),to);
   ST.sessions.forEach(s=>{
     if(!s||!s.date||s.date<since||s.date>to)return;
+    if(back.some(b=>b<=s.date&&addDays(b,BACK.DAYS)>=s.date))return;
     const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
     if(mm&&(isDeload(mm,s.week)||(!mm.plain&&s.week===1)))return;
     const ens=(s.entries||[]).filter(e=>e.exId===exId&&!e.rec&&workSets(e).length); if(!ens.length)return;

@@ -127,7 +127,7 @@ function authForget(keepData){
   const was=typeof syncOwner==='function'?syncOwner():'';
   if(typeof privOwner==='function')privOwner('','give');
   ST.settings.avaSent='';
-  CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;CL().owner='';CL().ownerName='';save();
+  CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;CL().owner='';CL().ownerName='';CL().inv=null;save();
   if(was&&typeof photoGive==='function')photoGive(was);
 }
 /* What a nickname may be, in one place, so the screen and the check cannot

@@ -342,6 +342,67 @@ const BYNAME = {
   s_elliptical: ['elliptical','elliptical'],
   s_stair_climber: ['stairStepper','stairStepper'],
   s_running: ['run','run'],
+  /* 21 Dec the catalogue renamed Cable Kickback to Cable Triceps Kickback (same id), and the word match lost
+     Garmin's name for it: kept by hand, the pair it had. */
+  s_cable_kickback: ['tricepsExtension','cableKickback'],
+  /* T-GX 2 (11 Dec, ported 22 Dec): Garmin's name for movements already here that carried only a category */
+  s_dumbbell_external_rotation: ['shoulderStability','seatedDumbbellExternalRotation'],  // our card: seated, elbow on the knee
+  s_glute_kickback_on_floor: ['hipStability','quadrupedHipExtension'],  // our card: on all fours, the heel driven up and back
+  /* T-GX 2: the movements added for Garmin names, each its exact name in the FIT profile */
+  s_quarter_squat: ['squat','barbellQuarterSquat'],
+  s_heels_elevated_barbell_squat: ['squat','barbellSquatWithHeelsRaised'],
+  s_overhead_dumbbell_squat: ['squat','overheadDumbbellSquat'],
+  s_dumbbell_crossover_step_up: ['squat','crossoverDumbbellStepUp'],
+  s_front_foot_elevated_barbell_split_squat: ['lunge','elevatedFrontFootBarbellSplitSquat'],
+  s_overhead_dumbbell_split_squat: ['lunge','overheadDumbbellSplitSquat'],
+  s_sliding_lateral_lunge: ['lunge','slidingLateralLunge'],
+  s_overhead_dumbbell_reverse_lunge: ['lunge','overheadDumbbellReverseLunge'],
+  s_offset_dumbbell_lunge: ['lunge','offsetDumbbellLunge'],
+  s_single_leg_deadlift_to_row: ['deadlift','dumbbellSingleLegDeadliftToRow'],
+  s_single_arm_dumbbell_deadlift: ['deadlift','singleArmDeadlift'],
+  s_stiff_leg_deadlift_to_row: ['row','barbellStraightLegDeadliftToRow'],
+  s_single_leg_foot_elevated_glute_bridge: ['hipRaise','singleLegHipRaiseWithFootOnBench'],
+  s_stability_ball_glute_bridge: ['hipRaise','hipRaiseWithFeetOnSwissBall'],
+  s_band_glute_bridge: ['bandedExercises','gluteBridge'],
+  s_single_leg_donkey_calf_raise: ['calfRaise','singleLegDonkeyCalfRaise'],
+  s_single_leg_dumbbell_calf_raise: ['calfRaise','singleLegStandingDumbbellCalfRaise'],
+  s_single_leg_bent_knee_calf_raise: ['calfRaise','singleLegBentKneeCalfRaise'],
+  s_band_calf_raise: ['bandedExercises','calfRaises'],
+  s_single_leg_dumbbell_row: ['row','oneLeggedDumbbellRow'],
+  s_single_arm_inverted_row: ['row','singleArmInvertedRow'],
+  s_weighted_inverted_row: ['row','weightedInvertedRow'],
+  s_suspension_face_pull: ['suspension','facePull'],
+  s_hammer_curl_to_press: ['curl','hammerCurlToPress'],
+  s_close_grip_ez_bar_curl: ['curl','closeGripEzBarBicepsCurl'],
+  s_wide_grip_ez_bar_curl: ['curl','wideGripEzBarBicepsCurl'],
+  s_reverse_ez_bar_curl: ['curl','reverseEzBarCurl'],
+  s_side_lying_internal_rotation: ['shoulderStability','lyingInternalRotation'],
+  s_band_internal_rotation: ['shoulderStability','bandInternalRotation'],
+  s_single_arm_dumbbell_floor_press: ['benchPress','oneArmFloorPress'],
+  s_stability_ball_dumbbell_press: ['benchPress','swissBallDumbbellChestPress'],
+  s_stability_ball_dumbbell_fly: ['flye','swissBallDumbbellFlye'],
+  s_suspension_chest_press: ['suspension','chestPress'],
+  s_spiderman_push_up: ['pushUp','spidermanPushUp'],
+  s_hindu_push_up: ['pushUp','hinduPushUp'],
+  s_push_up_plus: ['pushUp','pushUpPlus'],
+  s_behind_the_back_smith_machine_shrug: ['shrug','behindTheBackSmithMachineShrug'],
+  s_band_upright_row: ['bandedExercises','uprightRow'],
+  s_band_triceps_kickback: ['bandedExercises','tricepKickback'],
+  s_double_crunch: ['crunch','doubleCrunch'],
+  s_mcgill_curl_up: ['crunch','mcgillCurlUp'],
+  s_weighted_hanging_leg_raise: ['legRaise','weightedHangingLegRaise'],
+  s_hanging_single_leg_raise: ['legRaise','hangingSingleLegRaise'],
+  s_plank_with_arm_raise: ['plank','plankWithArmRaise'],
+  s_ghd_sit_up: ['sitUp','ghdSitUps'],
+  s_bent_knee_v_up: ['sitUp','bentKneeVUp'],
+  s_overhead_carry: ['carry','overheadCarry'],
+  s_waiter_carry: ['carry','dumbbellWaiterCarry'],
+  s_barbell_lateral_step_up: ['squat','barbellLateralStepUp'],
+  s_dumbbell_clean: ['olympicLift','dumbbellClean'],
+  s_stability_ball_back_extension: ['hyperextension','swissBallBackExtension'],
+  s_band_leg_curl: ['bandedExercises','hamstringCurls'],
+  s_band_leg_extension: ['bandedExercises','legExtension'],
+  s_suspension_leg_curl: ['suspension','hamstringCurl'],
 };
 /* Read back only: more of Garmin's names for a movement that already has its one name above (a workout sent to
    the watch carries that one). "Weighted" is how the watch says a load was used on the same lift; Garmin's plain
@@ -366,6 +427,21 @@ const ALSO = {
   'lunge/weightedCurtsyLunge': 's_curtsy_lunge',
   'olympicLift/splitJerk': 's_split_jerk',
   'lateralRaise/barMuscleUp': 's_muscle_up',
+  /* T-GX 2 (11 Dec, ported 22 Dec): Garmin names that are one of ours under other words — only the grip, the
+     handle, the tempo, the arms or the lean differs (one movement = one entry, Ivan, 13 Dec) */
+  'squat/prisonerSquat': 's_bodyweight_squat',             // the hands behind the head
+  'row/ropeHandleCableRow': 's_seated_cable_row',          // a rope on the handle
+  'row/facePullWithExternalRotation': 's_face_pull',       // our face pull ends turned out
+  'row/towelGripInvertedRow': 's_inverted_row',            // towels for a grip
+  'pullUp/towelPullUp': 's_pull_up',                       // towels for a grip
+  'pullUp/30DegreeLatPulldown': 's_lat_pulldown',          // the lean back the card already allows
+  'pushUp/wallPushUp': 's_incline_push_up',                // the hands raised as high as they go
+  'legRaise/legLoweringDrill': 's_lying_leg_raise',        // the lowering half of the same raise
+  'plank/plankWithKneeToElbow': 's_spiderman',             // the knee to the elbow from a plank
+  'plank/straightArmPlank': 's_plank',                     // the plank on the hands, which the card allows
+  'sitUp/negativeSitUp': 's_sit_up',                       // a slow lowering
+  'sitUp/butterflySitUp': 's_sit_up',                      // the soles together
+  'squat/kettlebellSwingOverhead': 's_kettlebell_swing',   // the bell swung higher
 };
 /* Offered first, never chosen: the closest movement of ours for a Garmin name that is not quite any of them.
    The word match ranked these out of the three it offers. */

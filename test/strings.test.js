@@ -132,6 +132,7 @@ const FAMILIES={
     return c.IDS;}});
 FAMILIES['account.stay.']=()=>['title','lead','workouts','sets','days','or','quiet','quietSub','out','outSub','keep','go'];   // the page before deleting (ui/screen-erase.js)
 FAMILIES['account.gone.']=()=>['data','dataSub','people','peopleSub','me','meSub'];
+FAMILIES['bring.h.']=()=>[...fs.readFileSync('public/js/ui/screen-bring.js','utf8').matchAll(/\['(\w+)',\d+,\d+\]/g)].map(m=>m[1]);   // the poster of the day
 FAMILIES['recap.on.']=FAMILIES['mus.name.'];   // the muscle after "sets for …" (ui/screen-recap.js)
 /* Key families keyed by a catalogue id that cover only SOME ids: a movement's own technique and corrected
    name (domain/exercise-text.js), written range by range as the catalogue audit goes. A key must name a
@@ -142,6 +143,8 @@ const catIds=()=>{const c={console,Math,Object,Array,String,Number};vm.createCon
 const PARTIAL={};
 ['exd.desc.','exd.safe.','exd.s1.','exd.s2.','exd.s3.','exd.s4.','exd.s5.','exd.s6.','exd.m1.','exd.m2.','exd.m3.','exd.m4.','exn.name.','exn.find.','exn.drop.']
   .forEach(p=>{PARTIAL[p]=catIds});
+['t.','l.','s1.','s2.','s3.','s4.'].forEach(p=>{FAMILIES['ptip.'+p]=()=>{const c={Object,Array};vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT,'data/partner-tips.js'),'utf8')+';globalThis.IDS=[...new Set([].concat(...Object.values(PT_IDEAS)))]',c);return c.IDS}});
 /* Every source file except the string tables and the engine itself. */
 function sources(){
   const out=[];

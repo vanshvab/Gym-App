@@ -5,7 +5,7 @@
      - "+ Add" opens a full-screen page (search screen), never a sheet; an exact
        nickname finds the person with Add, a partial one finds nobody;
      - Add sends a real request (the friends rows say pending);
-     - the invite sheet shows the personal link and its QR code (an SVG drawn on
+     - Bring a friend shows the QR code of the personal link (an SVG drawn on
        the phone), and "New link" kills the old one on the server;
      - Masha opens Ivan's link (?inv=…), sees who invited her, says yes, and
        they are friends on the server — the link is then forgotten on her
@@ -57,10 +57,10 @@ async function wire(page,W){
     await A.page.click('#slive .cl-person .k-btn');await A.page.waitForTimeout(800);
     t(lang+': Add sends a real request',()=>{is(rel(ivan,olena),{status:'pending'})});
 
-    await A.page.evaluate(()=>clInviteSheet());
-    await A.page.waitForSelector('#scrim .cl-invsheet .cl-qr',{timeout:8000});
-    const inv=await A.value(`({link:(document.querySelector('#scrim .cl-link')||{}).textContent||'',qr:document.querySelectorAll('#scrim .cl-qr path').length,tok:CLINV.token})`);
-    t(lang+': the invite sheet shows the personal link and its QR code',()=>{ok(/\/\?inv=[0-9a-f]{32}$/.test(inv.link),'link '+inv.link);ok(inv.link.endsWith(inv.tok));is(inv.qr,1)});
+    await A.page.evaluate(()=>bringOpen());
+    await A.page.waitForSelector('#view .br-qr',{timeout:8000});
+    const inv=await A.value(`({link:clInvUrl(CLINV.token),qr:document.querySelectorAll('.br-qr path').length,tok:CLINV.token})`);
+    t(lang+': Bring a friend shows the QR code of the personal link',()=>{ok(/\/\?inv=[0-9a-f]{32}$/.test(inv.link),'link '+inv.link);ok(inv.link.endsWith(inv.tok));is(inv.qr,1)});
     await A.page.evaluate(()=>clInviteRevokeAsk());await A.page.waitForTimeout(100);
     await A.page.click('#scrim .cl-invsheet .k-btn.danger');
     await A.page.waitForFunction(t0=>CLINV&&CLINV.token&&CLINV.token!==t0,inv.tok,{timeout:8000});

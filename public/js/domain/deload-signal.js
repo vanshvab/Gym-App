@@ -49,7 +49,7 @@
 
 const DLS={LOOK:42, RECENT:14, REF:28, MIN_K:4, PRIOR:2,  // @source S03
   WEEK:7, BASE:28, NIGHTS:4, BASE_N:14, Z:0.5, SLEEP_OK:420, RHR_BEATS:2,
-  SELF_N:3, QUIET:14, BREAK:10};
+  SELF_N:3, QUIET:14};
 
 /* ---------- S: strength ---------- */
 /* A plan day's identity: the block and its day; for an imported session,
@@ -184,19 +184,15 @@ function dlsRecovery(date){
 }
 
 /* ---------- the rule ---------- */
-/* A deload week trained, or a break of 10 days or more, within 14 days. */
+/* A deload week trained, or a break of 10 days or more (training.js, BACK), within 14 days. */
 function dlsQuiet(date){
-  const from=addDays(date,-DLS.QUIET), ds={};
+  const from=addDays(date,-DLS.QUIET);
   let deload=false;
   (Array.isArray(ST.sessions)?ST.sessions:[]).forEach(s=>{
     if(!s||!s.date||s.date>date)return;
-    ds[s.date]=1;
     const m=dlsMeso(s); if(s.date>=from&&m&&isDeload(m,s.week))deload=true;
   });
-  if(deload)return true;
-  const list=Object.keys(ds).sort();
-  for(let i=1;i<list.length;i++)if(list[i]>=from&&Math.round((Date.parse(list[i]+'T00:00:00Z')-Date.parse(list[i-1]+'T00:00:00Z'))/864e5)>=DLS.BREAK)return true;
-  return false;
+  return deload||afterBreak(date);
 }
 const dlsDecKey=(m,w)=>'deload:'+m.id+':'+w;
 /* null, or {strength, recovery, strict, week} for block m on `now` (ms). */

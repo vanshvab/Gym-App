@@ -15,12 +15,15 @@
    without it.                                                              */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js','domain');
-const ctx={console,Math,Object,Array,String,Number,JSON,RegExp,parseInt,parseFloat,isNaN};
+const ctx={console,Math,Object,Array,String,Number,JSON,RegExp,parseInt,parseFloat,isNaN,Date,Intl,Error,Map,Set,
+  navigator:{languages:['en-US']},localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
 vm.createContext(ctx);
 /* exercise-search.js comes along for exTrack/trackVolume: what a movement
    records is the catalogue's business, so the audit reads it the same way
    the app does rather than restating the rule. */
-['muscles.js','catalog.js','exercise-detail.js','exercise-search.js'].forEach(f=>
+/* core/lang.js, the catalogue strings and exercise-text.js: a movement whose whole card is keyed (the T-GX 2
+   batch) has its technique there, put onto EXD the way the app puts it. */
+['../core/lang.js','../data/strings/exd-names.js','muscles.js','catalog.js','exercise-detail.js','exercise-text.js','exercise-search.js'].forEach(f=>
   vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx));
 vm.runInContext('globalThis.__o={CAT,EXD,EXF,MUS,exTrack,trackVolume};',ctx);
 const {CAT,EXD,EXF,MUS,exTrack,trackVolume}=ctx.__o;

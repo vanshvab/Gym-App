@@ -35,7 +35,7 @@ const FRIENDS=[
   {id:'friends: blocked people',    go:SIGN+"NAV=[{screen:'crew',params:{}}];render();safBlockedSheet()"},
   {id:'friends: my reports',        go:SIGN+"NAV=[{screen:'crew',params:{}}];render();safReports()"},
   {id:'friends: background',        go:SIGN+"NAV=[{screen:'crew',params:{}}];render();clBgSheet()"},
-  {id:'friends: invite',            go:SIGN+"NAV=[{screen:'crew',params:{}}];render();clInviteSheet()"},
+  {id:'friends: new invite link',   go:SIGN+"NAV=[{screen:'crew',params:{}},{screen:'bring'}];render();clInviteRevokeAsk()"},
   {id:'friends: who sees, from Settings', go:SIGN+"NAV=[{screen:'settings',params:{}}];render();visSheet(false)"},
   {id:'friends: weekly plan, from Settings', go:SIGN+"NAV=[{screen:'settings',params:{}}];render();cpShareSheet()"}];
 
