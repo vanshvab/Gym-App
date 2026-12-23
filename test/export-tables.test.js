@@ -38,6 +38,12 @@ function read(text,sep){
 
   const sets=read(await get('sets',true),';'), food=read(await get('food',true),';'), work=read(await get('workouts',true),';'), body=read(await get('body',false),',');
   ok('one row per set, every row as wide as the header',sets.length-1===was.sets&&sets.every(r=>r.length===sets[0].length),[sets.length,was.sets]);
+  {
+    const o=await p.evaluate(()=>{const was=ST.activities;ST.activities=[{date:'2026-01-05',type:'bike',source:'garmin',dev:'Edge 840'},{date:'2026-01-04',type:'run',source:'garmin',dev:'Garmin Fenix 7'},
+      {date:'2026-01-03',type:'run',source:'garmin'},{date:'2026-01-02',type:'bike',source:'file',dev:'Wahoo ELEMNT'},{date:'2026-01-01',type:'walk',source:'manual'}];
+      const x=extWorkouts(),i=x.head.indexOf('source');ST.activities=was;return x.rows.filter(r=>/^2026-01-0[1-5]$/.test(r[0])&&r[3]!=='strength').map(r=>r[i])});
+    ok('a workout from a watch names it: Garmin asks for its name beside its data in a file too',JSON.stringify(o)===JSON.stringify(['','Wahoo ELEMNT','Garmin','Garmin Fenix 7','Garmin Edge 840']),o);
+  }
   ok('the number on the sheet is the number of rows',was.n.sets===sets.length-1&&was.n.food===food.length-1&&was.n.workouts===work.length-1&&was.n.body===body.length-1,[was.n,sets.length,food.length,work.length,body.length]);
   ok('a workout and a run each have their row',work.length-1===was.ses+was.acts&&work.some(r=>r[3]==='run'&&r[4]==='31,5'&&r[8]==='5,25'),work[work.length-1]);
   /* 150 g at 80 kcal is 120; 2 g of fibre in 100 g is 3 */

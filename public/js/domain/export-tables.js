@@ -56,14 +56,21 @@ function extSets(){
     'mini_set_reps','exercise_title_uk','variation','overhuman_exercise','overhuman_entry','overhuman_session'],rows:rows};
 }
 /* One row per workout: what was lifted, and everything that was not lifting. */
+/* Where a workout came from, in the service's own words. Garmin asks to be named beside its data wherever it goes, a file
+   the person takes away included: "Garmin [device model]", or "Garmin" when the model is not known (Brand Guidelines). */
+function extOrigin(a){
+  const dev=String(a.dev||'');
+  if(a.source==='garmin')return!dev?'Garmin':/^garmin\b/i.test(dev)?dev:'Garmin '+dev;
+  return a.source==='strava'?'Strava':dev;
+}
 function extWorkouts(){
   const rows=extSessions().map(s=>{
     const st=sessionStats(s);
-    return[s.date,+s.started>0?extDay(+s.started).slice(11,16):'',s.dayName||'','strength',extNum(s.durationMin||''),(s.entries||[]).length,st.sets,st.vol,'','','','',s.place||'',s.note||'',s.src||SRC_HERE];
+    return[s.date,+s.started>0?extDay(+s.started).slice(11,16):'',s.dayName||'','strength',extNum(s.durationMin||''),(s.entries||[]).length,st.sets,st.vol,'','','','',s.place||'',s.note||'',s.hevy?'Hevy':'',s.src||SRC_HERE];
   }).concat((ST.activities||[]).filter(a=>a&&a.date).map(a=>[a.date,typeof a.t==='string'?a.t:'',a.name||'',a.type||'other',extNum(a.dur),'','','',
-    extNum(a.dist),extNum(a.elev),extNum(a.hr),extNum(a.hrMax),'',a.note||'',a.src||SRC_HERE]));
+    extNum(a.dist),extNum(a.elev),extNum(a.hr),extNum(a.hrMax),'',a.note||'',extOrigin(a),a.src||SRC_HERE]));
   rows.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]<b[1]?-1:a[1]>b[1]?1:0);
-  return{head:['date','start','title','type','duration_min','exercises','sets','volume_kg','distance_km','climb_m','heart_rate_avg','heart_rate_max','place','note','overhuman_summary'],rows:rows};
+  return{head:['date','start','title','type','duration_min','exercises','sets','volume_kg','distance_km','climb_m','heart_rate_avg','heart_rate_max','place','note','source','overhuman_summary'],rows:rows};
 }
 /* `mealOf(entry)`: the meal's name as the diary shows it (the screen knows the words). */
 function extFood(mealOf){
