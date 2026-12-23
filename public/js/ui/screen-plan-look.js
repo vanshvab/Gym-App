@@ -122,7 +122,8 @@ function lkEditor(){
       '<button type="button" class="lk-add" onclick="pickExercise(function(id){mbAdd('+di+',id)})">'+icon('plus',20)+esc(t('look.add'))+'</button></section>').join('')+
     '<button type="button" class="lk-add out" onclick="mbDayAdd()">'+icon('plus',20)+esc(t('look.addDay'))+'</button>'+
     '<div id="mb_derived" class="lk-vol">'+mbDerivedHtml()+'</div>'+
-    '<div class="fs-foot fs-stick"><button type="button" class="k-btn fs-go" onclick="mbNext()">'+esc(t('look.next'))+'</button></div>');
+    /* with nothing in the plan yet the button waits at the end of the page, off the rows that fill it */
+    '<div class="fs-foot'+(all.length?' fs-stick':'')+'"><button type="button" class="k-btn fs-go" onclick="mbNext()">'+esc(t('look.next'))+'</button></div>');
 }
 const lkSum=days=>{const D=days.filter(d=>d.slots.length), e=sum(D.map(d=>d.slots.length)), s=sum(D.map(d=>sum(d.slots.map(x=>+x.sets||0))));return t('look.sum',{d:t('start.nd',{n:days.length}),e:t('start.mv',{n:e}),s:t('start.sets',{n:s})})};
 /* a hold is planned in seconds and cardio in minutes, not in reps */
