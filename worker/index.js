@@ -8,7 +8,7 @@ import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
-import { readBody, readForm, str, list, recs } from './input.js';
+import { readBody, readRaw, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
@@ -22,11 +22,13 @@ import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, con
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
+import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
-import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
+import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep } from './mcp.js';
+import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json, fail } from './lib/http.js';
@@ -35,6 +37,7 @@ import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proItemsRoute } from './billing.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -112,9 +115,10 @@ const ERASE_MAIL = {
     foot: 'The code works for 10 minutes. Did not ask for this? Do nothing: without the code the account stays.',
     subj: c => `${c} — confirm deleting your OVERHUMAN account` },
 };
-function letter({ lang, heading, lead, block, more, button, foot }) {
+/* rows: [[label, text], …], a list of labelled lines (worker/billing-mail.js) */
+function letter({ lang, heading, lead, block, more, rows, button, foot }) {
   const t = MAIL[lang] || MAIL.uk;
-  return `<!doctype html><html lang="${lang === 'en' ? 'en' : 'uk'}"><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
+  return `<!doctype html><html lang="${lang === 'en' || lang === 'no' ? lang : 'uk'}"><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
 <body style="margin:0;background:#F2F3F5;padding:32px 12px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:460px;background:#FFFFFF;border-radius:18px" cellpadding="0" cellspacing="0"><tr><td style="padding:28px 26px 30px">
@@ -125,6 +129,7 @@ ${lead ? `<tr><td style="color:#4A5260;font-size:15px;line-height:1.55;padding-t
 ${block ? `<tr><td style="padding-top:16px"><div style="display:inline-block;background:#F2F3F5;border:1px solid #E1E4E9;border-radius:12px;
 padding:16px 26px;color:#0B0D12;font-size:36px;font-weight:800;letter-spacing:.22em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(block)}</div></td></tr>` : ''}
 ${more ? `<tr><td style="color:#4A5260;font-size:15px;line-height:1.55;padding-top:24px">${esc(more)}</td></tr>` : ''}
+${(rows || []).map(([k, v]) => `<tr><td style="color:#4A5260;font-size:15px;line-height:1.55;padding-top:14px"><b style="color:#0B0D12">${esc(k)}</b><br>${esc(v)}</td></tr>`).join('')}
 ${button ? `<tr><td style="padding-top:14px"><a href="${button.href}" style="display:inline-block;background:#0B0D12;color:#FFFFFF;text-decoration:none;
 padding:14px 24px;border-radius:12px;font-weight:600;font-size:15px">${esc(button.label)}</a></td></tr>` : ''}
 ${foot ? `<tr><td style="color:#7A828F;font-size:13px;line-height:1.55;padding-top:24px">${esc(foot)}</td></tr>` : ''}
@@ -143,7 +148,7 @@ async function sendEraseEmail(env, email, code, lang) {
   return sendLetter(env, email, t.subj(code), letter({ lang, heading: t.h, lead: t.lead, block: code, foot: t.foot }));
 }
 
-async function sendLetter(env, email, subject, html) {
+async function sendLetter(env, email, subject, html, replyTo) {
   const key = env.RESEND_API_KEY;
   const from = env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>';
   /* Returns whether the letter actually left. The caller must not tell
@@ -167,7 +172,7 @@ async function sendLetter(env, email, subject, html) {
        under the old, expired ones. The code in the subject also lets it be
        read off the notification. The header is the one Gmail honours for
        "do not thread this". */
-    body: JSON.stringify({ from, to: [email], subject, html,
+    body: JSON.stringify({ from, to: [email], subject, html, reply_to: replyTo,
       headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
   }); } catch (e) { console.log('resend unreachable', e && e.name); return false; }
   /* The status and Resend's error name (a fixed code), never its message:
@@ -265,9 +270,13 @@ const RATE = {
   hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
+  links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
+  billing:  { max: 60, win: 15 * 60 * 1000 },             // Pro: checkout, portal, cancel, withdraw (worker/billing.js)
+  stripe:   { max: 6000, win: 60 * 1000 },                // Stripe's notifications, all from its few addresses; signed
   claude:   { max: 3000, win: 60 * 1000 },
   admin:    { max: 120, win: 60 * 1000 },                // the owner's admin panel, counted after the owner gate (worker/admin.js)
+  share:    { max: 60, win: 15 * 60 * 1000 },             // a program behind a link, before an account (worker/shares.js)
   invite:   { max: 30, win: 15 * 60 * 1000 },             // who is behind an invite link, before an account (worker/invite.js)                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
 /* The network an address stands for. An IPv6 address is counted by its /64:
@@ -566,6 +575,9 @@ async function aiGuardRoom(env, me, own) {
    them as one request (Ivan, 12 Dec); every other ceiling counts each call. */
 function aiJob(kind, job) { return typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null; }
 async function aiReserve(env, me, kind, estUsd, model, job) {
+  /* Pro, asked once more where the money is spent, before any row: a new
+     feature that reaches a model cannot forget it (worker/billing.js). */
+  if (await planRefuses(env, me, kind)) return { no: 'plan' };
   const id = uid(), usd = estUsd || 0, tier = aiTier(model);
   /* which side of the breaker this call is on, decided now and kept on the row */
   const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
@@ -709,6 +721,8 @@ async function aiAsk(env, me, kind, prompt, opt) {
      cache with adults, and the reply is screened before anyone sees it. */
   const minor = await aiMinor(env, me);
   if (minor === 'under') return { off: true, reason: 'age' };
+  /* Pro (worker/billing.js): only once it is launched and can be bought. */
+  if (await planRefuses(env, me, kind)) return { off: true, reason: 'plan' };
   const L = aiLimits(env);
   /* opt.plan: a route that has its own fixed models (the import reader)
      names them; everything else follows AI_PROVIDERS and each provider's
@@ -895,6 +909,7 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
      the call, nothing is shared through the cache, and the reply is screened. */
   const minor = await aiMinor(env, me);
   if (minor === 'under') return { off: true, reason: 'age', provider: name };
+  if (await planRefuses(env, me, kind)) return { off: true, reason: 'plan', provider: name };
   const L = aiLimits(env);
   if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset', provider: name };
   await aiTables(env);
@@ -1281,12 +1296,16 @@ const AI_LABEL_PROMPT = [
    numbers (domain/nutrients.js), so the mapping lives in one place. */
 const FDC = 'https://api.nal.usda.gov/fdc/v1/';
 async function fdcGet(env, path) {
-  const key = (env && env.FDC_API_KEY) || 'DEMO_KEY';
-  const u = FDC + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(key);
+  /* A key pasted with a line break, a space or quotes round it is still the key. */
+  const own = String((env && env.FDC_API_KEY) || '').replace(/[\s"']/g, '');
+  const ask = key => fetch(FDC + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(key),
+    { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const ck = new Request('https://fdc.cache/' + path);
   if (cache) { const hit = await cache.match(ck); if (hit) return hit.json(); }
-  const r = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+  let r = await ask(own || 'DEMO_KEY');
+  /* USDA refuses our key (mistyped, not confirmed, revoked): the search goes on with the shared one, and the log says why. */
+  if (own && (r.status === 401 || r.status === 403)) { console.log('fdc: USDA refuses FDC_API_KEY', r.status); r = await ask('DEMO_KEY'); }
   if (!r.ok) { const e = new Error('fdc ' + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   if (cache) await cache.put(ck, new Response(JSON.stringify(j), {
@@ -1374,9 +1393,14 @@ function postRow(r, me, chat, whole) {
 
 /* Who may see a workout: oneself, a friend, an accepted follower (worker/social.js). */
 const canSee = (env, a, b) => canSeeWorkouts(env, a, b, areFriends);
-const SAFETY_DEP = { areFriends, canSee, ownerAlert };
+/* a program sent is announced as the message it is (worker/shares.js) */
+const shareSent = (env, url, later, me) => ({ sent: (to, line) => later(notify(env, to, { kind: 'msg', title: me.name || me.handle, body: line.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin)) });
+const SAFETY_DEP = { areFriends, canSee, ownerAlert, programWords: shareReportText };
 /* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
 const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
+/* Pro (worker/billing.js): who is 18, and letters a person can answer. */
+const BILL_DEP = { ageOf: (env, id) => accountAge(env, id, stateProfile), ownerAlert,
+  mail: (env, to, l) => sendLetter(env, to, l.subject, letter(l), 'hello@overhuman.app') };
 /* Invite links and the exact-nickname lookup (worker/invite.js, 🎨F; for 🛡 review). */
 const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStateOf, notifyFriend: async (env, uid, me, origin) => {
   try { await notify(env, uid, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, origin); } catch (e) {}
@@ -1385,6 +1409,10 @@ const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStat
 /* Every /api route, in one table (worker/router.js applies auth, the rate
    limit and the body read in that order, the same for all). The sign-in
    routes are public by nature; everything else that is public says why. */
+/* The other services an account holds connected, one list for the plan's limit: apps that read it (worker/mcp.js) and
+   the bike computers and watches (worker/links.js). Garmin never counts (worker/billing.js). */
+const servicesHeld = async (env, id) => [...await mcpServices(env, id), ...await linksHeld(env, id)];
+const servicesFull = env => async id => integrationsFull(env, id, (await servicesHeld(env, id)).length);
 const ROUTES = checkRoutes([
   /* --- public --- */
   { method: 'POST', path: 'auth/request', auth: 'public', rate: 'auth', handler: async ({ env, url, body }) => {
@@ -1512,13 +1540,22 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'integrations/garmin/data', auth: 'user', handler: async ({ env, url, me }) => garminData(env, url, me) },
   { method: 'POST', path: /^integrations\/garmin\/webhooks\/([A-Za-z0-9_-]{16,128})\/([A-Za-z_]{2,40})$/, auth: 'public', rate: 'garmin', handler: async ({ env, later, body, m }) => garminWebhook(env, m[1], body, later) },
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/personal/key', auth: 'user', handler: async ({ env, method, body, me }) => garminPersonalKey(env, me, method, body) },
+  /* --- Wahoo, Polar, Hammerhead (worker/links.js, docs/links.md) --- */
+  { method: 'GET', path: 'links/status', auth: 'user', handler: async ({ env, me }) => linksStatus(env, me, await servicesHeld(env, me.id)) },
+  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/connect$/, auth: 'user', handler: async ({ env, url, me, m }) => linkConnect(env, url, me, m[1], servicesFull(env)) },
+  { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/callback$/, auth: 'public', handler: async ({ req, env, url, m }) => linkCallback(env, url, m[1], req.headers.get('cookie'), servicesFull(env)) },
+  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/disconnect$/, auth: 'user', handler: async ({ env, me, m }) => linkDisconnect(env, me, m[1]) },
+  { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/waiting$/, auth: 'user', handler: async ({ env, me, m }) => linkWaiting(env, me, m[1]) },
+  { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/file\/([A-Za-z0-9._-]{1,100})$/, auth: 'user', handler: async ({ env, me, m }) => linkFile(env, me, m[1], m[2]) },
+  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/taken$/, auth: 'user', handler: async ({ env, me, body, m }) => linkTaken(env, me, m[1], body) },
+  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/hook$/, auth: 'public', rate: 'links', raw: true, handler: async ({ req, env, body, m }) => linkHook(env, m[1], body, req.headers) },
   /* --- Claude connector (worker/mcp.js, docs/CLAUDE-CONNECTOR.md): the app's side of sign-in and the list of connections --- */
   { method: 'GET', path: 'claude/request', auth: 'user', handler: async ({ env, url, me }) => mcpRequestInfo(env, url, me) },
   /* Connecting one's own Claude account stays 18+: claude.ai itself is (worker/age.js). */
   { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => {
     if (body && body.allow === true && /^(minor|under)$/.test((await accountAge(env, me.id, stateProfile)).cls)) return json({ error: 'claude.age' }, 403);
-    return mcpDecide(env, me, body); } },
-  { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me) },
+    return mcpDecide(env, me, body, () => servicesFull(env)(me.id)); } },
+  { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me, await servicesHeld(env, me.id)) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
   /* Reporting and blocking (worker/safety.js). */
@@ -1543,6 +1580,11 @@ const ROUTES = checkRoutes([
   { method: ['POST', 'DELETE'], path: 'follow', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: 'follow/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'GET', path: 'discover', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  /* a program or a folder sent in a chat or behind a link (worker/shares.js, Ivan 23 Dec) */
+  { method: 'POST', path: 'share/send', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => shareRoute(env, me, p, method, body, url, shareSent(env, url, later, me)) },
+  { method: 'GET', path: 'share/get', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => shareRoute(env, me, p, method, body, url, shareSent(env, url, later, me)) },
+  { method: ['GET', 'POST', 'DELETE'], path: 'share/link', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => shareRoute(env, me, p, method, body, url, shareSent(env, url, later, me)) },
+  { method: 'GET', path: 'share/open', auth: 'public', rate: 'share', handler: async ({ env, url }) => shareOpen(env, url) },
   /* messages only after a follow and a yes (worker/social.js, Ivan 15 Dec) */
   { method: 'POST', path: 'chat/ask', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: 'chat/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
@@ -2122,12 +2164,12 @@ const ROUTES = checkRoutes([
     await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
       .bind(now(), other.id, me.id).run();
     /* each message's reactions (worker/reactions.js), only where there are some */
-    const rx = await reactionsFor(env, (results || []).map(m => m.id), me, other);
+    const ids = (results || []).map(m => m.id), rx = await reactionsFor(env, ids, me, other), cards = await sharesFor(env, ids);
     return json({
       with: { handle: other.handle, name: other.name || other.handle },
       can_send: can, revoke: !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
-        rx[m.id] ? { reactions: rx[m.id] } : {})),
+        rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
     });
   } },
 
@@ -2218,6 +2260,21 @@ const ROUTES = checkRoutes([
     if (!r || !r.meta || !r.meta.changes) return bad('Запрошення не знайдено', 404);
     return json({ ok: true });
   } },
+  /* OVERHUMAN Pro (worker/billing.js). The webhook is public because Stripe has
+     no session: its body is signed, and `raw` leaves it unread so the signature
+     is checked over the bytes that arrived. */
+  { method: 'POST', path: 'billing/webhook/stripe', auth: 'public', rate: 'stripe', raw: true, handler: async ({ req, env, body }) => stripeWebhook(env, body, req.headers, BILL_DEP) },
+  /* what the free plan holds, the same for everyone: the Pro screen of someone not signed in */
+  { method: 'GET', path: 'billing/plan', auth: 'public', handler: async ({ env }) => json({ free: await freePlan(env) }) },
+  { method: 'GET', path: 'billing/me', auth: 'user', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'billing/checkout', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'billing/portal', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'billing/cancel', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'billing/withdraw', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
+  { method: 'GET', path: 'admin/pro/items', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
+  { method: 'POST', path: 'admin/pro/switch', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
+  { method: 'POST', path: 'admin/pro/revoke', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
   /* The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md). Read only; every
      answer is logged in admin_access before it is sent. Anyone else gets the unknown-path 404. */
   { method: 'GET', path: 'admin/overview', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
@@ -2244,12 +2301,19 @@ function refuse(kind, x) {
   return bad('Невідомий запит', 404);
 }
 const ADMIN_DEP = { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, aiLimits };
-const ROUTER_HOOKS = { currentUser, ownerGate: adminGate, rateAllowed, readBody, refuse };
+const ROUTER_HOOKS = { currentUser, ownerGate: adminGate, rateAllowed, readBody, readRaw, refuse };
 const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_HOOKS);
+
+/* The pause while the database moves to another Cloudflare account (SETUP.md, section 6). MOVE_PAUSE is a SECRET, so that
+   a deploy does not take it off: "1" and no request and no cron run touches D1 or sends a reminder; every path that is
+   the Worker's own answers an empty 503, which the app shows as its "server" message, keeping what it has on the phone. */
+const moving = env => env.MOVE_PAUSE === '1';
+const OWN_PATH = /^\/(api|login|mcp|oauth|\.well-known)(\/|$)/;
 
 export default {
   /* Hourly (wrangler.toml [triggers]): the measurement reminders. */
   async scheduled(event, env, ctx) {
+    if (moving(env)) return;
     const origin = env.APP_ORIGIN || 'https://overhuman.app';
     await schemaReady(env);   // the tables of this version first (worker/schema.js)
     /* The sweep rides along here: spent sign-in rows are useless within a
@@ -2261,6 +2325,7 @@ export default {
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),
       oauthSweep(env).catch(() => {}),
+      linksSweep(env).catch(e => console.log('links', e && e.message)),
       garminCron(env, origin).catch(e => console.log('garmin', e && e.message)),
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
       /* AI reservations nobody settled or released (worker/ai-fault.js) */
@@ -2271,6 +2336,8 @@ export default {
       retentionSweep(env, now(), { cacheDays: aiLimits(env).imgDays }).catch(e => console.log('retention', e && e.message)),
       /* the owner panel's daily totals, for its trend (worker/admin.js) */
       adminDaily(env, now()).catch(e => console.log('admindaily', e && e.message)),
+      /* Pro: refunds and erasures Stripe has not finished, lost notifications, letters (worker/billing.js) */
+      billingCron(env, BILL_DEP).catch(e => console.log('billing', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },
@@ -2278,7 +2345,11 @@ export default {
      headers (worker/headers.js). Before the first one an isolate serves, the
      database is brought up to schema.sql (worker/schema.js): one row read
      after that. */
-  async fetch(req, env, ctx) { await schemaReady(env); return secure(await serveRequest(req, env, ctx)); },
+  async fetch(req, env, ctx) {
+    if (moving(env)) return secure(OWN_PATH.test(new URL(req.url).pathname)
+      ? new Response(null, { status: 503, headers: { 'retry-after': '300', 'cache-control': 'no-store' } }) : await env.ASSETS.fetch(req));
+    await schemaReady(env); return secure(await serveRequest(req, env, ctx));
+  },
 };
 
 async function serveRequest(req, env, ctx) {

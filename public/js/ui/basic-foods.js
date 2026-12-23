@@ -112,6 +112,7 @@ function bzSee(id){
 function bzTap(k){
   const i=$('#sq'); if(i)i.blur();
   const s=bzSel(k), o=basicItem(k); if(!o)return;
+  if(rcpPicking()){rcpPicked(o.x);return}   // one food for a recipe's ingredient, in the recipe's own amount
   if(s){if(foodAmountOk((s.q+s.o.step)*s.o.ug))s.q+=s.o.step}else BZSEL.push({k:k,o:o,q:o.q0});
   const was=!!$('.bztray');
   BZCUR=k;bzMark();
@@ -152,7 +153,8 @@ const bzLine=s=>bzAmt(s.o,s.q)+(s.o.unit?' · '+fmtNum(fnum(bzGr(s)))+' '+t('foo
 const bzAddTxt=()=>t('food.bzAdd',{n:BZSEL.length,kcal:fmtNum(Math.round(BZSEL.reduce(function(a,s){return a+bzKcal(s)},0)))});
 /* What the search keeps under its list (searchDef foot): the tray, while anything is picked. */
 function bzTray(){
-  if(BZDISH!==rcPicking()){BZDISH=rcPicking();BZSEL=[];BZCUR=null}
+  const to=rcpPicking()?'swap':rcPicking();
+  if(BZDISH!==to){BZDISH=to;BZSEL=[];BZCUR=null}
   const s=bzSel(BZCUR); if(!s)return'';
   const nm=bzName(s.o);
   return uiBar('<div class="bztray" role="group" aria-label="'+esc(t('food.picked',{n:BZSEL.length}))+'">'+

@@ -7,7 +7,7 @@
    de-identified Period Calendar file), and during a period — under each
    palette (N1, Sport, Classic) in dark and light, and every round shape is
    counted and named — and so are the two other places the cycle stands:
-   the row in Health and the tile in More, whose day badge replaced the ring
+   the tiles in Health and More; the day badge (on Strategy now) replaced the ring
    (the row in Strategy went with the old design, 15 Dec: Ivan, «старого
    дизайну не повинно бути взагалі ні в кого»):
 
@@ -104,10 +104,10 @@ function roundShapes(root){
         await pr.page.evaluate(()=>closeSheet());await pr.page.waitForTimeout(150);
         ok(!onScreen.length&&!onSheet.length,'round shapes — screen: '+JSON.stringify(onScreen)+'; (i) sheet: '+JSON.stringify(onSheet));
       });
-      await test('no circle where the cycle stands elsewhere — the Health row, the More tile: '+st+', '+pal+', '+th,async()=>{
+      await test('no circle where the cycle stands elsewhere — the Health tile, the More tile: '+st+', '+pal+', '+th,async()=>{
         const out={};
-        /* the tile carries a picture of a drop since 23 Dec (Ivan: «іконки треба переробити»), the row the day badge */
-        for(const [nm,go,sel,pic] of [['Health row',"TAB='health';NAV=[]",'#view [data-cycle="row"]',' .cyb'],
+        /* the tile carries a picture of a drop since 23 Dec (Ivan: «іконки треба переробити»), Today's tile its own drop */
+        for(const [nm,go,sel,pic] of [['Health tile',"TAB='health';NAV=[]",'#view .ht-tile[data-k="cycle"]',' .ht-ic svg'],
                                   ['More tile',"TAB='me';NAV=[]",'#view .metile[onclick="go(\'cycle\')"]',' .metic img']]){
           await pr.screen(go,sel);
           await pr.page.evaluate(p=>{const h=document.documentElement;if(p==='n1')h.removeAttribute('data-pal');else h.setAttribute('data-pal',p)},pal);

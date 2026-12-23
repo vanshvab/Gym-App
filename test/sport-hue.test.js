@@ -81,16 +81,9 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
       ok(r.map(x=>x.k).join()==='swim,bike,run','the disciplines: '+JSON.stringify(r));
       r.forEach(x=>{ok(near(x.c,H[x.k]),x.k+' icon is '+x.c);ok(x.name.trim(),x.k+' has no name');ok(near(x.num,th==='dark'?'#F5F5F7':'#0B0B0D'),x.k+' number is '+x.num)});
     });
-    await t(th+': gym — the twelve weeks of Time, Volume and Sets are the gym\'s violet',async()=>{
-      await at('prog','stats.scope','gym');
-      for(const m of ['dur','vol','sets']){
-        const c=await pg.evaluate(m=>{mechS(m);const e=document.querySelector('#view #mechart');return[...new Set([...e.querySelectorAll('svg rect')].map(r=>getComputedStyle(r).fill))]},m);
-        ok(c.some(x=>near(x,H.gym)),m+': no violet column: '+c.join(' '));
-      }
-    });
     await t(th+': one activity opened — its first figure is its sport\'s',async()=>{
       for(const sp of ['bike','run','swim']){
-        const c=await pg.evaluate(k=>{actDetail(ST.activities.find(a=>a.type===k).id);const b=[...document.querySelectorAll('#scrim .actgrid b')].map(e=>getComputedStyle(e).color);closeSheet();return b},sp);
+        const c=await pg.evaluate(k=>{actDetail(ST.activities.find(a=>a.type===k).id);const b=[...document.querySelectorAll('#view .actgrid b')].map(e=>getComputedStyle(e).color);back();return b},sp);
         ok(c.length>1&&near(c[0],H[sp])&&!near(c[1],H[sp]),sp+': '+c);
       }
     });

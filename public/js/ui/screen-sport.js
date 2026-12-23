@@ -113,21 +113,17 @@ function ndSoon(text){
 }
 
 /* ---------- Food ---------- */
-function viewFoodTab(){
-  const sc=scopeOf('food.scope',FOOD_SCOPES,'log');
+/* as: the mode to draw whatever the switch was left on, with Back above it: the `strategy` route, Strategy opened over
+   another screen (ui/tabs.js TAB_PAGES). It writes nothing: Back finds the tab in the mode it was in. */
+function viewFoodTab(as){
+  const sc=as||scopeOf('food.scope',FOOD_SCOPES,'log');
   const bar=uiScope({key:'food.scope',items:scopeItems(FOOD_SCOPES),cur:sc,label:t('nd.scFood')});
-  return bar+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRecipes());
+  return bar+(as?'<div class="k-head">'+uiBack()+'</div>':'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRcpCatalogue());
 }
-/* The person's own dishes (a saved food made of parts, ui/screen-food.js), each
+/* Under the catalogue (ui/screen-recipes.js): the person's own dishes (a saved food made of parts, ui/screen-food.js), each
    opening its recipe; a new one starts an empty recipe. */
 function viewRecipes(){
-  const list=(ST.food.custom||[]).filter(x=>x&&x.parts&&x.parts.length&&!x.off);
-  const add=uiBtn(t('nd.rcNew'),'openRecipe(null)','primary');
-  if(!list.length)return'<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.rcNone'))+'</p><div class="k-stack endact">'+add+'</div></div>';
-  return uiList(list.map(function(f){
-    const per=f.per&&f.per.kcal!=null&&f.cook&&f.cook.w&&f.cook.s?Math.round(f.per.kcal*f.cook.w/100/f.cook.s):null;
-    return uiRow({pic:uiPic('food'),raw:true,label:esc(f.name||''),sub:per!=null?esc(t('nd.rcKcal',{n:per})):'',
-      onclick:"openRecipe(dishById('"+safeId(f.id)+"'))",chev:true})}))+'<div class="k-stack endact">'+add+'</div>';
+  return'<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.rcNone'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.rcNew'),'openRecipe(null)','primary')+'</div></div>';
 }
 
 /* ---------- Analytics ---------- */

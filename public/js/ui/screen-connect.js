@@ -22,8 +22,8 @@ function ndDataGroup(){
 /* Both statuses are asked for once on the way in; a row shows its status as
    soon as it is known and stays without one when the server cannot say. */
 function connectOpen(){
-  go('connect');GSTAT=null;CSTAT=null;
-  Promise.all([garminLoad(),claudeLoad()]).then(function(){if(NAV.length&&NAV[NAV.length-1].screen==='connect')renderBg()});
+  go('connect');GSTAT=null;CSTAT=null;LINKSTAT=null;
+  Promise.all([garminLoad(),claudeLoad(),linksFetch()]).then(function(){if(NAV.length&&NAV[NAV.length-1].screen==='connect')renderBg()});
 }
 const ZWIFT_NAME='Zwift';
 /* Garmin and Zwift wear our own neutral line icons (a watch, a bike), never the services' logos: an official
@@ -33,12 +33,12 @@ function viewConnect(){
   const row=(ic,name,sub,fn,bad)=>uiRow({pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:sub&&bad?'<span class="conn-bad">'+esc(sub)+'</span>':esc(sub||''),onclick:fn,chev:true});
   const soon=(ic,name,sub)=>uiRow({cls:'conn-soon',pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub),value:t('nd.soonTag')});
   return uiScreen({title:t('nd.conn'),body:uiStack(
-    uiList([row('clock',GARMIN_NAME,garminRowSub(),'garminOpen()',garminBad()),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()'),
+    uiList([row('watch',GARMIN_NAME,garminRowSub(),'garminOpen()',garminBad()),...linksShown().map(x=>row(LINK_IC[x.id],x.name,linkRowSub(x),"linkOpen('"+x.id+"')",x.lost)),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()'),
       uiRow({cls:'conn-soon',pic:uiPic('bike'),raw:true,label:'<span translate="no">'+esc(ZWIFT_NAME)+'</span>',value:t('nd.soonTag')})]),
     /* One connection for every watch that writes to the phone's health store, files from any watch, and a way in for
        the rest (Ivan, 21 Dec: «треба зробити щось універсальне під все»; free only, the native app first). Announced,
        not connected: rows that say "Soon", with nothing to tap. */
-    uiList([soon('heart',t('smode.apple'),'iPhone'),soon('heart',HC_NAME,'Android')],t('smode.allT'))+'<p class="tiny muted">'+smoTxt('smode.allNote',{},{names:'Whoop, Polar, Coros, Oura, Garmin',a:'App Store',b:'Google Play'})+'</p>',
+    uiList([soon('pulse',t('smode.apple'),'iPhone'),soon('pulse',HC_NAME,'Android')],t('smode.allT'))+'<p class="tiny muted">'+smoTxt('smode.allNote',{},{names:'Whoop, Polar, Coros, Oura, Garmin',a:'App Store',b:'Google Play'})+'</p>',
     uiList([uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.fileT')),sub:esc(t('smode.fileSub')),onclick:'importFilesSheet()',chev:true}),
       uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.notSeen')),sub:esc(t('smode.notSeenSub')),onclick:"go('dataio')",chev:true,attr:'id="conn_file"'})]),
     ndSoon(t('nd.connSoon')))});

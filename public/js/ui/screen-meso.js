@@ -46,6 +46,8 @@ function planState(from){
     days:from?from.days.map(d=>({name:dayBare(d.name),slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
   /* What the days were taken from, by name, for the line under the title. */
   P.src=from&&from.src?from.src:null;
+  /* Whose work the days are (domain/program-share.js): said by what they came from, else made here. */
+  P.orig=from&&from.orig!==undefined?from.orig:from&&from.tpl?'':'own';
   /* The folder the plan lands in when it is started: one that exists (dir),
      or one by name, made if it is not there yet (dirName). */
   P.dir=from&&from.dir?from.dir:planDirNow();P.dirName=from&&from.dirName?from.dirName:'';
@@ -102,7 +104,7 @@ function mbDiscardSheet(){
 function planDraftCard(){
   const d=ST.planDraft; if(!d||!d.mb)return'';
   const mb=d.mb, ex=(mb.days||[]).reduce((n,x)=>n+(x.slots?x.slots.length:0),0);
-  return'<div class="card" style="margin-bottom:12px"><div class="spread"><div>'+
+  return'<div class="card pdraft" style="margin-bottom:12px"><div class="spread"><div>'+
     '<b class="sm">'+esc(mb.name||'План без назви')+'</b>'+
     '<div class="tiny muted" style="margin-top:4px">Незавершений · '+dayWord((mb.days||[]).length)+' · вправ: '+ex+'</div></div>'+
     '<button class="btn sm" onclick="mbResume()&&go(\'mesoNew\')">Продовжити</button></div>'+
@@ -133,72 +135,7 @@ function mbDerived(){
   d.innerHTML=tr(mbDerivedHtml());
   mbKeep();
 }
-function viewMesoNew(){
-  if(!MB&&!mbResume())newBuilder();
-  const has=MB.days.some(d=>d.slots.length);
-  mbKeep();
-  let h='<button class="backlink" onclick="mbLater()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0">Свій план</h2>'+
-    '<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Як вести план із тижня в тиждень — мезоциклом чи без блоку — оберемо наступним кроком.</p>';
-  if(MB.src)h+='<p class="tiny muted" style="margin:-4px 0 12px;overflow-wrap:anywhere">Основа: <b>'+esc(MB.src)+'</b>. Дні, вправи й сети нижче можна міняти.</p>';
-  h+=fixesNote(MB.fixes);
-
-  h+='<div class="card"><label class="field"><span>Назва</span>'+
-    '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="Мій план" oninput="MB.name=this.value"></label></div>';
-
-  /* How many days a week. With movements already in the plan, a new number
-     rebuilds it (domain/rebuild.js) instead of cutting days off the end. */
-  /* The selected pill is how many days the plan HAS. Counting only the days
-     that already hold movements made the selection jump to a number the
-     lifter never pressed, and on a plan with empty days it highlighted
-     nothing at all. */
-  h+='<div class="sectitle">Днів на тиждень</div>'+dayPills(MB.days.length,0,'mbDays')+
-    (MB.rb?rebuildNote(MB.rb):'<p class="tiny muted" style="margin:10px 2px 0">'+(has?'Зміниш число — план перебудується під нього: тижневий обʼєм кожної групи лишиться, зміниться розклад по днях.':'Скільки днів на тиждень ти реально маєш?')+'</p>');
-
-  if(has)h+=prioRow(MB,'');
-
-  h+='<div class="sectitle">Дні</div>';
-  MB.days.forEach((d,di)=>{
-    h+='<div class="card" style="margin-bottom:10px"><div class="spread">'+
-      '<input type="text" aria-label="'+esc(t('a11y.dayName'))+'" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value" style="font-weight:600">'+
-      '<button class="iconbtn" onclick="MB.days.splice('+di+',1);render()">✕</button></div>';
-    d.slots.forEach((s,si)=>{
-      const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId)), tk=exTrack(exById(s.exId)), ts=trackSlot(tk);
-      if(ts&&!s.sec)s.sec=ts.sec;
-      const sec=s.sec||0;
-      /* The name was a span. Nothing in the builder could open a movement to
-         read what it trains or how it is done, and nothing could swap one out
-         — the only way past a choice you did not like was to delete the row
-         and add another, losing its sets and reps. The name now opens the
-         movement and the swap button keeps the numbers. */
-      h+='<div class="exrow">'+
-        '<div class="row" style="gap:10px;align-items:center">'+
-          uiExBtn({id:s.exId,size:30,place:'plan',cls:'sm',onclick:"go('ex',{id:'"+s.exId+"'})"})+
-          '<button class="iconbtn" title="Замінити" aria-label="Замінити" onclick="mbSwap('+di+','+si+')">'+icon('repeat',15)+'</button>'+
-        '</div>'+
-        '<div class="nums">'+
-        '<input class="numbox" type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" oninput="'+at+'.sets=clamp(+this.value||1,1,8)" onchange="this.value='+at+'.sets;mbDerived()">'+
-        '<span class="tiny dim">×</span>'+
-        /* A hold is planned in seconds, cardio in minutes — not in reps. */
-        (tk==='dist'||tk==='time'?
-          '<input class="numbox" type="number" inputmode="numeric" min="1" max="'+(tk==='dist'?300:600)+'" value="'+(tk==='dist'?Math.round(sec/60):sec)+'" oninput="'+at+'.sec=clamp(+this.value||1,1,'+(tk==='dist'?300:600)+')*'+(tk==='dist'?60:1)+'">'+
-          '<span class="tiny dim grow">'+(tk==='dist'?'хв':'с')+'</span>':
-        '<input class="numbox" type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" oninput="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
-        '<span class="tiny dim">–</span>'+
-        '<input class="numbox" type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" oninput="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
-        '<span class="tiny dim grow">повт.</span>')+
-        delBtn('Прибрати вправу з дня?','Її можна буде додати знову.',()=>{MB.days[di].slots.splice(si,1);render()})+'</div></div>';
-    });
-    h+='<button class="btn sm block" style="margin-top:9px" onclick="pickExercise(function(id){mbAdd('+di+',id)})">+ Вправа</button></div>';
-  });
-  h+='<button class="btn block" onclick="MB.days.push({name:\'День \'+(MB.days.length+1),slots:[]});render()">+ День</button>';
-
-  h+='<div id="mb_derived">'+mbDerivedHtml()+'</div>';
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="mbNext()">Далі: як вести план</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbLater()">Продовжити пізніше</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbDiscardSheet()">Видалити чернетку</button>';
-  return h;
-}
+function viewMesoNew(){return lkEditor()}   // ui/screen-plan-look.js
 /* What was changed to fit the gym and the body, said plainly and once.
    Shown above the days so it is read before the plan, not discovered in it. */
 function fixesNote(fixes){

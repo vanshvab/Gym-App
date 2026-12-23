@@ -1,5 +1,5 @@
 /* OVERHUMAN — the best power of a rider, and the curve through it
-   Layer rule: files under domain/ never touch the DOM. Nothing on a screen uses this yet (bike.md, build order 10).
+   Layer rule: files under domain/ never touch the DOM. Drawn by ui/screen-curve.js.
 
    A ride read from a file carries `best`: {seconds: the highest average watts held that long} (domain/import-rides.js).
    Only those measured bests are shown. No model fills the lengths nobody rode, and nothing here is stored: a ride
@@ -7,7 +7,8 @@
    An e-bike's watts are the motor's too, so those rides are left out. */
 const PWR_SPORT=a=>!!a&&actSport(a.type)==='bike'&&!loadEbike(a);
 const pwrRides=()=>stMemo('pwrRides',[],function(){
-  return acts().filter(a=>PWR_SPORT(a)&&a.date&&pwrHas(a.best)).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.t||'')<(y.t||'')?-1:(x.t||'')>(y.t||'')?1:0);
+  const seen={}, once=a=>{const k=a.ext?'e:'+a.ext:a.t?'t:'+a.date+a.t+a.type:'i:'+a.id;return seen[k]?false:seen[k]=true};   // a record stored twice is one ride, as in calDone
+  return acts().filter(a=>PWR_SPORT(a)&&a.date&&pwrHas(a.best)&&once(a)).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.t||'')<(y.t||'')?-1:(x.t||'')>(y.t||'')?1:0);
 });
 const pwrHas=o=>!!o&&typeof o==='object'&&Object.keys(o).some(k=>+k>0&&+o[k]>0);
 function pwrCurveOf(rides){

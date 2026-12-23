@@ -77,11 +77,11 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). */
-const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.frstrip';
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.lk-foc,.lk-mus,.lk-time,.frstrip,.pt-strip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
-const {SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
+const {SHR_SCREENS,SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 /* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
@@ -121,6 +121,10 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:food when time',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfWhenSheet();pfWhenTime()"},
     /* the food page's Unit (Ivan's option A, 14 Dec: the unit at the end of the amount; a tap lists every one):
        a drink (ml, g) and a shop product with a serving and a pack (OFF 4260686521343); and the (i) of Full composition */
+    {id:'sheet:recipe meal',go:"NAV=[];TAB='food';viewSet('food.scope','recipes');render();rcpMealSheet()"},
+    {id:'sheet:recipe level',go:"NAV=[];TAB='food';viewSet('food.scope','recipes');render();rcpLevelSheet()"},
+    {id:'sheet:recipe labels',go:"NAV=[{screen:'rcp',params:{id:'spinach-omelette',n:1}}];render();rcpWhy('spinach-omelette')"},
+    {id:'sheet:recipe swap',go:"NAV=[{screen:'rcp',params:{id:'yogurt-berries',n:1}}];ST.food.recent=[Object.assign(foodCore(baseById('yog-lf')),{g:150})].concat(ST.food.recent||[]);ST.food.rswap={'yogurt-berries/gy-0':{at:1,f:foodCore(baseById('gy-full'))}};render();rcpSwapSheet('gy-0')"},
     {id:'sheet:food unit',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfUnitSheet()"},
     {id:'sheet:food unit pack',go:"NAV=[];openPortion({name:'Folkets · Kjøttdeig',src:'off',per:{kcal:235,p:17,f:18,c:0.5},nut:{},units:[{n:'порція (140g)',g:140},{n:'упаковка (400 г)',g:400}]});render();pfUnitSheet()"},
     {id:'sheet:food dri',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfDriInfo()"},
@@ -199,6 +203,16 @@ const SCREENS=[
   {id:'access',    go:"NAV=[{screen:'settings'},{screen:'access'}]"},
   {id:'accAi',     go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
   {id:'accDet',    go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'explain'}}]"},
+  /* its sections laid out the iPhone way (Ivan, 21 Dec: «Да, підходить тоді.») */
+  {id:'setTrain',  go:"NAV=[{screen:'settings'},{screen:'setTrain'}]"},
+  {id:'setEff',    go:"NAV=[{screen:'settings'},{screen:'setTrain'},{screen:'setEff'}]"},
+  {id:'setRest',   go:"NAV=[{screen:'settings'},{screen:'setTrain'},{screen:'setRest'}]"},
+  {id:'setFood',   go:"NAV=[{screen:'settings'},{screen:'setFood'}]"},
+  {id:'setFoodMode',go:"NAV=[{screen:'settings'},{screen:'setFood'},{screen:'setFoodMode'}]"},
+  {id:'setHealth', go:"NAV=[{screen:'settings'},{screen:'setHealth'}]"},
+  {id:'setQuiet',  go:"notifPrefs().quiet.on=true;NAV=[{screen:'settings'},{screen:'setNotif'},{screen:'setQuiet'}]"},
+  {id:'dayDays',   go:"NAV=[{screen:'day'},{screen:'dayDays'}]"},
+  {id:'mealTimes', go:"NAV=[{screen:'settings'},{screen:'mealTimes'}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */
@@ -210,6 +224,8 @@ const SCREENS=[
   {id:'bfAiOn',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bfAiLimit',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;BFAI=Object.assign({},BFAI0,{limit:{data:{limit:'strong',retry:3600000},until:Date.now()+3600000}});NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bpCam',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCam'}]"},
+  {id:'eraseStay', go:"NAV=[{screen:'settings'},{screen:'setId'},{screen:'eraseStay'}]"},
+  {id:'eraseStart',go:"NAV=[{screen:'settings'},{screen:'setId'},{screen:'eraseStart'}]", input:'#er_phrase'},
   {id:'erase',     go:"NAV=[{screen:'erase',params:{to:''}}]", input:'#er_code'},
   {id:'history',   go:"NAV=[{screen:'history'}]"},
   /* Edit a finished workout (audit TRK-6): fields, set rows, the Save bar. */
@@ -228,9 +244,13 @@ const SCREENS=[
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
+  {id:'planAsk',   go:"NAV=[{screen:'planAsk',params:{at:'goal'}}]"},
+  {id:'planAskDays',go:"NAV=[{screen:'planAsk',params:{at:'days'}}]"},
+  {id:'histImport',go:"NAV=[{screen:'histImport',params:{}}]"},
   {id:'plans',     go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}]"},
   {id:'planFolder',go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
+  ...SHR_SCREENS.map(([id,go])=>({id:id.replace(' ','-'),go})),   // a program that was sent (ui/program-send.js)
   {id:'planLook',  go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
   {id:'finish fb', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}]"},
   {id:'finish fb skipped', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};(ST.draft.fin=ST.draft.fin||{}).fbSkip=true;NAV=[{screen:'finish',params:{}}]"},
@@ -238,6 +258,9 @@ const SCREENS=[
   {id:'planPrio',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}},{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'planPrioOn',go:PRIO_SEED+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}},{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
+  /* a lift that can be picked: the bench press done in six of the last weeks, for this drawing only */
+  {id:'peakPick',  go:"ST.draft=null;(()=>{const was=ST.sessions;ST.sessions=was.concat([0,1,2,3,4,5].map(i=>{const d=addDays(today(),-3-i*7),at=new Date(d+'T18:00:00').getTime();"+
+    "return{id:'pw'+i,date:d,start:at,end:at+36e5,entries:[{exId:'s_bench_press',sets:[{w:100,reps:5,done:true},{w:100,reps:5,done:true}]}]}}));setTimeout(()=>{ST.sessions=was},0)})();NAV=[{screen:'peak'}]"},
   {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
   {id:'peakTestHard',go:PK_HARD+"NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
   {id:'peakDone',  go:PK_DONE+"NAV=[{screen:'peakDone',params:{}}]"},
@@ -324,7 +347,7 @@ const ACC_SIGN=CREW_SIGN+"CL().consent={sync:{granted:true,at:Date.parse('2026-1
    where the screen keeps them for this page's life, so the screens draw their data, not their wait. */
 const ADM_FIX=require('./fixtures/admin-replies.json');
 const ADM_SIGN=CREW_SIGN+"(function(){var f="+JSON.stringify(ADM_FIX)+";ADM_TOK=String(CL().token);ADM_OWNER={until:Date.now()+9*36e5,email:'ivan@example.no'};ADM_ASKED=true;"+
-  "['overview','growth','people','locations','sync','ai','garmin','push','access'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
+  "['overview','growth','people','locations','sync','ai','garmin','push','access','pro/items'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
   "ADMC['people/'+f.person]={at:Date.now(),data:f['people/'+f.person]};ADMH={id:f.person,handle:'olena_k',data:f.health};window.__admP=f.person})();";
 const ADM_P=ADM_FIX.person;
 const ADM_SCREENS=[
@@ -335,6 +358,7 @@ const ADM_SCREENS=[
   {id:'adm-export',   go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminWhy',params:{id:'"+ADM_P+"',m:'export'}}]"},
   {id:'adm-data',     go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminData',params:{id:'"+ADM_P+"'}}]"},
   {id:'adm-log',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminLog'}]"},
+  {id:'adm-pro',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminPro'}]"},
   {id:'adm-places',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'locations'}}]"},
   {id:'adm-ai',       go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'ai'}}]"},
   {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
@@ -346,6 +370,39 @@ const ADM_SCREENS=[
   /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
+];
+/* OVERHUMAN Pro (ui/screen-pro.js): the server's answer stood in, one entry per look of the screen; and the PRO row at
+   the places where AI adds to the app's own answer. */
+const {proAnswers,proSet}=require('./pro-seed.js'), PRO_NOW=proAnswers(LINT_CLOCK), PRO_SIGN=k=>CREW_SIGN+"ST.profile.born=1995;"+proSet(PRO_NOW[k]);
+const PRO_AT="NAV=[{screen:'pro',params:{}}];", PRO_ORDER="NAV=[{screen:'pro',params:{}},{screen:'proorder',params:{}}];";
+const PRO_SCREENS=[
+  {id:'pro-free',    go:PRO_SIGN('free')+"viewSet('pro.plan','month');"+PRO_AT},
+  {id:'pro-soon',    go:PRO_SIGN('soon')+PRO_AT},
+  {id:'me-pro',      go:PRO_SIGN('early')+"ST.profile.name='Oleksandra Bondarenko-Hrytsenko';NAV=[];TAB='me'"},
+  {id:'me-tester',   go:PRO_SIGN('tester')+"NAV=[];TAB='me'"},
+  {id:'pro-order',   go:PRO_SIGN('free')+"viewSet('pro.plan','month');"+PRO_ORDER},
+  {id:'pro-need',    go:PRO_SIGN('trial')+"viewSet('pro.plan','year');PROUI.need=true;"+PRO_ORDER},
+  {id:'pro-month',   go:PRO_SIGN('monthOnly')+"PROUI.ok=true;"+PRO_ORDER},
+  {id:'pro-off',     go:PRO_SIGN('off')+PRO_AT},
+  {id:'pro-early',   go:PRO_SIGN('early')+PRO_AT},
+  {id:'pro-tester',  go:PRO_SIGN('tester')+PRO_AT},
+  {id:'pro-paid',    go:PRO_SIGN('fresh')+PRO_AT},
+  {id:'pro-ending',  go:PRO_SIGN('ending')+PRO_AT},
+  {id:'pro-failing', go:PRO_SIGN('failing')+PRO_AT},
+  {id:'pro-hold',    go:PRO_SIGN('hold')+PRO_AT},
+  {id:'pro-thanks',  go:PRO_SIGN('fresh')+"PROUI.back='done';"+PRO_AT},
+  {id:'pro-gift',    go:PRO_SIGN('gift')+PRO_AT},
+  {id:'pro-none',    go:PRO_SIGN('free')+"PROUI.back='none';"+PRO_AT},
+  {id:'pro-left',    go:PRO_SIGN('free')+"PROUI.back='left';PROUI.at=Date.now();"+PRO_AT},
+  {id:'pro-age',     go:PRO_SIGN('minor')+"ST.profile.born=null;"+PRO_AT},
+  {id:'pro-row',     go:PRO_SIGN('early')+"NAV=[];TAB='me'"},
+  {id:'pro-why', go:PRO_SIGN('free')+"PROUI.why='stats';"+PRO_AT},
+  {id:'pro-conn', go:PRO_SIGN('free')+"CSTAT={url:'https://overhuman.app/mcp',services:['a','b'],grants:[]};CONNS=['a','b'];PROUI.why='integrations';"+PRO_AT},
+  {id:'pro-prog', go:PRO_SIGN('free')+"window.__room=window.__room||planRoom;planRoom=function(){return false};setTimeout(function(){planRoom=window.__room},0);PROUI.why='programs';"+PRO_AT},
+  {id:'pro-stats',   go:PRO_SIGN('free')+"NAV=[{screen:'stats'}]"},
+  {id:'pro-weekly',  go:PRO_SIGN('free')+"NAV=[{screen:'weekly'}]"},
+  {id:'pro-swap',    go:PRO_SIGN('free')+"NAV=[];ST.draft=null;var m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},
+  {id:'pro-supp',    go:PRO_SIGN('free')+"NAV=[];suppOwn()"},
 ];
 /* The sign-in screen (Ivan, 22 Dec): signed out for as long as it stands, CREW_OFF signs the lifter back in. The email step with
    the tallest and the widest picture, the code step, and an error on each. */
@@ -362,8 +419,11 @@ const CREW_SCREENS=[
   {id:'acc-ai-off',  go:ACC_SIGN+"CL().consent.ai={granted:false,at:1,v:'1'};NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
   {id:'acc-bodyfat', go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'bodyfat'}}]"},
   {id:'acc-sync',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'sync'}}]"},
+  /* reading programs with AI: the switch that stood on the Settings root until it became sections (21 Dec) */
+  {id:'acc-import',  go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'},{screen:'accDet',params:{k:'import'}}]"},
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
+  {id:'bring',     go:CREW_SIGN+"CL().inv={who:clInvWho(),tok:'0123456789abcdef0123456789abcdef'};CLINV=null;NAV=[{screen:'bring'}];TAB='me'"},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
   /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
@@ -376,8 +436,13 @@ const CREW_SCREENS=[
   {id:'compete-result', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"},
   /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
-  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(ADM_SCREENS);
+  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(PRO_SCREENS,ADM_SCREENS);
+/* The label camera as a free account sees it: with the row of what Pro adds under it. */
+SHEETS.find(x=>x.id==='sheet:label camera').go=PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')";
 const CREW_SHEETS=[
+  {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
+  {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();var __u=uiBusy;uiBusy=async function(){return{confirm:'w1',name:'Oleksandra Bondarenko-Hrytsenko',contract:'OVERHUMAN Pro',ordered:Date.now(),to:'oleksandra.bondarenko@example.com',amount:4900,currency:'NOK'}};proWithdrawAsk();uiBusy=__u"},
+  {id:'sheet:pro why', go:PRO_SIGN('free')+"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"},
   /* the "⋯" of a post (Ivan, 22 Dec: no block on a post) and its steps; then the "⋯" of a friend's profile and of someone
      only followed, where Block, Unfriend and Unfollow are */
   {id:'sheet:post menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safDraw()"},

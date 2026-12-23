@@ -103,8 +103,13 @@ design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
 sport       public/js/ui/screen-cal.js
+sport       public/js/ui/cal-views.js
 sport       public/js/ui/screen-form.js
 sport       public/js/ui/screen-zones.js
+sport       public/js/ui/screen-curve.js
+sport       public/js/ui/screen-act.js
+sport       public/js/ui/screen-build.js
+sport       public/js/ui/workout-send.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
 sport       public/js/ui/sport-hue.js
@@ -112,11 +117,16 @@ health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js
 health      public/js/ui/sleep-fix.js
 health      public/js/ui/more-friends.js
+health      public/js/ui/screen-bring.js
+health      public/js/ui/screen-partner.js
+health      public/js/data/partner-terms.js
+health      public/js/data/partner-tips.js
 onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js
 foodui      public/js/ui/screen-food.js
 foodui      public/js/ui/screen-food-an.js
+foodui      public/js/ui/screen-recipes.js
 foodui      public/js/ui/basic-foods.js
 foodui      public/js/data/basic-art.js
 foodui      public/js/ui/screen-meals.js
@@ -130,6 +140,10 @@ training    public/js/domain/training.js
 training    public/js/domain/meso.js
 training    public/js/domain/session*.js
 training    public/js/domain/plan-*.js
+training    public/js/domain/program-share.js
+training    public/js/data/program-take.js
+training    public/js/ui/program-send.js
+training    worker/shares.js
 training    public/js/domain/programs.js
 training    public/js/domain/swap.js
 training    public/js/domain/warmup.js
@@ -167,6 +181,7 @@ import      public/js/domain/program-text.js
 import      public/js/domain/program-format.js
 import      public/js/domain/ocr-columns.js
 import      public/js/data/garmin*.js
+import      public/js/data/links.js
 import      public/js/data/hevy.js
 import      public/js/data/import*.js
 import      public/js/data/program-import.js
@@ -175,6 +190,7 @@ import      public/js/data/ex-match.js
 import      public/js/data/new-exercise.js
 import      public/js/data/zip.js
 import      public/js/ui/screen-garmin.js
+import      public/js/ui/screen-links.js
 import      public/js/ui/screen-import.js
 import      public/js/ui/import-rides.js
 import      public/js/domain/act-merge.js
@@ -182,6 +198,7 @@ import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
 import      public/js/scan-worker.js
 import      worker/garmin.js
+import      worker/links.js
 import      worker/import-ai.js
 
 nutrition   public/js/domain/nutrition.js
@@ -201,6 +218,8 @@ nutrition   worker/supp-lookup.js
 
 food        public/js/domain/food*.js
 food        public/js/data/foods.js
+food        public/js/data/recipes.js
+food        public/js/domain/recipe-rules.js
 food        public/js/data/food-icons.js
 
 endurance   public/js/domain/train-load.js

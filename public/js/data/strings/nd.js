@@ -113,9 +113,8 @@ strings('nd',{
   sum4:       ['Last 28 days','Останні 28 днів'],
   /* recipes */
   rcNew:      ['New recipe','Новий рецепт'],
-  rcNone:     ['No recipes yet. A recipe is a dish you cook often: add the ingredients once, then log it in one tap.',
-               'Рецептів ще немає. Рецепт — це страва, яку готуєш часто: додай інгредієнти раз, далі записуй одним тапом.'],
-  rcKcal:     ['{n} kcal per serving','{n} ккал на порцію'],
+  rcNone:     ['No recipes of your own yet. A recipe is a dish you cook often: add the ingredients once, then log it in one tap.',
+               'Своїх рецептів ще немає. Це страва, яку готуєш часто: додай інгредієнти раз, далі записуй одним тапом.'],
   /* More · Data (Ivan, 11 Dec): connections and import & export, one group */
   dataSec:    ['Data','Дані'],
   conn:       ['Connections','Підключення'],

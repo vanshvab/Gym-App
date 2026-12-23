@@ -30,7 +30,9 @@ import { sha256Hex, sameHex, sixDigits } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { garminForget } from './garmin.js';
+import { linksForget } from './links.js';
 import { foodFixForget } from './food-fix.js';
+import { billingOwed, billingClose } from './billing.js';
 
 export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
 export const ERASE_TRIES = 5;                 // wrong tries before the code burns
@@ -49,6 +51,7 @@ export const ERASE = [
   ['social_prefs',     'DELETE FROM social_prefs WHERE user_id = ?1'],
   ['chat_perms',       'DELETE FROM chat_perms WHERE asker_id = ?1 OR owner_id = ?1'],
   ['reactions',        'DELETE FROM reactions WHERE user_id = ?1 OR message_id IN (SELECT id FROM messages WHERE from_id = ?1 OR to_id = ?1)'],
+  ['program_shares',   'DELETE FROM program_shares WHERE user_id = ?1 OR message_id IN (SELECT id FROM messages WHERE from_id = ?1 OR to_id = ?1)'],
   ['messages',         'DELETE FROM messages WHERE from_id = ?1 OR to_id = ?1'],
   ['consents',         'DELETE FROM consents WHERE user_id = ?1'],
   ['account_age',      'DELETE FROM account_age WHERE user_id = ?1'],
@@ -65,6 +68,12 @@ export const ERASE = [
   /* The owner's access log keeps that someone was looked at, not who, nor the
      note (it may quote their request) — worker/admin.js. */
   ['admin_access',     "UPDATE admin_access SET target_id = 'erased', note = NULL WHERE target_id = ?1"],
+  /* What was paid stays in the books without the person (retention.js); a
+     subscription is marked to end and the last order page is noted in the same
+     transaction; Stripe is told after it (billingClose, below, then the cron). */
+  ['billing_subs',     "UPDATE billing_subs SET user_id = 'erased', note = NULL, kill = CASE WHEN source = 'stripe' AND ended_at IS NULL THEN 1 ELSE kill END WHERE user_id = ?1"],
+  ['billing_closed',   'INSERT OR IGNORE INTO billing_closed (session_id, at) SELECT session_id, CAST(unixepoch() * 1000 AS INTEGER) FROM billing_ids WHERE user_id = ?1 AND session_id IS NOT NULL'],
+  ['billing_ids',      'DELETE FROM billing_ids WHERE user_id = ?1'],
   ['ai_weekly',        'DELETE FROM ai_weekly WHERE user_id = ?1'],
   ['weekly_prefs',     'DELETE FROM weekly_prefs WHERE user_id = ?1'],
   ['weekly_push',      'DELETE FROM weekly_push WHERE user_id = ?1'],
@@ -97,6 +106,9 @@ export const ERASE = [
   ['garmin_purges',    'DELETE FROM garmin_purges WHERE user_id = ?1'],
   ['garmin_capture',   'DELETE FROM garmin_capture WHERE user_id = ?1'],
   ['garmin_connections','DELETE FROM garmin_connections WHERE user_id = ?1'],
+  ['link_waiting',     'DELETE FROM link_waiting WHERE user_id = ?1'],
+  ['link_flow',        'DELETE FROM link_flow WHERE user_id = ?1'],
+  ['link_accounts',    'DELETE FROM link_accounts WHERE user_id = ?1'],
   ['mcp_tokens',       'DELETE FROM mcp_tokens WHERE user_id = ?1'],
   ['mcp_grants',       'DELETE FROM mcp_grants WHERE user_id = ?1'],
   ['mcp_requests',     'DELETE FROM mcp_requests WHERE user_id = ?1'],
@@ -114,6 +126,11 @@ export const NOT_PERSONAL = {
   schema_meta: 'which version of schema.sql the database has been brought up to (worker/schema.js): a hash and a time; no user id',
   food_fix_shared:  'a product\'s agreed numbers per 100 g, how many agreed and the day; nothing about who (worker/food-fix.js)',
   food_fix_pending: 'a product\'s numbers waiting for agreement under an HMAC of account and product; no user id. An erased account\'s rows are found by recomputing that HMAC (foodFixForget, below) and go in the same batch',
+  pro_switch: 'which items of Pro the owner has switched, for everybody; no user id',
+  pro_switch_log: 'when an item of Pro was switched; no user id',
+  billing_events: 'numbers of the notifications from Stripe already handled, so one is not handled twice; no user id',
+  billing_closed: 'the number of an order page whose account is gone, until Stripe says it is settled; no user id, no address, nothing about who',
+  billing_msgs: 'which letter about which subscription left and when; no address, no text, no user id. The subscription row it names loses its person above',
   admin_daily: 'one line a day of totals for the owner\'s panel: accounts and how many were seen in 7 and 30 days; no user id',
   research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone, which also does it when the account is deleted there: ui/screen-erase.js)',
 };
@@ -182,6 +199,8 @@ export async function eraseUser(env, me) {
   /* Garmin is told the consent is withdrawn before its tokens are erased
      (its terms require it), and the freed slot goes to the waitlist. */
   await garminForget(env, me);
+  const owed = await billingOwed(env, me);
+  await linksForget(env, me);
   /* Many tables are made on first use (push, avatars, the weekly report…), so
      a database where nobody ever used a feature does not have its table — and
      one statement on a missing table would fail the whole batch, refusing
@@ -192,4 +211,7 @@ export async function eraseUser(env, me) {
     const st = env.DB.prepare(sql);
     return /\?2/.test(sql) ? st.bind(me.id, me.email || '') : st.bind(me.id);
   }).concat(await foodFixForget(env, me.id)));
+  /* A paid subscription ends with the account. Stripe is told only now: an erasure that failed has changed
+     nothing there, and one that went through is finished by the cron if Stripe does not answer. */
+  await billingClose(env, owed).catch(e => console.log('billing close', e && e.message));
 }

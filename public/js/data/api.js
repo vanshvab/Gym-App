@@ -35,7 +35,7 @@ async function api(path,opts){
   if(featOff)return featOff;
   const h=Object.assign({},opts.headers||{});
   if(opts.body!==undefined){h['content-type']='application/json';opts.body=JSON.stringify(opts.body)}
-  if(CL().token)h.authorization='Bearer '+CL().token;
+  const sentAs=CL().token; if(sentAs)h.authorization='Bearer '+sentAs;
   const limit=opts.timeout||(API_TIMEOUT.slowPaths.test(path)?API_TIMEOUT.slow:API_TIMEOUT.normal);
   const clock=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(limit):null;
   const signal=opts.signal&&clock&&AbortSignal.any?AbortSignal.any([opts.signal,clock]):(opts.signal||clock||undefined);
@@ -57,8 +57,9 @@ async function api(path,opts){
      portal's, and these paths answer 401 about something else (a mistyped code, a Hevy key Hevy refused).
      The session ended without a sign-out: the state stays, and whose it is is written
      down first (data/sync.js syncOwner) — the user went with the session, and without
-     an owner this state would count as nobody's and join the next account signed into. */
-  if(res.status===401&&r.json&&CL().token&&!API_401_OTHER.test(path)){
+     an owner this state would count as nobody's and join the next account signed into.
+     It speaks of the session it was asked with: a late no to the last one never signs out the one signed into since. */
+  if(res.status===401&&r.json&&sentAs&&CL().token===sentAs&&!API_401_OTHER.test(path)){
     const u=CL().user;
     if(CL().owner==null&&u&&u.id!=null){CL().owner=String(u.id);CL().ownerName=u.handle||''}
     CL().token=null;CL().user=null;save();
@@ -127,7 +128,7 @@ function authForget(keepData){
   const was=typeof syncOwner==='function'?syncOwner():'';
   if(typeof privOwner==='function')privOwner('','give');
   ST.settings.avaSent='';
-  CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;CL().owner='';CL().ownerName='';save();
+  CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;CL().owner='';CL().ownerName='';CL().inv=null;save();
   if(was&&typeof photoGive==='function')photoGive(was);
 }
 /* What a nickname may be, in one place, so the screen and the check cannot

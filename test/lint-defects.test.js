@@ -33,8 +33,9 @@ const CASES=[
   {n:'«Форма −9» (Analytics · Bike): a card of fixed height cuts its last line',
    theme:'dark', go:ON+"viewSet('stats.scope','bike');TAB='prog'", find:"#view .ndsoon", fault:'clip'},
   {n:'«Тема, мова, одиниці» (More · Settings): a card of fixed height cuts its last line',
-   /* Settings is a screen since 20 Dec: the row is on it, and go() draws it */
-   theme:'dark', go:ON+"TAB='me';NAV=[];setSheet()", find:"#view button.idsum[onclick='appSheet()']", fault:'clip', sheet:true},
+   /* Settings is a screen since 20 Dec, its rows the iPhone's since 21 Dec: the row's padding holds its text in
+      whatever height it is given, so the box that can cut it is the row's text column */
+   theme:'dark', go:ON+"TAB='me';NAV=[];setSheet()", find:"#view #p_look .k-main", fault:'clip', sheet:true},
   {n:'«Тижневий звіт» (Analytics, light): a card of fixed height cuts its last line',
    theme:'light', go:ON+"viewSet('stats.scope','all');TAB='prog'", find:"#view .wkopen", fault:'clip'},
   {n:'«Присідання зі штангою» (lifts, light): a list card of fixed height cuts its last row',

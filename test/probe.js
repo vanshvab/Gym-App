@@ -95,9 +95,10 @@ async function boot(o){
   const {headersFor}=require('./asset-headers.js');
   /* One addition, for the tests themselves: they open screens by evaluating
      strings in the page (eval(a.go)). The app may not — test/no-eval.test.js
-     holds the app's own code to that — so the policy is otherwise the real one. */
+     holds the app's own code to that — so the policy is otherwise the real one.
+     o.strictCsp serves the policy exactly as a phone gets it. */
   const secFor=function(u){const h=headersFor(u);
-    if(h['content-security-policy'])h['content-security-policy']=h['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
+    if(!o.strictCsp&&h['content-security-policy'])h['content-security-policy']=h['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
     return h};
   const srv=http.createServer(function(q,r){
     let f=path.join(ROOT,q.url.split('?')[0]);
@@ -143,6 +144,10 @@ async function boot(o){
 
   const got=await page.evaluate(function(a){
     ST.settings.lang=a.lang;
+    /* "As the system": the theme under test is the page's colorScheme, as every test here chooses it. A new person starts in
+       dark (core/store.js), and without this line a test that asks for light would be measuring dark (test/dark-first.test.js
+       opens its own phones). A test may still set a theme in o.state. */
+    ST.settings.theme='';
     if(a.onboarded!==false)ST.onboard={done:true,auth:true,imp:true,you:true};
     if(a.seed==='lifter')seedDemo();
     if(a.state)/* eslint-disable no-eval */ eval(a.state);

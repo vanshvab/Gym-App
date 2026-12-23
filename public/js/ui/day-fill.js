@@ -128,7 +128,7 @@ function dfillOpened(){return viewOf('fill.open','0')==='1'}
 function dfillFold(){viewSet('fill.open',dfillOpened()?'0':'1');DFILL_OPEN=null;DFILL_PEND=null;haptic('light');render()}
 /* The block in Add food, or nothing: hidden, a dish being built, another day, too early, or no plan. */
 function dfillBox(){
-  if(rcPicking()||foodDay()!==today()||!cardOn('fill')||!dfillLate(today(),minsNow()))return'';
+  if(rcPicking()||rcpPicking()||foodDay()!==today()||!cardOn('fill')||!dfillLate(today(),minsNow()))return'';
   const plan=dfillPlan(today()); if(!plan)return'';
   const open=dfillOpened();
   return'<div class="card dfx'+(open?' open':'')+'" id="dfcard">'+

@@ -229,6 +229,7 @@ function stationNeed(ex){
   }
   if(eq==='dumbbell'){
     add('dumbbell');
+    if(has(/Stability Ball/)){add('ball');return out}     // the ball is the bench (T-GX 2, 22 Dec)
     if(has(/Preacher/))add('preacher');
     else if(has(/Incline|Chest Supported|Spider|Prone|Arnold|Seated/)&&!has(/Seated Dumbbell Calf|Seated Hammer|Seated Dumbbell Curl|Seated Lateral|Seated Rear/))add('incline');
     else if(has(/Decline/))add('decline');
@@ -243,14 +244,14 @@ function stationNeed(ex){
     /* an inverted row needs something to pull on, and the library's own bodyweight programme (bw3) already says
        so: loops, rings or the edge of a table. No station — and the feet-elevated version is the same row with the feet on a
        chair: no station either (T44 review: the rule had asked for a bench and the home programme lost a pull). */
-    else if(has(/Glute Ham Raise/))add('ghd');
+    else if(has(/Glute Ham Raise|^GHD /))add('ghd');
     else if(has(/^Nordic Curl/))add('nordic');
-    else if(has(/Back Extension/))add('hyper');
+    else if(has(/Back Extension/)&&!has(/Stability Ball/))add('hyper');
     else if(has(/Ab Wheel/))add('abwheel');
     /* The slider leg curl needs no kit: a towel or socks on a smooth floor slide as well as sliders do, and its own
        technique says so (Ivan's choice, 15 Dec: until then the home plan's hamstrings were a yoga stretch). */
     else if(has(/Slider|Stability Ball|Adductor Slide/)&&!has(/^Slider Leg Curl$/))add('ball');
-    else if(has(/Box Jump|Bench Dip|Decline (Crunch|Sit Up|Push Up)|Incline Push Up/))add(has(/Box Jump/)?'box':'bench');
+    else if(has(/Box Jump|Bench Dip|Decline (Crunch|Sit Up|Push Up)|Incline Push Up|Foot Elevated Glute Bridge/))add(has(/Box Jump/)?'box':'bench');
     /* extra weight has to hang on something: a belt, a vest, a dumbbell between the feet (ALT) */
     if(has(/^Weighted (Pull Up|Chin Up|Dip)$/))add('dipbelt');
     if(has(/^Weighted Push Up$/))add('vest');

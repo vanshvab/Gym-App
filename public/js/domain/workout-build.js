@@ -182,6 +182,35 @@ function stwFromTpl(key,sport){
   return{id:uid(),name:'',sport:sport,tpl:key,steps:stwIds(t.build(sport))};
 }
 
+/* ---------- changing the steps ----------
+   Every change gives a new list; the one it was given stays as it was. */
+/* fn(node) -> the nodes that stand in its place ([] removes it); a repeat left with nothing goes too. */
+function stwChange(nodes,id,fn){
+  return[].concat(...(nodes||[]).map(function(x){
+    if(x.id===id)return fn(x);
+    if(x.k!=='rep')return[x];
+    const s=stwChange(x.steps,id,fn); return s.length?[Object.assign({},x,{steps:s})]:[];
+  }));
+}
+const stwFind=(nodes,id)=>(nodes||[]).reduce((r,x)=>r||(x.id===id?x:x.k==='rep'?stwFind(x.steps,id):null),null);
+/* The list a node stands in: {list, at, rep} — rep: the id of its repeat, '' at the top. */
+function stwWhere(nodes,id,rep){
+  const at=(nodes||[]).findIndex(x=>x.id===id); if(at>=0)return{list:nodes,at:at,rep:rep||''};
+  return(nodes||[]).reduce((r,x)=>r||(x.k==='rep'?stwWhere(x.steps,id,x.id):null),null);
+}
+/* Within one list: from one place to another. rep: '' for the top. */
+function stwMove(nodes,rep,from,to){
+  const mv=l=>{if(!(from>=0&&from<l.length&&to>=0&&to<l.length))return l;const c=l.slice();c.splice(to,0,c.splice(from,1)[0]);return c};
+  return rep?stwChange(nodes,rep,x=>[Object.assign({},x,{steps:mv(x.steps)})]):mv(nodes);
+}
+/* The same workout aimed by another measure: every target becomes the same zone of it, no target stays none.
+   tgt(m, zone, step) gives the target of a zone; stwZoneTgt when it is left out. */
+function stwAim(nodes,m,tgt){
+  tgt=tgt||stwZoneTgt;
+  return(nodes||[]).map(x=>x.k==='rep'?Object.assign({},x,{steps:stwAim(x.steps,m,tgt)}):!x.tgt||x.tgt.m===m?x:
+    Object.assign({},x,{tgt:tgt(m,zoneOf(STW_ZKIND[x.tgt.m],stwF(x.tgt))||1,x)}));
+}
+
 /* ---------- saved workouts (ST.stw, stamped) ---------- */
 const stwList=()=>(Array.isArray(ST.stw)?ST.stw:[]).filter(w=>w&&!w.off);
 function stwSave(w){

@@ -59,22 +59,23 @@ function baseNeedsProfile(f){
 /* ---------- the arithmetic ----------
    Both functions take a base food or its id and grams in the state the row
    names (raw rice is raw rice). Every value is per the amount given; a value
-   the row does not have is null. */
+   the row does not have is null. A food of the person's own (a scanned packet, a dish) is read the same way. */
 function baseAmount(food,g){
   const x=typeof food==='string'?baseById(food):food;
   if(!x||!(+g>=0))return null;
   const k=+g/100, out={g:+g};
-  ['kcal','p','c','f'].forEach(function(n){out[n]=x.per[n]*k});
-  BASE_NUT_KEYS.forEach(function(n){out[n]=x.nut&&x.nut[n]!=null?x.nut[n]*k:null});
+  ['kcal','p','c','f'].forEach(function(n){out[n]=x.per[n]==null?null:x.per[n]*k});
+  BASE_NUT_KEYS.forEach(function(n){out[n]=x.nut&&x.nut[n]!=null&&!(x.nutGap&&x.nutGap.indexOf(n)>=0)?x.nut[n]*k:null});
   out.salt=saltFromSodium(out.sodium);
   /* Free sugars (WHO 2015): all the sugars of a food that is itself a free
      sugar or made with added sugar, none of any other. For milk chocolate this
      also counts its milk sugar, a few grams in 50: the line errs high, never low. */
   /* Matvaretabellen measures added sugar on its own, so there it is the figure itself. */
-  out.free=x.freeSugar?out.sugars:x.mvt?out.added:0;
+  /* A packet does not say which of its sugars are free, so all of them count: high, never low; null when it gives none. */
+  out.free=x.src!=='base'||x.freeSugar?out.sugars:x.mvt?out.added:0;
   return out;
 }
-/* A list of ingredients — [{base:'oats-r', g:40}, …] — summed, and divided by
+/* A list of ingredients — [{base:'oats-r', g:40}, …], or {food, g} for one that is no base row — summed, and divided by
    servings when given. `missing` names every base id that is not in the list
    of foods; a total that needed one of them is not given at all (null). */
 function baseTotals(items,servings){
@@ -82,13 +83,13 @@ function baseTotals(items,servings){
   const sum={}, missing=[], unknown={};
   keys.forEach(function(k){sum[k]=0});
   (items||[]).forEach(function(it){
-    const a=it&&baseAmount(it.base,it.g);
+    const a=it&&baseAmount(it.food||it.base,it.g);
     if(!a){missing.push(it&&it.base);return}
     keys.forEach(function(k){if(a[k]==null)unknown[k]=1;else sum[k]+=a[k]});
   });
   keys.forEach(function(k){sum[k]=missing.length||unknown[k]?null:sum[k]/n});
   sum.missing=missing;
-  sum.freeSugar=(items||[]).some(function(it){const x=it&&baseById(it.base);return!!(x&&x.freeSugar)});
+  sum.freeSugar=(items||[]).some(function(it){const x=it&&(it.food||baseById(it.base));return!!(x&&x.freeSugar)});
   return sum;
 }
 

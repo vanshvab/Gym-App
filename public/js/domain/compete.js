@@ -58,15 +58,16 @@ function cpLead(a,b){
   return{lead:a>b?0:1,pct:Math.round((Math.max(a,b)/Math.min(a,b)-1)*100)};
 }
 /* mine, theirs: {exId: kg}. Base lifts always, in their order ("—" where
-   missing); then every other lift both have. `ahead`/`behind` count base lifts
-   where both have a number. */
+   missing); then every other lift both have; `rest` is every lift only one of
+   the two has. `ahead`/`behind` count base lifts where both have a number. */
 function cpVs(mine,theirs){
   mine=mine||{};theirs=theirs||{};
   const row=function(id){const a=mine[id]!=null?mine[id]:null,b=theirs[id]!=null?theirs[id]:null;return Object.assign({id:id,a:a,b:b},cpLead(a,b))};
   const base=CP_BASE.map(row);
   const more=Object.keys(mine).filter(function(id){return CP_BASE.indexOf(id)<0&&theirs[id]!=null}).map(row);
+  const rest=Object.keys(Object.assign({},mine,theirs)).filter(function(id){return CP_BASE.indexOf(id)<0&&(mine[id]==null)!==(theirs[id]==null)}).map(row);
   const both=base.filter(function(r){return r.a!=null&&r.b!=null});
-  return{base:base,more:more,both:both.length,ahead:both.filter(function(r){return r.lead===0}).length,behind:both.filter(function(r){return r.lead===1}).length};
+  return{base:base,more:more,rest:rest,both:both.length,ahead:both.filter(function(r){return r.lead===0}).length,behind:both.filter(function(r){return r.lead===1}).length};
 }
 
 /* ---------- the week ---------- */

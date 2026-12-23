@@ -20,6 +20,7 @@
      - a step of equipment (audit T9): from the first session (two before it at
        least) where it and every later one sit under 0.75 of the median of all
        before it, the lift is read from there as a new start;
+     - no session of the first 14 days back after 10 or more without training (Ivan, 23 Dec);
      - 2.5 %: (30 + 11) / (30 + 10) = 1.025, one rep at ten; a change of at
        least that is up or down, and only when at least 8 of the 9 pairs
        (each of the last 3 sessions against each of the 3 before; a tie half)
@@ -68,10 +69,14 @@ const SS=A.ST.sessions;
 
 /* ---------- the independent reading ---------- */
 const ep=(w,r)=>w>0?w*(1+r/30):0;
+/* Back after time off (Ivan, 23 Dec): the first session after 10 days or more without any, and all of the 14 days
+   after it, are no evidence. Counted in whole days from every date of the export. */
+const dayNo=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5), ALL=[...new Set(SS.map(s=>dayNo(s.date)))].sort((a,b)=>a-b);
+const RETURNS=ALL.filter((n,i)=>i&&n-ALL[i-1]>=10), back=d=>RETURNS.some(r=>dayNo(d)>=r&&dayNo(d)-r<=14);
 function mine(exId,asOf){
   const since=plus(asOf,-56), rows=[];
   SS.forEach(s=>{
-    if(s.date<since||s.date>asOf)return;
+    if(s.date<since||s.date>asOf||back(s.date))return;
     const sets=[];
     s.entries.filter(e=>e.exId===exId&&!e.rec).forEach(e=>e.sets.forEach(x=>{
       if(x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0))sets.push(x)}));

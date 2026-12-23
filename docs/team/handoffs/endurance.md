@@ -63,8 +63,26 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 ## 23 Dec: thresholds and zones (`ui/screen-zones.js`, routes `zones`, `thrEdit`, `thrTest`)
 - bike.md build order 2, for bike, run and swim. `zoneEdges` gives the edges as `zoneOf` sorts them: at 250 W zone 3 ends at 226, not at the 225 of
   the mockup. `thrOffers` is `thrPropose` without what was answered "Not now" (`thrDecline`, stored in `ST.thr` as `no:<kind>:<sport>`, so it syncs).
-- `thrPropose` still offers a first threshold heart rate off any ride when nothing is known; `thrOffers` keeps it off the screen. P2 waits for Ivan.
+- `thrPropose` still offers a first threshold heart rate off any ride when nothing is known; `thrOffers` keeps it off the screen. P2 is built: `hrMaxFound` takes the highest beats of workouts only within 10.8 of the age formula (S277).
 - No plan editing follows a new threshold: steps are stored as percent, so planned watts move by themselves.
+
+## 23 Dec: "Send to…", a planned workout as a file (`ui/workout-send.js`)
+- bike.md 2.7, on a planned bike workout (Zwift, ROUVY, Karoo, MyWhoosh: .ZWO; Garmin by cable: .FIT) and a planned run (Garmin). Not for a swim.
+- The place chosen last stands first (`send.to`). Nothing is stored about what was sent: a line says the file is a copy, instead of the
+  "older version" notice of the spec, which needs `calSent`.
+- Folders: ROUVY and Karoo from their own help. Zwift's help names Documents, its forum says Windows moved to %LocalAppData%, so both are named.
+  MyWhoosh and GARMIN/NewFiles come from guides of other people. No file has been opened in a real app or device yet: a person has to.
+
+## 23 Dec: the workout screen and the power curve (`ui/screen-act.js` route `act`, `ui/screen-curve.js` route `curve`)
+- `actDetail` opens the screen for everything but strength, which keeps its sheet. `calOfAct` finds the plan a workout belongs to.
+- Run cadence is not shown: some files count one foot, some both. There is no second-by-second trace, so no ride chart and no minutes in power zones.
+- The curve reads `pwrRides`: a ride stored twice is counted once. The threshold is not taken from the best 20 minutes (a calculation, for Ivan).
+
+## 23 Dec: building a workout (`ui/screen-build.js`, route `calEdit`)
+- One set of steps, `domain/workout-build.js`; every change goes through `sbSet`, which draws and keeps the draft (`sb:n:<sport>`, `sb:c:<plan>`, `sb:w:<mine>`).
+- A draft remembers what the plan was when work began (`from`). If the plan has changed since, the plan is shown and the draft is offered.
+- A workout with no name is called by its main part (`sbAuto`). The top heart-rate zone ends at the person's highest pulse, or 10 % above its lower edge.
+- Not built: effort 1-10 as a target, ramps; the model has neither, and both change calculations.
 
 ## Open
 - F23 / F8 strategy tile (`ui/screen-strategy.js`, nutrition zone): still the ring and the plain mean 43.

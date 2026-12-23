@@ -18,7 +18,9 @@ function blank(){return{
      default height is a number the app made up about a person and then used
      in a body-fat estimate; empty asks once and is honest meanwhile. */
   profile:{name:'',goal:'bulk',sex:'',born:null,height:null,bw:[],ms:[],lm:{}},
-  settings:{rest:150,theme:'',unit:'kg'},
+  /* Dark until the person says otherwise (Ivan, 23 Dec: «дефолтною завжди є темна тема»). '' is an answer, "as the
+     system", and whoever already has a state keeps the one in it. */
+  settings:{rest:150,theme:'dark',unit:'kg'},
   customEx:[], exNotes:{}, exAliases:{},
   mesos:[], sessions:[], draft:null,
   impDraft:null,                         // an import being checked, kept until it is built

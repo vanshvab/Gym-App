@@ -17,7 +17,7 @@ function thrSay(kind,v,bare){
 }
 const thrUnit=k=>t(k==='power'?'zones.wU':k==='pace'?'zones.kmU':k==='css'?'zones.m100U':'zones.bpmU');
 /* A day of another year says the year: "20 Dec" would read as three days ago. */
-const dateY=d=>d.slice(0,4)===today().slice(0,4)?calDate(d):fmtDate(d,{day:'numeric',month:'short',year:'numeric'});
+const dateY=d=>d.slice(0,4)===today().slice(0,4)?calDate(d):fmtDate(d,{day:'numeric',month:'short',year:'numeric'}).replace(/\.? (\d{4}).*$/,' $1');
 function thrSrc(r){return t(r.src==='test'?'zones.srcTest':r.src==='offer'?'zones.srcOffer':'zones.srcTyped',{date:dateY(r.from)})}
 const thrKg=()=>((ST.profile||{}).bw||[])[0]||null;
 const thrWkg=v=>fmtNum(Math.round(v/thrKg().kg*100)/100);
@@ -25,7 +25,7 @@ const thrWkg=v=>fmtNum(Math.round(v/thrKg().kg*100)/100);
 function thrNow(kind,sc){
   const sp=thrSport(kind,sc), r=thrRec(kind,kind==='hr'||kind==='max'?sc:sp,today()); if(r)return{v:r.v,sub:thrSrc(r),rec:r};
   if(kind==='hr'){const h=hrOn(today(),sc);return h.thr?{v:h.thr,sub:t('zones.estAge'),est:true}:{v:null,sub:t(sc==='swim'?'zones.needM':'zones.needV')}}
-  if(kind==='max'){const h=hrOn(today(),sc);return h.max?{v:h.max,sub:t(hrMaxSeen(today())?'zones.seen':'zones.estAge'),est:true}:{v:null,sub:t('zones.needM')}}
+  if(kind==='max'){const h=hrOn(today(),sc);return h.max?{v:h.max,sub:t((hrMaxFound(today())||{}).src==='seen'?'zones.seen':'zones.estAge'),est:true}:{v:null,sub:t('zones.needM')}}
   return{v:null,sub:t(kind==='power'?'zones.needP':'zones.needV')};
 }
 function thrRow(kind,sc,go){
@@ -72,7 +72,7 @@ function thrOfferCard(sc){
   const o=thrOffersFor(sc)[0]; if(!o)return'';
   const est=o.kind==='hr'&&o.was!=null&&!thrRec('hr',o.sport,today());   // compared with the app's own estimate
   const a=o.act&&(ST.activities||[]).find(x=>x.id===o.act), v=thrSay(o.kind,o.v), d=o.date?calDate(o.date):'';
-  const why=o.kind==='power'?t('zones.whyPower',{date:d,v:thrSay('power',a?a.pw:o.v/THR_TEST20),n:v}):t(o.kind==='pace'?'zones.whyPace':o.kind==='css'?'zones.whyCss':o.kind==='hr'?'zones.whyHr':'zones.whyMax',{date:d,n:v});
+  const why=o.kind==='power'?t(a&&(a.best||{})[1200]>0?'zones.whyP20':'zones.whyPower',{date:d,v:thrSay('power',a?pwr20(a):o.v/THR_TEST20),n:v}):t(o.kind==='pace'?'zones.whyPace':o.kind==='css'?'zones.whyCss':o.kind==='hr'?'zones.whyHr':'zones.whyMax',{date:d,n:v});
   return'<div class="card fm-card zn-offer"><b>'+esc(t(o.kind==='max'?'zones.offerMax':est?'zones.offerEst':o.was==null?'zones.offerNew':'zones.offerT'))+'</b><div class="zn-was">'+(o.was==null?'':'<span><small>'+esc(t('zones.now'))+'</small><b>'+(est?'≈ ':'')+esc(thrSay(o.kind,o.was,1))+'</b></span>'+icon('fwd',18))+
     '<span><small>'+esc(t(o.was==null?THR_NAME[o.kind]:'zones.willBe'))+'</small><b>'+esc(v)+'</b></span></div><p class="sm muted">'+esc(why+' '+t('zones.offerEnd'))+'</p>'+
     '<div class="zn-two">'+uiBtn(t('zones.yes',{v:v}),"thrOfferYes('"+o.kind+"','"+sc+"')",'primary')+uiBtn(t('zones.no'),"thrOfferNo('"+o.kind+"','"+sc+"')",'')+'</div></div>';
@@ -154,5 +154,5 @@ function thrProfile(sc){
   if(!THR_MAIN[sc])return'';
   const go="go('zones',{sc:'"+sc+"'})", R=calList().filter(x=>x.kind==='race'&&x.sport===sc&&!x.skip&&x.date>=today())[0], d=R?loadDiff(today(),R.date):0;
   return'<div class="k-group"><div class="sectitle">'+esc(t(sc==='bike'?'zones.secBike':sc==='run'?'zones.secRun':'zones.secSwim'))+'</div>'+thrOfferCard(sc)+
-    uiList([thrRow(THR_MAIN[sc],sc,go),thrRow('hr',sc,go),R?uiRow({pic:uiPic('calendar'),raw:true,label:esc(calName(R)+' · '+calDate(R.date)),sub:esc(d?t('zones.raceIn',{n:d}):t('cal.today')),chev:true,onclick:"go('calItem',{id:"+calArg(R.id)+"})"}):''].filter(Boolean))+'</div>';
+    uiList([thrRow(THR_MAIN[sc],sc,go),thrRow('hr',sc,go),sc==='bike'?curveRow():'',R?uiRow({pic:uiPic('calendar'),raw:true,label:esc(calName(R)+' · '+calDate(R.date)),sub:esc(d?t('zones.raceIn',{n:d}):t('cal.today')),chev:true,onclick:"go('calItem',{id:"+calArg(R.id)+"})"}):''].filter(Boolean))+'</div>';
 }
