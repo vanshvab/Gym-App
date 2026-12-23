@@ -18,6 +18,7 @@ const TIMEOUT = 15000;
 const FILE_MAX = 20 * 1024 * 1024;
 const LIST_EVERY = 6 * 3600 * 1000;      // a missed notice is caught by asking for the list, at most this often
 const LIST_BACK = 30 * 86400 * 1000;     // how far back the first list goes
+const NOFILE_WAIT = 3 * 86400 * 1000;    // a workout without a file is asked for this long
 const WAIT_MAX = 200;                    // waiting workouts kept for a person
 
 const basic = (id, secret) => 'Basic ' + btoa(id + ':' + secret);
@@ -149,9 +150,17 @@ const getter = (p, token) => (path, init) => fetch(SERVICES[p].api + path, Objec
 
 /* ---------- connect ---------- */
 const COOKIE = 'oh_ln';
-export async function linkConnect(env, url, me, p) {
+/* What the free plan counts (worker/billing.js, integrations): the services on now. One that dropped us is not on, but
+   connecting it again is never "one more". `full(held)`: whether the plan has no room (worker/index.js). */
+export async function linksHeld(env, userId) {
+  await tables(env);
+  return ((await env.DB.prepare('SELECT service FROM link_accounts WHERE user_id = ?1 AND lost_at IS NULL').bind(userId).all()).results || []).map(r => SERVICES[r.service].name.toLowerCase());
+}
+const noRoom = async (env, userId, p, full) => !!full && !(await conn(env, userId, p)) && await full(userId);
+export async function linkConnect(env, url, me, p, full) {
   const S = SERVICES[p], c = config(env, p); if (!c.ready) return fail('links.unset', 503);
   await tables(env);
+  if (await noRoom(env, me.id, p, full)) return fail('links.plan', 402);
   const state = randomHex(24);
   await env.DB.prepare('INSERT INTO link_flow (state, user_id, service, expires_at) VALUES (?1, ?2, ?3, ?4)').bind(state, me.id, p, now() + FLOW_TTL).run();
   /* The state is pinned to this browser too: an approval link made by one account and opened in another person's
@@ -159,7 +168,7 @@ export async function linkConnect(env, url, me, p) {
   return json({ url: S.auth + '?' + form({ response_type: 'code', client_id: c.id, redirect_uri: redirect(url, p), scope: S.scope, state }) }, 200,
     { 'set-cookie': `${COOKIE}=${state}; Path=/api/links; Max-Age=${FLOW_TTL / 1000}; HttpOnly; Secure; SameSite=Lax` });
 }
-export async function linkCallback(env, url, p, cookies) {
+export async function linkCallback(env, url, p, cookies, full) {
   const back = s => new Response(null, { status: 303, headers: { location: '/?link=' + p + '&s=' + s, 'set-cookie': `${COOKIE}=; Path=/api/links; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
   const S = SERVICES[p], c = config(env, p); if (!c.ready) return back('error');
   await tables(env);
@@ -169,6 +178,7 @@ export async function linkCallback(env, url, p, cookies) {
   const flow = await env.DB.prepare('DELETE FROM link_flow WHERE state = ?1 AND service = ?2 RETURNING user_id, expires_at').bind(state, p).first();
   if (!flow || flow.expires_at < now()) return back('expired');
   if (!code) return back('denied');
+  if (await noRoom(env, flow.user_id, p, full)) return back('plan');     // the last place went to another service meanwhile
   let tk, ext;
   try { tk = await askToken(p, c, { grant_type: 'authorization_code', code, redirect_uri: redirect(url, p) }); ext = await S.who(tk, getter(p, tk.access_token)); }
   catch (e) { console.log('link', p, e && e.message); return back('error'); }
@@ -202,11 +212,11 @@ export async function linkDisconnect(env, me, p) { await linkForget(env, me.id, 
 export async function linksForget(env, me) { for (const p of LINK_IDS) { try { await linkForget(env, me.id, p); } catch (e) { console.log('links forget', p, e && e.message); } } }
 
 /* ---------- what is there ---------- */
-export async function linksStatus(env, me) {
+export async function linksStatus(env, me, services) {
   await tables(env);
   const { results } = await env.DB.prepare('SELECT service, lost_at, created_at FROM link_accounts WHERE user_id = ?1').bind(me.id).all();
   const w = await env.DB.prepare('SELECT service, COUNT(*) AS n FROM link_waiting WHERE user_id = ?1 AND taken_at IS NULL GROUP BY service').bind(me.id).all();
-  return json({ links: LINK_IDS.map(p => {
+  return json({ services: services || [], links: LINK_IDS.map(p => {
     const a = (results || []).find(r => r.service === p), q = (w.results || []).find(r => r.service === p);
     return { id: p, name: SERVICES[p].name, ready: config(env, p).ready, on: !!a && !a.lost_at, lost: !!(a && a.lost_at), since: a ? a.created_at : null, waiting: q ? q.n : 0 };
   }) });
@@ -243,7 +253,11 @@ export async function linkFile(env, me, p, id) {
   try { const tk = await access(env, a, c); if (!tk) return fail('links.off', 409); r = await SERVICES[p].file(id, getter(p, tk)); }
   catch (e) { console.log('link file', p, e && e.message); return fail('links.later', 502); }
   if (r.status === 401) { await lose(env, a); return fail('links.off', 409); }
-  if (r.status === 404 || r.status === 204) return fail('links.nofile', 404);
+  if (r.status === 404 || r.status === 204) {
+    /* A file may follow its notice by a while; one that never came (a workout typed by hand) stops being offered. */
+    await env.DB.prepare('UPDATE link_waiting SET taken_at = ?4 WHERE user_id = ?1 AND service = ?2 AND ext_id = ?3 AND created_at < ?5').bind(me.id, p, id, now(), now() - NOFILE_WAIT).run();
+    return fail('links.nofile', 404);
+  }
   if (r.status === 429) return fail('links.busy', 429);
   if (!r.ok) return fail('links.later', 502);
   if (+(r.headers.get('content-length') || 0) > FILE_MAX) return fail('links.large', 413);

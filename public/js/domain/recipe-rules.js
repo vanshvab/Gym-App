@@ -115,10 +115,12 @@ function recipeSwapTidy(f){
   });
 }
 /* Up to three recent foods that could stand in for an ingredient: the same kind of food by its name (yogurt for
-   yogurt), then the same group where one is as good as another (a berry for a berry). `last` is the last diary day. */
+   yogurt), then the same group where one is as good as another (a berry for a berry), without `cur`, the one standing
+   there now. `last` is the last diary day. */
 const RECIPE_LIKE=['fruit','veg','meat','legume'];
-function recipeRecent(id,base){
-  const none='fork-and-knife', b=baseById(base), cur=recipeSwap(id,base), kind=foodPicKind(b);
+function recipeRecent(base,cur){
+  const none='fork-and-knife', b=baseById(base); if(!b)return[];
+  const kind=foodPicKind(b);
   const group=function(x){const g=x&&BASIC_GROUPS.find(function(y){return y.is&&y.is(x)});return g&&RECIPE_LIKE.indexOf(g.k)>=0?g.k:null}, G=group(b);
   const like=[], near=[];
   (ST.food.recent||[]).forEach(function(x){
@@ -132,6 +134,35 @@ function recipeRecent(id,base){
     return{food:x,last:(ST.food.log||[]).reduce(function(a,e){return e&&e.date>a&&ks.indexOf(foodKey(e))>=0?e.date:a},'')};
   });
 }
+/* ---------- a recipe of one's own, made from one of ours ----------
+   A dish like any other (ST.food.custom, saveDish in domain/food.js) that carries `rcp`, the recipe it was made from:
+   the picture and the steps are read from there. Each of its parts says in `of` which ingredient it stands for; one
+   without `of` was added. The parts are one portion. */
+function recipeOfDish(d){return isDish(d)&&d.rcp&&!(d.cook&&(d.cook.w||d.cook.s>1))?recipeById(d.rcp):null}
+/* The base row a part is, while its figures are still that row's. */
+function recipePartBase(x){
+  const b=x.base?baseById(x.base):null;
+  return b&&['kcal','p','c','f'].every(function(k){return b.per[k]===x.per[k]})?b:null;
+}
+const recipePartKept=x=>{const b=x.of&&recipePartBase(x);return!!b&&b.base===x.of};
+/* The recipe with these parts, for every function above. */
+function recipeWith(r,parts){
+  return Object.assign({},r,{items:parts.map(function(x){return recipePartKept(x)?[x.of,x.g]:[x.of||'',x.g,recipePartBase(x)||x]})});
+}
+/* Whether the parts are no longer the recipe's own, in its own grams. */
+function recipeChanged(r,parts){
+  return parts.length!==r.items.length||r.items.some(function(i){return!parts.some(function(x){return x.of===i[0]&&x.g===i[1]&&recipePartKept(x)})});
+}
+/* What a part is to the recipe: null its own, 'added', 'own' the person's product of the same kind (a yogurt for the
+   yogurt), 'instead' another food. */
+function recipePartMark(x){
+  if(!x.of)return'added';
+  if(recipePartKept(x))return null;
+  const k=foodPicKind(baseById(x.of));
+  return k!=='fork-and-knife'&&foodPicKind(x)===k?'own':'instead';
+}
+/* An ingredient the steps speak of is gone or another food stands in its place. */
+const recipeStepsOff=(r,parts)=>r.items.some(function(i){return!parts.some(function(x){return x.of===i[0]&&recipePartKept(x)})});
 /* The recipes a choice leaves: {meal, level, tags, fav}; an empty part asks for nothing. */
 function recipeFind(q){
   return RECIPES.filter(function(r){

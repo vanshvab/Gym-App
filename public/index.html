@@ -4869,7 +4869,7 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .msnhead b{display:block;font-size:var(--fs-md,17px);font-weight:600}
 .msnhead span{display:block;font-size:13px;opacity:.65}
 /* The measurement-day card only shows on its day, so the lint met these 38 px buttons only then: 44 px taps (rule 12). */
-.bdue .btn.sm,.msnhead .btn.sm{min-height:44px}
+.bdue .btn.sm{min-height:44px}
 #peway .btn.sm{min-height:var(--tap)}
 .msnext p{margin:10px 0 0;font-size:13px;line-height:1.45;opacity:.7}
 
@@ -5399,6 +5399,13 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .pk-three{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .pk-three>.k-btn:last-child{grid-column:1/-1}
 .st-dim .k-ic{opacity:.5}
+/* an AI feature's row: its name opens the explanation, the switch answers in place (ui/screen-access.js accAiRow) */
+.k-row.acc-ai{padding:0}
+.acc-aib{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--row-h);padding:var(--sp-2) 0 var(--sp-2) var(--sp-4);color:inherit;text-align:left}
+.acc-ais{flex:none;display:flex;align-items:center;min-height:var(--row-h);padding:0 var(--sp-4) 0 var(--sp-3)}
+.acc-ais[disabled]{opacity:.5}
+.acc-ais[aria-checked="true"] .sw{background:var(--ok)}
+.acc-ais[aria-checked="true"] .sw::after{transform:translateX(20px)}
 .k-row.st-two{align-items:flex-start;padding-top:var(--sp-3);padding-bottom:var(--sp-3)}
 .k-row.st-two .k-sub{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
 /* B+, the improvements on B Ivan took (21 Dec: «Да, підходить тоді.»): the hairline between two rows starts
@@ -5769,6 +5776,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-hero .rcp-img{border-radius:var(--r)}
 .rcp-cr{margin:0;font-size:var(--fs-xs);color:var(--fg-3)}
 .rcp-top{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:calc(-1*var(--sp-2))}
+.rcp-top:has(.k-field){margin-top:0}   /* a field under the credit, not a title: it stands clear of it */
 .rcp-sub{margin:0;font-size:var(--fs-md);line-height:1.4;color:var(--fg-2)}
 .rcp-meta{display:flex;align-items:center;gap:6px;margin:var(--sp-1) 0 0;font-size:var(--fs-sm);font-weight:600;color:var(--fg)}
 .rcp-meta>svg{flex:none;color:var(--acc)}
@@ -5799,6 +5807,23 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-block>.sectitle{margin-top:0}
 .rcp-ing .k-label,.rcp-wrap .k-label,.rcp-wrap .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 .rcp-own .k-sub{color:var(--acc)}
+.rcp-bh{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap);margin-bottom:var(--sp-3)}
+.rcp-bh>.sectitle,.rcp-bh>.rcp-sh1{margin:0;min-width:0}
+.rcp-hb{flex:none;max-width:68%;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0 14px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font-size:var(--fs-md);font-weight:600;text-align:left}
+.rcp-hb>svg{flex:none}
+.rcp-oi{gap:var(--sp-2);padding-block:var(--sp-1);padding-right:var(--sp-1)}
+.rcp-on{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;gap:var(--sp-3);padding:0;background:none;color:inherit;text-align:left}
+.rcp-gw{flex:none;display:grid;width:76px;height:var(--tap);border-radius:var(--r-sm);background:var(--ctl);font-size:var(--fs-md);font-weight:600}
+.rcp-gw>*{grid-area:1/1}
+.rcp-gw input{width:100%;height:100%;padding:0 27px 0 4px;border:0;background:none;text-align:right;font:inherit}
+.rcp-gw span{align-self:center;justify-self:end;padding-right:12px;pointer-events:none}
+:is(.rcp-oi,.rcp-bh)>.iconbtn{flex:none;width:var(--tap);height:var(--tap)}
+.rcp-gw:has(.padon){box-shadow:inset 0 0 0 2px var(--bm-hi)}
+.rcp-gw .padon{box-shadow:none!important}
+.rcp-taste.rcp-off{margin:calc(-1*var(--sp-1)) 0 var(--sp-4)}
+.rcp-sug{display:flex;flex-direction:column;gap:var(--sp-1);padding-top:var(--sp-6);border-top:1px solid var(--line)}
+.rcp-sug .k-title{margin:0}
+.rcp-nop{display:grid;place-items:center}
 .rcp-g{flex:none;font-size:var(--fs-md);font-weight:600}
 .rcp-taste{margin:var(--sp-3) 0 0;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
 .rcp-steps{list-style:none;counter-reset:rcp;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-5)}
@@ -6704,6 +6729,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plst.warn{color:var(--warn)}
 /* A program's name and where it stands are never cut short: on a narrow phone they wrap. */
 .plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.setcard .k-row.remhour{padding-left:0;padding-right:0}
 .remhour .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 .plfolder{gap:var(--sp-1)}
 .plfempty{margin:0;padding:var(--sp-2) 0}
@@ -6956,6 +6982,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/kit.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
+<script src="js/data/strings/links.js"></script>
 <script src="js/data/strings/location.js"></script>
 <script src="js/data/strings/look.js"></script>
 <script src="js/data/strings/mealtimes.js"></script>
@@ -7150,6 +7177,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/new-exercise.js"></script>
 <script src="js/data/program-take.js"></script>
 <script src="js/data/garmin-link.js"></script>
+<script src="js/data/links.js"></script>
 <script src="js/data/workout-import.js"></script>
 <script src="js/data/program-import.js"></script>
 <script src="js/data/cycle-import.js"></script>
@@ -7239,6 +7267,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-gyms.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
+<script src="js/ui/screen-links.js"></script>
 <script src="js/ui/garmin-send.js"></script>
 <script src="js/ui/garmin-ex.js"></script>
 <script src="js/ui/screen-claude.js"></script>

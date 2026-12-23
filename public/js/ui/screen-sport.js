@@ -123,13 +123,7 @@ function viewFoodTab(as){
 /* Under the catalogue (ui/screen-recipes.js): the person's own dishes (a saved food made of parts, ui/screen-food.js), each
    opening its recipe; a new one starts an empty recipe. */
 function viewRecipes(){
-  const list=(ST.food.custom||[]).filter(x=>x&&x.parts&&x.parts.length&&!x.off);
-  const add=uiBtn(t('nd.rcNew'),'openRecipe(null)','primary');
-  if(!list.length)return'<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.rcNone'))+'</p><div class="k-stack endact">'+add+'</div></div>';
-  return uiList(list.map(function(f){
-    const per=f.per&&f.per.kcal!=null&&f.cook&&f.cook.w&&f.cook.s?Math.round(f.per.kcal*f.cook.w/100/f.cook.s):null;
-    return uiRow({pic:uiPic('food'),raw:true,label:esc(f.name||''),sub:per!=null?esc(t('nd.rcKcal',{n:per})):'',
-      onclick:"openRecipe(dishById('"+safeId(f.id)+"'))",chev:true})}))+'<div class="k-stack endact">'+add+'</div>';
+  return'<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.rcNone'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.rcNew'),'openRecipe(null)','primary')+'</div></div>';
 }
 
 /* ---------- Analytics ---------- */

@@ -144,5 +144,25 @@ const FIRST = { wahoo: '11', polar: 'pEx1', hammerhead: 'h.1' };
     is(q('SELECT * FROM link_accounts WHERE user_id = ?', g.id), []); ok(![...S.live].some(x => x.includes('.gg.')), 'the token still works at the service');
   });
 
+  /* Ivan, 22 Dec: the free plan holds 2 other services, Garmin never counts (worker/billing.js). */
+  await t('the free plan holds 2 services, whoever they are; the third is refused before and after the approval page', async () => {
+    const u = W.user('plan'), day = 864e5, keep = [W.env.PRO_LAUNCH, W.env.PRO_SPLIT];
+    W.DB.db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(Date.now() - 400 * day, u.id);
+    const held = async () => (await W.call('GET', 'links/status', undefined, u)).data.services.sort();
+    W.env.PRO_LAUNCH = new Date(Date.now() - 500 * day).toISOString().slice(0, 10); W.env.PRO_SPLIT = '1';
+    try {
+      is(await link('wahoo', u, 'plan'), '/?link=wahoo&s=connected');
+      const late = await start('hammerhead', u); is(late.status, 200, 'the second has room');
+      is(await link('polar', u, 'plan'), '/?link=polar&s=connected'); is(await held(), ['polar', 'wahoo']);
+      is((await back('hammerhead', late, 'plan')).headers.get('location'), '/?link=hammerhead&s=plan', 'the page was opened while there was room');
+      const no = await start('hammerhead', u); is([no.status, no.data.error], [402, 'links.plan']);
+      is((await start('wahoo', u)).status, 200, 'connecting again one that is on');
+      is((await W.call('GET', 'claude/grants', undefined, u)).data.services.sort(), ['polar', 'wahoo'], 'the same list for Claude');
+      W.DB.db.prepare("UPDATE link_accounts SET lost_at = 1 WHERE user_id = ? AND service = 'polar'").run(u.id);
+      is(await held(), ['wahoo'], 'one that dropped us is not on'); is(await link('hammerhead', u, 'plan'), '/?link=hammerhead&s=connected');
+      is(await link('polar', u, 'plan'), '/?link=polar&s=connected', 'and coming back is not one more');
+    } finally { [W.env.PRO_LAUNCH, W.env.PRO_SPLIT] = keep; }
+  });
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();

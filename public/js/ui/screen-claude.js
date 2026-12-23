@@ -11,7 +11,7 @@ let CSTAT=null, CASK=null;
 const CLAUDE_NAME='Claude';
 async function claudeLoad(){
   if(!signedIn()){CSTAT={signedOut:true};return}
-  try{CSTAT=await api('claude/grants')}catch(e){CSTAT={error:e.message}}
+  try{CSTAT=await api('claude/grants');CONNS=CSTAT.services||[]}catch(e){CSTAT={error:e.message}}
 }
 function claudeOpen(){go('claude');CSTAT=null;Promise.all([claudeLoad(),proLoad()]).then(render)}
 function claudeRowSub(){
@@ -20,7 +20,7 @@ function claudeRowSub(){
 }
 /* The free plan holds a number of services connected (core/pro.js); connecting again one that is connected is not one
    more. The list is the server's, which decides for itself when the person allows (worker/mcp.js mcpDecide). */
-const connHeld=()=>CSTAT&&Array.isArray(CSTAT.services)?CSTAT.services:[];
+const connHeld=()=>signedIn()?CONNS:[];
 function connRoom(name){
   const n=proLimit('integrations'), held=connHeld();
   return n==null||held.length<n||(!!name&&held.indexOf(name.toLowerCase())>=0);

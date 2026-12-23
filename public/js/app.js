@@ -75,6 +75,7 @@ function viewFor(cur,ob){
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
+    if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='proorder')return viewProOrder();
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
@@ -443,10 +444,13 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   clearTimeout(BGT);
   BGT=setTimeout(function(){if(BGOWED&&!renderBgTyping())renderBg()},400);
 });
+let THEMENOW=null;
 const THEME_BAR={dark:'#090909',light:'#F2F2F4'};
 function applyTheme(){
   const t=ST.settings.theme||'', h=document.documentElement;
-  if((h.getAttribute('data-theme')||'')!==t){if(t)h.setAttribute('data-theme',t);else h.removeAttribute('data-theme')}
+  if(t===THEMENOW)return;      // every redraw asks (render): only a change is written
+  THEMENOW=t;
+  if(t)h.setAttribute('data-theme',t);else h.removeAttribute('data-theme');
   /* The browser's own bar around the page follows the theme chosen here, not only the phone's. */
   document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
     const own=/light/.test(m.media)?'light':'dark', c=THEME_BAR[t||own];

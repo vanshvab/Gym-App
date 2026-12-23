@@ -1,8 +1,9 @@
 /* OVERHUMAN — Food › Recipes: the catalogue, and a recipe's own page
 
    The catalogue is six rows of picture cards, one for each meal of the day (data/recipes.js), narrowed by a meal, a
-   level, what is in the dish and the hearts. The person's own dishes stand under it, as they always did (viewRecipes,
-   ui/screen-sport.js). A recipe's page: the picture, what a portion holds, the ingredients for the portions chosen,
+   level, what is in the dish and the hearts. The person's own recipes stand over it, one list: the dishes they made
+   (saveDish) and the recipes of ours they changed for themselves. Without any the page ends as it always did
+   (viewRecipes, ui/screen-sport.js). A recipe's page: the picture, what a portion holds, the ingredients for the portions chosen,
    the steps, and "Add to diary", which hands the dish to the same portion page every food goes through — nothing is
    stored that a dish of one's own would not store.
 
@@ -78,13 +79,32 @@ function rcpSection(k,list,q){
   return'<div class="rcp-sec"><div class="rcp-sh1"><h3 class="sectitle">'+esc(rcpT('recipes.meal.'+k))+'</h3><span class="rcp-n num">'+list.length+'</span></div>'+
     '<div class="'+(grid?'rcp-grid':'hstrip rcp-strip')+'"'+(grid?'':' id="rcp_s_'+k+'"')+'>'+list.map(rcpCard).join('')+'</div></div>';
 }
+/* The person's own, one portion of each: our picture for a recipe made from ours, the dish's photo or drawing else. */
+const rcpMine=()=>dishList().filter(function(d){return d.parts.length&&!d.off});
+function rcpMineCard(d){
+  /* from the parts, so a card says what the page of the same dish does; per 100 g is rounded */
+  const r=recipeOfDish(d), m=recipeMacros({items:d.parts.map(function(x){return['',x.g/((d.cook&&+d.cook.s)||1),x]})}), kcal=rcpKcal(m), g=m.p==null?null:rcpG(m.p), time=r?rcpTime(r):'';
+  const name=baseName(d), kt=time?t('recipes.kcalTime',{kcal:kcal,time:time}):t('recipes.kcalOnly',{kcal:kcal});
+  return'<button type="button" class="rcp-card" aria-label="'+esc([name,g==null?'':t('recipes.protein',{g:g}),kt].filter(Boolean).join(', '))+'" onclick="openRecipe(dishById(\''+safeId(d.id)+'\'))">'+
+    (r?rcpPic(r.id,'(min-width:700px) 280px, 66vw',1):'<span class="rcp-img rcp-nop">'+foodThumb(d,72)+'</span>')+
+    '<span class="rcp-ct"><b class="rcp-nm">'+fName(d)+'</b>'+(g==null?'':'<span class="rcp-pr">'+esc(t('recipes.protein',{g:g}))+'</span>')+
+    '<span class="rcp-kt">'+esc(kt)+'</span></span></button>';
+}
+function rcpMineBlock(list){
+  const grid=list.length<3;
+  return'<div class="rcp-sec" id="rcp_mine"><div class="rcp-bh"><div class="rcp-sh1"><h3 class="sectitle">'+esc(t('recipes.mine'))+'</h3><span class="rcp-n num">'+list.length+'</span></div>'+
+    '<button type="button" class="iconbtn plain" aria-label="'+esc(t('nd.rcNew'))+'" onclick="openRecipe(null)">'+icon('plus',22)+'</button></div>'+
+    '<div class="'+(grid?'rcp-grid':'hstrip rcp-strip')+'"'+(grid?'':' id="rcp_s_mine"')+'>'+list.map(rcpMineCard).join('')+'</div></div>';
+}
 function viewRcpCatalogue(){
-  const q=rcpQuery(), found=recipeFind(q);
+  const q=rcpQuery(), found=recipeFind(q), mine=rcpMine();
   const secs=RECIPE_MEALS.map(function(k){return[k,found.filter(function(r){return r.meal===k})]}).filter(function(x){return x[1].length});
   const none=q.fav&&!recipeFind({fav:1}).length;
-  return uiBlocks([rcpFilterBar(q)].concat(secs.length?secs.map(function(x){return rcpSection(x[0],x[1],q)}):
+  return uiBlocks([rcpFilterBar(q)].concat(!mine.length?[]:[rcpMineBlock(mine),
+    '<div class="rcp-sug"><h2 class="k-title">'+esc(t('recipes.suggested'))+'</h2>'+(found.length?'<p class="rcp-sub">'+esc(t('recipes.fromUs',{n:found.length}))+'</p>':'')+'</div>'],
+    secs.length?secs.map(function(x){return rcpSection(x[0],x[1],q)}):
       ['<div class="rcp-none"><p class="sm muted">'+esc(t(none?'recipes.noneFav':'recipes.none'))+'</p>'+uiBtn(t('recipes.reset'),'rcpReset()','')+'</div>'],
-    ['<h3 class="sectitle">'+esc(t('food.myDishes'))+'</h3>'+viewRecipes()]));
+    mine.length?[]:['<h3 class="sectitle">'+esc(t('food.myDishes'))+'</h3>'+viewRecipes()]));
 }
 
 /* ---------- a recipe's page ----------
@@ -93,7 +113,7 @@ const RCP_MAX=6;   // portions the stepper goes to
 function rcpOpen(id){go('rcp',{id:id,n:1});rcpFix(id)}
 function rcpTop(){const x=NAV[NAV.length-1];return x&&x.screen==='rcp'&&x.params?x.params:null}
 const rcpN=p=>Math.max(1,Math.min(RCP_MAX,Math.round(+(p&&p.n))||1));
-function rcpStep(d,el){const p=rcpTop();if(!p)return;p.n=rcpN({n:rcpN(p)+d});haptic('tap');uiKeep(el,render)}
+function rcpStep(d,el){const p=rcpTop()||NAV.length&&NAV[NAV.length-1].screen==='recipe'&&RC;if(!p)return;p.n=rcpN({n:rcpN(p)+d});haptic('tap');uiKeep(el,render)}
 function rcpHeart(id){recipeFavSet(id,!recipeFav(id));haptic('tap');render()}
 /* A dish for the diary: the same record "New dish" makes, of n portions, handed to the portion page. It is eaten
    today and now unless the person says otherwise there. */
@@ -130,36 +150,51 @@ function rcpIng(x,n){
    (openPortion and quickFood ask rcpPicking first). Which ingredient it is for rides in this page's entry on the
    stack, so it is still known after iOS has stopped the app. */
 let RCPREC=[];   // the recent foods the open sheet offers
-function rcpSwapSheet(base){
-  const p=rcpTop(), r=p&&recipeById(p.id), it=r&&r.items.find(function(x){return x[0]===base}); if(!it)return;
-  const own=!!recipeSwap(r.id,base), name=esc(baseName(baseById(base)));
-  const way=function(ic,label,how){return uiRow({raw:true,pic:uiPic(ic),label:esc(label),chev:true,onclick:"rcpFind('"+base+"','"+how+"')"})};
+/* k: the ingredient's id on a recipe's page, or the number of the part on the page of one made one's own. */
+function rcpTarget(k){
+  if(typeof k==='number'){
+    const x=NAV.length&&NAV[NAV.length-1].screen==='recipe'?RC.items[k]:null;
+    return x&&{base:x.of||x.base,name:baseName(x.of?baseById(x.of):x),amount:rcpPartAmt(x),cur:x,own:!!x.of&&!recipePartKept(x),js:String(k),put:'rcpOwnPut'};
+  }
+  const p=rcpTop(), r=p&&recipeById(p.id), it=r&&r.items.find(function(x){return x[0]===k}), cur=it&&recipeSwap(r.id,k);
+  return it&&{base:k,name:baseName(baseById(k)),amount:rcpAmt(it,rcpN(p)),cur:cur,own:!!cur,js:"'"+k+"'",put:'rcpPut'};
+}
+function rcpSwapSheet(k){
+  const T=rcpTarget(k); if(!T)return;
+  const way=function(ic,label,how){return uiRow({raw:true,pic:uiPic(ic),label:esc(label),chev:true,onclick:'rcpFind('+T.js+",'"+how+"')"})};
   const day=function(d){return d===today()?t('recipes.swapToday'):d===addDays(today(),-1)?t('recipes.swapYesterday'):d?t('recipes.swapOn',{date:fmtDate(d,{day:'numeric',month:'long'})}):''};
-  RCPREC=recipeRecent(r.id,base);
-  sheet('<h3>'+name+'</h3><div class="k-stack rcp-shl"><p class="sm muted rcp-p">'+esc(t('recipes.swapIn',{amount:rcpAmt(it,rcpN(p))}))+'</p>'+
+  RCPREC=recipeRecent(T.base,T.cur);
+  sheet('<h3>'+usr(T.name)+'</h3><div class="k-stack rcp-shl"><p class="sm muted rcp-p">'+esc(t('recipes.swapIn',{amount:T.amount}))+'</p>'+
     uiList([way('scan',t('recipes.swapScan'),'scan'),way('label',t('recipes.swapPhoto'),'label'),way('search',t('recipes.swapFind'),'search')])+
     (RCPREC.length?uiList(RCPREC.map(function(x,i){
-      return uiRow({raw:true,cls:'rcp-wrap',pic:foodPic(x.food,32),label:fName(x.food),sub:esc(day(x.last)),onclick:"rcpTake('"+base+"',"+i+")",
+      return uiRow({raw:true,cls:'rcp-wrap',pic:foodPic(x.food,32),label:fName(x.food),sub:esc(day(x.last)),onclick:'rcpTake('+T.js+','+i+')',
         end:'<b class="rcp-g">'+esc(t('recipes.swapTake'))+'</b>'})}),t('food.secRecent')):'')+
-    (own?uiList([uiRow({raw:true,cls:'rcp-wrap',pic:uiPic('undo'),label:esc(t('recipes.swapBack')),sub:name,onclick:"rcpPut('"+base+"',null)"})]):'')+'</div>');
+    (T.own?uiList([uiRow({raw:true,cls:'rcp-wrap',pic:uiPic('undo'),label:esc(t('recipes.swapBack')),sub:usr(T.name),onclick:T.put+'('+T.js+',null)'})]):'')+'</div>');
 }
-function rcpFind(base,how){
-  const p=rcpTop(); if(!p)return;
-  p.pick=base;
+function rcpFind(k,how){
+  const a=rcpPickAt(); if(!a||NAV[a.i+1])return;
+  a.o.pick=k;
   if(how==='search'){closeSheet();FRECO=null;openSearch('food',{swap:1})}
   else scanSheet(how==='label'?'label':'barcode');
 }
-function rcpTake(base,i){if(RCPREC[i])rcpPut(base,RCPREC[i].food)}
-/* The page a food is being chosen for, or null: a recipe's page with the search its sheet opened over it, or with a
-   sheet of its own (the scanner, the label, the form it fills). A dish being made on the way takes its own foods. */
+function rcpTake(k,i){const x=RCPREC[i]; if(x)(typeof k==='number'?rcpOwnPut:rcpPut)(k,x.food)}
+/* The topmost page a food can be chosen for: a recipe's, or a dish being made; o is where its `pick` rides. */
+function rcpPickAt(){
+  let i=NAV.length-1; while(i>=0&&!/^(rcp|recipe)$/.test(NAV[i].screen))i--;
+  const p=i<0?null:NAV[i].params, o=p&&(NAV[i].screen==='rcp'?p:p.rc);
+  return o?{i:i,o:o}:null;
+}
+/* The ingredient a food is being chosen for, {k}, or null: the page with the search its sheet opened over it, or with
+   a sheet of its own (the scanner, the label, the form it fills). A part being added has its amount asked first, so
+   it goes the way of every dish (rcPut). */
 function rcpPicking(){
-  const i=NAV.map(function(x){return x.screen}).lastIndexOf('rcp'), p=i<0?null:NAV[i].params, up=NAV[i+1];
-  if(!p||!p.pick||rcPicking())return null;
-  return(up?up.screen==='search'&&up.params&&up.params.swap:SHEET)?p:null;
+  const a=rcpPickAt(), k=a?a.o.pick:null, up=a&&NAV[a.i+1];
+  if(k==null||k===-1)return null;
+  return(up?up.screen==='search'&&up.params&&up.params.swap:SHEET)?{k:k}:null;
 }
 /* The scanner opened by anything else than the sheet is for the diary. */
-function rcpPickOver(){const p=rcpTop();if(p&&p.pick&&!SHEET)p.pick=null}
-function rcpPicked(f){const p=rcpPicking();rcpPut(p.pick,f)}
+function rcpPickOver(){const a=rcpPickAt();if(a&&!NAV[a.i+1]&&a.o.pick!=null&&!SHEET)a.o.pick=null}
+function rcpPicked(f){const k=rcpPicking().k;(typeof k==='number'?rcpOwnPut:rcpPut)(k,f)}
 function rcpPut(base,f){
   while(NAV.length&&NAV[NAV.length-1].screen!=='rcp')NAV.pop();
   const p=rcpTop(); if(!p)return;
@@ -168,44 +203,193 @@ function rcpPut(base,f){
   if(SHEET)closeSheet();
   haptic('tap');render();rcpFix(p.id);
 }
-function viewRcp(p){
-  const r=rcpNow(p&&p.id); if(!r)return navDropDead(/^rcp$/);
-  const n=rcpN(p), m=recipeMacros(r), fav=recipeFav(r.id), tags=recipeTags(r), own=r.items.some(function(x){return x[2]});
+/* The block of numbers of m, one portion, for n of them; `why` is what rcpWhy takes. */
+function rcpNumbers(m,n,tags,why){
   const fig=function(v,label,mk){return'<div class="rcp-fig'+(mk?' m-'+mk:'')+'"><b class="num">'+v+'</b><span>'+(mk?'<i></i>':'')+esc(label)+'</span></div>'};
   const gr=function(v){return v==null?'—':esc(t('recipes.grams',{g:rcpG(v*n)}))};
   const step=function(d,ic,label,off){return'<button type="button" data-k="rcp'+d+'" aria-label="'+esc(label)+'"'+(off?' disabled':'')+' onclick="rcpStep('+d+',this)">'+icon(ic,18)+'</button>'};
-  const steps=[];for(let i=1;i<=r.steps;i++)steps.push('<li>'+esc(rcpT('recipes.r.'+r.id+'.s'+i))+'</li>');
-  const body='<div class="rcp-hero">'+rcpPic(r.id,'(min-width:700px) 640px, 100vw')+
-      '<p class="rcp-cr">'+esc(r.img.kind==='ai'?t('recipes.aiPic'):t('recipes.photoBy',{name:r.img.by}))+'</p></div>'+
-    '<div class="rcp-top"><h2 class="k-title">'+esc(rcpName(r.id))+'</h2><p class="rcp-sub">'+esc(rcpT('recipes.r.'+r.id+'.sub'))+'</p>'+
-      '<p class="rcp-meta">'+icon('clock',16)+'<span>'+esc([rcpTime(r),rcpT('recipes.diff.'+recipeDiff(r)),recipeFails(r).length?'':rcpT('recipes.lm.'+r.level)].filter(Boolean).join(' · '))+'</span></p></div>'+
-    '<div class="rcp-card2"><div class="rcp-por"><span><b>'+esc(t('recipes.portions',{n:n}))+'</b>'+
+  return'<div class="rcp-por"><span><b>'+esc(t('recipes.portions',{n:n}))+'</b>'+
         (n>1?'<small>'+esc(m.p==null?t('recipes.perOneKcal',{kcal:rcpKcal(m)}):t('recipes.perOne',{kcal:rcpKcal(m),g:rcpG(m.p)}))+'</small>':'')+'</span>'+
         '<span class="istep">'+step(-1,'minus',t('recipes.less'),n<=1)+'<i></i>'+step(1,'plus',t('recipes.more'),n>=RCP_MAX)+'</span></div>'+
       '<p class="rcp-kcal"><b class="num">'+fmtNum(rcpKcal({kcal:m.kcal*n}))+'</b><span>'+esc(t('recipes.kcal'))+'</span></p>'+
       (m.sp==null?'':'<div class="rcp-bar" aria-hidden="true">'+[[m.p*4,'p'],[m.f*9,'f'],[m.c*4,'c']].map(function(x){return x[0]>0?'<i class="m-'+x[1]+'" style="flex-grow:'+Math.round(x[0])+'"></i>':''}).join('')+'</div>')+
       '<div class="rcp-figs">'+fig(gr(m.p),t('recipes.mP'),'p')+fig(gr(m.f),t('recipes.mF'),'f')+fig(gr(m.c),t('recipes.mC'),'c')+'</div>'+
-      (tags.length?'<button type="button" class="rcp-tags" aria-haspopup="dialog" onclick="rcpWhy(\''+r.id+'\')"><span>'+esc(tags.map(function(k){return rcpT('recipes.lb.'+k)}).join(' · '))+'</span>'+uiInfoGlyph()+'</button>':'')+'</div>'+
-    '<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.ingredients'))+'</h3>'+uiList(r.items.map(function(x){return rcpIng(x,n)}))+
+      (tags.length?'<button type="button" class="rcp-tags" aria-haspopup="dialog" onclick="rcpWhy('+why+')"><span>'+esc(tags.map(function(k){return rcpT('recipes.lb.'+k)}).join(' · '))+'</span>'+uiInfoGlyph()+'</button>':'');
+}
+function rcpHero(r){
+  return'<div class="rcp-hero">'+rcpPic(r.id,'(min-width:700px) 640px, 100vw')+
+    '<p class="rcp-cr">'+esc(r.img.kind==='ai'?t('recipes.aiPic'):t('recipes.photoBy',{name:r.img.by}))+'</p></div>';
+}
+/* off: the dish is no longer what the steps speak of, and one line says so. */
+function rcpSteps(r,off){
+  const li=[];for(let i=1;i<=r.steps;i++)li.push('<li>'+esc(rcpT('recipes.r.'+r.id+'.s'+i))+'</li>');
+  return'<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.steps'))+'</h3>'+(off?'<p class="rcp-taste rcp-off">'+esc(t('recipes.stepsOrig'))+'</p>':'')+'<ol class="rcp-steps">'+li.join('')+'</ol></div>';
+}
+const rcpTrace=r=>r.trace.length?'<p class="rcp-taste">'+esc(t('recipes.toTaste',{list:r.trace.map(function(k){return rcpT('recipes.tr.'+k)}).join(', ')}))+'</p>':'';
+const rcpIngHead=(ic,label,js,id)=>'<div class="rcp-bh"><h3 class="sectitle">'+esc(t('recipes.ingredients'))+'</h3>'+
+  (label?'<button type="button" class="rcp-hb" id="'+id+'" onclick="'+js+'">'+icon(ic,18)+'<span>'+esc(label)+'</span></button>':'')+'</div>';
+function viewRcp(p){
+  const r=rcpNow(p&&p.id); if(!r)return navDropDead(/^rcp$/);
+  const n=rcpN(p), m=recipeMacros(r), fav=recipeFav(r.id), tags=recipeTags(r), own=r.items.some(function(x){return x[2]});
+  const body=rcpHero(r)+
+    '<div class="rcp-top"><h2 class="k-title">'+esc(rcpName(r.id))+'</h2><p class="rcp-sub">'+esc(rcpT('recipes.r.'+r.id+'.sub'))+'</p>'+
+      '<p class="rcp-meta">'+icon('clock',16)+'<span>'+esc([rcpTime(r),rcpT('recipes.diff.'+recipeDiff(r)),recipeFails(r).length?'':rcpT('recipes.lm.'+r.level)].filter(Boolean).join(' · '))+'</span></p></div>'+
+    '<div class="rcp-card2">'+rcpNumbers(m,n,tags,"'"+r.id+"'")+'</div>'+
+    '<div class="rcp-block">'+rcpIngHead('edit',t('recipes.makeOwn'),"rcpMake('"+r.id+"')",'rcp_make')+uiList(r.items.map(function(x){return rcpIng(x,n)}))+
       '<p class="rcp-taste">'+esc(t(own?'recipes.swapDone':'recipes.swapHint'))+'</p>'+
-      (r.trace.length?'<p class="rcp-taste">'+esc(t('recipes.toTaste',{list:r.trace.map(function(k){return rcpT('recipes.tr.'+k)}).join(', ')}))+'</p>':'')+'</div>'+
-    '<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.steps'))+'</h3><ol class="rcp-steps">'+steps.join('')+'</ol></div>';
+      rcpTrace(r)+'</div>'+rcpSteps(r);
   return uiScreen({body:body,
     right:'<button type="button" class="iconbtn plain rcp-heart" id="rcp_heart" aria-pressed="'+fav+'" aria-label="'+esc(t('recipes.fav'))+'" onclick="rcpHeart(\''+r.id+'\')">'+icon('heart',22)+'</button>',
     bar:uiBtn(t('recipes.add'),"rcpAdd('"+r.id+"')",'primary rcp-add')});
 }
 /* What the level asks of a recipe and why each label is on it, with this dish's own figures. */
 function rcpWhy(id){
-  const r=rcpNow(id); if(!r)return;
+  const own=id==null, r=own?recipeWith(recipeById(RC.rcp),RC.items):rcpNow(id); if(!r)return;
   const m=recipeMacros(r), G=RECIPE_GATE[r.level], L=RECIPE_LABEL, unsure=recipeSugarUnsure(r), pc=function(x){return Math.round(x*100)};
   const why={hp:{v:pc(m.sp),lim:pc(L.hp)},lc:{v:pc(m.sc),lim:pc(L.lc)},lf:{v:pc(m.sf),lim:pc(L.lf)},ns:{},hf:{v:Math.round(m.fib100*10)/10,lim:L.hf}};
   const gates=[t('recipes.gateP',{pct:pc(G.p)}),t('recipes.gateG',{g:recipeIsMeal(r)?G.meal:G.snack})]
     .concat(G.f!=null?[t('recipes.gateF',{pct:pc(G.f)})]:[],[G.free?t('recipes.gateS',{pct:pc(G.free)}):t(unsure.length?'recipes.gateS0Own':'recipes.gateS0')],
       unsure.length?[t('recipes.sugarUnsure',{list:unsure.map(function(b){return baseName(baseById(b))}).join(', ')})]:[],G.dens?[t('recipes.gateD',{kcal:G.dens})]:[]);
-  /* A product of one's own can take the dish out of its level: then nothing is said of the level. */
-  const lv=!recipeFails(r).length;
+  /* A product of one's own can take the dish out of its level: then nothing is said of the level. Nor of a recipe
+     made one's own: the level is what our recipe was made for. */
+  const lv=!own&&!recipeFails(r).length;
   sheet('<h3>'+esc(t(lv?'recipes.levelInfo':'recipes.labelInfo'))+'</h3><div class="k-stack rcp-shl">'+
     uiList(recipeTags(r).map(function(k){return uiRow({cls:'rcp-wrap',raw:true,label:esc(rcpT('recipes.lb.'+k)),sub:esc(rcpT('recipes.lbWhy.'+k,why[k]))})}))+
     (lv?'<h4 class="rcp-h4">'+esc(rcpT('recipes.lv.'+r.level))+'</h4><p class="sm muted rcp-p">'+esc(rcpT('recipes.lvSub.'+r.level))+'.</p>'+
     '<ul class="rcp-ul">'+gates.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'<p class="tiny dim rcp-p">'+esc(t('recipes.ourRule'))+'</p></div>');
+}
+
+/* ---------- a recipe made one's own ----------
+   "Make it yours" opens a copy: our picture and steps, the person's name for it, and parts that can be swapped,
+   weighed, removed and added. It is a dish (saveDish) and its page is the dish screen, so what a dish being made has
+   it has too: RC, the entry it rides in, the draft, the search that adds a part (ui/screen-food.js). RC also has
+     rcp   the recipe it was made from       n     the portions the page shows; the parts are one portion
+     was   what it was when it was opened or saved: Save is offered only while it differs
+     pick  the number of the part a food is being chosen for, -1 for a new one, null otherwise */
+const rcpSig=()=>JSON.stringify([RC.name.trim(),RC.items.map(function(x){return[x.of||'',x.base||'',x.name,x.g,x.per.kcal]})]);
+function rcpOwnGo(o){
+  RC=Object.assign({key:null,id:null,w:'',s:'1',dirty:false,ph:0,drink:0,n:1,pick:null},o);
+  RC.was=rcpSig();
+  const d=formDraftOf(rcDraftId());
+  if(d&&d.f){
+    let it=null;try{it=JSON.parse(d.f.rc_items)}catch(e){}
+    if(typeof d.f.rc_n==='string')RC.name=d.f.rc_n;
+    if(Array.isArray(it))RC.items=it.filter(function(x){return x&&typeof x.name==='string'&&+x.g>0&&x.per});
+    RC.dirty=rcpDirty();
+  }
+  if(SHEET)closeSheet();
+  while(NAV.some(function(x){return x.screen==='recipe'}))NAV.pop();
+  rcGo();
+  uiFormDraft(rcDraftId(),'#rc_form');
+}
+const rcpPart=(f,g,of)=>Object.assign(rcItem(f,g),of?{of:of}:{});
+function rcpMake(id){
+  const r=rcpNow(id); if(!r)return;
+  rcpOwnGo({name:rcpName(id),rcp:id,n:rcpN(rcpTop()),items:r.items.map(function(x){return rcpPart(x[2]||baseById(x[0]),x[1],x[0])})});
+}
+function rcpOwnOpen(d){rcpOwnGo({id:d.id,name:d.name,rcp:d.rcp,items:JSON.parse(JSON.stringify(d.parts))})}
+/* Deleted meanwhile, here or on another phone: what is on the page can be saved again, as a new one. */
+const rcpDirty=()=>rcpSig()!==RC.was||!!RC.id&&!dishById(RC.id);
+function rcpOwnKeep(){
+  RC.dirty=rcpDirty();
+  const h=$('#rc_items'); if(h)h.value=JSON.stringify(RC.items);
+  if(RC.dirty)formDraftPut(rcDraftId(),rcFields());else formDraftDrop(rcDraftId());
+}
+function rcpOwnFood(n){
+  const f=recipeFood({name:RC.name,servings:n,items:RC.items.map(function(x){return n>1?Object.assign({},x,{g:x.g*n}):x})});
+  return f&&Object.assign(f,{rcp:RC.rcp});
+}
+const rcpPartG=x=>{const g=x.g*rcpN(RC);return fnum(g,g<10?1:0)};
+const rcpPartAmt=x=>x.base==='water'?t('recipes.ml',{ml:rcpPartG(x)}):t('recipes.grams',{g:rcpPartG(x)});
+function rcpOwnRow(x,i){
+  const b=recipePartBase(x)||x, mk=recipePartMark(x), nm=baseName(b);
+  const sub=mk==='added'?t('recipes.added'):mk==='own'?t('recipes.swapOwn'):mk?t('recipes.instead',{name:rcpT('recipes.of.'+x.of)}):'';
+  return'<div class="k-row rcp-ing rcp-oi'+(mk?' rcp-own':'')+'" data-padrow>'+
+    '<button type="button" class="rcp-on" aria-haspopup="dialog" aria-label="'+esc(t(sub?'recipes.partOf':'recipes.part',{name:nm,what:sub}))+'" onclick="rcpSwapSheet('+i+')"><span class="k-pic">'+foodPic(b,32)+'</span>'+
+      '<span class="k-main"><span class="k-label">'+fName(b)+'</span>'+(sub?'<span class="k-sub">'+esc(sub)+'</span>':'')+'</span></button>'+
+    '<label class="rcp-gw">'+uiPadField({id:'rcpo_g'+i,value:fmtNum(rcpPartG(x)),label:t(x.base==='water'?'food.rcMlOf':'food.rcGramsOf',{name:nm}),max:6,oninput:'rcpOwnGrams('+i+',this)',attrs:' data-selall'})+
+      '<span>'+esc(t(x.base==='water'?'food.wrMl':'food.wrG'))+'</span></label>'+
+    '<button type="button" class="iconbtn plain rcp-del" aria-label="'+esc(t('recipes.dropPart',{name:nm}))+'" onclick="rcpOwnDrop('+i+')">'+icon('trash',19)+'</button></div>';
+}
+const rcpOwnNumbers=function(){const r=recipeWith(recipeById(RC.rcp),RC.items);return rcpNumbers(recipeMacros(r),rcpN(RC),RC.items.length?recipeTags(r):[],'')};
+const rcpOwnHead=()=>recipeChanged(recipeById(RC.rcp),RC.items)?rcpIngHead('undo',t('recipes.backAll'),'rcpOwnReset()','rcp_back'):rcpIngHead();
+const rcpOwnBar=()=>RC.dirty?uiBtn(t('recipes.saveOwn'),'rcpOwnSave()','primary rcp-add'+(rcpOwnFood(1)?'':' k-idle'),' data-save'):uiBtn(t('recipes.add'),'rcpOwnAdd()','primary rcp-add');
+function viewRcpOwn(){
+  const r=recipeById(RC.rcp); if(!r)return navDropDead(/^recipe$/);
+  if(!SHEET)RC.pick=null;   // the search or the scanner it was for has been left
+  const saved=dishById(RC.id);
+  const body=rcpHero(r)+
+    '<div class="rcp-top" id="rc_form">'+uiField({id:'rc_n',label:t('recipes.nameOwn'),value:RC.name,oninput:'rcEdited()'})+
+      '<input type="hidden" id="rc_items" value="'+esc(JSON.stringify(RC.items))+'"><p class="rcp-sub">'+esc(t('recipes.basedOn',{name:rcpName(r.id)}))+'</p></div>'+
+    '<div class="rcp-card2" id="rcpo_sum">'+rcpOwnNumbers()+'</div>'+
+    '<div class="rcp-block"><div id="rcpo_head">'+rcpOwnHead()+'</div>'+
+      uiList(RC.items.map(rcpOwnRow).concat(uiRow({raw:true,pic:icon('plus',22),label:esc(t('recipes.addIng')),onclick:'rcpOwnMore()'})))+
+      '<p class="rcp-taste">'+esc(t('recipes.ownHint'))+'</p>'+rcpTrace(r)+'</div>'+
+    rcpSteps(r,recipeStepsOff(r,RC.items));
+  return uiScreen({body:body,bar:rcpOwnBar(),
+    right:saved?'<button type="button" class="iconbtn plain" id="rcpo_del" aria-label="'+esc(t('recipes.delOwn'))+'" onclick="rcpOwnDel()">'+icon('trash',20)+'</button>':''});
+}
+/* While a name or a weight is typed only what depends on it is drawn again; the fields keep the caret. */
+function rcpOwnDraw(){
+  const put=function(q,h){const e=document.querySelector(q);if(e&&e.innerHTML!==h)e.innerHTML=h};
+  put('#rcpo_sum',rcpOwnNumbers());put('#rcpo_head',rcpOwnHead());put('#view .k-bar',rcpOwnBar());
+}
+function rcpOwnGrams(i,el){
+  const x=RC.items[i], g=decNum(el.value)/rcpN(RC); if(!x)return;
+  if(g>0&&g<=FOOD_MAX_G)x.g=Math.round(g*10)/10;
+  rcpOwnKeep();rcpOwnDraw();
+}
+/* Every change of the list: kept, drawn, and where it takes something away, Undo gives it back. */
+function rcpOwnList(items,say){
+  const rc=RC, was=RC.items;
+  RC.items=items;RC.pick=null;rcpOwnKeep();haptic('tap');render();
+  if(say)toast(say,{kind:'info',icon:'undo',action:{label:t('train.undo'),fn:function(){if(RC===rc){RC.items=was;rcpOwnKeep();render()}}}});
+}
+function rcpOwnDrop(i){
+  const x=RC.items[i];
+  if(x)rcpOwnList(RC.items.filter(function(y){return y!==x}),t('recipes.dropped',{name:baseName(x)}));
+}
+function rcpOwnReset(){
+  rcpOwnList(recipeById(RC.rcp).items.map(function(x){return rcpPart(baseById(x[0]),x[1],x[0])}),t('recipes.backDone'));
+}
+function rcpOwnMore(){RC.pick=-1;rcAdd()}
+/* f in place of part i, in its grams; null: the recipe's own product again. */
+function rcpOwnPut(i,f){
+  if(!RCON)rcRestore();
+  while(NAV.length&&NAV[NAV.length-1].screen!=='recipe')NAV.pop();
+  const x=RC.items[i], ok=x&&(f?recipeFoodOk(f):x.of);
+  if(SHEET)closeSheet();
+  if(!ok){RC.pick=null;render();toast(t('recipes.swapNoKcal'),{kind:'warn'});return}
+  const y=rcpPart(f||baseById(x.of),x.g,x.of);
+  rcpOwnList(RC.items.map(function(z){return z===x?y:z}));
+}
+function rcpOwnSave(){
+  rcRead();
+  const f=rcpOwnFood(1); if(!f){toast(t('food.rcIncomplete'));return}
+  const d=saveDish(f,dishById(RC.id)?RC.id:null);
+  uiFormDone(rcDraftId());
+  RC.id=d.id;RC.name=d.name;RC.was=rcpSig();RC.dirty=false;
+  haptic('tap');render();uiFormDraft(rcDraftId(),'#rc_form');
+  toast(t('recipes.savedOwn'),{kind:'ok'});
+}
+/* The dish itself, so many whole ones; a copy nothing was changed in goes as our recipe does. */
+function rcpOwnAdd(){
+  const n=rcpN(RC), d=dishById(RC.id), f=d?Object.assign({},d,{g:dishW(d)*n,qty:n,unit:d.units[0].n}):rcpOwnFood(n);
+  if(!f){toast(t('recipes.swapNoKcal'),{kind:'warn'});return}
+  FDAY=null;FHOUR=null;FMEAL=null;FMEALT=null;
+  openPortion(f);
+}
+function rcpOwnDel(){
+  const id=RC.id, d=dishById(id); if(!d)return;
+  confirmSheet(t('recipes.delOwn'),t('food.dishDelBody',{name:d.name}),t('food.actDelete'),function(){
+    if(!delDish(id))return;
+    if(d.ph)photoDel('dish:'+id);
+    uiFormDone(rcDraftId());back();
+    toast(t('recipes.deletedOwn'),{kind:'info',icon:'trash'});
+  });
+}
+/* Deleted from its food page: the page under that one, of a dish that is no more, goes with it. */
+function rcpOwnGone(id){
+  const x=NAV[NAV.length-2], r=x&&x.screen==='recipe'&&x.params&&x.params.rc;
+  if(r&&r.rcp&&r.id===id){uiFormDone(rcDraftId());NAV.splice(NAV.length-2,1)}
 }

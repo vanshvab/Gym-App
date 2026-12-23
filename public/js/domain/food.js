@@ -248,6 +248,7 @@ function recipeFood(o){
     if(Array.isArray(i.nutGap)&&i.nutGap.length)x.nutGap=i.nutGap.slice();
     if(+i.ml>0)x.ml=+i.ml;
     if(i.base)x.base=i.base;
+    if(i.of)x.of=i.of;   // the ingredient of our recipe it stands for (domain/recipe-rules.js)
     return x});
   const n=typeof partsNut==='function'?partsNut(items,w):{nut:{},gap:[]};
   if(o.drink){

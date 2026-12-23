@@ -141,6 +141,7 @@ FAMILIES['recipes.meal.']=()=>RCP.meal;
 FAMILIES['recipes.lv.']=FAMILIES['recipes.lm.']=FAMILIES['recipes.lvSub.']=()=>RCP.lv;
 FAMILIES['recipes.lb.']=FAMILIES['recipes.lbWhy.']=()=>RCP.lb;
 FAMILIES['recipes.diff.']=()=>['easy','medium','hard'];
+FAMILIES['recipes.of.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.items.map(x=>x[0]))));
 FAMILIES['recipes.u.']=()=>rcpUniq(RCP.u);
 FAMILIES['recipes.tr.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.trace)));
 FAMILIES['account.stay.']=()=>['title','lead','workouts','sets','days','or','quiet','quietSub','out','outSub','keep','go'];   // the page before deleting (ui/screen-erase.js)

@@ -8436,6 +8436,216 @@
   "block": "viewFood",
   "view": "новий"
  },
+ "nd-recipe-kept|button|Add an ingredient": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-kept|button|Add to diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-kept|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-kept|button|Back to the original": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-kept|button|Delete the recipe": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-kept|button|One portion less": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-kept|button|One portion more": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-kept|textbox|#rc_n": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-mine|button|Add an ingredient": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-mine|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-mine|button|Back to the original": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-mine|button|One portion less": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-mine|button|One portion more": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-mine|button|Save to my recipes": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipe-mine|textbox|#rc_n": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "nd-recipes-mine0|button|Level and content: All levels": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine0|button|Meal: All meals": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine0|button|New recipe": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine0|button|Only my favourites": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine0|tab|Diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine0|tab|Recipes": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine0|tab|Strategy": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine|button|Level and content: All levels": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine|button|Meal: All meals": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine|button|New recipe": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine|button|Only my favourites": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine|tab|Diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine|tab|Recipes": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine|tab|Strategy": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe|button|Make it yours": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
  "nd-recipe-own|button|Add to diary": {
   "tab": "food",
   "mode": "recipes",
@@ -25124,6 +25334,139 @@
   "mode": null,
   "screen": "pro",
   "block": "pro",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Block draft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Exercise swap": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Explanations: “Why”": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Label from a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Programs and files": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Supplement by name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Weekly report": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Block draft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Exercise swap": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Explanations: “Why”": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Label from a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Programs and files": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Supplement by name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Weekly report": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "sheet:AI: off everywhere|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAiOffSheet",
+  "block": "AI: off everywhere",
+  "view": "як є"
+ },
+ "sheet:AI: off everywhere|button|Keep the recommended three": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAiOffSheet",
+  "block": "AI: off everywhere",
+  "view": "як є"
+ },
+ "sheet:AI: off everywhere|button|Turn off everywhere": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAiOffSheet",
+  "block": "AI: off everywhere",
   "view": "як є"
  }
 }
