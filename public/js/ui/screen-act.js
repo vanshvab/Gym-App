@@ -95,12 +95,12 @@ function actAfter(a){
 function viewAct(p){
   const id=String((p||{}).id||''), a=actGet(id); if(!a)return uiScreen({title:t('nd.details'),body:'<div class="card"><p class="sm muted">'+esc(t('act.gone'))+'</p></div>'});
   const T=ACT[a.type]||ACT.other, kind=a.type==='other'&&a.name?a.name:tr(T.n), x=calOfAct(a), L=loadOfAct(a), src=a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):'', out=[];
-  out.push('<div class="emhead ac-head"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div>'+(x?'<b>'+esc(kind)+'</b>':'')+'<span class="tiny dim">'+esc([calDate(a.date,1).replace(/,? *$/,'')+(a.date.slice(0,4)===today().slice(0,4)?'':' '+a.date.slice(0,4)),a.t,src].filter(Boolean).join(' · '))+'</span></div></div>');
+  out.push('<div class="emhead ac-head"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div>'+(x?'<b>'+esc(kind)+'</b>':'')+'<span class="tiny dim">'+esc([calDate(a.date,1).replace(/,? *$/,'')+(a.date.slice(0,4)===today().slice(0,4)?'':' '+a.date.slice(0,4)),a.t].filter(Boolean).join(' · '))+(src?' · <span translate="no">'+esc(src)+'</span>':'')+'</span></div></div>');
   out.push('<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
   if(x)out.push(actPlanCard(a,x));
   if(L.load>0&&ACT_BY[L.src])out.push(uiList([uiRow({pic:uiPic('trendUp'),raw:true,cls:'zn-row',label:esc(t('act.load')),sub:esc(t(ACT_BY[L.src])+(L.est?'. '+t(thrRec('hr',sportOfAct(a),a.date)?'act.byEst2':'act.byEst'):'')),value:(L.est?'≈ ':'')+fmtNum(Math.round(L.load))})]));
   out.push(actLaps(a,x),actZones(a),actBests(a),actAfter(a));
-  if(a.note)out.push('<div class="card"><p class="sm muted">'+esc(a.note)+'</p></div>');
+  if(a.note)out.push('<div class="card"><p class="sm muted" translate="no">'+esc(a.note)+'</p></div>');
   out.push('<button class="btn block ghost danger" onclick="actDelAsk(\''+safeId(a.id)+'\')">'+icon('trash',16)+' '+esc(t('act.del'))+'</button>');
   return uiScreen({title:x?calName(x):kind,body:sportIn(sportOfAct(a),uiBlocks(out.filter(Boolean)))});
 }

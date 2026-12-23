@@ -74,3 +74,10 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - F2 untouched (needs Ivan's raw rows).
 - Garmin bands (Body Battery, stress) are from Garmin's manual pages read through search; the pages could
   not be fetched here.
+
+## 23 Dec — a night corrected or added by hand (Ivan, 22 Dec, from the mockup: «все так»)
+
+- `ST.sleepFix[date] = {on, from, to, at}`; the watch's own record in `ST.daily` is never touched, so one tap brings it back and a new sync does not undo the correction. It is a decision (`SYNC_DECISIONS`), cleared by `on:false`.
+- Every reader of a day goes through `dayRead(date)` (`domain/activities.js`), never `ST.daily[date]`: a corrected night has the length and the times, and no stages or score, because nobody measured them. The formulas did not change. The MCP answer marks it `typed_by_hand`.
+- The way in is Recovery › Sleep (`recInfo('sleep')`): last night, and the watch's newest night when that is another day. The Recovery card keeps its look; only a card with no Sleep row at all gets «Add sleep».
+- Ceiling 16 h: `SLEEP_FIX_MAX`, S276. Test: `test/sleep-fix.test.js`, on the real de-identified Garmin history.

@@ -50,8 +50,10 @@ const NUM='82,4', TEXT='Oats 2';
 
 (async()=>{
   let P;
+  /* No service worker: once it holds the page, a second or two after the load, Playwright's route() may not see a
+     request, and the stand-in server below is never asked (CI red on #428, 23 Dec). As in api-errors.test.js. */
   try{P=await boot({lang:'en',seed:'lifter',clockRun:'2026-12-05T08:20:00+01:00',
-    page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}})}catch(e){P=null}
+    page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'}})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page;
   /* The real Open Food Facts products layout-lint opens a portion with. */

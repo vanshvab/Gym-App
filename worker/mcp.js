@@ -454,8 +454,12 @@ const TOOLS = [
       const strip = o => { const c = Object.assign({}, o);
         if (c.via === 'garmin_starter' || Array.isArray(c.gk)) { (Array.isArray(c.gk) ? c.gk : GK).forEach(k => { delete c[k]; }); if (c.via === 'garmin_starter') delete c.dev; }
         delete c.via; delete c.at; delete c.gk; return c; };
+      /* A night the person typed over the watch's (domain/activities.js dayRead): their own words, not Garmin's data. */
+      const fix = st.sleepFix && typeof st.sleepFix === 'object' ? st.sleepFix : {};
+      const night = k => { const f = fix[k]; return f && f.on ? { sleep: { total: ((+f.to - +f.from) % 1440 + 1440) % 1440 || 1440, typed_by_hand: true } } : {}; };
       return { range: r,
-        days: Object.keys(d).filter(k => inR(k, r)).sort().reverse().map(k => Object.assign({ date: k }, strip(d[k]))).filter(x => Object.keys(x).length > 1),
+        days: [...new Set(Object.keys(d).concat(Object.keys(fix).filter(k => fix[k] && fix[k].on)))].filter(k => inR(k, r)).sort().reverse()
+          .map(k => Object.assign({ date: k }, strip(d[k] || {}), night(k))).filter(x => Object.keys(x).length > 1),
         activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via !== 'garmin_starter' && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext))
           .sort((x, y) => x.date < y.date ? 1 : -1).map(x => ({ date: x.date, time: x.t || null, type: x.type || null, name: x.name || null, duration_min: x.dur || null, distance_km: x.dist || null, avg_hr: x.hr || null, kcal: x.kcal || null, source: x.source || null, device: x.dev || null })) };
     } },
