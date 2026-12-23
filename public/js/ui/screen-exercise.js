@@ -22,7 +22,10 @@ const EXUNIT={e1rm:'exp.uKg',w:'exp.uKg',bsv:'exp.uKg',reps:'exp.uReps',vol:'exp
 /* The estimated 1RM is drawn in the Records tile's terms (domain/training.js
    exE1): for a movement that carries the lifter's own weight, the weight added
    on top of it — and the label says so (audit T2). */
-const exMLabel=id=>exMetric()==='e1rm'&&id&&(liftSigned(id)||!exAsst(id)&&exBwf(id)>0)?t('exp.mE1rmBw'):t(EXM[exMetric()]);
+/* Records stay as logged, the weight of one dumbbell, while volume counts both of a pair (Ivan, 23 Dec: «Рекорди й
+   розрахунковий максимум не подвоювати»): a volume record of a pair says whose it is, so it does not argue with the table. */
+const exPerOne=id=>id&&exBells(id)===2?' · '+t(exById(id).eq==='kettlebell'?'wmode.perOneKb':'wmode.perOne'):'';
+const exMLabel=id=>exMetric()==='bsv'?t(EXM.bsv)+exPerOne(id):exMetric()==='e1rm'&&id&&(liftSigned(id)||!exAsst(id)&&exBwf(id)>0)?t('exp.mE1rmBw'):t(EXM[exMetric()]);
 /* On the signed scale (liftSigned, domain/records.js) the estimate and the weight
    are drawn as they read: the help minus, bodyweight 0, added weight plus, and a
    value at or below 0 is a point, not a gap. */
@@ -162,7 +165,7 @@ function exRecords(P,id){
   if(B.target)h+='<p class="sm exgoal" data-k="target" style="margin:8px 0 0;color:var(--ok)">'+esc(t('lift.target',{lo:liftKg(B.target.lo),hi:liftKg(B.target.hi)}))+'</p>';
   h+='<div class="exrecs" style="margin-top:10px">'+
     (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(t('lift.bestSet'))+'</span><b class="num">'+esc(W(P.bsw))+'<i>'+esc(t('lift.setUnit',{reps:P.bsr}))+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
-    tile('Обʼєм за сесію',P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
+    tile(tr('Обʼєм за сесію')+exPerOne(id),P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
   const reps=Object.keys(B.reps).map(Number).sort((a,b)=>a-b);
   if(reps.length)h+='<div class="sectitle">'+esc(t('lift.repsHead'))+'</div><div class="exreps">'+
     reps.map(n=>{const x=B.reps[n];return'<div class="exrep" data-n="'+n+'"><span class="tiny dim">'+esc(t('lift.reps',{n}))+'</span><b class="num">'+W(x.w)+'<i>'+esc(t('lift.kgU'))+'</i></b>'+
@@ -338,7 +341,7 @@ function viewExBody(ex){
 function exBestsHTML(P,id){
   const L=exLifetime(id); if(!L.n)return'';
   const asst=exAsst(id), kg=v=>(asst&&v>0?'−':'')+liftKg(v);
-  const tile=(k,lab,v,u,d,ab)=>'<div class="exrec" data-k="'+k+'"><span class="tiny dim">'+esc(t(lab))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(t(u))+'</i>':'')+'</b>'+
+  const tile=(k,lab,v,u,d,ab)=>'<div class="exrec" data-k="'+k+'"><span class="tiny dim">'+esc(t(lab)+(k==='bsv'||k==='bses'?exPerOne(id):''))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(t(u))+'</i>':'')+'</b>'+
     '<span class="tiny dim">'+(d?esc(d):'&nbsp;')+'</span></div>';
   const best=[
     P.hwD?tile('hw','exp.bHeavy',kg(P.hw),'exp.uKg',exDay(P.hwD)):'',

@@ -623,16 +623,9 @@ function weightPaceText(p){
    one the lifter made, is read off its name: "single / one arm / leg",
    "unilateral", also in the lifter's language. The one reading for the kg
    (wSide, wSingle in ui/screen-train.js) and the weaker-side cue (exOneSide). */
-const SIDE_ARM_RE=/single[ _-]?arm|one[ _-]?arm|одн(ією|ою) рук/i;   // cyr-ok a lifter's own name, in their language
-const SIDE_LEG_RE=/single[ _-]?leg|one[ _-]?leg|одн(ією|ою) ног/i;   // cyr-ok a lifter's own name, in their language
-const SIDE_ANY_RE=/unilateral/i;
 function exSide(exId){
   const e=exById(exId); if(!e)return'';
-  if(e.side==='arm'||e.side==='leg'||e.side==='stance')return e.side;
-  const n=e.id+' '+(e.name||'')+' '+(typeof exTitle==='function'?exTitle(e.id):'');
-  if(SIDE_ARM_RE.test(n))return'arm';
-  if(SIDE_LEG_RE.test(n))return'leg';
-  return SIDE_ANY_RE.test(n)?'side':'';
+  return sideOf(e,typeof exTitle==='function'?exTitle(e.id):'');   // domain/load.js
 }
 /* The weaker-side cue: any movement done one side at a time. */
 const exOneSide=exId=>!!exSide(exId);

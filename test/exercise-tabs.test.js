@@ -138,8 +138,9 @@ for(const lang of ['uk','en']){
 
   await t(lang+': Bests and All time count what the history holds',async()=>{
     await P.screen(`NAV=[];TAB='train';go('ex',{id:'${ID}'})`,'#view .exlife');
-    /* worked from the seed's sets: every working set of the lift, summed by hand in the page */
-    const want=await P.value(`(()=>{let n=0,sets=0,reps=0,vol=0;ST.sessions.forEach(s=>{const ws=[].concat(...s.entries.filter(e=>e.exId==='${ID}').map(e=>e.sets)).filter(x=>!x.warm);if(!ws.length)return;n++;sets+=ws.length;ws.forEach(x=>{reps+=x.reps;vol+=x.w*x.reps})});return [n,sets,reps,Math.round(vol)]})()`);
+    /* worked from the seed's sets: every working set of the lift, summed by hand in the page; it is done with two
+       dumbbells of the logged weight, so its volume is twice that (Ivan, 23 Dec 2026) */
+    const want=await P.value(`(()=>{let n=0,sets=0,reps=0,vol=0;ST.sessions.forEach(s=>{const ws=[].concat(...s.entries.filter(e=>e.exId==='${ID}').map(e=>e.sets)).filter(x=>!x.warm);if(!ws.length)return;n++;sets+=ws.length;ws.forEach(x=>{reps+=x.reps;vol+=2*x.w*x.reps})});return [n,sets,reps,Math.round(vol)]})()`);
     const got=await P.page.$$eval('#view .exlife .exrec b',b=>b.map(x=>+x.firstChild.textContent.replace(/[^0-9]/g,'')));
     is(got,want,'sessions, sets, reps, volume');
     ok(await P.value(`!!document.querySelector('#view .exbests [data-k=hw]')`),'heaviest weight');

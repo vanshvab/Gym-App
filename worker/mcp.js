@@ -377,6 +377,11 @@ function bestSet(st, exId, sets, date) {
   });
   return best;
 }
+/* Two dumbbells of the logged weight or one: the app's own rule (domain/load.js bellsOf), so the volume matches its screens. */
+function bells(st, exId) {
+  const e = (Array.isArray(st.customEx) ? st.customEx : []).find(x => x && x.id === exId) || CATBW.CAT.find(x => x.id === exId);
+  return e ? LOAD.bellsOf(e, LOAD.sideOf(e, e.uk || ''), ((st.settings || {}).wmode || {})[exId], CATBW) : 1;
+}
 function sessionsOf(st) {
   const isGone = gone(st);
   return (Array.isArray(st.sessions) ? st.sessions : []).filter(s => s && DAY.test(s.date || '') && !isGone('sess', s.id));
@@ -406,7 +411,7 @@ const TOOLS = [
           recovery_days: days.length, activities: (st.activities || []).length } };
     } },
   { name: 'get_workouts', title: 'Strength sessions',
-    description: 'Strength sessions in a date range with every exercise and working set (kg, reps, RIR). Default: last 28 days. Max 180 days.',
+    description: 'Strength sessions in a date range with every exercise and working set (kg, reps, RIR). For dumbbells and kettlebells kg is the weight of one. Default: last 28 days. Max 180 days.',
     schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, additionalProperties: false },
     run(st, a) {
       const r = range(a, 28, 180), lim = Math.max(1, Math.min(100, +a.limit || 50));
@@ -414,7 +419,7 @@ const TOOLS = [
       return { range: r, sessions: ss.map(s => sessionOut(st, s)) };
     } },
   { name: 'get_exercise_history', title: 'One exercise over time',
-    description: 'Every session of one exercise (name or part of it, e.g. "bench"): best work set and estimated 1RM per session, newest first. 1RM = Epley with reps in reserve, kg × (1 + (reps + RIR) / 30); on a bodyweight movement load_kg includes the lifter\'s weight that day.',
+    description: 'Every session of one exercise (name or part of it, e.g. "bench"): best work set and estimated 1RM per session, newest first. 1RM = Epley with reps in reserve, kg × (1 + (reps + RIR) / 30); on a bodyweight movement load_kg includes the lifter\'s weight that day. For dumbbells and kettlebells kg is the weight of one, and volume_kg counts both of a pair.',
     schema: { type: 'object', properties: { exercise: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 200 } }, required: ['exercise'], additionalProperties: false },
     run(st, a) {
       const q = String(a.exercise || '').trim().toLowerCase(); if (!q) throw new Error('exercise is required');
@@ -429,7 +434,7 @@ const TOOLS = [
           best_set: Object.assign({ kg: +b.set.w || 0, reps: +b.set.reps }, rir != null ? { rir } : {}) },
           b.load !== (+b.set.w || 0) ? { load_kg: r1(b.load) } : {},
           { e1rm_kg: b.e1rm > 0 ? r1(b.e1rm) : null,
-            volume_kg: Math.round(sets.reduce((v, x) => v + (+x.w || 0) * (+x.reps || 0), 0)) }));
+            volume_kg: CATBW.ASSIST[e.exId] ? 0 : Math.round(sets.reduce((v, x) => v + (+x.w || 0) * (+x.reps || 0), 0) * bells(st, e.exId)) }));
       }));
       return { matched: [...names], history: rows.slice(0, lim) };
     } },

@@ -1078,6 +1078,22 @@ const SIDE={
 };
 Object.keys(SIDE).forEach(s=>SIDE[s].forEach(id=>{const e=CAT.find(x=>x.id===id); if(e)e.side=s}));
 
+/* ---------- one dumbbell or two ----------
+   The kg of a dumbbell or kettlebell movement is the weight of ONE. Tonnage counts what was lifted, so a pair counts
+   twice: 10 reps with two of 30 kg are 600 kg (Ivan, 23 Dec: «у тоннажі всюди рахувати обидві… Подвоювати лише вправи
+   з двома гантелями»). A movement is a pair unless it is done with one arm or one leg (SIDE, or its name) or stands
+   here: held in both hands, on the hips, between the feet, or in one hand, as its card describes it. */
+const BELL_EQ={dumbbell:1,kettlebell:1};
+const ONE_BELL={};
+['s_goblet_squat','s_wide_stance_goblet_squat','s_heel_elevated_goblet_squat','s_kettlebell_goblet_squat','s_sumo_squat',
+  's_dumbbell_pullover','s_overhead_dumbbell_extension','s_waiter_curl','s_dumbbell_preacher_curl','s_wrist_curl','s_reverse_wrist_curl',
+  's_dumbbell_leg_curl','s_dumbbell_hip_thrust','s_dumbbell_side_bend','s_dumbbell_chop','s_jefferson_curl','s_offset_dumbbell_lunge',
+  's_overhead_dumbbell_lunge','s_overhead_dumbbell_split_squat','s_overhead_dumbbell_reverse_lunge',
+  's_kettlebell_row','s_kettlebell_deadlift','s_kettlebell_sumo_deadlift','s_kettlebell_sumo_squat','s_kettlebell_swing','s_kettlebell_high_pull',
+  's_kettlebell_around_the_world','s_kettlebell_clean','s_kettlebell_curl','s_kettlebell_halo'].forEach(id=>{ONE_BELL[id]=1});
+/* A movement the lifter made has only its name to go by. */
+const ONE_BELL_RE=/goblet|pullover|side bend|swing|halo|suitcase|turkish|french press|offset|\bone (dumbbell|kettlebell)|гоблет|пулов|пуллов|махи? гир|французьк|одн(ією|а) (гантел|гир)/i;   // cyr-ok a lifter's own name, in their language
+
 /* ---------- how much of the lifter is the load ----------
    A weighted pull-up logs the belt, not the lifter. Comparing 10 kg against
    15 kg as if those were the whole load says the second set was half again as
@@ -1217,5 +1233,5 @@ function repRange(ex){
   return[10,20];
 }
 
-/* The Worker (worker/mcp.js) reads which movements carry the lifter's weight. */
-if(typeof module!=='undefined'&&module.exports)module.exports={BWF,ASSIST};
+/* The Worker (worker/mcp.js) reads which movements carry the lifter's weight, and which are a pair of dumbbells. */
+if(typeof module!=='undefined'&&module.exports)module.exports={BWF,ASSIST,CAT,BELL_EQ,ONE_BELL,ONE_BELL_RE};

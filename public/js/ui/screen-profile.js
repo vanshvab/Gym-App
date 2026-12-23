@@ -1043,7 +1043,7 @@ function seExBlock(en,ei){
     '<div class="se-exh">'+uiExBtn({id:en.exId,size:34,place:'workout',onclick:"openEx('"+esc(en.exId)+"')"})+
       '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.delEx',{name:name}))+'" onclick="seDelEx('+ei+')">'+icon('trash',18)+'</button></div>'+
     '<div class="se-row se-'+(head.length===2?'two':head.length===1?'one':'three')+' se-hd"><span>'+esc(t('sedit.set'))+'</span>'+
-      head.map(function(h){return'<span>'+esc(h)+(h==='RIR'?abbrInfo('RIR'):'')+'</span>'}).join('')+'<span></span></div>'+
+      head.map(function(h,i){return'<span>'+(i===0&&tk==='wr'?wKgHead(h,en.exId):esc(h))+(h==='RIR'?abbrInfo('RIR'):'')+'</span>'}).join('')+'<span></span></div>'+
     en.sets.map(function(x,si){return seSetRow(en,ei,x,si,tk)}).join('')+
     (trackHasSets(tk)?uiBtn(t('sedit.addSet'),'seAddSet('+ei+')','ghost'):'')+
     '</section>';
