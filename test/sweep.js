@@ -168,7 +168,7 @@ const SHEETS=[
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
   ['eating goal',    'mbGoalSheet'],
-  ['plan half built',"(()=>{const k=ST.planDraft;ST.planDraft={mb:{name:'Upper body and arms, my own',days:[{slots:[{}]}]}};mbQuick();ST.planDraft=k})"],
+  ['plan half built',"(()=>{const k=ST.planDraft;ST.planDraft={mb:{name:'',days:[{slots:[{}]}]}};mbQuick();ST.planDraft=k})"],
   ['gym and body',   'gymSheet'],
   ['gym choice',     GY_SHEET],
   ['workout open',   'planDraftFirst'],
