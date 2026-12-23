@@ -101,9 +101,9 @@ and shows in the same card as the app's own. Lap numbers are stable, so a note c
   Heart-rate workouts were not measured; the same check on them belongs to that PR.
 - **P2. Highest heart rate seen.** `hrMaxSeen` (`domain/thresholds.js:65`) takes the third-highest maximum as soon as
   there are three activities. After three easy demo rides the threshold came out near 120 bpm and the load too high.
-  Proposal: until there is a hard effort in the history, do not go below the age formula already in the code.
-- **P3. Best 20 minutes.** Not a new rule: `load-model.md` 2.6 already says best 20 min in 42 days × 0.95. The code uses
-  the average of the whole ride because it has no files yet. Switches when `best` exists.
+  **Built** (Ivan, 23 Dec): what was seen counts once it is within 10.8 beats (S277) of the age formula; until then the formula stands.
+- **P3. Best 20 minutes.** Not a new rule: `load-model.md` 2.6 already says best 20 min in 42 days × 0.95. **Built**
+  (Ivan, 23 Dec): a ride read from a file gives its measured best 20 minutes (`best[1200]`), any other its average, which can only be lower.
 
 ### 2.6 Science
 
@@ -179,7 +179,7 @@ One PR per line. New files get an `owners.md` row first; strings go through 🌐
 | # | PR | Owner and files | Tests |
 |---|---|---|---|
 | 1 (built, 23 Dec) | Form and Fitness screen and tiles. Domain is ready, so this shows first | sport: `ui/screen-form.js`, `ui/screen-sport.js` | series against hand-worked 42/7 day values; days 13, 14, 41, 42; Back |
-| 2 (built, 23 Dec; P2 open) | Thresholds and zones screen, typed value, test, proposal card; P2 if yes | sport: `ui/screen-zones.js`; endurance: `thresholds.js` | a new value leaves past Load alone; "Not now" survives reload and sync; three easy rides |
+| 2 (built, 23 Dec, P2 with it) | Thresholds and zones screen, typed value, test, proposal card; P2 if yes | sport: `ui/screen-zones.js`; endurance: `thresholds.js` | a new value leaves past Load alone; "Not now" survives reload and sync; three easy rides |
 | 3 (built, 23 Dec, without the effort field) | Ride screen from fields already imported; effort in the manual form | sport: `ui/screen-act.js`, `ui/screen-activities.js` | every old cell found (`ui-inventory`); rides with power, pulse only, neither |
 | 4 (built, 23 Dec) | `ST.cal` in state and sync | tech: `data/sync.js`, `core/**` | two devices move one entry; removal; size with 2,000 entries |
 | 5 (built, 23 Dec, no screen) | `domain/calendar.js`: plan and done linked, states; P1 if yes | endurance: `calendar.js`, `workout-build.js` | borders 50, 80, 120 %; two rides in a day; each template ridden as written is Done |
@@ -202,8 +202,8 @@ pauses as fixtures. PRs 1, 3 and 6 also need an independent look by 🔍 before 
 | A | The look, the home order, and the ride details as a screen in place of a sheet | Yes, as in the mockups |
 | B | Workout files for Zwift and others | **Yes** (Ivan, 22 Dec: «давай додамо»), replacing his no of 11 Dec (`queue.md`). How: 2.7 |
 | A | The look, answered | **A answered** (Ivan, 23 Dec, of the mockups: «починай, вони ок»), with rounded rectangles in place of every oval and circle |
-| C | P1 and P2, two corrections of calculations | **P1: yes** (Ivan, 23 Dec). P2 still open |
-| D | The second-by-second trace: this phone only, or the account too | Phone only at first; summaries, laps and bests sync |
+| C | P1 and P2, two corrections of calculations | **P1: yes** (Ivan, 23 Dec). **P2 and P3: yes** (Ivan, 23 Dec: «Роби так як було б правильніше і професійніше») |
+| D | The second-by-second trace: this phone only, or the account too | **Yes to the recommendation** (Ivan, 23 Dec): phone only at first; summaries, laps and bests sync |
 | E | Is there, or will there be, a power meter or smart trainer? | **Answered** (Ivan, 22 Dec): «професійні атлети мають все, деякі люди без. маємо бути готові до всього». Both are full paths: `devices.md` 3. The power curve follows ride files |
 
 **Only Ivan can do:** the applications to Garmin (Training API), Zwift and Wahoo. Garmin's

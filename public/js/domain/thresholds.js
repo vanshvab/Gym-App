@@ -102,6 +102,17 @@ function ageOn(bday,date){
   if(date.slice(5,10)<bday.slice(5,10))y--;
   return y>0?y:null;
 }
+/* The maximum when none is typed in. The highest beats of workouts are only as high as the person has gone: after three
+   easy rides the third highest was 120, the threshold came out near 111 and every Load too high. So what was seen counts once it
+   comes within one standard error of what the age says (a sign the heart has been near its limit), and from there it
+   is a measurement and wins, higher or lower. Until then the age formula stands (Ivan, 23 Dec). With no birthday there
+   is nothing to compare with and what was seen stands, as before. */
+const HR_AGE_SEE=10.8;   // beats/min, Nes 2013  @source S277
+function hrMaxFound(date){
+  const s=hrMaxSeen(date), age=ageOn((ST.profile||{}).bday,date), f=age?208-0.7*age:null;     // Tanaka 2001
+  if(s&&(f==null||s.v>=f-HR_AGE_SEE))return{v:s.v,src:'seen'};
+  return f!=null?{v:f,src:'age'}:null;
+}
 /* hrOn is asked once per activity on every read of the load (loadDays), so
    the answer is kept per date and sport (stMemo, core/store.js): thrown away
    on every save() and whenever the state or a section of it is replaced. In
@@ -118,8 +129,7 @@ function hrOn(date,sport){
 function hrCalc(date,sport){
   const p=ST.profile||{};
   let max=thrAt('max',sport,date);
-  if(max==null){const s=hrMaxSeen(date);if(s)max=s.v}
-  if(max==null){const age=ageOn(p.bday,date);if(age)max=208-0.7*age}     // Tanaka 2001
+  if(max==null){const f=hrMaxFound(date);if(f)max=f.v}
   let rest=typeof dailyAvg==='function'?dailyAvg('rhr',30,date):null;
   if(rest==null)rest=thrAt('rest',sport,date);
   if(rest==null)rest=60;
@@ -140,6 +150,8 @@ function hrCalc(date,sport){
    cannot overshoot.                                                       */
 const isEbike=a=>!!(a&&(a.ebike||/^e_bike/.test(a.gtype||'')));
 const flatRun=a=>!(a.elev>0)||a.elev/a.dist<=15;
+/* A ride read from a file knows its best 20 minutes (import-rides.js); any other gives its average, the floor of it. */
+const pwr20=a=>+((a.best||{})[1200])||a.pw;
 function thrPropose(date){
   date=date||today();
   const win=thrActs().filter(a=>a&&a.date<=date&&thrDays(a.date,date)<42);
@@ -154,7 +166,7 @@ function thrPropose(date){
      (A3 audit, D4). A session with no heart rate proves nothing. Against a
      threshold already in force the rule is unchanged: higher by the margin. */
   const hard=a=>{const thr=hrOn(a.date,'all').thr;return a.hr>0&&thr>0&&zoneOf('hr',a.hr/thr)>=4};
-  const bp=best(win.filter(a=>(a.type==='bike'||a.type==='spin')&&!isEbike(a)&&a.dur>=20),a=>a.pw);
+  const bp=best(win.filter(a=>(a.type==='bike'||a.type==='spin')&&!isEbike(a)&&a.dur>=20),a=>pwr20(a));
   if(bp){const v=Math.round(bp.v*THR_TEST20), cur=thrAt('power','bike',date);
     if(cur==null?hard(bp.a):v>=cur*1.03)add('power','bike',cur,v,bp.a)}
 
