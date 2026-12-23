@@ -36,6 +36,11 @@ const mem={}, c={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Intl,s
 c.globalThis=c;c.window=c;vm.createContext(c);
 vm.runInContext(FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n'),c);
 const ev=s=>{const x=vm.runInContext(s,c);return x===undefined?x:JSON.parse(JSON.stringify(x))};
+/* The burger, a portion, by hand from the same rows (kcal, protein, carbs, fat):
+     beef 130 g 228.8 26 0 13 · bun 44 g 122.76 4.312 22.044 1.716 · cheddar 21 g 84.63 4.809 .714 6.993
+     tomato 40 g 7.2 .36 1.56 .08 · romaine 20 g 3.4 .24 .66 .06 · onion 15 g 6 .165 1.395 .015
+     cucumber 20 g 3 .14 .72 .02 · yogurt 30 g 17.7 3.06 1.08 .12 · tomato paste 5 g 4.1 .215 .945 .025 */
+const HAND={kcal:477.59,p:39.301,c:29.118,f:22.029};
 const R=ev('RECIPES'), M=id=>ev('recipeMacros(recipeById("'+id+'"))');
 
 t('the catalogue is whole: 36 dishes, six for each meal, twelve for each level, no id twice',()=>{
@@ -112,6 +117,32 @@ t('grams said as pieces only where the piece is about that heavy',()=>{
   /* a large egg is 50 g, a slice of whole-wheat bread 32 g */
   eq([ev('recipeCount("egg-raw",100)'),ev('recipeCount("bread-ww",64)')],[{n:2,word:'piece'},{n:2,word:'slice'}]);
   eq([ev('recipeCount("chk-raw",180)'),ev('recipeCount("egg-raw",65)')],[null,null]);
+});
+t('counted things come whole: one burger takes one bun, not one and a half',()=>{
+  eq(R.find(r=>r.id==='burger').items.find(x=>x[0]==='bun'),['bun',44]);   // the USDA roll, 172796: 1 roll = 44 g
+  eq(ev('recipeCount("bun",44)'),{n:1,word:'piece'});
+  const kinds=ev('RECIPE_COUNT'); let seen=0;
+  R.forEach(r=>r.items.forEach(x=>{const n=kinds[x[0]]&&ev('recipeCount("'+x[0]+'",'+x[1]+')'); if(!n)return; seen++;
+    if(n.n!==Math.floor(n.n))throw new Error(r.id+' asks for '+n.n+' '+n.word+' of '+x[0])}));
+  if(seen<25)throw new Error('only '+seen+' counted things: this checks nothing');
+});
+t('the burger with a 44 g bun, summed by hand: 478 kcal, 39.3 g protein, 29.1 g carbs, 22 g fat',()=>{
+  const s=own(R.find(r=>r.id==='burger')), m=M('burger');
+  near(m.kcal,HAND.kcal,.05);near(m.p,HAND.p,.01);near(m.c,HAND.c,.01);near(m.f,HAND.f,.01);near(s.k,m.kcal,.001);
+});
+t('the time on the card holds the minutes its steps ask for: Caesar is 5 for the croutons and 12 for the chicken',()=>{
+  /* Only dishes cooked one thing after another; where a pot, the oven or a toaster works beside the pan the steps do
+     not add up. "On each side" is twice. The longer figure of a range counts. */
+  const beside=['boil','oven','toast'], T=id=>ev('(LANGUAGE=()=>"en",Array.from({length:recipeById("'+id+'").steps},(_,i)=>t("recipes.r.'+id+'.s"+(i+1))))');
+  const mins=s=>[...s.matchAll(/(?:(\d+)–)?(\d+) minutes( more)?( on each side)?|\ba minute\b/g)].reduce((a,m)=>a+(m[2]?+m[2]*(m[4]?2:1):1),0);
+  eq(mins(T('caesar').join(' ')),17);
+  const seq=R.filter(r=>r.cook&&!r.tech.some(k=>beside.indexOf(k)>=0)&&r.tech.indexOf('batter')<0);
+  if(seq.length<6)throw new Error('only '+seq.length+' dishes');
+  none(seq.map(r=>[r.id,mins(T(r.id).join(' ')),r.cook]).filter(x=>x[1]>x[2]).map(String));
+  /* the pasta boils beside the sauce, which takes 5 + 5 + 15 + 1 */
+  if(R.find(r=>r.id==='bolognese').cook<26)throw new Error('bolognese');
+  /* a mixture that stands for five minutes needs them on top of the work */
+  none(R.filter(r=>/(stand|Leave) for 5 minutes|after 5 minutes/.test(T(r.id).slice(0,3).join(' '))&&r.prep<7).map(r=>r.id));
 });
 t('every dish has its name, its line and its steps in English and Ukrainian, and no two share a name',()=>{
   const src=fs.readFileSync(path.join(ROOT,'data/strings/recipes.js'),'utf8'), get=(l,k)=>ev('(LANGUAGE=()=>"'+l+'",t("'+k+'"))');

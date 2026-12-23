@@ -11,7 +11,7 @@
      prep, cook   minutes;  wait 'night' = then it stands in the fridge overnight
      tech    what the cooking takes; recipeDiff() reads the difficulty off it
      trace   spices and herbs to taste: under 5 kcal a portion, so not counted
-     img     the picture public/img/recipes/<id>.webp (1200 x 900) and <id>-s.webp (480 x 360): a real photo and its
+     img     the picture public/img/recipes/<id>.webp (1200 x 900), <id>-m.webp (720 x 540) and <id>-s.webp (480 x 360): a real photo and its
              author, or an AI illustration and its tool, as the table "Recipe pictures" in LICENSES.md records
      items   [food id in FOOD_BASE, grams for ONE portion], in the state the food's name says (raw meat, dry rice) */
 const RECIPES=[
@@ -45,7 +45,7 @@ const RECIPES=[
   {id:'tuna-salad',level:'strict',meal:'dinner',prep:5,cook:10,tech:['boil'],steps:4,trace:['salt','pepper'],
     img:{kind:'photo',by:'Farhad Ibrahimzade'},
     items:[['tuna-can',150],['egg-boil',50],['tomato',120],['rocket',40],['lemon-j',10]]},
-  {id:'eggwhite-pancakes',level:'strict',meal:'sweets',prep:5,cook:12,tech:['batter','pan'],steps:5,trace:['cinnamon','salt'],
+  {id:'eggwhite-pancakes',level:'strict',meal:'sweets',prep:8,cook:12,tech:['batter','pan'],steps:5,trace:['cinnamon','salt'],
     img:{kind:'photo',by:'Yulia Khlebnikova'},
     items:[['egg-white',150],['oats-r',40],['banana',60],['gy-0',60],['strawb',60]]},
   {id:'baked-apple',level:'strict',meal:'sweets',prep:5,cook:30,tech:['oven'],steps:4,trace:['cinnamon'],
@@ -81,16 +81,16 @@ const RECIPES=[
   {id:'chicken-curry',level:'balanced',meal:'dinner',prep:10,cook:25,tech:['sauce','pan'],steps:5,trace:['salt','curry'],
     img:{kind:'photo',by:'gabbiistudios'},
     items:[['chk-raw',170],['rice-w-r',60],['gy-0',60],['tom-crush',150],['onion',60],['garlic',6],['olive-oil',6]]},
-  {id:'chia-pudding',level:'balanced',meal:'sweets',prep:5,cook:0,tech:[],wait:'night',steps:4,trace:[],
+  {id:'chia-pudding',level:'balanced',meal:'sweets',prep:7,cook:0,tech:[],wait:'night',steps:4,trace:[],
     img:{kind:'photo',by:'Milada Vigerova'},
     items:[['chia',25],['milk-0',150],['gy-0',150],['raspb',80]]},
-  {id:'syrnyky',level:'balanced',meal:'sweets',prep:10,cook:12,tech:['batter','pan'],steps:5,trace:['salt'],
+  {id:'syrnyky',level:'balanced',meal:'sweets',prep:15,cook:12,tech:['batter','pan'],steps:5,trace:['salt'],
     img:{kind:'photo',by:'Masha Koko'},
     items:[['cottage-1',200],['egg-raw',50],['oats-r',30],['butter',5],['strawb',60],['blueb',30],['gy-0',50]]},
   {id:'avocado-egg-toast',level:'flexible',meal:'breakfast',prep:5,cook:5,tech:['pan'],steps:4,trace:['salt','pepper'],
     img:{kind:'photo',by:'Ben Kolde'},
     items:[['bread-ww',64],['avocado',50],['egg-raw',100],['lemon-j',5]]},
-  {id:'shakshuka',level:'flexible',meal:'breakfast',prep:10,cook:15,tech:['sauce','pan'],steps:5,trace:['salt','cumin','paprika'],
+  {id:'shakshuka',level:'flexible',meal:'breakfast',prep:10,cook:18,tech:['sauce','pan'],steps:5,trace:['salt','cumin','paprika'],
     img:{kind:'photo',by:'Toa Heftiba'},
     items:[['egg-raw',150],['bread-ww',32],['tom-crush',250],['pepper-red',80],['onion',50],['garlic',6],['olive-oil',7]]},
   {id:'yogurt-honey-walnut',level:'flexible',meal:'snack1',prep:3,cook:0,tech:[],steps:3,trace:[],
@@ -99,7 +99,7 @@ const RECIPES=[
   {id:'quesadilla',level:'flexible',meal:'snack1',prep:5,cook:6,tech:['pan'],steps:4,trace:['paprika'],
     img:{kind:'photo',by:'Lottie Griffiths'},
     items:[['tortilla-w',49],['chk-cook',80],['cheddar',30],['pepper-red',50]]},
-  {id:'caesar',level:'flexible',meal:'lunch',prep:10,cook:12,tech:['sauce','pan'],steps:4,trace:['salt','pepper'],
+  {id:'caesar',level:'flexible',meal:'lunch',prep:10,cook:17,tech:['sauce','pan'],steps:4,trace:['salt','pepper'],
     img:{kind:'photo',by:'Orkun Orcan'},
     items:[['chk-raw',160],['romaine',150],['bread-w',25],['parmesan',15],['gy-0',40],['olive-oil',8],['lemon-j',10],['garlic',3]]},
   {id:'salmon-mash',level:'flexible',meal:'lunch',prep:10,cook:25,tech:['boil','pan'],steps:5,trace:['salt','pepper'],
@@ -111,12 +111,12 @@ const RECIPES=[
   {id:'turkey-cheese-sandwich',level:'flexible',meal:'snack2',prep:5,cook:0,tech:[],steps:4,trace:['pepper'],
     img:{kind:'ai',by:'Figma AI, gpt-image-2.5-flare'},
     items:[['bread-ww',64],['turkey-c',60],['cheddar',21],['tomato',50],['romaine',20]]},
-  {id:'bolognese',level:'flexible',meal:'dinner',prep:10,cook:25,tech:['sauce','boil'],steps:6,trace:['salt','pepper','oregano'],
+  {id:'bolognese',level:'flexible',meal:'dinner',prep:10,cook:27,tech:['sauce','boil'],steps:6,trace:['salt','pepper','oregano'],
     img:{kind:'photo',by:'Homescreenify'},
     items:[['beef90-r',120],['pasta-r',80],['tom-crush',200],['carrot',40],['onion',40],['garlic',3],['olive-oil',5],['parmesan',10]]},
   {id:'burger',level:'flexible',meal:'dinner',prep:10,cook:10,tech:['sauce','pan'],steps:5,trace:['salt','pepper'],
     img:{kind:'photo',by:'amirali mirhashemian'},
-    items:[['beef90-r',130],['bun',60],['cheddar',21],['tomato',40],['romaine',20],['onion',15],['cucumber',20],['gy-0',30],['tom-paste',5]]},
+    items:[['beef90-r',130],['bun',44],['cheddar',21],['tomato',40],['romaine',20],['onion',15],['cucumber',20],['gy-0',30],['tom-paste',5]]},
   {id:'banana-pancakes',level:'flexible',meal:'sweets',prep:8,cook:12,tech:['batter','pan'],steps:5,trace:['cinnamon','salt','baking'],
     img:{kind:'ai',by:'Figma AI, gpt-image-2.5-flare'},
     items:[['banana',100],['egg-raw',100],['oats-r',40],['cottage',100],['darkchoc',10]]},

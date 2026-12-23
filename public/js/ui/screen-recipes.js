@@ -13,10 +13,11 @@ const rcpT=(key,p)=>t(key,p);   // a key whose end is an id of the catalogue: 'r
 const rcpName=id=>rcpT('recipes.r.'+id+'.name');
 const rcpKcal=m=>Math.round(m.kcal), rcpG=x=>Math.round(x);
 function rcpTime(r){return t(r.wait==='night'?'recipes.minNight':'recipes.min',{m:recipeMin(r)})}
-/* The picture: the small file on a card, the large one where the screen has the pixels for it. */
-function rcpPic(id,sizes,lazy){
+/* The picture: a card picks between 480 and 720 pixels (a card on a 3x phone is about 770 wide), a recipe's page may
+   also take the full 1200. */
+function rcpPic(id,sizes,card){
   const p='/img/recipes/'+id;
-  return'<img class="rcp-img" src="'+p+'-s.webp" srcset="'+p+'-s.webp 480w, '+p+'.webp 1200w" sizes="'+sizes+'" width="480" height="360" alt="" decoding="async"'+(lazy?' loading="lazy"':'')+'>';
+  return'<img class="rcp-img" src="'+p+'-s.webp" srcset="'+p+'-s.webp 480w, '+p+'-m.webp 720w'+(card?'':', '+p+'.webp 1200w')+'" sizes="'+sizes+'" width="480" height="360" alt="" decoding="async"'+(card?' loading="lazy"':'')+'>';
 }
 
 /* ---------- what is chosen ---------- */
@@ -63,11 +64,12 @@ function rcpReset(){['rcp.meal','rcp.level','rcp.tags'].forEach(function(k){view
 
 /* ---------- the catalogue ---------- */
 function rcpCard(r){
-  const m=recipeMacros(r), g=rcpG(m.p), kcal=rcpKcal(m), time=rcpTime(r), name=rcpName(r.id);
-  return'<button type="button" class="rcp-card" aria-label="'+esc(t('recipes.cardLabel',{name:name,g:g,kcal:kcal,time:time}))+'" onclick="rcpOpen(\''+r.id+'\')">'+
+  const m=recipeMacros(r), g=rcpG(m.p), kcal=rcpKcal(m), time=rcpTime(r), name=rcpName(r.id), ai=r.img.kind==='ai';
+  const said=t('recipes.cardLabel',{name:name,g:g,kcal:kcal,time:time});
+  return'<button type="button" class="rcp-card" aria-label="'+esc(ai?t('recipes.cardAi',{card:said}):said)+'" onclick="rcpOpen(\''+r.id+'\')">'+
     rcpPic(r.id,'(min-width:700px) 280px, 66vw',1)+
     '<span class="rcp-ct"><b class="rcp-nm">'+esc(name)+'</b><span class="rcp-pr">'+esc(t('recipes.protein',{g:g}))+'</span>'+
-    '<span class="rcp-kt">'+esc(t('recipes.kcalTime',{kcal:kcal,time:time}))+(r.img.kind==='ai'?'<span class="rcp-ai">'+esc(t('recipes.aiShort'))+'</span>':'')+'</span></span></button>';
+    '<span class="rcp-kt">'+esc(t('recipes.kcalTime',{kcal:kcal,time:time}))+(ai?'<span class="rcp-ai">'+esc(t('recipes.aiShort'))+'</span>':'')+'</span></span></button>';
 }
 /* A row to swipe where there are more than two, two equal cards side by side where there are not, and one chosen
    meal laid out whole. */
@@ -96,7 +98,9 @@ function rcpHeart(id){recipeFavSet(id,!recipeFav(id));haptic('tap');render()}
 /* A dish for the diary: the same record "New dish" makes, of n portions, handed to the portion page. It is eaten
    today and now unless the person says otherwise there. */
 function rcpDish(r,n){
-  return recipeFood({name:rcpName(r.id),servings:n,items:r.items.map(function(x){return rcItem(baseById(x[0]),x[1]*n)})});
+  /* rcp: which recipe it came from; the portion page says from it that the grams are the weight before cooking. */
+  const f=recipeFood({name:rcpName(r.id),servings:n,items:r.items.map(function(x){return rcItem(baseById(x[0]),x[1]*n)})});
+  return f&&Object.assign(f,{rcp:r.id});
 }
 function rcpAdd(id){
   const r=recipeById(id), f=r&&rcpDish(r,rcpN(rcpTop())); if(!f)return;
@@ -136,10 +140,11 @@ function viewRcp(p){
 /* What the level asks of a recipe and why each label is on it, with this dish's own figures. */
 function rcpWhy(id){
   const r=recipeById(id); if(!r)return;
-  const m=recipeMacros(r), G=RECIPE_GATE[r.level], L=RECIPE_LABEL, pc=function(x){return Math.round(x*100)};
+  const m=recipeMacros(r), G=RECIPE_GATE[r.level], L=RECIPE_LABEL, unsure=recipeSugarUnsure(r), pc=function(x){return Math.round(x*100)};
   const why={hp:{v:pc(m.sp),lim:pc(L.hp)},lc:{v:pc(m.sc),lim:pc(L.lc)},lf:{v:pc(m.sf),lim:pc(L.lf)},ns:{},hf:{v:Math.round(m.fib100*10)/10,lim:L.hf}};
   const gates=[t('recipes.gateP',{pct:pc(G.p)}),t('recipes.gateG',{g:recipeIsMeal(r)?G.meal:G.snack})]
-    .concat(G.f!=null?[t('recipes.gateF',{pct:pc(G.f)})]:[],[G.free?t('recipes.gateS',{pct:pc(G.free)}):t('recipes.gateS0')],G.dens?[t('recipes.gateD',{kcal:G.dens})]:[]);
+    .concat(G.f!=null?[t('recipes.gateF',{pct:pc(G.f)})]:[],[G.free?t('recipes.gateS',{pct:pc(G.free)}):t(unsure.length?'recipes.gateS0Own':'recipes.gateS0')],
+      unsure.length?[t('recipes.sugarUnsure',{list:unsure.map(function(b){return baseName(baseById(b))}).join(', ')})]:[],G.dens?[t('recipes.gateD',{kcal:G.dens})]:[]);
   sheet('<h3>'+esc(t('recipes.levelInfo'))+'</h3><div class="k-stack rcp-shl">'+
     uiList(recipeTags(r).map(function(k){return uiRow({cls:'rcp-wrap',raw:true,label:esc(rcpT('recipes.lb.'+k)),sub:esc(rcpT('recipes.lbWhy.'+k,why[k]))})}))+
     '<h4 class="rcp-h4">'+esc(rcpT('recipes.lv.'+r.level))+'</h4><p class="sm muted rcp-p">'+esc(rcpT('recipes.lvSub.'+r.level))+'.</p>'+

@@ -28,7 +28,7 @@ function near(a,b,e,m){if(!(Math.abs(a-b)<=e))throw new Error((m||'')+' expected
   });
   await t('every picture is there, on the card and on the page',async()=>{
     const bad=await ev(async()=>{const out=[];
-      for(const r of RECIPES)for(const f of[r.id+'-s.webp',r.id+'.webp']){const i=new Image();i.src='/img/recipes/'+f;try{await i.decode()}catch(e){out.push(f)}}
+      for(const r of RECIPES)for(const f of[r.id+'-s.webp',r.id+'-m.webp',r.id+'.webp']){const i=new Image();i.src='/img/recipes/'+f;try{await i.decode()}catch(e){out.push(f)}}
       return out});
     eq(bad,[]);
   });
@@ -57,6 +57,54 @@ function near(a,b,e,m){if(!(Math.abs(a-b)<=e))throw new Error((m||'')+' expected
     eq(L.length,1);eq([L[0].n,L[0].d],[await ev(()=>t('recipes.r.chili.name')),'2026-12-23']);
     near(L[0].kcal,540.14,.31,'kcal');near(L[0].p,45.724,.31,'protein');near(L[0].c,55.406,.31,'carbs');near(L[0].f,16.53,.31,'fat');
     eq(await ev(()=>NAV.length?NAV[NAV.length-1].screen:null),'rcp','back on the recipe');
+  });
+  await t('a card never loads the 1200-pixel picture, not even on a 3x phone; the page may',async()=>{
+    await ev(()=>{NAV=[];render()});await settle();
+    eq(await ev(()=>[...document.querySelectorAll('.rcp-card img')].filter(i=>i.srcset.indexOf('-m.webp 720w')<0||/1200w/.test(i.srcset)||i.loading!=='lazy').length),0);
+    await ev(()=>rcpOpen('chili'));await settle();
+    eq(await ev(()=>/chili\.webp 1200w/.test(document.querySelector('.rcp-hero img').srcset)),true);
+  });
+  await t('a reader hears that a card shows an illustration, as the eye reads it',async()=>{
+    await ev(()=>{NAV=[];render()});await settle();
+    const c=await ev(()=>[...document.querySelectorAll('.rcp-card')].map(c=>[/Illustration/.test(c.textContent),/, illustration$/.test(c.getAttribute('aria-label'))]));
+    eq([c.length,c.filter(x=>x[0]).length,c.filter(x=>x[0]!==x[1]).length],[36,8,0]);
+  });
+  await t('choosing a level or a label keeps the focus on what was chosen',async()=>{
+    await pg.tap('#rcp_fl');await settle();
+    const foc=()=>ev(()=>document.activeElement.getAttribute('onclick'));
+    for(const js of ["rcpLevel('strict')","rcpLevel('')"]){await pg.locator('#scrim [onclick="'+js+'"]').focus();await pg.keyboard.press('Enter');await settle();eq(await foc(),js)}
+    const chip=pg.locator('#scrim .k-chip').first(), js=await chip.getAttribute('onclick');
+    await chip.focus();await pg.keyboard.press('Enter');await settle();eq(await foc(),js);
+    eq(await ev(()=>viewOf('rcp.tags','')),'hp');
+    await ev(()=>{closeSheet();rcpReset()});await settle();
+  });
+  await t('a strict dish with bought bread or whey does not claim to hold no added sugar; one without does',async()=>{
+    const say=async id=>{await ev(i=>{NAV=[];rcpOpen(i);rcpWhy(i)},id);await settle();const s=await txt('#scrim .rcp-ul');await ev(()=>closeSheet());return s};
+    const oats=await say('protein-oats'), toast=await say('cottage-toast'), cod=await say('cod-greens');
+    if(/other added sugar/.test(oats+toast)||!/check the label: .*[Ww]hey/.test(oats)||!/check the label: .*[Bb]read/.test(toast))throw new Error(oats+' | '+toast);
+    if(!/No honey, chocolate or other added sugar/.test(cod)||/check the label/.test(cod))throw new Error(cod);
+  });
+  await t('the amount of a cooked recipe is said to be the weight before cooking; a cold one needs no such line',async()=>{
+    const line=async id=>{await ev(i=>{NAV=[];rcpOpen(i);rcpAdd(i)},id);await settle();return txt('.pfx .phead .dim')};
+    const hot=await line('chili'), cold=await line('caprese');
+    if(!/weight before cooking/.test(hot))throw new Error(hot);
+    eq(cold,'Recipe from OVERHUMAN');
+    await pg.tap('.k-bar .k-btn.primary');await settle();
+    eq(await ev(()=>{const f=foodCore(ST.food.log[ST.food.log.length-1]);return f.rcp}),'caprese','kept with what was logged');
+    await ev(()=>{ST.food.log=[]});
+  });
+  await t('the ⋯ of a recipe not kept among my dishes offers only what works: changing it, which makes a dish of mine',async()=>{
+    await ev(()=>{NAV=[];rcpOpen('chili')});await settle();
+    await pg.tap('.k-bar .rcp-add');await settle();
+    const menu=async()=>{await pg.tap('[onclick="pfMenu()"]');await settle();return ev(()=>[...document.querySelectorAll('#scrim button[onclick*="Dish()"]')].map(b=>/(pf\w+)/.exec(b.getAttribute('onclick'))[1]))};
+    eq(await menu(),['pfEditDish']);
+    await pg.tap('#scrim [onclick*="pfEditDish"]');await settle();
+    await pg.fill('#rc_n','Chili of mine');await pg.tap('[onclick="rcSave()"]');await settle();
+    eq(await ev(()=>ST.food.custom.map(d=>d.name)),['Chili of mine']);
+    eq(await menu(),['pfEditDish','pfDupDish','pfDelDish'],'a dish of mine');
+    await pg.tap('#scrim [onclick*="pfDelDish"]');await settle();
+    await pg.locator('#scrim button.danger, #scrim .danger').last().tap();await settle();
+    eq(await ev(()=>ST.food.custom.length),0,'deleted');
   });
   await t('one portion made and added logs the same dish',async()=>{
     await ev(()=>{ST.food.log=[];NAV=[];rcpOpen('chili')});await settle();

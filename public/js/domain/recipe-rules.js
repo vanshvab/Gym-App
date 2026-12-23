@@ -28,11 +28,13 @@ function recipeMacros(r){
   const e=m.p*4+m.c*4+m.f*9;
   return Object.assign(m,{sp:m.p*4/e,sc:m.c*4/e,sf:m.f*9/e,sfree:m.free*4/e,dens:m.kcal/m.g*100,fib100:m.fiber/m.kcal*100});
 }
+/* The foods in it that are sold with or without sugar added: what they hold depends on the product bought. */
+const recipeSugarUnsure=r=>r.items.map(function(x){return x[0]}).filter(function(b){return RECIPE_SUGAR_UNSURE.indexOf(b)>=0});
 /* The labels that are true of it, in RECIPE_TAGS order. */
 function recipeTags(r){
   const m=recipeMacros(r), L=RECIPE_LABEL;
   const is={hp:m.sp>=L.hp,lc:m.sc<=L.lc,lf:m.sf<=L.lf,hf:m.fib100>=L.hf,
-    ns:!m.freeSugar&&!r.items.some(function(x){return RECIPE_SUGAR_UNSURE.indexOf(x[0])>=0})};
+    ns:!m.freeSugar&&!recipeSugarUnsure(r).length};
   return RECIPE_TAGS.filter(function(k){return is[k]});
 }
 /* The gates of its level it does not pass; an honest catalogue gives [] for every recipe. */
@@ -53,12 +55,12 @@ function recipeDiff(r){
   const plain=r.tech.length<=1&&!r.tech.some(function(k){return k==='oven'||k==='batter'||k==='sauce'});
   return min<=D.easyMin&&foods<=D.easyFoods&&plain?'easy':'medium';
 }
-/* The grams of an ingredient as a number of pieces, slices or spoons, to the half; null where that would be wrong by
+/* The grams of an ingredient as a whole number of pieces, slices or spoons; null where that would be wrong by
    more than a tenth, or where the food is not counted (RECIPE_COUNT). */
 function recipeCount(base,g){
   const c=RECIPE_COUNT[base], b=c&&baseById(base), u=b&&b.units[c[0]];
   if(!u)return null;
-  const n=Math.round(g/u.g*2)/2;
+  const n=Math.round(g/u.g);
   return n>0&&Math.abs(n*u.g-g)<=g/10?{n:n,word:c[1]}:null;
 }
 /* The hearts: ST.food.rfav {recipe id: 1 or 0}. Off is a value, so it travels (['food','rfav'] in SYNC_FIELDS). */
