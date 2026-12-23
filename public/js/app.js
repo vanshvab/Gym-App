@@ -101,6 +101,8 @@ function viewFor(cur,ob){
     if(cur.screen==='partnerTip'&&PARTNER_ON)return viewPartnerTip(cur.params);
     if(cur.screen==='ambassador'&&PARTNER_ON)return viewAmbassador();
     if(cur.screen==='partnerHome'&&PARTNER_ON)return viewPartnerHome();
+    if(cur.screen==='partnerMats'&&PARTNER_ON)return viewPartnerMats();
+    if(cur.screen==='partnerMat'&&PARTNER_ON)return viewPartnerMat(cur.params);
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
     if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
     if(cur.screen==='cpShare')return viewCpShare();            // Share your week, the card editor (ui/screen-compete.js)

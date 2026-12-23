@@ -36,7 +36,7 @@ function viewPartnerTip(p){
   return uiScreen({title:t(ptTipName(id)),body:uiBlocks([
     uiStack('<img class="pt-hero" src="'+ptIdeaPic(id)+'" alt="" width="780" height="558">','<p class="pt-say">'+esc(t(ptTipLine(id)))+'</p>'),
     '<ol class="pt-how">'+steps.map(function(k,i){return'<li><b aria-hidden="true">'+(i+1)+'</b><span>'+esc(t(k))+'</span></li>'}).join('')+'</ol>',
-    id==='mats'||id==='miss'?'<a class="k-btn primary" href="'+esc(ptMail(id==='mats'?'partner.matsMail':'partner.missMail'))+'">'+esc(t('partner.write'))+'</a>':''])});
+    id==='mats'||id==='miss'?uiStack('<a class="k-btn primary" href="'+esc(ptMail(id==='mats'?'partner.matsMail':'partner.missMail'))+'">'+esc(t('partner.write'))+'</a>'):''])});
 }
 const ptTitle=function(k){return'<h3 class="pt-h">'+esc(t(k))+'</h3>'};
 function viewPartner(){
@@ -47,7 +47,7 @@ function viewPartner(){
       uiList([PARTNERDATA?uiRow({raw:true,label:esc(t('partner.cab')),onclick:"go('partnerHome')",chev:true}):'',uiRow({raw:true,label:esc(t('partner.how')),onclick:'ptHow()',chev:true})].filter(Boolean))),
     uiStack(uiSeg({items:PT_KINDS.map(function(k){return[k,t(PT_KIND[k][1]),PT_KIND[k][0]]}),cur:kind,key:'partner.kind',label:t('partner.who')}),
       ptStrip(partnerIdeas(kind).map(ptIdea),'ptideas-'+kind)),
-    uiStack(ptTitle('partner.allT'),ptWide('amb',"go('ambassador')"),ptWide('mats'),ptWide('miss')),
+    uiStack(ptTitle('partner.allT'),ptWide('amb',"go('ambassador')"),ptWide('ever'),ptWide('mats'),ptWide('miss')),
     ptApply('partner.applyMail')])});
 }
 function ptApply(subject){
@@ -90,10 +90,31 @@ function viewPartnerHome(){
   return uiScreen({title:t('partner.cab'),body:uiBlocks([
     uiStack(money),
     d.link?uiStack(uiList([uiRow({raw:true,label:esc(t('partner.link')),sub:usr(d.link),end:'<button type="button" class="k-btn sm" aria-label="'+esc(t('partner.copy'))+'" onclick="ptCopy()">'+icon('copy',18)+'</button>'}),
+      uiRow({raw:true,label:esc(t('partner.mats')),sub:esc(t('partner.matsSub')),onclick:"go('partnerMats')",chev:true}),
       uiRow({raw:true,label:esc(t('partner.tips')),onclick:"go('partner')",chev:true})])):'',
     uiStack(ptTitle('partner.grow'),levels),
     uiStack(ptTitle('partner.people'),uiSeg({items:PT_PERS.map(function(p){return[p[0],t(p[1])]}),cur:per,key:'partner.per',label:t('partner.people')}),
       d.people?'<section class="pt-fun">'+rows+'</section>':'<p class="cl-quiet">'+esc(t('partner.none'))+'</p>')])});
+}
+/* Materials: what can be printed or shown, then one of them in its designs. */
+const PT_MATNAME={screen:'partner.mScreen',poster:'partner.mPoster',stand:'partner.mStand',stick:'partner.mStick',card:'partner.mCard',parcel:'partner.mParcel',set:'partner.mSet'};
+const PT_UNIT={px:'partner.mPx',mm:'partner.mMm',m:'partner.mM'};
+const ptLang=function(){return LANGUAGE()==='uk'?'uk':'en'};
+const ptMatImg=function(id,n){return'img/partner/mat/'+id+'-'+n+'-'+ptLang()+'.webp'};
+const ptMatSize=function(m){return m.unit?t(PT_UNIT[m.unit],{s:m.size}):m.size};
+function viewPartnerMats(){
+  return uiScreen({title:t('partner.mats'),body:uiBlocks([
+    '<div class="pt-mats">'+Object.keys(PT_MATS).map(function(id,i){const m=PT_MATS[id];
+      return'<button type="button" class="pt-mat'+(i?'':' big')+'" onclick="'+uiAttr("go('partnerMat',{id:'"+id+"'})")+'"><span class="pt-desk"><img src="'+ptMatImg(id,1)+'" alt="" width="'+m.w+'" height="'+m.h+'" loading="lazy"></span><b>'+esc(t(PT_MATNAME[id]))+'</b><span>'+esc(ptMatSize(m))+'</span></button>'}).join('')+'</div>'])});
+}
+function viewPartnerMat(p){
+  const id=PT_MATS[(p||{}).id]?p.id:'screen', m=PT_MATS[id], name=t(PT_MATNAME[id]), all=[];
+  for(let n=1;n<=m.n;n++)all.push('<figure class="pt-des"><img src="'+ptMatImg(id,n)+'" alt="'+esc(t('partner.mDesign',{name:name,n:n}))+'" width="'+m.w+'" height="'+m.h+'" loading="lazy">'+
+    (m.file?'<a class="k-btn" download href="'+esc(m.file.replace('{n}',n).replace('{lang}',ptLang()))+'">'+icon('download',18)+esc(t('partner.download'))+'</a>':'')+'</figure>');
+  return uiScreen({title:name,body:uiBlocks([
+    '<p class="pt-size">'+esc(ptMatSize(m))+'</p>',
+    '<div class="pt-designs'+(m.h>=m.w?' two':'')+'">'+all.join('')+'</div>',
+    uiStack('<a class="k-btn primary" href="'+esc(ptMail('partner.printMail'))+'">'+esc(t('partner.print'))+'</a>')])});
 }
 async function ptCopy(){
   try{await navigator.clipboard.writeText(PARTNERDATA.link);toast(t('crew.linkCopied'),{kind:'ok'})}

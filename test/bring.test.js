@@ -88,6 +88,13 @@ async function read(pg,png){
     is(tip,{steps:4,title:true});
     await pg.waitForTimeout(400); await pg.click('.k-back, [data-back], button[aria-label="Back"]'); await pg.waitForTimeout(400);
     is(await pg.evaluate(function(){return document.querySelector('#view [role=tab][aria-selected=true]').dataset.v}),'gym');
+    /* the materials: seven kinds, each opens its designs, and with no print file there is no Download */
+    const mats=await pg.evaluate(async function(){NAV=[{screen:'partner'}];go('partnerMats');const n=document.querySelectorAll('.pt-mat').length, out=[];
+      for(const id of Object.keys(PT_MATS)){go('partnerMat',{id:id});const im=[...document.querySelectorAll('.pt-des img')];im.forEach(function(i){i.loading='eager'});
+        for(const i of im)await i.decode();
+        out.push([im.length,im.every(function(i){return i.alt&&Math.abs(i.naturalWidth/i.naturalHeight-PT_MATS[id].w/PT_MATS[id].h)<.02}),document.querySelectorAll('[download]').length,document.documentElement.scrollWidth]);back()}
+      return{n:n,out:out}});
+    is(mats.n,7); mats.out.forEach(function(m){is(m,[3,true,0,375])});
     /* what the app cannot do yet is not offered, not even by an old address */
     is(await pg.evaluate(function(){return[].concat(...Object.keys(PT_IDEAS).map(partnerIdeas)).filter(function(i){return PT_SOON.indexOf(i)>=0})}),[]);
     ok(await pg.evaluate(function(){return !viewPartnerTip({id:'recipe'}).includes(t('ptip.t.recipe'))}),'a hidden idea opens');
