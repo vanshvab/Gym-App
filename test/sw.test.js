@@ -220,6 +220,30 @@ T2.push(['the body figures stay on the phone when a new version takes over',asyn
   ok(!stores[name],'premise: the version before is dropped');
   is2(await get(FIG),'picture'); is2(net,2,'the figure is there without the network');
 }]);
+/* 23 Dec, before the domain moved to another Cloudflare account: a page load the server failed was answered with its
+   error page, which was also kept in place of the app — so the next start with no signal opened the error too. */
+async function pageLoad(status,cached){
+  const handlers={}, put=[];
+  const self={addEventListener:(k,f)=>handlers[k]=f,location:{origin:'https://overhuman.app',href:'https://overhuman.app/'},skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
+  const caches={match:async r=>{const u=typeof r==='string'?r:r.url;return cached&&u==='./index.html'?new Response('the app'):undefined},
+    open:async()=>({put:async(r,res)=>{put.push(await res.text())}})};
+  new Function('self','caches','fetch','Request','Response',SW)(self,caches,async()=>new Response('from the server',{status}),Request,Response);
+  let p;handlers.fetch({request:{method:'GET',mode:'navigate',url:'https://overhuman.app/'},respondWith:x=>p=x});
+  const res=await p; await new Promise(r=>setTimeout(r,5));
+  return {text:await res.text(),status:res.status,put};
+}
+T2.push(['the site is down with an error page: the app on this phone opens, and the error is not kept',async()=>{
+  for(const status of [500,503,522,530]){
+    const r=await pageLoad(status,true);
+    is2(r.text,'the app','a '+status+':'); is2(r.put.length,0,'kept after a '+status+':');
+  }
+  const none=await pageLoad(503,false);
+  is2(none.status,503,'nothing on the phone: the server’s own answer');
+  const missing=await pageLoad(404,true);
+  is2(missing.status,404,'a page that does not exist says so'); is2(missing.put.length,0,'a 404 kept:');
+  const well=await pageLoad(200,true);
+  is2(well.text,'from the server'); is2(well.put.length,1,'a good page is kept for offline:');
+}]);
 function is2(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 (async()=>{
