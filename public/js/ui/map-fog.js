@@ -59,20 +59,30 @@ function fogGl(el){
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));return{t:t,at:null}};
   const at={}; return{cv:cv,gl:gl,u:n=>at[n]||(at[n]=gl.getUniformLocation(p,n)),now:tex(),was:tex(),t0:performance.now(),from:0};
 }
-/* How open the ground is round the view, white where it is: strokes of falling width, each a step lighter. */
+/* How open the ground is round the view, 255 where it is, at half the screen's points: the tracks are marked in a grid, then every
+   square gets its distance to the nearest mark (Felzenszwalb and Huttenlocher), so ten years of tracks cost what one year does. */
 function fogMask(view){
-  const F=FOG, f=FOGS[F.v], w=view.w*(1+2*FOG_ROOM),h=view.h*(1+2*FOG_ROOM), q=.5, W=Math.ceil(w*q),H=Math.ceil(h*q), c=fogMask.c||(fogMask.c=document.createElement('canvas'));
-  c.width=W;c.height=H; const x=c.getContext('2d'); x.fillStyle='#000';x.fillRect(0,0,W,H);
+  const F=FOG, f=FOGS[F.v], w=view.w*(1+2*FOG_ROOM),h=view.h*(1+2*FOG_ROOM), q=.5, W=Math.ceil(w*q),H=Math.ceil(h*q), FAR=1e9, g=new Float32Array(W*H).fill(FAR);
   const k=view.k, X0=view.x-view.w*FOG_ROOM/k, Y0=view.y-view.h*FOG_ROOM/k, mpp=40075017*Math.cos(F.lat*Math.PI/180)/k, s=k*q;
-  const core=Math.max(f.core*F.open/mpp,f.min[0])*q, ring=Math.max(f.ring*F.open/mpp,f.min[1])*q, m=(core+ring)/s, path=new Path2D(); let any=false;
+  const core=Math.max(f.core*F.open/mpp,f.min[0])*q, ring=Math.max(f.ring*F.open/mpp,f.min[1])*q;
   F.lines.forEach(function(l){
-    if(l.x1<X0-m||l.x0>X0+W/s+m||l.y1<Y0-m||l.y0>Y0+H/s+m)return;
-    const a=l.p; let X=(a[0]-X0)*s,Y=(a[1]-Y0)*s; path.moveTo(X,Y); any=true;
-    for(let i=2;i<a.length;i+=2){const u=(a[i]-X0)*s,v=(a[i+1]-Y0)*s;if(i<a.length-2&&Math.abs(u-X)+Math.abs(v-Y)<1.2)continue;path.lineTo(u,v);X=u;Y=v}
+    if(l.x1<X0||l.x0>X0+W/s||l.y1<Y0||l.y0>Y0+H/s)return;
+    const a=l.p; let X=(a[0]-X0)*s,Y=(a[1]-Y0)*s;
+    for(let i=2;i<a.length;i+=2){
+      const u=(a[i]-X0)*s,v=(a[i+1]-Y0)*s,n=Math.ceil(Math.max(Math.abs(u-X),Math.abs(v-Y))); if(n<1&&i<a.length-2)continue;
+      if(n<4096)for(let j=0;j<=n;j++){const x=Math.round(X+(u-X)*(n?j/n:0)),y=Math.round(Y+(v-Y)*(n?j/n:0));if(x>=0&&y>=0&&x<W&&y<H)g[y*W+x]=0}
+      X=u;Y=v;
+    }
   });
-  if(any){x.lineCap=x.lineJoin='round';const N=Math.min(28,Math.max(10,Math.round(ring/2)));
-    for(let i=1;i<=N;i++){const v=Math.round(255*i/N);x.strokeStyle='rgb('+v+','+v+','+v+')';x.lineWidth=2*(core+ring*(1-(i-1)/N));x.stroke(path)}}
-  return{c:c,x:X0,y:Y0,w:W/s,h:H/s};
+  const m=Math.max(W,H), d=new Float32Array(m), at=new Int32Array(m), z=new Float32Array(m+1);
+  const row=function(o,step,n){                                   // squared distances along one line of the grid
+    let j=0; at[0]=0;z[0]=-FAR;z[1]=FAR; for(let i=0;i<n;i++)d[i]=g[o+i*step];
+    for(let i=1;i<n;i++){let c;for(;;){const r=at[j];c=((d[i]+i*i)-(d[r]+r*r))/(2*(i-r));if(c>z[j]||j===0)break;j--}if(c<=z[j]){at[j]=i;z[j]=-FAR;z[j+1]=FAR}else{j++;at[j]=i;z[j]=c;z[j+1]=FAR}}
+    j=0; for(let i=0;i<n;i++){while(z[j+1]<i)j++;const r=at[j];g[o+i*step]=(i-r)*(i-r)+d[r]}
+  };
+  for(let x=0;x<W;x++)row(x,W,H); for(let y=0;y<H;y++)row(y*W,1,W);
+  const px=new Uint8Array(W*H); for(let i=0;i<px.length;i++)px[i]=Math.max(0,Math.min(1,1-(Math.sqrt(g[i])-core)/ring))*255;
+  return{px:px,W:W,H:H,x:X0,y:Y0,w:W/s,h:H/s};
 }
 function fogView(map,el){
   const w=el.offsetWidth,h=el.offsetHeight,z=map.getZoom(),k=512*Math.pow(2,z),c=map.getCenter(),s=Math.sin(c.lat*Math.PI/180);
@@ -84,7 +94,7 @@ function fogDraw(fresh){
   const g=v.fog,gl=g.gl,V=fogView(v.map,v.el); if(!V.w||!V.h)return;
   const px=Math.min(1.5,window.devicePixelRatio||1), W=Math.round(V.w*px),H=Math.round(V.h*px), a=g.now.at;
   if(g.cv.width!==W||g.cv.height!==H){g.cv.width=W;g.cv.height=H}
-  const up=(t,m)=>{gl.bindTexture(gl.TEXTURE_2D,t.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m.c);t.at={x:m.x,y:m.y,w:m.w,h:m.h,z:V.z,rev:FOG.rev}};
+  const up=(t,m)=>{gl.bindTexture(gl.TEXTURE_2D,t.t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,m.W,m.H,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,m.px);t.at={x:m.x,y:m.y,w:m.w,h:m.h,z:V.z,rev:FOG.rev}};
   const out=!a||V.x<a.x||V.y<a.y||V.x+V.w/V.k>a.x+a.w||V.y+V.h/V.k>a.y+a.h||Math.abs(V.z-a.z)>.35||a.rev!==FOG.rev;
   if(out||(fresh&&Math.abs(V.z-a.z)>.01)){
     if(!a||a.rev!==FOG.rev){const t=g.was;g.was=g.now;g.now=t;g.from=fogStill()?0:performance.now()}

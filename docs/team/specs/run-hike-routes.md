@@ -239,7 +239,8 @@ how often a street was passed is the strength of its line. The clouds are a WebG
   marked trails and summits (S331). `explore/<id>.json` per place, `scripts/maps/build_explore.py`: Oslo 436 KB (141 KB gzipped,
   1 241 km), Jotunheimen 63 KB (24 KB). `index.json` lists them under `explore`. Paths in parks are not counted.
 - **Speed.** A track is counted once; the result is kept as piece numbers. 2 065 tracks, 3.5 million points: 9 s the first time,
-  the screen alive meanwhile, then half a second when one is added (desktop browser). The clouds drift at 15 pictures a
+  the screen alive meanwhile, then half a second when one is added (desktop browser); how open the ground is takes 0.1 s to work out again then,
+  about 0.01 s with a year of tracks. The clouds drift at 15 pictures a
   second without redrawing the map, and stand still with reduce-motion.
 - **Places need tracks, and the app keeps none.** FIT, TCX and GPX import used the positions for nothing or for the distance and
   dropped them; Garmin's push is stripped of them in the Worker; following a route keeps them in memory. So `EXPLORED_KEEP=false`
