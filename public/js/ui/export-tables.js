@@ -1,7 +1,8 @@
 /* OVERHUMAN — More · Data · «Export as tables»: the sheet and the file (Ivan, 22 Dec, approved with the mockup).
    What is in each table is domain/export-tables.js; here it is offered and handed over. */
-const EXT_TABLES=[['sets','check',extSets,'nd.xt_sets'],['workouts','train',extWorkouts,'nd.xt_workouts'],['food','food',function(){return extFood(extMeals())},'nd.xt_food'],
-  ['body','trendUp',extBody,'nd.xt_body']];
+/* [table, its name, its rows, its icon] */
+const EXT_TABLES=[['sets','nd.xt_sets',extSets,'check'],['workouts','nd.xt_workouts',extWorkouts,'train'],
+  ['food','nd.xt_food',function(){return extFood(extMeals())},'food'],['body','nd.xt_body',extBody,'trendUp']];
 /* The meal an entry is under in the diary, by the diary's own words. The meals are worked out once a day. */
 function extMeals(){
   const days={};
@@ -19,7 +20,7 @@ function extComma(){
 function exportTablesSheet(){
   const n=extCounts(), row=function(x){
     const c=n[x[0]], sub=!c?t('nd.xtNone'):t('nd.xtRows',{n:c});
-    return uiRow({pic:uiPic(x[1]),raw:true,label:esc(t(x[3])),sub:esc(sub),attr:c?'':'disabled',onclick:"exportTable('"+x[0]+"',this)",end:c?icon('download',18):''})};
+    return uiRow({pic:uiPic(x[3]),raw:true,label:esc(t(x[1])),sub:esc(sub),attr:c?'':'disabled',onclick:"exportTable('"+x[0]+"',this)",end:c?icon('download',18):''})};
   sheet('<h3>'+esc(t('nd.xtT'))+'</h3>'+uiStack('<p class="sm muted">'+esc(t('nd.xtHow'))+'</p>',uiList(EXT_TABLES.map(row)),
     '<p class="tiny muted">'+esc(t('nd.xtNote'))+'</p>'));
 }
