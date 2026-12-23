@@ -62,6 +62,7 @@ t('Compare: base lifts always and in order, "—" where missing, then only the l
   is(V.base.map(r=>r.id),[B,S,D,O,R]);
   is([V.base[4].a,V.base[4].b,V.base[4].lead],[null,95,null]);
   is(V.more.map(r=>r.id),['s_romanian_deadlift'],'a lift only one side has is not "shared"');
+  is(V.rest.map(r=>[r.id,r.a,r.b]),[['s_leg_press',200,null],['s_barbell_curl',null,50]],'every lift only one of them has is there to show');
   is([V.both,V.ahead,V.behind],[4,3,1],'«Ти попереду у 3 з 4 базових вправ»');
 });
 t('Compare: the heaviest working set; an assisted movement and a set of 0 reps are not "best"',()=>{

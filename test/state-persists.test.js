@@ -663,6 +663,11 @@ const CONTROLS=[
       "viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelector('.cp-more').click();"+SIGNBACK,
    read:"({v:viewOf('compete.all',''),g:cpAllOpen()})",
    also:x=>is(x,{v:'1',g:true},'the screen\'s getter did not read the stored choice')},
+  {name:'Compare: all lifts opened under the shared ones',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPVS={handle:'masha',data:{them:{handle:'masha',name:'Masha',ava:null},best:[['s_hip_thrust',140]]},busy:false,err:false};"+
+      "TAB='me';NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}];render();document.querySelector('.cp-vsall').click();"+SIGNBACK,
+   read:"({v:viewOf('compete.vsAll',''),g:cpVsAll()})",
+   also:x=>is(x,{v:'1',g:true},'the screen\'s getter did not read the stored choice')},
   /* Share your week, the card editor (ui/screen-compete.js, Ivan, 21 Dec: «Я б дав би людині можливість редагувати, поділитися»):
      style C, the square and the first item switched off, each tapped on the editor itself */
   {name:'Share your week: style C, the square and one item off, tapped in the card editor',

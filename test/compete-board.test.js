@@ -90,6 +90,13 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
   await press(A,'.cp-vsentry');
   await until(p,()=>NAV.length&&NAV[NAV.length-1].screen==='vs'&&!!document.querySelector('.cp-vr'));
   const vs=await A.value("[...document.querySelectorAll('.cp-vr .cp-v')].map(e=>e.textContent)");
+  /* «Я бачу тільки bench press, back squat, deadlift, overhead press, barbell row» (Ivan, 23 Dec): what only one of the two has done was nowhere */
+  const all=await p.evaluate(()=>{const was=CPVS.data.best,n=()=>[...document.querySelectorAll('.cp-vr b')].map(e=>e.textContent),out={};
+    CPVS.data.best=was.concat([['s_hip_thrust',140],['x_her_own',20]]);render();out.before=n();document.querySelector('.cp-vsall').click();out.after=n();document.querySelector('.cp-vsall').click();out.again=n();out.name=cpExName('s_hip_thrust');CPVS.data.best=was;render();return out});
+  t('"Show all lifts" opens the ones only one of the two has, and folds them back; an unknown id is never shown',function(){
+    ok(!all.before.includes(all.name),'shown before the tap');ok(all.after.includes(all.name),'not shown after the tap: '+JSON.stringify(all.after));
+    ok(!all.after.includes('x_her_own'),'a raw id reached the screen');is(all.again,all.before);
+  });
   await p.evaluate(()=>navBack());
   await A.settled();
   const fromVs=await A.value("NAV[NAV.length-1].screen");
