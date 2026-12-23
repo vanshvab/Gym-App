@@ -78,12 +78,31 @@ IMPORT_FIELDS.forEach(f=>IMPORT_FIELD_LABEL[f[0]]=f[2]);
    the mapper once, and are remembered.
    ============================================================ */
 const IMPORT_FORMATS=[
+  /* This app's own tables (domain/export-tables.js), known by a column of ours. */
+  {id:'own-sets', app:'OVERHUMAN', kind:'workouts', level:'verified',
+   need:['start_time','exercise_title','overhuman_session'],
+   cols:{date:'start_time',end:'end_time',title:'title',ex:'exercise_title',ss:'superset_id',
+         note:'exercise_notes',type:'set_type',w:'weight_kg',reps:'reps',rpe:'rpe',
+         km:'distance_km',sec:'duration_seconds',
+         sid:'overhuman_session',exid:'overhuman_exercise',en:'overhuman_entry',v:'variation',mini:'mini_set_reps',desc:'description'},
+   order:'ymd', wUnit:'kg'},
+  {id:'own-food', app:'OVERHUMAN', kind:'food', level:'verified',
+   need:['date','food','calories_kcal','overhuman_food'],
+   cols:{date:'date',time:'time',meal:'meal',name:'food',g:'amount_g',kcal:'calories_kcal',p:'protein_g',f:'fat_g',c:'carbs_g',fib:'fiber_g',alc:'alcohol_g'},
+   order:'ymd', eUnit:'kcal', basis:'row'},
+  {id:'own-body', app:'OVERHUMAN', kind:'body', level:'verified',
+   need:['date','overhuman_body'],
+   cols:{date:'date',kg:'weight_kg',fat:'fat_percent',neck:'neck_cm',shoulder:'shoulder_cm',chest:'chest_cm',
+         bicepL:'left_bicep_cm',bicepR:'right_bicep_cm',forearmL:'left_forearm_cm',forearmR:'right_forearm_cm',
+         abdomen:'abdomen_cm',waist:'waist_cm',hips:'hips_cm',thighL:'left_thigh_cm',thighR:'right_thigh_cm',
+         calfL:'left_calf_cm',calfR:'right_calf_cm'},
+   order:'ymd', wUnit:'kg'},
   {id:'hevy-workouts', app:'Hevy', kind:'workouts', level:'verified',
    need:['start_time','exercise_title'],
    cols:{date:'start_time',end:'end_time',title:'title',ex:'exercise_title',ss:'superset_id',
          note:'exercise_notes',type:'set_type',w:'weight_kg',reps:'reps',rpe:'rpe',
          km:'distance_km',sec:'duration_seconds'},
-   order:'text', wUnit:'kg', any:['weight_kg']},
+   order:'text', wUnit:'kg', any:['weight_kg'], none:['overhuman_session']},
 
   /* The same export for a person who set Hevy to pounds and miles: Hevy names
      the columns by their unit (weight_lbs, distance_miles). Read by the kg row
@@ -100,7 +119,7 @@ const IMPORT_FORMATS=[
    from:'the kg export with each column named by its unit, as Hevy names weight_kg and distance_km'},
 
   {id:'hevy-measures', app:'Hevy', kind:'body', level:'verified',
-   need:['date'],
+   need:['date'], none:['overhuman_body'],
    any:['weight_kg','fat_percent','neck_cm','shoulder_cm','chest_cm','left_bicep_cm','right_bicep_cm',
         'left_forearm_cm','right_forearm_cm','abdomen_cm','waist_cm','hips_cm',
         'left_thigh_cm','right_thigh_cm','left_calf_cm','right_calf_cm'],
