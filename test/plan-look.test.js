@@ -75,11 +75,13 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
   await t('a focus card shows its zone close up, and keeps it when the pictures arrive after the card was drawn',async()=>{
     // Ivan, 23 Dec, of small whole figures; the picture that came late put the whole figure back
     const v=()=>a.evaluate(()=>[...document.querySelectorAll('#libfocus .fs-fig')].map(x=>+x.getAttribute('viewBox').split(' ')[2]));
-    ok((await v()).every(w=>w<=240),'a whole figure in a focus card: '+await v());
+    // and of close-ups that halved a chest to show one shoulder: «багато чого обрізаного». The body's middle is at 512
+    is(await a.evaluate(()=>[...document.querySelectorAll('#libfocus .fs-fig')].filter(x=>{const b=x.getAttribute('viewBox').split(' ').map(Number);return Math.abs(b[0]+b[2]/2-512)>1}).length),0,'one side of the body is cut away');
+    ok((await v()).every(w=>w<=350),'a whole figure in a focus card: '+await v());
     await a.evaluate(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k]);render()});
     ok(await a.evaluate(()=>document.querySelectorAll('#libfocus [data-bpl]').length>0),'nothing waits, so the late picture is not tried');
     await a.waitForFunction(()=>!document.querySelector('#libfocus [data-bpl]'),null,{timeout:15000});
-    const L=await v();is(L.length,7);ok(L.every(w=>w<=240),'the whole figure came back: '+L)});
+    const L=await v();is(L.length,7);ok(L.every(w=>w<=350),'the whole figure came back: '+L)});
   await t('a program: why it is split so, with its source, and how minutes are counted, each behind an (i); an exercise opens its card and Back returns',async()=>{
     await A.tap("libPick('ul4')");is(await A.top(),'prog');
     const say=async js=>{await A.tap(js);const x=await a.evaluate(()=>document.querySelector('#scrim').textContent);await a.evaluate(()=>closeSheet());await a.waitForTimeout(300);return x};

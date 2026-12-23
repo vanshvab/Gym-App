@@ -16,13 +16,13 @@ const LK_LEGS=['quads','hams','glutes','calves','adductors'];
 const lkBody=(w,side,low,how)=>'<span class="lk-fig'+(low?' low':'')+'" aria-hidden="true">'+fsFig(w,side,SEX()||'m',low?'small':how)+'</span>';
 /* A muscle is looked at from near: the part of the body its picture shows, [left, top, width] in the figure's units, square.
    Of a pair on the arms, one. (Ivan, 23 Dec, of whole small figures: «Можна ж масштабувати виділені зони») */
-const LK_NEAR={neck:[432,128,160],neckflex:[432,128,160],traps:[392,136,240],chest:[397,190,230],back:[392,212,240],erectors:[417,318,190],cuff:[530,205,150],
-  fdelt:[530,200,150],sdelt:[530,200,150],rdelt:[530,200,150],biceps:[545,268,150],triceps:[545,268,150],forearm:[565,352,170],
-  abs:[417,306,190],obliques:[412,306,200],glutes:[402,374,220],abduct:[402,362,220],quads:[397,508,230],adduct:[397,500,230],hams:[397,540,230],calves:[402,700,220],tibialis:[402,700,220]};
+const LK_NEAR={neck:[352,96,320],neckflex:[352,96,320],traps:[347,100,330],chest:[347,120,330],back:[347,120,330],erectors:[347,150,330],cuff:[347,110,330],
+  fdelt:[347,110,330],sdelt:[347,110,330],rdelt:[347,110,330],biceps:[337,130,350],triceps:[337,130,350],forearm:[332,160,360],
+  abs:[347,140,330],obliques:[347,140,330],glutes:[402,366,220],abduct:[402,356,220],quads:[393,500,238],adduct:[393,492,238],hams:[393,532,238],calves:[393,694,238],tibialis:[393,694,238]};
 const LK_BACK=['triceps','calves','erectors','cuff','abduct','glutes','hams'];   /* seen from behind */
 const lkMusFig=mus=>{const w={},z=LK_NEAR[mus[0]];mus.forEach(k=>w[k]=2);
   /* the light sheet ends below the hips, so a leg comes from the full one */
-  return'<span class="lk-fig near" aria-hidden="true">'+fsFig(w,LK_BACK.indexOf(mus[0])>=0?'b':fsSide(w),SEX()||'m',z[1]>=500?'full':'lite',z)+'</span>'};
+  return'<span class="lk-fig near" aria-hidden="true">'+fsFig(w,LK_BACK.indexOf(mus[0])>=0?'b':fsSide(w),SEX()||'m',z[1]>=450?'full':'lite',z)+'</span>'};
 
 /* a plan left half built, where a plan is started; it is deleted in the editor, which asks first */
 function lkUnfin(){
