@@ -98,7 +98,10 @@ const SCREEN_OF={
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
   'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio',
-  'nd-history-bike':'endurHist','nd-patterns':'recPat','nd-improve':'recHow',
+  'nd-history-bike':'endurHist',
+  'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-add-gym':'calAdd',
+  'sheet:calendar: pause':'calPauseSheet','sheet:calendar: another day':'calDays','sheet:calendar: why likely':'calEstInfo',
+  'nd-patterns':'recPat','nd-improve':'recHow',
   /* the chat with reactions, the exercise search, the coach's sheets, the cycle's sheets, the swap's list */
   'chat-rx':'chat','chat-rxbar':'chat','search-exercises':'search',
   'sheet:coach':'coachSheet','sheet:coach undermev':'coachSheet','sheet:coach why':'coachSheet',

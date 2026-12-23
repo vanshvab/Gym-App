@@ -66,6 +66,10 @@ async function eraseConfirm(btn){
   /* The session, the push subscriptions and the account are gone on the
      server. signOut() clears them here the same way a sign-out does. */
   await signOut({erased:true});
+  /* The shared patterns are kept without the account, so the server cannot find
+     them by it: this phone takes back what it sent under its own code. With no
+     connection it does so at the next start (researchSettle). */
+  if(typeof researchRevoke==='function'&&(researchOn()||researchCid(false)))researchRevoke().catch(function(){});
   NAV=[];render();
   toast(t('account.done'),{kind:'ok'});
 }

@@ -95,11 +95,10 @@ function weeklyFacts(from){
   f.dist=distSets(sess,1);
   f.lifts=weeklyLifts(from,to);
   f.recovery=weeklyRecovery(from,to);
-  /* Readings that came through Garmin's Starter connection (ui/screen-garmin.js
-     marks them via:'garmin_starter') stay out of what the AI is shown: Garmin's
-     Developer Program Agreement asks for a separate AI consent (§15.10), which
-     the app does not take, so the rules use them and the AI does not. */
-  f.recGarmin=weeklyGarminApi(from,to);
+  /* Readings that came from Garmin's API, either way in (ui/screen-garmin.js marks
+     them via:'garmin_starter' or 'garmin_personal'), stay out of what the AI is
+     shown: the rules use them and the AI does not, as privacy.html says. */
+  f.recGarmin=weeklyGarminApi(addDays(from,-30),to);   // the week and the 30 days its usual is taken from (weeklyRecovery)
   f.photos=weeklyPhotos(from,to);
   return f;
 }
@@ -382,7 +381,7 @@ function weeklySummary(f,decs){
 
 function weeklyGarminApi(from,to){
   const daily=ST.daily&&typeof ST.daily==='object'?ST.daily:{};
-  return Object.keys(daily).some(d=>d>=from&&d<=to&&daily[d]&&(daily[d].via==='garmin_starter'||Array.isArray(daily[d].gk)));
+  return Object.keys(daily).some(d=>d>=from&&d<=to&&daily[d]&&(daily[d].via==='garmin_starter'||daily[d].via==='garmin_personal'||Array.isArray(daily[d].gk)));
 }
 /* What the AI is shown: the facts and the decisions, catalogue ids and
    numbers only. No photo leaves the device — only how many there were. */

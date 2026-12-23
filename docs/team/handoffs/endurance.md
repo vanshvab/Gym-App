@@ -4,6 +4,11 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 23 Dec: a workout as a file (`domain/workout-file.js`)
+- `wofZwo(w,{name,note})` → `{file,text}` or `{err,steps}`; `wofFit(w,date,{name})` → `{file,bytes}` or `{err,need}`. Pure, no screen yet.
+- The .FIT uses the same steps as the Garmin connection (`gwCardio`, `gwFitSteps`), watts of that day. The .ZWO is % of threshold, bike and power only.
+- Not checked: a .ZWO opened in the real Zwift, a .FIT on a real Edge. Both need a person.
+
 ## State
 - One reading rule for a night (audit F6): `hrvState` / `rhrState` / `sleepState` / `readPeriod` in
   `domain/activities.js` (S02, S40). The Health card, How to improve, Patterns, `dayReady` and `nightOf` read
@@ -12,6 +17,10 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Stale watch data (F5): `recoveryRead().stale`; the card names the date and gives no verdict.
 - Patterns (`domain/recovery.js`) on keys (`data/strings/rcv.js`), load from `loadDays` (gym + cardio, F7),
   today's partial steps/stress left out (F13), minimum differences named in `RCV_MIN` (S41).
+- `domain/endur-records.js`: `pwrCurve(from,to)`, `pwrCompare(a,b)`, `pwrNew(id)`. Measured bests only, e-bikes left out, nothing
+  stored. No screen reads it: the look waits for a mockup and Ivan's yes (bike.md, build order 10).
+- `docs/garmin-application.md` brought up to date (tiers of autumn 2026, §10.1 fees, §15.11 AI, a question to send);
+  `docs/partner-applications.md` is new: Wahoo, Polar, Hammerhead. Only Ivan can send them.
 - Activity cards: triathlon on keys with plurals and swim in metres (F10), steps = last 7 finished days
   (F15), empty week is one line (U25), speed vs pace, none for ski/snowboard (F16), durations with units (U17),
   Garmin load (i), sorted copies of the activity list (latent).
@@ -20,6 +29,30 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Load from heart rate is marked an estimate when the profile has no sex (F22).
 - Cycle: 80 % prediction interval with Student t (F9), phases/fertile window from 4 kept cycles or a measured
   sign, tiles "Usual" / "Shortest–longest" (U21), doctor sheet names the median "the middle cycle" (F8).
+
+## 23 Dec: the training calendar, without a screen (`domain/calendar.js`, `ST.cal`)
+- Built: calendar.md K1 (state, sync) and most of K2 (`calPut`, `calMove`, `calSkip`, `calSeries`, `calSerSet`, `calLink`, `calStatus`, `calItems`,
+  `calPlannedLoad`, `calWeekSummary`), and bike.md 2.8 (`calPause` shows, `calPauseDo` does, `calUndo` takes back).
+- Not built: the gym program laid over the days (`calGymForecast`, needs K3), `calAsWeek`, `calSent`, K4, K5, every screen. Screens wait for Ivan.
+- P1 of bike.md 2.5 is in (Ivan, 23 Dec: yes): `stwTotals` counts a bike workout's load by the weighted power of its steps (`stwWeighted`), as for a
+  done ride. Heart-rate, run and swim targets are unchanged.
+- Measured with 2,000 entries, half with steps: 908 KB, a save 3 ms, two months read in 4 ms. That is five years or more of plans; `calTidy` is
+  not switched on, but the size has to be looked at again before a coach fills calendars.
+- Cardio logged inside a gym session (`sessCardio`) is not matched to a plan yet.
+
+## 23 Dec: the gym program over the days, and the load ahead (calendar.md 4.5, 8.2; K3, K4)
+- `calGymForecast(m,to,now)`: the open program days on their likely dates; `weekUsualDays(n)` (`domain/nutrition.js`) is the one rule for
+  usual weekdays, taken out of `weekTrainPlanRaw` with the same answer. `calItems` carries them as `forecast`, `calPlannedLoad` counts them.
+- `loadOfPlanDay(m,w,d)`, `loadForecast(to,sport)` (`domain/train-load.js`): `{rows, until}`; a day with a workout of unknown load has
+  `known:false`; under 42 days of real history there is no Fitness, however many days are planned.
+- Decided here, not in the spec: a gym day fixed on a date and missed goes back into the line, since the program does not move on without it.
+- Not done: `calPlan` gives no minutes for a gym day; the day's carbohydrates from the calendar (K5) change numbers and wait for Ivan's yes.
+
+## 23 Dec: the calendar on the screen (`ui/screen-cal.js`, routes `cal`, `calItem`, `calAdd`)
+- Look approved by Ivan on 23 Dec (mockups). Opened from Manage of every Sport mode (`calRow`). Everything is by taps: no typing form (`calEdit` of
+  calendar.md 5.4 is not built), so a note, a time of day, a zone and a distance goal cannot be entered yet. No month view, no drag.
+- A template workout is stored as `stw:'tpl:<key>'` without a name, so its name follows the language (`calTplName`).
+- The week on screen lives in the route's params, the sport in `cal.scope`. Flows: `test/cal-screen.test.js`.
 
 ## Open
 - F23 / F8 strategy tile (`ui/screen-strategy.js`, nutrition zone): still the ring and the plain mean 43.

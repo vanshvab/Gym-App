@@ -49,9 +49,9 @@ async function run(){
     if(/anthropic/.test(String(url)))return new Response(JSON.stringify({content:[{type:'text',text:SUPP}],usage:{input_tokens:10,output_tokens:10}}),{status:200,headers:{'content-type':'application/json'}});
     throw new Error('network unavailable in tests')},env:{AI_IMPORT_KEY:'sk-test',AI_IMPORT_MODEL:'claude-haiku-5-5',AI_PROVIDERS:'claude'}});
   const a=W.user('anna','Anna');
-  const p=await boot({lang:'en',seed:'lifter',state:SIGNIN(a)});
+  const calls=[];
+  const p=await boot({wire:pg=>wire(pg,W,calls),lang:'en',seed:'lifter',state:SIGNIN(a)});
   if(!p)return null;
-  const calls=[]; await wire(p.page,W,calls);
   const o={};
   const lookups=()=>calls.filter(c=>c==='POST /api/ai/supp-lookup').length;
   const ev=s=>p.page.evaluate(s);

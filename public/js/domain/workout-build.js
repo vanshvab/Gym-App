@@ -16,7 +16,9 @@
 
    Totals (stwTotals): time, distance, planned load and time in zones, with
    B1's formulas (docs/redesign/load-model.md 2.1) at each step's mid-point:
-     power, run pace   t × f² × 100      swim   t × f³ × 100
+     run pace          t × f² × 100      swim   t × f³ × 100
+     power             t × w² × 100, w — the weighted power of all the power steps in the order they are ridden, as for
+                       a done ride (Ivan, 23 Dec: yes to P1 of docs/team/specs/bike.md); step by step it read up to 21 % low
      heart rate        loadHr at f × threshold heart rate
    A step whose time cannot be known (a distance at a pace with no
    threshold) is counted as unknown, and then there is no load — never a
@@ -81,6 +83,17 @@ function stwDist(s,sec,date){
   return th>0&&sec!=null?sec*th*stwF(s.tgt):null;
 }
 
+/* The weighted power of [{f: share of the threshold, sec}], one after another: 30-second averages to the fourth power
+   (load-model.md 2.1, row 1; the same rule as bleNp for a done one). Under 30 seconds it is the plain average. */
+function stwWeighted(parts){
+  const W=30, f=[];                                                 // @source S07
+  parts.forEach(p=>{for(let i=Math.round(p.sec);i>0;i--)f.push(p.f)});
+  if(!f.length)return 0;
+  let run=0,s4=0,n=0;
+  for(let i=0;i<f.length;i++){run+=f[i];if(i>=W)run-=f[i-W];if(i>=W-1){s4+=Math.pow(run/W,4);n++}}
+  return n?Math.pow(s4/n,0.25):run/f.length;
+}
+
 /* {sec, m, load, zones:[5], steps, open, openSec, unknown} */
 function stwTotals(w,date){
   date=date||today();
@@ -96,14 +109,19 @@ function stwTotals(w,date){
     if(!s.tgt){r.open+=mult;r.openSec+=mult*sec;return}
     const f=stwF(s.tgt), t=sec/3600;
     let L=null;
-    if(s.tgt.m==='power'||s.tgt.m==='pace')L=t*f*f*100;
+    if(s.tgt.m==='power')L=0;                                        // below, all of them together
+    else if(s.tgt.m==='pace')L=t*f*f*100;
     else if(s.tgt.m==='css')L=t*f*f*f*100;
     else if(s.tgt.m==='hr'&&loadHrOk(P))L=loadHr(sec/60,P.thr*f,P);
     if(L==null)loadOk=false; else r.load+=mult*L;
     const z=zoneOf(STW_ZKIND[s.tgt.m],f);
     if(z)r.zones[z-1]+=mult*sec;
   });
-  if(!loadOk)r.load=null;
+  if(loadOk){
+    const ride=stwFlat(w&&w.steps).filter(s=>s.tgt&&s.tgt.m==='power'&&s.dur.t==='time').map(s=>({f:stwF(s.tgt),sec:s.dur.v}));
+    if(ride.length){const p=stwWeighted(ride);r.load+=ride.reduce((a,x)=>a+x.sec,0)/3600*p*p*100}
+  }
+  else r.load=null;
   return r;
 }
 

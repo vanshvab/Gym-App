@@ -1,5 +1,16 @@
 # Body, photos, friends — handoff
 
+## State (23 Dec): Friends on More is a strip of cards
+
+- Ivan, 23 Dec, of three pictures: «Мені подобається варіант 1. Але його треба покращити… якщо там дівчина, повинен бути
+  жіночий силует… я повинен мати змогу відразу написати комусь звідси… Або перейти на профіль людини.»
+- `ui/more-friends.js`: one card per friend (`frOne`), latest workout first. Face → profile, workout and mannequin → the
+  post, «Message» → the chat. The heart likes the workout, «⋯» (`frMore`) compares lifts, saves the
+  workout as a programme, opens the profile (Ivan, 23 Dec: «3 + лайк»). No workout in the feed: a narrow card. Requests stand above the strip.
+- The mannequin's sex travels as `payload.fig` with a shared workout (`toPayload`), and `GET feed` / `GET workout` give
+  it to a friend only. When it changes, the five newest shared workouts go once more (`cloudFig`). Until a friend's app
+  is updated their workout stands on the reader's own mannequin. In privacy.html.
+
 ## State (22 Dec): the "⋯" of a post
 
 - Ivan, 22 Dec: «Ти повинен заблокувати користувача, коли ти переходиш на нього, не з поста. Пост ти можеш або
@@ -22,8 +33,10 @@ Open:
 - Ivan, 22 Dec, on the figures: «Нові фігури так, вони дуже подобаються»; on the filter close-ups: «саме то, що я
   очікував»; on the week, the legs filter, Progress and Injuries: «Да, окей, дуже гарно… Погоджено, молодець».
 - `public/js/ui/body-figure.js` (what draws it), `public/js/data/body-figure.js` (where each piece lies, written with the
-  pictures), `public/img/body/{thumb,map,part,sore,front,back,small}-{man,woman}-{dark,light}-2.webp`. A changed picture takes a new
+  pictures), `public/img/body/{thumb,map,part,sore,front,back,small,side}-{man,woman}-{dark,light}-2.webp`. A changed picture takes a new
   number in its name (`BPL_VER`): the service worker keeps `/img/body/` for good.
+- The side pose (`side-*`, `bplSide`, `BPL_SIDE`): the photo tile and the camera's outline, facing right. Ivan, 22 Dec:
+  «Крутий - Новий манекен збоку: для фото прогресу і підказки в камері».
 - `BODY_PLACES` switches each place on its own; 0 puts the drawing back there. The drawing also stands until a file has
   loaded and for good when it cannot (offline before the first load), so `ui/body.js` and `ui/muscle-icon.js` stay.
 - The light on a lit muscle (Ivan, 22 Dec: «світло на м'язах… не природнє, не є таким, як всюди в інших місцях апки»):
@@ -34,11 +47,15 @@ Open:
   file is here; the svg that then comes has the class `bplin`. The source plates are about one pixel to a unit.
 - Rules from Ivan's words: clothes are never coloured (glutes are lit on the skin beside the brief); no flat paint, every
   shade is the figure's own picture; helper-only is clearly weaker than own sets.
+- Never half a body (Ivan's iPhone, 22 Dec 17:23: everything above the knee missing, there after 5-10 s): a piece is an
+  `<image>` in an svg of its own, not a `<pattern>` fill, and the figure stands only when its sheets are decoded. The cut
+  was reproduced in WebKitGTK 2.52, not on iOS. The map's two sheets also come as `.avif` (`BPL_AVIF`, about 57 % of the
+  webp and nearer the drawing; the webp stands for Safari before 16). `bplKeep` fetches the person's sheets two seconds
+  after start and gives the line up to a waiting screen; `overhuman-pics` (sw.js) keeps them across deploys.
 - Tests: `test/body-figure.test.js` (every muscle on both figures, the shades measured on rendered pictures, the switch,
   no file → the drawing).
 
 Open:
-- The side pose in progress photos still shows the old drawing: there is no side figure (`bpMan`, `ui/screen-bphoto.js`).
 - The first run draws its own first version of the figures (`ui/body-plate.js`, `img/body/man.webp`,
   `woman.webp`, `fsFig` in `ui/screen-onboard-start.js`). One set for both: `fsFig` → `bplFig(side, w, sex)`, then delete
   those files. It changes a screen Ivan approved, so pictures first.

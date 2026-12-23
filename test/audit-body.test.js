@@ -10,7 +10,7 @@
    sheet, was fixed and is held by test/sheet-steady.test.js.)
 
    If Playwright is missing it says so and exits 0. */
-const {boot}=require('./probe.js');
+const {boot,SIGNBACK}=require('./probe.js');
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -38,7 +38,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     t(lang+': V10 — no server says why and offers Try again, which loads the list',function(){
       ok(/server|сервер/.test(off.txt),off.txt); ok(off.btn,'no retry button'); ok(asked>0,'the retry asked nothing'); ok(back,'still the error after a good answer');
     });
-    await P.evaluate("CL().token=null;CL().user=null;save()");
+    await P.evaluate(SIGNBACK+"save()");
 
     await p.screen("NAV=[{screen:'body',params:{}}]",'#hweight');   // Health at Weight since 23 Dec
     const body=await P.evaluate(function(){

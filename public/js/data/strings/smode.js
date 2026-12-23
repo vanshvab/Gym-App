@@ -11,7 +11,7 @@ strings('smode',{
   'n.pickleball': ['Pickleball','Піклбол'],
   'n.hike':       ['Hiking','Похід'],
   'n.walk':       ['Walking','Ходьба'],
-  'n.snow':       ['Ski & snowboard','Лижі та сноуборд'],
+  'n.snow':       ['Ski & Snowboard','Лижі та Сноуборд'],
   'n.xcski':      ['Cross-country ski','Бігові лижі'],
   'n.climb':      ['Climbing','Скелелазіння'],
   'n.kayak':      ['Kayak','Каяк'],

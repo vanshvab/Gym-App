@@ -23,51 +23,29 @@
      photoCheck(dataUrl) → {verdict:'ok'|'block'|'skip', scores?}
      phcRefusal()        → the kind explanation, in a sheet                 */
 
-const PHC_TF='js/vendor/tfjs-4.22.0/tf.min.js';
-const PHC_MODEL='js/vendor/nsfwjs-4.4.0/mobilenet_v2/model.json';
-const PHC_SIZE=224;                                   // the model's input, pixels a side (nsfwjs)
+const PHC_WORKER='js/nsfw-worker.js';                 // the model runs there, so the screen never stands still
+const PHC_WAIT=30000;                                 // ms: a phone slower than this leaves the photo to the server
 const PHC_CLASSES=['drawing','hentai','neutral','porn','sexy'];   // the model's output order (nsfwjs NSFW_CLASSES)
-let PHC=null;                                         // the loading, once: Promise of the model, or null after a failure
+let PHC=null, PHCN=0;                                 // the worker, kept after its first photo; the last question's number
 
-function phcScript(src){
-  return new Promise(function(res,rej){
-    if(typeof tf!=='undefined')return res();
-    /* tf.min.js assigns the global regeneratorRuntime in strict mode and, when
-       it does not exist yet, falls back to Function("r", …) — which the app's
-       Content-Security-Policy (no unsafe-eval) refuses, and the whole library
-       stops loading. Declared first, the assignment simply succeeds. */
-    if(!('regeneratorRuntime' in window))window.regeneratorRuntime=undefined;
-    const s=document.createElement('script');s.src=src;s.async=true;
-    s.onload=function(){res()};s.onerror=function(){rej(new Error('tfjs'))};
-    document.head.appendChild(s);
-  });
-}
-function phcLoad(){
-  if(PHC)return PHC;
-  PHC=phcScript(PHC_TF).then(async function(){
-    try{tf.enableProdMode()}catch(e){}
-    /* WebGL where the phone has it, else the CPU: a 224-px picture takes a
-       fraction of a second either way. */
-    try{await tf.setBackend('webgl')}catch(e){}
-    if(tf.getBackend()!=='webgl'){try{await tf.setBackend('cpu')}catch(e){}}
-    await tf.ready();
-    return tf.loadLayersModel(PHC_MODEL);
-  });
-  PHC.catch(function(){PHC=null});
-  return PHC;
-}
 function phcImage(dataUrl){
   return new Promise(function(res,rej){const i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error('image'))};i.src=dataUrl});
 }
-/* The five scores for one picture, as nsfwjs reads it: pixels to 0–1, the
-   whole frame resized to 224 × 224 (bilinear, corners aligned). */
+/* The five scores for one picture. */
 async function phcScores(dataUrl){
-  const model=await phcLoad(), img=await phcImage(dataUrl);
-  const out=tf.tidy(function(){
-    const px=tf.browser.fromPixels(img).toFloat().div(tf.scalar(255));
-    return model.predict(tf.image.resizeBilinear(px,[PHC_SIZE,PHC_SIZE],true).reshape([1,PHC_SIZE,PHC_SIZE,3]));
+  const img=await phcImage(dataUrl), c=document.createElement('canvas');
+  c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d');x.drawImage(img,0,0);
+  const px=x.getImageData(0,0,c.width,c.height), id=++PHCN, w=PHC||(PHC=new Worker(PHC_WORKER));
+  const v=await new Promise(function(res,rej){
+    const end=function(f,a){clearTimeout(late);w.removeEventListener('message',said);w.removeEventListener('error',broke);f(a)};
+    const said=function(e){if(e.data.id===id)end(e.data.v?res:rej,e.data.v||new Error(e.data.err))};
+    /* One that broke or hangs is thrown away: the next photo starts a new one. */
+    const broke=function(){w.terminate();if(PHC===w)PHC=null;end(rej,new Error('worker'))};
+    const late=setTimeout(broke,PHC_WAIT);
+    w.addEventListener('message',said);w.addEventListener('error',broke);
+    w.postMessage({id:id,img:px},[px.data.buffer]);
   });
-  const v=await out.data();out.dispose();
   const s={};PHC_CLASSES.forEach(function(k,i){s[k]=v[i]});
   return s;
 }
