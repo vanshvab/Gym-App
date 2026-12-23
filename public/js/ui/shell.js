@@ -249,7 +249,7 @@ function switchRow(label,on,fn,opt){
    ui/screen-access.js), so they all look the same. Built on the kit's uiRow.
    stTile: the icon on its grey tile. hue — 'train', 'food', 'health' or 'stats' — is for the rows that
    stand for an area (Settings: Training, Food, Health and cycle) and only those (Ivan, 21 Dec: the colour
-   names the area; Access and privacy and the like stay grey). It colours the tile only, never a state.
+   names the area; Access and privacy and the like stay grey). It colours the icon's lines (Ivan, 23 Dec), never the tile and never a state.
    stRow({ic, hue, label, value, ask, onclick, cls, attr}): tile, name, the value in grey (ask: an
    unanswered question, in the warning tone), a chevron when it leads somewhere.
    stGroup(title, rows, foot, cls): a small header, the rows, and a short footer. stPage wraps the groups. */
