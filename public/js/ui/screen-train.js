@@ -47,11 +47,14 @@ function viewTrainBody(m){
   /* No brand, no second copy of the app bar's own subtitle, no centred
      column of slogans: a person with no plan needs to know what to tap.
      Two routes in, and the one that imports a history from another app,
-     which is the third real way someone arrives here. */
+     which is the third real way someone arrives here. The ready programmes
+     open at once: the `how` screen in between asked these same three again
+     (Ivan, 23 Dec: «Дублікатів також»). It stays the way to ANOTHER
+     programme, where there is no such choice on the page it is opened from. */
   if(!m)return plansEntry()+(ST.planDraft?planDraftCard():'')+
     '<div class="card" style="margin-top:4px">'+
     uiTitle(esc(tr('З чого почнемо')),{sub:esc(tr('Далі сети, запас до відмови й розвантаження веде застосунок.'))})+
-    '<button class="btn block primary" style="margin-top:18px" onclick="go(\'how\')">Обрати готову програму</button>'+
+    '<button class="btn block primary" style="margin-top:18px" onclick="go(\'lib\')">'+esc(t('train.readyPlan'))+'</button>'+
     '<button class="btn block ghost" style="margin-top:10px" onclick="mbQuick()">Скласти свою</button>'+
     '</div>'+
     '<button class="btn block ghost" style="margin-top:12px" onclick="go(\'progImport\')">Перенести з іншого застосунку</button>'+

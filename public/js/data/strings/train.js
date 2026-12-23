@@ -98,6 +98,7 @@ strings('train',{
   emptyHint:        ['This day is still empty. Start and add exercises as you go: after the workout they become this day.', 'У плані цей день ще порожній. Почни й додавай вправи по ходу — після тренування вони стануть цим днем.'],
   emptyStart:       ['Start and add as you go', 'Почати й додавати по ходу'],
   emptyFill:        ['Fill in now', 'Заповнити зараз'],
+  readyPlan:        ['Choose a ready-made program', 'Обрати готову програму'],
   pickPlan:         ['Choose a programme', 'Обрати програму'],
   logTitle:         ['D{n} · {name} · W{w}', 'Д{n} · {name} · Т{w}'],
   logTitleDl:       ['D{n} · {name} · Deload', 'Д{n} · {name} · Розвантаження'],
