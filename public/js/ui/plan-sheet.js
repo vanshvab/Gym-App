@@ -141,8 +141,9 @@ function planArchiveSheet(){
 /* Back to a block after a break: how to come back to it. Same sheet, new
    content — never a second popup. `adv` is planReturnAdvice (plan-status.js):
      'repeat'   up to two weeks: repeat the last week (advised) or carry on
-     'restart'  longer: a new block from week 1 (advised); the other two stay */
-function planReturnSheet(id,adv){
+     'restart'  longer: a new block from week 1 (advised); the other two stay
+   day: asked at Start (planBackAsk): carrying on starts that day at once. */
+function planReturnSheet(id,adv,day){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
   const w=adv.week, long=adv.kind==='restart';
   sheet('<h3>'+esc(t('train.pauseQ',{n:adv.gap}))+'</h3>'+
@@ -150,18 +151,25 @@ function planReturnSheet(id,adv){
     (long?'<button class="btn block primary" id="returnrestart" style="margin-top:14px" onclick="planReturnRestart(\''+id+'\')">'+esc(t('plans.returnRestart'))+'</button>':'')+
     (adv.canRepeat?'<button class="btn block'+(long?'':' primary')+'" id="pauserepeat" style="margin-top:'+(long?8:14)+'px" onclick="pauseDo(\''+id+'\',true)">'+
       esc(long?t('plans.returnRepeat',{w:w-1}):t('train.pauseRepeat',{w:w-1}))+'</button>':'')+
-    '<button class="btn block" id="pausego" style="margin-top:8px" onclick="pauseDo(\''+id+'\',false)">'+esc(t('train.pauseGo',{w:w}))+'</button>');
+    '<button class="btn block" id="pausego" style="margin-top:8px" onclick="pauseDo(\''+id+'\',false'+(day>=0?','+day:'')+')">'+esc(t('train.pauseGo',{w:w}))+'</button>');
 }
-function pauseDo(id,repeat){
+function pauseDo(id,repeat,day){
   const m=ST.mesos.find(x=>x.id===id);
-  if(m&&repeat)planRepeatWeek(m);
+  if(m){planBackDecide(m,repeat?'repeat':'go');if(!repeat||!planRepeatWeek(m))save()}
   closeSheet();planGoTrain();
+  if(m&&!repeat&&day>=0)startDay(id,day,mesoWeek(m));
+}
+/* Start, after a long break: true when the question is on screen and Start waits for it. */
+function planBackAsk(id,day,week){
+  const m=ST.mesos.find(x=>x.id===id); if(!m||week!==mesoWeek(m)||dayDone(m,week,day))return false;
+  const adv=planBackDue(m); if(!adv)return false;
+  planReturnSheet(safeId(id),adv,day);return true;
 }
 /* The same days as a new block from week 1. The block that was left stays in
    the list as it was left, unfinished. */
 function planReturnRestart(id){
   const m=ST.mesos.find(x=>x.id===id);
-  if(m){const next=repeatMeso(m);activateMeso(next);planMove(next,planFolderOf(m))}
+  if(m){planBackDecide(m,'restart');const next=repeatMeso(m);activateMeso(next);planMove(next,planFolderOf(m))}
   closeSheet();planGoTrain();
   toast(t('plans.restarted'),{kind:'event'});
 }

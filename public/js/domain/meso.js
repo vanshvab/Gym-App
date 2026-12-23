@@ -967,6 +967,7 @@ function jpHurt(sess){
           drop (first miss) · mrv (second miss) · recovered · deload · cap · last ·
           weekdone (this week's add already given on an earlier day) ·
           noslot (no day of the plan trains this muscle; `to` names the day an add went to) ·
+          back (weaker, but in the first days after time off: training.js BACK) ·
           heavy (the load was too much) · joint (every movement of the muscle
           that day hurt a joint: the add has nowhere to go)                    */
 function applyFeedback(m,sess){
@@ -1002,6 +1003,9 @@ function applyFeedback(m,sess){
       if(nx){st.resume=nx;resumeAfterRecovery(m,k,nx,st.mrvWeek||w)}
       return;
     }
+    /* The first days back after time off: fewer reps are the days off, not too much volume. No strike, no limit, no
+       change; what was counted before the break starts over. */
+    if(row.perf===3&&afterBreak(sess.date)){st.strikes=0;row.why='back';return}
     if(row.perf===3){
       st.strikes=(st.strikes||0)+1;
       if(st.strikes>=2){
