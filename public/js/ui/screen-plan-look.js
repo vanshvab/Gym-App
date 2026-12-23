@@ -137,6 +137,22 @@ function lkEditor(){
     '<div class="fs-foot'+(all.length?' fs-stick':'')+'"><button type="button" class="k-btn fs-go" onclick="mbNext()">'+esc(t('look.next'))+'</button></div>');
 }
 const lkSum=days=>{const D=days.filter(d=>d.slots.length), e=sum(D.map(d=>d.slots.length)), s=sum(D.map(d=>sum(d.slots.map(x=>+x.sets||0))));return t('look.sum',{d:t('start.nd',{n:days.length}),e:t('start.mv',{n:e}),s:t('start.sets',{n:s})})};
+/* Reps are one field, "8–12" (Ivan, 23 Dec). The number pad has no dash, so digits typed in a row are split: 812 is 8–12,
+   1015 is 10–15, 35 is 3–5; one or two digits up to 30 are a single target. A dash or a space typed or pasted is read as it stands. */
+const lkRange=(a,b)=>a===b?String(a):a+'–'+b;
+function lkRepsRead(v){
+  let p=(String(v).match(/\d+/g)||[]).map(Number);const d=p.length===1?String(p[0]):'';
+  if(d.length===4)p=[+d.slice(0,2),+d.slice(2)];
+  else if(d.length===3)p=[+d[0],+d.slice(1)];
+  else if(d.length===2&&+d>30&&d[0]<d[1])p=[+d[0],+d[1]];
+  if(!p.length||!p[0])return null;
+  const lo=clamp(p[0],1,30),hi=clamp(p[1]||p[0],1,50);return lo<=hi?[lo,hi]:[hi,lo];
+}
+function lkReps(el,di,si,done){
+  const s=MB.days[di].slots[si],r=lkRepsRead(el.value);
+  if(r&&(done||String(el.value).replace(/\D/g,'').length)){s.repLow=r[0];s.repHigh=r[1]}
+  if(done){el.value=lkRange(s.repLow,s.repHigh);mbKeep()}
+}
 /* a hold is planned in seconds and cardio in minutes, not in reps */
 function lkSlot(s,di,si){
   const at='MB.days['+di+'].slots['+si+']', e=exById(s.exId), rr=repRange(e), tk=exTrack(e), ts=trackSlot(tk), min=tk==='dist';
@@ -144,7 +160,7 @@ function lkSlot(s,di,si){
   const box=(lab,k,v,lo,hi,set)=>'<input class="lk-nb" type="number" inputmode="numeric" aria-label="'+esc(lab+': '+exTitle(s.exId))+'" min="'+lo+'" max="'+hi+'" value="'+v+'" oninput="'+at+'.'+k+'='+(set||'clamp(+this.value||1,'+lo+','+hi+')')+'"'+(k==='sets'?' onchange="this.value='+at+'.sets;mbDerived()"':' onchange="mbKeep()"')+'>';
   return'<div class="lk-edx"><button type="button" class="lk-edn" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+lkNo(si+1)+exPic(e,48,{fig:1})+'<span>'+esc(exTitle(s.exId))+'</span></button><div class="lk-nums"><span class="lk-f"><span>'+box(t('look.sets'),'sets',s.sets,1,8)+'</span><small>'+esc(t('look.sets'))+'</small></span><span class="lk-f"><span>'+
     (min||tk==='time'?box(t(min?'look.mins':'look.sec'),'sec',min?Math.round((s.sec||0)/60):s.sec||0,1,min?300:600,'clamp(+this.value||1,1,'+(min?300:600)+')*'+(min?60:1))
-      :box(t('look.lo'),'repLow',s.repLow||rr[0],1,30)+'<i>–</i>'+box(t('look.hi'),'repHigh',s.repHigh||rr[1],1,50))+'</span><small>'+esc(t(min?'look.mins':tk==='time'?'look.sec':'look.reps'))+'</small></span>'+
+      :'<input class="lk-nb rng" type="text" inputmode="numeric" autocomplete="off" aria-label="'+esc(t('look.reps')+': '+exTitle(s.exId))+'" value="'+lkRange(s.repLow||rr[0],s.repHigh||rr[1])+'" onfocus="this.select()" oninput="lkReps(this,'+di+','+si+')" onchange="lkReps(this,'+di+','+si+',1)">')+'</span><small>'+esc(t(min?'look.mins':tk==='time'?'look.sec':'look.reps'))+'</small></span>'+
     '<span class="grow"></span><button type="button" class="lk-x" aria-label="'+esc(t('look.swap'))+'" onclick="mbSwap('+di+','+si+')">'+icon('repeat',18)+'</button>'+delBtn(t('look.dEx'),t('look.dExS'),()=>{MB.days[di].slots.splice(si,1);render()})+'</div></div>';
 }
 function mbDayAdd(){MB.days.push({name:t('look.addDay')+' '+(MB.days.length+1),slots:[]});render()}

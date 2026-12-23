@@ -35,7 +35,7 @@ strings('look',{
   minT:  ['How minutes are counted','Як рахуються хвилини'], src:['Based on: {n}','Основа: {n}'], sec:['seconds','секунди'], mins:['minutes','хвилини'],
   minH:  ['Minutes per workout','Хвилин на тренування'],
   repR:  {en:{one:'{a}–{n} rep',other:'{a}–{n} reps'},uk:{one:'{a}–{n} повтор',few:'{a}–{n} повтори',many:'{a}–{n} повторів',other:'{a}–{n} повтору'}}, reps:['Reps','Повтори'],
-  sets:  ['Sets','Сети'], lo:['Reps from','Повтори від'], hi:['Reps to','Повтори до'], swap:['Replace','Замінити'], del:['Delete the draft','Видалити чернетку'],
+  sets:  ['Sets','Сети'], swap:['Replace','Замінити'], del:['Delete the draft','Видалити чернетку'],
   dDay:  ['Delete the day?','Видалити день?'], dDayS:['Its exercises go with it.','Разом із ним підуть його вправи.'], dEx:['Delete the exercise?','Видалити вправу?'], dExS:['You can add it again.','Її можна буде додати знову.'],
   foc:   ['{n}× a week','{n}× на тиждень'],
   prGo:  ['Choose this program','Обрати цю програму'], prEd:['Change exercises','Змінити вправи'],

@@ -101,6 +101,11 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
       return{days:document.querySelectorAll('.lk-day input[aria-label][value^="День"]').length,on:[...document.querySelectorAll('.lk-days [aria-pressed="true"]')].map(x=>x.textContent).join(),fig:document.querySelectorAll('.lk-ed .fs-fig,.lk-dh .fs-fig').length,numbers:[...document.querySelectorAll('.lk-edn .lk-no')].map(x=>x.textContent).join(),dayNumbers:document.querySelectorAll('.lk-dh .lk-no').length,below:d.top>=c.bottom,
         prio:[...document.querySelectorAll('.lk-row')].filter(x=>/planPrio/.test(x.getAttribute('onclick'))).length}});
     is(r,{days:3,on:'3',fig:0,numbers:'1,1,1',dayNumbers:0,below:true,prio:1})});
+  await t('reps are one field: digits typed in a row become a range, and the plan keeps what is shown',async()=>{
+    const out=[];for(const v of ['812','1015','35','12','8-12','6 – 10','']){
+      await a.fill('.lk-nb.rng >> nth=0',v);await a.evaluate(()=>document.querySelector('.lk-nb.rng').dispatchEvent(new Event('change',{bubbles:true})));
+      out.push(await a.evaluate(()=>[document.querySelector('.lk-nb.rng').value,MB.days[0].slots[0].repLow,MB.days[0].slots[0].repHigh].join('|')))}
+    is(out,['8–12|8|12','10–15|10|15','3–5|3|5','12|12|12','8–12|8|12','6–10|6|10','6–10|6|10'])});
   await t('a plan half built is kept when Back is tapped and when the app is closed',async()=>{
     await a.fill('#mb_name','Руки вдома');await a.evaluate(()=>MB.days[2].slots.push({exId:'s_barbell_curl',sets:4,repLow:8,repHigh:12}));
     await a.click('.fs-back');await a.waitForTimeout(250);is(await A.top(),'lib');await A.reload();
