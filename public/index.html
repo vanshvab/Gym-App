@@ -708,6 +708,15 @@ main{padding-block:8px 44px;
 .ck-b{display:flex;gap:var(--sp-2)}
 .ck-b>.k-btn{flex:1 1 0;min-width:0}
 .ck .bwin{margin-top:0}
+.ck-pr{display:flex;flex-direction:column;gap:var(--sp-3)}
+.ck-prt{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);color:var(--fg-2);font-size:var(--fs-sm)}
+.ck-prt b{flex:none;color:var(--fg);font-size:var(--fs-md)}
+.ck-prb{display:flex;gap:var(--sp-1)}
+.ck-prb i{flex:1;height:6px;border-radius:3px;background:var(--meter-track);transition:background .3s}
+.ck-prb i.on{background:var(--acc-health)}
+.ck-prb i.skip{background:var(--fg-3)}
+.ck-end{display:flex;flex-direction:column;gap:var(--sp-3);text-align:center}
+.ck-end>.k-btn{width:100%}
 .bwin{display:flex;gap:8px;margin-top:14px}
 .bwin input{flex:1;min-width:0}
 /* The tape card (Measurements, design A, 11 Dec): tiles that open a site's
@@ -2078,11 +2087,15 @@ button.meava{padding:0;border:0;cursor:pointer}
 .avaedit .meava{width:88px;height:88px;font-size:30px}
 .avaset{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);margin-top:var(--sp-4)}
 .avaminecap{margin:var(--sp-4) 0 var(--sp-2)}
-.avam{flex:none;width:96px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2)}
-.avamp{padding:0;border:0;background:none;border-radius:var(--ava-r);cursor:pointer}
+.avamp{flex:none;scroll-snap-align:start;padding:0;border:0;background:none;border-radius:var(--ava-r);cursor:pointer}
 .avamp:active{opacity:.7}
-.avam .iconbtn{width:100%;height:var(--tap);border-radius:var(--r-sm)}
 .avamp img{display:block;width:96px;height:96px;border-radius:var(--ava-r)}
+.avabig{margin:var(--sp-2) 0 var(--sp-3)}
+.avabig img{display:block;width:100%;max-width:min(100%,48vh);height:auto;aspect-ratio:1;margin:0 auto;border-radius:28px}
+.avaname{text-align:center;font-weight:700;font-size:var(--fs-lg);margin-bottom:var(--sp-4)}
+.avanow{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);color:var(--fg-2);font-weight:600}
+.avadel{margin-top:var(--sp-2)}
+.avadelrow{margin-top:var(--sp-4)}
 .avaset button{padding:0;border:0;background:none;border-radius:var(--ava-r);cursor:pointer}
 .avaset button:active{opacity:.7}
 .avaset img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:var(--ava-r)}
