@@ -358,13 +358,16 @@ const ND_SCREENS=[
   /* the training calendar (ui/screen-cal.js): all sports, one sport, a workout, a gym day, adding; the last one empties it */
   ['nd-cal',           nd(CAL_SEED+ndMode('cal.scope','all')+"NAV=[{screen:'cal',params:{}}]")],
   ['nd-cal-bike',      nd(CAL_SEED+ndMode('cal.scope','bike')+"NAV=[{screen:'cal',params:{ws:addDays(weekStart(today()),7)}}]")],
+  ['nd-cal-month',     nd(CAL_SEED+ndMode('cal.scope','all')+ndMode('cal.view','m')+"NAV=[{screen:'cal',params:{}}]")],
+  ['nd-cal-moving',    nd(CAL_SEED+ndMode('cal.view','m')+"NAV=[{screen:'cal',params:{mv:'c1'}}]")],
+  ['nd-cal-day',       nd(CAL_SEED+ndMode('cal.view','d')+"NAV=[{screen:'cal',params:{}}]")],
   ['nd-cal-item',      nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}}]")],
   ['nd-cal-gymday',    nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calItem',params:(x=>({m:safeId(x.meso.id),w:x.meso.w,d:x.meso.d}))(calGymAhead(addDays(today(),60))[0])}]")],
   ['nd-cal-add',       nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'bike'}}]")],
   ['nd-cal-add-gym',   nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'gym'}}]")],
   ['nd-cal-edit',      nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}]")],
   ['nd-cal-edit-plan', nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}},{screen:'calEdit',params:{cal:'c1'}}]")],
-  ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
+  ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.view','w')+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
   /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
   ['nd-form',          nd(CAL_SEED+"if(window.__thr0===undefined)window.__thr0=ST.thr||{};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat(Array.from({length:30},(_,k)=>({id:'fmx'+k,type:'bike',date:addDays(today(),-2*k-1),dur:60,np:190,dist:28,source:'garmin'})));NAV=[{screen:'form',params:{sc:'bike'}}]")],
   ['nd-form-home',     nd(CAL_SEED+"ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
