@@ -670,9 +670,10 @@ function uiTile(o){
     '<span class="k-tlv"'+(none||err?'':' data-value="'+esc(val)+'"')+'>'+(err?icon('warn',20):none?'<b>—</b>':'<b>'+esc(val)+'</b>'+(o.unit?'<small>'+esc(o.unit)+'</small>':''))+'</span>'+
     (sub?'<span class="k-tls">'+esc(sub)+'</span>':'')+(none||err?'':uiTileViz(o.viz))+'</button>';
 }
+/* o.aria: the full name, where the visible label is only a part of it ("Minutes" of 400 m). */
 function uiField(o){
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
-    '<input type="'+(o.type||'text')+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
+    '<input type="'+(o.type||'text')+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
     (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+
     ' value="'+esc(o.value==null?'':String(o.value))+'"></label>';
 }
