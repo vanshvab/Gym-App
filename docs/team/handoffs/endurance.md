@@ -60,6 +60,12 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - The taper sentence of the mockup (half the volume in the last two weeks) is left out: the screen cannot know that the plan has a taper.
 - `nd.soonSport` now promises only zones and thresholds, records and gear; the "soon" card of Analytics stays only where there is no load to show.
 
+## 23 Dec: thresholds and zones (`ui/screen-zones.js`, routes `zones`, `thrEdit`, `thrTest`)
+- bike.md build order 2, for bike, run and swim. `zoneEdges` gives the edges as `zoneOf` sorts them: at 250 W zone 3 ends at 226, not at the 225 of
+  the mockup. `thrOffers` is `thrPropose` without what was answered "Not now" (`thrDecline`, stored in `ST.thr` as `no:<kind>:<sport>`, so it syncs).
+- `thrPropose` still offers a first threshold heart rate off any ride when nothing is known; `thrOffers` keeps it off the screen. P2 waits for Ivan.
+- No plan editing follows a new threshold: steps are stored as percent, so planned watts move by themselves.
+
 ## Open
 - F23 / F8 strategy tile (`ui/screen-strategy.js`, nutrition zone): still the ring and the plain mean 43.
 - Expenditure window `lastCycleLen` (`core/private.js`) still the last single cycle (39).

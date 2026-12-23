@@ -60,9 +60,11 @@ function viewEndur(sc){
   if(sc!=='other')parts.push(formTiles(sc,1));
   if(list.length){
     parts.push(endurWeek(list,sc));
+    parts.push(thrProfile(sc));
     parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
   }
+  if(!list.length)parts.push(thrProfile(sc));
   parts.push(sportLogRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([calRow(sc),
