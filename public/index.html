@@ -5705,7 +5705,7 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-cap .fs-week small{font-size:12px;line-height:1.2;color:var(--fg-2)}
 .fs-empty{display:flex;align-items:center;gap:14px;min-height:62px;padding:8px 14px 8px 12px;border-radius:20px;font:inherit;text-align:left;color:var(--fg);background:var(--tile)}
 .fs-empty .fs-wt{flex:1}.fs-empty>svg{color:var(--fg-2);flex:none}
-.fs-ei{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--ctl);color:var(--fg);flex:none}
+
 .fs-quiet{gap:8px;flex:none}
 .fs-quiet button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:13px;font:inherit;font-size:14px;font-weight:600;color:var(--fg-2);background:color-mix(in srgb,var(--fg) 6%,transparent);white-space:nowrap}
 /* The sign-in screen (ui/screen-signin.js; Ivan, 22 Dec, pictures login8 / logmore): one layer the size of what can be seen,
@@ -5831,17 +5831,18 @@ html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hi
 .fs-week,.fs-bars,.fs-minis,.fs-dots,.lk-foc,.lk-mus{--h:var(--acc-train);--ink:#0A0A0B}
 :root[data-theme="light"] :is(.fs-week,.lk-foc,.lk-mus){--ink:#fff}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(.fs-week,.lk-foc,.lk-mus){--ink:#fff}}
-.fs .ic-gym{color:var(--acc-train)}.fs .ic-food{color:var(--acc-food)}.fs .ic-health{color:var(--acc-health)}.lk-r{flex:1;display:flex;justify-content:flex-end}.lk-del{margin:0 -10px 0 0;color:var(--fg-2)}
+.lk-r{flex:1;display:flex;justify-content:flex-end}.lk-del{margin:0 -10px 0 0;color:var(--fg-2)}
 .lk-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;min-height:332px;padding:18px;border-radius:28px;isolation:isolate;
   background:var(--tile)}
 .lk-fig .fs-fig{height:100%;width:auto}
 .lk-hero.lk-im{min-height:0;gap:14px;text-align:center}.lk-im .lk-cap{max-width:none}
 .lk-hero.lk-low{min-height:0}
 .lk-fan{position:relative;width:290px;max-width:100%;height:150px;margin:4px auto 0}.lk-fan img{position:absolute;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28))}
-.lk-fan .phone{height:134px;left:6%;top:10px;transform:rotate(-9deg)}.lk-fan .table{height:118px;right:4%;top:22px;transform:rotate(9deg)}.lk-fan .doc{height:144px;left:50%;top:0;transform:translateX(-50%)}
+.lk-f-list{height:138px;left:9%;top:12px;transform:rotate(-6deg)}.lk-f-sheet{height:132px;right:7%;top:16px;transform:rotate(4deg)}.lk-f-doc{height:150px;left:50%;top:0;transform:translateX(-50%)}
 .lk-chips{display:grid;grid-template-columns:auto auto auto;gap:7px}.lk-chips span{display:grid;place-items:center;min-height:40px;padding:0 8px;border-radius:12px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--ctl)}
 .lk-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lk-kinds span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px 12px;border-radius:20px;font-size:16px;font-weight:700;background:var(--ctl)}.lk-kinds img{width:88px;height:88px;object-fit:contain}
 .lk-safe{text-align:center;font-size:14px;line-height:1.35;color:var(--fg-2)}
+.fs-wic.pic{width:54px;height:54px;background:none}.fs-wic.pic img{width:54px;height:54px;object-fit:contain}
 .fs-wic.lk-no{font-family:var(--font-brand);font-size:18px;font-weight:700}
 .lk-cap{display:flex;flex-direction:column;gap:4px;max-width:62%}.lk-cap small{font-size:15px;line-height:1.35}.lk-cap .fs-t{font-size:26px}
 .lk-n{font-family:var(--font-brand);font-size:56px;line-height:1;font-weight:700}
