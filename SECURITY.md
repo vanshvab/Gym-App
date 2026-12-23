@@ -160,7 +160,7 @@ CSP тут **не страхує** від пропущеного екранув�
 ```
 Content-Security-Policy:
   default-src 'self'
-  script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'
+  script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js/
   style-src 'self' 'unsafe-inline'
   img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org https://i.ytimg.com
   font-src 'self'
@@ -188,8 +188,9 @@ X-Frame-Options: DENY
   (`test/exercise-photo-live.test.js`).
 - `img-src https://images.openfoodfacts.org` — фото упаковки продукту з Open Food Facts (лише показ картинки в `<img>`;
   `*.openfoodfacts.org` у `connect-src` уже був для запитів до їхнього API).
-  Сторонні хости — лише для картинок: **скриптів зі сторонніх хостів
-  немає**, бо CDN-скрипт — це чужий код з повними правами в застосунку.
+  Сторонні хости — лише для картинок. **Скрипт зі стороннього хоста один**: лічильник відвідувань
+  Cloudflare (`static.cloudflareinsights.com/beacon.min.js/`), який дописує сам хостинг. Інших немає,
+  бо CDN-скрипт — це чужий код з повними правами в застосунку.
 - `geolocation=(self)` — лише для кнопки «Визначити моє місто» в Локації (`ui/screen-location.js`,
   Іван, 14 груд.): один `getCurrentPosition` на дотик, ніколи у фоні й ніколи `watchPosition`.
   Координати перетворюються на найближче місто з `public/data/cities.json` на телефоні й одразу
@@ -489,7 +490,9 @@ WSJ про передачу даних, 2021 — скарга FTC і угода 
 
 ## Чого тут немає і не буде
 
-- Аналітики, трекерів, пікселів, сторонніх SDK.
+- Трекерів, пікселів, сторонніх SDK. Єдиний лічильник: Cloudflare Web Analytics
+  (відвідування й швидкість, без cookies; рішення Івана, 23 грудня 2026), його дописує
+  сам Cloudflare, а політика приватності його називає.
 - Паролів.
 - Збору того, що не потрібне для функції.
 
