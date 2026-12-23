@@ -651,12 +651,12 @@ async function stand(env, o) {
   const bare = async over => stand(Object.assign({ STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' }, DAY1(), over));
   await t('as shipped, with no payments: an account from before has Pro for 3 months from the start, a new one for 14 days, then the free plan', async () => {
     const W = await bare(), at = Z(DAY1().PRO_LAUNCH + 'T00:00:00Z'), a = W.user('anna'), b = W.user('ben'); W.born(a, at - DAY); W.born(b, at + DAY);
-    is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2026-12-24', '0']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-24T00:00:00Z')]);
-    e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-08T00:00:00Z')]);
-    e = await ent(W, b, Z('2027-01-08T00:00:00Z')); is([e.pro, e.features], [false, { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: null }]);
+    is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2026-12-27', '0']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-27T00:00:00Z')]);
+    e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-11T00:00:00Z')]);
+    e = await ent(W, b, Z('2027-01-11T00:00:00Z')); is([e.pro, e.features], [false, { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: null }]);
   });
-  await t('as shipped, in the hours before the start (23 Dec, 18:00 UTC): everything is open to everyone, nothing is sold or refused, and an account made then still gets the 3 months', async () => {
-    const real = Date.now, now = Z('2026-12-23T18:00:00Z'); Date.now = () => now;
+  await t('as shipped, in the hours before the start (26 Dec, 18:00 UTC): everything is open to everyone, nothing is sold or refused, and an account made then still gets the 3 months', async () => {
+    const real = Date.now, now = Z('2026-12-26T18:00:00Z'); Date.now = () => now;
     try {
       const W = await bare(), a = W.user('anna'), b = W.user('ben'); W.born(a, now - 100 * DAY); W.born(b, now);
       for (const x of [a, b]) {
@@ -664,7 +664,7 @@ async function stand(env, o) {
         is([m.launched, m.pro, m.status, m.until, m.enforced, m.canBuy, m.shop], [false, true, 'open', null, false, false, false]);
         is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), programmes: null, statsMonths: null, integrations: null });
         is([await B.planRefuses(W.env, x, 'explain'), await B.integrationsFull(W.env, x.id, 99)], [false, false]);
-        const e = await ent(W, x, Z('2026-12-24T00:00:00Z')); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-24T00:00:00Z')]);
+        const e = await ent(W, x, Z('2026-12-27T00:00:00Z')); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-27T00:00:00Z')]);
       }
     } finally { Date.now = real; }
   });
