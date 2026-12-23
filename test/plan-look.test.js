@@ -77,6 +77,7 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
     const say=async js=>{await A.tap(js);const x=await a.evaluate(()=>document.querySelector('#scrim').textContent);await a.evaluate(()=>closeSheet());await a.waitForTimeout(300);return x};
     ok(/Schoenfeld/.test(await say("lkWhy('ul4')")),'no source');ok(/важка базова/.test(await say("sheet('<h3>'")),'nothing on minutes');
     const first=await a.evaluate(()=>document.querySelector('.lk-ex').getAttribute('onclick'));
+    is(await a.evaluate(()=>[...document.querySelectorAll('.lk-day.on .lk-ex b')].slice(0,3).map(b=>b.textContent.slice(0,3))),['1. ','2. ','3. ']);   // the exercises are numbered in their order
     await a.click('.lk-ex');await a.waitForTimeout(300);is([await A.top(),first],['ex',"go('ex',{id:'s_dumbbell_bench_press'})"]);
     await a.evaluate(()=>navBack());await a.waitForTimeout(200);is(await A.top(),'prog')});
   await t('one screen asks how every plan is run: its name, own weeks and RIR, and save for later without starting it',async()=>{
