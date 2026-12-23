@@ -13,7 +13,9 @@ async function claudeLoad(){
   if(!signedIn()){CSTAT={signedOut:true};return}
   try{CSTAT=await api('claude/grants');CONNS=CSTAT.services||[]}catch(e){CSTAT={error:e.message}}
 }
-function claudeOpen(){go('claude');CSTAT=null;Promise.all([claudeLoad(),proLoad()]).then(render)}
+/* The old answer goes before the screen is drawn: opened again, it showed the list as it was last time, with no
+   wait line, until both answers were back. */
+function claudeOpen(){CSTAT=null;go('claude');Promise.all([claudeLoad(),proLoad()]).then(render)}
 function claudeRowSub(){
   if(!CSTAT||!CSTAT.grants)return'';
   return CSTAT.grants.length?t('claude.rowOn'):t('claude.rowOff');
