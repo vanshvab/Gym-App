@@ -66,6 +66,17 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - `thrPropose` still offers a first threshold heart rate off any ride when nothing is known; `thrOffers` keeps it off the screen. P2 waits for Ivan.
 - No plan editing follows a new threshold: steps are stored as percent, so planned watts move by themselves.
 
+## 23 Dec: the workout screen and the power curve (`ui/screen-act.js` route `act`, `ui/screen-curve.js` route `curve`)
+- `actDetail` opens the screen for everything but strength, which keeps its sheet. `calOfAct` finds the plan a workout belongs to.
+- Run cadence is not shown: some files count one foot, some both. There is no second-by-second trace, so no ride chart and no minutes in power zones.
+- The curve reads `pwrRides`: a ride stored twice is counted once. The threshold is not taken from the best 20 minutes (a calculation, for Ivan).
+
+## 23 Dec: building a workout (`ui/screen-build.js`, route `calEdit`)
+- One set of steps, `domain/workout-build.js`; every change goes through `sbSet`, which draws and keeps the draft (`sb:n:<sport>`, `sb:c:<plan>`, `sb:w:<mine>`).
+- A draft remembers what the plan was when work began (`from`). If the plan has changed since, the plan is shown and the draft is offered.
+- A workout with no name is called by its main part (`sbAuto`). The top heart-rate zone ends at the person's highest pulse, or 10 % above its lower edge.
+- Not built: effort 1-10 as a target, ramps; the model has neither, and both change calculations.
+
 ## Open
 - F23 / F8 strategy tile (`ui/screen-strategy.js`, nutrition zone): still the ring and the plain mean 43.
 - Expenditure window `lastCycleLen` (`core/private.js`) still the last single cycle (39).

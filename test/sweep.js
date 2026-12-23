@@ -135,6 +135,7 @@ const SCREENS=[
    second pass draws the same. */
 const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=Object.assign({id:id,at:1,off:false,date:addDays(T,n),t:null,sport:'bike',sub:'',src:'free',kind:'easy',dur:60,dist:null,zone:null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null},x)},"+
   "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
+const BUILD_SEED="ST.cal={};NAV=[{screen:'calEdit',params:{sport:'bike'}}];render();";
 const SHEETS=[
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
@@ -143,6 +144,9 @@ const SHEETS=[
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
+  ['builder: a step',       BUILD_SEED+'sbStep', "safeId(SB.steps[1].id)"],
+  ['builder: a repeat',     BUILD_SEED+"sbSet(stwFromTpl('vo2','bike').steps);sbRepSheet", "safeId(SB.steps[1].id)"],
+  ['builder: a template',   BUILD_SEED+'sbTplSheet'],
   ['calendar: why likely',   'ST.cal={};calEstInfo'],
   /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
   ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
@@ -335,6 +339,8 @@ const ND_SCREENS=[
   ['nd-cal-gymday',    nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calItem',params:(x=>({m:safeId(x.meso.id),w:x.meso.w,d:x.meso.d}))(calGymAhead(addDays(today(),60))[0])}]")],
   ['nd-cal-add',       nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'bike'}}]")],
   ['nd-cal-add-gym',   nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'gym'}}]")],
+  ['nd-cal-edit',      nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}]")],
+  ['nd-cal-edit-plan', nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}},{screen:'calEdit',params:{cal:'c1'}}]")],
   ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
   /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
   ['nd-form',          nd(CAL_SEED+"if(window.__thr0===undefined)window.__thr0=ST.thr||{};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat(Array.from({length:30},(_,k)=>({id:'fmx'+k,type:'bike',date:addDays(today(),-2*k-1),dur:60,np:190,dist:28,source:'garmin'})));NAV=[{screen:'form',params:{sc:'bike'}}]")],
