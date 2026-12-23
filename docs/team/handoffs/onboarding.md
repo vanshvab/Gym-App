@@ -87,5 +87,7 @@ Ivan: «Так є ж оновлений онбординг», «Тобто ні�
 - Outside the first run "Build me a plan" does not ask the place: it opens the profile's equipment instead of writing over it.
 - Open: `test/ui-inventory.test.js` is red on purpose. Its gone controls are renames or parts of the replaced screens, and
   only Ivan's typed yes puts them in `ui-inventory.renames.json`.
-- Still a possible duplicate: "from scratch" opens the four-question sheet (`mbQuick`) before the editor, which asks the
-  name and the days again. Not touched; ask Ivan.
+- "From scratch" opens the editor itself (`mbQuick`), three empty days as the four-question sheet gave. The one question only
+  the sheet asked, the eating goal, is a row of an own plan's editor (`mbGoalSheet`, confirmed by `goalConfirm`). A plan
+  half built is not written over by that tap. The same answers give the same plan: `test/plan-look.test.js`.
+- An earlier local commit had stripped `white-space:nowrap` from 84 lines of `index.html`; put back in the merge with main.
