@@ -173,8 +173,8 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
       const card=document.querySelector('.bhead')&&document.querySelector('.bhead').parentElement.innerText;
       const change=!!document.querySelector('.bhead button');
       msSheet();
-      const tiles=[].map.call(document.querySelectorAll('.bpslot'),b=>({pose:b.dataset.pose,svgs:b.querySelectorAll('svg').length,path:(b.querySelector('svg')||{innerHTML:''}).innerHTML,
-        man:!!b.querySelector('svg.bpman'),body:[].map.call(b.querySelectorAll('.bplmap rect'),v=>v.dataset.k)}));
+      const tiles=[].map.call(document.querySelectorAll('.bpslot'),b=>({pose:b.dataset.pose,svgs:b.querySelectorAll('svg:not([data-k])').length,path:(b.querySelector('svg')||{innerHTML:''}).innerHTML,
+        man:!!b.querySelector('svg.bpman'),body:[].map.call(b.querySelectorAll('.bplmap svg[data-k]'),v=>v.dataset.k)}));
       bpSlotTap('front');
       const first={open:document.querySelector('.bprulebox').open,rules:document.querySelectorAll('.bprule').length,icons:document.querySelectorAll('.bprule svg').length};
       bpRulesDone();const seen=ST.settings.bpRulesSeen;

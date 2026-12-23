@@ -105,10 +105,14 @@ async function importPdf(lang,pdf,o){
   o=o||{};
   const W=await H.boot({net,env:Object.assign({},KEYS,o.env||{})});
   const u=W.user('ivan','Ivan',o.user);
-  const p=await boot({lang,seed:'lifter',state:SIGNIN(u)});
+  /* Wired before the page opens (probe.js, o.wire). Set after boot() it met the service worker taking the page over: on
+     CI (22 Dec) every request of 4 openings in 12 went past the route to the static server, whose 404 the app says as "couldn't read it right
+     now". */
+  const p=await boot({lang,seed:'lifter',state:SIGNIN(u),wire:page=>wire(page,W)});
   if(!p)return null;
   try{
-    await wire(p.page,W);
+    /* As on a phone: the service worker has the page before the import, in every run and not only in some. */
+    await p.page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000});
     SENT=[];
     await p.page.evaluate("go('progImport')");
     await p.page.waitForSelector('#pi_file',{state:'attached',timeout:8000});
