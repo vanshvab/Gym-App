@@ -65,10 +65,11 @@ export const ADMIN = {
   trendDays: 8,             // daily totals drawn on the Active tile: a week and today
   sessions: 10,             // newest sessions listed on a health read
   /* The sync-consent version whose wording tells the person the owner can open
-     their copy when they ask (legal review §2). '1' does not; the new wording
-     and its version come in their own change, after Ivan's yes. Until a consent
+     their copy when they ask (legal review §2). '1' and '2' are other wordings
+     ('2' is the cycle's own question, data/consent.js); this one and its
+     version come in their own change, after Ivan's yes. Until a consent
      at this version exists, 'request' opens nobody's data. */
-  syncConsentV: 2,
+  syncConsentV: 3,
 };
 export const HEALTH_REASONS = ['request', 'legal'];
 
