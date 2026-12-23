@@ -68,10 +68,10 @@ async function mapRoute(id,c){
   const o=((d&&d.rows)||[]).find(x=>x.id===id);
   return o?Object.assign({c:c,by:d.by},o):null;
 }
-/* Every route's name, for the search: [{id, n, k, c, km, up, lvl, f, near:{lat, lon}}] */
+/* Every route's name, for the search: [{id, n, k, c, km, up, lvl, f, near:{lat, lon}, s: its line, small (rtShape)}] */
 async function mapNames(){
   const d=await mapJson('routes/names.json');
-  if(!mapNames.d||mapNames.d!==d){mapNames.d=d;mapNames.r=((d&&d.rows)||[]).map(r=>({id:r[0],n:r[1],k:r[2],c:r[3],km:r[4],up:r[5],lvl:r[6],f:r[7]?[r[8],r[7]-1]:null,easy:r[9],lon:r[10],lat:r[11],down:r[12],at:r[13]||'',key:searchFold(r[1]+' '+(r[8]||'')+' '+(r[13]||''))}))}
+  if(!mapNames.d||mapNames.d!==d){mapNames.d=d;mapNames.r=((d&&d.rows)||[]).map(r=>({id:r[0],n:r[1],k:r[2],c:r[3],km:r[4],up:r[5],lvl:r[6],f:r[7]?[r[8],r[7]-1]:null,easy:r[9],lon:r[10],lat:r[11],down:r[12],at:r[13]||'',s:r[14]||'',key:searchFold(r[1]+' '+(r[8]||'')+' '+(r[13]||''))}))}
   return mapNames.r;
 }
 const searchFold=s=>String(s).toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a').normalize('NFD').replace(/[\u0300-\u036f]/g,'');

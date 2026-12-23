@@ -81,7 +81,7 @@ function mapTops(){
       return new v.G.Marker({element:e,anchor:'top'}).setLngLat([p.lon,p.lat]).addTo(v.map);
     });
   }
-  const W=v.el.offsetWidth,H=mapSeen(v.el),put=[],slot=v.el.closest('[data-ohm]'),top=slot&&parseFloat(getComputedStyle(slot).marginTop)<0?-parseFloat(getComputedStyle(slot).marginTop):4;
+  const W=v.el.offsetWidth,H=mapSeen(v.el),put=[],top=mapUnder(v.el)||4;
   v.tops.forEach(function(m){
     const q=v.map.project(m.getLngLat()),e=m.getElement(),x=(e.offsetWidth||90)/2+2,y=e.offsetHeight||44;
     const ok=q.x>x+6&&q.x<W-x-6&&q.y>top&&q.y+y<H-26&&!(q.x+x>W-62&&q.y<top+62)&&!put.some(o=>Math.abs(o.x-q.x)<o.w+x&&Math.abs(o.y-q.y)<y);
@@ -95,17 +95,39 @@ function mapLines(){
 const mapBoxOf=pts=>pts.reduce((b,p)=>[Math.min(b[0],p.lon),Math.min(b[1],p.lat),Math.max(b[2],p.lon),Math.max(b[3],p.lat)],[180,90,-180,-90]);
 function mapLook(anim){
   const w=MAPWANT, v=MAPV; if(!w||!v||!v.map)return;
-  const pad=w.pad||{top:58,bottom:w.ends?66:44,left:w.ends?70:44,right:w.ends?70:44};
+  const up=mapUnder(v.el), pad=w.pad?Object.assign({},w.pad,{top:w.pad.top+up}):{top:58,bottom:w.ends?66:44,left:w.ends?70:44,right:w.ends?70:44};
   if(w.box)v.map.fitBounds([[w.box[0],w.box[1]],[w.box[2],w.box[3]]],{padding:pad,maxZoom:w.max||15,duration:anim?500:0});
   else if(w.at)v.map.jumpTo({center:[w.at.lon,w.at.lat],zoom:w.at.z||12});
 }
+/* How much of the map's top lies under the title of its screen (My map in dark begins at the top of the page). */
+function mapUnder(el){const s=el.closest('[data-ohm]'),m=s?parseFloat(getComputedStyle(s).marginTop):0;return m<0?-m:0}
 function mapMark(cls,word){const e=document.createElement('div');e.className='ohm-mk '+cls;if(word)e.innerHTML='<b>'+esc(word)+'</b><i></i>';return e}
 function mapEnds(){
   const v=MAPV,w=MAPWANT; if(!v||!v.G)return;
   v.ends.forEach(m=>m.remove()); v.ends=[];
   const r=w&&w.ends&&(w.routes||[]).find(x=>x.id===w.on); if(!r)return;
-  const a=r.pts[0], z=r.pts[r.pts.length-1], add=(p,w)=>v.ends.push(new v.G.Marker({element:mapMark('end',w),anchor:'bottom',offset:[0,6]}).setLngLat([p.lon,p.lat]).addTo(v.map));
+  const a=r.pts[0], z=r.pts[r.pts.length-1], add=(p,w)=>v.ends.push(new v.G.Marker({element:mapMark('end',w)}).setLngLat([p.lon,p.lat]).addTo(v.map));
   add(a,t('map.start')); if(locKm(a.lat,a.lon,z.lat,z.lon)>.15)add(z,t('map.finish'));
+  mapEndsPut();
+}
+/* The words "Start" and "Finish" stand beside their marks where they hide nothing: not the line, not each other, not over
+   the edge or a button; then, where there is a choice, not over a name of the map. */
+function mapEndsPut(){
+  const v=MAPV,w=MAPWANT,r=v&&w&&w.ends&&(w.routes||[]).find(x=>x.id===w.on); if(!r||!v.ends.length||!v.map.style)return;
+  const W=v.el.offsetWidth,H=mapSeen(v.el),line=[],put=[],q=r.pts.map(p=>v.map.project([p.lon,p.lat]));
+  q.forEach(function(b,i){const a=q[i-1]||b,n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/4));for(let k=1;k<=n;k++)line.push([a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n])});
+  const names=v.map.isStyleLoaded()?v.map.getStyle().layers.filter(l=>l.type==='symbol').map(l=>l.id):[], dot=v.ends.map(m=>v.map.project(m.getLngLat()));
+  v.ends.forEach(function(m,me){
+    const e=m.getElement(),b=e.querySelector('b'),bw=b.offsetWidth,bh=b.offsetHeight,c=dot[me],g=10; let best=null;
+    [[-bw/2,-bh-g],[-bw/2,g],[g,-bh/2],[-bw-g,-bh/2],[g,-bh-4],[-bw-g,-bh-4],[g,4],[-bw-g,4]].forEach(function(o){
+      const x=c.x+o[0],y=c.y+o[1],over=(px,py,k)=>px>x-k&&px<x+bw+k&&py>y-k&&py<y+bh+k;
+      const bad=line.filter(p=>over(p[0],p[1],5)).length*10+(x<4||y<4||x+bw>W-4||y+bh>H-24||(x+bw>W-62&&y<62)?1000:0)+
+        (dot.some((d,i)=>i!==me&&over(d.x,d.y,8))||put.some(p=>p[0]<x+bw+4&&p[0]+p[2]+4>x&&p[1]<y+bh+4&&p[1]+bh+4>y)?500:0);
+      const n=bad+(names.length&&bad<(best?best.n:1e9)?[.1,.5,.9].reduce((s,k)=>s+[.1,.9].filter(j=>v.map.queryRenderedFeatures([x+bw*k,y+bh*j],{layers:names}).length).length,0):0);
+      if(!best||n<best.n)best={n:n,o:o};
+    });
+    b.style.transform='translate('+Math.round(best.o[0])+'px,'+Math.round(best.o[1])+'px)'; put.push([c.x+best.o[0],c.y+best.o[1],bw]);
+  });
 }
 function mapMe(p,follow){
   MAPME=p; const v=MAPV; if(!v||!v.map)return;
@@ -206,7 +228,7 @@ async function mapShow(slot){
     if(f)w.tap(f.properties.id);
   });
   map.on('dragstart',function(){if(MAPWANT&&MAPWANT.drag)MAPWANT.drag()});
-  const rest=()=>{if(MAPV){MAPV.dirty=true;mapNamesIn();mapTops();if(MAPWANT&&MAPWANT.fog)exRest(MAPV.map)}}; map.on('moveend',rest); map.on('resize',rest); map.on('idle',mapLineNames);
+  const rest=()=>{if(MAPV){MAPV.dirty=true;mapNamesIn();mapTops();mapEndsPut();if(MAPWANT&&MAPWANT.fog)exRest(MAPV.map)}}; map.on('moveend',rest); map.on('resize',rest); map.on('idle',mapLineNames); map.on('idle',mapEndsPut);
   map.on('style.load',function(){if(MAPV)MAPV.own={};rest()});
   map.on('error',function(){});
   map.on('idle',function(){MAPV&&(MAPV.idle=(MAPV.idle||0)+1)});

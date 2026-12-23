@@ -23,7 +23,7 @@ function domain(){
   vm.createContext(ctx);
   for(const f of ['public/js/data/tz-country.js','public/js/domain/geo.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f});
-  vm.runInContext('globalThis.__g={locRows,locTzCountry,locCc,locDue,locVerdict,locKm,locNearest,locFind,locSetPlace,locClear,locGuess,locChecked,locPrefSet,'+
+  vm.runInContext('globalThis.__g={locRows,locTzCountry,locCc,locDue,locVerdict,locKm,locNearest,locFind,locPlaces,locSetPlace,locClear,locGuess,locChecked,locPrefSet,'+
     'locPlace,locPref,localOffersOn,locShared,locCoachAnswer,locSummary,LOC_RECHECK_MS,LOC_RETRY_MS,get ST(){return ST},set ST(v){ST=v}}',ctx);
   const G=ctx.__g; G.saves=()=>saves; return G;
 }
@@ -81,6 +81,29 @@ t('the city search: the start of a word first, the country already chosen first,
   is(G.locFind(CITIES,'kyiv','',1).map(c=>c[1]),['Kyiv']);
   is(G.locFind(CITIES,'trom','NO',1).map(c=>c[1]),['Tromsø'],'ø without the accent typed');
   is(G.locFind(CITIES,'','NO',5),[],'nothing typed, nothing found');
+});
+
+/* Ivan, 23 Dec, on the maps search: «європа, норвегія». "Bess" gave Algeria, the USA and Russia. Distances by the haversine
+   formula from the rows' own coordinates; the coordinates are the towns' published ones. */
+const PLACES=(q,at,n)=>{const G=domain();return G.locPlaces(CITIES,q,at,'NO',n||3).map(c=>c[1]+' '+c[4])};
+const OSLO={lat:59.91,lon:10.75}, NEWYORK={lat:40.71,lon:-74.01};
+t('a place on the map, nobody\'s location known: Norway, then the rest of Europe, then the others',()=>{
+  is(PLACES('bergen',null).slice(0,3),['Bergen NO','Bergen NL','Bergen DE']);
+  is(PLACES('boston',null),['Boston GB','Boston Spa GB','Boston US'],'Boston in the USA is fourteen times bigger');
+  is(PLACES('sandn',null)[0],'Sandnes NO');
+  ok(!PLACES('bess',null).some(x=>/ (DZ|US)$/.test(x)),'Algeria or the USA above Europe: '+PLACES('bess',null));
+});
+t('a place on the map, the person in Norway: nearest first, and none outside Europe above a European one',()=>{
+  const G=domain(), r=G.locPlaces(CITIES,'bess',OSLO,'NO',3), d=r.map(c=>G.locKm(OSLO.lat,OSLO.lon,c[2],c[3]));
+  is(r.length,3); ok(d[0]<=d[1]&&d[1]<=d[2],'not nearest first: '+d); is(r[0][1],'Bessancourt');
+  is(PLACES('boston',OSLO)[0],'Boston GB','the full name before Boston Spa, which is nearer');
+  is(PLACES('lima',OSLO)[2],'Lima PE','a capital typed in full is not crowded out by Limal and Limavady');
+});
+t('a place on the map, the person outside Europe: what is near them first',()=>{
+  is(PLACES('boston',NEWYORK)[0],'Boston US'); is(PLACES('bess',NEWYORK)[0],'Bessemer US');
+  is(PLACES('bergen',NEWYORK,2),['Bergen US','Bergen NO']);
+  /* Ceuta is in Spain's rows and in Africa: from Málaga, 36.72 -4.42, Morocco's Tétouan at 35.57 -5.37 is 154 km away. */
+  is(PLACES('tetouan',{lat:36.72,lon:-4.42})[0],'Tétouan MA');
 });
 
 /* Ivan, 15 Dec: «я не можу обрати місто Восс чи будь-яке інше місто. Воно обирає лише Берген, Осло,

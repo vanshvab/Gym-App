@@ -42,6 +42,20 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
       await t('no way in until Ivan has chosen, and a file leaves no place behind',async()=>{is(await ev(()=>exploredEntry()),'');await bring();is(await ev(()=>acts().length),1);is(await ev(()=>trackIds()),[])});
       await t('off is how everybody starts: the screen says what it is and offers it, with no count and nothing to delete',async()=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-h');
         is(await ev(()=>[!!document.querySelector('.ex-big'),!!document.querySelector('.ex [role=switch]'),!!document.querySelector('.ex .k-row')]),[false,false,false])});
+      await t('switched off, the note under the button stands whole above the tab bar on an iPhone 13; mountains are not called a city; the bars have a track to see in light',async()=>{
+        const was=p.viewportSize(); await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(300);
+        const y=await ev(()=>[[...document.querySelectorAll('.ex-note')].pop().getBoundingClientRect().bottom,document.querySelector('#tabbar').getBoundingClientRect().top]); ok(y[0]<=y[1],'the note ends at '+y[0]+', the bar starts at '+y[1]);
+        ok(!/city/i.test(await txt('.ex')),'a city in the mountains');
+        const c=await ev(()=>{const h=document.documentElement,o=h.dataset.theme;h.dataset.theme='light';const d=document.createElement('div');d.className='ex-row';d.innerHTML='<i></i>';document.querySelector('.ex').appendChild(d);
+          const px=c=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);if(c){x.fillStyle=c;x.fillRect(0,0,1,1)}return x.getImageData(0,0,1,1).data[0]};
+          const r=[px(),px(getComputedStyle(d.firstChild).backgroundColor)];d.remove();if(o)h.dataset.theme=o;else delete h.dataset.theme;return r}); ok(c[0]-c[1]>=20,'track '+c[1]+' on '+c[0]);
+        await p.setViewportSize(was);
+      });
+      await t('Glittertinden was named in light and not in dark: the ground stands clear of the title in both',async()=>{
+        const at=await ev(async()=>{const o=document.documentElement.dataset.theme,out=[];for(const th of ['dark','light']){ST.settings.theme=th;applyTheme();render();await new Promise(r=>setTimeout(r,900));MAPV.key='';mapUpdate();
+          const b=MAPWANT.box,m=document.getElementById('ohmap').getBoundingClientRect(),h=document.querySelector('.k-seg').getBoundingClientRect(),q=MAPV.map.project([b[0],b[3]]);out.push(Math.round(m.top+q.y-h.bottom))}ST.settings.theme=o||'dark';applyTheme();render();return out});
+        ok(at[0]>=0&&at[1]>=0,'the north edge under the title, dark and light: '+at);
+      });
       await t('ordinary routes never carry the clouds, switched on or off',async()=>{for(const v of ['0','1']){await ev(v=>{exSwitch(v);NAV=[];rtOpen('run')},v);await p.waitForTimeout(500);is(await ev(()=>[!!document.querySelector('.rt-map'),!!document.querySelector('#view .ex,#view .ex-map'),!!(typeof MAPV!=='undefined'&&MAPV&&MAPV.want&&MAPV.want.fog)]),[true,false,false],v)}await ev(()=>exSwitch('0'))});
       await t('switched on by a tap: 0 % and what to do about it; the same file now leaves its track; switched off, the next one does not',async()=>{await ev(()=>{NAV=[];go('explored')});await p.waitForSelector('.ex-h');await p.click('.ex .k-btn');await p.waitForSelector('.ex-big');is(await txt('.ex-big b'),'0%');ok((await txt('.ex-note')).length>20,'no words');
         await ev(()=>rmAct(acts()[0].id));await ev(()=>{ST.extGone=[];save()});await bring();is((await ev(()=>trackIds())).length,1,'on');

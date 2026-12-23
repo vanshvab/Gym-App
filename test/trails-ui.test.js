@@ -48,7 +48,17 @@ const ID='osm:1417687', NAME='Gjendesheim\u00a0– Besseggen\u00a0– Memurubu';
   });
   await t('found by a part of its name, opened by a tap, Back returns to the search',async()=>{
     await ev(()=>openSearch('trail')); await p.fill('#sq','besseg'); await p.waitForFunction(()=>[...document.querySelectorAll('.k-row')].some(e=>/Besseggen/.test(e.innerText)));
+    /* Ivan does not want the mannequin on everything: the row shows the route's own line, west on the left */
+    const pic=await ev(()=>{const e=[...document.querySelectorAll('.k-row')].find(e=>/Besseggen/.test(e.innerText)),q=e.querySelector('.rt-shape path');return{img:e.querySelectorAll('img').length,d:q&&q.getAttribute('d')}});
+    is(pic.img,0,'a picture of a person'); const xy=pic.d.slice(1).split('L').map(s=>s.split(' ').map(Number)); ok(xy.length>10&&xy[0][0]>90&&xy[xy.length-1][0]<10,'Gjendesheim is the east end, Memurubu the west: '+pic.d);
+    is(await ev(()=>rtShape({id:'x',k:'hike',s:'<b>'}).includes('<b>')),false);
     await ev(()=>[...document.querySelectorAll('.k-row')].find(e=>/Besseggen/.test(e.innerText)).click()); await see('.rt-one .k-tile');
+    await p.waitForSelector('.ohm-mk.end'); await p.waitForTimeout(600);
+    const over=await ev(()=>{const m=document.getElementById('ohmap').getBoundingClientRect(),w=RT_CUR.r.pts.map(p=>MAPV.map.project([p.lon,p.lat])),L=[];w.forEach((b,i)=>{const a=w[i-1]||b;for(let k=0;k<=10;k++)L.push([a.x+(b.x-a.x)*k/10,a.y+(b.y-a.y)*k/10])});
+      return[...document.querySelectorAll('.ohm-mk.end b')].map(e=>{const r=e.getBoundingClientRect();return L.filter(q=>q[0]>r.left-m.left&&q[0]<r.right-m.left&&q[1]>r.top-m.top&&q[1]<r.bottom-m.top).length})});
+    is(over,[0,0],'Start and Finish cover the line');
+    const name=await ev(()=>{const ids=MAPV.map.getStyle().layers.filter(l=>l.type==='symbol').map(l=>l.id),m=document.getElementById('ohmap').getBoundingClientRect();return[...document.querySelectorAll('.ohm-mk.end b')].map(e=>{const r=e.getBoundingClientRect();return MAPV.map.queryRenderedFeatures([r.left-m.left+r.width/2,r.top-m.top+r.height/2],{layers:ids}).length})});
+    is(name,[0,0],'Start and Finish cover the name of a hut');
     await ev(()=>navBack()); await see('#sq'); is(await ev(()=>document.getElementById('sq').value),'besseg');
   });
   await t('three routes of one name are told apart by a place, and nobody reads a climb of 0 m',async()=>{

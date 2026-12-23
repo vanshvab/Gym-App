@@ -118,6 +118,17 @@ async function rtNear(btn){
 }
 function rtSet(at){RT_AT=at;RT_ROWS=null;RT_ERR=false;RT_N=RT_PAGE;viewRoutes.asked=false;render()}
 
+/* A route in the search: its own line, small, from the names file ("xxyy…", scripts/maps/build_routes.py), else its sport's icon. */
+function rtShape(o){
+  const s=/^(\d{4}){2,}$/.test(o.s||'')?'<svg viewBox="-8 -8 115 115" width="28" height="28"><path d="M'+o.s.match(/\d{4}/g).map(p=>+p.slice(0,2)+' '+ +p.slice(2)).join('L')+'"/></svg>':icon(smoIc(rtSport(o.k)),20);
+  return'<span class="k-ic rt-shape'+(o.k==='hike'?' hike':'')+'"'+sportAttr(rtSport(o.k))+' aria-hidden="true">'+s+'</span>';
+}
+/* Where the places are looked at from: the place on the map, else the city the person has set. Read on the phone, sent nowhere. */
+function rtFrom(){
+  if(RT_AT)return RT_AT;
+  const l=locPlace(), c=l&&l.city&&(LOC_CITIES||[]).find(x=>x[4]===l.country&&(x[1]===l.city||x[5]===l.city));
+  return c?{lat:c[2],lon:c[3]}:null;
+}
 /* the shared search: routes by name, and places to look around */
 searchDef('trail',{
   get placeholder(){return t('trails.find')}, label:()=>t('trails.find'), focus:true,
@@ -127,9 +138,9 @@ searchDef('trail',{
     const s=searchFold(String(q||'').trim()); if(s.length<2)return'';
     if(!mapNames.r&&!RT_ERR)return uiWaitIn(t('trails.wait'));
     const w=o=>((' '+o.key.replace(/[^\p{L}\p{N}]+/gu,' ')).indexOf(' '+s)>=0?3:0)+routeKnown(o)+(o.k===rtKind()?1:0);
-    const hit=routeSame((mapNames.r||[]).filter(o=>o.key.indexOf(s)>=0).sort((a,b)=>w(b)-w(a))).slice(0,20), town=LOC_CITIES?locFind(LOC_CITIES,q,'',3):[];
+    const hit=routeSame((mapNames.r||[]).filter(o=>o.key.indexOf(s)>=0).sort((a,b)=>w(b)-w(a))).slice(0,20), town=LOC_CITIES?locPlaces(LOC_CITIES,q,rtFrom(),'NO',3):[];
     const places=town.map(c=>uiRow({pic:uiPic('pin'),raw:true,label:'<span translate="no">'+esc(locRowName(c))+'</span>',sub:esc(locCountryName(c[4])),onclick:'rtTown('+(+c[0])+')',chev:true}));
-    const rows=hit.map(o=>uiRow({raw:true,cls:'rt-row',pic:sportPic(rtSport(o.k)),label:'<span translate="no">'+esc(rtTitle(o))+'</span>',sub:esc(rtLine(o)),onclick:"rtShow('"+rtId(o.id)+"','"+rtId(o.c)+"')",chev:true}));
+    const rows=hit.map(o=>uiRow({raw:true,cls:'rt-row',pic:rtShape(o),label:'<span translate="no">'+esc(rtTitle(o))+'</span>',sub:esc(rtLine(o)),onclick:"rtShow('"+rtId(o.id)+"','"+rtId(o.c)+"')",chev:true}));
     if(!rows.length&&!places.length)return'<p class="muted">'+esc(t(RT_ERR&&RT_ERR!=='none'?'trails.noNet':'trails.noFind'))+'</p>';
     const R=rows.length?uiList(rows,t('trails.routes')):'', L=places.length?uiList(places,t('trails.places')):'';
     return town.length&&[town[0][1],locRowName(town[0])].some(n=>searchFold(n)===s)?uiStack(L,R):uiStack(R,L);      // the name of a town: the town first

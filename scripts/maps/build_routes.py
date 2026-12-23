@@ -159,6 +159,13 @@ def heights(c, dem):
     return turn(h), turn(-h), round(h.max()), round(h.min()), [int(round(v)) for v in prof]
 
 
+def shape(c, n=24):
+    """the line as a small picture for the search's row: n points in a square of 0…99, north up, xxyyxxyy…"""
+    f = math.cos(math.radians(c[0][1])); q = even(c, length(c) * 1000 / (n - 1)); x, y = q[:, 0] * f, -q[:, 1]
+    k = 99 / (max(np.ptp(x), np.ptp(y)) or 1); x, y = (x - (x.min() + x.max()) / 2) * k + 49.5, (y - (y.min() + y.max()) / 2) * k + 49.5
+    return ''.join('%02d%02d' % (min(99, max(0, round(a))), min(99, max(0, round(b)))) for a, b in zip(x, y))
+
+
 def pack(c):
     """the line within 6 m, as whole steps of 0.00001°: [lat, lon, dlat, dlon, …]"""
     f = math.cos(math.radians(c[0][1])); l = shapely.LineString([(x * f, y) for x, y in c]).simplify(6 / 111200, preserve_topology=False)
@@ -324,7 +331,7 @@ def main(o):
             r = {k: v for k, v in r.items() if v is not None}
             box = np.array(line); on = {'%d_%d' % (math.floor(x), math.floor(y * 2)) for x, y in even(line, 400)}
             for c in on: cells.setdefault((src, c), []).append(r)
-            x, y = line[0]; names.append([r['id'], r['n'], r['k'], '%d_%d' % (math.floor(x), math.floor(y * 2)), r['km'], up, r['lvl'], (f[1] + 1) if f else 0, f[0] if f else '', r.get('easy', 0), round(x, 2), round(y, 2), down, r.get('at') or ''])
+            x, y = line[0]; names.append([r['id'], r['n'], r['k'], '%d_%d' % (math.floor(x), math.floor(y * 2)), r['km'], up, r['lvl'], (f[1] + 1) if f else 0, f[0] if f else '', r.get('easy', 0), round(x, 2), round(y, 2), down, r.get('at') or '', shape(line)])
             count[src + ': kept, ' + r['k']] += 1
         if o.lean:                                                             # a whole country: do not keep the terrain
             for t in list(dem.mem): pass
