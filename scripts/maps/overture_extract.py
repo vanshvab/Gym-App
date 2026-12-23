@@ -17,13 +17,14 @@ import pyarrow as pa, pyarrow.compute as pc, pyarrow.fs as fs, pyarrow.parquet a
 RELEASE = '2026-12-16.0'
 ROOT = 'overturemaps-us-west-2/release/%s/theme=%s/type=%s'
 TYPES = {  # type: (theme, columns)
-    'segment': ('transportation', ['id', 'names', 'subtype', 'class', 'subclass', 'road_surface', 'road_flags', 'connectors', 'routes', 'sources', 'geometry']),
+    'segment': ('transportation', ['id', 'names', 'subtype', 'class', 'subclass', 'road_surface', 'road_flags', 'connectors', 'routes', 'access_restrictions', 'sources', 'geometry']),
     'water': ('base', ['id', 'names', 'subtype', 'class', 'is_intermittent', 'sources', 'geometry']),
     'land': ('base', ['id', 'names', 'subtype', 'class', 'elevation', 'wikidata', 'sources', 'geometry']),
     'land_cover': ('base', ['id', 'subtype', 'cartography', 'geometry']),
     'land_use': ('base', ['id', 'names', 'subtype', 'class', 'sources', 'geometry']),
     'infrastructure': ('base', ['id', 'names', 'subtype', 'class', 'sources', 'geometry']),
     'division': ('divisions', ['id', 'names', 'subtype', 'class', 'population', 'cartography', 'sources', 'geometry']),
+    'division_area': ('divisions', ['id', 'names', 'subtype', 'class', 'is_land', 'region', 'sources', 'geometry']),   # a city's districts (build_explore.py)
     'place': ('places', ['id', 'names', 'basic_category', 'taxonomy', 'confidence', 'sources', 'geometry']),
 }
 
@@ -99,7 +100,7 @@ if __name__ == '__main__':
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('--bbox', required=True, help='west,south,east,north')
     a.add_argument('--out', required=True)
-    a.add_argument('--types', default=','.join(TYPES))
+    a.add_argument('--types', default=','.join(t for t in TYPES if t != 'division_area'))
     a.add_argument('--cache', default=None, help='where the index of the release is kept (default: --out)')
     a.add_argument('--ways', help='relations.jsonl (osm_relations.py): keep only the roads and paths its routes run along')
     o = a.parse_args()

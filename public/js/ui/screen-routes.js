@@ -93,7 +93,7 @@ function viewRoutes(){
       mapSlot({cls:'rt-map',label:t('trails.mapAll',{n:show.length}),over:over})+
       '<div class="k-stack"><div class="rt-h"><h3 class="endname">'+esc(head)+'</h3>'+uiInfo({label:t('trails.order'),onclick:'rtOrder()'})+
         '<button type="button" class="k-chip rt-f'+(filtered?' on':'')+'" aria-pressed="'+filtered+'" onclick="rtFilters()">'+esc(t('trails.filter'))+'</button></div>'+body+'</div>'+
-      uiList([kept?uiRow({pic:uiPic('heart'),raw:true,label:esc(t('trails.mine')),onclick:"go('trailsMine')",chev:true}):'',
+      uiList([exploredEntry(),kept?uiRow({pic:uiPic('heart'),raw:true,label:esc(t('trails.mine')),onclick:"go('trailsMine')",chev:true}):'',
         uiRow({pic:uiPic('folderPlus'),raw:true,label:esc(t('trails.add')),sub:esc(t('trails.addS')),onclick:'rtAdd()'})].filter(Boolean))})+'</div>');
 }
 function rtKindSet(k){RT_N=RT_PAGE;viewSet('routes.kind',k);render()}
@@ -321,7 +321,7 @@ function rtWatch(on){
 /* After every draw (app.js). */
 function routesAfterRender(now){
   rtWatch(now==='trailGo');
-  document.documentElement.classList.toggle('rt-on',now==='trailGo');
+  document.documentElement.classList.toggle('rt-on',now==='trailGo'||now==='exploredMap');
   mapAfterRender();
   if(now==='trailGo'&&RT_GO&&RT_GO.at)mapMe(RT_GO.at,!RT_GO.free&&!!RT_GO.st&&RT_GO.st.off<=2000);
   if(now==='routes'&&RT_AT&&RT_AT.me)mapMe(RT_AT);

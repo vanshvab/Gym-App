@@ -38,6 +38,7 @@ function mapLib(){
     const got=await Promise.all([import(MAP_JS),loadScript(MAP_PMJS,'pmtiles')]), G=got[0];
     G.setWorkerUrl(MAP_WORKER);
     G.addProtocol('ohm',async function(p,abort){
+      const g=/^ohm:\/\/fog\/(\d+)\/(\d+)\/(\d+)/.exec(p.url); if(g)return{data:await fogPicture(+g[1],+g[2],+g[3])};
       const m=/^ohm:\/\/(\w+)\/(\d+)\/(\d+)\/(\d+)/.exec(p.url), d=await mapTile(m[1],+m[2],+m[3],+m[4],abort&&abort.signal);
       return{data:d||(m[1]==='dem'?await mapFlat():new ArrayBuffer(0))};
     });
@@ -55,14 +56,37 @@ function mapFlat(){
   return mapFlat.p.then(b=>b.slice(0));
 }
 function mapFull(dark){
-  const s=mapStyle(dark,{base:'ohm://base/{z}/{x}/{y}',dem:'ohm://dem/{z}/{x}/{y}',world:'ohm://world/{z}/{x}/{y}'},{m:t('map.m')}), C=MAP_INK[dark?'dark':'light'];
+  const s=mapStyle(dark,{base:'ohm://base/{z}/{x}/{y}',dem:'ohm://dem/{z}/{x}/{y}',world:'ohm://world/{z}/{x}/{y}'},{m:t('map.m')},!!(MAPWANT&&MAPWANT.fog)), C=MAP_INK[dark?'dark':'light'];
   const edge=dark?'#FFFFFF':'#1A1A1D', hue=mapHue((MAPWANT&&MAPWANT.sport)||'hike'), on=['==',['get','on'],1], at=s.layers.findIndex(l=>l.type==='symbol');
   s.sources.rt={type:'geojson',data:mapLines(),promoteId:'id'};
   const line=(id,f,c,w,o)=>({id:id,type:'line',source:'rt',filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w,'line-opacity':o||1}});
   s.layers.splice(at<0?s.layers.length:at,0,
     line('rtE',['!',on],edge,mapW(8,4,15,8),.8),line('rt',['!',on],hue,mapW(8,2.6,15,5.5)),
     line('rtOnE',on,edge,mapW(8,6,15,10)),line('rtOn',on,hue,mapW(8,4,15,7)));
+  if(MAPWANT&&MAPWANT.fog)mapFogOn(s,dark,C);
   return s;
+}
+/* My map: the fog over everything but the big names, then what the person passed, each in its sport's colour, and the
+   summits, bright where they have been. w.fog {key, v, lines, lat}; w.lit [{s, c}]; w.tops [{n, h, lat, lon, on}] */
+const mapFogUrl=()=>'ohm://fog/{z}/{x}/{y}?'+FOG.rev;
+const mapLit=()=>({type:'FeatureCollection',features:((MAPWANT&&MAPWANT.lit)||[]).map(l=>({type:'Feature',properties:{s:l.s},geometry:{type:'LineString',coordinates:l.c}}))});
+const mapTops=()=>({type:'FeatureCollection',features:((MAPWANT&&MAPWANT.tops)||[]).map(p=>({type:'Feature',properties:{n:p.n,e:p.h,on:p.on?1:0},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))});
+function mapFogOn(s,dark,C){
+  fogSet(Object.assign({dark:dark},MAPWANT.fog));
+  s.sources.fog={type:'raster',tiles:[mapFogUrl()],tileSize:256,minzoom:4,maxzoom:16};
+  s.sources.lit={type:'geojson',data:mapLit()}; s.sources.tops={type:'geojson',data:mapTops()};
+  const hue=['match',['get','s'],'run',mapHue('run'),'bike',mapHue('bike'),mapHue('hike')], on=['==',['get','on'],1];
+  const lit=(id,c,w,o)=>({id:id,type:'line',source:'lit',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w,'line-opacity':o}});
+  const names=s.layers.find(l=>l.id==='alongT');                     // of the opened ground only, and whole: mapLineNames puts them
+  names.paint['text-color']=['match',['get','k'],'e',C.contT,'w',C.waterT,C.text];
+  s.layers=s.layers.filter(l=>['peak','alongT','waterT','fallT','minorT'].concat(FOG.open>1?[]:['hutT']).indexOf(l.id)<0);
+  s.layers.splice(s.layers.findIndex(l=>l.type==='symbol'),0,{id:'fog',type:'raster',source:'fog',paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},
+    lit('litE',dark?'#0B0B0D':'#FFFFFF',mapW(10,2.4,13,4.6,16,11),.75),lit('lit',hue,mapW(10,1.4,13,2.8,16,7),1),names);
+  const top=(id,f,p,z)=>({id:id,type:'symbol',source:'tops',filter:f,minzoom:z,layout:{'text-field':['format','\u25B2\n',{'font-scale':.8},['get','n'],{},'\n',{},['concat',['to-string',['get','e']],' '+t('map.m')],{'font-scale':.86}],
+    'text-font':['Onest SemiBold','sans-serif'],'text-size':14,'text-anchor':'top','text-offset':[0,-.5],'text-max-width':8,'text-line-height':1.15,'text-padding':6,'symbol-sort-key':['-',0,['get','e']]},paint:p});
+  const tri=(id,f,c,z,o)=>({id:id,type:'symbol',source:'tops',filter:f,maxzoom:z,layout:{'text-field':'\u25B2','text-font':['Onest SemiBold','sans-serif'],'text-size':['interpolate',['linear'],['zoom'],8,8,11,12],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':c,'text-opacity':o,'text-halo-color':C.halo,'text-halo-width':1}});
+  s.layers.push(tri('triOff',['!',on],C.sub,10.5,.45),top('topOff',['!',on],{'text-color':C.sub,'text-opacity':.6},10.5),top('topOn',on,{'text-color':C.peak,'text-halo-color':C.halo,'text-halo-width':1.8},7));
+  s.layers.forEach(function(l){if(l.id==='placeT'||l.id==='hutT'||l.id==='townT')l.paint['text-opacity']=.8});
 }
 function mapLines(){
   const w=MAPWANT||{};
@@ -96,7 +120,7 @@ function mapSeen(el){const p=document.getElementById('rtpanel');return p?Math.mi
 /* Only names that stand whole: each name layer is kept to the part of the ground that leaves its names room to the edge
    and to the buttons in the corners. Asked again whenever the map comes to rest. */
 function mapNamesIn(){
-  const v=MAPV; if(!v||!v.map.style||!v.map.getLayer('peak'))return;
+  const v=MAPV; if(!v||!v.map.style||!v.map.getLayer('placeT'))return;
   const w=v.el.offsetWidth,h=mapSeen(v.el); if(!w||!h)return;
   const slot=v.el.closest('[data-ohm]'), tl=!!(slot&&slot.querySelector('.ohm-tl')), tr=!!(slot&&slot.querySelector('.ohm-tr'));
   Object.keys(MAP_NAMES).forEach(function(id){
@@ -113,7 +137,7 @@ function mapNamesIn(){
 function mapLineNames(){
   const v=MAPV; if(!v||!v.dirty||!v.map.getSource('ln')||!v.map.getLayer('contour100'))return;
   v.dirty=false;
-  const m=v.map,w=v.el.offsetWidth,h=mapSeen(v.el),z=m.getZoom(),put=[],out=[], P=18, slot=v.el.closest('[data-ohm]'), top=slot&&slot.querySelector('.ohm-tl')?98:P, box=[[P,top],[w-P,h-P-24]];
+  const fog=!!(MAPWANT&&MAPWANT.fog), m=v.map,w=v.el.offsetWidth,h=mapSeen(v.el),z=m.getZoom(),put=[],out=[], P=18, slot=v.el.closest('[data-ohm]'), top=slot&&slot.querySelector('.ohm-tl')?98:P, box=[[P,top],[w-P,h-P-24]];
   if(z>=12.5&&w>90&&h>90)m.queryRenderedFeatures(box,{layers:(z>=13?['contour100']:[]).concat(['big','mid','small','track','path'])}).forEach(function(f){
     const e=f.layer.id==='contour100', n=e?String(f.properties.e):f.properties.n; if(!n||out.length>=24)return;
     const L=n.length*(e?7:6.6)+10, far=e?170:260, g=f.geometry;
@@ -124,7 +148,7 @@ function mapLineNames(){
         let run=0; for(let k=i+1;k<=j;k++)run+=Math.hypot(q[k].x-q[k-1].x,q[k].y-q[k-1].y);
         /* the piece from a, L long, towards b: straight, and inside */
         const d=Math.hypot(b.x-a.x,b.y-a.y), c={x:a.x+(b.x-a.x)/d*L,y:a.y+(b.y-a.y)/d*L}, x=(a.x+c.x)/2, y=(a.y+c.y)/2, inside=s=>s.x>=P&&s.x<=w-P&&s.y>=top&&s.y<=h-P-24;
-        if(run<d*1.03&&inside(a)&&inside(c)&&!put.some(o=>Math.hypot(o.x-x,o.y-y)<(o.n===n?far:46))&&!m.queryRenderedFeatures([[x-9,y-9],[x+9,y+9]],{layers:['rtOn']}).length){   // never on the route itself
+        if(run<d*1.03&&inside(a)&&inside(c)&&!put.some(o=>Math.hypot(o.x-x,o.y-y)<(o.n===n?far:46))&&(!fog||(at=>fogClear(at.lat,at.lng,z,L/2))(m.unproject([x,y])))&&!m.queryRenderedFeatures([[x-9,y-9],[x+9,y+9]],{layers:['rtOn']}).length){   // never on the route itself
           
           let r=Math.atan2(c.y-a.y,c.x-a.x)*180/Math.PI; if(r>90)r-=180; if(r<-90)r+=180;
           put.push({x:x,y:y,n:n}); out.push({type:'Feature',properties:{n:n,a:r,k:e?'e':'r'},geometry:{type:'Point',coordinates:m.unproject([x,y]).toArray()}});
@@ -133,6 +157,15 @@ function mapLineNames(){
       }
     });
   });
+  if(fog&&z>=10.5){          // lakes, parks and quarters, which the map itself would draw cut by the fog
+    const had={};
+    m.querySourceFeatures('base',{sourceLayer:'name'}).forEach(function(f){
+      const n=f.properties.n, k=f.properties.k; if(!n||had[n]||['water','park','place'].indexOf(k)<0||(k==='place'&&(+f.properties.r||0)<30000000)||out.length>=36)return;
+      const c=f.geometry.coordinates, q=m.project(c), L=n.length*6.6;
+      if(q.x<L/2+P||q.x>w-L/2-P||q.y<P||q.y>h-P-24||put.some(o=>Math.abs(o.x-q.x)<L/2+50&&Math.abs(o.y-q.y)<26)||!fogClear(c[1],c[0],z,L/2))return;
+      had[n]=1; put.push({x:q.x,y:q.y,n:n}); out.push({type:'Feature',properties:{n:n,a:0,k:k==='water'?'w':'p'},geometry:f.geometry});
+    });
+  }
   m.getSource('ln').setData({type:'FeatureCollection',features:out});
 }
 /* The line alone on plain ground, where the real map cannot be. */
@@ -166,14 +199,14 @@ async function mapShow(slot){
   const el=document.createElement('div'); el.className='ohm-el'; now.querySelector('#ohmap').replaceChildren(el);
   const dark=mapDark(), map=new G.Map({container:el,style:mapFull(dark),center:[10,61.5],zoom:6,minZoom:4,maxZoom:17,attributionControl:false,fadeDuration:mapShow.still?0:200,pitchWithRotate:false,dragRotate:false});
   map.touchZoomRotate.disableRotation(); map.touchPitch.disable();
-  MAPV={G:G,map:map,el:el,dark:dark,ends:[],own:{},me:null,key:null,sport:(MAPWANT||{}).sport};
+  MAPV={G:G,map:map,el:el,dark:dark,ends:[],own:{},me:null,key:null,sport:mapFace()};
   map.on('click',function(e){
     const w=MAPWANT; if(!w||!w.tap||!map.getLayer('rt'))return;
     const f=map.queryRenderedFeatures([[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]],{layers:['rt','rtOn']})[0];
     if(f)w.tap(f.properties.id);
   });
   map.on('dragstart',function(){if(MAPWANT&&MAPWANT.drag)MAPWANT.drag()});
-  const rest=()=>{if(MAPV){MAPV.dirty=true;mapNamesIn()}}; map.on('moveend',rest); map.on('resize',rest); map.on('idle',mapLineNames);
+  const rest=()=>{if(MAPV){MAPV.dirty=true;mapNamesIn();if(MAPWANT&&MAPWANT.fog)exRest(MAPV.map)}}; map.on('moveend',rest); map.on('resize',rest); map.on('idle',mapLineNames);
   map.on('style.load',function(){if(MAPV)MAPV.own={};rest()});
   map.on('error',function(){});
   map.on('idle',function(){MAPV&&(MAPV.idle=(MAPV.idle||0)+1)});
@@ -181,12 +214,20 @@ async function mapShow(slot){
   if(!ix)mapPlain(now);
   mapUpdate();
 }
+/* What the style itself is made for: the sport's colour, and whether there is fog. */
+const mapFace=()=>((MAPWANT||{}).sport||'')+((MAPWANT||{}).fog?'/fog':'');
 function mapUpdate(){
   const v=MAPV,w=MAPWANT; if(!v||!w)return;
   const slot=document.querySelector('[data-ohm]'), dark=mapDark();
   if(slot&&MAPDEAD!=='net')mapSay(slot,'');
-  if(dark!==v.dark||w.sport!==v.sport){v.dark=dark;v.sport=w.sport;v.map.setStyle(mapFull(dark),{diff:false})}
-  else{const s=v.map.getSource('rt');if(s)s.setData(mapLines())}
+  if(dark!==v.dark||mapFace()!==v.sport){v.dark=dark;v.sport=mapFace();v.map.setStyle(mapFull(dark),{diff:false})}
+  else{
+    const s=v.map.getSource('rt');if(s)s.setData(mapLines());
+    if(w.fog&&v.map.getSource('lit')){
+      const was=FOG&&FOG.rev; fogSet(Object.assign({dark:dark},w.fog));
+      if(FOG.rev!==was){v.map.getSource('fog').setTiles([mapFogUrl()]);v.map.getSource('lit').setData(mapLit());v.map.getSource('tops').setData(mapTops())}
+    }
+  }
   if(v.key!==w.key){v.key=w.key;mapLook(false)}
   ['dragPan','scrollZoom','touchZoomRotate','doubleClickZoom'].forEach(k=>v.map[k][w.still?'disable':'enable']());
   if(!w.still)v.map.touchZoomRotate.disableRotation();

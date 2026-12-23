@@ -1,6 +1,9 @@
+My map (23 Dec, `pr/explored-map-1223`): spec section 11. Off: `EXPLORED_ON`, `EXPLORED_KEEP`. Open for Ivan: the look of the fog,
+whether tracks may be kept on the phone (privacy text), which places come next. `explore/*.json` has to go to the bucket.
+
 # Endurance — handoff (22 Dec 2026, the real map of Routes)
 
-Plan and state: `docs/team/specs/run-hike-routes.md`, sections 10 and 11. Built behind `ROUTES_ON=false`
+Plan and state: `docs/team/specs/run-hike-routes.md`, sections 10 and 12. Built behind `ROUTES_ON=false`
 (`ui/screen-routes.js`): map and list by sport, near me, filters, search, a route's page, own GPX, photos of one's own,
 offline, following. Tests: `trails`, `map-file`, `trails-ui`.
 

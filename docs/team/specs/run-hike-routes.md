@@ -227,7 +227,25 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 3. Take the `#` off both `r2_buckets` blocks in `wrangler.toml`, deploy, open `/api/map/index.json`.
 4. After Ivan's yes: `ROUTES_ON=true` in `ui/screen-routes.js`, and the privacy text (position on a tap, kept routes) first.
 
-## 11. Specified, not built
+## 11. My map: the fog (23 Dec), built and switched off
+
+Ivan, 23 Dec: the map is under fog, and the streets, towns and mountains come out of it where one has run, ridden or walked,
+with the share of the city passed. `EXPLORED_ON=false` (`ui/screen-explored.js`), three looks (`EXPLORED_FOG` 1 clouds, 2 flat
+darkness, 3 lantern) until he chooses.
+
+- **The share** is the length of street passed over the length of all public streets inside the districts (S330); in the mountains
+  marked trails and summits (S331). `explore/<id>.json` per place, `scripts/maps/build_explore.py`: Oslo 436 KB (141 KB gzipped,
+  1 241 km), Jotunheimen 63 KB (24 KB). `index.json` lists them under `explore`. Paths in parks are not counted.
+- **Speed.** A track is counted once; the result is kept as piece numbers. 2 065 tracks, 3.5 million points: 9 s the first time,
+  the screen alive meanwhile, then half a second when one is added (desktop browser). A fog tile takes 40 to 110 ms there.
+- **Places need tracks, and the app keeps none.** FIT, TCX and GPX import used the positions for nothing or for the distance and
+  dropped them; Garmin's push is stripped of them in the Worker; following a route keeps them in memory. So `EXPLORED_KEEP=false`
+  (`data/map-store.js`): on, an imported file leaves a thinned track (S332) in IndexedDB, about 60 bytes a kilometre.
+  Not in the state, so no sync, export, friends or AI. Goes with the workout deleted or the import undone, with "Delete the
+  tracks" on the screen, and with "Clear everything". Files imported before have to be picked again.
+- **Before it is switched on:** Ivan's yes and the privacy text, because the policy promises "never a history of places".
+
+## 12. Specified, not built
 
 - **Weather.** MET Norway Locationforecast 2.0 (CC BY 4.0; api.met.no was closed to this machine, so its terms are to be
   opened first). Through our Worker only: `GET /api/map-weather?lat=&lon=` of the route's start rounded to 2 decimals, never

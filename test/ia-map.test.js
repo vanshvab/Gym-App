@@ -72,6 +72,7 @@ const SCREEN_OF={
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   /* routes on the real map (ui/screen-routes.js); off until Ivan's word */
   'route one':'trail','route follow':'trailGo','routes mine':'trailsMine','map credits':'mapBy',
+  'my map city':'explored','my map hills':'explored','my map full':'exploredMap','sheet:my map counted':'explored','sheet:my map delete':'explored',
   'sheet:route worked out':'trail','sheet:routes filter':'routes','sheet:routes order':'routes',
   /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
   compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',

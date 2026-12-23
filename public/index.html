@@ -5532,6 +5532,19 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rt-say{font-size:var(--fs-lg);font-weight:600}
 .rt-off{display:flex;align-items:center;gap:var(--sp-3);color:var(--warn)}
 .rt-off span{color:var(--fg-2)}.rt-off b{display:block;font-size:var(--fs-xl);color:var(--fg)}
+/* My map (ui/screen-explored.js): the map from edge to edge, one big figure, a thin bar per district */
+/* as tall as leaves the figure, the sports and the next heading above the tab bar */
+.ex-map{height:clamp(240px,calc(100vh - 480px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),460px);margin-inline:calc(-1*var(--sp-4));border-radius:0}
+.ex-big{display:flex;align-items:center;gap:var(--sp-4)}
+.ex-big b{font-size:56px;line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.ex-big div{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-md);font-weight:600}
+.ex-big .dim{font-weight:500}
+.ex-note{margin:0}
+.ex-row{display:grid;grid-template-columns:1fr auto;gap:6px var(--sp-3);align-items:baseline;font-size:var(--fs-md)}
+.ex-row span{font-weight:600;min-width:0}.ex-row b{font-weight:600;font-variant-numeric:tabular-nums}
+.ex-row i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--tile);overflow:hidden}
+.ex-row u{display:block;height:100%;border-radius:3px;background:var(--fg)}
+.ex-panel .ex-big{justify-content:center}
 html.rt-on :is(#tabbar,.appbar){display:none!important}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
@@ -6344,6 +6357,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/dist.js"></script>
 <script src="js/data/strings/draft.js"></script>
 <script src="js/data/strings/exd-names.js"></script>
+<script src="js/data/strings/explored.js"></script>
 <script src="js/data/strings/exvid.js"></script>
 <script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
@@ -6450,6 +6464,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/geo.js"></script>
 <script src="js/domain/summits.js"></script>
 <script src="js/domain/routes.js"></script>
+<script src="js/domain/explored.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/act-merge.js"></script>
 <script src="js/domain/endur-stats.js"></script>
@@ -6549,6 +6564,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/route-map.js"></script>
 <script src="js/ui/map-style.js"></script>
 <script src="js/ui/map-view.js"></script>
+<script src="js/ui/map-fog.js"></script>
 <script src="js/data/body-plate.js"></script>
 <script src="js/ui/body-plate.js"></script>
 <script src="js/ui/body.js"></script>
@@ -6619,6 +6635,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-gyms.js"></script>
 <script src="js/ui/screen-routes.js"></script>
+<script src="js/ui/screen-explored.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/garmin-send.js"></script>
 <script src="js/ui/garmin-ex.js"></script>

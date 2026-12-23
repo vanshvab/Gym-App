@@ -206,12 +206,15 @@ endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
 endurance   public/js/domain/summits.js
 endurance   public/js/domain/routes.js
+endurance   public/js/domain/explored.js
 endurance   public/js/ui/route-map.js
 endurance   public/js/ui/map-*.js
 endurance   public/js/ui/screen-routes.js
+endurance   public/js/ui/screen-explored.js
 endurance   public/js/data/map-store.js
 endurance   public/js/data/strings/map.js
 endurance   public/js/data/strings/trails.js
+endurance   public/js/data/strings/explored.js
 endurance   public/js/vendor/maplibre-6.23.1/**
 endurance   public/js/vendor/pmtiles-4.5.0.js
 endurance   worker/map.js

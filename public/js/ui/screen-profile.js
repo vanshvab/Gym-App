@@ -593,7 +593,7 @@ function doImport(inp){
    device has been told a lie by the button. */
 function wipe(){
   confirmSheet('Очистити все?','Буде стерто всі тренування, їжу, налаштування й усі записи про цикл і самопочуття. Дію не відмінити.','Стерти все',function(){
-    ST=blank();save();wipePrivate();VW=null;MB=null;NAV=[];TAB='train';applyTheme();render();
+    ST=blank();save();wipePrivate();trackWipe(true).catch(()=>{});VW=null;MB=null;NAV=[];TAB='train';applyTheme();render();
   });
 }
 

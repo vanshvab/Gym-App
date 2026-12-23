@@ -138,11 +138,13 @@ const FIT_RIDE={
   34:{5:1},                                             // activity: local_timestamp
   18:{2:1,5:1,6:1,7:1,8:1,9:1,11:1,16:1,17:1,18:1,20:1,22:1,34:1,44:1},   // session
   19:{2:1,7:1,8:1,9:1,15:1,17:1,19:1,21:1},             // lap
-  20:{2:1,3:1,4:1,5:1,7:1,78:1}                         // record
+  20:{0:1,1:1,2:1,3:1,4:1,5:1,7:1,78:1}                         // record
 };
 /* FIT manufacturer number -> the name people know; another maker: no name. @source S273 */
 const FIT_MAKER={1:'Garmin',23:'Suunto',32:'Wahoo',69:'Stages',70:'Sigma',89:'Tacx',107:'Magene',115:'iGPSPORT',123:'Polar',
   258:'Lezyne',260:'Zwift',265:'Strava',267:'Bryton',289:'Hammerhead',294:'COROS'};
+/* A position in FIT is a share of half a turn in 2^31 steps. @source S273 */
+const fitDeg=x=>x==null?null:x*180/2147483648;
 /* Below this a FIT time counts from when the device was switched on, not from a date. @source S273 */
 const FIT_SYSTEM_TIME=0x10000000;
 /* -> null (not FIT) | {fmt, kind, dev, off, legs:[{key, start, timer, ...}], cut}
@@ -154,7 +156,7 @@ function fitActivity(u8){
   const div=(x,k)=>x==null?null:x/k;
   const w=fitWalk(u8,FIT_RIDE,(g,m)=>{
     if(g===20){
-      if(m[253]!=null)recs.push({t:m[253],hr:m[3],cad:m[4],km:div(m[5],100000),pw:m[7],alt:m[78]!=null?m[78]/5-500:(m[2]!=null?m[2]/5-500:null)});
+      if(m[253]!=null)recs.push({t:m[253],lat:fitDeg(m[0]),lon:fitDeg(m[1]),hr:m[3],cad:m[4],km:div(m[5],100000),pw:m[7],alt:m[78]!=null?m[78]/5-500:(m[2]!=null?m[2]/5-500:null)});
     }else if(g===19)laps.push({at:m[2],s:div(m[8]!=null?m[8]:m[7],1000),km:div(m[9],100000),hr:m[15],cad:m[17],pw:m[19],up:m[21]});
     else if(g===18)ses.push(m);
     else if(g===12){if(!sport)sport=m}

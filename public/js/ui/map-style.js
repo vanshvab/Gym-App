@@ -19,8 +19,10 @@ const MAP_INK={
 /* A width that grows with the zoom: mapW(11,.6,16,3). */
 const mapW=(...a)=>['interpolate',['exponential',1.5],['zoom'],...a];
 /* tiles: {base, dem, world} addresses with {z}/{x}/{y}; words: {m} the unit after a height. */
-function mapStyle(dark,tiles,words){
-  const C=MAP_INK[dark?'dark':'light'], is=(k,v)=>['==',['get',k],v], any=(k,...v)=>['in',['get',k],['literal',v]];
+/* Out of the fog the dark map is a step brighter, or the opened ground would be as dark as the fog. */
+const MAP_LIFT={land:'#2C2F35',forest:'#2C4739',grass:'#3A4839',rock:'#474851',urban:'#3A3C43',snow:'#5C6472',green:'#33503B',big:'#A3A3AE',mid:'#8E8E99',small:'#74747F',edge:'#17181C',path:'#F4F0E6',track:'#CFC7B8',water:'#2360A0',shore:'#3B82C4'};
+function mapStyle(dark,tiles,words,lift){
+  const C=dark&&lift?Object.assign({},MAP_INK.dark,MAP_LIFT):MAP_INK[dark?'dark':'light'], is=(k,v)=>['==',['get',k],v], any=(k,...v)=>['in',['get',k],['literal',v]];
   const bold=['Onest SemiBold','sans-serif'], plain=['Onest Medium','sans-serif'], m=' '+((words&&words.m)||'m');
   const fill=(id,layer,color,filter,op)=>Object.assign({id:id,type:'fill',source:'base','source-layer':layer,paint:{'fill-color':color,'fill-antialias':false,'fill-opacity':op==null?1:op}},filter?{filter:filter}:{});
   const line=(id,layer,filter,color,width,more)=>Object.assign({id:id,type:'line',source:'base','source-layer':layer,filter:filter,

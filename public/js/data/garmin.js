@@ -162,6 +162,7 @@ function garminUndo(b,out){
     if(o){x.imp=o.id;(o.acts=o.acts||[]).push(x.id);return true}
     /* a deletion, written down so the next sync does not join it back (audit G1);
        not ST.extGone, which would stop the same archive being imported again */
+    if(x.ext)trackDel(x.ext);            // and where it went (data/map-store.js)
     dropRec('act',x.id); out.acts=(out.acts||0)+1; return false;
   });
   const daily=ST.daily||{};
@@ -178,6 +179,7 @@ function garminUndo(b,out){
   (b.filled||[]).forEach(f=>{
     const x=(ST.activities||[]).find(a=>a.id===f.id); if(!x)return;
     f.keys.forEach(k=>{x[k]=null});
+    if(f.src)trackDel(f.src.ext);
     if(f.src)x.srcs=(x.srcs||[]).filter(s=>s&&s.ext!==f.src);
   });
   ((b.was||{}).daily||[]).forEach(o=>{

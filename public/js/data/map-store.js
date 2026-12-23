@@ -137,3 +137,47 @@ async function mapDrop(id){
   await mapKvDel('off/'+id);
 }
 const mapSaved=async()=>(await mapKeys()).filter(k=>String(k).indexOf('off/')===0).map(k=>String(k).slice(4));
+
+/* ---------- where the person was ----------
+   One record per activity with a track: {id, k: run|bike|hike, at, p: [lat, lon, dlat, dlon …] in 1e-5°}. On this phone
+   only: it is no part of the state, so the sync, the export, the friends and the AI never see it. Per owner, as the photos are.
+
+   Off: keeping places is Ivan's decision and needs the privacy text first (docs/team/specs/run-hike-routes.md, section 11).
+   With EXPLORED_KEEP on, an imported FIT, TCX or GPX file leaves its thinned track here (data/import-rides.js). */
+const EXPLORED_KEEP=false;
+const trackKey=id=>'trk/'+(photoOwner()?'@'+photoOwner()+'/':'')+id;
+const trackPut=row=>mapKvPut(trackKey(row.id),row);
+const trackDel=id=>mapKvDel(trackKey(id));
+async function trackIds(){const o=photoOwner(),pre=trackKey('');if(o)await trackMove('',o);return(await mapKeys()).map(String).filter(k=>k.indexOf(pre)===0&&(pre!=='trk/'||k[4]!=='@')).map(k=>k.slice(pre.length))}
+/* How much is kept: {n, bytes}, a number of a track being two bytes, about what the phone's store takes. */
+async function trackSize(){let n=0,b=0;for(const id of await trackIds()){const r=await mapKv(trackKey(id));if(r){n++;b+=r.p.length*2}}return{n:n,bytes:b}}
+/* Tracks go the way of the photos: nobody's join the first account signed into, a deleted account's stay on the phone as
+   nobody's, where they are seen and can be deleted. */
+async function trackMove(from,to){
+  const pre='trk/'+(from?'@'+from+'/':''), next='trk/'+(to?'@'+to+'/':'');
+  for(const k of (await mapKeys()).map(String).filter(k=>k.indexOf(pre)===0&&(from||k[4]!=='@'))){
+    const r=await mapKv(k); if(r)await mapKvPut(next+k.slice(pre.length),r); await mapKvDel(k);
+  }
+  const old='exp/'+(from?'@'+from+'/':'');       // what was worked out for the one who had them
+  for(const k of (await mapKeys()).map(String))if(k.indexOf(old)===0&&(from||k[4]!=='@'))await mapKvDel(k);
+}
+/* All of them, and what was worked out from them. everyone: every owner's on this phone ("Clear everything"). */
+async function trackWipe(everyone){
+  const pre=everyone?['trk/','exp/']:[trackKey(''),exploredKey('')], keys=(await mapKeys()).map(String).filter(k=>pre.some(x=>k.indexOf(x)===0&&(everyone||k[x.length]!=='@')));
+  await mapTx('kv','readwrite',s=>{keys.forEach(k=>s.delete(k))});
+}
+/* A workout somebody deleted takes its track with it (ST.extGone, domain/activities.js). */
+async function trackSweep(gone){const g={};(gone||[]).forEach(x=>{g[x]=1});for(const id of await trackIds())if(g[id])await trackDel(id)}
+/* What the tracks passed in one place (domain/explored.js), kept on the phone, so only a track not yet counted is read. */
+const exploredKey=id=>'exp/'+(photoOwner()?'@'+photoOwner()+'/':'')+id;
+async function exploredCount(P,v){
+  const key=exploredKey(P.id), ids=await trackIds(), here={}; ids.forEach(id=>{here[id]=1});
+  let K=await mapKv(key), n=0;
+  if(!K||K.v!==v||K.n!==P.n||Object.keys(K.ids).some(id=>!here[id])){K=exploreNew(P,v);n=1}       // another file, or a track was removed: from the start
+  for(const id of ids)if(K.ids[id]===undefined){
+    const r=await mapKv(trackKey(id)); if(r)exploreAdd(K,P,r,routeUnpack({p:r.p},'',true)||[]);
+    if(++n%8===0)await new Promise(ok=>setTimeout(ok));        // the screen stays alive meanwhile
+  }
+  if(n)await mapKvPut(key,K).catch(()=>{});
+  return K;
+}

@@ -117,21 +117,29 @@ function rideRecord(o,l,maxOf){
   return{rec:r};
 }
 
+/* Where a workout went, for My map (domain/explored.js): beside the record, never in it, because a record is synced, exported
+   and read by the AI. Written only where the caller keeps tracks (EXPLORED_KEEP, data/map-store.js). An indoor or virtual
+   ride has no place, though its file may name one. A walk and a ski tour count as a hike. */
+const RIDE_TRACK={run:'run',bike:'bike',hike:'hike',walk:'hike',ski:'hike'};
+function rideTrack(out,rec,recs){
+  const k=RIDE_TRACK[rec.type]; if(!k||/virtual|indoor/.test(rec.gtype||'')||out[rec.ext])return;
+  const p=exploreKeep(recs||[]); if(p)out[rec.ext]={id:rec.ext,k:k,at:rec.date,p:p};
+}
 /* ---------- what was picked, as one parcel ----------
    files: [{name, o}] where o is what a reader returned, or null when the file
    could not be read. no: why files or legs were left out, counted. */
-function rideParcel(files,maxOf){
-  const acts=[], no={unread:0,other:0,skip:0,date:0,short:0};
+function rideParcel(files,maxOf,keep){
+  const tracks={}, acts=[], no={unread:0,other:0,skip:0,date:0,short:0};
   const rich={fit:0,tcx:1,gpx:2};
   files.slice().sort((a,b)=>(a.o?rich[a.o.fmt]:9)-(b.o?rich[b.o.fmt]:9)).forEach(f=>{
     if(!f.o){no.unread++;return}
     if(f.o.kind!=null&&f.o.kind!==FIT_ACTIVITY){no.other++;return}                    // a course, a planned workout, settings
     if(!f.o.legs.length){no.unread++;return}
-    f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);if(x.rec)acts.push(x.rec);else no[x.why]++});
+    f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);if(x.rec){acts.push(x.rec);if(keep)rideTrack(tracks,x.rec,l.recs)}else no[x.why]++});
   });
   acts.sort((x,y)=>(x.date+x.t)<(y.date+y.t)?1:-1);
   const byType={}; acts.forEach(a=>byType[a.type]=(byType[a.type]||0)+1);
-  return{acts:acts,no:no,from:acts.length?acts[acts.length-1].date:null,to:acts.length?acts[0].date:null,
+  return{acts:acts,tracks:tracks,no:no,from:acts.length?acts[acts.length-1].date:null,to:acts.length?acts[0].date:null,
     n:{acts:acts.length,files:files.length,byType:byType,strength:byType.strength||0}};
 }
 /* ---------- what writing it would do ----------

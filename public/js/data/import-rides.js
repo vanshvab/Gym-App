@@ -19,7 +19,7 @@ const rideMax=(date,type)=>hrOn(date,actmGroup({type:type})).max;
 /* The bytes or the text of one file -> an entry the importer lists. The
    trace is dropped at once: hundreds of files must not stand in memory. */
 function rideFile(name,o){
-  const p=rideParcel([{name:name,o:o}],rideMax);
+  const p=rideParcel([{name:name,o:o}],rideMax,EXPLORED_KEEP);
   return{name:name,text:'',tbl:null,status:'ready',err:null,app:(o&&o.dev)||RIDE_APP,kind:'rides',conf:1,
     adapter:{id:'ride-file',app:'',kind:'rides',level:'verified'},parcel:p,map:null,learn:null};
 }
@@ -40,26 +40,33 @@ function rideFromText(name,text){
 function rideGather(files){
   const mine=files.filter(f=>f.kind==='rides'&&f.parcel), rest=files.filter(f=>mine.indexOf(f)<0);
   if(mine.length<2)return files;
-  const acts=[], no={}, byType={}, apps={};
+  const acts=[], no={}, byType={}, apps={}, tracks={};
   mine.forEach(f=>{
-    acts.push(...f.parcel.acts); apps[f.app]=1;
+    acts.push(...f.parcel.acts); apps[f.app]=1; Object.assign(tracks,f.parcel.tracks);
     Object.keys(f.parcel.no).forEach(k=>{no[k]=(no[k]||0)+f.parcel.no[k]});
     Object.keys(f.parcel.n.byType).forEach(k=>{byType[k]=(byType[k]||0)+f.parcel.n.byType[k]});
   });
   const size=a=>Object.keys(a).length+(a.laps||[]).length;
   acts.sort((x,y)=>size(y)-size(x));
   const dates=acts.map(a=>a.date).sort(), one=Object.keys(apps);
-  const p={acts:acts,no:no,from:dates[0]||null,to:dates[dates.length-1]||null,n:{acts:acts.length,files:mine.length,byType:byType,strength:byType.strength||0}};
+  const p={acts:acts,tracks:tracks,no:no,from:dates[0]||null,to:dates[dates.length-1]||null,n:{acts:acts.length,files:mine.length,byType:byType,strength:byType.strength||0}};
   return rest.concat([Object.assign({},mine[0],{name:t('imp.ridesFiles',{n:mine.length}),app:one.length===1?one[0]:RIDE_APP,parcel:p})]);
 }
 
+/* The tracks of what is written, and of what the app already had: a file picked again gives its place too. */
+function rideTracks(all,g){
+  const want={}; g.acts.forEach(a=>{want[a.ext]=1}); g.fill.forEach(f=>{want[f.src.ext]=1}); g.claim.acts.forEach(x=>{want[x]=1});
+  return Object.keys(all).filter(x=>want[x]).map(x=>all[x]);
+}
 function ridePlanFile(f,choices){
   const g=ridePlan(garminView(),f.parcel,{maybe:choices['rides:maybe'],sport:choices['rides:sport']});
-  return{name:f.name,app:f.app,kind:'rides',acts:g.acts,fill:g.fill,claim:g.claim,maybe:g.maybe,partial:[],n:g.n};
+  return{name:f.name,app:f.app,kind:'rides',acts:g.acts,fill:g.fill,claim:g.claim,maybe:g.maybe,partial:[],n:g.n,tracks:rideTracks(f.parcel.tracks||{},g)};
 }
 /* Undone by garminUndo (data/garmin.js), which reads the same three lists:
    acts, claim, filled. */
 function rideWrite(pf,batch){
+  /* the phone's own store, not the state: once the whole import stands, and only for a workout it left there */
+  if(EXPLORED_KEEP)setTimeout(()=>{const on={};acts().forEach(a=>actExts(a).forEach(x=>{on[x]=1}));(pf.tracks||[]).forEach(r=>{if(on[r.id])trackPut(r).catch(()=>{})})});
   batch.acts=batch.acts||[]; batch.claim={acts:pf.claim.acts.slice(),days:[]};
   bulkWrite(()=>{
     pf.acts.forEach(a=>{
