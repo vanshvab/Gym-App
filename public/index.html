@@ -2068,7 +2068,7 @@ body.search-open nav.tabbar{display:none}
 .mehead{display:flex;align-items:center;gap:16px;margin-top:6px}
 .meava,.idav{position:relative}
 .meava.hasimg,.idav.hasimg{background:var(--ctl);overflow:visible}
-/* An avatar with no photo: a person's outline on one of eight gradients in one muted family, the same one for
+/* Under a photo on its way or an animal not loaded: a person's outline on one of eight gradients in one muted family, the same one for
    the same person (data/avatars.js avaTint). A soft light from the
    top left and a hairline keep it a designed tile on any page, light or dark. */
 :is(.fava,.meava,.idav):is(.ag0,.ag1,.ag2,.ag3,.ag4,.ag5,.ag6,.ag7){--ag:#92703C,#2E4A6B;overflow:hidden;color:#fff;
@@ -2471,9 +2471,28 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .frt b{font-size:var(--fs-md);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .frhead .frt b{font-size:var(--fs-lg)}
 .frt span{font-size:var(--fs-sm);color:var(--fg-2)}
-.frfaces{display:flex;align-items:center;flex:none;padding-left:var(--sp-2)}
-.frfaces .fava{width:32px;height:32px;margin-left:calc(-1 * var(--sp-2));box-shadow:0 0 0 2px var(--tile)}
-.frmore{margin-left:var(--sp-2);font-size:var(--fs-sm);font-weight:600;color:var(--friends)}
+.frsec{--fr-edge:18px;display:flex;flex-direction:column;gap:var(--sp-3)}
+.frstrip{display:flex;gap:var(--sp-3);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;
+  margin-inline:calc(-1 * var(--fr-edge));padding-inline:var(--fr-edge);scroll-padding-inline:var(--fr-edge)}
+.frstrip::-webkit-scrollbar{display:none}
+.frone{flex:0 0 86%;display:grid;grid-template-columns:minmax(0,1fr) 112px;grid-template-rows:auto 1fr auto;column-gap:var(--sp-3);row-gap:var(--sp-3);
+  padding:var(--sp-4);border-radius:var(--r);background:var(--tile);scroll-snap-align:start}
+.frone:only-child{flex-basis:100%}
+.frwho{display:flex;align-items:center;gap:var(--sp-3);min-width:0;min-height:var(--tap);padding:0;text-align:left;color:var(--fg);grid-column:1;grid-row:1}
+.frwho .fava{width:52px;height:52px}
+.frwk{grid-column:1/-1;grid-row:1/3;display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:var(--sp-3);align-items:center;padding:0;text-align:left;color:var(--fg);min-width:0}
+.frwk .frt b{font-size:var(--fs-lg);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.frwho{z-index:1}
+.frrow:first-child{padding-top:0;border-top:0}
+.frfig{display:flex;justify-content:center;height:184px}
+.frfig svg{height:100%;width:auto}
+.frsay{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-4);border-radius:var(--r-sm);
+  background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);font-weight:600}
+.fracts{grid-column:1/-1;grid-row:3;display:flex;gap:var(--sp-2);z-index:1}
+.fracts .fact{justify-content:center;width:var(--tap);padding:0;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+.fracts .fact.on.warm{color:var(--bad)}
+.frone.slim{flex-basis:auto;grid-template-columns:minmax(0,1fr)}
+.frone.slim .frwho{flex-direction:column;align-items:flex-start}
 .frrow{display:flex;align-items:center;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line)}
 .frpts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-md)}
 .frpts li{display:flex;align-items:center;gap:var(--sp-3)}
@@ -2506,6 +2525,7 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .metile:active{transform:scale(.96)}
 .metic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--ctl);color:var(--fg);margin-bottom:auto}
 .metiles .metic{margin-bottom:0}
+.metiles .metic:has(>img){background:none;width:44px;height:44px;border-radius:0}
 .metile b{font-size:var(--fs-md);font-weight:600;margin-top:12px}
 .metile>span:last-child{font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:auto;padding-top:var(--sp-1)}
 .sechead{display:flex;align-items:baseline;justify-content:space-between}
@@ -6004,11 +6024,13 @@ img.gy-sc{object-fit:contain!important}
 .extarget button.wadvline svg{flex:none;color:var(--fg-3)}
 
 /* The one BottomBar: on the bottom edge above the tab bar (or on the keyboard),
-   full width, with the home-indicator inset inside it — never a floating slab. */
+   full width, never a floating slab. The home-indicator inset is inside it only where the bar itself stands on the
+   screen's edge: over the tab bar --nav-h already holds that inset, and kept twice it was an empty strip of 34 px
+   under the button on every iPhone with a home indicator (23 Dec). */
 .k-idle{visibility:hidden}
 .k-bar{position:sticky;bottom:calc(var(--nav-h) + var(--kbh,0px) - var(--tblag,0px));z-index:5;display:flex;gap:var(--sp-2);align-items:center;margin-top:auto;
   margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
-  padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
+  padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + max(0px,var(--safe-b) - var(--nav-h))) max(18px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line)}
 /* A bar whose every control is still .k-idle (its Save waits for a change) keeps
    its place, so nothing jumps when Save appears, but paints nothing and takes
