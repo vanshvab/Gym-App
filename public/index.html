@@ -5396,6 +5396,13 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .pk-three{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .pk-three>.k-btn:last-child{grid-column:1/-1}
 .st-dim .k-ic{opacity:.5}
+/* an AI feature's row: its name opens the explanation, the switch answers in place (ui/screen-access.js accAiRow) */
+.k-row.acc-ai{padding:0}
+.acc-aib{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--row-h);padding:var(--sp-2) 0 var(--sp-2) var(--sp-4);color:inherit;text-align:left}
+.acc-ais{flex:none;display:flex;align-items:center;min-height:var(--row-h);padding:0 var(--sp-4) 0 var(--sp-3)}
+.acc-ais[disabled]{opacity:.5}
+.acc-ais[aria-checked="true"] .sw{background:var(--ok)}
+.acc-ais[aria-checked="true"] .sw::after{transform:translateX(20px)}
 .k-row.st-two{align-items:flex-start;padding-top:var(--sp-3);padding-bottom:var(--sp-3)}
 .k-row.st-two .k-sub{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
 /* B+, the improvements on B Ivan took (21 Dec: «Да, підходить тоді.»): the hairline between two rows starts

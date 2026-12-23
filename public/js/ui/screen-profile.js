@@ -143,7 +143,7 @@ function viewSettings(){
       stRow({ic:'food',hue:'food',label:t('set.food'),onclick:"go('setFood')",attr:'id="p_food"'}),
       SEX()==='m'?'':stRow({ic:'heart',hue:'health',label:t('set.health'),onclick:"go('setHealth')",attr:'id="p_health"'}),
       stRow({ic:'clock',label:t('day.title'),value:dayHours(),onclick:'dayOpen()',cls:'daylink',attr:'id="p_day"'})].filter(Boolean)),
-    stGroup('',[typeof accSettingsRow==='function'?accSettingsRow():''].concat(conn,
+    stGroup('',[typeof accSettingsRow==='function'?accSettingsRow():'',typeof accAiSettingsRow==='function'?accAiSettingsRow():''].concat(conn,
       signedIn()?[stRow({ic:'bell',label:t('profile.notif'),value:nv,onclick:'notifSheet()',attr:'id="p_notif"'})]:[]).filter(Boolean)),
     stGroup('',[stRow({ic:'sliders',hue:'theme',label:t('set.look'),value:t(thN),onclick:'appSheet()',attr:'id="p_look"'}),
       stRow({ic:'more',label:t('tabsc.settingsRow'),onclick:"go('tabsc')",attr:'id="p_tabsc"'})],

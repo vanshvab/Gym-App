@@ -25335,5 +25335,138 @@
   "screen": "pro",
   "block": "pro",
   "view": "як є"
+ },
+ "acc-ai-off|switch|Block draft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Exercise swap": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Explanations: “Why”": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Label from a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Programs and files": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Supplement by name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai-off|switch|Weekly report": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Block draft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Exercise swap": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Explanations: “Why”": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Label from a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Programs and files": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Supplement by name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "acc-ai|switch|Weekly report": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "як є"
+ },
+ "sheet:AI: off everywhere|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAiOffSheet",
+  "block": "AI: off everywhere",
+  "view": "як є"
+ },
+ "sheet:AI: off everywhere|button|Keep the recommended three": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAiOffSheet",
+  "block": "AI: off everywhere",
+  "view": "як є"
+ },
+ "sheet:AI: off everywhere|button|Turn off everywhere": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAiOffSheet",
+  "block": "AI: off everywhere",
+  "view": "як є"
  }
 }
