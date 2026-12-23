@@ -126,7 +126,13 @@ const WORDS_OK={
   'lateralRaise|weightedRingDip':'14 Dec: the ring dip, loaded',
   'row|seatedUnderhandGripCableRow':'"a seated cable row with an underhand grip" (its card)',
   'curl|standingAlternatingDumbbellCurls':'the alternating dumbbell curl is done standing; the seated one is its own movement',
-  'lunge|weightedCurtsyLunge':'our curtsy lunge holds dumbbells: the loaded curtsy lunge'
+  'lunge|weightedCurtsyLunge':'our curtsy lunge holds dumbbells: the loaded curtsy lunge',
+  /* T-GX 2 (22 Dec), each read off the card */
+  s_dumbbell_external_rotation:'"seated on a bench … the elbow of the working arm on that knee" (its card): the seated one',
+  s_single_leg_dumbbell_calf_raise:'a standing calf raise on one leg with a dumbbell (its card); the seated one is Single Leg Seated Calf Raise',
+  'row|ropeHandleCableRow':'a rope on the seated cable row; Garmin says standing where its cable row is (cableRowStanding)',
+  'pushUp|wallPushUp':'"the hands on a bench or bar; the higher it is, the easier" (the incline push-up card): a wall is the highest',
+  'legRaise|legLoweringDrill':'the leg lowering drill is done lying on the back: the lowering half of the lying leg raise'
 };
 t('an exact name is the same movement: equipment, body position and grip words agree (Ivan, 14 Dec: seated is not standing)',()=>{
   const bad=[];
