@@ -108,6 +108,7 @@ sport       public/js/ui/screen-zones.js
 sport       public/js/ui/screen-curve.js
 sport       public/js/ui/screen-act.js
 sport       public/js/ui/screen-build.js
+sport       public/js/ui/workout-send.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
 sport       public/js/ui/sport-hue.js
@@ -185,6 +186,7 @@ import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
 import      public/js/scan-worker.js
 import      worker/garmin.js
+import      worker/links.js
 import      worker/import-ai.js
 
 nutrition   public/js/domain/nutrition.js

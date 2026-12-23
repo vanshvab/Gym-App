@@ -12,6 +12,7 @@
        path:   'auth/request' | /^food\/usda\/(.+)$/,     // no /api/ prefix
        auth:   'public' | 'optional' | 'user' | 'owner',  // required, no default
        rate:   'auth' | 'hevy' | 'usda' | 'research',     // optional
+       raw:    true,                                      // optional: the body as text (a signed webhook)
        handler: async ({ req, env, url, later, p, method, body, me, m }) => Response }
 
    and this file applies it in the order project rule 2 fixes, for every
@@ -91,8 +92,8 @@ export async function dispatch(routes, req, env, url, ctx, hooks) {
 
   /* Always a plain object (worker/input.js): null, an array or broken JSON
      is an empty request, which each route refuses with 400 — never a 500. */
-  const body = method === 'POST' || method === 'DELETE' ? await hooks.readBody(req) : {};
-  if (!body) return hooks.refuse('large');
+  const body = method === 'POST' || method === 'DELETE' ? await (found.raw ? hooks.readRaw : hooks.readBody)(req) : {};
+  if (body == null) return hooks.refuse('large');
 
   /* Pushes go out after the answer: a slow push service must not slow a send. */
   const later = pr => { if (ctx && ctx.waitUntil) ctx.waitUntil(pr); else return pr; };

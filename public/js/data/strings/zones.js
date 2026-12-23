@@ -64,6 +64,7 @@ strings('zones',{
   now:      ['now','зараз'],
   willBe:   ['would be','стане'],
   whyPower: ['On {date} you averaged {v} for a whole ride. 95 % of that is {n}.','{date} уся поїздка дала в середньому {v}. 95 % від цього — {n}.'],
+  whyP20:   ['On {date} your best 20 minutes averaged {v}. 95 % of that is {n}.','{date} найкращі 20 хвилин дали в середньому {v}. 95 % від цього — {n}.'],
   whyPace:  ['On {date} you held {n} for a run of 30 minutes or more.','{date} увесь біг, понад 30 хвилин, — у темпі {n}.'],
   whyCss:   ['Worked out from your best 400 m and 200 m of the last six weeks.','Пораховано з найкращих 400 м і 200 м за останні шість тижнів.'],
   whyHr:    ['On {date} your average for a whole hard workout was {n}.','{date} середній пульс за все важке тренування — {n}.'],

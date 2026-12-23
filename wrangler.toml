@@ -95,6 +95,9 @@ AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
 ALERT_EMAIL    = "hello@overhuman.app"
 
+# Wahoo, Polar, Hammerhead (worker/links.js, docs/links.md). Each is off until its secrets are set (never here):
+# LINKS_TOKEN_KEY for all; WAHOO_ / POLAR_ / HAMMERHEAD_ with CLIENT_ID, CLIENT_SECRET, HOOK_SECRET.
+
 # Garmin Connect (worker/garmin.js, docs/GARMIN.md). The Starter cap stays
 # under Garmin's ~1,000-user Starter limit; the owner is the only account
 # allowed the Personal API (GARMIN_PERSONAL_EMAILS, a secret). Secrets (never here): GARMIN_CLIENT_ID,
@@ -207,6 +210,9 @@ AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
 ALERT_EMAIL    = "hello@overhuman.app"
+
+# Wahoo, Polar, Hammerhead (worker/links.js, docs/links.md). Each is off until its secrets are set (never here):
+# LINKS_TOKEN_KEY for all; WAHOO_ / POLAR_ / HAMMERHEAD_ with CLIENT_ID, CLIENT_SECRET, HOOK_SECRET.
 
 # Garmin Connect (worker/garmin.js, docs/GARMIN.md). The Starter cap stays
 # under Garmin's ~1,000-user Starter limit; the owner is the only account

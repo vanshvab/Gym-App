@@ -500,7 +500,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 
 | Батько після редизайну | Листи |
 |---|---|
-| Спорт | `formInfo` — як читати Форму і Фітнес; `thrInfo` — що таке поріг; `curveInfo` — що таке крива потужності; `actNpInfo` — що таке зважена потужність; `actSwInfo` — що таке SWOLF; `sbStep`, `sbRepSheet`, `sbTplSheet` — конструктор: крок, повтор, шаблон; `calPauseSheet`, `calDays`, `calEstInfo` — календар: пауза чи зсув плану, вибір дня, чому «Орієнтовно» (T60, 23.12) |
+| Спорт | `formInfo` — як читати Форму і Фітнес; `thrInfo` — що таке поріг; `curveInfo` — що таке крива потужності; `actNpInfo` — що таке зважена потужність; `actSwInfo` — що таке SWOLF; `wsSheet`, `wsPlace` — «Надіслати в…»: куди і що зробити з файлом; `sbStep`, `sbRepSheet`, `sbTplSheet` — конструктор: крок, повтор, шаблон; `calPauseSheet`, `calDays`, `calEstInfo` — календар: пауза чи зсув плану, вибір дня, чому «Орієнтовно» (T60, 23.12) |
 | Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії»), `rcPerSheet` (картка «Склад тіла»: період — фаза, 4, 6 чи 12 тижнів; Іван, 21.12, версія 3) |
 | Здоровʼя · `cycle` | `cycleLog` (запис дня), `cycleDocSheet`, `cycleHowSheet`, `cycleAllSheet`, `cycleHiddenSheet`, `cycleMarksSheet` (як читати календар) |
 | Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings), `budgetSheet` (today's resource: the row in the day card opens it, Ivan 21 Dec), `legsInfoSheet` (why the legs are tired after cardio: the (i) in the day card) |

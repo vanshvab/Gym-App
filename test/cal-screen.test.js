@@ -49,7 +49,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('a simple workout: long, an hour and a half, every week for four weeks; Undo takes all four',async()=>{
       await reset();await open();await tap('.cal-plus','Sat');
-      await tap('.k-chips button, .k-chip','4 weeks');await tap('.cal-simple button','Long');
+      await tap('.k-segrow button','4 weeks');await tap('.cal-simple button','Long');
       for(let i=0;i<6;i++)await tap('.cal-simple button','Longer');   // 60 → 90, five minutes a tap
       await tap('.cal-simple button','Add to the calendar');
       is((await live()).map(x=>[x.date,x.kind,x.dur]),[['2026-12-12','long',90],['2026-12-19','long',90],['2026-12-26','long',90],['2027-01-02','long',90]]);
@@ -98,7 +98,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await tap('.k-row','Not this workout');await tap('.k-row','Look for the workout again');must(/Done/.test(await text('.cal-st')),'not matched again');
     });
     await t('a run added while the calendar shows Bike is seen on its day',async()=>{
-      await reset();await open();await tap('.cal-plus','Sat');await tap('.k-chips button, .k-chip','Run');await tap('.cal-tpl','Threshold');
+      await reset();await open();await tap('.cal-plus','Sat');await tap('.k-segrow button','Run');await tap('.cal-tpl','Threshold');
       must(/Sat12.*Threshold 3 × 10/.test(await text('.cal-day')),await text('.cal-day'));
     });
     await t('a ride without power or pulse has an unknown load, not zero, and an unplanned workout fills no bar',async()=>{

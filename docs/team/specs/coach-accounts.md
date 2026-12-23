@@ -7,7 +7,7 @@ Author: 🛡 Tech Lead (Fable). Visual concept and legal texts are later steps (
 Amended 14 Dec with Ivan's answers: «Для тренера треба можливість додати біо. Та один лінк. До прикладу на соц мережі.»;
 on the coach as a separate (usually paid) account type, as in TrainingPeaks Coach and Hevy Coach: «Тоді так і робимо.
 Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.»; on location: «Треба про це одразу питати»; on switching:
-«Треба свічитись між ними десь в іншому чи профілі»; on photos (Q3): «Фото, так, але користувач обирає сам»; then the answers to Q4–Q15 in section 7 (Q6 still open).
+«Треба свічитись між ними десь в іншому чи профілі»; on photos (Q3): «Фото, так, але користувач обирає сам»; then the answers to Q4–Q15 in section 7 (Q6 on 23 Dec).
 
 ## Коротко для Івана (українською)
 
@@ -822,7 +822,7 @@ attach to an interval through `sub`. Nothing in Stage 1 has to be reshaped for i
 ## 7. Risks and open questions for Ivan
 
 Each is a short choice. **Bold** is my recommendation; without an answer the recommendation is what gets built.
-Ivan answered on 14 Dec; his words are in each row. Open: **Q6**. Q1 has no answer, so its recommendation is built.
+Ivan answered on 14 Dec; his words are in each row. Q1 has no answer, so its recommendation is built.
 
 | # | Question | Options | Why the recommendation |
 |---|---|---|---|
@@ -831,7 +831,7 @@ Ivan answered on 14 Dec; his words are in each row. Open: **Q6**. Q1 has no answ
 | Q3 | Can a coach see the athlete's photos | **Answered 14 Dec:** yes, but only the photos the athlete chooses (Ivan: «Фото, так, але користувач обирає сам») | Built as 1.8: off by default, shared one by one or a day at a time, unshared at once, its own Art. 9 consent, server copy only while shared, encrypted, never to AI. |
 | Q4 | Minors | **Answered** (15 Dec, correcting the first reading of «Неповнолітні ок.»): «тренер може тренувати і … 16-річних … зробити відповідно до європейської політики» — **16+**, the GDPR Art. 8 default (1.4); under 16 refused | Legal check before launch (1.4). |
 | Q5 | Several coaches per athlete | **Answered:** «Чому ні?» — **yes, up to 3, each with own grants** | A strength coach plus a dietitian is the common case. |
-| Q6 | The grade | **Open** — Ivan: «Оцінка? Що? Що це?»; being explained to him. Recommendation unchanged: **A: three levels in words (on plan · needs work · off plan)** · B: 1–5 · C: comment only | Three levels fit the app's only judging colours (`ok` / `warn` / `bad`); a 5-point scale invites false precision. |
+| Q6 | The grade | **Answered** (Ivan, 23 Dec, of the recommendation: «Роби так як було б правильніше і професійніше»): **A: three levels in words (on plan · needs work · off plan)** · B: 1–5 · C: comment only | Three levels fit the app's only judging colours (`ok` / `warn` / `bad`); a 5-point scale invites false precision. |
 | Q7 | Talking back | **Answered:** «так» — **the existing chat opens between a linked coach and athlete** | One small server rule instead of a second chat. |
 | Q8 | Supplements and medicines | **Answered:** «За бажанням.» — **a separate optional category `supps`**: off by default, its own Art. 9 consent row, never bundled with `nutrition` | Medicines can reveal diagnoses, so they get their own tick. |
 | Q9 | After the link ends | **Answered:** «Так» — **the athlete keeps accepted programs and received notes; the coach loses all access at once, own notes included** | A note is about the athlete's data. |

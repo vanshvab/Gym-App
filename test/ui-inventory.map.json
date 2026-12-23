@@ -22528,5 +22528,348 @@
   "screen": "sbTplSheet",
   "block": "builder: a template",
   "view": "як є"
+ },
+ "nd-cal-item|button|Send to…": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "sheet:send a workout: Zwift|button|Another place": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsPlace",
+  "block": "send a workout: Zwift",
+  "view": "як є"
+ },
+ "sheet:send a workout: Zwift|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsPlace",
+  "block": "send a workout: Zwift",
+  "view": "як є"
+ },
+ "sheet:send a workout: Zwift|button|Download the file": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsPlace",
+  "block": "send a workout: Zwift",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|Garmin, by cable": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|Hammerhead Karoo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|MyWhoosh": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|ROUVY": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|Zwift": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|tab|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|tab|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|tab|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|tab|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|tab|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|# weeks": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Easy": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Long": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Once": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|tab|Tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-bike|tab|All": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|tab|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|tab|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|tab|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|tab|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|tab|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|tab|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|tab|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|tab|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|tab|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-empty|tab|All": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|tab|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|tab|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|tab|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|tab|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|tab|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|tab|All": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|tab|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|tab|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|tab|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|tab|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|tab|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
  }
 }

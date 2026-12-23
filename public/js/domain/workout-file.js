@@ -20,7 +20,8 @@ const wofXml=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 /* A name every file system takes. */
 function wofName(name,ext){
-  const n=String(name||'').replace(/[\u0000-\u001f\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').replace(/^[ .]+|[ .]+$/g,'').slice(0,60).trim();
+  let n=String(name||'').replace(/[\u0000-\u001f\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').replace(/^[ .]+|[ .]+$/g,'').trim();
+  n=Array.from(n).slice(0,60).join('').trim();
   return(n||'workout')+'.'+ext;
 }
 /* The steps that a power file cannot say, each once: [{id, why:'hr'|'dist'}]. */
