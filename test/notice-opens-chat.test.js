@@ -70,10 +70,9 @@ async function run(lang){
   await W.call('POST','messages',{to:'anna',body:'trening i dag?'},bjorn);
   await W.call('POST','messages',{to:'anna',body:'hallo'},cara);
 
-  const A=await boot({lang,seed:'none',state:SIGNIN(anna)});
+  const A=await boot({lang,seed:'none',state:SIGNIN(anna),wire:pg=>wire(pg.context(),W)});
   if(!A)return null;
   const ctx=A.page.context();
-  await wire(ctx,W);
   const o={};
   try{return await steps(A,ctx,W,anna,bjorn,o)}finally{await A.close().catch(()=>{})}
 }

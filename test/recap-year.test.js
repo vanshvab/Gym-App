@@ -42,7 +42,9 @@ function rySeed(){
 const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','yend'];
 
 (async()=>{
-  const P=await boot({lang:'en',seed:'lifter',clockRun:'2027-01-02T09:00:00Z',state:SEED+';window.ryS=ryS;rySeed()',
+  let slowThumbs=false;      // the figure's pictures arrive 700 ms late while it is on
+  const P=await boot({wire:pg=>pg.route('**/img/body/thumb-*',async r=>{if(slowThumbs)await new Promise(z=>setTimeout(z,700));r.continue()}),
+    lang:'en',seed:'lifter',clockRun:'2027-01-02T09:00:00Z',state:SEED+';window.ryS=ryS;rySeed()',
     page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Europe/Oslo'}});
   if(!P){console.log('FAIL playwright is not installed');process.exit(1)}
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), js=s=>ev(s=>(0,eval)(s),s);
@@ -171,8 +173,8 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     /* lit: the muscle's violet. shades: the figure is a relief of hundreds, the old flat drawing has under 120. */
     const good=(a,w)=>{ok(a.length>0,'no tiles');a.forEach((x,i)=>ok(x[0]>30&&x[1]>150,w+', tile '+i+': lit '+x[0]+' px, '+x[1]+' shades'))};
     await ev(async()=>{for(let i=0;i<200&&!bplReady('thumb');i++)await new Promise(r=>setTimeout(r,50))});good(await shot(),'loaded');
-    await pg.route('**/img/body/thumb-*',async r=>{await new Promise(z=>setTimeout(z,700));r.continue()});await ev(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k])});
-    good(await shot(),'on its way');await pg.unroute('**/img/body/thumb-*');
+    slowThumbs=true;await ev(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k])});
+    good(await shot(),'on its way');slowThumbs=false;
   });
 
   await t('the best month’s tonnes stand on one line, in the last column too, and inside the screen',async()=>{

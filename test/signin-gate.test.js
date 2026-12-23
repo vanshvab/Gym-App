@@ -100,14 +100,16 @@ const typeCode=async(p,mail)=>{await p.fill('#au_mail',mail);await p.click('#au_
   await A.close();
 
   /* ---------- 3. a session on the phone opens the app, server or no server ---------- */
-  const B=await boot({lang:'en',seed:'lifter',page:PHONE});const b=B.page;
+  /* One route from before the page opens; each case below only changes what it answers. */
+  let answer=r=>r.fallback();
+  const B=await boot({lang:'en',seed:'lifter',page:PHONE,wire:pg=>pg.route('**/api/**',r=>answer(r))});const b=B.page;
   const inApp=()=>b.evaluate(()=>signedIn()&&!document.querySelector('.signin')&&getComputedStyle(document.getElementById('tabbar')).display!=='none');
   for(const [n,h] of [['no connection',r=>r.abort('internetdisconnected')],['a server that fails',r=>r.fulfill({status:500,contentType:'application/json',body:'{"error":"x"}'})],
     ['a Wi-Fi login page in its place',r=>r.fulfill({status:401,contentType:'text/html',body:'<html>Sign in to the hotel</html>'})]])
-    await t('signed in with '+n+', the app opens as always',async()=>{await b.unroute('**/api/**').catch(()=>{});await b.route('**/api/**',h);await open(B);
+    await t('signed in with '+n+', the app opens as always',async()=>{answer=h;await open(B);
       await b.evaluate(()=>api('me').catch(()=>{}));await b.waitForTimeout(150);ok(await inApp(),'the sign-in screen')});
   await t('a key Hevy refuses and a mistyped code do not sign anyone out',async()=>{
-    await b.unroute('**/api/**');await b.route('**/api/**',r=>r.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'Hevy did not take this key'})}));
+    answer=r=>r.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'Hevy did not take this key'})});
     await b.evaluate(()=>api('import/hevy',{method:'POST',body:{key:'x'}}).catch(()=>{}));await b.evaluate(()=>api('auth/verify',{method:'POST',body:{}}).catch(()=>{}));
     ok(await inApp(),'signed out');
   });
@@ -121,7 +123,7 @@ const typeCode=async(p,mail)=>{await p.fill('#au_mail',mail);await p.click('#au_
     ok(new RegExp('@'+SESSION.user.handle).test(await b.evaluate(()=>document.querySelector('.signin-lead').textContent)),'it does not say whose sign-in ended');
   });
   await t('…and signing in again returns to the same workout',async()=>{
-    await b.unroute('**/api/**');await b.evaluate(s=>authLanded(s),SESSION);await b.waitForTimeout(500);
+    answer=r=>r.fallback();await b.evaluate(s=>authLanded(s),SESSION);await b.waitForTimeout(500);
     is(await b.evaluate(()=>[SCREEN,ST.draft.entries[0].sets[0].w,!!document.querySelector('.signin')]),['log',72.5,false]);
   });
   await t('no page errors (signed in)',async()=>is(B.errors,[]));
