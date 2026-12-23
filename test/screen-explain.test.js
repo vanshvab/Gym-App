@@ -31,10 +31,10 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     const read=function(){const b=document.querySelector('#anwhy');return b?b.innerText.trim():null};
     const res={};
 
-    /* Signed out: the model cannot be metered, so the rule's own template
-       answers, without a request. */
+    /* The session ended with the sheet open (without one nothing opens, test/signin-gate.test.js): the model
+       cannot be metered, so the rule's own template answers, without a request. */
     let asked=0; const real0=window.api; window.api=async function(){asked++;return{}};
-    coachSheet(0); const b0=document.querySelector('#anwhy button');
+    coachSheet(0); const b0=document.querySelector('#anwhy button'); CL().token=null; CL().user=null;
     if(b0){b0.click(); await wait()}
     res.signedOut=read(); res.signedOutAsked=asked; res.signedOutItems=document.querySelectorAll('#anwhy li').length;
     window.api=real0;

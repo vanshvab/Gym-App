@@ -17,7 +17,7 @@ const PK_DONE=PK_SEED(25)+"(()=>{ST.draft=null;const m=ST.mesos.find(x=>x.active
 const PK_HARD=PK_SEED(25)+"ST.draft=null;peakBegin();ST.draft.pk={f_s_bench_press:'hard',p_s_bench_press:'no'};";
 /* My gyms (ui/screen-gyms.js): three, the first one named and with things missing; GY_OFF puts the one gym back. */
 const GY_SEED="(()=>{if(!ST.profile.gyms){const e=(a,b)=>LANGUAGE()==='en'?a:b;gymSet('main',{name:e('Gym by work','Зал біля роботи'),desc:e('Almost empty after eight','Після 20:00 майже порожньо')});"+
-  "gymSet(gymAdd(e('Home','Дім'),''),{pic:'home'});gymSet(gymAdd(e('Hotel','Готель'),''),{pic:'hotel'});gymMark('main',GYM_CATS[1].items.concat('hack'),true)}GYM_HERE='main'})();";
+  "gymSet(gymAdd(e('Home','Дім'),''),{pic:'armchair'});gymSet(gymAdd(e('Hotel','Готель'),''),{pic:'hotelgym'});gymMark('main',GYM_CATS[1].items.concat('hack'),true)}GYM_HERE='main'})();";
 const GY_OFF="delete ST.profile.gyms;delete ST.profile.gymCur;ST.profile.gym={eq:{},no:[],asked:false};GYM_HERE='';";
 const GY_SHEET='(()=>{'+GY_SEED+'gyPickSheet();'+"})";
 const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],
@@ -131,13 +131,24 @@ const SCREENS=[
    language sweeps open those with their state (LANG_SHEETS below). What
    became a screen of its own (the portion, the phase, a new exercise) left
    this list for LANG_SCREENS. */
+/* A week of the training calendar (ui/screen-cal.js): every kind of entry on its own day, set and never added to, so a
+   second pass draws the same. */
+const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=Object.assign({id:id,at:1,off:false,date:addDays(T,n),t:null,sport:'bike',sub:'',src:'free',kind:'easy',dur:60,dist:null,zone:null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null},x)},"+
+  "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
 const SHEETS=[
+  ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
+  ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
+  ['form: how to read',      'formInfo', "'bike'"],
+  ['calendar: why likely',   'ST.cal={};calEstInfo'],
   /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
   ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
   ['activity',       'actSheet'],
   /* the profile photo: your own picture or one of the ready avatars (ui/screen-profile.js) */
   ['profile photo',  'avaTap'],
-  ['sign in',        'authSheet'],
+  ['profile photo: own photos', "['ant','bear','camel','cat','cow'].forEach((k,i)=>{ST.profile.avaMine=(ST.profile.avaMine||[]).filter(x=>x.id!=='sw'+i).concat({id:'sw'+i,at:i+1,src:'/img/ava/'+k+'.jpg'})});avaTap"],
+  ['data on this phone','signinData'],           // signing in is a screen of its own since 22 Dec: layout-lint's `signin` rows
+  ['profile photo: an animal large', 'avaView', "'raccoon'"],
+  ['profile photo: own photo large', "ST.profile.avaMine=[{id:'sw0',at:1,src:'/img/ava/ant.jpg'}];avaView", "'my:sw0'"],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
@@ -245,12 +256,14 @@ const LANG_SHEETS=[
    lifter uses for an exercise. Shared by the Ukrainian sweeps. */
 const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
-  'CSV','PDF','zip','https','com','HRV','Body','Battery',
+  'CSV','PDF','QR-','zip','https','com',
+  'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'HRV','Body','Battery',
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
-  'JM','TRX','EZ-',
+  'JM','TRX','EZ-','EZ',
   /* The L- of an amino acid (L-цитрулін, L-теанін, ацетил-L-карнітин) is the chemical
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
   'L-',
@@ -310,6 +323,19 @@ const ND_SCREENS=[
   ['nd-stats-other',   nd(ndMode('stats.scope','other')+"NAV=[];TAB='prog'")],
   ['nd-more',          nd("NAV=[];TAB='me'")],
   ['nd-history-bike',  nd("NAV=[{screen:'endurHist',params:{sc:'bike'}}]")],
+  /* the training calendar (ui/screen-cal.js): all sports, one sport, a workout, a gym day, adding; the last one empties it */
+  ['nd-cal',           nd(CAL_SEED+ndMode('cal.scope','all')+"NAV=[{screen:'cal',params:{}}]")],
+  ['nd-cal-bike',      nd(CAL_SEED+ndMode('cal.scope','bike')+"NAV=[{screen:'cal',params:{ws:addDays(weekStart(today()),7)}}]")],
+  ['nd-cal-item',      nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}}]")],
+  ['nd-cal-gymday',    nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calItem',params:(x=>({m:safeId(x.meso.id),w:x.meso.w,d:x.meso.d}))(calGymAhead(addDays(today(),60))[0])}]")],
+  ['nd-cal-add',       nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'bike'}}]")],
+  ['nd-cal-add-gym',   nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'gym'}}]")],
+  ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
+  /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
+  ['nd-form',          nd(CAL_SEED+"if(window.__thr0===undefined)window.__thr0=ST.thr||{};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat(Array.from({length:30},(_,k)=>({id:'fmx'+k,type:'bike',date:addDays(today(),-2*k-1),dur:60,np:190,dist:28,source:'garmin'})));NAV=[{screen:'form',params:{sc:'bike'}}]")],
+  ['nd-form-home',     nd(CAL_SEED+"ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  ['nd-form-short',    nd("ST.cal={};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat({id:'fmx0',type:'swim',date:addDays(today(),-3),dur:40,dist:1.5,source:'manual'});NAV=[{screen:'form',params:{sc:'swim'}}]")],
+  ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],

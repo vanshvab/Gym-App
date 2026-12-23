@@ -118,6 +118,29 @@ function planMoveSlot(m,di,si,to){
   d.slots.splice(to,0,d.slots.splice(si,1)[0]);
   return save();
 }
+/* The day's movements put back as they were before one was taken out: `was` is a copy made before (planSlotsCopy). */
+const planSlotsCopy=(m,di)=>JSON.parse(JSON.stringify(m.days[di].slots));
+function planSlotsBack(m,di,was){
+  const d=m&&m.days[di]; if(!d||!Array.isArray(was))return false;
+  d.slots=was;return save();
+}
+/* The same movements and settings as a new last day (Ivan, 23 Dec). Weeks behind the lifter get no sets, as for any
+   day added now; a movement added for a priority muscle belongs to its own day and is an ordinary one here. */
+function planCopyDay(m,di,name){
+  const src=m&&m.days[di]; if(!src)return -1;
+  const slots=JSON.parse(JSON.stringify(src.slots)), w=Math.min(mesoWeek(m),m.weeks);
+  const at=planAddDay(m,name); if(at<0)return -1;
+  slots.forEach(s=>{s.ws=(s.ws||[]).map((n,j)=>j+1>=w?n:0);delete s.pa});
+  m.days[at].slots=slots;save();
+  return at;
+}
+/* What was done last time on this day, by the workout's own rule (lastPerf): {date, sets}, or null. A workout that is
+   going on now is not it. */
+function planLast(m,di,si){
+  const sl=m.days[di].slots[si], p=sl&&lastPerf(sl.exId,ST.draft&&ST.draft.id,{mesoId:m.id,dayIdx:di});
+  const sets=p?workSets(p.entry):[];
+  return sets.length?{date:p.date,sets:sets}:null;
+}
 /* A swap keeps the sets and their ramp: the slot is the same place in the
    day with another movement in it. The rep range follows the new movement
    unless the lifter had set their own. */

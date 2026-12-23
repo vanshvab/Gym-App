@@ -373,6 +373,7 @@ function viewProg(){
   h+=weeklyOpenRow();
   h+=recapEntry();
   h+=statsOpenRow();
+  /* The card of every sport (activityCard) is in Overall alone (Ivan, 23 Dec: it makes more sense there). */
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 

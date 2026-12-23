@@ -59,11 +59,14 @@ function addAct(a){
   acts().push(Object.assign({id:uid(),date:today(),source:'manual'},a));
   acts().sort((x,y)=>x.date<y.date?1:-1); save();
 }
+/* Every outside id a record is known by: its own and those of the sources joined to it (domain/act-merge.js). */
+const actExts=a=>[a&&a.ext].concat((a&&a.srcs||[]).map(x=>x&&x.ext)).filter(Boolean);
 /* An activity that came from a watch export is remembered as deleted, so the
    next, newer archive does not bring it back. */
 function rmAct(id){
   const a=acts().find(x=>x.id===id);
-  if(a&&a.ext){ST.extGone=ST.extGone||[];if(ST.extGone.indexOf(a.ext)<0)ST.extGone.push(a.ext)}
+  const exts=actExts(a);                 // every source it came from
+  if(exts.length){ST.extGone=ST.extGone||[];exts.forEach(x=>{if(ST.extGone.indexOf(x)<0)ST.extGone.push(x)})}
   /* And one typed by hand needs the ordinary tombstone: activities are a
      history (SYNC_HISTORY), so without it the next sync does not merely join
      the deleted one back — it puts it back on purpose. */
@@ -119,10 +122,12 @@ function dailyLast(k){
 }
 /* Mean of a numeric field over the n days up to and including `to`. Days
    without it are left out, not counted as zero; fewer than three: null. */
+/* The day before, worked out once: the load asks for thirty of them for every workout of the history. */
+const PREV_DAY=new Map(), prevDay=d=>PREV_DAY.get(d)||(PREV_DAY.set(d,addDays(d,-1)),PREV_DAY.get(d));
 function dailyAvg(k,n,to,pick){
   const D=ST.daily||{}, vals=[];
   pick=pick||(x=>x);
-  for(let i=0;i<n;i++){const d=D[addDays(to,-i)];if(!d||d[k]==null)continue;const v=pick(d[k]);if(v!=null&&isFinite(v))vals.push(+v)}
+  for(let i=0,at=addDays(to,0);i<n;i++,at=prevDay(at)){const d=D[at];if(!d||d[k]==null)continue;const v=pick(d[k]);if(v!=null&&isFinite(v))vals.push(+v)}
   return vals.length>=3?Math.round(avg(vals)*10)/10:null;
 }
 

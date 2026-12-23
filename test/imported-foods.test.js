@@ -19,7 +19,7 @@ const LIB=fs.readFileSync(path.join(ROOT,'public','js','vendor','xlsx-0.18.5.min
 const FILES=['core/dates.js','core/store.js','core/private.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','data/foods.js','domain/food.js','domain/food-base.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js',
- 'domain/fuel.js','domain/energy.js','domain/activities.js','domain/import-formats.js','domain/imports.js','data/import.js','data/hevy.js','data/strings/food.js','domain/garmin.js','data/garmin.js','data/api.js','data/sync.js'];
+ 'domain/fuel.js','domain/energy.js','domain/activities.js','domain/import-formats.js','domain/imports.js','data/import.js','data/hevy.js','data/strings/food.js','domain/act-merge.js','domain/garmin.js','data/garmin.js','data/api.js','data/sync.js'];
 function boot(){
   const mem={};
   const ctx={console,navigator:{languages:['en-GB']},Blob,Response,Uint8Array,btoa,atob,setTimeout:()=>0,clearTimeout(){},setInterval(){},

@@ -20,7 +20,7 @@ import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
-import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
+import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
@@ -66,10 +66,9 @@ const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function handleFromEmail(email) {
-  const base = email.split('@')[0].replace(/[^a-z0-9_]/gi, '').toLowerCase().slice(0, 16) || 'athlete';
-  return base + randomHex(2);
-}
+/* The nickname a new account starts with, until the person picks their own:
+   random, the same for every way of signing in. */
+const newHandle = () => 'athlete' + randomHex(4);
 const validHandle = h => /^[a-z0-9_]{3,20}$/.test(h);
 
 /* ---------- auth ---------- */
@@ -356,11 +355,11 @@ async function userForEmail(env, email) {
   let u = await env.DB.prepare('SELECT * FROM users WHERE email = ?1').bind(email).first();
   if (u) return u;
   const id = uid();
-  let handle = handleFromEmail(email);
+  let handle = newHandle();
   for (let i = 0; i < 5; i++) {
     const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
     if (!taken) break;
-    handle = handleFromEmail(email);
+    handle = newHandle();
   }
   await env.DB.prepare(
     'INSERT INTO users (id, email, handle, name, created_at) VALUES (?1,?2,?3,?4,?5)'
@@ -1365,6 +1364,8 @@ function postRow(r, me, chat, whole) {
     stim: Number.isFinite(p.stim) ? p.stim : null,
     exercises: (whole ? ex : ex.slice(0, POST_EX_FEED)).map(x => postEx(x, whole)),
     ex_n: ex.length,
+    // The mannequin a friend's workout is drawn on: theirs, for a friend only. Older rows have none.
+    fig: (r.friend || r.user_id === me.id) && (p.fig === 'm' || p.fig === 'f') ? p.fig : null,
     // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
     prs: Number.isFinite(p.prs) ? p.prs : null,
     chat: r.user_id === me.id ? null : r.friend ? 'friend' : (chat || null),
@@ -1524,6 +1525,9 @@ const ROUTES = checkRoutes([
   { method: ['GET', 'POST', 'DELETE'], path: 'blocks', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   { method: ['GET', 'POST'], path: 'reports', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   { method: 'POST', path: 'reports/resolve', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
+  /* "Not interested" in a post, and muting someone's posts: my own feed only (worker/safety.js, Ivan 22 Dec). */
+  { method: ['GET', 'POST', 'DELETE'], path: 'feed/hide', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
+  { method: ['POST', 'DELETE'], path: 'feed/mute', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   /* What the owner decided about me, with the rule and where to appeal (DSA Art. 17). */
   { method: ['GET', 'POST'], path: 'mod/notice', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   { method: 'POST', path: 'reports/photo', auth: 'user', handler: async ({ env, body, me }) => isOwner(env, me) ? photoResolve(env, body) : fail('report.owner', 403) },
@@ -1828,7 +1832,9 @@ const ROUTES = checkRoutes([
     const id = str(body.id, 40);
     const w = id ? await env.DB.prepare('SELECT 1 FROM workouts WHERE id = ?1 AND user_id = ?2').bind(id, me.id).first() : null;
     if (!w) return json({ error: 'workouts.gone' }, 404);
+    await safetyTables(env);
     await env.DB.batch([
+      env.DB.prepare("DELETE FROM feed_hides WHERE kind = 'workout' AND target_id = ?1").bind(id),
       env.DB.prepare('DELETE FROM likes WHERE workout_id = ?1').bind(id),
       env.DB.prepare('DELETE FROM comments WHERE workout_id = ?1').bind(id),
       env.DB.prepare('DELETE FROM workout_photos WHERE workout_id = ?1').bind(id),
@@ -1856,12 +1862,14 @@ const ROUTES = checkRoutes([
           OR w.user_id IN (SELECT followee_id FROM follows WHERE follower_id = ?1 AND status = 'accepted'))
          AND ${notBlockedSql('w.user_id', '?1')}
          AND ${notHiddenSql('workout', 'w.id', 'w.user_id', '?1')}
+         AND ${feedShownSql('w.id', 'w.user_id', '?1')}
        ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
     ).bind(me.id).all();
     /* Whether I may write to each author not a friend: follow, then a yes, then the chat. */
     const chat = {};
     for (const r of results || []) if (!r.friend && r.user_id !== me.id && !(r.user_id in chat)) chat[r.user_id] = await chatStateOf(env, me, r.user_id);
-    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id])) });
+    /* muted: whose posts I put away, so their profile says so and can undo it */
+    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id])), muted: (await mutedHandles(env, me.id)).map(x => x.handle) });
   } },
 
   /* One post, whole: every set as it was done, for the post screen. Served

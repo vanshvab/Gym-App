@@ -16,13 +16,16 @@ const ROOTY={};                                 // how far down each tab's own p
    line sat 70 lines below the first render(). test/boot-every-tab.test.js. */
 let APPVER='';                                    // the worker's version, on More (updates, below)
 let SWREG=null, SWRELOADED=false;                // the worker's registration; a reload already asked for
+const gated=()=>typeof gateOn==='function'&&gateOn();       // ui/screen-signin.js
 function viewFor(cur,ob){
   /* An invite opened on this phone comes first, before the first run and any
      screen put back (Ivan, 14 Dec): who invited you, and an account to answer
      it with. ui/crew-look.js. */
-  if(typeof invShown==='function'&&invShown())return viewInvite();
+  if(typeof invShown==='function'&&invShown()&&!gated())return viewInvite();
   /* Under 16 the app is this one screen (domain/age-policy.js, ui/screen-age.js). */
   if(typeof ageBlocked==='function'&&ageBlocked())return viewAgeUnder();
+  /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
+  if(gated())return viewSignin();
   if(cur){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();
@@ -87,7 +90,7 @@ function viewFor(cur,ob){
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='friend')return viewFriend(cur.params);   // a friend's profile (ui/crew-look.js)
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+viewCrew();
+    if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
     if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
@@ -110,6 +113,11 @@ function viewFor(cur,ob){
     if(cur.screen==='recPat')return viewRecPatterns();
     if(cur.screen==='recHow')return viewRecImprove();
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
+    /* the training calendar (ui/screen-cal.js) */
+    if(cur.screen==='cal')return viewCal(cur.params);
+    if(cur.screen==='calItem')return viewCalItem(cur.params);
+    if(cur.screen==='calAdd')return viewCalAdd(cur.params);
+    if(cur.screen==='form')return viewForm(cur.params);
     /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */
     if(cur.screen==='srun')return viewSrun();
     if(cur.screen==='breath')return viewBreath();
@@ -158,8 +166,11 @@ function render(){
   /* A row left hanging open would survive a redraw with no way to close it:
      the element it was is gone. See ui/swipe-row.js. */
   if(typeof swrClose==='function')swrClose();
-  const cur=NAV.length?NAV[NAV.length-1]:null;
-  const was=SCREEN, now=cur?cur.screen:null;
+  /* Signed out, the sign-in screen stands over the place the person was at (NAV stays): nothing below may act for that
+     place, its camera and its workout bar included. */
+  const gate=gated(), cur=!gate&&NAV.length?NAV[NAV.length-1]:null;
+  if(gate&&SCREEN!=='signin'&&SHEET)closeSheet();
+  const was=SCREEN, now=gate?'signin':cur?cur.screen:null;
   /* A screen opened over this one and closed again comes back to the same strips, as it does to the same scroll (Ivan,
      22 Dec, the Analytics tiles of Food): kept per level of the stack, read before the transition takes the page away. */
   if(TAB===SCREENTAB&&NAV.length>NAVDEPTH){
@@ -203,14 +214,14 @@ function render(){
     isDeload(m,w)?'Розвантаження':(m.plain?'Тиждень '+w:t('block.weekOf',{w:w,n:totalWeeks(m)}))+' · RIR '+rirLabel(m,w))}
   else sub='Програму не обрано';
   /* Every Sport mode wears the same header as the Gym: the wordmark and a line naming the mode (ui/screen-sport.js). */
-  if(!cur&&!ob&&TAB==='train'&&typeof sportBarSub==='function'){const bs=sportBarSub();if(bs)sub=bs}
+  if(!cur&&!ob&&!gate&&TAB==='train'&&typeof sportBarSub==='function'){const bs=sportBarSub();if(bs)sub=bs}
   if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?draftTitle(ST.draft):'—'}
   $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);
   /* The bar is the Training tab's own header, not chrome over every screen.
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
      The first run has none: the wordmark and the steps are on its pages. */
-  const showBar=!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
+  const showBar=!gate&&!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
@@ -228,7 +239,15 @@ function render(){
      the plan builder redraws, and losing your place halfway down a long plan
      reads as the page scrolling by itself. Only a redraw of the SAME screen
      keeps the position; going somewhere new is handled below. */
-  const keepY=(now===was&&now!=null)?window.scrollY:null;
+  const same=now===was&&TAB===SCREENTAB&&NAV.length===NAVDEPTH;
+  const keepY=(now===was&&now!=null)||same?window.scrollY:null;
+  /* A tab's switch is drawn at the top of the page and moved to the app bar after (segDock): the page loses its height, and
+     Safari answered by scrolling it back by as much — 52 px on every tap (Ivan's recording, 22 Dec: «стрибає»). The browser
+     holds still while the page is replaced, and the place is put back below. */
+  if(same&&now==null&&typeof requestAnimationFrame==='function'){
+    document.documentElement.style.overflowAnchor='none';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.style.overflowAnchor=''}));
+  }
   /* The same holds sideways: a swiped slider (the food dashboard, the volume
      chart, the history strip) stays on the card it was on when something
      inside it is tapped. Kept by id, for a redraw of the same screen only. */
@@ -251,6 +270,9 @@ function render(){
   const pushed=now!=null&&now!==was&&NAV.length>NAVDEPTH;
   const popped=NAV.length<NAVDEPTH;   // a level closed: the one under it comes back at its scroll (ui/nav.js)
   NAVDEPTH=NAV.length;
+  /* The first run is one question at a time: no tabs to wander off into. Before kitFit, which gives the page its height
+     down to the tab bar: asked after it, the first run's button stood a tab bar's height too high until the next redraw. */
+  $('#tabbar').style.display=gate||ob||inv||(typeof ageBlocked==='function'&&ageBlocked())?'none':'';
   /* Only when the redraw actually moved the page: scrolling to where the page
      already is stops a flick dead on an iPhone (a sync redraw mid-scroll). */
   /* The screen's height first: a page drawn anew has lost the min-height
@@ -273,8 +295,6 @@ function render(){
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
-  /* The first run is one question at a time: no tabs to wander off into. */
-  $('#tabbar').style.display=ob||inv||(typeof ageBlocked==='function'&&ageBlocked())?'none':'';
   renderTabs();
   try{signDot()}catch(e){}           // the red dot on More while signed out (ui/pulse-ui.js)
   /* The running workout follows the lifter to every screen but its own. */
@@ -453,6 +473,7 @@ restoreUI();
    on Health, its first tab, as every cold start does (Ivan, 11 Dec; T05a,
    test/resume-tabs.test.js). A link opens its own place, so it is left alone. */
 if(RESUMED_BY==='first-run')TAB=TABS[0].id;
+if(typeof signinOpen==='function'&&!signedIn())signinOpen();   // a start with no session: a new picture (ui/screen-signin.js)
 render();
 resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)
 /* Back from a provider, carrying a one-time code in the address. Run after

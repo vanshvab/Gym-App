@@ -87,6 +87,7 @@ function importInspect(name,text){
   let tbl; try{tbl=parseTable(text)}catch(e){f.err='файл не читається як таблиця';return f}
   f.tbl=tbl;
   if(!tbl.head.length||!tbl.rows.length){f.err='файл порожній або це не таблиця CSV';return f}
+  if(tbl.head.indexOf('overhuman_summary')>=0){f.err=t('imp.ownSummary');return f}
   const hit=importSniff(tbl);
   if(hit){
     const a=hit.adapter;
@@ -208,12 +209,13 @@ const planFiles=ordered=>ordered.map(f=>({name:f.name,app:f.app,kind:f.kind,parc
    the commit read every file the same way by index. */
 function importPlan(files,choices){
   choices=choices||{};
-  const ordered=importOrder(files), tables=ordered.filter(f=>f.kind!=='garmin');
+  const ordered=importOrder(files), tables=ordered.filter(f=>f.kind!=='garmin'&&f.kind!=='rides');
   const plan=planImport(importView(),planFiles(tables),choices), byFile=new Map();
   tables.forEach((f,i)=>byFile.set(f,plan.files[i]));
   const taken=[];
   plan.files=ordered.map(f=>{
     if(byFile.has(f))return byFile.get(f);
+    if(f.kind==='rides')return ridePlanFile(f,choices);
     const pf=garminPlanFile(f,choices,taken);
     pf.acts.forEach(a=>taken.push(a.ext));
     return pf;
@@ -297,7 +299,7 @@ function importCommit(files,choices){
         const pf=plan.files[i];
         const batch=newImportBatch(batchKind(f.kind),f.name,{app:f.app,group:group});
         const res=f.kind==='workouts'?f.adapter.run(f.text,batch)
-          :(f.kind==='garmin'?garminWrite(pf,batch):importApply(pf,batch));
+          :(f.kind==='garmin'?garminWrite(pf,batch):f.kind==='rides'?rideWrite(pf,batch):importApply(pf,batch));
         res.plan=pf; res.batch=batch.id; res.file=f.name; res.app=f.app; res.kind=f.kind;
         res.bad=f.parcel.bad||0; res.oddKg=f.parcel.oddKg||0; res.multiKg=f.parcel.multiKg||0;
         results.push(res);

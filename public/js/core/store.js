@@ -77,6 +77,8 @@ function blank(){return{
   /* The cycle and the day's answers (core/private.js): two stamped answers and
      two lists of records, synced with the account like the weigh-ins. */
   cycle:{has:null,ask:null,periods:[],days:[]},
+  /* What is planned on the calendar, one stamped decision per entry — see domain/calendar.js. */
+  cal:{},
   friends:[],
   onboard:null
 }}
@@ -257,6 +259,8 @@ const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1,bfai:1,
      the worst of the three — activities are in SYNC_HISTORY, so a deleted
      one was not merely joined back but deliberately put back. */
   act:1,imp:1,impmap:1,
+  /* an own profile photo (data/avatars.js avaMine) */
+  ava:1,
   /* a meditation session (domain/sport-modes.js): a record of something that happened, removed by hand */
   mind:1,
   /* one glass of water logged (domain/water.js, ST.water.ent): a record, deleted from the water screen */

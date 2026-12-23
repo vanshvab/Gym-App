@@ -102,6 +102,8 @@ design      public/js/ui/drag-sort.js
 design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
+sport       public/js/ui/screen-cal.js
+sport       public/js/ui/screen-form.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
 sport       public/js/ui/sport-hue.js
@@ -157,6 +159,8 @@ training    public/js/ui/exercise-video.js
 import      public/js/domain/garmin*.js
 import      public/js/domain/fit.js
 import      public/js/domain/import*.js
+import      public/js/domain/export-tables.js
+import      public/js/ui/export-tables.js
 import      public/js/domain/program-text.js
 import      public/js/domain/program-format.js
 import      public/js/domain/ocr-columns.js
@@ -170,6 +174,8 @@ import      public/js/data/new-exercise.js
 import      public/js/data/zip.js
 import      public/js/ui/screen-garmin.js
 import      public/js/ui/screen-import.js
+import      public/js/ui/import-rides.js
+import      public/js/domain/act-merge.js
 import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
 import      public/js/scan-worker.js
@@ -197,8 +203,11 @@ food        public/js/data/food-icons.js
 
 endurance   public/js/domain/train-load.js
 endurance   public/js/domain/thresholds.js
+endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
+endurance   public/js/domain/workout-file.js
 endurance   public/js/domain/ble*.js
+endurance   public/js/domain/calendar.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
@@ -262,6 +271,7 @@ body        worker/safety.js
 body        worker/invite.js
 body        worker/moderation.js
 body        public/js/domain/photo-nsfw.js
+body        public/js/nsfw-worker.js
 
 cycle       public/js/domain/cycle.js
 cycle       public/js/data/cycle-*.js

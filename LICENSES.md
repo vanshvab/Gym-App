@@ -115,21 +115,15 @@ Until 2026-12 the map was `@lucawahlen/human-muscle` 1.0.0 (MIT, Copyright
 element with twenty coarse muscle groups, loaded on demand. It is gone, file
 and all. The figures here name every muscle the designer drew, they go into
 the HTML with the rest of the screen rather than hydrating a frame late, and
-nothing in them paints black and has to be repainted afterwards.
+nothing in them paints black and has to be repainted afterwards. Since 22 Dec 2026 no screen shows them.
 
-The sculpted figure that stands over those maps (`public/img/body/*-1.webp`, `public/js/data/body-figure.js`) is ours too:
-his and hers, front and back. The figures and their clothes were made with Recraft on 22 Dec 2026 on a paid plan, whose
+The sculpted figure the app shows in their place (`public/img/body/*-2.webp`, `public/js/data/body-figure.js`) is ours too:
+his and hers, front, back and in profile. The figures and their clothes were made with Recraft on 22 Dec 2026 on a paid plan, whose
 terms give the images to the account's holder, commercial use included
 (https://www.recraft.ai/docs/plans-and-billing/commercial-rights-ownership-and-copyright), but not for training AI. The
 muscles, the violet and the red were then drawn over them by our own scripts. No photograph, real person, brand or
 third-party picture was used. Each file says inside (XMP, `DigitalSourceType` = `trainedAlgorithmicMedia`) that it is
 AI-generated.
-
-The photographic mannequin (`public/img/body/man.webp`, `woman.webp`, front and back of each) and the muscle contours
-over it (`public/js/data/body-plate.js`) are ours too. The two figures were generated with Recraft on 22 Dec 2026 on a
-paid plan that was active before the first of them was generated; Recraft's terms give a paid plan's images to its
-user, commercial use included (https://www.recraft.ai/docs/plans-and-billing/commercial-rights-ownership-and-copyright); no photograph of a real
-person was used. They were cut out, resized and toned.
 
 ## The food goal pictures (`public/img/goal`)
 
@@ -253,12 +247,20 @@ account, whose output belongs to the account holder; then cut out, toned to grap
 is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
 `test/station-pictures.test.js` holds the folder.
 
-## Pictures of gyms (`public/img/gyms`)
+## Pictures of gyms (`public/img/places`)
 
-The 17 places offered as a gym's photo in «My gyms» (`GYM_PICS`, `domain/gyms.js`), vendored. AI illustrations generated on
-22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to the account holder. No real gym,
-person or brand is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
-`test/gyms-ui.test.js` holds the folder.
+The 21 scenes offered as a gym's picture in «My gyms» (`GYM_PICS`, `domain/gyms.js`), vendored, each cut out on nothing in two
+sizes: `<id>.webp` (900 × 900, the stage) and `<id>-s.webp` (480 × 480, a tile). AI illustrations generated on 22 Dec 2026 with
+Recraft (model `nano_banana_3`, some sharpened with its crisp upscale) on a paid account, whose output belongs to the account
+holder; then cut out and toned to graphite and violet. No real gym, person or brand is in them. Each file says what it is in its
+XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/gyms-ui.test.js` holds the folder.
+
+## Sign-in pictures (`public/img/signin`)
+
+The 15 animals of the sign-in screen (`SIGN_PICS`, `ui/screen-signin.js`), cut out, up to 1200 px on the long side, vendored.
+AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to
+the account holder, and chosen by Ivan. No name, logo or text of a real company is in them. Each file says what it is in its XMP (`DigitalSourceType` =
+`trainedAlgorithmicMedia`). `test/signin-gate.test.js` holds the folder.
 
 ## Recipe pictures (`public/img/recipes`)
 
@@ -403,3 +405,8 @@ The test pictures `test/fixtures/fitness-shirtless-body-up.jpg` and
 `test/fixtures/fitness-lower-back-curl.jpg` are `exercises/Body-Up/0.jpg` and
 `exercises/Lower_Back_Curl/0.jpg` of free-exercise-db at the pinned commit
 above (public domain, the Unlicense).
+
+## The three pictures on More (`public/img/more`)
+
+The dumbbell with a plaster, the drop and the weight stack are ours: made for OVERHUMAN with Recraft (23 Dec 2026, a paid
+plan, which gives the maker the rights to use the result commercially), then cut out and lightened for the dark theme.

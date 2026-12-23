@@ -17,7 +17,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const DT=fs.readFileSync(path.join(__dirname,'domain.test.js'),'utf8');
-const FILES=eval(DT.slice(DT.indexOf('const FILES=')+12,DT.indexOf('];',DT.indexOf('const FILES='))+1)).concat(['ui/screen-garmin.js']);
+const FILES=eval(DT.slice(DT.indexOf('const FILES=')+12,DT.indexOf('];',DT.indexOf('const FILES='))+1)).concat(['domain/act-merge.js','ui/screen-garmin.js']);
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,Set,navigator:{languages:['en-GB']},

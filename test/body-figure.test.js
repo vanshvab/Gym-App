@@ -3,8 +3,8 @@
    What must hold, on the running app with the real pictures, his and hers, dark and light:
      - every muscle of the app has a framing with that muscle lit in it, a filter tile, an outline and a lit piece on
        the body map: a muscle that lost its area would be an exercise with nothing lit;
-     - a list row, the exercise card and a sore muscle draw it, and one place switched off gets today's drawing back;
-     - with no file (offline before the first look) today's drawing stands, never an empty tile;
+     - a list row, the exercise card and a sore muscle draw it (that the drawing before it is nowhere, and what stands
+       with no pictures: test/old-figure-gone.test.js);
      - neighbouring volume bands can be told apart: the distance in CIE Lab between them, measured on the drawn pixels;
      - a movement known only by name shows its muscle, or the body unlit — never the ball Ivan called a globe
        («Там якийсь глобус стоїть. Чому там немає іконки?»).
@@ -41,7 +41,7 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
     ok(!gaps.length,tag+': every muscle has a lit area in the tile, the filter and the body map'+(gaps.length?' — missing '+gaps.join('; '):''));
 
     await a.screen("NAV=[{screen:'exList',params:{}}]",'.exrow .exthumb');
-    await p.waitForFunction("document.querySelectorAll('.exrow .bpl-t').length>5&&!document.querySelector('.exrow .bplwait')");
+    await p.waitForFunction("document.querySelectorAll('.exrow .bpl-t').length>5&&!document.querySelector('.exrow .bplstill')");
     const rows=await a.value("(function(){const r=[...document.querySelectorAll('.exrow .exthumb.mt')];return{n:r.length,plate:r.filter(x=>x.querySelector('.bpl-t')).length,old:r.filter(x=>x.querySelector('svg')).length,bg:getComputedStyle(document.querySelector('.bpl-t')).backgroundImage}})()");
     ok(rows.n>5&&rows.plate===rows.n&&rows.old===0&&rows.bg.indexOf('thumb-'+(sex==='m'?'man':'woman')+'-'+theme)>=0,tag+': all '+rows.n+' rows of the exercise list are the new figure from its own file');
     /* and the tile holds that figure, not a corner of its file: a bench press lights violet in the upper middle of its
@@ -52,15 +52,6 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
       const violet=(x0,y0,x1,y1)=>{const d=g.getImageData(x0*i.width,y0*i.height,(x1-x0)*i.width,(y1-y0)*i.height).data;let n=0;for(let k=0;k<d.length;k+=4)if(d[k+2]-d[k+1]>35)n++;return n/(d.length/4)};
       return{chest:violet(.25,.12,.75,.45),legs:violet(.2,.75,.8,.98)}},png.toString('base64'));
     ok(px.chest>(sex==='m'?0.55:0.3)&&px.legs<0.02,tag+': a bench press\'s tile shows a lit chest and an unlit waist (violet '+px.chest.toFixed(2)+' and '+px.legs.toFixed(2)+')');
-    if(theme==='dark'){
-      await a.value("(BODY_PLACES.catalogue=0,render(),1)");
-      ok(await a.value("!document.querySelector('.exrow .bpl-t')&&!!document.querySelector('.exrow .mtfig svg')"),tag+': the list switched off alone shows today\'s drawing');
-      await a.screen("NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",'.exbody');
-      await p.waitForSelector('.exbody .bplmap');
-      ok(true,tag+': the exercise card keeps the new figure while the list is off');
-      await a.value("(BODY_PLACES.catalogue=1,1)");
-    }
-
     /* the bands of the week: one muscle at a time painted in each band, the mean colour of its middle */
     await a.value("(function(){const d=document.createElement('div');d.id='bandbox';d.style.cssText='position:fixed;left:0;top:0;width:390px;height:844px;z-index:9999;background:var(--tile)';document.body.appendChild(d);bplReady('map+sore');return 1})()");
     await p.waitForFunction("bplReady('map+sore')");
@@ -128,16 +119,68 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   await p.evaluate(()=>bplReady('map','f'));await p.waitForFunction("bplReady('map','f')&&bplReady('map','m')");
   const two=await p.evaluate(()=>[bplFig('f',{},'f'),bplFig('f',{},'m'),bplFig('f',{})].map(h=>/map-(woman|man)-/.exec(h)[1]));
   ok(two.join()==='woman,man,man','both figures can be asked for on one phone, and without asking it is the profile\'s own');
+  /* Ivan's iPhone, 22 Dec 17:23: on Analytics both bodies stood cut straight across at the knee, only the shins drawn.
+     The pieces were fills (<pattern>) and WebKit does not repaint a shape when the picture in its fill arrives late, so
+     the strip of the page painted a moment earlier stayed empty. Chromium does repaint, so the cut itself cannot show
+     here (it was reproduced in WebKitGTK 2.52); what is held is what makes it impossible: every piece is a picture of
+     the figure's own svg, and the figure stands only when all its sheets are here and decoded. */
+  const H=await boot({lang:'en',seed:'lifter',page:DARK,state:"ST.profile.sex='m';save()",wire:async q=>{
+    await q.addInitScript(()=>{const d=HTMLImageElement.prototype.decode;HTMLImageElement.prototype.decode=function(){const s=this.src;return d.call(this).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>{(window.__dec=window.__dec||[]).push(/body\/(\w+)/.exec(s)&&RegExp.$1)})}});
+    await q.route('**/img/body/**',async r=>{await new Promise(d=>setTimeout(d,/\/map-/.test(r.request().url())?900:/\/sore-/.test(r.request().url())?300:600));r.continue()})}});
+  const cut=await H.page.evaluate(async()=>{
+    TAB='prog';NAV=[];render();const row=document.querySelector('.bmrow'),half=[],seen=[];
+    row.innerHTML='<div class="bmfig">'+bodyMap({chest:1,calves:'mav',quads:'hurt',biceps:.1},{place:'week'})+'</div>';
+    scrollTo(0,scrollY+row.getBoundingClientRect().top-650);
+    for(let i=0;i<90;i++){const f=[...row.querySelectorAll('.bplmap:not(.bplstill)')],dec=(window.__dec||[]).slice();
+      if(f.length){const need=[...new Set(f.flatMap(e=>[...e.querySelectorAll('image')].map(x=>/body\/(\w+)/.exec(x.getAttribute('href'))[1])))];
+        if(f.length<2||need.length<2||need.some(k=>dec.indexOf(k)<0))half.push([f.length,need,dec]);seen.push(i)}
+      if(seen.length>5)break; scrollBy(0,8); await new Promise(r=>setTimeout(r,50))}
+    const f=[...row.querySelectorAll('.bplmap:not(.bplstill)')];
+    return{half,waited:seen[0],figs:f.length,fills:f.filter(e=>/url\(/.test(e.outerHTML)).length+document.querySelectorAll('pattern image').length,pieces:row.querySelectorAll('.bplmap svg[data-k] > image').length,held:Object.keys(BPL_IMG).length}});
+  ok(!cut.half.length&&cut.waited>5&&cut.figs===2,'slow pictures out of order, the page scrolled: the figure is whole or not there yet, never cut at the knee ('+JSON.stringify(cut)+')');
+  ok(cut.fills===0&&cut.pieces>=6&&cut.held>=2,'no part of the figure is a fill that waits for its picture, and the pictures are kept once they are here');
+  ok(H.clean(),'nothing threw');
+  await H.close();
+  /* «довантажувалося через… секунд 5 чи 10» (Ivan, 22 Dec): the map's sheet as AVIF, at most 60 % of the webp; a phone
+     that cannot read AVIF gets the same figure from the webp; and what is fetched ahead leaves the line to a screen. */
+  const sz=(k,x)=>require('fs').statSync(require('path').join(__dirname,'../public/img/body/'+k+'-2.'+x)).size, all=['map','sore'].flatMap(k=>['man-dark','man-light','woman-dark','woman-light'].map(x=>k+'-'+x));
+  ok(all.every(k=>sz(k,'avif')<=.6*sz(k,'webp')),'the heavy sheets are at most 60 % of the webp ('+all.map(k=>(sz(k,'avif')/1000).toFixed(0)).join(', ')+' KB)');
+  for(const can of[true,false]){
+    const V=await boot({lang:'en',seed:'lifter',page:DARK,state:"ST.profile.sex='m';save()"}), asked=[];
+    V.page.on('request',r=>{if(/body\/map/.test(r.url()))asked.push(r.url().split('.').pop())});
+    const on=await V.page.evaluate(async can=>{if(!can)BPL_CAN=false; const d=document.createElement('div');d.innerHTML=bodyMap({chest:1},{place:'week'});document.body.appendChild(d);
+      for(let i=0;i<100&&!d.querySelector('.bplmap:not(.bplstill)');i++)await new Promise(r=>setTimeout(r,50));
+      const im=d.querySelector('image');return im&&im.getAttribute('href').split('.').pop()},can);
+    ok(on===(can?'avif':'webp')&&asked.every(x=>x===on)&&asked.length>0,(can?'the figure from the AVIF sheet':'no AVIF on this phone: the figure from the webp, and only it is fetched')+' ('+on+': '+asked+')');
+    await V.close();
+  }
+  /* the phone says it reads AVIF, and then this one cannot be read (cut short, a decoder's fault), or nothing arrives at all */
+  for(const bad of['broken','no line']){
+    const V=await boot({lang:'en',seed:'lifter',page:DARK,state:"ST.profile.sex='m';save()",wire:async q=>{await q.route('**/img/body/map-**',r=>bad==='no line'?r.abort():/avif/.test(r.request().url())?r.fulfill({contentType:'image/avif',body:Buffer.from('not a picture')}):r.continue())}});
+    const g=await V.page.evaluate(async()=>{const d=document.createElement('div');d.innerHTML=bodyMap({chest:1},{place:'week'});document.body.appendChild(d); const early=d.querySelectorAll('.bmfig>svg,.bplwait>svg').length, F='map-'+bplSex()+'-'+bplTheme();
+      for(let i=0;i<60&&BPL_FILE[F]===1;i++)await new Promise(r=>setTimeout(r,50)); await new Promise(r=>setTimeout(r,300));
+      return{early,after:d.querySelectorAll('.bmfig>svg,.bplwait>svg').length,file:BPL_FILE[F],from:(d.querySelector('.bplmap image')||{getAttribute(){return''}}).getAttribute('href').split('.').pop(),can:BPL_CAN}});
+    ok(g.early===2&&g.after===2&&(bad==='broken'?g.file===2&&g.from==='webp'&&g.can===false:g.file===3&&g.from===''&&g.can===true),bad+': '+(bad==='broken'?'an AVIF that cannot be read gives way to the webp':'two whole bodies stand, and the AVIF is asked for again later')+' ('+JSON.stringify(g)+')');
+    await V.close();
+  }
+  const G=await boot({lang:'en',seed:'lifter',page:DARK,state:"ST.profile.sex='m';save()"});
+  const gave=await G.page.evaluate(async()=>{await bplCan(); let stopped=0; const other=BPL_AHEAD={u:'/other',stop:{abort(){stopped++}},end:new Promise(()=>{})}; bplLoad('map-man-dark'); await new Promise(r=>setTimeout(r,50));
+    const a=stopped; let done; BPL_AHEAD={u:bplUrl('sore-man-dark'),stop:{abort(){stopped=99}},end:new Promise(r=>done=r)}; bplLoad('sore-man-dark'); await new Promise(r=>setTimeout(r,400));
+    const held=BPL_FILE['sore-man-dark']; done(); BPL_AHEAD=null; for(let i=0;i<80&&BPL_FILE['sore-man-dark']!==2;i++)await new Promise(r=>setTimeout(r,50)); return[a,held,BPL_FILE['sore-man-dark'],stopped]});
+  ok(gave.join()==='1,1,2,1','a screen that waits stops what is fetched ahead, or waits for its end when it is the same file ('+gave+')');
+  await G.close();
   /* the light sheets, for a screen that opens first: a silhouette at once, then the figure in the same box, his and hers
      together under 250 KB, and none of the full map asked for */
   const L=await boot({lang:'en',seed:'lifter',page:DARK,wire:async q=>{await q.route('**/img/body/**',async r=>{await new Promise(d=>setTimeout(d,900));r.continue()})}}), files=[];
   L.page.on('request',r=>{if(/img\/body/.test(r.url()))files.push(r.url().split('/').pop())});
-  const first=await L.page.evaluate(()=>{const d=document.createElement('div');d.id='lite';d.innerHTML=['f','m'].map(x=>'<div style="width:200px;height:400px">'+bplBody('f',{chest:1,biceps:.1},x,'fig','lite')+'</div>').join('');document.body.appendChild(d);
-    return[...d.querySelectorAll('svg')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect())}))});
+  /* booting passes the first run, which draws these very sheets: here nothing has been asked for yet */
+  const first=await L.page.evaluate(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k]);const d=document.createElement('div');d.id='lite';d.innerHTML=['f','m'].map(x=>'<div style="width:200px;height:400px">'+bplBody('f',{chest:1,biceps:.1},x,'fig','lite')+'</div>').join('');document.body.appendChild(d);
+    return[...d.querySelectorAll('svg.bplmap')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect())}))});
   await L.page.waitForFunction("!document.querySelector('#lite .bplstill')");
-  const then=await L.page.evaluate(()=>[...document.querySelectorAll('#lite svg')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect()),n:e.querySelectorAll('rect').length})));
+  const then=await L.page.evaluate(()=>[...document.querySelectorAll('#lite svg.bplmap')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect()),n:e.querySelectorAll('svg[data-k]').length})));
+  files.push(...await L.page.evaluate(()=>Object.keys(BPL_FILE)));
   const kb=['man','woman'].reduce((n,x)=>n+require('fs').statSync(require('path').join(__dirname,'../public/img/body/front-'+x+'-dark-2.webp')).size,0)/1024;
-  ok(first.every(x=>/bplstill/.test(x.c)&&/ fig/.test(x.c))&&then.every((x,i)=>/bplin/.test(x.c)&&/ fig/.test(x.c)&&x.b===first[i].b&&x.n===3)&&kb<250&&files.filter(f=>/^map-/.test(f)).length===0,
+  ok(first.every(x=>/bplstill/.test(x.c)&&/ fig/.test(x.c))&&then.every((x,i)=>/bplin/.test(x.c)&&/ fig/.test(x.c)&&x.b===first[i].b&&x.n===3)&&kb<250&&files.length>1&&files.filter(f=>/^map-/.test(f)).length===0,
     'a light sheet: the silhouette first, then the figure in the same box, both figures in '+kb.toFixed(0)+' KB without the full map ('+files.join(', ')+')');
   await L.close();
   /* glutes are read beside the brief, and the abductors are their own place on the hip */
@@ -159,13 +202,6 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   ok(rb.n===2&&!rb.old,'and so is the body on its muscles screen, front and back ('+JSON.stringify(rb)+')');
   await a.close();
 
-  const b=await boot({lang:'en',seed:'lifter',page:DARK,wire:async page=>{await page.route('**/img/body/**',r=>r.abort())},state:"ST.profile.sex='m';save()"});
-  await b.screen("NAV=[{screen:'exList',params:{}}]",'.exrow .exthumb');
-  await b.page.waitForTimeout(400);
-  ok(await b.value("[...document.querySelectorAll('.exrow .exthumb.mt')].every(x=>x.querySelector('svg')&&!x.querySelector('.bpl-t'))"),'with no picture (no signal, first look) today\'s drawing stands in every row');
-  await b.screen("NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",'.exbody .bm');
-  ok(await b.value("!!document.querySelector('.exbody .bmfig svg:not(.bplmap)')"),'and on the exercise card');
-  await b.close();
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.message);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

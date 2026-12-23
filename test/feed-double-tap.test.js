@@ -54,9 +54,8 @@ const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWB
   await W.call('POST','friends/request',{handle:'masha'},ivan);
   await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
 
-  const P=await boot({lang:'uk',seed:'lifter',state:SIGNIN(ivan)});
+  const P=await boot({wire:pg=>wire(pg,W),lang:'uk',seed:'lifter',state:SIGNIN(ivan)});
   if(!P){console.log('FAIL playwright is not installed here');process.exit(1)}
-  await wire(P.page,W);
   /* Masha's session: the fixture's longest one, through the app's own toPayload. */
   const pay=await P.value("(function(){const s=ST.sessions.slice().sort((a,b)=>b.entries.length-a.entries.length)[0];const p=toPayload(s);p.id='m-'+s.id;p.date=today();return p})()");
   await W.call('POST','workouts',{workouts:[pay]},masha);
@@ -135,8 +134,7 @@ const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWB
   await P.close();
 
   /* 6. reduce-motion: the heart fills, nothing flies */
-  const R=await boot({lang:'uk',seed:'none',state:SIGNIN(ivan),page:{reducedMotion:'reduce'}});
-  await wire(R.page,W);
+  const R=await boot({wire:pg=>wire(pg,W),lang:'uk',seed:'none',state:SIGNIN(ivan),page:{reducedMotion:'reduce'}});
   await R.screen(FEED,'.crewseg');
   await R.page.waitForSelector(BODY,{timeout:8000});await R.page.waitForTimeout(400);
   await R.page.evaluate(s=>document.querySelector(s).scrollIntoView({block:'center'}),BODY);

@@ -40,6 +40,17 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
       ok(b.length<one,k+' weighs '+b.length)}
     ok(sum<all*1024,d+' together '+sum)}
   });
+  /* Ivan, 22 Dec: «Ще й іконки не однакового розміру»: the skier stood at 76 % of the tile, the others at about 90 %.
+     Read off the light cut-out: from the top of the head to the lowest point, as a share of the tile. */
+  await t('the figures that stand upright are of one size: 84 to 100 % of the tile',async()=>{
+    const P=await boot({lang:'en',seed:'none'}); try{
+      const r=await P.page.evaluate(async ks=>{const out=[];for(const k of ks){const im=new Image();im.src='/img/sport/light/'+k+'.webp';await im.decode();
+        const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,160,160).data;let a=160,b=0;
+        for(let y=0;y<160;y++)for(let i=0;i<160;i++)if(d[(y*160+i)*4+3]>128){a=Math.min(a,y);b=Math.max(b,y);break}
+        out.push([k,Math.round((b-a+1)/1.6)])}return out},'gym bike run walk hike snow xcski football basketball'.split(' '));
+      ok(r.every(x=>x[1]>=84),r.join(' '));console.log('  '+r.join(' '));
+    }finally{await P.close()}
+  });
   await t('the service worker keeps them, cache first',()=>{
     ok(/startsWith\('\/img\/sport\/'\)/.test(fs.readFileSync(path.join(ROOT,'public/sw.js'),'utf8')),'sw.js does not know /img/sport/');
   });

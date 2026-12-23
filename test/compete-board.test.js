@@ -67,9 +67,9 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
     await W.call('POST','workouts',{workouts:[{id:k+n,date:day(n),title:'Push',duration_min:60,volume_kg:1200,sets:3,payload:{exercises:bench(70)}}]},u);
 
   const lang='uk';
-  const A=await boot({lang,seed:'lifter',state:SIGNIN(ivan)});
+  const ac=[];
+  const A=await boot({wire:pg=>wire(pg,W,ac),lang,seed:'lifter',state:SIGNIN(ivan)});
   if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
-  const ac=[]; await wire(A.page,W,ac);
   const p=A.page;
 
   /* 1. Friends tab → Competition → Back; a friend's profile → Compare → Back. */
@@ -165,8 +165,8 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
   await A.close();
 
   /* 5. «Не зараз» on Olena's phone. */
-  const B=await boot({lang,seed:'lifter',state:SIGNIN(olena)});
-  const bc=[]; await wire(B.page,W,bc);
+  const bc=[];
+  const B=await boot({wire:pg=>wire(pg,W,bc),lang,seed:'lifter',state:SIGNIN(olena)});
   await B.page.evaluate(()=>{viewSet('compete.tab','plan');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');render()});
   await until(B.page,()=>!!document.querySelector('.cp-ask'));
   await press(B,".cp-ask button[onclick=\"cpAsk('0')\"]");
