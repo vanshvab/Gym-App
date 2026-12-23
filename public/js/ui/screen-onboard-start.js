@@ -41,9 +41,9 @@ function fsSide(w){const n=L=>L.filter(k=>w[k]===2).length;return n(['back','ham
 /* The person's own figure, the one the rest of the app shows (ui/body-figure.js); with no sex answered both stand there,
    so nothing is assumed. `how`: 'lite' (to below the hips, a light file: this is the first screen a phone loads) where
    the legs fade out or are cut, 'small' where the whole body stands. */
-function fsFig(w,side,sx,how){
+function fsFig(w,side,sx,how,near){
   const s=sx||SEX(), v={}; Object.keys(w||{}).forEach(k=>v[k]=w[k]===2?1:.1);   /* the target, and what assists (bplLay) */
-  const one=x=>bplBody(side,v,x,'fs-fig',how||'lite');
+  const one=x=>bplBody(side,v,x,'fs-fig',how||'lite',near);
   return s?one(s):'<span class="fs-pair">'+one('f')+one('m')+'</span>';
 }
 

@@ -14,7 +14,15 @@ const lkChips=L=>'<div class="lk-chips">'+L.map(x=>'<span>'+esc(x)+'</span>').jo
 /* legs are looked at from the hips down: a day of legs, or a leg muscle, shows the lower half of the figure */
 const LK_LEGS=['quads','hams','glutes','calves','adductors'];
 const lkBody=(w,side,low,how)=>'<span class="lk-fig'+(low?' low':'')+'" aria-hidden="true">'+fsFig(w,side,SEX()||'m',low?'small':how)+'</span>';
-const lkMusFig=mus=>{const w={};mus.forEach(k=>w[k]=2);return lkBody(w,mus[0]==='triceps'?'b':fsSide(w),LK_LEGS.indexOf(mus[0])>=0)};
+/* A muscle is looked at from near: the part of the body its picture shows, [left, top, width] in the figure's units, square.
+   Of a pair on the arms, one. (Ivan, 23 Dec, of whole small figures: «Можна ж масштабувати виділені зони») */
+const LK_NEAR={neck:[432,128,160],neckflex:[432,128,160],traps:[392,136,240],chest:[397,190,230],back:[392,212,240],erectors:[417,318,190],cuff:[530,205,150],
+  fdelt:[530,200,150],sdelt:[530,200,150],rdelt:[530,200,150],biceps:[545,268,150],triceps:[545,268,150],forearm:[565,352,170],
+  abs:[417,306,190],obliques:[412,306,200],glutes:[402,374,220],abduct:[402,362,220],quads:[397,508,230],adduct:[397,500,230],hams:[397,540,230],calves:[402,700,220],tibialis:[402,700,220]};
+const LK_BACK=['triceps','calves','erectors','cuff','abduct','glutes','hams'];   /* seen from behind */
+const lkMusFig=mus=>{const w={},z=LK_NEAR[mus[0]];mus.forEach(k=>w[k]=2);
+  /* the light sheet ends below the hips, so a leg comes from the full one */
+  return'<span class="lk-fig near" aria-hidden="true">'+fsFig(w,LK_BACK.indexOf(mus[0])>=0?'b':fsSide(w),SEX()||'m',z[1]>=500?'full':'lite',z)+'</span>'};
 
 /* a plan left half built, where a plan is started; it is deleted in the editor, which asks first */
 function lkUnfin(){
