@@ -90,6 +90,7 @@ is([lo.date,lo.t,lo.dur],[ed.date,ed.t,ed.dur],'totals with no start time: it is
 const cut=A.fitActivity(new Uint8Array(raw('garmin-edge810-power.fit.gz')).subarray(0,120000)), ca=A.rideParcel([{o:cut}],()=>MAX).acts[0];
 is([cut.cut,ca&&ca.type,ca&&ca.gtype,ca&&ca.date,ca&&ca.dur>40&&ca.dur<78.3,ca&&ca.pw>200],[true,'other',undefined,'2013-08-16',true,true],
   'a file cut short (the battery died) still gives the ride up to there, with its power; the sport stood at the end, so it is asked');
+is([cut,A.fitActivity(new Uint8Array(raw('garmin-edge810-power.fit.gz')))].map(o=>A.rideParcel([{o:o}],()=>MAX).no.cut),[1,0],'and the person is told: the file is counted as cut, a whole one is not');
 is(parcel(null,{fmt:'fit',kind:4,legs:[]}).no.unread,2,'an unreadable file is counted, not lost silently');
 
 /* ---------- one workout, two sources ---------- */

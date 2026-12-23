@@ -12,7 +12,7 @@
    THE METHOD. A Bayesian update on a grid of whole sets, 0 to 60:
      prior        a discrete normal centred on RP's table MRV, with a spread
                   of half the table's MAV-to-MRV gap and never under 2 sets
-                  (chest: 24 ± 4). The grid reaches far past the bounds on
+                  (chest: 20 ± 2). The grid reaches far past the bounds on
                   purpose, so the prior alone has its median exactly on the
                   table value — a grid cut at the bounds would lean it.
      a break      two missed sessions in a row at V direct sets (meso.js, the
