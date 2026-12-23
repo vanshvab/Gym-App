@@ -67,7 +67,7 @@ const DUE="ST.settings.msDay=5;ST.settings.msEvery=1;ST.profile.bw=[{date:'2026-
     await pg.evaluate(()=>navBack());
     await pg.click('[data-ck="photo"] .k-btn.ghost');
     is(await pg.evaluate(()=>[ST.settings.ckSkipP,photoDue()]),['2026-12-05','2026-12-12'],'the skip lasts until the next due date');
-    await pg.click('.k-bar .k-btn');
+    await pg.click('.ck-end .k-btn');
     const d=await pg.innerText('.k-screen');
     ok(/Check-in done/.test(d)&&/Next: weight, 9 December/.test(d),d);
     ok(/82[.]3 kg/.test(d)&&/1 place\b/.test(d)&&/Skipped/.test(d),d);
@@ -77,21 +77,40 @@ const DUE="ST.settings.msDay=5;ST.settings.msEvery=1;ST.profile.bw=[{date:'2026-
 
   await t('something still due is not called done',async()=>{
     await pg.evaluate(DUE+"ST.settings.ckSkipM=today();"+HOME+"go('checkin')");
-    await pg.click('.k-bar .k-btn');
+    await pg.click('.ck-end .k-btn');
     const d=await pg.innerText('.k-screen');
     ok(!/Check-in done/.test(d)&&/Still due: weight, pics/.test(d),d);
   });
 
   await t('nothing entered and nothing put off: Done simply closes, and marks nothing',async()=>{
     await pg.evaluate(DUE+HOME+"go('checkin')");
-    await pg.click('.k-bar .k-btn');
+    await pg.click('.ck-end .k-btn');
     is(await pg.evaluate(()=>[NAV.length,ckItems().every(x=>x.due)]),[0,true]);
+  });
+
+  /* Ivan, 22 Dec: «Дивна кнопка… не зрозуміло що ця кнопка робить. Я натиснув її, воно щось зробило а я навіть нічого
+     не заповнив. Жодної реакції», and on his recording the pinned button trembled while the page scrolled. */
+  await t('the last button says what it will do, answers a tap with nothing entered, and moves with the page',async()=>{
+    await pg.evaluate(DUE+HOME+"go('checkin')");
+    const end=()=>pg.evaluate(()=>{const b=document.querySelector('.ck-end .k-btn'),r=b.getBoundingClientRect();return{t:b.innerText,mid:Math.round(r.left+r.width/2),y:Math.round(r.top+scrollY),bar:document.querySelectorAll('.k-bar').length,n:document.querySelector('.ck-prt b').innerText}});
+    const a=await end();
+    is([a.t,a.mid,a.bar,a.n],['Do it later',195,0,'0 of 3']);
+    await pg.evaluate(()=>scrollBy(0,90));
+    is((await end()).y,a.y,'it slides over the page');
+    await pg.click('.ck-end .k-btn');
+    ok(/Nothing was saved/.test(await pg.innerText('#island')),'no word after the tap');
+    await pg.evaluate("go('checkin')");
+    await pg.fill('#ck_w','82');
+    is((await end()).t,'Finish check-in','a typed weight is something entered');
+    await pg.click('[data-ck="weight"] .btn.primary');
+    const b=await end();
+    is([b.t,b.n],['Finish check-in','1 of 3']);
   });
 
   await t('a weight typed and not logged is logged by Done, not lost',async()=>{
     await pg.evaluate(DUE+HOME+"go('checkin')");
     await pg.fill('#ck_w','81.7');
-    await pg.click('.k-bar .k-btn');
+    await pg.click('.ck-end .k-btn');
     is(await pg.evaluate(()=>[ST.profile.bw[0].date,ST.profile.bw[0].kg]),['2026-12-05',81.7]);
   });
 
