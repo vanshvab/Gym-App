@@ -53,7 +53,6 @@ function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PA
        попапом»); the sheets left are the short answers asked from its rows, over the Settings screen */
     {n:'Settings > Warm-up and cool-down',js:'setSheet();wcSheet(true)'},
     {n:'Settings > Shared patterns',js:'setSheet();researchSheet()'},
-    {n:'Settings > When to eat',js:'setSheet();mealSheet()'},
     {n:'Settings > Sounds',js:'setSheet();sndOwnLoad().then(soundsSheet)'},
   ];
   const WAYS=[

@@ -228,7 +228,7 @@ function viewSetFood(){
     stGroup('',[stSwitch(t('set.carbs'),cc,'setCCS2')],t('set.carbsF')),
     stGroup(t('set.cards'),[stSwitch(t('set.water'),waterOn(),'setWaterS'),
       typeof cafCardOn==='function'?stSwitch(t('food.cafSetRow'),cafCardOn(),'setCafCardS'):''].filter(Boolean),typeof cafCardOn==='function'?t('food.cafSetSub'):''),
-    stGroup('',[stRow({label:t('set.meals'),value:t(typeof mwOn==='function'&&mwOn()?'set.mealsOn':'set.mealsOff'),onclick:'mealSheet()',attr:'id="p_meals"'})])])});
+    stGroup('',[stRow({label:t('set.meals'),value:t(typeof mwOn==='function'&&mwOn()?'set.mealsOn':'set.mealsOff'),onclick:'mealTimesOpen()',attr:'id="p_meals"'})])])});
 }
 function viewSetFoodMode(){
   const fm=typeof foodMode==='function'?foodMode():'soft';

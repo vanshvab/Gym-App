@@ -10,15 +10,14 @@
 /* Laid out as the day it describes: your hours as settings rows at the top,
    then the plan as a timeline — each meal on the rail with what it is for,
    training and bedtime on the same rail so the spacing explains itself —
-   then the few things worth knowing, each with its sign. */
-function mealSheet(){
-  const sh=document.querySelector('.sheet'), top=sh?sh.scrollTop:0;
-  mealSheetDraw();
-  const sh2=document.querySelector('.sheet'); if(sh2&&top)sh2.scrollTop=top;
-}
+   then the few things worth knowing, each with its sign.
+
+   A screen of its own (Ivan, 23 Dec: «Це меню не повинно бути попапом. Я повинен мати змогу повернутися в
+   нього»): My day opens over it and Back comes back here. */
+function mealTimesOpen(){if(typeof closeSheet==='function'&&SHEET)closeSheet();go('mealTimes')}
 /* A fix the advice offers ("put the last meal at 21:00") writes My day. */
-function mealFix(k,v){setMwTime(k,v);mealSheet()}
-function mealSheetDraw(){
+function mealFix(k,v){setMwTime(k,v);render()}
+function viewMealTimes(){
   const st=mwState(), n=mealsPerDay();
   /* The advice is given the same two numbers the meal cards are given.
      Without them it fell back to bodyweight × 0.4 and the screen stated two
@@ -26,8 +25,9 @@ function mealSheetDraw(){
      goal, the panel under them saying 33 g from a rule of thumb. Three times
      33 is not his target and never was. One screen, one number. */
   const plan=mwMeals(st,n), adv=mealAdvice({meals:n,protein:mealGoal('p'),bw:mealBw()});
-  const t=function(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-  const TAG={protein:['Білок','p'],carbs:['Вуглеводи','c'],casein:['Молочне','f']};
+  const TAG={protein:['mt.protein','p'],carbs:['mt.carbs','c'],casein:['mt.dairy','f']};
+  /* Each meal by the name it has in the diary and in My day. */
+  const named=Array.isArray(st.times)&&st.times.length===plan.length?mealsNamed(st.times):null;
   /* The timeline: meals, training and sleep, in clock order. */
   const ev=plan.map(function(m,i){
     const k=i===plan.length-1?'casein':(st.train!=null&&mwNear(m,st.train,150)?'carbs':'protein');
@@ -47,52 +47,48 @@ function mealSheetDraw(){
   const first=plan.length?plan[0]:0;
   ev.sort(function(a,b){return((a.m-first+1440)%1440)-((b.m-first+1440)%1440)});
 
-  sheet('<h3>Коли їсти</h3>'+
-    '<p class="tiny muted" style="margin:-10px 0 14px">Вкажи свої години — решту розставить рушій. Анаболічного вікна не існує; значення має рівний розподіл білка.</p>'+
-
+  const body=['<p class="tiny muted">'+esc(t('mt.lead'))+'</p>',
     '<div class="mscard">'+
-      mealSwitch('label','Позначки на щоденнику',mwOn(),'mealOnS')+
-      mealSwitch('clock','Снідаю',!!st.breakfast,'mealBfS')+
-    '</div>'+
-    /* The hours — meals, training, sleep — are set in My day; this sheet
+      mealSwitch('label',t('mt.marks'),mwOn(),'mealOnS')+
+      mealSwitch('clock',t('mt.breakfast'),!!st.breakfast,'mealBfS')+
+    '</div>',
+    /* The hours — meals, training, sleep — are set in My day; this screen
        shows the plan built from them. */
-    '<div style="margin-top:10px">'+dayLinkRow(Object.keys(probs).length>0)+'</div>'+
+    dayLinkRow(Object.keys(probs).length>0),
 
-    (plan.length?'<div class="sectitle" style="margin-top:20px">Твій день</div><div class="mstl">'+ev.map(function(e){
-        if(e.kind==='train')return'<div class="mse ev"><span class="num">'+t(e.m)+'</span><i class="dot ev">'+icon('barbell',12)+'</i>'+
-          '<div class="grow"><b>'+esc(tr('Тренування'))+'</b></div></div>';
-        if(e.kind==='sleep')return'<div class="mse ev"><span class="num">'+t(e.m)+'</span><i class="dot ev">'+icon('sleep',12)+'</i>'+
-          '<div class="grow"><b>'+esc(tr('Сон'))+'</b></div></div>';
+    (plan.length?'<div><div class="sectitle">'+esc(t('mt.yourDay'))+'</div><div class="mstl">'+ev.map(function(e){
+        if(e.kind==='train')return'<div class="mse ev"><span class="num">'+dayHHMM(e.m)+'</span><i class="dot ev">'+icon('barbell',12)+'</i>'+
+          '<div class="grow"><b>'+esc(t('day.training'))+'</b></div></div>';
+        if(e.kind==='sleep')return'<div class="mse ev"><span class="num">'+dayHHMM(e.m)+'</span><i class="dot ev">'+icon('sleep',12)+'</i>'+
+          '<div class="grow"><b>'+esc(t('mt.sleep'))+'</b></div></div>';
         /* The numbers the day already knows, so the card can say how much
            rather than only what. */
         const tip=mwTip(e.k,{bw:mealBw(),carbs:mealGoal('c'),protein:mealGoal('p'),meals:n}), tg=TAG[e.k];
-        return'<div class="mse"><span class="num">'+t(e.m)+'</span><i class="dot"></i>'+
-          '<div class="grow msecard"><div class="spread"><b>'+esc(tr('Прийом'))+' '+(e.i+1)+'</b><span class="mtag '+tg[1]+'">'+esc(tr(tg[0]))+'</span></div>'+
+        return'<div class="mse"><span class="num">'+dayHHMM(e.m)+'</span><i class="dot"></i>'+
+          '<div class="grow msecard"><div class="spread"><b>'+esc(named?mealName(named[e.i]):t('day.meal',{n:e.i+1}))+'</b><span class="mtag '+tg[1]+'">'+esc(t(tg[0]))+'</span></div>'+
           '<span class="tiny dim">'+esc(tr(tip.d))+'</span></div></div>';
-      }).join('')+'</div>'
-      :'<p class="tiny" style="color:var(--warn);margin-top:14px">Між першим і останнім прийомом менше двох годин — розставити нічого.</p>')+
+      }).join('')+'</div></div>'
+      :'<p class="tiny mtnone">'+esc(t('mt.tooShort'))+'</p>'),
 
-    (adv.length?'<div class="sectitle" style="margin-top:20px">Що варто знати</div>'+
+    (adv.length?'<div><div class="sectitle">'+esc(t('mt.know'))+'</div>'+
       adv.map(function(a){
         const w=a.k==='warn';
         return'<div class="msadv'+(w?' warn':'')+'">'+icon(w?'warn':'info',18)+'<div class="grow"><b>'+esc(tr(a.t))+'</b>'+
           '<span class="tiny">'+esc(tr(a.d))+'</span>'+
           /* The likely fix, one tap away, when the engine can name it. */
-          (a.fix!=null&&a.f?'<button class="btn sm primary" style="margin-top:10px" onclick="mealFix(\''+a.f+'\','+a.fix+')">'+
-            esc(tr('Поставити'))+' '+t(a.fix)+'</button>':'')+'</div></div>';
-      }).join(''):'')+
+          (a.fix!=null&&a.f?'<button class="btn sm primary" onclick="mealFix(\''+a.f+'\','+a.fix+')">'+
+            esc(t('mt.set',{at:dayHHMM(a.fix)}))+'</button>':'')+'</div></div>';
+      }).join('')+'</div>':''),
 
-    '<button class="btn block primary" style="margin-top:16px" onclick="mealDone()">Готово</button>');
+    uiBtn(t('mt.done'),'mealDone()','primary')];
+  return uiScreen({title:t('set.meals'),body:uiStack.apply(null,body.filter(Boolean))});
 }
 /* Pressing Done is the person saying "this is my day": the prompt beside the
-   diary is not shown again, and the marks go on unless they turned them off
-   on purpose here. */
+   diary is not shown again. The marks stay as the switch above shows them. */
 function mealDone(){
-  const st=mwState();
-  if(!st.set){st.set=true;if(st.on==null||!st.touched)st.on=true}
-  save();closeSheet();render();
+  mwEdit().set=true;save();navBack();
 }
-/* The app's one switch row, with this sheet's icon. */
+/* The app's one switch row, with this screen's icon. */
 function mealSwitch(ic,label,on,fn){return switchRow(label,on,fn,{icon:ic})}
 /* The two numbers the meal cards need, each read where the rest of the app
    reads it, and each allowed to be missing: a person who has not weighed
@@ -108,21 +104,5 @@ function mealGoal(k){
   const g=(ST.food&&ST.food.goals)||{};
   return typeof g[k]==='number'&&isFinite(g[k])?g[k]:0;
 }
-/* The segmented control this screen uses, same shape as the profile's. */
-function mealPill(label,cur,fn){
-  return'<div class="setrow2"><span>'+esc(tr(label))+'</span><div class="seg" role="group" aria-label="'+esc(tr(label))+'">'+
-    [['1','Так'],['0','Ні']].map(function(o){
-      return'<button aria-pressed="'+(cur===o[0])+'" onclick="'+fn+'(\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>';
-    }).join('')+'</div></div>';
-}
-function mealOnS(v){setMwOn(v==='1');mwEdit().touched=true;save();mealSheet();render()}
-function mealBfS(v){setMwBreakfast(v==='1');mealSheet()}
-
-/* "08:30" -> minutes. An empty training field means "not stated", which is
-   different from midnight and is kept as null. */
-function mealTime(k,v){
-  const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||''));
-  if(!m){if(k==='train')setMwTime('train','');mealSheet();return}
-  setMwTime(k,(+m[1])*60+(+m[2]));
-  mealSheet();
-}
+function mealOnS(v){setMwOn(v==='1');mwEdit().touched=true;save();render()}
+function mealBfS(v){setMwBreakfast(v==='1');render()}
