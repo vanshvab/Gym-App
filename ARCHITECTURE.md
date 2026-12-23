@@ -262,7 +262,8 @@ public/
 | Екрани | `ui/screen-*.js` — по файлу на екран чи область (`ui/screen-erase.js` — видалення акаунта, `ui/screen-admin.js` — адмін-панель власника: рядок у Профілі лише після `owner:true` з `/api/me`, відповіді лише в памʼяті сторінки, `ui/screen-consent.js` — дві згоди й перемикачі в «Приватне»); `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
 
 Поза шарами: `js/scan-worker.js` — зчитувач штрихкодів у Web Worker
-(zxing-cpp у WebAssembly).
+(zxing-cpp у WebAssembly); `js/nsfw-worker.js` — модель перевірки 18+
+(TensorFlow.js), щоб екран не завмирав.
 
 ## Сервер
 
