@@ -119,6 +119,9 @@ function viewFor(cur,ob){
     if(cur.screen==='calAdd')return viewCalAdd(cur.params);
     if(cur.screen==='form')return viewForm(cur.params);
     if(cur.screen==='zones')return viewZones(cur.params);
+    if(cur.screen==='calEdit')return viewCalEdit(cur.params);
+    if(cur.screen==='act')return viewAct(cur.params);
+    if(cur.screen==='curve')return viewCurve();
     if(cur.screen==='thrEdit')return viewThrEdit(cur.params);
     if(cur.screen==='thrTest')return viewThrTest(cur.params);
     /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */

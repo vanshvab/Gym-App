@@ -90,7 +90,7 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
     });
     await t(th+': one activity opened — its first figure is its sport\'s',async()=>{
       for(const sp of ['bike','run','swim']){
-        const c=await pg.evaluate(k=>{actDetail(ST.activities.find(a=>a.type===k).id);const b=[...document.querySelectorAll('#scrim .actgrid b')].map(e=>getComputedStyle(e).color);closeSheet();return b},sp);
+        const c=await pg.evaluate(k=>{actDetail(ST.activities.find(a=>a.type===k).id);const b=[...document.querySelectorAll('#view .actgrid b')].map(e=>getComputedStyle(e).color);back();return b},sp);
         ok(c.length>1&&near(c[0],H[sp])&&!near(c[1],H[sp]),sp+': '+c);
       }
     });

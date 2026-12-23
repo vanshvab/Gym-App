@@ -64,15 +64,16 @@ function calDayHtml(d,items,all){
   return'<div class="cal-day'+(now?' now':'')+(items.length?'':' rest')+'"'+(now?' aria-current="date"':'')+'><div class="cal-dd"><small>'+esc(calWd(d))+'</small><b>'+(+d.slice(8))+'</b></div>'+
     (items.length?'<div class="cal-its">'+items.map(i=>calItemHtml(i,all)).join('')+'</div>':'<span class="cal-rest">'+esc(t('cal.rest'))+'</span>')+add+'</div>';
 }
+/* Done of planned, with a bar. k: how much of the plan it fills, when that is not a/b. */
+const calMeter=(l,a,b,f,k)=>'<div class="cal-m"><span>'+esc(l)+'</span><b>'+(a==null?'—':esc(f(a)))+(b>0?'<i>'+esc(t('cal.of',{v:f(b)}))+'</i>':'')+'</b>'+
+    (b>0?'<span class="cal-tr" aria-hidden="true"><i style="width:'+Math.min(100,(k==null?a||0:k)/b*100).toFixed(1)+'%"></i></span>':'')+'</div>';
 function calSum(ws,sc){
   const s=calWeekSummary(ws,sc), P=s.plan, D=s.done; if(!P.n&&!D.n)return'';
-  const m=(l,a,b,f,k)=>'<div class="cal-m"><span>'+esc(l)+'</span><b>'+(a==null?'—':esc(f(a)))+(b>0?'<i>'+esc(t('cal.of',{v:f(b)}))+'</i>':'')+'</b>'+
-    (b>0?'<span class="cal-tr" aria-hidden="true"><i style="width:'+Math.min(100,k/b*100).toFixed(1)+'%"></i></span>':'')+'</div>';
   const n=v=>fmtNum(Math.round(v)), end=addDays(ws,6), F=end<today()?loadSeries(end,end,sc==='all'?null:sc)[0]:ws<=today()?loadState(today(),sc==='all'?null:sc):loadForecast(end,sc==='all'?null:sc).rows.pop();
   const c=(v,l)=>'<div><b>'+esc(v)+'</b><small>'+esc(l)+'</small></div>';
   const four=[F&&F.fitness!=null?c(n(F.fitness),t('cal.fitness')):'',F&&F.fatigue!=null?c(n(F.fatigue),t('cal.fatigue')):'',F&&F.form!=null?c(uiSigned(F.form,0)||'0',t('cal.form')):'',
     D.dist>0?c(fmtNum(Math.round(D.dist*10)/10),t('nd.km')):''].filter(Boolean);
-  return'<div class="card cal-sum"><b class="cal-sumt">'+esc(t('cal.week'))+'</b><div class="cal-two">'+m(t('cal.time'),D.min,P.min,calHM,s.kept.min)+m(t('cal.loadT'),s.unread&&!D.load?null:D.load,P.load,n,s.kept.load)+'</div>'+
+  return'<div class="card cal-sum"><b class="cal-sumt">'+esc(t('cal.week'))+'</b><div class="cal-two">'+calMeter(t('cal.time'),D.min,P.min,calHM,s.kept.min)+calMeter(t('cal.loadT'),s.unread&&!D.load?null:D.load,P.load,n,s.kept.load)+'</div>'+
     (four.length?'<div class="cal-four">'+four.join('')+'</div>':'')+(s.unknown?'<p class="tiny muted">'+esc(t('cal.unknown',{n:s.unknown}))+'</p>':'')+(s.unread?'<p class="tiny muted">'+esc(t('cal.unread',{n:s.unread}))+'</p>':'')+'</div>';
 }
 function viewCal(p){
@@ -113,7 +114,7 @@ function calAbs(s,sp,date){
 }
 function calSteps(x){
   const row=(s,ind)=>uiRow({raw:true,cls:ind?'cal-ind':'',pic:'<i class="cal-zc" style="opacity:'+CAL_ZOP[(s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))||1)-1]+'"></i>',
-    label:esc(t(CAL_STEP[s.k]||CAL_STEP.work)+' · '+(s.dur.t==='dist'?t('cal.km',{v:fmtNum(s.dur.v/1000)}):s.dur.v%60?t('cal.sec',{n:s.dur.v}):t('cal.min',{n:s.dur.v/60}))),sub:esc(calAbs(s,x.sport,x.date))});
+    label:esc(t(CAL_STEP[s.k]||CAL_STEP.work)+' · '+(s.dur.t==='dist'?(s.dur.v%1000?t('build.m',{v:fmtNum(s.dur.v)}):t('cal.km',{v:fmtNum(s.dur.v/1000)})):s.dur.v%60?t('cal.sec',{n:s.dur.v}):t('cal.min',{n:s.dur.v/60}))),sub:esc(calAbs(s,x.sport,x.date))});
   const walk=(l,ind)=>l.reduce((a,s)=>a.concat(s.k==='rep'?['<div class="cal-rep">'+icon('repeat',16)+'<span>'+esc(t('cal.times',{n:s.n}))+'</span></div>'].concat(walk(s.steps,1)):[row(s,ind)]),[]);
   return'<div class="k-group"><div class="k-sec">'+esc(t('cal.steps'))+'</div>'+uiList(walk(x.steps,0))+'</div>';
 }
@@ -135,6 +136,7 @@ function viewCalItem(p){
     x.src==='meso'?'':uiRow({raw:true,pic:uiPic('close'),label:esc(t('cal.other')),onclick:"calPick("+calArg(x.id)+")"})].filter(Boolean)));
   if(x.fact===false&&x.date<=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('undo'),label:esc(t('cal.again')),sub:esc(t('cal.againSub')),onclick:'calPick('+calArg(x.id)+',null)'})]));
   if(x.src==='stw')blocks.push(calSteps(x));
+  if(x.src==='stw'&&!f&&ahead&&x.date>=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('edit'),label:esc(t('build.edit')),chev:true,onclick:'go(\'calEdit\',{cal:'+calArg(x.id)+'})'})]));
   if(x.src==='meso'){
     const m=(ST.mesos||[]).find(y=>y.id===x.meso.id);
     if(m&&m.days[x.meso.d])blocks.push(uiList(m.days[x.meso.d].slots.map((s,k)=>uiRow({raw:true,pic:exPic(exById(s.exId),40,{fig:1}),label:esc(exTitle(s.exId)),sub:esc(t('cal.sets',{n:plannedSets(m,x.meso.d,k,x.meso.w)}))}))));
@@ -201,8 +203,9 @@ function viewCalAdd(p){
   else{
     blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.repeat'))+'</div>'+uiChips([['1',t('cal.once')]].concat([4,8,12].map(n=>[String(n),t('cal.weeks',{n:n})])),String(rep),'calAddRep')+'</div>');
     const row=(w,name,go)=>{const x={src:'stw',sport:sp,date:date,steps:w.steps,name:name}, line=calLine(x);return'<button type="button" class="cal-tpl" onclick="'+go+'"><span class="cal-t"><b>'+esc(name)+'</b></span>'+calGraph(x,26)+(line?'<small>'+esc(line)+'</small>':'')+'</button>'};
+    if(STW_METRICS[sp])blocks.push(uiList([uiRow({raw:true,cls:'zn-row',pic:uiPic('edit'),label:esc(t('build.own')),sub:esc(t('build.ownSub')),chev:true,onclick:"go('calEdit',{sport:'"+sp+"',date:'"+date+"',rep:"+rep+"})"})]));
     const mine=stwList().filter(w=>w.sport===sp);
-    if(mine.length)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.mine'))+'</div><div class="cal-tpls">'+mine.map(w=>row(w,w.name||calTplName(w.tpl,sp),"calPutStw('"+safeId(w.id)+"')")).join('')+'</div></div>');
+    if(mine.length)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.mine'))+'</div><div class="cal-tpls">'+mine.map(w=>{const nm=w.name||calTplName(w.tpl,sp);return'<div class="sb-mine">'+row(w,nm,"calPutStw('"+safeId(w.id)+"')")+'<button type="button" class="iconbtn" aria-label="'+esc(t('build.editMine',{name:nm}))+'" onclick="go(\'calEdit\',{id:'+calArg(w.id)+'})">'+icon('edit',18)+'</button></div>'}).join('')+'</div></div>');
     const tpl=Object.keys(STW_TPL).filter(k=>STW_TPL[k].sports.indexOf(sp)>=0);
     if(tpl.length)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.ready'))+'</div><div class="cal-tpls">'+tpl.map(k=>row(calTplOnce(k,sp),calTplName(k,sp),"calPutTpl('"+k+"')")).join('')+'</div></div>');
     const kind=CAL_KINDS_UI.indexOf(p.kind)>=0?p.kind:'easy', dur=+p.dur||60;

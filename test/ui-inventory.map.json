@@ -21961,5 +21961,572 @@
   "screen": "thrInfo",
   "block": "zones: what a threshold is",
   "view": "як є"
+ },
+ "nd-curve-empty|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|button|What the power curve is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|tab|# days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|tab|All time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|tab|Year": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "sheet:curve: what the power curve is|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curveInfo",
+  "block": "curve: what the power curve is",
+  "view": "як є"
+ },
+ "nd-act-swim|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act-swim|button|Delete activity": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|Delete activity": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|Open the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|Power curve": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|What Garmin load is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|What weighted power is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "sheet:workout: what weighted power is|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "actNpInfo",
+  "block": "workout: what weighted power is",
+  "view": "як є"
+ },
+ "nd-act-swim|button|What SWOLF is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "sheet:workout: what SWOLF is|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "actSwInfo",
+  "block": "workout: what SWOLF is",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Build your own": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Cool-down · # min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Easy · # min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|One repeat fewer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|One repeat more": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Repeat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Set your threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Template": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Warm-up · # min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|button|Work · # min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|checkbox|Keep in My workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-plan|textbox|Name": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Cool-down · # min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Repeat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Set your threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Template": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Warm-up · # min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|button|Work · # min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|checkbox|Keep in My workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit|textbox|Name": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-item|button|Change the steps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "sheet:builder: a repeat|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbRepSheet",
+  "block": "builder: a repeat",
+  "view": "як є"
+ },
+ "sheet:builder: a repeat|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbRepSheet",
+  "block": "builder: a repeat",
+  "view": "як є"
+ },
+ "sheet:builder: a repeat|button|Keep the steps, drop the repeat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbRepSheet",
+  "block": "builder: a repeat",
+  "view": "як є"
+ },
+ "sheet:builder: a repeat|button|Move down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbRepSheet",
+  "block": "builder: a repeat",
+  "view": "як є"
+ },
+ "sheet:builder: a repeat|button|Move up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbRepSheet",
+  "block": "builder: a repeat",
+  "view": "як є"
+ },
+ "sheet:builder: a repeat|button|Remove the repeat with its steps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbRepSheet",
+  "block": "builder: a repeat",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Add a step after it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Cool-down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Easy": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|From higher": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|From lower": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Longer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Move down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Move up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Remove the step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Shorter": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|To higher": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|To lower": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Warm-up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|button|Work": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|radio|# · Above threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|radio|# · Easy": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|radio|# · Endurance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|radio|# · Tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|radio|# · Threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a step|radio|No target, by feel": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbStep",
+  "block": "builder: a step",
+  "view": "як є"
+ },
+ "sheet:builder: a template|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbTplSheet",
+  "block": "builder: a template",
+  "view": "як є"
+ },
+ "sheet:builder: a template|button|Endurance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbTplSheet",
+  "block": "builder: a template",
+  "view": "як є"
+ },
+ "sheet:builder: a template|button|Recovery": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbTplSheet",
+  "block": "builder: a template",
+  "view": "як є"
+ },
+ "sheet:builder: a template|button|Short hard # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbTplSheet",
+  "block": "builder: a template",
+  "view": "як є"
+ },
+ "sheet:builder: a template|button|Sweet spot # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbTplSheet",
+  "block": "builder: a template",
+  "view": "як є"
+ },
+ "sheet:builder: a template|button|Threshold # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbTplSheet",
+  "block": "builder: a template",
+  "view": "як є"
  }
 }
