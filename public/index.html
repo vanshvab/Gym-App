@@ -6567,12 +6567,15 @@ img.gy-sc{object-fit:contain!important}
 .k-bar{position:sticky;bottom:calc(var(--nav-h) + var(--kbh,0px) - var(--tblag,0px));z-index:5;display:flex;gap:var(--sp-2);align-items:center;margin-top:auto;
   margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
   padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + max(0px,var(--safe-b) - var(--nav-h))) max(18px,env(safe-area-inset-left,0px));
-  background:var(--bg);border-top:1px solid var(--line)}
+  background:var(--bg);border-top:1px solid var(--line);
+  /* Ivan, 23 Dec, a recipe's page: a step's number showed between the button and the rounded tab bar. The bar's own
+     colour goes on down behind the tab bar (two halves: the bar can be lower than --nav-h); no box, no tap. */
+  box-shadow:0 calc(var(--nav-h)/2) 0 var(--bg),0 var(--nav-h) 0 var(--bg)}
 /* A bar whose every control is still .k-idle (its Save waits for a change) keeps
    its place, so nothing jumps when Save appears, but paints nothing and takes
    no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
    чорний блок скролиться який перекриває контент». layout-lint: blank-bar. */
-.k-bar:not(:has(>:not(.k-idle))){background:transparent;border-top-color:transparent;pointer-events:none}
+.k-bar:not(:has(>:not(.k-idle))){background:transparent;border-top-color:transparent;box-shadow:none;pointer-events:none}
 /* With the keyboard up (iOS lays it over the page) the page gets the
    keyboard's height at its end, so its last line can still be scrolled above
    the bar; 0 otherwise. That alone is the room: the bar stands on the keyboard
