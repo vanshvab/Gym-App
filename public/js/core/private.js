@@ -288,6 +288,7 @@ function privOwner(next,how){
   }
   POWN=next;
   PLOCAL=mine||pblank();
+  if(typeof gymSpotOwner==='function')gymSpotOwner(prev,next,how);     // where the gyms are (core/gym-place.js)
 }
 
 /* ---------- the questions ---------- */
@@ -352,6 +353,7 @@ function wipePrivate(){
     for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(PKEY+'@')===0)ks.push(k)}
     ks.forEach(function(k){localStorage.removeItem(k)});
   }catch(e){}
+  if(typeof gymSpotWipe==='function')gymSpotWipe();
   return true;
 }
 

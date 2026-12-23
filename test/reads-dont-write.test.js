@@ -40,6 +40,8 @@ const SCREENS=[
   "NAV=[{screen:'plans',params:{}}]", "NAV=[{screen:'planFolder',params:{}}]", "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]",
   /* Location (ui/screen-location.js): set, as proposed by the monthly check, and its two searches */
   "NAV=[{screen:'loc',params:{}}]", "NAV=[{screen:'cafmore',params:{}}]",
+  /* Food › Analytics: each tile opened (ui/screen-food-an.js) */
+  "TAB='food';NAV=[{screen:'foodAn',params:{k:'exp'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'bal'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]",
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",
   /* Peak for a record (ui/plan-peak-screen.js): choosing, the plan, the week, the test morning — a block seeded first */
   "NAV=[{screen:'peak',params:{}}]",

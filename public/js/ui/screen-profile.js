@@ -499,7 +499,7 @@ function viewSetId(keep){
   const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   setTimeout(idWire,0);
   return uiScreen({title:t('profile.id'),body:'<div class="setpage">'+
-    '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
+    '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+icon('camera',18)+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
     /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
@@ -670,10 +670,12 @@ function gymSheet(){
       (on?icon('check',14):'')+'<span>'+esc(tr(label))+'</span></button>';
   };
   let h='<h3>Зал і стан</h3>'+
+    '<div class="gy gy-in-sheet">'+uiList([uiRow({pic:'<span class="gy-sq">'+gyImg(gymFace(gymNow()))+'</span>',raw:true,label:esc(t('gyms.title')),sub:esc(t('gyms.sheetSub')),chev:true,
+      onclick:"closeSheet();go('gyms')"})])+'</div>'+
     '<p class="muted sm" style="margin:6px 0 14px">Познач, чого в залі немає — програми підлаштуються самі, ручних замін не треба.</p>'+
     '<div class="sectitle" style="margin:0 0 8px">Обладнання</div><div class="row wrap">'+
     EQ_CLASSES.map(function(k){
-      return gymPill(hasEq(k[0]),k[1],'gymEq(\''+k[0]+'\')');
+      return gymPill(gymClassOn(k[0]),k[1],'gymEq(\''+k[0]+'\')');
     }).join('')+'</div>';
 
   /* Machines get rows, not pills. Their names are sentences — "Підйом на
@@ -780,7 +782,14 @@ const PROG_MACHINES=['s_leg_press','s_lat_pulldown','s_seated_leg_curl','s_leg_e
   's_chest_supported_row','s_pec_deck','s_machine_chest_press','s_machine_shoulder_press',
   's_hack_squat','s_seated_calf_raise','s_seated_machine_row','s_assisted_pull_up'];
 
-function gymEq(k){const g=gymEdit();g.eq[k]=g.eq[k]===false?true:false;save();gymSheet()}
+/* A class is on when it is not switched off and the gym has something of it left (domain/gyms.js marks things one by
+   one). Switched on after everything of it was marked missing, it all comes back. */
+function gymClassOn(k){return hasEq(k)&&!(GYM_CLASS[k]&&(m=>GYM_CLASS[k].every(i=>m.indexOf(i)>=0))(gymMissing(gymState())))}
+function gymEq(k){
+  const on=gymClassOn(k), g=gymEdit();
+  if(!on&&hasEq(k))gymMark('',GYM_CLASS[k],false);else{g.eq[k]=!on;save()}
+  gymSheet();
+}
 function gymNo(id){
   const g=gymEdit(), i=g.no.indexOf(id);
   if(i>=0)g.no.splice(i,1); else g.no.push(id);
@@ -1117,17 +1126,70 @@ function avaHtml(cls,ini,edit){
   if(!edit)return '<span class="'+c+'">'+inner+'</span>';
   return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }
+/* The sheet behind the photo: your own picture first, then the animals drawn for the app
+   (Ivan, 22 Dec: «оце прям прикольно»). A chosen animal becomes the profile photo itself, so the
+   sync, the backup and friends treat it as any other. */
+const AVA_SET={
+  mouse:'profile.ava.mouse',lion:'profile.ava.lion',panda:'profile.ava.panda',raccoon:'profile.ava.raccoon',giraffe:'profile.ava.giraffe',
+  hippo:'profile.ava.hippo',bear:'profile.ava.bear',croc:'profile.ava.croc',cat:'profile.ava.cat',goose:'profile.ava.goose',
+  sloth:'profile.ava.sloth',frog:'profile.ava.frog',octopus:'profile.ava.octopus',owl:'profile.ava.owl',llama:'profile.ava.llama',
+  koala:'profile.ava.koala',eagle:'profile.ava.eagle',hedgehog:'profile.ava.hedgehog',meerkat:'profile.ava.meerkat',
+  donkey:'profile.ava.donkey',wolf:'profile.ava.wolf',kangaroo:'profile.ava.kangaroo',elephant:'profile.ava.elephant',goat:'profile.ava.goat',
+  rhino:'profile.ava.rhino',cow:'profile.ava.cow',camel:'profile.ava.camel',trex:'profile.ava.trex',fox:'profile.ava.fox',
+  horse:'profile.ava.horse',snake:'profile.ava.snake',swan:'profile.ava.swan',walrus:'profile.ava.walrus',gorilla:'profile.ava.gorilla',
+  moose:'profile.ava.moose',shark:'profile.ava.shark',beaver:'profile.ava.beaver',penguin:'profile.ava.penguin',rabbit:'profile.ava.rabbit',
+  squirrel:'profile.ava.squirrel',husky:'profile.ava.husky',ostrich:'profile.ava.ostrich',pelican:'profile.ava.pelican',hamster:'profile.ava.hamster',
+  tortoise:'profile.ava.tortoise',mole:'profile.ava.mole',polarbear:'profile.ava.polarbear',crab:'profile.ava.crab',orca:'profile.ava.orca',
+  whale:'profile.ava.whale',ram:'profile.ava.ram',labrador:'profile.ava.labrador',snail:'profile.ava.snail',gull:'profile.ava.gull',
+  ant:'profile.ava.ant',zebra:'profile.ava.zebra'};
 function avaTap(){
-  if(!ST.profile.avatar)return avaPick();
-  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3><div class="menu">'+
-    '<button onclick="avaPick()"><span>'+esc(tr('Нове фото профілю'))+'</span></button>'+
-    '<button onclick="avaDrop()"><span style="color:var(--bad)">'+esc(tr('Прибрати поточне фото'))+'</span></button></div>'+
-    '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>');
+  const has=!!ST.profile.avatar;
+  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3>'+
+    '<button class="btn block primary avaown" onclick="avaPick()">'+icon('camera',22)+'<span>'+esc(t('profile.avaOwn'))+'</span></button>'+
+    avaMineRow()+
+    '<div class="avaset" role="group" aria-label="'+esc(t('profile.avaSet'))+'">'+Object.keys(AVA_SET).map(function(k){
+      return'<button aria-label="'+esc(t(AVA_SET[k]))+'" onclick="avaChoose(\''+k+'\')"><img src="/img/ava/'+k+'.jpg" alt="" width="256" height="256"></button>'}).join('')+'</div>'+
+    '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>'+
+    (has?'<button class="btn block ghost danger" style="margin-top:8px" onclick="avaDrop()">'+esc(tr('Прибрати поточне фото'))+'</button>':''));
+}
+/* The person's own photos in a row of their own: a tap puts one on, the bin under it deletes it. */
+function avaMineRow(){
+  const l=avaMine(); if(!l.length)return'';
+  return'<div class="cap avaminecap">'+esc(t('profile.avaMine'))+'</div><div class="hstrip avamine" role="group" aria-label="'+esc(t('profile.avaMine'))+'">'+l.map(function(x,i){
+    return'<div class="avam"><button class="avamp" aria-pressed="'+(x.src===ST.profile.avatar)+'" aria-label="'+esc(t('profile.avaMineN',{n:i+1}))+'" onclick="avaUse(\''+x.id+'\')"><img src="'+x.src+'" alt="" width="256" height="256"></button>'+
+      '<button class="iconbtn" aria-label="'+esc(t('profile.avaMineDel',{n:i+1}))+'" onclick="avaMineDrop(\''+x.id+'\')">'+icon('trash',18)+'</button></div>'}).join('')+'</div>';
+}
+function avaUse(id){
+  const x=avaMine().find(function(y){return y.id===id}); if(!x)return;
+  avaKeep(ST.profile.avatar);ST.profile.avatar=x.src;save();idSheet();renderBg();
+  if(typeof avaPush==='function')avaPush();
+}
+function avaMineDrop(id){
+  const x=avaMine().find(function(y){return y.id===id}); if(!x)return;
+  const on=x.src===ST.profile.avatar;
+  confirmSheet(t('profile.avaDelQ'),t(on?'profile.avaDelNow':'profile.avaDelTx'),t('profile.avaDelOk'),function(){
+    dropRec('ava',id);
+    ST.profile.avaMine=(Array.isArray(ST.profile.avaMine)?ST.profile.avaMine:[]).filter(function(y){return y.id!==id});
+    if(on)ST.profile.avatar=null;
+    save();renderBg();avaTap();
+    if(on&&typeof avaPush==='function')avaPush();
+  });
+}
+async function avaChoose(k){
+  if(!AVA_SET[k])return;
+  try{
+    const r=await fetch('/img/ava/'+k+'.jpg'); if(!r.ok)throw new Error('ava '+r.status);
+    const b=await r.blob();
+    const url=await new Promise(function(done,no){const f=new FileReader();f.onload=function(){done(f.result)};f.onerror=no;f.readAsDataURL(b)});
+    avaKeep(ST.profile.avatar);ST.profile.avatar=String(url).replace(/^data:[^;,]*/,'data:image/jpeg'); save(); idSheet(); renderBg();
+    if(typeof avaPush==='function')avaPush();
+  }catch(e){toast(t('profile.avaFail'),{kind:'warn'})}
 }
 function avaDrop(){
-  confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
+  confirmSheet(tr('Прибрати фото?'),avaIsReady(ST.profile.avatar)?tr('Замість нього знову будуть ініціали.'):t('profile.avaOffTx'),tr('Прибрати'),function(){avaKeep(ST.profile.avatar);ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
 }
 function avaPick(){
+  if(avaMine().length>=AVA_MINE_MAX){toast(t('profile.avaFull',{n:AVA_MINE_MAX}),{kind:'warn'});return}
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=function(){const f=inp.files&&inp.files[0];if(f)avaLoad(f)};
   inp.click();
@@ -1139,7 +1201,7 @@ function avaLoad(file){
     const m=Math.min(img.naturalWidth,img.naturalHeight);
     c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
     URL.revokeObjectURL(url);
-    ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); renderBg();     // read after an await: the typing on the screen stays
+    avaKeep(ST.profile.avatar);ST.profile.avatar=c.toDataURL('image/jpeg',.85);avaKeep(ST.profile.avatar);save(); renderBg();     // read after an await: the typing on the screen stays
     if(typeof avaPush==='function')avaPush();      // friends see it too (data/avatars.js)
     toast(tr('Фото оновлено'),{kind:'ok'});
   };

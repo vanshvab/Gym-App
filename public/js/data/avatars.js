@@ -29,17 +29,54 @@ function avaHash(s){
    photo last sent stands — '' (shared), 'held' or 'blocked' — so the profile
    can say so on every device; a held one is asked about again on the next
    start, once. AVACHECK is the check in progress, drawn as a wait. */
+/* The ready pictures by fingerprint: ours, so nothing in them needs checking (the server knows them by their own
+   list, worker/avatar-ready.js). test/avatar-set.test.js holds both lists against the files. */
+const AVA_READY={
+  ant:'3ef133eb', bear:'6dd5bdb2', beaver:'302b48de', camel:'9b477dd1', 
+  cat:'aa5fc4d0', cow:'1ae09583', crab:'8166577a', croc:'d3fcdcce', 
+  donkey:'71a441d9', eagle:'5074e217', elephant:'28393dd6', fox:'4315cfc', 
+  frog:'f5ecbd7e', giraffe:'61625eb0', goat:'755ac396', goose:'3e2d35c9', 
+  gorilla:'e2bbfec0', gull:'ac411971', hamster:'1b88ae82', hedgehog:'a1de2b4e', 
+  hippo:'c403b747', horse:'2bd3a2c', husky:'20016d9c', kangaroo:'e112cf05', 
+  koala:'2aca85b6', labrador:'5b935980', lion:'147bff9f', llama:'b5b626d8', 
+  meerkat:'c1e6750e', mole:'a42a518c', moose:'152b9df7', mouse:'44eaf7f', 
+  octopus:'4391051f', orca:'4c396225', ostrich:'bea35977', owl:'4e1bcdf7', 
+  panda:'197e6fc5', pelican:'ecf824b1', penguin:'841f5719', polarbear:'8f01cbcf', 
+  rabbit:'9962f153', raccoon:'b464dac', ram:'d1214c71', rhino:'be90b2bd', 
+  shark:'d664d99c', sloth:'276d2ff2', snail:'f30082cf', snake:'fef88ab1', 
+  squirrel:'70854885', swan:'8d527ee8', tortoise:'e5d5ea06', trex:'c42a1e3f', 
+  walrus:'f3a240a7', whale:'ee931e8d', wolf:'8e6fa01b', zebra:'da64bba6'};
+function avaIsReady(src){const x=src?avaHash(src):'';return!!x&&Object.keys(AVA_READY).some(function(k){return AVA_READY[k]===x})}
+/* The person's own photos, newest first (Ivan, 22 Dec: «Мої завантажені фото мають зберігатись окремим рядком…
+   Повинна бути змога їх видалити»): ST.profile.avaMine, records {id: fingerprint, at, src} that travel with the
+   account and leave by a tombstone. The photo in use from before this list is shown in it too; it is written down
+   when another one takes its place (avaKeep). */
+const AVA_MINE_MAX=12;
+function avaMine(){
+  const l=(Array.isArray(ST.profile.avaMine)?ST.profile.avaMine:[]).slice().sort(function(a,b){return b.at-a.at}), a=ST.profile.avatar;
+  if(a&&!avaIsReady(a)&&!l.some(function(x){return x.src===a}))l.unshift({id:avaHash(a),at:0,src:a});
+  return l;
+}
+/* Writes an own photo into the list; the caller saves. */
+function avaKeep(src){
+  if(!src||avaIsReady(src))return;
+  const l=Array.isArray(ST.profile.avaMine)?ST.profile.avaMine:[], id=avaHash(src);
+  if(!l.some(function(x){return x.id===id}))ST.profile.avaMine=l.concat({id:id,at:Date.now(),src:src});
+}
 let AVABUSY=false, AVACHECK=false;
 async function avaPush(){
   if(AVABUSY||typeof signedIn!=='function'||!signedIn())return;
   const a=ST.profile.avatar||'', h=a?avaHash(a):'';
-  if((ST.settings.avaSent||'')===h){if(a&&ST.settings.avaMod==='held')avaModAsk();return}
+  const held=a&&ST.settings.avaMod==='held';
+  /* a ready picture still waiting from before it was known as ours is sent once more: it is shared at once */
+  if((ST.settings.avaSent||'')===h&&!(held&&avaIsReady(a))){if(held)avaModAsk();return}
   AVABUSY=true;
   const done=function(mod){ST.settings.avaSent=h;ST.settings.avaMod=mod;save()};
   try{
     if(a){
-      AVACHECK=true;avaModDraw();
-      const c=typeof photoCheck==='function'?await photoCheck(a):{verdict:'skip'};
+      const ready=avaIsReady(a);
+      AVACHECK=!ready;avaModDraw();
+      const c=ready?{verdict:'skip'}:typeof photoCheck==='function'?await photoCheck(a):{verdict:'skip'};
       if(c.verdict==='block'){done('blocked');phcRefusal();return}
       const r=await api('avatar',{method:'POST',body:{data:a}});
       done(r&&r.mod==='held'?'held':'');

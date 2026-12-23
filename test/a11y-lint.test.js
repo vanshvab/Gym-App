@@ -29,6 +29,7 @@ const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const {SCREENS:SWEEP_SCREENS,SHEETS:SWEEP_SHEETS}=require('./sweep.js');
 const DFILL=require('./day-fill-seed.js');
+const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'a11y-lint.baseline.json');
 const REPORT=process.argv.includes('--report'),REBASE=process.argv.includes('--rebaseline'),PRUNE=process.argv.includes('--prune');
 /* A fixed afternoon, as in layout-lint: what shows depends on the clock. */
@@ -53,7 +54,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'food-fill',       root:'#dfcard', go:DFILL.dfillOnce()},
     {id:'food-fill-wheel', root:'#dfcard', go:DFILL.dfillOnce("dfillWheel(dfillPlan(today()).rows[0].k)")},
     {id:'food-fill-pack',  root:'#dfcard', go:DFILL.dfillOnce('',DFILL.DFILL_PACK)},
-  ]).concat(require('./sweep.js').FR_SCREENS.map(([id,go])=>({id,go})))   // the first run
+  ]).concat(AN_LINT).concat(require('./sweep.js').FR_SCREENS.map(([id,go])=>({id,go})))   // the first run
   .concat(require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));   // the new design (beta)
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,sheet:true,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
   .concat([{id:'sheet:fill row',sheet:true,go:DFILL.dfillOnce("dfillRowSheet(dfillPlan(today()).rows[0].k)")+";render()"},

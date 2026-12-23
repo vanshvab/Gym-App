@@ -1,5 +1,13 @@
 # 🍽 Food base — handoff
 
+## 87 Ukrainian and Norwegian foods in the basic list (22 Dec 2026) — Ivan: «тестуй, покращуй, запускай», «щоб не перероблювати»
+- 34 rows from USDA SR Legacy (salo, kielbasa, varenyky, deruny, sauerkraut, pearl barley…), 1 from USDA FNDDS (cabbage rolls), 52 from Matvaretabellen 2026 (brunost, knekkebrød, lefse, makrell i tomat, fiskekaker, fårikål…). Fixtures: `usda-sr-legacy.txt`, `usda-fndds.txt`, `matvaretabellen.json`, each with its SHA-256.
+- A Matvaretabellen row has its id in the last column (`mvt` on the food) and its whole nutrient profile, so its page asks nobody. CC BY 4.0: the source line on the food's page, Privacy and Terms name Matvaretabellen 2026, Mattilsynet. Never drop these.
+- That table counts carbohydrate without fibre, USDA with it: they are not compared row to row, and the energy check has a formula for each.
+- NOT added, no source has them as they are eaten: borscht (FNDDS's is a 20 kcal vegetable soup), syrnyky, ryazhanka, kvas, holodets, halva, 9 % kyslomolochnyi syr, plain skyr, raspeball, bacalao the dish. Own recipe or barcode for now; do not give them another food's numbers.
+- Search: `FOOD_SEARCH.own` — a word that begins like another word and is its own food («вареники» no longer lists everything «варене»).
+- Tests: `test/food-base.test.js` (every value against its table, 50 queries in three languages), `food-suggest`, `food-icons`, `food-kind`.
+
 ## Food pictures redrawn (22 Dec 2026) — approved by Ivan («ну, окей, насправді мені подобається»)
 - Ivan, 22 Dec: «просто його треба трошки покращити: якість, і щоб вони відрізнялися візуально, бо лимон і лайм, там різниці майже немає… Яблуко від помідора майже не відрізняється… Молоко від йогурта».
 - 161 own drawings in the style the set had (61 redrawn, 100 new) in `design/food-icons/`; `node design/food-icons/build.js` writes them into `public/js/data/food-icons.js` (never by hand; a second run changes nothing). 296 ids, all 196 old ones kept; 68 are still Fluent Emoji (MIT).

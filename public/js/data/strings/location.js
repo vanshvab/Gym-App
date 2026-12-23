@@ -2,8 +2,8 @@
    English first, Ukrainian beside it (core/lang.js). */
 strings('location',{
   title:        ['Location', 'Локація'],
-  lead:         ['Where you are from, for you and your friends. Only a city and a country are kept: never your exact position, never tracked.',
-                 'Звідки ти — для тебе й друзів. Зберігаються лише місто й країна: ні точного місця, ні стеження.'],
+  lead:         ['Where you are from, for you and your friends. Only a city and a country are kept here: never your exact position, never tracked.',
+                 'Звідки ти — для тебе й друзів. Тут зберігаються лише місто й країна: ні точного місця, ні стеження.'],
   city:         ['City', 'Місто'],
   country:      ['Country', 'Країна'],
   notSet:       ['Not set', 'Не вказано'],

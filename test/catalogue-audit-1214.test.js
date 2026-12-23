@@ -28,7 +28,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js',
  'domain/load.js','domain/stimulus.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js',
  'domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js',
  'domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js','domain/activities.js','domain/stations.js',
- 'domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/explain.js',
+ 'domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/explain.js',
  'domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js','domain/recovery.js',
  'domain/import-formats.js','domain/imports.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js'];
 

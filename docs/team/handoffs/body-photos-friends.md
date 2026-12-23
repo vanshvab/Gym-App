@@ -1,5 +1,22 @@
 # Body, photos, friends — handoff
 
+## State (22 Dec): the "⋯" of a post
+
+- Ivan, 22 Dec: «Ти повинен заблокувати користувача, коли ти переходиш на нього, не з поста. Пост ти можеш або
+  приховати, або не показувати і вибрати чому… why am I seeing this, not interested, report.»
+- A post's sheet is `safPost()` in `ui/screen-crew.js`: Save as my program, Compare lifts, Open profile; Why am I seeing
+  this, Mute their posts, Not interested, Report last. No Block there. The face and name on a post are a button to the
+  profile, where "⋯" has Mute, Report, Block and Unfriend or Unfollow; this also works for someone only followed
+  (`viewFriend` with `follow:true`).
+- Server: `feed_hides` (`worker/safety.js`, routes `feed/hide` and `feed/mute`): one person's own hidden posts and muted
+  people, taken out of `GET feed` by `feedShownSql`. It goes with the post, with a block and with either account.
+- Reasons: `MOD_LIST_POST` for a post (his nine; "I just don't like it" only hides), `MOD_LIST` for a person, a comment
+  and a message. A new code goes into the union `MOD_REASONS` and needs its `crew.why.*` and `crew.whyd.*`.
+- Tests: `test/post-menu.test.js`; lint sheets `sheet:post …`, `sheet:friend menu`, `sheet:followed menu`.
+
+Open:
+- A post has no link of its own, so the sheet offers no "Copy link" and no share.
+
 ## State (22 Dec): the sculpted figure stands where the drawn mannequin stood
 
 - Ivan, 22 Dec, on the figures: «Нові фігури так, вони дуже подобаються»; on the filter close-ups: «саме то, що я
@@ -212,6 +229,8 @@ Open:
 ## Open
 
 - Share: B (level and percentile) ships later; pictures only. Objects: 41 now; next pass toward 60.
+- Share: the pictures of the Boeing 747, Saturn V and An-225 are out (Ivan, 22 Dec: «це не подоб, просто видали»). Their
+  masses and names stay in the list, so the card never offers them until a picture he accepts is added: 38 are offered.
 - Share: masses opened and read on 22 Dec: 28 of 41 (Labrador 33, piano 483, humpback 36 t, blue whale 150 t
   corrected). Still from web search only: barbell, plate, cow, helicopter, horse, car (1,540 kg, the EU's average new
   car), bus, locomotive, 747, Eiffel, Pisa, Titanic, carrier (403 or not on the network allowlist).
@@ -257,3 +276,10 @@ Open:
 - Cross-zone: one route line in `app.js` (coordinator's leave); `.cp-acts` buttons wrap instead of squeezing.
 - Open: `test/strings.test.js` strips block comments by a regex that also matches `/*` inside a string (share-card's
   file input took `'image/'+'*'` for that) — the test's owner may want a real tokenizer.
+- 22 Dec, ready avatars (Ivan: «оце прям прикольно»): Settings → Profile → the photo link opens a sheet with your own photo and
+  the animals (`AVA_SET` in `ui/screen-profile.js`, `public/img/ava/*.jpg`, 256 px, own artwork). A chosen one is stored as
+  `profile.avatar`, so sync, backup and friends need nothing new. Each animal its own gear, no animal twice;
+  the wide-eyed cartoon octopus is rejected for good, the serious one stays. Cross-zone: `screen-profile.js` (interface).
+  Test: `test/avatar-set.test.js`.
+- 22 Dec, fun fact card: `img/things/eiffel.webp` is redrawn. The gorilla on the tower is now carved smooth like the
+  lion and the other animals (Ivan, of the second version: «мені подобається… ми її лишаємо»). Same file name, size and mass.

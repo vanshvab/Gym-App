@@ -27,7 +27,8 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
 /* Train whatever the logger has open, every set done, and finish. */
 const FINISH="(function(){ST.draft.entries.forEach(en=>en.sets.forEach(s=>{s.w=s.w||40;s.reps=10;s.rir=2;s.done=true}));"+
   "commitSession(ST.draft,{now:Date.now()});save();TAB='train';NAV=[];render();return 1})()";
-const heroDay="(function(){const b=document.querySelector('.hero .btn.primary');const m=/startDay\\('[^']+',(\\d+),(\\d+)\\)/.exec(b.getAttribute('onclick'));return [+m[1],+m[2]]})()";
+/* The day the card names: today's, or on the rest of a day already trained, the one that comes next. */
+const heroDay="document.querySelector('.hero').dataset.next.split(',').map(Number)";
 
 (async()=>{
   for(const lang of ['uk','en']){
