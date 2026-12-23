@@ -34,5 +34,6 @@ strings('explored',{
   howOut:  ['Not in the count: motorways, tunnels, private roads, driveways, park paths and the forest around the city.','Не враховано: автомагістралі, тунелі, приватні дороги, заїзди у двори, доріжки в парках і ліс навколо міста.'],
   howHills:['The length of the marked trails you went along, out of all marked trails in the national park. A summit counts when your track came within {m} m of it.','Довжина маркованих стежок, якими пройдено, від усіх маркованих стежок національного парку. Вершина рахується, якщо від треку до неї не більш як {m} м.'],
   howNear: ['A phone or a watch is a few metres off, so a track up to {m} m from the middle of the street still counts.','Телефон чи годинник похибляє на кілька метрів, тому трек до {m} м від середини вулиці теж рахується.'],
+  howNearHills:['Maps draw a mountain trail less exactly than a street, sometimes tens of metres off. So a track up to {m} m from the drawn trail still counts.','Гірську стежку на картах малюють не так точно, як вулицю: інколи за десятки метрів убік. Тому трек до {m} м від намальованої стежки теж рахується.'],
   howMine: ['This is worked out on your phone. Your tracks are not sent anywhere, and nobody else sees this map.','Усе рахує твій телефон. Треки нікуди не надсилаються, і цю карту більше ніхто не бачить.']
 });

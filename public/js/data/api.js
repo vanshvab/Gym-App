@@ -124,7 +124,7 @@ function authForget(keepData){
   ST.settings.avaSent='';
   CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;CL().owner='';CL().ownerName='';save();
   if(was&&typeof photoGive==='function')photoGive(was);
-  if(was&&typeof trackMove==='function')trackMove(was,'').catch(()=>{});
+  if(was&&typeof trackErase==='function')trackErase(was).catch(()=>{});      // where they went goes with the account (data/map-store.js)
 }
 /* What a nickname may be, in one place, so the screen and the check cannot
    drift apart. The server enforces the same rule; this is here so that the

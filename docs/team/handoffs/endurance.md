@@ -1,5 +1,6 @@
 My map (23 Dec, `pr/explored-map-1223`): spec section 11. Off: `EXPLORED_ON`, `EXPLORED_KEEP`. Open for Ivan: the look of the fog,
-whether tracks may be kept on the phone (privacy text), which places come next. `explore/*.json` has to go to the bucket.
+whether tracks may be kept on the phone (privacy text), which places come next, whether a trail may count past the park's border.
+With tracks on, `account.askBody` and `account.done` ("Data on this phone stays") have to say that the tracks go. `explore/*.json` has to go to the bucket.
 
 # Endurance — handoff (22 Dec 2026, the real map of Routes)
 

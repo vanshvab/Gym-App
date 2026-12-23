@@ -68,7 +68,7 @@ function exDrop(){
 }
 function exHow(){
   const p=(k,o)=>'<p>'+esc(t(k,o))+'</p>';
-  sheet('<h2>'+esc(t('explored.how'))+'</h2>'+(EXP_M&&EXP_M.kind==='hills'?p('explored.howHills',{m:EXPLORE_TOP}):p('explored.howCity')+p('explored.howOut'))+p('explored.howNear',{m:EXPLORE.near})+p('explored.howMine'));
+  sheet('<h2>'+esc(t('explored.how'))+'</h2>'+(EXP_M&&EXP_M.kind==='hills'?p('explored.howHills',{m:EXPLORE_TOP})+p('explored.howNearHills',{m:EXPLORE_WILD}):p('explored.howCity')+p('explored.howOut')+p('explored.howNear',{m:EXPLORE.near}))+p('explored.howMine'));
 }
 /* The map alone, to look at one street; the district under its middle is named with its share. */
 function viewExploredMap(){

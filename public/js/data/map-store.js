@@ -148,34 +148,49 @@ const EXPLORED_KEEP=false;
 const trackKey=id=>'trk/'+(photoOwner()?'@'+photoOwner()+'/':'')+id;
 const trackPut=row=>mapKvPut(trackKey(row.id),row);
 const trackDel=id=>mapKvDel(trackKey(id));
-async function trackIds(){const o=photoOwner(),pre=trackKey('');if(o)await trackMove('',o);return(await mapKeys()).map(String).filter(k=>k.indexOf(pre)===0&&(pre!=='trk/'||k[4]!=='@')).map(k=>k.slice(pre.length))}
-/* Tracks go the way of the photos: nobody's join the first account signed into, a deleted account's stay on the phone as
-   nobody's, where they are seen and can be deleted. */
-async function trackMove(from,to){
-  const pre='trk/'+(from?'@'+from+'/':''), next='trk/'+(to?'@'+to+'/':'');
-  for(const k of (await mapKeys()).map(String).filter(k=>k.indexOf(pre)===0&&(from||k[4]!=='@'))){
-    const r=await mapKv(k); if(r)await mapKvPut(next+k.slice(pre.length),r); await mapKvDel(k);
-  }
-  const old='exp/'+(from?'@'+from+'/':'');       // what was worked out for the one who had them
-  for(const k of (await mapKeys()).map(String))if(k.indexOf(old)===0&&(from||k[4]!=='@'))await mapKvDel(k);
+async function trackIds(){await trackSettle().catch(()=>{});const pre=trackKey('');return(await mapKeys()).map(String).filter(k=>k.indexOf(pre)===0&&(pre!=='trk/'||k[4]!=='@')).map(k=>k.slice(pre.length))}
+/* Whose they are. A track never passes to another person, so the rule is narrower than the one for the rest of the state
+   (data/sync.js, syncOwner: what was made without an account goes into the first account signed into):
+     · an account's tracks stay under its id, are seen only while it is signed in, and are deleted when it is deleted;
+     · tracks kept without an account join an account only while this phone has known no other: the first one signed into,
+       or the same one signed into again. That is the same person going on with their own phone;
+     · any other account signed in finds none, and they are deleted then: the state they belonged to has left the phone,
+       so nobody is left who could see them or delete them.
+   `trk-own` is the one account this phone has known, '*' once there was a second or it was deleted. */
+const TRACK_OWN='trk-own', TRACK_GONE='overhuman.tracks.gone';
+const trackOf=(keys,who)=>keys.map(String).filter(k=>['trk/','exp/'].some(x=>k.indexOf(x+(who?'@'+who+'/':''))===0&&(who||k[x.length]!=='@')));
+const trackCut=list=>mapTx('kv','readwrite',s=>{list.forEach(k=>s.delete(k))});
+function trackSettle(){return trackSettle.p=(trackSettle.p||Promise.resolve()).catch(()=>{}).then(trackOwn)}
+async function trackOwn(){
+  const all=()=>mapTx('kv','readonly',x=>x.getAllKeys()), read=k=>mapTx('kv','readonly',x=>x.get(k));      // a read that fails stops here: it must not look like "no account before"
+  let gone='';try{gone=localStorage.getItem(TRACK_GONE)||''}catch(e){}
+  if(gone){await trackCut(trackOf(await all(),gone));await mapKvPut(TRACK_OWN,'*');try{localStorage.removeItem(TRACK_GONE)}catch(e){}}
+  const o=photoOwner(); if(!o)return;
+  const had=await read(TRACK_OWN)||'', mine=!had||had===o, left=trackOf(await all(),'');
+  if(mine)for(const k of left)if(k.indexOf('trk/')===0)await mapKvPut('trk/@'+o+k.slice(3),await read(k));
+  if(left.length)await trackCut(left);
+  if(had!==(mine?o:'*'))await mapKvPut(TRACK_OWN,mine?o:'*');
 }
+/* The account was deleted. Written down first, so a page closed before it is done does it on the next start. */
+function trackErase(who){try{localStorage.setItem(TRACK_GONE,String(who))}catch(e){}return trackSettle()}
 /* All of them, and what was worked out from them. everyone: every owner's on this phone ("Clear everything"). */
 async function trackWipe(everyone){
-  const pre=everyone?['trk/','exp/']:[trackKey(''),exploredKey('')], keys=(await mapKeys()).map(String).filter(k=>pre.some(x=>k.indexOf(x)===0&&(everyone||k[x.length]!=='@')));
-  await mapTx('kv','readwrite',s=>{keys.forEach(k=>s.delete(k))});
+  await trackSettle().catch(()=>{}); const keys=(await mapKeys()).map(String);
+  await trackCut(everyone?keys.filter(k=>/^(trk|exp)\//.test(k)||k===TRACK_OWN):trackOf(keys,photoOwner()));
 }
 /* A workout somebody deleted takes its track with it (ST.extGone, domain/activities.js). */
 async function trackSweep(gone){const g={};(gone||[]).forEach(x=>{g[x]=1});for(const id of await trackIds())if(g[id])await trackDel(id)}
 /* What the tracks passed in one place (domain/explored.js), kept on the phone, so only a track not yet counted is read. */
 const exploredKey=id=>'exp/'+(photoOwner()?'@'+photoOwner()+'/':'')+id;
 async function exploredCount(P,v){
-  const key=exploredKey(P.id), ids=await trackIds(), here={}; ids.forEach(id=>{here[id]=1});
+  const ids=await trackIds(), key=exploredKey(P.id), own=photoOwner(), here={}; ids.forEach(id=>{here[id]=1});
   let K=await mapKv(key), n=0;
-  if(!K||K.v!==v||K.n!==P.n||Object.keys(K.ids).some(id=>!here[id])){K=exploreNew(P,v);n=1}       // another file, or a track was removed: from the start
+  if(!K||K.v!==v||K.n!==P.n||K.near!==P.near||Object.keys(K.ids).some(id=>!here[id])){K=exploreNew(P,v);n=1}       // another file, or a track was removed: from the start
   for(const id of ids)if(K.ids[id]===undefined){
-    const r=await mapKv(trackKey(id)); if(r){exploreAdd(K,P,r,routeUnpack({p:r.p},'',true)||[]);K.bytes=(K.bytes||0)+r.p.length*2}      // a number of a track is about two bytes in the store
+    const r=own===photoOwner()&&await mapKv(trackKey(id)); if(r){exploreAdd(K,P,r,routeUnpack({p:r.p},'',true)||[]);K.bytes=(K.bytes||0)+r.p.length*2}      // a number of a track is about two bytes in the store
     if(++n%8===0)await new Promise(ok=>setTimeout(ok));        // the screen stays alive meanwhile
   }
+  if(own!==photoOwner())return exploredCount(P,v);      // signed in or out meanwhile: this was the other one's
   if(n)await mapKvPut(key,K).catch(()=>{});
   return K;
 }

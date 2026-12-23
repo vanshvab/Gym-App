@@ -66,13 +66,27 @@ t('Torshov: along one real street, that street is open and the ones across it ar
   near(own,best,.01,'the street itself'); if(all>best*1.5)throw new Error('opened '+all+' m along '+best);
 });
 const RIDGE=read('maps/routes/osm/8_122.json').rows[0];
-t('Besseggen walked: what is opened is what lies within 20 m of a marked trail, and no summit over 2 000 m',()=>{
+/* Mountains: a trail is drawn less exactly than a street, so it counts from 50 m (S333). The same North Street as a trail,
+   and a second trail beside it, 60 m to the east. */
+const FELL=X.explorePlace({id:'f',kind:'hills',box:[9.99,59.98,10.03,60.02],units:[{n:'Park'}],s:[[0,6000000,1000000,899,0],[0,6000000,1000108,899,0]]});
+const fell=east=>{const got=X.explorePass(FELL,walk(0,1000,10,m=>north(m,east)));return[0,1].map(k=>got.filter(i=>FELL.seg[i]===k).length)};
+t('a mountain trail counts from 45 m away and not from 55; a street on the same line still not from 25',()=>{
+  is(fell(-45),[20,0]); is(fell(-55),[0,0]); is(sum(walk(0,1000,10,m=>north(m,-25))).units[0].m,0);
+});
+t('a trail 60 m beside the one walked stays closed',()=>{is(fell(0),[20,0]);is(fell(60),[0,20])});
+t('round Besseggen: walking any marked trail opens all of it, and of any other no more than the first piece past the fork',()=>{
+  const d=read('maps/explore/jotunheimen.json'), P=X.explorePlace(d); is(d.s.length,10);
+  d.s.forEach((q,k)=>{const by={};X.explorePass(P,along(open(q.slice(1)),10)).forEach(i=>{by[P.seg[i]]=(by[P.seg[i]]||0)+P.m[i]});
+    near(by[k],P.m.reduce((s,m,i)=>s+(P.seg[i]===k?m:0),0),60,'trail '+k); Object.keys(by).forEach(o=>{if(+o!==k&&by[o]>50)throw new Error('trail '+k+' opened '+Math.round(by[o])+' m of trail '+o)})});
+});
+t('Besseggen walked: what is opened is what lies within 50 m of a marked trail, nine tenths of the way inside the park, and no summit over 2 000 m',()=>{
   /* The independent figure: points every 50 m of the walk, each measured to every piece, no grid, no direction. The route is
-     OpenStreetMap's line and the trails are Kartverket's, which part by more than 20 m on about a quarter of the way. */
-  const P=X.explorePlace(read('maps/explore/jotunheimen.json')), pts=open(RIDGE.p), q=along(pts,50); let n=0;
-  q.forEach(z=>{for(let i=0;i<P.n;i++)if(X.exploreOff(z.lon*P.mx,z.lat*P.my,P.a[i*4+1]*P.mx,P.a[i*4]*P.my,P.a[i*4+3]*P.mx,P.a[i*4+2]*P.my)<=20){n++;return}});
-  const m=X.explorePass(P,along(pts,10)).reduce((s,i)=>s+P.m[i],0)/1000, want=n/q.length*13.88;
-  console.log('  '+m.toFixed(1)+' km opened of 13.9 walked; '+want.toFixed(1)+' km of it lies by a marked trail'); near(m,want,.7);
+     OpenStreetMap's line and the trails are Kartverket's. The first 1.6 km, from Gjendesheim, are outside the national park. */
+  const d=read('maps/explore/jotunheimen.json'), P=X.explorePlace(d), pts=open(RIDGE.p), q=along(pts,50); let n=0, inside=0;
+  const o=open(d.units[0].o), park=z=>o.reduce((s,a,i)=>{const b=o[(i+1)%o.length];return(a.lat>z.lat)!==(b.lat>z.lat)&&z.lon<a.lon+(b.lon-a.lon)*(z.lat-a.lat)/(b.lat-a.lat)?!s:s},false);
+  q.forEach(z=>{if(park(z))inside++;for(let i=0;i<P.n;i++)if(X.exploreOff(z.lon*P.mx,z.lat*P.my,P.a[i*4+1]*P.mx,P.a[i*4]*P.my,P.a[i*4+3]*P.mx,P.a[i*4+2]*P.my)<=50){n++;return}});
+  const m=X.explorePass(P,along(pts,10)).reduce((s,i)=>s+P.m[i],0)/1000, want=n/q.length*13.88, all=inside/q.length*13.88;
+  console.log('  '+m.toFixed(1)+' km opened of 13.9 walked, '+all.toFixed(1)+' of them in the park; '+want.toFixed(1)+' km of it lies by a marked trail'); near(m,want,.7); if(m<all*.9)throw new Error('only '+m+' of '+all);
   is(X.exploreTops(P,pts),[],'the ridge is 1 743 m; Besshøe is not on it');
 });
 /* The published files had their positions blanked in place (test/fixtures/rides/anon.js). They are put back along a real trail,

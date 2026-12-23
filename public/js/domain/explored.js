@@ -2,12 +2,14 @@
 
    A place is a file of lines (scripts/maps/build_explore.py): a city's public streets by district, or a mountain area's
    marked trails and its summits. Each line is cut into pieces of at most EXPLORE.piece metres. A piece is passed when one
-   track ran along it: both of its ends and its middle lie within EXPLORE.near metres of steps of that track that go the
-   same way as the piece, give or take EXPLORE.turn degrees. So crossing a street, or running one block away, opens none of
-   it. The share is the length of the passed pieces over the length of all of them.
+   track ran along it: both of its ends and its middle lie within P.near metres of steps of that track that go the same way
+   as the piece, give or take EXPLORE.turn degrees. So crossing a street, or running one block away, opens none of it.
+   P.near is 20 m for a street and 50 m for a mountain trail: two good maps draw the same trail that far apart (S333).
+   The share is the length of the passed pieces over the length of all of them.
 
    Everything is numbers in and numbers out: no DOM, no network, no storage. Positions stay with whoever called. */
 const EXPLORE={piece:50,near:20,turn:35,gap:200,step:10};   /* @source S330 */
+const EXPLORE_WILD=50;                              /* @source S333 — `near` for marked trails in the mountains */
 const EXPLORE_CELL=.001;                            /* @source S330 — degrees: a square of the index, about 110 m by 55 */
 const EXPLORE_TOP=100;                              /* @source S331 — metres from the named point of a summit that count as on it */
 const exploreM=lat=>({y:111195,x:111195*Math.cos(lat*Math.PI/180)});
@@ -28,7 +30,7 @@ function explorePlace(d){
       y=y2;x=x2;
     }
   });
-  return{id:d.id,n:m.length,unit:unit,m:m,seg:seg,a:a,units:units,at:at,mx:half.x,my:half.y,box:d.box,
+  return{id:d.id,near:d.kind==='hills'?EXPLORE_WILD:EXPLORE.near,n:m.length,unit:unit,m:m,seg:seg,a:a,units:units,at:at,mx:half.x,my:half.y,box:d.box,
     tops:(d.p||[]).map(p=>({n:p[0],h:p[1],lat:p[2]/1e5,lon:p[3]/1e5}))};
 }
 /* Metres from a point to a step of the track, on flat ground. */
@@ -72,7 +74,7 @@ function exploreKeep(recs){
 }
 /* One track [{lat, lon}] → the numbers of the pieces it passed. What lies in a hole was not seen, so it is not counted. */
 function explorePass(P,pts){
-  const got=new Map(), out=[], cos=Math.cos(EXPLORE.turn*Math.PI/180), r=EXPLORE.near+EXPLORE.piece/2;
+  const got=new Map(), out=[], cos=Math.cos(EXPLORE.turn*Math.PI/180), r=P.near+EXPLORE.piece/2;
   exploreSteps(pts).forEach(function(run){for(let i=1;i<run.length;i++){
     const ax=run[i-1].lon*P.mx,ay=run[i-1].lat*P.my,bx=run[i].lon*P.mx,by=run[i].lat*P.my, L=Math.hypot(bx-ax,by-ay); if(!L)continue;
     const y0=Math.floor((Math.min(ay,by)-r)/P.my/EXPLORE_CELL),y1=Math.floor((Math.max(ay,by)+r)/P.my/EXPLORE_CELL),
@@ -81,7 +83,7 @@ function explorePass(P,pts){
       const was=got.get(id)||0; if(was===7)return;
       const k=id*4, px=P.a[k+1]*P.mx,py=P.a[k]*P.my,qx=P.a[k+3]*P.mx,qy=P.a[k+2]*P.my, n=Math.hypot(qx-px,qy-py);
       if(n&&Math.abs((qx-px)*(bx-ax)+(qy-py)*(by-ay))<cos*n*L)return;
-      const near=(u,v)=>exploreOff(u,v,ax,ay,bx,by)<=EXPLORE.near;
+      const near=(u,v)=>exploreOff(u,v,ax,ay,bx,by)<=P.near;
       const now=was|(near(px,py)?1:0)|(near((px+qx)/2,(py+qy)/2)?2:0)|(near(qx,qy)?4:0);
       if(now!==was){got.set(id,now);if(now===7)out.push(id)}
     });
@@ -106,7 +108,7 @@ function exploreTops(P,pts){
    The number of a piece: three bits for each sport, how many of its tracks passed it (7 is seven or more). So
    tracks may come in any order, each is read once in its life, and years of them cost what the newest one costs. */
 const EXPLORED=['run','bike','hike'];
-const exploreNew=(P,v)=>({v:v,n:P.n,ids:{},hit:new Map(),tops:{},open:{run:[],bike:[],hike:[]},own:false});
+const exploreNew=(P,v)=>({v:v,n:P.n,near:P.near,ids:{},hit:new Map(),tops:{},open:{run:[],bike:[],hike:[]},own:false});
 function exploreAdd(K,P,row,pts){
   const s=EXPLORED.indexOf(row.k), b=P.box;
   if(s<0||!pts.some(p=>p.lon>=b[0]&&p.lon<=b[2]&&p.lat>=b[1]&&p.lat<=b[3])){K.ids[row.id]='';return K}

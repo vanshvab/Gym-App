@@ -236,7 +236,8 @@ with a lantern, 2 clouds over relief, 3 night clouds; 4 no clouds, light theme o
 how often a street was passed is the strength of its line. The clouds are a WebGL picture over the map (`ui/map-fog.js`).
 
 - **The share** is the length of street passed over the length of all public streets inside the districts (S330); in the mountains
-  marked trails and summits (S331). `explore/<id>.json` per place, `scripts/maps/build_explore.py`: Oslo 436 KB (141 KB gzipped,
+  marked trails, from 50 m instead of 20 because two good maps draw one trail that far apart (S333), and summits (S331). A walk's
+  part outside the national park's border is not in its share (Besseggen: the first 1.6 km). `explore/<id>.json` per place, `scripts/maps/build_explore.py`: Oslo 436 KB (141 KB gzipped,
   1 241 km), Jotunheimen 63 KB (24 KB). `index.json` lists them under `explore`. Paths in parks are not counted.
 - **Speed.** A track is counted once; the result is kept as piece numbers. 2 065 tracks, 3.5 million points: 9 s the first time,
   the screen alive meanwhile, then half a second when one is added (desktop browser); how open the ground is takes 0.1 s to work out again then,
@@ -247,6 +248,11 @@ how often a street was passed is the strength of its line. The clouds are a WebG
   (`data/map-store.js`): on, an imported file leaves a thinned track (S332) in IndexedDB, about 60 bytes a kilometre.
   Not in the state, so no sync, export, friends or AI. Goes with the workout deleted or the import undone, with "Delete the
   tracks" on the screen, and with "Clear everything". Files imported before have to be picked again.
+- **Whose the tracks are.** Never another person's, so narrower than `syncOwner`, which puts what was made without an account into
+  the first account signed into. An account's tracks lie under its id and show only while it is signed in; deleting the account
+  deletes them. Tracks kept without an account join an account only while the phone has known no other: the first one, or the
+  same one again. Any other account finds none, and they are deleted at that sign-in. An account deleted from another phone
+  leaves its tracks here, unseen, until "Clear everything". Checked with real accounts in `test/explored-ui.test.js`.
 - **Before it is switched on:** Ivan's yes and the privacy text, because the policy promises "never a history of places".
 
 ## 12. Specified, not built

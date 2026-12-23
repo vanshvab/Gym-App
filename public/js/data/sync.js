@@ -1174,6 +1174,7 @@ saveHook('after',function(){
   const o=syncOwner(); if(o===SYNC_DEVOWN)return; SYNC_DEVOWN=o;
   if(typeof privOwner==='function')privOwner(o);
   if(typeof photoJoin==='function')photoJoin();
+  if(typeof trackSettle==='function'&&EXPLORED_KEEP)trackSettle().catch(()=>{});
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);
