@@ -29,7 +29,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 
 const SCREENS=[
   "TAB='train';NAV=[]", "TAB='food';NAV=[]", "TAB='prog';NAV=[]",
-  "TAB='me';NAV=[]", "TAB='me';NAV=[{screen:'pro',params:{}}]", "TAB='crew';NAV=[]", "TAB='strat';NAV=[]",
+  "TAB='me';NAV=[]", "TAB='me';NAV=[{screen:'pro',params:{}}]", "TAB='me';NAV=[{screen:'proorder',params:{}}]", "TAB='crew';NAV=[]", "TAB='strat';NAV=[]",
   "NAV=[{screen:'lib',params:{}}]", "NAV=[{screen:'exList',params:{}}]",
   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",
   "NAV=[{screen:'acts',params:{}}]", "NAV=[{screen:'history',params:{}}]",

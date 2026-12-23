@@ -364,13 +364,14 @@ const ADM_SCREENS=[
 /* OVERHUMAN Pro (ui/screen-pro.js): the server's answer stood in, one entry per look of the screen; and the PRO row at
    the places where AI adds to the app's own answer. */
 const {proAnswers,proSet}=require('./pro-seed.js'), PRO_NOW=proAnswers(LINT_CLOCK), PRO_SIGN=k=>CREW_SIGN+"ST.profile.born=1995;"+proSet(PRO_NOW[k]);
-const PRO_AT="NAV=[{screen:'pro',params:{}}];";
+const PRO_AT="NAV=[{screen:'pro',params:{}}];", PRO_ORDER="NAV=[{screen:'pro',params:{}},{screen:'proorder',params:{}}];";
 const PRO_SCREENS=[
   {id:'pro-free',    go:PRO_SIGN('free')+"viewSet('pro.plan','month');"+PRO_AT},
   {id:'pro-soon',    go:PRO_SIGN('soon')+PRO_AT},
   {id:'me-pro',      go:PRO_SIGN('early')+"ST.profile.name='Oleksandra Bondarenko-Hrytsenko';NAV=[];TAB='me'"},
-  {id:'pro-need',    go:PRO_SIGN('trial')+"viewSet('pro.plan','year');PROUI.need=true;"+PRO_AT},
-  {id:'pro-month',   go:PRO_SIGN('monthOnly')+"PROUI.ok=true;"+PRO_AT},
+  {id:'pro-order',   go:PRO_SIGN('free')+"viewSet('pro.plan','month');"+PRO_ORDER},
+  {id:'pro-need',    go:PRO_SIGN('trial')+"viewSet('pro.plan','year');PROUI.need=true;"+PRO_ORDER},
+  {id:'pro-month',   go:PRO_SIGN('monthOnly')+"PROUI.ok=true;"+PRO_ORDER},
   {id:'pro-off',     go:PRO_SIGN('off')+PRO_AT},
   {id:'pro-early',   go:PRO_SIGN('early')+PRO_AT},
   {id:'pro-paid',    go:PRO_SIGN('fresh')+PRO_AT},

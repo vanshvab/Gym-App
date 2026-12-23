@@ -525,17 +525,26 @@ async function stand(env, o) {
   const bare = async over => stand(Object.assign({ STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' }, DAY1(), over));
   await t('as shipped, with no payments: an account from before has Pro for 3 months from the start, a new one for 14 days, then the free plan', async () => {
     const W = await bare(), at = Z(DAY1().PRO_LAUNCH + 'T00:00:00Z'), a = W.user('anna'), b = W.user('ben'); W.born(a, at - DAY); W.born(b, at + DAY);
-    is(DAY1().PRO_LAUNCH, '2026-12-24'); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-24T00:00:00Z')]);
+    is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2026-12-24', '0']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-24T00:00:00Z')]);
     e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-08T00:00:00Z')]);
     e = await ent(W, b, Z('2027-01-08T00:00:00Z')); is([e.pro, e.features], [false, { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: null }]);
   });
   await t('the split without payments: the AI is refused by the server, a file is still read, nothing can be ordered and Stripe is never called', async () => {
-    const W = await bare({ PRO_LAUNCH: LONG_AGO }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY);
+    const W = await bare({ PRO_LAUNCH: LONG_AGO, PRO_SPLIT: '1' }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY);
     const m = await W.me(a); is([m.pro, m.enforced, m.canBuy, m.shop, m.manage], [false, true, false, false, null]);
     is((await W.call('POST', 'ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }, a)).data.reason, 'plan'); is(W.log.ai, 0);
     for (const p of ['checkout', 'portal']) ok((await W.call('POST', 'billing/' + p, { plan: 'month', now: true, lang: 'en' }, a)).status >= 400, p);
     is([W.rows('SELECT * FROM billing_subs').length, W.log.mail.length], [0, 0]);
     is(B.enforced(W.env), true); is(await B.planRefuses(W.env, a, 'import'), false, 'importing'); is(await B.planRefuses(W.env, a, 'photo_mod'), false, 'moderation');
+  });
+  await t('as shipped: when the free days are over and Pro still cannot be bought, the account keeps the AI, and nothing is limited on its page', async () => {
+    const W = await bare({ PRO_LAUNCH: LONG_AGO }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY);
+    const m = await W.me(a); is([m.pro, m.enforced, m.canBuy, m.shop], [false, false, false, false]); is(await B.planRefuses(W.env, a, 'explain'), false);
+    is((await W.call('POST', 'ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }, a)).data.reason === 'plan', false);
+  });
+  await t('the days the page names are the server\'s: how long a failed payment keeps Pro, when the letter before a yearly renewal goes', async () => {
+    const js = fs.readFileSync(path.join(ROOT, 'public/js/ui/screen-pro.js'), 'utf8'), srv = fs.readFileSync(path.join(ROOT, 'worker/billing.js'), 'utf8'), n = (s, re) => +(re.exec(s) || [])[1];
+    is([n(js, /const PRO_GRACE=(\d+)/), n(js, /const PRO_NOTICE=(\d+)/)], [n(srv, /graceDays: (\d+)/), n(srv, /renewAhead: (\d+)/)]); is([n(js, /const PRO_GRACE=(\d+)/), n(js, /const PRO_NOTICE=(\d+)/)], [14, 15]);
   });
   await t('PRO_SPLIT off and no payments: nobody loses anything; PRO_LAUNCH empty: as before Pro', async () => {
     let W = await bare({ PRO_LAUNCH: LONG_AGO, PRO_SPLIT: '0' }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY); is([(await W.me(a)).enforced, await B.planRefuses(W.env, a, 'explain')], [false, false]);

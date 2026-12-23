@@ -14,7 +14,7 @@ function proAnswers(now){
   const contract=Object.assign({},paid);delete contract.withdrawUntil;
   return{
     off:Object.assign({},OPEN,{pro:false,launched:false,canBuy:false,enforced:false}),
-    early:Object.assign({},OPEN,{source:'early',canBuy:false,shop:false,until:d(90)}),
+    early:Object.assign({},OPEN,{source:'early',canBuy:false,shop:false,until:d(90),free:SHIP}),
     trial:Object.assign({},OPEN,{source:'trial',until:d(14)}),
     free:SHUT,
     monthOnly:Object.assign({},SHUT,{prices:{month:4900,year:null,currency:'NOK'}}),

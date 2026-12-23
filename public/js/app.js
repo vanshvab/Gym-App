@@ -74,6 +74,7 @@ function viewFor(cur,ob){
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
     if(cur.screen==='claude')return viewClaude(cur.params);
+    if(cur.screen==='proorder')return viewProOrder();
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)

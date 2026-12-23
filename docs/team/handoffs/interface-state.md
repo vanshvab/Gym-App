@@ -387,8 +387,8 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   Admin › What Pro contains (`adminPro`) switches an item; tables `pro_switch` and its journal `pro_switch_log`; a missing row means Pro.
   Off = free for everybody: the AI gate, the limits, `billing/me` and the tiles (`proAdds(k)`, `core/pro.js`) read the same answer.
   A new Pro feature is a line in `PRO_ITEMS`, its words `admin.it*` and, if it has one, its tile. Never list what is not built.
-- The split without payments (Ivan, 23 Dec: «Уже розподілення повинно бути»): `PRO_SPLIT = "1"` in `wrangler.toml` keeps the free plan's
-  limits from `PRO_LAUNCH` on while nothing can be bought. `billing/me` says `shop:false`, `proView()` says `soon`: no price, no button,
+- The split without payments (Ivan, 23 Dec: «Уже розподілення повинно бути»): `PRO_SPLIT` in `wrangler.toml`: `"1"` keeps the free plan's
+  limits from `PRO_LAUNCH` on while nothing can be bought; shipped `"0"`: limits start with the shop, nobody loses the AI with no way to buy. `billing/me` says `shop:false`, `proView()` says `soon`: no price, no button,
   no question about age. `PRO_LAUNCH` must be the day it goes live: accounts made before it have 3 months, later ones 14 days.
   `PRO_LATER` names items that are not finished: free for everybody, in no list and in no tile.
 - The small label is `uiPro()` (`ui/kit.js`), the one mark of Pro: a button of 44 px that always opens the Pro page (`proTap()`);
@@ -396,7 +396,8 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   Beside other people's names it is not built: the server does not say it per row.
 - The page asks for the plan whenever it is drawn without an answer (`proNeed()`): after a sign-in onto it nothing else asked.
 - Ivan's picks (23 Dec): the payment that failed (`proFail`: days left, what happened, what to do) and the payment that arrived (`proPaid`:
-  the finish line, a tick, the slip; the reaction plays once, `PROUI.glad`). Order = variant 2 with the year's saving, shown to him before it is built.
+  the finish line, a tick, the slip; the reaction plays once, `PROUI.glad`). The order (`viewProOrder`, screen `proorder`) = variant 2
+  with what the year saves, counted from the two prices (`proSaving`); it opens only while `canBuy`.
   The stay-with-Pro screen waits for his next round. The receipt is said to come by email (the seller's own docs), never to which address.
-- Open: `public/privacy.html` does not name Stripe, so `test/docs-match-code.test.js` is red until the legal text is in (both languages).
-  `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.
+- `public/privacy.html` names Stripe and says that nothing can be bought yet: change that sentence the day the shop opens.
+- Open: `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.

@@ -126,7 +126,7 @@ GARMIN_TRAINING_ON = "0"
 PRO_LAUNCH = "2026-12-24"
 # PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
 # shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
-PRO_SPLIT = "1"
+PRO_SPLIT = "0"
 PRO_LATER = "integrations"
 PRO_YEARLY = "0"
 STRIPE_PRICE_MONTH = ""
@@ -260,7 +260,7 @@ GARMIN_TRAINING_ON = "0"
 PRO_LAUNCH = "2026-12-24"
 # PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
 # shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
-PRO_SPLIT = "1"
+PRO_SPLIT = "0"
 PRO_LATER = "integrations"
 PRO_YEARLY = "0"
 STRIPE_PRICE_MONTH = ""

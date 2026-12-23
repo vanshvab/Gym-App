@@ -437,8 +437,8 @@ const CONTROLS=[
    also:x=>{is(x.play,'off');is(x.plays,false,'it plays again');is(x.day,'gym','the sport');is(x.closed,true,'the card')}},
 
   {name:'the price picked on the Pro screen: the year, not the month',
-   /* The screen's own tile, with the server's answer stood in; the account goes again. */
-   do:"CL().token='t';CL().user={handle:'a'};"+require('./pro-seed.js').proSet(require('./pro-seed.js').proAnswers(Date.now()).free)+"const b=ST.profile.born;ST.profile.born=1995;TAB='me';NAV=[{screen:'pro',params:{}}];render();document.querySelector('.pro-price[data-plan=year]').click();ST.profile.born=b;CL().token=null;CL().user=null;NAV=[];render()",
+   /* The screen's own tile, with the server's answer stood in; the account is put back. */
+   do:"const tok=CL().token,usr=CL().user;CL().token='t';CL().user={handle:'a'};"+require('./pro-seed.js').proSet(require('./pro-seed.js').proAnswers(Date.now()).free)+"const b=ST.profile.born;ST.profile.born=1995;TAB='me';NAV=[{screen:'proorder',params:{}}];render();document.querySelector('.pro-price[data-plan=year]').click();ST.profile.born=b;CL().token=tok;CL().user=usr;NAV=[];render()",
    read:"proPlan()",
    also:x=>is(x,'year','the screen offers the month again')},
 
