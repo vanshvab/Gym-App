@@ -422,7 +422,17 @@ function visTeenTap(on){visSet(visOf(),on==='1');visSheet(false)}
 function visFirstAsk(){
   if(VISASKED||visAnswered()||!signedIn())return;
   VISASKED=true; VISPICK='all'; VISTEEN=false;
-  setTimeout(function(){if(crewTab()==='feed'&&!visAnswered())visSheet(true)},0);
+  visAskSoon(0);
+}
+/* The question waits for a sheet already open (the consents after signing in) rather than replacing it: replaced, one
+   of the two was lost until the next start. Someone who left the Feed meanwhile is asked when they come back. */
+function visAskSoon(n){
+  setTimeout(function(){
+    if(visAnswered())return;
+    if(crewTab()!=='feed'||!document.querySelector('.crewseg')||(SHEET&&n>=20)){VISASKED=false;return}
+    if(SHEET){visAskSoon(n+1);return}
+    visSheet(true);
+  },n?1500:0);
 }
 /* Settings → Privacy: one row that says the choice and opens it. */
 function visRow(){

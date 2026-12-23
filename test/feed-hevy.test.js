@@ -68,9 +68,11 @@ function cards(){
   await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
 
   for(const lang of ['uk','en']){
-    const P=await boot({lang,seed:'lifter',state:SIGNIN(ivan)});
+    /* Wired before the page opens (probe.js, o.wire): after it, the service worker taking control could send the page's
+       requests past the route, and the Feed then never loaded (CI, 23 Dec, twice). */
+    const calls=[];
+    const P=await boot({lang,seed:'lifter',state:SIGNIN(ivan),wire:page=>wire(page,W,calls)});
     if(!P){console.log('FAIL playwright is not installed here');process.exit(1)}
-    const calls=[]; await wire(P.page,W,calls);
     /* Masha's session: the fixture's longest one, through the app's own toPayload. */
     if(lang==='uk'){
       const pay=await P.value("(function(){const s=ST.sessions.slice().sort((a,b)=>b.entries.length-a.entries.length)[0];const p=toPayload(s);p.id='m-'+s.id;p.date=today();return p})()");
@@ -80,6 +82,21 @@ function cards(){
     }
     const nEx=W.DB.db.prepare("SELECT payload FROM workouts WHERE user_id=?").all(masha.id).map(r=>JSON.parse(r.payload).exercises.length)[0];
 
+    /* 0. Another question is on screen (the consents, right after signing in): the Feed's waits for it, and neither
+       takes the other's place. */
+    if(lang==='uk'){
+      await P.page.evaluate("CL().consent={sync:null,ai:null};consentAsk()");
+      await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
+      await P.page.waitForSelector('.fcard',{timeout:8000});await P.page.waitForTimeout(300);
+      const on=()=>P.value("(document.querySelector('#scrim .cnsheet')?'consent':document.querySelector('#vissh')?'feed':'none')");
+      const first=await on();
+      await P.page.evaluate("CL().consent={sync:{granted:true},ai:{granted:true}};closeSheet()");
+      await P.page.waitForSelector('#vissh',{timeout:8000});
+      await P.page.evaluate("CONSENTQ='sync';CL().consent={sync:null,ai:null};consentAsk()");await P.page.waitForTimeout(300);
+      const after=await on();
+      t('the Feed question waits for the consents, and the consents do not take its place',function(){is([first,after],['consent','feed'])});
+      await P.page.evaluate("CONSENTTRY=99;CL().consent={sync:{granted:true},ai:{granted:true}};closeSheet();VISASKED=false");
+    }
     /* 1. The first time the Feed opens: the question, once, Everyone chosen. */
     await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
     await P.page.waitForSelector('#vissh',{timeout:8000});
@@ -167,8 +184,8 @@ function cards(){
      to an under-18 — whether to appear among Active athletes, off until turned on. */
   {
     const teen=W.user('teen','Teen Lifter',{born:2009});
-    const P=await boot({lang:'uk',seed:'none',state:SIGNIN(teen)+"ST.profile.born=2009;ST.settings.feedVis={v:'all',at:1,teen:false};"});
-    const calls=[]; await wire(P.page,W,calls);
+    const calls=[];
+    const P=await boot({lang:'uk',seed:'none',state:SIGNIN(teen)+"ST.profile.born=2009;ST.settings.feedVis={v:'all',at:1,teen:false};",wire:page=>wire(page,W,calls)});
     const adultSees=await P.value("(function(){const b=ST.profile.born;ST.profile.born=1990;visSheet(false);const n=document.querySelectorAll('#scrim .visteen').length;closeSheet();ST.profile.born=b;return n})()");
     await P.page.evaluate('setSheet()');await P.page.waitForSelector('#p_vis');
     await P.page.click('#p_vis');await P.page.waitForSelector('#vissh');
