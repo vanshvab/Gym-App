@@ -4,6 +4,12 @@
 strings('garmin',{
   rowOn:       ['Connected', 'Підключено'],
   rowWait:     ['In the queue', 'У черзі'],
+  rowFresh:    ['Updated {when}', 'Оновлено {when}'],
+  rowQuiet:    ['No new data since {when}', 'Немає нових даних з {when}'],
+  rowFailed:   ['The last update failed', 'Останнє оновлення не вдалося'],
+  rowNoCheck:  ['Could not check. Tap to try again', 'Не вдалося перевірити. Натисни ще раз'],
+  quietHow:    ['Open Garmin Connect on your phone and let the watch sync: the data comes here after that by itself. If a day later nothing has come, disconnect Garmin here and connect it again.',
+                'Відкрий Garmin Connect на телефоні й дай годиннику синхронізуватися: після цього дані прийдуть сюди самі. Якщо й за добу нічого не прийшло, відключи Garmin тут і підключи знову.'],
   rowOff:      ['Not connected', 'Не підключено'],
   loadCell:    ['Garmin load', 'Навантаження Garmin'],
   intro:       ['Workouts, sleep, HRV, stress and Body Battery from your Garmin watch arrive as the watch syncs with Garmin Connect. Data from before connecting is not included.',

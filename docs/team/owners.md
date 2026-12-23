@@ -157,6 +157,8 @@ training    public/js/ui/exercise-video.js
 import      public/js/domain/garmin*.js
 import      public/js/domain/fit.js
 import      public/js/domain/import*.js
+import      public/js/domain/export-tables.js
+import      public/js/ui/export-tables.js
 import      public/js/domain/program-text.js
 import      public/js/domain/program-format.js
 import      public/js/domain/ocr-columns.js
@@ -199,7 +201,9 @@ food        public/js/data/food-icons.js
 
 endurance   public/js/domain/train-load.js
 endurance   public/js/domain/thresholds.js
+endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
+endurance   public/js/domain/workout-file.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js

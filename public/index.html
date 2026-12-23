@@ -797,6 +797,7 @@ button.bpslot{font:inherit;padding:0}
 .rccard .k-list,.rcck .k-list{margin:0}
 .rccard .k-row,.rcck .k-row{padding-left:0;padding-right:0}
 .k-row.rcrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(52px,.8fr) minmax(76px,.9fr)}
+.conn-bad{color:var(--warn)}
 .rcrow .k-label,.rcrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
 .rcrow .rcval{text-align:right;font-size:var(--fs-sm)}
 .rcband{width:100%;height:16px;display:block}
@@ -3933,6 +3934,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .pesh h3{margin:0;font-size:var(--fs-lg);line-height:1.2;overflow-wrap:anywhere}
 .peshpic{flex:none;padding:0;border-radius:24%}
 .peshhow{display:inline-flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg-2);font-size:var(--fs-sm)}
+.pelast{margin:0 0 12px}
 .pegroup{background:var(--ctl);border-radius:14px;overflow:hidden}
 .perow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;color:var(--fg);text-align:left;font-size:var(--fs-md)}
 .perow+.pewheel+.perow,.pewheel[hidden]+.perow{border-top:1px solid var(--line)}
@@ -5572,7 +5574,7 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-sub{margin:-4px 0 0;color:var(--fg-2);font-size:15px;line-height:1.4}
 .k-btn.fs-go{background:var(--h);color:var(--ink);min-height:56px;border-radius:16px;font-size:17px;font-weight:700;width:100%}
 .fs-go svg{fill:currentColor}
-.fs-fig{display:block}.fs-fig image{filter:brightness(1.35) contrast(1.02)}
+.fs-fig{display:block}
 .fs-wt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .fs-wt b{font-size:16px;line-height:1.2;font-weight:700}
 .fs-wt small,.fs-rt small{font-size:13px;line-height:1.3;color:var(--fg-2)}
@@ -5608,7 +5610,7 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-body .fs-fig{position:absolute;right:-14px;top:14px;height:136%;width:auto}
 .fs-body::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,color-mix(in srgb,var(--tile) 84%,transparent) 54%,var(--tile) 70%)}
 .fs-card:has(.fs-pair) .fs-body{top:44px}
-.fs-body .fs-pair .fs-fig{height:100%;top:20px;right:-30px}.fs-body .fs-pair .fs-fig:first-child{right:50px}
+.fs-body .fs-pair .fs-fig{height:100%;top:20px;right:-30px}.fs-body .fs-pair>.fs-fig:first-child,.fs-body .fs-pair>.bplwait:first-child>.fs-fig{right:50px}
 .fs-days{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .fs-days small{font-size:14px;line-height:1.25;color:var(--fg);padding-left:2px}
 .fs-pm{display:flex;align-items:center;gap:8px}
@@ -5664,7 +5666,7 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-mini::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(180deg,transparent,var(--bg))}
 .fs-mini>div{position:relative;z-index:1;max-width:52%}.fs-mini p{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--fg-2)}
 .fs-mini>span:has(.fs-pair){left:53%;right:-12px;height:auto}.fs-mini .fs-pair{width:100%;height:auto}
-.fs-mini .fs-pair .fs-fig{flex:none;width:62%;height:auto}.fs-mini .fs-pair .fs-fig+.fs-fig{margin-left:-24%}
+.fs-mini .fs-pair .fs-fig{flex:none;width:62%;height:auto}.fs-mini .fs-pair>*+.fs-fig,.fs-mini .fs-pair>*+.bplwait>.fs-fig{margin-left:-24%}
 .fs-h2{margin:0;font-size:20px;font-weight:700;line-height:1.2}
 .fs-tune{gap:10px}.fs-tune .fs-mini{min-height:clamp(150px,calc(var(--fh) - 616px),250px)}
 .fs-tune .fs-sw{--art:44px;border-radius:20px}.fs-tune .fs-minis i{height:62%}.fs-tune .fs-minis i:first-child{height:90%}.fs-tune .fs-sw>button:first-child{gap:6px;padding:12px 14px;border-radius:20px}.fs-tune .fs-sw small{font-size:14px;line-height:1.35}
@@ -6461,8 +6463,10 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/breath.js"></script>
 <script src="js/domain/thresholds.js"></script>
 <script src="js/domain/train-load.js"></script>
+<script src="js/domain/endur-records.js"></script>
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
+<script src="js/domain/workout-file.js"></script>
 <script src="js/domain/ble.js"></script>
 <script src="js/domain/ble-session.js"></script>
 <script src="js/domain/fit.js"></script>
@@ -6499,6 +6503,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/day-ready.js"></script>
 <script src="js/domain/night.js"></script>
 <script src="js/domain/import-formats.js"></script>
+<script src="js/domain/export-tables.js"></script>
 <script src="js/domain/imports.js"></script>
 <script src="js/domain/import-tracks.js"></script>
 <script src="js/domain/import-rides.js"></script>
@@ -6625,6 +6630,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/garmin-ex.js"></script>
 <script src="js/ui/screen-claude.js"></script>
 <script src="js/ui/screen-connect.js"></script>
+<script src="js/ui/export-tables.js"></script>
 <script src="js/ui/screen-erase.js"></script>
 <script src="js/ui/screen-admin.js"></script>
 <script src="js/ui/screen-consent.js"></script>

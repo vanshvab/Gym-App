@@ -182,10 +182,12 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
      together under 250 KB, and none of the full map asked for */
   const L=await boot({lang:'en',seed:'lifter',page:DARK,wire:async q=>{await q.route('**/img/body/**',async r=>{await new Promise(d=>setTimeout(d,900));r.continue()})}}), files=[];
   L.page.on('request',r=>{if(/img\/body/.test(r.url()))files.push(r.url().split('/').pop())});
-  const first=await L.page.evaluate(()=>{const d=document.createElement('div');d.id='lite';d.innerHTML=['f','m'].map(x=>'<div style="width:200px;height:400px">'+bplBody('f',{chest:1,biceps:.1},x,'fig','lite')+'</div>').join('');document.body.appendChild(d);
+  /* booting passes the first run, which draws these very sheets: here nothing has been asked for yet */
+  const first=await L.page.evaluate(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k]);const d=document.createElement('div');d.id='lite';d.innerHTML=['f','m'].map(x=>'<div style="width:200px;height:400px">'+bplBody('f',{chest:1,biceps:.1},x,'fig','lite')+'</div>').join('');document.body.appendChild(d);
     return[...d.querySelectorAll('svg.bplmap')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect())}))});
   await L.page.waitForFunction("!document.querySelector('#lite .bplstill')");
   const then=await L.page.evaluate(()=>[...document.querySelectorAll('#lite svg.bplmap')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect()),n:e.querySelectorAll('svg[data-k]').length})));
+  files.push(...await L.page.evaluate(()=>Object.keys(BPL_FILE)));
   const kb=['man','woman'].reduce((n,x)=>n+require('fs').statSync(require('path').join(__dirname,'../public/img/body/front-'+x+'-dark-2.webp')).size,0)/1024;
   ok(first.every(x=>/bplstill/.test(x.c)&&/ fig/.test(x.c))&&then.every((x,i)=>/bplin/.test(x.c)&&/ fig/.test(x.c)&&x.b===first[i].b&&x.n===3)&&kb<250&&files.filter(f=>/^map-/.test(f)).length===0,
     'a light sheet: the silhouette first, then the figure in the same box, both figures in '+kb.toFixed(0)+' KB without the full map ('+files.join(', ')+')');
