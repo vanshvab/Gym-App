@@ -3,8 +3,8 @@
    What must hold, on the running app with the real pictures, his and hers, dark and light:
      - every muscle of the app has a framing with that muscle lit in it, a filter tile, an outline and a lit piece on
        the body map: a muscle that lost its area would be an exercise with nothing lit;
-     - a list row, the exercise card and a sore muscle draw it, and one place switched off gets today's drawing back;
-     - with no file (offline before the first look) today's drawing stands, never an empty tile;
+     - a list row, the exercise card and a sore muscle draw it (that the drawing before it is nowhere, and what stands
+       with no pictures: test/old-figure-gone.test.js);
      - neighbouring volume bands can be told apart: the distance in CIE Lab between them, measured on the drawn pixels;
      - a movement known only by name shows its muscle, or the body unlit — never the ball Ivan called a globe
        («Там якийсь глобус стоїть. Чому там немає іконки?»).
@@ -41,7 +41,7 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
     ok(!gaps.length,tag+': every muscle has a lit area in the tile, the filter and the body map'+(gaps.length?' — missing '+gaps.join('; '):''));
 
     await a.screen("NAV=[{screen:'exList',params:{}}]",'.exrow .exthumb');
-    await p.waitForFunction("document.querySelectorAll('.exrow .bpl-t').length>5&&!document.querySelector('.exrow .bplwait')");
+    await p.waitForFunction("document.querySelectorAll('.exrow .bpl-t').length>5&&!document.querySelector('.exrow .bplstill')");
     const rows=await a.value("(function(){const r=[...document.querySelectorAll('.exrow .exthumb.mt')];return{n:r.length,plate:r.filter(x=>x.querySelector('.bpl-t')).length,old:r.filter(x=>x.querySelector('svg')).length,bg:getComputedStyle(document.querySelector('.bpl-t')).backgroundImage}})()");
     ok(rows.n>5&&rows.plate===rows.n&&rows.old===0&&rows.bg.indexOf('thumb-'+(sex==='m'?'man':'woman')+'-'+theme)>=0,tag+': all '+rows.n+' rows of the exercise list are the new figure from its own file');
     /* and the tile holds that figure, not a corner of its file: a bench press lights violet in the upper middle of its
@@ -52,15 +52,6 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
       const violet=(x0,y0,x1,y1)=>{const d=g.getImageData(x0*i.width,y0*i.height,(x1-x0)*i.width,(y1-y0)*i.height).data;let n=0;for(let k=0;k<d.length;k+=4)if(d[k+2]-d[k+1]>35)n++;return n/(d.length/4)};
       return{chest:violet(.25,.12,.75,.45),legs:violet(.2,.75,.8,.98)}},png.toString('base64'));
     ok(px.chest>(sex==='m'?0.55:0.3)&&px.legs<0.02,tag+': a bench press\'s tile shows a lit chest and an unlit waist (violet '+px.chest.toFixed(2)+' and '+px.legs.toFixed(2)+')');
-    if(theme==='dark'){
-      await a.value("(BODY_PLACES.catalogue=0,render(),1)");
-      ok(await a.value("!document.querySelector('.exrow .bpl-t')&&!!document.querySelector('.exrow .mtfig svg')"),tag+': the list switched off alone shows today\'s drawing');
-      await a.screen("NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",'.exbody');
-      await p.waitForSelector('.exbody .bplmap');
-      ok(true,tag+': the exercise card keeps the new figure while the list is off');
-      await a.value("(BODY_PLACES.catalogue=1,1)");
-    }
-
     /* the bands of the week: one muscle at a time painted in each band, the mean colour of its middle */
     await a.value("(function(){const d=document.createElement('div');d.id='bandbox';d.style.cssText='position:fixed;left:0;top:0;width:390px;height:844px;z-index:9999;background:var(--tile)';document.body.appendChild(d);bplReady('map+sore');return 1})()");
     await p.waitForFunction("bplReady('map+sore')");
@@ -189,7 +180,7 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   const then=await L.page.evaluate(()=>[...document.querySelectorAll('#lite svg.bplmap')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect()),n:e.querySelectorAll('svg[data-k]').length})));
   files.push(...await L.page.evaluate(()=>Object.keys(BPL_FILE)));
   const kb=['man','woman'].reduce((n,x)=>n+require('fs').statSync(require('path').join(__dirname,'../public/img/body/front-'+x+'-dark-2.webp')).size,0)/1024;
-  ok(first.every(x=>/bplstill/.test(x.c)&&/ fig/.test(x.c))&&then.every((x,i)=>/bplin/.test(x.c)&&/ fig/.test(x.c)&&x.b===first[i].b&&x.n===3)&&kb<250&&files.filter(f=>/^map-/.test(f)).length===0,
+  ok(first.every(x=>/bplstill/.test(x.c)&&/ fig/.test(x.c))&&then.every((x,i)=>/bplin/.test(x.c)&&/ fig/.test(x.c)&&x.b===first[i].b&&x.n===3)&&kb<250&&files.length>1&&files.filter(f=>/^map-/.test(f)).length===0,
     'a light sheet: the silhouette first, then the figure in the same box, both figures in '+kb.toFixed(0)+' KB without the full map ('+files.join(', ')+')');
   await L.close();
   /* glutes are read beside the brief, and the abductors are their own place on the hip */
@@ -211,14 +202,6 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   ok(rb.n===2&&!rb.old,'and so is the body on its muscles screen, front and back ('+JSON.stringify(rb)+')');
   await a.close();
 
-  const b=await boot({lang:'en',seed:'lifter',page:DARK,wire:async page=>{await page.route('**/img/body/**',r=>r.abort())},state:"ST.profile.sex='m';save()"});
-  await b.screen("NAV=[{screen:'exList',params:{}}]",'.exrow .exthumb');
-  await b.page.waitForTimeout(400);
-  ok(await b.value("[...document.querySelectorAll('.exrow .exthumb.mt')].every(x=>x.querySelector('svg')&&!x.querySelector('.bpl-t'))"),'with no picture (no signal, first look) today\'s drawing stands in every row');
-  await b.screen("NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",'.exbody .bm');
-  /* «Старого ніде не має бути» (Ivan, 22 Dec): on a body map the figure's own silhouette waits, front and back, not the old drawing */
-  ok(await b.value("[...document.querySelectorAll('.exbody .bmfig')].length===2&&[...document.querySelectorAll('.exbody .bmfig')].every(x=>x.querySelectorAll('svg').length===1&&x.querySelector('svg.bplstill .bplsil'))"),'and on the exercise card two whole silhouettes, no old drawing');
-  await b.close();
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.message);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

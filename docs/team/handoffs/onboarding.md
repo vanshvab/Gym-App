@@ -25,8 +25,7 @@ later. Then the workout opens. The account is offered after the first saved work
 
 ## Borrowed
 The figures are the body zone's: `fsFig` draws them with `bplBody` (`ui/body-figure.js`), 'lite' on the first screen and
-the plan step, 'small' on "First workout done". Nothing draws `data/body-plate.js`, `ui/body-plate.js`, `img/body/man.webp`
-and `woman.webp` any more; their owner deletes them.
+the plan step, 'small' on "First workout done". One set with the rest of the app: the older drawing and its files are gone.
 
 ## Technique of an imported program (own PR)
 `draftSlot` (`data/program-import.js`) carries the author's technique into the plan (`slot.tech`). Myo-reps written on a
@@ -53,7 +52,7 @@ Ivan, 22 Dec, wanted the choice of three: «Як тренуємось?» with me
 the three always stands chosen. Without a mesocycle the sets still move with recovery, so its text does not say "same sets".
 With no sex chosen the two mannequins stand right of the program's name.
 The figure is the shared `bplBody` since 23 Dec, without the filter this screen had. While the pictures load a silhouette
-stands in the same place (`.bplwait` in the `.fs-pair` rules); `test/first-run.test.js` holds both.
+stands in the same place (the `.fs-pair` rules); `test/first-run.test.js` holds both.
 
 ## Limits of myo-reps (own PR)
 The app holds them (S214): `slotFinisher(m, week, slot)` in `domain/session.js` is the one place a finisher is read from,

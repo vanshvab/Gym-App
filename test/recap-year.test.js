@@ -104,6 +104,8 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
   });
   await t('the cycle never appears: with it on, the year, its screens and its poster are the same to the letter',async()=>{
     const all=()=>ev(()=>{const r=recapYear('2026');return JSON.stringify(r)+r.screens.filter(k=>k!=='yend').map(k=>JSON.stringify(RECAP_SCREENS[k](r)).replace(/bm\d+|dzh\d+/g,'')).join('')+JSON.stringify(recapYPoster(r,['wt','sleep','food'],'post'))});
+    /* asked for here and drawn as it stands: a figure whose file comes between the two readings is no word of the cycle */
+    await all();await ev(async()=>{while(Object.keys(BPL_FILE).some(k=>BPL_FILE[k]===1))await new Promise(r=>setTimeout(r,50))});
     const a=await all();
     await with_("ST.cycle={has:{v:true,at:1},periods:[{id:'p1',from:'2026-12-03',to:'2026-12-07'}],days:[{id:'d1',date:'2026-12-04',flow:2}]}",async()=>is(await all()===a,true,'something moved'));
     const src=['domain/recap-year.js','ui/screen-recap-year.js'].map(f=>require('fs').readFileSync(require('path').join(__dirname,'..','public','js',f),'utf8')).join('').replace(/\/\*[\s\S]*?\*\//g,'');
@@ -156,10 +158,10 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
       const b=await shades('ymus',60,215,240,225), r=await shades('yrec',28,280,44,300);
       ok(b[0]>600&&b[1]>500,'the picture of the muscles, '+who+': '+b);ok(r[0]>250&&r[1]>30,'the picture of the records, '+who+': '+r);
     }
-    const old=await ev(()=>{BODY_PLACES.recap=0;return 1})&&await shades('ymus',60,215,240,225);await ev(()=>{BODY_PLACES.recap=1;ST.profile.sex='m';ST.settings.theme='dark';applyTheme()});
-    ok(old[0]<500,'the measure tells the old drawing apart: '+old);
+    const old=await ev(()=>{window.__rdy=bplReady;bplReady=()=>false;return 1})&&await shades('ymus',60,215,240,225);await ev(()=>{bplReady=window.__rdy;ST.profile.sex='m';ST.settings.theme='dark';applyTheme()});
+    ok(old[0]<500,'the measure tells the waiting silhouette from the figure: '+old);
     /* made ahead while the file was still on its way: not kept once it has come */
-    is(await ev(()=>{const f=Object.assign({},BPL_FILE);Object.keys(BPL_FILE).forEach(k=>{BPL_FILE[k]=1});const N={R:recapYear('2026'),html:[]},i=N.R.screens.indexOf('ymus');viewSet('recap.look','body');const a=recapHtml(N,i).indexOf('bplmap');Object.assign(BPL_FILE,f);return[a<0,recapHtml(N,i).indexOf('bplmap')>0]}),[true,true],'the drawing stayed after the figure had come');
+    is(await ev(()=>{const f=Object.assign({},BPL_FILE);Object.keys(BPL_FILE).forEach(k=>{BPL_FILE[k]=1});const N={R:recapYear('2026'),html:[]},i=N.R.screens.indexOf('ymus');viewSet('recap.look','body');const a=recapHtml(N,i);Object.assign(BPL_FILE,f);const b=recapHtml(N,i);return[a.indexOf('bplstill')>0&&a.indexOf('data-k')<0,b.indexOf('data-k')>0&&b.indexOf('bplstill')<0]}),[true,true],'the silhouette stayed after the figure had come');
   });
 
   await t('a shared record has the new figure on every tile, with its file loaded already or still on its way',async()=>{

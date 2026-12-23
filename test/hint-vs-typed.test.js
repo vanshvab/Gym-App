@@ -47,7 +47,8 @@ const RATIO=(a,b)=>{const L=c=>{const m=c.match(/[\d.]+/g).slice(0,3).map(Number
       await pg.setViewportSize({width:390,height:844});
       await pg.evaluate(function(go){if(document.querySelector('#scrim .sheetc'))closeSheet();eval(go);render&&0},C.go);
       await pg.waitForTimeout(350);
-      await pg.evaluate(()=>document.getAnimations().forEach(a=>a.finish()));
+      /* What runs for ever (a picture's place while it loads) has no end to be brought to. */
+      await pg.evaluate(()=>document.getAnimations().forEach(a=>{if(a.effect&&a.effect.getComputedTiming().endTime!==Infinity)a.finish()}));
       /* A field that shows a hint (a placeholder) when there is one: that is where the two looks meet. */
       const sel=await pg.evaluate(function(q){const s=document.querySelector('#scrim .sheetc')?'#scrim ':'#view ';
         const all=[...document.querySelectorAll(q.split(',').map(x=>s+x).join(','))].filter(x=>x.getBoundingClientRect().height>0&&!x.readOnly&&!x.disabled);
@@ -71,7 +72,7 @@ const RATIO=(a,b)=>{const L=c=>{const m=c.match(/[\d.]+/g).slice(0,3).map(Number
         await pg.evaluate(function(sel){const e=document.querySelector(sel);if(!e.value){e.value='12';e.dispatchEvent(new Event('input',{bubbles:true}))}
           e.blur();e.focus({preventScroll:true})},sel);
         await pg.setViewportSize({width:390,height:844-336});await pg.waitForTimeout(500);
-        await pg.evaluate(()=>document.getAnimations().forEach(a=>a.finish()));
+        await pg.evaluate(()=>document.getAnimations().forEach(a=>{if(a.effect&&a.effect.getComputedTiming().endTime!==Infinity)a.finish()}));
         const r=await pg.evaluate(function(sel){const e=document.querySelector(sel),tb=getComputedStyle(document.getElementById('tabbar'));
           return{kb:document.documentElement.classList.contains('kb'),hidden:tb.display==='none'||tb.visibility==='hidden',focused:document.activeElement===e,v:e.value}},sel);
         ok(r.focused,'the field lost the focus');
