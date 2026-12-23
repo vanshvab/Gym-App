@@ -16,7 +16,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
 /* As it stood on 23 Dec. Never add a name here: wire the test with boot({wire}). */
 const LEFT=['age-16-screen','audit-body','avatar-friends','body-ai-screen','feed-hevy','first-run',
-  'invite-landing','pdf-long-import','photo-check','share-link-befriends','sheet-pull-closes','supp-label-flow',
+  'invite-landing','pdf-long-import','photo-check','share-link-befriends','supp-label-flow',
   'sync-account-switch','typing-survives'];
 
 const answer=r=>r.fulfill({status:200,contentType:'application/json',body:'{"mine":1}'});
