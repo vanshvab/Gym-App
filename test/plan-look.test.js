@@ -78,8 +78,8 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
     // and of close-ups that halved a chest to show one shoulder: «багато чого обрізаного». The body's middle is at 512
     is(await a.evaluate(()=>[...document.querySelectorAll('#libfocus .fs-fig')].filter(x=>{const b=x.getAttribute('viewBox').split(' ').map(Number);return Math.abs(b[0]+b[2]/2-512)>1}).length),0,'one side of the body is cut away');
     ok((await v()).every(w=>w<=350),'a whole figure in a focus card: '+await v());
-    await a.evaluate(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k]);render()});
-    ok(await a.evaluate(()=>document.querySelectorAll('#libfocus [data-bpl]').length>0),'nothing waits, so the late picture is not tried');
+    // counted in the same breath as the drawing: a picture may be back before the next call
+    ok(await a.evaluate(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k]);render();return document.querySelectorAll('#libfocus [data-bpl]').length>0}),'nothing waits, so the late picture is not tried');
     await a.waitForFunction(()=>!document.querySelector('#libfocus [data-bpl]'),null,{timeout:15000});
     const L=await v();is(L.length,7);ok(L.every(w=>w<=350),'the whole figure came back: '+L)});
   await t('a program: why it is split so, with its source, and how minutes are counted, each behind an (i); an exercise opens its card and Back returns',async()=>{
