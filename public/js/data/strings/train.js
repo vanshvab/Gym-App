@@ -152,6 +152,12 @@ strings('train',{
   planEdit:         ['Edit', 'Редагувати'],
   planDuplicate:    ['Duplicate', 'Дублювати'],
   planCopyName:     ['{name} (copy)', '{name} (копія)'],
+  /* the plan's editor: last time in an exercise's sheet, a copy of a day, an exercise taken back (Ivan, 23 Dec) */
+  peLast:       ['Last time, {date}: {v}', 'Минулого разу, {date}: {v}'],
+  peKg:         ['{w} kg × {r}', '{w} кг × {r}'],
+  dayCopy:      ['Copy day', 'Скопіювати день'],
+  dayCopied:    ['Day copied', 'День скопійовано'],
+  peGone:       ['Removed: {name}', 'Прибрано: {name}'],
   planDuplicated: ['Copy added', 'Копію додано'],
   planOrder: ['Reorder', 'Змінити порядок'],
   planArchive:      ['Archive', 'Архівувати'],

@@ -797,6 +797,7 @@ button.bpslot{font:inherit;padding:0}
 .rccard .k-list,.rcck .k-list{margin:0}
 .rccard .k-row,.rcck .k-row{padding-left:0;padding-right:0}
 .k-row.rcrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(52px,.8fr) minmax(76px,.9fr)}
+.conn-bad{color:var(--warn)}
 .rcrow .k-label,.rcrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
 .rcrow .rcval{text-align:right;font-size:var(--fs-sm)}
 .rcband{width:100%;height:16px;display:block}
@@ -3933,6 +3934,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .pesh h3{margin:0;font-size:var(--fs-lg);line-height:1.2;overflow-wrap:anywhere}
 .peshpic{flex:none;padding:0;border-radius:24%}
 .peshhow{display:inline-flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg-2);font-size:var(--fs-sm)}
+.pelast{margin:0 0 12px}
 .pegroup{background:var(--ctl);border-radius:14px;overflow:hidden}
 .perow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;color:var(--fg);text-align:left;font-size:var(--fs-md)}
 .perow+.pewheel+.perow,.pewheel[hidden]+.perow{border-top:1px solid var(--line)}
@@ -5925,9 +5927,10 @@ img.gy-sc{object-fit:contain!important}
 .gy-list>.k-screen{position:relative}
 .gy-amb{position:fixed;inset:0;pointer-events:none;
   background:linear-gradient(transparent 14%,color-mix(in srgb,var(--acc) 15%,transparent) 46%,transparent 66%)}
-.gy-list .k-bar{background:none;border-top:0}
+/* In the page, never over it: pinned, it lay on Equipment and Settings on every iPhone with a home indicator (Ivan, 23 Dec). */
+.gy-list .k-bar{position:static;background:none;border-top:0}
 .gy-car{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;
-  margin:0 -18px;padding:0 11%;height:clamp(170px,calc(var(--vvh,100vh) - 440px),400px)}
+  margin:0 -18px;padding:0 11%;height:clamp(170px,calc(var(--vvh,100vh) - max(448px,424px + var(--topfree)) - env(safe-area-inset-bottom,0px)),400px)}
 .gy-car::-webkit-scrollbar{display:none}
 .gy-card{flex:0 0 100%;min-width:0;scroll-snap-align:center}
 .gy-in{position:relative;display:block;width:100%;height:100%;transform-origin:50% 78%}
@@ -6460,6 +6463,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/breath.js"></script>
 <script src="js/domain/thresholds.js"></script>
 <script src="js/domain/train-load.js"></script>
+<script src="js/domain/endur-records.js"></script>
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
 <script src="js/domain/ble.js"></script>
@@ -6498,6 +6502,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/day-ready.js"></script>
 <script src="js/domain/night.js"></script>
 <script src="js/domain/import-formats.js"></script>
+<script src="js/domain/export-tables.js"></script>
 <script src="js/domain/imports.js"></script>
 <script src="js/domain/import-tracks.js"></script>
 <script src="js/domain/import-rides.js"></script>
@@ -6624,6 +6629,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/garmin-ex.js"></script>
 <script src="js/ui/screen-claude.js"></script>
 <script src="js/ui/screen-connect.js"></script>
+<script src="js/ui/export-tables.js"></script>
 <script src="js/ui/screen-erase.js"></script>
 <script src="js/ui/screen-admin.js"></script>
 <script src="js/ui/screen-consent.js"></script>
