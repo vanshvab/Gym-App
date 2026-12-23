@@ -369,7 +369,7 @@ function peakTestDraft(m,p,date){
          usual plate step is not taken for a typo and left out of the records */
       .concat(peakAttempts(p,id,d).map(a=>({w:a.w,reps:a.reps,rir:'',done:false,warm:false,fail:false,att:a.k,gw:a.w,as:{w:true,reps:true}})));
     const R=peakReps(p);
-    return{exId:id,sets:sets,note:'',rest:PEAK_REST_SEC,hint:null,ss:null,rec:false,peak:1,tgt:{w:null,reps:R,rir:0,lo:R,hi:R}};
+    return{exId:id,sets:sets,...exNoteStart(id,''),rest:PEAK_REST_SEC,hint:null,ss:null,rec:false,peak:1,tgt:{w:null,reps:R,rir:0,lo:R,hi:R}};
   });
   return{id:uid(),date:d,started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},peak:'test',peakOf:p.start,peakMeso:m.id,
     dayName:t('peak.sessName'),title:{peak:true},entries:entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{},
