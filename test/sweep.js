@@ -288,7 +288,9 @@ const UK_ALLOWED=new Set([
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
   'L-',
   /* V-подібна: the bar is named after the shape of the Latin letter. */
-  'V-'
+  'V-',
+  /* The surname of the researcher whose study a meal tip names, «(Res та ін., 2012)»: a name is written as its owner writes it. */
+  'Res'
 ]);
 
 /* Latin words on screen that are data or quotation, not interface text. */
