@@ -139,6 +139,8 @@ const SHEETS=[
   ['profile photo',  'avaTap'],
   ['profile photo: own photos', "['ant','bear','camel','cat','cow'].forEach((k,i)=>{ST.profile.avaMine=(ST.profile.avaMine||[]).filter(x=>x.id!=='sw'+i).concat({id:'sw'+i,at:i+1,src:'/img/ava/'+k+'.jpg'})});avaTap"],
   ['data on this phone','signinData'],           // signing in is a screen of its own since 22 Dec: layout-lint's `signin` rows
+  ['profile photo: an animal large', 'avaView', "'raccoon'"],
+  ['profile photo: own photo large', "ST.profile.avaMine=[{id:'sw0',at:1,src:'/img/ava/ant.jpg'}];avaView", "'my:sw0'"],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
