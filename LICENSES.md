@@ -5,9 +5,8 @@ notice its licence requires kept intact.
 
 ## Lucide — icons
 
-Most icons in `public/js/ui/icons.js` are Lucide, inlined as SVG paths rather
-than loaded from a CDN. Five icons in that file are ours and are not covered
-by this notice; the file says which.
+The line icons in `public/js/ui/icons.js` were Lucide's until 23 Dec 2026. They are now our own set, drawn on the
+same 24-pixel grid. The notice stays for the common shapes (a check mark, an arrow, a pin) that still follow Lucide's.
 
 ```
 ISC License
@@ -133,7 +132,7 @@ or third-party picture was used. Each file says inside (XMP) that it is AI-gener
 
 ## Lucide
 
-The line icons in `public/js/ui/icons.js` are Lucide, inlined as SVG.
+The line icons in `public/js/ui/icons.js` followed Lucide until 23 Dec 2026; the set is now our own (see the note above).
 
 ISC License
 
