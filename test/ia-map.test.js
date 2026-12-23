@@ -73,6 +73,9 @@ const SCREEN_OF={
   'pro-free':'pro','pro-need':'pro','pro-month':'pro','pro-off':'pro','pro-early':'pro','pro-paid':'pro','pro-ending':'pro','pro-failing':'pro','pro-gift':'pro','pro-none':'pro','pro-left':'pro','pro-age':'pro',
   'pro-conn':'pro','pro-prog':'pro','pro-why':'pro','pro-stats':'stats','pro-row':'viewMe','pro-weekly':'weekly','pro-swap':'swap','pro-supp':'suppOwn','sheet:pro cancel':'pro','sheet:pro withdraw':'pro','sheet:pro why':'coachSheet','sheet:pro label':'scanSheet',
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
+  /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
+  'friend followed':'friend','sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
+  'sheet:friend menu':'friend','sheet:followed menu':'friend',
   /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
   compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',

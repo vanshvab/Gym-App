@@ -1,5 +1,22 @@
 # Body, photos, friends — handoff
 
+## State (22 Dec): the "⋯" of a post
+
+- Ivan, 22 Dec: «Ти повинен заблокувати користувача, коли ти переходиш на нього, не з поста. Пост ти можеш або
+  приховати, або не показувати і вибрати чому… why am I seeing this, not interested, report.»
+- A post's sheet is `safPost()` in `ui/screen-crew.js`: Save as my program, Compare lifts, Open profile; Why am I seeing
+  this, Mute their posts, Not interested, Report last. No Block there. The face and name on a post are a button to the
+  profile, where "⋯" has Mute, Report, Block and Unfriend or Unfollow; this also works for someone only followed
+  (`viewFriend` with `follow:true`).
+- Server: `feed_hides` (`worker/safety.js`, routes `feed/hide` and `feed/mute`): one person's own hidden posts and muted
+  people, taken out of `GET feed` by `feedShownSql`. It goes with the post, with a block and with either account.
+- Reasons: `MOD_LIST_POST` for a post (his nine; "I just don't like it" only hides), `MOD_LIST` for a person, a comment
+  and a message. A new code goes into the union `MOD_REASONS` and needs its `crew.why.*` and `crew.whyd.*`.
+- Tests: `test/post-menu.test.js`; lint sheets `sheet:post …`, `sheet:friend menu`, `sheet:followed menu`.
+
+Open:
+- A post has no link of its own, so the sheet offers no "Copy link" and no share.
+
 ## State (22 Dec): the sculpted figure stands where the drawn mannequin stood
 
 - Ivan, 22 Dec, on the figures: «Нові фігури так, вони дуже подобаються»; on the filter close-ups: «саме то, що я

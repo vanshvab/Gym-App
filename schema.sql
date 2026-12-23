@@ -424,6 +424,17 @@ CREATE TABLE IF NOT EXISTS mod_actions (
   seen_at    INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_mod_actions_user ON mod_actions(user_id, created_at);
+-- "Not interested" in a post and muting a person's posts (worker/safety.js):
+-- left out of this person's own feed on every device; nobody else is affected.
+CREATE TABLE IF NOT EXISTS feed_hides (
+  user_id        TEXT NOT NULL,
+  kind           TEXT NOT NULL,            -- 'workout' | 'user'
+  target_id      TEXT NOT NULL,            -- the workout's id, or the muted person's user id
+  target_user_id TEXT NOT NULL,            -- whose it is: goes with their account
+  at             INTEGER NOT NULL,
+  PRIMARY KEY (user_id, kind, target_id)
+);
+CREATE INDEX IF NOT EXISTS idx_feed_hides_target ON feed_hides(target_user_id);
 
 -- Deleting an account (worker/account.js): the emailed confirmation code, as a
 -- hash, one per person, for 10 minutes. Created by the Worker if missing.
