@@ -241,7 +241,7 @@ function fsFoodBody(){
   setTimeout(()=>{if(document.getElementById('obn_h'))uiFormDraft('onboard:body','.obn')},0);
   return obnBody(o=>'<div class="obn fs fs-q">'+fsBar('foodbody')+'<h1 class="fs-h1">'+esc(t('start.fbT'))+'</h1><p class="fs-sub">'+esc(t('start.fbS'))+'</p>'+o.body+
     '<p class="fs-gap" role="status">'+(FS_GAP?esc(t('start.fbGap')):'')+'</p>'+
-    '<div class="fs-foot fs-stick"><button type="button" class="k-btn fs-go" id="fscount" onclick="obnBodyDone(fsCount)">'+esc(t('start.fbGo'))+'</button><button type="button" class="k-btn ghost" id="fsbodylater" onclick="obnBodyDone(fsBegin)">'+esc(t('start.fbLater'))+'</button></div></div>');
+    '<div class="fs-foot fs-stick k-bar"><button type="button" class="k-btn fs-go" id="fscount" onclick="obnBodyDone(fsCount)">'+esc(t('start.fbGo'))+'</button><button type="button" class="k-btn ghost" id="fsbodylater" onclick="obnBodyDone(fsBegin)">'+esc(t('start.fbLater'))+'</button></div></div>');
 }
 /* The phase starts only with everything its number needs; what it may be at this age is the engine's to say
    (obPlan: no deficit under 18, startPhase the same). Without that nothing is started, and Food asks. */

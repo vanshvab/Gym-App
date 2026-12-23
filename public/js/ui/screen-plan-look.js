@@ -113,7 +113,7 @@ function lkProgram(P){
       return'<section class="lk-day'+(on?' on':'')+'"><button type="button" class="lk-dh" aria-expanded="'+on+'" onclick="LK_OPEN='+(on?-1:i)+';render()"><span class="fs-wt"><b>'+esc(tr(dayBare(d.name)))+'</b><small>'+esc(t('start.sets',{n:sets(d)})+' · '+t('time.dayLine',{n:Math.round(fit.minutes[i])}))+'</small></span>'+icon(on?'up':'down',18)+'</button>'+
         (on?d.slots.map((s,i)=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(exById(s.exId),60,{fig:1})+'<span class="lk-exb"><b class="lk-ext">'+esc(exTitle(s.exId))+'</b><span class="lk-exv"><span><b>'+s.sets+'</b>'+esc(fsUnit('start.sets',s.sets))+'</span><span><b>'+s.repLow+'–'+s.repHigh+'</b>'+esc(t('look.repR',{a:s.repLow,n:s.repHigh}).replace(s.repLow+'–'+s.repHigh,'').trim())+'</span></span></span>'+'</button>').join(''):'')+'</section>'}).join('')+'</div>'+
     '<div class="lk-vol">'+progVolume(days,focus)+'</div>'+
-    '<div class="fs-foot fs-stick lk-foot"><button type="button" class="k-btn fs-go" onclick="startProgram(\''+P.id+'\')">'+esc(t('look.prGo'))+'</button><button type="button" class="k-btn ghost" onclick="editProgram(\''+P.id+'\')">'+esc(t('look.prEd'))+'</button></div>');
+    '<div class="fs-foot fs-stick lk-foot k-bar"><button type="button" class="k-btn fs-go" onclick="startProgram(\''+P.id+'\')">'+esc(t('look.prGo'))+'</button><button type="button" class="k-btn ghost" onclick="editProgram(\''+P.id+'\')">'+esc(t('look.prEd'))+'</button></div>');
 }
 /* The minutes strip shows the chosen length: a screen opened again with 90 chosen opened on "No limit", 90 past the edge. */
 function lkMinIn(){
@@ -163,7 +163,7 @@ function lkRun(){
   return lkPage('fs-q fs-tune',lkHead('runBack()')+
     '<section class="lk-hero lk-ed lk-run"><div class="lk-cap"><input type="text" id="run_name" class="fs-t" aria-label="'+esc(t('look.name'))+'" value="'+esc(P.name)+'" placeholder="'+esc(t('look.my'))+'" oninput="RUN.name=this.value" onchange="runKeep()"><small>'+esc(lkSum(P.days))+'</small></div></section>'+
     '<h1 class="fs-h2">'+esc(t('start.how'))+'</h1>'+fsWays({meso,myo,n,flip:'lkFlip',info:'lkInfo',myoOff:!can,tune})+
-    '<div class="fs-foot fs-stick lk-foot"><button type="button" class="k-btn fs-go" id="rungo" onclick="runStart()">'+esc(t('look.start'))+'</button>'+
+    '<div class="fs-foot fs-stick lk-foot k-bar"><button type="button" class="k-btn fs-go" id="rungo" onclick="runStart()">'+esc(t('look.start'))+'</button>'+
       (first?'<button type="button" class="k-btn ghost" onclick="obSkipPlan()">'+esc(t('start.look'))+'</button>':P.onto?'':'<button type="button" class="k-btn ghost" id="runlater" onclick="runStartNow(true)">'+esc(t('look.later'))+'</button>')+'</div>');
 }
 const lkWeeks=()=>t('look.weeksV',{n:planWeeks(RUN),a:RUN.startRIR,b:RUN.endRIR});
@@ -211,5 +211,6 @@ function lkExact(){
     '<h2 class="fs-qt">'+esc(t('look.exPr'))+'</h2><div class="lk-mus">'+Object.keys(MUS).filter(k=>!MUS[k].opt&&draftFocus(k)).map(k=>'<button type="button" aria-pressed="'+(s.prio.indexOf(k)>=0)+'" onclick="draftPrio(\''+k+'\')">'+lkMusFig([k])+'<span>'+esc(tr(mn(k)))+'</span></button>').join('')+'</div>'+
     '<div class="fs-list">'+lkRow('gym',t('draft.gym'),'','gymSheet()')+'</div>'+
     '<div id="dres" class="wk-flat">'+draftResultHTML(true)+'</div>'+
-    '<div class="fs-foot fs-stick lk-foot">'+(s.res?btn('draftOpen()',t('draft.open'),true)+btn('draftMake()',t('draft.again')):btn('draftMake()',t('look.exGo'),true)+(first?btn("obnGo('tune')",t('start.skip')):''))+'</div>');
+    /* before there is a plan the step fits whole and the button stands after it, on nothing (Ivan, 23 Dec: it lay on the row above) */
+    '<div class="fs-foot lk-foot'+(s.res?' fs-stick k-bar':' lk-end')+'">'+(s.res?btn('draftOpen()',t('draft.open'),true)+btn('draftMake()',t('draft.again')):btn('draftMake()',t('look.exGo'),true)+(first?btn("obnGo('tune')",t('start.skip')):''))+'</div>');
 }
