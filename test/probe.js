@@ -39,6 +39,13 @@ class Assumption extends Error{
 }
 function must(cond,msg){ if(!cond)throw new Assumption(msg) }
 
+/* Tests that still set their first route after boot(). It may only get shorter
+   (test/probe-wire.test.js): a new test wires with o.wire. */
+const LATE_ROUTES=['age-16-screen','audit-body','avatar-friends','body-ai-screen','first-run',
+  'invite-landing','pdf-long-import','photo-check','share-link-befriends','supp-label-flow',
+  'sync-account-switch','typing-survives'];
+boot.LATE_ROUTES=LATE_ROUTES;
+
 /* Boot the app and PROVE the state it was asked for actually took.
 
    o.lang      'uk' | 'en' — required. Half this file exists because a probe
@@ -65,7 +72,13 @@ function must(cond,msg){ if(!cond)throw new Assumption(msg) }
                device (15, 20 and 21 Dec): "The request did not go through
                (404)" twice, nothing reached the Worker and no plan synced.
                Wired here, the route is in place before the worker is even
-               registered (test/second-phone-sync.test.js). */
+               registered (test/second-phone-sync.test.js).
+               So it is a rule, held here: once the page is open, page.route
+               (or its context's) throws unless a route was set in o.wire or
+               the page was opened with serviceWorkers:'block'. Routes added
+               later on top of a wired one are fine: the interception is on
+               since before the page opened. LATE_ROUTES lists the tests not
+               moved yet; for them boot() turns the interception on itself. */
 async function boot(o){
   o=o||{};
   must(o.lang==='uk'||o.lang==='en','boot({lang}) must say which language: a probe that does not set it reads whatever the last one left behind');
@@ -113,7 +126,16 @@ async function boot(o){
      Date.now makes every two taps look 0 ms apart, and the double-tap guard
      then eats the second). */
   if(o.clockRun)await page.clock.install({time:new Date(o.clockRun)});
+  /* The order is held, not only advised (o.wire above). */
+  const ctx=page.context(); let wired=(o.page||{}).serviceWorkers==='block', open=false;
+  [page,ctx].forEach(function(x){const set=x.route;
+    x.route=function(){
+      must(!open||wired,'the first page.route() after boot(): the service worker can take the page in that moment and every later request then misses the route. Pass it as boot({wire: async page => …}).');
+      wired=true; return set.apply(x,arguments)}});
   if(o.wire)await o.wire(page);
+  if(!wired&&LATE_ROUTES.includes(path.basename((require.main||{}).filename||'','.test.js')))
+    await page.route('**/__interception_on__',function(r){return r.continue()});
+  open=true;
   await page.goto('http://localhost:'+srv.address().port+'/index.html',{waitUntil:'load'});
   await page.waitForTimeout(700);
 

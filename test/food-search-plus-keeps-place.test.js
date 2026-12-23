@@ -34,14 +34,16 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
 
 (async()=>{
+  const hits=Object.values(OFF);
+  const wire=async pg=>{
+    await pg.route(/openfoodfacts/,r=>r.fulfill({status:200,contentType:'application/json',
+      body:JSON.stringify(/search\.openfoodfacts/.test(r.request().url())?{hits,count:hits.length,page:1}:{products:hits,count:hits.length})}));
+  };
   let P;
-  try{P=await boot({lang:'uk',seed:'lifter',clockRun:'2026-12-15T13:30:00',page:{viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true}})}
+  try{P=await boot({lang:'uk',seed:'lifter',clockRun:'2026-12-15T13:30:00',page:{viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true},wire})}
   catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), settle=()=>pg.waitForTimeout(400);
-  const hits=Object.values(OFF);
-  await pg.route(/openfoodfacts/,r=>r.fulfill({status:200,contentType:'application/json',
-    body:JSON.stringify(/search\.openfoodfacts/.test(r.request().url())?{hits,count:hits.length,page:1}:{products:hits,count:hits.length})}));
 
   /* Yesterday: 14 base foods eaten, so the recents are long; ten own products
      saved the way saveNewFood saves them (a base row's values, a name typed,

@@ -123,7 +123,7 @@ async function client(lang,theme){
   await W.call('POST','workouts',{workouts:pay.slice(0,3)},bjorn);await W.call('POST','workouts',{workouts:pay.slice(3,5)},dina);
   const B1=pay[0].id,B2=pay[1].id,B3=pay[2].id,D1=pay[3].id,D2=pay[4].id;
 
-  const phone=async()=>{const P=await boot({lang,seed:'none',state:SIGNIN(anna)+`ST.settings.theme=${JSON.stringify(theme)};`,page:{deviceScaleFactor:2}});await wire(P.page,W);await P.page.evaluate(()=>applyTheme());return P};
+  const phone=async()=>{const P=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGNIN(anna)+`ST.settings.theme=${JSON.stringify(theme)};`,page:{deviceScaleFactor:2}});await P.page.evaluate(()=>applyTheme());return P};
   const A=await phone(), pg=A.page;
   const text=()=>pg.evaluate(()=>{const s=document.querySelector('#scrim .sheetc');return s?s.innerText:''});
   const ids=()=>pg.evaluate(()=>[...document.querySelectorAll('.fcard')].map(c=>c.dataset.w).sort());

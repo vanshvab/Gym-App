@@ -8,7 +8,8 @@ const {boot}=require('./probe.js');
 let pass=0,fail=0;
 const t=(n,c,m)=>{if(c){console.log('PASS '+n);pass++}else{console.log('FAIL '+n+': '+m);fail++}};
 (async()=>{
-  const P=await boot({lang:'en',seed:'lifter'});
+  const P=await boot({lang:'en',seed:'lifter',
+    wire:pg=>pg.route('**/api/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({feed:[],friends:[],threads:[],invites:[],messages:[]})}))});
   if(!P){console.log('FAIL playwright is not installed here');process.exit(1)}
   const p=P.page, H=await p.evaluate(()=>innerHeight), most=Math.ceil(H/2*.06)+8+1;
   await P.screen("TAB='train';NAV=[{screen:'exList',params:{}}]",'.exrow');
@@ -29,7 +30,6 @@ const t=(n,c,m)=>{if(c){console.log('PASS '+n);pass++}else{console.log('FAIL '+n
     t('a sheet opened and closed '+y+' px down a long list: what is on the screen stays there',r.far<=most,'it moved '+r.far+' px, at most '+most+' expected; the page is '+Math.round(r.long)+' px long');
     t('and is back exactly where it was · '+y,r.end===r.a&&r.y===y,JSON.stringify(r));
   }
-  await p.route('**/api/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({feed:[],friends:[],threads:[],invites:[],messages:[]})}));
   const tops={};
   for(const k of ['feed','chats','friends','invites']){
     await P.screen("closeSheet();CL().token='x';CL().user={handle:'a',name:'a'};ST.settings.feedVis={v:'all',at:1};TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;crewSet('"+k+"')",'.crewhd .ptitle');
