@@ -248,6 +248,25 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         ok(pane==='true,false'||pane==='false,true','both levels are reachable at once: '+pane);
         await P.page.evaluate(()=>closeSheet());
       });
+      /* Ivan, 23 Dec, Machines ticked in the Equipment sheet: «Не можу скасувати вибір», «Треба перестрибувати обов'язково
+         на щось інше». Real taps on the ticked tile, on both levels. */
+      await t(tag+'a ticked tile tapped again is let go: a part gives its group back, "All" and a group give everything',async()=>{
+        const st=()=>P.page.evaluate(()=>({eq:FLTOPEN.eq,level:document.querySelector('#scrim .fltsheet').dataset.level,
+          on:[...document.querySelectorAll('#scrim .fltpane:not([inert]) .flttile.on')].map(b=>b.dataset.v),
+          n:+document.querySelector('#fltshow').textContent.replace(/\D/g,'')}));
+        const tap=async(pane,v)=>{await P.page.click('#scrim .fltpane[data-p="'+pane+'"] .flttile[data-v="'+v+'"]');await P.page.waitForTimeout(80)};
+        await reset(P);await P.page.evaluate(c=>fltOpen(c,'eq'),ctx);await P.page.waitForTimeout(350);
+        const all=(await st()).n;
+        await tap(0,'machine');await tap(1,'=cable');is((await st()).eq,'=cable');
+        await tap(1,'=cable');let s=await st();is(s.eq,'machine','the part let go');is(s.on.join(),'machine');is(s.level,'1');
+        await tap(1,'machine');s=await st();is(s.eq,'','the group let go');is(s.level,'0','up at the groups');is(s.on.join(),'','All is ticked: its value is empty');is(s.n,all,'the button counts everything');
+        await tap(0,'band');is((await st()).eq,'band');await tap(0,'band');is((await st()).eq,'','a group without parts');
+        await tap(0,'machine');await tap(1,'=cable');await P.page.click('#scrim .flthead .iconbtn');await P.page.waitForTimeout(80);
+        await tap(0,'machine');s=await st();is(s.eq,'','a group ticked by its part');is(s.level,'0');
+        await P.page.click('#fltshow');await P.page.waitForTimeout(300);
+        is(await P.value(ctx==='ex'?"window.__exeq||''":"window.__pickeq||''"),'','the list is no longer filtered');
+        await reset(P);
+      });
       await t(tag+'every tile counts with the other filter; a tile that would give nothing is dimmed and cannot be chosen',async()=>{
         await reset(P);
         await P.page.evaluate(c=>{const k=FLT[c];window[k.eq]='=barbell';fltOpen(c,'m');fltTile('shoulders')},ctx);
