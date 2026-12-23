@@ -138,6 +138,8 @@ const SHEETS=[
   /* the profile photo: your own picture or one of the ready avatars (ui/screen-profile.js) */
   ['profile photo',  'avaTap'],
   ['profile photo: own photos', "['ant','bear','camel','cat','cow'].forEach((k,i)=>{ST.profile.avaMine=(ST.profile.avaMine||[]).filter(x=>x.id!=='sw'+i).concat({id:'sw'+i,at:i+1,src:'/img/ava/'+k+'.jpg'})});avaTap"],
+  ['profile photo: an animal large', 'avaView', "'raccoon'"],
+  ['profile photo: own photo large', "ST.profile.avaMine=[{id:'sw0',at:1,src:'/img/ava/ant.jpg'}];avaView", "'my:sw0'"],
   ['sign in',        'authSheet'],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
@@ -251,7 +253,7 @@ const UK_ALLOWED=new Set([
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
-  'JM','TRX','EZ-',
+  'JM','TRX','EZ-','EZ',
   /* The L- of an amino acid (L-цитрулін, L-теанін, ацетил-L-карнітин) is the chemical
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
   'L-',
