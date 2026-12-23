@@ -4528,7 +4528,7 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .mtag::before{content:'';width:7px;height:7px;border-radius:3px;background:var(--mk)}
 .mtag.p{--mk:var(--macro-protein)}.mtag.c{--mk:var(--macro-carbs)}.mtag.f{--mk:var(--macro-fat)}
 .msadv{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:var(--tile);border:1px solid var(--line)}
-.msadv>svg{flex:0 0 auto;color:var(--fg-3);margin-top:1px}
+.msadv>svg,.msadv>.k-ig{flex:0 0 auto;color:var(--fg-3);margin-top:1px}
 .msadv b{display:block;font-size:var(--fs-sm)}
 .msadv .tiny{display:block;margin-top:4px;color:var(--fg-2);line-height:1.45}
 .msadv.warn{background:color-mix(in srgb,var(--warn) 10%,var(--tile));border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
@@ -6555,6 +6555,12 @@ button[aria-busy="true"]:disabled{opacity:1}
 .sheet h3:has(+ .pswbody){margin-bottom:var(--sp-3)}
 /* My day (ui/screen-day.js): a meal row is its time and a trash icon; the weekday picker sits under its label. */
 .dayml .dtf{flex:1;min-width:0}
+.dayml{gap:0;align-items:flex-start}
+/* Its times stand in the row itself, no box inside the box (Ivan, 23 Dec: «Випускай Б»). */
+.daypg .dtbtn{background:none;border:0;border-radius:0;padding:0}
+.dayml .dtbtn .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtnone{color:var(--warn)}
+.msadv .btn{margin-top:var(--sp-2)}
 .daywd{flex-wrap:wrap}
 .daywd .k-chips{flex-basis:100%}
 .k-row>.dtf{flex:1;min-width:0}
@@ -6744,6 +6750,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/lift.js"></script>
 <script src="js/data/strings/location.js"></script>
 <script src="js/data/strings/look.js"></script>
+<script src="js/data/strings/mealtimes.js"></script>
 <script src="js/data/strings/mini.js"></script>
 <script src="js/data/strings/morefriends.js"></script>
 <script src="js/data/strings/mus.js"></script>

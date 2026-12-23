@@ -23431,5 +23431,96 @@
   "screen": "progSendSheet",
   "block": "send program",
   "view": "як є"
+ },
+ "day|button|Breakfast": {
+  "tab": "me",
+  "mode": null,
+  "screen": "day",
+  "block": "day",
+  "view": "як є"
+ },
+ "day|button|Dinner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "day",
+  "block": "day",
+  "view": "як є"
+ },
+ "day|button|Lunch": {
+  "tab": "me",
+  "mode": null,
+  "screen": "day",
+  "block": "day",
+  "view": "як є"
+ },
+ "day|button|Snack": {
+  "tab": "me",
+  "mode": null,
+  "screen": "day",
+  "block": "day",
+  "view": "як є"
+ },
+ "day|button|Rename Breakfast": {
+  "tab": "me",
+  "mode": null,
+  "screen": "day",
+  "block": "day",
+  "view": "як є"
+ },
+ "day|button|Rename Dinner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "day",
+  "block": "day",
+  "view": "як є"
+ },
+ "day|button|Rename Lunch": {
+  "tab": "me",
+  "mode": null,
+  "screen": "day",
+  "block": "day",
+  "view": "як є"
+ },
+ "day|button|Rename Snack": {
+  "tab": "me",
+  "mode": null,
+  "screen": "day",
+  "block": "day",
+  "view": "як є"
+ },
+ "mealTimes|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "mealTimes",
+  "block": "mealTimes",
+  "view": "як є"
+ },
+ "mealTimes|button|Done": {
+  "tab": "food",
+  "mode": null,
+  "screen": "mealTimes",
+  "block": "mealTimes",
+  "view": "як є"
+ },
+ "mealTimes|button|My day": {
+  "tab": "food",
+  "mode": null,
+  "screen": "mealTimes",
+  "block": "mealTimes",
+  "view": "як є"
+ },
+ "mealTimes|switch|I eat breakfast": {
+  "tab": "food",
+  "mode": null,
+  "screen": "mealTimes",
+  "block": "mealTimes",
+  "view": "як є"
+ },
+ "mealTimes|switch|Marks on the diary": {
+  "tab": "food",
+  "mode": null,
+  "screen": "mealTimes",
+  "block": "mealTimes",
+  "view": "як є"
  }
 }

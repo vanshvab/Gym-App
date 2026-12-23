@@ -880,20 +880,36 @@ function hourFood(d){
    anywhere goes to the meal nearest its time — read, never written. Its
    place inside the meal is e.o, else its time. */
 const MEAL_LUNCH=13*60;
-function foodMeals(d){
-  let times=(typeof dayFor==='function'?dayFor(d||today()).meals:null)||[];
-  times=times.filter(function(x){return typeof x==='number'&&isFinite(x)}).sort(function(a,b){return a-b});
+/* Which meal each time of a day is: the first is breakfast, the last dinner, the one nearest to 13:00 lunch, the rest
+   snacks. The one answer for the diary, My day and When to eat, so a meal has one name wherever it is written. */
+function mealSlots(list){
+  let times=(list||[]).filter(function(x){return typeof x==='number'&&isFinite(x)}).sort(function(a,b){return a-b});
   if(!times.length)times=[8*60,MEAL_LUNCH,19*60];
-  const base=[];
-  if(times.length===1)base.push({id:'b',t:times[0]});
-  else{
-    let li=-1;
-    if(times.length>2){let best=1e9;for(let i=1;i<times.length-1;i++){const dd=Math.abs(times[i]-MEAL_LUNCH);if(dd<best){best=dd;li=i}}}
-    let sn=0;
-    times.forEach(function(x,i){
-      base.push({id:i===0?'b':i===times.length-1?'d':i===li?'l':'s'+(++sn),t:x});
-    });
-  }
+  if(times.length===1)return[{id:'b',t:times[0]}];
+  let li=-1, sn=0;
+  if(times.length>2){let best=1e9;for(let i=1;i<times.length-1;i++){const dd=Math.abs(times[i]-MEAL_LUNCH);if(dd<best){best=dd;li=i}}}
+  return times.map(function(x,i){return{id:i===0?'b':i===times.length-1?'d':i===li?'l':'s'+(++sn),t:x}});
+}
+/* The same meals beside the times as they stand in the list given (My day keeps them from waking on, so a 00:30 meal
+   is its last): [{id, name, t}], `name` only where the person gave one. */
+function mealsNamed(list){
+  const left=mealSlots(list), own=Array.isArray(ST.food&&ST.food.meals)?ST.food.meals:[];
+  return(list||[]).map(function(m){
+    const s=left.splice(left.findIndex(function(x){return x.t===m}),1)[0], rec=own.find(function(x){return x&&x.id===s.id});
+    return{id:s.id,t:m,name:rec&&rec.name||null};
+  });
+}
+/* A meal of My day was moved, added or taken away: each name the person gave stays with its meal. `was` is
+   mealsNamed() from before, each with `to`, its time now (null: gone). */
+function mealNamesKeep(was,list){
+  const now=mealsNamed(list), rest=was.filter(function(w){return w.to!=null});
+  now.forEach(function(n){
+    const i=rest.findIndex(function(w){return w.to===n.t}), w=i>=0?rest.splice(i,1)[0]:null, name=w?w.name:null;
+    if((n.name||null)!==(name||null))mealSet(n.id,{name:name});
+  });
+}
+function foodMeals(d){
+  const base=mealSlots(typeof dayFor==='function'?dayFor(d||today()).meals:null);
   const own=Array.isArray(ST.food.meals)?ST.food.meals:[];
   const byId={};own.forEach(function(r){if(r&&r.id)byId[r.id]=r});
   const out=base.map(function(b){const r=byId[b.id]||{};return{id:b.id,t:b.t,name:r.name||null,off:!!r.off}});
