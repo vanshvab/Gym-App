@@ -105,7 +105,7 @@ const STREAK=(offs,moveOffs)=>{
         ok(h[0]<=h[1],'the card '+h[0]+', the room '+h[1]);
       });
 
-      await Q.screen("viewSet('stats.scope','gym');NAV=[];TAB='prog'",'.tile.act');
+      await Q.screen("viewSet('stats.scope','all');NAV=[];TAB='prog'",'.tile.act');
       const show=(r,k,off)=>p.evaluate(([r,k,off])=>{viewSet('act.sum',r);viewSet('act.sport',k||'all');ACTOFF=off||0;render()},[r,k,off]);
       const read=()=>p.evaluate(()=>{const c=document.querySelector('.tile.act'),x=s=>{const e=c.querySelector(s);return e&&e.textContent};
         return{n:x('.actbig b'),words:x('.actbig span'),time:x('.acttime'),title:x('.actnav b'),fig:(c.querySelector('.actfig img')||{getAttribute:()=>null}).getAttribute('src'),
@@ -141,10 +141,11 @@ const STREAK=(offs,moveOffs)=>{
         const r=await p.evaluate(()=>{scrollTo(0,300);const o=window.segDock,y=scrollY;window.segDock=()=>{o();scrollBy(0,-52)};render();window.segDock=o;return[y,scrollY]});
         ok(r[0]>100&&r[0]===r[1],r.join(' → '));
       });
-      await t('the summary is in Statistics, in Overall too, and not on Sport',async()=>{
+      await t('the summary of every sport is in Statistics · Overall alone: not in Gym, not on Sport',async()=>{
         await p.evaluate(()=>{viewSet('stats.scope','all');render()}); ok(await p.evaluate(()=>!!document.querySelector('.tile.act')),'not in Overall');
+        await p.evaluate(()=>{viewSet('stats.scope','gym');render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')&&!!document.querySelector('.wkopen')),'still in Gym');
         await p.evaluate(()=>{TAB='train';render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')&&!!document.querySelector('.tile.acb')),'still on Sport');
-        await p.evaluate(()=>{viewSet('stats.scope','gym');TAB='prog';render()});
+        await p.evaluate(()=>{viewSet('stats.scope','all');TAB='prog';render()});
       });
       await t('workouts, workouts a week, sets and the days of the month gone are one tap behind the number',async()=>{
         await show('m'); await p.evaluate(()=>document.querySelector('.actbig').click());
