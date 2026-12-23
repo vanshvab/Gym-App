@@ -494,6 +494,26 @@ Prices, and what is paid, are Ivan's to decide later; nothing here fixes them.
 **Tests:** one per K1–K22 on combined data, K1–K6 first and red on today's code; a program without a coach gives the same sets
 as before; K5 with two devices in both orders.
 
+### 2.7 What people miss in other coach apps (research of 22 Dec) — proposal
+
+Ivan approved adding these to the plan (22 Dec: «тестуй, покращуй, запускай»). On 23 Dec he turned down the redrawn editor
+of `overhuman-reports/step5-2026-12-23/` («дивні кнопки юзаєш для конструктора… не зовсім як для звичайного користувача»):
+**the editor that is there stays as it looks**, for the lifter and for a coach on a phone.
+
+- **Built now for everyone** («давай, але не псуй дизайн, то критично, впроваджуй всі 3 пункти»), three additions inside
+  the existing editor: the last result in an exercise's sheet (not in the row), «Copy day» in the day's menu, and Undo after
+  an exercise is taken out. For a coach the last result needs the athlete's `training` grant; without it the line is absent.
+- **Not in the editor: supersets, sections, tempo, a spare exercise.** A superset is made in the workout and kept in the
+  program; a busy machine is answered by the swap list in the workout; tempo goes in the exercise's note. Whether a coach
+  needs any of them on the desktop (5.1) is asked again with PR 8, with a mockup in the existing design.
+- **Monthly summary** (`domain/coaching-month.js`, rules only, no AI): workouts and sets done of planned, missed ones by
+  name, main lifts from → to, muscles under their minimum. Each part exists only for its granted category and only
+  with enough data; a month with no plan shows the fact alone. The coach may send it to the chat with a note; the app
+  never sends it by itself. Planned sets come from `sess.rx`, so a month before it existed shows done sets only.
+- Tests: the summary against a month counted by hand, and silent for a category that is off; the last result absent without
+  the grant.
+- Build: the summary after PR 10.
+
 ## 3. Consent
 
 ### 3.1 One screen at linking (14 Dec)
