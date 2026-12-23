@@ -155,6 +155,21 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       await pg.click('.pro-fail .k-btn');await wait('#pay');eq(pg.url(),'https://pay.example.test/portal');
       await back('',A.hold);
       await open(A.hold,'failing');ok(await has('.pro-fail .k-btn'),'on hold: no way to the card');ok(!/202\d/.test(await text('.pro-fail')),'promises a day')});
+    await t(lang+': the payment did not go through: the sum, the 9 days left counted out of 14, what to do, and the button to the card; with the days over no day is counted',async()=>{
+      await open(A.failing,'failing');const x=await text('.pro-fail');ok(x.includes(K.month),'the sum: '+x);
+      eq(await ev(()=>[document.querySelector('.pro-left b').textContent,document.querySelectorAll('.pro-left i').length,document.querySelectorAll('.pro-left i.on').length,document.querySelectorAll('.pro-rows>div').length,document.querySelectorAll('.pro-tile').length]),['9',14,9,3,0]);
+      ok(await has('#pro_cancel')&&await has('#pro_portal'),'no way to the receipts or to cancel');
+      await open(A.hold,'failing');eq(await ev(()=>[document.querySelectorAll('.pro-left').length,document.querySelectorAll('.pro-rows>div').length]),[0,3])});
+    await t(lang+': the payment arrived: the sum, until when, what follows; the reaction plays once; cancelling then says so',async()=>{
+      const anims=()=>ev(()=>document.getAnimations().filter(a=>/^pro-/.test(a.animationName||'')).map(a=>a.animationName).sort());
+      for(const [me,sum,day] of [[A.fresh,K.month,D.next],[Object.assign({},A.year,{withdrawUntil:A.fresh.withdrawUntil}),K.year,D.year]]){
+        await back('?pro=done',me);await wait('#pro_back[data-back=done]');
+        eq(await anims(),['pro-draw','pro-pop','pro-rise','pro-run'],'the reaction');
+        const x=await text('.pro-slip');ok(x.split(sum).length===3&&x.includes(day),x);eq(await ev(()=>document.querySelectorAll('.pro-tile').length),0,'sells Pro again');
+        await pg.waitForTimeout(1300);await ev(()=>render());eq(await anims(),[],'it plays again on a redraw')}
+      await pg.emulateMedia({reducedMotion:'reduce'});
+      try{await ev(()=>{PROUI.glad=Date.now();render()});eq((await anims()).filter(x=>x!=='pro-show'),[],'moves with reduce-motion')}finally{await pg.emulateMedia({reducedMotion:null})}
+      after={cancel:A.ending};await pg.click('#pro_cancel');await pg.click('#pro_yes');await wait('#pro_now[data-state=ending]');ok(!(await has('#pro_back')),'still says the payment has just arrived');after={}});
     await t(lang+': a gift: until its day, or for good; nothing to pay or cancel',async()=>{
       await open(A.gift,'gift');ok((await text('#pro_now')).includes(D.gift),await text('#pro_now'));await noBuy();ok(!(await has('#pro_cancel')),'offers to cancel a gift');
       await open(A.good,'gift');ok(!/\d/.test(await text('#pro_now')),'a day on a gift for good: '+await text('#pro_now'));await noBuy()});

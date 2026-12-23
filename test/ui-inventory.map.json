@@ -1541,6 +1541,13 @@
   "block": "recipe",
   "view": "як є"
  },
+ "me-pro|button|Pro: what it adds": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "pro",
+  "view": "як є"
+ },
  "recap yph|button|Back, # Nov": {
   "tab": "prog",
   "mode": null,

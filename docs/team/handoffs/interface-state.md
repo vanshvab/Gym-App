@@ -395,5 +395,8 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   `{in:true}` is the same shape inside a row that is itself the button. It stands beside the own name on Profile while there is Pro.
   Beside other people's names it is not built: the server does not say it per row.
 - The page asks for the plan whenever it is drawn without an answer (`proNeed()`): after a sign-in onto it nothing else asked.
+- Ivan's picks (23 Dec): the payment that failed (`proFail`: days left, what happened, what to do) and the payment that arrived (`proPaid`:
+  the finish line, a tick, the slip; the reaction plays once, `PROUI.glad`). Order = variant 2 with the year's saving, shown to him before it is built.
+  The stay-with-Pro screen waits for his next round. The receipt is said to come by email (the seller's own docs), never to which address.
 - Open: `public/privacy.html` does not name Stripe, so `test/docs-match-code.test.js` is red until the legal text is in (both languages).
   `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.

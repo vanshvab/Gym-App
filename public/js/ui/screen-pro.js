@@ -34,7 +34,9 @@ function proImg(name){
   return one('pic-dk','dark')+one('pic-lt','light');
 }
 function proHero(v){
-  const why=proWhyNow(), k=why==='programs'?'rack':why==='stats'?'steps':why==='integrations'?'pair':PROUI.back==='done'?'mine':PROUI.back?'have':
+  /* the day the payment arrives has a picture of its own: the finish line */
+  if(proDone(v))return'<div class="pro-hero" data-pic="finish" aria-hidden="true"><img src="/img/signin/elephant2.webp" alt="" decoding="async"></div>';
+  const why=proWhyNow(), k=why==='programs'?'rack':why==='stats'?'steps':why==='integrations'?'pair':PROUI.back&&PROUI.back!=='done'?'have':
     v&&v.k==='failing'?'fail':v&&(v.k==='paid'||v.k==='ending')?'mine':'have';
   return'<div class="pro-hero" data-pic="'+k+'" aria-hidden="true">'+proImg(k)+'</div>';
 }
@@ -170,10 +172,33 @@ function proStand(v,m){
   if(v.k==='early'||v.k==='trial')return two(v.k==='early'?'pro.early':'pro.trial',{date:d.date,price:price})+aiOff+go;
   if(v.k==='gift')return h(v.until?'pro.gift':'pro.giftGood',d)+proP('pro.giftSub')+aiOff;
   if(v.k==='ending')return h('pro.ending',d)+proP('pro.endingSub')+aiOff;
-  if(v.k==='failing')return'<div class="pro-fail" role="status">'+h('pro.fail')+(m.pro&&v.until?proP('pro.failTo',d):'')+proP('pro.failSub')+
-    (m.manage?uiBtn(t('pro.failBtn'),'proPortal(this)','primary'):'')+'</div>'+aiOff;
+  if(v.k==='failing')return proFail(v,m)+aiOff;
   const pr=m.prices, sum=pr&&v.plan&&pr[v.plan]>0?proP(v.plan==='year'?'pro.paidYear':'pro.paidMonth',{price:proMoney(pr[v.plan],pr.currency)}):'';
   return h('pro.paid',d)+sum+aiOff;
+}
+/* The renewal did not go through: what was not taken, how many days Pro still has, what happened and what to do, and the
+   one button. With the days over (on hold) there is no day to promise. */
+const PRO_GRACE=14;                          // days a failed renewal keeps Pro (worker/billing.js graceDays): the strip's length
+const proRows=rows=>'<div class="pro-rows">'+rows.map(x=>'<div>'+icon(x[0],22)+'<p><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></p></div>').join('')+'</div>';
+function proSum(v,m){const pr=m.prices;return pr&&v.plan&&pr[v.plan]>0?proMoney(pr[v.plan],pr.currency):''}
+function proFail(v,m){
+  const sum=proSum(v,m), on=!!(m.pro&&v.until), n=on?Math.max(1,Math.ceil((new Date(v.until)-Date.now())/864e5)):0;
+  const say=on?t('pro.failDays',{n:n,date:proDay(v.until)}):'', cut=say.indexOf(' ');   // the number is said large, the rest beside it
+  const days=on?'<div class="pro-left"><p><b>'+esc(say.slice(0,cut))+'</b> <span>'+esc(say.slice(cut+1))+'</span></p><div aria-hidden="true">'+
+    Array.from({length:PRO_GRACE},(_,i)=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</div></div>':'';
+  return'<div class="pro-fail"><div role="status"><p class="pro-now" id="pro_now" data-state="failing"><b>'+esc(t('pro.fail'))+'</b></p>'+
+    (sum?proP(v.plan==='year'?'pro.failYear':'pro.failMonth',{price:sum}):'')+'</div>'+days+
+    proRows([['info',t('pro.failWhat'),t('pro.failWhatD')],['repeat',t('pro.failDo'),t(on?'pro.failDoD':'pro.failDoHold')],['lock',t('pro.failRec'),t('pro.failRecD')]])+
+    (m.manage?uiBtn(t('pro.failBtn'),'proPortal(this)','primary'):'')+'</div>';
+}
+/* Just paid: a tick, the sum, until when Pro works and what follows. The short reaction plays once, on arrival. */
+const proDone=v=>!!(v&&PROUI.back==='done'&&(v.k==='paid'||v.k==='ending'));
+function proPaid(v,m){
+  const sum=proSum(v,m), cell=(k,x)=>'<div><dt>'+esc(t(k))+'</dt><dd>'+esc(x)+'</dd></div>';
+  return'<div class="pro-back" id="pro_back" data-back="done"><div class="pro-got" role="status"><i class="pro-tick" aria-hidden="true"></i><div><p class="pro-now" id="pro_now" data-state="'+v.k+'"><b>'+
+      esc(t('pro.thanks'))+'</b></p>'+proP('pro.thanksSub')+'</div></div>'+
+    '<div class="pro-slip"><dl class="pro-cells">'+(sum?cell('pro.slipSum',sum):'')+(v.until?cell('pro.slipTo',proDay(v.until)):'')+'</dl>'+
+    '<dl class="pro-lines">'+cell('pro.slipMail',t('pro.slipMailV'))+(sum&&v.k==='paid'?cell('pro.slipNext',t(v.plan==='year'?'pro.everyYear':'pro.everyMonth',{price:sum})):'')+'</dl></div></div>';
 }
 /* What happens when the free time ends, after the examples: a thank-you, and that nothing is charged by itself. */
 function proAfterwards(v){
@@ -238,7 +263,7 @@ function proManage(v,m){
   if(v.k!=='paid'&&v.k!=='ending'&&v.k!=='failing')return'';
   const row=(id,k,fn,sub)=>uiRow({label:esc(t(k)),sub:sub?esc(sub):'',raw:true,chev:true,cls:'wk-wrap',attr:'id="'+id+'"',onclick:fn});
   const rows=[];
-  if(m.manage)rows.push(row('pro_portal','pro.portal','proPortal(this)'));
+  if(m.manage)rows.push(row('pro_portal',v.k==='failing'?'pro.receipts':'pro.portal','proPortal(this)'));
   if(v.k!=='ending')rows.push(row('pro_cancel','pro.cancel','proCancelAsk()'));
   const wd=proWithdrawUntil(m,Date.now());
   if(wd)rows.push(row('pro_wd','pro.wd','proWithdrawAsk(this)',t('pro.wdTo',{date:proDay(wd-1)})));
@@ -266,7 +291,7 @@ async function proWithdrawAsk(el){
 /* "Done" comes from the server's yes; the screen then shows what the server holds. */
 const proAfterDo=async()=>{await proLoad();renderBg()};
 async function proCancel(btn){
-  try{await uiBusy(btn,()=>api('billing/cancel',{method:'POST',body:{}}));closeSheet();toast(CL().email?t('pro.cancelMail',{email:CL().email}):t('pro.cancelDone'),{kind:'ok'})}
+  try{await uiBusy(btn,()=>api('billing/cancel',{method:'POST',body:{}}));closeSheet();PROUI.back='';toast(CL().email?t('pro.cancelMail',{email:CL().email}):t('pro.cancelDone'),{kind:'ok'})}
   catch(e){closeSheet();toast(proErr(e),{kind:'bad'})}
   return proAfterDo();
 }
@@ -296,7 +321,7 @@ async function proCheck(){
     await proLoad();
     if(run!==PROUI.run)return;
     const v=proNow();
-    if(v&&(v.k==='paid'||v.k==='ending')){PROUI.back='done';haptic('ok');renderBg();return}
+    if(v&&(v.k==='paid'||v.k==='ending')){PROUI.back='done';PROUI.glad=Date.now();haptic('ok');renderBg();return}
     if(proError()||!signedIn())break;
     await new Promise(r=>setTimeout(r,PRO_CHECK_MS));
     if(run!==PROUI.run)return;
@@ -305,7 +330,6 @@ async function proCheck(){
 }
 function proBackBlock(){
   if(PROUI.back==='checking')return'<div class="pro-back" id="pro_back" data-back="checking">'+uiWait(t('pro.checking'),{start:true})+'</div>';
-  if(PROUI.back==='done')return'<div class="pro-back" id="pro_back" data-back="done" role="status"><p class="pro-now"><b>'+esc(t('pro.thanks'))+'</b></p></div>';
   if(PROUI.back==='left')return'<div class="pro-back" id="pro_back" data-back="left" role="status"><p class="pro-now"><b>'+esc(t('pro.wdDone',{date:proDay(PROUI.at),time:new Date(PROUI.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}))+'</b></p>'+proP('pro.wdDoneSub')+'</div>';
   if(PROUI.back==='none')return'<div class="pro-back" id="pro_back" data-back="none" role="status"><p class="pro-now"><b>'+esc(t('pro.notYet'))+'</b></p>'+proP('pro.notYetSub')+uiBtn(t('pro.again'),'proCheck()')+'</div>';
   return'';
@@ -319,10 +343,13 @@ function viewPro(){
   if(!signedIn())mid='<p class="pro-now" id="pro_now" data-state="signedout"><b>'+esc(t('pro.signT'))+'</b></p>'+proFreeSay()+uiBtn(t('morefr.signIn'),'authSheet()','primary');
   else if(!m&&proError())mid='<p class="pro-sub" role="status">'+esc(proError())+'</p>'+uiBtn(t('food.retry'),'proRetry(this)');
   else if(!m)mid=uiWait(t('pro.load'),{start:true});
+  else if(!why&&proDone(v))mid=proPaid(v,m)+(m.pro&&aiAllOff()?proP('pro.aiOff'):'');
   else mid=why?proP('pro.recSub','','pro-main')+(v.buy?uiBtn(t('pro.goBuy'),'proToBuy()','primary',' id="pro_togo"'):v.soon?proP('pro.soon'):''):proStand(v,m);
+  /* paid a moment ago or not gone through: the state is the whole screen, and what Pro adds is not sold again */
+  const one=!!(m&&v)&&!why&&(proDone(v)||v.k==='failing'&&!PROUI.back);
   const body=proHero(v)+
-    '<div class="pro-top"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
-    (m&&v?proManage(v,m):'')+proTiles()+(m&&v?proAfterwards(v)+proBuyBlock(v,m)+proAge(v):'');
+    '<div class="pro-top'+(one?' one':'')+(one&&proDone(v)&&Date.now()-(PROUI.glad||0)<1200?' glad':'')+'"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
+    (m&&v?proManage(v,m):'')+(one?'':proTiles())+(m&&v?proAfterwards(v)+proBuyBlock(v,m)+proAge(v):'');
   return'<div class="pro">'+uiScreen({body:body})+'</div>';
 }
 function proRetry(btn){uiBusy(btn,()=>proLoad()).then(render)}
