@@ -240,6 +240,7 @@ function recSrc(date){
   const age=Math.round((new Date(today()+'T00:00:00')-new Date(date+'T00:00:00'))/864e5);
   /* Through Garmin Connect: the device named, and no archive to re-import. */
   const dd=(ST.daily||{})[date]||{};
+  if(!(ST.daily||{})[date])return'';   // a day that holds only a night by hand has no watch to name
   if(dd.via)return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(t('garmin.recAuto',{device:garminSrc(dd.dev),date:fmtD(date)}))+'</span></div>';
   return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(age>1?t('rec.srcOld',{date:fmtD(date),n:age}):t('rec.srcAt',{date:fmtD(date)}))+
     /* ' · ' after a date: the Ukrainian one ends in a dot ("06 груд."), so '. ' printed two (as before the keys). */
@@ -255,15 +256,16 @@ function recSrc(date){
    row; stepping back to an old day with the arrows reads that day as before. */
 function recoveryCard(date,newest){
   const R=recoveryRead(date);
-  if(!R||!R.metrics.length)return'<div class="card rec"><p class="muted sm" style="margin:0;padding:16px">'+esc(t('rec.noDay'))+'</p></div>';
+  if(!R||!R.metrics.length)return'<div class="card rec"><p class="muted sm" style="margin:0;padding:16px">'+esc(t('rec.noDay'))+'</p>'+sleepAddRow(null,date,newest)+'</div>';
   const old=!!(newest&&R.stale), V=REC_V[R.verdict];
   let h='<div class="card rec">'+recAttr([R.date]);
   h+=old?'<div class="recv"><i></i><div><b>'+esc(t('rec.staleT',{date:fmtD(R.date)}))+'</b><span>'+esc(t('rec.staleS',{n:R.age}))+'</span></div></div>':
     '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(t(V[2]))+'</span></div></div>';
   h+=R.metrics.map(m=>{const lv=old?'':(m.lvl==='bad'||m.lvl==='warn'?m.lvl:'');
-    return'<button class="recrow" onclick="recInfo(\''+m.k+'\')"><span class="grow"><span class="recn">'+esc(recN(m.k))+''+uiInfoGlyph()+'</span>'+
-      '<small class="'+lv+'">'+esc(recCmp(m))+'</small></span>'+recSpark(m.series,old?'':m.lvl)+
+    return'<button class="recrow" onclick="recInfo(\''+m.k+'\''+(m.k==='sleep'&&!newest?',\''+R.date+'\'':'')+')"><span class="grow"><span class="recn">'+esc(recN(m.k))+''+uiInfoGlyph()+'</span>'+
+      '<small class="'+lv+'">'+(m.man?esc(t('sleepfix.hand'))+' · ':'')+esc(recCmp(m))+'</small></span>'+recSpark(m.series,old?'':m.lvl)+
       '<b class="num recval">'+esc(recVal(m))+(recUnit(m.k)?'<i>'+esc(recUnit(m.k))+'</i>':'')+'</b></button>'}).join('');
+  h+=sleepAddRow(R,date,newest);
   const tips=old?[]:recTips(R);
   if(tips.length)h+='<div class="rectips"><span class="tiny dim">'+esc(t('rec.todo'))+'</span>'+tips.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>';
   return h+recSrc(R.date)+'</div>';
@@ -379,6 +381,8 @@ function recPeriodCard(S){
   h+='<div class="recrows">'+S.metrics.map(x=>recRow(x,k)).join('')+'</div>';
   /* the drawn strip opens on the kept metric, without an animation */
   setTimeout(()=>recSlideTo(k,false),0);
+  const man=S.from&&S.to?Array.from({length:Math.max(1,S.n||1)},(_,i)=>addDays(S.from,i)).filter(sleepFixOn).length:0;
+  if(man)h+='<p class="tiny muted recman">'+esc(t('sleepfix.handN',{n:man}))+'</p>';
   return h+recSrc(S.last)+'</div>';
 }
 /* One row of the list under the slider (Ivan picked variant B, 14 Dec 15:09: the old rows with a grey band and
@@ -508,8 +512,8 @@ function recImproveHtml(P){
    bands while How to improve used others; resting pulse said "at night"). */
 const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','rec.i_hrv'],rhr:['rec.n_rhr','rec.i_rhr'],
   bb:[null,'rec.i_bb'],stress:['rec.i_stressT','rec.i_stress'],steps:['rec.n_steps','rec.i_steps']};
-function recInfo(k){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?t(x[0]):recN(k))+'</h3><p class="anp" style="margin-top:4px">'+esc(t(x[1]))+'</p>'+
-  '<p class="tiny dim" style="margin-top:14px">'+esc(t('rec.i_note'))+'</p>')}
+function recInfo(k,date){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?t(x[0]):recN(k))+'</h3><p class="anp" style="margin-top:4px">'+esc(t(x[1]))+'</p>'+
+  '<p class="tiny dim" style="margin-top:14px">'+esc(t('rec.i_note'))+'</p>'+(k==='sleep'?sleepFixRow(date):''))}
 
 /* A duration with its units: "27 min", "1 h 04 min" (U17: "27:18" next to a
    date read as the time of day). The sheet of one activity keeps the seconds

@@ -110,6 +110,7 @@ sport       public/js/ui/volchart.js
 sport       public/js/ui/sport-hue.js
 health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js
+health      public/js/ui/sleep-fix.js
 health      public/js/ui/more-friends.js
 onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
