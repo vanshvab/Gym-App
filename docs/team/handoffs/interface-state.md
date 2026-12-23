@@ -390,6 +390,9 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
 - The split without payments (Ivan, 23 Dec: «Уже розподілення повинно бути»): `PRO_SPLIT` in `wrangler.toml`: `"1"` keeps the free plan's
   limits from `PRO_LAUNCH` on while nothing can be bought; shipped `"0"`: limits start with the shop, nobody loses the AI with no way to buy. `billing/me` says `shop:false`, `proView()` says `soon`: no price, no button,
   no question about age. `PRO_LAUNCH` must be the day it goes live: accounts made before it have 3 months, later ones 14 days.
+  The first 30 accounts are the testers (Ivan, 23 Dec): a year free, the owner's not counted; `BILL.testerSeats` / `testerMonths`, source `tester`,
+  own place in `billing/me` as `seat:{n,of}`. Shown on More as a card (`proTesterCard()`), only while that year runs.
+  The owner has Pro for good. Prices: `BILL.prices`, 89 kr a month, 649 kr a year.
   `PRO_LATER` names items that are not finished: free for everybody, in no list and in no tile.
 - The small label is `uiPro()` (`ui/kit.js`), the one mark of Pro: a button of 44 px that always opens the Pro page (`proTap()`);
   `{in:true}` is the same shape inside a row that is itself the button. It stands beside the own name on Profile while there is Pro.

@@ -6387,6 +6387,19 @@ html:has(#view .pro) nav.tabbar{display:none}
 .glad .pro-tick,.glad .pro-slip{animation:pro-show .3s ease-out both}
 }
 .pro-plate{display:block;flex:none;width:30px;height:30px}
+/* the tester's card on More: words and the hamster, a line, two cells */
+.pro-tester{display:block;width:100%;padding:0;overflow:hidden;text-align:left;color:var(--fg);border-radius:var(--r);background:var(--tile)}
+.pro-tester .top{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-5)}
+.pro-tester .say{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
+.pro-tester .say .k-pro{font-size:var(--fs-md)}
+.pro-tester .say b{font-size:var(--fs-xl);font-weight:700;line-height:1.15;letter-spacing:-.01em;color:var(--fg);text-wrap:balance}
+.pro-tester img{flex:none;width:36%;max-width:138px;height:auto}
+.pro-tester .cells{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line-strong)}
+.pro-tester .cells>span{display:flex;flex-direction:column;gap:2px;padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
+.pro-tester .cells>span:first-child{padding-left:var(--sp-5)}
+.pro-tester .cells>span+span{border-left:1px solid var(--line-strong)}
+.pro-tester .cells b{font-size:var(--fs-md);font-weight:700;color:var(--fg)}
+.pro-tester:active{opacity:.85}
 .pro-ask{display:flex;flex-direction:column;gap:var(--sp-3);padding-bottom:var(--sp-5)}
 .pro-ask>img{display:block;width:96px;height:96px}
 .pro-ask h3{font-size:var(--fs-2xl);font-weight:700;line-height:1.15;letter-spacing:-.02em}

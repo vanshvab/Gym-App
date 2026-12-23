@@ -117,6 +117,7 @@ GARMIN_CAPTURE = "0"
 GARMIN_TRAINING_ON = "0"
 # OVERHUMAN Pro (worker/billing.js). PRO_LAUNCH is the ISO date it starts
 # at 00:00 UTC: accounts made before it have Pro for 3 months from it, later ones 14 days.
+# The first 30 accounts have 12 months (testerSeats, testerMonths in worker/billing.js), the owner Pro for good.
 # Empty, nothing is sold and everybody has everything.
 # STRIPE_PRICE_MONTH / STRIPE_PRICE_YEAR are the price_… ids. PRO_YEARLY = "1"
 # offers the yearly plan too. SELLER_PHONE and SELLER_ADDRESS go into the letters.
@@ -251,6 +252,7 @@ GARMIN_CAPTURE = "0"
 GARMIN_TRAINING_ON = "0"
 # OVERHUMAN Pro (worker/billing.js). PRO_LAUNCH is the ISO date it starts
 # at 00:00 UTC: accounts made before it have Pro for 3 months from it, later ones 14 days.
+# The first 30 accounts have 12 months (testerSeats, testerMonths in worker/billing.js), the owner Pro for good.
 # Empty, nothing is sold and everybody has everything.
 # STRIPE_PRICE_MONTH / STRIPE_PRICE_YEAR are the price_… ids. PRO_YEARLY = "1"
 # offers the yearly plan too. SELLER_PHONE and SELLER_ADDRESS go into the letters.

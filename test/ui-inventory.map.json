@@ -23530,6 +23530,13 @@
   "block": "pro",
   "view": "як є"
  },
+ "me-tester|button|Tester # of #: a year of Pro, free until # Decem": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "pro",
+  "view": "як є"
+ },
  "adm-overview|button|What Pro contains": {
   "tab": "me",
   "mode": null,

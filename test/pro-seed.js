@@ -15,6 +15,7 @@ function proAnswers(now){
   return{
     off:Object.assign({},OPEN,{pro:false,launched:false,canBuy:false,enforced:false}),
     early:Object.assign({},OPEN,{source:'early',canBuy:false,shop:false,until:d(90),free:SHIP}),
+    tester:Object.assign({},OPEN,{source:'tester',canBuy:false,shop:false,until:d(365),free:SHIP,seat:{n:12,of:30}}),
     trial:Object.assign({},OPEN,{source:'trial',until:d(14)}),
     free:SHUT,
     monthOnly:Object.assign({},SHUT,{prices:{month:8900,year:null,currency:'NOK'}}),

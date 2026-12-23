@@ -58,6 +58,16 @@ function proRowSub(){
   if(!d)return t('pro.rowGood');
   return t(v.k==='paid'?'pro.rowPaid':'pro.rowEnds',d);
 }
+/* The tester's card on More, right above Friends (Ivan, 23 Dec: the hamster): only while the server says that the
+   account's free year runs, so nobody else sees it and nothing stands in its place. All of it is one button. */
+function proTesterCard(){
+  const m=proState(), v=proNow(); if(!signedIn()||!v||v.k!=='tester'||!m.seat||!v.until)return'';
+  const day=proDay(v.until), seat={n:m.seat.n,of:m.seat.of}, cell=(k,x)=>'<span><span>'+esc(t(k))+'</span><b>'+esc(x)+'</b></span>';
+  return'<button type="button" class="pro-tester" id="p_tester" aria-label="'+esc(t('pro.testCardA11y',Object.assign({date:day},seat)))+'" onclick="proOpen()">'+
+    '<span class="top"><span class="say"><span class="k-pro">'+esc(t('pro.testSeat',seat))+'</span><b>'+esc(t('pro.testYear'))+'</b><span>'+esc(t('pro.testSay'))+'</span></span>'+
+    '<img src="/img/bring/hamster.webp" alt="" width="472" height="560" decoding="async"></span>'+
+    '<span class="cells">'+cell('pro.testTo',day)+cell('pro.testNext',t('pro.testFree'))+'</span></button>';
+}
 function proMoreRow(){
   proNeed();
   return uiBlocks([uiStack(uiList([uiRow({pic:PRO_PLATE,raw:true,label:esc(t('pro.row')),sub:esc(proRowSub()),onclick:'proOpen()',chev:true,attr:'id="p_plan"'})]))]);
@@ -154,21 +164,22 @@ const proP=(k,p,cls)=>'<p class="'+(cls||'pro-sub')+'">'+esc(t(k,p))+'</p>';
 function proStand(v,m){
   const d=v.until?{date:proDay(v.until)}:{}, say=x=>'<p class="pro-now" id="pro_now" data-state="'+v.k+'">'+x+'</p>', h=(k,p)=>say('<b>'+esc(t(k,p))+'</b>');
   const two=(k,p)=>say(proSplit(t(k,p),','));
-  const aiOff=m.pro&&v.k!=='off'&&aiAllOff()?proP('pro.aiOff'):'';
+  const timed=PRO_TIMED.indexOf(v.k)>=0;
+  const notes=(v.k==='tester'&&m.seat?proP('pro.tester',{n:m.seat.of}):'')+(m.pro&&v.k!=='off'&&aiAllOff()?proP('pro.aiOff'):'');
   const go=proGo(v);
   if(v.k==='off')return h('pro.off')+proP('pro.offSub');
   /* "free" never stands without the price that follows; where no price may be shown, only the day is said */
   const price=ageMinorNow()?'':proMonthPrice(m);
-  if((v.k==='open'||v.k==='early'||v.k==='trial')&&!price)return(v.until?h('pro.ending',d):h('pro.off'))+aiOff;
-  if(v.k==='open')return two('pro.open',{price:price})+aiOff;
+  if((v.k==='open'||timed)&&!price)return(v.until?h('pro.ending',d):h('pro.off'))+notes;
+  if(v.k==='open')return two('pro.open',{price:price})+notes;
   /* it is recommended once it can be bought; until then the headline only says what it is */
   if(v.k==='free')return v.soon?h('pro.more')+proP('pro.moreSub'):h('pro.rec')+proP('pro.recSub')+go;
-  if(v.k==='early'||v.k==='trial')return two(v.k==='early'?'pro.early':'pro.trial',{date:d.date,price:price})+aiOff+go;
-  if(v.k==='gift')return h(v.until?'pro.gift':'pro.giftGood',d)+proP('pro.giftSub')+aiOff;
-  if(v.k==='ending')return h('pro.ending',d)+proP('pro.endingSub')+aiOff;
-  if(v.k==='failing')return proFail(v,m)+aiOff;
+  if(timed)return two(v.k==='trial'?'pro.trial':'pro.early',{date:d.date,price:price})+notes+go;
+  if(v.k==='gift')return h(v.until?'pro.gift':'pro.giftGood',d)+proP('pro.giftSub')+notes+go;
+  if(v.k==='ending')return h('pro.ending',d)+proP('pro.endingSub')+notes;
+  if(v.k==='failing')return proFail(v,m)+notes;
   const pr=m.prices, sum=pr&&v.plan&&pr[v.plan]>0?proP(v.plan==='year'?'pro.paidYear':'pro.paidMonth',{price:proMoney(pr[v.plan],pr.currency)}):'';
-  return h('pro.paid',d)+sum+aiOff;
+  return h('pro.paid',d)+sum+notes;
 }
 /* The renewal did not go through: what was not taken, how many days Pro still has, what happened and what to do, and the
    one button. With the days over (on hold) there is no day to promise. */
@@ -196,7 +207,7 @@ function proPaid(v,m){
 }
 /* Under the benefits, two short lines at most: nothing is charged by itself, and Pro cannot be bought yet. */
 function proAfterwards(v){
-  const timed=v.k==='early'||v.k==='trial', out=(timed?proP('pro.after'):'')+(v.soon||v.k==='open'?proP('pro.soon'):'');
+  const timed=PRO_TIMED.indexOf(v.k)>=0, out=(timed?proP('pro.after'):'')+(v.soon||v.k==='open'?proP('pro.soon'):'');
   return out?'<div class="pro-foot">'+out+'</div>':'';
 }
 /* The way to the order, a screen of its own. Not drawn while nothing can be bought. */

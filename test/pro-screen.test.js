@@ -66,6 +66,24 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     const facts=()=>ev(()=>[...document.querySelectorAll('.pro-when .pro-cells div')].map(x=>x.innerText.replace(/\s+/g,' ')));
 
     await t(lang+': not launched: everything is open, no price, nothing to buy',async()=>{await open(A.off,'off');await noBuy();await noSum();ok(!(await has('#pro_age')),'the age is asked about')});
+    await t(lang+': a tester: free for the year the server names, one line on why, no count of places and no hurry; not said to anyone else',async()=>{
+      const line=x=>ev(n=>t('pro.tester',{n}),x);
+      await open(A.tester,'tester');await noBuy();const x=await text('#pro_now');ok(x.includes(D.year)&&x.includes(K.month),x);
+      ok((await text('.pro-top')).includes(await line(30)),'the line is missing');ok(!/\b12\b/.test(await text('.pro-top')),'the place is counted');
+      await open(A.tester,'tester',2010);await noSum();ok((await text('.pro-top')).includes(await line(30)),'not said to a person under 18');
+      await open(A.early,'early');ok(!(await text('.pro-top')).includes(await line(30)),'said to everybody')});
+    await t(lang+': the tester\'s card on More: the own place, the day it lasts to, right above Friends; one button to the Pro page, Back returns to the same place',async()=>{
+      const me=async m=>{ME=m;await ev(js=>{(0,eval)(js)},"if(SHEET)closeSheet();"+proSet(m)+"NAV=[];TAB='me';render()")};
+      await me(A.tester);const c=await ev(()=>{const e=document.querySelector('#p_tester'),f=document.querySelector('.frcard,.frsec');return{tag:e.tagName,name:e.getAttribute('aria-label'),x:e.innerText.replace(/\s+/g,' '),gap:f.getBoundingClientRect().top-e.getBoundingClientRect().bottom,inner:e.querySelectorAll('button,a').length,next:e.closest('.k-blk').nextElementSibling===f.closest('.k-blk')}});
+      eq([c.tag,c.inner,c.next],['BUTTON',0,true]);ok(c.gap>=8,'glued to Friends: '+c.gap);
+      for(const w of lang==='en'?['Tester 12 of 30','A year of Pro, free','Nothing is charged',D.year]:['Тестер 12 із 30','Рік Pro безкоштовно','Нічого не спишеться',D.year])ok(c.x.includes(w),w+' is not in: '+c.x);
+      ok(c.name.includes('12')&&c.name.includes('30')&&c.name.includes(D.year),'the name: '+c.name);
+      await ev(()=>scrollTo(0,120));const y=await ev(()=>scrollY);ok(y>50,'the page does not scroll');
+      await pg.tap('#p_tester');await wait('#pro_now');eq(await ev(()=>NAV.map(x=>x.screen)),['pro']);await pg.tap('#view .k-back');await wait('#p_tester');await pg.waitForTimeout(300);
+      eq(await ev(()=>[TAB,NAV.length]),['me',0]);ok(Math.abs(await ev(()=>scrollY)-y)<2,'the place was lost');
+      /* no place; the owner; the year over; before the launch the place is known and the day is not; a subscription that goes on charging */
+      const over=Object.assign({},A.soon,{status:'expired',until:new Date(NOW).getTime()-864e5,seat:{n:12,of:30}}), before=Object.assign({},A.off,{pro:true,status:'open',seat:{n:12,of:30}}), owner=Object.assign({},A.good,{source:'grant',seat:null});
+      for(const [k,m] of Object.entries({early:A.early,trial:A.trial,owner,over,before,paid:Object.assign({},A.paid,{seat:{n:12,of:30}})})){await me(m);ok(!(await has('#p_tester')),'shown: '+k)}});
     await t(lang+': free until the day the server names, with the price that follows; nothing to order while payments are not connected',async()=>{
       await open(A.early,'early');await noBuy();const x=await text('#pro_now');ok(x.includes(D.early)&&x.includes(K.month),x)});
     await t(lang+': no state of the screen shows the name of a text instead of the text',async()=>{
@@ -281,7 +299,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     await t(lang+': the plan never goes into the synced state',async()=>{
       const s=await ev(()=>JSON.stringify(ST));ok(!/"canBuy"|"enforced"|withdrawUntil/.test(s),'the plan is in ST')});
     await t(lang+': at 320 px nothing is wider than the screen in any state',async()=>{
-      const states={off:'off',early:'early',trial:'trial',free:'free',fresh:'paid',ending:'ending',failing:'failing',gift:'gift'};
+      const states={off:'off',early:'early',tester:'tester',trial:'trial',free:'free',fresh:'paid',ending:'ending',failing:'failing',gift:'gift'};
       for(const k in states){await open(A[k],states[k]);ok(await ev(()=>document.documentElement.scrollWidth<=innerWidth+1),k+' is wider')}});
     await t(lang+': no errors in the page',async()=>eq(P.errors.filter(e=>!/Failed to load resource/.test(e)),[]));
     await P.close();

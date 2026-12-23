@@ -76,6 +76,7 @@ function proMarked(feat){
      off        not launched: everything is open to everyone
      open       launched, but nothing can be bought yet and no date stands
      early      free until a date for accounts from before the launch
+     tester     free until a date for the first accounts (seat: {n, of})
      trial      a new account's free days
      paid       paid, renews on `until`
      ending     paid, cancelled, runs to `until`
@@ -83,9 +84,11 @@ function proMarked(feat){
      gift       given by the owner or a friend; until null = for good
      free       no Pro
    buy   the price and the button are shown: the server allows it and the person is not known to be under 18
+         (a gift needs no order, unless the owner rehearses one on a test key: rehearsal)
    soon  the server says the shop is not open at all: no price to order, and it is said
    why   when nobody can buy here although buying is open: 'age' */
 const PRO_FAILING=['grace','on_hold','paused'];
+const PRO_TIMED=['tester','early','trial'];   // free until a day, nothing to cancel
 function proView(m,minor,adult){
   if(!m)return null;
   const paid=m.source==='paid'||(!m.pro&&PRO_FAILING.indexOf(m.status)>=0);
@@ -93,13 +96,13 @@ function proView(m,minor,adult){
     paid&&PRO_FAILING.indexOf(m.status)>=0?'failing':
     m.pro&&paid?(m.status==='canceling'||!m.renews?'ending':'paid'):
     m.pro&&(m.source==='grant'||m.source==='friend')?'gift':
-    m.pro&&m.source==='early'?'early':m.pro&&m.source==='trial'?'trial':
+    m.pro&&PRO_TIMED.indexOf(m.source)>=0?m.source:
     m.enforced&&!m.pro?'free':'open';
   const own=k==='paid'||k==='ending'||k==='failing';
-  const buy=!!(m.launched&&m.canBuy&&!own&&k!=='gift'&&!minor&&m.prices&&m.prices.month>0);
+  const buy=!!(m.launched&&m.canBuy&&!own&&(k!=='gift'||m.rehearsal)&&!minor&&m.prices&&m.prices.month>0);
   const soon=!!m.launched&&m.shop===false&&!own&&k!=='gift';
   return{k:k,soon:soon,until:m.until||null,plan:m.plan==='year'?'year':m.plan==='month'?'month':null,buy:buy,
-    why:!buy&&!soon&&!adult&&m.enforced&&(k==='free'||k==='early'||k==='trial')?'age':null};
+    why:!buy&&!soon&&!adult&&m.enforced&&(k==='free'||PRO_TIMED.indexOf(k)>=0)?'age':null};
 }
 /* One month or one year after a day (step -1: before it), the way a subscription counts it: the 31st becomes the
    month's last day. */

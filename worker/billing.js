@@ -1,12 +1,13 @@
 /* OVERHUMAN Pro — who has it, and the payments behind it.
 
    ONE question, one function: entitlement(env, userId, now) →
-     { pro, until, source, status, renews, plan, features }
+     { pro, until, source, status, renews, plan, features, seat }
    The AI gate (worker/index.js aiReserve), GET billing/me, and later the coach
    accounts and cycling all read it. Nothing else decides who has Pro.
-     source  'paid' | 'grant' | 'friend' | 'early' | 'trial' | null — the best
-             one in force wins: the latest `until`, null meaning for good
-     status  'open' (not launched) | 'early' | 'trial' | 'active' | 'canceling' |
+     source  'paid' | 'grant' | 'friend' | 'tester' | 'early' | 'trial' | null — the best
+             one in force wins: the latest `until`, null meaning for good; a
+             subscription still charging is named before any free time
+     status  'open' (not launched) | 'tester' | 'early' | 'trial' | 'active' | 'canceling' |
              'grace' | 'on_hold' | 'paused' | 'incomplete' | 'expired' |
              'refunded' | 'none'
    What Pro opens is proFeatures below, the one map.
@@ -15,7 +16,11 @@
    ahead: not launched, everybody has everything and nothing is sold.
    Launched: accounts made before it have Pro for 3 calendar months from it
    ('early'), accounts made since have 14 days from their creation ('trial').
-   Both are computed; no row is written for them. PRO_YEARLY = "1" offers the
+   The first 30 accounts ever made, the owner's not counted, are the testers:
+   12 calendar months, from the launch or from their creation if they came
+   later ('tester'; Ivan, 23 Dec). seat = {n, of} is the account's own place
+   among them, or null. The owner has Pro for good ('grant').
+   All are computed; no row is written for them. PRO_YEARLY = "1" offers the
    yearly plan too; without it only the monthly one exists.
 
    ENFORCED (the free plan's limits hold) only when launched AND either the shop
@@ -61,7 +66,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { hmacHex, sameHex, uid, sha256Hex } from './lib/crypto.js';
 import { str } from './input.js';
-import { adminLog, roleOf } from './admin.js';
+import { adminLog, roleOf, ownerIds } from './admin.js';
 import { billingLetter, billLang, moneyText, checkoutLine } from './billing-mail.js';
 
 const DAY = 864e5;
@@ -70,6 +75,8 @@ export const BILL = {
   terms: '2026-12-21',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
   earlyMonths: 3,                 // accounts that existed at launch
   trialDays: 14,                  // accounts made since, no card
+  testerSeats: 30,                // the first accounts ever made, the owner's not counted
+  testerMonths: 12,               // what each of them has
   graceDays: 14,                  // a failed renewal keeps Pro this long
   slackDays: 3,                   // a renewal Stripe has not told us about yet
   withdrawDays: 14,               // the day of the order not counted (withdrawEnd)
@@ -238,24 +245,40 @@ async function rowsOf(env, userId) {
   return (results || []).filter(r => !r.test || test);
 }
 
+/* The account's place among the testers, {n, of}, or null: by the time it was made, then by id, without the owner's
+   accounts. Counted, never stored: a deletion only moves the later ones forward, so nobody who has a place loses it,
+   and a place left free passes to the next account. The count stops one past the last place. */
+async function seatOf(env, u) {
+  const own = ownerIds(env), of = BILL.testerSeats;
+  if (own.includes(u.id)) return null;
+  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM (SELECT 1 FROM users WHERE (created_at < ?1 OR (created_at = ?1 AND id <= ?2)) AND id NOT IN (SELECT value FROM json_each(?3)) LIMIT ?4)')
+    .bind(u.created_at, u.id, JSON.stringify(own), of + 1).first();
+  return n <= of ? { n, of } : null;
+}
+
 export async function entitlement(env, userId, now) {
   const t = now || Date.now();
-  if (!launched(env, t)) return { pro: true, until: null, source: null, status: 'open', renews: false, plan: null, features: proFeatures(true) };
-  const u = await env.DB.prepare('SELECT created_at FROM users WHERE id = ?1').bind(userId).first();
+  const u = await env.DB.prepare('SELECT id, created_at FROM users WHERE id = ?1').bind(userId).first(), seat = u ? await seatOf(env, u) : null;
+  if (!launched(env, t)) return { pro: true, until: null, source: null, status: 'open', renews: false, plan: null, features: proFeatures(true), seat };
   const rows = u ? await rowsOf(env, userId) : [];
   const all = rows.map(r => Object.assign({ source: SOURCE[r.source] || null, plan: r.source === 'stripe' ? r.plan : null }, rowNow(r, t)));
   if (u) {
     const at = launchAt(env), early = u.created_at < at, name = early ? 'early' : 'trial';
-    const end = early ? addMonths(at, BILL.earlyMonths) : u.created_at + BILL.trialDays * DAY;
-    all.push({ source: name, plan: null, pro: t < end, status: t < end ? name : 'expired', until: end, end, renews: false });
+    const free = (name, end) => all.push({ source: name, plan: null, pro: t < end, status: t < end ? name : 'expired', until: end, end, renews: false });
+    free(name, early ? addMonths(at, BILL.earlyMonths) : u.created_at + BILL.trialDays * DAY);
+    if (seat) free('tester', addMonths(Math.max(at, u.created_at), BILL.testerMonths));
+    if (roleOf(env, u) === 'owner') all.push({ source: 'grant', plan: null, pro: true, status: 'active', until: null, end: null, renews: false });
   }
   const span = x => x.end == null ? Infinity : x.end;
-  const best = all.filter(x => x.pro).reduce((a, x) => !a || span(x) > span(a) ? x : a, null);
+  /* A subscription that goes on charging, or can still be withdrawn from, is the one named even when free time lasts
+     longer: the page shows the way to cancel only for what it names. Over, the longest of the rest is there. */
+  const back = withdrawable(rows, t), mine = all.find((x, i) => x.pro && x.source === 'paid' && (x.status !== 'canceling' || rows[i] === back));
+  const best = mine || all.filter(x => x.pro).reduce((a, x) => !a || span(x) > span(a) ? x : a, null);
   /* Nothing in force: what the paid subscription says (it may need a new card),
      else simply that the free time is over. */
   const show = best || all.find(x => x.source === 'paid') || all[all.length - 1] || { status: 'none', until: null };
   return { pro: !!best, until: show.until == null ? null : show.until, source: best ? best.source : null,
-    status: show.status, renews: !!show.renews, plan: show.plan || null, features: proFeatures(!!best, await proOff(env)) };
+    status: show.status, renews: !!show.renews, plan: show.plan || null, features: proFeatures(!!best, await proOff(env)), seat };
 }
 
 /* The AI gate: true when this call needs Pro and the account has none. One
@@ -464,7 +487,7 @@ export async function billingMe(env, me, dep) {
   let canBuy = shopOpen(env, me.id, t) && !rows.some(alive);
   if (canBuy) canBuy = (await dep.ageOf(env, me.id)).cls === 'adult';
   const w = env.STRIPE_SECRET_KEY ? withdrawable(rows, t) : null;
-  return Object.assign({ launched: launched(env, t), canBuy, shop: shopOpen(env, me.id, t), enforced: enforced(env, t) }, e,
+  return Object.assign({ launched: launched(env, t), canBuy, shop: shopOpen(env, me.id, t), enforced: enforced(env, t), rehearsal: rehearsal(env, me.id) }, e,
     { free: await freePlan(env), prices: { month: BILL.prices.month, year: yearly(env) ? BILL.prices.year : null, currency: BILL.prices.currency },
       manage: ids.customer && env.STRIPE_SECRET_KEY && rows.some(r => r.source === 'stripe') ? 'stripe' : null,
       /* the first moment billing/withdraw is no longer taken, or null: when to draw it */

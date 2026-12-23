@@ -36,6 +36,9 @@ async function stand(env, o) {
     throw new Error('unexpected host ' + url);
   };
   const W = await boot({ net, env: Object.assign({ RESEND_API_KEY: 're-test', AI_IMPORT_KEY: 'sk-test', AI_IMPORT_MODEL: 'claude-haiku-5-5', AI_PROVIDERS: 'claude' }, env) });
+  /* the 30 testers' places (BILL.testerSeats) are taken by accounts from long before, so that everybody here has the
+     ordinary plan; {seats:true} leaves them free */
+  if (!(o && o.seats)) for (let i = 1; i <= 30; i++) W.DB.db.prepare('INSERT INTO users (id, email, handle, created_at) VALUES (?,?,?,?)').run('seat' + i, 'seat' + i + '@example.no', 'seat' + i, 0);
   const hook = (raw, sig) => W.call('POST', 'billing/webhook/stripe', raw, null, { 'stripe-signature': sig == null ? S.sign(WH, raw) : sig });
   const send = (type, obj, over) => hook(S.event(type, obj, over));
   const rows = (sql, ...a) => W.DB.db.prepare(sql).all(...a);
@@ -104,6 +107,58 @@ async function stand(env, o) {
     const e = await ent(W, a, Z('2027-01-28T23:59:59Z'));
     is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-29T00:00:00Z')]);
     is((await ent(W, a, Z('2027-01-29T00:00:00Z'))).pro, false);
+  });
+  /* ---------- the testers: the first 30 accounts, 12 months (Ivan, 23 Dec) ----------
+     By hand: the launch is 24 Dec 2026, so 12 months end on 24 Dec 2027, 3 months on 24 Mar 2027; 14 days from 10 Jan 2027
+     are 24 Jan 2027; 12 months from 10 Jan 2027 are 10 Jan 2028; 29 Feb 2028 and a year is 28 Feb 2029. */
+  const seats = async (n, made) => { const W = await stand(Object.assign({ PRO_LAUNCH: '2026-12-24' }, LIVE), { seats: true });
+    for (let i = 1; i <= n; i++) W.DB.db.prepare('INSERT INTO users (id, email, handle, created_at) VALUES (?,?,?,?)').run('s' + String(i).padStart(2, '0'), i + '@example.no', 's' + i, made == null ? i * DAY : made);
+    return Object.assign(W, { at: async (id, day) => { const e = await B.entitlement(W.env, id, Z(day)); return [e.source, e.until == null ? null : isoDay(e.until), e.seat] },
+      add: (id, made) => W.DB.db.prepare('INSERT INTO users (id, email, handle, created_at) VALUES (?,?,?,?)').run(id, id + '@example.no', id, Z(made)) }); };
+  const seat = n => ({ n, of: 30 });
+  await t('the first 30 accounts have a year from the launch, the 31st made before it 3 months', async () => {
+    const W = await seats(31); is([B.BILL.testerSeats, B.BILL.testerMonths], [30, 12]);
+    is([await W.at('s01', '2027-01-01'), await W.at('s30', '2027-01-01'), await W.at('s31', '2027-01-01')],
+      [['tester', '2027-12-24', seat(1)], ['tester', '2027-12-24', seat(30)], ['early', '2027-03-24', null]]);
+    const last = await B.entitlement(W.env, 's30', Z('2027-12-23T23:59:59Z')), over = await B.entitlement(W.env, 's30', Z('2027-12-24T00:00:00Z'));
+    is([last.pro, over.pro, over.source, over.status, over.features.programmes], [true, false, null, 'expired', 5]);
+  });
+  await t('a place taken after the launch counts its year from the sign-up; with the places gone, 14 days', async () => {
+    const W = await seats(11); W.add('late12', '2027-01-10T00:00:00Z');
+    is(await W.at('late12', '2027-01-11'), ['tester', '2028-01-10', seat(12)]);
+    W.add('leap', '2028-02-29T00:00:00Z'); is(await W.at('leap', '2028-03-01'), ['tester', '2029-02-28', seat(13)]);
+    const X = await seats(30); X.add('late31', '2027-01-10T00:00:00Z'); is(await X.at('late31', '2027-01-11'), ['trial', '2027-01-24', null]);
+  });
+  await t('an account deleted moves the next one up and shortens nobody\'s time', async () => {
+    const W = await seats(31), all = async () => { const o = {}; for (const r of W.rows('SELECT id FROM users')) o[r.id] = (await B.entitlement(W.env, r.id, Z('2027-01-01'))).until; return o };
+    const was = await all(); W.DB.db.prepare("DELETE FROM users WHERE id = 's05'").run(); const now = await all();
+    is(await W.at('s31', '2027-01-01'), ['tester', '2027-12-24', seat(30)]); is(Object.keys(now).length, 30); ok(Object.keys(now).every(k => now[k] >= was[k]), 'someone lost time');
+  });
+  await t('accounts made at the same moment take their places by id: 30 of 31, each once', async () => {
+    const W = await seats(31, DAY), got = []; for (const r of W.rows('SELECT id FROM users ORDER BY id')) got.push(((await W.at(r.id, '2027-01-01'))[2] || { n: null }).n);
+    is(got, [...Array.from({ length: 30 }, (_, i) => i + 1), null]);
+  });
+  await t('the owner, the oldest account, takes no place and has Pro for good; a backup account of the owner neither', async () => {
+    const W = await seats(32); W.env.OWNER_USER_ID = 's01, s02';
+    is([await W.at('s01', '2030-01-01'), await W.at('s02', '2030-01-01')], [['grant', null, null], ['grant', null, null]]);
+    is([await W.at('s03', '2027-01-01'), await W.at('s32', '2027-01-01')], [['tester', '2027-12-24', seat(1)], ['tester', '2027-12-24', seat(30)]]);
+  });
+  await t('billing/me carries the person\'s own place, before the launch too, and nothing about anybody else\'s', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: '2099-01-01' }, LIVE), { seats: true }), a = W.user('anna'), b = W.user('ben');
+    is([(await W.me(a)).seat, (await W.me(b)).seat], [seat(1), seat(2)]);
+    const X = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), c = X.user('cleo'); is((await X.me(c)).seat, null);
+  });
+  await t('Pro the owner gives by hand in Admin takes no place and gives none', async () => {
+    const W = await seats(31), o = W.owner('ivan'); W.born(o, Z('2026-12-01T00:00:00Z')); W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now(), o.id);
+    const r = await W.call('POST', 'admin/pro/grant', { user_id: 's31', until: null, reason: 'tests the app' }, o); is(r.status, 200, JSON.stringify(r.data));
+    is([await W.at('s31', '2027-01-01'), await W.at('s30', '2027-01-01')], [['grant', null, null], ['tester', '2027-12-24', seat(30)]]);
+  });
+  await t('a subscription that goes on charging is named although the free year is longer, so it can be cancelled; then the year is there', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: isoDay(Date.now() - 10 * DAY) }, LIVE), { seats: true }), a = W.user('anna');
+    is((await W.me(a)).source, 'tester'); await W.buy(a);
+    let m = await W.me(a); is([m.source, m.renews, m.seat], ['paid', true, seat(1)]);
+    const w = await W.call('POST', 'billing/withdraw', { lang: 'en' }, a); await W.call('POST', 'billing/withdraw', { confirm: w.data.confirm, lang: 'en' }, a);
+    m = await W.me(a); is([m.pro, m.source, m.renews], [true, 'tester', false]);
   });
   await t('not launched (empty, nonsense or a date ahead): everybody has everything', async () => {
     for (const v of ['', 'soon', '2027-13-45', '2099-01-01']) {
@@ -599,6 +654,19 @@ async function stand(env, o) {
     is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2026-12-24', '0']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-24T00:00:00Z')]);
     e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-08T00:00:00Z')]);
     e = await ent(W, b, Z('2027-01-08T00:00:00Z')); is([e.pro, e.features], [false, { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: null }]);
+  });
+  await t('as shipped, in the hours before the start (23 Dec, 18:00 UTC): everything is open to everyone, nothing is sold or refused, and an account made then still gets the 3 months', async () => {
+    const real = Date.now, now = Z('2026-12-23T18:00:00Z'); Date.now = () => now;
+    try {
+      const W = await bare(), a = W.user('anna'), b = W.user('ben'); W.born(a, now - 100 * DAY); W.born(b, now);
+      for (const x of [a, b]) {
+        const m = await W.me(x);
+        is([m.launched, m.pro, m.status, m.until, m.enforced, m.canBuy, m.shop], [false, true, 'open', null, false, false, false]);
+        is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), programmes: null, statsMonths: null, integrations: null });
+        is([await B.planRefuses(W.env, x, 'explain'), await B.integrationsFull(W.env, x.id, 99)], [false, false]);
+        const e = await ent(W, x, Z('2026-12-24T00:00:00Z')); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-24T00:00:00Z')]);
+      }
+    } finally { Date.now = real; }
   });
   await t('the split without payments: the AI is refused by the server, a file is still read, nothing can be ordered and Stripe is never called', async () => {
     const W = await bare({ PRO_LAUNCH: LONG_AGO, PRO_SPLIT: '1' }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY);
