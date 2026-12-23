@@ -662,26 +662,27 @@ searchDef('athletes',{
 });
 
 /* ---------- the invite link; its page with the QR code is ui/screen-bring.js ---------- */
-let CLINVTOK=null;                       // the live invite token, fetched ahead for "Share your link" (screen-crew.js)
-let CLINVWANT=false;
-/* Asked once per visit, when a screen with "Share your link" is drawn. */
-function clInvPrefetch(){
-  if(CLINVTOK||CLINVWANT||!signedIn())return;
-  CLINVWANT=true;
-  api('invite/link').then(function(r){clInvKeep(r.token)},function(){}).then(function(){CLINVWANT=false});
-}
-async function clInvToken(){
-  if(CLINVTOK)return CLINVTOK;
-  try{clInvKeep((await api('invite/link')).token)}catch(e){return clInvKept()}
-  return CLINVTOK;
-}
 /* The person's own link stays on this phone (Ivan, 23 Dec), so the code opens without a connection. It is kept beside the
-   session, never synced, and under whose it is: another account signed into here never shows it. */
+   session, never synced, and under whose it is: another account signed into here never shows it, and a reply that
+   lands after the account changed is dropped. The server is still asked on every opening: the link may have been
+   replaced from another device. */
+let CLINVWANT=false;
 function clInvWho(){const u=CL().user||{};return String(u.id!=null?u.id:u.handle||'')}
 function clInvKept(){const k=CL().inv;return k&&k.tok&&k.who&&k.who===clInvWho()?k.tok:null}
-function clInvKeep(tok){
-  CLINVTOK=tok; const who=clInvWho(), k=CL().inv;
-  if(tok&&who&&!(k&&k.tok===tok&&k.who===who)){CL().inv={who:who,tok:tok};save()}
+function clInvKeep(tok,who){
+  if(!tok||!who||who!==clInvWho())return;
+  const k=CL().inv; if(!(k&&k.tok===tok&&k.who===who)){CL().inv={who:who,tok:tok};save()}
+}
+async function clInvToken(){
+  const who=clInvWho();
+  try{clInvKeep((await api('invite/link')).token,who)}catch(e){}
+  return who===clInvWho()?clInvKept():null;
+}
+/* Fetched when a screen with "Share your link" is drawn, so the tap itself has it. */
+function clInvPrefetch(){
+  if(clInvKept()||CLINVWANT||!signedIn())return;
+  CLINVWANT=true;
+  clInvToken().then(function(){CLINVWANT=false});
 }
 const clInvUrl=function(tok){return location.origin+'/?inv='+tok};
 

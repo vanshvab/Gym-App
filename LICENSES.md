@@ -407,7 +407,8 @@ above (public domain, the Unlicense).
 
 ## Bring a friend and the partner programme (`public/img/bring`, `public/img/partner`)
 
-Both are ours. The two people over the code are cut from our own figures (`public/img/body`). The partner photographs were
+Both are ours. The ten animals over the code (raccoons, penguins, cat, kangaroo, tortoise, hamster, bear, elephant, geese,
+octopus) and the partner photographs were
 made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result commercially)
 and composed by us; nobody in them is a real person.
 

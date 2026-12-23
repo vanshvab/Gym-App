@@ -10,8 +10,16 @@ const BR_QR='js/vendor/qrcode-generator-2.0.4.js';
 /* Ten posters: each opening of the page shows the next one, so a friend shown the code twice sees another animal. */
 const BR_POSTERS=[['raccoons',748,560],['penguins',760,390],['cat',568,560],['kangaroo',470,560],['tortoise',638,560],['hamster',472,560],['bear',254,560],['elephant',448,560],['geese',760,450],['octopus',457,560]];
 let CLINV=null;                          // {token, fail, plain} while the page is open
-function brPoster(){return BR_POSTERS[viewOf('bringpic',0)%BR_POSTERS.length]}
-function bringOpen(){CLINV=null;viewSet('bringpic',(viewOf('bringpic',-1)+1)%BR_POSTERS.length);go('bring')}
+/* Which one is this phone's own count, kept beside the session: a poster turned over is not news for the sync. */
+function brPoster(){return BR_POSTERS[((CL().poster||1)-1)%BR_POSTERS.length]}
+function bringOpen(){CLINV=null;CL().poster=(CL().poster||0)%BR_POSTERS.length+1;save();go('bring')}
+/* The other nine are fetched once the page is up, so the next opening has its picture without a connection too. */
+let BRWARM=false;
+function brWarm(){
+  if(BRWARM||navigator.onLine===false||(navigator.connection&&navigator.connection.saveData))return;
+  BRWARM=true;
+  setTimeout(function(){BR_POSTERS.forEach(function(p){new Image().src='img/bring/'+p[0]+'.webp'})},1500);
+}
 function brLoad(){
   if(CLINV)return;
   const mine=CLINV={token:null,fail:false,plain:false};
@@ -26,6 +34,7 @@ function brLoad(){
     if(kept)put(kept,false);
     const tok=await clInvToken();
     if(tok!==mine.token||!tok)put(tok,true);
+    if(CLINV===mine)brWarm();
   },0);
 }
 function brAgain(){CLINV=null;render()}
@@ -37,7 +46,7 @@ function viewBring(){
   const pic=brPoster(), head='bring.h.'+pic[0];
   const say=INVITE_REWARD?['bring.reward','bring.rewardSub']:['bring.scan','bring.scanSub'];
   return'<div class="cl-root">'+uiScreen({title:t('bring.title'),body:uiStack(
-    '<div class="br-card"><h3 class="br-head">'+esc(t(head))+'</h3><img class="br-pic" src="img/bring/'+pic[0]+'.webp" width="'+pic[1]+'" height="'+pic[2]+'" alt=""><div class="br-qrbox">'+box+'</div>'+
+    '<div class="br-card"><h3 class="br-head">'+esc(t(head))+'</h3><img class="br-pic" src="img/bring/'+pic[0]+'.webp" width="'+pic[1]+'" height="'+pic[2]+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="br-qrbox">'+box+'</div>'+
       '<div class="br-say"><b>'+esc(t(say[0]))+'</b><span>'+esc(t(say[1]))+'</span></div></div>',
     tok?'<div class="br-acts">'+uiBtn(t('crewlook.shareBtn'),'clInviteShare()','primary')+
       '<button type="button" class="k-btn br-copy" aria-label="'+esc(t('crewlook.copy'))+'" onclick="clInviteCopy()">'+icon('copy',20)+'</button></div>':'',
@@ -85,7 +94,7 @@ function clInviteRevokeAsk(){
 async function clInviteRevoke(el){
   try{
     const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});
-    clInvKeep(r.token); if(CLINV)CLINV.token=r.token;
+    clInvKeep(r.token,clInvWho()); if(CLINV)CLINV.token=r.token;
     toast(t('crewlook.newLinkDone'),{kind:'ok'});
   }catch(e){toast(t('crew.err.other'),{kind:'warn'})}
   closeSheet(); renderBg();

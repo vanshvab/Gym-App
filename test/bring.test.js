@@ -14,10 +14,10 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const TOK='5e0c1d9a72b34f688d1e2f3a4b5c6d7e';      // 32 hex, the shape worker/invite.js makes
 const SIGN="CL().token='t';CL().user={handle:'demo',name:'Demo'};";
-let down=false, on=false;
+let down=false, on=false, mine=TOK;
 const wire=async function(p){
   await p.route('**/api/**',function(r){return !down&&r.request().url().includes('/invite/link')
-    ?r.fulfill({contentType:'application/json',body:JSON.stringify({token:TOK})}):r.fulfill({status:503,contentType:'application/json',body:'{"error":"server"}'})});
+    ?r.fulfill({contentType:'application/json',body:JSON.stringify({token:mine})}):r.fulfill({status:503,contentType:'application/json',body:'{"error":"server"}'})});
   /* the same app with the programme switched on: the pages must be whole on the day the constant is turned */
   await p.route('**/data/partner-terms.js*',function(r){const s=fs.readFileSync(path.join(__dirname,'../public/js/data/partner-terms.js'),'utf8');
     return r.fulfill({contentType:'text/javascript',body:on?s.replace('PARTNER_ON=false, INVITE_REWARD=false','PARTNER_ON=true, INVITE_REWARD=true'):s})});
@@ -61,7 +61,7 @@ async function read(pg,png){
   }
   await t('no server: the page says so, and trying again brings the code',async function(){
     down=true; const P=await open(390,844), pg=P.page;
-    await pg.evaluate(function(){CLINVTOK=null;CL().inv=null;bringOpen()});
+    await pg.evaluate(function(){CL().inv=null;bringOpen()});
     await pg.waitForSelector('[onclick="brAgain()"]',{timeout:8000});
     is(await pg.evaluate(function(){return document.querySelectorAll('.br-qr,.br-acts').length}),0);
     down=false; await pg.click('[onclick="brAgain()"]'); await pg.waitForSelector('.br-qr',{timeout:8000});
@@ -73,10 +73,26 @@ async function read(pg,png){
     down=true; await pg.reload(); await pg.waitForFunction(function(){return typeof bringOpen==='function'&&!!ST.cloud});
     await pg.evaluate(function(){NAV=[];TAB='me';bringOpen()}); await pg.waitForSelector('.br-qr',{timeout:8000}); await pg.waitForTimeout(500);
     is(await read(pg,await pg.screenshot()),new URL(pg.url()).origin+'/?inv='+TOK);
-    await pg.evaluate(function(){CLINVTOK=null;CL().user={handle:'other',name:'Other'};NAV=[];bringOpen()});
+    /* the way the app itself changes accounts: signed out, another one signed in, no reload */
+    await pg.evaluate(function(){authForget(true);CL().token='t2';CL().user={handle:'other',name:'Other'};NAV=[];bringOpen()});
     await pg.waitForSelector('[onclick="brAgain()"]',{timeout:8000});
     is(await pg.evaluate(function(){return document.querySelectorAll('.br-qr').length}),0);
     down=false; await P.close();
+  });
+  await t('a link replaced on another device: the next opening shows the new code, not the dead one',async function(){
+    const P=await open(390,844), pg=P.page;
+    await pg.evaluate(function(){bringOpen()}); await pg.waitForSelector('.br-qr',{timeout:8000});
+    mine='0a1b2c3d4e5f60718293a4b5c6d7e8f9';
+    await pg.evaluate(function(){NAV=[];TAB='me';bringOpen()});
+    await pg.waitForFunction(function(m){return CLINV&&CLINV.token===m},mine,{timeout:8000}); await pg.waitForTimeout(400);
+    is(await read(pg,await pg.screenshot()),new URL(pg.url()).origin+'/?inv='+mine);
+    mine=TOK; await P.close();
+  });
+  await t('turning the poster is no news for the sync, and all ten pictures are fetched for later',async function(){
+    const P=await open(390,844), pg=P.page, got=new Set();
+    pg.on('response',function(r){const m=/img\/bring\/(\w+)\.webp/.exec(r.url());if(m&&r.ok())got.add(m[1])});
+    const h=await pg.evaluate(function(){const a=syncShown();bringOpen();return[a===syncShown()]}); is(h,[true]);
+    await pg.waitForSelector('.br-qr',{timeout:8000}); await pg.waitForTimeout(2600); is(got.size,10); await P.close();
   });
   await t('ten openings show ten pictures, each with its headline, and the code stands still',async function(){
     for(const [w,h] of [[375,667],[390,844]]){

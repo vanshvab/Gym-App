@@ -50,7 +50,7 @@ async function wire(page,W){
     await wire(A.page,W);
     await A.page.evaluate(()=>{window.__shared=null;navigator.share=d=>{window.__shared=d;return Promise.resolve()};navigator.canShare=()=>true});
     await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('friends')",'.crewseg');
-    await A.page.waitForFunction(()=>CLINVTOK,null,{timeout:20000}).catch(()=>{});
+    await A.page.waitForFunction(()=>clInvKept(),null,{timeout:20000}).catch(()=>{});
     await A.page.evaluate(()=>shareInvite());
     await A.page.waitForFunction(()=>window.__shared,null,{timeout:20000});
     const shared=await A.value('window.__shared');
