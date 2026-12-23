@@ -258,6 +258,9 @@ const SCREENS=[
   {id:'planPrio',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}},{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'planPrioOn',go:PRIO_SEED+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}},{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
+  /* a lift that can be picked: the bench press done in six of the last weeks, for this drawing only */
+  {id:'peakPick',  go:"ST.draft=null;(()=>{const was=ST.sessions;ST.sessions=was.concat([0,1,2,3,4,5].map(i=>{const d=addDays(today(),-3-i*7),at=new Date(d+'T18:00:00').getTime();"+
+    "return{id:'pw'+i,date:d,start:at,end:at+36e5,entries:[{exId:'s_bench_press',sets:[{w:100,reps:5,done:true},{w:100,reps:5,done:true}]}]}}));setTimeout(()=>{ST.sessions=was},0)})();NAV=[{screen:'peak'}]"},
   {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
   {id:'peakTestHard',go:PK_HARD+"NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
   {id:'peakDone',  go:PK_DONE+"NAV=[{screen:'peakDone',params:{}}]"},

@@ -82,33 +82,56 @@ function viewPeak(){
   if(!m)return uiScreen({title:t('peak.title'),body:'<p class="sm muted">'+esc(t('peak.noPlan'))+'</p>'});
   if(peakOn(m))return viewPeakPlan();
   const g=peakGate(), cands=peakCands(), picks=peakPicks().filter(id=>cands.some(c=>c.id===id&&c.ok));
+  const some=cands.some(c=>c.ok), shut=g.block||!some;
   const parts=[];
   if(m.peak&&m.peak.later&&!m.peak.off)parts.push('<p class="sm muted pk-p">'+esc(t('peak.laterOn',{date:pkDay(m.peak.test)}))+'</p>');
-  if(g.block){
-    const pct=fmtFix(Math.abs(g.pace||0),1), wk=ST.food&&ST.food.phase&&ST.food.phase.start?Math.floor(dayGap(ST.food.phase.start,today())/7):0;
-    parts.push('<div class="pk-card pk-gate">'+
-      '<span class="pk-pill warn">'+esc(g.why==='loss'?t('peak.gateLossPill',{pct:pct}):t('peak.gateLongPill',{n:wk}))+'</span>'+
-      '<p class="pk-p">'+esc(g.why==='loss'?t('peak.gateLoss',{pct:pct}):t('peak.gateLong',{n:wk}))+'</p>'+
-      '<p class="sm muted pk-p">'+esc(g.cutEnd&&g.cutEnd>today()?t('peak.gateEnd',{date:pkDay(g.cutEnd)}):t('peak.gateAfter'))+'</p>'+
-      uiBtn(t('peak.gatePlan',{date:pkDay(g.after)}),"peakLaterTap('"+g.after+"')",'primary')+
-      (g.why==='loss'?'<p class="tiny muted pk-p">'+esc(t('peak.gateSlower'))+'</p>':'')+'</div>');
-  }else{
+  if(shut)parts.push(pkWhyCard(g,cands,some));
+  else{
     parts.push('<p class="sm muted pk-p">'+abbrMark(esc(t('peak.intro')))+'</p>');
     if(g.mild)parts.push('<p class="sm pk-p pk-note">'+esc(t('peak.mild',{pct:fmtFix(Math.abs(g.pace),1)}))+'</p>');
   }
   const rows=cands.map(c=>{
-    const can=!g.block&&c.ok, on=can&&picks.indexOf(c.id)>=0;
+    const can=!g.block&&c.ok, on=can&&picks.indexOf(c.id)>=0, few=c.why==='few'||c.why==='none';
     const sub=c.ok?pkBaseSub(c.id,c.base.full)+' · '+t('peak.subN',{n:c.n}):
-      c.why==='few'?t('peak.whyFew',{n:c.n,need:c.need}):c.why==='none'?t('peak.whyNone'):c.why==='noest'?t('peak.whyNoEst'):
-      t(c.why==='injury'?'peak.whyInjury':'peak.whyHurts',{area:tr((INJURY_AREAS[c.area]||{}).n||'')});
-    return uiRow({label:pkName(c.id),raw:false,rawSub:true,sub:sub,cls:'pk-pick'+(can?'':' pk-dim'),
+      c.why==='few'?(shut?t('peak.left',{n:c.need-c.n}):t('peak.whyFew',{n:c.n,need:c.need})):c.why==='none'?t('peak.whyNone'):c.why==='noest'?t('peak.whyNoEst'):
+      t(c.why==='injury'?'peak.whyInjury':'peak.whyHurts',{area:pkArea(c)});
+    return uiRow({label:pkName(c.id),raw:false,rawSub:true,sub:sub,cls:'pk-pick'+(can||shut?'':' pk-dim'),
       attr:can?'role="checkbox" aria-checked="'+on+'" data-ex="'+c.id+'"':'aria-disabled="true" data-ex="'+c.id+'"',
-      pic:'<span class="chk" aria-hidden="true" aria-checked="'+on+'">'+(on?icon('check',16):'')+'</span>',
-      onclick:can?"peakPickToggle('"+c.id+"')":''});
+      pic:shut?'':'<span class="chk" aria-hidden="true" aria-checked="'+on+'">'+(on?icon('check',16):'')+'</span>',
+      end:few?pkSoFar(c):'',onclick:can?"peakPickToggle('"+c.id+"')":''});
   });
-  parts.push(uiList(rows,g.block?t('peak.lifts'):t('peak.picked',{n:picks.length,max:PEAK_MAX})));
-  return'<div class="pk-root" id="pk-pick">'+uiScreen({title:t('peak.title'),body:uiStack.apply(null,parts),
-    bar:g.block?'':uiBtn(t('peak.next'),picks.length?"go('peakPlan')":'','primary',picks.length?'':' disabled aria-disabled="true"')})+'</div>';
+  const list=uiList(rows,!shut?t('peak.picked',{n:picks.length,max:PEAK_MAX}):cands.some(c=>c.why==='few'||c.why==='none')?t('peak.soFar'):t('peak.lifts'));
+  parts.push(shut?'<div class="pk-far">'+list+'</div>':list);
+  /* Nothing can be picked: no dead «Next», but the step that leads on (Ivan, 23 Dec: «Не можу нічого обрати»). */
+  const bar=g.block?uiBtn(t('peak.gatePlan',{date:pkDay(g.after)}),"peakLaterTap('"+g.after+"')",'primary'):
+    !some?uiBtn(t('peak.toPlan'),"go('mesoEdit',{id:'"+safeId(m.id)+"'})",'primary'):
+    uiBtn(t('peak.next'),picks.length?"go('peakPlan')":'','primary',picks.length?'':' disabled aria-disabled="true"');
+  return'<div class="pk-root" id="pk-pick">'+uiScreen({title:t('peak.title'),body:uiStack.apply(null,parts),bar:bar})+'</div>';
+}
+const pkArea=c=>tr((INJURY_AREAS[c.area]||{}).n||'');
+/* How far a lift is from being testable: "2 of 6" and six marks. */
+function pkSoFar(c){
+  const n=Math.min(c.n,c.need);
+  return'<span class="pk-sofar"><b>'+esc(t('peak.ofN',{n:n,need:c.need}))+'</b><span class="pk-marks" aria-hidden="true">'+
+    Array.from({length:c.need},(_,i)=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</span></span>';
+}
+/* Why no lift can be picked now: every reason that holds, each with what opens it (Ivan, 23 Dec: «Якщо на сушці неможна
+   чи інша обставина, вказуй причину», of the picture: «Варіант 2 подобається»). */
+function pkWhyCard(g,cands,some){
+  const out=[], add=(ic,h,p)=>out.push('<div class="pk-why">'+icon(ic,22)+'<div><b>'+esc(h)+'</b><p>'+esc(p)+'</p></div></div>');
+  if(g.loss)add('warn',t('peak.gateLossPill',{pct:fmtFix(Math.abs(g.pace||0),1)}),t('peak.gateLoss'));
+  if(g.long)add('warn',t('peak.gateLongPill',{n:Math.floor(dayGap(ST.food.phase.start,today())/7)}),t('peak.gateLong'));
+  ['injury','hurts'].forEach(function(w){
+    const l=cands.filter(c=>c.why===w);
+    if(l.length)add('warn',t(w==='injury'?'peak.injT':'peak.hurtT',{area:l.map(pkArea).filter((a,i,all)=>a&&all.indexOf(a)===i).join(', ')}),t('peak.injB'));
+  });
+  if(!some){
+    const few=cands.filter(c=>c.why==='few').sort((a,b)=>b.n-a.n)[0], none=cands.some(c=>c.why==='none');
+    if(few||none)add('train',t('peak.fewT'),t('peak.fewB',{need:LIFT_MIN})+(few?' '+t('peak.fewNear',{name:pkName(few.id),n:few.need-few.n}):''));
+    if(cands.some(c=>c.why==='noest'))add('train',t('peak.noEstT'),t('peak.noEstB'));
+  }
+  const note=g.block?(g.cutEnd&&g.cutEnd>today()?t('peak.gateEnd',{date:pkDay(g.cutEnd)}):t('peak.gateAfter')):'';
+  return'<div class="pk-card pk-gate"><h3>'+esc(t(g.block?'peak.notNow':'peak.early'))+'</h3>'+out.join('')+(note?'<p class="sm muted pk-p">'+esc(note)+'</p>':'')+'</div>';
 }
 function peakLaterTap(d){const m=pkMeso();if(!m)return;peakLater(m,d);haptic('ok');toast(t('peak.rowLater',{date:pkDay(d)}),{kind:'ok'});render()}
 

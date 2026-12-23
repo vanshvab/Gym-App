@@ -126,7 +126,7 @@ const SCREEN_OF={
   'food-diary-full':'viewFood','food-fill':'search','food-fill-wheel':'search','food-fill-pack':'search',   // inside Add food since 22 Dec
   'sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
   /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
-  peakTestOn:'peakTest', peakTestHard:'peakTest',
+  peakPick:'peak', peakTestOn:'peakTest', peakTestHard:'peakTest',
   /* Priority muscles (Ivan, 22 Dec, variant 1): the same screen with three muscles ticked */
   planPrioOn:'planPrio', planAskDays:'planAsk',
   /* the check-in's end (Ivan, 22 Dec): the same route with done */
