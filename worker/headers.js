@@ -4,7 +4,8 @@
    under the policy fails the tests, not a phone.
 
    script-src keeps 'unsafe-inline': the interface is built on inline onclick
-   handlers. Everything else is the narrowest that works: the app talks only
+   handlers. The one script from another host is Cloudflare Web Analytics' beacon, which Cloudflare adds to the page
+   itself (Ivan, 23 Dec: visits are counted; privacy.html says so); it reports to /cdn-cgi/rum on our own domain. Everything else is the narrowest that works: the app talks only
    to its own server and Open Food Facts (world. and search., both theirs) —
    plus data:/blob: URLs, which reach no network (a Hevy preview the Worker
    hands over as a data URL is turned into a file that way), shows exercise photos from the pinned
@@ -21,7 +22,7 @@
    test/no-eval.test.js holds the app to that. */
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js/",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org https://i.ytimg.com",
   "font-src 'self'",
