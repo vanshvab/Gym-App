@@ -947,6 +947,21 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is(C.ST.oddOk[k],{ok:false,at:t1+1000},'the later answer did not win');
   });
 
+  t('a planned workout moved on one phone and skipped on another: the later decision stands, on every phone',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev(), e=(at,x)=>Object.assign({id:'c1',at,off:false,date:'2026-12-18',skip:false},x);
+    A.ST.sessions=[sess('a1','2026-11-01')]; A.ST.cal={c1:e(1000)}; A.save(); await A.syncNow(true);
+    await B.syncNow(true); is(B.ST.cal&&B.ST.cal.c1,e(1000),'the plan did not reach the other phone');
+    A.ST.cal={c1:e(2000,{date:'2026-12-20'})}; A.save();
+    B.ST.cal={c1:e(3000,{skip:true})}; B.save();
+    await A.syncNow(true); await B.syncNow(true); await A.syncNow(true);
+    is([A.ST.cal.c1,B.ST.cal.c1],[e(3000,{skip:true}),e(3000,{skip:true})],'the two phones disagree');
+    /* switched off; a phone gone back to an old copy pushes: it does not come back */
+    A.ST.cal={c1:e(4000,{off:true})}; A.save(); await A.syncNow(true); await B.syncNow(true);
+    B.ST.cal={}; B.ST.sessions=B.ST.sessions.concat([sess('b2','2026-11-03')]); B.save(); await B.syncNow(false);
+    const C=W.dev(); await C.syncNow(true);
+    is(C.ST.cal.c1,e(4000,{off:true}),'a stale phone brought the workout back');
+  });
+
   t('without a session there is no state to read or write',async()=>{
     const W=await world();
     const r=await worker.fetch(new Request('https://overhuman.app/api/state'),W.env);

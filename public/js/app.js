@@ -110,6 +110,10 @@ function viewFor(cur,ob){
     if(cur.screen==='recPat')return viewRecPatterns();
     if(cur.screen==='recHow')return viewRecImprove();
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
+    /* the training calendar (ui/screen-cal.js) */
+    if(cur.screen==='cal')return viewCal(cur.params);
+    if(cur.screen==='calItem')return viewCalItem(cur.params);
+    if(cur.screen==='calAdd')return viewCalAdd(cur.params);
     /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */
     if(cur.screen==='srun')return viewSrun();
     if(cur.screen==='breath')return viewBreath();

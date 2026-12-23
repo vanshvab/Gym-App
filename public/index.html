@@ -5537,6 +5537,32 @@ html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 html:has(.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
 html:has(.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
 html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
+/* the training calendar (ui/screen-cal.js) */
+.cal-week,.cal-its,.cal-tpls{display:flex;flex-direction:column;gap:var(--sp-2)}
+.cal-nav{margin:0}.cal-nav .iconbtn{width:var(--tap);height:var(--tap)}
+.cal-day{display:flex;align-items:center;gap:var(--sp-2);background:var(--tile);border-radius:var(--r);padding:var(--sp-2) var(--sp-3)}
+.cal-day.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.cal-day.rest{padding-block:4px}
+.cal-dd{flex:none;width:34px;text-align:center}.cal-dd small{display:block;font-size:12px;color:var(--fg-2)}.cal-dd b{font-size:18px;font-variant-numeric:tabular-nums}
+.cal-its{flex:1;min-width:0}.cal-rest{flex:1;font-size:14px;color:var(--fg-2)}
+.cal-it,.cal-tpl{display:flex;flex-direction:column;justify-content:center;gap:5px;width:100%;min-height:var(--tap);padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.cal-tpl{padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);background:var(--tile)}
+.cal-it small,.cal-tpl small{font-size:12px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cal-t{display:flex;align-items:center;gap:var(--sp-2);min-width:0}.cal-t b{flex:1;min-width:0;font-size:var(--fs-md);line-height:1.25;overflow-wrap:anywhere}
+.cal-ic{flex:none;display:grid;color:var(--sport,var(--acc))}
+.cal-plus{flex:none;display:grid;place-items:center;width:var(--tap);height:var(--tap);margin-right:-8px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--fg-2)}
+.cal-st{flex:none;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:7px;background:var(--ctl);color:var(--fg-2);font-size:12px;font-weight:600;white-space:nowrap}
+.cal-st.ok{color:var(--ok)}.cal-st.warn{color:var(--warn)}.cal-st.bad{color:var(--bad)}
+.cal-g{display:block;width:100%}
+.cal-sum,.cal-head,.cal-simple{display:flex;flex-direction:column;gap:var(--sp-3)}.cal-sum p,.cal-head p{margin:0}
+.cal-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}.cal-m{min-width:0}.cal-m>span:first-child{font-size:12px;color:var(--fg-2)}
+.cal-m b{display:flex;align-items:baseline;gap:6px;font-size:var(--fs-lg);font-variant-numeric:tabular-nums}.cal-m b i{font-style:normal;font-size:13px;font-weight:500;color:var(--fg-2)}
+.cal-tr{display:block;height:var(--meter-h);margin-top:6px;border-radius:2px;background:var(--meter-track);overflow:hidden}.cal-tr i{display:block;height:100%;background:var(--sport,var(--acc))}
+.cal-four{display:flex;justify-content:space-between;gap:var(--sp-2)}.cal-four b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.cal-four small{font-size:12px;color:var(--fg-2)}
+.cal-why{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:13px}
+.cal-zc{display:block;width:10px;height:32px;border-radius:3px;background:var(--sport,var(--acc))}.cal-ind{padding-left:34px}
+.cal-rep{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-4);background:var(--tile-2);color:var(--fg-2);font-size:13px;font-weight:600}
+.cal-durr{display:flex;align-items:center;gap:var(--sp-3)}.cal-durr>span:first-child{flex:1}.card .cal-durr .istep,.card .cal-durr .istep button{height:var(--tap)}
+.cal-wrap .k-label,.cal-wrap .k-sub{white-space:normal;overflow:visible}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -6363,6 +6389,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/avoid.js"></script>
 <script src="js/data/strings/body.js"></script>
 <script src="js/data/strings/breath.js"></script>
+<script src="js/data/strings/cal.js"></script>
 <script src="js/data/strings/cards.js"></script>
 <script src="js/data/strings/checkin.js"></script>
 <script src="js/data/strings/claude.js"></script>
@@ -6488,6 +6515,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/endur-records.js"></script>
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
+<script src="js/domain/calendar.js"></script>
 <script src="js/domain/workout-file.js"></script>
 <script src="js/domain/ble.js"></script>
 <script src="js/domain/ble-session.js"></script>
@@ -6666,6 +6694,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-health.js"></script>
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
+<script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>
 <script src="js/app.js"></script>
