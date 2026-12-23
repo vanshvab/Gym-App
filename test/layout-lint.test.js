@@ -678,14 +678,22 @@ async function main(part){
   await t('every screen in the lint opened without breaking',async()=>{
     const b=keys.filter(k=>k.split('|')[1]==='broken');if(b.length)throw new Error(b.join('; '));
   });
+  /* The body figure at the end of a page: with the page's own room it stands clear of the tab bar though the pictures
+     cut inside it reach under it; without that room it ends under the bar and is caught. */
   if(part!=='sheets')await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
     await pg.setViewportSize({width:375,height:667});
-    const go=low=>pg.evaluate(a=>{NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech');
-      const v=document.getElementById('view'), f=document.querySelector('.bmfig'), was=v.getAttribute('style');
-      if(a.low){v.innerHTML='';v.style.paddingBottom='0';v.appendChild(f)}
-      return new Promise(r=>setTimeout(()=>{const x=(0,eval)('('+a.fn+')')({hscroll:'x-none',layers:'x-none',only:['under-nav']});if(was==null)v.removeAttribute('style');else v.setAttribute('style',was);r(x.map(y=>y.s))},700))},{low,fn:LINT.toString()});
-    const fine=await go(false), low=await go(true);
-    if(fine.length||low.length!==1||!/bplmap$/.test(low[0]))throw new Error(JSON.stringify({fine,low}));
+    const at=low=>pg.evaluate(async a=>{
+      NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech');
+      const v=document.getElementById('view'), f=document.querySelector('.bmfig'), sp=document.createElement('div');
+      for(let i=0;i<100&&f.querySelector('.bplstill');i++)await new Promise(r=>setTimeout(r,100));
+      sp.style.height='800px';v.innerHTML='';v.append(sp,f);if(a.low)document.body.style.paddingBottom=document.querySelector('main').style.paddingBottom='0px';
+      window.scrollTo(0,1e6);const top=document.getElementById('tabbar').getBoundingClientRect().top, end=e=>e.getBoundingClientRect().bottom;
+      const out={ends:end(f)>top+1,cut:Math.max(...[...f.querySelectorAll('svg svg')].map(end))>top+1};
+      out.said=(0,eval)('('+a.fn+')')({hscroll:'x-none',layers:'x-none',only:['under-nav']}).map(x=>x.s);
+      document.body.style.paddingBottom=document.querySelector('main').style.paddingBottom='';return out},{low,fn:LINT.toString()});
+    const fine=await at(false), low=await at(true), all=JSON.stringify({fine,low});
+    if(fine.ends||!fine.cut||!low.ends)throw new Error('ASSUMPTION BROKEN: '+all);
+    if(fine.said.length||low.said.length!==1||!/bmfig|bplmap/.test(low.said[0]))throw new Error(all);
   });
   if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
   await P.close();
