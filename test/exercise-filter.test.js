@@ -278,25 +278,26 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
       });
       await reset(P);
     }
-    await t(lang+': a row shows the movement\'s muscle on the mannequin, from one shared drawing',async()=>{
+    await t(lang+': a row shows the movement\'s muscle on the mannequin, from one shared picture',async()=>{
       await reset(P);
       await P.screen("NAV=[{screen:'exList',params:{}}]",'.exqbtn');
       const r=await P.page.evaluate(()=>{
         const rows=[...document.querySelectorAll('.k-list .k-row')];
-        const lit=rows.filter(rw=>[...rw.querySelectorAll('.exthumb.mt use')].some(u=>u.getAttribute('fill')==='var(--pick)'));
-        /* A movement that names no muscle (a warm-up, a stretch, jumping jacks) shows its equipment instead: nothing to light. */
-        const art=rows.filter(rw=>rw.querySelector('.exthumb .exart:not(.mtfig)')).length;
-        const sprites=document.querySelectorAll('svg[id^="mtsprite-"]').length;
+        /* lit: pieces of the picture laid over the body — a tile of one layer is the body with nothing lit */
+        const lit=rows.filter(rw=>{const f=rw.querySelector('.exthumb.mt .bpl-t');return f&&f.style.backgroundPosition.split(',').length>1});
+        /* A movement that names no muscle (a warm-up, a stretch, jumping jacks) shows what it is instead, or the body unlit. */
+        const none=rows.filter(rw=>!rw.querySelector('.exthumb').getAttribute('aria-label')).length;
+        const from=[...new Set(rows.map(rw=>rw.querySelector('.exthumb .bpl-t')).filter(Boolean).map(f=>getComputedStyle(f).getPropertyValue('--bpl')))];
         const heavy=rows.filter(rw=>rw.querySelector('.exthumb').innerHTML.length>1500).length;
         const noMus=CAT.filter(e=>!(e.pri||[]).some(k=>MUS[k]))[0];
-        return {rows:rows.length,lit:lit.length,art,sprites,heavy,noMus:noMus?exPic(noMus,48):''};
+        return {rows:rows.length,lit:lit.length,none,from,heavy,noMus:noMus?exPic(noMus,48):''};
       });
       ok(r.rows>=40,'premise: a page of rows ('+r.rows+')');
-      
-      ok(r.lit>=r.rows-r.art-3,'rows without their muscle lit: '+(r.rows-r.lit-r.art)+' of '+r.rows+' ('+r.art+' name no muscle)');
-      is(r.sprites,1,'the figure is put on the page once');
+      is(r.lit,r.rows-r.none,'rows with their muscle lit');
+      ok(r.none<r.rows/2,'premise: most rows name a muscle ('+r.none+' of '+r.rows+' do not)');
+      is(r.from.length,1,'all from one picture: '+r.from);
       is(r.heavy,0,'a row carries the drawing itself instead of pointing at it');
-      if(r.noMus)ok(/exart/.test(r.noMus)&&!/mtsprite/.test(r.noMus),'a movement with no muscle shows its equipment');
+      if(r.noMus)ok(/exart/.test(r.noMus)&&!/bpl-t/.test(r.noMus),'a movement with no muscle shows its equipment');
     });
     await t(lang+': a thumbnail is a photo or the mannequin, never both at once',async()=>{
       /* Ivan, the logger, 7 Dec: the photo with a see-through violet mannequin

@@ -12,13 +12,8 @@
      part-   one ready tile per muscle group and per muscle, close up: the filter
    Where each piece lies is in data/body-figure.js, written with the pictures.
 
-   Today's drawing (ui/body.js, ui/muscle-icon.js) stands until the file has loaded, and for good when it cannot. */
-
-/* Where the figure stands: one entry per place, 0 puts the drawing back there and nowhere else. A caller that names
-   no place is `other`. */
-const BODY_PLACES={catalogue:1,workout:1,card:1,summary:1,feedback:1,session:1,week:1,stats:1,injuries:1,plan:1,swap:1,
-  order:1,filter:1,feed:1,camera:1,report:1,recap:1,other:1};
-const bodyPlaceOn=p=>!!BODY_PLACES[p&&hasOwn(BODY_PLACES,p)?p:'other'];
+   It is the only figure in the app (Ivan, 22 Dec: «Старого ніде не має бути. Все повинно заміститися новим»). Until a
+   picture has loaded its place holds a quiet one of the same size: an empty tile, or this figure's own silhouette. */
 
 /* ---------- the files ---------- */
 const BPL_VER=2, BPL_FILE={};      /* 'map-man-dark' → 1 loading, 2 here and decoded, 3 failed */
@@ -47,14 +42,14 @@ function bplLoad(n){
   const heavy=function(){light=BPL_CAN=false; im.src=bplUrl(n)};
   /* loaded is not yet decoded; a refused decode of a loaded webp (iOS, short of memory) still draws */
   im.onload=function(){if(im.decode)im.decode().then(here,function(){light?heavy():here()}); else here()};
-  im.onerror=function(){if(light){heavy(); BPL_BACK=n} else{BPL_FILE[n]=3; if(BPL_BACK===n)BPL_CAN=true; BPL_BACK=''}};   /* both failed: it was the line */
+  im.onerror=function(){if(light){heavy(); BPL_BACK=n} else{BPL_FILE[n]=3; if(BPL_BACK===n)BPL_CAN=true; BPL_BACK=''; bplMissed()}};   /* both failed: it was the line */
   /* A screen waits: what is being fetched ahead gives the line up, and if it is this very file, its end is waited for. */
   bplCan().then(function(){
     const u=bplUrl(n), go=function(){light=/avif$/.test(u); im.src=u};
     if(BPL_AHEAD&&BPL_AHEAD.u===u)BPL_AHEAD.end.then(go); else{if(BPL_AHEAD)BPL_AHEAD.stop.abort(); go()}
   });
 }
-/* The picture is here, or it is asked for and today's drawing stands meanwhile. */
+/* The picture is here, or it is asked for and its place waits. */
 function bplReady(kind,s){
   if(!domReady()||typeof Image!=='function')return false;
   if(kind.indexOf('+')>0)return kind.split('+').map(k=>bplReady(k,s)).every(Boolean);
@@ -62,12 +57,12 @@ function bplReady(kind,s){
   if(BPL_FILE[n]===2)return true;
   bplLoad(n); return false;
 }
-/* `now` stands until `kind` has loaded; then `then()` takes its place, in the same box. */
-function bplOr(kind,now,then,s){
+/* `wait` stands until `kind` has loaded; then `then()` takes its place, in the same box. */
+function bplOr(kind,wait,then,s){
   if(bplReady(kind,s))return then();
-  if(!domReady())return now;
+  if(!domReady())return wait;
   const k='bm'+(++BPL_N); BPL_WAIT[k]={kind:kind,then:then,s:s};
-  return'<span class="bplwait" data-bpl="'+k+'">'+now+'</span>';
+  return wait.replace(/^<\w+/,'$& data-bpl="'+k+'"');
 }
 function bplArrived(){
   let left=0;
@@ -79,6 +74,13 @@ function bplArrived(){
   if(!left)BPL_WAIT={};
   bplKeep();
 }
+/* A picture that cannot be had now: its place stops shimmering, and is asked for again on the next drawing and when
+   the phone is back online. */
+function bplMissed(){document.querySelectorAll('[data-bpl]').forEach(function(el){
+  const w=BPL_WAIT[el.dataset.bpl]; if(w&&w.kind.split('+').some(k=>BPL_FILE[k+'-'+bplSex(w.s)+'-'+bplTheme()]===3))el.classList.add('off')})}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',function(){
+  document.querySelectorAll('[data-bpl]').forEach(function(el){const w=BPL_WAIT[el.dataset.bpl]; if(w){el.classList.remove('off');bplReady(w.kind,w.s)}})});
+const bplStill=cls=>'<i class="bpl bplstill '+cls+'"></i>';   /* a tile that waits */
 
 /* The person's own figure is fetched before it is asked for: when the app has stood open for two seconds, one file
    after another, what the most screens show first, the other theme last. On a weak line a sheet takes seconds (Ivan,
@@ -86,7 +88,7 @@ function bplArrived(){
    it. The service worker keeps what is fetched here in a store of its own (sw.js). Only the files: they are decoded
    when a screen draws them. Not in the first run, and not on a slow line or for a phone that
    asks to save data (Safari tells neither). */
-const BPL_KINDS=['thumb','map','part','sore'];
+const BPL_KINDS=['thumb','map','part','sore','small','side'];
 let BPL_KEPT='', BPL_AHEAD=null;   /* what is being fetched ahead now: {u, stop, end} */
 async function bplKeep(){
   const sex=bplSex(), sw=navigator.serviceWorker, net=navigator.connection||{};
@@ -105,6 +107,8 @@ async function bplKeep(){
       finally{BPL_AHEAD=null; done()}
     }
   }
+  /* the pictures of an earlier number are nobody's any more */
+  try{const st=await caches.open('overhuman-pics'); for(const r of await st.keys())if(r.url.indexOf('-'+BPL_VER+'.')<0)await st.delete(r)}catch(e){}
 }
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){setTimeout(function(){bplKeep()},2000)});
 
@@ -194,9 +198,10 @@ function bplOutline(side){
     d+'"/></svg>';
 }
 /* The side pose, facing right (Ivan, 15 Dec): the same figure in profile, one picture, in the box of the other two. */
-function bplSide(){
-  const sex=bplSex(), b=BPL_SIDE[sex].b;
-  return'<svg class="bplmap" viewBox="322 44 380 944" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="'+bplUrl('side-'+sex+'-'+bplTheme())+'" '+bplBox([0,0].concat(b))+'/></svg>';
+function bplSide(cls){
+  const sex=bplSex(), S=BPL_SIDE[sex], svg=(c,h)=>'<svg class="bplmap '+cls+c+'" viewBox="322 44 380 944" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+h+'</svg>';
+  return bplOr('side',svg(' bplstill','<path transform="scale(.5)" d="'+S.d+'" class="bplsil"/>'),
+    ()=>svg('','<image href="'+bplUrl('side-'+sex+'-'+bplTheme())+'" '+bplBox([0,0].concat(S.b))+'/>'));
 }
-/* Muscles drawn with a neighbour's shape: a tap on it opens the neighbour, as on today's map. */
+/* Muscles drawn with a neighbour's shape: a tap on it opens the neighbour, as on the side it is drawn on. */
 const BODY_SHARED={sdelt:1,neckflex:1};

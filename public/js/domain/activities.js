@@ -155,10 +155,12 @@ function dailyLast(k){
 }
 /* Mean of a numeric field over the n days up to and including `to`. Days
    without it are left out, not counted as zero; fewer than three: null. */
+/* The day before, worked out once: the load asks for thirty of them for every workout of the history. */
+const PREV_DAY=new Map(), prevDay=d=>PREV_DAY.get(d)||(PREV_DAY.set(d,addDays(d,-1)),PREV_DAY.get(d));
 function dailyAvg(k,n,to,pick){
   const vals=[];
   pick=pick||(x=>x);
-  for(let i=0;i<n;i++){const d=dayRead(addDays(to,-i));if(!d||d[k]==null)continue;const v=pick(d[k]);if(v!=null&&isFinite(v))vals.push(+v)}
+  for(let i=0,at=addDays(to,0);i<n;i++,at=prevDay(at)){const d=dayRead(at);if(!d||d[k]==null)continue;const v=pick(d[k]);if(v!=null&&isFinite(v))vals.push(+v)}
   return vals.length>=3?Math.round(avg(vals)*10)/10:null;
 }
 

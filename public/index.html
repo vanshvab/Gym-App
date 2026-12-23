@@ -841,12 +841,11 @@ button.bpslot{font:inherit;padding:0}
 .bpslot svg{color:var(--fg-3)}
 /* The mannequin of a pose (bpMan, screen-bphoto.js), Ivan 15 Dec: the exercise thumbnails' two greys, mixed from the
    surface it stands on, nothing lit. Its height says how big; the width follows the figure. */
-.bpman{display:block;flex:0 0 auto;width:auto;--bm-sil:color-mix(in srgb,var(--fg) 14%,var(--tile-2));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--tile-2))}
+.bpman{display:block;flex:0 0 auto;width:auto}
 .bpslot .bpman{height:66%}
-.bpposetip .bpman{height:44px;--bm-sil:color-mix(in srgb,var(--fg) 14%,var(--bg));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--bg))}
+.bpposetip .bpman{height:44px}
 .bpframe{display:grid;pointer-events:none;color:rgba(255,255,255,.7)}
 .bpframe svg{width:100%;height:100%}
-.bpsil svg{height:100%;width:auto;color:rgba(255,255,255,.4)}
 .bpposetip{display:flex;gap:var(--sp-3);align-items:center;color:var(--fg-2)}
 .bpposetip svg{flex:0 0 auto}
 .bprulebox{background:var(--tile);border-radius:var(--r-sm);padding:0 var(--sp-4)}
@@ -897,7 +896,7 @@ button.bpslot{font:inherit;padding:0}
 .bpcam.mirror video,.bpcam.mirror .bpghost{transform:scaleX(-1)}
 .bpghost{width:100%;height:100%;object-fit:cover;opacity:.35;pointer-events:none}
 .bpfig{display:flex;align-items:center;justify-content:center;pointer-events:none;padding:6% 0}
-.bpfig svg{height:100%;width:auto;--bm-sil:rgba(255,255,255,.22);--bm-base:transparent;--bm-hi:transparent}
+.bpfig svg{height:100%;width:auto}
 /* Where the head and the feet go, and the middle: the same three lines each time. */
 .bpguide{pointer-events:none;background:
   linear-gradient(to bottom,transparent calc(6% - 1px),rgba(255,255,255,.45) calc(6% - 1px),rgba(255,255,255,.45) 6%,transparent 6%),
@@ -3460,14 +3459,6 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .exthumb i.exart{display:grid;place-items:center;width:92%;height:92%;background:none;-webkit-mask:none;mask:none}
 .exthumb i.exart svg{display:block;width:100%;height:auto}
 #eqsprite,.spritebox{display:block;width:0;height:0;overflow:hidden}
-/* The mannequin in a row (exPic → musThumb): the figure fills the tile. */
-.exthumb.mt{--mt-sec:color-mix(in srgb,var(--pick) 38%,var(--bm-base))}
-.exthumb i.mtfig{width:100%;height:100%}
-.exthumb.mt svg{display:block;width:100%;height:100%}
-/* A half of the body ends where it is cut: it fades there instead of running
-   into the tile's edge. */
-.exthumb.mt svg.up{-webkit-mask-image:linear-gradient(#000 80%,transparent 98%);mask-image:linear-gradient(#000 80%,transparent 98%)}
-.exthumb.mt svg.lo{-webkit-mask-image:linear-gradient(to top,#000 84%,transparent 99%);mask-image:linear-gradient(to top,#000 84%,transparent 99%)}
 /* The sculpted figure (ui/body-figure.js). Its pictures are per figure and theme; a tile lays pieces of one of them. */
 .bpl{display:block;width:100%;height:100%;background-repeat:no-repeat}
 .bpl-t{--bpl:var(--bpl-tm)}.bpl-t.woman{--bpl:var(--bpl-tw)}.bpl-p{--bpl:var(--bpl-pm)}.bpl-p.woman{--bpl:var(--bpl-pw)}
@@ -3475,11 +3466,12 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bpl-tm:url(/img/body/thumb-man-light-2.webp);--bpl-tw:url(/img/body/thumb-woman-light-2.webp);--bpl-pm:url(/img/body/part-man-light-2.webp);--bpl-pw:url(/img/body/part-woman-light-2.webp);}}
 :root[data-theme="light"]{--bpl-tm:url(/img/body/thumb-man-light-2.webp);--bpl-tw:url(/img/body/thumb-woman-light-2.webp);--bpl-pm:url(/img/body/part-man-light-2.webp);--bpl-pw:url(/img/body/part-woman-light-2.webp);}
 .exthumb i.bpl-t{width:100%;height:100%;background-color:transparent}
-.bplwait{display:contents}
-/* the figure while its pictures load: its silhouette in its place */
 .bplsil{fill:color-mix(in srgb,var(--fg) 13%,transparent)}
+/* waiting for its picture: the kit's shimmer in a tile, a breath in a silhouette; still once there is none to be had */
+i.bplstill,.exthumb i.bplstill{border-radius:var(--r-sm);background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--fg) 9%,transparent) 50%,transparent 100%) 0/200% 100%;animation:k-shim 1.3s ease-in-out infinite}
 svg.bplstill .bplsil{animation:k-breathe 1.8s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){svg.bplstill .bplsil{animation:none}}
+i.bplstill.off,.exthumb i.bplstill.off,.bplstill.off .bplsil{animation:none}i.bplstill.off,.exthumb i.bplstill.off{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){i.bplstill,.exthumb i.bplstill,svg.bplstill .bplsil{animation:none}i.bplstill,.exthumb i.bplstill{background:color-mix(in srgb,var(--fg) 5%,transparent)}}
 .fltfig .bpl-p{width:auto;height:100%;aspect-ratio:1;border-radius:var(--r-sm)}
 .bplover{fill:none;stroke:var(--bad);stroke-width:5;stroke-opacity:.85;stroke-linejoin:round;pointer-events:none}
 .bplhit{fill:transparent}
@@ -5569,6 +5561,20 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-rep{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-4);background:var(--tile-2);color:var(--fg-2);font-size:13px;font-weight:600}
 .cal-durr{display:flex;align-items:center;gap:var(--sp-3)}.cal-durr>span:first-child{flex:1}.card .cal-durr .istep,.card .cal-durr .istep button{height:var(--tap)}
 .cal-wrap .k-label,.cal-wrap .k-sub{white-space:normal;overflow:visible}
+/* Form and Fitness (ui/screen-form.js) */
+.fm-card{display:flex;flex-direction:column;gap:var(--sp-3)}.fm-card p{margin:0}.fm-card .fm-head:has(.k-info)+p{margin-top:var(--sp-2)}
+.fm-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:14px;color:var(--fg-2)}
+.fm-ch{display:block;width:100%;touch-action:pan-y}.fm-ch text{font-size:11px;fill:var(--fg-2);font-family:inherit;font-variant-numeric:tabular-nums}.fm-ch .hi{fill:var(--fg);font-weight:600}
+.fm-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--fg-2)}.fm-lg span{display:inline-flex;align-items:center;gap:6px}
+.fm-lg i{width:12px;height:12px;border-radius:3px;box-sizing:border-box}.fm-lg .fit{width:16px;height:3px;background:var(--sport,var(--acc))}.fm-lg .fat{width:16px;height:2px;background:var(--fg-3)}
+.fm-lg .pl{width:16px;height:0;border-top:2px dashed var(--fg-3);border-radius:0}.fm-lg .dn,.fm-week .dn{background:var(--sport,var(--acc))}.fm-lg .ou,.fm-week .ou{border:1.5px dashed var(--fg-3)}
+.fm-three{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}.fm-three b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.fm-three small{font-size:12px;color:var(--fg-2)}
+.fm-soon{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:var(--sp-3);font-size:14px;color:var(--fg-2)}.fm-soon.ok{color:var(--fg)}
+.fm-soon i{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--ctl);color:var(--ok)}.fm-soon small{font-size:12px;color:var(--fg-2)}
+.fm-after{margin-top:var(--sp-2)}.fm-stack{display:flex;flex-direction:column;gap:var(--sp-2)}.fm-strip{margin-bottom:var(--sp-2)}
+.fm-day{flex:1;font-size:13px;color:var(--fg-2)}
+.fm-week{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--sp-1);text-align:center}.fm-week b{display:block;font-size:13px;font-variant-numeric:tabular-nums}.fm-week small{font-size:12px;color:var(--fg-2)}.fm-week .now small{color:var(--fg);font-weight:700}
+.fm-bar{position:relative;display:block;height:78px;margin-bottom:6px}.fm-bar i{position:absolute;left:50%;bottom:0;width:26px;margin-left:-13px;border-radius:6px;box-sizing:border-box}.fm-bar .no{height:3px;width:16px;margin-left:-8px;border-radius:1.5px;background:var(--ctl)}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -5662,7 +5668,7 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-body .fs-fig{position:absolute;right:-14px;top:14px;height:136%;width:auto}
 .fs-body::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,color-mix(in srgb,var(--tile) 84%,transparent) 54%,var(--tile) 70%)}
 .fs-card:has(.fs-pair) .fs-body{top:44px}
-.fs-body .fs-pair .fs-fig{height:100%;top:20px;right:-30px}.fs-body .fs-pair>.fs-fig:first-child,.fs-body .fs-pair>.bplwait:first-child>.fs-fig{right:50px}
+.fs-body .fs-pair .fs-fig{height:100%;top:20px;right:-30px}.fs-body .fs-pair>.fs-fig:first-child{right:50px}
 .fs-days{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .fs-days small{font-size:14px;line-height:1.25;color:var(--fg);padding-left:2px}
 .fs-pm{display:flex;align-items:center;gap:8px}
@@ -5743,7 +5749,7 @@ html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hi
 .fs-mini::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(180deg,transparent,var(--bg))}
 .fs-mini>div{position:relative;z-index:1;max-width:52%}.fs-mini p{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--fg-2)}
 .fs-mini>span:has(.fs-pair){left:53%;right:-12px;height:auto}.fs-mini .fs-pair{width:100%;height:auto}
-.fs-mini .fs-pair .fs-fig{flex:none;width:62%;height:auto}.fs-mini .fs-pair>*+.fs-fig,.fs-mini .fs-pair>*+.bplwait>.fs-fig{margin-left:-24%}
+.fs-mini .fs-pair .fs-fig{flex:none;width:62%;height:auto}.fs-mini .fs-pair>*+.fs-fig{margin-left:-24%}
 .fs-h2{margin:0;font-size:20px;font-weight:700;line-height:1.2}
 .fs-tune{gap:10px}.fs-tune .fs-mini{min-height:clamp(150px,calc(var(--fh) - 616px),250px)}
 .fs-tune .fs-sw{--art:44px;border-radius:20px}.fs-tune .fs-minis i{height:62%}.fs-tune .fs-minis i:first-child{height:90%}.fs-tune .fs-sw>button:first-child{gap:6px;padding:12px 14px;border-radius:20px}.fs-tune .fs-sw small{font-size:14px;line-height:1.35}
@@ -6439,6 +6445,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/food-an.js"></script>
+<script src="js/data/strings/form.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
@@ -6463,8 +6470,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/recap.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
-<script src="js/data/strings/sleep-fix.js"></script>
 <script src="js/data/strings/signin.js"></script>
+<script src="js/data/strings/sleep-fix.js"></script>
 <script src="js/data/strings/smode.js"></script>
 <script src="js/data/strings/start.js"></script>
 <script src="js/data/strings/stats.js"></script>
@@ -6637,8 +6644,6 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/body-male.js"></script>
 <script src="js/data/body-female.js"></script>
 <script src="js/ui/charts.js"></script>
-<script src="js/data/body-plate.js"></script>
-<script src="js/ui/body-plate.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/card-edit.js"></script>
@@ -6730,6 +6735,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-cal.js"></script>
+<script src="js/ui/screen-form.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>
 <script src="js/app.js"></script>

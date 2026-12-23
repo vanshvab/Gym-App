@@ -54,6 +54,12 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - A template workout is stored as `stw:'tpl:<key>'` without a name, so its name follows the language (`calTplName`).
 - The week on screen lives in the route's params, the sport in `cal.scope`. Flows: `test/cal-screen.test.js`.
 
+## 23 Dec: Form and Fitness, and the plan on a sport's page (`ui/screen-form.js`, route `form`)
+- bike.md build order 1 and the home of PR 6. Bike, Run and Swim show today's plan, the next one, the Form and Fitness tiles and the week's load by day;
+  Analytics shows the same tiles, for everything together in Overall. Under 42 days: the week's load, and the date Fitness comes.
+- The taper sentence of the mockup (half the volume in the last two weeks) is left out: the screen cannot know that the plan has a taper.
+- `nd.soonSport` now promises only zones and thresholds, records and gear; the "soon" card of Analytics stays only where there is no load to show.
+
 ## Open
 - F23 / F8 strategy tile (`ui/screen-strategy.js`, nutrition zone): still the ring and the plain mean 43.
 - Expenditure window `lastCycleLen` (`core/private.js`) still the last single cycle (39).
