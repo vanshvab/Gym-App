@@ -1934,6 +1934,7 @@ function pickFood(i){const x=fpickGet(i);if(x)openPortion(x)}
    things is four taps, not four trips through the food's page. */
 function quickFood(i){
   const x=fpickGet(i); if(!x)return;
+  if(rcpPicking()){rcpPicked(x);return}
   const g=lastPortion(x);
   if(rcPicking()){rcPut(x,g);return}
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
@@ -2020,6 +2021,7 @@ const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базов
    a sticky footer that on an iPhone floated mid-screen on a grey slab. */
 let PFST=null;
 function openPortion(f){
+  if(rcpPicking()){rcpPicked(f);return}   // chosen for a recipe's ingredient (ui/screen-recipes.js)
   f=dishNutOf(fixApply(f));   // a dish saved before its parts' nutrients were kept
   PF=f;
   /* What others agreed on for this product, if it is not known yet: the page
@@ -2969,6 +2971,7 @@ let SCANMODE='barcode';
    and by switching to Barcode. */
 let LABEL_CODE=null;
 function scanSheet(mode,opt){
+  rcpPickOver();
   SCANMODE=mode==='label'?'label':'barcode';
   LABEL_CODE=opt&&opt.code&&SCANMODE==='label'?String(opt.code):null;
   sheet('<h3>Сканер</h3><div class="cam" id="cam" data-mode="'+SCANMODE+'">'+

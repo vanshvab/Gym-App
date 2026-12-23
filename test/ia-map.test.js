@@ -95,8 +95,8 @@ const SCREEN_OF={
      gives the mode), the cycle drawn on Health and More, and the beta's own screens */
   'nd-sport-gym':'viewTrain','nd-sport-bike':'viewTrain','nd-sport-run':'viewTrain','nd-sport-swim':'viewTrain','nd-sport-other':'viewTrain',
   'nd-food-strategy':'viewFood','nd-food-recipes':'viewFood',
-  'nd-recipe':'rcp','nd-recipe-two':'rcp','nd-recipes-meal':'viewFood','nd-recipes-none':'viewFood','nd-recipes-reset':'viewFood',
-  'sheet:recipe meal':'viewFood','sheet:recipe level':'viewFood','sheet:recipe labels':'rcp',
+  'nd-recipe':'rcp','nd-recipe-two':'rcp','nd-recipe-own':'rcp','nd-recipes-meal':'viewFood','nd-recipes-none':'viewFood','nd-recipes-reset':'viewFood',
+  'sheet:recipe meal':'viewFood','sheet:recipe level':'viewFood','sheet:recipe labels':'rcp','sheet:recipe swap':'rcp',
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
   'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio',

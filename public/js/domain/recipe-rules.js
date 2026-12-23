@@ -22,29 +22,33 @@ const RECIPE_TAGS=['hp','lc','lf','ns','hf'];
 const recipeById=id=>RECIPES.find(function(r){return r.id===id})||null;
 const recipeIsMeal=r=>r.meal==='breakfast'||r.meal==='lunch'||r.meal==='dinner';
 const recipeMin=r=>r.prep+r.cook;
-/* One portion: grams, energy, macros, fibre, free sugars, and the shares of the energy (sp, sc, sf, sfree). */
+/* One portion: grams, energy, macros, fibre, free sugars, and the shares of the energy (sp, sc, sf, sfree). An item is
+   [food id, grams], or [food id, grams, the person's own food in its place] (recipeNow). A figure the own food does
+   not give leaves everything worked out from it null, never a smaller number. */
 function recipeMacros(r){
-  const m=baseTotals(r.items.map(function(x){return{base:x[0],g:x[1]}}));
-  const e=m.p*4+m.c*4+m.f*9;
-  return Object.assign(m,{sp:m.p*4/e,sc:m.c*4/e,sf:m.f*9/e,sfree:m.free*4/e,dens:m.kcal/m.g*100,fib100:m.fiber/m.kcal*100});
+  const m=baseTotals(r.items.map(function(x){return{base:x[0],food:x[2],g:x[1]}}));
+  const e=m.p==null||m.c==null||m.f==null?0:m.p*4+m.c*4+m.f*9;
+  const of=function(v,k,all){return v==null||!(all>0)?null:v*k/all};
+  return Object.assign(m,{sp:of(m.p,4,e),sc:of(m.c,4,e),sf:of(m.f,9,e),sfree:of(m.free,4,e),dens:of(m.kcal,100,m.g),fib100:of(m.fiber,100,m.kcal)});
 }
+const recipeMin0=(v,lim)=>v!=null&&v>=lim, recipeMax0=(v,lim)=>v!=null&&v<=lim;   // an unknown figure passes nothing
 /* The foods in it that are sold with or without sugar added: what they hold depends on the product bought. */
-const recipeSugarUnsure=r=>r.items.map(function(x){return x[0]}).filter(function(b){return RECIPE_SUGAR_UNSURE.indexOf(b)>=0});
+const recipeSugarUnsure=r=>r.items.map(function(x){return x[2]?x[2].base:x[0]}).filter(function(b){return RECIPE_SUGAR_UNSURE.indexOf(b)>=0});
 /* The labels that are true of it, in RECIPE_TAGS order. */
 function recipeTags(r){
   const m=recipeMacros(r), L=RECIPE_LABEL;
-  const is={hp:m.sp>=L.hp,lc:m.sc<=L.lc,lf:m.sf<=L.lf,hf:m.fib100>=L.hf,
-    ns:!m.freeSugar&&!recipeSugarUnsure(r).length};
+  const is={hp:recipeMin0(m.sp,L.hp),lc:recipeMax0(m.sc,L.lc),lf:recipeMax0(m.sf,L.lf),hf:recipeMin0(m.fib100,L.hf),
+    ns:m.free===0&&!m.freeSugar&&!recipeSugarUnsure(r).length};
   return RECIPE_TAGS.filter(function(k){return is[k]});
 }
-/* The gates of its level it does not pass; an honest catalogue gives [] for every recipe. */
+/* The gates of its level it does not pass, or that nobody can tell; an honest catalogue gives [] for every recipe. */
 function recipeFails(r){
   const m=recipeMacros(r), G=RECIPE_GATE[r.level], out=[];
-  if(m.sp<G.p)out.push('protein share');
-  if(m.p<(recipeIsMeal(r)?G.meal:G.snack))out.push('protein grams');
-  if(G.f!=null&&m.sf>G.f)out.push('fat share');
-  if(m.sfree>G.free)out.push('free sugars');
-  if(G.dens!=null&&m.dens>G.dens)out.push('energy density');
+  if(!recipeMin0(m.sp,G.p))out.push('protein share');
+  if(!recipeMin0(m.p,recipeIsMeal(r)?G.meal:G.snack))out.push('protein grams');
+  if(G.f!=null&&!recipeMax0(m.sf,G.f))out.push('fat share');
+  if(!recipeMax0(m.sfree,G.free))out.push('free sugars');
+  if(G.dens!=null&&!recipeMax0(m.dens,G.dens))out.push('energy density');
   return out;
 }
 /* easy | medium | hard, read off the time, the foods with energy and what the cooking takes: two things on the heat,
@@ -70,6 +74,63 @@ function recipeFavSet(id,on){
   if(!isRec(ST.food.rfav))ST.food.rfav={};
   ST.food.rfav[id]=on?1:0;
   save();
+}
+/* ---------- a product of one's own in place of an ingredient ----------
+   ST.food.rswap {"recipe id/food id": {at, f}}: f is the food as the recents keep one (foodCore), null once the
+   recipe's own product is back, which is a value, so it travels. Each key is one decision (['food','rswap','*'] in
+   SYNC_DECISIONS). The catalogue never changes, and the grams stay the recipe's. */
+const recipeSwapKey=(id,base)=>id+'/'+base;
+/* What can stand in a recipe: a named food whose energy is known. A macro may be unknown (null). */
+const recipeFoodOk=f=>isRec(f)&&!!String(f.name||'').trim()&&isRec(f.per)&&macroKnown(f.per.kcal)&&+f.per.kcal>=0;
+/* The food chosen, as it is now: a base row and a product the person has corrected since are read where they live. */
+function recipeSwap(id,base){
+  const x=ST.food&&isRec(ST.food.rswap)?ST.food.rswap[recipeSwapKey(id,base)]:null, f=x&&x.f;
+  if(!recipeFoodOk(f))return null;
+  const b=f.base&&!f.code?baseById(f.base):null; if(b)return b;
+  const k=foodKey(f);
+  return(ST.food.custom||[]).find(function(y){return foodKey(y)===k&&recipeFoodOk(y)})||f;
+}
+/* f null, or the recipe's own food: back to the recipe. */
+function recipeSwapSet(id,base,f){
+  const r=recipeById(id);
+  if(!r||!r.items.some(function(x){return x[0]===base})||f&&!recipeFoodOk(f))return false;
+  if(!isRec(ST.food.rswap))ST.food.rswap={};
+  ST.food.rswap[recipeSwapKey(id,base)]={at:stampAt(),f:f&&!(f.base===base&&!f.code)?foodCore(f):null};
+  save();
+  return true;
+}
+/* The recipe with the person's products in it: the same record, for every function above. */
+function recipeNow(r){
+  if(!r.items.some(function(x){return recipeSwap(r.id,x[0])}))return r;
+  return Object.assign({},r,{items:r.items.map(function(x){const f=recipeSwap(r.id,x[0]);return f?[x[0],x[1],f]:x})});
+}
+/* Where state arrives (normalizeFood): what is no decision goes, a food nobody can count becomes "the recipe's own". */
+function recipeSwapTidy(f){
+  if(f.rswap===undefined)return;
+  if(!isRec(f.rswap)){f.rswap={};return}
+  Object.keys(f.rswap).forEach(function(k){
+    const x=f.rswap[k];
+    if(!isRec(x)||typeof x.at!=='number'||!isFinite(x.at))delete f.rswap[k];
+    else if(x.f!==null&&!recipeFoodOk(x.f))x.f=null;
+  });
+}
+/* Up to three recent foods that could stand in for an ingredient: the same kind of food by its name (yogurt for
+   yogurt), then the same group where one is as good as another (a berry for a berry). `last` is the last diary day. */
+const RECIPE_LIKE=['fruit','veg','meat','legume'];
+function recipeRecent(id,base){
+  const none='fork-and-knife', b=baseById(base), cur=recipeSwap(id,base), kind=foodPicKind(b);
+  const group=function(x){const g=x&&BASIC_GROUPS.find(function(y){return y.is&&y.is(x)});return g&&RECIPE_LIKE.indexOf(g.k)>=0?g.k:null}, G=group(b);
+  const like=[], near=[];
+  (ST.food.recent||[]).forEach(function(x){
+    if(!recipeFoodOk(x)||foodNameless(x)||isDish(x)||foodKey(x)==='b:'+base||cur&&foodKey(x)===foodKey(cur))return;
+    if(kind!==none&&foodPicKind(x)===kind)like.push(x);
+    else if(G&&x.base&&!x.code&&group(baseById(x.base))===G)near.push(x);
+  });
+  return like.concat(near).slice(0,3).map(function(x){
+    /* An entry keeps a base food's name in the language of that day, not its id. */
+    const b=x.base&&!x.code?baseById(x.base):null, ks=[foodKey(x)].concat(b?[foodKey({name:b.name}),foodKey({name:b.en})]:[]);
+    return{food:x,last:(ST.food.log||[]).reduce(function(a,e){return e&&e.date>a&&ks.indexOf(foodKey(e))>=0?e.date:a},'')};
+  });
 }
 /* The recipes a choice leaves: {meal, level, tags, fav}; an empty part asks for nothing. */
 function recipeFind(q){

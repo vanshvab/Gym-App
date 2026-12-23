@@ -345,6 +345,7 @@ const ND_SCREENS=[
   /* a recipe of the catalogue (ui/screen-recipes.js), for one and for two; the catalogue with one meal chosen, then nothing found */
   ['nd-recipe',        nd("NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
   ['nd-recipe-two',    nd("NAV=[{screen:'rcp',params:{id:'chili',n:2}}]")],
+  ['nd-recipe-own',    nd("ST.food.rswap={'yogurt-berries/gy-0':{at:1,f:foodCore(baseById('yog-lf'))}};NAV=[{screen:'rcp',params:{id:'yogurt-berries',n:1}}]")],
   ['nd-recipes-meal',  nd(ndMode('food.scope','recipes')+ndMode('rcp.meal','dinner')+ndMode('rcp.level','balanced')+"NAV=[];TAB='food'")],
   ['nd-recipes-none',  nd(ndMode('food.scope','recipes')+ndMode('rcp.meal','')+ndMode('rcp.level','')+"viewSet('rcp.fav',1);NAV=[];TAB='food'")],
   ['nd-recipes-reset', nd("viewSet('rcp.fav',0);NAV=[];TAB='food'")],
