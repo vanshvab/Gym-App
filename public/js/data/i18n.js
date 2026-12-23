@@ -1637,8 +1637,6 @@ Object.assign(DICT,{
   "Задати вручну": "Set by hand",
   "Порахувати": "Calculate",
   "Тема, мова, одиниці": "Theme, language, units",
-  "Обрати ціль": "Choose a goal",
-  "Змінити ціль": "Change goal",
   "Перші цілі зʼявляться самі, щойно буде все це:": "The first targets appear on their own once all of this is in:",
   "Днів із записаною їжею за 2 тижні": "Days with food logged in 2 weeks",
   "Зважувань у перший тиждень": "Weigh-ins in the first week",
