@@ -102,6 +102,8 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
   });
   await t('the cycle never appears: with it on, the year, its screens and its poster are the same to the letter',async()=>{
     const all=()=>ev(()=>{const r=recapYear('2026');return JSON.stringify(r)+r.screens.filter(k=>k!=='yend').map(k=>JSON.stringify(RECAP_SCREENS[k](r)).replace(/bm\d+|dzh\d+/g,'')).join('')+JSON.stringify(recapYPoster(r,['wt','sleep','food'],'post'))});
+    /* asked for here and drawn as it stands: a figure whose file comes between the two readings is no word of the cycle */
+    await all();await ev(async()=>{while(Object.keys(BPL_FILE).some(k=>BPL_FILE[k]===1))await new Promise(r=>setTimeout(r,50))});
     const a=await all();
     await with_("ST.cycle={has:{v:true,at:1},periods:[{id:'p1',from:'2026-12-03',to:'2026-12-07'}],days:[{id:'d1',date:'2026-12-04',flow:2}]}",async()=>is(await all()===a,true,'something moved'));
     const src=['domain/recap-year.js','ui/screen-recap-year.js'].map(f=>require('fs').readFileSync(require('path').join(__dirname,'..','public','js',f),'utf8')).join('').replace(/\/\*[\s\S]*?\*\//g,'');
