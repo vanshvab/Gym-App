@@ -63,7 +63,8 @@ function exBar(name,share,val,own){
 function exPlace(id){viewSet('explored.place',id);EXP_M=null;render()}
 function exSportSet(s){viewSet('explored.sport',s);render()}
 function exDrop(){
-  trackSize().then(z=>confirmSheet(t('explored.dropQ',{n:z.n}),t('explored.dropT',{mb:fmtNum(Math.max(.1,Math.round(z.bytes/1e5)/10))}),t('explored.dropY'),function(){trackWipe().then(function(){EXP_M=null;toast(t('explored.dropped'),{kind:'ok'});renderBg()})}));
+  const K=EXP_M.K, n=Object.keys(K.ids).length;
+  confirmSheet(t('explored.dropQ',{n:n}),t('explored.dropT',{mb:fmtNum(Math.max(.1,Math.round((K.bytes||0)/1e5)/10))}),t('explored.dropY'),function(){trackWipe().then(function(){EXP_M=null;toast(t('explored.dropped'),{kind:'ok'});renderBg()})});
 }
 function exHow(){
   const p=(k,o)=>'<p>'+esc(t(k,o))+'</p>';

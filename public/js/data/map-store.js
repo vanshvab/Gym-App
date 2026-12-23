@@ -149,8 +149,6 @@ const trackKey=id=>'trk/'+(photoOwner()?'@'+photoOwner()+'/':'')+id;
 const trackPut=row=>mapKvPut(trackKey(row.id),row);
 const trackDel=id=>mapKvDel(trackKey(id));
 async function trackIds(){const o=photoOwner(),pre=trackKey('');if(o)await trackMove('',o);return(await mapKeys()).map(String).filter(k=>k.indexOf(pre)===0&&(pre!=='trk/'||k[4]!=='@')).map(k=>k.slice(pre.length))}
-/* How much is kept: {n, bytes}, a number of a track being two bytes, about what the phone's store takes. */
-async function trackSize(){let n=0,b=0;for(const id of await trackIds()){const r=await mapKv(trackKey(id));if(r){n++;b+=r.p.length*2}}return{n:n,bytes:b}}
 /* Tracks go the way of the photos: nobody's join the first account signed into, a deleted account's stay on the phone as
    nobody's, where they are seen and can be deleted. */
 async function trackMove(from,to){
@@ -175,7 +173,7 @@ async function exploredCount(P,v){
   let K=await mapKv(key), n=0;
   if(!K||K.v!==v||K.n!==P.n||Object.keys(K.ids).some(id=>!here[id])){K=exploreNew(P,v);n=1}       // another file, or a track was removed: from the start
   for(const id of ids)if(K.ids[id]===undefined){
-    const r=await mapKv(trackKey(id)); if(r)exploreAdd(K,P,r,routeUnpack({p:r.p},'',true)||[]);
+    const r=await mapKv(trackKey(id)); if(r){exploreAdd(K,P,r,routeUnpack({p:r.p},'',true)||[]);K.bytes=(K.bytes||0)+r.p.length*2}      // a number of a track is about two bytes in the store
     if(++n%8===0)await new Promise(ok=>setTimeout(ok));        // the screen stays alive meanwhile
   }
   if(n)await mapKvPut(key,K).catch(()=>{});

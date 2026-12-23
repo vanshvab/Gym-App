@@ -25,6 +25,8 @@ function mapSlot(o){
   return'<div class="ohm'+(o.cls?' '+o.cls:'')+'" data-ohm role="group" aria-label="'+uiAttr(o.label)+'"><div class="ohm-in" id="ohmap"></div>'+(o.over||'')+
     '<button type="button" class="ohm-by" translate="no" onclick="go(\'mapBy\')"><span>'+MAP_CREDIT+'</span></button></div>';
 }
+/* The map's place on the screen that is open, not on the one still sliding away, which has lost its ids (ui/transition.js). */
+const mapHere=()=>{const p=document.getElementById('ohmap');return p&&p.closest('[data-ohm]')};
 function mapWant(o){MAPWANT=o}
 const mapDark=()=>{const c=getComputedStyle(document.documentElement).colorScheme,a=document.documentElement.getAttribute('data-theme');
   return a?a==='dark':!/light/.test(c)||matchMedia('(prefers-color-scheme: dark)').matches};
@@ -173,9 +175,9 @@ function mapPlain(slot){
 }
 /* After every draw of the app (app.js). */
 function mapAfterRender(){
-  const slot=document.querySelector('[data-ohm]');
+  const slot=mapHere();
   clearTimeout(MAPOFF);
-  if(!slot){if(MAPV)MAPOFF=setTimeout(function(){if(MAPV&&!document.querySelector('[data-ohm]')){MAPV.map.remove();MAPV=null}},MAP_REST);return}
+  if(!slot){if(MAPV)MAPOFF=setTimeout(function(){if(MAPV&&!mapHere()){MAPV.map.remove();MAPV=null}},MAP_REST);return}
   mapShow(slot);
 }
 async function mapShow(slot){
@@ -191,7 +193,7 @@ async function mapShow(slot){
   let G=null,ix=null;
   try{const r=await Promise.all([mapLib(),mapIndex().catch(()=>null)]);G=r[0];ix=r[1]}catch(e){}
   mapShow.busy=false;
-  const now=document.querySelector('[data-ohm]'); if(!now)return;
+  const now=mapHere(); if(!now)return;
   if(!G){MAPDEAD='net';mapPlain(now);return}
   MAPDEAD=ix?'':'net';
   const el=document.createElement('div'); el.className='ohm-el'; now.querySelector('#ohmap').replaceChildren(el);
@@ -216,7 +218,7 @@ async function mapShow(slot){
 const mapFace=()=>{const w=MAPWANT||{};return(w.sport||'')+(w.fog?'/fog'+w.fog.v+(w.fog.open>1?'h':''):'')};
 function mapUpdate(){
   const v=MAPV,w=MAPWANT; if(!v||!w)return;
-  const slot=document.querySelector('[data-ohm]'), dark=mapDark();
+  const slot=mapHere(), dark=mapDark();
   if(slot&&MAPDEAD!=='net')mapSay(slot,'');
   if(dark!==v.dark||mapFace()!==v.sport){v.dark=dark;v.sport=mapFace();v.map.setStyle(mapFull(dark),{diff:false})}
   else{

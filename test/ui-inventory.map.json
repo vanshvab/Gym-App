@@ -21037,5 +21037,152 @@
   "screen": "routes",
   "block": "routes order",
   "view": "як є"
+ },
+ "my map city|button|All": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Delete the tracks": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Hike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|How this is counted": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Open the map full screen": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map full|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "exploredMap",
+  "block": "exploredMap",
+  "view": "як є"
+ },
+ "my map full|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "exploredMap",
+  "block": "exploredMap",
+  "view": "як є"
+ },
+ "my map hills|button|All": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Delete the tracks": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Hike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|How this is counted": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Open the map full screen": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "sheet:my map counted|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "my map counted",
+  "view": "як є"
+ },
+ "sheet:my map delete|button|Cancel": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "my map delete",
+  "view": "як є"
+ },
+ "sheet:my map delete|button|Delete": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "my map delete",
+  "view": "як є"
  }
 }
