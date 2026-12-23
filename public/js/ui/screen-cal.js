@@ -3,6 +3,10 @@
    Every number and state comes from domain/calendar.js; nothing is worked out here. Spec: docs/redesign/calendar.md 5. */
 
 const CAL_SCOPES=()=>['all'].concat(smoShown().filter(k=>CAL_SPORTS.indexOf(k)>=0));
+/* The words of a state, of a simple workout's kind and of a step. */
+const CAL_ST={done:'cal.done',partial:'cal.partial',more:'cal.more',planned:'cal.planned',today:'cal.today',missed:'cal.missed',skipped:'cal.skipped',ask:'cal.ask',forecast:'cal.forecast'};
+const CAL_KIND={easy:'cal.easy',long:'cal.long',tempo:'cal.tempo',int:'cal.int',rec:'cal.rec',test:'cal.test',race:'cal.race'};
+const CAL_STEP={warm:'cal.warm',work:'cal.work',rest:'cal.recov',cool:'cal.cool'};
 const calTpl=x=>/^tpl:/.test(x.stw||'')?x.stw.slice(4):'';
 const CAL_TPL_NAME={endurance:()=>t('cal.tplEndurance'),recovery:()=>t('cal.tplRecovery'),sweetspot:()=>t('cal.tplSweetspot'),vo2:()=>t('cal.tplVo2'),
   threshold:sp=>t(sp==='run'?'cal.tplThresholdRun':sp==='swim'?'cal.tplThresholdSwim':'cal.tplThresholdBike')};
@@ -20,14 +24,14 @@ function calName(x){
   }
   if(x.name)return x.name;
   if(x.src==='stw')return calTplName(calTpl(x),x.sport);
-  return SCOPE_LABEL[x.sport]()+' · '+t('cal.'+(x.kind||'easy'));
+  return SCOPE_LABEL[x.sport]()+' · '+t(CAL_KIND[x.kind]||CAL_KIND.easy);
 }
 const calFactName=f=>f.k==='sess'?histName(f.rec):f.rec.type==='other'&&f.rec.name?f.rec.name:tr((ACT[f.rec.type]||ACT.other).n);
 const calFactOpen=f=>f.k==='sess'?"histOpen('"+safeId(f.id)+"')":"actDetail('"+safeId(f.id)+"')";
 
 /* A state in a word, never in a colour alone. */
 const CAL_TONE={done:'ok',partial:'warn',more:'warn',missed:'bad'};
-function calChip(st){return'<span class="cal-st'+(CAL_TONE[st]?' '+CAL_TONE[st]:'')+'">'+(st==='done'?icon('check',13):'')+esc(t('cal.'+st))+'</span>'}
+function calChip(st){return'<span class="cal-st'+(CAL_TONE[st]?' '+CAL_TONE[st]:'')+'">'+(st==='done'?icon('check',13):'')+esc(t(CAL_ST[st]))+'</span>'}
 /* The steps as bars: width is time, height the target; stronger is a higher zone. */
 const CAL_ZOP=[.26,.42,.6,.8,1];
 function calGraph(x,h){
@@ -109,7 +113,7 @@ function calAbs(s,sp,date){
 }
 function calSteps(x){
   const row=(s,ind)=>uiRow({raw:true,cls:ind?'cal-ind':'',pic:'<i class="cal-zc" style="opacity:'+CAL_ZOP[(s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))||1)-1]+'"></i>',
-    label:esc(t('cal.'+(s.k==='rest'?'recov':s.k))+' · '+(s.dur.t==='dist'?t('cal.km',{v:fmtNum(s.dur.v/1000)}):s.dur.v%60?t('cal.sec',{n:s.dur.v}):t('cal.min',{n:s.dur.v/60}))),sub:esc(calAbs(s,x.sport,x.date))});
+    label:esc(t(CAL_STEP[s.k]||CAL_STEP.work)+' · '+(s.dur.t==='dist'?t('cal.km',{v:fmtNum(s.dur.v/1000)}):s.dur.v%60?t('cal.sec',{n:s.dur.v}):t('cal.min',{n:s.dur.v/60}))),sub:esc(calAbs(s,x.sport,x.date))});
   const walk=(l,ind)=>l.reduce((a,s)=>a.concat(s.k==='rep'?['<div class="cal-rep">'+icon('repeat',16)+'<span>'+esc(t('cal.times',{n:s.n}))+'</span></div>'].concat(walk(s.steps,1)):[row(s,ind)]),[]);
   return'<div class="k-group"><div class="k-sec">'+esc(t('cal.steps'))+'</div>'+uiList(walk(x.steps,0))+'</div>';
 }
@@ -202,7 +206,7 @@ function viewCalAdd(p){
     const tpl=Object.keys(STW_TPL).filter(k=>STW_TPL[k].sports.indexOf(sp)>=0);
     if(tpl.length)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.ready'))+'</div><div class="cal-tpls">'+tpl.map(k=>row(calTplOnce(k,sp),calTplName(k,sp),"calPutTpl('"+k+"')")).join('')+'</div></div>');
     const kind=CAL_KINDS_UI.indexOf(p.kind)>=0?p.kind:'easy', dur=+p.dur||60;
-    blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.simple'))+'</div><div class="card cal-simple">'+uiChips(CAL_KINDS_UI.map(k=>[k,t('cal.'+k)]),kind,'calAddKind')+
+    blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.simple'))+'</div><div class="card cal-simple">'+uiChips(CAL_KINDS_UI.map(k=>[k,t(CAL_KIND[k])]),kind,'calAddKind')+
       '<div class="cal-durr"><span>'+esc(t('cal.time'))+'</span><b class="num">'+esc(calHM(dur))+'</b><span class="istep"><button type="button" aria-label="'+esc(t('cal.shorter'))+'" onclick="calAddDur(-1)">'+icon('minus',18)+'</button><i></i><button type="button" aria-label="'+esc(t('cal.longer'))+'" onclick="calAddDur(1)">'+icon('plus',18)+'</button></span></div>'+
       uiBtn(t('cal.put'),'calPutFree()','primary')+'</div></div>');
   }
