@@ -51,6 +51,10 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await ev(()=>{ST.activities.push({id:'h2',type:'bike',date:'2026-12-09',dur:40,pw:290,hr:165,dist:25,source:'garmin'});save();NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
       await tap('.zn-offer .k-btn','Set 276 W');is(await thr('power','bike'),276);await tap('#island button','Undo');is(await thr('power','bike'),250,'Undo');   // 290 × 0.95 = 275.5
     });
+    await t('a ride from a file is offered by its best 20 minutes, and the card says so',async()=>{
+      await reset(250);await ev(()=>{ST.activities.push({id:'f',type:'bike',date:'2026-12-08',dur:120,pw:190,best:{1200:300},dist:60,source:'file'});save();NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
+      const c=await text('.zn-offer');must(/best 20 minutes averaged 300 W/.test(c)&&/285 W/.test(c)&&!/190/.test(c),c);   // 300 × 0.95
+    });
     await t('one easy ride with a pulse does not become a threshold heart rate',async()=>{
       await reset(250);await ev(()=>{ST.activities.push({id:'e',type:'bike',date:'2026-12-08',dur:60,pw:120,hr:118,dist:24,source:'garmin'});save()});is(await ev(()=>thrOffers()),[]);
     });
