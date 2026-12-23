@@ -11,7 +11,8 @@ const lkPick=js=>'<button type="button" class="k-btn fs-go" onclick="'+js+'">'+L
 const lkImg=n=>'<img src="img/import/'+n+'.webp" alt="" draggable="false">';
 const lkFan=()=>'<div class="lk-fan" aria-hidden="true">'+['phone','table','doc'].map(n=>'<img class="'+n+'" src="img/import/'+n+'.webp" alt="" draggable="false">').join('')+'</div>';
 const lkChips=L=>'<div class="lk-chips">'+L.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
-const lkNo=n=>'<span class="fs-wic lk-no" aria-hidden="true">'+n+'</span>';
+/* An exercise's place in its day, a figure of its own before the picture. A day has its name and no number (Ivan, 23 Dec). */
+const lkNo=n=>'<span class="lk-no" aria-hidden="true">'+n+'</span>';
 /* legs are looked at from the hips down: a day of legs, or a leg muscle, shows the lower half of the figure */
 const LK_LEGS=['quads','hams','glutes','calves','adductors'];
 const lkBody=(w,side,low,how)=>'<span class="lk-fig'+(low?' low':'')+'" aria-hidden="true">'+fsFig(w,side,SEX()||'m',low?'small':how)+'</span>';
@@ -90,8 +91,6 @@ function lkLib(){
     (first?'':'<div class="fs-list">'+lkRow('edit',t('look.scr'),t('look.scrS'),'mbQuick()')+'</div>'));
 }
 
-/* An exercise by its place in the day: "1. Bench press" (Ivan, 23 Dec). The number is for the eye, the button keeps its name. */
-const lkNum=i=>'<i class="lk-i" aria-hidden="true">'+(i+1)+'. </i>';
 let LK_OPEN=0;
 function lkProgram(P){
   const focus=P.spec?PFOCUS:null, per=progPer(P), TM=viewOf('libMin',0), plan=programPlan(P.id,focus,per), fit=programFit(plan.days,TM), days=fit.days, ff=focus?focusFreq(focus,days):null;
@@ -105,8 +104,8 @@ function lkProgram(P){
       '<div class="lk-time" id="lkmin" role="group" aria-label="'+esc(t('time.title'))+'">'+[0].concat(TIME_CHOICES).map(m=>'<button type="button" aria-pressed="'+(m===TM)+'" onclick="progMin('+m+')">'+esc(m?t('time.min',{n:m}):t('time.none'))+'</button>').join('')+'</div></section>'+
     rebuildNote(plan)+timeFitNote(fit,TM)+(P.cover?'<p class="fs-gap">'+P.cover+'</p>':'')+
     '<div class="lk-week">'+days.map((d,i)=>{const on=LK_OPEN===i;
-      return'<section class="lk-day'+(on?' on':'')+'"><button type="button" class="lk-dh" aria-expanded="'+on+'" onclick="LK_OPEN='+(on?-1:i)+';render()">'+lkNo(i+1)+'<span class="fs-wt"><b>'+esc(tr(dayBare(d.name)))+'</b><small>'+esc(t('start.sets',{n:sets(d)})+' · '+t('time.dayLine',{n:Math.round(fit.minutes[i])}))+'</small></span>'+icon(on?'up':'down',18)+'</button>'+
-        (on?d.slots.map((s,i)=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(exById(s.exId),40,{fig:1})+'<span class="fs-wt"><b>'+lkNum(i)+esc(exTitle(s.exId))+'</b><small>'+esc(t('start.sets',{n:s.sets})+' · '+t('look.repR',{a:s.repLow,n:s.repHigh}))+'</small></span></button>').join(''):'')+'</section>'}).join('')+'</div>'+
+      return'<section class="lk-day'+(on?' on':'')+'"><button type="button" class="lk-dh" aria-expanded="'+on+'" onclick="LK_OPEN='+(on?-1:i)+';render()"><span class="fs-wt"><b>'+esc(tr(dayBare(d.name)))+'</b><small>'+esc(t('start.sets',{n:sets(d)})+' · '+t('time.dayLine',{n:Math.round(fit.minutes[i])}))+'</small></span>'+icon(on?'up':'down',18)+'</button>'+
+        (on?d.slots.map((s,i)=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+lkNo(i+1)+exPic(exById(s.exId),40,{fig:1})+'<span class="fs-wt"><b>'+esc(exTitle(s.exId))+'</b><small>'+esc(t('start.sets',{n:s.sets})+' · '+t('look.repR',{a:s.repLow,n:s.repHigh}))+'</small></span></button>').join(''):'')+'</section>'}).join('')+'</div>'+
     '<div class="lk-vol">'+progVolume(days,focus)+'</div>'+
     '<div class="fs-foot fs-stick lk-foot"><button type="button" class="k-btn fs-go" onclick="startProgram(\''+P.id+'\')">'+esc(t('look.prGo'))+'</button><button type="button" class="k-btn ghost" onclick="editProgram(\''+P.id+'\')">'+esc(t('look.prEd'))+'</button></div>');
 }
@@ -129,7 +128,7 @@ function lkEditor(){
     fixesNote(MB.fixes)+(MB.rb?rebuildNote(MB.rb):'')+
     (own||all.length?'<div class="fs-list">'+(all.length?lkRow('target',t('prio.title'),pv.length?prioNames(pv):t('prio.none'),"go('planPrio',{id:''})"):'')+
       (own?lkRow('food',t('look.goT'),ST.profile.goal?DIET_KIND_N[dietKind(ST.profile.goal)]:t('look.goNo'),'mbGoalSheet()'):'')+'</div>':'')+
-    MB.days.map((d,di)=>'<section class="lk-day on"><div class="lk-dh">'+lkNo(di+1)+'<input type="text" aria-label="'+esc(t('a11y.dayName'))+'" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value">'+delBtn(t('look.dDay'),t('look.dDayS'),()=>{MB.days.splice(di,1);render()})+'</div>'+
+    MB.days.map((d,di)=>'<section class="lk-day on"><div class="lk-dh"><input type="text" aria-label="'+esc(t('a11y.dayName'))+'" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value">'+delBtn(t('look.dDay'),t('look.dDayS'),()=>{MB.days.splice(di,1);render()})+'</div>'+
       d.slots.map((s,si)=>lkSlot(s,di,si)).join('')+
       '<button type="button" class="lk-add" onclick="pickExercise(function(id){mbAdd('+di+',id)})">'+icon('plus',20)+esc(t('look.add'))+'</button></section>').join('')+
     '<button type="button" class="lk-add out" onclick="mbDayAdd()">'+icon('plus',20)+esc(t('look.addDay'))+'</button>'+
@@ -143,7 +142,7 @@ function lkSlot(s,di,si){
   const at='MB.days['+di+'].slots['+si+']', e=exById(s.exId), rr=repRange(e), tk=exTrack(e), ts=trackSlot(tk), min=tk==='dist';
   if(ts&&!s.sec)s.sec=ts.sec;
   const box=(lab,k,v,lo,hi,set)=>'<input class="lk-nb" type="number" inputmode="numeric" aria-label="'+esc(lab+': '+exTitle(s.exId))+'" min="'+lo+'" max="'+hi+'" value="'+v+'" oninput="'+at+'.'+k+'='+(set||'clamp(+this.value||1,'+lo+','+hi+')')+'"'+(k==='sets'?' onchange="this.value='+at+'.sets;mbDerived()"':' onchange="mbKeep()"')+'>';
-  return'<div class="lk-edx"><button type="button" class="lk-edn" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(e,48,{fig:1})+'<span>'+lkNum(si)+esc(exTitle(s.exId))+'</span></button><div class="lk-nums">'+box(t('look.sets'),'sets',s.sets,1,8)+'<i>×</i>'+
+  return'<div class="lk-edx"><button type="button" class="lk-edn" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+lkNo(si+1)+exPic(e,48,{fig:1})+'<span>'+esc(exTitle(s.exId))+'</span></button><div class="lk-nums">'+box(t('look.sets'),'sets',s.sets,1,8)+'<i>×</i>'+
     (min||tk==='time'?box(t(min?'look.mins':'look.sec'),'sec',min?Math.round((s.sec||0)/60):s.sec||0,1,min?300:600,'clamp(+this.value||1,1,'+(min?300:600)+')*'+(min?60:1))+'<small>'+esc(t(min?'look.mins':'look.sec'))+'</small>'
       :box(t('look.lo'),'repLow',s.repLow||rr[0],1,30)+'<i>–</i>'+box(t('look.hi'),'repHigh',s.repHigh||rr[1],1,50))+
     '<span></span><button type="button" class="lk-x" aria-label="'+esc(t('look.swap'))+'" onclick="mbSwap('+di+','+si+')">'+icon('repeat',18)+'</button>'+delBtn(t('look.dEx'),t('look.dExS'),()=>{MB.days[di].slots.splice(si,1);render()})+'</div></div>';
