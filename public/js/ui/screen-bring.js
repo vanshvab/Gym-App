@@ -34,10 +34,10 @@ function viewBring(){
   const tok=CLINV.token, url=tok?clInvUrl(tok):'', qr=tok?brQrSvg(url):'';
   const box=CLINV.fail?'<div class="empty"><b>'+esc(t('bring.fail'))+'</b><p class="sm">'+esc(t('bring.offline'))+'</p>'+uiBtn(t('bring.again'),'brAgain()')+'</div>':
     !tok?uiWait(t('crewlook.loading')):qr||'<p class="cl-link">'+esc(url)+'</p>';
-  const pic=brPoster();
+  const pic=brPoster(), head='bring.h.'+pic[0];
   const say=INVITE_REWARD?['bring.reward','bring.rewardSub']:['bring.scan','bring.scanSub'];
   return'<div class="cl-root">'+uiScreen({title:t('bring.title'),body:uiStack(
-    '<div class="br-card"><h3 class="br-head">'+esc(t('bring.h.'+pic[0]))+'</h3><img class="br-pic" src="img/bring/'+pic[0]+'.webp" width="'+pic[1]+'" height="'+pic[2]+'" alt=""><div class="br-qrbox">'+box+'</div>'+
+    '<div class="br-card"><h3 class="br-head">'+esc(t(head))+'</h3><img class="br-pic" src="img/bring/'+pic[0]+'.webp" width="'+pic[1]+'" height="'+pic[2]+'" alt=""><div class="br-qrbox">'+box+'</div>'+
       '<div class="br-say"><b>'+esc(t(say[0]))+'</b><span>'+esc(t(say[1]))+'</span></div></div>',
     tok?'<div class="br-acts">'+uiBtn(t('crewlook.shareBtn'),'clInviteShare()','primary')+
       '<button type="button" class="k-btn br-copy" aria-label="'+esc(t('crewlook.copy'))+'" onclick="clInviteCopy()">'+icon('copy',20)+'</button></div>':'',
