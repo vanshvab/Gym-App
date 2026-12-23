@@ -79,6 +79,20 @@ const REC=[{source:'garmin_starter',kind:'activity',ext:'garmin:111',date:'2026-
       const s=await view({available:true,connected:{since:1,device:null,lastPush:null},full:false,waitlist:null});
       ok(/arrives by itself|прийдуть самі/.test(s)&&/earlier days are not included|попередні дні не надходять/.test(s),s);
     });
+    /* «Sync goes quiet and does not say» (Ivan, 22 Dec: «все так»): the list of connections says it, in words and colour. */
+    const line=async st=>{STATUS=st;await ev(()=>{NAV=[];TAB='me';connectOpen()});
+      for(const end=Date.now()+8000;Date.now()<end;await w(50))if(await ev(()=>GSTAT!==null&&!!document.querySelector('.k-list .k-sub')))break;
+      return ev(()=>{const r=[...document.querySelectorAll('.k-row')].find(x=>/garminOpen/.test(x.getAttribute('onclick')||'')),s=r&&r.querySelector('.k-sub');return s?[s.textContent,!!s.querySelector('.conn-bad'),s.scrollWidth<=s.clientWidth+1]:null})};
+    await t(lang+': the list of connections says when Garmin last sent something, or since when it is silent',async()=>{
+      const C=at=>({available:true,connected:{since:1,device:null,lastPush:Date.parse(at)},full:false,waitlist:null});
+      /* the page stands at 9 Dec, 10:00 */
+      const a=await line(C('2026-12-09T00:12:00'));ok(/^(Updated|Оновлено) .*9.*00:12$/.test(a[0])&&!a[1]&&a[2],'fresh, a little after midnight: '+a);
+      const b=await line(C('2026-12-07T10:30:00'));ok(!b[1],'47.5 h is not silence yet: '+b);
+      const c=await line(C('2026-12-06T07:00:00'));ok(/^(No new data since|Немає нових даних з) .*6.*07:00$/.test(c[0])&&c[1]&&c[2],'silent: '+c);
+      ok(/let the watch sync|дай годиннику синхронізуватися/.test(await view(C('2026-12-06T07:00:00'))),'what to do is said inside');
+      ok(!/let the watch sync|дай годиннику синхронізуватися/.test(await view(C('2026-12-09T08:00:00'))),'and only when it is needed');
+      const d=await line({available:true,connected:null,personal:{ready:true,key:true,lastPull:1,error:'401'}});ok(/failed|не вдалося/.test(d[0])&&d[1],'a failed pull: '+d);
+    });
     await t(lang+': full and not in the queue — why, and Join; no "number —"',async()=>{
       const s=await view({available:true,connected:null,full:true,waitlist:null});
       ok(/Join the queue|Стати в чергу/.test(s)&&/48/.test(s),s); ok(!/—/.test(s.replace(GARMIN_NAME_RX,'')),'a dash for a position: '+s);

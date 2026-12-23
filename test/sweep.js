@@ -260,7 +260,7 @@ const UK_ALLOWED=new Set([
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
-  'JM','TRX','EZ-',
+  'JM','TRX','EZ-','EZ',
   /* The L- of an amino acid (L-цитрулін, L-теанін, ацетил-L-карнітин) is the chemical
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
   'L-',

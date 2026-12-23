@@ -44,14 +44,14 @@ an ANT+ to Bluetooth bridge the person already has.
 | Samsung, Amazfit | A where exported | C | the same, as far as written there |
 | Xiaomi, Huawei bands | A where exported | C, reported as uneven: tested on a real band before we promise it | day totals, some workouts |
 | Fitbit, Pixel Watch | — | C or Google Health API | sleep, pulse, workouts |
-| Polar | A | B, open to register | workouts, pulse, sleep |
+| Polar | A | B, open to register; only workouts after connecting, the last 30 days; none can be sent | workouts, pulse, sleep, HRV |
 | Suunto | A | B, reviewed, gives .FIT | workouts |
 | COROS | A | B, by application; asks for an established platform | workouts |
 | Wahoo computer, KICKR | A | B, both ways; D for the trainer | rides, power, planned workouts to the ELEMNT |
-| Hammerhead Karoo | A | no official documentation found; it accepts .ZWO and .FIT | rides |
+| Hammerhead Karoo | A | B, self-service (`docs/partner-applications.md`); takes planned .ZWO and .FIT | rides |
 | Zwift, MyWhoosh, ROUVY | A both ways (`bike.md` 2.7) | Zwift Training API if they accept us | indoor rides with power |
 | WHOOP, Oura | — | B; both limit an unapproved app to 10 users | sleep, HRV, recovery |
-| Withings and other scales | by hand, exists | B for Withings; C for the rest | weight |
+| Withings and other scales | by hand, exists | C; Withings' own connection is put off: paid for new users, no AI, no coach (terms of October 2026) | weight |
 | Heart-rate strap, power meter, trainer | A through what records them | D | live pulse, power, cadence |
 
 **Strava is not a source.** Its agreement (in force since 1 June 2026) allows data to be shown only to that person, forbids AI use,
@@ -98,7 +98,7 @@ What the person has decides what is drawn; nobody is asked to declare a level.
 | 2 | Merging the same workout from two sources; one source per day number | 1 |
 | 3 | Power curve and best efforts | 1 |
 | 4 | Workout files out (`bike.md` 2.7) | the builder |
-| 5 | Polar and Withings connections: the two with the easiest entry | Ivan registers the app |
+| 5 | Polar and Hammerhead connections: both self-service | Ivan registers the app (`docs/partner-applications.md`) |
 | 6 | Wahoo, Suunto; then WHOOP, Oura, COROS, Google Health | approval by each |
 | 7 | Apple Health and Health Connect | the native app |
 | 8 | Bluetooth live: Android and computer, then iPhone | a screen for a live ride; the native app for iPhone |
