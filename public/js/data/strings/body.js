@@ -252,6 +252,7 @@ strings('body',{
   /* the due check-in card (Health, Body): Ivan, 20 Dec — «воно зливається з фоном…
      треба його якось візуально виділити, що це саме зараз треба, сьогодні» */
   dueToday:     ['Today', 'Сьогодні'],
+  msNext:       ['Next measurements', 'Наступні заміри'],
   dueTitle:     ['Time to measure', 'Час замірів'],
   dueBadge:     ['Due today', 'Треба сьогодні'],
   dueEvery1:    ['A tape and three photos — every week', 'Сантиметр і три фото — раз на тиждень'],
