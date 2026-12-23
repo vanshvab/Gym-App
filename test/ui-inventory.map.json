@@ -22528,5 +22528,75 @@
   "screen": "sbTplSheet",
   "block": "builder: a template",
   "view": "як є"
+ },
+ "nd-cal-item|button|Send to…": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "sheet:send a workout: Zwift|button|Another place": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsPlace",
+  "block": "send a workout: Zwift",
+  "view": "як є"
+ },
+ "sheet:send a workout: Zwift|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsPlace",
+  "block": "send a workout: Zwift",
+  "view": "як є"
+ },
+ "sheet:send a workout: Zwift|button|Download the file": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsPlace",
+  "block": "send a workout: Zwift",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|Garmin, by cable": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|Hammerhead Karoo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|MyWhoosh": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|ROUVY": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
+ },
+ "sheet:send a workout: where|button|Zwift": {
+  "tab": "train",
+  "mode": null,
+  "screen": "wsSheet",
+  "block": "send a workout: where",
+  "view": "як є"
  }
 }

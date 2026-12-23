@@ -136,7 +136,7 @@ function viewCalItem(p){
     x.src==='meso'?'':uiRow({raw:true,pic:uiPic('close'),label:esc(t('cal.other')),onclick:"calPick("+calArg(x.id)+")"})].filter(Boolean)));
   if(x.fact===false&&x.date<=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('undo'),label:esc(t('cal.again')),sub:esc(t('cal.againSub')),onclick:'calPick('+calArg(x.id)+',null)'})]));
   if(x.src==='stw')blocks.push(calSteps(x));
-  if(x.src==='stw'&&!f&&ahead&&x.date>=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('edit'),label:esc(t('build.edit')),chev:true,onclick:'go(\'calEdit\',{cal:'+calArg(x.id)+'})'})]));
+  if(x.src==='stw'&&!f&&ahead&&x.date>=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('edit'),label:esc(t('build.edit')),chev:true,onclick:'go(\'calEdit\',{cal:'+calArg(x.id)+'})'}),wsRow(x)].filter(Boolean)));
   if(x.src==='meso'){
     const m=(ST.mesos||[]).find(y=>y.id===x.meso.id);
     if(m&&m.days[x.meso.d])blocks.push(uiList(m.days[x.meso.d].slots.map((s,k)=>uiRow({raw:true,pic:exPic(exById(s.exId),40,{fig:1}),label:esc(exTitle(s.exId)),sub:esc(t('cal.sets',{n:plannedSets(m,x.meso.d,k,x.meso.w)}))}))));

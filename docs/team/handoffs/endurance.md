@@ -66,6 +66,13 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - `thrPropose` still offers a first threshold heart rate off any ride when nothing is known; `thrOffers` keeps it off the screen. P2 waits for Ivan.
 - No plan editing follows a new threshold: steps are stored as percent, so planned watts move by themselves.
 
+## 23 Dec: "Send to…", a planned workout as a file (`ui/workout-send.js`)
+- bike.md 2.7, on a planned bike workout (Zwift, ROUVY, Karoo, MyWhoosh: .ZWO; Garmin by cable: .FIT) and a planned run (Garmin). Not for a swim.
+- The place chosen last stands first (`send.to`). Nothing is stored about what was sent: a line says the file is a copy, instead of the
+  "older version" notice of the spec, which needs `calSent`.
+- Folders: ROUVY and Karoo from their own help. Zwift's help names Documents, its forum says Windows moved to %LocalAppData%, so both are named.
+  MyWhoosh and GARMIN/NewFiles come from guides of other people. No file has been opened in a real app or device yet: a person has to.
+
 ## 23 Dec: the workout screen and the power curve (`ui/screen-act.js` route `act`, `ui/screen-curve.js` route `curve`)
 - `actDetail` opens the screen for everything but strength, which keeps its sheet. `calOfAct` finds the plan a workout belongs to.
 - Run cadence is not shown: some files count one foot, some both. There is no second-by-second trace, so no ride chart and no minutes in power zones.

@@ -147,6 +147,8 @@ const SHEETS=[
   ['builder: a step',       BUILD_SEED+'sbStep', "safeId(SB.steps[1].id)"],
   ['builder: a repeat',     BUILD_SEED+"sbSet(stwFromTpl('vo2','bike').steps);sbRepSheet", "safeId(SB.steps[1].id)"],
   ['builder: a template',   BUILD_SEED+'sbTplSheet'],
+  ['send a workout: where',  CAL_SEED+'wsSheet', "'c1'"],
+  ['send a workout: Zwift',  CAL_SEED+'wsPlace', "'c1','zwift'"],
   ['calendar: why likely',   'ST.cal={};calEstInfo'],
   /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
   ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
@@ -267,6 +269,7 @@ const UK_ALLOWED=new Set([
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
   'HRV','Body','Battery',
+  'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',

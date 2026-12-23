@@ -130,8 +130,8 @@ and shows in the same card as the app's own. Lap numbers are stable, so a note c
 - **To check before writing the instruction:** the folder on Windows. Zwift's help names `Documents/Zwift/Workouts/<id>`, while
   2026 [forum threads](https://forums.zwift.com/t/help-custom-workout-import/669686) say it moved to `%LocalAppData%\Zwift`;
   on Mac the [help page](https://support.zwift.com/en_us/custom-workouts-ryGOTVEPs) still names Documents. `architecture.md` 6.5a has the old path only.
-- **Built, 23 Dec: the files only** (`domain/workout-file.js`: `wofZwo`, `wofFit`), with no button anywhere yet: the row waits for the
-  builder and its mockup. Garmin's own decoder reads every .FIT it writes; nobody has opened a .ZWO in the real Zwift yet.
+- **Built, 23 Dec:** the files (`domain/workout-file.js`: `wofZwo`, `wofFit`) and the row on a planned workout (`ui/workout-send.js`). The
+  "older version" notice waits for `calSent`; a line says that the file is a copy. Garmin's own decoder reads every .FIT it writes; nobody has opened a .ZWO in the real Zwift yet.
 - Tests: T54 (every template reads back the same); a workout with a pulse step is refused with the reason; opening in the real
   Zwift is a check by a person.
 
