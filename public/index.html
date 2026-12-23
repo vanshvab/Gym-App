@@ -5925,9 +5925,10 @@ img.gy-sc{object-fit:contain!important}
 .gy-list>.k-screen{position:relative}
 .gy-amb{position:fixed;inset:0;pointer-events:none;
   background:linear-gradient(transparent 14%,color-mix(in srgb,var(--acc) 15%,transparent) 46%,transparent 66%)}
-.gy-list .k-bar{background:none;border-top:0}
+/* In the page, never over it: pinned, it lay on Equipment and Settings on every iPhone with a home indicator (Ivan, 23 Dec). */
+.gy-list .k-bar{position:static;background:none;border-top:0}
 .gy-car{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;
-  margin:0 -18px;padding:0 11%;height:clamp(170px,calc(var(--vvh,100vh) - 440px),400px)}
+  margin:0 -18px;padding:0 11%;height:clamp(170px,calc(var(--vvh,100vh) - max(448px,424px + var(--topfree)) - env(safe-area-inset-bottom,0px)),400px)}
 .gy-car::-webkit-scrollbar{display:none}
 .gy-card{flex:0 0 100%;min-width:0;scroll-snap-align:center}
 .gy-in{position:relative;display:block;width:100%;height:100%;transform-origin:50% 78%}
