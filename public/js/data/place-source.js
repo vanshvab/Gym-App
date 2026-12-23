@@ -6,8 +6,7 @@
    the home screen included. Before the store app goes out it must have its own source below: on the strength of this answer
    the screen stops saying that following works only while the screen is on. */
 function appNative(){
-  const C=typeof window!=='undefined'&&window.Capacitor;
-  return !!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform());
+  return typeof Capacitor!=='undefined'&&!!Capacitor&&typeof Capacitor.isNativePlatform==='function'&&!!Capacitor.isNativePlatform();
 }
 /* The browser's own. A source has can() and watch(got, failed), which gives back the way to stop it. got:
    {lat, lon, acc in metres, head in degrees or null, speed in m/s or null, at in ms}; failed(denied). */

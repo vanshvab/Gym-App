@@ -81,12 +81,12 @@ t('round Besseggen: walking any marked trail opens all of it, and of any other n
 });
 t('Besseggen walked: what is opened is what lies within 50 m of a marked trail, nine tenths of the way inside the park, and no summit over 2 000 m',()=>{
   /* The independent figure: points every 50 m of the walk, each measured to every piece, no grid, no direction. The route is
-     OpenStreetMap's line and the trails are Kartverket's. The first 1.6 km, from Gjendesheim, are outside the national park. */
+     OpenStreetMap's line, 14.12 km in the source, and the trails are Kartverket's. The first 1.6 km, from Gjendesheim, are outside the national park. */
   const d=read('maps/explore/jotunheimen.json'), P=X.explorePlace(d), pts=open(RIDGE.p), q=along(pts,50); let n=0, inside=0;
   const o=open(d.units[0].o), park=z=>o.reduce((s,a,i)=>{const b=o[(i+1)%o.length];return(a.lat>z.lat)!==(b.lat>z.lat)&&z.lon<a.lon+(b.lon-a.lon)*(z.lat-a.lat)/(b.lat-a.lat)?!s:s},false);
   q.forEach(z=>{if(park(z))inside++;for(let i=0;i<P.n;i++)if(X.exploreOff(z.lon*P.mx,z.lat*P.my,P.a[i*4+1]*P.mx,P.a[i*4]*P.my,P.a[i*4+3]*P.mx,P.a[i*4+2]*P.my)<=50){n++;return}});
-  const m=X.explorePass(P,along(pts,10)).reduce((s,i)=>s+P.m[i],0)/1000, want=n/q.length*13.88, all=inside/q.length*13.88;
-  console.log('  '+m.toFixed(1)+' km opened of 13.9 walked, '+all.toFixed(1)+' of them in the park; '+want.toFixed(1)+' km of it lies by a marked trail'); near(m,want,.7); if(m<all*.9)throw new Error('only '+m+' of '+all);
+  const m=X.explorePass(P,along(pts,10)).reduce((s,i)=>s+P.m[i],0)/1000, want=n/q.length*14.12, all=inside/q.length*14.12;
+  console.log('  '+m.toFixed(1)+' km opened of 14.1 walked, '+all.toFixed(1)+' of them in the park; '+want.toFixed(1)+' km of it lies by a marked trail'); near(m,want,.7); if(m<all*.9)throw new Error('only '+m+' of '+all);
   is(X.exploreTops(P,pts),[],'the ridge is 1 743 m; Besshøe is not on it');
 });
 /* The published files had their positions blanked in place (test/fixtures/rides/anon.js). They are put back along a real trail,
