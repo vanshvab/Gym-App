@@ -12,6 +12,7 @@ let PIMP=null;   // {progs:[...], draft, busy, msg}
    Hevy's web pages is scraping, so Hevy comes in only by its official routes,
    the API key in this field or its CSV export through the history import. Hevy is one app among many. */
 function viewProgImport(){
+  const first=!!onboardStep();
   const chip=(ic,t)=>'<span>'+icon(ic,14)+t+'</span>';
   const hero=PIMP&&PIMP.read?piReadHtml():
     /* One card, two ways in: a file, or whatever was copied. The fanned
@@ -38,7 +39,9 @@ function viewProgImport(){
     hero,
     '<input type="file" id="pi_file" hidden accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.numbers,.csv,.tsv,.txt,.md,text/plain,text/csv,application/pdf" multiple onchange="piFile(this)">'+
     '<p class="piapps">'+esc(tr('Наприклад, з'))+' <b>Hevy</b>, <b>Strong</b>, <b>Fitbod</b> '+esc(tr('чи'))+' <b>Google Sheets</b></p>',
-    uiList([uiRow({label:'Тренування, вага, заміри з файлів',cls:'wk-wrap',onclick:'importFilesSheet()',chev:true}),
+    /* a first run comes straight here from "I have a program" (ui/screen-onboard-start.js): a plan of one's own and the history stand here once */
+    (first?planDraftCard()+uiList([fsOwnRow()]):'')+
+    uiList([first?fsHistRow():uiRow({label:'Тренування, вага, заміри з файлів',cls:'wk-wrap',onclick:'importFilesSheet()',chev:true}),
             uiRow({label:'Відновити резервну копію',onclick:'importSheet()',chev:true})],'Не програма, а історія?'))});
 }
 /* Empty field: the button pastes from the clipboard. Something in it: the

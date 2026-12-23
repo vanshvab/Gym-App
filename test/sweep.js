@@ -383,7 +383,7 @@ const FR_SCREENS=[
   ['fr-goal',     FR('goal')],
   ['fr-days',     FR('days')],
   ['fr-place',    FR('place')],
-  ['fr-own',      FR('own')],
+  ['fr-own',      FR_APP("[{screen:'progImport',params:{}}]","onboardStep=function(){return 'start'};")],
   ['fr-import',   FR('import')],
   ['fr-auth',     FR('auth')],
   ['fr-tune',     FR('tune')],

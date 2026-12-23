@@ -5559,7 +5559,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .fs{--h:var(--acc-train);--ink:#0A0A0B;--deep:oklch(from var(--h) .44 .10 h);display:flex;flex-direction:column;gap:var(--sp-3)}
 :root[data-theme="light"] .fs{--ink:#fff;--deep:oklch(from var(--h) .86 .07 h)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .fs{--ink:#fff;--deep:oklch(from var(--h) .86 .07 h)}}
-.fs .h-train{--h:var(--acc-train)}.fs .h-food{--h:var(--acc-food)}.fs .h-health{--h:var(--acc-health)}.fs .h-stats{--h:var(--acc-stats)}
+.fs .h-stats{--h:var(--acc-stats)}
 /* read off the live page (#view), never off the page that is still sliding out: with it the page come back to was
    shorter for those frames and its scroll was put back short */
 body:has(:where(#view) .obn.fs) main{padding-bottom:calc(8px + var(--safe-b))}
@@ -5641,12 +5641,6 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:12px;color:var(--fg);background:none}
 .fs-prog{flex:1;display:flex;gap:5px}
 .fs-prog i{flex:1;height:6px;border-radius:3px;background:var(--ctl)}.fs-prog i.on{background:var(--h)}
-.fs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.fs-way{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;text-align:left;padding:14px;border-radius:20px;font:inherit;color:var(--fg);min-width:0;min-height:clamp(108px,calc((var(--fh) - 240px)/3),172px);
-  background:linear-gradient(160deg,color-mix(in srgb,var(--h) 34%,var(--tile)),color-mix(in srgb,var(--h) 11%,var(--tile)))}
-.fs-way[aria-pressed="true"]{background:color-mix(in srgb,var(--h) 44%,var(--tile))}
-.fs-way .fs-wic{color:var(--fg);background:color-mix(in srgb,var(--fg) 14%,transparent)}
-.fs-way .fs-wt small{color:var(--fg)}
 .fs-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .fs-row{display:flex;align-items:center;gap:14px;min-height:clamp(64px,calc((var(--fh) - 232px)/5),96px);padding:8px 14px;border-radius:18px;text-align:left;font:inherit;color:var(--fg);background:var(--tile)}
 .fs-row.adv{background:linear-gradient(110deg,color-mix(in srgb,var(--h) 26%,var(--tile)),color-mix(in srgb,var(--h) 9%,var(--tile)))}
@@ -5685,7 +5679,6 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-sw.on .fs-minis i{background:var(--h)}
 .fs-q .fs-foot .k-btn{width:100%}
 .fs-gap{margin:0;font-size:14px;line-height:1.4;color:var(--fg)}.fs-gap:empty{display:none}
-.fs-grid .wide{grid-column:1/-1;min-height:0}
 /* the food goal: two tiles and a wide one */
 .fs-goals{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.32fr 1fr;gap:10px;flex:1;max-height:540px;margin-top:6px}
 .fs-goal{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;padding:14px;border-radius:26px;font:inherit;text-align:left;color:var(--fg);background:linear-gradient(180deg,color-mix(in srgb,var(--h) 48%,var(--tile)),color-mix(in srgb,var(--h) 14%,var(--tile)))}
@@ -5699,6 +5692,9 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-goal.g-recomp{grid-column:1/-1;justify-content:center}.fs-goal.g-recomp::after{display:none}
 .fs-goal.g-recomp .fs-wt{width:56%}.fs-goal.g-recomp .fs-wt b{font-size:24px;margin-bottom:6px}
 .fs-goal.g-recomp .fs-gi{left:auto;right:-14px;top:8px;width:54%;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 86%);mask-image:linear-gradient(180deg,#000 62%,transparent 86%)}
+.fs-goals.five{grid-template-rows:minmax(258px,1.34fr) minmax(146px,.7fr) minmax(172px,.82fr);max-height:none}
+.fs-goal.g-strong .fs-gi,.fs-goal.g-health .fs-gi{left:0;right:0;top:12px;margin:0 auto;width:auto;height:calc(100% - 74px);max-width:none;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+.fs-goal.g-strong::after,.fs-goal.g-health::after{display:none}.fs-goal.g-strong .fs-wt small,.fs-goal.g-health .fs-wt small{min-height:0}
 /* older pieces standing in the first run: the kit's one gap under a title, 44 px to tap */
 .fs>.k-tgroup{margin-bottom:5px}.fs .btn.sm{min-height:var(--tap)}.fs .obn-sechead{margin-top:var(--sp-3)}
 .obn.fs-in{min-height:0}

@@ -93,28 +93,22 @@ function obRedoImport(){
    choice of the same kind: it is the lifter's own earlier answer to this very
    question, offered so that a new start of the plan they are on does not mean
    building it again. Nobody on a first run has one, so there it is absent. */
-function viewHow(first){
+function viewHow(){
   const opt=(title,sub,fn)=>'<button class="card" style="width:100%;text-align:left" onclick="'+fn+'"><div class="spread"><div>'+
     '<b>'+title+'</b><div class="tiny muted" style="margin-top:4px">'+sub+'</div></div><span class="dim">›</span></div></button>';
-  return(first?'':'<button class="backlink" onclick="navBack()">‹ Назад</button>')+
+  return'<button class="backlink" onclick="navBack()">‹ Назад</button>'+
     /* What happens afterwards is the same either way and will be obvious
        the first time it happens; it did not need forty words here, in front
        of a person who has not chosen anything yet. */
     uiTitle(esc(tr('Що тренуємо?')),{sub:esc(tr('Далі однаково: записуєш сети — наступний тиждень підлаштовується.'))})+
     /* The lifter's own programmes first: the one they are looking for is more
        often one they already have than a new one. */
-    (first?'':planDirNow()?'<p class="sm muted" id="howdir">'+esc(t('plans.howDir',{name:planFolderById(planDirNow()).name}))+'</p>':plansEntry())+planDraftCard()+
+    (planDirNow()?'<p class="sm muted" id="howdir">'+esc(t('plans.howDir',{name:planFolderById(planDirNow()).name}))+'</p>':plansEntry())+planDraftCard()+
     '<div class="stack">'+
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — або фокус на одній зоні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"mbQuick()")+
     opt('Перенести програму','З Hevy, PDF, фото, таблиці чи тексту.',"go('progImport')")+
-    '</div>'+
-    /* The way past. The first two steps each had one — "продовжити без
-       акаунта", "ні, починаю з нуля" — and this one had none, so anybody who
-       did not want to build a plan right now was held here with the tab bar
-       hidden and no menu to escape to. The training tab already knows how to
-       stand with no plan: it says so and offers to pick one. */
-    (first?'<button class="btn block ghost sm" style="margin-top:12px" onclick="obSkipPlan()">Пізніше — покажи застосунок</button>':'');
+    '</div>';
 }
 /* Ends the first run with no plan, on the app's first tab: Health in the new
    design, where there is something to see without a plan, while Sport would
