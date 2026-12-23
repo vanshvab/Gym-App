@@ -267,13 +267,14 @@ function garminParcel(src,fits){
   strength.forEach(a=>{const f=findFit(a._start);if(f){a._fit=f;if(a.ex)pairs.push({ex:a.ex,sets:f.sets})}});
   const names=garminLearnNames(pairs);
   strength.forEach(a=>{if(a._fit)garminAttachSets(a,a._fit.sets,names)});
+  const cut=strength.filter(a=>a._fit&&a._fit.cut).length;   // files that stop short: what survived is taken, and the person is told
   acts.forEach(a=>{delete a._fit;delete a._start});
   acts.sort((x,y)=>(x.date+x.t)<(y.date+y.t)?1:-1);
   const days=garminDays(src), dk=Object.keys(days).sort();
   const dates=acts.map(a=>a.date).concat(dk).sort();
   const byType={}; acts.forEach(a=>byType[a.type]=(byType[a.type]||0)+1);
   return{acts:acts,days:days,skipped:skipped,from:dates[0]||null,to:dates[dates.length-1]||null,
-    n:{acts:acts.length,strength:strength.length,sets:strength.filter(a=>a.fit).length,days:dk.length,byType:byType}};
+    n:{cut:cut,acts:acts.length,strength:strength.length,sets:strength.filter(a=>a.fit).length,days:dk.length,byType:byType}};
 }
 
 /* ---------- effort read by the old rule ----------

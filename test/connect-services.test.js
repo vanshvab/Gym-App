@@ -16,7 +16,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
         const by=n=>rows.find(x=>x.textContent.indexOf(n)>=0),g=by('Garmin'),z=by('Zwift');
         const ic=x=>x&&x.querySelector('.k-ic').innerHTML;
         return{g:!!g,z:!!z,gTag:g&&g.tagName,zTag:z&&z.tagName,gOn:g&&g.getAttribute('onclick'),zOn:z&&z.getAttribute('onclick'),
-          gIc:ic(g),zIc:ic(z),watch:norm(icon('clock',20)),bike:norm(icon('bike',20)),zText:z&&z.textContent,zChev:!!(z&&z.querySelector('svg:last-child')&&z.lastElementChild&&z.lastElementChild.tagName==='svg'),
+          gIc:ic(g),zIc:ic(z),watch:norm(icon('watch',20)),bike:norm(icon('bike',20)),zText:z&&z.textContent,zChev:!!(z&&z.querySelector('svg:last-child')&&z.lastElementChild&&z.lastElementChild.tagName==='svg'),
           imgs:document.querySelectorAll('.k-row img,.k-row image,.k-row picture').length,
           page:document.body.textContent,soonCard:[...document.querySelectorAll('.ndsoon')].map(x=>x.textContent).join(' ')}});
       ok(r.g&&r.z,'Garmin or Zwift row missing');
