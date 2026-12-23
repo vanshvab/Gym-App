@@ -21,7 +21,9 @@
      compete_plan   the weekly plan friends see, at most COMPETE_BACK_DAYS back
                     (privacy.html: "at most 14 weeks").
      admin_access   the owner's access log, ADMIN.logDays (12 months,
-                    worker/admin.js).                                         */
+                    worker/admin.js).
+     supp_plans     the names and times of a supplement reminder are kept while
+                    it is on; one that is off holds none (worker/push.js). */
 import { AGE } from './age.js';
 import { COMPETE_BACK_DAYS } from './compete.js';
 import { MOD } from './moderation.js';
@@ -49,5 +51,6 @@ export async function retentionSweep(env, t, o) {
     try { const r = await env.DB.prepare(sql).bind(arg).run(); out[table] = (r && r.meta && r.meta.changes) || 0; }
     catch (e) { out[table] = null; }
   }
+  try { await env.DB.prepare("UPDATE supp_plans SET items = '[]', sent = '{}' WHERE on_ = 0 AND items <> '[]'").run(); } catch (e) {}
   return out;
 }
