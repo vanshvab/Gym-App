@@ -538,11 +538,14 @@ function LINT(o){
     if(hit)out.push({c:'info-over-text',s:sel(g.parentElement),d:JSON.stringify(hit)});
   });
   /* The end of the page must clear the tab bar. */
+  /* What stands inside a drawing that clips is measured by the drawing: Chrome gives a nested <svg> the box of all it
+     holds, cut away or not, so a figure ending at 244 counted as reaching 678 (22 Dec). */
+  const clipped=e=>{for(let s=e.ownerSVGElement;s;s=s.ownerSVGElement)if(!s.ownerSVGElement)return cs(s).overflow!=='visible';return false};
   const tb=document.getElementById('tabbar');
   if(!o.root&&tb&&vis(tb)){
     window.scrollTo(0,document.documentElement.scrollHeight);
     const top=tb.getBoundingClientRect().top;
-    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
+    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')&&!clipped(e)).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
     if(low&&low.b>top+1)out.push({c:'under-nav',s:sel(low.e),d:Math.round(low.b)+'>'+Math.round(top)});
     window.scrollTo(0,0);
   }
@@ -659,6 +662,15 @@ async function main(part){
   });
   await t('every screen in the lint opened without breaking',async()=>{
     const b=keys.filter(k=>k.split('|')[1]==='broken');if(b.length)throw new Error(b.join('; '));
+  });
+  if(part!=='sheets')await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
+    await pg.setViewportSize({width:375,height:667});
+    const go=low=>pg.evaluate(a=>{NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech');
+      const v=document.getElementById('view'), f=document.querySelector('.bmfig'), was=v.getAttribute('style');
+      if(a.low){v.innerHTML='';v.style.paddingBottom='0';v.appendChild(f)}
+      return new Promise(r=>setTimeout(()=>{const x=(0,eval)('('+a.fn+')')({hscroll:'x-none',layers:'x-none',only:['under-nav']});if(was==null)v.removeAttribute('style');else v.setAttribute('style',was);r(x.map(y=>y.s))},700))},{low,fn:LINT.toString()});
+    const fine=await go(false), low=await go(true);
+    if(fine.length||low.length!==1||!/bplmap$/.test(low[0]))throw new Error(JSON.stringify({fine,low}));
   });
   if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
   await P.close();
