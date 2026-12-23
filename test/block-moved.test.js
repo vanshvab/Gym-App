@@ -80,13 +80,12 @@ const MOVED=[
   {id:'bdue',            sel:'.bdue',          from:AT.body,     to:null},
   {id:'recoverySection', fn:'recoverySection', from:AT.acts,     to:null},
   /* 15 Dec: the classic design is gone (Ivan: «старого дизайну не повинно бути взагалі ні в кого»), and with it
-     the old places of these three. Each lives where the one design has drawn it for everyone since 14 Dec —
-     the cycle row in Health, the history strip in Sport (ia.md 3.1), the twelve-week chart in Analytics
-     without its Weight mode (R3, Ivan 10 Dec) — and was photographed again THERE, so a later change of its
-     look is caught as before. */
+     the old places of these two. Each lives where the one design has drawn it for everyone since 14 Dec —
+     the cycle row in Health, the history strip in Sport (ia.md 3.1) — and was photographed again THERE, so a
+     later change of its look is caught as before. (The twelve-week chart was the third; it went on 23 Dec as a
+     second copy of Trend: test/dup-gym-weeks.test.js.) */
   {id:'cycleCard',       fn:'cycleCard',       from:AT.health,   to:null},
   {id:'historyStrip',    fn:'historyStrip',    from:AT.sport,    to:null},
-  {id:'meChart',         fn:'meChart',         from:AT.prog,     to:null, args:[{noWeight:true}]},
   {id:'actWeekCard',     fn:'actWeekCard',     from:AT.acts,     to:null},
   {id:'triCard',         fn:'triCard',         from:AT.acts,     to:null},
 ];
