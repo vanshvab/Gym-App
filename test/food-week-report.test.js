@@ -87,6 +87,14 @@ const SEED="ST.food.goals="+JSON.stringify(W.goals)+";ST.food.log=[];"+
       });
       await t('en: a day column opens its day',async()=>{await pg.evaluate('pickDay(today())');await pg.click('#fd_week .wrday:nth-child(3)');await pg.waitForTimeout(150);eq(await P.value('foodDay()'),'2026-12-09')});
     }
+    /* Ivan, 23 Dec, a screenshot of the diary: the hours' rail ended 12 px over this card. A section's gap is 32 px (--sp-8). */
+    for(const view of ['hours','meals'])await t(lang+': the diary ('+view+') does not stand glued to the week card',async()=>{
+      await P.screen("TAB='food';NAV=[];FDAY=null;ST.food.view='"+view+"'",'#fd_week .wrbig');
+      const gap=await pg.evaluate(()=>{const a=document.querySelector(ST.food.view==='meals'?'#meals':'.tl'), box=a.parentElement;
+        const last=Math.max(...[...box.children].map(e=>e.getBoundingClientRect().bottom));
+        return Math.round(document.querySelector('#fd_week').getBoundingClientRect().top-last)});
+      eq(gap,32,'px over the week card');
+    });
     await t(lang+': no page errors',async()=>{eq(P.errors,[])});
     await P.close();
   }

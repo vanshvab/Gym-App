@@ -1239,7 +1239,7 @@ function setFoodView(v){ST.food.view=v==='meals'?'meals':'hours';save();render()
 function dayItems(d){
   const tot=dayTotals(d), view=foodView(), f=hourBlocks(d);
   litDraw(d,f);
-  let h='<div class="spread dvhead"><div class="sectitle">'+esc(t('food.diary'))+'</div>'+
+  let h='<div class="fddiary"><div class="spread dvhead"><div class="sectitle">'+esc(t('food.diary'))+'</div>'+
     '<span class="num">'+esc(t('food.kcalN',{n:tot.kcal}))+'</span></div>';
   const sw='<div class="seg fdview" role="group" aria-label="'+esc(t('food.viewLabel'))+'">'+
       '<button type="button" aria-pressed="'+(view==='hours')+'" onclick="setFoodView(\'hours\')">'+esc(t('food.viewHours'))+'</button>'+
@@ -1292,7 +1292,7 @@ function dayItems(d){
     esc(t('food.gaps',{list:gaps.map(function(g){
       return t('food.gap',{from:hourLabel(Math.floor(g.from/60)),to:hourLabel(Math.floor(g.to/60)),n:fnum(g.hours,1)});
     }).join(', ')}))+'</p>';
-  return h;
+  return h+'</div>';
 }
 
 /* ---------- the dashboard ----------
