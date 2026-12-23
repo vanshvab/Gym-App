@@ -21,15 +21,6 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Cycle: 80 % prediction interval with Student t (F9), phases/fertile window from 4 kept cycles or a measured
   sign, tiles "Usual" / "Shortest–longest" (U21), doctor sheet names the median "the middle cycle" (F8).
 
-## Open
-- F23 / F8 strategy tile (`ui/screen-strategy.js`, nutrition zone): still the ring and the plain mean 43.
-- Expenditure window `lastCycleLen` (`core/private.js`) still the last single cycle (39).
-- F4: legacy pushed activities already stored with active energy in `kcal` cannot be told apart; a recorded
-  push and an archive row with `bmrCalories` would settle whether Connect's `calories` is total.
-- F2 untouched (needs Ivan's raw rows).
-- Garmin bands (Body Battery, stress) are from Garmin's manual pages read through search; the pages could
-  not be fetched here.
-
 ## 23 Dec: the training calendar, without a screen (`domain/calendar.js`, `ST.cal`)
 - Built: calendar.md K1 (state, sync) and most of K2 (`calPut`, `calMove`, `calSkip`, `calSeries`, `calSerSet`, `calLink`, `calStatus`, `calItems`,
   `calPlannedLoad`, `calWeekSummary`), and bike.md 2.8 (`calPause` shows, `calPauseDo` does, `calUndo` takes back).
@@ -47,3 +38,12 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   `known:false`; under 42 days of real history there is no Fitness, however many days are planned.
 - Decided here, not in the spec: a gym day fixed on a date and missed goes back into the line, since the program does not move on without it.
 - Not done: `calPlan` gives no minutes for a gym day; the day's carbohydrates from the calendar (K5) change numbers and wait for Ivan's yes.
+
+## Open
+- F23 / F8 strategy tile (`ui/screen-strategy.js`, nutrition zone): still the ring and the plain mean 43.
+- Expenditure window `lastCycleLen` (`core/private.js`) still the last single cycle (39).
+- F4: legacy pushed activities already stored with active energy in `kcal` cannot be told apart; a recorded
+  push and an archive row with `bmrCalories` would settle whether Connect's `calories` is total.
+- F2 untouched (needs Ivan's raw rows).
+- Garmin bands (Body Battery, stress) are from Garmin's manual pages read through search; the pages could
+  not be fetched here.
