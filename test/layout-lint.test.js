@@ -377,6 +377,7 @@ const CREW_SHEETS=[
   {id:'sheet:post reasons', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safReasons()"},
   {id:'sheet:post thanks', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safPostThanks('selfharm')"},
   {id:'sheet:friend menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',friend:true})"},
+  {id:'sheet:friend card menu', go:CREW_SIGN+MOREFR_DATA+"NAV=[];TAB='me';render();frMore('oleksandra.bondarenko_lift')"},
   {id:'sheet:followed menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',follow:true})"},
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},

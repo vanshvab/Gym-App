@@ -57,8 +57,9 @@ function frTop(){
   return uiBlocks([admin||bring?uiStack(uiList([admin,bring].filter(Boolean))):'',frCard(in_,known)]);
 }
 /* One card per friend, whoever trained last first (Ivan, 23 Dec, variant 1: «Мені подобається варіант 1»): the face
-   leads to the profile, the workout with the mannequin to the post, «Message» to the chat. A friend with no workout in
-   the feed gets a narrow card with the same two doors. */
+   leads to the profile, the workout with the mannequin to the post, «Message» to the chat, the heart likes the workout
+   and «⋯» holds the rest (Ivan, 23 Dec, of three pictures: «3 + лайк»). A friend with no workout in the feed gets a
+   narrow card with the face, «Message» and «⋯». */
 const FR_CARDS=8;
 function frStrip(ok){
   const last={}; (((CREWDATA.feed||{}).feed)||[]).forEach(function(w){if(!w.mine&&w.friend!==false&&!(w.handle in last))last[w.handle]=w});
@@ -67,11 +68,24 @@ function frStrip(ok){
 function frOne(f,w){
   const who=clOpenBtn(f,avaFor(f.handle,clName(f),f.ava)+'<span class="frt"><b>'+usr(clName(f))+'</b>'+(w?'<span>'+esc(feedWhen(w))+'</span>':'')+'</span>','frwho');
   const say='<button type="button" class="frsay" aria-label="'+esc(t('crewlook.messageTo',{name:clName(f)}))+'" onclick="clProfChat(\''+uiAttr(f.handle)+'\')">'+icon('comment',18)+'<span>'+esc(t('morefr.say'))+'</span></button>';
-  if(!w)return'<article class="frone slim">'+who+say+'</article>';
+  const more='<button type="button" class="fact frmore" aria-label="'+esc(t('morefr.more',{name:clName(f)}))+'" onclick="frMore(\''+uiAttr(f.handle)+'\')">'+icon('more',20)+'</button>';
+  const acts=function(like){return'<div class="fracts">'+say+like+more+'</div>'};
+  if(!w)return'<article class="frone slim">'+who+acts('')+'</article>';
   const title=frTitle(w), bits=[w.duration_min?feedDur(w.duration_min):'',w.sets?t('crew.nSets',{n:w.sets}):''].filter(Boolean);
-  return'<article class="frone">'+who+
+  const like=feedAct(w.liked,'heart',0,t('crew.like'),"toggleLike('"+uiAttr(w.id)+"',"+(w.liked?'false':'true')+')',true);
+  return'<article class="frone" data-w="'+uiAttr(w.id)+'">'+who+
     '<button type="button" class="frwk" aria-label="'+esc(t('crew.post.open',{title:title}))+'" onclick="postOpen(\''+uiAttr(w.id)+'\')">'+
-      '<span class="frt"><b>'+usr(title)+'</b><span>'+esc(bits.join(' · '))+'</span></span>'+frFig(w)+'</button>'+say+'</article>';
+      '<span class="frt"><b>'+usr(title)+'</b><span>'+esc(bits.join(' · '))+'</span></span>'+frFig(w)+'</button>'+acts(like)+'</article>';
+}
+/* «⋯» on a friend's card: what the app already does with a friend, one tap from here. */
+function frMore(h){
+  const f=frOk().find(function(x){return x.handle===h}), w=(((CREWDATA.feed||{}).feed)||[]).find(function(x){return x.handle===h&&!x.mine&&x.friend!==false});
+  if(!f)return;
+  SAF={kind:'post',handle:h,name:clName(f),friend:true,id:w?w.id:''};
+  const rows=[uiRow({label:esc(t('compete.vs.open')),raw:true,pic:uiPic('barbell'),onclick:'safCompare()',cls:'safcompare',chev:true})];
+  if(w&&(w.exercises||[]).length)rows.push(uiRow({label:esc(t('crew.pm.save')),raw:true,pic:uiPic('clipboardPlus'),onclick:'safSave(this)',cls:'safsave'}));
+  rows.push(uiRow({label:esc(t('crew.pm.profile')),raw:true,pic:uiPic('me'),onclick:'safProfile()',cls:'safprofile',chev:true}));
+  sheet('<div class="safsheet frmoresheet">'+uiStack('<h3>'+usr(clName(f))+'</h3>',uiList(rows),uiBtn(t('crew.cancel'),'safDone()'))+'</div>');
 }
 /* The name of the workout. An unnamed one is stored as «Workout · 21 Dec» in its owner's language: here it is just
    «Training» in the reader's, for the date stands beside the friend's name. */

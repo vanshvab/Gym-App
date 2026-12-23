@@ -87,6 +87,28 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     await pg.evaluate(() => navBack()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => !NAV.length && TAB === 'me' && !!document.querySelector('.frsec')), 'not back on More');
   });
+  await t('the heart on the card likes that workout on the server, and once more takes it back', async () => {
+    await more(me);
+    const liked = async () => (await W.call('GET', 'feed', undefined, me)).data.feed.find(w => w.id === 'wm').liked;
+    const heart = () => pg.evaluate(() => { const b = document.querySelector('.frone[data-w="wm"] .fact[aria-pressed]'); return [b.getAttribute('aria-pressed'), b.getAttribute('aria-label')]; });
+    is([!!(await liked()), await heart()], [false, ['false', 'Liked']]);
+    await pg.evaluate(() => document.querySelector('.frone[data-w="wm"] .fact[aria-pressed]').click()); await pg.waitForTimeout(900);
+    is([!!(await liked()), (await heart())[0]], [true, 'true']);
+    await pg.evaluate(() => document.querySelector('.frone[data-w="wm"] .fact[aria-pressed]').click()); await pg.waitForTimeout(900);
+    is([!!(await liked()), (await heart())[0]], [false, 'false']);
+  });
+  await t('«More» on a friend\'s card compares lifts, saves the workout as a programme and opens the profile', async () => {
+    await more(me);
+    const open = h => pg.evaluate(h => { frMore(h); return [document.querySelector('.frmoresheet h3').textContent, [...document.querySelectorAll('.frmoresheet .k-row, .frmoresheet [class*="saf"]')].map(e => ['safcompare', 'safsave', 'safprofile'].find(c => e.classList.contains(c))).filter(Boolean)]; }, h);
+    is(await pg.evaluate(() => document.querySelector('.frone .frmore').getAttribute('aria-label')), 'More about Masha');
+    is(await open('masha'), ['Masha', ['safcompare', 'safsave', 'safprofile']]);
+    await pg.evaluate(() => document.querySelector('.frmoresheet .safcompare').click()); await pg.waitForTimeout(300);
+    is(await pg.evaluate(() => [NAV[NAV.length - 1].screen, NAV[NAV.length - 1].params.handle]), ['vs', 'masha']);
+    await pg.evaluate(() => navBack()); await pg.waitForTimeout(300);
+    is(await open('taras'), ['Taras', ['safcompare', 'safprofile']], 'no exercises, nothing to save: ');
+    await pg.evaluate(() => document.querySelector('.frmoresheet .safprofile').click()); await pg.waitForTimeout(300);
+    is(await pg.evaluate(() => [NAV[NAV.length - 1].screen, NAV[NAV.length - 1].params.handle]), ['friend', 'taras']);
+  });
   await t('a woman\'s workout is drawn on the woman\'s mannequin for a man reading it, and only a friend is told whose', async () => {
     await more(me);
     const drawn = () => pg.evaluate(() => { ST.profile.sex = 'm'; const seen = [], real = bplFig; bplFig = function (a, w, s, h) { seen.push(s); return real(a, w, s, h); };

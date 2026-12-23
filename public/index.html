@@ -2466,15 +2466,18 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .frone:only-child{flex-basis:100%}
 .frwho{display:flex;align-items:center;gap:var(--sp-3);min-width:0;min-height:var(--tap);padding:0;text-align:left;color:var(--fg);grid-column:1;grid-row:1}
 .frwho .fava{width:52px;height:52px}
-.frwk{grid-column:1/-1;grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:var(--sp-3);align-items:center;padding:0;text-align:left;color:var(--fg);min-width:0}
+.frwk{grid-column:1/-1;grid-row:1/3;display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:var(--sp-3);align-items:center;padding:0;text-align:left;color:var(--fg);min-width:0}
 .frwk .frt b{font-size:var(--fs-lg);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.frwho,.frsay{z-index:1}
+.frwho{z-index:1}
 .frrow:first-child{padding-top:0;border-top:0}
 .frfig{display:flex;justify-content:center;height:184px}
 .frfig svg{height:100%;width:auto}
-.frsay{grid-column:1;grid-row:3;justify-self:start;display:inline-flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-4);border-radius:var(--r-sm);
+.frsay{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-4);border-radius:var(--r-sm);
   background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);font-weight:600}
-.frone.slim{flex-basis:44%;grid-template-columns:minmax(0,1fr)}
+.fracts{grid-column:1/-1;grid-row:3;display:flex;gap:var(--sp-2);z-index:1}
+.fracts .fact{justify-content:center;width:var(--tap);padding:0;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+.fracts .fact.on.warm{color:var(--bad)}
+.frone.slim{flex-basis:auto;grid-template-columns:minmax(0,1fr)}
 .frone.slim .frwho{flex-direction:column;align-items:flex-start}
 .frrow{display:flex;align-items:center;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line)}
 .frpts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-md)}

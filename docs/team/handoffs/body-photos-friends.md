@@ -5,7 +5,8 @@
 - Ivan, 23 Dec, of three pictures: «Мені подобається варіант 1. Але його треба покращити… якщо там дівчина, повинен бути
   жіночий силует… я повинен мати змогу відразу написати комусь звідси… Або перейти на профіль людини.»
 - `ui/more-friends.js`: one card per friend (`frOne`), latest workout first. Face → profile, workout and mannequin → the
-  post, «Message» → the chat. No workout in the feed: a narrow card. Requests stand above the strip.
+  post, «Message» → the chat. The heart likes the workout, «⋯» (`frMore`) compares lifts, saves the
+  workout as a programme, opens the profile (Ivan, 23 Dec: «3 + лайк»). No workout in the feed: a narrow card. Requests stand above the strip.
 - The mannequin's sex travels as `payload.fig` with a shared workout (`toPayload`), and `GET feed` / `GET workout` give
   it to a friend only. When it changes, the five newest shared workouts go once more (`cloudFig`). Until a friend's app
   is updated their workout stands on the reader's own mannequin. In privacy.html.

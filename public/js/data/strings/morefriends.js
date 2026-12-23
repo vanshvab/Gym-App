@@ -8,6 +8,7 @@ strings('morefr',{
   none:        ['No friends yet', 'Друзів ще немає'],
   signIn:      ['Sign in by email', 'Увійти поштою'],
   say:         ['Message', 'Написати'],
+  more:        ['More about {name}', 'Більше про {name}'],
   asks:        ['Friend request', 'Запит у друзі'],
   accept:      ['Accept', 'Прийняти'],
   acceptOne:   ['Accept the request from {name}', 'Прийняти запит: {name}'],
