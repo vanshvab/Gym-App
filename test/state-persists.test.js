@@ -615,13 +615,13 @@ const CONTROLS=[
    also:x=>is(x,{v:'health',g:true,eyes:true},'edit mode was dropped by a reload')},
   /* breathing with a rhythm (ui/breath.js): the rhythm, the minutes, the sound, and the sound silenced in a session */
   {name:'the breathing rhythm, 4-7-8 tapped',
-   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[0].children[2].click()",
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelector('#br_pat').children[2].click()",
    read:"({v:viewOf('breath.pat',''),g:brPat()})",also:x=>is(x,{v:'478',g:'478'},'the rhythm was not kept')},
   {name:'the breathing length, 10 minutes tapped',
-   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[1].children[2].click()",
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('#seg-br_len button')[2].click()",
    read:"({v:viewOf('breath.min',0),g:brMin()})",also:x=>is(x,{v:10,g:10},'the length was not kept')},
   {name:'the breathing sound, the bowl tapped, then silenced in the session',
-   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[2].children[1].click();brStart();document.querySelector('#br_snd').click();ST.settings.sportRun='';save();NAV=[];render()",
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('#seg-br_kind button')[1].click();brStart();document.querySelector('#br_snd').click();ST.settings.sportRun='';save();NAV=[];render()",
    read:"({v:viewOf('breath.snd',''),m:viewOf('breath.mute',0),g:brSnd()})",also:x=>is(x,{v:'bowls',m:1,g:'off'},'the sound was not kept')},
   /* the bar back to a running session (ui/workout-bar.js; Ivan, 22 Dec): folded to the side with its own key */
   {name:'the bar of a running session, folded to the side',

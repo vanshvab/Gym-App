@@ -61,7 +61,7 @@ const RUN=(ago,plan,paused)=>"ST.mind=[];ST.settings.sportRun='meditate@'+(Date.
   t('left running for two hours it ends after its last breath and is saved as five minutes',()=>is([len,rec],[304000,[[[5,'timer','box']],'']]));
   t('no errors on the page',()=>is(p.errors,[]));
 
-  const still=await E("(()=>{const m=window.matchMedia;window.matchMedia=q=>/reduce/.test(q)?{matches:true,addEventListener(){}}:m.call(window,q);const e=document.createElement('div');e.innerHTML=brStage({k:'box'});document.body.appendChild(e);const s=e.firstChild,d=brPainter(s,[4,4,4,4]);const px=(x,y)=>{const c=s.querySelector('canvas'),k=c.width/s.clientWidth;return c.getContext('2d').getImageData(Math.round(x*k),Math.round(y*k),1,1).data[3]};d(4.8);const W=s.clientWidth,x=W/2,y=W/2-W*.37;const a=px(x-W*.15,y),b=px(x+W*.15,y);e.remove();window.matchMedia=m;return[a>60,Math.abs(a-b)<6]})()");
+  const still=await E("(()=>{const m=window.matchMedia;window.matchMedia=q=>/reduce/.test(q)?{matches:true,addEventListener(){}}:m.call(window,q);const e=document.createElement('div');e.innerHTML=brStage({k:'box'});document.body.appendChild(e);const s=e.firstChild,d=brPainter(s,[4,4,4,4]);const px=(x,y)=>{const c=s.querySelector('canvas'),k=d.at[2];return c.getContext('2d').getImageData(Math.round(x*k),Math.round(y*k),1,1).data[3]};d(4.8);const x=d.at[0],y=d.at[1]-d.G.H/2,W=d.G.W;const a=px(x-W*.2,y),b=px(x+W*.2,y);e.remove();window.matchMedia=m;return[a>60,Math.abs(a-b)<6]})()");
   t('with reduce-motion the whole side lights up in place, nothing travels',()=>is(still,[true,true]));
   console.log('\n'+pass+' passed, '+fail+' failed');
   await p.close(); process.exit(fail?1:0);

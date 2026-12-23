@@ -103,4 +103,10 @@ main on 14 Dec (palettes #53, radar #59, food #56/#62, water #57, plans #61) and
   strings `breath`, route `breath`; the session itself runs on `srun`. Ways in: Meditation and Yoga.
 - The session is one value, `settings.sportRun` = `meditate@start@stop@box-5[@pausedAt]`; the record in `ST.mind` carries `pat`.
 - Sound is synthesised (air + singing bowl), started by the tap on Start. A locked iPhone stops it, so the screen is kept on.
+- 22 Dec, second pass (Ivan on an iPhone: «Поламано і немає звуку і вібрації», «Треба допрацювати, покращити»): the light on the
+  page itself in both themes, the path drawn around the widest word (`BR_CLEAR`), rhythm tiles with their own shapes, no
+  tab bar, the bar in the page's flow. A shape's width to height is now the longest hold to the average breath, so 4-7-8 is
+  wide and the slow one tall. Sound is `playback` while a breath is heard (`sndType`), so an iPhone on silent plays it and
+  other audio pauses for it; it joins the breath it wakes in; what iOS stopped comes back at the next tap.
+- An iPhone gives a web page no vibration outside a tap: the kit's switch is tried, the screen promises nothing.
 - Open: the timer with bells, body scan, before sleep, before / after (docs of 21 Dec); studies in S205 are not checked.

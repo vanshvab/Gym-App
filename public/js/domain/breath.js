@@ -38,10 +38,12 @@ const brTotal=(sec,min)=>{const c=brCycle(sec),n=Math.max(1,Math.ceil(min*60/c-1
 
 /* The square, walked from the middle of its bottom-left corner: up the left side (in), along the top (hold),
    down the right side (out), back along the bottom (hold). Every change of phase falls on a corner. A hold of
-   0 s gives its side to the two breaths around it. Width to height follows holds to breaths. `size` px. */
-function brShape(sec,size){
-  const ratio=Math.max(.44,Math.min(1.25,Math.max(sec[1],sec[3])/Math.max(sec[0],sec[2])));
-  const H=ratio>1?size/ratio:size, W=H*ratio, r=Math.min(W,H)*(ratio<.6?.36:.22), PI=Math.PI;
+   0 s gives its side to the two breaths around it. Width to height is the longest hold to the average breath:
+   4-4-4-4 a square, no holds a tall shape, 4-7-8 a wide one. It fits `size` × `high` px (a square box if no `high`)
+   and is never narrower than `min`: the words stand inside it and the light must not run through them. */
+function brShape(sec,size,high,min){
+  const ratio=Math.max(.6,Math.min(1.25,Math.max(sec[1],sec[3])/((sec[0]+sec[2])/2)));
+  const H=Math.min(high||size,size/ratio), W=Math.min(size,Math.max(min||0,H*ratio)), r=Math.min(W,H)*(sec[1]||sec[3]?.22:.3), PI=Math.PI;
   const x0=-W/2,x1=W/2,y0=-H/2,y1=H/2,q=PI*r/2,ls=H-2*r,lw=W-2*r;
   const segs=[{c:[x0+r,y1-r],a:.75*PI,b:PI},{l:[x0,y1-r,x0,y0+r]},{c:[x0+r,y0+r],a:PI,b:1.5*PI},{l:[x0+r,y0,x1-r,y0]},
     {c:[x1-r,y0+r],a:1.5*PI,b:2*PI},{l:[x1,y0+r,x1,y1-r]},{c:[x1-r,y1-r],a:0,b:.5*PI},{l:[x1-r,y1,x0+r,y1]},{c:[x0+r,y1-r],a:.5*PI,b:.75*PI}];

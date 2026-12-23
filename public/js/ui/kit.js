@@ -36,7 +36,8 @@
                          label at the same width, disabled against a double
                          tap, a haptic on success or failure. Returns work().
      haptic(kind)        'tap' (a choice), 'ok' (done), 'bad' (failed),
-                         'heavy' (a moment). Android vibrates; iOS 18 ticks
+                         'heavy' (a moment), 'in' / 'hold' / 'out' (the
+                         parts of a breath). Android vibrates; iOS 18 ticks
                          through a native switch. Only from inside a tap.
    toast(msg,{kind}) in shell.js is the result: ok / warn / bad / event.
    With reduce-motion on, nothing turns or slides: the spinner and an unknown
@@ -1056,7 +1057,8 @@ async function uiBusy(btn,work){
 /* One haptic for the whole app. Android has navigator.vibrate. iOS Safari has
    not, but since iOS 18 toggling a native switch plays the system tick, so a
    detached switch is clicked once and dropped. Both only work inside a tap. */
-const HAPTIC_MS={tap:6,ok:14,heavy:40,bad:[18,60,18]};
+const HAPTIC_MS={tap:6,ok:14,heavy:40,bad:[18,60,18],
+  in:[14,70,24],hold:18,out:70};                       // breathing, told apart with the eyes shut: two rising, one short, one long
 /* The iPhone tick is a click on a hidden switch in <head> — and that click is
    a real event, dispatched while the tap that caused it is still being
    handled. Every document-level click handler saw it as a tap "outside":
