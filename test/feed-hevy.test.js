@@ -68,9 +68,11 @@ function cards(){
   await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
 
   for(const lang of ['uk','en']){
-    const P=await boot({lang,seed:'lifter',state:SIGNIN(ivan)});
+    /* Wired before the page opens (probe.js, o.wire): after it, the service worker taking control could send the page's
+       requests past the route, and the Feed then never loaded (CI, 23 Dec, twice). */
+    const calls=[];
+    const P=await boot({lang,seed:'lifter',state:SIGNIN(ivan),wire:page=>wire(page,W,calls)});
     if(!P){console.log('FAIL playwright is not installed here');process.exit(1)}
-    const calls=[]; await wire(P.page,W,calls);
     /* Masha's session: the fixture's longest one, through the app's own toPayload. */
     if(lang==='uk'){
       const pay=await P.value("(function(){const s=ST.sessions.slice().sort((a,b)=>b.entries.length-a.entries.length)[0];const p=toPayload(s);p.id='m-'+s.id;p.date=today();return p})()");
@@ -182,8 +184,8 @@ function cards(){
      to an under-18 — whether to appear among Active athletes, off until turned on. */
   {
     const teen=W.user('teen','Teen Lifter',{born:2009});
-    const P=await boot({lang:'uk',seed:'none',state:SIGNIN(teen)+"ST.profile.born=2009;ST.settings.feedVis={v:'all',at:1,teen:false};"});
-    const calls=[]; await wire(P.page,W,calls);
+    const calls=[];
+    const P=await boot({lang:'uk',seed:'none',state:SIGNIN(teen)+"ST.profile.born=2009;ST.settings.feedVis={v:'all',at:1,teen:false};",wire:page=>wire(page,W,calls)});
     const adultSees=await P.value("(function(){const b=ST.profile.born;ST.profile.born=1990;visSheet(false);const n=document.querySelectorAll('#scrim .visteen').length;closeSheet();ST.profile.born=b;return n})()");
     await P.page.evaluate('setSheet()');await P.page.waitForSelector('#p_vis');
     await P.page.click('#p_vis');await P.page.waitForSelector('#vissh');
