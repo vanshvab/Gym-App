@@ -101,7 +101,7 @@ function dlsExposures(date){
   const from=addDays(date,-(DLS.LOOK+DLS.REF)), by={}, all=Array.isArray(ST.sessions)?ST.sessions:[], names=dlsNameDays(all);
   all.forEach(s=>{
     if(!s||!s.date||s.date<from||s.date>date)return;
-    const m=dlsMeso(s); if(m&&isDeload(m,s.week))return;     // a deload is easy on purpose
+    if(easyWeek(s))return;                                    // a deload is easy on purpose, an imported one too (training.js)
     if(s.peak)return;                                         // a peak for a record (plan-peak.js): heavy doubles and half the sets, not a drop
     const day=dlsDayKey(s,names); if(!day)return;
     (s.entries||[]).forEach(en=>{
@@ -190,7 +190,7 @@ function dlsQuiet(date){
   let deload=false;
   (Array.isArray(ST.sessions)?ST.sessions:[]).forEach(s=>{
     if(!s||!s.date||s.date>date)return;
-    const m=dlsMeso(s); if(s.date>=from&&m&&isDeload(m,s.week))deload=true;
+    if(s.date>=from&&easyWeek(s))deload=true;
   });
   return deload||afterBreak(date);
 }
