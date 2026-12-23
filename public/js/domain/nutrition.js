@@ -314,6 +314,8 @@ function normalizeFood(){
   if(typeof baseRefresh==='function')baseRefresh(f);
   /* The foods of an imported diary stand in the recents (domain/food.js), for diaries imported before 22 Dec too. */
   recentImported(f);
+  /* Products put in place of a recipe's ingredients (domain/recipe-rules.js). */
+  if(typeof recipeSwapTidy==='function')recipeSwapTidy(f);
   return f;
 }
 

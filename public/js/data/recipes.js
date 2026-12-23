@@ -132,5 +132,9 @@ const RECIPE_COUNT={'egg-raw':[0,'piece'],'egg-boil':[0,'piece'],'apple':[0,'pie
   'bread-ww':[0,'slice'],'bread-w':[0,'slice'],'cheddar':[0,'slice'],'garlic':[0,'clove'],'whey':[0,'scoop'],
   'honey':[0,'tsp'],'butter':[0,'tsp'],'soy-sauce-ls':[0,'tbsp']};
 /* Foods sold with or without sugar added, for which USDA gives no added-sugar figure: a dish with one of them never says
-   "No added sugar", because we cannot show that it is true. */
-const RECIPE_SUGAR_UNSURE=['bread-ww','bread-w','bun','tortilla-w','pb','tom-crush','tom-paste','corn-can','soy-sauce-ls','whey'];
+   "No added sugar", because we cannot show that it is true. The last three lines are no ingredients of ours: a person may
+   put them in (recipeSwap). */
+const RECIPE_SUGAR_UNSURE=['bread-ww','bread-w','bun','tortilla-w','pb','tom-crush','tom-paste','corn-can','soy-sauce-ls','whey',
+  'bread-rye','tortilla-ww','pita-ww','pita-w','ricecake','fries-oven','ham','turkey-deli','kielbasa','bloodsaus','tom-can','kidney-can',
+  'chick-can','whitebean-can','hummus','almondbutter','peanuts','coconut','coconutmilk','soy-sauce','mustard','mayo','mayo-light','salsa',
+  'balsamic','pesto','broth-veg','broth-chk','horseradish','pickle','sauerkraut','varenyky','holubtsi'];
