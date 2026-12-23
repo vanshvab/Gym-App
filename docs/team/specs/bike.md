@@ -133,6 +133,24 @@ and shows in the same card as the app's own. Lap numbers are stable, so a note c
 - Tests: T54 (every template reads back the same); a workout with a pulse step is refused with the reason; opening in the real
   Zwift is a check by a person.
 
+### 2.8 Pause and shift, and the phone first (research of 22 Dec) — proposal
+
+The complaint: one illness or missed week breaks a plan, and a hard workout cannot be changed from a phone. Mockup of
+23 Dec: `overhuman-reports/step5-2026-12-23/` (outside the repo). Nothing here is built.
+
+- **Two choices, both shown before they happen:** move everything from today by N days, or skip those days and keep the
+  rest on its dates. The sheet names the next workout with its old and new date and how many workouts fall out.
+- **A race never moves.** When a shift runs into it, the workouts that no longer fit are named, easy ones first, never
+  the race week itself. Undo returns every date.
+- **No reason is asked.** Illness is health data and the shift does not need it.
+- Only planned entries move; a done workout and a day pinned by the person stay. Each moved `ST.cal` entry is a stamped
+  decision, so two phones agree. A coach's entries move for the athlete, and the coach sees it.
+- The app does not make the first week back easier by itself: that would be a new rule and needs a source and Ivan's
+  yes. The race projection reads the lower Fitness from the days off anyway.
+- **The builder (PR 7) is made for the phone first**, as already drawn in the bike mockups; the wide layout follows.
+- Tests: shift over a race, over a done ride, over a month end and a clock change; undo; the same shift on two devices.
+- Build: with PR 6 (calendar screens); the arithmetic in `domain/calendar.js` with PR 5.
+
 ## 3. Sources, and what the person sees without them
 
 The owner's archive (`test/fixtures/real/garmin-ivan-anon.json`): 543 rides, all with heart rate, 541 with heart-rate
