@@ -11,8 +11,7 @@
    Everything else — done, partly, missed, which workout belongs to which plan, the load of a day — is worked out from
    the history on every read and never written.
 
-   Not here yet: the gym program laid over the days (calGymForecast), what is sent to a watch (calSent), the day's
-   carbohydrates and the forecast of Form (calendar.md K3–K5, K8). */
+   Not here yet: what is sent to a watch (calSent) and the day's carbohydrates (calendar.md K5, K8). */
 
 /* Under half of the plan does not count as it; 80–120 % is done (load-model.md 2.6). A weekly series is at most half a
    year; load per hour is read off six weeks; a race week is the race day and the six before it. @source S279 */
@@ -133,7 +132,7 @@ function calPlan(x){
       const q=stwTotals({sport:x.sport,steps:x.steps},x.date), wp=x.sport==='bike'?calWeighted(x.steps):null, min=q.unknown?null:q.sec/60;
       return{min:min,load:wp!=null?min/60*wp*wp*100:q.open||q.unknown?null:q.load,dist:q.m>0?q.m/1000:null};
     }
-    if(x.src==='meso')return{min:null,load:null,dist:null};
+    if(x.src==='meso')return{min:null,load:loadOfPlanDay((ST.mesos||[]).find(m=>m&&m.id===x.meso.id),x.meso.w,x.meso.d),dist:null};
     const m=({bike:'power',run:'pace',swim:'css'})[x.sport], g=x.zone&&m?stwZoneTgt(m,x.zone):null;
     let rate=null;
     if(g)rate=Math.pow(stwF(g),x.sport==='swim'?3:2)*100; else rate=calRate(x.sport);
@@ -191,13 +190,53 @@ function calStatus(x){
   if(l&&l.fact){const s=l.share;return s==null?'done':s<CAL.DONE?'partial':s>CAL.OVER?'more':'done'}
   return x.date>today()?'planned':x.date===today()?'today':'missed';
 }
-/* Every plan and every workout of the days, each once: [{date, t, plan, st, fact, ask}]. scope: a sport, or 'all'. */
+/* ---------- the gym program over the days (calendar.md 4.5) ---------- */
+/* The days of program m that are still to be trained, on the dates they are likely to fall: [{date, w, d}] up to `to`.
+   Never stored: a day missed simply moves on to the next usual one, as in the app itself.
+     a date is free when it is a usual weekday, or marked as training by hand, and holds no gym workout done or planned;
+     a day marked as rest never is;
+     first the open days of the week in progress, the one the app recommends now before the others, then week by week in
+     the program's order, the deload included; a program with no end is laid out for this week and the next;
+     a day the person put on a date stays there, and a later week waits for it. Put on a date and missed, it is open
+     again: the program does not move on without it. */
+function calGymForecast(m,to,now){
+  now=now||Date.now();
+  const t=iso(new Date(now));
+  if(!m||!m.active||!(m.days||[]).length||mesoFinished(m)||isEnded(m)||!(to>=t))return[];
+  return stMemo('calGymForecast',[m.id,t,to,Math.floor(now/36e5)],function(){
+    const w0=mesoWeek(m), end=m.plain?w0+1:totalWeeks(m), usual=weekUsualDays(m.days.length), I=calIdx(), F=calDone(), pin={}, out=[];
+    I.list.forEach(x=>{if(x.src==='meso'&&x.meso.id===m.id&&(x.date>=t||x.skip))pin[x.meso.w+':'+x.meso.d]=x});
+    const free=function(d){
+      const mark=planMark(d);
+      return(mark===null?usual.indexOf(wdOf(d))>=0:mark)&&!(F.day[d]||[]).some(f=>f.sport==='gym')&&!(I.day[d]||[]).some(x=>x.sport==='gym'&&!x.skip);
+    };
+    let at=t;
+    for(let w=w0;w<=end&&at<=to;w++){
+      const open=openDays(m,w), rec=w===w0?weekRecDay(m,w,now).day:-1;
+      const line=open.filter(d=>!pin[w+':'+d]).sort((a,b)=>(b===rec)-(a===rec)||a-b);
+      for(const d of line){
+        while(at<=to&&!free(at))at=addDays(at,1);
+        if(at>to)break;
+        out.push({date:at,w:w,d:d});at=addDays(at,1);
+      }
+      open.forEach(d=>{const x=pin[w+':'+d];if(x&&!x.skip&&x.date>=at)at=addDays(x.date,1)});
+    }
+    return out;
+  });
+}
+/* The same days as entries of the calendar; est: the date is a guess, not a decision. */
+const calGymAhead=to=>(ST.mesos||[]).filter(m=>m&&m.active).reduce((a,m)=>a.concat(calGymForecast(m,to).map(o=>(
+  {id:'m:'+m.id+':'+o.w+':'+o.d,src:'meso',sport:'gym',date:o.date,t:null,skip:false,fact:null,est:true,meso:{id:m.id,w:o.w,d:o.d}}))),[]);
+
+/* Every plan and every workout of the days, each once: [{date, t, plan, st, fact, ask}]. scope: a sport, or 'all'.
+   st 'forecast': a gym day on the date it will likely fall. */
 function calItems(from,to,scope){
   const out=[], all=!scope||scope==='all', plans=calList().filter(x=>x.date>=from&&x.date<=to), claimed={};
   plans.forEach(function(x){
     const l=calLink(x.date).by[x.id]||{};
     if(all||x.sport===scope)out.push({date:x.date,t:x.t,plan:x,st:calStatus(x),fact:l.fact||null,ask:l.ask||null});
   });
+  if(all||scope==='gym')calGymAhead(to).forEach(x=>{if(x.date>=from)out.push({date:x.date,t:null,plan:x,st:'forecast',fact:null,ask:null})});
   /* Plans of other days may hold a workout of these: chosen by hand, or a gym day done on another date. */
   plans.concat(calIdx().far).forEach(function(x){const l=calLink(x.date).by[x.id];if(l&&l.fact)claimed[l.fact.k+':'+l.fact.id]=1;
     if(l&&l.ask)l.ask.forEach(f=>{claimed[f.k+':'+f.id]=1})});
@@ -206,25 +245,27 @@ function calItems(from,to,scope){
   });
   return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.t==null?1440:a.t)-(b.t==null?1440:b.t));
 }
-/* The load still ahead, day by day. What was skipped adds nothing; `known` is false where a plan's load is not known. */
+/* The load still ahead, day by day: {total, bySport, known, unknown:{sport: plans whose load is not known}}. What was
+   skipped adds nothing. The gym days the program will likely fall on are in it. */
 function calPlannedLoad(from,to){
   const out={}, now=today();
-  calList().forEach(function(x){
+  calList().concat(calGymAhead(to)).forEach(function(x){
     if(x.date<from||x.date>to||x.date<now||x.skip)return;
-    const l=calLink(x.date).by[x.id]; if(l&&(l.fact||l.ask))return;
-    const o=out[x.date]||(out[x.date]={total:0,bySport:{},known:true}), L=calPlan(x).load;
-    if(L==null){o.known=false;return}
+    const l=x.est?null:calLink(x.date).by[x.id]; if(l&&(l.fact||l.ask))return;
+    const o=out[x.date]||(out[x.date]={total:0,bySport:{},known:true,unknown:{}}), L=calPlan(x).load;
+    if(L==null){o.known=false;o.unknown[x.sport]=(o.unknown[x.sport]||0)+1;return}
     o.total+=L;o.bySport[x.sport]=(o.bySport[x.sport]||0)+L;
   });
   return out;
 }
-/* A week, planned against done: {plan:{n,min,load,dist}, done:{…}, unknown} — unknown: plans whose load is not known. */
+/* A week, planned against done: {plan:{n,min,load,dist}, done:{…}, unknown} — unknown: plans whose load is not known.
+   Only what the person planned: a gym day on a likely date is not a promise to be measured against. */
 function calWeekSummary(ws,scope){
   const zero=()=>({n:0,min:0,load:0,dist:0}), r={plan:zero(),done:zero(),unknown:0};
   const add=(o,s)=>{o.n++;o.min+=s.min||0;o.load+=s.load||0;o.dist+=s.dist||0};
   const facts={};
   calItems(ws,addDays(ws,6),scope).forEach(function(i){
-    if(i.plan&&!i.plan.skip){const p=calPlan(i.plan);add(r.plan,p);if(p.load==null)r.unknown++}
+    if(i.plan&&!i.plan.skip&&!i.plan.est){const p=calPlan(i.plan);add(r.plan,p);if(p.load==null)r.unknown++}
     (i.fact?[i.fact]:i.ask||[]).forEach(f=>{const k=f.k+':'+f.id;if(!facts[k]){facts[k]=1;add(r.done,calFactSize(f))}});
   });
   return r;

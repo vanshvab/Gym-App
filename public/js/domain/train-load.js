@@ -142,6 +142,16 @@ function loadKindOf(ex){
   if(ex.t!=='compound')return LOAD.KIND.other;
   return (ex.pri||[]).some(m=>LOAD_LOWER.indexOf(m)>=0)?LOAD.KIND.lower:LOAD.KIND.compound;
 }
+/* One working set at this reserve (null: not known) of a movement of this kind. */
+const loadSet=(rir,kind)=>LOAD.GYM_SET*(rir==null?1.0:LOAD.EFFORT[clamp(Math.round(rir),0,5)])*kind;
+/* A program day not done yet: the sets the week plans, at the week's own target reserve. */
+function loadOfPlanDay(m,w,d){
+  const slots=m&&m.days&&m.days[d]&&m.days[d].slots; if(!slots)return null;
+  return slots.reduce(function(a,sl,si){
+    const r=targetRIR(m,w,sl.exId);
+    return a+(+plannedSets(m,d,si,w)||0)*loadSet(isFinite(r)?r:null,loadKindOf(exById(sl.exId)));
+  },0);
+}
 /* {load, sets, rated}. An unrated set takes the plan week's target RIR;
    outside a plan it counts as RIR 2 (×1.00). */
 function loadOfSession(sess){
@@ -153,8 +163,7 @@ function loadOfSession(sess){
       let r=setRIR(s);
       if(r!=null)rated++;
       else if(m){r=targetRIR(m,sess.week||1,en.exId);if(!isFinite(r))r=null}
-      const eff=r==null?1.0:LOAD.EFFORT[clamp(Math.round(r),0,5)];
-      load+=LOAD.GYM_SET*eff*kind; sets++;
+      load+=loadSet(r,kind); sets++;
     });
   });
   return{load:load,sets:sets,rated:rated};
@@ -207,12 +216,14 @@ function loadWord(pct){
   return pct>0.05?'fresh':pct>=-0.10?'steady':pct>=-0.30?'building':'tired';
 }
 /* Every day from the first day of this sport's history to `to`, each with
-   its load, the end-of-day Fitness and Fatigue, and the morning's Form. */
-function loadRun(to,sport){
+   its load, the end-of-day Fitness and Fatigue, and the morning's Form.
+   ahead: load still planned, by day (calPlannedLoad), added to what was done. */
+function loadRun(to,sport,ahead){
   const first=loadFirstDay(), rows=[];
   if(!first||first>to)return{rows:rows,first:null};
   const days=loadDays(first,to), kF=1-Math.exp(-1/LOAD.TAU_FIT), kT=1-Math.exp(-1/LOAD.TAU_FAT);
-  const of=d=>{const o=days[d];if(!o)return 0;return sport&&sport!=='all'?(o.bySport[sport]||0):o.total};
+  const part=o=>!o?0:sport&&sport!=='all'?(o.bySport[sport]||0):o.total;
+  const of=d=>part(days[d])+(ahead?part(ahead[d]):0);
   let start=null;
   for(let d=first;d<=to;d=addDays(d,1))if(of(d)>0){start=d;break}
   if(!start)return{rows:rows,first:null};
@@ -262,6 +273,26 @@ function loadState(date,sport){
     fitness:fit?r.F0:null, fatigue:r.n>=LOAD.NEED_FAT?r.T0:null,
     form:fit?f.form:null, formPct:fit?f.pct:null, word:fit?loadWord(f.pct):null,
     ready:{days:r.n,need:LOAD.NEED_FIT}};
+}
+
+/* What the plan makes of it: today…to, {rows:[a row of loadSeries + {known}], until}. Today is what was done plus what is
+   still planned. known: false on a day with a workout whose load nobody can tell; it adds nothing rather than a guess.
+   until: the last day anything is planned (null: nothing) — past it the rows only say what rest would do. The days
+   behind are never touched, and a history too short to show a number is not made long enough by days to come. */
+function loadForecast(to,sport){
+  const now=today(), all=!sport||sport==='all', ahead=to>=now?calPlannedLoad(now,to):{};
+  const mine=o=>all||o.bySport[sport]!=null||!!o.unknown[sport];
+  const until=Object.keys(ahead).filter(d=>mine(ahead[d])).sort().pop()||null;
+  const have=loadRun(now,sport).rows.pop(), n=have?have.n:0, rows=[];
+  loadRun(to,sport,ahead).rows.forEach(function(r){
+    if(r.date<now)return;
+    const o=ahead[r.date], x=loadRow(r);
+    if(n<LOAD.NEED_FIT)x.fitness=x.form=x.formPct=x.word=null;
+    if(n<LOAD.NEED_FAT)x.fatigue=null;
+    x.known=!o||(all?o.known:!o.unknown[sport]);
+    rows.push(x);
+  });
+  return{rows:rows,until:until};
 }
 
 /* ---------- warnings (L9), with the numbers behind them ----------

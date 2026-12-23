@@ -39,3 +39,11 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Measured with 2,000 entries, half with steps: 908 KB, a save 3 ms, two months read in 4 ms. That is five years or more of plans; `calTidy` is
   not switched on, but the size has to be looked at again before a coach fills calendars.
 - Cardio logged inside a gym session (`sessCardio`) is not matched to a plan yet.
+
+## 23 Dec: the gym program over the days, and the load ahead (calendar.md 4.5, 8.2; K3, K4)
+- `calGymForecast(m,to,now)`: the open program days on their likely dates; `weekUsualDays(n)` (`domain/nutrition.js`) is the one rule for
+  usual weekdays, taken out of `weekTrainPlanRaw` with the same answer. `calItems` carries them as `forecast`, `calPlannedLoad` counts them.
+- `loadOfPlanDay(m,w,d)`, `loadForecast(to,sport)` (`domain/train-load.js`): `{rows, until}`; a day with a workout of unknown load has
+  `known:false`; under 42 days of real history there is no Fitness, however many days are planned.
+- Decided here, not in the spec: a gym day fixed on a date and missed goes back into the line, since the program does not move on without it.
+- Not done: `calPlan` gives no minutes for a gym day; the day's carbohydrates from the calendar (K5) change numbers and wait for Ivan's yes.
