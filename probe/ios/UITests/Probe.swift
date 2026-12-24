@@ -16,7 +16,12 @@ final class Probe: XCTestCase {
     safari.launch(); sleep(4)
     any(safari, ["Continue", "Not Now", "Close"], 3)?.tap()
     safari.open(URL(string: url)!); _ = safari.buttons["Send code"].waitForExistence(timeout: 120); sleep(2); shot("safari")
-    if let s = any(safari, ["ShareButton", "Share"], 3) { s.tap() } else { any(safari, ["MoreMenuButton", "More", "Page Menu", "PageFormatMenuButton"], 5)?.tap(); sleep(2); shot("menu"); any(safari, ["ShareButton", "Share", "Share…"], 5)?.tap() }
+    /* Safari puts a tip over its menu on a first run: closed, and the menu asked for again, until the share sheet is up. */
+    let sheet = safari.cells.matching(identifier: "actionGroupCell").firstMatch
+    for _ in 0..<5 where !sheet.exists {
+      if let s = any(safari, ["ShareButton", "Share", "Share…"], 2) { s.tap() } else {
+        any(safari, ["Close", "xmark"], 1)?.tap(); any(safari, ["MoreMenuButton"], 5)?.tap(); sleep(3); shot("menu"); any(safari, ["ShareButton", "Share", "Share…"], 4)?.tap() }
+      _ = sheet.waitForExistence(timeout: 8) }
     sleep(3); shot("share")
     var add = any(safari, ["Add to Home Screen"], 2)
     /* The actions' own "View More", not the row of apps above it, which has a "More" too. */
