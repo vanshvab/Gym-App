@@ -908,7 +908,7 @@ function doneSet(ei,si,opt){
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
     if(s.mk==='myo'&&tk==='wr'&&!s.warm&&!later&&!myoEnough(s))myoPause(ei,si);
-    else if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
+    else if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei,true);
     /* the weight on the signed scale where the movement is on it: help minus, added weight plus (Ivan, 15 Dec) */
     const sgn=liftSigned(en.exId)&&+s.w?(exAsst(en.exId)?'\u2212':'+'):'';
     if(isPR(en.exId,s,ST.draft.id,ST.draft.date,ST.draft)){toast(t('lift.newBest'),{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+sgn+kgStr(wShow(s.w,en.exId))+' '+t('lift.kgU')+' × '+s.reps});
@@ -1557,7 +1557,8 @@ function showMuscles(){
    The timer is an end time kept in the draft, so it is saved with the sets
    and reads the same after a reload. On the logger it is the pill with its
    controls; on any other screen the workout bar carries the countdown. */
-function startRest(sec,ei){if(!ST.draft)return;restAudio();ST.draft.rest=restStart(sec,Date.now(),ei);save();drawRest();restSync()}
+/* held: the caller saves right after, so the whole state is not written twice for one tap (doneSet). */
+function startRest(sec,ei,held){if(!ST.draft)return;restAudio();ST.draft.rest=restStart(sec,Date.now(),ei);if(!held)save();drawRest();restSync()}
 /* The push for the end of the rest. The page is frozen as soon as the phone
    locks, so the server sends it (worker/push.js RestTimer). This compares the
    rest the draft holds with the one last handed to the server and sends only

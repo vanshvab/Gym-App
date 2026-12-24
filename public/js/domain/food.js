@@ -4,7 +4,16 @@
 */
 
 /* ---------- food ---------- */
-const dayFood=d=>ST.food.log.filter(f=>f.date===d);
+/* The diary by day, put together once between edits (stMemo): Food and Health ask for some hundred days in one draw, and
+   each asked walked the whole diary — a year of it is 2000 entries (speed check, 24 Dec). An entry added or a list put in
+   place of the old one is seen without a save too. */
+function foodByDay(){
+  const L=ST.food.log, make=()=>{const m=new Map();L.forEach(f=>{const l=m.get(f.date);if(l)l.push(f);else m.set(f.date,[f])});return{L,m}};
+  if(typeof stMemo!=='function')return make().m;
+  const v=stMemo('foodByDay',[L.length],make);
+  return(v.L===L?v:make()).m;
+}
+const dayFood=d=>(foodByDay().get(d)||[]).slice();
 /* The day's food, and what supplements of one's own add to it (suppIntakeDay,
    domain/nutrients.js: only on a day with food logged, never twice). */
 const dayTotals=d=>{const t=sumFood(dayFood(d));
