@@ -38,6 +38,13 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
     none(files.filter(f=>fs.statSync(path.join(PUB,f)).size>80*1024));
   });
 
+  /* Ivan's iPhone, 24 Dec: the clock's strip and Safari's bar were white around a black page. Safari takes them from the page's own colours and scheme. */
+  await t('the bars of a phone stay dark around the page: it says it is dark, and nothing light is pinned to the edge of a touch screen',async()=>{
+    none(LANGS.filter(l=>!HTML[l].includes('<meta name="color-scheme" content="dark"><meta name="theme-color" content="#08080A">')));
+    const css=rd('site/site.css');if(!/html\{[^}]*color-scheme:dark;background:#08080A;/.test(css)||!/body\{[^}]*background:#08080A;/.test(css))throw new Error('html and body are not plainly dark');
+    if(!/matches\)document\.body\.append\(tip\)/.test(rd('site/home.js')))throw new Error('the white label of the mouse is on a touch screen');
+  });
+
   await t('the three pages are one page: the same tags in the same order, and each names the other',()=>{
     const tags=h=>[...h.slice(h.indexOf('<body>')).matchAll(/<(\/?[a-z0-9]+)[^>]*?(?: id="([^"]+)")?[^>]*>/g)].map(m=>m[1]).join(' ');
     none(LANGS.filter(l=>tags(HTML[l])!==tags(HTML.en)).map(l=>l+': the markup differs from the English'));
@@ -173,6 +180,13 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
       await c.close()}
     none((await Promise.all(LANGS.flatMap(l=>[[320,568],[390,844],[430,932],[820,1180],[1024,768],[1440,900]].map(async([w,h])=>{const {p,c}=await open(w,h,l);const r=await p.evaluate(()=>[...document.querySelectorAll('.seg')].filter(e=>e.clientWidth).map(e=>{const B=[...e.querySelectorAll('button')],W=e.getBoundingClientRect(),q=B.map(b=>b.getBoundingClientRect()),slides=e.scrollWidth-e.clientWidth>2;
       const cut=q.find(b=>b.right>W.right+1),f=cut&&(W.right-cut.left)/cut.width;return[e.id,q.some(b=>b.height<48||b.width<48)?'a tab under 48':'',slides&&innerWidth>=700?'slides on a computer':'',slides&&(Math.abs(W.left)>1||Math.abs(W.right-innerWidth)>1)?'does not reach the edges':'',slides&&!(f>.2&&f<.8)?'the next tab is not cut in sight: '+f:''].filter(Boolean)}).filter(x=>x.length>1).map(x=>x.join(' ')));await c.close();return r.map(x=>l+' '+w+' '+x)})))).flat());
+  });
+  await t('a font that arrives late does not leave the switch measured in another one',async()=>{
+    const c=await b.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true}),p=await c.newPage();let go;const gate=new Promise(k=>go=k);
+    await p.route('**/*.woff2',async r=>{await gate;await r.continue()});await p.goto(base+'/en/',{waitUntil:'domcontentloaded'});await p.waitForSelector('#gseg .sp',{state:'attached'});
+    const pads=()=>p.evaluate(()=>[...document.querySelectorAll('.seg')].map(e=>e.id+':'+getComputedStyle(e.querySelector('button')).paddingLeft).join(' ')),face=()=>p.evaluate(()=>document.fonts.check('600 15px Onest'));
+    await p.waitForTimeout(400);if(await face())throw new Error('ASSUMPTION BROKEN: the font was not held back');go();await p.waitForFunction(()=>document.fonts.check('600 15px Onest')&&document.fonts.status==='loaded');await p.waitForTimeout(300);const late=await pads();
+    await p.unroute('**/*.woff2');await p.reload();await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);const warm=await pads();if(late!==warm)throw new Error(late+' against '+warm);await c.close();
   });
   await t('the exercise card says what the app itself would say next time, for every weight, repetition and reserve it lets you enter',()=>{
     const vm=require('vm'),src=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js'].map(f=>rd('js/'+f)).join('\n;\n');

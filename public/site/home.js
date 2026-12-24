@@ -21,7 +21,7 @@ const set=i=>{if(drag)return;const same=i===cur;mark(i);show();if(!same)view()};
 /* the space inside a tab: as asked by the page where all of them fit, else the one that leaves the last name in sight cut in the middle */
 const fit=()=>{el.style.removeProperty('--sg');if(!el.clientWidth||!room())return;const base=parseFloat(getComputedStyle(b[0]).paddingLeft),ink=b.map(x=>x.offsetWidth-2*base),x0=row.offsetLeft+3;if(innerWidth>=700)for(let p=base;p>=10;p--){el.style.setProperty('--sg',p+'px');if(!room())return}let best=base,far=1;
 for(let p=base;p<=base+12;p++){let x=x0;for(const w of ink){const t=w+2*p;if(x+t>el.clientWidth){const d=Math.abs((el.clientWidth-x)/t-.5);if(d<far-.02){far=d;best=p}break}x+=t+2}}el.style.setProperty('--sg',best+'px')};
-let was=0;new ResizeObserver(()=>{if(drag||el.clientWidth===was)return;was=el.clientWidth;fit();show(true);view(true)}).observe(el);document.fonts.ready.then(()=>{fit();show(true)});
+let was=0;new ResizeObserver(()=>{if(drag||el.clientWidth===was)return;was=el.clientWidth;fit();show(true);view(true)}).observe(el);const face=()=>{if(!drag){fit();show(true)}};document.fonts.ready.then(face);document.fonts.addEventListener('loadingdone',face);
 const choose=i=>{set(i);pick(i,true)};b.forEach((x,i)=>x.onclick=e=>{const skip=eaten&&e.detail;eaten=false;if(!skip)choose(i)});
 row.addEventListener('pointerdown',e=>{eaten=false;const t=e.target.closest('button');if(e.button||!e.isPrimary||cur<0||t!==b[cur])return;
 const from=cur,x0=e.clientX,grab=x0-t.getBoundingClientRect().left;let px=x0,on=false;t.setPointerCapture(e.pointerId);
@@ -59,8 +59,8 @@ const hit={};Object.keys(BOX).forEach(k=>{const i=new Image;i.onload=()=>{const 
 function under(f,e){const r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;for(const k in hit){if(!k.startsWith(f.dataset.s))continue;const b=BOX[k],u=Math.floor((x-b[0])/b[2]*60),v=Math.floor((y-b[1])/b[3]*60);if(u<0||v<0||u>59||v>59||hit[k][(v*60+u)*4+3]<90)continue;return k.split('-')[1]}return null}
 $$('#zfig .fig').forEach(f=>f.onclick=e=>{const z=Z.find(q=>q.k===under(f,e));if(z){zc=z;zone()}});
 /* a mouse over a figure names the muscle and lights it, front and back together */
-const tip=document.body.appendChild(Object.assign(document.createElement('div'),{className:'mtip',hidden:true}));
-if(matchMedia('(hover:hover)').matches)['#hfig','#zfig','#sfig','#rfig'].forEach(q=>{const root=$(q);let was=null;const set=m=>{if(m===was)return;was=m;root.querySelectorAll('.mu').forEach(x=>x.classList.toggle('hov',x.dataset.m===m));tip.hidden=!m;if(m){const z=q==='#zfig'&&Z.find(x=>x.k===m);tip.textContent=TX.m[m]+(z?': '+sets(z.v):'')}};
+const tip=Object.assign(document.createElement('div'),{className:'mtip',hidden:true});
+if(matchMedia('(hover:hover)').matches)document.body.append(tip),['#hfig','#zfig','#sfig','#rfig'].forEach(q=>{const root=$(q);let was=null;const set=m=>{if(m===was)return;was=m;root.querySelectorAll('.mu').forEach(x=>x.classList.toggle('hov',x.dataset.m===m));tip.hidden=!m;if(m){const z=q==='#zfig'&&Z.find(x=>x.k===m);tip.textContent=TX.m[m]+(z?': '+sets(z.v):'')}};
 root.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const f=e.target.closest('.fig');set(f?under(f,e):null);if(was)tip.style.transform=`translate(${Math.min(innerWidth-tip.offsetWidth-8,e.clientX+16)}px,${e.clientY-44}px)`});root.addEventListener('pointerleave',()=>set(null));addEventListener('scroll',()=>set(null),{passive:true})});
 /* ---- food ---- */
 const DAY0={k:1323,p:78};let day={...DAY0},dayOn=RM;
