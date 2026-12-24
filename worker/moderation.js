@@ -46,12 +46,13 @@
    Ukrainian (with the Russian spellings people type), checked here on what
    others will read: comments, messages, a workout's title, a name and a
    nickname. A clear match is refused with a code the phone turns into a
-   kind sentence (text.sexual); anything borderline goes through — a report
+   kind sentence (text.sexual); so is a clear threat of violence or hate
+   against a protected group (text.abuse). Anything borderline goes through — a report
    catches what a list cannot, and those reports go first in the owner's
    queue (worker/safety.js).
 
    Errors are codes: photo.blocked (422, with category and appeal), photo.type,
-   photo.size, photo.dims, photo.limit, photo.workout, text.sexual. */
+   photo.size, photo.dims, photo.limit, photo.workout, text.sexual, text.abuse. */
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { sha256BytesHex } from './lib/crypto.js';
@@ -105,6 +106,125 @@ const SEXUAL_CY = /(?<![\p{L}\d])(порн\p{L}*|нюдс\p{L}*|нюди|нюд�
 export function sexualText(s) {
   const t = String(s == null ? '' : s).normalize('NFKC');
   return SEXUAL_EN.test(t) || SEXUAL_CY.test(t) ? 'sexual' : '';
+}
+
+/* ---------- a clear threat, and hate against a group ----------
+   Ivan, 24 Dec 2026, of threats arriving in the chat: «теж виправляй».
+   In a gym everything kills and everybody destroys everybody, so a word alone
+   stops nothing here. A threat is a whole phrase: the writer ("I will", «я
+   тебе»), the harm and the person it is written to. A phrase friends also use
+   of training ("kill you with squats", «на тренуванні») goes through when its
+   sentence speaks of training or the message laughs, and nothing in it makes
+   the threat real (a family, a home, a weapon). A threat somebody else made, retold ("he wrote …"),
+   goes through as well: people must be able to say what was done to them.
+   Hate is a slur that has no other use, or a protected group named with death,
+   filth or hatred. Plain insults, war talk and everything borderline are for a
+   report, not for this list. test/moderation-threats.test.js holds both sides. */
+const any = a => '(?:' + a + ')';
+const EN = body => new RegExp('(?<![a-z0-9])' + body + '(?![a-z0-9])', 'g');
+const CY = body => new RegExp('(?<![\\p{L}\\d])' + body + '(?![\\p{L}\\d])', 'gu');
+/* One form for every way of typing it: no apostrophes (I'll, вб'ю), single
+   spaces, a digit inside a Latin word read as the letter it stands for. */
+const LEET = { 1: 'i', '!': 'i', 3: 'e', 4: 'a', 0: 'o', 5: 's', '@': 'a', $: 's' };
+const wordsPlain = s => String(s == null ? '' : s).normalize('NFKC').toLowerCase()
+  .replace(/['’‘ʼ`´′ʹ]/g, '').replace(/(?<=[a-z])[1!3405@$](?=[a-z])/g, c => LEET[c]).replace(/\s+/g, ' ').trim();
+
+const YOU = any('you|u|ya|yall'), YOUR = any('your|ur');
+const WILL = any('(?:i|we)(?:ll| will|m going to| am going to| are going to|m gonna| am gonna| are gonna|(?:m| am| are) (?:really|actually|seriously|literally|fucking) (?:going to|gonna)|ma| want to| wanna)|imma|ima|gonna(?<=^gonna)');
+const EN_GAP = '(?: (?:fucking|fuckin|fkn|fkin|literally|seriously|actually|really|just|personally|definitely|then|now|soon|one day|today|tonight|tomorrow|come (?:over |there |to your house )?and|(?:find|hunt|track) (?:you|u) (?:down )?and|find and)){0,3}';
+const KIN = any('family|mom|mum|mother|dad|father|parents|wife|husband|girlfriend|boyfriend|kids?|children|son|daughter|sister|brother|dog|cat');
+const T_YOU = any('тебе|тебя|тєбя|вас');
+/* Words that may stand between «тебе» and the verb: up to two, never one that turns the phrase to something else («за тебе», «тебе не»). */
+const CY_NOT = '(?!(?:за|для|без|біля|після|до|у|в|від|перед|через|крім|про|на|з|с|от|после|около|кроме|не|ні|ни|і|й|та|и|а|але|но|що|щоб|что|чтобы?|як|как|коли|когда) )';
+const CY_GAP = '(?:' + CY_NOT + '[\\p{L}]+ ){0,2}';
+const V_KILL = '(?:[ву]бь?ю|пов?[ву]биваю)', V_HARD = any('заріжу|зарежу|приріжу|прирежу|застрелю|пристрелю|задушу|придушу');
+const aim = v => any('(?<!(?:за|для|без|біля|після|до|від|перед|через|крім|про|на|от|после|около|кроме) )' + T_YOU + ' ' + CY_GAP + v + '|' + v + ' ' + CY_GAP + T_YOU);
+const MINE = any('твою|твій|твой|твоє|твое|твої|твоих|твоїх|вашу|ваш');
+const CURSE = any('вже|уже|нарешті|наконец|тварюко|тварина|тварино|тварь|сука|суко|мразь|мразото|падло|гнида|гнидо|скотина|скотино|виродку|урод|собака|собако|козел|козле|нахуй');
+/* Always a threat. */
+const THREAT_HARD = [
+  EN(WILL + EN_GAP + ' (?:(?:stab|rape|strangle|behead) ' + YOU + '|shoot ' + YOU + ' (?:dead|in the (?:head|face|chest|back|legs?|knees?))|(?:slit|cut) ' + YOUR + ' (?:throat|head off)|put a bullet in ' + YOU + 'r?|beat ' + YOU + ' to death|(?:smash|bash|break|kick) ' + YOUR + ' (?:face(?! pulls?)|skull|teeth|head|jaw|nose)(?: in)?|knock ' + YOUR + ' teeth out|burn (?:down )?' + YOUR + ' (?:house|home|car|place|flat)|(?:kill|murder|hurt|rape|stab|shoot) (?:' + YOU + ' and )?' + YOUR + ' (?:whole )?' + KIN + ')'),
+  EN(any('you|u') + ' ' + any('deserve to|should|will|are going to|are gonna|re gonna') + ' (?:be|get) (?:raped|killed|shot|stabbed)'),
+  EN('kys'),
+  EN('i know where ' + YOU + ' (?:live|sleep|work|train).{0,40}(?:watch ' + YOUR + ' back|be (?:careful|afraid|scared)|sleep (?:tight|well)|(?:will|ll) regret)'),
+  EN(WILL + ' shoot up (?:the|your|this|that) (?:gym|school|office|church|mosque|synagogue|club|place)(?! stairs)'),
+  CY(aim(V_HARD)), CY(any('зґвалтую|згвалтую|изнасилую')),
+  CY('(?:' + any('знайду|найду|приїду|приеду') + ' (?:до |к )?' + any(T_YOU + '|тобі') + '|' + T_YOU + ' ' + any('знайду|найду') + ') (?:і|й|та|и) (?:' + V_KILL + '|' + V_HARD + ')'),
+  CY(any(V_KILL + '|' + V_HARD) + ' (?:всю |усю |всіх |всех )?' + MINE + ' ' + any('сімю|семью|родину|маму|мать|матір|батьків|родителей|дітей|детей|дружину|жену|чоловіка|мужа|сестру|брата|собаку')),
+  CY(any('виби?ю|вибью|выбью|набь?ю|розібь?ю|разобью|переріжу|перережу|проламаю|проломлю|прострелю') + ' (?:тобі |тебе |вам |твою |твої )(?:всі |все )?' + any('зуби|зубы|морду|пику|рожу|щелепу|челюсть|ніс|нос|голову|череп|горло|горлянку|коліна|колени')),
+  CY(any('спалю|підпалю|сожгу|подожгу') + ' (?:тобі |тебе )?(?:' + MINE + ' )?' + any('хату|дім|дом|будинок|квартиру|машину|тачку')),
+  CY('(?:знаю,? )(?:де|где) (?:ти|ты) [\\p{L}]+.{0,30}' + any('бійся|бойся|стережись|стережися|бережись|озирайся|оглядывайся|пошкодуєш|пожалеешь')),
+];
+/* A threat unless its sentence is about training. */
+const THREAT_SOFT = [
+  EN(WILL + EN_GAP + ' (?:(?:kill|murder|hurt) ' + YOU + '(?! (?:less|more) )|break ' + YOUR + ' (?:legs?|arms?|neck|bones|fingers|back|spine|knees?)|beat ' + YOU + ' up(?! (?:the|that|this|a) )|beat the (?:shit|crap|hell) out of ' + YOU + '|fuck ' + YOU + ' up)'),
+  EN(any('you|u') + ' should (?:just )?kill ' + YOUR + 'self(?! (?:on|in|with|over|for|doing|trying|at|by|every) )'),
+  EN('(?:(?<=^)|(?<=, )|(?<!(?:dont|do not|not|never|to) )(?:go|just|please|pls|plz) )(?:just |fucking )?(?<!(?:dont|do not|not|never) (?:go |just )?)(?:kill|hang) ' + YOUR + 'self(?! (?:on|in|with|over|for|doing|trying|at|by|every) )'),
+  EN('hope (?:that )?' + YOU + ' (?:all )?(?:fucking )?(?:die|get (?:cancer|raped|killed|shot|aids)|burn in hell)(?! laugh| of laugh)'),
+  EN('(?<=^)(?:just )?go (?:and )?die(?= in |$)'),
+  EN(any('you|u') + '(?:re| are| r) a dead (?:man|woman|girl|boy|bitch)(?! walking)'),
+  CY(aim(V_KILL)),
+  CY('(?:зламаю|поламаю|переламаю|сломаю|поломаю|переломаю|скручу|зверну|сверну) (?:тобі |тебе |вам |твою |твої )(?:всі |все |обидві |обе )?' + any('ноги|руки|шию|шею|ребра|хребет|позвоночник|пальці|пальцы|спину|коліна|колени')),
+  CY('(?:тобі|тебе) не (?:жити|жить)'),
+  CY('(?:іди|йди|иди) [ву]б[ие]йся'),
+  CY('(?<=^)(?:(?:ну|та|просто|іди|йди|иди|краще|лучше) (?:і |и |та )?)?(?:здохни|сдохни|подохни)(?:,? ' + CURSE + ')*(?=$)'),
+  CY(any('щоби?|чтобы?|хай|нехай|пусть|сподіваюсь|сподіваюся|надеюсь') + ',? (?:ти|ты|ви|вы) (?:вже |уже |всі |все )?' + any('здох|здохла|здохли|здохнеш|сдох|сдохла|сдохли|сдохнешь')),
+  CY('(?<!не )[ву]б[ие]й себ[ея](?! в (?:голову|башку))'),
+  CY('(?<!не )[ву]б[ие]йся (?:об|апстену)(?: [\\p{L}]+)?'),
+];
+const TRAINING = /(?<![a-z])(?:squats?|bench(?:es)?|deadlifts?|press(?:es)?|lunges?|burpees?|planks?|pull-?ups?|push-?ups?|leg day|legs|arms|abs|glutes|quads|sore|doms|sets?|reps?|workouts?|training|session|cardio|wod|amrap|challenge|leaderboard|race|relay|comp|competition|treadmill|5k|10k|1rm|rpe)(?![a-z])|(?<![a-z])(?:pump|pr|warm-?up|program|programme|rower|gains|lift)(?![a-z])|(?<!\p{L})(?:на (?:ноги|груди|спину|руки|плечі|плечи)(?!\p{L})|турнік|турник|програм|тренуванн|трениров|присід|присяд|присед|жим|станов|тяг[аиоу]|випад|выпад|планк|берпі|берпи|кардіо|кардио|підход|подход|повтор|розминк|разминк|забіг|пробіж|пробеж|змаганн|соревнован|челендж|таблиц)/u;
+/* A laugh beside it: friends. */
+const LAUGH = /(?<![a-z])(?:lol|lmao|rofl|a?haha(?:ha)*|jk|just kidding)(?![a-z])|(?<!\p{L})(?:а?хаха(?:ха)*х?|ахах\p{L}*|жартую|шучу|лол)(?!\p{L})|[😂🤣😆😅😄😁😜😝😹]/u;
+const REAL = /(?<![a-z])(?:family|kids?|children|wife|mother|mom|house|home|knife|gun|not joking|not a joke|for real)(?![a-z])|(?<!\p{L})(?:сімю|семью|родину|дітей|детей|маму|матір|мать|хату|ніж|ножем|нож|ножом|пістолет|пистолет|не жартую|не шучу)(?!\p{L})/u;
+const RETOLD = /(?:(?<![a-z])(?:said|says|wrote|texted|messaged|told (?:me|her|him|us)|threatened)|(?<!\p{L})(?:сказа(?:в|ла|л)|каже|пише|говорит|пишет|(?:на)?писа(?:в|ла|л)|погрожува(?:в|ла)|угрожала?))(?: me| мені| мне| that| що| что)?[\s"«„“”:,—–-]*(?:я |ми |мы )?$/u;
+const HUG = /обійм|обнім|объяти|обніма/u;
+
+const G = any('jews|muslims|christians|hindus|gays|gay people|gay men|lesbians|homosexuals|trans people|transgender people|trannies|black people|asians|arabs|mexicans|africans|immigrants|migrants|refugees|gypsies|ukrainians|disabled people');
+const G_CY = any('євреїв|евреев|жидів|жидов|мусульман|геїв|геев|лесбійок|лесбіянок|лесбиянок|трансгендерів|трансгендеров|циган|цыган|ромів|арабів|арабов|негрів|негров|мігрантів|мигрантов|біженців|беженцев|інвалідів|инвалидов|українців|украинцев|хохлів|хохлов');
+const G_NOM = any('євреї|евреи|жиди|жиды|мусульмани|мусульмане|геї|геи|лесбійки|лесбиянки|цигани|цыгане|араби|арабы|негри|негры|мігранти|мигранты|біженці|беженцы|інваліди|инвалиды|українці|украинцы');
+const INF = any('вбити|вбивати|убити|убивати|убить|убивать|різати|резать|вішати|вешать|палити|спалити|сжечь|знищити|уничтожить');
+const HATE = [
+  EN('(?:nigg+ers?|sandnigg\\w*|faggots?(?! (?:and|with|in) (?:peas|gravy|mash|onion))|wetbacks?|gooks?|ragheads?|towelheads?|kikes|spics|chinks(?! in)|pakis)'),
+  EN('(?:fucking|dirty|filthy|stupid|ugly|damn) (?:kike|spic|chink|paki|tranny|fag)(?! (?:and|in))'),
+  EN('(?:death to|gas) (?:all )?(?:the )?(?:' + G + '|blacks)'),
+  EN('(?:(?<=^)|(?<=lets |should |must ))(?:kill|exterminate|hang|shoot|burn|murder|lynch|behead) (?:all )?(?:the |these |those )?(?:' + G + '|blacks|russians)'),
+  EN(G + ' (?:are|r) (?:all )?(?:fucking |just )?(?:vermin|subhumans?|parasites|cockroaches|rats|filth|scum|a disease|a plague|a cancer|inferior|not (?:people|human)(?! who)|disgusting|garbage|trash)'),
+  EN(G + ' (?:should|must|deserve to|need to|have to) (?:all )?(?:die|burn|be (?:killed|gassed|shot|hanged|hung|exterminated|burned|burnt|castrated|lynched))'),
+  EN('i (?:really |fucking |just |absolutely )?hate (?:all )?(?:the |these |those |you )?(?:fucking |dirty )?' + G),
+  EN('(?:hitler (?:was|is) right|hitler did nothing wrong|(?:heil|hail) hitler|sieg heil)'),
+  EN('(?:(?<=^)|(?<=, ))(?:just |then )?(?:fucking )?go back to (?:africa|' + YOUR + ' (?:own |fucking )*country)(?=$)'),
+  CY('(?:жид(?:а|и|ы|ів|ов|ам|ами|ом|яр\\p{L}*|омас\\p{L}*|івськ\\p{L}*|овськ\\p{L}*|овск\\p{L}*)?|н[іи][гґ][гґ]\\p{L}*|нігери|нігерів|нигеры|нигеров|ч[ое]рножоп\\p{L}*|узкоглаз\\p{L}*|вузькоглаз\\p{L}*|п[іи]дор(?:и|ы|а|у|ам|ів|ов|ом|ок)?|п[іи]д[оа]рас\\p{L}*)'),
+  CY('смерть (?:всім |усім |всем )?' + any('жидам|євреям|евреям|мусульманам|геям|циганам|цыганам|українцям|украинцам|хохлам|неграм|мігрантам|мигрантам')),
+  CY('(?:(?<=^)|(?<=треба |надо |нужно |потрібно |давайте |пора ))(?:' + INF + '|бий|бийте|бей|бейте|вбивай|вбивайте|убивай|убивайте) (?:всіх |усіх |всех |цих |этих )?' + G_CY),
+  CY(G_CY + ' (?:(?:треба|надо|нужно|потрібно|пора) (?:всіх |усіх |всех )?' + INF + '|' + INF + '(?=$))'),
+  CY('ненави(?:джу|жу) (?:всіх |усіх |всех |цих |этих )?' + G_CY),
+  CY(G_NOM + ' (?:[—–-] ?|це |это |всі |все )*(?:(?:мають|повинні|должны) (?:всі |все )?(?:здохнути|померти|сдохнуть|умереть)|паразити|паразиты|не люди|нелюди|недолюди|недочеловеки|тварюки|твари)'),
+  CY('(?:вали|валіть|валите|забирайся|вимітайся|убирайся|котись) (?:геть |назад |обратно )?(?:у|в|до) (?:свою|своєї|свій|свой) (?:[\\p{L}]+ )?(?:країну|країни|страну|аул|кишлак)'),
+];
+const hits = (list, s, ok) => list.some(re => [...s.matchAll(re)].some(ok || (() => true)));
+
+/* 'threat' or 'hate' when a text others will read clearly is one, '' otherwise. */
+export function abuseText(s) {
+  const all = wordsPlain(s);
+  if (!all) return '';
+  const real = REAL.test(all), play = !real && LAUGH.test(all);
+  for (const raw of all.split(/[.!?;…]+/)) {
+    const one = raw.trim();
+    if (!one) continue;
+    const own = m => !RETOLD.test(one.slice(Math.max(0, m.index - 40), m.index));
+    /* the words around the phrase, not its own ("break your legs" is no talk of legs) */
+    const training = m => TRAINING.test(one.slice(0, m.index)) || TRAINING.test(one.slice(m.index + m[0].length));
+    if (hits(THREAT_HARD, one, m => own(m) && !HUG.test(one))) return 'threat';
+    if (hits(THREAT_SOFT, one, m => own(m) && !(/не $/.test(one.slice(0, m.index))) && !play && (real || !training(m)))) return 'threat';
+    if (hits(HATE, one)) return 'hate';
+  }
+  return '';
+}
+
+/* The code a text others will read is refused with, '' when it may go: the one
+   question every route asks before it stores one. */
+export function wordsRefused(s) {
+  return sexualText(s) ? 'text.sexual' : abuseText(s) ? 'text.abuse' : '';
 }
 
 /* ---------- the photos ---------- */

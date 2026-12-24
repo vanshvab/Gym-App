@@ -71,6 +71,8 @@ strings('body',{
   'mod.whyBtn': ['Why?', 'Чому?'],
   'mod.text':   ["That has words that aren't allowed here. Try saying it another way.",
                  'Тут є слова, які в нас заборонені. Спробуй сказати інакше.'],
+  'mod.abuse':  ["Not sent: this reads as a threat or as hate against a group of people. If you meant something else, try saying it another way.",
+                 'Не надіслано: це звучить як погроза або ненависть до групи людей. Якщо йшлося про інше, спробуй сказати інакше.'],
 
   /* picking photos for a check-in */
   inApp:        ['Take in the app', 'Зняти в застосунку'],

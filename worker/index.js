@@ -21,7 +21,7 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
-import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
+import { photoRoute, photoResolve, heldCount, wordsRefused } from './moderation.js';
 import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
@@ -1786,8 +1786,8 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
     const name = str(body.name, 40) || null;
     let handle = str(body.handle, 60).toLowerCase();
-    /* Others read both: nothing clearly sexual (worker/moderation.js). */
-    if (sexualText(name) || sexualText(handle && handle.replace(/_/g, ' '))) return fail('text.sexual');
+    /* Others read both: nothing clearly sexual, no threat, no hate (worker/moderation.js). */
+    const words = wordsRefused(name) || wordsRefused(handle && handle.replace(/_/g, ' ')); if (words) return fail(words);
     if (handle && handle !== me.handle) {
       if (!validHandle(handle)) return bad('Нікнейм: 3–20 символів, латиниця, цифри, _');
       const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
@@ -1853,10 +1853,10 @@ const ROUTES = checkRoutes([
          sets=excluded.sets, payload=excluded.payload
        WHERE workouts.user_id = excluded.user_id`
     );
-    /* A title friends would read that is clearly sexual is not shared: the
+    /* A title friends would read that is clearly sexual, a threat or hate is not shared: the
        workout is, under no title (worker/moderation.js). The sync runs in the
        background, so the answer names them (`untitled`) rather than failing the batch. */
-    const untitled = valid.filter(w => sexualText(str(w.title, 120)) || sexualText(str(w.meso, 60))).map(w => str(w.id, 40));
+    const untitled = valid.filter(w => wordsRefused(str(w.title, 120)) || wordsRefused(str(w.meso, 60))).map(w => str(w.id, 40));
     const batch = fit.map(([w, payload]) => stmt.bind(
       str(w.id, 40), me.id, str(w.date, 10),
       untitled.includes(str(w.id, 40)) ? '' : str(w.title, 120), untitled.includes(str(w.id, 40)) ? '' : str(w.meso, 60),
@@ -1974,7 +1974,7 @@ const ROUTES = checkRoutes([
       const text = String(body.body || '').trim().slice(0, 500);
       if (!text) return bad('Порожній коментар');
       if (!(await socialWithin(env, me, 'comment'))) return tooManyMine();
-      if (sexualText(text)) return fail('text.sexual');
+      const words = wordsRefused(text); if (words) return fail(words);
       const id = crypto.randomUUID();
       await env.DB.prepare(
         'INSERT INTO comments (id,workout_id,user_id,body,created_at) VALUES (?1,?2,?3,?4,?5)'
@@ -2182,7 +2182,7 @@ const ROUTES = checkRoutes([
     const held = await modRefusal(env, me); if (held) return held;
     const text = String(body.body || '').trim().slice(0, 2000);
     if (!text) return bad('Порожнє повідомлення');
-    if (sexualText(text)) return fail('text.sexual');
+    const words = wordsRefused(text); if (words) return fail(words);
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);

@@ -68,5 +68,6 @@ strings('progshare',{
   errBig:     ['This folder is too big. Send its programs one by one.', 'Папка завелика. Надішли програми по одній.'],
   errLinks:   ['You have 50 links. Turn one off first.', 'У тебе вже 50 посилань. Спершу вимкни одне.'],
   errText:    ['The names or notes hold sexual words, so it was not sent', 'У назвах чи нотатках є слова 18+, тому не надіслано'],
+  errAbuse:   ['The names or notes read as a threat or as hate against a group, so it was not sent', 'Назви чи нотатки звучать як погроза або ненависть до групи людей, тому не надіслано'],
   err:        ['Could not send. Try again.', 'Не вдалося надіслати. Спробуй ще.'],
 });

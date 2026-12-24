@@ -70,8 +70,9 @@ async function api(path,opts){
     const er=data&&data.error, said=typeof er==='string'?er:(er&&typeof er.message==='string'?er.message:'');
     const e=res.status>=500&&(!said||res.status===500)?fail('server',apiSay('net.server'),res.status)
       :fail(er&&er.code||(/^[a-z][a-z_]*(\.[a-z_]+)+$/.test(said)?said:(res.status>=500?'server':'refused')),(SRV_SAY[said]&&apiSay(SRV_SAY[said]))||said||apiSay('net.failed',{n:res.status}),res.status);
-    /* Words the server refused as clearly sexual (worker/moderation.js): one kind sentence, wherever it was typed. */
-    if(e.code==='text.sexual'&&typeof t==='function')e.message=t('body.mod.text');
+    /* Words the server refused (worker/moderation.js): one kind sentence, wherever they were typed. */
+    const words={'text.sexual':'body.mod.text','text.abuse':'body.mod.abuse'}[e.code];
+    if(words&&typeof t==='function')e.message=t(words);
     e.data=data;throw e;
   }
   return data;
