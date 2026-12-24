@@ -73,7 +73,7 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 ## 📸 Body, photos, friends
 - `domain/bodyfat.js`, `photofat.js`, `body-map.js`
 - `data/photos.js`, `data/avatars.js`
-- `ui/screen-bfai.js`, `ui/screen-checkin.js`, `ui/screen-crew.js` (social), `ui/share-card.js`, `ui/camera.js`
+- `ui/screen-bfai.js`, `ui/screen-checkin.js`, `ui/screen-crew.js` (social), `ui/share-card.js`, `ui/share-sports.js`, `ui/camera.js`
 - `worker/avatar.js`, `worker/safety.js`
 
 ## 🌸 Cycle tracking (new area, Ivan 13 Dec)

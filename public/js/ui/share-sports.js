@@ -83,8 +83,10 @@ function shareSportsCanvas(s){
     if(dark){c.globalCompositeOperation='lighter';c.globalAlpha=.35;c.drawImage(s.img,x,y,w,h)}
     c.restore();
   }
-  L.blk='num';c.fillStyle=col.fg;c.font=shareUB(P.num);shareTrack(c,-P.num*.04);
-  let y=h0+(P.hero-P.num*.72-(fmt==='square'?36:48))/2;
+  /* three digits (a year of training) are set smaller beside the figure, never cut */
+  let nz=P.num;const set=()=>{c.font=shareUB(nz);shareTrack(c,-nz*.04)};
+  L.blk='num';c.fillStyle=col.fg;set();while(nz>30&&c.measureText(s.num).width>room0-2){nz-=2;set()}
+  let y=h0+(P.hero-nz*.72-(fmt==='square'?36:48))/2;
   y=shareCpN(L,c,s.num,M-2,y,room0,'left').y;shareTrack(c,0);
   /* beside the figure, never over it: its longest word sets the size */
   let lf=fmt==='story'?17:14;const long=()=>Math.max(...s.lab.split(' ').map(w=>c.measureText(w).width));
@@ -94,8 +96,8 @@ function shareSportsCanvas(s){
   if(s.time){c.fillStyle=col.fg2;c.font=shareFont(fmt==='story'?14:12.5,500);shareCpT(L,c,s.time,M,y+(fmt==='square'?8:11),room0)}
   /* every sport of the period, none left out: more of them stand closer, then in two columns */
   const foot=shareCpFoot(L,c,W,H,col.fg2), y0=h1+(fmt==='story'?22:14), y1=foot-(fmt==='story'?18:12), n=s.rows.length;
-  const cols=n>=P.two?2:1, per=Math.ceil(n/cols), rh=Math.min(P.row,(y1-y0)/Math.max(per,1)), gap=18, cw=(W-2*M-(cols-1)*gap)/cols;
-  const ps=Math.min(34,rh-6), fs=Math.max(8.5,Math.min(13.5,rh*.33)), free=Math.max(0,y1-y0-rh*per);
+  const cols=n>=P.two?2:1, per=Math.ceil(n/cols), rh=Math.min(P.row,(y1-y0)/Math.max(per,1)), gap=14, cw=(W-2*M-(cols-1)*gap)/cols;
+  const ps=Math.min(cols===2?26:34,rh-6), fs=Math.max(8.5,Math.min(13.5,rh*.33)), free=Math.max(0,y1-y0-rh*per);
   L.blk='rows';
   s.rows.forEach((r,i)=>{
     const x=M+Math.floor(i/per)*(cw+gap), yy=y0+free*(fmt==='story'?.35:.5)+(i%per)*rh, me=r.k===s.lead, im=s.pics&&s.pics[r.k];
@@ -103,7 +105,7 @@ function shareSportsCanvas(s){
     if(im){c.drawImage(im,x,yy,ps,ps);if(!me){c.globalCompositeOperation='saturation';c.fillStyle='#808080';c.fillRect(x,yy,ps,ps)}}
     else{c.strokeStyle=col.fg;c.lineWidth=1.3;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>{c.beginPath();c.arc(x+ps/2+q[0]*ps*.12,yy+ps/2+q[1]*ps*.12,ps*.085,0,7);c.stroke()})}
     c.restore();
-    const tx=x+ps+10, tw=x+cw-tx, by=yy+ps*.5;
+    const tx=x+ps+(cols===2?7:10), tw=x+cw-tx, by=yy+ps*.5;
     c.fillStyle=col.fg;c.font=shareUB(fs*1.15,'700');const nw=c.measureText(r.n).width;shareNum(L,c,r.n,x+cw,by,60,'right');
     /* a long name is set smaller rather than cut */
     const room=tw-nw-8;let nf=fs;c.font=shareFont(nf,600);while(nf>7&&c.measureText(r.name).width>room)c.font=shareFont(nf-=.5,600);
