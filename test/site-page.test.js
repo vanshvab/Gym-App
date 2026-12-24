@@ -1,4 +1,4 @@
-/* The public pages /en/ and /uk/ (docs/site/plan.md), served with exactly the headers a visitor gets (public/_headers).
+/* The public pages /en/, /no/ and /uk/ (docs/site/plan.md), served with exactly the headers a visitor gets (public/_headers).
    Ivan, 24 Dec, of the draft: «дуже погано оптимізований для вебу. Переконайся, що все гарно працює для телефону,
    для ширини ПК і великого екрану». So on every size: nothing fails in the console, nothing pushes the page sideways,
    and on a tablet and a computer every scene is exactly one screen under the strip. Until his yes the page is also
@@ -6,6 +6,7 @@
    And Ivan, the same day: «Переконайся що ця сторінка існує англійською та українською без помилок та міксів». So every
    button is pressed and every slider moved, each word that ever appears on the page or in its labels is collected, and a
    Latin word on the Ukrainian page or a Cyrillic one on the English page fails, as does a wrong form after a number.
+   English and Norwegian share an alphabet, so a word both pages say must be on the short list of words that are the same in both languages (SAME).
 
      node test/site-page.test.js
 */
@@ -18,12 +19,12 @@ let pass=0,fail=0;
 const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n     '+e.message)}};
 const none=a=>{if(a.length)throw new Error(a.slice(0,8).join(' | '))};
 const files=[];(function walk(d){for(const f of fs.readdirSync(path.join(PUB,d))){const p=d+'/'+f;if(fs.statSync(path.join(PUB,p)).isDirectory())walk(p);else files.push(p)}})('site');
-const DIR={en:'en',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntries(LANGS.map(l=>[l,rd(DIR[l]+'/index.html')])),html=Object.values(HTML).join('');
+const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntries(LANGS.map(l=>[l,rd(DIR[l]+'/index.html')])),html=Object.values(HTML).join('');
 
 (async()=>{
   await t('the page asks search engines to stay away, and the app neither links nor lists it',()=>{
     none(LANGS.filter(l=>!/<meta name="robots" content="noindex">/.test(HTML[l])));
-    none(['index.html','sw.js','manifest.webmanifest'].filter(f=>/["'(]\.?\/?(uk|en|site)\//.test(rd(f))));
+    none(['index.html','sw.js','manifest.webmanifest'].filter(f=>/["'(]\.?\/?(uk|en|no|site)\//.test(rd(f))));
   });
   await t('nothing comes from another host, and every file the page names exists',()=>{
     const src=html.replace(/<link rel="alternate"[^>]+>/g,'')+rd('site/site.css')+files.filter(f=>/\.js$/.test(f)).map(rd).join('');
@@ -37,14 +38,14 @@ const DIR={en:'en',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntries(LANGS
     none(files.filter(f=>fs.statSync(path.join(PUB,f)).size>80*1024));
   });
 
-  await t('the two pages are one page: the same tags in the same order, and each names the other',()=>{
+  await t('the three pages are one page: the same tags in the same order, and each names the other',()=>{
     const tags=h=>[...h.slice(h.indexOf('<body>')).matchAll(/<(\/?[a-z0-9]+)[^>]*?(?: id="([^"]+)")?[^>]*>/g)].map(m=>m[1]).join(' ');
     none(LANGS.filter(l=>tags(HTML[l])!==tags(HTML.en)).map(l=>l+': the markup differs from the English'));
     for(const l of LANGS){if(!HTML[l].includes('<html lang="'+l+'">'))throw new Error(l+': lang');
       for(const o of LANGS)if(!HTML[l].includes(`<link rel="alternate" hreflang="${o}" href="https://overhuman.app/${DIR[o]}/">`))throw new Error(l+': no hreflang '+o)}
     const keys=l=>{const T=new Function(rd('site/'+l+'.js')+';return TX')(),o=[];(function w(v,p){if(Array.isArray(v)||v&&typeof v==='object')for(const k in v)w(v[k],p+'.'+k);else o.push(p+':'+typeof v)})(T,'');return o};
-    const b=keys('en');for(const l of ['uk']){const a=keys(l);none(a.filter(k=>!b.includes(k)).map(k=>'only '+l+' '+k).concat(b.filter(k=>!a.includes(k)).map(k=>'not in '+l+' '+k)))}
-    none(['uk.js','en.js','races.js'].concat(LANGS.map(l=>'../'+DIR[l]+'/index.html')).filter(f=>/\u2014/.test(fs.readFileSync(path.join(PUB,'site',f),'utf8'))).map(f=>f+' has a long dash'));
+    const b=keys('en');for(const l of ['uk','nb']){const a=keys(l);none(a.filter(k=>!b.includes(k)).map(k=>'only '+l+' '+k).concat(b.filter(k=>!a.includes(k)).map(k=>'not in '+l+' '+k)))}
+    none(['uk.js','en.js','nb.js','races.js'].concat(LANGS.map(l=>'../'+DIR[l]+'/index.html')).filter(f=>/\u2014/.test(fs.readFileSync(path.join(PUB,'site',f),'utf8'))).map(f=>f+' has a long dash'));
   });
 
   const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);const f=path.join(PUB,p.endsWith('/')?p+'index.html':p);
@@ -103,7 +104,7 @@ const DIR={en:'en',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntries(LANGS
     const lit=(rd('site/uk.js').replace(/\/\*[\s\S]*?\*\//g,'').match(/'(?:[^'\\]|\\.)*'|`[^`]*`/g)||[]).map(x=>x.replace(/\$\{[^}]*\}/g,' ').replace(/<[^>]*>|&nbsp;|\\u[0-9a-f]{4}/gi,' '));
     if(lit.length<250)throw new Error('only '+lit.length+' texts read');
     none(lit.flatMap(x=>(x.match(/[A-Za-z]+/g)||[]).filter(w=>!NAMES.includes(w)).map(w=>w+' in '+cut(x))));
-    for(const f of ['site/en.js','en/index.html'])none(rd(f).replace(/<a class="lang"[^>]*lang="uk"[^>]*>[^<]*<\/a>/g,'').split('\n').filter(x=>/[\u0400-\u04FF]/.test(x)).map(cut));none(/[\u0400-\u04FF]/.test(rd('site/home.js'))?['home.js has a Ukrainian text']:[]);
+    for(const f of ['site/en.js','site/nb.js','no/index.html','en/index.html'])none(rd(f).replace(/<a class="lang"[^>]*lang="uk"[^>]*>[^<]*<\/a>/g,'').split('\n').filter(x=>/[\u0400-\u04FF]/.test(x)).map(cut));none(/[\u0400-\u04FF]/.test(rd('site/home.js'))?['home.js has a Ukrainian text']:[]);
   });
   await t('/uk/ never says a word in another language, in any state',async()=>{const{said,img}=await walks.uk;
     none([...new Set(said.flatMap(s=>(s.match(/[A-Za-z]+/g)||[]).filter(w=>!NAMES.includes(w)).map(w=>w+' in "'+cut(s)+'"')))]);
@@ -115,12 +116,23 @@ const DIR={en:'en',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntries(LANGS
     none(said.filter(s=>/[\u0400-\u04FF]/.test(s)).map(cut));none(said.filter(s=>/\d,(\d{1,2}(?!\d)|\d{4})/.test(s)).map(cut));none(img.filter(s=>/-uk\./.test(s)));
     none(said.filter(s=>/(?<![\d.,:–])1\s(sets|weeks|nights|hours|minutes|reps|watts|runs|programs)\b/.test(s)||/(?<![\d.,:])([02-9]|\d{2,})\s(set|week|night|hour|minute|rep|watt)\b(?! \d)/.test(s)).map(cut));
   });
+  /* the same word, spelt the same, in Norwegian and in English */
+  const SAME='a abs all alt android app april arm at august best biceps bit data db diet fast fat for full g google hack halv hard helt hold hurt i iphone kan kcal kg km label langs load m man mat max min mine minus mot not nov november offer on over pdf per plan plus press problem program protein reps reserve s salt sep september shakshuka sprint start store stress support t tempo time timer to trapezius triceps under var w watt'.split(' ');
+  const words=(a)=>new Set(a.flatMap(s=>s.toLowerCase().match(/[a-zæøåé]+/g)||[]));
+  await t('/no/ and /en/ share no word but names and the words that are the same in both, and /no/ writes numbers the Norwegian way',async()=>{const nb=(await walks.nb),en=words((await walks.en).said),names=NAMES.map(x=>x.toLowerCase());
+    none([...words(nb.said)].filter(w=>en.has(w)&&!SAME.includes(w)&&!names.includes(w)).map(w=>w+' in "'+cut(nb.said.find(s=>new RegExp('(^|[^a-zæøå])'+w+'($|[^a-zæøå])','i').test(s))||'')+'"'));
+    none(nb.said.filter(s=>/[\u0400-\u04FF]/.test(s)||/\d\.\d/.test(s)||/\d%/.test(s)).map(cut));none([...en].filter(w=>/[æøå]/.test(w)));none(nb.img.filter(s=>/-uk\./.test(s)));
+    none(nb.said.filter(s=>/(?<![\d.,:–])1\s(uker|netter|timer|minutter|repetisjoner|dager)(?![a-zæøå])/.test(s)||/(?<![\d.,:])([02-9]|\d{2,})\s(uke|natt|time|minutt|repetisjon|dag)(?![a-zæøå])/.test(s)).map(cut));
+    none(nb.said.filter(s=>/\b(helbrede|kurere|garantert|behandler|lege deg)/i.test(s)).map(cut));
+  });
   await t('the page says which languages the app has, beside the button and in the questions',()=>{none(LANGS.filter(l=>!/class="btn" href="\/">[^<]+<\/a><p class="note al">[^<]+</.test(HTML[l])));
-    const lang=rd('js/core/lang.js');if(/'nb'|"nb"|'no'/.test(lang))throw new Error('the app has Norwegian now: say so on the page');if(LANGS.some(l=>(HTML[l].match(/works in&nbsp;English|працює українською/g)||[]).length!==1))throw new Error('the line about the languages is written once, under the button')});
+    const lang=rd('js/core/lang.js');if(/'nb'|"nb"|'no'/.test(lang))throw new Error('the app has Norwegian now: say so on the page');if(!/<p class="note al">[^<]*Norsk er under arbeid\.</.test(HTML.nb))throw new Error('/no/ must say the app is not in Norwegian yet');
+    none(LANGS.filter(l=>HTML[l].split(l==='nb'?'under arbeid.':l==='uk'?'працює українською':'works in&nbsp;English').length!==2&&l!=='nb'));if((HTML.nb.match(/Norsk er/g)||[]).length!==1)throw new Error('the line about Norwegian is written twice')});
   await t('the language switch opens the same page in the other language, at the same section, and back',async()=>{
     const {p,c}=await open(1440,900);await p.evaluate(()=>document.querySelector('#food').scrollIntoView());await p.waitForTimeout(200);
-    if(await p.evaluate(()=>document.querySelectorAll('.lang').length)!==3)throw new Error('three switches expected');
+    if(await p.evaluate(()=>document.querySelectorAll('.lang').length)!==6)throw new Error('two links in each of three switches expected');
     const go=l=>p.evaluate(l=>document.querySelector('footer .lang[lang='+l+']').click(),l);
+    await go('nb');await p.waitForURL('**/no/#food');await p.waitForFunction(()=>document.querySelector('.lang').hash==='#food');
     await go('en');await p.waitForURL('**/en/#food');if(await p.evaluate(()=>document.documentElement.lang)!=='en')throw new Error('not English');await p.waitForFunction(()=>document.querySelector('.lang').hash==='#food');
     await go('uk');await p.waitForURL('**/uk/#food');await c.close();
   });
