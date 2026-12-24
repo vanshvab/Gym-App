@@ -1,4 +1,4 @@
-# Wahoo, Polar and Hammerhead: the server part
+# Wahoo, Polar, Hammerhead and Intervals.icu: the server part
 
 `worker/links.js`, tests in `test/worker-links.test.js`. Off until the keys are set; the rows appear in Connections only for a service whose keys are set
 (`public/js/data/links.js`, `public/js/ui/screen-links.js`, tests in `test/links-screen.test.js`).
@@ -23,6 +23,7 @@
 | `POST :service/taken` | `{ids}` the phone has |
 | `POST :service/disconnect` | tells the service, deletes everything here; for Wahoo also its workouts in the account's copy |
 | `POST :service/hook` | the service's notices |
+| `POST intervals/plan` | planned workouts into the calendar at Intervals.icu, or out of it: `{put, del}` |
 
 ## Turning one on
 
@@ -41,6 +42,20 @@ Then the owner enters the secrets, each with `npx wrangler secret put NAME`:
   `POLAR_HOOK_SECRET`. Until that key is set only a ping is answered.
   `curl -u <client id> -H 'content-type: application/json' -d '{"events":["EXERCISE"],"url":"https://overhuman.app/api/links/polar/hook"}' https://www.polaraccesslink.com/v3/webhooks`
 - `HAMMERHEAD_CLIENT_ID`, `HAMMERHEAD_CLIENT_SECRET`, `HAMMERHEAD_HOOK_SECRET`
+
+### Intervals.icu
+
+We only write planned workouts into the person's calendar there. The rules were read on 24 Dec 2026:
+[sign-in](https://forum.intervals.icu/t/intervals-icu-oauth-support/2759), [calendar upload](https://forum.intervals.icu/t/uploading-planned-workouts-to-intervals-icu/63624),
+[limits](https://forum.intervals.icu/t/api-access-to-intervals-icu/609) (5000 requests a day at least, 100 a person up to 500 people).
+
+1. On Intervals.icu, Settings › Apps › Manage App: the redirect is `https://overhuman.app/api/links/intervals/callback`. No webhook is needed.
+2. In Cloudflare the owner enters `INTERVALS_CLIENT_ID` and `INTERVALS_CLIENT_SECRET`, and `LINKS_TOKEN_KEY` if it is not there yet (`openssl rand -base64 32`; one key for all services).
+3. The row appears in Connections. Try it first with one account: connect, plan a ride, Send to… › Intervals.icu, look at the calendar there, move the ride here, reopen the app, look again, take it off, disconnect.
+4. To hide it again, delete `INTERVALS_CLIENT_SECRET`.
+
+The day a workout is changed here it is sent again: when the app is opened, or left. A version decided earlier never replaces a later one.
+Changing the threshold alone does not resend a workout that went as a .FIT.
 
 ## Where they differ (their own documentation, read 23 Dec 2026)
 

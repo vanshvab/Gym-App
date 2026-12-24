@@ -89,6 +89,18 @@ const SERVICES = {
     },
   },
 };
+/* One we only write to: planned workouts into the person's calendar, and nothing is read. Its rules (read 24 Dec 2026):
+   forum.intervals.icu/t/2759 (sign-in: a token with no end and no renewal, a new one replaces the old) and /t/63624
+   (events/bulk with upsert: an external_id is matched only among the events this app made). */
+SERVICES.intervals = {
+  name: 'Intervals.icu', sends: true, auth: 'https://intervals.icu/oauth/authorize', token: 'https://intervals.icu/api/oauth/token',
+  api: 'https://intervals.icu/api/v1', scope: 'CALENDAR:WRITE',
+  who: async tk => tk.athlete && tk.athlete.id,
+  revoke: (conn, token) => fetch('https://intervals.icu/api/v1/disconnect-app', { method: 'DELETE', headers: { authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(TIMEOUT) }),
+  put: (list, get) => get('/athlete/0/events/bulk?upsert=true&upsertOnUid=false&updatePlanApplied=false', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(list.map(x => ({
+    category: 'WORKOUT', start_date_local: x.date + 'T00:00:00', type: x.sport === 'run' ? 'Run' : 'Ride', name: x.name, filename: x.file, file_contents_base64: x.data, external_id: x.id }))) }),
+  del: (ids, get) => get('/athlete/0/events/bulk-delete', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ids.map(id => ({ external_id: id }))) }),
+};
 export const LINK_IDS = Object.keys(SERVICES);
 
 /* An answer that is not a yes is an error, never "nothing there"; 401 is kept apart, because it ends the link. */
@@ -118,6 +130,7 @@ async function make(env) {
     'CREATE UNIQUE INDEX IF NOT EXISTS idx_link_accounts_ext ON link_accounts(service, ext_user)',
     'CREATE TABLE IF NOT EXISTS link_flow (state TEXT PRIMARY KEY, user_id TEXT NOT NULL, service TEXT NOT NULL, expires_at INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS link_waiting (user_id TEXT NOT NULL, service TEXT NOT NULL, ext_id TEXT NOT NULL, created_at INTEGER NOT NULL, taken_at INTEGER, PRIMARY KEY (user_id, service, ext_id))',
+    'CREATE TABLE IF NOT EXISTS link_sent (user_id TEXT NOT NULL, service TEXT NOT NULL, ext_id TEXT NOT NULL, date TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, service, ext_id))',
   ].map(s => env.DB.prepare(s)));
 }
 
@@ -196,7 +209,8 @@ export async function linkCallback(env, url, p, cookies, full) {
   const other = await env.DB.prepare('SELECT user_id FROM link_accounts WHERE service = ?1 AND ext_user = ?2 AND user_id <> ?3').bind(p, ext, flow.user_id).first();
   if (other) return back('taken');
   const [ac, re, ex] = await sealed(c, tk);
-  /* Another account of the service than before: what waited belonged to the old one. */
+  /* Another account of the service than before: what waited, and what was sent, belonged to the old one. */
+  await env.DB.prepare('DELETE FROM link_sent WHERE user_id = ?1 AND service = ?2 AND NOT EXISTS (SELECT 1 FROM link_accounts a WHERE a.user_id = ?1 AND a.service = ?2 AND a.ext_user = ?3)').bind(flow.user_id, p, ext).run();
   await env.DB.prepare('DELETE FROM link_waiting WHERE user_id = ?1 AND service = ?2 AND NOT EXISTS (SELECT 1 FROM link_accounts a WHERE a.user_id = ?1 AND a.service = ?2 AND a.ext_user = ?3)').bind(flow.user_id, p, ext).run();
   try { await env.DB.prepare(`INSERT INTO link_accounts (user_id, service, ext_user, access_enc, refresh_enc, access_exp, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
     ON CONFLICT(user_id, service) DO UPDATE SET ext_user = excluded.ext_user, access_enc = excluded.access_enc, refresh_enc = excluded.refresh_enc, access_exp = excluded.access_exp, listed_at = NULL, lost_at = NULL`)
@@ -212,6 +226,7 @@ export async function linkForget(env, userId, p) {
   if (a && c.set && a.access_enc) { try { const tk = await access(env, a, c); if (tk) await SERVICES[p].revoke(a, tk, c); } catch (e) { console.log('link revoke', p, e && e.message); } }
   await env.DB.batch([
     'DELETE FROM link_waiting WHERE user_id = ?1 AND service = ?2',
+    'DELETE FROM link_sent WHERE user_id = ?1 AND service = ?2',
     'DELETE FROM link_flow WHERE user_id = ?1 AND service = ?2',
     'DELETE FROM link_accounts WHERE user_id = ?1 AND service = ?2',
   ].map(sql => env.DB.prepare(sql).bind(userId, p)));
@@ -244,9 +259,10 @@ export async function linksStatus(env, me, services) {
   await tables(env);
   const { results } = await env.DB.prepare('SELECT service, lost_at, created_at FROM link_accounts WHERE user_id = ?1').bind(me.id).all();
   const w = await env.DB.prepare('SELECT service, COUNT(*) AS n FROM link_waiting WHERE user_id = ?1 AND taken_at IS NULL GROUP BY service').bind(me.id).all();
+  const sent = {}; ((await env.DB.prepare('SELECT service, ext_id, at FROM link_sent WHERE user_id = ?1 AND date >= ?2').bind(me.id, day(now() - 86400e3)).all()).results || []).forEach(r => { (sent[r.service] = sent[r.service] || {})[r.ext_id] = r.at; });
   return json({ services: services || [], links: LINK_IDS.map(p => {
     const a = (results || []).find(r => r.service === p), q = (w.results || []).find(r => r.service === p);
-    return { id: p, name: SERVICES[p].name, ready: config(env, p).ready, on: !!a && !a.lost_at, lost: !!(a && a.lost_at), lostAt: a && a.lost_at || null, free: !!SERVICES[p].free, since: a ? a.created_at : null, waiting: q ? q.n : 0 };
+    return { id: p, name: SERVICES[p].name, ready: config(env, p).ready, on: !!a && !a.lost_at, lost: !!(a && a.lost_at), lostAt: a && a.lost_at || null, free: !!SERVICES[p].free, ...(SERVICES[p].sends ? { sends: true, sent: sent[p] || {} } : {}), since: a ? a.created_at : null, waiting: q ? q.n : 0 };
   }) });
 }
 const cleanId = v => { const s = String(v == null ? '' : v); return /^[A-Za-z0-9._-]{1,100}$/.test(s) && !/^\.+$/.test(s) ? s : null; };
@@ -300,6 +316,37 @@ export async function linkTaken(env, me, p, body) {
   return json({ ok: true });
 }
 
+/* ---------- a plan sent to a service ----------
+   {put: [{id, at, date, sport, name, file, data}], del: [{id, at}]}: `id` and `at` are the calendar entry's own
+   (public/js/domain/calendar.js). A version decided earlier than the one sent never replaces it, so a phone that has
+   not synced yet cannot bring an old plan back; `data` is the file in base64. Answers what is there now: {sent: {id: at}}. */
+const PLAN_MAX = 60, PLAN_FILE = 100000;
+const planId = v => typeof v === 'string' && /^[A-Za-z0-9._:-]{1,80}$/.test(v), planAt = v => Number.isSafeInteger(v) && v > 0;
+export async function linkPlan(env, me, p, body) {
+  const S = SERVICES[p], c = config(env, p); if (!c.ready) return fail('links.unset', 503);
+  const put = body && body.put || [], del = body && body.del || [];
+  if (!Array.isArray(put) || !Array.isArray(del) || put.length + del.length > PLAN_MAX || !del.every(x => x && planId(x.id) && planAt(x.at)) ||
+    !put.every(x => x && planId(x.id) && planAt(x.at) && /^\d{4}-\d\d-\d\d$/.test(x.date) && !isNaN(Date.parse(x.date)) && ['bike', 'run'].includes(x.sport) && typeof x.name === 'string' && x.name.length <= 200 &&
+      typeof x.file === 'string' && x.file.length <= 80 && /\.(zwo|fit)$/.test(x.file) && typeof x.data === 'string' && x.data.length <= PLAN_FILE && /^[A-Za-z0-9+/]+=*$/.test(x.data))) return fail('links.plan_bad', 400);
+  await tables(env);
+  const a = await conn(env, me.id, p); if (!a || a.lost_at) return fail('links.off', 409);
+  const read1 = async () => { const o = {}; ((await env.DB.prepare('SELECT ext_id, at FROM link_sent WHERE user_id = ?1 AND service = ?2').bind(me.id, p).all()).results || []).forEach(r => { o[r.ext_id] = r.at; }); return o; };
+  const had = await read1(), up = put.filter(x => !(had[x.id] >= x.at)), off = del.filter(x => had[x.id] != null && x.at >= had[x.id]);
+  const go = async (what, work, note) => {
+    if (!what.length) return null;
+    let r;
+    try { const tk = await access(env, a, c); if (!tk) return fail('links.off', 409); r = await work(getter(p, tk)); }
+    catch (e) { console.log('link plan', p, e && e.message); return fail('links.later', 502); }
+    if (r.status === 401) { await lose(env, a); return fail('links.off', 409); }
+    if (r.status === 429) return fail('links.busy', 429);
+    if (!r.ok) { console.log('link plan', p, r.status); return fail('links.later', 502); }
+    await env.DB.batch(what.map(note)); return null;
+  };
+  const no = await go(up, get => S.put(up, get), x => env.DB.prepare('INSERT INTO link_sent (user_id, service, ext_id, date, at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(user_id, service, ext_id) DO UPDATE SET date = excluded.date, at = excluded.at WHERE excluded.at > link_sent.at').bind(me.id, p, x.id, x.date, x.at))
+    || await go(off, get => S.del(off.map(x => x.id), get), x => env.DB.prepare('DELETE FROM link_sent WHERE user_id = ?1 AND service = ?2 AND ext_id = ?3').bind(me.id, p, x.id));
+  return no || json({ sent: await read1() });
+}
+
 /* ---------- notices ----------
    Anyone can POST here, so nothing is done before the sender is proven, and a notice only ever adds an id to wait. */
 export async function linkHook(env, p, raw, headers) {
@@ -325,5 +372,6 @@ export async function linksSweep(env) {
     for (const r of results || []) { try { await linkEnd(env, r.user_id, p); } catch (e) { console.log('link erase', p, e && e.message); } }
   }
   await env.DB.batch([env.DB.prepare('DELETE FROM link_flow WHERE expires_at < ?1').bind(now()),
+    env.DB.prepare('DELETE FROM link_sent WHERE date < ?1').bind(day(now() - 30 * 86400e3)),
     env.DB.prepare('DELETE FROM link_waiting WHERE taken_at IS NULL AND created_at < ?1').bind(now() - 90 * 86400 * 1000)]);
 }

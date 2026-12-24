@@ -106,6 +106,7 @@ export const ERASE = [
   ['garmin_purges',    'DELETE FROM garmin_purges WHERE user_id = ?1'],
   ['garmin_capture',   'DELETE FROM garmin_capture WHERE user_id = ?1'],
   ['garmin_connections','DELETE FROM garmin_connections WHERE user_id = ?1'],
+  ['link_sent',        'DELETE FROM link_sent WHERE user_id = ?1'],
   ['link_waiting',     'DELETE FROM link_waiting WHERE user_id = ?1'],
   ['link_flow',        'DELETE FROM link_flow WHERE user_id = ?1'],
   ['link_accounts',    'DELETE FROM link_accounts WHERE user_id = ?1'],

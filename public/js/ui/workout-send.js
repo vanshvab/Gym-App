@@ -12,7 +12,9 @@ const WS_TO=[
   {id:'mywhoosh',ext:'zwo',name:()=>'MyWhoosh',how:['wsend.mywhoosh1','wsend.mywhoosh2']},
   {id:'garmin',ext:'fit',name:()=>t('wsend.garmin'),how:['wsend.garmin1','wsend.garmin2','wsend.garmin3']}
 ];
-const wsFor=sport=>sport==='bike'?WS_TO:sport==='run'?WS_TO.filter(p=>p.ext==='fit'):[];
+/* A calendar at a service, first in the list while it is connected (data/links.js planPost). */
+const wsNet=()=>linksShown().filter(l=>l.on&&l.sends).map(l=>({id:l.id,net:true,name:()=>l.name}));
+const wsFor=sport=>sport==='bike'?wsNet().concat(WS_TO):sport==='run'?wsNet().concat(WS_TO.filter(p=>p.ext==='fit')):[];
 /* What the other app itself writes on its buttons and folders stays as it is there: a page translator leaves it alone. */
 const WS_THEIRS=/Custom Workouts|Import from file|Hammerhead Dashboard|Export to MyWhoosh|Add Workout|%LocalAppData%|Workouts|NewFiles|Riders Portal/g;
 const wsHow=k=>esc(t(k)).replace(WS_THEIRS,m=>'<span translate="no">'+m+'</span>');
@@ -40,15 +42,21 @@ function wsShares(f){
   return navigator.canShare({files:[file]})?file:null;
 }
 function wsPlace(id,pid){
-  const x=calGet(id), p=WS_TO.find(q=>q.id===pid); if(!x||!p)return;
-  const f=wsFile(x,p), many=wsFor(x.sport).length>1, thr=thrAt('power','bike',x.date), out=[];
+  const x=calGet(id), p=wsFor((x||{}).sport).find(q=>q.id===pid); if(!x||!p)return;
+  const f=p.net?planFile(x):wsFile(x,p), many=wsFor(x.sport).length>1, thr=thrAt('power','bike',x.date), out=[];
   const back=many?uiBtn(t('wsend.back'),'wsSheet('+calArg(id)+')','ghost'):'';
-  if(f.err){
+  if(p.net&&!f.err){
+    const l=linkOf(p.id), there=l&&l.sent&&l.sent[id];
+    out.push('<p>'+esc(t(there?'wsend.netThere':'wsend.net',{name:p.name(),date:fmtDate(x.date,{day:'numeric',month:'long'})}))+'</p>');
+    out.push('<p class="sm muted">'+esc(t('wsend.netFollow'))+'</p>');
+    if(!there||x.at>there)out.push(uiBtn(t('wsend.netGo'),"wsNetGo(this,"+calArg(id)+",'"+p.id+"')",'primary'));
+    else out.push(uiBtn(t('wsend.netOff',{name:p.name()}),"wsNetGo(this,"+calArg(id)+",'"+p.id+"',1)",'ghost'));
+  }else if(f.err){
     const un=f.steps||[], hr=un.some(s=>s.why==='hr'), dist=un.some(s=>s.why==='dist'), why=f.err==='unfit'?(hr&&dist?'wsend.noBoth':hr?'wsend.noHr':'wsend.noDist'):f.err==='thr'?'wsend.noThr':'wsend.bad';
     out.push('<p>'+esc(t(why))+'</p>');
     /* Which ones, as the list of steps names them; the same step inside a repeat once. */
     if(un.length)out.push('<p class="sm muted">'+esc(un.map(u=>stwFind(x.steps,u.id)).filter(Boolean).map(s=>t(SB_K[s.k]||SB_K.work)+' '+sbLen(s)).filter((l,i,a)=>a.indexOf(l)===i).join(' · '))+'</p>');
-    if(f.err==='unfit')out.push(uiBtn(t('wsend.garmin'),'wsPlace('+calArg(id)+",'garmin')",'primary'));
+    if(f.err==='unfit'&&!p.net)out.push(uiBtn(t('wsend.garmin'),'wsPlace('+calArg(id)+",'garmin')",'primary'));
     if(f.err==='thr')out.push(uiBtn(t('wsend.setThr'),"closeSheet();go('thrEdit',{kind:'"+safeId(f.need)+"',sc:'"+safeId(x.sport)+"'})",'primary'));
   }else{
     out.push('<ol class="ws-how">'+p.how.map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>');
@@ -74,4 +82,16 @@ async function wsGo(id,pid){
   a.href=url;a.download=f.file;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
   toast(t('wsend.saved'),{kind:'ok'});
+}
+/* Into the calendar at a service, or out of it. */
+async function wsNetGo(btn,id,pid,off){
+  const x=calGet(id), l=linkOf(pid), it=x&&!off?planItem(x):null; if(!x||!l||(!off&&!it))return;
+  try{
+    await uiBusy(btn,()=>planPost(l,off?{del:[{id:id,at:x.at}]}:{put:[it]}));
+    if(!off)viewSet('send.to',pid);
+    toast(t(off?'wsend.netGone':'wsend.netDone',{name:l.name}),{kind:'ok'});closeSheet();
+  }catch(e){
+    const c=e&&e.code; if(c==='links.off'){l.on=false;l.lost=true}
+    toast(t(c==='links.off'?'links.sendLost':c==='links.busy'?'wsend.netBusy':'wsend.netFail',{name:l.name}),{kind:'bad'});
+  }
 }

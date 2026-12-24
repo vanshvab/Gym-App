@@ -16,11 +16,12 @@ function ok(c, m) { if (!c) throw new Error(m || 'not true'); }
 const ALL = ['wahoo', 'polar', 'hammerhead'];
 const ENV = { LINKS_TOKEN_KEY: Buffer.alloc(32, 9).toString('base64') };
 ALL.forEach(p => { ENV[p.toUpperCase() + '_CLIENT_ID'] = p + '-id'; ENV[p.toUpperCase() + '_CLIENT_SECRET'] = p + '-secret'; ENV[p.toUpperCase() + '_HOOK_SECRET'] = p + '-hook'; });
+ENV.INTERVALS_CLIENT_ID = 'intervals-id'; ENV.INTERVALS_CLIENT_SECRET = 'intervals-secret';
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json' } });
 const FIT = Buffer.from([14, 32, 84, 8, 0, 0, 0, 0, 46, 70, 73, 84, 0, 0]);
 
 /* The services. code "anna" signs in the service's user "x-anna". */
-const S = { log: [], live: new Set(), spent: new Set(), down: false, n: 0, dead: false };
+const S = { log: [], live: new Set(), spent: new Set(), down: false, busy: false, cal: {}, n: 0, dead: false };
 async function net(url, init) {
   url = String(url); init = init || {}; const h = new Headers(init.headers || {}), m = init.method || 'GET', f = new URLSearchParams(String(init.body || ''));
   S.log.push(m + ' ' + url); if (S.down) return J({}, 503);
@@ -34,11 +35,18 @@ async function net(url, init) {
   if (url === 'https://api.wahooligan.com/oauth/token') return grant(f.get('client_id') === 'wahoo-id' && f.get('client_secret') === 'wahoo-secret', () => ({}));
   if (url === 'https://polarremote.com/v2/oauth2/token') return grant(h.get('authorization') === 'Basic ' + Buffer.from('polar-id:polar-secret').toString('base64'), w => ({ x_user_id: 'x-' + w, refresh_token: undefined, expires_in: 315359999 }));
   if (url === 'https://api.hammerhead.io/v1/auth/oauth/token') return grant(f.get('client_id') === 'hammerhead-id' && f.get('client_secret') === 'hammerhead-secret', w => ({ user_id: 'x-' + w }));
+  /* The answer forum.intervals.icu/t/2759 shows: no refresh token and no end; a new token replaces the old one. */
+  if (url === 'https://intervals.icu/api/oauth/token') { if (f.get('client_id') !== 'intervals-id' || f.get('client_secret') !== 'intervals-secret') return J({}, 401); const w = f.get('code'), at = 'at.' + w + '.' + ++S.n;
+    [...S.live].forEach(x => { if (x.startsWith('at.' + w + '.')) S.live.delete(x); }); S.live.add(at); return J({ token_type: 'Bearer', access_token: at, scope: 'CALENDAR:WRITE', athlete: { id: 'x-' + w, name: w } }); }
   if (url === 'https://api.hammerhead.io/v1/auth/oauth/deauthorize') return S.live.delete(f.get('token')) ? J({}) : J({}, 400);
   if (url === 'https://cdn.example/w.fit') return new Response(FIT);
   const at = (h.get('authorization') || '').replace('Bearer ', ''), who = at.split('.')[1];
   if (!S.live.has(at)) return J({ error: 'unauthorized' }, 401);
   const u = new URL(url), p = u.origin + u.pathname, W = 'https://api.wahooligan.com/v1', P = 'https://www.polaraccesslink.com/v3', K = 'https://api.hammerhead.io/v1/api';
+  if (p === 'https://intervals.icu/api/v1/disconnect-app' && m === 'DELETE') { S.live.delete(at); return J({}); }
+  if (p === 'https://intervals.icu/api/v1/athlete/0/events/bulk' && m === 'POST') { if (S.busy) return new Response('', { status: 429, headers: { 'retry-after': '370' } }); if (u.searchParams.get('upsert') !== 'true') return J({}, 400);
+    const c = S.cal[who] = S.cal[who] || {}; return J(JSON.parse(init.body).map(e => { c[e.external_id] = e; return Object.assign({ id: ++S.n }, e); })); }
+  if (p === 'https://intervals.icu/api/v1/athlete/0/events/bulk-delete' && m === 'PUT') { const c = S.cal[who] || {}; let n = 0; JSON.parse(init.body).forEach(e => { if (c[e.external_id]) { delete c[e.external_id]; n++; } }); return J({ eventsDeleted: n }); }
   if (p === W + '/user') return J({ id: 'x-' + who });
   if (p === W + '/workouts') return J({ workouts: [{ id: 11, starts: '2026-12-01T10:00:00Z', workout_summary: { id: 1 } }, { id: 12, starts: '2999-01-01T10:00:00Z', workout_summary: null }] });
   if (/\/workouts\/\d+\/workout_summary$/.test(p)) return J({ file: { url: 'https://cdn.example/w.fit' } });
@@ -214,6 +222,37 @@ const FIRST = { wahoo: '11', polar: 'pEx1', hammerhead: 'h.1' };
       for (let i = 0; i < 10 && q("SELECT 1 FROM link_accounts WHERE service = 'wahoo'").length; i++) await cron();
       is([seen(b), q("SELECT COUNT(*) AS n FROM link_accounts WHERE service = 'wahoo'")[0].n], [AFTER, 0], 'all');
     } finally { delete W.env.WAHOO_ERASE; }
+  });
+  const D = n => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10), Z = Buffer.from('<workout_file/>').toString('base64');
+  const it = (id, at, o) => Object.assign({ id, at, date: D(2), sport: 'bike', name: '4 × 8', file: '4 x 8.zwo', data: Z }, o);
+  const plan = (u, body) => W.call('POST', 'links/intervals/plan', body, u);
+  await t('Intervals.icu: a plan is written into the calendar, changed there when changed here, and taken away; an older version never comes back', async () => {
+    const u = W.user('iv1'); is((await plan(u, { put: [it('c1', 100)] })).status, 409, 'not connected');
+    is(await link('intervals', u, 'iv1'), '/?link=intervals&s=connected'); const c = S.cal.iv1 = {};
+    is((await plan(u, { put: [it('c1', 100), it('m:2', 100, { sport: 'run', file: 'r.fit' })] })).data, { sent: { c1: 100, 'm:2': 100 } });
+    is([c.c1.category, c.c1.start_date_local, c.c1.type, c.c1.filename, Buffer.from(c.c1.file_contents_base64, 'base64').toString(), c['m:2'].type], ['WORKOUT', D(2) + 'T00:00:00', 'Ride', '4 x 8.zwo', '<workout_file/>', 'Run']);
+    await plan(u, { put: [it('c1', 200, { date: D(3) })] }); is([Object.keys(c).length, c.c1.start_date_local], [2, D(3) + 'T00:00:00'], 'moved, not doubled');
+    is((await plan(u, { put: [it('c1', 150)], del: [{ id: 'c1', at: 150 }] })).data.sent.c1, 200); is(c.c1.start_date_local, D(3) + 'T00:00:00', 'a phone behind the others changes nothing');
+    const st = await status('intervals', u); is([st.sends, st.sent, st.on], [true, { c1: 200, 'm:2': 100 }, true]);
+    is((await plan(u, { del: [{ id: 'c1', at: 300 }] })).data, { sent: { 'm:2': 100 } }); is(Object.keys(c), ['m:2']);
+  });
+  await t('Intervals.icu: refused, busy, down and revoked are said apart, and nothing is noted as sent', async () => {
+    const u = W.user('iv2'), v = W.user('iv3'); await link('intervals', u, 'iv2'); await link('intervals', v, 'iv3');
+    for (const bad of [{ put: [it('a b', 1)] }, { put: [it('c', 1, { date: '2026-13-45' })] }, { put: [it('c', 1, { sport: 'gym' })] }, { put: [it('c', 1, { file: 'x.exe' })] }, { put: [it('c', 1, { data: '<x>' })] }, { put: 'x' }, { put: Array(61).fill(it('c', 1)) }]) is((await plan(u, bad)).status, 400, JSON.stringify(bad).slice(0, 60));
+    S.busy = true; const b = await plan(u, { put: [it('c1', 1)] }); S.busy = false; is([b.status, b.data.error], [429, 'links.busy']);
+    S.down = true; is((await plan(u, { put: [it('c1', 1)] })).status, 502); S.down = false;
+    is([(await status('intervals', u)).sent, (await status('intervals', v)).sent], [{}, {}]);
+    [...S.live].filter(x => x.startsWith('at.iv2.')).forEach(x => S.live.delete(x)); const r = await plan(u, { put: [it('c1', 1)] }); is([r.status, r.data.error], [409, 'links.off']); is((await status('intervals', u)).lost, true);
+    is((await W.call('GET', 'links/intervals/waiting', undefined, v)).status, 404, 'nothing is read from there');
+  });
+  await t('Intervals.icu disconnected: it is told, and what we noted goes', async () => {
+    const u = W.user('iv4'); await link('intervals', u, 'iv4'); await plan(u, { put: [it('c1', 1)] }); await W.call('POST', 'links/intervals/disconnect', {}, u);
+    is([q('SELECT * FROM link_sent WHERE user_id = ?', u.id).length, [...S.live].some(x => x.startsWith('at.iv4.')), (await status('intervals', u)).on], [0, false, false]);
+  });
+  await t('Intervals.icu: a month after its day the note about a sent workout goes, the ones ahead stay', async () => {
+    const u = W.user('iv5'); await link('intervals', u, 'iv5');
+    await plan(u, { put: [it('old', 1, { date: D(-32) }), it('late', 1, { date: D(-20) }), it('next', 1)] }); await cron();
+    is(q('SELECT ext_id FROM link_sent WHERE user_id = ? ORDER BY ext_id', u.id).map(r => r.ext_id), ['late', 'next']);
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();

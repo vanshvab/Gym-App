@@ -784,6 +784,17 @@ CREATE TABLE IF NOT EXISTS link_waiting (
   PRIMARY KEY (user_id, service, ext_id)
 );
 
+-- Planned workouts written into the person's calendar at a service (Intervals.icu): which, for what day, and when that
+-- version was decided. Not what is in them.
+CREATE TABLE IF NOT EXISTS link_sent (
+  user_id TEXT NOT NULL,
+  service TEXT NOT NULL,
+  ext_id  TEXT NOT NULL,
+  date    TEXT NOT NULL,
+  at      INTEGER NOT NULL,
+  PRIMARY KEY (user_id, service, ext_id)
+);
+
 -- A program or a folder sent in a chat (message_id) or behind a link (token);
 -- pack is a snapshot, read through public/js/domain/program-share.js (worker/shares.js).
 CREATE TABLE IF NOT EXISTS program_shares (
