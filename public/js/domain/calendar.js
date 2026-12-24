@@ -5,7 +5,7 @@
 
    Stored is only what a person decided (ST.cal, each entry with its `at`; the sync takes the newer one whole):
      ST.cal[id] = {id, at, off, date, t, sport, sub, src:'free'|'stw'|'meso', kind, dur, dist, zone, name, stw, steps,
-                   meso, note, ser, skip, fact, by}
+                   meso, note, ser, skip, fact, by, prep}
    Every field is always there: an empty one is '', null or false. An entry is never removed, only switched off.
    A structured workout is kept as a copy of its steps: last month's plan stays what it was when the library changes.
    Everything else — done, partly, missed, which workout belongs to which plan, the load of a day — is worked out from
@@ -32,10 +32,14 @@ const calIdx=()=>stMemo('calIdx',[],function(){
 });
 const calList=()=>calIdx().list.slice();
 const calGet=id=>{const x=ST.cal&&ST.cal[id];return x&&!x.off?x:null};
-/* One write for everything: whole, stamped, later than what it replaces. */
+/* One write for everything: whole, stamped, later than what it replaces. An entry of a preparation plan (domain/prep.js)
+   is told "changed by hand" by a stamp well past the plan's own (made + rev); a minute over `made` holds that even on a
+   phone whose clock is behind the one the plan was made on. */
 function calWrite(list){
   if(!ST.cal||typeof ST.cal!=='object'||Array.isArray(ST.cal))ST.cal={};
-  list.forEach(function(x){const old=ST.cal[x.id];ST.cal[x.id]=Object.assign({},x,{at:Math.max(stampAt(),(old&&old.at||0)+1)})});
+  list.forEach(function(x){
+    const old=ST.cal[x.id], plan=x.prep&&ST.prep&&ST.prep[x.prep.id];
+    ST.cal[x.id]=Object.assign({},x,{at:Math.max(stampAt(),(old&&old.at||0)+1,plan?plan.made+6e4:0)})});
   save();
   return list.map(x=>ST.cal[x.id]);
 }
@@ -45,7 +49,7 @@ function calEntry(p,w){
   const num=v=>typeof v==='number'&&isFinite(v)&&v>0?v:null;
   const e={id:p.id||uid(),at:0,off:false,date:p.date,t:Number.isInteger(p.t)&&p.t>=0&&p.t<1440?p.t:null,
     sport:p.sport||'',sub:p.sub||'',src:'free',kind:'',dur:null,dist:null,zone:null,name:String(p.name||''),stw:'',steps:null,meso:null,
-    note:String(p.note||''),ser:p.ser||'',skip:false,fact:null,by:p.by||null};
+    note:String(p.note||''),ser:p.ser||'',skip:false,fact:null,by:p.by||null,prep:null};
   if(w){
     if(stwCheck(w).length)return null;
     return Object.assign(e,{src:'stw',sport:w.sport,stw:w.tpl&&!stwList().some(y=>y.id===w.id)?'tpl:'+w.tpl:w.id||'',steps:JSON.parse(JSON.stringify(w.steps)),name:e.name||w.name||''});

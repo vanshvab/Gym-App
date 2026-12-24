@@ -240,6 +240,7 @@ endurance   public/js/domain/workout-file.js
 endurance   public/js/domain/workout-read.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
+endurance   public/js/domain/prep.js
 endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
