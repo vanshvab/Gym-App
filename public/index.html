@@ -775,7 +775,7 @@ button.msline{min-height:var(--tap)}
 .bppair img{flex:1;min-width:0;height:100%;object-fit:cover;cursor:zoom-in}
 .bppair>.bpcell{flex:1;min-width:0;height:100%;padding:0;display:flex;cursor:zoom-in}
 .bppair>.bpcell img{display:block;width:100%}
-.bppair>.bpcell .bpnone{padding:var(--sp-1);font-size:var(--fs-xs)}
+.bppair>.bpcell .bpnone{padding:var(--sp-1) 0;overflow-wrap:anywhere;font-size:var(--fs-xs)}
 .bpno{flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-3)}
 .bpbig{display:block;width:100%;border-radius:14px}
 .bpchoice:empty{display:none}
@@ -1375,7 +1375,7 @@ button.bpslot{font:inherit;padding:0}
 .btn.primary.block{min-height:54px;border-radius:16px;font-size:var(--fs-lg)}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .btn.danger{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
-.btn.block{width:100%}
+.btn.block{width:100%;white-space:normal;padding-block:8px}
 .btn.sm{min-height:38px;padding:0 14px;font-size:var(--fs-sm);border-radius:11px}
 .btn.primary.sm{font-size:var(--fs-sm)}
 .btn:disabled{opacity:.4}
@@ -1681,7 +1681,7 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .fa-pcard .fava.fa-ava{width:64px;height:64px;font-size:var(--fs-xl)}
 .fa-pcard b{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .fa-pcard small{font-size:var(--fs-xs);color:var(--fg-3);min-height:2.5em;line-height:1.25}
-.fa-pcard .k-btn{width:100%;padding:0 var(--sp-3)}
+.fa-pcard .k-btn{width:100%;padding-inline:var(--sp-3)}
 .k-btn.fa-sec{background:var(--ctl);color:var(--fg)}
 .cl-search.fa-search{background:var(--ctl)}
 .fa-list .fa-row{display:flex;align-items:center;gap:var(--sp-3);min-height:64px;padding:var(--sp-2) var(--sp-4)}
@@ -1691,7 +1691,7 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .fa-row .grow{min-width:0;display:flex;flex-direction:column}
 .fa-row b{font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fa-row small{color:var(--fg-3);font-size:var(--fs-sm)}
-.fa-row .k-btn{flex:none;padding:0 var(--sp-4)}
+.fa-row .k-btn{flex:none;padding-inline:var(--sp-4)}
 .fa-ask,.visgo{display:flex;flex-direction:column;gap:var(--sp-3)}
 .fa-ask{background:var(--tile);border-radius:var(--r);padding:var(--sp-5) var(--sp-4) var(--sp-4)}
 .fa-ask h3{margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--fs-xl);line-height:1.2}
@@ -2568,6 +2568,7 @@ a.k-btn{text-decoration:none}
 .frwk{grid-column:1/-1;grid-row:1/3;display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:var(--sp-3);align-items:center;padding:0;text-align:left;color:var(--fg);min-width:0}
 .frwk .frt b{font-size:var(--fs-lg);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .frwho{z-index:1}
+@media(max-width:374px){.frone:not(.slim),.frwk{grid-template-columns:minmax(0,1fr) 84px}.frone:not(.slim) .frwho .fava{width:40px;height:40px}.frone:not(.slim) .frwho{gap:var(--sp-2)}}
 .frrow:first-child{padding-top:0;border-top:0}
 .frfig{display:flex;justify-content:center;height:184px}
 .frfig svg{height:100%;width:auto}
@@ -2894,7 +2895,7 @@ label.field{display:block}
 .fieldrow>label.field>span{display:flex;align-items:flex-end;min-height:3em}
 label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:7px;font-weight:500}
 
-.pill{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 14px;border-radius:10px;
+.pill{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 14px;border-radius:10px;
   font-size:var(--fs-sm);font-weight:600;background:var(--ctl);color:var(--fg-2)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .finnm{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px}
@@ -3769,7 +3770,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-two em{font-style:normal;font-size:var(--fs-sm);color:var(--fg-2)}
 .rc-bot>.k-btn{width:100%;margin-bottom:10px}
 .rc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rc-acts .k-btn{padding:0 var(--sp-3)}
+.rc-acts .k-btn{padding-inline:var(--sp-3)}
 .rc-done{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);margin-bottom:10px;font-size:var(--fs-md);font-weight:600}
 .rc-done span{display:flex;align-items:center;gap:8px}
 .rc-fig{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:var(--sp-5) var(--sp-4)}
@@ -4352,7 +4353,7 @@ textarea{resize:vertical;min-height:76px}
 /* Under the scales: Done (in the sheet) or "Saved as you tap" (after a workout) first, then "Stop asking" as a quiet
    line of text — 44 px to the finger, no plate, so it no longer reads as the confirmation (Ivan, 21 Dec). */
 .wellacts{margin-top:var(--sp-4)}
-.wellacts .k-btn.wellstop{align-self:center;font-size:var(--fs-sm);font-weight:400;color:var(--fg-2);padding:0 var(--sp-4)}
+.wellacts .k-btn.wellstop{align-self:center;font-size:var(--fs-sm);font-weight:400;color:var(--fg-2);padding-inline:var(--sp-4)}
 .wellq .k-stack>h3,.wellq .k-stack>p{margin:0}
 .wellq .welllose .k-label{white-space:normal;overflow:visible;text-overflow:clip}
 .wellwhere{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-md)}
@@ -4401,7 +4402,7 @@ textarea{resize:vertical;min-height:76px}
 .tlempty:active svg{background:var(--ctl);color:var(--fg)}
 .tlr.now .tlempty{background:none}
 .tlr.now .tlempty svg{color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
-.tlfold{width:100%;height:var(--tap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:10px;
+.tlfold{width:100%;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:10px;
   background:var(--ctl);color:var(--fg-3);font-size:12px}
 .tlfold:active{background:var(--ctl-press)}
 .tlr.gap .tlt span{visibility:hidden}
@@ -4755,7 +4756,7 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .bzth>button{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .bzth>button.on{background:var(--ctl)}
 .bztr .iconbtn{flex:0 0 44px;height:44px;margin:0 -10px}
-.bztr .k-btn{flex:0 0 auto;min-height:44px;padding:0 14px;font-size:15px}
+.bztr .k-btn{flex:0 0 auto;min-height:44px;padding-inline:14px;font-size:15px}
 .flist{border-radius:var(--r);background:var(--ctl);overflow:hidden}
 .flist .frow{display:flex;align-items:center;gap:8px;padding:0 14px 0 0;border-bottom:1px solid var(--line)}
 .flist .frow:last-child{border-bottom:0}
@@ -4895,6 +4896,7 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .dtbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:11px 14px;border-radius:var(--r-sm);
   background:var(--tile-2);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:16px;text-align:left}
 .dtbtn svg{color:var(--fg-3);flex:0 0 auto}
+@media(max-width:345px){.row .dtbtn{padding-inline:6px}}   /* the day whole beside a number */
 .dtbtn b{font-weight:600;white-space:nowrap}
 .dtbtn .grow{min-width:0}
 .dtbtn .grow~b{padding:6px 10px;border-radius:9px;background:var(--ctl)}
@@ -5454,7 +5456,7 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .er-nums span{font-size:var(--fs-xs,12px);color:var(--fg-2)}
 .er-ways{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .er-ways.one{grid-template-columns:1fr}
-.er-ways .k-btn{width:100%;padding:0 var(--sp-2)}
+.er-ways .k-btn{width:100%;padding-inline:var(--sp-2)}
 .k-row.st-step{gap:var(--sp-3)}
 .k-row.st-step .istep,.k-row.st-step .istep button{height:var(--tap)}
 .k-row.st-me{min-height:80px;gap:var(--sp-4)}
@@ -5728,6 +5730,8 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-c .pale{opacity:.45}.cal-c .miss{color:var(--bad)}.cal-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.cal-c.free{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .cal-c.sel{background:var(--fg);box-shadow:none}.cal-c.sel b,.cal-c.sel i,.cal-c.sel .cal-ic{color:var(--bg);opacity:1}.cal-c:disabled{opacity:.35}
 .cal-of h3{margin:0 0 var(--sp-3);font-size:18px}.cal-pn{padding-block:var(--sp-1)}.cal-pi+.cal-pi{border-top:1px solid var(--line)}
+/* On a computer the main button is as wide as a button, not as the page. */
+@media(min-width:768px){#sportplan>.k-stack>.k-btn{align-self:flex-start;width:auto;min-width:240px}}
 .cal-pr{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:60px;padding:var(--sp-2) 0;border:0;background:none;color:inherit;font:inherit;text-align:left}.cal-pr>svg{flex:none;color:var(--fg-2)}
 .cal-pt{flex:1;min-width:0}.cal-pt b{display:block;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cal-pt small{display:block;margin-top:2px;font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .cal-pb{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);padding:var(--sp-1) 0 var(--sp-3)}.cal-pb .k-btn{width:100%}
@@ -5743,7 +5747,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .gr-first{display:flex;flex-direction:column;gap:var(--sp-3)}.gr-first p{margin:0}
 .gr-tick{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ctl)}.gr-tick.on{background:var(--fg);color:var(--bg)}
 .gr-care{gap:var(--sp-3)}.gr-hit{flex:1;min-width:0;min-height:var(--tap);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.gr-hit .k-main{display:block}.gr-hit .k-label,.gr-hit .k-sub{display:block}
-.k-btn.gr-do,.k-btn.gr-all{flex:none;width:auto;min-height:var(--tap);padding:0 14px}.gr .k-bar>.gr-go{flex:1 1 auto;width:auto}
+.k-btn.gr-do,.k-btn.gr-all{flex:none;width:auto;min-height:var(--tap);padding-inline:14px}.gr .k-bar>.gr-go{flex:1 1 auto;width:auto}
 .gr-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.gr-kinds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .gr-kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:56px;padding:10px 6px;border:0;border-radius:14px;background:var(--tile);color:var(--fg);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:center}
 .gr-kind span{max-width:100%;overflow-wrap:anywhere}.gr-kind.on{background:var(--fg);color:var(--bg)}
@@ -5783,7 +5787,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .zn-offer{margin-bottom:var(--sp-2)}.zn-hist .iconbtn{width:44px;height:44px}.zn-row .k-sub,.zn-row .k-label{white-space:normal;overflow:visible;text-overflow:clip}.zn-row .k-value,.zn-row .k-val{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* Food › Recipes (ui/screen-recipes.js): the pictures lead, the words stand under them on the card's own tile. */
 .rcp-fs{display:flex;gap:var(--sp-2)}
-.rcp-f{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);padding:0 10px 0 var(--sp-3);
+.rcp-f{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);padding:var(--sp-2) 10px var(--sp-2) var(--sp-3);
   border-radius:var(--r-sm);background:var(--tile);color:var(--fg);font-size:var(--fs-sm);font-weight:600;text-align:left;line-height:1.2}
 #rcp_fl{flex-grow:1.15}
 .rcp-f>span{min-width:0;overflow-wrap:anywhere}
@@ -5842,7 +5846,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-own .k-sub{color:var(--acc)}
 .rcp-bh{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap);margin-bottom:var(--sp-3)}
 .rcp-bh>.sectitle,.rcp-bh>.rcp-sh1{margin:0;min-width:0}
-.rcp-hb{flex:none;max-width:68%;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0 14px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font-size:var(--fs-md);font-weight:600;text-align:left}
+.rcp-hb{flex:none;max-width:68%;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) 14px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font-size:var(--fs-md);font-weight:600;text-align:left}
 .rcp-hb>svg{flex:none}
 .rcp-oi{gap:var(--sp-2);padding-block:var(--sp-1);padding-right:var(--sp-1)}
 .rcp-on{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;gap:var(--sp-3);padding:0;background:none;color:inherit;text-align:left}
@@ -5873,6 +5877,8 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .endact{margin-top:var(--sp-3)}
 .ndsoon{margin-top:var(--sp-3)}
 .ndsoon p{margin:var(--sp-2) 0 0}
+/* A mode with no workouts yet: the words, then the button, the same room above and below; the profile follows at a section's distance. */
+.ndempty{margin:0}.ndempty>p:first-child{margin-top:0}.ndempty>.endact{margin-top:var(--sp-4)}.k-blk:has(>.ndempty)+.k-blk>.k-group>.sectitle:first-child{margin-top:0}
 /* The day strip "Today", variant C (Ivan, 20 Dec): small tiles, about two and a third on screen, each
    one button - the icon at the top in its area's hue, the action word, one short line. Hold one to
    drag it (ui/screen-health.js); the lifted tile rises, the others make room. */
@@ -6187,6 +6193,7 @@ html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hi
 .lk-seg{flex:none;padding:3px}.lk .fs-qt{margin:6px 0 -6px}
 .lk-mus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .lk-mus button{display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;padding:0 0 10px;border-radius:18px;font:inherit;font-size:14px;font-weight:600;line-height:1.15;text-align:center;color:var(--fg);background:var(--tile)}.lk-mus button{font-size:12px;gap:2px;padding:0 4px 8px}.lk-mus .lk-fig.near{align-self:stretch}.lk-mus .lk-fig.near{margin:6px 2px 0}
+@media(max-width:345px){.lk:not(.obn) .lk-mus{grid-template-columns:repeat(3,minmax(0,1fr))}.obn .lk-mus button{font-size:11px;letter-spacing:-.03em;padding-inline:0}.lk-seg .k-segrow>button,.lk-seg button{padding-inline:2px;letter-spacing:-.02em}}
 .lk-mus button[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--h) 90%,var(--tile)),color-mix(in srgb,var(--h) 44%,var(--tile)))}
 /* the figure stands inside its tile and melts away on every side: it never touches an edge (Ivan, 23 Dec) */
 .lk-fig.near{align-self:stretch;display:block;margin:8px 8px 0;aspect-ratio:1;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 9%,#000 80%,transparent 99%),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 9%,#000 80%,transparent 99%),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}.lk-fig.near .fs-fig{width:100%;height:100%}
@@ -6314,7 +6321,8 @@ input[inputmode=decimal]::placeholder,input[inputmode=numeric]::placeholder,inpu
 input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
 .k-flabel{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
-.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-5);
+/* A label that takes two lines keeps its room above and below: the button grows (Ivan, 24 Dec: «Виправити»; test/button-lines.test.js). */
+.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) var(--sp-5);
   border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:600}
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
