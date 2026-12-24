@@ -72,7 +72,7 @@ const OPEN="NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math
       const r=await pg.evaluate(k=>{const c=document.querySelector('[data-fb="'+k+'"]'), q=c.querySelectorAll('.fbk-q')[1];
         return{a:q.querySelector('.fbk-ans').textContent,sub:q.querySelector('small').textContent,v:q.querySelector('.k-step').getAttribute('aria-valuenow'),n:(ST.soreLog||[]).length}},k2);
       ok(n1===n0+1,'the workout row writes one answer: '+n0+' → '+n1);
-      ok(r.a==='Healed early'&&r.v==='1','shows '+JSON.stringify(r));
+      ok(r.a==='Gone early'&&r.v==='1','shows '+JSON.stringify(r));
       ok(r.sub==='answered in the workout',r.sub);
       ok(r.n===n1,'drawing the finish screen wrote '+(r.n-n1)+' more');
     });
