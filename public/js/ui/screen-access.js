@@ -103,7 +103,7 @@ function viewAccess(){
   ph.push(stRow({ic:'camera',label:t('access.cam'),value:accPermV('cam'),onclick:"go('accDet',{k:'cam'})"}));
   g.push(stGroup(t(osKind()==='iphone'?'access.g.phone':'access.g.device'),ph,t(ACC_OS[osKind()][0])));
   const cn=[];
-  if(typeof garminOpen==='function')cn.push(stRow({ic:'run',label:t('access.garmin'),value:typeof garminRowSub==='function'?garminRowSub():'',onclick:'garminOpen()'}));
+  if(typeof garminOpen==='function'&&garminOffered())cn.push(stRow({ic:'run',label:t('access.garmin'),value:typeof garminRowSub==='function'?garminRowSub():'',onclick:'garminOpen()'}));
   if(s&&typeof claudeOpen==='function')cn.push(stRow({ic:'comment',label:CLAUDE_NAME,value:typeof claudeRowSub==='function'?claudeRowSub():'',onclick:'claudeOpen()'}));
   if(cn.length)g.push(stGroup(t('access.g.conn'),cn));
   g.push(stGroup(t('access.g.health'),[stRow({ic:'image',label:t('access.photos'),value:t('access.v.onlyHere'),onclick:"go('accDet',{k:'photos'})"})]));

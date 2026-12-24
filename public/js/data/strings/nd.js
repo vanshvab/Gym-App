@@ -69,6 +69,11 @@ strings('nd',{
   recFewT:    ['Too few days to rank yet','Днів поки замало, щоб розставити'],
   recFewHow:  ['The advice is ranked by your last 14 days and needs at least 3 days of readings from your watch, e.g. 3 nights of sleep. Keep wearing it and this fills in by itself.',
                'Поради розставляються за останні 14 днів і потребують щонайменше 3 днів показань годинника, наприклад 3 ночей сну. Носи його далі — і тут усе зʼявиться саме.'],
+  /* the same where Garmin cannot be connected: a watch's files do it */
+  recEmptyPatNo:['Patterns link your sleep, pulse and stress with your workouts and food. It needs 2–3 weeks of watch data, e.g. 14 nights of sleep. Connect a watch or upload its files.',
+               'Закономірності звʼязують сон, пульс і стрес із тренуваннями та їжею. Для цього потрібно 2–3 тижні даних годинника, наприклад 14 ночей сну. Підключи годинник або завантаж його файли.'],
+  recEmptyHowNo:['The advice starts with your weakest number, e.g. sleep under 7 hours. Without readings from your watch there is nothing to rank. Connect a watch or upload its files.',
+               'Поради починаються з найслабшого показника, наприклад сну менше 7 годин. Без показань годинника нічого ранжувати. Підключи годинник або завантаж його файли.'],
   recEmptyPat:['Patterns link your sleep, pulse and stress with your workouts and food. It needs 2–3 weeks of watch data, e.g. 14 nights of sleep. Connect Garmin and they appear here.',
                'Закономірності звʼязують сон, пульс і стрес із тренуваннями та їжею. Для цього потрібно 2–3 тижні даних годинника, наприклад 14 ночей сну. Підключи Garmin — і вони зʼявляться тут.'],
   recEmptyHow:['The advice starts with your weakest number, e.g. sleep under 7 hours. Without readings from your watch there is nothing to rank. Connect Garmin and it starts with what needs work most.',
@@ -118,6 +123,7 @@ strings('nd',{
   /* More · Data (Ivan, 11 Dec): connections and import & export, one group */
   dataSec:    ['Data','Дані'],
   conn:       ['Connections','Підключення'],
+  connSubNo:  ['Your services and workout files','Твої сервіси й файли тренувань'],
   connSub:    ['Garmin Connect, Claude','Годинник Garmin, Claude'],
   connSoon:   ['More watches and apps will connect here one at a time, each through its own official API.','Інші годинники й застосунки підключатимуться тут по одному, кожен через свій офіційний API.'],
   soonTag:    ['Soon','Скоро'],
