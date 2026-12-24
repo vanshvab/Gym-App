@@ -53,6 +53,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 6. Reminders must not depend on the app having been opened lately, and "off" and "deleted" must reach the server (#520).
 7. Fertile days and ovulation stay as an estimate, marked «Not for contraception» / «Не для контрацепції».
 8. Cycle and wellbeing are never sent to an AI. They reach the account only after their own question.
+   **Effort is not wellbeing** (Ivan, 24 Dec): how hard a workout was, 1 to 10, is part of that workout's record. It needs no
+   consent of its own, and the privacy page names it at its next text change. How a person feels is asked separately, later,
+   with its own consent.
 
 ## 4. AI
 
@@ -105,7 +108,7 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 | COROS | After launch, when there are users | Delete within 24 hours of disconnecting; breach notice within 24 hours; name COROS and the watch model beside the data; a coach sees it only with COROS's approval |
 | Polar, Hammerhead | Put off: their terms limit apps like ours | No keys, no rows in the app. The code stays |
 | Zwift | Closed until spring 2027 | Files work meanwhile |
-| TrainingPeaks | Not applying | Import of the person's own files |
+| TrainingPeaks | Not applying. Owned by Garmin since July 2026 ([Garmin's release](https://www.garmin.com/en-US/newsroom/press-release/corporate/garmin-acquires-trainingpeaks-and-trainheroic-leading-endurance-and-strength-training-platforms-for-athletes-and-coaches/)) | Import of the person's own files |
 | Apple Health, Health Connect | With the native apps | Ask per kind of data; never for advertising |
 
 - A service is switched on only after its **current** terms were read whole and each line has its place in the code. Details:
