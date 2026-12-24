@@ -13595,6 +13595,132 @@
   "block": "plans",
   "view": "як є"
  },
+ "planPic|button|Flame": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPic",
+  "block": "planPic",
+  "view": "як є"
+ },
+ "planPic|button|Folder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPic",
+  "block": "planPic",
+  "view": "як є"
+ },
+ "planPic|button|Ghost": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPic",
+  "block": "planPic",
+  "view": "як є"
+ },
+ "planSel|button|Delete": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSel",
+  "block": "planSel",
+  "view": "як є"
+ },
+ "planSel|button|Duplicate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSel",
+  "block": "planSel",
+  "view": "як є"
+ },
+ "planSel|button|Labels": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSel",
+  "block": "planSel",
+  "view": "як є"
+ },
+ "planSel|button|To folder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSel",
+  "block": "planSel",
+  "view": "як є"
+ },
+ "planTags|button|Edit labels": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planTags",
+  "block": "planTags",
+  "view": "як є"
+ },
+ "planTags|button|New label": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planTags",
+  "block": "planTags",
+  "view": "як є"
+ },
+ "planTag|button|Delete label": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planTag",
+  "block": "planTag",
+  "view": "як є"
+ },
+ "planTag|textbox|Legs, Light, Holiday…": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planTag",
+  "block": "planTag",
+  "view": "як є"
+ },
+ "plans-none|button|Choose a ready one": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans-none",
+  "view": "як є"
+ },
+ "plans-none|button|New program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans-none",
+  "view": "як є"
+ },
+ "plans|button|New program, folder and more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Search programs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Select several": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Today's workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
  "plans|button|Start empty workout": {
   "tab": "train",
   "mode": "gym",
@@ -17205,6 +17331,69 @@
   "mode": "gym",
   "screen": "planMoveSheet",
   "block": "plan move",
+  "view": "як є"
+ },
+ "sheet:plan gym|button|Any gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planGymSheet",
+  "block": "plan gym",
+  "view": "як є"
+ },
+ "sheet:plans plus|button|Blank": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPlusSheet",
+  "block": "plans plus",
+  "view": "як є"
+ },
+ "sheet:plans plus|button|Bring one over": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPlusSheet",
+  "block": "plans plus",
+  "view": "як є"
+ },
+ "sheet:plans plus|button|Empty workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPlusSheet",
+  "block": "plans plus",
+  "view": "як є"
+ },
+ "sheet:plans plus|button|New folder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPlusSheet",
+  "block": "plans plus",
+  "view": "як є"
+ },
+ "sheet:plans plus|button|Ready-made": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPlusSheet",
+  "block": "plans plus",
+  "view": "як є"
+ },
+ "sheet:plans to folder|button|No folder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSelMoveSheet",
+  "block": "plans to folder",
+  "view": "як є"
+ },
+ "sheet:plan|button|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSheet",
+  "block": "plan",
+  "view": "як є"
+ },
+ "sheet:plan|button|Labels": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSheet",
+  "block": "plan",
   "view": "як є"
  },
  "sheet:plan move|button|No folder": {
