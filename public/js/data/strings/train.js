@@ -26,6 +26,9 @@ strings('train',{
   acbWorkout:   ['Workout','Тренування'],
   acbLess:      ['Less','Менше'],
   acbMore:      ['More','Більше'],
+  /* sets logged without a rating of effort */
+  unrated:   {en:{one:'{n} set without RIR', other:'{n} sets without RIR'},
+              uk:{one:'без RIR: {n} сет', few:'без RIR: {n} сети', many:'без RIR: {n} сетів', other:'без RIR: {n} сета'}},
   actTitle:     ['Activity','Активність'],
   actW:         ['Week','Тиждень'],
   actM:         ['Month','Місяць'],
