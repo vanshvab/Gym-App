@@ -14,6 +14,10 @@
    the client: that takes a request to support (the profile screen already sends
    one). Turning 18 happens by itself, from the date.
 
+   In the store app the phone's own answer is there too (Apple's Declared Age Range, asked by the native shell;
+   public/js/data/age.js): `store`, a class and nothing finer. It only ever closes: of it and the account's own class the
+   younger wins, so 'adult' opens nothing here. The newest one replaces the last, since people grow and it has no date.
+
    The classes, the same as the phone's:
      under    below 16, or answered "I am under 16" with no later date of 16+:
               no AI, no copy kept in the account
@@ -30,7 +34,7 @@
 
    Routes (session required):
      GET  /api/age                       → {decl, born, bday, at} | null
-     POST /api/age {decl, born?, bday?}  → the record as stored, {locked:true} when
+     POST /api/age {decl?, born?, bday?, store?}  → the record as stored, {locked:true} when
                                            an older date was refused
    Errors are codes: age.decl, age.date.                                        */
 import { json, fail } from './lib/http.js';
@@ -59,10 +63,14 @@ export function ageClassOf(age) {
   return 'adult';
 }
 
+const STORE = ['under', 'minor', 'adult'];
+/* The class with the store's answer counted in: it can only make it younger. */
+const withStore = (cls, store) => cls === 'under' || store === 'under' ? 'under' : store === 'minor' ? 'minor' : cls;
+
 export async function ageTables(env) {
   return once(env, 'age', e => e.DB.batch([
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS account_age (
-      user_id TEXT PRIMARY KEY, decl INTEGER NOT NULL, born INTEGER, bday TEXT, at INTEGER NOT NULL)`),
+      user_id TEXT PRIMARY KEY, decl INTEGER NOT NULL, born INTEGER, bday TEXT, at INTEGER NOT NULL, store TEXT)`),
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_minor_log (
       user_id TEXT NOT NULL, kind TEXT NOT NULL, code TEXT NOT NULL, at INTEGER NOT NULL)`),
     e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_ai_minor_log_at ON ai_minor_log(at)'),
@@ -71,7 +79,7 @@ export async function ageTables(env) {
 
 async function recordOf(env, userId) {
   await ageTables(env);
-  return env.DB.prepare('SELECT decl, born, bday, at FROM account_age WHERE user_id = ?1').bind(userId).first();
+  return env.DB.prepare('SELECT decl, born, bday, at, store FROM account_age WHERE user_id = ?1').bind(userId).first();
 }
 
 /* The younger of two {born, bday}, or whichever exists. */
@@ -92,7 +100,7 @@ export async function accountAge(env, userId, profileOf) {
   const pick = younger(rec && rec.born != null ? rec : null, prof, at);
   const age = pick ? ageYears(pick.born, pick.bday, at) : null;
   if (rec && rec.decl === 0 && (age == null || age < AGE.min)) return { age, cls: 'under' };
-  return { age, cls: ageClassOf(age) };
+  return { age, cls: withStore(ageClassOf(age), rec && rec.store) };
 }
 
 /* GET and POST /api/age. */
@@ -100,9 +108,11 @@ export async function ageRoute(env, me, method, body, profileOf) {
   await ageTables(env);
   const at = Date.now();
   const rec = await recordOf(env, me.id);
-  if (method === 'GET') return json(rec ? { decl: rec.decl === 1, born: rec.born, bday: rec.bday, at: rec.at } : null);
+  if (method === 'GET') return json(rec ? { decl: rec.decl === 1, born: rec.born, bday: rec.bday, at: rec.at, store: rec.store || null } : null);
   body = body || {};
-  if (typeof body.decl !== 'boolean') return fail('age.decl');
+  const said = STORE.includes(body.store) ? body.store : null, store = said || (rec && rec.store) || null;
+  /* The store's answer may come by itself: to an account that has answered, or as "under 16", which is an answer. */
+  if (typeof body.decl !== 'boolean' && !(said && (rec || said === 'under'))) return fail('age.decl');
   let born = Number.isInteger(body.born) ? body.born : null;
   let bday = typeof body.bday === 'string' && DATE_RE.test(body.bday) ? body.bday : null;
   if (bday) born = +bday.slice(0, 4);
@@ -120,14 +130,16 @@ export async function ageRoute(env, me, method, body, profileOf) {
   const age = next ? ageYears(next.born, next.bday, at) : null;
   /* "16 or over" stands only with no date that says otherwise; "under 16" stays
      until a date of 16 or more is on record. */
-  let decl = body.decl ? 1 : 0;
+  let decl = typeof body.decl === 'boolean' ? (body.decl ? 1 : 0) : rec ? rec.decl : 0;
+  /* "Under 16" that came from the store goes when the store itself says 16 or over. */
+  const grew = !!rec && rec.store === 'under' && !!said && said !== 'under';
   if (age != null) decl = age >= AGE.min ? 1 : 0;
-  else if (rec && rec.decl === 0 && decl === 1) { decl = 0; locked = true; }
-  await env.DB.prepare(`INSERT INTO account_age (user_id, decl, born, bday, at) VALUES (?1,?2,?3,?4,?5)
-    ON CONFLICT(user_id) DO UPDATE SET decl = ?2, born = ?3, bday = ?4, at = ?5`)
-    .bind(me.id, decl, next ? next.born : null, next ? (next.bday || null) : null, at).run();
-  return json(Object.assign({ decl: decl === 1, born: next ? next.born : null, bday: next ? (next.bday || null) : null, at,
-    cls: (decl === 0 && (age == null || age < AGE.min)) ? 'under' : ageClassOf(age) }, locked ? { locked: true } : {}));
+  else if (rec && rec.decl === 0 && decl === 1 && !grew) { decl = 0; locked = true; }
+  await env.DB.prepare(`INSERT INTO account_age (user_id, decl, born, bday, at, store) VALUES (?1,?2,?3,?4,?5,?6)
+    ON CONFLICT(user_id) DO UPDATE SET decl = ?2, born = ?3, bday = ?4, at = ?5, store = ?6`)
+    .bind(me.id, decl, next ? next.born : null, next ? (next.bday || null) : null, at, store).run();
+  return json(Object.assign({ decl: decl === 1, born: next ? next.born : null, bday: next ? (next.bday || null) : null, at, store,
+    cls: (decl === 0 && (age == null || age < AGE.min)) ? 'under' : withStore(ageClassOf(age), store) }, locked ? { locked: true } : {}));
 }
 
 /* ---------- the child-safety brief ----------

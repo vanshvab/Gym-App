@@ -372,7 +372,8 @@ CREATE TABLE IF NOT EXISTS account_age (
   decl     INTEGER NOT NULL,
   born     INTEGER,
   bday     TEXT,
-  at       INTEGER NOT NULL
+  at       INTEGER NOT NULL,
+  store    TEXT                       -- what the phone's own store says: 'under' | 'minor' | 'adult' (worker/age.js); no range, no date
 );
 
 -- AI calls for accounts not known to be 18 (worker/age.js): who, which

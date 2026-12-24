@@ -13,11 +13,22 @@ window.OverhumanShell = {
   // iOS. Apple's downloaded logo file for buttons with text (developer.apple.com/design/resources, "Sign in with Apple
   // Logo"), uncropped, as data: addresses. The web app draws the button around it and never the mark itself.
   appleLogo: {black, white},
+
+  // The age range the phone's owner declared. iOS 26+: AgeRangeService.shared.requestAgeRange(ageGates: 16, 18), needs the
+  // Declared Age Range capability (com.apple.developer.declared-age-range). `lower` / `upper` are lowerBound / upperBound
+  // as they came, null for nil. Not shared: {declined: true}. An error or an older iOS: reject.
+  // Asked after sign-in, before our own question, then about once a month.
+  ageRange({gates: [16, 18]}) → Promise<{lower, upper} | {declined: true}>,
 };
 ```
 
 - Without `appleSignIn`, `appleLogo` or the server's secrets, the App Store app shows the code by email alone, no Google.
 - Google's page refuses to open inside a web view: `/api/auth/google/start` has to open in the system's sign-in window
   (ASWebAuthenticationSession, Custom Tabs) and `/?signin=…` come back into the app.
+- `ageRange` missing, rejected or declined: the app asks "Are you 16 or over?" itself, as in a browser. What it says only
+  closes things: the younger of it and the account's own date wins. The server keeps one of three words, never the range.
+- The shell alone can do the rest Apple describes for places with age laws (Declared Age Range, PermissionKit): read
+  `requiredRegulatoryFeatures`, and after a significant change show `showSignificantUpdateAcknowledgment` to an adult or ask a
+  parent through `SignificantAppUpdateTopic`, keeping a minor out until the parent agrees.
 - When iOS reports that the Apple credential was revoked nothing has to be done: Apple tells the server, the session
   ends, and the app shows the sign-in screen at its next request.

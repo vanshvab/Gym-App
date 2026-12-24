@@ -12,8 +12,8 @@
        older by hand. The first run reads the date back first when it gives
        under 16, since that one closes the app;
      - under 16 the app shows this screen and nothing else.
-   A store build adds Apple's Declared Age Range and Google Play's Age Signals
-   (docs/legal/age-16-research.md, C6). */
+   A store build adds the age range the phone's owner declared to the store
+   (docs/legal/age-16-research.md, C6; data/age.js, ageStoreAsk). */
 
 /* The question, in the consent sheet (ui/screen-consent.js asks it first). */
 function ageQHtml(){
@@ -38,6 +38,7 @@ async function ageAnswer(yes,el){
 function viewAgeUnder(){
   return uiScreen({back:false,title:t('age.under.title'),body:uiStack(
     '<p class="sm" data-age="under">'+esc(t('age.under.body'))+'</p>',
+    CL().age&&CL().age.store==='under'?'<p class="sm" data-age="store">'+esc(t('age.under.store'))+'</p>':'',
     uiBtn(t('age.under.wrong'),'ageWrong()',''),
     typeof signedIn==='function'&&signedIn()?uiBtn(t('age.under.erase'),'eraseAsk()','danger'):'')});
 }

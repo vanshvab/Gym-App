@@ -2,6 +2,14 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## 24 Dec — store sign-in: Apple, the reviewer, the age range (Ivan: «виправляй все», «теж виправляй»)
+- `worker/apple.js` + `ui/account.js` (`appleMay`, `googleMay`): in the App Store app Google shows only while Apple's button does (server secrets `APPLE_*` + the shell's sheet + Apple's logo file). `/api/auth/options` says what the server has. Refresh tokens in `apple_tokens`, revoked at deletion, retried by the cron.
+- `worker/review.js`: `REVIEW_EMAIL` + `REVIEW_CODE`. Ids of that account start with `rv`.
+- `account_age.store` ('under' | 'minor' | 'adult'): the phone's own answer, only ever closes. `domain/age-policy.js` `ageStoreRead`, `data/age.js` `ageStoreAsk`.
+- What the native shell has to give: `docs/team/specs/store-shell.md`.
+- Tests: worker-apple, signin-apple, worker-review, age-store.
+- Open: Ivan's secrets and Apple key; the wording of Apple's own Ukrainian button title (their page was not reachable); what a deleted Apple Account with a relay address should mean for the data; Google Play's Age Signals (not read); PermissionKit flows are the shell's; use without an account (point 4) not started.
+
 ## 21 Dec — pre-flight in ship-pr.sh (Ivan: «все постійно падає, і воно знову запускає ті перевірки довгі … Оптимізуй роботу»)
 - `scripts/ship-pr.sh` runs `scripts/preflight.js --rev <work merged with newest main>` after committing, before the push: the 29 no-browser guards of `scripts/preflight-tests.txt` (docs-match-code, strings, science-sources, cyrillic-literals, globals, sync, sync-picks, owners, ia-map …), in parallel, ~6-8 s on 4 cores. Red → the failing lines, exit 1, nothing pushed. A missing listed file, a crash, a timeout (60 s each) or SKIP is red. No skip switch (CLAUDE.md allows none). The merge is made with `git merge-tree`; when it conflicts the pre-flight runs on the branch alone and says so.
 - `main_ci` in ship-pr.sh warns (never stops) when main's newest completed full run (push/schedule; cancelled ignored) is red, naming the files from the shards' "Test failed" annotations; again at a red verdict.
