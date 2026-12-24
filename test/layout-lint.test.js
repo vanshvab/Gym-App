@@ -277,6 +277,8 @@ const SCREENS=[
   {id:'log mini fold', root:'[data-mini]', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;MINI_ED=null;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];NAV=[{screen:'log',params:{}}]"},
   {id:'swap',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"},
   {id:'swapList', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},
+  /* "It hurts" (ui/screen-hurt.js) */
+  {id:'hurt',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'hurt',params:{ei:0}}]"},
   {id:'swapOver',  go:"ST.draft=null;NAV=[{screen:'swap',params:{ei:0}}]"},
   {id:'stats',     go:"NAV=[{screen:'stats'}];STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false"},
   {id:'statsDay',  go:"NAV=[{screen:'stats'}];const d=ST.sessions.reduce((a,s)=>s.date>a?s.date:a,'');STATS_UI.ws=weekStart(d);STATS_UI.day=d;STATS_UI.zero=true"},
