@@ -170,6 +170,23 @@ first one to answer**: everything else rests on it.
   ask for it on public pages). Is the wording right, given A1–A11 are open?
 - **Age A13.** Deleting an account deletes its age record (`account_age`) and its minor AI log (`ai_minor_log`, 90 days) with everything else (worker/account.js, 15 Dec 2026): Art. 17, and no duty found to keep a child's log after erasure. Confirm that nothing (child-safety reporting, Anthropic's minors guidelines) requires keeping either.
 
+## 12. A training plan counted from a connected service's data (24 Dec 2026)
+
+The texts and what they say: `docs/legal/connection-terms.md`. The feature is not built. Proposed until these are answered:
+the plan is counted again without the service's numbers when the person disconnects it.
+
+- **Plan P1.** Are the weeks of a plan (kilometres, hours, paces) personal data "derived" from the workouts they were counted from, in the sense of
+  Garmin's definition of personal data, and does disconnecting count as the person using their right to delete?
+- **Plan P2.** Wahoo asks to delete the "Personal Data pertaining to that user" and "all Data about an end user". Does that reach a plan our app made?
+- **Plan P3.** Wahoo and Strava except data kept under an agreement with the person. Could a separate, clearly worded choice "keep my plan" be such an
+  agreement, and would it stand beside Art. 7 and Art. 17 GDPR? No such text is written; it would need the owner's approval first.
+- **Plan P4.** Suunto and COROS: what do their agreements say about data derived from theirs after disconnecting? To be read in the texts given to
+  applicants, or asked in writing.
+- **Plan P5.** When the person types in their usual week and longest workout themselves, after the service's data is gone, are those numbers the person's
+  own data, even if they are the same as the service's were?
+- **Plan P6.** Polar and Intervals.icu do not ask for deletion on disconnecting alone. Does Art. 5(1)(e) GDPR (storage limitation) still set a term for a
+  plan that is finished or stopped?
+
 ## Risk register (compliance check, 7 December 2026)
 
 Severity × likelihood on the 1–5 scales of the legal-risk skill; score 10–15 is
