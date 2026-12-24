@@ -232,8 +232,8 @@ const recNoTitle=h=>h.replace(/^<div class="sectitle">[^<]*<\/div>/,'');
    HRV, resting pulse or Body Battery (e.g. restored by T05 on a fresh account). */
 function recEmpty(kind){
   return'<div class="hero recempty"><h3 class="endname">'+esc(t(kind==='few'?'nd.recFewT':'nd.recEmptyT'))+'</h3>'+
-    '<div class="tiny muted">'+esc(t(kind==='few'?'nd.recFewHow':garminOffered()?(kind==='how'?'nd.recEmptyHow':'nd.recEmptyPat'):kind==='how'?'nd.recEmptyHowNo':'nd.recEmptyPatNo'))+'</div>'+
-    (kind==='few'?'':'<div class="k-stack endact">'+(garminOffered()?uiBtn(t('nd.connect'),"go('garmin')",'primary'):uiBtn(t('smode.connect'),'connectOpen()','primary'))+'</div>')+'</div>';
+    '<div class="tiny muted">'+esc(t(kind==='few'?'nd.recFewHow':garminOffered()?(kind==='how'?'nd.recEmptyHow':'nd.recEmptyPat'):!connAny()?(kind==='how'?'nd.recEmptyHowFile':'nd.recEmptyPatFile'):kind==='how'?'nd.recEmptyHowNo':'nd.recEmptyPatNo'))+'</div>'+
+    (kind==='few'?'':'<div class="k-stack endact">'+(garminOffered()?uiBtn(t('nd.connect'),"go('garmin')",'primary'):connBtn('primary'))+'</div>')+'</div>';
 }
 function viewRecPatterns(){
   const P=recoveryPeriod(RECP.mode,RECP.off);

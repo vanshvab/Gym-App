@@ -231,7 +231,7 @@ function viewSetNotif(){
   const st=typeof pushState==='function'?pushState():'none', on=st==='on';
   const scr=g=>uiScreen({title:t('profile.notif'),body:'<div id="notifsh">'+stPage(g)+'</div>'});
   if(st==='home')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),onclick:'pushHomeSheet()'})],t('set.nHome'))]);
-  if(st==='none')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nNoneV')})],t(storeApp()?'set.nNoneApp':'set.nNone'))]);
+  if(st==='none')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:storeApp()?'':t('set.nNoneV')})],t(storeApp()?'set.nNoneApp':'set.nNone'))]);
   if(st==='denied')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nBlocked')})],t('set.nDenied'))]);
   const g=[stGroup('',[stSwitch(t('set.nAllow'),on,'pushSet','bell')])];
   if(!on)return scr(g);

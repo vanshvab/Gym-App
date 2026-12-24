@@ -113,8 +113,8 @@ function smoEmpty(k){
   if(m.mind)return'<div class="card ndsoon smoempty"><b class="sm">'+esc(t('smode.emptyT'))+'</b><p class="sm muted">'+esc(t('smode.emptyMind'))+'</p></div>';
   const src=smoSource();
   return'<div class="card ndsoon smoempty"><b class="sm">'+esc(t('smode.emptyT'))+'</b><p class="sm muted">'+
-    (src?smoTxt('smode.emptySrc',{name:smoName(k)},{src:src}):esc(t('smode.emptyNone')))+'</p>'+
-    (src?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','',' id="smo_conn"')+'</div>')+'</div>';
+    (src?smoTxt('smode.emptySrc',{name:smoName(k)},{src:src}):esc(t(connAny()?'smode.emptyNone':'smode.emptyFile')))+'</p>'+
+    (src?'':'<div class="k-stack endact">'+connBtn('',' id="smo_conn"')+'</div>')+'</div>';
 }
 function smoActRow(a,k){
   const src=a.source==='garmin'?garminSrc(a.dev):a.source==='manual'?t('smode.manual'):a.source==='file'?actFileSrc(a):a.source||'';
