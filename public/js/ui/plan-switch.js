@@ -135,27 +135,26 @@ function planWayPlain(id){
   const r=startPlan({name:m.name,days:planDaysNow(m),run:'plain',kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,orig:m.orig});
   if(!r.ok){closeSheet();return}
   planMove(r.meso,planFolderOf(m));
-  const look=planLook(m); if(look.color||look.icon||look.note)planLookSet(r.meso,look);
+  const look=planLook(m); if(look.color||look.icon||look.note||look.goal)planLookSet(r.meso,look);
   closeSheet();planGoTrain();
   toast(t('plans.wayDone'),{kind:'ok',sub:t('plans.wayDoneSub')});
 }
 
 /* ---------- a workout done without a plan, once more ---------- */
 function freeWorkoutName(s){return t('train.emptyTitle',{date:fmtD(s.date)})}
-function freeWorkoutsHtml(){
-  const all=freeWorkouts(); if(!all.length)return'';
-  const open=viewOf('freeAll',false), show=open?all:all.slice(0,3);
-  const rows=show.map(x=>uiRow({cls:'frrow',attr:'data-free="'+esc(x.s.id)+'"',pic:uiPic('barbell'),raw:true,label:esc(freeWorkoutName(x.s)),
-    sub:esc((x.n>1?t('plans.freeTimes',{n:x.n})+' · ':'')+x.ex.map(exTitle).join(', ')),chev:true,onclick:"freeSheet('"+x.s.id+"')"}));
-  if(all.length>3)rows.push(uiRow({attr:'id="frmore"',raw:true,label:esc(open?t('plans.freeLess'):t('plans.freeMore',{n:all.length})),onclick:"viewSet('freeAll',"+!open+");render()"}));
-  return'<div class="k-group" id="plfree"><div class="k-sec">'+esc(t('plans.freeTitle'))+'</div>'+uiList(rows)+'</div>';
+/* The ones in no folder, as their own list at the end of "My programs". Three stand open; the rest are a tap away. */
+function freeWorkoutsHtml(items){
+  if(!items.length)return'';
+  const open=viewOf('freeAll',false), show=open?items:items.slice(0,3);
+  return'<div class="k-group" id="plfree"><div class="k-sec">'+esc(t('plans.freeTitle'))+'</div><div class="pllist" data-in="" data-kind="w">'+show.map(planItemHtml).join('')+'</div>'+
+    (items.length>3?'<button type="button" class="k-btn ghost" id="frmore" onclick="viewSet(\'freeAll\','+!open+');render()">'+esc(open?t('plans.freeLess'):t('plans.freeMore',{n:items.length}))+'</button>':'')+'</div>';
 }
 function freeSheet(id){
   const s=ST.sessions.find(x=>x.id===id); if(!s)return;
-  const day=freeWorkoutDay(s,'');
+  const day=freeWorkoutDay(s,''), item=planFreeId(day.slots.map(x=>x.exId));
   const row=(act,ic,label,fn,sub)=>'<button data-act="'+act+'" onclick="'+fn+'"><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(label)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>';
   sheet('<h3>'+esc(freeWorkoutName(s))+'</h3><p class="tiny muted" id="frwhat" style="margin:-4px 0 12px">'+
-      day.slots.map(x=>esc(t('plans.freeEx',{name:exTitle(x.exId),n:x.sets}))).join('<br>')+'</p>'+
+      day.slots.map(x=>esc(t('plans.freeEx',{name:exTitle(x.exId),n:x.sets}))).join('<br>')+'</p>'+planPlaceRows(item)+
     '<div class="menu emenu">'+
       row('again','play',t('plans.freeAgain'),"freeAgain('"+id+"')",t('plans.freeAgainSub'))+
       row('save','clipboardPlus',t('plans.freeSave'),"freeSave('"+id+"')",t('plans.freeSaveSub'))+
@@ -180,5 +179,5 @@ function freeAgain(id){
 function freeSave(id){
   const s=ST.sessions.find(x=>x.id===id); if(!s||proDoor())return;
   const name=freeWorkoutName(s); closeSheet();
-  runOpen(planState({name:name,src:name,days:[freeWorkoutDay(s,t('plans.freeDay'))],kind:'custom',tpl:null,focus:null}));
+  runOpen(planState({name:name,src:name,days:[freeWorkoutDay(s,t('plans.freeDay'))],kind:'custom',tpl:null,focus:null,dir:planInFolder(planFreeId(freeWorkoutDay(s,'').slots.map(x=>x.exId)))}));
 }

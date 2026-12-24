@@ -33,10 +33,15 @@
       programmes are still listed; its name is stored as '' — a value.
    8. None of it changed which plan is on or any plan's run record.
 
-   DRAGGING (ui/plan-drag.js), with a held pointer: a programme from "no
-   folder" into an empty folder; before another programme; after it; onto a
-   folder that is folded shut. A move with no hold drags nothing, and a tap
-   still opens the programme's sheet.
+   DRAGGING (ui/plan-drag.js), with a finger that rests first: a programme from
+   "no folder" into an empty folder, with Undo and a message that does not lie
+   over it; before another programme; after it; over a folded folder, which
+   opens after half a second; at the edge the page scrolls by itself; Escape
+   puts it back. A move with no rest drags nothing, and a tap still opens the
+   programme (Ivan, 24 Dec: «Мені виглядає кльово… можеш запускати»).
+
+   OLD RECORDS: programmes and folders kept before places were, all where they
+   stood.
 
    TWO DEVICES, merged by the app's own sync code (syncCombine + syncApply),
    each change made at its own time, merged in both directions:
@@ -98,6 +103,7 @@ async function twoDevices(A,base,a,b,read){
     const FB=await a.value("ST.mesos.find(m=>m.tpl==='fb3').id"), U4=await a.value("ST.mesos.find(m=>m.tpl==='ul4').id");
     must(await a.value("ST.mesos.length")===3,'the fixture plus two library programmes should be 3 plans');
     const runs0=await a.value(RUNS);
+    const more=id=>'.plrow[data-plan="'+id+'"] .plmore';
     const top="NAV[NAV.length-1].screen", inF=f=>"[...document.querySelectorAll('.plfolder[data-folder=\""+f+"\"] .plrow[data-plan]')].map(r=>r.dataset.plan)";
 
     /* 1. The way in. */
@@ -126,10 +132,11 @@ async function twoDevices(A,base,a,b,read){
       {scr:'plans',inF:[FB,U4].sort(),loose:[UL],rows:3},lang+': back on the list the folder holds exactly those 2, the third stands in no folder');
 
     /* 3. A new programme inside the folder, saved without being started. */
-    await tap('.plfolder[data-folder="'+F+'"] .pladd');
-    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['new','existing'],lang+': "Add a program" offers a new one here, or ones already there');
+    await tap('.plfolder[data-folder="'+F+'"] .plfmore');
+    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['up','down','new','existing','send','edit','delete'],lang+': a folder\'s menu: up, down, a new one here, ones already there, send (Ivan, 23 Dec), edit, delete');
     await tap('#scrim [data-act="new"]',300);
-    is([await a.value(top),/Cut 2027/.test(await a.textOf('#howdir'))],['how',true],lang+': the choice of programme says it will go into "Cut 2027"');
+    is([await a.value(top),/Cut 2027/.test(await a.textOf('#howdir'))],['plans',true],lang+': the choice of programme says it will go into "Cut 2027"');
+    await tap('#scrim [data-way="ready"]',300);
     await a.value("(startProgram('bro5'),1)");await p.waitForTimeout(300);
     must(await a.value(top)==='run','the library programme should open the run screen');
     await tap('#runlater',350);
@@ -138,21 +145,20 @@ async function twoDevices(A,base,a,b,read){
     const NEW=await a.value("ST.mesos.find(m=>m.tpl==='bro5').id");
 
     /* 4. Move, from the programme's own sheet. */
-    await tap('.plrow[data-plan="'+UL+'"]');
-    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','archive','delete'],
-      lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, move, archive, delete');
+    await tap(more(UL));
+    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['up','down','folder','repeat','meso','edit','sliders','send','copy','archive','delete'],
+      lang+': a programme\'s sheet: up, down, move to a folder, start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, archive, delete');
     await tap('#scrim [data-act="folder"]');
     is(await a.value("[...document.querySelectorAll('#planmove [data-to]')].map(b=>b.dataset.to)"),[F,'','new'],lang+': Move offers the folder, no folder, and a new one');
     await tap('#planmove [data-to="'+F+'"]',260);
     is(await a.value(inF(F)+".sort()"),[UL,FB,U4,NEW].sort(),lang+': moved: the folder holds all 4');
-    await tap('.plrow[data-plan="'+U4+'"]');await tap('#scrim [data-act="folder"]');await tap('#planmove [data-to="new"]',280);
+    await tap(more(U4));await tap('#scrim [data-act="folder"]');await tap('#planmove [data-to="new"]',280);
     await p.fill('#pf_name','Home gym');await tap('#pf_save',320);
     const G=await a.value("planFolders().find(f=>f.name==='Home gym').id");
     is([await a.value(top),await a.value(inF(G))],['plans',[U4]],lang+': "New folder…" from Move makes the folder and files that programme in it, with no list to tick');
 
     /* 5. Name, colour, icon — the folder's, then a programme's. */
     await tap('.plfolder[data-folder="'+F+'"] .plfmore');
-    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['new','existing','send','edit','drag','delete'],lang+': a folder\'s menu: add new, add existing, send (Ivan, 23 Dec), edit, reorder, delete');
     await tap('#scrim [data-act="edit"]',280);
     is(await a.value("[document.querySelector('#pf_name').value,document.querySelector('#pf_save').classList.contains('k-idle')]"),['Cut 2027',true],lang+': Edit opens on the name it has, Save hidden until something changes');
     await p.fill('#pf_name','  Cut   spring  ');await tap('#pf_colors [data-v="green"]',80);
@@ -181,12 +187,12 @@ async function twoDevices(A,base,a,b,read){
     await a.value("uiFormKeep()");
     is(await a.value("(formDraftOf('pf:"+fid+"')||{f:{}}).f.pf_color||''"),'green',lang+': a colour picked and not saved is kept as a draft');
     await tap('#pf_save',300);
-    await tap('.plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
-    await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');
+    await tap(more(UL));await tap('#scrim [data-act="sliders"]',280);
+    await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');await p.fill('#pl_goal','Bench 100');
     await tap('#pl_colors [data-v="pink"]',80);await tap('#pl_icons [data-v="star"]',80);await tap('#pl_save',300);
-    is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plrow[data-plan=\""+UL+"\"] .pltile').dataset.c]})()"),
-      ['UL heavy','Four days','pink','star','pink'],lang+': the programme has its new name, note, pink and a star');
-    await tap('.plrow[data-plan="'+UL+'"]');
+    is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.goal,l.color,l.icon,document.querySelector('.plrow[data-plan=\""+UL+"\"] .pltile').dataset.c,document.querySelector('.plrow[data-plan=\""+UL+"\"] .k-sub').textContent]})()"),
+      ['UL heavy','Four days','Bench 100','pink','star','pink','Bench 100'],lang+': the programme has its new name, note, goal, pink and a star, and its row says the goal');
+    await tap(more(UL));
     is(await a.textOf('#plannote'),'Four days',lang+': and its sheet shows the note');
     await a.value("(closeSheet(),1)");
 
@@ -198,7 +204,7 @@ async function twoDevices(A,base,a,b,read){
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plfolder');
     is(await a.value("({f:planFolders().map(f=>[f.name,f.color,f.icon,f.shut]),inF:ST.mesos.filter(m=>planFolderOf(m)==='"+F+"').length,sort:planSort(),look:planLook(ST.mesos.find(x=>x.id==='"+UL+"')),name:ST.mesos.find(x=>x.id==='"+UL+"').name})"),
-      {f:[['Cut spring','green','flame',false],['Home gym','','folder',true]],inF:3,sort:'name',look:{color:'pink',icon:'star',note:'Four days'},name:'UL heavy'},
+      {f:[['Cut spring','green','flame',false],['Home gym','','folder',true]],inF:3,sort:'name',look:{color:'pink',icon:'star',note:'Four days',goal:'Bench 100'},name:'UL heavy'},
       lang+': names, colours, icons, the fold, the places and the sorting are all there after a reload');
 
     /* 8. Nothing else moved (the renamed plan is still the one that is on). */
@@ -216,41 +222,112 @@ async function twoDevices(A,base,a,b,read){
     await a.close();
   }
 
-  /* Dragging, with a held pointer. */
+  /* Dragging: a finger that rests and then moves, sent as real touches; then a mouse. */
   {
-    const a=await boot({lang:'en',seed:'lifter',state:SEED+";(function(){planFolderAdd('2027');const g=planFolderAdd('2028');planFolderShut(g,true);save()})()"});
-    const p=a.page;
-    const FB=await a.value("ST.mesos.find(m=>m.tpl==='fb3').id"), U4=await a.value("ST.mesos.find(m=>m.tpl==='ul4').id");
+    const a=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true},state:SEED+";(function(){planFolderAdd('2027');const g=planFolderAdd('2028');planFolderShut(g,true);save()})()"});
+    const p=a.page, cdp=await p.context().newCDPSession(p);
+    const FB=await a.value("ST.mesos.find(m=>m.tpl==='fb3').id"), U4=await a.value("ST.mesos.find(m=>m.tpl==='ul4').id"), UL=await a.value("ST.mesos.find(m=>m.active).id");
     const F=await a.value("planFolders()[0].id"), G=await a.value("planFolders()[1].id");
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plrow');
-    const mid=async(sel,fy)=>{const b=await (await p.$(sel)).boundingBox();return{x:b.x+b.width/2,y:b.y+b.height*(fy==null?0.5:fy)}};
-    /* hold: true = wait past the hold before moving */
-    const drag=async(fromSel,toSel,fy,hold)=>{
-      const s=await mid(fromSel), t=await mid(toSel,fy);
-      await p.mouse.move(s.x,s.y);await p.mouse.down();
-      if(hold!==false)await p.waitForTimeout(460);
-      for(let i=1;i<=8;i++){await p.mouse.move(s.x+(t.x-s.x)*i/8,s.y+(t.y-s.y)*i/8);await p.waitForTimeout(16)}
-      await p.mouse.up();await p.waitForTimeout(450);
+    const touch=(type,q)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:q?[q]:[]});
+    const box=sel=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height}},sel);
+    const show=sel=>p.evaluate(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();window.scrollBy(0,r.top-300)},sel);
+    /* The finger rests until the row has lifted: a slow machine lifts it later than a fixed wait would allow. */
+    const lifted=()=>p.waitForSelector('.pdghost',{state:'attached',timeout:8000});
+    /* o.rest: how long the finger rests first, instead of until the lift; o.stay: how long it stays over the target before it is lifted */
+    const drag=async(from,to,fy,o)=>{
+      o=o||{}; await show(from); await p.waitForTimeout(60);
+      const s=await box(from), b=await box(to), x=s.x+s.w/2, y=s.y+Math.min(s.h/2,24); let Y=y;
+      await touch('touchStart',{x,y}); if(o.rest==null)await lifted();else await p.waitForTimeout(o.rest);
+      const goal=b.y+b.h*(fy==null?0.5:fy);
+      for(let i=1;i<=8;i++){Y=y+(goal-y)*i/8;await touch('touchMove',{x,y:Y});await p.waitForTimeout(16)}
+      /* the rows made room while it moved: come to where the target stands now */
+      if(o.rest!==0)for(let k=0;k<3;k++){const n=await box(to);Y=n.y+n.h*(fy==null?0.5:fy);await touch('touchMove',{x,y:Y});await p.waitForTimeout(30)}
+      if(o.stay)await p.waitForTimeout(o.stay);
+      const mid=o.look?await a.value(o.look):null;
+      if(o.escape)await p.keyboard.press('Escape');
+      await touch('touchEnd'); await p.waitForTimeout(420); return mid;
     };
     const row=id=>'.plrow[data-plan="'+id+'"]', folder=f=>'.plfolder[data-folder="'+f+'"]';
     const inF=f=>"planGroups().find(g=>g.folder&&g.folder.id==='"+f+"').plans.map(m=>m.id)";
 
     await drag(row(U4),folder(F)+' .plfempty');
     is(await a.value(inF(F)),[U4],'drag: a programme held and dragged from "no folder" lands in the empty folder');
+    const isl=await p.evaluate(sel=>{const i=document.getElementById('island').getBoundingClientRect(),r=document.querySelector(sel).getBoundingClientRect();return[document.getElementById('island').innerText,i.bottom<=r.top||i.top>=r.bottom]},row(U4));
+    ok(/Put back/.test(isl[0])&&isl[1],'drag: the message says it, offers Undo and does not lie over the programme just put down');
+    await p.evaluate(()=>[...document.querySelectorAll('#island button')].find(b=>/Put back/.test(b.textContent)).click());await p.waitForTimeout(250);
+    is([await a.value(inF(F)),await a.value("planFolderOf(ST.mesos.find(m=>m.id==='"+U4+"'))")],[[],''],'drag: Undo puts it back where it was');
+    await drag(row(U4),folder(F)+' .plfempty');
     await drag(row(FB),row(U4),0.2);
     is(await a.value(inF(F)),[FB,U4],'drag: dropped on the upper half of a programme, it stands before it');
     await drag(row(FB),row(U4),0.9);
     is(await a.value(inF(F)),[U4,FB],'drag: dropped below it, it stands after it');
-    await drag(row(FB),folder(G)+' .plfhead');
-    is([await a.value(inF(G)),await a.value(inF(F))],[[FB],[U4]],'drag: dropped on a folder that is folded shut, it goes into that folder');
-    await drag(row(U4),'#plloose',0.5,false);
-    is([await a.value(inF(F)),await a.value('!!SHEET')],[[U4],false],'drag: a move with no hold drags nothing');
-    await p.click(row(U4));await p.waitForTimeout(250);
-    is(await a.value("!!document.querySelector('#scrim [data-act=\"folder\"]')"),true,'drag: and a tap still opens the programme\'s sheet');
+    is(await drag(row(FB),folder(G)+' .plfhead',0.5,{stay:700,look:"document.querySelector('.plfolder[data-folder=\""+G+"\"] .plin').hidden"}),false,'drag: held over a folder that is folded for half a second, the folder opens');
+    is([await a.value(inF(G)),await a.value(inF(F)),await a.value("planFolderById('"+G+"').shut")],[[FB],[U4],false],'drag: dropped there it is in that folder, which stays open');
+    await a.value("(planFolderShut('"+G+"',true),render(),1)");
+    /* "At once" is before the folder's half second has passed. A slow machine takes longer than that over the drag
+       itself, so here the half second does not come: what is asked is where the drop goes, not how fast the machine is. */
+    await p.evaluate(()=>{const real=window.setTimeout;window.__st=real;window.setTimeout=(f,ms,...x)=>real.call(window,f,ms===PD_OPEN?600000:ms,...x)});
+    await drag(row(U4),folder(G)+' .plfhead',0.5);
+    await p.evaluate(()=>{window.setTimeout=window.__st;delete window.__st});
+    is([await a.value(inF(G)),await a.value("planFolderById('"+G+"').shut")],[[FB,U4],true],'drag: dropped on a folded folder at once, it goes to the end of it, and the folder stays folded');
+    await a.value("(planMove(ST.mesos.find(m=>m.id==='"+U4+"'),'"+F+"'),render(),1)");
+    await drag(row(U4),folder(G),1,{rest:0});
+    is([await a.value(inF(F)),await a.value(inF(G)),await a.value('!!SHEET'),await a.value("!!document.querySelector('.pdghost')")],[[U4],[FB],false,false],'drag: a finger that moves at once scrolls and drags nothing');
+    await drag(row(U4),folder(G)+' .plfhead',0.5,{escape:true});
+    is([await a.value(inF(F)),await a.value(inF(G))],[[U4],[FB]],'drag: Escape puts it back');
+    /* near the bottom edge the page scrolls by itself */
+    await p.evaluate(()=>window.scrollTo(0,0));
+    await p.setViewportSize({width:390,height:560});await p.waitForTimeout(200);
+    const low=await p.evaluate(()=>document.querySelector('#tabbar').getBoundingClientRect().top);
+    await p.evaluate(s=>window.scrollBy(0,document.querySelector(s).getBoundingClientRect().top-200),row(U4));
+    const at=await box(row(U4)), s0=await a.value('window.scrollY');
+    await touch('touchStart',{x:at.x+at.w/2,y:at.y+20});await lifted();
+    for(let i=1;i<=6;i++){await touch('touchMove',{x:at.x+at.w/2,y:at.y+20+(low-20-at.y-20)*i/6});await p.waitForTimeout(16)}
+    /* A finger held in place still trembles; Chrome keeps the last moves of one that is perfectly still to itself. */
+    let went=false; for(let k=0;k<25&&!went;k++){await touch('touchMove',{x:at.x+at.w/2,y:low-20+k%2});await p.waitForTimeout(200);went=await a.value('window.scrollY')>s0+20}
+    ok(went,'drag: held at the bottom edge, the page scrolls by itself');
+    await p.keyboard.press('Escape');await touch('touchEnd');await p.waitForTimeout(400);
+    await p.setViewportSize({width:390,height:844});await p.waitForTimeout(200);
+    await p.click(row(U4)+' .plgo');await p.waitForTimeout(300);
+    is(await a.value("NAV[NAV.length-1].screen+' '+NAV[NAV.length-1].params.id"),'plan '+U4,'drag: and a tap still opens the programme');
+    await a.value("(back(),1)");await p.waitForTimeout(350);
+    await p.click(row(U4)+' .plmore');await p.waitForTimeout(250);
+    is(await a.value("!!document.querySelector('#scrim [data-act=\"folder\"]')"),true,'drag: its dots open its menu');
     await a.value("(closeSheet(),1)");
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     is([await a.value(inF(G)),await a.value(inF(F))],[[FB],[U4]],'drag: where they were dropped is where they are after a reload');
+
+    /* A goal of one's own words: 60 characters of it (S343), and it goes with the programme into its next run. */
+    is(await a.value("(()=>{const m=ST.mesos.find(x=>x.active),keep=JSON.stringify(ST),out=[];planLookSet(m,{goal:'g'.repeat(80)});out.push(planLook(m).goal.length);planLookSet(m,{color:'',icon:'',note:'',goal:'Stronger back'});"+
+      "planWayPlain(m.id);const n=ST.mesos.find(x=>x.active);out.push(n.id!==m.id,planLook(n).goal);ST=JSON.parse(keep);save();TAB='train';NAV=[{screen:'plans',params:{}}];render();return out})()"),
+      [60,true,'Stronger back'],'goal: cut at 60 characters, and a goal alone, with no colour or note, stays when the programme goes on without weeks');
+
+    /* The same with no dragging: Up and Down, one step at a time; a view by name leaves the order alone. */
+    await a.value("(planMove(ST.mesos.find(m=>m.id==='"+UL+"'),'"+F+"'),planMove(ST.mesos.find(m=>m.id==='"+FB+"'),'"+F+"'),planPut('"+UL+"','"+F+"',0),1)");
+    const want=await a.value(inF(F)), swapped=[want[1],want[0],want[2]];
+    await a.value("(planStepBy('"+want[0]+"',1),closeSheet(),1)");
+    is(await a.value(inF(F)),swapped,'by steps: Down moves the first programme one place');
+    await a.value("(planSortSet('name'),1)");
+    const byName=await a.value(inF(F)); await a.value("(planSortSet('manual'),1)");
+    is([byName,await a.value(inF(F))],[await a.value("['"+swapped.join("','")+"'].map(i=>ST.mesos.find(m=>m.id===i)).sort((x,y)=>x.name.localeCompare(y.name)).map(m=>m.id)"),swapped],'by name is a way of looking: back to the own order, it is as it was left');
     ok(a.clean(),'drag: nothing threw'+(a.errors.length?': '+a.errors[0]:''));
+    await a.close();
+  }
+
+  /* What people already have: programmes with the order the earlier version kept (m.ord), two folders, one put away,
+     and none of the new places. Nothing is lost and nothing moves. */
+  {
+    const a=await boot({lang:'en',seed:'lifter',state:SEED+";(function(){const by=t=>ST.mesos.find(m=>m.tpl===t),u=ST.mesos.find(m=>m.active),z=programMeso('bro5',null,5),q=programMeso('ppl6',null,6);z.active=false;q.active=false;q.archived=true;ST.mesos.push(z,q);"+
+      "z.ord=0;by('ul4').ord=1;by('fb3').ord=2;const f=planFolderAdd('Cut'),g=planFolderAdd('Home');ST.plans.in[z.id]=f;ST.plans.in[by('fb3').id]=f;ST.plans.in[u.id]=g;delete ST.plans.pord;delete ST.plans.pgoal;save()})()"});
+    const p=a.page, SEE="(()=>{const S=planShelves(null,'manual'),n=x=>x.m.tpl||'on';return[S.folders.map(g=>[g.folder.name,g.items.map(n)]),S.loose.map(n),planList().archived.map(m=>m.tpl),ST.mesos.length]})()";
+    const want=[[['Cut',['bro5','fb3']],['Home',['on']]],['ul4'],['ppl6'],5];
+    is(await a.value(SEE.replace("x.m.tpl||'on'","x.m.active?'on':x.m.tpl")),want,'old records: every programme is where it stood, in the order it stood in, the one put away too');
+    await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
+    is(await a.value(SEE.replace("x.m.tpl||'on'","x.m.active?'on':x.m.tpl")),want,'old records: and after a restart');
+    await a.value("(planPut(ST.mesos.find(m=>m.tpl==='fb3').id,planFolders()[0].id,0),1)");
+    is((await a.value(SEE.replace("x.m.tpl||'on'","x.m.active?'on':x.m.tpl")))[0],[['Cut',['fb3','bro5']],['Home',['on']]],'old records: the first move changes that one place only');
+    ok(a.clean(),'old records: nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
   }
 
@@ -291,6 +368,17 @@ async function twoDevices(A,base,a,b,read){
     r=await twoDevices(a,base,"(planFolderReorder(1,0),planSortSet('name'))","planMove(ST.mesos.find(m=>m.id==='"+FB+"'),'"+G+"')",READ);
     is(r.onB,{f:[['Bulk',false,''],['Cut',false,'']],fb:G,plans:3,sort:'name'},'two devices: the order and the sorting set on one, and a move made on the other, all arrive');
     is(r.onA,r.onB,'two devices: the same on the first device');
+
+    /* Four programmes in one folder, in a known order; each device moves a different one. */
+    await a.page.clock.setFixedTime(new Date(T0)); await a.value(loadJs(base));
+    const four=await a.value("(function(){const z=programMeso('bro5',null,5);z.active=false;ST.mesos.push(z);const L=ST.mesos.map(m=>m.id);L.forEach((id,i)=>planPut(id,'"+F+"',i));return L})()"), base4=await a.value(SNAP);
+    const ORDER="planPeers('"+four[0]+"','"+F+"').map(id=>"+JSON.stringify(four)+".indexOf(id))";
+    r=await twoDevices(a,base4,"planPut('"+four[0]+"','"+F+"',3)","planPut('"+four[2]+"','"+F+"',1)",ORDER);
+    is(r.onB.indexOf(0),3,'two devices: the programme moved to the end on one stands at the end');
+    ok(r.onB.indexOf(2)<r.onB.indexOf(1)&&r.onB.indexOf(1)<r.onB.indexOf(3),'two devices: and the one moved up on the other stands where it was put — neither move wiped the other');
+    is(r.onA,r.onB,'two devices: the same order on the first device');
+    r=await twoDevices(a,base4,"planPut('"+four[0]+"','"+F+"',3)","planPut('"+four[0]+"','"+G+"')","[planInFolder('"+four[0]+"')==='"+G+"',ST.mesos.length]");
+    is([r.onA,r.onB],[[true,4],[true,4]],'two devices: the same programme moved on both stands where it was put last');
     ok(a.clean(),'two devices: nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
   }

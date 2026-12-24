@@ -48,6 +48,7 @@ function viewFor(cur,ob){
     if(cur.screen==='learn')return viewLearn();
     if(cur.screen==='how')return viewHow();
     if(cur.screen==='plans')return viewPlans();
+    if(cur.screen==='plan')return viewPlan(cur.params);   // one programme opened (ui/plan-card.js)
     if(cur.screen==='planFolder')return viewPlanFolder(cur.params);
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
     if(cur.screen==='shared')return viewShared(cur.params);
@@ -453,8 +454,9 @@ function renderBg(){
   /* A technique video that is playing is held like a field being typed in:
      the background redraw (every few seconds while signed in) would replace
      the player with its placeholder mid-clip. The redraw stays owed; the next
-     tap (Back, another screen) draws everything fresh. ui/exercise-video.js */
-  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())){BGOWED=true;return false}
+     tap (Back, another screen) draws everything fresh. ui/exercise-video.js
+     So is a program being dragged (ui/plan-drag.js). */
+  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())||(typeof pdHolds==='function'&&pdHolds())){BGOWED=true;return false}
   /* Typed and not saved: differs from what the screen drew (the Save test, uiDirty). */
   const kept=[];
   document.querySelectorAll('#view input[id],#view textarea[id]').forEach(function(e){

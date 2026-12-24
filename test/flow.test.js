@@ -290,7 +290,7 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   /* The plans already there are one tap away, on a screen of their own
      ("My programs", ui/screen-plans.js), not a list under the choices. */
   a.tap('Мої програми');is(a.top,'plans');
-  ok(a.has('Верх / низ'),'the plan already there is offered');
+  ok(a.view.indexOf('Верх / низ')>=0&&a.has('Програма'),'the plan already there is offered');
   a.js('back()');is(a.top,'how');
   ownPlan(a);a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
   a.act('mbLater()');is(a.top,'how');
@@ -309,12 +309,12 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   /* the plan already there, started again — and run the other way */
   a.tap('Інша програма').tap('Мої програми');
   /* The plan that is on first and marked, then the rest newest first; a tap
-     opens the plan's actions (ui/plan-sheet.js) and Start over is one of them.
+     opens it, its dots its actions (ui/plan-sheet.js), and Start over is one of them.
      A block counts its weeks "of N"; a plan run without one has no N. */
-  const rows=a.buttons().filter(b=>b.on.indexOf('planSheet(')===0);
-  is(rows.map(b=>/тиждень \d+ з \d+/.test(b.label)?'мезоцикл':'без блоку'),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first, and each says how it was run');
+  const rows=a.buttons().filter(b=>b.on.indexOf('planOpen(')===0&&b.label!=='Програма');   // the card's own button aside
+  is(rows.map(b=>/тиждень \d+ з \d+|· \d+ тижн/.test(b.label)?'мезоцикл':/по колу/.test(b.label)?'без блоку':b.label),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first, and each says how it was run');
   ok(/Активна/.test(rows[0].label)&&!/Активна/.test(rows[1].label),'and only the first is marked as on');
-  a.tap('Спліт по групах').tap('Почати заново');
+  a.js("planSheet(ST.mesos.find(m=>m.name==='Спліт по групах').id)");a.tap('Почати заново');
   is(a.top,'run');is(a.ways(),['meso'],'the advice is the same whatever it was run as');
   ok(a.js('RUN.name')==='Спліт по групах · 2','a new start is numbered');
   a.act('runStart()');

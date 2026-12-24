@@ -78,7 +78,7 @@ const on="ST.mesos.filter(m=>m.active).map(m=>m.name)";
 async function openPlan(a,sel){
   const id=await a.value(sel+".id");
   await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plrow[data-plan="'+id+'"]');
-  await a.page.click('.plrow[data-plan="'+id+'"]');await a.page.waitForTimeout(150);
+  await a.page.click('.plrow[data-plan="'+id+'"] .plmore');await a.page.waitForTimeout(150);
   return id;
 }
 async function tapContinue(a,sel){

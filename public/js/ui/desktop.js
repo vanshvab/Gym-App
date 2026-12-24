@@ -83,9 +83,11 @@ function deskKey(e){
 }
 
 /* ---- two columns ---- */
+/* The plan of what is on screen: a tab's own, or an opened screen's ('go:' and its name). */
+function deskPlan(){const n=NAV[NAV.length-1];return DESK_PLANS[n?'go:'+n.screen:TAB]||null}
 function deskColsWanted(){
-  return deskOn(DESK_COLS)&&typeof NAV!=='undefined'&&!NAV.length&&
-    typeof TAB!=='undefined'&&DESK_COL_TABS.indexOf(TAB)>=0&&
+  return deskOn(DESK_COLS)&&typeof NAV!=='undefined'&&typeof TAB!=='undefined'&&
+    (NAV.length?!!deskPlan():DESK_COL_TABS.indexOf(TAB)>=0)&&
     !(typeof onboardStep==='function'&&onboardStep());
 }
 /* Moving a node takes the focus off it and a strip back to its first card:
@@ -95,16 +97,19 @@ function deskKeep(v){
   const x=[].filter.call(v.querySelectorAll('.hstrip,.dashrow,.daystrip,.weeks,[id]'),function(e){return e.scrollLeft>0}).map(function(e){return[e,e.scrollLeft]});
   return function(){
     x.forEach(function(p){if(p[0].isConnected&&p[0].scrollLeft!==p[1])p[0].scrollLeft=p[1]});
-    if(in_&&in_.isConnected&&document.activeElement!==in_)try{in_.focus({preventScroll:true})}catch(e){}
+    const f=in_&&(in_.isConnected?in_:in_.id&&document.getElementById(in_.id));   // a place's own button is drawn anew: the same one by its id
+    if(f&&document.activeElement!==f)try{f.focus({preventScroll:true})}catch(e){}
   };
 }
 /* Put the screen's own nodes back where they were: the wrappers out, the
    nodes in their order. */
 function deskUncols(v){
   const L=DESKLAID; DESKLAID=null;
+  if(L&&L.undo)L.undo();
   if(L&&L.root.isConnected){
     L.root.querySelectorAll('.dkown').forEach(function(e){e.remove()});   // what the plan itself added
     L.order.forEach(function(n){if(L.root.contains(n))L.root.appendChild(n)});
+    L.inner.forEach(function(b){b[1].forEach(function(n){if(L.root.contains(n))b[0].appendChild(n)})});
     /* What something else put into a place meanwhile is the screen's too. */
     L.root.querySelectorAll(':scope>.dkx').forEach(function(w){
       [].slice.call(w.querySelectorAll('.dkx')).reverse().concat(w).forEach(function(x){while(x.firstChild)x.parentNode.insertBefore(x.firstChild,x);x.remove()});
@@ -117,11 +122,12 @@ function deskUncols(v){
     c.remove();
   });
 }
-/* The screen by its plan: {root, tree}. A place is {c: its class, n: what stands
+/* The screen by its plan: {root, tree, open, after, undo}. A place is {c: its class, n: what stands
    in it, places or the screen's own nodes, in reading order}. What the plan
    did not name goes under everything at full width, so nothing is ever lost. */
 function deskLay(plan){
   const root=plan.root, order=[].slice.call(root.childNodes);
+  const inner=(plan.open||[]).map(function(b){return[b,[].slice.call(b.childNodes)]});   // a box whose own cards take places of their own
   const make=function(p){const d=document.createElement('div');d.className='dkx '+p.c;p.n.filter(Boolean).forEach(function(x){d.appendChild(x.nodeType?x:make(x))});return d};
   const built=plan.tree.map(make);   // takes the named nodes out of the root
   const rest=order.filter(function(n){return n.parentNode===root});
@@ -129,7 +135,7 @@ function deskLay(plan){
   built.forEach(function(d){root.appendChild(d)});
   const left=rest.filter(function(n){return n.nodeType===1});
   if(left.length)root.appendChild(make({c:'dkrestof',n:left}));
-  DESKLAID={root:root,order:order,after:plan.after};
+  DESKLAID={root:root,order:order,inner:inner,after:plan.after,undo:plan.undo};
   if(plan.after)plan.after();   // what is drawn to the size of its place
 }
 /* Before a drawing is compared with the last one (viewPut, app.js) its nodes stand in their own order again. */
@@ -150,11 +156,11 @@ function deskCols(){
   try{
     deskUncols(v);
     const want=wide&&!v.querySelector('[data-desk="1"]');
-    const plan=want&&DESK_PLANS[TAB]?DESK_PLANS[TAB](v):null;
+    const make=want&&deskPlan(), plan=make?make(v):null;
     document.body.classList.toggle('dkp',!!plan);
-    document.body.classList.toggle('dk2',!!want&&!plan);
+    document.body.classList.toggle('dk2',!!want&&!plan&&!NAV.length);
     if(plan){deskLay(plan);return}
-    if(!want)return;
+    if(!want||NAV.length)return;
     const nodes=[].slice.call(v.childNodes);
     const isEl=function(n){return n.nodeType===1};
     /* The head: leading nodes that describe the whole screen. */

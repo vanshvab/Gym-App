@@ -10,7 +10,8 @@
 
    What a plan carries for the list, each stored as a value (CLAUDE.md, State):
      archived   true | false   out of the list, never deleted
-     ord        number | null  the lifter's own order among the plans not on */
+     ord        number | null  the order set by hand before places were kept per
+                               programme (ST.plans.pord, plan-folders.js): read, never written */
 
 /* The day a plan was last trained, or the day it was made. */
 function planLastUsed(m){
@@ -18,6 +19,9 @@ function planLastUsed(m){
   (ST.sessions||[]).forEach(s=>{if(s.mesoId===m.id&&s.date>d)d=s.date});
   return d;
 }
+
+/* The last day it was trained; '' when it never was. */
+const planLastDone=m=>(ST.sessions||[]).reduce((d,s)=>s.mesoId===m.id&&s.date>d?s.date:d,'');
 
 /* {active, rest, archived}. The plan that is on comes first and apart. The
    rest: those never put in order by hand first, newest use first (a plan just
@@ -95,16 +99,6 @@ function planDelete(m){
   ST.mesos.splice(i,1);dropRec('meso',m.id);
   save();
   return true;
-}
-
-/* The lifter's own order of the plans not on: the whole list gets numbers, so
-   the order holds when a new plan arrives above it. */
-function planReorder(from,to){
-  const r=planList().rest;
-  if(from<0||from>=r.length||to<0||to>=r.length)return false;
-  r.splice(to,0,r.splice(from,1)[0]);
-  r.forEach((m,i)=>{m.ord=i});
-  return save();
 }
 
 /* ---------- coming back after a pause ----------

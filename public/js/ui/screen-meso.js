@@ -26,11 +26,11 @@ const NUMBOX='width:58px;padding:11px 4px;text-align:center;-moz-appearance:text
    a plan that skips the builder — a library program taken as written — is
    the same object made here and handed straight to the run screen. */
 /* The folder a plan being made belongs to: the one "New program here" was
-   tapped in. It rides on the route — the nearest "What do we train?" entry
-   under the screen on top — so a flow started anywhere else has none, and
+   tapped in. It rides on the route — the nearest "What do we train?" or "My
+   programs" entry under the screen on top (planWay, ui/screen-plans.js) — so a flow started anywhere else has none, and
    nothing has to be remembered or cleared. */
 function planDirNow(){
-  for(let i=NAV.length-1;i>=0;i--)if(NAV[i].screen==='how'){
+  for(let i=NAV.length-1;i>=0;i--)if(NAV[i].screen==='how'||NAV[i].screen==='plans'){
     const d=NAV[i].params&&NAV[i].params.dir;
     return d&&planFolderById(d)?d:'';
   }
@@ -50,7 +50,7 @@ function planState(from){
   P.orig=from&&from.orig!==undefined?from.orig:from&&from.tpl?'':'own';
   /* The folder the plan lands in when it is started: one that exists (dir),
      or one by name, made if it is not there yet (dirName). */
-  P.dir=from&&from.dir?from.dir:planDirNow();P.dirName=from&&from.dirName?from.dirName:'';
+  P.dir=from&&from.dir!==undefined?from.dir:planDirNow();P.dirName=from&&from.dirName?from.dirName:'';
   /* The priority muscles its days were built for (domain/plan-prio.js); a copy of its own. */
   P.prio=from&&from.prio?JSON.parse(JSON.stringify(from.prio)):null;
   /* What had to change to fit this gym and this body (domain/avoid.js). */
