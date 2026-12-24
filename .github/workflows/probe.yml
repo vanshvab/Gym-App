@@ -1,7 +1,6 @@
 name: ios-probe
 on: { push: { branches: ['probe/ios-home-screen'] } }
 permissions: { contents: read }
-concurrency: { group: ios-probe, cancel-in-progress: true }
 jobs:
   ios:
     runs-on: macos-26-intel
@@ -13,7 +12,6 @@ jobs:
           - { id: apple, url: 'https://localhost:8443/', tap: 'Sign in with Apple', mode: '' }
           - { id: google, url: 'https://localhost:8443/', tap: 'Sign in with Google', mode: '' }
           - { id: popup, url: 'https://localhost:8443/', tap: 'Probe popup', mode: popup }
-          - { id: live, url: 'https://overhuman.app/', tap: 'Sign in with Apple', mode: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +31,7 @@ jobs:
           for i in 1 2 3; do xcrun simctl bootstatus "iPhone 17" -b >/dev/null && break; xcrun simctl shutdown "iPhone 17" || true; sleep 5; done
           xcrun simctl keychain "iPhone 17" add-root-cert ca.pem
           LOG=$PWD/stand.log TLS_KEY=$PWD/k.pem TLS_CERT=$PWD/c.pem nohup node ../probe/ios/server.js > server.out 2>&1 &
-          sleep 5; curl -sk https://localhost:8443/api/auth/options
+          curl -sk --retry 90 --retry-delay 2 --retry-connrefused https://localhost:8443/api/auth/options
       - name: drive
         env: { TEST_RUNNER_PROBE_URL: '${{ matrix.url }}', TEST_RUNNER_PROBE_TAP: '${{ matrix.tap }}' }
         run: |
