@@ -41,3 +41,13 @@ The shell finishes (iOS) or leaves unacknowledged (Android) a purchase only afte
 - `terms.html` and `privacy.html` change with it: the seller, renewal, cancelling and what Apple and Google receive.
 
 The server does not refuse a Stripe checkout "from the store app": a request says where it comes from only by its own word, so such a refusal would prove nothing. The app never makes the call.
+
+## Notifications: not available in the store apps yet
+
+Web Push does not reach a web view, so `pushState()` answers `'none'` there and Settings, the rest's signal and the measurement day say that notifications
+are not available in this version. The website keeps its words, "Share in Safari" included.
+
+The shell must bring, before that is opened: `globalThis.OverhumanPush` with `state()` → `'on' | 'off' | 'denied'`, `ask()` (the system's question, only from a tap),
+`token()` → `{kind:'apns'|'fcm', token}`, `onOpen(fn)` → the `?open=` target of a tapped notification, and `badge(n)`.
+The server must bring: a place for that token beside the Web Push subscriptions, sending through APNs (a .p8 key, key id, team id, bundle id) and FCM (a service account), and
+dropping tokens the services report as dead. Then `pushState`, `pushSubscribe` and `pushUnsubscribe` (`public/js/data/pulse.js`) are the only places to connect.
