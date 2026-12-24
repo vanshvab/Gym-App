@@ -39,6 +39,7 @@ const CASES=[
      must bring it above the keyboard and typing must not move it. */
   {id:'finish note', go:"NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]", input:'#fin_note'},
   {id:'program note', go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
+  {id:'application', go:"FWNOW=null;TAB='me';NAV=[{screen:'forworkAsk',params:{k:'coach'}}]", input:'#fw_about'},
   /* The city search: 172 000 towns since 15 Dec (cities1000), the results redrawn on every letter. */
   {id:'city search', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]", input:'#sq'},
 ];

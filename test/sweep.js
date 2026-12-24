@@ -437,6 +437,16 @@ const ND_SCREENS=[
   ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
+  /* For trainers and partners (ui/screen-forwork.js): who you are, each page, the application empty and filled in */
+  ['forwork',          nd("TAB='me';NAV=[{screen:'forwork',params:{}}]")],
+  ['forwork-coach',   nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'coach'}}]")],
+  ['forwork-food',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'food'}}]")],
+  ['forwork-gym',     nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'gym'}}]")],
+  ['forwork-shop',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'shop'}}]")],
+  ['forwork-club',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'club'}}]")],
+  ['forwork-blog',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'blog'}}]")],
+  ['forwork-ask',      nd("FWNOW=null;TAB='me';NAV=[{screen:'forworkAsk',params:{k:'coach'}}]")],
+  ['forwork-letter',   nd("FWNOW={who:(CL().user||{}).handle||'',k:'gym',name:'Strength Gym',page:'example.com',about:'Open since 2019',adult:true};TAB='me';NAV=[{screen:'forworkAsk',params:{k:'gym'}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)
