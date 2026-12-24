@@ -62,7 +62,7 @@
    Contrast on the card: dark — body 17.6:1, secondary 7.4, tertiary 5.2,
    --hi as text 6.1. Light — 18.9 / 7.1 / 5.0 / 5.6. Floor for text is 4.5. */
 :root{
-  --bg:#08080A; --pl-ink:0%; --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
+  --bg:#08080A; --pl-ink:0%; --pl-mix:#fff 26%; --pl-del:var(--bad); --pl-fly:var(--tile-2); --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
   --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3; --ph:#88888D;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
@@ -125,7 +125,7 @@
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
+    --bg:#F4F4F6; --pl-ink:20%; --pl-mix:#000 24%; --pl-del:#CC261D; --pl-fly:var(--tile); --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
     --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --water:#1a6fd8; --wcap:#222227;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --macro-protein:#0F248A; --macro-fat:#B07000; --macro-carbs:#219C7D;
@@ -139,7 +139,7 @@
   }
 }
 :root[data-theme="light"]{
-  --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
+  --bg:#F4F4F6; --pl-ink:20%; --pl-mix:#000 24%; --pl-del:#CC261D; --pl-fly:var(--tile); --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
   --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --water:#1a6fd8; --wcap:#222227;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --macro-protein:#0F248A; --macro-fat:#B07000; --macro-carbs:#219C7D;
@@ -6759,28 +6759,41 @@ button[aria-busy="true"]:disabled{opacity:1}
 .se-hd{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-align:center}
 .se-hd>span:has(.wkg){flex-direction:column}
 .se-hd>span{display:inline-flex;align-items:center;justify-content:center}
-/* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
-   (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
-/* the Programs header: its two make-buttons are icons, 44 px square (Ivan, 15 Dec, Q1) */
-.plhead>.k-sec{margin:0}.plhead .k-btn{width:var(--tap);padding:0;color:var(--fg)}
-.plfhead{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--tap)}
-.plftog{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0;border:0;
-  background:none;color:var(--fg);font:inherit;text-align:left}
-.plfchev{flex:none;display:grid;place-items:center;width:var(--sp-5);color:var(--fg-3)}
-.plfname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-lg);font-weight:700}
-.plfn{flex:none;color:var(--fg-3);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
-.plftog .pill{flex:none;min-height:24px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
-.plfmore{flex:none;width:var(--tap);height:var(--tap)}
-/* A program's state leads the line under its name, as a word in the state's colour. */
-.plst{font-weight:600;color:var(--fg-2)}
-.plst.ok{color:var(--ok)}
-.plst.warn{color:var(--warn)}
-/* A program's name and where it stands are never cut short: on a narrow phone they wrap. */
-.plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
-.setcard .k-row.remhour{padding-left:0;padding-right:0}
-.remhour .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
-.plfolder{gap:var(--sp-1)}
-.plfempty{margin:0;padding:var(--sp-2) 0}
+/* My programs (ui/screen-plans.js; Ivan, 24 Dec): the gyms as chips, the program that is on, the folders as one
+   sideways row of tiles, the programs under them. The area's hue is Sport's wherever it was opened from. */
+.plv{--acc:var(--acc-train);--pl-edge:18px;--pl-red:#DC2E25}
+.plv .k-headc{gap:var(--sp-1)}
+.plv .k-htitle{text-align:left;font-size:var(--fs-xl)}
+.plv .k-headr{gap:var(--sp-3)}
+.plib.iconbtn{width:var(--tap);height:var(--tap);border-radius:14px;background:var(--tile);color:var(--fg)}
+.plbody{display:flex;flex-direction:column;gap:var(--sp-4)}
+.plgroup{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.plgroup:not(:first-child){margin-top:var(--sp-1)}
+.plsec{margin:0;min-width:0;font-size:var(--fs-lg);font-weight:700;overflow-wrap:anywhere}
+.plsech{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap);margin-block:calc(-1*var(--sp-2))}
+.plstrip{display:flex;gap:var(--sp-3);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;scroll-padding-inline:var(--pl-edge);
+  margin-inline:calc(-1*var(--pl-edge));padding-inline:var(--pl-edge)}
+.plstrip::-webkit-scrollbar{display:none}
+.plfilt{gap:var(--sp-2)}
+.plfilt .k-chip{flex:none;white-space:nowrap;border-radius:14px;font-size:var(--fs-md)}
+.plfilt .k-chip:not(.on){background:var(--tile);color:var(--fg)}
+.plnow{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-4);border-radius:24px;background:var(--tile)}
+.plnowb{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:0 0 0 2px;border:0;background:none;color:var(--fg);font:inherit;text-align:left}
+.plnowb .k-label{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.plnowb .k-sub{font-size:var(--fs-sm);color:var(--fg-2)}
+.plnowb .plnowt{color:var(--acc)}
+.plplay{flex:none;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:16px;background:var(--fg);color:var(--bg)}
+.plplay svg path{fill:currentColor}
+.plft{flex:none;width:148px;display:flex;flex-direction:column;padding:14px;border:0;border-radius:24px;background:var(--tile);color:var(--fg);font:inherit;text-align:left}
+.plftp{display:grid;place-items:center;width:100%;height:98px;margin-bottom:var(--sp-3)}
+.plftp img{width:106px;height:98px;object-fit:contain;pointer-events:none}
+.plft b{max-width:100%;font-size:var(--fs-md);font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plft small{margin-top:3px;font-size:var(--fs-sm);color:var(--fg-2)}
+.plft .d{display:none;color:var(--acc);font-weight:600}
+.plft.on{box-shadow:inset 0 0 0 2px var(--fg)}
+.plfempty{display:flex;flex-direction:column;gap:var(--sp-2);margin:0}
+.plfempty p{margin:0}
+.plfmore{flex:none;width:var(--tap);height:var(--tap);margin-right:calc(-1*var(--sp-2))}
 #plansentry{margin-bottom:var(--sp-3)}
 /* The way to every program is the page's first thing to find (22 Dec, «зробити візуально помітнішим»):
    a taller row, a larger name, the folder in the area's hue. */
@@ -6788,11 +6801,47 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plentry .k-ic{width:48px;height:48px;border-radius:var(--r-md,14px);color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .plentry .k-ic svg{width:26px;height:26px}
 .plentry .k-label{font-size:18px;font-weight:700}
-.plfempty{display:flex;flex-direction:column;gap:var(--sp-2)}
-.plfempty p{margin:0}
 .pladd .k-label{color:var(--fg-2);font-weight:500}
-.plftog .pltile{width:28px;height:28px}
-.plftog .pltile svg{width:16px;height:16px}
+/* A row: the bar and the words in the label's colour, then the gym. */
+.plv .k-row{min-height:66px}
+.plbar{display:block;width:4px;height:38px;border-radius:2px;background:var(--lc,transparent)}
+.plrow .k-pic,.plpick .k-pic{min-width:0}
+.plrow .k-pic:has(>.plbar:not([data-c])){display:none}
+.plrow .k-sub>span{margin-right:6px}
+.pltagw{font-weight:600;color:var(--lc,var(--fg))}
+.plst{font-weight:600;color:var(--fg-2)}
+.pltag{display:block;width:16px;height:16px;border-radius:5px;background:var(--lc,transparent)}
+.pltag:not([data-c]){box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+.plgrab{flex:none;display:grid;place-items:center;width:28px;color:var(--fg-3)}
+.plgrab svg{color:inherit}
+:is(.plbar,.pltag,.pltagw)[data-c]{--lc:color-mix(in srgb,var(--lb),var(--pl-mix))}
+:is(.plbar,.pltag,.pltagw)[data-c="red"]{--lb:#E5484D}
+:is(.plbar,.pltag,.pltagw)[data-c="orange"]{--lb:#E8730C}
+:is(.plbar,.pltag,.pltagw)[data-c="amber"]{--lb:#C28A00}
+:is(.plbar,.pltag,.pltagw)[data-c="green"]{--lb:#2F9E66}
+:is(.plbar,.pltag,.pltagw)[data-c="teal"]{--lb:#0F9B8E}
+:is(.plbar,.pltag,.pltagw)[data-c="blue"]{--lb:#3B82F6}
+:is(.plbar,.pltag,.pltagw)[data-c="violet"]{--lb:#8B6CF0}
+:is(.plbar,.pltag,.pltagw)[data-c="pink"]{--lb:#DB4F9A}
+.plnone{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);padding:var(--sp-8,40px) 0;text-align:center}
+.plnone b{font-size:var(--fs-xl)}
+.plnone p{margin:0 0 var(--sp-3)}
+.plnone .k-btn{width:100%}
+/* Select several: what can be done, icon over word. */
+.plact{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;padding:4px 0;border:0;background:none;color:var(--fg);font:inherit;font-size:var(--fs-xs);font-weight:600}
+.plact:disabled{color:var(--fg-3)}
+.plact.del:not(:disabled){color:var(--pl-del)}
+/* Swipe right to left: one plain red action the height of the row, and the question after it in the same red
+   (Ivan, 24 Dec). Scoped here: --bad stays what it is everywhere else. */
+.plv .swdel{top:0;right:-60px;width:60px;height:100%;transform:none;border-radius:0;background:var(--pl-red)}
+.plv .swdel svg{width:22px;height:22px}
+body:has(#view .plv) .sheet .row:has(>.btn.danger.grow){flex-direction:column-reverse;align-items:stretch}
+body:has(#view .plv) .sheet .btn.danger{background:#DC2E25;border-color:transparent;color:#fff}
+body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:center}
+/* A program's name and what it is are never cut short: on a narrow phone they wrap. */
+.plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.setcard .k-row.remhour{padding-left:0;padding-right:0}
+.remhour .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 /* A folder's or a program's colour. The names are the data (domain/plan-folders.js, PLAN_COLORS); what each
    looks like is here, one tone that reads on both themes: the icon in it, the tile a tint of it. */
 .pltile[data-c="red"],.plsw[data-c="red"]{--c:#E5484D}
@@ -6818,13 +6867,24 @@ button[aria-busy="true"]:disabled{opacity:1}
 /* The list to tick (planPick): a ring that fills. */
 .plcheck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:var(--bg)}
 .plpick[aria-pressed="true"] .plcheck{background:var(--fg);box-shadow:none}
-/* Hold a program and drag it (ui/plan-drag.js): it lifts, the place it would land is marked. */
-#plgroups .plrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.plrow.pdlift{position:relative;z-index:5;border-radius:var(--r-sm);background:var(--tile-2);box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.plrow.pdbefore{box-shadow:inset 0 2px 0 var(--fg)}
-.plrow.pdafter{box-shadow:inset 0 -2px 0 var(--fg)}
-.plgroup.pdzone>.plfhead .plfname,.plgroup.pdzone>.k-sec{text-decoration:underline;text-underline-offset:4px}
-.plgroup.pdinto{border-radius:var(--r-sm);box-shadow:0 0 0 2px var(--fg)}
+/* Hold a program or a folder and drag it (ui/plan-drag.js): what is held flies under the finger (.plfly), its own
+   place fades, the folder that would take it is outlined, the place between two rows is a line. */
+.plv :is(.plrow,.plft){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.plv .pdlift.pdlift{opacity:.28}
+.plfly{position:fixed;z-index:60;margin:0;pointer-events:none;border-radius:20px;background:var(--pl-fly);box-shadow:0 18px 40px rgba(0,0,0,.4);rotate:-2deg;-webkit-user-select:none;user-select:none}
+.plfly.plft{border-radius:24px}
+.plfly.over{transition:transform .14s ease-out}
+.plfly.in{transition:transform .16s ease-in,opacity .16s ease-in;opacity:0}
+.plrow.pdbefore{box-shadow:inset 0 2px 0 var(--acc)}
+.plrow.pdafter{box-shadow:inset 0 -2px 0 var(--acc)}
+.plft.pdinto{background:color-mix(in srgb,var(--acc) 18%,var(--tile));box-shadow:inset 0 0 0 2.5px var(--acc)}
+.plft.pdinto .n{display:none}
+.plft.pdinto .d{display:block}
+#plfolders.pdsort .plft{transition:transform .18s ease}
+.plout{position:fixed;z-index:59;left:18px;right:18px;top:calc(env(safe-area-inset-top,0px) + var(--sp-2));display:grid;place-items:center;height:60px;border-radius:20px;
+  background:var(--tile-2);color:var(--fg);font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1.5px var(--fg-3);pointer-events:none}
+.plout.pdinto{color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 2.5px var(--acc)}
+@media (prefers-reduced-motion:reduce){.plfly{rotate:none}.plfly.in,.plfly.over,#plfolders.pdsort .plft{transition:none}}
 /* The plan on another number of days (ui/plan-days.js): long lines wrap, the two answers side by side. */
 .pdrow .k-label,.pdrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
 .pdrow .k-sub{color:var(--fg)}

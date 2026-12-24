@@ -5,25 +5,35 @@
    list, the folders and the states themselves live in domain/plan-list.js,
    plan-folders.js and plan-status.js. */
 
-/* One programme as a row: its tile, its name, and under it where it stands.
-   Its state — on, left unfinished, finished — leads that line as a word in
-   the state's colour, not as a badge beside the name: on a narrow phone a
-   badge took the name's room and broke it in the middle of a word. A block
-   left unfinished says the week it stopped in and the day it was left. */
 /* The tile a folder or a programme is known by: its icon, in its colour. */
 function planTile(ic,color){
   return'<span class="k-ic pltile"'+(color?' data-c="'+color+'"':'')+' aria-hidden="true">'+icon(ic,20)+'</span>';
 }
-function planRowHtml(m){
-  const st=planStatus(m), ex=sum(m.days.map(d=>d.slots.length)), look=planLook(m);
+/* One programme as a row: its name, and under it what it is and where it stands.
+   A bar in its label's colour, the labels as words, then the gym when one is
+   known; with no label, how many days it has. A block that is on, left
+   unfinished or finished says that first. D is worked out once for a list
+   (planRowData). A row in the search (`found`) is neither dragged nor swiped. */
+const planRowData=()=>({gyms:planGymMap(),labels:planLabels()});
+function planRowBits(m,D){
+  const st=planStatus(m), g=D.gyms[m.id], tags=planLabelsOf(m,D.labels), hue=(tags.find(l=>l.color)||{}).color||planLook(m).color;
   const at=st.weeks?t('train.planAtWeek',{w:st.week,of:st.weeks}):t('train.planAtWeekPlain',{w:st.week});
-  const size=t('train.planSub',{days:m.days.length,ex:ex});
-  const word=st.s==='active'?'<span class="plst ok">'+esc(t('plans.stActive'))+'</span>':
-    st.s==='stopped'?'<span class="plst warn">'+esc(t('plans.stStopped'))+'</span>':
-    st.s==='done'?'<span class="plst">'+esc(t('plans.stDone'))+'</span>':'';
-  const rest=st.s==='stopped'?at+' · '+fmtDate(st.date):st.s==='done'?size:at+' · '+size;
-  return uiRow({cls:'plrow',attr:'data-plan="'+esc(m.id)+'" data-st="'+st.s+'"',pic:planTile(look.icon||'meso',look.color),raw:true,label:esc(m.name),
-    sub:(word?word+' · ':'')+esc(rest),chev:true,onclick:"planSheet('"+m.id+"')"});
+  const word=st.s==='active'?t('plans.stActive')+', '+at:st.s==='stopped'?t('plans.stStopped')+', '+at:st.s==='done'?t('plans.stDone'):'';
+  const bits=(word?['<span class="plst">'+esc(word)+'</span>']:[]).concat(tags.map(l=>'<span class="pltagw"'+(l.color?' data-c="'+l.color+'"':'')+'>'+esc(l.name)+'</span>'));
+  if(!bits.length)bits.push('<span>'+esc(t('plans.daysN',{n:m.days.length}))+'</span>');
+  if(g)bits.push('<span>'+esc(gyName(gymFace(g)))+'</span>');
+  return{st:st.s,bar:'<i class="plbar"'+(hue?' data-c="'+hue+'"':'')+' aria-hidden="true"></i>',sub:bits.join(' ')};
+}
+function planRowHtml(m,D,found){
+  const x=planRowBits(m,D);
+  return uiRow({cls:'plrow',attr:'data-plan="'+esc(m.id)+'" data-st="'+x.st+'"',pic:x.bar,raw:true,label:esc(m.name),sub:x.sub,
+    del:found?'':delKey(t('train.planDeleteQ',{name:m.name}),t('train.planDeleteBody'),function(){planDeleteGo(m.id)}),
+    end:found?'':'<span class="plgrab" aria-hidden="true">'+icon('drag',20)+'</span>',chev:!!found,onclick:"planSheet('"+m.id+"')"});
+}
+function planDeleteGo(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m)return;
+  if(ST.draft&&ST.draft.mesoId===id){planDraftFirst();return}
+  planDelete(m);VW=null;render();
 }
 
 /* One plan's actions. A popup: a choice between a few things, no typing. */
@@ -35,6 +45,7 @@ function planSheet(id){
   const where=st.s==='done'?t('train.planFinished'):t('train.planWhere',{w:st.week,done:st.day,days:st.days});
   const head=st.s==='stopped'?t('plans.stoppedHead',{w:st.week,of:st.weeks,done:st.day,days:st.days,date:fmtDate(st.date)}):
     where+' · '+(m.plain?t('train.planRunPlain'):t('train.planRunMeso'));
+  const gy=planGymOf(m), gymSub=gy?gyName(gymFace(gy)):gy===''?t('plans.gymAny'):t('plans.gymNone');
   /* Its own order is worth changing only among others in the same place. */
   const peers=planList().rest.filter(x=>planFolderOf(x)===fid).length;
   sheet('<div class="emhead"><h3 style="overflow-wrap:anywhere">'+esc(m.name)+'</h3></div>'+
@@ -49,6 +60,8 @@ function planSheet(id){
       row('send',t('progshare.send'),"progSendSheet('plan','"+id+"')",t('progshare.sendSub'))+
       row('copy',t('train.planDuplicate'),"planDo('dup','"+id+"')")+
       (!m.archived?row('folder',t('plans.move'),"planMoveSheet('"+id+"')",fid?planFolderById(fid).name:t('plans.noFolder')):'')+
+      row('note',t('plans.tags'),"closeSheet();go('planTags',{id:'"+id+"'})",planLabelsOf(m).map(l=>l.name).join(', ')||t('plans.tagsNone'))+
+      (gymIds().length>1?row('pin',t('plans.gym'),"planGymSheet('"+id+"')",gymSub):'')+
       (!m.active&&!m.archived&&peers>1&&planSort()==='manual'?row('drag',t('train.planOrder'),"planOrderSheet('"+fid+"')"):'')+
       row('archive',m.archived?t('train.planUnarchive'):t('train.planArchive'),"planDo('"+(m.archived?'unarchive':'archive')+"','"+id+"')",
         m.archived?'':t('train.planArchiveSub'))+
@@ -126,6 +139,15 @@ function planMoveDo(id,fid){
   closeSheet();render();
   if(moved)toast(f?t('plans.moved',{name:f.name}):t('plans.movedOut'));
 }
+
+/* Which gym it is for: a choice, never asked for when a programme is made. */
+function planGymSheet(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m)return;
+  const cur=planGymOf(m), row=(g,label)=>'<button data-gym="'+esc(g)+'" aria-pressed="'+(g===cur)+'" onclick="planGymDo(\''+id+'\',\''+g+'\')"><span class="grow">'+esc(label)+'</span>'+(g===cur?icon('check',18):'')+'</button>';
+  sheet('<h3 style="overflow-wrap:anywhere">'+esc(t('plans.gymTitle',{name:m.name}))+'</h3><div class="menu emenu" id="plangym">'+
+    gymIds().map(g=>row(g,gyName(gymFace(g)))).join('')+row('',t('plans.gymAny'))+'</div>');
+}
+function planGymDo(id,g){planGymSet(ST.mesos.find(x=>x.id===id),g);closeSheet();render()}
 
 /* The plans put away, each opening its own actions in this same sheet. */
 function planArchiveSheet(){
