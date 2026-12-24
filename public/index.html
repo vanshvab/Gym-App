@@ -1640,7 +1640,7 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .pd-you{font-weight:400;color:var(--fg-3);font-size:var(--fs-sm)}
 .pd-card{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4)}
 .pd-likes{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);font-size:var(--fs-sm)}
-.pd-likes .fs{display:flex;flex:none}
+.pd-faces{display:flex;flex:none}
 .pd-likes .fava{width:28px;height:28px;font-size:var(--fs-xs);border:2px solid var(--tile);margin-right:-10px}
 .pd-likes .fava:last-child{margin-right:0}
 .pd-likes .grow{min-width:0;overflow-wrap:anywhere}
@@ -7014,12 +7014,6 @@ button[aria-busy="true"]:disabled{opacity:1}
   .dkkbd dt{display:flex;gap:4px} .dkkbd dd{margin:0}
   .dkkbd kbd,.dksearch kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:18px;height:20px;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:6px;padding:0 6px;white-space:nowrap}
   .dkkbd kbd i{display:flex;height:18px;align-items:center} .dkkbd .up svg{transform:rotate(-90deg)} .dkkbd .dn svg{transform:rotate(90deg)}
-}
-/* A mouse and a keyboard: the set's keys on the screen are not needed, the
-   real ones type into the same box (kit.js). A tablet's touch keeps them. */
-@media (min-width:1024px) and (hover:hover) and (pointer:fine){
-  body.dk-work #kpad[data-kind="set"]{display:none}
-  html.pad body.dk-work nav.tabbar:not([style*="none"]){display:flex}
 }
 @media (min-width:1024px) and (hover:hover){
   .dkex:hover{background-image:linear-gradient(var(--hov),var(--hov))}
