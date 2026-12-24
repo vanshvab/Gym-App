@@ -58,7 +58,7 @@ per100:p=>p+' per 100 meter',swim:(a,b,m)=>`Mål for hvert drag: ${a}–${b} per
 mt:'m',bl:['mål','tur'],kind:{e:'rolig',l:'lang',h:'rask'},goalR:'altså kunne du tatt 2 til',dot:'Prikk: én dag',recL:['beina hviler fortsatt','overkroppen hviler fortsatt'],
 /* charts and patterns */
 cseg:['Styrke','Vekt','Belastning','Søvn'],sample:' Eksempeltall.',
-str:{name:'Styrke',on:'Benkpress: beregnet maks for én repetisjon',l:MO.map(m=>'kg, '+m),ax:['januar','juni','desember'],nt:'Benkpress: beregnet maks for én repetisjon. Beste resultat hver måned.'},
+str:{name:'Styrke',on:'Benkpress: beregnet maks for én repetisjon',l:MO.map(m=>'kg, '+m),ax:['januar','juni','desember'],nt:'Beste resultat hver måned.'},
 wt:{name:'Vekt',l:Array.from({length:13},(_,i)=>i===12?'kg denne uka':'kg, for '+weeks(12-i)+' siden'),ax:['for 12 uker siden','i dag'],nt:'Små hopp fra dag til dag betyr ingenting. Appen regner ut hvor mye vekta endrer seg i uka.'},
 loadN:'Hvor mye du trente i løpet av uka: styrke, sykling, løping og svømming til sammen. Én time så hardt du klarer, gir 100.',
 sleep:{name:'Søvn',l:Array.from({length:16},(_,i)=>i===15?'siste natt':'for '+(15-i)+S+one(15-i,'natt','netter')+' siden'),ax:['for 15 netter siden','siste natt'],nt:'Appen sammenligner natta med det som er vanlig for deg, og med 7 timer.'},

@@ -56,7 +56,7 @@ per100:p=>p+' per 100 metres',swim:(a,b,m)=>`Target for each interval: ${a}–${
 mt:'m',bl:['target','ride'],kind:{e:'easy',l:'long',h:'fast'},goalR:'meaning you could do 2 more',dot:'Dot: one day',recL:['legs still resting','upper body still resting'],
 /* charts and patterns */
 cseg:['Strength','Weight','Load','Sleep'],sample:' Example data.',
-str:{name:'Strength',on:'Bench press: your estimated one-rep max',l:MO.map(m=>'kg, '+m),ax:['January','June','December'],nt:'Bench press: your estimated one-rep max. The best result of each month.'},
+str:{name:'Strength',on:'Bench press: your estimated one-rep max',l:MO.map(m=>'kg, '+m),ax:['January','June','December'],nt:'The best result of each month.'},
 wt:{name:'Weight',l:Array.from({length:13},(_,i)=>i===12?'kg this week':'kg, '+weeks(12-i)+' ago'),ax:['12 weeks ago','today'],nt:'Daily jumps do not matter. The app works out how your weight changes in a week.'},
 loadN:'How much work the week held: gym, cycling, running and swimming together. One hour as hard as you can go is 100.',
 sleep:{name:'Sleep',l:Array.from({length:16},(_,i)=>i===15?'last night':(15-i)+S+one(15-i,'night','nights')+' earlier'),ax:['15 nights earlier','last night'],nt:'The app compares the night with your own usual and with 7 hours.'},
