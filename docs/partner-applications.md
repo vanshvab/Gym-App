@@ -4,24 +4,37 @@ Generated texts, one place. For the owner: only they can sign, and keys go into 
 Read on the companies' own pages on 23 December 2026. Not read, because the page was closed to us: the Hammerhead support articles, both COROS articles, Suunto's agreement. Forms behind a login may call a field something else.
 The website to give everywhere is `https://overhuman.app/about`: the home page is only a sign-in form.
 Confirmed by Ivan, 23 Dec: a paid subscription is planned, up to 900 people in the first year.
-Order of applying (Ivan, 24 Dec): Garmin and Wahoo first, because people there decide; Polar and Hammerhead are self-service; a letter to MyWhoosh; Zwift in March 2027; Withings later.
+**Only free options** (Ivan, 24 Dec): «нам підходять лише безкоштовні опції». A route that costs money is marked «платне, відкладено» and is not planned. If a free one turns paid, Ivan is told before anything changes.
+
+Where each one stands (24 Dec 2026):
+
+| Company | State |
+|---|---|
+| Garmin | **Applied 24 Dec** for Starter: Activity, Health, Training and Courses. Waiting for an answer |
+| Wahoo | **Letter sent 24 Dec** with the three questions; the application follows their answer |
+| MyWhoosh | **Letter sent 24 Dec** |
+| Intervals.icu | Ivan has an account; the application is filled in |
+| Suunto | Next |
+| Polar, Hammerhead Karoo | Self-service, after that |
+| Zwift | March 2027: applications are closed until then |
 The server side of Wahoo, Polar and Hammerhead is built and off until its keys are set (`docs/links.md`). It ran only against a stand-in so far.
 Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/team/specs/devices.md`.
 
 | Company | When | What it gives |
 |---|---|---|
-| Garmin | Apply now | Тренування, сон, HRV і стрес із годинника приходять самі. Планові тренування йдуть на годинник, якщо Garmin дасть і Training API. |
-| Wahoo | Apply now | Заїзди з ELEMNT і заплановані тренування на нього. Розглядають люди, строк не названо. |
-| Suunto | Apply now | Тренування, сон і відновлення з годинника; планові тренування через SuuntoPlus Guides. Обіцяють відповідь за два тижні. |
+| Garmin | Applied 24 Dec | Тренування, сон, HRV і стрес із годинника приходять самі. Планові тренування йдуть на годинник через Training API, маршрути згодом через Courses. |
+| Wahoo | Letter sent 24 Dec | Заїзди з ELEMNT і заплановані тренування на нього. Розглядають люди, строк не названо. |
+| Suunto | Next | Тренування, сон і відновлення з годинника; планові тренування через SuuntoPlus Guides. Обіцяють відповідь за два тижні. |
 | Polar | Self-service, now | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
 | Hammerhead Karoo | Self-service, now | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
+| Intervals.icu | Application filled in | Лише запис запланованих тренувань у календар Intervals.icu; звідти вони йдуть далі в сервіси, які людина підключила там. Тренувань і даних Garmin звідти не беремо. Зараз безкоштовно. |
 | COROS | Later | Просять компанію з уже наявними користувачами. Подавати, коли буде що показати. |
 | Zwift | Later | Заявки закриті до весни 2027. Нагадаю у березні. Доти працює файл .ZWO. |
-| WHOOP | Later | Відновлення, сон, тренування. Потрібна членська підписка WHOOP; без схвалення лише 10 людей. |
+| WHOOP | Платне, відкладено | Відновлення, сон, тренування. Потрібна платна членська підписка WHOOP; без схвалення лише 10 людей. |
 | Oura | Later | Сон, HRV, відновлення. Без схвалення лише 10 людей; ШІ дозволено тільки через їхній сервіс. |
-| Withings | Later | Вага з розумних вагів. З 13 жовтня 2026 передача даних стороннім застосункам потребує платного Withings+, з винятками, зокрема для давніх акаунтів. Умов для партнерів ми не читали: вони за входом. |
-| Google Health (Fitbit) | Later | Сон, пульс, тренування з Fitbit і Pixel Watch. Для понад 100 людей щороку потрібен аудит на 500–4500 доларів. |
-| MyWhoosh | Later | Відкритої програми немає, є лише домовленість напряму. Доти працює файл .ZWO. |
+| Withings | Платне, відкладено | Вага з розумних вагів. З 13 жовтня 2026 передача даних стороннім застосункам потребує платного Withings+, з винятками, зокрема для давніх акаунтів. Вага вводиться вручну. |
+| Google Health (Fitbit) | Платне, відкладено | Сон, пульс, тренування з Fitbit і Pixel Watch. Для понад 100 людей щороку потрібен аудит на 500–4500 доларів. |
+| MyWhoosh | Letter sent 24 Dec | Відкритої програми немає, є лише домовленість напряму. Доти працює файл .ZWO. |
 | ROUVY | Later | Відкритої програми немає, є лише домовленість напряму. Доти працює файл .ZWO. |
 | Apple Health і Health Connect | With the native apps | Apple Watch, Samsung, Amazfit та інші. Окремої заявки немає: доступ дають разом із застосунком для телефона. |
 
@@ -42,7 +55,7 @@ Strava is not on the list: its policy forbids any AI use, shows data only to tha
 
 ## Garmin
 
-Apply now · https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAccess/
+Applied 24 Dec 2026 · https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAccess/
 
 **Primary business service**
 
@@ -70,7 +83,16 @@ Apply now · https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAcc
 
 **APIs**
 
-> Health API, Activity API, Training API
+> Health API, Activity API, Training API, Courses API
+
+**What the application promises, and where the code keeps it** (checked 24 Dec)
+
+| Promise | In the code |
+|---|---|
+| No Garmin data to AI without Garmin's written yes | `weeklyRequest` (`domain/weekly.js`) sends no recovery when any of it came from Garmin's API; the Claude connector (`worker/mcp.js`) leaves out Garmin's readings and activities; `explainBrief` carries only sets and body weight |
+| A coach does not see it without Garmin's written yes | there are no coach accounts yet; their code must filter `via: 'garmin_starter'` and `gk` the same way |
+| GPS tracks are not used | no track is asked for or kept from the API. A track in a .FIT file the person adds by hand is that person's own file, not the API |
+| Courses | not built. Planned for routes the person sends to their watch |
 
 **Expected users in the next 12 months**
 
@@ -95,7 +117,7 @@ Apply now · https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAcc
 
 ## Wahoo
 
-Apply now · https://developers.wahooligan.com
+Letter sent 24 Dec 2026, waiting for the answers · https://developers.wahooligan.com
 
 **Send first: to wahooapi@wahoofitness.com**
 
@@ -136,7 +158,7 @@ Apply now · https://developers.wahooligan.com
 
 ## Suunto
 
-Apply now · https://www.suunto.com/welcomepartners
+Next · https://www.suunto.com/welcomepartners
 
 **About the app**
 
@@ -214,6 +236,25 @@ Self-service, now · https://dashboard.hammerhead.io
 > Shvab Systems, Norway
 
 
+## Intervals.icu
+
+Application filled in · https://intervals.icu/oauth/apply
+
+What we use: **writing planned workouts into the person's calendar**, and nothing else. Read 24 December:
+
+- Free today: "The public API is currently offered without a separate published access fee" ([terms](https://www.intervals.icu/api-terms/), 12.1, in force from 31 December 2026). 12.2 lets them introduce paid access after notice; then Ivan is asked first.
+- Commercial apps are allowed (4.1). An app for more than one person must use OAuth (3.1).
+- "It is likely that we will have to block access to Garmin data via the API soon" ([forum](https://forum.intervals.icu/t/api-access-to-intervals-icu/609), 9 October 2026). So we read no activities and no Garmin data there; Garmin comes from Garmin.
+
+**Scope**
+
+> CALENDAR:WRITE
+
+**Redirect URI**
+
+> https://overhuman.app/api/links/intervals/callback
+
+
 ## COROS
 
 Later · https://support.coros.com/hc/en-us/articles/17085887816340-Submit-an-API-Application
@@ -258,7 +299,7 @@ Later · https://forums.zwift.com/t/new-training-community-racing-api-partnershi
 
 ## WHOOP
 
-Later · https://developer.whoop.com
+Платне, відкладено · https://developer.whoop.com
 
 **App description**
 
@@ -296,7 +337,7 @@ Later · https://cloud.ouraring.com/docs/
 
 ## Withings
 
-Later · https://developer.withings.com/dashboard/
+Платне, відкладено · https://developer.withings.com/dashboard/
 
 **App description**
 
@@ -305,7 +346,7 @@ Later · https://developer.withings.com/dashboard/
 
 ## Google Health (Fitbit)
 
-Later · https://developers.google.com/health/app-verification
+Платне, відкладено · https://developers.google.com/health/app-verification
 
 **Why each scope is needed**
 
@@ -318,7 +359,7 @@ Later · https://developers.google.com/health/app-verification
 
 ## MyWhoosh
 
-Later · https://mywhoosh.com/docs/partner-connections/
+Letter sent 24 Dec 2026 · https://mywhoosh.com/docs/partner-connections/
 
 **Partnership letter**
 
@@ -352,7 +393,7 @@ Later · https://rouvy.com/contact-us
 
 ## Apple Health і Health Connect
 
-With the native apps · https://developer.apple.com/programs/enroll/
+With the native apps (`docs/native.md`) · https://developer.apple.com/programs/enroll/
 
 **iPhone: why we read Health data**
 
@@ -373,3 +414,25 @@ With the native apps · https://developer.apple.com/programs/enroll/
 **Health Connect declaration: weight**
 
 > Added to the person's weight log, which their calorie and training figures use.
+
+
+## Bluetooth trainers and sensors: the Bluetooth SIG
+
+Nothing is bought. The app would talk to a trainer through the phone's own Bluetooth. Whether an app alone needs the SIG's qualification is **not answered** on the pages we could read (24 December): "ALL Bluetooth Products must be qualified", and a Product is one that includes a Design implementing "at least one Complete Layer". Membership at the Adopter level is free; a full qualification at that level is 12,000 dollars. So the question goes to them in writing, and trainers are not released before the answer.
+
+**To https://support.bluetooth.com/hc/en-us/requests/new**
+
+> Subject: Does a phone app that only uses the operating system's Bluetooth API need qualification?
+>
+> Hello,
+>
+> I run OVERHUMAN, a training app for iPhone and Android made by a sole proprietorship in Norway. We plan to let the app control indoor bike trainers over the Fitness Machine Service and read heart rate and cycling power sensors. The app calls only the public Bluetooth APIs of iOS (Core Bluetooth) and Android. We make and sell no hardware, include no Bluetooth stack, and ship no radio, firmware or SDK of our own.
+>
+> 1. Is such an app a Bluetooth Product that must be qualified and listed, or is it covered by the qualification of the phone and of the trainer?
+> 2. Do we need to be a member to use the adopted Fitness Machine, Heart Rate and Cycling Power specifications this way? If so, is the free Adopter level enough?
+> 3. May we write "works with Bluetooth trainers" in the store text, without the logo?
+> 4. Is there any fee for us in this case?
+>
+> Thank you.
+> [your name]
+> Shvab Systems, Norway
