@@ -987,7 +987,7 @@ function syncArrive(user){
 
    Written here, in the one place every change already passes through, so a
    screen that changes a setting needs to know nothing about any of this. */
-const SYNC_FIELDS=['settings','water','profile',['food','goals'],'food','learn',
+const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food','learn',
   /* The set timer's interval beep, per movement: each value one answer, off (0) included. */
   ['settings','ibeep'],
   /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */

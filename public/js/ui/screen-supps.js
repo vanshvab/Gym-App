@@ -103,7 +103,7 @@ function suppPick(){
 }
 function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()}
 function suppAnchor(k,v){if(hm(v)==null)return;suppState()[k]=v;suppReanchor();save();suppPick();render();suppSync()}
-function suppRemindS(v){suppState().remind=v==='1';save();suppPick();suppSync()}
+function suppRemindS(v){suppRemindSet(v==='1');save();suppPick();suppSync()}
 function suppDropAsk(id){const d=suppDef(id);confirmSheet(t('supp.drop.title',{name:d?d.n:''}),t('supp.drop.body'),t('supp.pick.delete'),function(){suppDropCustom(id);save();suppPick();render();suppSync()})}
 
 /* What it is, before choosing it. */
@@ -686,13 +686,50 @@ function suppSync(){
   clearTimeout(SUPPSYNC);
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
-    const s=suppState();            // reading, to decide what to send
+    const run=SUPPSYNC, s=suppState();            // reading, to decide what to send
     /* The names and times go only while the reminder is on. */
     const on=!!s.remind&&suppMine().length>0;
-    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:on?suppSchedule().map(suppPushName):[]}}).catch(function(){});
+    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:on?suppSchedule().map(suppPushName):[]}})
+      /* An older plan answered after a newer one was sent may have landed on top of it: sent once more. */
+      .then(function(){if(SUPPSYNC===run)suppOwe(false);else suppSync()},function(){suppOwe(true)}).catch(function(){});
   },800);
 }
-document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{if(suppMine().length)suppSync()}catch(e){}},1500)});
+/* The server keeps the last plan it was sent and works from it for weeks, so a change
+   it never heard of (no signal, the app closed at once) would go on ringing: a deleted
+   medicine, reminders switched off. A change is therefore owed (CL().suppOwe, this
+   phone's own mark, written in the same save as the change) until the server has the
+   plan, and is sent again at the next start, when the network is back, or when the app
+   returns to the screen. What another device changed arrives through save() too. A
+   device that has never held anything owes nothing: it must not clear the plan of the
+   phone that does. */
+let SUPPWAS=null, SUPPDAY='';
+const suppWho=()=>signedIn()?String(CL().user.id):'';
+function suppPlanKey(){
+  const s=ST.supps; if(!s)return'';
+  /* suppNames: whether the names may be shown on a locked phone */
+  return JSON.stringify([Object.assign({},s,{log:(s.log||{})[today()]||null}),(ST.settings||{}).suppNames]);
+}
+function suppOwe(on){if(signedIn()&&!!CL().suppOwe!==on){CL().suppOwe=on;save()}}
+saveHook('before',function(){
+  if(!SUPPWAS)return;               // the page is still loading
+  const who=suppWho(), k=suppPlanKey(), was=SUPPWAS;
+  if(who===was.who&&k===was.k)return;
+  SUPPWAS={who:who,k:k};
+  if(who&&(who===was.who||suppMine().length)){CL().suppOwe=true;suppSync()}
+});
+/* Once a day and once in each time zone, and whenever something is owed; after the sync
+   that is running, so an old copy does not put back what another device removed. */
+function suppPlanWake(){
+  if(!signedIn())return;
+  const now=today()+Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if(!CL().suppOwe&&(SUPPDAY===now||!suppMine().length))return;
+  SUPPDAY=now;
+  Promise.resolve(typeof SYNCING==='undefined'?null:SYNCING).then(suppSync);
+}
+const suppWakeSoon=()=>setTimeout(function(){try{suppPlanWake()}catch(e){}},1500);
+document.addEventListener('DOMContentLoaded',function(){SUPPWAS={who:suppWho(),k:suppPlanKey()};suppWakeSoon()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)suppWakeSoon()});
+window.addEventListener('online',suppWakeSoon);
 
 /* ---------- caffeine of the day, under the water card ----------
    Ivan, 15 Dec: coffee and energy drinks are logged as food; under the water
