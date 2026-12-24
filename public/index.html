@@ -2539,6 +2539,7 @@ a.k-btn{text-decoration:none}
 :root[data-theme="light"]{--friends:#C2188B}
 .frcard{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);border-radius:var(--r);
   background:color-mix(in srgb,var(--friends) 6%,var(--tile))}
+.frcard.frhold{min-height:328px}   /* the height of the friends' cards, until it is known whether there are any */
 .frtap{display:flex;align-items:center;gap:var(--sp-3);flex:1 1 auto;min-width:0;min-height:var(--tap);padding:0;text-align:left;color:var(--fg)}
 .frtap>svg{flex:none;color:var(--fg-3)}
 .fric{flex:none;display:grid;place-items:center;width:22px;color:var(--friends)}
@@ -3642,6 +3643,8 @@ i.bplstill.off,.exthumb i.bplstill.off,.bplstill.off .bplsil{animation:none}i.bp
 .wk-wrap .k-label,.wk-wrap .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
 .wk-note .k-label{font-size:var(--fs-sm);font-weight:400;color:var(--fg-3)}
 .wk-flat{display:contents}
+.pain-empty{margin:var(--sp-2) 0 var(--sp-3)}
+.pain-wide{margin-top:var(--sp-3)}.pain-wide p{margin:0 0 var(--sp-3)}
 .wk-act{justify-content:flex-end}
 .wk-src,.k-sub.wk-src{margin:0;white-space:normal;overflow:visible;text-overflow:clip}
 /* The week's photos wrap into rows: nothing in the report scrolls sideways,
@@ -4241,7 +4244,7 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 /* The rest chip's stopwatch in --warn (the chip that opens editRest) (Ivan, 14 Dec: «І цю іконку також жовтим»); its text and background unchanged. */
 .exchips .chipbtn[onclick^="editRest("] svg{color:var(--warn)}
 .extarget b{display:block}
-.extarget span{display:block;color:var(--fg-2);margin-top:2px}
+.extarget span:where(:not(.k-info,.k-ig)){display:block;color:var(--fg-2);margin-top:2px}
 .oddslot:empty{display:none}
 .setrow input.oddin,.setrow .fbtn.oddin,.setrow.done input.oddin{border-color:var(--warn);
   box-shadow:0 0 0 1px var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--tile-2))}
@@ -6941,6 +6944,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/core/store.js"></script>
 <script src="js/core/drafts.js"></script>
 <script src="js/core/view.js"></script>
+<script src="js/core/last-seen.js"></script>
 <script src="js/core/pro.js"></script>
 <script src="js/core/resume.js"></script>
 <script src="js/core/lang.js"></script>
@@ -7258,6 +7262,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/share-card.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>
+<script src="js/ui/screen-hurt.js"></script>
 <script src="js/ui/screen-weekly.js"></script>
 <script src="js/ui/screen-recap.js"></script>
 <script src="js/ui/screen-recap-year.js"></script>

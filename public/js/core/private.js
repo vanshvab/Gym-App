@@ -354,6 +354,7 @@ function wipePrivate(){
     ks.forEach(function(k){localStorage.removeItem(k)});
   }catch(e){}
   if(typeof gymSpotWipe==='function')gymSpotWipe();
+  if(typeof seenWipe==='function')seenWipe();
   return true;
 }
 

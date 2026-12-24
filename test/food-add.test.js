@@ -73,14 +73,17 @@ t('word endings do not matter: варене / варена / варений',()=
    vegetables, cocoa, bran and spices carry lower ones for their fibre-heavy
    carbohydrate, so a flat 4/4/9 overshoots them by design. Where USDA gives no
    factors, 4/4/9. Balsamic vinegar is the one row whose energy is partly in
-   none of the three: acetic acid. */
+   none of the three: acetic acid.
+   A row taken from the Norwegian table (`mvt`) gives carbohydrate WITHOUT the
+   fibre and counts the fibre apart at 2 kcal/g (Regulation (EU) 1169/2011,
+   Annex XIV). */
 const SR_FACTORS={};
 fs.readFileSync(path.join(__dirname,'fixtures','real','usda-sr-legacy.txt'),'utf8').split('\n').filter(l=>l&&l[0]!=='#')
   .forEach(l=>{const c=l.split('|');if(c[3])SR_FACTORS[c[0]]=c[3].split(',').map(Number)});
 t('every base food is sane: macros add up to its kcal within 15 %',()=>{
   const bad=X.FOOD_BASE.filter(x=>{
     if(x.base==='balsamic')return false;
-    const k=SR_FACTORS[x.fdc]||[4,9,4], c=k[0]*x.per.p+k[2]*x.per.c+k[1]*x.per.f;
+    const k=SR_FACTORS[x.fdc]||[4,9,4], c=k[0]*x.per.p+k[2]*x.per.c+k[1]*x.per.f+(x.mvt&&!x.fdc?2*(x.nut.fiber||0):0);
     return x.per.kcal>=50&&Math.abs(c-x.per.kcal)>x.per.kcal*0.15}).map(x=>x.en);
   eq(bad,[]);
 });

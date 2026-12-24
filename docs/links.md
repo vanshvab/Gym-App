@@ -35,8 +35,11 @@ Then the owner enters the secrets, each with `npx wrangler secret put NAME`:
 
 - `LINKS_TOKEN_KEY` once for all: `openssl rand -base64 32`. Changing it later makes everyone reconnect.
 - `WAHOO_CLIENT_ID`, `WAHOO_CLIENT_SECRET`, `WAHOO_HOOK_SECRET` (Wahoo calls it the webhook token)
-- `POLAR_CLIENT_ID`, `POLAR_CLIENT_SECRET`, `POLAR_HOOK_SECRET` (shown once, when the webhook is created with
-  `POST /v3/webhooks`)
+- `POLAR_CLIENT_ID`, `POLAR_CLIENT_SECRET`, then `POLAR_HOOK_SECRET`. Polar makes the webhook only when our address answers
+  its ping, and shows the signing key once, in the answer. So: set the first two and `LINKS_TOKEN_KEY`, run the command below
+  on your own computer (it asks for the client secret), and put `signature_secret_key` from the answer into
+  `POLAR_HOOK_SECRET`. Until that key is set only a ping is answered.
+  `curl -u <client id> -H 'content-type: application/json' -d '{"events":["EXERCISE"],"url":"https://overhuman.app/api/links/polar/hook"}' https://www.polaraccesslink.com/v3/webhooks`
 - `HAMMERHEAD_CLIENT_ID`, `HAMMERHEAD_CLIENT_SECRET`, `HAMMERHEAD_HOOK_SECRET`
 
 ## Where they differ (their own documentation, read 23 Dec 2026)

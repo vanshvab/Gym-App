@@ -133,7 +133,11 @@ const INJURY_HOW={
   tweak:{get n(){return t('avoid.how.tweak')}, get d(){return t('avoid.how.tweakD')}},
   tear: {get n(){return t('avoid.how.tear')}, get d(){return t('avoid.how.tearD')}},
   out:  {get n(){return t('avoid.how.out')}, get d(){return t('avoid.how.outD')}},
-  dx:   {get n(){return t('avoid.how.dx')}, get d(){return t('avoid.how.dxD')}}
+  dx:   {get n(){return t('avoid.how.dx')}, get d(){return t('avoid.how.dxD')}},
+  /* Single movements only (x.off): "it hurts" on one movement in the logger. The rest of the region stays. A mark made
+     by the logger before 24 Dec 2026 has no `how` and shuts the whole region, as it did when it was made: it is never
+     loosened silently, the person is asked once (injWide). */
+  move: {get n(){return t('avoid.how.move')}, get d(){return t('avoid.how.moveD')}}
 };
 
 /* ---------- a diagnosis someone was given ----------
@@ -178,32 +182,77 @@ function exBlocked(exId){
     const miss=gymNeedMiss(e,g);
     if(miss.length)return{why:'station',station:miss[0],stations:miss};
   }
-  const all=(e.pri||[]).concat(e.sec||[]);
+  return bodyBlocked(exId);
+}
+/* The body's half of it: a limb out of action, a marked place, a forbidden movement. What a workout may never hand out by
+   itself (draftGate). */
+function limbHit(x,e){
+  const L=LIMB_OUT[x.limb]; if(!L)return null;
+  if((e.pri||[]).concat(e.sec||[]).some(k=>L.mus.indexOf(k)>=0))return{why:'limb',limb:x.limb,side:x.side};
+  return L.eq.indexOf(e.eq)>=0?{why:'limbEq',limb:x.limb,side:x.side,eq:e.eq}:null;
+}
+function injHit(x,e){
+  const a=INJURY_AREAS[x.area]; if(!a)return null;
+  if((x.off||[]).indexOf(e.id)>=0)return{why:'hurts',area:x.area};
+  if(x.how==='move')return null;                          // only the movements named
+  if((e.pri||[]).some(k=>a.pri.indexOf(k)>=0))return{why:'injury',area:x.area};
+  /* Something torn takes the neighbours too: that is the whole difference
+     between a tweak and a tear, and it is what the person chose. */
+  if(x.how==='tear'&&(e.pri||[]).concat(e.sec||[]).some(k=>a.near.indexOf(k)>=0))return{why:'injury',area:x.area,near:true};
+  return null;
+}
+function bodyBlocked(exId){
+  const e=exById(exId); if(!e)return null;
   /* A limb out of action first: it rules out the most and is the least
      ambiguous thing the person said. */
-  const lo=limbsOut();
-  for(let i=0;i<lo.length;i++){
-    const L=LIMB_OUT[lo[i].limb]; if(!L)continue;
-    if(all.some(k=>L.mus.indexOf(k)>=0))return{why:'limb',limb:lo[i].limb,side:lo[i].side};
-    if(L.eq.indexOf(e.eq)>=0)return{why:'limbEq',limb:lo[i].limb,side:lo[i].side,eq:e.eq};
-  }
-  const inj=injuries();
-  for(let i=0;i<inj.length;i++){
-    const a=INJURY_AREAS[inj[i].area]; if(!a)continue;
-    if(inj[i].off&&inj[i].off.indexOf(exId)>=0)return{why:'hurts',area:inj[i].area};
-    if(e.pri.some(k=>a.pri.indexOf(k)>=0))return{why:'injury',area:inj[i].area};
-    /* Something torn takes the neighbours too: that is the whole difference
-       between a tweak and a tear, and it is what the person chose. */
-    if(inj[i].how==='tear'&&all.some(k=>a.near.indexOf(k)>=0))return{why:'injury',area:inj[i].area,near:true};
-  }
+  const lo=(ST.profile&&ST.profile.limb)||[], inj=injuries();
+  for(let i=0;i<lo.length;i++){const h=limbHit(lo[i],e);if(h)return h}
+  for(let i=0;i<inj.length;i++){const h=injHit(inj[i],e);if(h)return h}
   return null;
+}
+/* The marked place in words, for a line that says why. */
+const bodyPlace=b=>b?((INJURY_AREAS[b.area]||LIMB_OUT[b.limb]||{}).n||''):'';
+/* Is this muscle itself marked: no sets are ever added to it. */
+function musMarked(k){
+  return((ST.profile&&ST.profile.limb)||[]).some(x=>LIMB_OUT[x.limb]&&LIMB_OUT[x.limb].mus.indexOf(k)>=0)||
+    injuries().some(x=>{const a=INJURY_AREAS[x.area];
+      return a&&x.how!=='move'&&(a.pri.indexOf(k)>=0||(x.how==='tear'&&a.near.indexOf(k)>=0))});
+}
+/* A run or a ride with a marked leg: a line on the plan, never a cancellation (Ivan, 24 Dec). The place, or ''. */
+const LEG_AREAS=['hip','knee','ham','calfA','ankle'], LEG_SPORTS=['run','bike'];
+function sportMarked(sport){
+  if(LEG_SPORTS.indexOf(sport)<0)return'';
+  const l=((ST.profile&&ST.profile.limb)||[]).find(x=>x.limb==='leg'), x=injuries().find(y=>y.how!=='move'&&LEG_AREAS.indexOf(y.area)>=0);
+  return bodyPlace(l||x||null);
+}
+/* Marks that shut a region because of one movement (made before `how:'move'` existed): -> their indices. Asked about
+   once; either answer is a value. */
+const injWide=()=>injuries().map((x,i)=>!x.how&&(x.off||[]).length&&!x.dx?i:-1).filter(i=>i>=0);
+function injNarrow(i,yes){const x=injuriesEdit()[i];if(!x||x.how)return false;x.how=yes?'move':'tweak';return true}
+/* "It hurts", about one movement. It is filed under a region so the screens can say where, and blocks that movement alone. */
+function exHurts(exId,area){
+  const inj=injuriesEdit();
+  let x=inj.find(y=>y.area===area);
+  if(!x){x={area:area,how:'move',since:today(),off:[]};inj.push(x)}
+  if(!x.off)x.off=[];
+  if(x.off.indexOf(exId)<0)x.off.push(exId);
+  save();
+}
+/* A place marked by the person: a mark that named single movements becomes the whole place and keeps them. */
+function injMark(area){
+  if(!INJURY_AREAS[area])return false;
+  const x=injuries().find(y=>y.area===area);
+  if(x&&x.how!=='move')return false;
+  if(x)x.how='tweak';
+  else injuriesEdit().push({area:area,how:'tweak',since:today(),off:[]});
+  return true;
 }
 /* Loads an injured region without being about it. Not removed — flagged. */
 function exNearInjury(exId){
   const e=exById(exId); if(!e)return null;
   const inj=injuries();
   for(let i=0;i<inj.length;i++){
-    const a=INJURY_AREAS[inj[i].area]; if(!a)continue;
+    const a=INJURY_AREAS[inj[i].area]; if(!a||inj[i].how==='move')continue;
     const all=(e.pri||[]).concat(e.sec||[]);
     if(all.some(k=>a.near.indexOf(k)>=0||a.pri.indexOf(k)>=0))return inj[i].area;
   }
@@ -227,9 +276,9 @@ function exNearInjury(exId){
      5. and among the rest, whatever the lifter has actually logged most —
         a movement they know beats one they would have to learn mid-plan
 
-   Returns null when there is nothing, and the caller leaves the original in
-   place with its reason showing rather than dropping the exercise: a plan
-   with a visible problem is better than a plan with a silent hole. */
+   Returns null when there is nothing. For missing equipment the caller then
+   leaves the original with its reason showing; for a body reason the place
+   stays empty, and says so (fixDay, draftGate). */
 function exUsage(){
   if(exUsage._c&&exUsage._n===ST.sessions.length)return exUsage._c;
   const c={};
@@ -304,9 +353,10 @@ function subFor(exId,used){
    not. That signal is about one movement, so another movement on the same
    muscles is a real answer.
 
-   One guard: a day is never emptied. If everything in it is blocked by an
-   injury, the last one is kept with its note, because a day with nothing in
-   it looks like a bug rather than a decision. */
+   Where nothing fits, the place stays empty and the note says so — even when
+   that empties the whole day (Ivan, 24 Dec: «чесно сказати й лишити місце
+   порожнім, а не ставити схожу вправу»). Until then the last blocked movement
+   of a day was kept, and a painful one with no stand-in was too. */
 function fixDay(slots){
   const out=[], notes=[], used=slots.map(s=>s.exId);
   slots.forEach(s=>{
@@ -320,21 +370,16 @@ function fixDay(slots){
     if(alt){
       used.push(alt);
       out.push(Object.assign({},s,{exId:alt}));
-      notes.push({from:s.exId,to:alt,why:b.why,area:b.area,eq:b.eq,station:b.station});
+      notes.push({from:s.exId,to:alt,why:b.why,area:b.area,limb:b.limb,eq:b.eq,station:b.station});
       return;
     }
-    if(b.why==='injury'||b.why==='limb'||b.why==='limbEq'){
-      notes.push({from:s.exId,to:null,drop:true,why:b.why,area:b.area});
-      return;                                   // removed, not replaced
+    if(b.why==='injury'||b.why==='hurts'||b.why==='limb'||b.why==='limbEq'){
+      notes.push({from:s.exId,to:null,drop:true,why:b.why,area:b.area,limb:b.limb});
+      return;                                   // the place stays empty
     }
     out.push(s);
     notes.push({from:s.exId,to:null,why:b.why,area:b.area,eq:b.eq,station:b.station});
   });
-  if(!out.length&&slots.length){
-    const keep=slots[slots.length-1];
-    out.push(keep);
-    notes.forEach(n=>{if(n.from===keep.exId&&n.drop){n.drop=false;n.kept=true}});
-  }
   return{slots:out,notes};
 }
 function fixPlan(days){
@@ -350,6 +395,89 @@ function fixPlan(days){
    screen can say "three movements will be swapped" instead of changing them
    under the reader. */
 const planNeedsFixing=days=>fixPlan(days).notes.length;
+
+/* ---------- the one gate every workout goes through ----------
+   A workout starts from the running plan, a repeated block, a friend's or a trainer's programme, an imported one, a
+   record block or an old workout done again; none of them was made for the body as it is today. So the check is where
+   they all end: in the workout's entries (ui beginDay, freeAgain), and again the moment something is marked. The plan is
+   not touched, so everything is back when the mark comes off.
+
+   A movement the body blocks is never taken out silently and never swapped by itself: its place stays, marked, with no
+   sets, and offers a swap (Ivan, 24 Dec: «вправу мовчки не видаляти, а позначити й запропонувати заміну»).
+   en.pain = {why, area, limb, side, held:[the sets it had], stop, skip}. Sets already done stay. `en.own` is the person's
+   own choice by hand and is left alone. */
+function painPut(en,b,o){
+  en.pain=Object.assign({why:b.why,area:b.area||null,limb:b.limb||null,side:b.side||null,held:en.sets.filter(s=>!s.done)},o||{});
+  en.sets=en.sets.filter(s=>s.done);
+}
+function painLift(en){en.sets=en.sets.concat(Array.isArray(en.pain.held)?en.pain.held:[]);en.pain=null}
+function draftGate(d){
+  let n=0;
+  ((d&&d.entries)||[]).forEach(en=>{
+    if(en.wc||en.own)return;
+    const b=bodyBlocked(en.exId);
+    if(en.pain){if(!b){painLift(en);n++}return}
+    if(!b||!en.sets.some(s=>!s.done))return;
+    painPut(en,b);
+    n++;
+  });
+  return n;
+}
+/* "Stop" in the logger: the sets done stay, the rest go. */
+function painStop(d,ei){
+  const en=d&&d.entries[ei]; if(!en||en.pain)return false;
+  painPut(en,{why:'hurts',area:swapArea(en.exId)},{stop:1});return true;
+}
+/* A movement chosen by hand for an empty place, the same one included: the person's own choice. -> its entry's index. */
+function painPick(d,ei,id){
+  const en=d&&d.entries[ei]; if(!en||!en.pain||!exById(id))return -1;
+  if(en.exId!==id)return draftSwap(d,ei,id,en.sets.some(s=>s.done)?'keep':'all');
+  painLift(en);en.own=1;return ei;
+}
+
+/* ---------- the first weight after a mark is taken off ----------
+   When and how to come back is the person's or their clinician's to say (Ivan, 24 Dec: «людина сама вписує першу вагу»).
+   So the app suggests nothing for the first workout with such a movement: the field is empty, and what was lifted before
+   the break stands beside it. From the weight typed the usual rules go on, but for BACK_WEEKS from that workout they
+   never suggest more than has been lifted since, and no maximum is tried.
+   profile.injBack[key] = {area, limb, side, how, off, from, at}: a mark taken off, a decision that syncs. */
+// @source S320
+const BACK_WEEKS=4;
+/* Kept only for a mark that stood for at least a day: one tapped by mistake asks for nothing. */
+function backNote(x){
+  if(!x||(x.since&&x.since>=today()))return;
+  const p=ST.profile, k=x.limb?'l:'+x.limb+':'+(x.side||''):(x.how==='move'?'m:':'a:')+x.area;
+  if(!p.injBack)p.injBack={};
+  p.injBack[k]={area:x.area||null,limb:x.limb||null,side:x.side||null,how:x.how||null,off:(x.off||[]).slice(),from:today(),at:stampAt()};
+}
+/* Where a movement is after a mark came off -> null · {first, was:{w,reps,date}} · {max} the most lifted since. */
+function backAt(exId,day){
+  const all=ST.profile&&ST.profile.injBack, e=exById(exId); if(!all||!e||!trackHasReps(exTrack(e)))return null;
+  const d=day||today(), from=Object.keys(all).map(k=>all[k]).filter(r=>r&&r.from<=d&&(r.limb?limbHit(r,e):injHit(r,e))).map(r=>r.from).sort().pop();
+  if(!from)return null;
+  const had=ST.sessions.filter(s=>s.date<=d&&(s.entries||[]).some(x=>x.exId===exId&&!x.rec&&workSets(x).length));
+  const top=s=>s.entries.filter(x=>x.exId===exId&&!x.rec&&workSets(x).length).map(x=>topSet(x,s.date)).filter(Boolean);
+  const since=had.filter(s=>s.date>=from), old=had.filter(s=>s.date<from).sort((a,b)=>a.date<b.date?1:-1)[0];
+  if(!old)return null;                                       // never lifted before the mark: an ordinary new movement
+  if(!since.length){const w=top(old)[0];return w?{first:true,was:{w:w.w,reps:w.reps,date:old.date}}:null}
+  if(dayGap(since.map(s=>s.date).sort()[0],d)>=BACK_WEEKS*7)return null;
+  const ws=[].concat(...since.map(top)).map(x=>+x.w||0);
+  return{max:exAsst(exId)?Math.min(...ws):Math.max(...ws)};  // help taken off a machine is the load there
+}
+/* What the weight engine suggests (meso.js suggestLoad), held by the body. A movement that loads a marked place and was
+   chosen by hand keeps last time's weight: no climbing into pain. */
+function bodyLoad(exId,sg){
+  if(!sg)return sg;
+  const b=bodyBlocked(exId);
+  if(b){
+    const lp=lastPerf(exId), top=lp&&lp.top;
+    return Object.assign({},sg,{w:top&&top.w>0&&(!(sg.w>0)||sg.w>top.w)?top.w:sg.w,why:t('pain.hold',{area:tr(bodyPlace(b))})});
+  }
+  const a=backAt(exId); if(!a)return sg;
+  if(a.first)return Object.assign({},sg,{w:'',reps:null,why:null});
+  const over=exAsst(exId)?sg.w<a.max:sg.w>a.max;
+  return over?Object.assign({},sg,{w:a.max,why:t('avoid.backHold',{n:BACK_WEEKS})}):sg;
+}
 
 /* ---------- something changed ----------
    A broken leg is one scenario, and [GUIDE] said so: it is one of many. A

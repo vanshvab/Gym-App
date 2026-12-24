@@ -38,7 +38,10 @@ t('no food is offered for what is no food',()=>is(S('xyzqw'),{fix:null,foods:[]}
    word of up to seven, two up to eleven; read in the other alphabet a short
    word must be a food word exactly, and a mistyped beginning counts from
    five letters. Otherwise nothing is offered and the shop search answers. */
-t('"granola" is not turned into canola oil',()=>is(S('granola'),{fix:null,foods:[]}));
+t('"granola" is not turned into canola oil',()=>{
+  const r=S('granola');   /* since 23 Dec the list has granola itself */
+  is({fix:r.fix,foods:r.foods.map(x=>x.base)},{fix:null,foods:['granola']});
+});
 /* Both are in the base since 22 Dec: each finds itself, and still nothing else. */
 t('"курага" (dried apricots) is not turned into chicken',()=>is([S('курага').fix,S('курага').foods.map(x=>x.base)],[null,['apricot-d']]));
 t('"fiskekaker" (fish cakes) is not turned into rice cakes',()=>is([S('fiskekaker').fix,S('fiskekaker').foods.map(x=>x.base)],[null,['fishcake']]));

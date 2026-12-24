@@ -73,6 +73,8 @@ const phone=(w,h)=>({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:tr
       const v=document.getElementById('view'), own=[...v.children];
       while(v.scrollHeight<innerHeight+900)own.forEach(e=>v.appendChild(e.cloneNode(true)));
       window.scrollTo(0,0)},x);
+    /* More asks for the friends once and draws again with the answer, which would take the added lines away: first let it. */
+    await pg.evaluate(()=>{NAV=[];TAB='me';render()});await pg.waitForFunction(()=>FRM.at>0&&!FRM.busy);
     const bar=()=>pg.evaluate(()=>{const r=document.querySelector('.appbar').getBoundingClientRect();return[r.top,r.height]});
     for(const [w,h,top] of [[402,874,62],[393,852,59],[390,844,47]]){
       await pg.setViewportSize({width:w,height:h});await inset(P,top);

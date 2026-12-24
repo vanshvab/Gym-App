@@ -1,5 +1,17 @@
 # 🍽 Food base — handoff
 
+## The longer list: 98 more basics and 1,145 more foods (23 Dec 2026) — Ivan: «розширь базу продуктів, всі можливі способи, відправ агентів шукати»
+- `data/foods.js` +98 everyday basics (Matvaretabellen). `data/foods-more.js` (new, loaded when Food opens, offline through `LAZY`): dishes, bakery, sweets, drinks, rarer plain foods. Sources of the 1,243: Matvaretabellen 883, FNDDS 199, BLS 91, Ciqual 66, Swiss 4. Preference per food: Matvaretabellen, FNDDS for dishes as eaten, BLS, Ciqual, Swiss.
+- A row's id is its table's letter + the table's own code (`n01.337`, `f2707613`, `bX530353`, `c…`, `s…`): permanent, diaries point at it. Values are the table's, rounded; what a table does not give is a hole, never 0. FNDDS counts carbohydrate with fibre, the four European tables without (`FOOD_TABLES`).
+- Free sugar: Matvaretabellen measures added sugar; for a dish of another table it is "not known" (null), never 0.
+- Search: `baseFind` over `FOOD_ALL`. Basics keep their order and come first among equals; the longer list follows by how fully the name answers; for a one-word query two foods of a kind, then the others, then the rest of that kind (an order, nothing is hidden by it). What a dish is made WITH counts for less than what it is. The screen shows up to 12 basics and 6 more (or as many as make 12).
+- The basic foods picker gets the new fruits in Fruit and moves cloudberry, lingonberry, blackcurrant and sour cherry there from Vegetables.
+- 221 queries written beforehand (`test/fixtures/food-queries.txt`): 106 → 199 with the right food in the first three. The older corpus: 258 of 262 -> 261, 65 of 65 held out.
+- Pictures: rules only, no new drawing. On the plate until drawn: amaranth, psyllium, puff and filo pastry, artichoke, Jerusalem artichoke, cassava, nori, capers, sea buckthorn, rosehips, papaya, passion fruit, lychee, guava, star fruit, jackfruit, rambutan, physalis, quince, loquat, miso, bibimbap, tteokbokki, pakora, éclair, baklava.
+- NOT there, no table has them: syrnyky, pelmeni, chicken cutlet, Olivier, vinaigrette salad, holodets, ryazhanka, corn porridge, khalva, adjika, kvas, ranch dressing, cauliflower rice, raspeball, medisterpølse. Dishes that must be calculated from ingredients are a separate change.
+- Left out because the table prints only "traces" or "< 0.3" for a macro: xylitol, baked carp, Landjäger, black radish, baked aubergine, baked pumpkin, greengages, chestnut purée, coconut water.
+- Tests: `test/foods-more.test.js` (every figure against `test/fixtures/real/food-tables.txt`), `test/food-search-corpus.test.js` now reads both lists as the screen does.
+
 ## 87 Ukrainian and Norwegian foods in the basic list (22 Dec 2026) — Ivan: «тестуй, покращуй, запускай», «щоб не перероблювати»
 - 34 rows from USDA SR Legacy (salo, kielbasa, varenyky, deruny, sauerkraut, pearl barley…), 1 from USDA FNDDS (cabbage rolls), 52 from Matvaretabellen 2026 (brunost, knekkebrød, lefse, makrell i tomat, fiskekaker, fårikål…). Fixtures: `usda-sr-legacy.txt`, `usda-fndds.txt`, `matvaretabellen.json`, each with its SHA-256.
 - A Matvaretabellen row has its id in the last column (`mvt` on the food) and its whole nutrient profile, so its page asks nobody. CC BY 4.0: the source line on the food's page, Privacy and Terms name Matvaretabellen 2026, Mattilsynet. Never drop these.

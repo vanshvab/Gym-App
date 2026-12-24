@@ -394,13 +394,13 @@ function beginDay(m,dayIdx,week,off){
   const pk=off?null:peakOf(m), pkK=pk?peakWeekOf(pk,today()):0, pkDay=pkK?peakDay(m,pk,dayIdx,pkK,today()):null;
   const entries=day.slots.map((sl0,si)=>{
     const pd=pkDay&&pkDay[si];
-    if(pd&&pd.peak)return peakEntry(pd,si,groups);
+    if(pd&&pd.peak&&!backAt(pd.exId))return peakEntry(pd,si,groups);
     const sl=sl0, ex=exById(sl.exId), ks=ex?ex.pri:[];
     const rec=!dl&&ks.some(k=>st[k]&&st[k].rec==='due');            // RP recovery session for this muscle
     const back=!dl&&ks.some(k=>st[k]&&st[k].resume&&st[k].resume.week===week&&st[k].resume.day===dayIdx);
     const tk=exTrack(ex), timed=!trackHasReps(tk), ts=trackSlot(tk);
     let n=plannedSets(m,dayIdx,si,week); if(rec)n=Math.max(1,Math.ceil(n/2));
-    if(pd&&!dl)n=pd.sets;                                              // the rest of a peak week: half the sets
+    if(pd&&!dl&&!pd.peak)n=pd.sets;                                              // the rest of a peak week: half the sets
     /* One block, whatever the plan says: a warm-up done three times with a
        rest between is not a warm-up. */
     if(!trackHasSets(tk))n=1;
@@ -408,14 +408,6 @@ function beginDay(m,dayIdx,week,off){
     /* Nothing logged here yet: the starting weight the program came with
        (domain/meso.js slotStartW), until the first set of it is logged. */
     if(!sg&&!timed&&slotStartW(sl,rec))sg={w:slotStartW(sl,rec),reps:null,why:t('imp.startHint')};
-    /* A movement that loads a place marked painful (domain/avoid.js) keeps
-       last time's weight: no climbing into pain. The swap is one tap away. */
-    const hurt=typeof exBlocked==='function'?exBlocked(sl.exId):null;
-    if(sg&&hurt&&(hurt.why==='injury'||hurt.why==='hurts')){
-      const lp=lastPerf(sl.exId), top=lp?topSet(lp.entry,lp.date):null;
-      if(top&&top.w>0&&(!(sg.w>0)||sg.w>top.w))sg.w=top.w;
-      sg.why=t('pain.hold',{area:tr(INJURY_AREAS[hurt.area].n)});
-    }
     const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
@@ -429,6 +421,10 @@ function beginDay(m,dayIdx,week,off){
   /* The home answer in RP's terms for the set table: fresh = healed a while
      ago (1, the careful one of "all good"), a bit or strongly = still sore (3). */
   entries.forEach(en=>{const ex=exById(en.exId);if(ex)ex.pri.forEach(k=>{const a=soreNow(k);if(a)soreFb[k]={sore:a.level>0?3:1,src:'home',strong:a.level===2}})});
+  /* The plan's side first, then the body as it is today: a movement that loads a marked place gets a stand-in or leaves
+     its place empty (domain/avoid.js draftGate). The plan itself is not touched. */
+  const snap=planSnapshot(entries);
+  draftGate({entries,mesoId:off?null:m.id,week,dayIdx});
   /* Two or three ramping sets before the first heavy lift of each muscle,
      marked warm-up so they count towards nothing (domain/warmup.js). Added
      before the plan snapshot, which reads working sets only. */
@@ -442,9 +438,9 @@ function beginDay(m,dayIdx,week,off){
   ST.draft=off?
     {id:uid(),date:today(),started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:soreFb,
       off:{from:m.name||'',day:dayBare(day.name)},dayName:dayBare(day.name),title:{off:true,name:dayBare(day.name)},
-      entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}}:
+      entries,plan:snap,rest:null,restOwn:true,fin:{}}:
     {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,peak:pkK||undefined,peakOf:pkK?pk.start:undefined,
-    dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}};
+    dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:snap,rest:null,restOwn:true,fin:{}};
   /* The day's answers from the day card — lighter legs, today's budget
      (🧠 domain/day-ready.js) — after the snapshot, so a set taken off today
      is never written back into the plan. */
@@ -607,6 +603,7 @@ function viewLog(){
   /* The day's budget, one line, whichever way the workout was started (ui/ready-hint.js). */
   h+=readyRowHTML(d,m);
   h+=wadvRow(d,m);
+  injWide().forEach(i=>{h+=injWideHtml(i,'log')});
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
@@ -632,7 +629,9 @@ function viewLog(){
     if(en.was&&exById(en.was))h+='<div class="tiny dim exwas">'+esc(tr('замість'))+' '+esc(exTitle(en.was))+'</div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     /* Rest between sets means nothing for a single block of cardio. */
-    h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',16)+'<span>Відпочинок: '+fmtDur(restFor(en))+'</span></button>':'')+
+    if(en.pain){h+=painBlock(en,ei);if(!en.sets.length){h+='</section>';return}}
+    h+=en.pain?'':'<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',16)+'<span>Відпочинок: '+fmtDur(restFor(en))+'</span></button>':'')+
+       (en.wc?'':'<button class="chipbtn" onclick="go(\'hurt\',{ei:'+ei+'})">'+icon('warn',16)+'<span>'+esc(t('avoid.chip'))+'</span></button>')+
        '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',16)+'<span>Нотатка</span></button>'+wChip(ei)+
        /* A barbell lift: what goes on each side, for every set (domain/plates.js). */
        (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',16)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
@@ -645,7 +644,8 @@ function viewLog(){
        five paragraphs of advice (Ivan, 21 Dec: «Ну, от, маленька
        рекомендація для 5 хвилин» — the picture he approved). */
     const wl=wadvLineHtml(d,ei);
-    if(tl||en.hint||wk||wl)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wl+wk+'</div>';
+    const bk=backBlock(en);
+    if(!en.pain&&(tl||en.hint||wk||wl||bk))h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+bk+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wl+wk+'</div>';
     h+=wcLogHtml(d,ei);
 
     const tk=exTrack(exById(en.exId)), timed=!trackHasReps(tk);
@@ -706,7 +706,7 @@ function viewLog(){
         tk==='dist'?
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':decBox(s.km))+'" placeholder="'+decBox((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?decBox(Math.round(s.sec/6)/10):'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':bk?'':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:prK)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?stimBtn(ei,si,s):'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirSet('+ei+','+si+')">'+
@@ -716,7 +716,7 @@ function viewLog(){
     });
     h+='</div>';
     /* A block of time is one block: nothing to add a set to. */
-    if(trackHasSets(tk))
+    if(trackHasSets(tk)&&!en.pain)
       h+='<div class="row" style="margin-top:8px"><button class="btn sm grow" onclick="addSet('+ei+')">'+icon('plus',16)+'Додати сет</button>'+
          (en.sets.length>1?'<button class="btn sm" style="flex:0 0 auto" onclick="dropSet('+ei+')" aria-label="'+esc(t('train.dropSetA'))+'">'+esc(t('train.dropSet'))+'</button>':'')+'</div>';
     h+='</section>';
@@ -875,6 +875,9 @@ function setGuess(en,si){
   const pW=ps&&ps.w!==''&&ps.w!=null?ps.w:'', pR=ps?ps.reps:'';
   /* A working set: the target first, as before. A warm-up or a drop: last
      time's set of its kind first; the target only where there was none. */
+  /* Back after a mark: no weight is put in for the person, only the one they typed a set before (domain/avoid.js). */
+  const bk=backAt(en.exId);
+  if(bk&&bk.first){const d=en.sets.slice(0,si).filter(x=>x.done&&x.w!=='').pop();return{w:d?d.w:'',reps:pR}}
   if(setRun(s)!=='n'&&ps)return{w:pW,reps:pR};
   return{w:tg.w>0?tg.w:pW,reps:tg.reps!=null&&tg.reps!==''?tg.reps:pR};
 }
@@ -1315,7 +1318,7 @@ function addEntry(id){
      … Це empty workout»). What needs a range reads entryRange (session.js). */
   const sg=timed?null:suggestLoad(id,null,0,{}), free=!ST.draft.mesoId, rr=free?[null,null]:repRange(exById(id));
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
-    ...exNoteStart(id,''),rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
+    ...exNoteStart(id,''),rest:null,hint:sg&&bodyBlocked(id)?sg.why:null,ss:null,own:bodyBlocked(id)?1:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
   save();closeSheet();render();
   /* From where the logger was, down to the movement just added, as Hevy does
      (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
@@ -1881,7 +1884,7 @@ function finishTickFilled(){
 const FBWHY={add:'fbk.wAdd',enough:'fbk.wEnough',intime:'fbk.wIntime',sore:'fbk.wSore',sorehard:'fbk.wSorehard',hard:'fbk.wHard',
   nodata:'fbk.wNodata',drop:'fbk.wDrop',back:'fbk.wBack',cap:'fbk.wCap',diethold:'fbk.wDiethold',dietcap:'fbk.wDietcap',last:'fbk.wLast',
   recovered:'fbk.wRecovered',heavy:'fbk.wHeavy',joint:'fbk.wJoint',
-  weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot',held:'prio.fbHeld'};
+  marked:'avoid.fbMarked',weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot',held:'prio.fbHeld'};
 /* The reason a row shows, in plain words with its numbers (Ivan, 21 Dec:
    "+1 set — pump low, no soreness"): the rule that decided it when it was a
    rule (a ceiling, the diet, the limit), then what was answered, then the
