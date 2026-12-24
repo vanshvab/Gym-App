@@ -195,7 +195,8 @@ footer{padding-top:3rem;padding-bottom:3rem}}
 @media(min-width:700px) and (max-width:999px) and (min-height:500px),(min-width:1000px) and (max-aspect-ratio:1199/1000){#gym .split:has(.log){height:auto;min-height:calc(100svh - var(--nav))}#gym .log{height:auto;max-height:none}}
 @media(min-width:1000px) and (max-width:1239px) and (min-aspect-ratio:6/5) and (max-height:799px){.gopt span{display:none}}
 .hero .al{margin-top:0.625rem}.hero .al{order:5}
-@media(max-width:379px){.hd .wm{font-size:0.8125rem}}@media(max-width:359px){.hd .lgm{margin-right:0.5rem}.hd .lgm summary{padding:0 0.5rem;gap:0.3125rem}.hd .wm{font-size:0.75rem}.hd .btn{padding:0 0.75rem}}
+/* on a phone the name leads the strip: it grows with the screen, and the language is a globe alone */
+.hd .wm{font-size:clamp(1rem,5vw,1.5rem)}.hd .lgm{margin-right:0.5rem}.hd .lgm summary{width:2.75rem;height:2.75rem;padding:0;justify-content:center}.hd .lgm summary span,.hd .lgm .ch{display:none}.hd .lgm svg{width:1.375rem;height:1.375rem}@media(max-width:359px){.hd .btn{padding:0 0.75rem}}
 /* "Reserve" is wider than its column on a phone; the column beside it has no heading, so it leans there */
 @media(max-width:999px){html:not([lang=uk]) .lh span:nth-child(5){margin:0 -0.625rem 0 -0.1875rem}}
 /* a strip never makes its column wider than the screen */

@@ -149,11 +149,13 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
   /* Ivan, 24 Dec, of the bare «УКР» beside Start: «Нормальну кнопку зроби» */
   await t('the language is a button beside Start, as tall as it, that opens a list of three and leads to the same section',async()=>{
     const CODE={en:'EN',nb:'NO',uk:'УКР'};
-    none(await few(LANGS.flatMap(l=>[[320,568],[390,844],[844,390],[820,1180],[1024,768],[1440,900]].map(z=>[l,...z])),async([l,w,h])=>{const {p,c,bad}=await open(w,h,l),at=l+' '+w+': ',out=[];
+    none(await few(LANGS.flatMap(l=>[[320,568],[360,740],[390,844],[430,932],[844,390],[820,1180],[1024,768],[1440,900]].map(z=>[l,...z])),async([l,w,h])=>{const {p,c,bad}=await open(w,h,l),at=l+' '+w+': ',out=[],phone=w<700||h<500;
       const r=await p.evaluate(()=>{const v=q=>[...document.querySelectorAll(q)].filter(e=>e.checkVisibility()),R=e=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height}},d=v('.lgm')[0],s=d.querySelector('summary');
-        const o={n:v('.lgm').length,code:s.textContent.trim(),b:R(s),go:R(d.nextElementSibling),wm:R(v('.wm')[0]),shut:s.getAttribute('aria-expanded'),bg:getComputedStyle(s).backgroundColor};s.click();return new Promise(k=>setTimeout(()=>{o.open=s.getAttribute('aria-expanded');o.L=R(d.querySelector('.lgl'));
+        const o={n:v('.lgm').length,code:s.innerText.trim(),name:s.getAttribute('aria-label'),b:R(s),go:R(d.nextElementSibling),wm:R(v('.wm')[0]),shut:s.getAttribute('aria-expanded'),bg:getComputedStyle(s).backgroundColor};s.click();return new Promise(k=>setTimeout(()=>{o.open=s.getAttribute('aria-expanded');o.L=R(d.querySelector('.lgl'));
           o.a=v('.lgl a').map(e=>[e.textContent,e.lang,e.getAttribute('aria-current'),R(e).h]);o.over=document.documentElement.scrollWidth-innerWidth;k(o)},250))});
-      if(r.n!==1||r.code!==CODE[l])out.push('the button says '+r.code);if(r.b.w<44||r.b.h<44||Math.abs(r.b.h-r.go.h)>.5||r.b.t!==r.go.t)out.push('size '+JSON.stringify(r.b));
+      if(r.n!==1||r.code!==(phone?'':CODE[l])||!r.name.includes(CODE[l]))out.push('the button says '+r.code+', '+r.name);
+      /* Ivan, 24 Dec: «Мова забирає надто багато місця. Логотип губиться» */
+      if(phone&&(r.b.w!==44||r.b.h!==44))out.push('the globe is '+r.b.w+'×'+r.b.h);if(phone&&(r.wm.w<130||r.wm.w<1.5*r.go.w||r.b.l-r.wm.r<20))out.push('the name is lost: '+Math.round(r.wm.w)+' wide, '+Math.round(r.b.l-r.wm.r)+' to the globe');if(r.b.w<44||r.b.h<44||Math.abs(r.b.h-r.go.h)>.5||r.b.t!==r.go.t)out.push('size '+JSON.stringify(r.b));
       if(r.go.l-r.b.r<8||r.b.l-r.wm.r<8||r.go.r>w)out.push('crowded: '+(r.go.l-r.b.r)+', '+(r.b.l-r.wm.r));if(/, 0\)$/.test(r.bg))out.push('no surface of its own');if(r.shut!=='false'||r.open!=='true')out.push('aria-expanded '+r.shut+' '+r.open);
       if(r.a.map(x=>x[0]).join()!=='English,Українська,Norsk'||r.a.some(x=>x[3]<44||(x[2]==='page')!==(x[1]===l)))out.push('list '+JSON.stringify(r.a));if(r.L.l<0||r.L.r>w||r.L.b>h||r.over>0)out.push('the list leaves the screen');
       await c.close();return out.concat(bad).map(x=>at+x)}));
