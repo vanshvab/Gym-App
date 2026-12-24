@@ -1,0 +1,7 @@
+name: Probe
+options: { bundleIdPrefix: app.probe, deploymentTarget: { iOS: "18.0" } }
+targets:
+  Host: { type: application, platform: iOS, sources: [App], settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: app.probe.host } }
+  UITests: { type: bundle.ui-testing, platform: iOS, sources: [UITests], dependencies: [{ target: Host }], settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: app.probe.ui, TEST_TARGET_NAME: Host } }
+schemes:
+  Probe: { build: { targets: { Host: all, UITests: [test] } }, test: { targets: [UITests] } }

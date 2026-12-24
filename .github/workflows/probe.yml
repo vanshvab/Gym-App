@@ -1,0 +1,43 @@
+name: ios-probe
+on: { push: { branches: ['probe/ios-home-screen'] } }
+permissions: { contents: read }
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: apple, url: 'https://localhost:8443/', tap: 'Sign in with Apple', mode: '' }
+          - { id: google, url: 'https://localhost:8443/', tap: 'Sign in with Google', mode: '' }
+          - { id: popup, url: 'https://localhost:8443/', tap: 'Probe popup', mode: popup }
+          - { id: live, url: 'https://overhuman.app/', tap: 'Sign in with Apple', mode: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: (xcrun simctl boot "iPhone 17" || true) & brew install xcodegen -q
+      - name: stand
+        env: { MODE: '${{ matrix.mode }}' }
+        run: |
+          mkdir -p out; cd out
+          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout ca.key -out ca.pem -subj /CN=probe-ca -addext basicConstraints=critical,CA:TRUE
+          openssl req -newkey rsa:2048 -nodes -keyout k.pem -out c.csr -subj /CN=localhost
+          printf 'subjectAltName=DNS:localhost,IP:127.0.0.1\nextendedKeyUsage=serverAuth\n' > ext
+          openssl x509 -req -in c.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 -extfile ext -out c.pem
+          xcrun simctl bootstatus "iPhone 17" -b >/dev/null; xcrun simctl keychain "iPhone 17" add-root-cert ca.pem
+          LOG=$PWD/stand.log TLS_KEY=$PWD/k.pem TLS_CERT=$PWD/c.pem nohup node ../probe/ios/server.js > server.out 2>&1 &
+          sleep 5; curl -sk https://localhost:8443/api/auth/options
+      - name: drive
+        env: { TEST_RUNNER_PROBE_URL: '${{ matrix.url }}', TEST_RUNNER_PROBE_TAP: '${{ matrix.tap }}' }
+        run: |
+          cd probe/ios && xcodegen -q
+          xcodebuild test -project Probe.xcodeproj -scheme Probe -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath ../../out/r.xcresult CODE_SIGNING_ALLOWED=NO ARCHS=$(uname -m) 2>&1 | grep -vE "^    (cd|export|/)" > ../../out/xcode.log || echo "test ended red"; tail -5 ../../out/xcode.log
+      - if: always()
+        run: |
+          mkdir -p shots && xcrun xcresulttool export attachments --path out/r.xcresult --output-path shots || true
+          cp out/*.log out/server.out shots/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'probe-${{ matrix.id }}', path: shots }
