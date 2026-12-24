@@ -292,7 +292,7 @@ async function stand(env, o) {
   });
   await t('Pro is 89 kr a month, and the prices are written in one place: no text, screen or page holds a copy', () => {
     is(B.BILL.prices, { month: 8900, year: 64900, currency: 'NOK' });
-    const files = ['worker/billing-mail.js', 'public/js/ui/screen-pro.js', 'public/js/core/pro.js', 'public/terms.html', 'public/privacy.html',
+    const files = ['worker/billing-mail.js', 'public/js/ui/screen-pro.js', 'public/js/core/pro.js', 'public/terms.html', 'public/privacy.html', 'public/uk/terms.html', 'public/uk/privacy.html', 'public/no/terms.html', 'public/no/privacy.html',
       ...fs.readdirSync(path.join(ROOT, 'public/js/data/strings')).map(f => 'public/js/data/strings/' + f)];
     const held = files.filter(f => /(^|[^\d.,])(49|89|649)([.,]\d\d)?(\s|&nbsp;|\\u00a0)*(kr|кр|NOK)\b/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')) || /(^|[^\d.,])(49|89|649)(\s|\\u00a0)*кр/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     is(held, []);

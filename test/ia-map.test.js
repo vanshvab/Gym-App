@@ -146,6 +146,8 @@ const SCREEN_OF={
      logger, and after the first saved workout two routes */
   'fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
   'fr-place':'viewOnboard','fr-own':'viewOnboard','fr-import':'viewOnboard','fr-auth':'viewOnboard','fr-tune':'viewOnboard','fr-exact':'viewOnboard',
+  /* before the first run, signed out: the language of the first visit (Ivan, 24 Dec) and the sign-in */
+  'lang-first':'viewLang',signin:'viewSignin','signin-wide':'viewSignin','signin-code':'viewSignin','signin-code-error':'viewSignin',
   'fr-food':'viewOnboard','fr-foodbody':'viewOnboard','fr-blank':'log','fr-done':'fsdone','fr-done-auth':'fsauth'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route

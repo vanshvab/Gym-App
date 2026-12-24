@@ -14,7 +14,7 @@ const fs = require('fs'), path = require('path'), { execSync } = require('child_
 const ROOT = path.join(__dirname, '..'), PUB = path.join(ROOT, 'public');
 const SITE = 'https://overhuman.app';
 /* The service worker and its headers, the site's own pages (opened on the site: phone.js), home-screen shortcuts. */
-const SKIP = new Set(['sw.js', '_headers', 'about.html', 'claude.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'shortcuts', 'img/about', 'img/mail-badge.png', 'img/mail-mark.png']);
+const SKIP = new Set(['sw.js', '_headers', 'about.html', 'claude.html', 'privacy.html', 'terms.html', 'en', 'uk', 'no', 'site', 'manifest.webmanifest', 'shortcuts', 'img/about', 'img/mail-badge.png', 'img/mail-mark.png']);
 
 const once = (s, from, to) => {
   if (s.split(from).length !== 2) throw new Error('build-www: expected exactly one ' + from);

@@ -71,7 +71,7 @@ const typeCode=async(p,mail)=>{await p.fill('#au_mail',mail);await p.click('#au_
     for(const q of ['','open=start','open=water-add','garmin=connected','claude=0123456789abcdef']){await open(A,q);is(await only(A),ALONE,q||'reload')}
   });
   await t('drawing it writes nothing',async()=>{const w=await a.evaluate(()=>{const x=()=>JSON.stringify(ST),b=x();render();render();renderBg();return b===x()});ok(w,'the state moved')});
-  await t('terms and privacy open from it',async()=>is(await a.evaluate(()=>[...document.querySelectorAll('.signin a')].map(x=>x.getAttribute('href'))),['/terms.html','/privacy.html']));
+  await t('the page about the app, terms and privacy open from it',async()=>is(await a.evaluate(()=>[...document.querySelectorAll('.signin a')].map(x=>x.getAttribute('href'))),['/en/','/terms.html','/privacy.html']));   // /en/: the page about the app (Ivan, 24 Dec)
 
   /* ---------- 2. the picture ---------- */
   await t('a new picture every time, never the last one; the ants only in Ukrainian; a language switch leaves them',async()=>{
