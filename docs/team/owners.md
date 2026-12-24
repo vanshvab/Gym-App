@@ -301,6 +301,9 @@ body        public/js/ui/share-art.js
 body        public/js/domain/share-things.js
 body        public/img/things/**
 body        public/img/body/**
+body        public/img/chatbg/**
+body        scripts/chat-backgrounds.py
+body        scripts/chat-pattern.js
 body        public/js/ui/body-figure.js
 body        scripts/things-import.js
 body        public/js/ui/camera.js
