@@ -22,3 +22,15 @@ function storeApp(){
 function shellHas(name){
   try{const s=storeApp()&&globalThis.OverhumanShell;return s&&s[name]!=null?s[name]:null}catch(e){return null}
 }
+/* Where a permission given or refused here is changed, for the words that say so (Ivan, 24 Dec: "iPhone's Settings" was
+   shown on Android and on a computer). 'iphone': the iPhone's Settings; 'dev': the settings of this phone or tablet, for
+   an installed app; 'browser': the browser's own settings for the site. */
+function osKind(){
+  const s=storeApp(), n=globalThis.navigator||{}, ua=n.userAgent||'';
+  if(s==='android')return'dev';
+  if(/iPhone|iPod/.test(ua))return'iphone';
+  if(s)return'dev';
+  const hand=/Android|iPad/.test(ua)||(n.platform==='MacIntel'&&n.maxTouchPoints>1);
+  const put=n.standalone===true||(typeof globalThis.matchMedia==='function'&&globalThis.matchMedia('(display-mode: standalone)').matches);
+  return hand&&put?'dev':'browser';
+}
