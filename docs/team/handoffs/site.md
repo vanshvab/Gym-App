@@ -36,4 +36,4 @@ phone", "A card in the web app". Before anyone starts on it, please answer in yo
   clause goes into all three files: `test/legal-lang.test.js` compares headings, items, links and, in Norwegian, numbers.
 - The Norwegian was translated from the English and no native speaker has read it yet. The app has no Norwegian, so its own
   button names stand in English there, and a person who chose Norwegian goes on in the app in English.
-- Open: the footer of `/no/` still says its terms and privacy are in English and links there; now it can link to `/no/…`.
+- The footer of each home page leads to the documents of its own language.

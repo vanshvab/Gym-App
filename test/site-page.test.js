@@ -222,7 +222,7 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
   await t('"Start" opens the app and the footer leads to the documents and the support address',async()=>{
     const {p,c}=await open(390,844);const go=await p.locator('a.btn').evaluateAll(a=>a.map(x=>x.getAttribute('href')));none(go.filter(x=>x!=='/'));
     await c.close();for(const l of LANGS){const {p,c}=await open(390,844,l);const f=await p.locator('.fl a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
-      const d=l==='uk'?'uk':'en';none(['/privacy.html#'+d,'/terms.html#'+d,'mailto:hello@overhuman.app'].filter(x=>!f.includes(x)));none(f.filter(x=>/#(uk|en)$/.test(x)&&!x.endsWith('#'+d)));await c.close()}
+      const d=l==='uk'?'/uk':l==='nb'?'/no':'';none([d+'/privacy.html',d+'/terms.html','mailto:hello@overhuman.app'].filter(x=>!f.includes(x)));none(f.filter(x=>/(privacy|terms)/.test(x)&&![d+'/privacy.html',d+'/terms.html'].includes(x)));await c.close()}
   });
   await b.close();srv.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
