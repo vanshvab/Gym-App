@@ -63,7 +63,7 @@ strings('smode',{
                    'Почни тут, коли тренуєшся, або запиши минуле. Підключи годинник чи браслет — і тренування приходитимуть самі.'],
   emptyMind:      ['Sit down, press Start, and Stop when you finish. Or log a past session.',
                    'Сядь, натисни «Почати», а коли закінчиш — «Стоп». Або запиши минуле.'],
-  connect:        ['Connect a device or app','Підключити пристрій або застосунок'],
+  connect:        ['Connect a device or app','Підключити пристрій'],
   manual:         ['by hand','вручну'],
   timer:          ['Start / Stop','Старт / Стоп'],
   rpeOf:          ['effort {n} of 10','важкість {n} з 10'],
