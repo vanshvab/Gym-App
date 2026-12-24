@@ -10,3 +10,9 @@ function storeApp(){
     return p==='ios'||p==='android'?p:'';
   }catch(e){return''}
 }
+/* What only the native shell can do: Apple's own sheet, the phone's own age answer. The shell puts one object on the
+   page, `OverhumanShell`, and every member may be missing: null then, and the screen does without it. In a browser it is
+   always null. The whole contract, for whoever builds the shell: docs/team/specs/store-shell.md. */
+function shellHas(name){
+  try{const s=storeApp()&&globalThis.OverhumanShell;return s&&s[name]!=null?s[name]:null}catch(e){return null}
+}
