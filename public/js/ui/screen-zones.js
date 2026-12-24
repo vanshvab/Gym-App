@@ -68,8 +68,9 @@ function thrInfo(){sheet('<h3>'+esc(t('zones.infoT'))+'</h3>'+['zones.info1','zo
 
 /* ---------- a proposal: was → would be, from which workout; one at a time ---------- */
 const thrOffersFor=sc=>thrOffers(today()).filter(o=>o.sport===sc||o.sport==='all');
-function thrOfferCard(sc){
-  const o=thrOffersFor(sc)[0]; if(!o)return'';
+/* kind: only a proposal of that kind (the power curve shows the one for power); without it, the first of the sport. */
+function thrOfferCard(sc,kind){
+  const o=thrOffersFor(sc).find(x=>!kind||x.kind===kind); if(!o)return'';
   const est=o.kind==='hr'&&o.was!=null&&!thrRec('hr',o.sport,today());   // compared with the app's own estimate
   const a=o.act&&(ST.activities||[]).find(x=>x.id===o.act), v=thrSay(o.kind,o.v), d=o.date?calDate(o.date):'';
   const why=o.kind==='power'?t(a&&(a.best||{})[1200]>0?'zones.whyP20':'zones.whyPower',{date:d,v:thrSay('power',a?pwr20(a):o.v/THR_TEST20),n:v}):t(o.kind==='pace'?'zones.whyPace':o.kind==='css'?'zones.whyCss':o.kind==='hr'?'zones.whyHr':'zones.whyMax',{date:d,n:v});
