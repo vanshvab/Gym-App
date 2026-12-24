@@ -296,7 +296,9 @@ CREATE TABLE IF NOT EXISTS oauth_exchange (
   code_hash  TEXT PRIMARY KEY,
   user_id    TEXT NOT NULL,
   expires_at INTEGER NOT NULL,
-  used_at    INTEGER
+  used_at    INTEGER,
+  via        TEXT,        -- 'google' or 'apple': whose sign-in it was
+  photo      TEXT         -- where Google keeps the picture, forgotten once it is asked for
 );
 
 -- Web Push, reminders and plans (worker/push.js). push.js also creates these

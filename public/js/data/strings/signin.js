@@ -35,6 +35,8 @@ strings('signin',{
   go:        ['Sign in', 'Увійти'],
   other:     ['Another email or a new code', 'Інша пошта або новий код'],
   wait:      ['Signing in…', 'Входимо…'],
+  toApple:   ['Opening Apple…', 'Відкриваємо Apple…'],
+  toGoogle:  ['Opening Google…', 'Відкриваємо Google…'],
   noMail:    ['Enter your email', 'Введи пошту'],
   noCode:    ['The code has six digits', 'Код із шести цифр'],
   data:      ['Data on this phone', 'Дані на телефоні'],

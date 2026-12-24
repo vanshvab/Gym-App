@@ -70,8 +70,6 @@ async function oauthMake(env) {
       code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL,
       expires_at INTEGER NOT NULL, used_at INTEGER, via TEXT, photo TEXT)`)
   ]);
-  /* Made before these two: whose door it was, and where Google keeps the picture (oauthPhoto). */
-  for (const c of ['via TEXT', 'photo TEXT']) await env.DB.prepare('ALTER TABLE oauth_exchange ADD COLUMN ' + c).run().catch(() => {});
 }
 
 /* The address to come back to. Built from the request, never from anything

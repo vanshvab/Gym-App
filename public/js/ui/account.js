@@ -22,7 +22,19 @@ function googleBtn(){
 const googleMark=()=>'<button type="button" class="k-btn signin-way googlebtn" aria-label="'+esc(t('signin.google'))+'" onclick="authGoogle()"><img src="img/google/g-neutral.png" alt="" width="60" height="60"></button>';
 /* A full page move, not fetch: the provider has to show its own screen, and
    an embedded view is refused by Google anyway. */
-function authGoogle(){ location.href='/api/auth/google/start' }
+function authGoogle(){authLeave('google')}
+/* From the Home Screen iOS puts its browser bars over this very page the moment it leaves for the provider's, and for
+   the seconds that one loads the form under them read as a second sign-in (Ivan, 24 Dec: «Виглядає як браузер по кліку на
+   еппл та гугл»). So the form steps aside for where we are going; Back, or a page that never came, brings it back. */
+let AUTHBACK=null;
+function authLeave(way){
+  uiFormKeep();FORMNOW=null;               // the email being typed waits for a return; the form that goes away does not save itself empty
+  SIGN_LEAVE=way;render();
+  clearTimeout(AUTHBACK);AUTHBACK=setTimeout(authStay,20000);
+  setTimeout(function(){location.href='/api/auth/'+way+'/start'},50);     // drawn first
+}
+function authStay(){clearTimeout(AUTHBACK);if(!SIGN_LEAVE)return;SIGN_LEAVE='';render()}
+addEventListener('pageshow',function(e){if(e.persisted)authStay()});
 
 /* ---------- Sign in with Apple (Ivan, 24 Dec; worker/apple.js) ----------
    On the website the button stands once the server has its keys (appleWeb) and Apple's logo file is really there; until
@@ -62,7 +74,7 @@ function appleBtn(){
 const APPLE_SAY={'apple.mail':'signin.appleMail','apple.down':'signin.appleDown'};
 const appleSay=c=>t(APPLE_SAY[c]||'signin.appleNo');
 async function authApple(){
-  if(storeApp()===''){location.href='/api/auth/apple/start';return}
+  if(storeApp()===''){authLeave('apple');return}
   const say=x=>{const el=$('#au_msg');if(el)el.textContent=x};
   say('');
   try{
