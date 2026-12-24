@@ -266,6 +266,7 @@ CREATE TABLE IF NOT EXISTS apple_tokens (
   id         TEXT PRIMARY KEY,
   user_id    TEXT,
   subject    TEXT,
+  client     TEXT NOT NULL,       -- the bundle id or the Services ID it was given to: it is taken back by the same
   refresh    TEXT NOT NULL,
   created_at INTEGER NOT NULL,
   gone_at    INTEGER

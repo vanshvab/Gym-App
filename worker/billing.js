@@ -12,6 +12,11 @@
              'refunded' | 'none'
    What Pro opens is proFeatures below, the one map.
 
+   SHOWN. PRO_LAUNCH empty or unreadable (Ivan, 24 Dec: «Pro ховаємо й
+   відкладаємо, нічого не видаляємо»): nothing of Pro is seen in the app, only
+   the owner's list in Admin. The page is told so by `shown` in billing/me and
+   billing/plan and decides nothing itself, by no clock of its own.
+
    LAUNCH. PRO_LAUNCH (wrangler.toml, an ISO date) empty, unreadable or still
    ahead: not launched, everybody has everything and nothing is sold.
    Launched: accounts made before it have Pro for 3 calendar months from it
@@ -136,6 +141,8 @@ export function launchAt(env) {
   const t = Date.parse(s);
   return Number.isFinite(t) ? t : null;
 }
+/* Whether the app shows anything of Pro: only with a date. */
+export const proShown = env => launchAt(env) != null;
 const launched = (env, t) => { const at = launchAt(env); return at != null && at <= t; };
 const liveKey = env => /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY || '');
 const shopSet = env => !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.STRIPE_PRICE_MONTH);
@@ -488,7 +495,7 @@ export async function billingMe(env, me, dep) {
   let canBuy = shopOpen(env, me.id, t) && !rows.some(alive);
   if (canBuy) canBuy = (await dep.ageOf(env, me.id)).cls === 'adult';
   const w = env.STRIPE_SECRET_KEY ? withdrawable(rows, t) : null;
-  return Object.assign({ launched: launched(env, t), canBuy, shop: shopOpen(env, me.id, t), enforced: enforced(env, t), rehearsal: rehearsal(env, me.id) }, e,
+  return Object.assign({ shown: proShown(env), launched: launched(env, t), canBuy, shop: shopOpen(env, me.id, t), enforced: enforced(env, t), rehearsal: rehearsal(env, me.id) }, e,
     { free: await freePlan(env), prices: { month: BILL.prices.month, year: yearly(env) ? BILL.prices.year : null, currency: BILL.prices.currency },
       manage: ids.customer && env.STRIPE_SECRET_KEY && rows.some(r => r.source === 'stripe') ? 'stripe' : null,
       /* the first moment billing/withdraw is no longer taken, or null: when to draw it */

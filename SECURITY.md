@@ -18,7 +18,7 @@
 
 | Де | Що там лежить |
 |---|---|
-| `wrangler secret put` (в обох акаунтах) | `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID` (вхід з Apple), `REVIEW_EMAIL` і `REVIEW_CODE` (акаунт перевіряльника магазинів), `AI_IMPORT_KEY` (Claude), `FDC_API_KEY` (USDA), `OWNER_USER_ID` (хто власник — див. «Адмін-панель»), `STRIPE_SECRET_KEY` і `STRIPE_WEBHOOK_SECRET` (оплата — див. «OVERHUMAN Pro») |
+| `wrangler secret put` (в обох акаунтах) | `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID`, `APPLE_WEB_CLIENT_ID` (вхід з Apple), `REVIEW_EMAIL` і `REVIEW_CODE` (акаунт перевіряльника магазинів), `AI_IMPORT_KEY` (Claude), `FDC_API_KEY` (USDA), `OWNER_USER_ID` (хто власник — див. «Адмін-панель»), `STRIPE_SECRET_KEY` і `STRIPE_WEBHOOK_SECRET` (оплата — див. «OVERHUMAN Pro») |
 | `wrangler.toml` `[vars]` | Лише неприватне: `GOOGLE_CLIENT_ID` (він і так їде в адресі входу), `MAIL_FROM`, моделі, стелі ШІ, `ALERT_EMAIL`, дата старту й номери цін Pro (`PRO_LAUNCH`, `STRIPE_PRICE_MONTH`), чи діє розподіл без оплат (`PRO_SPLIT`) і що ще не готове (`PRO_LATER`). Файл у git |
 | D1 | Пара ключів VAPID для Web Push (`push_vapid`): створюється при першому використанні, публічна половина віддається телефону. Приватна половина — секрет у базі, а не в `wrangler secret`; хто має доступ до D1, той може підписати пуш |
 | Браузер, `localStorage`, service worker, репозиторій | Жодного ключа стороннього сервісу. **Але** токен сесії самої людини лежить у `localStorage` — див. «Сесія» |
@@ -72,7 +72,7 @@ IP не зберігається: лише SHA-256 від `кошик:IP` (`rate
 
 ## Вхід
 
-Код на пошту (Resend), Google і, у застосунку з App Store, Apple. Паролів немає.
+Код на пошту (Resend), Google і Apple. Паролів немає.
 
 ### Код на пошту
 
@@ -110,13 +110,16 @@ IP не зберігається: лише SHA-256 від `кошик:IP` (`rate
 
 ### Apple
 
-`worker/apple.js`, лише для застосунку з App Store. Токен особи приймається, коли його підписано ключем, який
+`worker/apple.js`: застосунок з App Store (`APPLE_CLIENT_ID`) і сайт (`APPLE_WEB_CLIENT_ID`); токен для одного не діє в другому. Токен особи приймається, коли його підписано ключем, який
 оприлюднила Apple (`/auth/keys`), `iss` — Apple, `aud` — наш застосунок, `exp` ще не минув, а `nonce` — той, що сервер
 створив для цього входу (10 хв, одноразовий). Код авторизації Worker сам міняє в Apple на refresh-токен; той лежить
 зашифрованим (AES-GCM, ключ виведено з `APPLE_PRIVATE_KEY`) і потрібен лише для відкликання доступу, коли акаунт
 видаляють. Людину впізнають за `sub`, а за адресою — лише коли Apple її підтвердила, як і з Google. Сповіщення Apple
 (`/api/auth/apple/events`) діє тільки з її підписом: закриває сесії, записи лишаються в акаунті.
-Без чотирьох секретів маршрути відповідають 503 `apple.off`, а кнопки немає.
+На сайті Apple повертає людину формою (POST з іншого сайту), тому кукі цього входу — `SameSite=None; Secure; HttpOnly`,
+лише для `/api/auth/apple`, на 10 хвилин. У ній таємниця, а `state` — її хеш: форма, надіслана з чужої сторінки, без
+кукі або з іншим хешем відхиляється, і розпочатий вхід лишається чинним. У застосунок повертається одноразовий код.
+Без своїх секретів кожен шлях відповідає 503 `apple.off`, а кнопки немає.
 
 ### Акаунт перевіряльника магазинів
 
@@ -176,7 +179,7 @@ CSP тут **не страхує** від пропущеного екранув�
 ```
 Content-Security-Policy:
   default-src 'self'
-  script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js/
+  script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'
   style-src 'self' 'unsafe-inline'
   img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org https://i.ytimg.com
   font-src 'self'
@@ -204,9 +207,8 @@ X-Frame-Options: DENY
   (`test/exercise-photo-live.test.js`).
 - `img-src https://images.openfoodfacts.org` — фото упаковки продукту з Open Food Facts (лише показ картинки в `<img>`;
   `*.openfoodfacts.org` у `connect-src` уже був для запитів до їхнього API).
-  Сторонні хости — лише для картинок. **Скрипт зі стороннього хоста один**: лічильник відвідувань
-  Cloudflare (`static.cloudflareinsights.com/beacon.min.js/`), який дописує сам хостинг. Інших немає,
-  бо CDN-скрипт — це чужий код з повними правами в застосунку.
+  Сторонні хости — лише для картинок: **скриптів зі сторонніх хостів
+  немає**, бо CDN-скрипт — це чужий код з повними правами в застосунку.
 - `geolocation=(self)` — лише для кнопки «Визначити моє місто» в Локації (`ui/screen-location.js`,
   Іван, 14 груд.): один `getCurrentPosition` на дотик, ніколи у фоні й ніколи `watchPosition`.
   Координати перетворюються на найближче місто з `public/data/cities.json` на телефоні й одразу
@@ -506,9 +508,7 @@ WSJ про передачу даних, 2021 — скарга FTC і угода 
 
 ## Чого тут немає і не буде
 
-- Трекерів, пікселів, сторонніх SDK. Єдиний лічильник: Cloudflare Web Analytics
-  (відвідування й швидкість, без cookies; рішення Івана, 23 грудня 2026), його дописує
-  сам Cloudflare, а політика приватності його називає.
+- Аналітики, трекерів, пікселів, сторонніх SDK.
 - Паролів.
 - Збору того, що не потрібне для функції.
 

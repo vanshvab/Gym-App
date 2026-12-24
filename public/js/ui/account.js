@@ -22,28 +22,45 @@ function googleBtn(){
    an embedded view is refused by Google anyway. */
 function authGoogle(){ location.href='/api/auth/google/start' }
 
-/* ---------- Sign in with Apple, the App Store app only (Ivan, 24 Dec; worker/apple.js) ----------
+/* ---------- Sign in with Apple (Ivan, 24 Dec; worker/apple.js) ----------
+   On the website the button stands once the server has its keys (appleWeb) and Apple's logo file is really there; until
+   then the screen is as it was. It leads to Apple's page and back through authLanding, as Google does.
+   In the App Store app:
    Apple lets the App Store app offer Google only beside an equal private way (App Review Guideline 4.8), so there Google
    is shown only while Apple's button is. That takes three things, and any one missing leaves the code by email alone:
    the server has its secrets (auth/options), the shell can show Apple's sheet, and it brings Apple's own logo file —
-   the mark is never drawn by us. Everywhere else nothing changes and nothing is asked. */
+   the mark is never drawn by us. The Google Play app stays as it was and asks nothing. */
 let SIGN_OPT=null, SIGNOPTAT=0;                 // what the server answered; when it was last asked
-const appleMay=()=>storeApp()==='ios'&&!!(SIGN_OPT&&SIGN_OPT.apple&&shellHas('appleSignIn')&&shellHas('appleLogo'));
+/* Apple's artwork for buttons with text, as downloaded (developer.apple.com/design/resources, "Sign in with Apple Logo"). */
+const APPLE_WEB_LOGO={black:'img/apple/logo-black.svg',white:'img/apple/logo-white.svg'};
+let APPLEWEB=false;                             // set up on the server, and both files load
+const appleLogo=()=>storeApp()==='ios'?shellHas('appleLogo'):APPLE_WEB_LOGO;
+const appleMay=()=>storeApp()===''?APPLEWEB:storeApp()==='ios'&&!!(SIGN_OPT&&SIGN_OPT.apple&&shellHas('appleSignIn')&&shellHas('appleLogo'));
 const googleMay=()=>storeApp()!=='ios'||(appleMay()&&!!SIGN_OPT.google);
 function signOptLoad(){
-  if(storeApp()!=='ios'||SIGN_OPT||Date.now()-SIGNOPTAT<15000)return;
+  if(storeApp()==='android'||SIGN_OPT||Date.now()-SIGNOPTAT<15000)return;
   SIGNOPTAT=Date.now();
-  api('auth/options').then(r=>{SIGN_OPT=r;if(!signedIn())renderBg()}).catch(()=>{});   // not answered: asked again by a later drawing
+  api('auth/options').then(async r=>{
+    SIGN_OPT=r;
+    if(storeApp()===''){
+      if(!r.appleWeb)return;
+      await Promise.all(Object.values(APPLE_WEB_LOGO).map(src=>{const i=new Image();i.src=src;return i.decode()}));
+      APPLEWEB=true;
+    }
+    if(!signedIn())renderBg();
+  }).catch(()=>{});   // not answered: asked again by a later drawing
 }
 /* Apple's rules for a button of one's own (Human Interface Guidelines, Sign in with Apple): black on light and white on
    dark, their logo file at the button's full height, one of their three titles, the title 43% of the height. */
 function appleBtn(){
-  const g=shellHas('appleLogo');
+  const g=appleLogo();
   return'<button type="button" class="k-btn applebtn" id="au_apple" onclick="authApple()">'+
     '<img class="on-l" src="'+esc(g.white)+'" alt=""><img class="on-d" src="'+esc(g.black)+'" alt=""><span>'+esc(t('signin.apple'))+'</span></button>';
 }
 const APPLE_SAY={'apple.mail':'signin.appleMail','apple.down':'signin.appleDown'};
+const appleSay=c=>t(APPLE_SAY[c]||'signin.appleNo');
 async function authApple(){
+  if(storeApp()===''){location.href='/api/auth/apple/start';return}
   const say=x=>{const el=$('#au_msg');if(el)el.textContent=x};
   say('');
   try{
@@ -57,7 +74,7 @@ async function authApple(){
     if(r)authLanded(r);
   }catch(e){
     const c=e&&e.code;
-    say(APPLE_SAY[c]?t(APPLE_SAY[c]):/^(offline|unreachable|timeout|server|refused)$/.test(c)?tr(e.message):t('signin.appleNo'));
+    say(APPLE_SAY[c]?appleSay(c):/^(offline|unreachable|timeout|server|refused)$/.test(c)?tr(e.message):appleSay(c));
   }
 }
 
@@ -74,7 +91,7 @@ async function authLanding(){
   q.delete('signin');q.delete('signin_error');
   const rest=q.toString();
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
-  if(err){toast(err);return false}
+  if(err){toast(/^apple\./.test(err)?appleSay(err):err);return false}
   SIGN_LAND=true;render();                    // "Signing in…" in place of the form (ui/screen-signin.js)
   try{
     const r=await api('auth/exchange',{method:'POST',body:{code}});
@@ -146,7 +163,8 @@ async function signOut(o){
     if(why){toast(why==='workout'?t('account.out.workout'):why==='onlyHere'?t('account.out.onlyHere'):t('account.out.unsynced'),{kind:'warn'});return false}
   }
   /* This phone stops getting the account's pushes before the token goes. */
-  if(typeof pushOff==='function'&&ST.settings.push)await pushOff(true);
+  /* settings.push may be another device's "off" (settings travel), so the permission is asked too. */
+  if(typeof pushOff==='function'&&(ST.settings.push||(typeof Notification!=='undefined'&&Notification.permission==='granted')))await pushOff(true);
   try{api('auth/logout',{method:'POST',body:{}})}catch(e){}
   PULSE={requests:0,unread:0,invites:0,last:null};appBadge();
   const pic=CL().pic;authForget(!!o.erased);

@@ -39,7 +39,7 @@
   <li>Body and progress photos stay on your phone. The exception is your choice: photos you send for the body-fat estimate.</li>
   <li>Your cycle and your "How's the day" answers stay on your phone and in its backup file. They go into your account only if you say yes to a separate question just for them; until then, while a copy of your other data is in your account, they are kept only on this phone, outside the backup file too. You can take that yes back in Settings → Private, which removes them from the account at once; a device that already has them keeps its own copy and stops sending it. They are never sent to any AI. Of "How's the day", only weekly averages are sent, and only if you join Shared patterns. Like the photos, what stays on the phone is kept per account: whoever signs in next does not see yours.</li>
   <li>AI features get numbers the app has worked out, not your diary. Some of them are health data: the weekly summary sends your weight trend, average calories and protein, and sleep, HRV and resting heart rate. A photo goes to a model only when you send it for that purpose, or share it with others (the safety check below).</li>
-  <li>No ad networks, no tracking across other sites, nothing sold. We count visits to the site and how fast it loads, without cookies and without building a picture of you (<a href="#who">Cloudflare</a>). If the app shows offers from local partners and clubs in the future, it will use only your city and country.</li>
+  <li>No trackers, no analytics, no ad networks, nothing sold. If the app shows offers from local partners and clubs in the future, it will use only your city and country.</li>
 </ul>
 
 <h2>Only on your phone</h2>
@@ -95,13 +95,12 @@
 <p>Body-fat photos are not stored, cached or logged on our server; only the estimate's numbers come back and stay with your body data. Your cycle and "How's the day" answers are never sent to any model.</p>
 <p><b>Anthropic's part.</b> Anthropic is our processor: under its <a href="https://www.anthropic.com/legal/commercial-terms">Commercial Terms</a> and <a href="https://www.anthropic.com/legal/data-processing-addendum">Data Processing Addendum</a> it handles what we send on our instructions, to answer the request, and may not train its models on it. Our contract is with Anthropic Ireland, Limited; the processing happens in the United States, and the transfer is covered by the EU Standard Contractual Clauses in that addendum (write to us for a copy). Anthropic deletes API requests and answers within 30 days by default, and keeps them longer only where the law requires it or to enforce its Usage Policy (<a href="https://privacy.claude.com/en/articles/7996866">Anthropic's retention</a>).</p>
 
-<h2 id="who">Other services we rely on</h2>
+<h2>Other services we rely on</h2>
 <ul>
-  <li><b>Cloudflare</b> runs the app and the database. Its Web Analytics also counts visits: a small script on the page sends Cloudflare which page was opened, from which site, the browser and device type, the country, how long the page took to load and which block or picture on it was slow. It stores nothing on your phone, sets no cookies, does not recognise you from one visit to the next, and does not read what you record in the app. We use it to see how many people open the site and to make it faster (legitimate interest, GDPR Art. 6(1)(f)). You can object by writing to us, and a content blocker stops it without breaking the app.</li>
+  <li><b>Cloudflare</b> runs the app and the database.</li>
   <li><b>Resend</b> delivers the sign-in email, so it receives your email address.</li>
   <li><b>Google</b>, only if you choose "Sign in with Google".</li>
-  <li><b>Apple</b>, only if you choose "Sign in with Apple" in the App Store app: Apple learns that you use the app and tells us if you stop using your Apple Account with it. When you delete your account, we ask Apple to end the app's access; if Apple does not answer, we keep the encrypted key, with nothing about you beside it, for up to 30 days to ask again.</li>
-  <li><b>Stripe</b>, only if you buy OVERHUMAN Pro. Pro cannot be bought yet, so today Stripe receives nothing about you. When you order, you pay on Stripe's own page, where Stripe may also call itself Link. We send Stripe your email address, an account number that does not name you, your language, the plan and when you asked for Pro to start. We receive the plan, the amounts and the dates, never your card number. Stripe takes the payment as a controller of its own, for fraud checks and its legal duties.</li>
+  <li><b>Apple</b>, only if you choose "Sign in with Apple", on the website or in the App Store app: Apple learns that you use OVERHUMAN and tells us if you stop using your Apple Account with it. When you delete your account, we ask Apple to end the app's access; if Apple does not answer, we keep the encrypted key, with nothing about you beside it, for up to 30 days to ask again.</li>
   <li><b>Open Food Facts:</b> your phone asks it directly for a scanned barcode or the words you search, and for a product's picture, so it sees your network address.</li>
   <li><b>USDA FoodData Central:</b> food searches pass through our server, so USDA sees the search words but not your address.</li>
   <li><b>Hevy:</b> when you import from Hevy with your Hevy API key, the key passes through our server for that one request and is never stored. A Hevy CSV export is read on your phone. We do not open Hevy share links.</li>
@@ -210,7 +209,7 @@
 
 <section id="uk" lang="uk">
 <h1>Конфіденційність</h1>
-<p class="muted">OVERHUMAN (overhuman.app) · оновлено 23 грудня 2026 р., підрахунок відвідувань сайту</p>
+<p class="muted">OVERHUMAN (overhuman.app) · оновлено 24 грудня 2026 р., лічильник відвідувань прибрано</p>
 
 <h2>Хто відповідає</h2>
 <p>OVERHUMAN веде Shvab Systems — одноосібне підприємство (enkeltpersonforetak), зареєстроване в Норвегії, орг. номер 931 868 535, Flatekvålsvegen 94, 5710 Skulestadmo, Норвегія. Воно вирішує, як використовуються описані тут дані (контролер за GDPR, що діє в Норвегії через Угоду про ЄЕП). З будь-якого питання щодо цієї сторінки пиши на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>.</p>
@@ -222,7 +221,7 @@
   <li>Фото тіла й прогресу лишаються на телефоні. Виняток — лише за твоїм вибором: фото, які ти надсилаєш для оцінки жиру.</li>
   <li>Цикл і відповіді «Як день» лишаються на телефоні й у його файлі резервної копії. В акаунт вони потрапляють лише тоді, коли ти погоджуєшся на окреме питання саме про них; доти, поки копія інших твоїх даних є в акаунті, вони зберігаються лише на цьому телефоні, поза файлом резервної копії теж. Цю згоду можна скасувати в «Налаштування» → «Приватне» — тоді їх одразу буде прибрано з акаунта; пристрій, де вони вже є, зберігає власну копію й більше її не надсилає. До ШІ вони не йдуть ніколи. З «Як день» надсилаються лише середні за тиждень і лише якщо ти береш участь у спільних закономірностях. Як і фото, те, що лишається на телефоні, зберігається окремо для кожного акаунта: той, хто ввійде наступним, твого не бачить.</li>
   <li>Функції ШІ отримують числа, які порахував застосунок, а не твій щоденник. Частина з них — дані про здоровʼя: тижневий підсумок надсилає тренд ваги, середні калорії й білок, а також сон, HRV і пульс спокою. Фото йде до моделі лише тоді, коли ти надсилаєш його саме для цього або ділишся ним з іншими (перевірка безпеки нижче).</li>
-  <li>Жодних рекламних мереж, стеження на інших сайтах чи продажу даних. Ми рахуємо відвідування сайту й швидкість його завантаження, без куків і без профілю людини (<a href="#who-uk">Cloudflare</a>). Якщо в застосунку колись зʼявляться пропозиції від місцевих партнерів і клубів, вони братимуть лише твоє місто й країну.</li>
+  <li>Жодних трекерів, аналітики, рекламних мереж, жодного продажу даних. Якщо в застосунку колись зʼявляться пропозиції від місцевих партнерів і клубів, вони братимуть лише твоє місто й країну.</li>
 </ul>
 
 <h2>Лише на телефоні</h2>
@@ -278,13 +277,12 @@
 <p>Фото для оцінки жиру не зберігаються, не кешуються й не записуються в журнали на нашому сервері; повертаються лише числа оцінки, і вони лишаються разом з іншими даними тіла. Цикл і відповіді «Як день» не надсилаються жодній моделі.</p>
 <p><b>Роль Anthropic.</b> Anthropic — наш обробник: за її <a href="https://www.anthropic.com/legal/commercial-terms">комерційними умовами</a> і <a href="https://www.anthropic.com/legal/data-processing-addendum">додатком про обробку даних</a> вона обробляє надіслане за нашими інструкціями, щоб відповісти на запит, і не має права навчати на цьому свої моделі. Наш договір — з Anthropic Ireland, Limited; обробка відбувається в США, а передачу покривають стандартні договірні положення ЄС у цьому додатку (копію надішлемо на запит). Anthropic видаляє запити й відповіді API за замовчуванням протягом 30 днів і зберігає довше лише там, де цього вимагає закон, або для дотримання своєї політики використання (<a href="https://privacy.claude.com/en/articles/7996866">строки зберігання Anthropic</a>).</p>
 
-<h2 id="who-uk">Інші сервіси, на які ми спираємося</h2>
+<h2>Інші сервіси, на які ми спираємося</h2>
 <ul>
-  <li><b>Cloudflare</b> — хостинг застосунку й бази даних. Його Web Analytics також рахує відвідування: невеликий скрипт на сторінці передає Cloudflare, яку сторінку відкрито, з якого сайту, тип браузера й пристрою, країну, скільки сторінка завантажувалася і який блок чи картинка на ній забарилися. Він нічого не зберігає на телефоні, не ставить куків, не впізнає тебе між відвідуваннями й не читає твоїх записів у застосунку. Це потрібно, щоб бачити, скільки людей відкриває сайт, і робити його швидшим (законний інтерес, ст. 6(1)(f) GDPR). Можна заперечити, написавши нам; блокувальник реклами теж його зупиняє, і застосунок від цього не ламається.</li>
+  <li><b>Cloudflare</b> — хостинг застосунку й бази даних.</li>
   <li><b>Resend</b> доставляє лист із кодом входу, тож отримує твою пошту.</li>
   <li><b>Google</b> — лише якщо ти обираєш «Увійти через Google».</li>
-  <li><b>Apple</b> — лише якщо ти обираєш «Увійти з Apple» у застосунку для iPhone: Apple знає, що ти користуєшся застосунком, і повідомляє нас, якщо ти відʼєднуєш від нього свій акаунт Apple. Коли ти видаляєш акаунт, ми просимо Apple закрити застосунку доступ; якщо Apple не відповідає, зашифрований ключ без жодних відомостей про тебе лишається в нас до 30 днів, щоб попросити ще раз.</li>
-  <li><b>Stripe</b> — лише якщо ти купуєш OVERHUMAN Pro. Купити Pro ще не можна, тож сьогодні Stripe нічого про тебе не отримує. Коли ти оформлюєш замовлення, оплата проходить на сторінці самого Stripe, де він може називатися ще й Link. Ми передаємо Stripe твою пошту, номер акаунта, який не називає тебе, мову, план і час, коли ти просиш почати дію Pro. Отримуємо план, суми й дати, але ніколи номер картки. Stripe приймає оплату як самостійний контролер: для перевірок на шахрайство й своїх юридичних обовʼязків.</li>
+  <li><b>Apple</b> — лише якщо ти обираєш «Увійти з Apple» на сайті чи в застосунку для iPhone: Apple знає, що ти користуєшся OVERHUMAN, і повідомляє нас, якщо ти відʼєднуєш від нього свій акаунт Apple. Коли ти видаляєш акаунт, ми просимо Apple закрити застосунку доступ; якщо Apple не відповідає, зашифрований ключ без жодних відомостей про тебе лишається в нас до 30 днів, щоб попросити ще раз.</li>
   <li><b>Open Food Facts:</b> телефон напряму питає його про відсканований штрихкод чи слова пошуку й про фото продукту, тож він бачить твою мережеву адресу.</li>
   <li><b>USDA FoodData Central:</b> пошук продуктів іде через наш сервер, тож USDA бачить слова пошуку, але не твою адресу.</li>
   <li><b>Hevy:</b> під час імпорту з Hevy за твоїм ключем API Hevy ключ проходить через наш сервер лише для цього запиту й ніде не зберігається. Експорт CSV із Hevy читається на твоєму телефоні. Посилання Hevy ми не відкриваємо.</li>

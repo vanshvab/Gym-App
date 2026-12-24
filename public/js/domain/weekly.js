@@ -284,7 +284,7 @@ function weeklyDecisions(f){
     const easy=f.easy||[];
     const before=plannedDirect(m,w);
     [['setsDown',f.volume.filter(x=>x.v>x.mrv),x=>x.v-x.mrv],
-     ['setsUp',f.volume.filter(x=>x.v<weeklyNeed(x)&&easy.indexOf(x.m)<0),x=>Math.min(weeklyNeed(x)-x.v,2)]].forEach(([kind,list,gap])=>{
+     ['setsUp',f.volume.filter(x=>x.v<weeklyNeed(x)&&easy.indexOf(x.m)<0&&!(typeof musMarked==='function'&&musMarked(x.m))),x=>Math.min(weeklyNeed(x)-x.v,2)]].forEach(([kind,list,gap])=>{
       const want=list.filter(x=>weeklySlotsOf(m,x.m).length).sort((a,b)=>gap(b)-gap(a)||a.m.localeCompare(b.m))
         .map(x=>({m:x.m,n:Math.max(1,gap(x))}));
       if(!want.length)return;

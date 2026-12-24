@@ -47,12 +47,19 @@ Hevy — це скрейпінг (рішення Івана, 20 грудня). �
 ```
 npx wrangler secret put RESEND_API_KEY
 
-# --- вхід з Apple (застосунок з App Store; worker/apple.js) --------------------
-# Без усіх чотирьох кнопки немає, і Google в застосунку для iPhone теж схований.
+# --- вхід з Apple (сайт і застосунок з App Store; worker/apple.js) --------------------
+# Перші три спільні. Без APPLE_WEB_CLIENT_ID кнопки немає на сайті; без APPLE_CLIENT_ID — в застосунку для iPhone, і Google
+# там теж схований. Кнопці на сайті потрібні ще файли Apple «Logo – Sign in with Apple» (з текстом, середній розмір,
+# developer.apple.com/design/resources): public/img/apple/logo-black.svg і logo-white.svg, без змін.
+# На developer.apple.com: App ID з увімкненим Sign in with Apple → Services ID, прив'язаний до нього; домен overhuman.app,
+# Return URL https://overhuman.app/api/auth/apple/callback. Для прихованих адрес: Services → Sign in with Apple for Email
+# Communication → домен overhuman.app і no-reply@overhuman.app. Server-to-Server Notification Endpoint в App ID:
+# https://overhuman.app/api/auth/apple/events
 npx wrangler secret put APPLE_TEAM_ID        # Team ID, 10 знаків
 npx wrangler secret put APPLE_KEY_ID         # Key ID ключа Sign in with Apple
 npx wrangler secret put APPLE_PRIVATE_KEY    # увесь текст файлу .p8
 npx wrangler secret put APPLE_CLIENT_ID      # Bundle ID застосунку
+npx wrangler secret put APPLE_WEB_CLIENT_ID  # Services ID сайту
 # --- акаунт перевіряльника магазинів (worker/review.js) ------------------------
 npx wrangler secret put REVIEW_EMAIL         # окрема адреса, якою ніхто не користується
 npx wrangler secret put REVIEW_CODE          # шість випадкових цифр

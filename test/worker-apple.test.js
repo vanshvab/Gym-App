@@ -12,12 +12,17 @@ async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++; } ca
 function ok(c, m) { if (!c) throw new Error(m || 'not true'); }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m || '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)); }
 
-const { apple, rsa, sec, SECRETS, PEM, CLIENT, ISS } = require('./apple-stand.js');
+const { apple, rsa, sec, SECRETS, WEB_SECRETS, PEM, CLIENT, WEB, ISS } = require('./apple-stand.js');
 
 async function stand(env) { const A = apple(), W = await boot({ net: A.net, env: Object.assign({}, SECRETS, { RESEND_API_KEY: 're_test', MAIL_FROM: 'x@y.no' }, env) }); let n = 0;
   /* What the phone does: a nonce, Apple's sheet, the answer. `x` changes the token's claims, `o` how it is signed or sent. */
   W.signIn = async (sub, x, o) => { o = o || {}; const N = (await W.call('POST', 'auth/apple/nonce', {})).data, code = 'c' + (++n); A.codes[code] = o.codeOf || sub;
     return W.call('POST', 'auth/apple', Object.assign({ id: N.id, token: A.jwt(A.id(sub, N.nonce, x), o), code }, o.body)); };
+  /* The website: away to Apple's page, and its form back as the browser sends it. */
+  W.go = async () => { const r = await W.fetchRaw(new Request('https://overhuman.app/api/auth/apple/start')); return { r, to: r.headers.get('location'), set: r.headers.get('set-cookie') || '', cookie: (r.headers.get('set-cookie') || '').split(';')[0] }; };
+  W.form = async (body, cookie) => { const r = await W.fetchRaw(new Request('https://overhuman.app/api/auth/apple/callback', { method: 'POST', body, headers: Object.assign({ 'content-type': 'application/x-www-form-urlencoded', origin: ISS, 'sec-fetch-site': 'cross-site' }, cookie ? { cookie } : {}) }));
+    const to = r.headers.get('location') || '', c = (to.match(/^https:\/\/overhuman\.app\/\?signin=([0-9a-f]+)$/) || [])[1]; return { status: r.status, to, set: r.headers.get('set-cookie'), body: await r.text(), code: c }; };
+  W.trade = code => W.call('POST', 'auth/exchange', { code });
   W.q = (sql, ...a) => W.DB.db.prepare(sql).all(...a);
   return Object.assign(W, { A }); }
 const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload: W.A.jwt(Object.assign({ iss: ISS, aud: CLIENT, iat: sec(), jti: 'j', events: JSON.stringify({ type, sub, event_time: (o && o.at) || Date.now() }) }, o && o.claims), o) });
@@ -29,12 +34,12 @@ const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload
   await t('no secrets, or one missing: no Apple anywhere, and the app is told so', async () => {
     for (const k of [null, ...Object.keys(SECRETS)]) {
       const W = await stand(k ? { [k]: '' } : { APPLE_TEAM_ID: '', APPLE_KEY_ID: '', APPLE_PRIVATE_KEY: '', APPLE_CLIENT_ID: '' });
-      is((await W.call('GET', 'auth/options')).data, { google: false, apple: false }, k);
+      is((await W.call('GET', 'auth/options')).data, { google: false, apple: false, appleWeb: false }, k);
       for (const p of ['nonce', '', 'events']) { const r = await W.call('POST', 'auth/apple' + (p && '/' + p), { payload: 'x' }); is([r.status, r.data], [503, { error: 'apple.off' }], k + ' ' + p); }
       is(W.q('SELECT * FROM oauth_flow').length, 0);
     }
     const W = await stand({ GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'y' });
-    is((await W.call('GET', 'auth/options')).data, { google: true, apple: true });
+    is((await W.call('GET', 'auth/options')).data, { google: true, apple: true, appleWeb: false });
   });
 
   await t('a new person with a private relay address: an account, a session, the name Apple gave once', async () => {
@@ -115,6 +120,44 @@ const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload
     const W = await stand(), r = (await W.signIn('s12', { email: 's12@example.no' })).data;
     for (const o of [{ key: rsa() }, { claims: { aud: 'com.other' } }, { claims: { iss: 'x' } }, { sig: '' }]) is((await event(W, 'account-deleted', 's12', o)).status, 401);
     is((await W.call('GET', 'me', undefined, r)).status, 200);
+  });
+
+  const BOTH = { APPLE_WEB_CLIENT_ID: WEB };
+  await t('the website: away to Apple with what Apple asks for, back with a one-time code, and one account', async () => {
+    const W = await stand(WEB_SECRETS); is((await W.call('GET', 'auth/options')).data, { google: false, apple: false, appleWeb: true });
+    const g = await W.go(), q = new URL(g.to).searchParams; is(g.r.status, 302); is([q.get('scope'), q.get('state'), /\+/.test(g.to)], ['name email', q.get('nonce'), false]);
+    ok(/; HttpOnly; Secure; SameSite=None$/.test(g.set) && /Path=\/api\/auth\/apple;/.test(g.set), g.set); ok(!g.to.includes(g.cookie.split('=')[1]), 'the browser’s secret went to Apple');
+    const b = await W.form(W.A.page(g.to, 'w1', { email: 'x1@privaterelay.appleid.com' }, { form: { user: JSON.stringify({ name: { firstName: 'Marta', lastName: 'Vik' }, email: 'other@example.no' }) } }), g.cookie);
+    is([b.status, b.body, !!b.code], [303, '', true], b.to); ok(/Max-Age=0/.test(b.set)); is(W.q('SELECT COUNT(*) AS n FROM sessions')[0].n, 0, 'a session before the trade');
+    const r = await W.trade(b.code); is([r.status, r.data.user.name], [200, 'Marta Vik']); is((await W.trade(b.code)).status, 401, 'the code twice');
+    is(W.q('SELECT email FROM users').map(x => x.email), ['x1@privaterelay.appleid.com'], 'the address from the signed token, not from the form');
+  });
+  await t('signing somebody in to a stranger’s account by a form from another page does not work', async () => {
+    const W = await stand(WEB_SECRETS), evil = await W.go(), mine = await W.go(), no = r => is([r.to, r.code], ['https://overhuman.app/?signin_error=apple.token', undefined]);
+    const forged = W.A.page(evil.to, 'evil', { email: 'evil@example.no' });
+    no(await W.form(forged)); no(await W.form(forged, mine.cookie)); no(await W.form(forged, '__Secure-oh_apple=')); no(await W.form(forged, '__Secure-oh_apple=' + new URL(evil.to).searchParams.get('state')));
+    is((await W.form(forged, mine.cookie)).set, null, 'a stranger’s form ended the real sign-in');
+    no(await W.form(W.A.page(mine.to, 'evil', { email: 'evil@example.no', nonce: 'b'.repeat(64) }), mine.cookie));
+    is(W.q('SELECT COUNT(*) AS n FROM users')[0].n, 0); const again = await W.go();
+    const f = W.A.page(again.to, 'w2', { email: 'w2@example.no' }); ok((await W.form(f, again.cookie)).code); no(await W.form(f, again.cookie));
+  });
+  await t('a token for the app opens nothing on the website, nor the other way round; both open one account', async () => {
+    const W = await stand(BOTH), g = await W.go(), mail = { email: 'both@example.no' };
+    is((await W.form(W.A.page(g.to, 'b1', { ...mail, aud: CLIENT }), g.cookie)).to, 'https://overhuman.app/?signin_error=apple.token');
+    is((await W.signIn('b1', { ...mail, aud: WEB })).status, 401);
+    const h = await W.go(), id = h.cookie.split('=')[1], n = new URL(h.to).searchParams.get('nonce'); W.A.codes.k = 'b1';
+    is((await W.call('POST', 'auth/apple', { id, token: W.A.jwt(W.A.id('b1', n, mail)), code: 'k' })).status, 401, 'the website’s sign-in finished in the app’s way');
+    is(W.q('SELECT COUNT(*) AS n FROM users')[0].n, 0);
+    const app = (await W.signIn('b1', mail)).data, k = await W.go(), web = (await W.trade((await W.form(W.A.page(k.to, 'b1', {}), k.cookie)).code)).data;
+    is(web.user && web.user.id, app.user.id);
+    await W.call('POST', 'account/erase/request', {}, app); is((await W.call('POST', 'account/erase', { code: W.A.mail.subject.match(/\d{6}/)[0] }, app)).status, 200);
+    is(W.A.revoked.map(x => x.replace(/.*refresh_token/, '')).sort(), ['', ':web'], 'each access is taken back by its own id'); is(W.q('SELECT * FROM apple_tokens'), []);
+  });
+  await t('Cancel on Apple’s page brings the person back with no complaint; without the Services ID the website has no way in', async () => {
+    const W = await stand(WEB_SECRETS), g = await W.go(), state = new URL(g.to).searchParams.get('state');
+    is((await W.form(new URLSearchParams({ error: 'user_cancelled_authorize', state }).toString(), g.cookie)).to, 'https://overhuman.app/');
+    for (const x of ['', 'a=1', '{}']) is((await W.form(x, g.cookie)).to, 'https://overhuman.app/?signin_error=apple.token');
+    const X = await stand(), r = await X.go(); is([r.r.status, r.to], [503, null]);
   });
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

@@ -2,6 +2,15 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 24 Dec — Supplement reminders reach 35 days ahead (Ivan: «Нагадування треба»)
+
+- The phone sends 35 days (it was 7), and the next day of anything rarer; the server folds equal days into one record
+  (`foldDays`, `onDay` in `worker/push.js`) and refuses, never cuts, a plan over 2000 doses. S283.
+- The reminder switch is kept now (`suppRemindSet`; it wrote into a copy). A change the server has not heard of is owed
+  (`CL().suppOwe`) and sent again at a start, when the network is back, and when the app returns to the screen.
+- Open: a daily item still ends 35 days after the app was last opened; a last notification that says so needs Ivan's
+  yes. A tick still stamps the whole record of an own item, so an older dose can win over an edit made elsewhere.
+
 ## 22 Dec — Fill the rest of the day: planned by meals, inside Add food; imported totals are not foods
 
 - **Shipped:** an imported entry that names no food (`foodNameless`, a day's total) is skipped by `dfillScan`: never

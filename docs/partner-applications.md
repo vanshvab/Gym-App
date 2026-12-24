@@ -4,7 +4,8 @@ Generated texts, one place. For the owner: only they can sign, and keys go into 
 Read on the companies' own pages on 23 December 2026. Not read, because the page was closed to us: the Hammerhead support articles, both COROS articles, Suunto's agreement. Forms behind a login may call a field something else.
 The website to give everywhere is `https://overhuman.app/about`: the home page is only a sign-in form.
 Confirmed by Ivan, 23 Dec: a paid subscription is planned, up to 900 people in the first year.
-The callback and webhook addresses under `/api/links/` do not answer yet: the server side of Wahoo, Polar and Hammerhead is not built.
+Order of applying (Ivan, 24 Dec): Garmin and Wahoo first, because people there decide; Polar and Hammerhead are self-service; a letter to MyWhoosh; Zwift in March 2027; Withings later.
+The server side of Wahoo, Polar and Hammerhead is built and off until its keys are set (`docs/links.md`). It ran only against a stand-in so far.
 Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/team/specs/devices.md`.
 
 | Company | When | What it gives |
@@ -12,13 +13,13 @@ Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/t
 | Garmin | Apply now | Тренування, сон, HRV і стрес із годинника приходять самі. Планові тренування йдуть на годинник, якщо Garmin дасть і Training API. |
 | Wahoo | Apply now | Заїзди з ELEMNT і заплановані тренування на нього. Розглядають люди, строк не названо. |
 | Suunto | Apply now | Тренування, сон і відновлення з годинника; планові тренування через SuuntoPlus Guides. Обіцяють відповідь за два тижні. |
-| Polar | Self-service, when the code goes live | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
-| Hammerhead Karoo | Self-service, when the code goes live | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead. |
+| Polar | Self-service, now | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
+| Hammerhead Karoo | Self-service, now | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
 | COROS | Later | Просять компанію з уже наявними користувачами. Подавати, коли буде що показати. |
 | Zwift | Later | Заявки закриті до весни 2027. Нагадаю у березні. Доти працює файл .ZWO. |
 | WHOOP | Later | Відновлення, сон, тренування. Потрібна членська підписка WHOOP; без схвалення лише 10 людей. |
 | Oura | Later | Сон, HRV, відновлення. Без схвалення лише 10 людей; ШІ дозволено тільки через їхній сервіс. |
-| Withings | Later | Вага з розумних вагів. Правила забороняють ШІ й показ тренеру без окремої згоди, для нових є платні плани. |
+| Withings | Later | Вага з розумних вагів. З 13 жовтня 2026 передача даних стороннім застосункам потребує платного Withings+, з винятками, зокрема для давніх акаунтів. Умов для партнерів ми не читали: вони за входом. |
 | Google Health (Fitbit) | Later | Сон, пульс, тренування з Fitbit і Pixel Watch. Для понад 100 людей щороку потрібен аудит на 500–4500 доларів. |
 | MyWhoosh | Later | Відкритої програми немає, є лише домовленість напряму. Доти працює файл .ZWO. |
 | ROUVY | Later | Відкритої програми немає, є лише домовленість напряму. Доти працює файл .ZWO. |
@@ -57,15 +58,15 @@ Apply now · https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAcc
 
 **Training API, if asked**
 
-> People can send a planned workout to Garmin Connect so that it runs on the watch: strength workouts with exercises, sets, target reps, weight and rest. Structured rides and runs with steps and power, pace or heart rate targets are planned next. A workout is sent only when the person chooses it and has allowed the transfer. A changed plan replaces what was sent, and a deleted one is removed.
+> People can send a planned workout to Garmin Connect so that it runs on the watch: strength workouts with exercises, sets, target reps, weight and rest, and structured rides and runs with steps and power, pace or heart rate targets. A workout is sent only when the person chooses it and has allowed the transfer. A changed plan replaces what was sent, and a deleted one is removed.
 
 **Business model**
 
-> A consumer app sold directly to the people who use it; it is free today and a paid subscription is planned. Connecting Garmin will not carry a charge of its own. No advertising and no data sales.
+> A consumer app sold directly to the people who use it; it is free today, and from January 2027 a paid plan with more features is offered beside the free one. Connecting Garmin will not carry a charge of its own. No advertising and no data sales.
 
 **Vendors, including analytics and AI providers**
 
-> Cloudflare: hosting and database. Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Garmin data is not sent to them. No analytics, no advertising networks.
+> Cloudflare: hosting, the database, and counting visits to the site without cookies (never what a person records). Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Garmin data is not sent to them. No advertising networks.
 
 **APIs**
 
@@ -130,7 +131,7 @@ Apply now · https://developers.wahooligan.com
 
 **Vendors, if asked**
 
-> Cloudflare: hosting and database. Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Wahoo data is not sent to them. No analytics, no advertising networks.
+> Cloudflare: hosting, the database, and counting visits to the site without cookies (never what a person records). Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Wahoo data is not sent to them. No advertising networks.
 
 
 ## Suunto
@@ -155,7 +156,7 @@ Apply now · https://www.suunto.com/welcomepartners
 
 **Vendors, if asked**
 
-> Cloudflare: hosting and database. Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Suunto data is not sent to them. No analytics, no advertising networks.
+> Cloudflare: hosting, the database, and counting visits to the site without cookies (never what a person records). Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Suunto data is not sent to them. No advertising networks.
 
 **Questions to send with it**
 
@@ -165,7 +166,7 @@ Apply now · https://www.suunto.com/welcomepartners
 
 ## Polar
 
-Self-service, when the code goes live · https://admin.polaraccesslink.com
+Self-service, now · https://admin.polaraccesslink.com
 
 **Application description**
 
@@ -182,7 +183,7 @@ Self-service, when the code goes live · https://admin.polaraccesslink.com
 
 ## Hammerhead Karoo
 
-Self-service, when the code goes live · https://dashboard.hammerhead.io
+Self-service, now · https://dashboard.hammerhead.io
 
 **App description**
 

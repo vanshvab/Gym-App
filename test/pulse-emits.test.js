@@ -26,11 +26,12 @@ function boot(answers,signed){
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem(){}},
     navigator:{userAgent:'x'},atob:s=>Buffer.from(s,'base64').toString('binary')};
   vm.createContext(ctx);
-  const src=['public/js/core/dates.js','public/js/core/store.js','public/js/data/pulse.js']
+  const src=['public/js/core/dates.js','public/js/core/store.js','public/js/core/last-seen.js','public/js/data/pulse.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+`
 ;globalThis.__x={pulse,onData,get PULSE(){return PULSE}};
 function signedIn(){return ${signed!==false}}
+function CL(){return{}}
 async function api(route){globalThis.__asked.push(route);const a=globalThis.__ans.shift();if(a&&a.__offline)throw new Error('offline');return a}`,ctx);
   ctx.__asked=asked;ctx.__ans=answers.slice();
   return{X:ctx.__x,asked};

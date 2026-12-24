@@ -1895,13 +1895,13 @@ t('a missing machine is replaced; a hurt region is emptied, not disguised',()=>{
   const sub=B.fixDay([{exId:id('Barbell Curl')}]).slots[0].exId;
   ok(sub!==id('Barbell Curl')&&B.exById(sub).pri.join()==='biceps','replaced with other biceps work: '+n(sub));
 });
-t('a day is never left empty, and nothing is changed silently',()=>{
+/* Changed by Ivan's order of 24 Dec 2026: where nothing fits the place stays empty, even a whole day. */
+t('a day with nothing left for a sore place is empty and says so, and nothing is changed silently',()=>{
   const {api:B}=boot();
   B.injuriesEdit().push({area:'shoulder'});
   const r=B.fixDay([{exId:id('Lateral Raise')},{exId:id('Overhead Press')}]);
-  /* A day with nothing in it looks like a bug rather than a decision. */
-  is(r.slots.length,1,'one is kept');
-  ok(r.notes.some(x=>x.kept),'and it is marked as kept rather than as removed');
+  is(r.slots.length,0,'no shoulder movement is kept');
+  is(r.notes.filter(x=>x.drop).length,2,'and both are reported');
   /* Nothing moves without a note against it. */
   const {api:C}=boot();
   C.gymEdit().no.push(id('Leg Press'));

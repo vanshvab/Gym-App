@@ -118,6 +118,7 @@
   "ai_weekly.lang",
   "ai_weekly.user_id",
   "ai_weekly.week",
+  "apple_tokens.client",
   "apple_tokens.created_at",
   "apple_tokens.id",
   "apple_tokens.refresh",
