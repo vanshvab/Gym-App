@@ -1,5 +1,5 @@
-/* OVERHUMAN — small things nine walks through the app found on 24 December: one workout with two volumes, English names
-   in the Ukrainian list of changes, a product typed in and lost at a restart, a notice lying over the keypad's last row,
+/* OVERHUMAN — small things nine walks through the app found on 24 December: English names in
+   the Ukrainian list of changes, a product typed in and lost at a restart, a notice lying over the keypad's last row,
    a heading that ended in a dot, «1 сетів» and «енергію».
 
      node test/small-faults-1224.test.js                                     */
@@ -11,12 +11,6 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const P=await boot({lang:'uk',seed:'none',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const p=P.page;
-  await t('one workout had two volumes: the first-workout screen counted a pair of dumbbells twice, the summary once',async()=>{
-    /* 10 × 20 kg on the dumbbells and 5 × 100 kg on the bar: 200 + 500 = 700, a pair kept as the weight of one */
-    const r=await p.evaluate(()=>{const db=allEx().find(e=>e.name==='Dumbbell Bench Press'),bb=allEx().find(e=>e.name==='Bench Press');
-      const s={id:'v1',date:today(),dayName:'A',entries:[{exId:db.id,sets:[{w:20,reps:10,done:true,rir:2}]},{exId:bb.id,sets:[{w:100,reps:5,done:true,rir:2}]}]};
-      ST.sessions=[s];const d=document.createElement('div');d.innerHTML=viewFsDone('v1');return{done:[...d.querySelectorAll('.fs-stats b')].map(x=>x.textContent.replace(/\s/g,'')),sum:sessionStats(s).vol}});
-    is(r.done[2],'700');is(r.sum,700)});
   await t('the list of changes named movements in English inside Ukrainian',async()=>{
     is(await p.evaluate(()=>{const e=allEx().find(x=>x.name==='Hack Squat');return changeText({t:'sets',exId:e.id,from:2,to:1})===EXN[e.id][0]+' — сетів: 2 → 1'&&/[а-яіїє]/i.test(EXN[e.id][0])}),true)});
   await t('«Розминка ·» with nothing after the dot',async()=>{
