@@ -10,11 +10,13 @@ Where each one stands (24 Dec 2026):
 
 | Company | State |
 |---|---|
-| Garmin | **Applied 24 Dec** for Starter: Activity, Health, Training and Courses. Waiting for an answer |
-| Wahoo | **Letter sent 24 Dec** with the three questions; the application follows their answer |
-| MyWhoosh | **Letter sent 24 Dec** |
-| Intervals.icu | **Applied**, status Pending. New API terms from 31 December: read them again then |
-| Suunto | Next |
+| Garmin | **Applied 24 Dec** for Starter: Activity, Health, Training and Courses. No answer yet |
+| Wahoo | **Letter sent 24 Dec** with the three questions, no answer yet. The application itself is not filed |
+| MyWhoosh | **Letter sent 24 Dec**, no answer yet |
+| Intervals.icu | **Applied 24 Dec, looks approved** (the Pending mark is gone). New API terms from 31 December: read them again then |
+| Suunto | Not filed, the text is ready |
+| Apple Developer | **Approved 24 Dec**, Individual. The app is not created there yet |
+| Google Play | Organisation account made, site confirmed. Before publishing: the identity document, trader status, then the phone |
 | Polar, Hammerhead Karoo | Not switched on for people yet. Their terms were read on 24 Dec; the open questions are in `docs/legal/connection-terms.md` |
 | Zwift | March 2027: applications are closed until then |
 The server side of Wahoo, Polar and Hammerhead is built and off until its keys are set (`docs/links.md`). It ran only against a stand-in so far.
@@ -27,7 +29,7 @@ Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/t
 | Suunto | Next | Тренування, сон і відновлення з годинника; планові тренування через SuuntoPlus Guides. Обіцяють відповідь за два тижні. |
 | Polar | After the questions in `docs/legal/connection-terms.md` | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
 | Hammerhead Karoo | After the questions in `docs/legal/connection-terms.md` | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
-| Intervals.icu | Applied, Pending | Лише запис запланованих тренувань у календар Intervals.icu; звідти вони йдуть далі в сервіси, які людина підключила там. Тренувань і даних Garmin звідти не беремо. Зараз безкоштовно. |
+| Intervals.icu | Applied, looks approved | Лише запис запланованих тренувань у календар Intervals.icu; звідти вони йдуть далі в сервіси, які людина підключила там. Тренувань і даних Garmin звідти не беремо. Зараз безкоштовно. |
 | COROS | Later | Просять компанію з уже наявними користувачами. Подавати, коли буде що показати. |
 | Zwift | Later | Заявки закриті до весни 2027. Нагадаю у березні. Доти працює файл .ZWO. |
 | WHOOP | Платне, відкладено | Відновлення, сон, тренування. Потрібна платна членська підписка WHOOP; без схвалення лише 10 людей. |
@@ -238,7 +240,7 @@ Not before its open questions are answered (`docs/legal/connection-terms.md`) ·
 
 ## Intervals.icu
 
-Applied, status Pending (24 December) · https://intervals.icu/oauth/apply
+Applied 24 December, looks approved · https://intervals.icu/oauth/apply
 
 What we use: **writing planned workouts into the person's calendar**, and nothing else. Read 24 December:
 
