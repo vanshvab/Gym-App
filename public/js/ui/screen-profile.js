@@ -271,7 +271,7 @@ function notifSetRest(v){notifFlip('rest',v)}
 function notifSetMsg(v){notifFlip('msg',v)}
 function notifSetFriends(v){notifFlip('friends',v)}
 function notifSetInvite(v){notifFlip('invite',v)}
-function notifSetSupp(v){suppState().remind=v==='1';save();suppSync();notifSheet()}
+function notifSetSupp(v){suppRemindSet(v==='1');save();suppSync();notifSheet()}
 function notifSetMeasure(v){ST.settings.msRemind=v==='1';save();remindSync();notifSheet()}
 function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();render()}
 function notifQuietStep(k,d){const q=notifPrefs().quiet;q[k]=((q[k]+d)%24+24)%24;save();notifSync();render()}

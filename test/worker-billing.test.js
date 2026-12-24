@@ -644,18 +644,19 @@ async function stand(env, o) {
     const f = await all(false); is(f, await all(true)); ok(!f.some(x => x[1] === 402 || x[1] === 404), JSON.stringify(f));
   });
   /* ---------- the split before the payments (Ivan, 23 Dec: «воно вже є, і оплат просто немає. Уже розподілення повинно бути») ----------
-     The settings are the ones in wrangler.toml, both environments, with no Stripe secret: what the first day looks like. */
+     The settings are the ones in wrangler.toml, both environments, with no Stripe secret, and a launch date set: what the
+     first day looks like. No date is shipped now (Ivan, 24 Dec): test/pro-hidden.test.js holds that. */
   const TOML = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8');
   const shipped = k => { const v = [...TOML.matchAll(new RegExp('^' + k + ' = "([^"]*)"', 'gm'))].map(m => m[1]); is([v.length, new Set(v).size], [2, 1], k + ' differs between the environments'); return v[0] };
-  const DAY1 = () => Object.fromEntries(['PRO_LAUNCH', 'PRO_SPLIT', 'PRO_LATER', 'STRIPE_PRICE_MONTH'].map(k => [k, shipped(k)]));
+  const DAY1 = () => Object.fromEntries(['PRO_SPLIT', 'PRO_LATER', 'STRIPE_PRICE_MONTH'].map(k => [k, shipped(k)]).concat([['PRO_LAUNCH', '2027-01-01']]));
   const bare = async over => stand(Object.assign({ STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' }, DAY1(), over));
-  await t('as shipped, with no payments: an account from before has Pro for 3 months from the start, a new one for 14 days, then the free plan', async () => {
+  await t('as set but for the date, with no payments: an account from before has Pro for 3 months from the start, a new one for 14 days, then the free plan', async () => {
     const W = await bare(), at = Z(DAY1().PRO_LAUNCH + 'T00:00:00Z'), a = W.user('anna'), b = W.user('ben'); W.born(a, at - DAY); W.born(b, at + DAY);
     is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2027-01-01', '0']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-04-01T00:00:00Z')]);
     e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-16T00:00:00Z')]);
     e = await ent(W, b, Z('2027-01-16T00:00:00Z')); is([e.pro, e.features], [false, { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: null }]);
   });
-  await t('as shipped, in the hours before the start (31 Dec, 18:00 UTC): everything is open to everyone, nothing is sold or refused, and an account made then still gets the 3 months', async () => {
+  await t('as set but for the date, in the hours before the start (31 Dec, 18:00 UTC): everything is open to everyone, nothing is sold or refused, and an account made then still gets the 3 months', async () => {
     const real = Date.now, now = Z('2026-12-31T18:00:00Z'); Date.now = () => now;
     try {
       const W = await bare(), a = W.user('anna'), b = W.user('ben'); W.born(a, now - 100 * DAY); W.born(b, now);
@@ -676,7 +677,7 @@ async function stand(env, o) {
     is([W.rows('SELECT * FROM billing_subs').length, W.log.mail.length], [0, 0]);
     is(B.enforced(W.env), true); is(await B.planRefuses(W.env, a, 'import'), false, 'importing'); is(await B.planRefuses(W.env, a, 'photo_mod'), false, 'moderation');
   });
-  await t('as shipped: when the free days are over and Pro still cannot be bought, the account keeps the AI, and nothing is limited on its page', async () => {
+  await t('as set but for the date: when the free days are over and Pro still cannot be bought, the account keeps the AI, and nothing is limited on its page', async () => {
     const W = await bare({ PRO_LAUNCH: LONG_AGO }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY);
     const m = await W.me(a); is([m.pro, m.enforced, m.canBuy, m.shop], [false, false, false, false]); is(await B.planRefuses(W.env, a, 'explain'), false);
     is((await W.call('POST', 'ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }, a)).data.reason === 'plan', false);

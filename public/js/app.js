@@ -198,6 +198,9 @@ let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
+  /* Pro is hidden while the server names no launch date (core/pro.js): a way to its screens, also one kept from an
+     earlier visit, opens the first tab. */
+  if(!proShown()&&NAV.some(x=>x.screen==='pro'||x.screen==='proorder')){TAB=TABS[0].id;NAV=[]}
   applyTheme();          // the theme may have arrived with the account's state (data/sync.js draws, never paints)
   /* A row left hanging open would survive a redraw with no way to close it:
      the element it was is gone. See ui/swipe-row.js. */

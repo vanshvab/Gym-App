@@ -70,6 +70,7 @@ function proTesterCard(){
 }
 function proMoreRow(){
   proNeed();
+  if(!proShown())return'';
   return uiBlocks([uiStack(uiList([uiRow({pic:PRO_PLATE,raw:true,label:esc(t('pro.row')),sub:esc(proRowSub()),onclick:'proOpen()',chev:true,attr:'id="p_plan"'})]))]);
 }
 /* Drawn with no answer yet, the plan is asked for, whichever way the person came: also back from the sign-in screen
@@ -325,14 +326,19 @@ async function proWithdraw(btn){
 
 /* ---------- back from the payment page ---------- */
 /* ?pro=done (paid, says the address) or any other ?pro= (left, or the customer's page). The address is only a reason
-   to ask: "Payment received" is said once the server answers that this account pays. */
+   to ask: "Payment received" is said once the server answers that this account pays, and with Pro hidden
+   (proShown, core/pro.js) the link opens the first tab and stays there. */
 function proReturn(){
   const m=/[?&]pro=([a-z]+)/.exec(location.search||''); if(!m)return;
   history.replaceState(null,'',location.pathname+location.hash);
-  TAB='me';NAV=[{screen:'pro',params:{}}];
-  PROUI={ok:false,need:false,back:m[1]==='done'?'checking':'',run:PROUI.run+1,why:''};
-  render();
-  if(PROUI.back)proCheck();else proAsk();
+  TAB=TABS[0].id;NAV=[];render();
+  proLoad().then(function(){
+    if(!proShown())return;
+    TAB='me';NAV=[{screen:'pro',params:{}}];
+    PROUI={ok:false,need:false,back:m[1]==='done'?'checking':'',run:PROUI.run+1,why:''};
+    render();
+    if(PROUI.back)proCheck();else proAsk();
+  });
 }
 async function proCheck(){
   const run=++PROUI.run;

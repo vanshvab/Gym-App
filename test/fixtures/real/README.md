@@ -67,6 +67,13 @@ sugars, fibre, saturated fat, sodium; USDA's Atwater factors for the row; its fi
 portions. `test/food-base.test.js` holds every base row to it, and `test/food-add.test.js`
 reads the factors from it.
 
+`food-tables.txt` — the published rows behind `data/foods-more.js`, one per food, copied on 23 Dec 2026
+from the publishers' own files: Matvaretabellen 2026, USDA FNDDS 2021-2023, BLS 4.0, Ciqual 2025 and the
+Swiss Food Composition Database 7.1. Each table's file name and SHA-256, its own column headings and its own
+way of writing figures are in the file; licences in `LICENSES.md`. No person in it. `test/foods-more.test.js`
+compares every figure of the list with it. `test/fixtures/food-queries.txt` — 221 food searches in three
+languages, written before the list was looked at.
+
 `period-calendar-deidentified.pc` — a real Period Calendar (iPhone) backup, shared with
 the owner's consent on 13 Dec 2026, for the cycle-tracking import reader
 (`docs/team/specs/cycle-tracking.md`, 4.2; doc with checks: `docs/team/specs/period-calendar-fixture.md`).

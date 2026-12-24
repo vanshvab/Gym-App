@@ -267,8 +267,6 @@ function claims(doc) {
     'api.anthropic.com': 'Anthropic', 'api.resend.com': 'Resend',
     'accounts.google.com': 'Google', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
-    /* visits and load times, added to the page by the hosting itself (Ivan, 23 Dec) */
-    'static.cloudflareinsights.com': 'Cloudflare',
     '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
     /* the technique video, only after a tap on an exercise card (ui/exercise-video.js) */
     'www.youtube-nocookie.com': 'YouTube', 'i.ytimg.com': 'YouTube',
@@ -291,7 +289,13 @@ function claims(doc) {
     const unknown = [...hosts].filter(h => !PROVIDER[h] && !NOT_THIRD[h]);
     is(unknown, [], 'hosts the code reaches that nobody has accounted for:');
     const missing = [];
-    [...hosts].filter(h => PROVIDER[h]).forEach(h => ['en', 'uk'].forEach(l => {
+    /* Stripe: with no launch date nothing can be ordered, so nobody's data goes there and the page does not name it
+       (Ivan, 24 Dec); with a date its line must be back (docs/team/specs/pro-hidden.md has it word for word). */
+    const dates = [...rd('wrangler.toml').matchAll(/^PRO_LAUNCH = "([^"]*)"/gm)].map(m => m[1]);
+    ok(dates.length === 2, 'PRO_LAUNCH is not in both blocks of wrangler.toml');
+    const sold = dates.some(Boolean);
+    if (!sold) is(Object.keys(SECT).filter(k => /Stripe|\bPro\b/.test(SECT[k])), [], 'a page names Pro or Stripe while Pro is hidden:');
+    [...hosts].filter(h => PROVIDER[h] && (sold || PROVIDER[h] !== 'Stripe')).forEach(h => ['en', 'uk'].forEach(l => {
       if (SECT['privacy.' + l].indexOf(PROVIDER[h]) < 0) missing.push(PROVIDER[h] + ' (' + l + ')');
     }));
     is([...new Set(missing)], [], 'not named on the privacy page:');
