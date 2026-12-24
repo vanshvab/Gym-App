@@ -717,6 +717,34 @@ function uiExBtn(o){
     exPic(e,o.size||34,{place:o.place})+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
+/* The bar stands still while the page moves (Ivan, 24 Dec, a recording: the button of a workout shook by up to 2 px in
+   every frame of a scroll, the tab bar under it did not: «Нічого не повинно стрибати чи дрижати»). A sticky bar belongs to
+   the page, so an iPhone works its place out anew on every frame; a fixed one belongs to the screen, like the tab bar.
+   So from the touch that may start a scroll the bar is fixed exactly where it stands, and the page keeps its room.
+   It is sticky again whenever the page itself is moved by a transform (a slide between screens, a sheet pushing the page
+   back), which would carry a fixed bar away, and while the keyboard or the number pad holds it. */
+let BARDOCK=null;
+function barUndock(){
+  const d=BARDOCK;BARDOCK=null;if(!d)return;
+  d.bar.classList.remove('dock');d.bar.style.left=d.bar.style.width='';d.box.style.paddingBottom=d.pb;
+}
+function barDock(){
+  const root=document.documentElement, v=document.getElementById('view');
+  const busy=!v||document.body.classList.contains('sheet-open')||root.classList.contains('kb')||root.classList.contains('pad')||getComputedStyle(v).transform!=='none';
+  const d=BARDOCK, bar=busy?null:v.querySelector('.k-bar');
+  if(d&&d.bar===bar&&d.h===bar.offsetHeight&&d.w===window.innerWidth)return;
+  barUndock();
+  if(!bar||getComputedStyle(bar).position!=='sticky'||root.scrollHeight<=window.innerHeight+1)return;
+  const box=bar.parentNode, r=bar.getBoundingClientRect(), was=box.offsetHeight, pb=parseFloat(getComputedStyle(box).paddingBottom)||0;
+  BARDOCK={bar:bar,box:box,pb:box.style.paddingBottom,h:bar.offsetHeight,w:window.innerWidth};
+  bar.style.left=r.left+'px';bar.style.width=r.width+'px';bar.classList.add('dock');
+  const lost=was-box.offsetHeight;if(lost>0)box.style.paddingBottom=(pb+lost)+'px';
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('touchstart',function(e){if(!(e.target&&e.target.closest&&e.target.closest('#scrim')))barDock()},{passive:true,capture:true});
+  document.addEventListener('focusin',function(e){if(BARDOCK&&e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))barUndock()});
+  if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){if(BARDOCK&&BARDOCK.w!==window.innerWidth)barUndock()});
+}
 
 /* ---------- the app's own number pad ----------
    Ivan, 7 Dec (MacroFactor's portion screen): the system keyboard brings the
