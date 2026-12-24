@@ -17,6 +17,8 @@ const TYPE={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',
 const SIZES=[[390,844],[820,1180],[1280,720],[1440,900],[1920,1080],[2560,1440]];
 let pass=0,fail=0;
 const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n     '+e.message)}};
+/* three pages at a time: a busy machine opens eighteen too slowly */
+const few=async(list,f)=>{const out=[],q=[...list.entries()];await Promise.all([1,2,3].map(async()=>{while(q.length){const [i,x]=q.shift();out[i]=await f(x)}}));return out.flat()};
 const none=a=>{if(a.length)throw new Error(a.slice(0,8).join(' | '))};
 const files=[];(function walk(d){for(const f of fs.readdirSync(path.join(PUB,d))){const p=d+'/'+f;if(fs.statSync(path.join(PUB,p)).isDirectory())walk(p);else files.push(p)}})('site');
 const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntries(LANGS.map(l=>[l,rd(DIR[l]+'/index.html')])),html=Object.values(HTML).join('');
@@ -147,14 +149,14 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
   /* Ivan, 24 Dec, of the bare «УКР» beside Start: «Нормальну кнопку зроби» */
   await t('the language is a button beside Start, as tall as it, that opens a list of three and leads to the same section',async()=>{
     const CODE={en:'EN',nb:'NO',uk:'УКР'};
-    none((await Promise.all(LANGS.flatMap(l=>[[320,568],[390,844],[844,390],[820,1180],[1024,768],[1440,900]].map(async([w,h])=>{const {p,c,bad}=await open(w,h,l),at=l+' '+w+': ',out=[];
+    none(await few(LANGS.flatMap(l=>[[320,568],[390,844],[844,390],[820,1180],[1024,768],[1440,900]].map(z=>[l,...z])),async([l,w,h])=>{const {p,c,bad}=await open(w,h,l),at=l+' '+w+': ',out=[];
       const r=await p.evaluate(()=>{const v=q=>[...document.querySelectorAll(q)].filter(e=>e.checkVisibility()),R=e=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height}},d=v('.lgm')[0],s=d.querySelector('summary');
         const o={n:v('.lgm').length,code:s.textContent.trim(),b:R(s),go:R(d.nextElementSibling),wm:R(v('.wm')[0]),shut:s.getAttribute('aria-expanded'),bg:getComputedStyle(s).backgroundColor};s.click();return new Promise(k=>setTimeout(()=>{o.open=s.getAttribute('aria-expanded');o.L=R(d.querySelector('.lgl'));
           o.a=v('.lgl a').map(e=>[e.textContent,e.lang,e.getAttribute('aria-current'),R(e).h]);o.over=document.documentElement.scrollWidth-innerWidth;k(o)},250))});
       if(r.n!==1||r.code!==CODE[l])out.push('the button says '+r.code);if(r.b.w<44||r.b.h<44||Math.abs(r.b.h-r.go.h)>.5||r.b.t!==r.go.t)out.push('size '+JSON.stringify(r.b));
       if(r.go.l-r.b.r<8||r.b.l-r.wm.r<8||r.go.r>w)out.push('crowded: '+(r.go.l-r.b.r)+', '+(r.b.l-r.wm.r));if(/, 0\)$/.test(r.bg))out.push('no surface of its own');if(r.shut!=='false'||r.open!=='true')out.push('aria-expanded '+r.shut+' '+r.open);
       if(r.a.map(x=>x[0]).join()!=='English,Українська,Norsk'||r.a.some(x=>x[3]<44||(x[2]==='page')!==(x[1]===l)))out.push('list '+JSON.stringify(r.a));if(r.L.l<0||r.L.r>w||r.L.b>h||r.over>0)out.push('the list leaves the screen');
-      await c.close();return out.concat(bad).map(x=>at+x)})))).flat());
+      await c.close();return out.concat(bad).map(x=>at+x)}));
     const {p,c}=await open(1440,900,'en'),isOpen=()=>p.evaluate(()=>document.querySelector('.nin .lgm').open),focus=()=>p.evaluate(()=>document.activeElement.tagName),b1=p.locator('.nin .lgm summary');
     await b1.focus();await p.keyboard.press('Enter');if(!await isOpen())throw new Error('Enter does not open it');await p.keyboard.press('Tab');if(await focus()!=='A')throw new Error('Tab does not enter the list');
     await p.keyboard.press('Escape');if(await isOpen()||await focus()!=='SUMMARY')throw new Error('Escape: open '+await isOpen()+', focus '+await focus());
@@ -178,9 +180,9 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
       await p.evaluate(()=>{scrollTo(0,0);document.querySelector('#sport').scrollLeft=0});await p.waitForTimeout(100);a=await st();
       await swipe(...a.r[0],a.r[2][0]-a.r[0][0],0);b=await st();if(b.i!==2||b.say!==say[2]||b.off>2||!b.seen||b.y||b.px)throw new Error(l+': the pill pulled to the third tab '+JSON.stringify(b));
       await c.close()}
-    none((await Promise.all(LANGS.flatMap(l=>[[320,568],[390,844],[430,932],[820,1180],[1024,768],[1440,900]].map(async([w,h])=>{/* read as if the strip stood at its start (the first screen moves by itself), once the page has done measuring with its own font */
+    none(await few(LANGS.flatMap(l=>[[320,568],[390,844],[430,932],[820,1180],[1024,768],[1440,900]].map(z=>[l,...z])),async([l,w,h])=>{/* read as if the strip stood at its start (the first screen moves by itself), once the page has done measuring with its own font */
       const {p,c}=await open(w,h,l),read=()=>p.evaluate(()=>[...document.querySelectorAll('.seg')].filter(e=>e.clientWidth).map(e=>{const B=[...e.querySelectorAll('button')],W=e.getBoundingClientRect(),q=B.map(b=>{const r=b.getBoundingClientRect();return{left:r.left+e.scrollLeft,right:r.right+e.scrollLeft,width:r.width,height:r.height}}),slides=e.scrollWidth-e.clientWidth>2;
-      const cut=q.find(b=>b.right>W.right+1),f=cut&&(W.right-cut.left)/cut.width;return[e.id,q.some(b=>b.height<48||b.width<48)?'a tab under 48':'',slides&&innerWidth>=700?'slides on a computer':'',slides&&(Math.abs(W.left)>1||Math.abs(W.right-innerWidth)>1)?'does not reach the edges':'',slides&&!(f>.2&&f<.8)?'the next tab is not cut in sight: '+f:''].filter(Boolean)}).filter(x=>x.length>1).map(x=>x.join(' ')));let r=await read();for(let i=0;i<10&&r.length;i++){await p.waitForTimeout(300);r=await read()}await c.close();return r.map(x=>l+' '+w+' '+x)})))).flat());
+      const cut=q.find(b=>b.right>W.right+1),f=cut&&(W.right-cut.left)/cut.width;return[e.id,q.some(b=>b.height<48||b.width<48)?'a tab under 48':'',slides&&innerWidth>=700?'slides on a computer':'',slides&&(Math.abs(W.left)>1||Math.abs(W.right-innerWidth)>1)?'does not reach the edges':'',slides&&!(f>.2&&f<.8)?'the next tab is not cut in sight: '+f:''].filter(Boolean)}).filter(x=>x.length>1).map(x=>x.join(' ')));let r=await read();for(let i=0;i<10&&r.length;i++){await p.waitForTimeout(300);r=await read()}await c.close();return r.map(x=>l+' '+w+' '+x)}));
   });
   await t('a font that arrives late does not leave the switch measured in another one',async()=>{
     const c=await b.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true}),p=await c.newPage();let go;const gate=new Promise(k=>go=k);
