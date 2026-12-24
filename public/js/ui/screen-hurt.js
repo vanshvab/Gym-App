@@ -5,13 +5,13 @@
 function viewHurt(p){
   const d=ST.draft, ei=p&&p.ei, en=d&&d.entries&&d.entries[ei];
   if(!en)return viewSwap({});
-  const n=en.sets.filter(s=>s.done&&!s.warm).length, area=tr(INJURY_AREAS[swapArea(en.exId)].n);
+  const n=en.sets.filter(s=>s.done&&!s.warm).length, at=swapArea(en.exId), area=tr(INJURY_AREAS[at].n);
   const row=(ic,l,s,fn)=>uiRow({pic:icon(ic,20),label:esc(l),sub:s?esc(s):'',raw:true,chev:true,cls:'wk-wrap',onclick:fn});
   return uiScreen({title:t('avoid.title'),body:uiStack(
     uiList([uiRow({pic:exPic(exById(en.exId),40,{place:'swap'}),label:esc(exTitle(en.exId)),sub:n?esc(t('avoid.done',{n:n})):'',raw:true,cls:'wk-wrap'})]),
     uiList([row('pause',t('avoid.stop'),t('avoid.stopSub'),'hurtStop('+ei+')'),row('repeat',t('avoid.swap'),t('avoid.swapSub'),'hurtSwap('+ei+')')]),
-    uiList([row('person',t('avoid.where',{area:area}),t('avoid.whereSub'),'hurtPlace('+ei+')')]),
-    '<p class="k-sub">'+esc(t('avoid.note'))+'</p>')});
+    uiList([row('person',t('avoid.where',{area:area}),t('avoid.whereSub',{m:injMus(at)}),'hurtPlace('+ei+')')]),
+    '<p class="tiny muted">'+esc(t('avoid.note'))+'</p>')});
 }
 function hurtMark(ei){
   const d=ST.draft, en=d&&d.entries[ei]; if(!en)return null;
@@ -61,7 +61,7 @@ function backInfo(){sheet('<h3>'+esc(t('avoid.backInfo'))+'</h3><p>'+esc(t('avoi
    Made before a mark could name one movement. Asked once, in the workout and in Profile; both answers are kept. */
 function injWideHtml(i,from){
   const x=injuries()[i];
-  return'<div class="card flat pain-wide"><p class="sm">'+esc(t('avoid.wide',{ex:x.off.map(exTitle).join(', ')}))+'</p><div class="row">'+
+  return'<div class="card flat pain-wide"><p class="sm">'+esc(t('avoid.wide',{ex:x.off.map(exTitle).join(', '),m:injMus(x.area)}))+'</p><div class="row">'+
     '<button class="btn grow" onclick="injWideDo('+i+',1,\''+from+'\')">'+esc(t('avoid.wideOne'))+'</button>'+
     '<button class="btn grow" onclick="injWideDo('+i+',0,\''+from+'\')">'+esc(t('avoid.wideAll'))+'</button></div></div>';
 }
