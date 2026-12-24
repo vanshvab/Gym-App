@@ -176,6 +176,10 @@ t('a food no table has is not answered with another: no syrnyky, khalva or ryazh
 
 /* ---------- the running app ---------- */
 const HTML=fs.readFileSync(path.join(ROOT,'..','index.html'),'utf8'), SW=fs.readFileSync(path.join(ROOT,'..','sw.js'),'utf8');
+t('a number alone names no food: "xbox 12" does not bring a wine of 12 %, while "milk 1" and "tine yoghurt" still find theirs',()=>{
+  eq(['test 12','xbox 12','qwrt 12 40'].map(q=>X.baseFind(q).map(x=>x.name)),[[],[],[]]);
+  for(const q of ['milk 1','tine yoghurt','beer 4.7'])if(!X.baseFind(q).length)throw new Error('nothing for '+q);
+});
 t('the app starts without the list and still has it offline: no script tag, a line in the service worker\'s LAZY',()=>{
   if(HTML.includes('foods-more'))throw new Error('index.html loads it at start');
   if(!/const LAZY = \[[^\]]*'\.\/js\/data\/foods-more\.js'/.test(SW))throw new Error('not kept offline');

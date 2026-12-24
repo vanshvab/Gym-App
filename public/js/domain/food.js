@@ -620,7 +620,9 @@ function foodMatches(q,list,hay){
   const known=words.map(function(w,j){return fits[j].some(function(v){return v>0})});
   const latin=function(w){return /^[a-z0-9]+$/.test(w)};
   const basic=words.length>1&&items.length&&items.every(function(it){return it.x&&it.x.src==='base'});
-  const loose=basic&&known.some(Boolean)&&!known.every(Boolean);
+  /* A number names no food: with the other word left out, "xbox 12" would answer with a wine of 12 %. */
+  const named=function(ok){return ok.some(function(v,j){return v&&/\D/.test(words[j])})};
+  const loose=basic&&named(known)&&!known.every(Boolean);
   if(loose){
     let vocab=null;
     use=words.map(function(w,j){
@@ -681,7 +683,7 @@ function foodMatches(q,list,hay){
      or held only inside another word ("tine" in "clementine"), is a brand
      after all: the food is found without it. */
   const firm=fits.map(function(f){return f.some(function(v){return v>1.5})});
-  if(!found.length&&basic&&firm.some(Boolean)&&use.some(function(u,j){return u&&!firm[j]&&latin(words[j])})&&!foodSuggest(q,list).foods.length)
+  if(!found.length&&basic&&named(firm)&&use.some(function(u,j){return u&&!firm[j]&&latin(words[j])})&&!foodSuggest(q,list).foods.length)
     found=rank(words.map(function(w,j){return firm[j]||!latin(w)}));
   return found;
 }
