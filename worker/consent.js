@@ -126,21 +126,23 @@ export function cycleCut(o) {
 }
 /* A stored or arriving state without the cycle: {cut, data}. `data` is the same
    text when there was nothing to take out. null: the state cannot be read. */
-export async function withoutCycle(enc, data) {
+export const withoutCycle = (enc, data) => withoutPart(cycleCut, enc, data);
+async function withoutPart(cut, enc, data) {
   let o;
   try { o = JSON.parse(await stateText(enc, data)); } catch { return null; }
-  if (!cycleCut(o)) return { cut: false, data };
+  if (!cut(o)) return { cut: false, data };
   const text = JSON.stringify(o);
   return { cut: true, data: enc === 'gzip64' ? await stateGzip64(text) : text };
 }
 /* The statements that write the account's copy again without the cycle, as
    a new revision claimed like any push (worker/index.js writeState), or none
    when the copy holds nothing of it. */
-async function dropCycleStmts(env, userId) {
+const dropCycleStmts = (env, userId) => cutStmts(env, userId, cycleCut);
+async function cutStmts(env, userId, cut) {
   const meta = await env.DB.prepare('SELECT rev, enc FROM user_state WHERE user_id = ?1').bind(userId).first();
   if (!meta) return [];
   const rows = await env.DB.prepare('SELECT data FROM user_state_parts WHERE user_id = ?1 ORDER BY part').bind(userId).all();
-  const w = await withoutCycle(meta.enc, (rows.results || []).map(r => r.data).join(''));
+  const w = await withoutPart(cut, meta.enc, (rows.results || []).map(r => r.data).join(''));
   if (!w || !w.cut) return [];
   const data = w.data, parts = [];
   for (let i = 0; i < data.length; i += STATE_PART) parts.push(data.slice(i, i + STATE_PART));
@@ -152,6 +154,15 @@ async function dropCycleStmts(env, userId) {
     env.DB.prepare('UPDATE user_state SET rev = ?2, parts = ?3, bytes = ?4, updated_at = ?5 WHERE user_id = ?1').bind(userId, rev, parts.length, data.length, at),
     env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1 AND rev < ?2').bind(userId, rev),
   ];
+}
+/* Takes a part out of the account's copy: `cut(state)` changes it in place and says whether it did. A state that is
+   written meanwhile is read again. Throws when three tries all lost the race: the caller tries later. */
+export async function stateCut(env, userId, cut) {
+  for (let tries = 0; ; tries++) {
+    const stmts = await cutStmts(env, userId, cut);
+    if (!stmts.length) return false;
+    try { await env.DB.batch(stmts); return true; } catch (e) { if (tries >= 2) throw e; }
+  }
 }
 const dropCopyStmts = (env, userId) => [
   env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(userId),
