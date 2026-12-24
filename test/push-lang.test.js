@@ -29,11 +29,12 @@ const latinOk=w=>/^[A-Z0-9][A-Z0-9-]*$/.test(w)||/^(kg|mg|ml|g|mcg|IU)$/i.test(w
   const names=X.SUPPS.map(s=>X.bothLangs(s.n,'supp.name.'+s.id));
   names.forEach((nm,i)=>ok(!CYR.test(nm.en),'catalogue supplement has an English name: '+X.SUPPS[i].id+' → '+nm.en));
 
-  const due=(list,again)=>list.map((n,i)=>({x:{id:'s'+i,name:n,time:'08:30'},again}));
+  const due=(list,again)=>list.map((n,i)=>({x:{id:'s'+i,name:n,show:true,time:'08:30'},again}));
   const own='Мій пептид';                   // a person's own supplement: kept as typed, in both
   const msgs=[
     ['supp, first', T.suppMsg(due(names.slice(0,3),false),'2026-12-06')],
     ['supp, again', T.suppMsg(due(names.slice(3,6),true),'2026-12-06')],
+    ['supp, no names asked for', T.suppMsg(due(names.slice(0,3),false).map(d=>({...d,x:{...d.x,show:undefined}})),'2026-12-06')],
     ['measure', T.measureMsg(0)],['measure, again', T.measureMsg(2)],
     ['training day', T.planMsg('train',{date:'d',p:{day:'',week:3}})],
     ['deload starts', T.planMsg('train',{date:'d',p:{deload:true,first:true}})],

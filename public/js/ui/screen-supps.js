@@ -97,6 +97,7 @@ function suppPick(){
      leads there, and this list's own switch. */
   h+=dayLinkRow()+'<div class="card setcard">'+
     switchRow('Нагадування',!!s.remind,'suppRemindS')+
+    (s.remind?switchRow(t('supp.names'),suppNamesOn(),'suppNamesS',{sub:t('supp.namesSub')}):'')+
     '<p class="tiny dim" style="margin:4px 0 8px">'+esc(tr('Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'))+'</p></div>'+
     suppMedNote();
   sheet(h);
@@ -104,6 +105,11 @@ function suppPick(){
 function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()}
 function suppAnchor(k,v){if(hm(v)==null)return;suppState()[k]=v;suppReanchor();save();suppPick();render();suppSync()}
 function suppRemindS(v){suppState().remind=v==='1';save();suppPick();suppSync()}
+/* The names of what is taken, on a locked phone: only on the person's own yes (Ivan, 24 Dec: «теж виправляй»). The
+   server is told and builds the notification without them otherwise (worker/push.js suppMsg). */
+function suppNamesOn(){return ST.settings.suppNames===true}
+function suppNamesSet(v){ST.settings.suppNames=v==='1';save();suppSync()}
+function suppNamesS(v){suppNamesSet(v);suppPick()}
 function suppDropAsk(id){const d=suppDef(id);confirmSheet(tr('Видалити')+' «'+(d?d.n:'')+'»?',tr('Позначки за минулі дні теж зникнуть із закономірностей.'),'Видалити',function(){suppDropCustom(id);save();suppPick();render();suppSync()})}
 
 /* What it is, before choosing it. */
@@ -688,9 +694,10 @@ function suppSync(){
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
     const s=suppState();            // reading, to decide what to send
-    /* The names and times go only while the reminder is on. */
-    const on=!!s.remind&&suppMine().length>0;
-    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:on?suppSchedule().map(suppPushName):[]}}).catch(function(){});
+    /* The times go only while the reminder is on, and the names only when the person wants them on the lock screen. */
+    const on=!!s.remind&&suppMine().length>0, names=suppNamesOn();
+    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),names:names,
+      items:on?suppSchedule().map(function(x){return names?suppPushName(x):Object.assign({},x,{name:''})}):[]}}).catch(function(){});
   },800);
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{if(suppMine().length)suppSync()}catch(e){}},1500)});

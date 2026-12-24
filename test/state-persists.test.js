@@ -398,6 +398,11 @@ const CONTROLS=[
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
    read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof m.ord])"},
 
+  {name:'the names of supplements on the lock screen, off until asked for',
+   do:"window.__was=suppNamesOn();if(!suppMine().length)suppAdd('creatine');suppState().remind=true;NAV=[];suppPick();[...document.querySelectorAll('.sheet .swrow')].find(b=>/suppNamesS/.test(b.getAttribute('onclick'))).click();closeSheet()",
+   read:"suppNamesOn()",
+   also:x=>is(x,true,'the switch did not stick')},
+
   {name:'soreness today, from its own popup',
    do:"soreSheet(1);soreAll();[['chest',2],['back',1]].forEach(([k,i])=>uiStepPick(document.querySelector('#sorelist [data-m='+k+'] [role=slider]'),i));soreDone()",
    read:"[soreNow('chest')&&soreNow('chest').level,soreNow('back')&&soreNow('back').level]",

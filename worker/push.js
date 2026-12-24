@@ -311,7 +311,12 @@ export async function runReminders(env, origin) {
    days it is due and marked when taken. Every quarter of an hour the cron
    sends what is due in the person's own time zone: at its time, and once
    more an hour later if it is still not ticked. Items at the same minute go
-   out as one notification. */
+   out as one notification.
+   What a person takes is health data, and a notification is read on a locked
+   phone by whoever is near: it names nothing until the person asks for the
+   names (body.names, their own switch, off at first). Without it no name is
+   even stored; an item says `show` only when it was sent with that yes, so a
+   plan saved before the switch existed stays nameless too. */
 async function suppTables(env) {
   return once(env, 'push:suppTables', async env => {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS supp_plans (
@@ -325,7 +330,8 @@ export async function saveSupps(env, userId, b) {
   /* Turned off, the reminder keeps nothing: neither the names nor the times. */
   const items = !b.on ? [] : recs(b.items, 200).filter(x =>
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
-      date: x.date, time: x.time, id: String(x.id).slice(0, 40), name: nameIn(x.name, 40), taken: !!x.taken }));
+      date: x.date, time: x.time, id: String(x.id).slice(0, 40), taken: !!x.taken,
+      ...(b.names === true ? { name: nameIn(x.name, 40), show: true } : {}) }));
   await env.DB.prepare(`INSERT INTO supp_plans (user_id,on_,tz,items,sent) VALUES (?1,?2,?3,?4,'{}')
     ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4, sent=CASE WHEN ?2=1 THEN supp_plans.sent ELSE '{}' END`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
   return true;
@@ -345,14 +351,15 @@ function suppDueNow(items, sent, L) {
   });
   return out;
 }
-/* The push for the supplements due now. Each name was sent in both languages
+/* The push for the supplements due now: the names only where the person asked
+   for them, and all of them or none. Each name was sent in both languages
    (or as the person typed it), so the reader gets the title and every name
    in the language they read the app in at the moment it goes out. */
 function suppMsg(due, date) {
   const seen = {}, names = [];
-  due.forEach(d => { if (!seen[d.x.id]) { seen[d.x.id] = 1; names.push(d.x.name); } });
+  if (due.every(d => d.x.show === true)) due.forEach(d => { if (!seen[d.x.id]) { seen[d.x.id] = 1; names.push(d.x.name); } });
   return { kind: 'supp', title: due.every(d => d.again) ? L('Ще не відмічено', 'Not ticked yet') : L('Час прийняти', 'Time to take'),
-    body: namesL(names), tag: 'supp-' + date + '-' + due[0].x.time, url: '/?open=supps' };
+    body: names.length ? namesL(names) : L('Відкрий застосунок, щоб побачити, що саме.', 'Open the app to see what.'), tag: 'supp-' + date + '-' + due[0].x.time, url: '/?open=supps' };
 }
 export async function runSupps(env, origin) {
   await suppTables(env);
