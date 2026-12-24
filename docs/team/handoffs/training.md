@@ -130,5 +130,4 @@ Question: is this the look you want, and should notes also be longer than 160 ch
 
 - One gate, `draftGate` (`domain/avoid.js`), where every workout starts (`beginDay`, `freeAgain`) and when a mark is made or taken off (`hurtSync`). A blocked movement keeps its place, marked, with a swap offered; the plan is never touched. A ready-made programme being created still swaps, and leaves a place out with a note where nothing fits.
 - `how:'move'`: "It hurts" shuts one movement. An older mark still shuts the place until the person answers (`injWide`).
-- After a mark comes off the person types the first weight; `BACK_WEEKS` = 4 (S320, our own choice).
 - Open: "When to see a doctor" is not in the code: its two source pages have not been read.
