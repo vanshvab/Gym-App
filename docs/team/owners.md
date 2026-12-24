@@ -331,6 +331,7 @@ site        public/404.html
 site        public/robots.txt
 site        public/sitemap.xml
 site        public/uk/**
+site        public/en/**
 site        public/site/**
 site        public/img/about/**
 site        scripts/site-*.js
