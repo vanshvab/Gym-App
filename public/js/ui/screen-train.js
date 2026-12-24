@@ -334,7 +334,7 @@ function trainTiles(){
   /* A pair, not a tile and a half-empty row. The weight tile took one column
      and the next tile spanned two, so the cell beside the weight stayed
      blank and the screen read as a layout that had failed. */
-  h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
+  h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · '+t('train.unrated',{n:st.unrated}):''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
   h+=activityBlock();
   h+='</div>';
@@ -2402,7 +2402,7 @@ function wadvLineHtml(d,ei){
 /* The advice of a plan's day; with nothing named, of the workout that is running. */
 function wadvSheet(mid,dayIdx){
   const m=ST.mesos.find(x=>x.id===mid), day=mid?m&&m.days[dayIdx]:ST.draft; if(!day)return;
-  sheet('<h3>'+esc(t('wadv.title'))+' · '+esc(dayBare(day.name||''))+'</h3>'+wadvHtml(warmupAdvice(day)));
+  sheet('<h3>'+esc([t('wadv.title'),dayBare(day.name||'')].filter(Boolean).join(' · '))+'</h3>'+wadvHtml(warmupAdvice(day)));
 }
 /* The blocks, added to a new workout when the answer is yes and the plan
    has none of its own. A block carries `wc`, so the finish never offers to
