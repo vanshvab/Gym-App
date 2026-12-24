@@ -40,9 +40,9 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
   const save=async()=>{await p.locator('#view [data-save]').click();await wait()};
   const km=async()=>(await text('.gr .actgrid b'))[0];
   try{
-    await t('Sport, Manage, Gear: the way in stands under the calendar, and an empty list says what to do',async()=>{
+    await t('Sport, Manage, Gear: the way in is the first row (the calendar stands above, on the screen itself), and an empty list says what to do',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
-      const l=await ev(()=>[...document.querySelector('.gr-in').closest('.k-list').querySelectorAll('.k-label')].slice(0,2).map(e=>e.textContent));is(l,['Календар','Спорядження']);
+      const l=await ev(()=>[...document.querySelector('.gr-in').closest('.k-list').querySelectorAll('.k-label')].slice(0,2).map(e=>e.textContent));is(l,['Спорядження','Garmin Connect']);
       await p.locator('.gr-in').click();await wait();is(await cur(),'gear');await btn('Додати річ').click();await wait();is(await cur(),'gearEdit');
     });
     await t('a new thing: all eight kinds are on the screen at once, none waits behind a sideways scroll',async()=>{

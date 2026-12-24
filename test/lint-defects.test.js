@@ -22,8 +22,8 @@ const {A11Y}=require('./a11y-lint.test.js');
    only where no selector names it). */
 const ON="ST.settings.newDesign=true;NAV=[];";
 const CASES=[
-  {n:'«Записати заїзд» (Sport · Bike): the main button keeps its dark text and loses its fill',
-   theme:'dark', go:ON+"viewSet('sport.scope','bike');TAB='train'", find:".endact button.primary", fault:'fill'},
+  {n:'«Скласти тренування» (Sport · Bike; it was «Записати заїзд» until 24 Dec): the main button keeps its dark text and loses its fill',
+   theme:'dark', go:ON+"viewSet('sport.scope','bike');TAB='train'", find:"#sportplan button.primary", fault:'fill'},
   {n:'«+ Додати їжу» (Food): the main button keeps its dark text and loses its fill',
    theme:'dark', go:ON+"viewSet('food.scope','log');TAB='food'",
    find:"[...document.querySelectorAll('#view button.primary')].find(b=>/Додати їжу|Add food/.test(b.textContent))", js:true, fault:'fill'},
