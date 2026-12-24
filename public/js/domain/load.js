@@ -57,13 +57,37 @@ function bwNearest(l,date,ts){
 
 const exBwf =id=>{const e=exById(id);return(e&&e.bwf)||0};
 const exAsst=id=>{const e=exById(id);return(e&&e.asst)?1:0};
-/* Tonnage of one set: the weight logged times the reps. On an assisted
+/* Which side a movement is done on (exSide, domain/training.js, says what the words mean): its `side`, or its name. */
+const SIDE_ARM_RE=/single[ _-]?arm|one[ _-]?arm|одн(ією|ою) рук/i;   // cyr-ok a lifter's own name, in their language
+const SIDE_LEG_RE=/single[ _-]?leg|one[ _-]?leg|одн(ією|ою) ног/i;   // cyr-ok a lifter's own name, in their language
+const SIDE_ANY_RE=/unilateral/i;
+function sideOf(e,title){
+  if(e.side==='arm'||e.side==='leg'||e.side==='stance')return e.side;
+  const n=e.id+' '+(e.name||'')+' '+(title||'');
+  if(SIDE_ARM_RE.test(n))return'arm';
+  if(SIDE_LEG_RE.test(n))return'leg';
+  return SIDE_ANY_RE.test(n)?'side':'';
+}
+/* How many dumbbells (kettlebells) of the logged weight a movement lifts: 2 for a pair, 1 for everything else. `mode`
+   is the lifter's own answer in the logger (settings.wmode): "both together" says there are two, whatever the
+   catalogue thinks. `K` is catalog.js, passed in because the Worker imports it. Pure. */
+function bellsOf(e,side,mode,K){
+  if(!e||!K.BELL_EQ[e.eq]||side==='arm'||side==='side')return 1;
+  if(mode==='both')return 2;
+  if(side==='leg'||K.ONE_BELL[e.id])return 1;
+  return e.custom&&K.ONE_BELL_RE.test((e.name||'')+' '+(e.uk||'')+' '+(e.en||''))?1:2;
+}
+function exBells(exId){
+  const e=exById(exId); if(!e||!BELL_EQ[e.eq])return 1;
+  return stMemo('bells',[exId],()=>bellsOf(e,exSide(exId),(ST.settings.wmode||{})[exId],{BELL_EQ,ONE_BELL,ONE_BELL_RE}));
+}
+/* Tonnage of one set: the weight logged times the reps, and both dumbbells of a pair. On an assisted
    movement the weight logged is the machine's help, which nobody lifted: with
    it counted, 20 kg × 8 and 15 kg × 8 of help added 280 kg to the session and
    more help read as more volume (audit TRK-4). The help counts as nothing, as
    the weight of a bodyweight movement does; the sets, reps and the muscles'
    weekly sets still count it in full. */
-const setTon=(exId,x)=>exAsst(exId)?0:(+x.w||0)*(+x.reps||0);
+const setTon=(exId,x)=>exAsst(exId)?0:(+x.w||0)*(+x.reps||0)*exBells(exId);
 
 /* The part of the load that is the lifter, in kg. Zero for a bar movement,
    and zero when no weigh-in exists. */
@@ -113,4 +137,4 @@ function extFor(L,exId,date){
 const hasBwPart=(exId,date)=>bwPart(exId,date)>0;
 
 /* The Worker (worker/mcp.js) works out a set's load by these same rules. */
-if(typeof module!=='undefined'&&module.exports)module.exports={bwNearest,loadFrom};
+if(typeof module!=='undefined'&&module.exports)module.exports={bwNearest,loadFrom,sideOf,bellsOf};

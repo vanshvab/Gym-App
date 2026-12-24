@@ -766,7 +766,7 @@ function gymAddNo(){
   pickExercise(function(id){const g=gymEdit();if(g.no.indexOf(id)<0)g.no.push(id);save();closeSheet();gymSheet()});
 }
 function injAdd(k){injMark(k);save();hurtSync();gymSheet()}
-function injDrop(i){injuriesEdit().splice(i,1);save();hurtSync();gymSheet()}
+function injDrop(i){backNote(injuries()[i]);injuriesEdit().splice(i,1);save();hurtSync();gymSheet()}
 function injHow(i,k){const x=injuriesEdit()[i];if(x){x.how=INJURY_HOW[k]?k:'tweak';save();hurtSync();gymSheet()}}
 /* Written as typed, read by nobody. A clinic's words make the entry clinical,
    which is the flag that stops anything here expiring it on its own. */
@@ -785,7 +785,7 @@ function limbAdd(limb,side){
   limbsOut().push({limb:limb,side:side,since:today()});
   save();hurtSync();gymSheet();
 }
-function limbDrop(i){limbsOut().splice(i,1);save();hurtSync();gymSheet()}
+function limbDrop(i){backNote(limbsOut()[i]);limbsOut().splice(i,1);save();hurtSync();gymSheet()}
 /* ── History ───────────────────────────────────────────────────────────
    The profile shows the latest workouts as a strip of small cards that
    swipes sideways, like Apple's Fitness summaries; a tap opens the whole
@@ -1032,7 +1032,7 @@ function seExBlock(en,ei){
     '<div class="se-exh">'+uiExBtn({id:en.exId,size:34,place:'workout',onclick:"openEx('"+esc(en.exId)+"')"})+
       '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.delEx',{name:name}))+'" onclick="seDelEx('+ei+')">'+icon('trash',18)+'</button></div>'+
     '<div class="se-row se-'+(head.length===2?'two':head.length===1?'one':'three')+' se-hd"><span>'+esc(t('sedit.set'))+'</span>'+
-      head.map(function(h){return'<span>'+esc(h)+(h==='RIR'?abbrInfo('RIR'):'')+'</span>'}).join('')+'<span></span></div>'+
+      head.map(function(h,i){return'<span>'+(i===0&&tk==='wr'?wKgHead(h,en.exId):esc(h))+(h==='RIR'?abbrInfo('RIR'):'')+'</span>'}).join('')+'<span></span></div>'+
     en.sets.map(function(x,si){return seSetRow(en,ei,x,si,tk)}).join('')+
     (trackHasSets(tk)?uiBtn(t('sedit.addSet'),'seAddSet('+ei+')','ghost'):'')+
     '</section>';

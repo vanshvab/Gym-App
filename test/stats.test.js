@@ -65,7 +65,9 @@ t('all time on the real export: workouts, minutes, kilograms and sets, counted a
      own rule for a fragment, restated: fewer is a fragment, not a day. */
   const days=Object.keys(by).filter(k=>by[k].filter(work).length>=3);
   const minutes=days.reduce((a,k)=>a+Math.max(0,Math.round((when(by[k][0].end_time)-when(k))/60000)),0);
-  const kg=Math.round(R.filter(work).reduce((a,r)=>a+((+r.weight_kg>0&&+r.reps>0)?(+r.weight_kg)*(+r.reps):0),0));
+  /* two dumbbells of the logged weight are lifted (Ivan, 23 Dec 2026); read off the titles by hand */
+  const PAIR=/\(Dumbbell\)/;   // every "(Dumbbell)" movement of this file is done with a pair
+  const kg=Math.round(R.filter(work).reduce((a,r)=>a+((+r.weight_kg>0&&+r.reps>0)?(+r.weight_kg)*(+r.reps)*(PAIR.test(r.exercise_title)?2:1):0),0));
   const sets=R.filter(r=>work(r)&&!block(r)).length;
   const got=A.statsTotals('2000-01-01',LAST);
   is({w:got.workouts,m:got.minutes,v:got.volume,s:got.sets},{w:days.length,m:minutes,v:kg,s:sets});

@@ -68,6 +68,12 @@ let VVBASE=0, VVW=0;
    while a page scrolls; the smallest iPhone keyboard (SE, no suggestion bar)
    is about 216 px. 120 sits between the two. */
 const KB_MIN=120;
+/* The bar comes back even when iOS never says the keyboard has gone (P0, Ivan, 24 Dec: «навігаційне меню зникло!!!!»).
+   With no field focused the keyboard counts as up only while it is on its way down, KB_HOLD ms at most (iOS lowers
+   it in about 250); and while html.kb is on it is read again every KB_WATCH ms, because the resize that would end it
+   may never come, and a field taken out by a redraw fires no focusout. */
+const KB_HOLD=1000, KB_WATCH=300;
+let VVFREE=0, VVWATCH=null;
 function vvTyping(e){
   e=e||document.activeElement;
   if(!e||e===document.body)return false;
@@ -80,6 +86,12 @@ function vvBase(h){
   if(w!==VVW||!vvTyping()){VVW=w;VVBASE=0}
   VVBASE=Math.max(VVBASE,window.innerHeight,vvTyping()?0:h);
   return VVBASE;
+}
+/* While the keyboard counts as up: only a field that lost the focus or a height that came back is worth a new reading,
+   so nothing is refitted under a person who types. */
+function vvWatch(){
+  if(document.hidden)return;
+  if(!vvTyping()||vvBase(window.visualViewport.height)-window.visualViewport.height<=KB_MIN)vvSync();
 }
 function vvSync(){
   if(typeof window==='undefined'||!window.visualViewport)return;
@@ -96,7 +108,9 @@ function vvSync(){
      field first and lowers the keyboard after, and focusout runs vvSync (below) in between. Dropped there,
      the glide and the sheet's hold were taken against the short height and the page landed in one frame
      as the keyboard went down (layout-stability, iPhone SE: activity, new food, profile, quick add). */
-  const was=r.classList.contains('kb'), kb=(vvTyping()||was)&&vvBase(vv.height)-vv.height>KB_MIN;
+  const was=r.classList.contains('kb'), typing=vvTyping();
+  if(typing||!was)VVFREE=0;else if(!VVFREE)VVFREE=performance.now();
+  const kb=(typing||(was&&performance.now()-VVFREE<KB_HOLD))&&vvBase(vv.height)-vv.height>KB_MIN;
   /* As the keyboard goes, a page with a bottom bar loses the keyboard's height it had at its end.
      Scrolled into that room, the page used to land in one frame; the room is held first (before
      --kbh falls, or the browser clamps the scroll at once) and the page glides down, as an
@@ -120,6 +134,8 @@ function vvSync(){
      keyboard where nobody sees it (a page with a bottom bar gets the keyboard's height instead). */
   if(kb&&!was&&document.body)r.style.setProperty('--kbroom',getComputedStyle(document.body).paddingBottom);
   r.classList.toggle('kb',kb);
+  if(kb&&!VVWATCH)VVWATCH=setInterval(vvWatch,KB_WATCH);
+  else if(!kb&&VVWATCH){clearInterval(VVWATCH);VVWATCH=null}
   /* The bottom bar stands on the keyboard, so with the keyboard up it covers the last rows of the page:
      on an iPhone SE the last set's field was typed into under the Save bar (20 Dec). The page's end
      already has the keyboard's height (main's padding, index.html), enough to scroll the last row out

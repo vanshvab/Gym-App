@@ -21,7 +21,7 @@
 | `GET :service/waiting` | ids not taken yet |
 | `GET :service/file/:id` | the .FIT, passed through |
 | `POST :service/taken` | `{ids}` the phone has |
-| `POST :service/disconnect` | tells the service, deletes everything here |
+| `POST :service/disconnect` | tells the service, deletes everything here; for Wahoo also its workouts in the account's copy |
 | `POST :service/hook` | the service's notices |
 
 ## Turning one on
@@ -52,9 +52,11 @@ Then the owner enters the secrets, each with `npx wrangler secret put NAME`:
 | Notice is proven by | our token inside the body | HMAC-SHA256, hex | HMAC-SHA256; hex or base64 is not stated, both are read |
 | A failed notice | repeated | whether it is repeated is not stated; 7 days of failures switch the webhook off, and it is then turned on by hand | not repeated, so the list matters |
 
-The three count in the free plan's limit of connected services (`worker/billing.js`, integrations); Garmin does not.
+Polar and Hammerhead count in the free plan's limit of connected services (`worker/billing.js`, integrations); Wahoo and Garmin do not.
+
+What each agreement asks, and what must be done before each is switched on: `docs/legal/connection-terms.md`.
 
 ## Not done yet
 
-- Sending a planned workout to Wahoo and Hammerhead.
+- Sending a planned workout to Wahoo and Hammerhead. Routes are postponed (Ivan, 24 Dec).
 - A check against each real service: everything so far ran against a stand-in built from the documentation.

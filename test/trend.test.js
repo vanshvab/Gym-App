@@ -9,7 +9,7 @@
      against the same days, no arrow and no colour that judges; the dashed average; each column read out — all
      equal what is counted
      straight off the CSV here in Node (working sets: every row that is not a warm-up set or the timed "Warm Up" block and has reps, a time or a
-     distance; volume: kg × reps of those rows; weeks start on Monday) — never off the screen's own selectors;
+     distance; volume: kg × reps of those rows, twice for a pair of dumbbells; weeks start on Monday) — never off the screen's own selectors;
    - the three things Ivan saw on 15 Dec, each its own test: «▲» when the week before was empty, an unfinished week
      judged against a whole one, a year that compared a month with a month;
    - the record dots are liftNewBests, read in one pass (trdRecords): the pass equals the one-call-at-a-time
@@ -59,9 +59,12 @@ const SETS=R.map(r=>({sess:r[col('title')]+'|'+r[col('start_time')],date:dayOf(r
   w:+r[col('weight_kg')]||0,reps:+r[col('reps')]||0,sec:+r[col('duration_seconds')]||0,km:+r[col('distance_km')]||0,rpe:r[col('rpe')]}))
   .filter(x=>x.type!=='warmup'&&x.ex!=='Warm Up'&&(x.reps>0||x.sec>0||x.km>0));
 /* a week (Monday a, a+7) in the CSV's own numbers */
+/* kilograms lifted: weight × reps, both dumbbells of a pair (Ivan, 23 Dec 2026). Read off the export's 15 dumbbell
+   titles by hand: all fourteen "… (Dumbbell)" are done with two, "Dumbbell Row" with one. */
+const KG=x=>x.w*x.reps*(/\(Dumbbell\)/.test(x.ex)?2:1);
 function csvWeek(a){
   const b=addD(a,7), s=SETS.filter(x=>x.date>=a&&x.date<b);
-  return{sets:s.length,vol:s.reduce((v,x)=>v+x.w*x.reps,0),rated:s.filter(x=>x.rpe!=='').length,sessions:new Set(s.map(x=>x.sess)).size};
+  return{sets:s.length,vol:s.reduce((v,x)=>v+KG(x),0),rated:s.filter(x=>x.rpe!=='').length,sessions:new Set(s.map(x=>x.sess)).size};
 }
 
 (async function(){
@@ -105,7 +108,7 @@ function csvWeek(a){
   const fmtD=d=>{const x=new Date(d+'T00:00:00Z');return x.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getUTCMonth()]};
   const FIRST=SETS.reduce((m,x)=>x.date<m?x.date:m,'9999');
   /* a metric of the CSV's working sets from day a to day b, both included */
-  const VAL={sets:s=>s.length, vol:s=>s.reduce((v,x)=>v+x.w*x.reps,0)};
+  const VAL={sets:s=>s.length, vol:s=>s.reduce((v,x)=>v+KG(x),0)};
   const span=(a,b,met)=>VAL[met||'sets'](SETS.filter(x=>x.date>=a&&x.date<=b));
   function rule(by,n,met){
     const cols=[];

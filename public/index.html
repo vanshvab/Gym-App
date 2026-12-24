@@ -3120,6 +3120,8 @@ button.prev:active{background:var(--ctl)}
 .my-r>.my-add{width:100%}
 .sethead{font-size:var(--fs-xs);color:var(--fg-3);padding:0 4px 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .sethead>span:nth-child(n+3){text-align:center}
+/* whose weight it is, under the kg of a pair of dumbbells (screen-train.js wKgHead) */
+.wkg{display:block;font-size:var(--fs-xs);font-weight:500;text-transform:none;letter-spacing:0;line-height:1.2;white-space:nowrap;color:var(--fg-2)}
 .sethead>span:last-child{display:flex;justify-content:flex-end;padding-right:9px}
 /* 4px, not 8: at 16px type — which every field must state so that Safari
    does not zoom the page on focus — eight each side left 32px of content in a
@@ -4244,7 +4246,7 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 /* The rest chip's stopwatch in --warn (the chip that opens editRest) (Ivan, 14 Dec: «І цю іконку також жовтим»); its text and background unchanged. */
 .exchips .chipbtn[onclick^="editRest("] svg{color:var(--warn)}
 .extarget b{display:block}
-.extarget span{display:block;color:var(--fg-2);margin-top:2px}
+.extarget span:where(:not(.k-info,.k-ig)){display:block;color:var(--fg-2);margin-top:2px}
 .oddslot:empty{display:none}
 .setrow input.oddin,.setrow .fbtn.oddin,.setrow.done input.oddin{border-color:var(--warn);
   box-shadow:0 0 0 1px var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--tile-2))}
@@ -5430,7 +5432,7 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .st-quiet{display:block;margin:0 auto;min-height:44px;padding:0 var(--sp-4);background:none;border:0;font:inherit;font-size:var(--fs-sm);color:var(--fg-2)}
 .er-lead{margin:0;color:var(--fg-2)}
 .er-stay{display:grid;justify-items:center;text-align:center;gap:var(--sp-2)}
-.er-stay img{height:190px;width:auto}
+.er-stay img{height:150px;width:auto}
 .er-stay h2{margin:var(--sp-2) 0 0;font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.035em}
 .er-stay p{margin:0;color:var(--fg-2)}
 .er-nums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 0}
@@ -5438,11 +5440,9 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .er-nums>div+div{border-left:1px solid var(--line)}
 .er-nums b{font-size:28px;line-height:1.1;letter-spacing:-.03em}
 .er-nums span{font-size:var(--fs-xs,12px);color:var(--fg-2)}
-.er-ways{display:grid;gap:var(--sp-2)}
-.er-type{display:grid;gap:var(--sp-2)}
-.er-type p{margin:0}
-.er-say{color:var(--fg-2)}
-.er-phrase{font-size:var(--fs-lg);font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.er-ways{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.er-ways.one{grid-template-columns:1fr}
+.er-ways .k-btn{width:100%;padding:0 var(--sp-2)}
 .k-row.st-step{gap:var(--sp-3)}
 .k-row.st-step .istep,.k-row.st-step .istep button{height:var(--tap)}
 .k-row.st-me{min-height:80px;gap:var(--sp-4)}
@@ -5745,7 +5745,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .sb-mine{display:flex;align-items:center;gap:var(--sp-2)}.sb-mine .cal-tpl{flex:1;min-width:0}.sb-mine .iconbtn{width:44px;height:44px;flex:none}
 /* one workout (ui/screen-act.js). The (i) reaches for its 44 px to the left, over its own label: to the right is the card's edge */
 .fm-card>.actgrid .k-info{justify-items:end;margin-right:0;margin-left:-22px}
-.ac-head{margin:0}.fm-card>.actgrid{column-gap:8px}.fm-card>.actgrid b{font-size:clamp(16px,4.4vw,20px);word-spacing:-.16em}.fm-card>.actgrid b i{margin-left:0;font-size:12px;color:var(--fg-2)}.ac-head b{display:block}.ac-z{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 76px;align-items:center;gap:var(--sp-3);font-size:14px}.ac-z b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rd-lg{background:var(--fg)!important;opacity:.22;width:16px!important;height:8px!important}.ac-z.pz{grid-template-columns:max-content 1fr auto}.ac-z.pz>span:first-child{min-width:8.6em;white-space:nowrap}.ac-z small{display:block;font-size:12px;color:var(--fg-2)}.ac-head{margin:0}.fm-card>.actgrid{column-gap:8px}.fm-card>.actgrid b{font-size:clamp(16px,4.4vw,20px);word-spacing:-.16em}.fm-card>.actgrid b i{margin-left:0;font-size:12px;color:var(--fg-2)}.ac-head b{display:block}.ac-z{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 76px;align-items:center;gap:var(--sp-3);font-size:14px}.ac-z b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ac-b i{display:block;height:14px;border-radius:4px;background:var(--sport,var(--acc))}.cv-t .on td:first-child{font-weight:600}
 /* the power curve (ui/screen-curve.js) */
 .cv-ch .cv-big{font-size:14px}.cv-t{width:100%;border-collapse:collapse;font-size:clamp(12px,3.7vw,14px);font-variant-numeric:tabular-nums}.cv-t th{font-size:12px;font-weight:500;color:var(--fg-2)}
@@ -6202,7 +6202,12 @@ body:has(:where(#view) .obn){padding-bottom:0}
 .obn-fl{display:flex;align-items:center;gap:var(--sp-1);flex:1;min-width:0;font-weight:500}
 .obn-fl>span:first-child{min-width:0;overflow-wrap:anywhere}
 .obn-num input{flex:none;width:104px;min-height:var(--tap);padding:0 var(--sp-3);text-align:right}
-.obn-num .dtf{flex:0 1 150px;min-width:0}
+.k-row.obn-num>.dtf{flex:none;width:150px}
+/* Open, the three wheels take a line of their own as wide as the card; the button stays where it was tapped. */
+.obn-num:has(.dtw:not([hidden])){flex-wrap:wrap}
+.obn-num .dtf:has(.dtw:not([hidden])){display:contents}
+.obn-num .dtf:has(.dtw:not([hidden]))>.dtbtn{flex:none;width:150px}
+.obn-num .dtf>.dtw{flex:1 0 100%;min-width:0}
 .obn-card{display:flex;flex-direction:column}
 .obn-ch{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-4) var(--sp-4) var(--sp-2)}
 .obn-ch h3{margin:0;font-size:var(--fs-lg);min-width:0;overflow-wrap:anywhere}
@@ -6600,6 +6605,7 @@ img.gy-sc{object-fit:contain!important}
 .gy-it.no:not(.h) i,.gy-it.h:not(.no) i{display:grid}
 /* The warm-up's line inside the workout leads to the day's advice (ui/screen-train.js wadvLineHtml). */
 .wadvrow{margin-bottom:var(--sp-4)}
+div.logready:not(.logsub){margin-bottom:var(--sp-4)}
 .extarget button.wadvline{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0;background:none;color:var(--fg-2);font:inherit;text-align:left}
 .extarget button.wadvline span{margin:0}
 .extarget button.wadvline svg{flex:none;color:var(--fg-3)}
@@ -6713,6 +6719,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 .se-row .iconbtn,.se-exh .iconbtn{width:var(--tap);height:var(--tap);background:none}
 .se-m{text-align:center;font-weight:700;color:var(--fg-2)}
 .se-hd{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-align:center}
+.se-hd>span:has(.wkg){flex-direction:column}
 .se-hd>span{display:inline-flex;align-items:center;justify-content:center}
 /* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
    (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
@@ -6924,7 +6931,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 </style>
 </head>
 <body>
-<header class="appbar">
+<header class="appbar hide">
   <div class="grow">
     <h1 id="barTitle">OVERHUMAN</h1>
     <div class="sub" id="barSub">—</div>
@@ -7144,6 +7151,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/export-tables.js"></script>
 <script src="js/domain/imports.js"></script>
 <script src="js/domain/import-tracks.js"></script>
+<script src="js/domain/ride-trace.js"></script>
 <script src="js/domain/import-rides.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
 <script src="js/domain/set-spec.js"></script>
@@ -7168,6 +7176,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/age.js"></script>
 <script src="js/data/zip.js"></script>
 <script src="js/data/import.js"></script>
+<script src="js/data/ride-traces.js"></script>
 <script src="js/data/import-rides.js"></script>
 <script src="js/data/garmin.js"></script>
 <script src="js/data/import-ai.js"></script>
@@ -7299,6 +7308,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>
 <script src="js/ui/screen-curve.js"></script>
+<script src="js/ui/ride-chart.js"></script>
 <script src="js/ui/screen-act.js"></script>
 <script src="js/ui/screen-build.js"></script>
 <script src="js/ui/workout-send.js"></script>

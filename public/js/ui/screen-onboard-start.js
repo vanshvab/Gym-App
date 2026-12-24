@@ -290,7 +290,7 @@ function fsWhat(s){const n=s.title&&s.title.name||tr(s.dayName||''),d=fmtD(s.dat
 function viewFsDone(id){
   const s=ST.sessions.find(x=>x.id===id); if(!s)return'';
   const w=fsMus(s.entries.filter(e=>e.sets.some(x=>x.done)).map(e=>({exId:e.exId})));
-  const W=[].concat(...s.entries.map(e=>e.sets.filter(x=>x.done&&!x.warm).map(x=>({r:+x.reps||0,kg:(+x.w||0)*(+x.reps||0)*(wPair(e.exId)&&!wSingle(e.exId)?2:1)}))));
+  const W=[].concat(...s.entries.map(e=>e.sets.filter(x=>x.done&&!x.warm).map(x=>({r:+x.reps||0,kg:setTon(e.exId,x)}))));
   const st=(n,l)=>'<div><b>'+fmtNum(n)+'</b><span>'+esc(l)+'</span></div>', reps=sum(W.map(x=>x.r)), kg=Math.round(sum(W.map(x=>x.kg)));
   const out='<button type="button" class="k-btn'+(signedIn()?' fs-go':'')+'" id="fsnot" onclick="NAV=[];setTab(\'train\')">'+esc(signedIn()?t('start.doneGo'):t('start.keepNo'))+'</button>';
   return'<div class="obn fs fs-done"><div class="fs-dfigs" aria-hidden="true">'+fsFig(w,'f',null,'small')+(SEX()?fsFig(w,'b',null,'small'):'')+'</div>'+

@@ -7,7 +7,7 @@
    The device's own totals are taken as they are; what a file lacks is counted
    from its trace: averages, the weighted power (bleNp), time in heart-rate
    zones of the app's own maximum (bleZoneMax), climb. The trace itself is not
-   stored (architecture.md 6.2): only `laps` and `best`, the highest average
+   stored (architecture.md 6.2; this phone keeps a small copy, domain/ride-trace.js): only `laps` and `best`, the highest average
    watts held for 5 s to 1 h, which the power curve is drawn from.
 
    Pure: no DOM, no storage. */
@@ -102,6 +102,7 @@ function rideRecord(o,l,maxOf){
     }
   }
   const max=maxOf?maxOf(w.date,type):null;
+  if(hrS.length&&hrS.length<RIDE_COVER*secs)r.hrCov=Math.max(1,Math.floor(hrS.length/secs*100));      // the strap was lost for a part: said on the screen, no zones
   if(max>0&&hrS.length>=RIDE_COVER*secs){
     const z=[0,0,0,0,0]; hrS.forEach(h=>{z[bleZoneMax(h,max)-1]++}); r.zones=z;
   }
@@ -122,19 +123,19 @@ function rideRecord(o,l,maxOf){
    could not be read. no: why files or legs were left out, counted; `cut` alone
    counts files that were taken, but only as far as they go. */
 function rideParcel(files,maxOf){
-  const acts=[], no={unread:0,other:0,skip:0,date:0,short:0,cut:0};
+  const acts=[], traces={}, no={unread:0,other:0,skip:0,date:0,short:0,cut:0};
   const rich={fit:0,tcx:1,gpx:2};
   files.slice().sort((a,b)=>(a.o?rich[a.o.fmt]:9)-(b.o?rich[b.o.fmt]:9)).forEach(f=>{
     if(!f.o){no.unread++;return}
     if(f.o.kind!=null&&f.o.kind!==FIT_ACTIVITY){no.other++;return}                    // a course, a planned workout, settings
     if(!f.o.legs.length){no.unread++;return}
     const had=acts.length;
-    f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);if(x.rec)acts.push(x.rec);else no[x.why]++});
+    f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);if(!x.rec){no[x.why]++;return}acts.push(x.rec);const tr=rideTrace(l);if(tr&&!traces[x.rec.ext])traces[x.rec.ext]=tr});
     if(f.o.cut&&acts.length>had)no.cut++;                                             // stops short: taken up to there, and said so
   });
   acts.sort((x,y)=>(x.date+x.t)<(y.date+y.t)?1:-1);
   const byType={}; acts.forEach(a=>byType[a.type]=(byType[a.type]||0)+1);
-  return{acts:acts,no:no,from:acts.length?acts[acts.length-1].date:null,to:acts.length?acts[0].date:null,
+  return{acts:acts,traces:traces,no:no,from:acts.length?acts[acts.length-1].date:null,to:acts.length?acts[0].date:null,
     n:{acts:acts.length,files:files.length,byType:byType,strength:byType.strength||0}};
 }
 /* ---------- what writing it would do ----------
@@ -146,20 +147,21 @@ function ridePlan(view,parcel,o){
   const have=(view.activities||[]).slice(), by={}, gone={};
   have.forEach(a=>actExts(a).forEach(x=>{by[x]=a}));
   (view.gone||[]).forEach(x=>gone[x]=1);
-  const out={acts:[],fill:[],claim:{acts:[],days:[]},maybe:[],n:{acts:0,same:0,filled:0,twice:0,maybe:0,gone:0,nosport:0}};
+  const out={acts:[],fill:[],claim:{acts:[],days:[]},maybe:[],own:[],n:{acts:0,same:0,filled:0,twice:0,maybe:0,gone:0,nosport:0}};
   parcel.acts.forEach(p=>{
     const a=Object.assign({},p);
     if(gone[a.ext]){out.n.gone++;return}
     if(!a.gtype){out.n.nosport++;if(o.sport&&ACT[o.sport])a.type=o.sport}
     if(by[a.ext]){
       const was=by[a.ext];
-      if(was.id){out.n.same++;out.claim.acts.push(a.ext)}else out.n.twice++;
+      /* The person's own file of a workout a service brought: from now on it is theirs, not the service's (data/links.js). */
+      if(was.id){out.n.same++;out.claim.acts.push(a.ext);if(was.via&&!a.via&&was.ext===a.ext)out.own.push(was.id)}else out.n.twice++;
       return;
     }
     const tw=actTwin(have,a), say=tw&&tw.how==='maybe'?o.maybe||'skip':null;
     if(say){out.maybe.push({a:a,was:tw.a});out.n.maybe++;if(say==='skip')return}
     if(tw&&(tw.how==='same'||say==='join')){
-      const f=actFill(tw.a,a), src={ext:a.ext,app:a.dev||''};
+      const f=actFill(tw.a,a), src=Object.assign({ext:a.ext,app:a.dev||''},a.via?{via:a.via}:{});
       by[a.ext]=tw.a;
       if(tw.a.id){out.fill.push({id:tw.a.id,f:f,src:src});if(Object.keys(f).length)out.n.filled++;else out.n.same++}
       else{Object.assign(tw.a,f);tw.a.srcs=(tw.a.srcs||[]).concat(src);out.n.twice++}      // a twin from this same pick, not written yet

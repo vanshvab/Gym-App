@@ -26,6 +26,7 @@
 import { randomHex, sha256Raw, sha256Hex, b64url, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
+import { LINK_IDS } from './links.js';
 /* A set is read by the app's own rules, not a copy of them: what counts as a
    work set, its reps in reserve, the load it put on the body (the lifter's
    weight on a pull-up or a dip) and the estimated 1RM — so the number Claude
@@ -377,6 +378,11 @@ function bestSet(st, exId, sets, date) {
   });
   return best;
 }
+/* Two dumbbells of the logged weight or one: the app's own rule (domain/load.js bellsOf), so the volume matches its screens. */
+function bells(st, exId) {
+  const e = (Array.isArray(st.customEx) ? st.customEx : []).find(x => x && x.id === exId) || CATBW.CAT.find(x => x.id === exId);
+  return e ? LOAD.bellsOf(e, LOAD.sideOf(e, e.uk || ''), ((st.settings || {}).wmode || {})[exId], CATBW) : 1;
+}
 function sessionsOf(st) {
   const isGone = gone(st);
   return (Array.isArray(st.sessions) ? st.sessions : []).filter(s => s && DAY.test(s.date || '') && !isGone('sess', s.id));
@@ -403,10 +409,10 @@ const TOOLS = [
         food_targets: st.food && st.food.goals ? st.food.goals : null,
         data: { sessions: ss.length, first_session: ss.length ? ss.map(s => s.date).sort()[0] : null, last_session: ss.length ? ss.map(s => s.date).sort().pop() : null,
           food_entries: food.length, bodyweight_entries: bw.length, measurement_entries: (p.ms || []).length,
-          recovery_days: days.length, activities: (st.activities || []).length } };
+          recovery_days: days.length, activities: (st.activities || []).filter(x => x && !LINK_IDS.includes(x.via)).length } };
     } },
   { name: 'get_workouts', title: 'Strength sessions',
-    description: 'Strength sessions in a date range with every exercise and working set (kg, reps, RIR). Default: last 28 days. Max 180 days.',
+    description: 'Strength sessions in a date range with every exercise and working set (kg, reps, RIR). For dumbbells and kettlebells kg is the weight of one. Default: last 28 days. Max 180 days.',
     schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, additionalProperties: false },
     run(st, a) {
       const r = range(a, 28, 180), lim = Math.max(1, Math.min(100, +a.limit || 50));
@@ -414,7 +420,7 @@ const TOOLS = [
       return { range: r, sessions: ss.map(s => sessionOut(st, s)) };
     } },
   { name: 'get_exercise_history', title: 'One exercise over time',
-    description: 'Every session of one exercise (name or part of it, e.g. "bench"): best work set and estimated 1RM per session, newest first. 1RM = Epley with reps in reserve, kg × (1 + (reps + RIR) / 30); on a bodyweight movement load_kg includes the lifter\'s weight that day.',
+    description: 'Every session of one exercise (name or part of it, e.g. "bench"): best work set and estimated 1RM per session, newest first. 1RM = Epley with reps in reserve, kg × (1 + (reps + RIR) / 30); on a bodyweight movement load_kg includes the lifter\'s weight that day. For dumbbells and kettlebells kg is the weight of one, and volume_kg counts both of a pair.',
     schema: { type: 'object', properties: { exercise: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 200 } }, required: ['exercise'], additionalProperties: false },
     run(st, a) {
       const q = String(a.exercise || '').trim().toLowerCase(); if (!q) throw new Error('exercise is required');
@@ -429,7 +435,7 @@ const TOOLS = [
           best_set: Object.assign({ kg: +b.set.w || 0, reps: +b.set.reps }, rir != null ? { rir } : {}) },
           b.load !== (+b.set.w || 0) ? { load_kg: r1(b.load) } : {},
           { e1rm_kg: b.e1rm > 0 ? r1(b.e1rm) : null,
-            volume_kg: Math.round(sets.reduce((v, x) => v + (+x.w || 0) * (+x.reps || 0), 0)) }));
+            volume_kg: CATBW.ASSIST[e.exId] ? 0 : Math.round(sets.reduce((v, x) => v + (+x.w || 0) * (+x.reps || 0), 0) * bells(st, e.exId)) }));
       }));
       return { matched: [...names], history: rows.slice(0, lim) };
     } },
@@ -474,10 +480,13 @@ const TOOLS = [
       /* A night the person typed over the watch's (domain/activities.js dayRead): their own words, not Garmin's data. */
       const fix = st.sleepFix && typeof st.sleepFix === 'object' ? st.sleepFix : {};
       const night = k => { const f = fix[k]; return f && f.on ? { sleep: { total: ((+f.to - +f.from) % 1440 + 1440) % 1440 || 1440, typed_by_hand: true } } : {}; };
+      /* A connected service's workouts too: Wahoo's agreement forbids passing them to anyone, with consent as well; the
+         others wait for a question of their own (docs/legal/connection-terms.md). What one filled in on another workout is left out. */
+      const own = x => { const c = Object.assign({}, x); (Array.isArray(x.srcs) ? x.srcs : []).forEach(q => { if (q && LINK_IDS.includes(q.via)) (q.keys || []).forEach(k => { delete c[k]; }); }); return c; };
       return { range: r,
         days: [...new Set(Object.keys(d).concat(Object.keys(fix).filter(k => fix[k] && fix[k].on)))].filter(k => inR(k, r)).sort().reverse()
           .map(k => Object.assign({ date: k }, strip(d[k] || {}), night(k))).filter(x => Object.keys(x).length > 1),
-        activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via !== 'garmin_starter' && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext))
+        activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via !== 'garmin_starter' && !LINK_IDS.includes(x.via) && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext)).map(own)
           .sort((x, y) => x.date < y.date ? 1 : -1).map(x => ({ date: x.date, time: x.t || null, type: x.type || null, name: x.name || null, duration_min: x.dur || null, distance_km: x.dist || null, avg_hr: x.hr || null, kcal: x.kcal || null, source: x.source || null, device: x.dev || null })) };
     } },
 ];

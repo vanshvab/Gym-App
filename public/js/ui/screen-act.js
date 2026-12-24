@@ -33,6 +33,7 @@ function actCells(a){
 }
 function actNpInfo(){sheet('<h3>'+esc(t('act.npT'))+'</h3><p class="anp">'+esc(t('act.np1'))+'</p><p class="anp">'+esc(t('act.np2'))+'</p>')}
 function actSwInfo(){sheet('<h3>'+esc(t('act.swT'))+'</h3><p class="anp">'+esc(t('act.sw1'))+'</p><p class="anp">'+esc(t('act.sw2'))+'</p>')}
+function actLoadWhat(){sheet('<h3>'+esc(t('act.loadT'))+'</h3>'+['act.load1','act.load2','act.load3'].map(k=>'<p class="anp">'+esc(t(k))+'</p>').join(''))}
 function actPlanCard(a,x){
   const l=calLink(x.date).by[x.id], p=calPlan(x), d=calFactSize(l.fact), n=v=>fmtNum(Math.round(v));
   return'<div class="card fm-card"><div class="cal-t"><b>'+esc(t('act.vs'))+'</b>'+calChip(calStatus(x))+'</div><div class="cal-two">'+(p.min>0?calMeter(t('cal.time'),d.min,p.min,calHM):p.dist>0?calMeter(t('acts.dist'),d.dist,p.dist,v=>t('cal.km',{v:fmtNum(Math.round(v*10)/10)})):'')+
@@ -62,14 +63,14 @@ function actLaps(a,x){
     if(main&&g&&g.on!=null){of++;if(g.on)hits++}
     return'<tr'+(main?' class="on"':'')+'><td>'+esc(!s?String(k+1):main?t('act.lapN',{n:work}):t(CAL_STEP[s.k]||CAL_STEP.work))+'</td>'+c(actSecs(y.s))+(km?c(y.km>0?fmtNum(y.km,{minimumFractionDigits:2,maximumFractionDigits:2}):'—'):'')+(pace?'<td><b>'+esc(y.km>0?thrMS(y.s/y.km/(sp==='swim'?10:1)):'—')+'</b></td>':'')+(pw?'<td><b>'+q(y.pw)+'</b></td>':'')+(aim?c(g?g.say:'—'):'')+(hr?c(q(y.hr)):'')+'</tr>'}).join('');
   const h=k=>'<th>'+esc(t(k))+'</th>';
-  return actSec('act.laps','<div class="card fm-card"><table class="cv-t"><thead><tr>'+h('act.lap')+h('act.time')+(km?h('act.km'):'')+(pace?h('act.pace'):'')+(pw?h('act.watts'):'')+(aim?h('act.target'):'')+(hr?h('act.hr'):'')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
-    (of?'<p class="sm muted">'+esc(t('act.hit',{in:hits,n:of}))+'</p>':'')+(a.lapsN>l.length?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.lapsN}))+'</p>':'')+'</div>');
+  return actSec(st?'act.laps':'act.rounds','<div class="card fm-card"><table class="cv-t"><thead><tr>'+h(st?'act.lap':'act.round')+h('act.time')+(km?h('act.km'):'')+(pace?h('act.pace'):'')+(pw?h('act.watts'):'')+(aim?h('act.target'):'')+(hr?h('act.hr'):'')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
+    (of?'<p class="sm muted">'+esc(t('act.hit',{in:hits,n:of}))+'</p>':'')+(st?'':'<p class="tiny muted">'+esc(t(x?'act.roundsPlan':'act.roundsBy'))+'</p>')+(a.lapsN>l.length?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.lapsN}))+'</p>':'')+'</div>');
 }
 const actSec=(k,html)=>'<div class="k-group"><div class="sectitle">'+esc(t(k))+'</div>'+html+'</div>';
 const ACT_ZN=['act.z1','act.z2','act.z3','act.z4','act.z5'];
 /* Whose zones they are is said: a watch counts by the zones set in it, a file by the highest heart rate (import-rides.js). */
 function actZones(a){
-  const z=Array.isArray(a.zones)?a.zones:[], top=Math.max.apply(null,z.concat(0)); if(!(top>0))return'';
+  const z=Array.isArray(a.zones)?a.zones:[], top=Math.max.apply(null,z.concat(0)); if(!(top>0))return a.hrCov>0?actSec('act.zones','<div class="card fm-card"><p class="sm muted">'+esc(t('act.zPart',{p:fmtNum(a.hrCov)}))+'</p></div>'):'';
   return actSec('act.zones','<div class="card fm-card">'+z.slice(0,5).map((s,k)=>'<div class="ac-z"><span>'+(k+1)+' · '+esc(t(ACT_ZN[k]))+'</span><span class="ac-b" aria-hidden="true"><i style="width:'+(s>0?Math.max(2,s/top*100):0).toFixed(1)+'%;opacity:'+CAL_ZOP[k]+'"></i></span><b>'+esc(s>0&&s<60?t('curve.sec',{n:Math.round(s)}):actTime(Math.round(s/60)))+'</b></div>').join('')+
     (a.source==='garmin'||a.source==='file'?'<p class="tiny muted">'+esc(t(a.source==='garmin'?'act.zGarmin':'act.zMax'))+'</p>':'')+'</div>');
 }
@@ -98,8 +99,10 @@ function viewAct(p){
   out.push('<div class="emhead ac-head"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div>'+(x?'<b>'+esc(kind)+'</b>':'')+'<span class="tiny dim">'+esc([calDate(a.date,1).replace(/,? *$/,'')+(a.date.slice(0,4)===today().slice(0,4)?'':' '+a.date.slice(0,4)),a.t].filter(Boolean).join(' · '))+(src?' · <span translate="no">'+esc(src)+'</span>':'')+'</span></div></div>');
   out.push('<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
   if(x)out.push(actPlanCard(a,x));
-  if(L.load>0&&ACT_BY[L.src])out.push(uiList([uiRow({pic:uiPic('trendUp'),raw:true,cls:'zn-row',label:esc(t('act.load')),sub:esc(t(ACT_BY[L.src])+(L.est?'. '+t(thrRec('hr',sportOfAct(a),a.date)?'act.byEst2':'act.byEst'):'')),value:(L.est?'≈ ':'')+fmtNum(Math.round(L.load))})]));
-  out.push(actLaps(a,x),actZones(a),actBests(a),actAfter(a));
+  out.push(rideChart(a,x));
+  if(L.load>0&&ACT_BY[L.src])out.push(uiList([uiRow({pic:uiPic('trendUp'),raw:true,cls:'zn-row',label:esc(t('act.load')),sub:esc(t(ACT_BY[L.src])+(L.est?'. '+t(thrRec('hr',sportOfAct(a),a.date)?'act.byEst2':'act.byEst'):'')),value:L.load<.5?t('act.loadLow'):(L.est?'≈ ':'')+fmtNum(Math.round(L.load)),end:uiInfo({label:t('act.loadT'),onclick:'actLoadWhat()'})})]));
+  out.push(actLaps(a,x),ridePowerZones(a),actZones(a),actBests(a),actAfter(a));
+  out.push(rideMissing(a));
   if(a.note)out.push('<div class="card"><p class="sm muted" translate="no">'+esc(a.note)+'</p></div>');
   out.push('<button class="btn block ghost danger" onclick="actDelAsk(\''+safeId(a.id)+'\')">'+icon('trash',16)+' '+esc(t('act.del'))+'</button>');
   return uiScreen({title:x?calName(x):kind,body:sportIn(sportOfAct(a),uiBlocks(out.filter(Boolean)))});

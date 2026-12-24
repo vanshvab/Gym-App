@@ -18,8 +18,7 @@
      workouts  sessions that are training days (sessionCounted: an imported
                fragment of one or two sets is not a day)
      minutes   the recorded duration of those sessions
-     volume    kilograms lifted in working sets: weight × reps, warm-ups out
-               (the number Hevy calls volume, so an imported history matches)
+     volume    kilograms lifted in working sets: weight × reps, both dumbbells of a pair, warm-ups out (setTon, domain/load.js)
      sets      working sets (countSets) — every one, fragments included,
                because they were really done                                */
 
@@ -61,9 +60,7 @@ const statsSessions=(from,to)=>ST.sessions.filter(s=>s.date>=from&&s.date<=to);
 function statsTotals(from,to){
   const ss=statsSessions(from,to), days=ss.filter(sessionCounted);
   let volume=0;
-  ss.forEach(s=>(s.entries||[]).forEach(en=>workSets(en).forEach(x=>{
-    const w=+x.w||0, r=+x.reps||0; if(w>0&&r>0)volume+=w*r;
-  })));
+  ss.forEach(s=>(s.entries||[]).forEach(en=>{volume+=volOf(en)}));   /* the one tonnage: both dumbbells of a pair, no help of a machine */
   return{workouts:days.length,
     minutes:sum(days.map(s=>+s.durationMin>0?+s.durationMin:0)),
     volume:Math.round(volume),sets:countSets(ss),sessions:ss.length};

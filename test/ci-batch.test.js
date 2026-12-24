@@ -288,9 +288,9 @@ t('catalogue: a movement the catalogue marks one-side is read as one-side, by it
   const rep=jobs.catalogue.report([it],{ok:[{id:jobs.catalogue.buildRequest(it).custom_id,data:{primary:it.pri,secondary:it.sec,one_side:true,confidence:'high',reason:'r',names_match:true,equipment:it.eq,duplicate_of:''}}],failed:[]});
   ok(rep.answers[0].agreed,'a movement the catalogue knows as one-side was reported as unknown');
 });
-t('catalogue: the one-side pattern is the one the kg counting reads (exSide in domain/training.js, behind wSide / wSingle)',()=>{
-  const src=fs.readFileSync(path.join(ROOT,'public/js/domain/training.js'),'utf8');
-  for(const w of ['single[ _-]?arm','one[ _-]?arm','single[ _-]?leg','one[ _-]?leg','unilateral'])ok(src.indexOf(w)>=0,'training.js no longer reads '+w);
+t('catalogue: the one-side pattern is the one the kg counting reads (sideOf in domain/load.js, behind exSide, wSide and wSingle)',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'public/js/domain/load.js'),'utf8');
+  for(const w of ['single[ _-]?arm','one[ _-]?arm','single[ _-]?leg','one[ _-]?leg','unilateral'])ok(src.indexOf(w)>=0,'load.js no longer reads '+w);
   const re=jobs.catalogue.ONE_SIDE_NAME;
   ok(re.test('Single Arm Dumbbell Row')&&re.test('one-leg press')&&re.test('Unilateral Leg Press'));
   ok(!re.test('Concentration Curl')&&!re.test('Kroc Row'),'a name with no side word read as one-side');

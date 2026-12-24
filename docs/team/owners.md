@@ -110,6 +110,7 @@ sport       public/js/ui/screen-form.js
 sport       public/js/ui/screen-zones.js
 sport       public/js/ui/screen-curve.js
 sport       public/js/ui/screen-act.js
+sport       public/js/ui/ride-chart.js
 sport       public/js/ui/screen-build.js
 sport       public/js/ui/workout-send.js
 sport       public/js/ui/screen-activities.js
@@ -198,6 +199,8 @@ import      public/js/ui/screen-links.js
 import      public/js/ui/screen-import.js
 import      public/js/ui/import-rides.js
 import      public/js/domain/act-merge.js
+import      public/js/domain/ride-trace.js
+import      public/js/data/ride-traces.js
 import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
 import      public/js/scan-worker.js
@@ -234,6 +237,7 @@ endurance   public/js/domain/workout-build.js
 endurance   public/js/domain/workout-file.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
+endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
