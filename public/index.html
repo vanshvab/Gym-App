@@ -6945,6 +6945,9 @@ button[aria-busy="true"]:disabled{opacity:1}
     padding:max(20px,var(--topfree)) 12px 20px max(12px,env(safe-area-inset-left,0px));
     border-top:0;border-right:1px solid var(--line);background:var(--bg);
     -webkit-backdrop-filter:none;backdrop-filter:none}
+  /* A page with a bar of its own (a food's amount, my gyms, a page being edited) has the tab bar step aside on a phone.
+     The sidebar takes no room from that bar, so here it stays; only a layer over the whole window goes without it. */
+  html:not(.chat-open):not(.pad):not(:has(#view>.rcs)) body:not(.search-open):not(:has(:where(#view) :is(.fs-done,.fs-in))) nav.tabbar:not([style*="none"]){display:flex!important}
   /* The keyboard of a tablet does not take the sidebar away. */
   html.kb:not(.chat-open) body:not(.search-open) nav.tabbar:not([style*="none"]){display:flex!important;transform:none;opacity:1;visibility:visible;pointer-events:auto}
   nav.tabbar .tbrand{display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:0 10px;margin-bottom:var(--sp-4)}
