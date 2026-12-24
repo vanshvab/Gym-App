@@ -569,8 +569,8 @@ function segFit(s){
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){segFit(document.querySelector('#barSeg .k-segfit'))});
 /* Where the docked switch was slid to, read by render() before it hides the app bar (app.js): on a tab whose header
    is hidden (Analytics, Food) the bar is display:none until segDock shows it again, and a box laid out hidden loses
-   its scroll — the strip went back to its first item on every tap and then slid to the chosen one (Ivan's recording,
-   24 Dec: «Ти не виправив слайдер»). */
+   its scroll — the strip went back to its first item on every tap and then slid to the chosen one (Ivan's screen recording of Analytics,
+   24 Dec). */
 let SEGHOLD=null;
 function segHold(){const s=document.querySelector('#barSeg .k-segstrip');SEGHOLD=s?{id:s.id,x:s.scrollLeft}:null}
 function segDock(){
