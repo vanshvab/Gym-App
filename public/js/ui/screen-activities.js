@@ -76,7 +76,7 @@ function actDetail(id){
 function actLoadInfo(){sheet('<h3>'+esc(t('acts.loadInfoT'))+'</h3><p class="anp" style="margin-top:4px">'+esc(t('acts.loadInfo'))+'</p>')}
 function actDelAsk(id){
   const a=acts().find(x=>safeId(x.id)===id); if(!a)return;
-  confirmSheet(tr('Видалити активність?'),tr('Запис зникне з історії.'),tr('Видалити'),function(){rmAct(a.id);closeSheet();const c=NAV[NAV.length-1];if(c&&c.screen==='act')navBack();else render()});
+  confirmSheet(tr('Видалити активність?'),tr('Запис зникне з історії.'),tr('Видалити'),function(){rmAct(a.id);traceDrop(actExts(a));closeSheet();const c=NAV[NAV.length-1];if(c&&c.screen==='act')navBack();else render()});
 }
 /* The week outside the gym, next to the gym. A week with nothing in it is
    one line, not a row of zeros (U25); steps are the last seven finished
