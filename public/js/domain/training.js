@@ -316,6 +316,57 @@ function backDates(from,to){
 }
 /* Is this day one of the first after time off? */
 function afterBreak(date){return backDates(addDays(date,-BACK.DAYS),date).length>0}
+/* ---------- a deload brought from another app ----------
+   A block of this app knows its deload week (isDeload); a history from Hevy, Strong or a spreadsheet does not, and its
+   light week read as lost strength (Ivan, 23 Dec: «Розвантажувальні тижні з імпорту: не враховувати у висновках про
+   втрату сили й застій. В історії й на графіках вони лишаються»). Two ways to know one, for sessions with no block:
+     - it says so: "deload" in the workout's name;
+     - the numbers do: a calendar week in which at least IDL.MIN movements could be compared with their own best of the
+       IDL.REF days before, IDL.SHARE of them IDL.DROP or more lower (one rep max, Epley, no reserve), and in the
+       IDL.BACK days after it the same share of those movements stands within IDL.NEAR of where it was. Strength that
+       is really lost does not come back in a week, so a drop with no return stays a drop. While fewer than IDL.MIN
+       of them have been trained again nothing tells the two apart, and one week is no evidence of a loss: it waits
+       (a second light week in a row does not).
+   Only what a conclusion is drawn from skips these sessions: liftRowsAll, and the deload signal (deload-signal.js). */
+const IDL={MIN:3,DROP:0.10,SHARE:2/3,REF:28,BACK:21,NEAR:0.05};   // @source S282
+const IDL_RE=/\bde-?load|розвантаж|разгруз/i;   // cyr-ok the lifter's own workout name, in their language
+const IDL_NOT=/\b(after|before|post|pre|no|not)[ -]+(a |the )?de-?load|(після|перед|до|без) розвантаж|(после|перед|до|без) разгруз/i;   // cyr-ok the same
+/* {session id: 1} of the imported sessions that are a deload. */
+function impDeloads(){return stMemo('impDeloads',[],impDeloadsCalc)}
+function impDeloadsCalc(){
+  const out={}, weeks={}, by={};
+  (Array.isArray(ST.sessions)?ST.sessions:[]).forEach(s=>{
+    if(!s||!s.date)return;
+    const own=!(s.mesoId==null&&(s.hevy||s.imp||s.src)), n=String(s.dayName||''), m=own&&s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
+    if(m&&isDeload(m,s.week))return;
+    if(!own&&IDL_RE.test(n)&&!IDL_NOT.test(n)){out[s.id]=1;return}
+    const w=weekStart(s.date), W=own?null:weeks[w]||(weeks[w]={ids:[],best:{}}); if(W)W.ids.push(s.id);
+    (s.entries||[]).forEach(en=>{
+      if(!en||en.rec)return;
+      let b=0; workSets(en).forEach(x=>{const e=e1rm(loadIn(x,{exId:en.exId,date:s.date}),x.reps||0,0);if(e>b)b=e});
+      if(!(b>0))return;
+      if(W&&!(W.best[en.exId]>=b))W.best[en.exId]=b;
+      (by[en.exId]=by[en.exId]||[]).push({date:s.date,b:b});
+    });
+  });
+  const top=(id,from,to)=>Math.max(0,...by[id].filter(r=>r.date>=from&&r.date<=to).map(r=>r.b));
+  let lastLow='';
+  Object.keys(weeks).sort().forEach(w=>{
+    const end=addDays(w,6), cmp=Object.keys(weeks[w].best).map(id=>({id,now:weeks[w].best[id],ref:top(id,addDays(w,-IDL.REF),addDays(w,-1))})).filter(x=>x.ref>0);
+    if(cmp.length<IDL.MIN)return;
+    const low=cmp.filter(x=>x.now<=x.ref*(1-IDL.DROP)); if(low.length<cmp.length*IDL.SHARE-1e-9)return;
+    const next=low.map(x=>({ref:x.ref,b:top(x.id,addDays(end,1),addDays(end,IDL.BACK))})).filter(x=>x.b>0);
+    const again=lastLow===addDays(w,-7); lastLow=w;
+    if(next.length<IDL.MIN?again:next.filter(x=>x.b>=x.ref*(1-IDL.NEAR)).length<next.length*IDL.SHARE-1e-9)return;
+    weeks[w].ids.forEach(id=>{out[id]=1});
+  });
+  return out;
+}
+/* Is this session a deload, of a block here or of the app it came from? */
+function easyWeek(s){
+  const m=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
+  return m?isDeload(m,s.week):!!impDeloads()[s.id];
+}
 /* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
    first days back after time off, no
    recovery entry, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
@@ -326,7 +377,7 @@ function liftRowsAll(exId,asOf){
     if(!s||!s.date||s.date<since||s.date>to)return;
     if(back.some(b=>b<=s.date&&addDays(b,BACK.DAYS)>=s.date))return;
     const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
-    if(mm&&(isDeload(mm,s.week)||(!mm.plain&&s.week===1)))return;
+    if(easyWeek(s)||(mm&&!mm.plain&&s.week===1))return;
     const ens=(s.entries||[]).filter(e=>e.exId===exId&&!e.rec&&workSets(e).length); if(!ens.length)return;
     const ctx={exId:exId,date:s.date};
     let full=0,rated=false,bare=0;
