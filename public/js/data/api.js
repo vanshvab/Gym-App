@@ -62,7 +62,7 @@ async function api(path,opts){
   if(res.status===401&&r.json&&sentAs&&CL().token===sentAs&&!API_401_OTHER.test(path)){
     const u=CL().user;
     if(CL().owner==null&&u&&u.id!=null){CL().owner=String(u.id);CL().ownerName=u.handle||''}
-    CL().token=null;CL().user=null;save();
+    seenWipe();CL().token=null;CL().user=null;save();
     /* The sign-in screen takes over at once, over the same place (ui/screen-signin.js). */
     if(typeof signinOpen==='function'){signinOpen();renderBg()}
   }
@@ -110,6 +110,7 @@ const signedIn=()=>!!(CL().token&&CL().user);
 /* A session exists, whichever door it came through. The account's data comes
    first (rev 0, no hash): on a second device that is what fills it. */
 function authKeep(r){
+  if(!CL().user||!r.user||String(CL().user.id)!==String(r.user.id))seenWipe();   // another account: nothing of the one before
   CL().token=r.token;CL().user=r.user;CL().rev=0;CL().hash=null;
   /* The state on this phone is now this account's (data/sync.js, syncOwner): one that
      belonged to nobody goes into it with this sign-in's merge, and only this once. */
@@ -122,6 +123,7 @@ function authKeep(r){
    keepData: the account itself was deleted (ui/screen-erase.js), so its data has nowhere
    else to be: it stays on the phone and belongs to nobody now. */
 function authForget(keepData){
+  seenWipe();                              // core/last-seen.js
   if(!keepData&&typeof syncStartOver==='function'){syncStartOver('');return}
   /* What never went to the account stays with its data: nobody's now (core/private.js,
      data/photos.js). */

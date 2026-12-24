@@ -140,7 +140,7 @@ function viewMesoNew(){return lkEditor()}   // ui/screen-plan-look.js
    Shown above the days so it is read before the plan, not discovered in it. */
 function fixesNote(fixes){
   if(!fixes||!fixes.length)return'';
-  const why=n=>n.drop?'прибрано — травма: '+((INJURY_AREAS[n.area]||{}).n||'')
+  const why=n=>n.drop?t('avoid.fixDrop',{area:bodyPlace(n)})
     :n.to?('замінено — '+(n.why==='eq'?'немає обладнання':n.why==='gone'?'немає цього тренажера'
       :n.why==='hurts'?'болить':'травма: '+((INJURY_AREAS[n.area]||{}).n||'')))
     :'лишено як є — заміни не знайшлось';
@@ -191,7 +191,7 @@ function mbDays(n){
      plan is the lifter's: from then on it is rebuilt as it stands. */
   const now=JSON.stringify(MB.days), lib=!!(MB.lib&&MB.lib===now&&progById(MB.tpl));
   let r;
-  if(lib){r=programPlan(MB.tpl,MB.focus,n);MB.base=null}
+  if(lib){const f=fixPlan(programPlan(MB.tpl,MB.focus,n).days);r=Object.assign({},programPlan(MB.tpl,MB.focus,n),{days:f.days});MB.fixes=f.notes;MB.base=null}
   else{
     /* Rebuilt from the plan as the lifter last shaped it by hand, so going
        5 -> 3 -> 5 returns exactly what was built, not a copy of a copy. */

@@ -133,6 +133,7 @@ function viewCalItem(p){
   const x=calSubject(p||{}); if(!x)return uiScreen({title:t('cal.title'),body:'<div class="card"><p class="sm muted">'+esc(t('cal.gone'))+'</p></div>'});
   const l=x.est?null:calLink(x.date).by[x.id], st=x.est?'forecast':calStatus(x), f=l&&l.fact||null, line=calLine(x,f), ahead=['planned','today','forecast','missed'].indexOf(st)>=0, blocks=[];
   blocks.push('<div class="card cal-head"><div class="cal-t"><b>'+esc(calDate(x.date,1))+'</b>'+calChip(st)+'</div>'+(x.src==='stw'?calGraph(x,72):'')+(line?'<p class="sm muted">'+esc(line)+'</p>':'')+'</div>');
+  const hurt=ahead?sportMarked(x.sport):''; if(hurt)blocks.push('<p class="sm muted">'+esc(t('avoid.sport',{area:tr(hurt)}))+'</p>');
   if(l&&l.ask)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.askT'))+'</div>'+uiList(l.ask.map(a=>uiRow({raw:true,pic:sportPic(a.sport),label:esc(calFactName(a)),sub:esc(calLine(null,a)),onclick:"calPick("+calArg(x.id)+",'"+a.k+"','"+safeId(a.id)+"')"}))
     .concat(uiRow({raw:true,label:esc(t(l.ask.length>1?'cal.askNone':'cal.other')),onclick:"calPick("+calArg(x.id)+")"})))+'</div>');
   if(f)blocks.push(uiList([uiRow({raw:true,pic:sportPic(f.sport),label:esc(t('cal.openDone')),sub:esc(calFactName(f)),chev:true,onclick:calFactOpen(f)}),

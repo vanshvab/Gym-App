@@ -119,7 +119,7 @@ t('the button is for verdicts that ask for action, and only those',function(){
   ok(!A.explainable(Object.assign({},UNDER_MEV,{k:'cool'})),'a cool note');
   ok(!A.explainable(Object.assign({},UNDER_MEV,{code:undefined})),'no code');
   ok(!A.explainable(Object.assign({},UNDER_MEV,{code:'nope'})),'a code with no template');
-  is(A.explainTemplate(UNDER_MEV).why,A.EXPLAIN_RULES.undermev.why);
+  is(A.explainTemplate(UNDER_MEV).why,tEn(A.EXPLAIN_RULES.undermev.why));
 });
 t('a name a person typed never leaves the device',function(){
   const flat={k:'warn',code:'flat',t:'Без прогресу',s:'1 вправа',

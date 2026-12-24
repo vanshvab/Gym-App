@@ -125,3 +125,9 @@ Question: is this the look you want, and should notes also be longer than 160 ch
 - #418: a note written on an exercise in the gym is kept with the exercise (`profile.exNote`, `domain/session.js` exNote*), in every program.
 - Rest sheet: the row «Signal on a locked screen» says whether the end of the rest will be heard and what is missing (`restSignal`, `restSignalFix` in `ui/screen-train.js`). A rest started offline reaches the server when the phone is back online. Test: `test/rest-signal.test.js`.
 - `test/rest-row-centred.test.js` is 3 red on macOS on main too (−0.75 px, font rendering); CI is what decides.
+
+## Marked places in a workout (24 Dec, branch `pr/injury-everywhere-1224`)
+
+- One gate, `draftGate` (`domain/avoid.js`), where every workout starts (`beginDay`, `freeAgain`) and when a mark is made or taken off (`hurtSync`). A blocked movement keeps its place, marked, with a swap offered; the plan is never touched. A ready-made programme being created still swaps, and leaves a place out with a note where nothing fits.
+- `how:'move'`: "It hurts" shuts one movement. An older mark still shuts the place until the person answers (`injWide`).
+- Open: "When to see a doctor" is not in the code: its two source pages have not been read.

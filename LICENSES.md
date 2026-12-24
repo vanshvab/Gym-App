@@ -97,7 +97,19 @@ https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
 Generic foods (`data/foods.js`, built into `FOOD_BASE` by `domain/food-base.js`) are per-100 g
 figures from USDA FoodData Central, SR Legacy (April 2018) — a US government work in the public
 domain (CC0 1.0). Each row carries its fdcId; the recorded source rows are in
-`test/fixtures/real/usda-sr-legacy.txt`. The
+`test/fixtures/real/usda-sr-legacy.txt`. The Norwegian rows there, and the longer list
+(`data/foods-more.js`), are taken from these tables; each row's id names its table and code, the values are
+rounded, the English and Ukrainian names are ours, and the source is named on the food's page and in Privacy:
+
+- Matvaretabellen 2026, Mattilsynet — CC BY 4.0, https://www.matvaretabellen.no
+- USDA FoodData Central, FNDDS 2021-2023 — public domain (CC0 1.0), https://fdc.nal.usda.gov
+- Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut — CC BY 4.0, https://www.blsdb.de
+- Ciqual 2025 (French food composition table), Anses — CC BY 4.0, https://ciqual.anses.fr
+- Swiss Food Composition Database 7.1, Federal Food Safety and Veterinary Office — free use, commercial
+  included, with the source named, https://naehrwertdaten.ch
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. The rows as published are in
+`test/fixtures/real/food-tables.txt` and `test/fixtures/real/matvaretabellen.json`. The
 detail screen fetches the full profile from FoodData Central through the
 worker. Packaged foods come from Open Food Facts (ODbL; each product's data
 is shown with its source named on the food's page).

@@ -326,6 +326,8 @@ function swapWhyKeys(codes){
 function draftSwap(d,ei,id,how){
   const en=d&&d.entries&&d.entries[ei];
   if(!en||!exById(id)||en.exId===id)return -1;
+  if(en.pain)painLift(en);                     // an empty place: its sets go to what is put there
+  const own=bodyBlocked(id)?1:null;            // marked, and chosen by the person all the same
   const m=ST.mesos.find(x=>x.id===d.mesoId);
   const lo=en.tgt&&en.tgt.lo, hi=en.tgt&&en.tgt.hi, rr=entryRange(en);   // a range nobody set is not stored; the logic reads it
   const sg=suggestLoad(id,m,d.week,{dayIdx:d.dayIdx,lo:rr[0],hi:rr[1],rec:en.rec});
@@ -352,6 +354,7 @@ function draftSwap(d,ei,id,how){
     const nx={exId:id,src:null,was:en.exId,sets:left.map(fresh),...exNoteStart(id,''),rest:en.rest,
       hint:sg?sg.why:null,ss:en.ss||null,tgt:tgt};
     if(en.rec)nx.rec=en.rec;
+    if(own)nx.own=1;
     d.entries.splice(ei+1,0,nx);
     return ei+1;
   }
@@ -360,6 +363,7 @@ function draftSwap(d,ei,id,how){
   if(how==='wrong')en.was=en.was&&en.was!==id?en.was:null;
   else{const orig=en.was||en.exId; en.was=orig===id?null:orig}
   exNoteSwap(en,id,how==='wrong');
+  if(own||en.own)en.own=own;
   en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt;
   /* the plan's finisher: back with the plan's own movement, gone on a multi-joint one (session.js) */
   const sl=en.src!=null&&m&&m.days&&m.days[d.dayIdx]&&m.days[d.dayIdx].slots[en.src];
