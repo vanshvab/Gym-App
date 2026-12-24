@@ -63,6 +63,7 @@ public/
 
 | Файл | Відповідає за |
 |---|---|
+| `core/store-app.js` | `storeApp()`: ios, android чи порожньо в браузері; єдине місце, де питають, чи це апка з магазину |
 | `core/dates.js` | Дати в локальному часі, `uid()` |
 | `core/lang.js` | Мова інтерфейсу і `t('ключ', {змінні})`: англійська — джерело, українська — переклад, множина через `Intl.PluralRules` |
 | `core/store.js` | `ST`, `load()` / `save()`, читачі зі значеннями за замовчуванням |
@@ -291,6 +292,7 @@ public/
 | `worker/input.js` | Єдине місце, де тіло запиту стає значеннями: розмір, тип, обрізання |
 | `worker/headers.js` | Заголовки безпеки (CSP, HSTS…) для кожної відповіді |
 | `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін |
+| `worker/apple.js` | Вхід з Apple на сайті й у застосунку з App Store: перевірка токена, відкликання доступу, сповіщення Apple |
 | `worker/ai-guard.js` | Захист ШІ від зловживань: темп на акаунт, денна стеля акаунта (лише проти зловживань), листи власнику |
 | `worker/ai-fault.js` | Why Claude refused the account (spend limit, no credits, key revoked): one letter a day to the owner; the hourly sweep of stale AI reservations |
 | `worker/ai-coach.js` | ШІ-функції коуча: заміна вправи, тижневий підсумок, чернетка блоку |

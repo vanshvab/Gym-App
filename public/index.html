@@ -5975,6 +5975,20 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .signin #au_code{font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .signin .k-btn{min-height:54px;border-radius:16px;font-size:17px;width:100%}
 .signin .fs-legal{margin:0;flex-wrap:wrap}
+/* Apple and Google as two tiles with nothing but their logos (Ivan, 24 Dec: «зробити їх іконками лише Apple і Google»), so no
+   other typeface stands beside ours. Apple: black or white, their logo-only file at the button's full height. */
+.signin-ways{display:flex;justify-content:center;gap:var(--sp-4)}
+.signin .k-btn.signin-way{flex:none;width:60px;height:60px;min-height:60px;padding:0;border-radius:16px;overflow:hidden}
+.signin-way img{width:60px;height:60px;flex:none}
+.signin .applebtn{background:#fff}.applebtn .on-l{display:none}
+.signin-or{display:flex;align-items:center;gap:var(--sp-3);color:var(--fg-2);font-size:14px}.signin-or::before,.signin-or::after{content:'';flex:1;height:1px;background:var(--line-strong)}
+:root[data-theme=light] .applebtn{background:#000}
+:root[data-theme=light] .applebtn .on-l{display:block}:root[data-theme=light] .applebtn .on-d{display:none}
+@media (prefers-color-scheme:light){:root:not([data-theme]) .applebtn{background:#000}:root:not([data-theme]) .applebtn .on-l{display:block}:root:not([data-theme]) .applebtn .on-d{display:none}}
+/* Google's own rules (developers.google.com/identity/branding-guidelines): its Neutral button in icon mode, the only one of
+   the three without an outline, with their picture of the logo on the button's own colour. */
+.signin .googlebtn{background:#F2F2F2}
+.signin .googlebtn img{width:46px;height:46px}
 .signin .fs-legal+.fs-legal{margin-top:calc(-1*var(--sp-3))}
 .signin-data{min-height:44px;padding:0 6px;border:0;background:none;font:inherit;color:var(--fg-2);text-decoration:underline;text-underline-offset:3px}
 html.kb .signin .fs-legal{display:none}
@@ -6952,6 +6966,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 
 <!-- Loaded in dependency order: core, then domain, then data, then UI, then boot.
      ARCHITECTURE.md explains the layering and why domain/ stays free of the DOM. -->
+<script src="js/core/store-app.js"></script>
 <script src="js/core/dates.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/core/drafts.js"></script>

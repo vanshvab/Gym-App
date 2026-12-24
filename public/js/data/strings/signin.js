@@ -22,7 +22,13 @@ strings('signin',{
   keep:      ['Everything you logged on this phone will go into your account.', 'Усе, що записано на цьому телефоні, перейде у твій акаунт.'],
   mail:      ['Your email', 'Твоя пошта'],
   send:      ['Send code', 'Надіслати код'],
+  or:        ['or sign in with', 'або увійти через'],
   google:    ['Sign in with Google', 'Увійти через Google'],
+  /* One of Apple's own three titles for this button; the wording is theirs. */
+  apple:     ['Sign in with Apple', 'Увійти з Apple'],
+  appleNo:   ['Apple did not confirm the sign-in. Try again', 'Вхід через Apple не підтверджено. Спробуй ще раз'],
+  appleMail: ['Apple gave no confirmed email. Sign in with a code instead', 'Від Apple не надійшло підтвердженої пошти. Увійди за кодом'],
+  appleDown: ['Apple is not answering. Try again a little later', 'Apple не відповідає. Спробуй трохи згодом'],
   codeT:     ['Check your email', 'Перевір пошту'],
   codeS:     ['The code is in the letter to {email}.', 'Код у листі на {email}.'],
   code:      ['Six-digit code', 'Код із шести цифр'],
