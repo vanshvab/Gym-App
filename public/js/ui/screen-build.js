@@ -39,13 +39,20 @@ function sbSet(steps,keep){
   const h=$('#sb_w'); if(h){h.value=sbPack();uiFormKeep()}
   render(); return true;
 }
+/* Another day for a new one: a change like the rest, kept in the draft. */
+function sbDayTo(d){SB.date=d;sbSet()}
 /* The draft is read once, when the screen is opened; after that what is on the screen is the truth. */
 function sbArrive(p){
   setTimeout(function(){
     const c=NAV[NAV.length-1]; if(!c||c.screen!=='calEdit'||!SB||SB.e!==c||!$('#sb_w'))return;
     const id=sbDraft(p), d=SB.read?null:formDraftOf(id), o=d&&sbRead(d.f.sb_w), was=sbPack();
     SB.read=1;
-    if(o&&o.from===SB.from)sbTake(o); else if(o)SB.old=o;
+    if(o&&o.from===SB.from){
+      sbTake(o);
+      /* opened from Sport no day was asked for, so the one the draft was meant for is still the day */
+      if(!p.cal&&!p.id&&!p.date&&o.date>=today())SB.date=calNav().date=o.date;
+    }
+    else if(o)SB.old=o;
     if(sbPack()!==was){render();return}
     uiFormDraft(id,'.k-screen');
     $('#sb_w').value=was;$('#sb_n').value=SB.name;
@@ -85,6 +92,7 @@ function viewCalEdit(p){
   const date=sbDate(), ms=STW_METRICS[SB.sport], m=sbAim(), thr=m==='hr'?hrOn(date,SB.sport).thr:thrAt(STW_THR[m][0],STW_THR[m][1],date), out=[];
   if(SB.old)out.push(uiList([uiRow({raw:true,cls:'zn-row',pic:uiPic('undo'),label:esc(t('build.old')),sub:esc(t('build.oldSub')),onclick:'sbOld()'})]));
   out.push(sbStats(date));
+  if(!p.cal&&!p.id)out.push(uiList([uiRow({raw:true,pic:uiPic('calendar'),label:esc(t('cal.day')),value:calDate(date,1),chev:true,onclick:'calDays(null)'})]));
   out.push('<div class="k-group">'+sbList(SB.steps,'',date)+'<p class="tiny muted">'+esc(t('build.holdHint'))+'</p><div class="k-chips sb-add">'+[['build.addStep','sbAddStep()'],['build.addRep','sbAddRep()'],['build.addTpl','sbTplSheet()']].map(x=>'<button type="button" class="k-chip" onclick="'+x[1]+'">'+icon('plus',15)+' '+esc(t(x[0]))+'</button>').join('')+'</div></div>');
   out.push('<div class="k-group"><div class="k-sec">'+esc(t('build.aim'))+'</div>'+uiSeg({id:'sbaim',label:t('build.aim'),cur:m,act:'sbAimSet({v})',items:ms.map(k=>[k,t(SB_AIM[k])])})+'</div>');
   if(!(thr>0))out.push(uiList([uiRow({pic:uiPic(m==='hr'?'heart':SCOPE_ICON[SB.sport]),raw:true,cls:'zn-row',label:esc(t('build.noThr')),sub:esc(t(m==='hr'?'build.noThrH':m==='power'?'build.noThrW':'build.noThrP')),chev:true,onclick:"go('thrEdit',{kind:'"+m+"',sc:'"+SB.sport+"'})"})]));
@@ -192,7 +200,7 @@ function sbSave(){
   uiFormDone(id);if(keep)stwSave(w);
   /* from "Plan a workout": its day and its weeks are the ones chosen there */
   const at={date:sbDate()}, n=+p.rep||1, prev=NAV[NAV.length-2]; if(prev&&prev.screen==='calAdd')NAV.pop();
-  calAdded(n>1?calSeries(at,n,w):[calPut(at,w)].filter(Boolean));
+  calAdded(n>1?calSeries(at,n,w):[calPut(at,w)].filter(Boolean),keep);
 }
 function sbMineDel(){const id=calNav().id;confirmSheet(t('build.mineDel')+'?',t('cal.delB'),t('cal.delOk'),function(){uiFormDone(sbDraft(calNav()));stwOff(id);closeSheet();navBack();toast(t('build.mineGone'),{kind:'ok',action:{label:t('build.undo'),fn(){const w=(ST.stw||[]).find(x=>x.id===id);if(w){stwSave(w);render()}}}})})}
 /* The day and the weeks a new one was meant for, out of its draft. */

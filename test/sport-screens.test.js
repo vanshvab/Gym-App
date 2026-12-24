@@ -3,7 +3,7 @@
 
      №3  a week with nothing in it showed "0 · 0 h · 0.0 h vs last week": nothing compared with nothing.
          It says "nothing this week, the last one was on …" instead, and keeps no figure tiles.
-         "Log a workout" stood as a big card on Other and as a row at the bottom on Bike/Run: now ONE main button,
+         "Log a workout" stood as a big card on Other and as a row at the bottom on Bike/Run: now ONE button,
          in the same place (#sportlog, under what the mode shows), on every mode — empty or not.
 
    Expected values are written out here by hand from the seeded workouts, not read off the app.
@@ -64,7 +64,7 @@ const OLD=[{type:'bike',dist:10,dur:30,date:'2026-12-01'}];
     // last week had 30 min, so the comparison is real: 0.5 − 0.5 = 0
     await p.close();
   });
-  await t('"Log a workout" is one main button in one place on every mode, empty or not',async function(){
+  await t('logging a finished workout is one button in one place on every mode, empty or not',async function(){
     const seen=[];
     for(const [sc,acts] of [['bike',OLD],['run',[]],['swim',[]],['other',[]],['other',[{type:'hike',dur:90,date:'2026-12-08'}]],['bike',[]]]){
       const p=await page('en',sc,acts), r=await read(p);
