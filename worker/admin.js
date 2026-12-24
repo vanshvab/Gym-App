@@ -50,6 +50,7 @@ import { garminConfig } from './garmin.js';
 import { guardLimits } from './ai-guard.js';
 import { ageYears, AGE } from './age.js';
 import { ERASE } from './account.js';
+import { isReviewId } from './review.js';
 
 const MIN = 60e3, HOUR = 3600e3, DAY = 864e5, WEEK = 7 * DAY;
 
@@ -87,7 +88,7 @@ export function ownerIds(env) {
    id, exactly — never a prefix or a part of one. */
 export function roleOf(env, me) {
   const id = me && typeof me.id === 'string' ? me.id : '';
-  return id && ownerIds(env).includes(id) ? 'owner' : 'user';
+  return id && !isReviewId(id) && ownerIds(env).includes(id) ? 'owner' : 'user';
 }
 
 /* When the session behind this request was created, or 0. */
