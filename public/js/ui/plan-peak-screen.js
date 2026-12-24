@@ -94,7 +94,7 @@ function viewPeak(){
     const can=!g.block&&c.ok, on=can&&picks.indexOf(c.id)>=0, few=c.why==='few'||c.why==='none';
     const sub=c.ok?pkBaseSub(c.id,c.base.full)+' · '+t('peak.subN',{n:c.n}):
       c.why==='few'?(shut?t('peak.left',{n:c.need-c.n}):t('peak.whyFew',{n:c.n,need:c.need})):c.why==='none'?t('peak.whyNone'):c.why==='noest'?t('peak.whyNoEst'):
-      t(c.why==='injury'?'peak.whyInjury':'peak.whyHurts',{area:pkArea(c)});
+      c.why==='back'?t('avoid.backMax',{n:BACK_WEEKS}):t(c.why==='injury'?'peak.whyInjury':'peak.whyHurts',{area:pkArea(c)});
     return uiRow({label:pkName(c.id),raw:false,rawSub:true,sub:sub,cls:'pk-pick'+(can||shut?'':' pk-dim'),
       attr:can?'role="checkbox" aria-checked="'+on+'" data-ex="'+c.id+'"':'aria-disabled="true" data-ex="'+c.id+'"',
       pic:shut?'':'<span class="chk" aria-hidden="true" aria-checked="'+on+'">'+(on?icon('check',16):'')+'</span>',
