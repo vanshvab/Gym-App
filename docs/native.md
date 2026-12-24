@@ -64,6 +64,7 @@ revoke it in the same place and make a new one. The workflow has not been run wi
    checkout. If it ever returns, the stores' purchase rules come first.
 3. Saving and sharing files: a web view does not download, so exports need the phone's share sheet.
 4. Connecting Garmin, Wahoo and the others: the approval page opens in the browser and must come back into the app.
-5. Links `overhuman.app/?add=…` opening the app; notifications (APNs, FCM); Apple Health and Health Connect; Bluetooth.
+5. Links `overhuman.app/?add=…` opening the app; notifications (APNs, FCM); Apple Health and Health Connect
+   (plan: `docs/health-store.md`); Bluetooth.
 6. Store texts, forms, the reviewer's sign-in. The privacy manifest names the one phone function we use that Apple asks a
    reason for (file dates, by the Filesystem plugin); what data we collect is still to be written in it and in the store form.
