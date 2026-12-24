@@ -174,7 +174,7 @@ const SHELL = [
 /* Loaded by code rather than by a <script> tag, so not in index.html's
    list: the barcode reader's worker and its engine. Scanning a barcode needs
    no network (the lookup asks this phone first), so they are kept offline. */
-const LAZY = ['./js/vendor/qrcode-generator-2.0.4.js', './js/scan-worker.js', './js/vendor/zxing-wasm-3.1.8/zxing-reader.js', './js/vendor/zxing-wasm-3.1.8/zxing_reader.wasm'];
+const LAZY = ['./js/data/foods-more.js', './js/vendor/qrcode-generator-2.0.4.js', './js/scan-worker.js', './js/vendor/zxing-wasm-3.1.8/zxing-reader.js', './js/vendor/zxing-wasm-3.1.8/zxing_reader.wasm'];
 const STATIC = SHELL.filter(u => !u.startsWith('./js/')).concat(LAZY);
 const scriptsOf = html => (String(html).match(/<script src="[^"]+"/g) || [])
   .map(m => /"([^"]+)"/.exec(m)[1]).filter(u => !/^(?:[a-z]+:)?\/\//i.test(u)).map(u => './' + u.replace(/^\.?\//, ''));
@@ -195,25 +195,42 @@ const BUILD = (/^overhuman-v\d+-([0-9a-f]+)$/.exec(CACHE) || [])[1] || '';
 const buildOf = u => { const m = /\.js\?(?:[^#]*&)?v=([0-9a-z]+)/.exec(String(u)); return m ? m[1] : ''; };
 const buildOk = (text, v) => { const m = /\/\* overhuman-build ([0-9a-z]+) \*\/\s*$/.exec(String(text)); return !!m && m[1] === v; };
 
-self.addEventListener('install', e => {
-  // cache:'reload' — straight from the network. Plain addAll may take the
-  // browser's HTTP-cached copies, and a new version would install old files.
-  /* Then every stamped script is read back: one from another build and the
-     install fails, this cache is dropped and the worker already running stays
-     — a phone keeps the whole old version rather than half of each. */
-  e.waitUntil(fetch('./index.html', { cache: 'reload' })
-    .then(r => { if (!r.ok) throw new Error('index.html ' + r.status); return r.text(); })
-    .then(html => caches.open(CACHE).then(c => {
-      const urls = STATIC.concat(scriptsOf(html));
-      const stamped = urls.filter(buildOf);
-      if (BUILD) { const off = scriptsOf(html).filter(u => buildOf(u) !== BUILD); if (off.length) throw new Error('not build ' + BUILD + ': ' + off[0]); }
-      return c.addAll(urls.map(u => new Request(u, { cache: 'reload' })))
-        .then(() => Promise.all(stamped.map(u => c.match(u).then(r => r ? r.text() : '').then(t => {
-          if (!buildOk(t, buildOf(u))) throw new Error('stale file under build ' + buildOf(u) + ': ' + u);
-        }))));
-    }).catch(err => Promise.resolve().then(() => caches.delete(CACHE)).then(() => { throw err; }, () => { throw err; })))
-    .then(() => self.skipWaiting()));
-});
+const inCache = (c, u) => c.match(u).then(r => !r ? false : buildOf(u) ? r.text().then(t => buildOk(t, buildOf(u))) : true);
+const ofBuild = html => { const s = scriptsOf(html); return s.length > 0 && s.every(u => buildOf(u) === BUILD); };
+
+/* One build, whole. cache:'reload' — straight from the network: plain addAll may take the browser's HTTP-cached
+   copies, and a new version would install old files. Then every stamped script is read back: one from another build
+   and the install fails, what it brought is dropped and the worker already running stays — a phone keeps the whole
+   old version rather than half of each.
+   The same build may be installed again: Safari does it when the certificate or the network changed, not only the
+   code (24 Dec). Its cache is then the one the app on screen runs from, so only what is missing in it is fetched,
+   mostly nothing, and a failure never empties it. */
+async function installBuild() {
+  const lived = (await caches.keys()).includes(CACHE);
+  const c = await caches.open(CACHE);
+  let missing = [];
+  try {
+    const kept = lived && BUILD ? await c.match('./index.html') : null;
+    let html = kept ? await kept.text() : '';
+    if (!html || !ofBuild(html)) {
+      const r = await fetch('./index.html', { cache: 'reload' });
+      if (!r.ok) throw new Error('index.html ' + r.status);
+      html = await r.text();
+      if (BUILD && !ofBuild(html)) throw new Error('not build ' + BUILD + ': ' + scriptsOf(html)[0]);
+    }
+    const urls = STATIC.concat(scriptsOf(html));
+    const ok = await Promise.all(urls.map(u => lived && BUILD ? inCache(c, u) : false));
+    missing = urls.filter((u, i) => !ok[i]);
+    if (missing.length) await c.addAll(missing.map(u => new Request(u, { cache: 'reload' })));
+    await Promise.all(missing.filter(buildOf).map(async u => {
+      if (!await inCache(c, u)) throw new Error('stale file under build ' + buildOf(u) + ': ' + u);
+    }));
+  } catch (err) {
+    try { if (lived) await Promise.all(missing.filter(buildOf).map(u => c.delete(u))); else await caches.delete(CACHE); } catch (x) {}
+    throw err;
+  }
+}
+self.addEventListener('install', e => { e.waitUntil(installBuild().then(() => self.skipWaiting())); });
 
 /* A stamped script missing from every cache: from the network, read, and
    kept only if it is the build its address names. A stale copy is asked for
@@ -235,7 +252,9 @@ function fetchBuild(req, v, again) {
 
 /* The page can ask which version it is running. */
 self.addEventListener('message', e => {
-  if (e.data === 'version' && e.source) e.source.postMessage({ version: CACHE });
+  if (e.data !== 'version') return;
+  const to = (e.ports && e.ports[0]) || e.source;
+  if (to) to.postMessage({ version: CACHE });
 });
 
 self.addEventListener('activate', e => {

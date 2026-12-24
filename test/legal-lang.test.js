@@ -26,9 +26,7 @@ const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','
   /* age 16+ (15 Dec 2026): the Norwegian eating-disorder service and its address, the Norwegian data act's own name */
   'ROS','ros','no','personopplysningsloven',
   /* the page about the app: the workout files it reads and the phones' health stores */
-  'FIT','TCX','GPX','Health','Android',
-  /* the name of Cloudflare's visit counter (23 Dec 2026) */
-  'Web','Analytics']);
+  'FIT','TCX','GPX','Health','Android']);
 let pass=0,fail=0;
 const t=(n,f)=>{try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n     '+e.message)}};
 ['privacy','terms','about'].forEach(page=>{

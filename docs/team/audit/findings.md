@@ -83,7 +83,7 @@ twice or dropped. State of origin/main 0164c12d (15 Dec 2026).
 | CMP-C5 | statistics | P1~ | Current week zones warn on Tuesday | open in part (statuses #87; "so far" on zones/radar not done) |
 | CMP-C6 | sport | P1~ | Endurance week: Tuesday vs whole last week | open (`screen-sport.js:71`, not caught by the guard) |
 | CMP-C7 | recovery | P1~ | Steps/stress coloured, unsourced thresholds | in-progress a7dbc113 |
-| CMP-C8 | ai | P2~ | "down 5 %" text, rule is 2.5 % | open (`strings/coach.js:72`) |
+| CMP-C8 | ai | P2~ | "down 5 %" text, rule is 2.5 % | fixed 22 Dec: texts name 2.5 %, test/coach-strdown-percent.test.js |
 | CMP-C9 | nutrition | P2~ | Planned carb shift green | open (`screen-strategy.js` in baseline) |
 | CMP-C10 | health | P2~ | Weight caption vs single previous weigh-in | in-progress claude/fix-tracking 55099136 |
 | CMP-C11 | body | P2~ | Tape tone on 0.1 cm | open (`screen-body.js` in baseline) |

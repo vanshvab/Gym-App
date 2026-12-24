@@ -79,10 +79,12 @@ function muscleTiredness(now){
 function weekRecDay(m,w,now){
   const open=openDays(m,w); if(!open.length)return{day:-1,tired:[],passed:-1,because:[],sore:false};
   const rec=muscleTiredness(now);
+  /* A day whose movements the body blocks today goes behind one that can be trained (avoid.js). */
+  const shut=i=>{const sl=m.days[i].slots||[];return typeof bodyBlocked==='function'&&sl.length?sl.filter(s=>bodyBlocked(s.exId)).length/sl.length:0};
   let best=open[0], bestN=Infinity, bestT=[];
   open.forEach(i=>{
     const all=dayMuscles(m,i), tired=all.filter(k=>rec[k]),
-      share=all.length?tired.length/all.length:0;
+      share=(all.length?tired.length/all.length:0)+shut(i);
     if(share<bestN){best=i;bestN=share;bestT=tired}
   });
   /* Why not the next day in plan order — said in one line on the home screen. */
