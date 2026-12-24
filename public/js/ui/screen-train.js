@@ -2385,9 +2385,11 @@ function wadvHtml(adv){
 }
 /* The warm-up is read inside the workout and never on the day card (Ivan, 22 Dec: «розминка переноситься всередині
    тренування, не треба вона тут»). A workout of the plan that opens with no warm-up of its own (the blocks refused or not
-   asked about yet) has this row at its top: how long and what, the advice a tap away. It goes with the first set done. */
+   asked about yet) has this row at its top: how long and what, the advice a tap away. Once a set is done the workout opens without it; on the
+   screen it already stands on it stays, or the first tick would pull every set up from under the finger (24 Dec, 73 px). */
 function wadvRow(d,m){
-  if(!m||wcHas(d).warm||d.entries.some(en=>en.wc==='warm'||en.sets.some(s=>s.done)))return'';
+  if(!m||wcHas(d).warm||d.entries.some(en=>en.wc==='warm'))return'';
+  if(d.entries.some(en=>en.sets.some(s=>s.done))&&!document.getElementById('wadvrow'))return'';
   const adv=warmupAdvice(d); if(!adv.lines.length)return'';
   const R={legs:'wadv.rLegs',hinge:'wadv.rHinge',push:'wadv.rPush',pull:'wadv.rPull'};
   return'<div id="wadvrow" class="wadvrow">'+uiList([uiRow({pic:uiPic('flame'),label:t('wadv.sum',{min:adv.min}),
