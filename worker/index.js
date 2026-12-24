@@ -37,7 +37,7 @@ import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proItemsRoute } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute } from './billing.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -2265,7 +2265,7 @@ const ROUTES = checkRoutes([
      is checked over the bytes that arrived. */
   { method: 'POST', path: 'billing/webhook/stripe', auth: 'public', rate: 'stripe', raw: true, handler: async ({ req, env, body }) => stripeWebhook(env, body, req.headers, BILL_DEP) },
   /* what the free plan holds, the same for everyone: the Pro screen of someone not signed in */
-  { method: 'GET', path: 'billing/plan', auth: 'public', handler: async ({ env }) => json({ free: await freePlan(env) }) },
+  { method: 'GET', path: 'billing/plan', auth: 'public', handler: async ({ env }) => json({ free: await freePlan(env), shown: proShown(env) }) },
   { method: 'GET', path: 'billing/me', auth: 'user', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/checkout', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/portal', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
