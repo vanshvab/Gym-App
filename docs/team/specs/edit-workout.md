@@ -2,7 +2,7 @@
 
 Ivan, 24 Dec, of the mockup: yes, with three additions, all of them in this page: Garmin's calories stay and say which time they were
 counted over; a correction reaches records, gear, weekly totals and plan against done at once; it travels between devices with the
-time it was decided. A second yes the same day added average power (section 7). Why it is asked for: `claude/research/trainingpeaks-2026-12-24.md`, fix 1.
+time it was decided. A second yes the same day added average power (section 7); its mockup and the threshold card are approved too. Why it is asked for: `claude/research/trainingpeaks-2026-12-24.md`, fix 1.
 
 Screen: chat A. Data and calculation: chat B. Function names below are proposals; the behaviour is not. Checked against main `04195b87`.
 
@@ -42,6 +42,8 @@ The pictures are not in the repository. All numbers here are invented. Phone and
 4. **The threshold, after saving.** On the workout, and on the zones screen, the card the app already has for a proposal (`zn-offer`, «Now → Would
    be»): «This threshold came from a false record», the date it was accepted, what it was before, and that the load since that date is
    counted again. Two buttons: «Bring back 240», «Keep 285». Nothing changes without a tap.
+   The card is there only while the false threshold is the one in force. Once the person sets another one by hand, from a test or from an offer,
+   on this device or another, there is no card, here or on the zones screen.
 5. **Effort alone.** «Rate it» opens a sheet with the ten choices, no keyboard, and the load that follows. With no power, pace, zones or pulse the
    load is «—» with the reason and the same «Rate it».
 
@@ -131,6 +133,9 @@ over them, built once per state, **the same object each time** (`stMemoOf` cache
   «Bring back» switches the false one off (`thrOff`), so the load since its date is counted with the earlier one. With none before it
   the offer is to switch it off, and the load then comes from pulse. The same for a threshold of pace or pulse.
   Putting Garmin's record back does not touch the threshold either.
+- **The card's numbers are read at every draw, never stored.** «Now» is the threshold in force today, «Would be» the one that would be in force
+  without the false one, so an earlier threshold changed by hand shows its new value. The tap checks again: if the false threshold is no longer
+  in force (a sync came in while the card was open), nothing is written and the card goes.
 - **Plan against done** is counted again. A link made by hand stays, even when the workout moves to another day; one the app found is found again.
 - **The preview writes nothing.** B gives `actFixPreview(a, f, rpe)` → `{load:{was,now,src}, pace, plan, fit, form, records, thr, gear}`; A only draws it.
   The saved result must equal the preview.
@@ -186,3 +191,5 @@ Expected values by hand or from the formula, each checked by putting the defect 
 14. The threshold: unchanged after saving, after a sync and after «Put back». «Bring back» gives the earlier value from the false one's date and the load
     since then by it; «Keep» is not asked again, on another device too. With no earlier threshold nothing is invented. A threshold typed by hand or
     from a test, even of the same value, is never called false.
+15. The card and a threshold changed meanwhile: set by hand on this device, or arriving from another, it takes the card off both screens; an earlier
+    threshold changed by hand changes the number on the card and on its button; a tap on a card drawn before the change writes nothing.
