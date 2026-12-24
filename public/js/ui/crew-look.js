@@ -23,22 +23,31 @@
 */
 
 /* The chat's backgrounds, in the picker's order. One more is one line here, its name in data/strings/crewlook.js and its
-   files (scripts/chat-backgrounds.py). `pic` is a picture in public/img/chatbg/ (-d dark, -l light, -w a computer's,
+   files (scripts/chat-backgrounds.py). `in` is its group, `pic` a picture in public/img/chatbg/ (-d dark, -l light, -w a computer's,
    -s the picker's small one), `over` a pattern laid on it; without `pic` it is drawn by CSS (.clbg-<id>). A line never
    leaves the list and an id never changes: people have chosen it (viewSet 'chat.bg'). Names are keys written out whole
    (test/strings.test.js). */
 const CHATBGS=[
-  {id:'plain',name:'crewlook.bg.plain'},
-  {id:'glow-violet',name:'crewlook.bg.glowViolet',pic:'glow-violet'},
-  {id:'glow-dawn',name:'crewlook.bg.glowDawn',pic:'glow-dawn'},
-  {id:'silk-violet',name:'crewlook.bg.silkViolet',pic:'silk-violet'},
-  {id:'silk-deep',name:'crewlook.bg.silkDeep',pic:'silk-deep'},
-  {id:'silk-graphite',name:'crewlook.bg.silkGraphite',pic:'silk-graphite'},
-  {id:'pattern',name:'crewlook.bg.pattern',pic:'glow-violet',over:'pattern'},
-  {id:'dots',name:'crewlook.bg.dots'},
-  {id:'lines',name:'crewlook.bg.lines'},
-  {id:'plates',name:'crewlook.bg.plates'},
-  {id:'dusk',name:'crewlook.bg.dusk'}];
+  {id:'plain',in:'light',name:'crewlook.bg.plain'},
+  {id:'glow-violet',in:'light',name:'crewlook.bg.glowViolet',pic:'glow-violet'},
+  {id:'glow-dawn',in:'light',name:'crewlook.bg.glowDawn',pic:'glow-dawn'},
+  {id:'glow-sunset',in:'light',name:'crewlook.bg.glowSunset',pic:'glow-sunset'},
+  {id:'glow-rose',in:'light',name:'crewlook.bg.glowRose',pic:'glow-rose'},
+  {id:'glow-ocean',in:'light',name:'crewlook.bg.glowOcean',pic:'glow-ocean'},
+  {id:'glow-aurora',in:'light',name:'crewlook.bg.glowAurora',pic:'glow-aurora'},
+  {id:'glow-forest',in:'light',name:'crewlook.bg.glowForest',pic:'glow-forest'},
+  {id:'dusk',in:'light',name:'crewlook.bg.dusk'},
+  {id:'silk-violet',in:'silk',name:'crewlook.bg.silkViolet',pic:'silk-violet'},
+  {id:'silk-deep',in:'silk',name:'crewlook.bg.silkDeep',pic:'silk-deep'},
+  {id:'silk-graphite',in:'silk',name:'crewlook.bg.silkGraphite',pic:'silk-graphite'},
+  {id:'silk-sunset',in:'silk',name:'crewlook.bg.silkSunset',pic:'silk-sunset'},
+  {id:'silk-aurora',in:'silk',name:'crewlook.bg.silkAurora',pic:'silk-aurora'},
+  {id:'silk-rose',in:'silk',name:'crewlook.bg.silkRose',pic:'silk-rose'},
+  {id:'pattern',in:'pattern',name:'crewlook.bg.pattern',pic:'glow-violet',over:'pattern'},
+  {id:'dots',in:'pattern',name:'crewlook.bg.dots'},
+  {id:'lines',in:'pattern',name:'crewlook.bg.lines'},
+  {id:'plates',in:'pattern',name:'crewlook.bg.plates'}];
+const CHATBG_IN=[['light','crewlook.bgIn.light'],['silk','crewlook.bgIn.silk'],['pattern','crewlook.bgIn.pattern']];   // the picker's groups (Ivan, 24 Dec), in order
 const CL_SWIPE=56;                       // px a message travels before it becomes a reply
 
 function chatBg(){
@@ -601,9 +610,10 @@ function clBgSay(mine){
 function clBgHtml(){
   const cur=chatBg(), say='<span class="cl-bgsay you">'+clBgSay(false)+'</span><span class="cl-bgsay me">'+clBgSay(true)+'</span>';
   return'<div class="cl-bgsheet">'+uiStack('<h3>'+esc(t('crewlook.bg'))+'</h3>',
-    '<div class="cl-bgs hstrip">'+CHATBGS.map(function(b){
+    uiSeg({id:'chatbg',label:t('crewlook.bg'),cur:chatBgOf(cur).in,act:'clBgGo({v})',items:CHATBG_IN.map(function(g){return[g[0],t(g[1])]})}),
+    '<div class="cl-bgs hstrip" onscroll="clBgSeen(this)">'+CHATBGS.map(function(b){
       const on=b.id===cur;
-      return'<button type="button" class="cl-bgopt'+(on?' on':'')+'" data-bg="'+b.id+'" aria-label="'+esc(t(b.name))+'" aria-pressed="'+on+'" onclick="clBgSet(\''+b.id+'\')">'+
+      return'<button type="button" class="cl-bgopt'+(on?' on':'')+'" data-bg="'+b.id+'" data-in="'+b.in+'" aria-label="'+esc(t(b.name))+'" aria-pressed="'+on+'" onclick="clBgSet(\''+b.id+'\')">'+
         '<span class="cl-sw '+chatBgClass(b.id)+'" style="'+chatBgStyle(b.id,true)+'" aria-hidden="true">'+say+'<span class="cl-bgtick">'+icon('check',16)+'</span></span>'+
         '<span class="cl-bgname" aria-hidden="true">'+esc(t(b.name))+'</span></button>';
     }).join('')+'</div>',
@@ -613,6 +623,26 @@ function clBgSheet(){
   CLBG_WAS=chatBg();sheet(clBgHtml());
   const on=document.querySelector('.cl-bgopt.on'), row=on&&on.parentNode;
   if(row)row.scrollLeft=on.offsetLeft-(row.clientWidth-on.offsetWidth)/2;
+}
+/* The groups stand in one row: a tap on a group's name brings its first one to the edge, and the switch follows the
+   finger that slides the row. */
+let CLBG_GO=0;
+function clBgGo(g){
+  const row=document.querySelector('.cl-bgs'), o=row&&row.querySelector('[data-in="'+g+'"]'); if(!o)return;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  CLBG_GO=Date.now()+(calm?0:600);clBgMark(g);
+  row.scrollTo({left:o.offsetLeft-row.querySelector('.cl-bgopt').offsetLeft,behavior:calm?'auto':'smooth'});
+}
+function clBgSeen(row){
+  if(Date.now()<CLBG_GO)return;                        // on its way to the group that was tapped
+  const mid=row.scrollLeft+row.clientWidth/2, all=Array.from(row.querySelectorAll('.cl-bgopt'));
+  const o=all.filter(function(x){return x.offsetLeft<=mid}).pop()||all[0];
+  if(o)clBgMark(o.dataset.in);
+}
+function clBgMark(g){
+  const r=document.querySelector('#seg-chatbg .k-segrow'); if(!r||r.dataset.cur===g)return;
+  r.dataset.cur=g;
+  r.querySelectorAll('[role=tab]').forEach(function(b){const on=b.dataset.v===g;b.setAttribute('aria-selected',on);if(on)r.querySelector('.k-segpill').style.gridColumn=b.style.gridColumn});
 }
 /* The sheet is not drawn again: the row stays where the finger left it and no picture blinks. */
 function clBgSet(k){
@@ -624,7 +654,7 @@ function clBgSet(k){
   const back=document.querySelector('.cl-bgend .k-btn'); if(back)back.hidden=k===CLBG_WAS;
   if(SHEET&&document.querySelector('.cl-bgsheet'))SHEET=clBgHtml();
   /* the other theme's picture too, so the phone has both when the theme turns with no signal */
-  if(b.pic){const w=matchMedia('(min-width:768px)').matches?'-w':'';['d','l'].forEach(function(t){new Image().src='/img/chatbg/'+b.pic+'-'+t+w+'.webp'})}
+  if(b.pic){const w=matchMedia('(min-width:768px)').matches?'-w':'';['d','l'].forEach(function(t){new Image().src='/img/chatbg/'+b.pic+'-'+t+w+'.webp';if(b.over)new Image().src='/img/chatbg/'+b.over+'-'+t+'.svg'})}
 }
 
 /* ---------- Add a friend: a full-screen page (rule 9/11) ----------

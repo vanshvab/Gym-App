@@ -6,6 +6,7 @@
      - the time and the day scroll, so they are held against the worst place of the whole picture, not only their own;
      - a tap in the picker changes the conversation behind it at once, the row stays where it was, and «Put it back»
        returns the background the picker opened with;
+     - the groups: the switch opens on the chosen one's, a tap brings the group to the edge, sliding the row moves it;
      - one that was chosen before (Dusk, drawn by CSS) is still there, an unknown one falls to Plain;
      - only the chosen picture is fetched at full size: a phone's on a phone, a computer's on a computer, of the theme
        on screen, and the picker brings small ones only;
@@ -64,7 +65,7 @@ const settle=pg=>pg.evaluate(async()=>{document.getAnimations().forEach(a=>{try{
   const pics=list.filter(b=>b.pic);
   const big=[],gone=[];for(const b of pics)for(const th of ['d','l'])for(const f of ['','-w','-s'].map(s=>b.pic+'-'+th+s+'.webp').concat(b.over?[b.over+'-'+th+'.svg']:[])){
     const p=path.join(DIR,f);if(!fs.existsSync(p))gone.push(f);else if(fs.statSync(p).size>60*1024)big.push(f)}
-  t('every picture of the list is in the repository',pics.length>=6&&!gone.length,gone.join(', '));t('none is over 60 KB',!big.length,big.join(', '));
+  t('every picture of the list is in the repository',pics.length===14&&!gone.length,gone.join(', '));t('none is over 60 KB',!big.length,big.join(', '));
   t('the five there were are still on the list',['plain','dots','lines','plates','dusk'].every(k=>list.some(b=>b.id===k)),list.map(b=>b.id).join());
   const sw=fs.readFileSync(path.join(__dirname,'../public/sw.js'),'utf8');
   t('the service worker answers them from the store a new version keeps',/startsWith\('\/img\/chatbg\/'\)/.test(sw)&&/\(body\|bring\|chatbg\)/.test(sw),'not in sw.js');
@@ -79,7 +80,7 @@ const settle=pg=>pg.evaluate(async()=>{document.getAnimations().forEach(a=>{try{
     const T=th[0],w=wide?'-w':'';
     got.length=0;await pg.evaluate(()=>{viewSet('chat.bg','silk-deep');render()});await settle(pg);
     t(at+': drawn, it fetches its own picture for this theme and this width and no other',got.filter(f=>/webp$/.test(f)).join()==='silk-deep-'+T+w+'.webp',got.join());
-    for(const b of (wide?[pics[0],pics[3]]:pics)){
+    for(const b of (wide&&!SHOTS?[pics[0],pics[9]]:pics)){
       await pg.evaluate(k=>{viewSet('chat.bg',k);render()},b.id);await settle(pg);await shot(b.id);
       const r=await worst(pg);t(at+' '+b.id+': every word is read over it',r[0]>=4.5&&r[2]>=14,r.join(' '));
       const q=await anywhere(pg);t(at+' '+b.id+': the time and the day are read wherever they scroll',q[0]>=4.5,q.join(' '));if(process.env.V)console.log('   ',b.id,th,r[0],q[0]);
@@ -94,13 +95,19 @@ const settle=pg=>pg.evaluate(async()=>{document.getAnimations().forEach(a=>{try{
       const row=()=>pg.evaluate(()=>{const s=document.querySelector('.cl-bgs'),v=document.getElementById('chatv'),b=document.querySelector('.cl-bgend .k-btn');
         return{x:s.scrollLeft,cls:v.className.match(/clbg-\S+/g).join(),img:getComputedStyle(v,'::before').backgroundImage,back:!b.hidden,on:document.querySelector('.cl-bgopt.on').dataset.bg,stored:viewOf('chat.bg',''),
           say:document.querySelector('.cl-sw').textContent,clear:getComputedStyle(document.getElementById('scrim')).backdropFilter}});
-      const a=await row();t(at+': the picker opens on the chosen one, with nothing to put back',a.on==='dusk'&&!a.back,JSON.stringify(a));
+      const a=await row();t(at+': the picker opens on the chosen one, with nothing to put back',a.on==='dusk'&&!a.back&&await pg.evaluate(()=>document.querySelector('#seg-chatbg [aria-selected=true]').dataset.v==='light'),JSON.stringify(a));
       t(at+': the small ones carry two lines of this conversation',lang==='uk'?/145/.test(a.say)&&/Домовились/.test(a.say):/145/.test(a.say)&&/Deal/.test(a.say),a.say);
       t(at+': the conversation above the picker is not blurred',a.clear==='none',a.clear);
       await pg.evaluate(()=>{document.querySelector('.cl-bgs').scrollLeft=330});await pg.waitForTimeout(60);const x0=(await row()).x;
-      await pg.click('.cl-bgopt[data-bg="silk-violet"]');await pg.waitForTimeout(150);const b=await row();
-      t(at+': a tap changes the conversation behind at once and is kept',b.stored==='silk-violet'&&b.cls==='clbg-pic'&&/silk-violet-d\.webp/.test(b.img)&&b.on==='silk-violet',JSON.stringify(b));
-      t(at+': the row does not jump under the finger',Math.abs(b.x-x0)<160&&b.x>0,x0+' → '+b.x);await settle(pg);await shot('picker');
+      await pg.click('.cl-bgopt[data-bg="glow-sunset"]');await pg.waitForTimeout(150);const b=await row();
+      t(at+': a tap changes the conversation behind at once and is kept',b.stored==='glow-sunset'&&b.cls==='clbg-pic'&&/glow-sunset-d\.webp/.test(b.img)&&b.on==='glow-sunset',JSON.stringify(b));
+      t(at+': the row does not jump under the finger',Math.abs(b.x-x0)<=1&&b.x>300,x0+' → '+b.x);await settle(pg);await shot('picker');
+      const seg=()=>pg.evaluate(()=>{const r=document.querySelector('.cl-bgs'),l=r.getBoundingClientRect().left;return{on:document.querySelector('#seg-chatbg [aria-selected=true]').dataset.v,
+        first:[...r.children].find(o=>o.getBoundingClientRect().left>=l).dataset.in,pill:document.querySelector('#seg-chatbg .k-segpill').style.gridColumn}});
+      await pg.click('#seg-chatbg [data-v=pattern]');await pg.waitForTimeout(900);const g1=await seg();
+      t(at+': a tap on a group brings it',g1.on==='pattern'&&g1.first==='pattern'&&/^3/.test(g1.pill),JSON.stringify(g1));
+      await pg.evaluate(()=>{document.querySelector('.cl-bgs').scrollLeft=0});await pg.waitForTimeout(150);const g2=await seg();
+      t(at+': sliding the row back moves the switch',g2.on==='light'&&/^1/.test(g2.pill),JSON.stringify(g2));
       t(at+': Put it back is there once something changed',b.back,'hidden');
       await pg.click('.cl-bgend .k-btn');const c=await row();
       t(at+': and returns the one before',c.stored==='dusk'&&c.cls==='clbg-dusk'&&!c.back,JSON.stringify(c));
@@ -113,8 +120,8 @@ const settle=pg=>pg.evaluate(async()=>{document.getAnimations().forEach(a=>{try{
     }
     t(at+': no page errors',!P.errors.length,P.errors.join(' | '));await P.close();
   };
-  const PH={width:390,height:844};
+  const PH={width:390,height:844}, PC={width:1440,height:900};
   await Promise.all([run('uk','dark',PH),run('en','light',PH)]);await Promise.all([run('en','dark',PH),run('uk','light',PH)]);
-  await run('uk','dark',{width:1440,height:900});
+  await Promise.all([run('uk','dark',PC),run('en','light',PC)]);
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

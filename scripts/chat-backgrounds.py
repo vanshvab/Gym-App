@@ -72,6 +72,18 @@ def folds(ang, k, seed, dark, deep, mid, hi):
     return draw
 
 
+def two(ang, k, seed, dark, base, a, b):
+    """The same silk in two colours, one passing into the other down the screen."""
+    top, low = folds(ang, k, seed, dark, base, *a), folds(ang, k, seed, dark, base, *b)
+
+    def draw(size):
+        w, h = size
+        Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+        m = ss(.2, 1.0, Y / h + .25 * X / w / AR)[..., None]
+        return top(size) * (1 - m) + low(size) * m
+    return draw
+
+
 BG = {
     'glow-violet': (glow('#09090c', [(1.0, .1, .75, .5, .5, '#5b3fc4', .55), (.1, 2.1, .9, .5, -.3, '#2b1f66', .7)]),
                     glow('#f6f5fa', [(1.0, .1, .75, .5, .5, '#c9b8ff', .75), (.1, 2.1, .9, .5, -.3, '#dcd4ff', .8)])),
@@ -80,6 +92,22 @@ BG = {
     'silk-graphite': (folds(.95, 1.9, 3, 1, '#08080a', '#34343c', '#a9a9b8'), folds(.95, 1.9, 3, 0, '#f7f7f9', '#d3d3dc', '#ffffff')),
     'silk-violet': (folds(.7, 1.5, 11, 1, '#08070d', '#43308f', '#b7a2ff'), folds(.7, 1.5, 11, 0, '#f7f5fd', '#cdbfff', '#ffffff')),
     'silk-deep': (folds(1.15, 1.6, 21, 1, '#05090d', '#17486b', '#8fd0ff'), folds(1.15, 1.6, 21, 0, '#f4f8fb', '#b5d6ee', '#ffffff')),
+    'glow-ocean': (glow('#06090d', [(.1, .1, .9, .6, .3, '#0f5f8f', .7), (1.0, 1.5, .8, .7, 0, '#123a86', .65), (.2, 2.2, .7, .4, 0, '#0b6f78', .45)]),
+                   glow('#f3f8fb', [(.1, .1, .9, .6, .3, '#a9dcf5', .8), (1.0, 1.5, .8, .7, 0, '#c3d4fb', .75), (.2, 2.2, .7, .4, 0, '#b8ebe6', .7)])),
+    'glow-forest': (glow('#070a08', [(.95, .25, .8, .6, -.3, '#1f6b45', .65), (.05, 1.9, .95, .6, .3, '#0f4a4a', .75)]),
+                    glow('#f5f9f5', [(.95, .25, .8, .6, -.3, '#bfe9cd', .85), (.05, 1.9, .95, .6, .3, '#c6ebe4', .8)])),
+    'glow-sunset': (glow('#0b090a', [(.5, -.05, 1.2, .55, 0, '#b4502f', .72), (.75, .5, .9, .5, .2, '#8a2550', .6), (.2, 1.15, 1.0, .5, -.2, '#3b1c5c', .6)]),
+                    glow('#fbf7f5', [(.5, -.05, 1.2, .55, 0, '#ffc79c', .85), (.75, .5, .9, .5, .2, '#ffc0d0', .75), (.2, 1.15, 1.0, .5, -.2, '#e2d2fb', .7)])),
+    'glow-aurora': (glow('#07090c', [(.0, .35, .8, .45, .5, '#1f8a6b', .6), (.95, .75, .75, .5, .6, '#2a5fc4', .6), (.3, 1.5, .9, .5, .5, '#6b35b8', .6), (1.0, 2.1, .6, .4, 0, '#a02f78', .45)]),
+                    glow('#f8f8fb', [(.0, .35, .8, .45, .5, '#bff0dc', .85), (.95, .75, .75, .5, .6, '#c4d9ff', .85), (.3, 1.5, .9, .5, .5, '#e0cffd', .8), (1.0, 2.1, .6, .4, 0, '#ffcfe6', .75)])),
+    'glow-rose': (glow('#0b080a', [(.0, .2, .85, .6, .2, '#a32a58', .6), (1.0, 1.95, .9, .65, .2, '#5a2a9c', .65)]),
+                  glow('#fcf6f8', [(.0, .2, .85, .6, .2, '#ffc4d8', .85), (1.0, 1.95, .9, .65, .2, '#dccbff', .8)])),
+    'silk-sunset': (two(.85, 1.5, 37, 1, '#0a0709', ('#5f2a92', '#c9a8ff'), ('#a8432f', '#ffb08a')),
+                    two(.85, 1.5, 37, 0, '#fcf7f6', ('#dccbff', '#ffffff'), ('#ffcdb4', '#ffffff'))),
+    'silk-aurora': (two(.6, 1.55, 52, 1, '#06090b', ('#176b58', '#8ff0d0'), ('#2f4bb0', '#a3b8ff')),
+                    two(.6, 1.55, 52, 0, '#f5f9f9', ('#bdeadb', '#ffffff'), ('#c6d4ff', '#ffffff'))),
+    'silk-rose': (two(1.0, 1.5, 64, 1, '#0a070a', ('#8f2452', '#ff9cc0'), ('#4b2c96', '#b9a2ff')),
+                  two(1.0, 1.5, 64, 0, '#fcf6f9', ('#ffc6da', '#ffffff'), ('#d8c9ff', '#ffffff'))),
 }
 
 
