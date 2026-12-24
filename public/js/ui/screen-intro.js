@@ -7,10 +7,10 @@
    Where it stopped is this phone's own fact, kept in CL() like the picture (ui/screen-signin.js), and never syncs. */
 let INTRO_ON=false;
 const INTRO=[
-  {pic:'mole',say:()=>t('signin.in1')},
-  {pic:'elephant2',say:()=>t('signin.in2')},
-  {pic:'rabbit',say:()=>t('signin.in3'),wide:true},
-  {pic:'penguins',say:()=>t('signin.in4'),wide:true},
+  {pic:'signin/mole',say:()=>t('signin.in1')},
+  {pic:'things/moose',say:()=>t('signin.in2')},
+  {pic:'signin/panda',say:()=>t('signin.in3')},
+  {pic:'signin/rheli',say:()=>t('signin.in4')},
 ];
 const introAt=()=>Math.min(INTRO.length,Math.max(0,+CL().intro||0));
 function introDue(){
@@ -30,6 +30,5 @@ function viewIntro(){
   return'<div class="signin intro" ontouchstart="introTouch(event)" ontouchend="introTouch(event,1)">'+
     '<div class="intro-top"><span class="intro-bar" role="img" aria-label="'+esc(t('signin.inOf',{n:i+1,all:INTRO.length}))+'">'+INTRO.map((x,k)=>'<i'+(k<=i?' class="on"':'')+'></i>').join('')+'</span>'+
       '<button type="button" class="intro-skip" onclick="introGo(INTRO.length)">'+esc(t('signin.go'))+'</button></div>'+
-    '<div class="signin-pic'+(p.wide?' wide':'')+'"><img src="img/signin/'+p.pic+'.webp" alt="" draggable="false" decoding="async"></div>'+
-    '<h1>'+esc(p.say())+'</h1>'+uiBtn(t('signin.inNext'),'introGo('+(i+1)+')','primary')+'</div>';
+    '<div class="intro-mid"><img src="img/'+p.pic+'.webp" alt="" draggable="false" decoding="async"><h1>'+esc(p.say())+'</h1></div>'+uiBtn(t('signin.inNext'),'introGo('+(i+1)+')','primary')+'</div>';
 }
