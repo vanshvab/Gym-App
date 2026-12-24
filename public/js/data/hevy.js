@@ -558,7 +558,7 @@ function importLeft(b){
   if(!b)return 0;
   const id=b.id, mine=x=>x&&x.imp===id;
   let n=ST.sessions.filter(mine).length+(ST.food.log||[]).filter(mine).length+
-        (ST.activities||[]).filter(mine).length+(ST.profile.bw||[]).filter(mine).length;
+        (ST.activities||[]).filter(mine).length+(ST.profile.bw||[]).filter(mine).length+(ST.stw||[]).filter(w=>mine(w)&&!w.off).length;
   (ST.profile.ms||[]).forEach(r=>{if(r&&r.imp&&typeof r.imp==='object')for(const k in r.imp)if(r.imp[k]===id)n++});
   const daily=ST.daily||{}; for(const d in daily)if(mine(daily[d]))n++;
   return n;
@@ -574,8 +574,9 @@ function undoImport(id){
   const S={},E={},W={},M={},F={};
   b.sessions.forEach(x=>S[x]=1); b.ex.forEach(x=>E[x]=1);
   b.bw.forEach(x=>W[x]=1); b.ms.forEach(x=>M[x]=1); (b.food||[]).forEach(x=>F[x]=1);
-  const out={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0};
+  const out={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0,plans:0};
   if(typeof garminUndo==='function')garminUndo(b,out);
+  if(typeof planUndo==='function')planUndo(b,out);
   /* a workout this file updated (it had been edited in Hevy) goes back to how it was */
   (was.sess||[]).forEach(o=>{
     const x=ST.sessions.find(s=>s.id===o.id); if(!x)return;
@@ -647,7 +648,7 @@ function undoImport(id){
 /* Everything chosen together, newest first. */
 function undoImportGroup(group){
   const ids=importsLive().filter(b=>b.group===group).map(b=>b.id);
-  const tot={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0};
+  const tot={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0,plans:0};
   ids.forEach(id=>{const r=undoImport(id);if(r)Object.keys(tot).forEach(k=>tot[k]+=r[k]||0)});
   return ids.length?tot:null;
 }
@@ -661,6 +662,7 @@ function undoBits(r){
   if(r.bw)bits.push('днів ваги: '+r.bw);
   if(r.ms)bits.push('днів з обхватами: '+r.ms);
   if(r.food)bits.push('записів їжі: '+r.food+' за '+r.foodDays+' дн.');
+  if(r.plans)bits.push(t('imp.plansUndo',{n:r.plans}));
   if(r.acts)bits.push('активностей: '+r.acts);
   if(r.days)bits.push('днів сну й відновлення: '+r.days);
   return bits;

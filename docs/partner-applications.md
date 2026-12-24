@@ -1,9 +1,10 @@
 # Applications to every company, ready to paste
 
 Generated texts, one place. For the owner: only they can sign, and keys go into the server by their own hand, never into a chat, a file or a commit.
-Read on the companies' own pages on 23 December 2026. Not read, because the page was closed to us: the Hammerhead support articles, both COROS articles, Suunto's agreement. Forms behind a login may call a field something else.
+Read on the companies' own pages on 23 December 2026. Not read, because the page was closed to us: the Hammerhead support articles, both COROS articles. Suunto's and COROS's agreements were read on Ivan's side, not by the chat that keeps this page: what is said of them here is from notes of 24 December. Forms behind a login may call a field something else.
 The website to give everywhere is `https://overhuman.app/about`: the home page is only a sign-in form.
-Confirmed by Ivan, 23 Dec: a paid subscription is planned, up to 900 people in the first year.
+Confirmed by Ivan, 23 Dec: up to 900 people in the first year. A paid plan was planned then; on 24 Dec it was postponed with no date, so no new text promises one.
+**Who files** (Ivan, 24 Dec): Ivan himself, in the browser. We do not apply to TrainingPeaks; its place is taken by files the person exports there.
 **Only free options** (Ivan, 24 Dec): «нам підходять лише безкоштовні опції». A route that costs money is marked «платне, відкладено» and is not planned. If a free one turns paid, Ivan is told before anything changes.
 
 Where each one stands (24 Dec 2026):
@@ -14,10 +15,12 @@ Where each one stands (24 Dec 2026):
 | Wahoo | **Letter sent 24 Dec** with the three questions, no answer yet. The application itself is not filed |
 | MyWhoosh | **Letter sent 24 Dec**, no answer yet |
 | Intervals.icu | **Applied 24 Dec, looks approved** (the Pending mark is gone). New API terms from 31 December: read them again then |
-| Suunto | Not filed, the text is ready |
+| Suunto | **Applied 24 Dec**, the agreement is signed by Ivan; an answer is promised in two weeks. Asked for: workouts, sleep, sending planned workouts. Code starts after they approve |
+| COROS | After the launch, once there are users (Ivan, 24 Dec). The answers and logos are kept ready below |
+| TrainingPeaks | We do not apply (Ivan, 24 Dec). Instead: import of the files a person exports there |
 | Apple Developer | **Approved 24 Dec**, Individual. The app is not created there yet |
 | Google Play | Organisation account made, site confirmed. Before publishing: the identity document, trader status, then the phone |
-| Polar, Hammerhead Karoo | Not switched on for people yet. Their terms were read on 24 Dec; the open questions are in `docs/legal/connection-terms.md` |
+| Polar, Hammerhead Karoo | **Later** (Ivan, 24 Dec), because of their own limits: Polar 2.2 forbids a service "similar to or competing with" theirs, Hammerhead 3(f) forbids combining the API with anything they have not authorised. No keys are made, no letters are sent, no rows are shown in the app. The code and the drafts below stay |
 | Zwift | March 2027: applications are closed until then |
 The server side of Wahoo, Polar and Hammerhead is built and off until its keys are set (`docs/links.md`). It ran only against a stand-in so far.
 Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/team/specs/devices.md`.
@@ -26,11 +29,11 @@ Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/t
 |---|---|---|
 | Garmin | Applied 24 Dec | Тренування, сон, HRV і стрес із годинника приходять самі. Планові тренування йдуть на годинник через Training API. Маршрути відкладено. |
 | Wahoo | Letter sent 24 Dec | Заїзди з ELEMNT і заплановані тренування на нього. Розглядають люди, строк не названо. |
-| Suunto | Next | Тренування, сон і відновлення з годинника; планові тренування через SuuntoPlus Guides. Обіцяють відповідь за два тижні. |
-| Polar | After the questions in `docs/legal/connection-terms.md` | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
-| Hammerhead Karoo | After the questions in `docs/legal/connection-terms.md` | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
+| Suunto | Applied 24 Dec | Тренування, сон і відновлення з годинника; планові тренування через SuuntoPlus Guides. Обіцяють відповідь за два тижні. |
+| Polar | Later: clause 2.2 | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
+| Hammerhead Karoo | Later: clause 3(f) | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
 | Intervals.icu | Applied, looks approved | Лише запис запланованих тренувань у календар Intervals.icu; звідти вони йдуть далі в сервіси, які людина підключила там. Тренувань і даних Garmin звідти не беремо. Зараз безкоштовно. |
-| COROS | Later | Просять компанію з уже наявними користувачами. Подавати, коли буде що показати. |
+| COROS | After the launch | Тренування з годинника й планові тренування на нього. Питають діапазон активних користувачів, найменший 0–150. |
 | Zwift | Later | Заявки закриті до весни 2027. Нагадаю у березні. Доти працює файл .ZWO. |
 | WHOOP | Платне, відкладено | Відновлення, сон, тренування. Потрібна платна членська підписка WHOOP; без схвалення лише 10 людей. |
 | Oura | Later | Сон, HRV, відновлення. Без схвалення лише 10 людей; ШІ дозволено тільки через їхній сервіс. |
@@ -51,8 +54,7 @@ Strava is not on the list: its policy forbids any AI use, shows data only to tha
 - **Privacy policy:** https://overhuman.app/privacy
 - **Terms:** https://overhuman.app/terms
 - **Support and contact email:** hello@overhuman.app
-- **Address:** Flatekvålsvegen 94
-- **City, postal code, country:** Skulestadmo, 5710, Norway
+- **Address:** as on https://overhuman.app/terms. It is not written here (Ivan, 24 Dec)
 - **Job title:** Founder
 
 ## Garmin
@@ -70,6 +72,8 @@ Applied 24 Dec 2026 · https://www.garmin.com/en-US/forms/StarterGarminConnectDe
 **App overview**
 
 > OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 16 and over. Native apps for iPhone and Android are planned. With the person's consent we read activity summaries, sleep, HRV, stress and Body Battery, and daily summaries, so that people who wear a Garmin watch see their recovery next to their training without exporting files. Each reading is shown with its source, "Garmin [device model]". We do not use GPS tracks or location.
+
+**Changed since it was filed (24 Dec).** Say so if Garmin asks: the paid plan is postponed with no date, and the visit counter is gone, so Cloudflare only hosts the app and its database.
 
 **Training API, if asked**
 
@@ -155,12 +159,26 @@ Letter sent 24 Dec 2026, waiting for the answers · https://developers.wahooliga
 
 **Vendors, if asked**
 
-> Cloudflare: hosting, the database, and counting visits to the site without cookies (never what a person records). Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Wahoo data is not sent to them. No advertising networks.
+> Cloudflare: hosting and the database. Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Wahoo data is not sent to them. No advertising networks.
 
 
 ## Suunto
 
-Next · https://www.suunto.com/welcomepartners
+Applied 24 Dec 2026, waiting for the answer · https://www.suunto.com/welcomepartners
+
+**From the agreement** (notes of 24 Dec). Built after they approve, not before:
+
+| It asks | What it means for us |
+|---|---|
+| The "Suunto compatible" logo and a link to suunto.com on the connection screen | Both stand on that screen. The logo file and its rules come from Suunto; we draw none |
+| The person's explicit consent | A screen of its own before Suunto's page: what is read, what for, how to stop. The text waits for Ivan's yes |
+| Only the data that is needed | Workouts and planned workouts. Sleep was applied for too, but a person is asked for it only when a screen shows it |
+| Data stays inside the app; to another service or person only with the user's consent (7.1f), never to advertising (7.1j) | No advertising networks here. A coach would need the athlete's consent for Suunto data by name |
+| Deletion when the person asks and soon after disconnecting; no number of days (5d, 5j) | At once when they disconnect in the app. Access ended on Suunto's side: a term is chosen when the code is written |
+| AI is not mentioned | Nothing from Suunto goes to an AI anyway |
+| A fee is possible only under the Data Act clause (9.3); terms may change without notice (3.2) | If a fee is named, Ivan is told first. Read the terms again before switching on |
+| Finnish law, arbitration in Helsinki | For Ivan's list |
+| Subcontractors only with Suunto's written consent (11) | Cloudflare holds the server and the database, so its consent is needed **before the first person connects**. Asked in question 3 below |
 
 **About the app**
 
@@ -180,17 +198,21 @@ Next · https://www.suunto.com/welcomepartners
 
 **Vendors, if asked**
 
-> Cloudflare: hosting, the database, and counting visits to the site without cookies (never what a person records). Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Suunto data is not sent to them. No advertising networks.
+> Cloudflare: hosting and the database. Resend: sends the sign-in email. Google: only if the person chooses Sign in with Google. Anthropic: optional AI features, off until the person agrees; Suunto data is not sent to them. No advertising networks.
+>
+> Of these, only Cloudflare would hold Suunto data.
 
 **Questions to send with it**
 
 > 1. What are the rules for storing, deleting and showing Suunto data, and is there a call to revoke access when a person disconnects?
 > 2. We plan coach accounts. May a coach the athlete has chosen see the athlete's Suunto workouts inside our app, with the athlete's explicit consent that can be withdrawn at any time? Until you confirm in writing, a coach does not see them.
+> 3. Clause 11 asks for your written consent to subcontractors. Our server and database run on Cloudflare, Inc. Do you consent to it, in writing? No Suunto user is connected before that.
+> 4. Where do we get the "Suunto compatible" logo and the rules for using it?
 
 
 ## Polar
 
-Not before its open questions are answered (`docs/legal/connection-terms.md`) · https://admin.polaraccesslink.com
+Later (Ivan, 24 Dec): clause 2.2. No client is created and the letter is not sent; the draft is kept for the day this is taken up again · https://admin.polaraccesslink.com
 
 **Application description**
 
@@ -205,9 +227,28 @@ Not before its open questions are answered (`docs/legal/connection-terms.md`) ·
 > https://overhuman.app/api/links/polar/hook
 
 
+**Letter, not sent · to b2bhelpdesk@polar.com** (the support address in the [AccessLink documentation](https://www.polar.com/accesslink-api/); the agreement itself names no address)
+
+> Subject: AccessLink agreement, clause 2.2: may our app use the API?
+>
+> Hello,
+>
+> I run OVERHUMAN (https://overhuman.app/about), a training app for people who lift, ride, run and swim, made by Shvab Systems, a sole proprietorship in Norway. We would like Polar users to bring their completed workouts into their own training history, with Polar named as the source. Before I create a client I want to be sure we fit the API Limited License Agreement of 22 August 2025:
+>
+> 1. Clause 2.2 says the Licensed Materials may not be used "in creating a service similar to or competing with Polar Ecosystem", and that the primary purpose must be extending and improving the Member's experience. OVERHUMAN is a training log and planner. It sells no devices and works beside Polar Flow; a person may also connect other brands. Do you consider this use allowed?
+> 2. Clause 3.1.1 asks for the Member's explicit permission before data goes to a third party. We plan coach accounts. May a coach the Member has chosen see the Member's Polar workouts inside our app, with permission that can be withdrawn at any time? Until you answer, a coach does not see them. Polar data is not sent to any AI service.
+> 3. Clauses 3.1.5 and 7.3 refer to the Polar Brand Guidelines. The link in the agreement opens a page that is not found. Could you send the current guidelines and the wording you want beside the data?
+>
+> Could you please answer in writing? We will not connect any user before that.
+>
+> Thank you.
+> [your name]
+> Shvab Systems, Norway
+
+
 ## Hammerhead Karoo
 
-Not before its open questions are answered (`docs/legal/connection-terms.md`) · https://dashboard.hammerhead.io
+Later (Ivan, 24 Dec): clause 3(f). No key is asked for and the letter is not sent; the draft is kept for the day this is taken up again · https://dashboard.hammerhead.io
 
 **App description**
 
@@ -225,13 +266,19 @@ Not before its open questions are answered (`docs/legal/connection-terms.md`) ·
 
 > activity:read workout:write
 
-**If there is no API tab: to hammerhead.integrations@sram.com**
+**Letter, not sent · to hammerhead.integration@sram.com** (without an "s" at the end: so it stands in clause 2 of the [API License Agreement](https://support.hammerhead.io/hc/en-us/article_attachments/42752245991835), which also says the key is asked for at this address. The form with "integrations" stood in our earlier draft; we found no page that gives it. Hammerhead's developer page and help article do not open to us, so look there once by eye before sending.)
 
-> Subject: API access for OVERHUMAN
+> Subject: API License Agreement, clauses 3(f) and 3(h): authorisation for OVERHUMAN
 >
 > Hello,
 >
-> I run OVERHUMAN, a training app for people who lift, ride, run and swim (https://overhuman.app/about). I would like to let Karoo riders bring their rides into their training history and send planned workouts to the Karoo (activity:read, workout:write). Could you enable API access for my account, and tell me your rules for storing ride data and showing it to a coach the rider has chosen?
+> I run OVERHUMAN (https://overhuman.app/about), a training app for people who lift, ride, run and swim, made by Shvab Systems, a sole proprietorship in Norway. We would like Karoo riders to bring their completed rides into their own training history and to send planned workouts to their Karoo (activity:read, workout:write). Before I ask for a key I want to be sure we fit the API License Agreement of 22 May 2025:
+>
+> 1. Clause 3(f) does not allow combining the API with "any software, technology, services, or materials not authorized by Company". Our app runs on Cloudflare, and a person may also connect other brands, such as Garmin, Wahoo or Polar. Do you authorise this use? If you need a list of what we use, I will send it.
+> 2. Clause 3(h) does not allow replacing the user experience of the Company Offering. We do not record or navigate rides; the ride stays on the Karoo. Is sending a planned workout and reading the finished ride within the clause?
+> 3. What are your rules for storing ride data, for deleting it when a rider disconnects, and for showing it to a coach the rider has chosen? Until you answer, a coach does not see it. Ride data is not sent to any AI service.
+>
+> Could you please answer in writing? We will not connect any rider before that.
 >
 > Thank you.
 > [your name]
@@ -259,25 +306,65 @@ What we use: **writing planned workouts into the person's calendar**, and nothin
 
 ## COROS
 
-Later · https://support.coros.com/hc/en-us/articles/17085887816340-Submit-an-API-Application
+After the launch, once there are users (Ivan, 24 Dec); he files it himself. The form as he saw it on 24 Dec; its help article does not open to us, so the wording of a field may differ · https://support.coros.com/hc/en-us/articles/17085887816340-Submit-an-API-Application
 
-**To api@coros.com**
+| The form asks | Answer |
+|---|---|
+| Company | Shvab Systems, Norway, org. no. 931 868 535 |
+| App name | OVERHUMAN |
+| Website | https://overhuman.app/about |
+| Active users, a range (the smallest is 0-150) | **[Ivan fills this in]** |
+| Privacy contact's email | hello@overhuman.app (the address in our privacy policy) |
+| Second contact email | support@overhuman.app (Ivan: check first that a letter sent there reaches you) |
+| Redirect domain | overhuman.app. Full address: https://overhuman.app/api/links/coros/callback |
+| Address for pushed workouts | https://overhuman.app/api/links/coros/hook |
+| Address for the status check | https://overhuman.app/api/links/coros/status |
+| Description, up to 100 characters | Plan and log lifting, cycling, running and swimming, and see it all as one training load. |
+| Logos, PNG | `docs/partner-logos/overhuman-144.png` and `overhuman-102.png`; for training plans `overhuman-120.png` and `overhuman-300.png` |
+| Sign-in page | https://overhuman.app/login |
+| Support page | https://overhuman.app/about#support |
+| Privacy policy, terms | https://overhuman.app/privacy, https://overhuman.app/terms |
+| Agreement with COROS | Read by Ivan on 24 Dec; its demands are below. We have not seen the text itself |
 
-> Subject: Partner API application: OVERHUMAN
+**From the agreement** (Ivan's notes, 24 Dec). To be built with the connection:
+
+| It asks | Where we stand |
+|---|---|
+| Data deleted within 24 hours of disconnecting | **Not met by what is built for Wahoo.** Disconnecting in our app deletes at once. When access ends on the service's own side we wait 7 days, and the account's copy and other phones are cleaned when the app is next opened. For COROS the server must clear the account's copy by itself within 24 hours |
+| A breach reported within 24 hours | In the breach plan (`docs/legal/connection-terms.md`); the address to write to is taken from the agreement when it is signed |
+| The source named with the watch's model | For example "COROS PACE 2", wherever a COROS workout is shown. A .FIT file names the brand; whether the API names the model is to be checked |
+| A coach sees it only with COROS's permission | Coach accounts leave these workouts out until COROS says yes in writing |
+
+**Before filing:** none of the three `/api/links/coros/…` addresses exists yet. If COROS checks the status address or sends a test push at once, the answer would be "not found". They are built after COROS approves the use, or before filing if the form turns out to check them.
+
+**Data handling, if asked**
+
+> The person connects from their own account and approves it on COROS's page. They can disconnect in the app at any time. We then delete the access tokens and the data the connection brought to our server. Deleting the OVERHUMAN account does the same. We do not sell data, use it for advertising, or train AI models on it. COROS data is not sent to any AI service.
+
+### Without an application: Build on COROS MCP
+
+Looked at on 24 Dec, no code written. **Not used until COROS answers in writing.**
+
+- **What it gives.** COROS's own [description](https://github.com/coroslab/COROS-MCP): activities with laps and .FIT files; sleep, HRV, heart rate, stress; training plans and workouts, read, created and changed. Sign-in by OAuth, free. A token lives 30 days, its renewal 180 days.
+- **What it lacks.** No push: our server would have to ask for each person again and again. That costs requests on Cloudflare's free plan, and a workout comes later than by the Partner API.
+- **Why not now.** COROS's [Terms of Service](https://www.coros.com/terms), section 4, forbid to "use the Service or any Content for any commercial purpose" and to "use any robot, spider, scraper, or other automated means to access the Service for any purpose without our express written permission". They do not mention MCP. Its description points to these same terms and speaks of a person connecting an AI assistant of their own, not of a company's app for many people.
+- **If COROS says yes,** it is the shorter way: the same phone-side importer as Wahoo's, without the application. The Partner API stays better for push.
+
+**Question, not sent · to api@coros.com**
+
+> Subject: May our app use COROS MCP for its users?
 >
 > Hello,
 >
-> Shvab Systems (Norway, org. no. 931 868 535) runs OVERHUMAN, a training app for people who lift, ride, run and swim: https://overhuman.app/about. We would like COROS users to bring their completed workouts into one training history and to send planned workouts to their watch.
+> I run OVERHUMAN (https://overhuman.app/about), a training app for people who lift, ride, run and swim, made by Shvab Systems in Norway. We would like COROS users to bring their own workouts into their training history and to send planned workouts to their watch. "Build on COROS MCP" looks suitable, but section 4 of your Terms of Service does not allow commercial use or automated access without written permission, and does not mention MCP.
 >
-> Active users: [number]
-> Technical contact: hello@overhuman.app
-> Redirect URI: https://overhuman.app/api/links/coros/callback
-> Privacy policy: https://overhuman.app/privacy
+> 1. May a company's app connect its users through COROS MCP, each with their own consent, asking for new workouts automatically? If yes, could you give that permission in writing?
+> 2. What limits on requests apply, and may we keep a person's own workouts in their history while they stay connected?
+> 3. If this is not what MCP is for, is the Partner API the right way for a small app?
 >
-> The person connects from their own account and approves it on COROS's page. They can disconnect in the app at any time. We then delete the access tokens and the data the connection brought to our server. Deleting the OVERHUMAN account does the same. We do not sell data, use it for advertising, or train AI models on it.
->
-> Please tell us what else you need.
+> Thank you.
 > [your name]
+> Shvab Systems, Norway
 
 
 ## Zwift

@@ -25,6 +25,8 @@ State on 13 Dec 2026. Earlier history: `claude/handoff/import-t50-t52.md` in the
 
 - 22 Dec — imported foods are the person's own (Ivan: «ти повинен навчитися і працювати не гірше, ніж та апка, з якої вона скинула»). `recentImported` (`domain/food.js`) puts the named foods of imported diaries into `ST.food.recent` after the foods logged here (`imp`, last amount, most days first), so the search and Recent have them; run after an import, after its undo and in `normalizeFood()` (old imports). A row with no food name (`foodNameless`, by its stored name) counts for the day and is never a food. The first plan's "From your history" now says "The sets the program is written with": no history is read there. Test: `test/imported-foods.test.js`.
 
+- 24 Dec — files out of TrainingPeaks (Ivan: «імпорт того, що людина сама вивантажує з TrainingPeaks… Повтори з Garmin не мають подвоюватись»). Read before: .FIT, .TCX, .GPX, .gz, zips. New: planned .ZWO, .ERG, .MRC, .FIT → the builder's saved workouts (`domain/workout-read.js`, `ST.stw`), the workout summary table (`domain/import-summary.js`). A row has a day and no hour: same sport and day, length within 10 % and distance within 1 % = the same workout; less = asked (`actSame`). Not taken: rows planned ahead (no steps in the table), the metrics table, running .ZWO (percent of a race pace the file does not name). Not checked: a table from an account set to miles. Tests: `test/workout-read.test.js`, `test/tp-summary.test.js`, `test/tp-files-import.test.js`.
+
 ## Decisions
 - Rule first, model second. The 60-page limit holds only for the model path; a guide read by rule has no page limit.
 - When the model fails on the loose pages, the tables still come in and the failed pages are named. The import is not lost.

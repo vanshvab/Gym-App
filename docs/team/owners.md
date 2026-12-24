@@ -165,6 +165,7 @@ training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
 training    public/js/ui/screen-train.js
+training    public/js/ui/desk-log.js
 training    public/js/ui/screen-finish.js
 training    public/js/ui/screen-meso.js
 training    public/js/ui/screen-plans.js
@@ -199,6 +200,7 @@ import      public/js/ui/screen-links.js
 import      public/js/ui/screen-import.js
 import      public/js/ui/import-rides.js
 import      public/js/domain/act-merge.js
+import      public/js/domain/import-summary.js
 import      public/js/domain/ride-trace.js
 import      public/js/data/ride-traces.js
 import      public/js/ui/screen-progimport.js
@@ -235,6 +237,7 @@ endurance   public/js/domain/thresholds.js
 endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
 endurance   public/js/domain/workout-file.js
+endurance   public/js/domain/workout-read.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
 endurance   public/js/domain/gear.js
