@@ -32,11 +32,11 @@ final class Probe: XCTestCase {
     add?.tap(); sleep(3); shot("add")
     any(safari, ["Add"], 6)?.tap(); sleep(4)
     XCUIDevice.shared.press(.home); sleep(2); shot("home")
-    var icon = board.icons["OVERHUMAN"]; if !icon.exists { board.swipeLeft(); sleep(1); icon = board.icons["OVERHUMAN"] }
+    var icon = board.icons.matching(identifier: "OVERHUMAN").firstMatch; if !icon.exists { board.swipeLeft(); sleep(1); icon = board.icons.matching(identifier: "OVERHUMAN").firstMatch }
     guard icon.waitForExistence(timeout: 10) else { return XCTFail("no icon") }; if !icon.isHittable { board.swipeLeft(); sleep(1) }
-    icon.tap(); _ = web.buttons[tap[0]].waitForExistence(timeout: 90); sleep(2); shot("app"); print("webapp state \(web.state.rawValue)"); dump(web, "app")
-    guard let b = any(web, tap, 20) else { shot("no-button"); return XCTFail("no button") }
-    b.tap(); sleep(2); shot("tapped-2s"); sleep(6); shot("tapped-8s"); dump(web, "after the tap")
+    icon.tap(); _ = web.buttons[tap[0]].firstMatch.waitForExistence(timeout: 90); sleep(5); shot("app"); print("webapp state \(web.state.rawValue)"); dump(web, "app")
+    let b = web.buttons[tap[0]].firstMatch; guard b.exists else { return XCTFail("no button") }
+    b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2); shot("tapped-2s"); sleep(6); shot("tapped-8s"); dump(web, "after the tap")
     if let c = any(web, ["Provider continue"], 10) { c.tap(); sleep(1); shot("back-1s"); sleep(3); shot("back-4s"); sleep(8); print("PROVIDER DONE"); shot("back-12s"); dump(web, "after the provider") }
     if let d = any(web, ["Done", "Close", "xmark", "Cancel"], 3) { d.tap(); sleep(6); shot("window-closed"); dump(web, "window closed") }
     web.terminate(); sleep(2); XCUIDevice.shared.press(.home); sleep(2); icon.tap(); sleep(14); shot("app-again")

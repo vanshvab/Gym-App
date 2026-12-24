@@ -8,9 +8,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26]
+        os: [macos-26, macos-26-intel]
         id: [apple]
-        n: [1, 2, 3]
+        n: [1, 2]
         include:
           - { id: apple, url: 'https://localhost:8443/', tap: 'Sign in with Apple', mode: '' }
     steps:
@@ -38,7 +38,7 @@ jobs:
         run: |
           cd probe/ios && xcodegen -q
           for i in 1 2 3 4; do
-            rm -rf ../../out/r.xcresult
+            rm -rf ../../out/r.xcresult; [ $i = 1 ] || { xcrun simctl shutdown 'iPhone 17'; xcrun simctl erase 'iPhone 17'; xcrun simctl bootstatus 'iPhone 17' -b >/dev/null; xcrun simctl keychain 'iPhone 17' add-root-cert ../../out/ca.pem; }
             xcodebuild test -project Probe.xcodeproj -scheme Probe -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath ../../out/r.xcresult CODE_SIGNING_ALLOWED=NO ARCHS=$(uname -m) 2>&1 | grep -vE "^    (cd|export|/)" > ../../out/xcode.log || echo "test ended red"
             grep -q "PROVIDER DONE" ../../out/xcode.log && break; echo "try $i did not get going"; sleep 20
           done
@@ -50,4 +50,4 @@ jobs:
           echo "== stand"; tail -80 out/stand.log || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'probe-${{ matrix.id }}-${{ matrix.n }}', path: shots }
+        with: { name: 'probe-${{ matrix.id }}-${{ matrix.os }}-${{ matrix.n }}', path: shots }
