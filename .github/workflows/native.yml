@@ -24,9 +24,8 @@ concurrency:
 
 jobs:
   ios:
-    # macos-26 was refused three times on 24 December 2026: no free machine. macos-15 carries the same Xcode.
-    runs-on: macos-15
-    env: { DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer }
+    # GitHub had no free Apple-silicon Mac on 24 December 2026 (macos-26 three times, macos-15 once); the Intel ones wait in a queue of their own.
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +41,7 @@ jobs:
         run: >
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug
           -destination 'generic/platform=iOS Simulator' -derivedDataPath build
-          ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+          ARCHS=$(uname -m) CODE_SIGNING_ALLOWED=NO -quiet build
       - name: start it, empty its storage, start it again
         run: native/smoke/ios.sh
       - name: the release build for a real iPhone, unsigned

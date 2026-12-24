@@ -21,9 +21,8 @@ concurrency:
 jobs:
   ios:
     if: github.ref == 'refs/heads/main'
-    # macos-26 was refused three times on 24 December 2026: no free machine. macos-15 carries the same Xcode.
-    runs-on: macos-15
-    env: { DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer }
+    # GitHub had no free Apple-silicon Mac on 24 December 2026 (macos-26 three times, macos-15 once); the Intel ones wait in a queue of their own.
+    runs-on: macos-26-intel
     environment: testflight
     timeout-minutes: 40
     steps:
