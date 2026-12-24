@@ -3504,7 +3504,10 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
   max-width:720px;margin:0 auto;width:100%;
-  padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  /* 8 px over the home indicator, never less than 22: the two were added up and left 56 px empty under the last button. */
+  padding-bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 8px));
+  /* where iOS keeps the window itself a little short of the screen, what is left under the sheet has the sheet's colour */
+  box-shadow:0 120px 0 var(--tile)}
 /* The grab bar is also the handle: a sheet can be dragged down to close. It
    is padded well past its 4px of ink so there is something to catch with a
    thumb, and touch-action tells the browser this one gesture is ours — the
@@ -4070,7 +4073,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
   padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 .sheet.sfix .sfhead h3{margin-bottom:16px}
 .sheet.sfix .sfscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding-top:4px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  padding-top:4px;padding-bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 8px))}
 .sheet.sfix input[type=search]{-webkit-appearance:none;appearance:none}
 .sheet.sfix input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 /* A list row that opens or adds something: the whole row is the button. */
