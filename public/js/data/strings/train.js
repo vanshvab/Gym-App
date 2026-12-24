@@ -1,6 +1,8 @@
 /* OVERHUMAN — keyed text for the workout logger, exercises and programs.
    English first, Ukrainian beside it (core/lang.js). */
 strings('train',{
+  unrated:   {en:{one:'{n} set without RIR', other:'{n} sets without RIR'},
+              uk:{one:'без RIR: {n} сет', few:'без RIR: {n} сети', many:'без RIR: {n} сетів', other:'без RIR: {n} сета'}},
   /* the logger's totals row in the app bar (logBarHtml) */
   lbMin:     ['Collapse workout', 'Згорнути тренування'],
   lbTime:    ['Time', 'Час'],
