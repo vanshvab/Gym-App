@@ -19,7 +19,7 @@ function phone(){
   vm.createContext(ctx);
   vm.runInContext(['core/dates.js','core/store.js','core/private.js','data/api.js','data/sync.js','data/tz-country.js','domain/geo.js','domain/imports.js','domain/import-tracks.js','domain/routes.js']
     .map(f=>fs.readFileSync(path.join(ROOT,'public/js',f),'utf8')).join('\n;\n')+
-    '\n;globalThis.X={get ST(){return ST},set ST(v){ST=v},routeUnpack,routePack,routeOf,routeGrade,routeTime,routeIs,routeKnown,routeNear,routeTwins,routeSame,routeCells,routeWay,routeAt,routeDays,routeLeft,routeHead,routeFresh,routeCut,gpxRoutes,routeGpx,trailSet,trailOf,trailList,routeCan,syncMerge,syncKeepDecisions,CL}',ctx);
+    '\n;globalThis.X={get ST(){return ST},set ST(v){ST=v},routeUnpack,routePack,routeOf,routeGrade,routeTime,routeIs,routeKnown,routeNear,routeTwins,routeSame,routeCells,routeWay,routeAt,routeDays,routeLeft,routeHead,routeFresh,routeCut,routeRide,gpxRoutes,routeGpx,trailSet,trailOf,trailList,routeCan,syncMerge,syncKeepDecisions,CL}',ctx);
   return ctx.X;
 }
 const X=phone(), ROW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/maps/routes/osm/8_122.json'),'utf8')).rows[0];
@@ -93,6 +93,13 @@ t('what is left: the way, the climb still ahead and not the one behind, and the 
 });
 /* a straight trail, 2 km due north; metres along it and beside it, in degrees by hand: 111 195 m a degree */
 const DEG=1/111195, LON=DEG/Math.cos(60*Math.PI/180), PATH=[0,500,1000,1500,2000].map(m=>({lat:60+m*DEG,lon:10})), FIX=(along,off,acc)=>({lat:60+along*DEG,lon:10+off*LON,acc:acc});
+t('a ferry is not ridden: left, done and the length are without it, the climb after it is kept',()=>{
+  /* a line of 10 km: 4 on the road, 2 on a boat, 4 on the road with 100 m up in the last 2.5 km */
+  const o={k:'bike',km:8,boat:[[4,6]],up:100,down:0,h:[0,0,0,0,100]};
+  is([0,.2,.5,.6,.8,1].map(s=>+X.routeLeft(o,s).km.toFixed(6)),[8,6,4,4,2,0],'the boat itself brings nobody nearer'); is(X.routeLeft(o,.5).up,100);
+  is([[0,4],[3,7],[4,6],[0,10]].map(w=>+X.routeRide(o,w[0],w[1],10).toFixed(6)),[4,2,0,8]); near(X.routeRide(o,0,10.1,10.1),8,1e-9,'the drawn line may be a little longer than the row says');
+  is(X.routeUnpack(Object.assign({},ROW,{boat:[[4,6]]}),'x').boat,[[4,6]]);
+});
 t('a walk: on the trail, off it, a bad signal, back. The alarm comes only from positions that can tell',()=>{
   let s=null; const go=(...f)=>{s=X.routeWay(PATH,FIX(...f),s);return[s.lost,s.weak]};
   is(go(0,2,6),[false,false]); is(go(300,-8,8),[false,false]); near(s.km,.3,.005);

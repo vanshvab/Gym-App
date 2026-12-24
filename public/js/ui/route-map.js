@@ -62,8 +62,9 @@ function routeMap(o){
 }
 
 function routeHeights(o){
-  const r=o.route, w=o.w||358, h=o.h||120, P=routeProfile(r.pts,Math.round(w/3)); if(!P.length)return'';
-  /* never less than 50 m from bottom to top: a flat run is drawn flat */
+  const r=o.route, w=o.w||358, h=o.h||120, P=routeProfile(r.pts,Math.round(w/3)).map(p=>({km:p.km-routeBoat(r.boat,0,p.km),alt:p.alt})); if(!P.length)return'';
+  /* a ferry takes no room: the foot of the picture is the same length as the figure above it;
+     never less than 50 m from bottom to top: a flat run is drawn flat */
   const span=Math.max(r.top-r.low,50), base=h-22, x=p=>(p.km/P[P.length-1].km*w).toFixed(1), y=p=>(base-4-(p.alt-r.low)/span*(base-26)).toFixed(1);
   const d=P.map((p,i)=>(i?'L':'M')+x(p)+' '+y(p)).join('');
   const top=P.reduce((a,b)=>b.alt>a.alt?b:a), tx=Math.max(24,Math.min(w-24,+x(top)));

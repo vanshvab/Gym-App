@@ -16,16 +16,19 @@ What is NOT made up here:
                                   left out (the counts are printed); a smaller hole is closed with a straight line
   the same name twice             a path kept as several numbers is joined where the pieces touch; what is left with one
                                   name also carries the nearest place (GeoNames)
-  heights                         read from the terrain model every 25 m; climb counted from CLIMB_M up
+  heights                         read from the terrain model every 25 m; climb counted from CLIMB_M up. In a tunnel, on a bridge
+                                  and on a ferry a straight line between its two ends (stretches.py)
+  length                          without the ferries, which are kept apart as `boat`: [[from km, to km]] along the line
+  a loop                          its ends meet, or OpenStreetMap says roundtrip=yes
   fame                            the route passes a mountain, cliff, waterfall or lake that has a Wikipedia article
                                   (GeoNames). It is said on the screen in those words. Nobody's rating, no visitor numbers.
 Needs: pip install numpy shapely pyarrow pillow.
 """
 import argparse, collections, heapq, json, math, os, re, sys, zipfile
 import numpy as np, shapely
-from shapely.ops import linemerge, substring
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dem import Dem
+from stretches import km, marked, parts, level, boats, is_loop
 
 STEP = 25            # metres between two readings of the terrain
 CLIMB_M = 10         # metres up before it counts as climb: the terrain model wavers by a few metres along a slope
@@ -43,10 +46,6 @@ KVGRADE = {'G': 'green', 'B': 'blue', 'R': 'red', 'S': 'black'}
 EASY = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'track', 'cycleway', 'footway'}
 
 
-def km(a, b):
-    p = math.pi / 180; la, lb = a[1] * p, b[1] * p
-    h = math.sin((lb - la) / 2) ** 2 + math.cos(la) * math.cos(lb) * math.sin((b[0] - a[0]) * p / 2) ** 2
-    return 2 * 6371.0088 * math.asin(min(1, math.sqrt(h)))
 def length(c): return sum(km(a, b) for a, b in zip(c, c[1:]))
 
 
@@ -141,8 +140,21 @@ def even(c, step):
     return np.column_stack([np.interp(s, d, [p[0] for p in c]), np.interp(s, d, [p[1] for p in c])])
 
 
-def heights(c, dem):
-    p = even(c, STEP); h = np.array([dem.at(*q) for q in p])
+def spot(c, m):
+    """the point m metres along the line"""
+    d = [0]
+    for a, b in zip(c, c[1:]): d.append(d[-1] + km(a, b) * 1000)
+    return np.interp(m, d, [p[0] for p in c]), np.interp(m, d, [p[1] for p in c])
+
+
+def ground(c, dem, spans, step):
+    """heights every `step` metres, level through tunnels, bridges and ferries"""
+    p = even(c, step); h = [dem.at(*q) for q in p]; L = length(c) * 1000
+    return np.array(level(np.linspace(0, L, len(h)), h, spans, lambda m: dem.at(*spot(c, m)), L))
+
+
+def heights(c, dem, spans=()):
+    h = ground(c, dem, spans, STEP)
     h = np.convolve(np.pad(h, 2, mode='edge'), np.ones(5) / 5, 'valid') if len(h) > 5 else h
     # a climb is closed when the way turns down by CLIMB_M, so its last metres are not lost
     def turn(v):
@@ -211,23 +223,63 @@ class Fame:
         return best
 
 
+def off_ground(r):
+    """[(from, to, kind)] of one segment, in shares of its length"""
+    if r['subtype'] == 'water': return [(0, 1, 'boat')]
+    return [(*(x['between'] or (0, 1)), k) for x in r['road_flags'] or [] for f, k in (('is_tunnel', 'tunnel'), ('is_bridge', 'bridge')) if f in x['values']]
+
+
 def osm_ways(files, want):
-    out = collections.defaultdict(list); import pyarrow.parquet as pq
+    """{way: [(class, points)]}, {(point, point): kind} for its parts off the ground, and the points added to mark their ends"""
+    out, kind, extra = collections.defaultdict(list), {}, set(); import pyarrow.parquet as pq
     for f in files:
-        t = pq.read_table(f, columns=['class', 'subclass', 'sources', 'geometry']).to_pylist()
+        t = pq.read_table(f, columns=['subtype', 'class', 'subclass', 'road_flags', 'sources', 'geometry']).to_pylist()
         for r in t:
-            for s in r['sources']:
-                m = re.match(r'w(\d+)@', s['record_id'] or '') if s['dataset'] == 'OpenStreetMap' and not s['property'] else None
-                if not m or int(m[1]) not in want: continue
+            mine = [(int(m[1]), s['between'] or (0, 1)) for s in r['sources'] for m in [re.match(r'w(\d+)@', s['record_id'] or '')] if m and s['dataset'] == 'OpenStreetMap' and not s['property'] and int(m[1]) in want]
+            if not mine: continue
+            g = shapely.from_wkb(r['geometry'])
+            if g.geom_type != 'LineString' or not g.length: continue
+            off = off_ground(r); c, at, new = marked(g.coords, [v for a, b, _ in off for v in (a, b)] + [v for _, b in mine for v in b]); extra |= new
+            for a, b, k in off:
+                for i in range(at[a], at[b]): kind[c[i], c[i + 1]] = k
+            for w, (a, b) in mine:
+                if at[b] > at[a]: out[w].append((r['class'], c[at[a]:at[b] + 1]))
+    return out, kind, extra
+
+
+class OffGround:
+    """tunnels, bridges and ferries for lines of a source that does not mark them (Kartverket): one belongs to a line that
+    follows it, within ASIDE and in its direction, along four fifths of it or more; a path that only crosses does not"""
+    ASIDE = 12
+    def __init__(self, files, box):
+        import pyarrow.parquet as pq; self.g, self.k = [], []; self.f = math.cos(math.radians((box[1] + box[3]) / 2 if box else 62)) * 111195
+        for f in files:
+            for r in pq.read_table(f, columns=['subtype', 'road_flags', 'geometry']).to_pylist():
+                if r['subtype'] == 'rail' or not (off := off_ground(r)): continue
                 g = shapely.from_wkb(r['geometry'])
-                if s['between']: g = substring(g, s['between'][0], s['between'][1], normalized=True)
-                if g.geom_type == 'LineString': out[int(m[1])].append((r['class'], list(g.coords)))
-    return out
+                if g.geom_type != 'LineString' or not g.length: continue
+                c, at, _ = marked(g.coords, [v for a, b, _ in off for v in (a, b)])
+                for a, b, k in off:
+                    if at[b] > at[a]: self.g.append(shapely.LineString(self.flat(c[at[a]:at[b] + 1]))); self.k.append(k)
+        self.tree = shapely.STRtree(self.g)
+    def flat(self, c): return [(p[0] * self.f, p[1] * 111195) for p in c]
+    def on(self, line):
+        l = shapely.LineString(self.flat(line)); L = length(line) * 1000; out = []
+        for j in self.tree.query(l, predicate='dwithin', distance=self.ASIDE):
+            g = self.g[j]; n = max(2, int(g.length // 10) + 1); q = [g.interpolate(i / (n - 1), normalized=True) for i in range(n)]
+            if sum(l.distance(p) <= self.ASIDE for p in q) < .8 * n: continue
+            s = [l.project(p, normalized=True) * L for p in (q[0], q[-1])]; a, b = min(s), max(s)
+            if .8 * g.length <= b - a <= 1.25 * g.length + 5: out.append([a, b, self.k[j]])
+        one = []
+        for s in sorted(out):                                                  # a tunnel kept as two halves is one
+            if one and one[-1][2] == s[2] and s[0] - one[-1][1] <= 5: one[-1][1] = max(one[-1][1], s[1])
+            elif not one or s[0] >= one[-1][1] - 1: one.append(s)
+        return one
 
 
 def from_osm(o, count):
     rel = [json.loads(l) for l in open(o.osm)]; box = o.box
-    want = {m[1] for r in rel for m in r['m'] if m[0] == 'w'}; ways = osm_ways(o.segments.split(','), want)
+    want = {m[1] for r in rel for m in r['m'] if m[0] == 'w'}; ways, kind, extra = osm_ways(o.segments.split(','), want)
     for r in rel:
         t = r['t']; k = next((KIND[x] for x in t['route'].split(';') if x in KIND), None); mem = [m for m in r['m'] if m[0] == 'w']
         if not k or not t.get('name') or not mem: continue
@@ -245,11 +297,11 @@ def from_osm(o, count):
         g = {'sac': t['sac_scale']} if t.get('sac_scale') else {'mtb': t['mtb:scale']} if t.get('mtb:scale') else None
         mid = lambda m: (lambda q: q[len(q) // 2])(ways[m[1]][0][1]); at = lambda p: min(range(len(line)), key=lambda i: km(line[i], p))
         a, z = at(mid(main[0])), at(mid(main[-1])); line = line[::-1] if a > z else line      # the way round the relation lists it
-        yield {'id': 'osm:%d' % r['id'], 'k': k, 'n': t['name'], 'lvl': lvl, 'easy': round(easy, 2), 'g': g, 'op': t.get('operator'), 'wiki': 1 if t.get('wikipedia') or t.get('wikidata') else None, 'tag': t}, line
+        yield {'id': 'osm:%d' % r['id'], 'k': k, 'n': t['name'], 'lvl': lvl, 'easy': round(easy, 2), 'g': g, 'op': t.get('operator'), 'wiki': 1 if t.get('wikipedia') or t.get('wikidata') else None, 'tag': t}, [p for i, p in enumerate(line) if p not in extra or i in (0, len(line) - 1)], parts(line, kind)
 
 
 def from_kv(o, count):
-    by = {}
+    by = {}; off = OffGround(o.segments.split(','), o.box) if o.segments else None
     for l in open(o.kv):
         x = json.loads(l)
         if x['k'] == 'AnnenRute': continue
@@ -276,7 +328,7 @@ def from_kv(o, count):
             hit = next(((i, j, l) for i in range(len(rs)) for j in range(i + 1, len(rs)) if rs[i][1]['g'] == rs[j][1]['g'] for l in [join(rs[i][0], rs[j][0])] if l), None)
             if not hit: break
             i, j, l = hit; rs[i][0] = l; rs[i][1]['lvl'] = max(rs[i][1]['lvl'], rs[j][1]['lvl']); del rs[j]; count['kv: joined to the piece it touches'] += 1
-        for line, r in rs: yield r, line
+        for line, r in rs: yield r, line, off.on(line) if off else []
 
 
 def plain(n):
@@ -303,13 +355,13 @@ def main(o):
     seen = set()
     todo = []
     for src, it in (('osm', from_osm(o, count) if o.osm else ()), ('kv', from_kv(o, count) if o.kv else ())):
-        for r, line in it:
+        for r, line, spans in it:
             L = length(line)
             if not MIN_KM <= L <= MAX_KM: count[src + ': left out, shorter than %d km or longer than %d' % (MIN_KM, MAX_KM)] += 1; continue
             if r['id'] in seen: continue
-            seen.add(r['id']); todo.append((src, r, line, L))
+            seen.add(r['id']); todo.append((src, r, line, L, spans))
     same = collections.defaultdict(list)                                       # one name for several routes: each is told by a place
-    for src, r, line, L in todo: same[r['k'], plain(r['n'])].append((r, line))
+    for src, r, line, L, _ in todo: same[r['k'], plain(r['n'])].append((r, line))
     for rs in same.values():
         if len(rs) < 2: continue
         for r, line in rs: r['at'] = fame.town(line[len(line) // 2])
@@ -320,14 +372,15 @@ def main(o):
     todo.sort(key=lambda t: (int(t[2][0][0] * 4), t[2][0][1]))              # neighbours together: the same terrain tiles serve them
     for a in range(0, len(todo), 300):
         part = todo[a:a + 300]; dem.fetch(sorted(set().union(*(dem.tiles_of(even(t[2], 300)) for t in part))))
-        for src, r, line, L in part:
-            tag = r.pop('tag', None)
-            e0, e1 = dem.at(*line[0]), dem.at(*line[-1]); high = max(dem.at(*q) for q in even(line, 100))
-            if e0 - e1 > LOWER and (src == 'kv' or high - e0 < LOWER): line = line[::-1]
-            up, down, top, low, prof = heights(line, dem); f = fame.on(even(line, 60), r['n'])
-            if tag and (tag.get('distance') or tag.get('ascent')): check.write(json.dumps({'id': r['id'], 'n': r['n'], 'k': r['k'], 'km': round(L, 2), 'up': up, 'distance': tag.get('distance'), 'ascent': tag.get('ascent')}, ensure_ascii=False) + '\n')
+        for src, r, line, L, spans in part:
+            tag = r.pop('tag', None) or {}; g = ground(line, dem, spans, 100)
+            e0, e1, high = g[0], g[-1], g.max()
+            if e0 - e1 > LOWER and (src == 'kv' or high - e0 < LOWER): line = line[::-1]; spans = [[max(0, L * 1000 - b), L * 1000 - a, k] for a, b, k in spans[::-1]]
+            up, down, top, low, prof = heights(line, dem, spans); boat = boats(spans); ride = L - sum(b - a for a, b in boat); f = fame.on(even(line, 60), r['n'])
+            if (tag.get('distance') or tag.get('ascent')): check.write(json.dumps({'id': r['id'], 'n': r['n'], 'k': r['k'], 'km': round(L, 2), 'up': up, 'distance': tag.get('distance'), 'ascent': tag.get('ascent')}, ensure_ascii=False) + '\n')
+            if ride < MIN_KM: count[src + ': left out, almost all of it is a ferry'] += 1; continue
             if top - low <= 1 and L > 2: count[src + ': left out, lies on the water (a boat)'] += 1; continue
-            r.update(km=round(L, 2), up=up, down=down, top=top, low=low, h=prof, p=pack(line), loop=1 if km(line[0], line[-1]) < .15 and L > .6 else None, f=[f[0], f[1]] if f else None)
+            r.update(km=round(ride, 2), boat=boat or None, up=up, down=down, top=top, low=low, h=prof, p=pack(line), loop=1 if is_loop(km(line[0], line[-1]), L, tag.get('roundtrip')) else None, f=[f[0], f[1]] if f else None)
             r = {k: v for k, v in r.items() if v is not None}
             box = np.array(line); on = {'%d_%d' % (math.floor(x), math.floor(y * 2)) for x, y in even(line, 400)}
             for c in on: cells.setdefault((src, c), []).append(r)

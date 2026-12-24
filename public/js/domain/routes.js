@@ -55,7 +55,8 @@ function routeGpx(r){
    A row of a square: {id, k:'run'|'hike'|'bike', n, km, up, down, top, low, h:[heights at even distances],
    p:[lat, lon, dlat, dlon…] in steps of 0.00001°, lvl: 3 national, 2 regional, 1 local, 0 unsaid,
    g:{no|sac|mtb: the source's own grade}, f:[a known place it passes, in how many languages it is written],
-   easy: the share of it on roads and wide ways, loop}. The length and the climb are the source line's own,
+   easy: the share of it on roads and wide ways, loop, boat:[[from km, to km]]: its ferries, along the line. A ferry is in
+   the line and not in km: nobody rides or walks it}. The length and the climb are the source line's own,
    measured every 25 m; the line here has every point of the source,
    to 0.6 m, and heights only at even distances, so they are taken, not counted again. */
 function routeUnpack(o,by,bare){
@@ -70,7 +71,7 @@ function routeUnpack(o,by,bare){
     pts.forEach((p,i)=>{const at=d[i]/all*(h.length-1), j=Math.min(h.length-2,Math.floor(at));p.alt=h[j]+(h[j+1]-h[j])*(at-j)});
   }
   const r=routeOf({src:String(o.id).split(':')[0],ext:o.id,kind:o.k,name:o.n,by:by,pts:pts});
-  return r&&Object.assign(r,{km:o.km,up:o.up,down:o.down,top:o.top,low:o.low,row:o});
+  return r&&Object.assign(r,{km:o.km,up:o.up,down:o.down,top:o.top,low:o.low,boat:o.boat||null,row:o});
 }
 /* The thinned line and its heights the other way round: a route of the person's own, kept as the map's rows are. */
 function routePack(r){
@@ -206,10 +207,17 @@ function routeCut(pts,went){
   }
   out.push(cur); return out;
 }
-/* What is left from a share of the way on: {km, up, down, min}. The climb is the row's own, shared out by its profile, whose
+/* Kilometres of ferry between two places of the line, a and b km along it. */
+const routeBoat=(boat,a,b)=>(boat||[]).reduce((n,x)=>n+Math.max(0,Math.min(b,x[1])-Math.max(a,x[0])),0);
+/* Kilometres ridden or walked between two places of the line, in the row's own measure (all: the length of the line drawn). */
+function routeRide(o,a,b,all){
+  const sea=routeBoat(o.boat,0,Infinity), k=(o.km+sea)/Math.max(.001,all), u=a*k, v=b*k;
+  return Math.max(0,v-u-routeBoat(o.boat,u,v));
+}
+/* What is left from a share of the way on, ferries apart: {km, up, down, min}. The climb is the row's own, shared out by its profile, whose
    few heights would count less of it; the time by the same rule as the whole route's, so none for a ride. */
 function routeLeft(o,share){
-  const s=Math.max(0,Math.min(1,share)), km=o.km*(1-s), h=o.h||[], n=h.length-1;
+  const s=Math.max(0,Math.min(1,share)), km=routeRide(o,s,1,1), h=o.h||[], n=h.length-1;
   if(o.up==null||n<1)return{km:km,up:null,down:null,min:null};
   const x=s*n, i=Math.min(n-1,Math.floor(x)), rest=[h[i]+(h[i+1]-h[i])*(x-i)].concat(h.slice(i+1));
   const part=(all,d)=>{const w=routeClimb(h,d);return w?Math.round((all||0)*Math.min(1,routeClimb(rest,d)/w)):0}, up=part(o.up,1), down=part(o.down,-1);

@@ -63,17 +63,20 @@ def index(s3, theme, typ, cache):
 
 
 def of_ways(t, ways):
-    """only the segments made from one of these OpenStreetMap ways: a country's routes without its streets"""
+    """only the segments made from one of these OpenStreetMap ways, a country's routes without its streets, and every tunnel,
+    bridge and ferry, which the other source's routes may run through"""
     import numpy as np
     l = t['sources'].combine_chunks(); rec = pc.struct_field(pc.list_flatten(l), 'record_id'); at = pc.list_parent_indices(l).to_numpy()
     w = pc.fill_null(pc.match_substring_regex(rec, r'^w[0-9]+@'), False)
     n = pc.replace_substring_regex(rec.filter(w), r'^w([0-9]+)@.*', r'\1').cast(pa.int64()).to_numpy(zero_copy_only=False)
-    return t.take(pa.array(np.unique(at[w.to_numpy(zero_copy_only=False)][np.isin(n, ways)])))
+    f = t['road_flags'].combine_chunks(); v = pc.struct_field(pc.list_flatten(f), 'values'); own = pc.list_parent_indices(f).to_numpy()[pc.list_parent_indices(v).to_numpy()]
+    off = own[np.isin(np.array(pc.list_flatten(v).to_pylist(), dtype=object), ['is_tunnel', 'is_bridge'])]
+    return t.take(pa.array(np.unique(np.concatenate([at[w.to_numpy(zero_copy_only=False)][np.isin(n, ways)], off, np.flatnonzero(np.array(t['subtype'].to_pylist()) == 'water')]))))
 
 
 def extract(s3, typ, box, out, cache, ways=None):
     theme, cols = TYPES[typ]
-    if ways is not None: cols = ['id', 'class', 'subclass', 'sources', 'geometry']
+    if ways is not None: cols = ['id', 'subtype', 'class', 'subclass', 'road_flags', 'sources', 'geometry']
     hit = [(f, [i for i, b in enumerate(bs) if b[0] <= box[2] and b[2] >= box[0] and b[1] <= box[3] and b[3] >= box[1]])
            for f, bs in index(s3, theme, typ, cache).items()]
     hit = [(f, [g]) for f, gs in hit for g in gs]

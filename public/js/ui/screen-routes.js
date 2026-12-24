@@ -334,7 +334,7 @@ function rtPanel(){
   else if(S&&S.off>2000)top='<div class="rt-say">'+esc(t('trails.far',{n:fmtNum(Math.round(G.start))}))+'</div>';
   else if(S&&S.lost)top=say('out','warn',t('trails.offH',{n:rtMeters(S.off)}),[t('trails.off')]);
   else{
-    const L=routeLeft(o,S.km/Math.max(.001,S.all)), k=o.km/Math.max(.001,S.all), went=S.went.reduce((n,w)=>n+w[1]-w[0],0)*k;
+    const L=routeLeft(o,S.km/Math.max(.001,S.all)), went=S.went.reduce((n,w)=>n+routeRide(o,w[0],w[1],S.all),0);
     const cell=(v,w)=>'<div><b>'+esc(v)+'</b><span>'+esc(t(w))+'</span></div>';
     top=L.km<.05?'<div class="rt-say">'+esc(t('trails.arrived'))+'</div>':'<div class="rt-two">'+cell(t('trails.km',{n:rtKm(L.km)}),'trails.left')+
       (L.min!=null?cell('≈ '+rtTime(L.min),'trails.eta'):'')+(L.up!=null?cell(t('trails.m',{n:fmtNum(L.up)}),'trails.upLeft'):'')+cell(t('trails.km',{n:rtKm(went)}),'trails.walked')+'</div>';

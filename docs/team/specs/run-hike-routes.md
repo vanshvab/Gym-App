@@ -234,6 +234,17 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
   point is kept: 68 a kilometre (OpenStreetMap), 110 (Kartverket), at most 0.62 m of rounding. The routes of the two areas
   went from 0.63 to 2.0 MB (215 to 582 KB packed). The map draws it with no thinning of its own (`tolerance:0`), and the
   distance from the trail is measured to the same points. Our base map's own paths are within about 1 m at their last zoom.
+- **Off the ground** (`scripts/maps/stretches.py`, tested by `test/maps-stretches.test.js`). The terrain model gives the
+  mountain over a tunnel and the water under a bridge, so there the height is a straight line between the two ends. Marks
+  are read by the metre. The road through Svotunnelen, 8.3 km: 837 m of climb before, 42 m now. Lysefjordruta: 3 357 m
+  (3 852 before). A tunnel under a fjord goes deeper than its ends; no open data says how deep, so that climb is missing.
+  Kartverket's file marks no tunnels: OpenStreetMap's are used where the line follows one, not where it only crosses.
+- **The source counts its shares in metres**, we had read them in degrees: ends of roads were off, at worst by hundreds of
+  metres, and a route could carry a spur that is not in it or fall out as "has a hole".
+- **A loop** is one whose ends meet or that OpenStreetMap marks `roundtrip=yes`.
+- **Ferries** are kept apart, `boat: [[from km, to km]]` along the line. They are in the line and not in the length, in what is
+  left, or on the foot of the height picture. The screen does not say yet that a route has one: that needs a drawing and
+  Ivan's yes. Of the ready routes in Oslo and Jotunheimen none has a ferry; Lysefjordruta has 22.2 km of it in 266.
 - **Which line is which**: a tap on a line or a row lights that route and fades the others; its name stands under the map.
   The arrow, or a second tap, opens the page. Lines that share a path come up in turn.
 - **On the way** one message at a time: no signal, an unsure position, off the trail, else what is left. A reading the phone
