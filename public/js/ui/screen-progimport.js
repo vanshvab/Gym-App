@@ -72,8 +72,8 @@ function piReadHtml(){
     (r.n&&r.pages?uiWait(t('imp.readingPage',{n:r.n,of:r.of})):r.n?uiWait(t('imp.readingN',{n:r.n,of:r.of})):uiWait(t(r.step==='prepare'?'imp.prepare':'imp.reading')))+
     '<p>'+esc(r.pages?t('imp.readingScan'):t(r.of>1&&r.parts?'imp.readingParts':'imp.readingSub'))+'</p></div>';
   /* Try again only where trying again can help: not for a file that will
-     never fit, a scan, a switched-off consent or a server not set up. */
-  const again=['empty','unset','long','longText','scan','consent'].indexOf(r.why)<0;
+     never fit, a scan, a switched-off consent, a server not set up or a month used up. */
+  const again=['empty','unset','long','longText','scan','consent'].indexOf(r.why)<0&&!(r.info&&r.info.month);
   return'<div class="pistate bad" role="alert">'+icon('warn',22,0,true)+
     '<b>'+esc(t('imp.failTitle'))+'</b><p>'+esc((PI_WHY_TXT[r.why]||PI_WHY_TXT.down)(r.info||{}))+'</p>'+
     uiStack(again?uiBtn(t('imp.retry'),'piRetry()','primary'):'',uiBtn(t('imp.byHand'),'piByHand()',''))+'</div>';
@@ -81,7 +81,7 @@ function piReadHtml(){
 let PI_LAST=null;   // the last read, to try again
 /* Why a read failed and what a flagged row is about, in words. Spelled out
    key by key so test/strings.test.js can see every key in use. */
-const PI_WHY_TXT={offline:()=>t('imp.why_offline'),limit:()=>t('imp.why_limit'),unset:()=>t('imp.why_unset'),
+const PI_WHY_TXT={offline:()=>t('imp.why_offline'),limit:i=>i.month?t('imp.why_month',{why:aiLimitText(i.month)}):t('imp.why_limit'),unset:()=>t('imp.why_unset'),
   shape:()=>t('imp.why_shape'),down:()=>t('imp.why_down'),signin:()=>t('imp.why_signin'),empty:()=>t('imp.why_empty'),
   long:i=>i.pages?t('imp.why_long',{pages:i.pages,max:i.max}):t('imp.why_longText'),longText:()=>t('imp.why_longText'),
   scan:()=>t('imp.why_scan'),slow:()=>t('imp.why_slow'),consent:()=>t('imp.why_consent'),refused:()=>t('imp.why_refused')};

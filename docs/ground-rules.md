@@ -67,6 +67,8 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 5. **Nothing that came from a connected service goes to an AI**, nor does a figure it filled in on another workout. A person's gear
    and the distances added up for it go neither to an AI nor to a coach (Ivan, 24 Dec).
 6. A body photo goes to AI only for an adult who agreed to it, and is not kept after the reading.
+7. One person's AI costs at most $1 a calendar month at each provider and $2 in all, every feature and import together (Ivan,
+   24 Dec: «якщо 2 моделі, це $2, це максимум, тотал по моделях»). Past it the app works on its rules: `worker/ai-guard.js`.
 
 ## 5. Personal data
 

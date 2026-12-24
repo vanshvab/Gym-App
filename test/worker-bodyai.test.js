@@ -139,18 +139,18 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
   const rows=()=>W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='bodyfat_photo'").get().n;
   const lastRow=()=>W.DB.db.prepare("SELECT model,tok_in,tok_out,usd,tier,provider FROM ai_calls WHERE kind='bodyfat_photo' ORDER BY created_at DESC, rowid DESC LIMIT 1").get();
   /* Each attempt was answered, so each was paid for. Published prices per 1M
-     tokens: Sonnet $2 in, $10 out; Opus $10 in, $50 out. Every reply here is
+     tokens: Sonnet $2 in, $10 out; Opus $4 in, $20 out. Every reply here is
      3412 in and 61 out:
        Sonnet 0.003412 × 2 + 0.000061 × 10 = 0.006824 + 0.00061 = 0.007434
-       Opus   0.003412 × 10 + 0.000061 × 50 = 0.03412 + 0.00305 = 0.03717
-       two Sonnet and one Opus = 0.014868 + 0.03717 = $0.052038 */
+       Opus   0.003412 × 4 + 0.000061 × 20 = 0.013648 + 0.00122 = 0.014868
+       two Sonnet and one Opus = 0.014868 + 0.014868 = $0.029736 */
   await t('a reply that is never the shape asked for, from any of the three attempts: "unclear", never shown, and the three paid attempts are ONE ledger row with their cost',async function(){
     for(const x of ['You look lean, about 15%.',GOOD({range_low:10,range_high:30}),GOOD({confidence:'sure'}),'{"refuse":"ugly"}',GOOD({range_low:null})]){
       REPLY=x; const n=SENT.length, before=rows(); const r=await post(req());
       is(r.data,{off:true,reason:'bodyai.unclear'},x.slice(0,30)); is(SENT.length-n,3,'attempts: sonnet, sonnet again, opus');
       is(rows()-before,1,'the paid attempts left no row');
       const row=lastRow(); is([row.provider,row.model,row.tok_in,row.tok_out,row.tier],['claude','claude-opus-5-5',3*3412,3*61,'failed']);
-      ok(Math.abs(row.usd-0.052038)<1e-9,'cost '+row.usd);
+      ok(Math.abs(row.usd-0.029736)<1e-9,'cost '+row.usd);
     }
   });
   await t('a ```json fence or a sentence around the object is read; a range a point past the ends is pulled back, not thrown away',async function(){
@@ -196,13 +196,12 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
      brief and the request with the retry line are a token per 3.5 characters)
      and the 1000 asked for out. One photo, so x = 1600 + ⌈chars / 3.5⌉ in:
        Sonnet x × 2/1M + 0.001 × 10 = 0.000002·x + 0.01
-       Opus   x × 10/1M + 0.001 × 50 = 0.00001·x + 0.05
-       three attempts timed out: 2 Sonnet + 1 Opus = 0.000014·x + 0.07
-     (with the old 600 tokens of text, x = 2200: $0.1008). */
+       Opus   x × 4/1M + 0.001 × 20 = 0.000004·x + 0.02
+       three attempts timed out: 2 Sonnet + 1 Opus = 0.000008·x + 0.04. */
   await t('a body-fat estimate that times out is counted at its estimate, and the person hears "down"',async function(){
     const M=await import('../worker/body-ai.js');
     const chars=M.BODYAI_SYSTEM.length+M.bodyAiPrompt(M.bodyAiBody(req(),new Date().getUTCFullYear()),'x').length;
-    const x=1600+Math.ceil(chars/3.5), usd=0.000014*x+0.07;
+    const x=1600+Math.ceil(chars/3.5), usd=0.000008*x+0.04;
     ok(chars>9000,'the brief and the request are '+chars+' characters');
     REPLY='timeout'; const n=SENT.length, before=rows();
     const r=await post(req()); is([r.status,r.data.reason],[200,'bodyai.down']); is(SENT.length-n,3);

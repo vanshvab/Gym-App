@@ -37,8 +37,7 @@
    is written before a call is made (aiReserve, worker/index.js) and must be
    settled or released after. One that is still 'reserved' an hour later was
    left by a path that did neither — or by an isolate stopped mid-call — and
-   it would count against the ceilings for a day. The hourly cron releases
-   it. */
+   nobody knows whether it was billed. The cron closes it. */
 import { ownerAlert } from './ai-guard.js';
 
 /* A reservation older than this is not a call still running: every AI call
@@ -132,12 +131,15 @@ export async function aiKeyOk(env, provider) {
   } catch (e) {}
 }
 
-/* The hourly sweep: every reservation still 'reserved' after AI_STALE_MS is
-   released, so it stops counting against the ceilings. Returns how many. */
+/* The sweep: every reservation still 'reserved' after AI_STALE_MS is closed at
+   its estimate and keeps counting in the account's month, as a call cut at our
+   deadline does: every path that knows a call was not billed releases it
+   itself, so what is left was most likely sent. 'failed': not on the strong
+   allowance. Returns how many. */
 export async function aiSweep(env, now) {
   const t = now || Date.now();
-  const r = await env.DB.prepare("DELETE FROM ai_calls WHERE provider = 'reserved' AND created_at < ?1").bind(t - AI_STALE_MS).run();
+  const r = await env.DB.prepare("UPDATE ai_calls SET provider = COALESCE(vendor, 'claude'), tier = 'failed' WHERE provider = 'reserved' AND created_at < ?1").bind(t - AI_STALE_MS).run();
   const n = (r && r.meta && r.meta.changes) || 0;
-  if (n) console.log('ai.sweep released ' + n + ' stale reservations');
+  if (n) console.log('ai.sweep closed ' + n + ' stale reservations, counted at their estimate');
   return n;
 }

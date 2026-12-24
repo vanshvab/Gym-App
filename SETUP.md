@@ -60,8 +60,9 @@ npx wrangler secret put FDC_API_KEY
 
 # Порядок, моделі та стелі витрат — у wrangler.toml [vars]:
 #   AI_PROVIDERS="claude"  AI_IMPORT_MODEL="claude-haiku-5-5"
-#   AI_STRONG_DAY="30" (Sonnet і сильніші, на людину за добу; Haiku — без ліміту)
-#   AI_BURST_MIN="10"  AI_BURST_HOUR="120"  AI_USER_DAY_USD="2"  (захист від зловживань)
+#   AI_STRONG_DAY="30" (Sonnet і сильніші, на людину за добу)
+#   AI_BURST_MIN="10"  AI_BURST_HOUR="120"  (захист від зловживань)
+#   AI_MONTH_USD="2"  AI_MONTH_CLAUDE_USD="1"  AI_MONTH_OPENAI_USD="1" (на людину за календарний місяць)
 #   AI_DAY_USD="5" (сигнал: лист на ALERT_EMAIL)  AI_DAY_USD_MAX="25" (запобіжник)
 #   Що кожна означає — SECURITY.md, «Стелі витрат».
 #
