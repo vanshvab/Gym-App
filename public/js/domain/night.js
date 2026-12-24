@@ -77,7 +77,7 @@ function nightOf(date,noRun){
 function nightResidual(s,byEx){
   const r=[];
   (s.entries||[]).forEach(en=>{
-    const ex=exById(en.exId);if(!ex||ex.t!=='compound'||en.rec||!workSets(en).length)return;
+    const ex=exById(en.exId);if(!ex||ex.t!=='compound'||en.rec||en.lite||!workSets(en).length)return;
     const top=topSet(en,s.date);if(!top||!(top.e1rm>0))return;
     const from=addDays(s.date,-NIGHT_REF_DAYS);
     const ref=(byEx[en.exId]||[]).filter(o=>o.date<s.date&&o.date>=from).map(o=>o.e1rm);
@@ -92,7 +92,7 @@ function nightProof(asOf){
   const day=asOf||today(), ss=((typeof ST!=='undefined'&&ST.sessions)||[]).filter(s=>s&&s.date&&s.date<day);
   const byEx={};
   ss.forEach(s=>(s.entries||[]).forEach(en=>{
-    if(en.rec||!workSets(en).length)return;const top=topSet(en,s.date);
+    if(en.rec||en.lite||!workSets(en).length)return;const top=topSet(en,s.date);
     if(top&&top.e1rm>0)(byEx[en.exId]=byEx[en.exId]||[]).push({date:s.date,e1rm:top.e1rm});
   }));
   const F=[],N=[];

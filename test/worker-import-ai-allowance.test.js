@@ -4,15 +4,14 @@
 
    What a person saw: a fresh account, moving its history over on its first day, was told
    to wait — its import counted against the pool every account younger than a week shares
-   (AI_NEW_DAY_USD, $5 a day) and against its own dollar share (AI_USER_DAY_USD, $2), both
-   meant for the app's other AI features. Through the real Worker and the real schema
+   (AI_NEW_DAY_USD, $5 a day), meant for the app's other AI features. Since 24 Dec imports count in the
+   account's month with everything else (test/worker-ai-month.test.js); the pools stay apart. Through the real Worker and the real schema
    (test/worker-harness.js), on the values wrangler.toml deploys.
 
    What stays for imports: consent and the age rules (aiAsk, before any reservation), the
    bursts (AI_BURST_MIN 10 requests a minute, AI_BURST_HOUR 120 calls an hour), the size caps
    of worker/import-ai.js, the breaker (AI_DAY_USD_MAX, $25, counted on older accounts only),
-   and two limits of their own: one account's imports stop at AI_IMPORT_DAY_USD ($1, about 230
-   of the dearest reads, a day), and new accounts' imports together at AI_NEW_IMPORT_DAY_USD
+   and a pool of their own: new accounts' imports together stop at AI_NEW_IMPORT_DAY_USD
    ($15 a day), after which only new accounts' imports wait.
      node test/worker-import-ai-allowance.test.js                                       */
 const fs = require('fs'), path = require('path');
@@ -73,17 +72,6 @@ const explain = (W, who) => W.call('POST', 'ai/explain', { brief: { code: 'e' + 
     is([e.data.reason, e.data.limit], ['limit', 'breaker'], 'an explanation from the same new account, past the pool: ');
   });
 
-  await t('an import is not held by the account\'s own daily dollar share, and does not use it up', async () => {
-    const W = await stand();
-    const me = W.user('mover');
-    spent(W, me, 2, 'explain');                                                      // the $2 share, spent
-    is((await read(W, me)).data.ok, true, 'an import past the share: ');
-    is((await explain(W, me)).data.limit, 'share', 'an explanation past the share: ');
-    const other = W.user('mover2');
-    spent(W, other, 5, 'import');                                                    // $5 of imports in the day
-    ok((await explain(W, other)).data.text, 'imports used up the share of the other features');
-  });
-
   await t('imports by new accounts do not fill the pool the other new accounts share', async () => {
     const W = await stand();
     for (let i = 0; i < 6; i++) { const x = W.user('imp' + i); fresh(W, x, 1); spent(W, x, 1, 'import') }   // $6 of imports
@@ -105,30 +93,6 @@ const explain = (W, who) => W.call('POST', 'ai/explain', { brief: { code: 'e' + 
     for (let i = 0; i < 13; i++) spent(W, W.user('o' + i), 2, 'explain');            // $26 by older accounts, breaker $25
     const r = await read(W, W.user('late'));
     is([r.data.reason, r.data.limit], ['limit', 'breaker']);
-  });
-
-  /* AI_IMPORT_DAY_USD, $1: about 230 of the dearest reads (worker/ai-guard.js guardLimits) */
-  await t('one account\'s imports stop at the import ceiling of $1 a day, with the same neutral limit as the others', async () => {
-    const W = await stand();
-    const me = W.user('script');
-    spent(W, me, 0.99, 'import');
-    is((await read(W, me)).data.ok, true, 'under the ceiling: ');
-    spent(W, me, 0.01, 'import');                                                     // $1.00 + the read just made
-    const r = await read(W, me);
-    is([r.data.off, r.data.reason, r.data.limit], [true, 'limit', 'share'], 'past the ceiling: ');
-    is(W.log.ai, 1, 'the model was asked past the ceiling: ');
-    ok(W.log.mail.some(m => /import limit/i.test(m.subject)), 'no letter to Ivan');
-  });
-
-  /* The read being reserved is left out of what the account already spent: a read that
-     itself crosses $1 is still served. The read's reservation is about $0.0031 (6 000 tokens
-     out at $0.50 per 1M, worker/import-ai.js IMP.maxTokens), so $0.998 + $0.0031 > $1. */
-  await t('an import just under the ceiling is served: the read being reserved is not counted as spent already', async () => {
-    const W = await stand();
-    const me = W.user('close');
-    spent(W, me, 0.998, 'import');
-    const r = await read(W, me);
-    is([r.data.ok, r.data.limit], [true, undefined], 'at $0.998 of imports: ');
   });
 
   await t("new accounts' imports that fill their own pool wait; older accounts' imports and new accounts' other features are still served, and Ivan gets a letter", async () => {
@@ -166,13 +130,13 @@ const explain = (W, who) => W.call('POST', 'ai/explain', { brief: { code: 'e' + 
 
   /* Erasing an account keeps its ledger rows and drops the person (worker/account.js: user_id
      becomes 'erased'). The rows keep the side they were reserved on, so new accounts' spending
-     still stays out of the breaker and its letter. $20 by older accounts and $6 by two new ones, then the two
-     new ones are erased through the real two-step route: the breaker's sum is still $20 of $25. */
+     still stays out of the breaker and its letter. $24.50 by older accounts and $1.20 by two new ones, then the
+     two new ones are erased through the real two-step route: the breaker's sum is still $24.50 of $25. */
   await t("erasing new accounts does not move their spending into the breaker: an older account is still served", async () => {
     const W = await stand();
-    for (let i = 0; i < 10; i++) spent(W, W.user('o' + i), 2, 'explain');                 // $20 by older accounts
+    for (let i = 0; i < 10; i++) spent(W, W.user('o' + i), 2.45, 'explain');              // $24.50 by older accounts
     const gone = [W.user('g1'), W.user('g2')];
-    gone.forEach(x => { fresh(W, x, 1); spent(W, x, 0.5, 'import'); spent(W, x, 2.5, 'explain') });   // $6 by new accounts
+    gone.forEach(x => { fresh(W, x, 1); spent(W, x, 0.1, 'import'); spent(W, x, 0.5, 'explain') });   // $1.20 by new accounts
     /* a real reservation stamps the side too */
     is((await read(W, gone[0])).data.ok, true, 'a new account\'s read: ');
     ok((await explain(W, W.user('reader'))).data.text, 'an older account\'s explanation');
@@ -190,13 +154,13 @@ const explain = (W, who) => W.call('POST', 'ai/explain', { brief: { code: 'e' + 
   });
 
   /* An account can pass AI_NEW_DAYS (7 days) between its calls of the day. What it spent while
-     new was stamped new and stays out of the breaker: $23 by older accounts and $2.80 stamped
-     new by an account that is 7 days and an hour old now. The breaker's sum is $23 of $25. */
+     new was stamped new and stays out of the breaker: $24.50 by older accounts and $0.90 stamped
+     new by an account that is 7 days and an hour old now. The breaker's sum is $24.50 of $25. */
   await t("spending stamped new stays out of the breaker after its account turns a week old the same day", async () => {
     const W = await stand();
-    for (let i = 0; i < 23; i++) spent(W, W.user('o' + i), 1, 'explain');                 // $23 by older accounts
+    for (let i = 0; i < 10; i++) spent(W, W.user('o' + i), 2.45, 'explain');              // $24.50 by older accounts
     const a = W.user('turning'); fresh(W, a, 6.9);
-    spent(W, a, 0.9, 'import', 5 * 3600e3); spent(W, a, 1.9, 'explain', 5 * 3600e3);        // $2.80, five hours ago, while new
+    spent(W, a, 0.3, 'import', 5 * 3600e3); spent(W, a, 0.6, 'explain', 5 * 3600e3);        // $0.90, five hours ago, while new
     fresh(W, a, 7 + 1 / 24);                                                                 // a week and an hour old now
     is(W.DB.db.prepare('SELECT SUM(fresh) AS n FROM ai_calls WHERE user_id = ?').get(a.id).n, 2, 'both calls stamped new: ');
     const r = await explain(W, W.user('old'));

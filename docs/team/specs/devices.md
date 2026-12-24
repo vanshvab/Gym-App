@@ -103,14 +103,14 @@ What the person has decides what is drawn; nobody is asked to declare a level.
 | 2 | Merging the same workout from two sources; one source per day number | 1 |
 | 3 | Power curve and best efforts | 1 |
 | 4 | Workout files out (`bike.md` 2.7) | the builder |
-| 5 | Polar, then Hammerhead and Wahoo (order approved by Ivan, 24 Dec: «так»); server built, off until the keys are set | Ivan registers the app (`docs/partner-applications.md`); Wahoo also approves |
-| 6 | Suunto; then Oura, COROS. Платне, відкладено: WHOOP, Google Health, Withings (weight stays by hand) | approval by each |
+| 5 | Wahoo; server built, off until the keys are set. Polar and Hammerhead: built too, put off to Later (Ivan, 24 Dec: Polar 2.2, Hammerhead 3(f)) | Wahoo's answers and approval (`docs/partner-applications.md`) |
+| 6 | Suunto, code after its approval; COROS after the launch, once there are users; then Oura. Платне, відкладено: WHOOP, Google Health, Withings (weight stays by hand) | approval by each |
 | 7 | Apple Health and Health Connect | the native app |
 | 8 | Bluetooth live: Android and computer, then iPhone | a screen for a live ride; the native app for iPhone |
 
 **Only Ivan can do** (an application is a contract in his name; keys go into the server by his own hand, never into a chat):
 the registered business is there (Ivan, 22 Dec; the privacy page names it), so nothing holds these back: Garmin (texts in
-`docs/garmin-application.md`), Wahoo, Suunto, Polar, Hammerhead; Zwift in March 2027, when its queue may open again;
+`docs/garmin-application.md`), Wahoo, Suunto; Zwift in March 2027, when its queue may open again;
 COROS and Oura once there are users. WHOOP and Google Health cost money and are put off.
 Also useful: one ride file with power, from any device, and one from a watch that is not Garmin.
 

@@ -133,10 +133,10 @@ async function logged(f) {
   });
 
   await t('our own budget spent: refused before anything is sent, and no backup is tried', async () => {
-    const W = await stand({ AI_USER_DAY_USD: '1' }); REPLY = { [HAIKU]: SAID, [SONNET]: SAID };
+    const W = await stand(); REPLY = { [HAIKU]: SAID, [SONNET]: SAID };
     W.DB.db.prepare("INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES ('old',?,'explain',?,'claude',?,0,0,1.5,'light')").run(W.me.id, Date.now() - 60e3, HAIKU);
     const r = await explain(W, 'l');
-    is([r.data.off, r.data.reason, r.data.limit], [true, 'limit', 'share']);
+    is([r.data.off, r.data.reason, r.data.limit], [true, 'limit', 'month']);
     is(W.sent.length, 0, 'a request left after our own ceiling said no');
   });
 

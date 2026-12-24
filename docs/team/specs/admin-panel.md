@@ -174,7 +174,7 @@ Not done: the overview uses the server's own counters, the journal is read one p
 |---|---|---|
 | Spend today / 7 / 30 days, by provider, model, feature (`kind`), tier | `ai_calls` via `idx_ai_calls_at` | rows in the window (one per call) |
 | Top 10 accounts by spend, 30 days (handle on a tap, logged) | `ai_calls` grouped by `user_id` | same rows |
-| The limits in force: `AI_DAY_USD`, `AI_DAY_USD_MAX`, `AI_USER_DAY_USD`, bursts, `AI_STRONG_DAY` | env vars, read by `guardLimits` / `aiLimits` | none |
+| The limits in force: `AI_DAY_USD`, `AI_DAY_USD_MAX`, `AI_MONTH_USD`, bursts, `AI_STRONG_DAY` | env vars, read by `guardLimits` / `aiLimits` | none |
 | Alerts sent (budget 50/80/100 %, breaker, one account's cap) | `owner_alerts` | ≤ a few rows a day |
 | Cache hits | `ai_cache` count by `kind` | rows in the cache |
 

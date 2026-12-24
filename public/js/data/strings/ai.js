@@ -5,9 +5,12 @@ strings('ailimit',{
   share:    ['Far more AI use today than anyone makes by hand. Try again {when}.','Сьогодні звернень до AI набагато більше, ніж робить людина вручну. Спробуй {when}.'],
   strong:   ['Today’s detailed analyses are used up. More {when}.','Детальні аналізи на сьогодні використано. Знову можна {when}.'],
   breaker:  ['AI is paused for now — everything else works on its rules. Back {when}.','AI зараз на паузі — решта працює за правилами. Знову {when}.'],
+  month:    ['You’ve used this month’s AI. It renews {when}. Everything else works without it.','AI на цей місяць використано. Оновиться {when}. Усе інше працює й без нього.'],
+  monthLeft:['{n}% of this month’s AI is left, and this needs more. It renews {when}. Everything else works without it.','Цього місяця лишилося {n}% AI, а тут потрібно більше. Оновиться {when}. Усе інше працює й без нього.'],
   inMin:    {en:{one:'in {n} minute',other:'in {n} minutes'},uk:{one:'через {n} хвилину',few:'через {n} хвилини',many:'через {n} хвилин',other:'через {n} хвилини'}},
   at:       ['at {time}','о {time}'],
   tomorrow: ['tomorrow at {time}','завтра о {time}'],
+  onDate:   ['on {date}','{date}'],
 });
 strings('swap',{
   title:      ['Swap exercise','Замінити вправу'],

@@ -63,6 +63,7 @@ public/
 
 | Файл | Відповідає за |
 |---|---|
+| `core/store-app.js` | `storeApp()`: ios, android чи порожньо в браузері; єдине місце, де питають, чи це апка з магазину |
 | `core/dates.js` | Дати в локальному часі, `uid()` |
 | `core/lang.js` | Мова інтерфейсу і `t('ключ', {змінні})`: англійська — джерело, українська — переклад, множина через `Intl.PluralRules` |
 | `core/store.js` | `ST`, `load()` / `save()`, читачі зі значеннями за замовчуванням |
@@ -104,6 +105,7 @@ public/
 | `domain/week-flow.js` | Як проживається тиждень плану: лише вперед, наступний день |
 | `domain/deload.js` | Делоад раніше: рішення, до/після, скасування |
 | `domain/deload-signal.js` | Сигнал розвантаження: сила нижче двічі поспіль (S) і відновлення гірше (R); тиша й «Не зараз» з `at` (brain-spec.md §3) |
+| `domain/plan-days.js` | План на іншу кількість днів: пропозиція, хвилини, понеділок, скасування (`ui/plan-days.js`) |
 | `domain/plan-peak.js` | Peak for a record: 1–3 lifts, a 3–4 week block laid over the active plan (`m.peak`, the plan's days never rewritten), the gate, the test morning's readiness, the warm-up and three attempts, the result |
 | `domain/plan-prio.js` | Priority muscles on one's own plan: up to three grow, the rest are held — a pure rebuild of the days (`planPrio`), the choice stored on the plan (`m.prio`), applied to days another device kept (`prioSettle`) |
 | `domain/session.js` | Тренування, що йде: годинник, таймер відпочинку, план проти зробленого |
@@ -149,6 +151,7 @@ public/
 | `domain/endur-records.js` | Найкраща потужність за тривалістю (5 с – 1 год) з файлів заїздів: крива, порівняння двох періодів, що побив новий заїзд. Екрана ще немає |
 | `domain/workout-build.js` | Конструктор тренувань витривалості: кроки, повтори, цілі у % порогу, підсумки (час, відстань, навантаження B1, зони), перевірка, шаблони, збережені `ST.stw` |
 | `domain/workout-file.js` | Тренування конструктора як файл: .ZWO для Zwift (вело, % порогу), .FIT для годинника чи велокомп'ютера кабелем; що не вміщується, називає, а не вгадує |
+| `domain/workout-read.js` | Те саме навпаки: .ZWO, .ERG, .MRC, .FIT → тренування конструктора; чого не можна сказати точно, те називає і не вгадує |
 | `domain/ble.js` | Bluetooth-датчики без транспорту: пульс 0x2A37, швидкість/каденс 0x2A5B, потужність 0x2A63, дані велотренажера FTMS 0x2AD2, команди й відповіді FTMS 0x2AD9 |
 | `domain/calendar.js` | Календар тренувань: заплановане (`ST.cal`, рішення з `at`), що з нього зроблено, перенесення, серії, пауза чи зсув плану. Екрани — `ui/screen-cal.js` (тиждень, тренування, додавання) і `ui/cal-views.js` (день і місяць) |
 | `domain/gear.js` | Спорядження (`ST.gear`, рішення з `at`): речі, частини на них, обслуговування з нагадуваннями людини, на чому було тренування. Пробіг, години й дні рахуються з тренувань при читанні й ніколи не зберігаються. Екранів ще немає |
@@ -205,6 +208,7 @@ public/
 | `domain/fit.js` | Читач FIT: спорт, старт, сети силових; ціле тренування з файла — підсумки, кола, ряди |
 | `domain/import-tracks.js` | Читачі TCX і GPX → та сама форма, що й FIT |
 | `domain/import-rides.js` | Файл тренування → запис активності: зони, кола, найкращі відрізки потужності; план запису |
+| `domain/import-summary.js` | Таблиця тренувань TrainingPeaks (CSV) → записи активностей; лише день, без години |
 | `domain/ride-trace.js` | Посекундний запис поїздки для графіка: стиснутий ряд пульсу й потужності, паузи й провали, секунди на кожному ваті |
 | `domain/act-merge.js` | Те саме тренування з двох джерел: чи це одне, що дописати, які джерела памʼятати |
 | `domain/garmin.js` | Експорт Garmin: що з архіву що означає і що варто взяти |
@@ -268,7 +272,7 @@ public/
 
 | Що | Файли |
 |---|---|
-| Оболонка | `ui/shell.js` (маршрут, листи, тости), `ui/tabs.js`, `ui/workout-bar.js`, `ui/desktop.js` (широкий екран: діалоги, Escape, дві колонки; вигляд — блок `<style id="desktop">` в index.html) |
+| Оболонка | `ui/shell.js` (маршрут, листи, тости), `ui/tabs.js`, `ui/workout-bar.js`, `ui/desktop.js` (широкий екран: діалоги, Escape, дві колонки; вигляд — блок `<style id="desktop">` в index.html), `ui/desk-log.js` (тренування на компʼютері: бокова колонка й клавіатура, від 1024 px) |
 | Kit і дрібні контроли | `ui/kit.js`, `ui/icons.js`, `ui/picker.js`, `ui/wheel.js`, `ui/drag-sort.js`, `ui/swipe-row.js`, `ui/camera.js` (одна камера на застосунок) |
 | Графіки | `ui/charts.js` (SVG вручну, без бібліотек), `ui/radar.js`, `ui/volchart.js`, `ui/body.js`, `ui/muscle-icon.js` |
 | Екрани | `ui/screen-*.js` — по файлу на екран чи область (`ui/screen-erase.js` — видалення акаунта, `ui/screen-admin.js` — адмін-панель власника: рядок у Профілі лише після `owner:true` з `/api/me`, відповіді лише в памʼяті сторінки, `ui/screen-consent.js` — дві згоди й перемикачі в «Приватне»); `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
@@ -289,6 +293,7 @@ public/
 | `worker/headers.js` | Заголовки безпеки (CSP, HSTS…) для кожної відповіді |
 | `worker/native.js` | The phone apps' two origins (`capacitor://localhost`, `https://localhost`) may read `/api/*`; no cookie, no other origin (`docs/native.md`) |
 | `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін |
+| `worker/apple.js` | Вхід з Apple на сайті й у застосунку з App Store: перевірка токена, відкликання доступу, сповіщення Apple |
 | `worker/ai-guard.js` | Захист ШІ від зловживань: темп на акаунт, денна стеля акаунта (лише проти зловживань), листи власнику |
 | `worker/ai-fault.js` | Why Claude refused the account (spend limit, no credits, key revoked): one letter a day to the owner; the hourly sweep of stale AI reservations |
 | `worker/ai-coach.js` | ШІ-функції коуча: заміна вправи, тижневий підсумок, чернетка блоку |

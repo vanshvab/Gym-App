@@ -41,6 +41,7 @@ const HOSTS = {
   'api.stripe.com': { what: 'Stripe, payments for Pro' },
   'api.resend.com': { what: 'Resend, sign-in and owner letters' },
   'accounts.google.com': { what: 'Google sign-in' }, 'oauth2.googleapis.com': { what: 'Google sign-in' },
+  'appleid.apple.com': { what: 'Sign in with Apple' },
   'connect.garmin.com': { what: 'Garmin' }, 'diauth.garmin.com': { what: 'Garmin' }, 'apis.garmin.com': { what: 'Garmin' },
   'personal.connectapi.garmin.com': { what: 'Garmin' },
   /* worker/links.js: only for a person who connected one; no AI */

@@ -1,5 +1,19 @@
 # Handoff: ai (AI in the app)
 
+## The account's month (24 Dec 2026)
+
+Ivan: «якщо 2 моделі, це $2, це максимум, тотал по моделях».
+
+- $1 a calendar month (UTC) at each provider and $2 in all, every feature, import and photo check together:
+  `aiSeat` / `aiSeatMove` / `aiMonthOver` in `worker/ai-guard.js`, `AI_MONTH_USD`, `AI_MONTH_CLAUDE_USD`,
+  `AI_MONTH_OPENAI_USD`. The daily $2 per account and the daily $1 for its imports are gone; the pace guards, the
+  strong allowance, the new accounts' pools and the breaker stay.
+- The sum is checked inside the INSERT that writes the reservation. `ai_calls.vendor` says whose bill a row is on.
+- A reservation nobody settled is closed at its estimate by `aiSweep`, no longer deleted.
+- Opus 5.5 was counted at $10 / $50; the published price is $4 / $20 (`AI_PRICE`).
+- The phone: `limit:'month'` with `left` and `retry` (`data/ai-limit.js`). Tests: `test/worker-ai-month.test.js`.
+- Open: a lower whole-app daily ceiling (proposed to Ivan); where the app shows what is left before it runs out.
+
 ## AI routing (21 Dec 2026)
 
 AI requests go only to Anthropic («граємо безпечно, жодних штрафів»).

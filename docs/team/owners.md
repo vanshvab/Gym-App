@@ -34,6 +34,7 @@ Zones (`areas.md` has the prose):
 | body | 📸 Body, photos, friends |
 | cycle | 🌸 Cycle tracking |
 | notify | 🔔 Notifications |
+| site | 🪧 Site — the public pages (`docs/site/`). It owns the look and navigation of privacy.html and terms.html; their wording changes only after Ivan's yes |
 
 ```owners
 # zone      pattern
@@ -165,6 +166,7 @@ training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
 training    public/js/ui/screen-train.js
+training    public/js/ui/desk-log.js
 training    public/js/ui/screen-finish.js
 training    public/js/ui/screen-meso.js
 training    public/js/ui/screen-plans.js
@@ -199,6 +201,7 @@ import      public/js/ui/screen-links.js
 import      public/js/ui/screen-import.js
 import      public/js/ui/import-rides.js
 import      public/js/domain/act-merge.js
+import      public/js/domain/import-summary.js
 import      public/js/domain/ride-trace.js
 import      public/js/data/ride-traces.js
 import      public/js/ui/screen-progimport.js
@@ -235,6 +238,7 @@ endurance   public/js/domain/thresholds.js
 endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
 endurance   public/js/domain/workout-file.js
+endurance   public/js/domain/workout-read.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
 endurance   public/js/domain/gear.js
@@ -308,4 +312,23 @@ cycle       public/js/data/cycle-*.js
 cycle       public/js/ui/screen-cycle.js
 
 notify      worker/push.js
+
+site        public/about.html
+site        public/claude.html
+site        public/privacy.html
+site        public/terms.html
+site        public/strength.html
+site        public/endurance.html
+site        public/food.html
+site        public/recovery.html
+site        public/connections.html
+site        public/support.html
+site        public/delete-account.html
+site        public/404.html
+site        public/robots.txt
+site        public/sitemap.xml
+site        public/uk/**
+site        public/site/**
+site        public/img/about/**
+site        scripts/site-*.js
 ```
