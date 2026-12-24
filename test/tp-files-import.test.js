@@ -67,7 +67,7 @@ const plans=['long.zwo','criterium.erg','criterium.mrc','base.mrc','sst.fit','ra
     is(await a.value("(function(){actAllSheet();const x=document.querySelector('#scrim').innerText;closeSheet();return!/undefined|NaN|null/.test(x)})()"),true,lang+': a workout with no hour is listed without a hole');
     await p.evaluate(()=>{undoImport(importsLive()[0].id);save()});
     is(await a.value("acts().filter(x=>x.type!=='run').map(x=>[x.type,x.source,x.rpe||0])"),[['bike','garmin',0]],lang+': undone: Garmin\'s ride stays, what the table added goes');
-    is(await p.evaluate(()=>{lkSrc('oth');const x=document.querySelector('#scrim').innerText;return/Settings → Export Data/.test(x)&&/ZWO, ERG, MRC/.test(x)}),true,lang+': the import says where TrainingPeaks keeps its export');
+    is(await p.evaluate(()=>{lkSrc('oth');const x=document.querySelector('#scrim').innerText;return/Settings → Export Data/.test(x)&&/ZWO, ERG, MRC/.test(x)&&document.querySelectorAll('#scrim .k-group .k-sec').length===6}),true,lang+': the import says where TrainingPeaks keeps its export, each kind of file under its own heading');
     await shot('hint');
     is(a.clean(),true,lang+': no page errors'+(a.clean()?'':' — '+a.errors.join(' ; ')));
     await a.close();
