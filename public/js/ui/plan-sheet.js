@@ -124,12 +124,12 @@ function planOrderMove(fid,from,to){planReorderIn(fid||'',from,to);render();plan
 function planMoveSheet(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
   const cur=planFolderOf(m);
-  const row=(fid,label,ic,color)=>'<button data-to="'+fid+'" aria-pressed="'+(fid===cur)+'" onclick="planMoveDo(\''+id+'\',\''+fid+'\')">'+(color?planTile(ic,color):'<span class="emic">'+icon(ic,18)+'</span>')+
+  const row=(fid,label,pic)=>'<button data-to="'+fid+'" aria-pressed="'+(fid===cur)+'" onclick="planMoveDo(\''+id+'\',\''+fid+'\')">'+planFolderPic(pic)+
     '<span class="grow">'+esc(label)+'</span>'+(fid===cur?icon('check',18):'')+'</button>';
   sheet('<h3 style="overflow-wrap:anywhere">'+esc(t('plans.moveTitle',{name:m.name}))+'</h3>'+
     '<div class="menu emenu" id="planmove">'+
-      planFolders().map(f=>row(f.id,f.name,f.icon,f.color)).join('')+
-      row('',t('plans.noFolder'),'minus')+
+      planFolders().map(f=>row(f.id,f.name,f.pic)).join('')+
+      row('',t('plans.noFolder'),null)+
       '<button data-to="new" onclick="closeSheet();go(\'planFolder\',{move:\''+id+'\'})"><span class="emic">'+icon('plus',18)+'</span><span class="grow">'+esc(t('plans.moveNew'))+'</span></button>'+
     '</div>');
 }

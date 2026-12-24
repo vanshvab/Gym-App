@@ -108,13 +108,13 @@ async function twoDevices(A,base,a,b,read){
     await tap('#plplus',350);await tap('#plnewfolder',280);
     is(await a.value("document.querySelector('#pf_save').classList.contains('k-idle')"),true,lang+': Create is hidden before anything is typed');
     await p.fill('#pf_name','Cut 2027');
-    await tap('#pf_colors [data-v="blue"]',80);await tap('#pf_icons [data-v="flame"]',80);
-    is(await a.value("[document.querySelector('#pf_save').classList.contains('k-idle'),document.querySelector('#pf_colors [data-v=blue]').getAttribute('aria-pressed'),document.querySelector('#pf_icons [data-v=flame]').getAttribute('aria-pressed')]"),
-      [false,'true','true'],lang+': with a name typed the button shows; the colour and the icon picked are marked');
+    await tap('#pf_pics [data-v="f-ghost"]',80);
+    is(await a.value("[document.querySelector('#pf_save').classList.contains('k-idle'),document.querySelector('#pf_pics [data-v=f-ghost]').getAttribute('aria-pressed'),document.querySelectorAll('#pf_pics [aria-pressed=true]').length,document.querySelectorAll('#pf_form .plsw,#pf_form .plic').length]"),
+      [false,'true',1,0],lang+': with a name typed the button shows, the picture picked is the one marked, and the form asks for no colour or icon (Ivan, 24 Dec)');
     await tap('#pf_save',320);
     const F=await a.value("planFolders()[0].id");
-    is(await a.value("({scr:"+top+",f:planFolders().map(f=>[f.name,f.color,f.icon]),rows:document.querySelectorAll('.plpick').length,go:document.querySelector('#plpickgo').disabled,skip:!!document.querySelector('#plpickskip')})"),
-      {scr:'planPick',f:[['Cut 2027','blue','flame']],rows:3,go:true,skip:true},lang+': the folder is made blue with a flame, and at once offers all 3 programmes to tick — nothing chosen yet, and a way to skip');
+    is(await a.value("({scr:"+top+",f:planFolders().map(f=>[f.name,f.pic]),rows:document.querySelectorAll('.plpick').length,go:document.querySelector('#plpickgo').disabled,skip:!!document.querySelector('#plpickskip')})"),
+      {scr:'planPick',f:[['Cut 2027','f-ghost']],rows:3,go:true,skip:true},lang+': the folder is made with the ghost, and at once offers all 3 programmes to tick — nothing chosen yet, and a way to skip');
     await tap('.plpick[data-pick="'+FB+'"]');await tap('.plpick[data-pick="'+U4+'"]');
     is(await a.value("[document.querySelector('#plpickgo').disabled,/\\b2\\b/.test(document.querySelector('#plpickgo').textContent),document.querySelectorAll('.plpick[aria-pressed=true]').length]"),
       [false,true,2],lang+': two ticked: the button is live and says 2');
@@ -154,33 +154,30 @@ async function twoDevices(A,base,a,b,read){
     is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['new','existing','send','image','edit','drag','delete'],lang+': a folder\'s menu: add new, add existing, send (Ivan, 23 Dec), its look (24 Dec), edit, reorder, delete');
     await tap('#scrim [data-act="edit"]',280);
     is(await a.value("[document.querySelector('#pf_name').value,document.querySelector('#pf_save').classList.contains('k-idle')]"),['Cut 2027',true],lang+': Edit opens on the name it has, Save hidden until something changes');
-    await p.fill('#pf_name','  Cut   spring  ');await tap('#pf_colors [data-v="green"]',80);
+    await p.fill('#pf_name','  Cut   spring  ');await tap('#pf_pics [data-v="f-eyes"]',80);
     await tap('#pf_save',300);
-    is(await a.value("(function(){const f=planFolderById('"+F+"');return[f.name,f.color,f.icon,document.querySelector('#plfolders [data-folder=\""+F+"\"] b').textContent]})()"),
-      ['Cut spring','green','flame','Cut spring'],lang+': the folder is renamed (spare spaces gone) and green, its flame kept');
+    is(await a.value("(function(){const f=planFolderById('"+F+"');return[f.name,f.pic,document.querySelector('#plfolders [data-folder=\""+F+"\"] b').textContent]})()"),
+      ['Cut spring','f-eyes','Cut spring'],lang+': the folder is renamed (spare spaces gone) and has the eyes');
     /* A tester, 21 Dec: "the folder does not remember the change of colour and look". The name was left alone, and
-       then Save never came up: only the picked swatch may bring it up, and picking the old one back hides it. */
+       then Save never came up: only the picked picture may bring it up, and picking the old one back hides it. */
     const idle=()=>a.value("document.querySelector('#pf_save').classList.contains('k-idle')");
-    const look=()=>a.value("(()=>{const f=planFolders().find(f=>f.name==='Cut spring');return[f.color,f.icon]})()");
+    const look=()=>a.value("(()=>{const f=planFolders().find(f=>f.name==='Cut spring');return f.pic})()");
     const fid=await a.value("planFolders().find(f=>f.name==='Cut spring').id");
     const editFolder=async()=>{await p.evaluate(id=>go('planFolder',{id:id}),fid);await p.waitForTimeout(250)};
     await editFolder();
-    await tap('#pf_colors [data-v="teal"]',80);
-    is(await idle(),false,lang+': a colour alone brings Save up');
-    await tap('#pf_colors [data-v="green"]',80);
-    is(await idle(),true,lang+': the old colour picked back hides it again');
-    await tap('#pf_colors [data-v="teal"]',80);await tap('#pf_save',300);
-    is(await look(),['teal','flame'],lang+': a colour alone is saved');
+    await tap('#pf_pics [data-v="f-arm"]',80);
+    is(await idle(),false,lang+': a picture alone brings Save up');
+    await tap('#pf_pics [data-v="f-eyes"]',80);
+    is(await idle(),true,lang+': the old picture picked back hides it again');
+    await tap('#pf_pics [data-v="f-arm"]',80);await tap('#pf_save',300);
+    is(await look(),'f-arm',lang+': a picture alone is saved');
     await a.value("(planMoveSheet('"+UL+"'),1)");await p.waitForTimeout(200);
-    is(await a.value("(document.querySelector('#planmove [data-to=\""+F+"\"] [data-c]')||{dataset:{}}).dataset.c"),'teal',lang+': and "Move to…" wears it');
+    is(await a.value("(document.querySelector('#planmove [data-to=\""+F+"\"] img')||{src:''}).src.split('/').pop()"),'f-arm.webp',lang+': and "Move to…" wears it');
     await a.value("(closeSheet(),1)");
     await editFolder();
-    await tap('#pf_icons [data-v="star"]',80);await tap('#pf_save',300);
-    is(await look(),['teal','star'],lang+': an icon alone is saved');
-    await editFolder();
-    await tap('#pf_colors [data-v="green"]',80);await tap('#pf_icons [data-v="flame"]',400);
+    await tap('#pf_pics [data-v="f-eyes"]',400);
     await a.value("uiFormKeep()");
-    is(await a.value("(formDraftOf('pf:"+fid+"')||{f:{}}).f.pf_color||''"),'green',lang+': a colour picked and not saved is kept as a draft');
+    is(await a.value("(formDraftOf('pf:"+fid+"')||{f:{}}).f.pf_pic||''"),'f-eyes',lang+': a picture picked and not saved is kept as a draft');
     await tap('#pf_save',300);
     await openF(F);
     await tap('.plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
@@ -199,9 +196,9 @@ async function twoDevices(A,base,a,b,read){
     await a.value("(planFolderShut('"+G+"',true),1)");
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plfolder');
-    is(await a.value("({f:planFolders().map(f=>[f.name,f.color,f.icon,f.shut]),inF:ST.mesos.filter(m=>planFolderOf(m)==='"+F+"').length,sort:planSort(),look:planLook(ST.mesos.find(x=>x.id==='"+UL+"')),name:ST.mesos.find(x=>x.id==='"+UL+"').name})"),
-      {f:[['Cut spring','green','flame',false],['Home gym','','folder',true]],inF:3,sort:'name',look:{color:'pink',icon:'star',note:'Four days'},name:'UL heavy'},
-      lang+': names, colours, icons, the fold, the places and the sorting are all there after a reload');
+    is(await a.value("({f:planFolders().map(f=>[f.name,f.pic,f.shut]),inF:ST.mesos.filter(m=>planFolderOf(m)==='"+F+"').length,sort:planSort(),look:planLook(ST.mesos.find(x=>x.id==='"+UL+"')),name:ST.mesos.find(x=>x.id==='"+UL+"').name})"),
+      {f:[['Cut spring','f-eyes',false],['Home gym','',true]],inF:3,sort:'name',look:{color:'pink',icon:'star',note:'Four days'},name:'UL heavy'},
+      lang+': names, pictures, the fold, the places and the sorting are all there after a reload');
 
     /* 8. Nothing else moved (the renamed plan is still the one that is on). */
     is(await a.value("JSON.stringify(ST.mesos.filter(m=>m.tpl!=='bro5').map(m=>[m.id,!!m.active,m.run||null]))"),runs0,lang+': none of it changed which plan is on or any plan\'s run record');

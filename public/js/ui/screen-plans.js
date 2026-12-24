@@ -90,6 +90,8 @@ function planNowHtml(m,D){
 /* A folder's picture: the plain folder until another is chosen (planPic). The
    colour and the icon picked before stay stored and still show in "Move to…". */
 const planPicSrc=p=>'/img/plans/'+(planPicOk(p)||PLAN_PICS[0])+'.webp';
+/* A folder in a list to choose from: its picture; null is "no folder". */
+const planFolderPic=p=>'<span class="emic'+(p===null?'':' plfpic')+'" aria-hidden="true">'+(p===null?icon('minus',18):'<img src="'+planPicSrc(p)+'" alt="" width="30" height="30" decoding="async">')+'</span>';
 /* One folder's tile. Read aloud as "Cut 2027, 2 programs". */
 function planTileHtml(g,open){
   const f=g.folder, n=g.plans.length, on=!!open&&open.folder.id===f.id, count=t('plans.entryN',{n:n});
@@ -330,8 +332,8 @@ function viewPlanSel(){
 }
 function planSelTap(id){if(!PLSEL)PLSEL={};if(PLSEL[id])delete PLSEL[id];else PLSEL[id]=1;render()}
 function planSelMoveSheet(){
-  const row=(fid,label,ic,color)=>'<button data-to="'+fid+'" onclick="planSelMove(\''+fid+'\')">'+(color?planTile(ic,color):'<span class="emic">'+icon(ic,18)+'</span>')+'<span class="grow">'+esc(label)+'</span></button>';
-  sheet('<h3>'+esc(t('plans.toFolder'))+'</h3><div class="menu emenu" id="plselmove">'+planFolders().map(f=>row(f.id,f.name,f.icon,f.color)).join('')+row('',t('plans.noFolder'),'minus')+'</div>');
+  const row=(fid,label,pic)=>'<button data-to="'+fid+'" onclick="planSelMove(\''+fid+'\')">'+planFolderPic(pic)+'<span class="grow">'+esc(label)+'</span></button>';
+  sheet('<h3>'+esc(t('plans.toFolder'))+'</h3><div class="menu emenu" id="plselmove">'+planFolders().map(f=>row(f.id,f.name,f.pic)).join('')+row('',t('plans.noFolder'),null)+'</div>');
 }
 function planSelMove(fid){
   const f=fid?planFolderById(fid):null, n=planMoveMany(planSelList().map(m=>m.id),f?f.id:'');
@@ -413,13 +415,13 @@ function planLookPick(inputId,btn){
 /* The pressed swatch and icon follow the two hidden fields — after a tap, and
    after the form draft has filled them in. The icons wear the chosen colour. */
 function planLookSync(pre){
-  const c=document.getElementById(pre+'_color'), i=document.getElementById(pre+'_icon'); if(!c)return;
-  [[pre+'_colors',c.value],[pre+'_icons',i?i.value:''],[pre+'_pics',(document.getElementById(pre+'_pic')||{}).value||'']].forEach(function(x){
+  const c=document.getElementById(pre+'_color'), i=document.getElementById(pre+'_icon');
+  [[pre+'_colors',c?c.value:''],[pre+'_icons',i?i.value:''],[pre+'_pics',(document.getElementById(pre+'_pic')||{}).value||'']].forEach(function(x){
     const box=document.getElementById(x[0]); if(!box)return;
     [].forEach.call(box.children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===x[1]))});
   });
   const box=document.getElementById(pre+'_icons');
-  if(box){if(c.value)box.setAttribute('data-c',c.value); else box.removeAttribute('data-c')}
+  if(box&&c){if(c.value)box.setAttribute('data-c',c.value); else box.removeAttribute('data-c')}
 }
 
 function viewPlanFolder(p){
@@ -429,7 +431,7 @@ function viewPlanFolder(p){
      and nothing else, so once this screen is left it has nothing to watch. */
   const body='<div class="k-body" id="pf_form">'+
     uiField({id:'pf_name',label:t('plans.name'),value:f?f.name:'',place:t('plans.folderPlace'),oninput:'uiDirty(this)'})+
-    planPicStrip(f?f.pic:'')+planLookPickers('pf',f?f.color:'',f?f.icon:'folder',PLAN_ICONS)+
+    planPicStrip(f?f.pic:'')+
     '<input type="hidden" id="pf_id" value="'+esc(f?f.id:'')+'"><input type="hidden" id="pf_move" value="'+esc(p.move||'')+'"></div>';
   return uiScreen({title:f?t('plans.folderEditTitle'):t('plans.folderNewTitle'),body:body,
     bar:uiBtn(f?t('plans.save'):t('plans.folderCreate'),'planFolderSave()','primary grow k-idle',' data-save id="pf_save"')});
@@ -466,7 +468,7 @@ function plansAfterRender(now){
 function planFolderSave(){
   const val=id=>(document.getElementById(id)||{}).value||'';
   const n=document.querySelector('#pf_name'), id=val('pf_id'), move=val('pf_move');
-  const name=folderNameClean(n?n.value:''), look={color:val('pf_color'),icon:val('pf_icon'),pic:val('pf_pic')};
+  const name=folderNameClean(n?n.value:''), look={pic:val('pf_pic')};
   if(!name){if(n)n.focus();return}
   const draft=planFormId('pf','#pf_id');
   let made=id;

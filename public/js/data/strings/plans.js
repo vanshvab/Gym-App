@@ -236,7 +236,7 @@ strings('plans',{
   iTimer:    ['Timer', 'Таймер'],
   /* a folder's menu */
   folderMenu:        ['Folder actions: {name}', 'Дії з папкою: {name}'],
-  folderEdit:        ['Name, color, icon', 'Назва, колір, іконка'],
+  folderEdit:        ['Name and picture', 'Назва й картинка'],
   folderOrder:       ['Reorder folders', 'Змінити порядок папок'],
   folderDelete:      ['Delete folder', 'Видалити папку'],
   folderDeleteQ:     ['Delete the folder “{name}”?', 'Видалити папку «{name}»?'],
