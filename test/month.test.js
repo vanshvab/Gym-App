@@ -84,13 +84,15 @@ t('the totals are the month\'s own, counted again here',function(){
   /* A working set as the app defines one (isWork, domain/stimulus.js): done,
      not a warm-up, not marked odd, and with something on it — reps, seconds
      or kilometres, because a plank and a row are both sets that were done.
-     Kilograms are only ever weight × reps. */
+     Kilograms are weight × reps, and two dumbbells are two weights (Ivan, 23 Dec: «у тоннажі всюди рахувати обидві»);
+     the pairs of this month's own history, read off it by hand — its wrist curl is one dumbbell. */
+  const PAIR=['s_incline_dumbbell_curl','s_lateral_raise','s_hammer_curl','s_dumbbell_bench_press'];
   /* "Sets" leaves out a block of minutes or kilometres with no muscle, as the catalogue
      books it (Warm Up is minutes, track dur; audit T6); its kilograms are none anyway. */
   let sets=0, kg=0;
   mine.forEach(x=>(x.entries||[]).forEach(en=>(en.sets||[]).forEach(q=>{
     if(!q||!q.done||q.warm||q.odd||!(q.reps>0||q.sec>0||q.km>0))return;
-    if(!BLOCK(en))sets++; if(q.w>0&&q.reps>0)kg+=q.w*q.reps;
+    if(!BLOCK(en))sets++; if(q.w>0&&q.reps>0)kg+=q.w*q.reps*(PAIR.indexOf(en.exId)>=0?2:1);
   })));
   is(s.cur.sets,sets,'working sets in '+YM+':');
   is(s.cur.volume,Math.round(kg),'kilograms lifted in '+YM+':');

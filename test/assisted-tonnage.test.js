@@ -14,7 +14,8 @@
      Face Pull 41×15 + 54×14 + 41×14 + 32×16 + 59×15 + 41×12 + 32×14
        = 615 + 756 + 574 + 512 + 885 + 492 + 448 = 4282
      Shrug 60×20 + 60×20 + 80×20 + 100×14 + 60×20 = 1200·4 − 1200 + 1600 + 1400 = 6600
-     total 2166 + 1661 + 480 + 4282 + 6600 = 15189 kg
+     a pair of dumbbells counts twice (Ivan, 23 Dec 2026): Lateral Raise 480 × 2 = 960
+     total 2166 + 1661 + 960 + 4282 + 6600 = 15669 kg
      Pull Up (Assisted) 13.6×9 + 13.6×8 + 20×8 = 391.2 kg of help — not in it.
      node test/assisted-tonnage.test.js                                       */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -44,8 +45,8 @@ t('the 10 Jun 2025 session is there, with its assisted pull-up',()=>{
   if(!asstEn)throw new Error('no assisted entry');
   eq(A.workSets(asstEn).map(x=>[x.w,x.reps]),[[13.6,9],[13.6,8],[20,8]],'assisted sets as logged');
 });
-t('session tonnage is 15189 kg: the 391.2 kg of help is not lifted weight',()=>{
-  eq(A.sessionStats(S).vol,15189,'sessionStats vol');
+t('session tonnage is 15669 kg: the 391.2 kg of help is not lifted weight',()=>{
+  eq(A.sessionStats(S).vol,15669,'sessionStats vol');
 });
 /* Counted by hand off the same rows: Seated Cable Row 3, Seated Shoulder Press 3,
    Pull Up (Assisted) 3, Lateral Raise 3, Face Pull 7, Shrug 5 = 24 working sets.
