@@ -250,6 +250,14 @@ function fetchBuild(req, v, again) {
   });
 }
 
+/* A page load may not be answered with a response that followed a redirect (see the fetch handler), so it is rebuilt
+   from its own bytes. The flag survives being stored, and the host sends /index.html on to "/": the copy the install
+   keeps carries it, and the app opened from its icon with no signal was the browser's error page (24 Dec). */
+const unhopped = hit => !hit || !hit.redirected ? hit
+  : hit.blob().then(b => new Response(b, { status: hit.status, statusText: hit.statusText, headers: hit.headers }));
+/* The page this phone keeps: the address asked for, else the app itself. */
+const keptPage = req => caches.match(req).then(hit => hit || caches.match('./index.html')).then(unhopped);
+
 /* The page can ask which version it is running. */
 self.addEventListener('message', e => {
   if (e.data !== 'version') return;
@@ -342,8 +350,7 @@ self.addEventListener('fetch', e => {
         /* An error page is not the app: it is never kept, and a page load the
            server failed (5xx) opens the copy on this phone, as with no signal —
            the app, with everything written in it, stays usable while the site is down. */
-        const kept = () => caches.match(req).then(hit => hit || caches.match('./index.html'));
-        if (req.mode === 'navigate' && res.status >= 500) return kept().then(hit => hit || res);
+        if (req.mode === 'navigate' && res.status >= 500) return keptPage(req).then(hit => hit || res);
         return clean.then(r => {
           if (!r.ok) return r;
           const copy = r.clone();
@@ -355,7 +362,7 @@ self.addEventListener('fetch', e => {
          script, a worker or a data file that is not cached gets an honest
          network error — answered with index.html it ran HTML as code
          ("Unexpected token '<'", the scanner's worker offline). */
-      .catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
+      .catch(() => req.mode === 'navigate' ? keptPage(req) : caches.match(req).then(r => r || Response.error()))
   );
 });
 
