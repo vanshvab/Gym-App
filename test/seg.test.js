@@ -28,6 +28,7 @@
         stays; with reduce-motion the page only fades.
 
     10. the sports' switch shows three sports whole and never more than four, at every place it can be slid to (22 Dec).
+    11. a tap leaves the strip where it was slid, on a tab whose own header is hidden too (24 Dec).
 
      node test/seg.test.js                                                                                 */
 const {boot}=require('./probe.js');
@@ -264,6 +265,29 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
       });
     }
     await pg.emulateMedia({reducedMotion:'no-preference'});
+    /* 11. Ivan's recording, 24 Dec («Зламалось»): on Analytics every tap threw the strip of sports back to the first
+       one and slid it in again. Read frame by frame: from where it was slid to where it ends, never outside the two. */
+    await t(lang+': Analytics: a tap on a sport does not throw the strip back to its start, and the last one is not left under the fade',async()=>{
+      await pg.setViewportSize({width:390,height:844});
+      await pg.evaluate(function(){['ski','bike','run','swim','hike'].forEach(function(k,q){for(let i=0;i<4;i++)ST.activities.push({id:'segt'+q+i,date:addDays(today(),-(q+i*6)),type:k,name:k,dur:50})});
+        save();ST.settings.newDesign=true;NAV=[];TAB='prog';viewSet('stats.scope','all');render();window.scrollTo(0,0)});
+      const n=await pg.$$eval('.appbar .k-segrow>button',b=>b.length);
+      ok(n>=6,'the strip holds only '+n+' items: nothing to slide');
+      for(const i of [n-2,n-3,n-1,n-2,n-1]){
+        const r=await pg.evaluate(async function(i){
+          const S=function(){return document.querySelector('.appbar .k-segstrip')}, s0=S(), b=s0.querySelector('button[data-i="'+i+'"]');
+          s0.scrollLeft=b.offsetLeft+b.offsetWidth-s0.clientWidth+6;   // slid by a finger until the item is whole
+          await new Promise(requestAnimationFrame);
+          const from=S().scrollLeft, xs=[]; b.click();
+          const t0=performance.now();while(performance.now()-t0<900){await new Promise(requestAnimationFrame);xs.push(S().scrollLeft)}
+          const s=S(), on=s.querySelector('[aria-selected="true"]');
+          return{from,end:s.scrollLeft,min:Math.min.apply(null,xs),max:Math.max.apply(null,xs),on:+on.dataset.i,frames:xs.length,
+            fade:s.classList.contains('fr'),last:s.scrollLeft+s.clientWidth>=s.scrollWidth-1}},i);
+        ok(r.on===i&&r.frames>5&&r.from>40,'the tap was not measured: '+JSON.stringify(r));
+        ok(r.min>=Math.min(r.from,r.end)-2&&r.max<=Math.max(r.from,r.end)+2,'item '+i+': the strip jumped '+JSON.stringify(r));
+        if(i===n-1)ok(r.last&&!r.fade,'the last item stands under the fade: '+JSON.stringify(r));
+      }
+    });
     if(P.errors.length){fail++;console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '))}
     await P.close();
   }

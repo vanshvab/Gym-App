@@ -7,6 +7,7 @@
 
      'same'   the same sport, begun within a few minutes and as long: one record.
               What the one here lacks is filled in; what it has stays.
+     A record with a day and no hour is the same when the distance agrees too, or the length and the average pulse.
      'maybe'  it could be: they overlap for half of the shorter one, or are
               alike but whole hours apart (a file in another time zone), or the
               one here was typed by hand. The person is asked, nothing is merged silently.
@@ -31,7 +32,12 @@ function actSame(a,b){
   if(ga!==gb&&ga!=='other'&&gb!=='other')return null;
   const near=(x,y,k)=>Math.abs(x-y)<=k*Math.max(x,y), hand=a.source==='manual'||b.source==='manual';
   const sa=actmAt(a), sb=actmAt(b), long=near(a.dur,b.dur,ACTM_DUR);
-  if(sa==null||sb==null)return ga===gb&&a.date===b.date&&long?'maybe':null;
+  if(sa==null||sb==null){
+    if(ga!==gb||a.date!==b.date||!long)return null;
+    /* A table knows the day and not the hour (domain/import-summary.js). The distance, or else the length and the average pulse, says it is the one. */
+    const far=a.dist>0&&b.dist>0;
+    return!hand&&(far?near(a.dist,b.dist,ACTM_ALIKE):a.hr>0&&b.hr>0&&Math.abs(a.hr-b.hr)<=1&&near(a.dur,b.dur,ACTM_ALIKE))?'same':'maybe';
+  }
   const ma=actmMoment(a), mb=actmMoment(b), gaps=[sb-sa]; if(ma!=null&&mb!=null)gaps.push(mb-ma);      // minutes from a's start to b's
   if(long&&gaps.some(g=>Math.abs(g)<=ACTM_START))return hand||ga!==gb?'maybe':'same';
   if(gaps.some(g=>(Math.min(a.dur,g+b.dur)-Math.max(0,g))*2>=Math.min(a.dur,b.dur)))return'maybe';
@@ -43,7 +49,10 @@ function actSame(a,b){
 /* The best match in a list: {a, how} or null. 'same' beats 'maybe'. */
 function actTwin(list,rec){
   let hit=null;
+  const from=x=>String(x||'').split(':')[0], app=from(rec.ext);
   for(const a of list||[]){
+    /* With no hour nothing tells two rides to work apart, so a row that already answers for one workout of a source is not its second one. */
+    if(!a.t&&app&&actExts(a).some(x=>from(x)===app&&x!==rec.ext))continue;
     const how=actSame(a,rec);
     if(how==='same')return{a:a,how:how};
     if(how&&!hit)hit={a:a,how:how};
@@ -57,6 +66,9 @@ const ACTM_OWN={id:1,ext:1,source:1,src:1,srcs:1,imp:1,dev:1,via:1,zones:1,hrCov
 function actFill(to,from){
   const f={}, no=v=>v===undefined||v===null||v==='';
   Object.keys(from).forEach(k=>{if(!ACTM_OWN[k]&&!no(from[k])&&no(to[k]))f[k]=from[k]});
+  /* What a table could not say: the hour, and the zones of a trace counted the same way as ours. */
+  if(!to.t&&from.t)f.t=from.t;
+  if(from.zones&&!to.zones&&from.source==='file'&&to.source==='file')f.zones=from.zones;
   return f;
 }
 /* The source as the person knows it: the maker the file names, else "File". */

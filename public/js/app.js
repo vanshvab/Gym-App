@@ -82,6 +82,7 @@ function viewFor(cur,ob){
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
+    if(cur.screen==='planDays')return viewPlanDays();       // the plan on another number of days (ui/plan-days.js)
     if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
     if(cur.screen==='loc')return viewLoc(cur.params);
     if(cur.screen==='bpCmp')return viewBpCmp();
@@ -217,6 +218,7 @@ function render(){
      the visible part of the page being left, and its header, are kept live to
      slide away. First, before anything here retitles the header. A redraw of
      the screen already on shows no motion. */
+  try{segKeep()}catch(e){}           // the switch in the bar stays where it was slid (ui/kit.js)
   let motion=null;
   try{motion=ntBegin(was,SCREENTAB,NAVDEPTH,now)}catch(e){motion=null;try{ntFinish()}catch(_){}}
   /* The area's hue (<html data-area>, ui/tabs.js) is set before the page is
@@ -338,6 +340,7 @@ function render(){
   try{signDot()}catch(e){}           // the red dot on More while signed out (ui/pulse-ui.js)
   /* The running workout follows the lifter to every screen but its own. */
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
+  try{deskLogDraw()}catch(e){}       // the workout's side column on a computer (ui/desk-log.js)
   try{hydrateAvas()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
@@ -477,6 +480,8 @@ try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
 /* One plan on, by the latest decision any device made (domain/plan-status.js). */
 try{if(normalizePlans())save()}catch(e){}
+/* A plan on another number of days goes on when its Monday has come (domain/plan-days.js). */
+try{if(planDaysDue())save()}catch(e){}
 /* A movement folded into another: every record follows it (domain/exercise-merge.js). */
 try{if(normalizeExMerged())save()}catch(e){}
 /* One imported workout, one record: copies joined in by a sync are folded (domain/imports.js). */

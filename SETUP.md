@@ -47,6 +47,20 @@ Hevy — це скрейпінг (рішення Івана, 20 грудня). �
 ```
 npx wrangler secret put RESEND_API_KEY
 
+# --- вхід з Apple (сайт і застосунок з App Store; worker/apple.js) --------------------
+# Перші три спільні. Без APPLE_WEB_CLIENT_ID кнопки немає на сайті; без APPLE_CLIENT_ID — в застосунку для iPhone, і Google
+# там теж схований. Кнопці на сайті потрібні ще файли Apple «Logo – Sign in with Apple» (з текстом, середній розмір,
+# developer.apple.com/design/resources): public/img/apple/logo-black.svg і logo-white.svg, без змін.
+# На developer.apple.com: App ID з увімкненим Sign in with Apple → Services ID, прив'язаний до нього; домен overhuman.app,
+# Return URL https://overhuman.app/api/auth/apple/callback. Для прихованих адрес: Services → Sign in with Apple for Email
+# Communication → домен overhuman.app і no-reply@overhuman.app. Server-to-Server Notification Endpoint в App ID:
+# https://overhuman.app/api/auth/apple/events
+npx wrangler secret put APPLE_TEAM_ID        # Team ID, 10 знаків
+npx wrangler secret put APPLE_KEY_ID         # Key ID ключа Sign in with Apple
+npx wrangler secret put APPLE_PRIVATE_KEY    # увесь текст файлу .p8
+npx wrangler secret put APPLE_CLIENT_ID      # Bundle ID застосунку
+npx wrangler secret put APPLE_WEB_CLIENT_ID  # Services ID сайту
+
 # --- помічник імпорту (необовʼязково) ---------------------------------------
 # Без цих ключів маршрути відповідають {off:true}, а застосунок працює на
 # розпізнавачі, що живе на телефоні. Ключі в клієнт не потрапляють ніколи.
@@ -60,8 +74,9 @@ npx wrangler secret put FDC_API_KEY
 
 # Порядок, моделі та стелі витрат — у wrangler.toml [vars]:
 #   AI_PROVIDERS="claude"  AI_IMPORT_MODEL="claude-haiku-5-5"
-#   AI_STRONG_DAY="30" (Sonnet і сильніші, на людину за добу; Haiku — без ліміту)
-#   AI_BURST_MIN="10"  AI_BURST_HOUR="120"  AI_USER_DAY_USD="2"  (захист від зловживань)
+#   AI_STRONG_DAY="30" (Sonnet і сильніші, на людину за добу)
+#   AI_BURST_MIN="10"  AI_BURST_HOUR="120"  (захист від зловживань)
+#   AI_MONTH_USD="2"  AI_MONTH_CLAUDE_USD="1"  AI_MONTH_OPENAI_USD="1" (на людину за календарний місяць)
 #   AI_DAY_USD="5" (сигнал: лист на ALERT_EMAIL)  AI_DAY_USD_MAX="25" (запобіжник)
 #   Що кожна означає — SECURITY.md, «Стелі витрат».
 #

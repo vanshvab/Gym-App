@@ -315,9 +315,18 @@ function slotStartW(sl,rec){
    75 kg against the 110 (audit TL1). The scorer reads this same rule
    (perfBaseline). With no history on this day the newest session of any
    day stands in, as before; `sameDay` says which one was read. */
+/* Made lighter that day on the app's own advice (day-ready.js markLite). */
+const wasLite=(s,exId)=>s.entries.some(e=>e.exId===exId&&e.lite&&!e.rec);
+/* What the next load is worked out from. A session the app itself made lighter may raise the target, never lower it:
+   when the full session before it (DLS.REF days at most, read the same way) was stronger, that one is read. */
+function loadPerf(exId,beforeId,o){
+  const p=lastPerf(exId,beforeId,o); if(!p||!p.lite||!p.top)return p;
+  const f=lastPerf(exId,beforeId,Object.assign({},o,{full:true}));
+  return f&&f.top&&f.sameDay===p.sameDay&&f.date>=addDays(p.date,-DLS.REF)&&f.top.e1rm>p.top.e1rm?f:p;
+}
 function lastPerf(exId,beforeId,o){
   const ss=ST.sessions.filter(s=>{
-    if(s.id===beforeId)return false;
+    if(s.id===beforeId||(o&&o.full&&wasLite(s,exId)))return false;
     const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
     if(mm&&isDeload(mm,s.week))return false;
     return s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length);
@@ -325,7 +334,7 @@ function lastPerf(exId,beforeId,o){
   if(!ss.length)return null;
   const day=o&&o.mesoId&&o.dayIdx!=null?ss.find(s=>s.mesoId===o.mesoId&&s.dayIdx===o.dayIdx):null;
   const s=day||ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
-  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date),sameDay:!!day,peak:!!s.peak};
+  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date),sameDay:!!day,peak:!!s.peak,lite:wasLite(s,exId)};
 }
 /* ---------- "last time", set by set ----------
    Ivan, 20 Dec: «було б гарно щоб памʼятало і звичайні сети і warmup і інші
@@ -494,7 +503,7 @@ const LIFT={
 function liftSteps(exId){
   const ss=ST.sessions.filter(s=>{
     const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
-    if(mm&&isDeload(mm,s.week))return false;
+    if((mm&&isDeload(mm,s.week))||wasLite(s,exId))return false;
     return s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length);
   }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:0)).reverse();
   const out=[];
@@ -568,7 +577,7 @@ function suggestLoad(exId,m,w,o){
 }
 function planLoad(exId,m,w,o){
   o=o||{};
-  const p=lastPerf(exId,o.beforeId,m&&o.dayIdx!=null?{mesoId:m.id,dayIdx:o.dayIdx}:null); if(!p||!p.top)return null;
+  const p=loadPerf(exId,o.beforeId,m&&o.dayIdx!=null?{mesoId:m.id,dayIdx:o.dayIdx}:null); if(!p||!p.top)return null;
   const b=p.top, lo=o.lo||5, hi=Math.max(lo,o.hi||30);
   const R=(nw,reps,rir,k)=>({w:nw,reps,rir,k,why:LOADWHY[k],cap:lcOf()});
 
@@ -702,6 +711,7 @@ function planLoad(exId,m,w,o){
      assisted machine a smaller number on the stack is a heavier set. */
   let Ln=Lof(nw);
   if(Ln>L0+0.01)return R(nw,reps,t,'up');
+  if(Ln<L0-0.01&&p.lite)return R(b.w,reps,t,'hold');
   if(Ln<L0-0.01)return p.peak&&typeof peakLoadWhy==='function'?Object.assign(R(nw,reps,t,'peak'),{why:peakLoadWhy()}):R(nw,reps,t,'down');
   const want=Math.round(cap-t);                    // reps at the same load that leave t in reserve
   const atStep=()=>{const s=stepUpW(b.w);return R(s,clamp(Math.round((30+cap)*L0/Math.max(0.1,Lof(s))-30-t),lo,hi),t,'top')};
@@ -765,7 +775,8 @@ function perfBaseline(m,sess,exId){
   const c=ST.sessions.filter(s=>s.id!==sess.id&&s.mesoId===m.id&&s.dayIdx===sess.dayIdx&&s.week>=1&&s.week<sess.week&&
     !isDeload(m,s.week)&&s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length));
   if(!c.length)return null;
-  c.sort((a,b)=>(b.week-a.week)||(a.date<b.date?1:-1));
+  /* A session the app made lighter is the baseline only when there is no other: matching it proves little. */
+  c.sort((a,b)=>(wasLite(a,exId)-wasLite(b,exId))||(b.week-a.week)||(a.date<b.date?1:-1));
   return{sess:c[0],entry:exEntryOf(c[0],exId,e=>!e.rec&&workSets(e).length)};   /* every entry of it, in order (audit T10) */
 }
 /* A pair of sets the reps can compare. A hold or a block of time has seconds
@@ -800,8 +811,11 @@ function perfOfEntry(m,sess,en){
   const ra=repSets(base.entry), rb=repSets(en);
   const n=Math.min(workSets(ra).length,workSets(rb).length); if(!n)return null;
   const a=topSet(ra,base.sess.date), b=topSet(rb,sess.date); if(!a||!b)return null;
-  const t=targetRIR(m,sess.week,en.exId);
-  const one=perfOfSet(a,b,t,{exId:en.exId,date:base.sess.date},{exId:en.exId,date:sess.date});
+  const t=targetRIR(m,sess.week,en.exId), lite=wasLite(sess,en.exId);
+  /* Lighter on the app's advice: a set with no RIR is taken to have kept the extra rep it asked for, and the
+     fewer reps are never read as a drop. */
+  let one=perfOfSet(a,lite&&setRIR(b)==null?Object.assign({},b,{rir:t+LEGS_STEP.RIR}):b,t,{exId:en.exId,date:base.sess.date},{exId:en.exId,date:sess.date});
+  if(lite)one=Math.min(one,2);
   return{scores:Array.from({length:n},()=>one),week:base.sess.week};
 }
 /* One score per muscle: 3 when at least half of its comparable sets fell
@@ -1185,6 +1199,7 @@ function commitSession(d,o){
     d.rx=planKept(d.plan);
     d.entries.forEach(en=>{if(en.src!=null&&d.rx[en.src])en.rx=en.src});
   }
+  if(typeof markLite==='function')markLite(d);
   d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src;delete en.pain;delete en.own;delete en.pn;delete en.nb;delete en.nw});
   d.entries=d.entries.filter(en=>en.sets.length);
   d.durationMin=sessionMinutes(d,now);
