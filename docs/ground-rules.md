@@ -17,6 +17,7 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | We treat it as an app for the App Store and Google Play. The web app stays | 24 Dec |
 | New people need an account: no diary without one. Those who already use the app without one are not locked out; at 16–17 without a parent's permission the data stays on the phone | 24 Dec |
 | OVERHUMAN Pro is hidden with no date. The code stays, nothing of it shows, no limits apply (#521) | 24 Dec |
+| The owner's account always has everything of Pro and AI, whatever the switches, dates and payments say. The server decides it by the secret `OWNER_USER_ID` alone | 24 Dec |
 | Routes and GPS guidance wait. "My map" for running and walking stays: fog and the share explored. The track stays on the phone; the name of a city and its percentage reach the server only when the person shows them to friends | 24 Dec |
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
 | Gear with wear and an odometer for every sport, parts included | 24 Dec |
@@ -67,6 +68,8 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 5. **Nothing that came from a connected service goes to an AI**, nor does a figure it filled in on another workout. A person's gear
    and the distances added up for it go neither to an AI nor to a coach (Ivan, 24 Dec).
 6. A body photo goes to AI only for an adult who agreed to it, and is not kept after the reading.
+7. One person's AI costs at most $1 a calendar month at each provider and $2 in all, every feature and import together (Ivan,
+   24 Dec: «якщо 2 моделі, це $2, це максимум, тотал по моделях»). Past it the app works on its rules: `worker/ai-guard.js`.
 
 ## 5. Personal data
 

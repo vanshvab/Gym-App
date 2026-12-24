@@ -170,7 +170,11 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   -- account is erased and user_id becomes 'erased'. NULL on rows from before
   -- it: those are read by joining users as before. (No comma in this comment:
   -- SQLite 3.51 cuts a dropped last column at the last comma before it.)
-  fresh INTEGER
+  fresh INTEGER,
+  -- whose bill the call is on ('claude' or 'openai') from the reservation on: the
+  -- account's month is counted per provider (worker/ai-guard.js aiSeat). NULL on
+  -- rows from before it: Claude.
+  vendor TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at);
 -- the whole app's spending for a day is a scan over time alone

@@ -33,7 +33,7 @@ let DESKVIEW=null, DESKFOCUS=null, DESKBUSY=false, DESKINERT=false, DESKNAME=nul
 function deskOn(q){return typeof window!=='undefined'&&window.matchMedia&&window.matchMedia(q||DESK_WIDE).matches}
 
 /* ---- dialogs ---- */
-const DESK_INERT=['#view','.appbar','#tabbar','#wbar'];
+const DESK_INERT=['#view','#dkside','.appbar','#tabbar','#wbar'];
 function deskInert(on){
   DESKINERT=!!on;
   DESK_INERT.forEach(function(s){const e=document.querySelector(s);if(e)e.inert=!!on});
@@ -63,6 +63,7 @@ function deskSheetClosed(){
   if(!DESKINERT&&!DESKFOCUS)return;
   deskInert(false);
   const f=DESKFOCUS;DESKFOCUS=null;
+  if(typeof deskLogDraw==='function'&&!(f&&f.isConnected))deskLogDraw();   // the workout finds its place again (desk-log.js)
   if(f&&f.isConnected&&typeof f.focus==='function'){try{f.focus({preventScroll:true})}catch(e){}}
 }
 

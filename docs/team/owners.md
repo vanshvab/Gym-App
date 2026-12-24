@@ -165,6 +165,7 @@ training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
 training    public/js/ui/screen-train.js
+training    public/js/ui/desk-log.js
 training    public/js/ui/screen-finish.js
 training    public/js/ui/screen-meso.js
 training    public/js/ui/screen-plans.js

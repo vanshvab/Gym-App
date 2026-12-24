@@ -14,7 +14,7 @@ import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from 
 import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
-import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentByAge } from './ai-guard.js';
+import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentByAge, aiSeat, aiSeatMove, aiMonthOver, aiVendor } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
@@ -432,21 +432,20 @@ async function areFriends(env, a, b) {
    The log line says the feature, which model, which model next and the
    kind of failure — never the question, never the answer.
 
-   MONEY. Ivan's rule (7 Dec): no limits by model for the everyday ones, so
-   nobody keeps running into a wall. What is left:
-     the light models (Haiku)  no allowance at all — a label scan,
-                         an import, an explanation are never refused for
-                         being too many
+   MONEY. What one account and the whole app may spend:
+     every model         the account's month (worker/ai-guard.js aiSeat;
+                         Ivan, 24 Dec): $1 at each provider, $2 in all,
+                         every feature together
      the strong ones (Sonnet, Opus and up)  a generous allowance a day
                          (AI_STRONG_DAY, 30): a body-fat photo is one call
      abuse, any model    worker/ai-guard.js (🛡): calls a minute and an hour,
-                         and one account's share of the day — far past a hand
-                         on a phone
+                         far past a hand on a phone
      the whole app       AI_DAY_USD is a SIGNAL: Ivan gets a letter at half,
                          80 % and all of it, and people are still served;
                          AI_DAY_USD_MAX is the circuit breaker for a loop in
                          our own code
    When a ceiling is hit the answer is {off:true,reason:'limit',limit,retry}
+   (and left, the percent of the month unspent, when the month has no room)
    — retry is how many milliseconds until the person can ask again, which the
    phone turns into "try again at 14:30" (aiLimitText) — and the feature falls
    back to its rules, the same path as nothing configured.
@@ -458,15 +457,15 @@ async function areFriends(env, a, b) {
 const AI_UP = {
   claude:   { url: 'https://api.anthropic.com/v1/messages', key: 'AI_IMPORT_KEY',    model: 'AI_IMPORT_MODEL' },
 };
-/* Prices per 1M tokens, only to keep a running total against the day's
-   budget. They are not billing: a number here that drifts from the real
-   price makes the ceiling a little early or a little late, never wrong in a
-   way that charges anyone. Claude Haiku 5.5 is the under-100k tier, which is
-   the only tier our prompts can reach. */
+/* Prices per 1M tokens, read on 24 Dec 2026 at
+   https://platform.claude.com/docs/en/about-claude/pricing. The ledger and
+   every ceiling, the account's month included, are counted with them, so a
+   price that changes there is changed here. Claude Haiku 5.5 is the tier for
+   prompts up to 100 000 tokens, the only one our prompts can reach. */
 const AI_PRICE = {
   'claude-haiku-5-5':  { in: 0.10, out: 0.50 },
   'claude-sonnet-5-5': { in: 2.00, out: 10.00 },
-  'claude-opus-5-5':   { in: 10.00, out: 50.00 },
+  'claude-opus-5-5':   { in: 4.00, out: 20.00 },
 };
 const AI_PRICE_FALLBACK = { in: 1.00, out: 4.00 };   /* an unknown model is assumed dear */
 /* The backup for each model, at the same provider (see THE BACKUP MODEL
@@ -506,6 +505,15 @@ function aiProviders(env) {
     .map(s => s.trim().toLowerCase())
     .filter(p => AI_UP[p] && env[AI_UP[p].key] && env[AI_UP[p].model]);
 }
+/* The most tokens one picture can cost as input, for the reservation: the
+   high-resolution tier's ceiling
+   (https://platform.claude.com/docs/en/build-with-claude/vision). */
+const AI_IMG_TOKENS = 4784;
+/* The most tokens a text can be, for a reservation: a token is at least one
+   byte of UTF-8. Four characters a token is right for English and far too
+   little for Ukrainian, and a reservation under the bill lets the month pass
+   its cap. The row is settled at the real count. */
+function aiTextTokens(s) { return new TextEncoder().encode(String(s || '')).length; }
 function aiCost(model, tin, tout) {
   const p = AI_PRICE[model] || AI_PRICE_FALLBACK;
   return (tin / 1e6) * p.in + (tout / 1e6) * p.out;
@@ -524,7 +532,7 @@ async function aiMake(env) {
       hash TEXT PRIMARY KEY, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)`),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS owner_alerts (k TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
   ]);
-  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT', 'job TEXT', 'fresh INTEGER'])
+  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT', 'job TEXT', 'fresh INTEGER', 'vendor TEXT'])
     await env.DB.prepare('ALTER TABLE ai_calls ADD COLUMN ' + c).run().catch(() => {});
 }
 /* The allowances, checked with the call's own reservation counted (`own`,
@@ -532,9 +540,9 @@ async function aiMake(env) {
    and how many ms until the person may ask again.
      strong   Sonnet and up: AI_STRONG_DAY calls a person a day
      breaker  the whole app past AI_DAY_USD_MAX in a day — a loop in our code
-   The light models have no allowance (Ivan, 7 Dec). The day's AI_DAY_USD is
+   The account's month is checked by aiSeat (worker/ai-guard.js). The day's AI_DAY_USD is
    a signal only: aiBudgetWatch writes to Ivan, nobody is refused for it.
-   The abuse guard (bursts, one account's share) is worker/ai-guard.js. */
+   The abuse guard (bursts, the new accounts' pools) is worker/ai-guard.js. */
 async function aiRoom(env, me, own) {
   const L = aiLimits(env), t = now(), day = t - 24 * 3600 * 1000;
   const oid = own && own.id || '';
@@ -564,7 +572,7 @@ async function aiRoom(env, me, own) {
 /* The abuse guard (worker/ai-guard.js): null, or { no, retry } — the refusal
    and its wait read together, from one look at the account's calls. */
 async function aiGuardRoom(env, me, own) {
-  return aiGuard(env, me, own, aiLimits(env).dayUsd);
+  return aiGuard(env, me, own);
 }
 /* A call is RESERVED before it is made, and the ceilings are checked with the
    reservation already counted. Checked first and written after the answer,
@@ -572,7 +580,8 @@ async function aiGuardRoom(env, me, own) {
    first, the database orders them, and no more than the ceiling can pass —
    at worst a few are refused that could have squeezed in. `model` is the
    dearest the call may reach (it decides the tier). Returns { id } to go
-   ahead, or { no, retry }. */
+   ahead, or { no, retry }. The account's month is stricter still: aiSeat writes
+   the row only if the month has room for it, in one statement. */
 /* job: the parts of one import share it, and the per-minute guard counts
    them as one request (Ivan, 12 Dec); every other ceiling counts each call. */
 function aiJob(kind, job) { return typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null; }
@@ -580,29 +589,28 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
   /* Pro, asked once more where the money is spent, before any row: a new
      feature that reaches a model cannot forget it (worker/billing.js). */
   if (await planRefuses(env, me, kind)) return { no: 'plan' };
-  const id = uid(), usd = estUsd || 0, tier = aiTier(model);
+  const id = uid(), at = now(), usd = estUsd || 0, tier = aiTier(model);
   /* which side of the breaker this call is on, decided now and kept on the row */
   const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
   const jb = aiJob(kind, job);
-  await env.DB.prepare(
-    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier,job,fresh) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7,?8,?9,?10)'
-  ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier, jb, fresh).run();
+  if (!(await aiSeat(env, { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh }))) return aiMonthOver(env, me.id, at, model);
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb, kind });
   if (no) { await aiRelease(env, id); return no; }
-  return { id };
+  return { id, at };
 }
 /* Before the backup model is asked: the same row, re-reserved at what has
    been spent so far plus the most the backup can cost, at the backup's tier,
    and every ceiling checked again with it (the strong allowance when the
-   backup is Sonnet, the breaker, the abuse guard). Returns null to go ahead,
+   backup is Sonnet, the breaker, the abuse guard, the account's month).
+   `seat` is what aiReserve returned: { id, at }. Returns null to go ahead,
    or {no, retry}; refused, the row is put back as it was. */
-async function aiRetake(env, me, kind, id, usd, model, job, back) {
-  const tier = aiTier(model);
-  await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4 WHERE id = ?1').bind(id, usd, model, tier).run();
+async function aiRetake(env, me, kind, seat, usd, model, job, back) {
+  const tier = aiTier(model), id = seat.id;
+  if (!(await aiSeatMove(env, { id, user: me.id, at: seat.at, usd, model, tier }))) return { no: 'month' };
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: aiJob(kind, job), kind });
-  if (no) await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4 WHERE id = ?1').bind(id, back.usd, back.model, aiTier(back.model)).run();
+  if (no) await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4, vendor = ?5 WHERE id = ?1').bind(id, back.usd, back.model, aiTier(back.model), aiVendor(back.model)).run();
   return no;
 }
 /* What the call really was, written over its reservation. r.tier 'failed'
@@ -748,16 +756,16 @@ async function aiAsk(env, me, kind, prompt, opt) {
 
   const body = String(prompt || '').slice(0, opt.inChars || L.inChars);
   const maxOut = opt.maxTokens || L.maxTokens;
-  /* The most this call can cost on the first provider: ~4 characters a token,
-     and a picture counted as ~1 500 tokens. */
-  const picTok = (opt.images || []).length * 1500;
-  const inTok = Math.ceil(body.length / 4) + picTok;
+  /* The most this call can cost on the first provider (aiTextTokens, and the
+     most tokens a picture can be), the child-safety brief included. */
+  const picTok = (opt.images || []).length * AI_IMG_TOKENS;
+  const inTok = aiTextTokens(body) + (minor ? aiTextTokens(MINOR_SYSTEM) : 0) + picTok;
   const est = aiCost(steps[0].model, inTok, maxOut);
   /* The tier of the dearest step: a route that may end on a strong model is
      counted against the strong allowance from the start. */
   const dear = steps.map(s => s.model).find(m => aiTier(m) === 'strong') || steps[0].model;
   const seat = await aiReserve(env, me, kind, est, dear, opt.job);
-  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry };
+  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, left: seat.left };
 
   /* What the earlier steps already cost: a reply that failed the caller's
      check (opt.next) was still paid for. */
@@ -773,7 +781,7 @@ async function aiAsk(env, me, kind, prompt, opt) {
        price and tier first; refused by a ceiling, it is not asked. */
     if (step.backup) {
       const usd = spent + aiCost(step.model, inTok, maxOut);
-      const no = await aiRetake(env, me, kind, seat.id, usd, step.model, opt.job, { usd: rowUsd, model: rowModel });
+      const no = await aiRetake(env, me, kind, seat, usd, step.model, opt.job, { usd: rowUsd, model: rowModel });
       if (no) { console.log('ai.fallback.held ' + kind + ' ' + step.model + ' ' + no.no); continue; }
       rowUsd = usd; rowModel = step.model;
     }
@@ -849,7 +857,6 @@ async function aiAsk(env, me, kind, prompt, opt) {
    with an image, one call each, reserved, counted and cached on its own. The
    label reader asks Claude Haiku, and the phone decides whether the answer
    holds (domain/food-label.js checks it). */
-const AI_IMG_TOKENS = 1600;   /* what one ~1600 px photo costs as input, for the estimate only */
 function aiImageParts(dataUrl) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
   return m ? { type: m[1], b64: m[2] } : null;
@@ -922,9 +929,10 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   }
   const maxOut = opt.maxTokens || L.maxTokens;
   const model = env[AI_UP[name].model];
-  const est = aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut);
+  const inTok = AI_IMG_TOKENS + aiTextTokens(prompt) + (minor ? aiTextTokens(MINOR_SYSTEM) : 0);
+  const est = aiCost(model, inTok, maxOut);
   const seat = await aiReserve(env, me, kind, est, model);
-  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
+  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, left: seat.left, provider: name };
   /* The configured model, then — after a bad minute at the provider — its
      backup once (THE BACKUP MODEL above), re-reserved at the backup's price. */
   let use = model, rowUsd = est, backed = false, settled = false;
@@ -947,8 +955,8 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
       const why = aiTransient(e), to = why && !backed ? aiFallbackOf(kind, use) : '';
       if (to) {
         backed = true;
-        const usd = aiCost(to, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut);
-        const no = await aiRetake(env, me, kind, seat.id, usd, to, null, { usd: rowUsd, model: use });
+        const usd = aiCost(to, inTok, maxOut);
+        const no = await aiRetake(env, me, kind, seat, usd, to, null, { usd: rowUsd, model: use });
         console.log('ai.fallback' + (no ? '.held' : '') + ' ' + kind + ' ' + use + ' > ' + to + ' ' + (no ? no.no : why));
         if (!no) { use = to; rowUsd = usd; continue; }
       }
@@ -1746,7 +1754,7 @@ const ROUTES = checkRoutes([
     const hash = await aiHash(lang + '|' + JSON.stringify(safe));
     const r = await aiAsk(env, me, 'explain', ask,
       { hash, maxTokens: 300, valid: txt => !aiExplainFault(txt, given) });
-    if (r.off) return json({ off: true, reason: r.reason, limit: r.limit || null, retry: r.retry || null });
+    if (r.off) return json({ off: true, reason: r.reason, limit: r.limit || null, retry: r.retry || null, left: r.left });
 
     const fault = aiExplainFault(r.text, given);
     if (fault) return json({ off: true, reason: fault });

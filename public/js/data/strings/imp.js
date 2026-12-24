@@ -26,6 +26,7 @@ strings('imp',{
   failTitle:    ["Couldn't read it right now","Зараз не вдалося прочитати"],
   why_offline:  ['No connection. Reading needs the internet.',"Немає звʼязку. Для читання потрібен інтернет."],
   why_limit:    ["Reading with AI isn't available right now. Try again later, or build the plan by hand.",'Читання з AI зараз недоступне. Спробуй пізніше або склади план вручну.'],
+  why_month:    ['{why} You can build the plan by hand.','{why} План можна скласти вручну.'],
   /* the column mapper, refused by a limit: when to try again, never why */
   aiLater:      ["AI can't help with the columns right now. Try again {when}.",'AI зараз не може допомогти зі стовпцями. Спробуй {when}.'],
   why_unset:    ['Reading is not set up on the server yet.','Читання на сервері ще не налаштовано.'],
@@ -165,8 +166,8 @@ strings('imp',{
                  '{sheet}: оцінка MacroFactor. Застосунок вимірює твої витрати за тим, що ти їси і як рухається вага.'],
   left_steps:   ["{sheet}: the app does not keep steps yet.",'{sheet}: кроків застосунок поки не зберігає.'],
   /* any file in Import files (Ivan, 21 Dec: «Excel та всі інші типи документів повинні приймати») */
-  anyHint:      ['Any other file too: a PDF, a Word or EPUB document, JSON, plain text. If it is not an export the app knows, AI can read a program or workouts from it.',
-                 'І будь-який інший файл: PDF, текстовий документ, електронна книга, файл даних, звичайний текст. Якщо це не знайомий експорт, AI може прочитати з нього програму чи тренування.'],
+  anyHint:      ['A PDF, a Word or EPUB document, JSON, plain text. If it is not an export the app knows, AI can read a program or workouts from it.',
+                 'PDF, текстовий документ, електронна книга, файл даних, звичайний текст. Якщо це не знайомий експорт, AI може прочитати з нього програму чи тренування.'],
   numbersBad:   ["this Numbers file can't be read here. In Numbers: File → Export To → Excel or CSV, then pick that file",
                  'цей файл таблиць Apple тут не прочитати. Експортуй його як таблицю CSV чи книгу електронних таблиць і обери той файл'],
   oleBad:       ["this looks like an old Office file that can't be opened. Save it as .xlsx, .docx or PDF and pick it again",
@@ -190,8 +191,10 @@ strings('imp',{
   docAiWhat:    ['AI can read a training program or logged workouts from it. Food, weight and measurements come in from an app\'s export file.',
                  'AI може прочитати з нього програму тренувань чи записані тренування. Їжа, вага й заміри приходять з файла експорту застосунку.'],
   /* workout files: .FIT, .TCX, .GPX (ui/import-rides.js) */
-  ridesHint:    ['Workout files too, from any watch, bike computer or app: FIT, TCX, GPX, one or many, or in a zip.',
-                 'Файли тренувань теж: FIT, TCX, GPX з будь-якого годинника, велокомпʼютера чи застосунку, один чи багато, або в архіві zip.'],
+  /* the sheet «Another app»: short lines under headings */
+  hDone:        ['Workouts you have done','Виконані тренування'],
+  hDoneF:       ['FIT, TCX and GPX files, from any watch, bike computer or app.','Файли FIT, TCX і GPX з будь-якого годинника, велокомпʼютера чи застосунку.'],
+  hDoneN:       ['One file, many at once, or a zip.','Один файл, багато разом або архів zip.'],
   ridesKind:    ['workouts','тренування'],
   ridesTitle:   ['Workout file','Файл тренування'],
   ridesTitleN:  ['Workout files','Файли тренувань'],
@@ -226,11 +229,16 @@ strings('imp',{
   ridesNo_ahead:['Planned for the days ahead: {n}. The table has only their title and length, no steps, so they are left out. Bring each as a workout file instead.',
                  'Заплановані на майбутні дні: {n}. У таблиці є лише назва й тривалість, без кроків, тож їх не беру. Додай їх файлами тренувань.'],
   /* planned workouts: .ZWO, .ERG, .MRC, .FIT (ui/import-rides.js) */
-  plansHint:    ['Planned workouts too: ZWO, ERG, MRC and workout FIT files. They are saved among your own workouts, ready for any day of the calendar.',
-                 'Заплановані тренування теж: файли ZWO, ERG, MRC і FIT. Вони збережуться серед твоїх тренувань, і їх можна поставити на будь-який день календаря.'],
+  hPlan:        ['Planned workouts','Заплановані тренування'],
+  hPlanF:       ['ZWO, ERG, MRC and workout FIT files.','Файли ZWO, ERG, MRC і FIT із планом тренування.'],
+  hPlanW:       ['Saved under My workouts, ready for any day of the calendar.','Збережу їх у «Мої тренування», звідки їх можна поставити на будь-який день календаря.'],
+  hTable:       ['Tables','Таблиці'],
+  hRest:        ['Any other file','Будь-який інший файл'],
   /* {path}: TrainingPeaks' own menu, quoted as it is */
-  tpHint:       ['From TrainingPeaks: on its website open {path}. Workout files and the workout summary both come in here, and what Garmin has already brought is not added twice. One export covers a year at most, so for older years export again.',
-                 'З TrainingPeaks: на сайті відкрий {path}. Сюди можна додати і файли тренувань, і таблицю підсумків, а те, що вже прийшло з Garmin, не подвоїться. Один експорт охоплює щонайбільше рік, тож для давніших років зроби ще один.'],
+  tpWhere:      ['On its website open {path}.','На сайті відкрий {path}.'],
+  tpBoth:       ['Bring the workout files, the workout summary, or both.','Додай файли тренувань, таблицю підсумків або все разом.'],
+  tpTwice:      ['What Garmin has already brought is not added twice.','Те, що вже прийшло з Garmin, не подвоїться.'],
+  tpYear:       ['One export covers a year at most. For older years, export again.','Один експорт охоплює щонайбільше рік. Для давніших років зроби ще один.'],
   plansKind:    ['planned workouts','заплановані тренування'],
   plansTitle:   ['Planned workouts','Заплановані тренування'],
   plansAdd:     {en:{one:'{n} workout will be saved among your own.',other:'{n} workouts will be saved among your own.'},uk:{one:'Збережу {n} тренування серед твоїх.',few:'Збережу {n} тренування серед твоїх.',many:'Збережу {n} тренувань серед твоїх.',other:'Збережу {n} тренування серед твоїх.'}},
