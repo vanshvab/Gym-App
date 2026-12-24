@@ -88,6 +88,9 @@
   function bars() {
     const t = document.documentElement.getAttribute('data-theme') || (light.matches ? 'light' : 'dark');
     if (P.SystemBars) quiet(P.SystemBars.setStyle({ style: t === 'light' ? 'LIGHT' : 'DARK' }));
+    /* Android's own strips behind the clock and the gesture bar, where its web view is too old to draw there (BarPaint.java) */
+    const c = document.body && getComputedStyle(document.body).backgroundColor.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+    if (c && P.BarPaint) quiet(P.BarPaint.set({ color: '#' + c.slice(1).map(x => (+x).toString(16).padStart(2, '0')).join('') }));
   }
   new MutationObserver(bars).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   light.addEventListener('change', bars);

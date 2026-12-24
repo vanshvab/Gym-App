@@ -77,7 +77,7 @@ async function open(o = {}) {
   await page.addInitScript(() => {
     const L = window.__on = {}, call = (p, m) => async a => { const r = await window.__phone(p, m, a || {}); if (r && r.__no) throw new Error(r.__no); return r };
     const plug = (p, ms) => Object.assign({ addListener: (e, f) => { L[p + '.' + e] = f } }, Object.fromEntries(ms.map(m => [m, call(p, m)])));
-    window.Capacitor = { Plugins: { App: plug('App', ['minimizeApp']), Filesystem: plug('Filesystem', ['writeFile', 'readFile']), Browser: plug('Browser', ['open']), SplashScreen: plug('SplashScreen', ['hide']), SystemBars: plug('SystemBars', ['setStyle']) } };
+    window.Capacitor = { Plugins: { App: plug('App', ['minimizeApp']), Filesystem: plug('Filesystem', ['writeFile', 'readFile']), Browser: plug('Browser', ['open']), SplashScreen: plug('SplashScreen', ['hide']), SystemBars: plug('SystemBars', ['setStyle']), BarPaint: plug('BarPaint', ['set']) } };
   });
   await page.goto(base + '/index.html', { waitUntil: 'load' }); await page.waitForTimeout(600);
   return { ctx, page, err, asked, close: () => ctx.close() };
@@ -150,10 +150,15 @@ t('signed out: the code by letter, no Google button that Google would refuse; pr
   is(CALLS.filter(c => c[1] === 'open').map(c => c[2].url), [SITE + '/privacy.html']);
   await s.close();
 });
-t('light theme: the status bar turns dark-on-light', async () => {
+t('light theme: the status bar turns dark-on-light, and the strips behind the bars are the page\'s colour', async () => {
   const s = await open(); CALLS.length = 0;
   await s.page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'light') }); await s.page.waitForTimeout(100);
   is(CALLS.filter(c => c[1] === 'setStyle').pop()[2], { style: 'LIGHT' });
+  /* the grey strips above and below the page on an Android with an old web view (first start on an emulator, 24 Dec) */
+  const paint = () => CALLS.filter(c => c[0] === 'BarPaint').pop()[2].color, page = () => s.page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); return c.fillStyle });
+  const day = await page(); is(paint(), day);
+  await s.page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark') }); await s.page.waitForTimeout(100);
+  const night = await page(); is(paint(), night); ok(day !== night, 'two themes, two colours');
   await s.close();
 });
 

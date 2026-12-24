@@ -30,7 +30,7 @@ Node 24. A change in `public/` reaches an app only with the next `npm run sync` 
   Google backups. Found empty at a start, it is put back. Photos live in IndexedDB and are not copied yet.
 - **Back on Android.** One step in the app; at a tab's own page the app steps aside.
 - **Safe areas.** The pages already keep clear of them; the page is drawn edge to edge. Android web views older than 140 get
-  the room from Capacitor's SystemBars.
+  the room from Capacitor's SystemBars, and the strips behind the clock and the gesture bar take the page's colour (`BarPaint.java`).
 - **The site's own pages** (privacy, terms) open over the app from the site.
 
 ## A build in TestFlight
