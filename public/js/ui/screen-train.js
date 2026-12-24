@@ -62,7 +62,7 @@ function viewTrainBody(m){
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
-  let h=plansEntry()+(backNow?reopenCard(m):'')+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
+  let h=plansEntry()+planDaysRow()+(backNow?reopenCard(m):'')+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
   h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
   h+='<div class="weeks">';
   /* A block shows all of its weeks: that is its shape. A plan run without a
@@ -352,6 +352,8 @@ function stimSheet(){
 /* ---------- start / resume a session ---------- */
 function startDay(mesoId,dayIdx,week){
   if(ST.draft){toast('Спочатку заверши поточне тренування');openLog();return}
+  /* The new number of days begins today and the app has been open since yesterday (domain/plan-days.js). */
+  if(planDaysDue()){save();render();toast(t('pdays.takenNow'),{kind:'ok'});return}
   /* After a long break: how to come back to the block (ui/plan-sheet.js). */
   if(planBackAsk(mesoId,dayIdx,week))return;
   /* Legs still recovering from cardio: a short choice first (🧠 ui/ready-hint.js). */

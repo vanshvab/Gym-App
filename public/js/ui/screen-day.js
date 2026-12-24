@@ -44,7 +44,7 @@ function viewDay(){
 /* My day › Days: the training days, ticked, the iPhone's "Repeat" list. */
 function viewDayDays(){
   const s=dayState();
-  return uiScreen({title:t('day.trainDays'),body:stPage([stGroup('',DAY_WD.map(i=>stCheck(dayWdShort(i),s.train.days.indexOf(i)>=0,'dayWdS('+i+')')))])});
+  return uiScreen({title:t('day.trainDays'),body:stPage([stGroup('',DAY_WD.map(i=>stCheck(dayWdShort(i),s.train.days.indexOf(i)>=0,'dayWdS('+i+')'))),planDaysOfferHtml()].filter(Boolean))});
 }
 /* The wake-up to bedtime span, for the Settings row that opens My day. */
 function dayHours(){const w=dayState().wk;return dayHHMM(w.wake)+'–'+dayHHMM(w.sleep)}
