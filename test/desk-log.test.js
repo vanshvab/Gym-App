@@ -132,10 +132,20 @@ jobs.push(async()=>{
 
 for(const [w,h] of [[320,568],[390,844]])for(const th of ['dark','light'])jobs.push(async()=>{
   const P=await open({w,h,th,page:{isMobile:true,hasTouch:true}}), pg=P.page, at='phone '+w+' '+th;
-  await t(at+': no column, the same picture with the desktop block off',async()=>{
+  await t(at+': no column, and every element drawn the same with the desktop block off',async()=>{
     const s=await pg.evaluate(()=>({a:!!document.getElementById('dkside'),d:document.body.classList.contains('dk-work')}));
     ok(!s.a&&!s.d,JSON.stringify(s));
-    const on=await pg.screenshot();await pg.evaluate(()=>{document.getElementById('desktop').disabled=true});await pg.waitForTimeout(60);const off=await pg.screenshot();ok(on.equals(off),'the pictures differ')});
+    /* Both readings in one go, nothing can load or tick between them. Two pictures a moment apart differed on a slow
+       machine while the screen was still settling (CI, 24 Dec). Every property of every element, ::before and ::after,
+       and its place: finer than a picture. */
+    const d=await pg.evaluate(()=>{const els=[...document.querySelectorAll('body, body *')], S=document.getElementById('desktop');
+      const one=c=>{let s='';for(let i=0;i<c.length;i++)s+=c[i]+':'+c.getPropertyValue(c[i])+';';return s};
+      const snap=()=>els.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].join()+';'+one(getComputedStyle(e))+one(getComputedStyle(e,'::before'))+one(getComputedStyle(e,'::after'))});
+      if(!(S.sheet&&S.sheet.cssRules.length>3))return 'no desktop rules to switch off';
+      const on=snap();S.disabled=true;const off=snap();S.disabled=false;
+      const i=on.findIndex((x,j)=>x!==off[j]);if(i<0)return '';
+      const x=on[i].split(';'),y=off[i].split(';'),k=x.findIndex((v,j)=>v!==y[j]);return (els[i].id||els[i].className||els[i].tagName)+' '+x[k]+' vs '+y[k]});
+    ok(!d,d)});
   await t(at+': the set keys and Enter work as before (Next, not save)',async()=>{
     const id=await pg.evaluate(()=>document.querySelector('#view .setrow input').id);
     await pg.focus('#'+id);await pg.waitForTimeout(250);ok(await pg.evaluate(()=>document.getElementById('kpad').offsetHeight>100),'no pad');

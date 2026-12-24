@@ -237,7 +237,7 @@ function obnEvent(){
   let body=uiList([obnPick({label:t('obn.eNo'),on:ev===null,onclick:'obnEvYes(false)'}),obnPick({label:t('obn.eYes'),on:!!ev,onclick:'obnEvYes(true)'})]);
   if(ev){
     body+='<div class="k-stack"><span class="k-sec">'+esc(t('obn.eWhich'))+'</span>'+uiChips(kinds.map(k=>[k,obnT('obn.ev_'+k)]),ev.kind,'obnEvKind')+'</div>'+
-      uiList(['<div class="k-row">'+dtField('obn_evd',{kind:'date',value:ev.date||'',min:obnToday(),label:t('obn.eDate'),onpick:'obnEvDate'})+'</div>']);
+      uiList(['<div class="k-row">'+dtField('obn_evd',{kind:'date',value:ev.date||'',min:obnToday(),label:t('obn.eDate'),onpick:obnEvDate})+'</div>']);
   }
   return obnFrame({title:'obn.eTitle',sub:'obn.eSub',body:body,ok:ev===null||!!(ev&&ev.kind)});
 }
@@ -325,7 +325,7 @@ function obnBody(frame){
   const lab=(k,key)=>'<span class="obn-fl"><span>'+esc(t(k))+'</span>'+obnInfo(t(k),key)+'</span>';
   const fld=(id,k,key,val,mode)=>'<label class="k-row obn-num">'+lab(k,key)+'<input id="'+id+'" type="text" inputmode="'+mode+'" autocomplete="off" aria-label="'+esc(t(k))+'" placeholder="—" value="'+esc(val==null?'':String(val))+'"></label>';
   const body=(frame&&SEX()?'':'<div class="k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.bRef'))+obnInfo(t('obn.bRef'),'sex')+'</span></div>'+uiList(sexRows)+'</div>')+
-    uiList(['<div class="k-row obn-num">'+lab('obn.bBday','bday')+dtField('obn_bd',{kind:'date',value:a.bday||'',max:obnToday(),onpick:'obnBday',empty:'—'})+'</div>',
+    uiList(['<div class="k-row obn-num">'+lab('obn.bBday','bday')+dtField('obn_bd',{kind:'date',value:a.bday||'',max:obnToday(),onpick:obnBday,empty:'—'})+'</div>',
             fld('obn_h','obn.bHeight','height',a.height,'numeric'),fld('obn_w','obn.bWeight','weight',a.weight,'decimal')]);
   return(frame||obnFrame)({title:'obn.bTitle',sub:'obn.bSub',body:body,nextLabel:'obn.showPlan',nextJs:'obnBodyDone()'});
 }

@@ -66,24 +66,56 @@ function brainDayRows(m,w,i){
   const B=dayBudget(m,i,w);
   if(B&&B.pts>0){
     const D=budgetDecision(B.date);
-    const pct=Math.round(B.sets.after/B.sets.before*100);
-    /* Sets as planned (1 point, or nothing could lose a set): the row says the step, not "100 %". */
-    const lab=B.mode==='reps'?esc(t('ready.budRowReps')):
-      esc(t('ready.budRow',{pct:'\u0001',n:B.sets.after,of:B.sets.before})).replace('\u0001 %','<b class="num">'+esc(fmtNum(pct))+' %</b>');
-    const sub=D?t(D.choice==='take'?'ready.budTaken':'ready.budKept'):budLowText(B.low);
-    h+='<button type="button" class="card budrow" id="budrow" style="width:100%;text-align:left;margin:12px 0 0;padding:10px 12px" '+
-      'onclick="budgetSheet(\''+safeId(m.id)+'\','+i+','+w+')"><div class="spread"><span class="sm">'+lab+'</span>'+
-      '<span class="muted" aria-hidden="true">›</span></div><div class="tiny muted" style="margin-top:2px">'+esc(sub)+'</div></button>';
+    h+=budRowHtml(B,m.id,i,w,D?t(D.choice==='take'?'ready.budTaken':'ready.budKept'):budLowText(B.low),'budrow');
   }
   return h;
 }
-const BUD_NAME={hrv:'ready.budName_hrv',sleep:'ready.budName_sleep',rhr:'ready.budName_rhr',form:'ready.budName_form'};
-const BUD_LOW=['ready.budLow1','ready.budLow2','ready.budLow3','ready.budLow4'];
-/* "HRV and sleep under your usual". */
+/* The one row of the budget: how much of the day, and the reason right under it. The day card and the running workout draw the same. */
+function budRowHtml(B,mid,i,w,sub,id){
+  const pct=Math.round(B.sets.after/B.sets.before*100);
+  /* Sets as planned (1 point, or nothing could lose a set): the row says the step, not "100 %". */
+  const lab=B.mode==='reps'?esc(t('ready.budRowReps')):
+    esc(t('ready.budRow',{pct:'\u0001',n:B.sets.after,of:B.sets.before})).replace('\u0001 %','<b class="num">'+esc(fmtNum(pct))+' %</b>');
+  return'<button type="button" class="card budrow" id="'+id+'" style="width:100%;text-align:left;margin:12px 0 0;padding:10px 12px" '+
+    'onclick="budgetSheet(\''+safeId(mid)+'\','+i+','+w+')"><div class="spread"><span class="sm">'+lab+'</span>'+
+    '<span class="muted" aria-hidden="true">›</span></div><div class="tiny" style="margin-top:2px">'+esc(sub)+'</div></button>';
+}
+
+/* The same row in a workout that is already running (Ivan, 24 Dec: «показувати за будь-якого старту. Один рядок,
+   не блокує старт, раз на день»): every way of starting ends in the logger, so it is asked there. Once answered —
+   here or on the day card — it does not come back that day; taken, the line says so and one tap undoes it.
+   One question at a time: while the short-night offer stands, or once it was answered, this one is silent. */
+let budMemo={k:'',v:null};
+function budgetOfDraft(d,m){
+  const k=JSON.stringify([d.id,d.date,d.week,ST.daily&&ST.daily[d.date],(ST.activities||[]).length,(ST.sessions||[]).length]);
+  if(budMemo.k!==k)budMemo={k,v:dayBudget(m,d.dayIdx,d.week)};   // the Load history is walked once, not on every set
+  return budgetLeft(d,budMemo.v);
+}
+const budgetDraftOf=(mid,i,w)=>{const d=ST.draft;return d&&!d.off&&d.mesoId===mid&&d.dayIdx===i&&d.week===w&&d.date===today()?d:null};
+function readyRowHTML(d,m){
+  if(!d||!m||d.off||d.peak||d.date!==today())return'';
+  const B=d.budget;
+  if(B&&B.choice==='take'){
+    const n=(B.off||[]).length;
+    return n||(B.eased||[]).length?'<div class="logsub logready" id="readyon"><span>'+esc(n?t('ready.logOn',{n}):t('ready.logOnReps'))+'</span>'+
+      '<button class="link tiny" id="readyundo" onclick="budgetUndoTap()">'+esc(t('night.undo'))+'</button></div>':'';
+  }
+  if(B||d.night||budgetDecision(d.date)||(ST.sessions||[]).some(s=>s.date===d.date&&s.mesoId)||nightOfferHTML(d,m))return'';
+  const L=budgetOfDraft(d,m);
+  return L?'<div class="logready">'+budRowHtml(L,m.id,d.dayIdx,d.week,budLowText(L.low),'readyrow')+'</div>':'';
+}
+function budgetUndoTap(){
+  if(!ST.draft||!budgetUndo(ST.draft))return;
+  haptic('tap');save();render();
+}
+const BUD_NAME={hrv:'ready.budName_hrv',sleep:'ready.budName_sleep'};
+/* "HRV and sleep under your usual · resting pulse over your usual": each side of the usual said as it is. */
 function budLowText(low){
-  const n=low.map(k=>t(BUD_NAME[k]));
-  if(!n.length)return'';
-  const s=t(BUD_LOW[Math.min(4,n.length)-1],{a:n[0],b:n[1],c:n[2],d:n[3]});
+  const n=low.filter(k=>BUD_NAME[k]).map(k=>t(BUD_NAME[k])), out=[];
+  if(n.length)out.push(n.length>1?t('ready.budLow2',{a:n[0],b:n[1]}):t('ready.budLow1',{a:n[0]}));
+  if(low.indexOf('rhr')>=0)out.push(t('ready.budHighRhr'));
+  if(low.indexOf('form')>=0)out.push(t('ready.budTiredForm'));
+  const s=out.join(' · ');
   return s.charAt(0).toUpperCase()+s.slice(1);
 }
 function legsInfoSheet(){
@@ -95,7 +127,9 @@ function legsInfoSheet(){
 const budWord=(lvl,txt)=>'<span class="tiny budlvl" style="font-weight:600;color:var(--'+(lvl==='ok'?'ok':lvl==='bad'?'bad':'warn')+')">'+esc(txt)+'</span>';
 const budLine=(l,r)=>'<div class="spread budline" style="padding:7px 0;border-top:1px solid var(--line)"><span class="sm">'+l+'</span>'+r+'</div>';
 function budgetSheet(mid,i,w){
-  const m=ST.mesos.find(x=>x.id===mid), B=m?dayBudget(m,i,w):null;
+  const m=ST.mesos.find(x=>x.id===mid), D=m?budgetDraftOf(mid,i,w):null, day=m?dayBudget(m,i,w):null;
+  /* With the workout running the figures are its own, as it stands now. */
+  const live=D&&!D.budget?budgetLeft(D,day):null, B=live||day;
   if(!B||!B.pts){closeSheet();return}
   const pct=Math.round(B.sets.after/B.sets.before*100), rows=[];
   B.inputs.forEach(x=>{
@@ -113,20 +147,32 @@ function budgetSheet(mid,i,w){
     notes.push(t(on?'ready.budLegsOn':'ready.budLegsOff',p))}
   const sore=dayMuscles(m,i).map(k=>[k,soreNow(k)]).filter(x=>x[1]&&x[1].level>0);
   if(sore.length)notes.push(t('ready.budSore',{list:sore.map(x=>mn(x[0])+' «'+(x[1].level===2?t('sore.strong'):t('sore.bit'))+'»').join(', ')}));
+  const F=dayRirFloor(m,i,w);
+  if(F)notes.push(t('ready.budFloor',{week:F.week,rir:F.rir,list:F.ids.map(exTitle).join(', ')}));
   if(B.night)notes.push(t('ready.budNight',{pct:Math.round(B.night.proof.drop*100),n:B.night.proof.n}));
   const what=B.mode==='main'?t('ready.budMain',{n:B.sets.after,of:B.sets.before}):B.mode==='all'?t('ready.budAll',{n:B.sets.after,of:B.sets.before}):t('ready.budReps');
   const take=B.mode==='reps'?t('ready.budTakeReps'):t('ready.budTake',{n:B.sets.after});
-  sheet('<h3>'+esc(B.mode==='reps'?t('ready.budTitleReps'):t('ready.budTitle',{pct}))+'</h3><p class="sm muted">'+esc(what)+'</p>'+
+  sheet('<h3>'+esc(B.mode==='reps'?t('ready.budTitleReps'):t('ready.budTitle',{pct}))+'</h3><p class="sm">'+esc(what)+(live&&live.begun?' '+esc(t('ready.budBegun')):'')+'</p>'+
     '<div class="card" id="budrows" style="margin-top:10px">'+rows.join('')+
-      (notes.length?'<div class="tiny muted" style="padding-top:7px;border-top:1px solid var(--line);line-height:1.4">'+notes.map(esc).join(' ')+'</div>':'')+'</div>'+
-    '<p class="tiny muted" style="margin-top:10px;line-height:1.4">'+esc(t('ready.budHow'))+'</p>'+
-    '<p class="tiny muted">'+esc(t('ready.budProof'))+'</p>'+
+      (notes.length?'<div class="tiny" id="budnotes" style="padding-top:7px;border-top:1px solid var(--line);line-height:1.4">'+notes.map(n=>abbrMark(esc(n))).join('<br>')+'</div>':'')+'</div>'+
+    '<p class="tiny" id="budhow" style="margin-top:10px;line-height:1.4">'+esc(t('ready.budHow'))+
+      uiInfo({label:t('ready.budHowTitle'),onclick:"budgetHowSheet('"+safeId(mid)+"',"+i+","+w+")"})+'</p>'+
     '<div class="row" style="margin-top:12px;gap:10px">'+uiBtn(t('ready.budPlan'),"budgetTake('plan','"+safeId(mid)+"',"+i+","+w+")",'grow',' id="bud_plan"')+
       uiBtn(take,"budgetTake('take','"+safeId(mid)+"',"+i+","+w+")",'grow primary',' id="bud_take"')+'</div>');
 }
+/* The rest of "how it counts", behind its (i); "‹" leads back to the day's figures. */
+function budgetHowSheet(mid,i,w){
+  sheet('<button class="backlink" onclick="budgetSheet(\''+safeId(mid)+'\','+i+','+w+')">‹ '+esc(t('ready.budBack'))+'</button>'+
+    '<h3>'+esc(t('ready.budHowTitle'))+'</h3>'+['ready.budHow1','ready.budHow2','ready.budHow3'].map(k=>'<p class="sm">'+esc(t(k))+'</p>').join(''));
+}
 function budgetTake(choice,mid,i,w){
-  const m=ST.mesos.find(x=>x.id===mid), B=m?dayBudget(m,i,w):null;
-  if(B){budgetDecide(choice,B.pts);haptic('tap');save()}
+  const m=ST.mesos.find(x=>x.id===mid), B=m?dayBudget(m,i,w):null, D=budgetDraftOf(mid,i,w);
+  if(B){
+    if(D&&D.budget)budgetUndo(D);                       // a changed mind starts from the plan again
+    budgetDecide(choice,B.pts);
+    if(D)budgetApply(D,B,budgetDecision());
+    haptic('tap');save();
+  }
   closeSheet();render();
 }
 

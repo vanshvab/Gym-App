@@ -156,13 +156,14 @@ function garminUndo(b,out){
     o.claim.days.forEach(x=>{if(!heir.days[x])heir.days[x]=o});
   }});
   const A={}; (b.acts||[]).forEach(x=>A[x]=1);
+  const gone=[];                     // files whose workout goes: their charts go too
   if(ST.activities)ST.activities=ST.activities.filter(x=>{
     if(!A[x.id])return true;
     const o=x.ext&&heir.acts[x.ext];
     if(o){x.imp=o.id;(o.acts=o.acts||[]).push(x.id);return true}
     /* a deletion, written down so the next sync does not join it back (audit G1);
        not ST.extGone, which would stop the same archive being imported again */
-    dropRec('act',x.id); out.acts=(out.acts||0)+1; return false;
+    gone.push(...actExts(x)); dropRec('act',x.id); out.acts=(out.acts||0)+1; return false;
   });
   const daily=ST.daily||{};
   (b.daily||[]).forEach(d=>{
@@ -178,8 +179,9 @@ function garminUndo(b,out){
   (b.filled||[]).forEach(f=>{
     const x=(ST.activities||[]).find(a=>a.id===f.id); if(!x)return;
     f.keys.forEach(k=>{x[k]=null});
-    if(f.src)x.srcs=(x.srcs||[]).filter(s=>s&&s.ext!==f.src);
+    if(f.src){x.srcs=(x.srcs||[]).filter(s=>s&&s.ext!==f.src);gone.push(f.src)}
   });
+  if(typeof traceDrop==='function')traceDrop(gone);
   ((b.was||{}).daily||[]).forEach(o=>{
     if(daily[o.date])return;
     const c=Object.assign({},o); delete c.date; daily[o.date]=c; out.back++;
