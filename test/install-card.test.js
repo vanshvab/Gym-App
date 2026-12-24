@@ -24,7 +24,7 @@ const wire=W=>async page=>{await page.route('**/api/**',async route=>{
   res.headers.forEach((v,k)=>{hdr[k]=v});
   await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())})})};
 /* A minute has passed since the page opened. */
-const MIN=`if(!window.__pn){window.__pn=performance.now.bind(performance);performance.now=()=>window.__pn()+60000}`;
+const MIN=`if(!window.__pn){window.__pn=1;INSTAT-=60000}`;
 const SPORT=`TAB='train';NAV=[];render();`;
 const OFFER=`(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{window.__asked=(window.__asked||0)+1};e.userChoice=Promise.resolve({outcome:window.__say||'accepted'});window.dispatchEvent(e);window.__held=e.defaultPrevented})();`;
 

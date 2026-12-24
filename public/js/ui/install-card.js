@@ -10,6 +10,7 @@
    never goes to the account is named, and photos can be saved to the phone. Safari erases a site's storage after seven days
    of use without a visit to it (webkit.org, "Full Third-Party Cookie Blocking and More", 24 March 2020). */
 const INST_AFTER=60000, INST_WORKOUTS=3, INST_SHARE=30;
+let INSTAT=Date.now();                             // when the page opened
 let INSTP=null;                                    // Chrome's own offer, held until the button is tapped
 let INSTPH=[], INSTPHAT=0;                         // photos ready to be handed over, and how many already were
 /* Safari itself: other iPhone browsers and the ones inside apps have their own menus, or no such item at all. */
@@ -21,7 +22,7 @@ function instWay(){
   return INSTP&&/Android/.test(navigator.userAgent)?'prompt':'';
 }
 function instDue(){
-  return signedIn()&&!ST.settings.inst&&!ST.draft&&performance.now()>=INST_AFTER&&!!instWay()&&
+  return signedIn()&&!ST.settings.inst&&!ST.draft&&Date.now()-INSTAT>=INST_AFTER&&!!instWay()&&
     ST.sessions.filter(s=>!s.src&&!s.hevy).length>=INST_WORKOUTS;
 }
 function instCard(){
