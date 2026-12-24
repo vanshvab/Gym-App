@@ -7054,6 +7054,18 @@ button[aria-busy="true"]:disabled{opacity:1}
   .dks .hstrip.cafbtns{display:grid;gap:var(--sp-2);margin:0;padding:0;overflow:visible}
   .dks .cafq{min-height:48px;padding:0 var(--sp-3)}
   .dks .cafqt{flex-direction:row;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+  /* A block of Health in its place: the card in it takes the height of the row. */
+  .dkcard1>.k-blk{height:100%;display:flex;flex-direction:column}
+  .dkcard1>.k-blk>:first-child{margin-top:0}
+  .dkcard1>.k-blk>.card:last-child{flex:1}
+  .dkx>#hweight>.card{display:flex;flex-direction:column}
+  .dkx>#hweight .chartbox{flex:1;min-height:180px;position:relative;overflow:hidden}
+  .dkx>#hweight .chartbox:has(>.dkown)>.chart:not(.dkown){visibility:hidden}
+  .dkx>#hweight .chartbox>.chart{position:absolute;inset:0}
+  .dkx .ht-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));margin:0;padding:0;overflow:visible}
+  .dkx .ht-strip>.ht-tile :is(.ht-lb,.ht-sub){white-space:normal}
+  .k-blocks>.dkg{margin-top:0}
+  .dkx .ht-strip>.ht-tile{height:auto;min-height:112px}
   .dksearch{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 12px;border-radius:var(--r-sm);
     background-color:var(--ctl);color:var(--fg-2);font-size:var(--fs-md);text-align:left}
   .dksearch span{flex:1}
