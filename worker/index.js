@@ -10,6 +10,7 @@ export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readRaw, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
+import { appPreflight, appReadable } from './native.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
@@ -2370,9 +2371,10 @@ export default {
      database is brought up to schema.sql (worker/schema.js): one row read
      after that. */
   async fetch(req, env, ctx) {
+    const ask = appPreflight(req, new URL(req.url)); if (ask) return secure(ask);   // the phone apps (worker/native.js)
     if (moving(env)) return secure(OWN_PATH.test(new URL(req.url).pathname)
-      ? new Response(null, { status: 503, headers: { 'retry-after': '300', 'cache-control': 'no-store' } }) : await env.ASSETS.fetch(req));
-    await schemaReady(env); return secure(await serveRequest(req, env, ctx));
+      ? appReadable(req, new Response(null, { status: 503, headers: { 'retry-after': '300', 'cache-control': 'no-store' } })) : await env.ASSETS.fetch(req));
+    await schemaReady(env); return secure(appReadable(req, await serveRequest(req, env, ctx)));
   },
 };
 

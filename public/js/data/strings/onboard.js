@@ -168,7 +168,7 @@ strings('obn',{
   fz_necktraps:['Neck and traps','Шия і трапеції'], fz_chest:['Chest','Груди'], fz_back:['Back','Спина'], fz_delts:['Delts','Дельти'],
   fz_arms:    ['Arms','Руки'], fz_legs:['Legs','Ноги'], fz_glutes:['Glutes','Сідничні'],
   mob:        ['Mobility','Мобільність'], mobNone:['None','Без неї'], mobAfter:['{n} min after training','{n} хв після тренування'],
-  mobWhy:     ['Pick one or two zones. After each strength session up to 4 minutes per zone, about 10 minutes a zone a week — more adds nothing. After, not before: a long stretch before a heavy set lowers it.','Обери одну або дві зони. Після кожного силового — до 4 хвилин на зону, за тиждень близько 10 хвилин на зону: більше користі не додає. Після, а не до: довга розтяжка перед важким підходом знижує результат.'],
+  mobWhy:     ['Pick one or two zones. After each strength session up to 4 minutes per zone, about 10 minutes a zone a week — more adds nothing. After, not before: a long stretch before a heavy set lowers it.','Обери одну або дві зони. Після кожного силового — до 4 хвилин на зону, за тиждень близько 10 хвилин на зону: більше користі не додає. Після, а не до: довга розтяжка перед важким сетом знижує результат.'],
   mobSuggest: ['With body weight alone mobility does not grow by itself — worth adding.','З власною вагою рухливість сама не росте — варто додати.'],
   mz_hips:['Hips','Таз і стегна'], mz_ankles:['Ankles','Гомілкостоп'], mz_shoulders:['Shoulders','Плечі'], mz_tspine:['Upper back','Грудний відділ'], mz_hams:['Hamstrings','Задня поверхня стегна'],
   progOther:  ['Another program','Інша програма'], progOwn:['My own plan','Свій план'], progImport:['Bring a program','Перенести програму'],

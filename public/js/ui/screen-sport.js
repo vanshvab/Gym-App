@@ -67,9 +67,9 @@ function viewEndur(sc){
   if(!list.length)parts.push(thrProfile(sc));
   parts.push(sportLogRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([calRow(sc),
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([calRow(sc),gearRow(sc),
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
-  if(sc!=='other')parts.push(ndSoon(t('nd.soonSport')));
+  if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
 /* The one place a workout is logged from, the same main button on every mode (Gym has its own logger).

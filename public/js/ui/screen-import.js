@@ -96,7 +96,7 @@ async function importZip(blob,name,say,depth){
     try{
       const parcel=await garminReadZip(z,(stage,done,total)=>say(stage==='json'
         ?tr('Garmin: читаю підсумки')+' '+(done+1)+' / '+total
-        :tr('Garmin: шукаю підходи силових')+' '+done+' / '+total));
+        :t('imp.gSetsWait',{n:done,of:total})));
       if(!parcel.n.acts&&!parcel.n.days)return[importRefused(name,'в архіві Garmin не знайшлось ні активностей, ні днів')];
       return[garminImportFile(name,parcel)];
     }catch(e){return[importRefused(name,'архів Garmin не вдалося прочитати')]}
@@ -610,8 +610,7 @@ function importDoneSheet(){
   const frag=R.frag.filter(x=>ST.sessions.some(s=>s.id===x.id&&!sessionCounted(s)));
   if(frag.length){
     h+='<div class="sectitle">Тренування, схожі на уривки: '+frag.length+'</div>'+
-      '<p class="muted sm">Менше трьох робочих сетів — це радше початок тренування, ніж тренування. Сети лишаються в історії вправ і в обʼємі, '+
-      'але в кількість тренувань ці записи не йдуть. Якщо то був один важкий підхід і це справді все тренування — поверни його.</p>'+
+      '<p class="muted sm">'+esc(t('imp.fragWhy'))+'</p>'+
       '<div class="card" style="margin-top:10px">'+frag.slice(0,12).map(x=>
         '<div class="lrow"><div class="grow"><span class="nm sm">'+fmtShort(x.date)+' · '+esc(x.name)+'</span>'+
         '<div class="tiny dim">робочих сетів: '+x.n+'</div></div>'+
@@ -862,10 +861,10 @@ function garminPreviewCard(f,pf,L){
     /* A switch for a category the archive does not contain is a question
        with one answer. Only what is in there is offered. */
     /* Zeros in the detail line read as something missing: "770 · силових 0,
-       з них із підходами 0" says nothing except that two counts exist. Only
+       з них із сетами 0" says nothing except that two counts exist. Only
        what is actually in the archive is mentioned. */
     (p.n.acts?sw('acts',pf.want.acts,'Активності',p.n.acts+
-      (p.n.strength?' · силових '+p.n.strength+(p.n.sets?', з них із підходами '+p.n.sets:''):'')):'')+
+      (p.n.strength?' · '+(p.n.sets?t('imp.gStrSets',{n:p.n.strength,sets:p.n.sets}):t('imp.gStr',{n:p.n.strength})):'')):'')+
     (p.n.days?sw('days',pf.want.days,'Сон і відновлення',nDays(p.n.days)+' · сон, HRV, пульс спокою, Body Battery, готовність, навантаження'):'')+
     '</div>'+
     '<div class="tiny muted" style="margin-top:8px">'+(add.length?'Запишу — '+add.join(', ')+'.':'Нового тут немає.')+
@@ -873,10 +872,9 @@ function garminPreviewCard(f,pf,L){
     (n.fixed?'<div class="tiny muted" style="margin-top:6px">'+tr('Виправлю оцінку зусилля (RPE) у вже записаних: ')+n.fixed+'.</div>':'')+
     (n.actsGone?'<div class="tiny muted" style="margin-top:6px">Видалені раніше вручну, тож не повертаю: '+n.actsGone+'.</div>':'')+
     (skN?'<div class="tiny muted" style="margin-top:6px">Не тренування, тож не беру: '+skN+' (польоти, дихальні вправи, переходи тріатлону).</div>':'')+
-    (p.fitSkipped?'<div class="tiny muted" style="margin-top:6px">Частину архіву з файлами тренувань пропущено: вона завелика, щоб розпакувати її на телефоні. Підходи силових з неї не взято.</div>':'')+
+    (p.fitSkipped?'<div class="tiny muted" style="margin-top:6px">'+esc(t('imp.gSkipped'))+'</div>':'')+
     (p.n.cut?'<div class="tiny muted" id="gcut" style="margin-top:6px">'+esc(t('imp.gCut',{n:p.n.cut}))+'</div>':'')+
-    (p.n.strength&&p.n.sets<p.n.strength?'<div class="tiny muted" style="margin-top:6px">Силових без файла з підходами: '+(p.n.strength-p.n.sets)+
-      '. Для них лишаю те, що дав підсумок Garmin: вправа, сети, повтори, найбільша вага.</div>':'')+
+    (p.n.strength&&p.n.sets<p.n.strength?'<div class="tiny muted" style="margin-top:6px">'+esc(t('imp.gNoSets',{n:p.n.strength-p.n.sets}))+'</div>':'')+
     '</div>';
 }
 function garminToggle(k){
@@ -896,6 +894,6 @@ function garminToggleDays(v){garminSet('days',v)}
 function garminResultHtml(r){
   const n=r.n;
   return'<div class="card" style="margin-top:12px"><div class="row wrap" style="gap:20px">'+
-    bigNum('Активностей',n.acts)+bigNum('З підходами',n.sets)+bigNum('Днів відновлення',n.days)+bigNum('Вже було',n.actsSame+n.daysSame)+
+    bigNum('Активностей',n.acts)+bigNum(t('imp.gWithSets'),n.sets)+bigNum('Днів відновлення',n.days)+bigNum('Вже було',n.actsSame+n.daysSame)+
     '</div></div><p class="muted sm" style="margin-top:10px">Активності — на екрані «Активності», там само картка відновлення.</p>';
 }
