@@ -5974,6 +5974,10 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .signin .fs-legal{margin:0;flex-wrap:wrap}
 /* Apple's own rules (ui/account.js appleBtn): black or white and nothing else, their logo file as tall as the button, the
    system font at 43% of the height (54 px: 23 px). */
+.signin.intro{gap:var(--sp-5);padding-bottom:calc(max(var(--sp-3),var(--safe-b)) + var(--sp-4))}
+.intro-top{display:flex;align-items:center;gap:var(--sp-5)}
+.intro-bar{flex:1;display:flex;gap:6px}.intro-bar i{flex:1;height:3px;border-radius:2px;background:currentColor;opacity:.22}.intro-bar i.on{opacity:1}
+.intro-skip{min-height:44px;padding:0 var(--sp-1);background:none;border:0;color:inherit;font:inherit;font-size:17px;font-weight:600}
 .signin .applebtn{background:#fff;color:#000;height:54px;padding:0 8%;gap:0;font:500 23px/1 -apple-system,system-ui,sans-serif;overflow:hidden}
 .applebtn img{height:54px;width:auto;flex:none}.applebtn .on-l{display:none}
 :root[data-theme=light] .applebtn{background:#000;color:#fff}
@@ -7288,6 +7292,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-access.js"></script>
 <script src="js/ui/screen-age.js"></script>
 <script src="js/ui/screen-signin.js"></script>
+<script src="js/ui/screen-intro.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>
 <script src="js/ui/import-rides.js"></script>
