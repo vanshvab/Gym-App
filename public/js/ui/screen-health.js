@@ -16,9 +16,9 @@ function viewHealth(){
   /* the optional blocks go through cardBlock (ui/card-edit.js): hidden ones are not drawn, and «Edit screen» at the
      page's end puts the screen in edit mode (Ivan chose the page's end on 21 Dec; see ui/card-edit.js) */
   const cb=(k,html,o)=>cardBlock(k,html,Object.assign({tab:'health'},o));
-  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(cb('ms',bodyDue(),{dep:1})),
+  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(cb('ms',bodyDue(),{dep:1}),'hdue'),
     cb('rec',recoverySection()),cb('rec',healthFolds(),{dep:1}),
-    bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'})),bs(cb('fat',bodyFat())),bs(cb('fat',bodyRecomp(),{dep:1})),bs(cb('bp',bodyPhotos())),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
+    bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'}),'htape'),bs(cb('fat',bodyFat()),'hfat'),bs(cb('fat',bodyRecomp(),{dep:1})),bs(cb('bp',bodyPhotos()),'hphotos'),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
 }
 
 /* The day strip "Today" (Ivan, 20 Dec, variant C of the second round: «мені подобається варіант C,
@@ -223,7 +223,7 @@ function healthFolds(){
   if(!recoveryRead())return'';
   const P=recoveryPeriod(RECP.mode,RECP.off); if(!P)return'';
   const F=recoveryPatterns(RECP.mode,RECP.off), W=recoveryFocus(P.to);
-  const nm=W[0]?recN(W[0].k).toLowerCase():'';
+  const n0=W[0]?recN(W[0].k):'', nm=n0===n0.toUpperCase()?n0:n0.toLowerCase();   // an abbreviation stays one: HRV (Ivan, 24 Dec)
   return'<div class="hfold">'+uiList([
     uiRow({pic:uiPic('prog'),raw:true,label:esc(t('nd.patterns')),sub:esc(F.length?t('nd.findings',{n:F.length}):t('nd.noFindings')),onclick:"go('recPat')",chev:true}),
     uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.improve')),sub:esc(W[0]?(W[0].score>=2?t('nd.weakest',{name:nm}):t('nd.startWith',{name:nm})):t('nd.noFindings')),onclick:"go('recHow')",chev:true})])+'</div>';
