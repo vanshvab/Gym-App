@@ -69,6 +69,16 @@ const FIRST = { wahoo: '11', polar: 'pEx1', hammerhead: 'h.1' };
     is((await start('polar', a)).status, 503); is((await W.call('POST', 'links/polar/hook', '{}')).status, 404);
     W.env.POLAR_CLIENT_SECRET = keep;
   });
+  await t('Polar\'s webhook can be made: its ping is answered before the signing key exists, a workout is not, and no other service answers', async () => {
+    const keep = W.env.POLAR_HOOK_SECRET, wk = W.env.WAHOO_HOOK_SECRET; W.env.POLAR_HOOK_SECRET = W.env.WAHOO_HOOK_SECRET = '';
+    try {
+      const ping = JSON.stringify({ timestamp: '2019-01-11T08:25:10.02Z', event: 'PING' });     // the documentation's own example
+      is((await W.call('POST', 'links/polar/hook', ping)).status, 200, 'ping');
+      is((await W.call('POST', 'links/polar/hook', JSON.stringify({ event: 'EXERCISE', user_id: 'x', entity_id: 'y' }))).status, 404, 'a workout nobody can prove');
+      is((await W.call('POST', 'links/wahoo/hook', ping)).status, 404, 'Wahoo');
+    } finally { W.env.POLAR_HOOK_SECRET = keep; W.env.WAHOO_HOOK_SECRET = wk; }
+    is((await W.call('POST', 'links/polar/hook', JSON.stringify({ event: 'PING' }))).status, 401, 'with the key set an unsigned ping is refused');
+  });
   await t('an unknown service is not a route', async () => is((await W.call('POST', 'links/strava/connect', {}, W.user('unk'))).status, 404));
 
   for (const p of ALL) {

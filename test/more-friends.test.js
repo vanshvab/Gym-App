@@ -21,7 +21,9 @@ let pass = 0, fail = 0;
 async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++; } catch (e) { console.log('FAIL ' + n + ': ' + (e && e.message)); fail++; } }
 function ok(c, m) { if (!c) throw new Error(m || 'not true'); }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m || '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)); }
-const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+/* A day of the phone's own calendar, as the app reads it. Counted in UTC it was a day behind from midnight to one
+   o'clock in Oslo, and the card said "22 Dec" where this test waited for "Yesterday" (CI, 24 Dec, 00:20). */
+const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 
 (async () => {
   const W = await worker();
