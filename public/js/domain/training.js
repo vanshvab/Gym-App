@@ -270,7 +270,7 @@ function exTrend(exId,lim){
 
    Now one rule, here:
      - the sessions of the last 56 days that are evidence about the lift: a
-       deload week, a recovery session and the first week of a block (which
+       deload week, a recovery session, a day the app made lighter (day-ready.js) and the first week of a block (which
        starts well short of failure) are not;
      - each session's best estimated 1RM (Epley, topSet; every entry of the
        lift in the session, not only the first);
@@ -318,7 +318,7 @@ function backDates(from,to){
 function afterBreak(date){return backDates(addDays(date,-BACK.DAYS),date).length>0}
 /* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
    first days back after time off, no
-   recovery entry, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
+   recovery entry, no entry the app made lighter, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
    how many such sessions a movement has when the rule says "too few". */
 function liftRowsAll(exId,asOf){
   const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[], back=backDates(addDays(since,-BACK.DAYS),to);
@@ -327,7 +327,7 @@ function liftRowsAll(exId,asOf){
     if(back.some(b=>b<=s.date&&addDays(b,BACK.DAYS)>=s.date))return;
     const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
     if(mm&&(isDeload(mm,s.week)||(!mm.plain&&s.week===1)))return;
-    const ens=(s.entries||[]).filter(e=>e.exId===exId&&!e.rec&&workSets(e).length); if(!ens.length)return;
+    const ens=(s.entries||[]).filter(e=>e.exId===exId&&!e.rec&&!e.lite&&workSets(e).length); if(!ens.length)return;
     const ctx={exId:exId,date:s.date};
     let full=0,rated=false,bare=0;
     ens.forEach(en=>{

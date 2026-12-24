@@ -64,7 +64,9 @@ function brainDayRows(m,w,i){
     h+='<div class="tiny muted" id="legswhy" style="margin-top:12px;line-height:1.4">'+brainWithInfo(L.moved?'ready.legsMoved':'ready.legsOn',p,info)+'</div>';
   }
   const B=dayBudget(m,i,w);
-  if(B&&B.pts>0){
+  /* Nothing could lose a set and every main lift is at the program's lowest reps: there is no step to offer. */
+  const E=B&&B.pts>=BUDGET.MAIN&&B.mode==='reps'?budgetEaseDay(m,i,w,B.pts):null;
+  if(B&&B.pts>0&&!(E&&!E.ease&&E.low)){
     const D=budgetDecision(B.date);
     h+=budRowHtml(B,m.id,i,w,D?t(D.choice==='take'?'ready.budTaken':'ready.budKept'):budLowText(B.low),'budrow');
   }
@@ -97,7 +99,7 @@ function readyRowHTML(d,m){
   const B=d.budget;
   if(B&&B.choice==='take'){
     const n=(B.off||[]).length;
-    return n||(B.eased||[]).length?'<div class="logsub logready" id="readyon"><span>'+esc(n?t('ready.logOn',{n}):t('ready.logOnReps'))+'</span>'+
+    return n||(B.eased||[]).length?'<div class="logsub logready" id="readyon"><span>'+esc(!n?t('ready.logOnReps'):t((B.eased||[]).length?'ready.logOnBoth':'ready.logOn',{n}))+'</span>'+
       '<button class="link tiny" id="readyundo" onclick="budgetUndoTap()">'+esc(t('night.undo'))+'</button></div>':'';
   }
   if(B||d.night||budgetDecision(d.date)||(ST.sessions||[]).some(s=>s.date===d.date&&s.mesoId)||nightOfferHTML(d,m))return'';
@@ -150,7 +152,9 @@ function budgetSheet(mid,i,w){
   const F=dayRirFloor(m,i,w);
   if(F)notes.push(t('ready.budFloor',{week:F.week,rir:F.rir,list:F.ids.map(exTitle).join(', ')}));
   if(B.night)notes.push(t('ready.budNight',{pct:Math.round(B.night.proof.drop*100),n:B.night.proof.n}));
-  const what=B.mode==='main'?t('ready.budMain',{n:B.sets.after,of:B.sets.before}):B.mode==='all'?t('ready.budAll',{n:B.sets.after,of:B.sets.before}):t('ready.budReps');
+  const E=B.mode==='reps'?null:live?budgetEaseLeft(D,live):budgetEaseDay(m,i,w,B.pts);
+  const what=!E?t('ready.budReps'):t(B.mode==='main'?'ready.budMain':'ready.budAll',{n:B.sets.after,of:B.sets.before})+' '+
+    (E.ease?t('ready.budEase')+(E.low?' '+t('ready.budEaseLow'):''):t('ready.budSame'));
   const take=B.mode==='reps'?t('ready.budTakeReps'):t('ready.budTake',{n:B.sets.after});
   sheet('<h3>'+esc(B.mode==='reps'?t('ready.budTitleReps'):t('ready.budTitle',{pct}))+'</h3><p class="sm">'+esc(what)+(live&&live.begun?' '+esc(t('ready.budBegun')):'')+'</p>'+
     '<div class="card" id="budrows" style="margin-top:10px">'+rows.join('')+
