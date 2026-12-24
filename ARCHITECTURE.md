@@ -285,6 +285,7 @@ public/
 | `worker/headers.js` | Заголовки безпеки (CSP, HSTS…) для кожної відповіді |
 | `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін |
 | `worker/apple.js` | Вхід з Apple у застосунку з App Store: перевірка токена, відкликання доступу, сповіщення Apple |
+| `worker/review.js` | Акаунт перевіряльника магазинів з постійним кодом |
 | `worker/ai-guard.js` | Захист ШІ від зловживань: темп на акаунт, денна стеля акаунта (лише проти зловживань), листи власнику |
 | `worker/ai-fault.js` | Why Claude refused the account (spend limit, no credits, key revoked): one letter a day to the owner; the hourly sweep of stale AI reservations |
 | `worker/ai-coach.js` | ШІ-функції коуча: заміна вправи, тижневий підсумок, чернетка блоку |

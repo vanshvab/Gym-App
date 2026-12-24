@@ -159,12 +159,13 @@ export async function accountRoute(env, me, p, method, body, dep) {
     const prev = await env.DB.prepare('SELECT created_at FROM account_erase WHERE user_id = ?1').bind(me.id).first();
     if (prev && t - prev.created_at < ERASE_GAP) return out({ error: 'erase.wait', retry: ERASE_GAP - (t - prev.created_at) }, 429);
     if (!me.email) return out({ error: 'erase.mail' }, 409);
-    const code = sixDigits();
+    const fixed = dep.fixed ? await dep.fixed(me) : '';      // the store reviewer's account (worker/review.js): no letter
+    const code = fixed || sixDigits();
     /* One code at a time: a new letter replaces the old code and its tries. */
     await env.DB.prepare(`INSERT INTO account_erase (user_id, code_hash, tries, expires_at, created_at) VALUES (?1, ?2, 0, ?3, ?4)
       ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, tries = 0, expires_at = excluded.expires_at, created_at = excluded.created_at`)
       .bind(me.id, await eraseHash(me.id, code), t + ERASE_TTL, t).run();
-    const sent = await dep.mail(me.email, code, body.lang === 'en' ? 'en' : 'uk');
+    const sent = fixed ? true : await dep.mail(me.email, code, body.lang === 'en' ? 'en' : 'uk');
     if (!sent) {
       await env.DB.prepare('DELETE FROM account_erase WHERE user_id = ?1').bind(me.id).run();
       return out({ error: 'erase.mail' }, 502);

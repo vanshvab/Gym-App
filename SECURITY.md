@@ -18,7 +18,7 @@
 
 | Де | Що там лежить |
 |---|---|
-| `wrangler secret put` (в обох акаунтах) | `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID` (вхід з Apple), `AI_IMPORT_KEY` (Claude), `FDC_API_KEY` (USDA), `OWNER_USER_ID` (хто власник — див. «Адмін-панель»), `STRIPE_SECRET_KEY` і `STRIPE_WEBHOOK_SECRET` (оплата — див. «OVERHUMAN Pro») |
+| `wrangler secret put` (в обох акаунтах) | `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID` (вхід з Apple), `REVIEW_EMAIL` і `REVIEW_CODE` (акаунт перевіряльника магазинів), `AI_IMPORT_KEY` (Claude), `FDC_API_KEY` (USDA), `OWNER_USER_ID` (хто власник — див. «Адмін-панель»), `STRIPE_SECRET_KEY` і `STRIPE_WEBHOOK_SECRET` (оплата — див. «OVERHUMAN Pro») |
 | `wrangler.toml` `[vars]` | Лише неприватне: `GOOGLE_CLIENT_ID` (він і так їде в адресі входу), `MAIL_FROM`, моделі, стелі ШІ, `ALERT_EMAIL`, дата старту й номери цін Pro (`PRO_LAUNCH`, `STRIPE_PRICE_MONTH`), чи діє розподіл без оплат (`PRO_SPLIT`) і що ще не готове (`PRO_LATER`). Файл у git |
 | D1 | Пара ключів VAPID для Web Push (`push_vapid`): створюється при першому використанні, публічна половина віддається телефону. Приватна половина — секрет у базі, а не в `wrangler secret`; хто має доступ до D1, той може підписати пуш |
 | Браузер, `localStorage`, service worker, репозиторій | Жодного ключа стороннього сервісу. **Але** токен сесії самої людини лежить у `localStorage` — див. «Сесія» |
@@ -117,6 +117,12 @@ IP не зберігається: лише SHA-256 від `кошик:IP` (`rate
 видаляють. Людину впізнають за `sub`, а за адресою — лише коли Apple її підтвердила, як і з Google. Сповіщення Apple
 (`/api/auth/apple/events`) діє тільки з її підписом: закриває сесії, записи лишаються в акаунті.
 Без чотирьох секретів маршрути відповідають 503 `apple.off`, а кнопки немає.
+
+### Акаунт перевіряльника магазинів
+
+`worker/review.js`: `REVIEW_EMAIL` і `REVIEW_CODE` (шість цифр). Для цієї однієї адреси лист не надсилається, код
+постійний; решта — звичайний вхід з тими самими лімітами. Адреса має бути окремою: акаунт, що вже існує, цим кодом не
+відкривається. Без обох секретів нічого цього немає.
 
 ### Обмін на сесію
 

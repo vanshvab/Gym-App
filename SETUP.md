@@ -53,6 +53,9 @@ npx wrangler secret put APPLE_TEAM_ID        # Team ID, 10 знаків
 npx wrangler secret put APPLE_KEY_ID         # Key ID ключа Sign in with Apple
 npx wrangler secret put APPLE_PRIVATE_KEY    # увесь текст файлу .p8
 npx wrangler secret put APPLE_CLIENT_ID      # Bundle ID застосунку
+# --- акаунт перевіряльника магазинів (worker/review.js) ------------------------
+npx wrangler secret put REVIEW_EMAIL         # окрема адреса, якою ніхто не користується
+npx wrangler secret put REVIEW_CODE          # шість випадкових цифр
 
 # --- помічник імпорту (необовʼязково) ---------------------------------------
 # Без цих ключів маршрути відповідають {off:true}, а застосунок працює на

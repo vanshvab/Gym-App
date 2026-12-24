@@ -69,6 +69,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { blockBetween, notBlockedSql, discoverableSql, safetyTables } from './safety.js';
 import { ageTables, ageYears, AGE } from './age.js';
+import { notReviewSql } from './review.js';
 import { socialAllowed, socialWithin, PENDING_OUT_MAX, inviteTables } from './invite.js';
 
 export const FOLLOWS_PER_DAY = 200;           // per person: more than this is not following people
@@ -220,7 +221,7 @@ async function listed(env, me, rows, at, who) {
    not blocked either way. `extra` narrows it; ?1 is me. */
 const OPEN = `sp.vis = 'all' AND u.id <> ?1
   AND NOT EXISTS (SELECT 1 FROM friends fr WHERE fr.user_id = ?1 AND fr.friend_id = u.id AND fr.status = 'accepted')
-  AND ${notBlockedSql('u.id', '?1')} AND ${discoverableSql('u.id')}`;
+  AND ${notReviewSql('u.id')} AND ${notBlockedSql('u.id', '?1')} AND ${discoverableSql('u.id')}`;
 
 async function discover(env, me, url) {
   const at = Date.now();

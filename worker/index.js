@@ -36,6 +36,7 @@ import { once } from './lib/db.js';
 import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { appleReady, appleNonce, appleSignIn, appleEvents, appleSweep } from './apple.js';
+import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
 import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proItemsRoute } from './billing.js';
@@ -365,7 +366,7 @@ async function consumeCode(env, email, code) {
 async function userForEmail(env, email) {
   let u = await env.DB.prepare('SELECT * FROM users WHERE email = ?1').bind(email).first();
   if (u) return u;
-  const id = uid();
+  const id = reviewId(env, email, uid());
   let handle = newHandle();
   for (let i = 0; i < 5; i++) {
     const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
@@ -1345,7 +1346,7 @@ async function usdaFood(env, id) {
 const OA_DEPS = { userForEmail, userById: (e, id) =>
   e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
 /* Deleting the account: the letter with its code. */
-const ERASE_DEP = env => ({ mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
+const ERASE_DEP = env => ({ fixed: me => reviewCode(env, me.email), mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
 /* A post as the feed and the post screen give it. `whole`: every set of every
    movement, each only {w, r, k, pr} — weight (for a body-weight movement the
    added kilos, `bw`; for an assisted one the help, `asst`), reps, the kind
@@ -1435,7 +1436,8 @@ const ROUTES = checkRoutes([
        picked between at random. */
     await env.DB.prepare('UPDATE login_codes SET expires_at = ?2 WHERE email = ?1 AND used_at IS NULL AND expires_at > ?2')
       .bind(email, now()).run();
-    const code = sixDigits(), token = randomHex(24), id = uid();
+    const fixed = await reviewCode(env, email);        // the store reviewer's account (worker/review.js)
+    const code = fixed || sixDigits(), token = randomHex(24), id = uid();
     /* `code` stays empty: the column predates hashing and is NOT NULL in the
        databases already made. Only the salted hash is kept. */
     await env.DB.prepare(
@@ -1446,7 +1448,7 @@ const ROUTES = checkRoutes([
        what makes a code typed from a log or from a letter that arrives late
        still work, and it costs nothing — the code expires on its own. What
        is not kept is the claim that a letter was sent. */
-    const sent = await sendLoginEmail(env, email, code, token, url.origin, body.lang === 'en' ? 'en' : 'uk');
+    const sent = fixed ? true : await sendLoginEmail(env, email, code, token, url.origin, body.lang === 'en' ? 'en' : 'uk');
     if (!sent) return bad('Лист не вдалось надіслати. Це не твоя помилка — пошта застосунку не відповідає. Спробуй за кілька хвилин.', 502);
     return json({ sent: true });
   } },

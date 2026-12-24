@@ -67,6 +67,7 @@ import { once } from './lib/db.js';
 import { hmacHex, sameHex, uid, sha256Hex } from './lib/crypto.js';
 import { str } from './input.js';
 import { adminLog, roleOf, ownerIds } from './admin.js';
+import { isReviewId, notReviewSql } from './review.js';
 import { billingLetter, billLang, moneyText, checkoutLine } from './billing-mail.js';
 
 const DAY = 864e5;
@@ -250,8 +251,8 @@ async function rowsOf(env, userId) {
    and a place left free passes to the next account. The count stops one past the last place. */
 async function seatOf(env, u) {
   const own = ownerIds(env), of = BILL.testerSeats;
-  if (own.includes(u.id)) return null;
-  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM (SELECT 1 FROM users WHERE (created_at < ?1 OR (created_at = ?1 AND id <= ?2)) AND id NOT IN (SELECT value FROM json_each(?3)) LIMIT ?4)')
+  if (own.includes(u.id) || isReviewId(u.id)) return null;
+  const { n } = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM users WHERE (created_at < ?1 OR (created_at = ?1 AND id <= ?2)) AND id NOT IN (SELECT value FROM json_each(?3)) AND ${notReviewSql('id')} LIMIT ?4)`)
     .bind(u.created_at, u.id, JSON.stringify(own), of + 1).first();
   return n <= of ? { n, of } : null;
 }
