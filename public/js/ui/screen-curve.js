@@ -59,6 +59,17 @@ function curveTable(now,top){
     rows.map(function(x){const b=top.find(o=>o.s===x.s), d=b?b.w-x.w:0;
       return'<tr><td>'+esc(curveLen(x.s))+'</td><td><b>'+fmtNum(x.w)+'</b></td>'+(kg?'<td>'+(x.wkg==null?'—':fmtNum(x.wkg,{minimumFractionDigits:1,maximumFractionDigits:1}))+'</td>':'')+'<td>'+esc(x.date.slice(0,4)===today().slice(0,4)?calDate(x.date):fmtDate(x.date,{day:'2-digit',month:'2-digit',year:'2-digit'}))+'</td><td>'+esc(d>0?t('curve.gap',{n:fmtNum(d)}):t('curve.isTop'))+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
+/* Which threshold the dashed line is, where it came from, and what the best 20 minutes say of it (Ivan, 24 Dec).
+   A proposal is the zones' own card with its own rule (domain/thresholds.js thrPropose: 42 days, 3 % up, never down);
+   nothing here changes a threshold without a tap. */
+function curveThr(){
+  const T=today(), cur=thrAt('power','bike',T), m=pwrCurve(curveFrom('90'),T).find(x=>x.s===1200), v=m?Math.round(m.w*THR_TEST20):null;
+  if(cur==null&&v==null)return[];
+  const offer=thrOfferCard('bike','power'), n=(ST.thr||{})['no:power:bike'], kept=n&&!n.off&&v<=n.v;
+  const say=[v==null?t('curve.thrNo20'):t('curve.thrFrom',{w:fmtNum(m.w),date:dateY(m.date),v:fmtNum(v)})];
+  if(!offer&&v!=null)say.push(t(cur==null?'curve.thrNone':v<cur*.97?'curve.thrLow':v<cur*1.03?'curve.thrClose':kept?'curve.thrKept':'curve.thrOld'));   // 3 %: the step thrPropose offers from
+  return[uiList([thrRow('power','bike')]),offer||'<div class="card fm-card"><p class="sm muted">'+esc(say.join(' '))+'</p></div>'];
+}
 function viewCurve(){
   const per=curvePer(), T=today(), from=curveFrom(per), top=pwrCurve(CURVE_ALL,T), now=pwrCurve(from,T), rides=pwrRides().filter(a=>a.date>=from&&a.date<=T).length, out=[];
   if(!top.length)out.push('<div class="card fm-card"><b>'+esc(t('curve.emptyT'))+'</b><p class="sm muted">'+esc(t('curve.empty'))+'</p></div>');
@@ -68,6 +79,7 @@ function viewCurve(){
     else{
       out.push('<div class="card fm-card" onpointerdown="curveTouch(event)" onpointermove="curveTouch(event)"><div class="fm-head"><b>'+esc(t('curve.best'))+'</b>'+uiInfo({label:t('curve.infoT'),onclick:'curveInfo()'})+'</div><p class="tiny muted fm-read" role="status" aria-live="polite">'+esc(t('curve.pick'))+'</p>'+
         curveChart(now,top,per)+'<p class="tiny muted">'+esc(t('curve.from',{n:rides}))+'</p></div>');
+      curveThr().forEach(x=>out.push(x));
       const s=curveSays(now,top,pwrRides().length,pwrRides().some(a=>a.date<from));
       if(s.length)out.push('<div class="card fm-card"><b class="sm">'+esc(t('curve.says'))+'</b>'+s.map(x=>'<p class="sm muted">'+esc(x)+'</p>').join('')+'</div>');
       out.push(curveTable(now,top));
