@@ -18,6 +18,8 @@ const linkHas=()=>Object.keys(LINK_DROPS).some(p=>linkActs(p).length>0);
    Not in ST.extGone: connected again, they may come back. How many workouts went. */
 function linkPurge(p){
   const mine=linkActs(p); if(!mine.length)return 0;
+  /* their charts too: a trace is that service's data as much as the record (data/ride-traces.js) */
+  if(typeof traceDrop==='function')mine.forEach(a=>traceDrop(a.via===p?actExts(a):a.srcs.filter(s=>s&&s.via===p).map(s=>s.ext)));
   const whole=mine.filter(a=>a.via===p), ids={}; whole.forEach(a=>{ids[a.id]=1;dropRec('act',a.id)});
   mine.forEach(a=>{if(ids[a.id])return;
     a.srcs.forEach(s=>{if(s&&s.via===p)(s.keys||[]).forEach(k=>{a[k]=null})}); a.srcs=a.srcs.filter(s=>!(s&&s.via===p))});
@@ -77,6 +79,7 @@ async function linksSync(force){
     await linksFetch();
     /* One service that is down does not keep the others waiting. */
     for(const x of linksShown().filter(x=>x.on)){try{n+=await linkBring(x.id)}catch(e){}}
+    if(typeof traceSweep==='function')await traceSweep();
   }finally{LINKBUSY=false}
   return n;
 }

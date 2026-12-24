@@ -16,8 +16,8 @@ async function gunzip(blob){
   return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
 }
 const rideMax=(date,type)=>hrOn(date,actmGroup({type:type})).max;
-/* The bytes or the text of one file -> an entry the importer lists. The
-   trace is dropped at once: hundreds of files must not stand in memory. */
+/* The bytes or the text of one file -> an entry the importer lists. Of the readings only the small
+   trace is kept (at most 15 kB): hundreds of files must not stand in memory. */
 function rideFile(name,o){
   const p=rideParcel([{name:name,o:o}],rideMax);
   return{name:name,text:'',tbl:null,status:'ready',err:null,app:(o&&o.dev)||RIDE_APP,kind:'rides',conf:1,
@@ -40,22 +40,25 @@ function rideFromText(name,text){
 function rideGather(files){
   const mine=files.filter(f=>f.kind==='rides'&&f.parcel), rest=files.filter(f=>mine.indexOf(f)<0);
   if(mine.length<2)return files;
-  const acts=[], no={}, byType={}, apps={};
+  const acts=[], traces={}, no={}, byType={}, apps={};
   mine.forEach(f=>{
     acts.push(...f.parcel.acts); apps[f.app]=1;
+    Object.keys(f.parcel.traces||{}).forEach(k=>{if(!traces[k])traces[k]=f.parcel.traces[k]});
     Object.keys(f.parcel.no).forEach(k=>{no[k]=(no[k]||0)+f.parcel.no[k]});
     Object.keys(f.parcel.n.byType).forEach(k=>{byType[k]=(byType[k]||0)+f.parcel.n.byType[k]});
   });
   const size=a=>Object.keys(a).length+(a.laps||[]).length;
   acts.sort((x,y)=>size(y)-size(x));
   const dates=acts.map(a=>a.date).sort(), one=Object.keys(apps);
-  const p={acts:acts,no:no,from:dates[0]||null,to:dates[dates.length-1]||null,n:{acts:acts.length,files:mine.length,byType:byType,strength:byType.strength||0}};
+  const p={acts:acts,traces:traces,no:no,from:dates[0]||null,to:dates[dates.length-1]||null,n:{acts:acts.length,files:mine.length,byType:byType,strength:byType.strength||0}};
   return rest.concat([Object.assign({},mine[0],{name:t('imp.ridesFiles',{n:mine.length}),app:one.length===1?one[0]:RIDE_APP,parcel:p})]);
 }
 
 function ridePlanFile(f,choices){
-  const g=ridePlan(garminView(),f.parcel,{maybe:choices['rides:maybe'],sport:choices['rides:sport']});
-  return{name:f.name,app:f.app,kind:'rides',acts:g.acts,fill:g.fill,claim:g.claim,own:g.own,maybe:g.maybe,partial:[],n:g.n};
+  const g=ridePlan(garminView(),f.parcel,{maybe:choices['rides:maybe'],sport:choices['rides:sport']}), T=f.parcel.traces||{};
+  /* Workouts that are here already and have no chart on this phone: the file brings it. */
+  g.n.charts=g.claim.acts.concat(g.fill.filter(x=>!Object.keys(x.f).length).map(x=>x.src.ext)).filter(x=>T[x]&&!TRACEHAVE[x]).length;
+  return{traces:T,name:f.name,app:f.app,kind:'rides',acts:g.acts,fill:g.fill,claim:g.claim,own:g.own,maybe:g.maybe,partial:[],n:g.n};
 }
 /* Undone by garminUndo (data/garmin.js), which reads the same three lists:
    acts, claim, filled. */
