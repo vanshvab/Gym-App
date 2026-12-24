@@ -43,7 +43,7 @@ async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++ } cat
   await t('Open Food Facts pictures may be shown (img-src), and no other directive changed', () => {
     const CSP = SECURITY_HEADERS['content-security-policy'];
     const d = Object.fromEntries(CSP.split('; ').map(x => [x.split(' ')[0], x.split(' ').slice(1).join(' ')]));
-    const same = { 'default-src': "'self'", 'script-src': "'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js/", 'style-src': "'self' 'unsafe-inline'",
+    const same = { 'default-src': "'self'", 'script-src': "'self' 'unsafe-inline' 'wasm-unsafe-eval'", 'style-src': "'self' 'unsafe-inline'",
       'font-src': "'self'", 'connect-src': "'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:",
       'worker-src': "'self' blob:", 'media-src': "'self' blob:",
       /* the technique video: YouTube's privacy-enhanced player, framed only after a tap */

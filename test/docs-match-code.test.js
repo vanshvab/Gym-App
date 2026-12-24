@@ -267,8 +267,6 @@ function claims(doc) {
     'api.anthropic.com': 'Anthropic', 'api.resend.com': 'Resend',
     'accounts.google.com': 'Google', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
-    /* visits and load times, added to the page by the hosting itself (Ivan, 23 Dec) */
-    'static.cloudflareinsights.com': 'Cloudflare',
     '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
     /* the technique video, only after a tap on an exercise card (ui/exercise-video.js) */
     'www.youtube-nocookie.com': 'YouTube', 'i.ytimg.com': 'YouTube',
