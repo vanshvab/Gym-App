@@ -107,6 +107,8 @@ strings('nd',{
   soonT:      ['Coming to this screen','Скоро на цьому екрані'],
   soonSport:  ['Records and gear. They arrive as the app learns to compute them from your workouts.',
                'Рекорди й обладнання. Зʼявляться, коли застосунок навчиться рахувати їх із твоїх тренувань.'],
+  soonRec:    ['Records. They arrive as the app learns to compute them from your workouts.',
+               'Рекорди. Зʼявляться, коли застосунок навчиться рахувати їх із твоїх тренувань.'],
   soonStats:  ['Load, fitness, fatigue and form — counted from your workouts, with what each means.',
                'Навантаження, фітнес, втома і форма — порахуємо з твоїх тренувань і пояснимо кожне.'],
   weeks12:    ['Time by week · 12 weeks','Час за тижнями · 12 тижнів'],

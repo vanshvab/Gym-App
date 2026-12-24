@@ -142,6 +142,20 @@ function viewFor(cur,ob){
     if(cur.screen==='zones')return viewZones(cur.params);
     if(cur.screen==='calEdit')return viewCalEdit(cur.params);
     if(cur.screen==='act')return viewAct(cur.params);
+    /* gear, off until GEAR_OPEN (ui/screen-gear.js) */
+    if(GEAR_OPEN){
+      if(cur.screen==='gear')return viewGear();
+      if(cur.screen==='gearItem')return viewGearItem(cur.params);
+      if(cur.screen==='gearEdit')return viewGearEdit(cur.params);
+      if(cur.screen==='gearKit')return viewGearKit(cur.params);
+      if(cur.screen==='gearPart')return viewGearPart(cur.params);
+      if(cur.screen==='gearSwap')return viewGearSwap(cur.params);
+      if(cur.screen==='gearRem')return viewGearRem(cur.params);
+      if(cur.screen==='gearOld')return viewGearOld();
+      if(cur.screen==='gearFile')return viewGearFile();
+      if(cur.screen==='gearOut')return viewGearOut();
+      if(cur.screen==='gearAll')return viewGearAll(cur.params);
+    }
     if(cur.screen==='curve')return viewCurve();
     if(cur.screen==='thrEdit')return viewThrEdit(cur.params);
     if(cur.screen==='thrTest')return viewThrTest(cur.params);
@@ -331,6 +345,7 @@ function render(){
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
+  try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}

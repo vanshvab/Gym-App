@@ -101,6 +101,7 @@ function viewAct(p){
   if(x)out.push(actPlanCard(a,x));
   out.push(rideChart(a,x));
   if(L.load>0&&ACT_BY[L.src])out.push(uiList([uiRow({pic:uiPic('trendUp'),raw:true,cls:'zn-row',label:esc(t('act.load')),sub:esc(t(ACT_BY[L.src])+(L.est?'. '+t(thrRec('hr',sportOfAct(a),a.date)?'act.byEst2':'act.byEst'):'')),value:L.load<.5?t('act.loadLow'):(L.est?'≈ ':'')+fmtNum(Math.round(L.load)),end:uiInfo({label:t('act.loadT'),onclick:'actLoadWhat()'})})]));
+  out.push(gearActRows(a));                            // what it was done on (ui/screen-gear.js)
   out.push(actLaps(a,x),ridePowerZones(a),actZones(a),actBests(a),actAfter(a));
   out.push(rideMissing(a));
   if(a.note)out.push('<div class="card"><p class="sm muted" translate="no">'+esc(a.note)+'</p></div>');
