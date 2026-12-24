@@ -71,7 +71,7 @@ function planDo(what,id){
     if(proDoor())return;
     /* A copy stands beside the original: same folder, not on, no state. */
     const c=planDuplicate(m,t('train.planCopyName',{name:m.name}));
-    if(c)planMove(c,planFolderOf(m));
+    if(c){planMove(c,planFolderOf(m));planTagsCopy(m,c)}
     closeSheet();render();toast(t('train.planDuplicated'));return;
   }
   if(what==='archive'){planArchive(m,true);closeSheet();render();toast(t('train.planArchived'));return}
@@ -171,7 +171,7 @@ function planBackAsk(id,day,week){
    the list as it was left, unfinished. */
 function planReturnRestart(id){
   const m=ST.mesos.find(x=>x.id===id);
-  if(m){planBackDecide(m,'restart');const next=repeatMeso(m);activateMeso(next);planMove(next,planFolderOf(m))}
+  if(m){planBackDecide(m,'restart');const next=repeatMeso(m);activateMeso(next);planMove(next,planFolderOf(m));planTagsCopy(m,next)}
   closeSheet();planGoTrain();
   toast(t('plans.restarted'),{kind:'event'});
 }

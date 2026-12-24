@@ -15,7 +15,7 @@
    The phone and the Worker read a pack through the same shareClean, a list of
    what is allowed: a field it does not know is dropped, not passed on.
 
-     pack    {v:1, folder:null|{name,color,icon}, programs:[program]}
+     pack    {v:1, folder:null|{name,color,icon,pic?}, programs:[program]}
      program {name, note, color, icon, plain, weeks, startRIR, endRIR, orig,
               days:[{name, slots:[slot]}], own:[exercise]}
      slot    {x: exercise id, n: its name, sets, wk?, dlw?, lo, hi, rest?, ss?, tech?, note?}
@@ -74,7 +74,9 @@ function shareClean(raw){
   const programs=shareList(raw.programs,SHARE_MAX.programs).map(shareProgram).filter(Boolean);
   if(!programs.length)return null;
   const f=raw.folder&&typeof raw.folder==='object'?raw.folder:null, fname=f?shareStr(f.name,40):'';
-  return{v:1,folder:fname?{name:fname,color:shareWord(f.color),icon:shareWord(f.icon)}:null,
+  /* a scene's name travels; 'own' is a photo that stays on the sender's phone */
+  const pic=f&&f.pic!=='own'?shareWord(f.pic):'';
+  return{v:1,folder:fname?Object.assign({name:fname,color:shareWord(f.color),icon:shareWord(f.icon)},pic?{pic:pic}:{}):null,
     programs:fname?programs:programs.slice(0,1)};
 }
 /* The card's line: what it is, without opening it. */
