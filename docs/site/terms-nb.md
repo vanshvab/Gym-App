@@ -105,7 +105,7 @@ Writing rules: decimal comma (77,5 kg), a space in thousands (2 586 kcal), a spa
 
 | English | Українська | Norsk | Seen in |
 |---|---|---|---|
-| Add to Home Screen | На початковий екран | Legg til på Hjem-skjermen | support.apple.com/no-no |
+| Add to Home Screen | На Початковий екран | Legg til på Hjem-skjermen | support.apple.com, in Ukrainian and in Norwegian |
 | Install (Chrome) | Установити | Installer | support.google.com, in Ukrainian and in Norwegian |
 | sign in | увійти | logg inn | sportylab.no, snl.no/triatlon |
 | privacy | конфіденційність | personvern | support.apple.com/no-no, support.google.com (no) |
