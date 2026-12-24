@@ -4,6 +4,18 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 24 Dec: gear, without a screen (`domain/gear.js`, `ST.gear`)
+- Things, parts, care, defaults, matching a name in a file, bulk choice, and every distance added up on reading (bike.md 4, 13). Not in
+  `index.html` yet: nothing calls it. The phone look and the way in (Sport, Manage, Gear) have
+  Ivan's yes of 24 Dec; the computer page and the consent text do not yet.
+- Before a screen writes `ST.gear` (tech): `gear:{}` in `blank()`, and `['gear','item','*']`, `['gear','use','*']`, `['gear','def','*']`,
+  `['gear','name','*']` in `SYNC_DECISIONS`; `test/sync-picks.test.js`; the export.
+- Import: two fields the domain reads and nobody writes yet: `gearN`, the name of the bike or shoes in a file, and `down`, metres
+  descended. The climb of a snow day is not shown as its descent.
+- No number is suggested for any reminder: none has a row in `docs/science/sources.md`. The field stays empty.
+- A workout with no time of day counts as the last of its day. One workout has one main thing and, beside it,
+  footwear with its own default (Ivan's answer, 24 Dec); for running and hiking the shoes are the main thing, bindings are a part of the board.
+
 ## 23 Dec: a workout as a file (`domain/workout-file.js`)
 - `wofZwo(w,{name,note})` → `{file,text}` or `{err,steps}`; `wofFit(w,date,{name})` → `{file,bytes}` or `{err,need}`. Pure, no screen yet.
 - The .FIT uses the same steps as the Garmin connection (`gwCardio`, `gwFitSteps`), watts of that day. The .ZWO is % of threshold, bike and power only.
