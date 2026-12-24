@@ -58,10 +58,25 @@ const LOG="NAV=[{screen:'log',params:{}}];render()";
       await a.page.evaluate(PROVEN);await a.screen(LOG,'[data-k="night-on"]');
       ok(await a.value("ST.draft.night.k==='light'&&ST.draft.entries.some(e=>e.tgt.reps===7)"),'lost on reload');
     });
+    /* The workout finished as it stands, on a copy: every set done with its target's reps and no RIR. Then the trend's rows
+       and the next weight are read; the state is put back. */
+    const FINISH=`(function(){const keep=JSON.stringify(ST), d=JSON.parse(JSON.stringify(ST.draft)), ids=[...new Set(d.entries.map(e=>e.exId))];
+      const next=()=>ids.map(id=>(suggestLoad(id,null,1,{lo:5,hi:10})||{}).w), rows=()=>ids.map(id=>liftRowsAll(id).length), w0=next(), n0=rows();
+      d.entries.forEach(e=>{e.sets.forEach(s=>{s.w=e.tgt.w;s.reps=e.tgt.reps;s.rir='';s.done=true})});
+      try{commitSession(d);const S=ST.sessions.find(s=>s.id===d.id), w1=next(), n1=rows();
+        return{lite:S.entries.map(e=>[(exById(e.exId)||{}).t==='compound',!!e.lite]),lower:ids.filter((id,i)=>S.entries.some(e=>e.exId===id&&e.lite)&&w1[i]<w0[i]),
+          trend:ids.filter((id,i)=>S.entries.some(e=>e.exId===id&&e.lite)&&n1[i]>n0[i]),old:ST.sessions.filter(s=>s!==S&&s.entries.some(e=>e.lite)).length}}
+      finally{ST=JSON.parse(keep);syncBaseReset();save()}})()`;
+    await t(lang+': finished, the lifts made lighter carry the mark, are no step down in the trend and lower no weight; older workouts get no mark',async()=>{
+      const r=await a.value(FINISH);
+      ok(r.lite.some(x=>x[0])&&r.lite.every(([c,l])=>c===l),'the mark '+JSON.stringify(r));
+      ok(!r.lower.length&&!r.trend.length&&r.old===0,JSON.stringify(r));
+    });
     await t(lang+': Undo puts the plan back and the offer does not come again',async()=>{
       await a.page.click('[data-k="night-on"] button');await a.page.waitForTimeout(200);
       const u=await a.value("JSON.stringify([ST.draft.night,ST.draft.entries.map(e=>[e.tgt,e.tgtPlan])])");ok(await a.value("ST.draft.night.k==='plan'&&ST.draft.entries.every(e=>!e.tgtPlan&&(e.tgt.reps==null||(e.tgt.reps===8&&e.tgt.rir===2)))"),'plan not restored '+u.slice(0,300));
       ok(!(await a.page.$('[data-k="night-offer"]'))&&!(await a.page.$('[data-k="night-on"]')),'still drawn');
+      const f=await a.value(FINISH);ok(f.lite.every(x=>!x[1]),'marked after Undo '+JSON.stringify(f));
     });
     await t(lang+': no page errors',async()=>{ok(!a.errors.length,a.errors.join(' | '))});
     await a.close();

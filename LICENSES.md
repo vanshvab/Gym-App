@@ -136,6 +136,10 @@ muscles, the violet and the red were then drawn over them by our own scripts. No
 third-party picture was used. Each file says inside (XMP, `DigitalSourceType` = `trainedAlgorithmicMedia`) that it is
 AI-generated.
 
+The public site (`public/uk/`, `public/site/`) shows the same figure, enlarged four times on our own computer with ESRGAN
+through upscaler.js (MIT) and cut by muscle: `public/site/img/{front,back}*.webp`, each with the same AI mark in the file.
+`public/site/img/c-*.webp` are pictures of the app itself. Fonts and recipe photos are the app's own files, listed here.
+
 ## The food goal pictures (`public/img/goal`)
 
 Six pictures of the same two mannequins, `<goal>-m.webp` and `<goal>-f.webp` for bulk, cut and recomposition. Made

@@ -43,13 +43,15 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
   daily:{'2026-12-08':{hrv:54,rhr:52,sleep:{total:420},via:'garmin_personal'},
          '2026-12-07':{hrv:57,sleep:{total:400},note:'slept badly',via:'garmin_starter',gk:['hrv','sleep'],dev:'Forerunner 965'},
          '2026-12-05':{rhr:50,via:'garmin_starter',gk:['rhr']}},
-  activities:[{id:'a1',date:'2026-12-06',t:'09:15',type:'run',dur:30,dist:5,hr:150,source:'garmin',ext:'garmin:9'},
+  activities:[{id:'a1',date:'2026-12-06',t:'09:15',type:'run',dur:30,dist:5,hr:150,gearN:'Secret road bike',source:'garmin',ext:'garmin:9'},
     {id:'a2',date:'2026-12-07',type:'bike',dur:60,dist:20,source:'garmin',via:'garmin_starter',ext:'garmin:10'},
     /* From connected services (docs/legal/connection-terms.md): none may reach Claude, nor the watts one filled in on Anna's own ride. */
     {id:'a3',date:'2026-12-05',type:'bike',dur:70,dist:33,source:'file',via:'wahoo',ext:'file:3'},
     {id:'a4',date:'2026-12-04',type:'bike',dur:70,dist:44,source:'file',via:'polar',ext:'file:4'},
     {id:'a5',date:'2026-12-03',type:'bike',dur:70,dist:55,source:'file',via:'hammerhead',ext:'file:5'},
     {id:'a6',date:'2026-12-02',type:'bike',dur:70,dist:21,kcal:777,source:'file',ext:'file:6',srcs:[{ext:'file:7',app:'Wahoo',via:'wahoo',keys:['kcal']}]}],
+  /* gear (domain/gear.js) and the name a file gave the bike of that ride: neither reaches Claude (Ivan, 24 Dec) */
+  gear:{item:{g1:{id:'g1',k:'thing',kind:'bike',name:'Secret road bike',at:1}},use:{'e:garmin:9':{g:'g1',at:1}},def:{},name:{}},
   gone:{'sess:s0':1,'food:f3':1},extGone:[],friends:[{handle:'secretfriend'}],forms:{x:{text:'private draft'}}};
 
 (async()=>{
@@ -149,6 +151,9 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
   await t('food: 200 g yogurt at 150/100 g plus 100 g rice at 130 is 430 kcal and 22.7 g protein; the deleted cake does not count',async()=>{
     const r=(await call(T.access_token,'get_nutrition',{from:'2026-12-08',to:'2026-12-08'})).structuredContent;
     is(r.days,[{date:'2026-12-08',kcal:430,protein_g:22.7,carbs_g:68,fat_g:10.3,items:2}]); is(r.targets.kcal,2300);
+  });
+  await t('no tool gives out the gear, its distance or the name of a bike',async()=>{
+    for(const n of ['get_overview','get_workouts','get_nutrition','get_body','get_recovery']){const r=JSON.stringify(await call(T.access_token,n,n==='get_overview'?{}:{from:'2026-11-01',to:'2026-12-08'}));ok(!r.includes('isError":true'),n+' failed: '+r.slice(0,200));ok(!/secret road|gear/i.test(r),n+' says it')}
   });
   await t('body, recovery and the overview read the same snapshot; friends and drafts are nowhere',async()=>{
     const b=(await call(T.access_token,'get_body',{from:'2026-11-01',to:'2026-12-08'})).structuredContent;

@@ -16,9 +16,9 @@ function viewHealth(){
   /* the optional blocks go through cardBlock (ui/card-edit.js): hidden ones are not drawn, and «Edit screen» at the
      page's end puts the screen in edit mode (Ivan chose the page's end on 21 Dec; see ui/card-edit.js) */
   const cb=(k,html,o)=>cardBlock(k,html,Object.assign({tab:'health'},o));
-  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(cb('ms',bodyDue(),{dep:1})),
+  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(cb('ms',bodyDue(),{dep:1}),'hdue'),
     cb('rec',recoverySection()),cb('rec',healthFolds(),{dep:1}),
-    bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'})),bs(cb('fat',bodyFat())),bs(cb('fat',bodyRecomp(),{dep:1})),bs(cb('bp',bodyPhotos())),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
+    bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'}),'htape'),bs(cb('fat',bodyFat()),'hfat'),bs(cb('fat',bodyRecomp(),{dep:1})),bs(cb('bp',bodyPhotos()),'hphotos'),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
 }
 
 /* The day strip "Today" (Ivan, 20 Dec, variant C of the second round: «мені подобається варіант C,
@@ -103,13 +103,17 @@ function htOrdered(cells){
   const full=htFull(cells), set=!!htSaved();
   return cells.slice().sort((a,b)=>full.indexOf(a.k)-full.indexOf(b.k)).map(c=>Object.assign(c,{dot:set&&c.due&&!c.done}));
 }
+/* Each tile's picture: a graphite thing with one violet part, the set of «Your gym and your state» and «My limits» on
+   More (Ivan, 24 Dec: «треба замінити іконки на ці 3D… в стилі сайту»). public/img/today/<tile>-<dark|light>.webp, 192 px;
+   the cycle keeps the one it has there; a workout that is running shows the stopwatch. */
+const htPic=c=>'<img src="/img/'+(c.k==='cycle'?'more/cycle':'today/'+(c.pic==='timer'?'timer':c.k))+'-'+bplTheme()+'.webp" alt="" width="48" height="48" draggable="false" decoding="async">';
 function healthToday(){
   const cells=cardTiles(healthCells()), ed=cedOn('health');
   /* The strip has an id: render() keeps the scroll of every element with one across a redraw
      (a sync or a timer redraws this screen nobody tapped for) - without it the strip went back to the first tile. */
   return'<div class="sectitle">'+esc(t('nd.today'))+'</div><div id="hdaystrip" class="hstrip ht-strip"'+(ed?'':' data-hthold="1"')+'>'+cells.map(c=>
     '<button type="button" class="ht-tile'+(c.done?' done':'')+(c.ced==='off'?' ced-toff':'')+'" data-k="'+c.k+'"'+(c.ced?' aria-pressed="'+(c.ced==='off')+'" aria-label="'+uiAttr(c.a11y)+'"':c.dot?' aria-label="'+uiAttr(t('nd.htDueA11y',{lb:c.lb,sub:c.sub}))+'"':'')+' onclick="'+uiAttr(c.onclick)+'">'+
-    '<span class="ht-top"><span class="ht-ic" aria-hidden="true">'+icon(c.pic,22)+'</span>'+
+    '<span class="ht-top"><span class="ht-ic" aria-hidden="true">'+htPic(c)+'</span>'+
     (c.ced?'<span class="ced-badge" aria-hidden="true">'+icon(c.ced==='on'?'eye':'eyeOff',16)+'</span>':c.done?'<span class="ht-ok" aria-hidden="true">'+icon('check',14,0,true)+'</span>':c.dot?'<span class="ht-dot" aria-hidden="true"></span>':'')+'</span>'+
     '<span class="ht-tx"><span class="ht-lb">'+esc(c.lb)+'</span><span class="ht-sub">'+esc(c.sub)+'</span></span></button>').join('')+'</div>';
 }
@@ -219,7 +223,7 @@ function healthFolds(){
   if(!recoveryRead())return'';
   const P=recoveryPeriod(RECP.mode,RECP.off); if(!P)return'';
   const F=recoveryPatterns(RECP.mode,RECP.off), W=recoveryFocus(P.to);
-  const nm=W[0]?recN(W[0].k).toLowerCase():'';
+  const n0=W[0]?recN(W[0].k):'', nm=n0===n0.toUpperCase()?n0:n0.toLowerCase();   // an abbreviation stays one: HRV (Ivan, 24 Dec)
   return'<div class="hfold">'+uiList([
     uiRow({pic:uiPic('prog'),raw:true,label:esc(t('nd.patterns')),sub:esc(F.length?t('nd.findings',{n:F.length}):t('nd.noFindings')),onclick:"go('recPat')",chev:true}),
     uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.improve')),sub:esc(W[0]?(W[0].score>=2?t('nd.weakest',{name:nm}):t('nd.startWith',{name:nm})):t('nd.noFindings')),onclick:"go('recHow')",chev:true})])+'</div>';

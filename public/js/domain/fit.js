@@ -54,6 +54,8 @@ function fitField(v,o,size,btRaw,little){
   const a=[]; for(let i=0;i<n;i++)a.push(one(i)); return a;
 }
 
+/* A name in the file, up to its closing zero byte. Asked for with {field: 's'}. */
+const fitText=u8=>{const z=u8.indexOf(0);return new TextDecoder().decode(z<0?u8:u8.subarray(0,z))};
 /* Walk a FIT file's messages in order: want = {message: {field: 1}}, each(g, m)
    gets the message number and the asked fields; it returns true to stop.
    m[253] is the message's own time (FIT seconds), also where the record
@@ -86,7 +88,7 @@ function fitWalk(u8,want,each){
       }else def=defs[h&0x0f];
       if(!def||p+def.len>end)return{cut:true};         // data before its definition, or cut short
       const w=want[def.g], m={}; let q=p;
-      def.fields.forEach(f=>{if(f[0]===253||(w&&w[f[0]]))m[f[0]]=fitField(v,q,f[1],f[2],def.little);q+=f[1]});
+      def.fields.forEach(f=>{if(f[0]===253||(w&&w[f[0]]))m[f[0]]=w&&w[f[0]]==='s'?fitText(u8.subarray(q,q+f[1])):fitField(v,q,f[1],f[2],def.little);q+=f[1]});
       p+=def.len;
       if(off>=0&&ts!=null){ts+=(off-(ts&31))&31;m[253]=ts}
       else if(m[253]!=null)ts=m[253];

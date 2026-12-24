@@ -6,7 +6,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts;
-const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
+const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','core/gear-keep.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/act-merge.js','domain/gear.js','data/sync.js'];
 let NOW=new Date(2026,4,1,12,0,0).getTime();
 class FakeDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW)}static now(){return NOW}}
@@ -187,14 +187,44 @@ t('new shoes made the default in the evening: today\'s ride with no time of day 
   fresh('2025-01-01');const b=bike(), o=A.gearAdd({kind:'bikeshoes',name:'Старі'}), n=A.gearAdd({kind:'bikeshoes',name:'Нові'});A.gearDefaultSet('bike',b);A.gearDefaultSet('bike',o);
   const f=by('bike','2025-01-02')[0];go(f.date,'20:00');const a=ride(Object.assign({},f,{t:''}));is(A.gearRide(a).foot,o);
   A.gearDefaultSet('bike',n);const r=A.gearRide(a);is([r.foot,r.footHow,r.g,r.how],[o,'hand',b,'def'])});
+t('the list keeps its order: time to check, then what new workouts take, then the last used, and the same however the state is stored',()=>{
+  fresh('2025-01-01');const add=(k,n)=>A.gearAdd({kind:k,name:n}), old=add('bike','Б старий'), used=add('bike','А новіший'), never=add('bike','В'), def=add('bike','Я основний'), shoes=add('runshoes','Кросівки');A.gearDefaultSet('bike',def);
+  const R=by('bike').slice(0,2);A.gearAssign(keys(R.slice(0,1)),old);A.gearAssign(keys(R.slice(1,2)),used);ok(R[0].date+R[0].t<R[1].date+R[1].t,'the file is not in order');
+  A.gearAddCare(shoes,{kind:'check',every:{m:'km',v:1}});
+  const seen=()=>A.gearThings().map(x=>x.id);is(seen(),[def,used,old,never,shoes],'nothing is due yet');
+  ride(by('run').slice(0,1));A.gearAssign(keys(by('run').slice(0,1)),shoes);const want=[shoes,def,used,old,never];is(seen(),want);
+  const m=A.ST.gear.item, o={};Object.keys(m).sort((a,b)=>m[a].name<m[b].name?1:-1).forEach(k=>{o[k]=m[k]});A.ST.gear.item=o;A.save();is(seen(),want,'the order came from how it is stored')});
+t('care: time to check first, then the one done last',()=>{
+  fresh('2025-01-01');const b=bike({base:{km:1200}}), c=(k,v)=>A.gearAddCare(b,{kind:k,every:{m:'km',v:v}}), lube=c('lube',9000), serv=c('service',9000), chk=c('check',500);
+  A.gearCareDone(lube,'2024-10-01');A.gearCareDone(serv,'2024-12-01');is(A.gearCare(b).map(x=>x.id),[chk,serv,lube])});
+t('a distance the person corrects on a workout moves the bike and its parts at once; the workout stays on them',()=>{
+  fresh('2025-01-01');const b=bike(), a=ride(by('bike','2025-01-02')[0]);go('2026-05-01');A.gearAssign(['e:'+a.ext],b);near(A.gearUsed(b).km,a.dist);
+  a.dist=a.dist+12.5;A.save();near(A.gearUsed(b).km,by('bike','2025-01-02')[0].dist+12.5);is(A.gearUsed(b).n,1)});
+t('a bike picked by hand on today\'s ride does not let new shoes slip under it: the ride keeps the pair it was ridden in',()=>{
+  fresh('2025-01-01');const b=bike(), c=bike({name:'Другий'}), o=A.gearAdd({kind:'bikeshoes',name:'Старі'}), n=A.gearAdd({kind:'bikeshoes',name:'Нові'});A.gearDefaultSet('bike',b);A.gearDefaultSet('bike',o);
+  const f=by('bike','2025-01-02')[0];go(f.date,'20:00');const a=ride(Object.assign({},f,{t:''}));A.gearAssign(['e:'+a.ext],c);is([A.gearRide(a).how,A.gearRide(a).foot],['hand',o]);
+  A.gearDefaultSet('bike',n);is([A.gearRide(a).g,A.gearRide(a).foot],[c,o])});
 t('shoes chosen by hand, changed and undone: the pair chosen first is back, not the bike and not nothing',()=>{
   fresh();const b=bike(), x=A.gearAdd({kind:'bikeshoes',name:'Літні'}), y=A.gearAdd({kind:'bikeshoes',name:'Зимові'}), R=by('bike').slice(0,1);
   A.gearAssign(keys(R),x);const was=A.gearAssign(keys(R),y);is(A.gearUsed(y).n,1);A.gearAssignBack(was);
   is([A.gearUsed(x).n,A.gearUsed(y).n,A.gearUsed(b).n],[1,0,0])});
-t('a service leaves with all it brought: no id of its workouts stays in the gear, and what each thing loses is said before',()=>{
-  fresh();const b=bike();go('2026-05-01','12:01');const f=A.gearAdd({kind:'bikeshoes',name:'Літні'}), R=by('bike').slice(0,10), out=R.slice(0,4);A.gearAssign(keys(R),b);A.gearAssign(keys(R),f);
-  const acts=A.ST.activities.filter(a=>out.some(x=>x.ext===a.ext)), L=A.gearLoses(acts);is(L.map(x=>[x.id,x.n]),[[b,4],[f,4]]);near(L[0].km,km(out));
-  A.ST.activities=A.ST.activities.filter(a=>acts.indexOf(a)<0);is(A.gearForget(out.map(a=>a.ext)),8);const s=JSON.stringify(A.ST.gear);ok(!out.some(a=>s.includes('e:'+a.ext+'"')),'an id is still there');is(A.gearUsed(b).n,6)});
+t('a service leaves with all it brought: what each thing loses is said before, and only that',()=>{
+  fresh();const b=bike();go('2026-05-01','12:01');const f=A.gearAdd({kind:'bikeshoes',name:'Літні'}), idle=bike({name:'Другий'}), R=by('bike').slice(0,10);
+  const live=x=>A.ST.activities.find(a=>a.ext===x.ext), whole=R.slice(0,3), part=R[3], pulse=R[4], time=R[5];
+  whole.forEach(x=>{live(x).via='wahoo'});live(part).srcs=[{ext:'file:900',via:'wahoo',keys:['dist']}];live(pulse).srcs=[{ext:'file:901',via:'wahoo',keys:['hr']}];live(time).srcs=[{ext:'file:902',via:'wahoo',keys:['dur']}];A.save();
+  A.gearAssign(keys(R),b);A.gearAssign(keys(R),f);
+  const L=A.gearLoses('wahoo'), mins=whole.reduce((n,x)=>n+x.dur,0);is(L.map(x=>[x.id,x.n]).sort(),[[b,3],[f,3]].sort());ok(!L.some(x=>x.id===idle));
+  near(L[0].km,km(whole.concat([part])));near(L[0].h,(mins+time.dur)/60);is(A.gearLoses('polar'),[])});
+t('the choice made on a workout a service brought carries our id of it and goes with its tombstone; one on another workout stays',()=>{
+  fresh();const b=bike();go('2026-05-01','12:01');const [w,g]=by('bike'), live=x=>A.ST.activities.find(a=>a.ext===x.ext);live(w).via='wahoo';A.save();
+  A.gearAssign(keys([w,g]),b);const use=A.ST.gear.use;is([use['e:'+w.ext].act,'act' in use['e:'+g.ext]],[live(w).id,false]);
+  is(A.gearSweep(A.ST),0,'the workout is still here');A.ST.gone={['act:'+live(w).id]:1,['act:'+live(g).id]:1};
+  const dec={['gear.use.e:'+w.ext]:Object.assign({},use['e:'+w.ext]),['gear.use.e:'+g.ext]:Object.assign({},use['e:'+g.ext]),'food.phase':{at:1}};
+  is(A.gearSweep(A.ST,dec),1);is(Object.keys(A.ST.gear.use),['e:'+g.ext]);is(Object.keys(dec),['gear.use.e:'+g.ext,'food.phase'])});
+t('a ride typed by hand that a service added to: the bike chosen on it is not kept under the service\'s id, and stays when the service goes',()=>{
+  fresh();const b=bike(), a={id:'hand1',date:'2026-04-20',t:'10:00',type:'bike',dur:60,dist:25,source:'manual',srcs:[{ext:'file:777',via:'wahoo',keys:['hr']}]};
+  A.ST.activities.push(a);A.save();A.gearAssign(['e:file:777'],b);is(Object.keys(A.ST.gear.use),['i:hand1']);
+  a.srcs=[];A.save();is(A.gearUsed(b).km,25)});
 t('the default bike deleted: the next ride has no bike and nobody\'s name on it',()=>{
   fresh('2025-01-01');const b=bike();A.gearDefaultSet('bike',b);A.gearOff(b);const a=ride(by('bike','2025-01-02')[0]);go('2026-05-01');is([A.gearRide(a).g,A.gearRide(a).how],['',''])});
 t('deleted on one phone stays deleted after the merge',()=>{

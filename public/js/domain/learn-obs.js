@@ -352,10 +352,10 @@ function lrnRecoveryPairs(k){
   for(let i=1;i<ss.length;i++){
     const s2=ss[i], prev=ss[i-1], gapH=(lrnTime(s2)-lrnTime(prev))/3600000, ex=[];
     s2.entries.forEach(en=>{
-      if(!lrnHits(en,k)||!workSets(en).length)return;
+      if(!lrnHits(en,k)||en.lite||!workSets(en).length)return;   // lighter on the app's advice: not a drop
       for(let j=i-1;j>=0;j--){
         const b=ss[j]; if((lrnTime(s2)-lrnTime(b))/86400000>LRN.recBase)break;
-        const be=b.entries.find(x=>x.exId===en.exId&&!x.rec&&workSets(x).length); if(!be)continue;
+        const be=b.entries.find(x=>x.exId===en.exId&&!x.rec&&!x.lite&&workSets(x).length); if(!be)continue;
         const t0=topSet(be,b.date), t1=topSet(en,s2.date);
         if(t0&&t1&&t0.e1rm>0&&t1.e1rm>0)ex.push({exId:en.exId,e0:t0.e1rm,e1:t1.e1rm,drop:t1.e1rm<t0.e1rm*(1-LRN.recDrop)});
         break;

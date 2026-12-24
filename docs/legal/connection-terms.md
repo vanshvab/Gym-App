@@ -5,7 +5,7 @@ claim names the clause it comes from. The code side is `worker/links.js` and `do
 
 **Which texts were opened.** Polar, Hammerhead, Wahoo and Intervals.icu: the whole agreement was read. Not opened:
 
-- Polar's Brand Guidelines. The agreement points to them, but the address tried, `polar.com/en/legal/polar-brand-guidelines`, answers "page not found".
+- Polar's Brand Guidelines. The link the agreement gives, on `polar.design`, answers "not found", and so does `polar.com/en/legal/polar-brand-guidelines`. Asked for in the letter (`docs/partner-applications.md`).
 - Hammerhead's developer page (`shop.sram.com/pages/hammerhead-developer-platform`) and its help article on developer
   accounts refuse automated reading. The agreement itself did open.
 - Hammerhead's and Wahoo's guidelines for their marks (Wahoo calls it the Media Kit).
@@ -26,6 +26,8 @@ claim names the clause it comes from. The code side is `worker/links.js` and `do
 
 ## Clauses that could stop us
 
+**Polar and Hammerhead are put off** (Ivan, 24 December), because of the first two clauses here. No keys, no letters, no rows in the app; the code stays.
+
 - **Polar 2.2:** the API may not be used "in creating a service similar to or competing with Polar Ecosystem". The app's
   main purpose must be to extend and improve the Polar user's experience. Our training log could be read either way: ask Polar.
 - **Hammerhead 3(f):** the API may not be combined with software or services SRAM has not authorised. **3(h):** it may
@@ -36,6 +38,30 @@ claim names the clause it comes from. The code side is `worker/links.js` and `do
   information"; another encourages caching. Asked in the same letter. Until they answer we store no location at all.
 - **Wahoo, coaches:** showing an athlete's rides to a coach may count as disclosure. Asked in the same letter; until
   then coach accounts must leave these workouts out.
+- **Suunto 11, subcontractors:** only with Suunto's written consent. Cloudflare is one, so nobody is connected before that consent.
+- **COROS:** all data gone within 24 hours of disconnecting. Our 7 days for access ended on the service's side stay for Wahoo only; COROS gets its own term on the server (decided 24 December).
+
+Suunto's and COROS's agreements were read on Ivan's side; these two lines are from the notes of 24 December, the rest of what they ask is in
+`docs/partner-applications.md`.
+
+## A training plan counted from a service's data, after the person disconnects
+
+Read on 24 December 2026. The question: the plan of «Preparation» starts from numbers such as the usual week and the longest workout. The person
+disconnects a service, and its data goes. May the plan already made from those numbers stay as it is?
+
+| Service | Answer in the text | What it says | Text read |
+|---|---|---|---|
+| Strava (not connected, not planned as a source) | **Forbidden** | When the person revokes access: delete all Strava Data and all personal data derived from it, within 30 days at most (7.4). An exception exists where law or an agreement with the person requires keeping it longer | [API Policy](https://www.strava.com/legal/api_policy), in force from 1 June 2026 |
+| Garmin | **Not stated**, close to forbidden | "Personal Data" includes "information derived from these or other data" (definitions). It is kept while the person has an account or until they use their right to delete, whichever is first (annex to the transfer clauses, "Period for which data will be retained"). Disconnecting is not named | [Agreement](https://developerportal.garmin.com/sites/default/files/Garmin%20Connect%20Developer%20Program%20Agreement.pdf), the public copy of October 2023; the definition is the same in the [copy of March 2026](https://www8.garmin.com/en-US/GARMINCONNECTDEVELOPERPROGRAMAGREEMENT/GARMINCONNECTDEVELOPERPROGRAMAGREEMENT_EN.pdf), which names Garmin China. The text shown in the portal decides |
+| Wahoo | **Not stated** | On revoking access all "Personal Data pertaining to that user" goes, unless law or an agreement with the user says to keep it; on request or on leaving, "all Data about an end user". Derived data is not named; "Data" also covers what the app itself collects | [API Agreement](https://eu.wahoofitness.com/wahoo-api-agreement), undated |
+| Suunto | **Not seen** | The agreement is given only to applicants. Our notes: delete on request and soon after disconnecting (5d, 5j). They say nothing about derived data | Notes of 24 December |
+| COROS | **Not seen** | The API terms are given only to applicants; the help pages refuse automated reading. Our notes: all data within 24 hours of disconnecting. Nothing about derived data | Notes of 24 December |
+| Polar (Later) | **Not stated** | When the person leaves: end the access and delete the tokens (3.3). Data goes when the agreement itself ends (8.4). Derived data is named once: Polar must be credited wherever it is shown (3.1.5) | [API agreement](https://www.polar.com/en/legal/polar-api-agreement), 22 August 2025 |
+| Intervals.icu | **Allowed** | Disconnecting alone does not require deleting data (5.4, 6.4), nor "derived outputs already lawfully obtained" when access ends (16.2). Two limits: the person's own request, and data that came from another service under its own rules (2.6, 7). We read no workouts there | [API Terms](https://www.intervals.icu/api-terms/), in force from 31 December 2026 |
+
+**Proposed, waits for Ivan's answer.** One rule for every service, unless its text or a written answer allows more: the plan does not stay as it was. It is counted again
+without that service's numbers, or stops until the person gives their own. The details are in `docs/team/specs/preparation-model.md`.
+A request to delete the data or the account deletes the plan as well, whatever the service.
 
 ## What the app does
 
@@ -65,6 +91,7 @@ The clock starts when we find out, not when the cause is clear. Send what is kno
    - Garmin: the contact in the approval letter (`docs/garmin-application.md`).
    - Wahoo: wahooapi@wahoofitness.com.
    - Intervals.icu: the address in clause 8.3 of their terms; the page hides it from automated reading, so copy it by hand.
+   - COROS, once connected: within 24 hours, at the address in its agreement.
    - Polar and Hammerhead name no term. We tell them in the same 24 hours anyway.
 2. **Within 72 hours:** the data protection authority, where the GDPR asks for it (`docs/legal-questions.md`, question 23).
 3. **The people affected**, without undue delay, where the risk to them is high.
@@ -76,9 +103,11 @@ Then change the keys of the service (`docs/links.md`) and `LINKS_TOKEN_KEY`; the
 
 Its keys stay unset until every line is done.
 
-- **Polar:** an answer on 2.2; the Brand Guidelines found and followed; "Polar" named wherever its data is shown, charts and totals included.
-- **Hammerhead:** an answer on 3(f); the guidelines for their marks.
+- **Polar** (Later): an answer on 2.2; the Brand Guidelines found and followed; "Polar" named wherever its data is shown, charts and totals included.
+- **Hammerhead** (Later): an answer on 3(f); the guidelines for their marks.
 - **Wahoo:** answers to the three questions of 24 December; their logo and link as the Media Kit asks; a link to the
   person's Wahoo account; a line in our terms that disclaims warranties on behalf of outside services.
 - **Intervals.icu:** the application looks approved (24 December). Read the terms again on 31 December, when they come into force.
+- **Suunto** (applied 24 December): its approval; written consent to Cloudflare (11); the "Suunto compatible" logo and a link to suunto.com on the connection screen; explicit consent; only the data a screen uses.
+- **COROS:** deletion on the server within 24 hours; the watch's model beside the source; its permission before a coach sees anything.
 - **All:** a parent's permission for the young (done by the cloud session).

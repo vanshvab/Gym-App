@@ -138,6 +138,14 @@ const SCREENS=[
 const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=Object.assign({id:id,at:1,off:false,date:addDays(T,n),t:null,sport:'bike',sub:'',src:'free',kind:'easy',dur:60,dist:null,zone:null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null},x)},"+
   "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
 const BUILD_SEED="ST.cal={};NAV=[{screen:'calEdit',params:{sport:'bike'}}];render();";
+/* Gear (ui/screen-gear.js), switched on here and off again by GEAR_END: the owner's real rides, runs, hikes and snow days, moved to
+   the last weeks; the question about the account answered (its sheet would open over the page and shrink it); two bikes with parts, one due, shoes, a board, cycling shoes, one retired, and names in files. */
+const GEAR_ACTS=JSON.stringify([].concat(...['bike','hike','run','snowboard'].map(k=>JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts.filter(a=>a.type===k).slice(-6))));
+const GEAR_SEED="GEAR_OPEN=true;if(ST.cloud&&ST.cloud.consent)ST.cloud.consent.gear={granted:false,at:1,v:'1'};if(!ST.gear||!ST.gear.item){ST.gear={};ST.activities=ST.activities.concat("+GEAR_ACTS+".map(function(a,i){return Object.assign(a,{id:'gr'+i,ext:'gr'+i,date:addDays(today(),-1-i),gearN:i!==4?'':LANGUAGE()==='en'?'Winter bike':'Зимовий велосипед'})}));"+
+  "(function(){const N=function(en,uk){return LANGUAGE()==='en'?en:uk},w=addDays(today(),-20)+'T00:00',b=gearAdd({kind:'bike',name:N('Black road bike','Чорний шосейний'),base:{km:1200},from:'2025-03-12'});gearAdd({kind:'bike',name:N('Gravel bike','Гравійний')});const f=gearAdd({kind:'bikeshoes',name:N('Summer cycling shoes','Літні велотуфлі')}),r=gearAdd({kind:'runshoes',name:N('Grey running shoes','Сірі бігові')}),s=gearAdd({kind:'snowboard',name:N('Piste board','Дошка для схилу')});gearRetire(gearAdd({kind:'runshoes',name:N('Old blue ones','Старі сині')}));"+
+  "[['bike',b],['bike',f],['snowboard',s]].forEach(function(x){gearDefaultSet(x[0],x[1],w)});const c=gearAddSet(b,['chain','pads','tyre'],true);gearAddCare(c[1],{kind:'check',every:{m:'km',v:900}});const n=gearReplace(c[0],{when:addDays(today(),-5)});gearAddCare(n,{kind:'check',every:{m:'km',v:2000}});"+
+  "gearCareDone(gearAddCare(b,{kind:'lube',every:{m:'km',v:300}}),addDays(today(),-4));gearAddCare(r,{kind:'check',every:{m:'km',v:700}});gearAddCare(s,{kind:'edge',every:{m:'days',v:3}})})()}";
+const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(function(a){return!/^gr\\d/.test(a.id)});";
 const SHEETS=[
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
@@ -193,7 +201,13 @@ const SHEETS=[
   ['food analytics', 'anHow', "'exp'"],
   /* the caffeine card's gear: show or hide it, and where bedtime comes from (Ivan, 20 Dec) */
   ['caffeine card',  'cafGear'],
-  ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"]
+  ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"],
+  /* last: they leave the gear switched on */
+  ['gear: a part', GEAR_SEED+';gearPartSheet', "gearParts(gearThings().find(function(x){return x.base.km>0}).id).now[0].id"],
+  ['gear: move a part', GEAR_SEED+';gearMoveSheet', "gearParts(gearThings().find(function(x){return x.base.km>0}).id).now[0].id"],
+  ['gear: which thing takes past workouts', GEAR_SEED+";NAV=[{screen:'gearOld',params:{}}];render();gearOldTo"],
+  ['gear: what a name in a file is', GEAR_SEED+';gearFileSheet', '0'],
+  ['gear: what a workout was done on', GEAR_SEED+';gearPick', "ST.activities.find(function(a){return a.type==='bike'&&/^gr/.test(a.id)}).id,''"],
 ];
 
 /* Screens only the two LANGUAGE sweeps draw (test/ui-en.test.js and
@@ -282,9 +296,11 @@ const UK_ALLOWED=new Set([
   'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
   'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
+  'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
+  'TrainingPeaks','ZWO','ERG','MRC',   // a file from another app: whose it is and the formats of a planned workout
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
   'JM','TRX','EZ-','EZ',
@@ -336,6 +352,8 @@ const CED_OFF="ST.settings.cards={};ST.settings.cafCard=true;"+ndMode('cards.edi
 /* Ivan's real snow days (the de-identified Garmin export, test/fixtures/real), as a JS literal for the page. */
 const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski'));
+const grAt=(scr,par)=>nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}},{screen:'"+scr+"',params:"+(par||'{}')+"}]");
+const grId=k=>"{id:gearThings().find(function(x){return x.kind==='"+k+"'}).id}";
 const ND_SCREENS=[
   ['nd-health',        nd("NAV=[];TAB='health'")],
   ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
@@ -359,7 +377,8 @@ const ND_SCREENS=[
   ['nd-recipes-reset', nd("viewSet('rcp.fav',0);NAV=[];TAB='food'")],
   ['nd-stats-all',     nd(ndMode('stats.scope','all')+"NAV=[];TAB='prog'")],
   ['nd-stats-gym',     nd(ndMode('stats.scope','gym')+"NAV=[];TAB='prog'")],
-  ['nd-stats-bike',    nd(ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],
+  /* without the thirty rides nd-form lays down for itself: whether it was drawn before this one depends on where the parts of the lint are cut */
+  ['nd-stats-bike',    nd("ST.activities=(ST.activities||[]).filter(a=>!/^fmx/.test(a.id));"+ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],
   ['nd-stats-swim',    nd(ndMode('stats.scope','swim')+"NAV=[];TAB='prog'")],
   ['nd-stats-other',   nd(ndMode('stats.scope','other')+"NAV=[];TAB='prog'")],
   ['nd-more',          nd("NAV=[];TAB='me'")],
@@ -374,6 +393,10 @@ const ND_SCREENS=[
   ['nd-cal-gymday',    nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calItem',params:(x=>({m:safeId(x.meso.id),w:x.meso.w,d:x.meso.d}))(calGymAhead(addDays(today(),60))[0])}]")],
   ['nd-cal-add',       nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'bike'}}]")],
   ['nd-cal-add-gym',   nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'gym'}}]")],
+  /* from Sport › Run and Bike: only the ready ones, only one's own */
+  ['nd-cal-ready',     nd("ST.cal={};NAV=[{screen:'calAdd',params:{sport:'run',only:'ready'}}]")],
+  ['nd-cal-mine',      nd("ST.cal={};window.__stw0=ST.stw;ST.stw=[Object.assign(stwFromTpl('vo2','bike'),{id:'mine1',name:LANGUAGE()==='en'?'Tuesday hills':'Горби у вівторок',at:1,off:false})];NAV=[{screen:'calAdd',params:{sport:'bike',only:'mine'}}]")],
+  ['nd-cal-mine-none', nd("ST.stw=window.__stw0||[];NAV=[{screen:'calAdd',params:{sport:'swim',only:'mine'}}]")],
   ['nd-cal-edit',      nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}]")],
   ['nd-cal-edit-plan', nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}},{screen:'calEdit',params:{cal:'c1'}}]")],
   ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.view','w')+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
@@ -385,6 +408,25 @@ const ND_SCREENS=[
   /* one workout (ui/screen-act.js): a ride with everything a file and a watch give, a swim, one no longer there */
   ['nd-act',           nd(CAL_SEED+"ST.activities=ST.activities.filter(a=>a.id!=='acx').concat({id:'acx',type:'bike',date:today(),t:'06:20',dur:70,pw:191,np:211,hr:144,hrMax:171,cad:89,dist:36.6,elev:256,kcal:700,load:120,source:'garmin',dev:'Edge 540',zones:[600,1500,1200,600,100],best:{5:700,60:420,300:300,1200:250},laps:[{s:900,pw:149,hr:122},{s:1200,pw:244,hr:161},{s:600,pw:127,hr:128},{s:1500,pw:131,hr:122}],note:'Wet road'});NAV=[{screen:'act',params:{id:'acx'}}]")],
   ['nd-act-swim',      nd("ST.activities=ST.activities.filter(a=>a.id!=='acs').concat({id:'acs',type:'swim',date:addDays(today(),-1),dur:58.1,hr:103,hrMax:133,dist:1.7,kcal:138,swolf:44,pool:25,source:'garmin'});NAV=[{screen:'act',params:{id:'acs'}}]")],
+  ['nd-gear',          nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}}]")],
+  ['nd-gear-in',       nd(GEAR_SEED+";"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  ['nd-gear-bike',     grAt('gearItem',"{id:gearThings().find(function(x){return x.base.km>0}).id}")],
+  ['nd-gear-shoes',    grAt('gearItem',grId('runshoes'))],
+  ['nd-gear-board',    grAt('gearItem',grId('snowboard'))],
+  ['nd-gear-new',      grAt('gearEdit')],
+  ['nd-gear-set',      grAt('gearEdit',grId('bike'))],
+  ['nd-gear-kit',      grAt('gearKit',grId('bike'))],
+  ['nd-gear-part',     grAt('gearPart',"{g:gearThings().find(function(x){return x.base.km>0}).id}")],
+  ['nd-gear-part-set', grAt('gearPart',"{id:gearParts(gearThings().find(function(x){return x.base.km>0}).id).now[0].id}")],
+  ['nd-gear-swap',     grAt('gearSwap',"{id:gearParts(gearThings().find(function(x){return x.base.km>0}).id).now[0].id}")],
+  ['nd-gear-rem',      grAt('gearRem',"{of:gearThings().find(function(x){return x.base.km>0}).id}")],
+  ['nd-gear-rem-set',  grAt('gearRem',"{id:gearCare(gearThings().find(function(x){return x.base.km>0}).id)[0].id}")],
+  ['nd-gear-old',      grAt('gearOld',"{g:gearThings().find(function(x){return x.kind==='runshoes'}).id,on:gearRides().filter(function(r){return r.type==='run'}).slice(0,2).map(function(r){return r.key})}")],
+  ['nd-gear-file',     grAt('gearFile')],
+  ['nd-gear-out',      grAt('gearOut')],
+  ['nd-gear-all',      grAt('gearAll',grId('bike'))],
+  ['nd-gear-none',     nd(GEAR_SEED+";ST.gear={off:1};NAV=[{screen:'gear',params:{}}]")],
+  ['nd-gear-off',      nd(GEAR_END+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
   ['nd-links',         nd("LINKSTAT={links:[{id:'wahoo',name:'Wahoo',ready:true,on:true},{id:'polar',name:'Polar',ready:true},{id:'hammerhead',name:'Hammerhead',ready:true,lost:true}]};GSTAT=GSTAT||{available:true};CSTAT=CSTAT||{grants:[]};NAV=[{screen:'connect',params:{}}]")],
   ['nd-link',          nd("LINKSTAT={links:[{id:'wahoo',name:'Wahoo',ready:true,on:true},{id:'polar',name:'Polar',ready:true},{id:'hammerhead',name:'Hammerhead',ready:true,lost:true}]};GSTAT=GSTAT||{available:true};CSTAT=CSTAT||{grants:[]};NAV=[{screen:'connect',params:{}},{screen:'link',params:{p:'polar'}}]")],
   ['nd-link-on',       nd("LINKSTAT={links:[{id:'wahoo',name:'Wahoo',ready:true,on:true},{id:'polar',name:'Polar',ready:true},{id:'hammerhead',name:'Hammerhead',ready:true,lost:true}]};GSTAT=GSTAT||{available:true};CSTAT=CSTAT||{grants:[]};LINKHOLD.wahoo=[{id:'1',f:null}];NAV=[{screen:'connect',params:{}},{screen:'link',params:{p:'wahoo'}}]")],
@@ -400,6 +442,16 @@ const ND_SCREENS=[
   ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
+  /* For trainers and partners (ui/screen-forwork.js): who you are, each page, the application empty and filled in */
+  ['forwork',          nd("TAB='me';NAV=[{screen:'forwork',params:{}}]")],
+  ['forwork-coach',   nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'coach'}}]")],
+  ['forwork-food',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'food'}}]")],
+  ['forwork-gym',     nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'gym'}}]")],
+  ['forwork-shop',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'shop'}}]")],
+  ['forwork-club',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'club'}}]")],
+  ['forwork-blog',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'blog'}}]")],
+  ['forwork-ask',      nd("FWNOW=null;TAB='me';NAV=[{screen:'forworkAsk',params:{k:'coach'}}]")],
+  ['forwork-letter',   nd("FWNOW={who:(CL().user||{}).handle||'',k:'gym',name:'24/7',page:'localhost/2027',about:'5 × 5, 10 × 10, 2019 – 2027',adult:true};TAB='me';NAV=[{screen:'forworkAsk',params:{k:'gym'}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)

@@ -397,7 +397,7 @@ export async function bodyAiRoute(env, me, body, dep) {
   const est = plan.reduce((s, p) => s + dep.aiCost(p.model, inTok, BODYAI.maxTokens), 0);
   const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est, strong);
   if (seat.no === 'plan') return dep.json({ off: true, reason: 'plan' });      // Pro (worker/billing.js)
-  if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry }, 429);
+  if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry, left: seat.left }, 429);
 
   let tin = 0, tout = 0, usd = 0, last = model, why = null, answered = false, billed = false, soft = null, out = null, keyFault = false;
   const t0 = Date.now();

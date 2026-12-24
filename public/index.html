@@ -207,7 +207,6 @@
   :root[data-pal="classic"]:not([data-theme="dark"]){--wdf:#2a82e6; --rest-fg:#9A5200}
 }
 :root[data-pal="classic"][data-theme="light"]{--wdf:#2a82e6; --rest-fg:#9A5200}
-:root[data-pal="classic"] .ht-tile .ht-ic{color:var(--fg-2)}
 :root[data-area="health"]{--acc:var(--acc-health)}
 :root[data-area="train"]{--acc:var(--acc-train)}
 :root[data-area="food"]{--acc:var(--acc-food)}
@@ -377,7 +376,14 @@ body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;heigh
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
 .restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
-.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:var(--sp-2)}
+/* The word gives way to the time. On a narrow phone «Відпочинок», the time and three keys do not fit, and the time ran
+   under −15 (Ivan, 24 Dec). The time comes first in the line and the word second, laid from the right so they are seen
+   as before; a word with no room wraps to a second line, which is cut off. A screen reader still says it. ::before
+   keeps the line as high as the keys, takes no width, and lets the time come as near as 4 px to −15. */
+.restrow .rtext{flex:1;min-width:0;height:var(--tap);display:flex;flex-flow:row-reverse wrap;justify-content:flex-end;align-items:center;align-content:flex-start;gap:var(--sp-2);
+  clip-path:inset(0 -16px)}
+.restrow .rtext::before{content:'';order:-2;width:0;height:var(--tap);margin-inline-start:calc(-1*var(--sp-2) - var(--sp-1))}
+.restrow .rtext b{order:-1}
 .restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
 .restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);flex:none;margin-top:0}
 /* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
@@ -769,7 +775,7 @@ button.msline{min-height:var(--tap)}
 .bppair img{flex:1;min-width:0;height:100%;object-fit:cover;cursor:zoom-in}
 .bppair>.bpcell{flex:1;min-width:0;height:100%;padding:0;display:flex;cursor:zoom-in}
 .bppair>.bpcell img{display:block;width:100%}
-.bppair>.bpcell .bpnone{padding:var(--sp-1);font-size:var(--fs-xs)}
+.bppair>.bpcell .bpnone{padding:var(--sp-1) 0;overflow-wrap:anywhere;font-size:var(--fs-xs)}
 .bpno{flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-3)}
 .bpbig{display:block;width:100%;border-radius:14px}
 .bpchoice:empty{display:none}
@@ -1369,7 +1375,7 @@ button.bpslot{font:inherit;padding:0}
 .btn.primary.block{min-height:54px;border-radius:16px;font-size:var(--fs-lg)}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .btn.danger{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
-.btn.block{width:100%}
+.btn.block{width:100%;white-space:normal;padding-block:8px}
 .btn.sm{min-height:38px;padding:0 14px;font-size:var(--fs-sm);border-radius:11px}
 .btn.primary.sm{font-size:var(--fs-sm)}
 .btn:disabled{opacity:.4}
@@ -1634,7 +1640,7 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .pd-you{font-weight:400;color:var(--fg-3);font-size:var(--fs-sm)}
 .pd-card{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4)}
 .pd-likes{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);font-size:var(--fs-sm)}
-.pd-likes .fs{display:flex;flex:none}
+.pd-faces{display:flex;flex:none}
 .pd-likes .fava{width:28px;height:28px;font-size:var(--fs-xs);border:2px solid var(--tile);margin-right:-10px}
 .pd-likes .fava:last-child{margin-right:0}
 .pd-likes .grow{min-width:0;overflow-wrap:anywhere}
@@ -1675,7 +1681,7 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .fa-pcard .fava.fa-ava{width:64px;height:64px;font-size:var(--fs-xl)}
 .fa-pcard b{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .fa-pcard small{font-size:var(--fs-xs);color:var(--fg-3);min-height:2.5em;line-height:1.25}
-.fa-pcard .k-btn{width:100%;padding:0 var(--sp-3)}
+.fa-pcard .k-btn{width:100%;padding-inline:var(--sp-3)}
 .k-btn.fa-sec{background:var(--ctl);color:var(--fg)}
 .cl-search.fa-search{background:var(--ctl)}
 .fa-list .fa-row{display:flex;align-items:center;gap:var(--sp-3);min-height:64px;padding:var(--sp-2) var(--sp-4)}
@@ -1685,7 +1691,7 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .fa-row .grow{min-width:0;display:flex;flex-direction:column}
 .fa-row b{font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fa-row small{color:var(--fg-3);font-size:var(--fs-sm)}
-.fa-row .k-btn{flex:none;padding:0 var(--sp-4)}
+.fa-row .k-btn{flex:none;padding-inline:var(--sp-4)}
 .fa-ask,.visgo{display:flex;flex-direction:column;gap:var(--sp-3)}
 .fa-ask{background:var(--tile);border-radius:var(--r);padding:var(--sp-5) var(--sp-4) var(--sp-4)}
 .fa-ask h3{margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--fs-xl);line-height:1.2}
@@ -2514,6 +2520,9 @@ a.k-btn{text-decoration:none}
 .pt-des{display:grid;gap:var(--sp-2);margin:0;min-width:0}
 .pt-des img{display:block;width:100%;height:auto;border-radius:var(--r-sm)}
 .pt-designs.two .pt-des:first-child{grid-column:1/-1;width:72%;justify-self:center}
+/* The page for trainers and partners (ui/screen-forwork.js): the letter, a line each, whole. */
+.fw-none{margin:0}
+.fw-letter{display:flex;flex-direction:column;gap:var(--sp-1);line-height:1.5;overflow-wrap:anywhere}
 .pt-note{margin:0;font-size:var(--fs-sm);color:var(--fg-2);text-align:center}
 .pt-money{display:grid;gap:var(--sp-3);padding:var(--sp-5);border-radius:var(--r);background:var(--tile)}
 .pt-money>span{color:var(--fg-2);font-size:var(--fs-md)}
@@ -2569,6 +2578,7 @@ a.k-btn{text-decoration:none}
 .frwk{grid-column:1/-1;grid-row:1/3;display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:var(--sp-3);align-items:center;padding:0;text-align:left;color:var(--fg);min-width:0}
 .frwk .frt b{font-size:var(--fs-lg);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .frwho{z-index:1}
+@media(max-width:374px){.frone:not(.slim),.frwk{grid-template-columns:minmax(0,1fr) 84px}.frone:not(.slim) .frwho .fava{width:40px;height:40px}.frone:not(.slim) .frwho{gap:var(--sp-2)}}
 .frrow:first-child{padding-top:0;border-top:0}
 .frfig{display:flex;justify-content:center;height:184px}
 .frfig svg{height:100%;width:auto}
@@ -2895,7 +2905,7 @@ label.field{display:block}
 .fieldrow>label.field>span{display:flex;align-items:flex-end;min-height:3em}
 label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:7px;font-weight:500}
 
-.pill{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 14px;border-radius:10px;
+.pill{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 14px;border-radius:10px;
   font-size:var(--fs-sm);font-weight:600;background:var(--ctl);color:var(--fg-2)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .finnm{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px}
@@ -3508,7 +3518,10 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
   max-width:720px;margin:0 auto;width:100%;
-  padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  /* 8 px over the home indicator, never less than 22: the two were added up and left 56 px empty under the last button. */
+  padding-bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 8px));
+  /* where iOS keeps the window itself a little short of the screen, what is left under the sheet has the sheet's colour */
+  box-shadow:0 120px 0 var(--tile)}
 /* The grab bar is also the handle: a sheet can be dragged down to close. It
    is padded well past its 4px of ink so there is something to catch with a
    thumb, and touch-action tells the browser this one gesture is ours — the
@@ -3767,7 +3780,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-two em{font-style:normal;font-size:var(--fs-sm);color:var(--fg-2)}
 .rc-bot>.k-btn{width:100%;margin-bottom:10px}
 .rc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rc-acts .k-btn{padding:0 var(--sp-3)}
+.rc-acts .k-btn{padding-inline:var(--sp-3)}
 .rc-done{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);margin-bottom:10px;font-size:var(--fs-md);font-weight:600}
 .rc-done span{display:flex;align-items:center;gap:8px}
 .rc-fig{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:var(--sp-5) var(--sp-4)}
@@ -4074,7 +4087,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
   padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 .sheet.sfix .sfhead h3{margin-bottom:16px}
 .sheet.sfix .sfscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding-top:4px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  padding-top:4px;padding-bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 8px))}
 .sheet.sfix input[type=search]{-webkit-appearance:none;appearance:none}
 .sheet.sfix input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 /* A list row that opens or adds something: the whole row is the button. */
@@ -4350,7 +4363,7 @@ textarea{resize:vertical;min-height:76px}
 /* Under the scales: Done (in the sheet) or "Saved as you tap" (after a workout) first, then "Stop asking" as a quiet
    line of text — 44 px to the finger, no plate, so it no longer reads as the confirmation (Ivan, 21 Dec). */
 .wellacts{margin-top:var(--sp-4)}
-.wellacts .k-btn.wellstop{align-self:center;font-size:var(--fs-sm);font-weight:400;color:var(--fg-2);padding:0 var(--sp-4)}
+.wellacts .k-btn.wellstop{align-self:center;font-size:var(--fs-sm);font-weight:400;color:var(--fg-2);padding-inline:var(--sp-4)}
 .wellq .k-stack>h3,.wellq .k-stack>p{margin:0}
 .wellq .welllose .k-label{white-space:normal;overflow:visible;text-overflow:clip}
 .wellwhere{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-md)}
@@ -4399,7 +4412,7 @@ textarea{resize:vertical;min-height:76px}
 .tlempty:active svg{background:var(--ctl);color:var(--fg)}
 .tlr.now .tlempty{background:none}
 .tlr.now .tlempty svg{color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
-.tlfold{width:100%;height:var(--tap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:10px;
+.tlfold{width:100%;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:10px;
   background:var(--ctl);color:var(--fg-3);font-size:12px}
 .tlfold:active{background:var(--ctl-press)}
 .tlr.gap .tlt span{visibility:hidden}
@@ -4753,7 +4766,7 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .bzth>button{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .bzth>button.on{background:var(--ctl)}
 .bztr .iconbtn{flex:0 0 44px;height:44px;margin:0 -10px}
-.bztr .k-btn{flex:0 0 auto;min-height:44px;padding:0 14px;font-size:15px}
+.bztr .k-btn{flex:0 0 auto;min-height:44px;padding-inline:14px;font-size:15px}
 .flist{border-radius:var(--r);background:var(--ctl);overflow:hidden}
 .flist .frow{display:flex;align-items:center;gap:8px;padding:0 14px 0 0;border-bottom:1px solid var(--line)}
 .flist .frow:last-child{border-bottom:0}
@@ -4893,6 +4906,7 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .dtbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:11px 14px;border-radius:var(--r-sm);
   background:var(--tile-2);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:16px;text-align:left}
 .dtbtn svg{color:var(--fg-3);flex:0 0 auto}
+@media(max-width:345px){.row .dtbtn{padding-inline:6px}}   /* the day whole beside a number */
 .dtbtn b{font-weight:600;white-space:nowrap}
 .dtbtn .grow{min-width:0}
 .dtbtn .grow~b{padding:6px 10px;border-radius:9px;background:var(--ctl)}
@@ -5452,7 +5466,7 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .er-nums span{font-size:var(--fs-xs,12px);color:var(--fg-2)}
 .er-ways{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .er-ways.one{grid-template-columns:1fr}
-.er-ways .k-btn{width:100%;padding:0 var(--sp-2)}
+.er-ways .k-btn{width:100%;padding-inline:var(--sp-2)}
 .k-row.st-step{gap:var(--sp-3)}
 .k-row.st-step .istep,.k-row.st-step .istep button{height:var(--tap)}
 .k-row.st-me{min-height:80px;gap:var(--sp-4)}
@@ -5551,6 +5565,9 @@ button.k-tl:active{background:var(--tile-2)}
   mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)}
 .k-segrow{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--seg-min),1fr);grid-template-rows:var(--tap);
   gap:2px;min-width:100%;width:max-content}
+/* The pill's spring runs past the last item and back: counted as content it lengthened the strip for that moment, so the
+   strip slid too far and the fade stayed on over the last one. */
+.k-segrow{overflow-x:clip}
 /* The live item paints its own pill (so its name is always read on it); the separate .k-segpill shows only
    while it slides from the old item to the new one, and the live item lets it through for that moment. */
 .k-segpill{grid-row:1;border-radius:var(--r-sm);background:var(--fg);pointer-events:none;opacity:0}
@@ -5723,11 +5740,28 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-c .pale{opacity:.45}.cal-c .miss{color:var(--bad)}.cal-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.cal-c.free{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .cal-c.sel{background:var(--fg);box-shadow:none}.cal-c.sel b,.cal-c.sel i,.cal-c.sel .cal-ic{color:var(--bg);opacity:1}.cal-c:disabled{opacity:.35}
 .cal-of h3{margin:0 0 var(--sp-3);font-size:18px}.cal-pn{padding-block:var(--sp-1)}.cal-pi+.cal-pi{border-top:1px solid var(--line)}
+/* On a computer the main button is as wide as a button, not as the page. */
+@media(min-width:768px){#sportplan>.k-stack>.k-btn{align-self:flex-start;width:auto;min-width:240px}}
 .cal-pr{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:60px;padding:var(--sp-2) 0;border:0;background:none;color:inherit;font:inherit;text-align:left}.cal-pr>svg{flex:none;color:var(--fg-2)}
 .cal-pt{flex:1;min-width:0}.cal-pt b{display:block;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cal-pt small{display:block;margin-top:2px;font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .cal-pb{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);padding:var(--sp-1) 0 var(--sp-3)}.cal-pb .k-btn{width:100%}
 .cal-xs{padding-bottom:var(--sp-2)}.cal-xs div{display:flex;justify-content:space-between;gap:var(--sp-3);padding:11px 0;border-top:1px solid var(--line)}.cal-xs b{flex:none;font-weight:500;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .cal-mv{display:flex;flex-direction:column;gap:var(--sp-3);padding-block:var(--sp-4)}.cal-mv h3,.cal-mv p{margin:0}
+/* gear (ui/screen-gear.js) */
+.gr .k-label,.gr .k-sub{white-space:normal;overflow:visible;text-overflow:clip}.gr .k-label,.gr .k-title{overflow-wrap:anywhere}
+.gr .k-row{align-items:center}.gr .k-ic{position:relative;overflow:hidden}.gr .k-ic[data-sport]{color:var(--sport)}.gr .k-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gr-v{flex:none;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}.gr-v i{margin-left:2px;font-style:normal;font-size:12px;font-weight:500;color:var(--fg-2)}
+.gr-due{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--warn)}.gr .cal-tr{margin-top:8px}.cal-tr.gr-over i{background:var(--warn)}
+.gr-nt{margin:0;font-size:13px;line-height:1.4;color:var(--fg-2)}.gr-lead{margin-bottom:var(--sp-3)}.gr-foot{margin-top:var(--sp-3)}
+.gr-h{display:flex;align-items:center;gap:14px}.gr-h b{display:block}.gr-h .gr-big{flex:none;width:56px;height:56px;border-radius:13px}
+.gr-first{display:flex;flex-direction:column;gap:var(--sp-3)}.gr-first p{margin:0}
+.gr-tick{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ctl)}.gr-tick.on{background:var(--fg);color:var(--bg)}
+.gr-care{gap:var(--sp-3)}.gr-hit{flex:1;min-width:0;min-height:var(--tap);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.gr-hit .k-main{display:block}.gr-hit .k-label,.gr-hit .k-sub{display:block}
+.k-btn.gr-do,.k-btn.gr-all{flex:none;width:auto;min-height:var(--tap);padding-inline:14px}.gr .k-bar>.gr-go{flex:1 1 auto;width:auto}
+.gr-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.gr-kinds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gr-kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:56px;padding:10px 6px;border:0;border-radius:14px;background:var(--tile);color:var(--fg);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:center}
+.gr-kind span{max-width:100%;overflow-wrap:anywhere}.gr-kind.on{background:var(--fg);color:var(--bg)}
+.gr-form .cal-two{align-items:end}.gr-form input[type="date"],.gr-form input[type="datetime-local"]{min-width:0;width:100%}
 /* Form and Fitness (ui/screen-form.js) */
 .fm-card{display:flex;flex-direction:column;gap:var(--sp-3)}.fm-card p{margin:0}.fm-card .fm-head:has(.k-info)+p{margin-top:var(--sp-2)}
 .fm-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:14px;color:var(--fg-2)}
@@ -5763,7 +5797,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .zn-offer{margin-bottom:var(--sp-2)}.zn-hist .iconbtn{width:44px;height:44px}.zn-row .k-sub,.zn-row .k-label{white-space:normal;overflow:visible;text-overflow:clip}.zn-row .k-value,.zn-row .k-val{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* Food › Recipes (ui/screen-recipes.js): the pictures lead, the words stand under them on the card's own tile. */
 .rcp-fs{display:flex;gap:var(--sp-2)}
-.rcp-f{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);padding:0 10px 0 var(--sp-3);
+.rcp-f{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);padding:var(--sp-2) 10px var(--sp-2) var(--sp-3);
   border-radius:var(--r-sm);background:var(--tile);color:var(--fg);font-size:var(--fs-sm);font-weight:600;text-align:left;line-height:1.2}
 #rcp_fl{flex-grow:1.15}
 .rcp-f>span{min-width:0;overflow-wrap:anywhere}
@@ -5822,7 +5856,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-own .k-sub{color:var(--acc)}
 .rcp-bh{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap);margin-bottom:var(--sp-3)}
 .rcp-bh>.sectitle,.rcp-bh>.rcp-sh1{margin:0;min-width:0}
-.rcp-hb{flex:none;max-width:68%;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0 14px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font-size:var(--fs-md);font-weight:600;text-align:left}
+.rcp-hb{flex:none;max-width:68%;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) 14px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font-size:var(--fs-md);font-weight:600;text-align:left}
 .rcp-hb>svg{flex:none}
 .rcp-oi{gap:var(--sp-2);padding-block:var(--sp-1);padding-right:var(--sp-1)}
 .rcp-on{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;gap:var(--sp-3);padding:0;background:none;color:inherit;text-align:left}
@@ -5853,6 +5887,8 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .endact{margin-top:var(--sp-3)}
 .ndsoon{margin-top:var(--sp-3)}
 .ndsoon p{margin:var(--sp-2) 0 0}
+/* A mode with no workouts yet: the words, then the button, the same room above and below; the profile follows at a section's distance. */
+.ndempty{margin:0}.ndempty>p:first-child{margin-top:0}.ndempty>.endact{margin-top:var(--sp-4)}.k-blk:has(>.ndempty)+.k-blk>.k-group>.sectitle:first-child{margin-top:0}
 /* The day strip "Today", variant C (Ivan, 20 Dec): small tiles, about two and a third on screen, each
    one button - the icon at the top in its area's hue, the action word, one short line. Hold one to
    drag it (ui/screen-health.js); the lifted tile rises, the others make room. */
@@ -5863,15 +5899,13 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ht-strip{gap:var(--sp-3);scroll-padding:0}
 .ht-strip>.ht-tile{scroll-margin-left:var(--sp-3)}
 .ht-strip>.ht-tile:first-child{scroll-margin-left:max(18px,env(safe-area-inset-left,0px))}
-.ht-tile{flex:0 0 146px;height:112px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
+.ht-tile{flex:0 0 146px;height:128px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
   padding:14px;border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0;
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ht-tile:active{opacity:.7}
 .ht-top{display:flex;justify-content:space-between;align-items:flex-start;min-height:22px}
-.ht-ic{display:flex;color:var(--acc-health)}
-/* A tile that leads to another area wears that area's hue: the colour says where the tap goes (AREA HUES). */
-.ht-tile[data-k="workout"] .ht-ic{color:var(--acc-train)}
-.ht-tile[data-k="meals"] .ht-ic{color:var(--acc-food)}
+.ht-ic{display:flex}
+.ht-ic img{width:48px;height:48px;object-fit:contain}
 .ht-ok{display:flex;color:var(--ok)}
 /* due today, once the person has set the order: a mark in the corner instead of a jump to the front - a small rounded
    square, not a circle, like the app's red badges (Ivan, 20 Dec) */
@@ -5942,7 +5976,8 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-body .fs-fig{position:absolute;right:-14px;top:14px;height:136%;width:auto}
 .fs-body::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,color-mix(in srgb,var(--tile) 84%,transparent) 54%,var(--tile) 70%)}
 .fs-card:has(.fs-pair) .fs-body{top:44px}
-.fs-body .fs-pair .fs-fig{height:100%;top:20px;right:-30px}.fs-body .fs-pair>.fs-fig:first-child{right:50px}
+/* both stand whole inside the card (the man's arm was cut by its edge), clear of the days' plus above */
+.fs-body .fs-pair .fs-fig{height:100%;top:30px;right:-4px}.fs-body .fs-pair>.fs-fig:first-child{right:68px}
 .fs-days{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .fs-days small{font-size:14px;line-height:1.25;color:var(--fg);padding-left:2px}
 .fs-pm{display:flex;align-items:center;gap:8px}
@@ -5985,6 +6020,20 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .signin #au_code{font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .signin .k-btn{min-height:54px;border-radius:16px;font-size:17px;width:100%}
 .signin .fs-legal{margin:0;flex-wrap:wrap}
+/* Apple and Google as two tiles with nothing but their logos (Ivan, 24 Dec: «зробити їх іконками лише Apple і Google»), so no
+   other typeface stands beside ours. Apple: black or white, their logo-only file at the button's full height. */
+.signin-ways{display:flex;justify-content:center;gap:var(--sp-4)}
+.signin .k-btn.signin-way{flex:none;width:60px;height:60px;min-height:60px;padding:0;border-radius:16px;overflow:hidden}
+.signin-way img{width:60px;height:60px;flex:none}
+.signin .applebtn{background:#fff}.applebtn .on-l{display:none}
+.signin-or{display:flex;align-items:center;gap:var(--sp-3);color:var(--fg-2);font-size:14px}.signin-or::before,.signin-or::after{content:'';flex:1;height:1px;background:var(--line-strong)}
+:root[data-theme=light] .applebtn{background:#000}
+:root[data-theme=light] .applebtn .on-l{display:block}:root[data-theme=light] .applebtn .on-d{display:none}
+@media (prefers-color-scheme:light){:root:not([data-theme]) .applebtn{background:#000}:root:not([data-theme]) .applebtn .on-l{display:block}:root:not([data-theme]) .applebtn .on-d{display:none}}
+/* Google's own rules (developers.google.com/identity/branding-guidelines): its Neutral button in icon mode, the only one of
+   the three without an outline, with their picture of the logo on the button's own colour. */
+.signin .googlebtn{background:#F2F2F2}
+.signin .googlebtn img{width:46px;height:46px}
 .signin .fs-legal+.fs-legal{margin-top:calc(-1*var(--sp-3))}
 .signin-data{min-height:44px;padding:0 6px;border:0;background:none;font:inherit;color:var(--fg-2);text-decoration:underline;text-underline-offset:3px}
 html.kb .signin .fs-legal{display:none}
@@ -6100,6 +6149,7 @@ html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hi
 .lk-fan .phone{height:134px;left:6%;top:10px;transform:rotate(-9deg)}.lk-fan .table{height:118px;right:4%;top:22px;transform:rotate(9deg)}.lk-fan .doc{height:144px;left:50%;top:0;transform:translateX(-50%)}
 .lk-chips{display:grid;grid-template-columns:auto auto auto;gap:7px}.lk-chips span{display:grid;place-items:center;min-height:40px;padding:0 8px;border-radius:12px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--ctl)}
 .lk-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lk-kinds span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px 12px;border-radius:20px;font-size:16px;font-weight:700;background:var(--ctl)}.lk-kinds img{width:88px;height:88px;object-fit:contain}
+.lk-pts{margin:0;padding-left:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-1);font-size:var(--fs-sm);line-height:1.4}.lk-pts li::marker{color:var(--fg-3)}
 .lk-safe{text-align:center;font-size:14px;line-height:1.35;color:var(--fg-2)}
 /* One key size on the plan screens: days, minutes, sets and reps (Ivan, 23 Dec: «все повинно бути збалансовано одного розміру») */
 .lk{--key:48px}
@@ -6153,6 +6203,7 @@ html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hi
 .lk-seg{flex:none;padding:3px}.lk .fs-qt{margin:6px 0 -6px}
 .lk-mus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .lk-mus button{display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;padding:0 0 10px;border-radius:18px;font:inherit;font-size:14px;font-weight:600;line-height:1.15;text-align:center;color:var(--fg);background:var(--tile)}.lk-mus button{font-size:12px;gap:2px;padding:0 4px 8px}.lk-mus .lk-fig.near{align-self:stretch}.lk-mus .lk-fig.near{margin:6px 2px 0}
+@media(max-width:345px){.lk:not(.obn) .lk-mus{grid-template-columns:repeat(3,minmax(0,1fr))}.obn .lk-mus button{font-size:11px;letter-spacing:-.03em;padding-inline:0}.lk-seg .k-segrow>button,.lk-seg button{padding-inline:2px;letter-spacing:-.02em}}
 .lk-mus button[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--h) 90%,var(--tile)),color-mix(in srgb,var(--h) 44%,var(--tile)))}
 /* the figure stands inside its tile and melts away on every side: it never touches an edge (Ivan, 23 Dec) */
 .lk-fig.near{align-self:stretch;display:block;margin:8px 8px 0;aspect-ratio:1;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 9%,#000 80%,transparent 99%),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 9%,#000 80%,transparent 99%),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}.lk-fig.near .fs-fig{width:100%;height:100%}
@@ -6280,7 +6331,8 @@ input[inputmode=decimal]::placeholder,input[inputmode=numeric]::placeholder,inpu
 input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
 .k-flabel{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
-.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-5);
+/* A label that takes two lines keeps its room above and below: the button grows (Ivan, 24 Dec: «Виправити»; test/button-lines.test.js). */
+.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) var(--sp-5);
   border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:600}
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
@@ -6797,6 +6849,12 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plrow.pdafter{box-shadow:inset 0 -2px 0 var(--fg)}
 .plgroup.pdzone>.plfhead .plfname,.plgroup.pdzone>.k-sec{text-decoration:underline;text-underline-offset:4px}
 .plgroup.pdinto{border-radius:var(--r-sm);box-shadow:0 0 0 2px var(--fg)}
+/* The plan on another number of days (ui/plan-days.js): long lines wrap, the two answers side by side. */
+.pdrow .k-label,.pdrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.pdrow .k-sub{color:var(--fg)}
+.pdbar{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);width:100%}
+#pdline{margin-bottom:var(--sp-3)}
+.pdnote p{margin:0 0 var(--sp-2)}
 /* Switching away from a block (ui/plan-switch.js): what it does, as three short facts. */
 .pswbody{display:flex;flex-direction:column;gap:var(--sp-3)}
 .pswbody p{margin:0}
@@ -6928,15 +6986,112 @@ button[aria-busy="true"]:disabled{opacity:1}
   .wkbar{--wkbase:16px;left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
+  .fselbar{left:var(--side-w);padding-left:max(18px,calc((100% - var(--col))/2 + 18px));padding-right:max(18px,calc((100% - var(--col))/2 + 18px))}
   .island{bottom:calc(var(--kbh,0px) + var(--sp-4) - var(--tblag,0px))}
+
+  /* THE WORKOUT (ui/desk-log.js): the sets on the left, and a column that
+     stays in sight on the right. The column stands outside the page's flow,
+     so the sets scroll and it does not; when it is taller than the window it
+     scrolls by itself. */
+  body.dk-work{--col:1200px;--dkside:280px;--dkgap:20px}
+  body.dk-work main{padding-right:calc(18px + var(--dkside) + var(--dkgap))}
+  body.dk-work .exchips{flex-wrap:wrap;overflow:visible}
+  /* The rest is a card of the column here, so the header keeps its title. */
+  body.dk-work.hasrest .appbar.log .grow{display:block}
+  body.dk-work.hasrest .appbar.log .restrow{display:none}
+  #dkside{position:fixed;z-index:1;width:var(--dkside);box-sizing:border-box;
+    right:max(18px,calc((100% - var(--side-w) - var(--col))/2 + 18px));
+    top:calc(var(--abh) + var(--lbar) + 2*var(--lgair));bottom:var(--padh,0px);
+    padding:var(--sp-4) 0 var(--sp-6);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:none;display:flex;flex-direction:column;gap:14px}
+  #dkside::-webkit-scrollbar{display:none}
+  #dkside>*{flex:none}
+  .dkcard{background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 20px;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+  .dkcard h3{margin:0;font-size:var(--fs-md);font-weight:700}
+  .dkhd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
+  .dkhd span,.dksm{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+  .dkbig{font-family:var(--font-brand);font-weight:800;font-size:40px;line-height:44px;color:var(--fg-2)}
+  .dkrest.on .dkbig{color:var(--fg)}
+  .dkrest.ending .dkbig{color:var(--rest-fg)}
+  .dkbar{display:block;height:6px;border-radius:3px;background:var(--ctl-press);overflow:hidden}
+  .dkbar i{display:block;height:100%;border-radius:3px;background:var(--rest-hue);transition:width 1s linear}
+  .dkkeys{display:flex;gap:var(--sp-2)}
+  .dkkeys .btn{flex:1;min-width:0;padding:0 var(--sp-2);min-height:40px}
+  .dkkeys .dkskip{flex:1.7}
+  .dkkeys .btn:disabled{opacity:1;color:var(--fg-3)}
+  .dkpast{margin:0}
+  .dkpast div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
+  .dkpast div:last-child{padding-bottom:0}
+  .dkpast dt{flex:none;color:var(--fg-2)}
+  .dkpast dd{margin:0;font-weight:600;text-align:right;text-wrap:balance}
+  .dkexs{display:flex;flex-direction:column;gap:2px;margin:0 -10px}
+  .dkex{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:48px;padding:6px 10px;border-radius:var(--r-sm);text-align:left;color:var(--fg)}
+  .dkex b{flex:1;min-width:0;font-size:var(--fs-sm);font-weight:600;line-height:18px}
+  .dkex span.num{flex:none;font-size:var(--fs-sm);color:var(--fg-2)}
+  .dkex.done span.num{color:var(--ok)}
+  .dkex[aria-current]{background-color:var(--ctl)}
+  .dkadd{display:flex;align-items:center;justify-content:center;gap:var(--sp-2)}
+  .dkkbd{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;padding:0 6px;font-size:var(--fs-sm);line-height:20px;color:var(--fg-2)}
+  .dkkbd dt{display:flex;gap:4px} .dkkbd dd{margin:0}
+  .dkkbd kbd,.dksearch kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:18px;height:20px;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:6px;padding:0 6px;white-space:nowrap}
+  .dkkbd kbd i{display:flex;height:18px;align-items:center} .dkkbd .up svg{transform:rotate(-90deg)} .dkkbd .dn svg{transform:rotate(90deg)}
+}
+@media (min-width:1024px) and (hover:hover){
+  .dkex:hover{background-image:linear-gradient(var(--hov),var(--hov))}
 }
 
 @media (min-width:1280px){
+  body.dk-work{--dkside:340px;--dkgap:28px}
   body.dk2{--col:1128px}
   .dkcols{columns:2;column-gap:var(--sp-6)}
   .dksec{break-inside:avoid;display:flow-root;padding-bottom:var(--sp-6)}
   .dksec>:first-child,.dksec>:first-child>.sectitle:first-child,.dkhead+.dkcols{margin-top:0!important}
   .dkhead{display:flow-root}
+
+  /* A PAGE BY ITS PLAN (ui/desk-pages.js): the screen's own cards in places of
+     a grid. .dkw is the work screen (the main column and a side of 340 px),
+     .dkg the grid of twelve; a place inside it is .s4, .s6 and so on. The
+     gap is the grid's, so what stood apart by its own margin does not here. */
+  body.dkp{--col:1200px}
+  .dkx{min-width:0}
+  .dkw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:var(--sp-4)}
+  .dkm>:first-child,.dks>*,.dkg>*,.dkg>.dkx>:first-child{margin-top:0!important}
+  .dks{display:flex;flex-direction:column;gap:14px}
+  .dks>*{margin-bottom:0!important;flex:none}
+  .dkg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:stretch;margin-top:28px}
+  .dkg>*{grid-column:span 12;margin-bottom:0!important}
+  .dkg>.s3{grid-column:span 3} .dkg>.s4{grid-column:span 4} .dkg>.s5{grid-column:span 5}
+  .dkg>.s6{grid-column:span 6} .dkg>.s7{grid-column:span 7} .dkg>.s8{grid-column:span 8}
+  /* A place whose last card takes the height of the row. */
+  .dkfill{display:flex;flex-direction:column}
+  .dkfill>:last-child{flex:1;margin-bottom:0!important}
+  .dkrestof{margin-top:28px}
+  /* A strip that a finger swipes stands open: a mouse has no swipe. */
+  .dkopen>.hstrip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;overflow:visible}
+  .dkopen>.hstrip>*{width:auto;min-width:0;margin:0}
+  /* The quick drinks one under another, each a whole line: the name, what goes in, the plus. */
+  .dks .hstrip.cafbtns{display:grid;gap:var(--sp-2);margin:0;padding:0;overflow:visible}
+  .dks .cafq{min-height:48px;padding:0 var(--sp-3)}
+  .dks .cafqt{flex-direction:row;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+  /* A block of Health in its place: the card in it takes the height of the row. */
+  .dkcard1>.k-blk{height:100%;display:flex;flex-direction:column}
+  .dkcard1>.k-blk>:first-child{margin-top:0}
+  .dkcard1>.k-blk>.card:last-child{flex:1}
+  .dkx>#hweight>.card{display:flex;flex-direction:column}
+  .dkx>#hweight .chartbox{flex:1;min-height:180px;position:relative;overflow:hidden}
+  .dkx>#hweight .chartbox:has(>.dkown)>.chart:not(.dkown){visibility:hidden}
+  .dkx>#hweight .chartbox>.chart{position:absolute;inset:0}
+  .dkx .ht-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));margin:0;padding:0;overflow:visible}
+  .dkx .ht-strip>.ht-tile :is(.ht-lb,.ht-sub){white-space:normal}
+  .k-blocks>.dkg{margin-top:0}
+  .dkx .ht-strip>.ht-tile{height:auto;min-height:112px}
+  .dksearch{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 12px;border-radius:var(--r-sm);
+    background-color:var(--ctl);color:var(--fg-2);font-size:var(--fs-md);text-align:left}
+  .dksearch span{flex:1}
+  /* ‹ and › stand on the line of the dots, at the card's two edges. */
+  .dash:has(>.dkown){display:grid;grid-template-columns:var(--tap) 1fr var(--tap);align-items:center}
+  .dash:has(>.dkown)>.dashrow{grid-column:1 / -1}
+  .dash:has(>.dkown)>.dashdots{margin:0}
 }
 </style>
 </head>
@@ -6956,6 +7111,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 
 <!-- Loaded in dependency order: core, then domain, then data, then UI, then boot.
      ARCHITECTURE.md explains the layering and why domain/ stays free of the DOM. -->
+<script src="js/core/store-app.js"></script>
 <script src="js/core/dates.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/core/drafts.js"></script>
@@ -6997,7 +7153,9 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/food-an.js"></script>
 <script src="js/data/strings/form.js"></script>
+<script src="js/data/strings/forwork.js"></script>
 <script src="js/data/strings/garmin.js"></script>
+<script src="js/data/strings/gear.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/kit.js"></script>
@@ -7016,6 +7174,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/onboard.js"></script>
 <script src="js/data/strings/partner.js"></script>
 <script src="js/data/strings/partnertips.js"></script>
+<script src="js/data/strings/pdays.js"></script>
 <script src="js/data/strings/peak.js"></script>
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/prio.js"></script>
@@ -7045,6 +7204,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/wsend.js"></script>
 <script src="js/data/strings/zones.js"></script>
 <script src="js/core/private.js"></script>
+<script src="js/core/gear-keep.js"></script>
 <script src="js/core/gym-place.js"></script>
 <script src="js/domain/muscles.js"></script>
 <script src="js/domain/body-map.js"></script>
@@ -7112,6 +7272,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/geo.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/act-merge.js"></script>
+<script src="js/domain/gear.js"></script>
 <script src="js/domain/endur-stats.js"></script>
 <script src="js/domain/sport-modes.js"></script>
 <script src="js/domain/breath.js"></script>
@@ -7121,7 +7282,9 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
 <script src="js/domain/calendar.js"></script>
+<script src="js/domain/prep.js"></script>
 <script src="js/domain/workout-file.js"></script>
+<script src="js/domain/workout-read.js"></script>
 <script src="js/domain/ble.js"></script>
 <script src="js/domain/ble-session.js"></script>
 <script src="js/domain/fit.js"></script>
@@ -7150,6 +7313,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/deload.js"></script>
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/plan-peak.js"></script>
+<script src="js/domain/plan-days.js"></script>
 <script src="js/domain/plan-prio.js"></script>
 <script src="js/domain/learn.js"></script>
 <script src="js/domain/learn-obs.js"></script>
@@ -7163,6 +7327,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/import-tracks.js"></script>
 <script src="js/domain/ride-trace.js"></script>
 <script src="js/domain/import-rides.js"></script>
+<script src="js/domain/import-summary.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
 <script src="js/domain/set-spec.js"></script>
 <script src="js/domain/program-format.js"></script>
@@ -7238,6 +7403,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/partner-tips.js"></script>
 <script src="js/ui/screen-bring.js"></script>
 <script src="js/ui/screen-partner.js"></script>
+<script src="js/ui/screen-forwork.js"></script>
 <script src="js/ui/more-friends.js"></script>
 <script src="js/ui/exercise-video.js"></script>
 <script src="js/ui/screen-exercise.js"></script>
@@ -7250,6 +7416,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/plan-sheet.js"></script>
 <script src="js/ui/program-send.js"></script>
 <script src="js/ui/plan-switch.js"></script>
+<script src="js/ui/plan-days.js"></script>
 <script src="js/ui/plan-drag.js"></script>
 <script src="js/ui/plan-peak-screen.js"></script>
 <script src="js/ui/plan-prio-screen.js"></script>
@@ -7310,11 +7477,14 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/import-rides.js"></script>
 <script src="js/ui/screen-progimport.js"></script>
 <script src="js/ui/desktop.js"></script>
+<script src="js/ui/desk-pages.js"></script>
+<script src="js/ui/desk-log.js"></script>
 <script src="js/ui/screen-health.js"></script>
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-recipes.js"></script>
 <script src="js/ui/screen-cal.js"></script>
+<script src="js/ui/screen-gear.js"></script>
 <script src="js/ui/cal-views.js"></script>
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>

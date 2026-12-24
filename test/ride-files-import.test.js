@@ -47,7 +47,7 @@ const LIST="acts().filter(a=>a.source==='file').map(a=>[a.type,a.dev||'',a.dist|
     is(await a.value("acts().length"),0,lang+': nothing is written before the yes');
     const c=await card();
     must(c.length>40,'the card should say something');
-    if(lang==='en')is([/4 workouts will be added/.test(c),/do not say the sport: 1/.test(c),/Not a finished workout[^:]*: 1/.test(c)],[true,true,true],'the card says how many, asks the sport of one, names what is left out');
+    if(lang==='en')is([/4 workouts will be added/.test(c),/do not say the sport: 1/.test(c),/only cycling, running and swimming/.test(await p.evaluate(()=>document.querySelector('#imp_plans').innerText))],[true,true,true],'the card says how many, asks the sport of one; the planned workout of a sport that cannot be planned says why');
     is(/[А-Яа-яЇїІіЄєҐґ]/.test(c),lang==='uk',lang+': the card is in one language');
     await p.click('#imp_rides .k-chip:nth-child(3)');                      // Swim
     is(await a.value("IMP.plan.files[0].acts.filter(x=>x.type==='swim').length"),1,lang+': the sport is answered with one tap');
@@ -69,6 +69,20 @@ const LIST="acts().filter(a=>a.source==='file').map(a=>[a.type,a.dev||'',a.dist|
     is(await a.value(LIST),[],lang+': one undo takes all of it back');
 
     if(lang==='en'){
+      /* a triathlon: its legs stay one event */
+      const TRI="(function(){const l=acts().filter(a=>a.date==='2015-08-29').sort((x,y)=>x.t<y.t?-1:1);return[l.length,new Set(l.map(a=>a.multi||'')).size,l.map(a=>a.leg||0),l.map(a=>a.tr||0)]})()", WANT=[4,1,[1,2,3,4],[0,336,5,270]];
+      await pick([file('garmin-triathlon.fit.gz')]);await go();
+      await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
+      is(await a.value(TRI),WANT,'a triathlon: four workouts of one event with their transitions, after a restart too');
+      await p.evaluate(()=>{acts().forEach(x=>{delete x.multi;delete x.leg;delete x.tr});save()});      // as it was imported before
+      await pick([file('garmin-triathlon.fit.gz')]);
+      is(await a.value("[IMP.plan.files[0].n.acts,IMP.plan.files[0].n.filled,IMP.plan.files[0].n.same]"),[0,4,0],'imported before the link was kept: the same file offers to fill it in');
+      await go();
+      is(await a.value(TRI),WANT,'and it does, adding no workout');
+      await p.evaluate(()=>{undoImport(importsLive()[0].id);save()});
+      is(await a.value(TRI),[4,1,[0,0,0,0],[0,0,0,0]],'undone: the four workouts stay, only the link goes');
+      await p.evaluate(()=>{undoImport(importsLive()[0].id);save()});
+      is(await a.value(LIST),[],'and the first import is undone whole');
       /* Strava's archive of one's own data */
       const z=zip([['activities.csv',Buffer.from('Activity ID,Activity Date\n1,x\n')],['clubs.csv',Buffer.from('a,b\n1,2\n')],['media/x.jpg',Buffer.from([255,216,255,224,0,0,0,0,0,0,0,0])],
         ['activities/1.fit.gz',fs.readFileSync(path.join(FX,'zwift.fit.gz'))],['activities/2.tcx.gz',fs.readFileSync(path.join(FX,'run.tcx.gz'))],['activities/3.gpx',zlib.gunzipSync(fs.readFileSync(path.join(FX,'route.gpx.gz')))]]);

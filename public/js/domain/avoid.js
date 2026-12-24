@@ -125,19 +125,21 @@ function injuriesEdit(){
   if(!Array.isArray(p.inj))p.inj=[];
   return p.inj;
 }
+/* The main muscles a marked place takes out, in the reader's words: what every text about a mark names (injHit). */
+const injMus=area=>((INJURY_AREAS[area]||{}).pri||[]).map(k=>mnIn(k).toLowerCase()).join(', ');
 /* How bad, and what each answer does. Three, because three is what changes
    the behaviour: a tweak that wants the area left alone for a week, something
    torn that wants it left alone and the neighbours treated carefully, and a
    limb that is simply not available. */
 const INJURY_HOW={
-  tweak:{get n(){return t('avoid.how.tweak')}, get d(){return t('avoid.how.tweakD')}},
-  tear: {get n(){return t('avoid.how.tear')}, get d(){return t('avoid.how.tearD')}},
-  out:  {get n(){return t('avoid.how.out')}, get d(){return t('avoid.how.outD')}},
-  dx:   {get n(){return t('avoid.how.dx')}, get d(){return t('avoid.how.dxD')}},
+  tweak:{get n(){return t('avoid.how.tweak')}, d:area=>t('avoid.how.tweakD',{m:injMus(area)})},
+  tear: {get n(){return t('avoid.how.tear')}, d:area=>t('avoid.how.tearD',{m:injMus(area)})},
+  out:  {get n(){return t('avoid.how.out')}, d:()=>t('avoid.how.outD')},
+  dx:   {get n(){return t('avoid.how.dx')}, d:area=>t('avoid.how.dxD',{m:injMus(area)})},
   /* Single movements only (x.off): "it hurts" on one movement in the logger. The rest of the region stays. A mark made
      by the logger before 24 Dec 2026 has no `how` and shuts the whole region, as it did when it was made: it is never
      loosened silently, the person is asked once (injWide). */
-  move: {get n(){return t('avoid.how.move')}, get d(){return t('avoid.how.moveD')}}
+  move: {get n(){return t('avoid.how.move')}, d:()=>t('avoid.how.moveD')}
 };
 
 /* ---------- a diagnosis someone was given ----------

@@ -105,7 +105,7 @@ function dlsExposures(date){
     if(s.peak)return;                                         // a peak for a record (plan-peak.js): heavy doubles and half the sets, not a drop
     const day=dlsDayKey(s,names); if(!day)return;
     (s.entries||[]).forEach(en=>{
-      if(!en||en.rec||!workSets(en).length)return;          // a recovery session likewise
+      if(!en||en.rec||en.lite||!workSets(en).length)return;  // a recovery session likewise, and a day the app made lighter
       const ex=exById(en.exId); if(!ex||!exCountsVolume(ex))return;   // a warm-up, cardio by distance: not strength
       if(!workSets(en).some(x=>+x.reps>0))return;            // a hold: seconds, no reps to read strength from
       (by[day+'|'+en.exId]=by[day+'|'+en.exId]||{day,exId:en.exId,list:[]}).list.push({s,en});

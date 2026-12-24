@@ -16,7 +16,7 @@
    which stays on the phone until its own question, `cycle`, is answered yes
    (GDPR Art. 9 explicit consent; Ivan and the coordinator, 20 Dec —
    docs/legal-questions.md 5a). core/private.js privLocal reads the two. */
-const CONSENT_V={sync:'2',ai:'1',cycle:'1'};
+const CONSENT_V={sync:'2',ai:'1',cycle:'1',gear:'1'};
 function consentOf(kind){const c=CL().consent;return c?c[kind]:undefined}
 function consentOk(kind){const c=consentOf(kind);return !!(c&&c.granted)}
 /* The account's answers, read into this device. A reply without both answers
@@ -45,7 +45,7 @@ async function consentRead(){
       CONSENTREAD=Date.now();
       /* The copy was turned off on another device: this one starts from revision 0 if it is given again. */
       if(consentOk('sync')&&!(r.sync&&r.sync.granted)){CL().rev=0;CL().hash=null}
-      CL().consent={sync:r.sync,ai:r.ai,bodyai:r.bodyai||null,cycle:r.cycle===undefined?null:r.cycle};save();
+      CL().consent={sync:r.sync,ai:r.ai,bodyai:r.bodyai||null,cycle:r.cycle===undefined?null:r.cycle,gear:r.gear===undefined?null:r.gear};save();
       /* The photo estimate's own switch, answered on this phone while the
          account could not be reached: the later answer goes to the account. */
       if(typeof bfaiConsentSettle==='function')bfaiConsentSettle();
@@ -60,7 +60,7 @@ async function consentRead(){
    Withdrawing `cycle` takes the cycle out of that copy (worker/consent.js). */
 async function consentSet(kind,granted){
   const r=await api('consents',{method:'POST',body:{kind:kind,granted:!!granted,v:CONSENT_V[kind]||'1'}});
-  const c=Object.assign({sync:null,ai:null,bodyai:null,cycle:null},CL().consent||{});
+  const c=Object.assign({sync:null,ai:null,bodyai:null,cycle:null,gear:null},CL().consent||{});
   c[kind]={granted:!!r.granted,at:r.at,v:r.v};
   CL().consent=c;
   if(kind==='sync'){CL().rev=0;CL().hash=null}

@@ -145,6 +145,9 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:coach why',go:"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */
+/* a plan of five days that is on, and three days ticked. CREW_OFF, run before every screen, puts back what stood: the
+   screens are drawn again for the next language and phone, and must meet the same plan. */
+const PDAYS5="(function(){if(!window.PDWAS)window.PDWAS=JSON.stringify({m:ST.mesos,d:ST.draft,p:ST.profile});ST.draft=null;ST.mesos.forEach(function(x){x.active=false});var m=ST.mesos.find(function(x){return x.id==='pdlint'})||programMeso('bro5',null,5);m.id='pdlint';m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);dayEdit().train.days=[0,2,4]})();";
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
@@ -309,7 +312,8 @@ const SCREENS=[
    signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
-const CREW_OFF="PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
+const PDAYS_OFF="if(window.PDWAS){(function(w){ST.mesos=w.m;ST.draft=w.d;ST.profile=w.p})(JSON.parse(window.PDWAS));window.PDWAS=null}";
+const CREW_OFF=PDAYS_OFF+"PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -371,6 +375,10 @@ const ADM_SCREENS=[
   /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
+  /* the plan on another number of days (ui/plan-days.js), with its row under the days and the comparison.
+     Last: they change the training days, which every screen before them reads */
+  {id:'dayDaysPlan',go:PDAYS5+"NAV=[{screen:'day'},{screen:'dayDays'}]"},
+  {id:'planDays',  go:PDAYS5+"NAV=[{screen:'day'},{screen:'dayDays'},{screen:'planDays'}]"},
 ];
 /* OVERHUMAN Pro (ui/screen-pro.js): the server's answer stood in, one entry per look of the screen; and the PRO row at
    the places where AI adds to the app's own answer. */
@@ -425,6 +433,8 @@ const CREW_SCREENS=[
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'bring',     go:CREW_SIGN+"CL().inv={who:clInvWho(),tok:'0123456789abcdef0123456789abcdef'};CLINV=null;NAV=[{screen:'bring'}];TAB='me'"},
+  /* The application of For trainers and partners, with the keyboard; its other pages come with ND_SCREENS (test/sweep.js) */
+  {id:'forworkAsk', go:"TAB='me';FWNOW=null;NAV=[{screen:'forwork'},{screen:'forworkAsk',params:{k:'coach'}}]", input:'#fw_about'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
   /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
@@ -675,11 +685,19 @@ function LINT(o){
 const only0=(sheet,kb)=>sheet||kb==='x';
 let pass=0,fail=0;
 function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
-/* Two halves, so each stays well inside the runner's time limit: this file
-   lints the screens, test/layout-lint-sheets.test.js the sheets. They share
-   the one baseline; each judges only its own lines (sheet ones start "sheet:"). */
+/* The screens and the sheets apart (test/layout-lint-sheets.test.js has the sheets). They share the one baseline; each
+   run judges only its own lines (sheet ones start "sheet:"). */
+/* The screens in PARTS runs of about the same length, in their order (a file each: this one is part 1). In one piece
+   they took over 10 minutes on GitHub: the time limit stopped the test in every pull request, it ran again alone, and
+   the shard it was in ended at 23 of its 25 minutes, or was cut off (24 Dec, #549). Every screen is in exactly one. */
+const PARTS=5;
+function partOf(n){const a=SCREENS.concat(CREW_SCREENS), at=i=>Math.round(a.length*i/PARTS);return a.slice(at(n-1),at(n))}
 async function main(part){
-  const mine=k=>part==='sheets'?k.startsWith('sheet:'):!k.startsWith('sheet:');
+  const list=part==='sheets'?SHEETS.concat(CREW_SHEETS):part?partOf(part):SCREENS.concat(CREW_SCREENS), ids=new Set(list.map(x=>x.id));
+  /* A line of the list is judged by the part that draws its screen. One whose screen is in no part (renamed, taken out)
+     is part 1's, so it is still said. */
+  const lost=id=>!SCREENS.concat(CREW_SCREENS).some(x=>x.id===id);
+  const mine=k=>{const id=k.split('|')[0];return part==='sheets'?k.startsWith('sheet:'):!k.startsWith('sheet:')&&(!part||ids.has(id)||part===1&&lost(id))};
   let P;
   try{P=await boot({lang:'uk',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
@@ -688,7 +706,7 @@ async function main(part){
   const found={}; // key -> first context
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
-    for(const S of (part==='sheets'?SHEETS.concat(CREW_SHEETS):SCREENS.concat(CREW_SCREENS))){
+    for(const S of list){
       const sheet=S.id.startsWith('sheet:');
       /* Full rules: with the keyboard on the iPhone 13. The sideways rules:
          with the keyboard on every iPhone. */
@@ -739,7 +757,7 @@ async function main(part){
      on a new screen is new. The body map numbers its drawings (#bm5, #bm6 …) as
      it goes, so the number is left out of that match. */
   const tailOf=k=>k.slice(k.indexOf('|')).replace(/#bm\d+/g,'#bm');
-  const known=new Set(base.map(tailOf));
+  const known=new Set((part==='sheets'?base:all.filter(k=>!k.startsWith('sheet:'))).map(tailOf));   // the old screen may be in another part
   const inherited=k=>k.indexOf('nd-')===0&&known.has(tailOf(k));
   let fresh=REBASE?[]:keys.filter(k=>base.indexOf(k)<0&&!inherited(k)), gone=REBASE?[]:base.filter(k=>keys.indexOf(k)<0);
   /* --prune takes fixed lines out — the only edit to the list that needs no agreement. */
@@ -755,7 +773,7 @@ async function main(part){
   });
   /* The body figure at the end of a page: with the page's own room it stands clear of the tab bar though the pictures
      cut inside it reach under it; without that room it ends under the bar and is caught. */
-  if(part!=='sheets')await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
+  if(!part||part===1)await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
     await pg.setViewportSize({width:375,height:667});
     const at=low=>pg.evaluate(async a=>{
       NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech');
@@ -774,5 +792,6 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
-if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');
+module.exports={main,PARTS,partOf,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
+/* By hand the whole list at once with --all, and always with --report, --prune and --rebaseline. */
+if(require.main===module)main(process.argv.includes('--sheets')?'sheets':REPORT||PRUNE||REBASE||process.argv.includes('--all')?0:1);

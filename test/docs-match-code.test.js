@@ -265,7 +265,7 @@ function claims(doc) {
      page (both languages) and add it here. */
   const PROVIDER = {
     'api.anthropic.com': 'Anthropic', 'api.resend.com': 'Resend',
-    'accounts.google.com': 'Google', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
+    'accounts.google.com': 'Google', 'appleid.apple.com': 'Apple', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
     '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
     /* the technique video, only after a tap on an exercise card (ui/exercise-video.js) */
@@ -279,6 +279,7 @@ function claims(doc) {
   const NOT_THIRD = {
     'overhuman.app': 'ourselves',
     'fdc.cache': 'a cache key for USDA answers, never fetched (worker/index.js)',
+    'localhost': 'the origin of the Android app itself, let in to read our answers (worker/native.js)',
     'rest': 'the RestTimer Durable Object stub URL (worker/push.js)',
   };
   await t('the privacy page names every outside service the code sends data to, in both languages', () => {

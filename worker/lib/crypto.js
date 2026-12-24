@@ -26,6 +26,40 @@ export async function hmacHex(secret, text) {
   return hex(await hmacSha256(secret, text));
 }
 
+/* A signed web token (JWT / JWS compact form), for a provider that signs with a key pair.
+   jwtParts takes one apart without believing it; jwtSigned says whether `jwk` (the provider's published key) signed it:
+   the algorithm is the key's own, never the one a token asks for. */
+export function jwtParts(token) {
+  const p = String(token || '').split('.');
+  if (p.length !== 3) return null;
+  const bytes = s => Uint8Array.from(b64urlDecode(s), c => c.charCodeAt(0));
+  try {
+    const read = s => JSON.parse(new TextDecoder().decode(bytes(s)));
+    const head = read(p[0]), claims = read(p[1]);
+    return head && claims && typeof head === 'object' && typeof claims === 'object' ? { head, claims, data: p[0] + '.' + p[1], sig: bytes(p[2]) } : null;
+  } catch (e) { return null; }
+}
+const JWS = {
+  RS256: { kty: 'RSA', imp: { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, use: 'RSASSA-PKCS1-v1_5' },
+  ES256: { kty: 'EC', imp: { name: 'ECDSA', namedCurve: 'P-256' }, use: { name: 'ECDSA', hash: 'SHA-256' } },
+};
+export async function jwtSigned(jwk, parts) {
+  const a = jwk && JWS[jwk.alg];
+  if (!a || jwk.kty !== a.kty || !parts || parts.head.alg !== jwk.alg) return false;
+  try {
+    const pub = a.kty === 'RSA' ? { kty: 'RSA', n: jwk.n, e: jwk.e } : { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y };
+    const k = await crypto.subtle.importKey('jwk', pub, a.imp, false, ['verify']);
+    return await crypto.subtle.verify(a.use, k, parts.sig, enc.encode(parts.data));
+  } catch (e) { return false; }
+}
+/* A token of our own, signed ES256 with a PKCS#8 key as its file holds it (.p8, PEM). */
+export async function jwtSignEs256(pem, head, claims) {
+  const der = Uint8Array.from(atob(String(pem).replace(/\\n/g, '').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), c => c.charCodeAt(0));
+  const k = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const part = o => b64url(enc.encode(JSON.stringify(o))), data = part(Object.assign({ alg: 'ES256' }, head)) + '.' + part(claims);
+  return data + '.' + b64url(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, enc.encode(data))));
+}
+
 /* `bytes` random bytes as hex (2 characters a byte). */
 export function randomHex(bytes) { const a = new Uint8Array(bytes); crypto.getRandomValues(a); return hex(a); }
 

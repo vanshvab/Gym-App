@@ -23,7 +23,7 @@ function linkPurge(p){
   const whole=mine.filter(a=>a.via===p), ids={}; whole.forEach(a=>{ids[a.id]=1;dropRec('act',a.id)});
   mine.forEach(a=>{if(ids[a.id])return;
     a.srcs.forEach(s=>{if(s&&s.via===p)(s.keys||[]).forEach(k=>{a[k]=null})}); a.srcs=a.srcs.filter(s=>!(s&&s.via===p))});
-  ST.activities=ST.activities.filter(a=>!ids[a.id]); save();
+  ST.activities=ST.activities.filter(a=>!ids[a.id]); if(typeof gearSweep==='function')gearSweep(ST,CL().dec); save();
   return whole.length;
 }
 const linkEnded=x=>!!x&&!x.on&&(!x.lost||(x.lostAt>0&&Date.now()-x.lostAt>=LINK_LOST_KEEP));
@@ -59,7 +59,7 @@ async function linkBring(p){
     for(const id of ids.slice(i,i+LINK_BATCH)){
       const u8=await linkBytes(p,id); if(!u8)continue;
       const f=rideFromBytes(linkOf(p).name+' '+id+'.fit',u8);
-      if(!f||!f.parcel.acts.length){if(!f)LINKBAD[p]=(LINKBAD[p]||0)+1;done.push(id);continue}
+      if(!f||!f.parcel.acts||!f.parcel.acts.length){if(!f)LINKBAD[p]=(LINKBAD[p]||0)+1;done.push(id);continue}
       f.parcel.acts.forEach(a=>{a.via=p});            // where it came from: kept from AI (worker/mcp.js), removable as one
       if(ridePlanFile(f,{}).maybe.length){held.push({id:id,f:f});continue}
       files.push(f); done.push(id);

@@ -143,6 +143,18 @@ async function stand(env, o) {
     is([await W.at('s01', '2030-01-01'), await W.at('s02', '2030-01-01')], [['grant', null, null], ['grant', null, null]]);
     is([await W.at('s03', '2027-01-01'), await W.at('s32', '2027-01-01')], [['tester', '2027-12-24', seat(1)], ['tester', '2027-12-24', seat(30)]]);
   });
+  await t('the owner always has Pro and AI: free months over, limits on, shop open or not; the next account has neither', async () => {
+    const all = { PRO_LAUNCH: LONG_AGO, PRO_SPLIT: '1', PRO_LATER: '' };
+    for (const env of [all, Object.assign({}, all, LIVE), Object.assign({}, all, { PRO_LAUNCH: '' })]) {
+      const W = await stand(env), o = W.owner('boss'), a = W.user('anna'), off = !env.PRO_LAUNCH;
+      is([(await W.me(o)).pro, (await W.me(a)).pro], [true, off], 'Pro: ');
+      for (const kind of ['explain', 'draft', 'bodyfat_photo', 'a kind nobody listed yet'])
+        is([await B.planRefuses(W.env, o, kind), await B.planRefuses(W.env, a, kind)], [false, !off], kind + ' refused: ');
+      is([await B.integrationsFull(W.env, o.id, 99), await B.integrationsFull(W.env, a.id, 99)], [false, !off], 'no room for one more service: ');
+      /* nobody is the owner by asking to be: only the secret names one */
+      is(await B.planRefuses(W.env, { id: a.id, role: 'owner', owner: true }, 'explain'), !off, 'by its own word: ');
+    }
+  });
   await t('billing/me carries the person\'s own place, before the launch too, and nothing about anybody else\'s', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: '2099-01-01' }, LIVE), { seats: true }), a = W.user('anna'), b = W.user('ben');
     is([(await W.me(a)).seat, (await W.me(b)).seat], [seat(1), seat(2)]);
@@ -310,7 +322,10 @@ async function stand(env, o) {
   await t('two taps give one page; a second plan closes the first page, so nobody pays twice', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO, PRO_YEARLY: '1' }, LIVE)), a = W.user('anna');
     const go = plan => W.call('POST', 'billing/checkout', { plan, now: true }, a);
-    const [x, y] = await Promise.all([go('month'), go('month')]);
+    /* At once means at once: both ask Stripe before either is answered, in one minute of the clock. Left to the
+       machine, a busy one let the first tap finish before the second began, and that is the next line's case (24 Dec). */
+    const real = Date.now, at = real(); W.S.together(2); Date.now = () => at;
+    let x, y; try { [x, y] = await Promise.all([go('month'), go('month')]); } finally { Date.now = real; }
     is(x.data.url, y.data.url, 'two pages');
     await go('year');
     is(Object.values(W.S.sessions).map(s => s.status), ['expired', 'open']);

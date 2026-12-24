@@ -48,6 +48,7 @@ const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
   const list=sportList(sc), T=today(), parts=[], plan=sc==='other'?{html:'',facts:[]}:formToday(sc);
+  if(sc!=='other')parts.push(sportPlan(sc));
   if(plan.html)parts.push(plan.html);
   const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
   if(td)parts.push('<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
@@ -55,7 +56,7 @@ function viewEndur(sc){
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>');
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
-  else if(!list.length)parts.push('<div class="card ndsoon"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
+  else if(!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
   if(sc!=='other')parts.push(formTiles(sc,1));
   if(list.length){
@@ -67,15 +68,26 @@ function viewEndur(sc){
   if(!list.length)parts.push(thrProfile(sc));
   parts.push(sportLogRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([calRow(sc),
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([sc==='other'?calRow(sc):'',gearRow(sc),
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
-  if(sc!=='other')parts.push(ndSoon(t('nd.soonSport')));
+  if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
-/* The one place a workout is logged from, the same main button on every mode (Gym has its own logger).
+/* Planning ahead, the first thing on Bike, Run and Swim, with workouts or without (Ivan, 24 Dec: «Скласти одне тренування вже можна,
+   але воно заховане: зроби видимим і очевидним»). The main button builds one of this sport; under it what is ready, what the person
+   has saved, and the calendar where all of it stands. */
+function sportPlan(sc){
+  const mine=stwList().filter(w=>w.sport===sc).length, ready=calTplKeys(sc).length;
+  const row=(ic,l,sub,go)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go});
+  return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+uiStack(uiBtn(t('build.title'),"go('calEdit',{sport:'"+sc+"'})",'primary'),
+    uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
+      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',calRow(sc,1)]))+'</div>';
+}
+/* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
+   what is done; where a workout can also be built for later (sportPlan) the white button is that one, and this one is quiet.
    It is the main button of the concept canvas (Ivan, 10 Dec); QA found it as a big card on Other and a quiet row on Bike/Run. */
 function sportLogRow(sc){
-  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div>';
+  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",sc==='other'?'primary':'')+'</div>';
 }
 /* This week of the sport: workouts, time, distance, climb; time against last week.
    A week with nothing in it says so and when the last one was; it does not compare nothing with nothing. */

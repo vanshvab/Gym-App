@@ -17,6 +17,7 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | We treat it as an app for the App Store and Google Play. The web app stays | 24 Dec |
 | New people need an account: no diary without one. Those who already use the app without one are not locked out; at 16–17 without a parent's permission the data stays on the phone | 24 Dec |
 | OVERHUMAN Pro is hidden with no date. The code stays, nothing of it shows, no limits apply (#521) | 24 Dec |
+| The owner's account always has everything of Pro and AI, whatever the switches, dates and payments say. The server decides it by the secret `OWNER_USER_ID` alone | 24 Dec |
 | Routes and GPS guidance wait. "My map" for running and walking stays: fog and the share explored. The track stays on the phone; the name of a city and its percentage reach the server only when the person shows them to friends | 24 Dec |
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
 | Gear with wear and an odometer for every sport, parts included | 24 Dec |
@@ -67,6 +68,8 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 5. **Nothing that came from a connected service goes to an AI**, nor does a figure it filled in on another workout. A person's gear
    and the distances added up for it go neither to an AI nor to a coach (Ivan, 24 Dec).
 6. A body photo goes to AI only for an adult who agreed to it, and is not kept after the reading.
+7. One person's AI costs at most $1 a calendar month at each provider and $2 in all, every feature and import together (Ivan,
+   24 Dec: «якщо 2 моделі, це $2, це максимум, тотал по моделях»). Past it the app works on its rules: `worker/ai-guard.js`.
 
 ## 5. Personal data
 
@@ -105,20 +108,24 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 | Garmin | Applied, no answer | Nothing from Garmin to an AI |
 | Wahoo | Questions sent, no answer | No disclosure to anyone even with consent, so none to a coach or an AI; no location kept; erase within 48 hours when asked; no fee for the connection itself |
 | MyWhoosh | Letter sent, no answer | Files (.ZWO) work meanwhile |
-| Suunto | Form filled, waits for Ivan's signature | "Suunto compatible" logo and a link to suunto.com, express consent, only the data needed, their written approval for subcontractors |
+| Suunto | Applied and the agreement signed, 24 Dec; an answer is promised in two weeks | "Suunto compatible" logo and a link to suunto.com, express consent, only the data needed, their written approval for subcontractors |
 | COROS | After launch, when there are users | Delete within 24 hours of disconnecting; breach notice within 24 hours; name COROS and the watch model beside the data; a coach sees it only with COROS's approval |
-| Polar, Hammerhead | Put off: their terms limit apps like ours | No keys, no rows in the app. The code stays |
+| Polar, Hammerhead | Put off: their terms limit apps like ours | No keys, no rows among the connections. The code stays. The planned workout as a file for a Karoo stays too: it needs no connection (24 Dec) |
 | Zwift | Closed until spring 2027 | Files work meanwhile |
 | TrainingPeaks | Not applying. Owned by Garmin since July 2026 ([Garmin's release](https://www.garmin.com/en-US/newsroom/press-release/corporate/garmin-acquires-trainingpeaks-and-trainheroic-leading-endurance-and-strength-training-platforms-for-athletes-and-coaches/)) | Import of the person's own files |
 | Apple Health, Health Connect | With the native apps | Ask per kind of data; never for advertising |
 
 - A service is switched on only after its **current** terms were read whole and each line has its place in the code. Details:
   `docs/partner-applications.md`, and `docs/legal/connection-terms.md` once it is in main.
-- Only official APIs. When two agreements differ, keep to the stricter one.
+- Only official APIs.
+- **Deleting, each service by its own term** (24 Dec). The person disconnects: at once. The access ends on the service's side:
+  Wahoo 7 days, because its agreement names no number and a failure must not erase a history; COROS 24 hours on the server.
+  Where one mechanism serves several services, the stricter term wins.
 - Chats prepare applications. Nobody sends one, signs or agrees to terms without Ivan.
 
 ### 6.3 Names of others
 - TSS, CTL, ATL, TSB, NP, IF and their full names are not used in the app. We say Load, Fitness, Fatigue, Form, Weighted power.
+- Races by neutral names only, never a brand's: «Full distance · 3.8 / 180 / 42.2 km», not the name of a race series (Ivan, 24 Dec: «щоб усім було зрозуміло»).
 - No logos, screens or texts of other products. A partner's logo only by its own rules.
 
 ### 6.4 Before coaches, nutritionists, maps with guidance, or Pro
@@ -129,7 +136,8 @@ coach, which can be taken back; coaches are 18 or over; for Pro a simple cancell
 
 1. Passwords, codes, cards and keys are typed by Ivan only, straight into the service. Never ask for them in a chat, and never
    print one in a log, a test or a PR.
-2. Never in the repository: secrets, account numbers, D-U-N-S, home address, phone, private emails, real people's data, paths
+2. Never in the repository: secrets, account numbers, D-U-N-S, the address (except on the pages where the law requires the
+   seller's address, such as `terms.html`; 24 Dec), phone, private emails, real people's data, paths
    with a user name, or a weakness that is not fixed yet. A weakness goes to Ivan in the chat.
 3. The old Cloudflare account, its database and the backups stay until Ivan says otherwise. Nothing old is deleted in passing.
 4. Every new route of the server: who may call it, whose data it returns, a rate limit, and a test that a stranger gets nothing.
