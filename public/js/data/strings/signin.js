@@ -27,6 +27,10 @@ strings('signin',{
   /* The session ended by itself, and what this phone holds without an account: neither is lost. */
   again:     ['@{handle}, sign in again. Everything on this phone is still here.', '@{handle}, увійди ще раз. Усе на цьому телефоні на місці.'],
   keep:      ['Everything you logged on this phone will go into your account.', 'Усе, що записано на цьому телефоні, перейде у твій акаунт.'],
+  waits:     {en:{one:'{n} workout is waiting for you',other:'{n} workouts are waiting for you'},
+              uk:{one:'{n} тренування чекає на тебе',few:'{n} тренування чекають на тебе',many:'{n} тренувань чекають на тебе',other:'{n} тренування чекає на тебе'}},
+  waitsS:    ['Sign in, and they go into your account.', 'Увійди, і записи перейдуть у твій акаунт.'],
+  waitsSave: ['Save to a file', 'Зберегти у файл'],
   mail:      ['Your email', 'Твоя пошта'],
   send:      ['Send code', 'Надіслати код'],
   google:    ['Sign in with Google', 'Увійти через Google'],
