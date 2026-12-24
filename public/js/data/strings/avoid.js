@@ -64,7 +64,7 @@ strings('avoid',{
   backStart:       ['First time back: go lighter than {w} kg','Після перерви почни легше, ніж {w} кг'],
   backStartAny:    ['First time back: start easier','Після перерви почни легше'],
   backInfo:        ['After a break','Після перерви'],
-  backInfoD:       ['You choose the weight: the app suggests none today. If something hurt or was injured, ask a doctor or a physiotherapist when to load it again.','Вагу обираєш ти: сьогодні застосунок нічого не підставляє. Якщо був біль чи травма, спитай лікаря або фізіотерапевта, коли знову навантажувати це місце.'],
+  backInfoD:       ['You choose the weight: the app suggests none today. If something hurt or was injured, ask a doctor or a physiotherapist when to load it again.','Вагу обираєш ти: сьогодні застосунок нічого не підставляє. Після болю чи травми спитай лікаря або фізіотерапевта, коли знову навантажувати це місце.'],
   backHold:        ['The first {n} weeks after a break: the weight stays','Перші {n} тижні після перерви вага не росте'],
   backMax:         ['The first {n} weeks after a break: no max attempts','Перші {n} тижні після перерви без спроб на максимум'],
   fixDrop:         ['the place is empty: {area} is marked','місце порожнє: позначено {area}'],
