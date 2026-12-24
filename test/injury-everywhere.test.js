@@ -44,7 +44,7 @@ const ok=(name,c,why)=>{if(c){pass++;console.log('PASS '+name)}else{fail++;conso
     const PATHS={
       'ready programmes':()=>({ids:[].concat(...(typeof PROGRAMS!=='undefined'?PROGRAMS:PROGS).map(p=>slots(progSeed(p.id,'library').days)))}),
       'a ready programme on other days':()=>({ids:[].concat(...['ul4','fb3','ppl6'].map(id=>[2,3,4,5].map(n=>{editProgram(id);mbDays(n);return slots(MB.days)})).flat())}),
-      'first movements of an empty workout':()=>({ids:FS_COMMON.gym.concat(FS_COMMON.home)}),
+      'first movements of an empty workout':()=>{ST.sessions=[];const h=fsBlank();return{ids:[...h.matchAll(/addEntry\('([^']+)'/g)].map(m=>m[1])}},
       'a workout of the running plan':()=>work(active()),
       'a block repeated':()=>work(repeatMeso(active())),
       'a past workout repeated':()=>{const ids=[];ST.sessions.slice(0,6).forEach(s=>{ST.draft=null;freeAgain(s.id);if(ST.draft)ST.draft.entries.forEach(e=>{if(e.sets.length)ids.push(e.exId)})});ST.draft=null;return{ids}},
@@ -69,8 +69,8 @@ const ok=(name,c,why)=>{if(c){pass++;console.log('PASS '+name)}else{fail++;conso
     const start=()=>{const m=active();beginDay(m,m.days.findIndex(d=>d.slots.some(s=>s.exId==='s_bench_press')),2);return ST.draft.entries.findIndex(e=>e.exId==='s_bench_press')};
     safe('forbidOne',()=>{exHurts('s_bench_press',swapArea('s_bench_press'));return{off:!!exBlocked('s_bench_press'),
       alsoOff:['s_pec_deck','s_cable_fly','s_push_up','s_dumbbell_bench_press'].filter(i=>exById(i)&&exBlocked(i))}});
-    safe('hurtsList',()=>{const ei=start();go('swap',{ei});swapWhy('hurts');return document.querySelectorAll('#swlist .k-row').length});
-    safe('markLive',()=>{start();const n=ST.draft.entries.length;painAdd('shoulder');
+    safe('hurtsList',()=>{const ei=start();go('hurt',{ei});hurtSwap(ei);const n=document.querySelectorAll('#swlist .k-row').length,to=SWAP_UI.rule[0].id;swapTake(to);const e=ST.draft.entries.find(x=>x.exId===to);return e&&e.sets.length?n:0});
+    safe('markLive',()=>{const m=active();beginDay(m,m.days.findIndex(d=>d.slots.some(s=>s.exId==='s_overhead_press')),2);const n=ST.draft.entries.length;painAdd('shoulder');
       return{n0:n,n1:ST.draft.entries.length,still:ST.draft.entries.filter(e=>e.exId==='s_overhead_press'&&e.sets.some(s=>!s.done)).length,had:active().days.some(d=>d.slots.some(s=>s.exId==='s_overhead_press'))}});
     safe('kept',()=>{injuriesEdit().push({area:'shoulder',how:'tweak',since:today(),off:[]});return fixDay([{exId:'s_lateral_raise',sets:3},{exId:'s_overhead_press',sets:3}]).slots.map(s=>s.exId)});
     safe('limbNote',()=>{limbsOut().push({limb:'arm',side:'r',since:today()});return fixesNote(fixPlan([{name:'a',slots:[{exId:'s_bench_press'},{exId:'s_leg_press'}]}]).notes).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')});
@@ -111,6 +111,26 @@ const ok=(name,c,why)=>{if(c){pass++;console.log('PASS '+name)}else{fail++;conso
   ok('the swap list offers no knee movement with an injured knee',Array.isArray(o.swapRules)&&!o.swapRules.some(i=>KNEE.includes(i)),js(o.swapRules));
   ok('the AI is given no knee movement with an injured knee',o.aiPool.length>10&&!o.aiPool.some(i=>KNEE.includes(i)),js(o.aiPool));
   ok('an AI answer with a knee movement loses it',o.aiAnswer.includes('s_bench_press')&&!o.aiAnswer.some(i=>KNEE.includes(i)),js(o.aiAnswer));
+
+  /* One mark, one movement; an older mark is asked about once and never loosened by itself. */
+  const m1=await P.page.evaluate(()=>{
+    ST.profile.inj=[];ST.profile.limb=[];ST.draft=null;exHurts('s_bench_press','chestA');
+    const one=[!!exBlocked('s_bench_press'),!!exBlocked('s_incline_dumbbell_press')];
+    ST.profile.inj=[{area:'chestA',since:'2026-01-02',off:['s_bench_press']}];
+    const old=!!exBlocked('s_incline_dumbbell_press'),ask=injWide().length;injNarrow(0,true);
+    const nar=[!!exBlocked('s_bench_press'),!!exBlocked('s_incline_dumbbell_press'),injWide().length];
+    injMark('chestA');const wide=!!exBlocked('s_incline_dumbbell_press');
+    /* the plan is the person's: a marked movement keeps its place in it, and its sets are back with the mark gone */
+    const m=ST.mesos.find(x=>x.active),before=js(m.days);function js(x){return JSON.stringify(x)}
+    beginDay(m,m.days.findIndex(d=>d.slots.some(s=>s.exId==='s_bench_press')),2);
+    const e=()=>ST.draft.entries.find(x=>x.exId==='s_bench_press'),held=[!!e().pain,e().sets.length],ch=routineChanges(ST.draft).length;
+    ST.profile.inj=[];hurtSync();
+    return{one,old,ask,nar,wide,held,ch,plan:before===js(m.days),back:[!!e().pain,e().sets.length>0]};
+  });
+  ok('one painful movement shuts that movement and not the whole place',m1.one[0]&&!m1.one[1],js(m1.one));
+  ok('a mark made before still shuts the place until the person answers, and is asked about once',m1.old&&m1.ask===1&&m1.nar[0]&&!m1.nar[1]&&m1.nar[2]===0,js(m1));
+  ok('marking the place after one movement shuts the place',m1.wide);
+  ok('a marked movement of the own plan keeps its place, the plan is untouched and the sets return with the mark gone',m1.held[0]&&!m1.held[1]&&m1.ch===0&&m1.plan&&!m1.back[0]&&m1.back[1],js(m1));
 
   /* The diagnosis goes nowhere but the person's own account copy. Each sender is the real one; the wire is read. */
   sent.length=0;

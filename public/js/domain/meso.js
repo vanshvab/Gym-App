@@ -560,7 +560,13 @@ const LOADWHY={
   dl1:'Розвантаження: вага першого тижня, половина повторів',
   dl2:'Розвантаження, друга половина тижня: половина ваги першого тижня, половина повторів'
 };
+/* What the engine suggests, then what the body allows today (avoid.js bodyLoad). A question about a past session
+   (o.beforeId, o.date) is answered as it stood, with no mark of today in it. */
 function suggestLoad(exId,m,w,o){
+  const sg=planLoad(exId,m,w,o);
+  return sg&&!(o&&(o.beforeId||o.date))&&typeof bodyLoad==='function'?bodyLoad(exId,sg):sg;
+}
+function planLoad(exId,m,w,o){
   o=o||{};
   const p=lastPerf(exId,o.beforeId,m&&o.dayIdx!=null?{mesoId:m.id,dayIdx:o.dayIdx}:null); if(!p||!p.top)return null;
   const b=p.top, lo=o.lo||5, hi=Math.max(lo,o.hi||30);
@@ -1027,6 +1033,7 @@ function applyFeedback(m,sess){
     /* A plan with priority muscles (plan-prio.js) grows those and holds the rest: no
        set is added to a held muscle that has its maintenance sets. Taking sets away is as ever. */
     const hs=c.d>0?holdSets(m,k):null;
+    if(c.d>0&&typeof musMarked==='function'&&musMarked(k)){row.why='marked';return}   // a marked place never gets sets added (Ivan, 24 Dec)
     if(hs!=null&&(plannedDirect(m,w+1)[k]||0)>=hs){row.why='held';return}
     /* The diet has a say in adding sets (dietTraining, via trainingLimits):
        on a hard cut — a deficit past 500 kcal, a rate past 0.75 %/week, or a
@@ -1099,7 +1106,7 @@ function commitSession(d,o){
     d.rx=planKept(d.plan);
     d.entries.forEach(en=>{if(en.src!=null&&d.rx[en.src])en.rx=en.src});
   }
-  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src;delete en.pn;delete en.nb;delete en.nw});
+  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src;delete en.pain;delete en.own;delete en.pn;delete en.nb;delete en.nw});
   d.entries=d.entries.filter(en=>en.sets.length);
   d.durationMin=sessionMinutes(d,now);
   if(f.date&&/^\d{4}-\d{2}-\d{2}$/.test(f.date))d.date=f.date;
