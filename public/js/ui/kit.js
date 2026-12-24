@@ -567,10 +567,17 @@ function segFit(s){
   s.style.setProperty('--seg-pad',Math.max(10,Math.ceil((s.clientWidth-three)/8*2)/2)+'px');
 }
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){segFit(document.querySelector('#barSeg .k-segfit'))});
+/* Where the docked switch was slid to, read by render() before it hides the app bar (app.js): on a tab whose header
+   is hidden (Analytics, Food) the bar is display:none until segDock shows it again, and a box laid out hidden loses
+   its scroll — the strip went back to its first item on every tap and then slid to the chosen one (Ivan's recording,
+   24 Dec: «Ти не виправив слайдер»). */
+let SEGHOLD=null;
+function segHold(){const s=document.querySelector('#barSeg .k-segstrip');SEGHOLD=s?{id:s.id,x:s.scrollLeft}:null}
 function segDock(){
   const bar=document.querySelector('.appbar'), slot=document.getElementById('barSeg'), v=document.getElementById('view');
+  const held=SEGHOLD;SEGHOLD=null;
   if(!bar||!slot||!v)return;
-  const was=slot.querySelector('.k-segstrip'), wid=was?was.id:null, wx=was?was.scrollLeft:0;
+  const was=slot.querySelector('.k-segstrip'), wid=held?held.id:was?was.id:null, wx=held?held.x:was?was.scrollLeft:0;
   const pin=v.querySelector('.k-segbar'), row=v.querySelector('.k-pinrow');
   slot.textContent='';
   if(!pin&&!row){bar.classList.remove('hasseg','haspin','segonly');return}

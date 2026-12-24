@@ -1,6 +1,14 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
 
+
+## The switch no longer jumps to its start on a tap (24 Dec 2026, bug)
+Ivan's recording on Analytics: slid to Run / Swim / Hiking, every tap sent the strip back to Overall and slid it again.
+- On a tab with no header (Analytics, Food) `render()` hides the app bar until `segDock()` shows it; laid out hidden, the
+  docked strip lost its scroll. `segHold()` (kit.js) reads it first, from `render()` before `.hide`; `segDock()` puts it back.
+- A tap beside the last item still moved the strip 16 px and back: the sliding pill, as wide as the item it leaves, made
+  the row wider and `scroll-snap` followed. `.k-segstrip.moving{scroll-snap-type:none}` in `index.html`.
+- `test/seg-strip-stays.test.js` (4 of 4 red with both taken out).
 ## Bottom bars under real safe areas (23 Dec 2026, bug)
 After #421 (workout bar half off the screen) every reachable screen with a `.k-bar`, and the food pick bar, was driven
 with an iPhone's insets (59 / 34), a real touch, `renderBg()` in the middle of the drag, and the keyboard for its fields.

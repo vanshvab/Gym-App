@@ -262,6 +262,7 @@ function render(){
      The first run has none: the wordmark and the steps are on its pages. */
   const showBar=!gate&&!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
+  try{segHold()}catch(e){}           // the docked switch's sideways place, read before the bar can be hidden (ui/kit.js)
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
   const onLog=!!(cur&&cur.screen==='log'&&ST.draft), row=$('#barRow');

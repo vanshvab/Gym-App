@@ -5545,6 +5545,9 @@ button.k-tl:active{background:var(--tile-2)}
    while it slides from the old item to the new one, and the live item lets it through for that moment. */
 .k-segpill{grid-row:1;border-radius:var(--r-sm);background:var(--fg);pointer-events:none;opacity:0}
 .k-segstrip.moving .k-segpill{opacity:1}
+/* While the pill slides it is as wide as the item it leaves, past the row's end beside the last item: the strip would snap
+   to that wider row and back, 16 px each way. It holds still until the pill stands (kit.js segSettle). */
+.k-segstrip.moving{scroll-snap-type:none}
 .k-segrow>button{grid-row:1;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
   height:var(--tap);padding:0 var(--sp-2);border-radius:var(--r-sm);background:none;color:var(--fg);
   font-size:var(--fs-sm);font-weight:600;white-space:nowrap;scroll-snap-align:center}
