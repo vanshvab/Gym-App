@@ -119,7 +119,7 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
   /* the same word, spelt the same, in Norwegian and in English */
   const SAME='a abs all alt android app april arm at august best biceps bit data db diet fast fat for full g google hack halv hard helt hold hurt i iphone kan kcal kg km label langs load m man mat max min mine minus mot not nov november offer on over pdf per plan plus press problem program protein reps reserve s salt sep september shakshuka sprint start store stress support t tempo time timer to trapezius triceps under var w watt'.split(' ');
   const words=(a)=>new Set(a.flatMap(s=>s.toLowerCase().match(/[a-zæøåé]+/g)||[]));
-  await t('/no/ and /en/ share no word but names and the words that are the same in both, and /no/ writes numbers the Norwegian way',async()=>{const nb=(await walks.nb),en=words((await walks.en).said),names=NAMES.map(x=>x.toLowerCase());
+  await t('/no/ and /en/ share no word but names and the words that are the same in both, and /no/ writes numbers the Norwegian way',async()=>{const own=s=>!/^(Språk: NO, norsk|NO|Language: EN, English|EN)$/.test(s),w0=await walks.nb,nb={...w0,said:w0.said.filter(own)},en=words((await walks.en).said.filter(own)),names=NAMES.map(x=>x.toLowerCase());
     none([...words(nb.said)].filter(w=>en.has(w)&&!SAME.includes(w)&&!names.includes(w)).map(w=>w+' in "'+cut(nb.said.find(s=>new RegExp('(^|[^a-zæøå])'+w+'($|[^a-zæøå])','i').test(s))||'')+'"'));
     none(nb.said.filter(s=>/[\u0400-\u04FF]/.test(s)||/\d\.\d/.test(s)||/\d%/.test(s)).map(cut));none([...en].filter(w=>/[æøå]/.test(w)));none(nb.img.filter(s=>/-uk\./.test(s)));
     none(nb.said.filter(s=>/(?<![\d.,:–])1\s(uker|netter|timer|minutter|repetisjoner|dager)(?![a-zæøå])/.test(s)||/(?<![\d.,:])([02-9]|\d{2,})\s(uke|natt|time|minutt|repetisjon|dag)(?![a-zæøå])/.test(s)).map(cut));
@@ -130,11 +130,33 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
     none(LANGS.filter(l=>HTML[l].split(l==='nb'?'under arbeid.':l==='uk'?'працює українською':'works in&nbsp;English').length!==2&&l!=='nb'));if((HTML.nb.match(/Norsk er/g)||[]).length!==1)throw new Error('the line about Norwegian is written twice')});
   await t('the language switch opens the same page in the other language, at the same section, and back',async()=>{
     const {p,c}=await open(1440,900);await p.evaluate(()=>document.querySelector('#food').scrollIntoView());await p.waitForTimeout(200);
-    if(await p.evaluate(()=>document.querySelectorAll('.lang').length)!==6)throw new Error('two links in each of three switches expected');
+    if(await p.evaluate(()=>document.querySelectorAll('.lang').length)!==8)throw new Error('three links in each of two buttons and two in the footer expected');
     const go=l=>p.evaluate(l=>document.querySelector('footer .lang[lang='+l+']').click(),l);
     await go('nb');await p.waitForURL('**/no/#food');await p.waitForFunction(()=>document.querySelector('.lang').hash==='#food');
     await go('en');await p.waitForURL('**/en/#food');if(await p.evaluate(()=>document.documentElement.lang)!=='en')throw new Error('not English');await p.waitForFunction(()=>document.querySelector('.lang').hash==='#food');
     await go('uk');await p.waitForURL('**/uk/#food');await c.close();
+  });
+
+  /* Ivan, 24 Dec, of the bare «УКР» beside Start: «Нормальну кнопку зроби» */
+  await t('the language is a button beside Start, as tall as it, that opens a list of three and leads to the same section',async()=>{
+    const CODE={en:'EN',nb:'NO',uk:'УКР'};
+    none((await Promise.all(LANGS.flatMap(l=>[[320,568],[390,844],[844,390],[820,1180],[1024,768],[1440,900]].map(async([w,h])=>{const {p,c,bad}=await open(w,h,l),at=l+' '+w+': ',out=[];
+      const r=await p.evaluate(()=>{const v=q=>[...document.querySelectorAll(q)].filter(e=>e.checkVisibility()),R=e=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height}},d=v('.lgm')[0],s=d.querySelector('summary');
+        const o={n:v('.lgm').length,code:s.textContent.trim(),b:R(s),go:R(d.nextElementSibling),wm:R(v('.wm')[0]),shut:s.getAttribute('aria-expanded'),bg:getComputedStyle(s).backgroundColor};s.click();return new Promise(k=>setTimeout(()=>{o.open=s.getAttribute('aria-expanded');o.L=R(d.querySelector('.lgl'));
+          o.a=v('.lgl a').map(e=>[e.textContent,e.lang,e.getAttribute('aria-current'),R(e).h]);o.over=document.documentElement.scrollWidth-innerWidth;k(o)},250))});
+      if(r.n!==1||r.code!==CODE[l])out.push('the button says '+r.code);if(r.b.w<44||r.b.h<44||Math.abs(r.b.h-r.go.h)>.5||r.b.t!==r.go.t)out.push('size '+JSON.stringify(r.b));
+      if(r.go.l-r.b.r<8||r.b.l-r.wm.r<8||r.go.r>w)out.push('crowded: '+(r.go.l-r.b.r)+', '+(r.b.l-r.wm.r));if(/, 0\)$/.test(r.bg))out.push('no surface of its own');if(r.shut!=='false'||r.open!=='true')out.push('aria-expanded '+r.shut+' '+r.open);
+      if(r.a.map(x=>x[0]).join()!=='English,Українська,Norsk'||r.a.some(x=>x[3]<44||(x[2]==='page')!==(x[1]===l)))out.push('list '+JSON.stringify(r.a));if(r.L.l<0||r.L.r>w||r.L.b>h||r.over>0)out.push('the list leaves the screen');
+      await c.close();return out.concat(bad).map(x=>at+x)})))).flat());
+    const {p,c}=await open(1440,900,'en'),isOpen=()=>p.evaluate(()=>document.querySelector('.nin .lgm').open),focus=()=>p.evaluate(()=>document.activeElement.tagName),b1=p.locator('.nin .lgm summary');
+    await b1.focus();await p.keyboard.press('Enter');if(!await isOpen())throw new Error('Enter does not open it');await p.keyboard.press('Tab');if(await focus()!=='A')throw new Error('Tab does not enter the list');
+    await p.keyboard.press('Escape');if(await isOpen()||await focus()!=='SUMMARY')throw new Error('Escape: open '+await isOpen()+', focus '+await focus());
+    await p.keyboard.press('Space');await p.keyboard.press('Shift+Tab');if(await isOpen())throw new Error('stays open when the focus leaves');
+    await b1.click();await p.mouse.click(300,500);if(await isOpen())throw new Error('a press outside does not close it');
+    await b1.click();await p.click('.nin .lgl [aria-current]');if(await isOpen()||!p.url().endsWith('/en/'))throw new Error('the current language: '+p.url());
+    await p.evaluate(()=>document.querySelector('#run').scrollIntoView());await p.waitForFunction(()=>document.querySelector('.nin .lang').hash==='#run');await b1.click();await p.click('.nin .lgl [lang=nb]');await p.waitForURL('**/no/#run');await c.close();
+    /* no script at all: the button still opens and the links are links */
+    const n=await b.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),q=await n.newPage();await q.goto(base+'/en/');await q.click('.hd .lgm summary');await q.click('.hd .lgl [lang=uk]');await q.waitForURL('**/uk/');await n.close();
   });
 
   /* Ivan, 24 Dec, of the switch on the live page: «Ширше зроби і слайдером» */
