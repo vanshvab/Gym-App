@@ -69,7 +69,7 @@ function crewHeadRight(){
 async function loadCrew(){
   const k=crewTab();
   const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
-  try{CREWDATA[k]=await api(route);CREWERR[k]=null}catch(e){CREWDATA[k]=null;CREWERR[k]=e}
+  try{CREWDATA[k]=await api(route);CREWERR[k]=null;frKeep()}catch(e){CREWDATA[k]=null;CREWERR[k]=e}
   delete CREWBUSY[k];
   if(crewTab()===k)renderBg();
   if(CREWDATA[k])safNoticeCheck();
@@ -947,7 +947,7 @@ async function safBlock(h){
     /* and off their profile and their post, back to what they were opened from */
     NAV=NAV.filter(function(x){const p=x.params||{};
       return!((x.screen==='friend'&&p.handle===h)||(x.screen==='post'&&POST&&POST.data&&POST.data.handle===h&&String(p.id)===String(POST.id)))});
-    CREWDATA={};setCrew(crewTab());if(typeof pulse==='function')pulse();
+    CREWDATA={};seenSet('friends',null);seenSet('feed',null);setCrew(crewTab());if(typeof pulse==='function')pulse();
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 async function safBlockedSheet(){

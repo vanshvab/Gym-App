@@ -238,6 +238,7 @@ function normalizeDraft(d){
     en.sets=Array.isArray(en.sets)?en.sets.filter(s=>s&&typeof s==='object'):[];
     if(!(en.rest>0)||(!own&&en.rest===def))en.rest=null;
     if(typeof en.note!=='string')en.note='';
+    if(en.pain&&(typeof en.pain!=='object'||!Array.isArray(en.pain.held)))en.pain=null;
   });
   if(!(d.started>0))d.started=Date.now();
   if(!d.id)d.id=uid();
@@ -387,6 +388,8 @@ function routineChanges(d){
     if(!p){out.push({t:'add',exId:en.exId,sets:Math.max(1,liveSets(en)),at:i});return}
     used[en.src]=1;
     const n=liveSets(en);
+    /* Left empty or stopped because of a marked place (avoid.js draftGate): today's, never the plan's. */
+    if(en.pain)return;
     if(en.exId!==p.exId)out.push({t:'swap',from:p.exId,to:en.exId,src:en.src});
     /* A recovery session is halved by the engine for one day only; its set
        count is not the plan's and is never written back. */
@@ -452,6 +455,7 @@ function applyRoutineChanges(m,d){
       sl={exId:en.exId,repLow:t.lo||rr[0],repHigh:t.hi||rr[1],note:'',rest:en.rest,
         ws:Array.from({length:m.weeks},(_,j)=>j+1>=w?n:0),dl:deload?n:Math.max(1,Math.round(n/2))};
     } else {
+      if(en.pain)return sl;
       if(sl.exId!==en.exId&&sl.startW)sl.startW=0;   /* the old movement's starting weight */
       if(sl.exId!==en.exId){sl.exId=en.exId;finisherSwapped(sl)}
       if(!p.rec&&liveSets(en)>0&&n!==p.sets){

@@ -24,6 +24,20 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - Wave 2: "My devices / sign out others"; muscle distribution A + C; friends groups; coach accounts (paused by Ivan).
 - After the old chats stop: pick up every open pick from their handoffs and show it to Ivan (picture before code).
 
+## Postponed without a date (Ivan, 24 Dec 2026). Nothing is deleted, nothing of it is shown to people
+
+**Pro.** «Pro ХОВАЄМО й відкладаємо, нічого не видаляємо.» How it is hidden and what brings it back: `specs/pro-hidden.md`. Work on selling it is stopped:
+- Website, Stripe: ready in code (orders, the customer's page, cancelling, withdrawal, letters, the owner's rehearsal on a test key). Not done: the live keys and the price in Stripe, so nothing could ever be bought.
+- App Store and Google Play: on the branch `pr/store-app-1224` (`handoffs/store-app.md` there): the store apps sell nothing and name no price. Not started: the purchase screen, the native shop, the server's reading of store purchases.
+- The four future functions of Pro stay in the plan, without a date.
+- The abuse limits of the AI and its money stop stay on.
+
+**Maps, routes and following by GPS.** «Поки без карт.» The code stands on the branch `pr/explored-map-1223`, switched off and not merged. Map files are not uploaded; the search for local routes is not started.
+- To come back it needs: the safety screen before the first Start; a legal check; the business form; easy routes only at first.
+- Until then: no "Soon", no mention in the store texts, no permission for constant (background) location in the apps.
+- Ordinary running and cycling, their recording, charts and sync are not affected.
+- Ivan's clarification of the same day: «My map» for running and walking (what the person has already covered, no way led and none advised) goes on in a PR of its own, switched off until his yes.
+
 # Task queue (coordinator)
 
 New tasks wait here until their area chat is free. When a chat closes, its successor takes its tasks from here together with its handoff.

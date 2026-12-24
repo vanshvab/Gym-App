@@ -377,9 +377,13 @@ function suppEdit(){
   if(!s.train)s.train='18:00';
   if(!s.bed)s.bed='23:00';
   if(!s.wake)s.wake='07:30';
-  if(s.remind===undefined)s.remind=true;
+  /* `remind` is not filled in: on is what suppState() answers until the person has said
+     otherwise, and a default written here would be stamped as their answer. */
   return s;
 }
+/* The reminder switch, from Food and from Settings. Through suppEdit: suppState() hands
+   out a copy, and an "off" written into it was never kept. */
+function suppRemindSet(on){suppEdit().remind=!!on}
 const suppMine=()=>suppState().stack.filter(x=>suppDef(x.id));
 const suppHas=id=>suppMine().some(x=>x.id===id);
 
@@ -672,21 +676,34 @@ function suppPattern(id,days){
 }
 
 /* ---------- the plan the server needs for reminders ----------
-   The next seven days, each item at its time, already filtered to the days
-   it is due. The server only has to compare times; it knows nothing about
-   training plans. */
+   The next 35 days, each item at its time, already filtered to the days it is
+   due. The server only has to compare times; it knows nothing about training
+   plans, and it hears from the phone only when the app is opened: with seven days
+   a weekly dose was never in the plan, and a daily one fell silent a week later.
+   An item with nothing due after today in the 35 (every 60 days, a long pause) sends its
+   next day. A plan that would be too large ends at a whole day, never inside one. */
+const SUPP_PLAN_DAYS=35;    // @source S283
+const SUPP_PLAN_NEXT=366;   // @source S283
+const SUPP_PLAN_MAX=2000;   // @source S283 — the server refuses more (worker/push.js SUPP_ITEMS_MAX)
 function suppSchedule(){
-  const out=[];
-  for(let i=0;i<7;i++){
-    const d=addDays(today(),i);
+  const out=[], seen={};
+  const day=function(d,only){
+    const l=[];
     suppToday(d).forEach(function(x){
+      if(only&&seen[x.id])return;
       const def=suppDef(x.id);
       const auto=x.auto!==false&&!suppOwnClock(def);
       const slots=auto?[suppIdeal(x.id,d)]:suppSlots(x), done=suppDoneCount(x.id,d);
       slots.forEach(function(tm,k){
-        out.push({date:d,time:tm,id:x.id,name:def.n,taken:slots.length===1?suppTaken(x.id,d)===true:k<done});
+        if(d>today())seen[x.id]=1;
+        l.push({date:d,time:tm,id:x.id,name:def.n,taken:slots.length===1?suppTaken(x.id,d)===true:k<done});
       });
     });
-  }
+    if(out.length&&out.length+l.length>SUPP_PLAN_MAX)return false;
+    out.push(...l); return true;
+  };
+  for(let i=0;i<SUPP_PLAN_DAYS;i++)if(!day(addDays(today(),i)))return out;
+  const later=()=>suppMine().some(x=>{const c=(suppDef(x.id)||{}).sched;return !seen[x.id]&&c&&c.kind!=='prn'&&c.kind!=='train'});
+  for(let i=SUPP_PLAN_DAYS;i<SUPP_PLAN_NEXT&&later();i++)if(!day(addDays(today(),i),true))break;
   return out;
 }
