@@ -31,7 +31,8 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
     const toSport=async sc=>{
       await tap(await ev(()=>innerWidth>=1024)?'nav button, .tabbar button':'.tabbar button',lang==='en'?'Sport':'Спорт');
       const seg=await ev(sc=>{const b=[...document.querySelectorAll('.seg button,.segslot button,[role=tab],[role=radio]')].find(e=>(e.getAttribute('onclick')||'').includes("'"+sc+"'")||e.dataset.k===sc||e.dataset.v===sc);if(!b)return null;b.scrollIntoView({inline:'center',block:'nearest'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sc);
-      must(seg,'no mode '+sc+' in the switch');await wait(200);await p.mouse.click(seg[0],seg[1]);await wait(500);
+      must(seg,'no mode '+sc+' in the switch');await wait(200);await p.mouse.click(seg[0],seg[1]);
+      await p.waitForFunction(x=>TAB==='train'&&scopeOf('sport.scope',sportScopes(),'gym')===x&&(!STW_METRICS[x]||document.querySelector('#sportplan')),sc,{timeout:15000});await wait(500);   // the screen itself, then its slide
     };
     for(const [vw,vh] of [[320,568],[390,844],[1440,900]]){
       await p.setViewportSize({width:vw,height:vh});

@@ -394,7 +394,7 @@ const ND_SCREENS=[
   ['nd-cal-add-gym',   nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'gym'}}]")],
   /* from Sport › Run and Bike: only the ready ones, only one's own */
   ['nd-cal-ready',     nd("ST.cal={};NAV=[{screen:'calAdd',params:{sport:'run',only:'ready'}}]")],
-  ['nd-cal-mine',      nd("ST.cal={};window.__stw0=ST.stw;ST.stw=[Object.assign(stwFromTpl('vo2','bike'),{id:'mine1',name:'Tuesday hills',at:1,off:false})];NAV=[{screen:'calAdd',params:{sport:'bike',only:'mine'}}]")],
+  ['nd-cal-mine',      nd("ST.cal={};window.__stw0=ST.stw;ST.stw=[Object.assign(stwFromTpl('vo2','bike'),{id:'mine1',name:LANGUAGE()==='en'?'Tuesday hills':'Горби у вівторок',at:1,off:false})];NAV=[{screen:'calAdd',params:{sport:'bike',only:'mine'}}]")],
   ['nd-cal-mine-none', nd("ST.stw=window.__stw0||[];NAV=[{screen:'calAdd',params:{sport:'swim',only:'mine'}}]")],
   ['nd-cal-edit',      nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}]")],
   ['nd-cal-edit-plan', nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}},{screen:'calEdit',params:{cal:'c1'}}]")],
