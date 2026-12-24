@@ -62,7 +62,7 @@ function viewTrainBody(m){
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
-  let h=plansEntry()+(backNow?reopenCard(m):'')+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
+  let h=plansEntry()+planDaysRow()+(backNow?reopenCard(m):'')+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
   h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
   h+='<div class="weeks">';
   /* A block shows all of its weeks: that is its shape. A plan run without a
@@ -352,6 +352,8 @@ function stimSheet(){
 /* ---------- start / resume a session ---------- */
 function startDay(mesoId,dayIdx,week){
   if(ST.draft){toast('Спочатку заверши поточне тренування');openLog();return}
+  /* The new number of days begins today and the app has been open since yesterday (domain/plan-days.js). */
+  if(planDaysDue()){save();render();toast(t('pdays.takenNow'),{kind:'ok'});return}
   /* After a long break: how to come back to the block (ui/plan-sheet.js). */
   if(planBackAsk(mesoId,dayIdx,week))return;
   /* Legs still recovering from cardio: a short choice first (🧠 ui/ready-hint.js). */
@@ -1601,6 +1603,7 @@ function restSync(){
 function drawRest(){
   const d=ST.draft, left=d?restLeft(d.rest,Date.now()):0;
   const el=$('#rest');
+  if(typeof deskLogRest==='function')deskLogRest();   // the computer's side column shows it too
   /* The end is said before the rest is let go: restCue reads its own clock, so
      when zero is crossed between the tick's cue and this drawing, the cue saw
      a second left and the long beep would never come (CI, 21 Dec). Said once
@@ -1643,7 +1646,7 @@ function bumpRest(n){
 function skipRest(key){
   let go=false;
   if(ST.draft&&ST.draft.rest){if(key)go=restOver(Date.now());ST.draft.rest=null;save()}
-  const el=$('#rest');if(el)el.remove();if(go)stimGo();renderWorkoutBar();restSync();
+  const el=$('#rest');if(el)el.remove();if(typeof deskLogRest==='function')deskLogRest();if(go)stimGo();renderWorkoutBar();restSync();
 }
 /* The rest is over at `at`: a timed set next starts its own clock from that
    moment (domain/session.js stimAfterRest). No sound of its own: the rest's

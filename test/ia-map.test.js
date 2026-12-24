@@ -136,6 +136,8 @@ const SCREEN_OF={
   peakPick:'peak', peakTestOn:'peakTest', peakTestHard:'peakTest',
   /* Priority muscles (Ivan, 22 Dec, variant 1): the same screen with three muscles ticked */
   planPrioOn:'planPrio', planAskDays:'planAsk',
+  /* fewer or more days than the plan has (Ivan, 24 Dec): the row under the days */
+  dayDaysPlan:'dayDays',
   /* the check-in's end (Ivan, 22 Dec): the same route with done */
   checkinDone:'checkin',
   /* the week's analysis with too little data in it, and its arithmetic open */

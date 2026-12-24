@@ -415,7 +415,7 @@ async function piStructure(kind,text,images,job){
   if(job)body.job=job;
   try{r=await api('import/structure',{method:'POST',timeout:PI_WAIT,body})}
   catch(e){throw new PiReadError(piWhyOf(e))}
-  if(!r||r.off||!r.ok)throw new PiReadError(piWhyOff(r));
+  if(!r||r.off||!r.ok)throw new PiReadError(piWhyOff(r),r&&r.limit==='month'?{month:{limit:r.limit,retry:r.retry,left:r.left}}:null);
   /* checked again here: the client trusts no shape it did not check */
   const c=r.value&&r.value.kind==='workouts'?checkWorkoutsStructure(r.value):checkProgramStructure(r.value);
   if(!c.ok)throw new PiReadError(c.reason==='empty'?'empty':'shape');

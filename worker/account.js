@@ -32,6 +32,7 @@ import { once } from './lib/db.js';
 import { garminForget } from './garmin.js';
 import { linksForget } from './links.js';
 import { foodFixForget } from './food-fix.js';
+import { appleSweep } from './apple.js';
 import { billingOwed, billingClose } from './billing.js';
 
 export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
@@ -81,6 +82,7 @@ export const ERASE = [
   ['user_state_rev',   'DELETE FROM user_state_rev WHERE user_id = ?1'],
   ['user_state',       'DELETE FROM user_state WHERE user_id = ?1'],
   ['identities',       'DELETE FROM identities WHERE user_id = ?1'],
+  ['apple_tokens',     'UPDATE apple_tokens SET user_id = NULL, subject = NULL, gone_at = CAST(unixepoch() * 1000 AS INTEGER) WHERE user_id = ?1'],
   ['oauth_exchange',   'DELETE FROM oauth_exchange WHERE user_id = ?1'],
   ['push_subs',        'DELETE FROM push_subs WHERE user_id = ?1'],
   ['push_prefs',       'DELETE FROM push_prefs WHERE user_id = ?1'],
@@ -214,4 +216,6 @@ export async function eraseUser(env, me) {
   /* A paid subscription ends with the account. Stripe is told only now: an erasure that failed has changed
      nothing there, and one that went through is finished by the cron if Stripe does not answer. */
   await billingClose(env, owed).catch(e => console.log('billing close', e && e.message));
+  /* Sign in with Apple: the app's access is taken back at Apple, now or by the cron. */
+  await appleSweep(env).catch(e => console.log('apple', e && e.message));
 }

@@ -300,6 +300,7 @@ const UK_ALLOWED=new Set([
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
+  'TrainingPeaks','ZWO','ERG','MRC',   // a file from another app: whose it is and the formats of a planned workout
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
   'JM','TRX','EZ-','EZ',

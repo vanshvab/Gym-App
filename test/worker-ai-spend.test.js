@@ -2,8 +2,8 @@
    the real Worker over the real schema.sql (test/worker-harness.js).
 
    - Every attempt a provider answered was paid for, so it is on the ledger
-     (ai_calls), even when nothing usable came back; the per-account cap
-     (AI_USER_DAY_USD) then stops the account.
+     (ai_calls), even when nothing usable came back; the account's month
+     (AI_MONTH_CLAUDE_USD) then stops the account.
    - A call cut at our deadline was sent, and is billed as a rule: it is
      counted at its estimate, never released.
    - The body-fat estimate reads the account's own consent records, not only
@@ -15,7 +15,7 @@
 
    The providers are stood in with their own envelopes (Anthropic Messages,
    Resend's error object). Costs are worked by hand from the published prices
-   per 1M tokens: Sonnet $2 in / $10 out, Opus $10 / $50, Haiku $0.10 / $0.50.
+   per 1M tokens: Sonnet $2 in / $10 out, Opus $4 / $20, Haiku $0.10 / $0.50.
 
      node test/worker-ai-spend.test.js                                      */
 const fs = require('fs'), path = require('path');
@@ -49,23 +49,25 @@ function claude(reply, usage, log) {
   /* One request is three paid attempts (Sonnet, Sonnet again, Opus), each
      10 000 tokens in and 1 000 out:
        Sonnet 0.01 × 2 + 0.001 × 10 = 0.02 + 0.01 = 0.03
-       Opus   0.01 × 10 + 0.001 × 50 = 0.10 + 0.05 = 0.15
-       a request: 0.03 × 2 + 0.15 = $0.21
-     The cap is $2 a day: after nine requests ($1.89) the tenth still passes,
-     after ten ($2.10) every further one is refused before Claude is asked.
+       Opus   0.01 × 4 + 0.001 × 20 = 0.04 + 0.02 = 0.06
+       a request: 0.03 × 2 + 0.06 = $0.12
+     The cap is $1 a month at Claude. A request is reserved at the most its
+     plan can cost, between $0.04 (its answers alone) and $0.12: after seven
+     ($0.84) the eighth still fits, after eight ($0.96) no further one does,
+     and it is refused before Claude is asked, with 4 % of the month left.
      The pace guards are set out of reach so the money is what stops it. */
-  await t('fifteen body-fat requests with unusable answers: every paid attempt is on the ledger, and the account\'s daily cap then stops them', async () => {
+  await t('fifteen body-fat requests with unusable answers: every paid attempt is on the ledger, and the account\'s month then stops them', async () => {
     const log = { ai: 0, mail: [] };
     const W = await boot({ env: { AI_IMPORT_KEY: 'sk-test', AI_BURST_MIN: '1000', AI_BURST_HOUR: '1000' },
       net: claude('I cannot help with that', { input_tokens: 10000, output_tokens: 1000 }, log) });
     const me = W.user('eve');
     const out = [];
     for (let i = 0; i < 15; i++) out.push(await W.call('POST', 'ai/bodyfat-photo', photo(), me));
-    is(out.slice(0, 10).map(r => r.data.reason), Array(10).fill('bodyai.unclear'), 'the first ten');
-    is(out.slice(10).map(r => [r.status, r.data.error, r.data.limit]), Array(5).fill([429, 'bodyai.limit', 'share']), 'the last five');
-    is(log.ai, 30, 'provider calls');
+    is(out.slice(0, 8).map(r => r.data.reason), Array(8).fill('bodyai.unclear'), 'the first eight');
+    is(out.slice(8).map(r => [r.status, r.data.error, r.data.limit, r.data.left]), Array(7).fill([429, 'bodyai.limit', 'month', 4]), 'the last seven');
+    is(log.ai, 24, 'provider calls');
     const l = ledger(W, me.id);
-    is(l.n, 10, 'ledger rows'); near(l.usd, 2.10, 'ledger cost');
+    is(l.n, 8, 'ledger rows'); near(l.usd, 0.96, 'ledger cost');
     is(W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE provider = 'reserved'").get().n, 0, 'a reservation was left unsettled');
   });
 
@@ -98,8 +100,8 @@ function claude(reply, usage, log) {
   });
 
   /* The reservation is the most the plan can cost. One photo is 2 200 tokens
-     in and up to 1 000 out per attempt: Sonnet $0.0144, Opus $0.072, the plan
-     (Sonnet, Sonnet, Opus) $0.1008. With $0.05 left under the breaker, the
+     in at least and up to 1 000 out per attempt: Sonnet $0.0144, Opus $0.0288,
+     the plan (Sonnet, Sonnet, Opus) $0.0576. With $0.05 left under the breaker, the
      first attempt alone would fit; the plan does not, so nothing is sent. */
   await t('a body-fat request is reserved at the most its plan can cost: a breaker it cannot afford refuses it before Claude is asked', async () => {
     const log = { ai: 0, mail: [] };

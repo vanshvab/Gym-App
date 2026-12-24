@@ -661,6 +661,7 @@ function syncApply(state){
   if(typeof normalizeLearn==='function')try{normalizeLearn()}catch(e){}
   if(typeof normalizeDeload==='function')try{normalizeDeload()}catch(e){}
   if(typeof normalizePlans==='function')try{normalizePlans()}catch(e){}
+  if(typeof planDaysDue==='function')try{planDaysDue()}catch(e){}   // a plan on another number of days whose Monday has come (plan-days.js)
   if(typeof normalizeExMerged==='function')try{normalizeExMerged()}catch(e){}
   if(typeof normalizeSessions==='function')try{normalizeSessions()}catch(e){}
   if(typeof normalizeGarminRpe==='function')try{normalizeGarminRpe()}catch(e){}

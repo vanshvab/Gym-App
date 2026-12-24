@@ -5541,6 +5541,9 @@ button.k-tl:active{background:var(--tile-2)}
   mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)}
 .k-segrow{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--seg-min),1fr);grid-template-rows:var(--tap);
   gap:2px;min-width:100%;width:max-content}
+/* The pill's spring runs past the last item and back: counted as content it lengthened the strip for that moment, so the
+   strip slid too far and the fade stayed on over the last one. */
+.k-segrow{overflow-x:clip}
 /* The live item paints its own pill (so its name is always read on it); the separate .k-segpill shows only
    while it slides from the old item to the new one, and the live item lets it through for that moment. */
 .k-segpill{grid-row:1;border-radius:var(--r-sm);background:var(--fg);pointer-events:none;opacity:0}
@@ -5990,6 +5993,20 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .signin #au_code{font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .signin .k-btn{min-height:54px;border-radius:16px;font-size:17px;width:100%}
 .signin .fs-legal{margin:0;flex-wrap:wrap}
+/* Apple and Google as two tiles with nothing but their logos (Ivan, 24 Dec: «зробити їх іконками лише Apple і Google»), so no
+   other typeface stands beside ours. Apple: black or white, their logo-only file at the button's full height. */
+.signin-ways{display:flex;justify-content:center;gap:var(--sp-4)}
+.signin .k-btn.signin-way{flex:none;width:60px;height:60px;min-height:60px;padding:0;border-radius:16px;overflow:hidden}
+.signin-way img{width:60px;height:60px;flex:none}
+.signin .applebtn{background:#fff}.applebtn .on-l{display:none}
+.signin-or{display:flex;align-items:center;gap:var(--sp-3);color:var(--fg-2);font-size:14px}.signin-or::before,.signin-or::after{content:'';flex:1;height:1px;background:var(--line-strong)}
+:root[data-theme=light] .applebtn{background:#000}
+:root[data-theme=light] .applebtn .on-l{display:block}:root[data-theme=light] .applebtn .on-d{display:none}
+@media (prefers-color-scheme:light){:root:not([data-theme]) .applebtn{background:#000}:root:not([data-theme]) .applebtn .on-l{display:block}:root:not([data-theme]) .applebtn .on-d{display:none}}
+/* Google's own rules (developers.google.com/identity/branding-guidelines): its Neutral button in icon mode, the only one of
+   the three without an outline, with their picture of the logo on the button's own colour. */
+.signin .googlebtn{background:#F2F2F2}
+.signin .googlebtn img{width:46px;height:46px}
 .signin .fs-legal+.fs-legal{margin-top:calc(-1*var(--sp-3))}
 .signin-data{min-height:44px;padding:0 6px;border:0;background:none;font:inherit;color:var(--fg-2);text-decoration:underline;text-underline-offset:3px}
 html.kb .signin .fs-legal{display:none}
@@ -6105,6 +6122,7 @@ html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hi
 .lk-fan .phone{height:134px;left:6%;top:10px;transform:rotate(-9deg)}.lk-fan .table{height:118px;right:4%;top:22px;transform:rotate(9deg)}.lk-fan .doc{height:144px;left:50%;top:0;transform:translateX(-50%)}
 .lk-chips{display:grid;grid-template-columns:auto auto auto;gap:7px}.lk-chips span{display:grid;place-items:center;min-height:40px;padding:0 8px;border-radius:12px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--ctl)}
 .lk-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lk-kinds span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px 12px;border-radius:20px;font-size:16px;font-weight:700;background:var(--ctl)}.lk-kinds img{width:88px;height:88px;object-fit:contain}
+.lk-pts{margin:0;padding-left:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-1);font-size:var(--fs-sm);line-height:1.4}.lk-pts li::marker{color:var(--fg-3)}
 .lk-safe{text-align:center;font-size:14px;line-height:1.35;color:var(--fg-2)}
 /* One key size on the plan screens: days, minutes, sets and reps (Ivan, 23 Dec: «все повинно бути збалансовано одного розміру») */
 .lk{--key:48px}
@@ -6802,6 +6820,12 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plrow.pdafter{box-shadow:inset 0 -2px 0 var(--fg)}
 .plgroup.pdzone>.plfhead .plfname,.plgroup.pdzone>.k-sec{text-decoration:underline;text-underline-offset:4px}
 .plgroup.pdinto{border-radius:var(--r-sm);box-shadow:0 0 0 2px var(--fg)}
+/* The plan on another number of days (ui/plan-days.js): long lines wrap, the two answers side by side. */
+.pdrow .k-label,.pdrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.pdrow .k-sub{color:var(--fg)}
+.pdbar{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);width:100%}
+#pdline{margin-bottom:var(--sp-3)}
+.pdnote p{margin:0 0 var(--sp-2)}
 /* Switching away from a block (ui/plan-switch.js): what it does, as three short facts. */
 .pswbody{display:flex;flex-direction:column;gap:var(--sp-3)}
 .pswbody p{margin:0}
@@ -6934,9 +6958,67 @@ button[aria-busy="true"]:disabled{opacity:1}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
   .island{bottom:calc(var(--kbh,0px) + var(--sp-4) - var(--tblag,0px))}
+  /* A control only a computer shows, inside a screen the phone draws too. */
+
+  /* THE WORKOUT (ui/desk-log.js): the sets on the left, and a column that
+     stays in sight on the right. The column stands outside the page's flow,
+     so the sets scroll and it does not; when it is taller than the window it
+     scrolls by itself. */
+  body.dk-work{--col:1200px;--dkside:280px;--dkgap:20px}
+  body.dk-work main{padding-right:calc(18px + var(--dkside) + var(--dkgap))}
+  body.dk-work .exchips{flex-wrap:wrap;overflow:visible}
+  /* The rest is a card of the column here, so the header keeps its title. */
+  body.dk-work.hasrest .appbar.log .grow{display:block}
+  body.dk-work.hasrest .appbar.log .restrow{display:none}
+  #dkside{position:fixed;z-index:1;width:var(--dkside);box-sizing:border-box;
+    right:max(18px,calc((100% - var(--side-w) - var(--col))/2 + 18px));
+    top:calc(var(--abh) + var(--lbar) + 2*var(--lgair));bottom:var(--padh,0px);
+    padding:var(--sp-4) 0 var(--sp-6);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:none;display:flex;flex-direction:column;gap:14px}
+  #dkside::-webkit-scrollbar{display:none}
+  #dkside>*{flex:none}
+  .dkcard{background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 20px;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+  .dkcard h3{margin:0;font-size:var(--fs-md);font-weight:700}
+  .dkhd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
+  .dkhd span,.dksm{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+  .dkbig{font-family:var(--font-brand);font-weight:800;font-size:40px;line-height:44px;color:var(--fg-2)}
+  .dkrest.on .dkbig{color:var(--fg)}
+  .dkrest.ending .dkbig{color:var(--rest-fg)}
+  .dkbar{display:block;height:6px;border-radius:3px;background:var(--ctl-press);overflow:hidden}
+  .dkbar i{display:block;height:100%;border-radius:3px;background:var(--rest-hue);transition:width 1s linear}
+  .dkkeys{display:flex;gap:var(--sp-2)}
+  .dkkeys .btn{flex:1;min-width:0;padding:0 var(--sp-2);min-height:40px}
+  .dkkeys .dkskip{flex:1.7}
+  .dkkeys .btn:disabled{opacity:1;color:var(--fg-3)}
+  .dkpast{margin:0}
+  .dkpast div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
+  .dkpast div:last-child{padding-bottom:0}
+  .dkpast dt{flex:none;color:var(--fg-2)}
+  .dkpast dd{margin:0;font-weight:600;text-align:right;text-wrap:balance}
+  .dkexs{display:flex;flex-direction:column;gap:2px;margin:0 -10px}
+  .dkex{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:48px;padding:6px 10px;border-radius:var(--r-sm);text-align:left;color:var(--fg)}
+  .dkex b{flex:1;min-width:0;font-size:var(--fs-sm);font-weight:600;line-height:18px}
+  .dkex span.num{flex:none;font-size:var(--fs-sm);color:var(--fg-2)}
+  .dkex.done span.num{color:var(--ok)}
+  .dkex[aria-current]{background-color:var(--ctl)}
+  .dkadd{display:flex;align-items:center;justify-content:center;gap:var(--sp-2)}
+  .dkkbd{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;padding:0 6px;font-size:var(--fs-sm);line-height:20px;color:var(--fg-2)}
+  .dkkbd dt{display:flex;gap:4px} .dkkbd dd{margin:0}
+  .dkkbd kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:18px;height:20px;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:6px;padding:0 6px;white-space:nowrap}
+  .dkkbd kbd i{display:flex;height:18px;align-items:center} .dkkbd .up svg{transform:rotate(-90deg)} .dkkbd .dn svg{transform:rotate(90deg)}
+}
+/* A mouse and a keyboard: the set's keys on the screen are not needed, the
+   real ones type into the same box (kit.js). A tablet's touch keeps them. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  body.dk-work #kpad[data-kind="set"]{display:none}
+  html.pad body.dk-work nav.tabbar:not([style*="none"]){display:flex}
+}
+@media (min-width:1024px) and (hover:hover){
+  .dkex:hover{background-image:linear-gradient(var(--hov),var(--hov))}
 }
 
 @media (min-width:1280px){
+  body.dk-work{--dkside:340px;--dkgap:28px}
   body.dk2{--col:1128px}
   .dkcols{columns:2;column-gap:var(--sp-6)}
   .dksec{break-inside:avoid;display:flow-root;padding-bottom:var(--sp-6)}
@@ -6961,6 +7043,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 
 <!-- Loaded in dependency order: core, then domain, then data, then UI, then boot.
      ARCHITECTURE.md explains the layering and why domain/ stays free of the DOM. -->
+<script src="js/core/store-app.js"></script>
 <script src="js/core/dates.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/core/drafts.js"></script>
@@ -7022,6 +7105,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/onboard.js"></script>
 <script src="js/data/strings/partner.js"></script>
 <script src="js/data/strings/partnertips.js"></script>
+<script src="js/data/strings/pdays.js"></script>
 <script src="js/data/strings/peak.js"></script>
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/prio.js"></script>
@@ -7130,6 +7214,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/workout-build.js"></script>
 <script src="js/domain/calendar.js"></script>
 <script src="js/domain/workout-file.js"></script>
+<script src="js/domain/workout-read.js"></script>
 <script src="js/domain/ble.js"></script>
 <script src="js/domain/ble-session.js"></script>
 <script src="js/domain/fit.js"></script>
@@ -7158,6 +7243,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/deload.js"></script>
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/plan-peak.js"></script>
+<script src="js/domain/plan-days.js"></script>
 <script src="js/domain/plan-prio.js"></script>
 <script src="js/domain/learn.js"></script>
 <script src="js/domain/learn-obs.js"></script>
@@ -7171,6 +7257,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/import-tracks.js"></script>
 <script src="js/domain/ride-trace.js"></script>
 <script src="js/domain/import-rides.js"></script>
+<script src="js/domain/import-summary.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
 <script src="js/domain/set-spec.js"></script>
 <script src="js/domain/program-format.js"></script>
@@ -7258,6 +7345,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/plan-sheet.js"></script>
 <script src="js/ui/program-send.js"></script>
 <script src="js/ui/plan-switch.js"></script>
+<script src="js/ui/plan-days.js"></script>
 <script src="js/ui/plan-drag.js"></script>
 <script src="js/ui/plan-peak-screen.js"></script>
 <script src="js/ui/plan-prio-screen.js"></script>
@@ -7317,6 +7405,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/import-rides.js"></script>
 <script src="js/ui/screen-progimport.js"></script>
 <script src="js/ui/desktop.js"></script>
+<script src="js/ui/desk-log.js"></script>
 <script src="js/ui/screen-health.js"></script>
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>

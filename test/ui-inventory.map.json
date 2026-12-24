@@ -26462,5 +26462,54 @@
   "screen": "accAiOffSheet",
   "block": "AI: off everywhere",
   "view": "як є"
+ },
+ "dayDaysPlan|button|The plan is for # days": {
+  "tab": "me",
+  "mode": null,
+  "screen": "dayDays",
+  "block": "dayDays",
+  "view": "новий"
+ },
+ "planDays|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "planDays",
+  "block": "planDays",
+  "view": "новий"
+ },
+ "planDays|button|Keep # days": {
+  "tab": "me",
+  "mode": null,
+  "screen": "planDays",
+  "block": "planDays",
+  "view": "новий"
+ },
+ "planDays|button|Switch to # days": {
+  "tab": "me",
+  "mode": null,
+  "screen": "planDays",
+  "block": "planDays",
+  "view": "новий"
+ },
+ "planDays|button|What is RIR": {
+  "tab": "me",
+  "mode": null,
+  "screen": "planDays",
+  "block": "planDays",
+  "view": "новий"
+ },
+ "planDays|switch|Biceps: add # sets, +# min a week": {
+  "tab": "me",
+  "mode": null,
+  "screen": "planDays",
+  "block": "planDays",
+  "view": "новий"
+ },
+ "planDays|switch|Shorter workouts, up to # min": {
+  "tab": "me",
+  "mode": null,
+  "screen": "planDays",
+  "block": "planDays",
+  "view": "новий"
  }
 }

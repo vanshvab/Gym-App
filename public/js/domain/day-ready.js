@@ -138,6 +138,8 @@ function legsTarget(tgt){
                 old dayReady hint, now wired)
             2   one set fewer on each compound movement
             3+  one set fewer on every movement
+            2+  also, on the compounds: the same weight, 1 rep fewer and 1 more in
+                reserve (Ivan, 24 Dec), never under the program's lowest reps
    never under 1 set a movement, never under the week's MEV of a muscle.
    Our rule, level D: no study validates a composite score (S148). Silent on
    a deload week and while the deload card speaks (deloadSignal). The
@@ -210,6 +212,23 @@ function budgetDecide(choice,pts,date){
   learnState().dec['budget:'+(date||today())]={choice:choice==='take'?'take':'plan',pts:+pts||0,at:Date.now()};
 }
 
+/* The main lifts of a plan day before it is started: how many the step would make lighter, and how many stand at the
+   program's lowest reps already. The targets are the ones the logger will show. */
+function budgetEaseDay(m,dayIdx,w,pts){
+  const out={ease:0,low:0};
+  m.days[dayIdx].slots.forEach(sl=>{
+    const ex=exById(sl.exId); if(!ex||ex.t!=='compound')return;
+    const sg=suggestLoad(sl.exId,m,w,{dayIdx,lo:sl.repLow,hi:sl.repHigh}); if(!sg||!(+sg.reps>0))return;
+    out[budgetEases({reps:sg.reps,lo:sl.repLow},pts)?'ease':'low']++;
+  });
+  return out;
+}
+/* The same count in a workout that is running. */
+function budgetEaseLeft(d,L){
+  const open=budgetOwn(d).filter(en=>{const ex=exById(en.exId);return ex&&ex.t==='compound'&&en.tgt&&+en.tgt.reps>0&&!en.tgtPlan&&budgetWork(en).some(s=>!s.done)});
+  return{ease:L.take.ease.length,low:open.length-L.take.ease.length};
+}
+
 /* What the budget can still change in a workout that is running, or null when nothing is left to change
    (Ivan, 24 Dec: «виконані підходи ніколи не зникають, прибираються лише невиконані робочі, розминкові
    лишаються»). The figures are the workout's own, as it stands now: with nothing ticked they are the plan's. */
@@ -223,10 +242,22 @@ function budgetLeft(d,b){
     if(!open.length)return;
     if(b.cut[en.src]&&work.length>1)cut.push({en,set:open[open.length-1]});
     const ex=exById(en.exId);
-    if(b.mode==='reps'&&ex&&ex.t==='compound'&&!en.tgtPlan&&legsTarget(en.tgt)!==en.tgt)ease.push(en);
+    if(ex&&ex.t==='compound'&&!en.tgtPlan&&budgetEases(en.tgt,b.pts))ease.push(en);
   });
   if(!cut.length&&!ease.length)return null;
-  return Object.assign({},b,{sets:{before,after:before-cut.length},take:{cut,ease},begun:own.some(en=>en.sets.some(s=>s.done))});
+  /* Every cut set is done already and only the reps are left to ease: the step is the lighter reps. */
+  return Object.assign({},b,{mode:cut.length?b.mode:'reps',sets:{before,after:before-cut.length},take:{cut,ease},begun:own.some(en=>en.sets.some(s=>s.done))});
+}
+/* Can this target lose a rep: from 2 signals up it never goes under the lowest reps the program asks for. */
+const budgetEases=(tgt,pts)=>legsTarget(tgt)!==tgt&&!(pts>=BUDGET.MAIN&&+tgt.lo>0&&+tgt.reps-LEGS_STEP.REPS<+tgt.lo);
+/* The movements the app itself made lighter that day, marked as the workout is saved (meso.js commitSession): `lite` on
+   the entry. All three offers count: today's budget, the lighter legs after cardio, the lighter day after a short night
+   (Ivan, 24 Dec: «щоб порада застосунку ніде не читалась як спад сили»). Each keeps the plan's own target on the entry
+   while it stands (`tgtPlan`; Undo and a swap empty it). The reps were fewer because the app asked, so no reader takes
+   them for lost strength (trend, deload signal, volume verdict, night proof) or for a reason to lower the weight
+   (planLoad). Workouts saved before 24 Dec carry no mark and are read as they always were. */
+function markLite(d){
+  ((d&&d.entries)||[]).forEach(en=>{if(en.tgtPlan&&!en.wc)en.lite=true});
 }
 /* One rep fewer, one more in reserve; the plan's target stays on the entry. True when it changed. */
 function budgetEase(en){
