@@ -13,21 +13,21 @@ Where each one stands (24 Dec 2026):
 | Garmin | **Applied 24 Dec** for Starter: Activity, Health, Training and Courses. Waiting for an answer |
 | Wahoo | **Letter sent 24 Dec** with the three questions; the application follows their answer |
 | MyWhoosh | **Letter sent 24 Dec** |
-| Intervals.icu | Ivan has an account; the application is filled in |
+| Intervals.icu | **Applied**, status Pending. New API terms from 31 December: read them again then |
 | Suunto | Next |
-| Polar, Hammerhead Karoo | Self-service, after that |
+| Polar, Hammerhead Karoo | Not switched on for people yet. Their terms were read on 24 Dec; the open questions are in `docs/legal/connection-terms.md` |
 | Zwift | March 2027: applications are closed until then |
 The server side of Wahoo, Polar and Hammerhead is built and off until its keys are set (`docs/links.md`). It ran only against a stand-in so far.
 Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/team/specs/devices.md`.
 
 | Company | When | What it gives |
 |---|---|---|
-| Garmin | Applied 24 Dec | Тренування, сон, HRV і стрес із годинника приходять самі. Планові тренування йдуть на годинник через Training API, маршрути згодом через Courses. |
+| Garmin | Applied 24 Dec | Тренування, сон, HRV і стрес із годинника приходять самі. Планові тренування йдуть на годинник через Training API. Маршрути відкладено. |
 | Wahoo | Letter sent 24 Dec | Заїзди з ELEMNT і заплановані тренування на нього. Розглядають люди, строк не названо. |
 | Suunto | Next | Тренування, сон і відновлення з годинника; планові тренування через SuuntoPlus Guides. Обіцяють відповідь за два тижні. |
-| Polar | Self-service, now | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
-| Hammerhead Karoo | Self-service, now | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
-| Intervals.icu | Application filled in | Лише запис запланованих тренувань у календар Intervals.icu; звідти вони йдуть далі в сервіси, які людина підключила там. Тренувань і даних Garmin звідти не беремо. Зараз безкоштовно. |
+| Polar | After the questions in `docs/legal/connection-terms.md` | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
+| Hammerhead Karoo | After the questions in `docs/legal/connection-terms.md` | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
+| Intervals.icu | Applied, Pending | Лише запис запланованих тренувань у календар Intervals.icu; звідти вони йдуть далі в сервіси, які людина підключила там. Тренувань і даних Garmin звідти не беремо. Зараз безкоштовно. |
 | COROS | Later | Просять компанію з уже наявними користувачами. Подавати, коли буде що показати. |
 | Zwift | Later | Заявки закриті до весни 2027. Нагадаю у березні. Доти працює файл .ZWO. |
 | WHOOP | Платне, відкладено | Відновлення, сон, тренування. Потрібна платна членська підписка WHOOP; без схвалення лише 10 людей. |
@@ -92,7 +92,7 @@ Applied 24 Dec 2026 · https://www.garmin.com/en-US/forms/StarterGarminConnectDe
 | No Garmin data to AI without Garmin's written yes | `weeklyRequest` (`domain/weekly.js`) sends no recovery when any of it came from Garmin's API; the Claude connector (`worker/mcp.js`) leaves out Garmin's readings and activities; `explainBrief` carries only sets and body weight |
 | A coach does not see it without Garmin's written yes | there are no coach accounts yet; their code must filter `via: 'garmin_starter'` and `gk` the same way |
 | GPS tracks are not used | no track is asked for or kept from the API. A track in a .FIT file the person adds by hand is that person's own file, not the API |
-| Courses | not built. Planned for routes the person sends to their watch |
+| Courses | not built. Postponed: routes and live location are not made now (Ivan, 24 Dec) |
 
 **Expected users in the next 12 months**
 
@@ -188,7 +188,7 @@ Next · https://www.suunto.com/welcomepartners
 
 ## Polar
 
-Self-service, now · https://admin.polaraccesslink.com
+Not before its open questions are answered (`docs/legal/connection-terms.md`) · https://admin.polaraccesslink.com
 
 **Application description**
 
@@ -205,7 +205,7 @@ Self-service, now · https://admin.polaraccesslink.com
 
 ## Hammerhead Karoo
 
-Self-service, now · https://dashboard.hammerhead.io
+Not before its open questions are answered (`docs/legal/connection-terms.md`) · https://dashboard.hammerhead.io
 
 **App description**
 
@@ -238,7 +238,7 @@ Self-service, now · https://dashboard.hammerhead.io
 
 ## Intervals.icu
 
-Application filled in · https://intervals.icu/oauth/apply
+Applied, status Pending (24 December) · https://intervals.icu/oauth/apply
 
 What we use: **writing planned workouts into the person's calendar**, and nothing else. Read 24 December:
 
