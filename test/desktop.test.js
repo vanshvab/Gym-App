@@ -180,7 +180,8 @@ async function closeAll(P){await P.page.evaluate(()=>{if(typeof closeSheet==='fu
         /* Health and More are drawn in one column on a wide window, as they have been for everyone since
            14 Dec (main at 64812fe5 draws them so with the new design on): Health is built from the kit's
            blocks and More from its own groups, which the desktop layer does not cut yet — an open item, not a claim */
-        for(const [n,js] of TABS.filter(x=>x[0]!=='health'&&x[0]!=='me')){await go(P,js);
+        /* Food is laid out by its own plan since 24 Dec (test/desk-pages.test.js) */
+        for(const [n,js] of TABS.filter(x=>x[0]!=='health'&&x[0]!=='me'&&x[0]!=='food')){await go(P,js);
           ok(await pg.evaluate(()=>document.body.classList.contains('dk2')&&!!document.querySelector('.dkcols')),n+' is not in two columns')}
         await go(P,"NAV=[{screen:'exList',params:{}}]");
         const s=await pg.evaluate(()=>({dk2:document.body.classList.contains('dk2'),cols:!!document.querySelector('.dkcols')}));

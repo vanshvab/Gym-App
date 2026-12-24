@@ -1,9 +1,8 @@
 /* The AI abuse guard (worker/ai-guard.js), end to end through the real Worker
-   and the real schema (test/worker-harness.js). The light models have no
-   allowance per person (Ivan, 7 Dec); what has to remain: a session; no
-   bursts a script makes and a person does not; no single account spending
-   more than its own daily cap (AI_USER_DAY_USD, an abuse cap that does not
-   depend on the day's signal budget); and a letter to Ivan when the day's
+   and the real schema (test/worker-harness.js). What has to
+   hold: a session; no bursts a script makes and a person does not; a
+   person's ordinary day served (the account's month is
+   test/worker-ai-month.test.js); and a letter to Ivan when the day's
    spending crosses half, 80 % and all of the signal.
 
    Regression (Ivan, 7 Dec, "the table could not be read"): the account cap
@@ -103,7 +102,7 @@ function history(W, id, n, agoMs, usd, kind) {
   });
 
   await t('the deployed values are read (self-check)', async () => {
-    ok(+DEPLOYED.AI_USER_DAY_USD >= 1 && +DEPLOYED.AI_DAY_USD > 0 && +DEPLOYED.AI_BURST_MIN > 0, JSON.stringify(DEPLOYED));
+    ok(+DEPLOYED.AI_MONTH_USD === 2 && +DEPLOYED.AI_MONTH_CLAUDE_USD === 1 && +DEPLOYED.AI_DAY_USD > 0 && +DEPLOYED.AI_BURST_MIN > 0, JSON.stringify(DEPLOYED));
   });
 
   await t('a person\'s day is never refused: 50 label scans and a long guide read in 50 parts, on the deployed values', async () => {
@@ -129,39 +128,6 @@ function history(W, id, n, agoMs, usd, kind) {
     }
     ok(served === 10 && refused === 190, 'served ' + served + ', refused ' + refused);
     ok(W.log.ai === 10, 'models asked ' + W.log.ai);
-  });
-
-  await t('an account that spends its own cap ($2) is refused, others unaffected, Ivan told once', async () => {
-    const W = await stand(); const me = W.user('heavy'), other = W.user('light');
-    history(W, me.id, 40, 2 * 3600e3, 0.05);               // 40 × $0.05 = $2.00 = AI_USER_DAY_USD
-    const r = await explain(W, me, 'x');
-    ok(r.data.limit === 'share', JSON.stringify(r.data)); ok(W.log.ai === 0, 'a model was asked');
-    await explain(W, me, 'y');
-    const cap = W.log.mail.filter(m => /daily cap/.test(m.subject));
-    ok(cap.length === 1, cap.length + ' cap letters');
-    ok(cap[0].to[0] === 'hello@overhuman.app' && cap[0].text.includes(me.id), JSON.stringify(cap[0]));
-    ok(!/Volume|Within range/.test(cap[0].text), 'what the person sent travelled in the letter');
-    ok((await explain(W, other, 'x')).data.text, 'the other account was refused');
-  });
-
-  await t('just under its cap an account still passes ($1.999 of $2)', async () => {
-    const W = await stand(); const me = W.user('near');
-    history(W, me.id, 1, 2 * 3600e3, 1.999);
-    ok((await explain(W, me, 'x')).data.text, 'refused below the cap');
-  });
-
-  await t('the account cap does not depend on the day\'s signal: with AI_DAY_USD at $0.01, $1.50 spent still passes', async () => {
-    const W = await stand({ AI_DAY_USD: '0.01' }); const me = W.user('ivan');
-    history(W, me.id, 1, 2 * 3600e3, 1.5);
-    const r = await explain(W, me, 'x');
-    ok(r.data.text && !r.data.off, JSON.stringify(r.data));
-  });
-
-  await t('the cap is never set under $1: AI_USER_DAY_USD="0.1" still serves at $0.90 and stops at $1', async () => {
-    const W = await stand({ AI_USER_DAY_USD: '0.1' }); const a = W.user('a'), b = W.user('b');
-    history(W, a.id, 1, 2 * 3600e3, 0.9); history(W, b.id, 1, 2 * 3600e3, 1.0);
-    ok((await explain(W, a, 'x')).data.text, 'refused under the floor');
-    ok((await explain(W, b, 'y')).data.limit === 'share', 'the floor is not a cap at all');
   });
 
   await t('Ivan gets one letter when the day crosses half its budget, one at 80 %, one at all of it — never twice', async () => {
