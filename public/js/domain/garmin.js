@@ -327,7 +327,7 @@ function garminPlan(view,parcel,want,taken){
         if(Object.keys(f).length){out.fill.push({ext:a.ext,f:f});out.n.filled++;if(f.fit)out.n.sets++}
       }
       return}
-    const tw=actTwin(files,a);
+    const tw=actTwin(files.filter(x=>x.t||!out.fill.some(f=>f.src&&f.ext===x.ext)),a);
     if(tw&&tw.how==='same'){
       out.n.actsSame++; out.fill.push({ext:tw.a.ext,f:actFill(tw.a,a),src:a.ext}); out.n.filled++; return;
     }

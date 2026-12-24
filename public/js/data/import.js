@@ -82,6 +82,7 @@ function importSniff(tbl){
            'error'    not a table, or refused by its reader; err says why
    Nothing is written here. */
 function importInspect(name,text){
+  const table=typeof rideFromTable==='function'?rideFromTable(name,text):null; if(table)return table;      // TrainingPeaks: workouts, not sets
   const f={name:String(name||'файл'),text:text,tbl:null,status:'error',err:null,
            adapter:null,parcel:null,map:null,learn:null,app:'',kind:null,conf:0};
   let tbl; try{tbl=parseTable(text)}catch(e){f.err='файл не читається як таблиця';return f}
@@ -209,13 +210,14 @@ const planFiles=ordered=>ordered.map(f=>({name:f.name,app:f.app,kind:f.kind,parc
    the commit read every file the same way by index. */
 function importPlan(files,choices){
   choices=choices||{};
-  const ordered=importOrder(files), tables=ordered.filter(f=>f.kind!=='garmin'&&f.kind!=='rides');
+  const ordered=importOrder(files), tables=ordered.filter(f=>f.kind!=='garmin'&&f.kind!=='rides'&&f.kind!=='plans');
   const plan=planImport(importView(),planFiles(tables),choices), byFile=new Map();
   tables.forEach((f,i)=>byFile.set(f,plan.files[i]));
   const taken=[];
   plan.files=ordered.map(f=>{
     if(byFile.has(f))return byFile.get(f);
     if(f.kind==='rides')return ridePlanFile(f,choices);
+    if(f.kind==='plans')return planPlanFile(f);
     const pf=garminPlanFile(f,choices,taken);
     pf.acts.forEach(a=>taken.push(a.ext));
     return pf;
@@ -297,9 +299,10 @@ function importCommit(files,choices){
     bulkWrite(()=>{
       ordered.forEach((f,i)=>{
         const pf=plan.files[i];
+        if(f.kind==='plans'&&!pf.n.plans)return;                    // every file refused: no empty line in the ledger
         const batch=newImportBatch(batchKind(f.kind),f.name,{app:f.app,group:group});
         const res=f.kind==='workouts'?f.adapter.run(f.text,batch)
-          :(f.kind==='garmin'?garminWrite(pf,batch):f.kind==='rides'?rideWrite(pf,batch):importApply(pf,batch));
+          :(f.kind==='garmin'?garminWrite(pf,batch):f.kind==='rides'?rideWrite(pf,batch):f.kind==='plans'?planWrite(pf,batch):importApply(pf,batch));
         res.plan=pf; res.batch=batch.id; res.file=f.name; res.app=f.app; res.kind=f.kind;
         res.bad=f.parcel.bad||0; res.oddKg=f.parcel.oddKg||0; res.multiKg=f.parcel.multiKg||0;
         results.push(res);

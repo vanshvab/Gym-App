@@ -18,7 +18,7 @@
 
 | Де | Що там лежить |
 |---|---|
-| `wrangler secret put` (в обох акаунтах) | `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `AI_IMPORT_KEY` (Claude), `FDC_API_KEY` (USDA), `OWNER_USER_ID` (хто власник — див. «Адмін-панель»), `STRIPE_SECRET_KEY` і `STRIPE_WEBHOOK_SECRET` (оплата — див. «OVERHUMAN Pro») |
+| `wrangler secret put` (в обох акаунтах) | `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID`, `APPLE_WEB_CLIENT_ID` (вхід з Apple), `AI_IMPORT_KEY` (Claude), `FDC_API_KEY` (USDA), `OWNER_USER_ID` (хто власник — див. «Адмін-панель»), `STRIPE_SECRET_KEY` і `STRIPE_WEBHOOK_SECRET` (оплата — див. «OVERHUMAN Pro») |
 | `wrangler.toml` `[vars]` | Лише неприватне: `GOOGLE_CLIENT_ID` (він і так їде в адресі входу), `MAIL_FROM`, моделі, стелі ШІ, `ALERT_EMAIL`, дата старту й номери цін Pro (`PRO_LAUNCH`, `STRIPE_PRICE_MONTH`), чи діє розподіл без оплат (`PRO_SPLIT`) і що ще не готове (`PRO_LATER`). Файл у git |
 | D1 | Пара ключів VAPID для Web Push (`push_vapid`): створюється при першому використанні, публічна половина віддається телефону. Приватна половина — секрет у базі, а не в `wrangler secret`; хто має доступ до D1, той може підписати пуш |
 | Браузер, `localStorage`, service worker, репозиторій | Жодного ключа стороннього сервісу. **Але** токен сесії самої людини лежить у `localStorage` — див. «Сесія» |
@@ -72,7 +72,7 @@ IP не зберігається: лише SHA-256 від `кошик:IP` (`rate
 
 ## Вхід
 
-Двох видів: код на пошту (Resend) і Google. Паролів немає.
+Код на пошту (Resend), Google і Apple. Паролів немає.
 
 ### Код на пошту
 
@@ -107,6 +107,19 @@ IP не зберігається: лише SHA-256 від `кошик:IP` (`rate
 витрачається при поверненні; приймається лише `email_verified`; обліковий запис
 прив'язується за `sub` Google, а не за адресою (адреса може змінити власника).
 Секрет клієнта не покидає Worker.
+
+### Apple
+
+`worker/apple.js`: застосунок з App Store (`APPLE_CLIENT_ID`) і сайт (`APPLE_WEB_CLIENT_ID`); токен для одного не діє в другому. Токен особи приймається, коли його підписано ключем, який
+оприлюднила Apple (`/auth/keys`), `iss` — Apple, `aud` — наш застосунок, `exp` ще не минув, а `nonce` — той, що сервер
+створив для цього входу (10 хв, одноразовий). Код авторизації Worker сам міняє в Apple на refresh-токен; той лежить
+зашифрованим (AES-GCM, ключ виведено з `APPLE_PRIVATE_KEY`) і потрібен лише для відкликання доступу, коли акаунт
+видаляють. Людину впізнають за `sub`, а за адресою — лише коли Apple її підтвердила, як і з Google. Сповіщення Apple
+(`/api/auth/apple/events`) діє тільки з її підписом: закриває сесії, записи лишаються в акаунті.
+На сайті Apple повертає людину формою (POST з іншого сайту), тому кукі цього входу — `SameSite=None; Secure; HttpOnly`,
+лише для `/api/auth/apple`, на 10 хвилин. У ній таємниця, а `state` — її хеш: форма, надіслана з чужої сторінки, без
+кукі або з іншим хешем відхиляється, і розпочатий вхід лишається чинним. У застосунок повертається одноразовий код.
+Без своїх секретів кожен шлях відповідає 503 `apple.off`, а кнопки немає.
 
 ### Обмін на сесію
 
