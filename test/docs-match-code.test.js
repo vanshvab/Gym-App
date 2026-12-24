@@ -281,6 +281,7 @@ function claims(doc) {
   const NOT_THIRD = {
     'overhuman.app': 'ourselves',
     'fdc.cache': 'a cache key for USDA answers, never fetched (worker/index.js)',
+    'localhost': 'the origin of the Android app itself, let in to read our answers (worker/native.js)',
     'rest': 'the RestTimer Durable Object stub URL (worker/push.js)',
   };
   await t('the privacy page names every outside service the code sends data to, in both languages', () => {
