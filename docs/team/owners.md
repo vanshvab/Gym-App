@@ -333,6 +333,7 @@ site        public/robots.txt
 site        public/sitemap.xml
 site        public/uk/**
 site        public/en/**
+site        public/no/**
 site        public/site/**
 site        public/img/about/**
 site        scripts/site-*.js
