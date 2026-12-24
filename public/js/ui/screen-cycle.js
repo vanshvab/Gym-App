@@ -257,8 +257,9 @@ function cyHero(s){
   else h+=cyTile('var(--cy-bar)',t('cycle.tileNext'),cyTileRange(p.next.lo,p.next.hi))+
     (mk.fer?cyTile('var(--cy-o)',t('cycle.tileFertile'),cyTileRange(mk.fer.from,mk.fer.to)):'')+lenT;
   h+='</div>';
-  /* The line that the window is not contraception is said once, under the
-     calendar where the marked days are (Ivan, 20 Dec, via the coordinator). */
+  /* The card names the fertile days (the line, the tile, the phase), so it carries the note itself: an estimate,
+     not for contraception (Ivan, 24 Dec: «біля кожного такого показу»). The calendar, a card of its own, has its. */
+  if(mk.fer||mk.ap)h+='<p class="cync">'+esc(t('cycle.notContraS'))+'</p>';
   return'<section class="dashcard cyhero">'+h+'</section>';
 }
 

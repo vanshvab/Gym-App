@@ -143,7 +143,7 @@ function roundShapes(root){
     has(s,/Before the first one it assumes 28 days/);
     has(s,/differ by more than 9 days/);
     has(s,/average length of your recent cycles, 28 days/);   // 28 28 29 27 28, weighted toward the recent: 28
-    has(s,/not contraception and not a diagnosis/);
+    has(s,/Not for contraception and not a diagnosis/);
     await pr.page.evaluate(()=>closeSheet());
   });
   await test('after one 34-day cycle the calendar counted 32 days while the (i) sheet said "the average length of your recent cycles, 28 days": the sheet says 32',async()=>{

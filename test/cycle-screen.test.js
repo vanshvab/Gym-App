@@ -147,7 +147,7 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   await pr.close();
 
   pr=await boot({lang:'en',seed:'lifter',clock:'2026-06-01T09:00:00',state:seedSteady});
-  await test('steady 27–29-day cycles: the fertile window is 1–13 Jun with the forecast’s uncertainty in it, and "not contraception" said once, under the calendar (audit C2, C3; Ivan’s review, 20 Dec)',async()=>{
+  await test('steady 27–29-day cycles: the fertile window is 1–13 Jun with the forecast’s uncertainty in it, and "Not for contraception" once on the day card and once under the calendar (audit C2, C3; Ivan, 24 Dec: «біля кожного такого показу»)',async()=>{
     await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
     const hero=(await pr.textOf('.cyhero')).replace(/ /g,' ');
     has(hero,/day 8 of 28/);
@@ -158,9 +158,9 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     has(hero,/expected 20\s?–\s?25 Jun/);
     has(hero,/most likely around 22 Jun/);
     has(hero,/Fertile\s+1–13\s+June/);
-    hasnt(hero,/contracep/i);
+    has(hero,/Fertile: an estimate\. Not for contraception\./);
     has(await pr.textOf('.cycal'),/Fertile days are an estimate\. Not for contraception\./);
-    ok(((await pr.textOf('.k-screen')).match(/Not for contraception/g)||[]).length===1,'"Not for contraception" is not said exactly once on the screen');
+    ok(((await pr.textOf('.k-screen')).match(/Not for contraception/g)||[]).length===2,'the note is not once per card');
     hasnt(hero,/Irregular/);
     ok(!(await pr.page.$('[onclick="cycleHiddenSheet()"]')),'the "why hidden" link shows on a steady history');
     ok((await pr.page.$$('.cyc.w,.cyc.o')).length===13,'the grid does not mark the 13 fertile days 1–13 Jun');
