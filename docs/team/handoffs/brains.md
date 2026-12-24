@@ -4,6 +4,15 @@ Zone files (docs/team/owners.md): `domain/learn*.js`, `domain/muscle-rest.js` (a
 `domain/recovery.js`, `domain/soreness.js`, `domain/load.js`, `domain/day-ready.js`, `domain/explain.js`,
 `ui/screen-learn.js`, `ui/sore-checkin.js`, `ui/ready-hint.js`.
 
+## 24 Dec 2026: today's budget inside a running workout (Ivan: «показувати за будь-якого старту»)
+
+- `readyRowHTML` (ui/ready-hint.js) draws the day card's row in the logger, above the warm-up: once a day, silent once
+  answered anywhere, after a plan workout already saved today, on a peak day and while the short-night offer stands.
+- `budgetLeft` / `budgetApply` / `budgetUndo` (domain/day-ready.js): taken mid-workout only working sets not done yet
+  come off; `d.budget.off` / `.eased` keep what was taken, so Undo gives it back exactly. Test: `test/ready-line.test.js`.
+- The rule itself (S148) is unchanged. OPEN, Ivan's word needed: at 2+ signals also 1 more rep in reserve on the main
+  lifts (today only the sets drop, so in an RIR 0 week the worse night still goes to failure). No source supports the difference.
+
 ## State (21 Dec 2026)
 
 Audit of the zone on main 0b780fe08 (Ivan: «Нічого не поламалося? … чи оцей мозок, алгоритми нашої

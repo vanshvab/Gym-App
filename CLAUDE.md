@@ -21,6 +21,12 @@
 
 Short on purpose. Each line is a rule that has already been decided; do not reopen it in passing.
 
+## Ground rules (Ivan, 24 Dec: «щоб кожен чат знав про це і спирався на це все»)
+
+- Read `docs/ground-rules.md` whole before planning or changing anything: what the product is, health and safety in training,
+  supplements and medicines, AI, personal data, stores and partners, security, who works on what. A later decision by Ivan is
+  written there in the same PR.
+
 ## Team (13 Dec: the work moved to Claude Code)
 
 - `docs/team/` is the source of truth for how the team works; the claude.ai project docs it came from are Ivan's archive.
