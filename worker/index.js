@@ -1297,12 +1297,16 @@ const AI_LABEL_PROMPT = [
    numbers (domain/nutrients.js), so the mapping lives in one place. */
 const FDC = 'https://api.nal.usda.gov/fdc/v1/';
 async function fdcGet(env, path) {
-  const key = (env && env.FDC_API_KEY) || 'DEMO_KEY';
-  const u = FDC + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(key);
+  /* A key pasted with a line break, a space or quotes round it is still the key. */
+  const own = String((env && env.FDC_API_KEY) || '').replace(/[\s"']/g, '');
+  const ask = key => fetch(FDC + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(key),
+    { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const ck = new Request('https://fdc.cache/' + path);
   if (cache) { const hit = await cache.match(ck); if (hit) return hit.json(); }
-  const r = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+  let r = await ask(own || 'DEMO_KEY');
+  /* USDA refuses our key (mistyped, not confirmed, revoked): the search goes on with the shared one, and the log says why. */
+  if (own && (r.status === 401 || r.status === 403)) { console.log('fdc: USDA refuses FDC_API_KEY', r.status); r = await ask('DEMO_KEY'); }
   if (!r.ok) { const e = new Error('fdc ' + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   if (cache) await cache.put(ck, new Response(JSON.stringify(j), {
