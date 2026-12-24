@@ -69,13 +69,40 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
     await t(lang + ': a service that fails takes nothing and breaks nothing', async () => {
       down = true; WAIT = ['ride5']; TAKEN = []; is(await ev(() => linksSync(true)), 0); is(TAKEN, []); down = false;
     });
-    await t(lang + ': nothing is asked of the server while no service is connected', async () => {
-      await ev(() => { ST.settings.linksOn = false; }); await pg.waitForFunction(() => !LINKBUSY);   /* the reload's own look for workouts has ended */ asked = []; await ev(() => linksSync()); is(asked, []);
+    await t(lang + ': nothing is asked of the server while no service is connected and nothing of Wahoo\'s is held', async () => {
+      await ev(() => { ST.settings.linksOn = false; ST.activities = ST.activities.filter(a => a.via !== 'wahoo'); }); await pg.waitForFunction(() => !LINKBUSY);   /* nothing of Wahoo's held either: what it brought has to be watched */   /* the reload's own look for workouts has ended */ asked = []; await ev(() => linksSync()); is(asked, []);
     });
     await t(lang + ': back from the approval page: said, and on the service\'s screen', async () => {
       LINKS = [svc('wahoo', 'Wahoo', { on: true })]; WAIT = [];
       await ev(() => { history.replaceState(null, '', '/?link=wahoo&s=connected'); linkBack(); }); await pg.waitForTimeout(400);
       is(await ev(() => [NAV.map(n => n.screen), location.search]), [['connect', 'link'], '']); ok(/Wahoo/.test(await text()));
+    });
+    /* Wahoo's agreement (docs/legal/connection-terms.md): what it brought is deleted when the link ends. */
+    const has = () => ev(() => ST.activities.filter(a => ['w1', 'g1', 'p1'].includes(a.id)).map(a => [a.id, a.pw, a.hr, (a.srcs || []).length]));
+    const put = () => ev(() => { ST.activities = ST.activities.filter(a => a.date !== '2011-11-02').concat([{ id: 'w1', date: '2026-12-01', type: 'bike', dur: 60, source: 'file', ext: 'file:1', via: 'wahoo' },
+      { id: 'g1', date: '2026-12-02', type: 'bike', dur: 50, hr: 140, pw: 210, source: 'garmin', ext: 'garmin:2', srcs: [{ ext: 'file:2', app: 'Wahoo', via: 'wahoo', keys: ['pw'] }] },
+      { id: 'p1', date: '2026-12-03', type: 'run', dur: 30, source: 'file', ext: 'file:3', via: 'polar' }].filter(x => !ST.activities.some(a => a.id === x.id))); save(); });
+    const FULL = [['w1', null, null, 0], ['g1', 210, 140, 1], ['p1', null, null, 0]], LEFT = [['g1', null, 140, 0], ['p1', null, null, 0]];
+    const day = d => Date.now() - d * 86400e3;
+    await t(lang + ': a ride from Wahoo is marked as its own, and picked again by hand it becomes the person\'s', async () => {
+      await ev(() => { ST.extGone = []; ST.activities = ST.activities.filter(a => a.date !== '2011-11-02'); save(); });
+      LINKS = [svc('wahoo', 'Wahoo', { on: true })]; WAIT = ['ride6']; TAKEN = []; is(await ev(() => linksSync(true)), 1);
+      const via = () => ev(() => ST.activities.filter(a => a.date === '2011-11-02').map(a => a.via)); is(await via(), ['wahoo']);
+      await ev(b => { importCommit([rideFromBytes('mine.fit', new Uint8Array(b))], {}); }, [...FILES.ride]); is(await via(), [null]);
+    });
+    await t(lang + ': disconnecting Wahoo says how many workouts go and deletes them after a reload too; Polar\'s stay', async () => {
+      await put(); is(await has(), FULL); LINKS = [svc('wahoo', 'Wahoo', { on: true })]; await open(LINKS);
+      await pg.click('button:has-text("' + (lang === 'en' ? 'Disconnect' : 'Відключити') + '")'); await pg.waitForSelector('#scrim'); await pg.waitForTimeout(200);
+      const q = await ev(() => document.querySelector('#scrim').innerText); ok(/Wahoo brought \(1\) are deleted|прийшли з Wahoo \(1\), тут видаляться/.test(q), q); is(await has(), FULL, 'asked, not yet done');
+      LINKS = [svc('wahoo', 'Wahoo')]; await pg.locator('#scrim button', { hasText: lang === 'en' ? 'Disconnect' : 'Відключити' }).last().click(); await pg.waitForFunction(() => !ST.activities.some(a => a.id === 'w1'));
+      is(await has(), LEFT); ok(await ev(() => isGone('act', 'w1') && !(ST.extGone || []).includes('file:1')), 'tombstone, and free to come back');
+      await pg.reload(); await pg.waitForFunction(() => typeof ST === 'object' && ST.activities); is(await has(), LEFT);
+    });
+    await t(lang + ': access ended on Wahoo\'s side: the date is said, and only a week later the workouts go; an error deletes nothing', async () => {
+      await ev(() => { ST.activities = ST.activities.filter(a => !['g1', 'p1'].includes(a.id)); save(); }); await put();
+      const s = await open([svc('wahoo', 'Wahoo', { lost: true, lostAt: day(6) })]); ok(/Connect again before|Підключи знову до/.test(s), s); is(await has(), FULL, 'six days');
+      await ev(() => { LINKSTAT = null; }); await pg.route('**/api/links/status', r => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"x"}' })); await ev(() => linksFetch()); is(await has(), FULL, 'an error'); await pg.unroute('**/api/links/status');
+      LINKS = [svc('wahoo', 'Wahoo', { lost: true, lostAt: day(8) })]; await ev(() => { ST.settings.linksOn = false; return linksSync(); }); is(await has(), LEFT, 'eight days, on a phone that no longer asks by itself');
     });
     await t(lang + ': no error on the page', async () => is(P.errors, []));
     await P.close();
