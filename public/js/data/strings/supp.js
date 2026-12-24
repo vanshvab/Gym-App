@@ -167,7 +167,7 @@ strings('supp',{
   'cat.mgTip':  ['An hour before sleep. Glycinate or citrate, not oxide. The dose is the magnesium itself, not the weight of the compound. The upper limit for magnesium from supplements is 250 mg a day in the EU (350 mg in the US); more mostly loosens the stool.',
                  'За годину до сну. Гліцинат чи цитрат — не оксид. Доза — це кількість магнію, а не вага сполуки. Верхня межа для магнію з добавок — 250 мг на день у ЄС (350 мг у США); більше здебільшого послаблює кишківник.'],
   'cat.citrWhy':['A small but repeatable effect: 1–2 more reps in sets to failure and less soreness.',
-                 'Невеликий, але повторюваний ефект: на 1–2 повтори більше в підходах до відмови й менше кріпатури.'],
+                 'Невеликий, але повторюваний ефект: на 1–2 повтори більше в сетах до відмови й менше кріпатури.'],
   'cat.omegaWhy':['Heart, joints, a little less soreness. What counts is EPA+DHA, not “fish oil” on the label.',
                  'Серце, суглоби, трохи менше кріпатури. Рахується EPA+DHA, а не «риб’ячий жир» на етикетці.'],
   /* the patterns: muscle soreness as a day's measure, and what the shared patterns send */
@@ -177,6 +177,8 @@ strings('supp',{
   'cat.feDose': ['as prescribed by a doctor', 'як призначить лікар'],
   'cat.feWhy':  ['Treats and prevents iron deficiency. A blood test shows it: ferritin under 30 µg/L. Without a deficiency there is no benefit, so test first. Take it only as a doctor prescribes: without a prescription, no more than 45 mg of iron a day, the upper limit.',
                  'Лікує й попереджає нестачу заліза. Нестачу показує аналіз крові: феритин нижче 30 мкг/л. Без нестачі користі немає, тож спершу аналіз. Приймай лише так, як призначить лікар: без призначення — не більше ніж 45 мг заліза на день, це верхня межа.'],
+  'cat.baWhy': ['Builds up over weeks and helps sets lasting 1–4 minutes: high reps, short rest. Skin tingling is normal.',
+                 'Накопичується тижнями й допомагає в сетах на 1–4 хвилини: висока кількість повторів, короткий відпочинок. Поколювання шкіри — нормально.'],
   'cat.cafWhy': ['3–6 mg per kg 30–60 minutes before training adds a few reps and makes the effort feel lighter. 200 mg is the start: about 3 mg per kg at 70 kg, and the largest single dose EFSA finds safe for a healthy adult. Above it the studies go to 6 mg per kg, but each step up costs more sleep.',
                  '3–6 мг на кг за 30–60 хвилин до тренування додають кілька повторів і зменшують відчуття зусилля. 200 мг — старт: приблизно 3 мг на кг при 70 кг і найбільша разова доза, яку EFSA вважає безпечною для здорового дорослого. Вище дослідження доходять до 6 мг на кг, але кожен крок угору дорожче коштує сном.'],
   'note.mgUlT': ['Magnesium above the limit', 'Магній понад межу'],

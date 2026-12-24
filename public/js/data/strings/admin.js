@@ -126,7 +126,7 @@ strings('admin',{
   noteLabel:  ['Where the request came from', 'Звідки запит'],
   notePh:     ['e.g. email 21.12', 'напр. лист 21.12'],
   willShow:   ['What is shown', 'Що буде показано'],
-  willShowSub:['how many records and their dates, the 10 latest workouts with their sets, the sync journal', 'скільки записів і дати, 10 останніх тренувань з кількістю підходів, журнал синхронізації'],
+  willShowSub:['how many records and their dates, the 10 latest workouts with their sets, the sync journal', 'скільки записів і дати, 10 останніх тренувань з кількістю сетів, журнал синхронізації'],
   xShowSub:   ['everything the server keeps about the person, and the log of who opened it; photos, messages and the synced copy are marked withheld', 'усе, що сервер зберігає про людину, і журнал відкриттів; фото, повідомлення й копію позначено як не видані'],
   neverH:     ['Never', 'Ніколи'],
   neverSub:   ['photos, notes, cycle and wellbeing, Garmin data', 'фото, нотатки, цикл і самопочуття, дані Garmin'],
@@ -153,7 +153,7 @@ strings('admin',{
   lSore:      ['Soreness answers', 'Відповіді про кріпатуру'],
   span:       ['{a} – {b}', '{a} – {b}'],
   dLatest:    ['Latest workouts', 'Останні тренування'],
-  sets:       {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} підхід',few:'{n} підходи',many:'{n} підходів',other:'{n} підходу'}},
+  sets:       {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} сет',few:'{n} сети',many:'{n} сетів',other:'{n} сета'}},
   dJournal:   ['Sync journal', 'Журнал синхронізації'],
   /* the log */
   logLead:    ['Kept 12 months. A person gets the lines about them with a copy of their data.', 'Зберігається 12 місяців. Людина отримує рядки про себе разом із копією своїх даних.'],

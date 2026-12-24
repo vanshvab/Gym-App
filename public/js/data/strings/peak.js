@@ -60,10 +60,10 @@ strings('peak',{
   weeks:      ['Length','Тривалість'],
   weeksN:     {en:{one:'{n} week',other:'{n} weeks'},uk:{one:'{n} тиждень',few:'{n} тижні',many:'{n} тижнів',other:'{n} тижня'}},
   cardHead:   ['{name} · 1RM {i} {kg} kg','{name} · 1ПМ {i} {kg} кг'],
-  chartLabel: ['Sets a week','Підходи на тиждень'],
+  chartLabel: ['Sets a week','Сети на тиждень'],
   chartInfo:  ['What the bars show','Що показують стовпчики'],
   chartWhy:   ['A bar is how many sets a week against your usual. The number above it is the weight as a % of your max.',
-               'Стовпчик — скільки підходів на тиждень проти звичного. Число зверху — вага у % від твого максимуму.'],
+               'Стовпчик — скільки сетів на тиждень проти звичного. Число зверху — вага у % від твого максимуму.'],
   wk:         ['W{k}','Т{k}'],
   test:       ['test','тест'],
   pct:        ['{p}%','{p} %'],
@@ -182,8 +182,8 @@ strings('peak',{
   resSame:    ['The same as your {base} kg before the block','Стільки ж, як твої {base} кг перед підготовкою'],
   resDown:    ['{kg} kg under your {base} kg before the block','На {kg} кг менше за твої {base} кг перед підготовкою'],
   resNone:    ['No attempt made today.','Сьогодні жодна спроба не вийшла.'],
-  resPlan:    ['Your plan carries on from week {n} exactly as it was: the same days, sets and weights.','План продовжується з тижня {n} без змін: ті самі дні, підходи й ваги.'],
-  resPlanAll: ['Your plan carries on exactly as it was: the same days, sets and weights.','План продовжується без змін: ті самі дні, підходи й ваги.'],
+  resPlan:    ['Your plan carries on from week {n} exactly as it was: the same days, sets and weights.','План продовжується з тижня {n} без змін: ті самі дні, сети й ваги.'],
+  resPlanAll: ['Your plan carries on exactly as it was: the same days, sets and weights.','План продовжується без змін: ті самі дні, сети й ваги.'],
   resBack:    ['Back to the plan','Назад до плану'],
   resAtt:     ['{name} · attempts','{name} · спроби']
 });

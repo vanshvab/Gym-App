@@ -5,7 +5,7 @@ strings('account',{
   'stay.title':    ['No rush', 'Не поспішай'],
   'stay.lead':     ['Stay with us. Here is what you have built so far.', 'Лишайся з нами. Ось що ти вже маєш.'],
   'stay.workouts': {en:{one:'{n} workout',other:'{n} workouts'},uk:{one:'{n} тренування',few:'{n} тренування',many:'{n} тренувань',other:'{n} тренування'}},
-  'stay.sets':     {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} підхід',few:'{n} підходи',many:'{n} підходів',other:'{n} підходу'}},
+  'stay.sets':     {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} сет',few:'{n} сети',many:'{n} сетів',other:'{n} сета'}},
   'stay.days':     {en:{one:'{n} day of food diary',other:'{n} days of food diary'},uk:{one:'{n} день у щоденнику їжі',few:'{n} дні в щоденнику їжі',many:'{n} днів у щоденнику їжі',other:'{n} дня в щоденнику їжі'}},
   'stay.or':       ['Just need a break?', 'Потрібна лише перерва?'],
   'stay.quiet':    ['Turn off notifications', 'Вимкни сповіщення'],
