@@ -339,6 +339,7 @@ function render(){
   try{signDot()}catch(e){}           // the red dot on More while signed out (ui/pulse-ui.js)
   /* The running workout follows the lifter to every screen but its own. */
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
+  try{deskLogDraw()}catch(e){}       // the workout's side column on a computer (ui/desk-log.js)
   try{hydrateAvas()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);

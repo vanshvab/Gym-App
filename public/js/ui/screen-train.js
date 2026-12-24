@@ -1603,6 +1603,7 @@ function restSync(){
 function drawRest(){
   const d=ST.draft, left=d?restLeft(d.rest,Date.now()):0;
   const el=$('#rest');
+  if(typeof deskLogRest==='function')deskLogRest();   // the computer's side column shows it too
   /* The end is said before the rest is let go: restCue reads its own clock, so
      when zero is crossed between the tick's cue and this drawing, the cue saw
      a second left and the long beep would never come (CI, 21 Dec). Said once
@@ -1645,7 +1646,7 @@ function bumpRest(n){
 function skipRest(key){
   let go=false;
   if(ST.draft&&ST.draft.rest){if(key)go=restOver(Date.now());ST.draft.rest=null;save()}
-  const el=$('#rest');if(el)el.remove();if(go)stimGo();renderWorkoutBar();restSync();
+  const el=$('#rest');if(el)el.remove();if(typeof deskLogRest==='function')deskLogRest();if(go)stimGo();renderWorkoutBar();restSync();
 }
 /* The rest is over at `at`: a timed set next starts its own clock from that
    moment (domain/session.js stimAfterRest). No sound of its own: the rest's
