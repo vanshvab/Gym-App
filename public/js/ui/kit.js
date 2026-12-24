@@ -567,10 +567,18 @@ function segFit(s){
   s.style.setProperty('--seg-pad',Math.max(10,Math.ceil((s.clientWidth-three)/8*2)/2)+'px');
 }
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){segFit(document.querySelector('#barSeg .k-segfit'))});
+/* Where the strip stands, read by render() before it touches the bar: a tab whose own header is hidden (Analytics, Food)
+   has the bar taken away for a moment while the page is drawn, a box with no layout forgets its scroll, and every tap
+   threw the sports back to the first one and slid them in again (Ivan's recording, 24 Dec: «Зламалось»). */
+let SEGAT=null;
+function segKeep(){
+  const s=document.querySelector('#barSeg .k-segstrip');
+  SEGAT=s?{id:s.id,x:s.scrollLeft}:null;
+}
 function segDock(){
   const bar=document.querySelector('.appbar'), slot=document.getElementById('barSeg'), v=document.getElementById('view');
   if(!bar||!slot||!v)return;
-  const was=slot.querySelector('.k-segstrip'), wid=was?was.id:null, wx=was?was.scrollLeft:0;
+  const was=SEGAT; SEGAT=null;
   const pin=v.querySelector('.k-segbar'), row=v.querySelector('.k-pinrow');
   slot.textContent='';
   if(!pin&&!row){bar.classList.remove('hasseg','haspin','segonly');return}
@@ -580,7 +588,7 @@ function segDock(){
   if(pin){pin.parentNode.replaceChild(document.createComment('segdock'),pin);slot.appendChild(pin)}
   if(row){row.parentNode.replaceChild(document.createComment('pindock'),row);slot.appendChild(row)}
   bar.classList.remove('hide');bar.classList.toggle('hasseg',!!pin);bar.classList.toggle('haspin',!!row);bar.classList.toggle('segonly',hidden);
-  const s=pin&&pin.querySelector('.k-segstrip');segFit(s);if(s&&s.id===wid)s.scrollLeft=wx;
+  const s=pin&&pin.querySelector('.k-segstrip');segFit(s);if(s&&was&&s.id===was.id)s.scrollLeft=was.x;
   if(row){const here=pinWhere();row.querySelectorAll('[id]').forEach(function(e){
     const k=PINX[e.id];
     if(k&&k.at===here){e.scrollLeft=k.x;e.dataset.kept='1'}else delete PINX[e.id];

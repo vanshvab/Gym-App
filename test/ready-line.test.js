@@ -23,6 +23,9 @@ ST.draft.entries.forEach(en=>en.sets.forEach(s=>{s.w=s.w||40;s.reps=10;s.rir=2;s
 
 
 const SETS="ST.draft.entries.filter(en=>!en.wc).map(en=>[en.sets.filter(s=>!s.warm).length,en.sets.filter(s=>s.warm).length,en.sets.filter(s=>s.done).length])";
+/* The whole workout; `tgtPlan` emptied by Undo (a value, never deleted) is the same as none. */
+const WHOLE="JSON.stringify([ST.draft.entries,ST.draft.plan],(k,v)=>k==='tgtPlan'&&v===null?undefined:v)";
+const TG="ST.draft.entries.filter(en=>!en.wc).map(en=>[en.tgt.w,en.tgt.reps,en.tgt.rir,en.tgt.lo])";
 const START="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,2,4);return !!ST.draft})()";
 const txt=s=>"(function(){const e=document.querySelector('"+s+"');return e?e.innerText.replace(/\\s+/g,' '):''})()";
 (async()=>{
@@ -41,10 +44,11 @@ const txt=s=>"(function(){const e=document.querySelector('"+s+"');return e?e.inn
 
     /* Mid-workout: all of the pulldown and one set of the press are done. */
     await a.value("(function(){const e=ST.draft.entries.filter(en=>!en.wc);e[0].sets.forEach(s=>{s.w=50;s.reps=10;s.done=true});const w=e[1].sets.filter(s=>!s.warm)[0];w.w=40;w.reps=9;w.done=true;save();render();return 1})()");
-    const before=await a.value(SETS), whole=await a.value("JSON.stringify([ST.draft.entries,ST.draft.plan])");
+    const before=await a.value(SETS), whole=await a.value(WHOLE), tg=await a.value(TG);
     is(/19/.test(await a.value(txt('#readyrow'))),true,lang+': with the pulldown done only one set can still come off: 19 of 20');
     await p.click('#readyrow');await p.waitForTimeout(250);
     const sh=await a.value(txt('#scrim .sheet'));
+    is(sh.includes(uk?'У базових ще й на 1 повтор менше і запас +1, вага та сама':'On the main lifts also 1 rep fewer and 1 more in reserve, the weight stays'),true,lang+': the sheet says the lighter reps before anything is taken');
     is([sh.includes(uk?'Зроблені сети й розминка лишаються':'Sets you have done and the warm-up stay'),/D\)|рівень|level/.test(sh)],[true,false],lang+': the sheet says what stays, and no evidence letter');
     is(await a.value("document.querySelector('#budhow').innerText.trim().split(/[.!?](\\s|$)/).filter(x=>x&&x.trim()).length"),1,lang+': how it counts is one sentence');
     await p.click('#budhow .k-info');await p.waitForTimeout(250);
@@ -53,13 +57,17 @@ const txt=s=>"(function(){const e=document.querySelector('"+s+"');return e?e.inn
     await p.click('#bud_take');await p.waitForTimeout(300);
     const after=await a.value(SETS);
     is(after,before.map((x,i)=>i===1?[x[0]-1,x[1],x[2]]:x),lang+': only one set not done yet came off the press; done sets and warm-ups stay');
+    /* Two signals: the press, the one main lift still open, also goes 1 rep down with 1 more in reserve; the pulldown is done and stays. */
+    must(tg[1][1]-1>=tg[1][3],'the press should have a rep to give: '+JSON.stringify(tg));
+    is(await a.value(TG),tg.map((x,i)=>i===1?[x[0],x[1]-1,x[2]+1,x[3]]:x),lang+': two signals: 1 rep fewer and 1 more in reserve on the press, the same weight');
+    is((await a.value(txt('#readyon'))).includes(uk?'на 1 сет менше, запас +1':'1 set fewer, 1 more rep in reserve'),true,lang+': the line says both');
     is(await a.value("[!!document.querySelector('#readyrow'),!!document.querySelector('#readyon')]"),[false,true],lang+': the row turns into its line with Undo');
     is(await a.value("routineChanges(ST.draft).filter(c=>c.t==='sets').length"),0,lang+': the finish has no set count to write back');
 
     await p.reload({waitUntil:'load'});await p.waitForTimeout(800);
     await a.screen("NAV=[{screen:'log',params:{}}]",'#readyundo');
     await p.click('#readyundo');await p.waitForTimeout(300);
-    is(await a.value("JSON.stringify([ST.draft.entries,ST.draft.plan])")===whole,true,lang+': after a reload one tap gives everything back exactly as it was');
+    is(await a.value(WHOLE)===whole,true,lang+': after a reload one tap gives everything back exactly as it was');
     is(await a.value("[!!document.querySelector('#readyrow'),!!document.querySelector('#readyon'),ST.learn.dec['budget:'+today()].choice]"),[false,false,'plan'],lang+': answered once, it does not ask again');
     await a.value("(ST.draft=null,save(),"+START+")");
     await a.screen("NAV=[{screen:'log',params:{}}]",'.exblock');

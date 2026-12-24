@@ -1,4 +1,4 @@
-/* OVERHUMAN — signing in with Google
+/* OVERHUMAN — signing in with Google (Apple: worker/apple.js, which finds its person here too)
 
    The only thing a provider has to give us is a VERIFIED email address.
    Everything after that already exists: userForEmail() finds or makes the
@@ -240,6 +240,7 @@ async function oauthUser(env, provider, who, deps) {
     await env.DB.prepare('DELETE FROM identities WHERE provider = ?1 AND subject = ?2')
       .bind(provider, who.sub).run();
   }
+  if (!who.email) return null;           // Apple can leave the address out; nobody new is made without one
   const u = await deps.userForEmail(env, who.email);
   await env.DB.prepare(
     `INSERT OR IGNORE INTO identities (provider, subject, user_id, email, created_at)

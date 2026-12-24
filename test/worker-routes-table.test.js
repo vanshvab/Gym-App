@@ -126,6 +126,10 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
        nothing personal. A route added to this list is a decision, made here. */
     const want = [
       'POST auth/request', 'GET /^auth\\/([a-z]+)\\/start$/', 'GET /^auth\\/([a-z]+)\\/callback$/', 'POST auth/exchange', 'POST auth/verify',
+      /* Sign in with Apple (worker/apple.js), and which ways in there are; Apple's notice does nothing until its signature is proven. */
+      'GET auth/options', 'POST auth/apple/nonce', 'POST auth/apple', 'POST auth/apple/events',
+      /* the website's way to Apple and Apple's form coming back: nothing without this browser's own cookie. */
+      'GET auth/apple/start', 'POST auth/apple/callback',
       'POST import/hevy', 'POST,DELETE research', 'GET research', 'GET share/open', 'GET food/usda', 'GET /^food\\/usda\\/(.+)$/', 'GET food/fix', 'GET billing/plan',
       /* Garmin: the browser coming back from Garmin's consent page carries no
          session, and Garmin's servers push without one; the push path holds

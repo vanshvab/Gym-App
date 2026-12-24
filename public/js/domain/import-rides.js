@@ -122,6 +122,19 @@ function rideRecord(o,l,maxOf){
    files: [{name, o}] where o is what a reader returned, or null when the file
    could not be read. no: why files or legs were left out, counted; `cut` alone
    counts files that were taken, but only as far as they go. */
+/* The legs of one .FIT are one event: `multi` its id, the same on each, `leg` its place from 1, `tr` the seconds of the
+   transition before it, by the clock, which a pause does not stop. The transition itself is no workout.
+   list: [{l, rec}] in the order of the file, rec null for a leg that is not one. One workout alone is no event. */
+function rideLegs(list){
+  const kept=list.filter(x=>x.rec); if(kept.length<2)return;
+  let n=0, tr=0;
+  list.forEach((x,i)=>{
+    const next=list[i+1];
+    if(x.rec){x.rec.multi='file:multi:'+Math.round(list[0].l.start);x.rec.leg=++n;if(tr>0)x.rec.tr=Math.round(tr);tr=0}
+    else if(/transition/.test(x.l.key||'')&&next&&next.l.start>x.l.start)tr+=next.l.start-x.l.start;
+    else tr=0;
+  });
+}
 function rideParcel(files,maxOf){
   const acts=[], traces={}, no={unread:0,other:0,skip:0,date:0,short:0,cut:0};
   const rich={fit:0,tcx:1,gpx:2};
@@ -129,11 +142,12 @@ function rideParcel(files,maxOf){
     if(!f.o){no.unread++;return}
     if(f.o.kind!=null&&f.o.kind!==FIT_ACTIVITY){no.other++;return}                    // a course, a planned workout, settings
     if(!f.o.legs.length){no.unread++;return}
-    const had=acts.length;
-    f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);if(!x.rec){no[x.why]++;return}acts.push(x.rec);const tr=rideTrace(l);if(tr&&!traces[x.rec.ext])traces[x.rec.ext]=tr});
+    const had=acts.length, legs=[];
+    f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);legs.push({l:l,rec:x.rec||null});if(!x.rec){no[x.why]++;return}acts.push(x.rec);const tr=rideTrace(l);if(tr&&!traces[x.rec.ext])traces[x.rec.ext]=tr});
+    if(f.o.fmt==='fit')rideLegs(legs);
     if(f.o.cut&&acts.length>had)no.cut++;                                             // stops short: taken up to there, and said so
   });
-  acts.sort((x,y)=>(x.date+x.t)<(y.date+y.t)?1:-1);
+  acts.sort((x,y)=>(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1);
   const byType={}; acts.forEach(a=>byType[a.type]=(byType[a.type]||0)+1);
   return{acts:acts,traces:traces,no:no,from:acts.length?acts[acts.length-1].date:null,to:acts.length?acts[0].date:null,
     n:{acts:acts.length,files:files.length,byType:byType,strength:byType.strength||0}};
@@ -147,7 +161,8 @@ function ridePlan(view,parcel,o){
   const have=(view.activities||[]).slice(), by={}, gone={};
   have.forEach(a=>actExts(a).forEach(x=>{by[x]=a}));
   (view.gone||[]).forEach(x=>gone[x]=1);
-  const out={acts:[],fill:[],claim:{acts:[],days:[]},maybe:[],own:[],n:{acts:0,same:0,filled:0,twice:0,maybe:0,gone:0,nosport:0}};
+  const met=new Set();                             // records a row with no hour has been matched to: each stands for one row
+  const out={acts:[],fill:[],claim:{acts:[],days:[]},maybe:[],own:[],link:[],n:{acts:0,same:0,filled:0,twice:0,maybe:0,gone:0,nosport:0}};
   parcel.acts.forEach(p=>{
     const a=Object.assign({},p);
     if(gone[a.ext]){out.n.gone++;return}
@@ -155,15 +170,27 @@ function ridePlan(view,parcel,o){
     if(by[a.ext]){
       const was=by[a.ext];
       /* The person's own file of a workout a service brought: from now on it is theirs, not the service's (data/links.js). */
-      if(was.id){out.n.same++;out.claim.acts.push(a.ext);if(was.via&&!a.via&&was.ext===a.ext)out.own.push(was.id)}else out.n.twice++;
+      /* The legs of an event that came in before the link between them was kept: the same file brings it. */
+      const link={}; if(was.id&&a.leg&&!was.leg&&!a.via)['multi','leg','tr'].forEach(k=>{if(a[k]&&!was[k])link[k]=a[k]});
+      if(link.leg)out.link.push({id:was.id,f:link});
+      if(was.id){out.n[link.leg?'filled':'same']++;out.claim.acts.push(a.ext);if(was.via&&!a.via&&was.ext===a.ext)out.own.push(was.id)}else out.n.twice++;
       return;
     }
-    const tw=actTwin(have,a), say=tw&&tw.how==='maybe'?o.maybe||'skip':null;
+    /* Legs of one event are never copies of each other, even where a watch's own times overlap. */
+    let tw=actTwin(a.multi?have.filter(x=>x.multi!==a.multi):have,a);
+    if(!a.t&&tw){
+      /* Two rides to work are two rows and one of them may be new: a record answers for one row, a second alike is asked about. */
+      const free=actTwin(have.filter(x=>!met.has(x)),a);
+      if(tw.how==='same'&&(met.has(tw.a)||!tw.a.t))tw=free&&free.a.t?free:{a:tw.a,how:'maybe'};
+      if(tw.how==='same')met.add(tw.a);
+    }
+    const say=tw&&tw.how==='maybe'?o.maybe||'skip':null;
     if(say){out.maybe.push({a:a,was:tw.a});out.n.maybe++;if(say==='skip')return}
     if(tw&&(tw.how==='same'||say==='join')){
       const f=actFill(tw.a,a), src=Object.assign({ext:a.ext,app:a.dev||''},a.via?{via:a.via}:{});
       by[a.ext]=tw.a;
-      if(tw.a.id){out.fill.push({id:tw.a.id,f:f,src:src});if(Object.keys(f).length)out.n.filled++;else out.n.same++}
+      if(tw.a.id&&out.fill.some(x=>x.id===tw.a.id)){out.fill.push({id:tw.a.id,f:f,src:src});out.n.twice++}      // a table and a file about one workout already here
+      else if(tw.a.id){out.fill.push({id:tw.a.id,f:f,src:src});if(Object.keys(f).length)out.n.filled++;else out.n.same++}
       else{Object.assign(tw.a,f);tw.a.srcs=(tw.a.srcs||[]).concat(src);out.n.twice++}      // a twin from this same pick, not written yet
       return;
     }

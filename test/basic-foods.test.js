@@ -94,7 +94,8 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await tap('[data-g="fruit"]');eq(await row(),['b:egg-boil','b:oats-r','d:cappuccino'],'the row stays while a group is open');
     for(const k of await row())await tap('#bzq [data-k="'+k+'"]');
     eq(await ev(()=>BZSEL.map(s=>bzAmt(s.o,s.q))),['2 pc','60 g','180 ml'],'his own portions');
-    eq(await ev(()=>[...document.querySelectorAll('#bzq .bzt')].every(b=>b.getBoundingClientRect().height>=44)),true,'a finger fits');
+    /* the size laid out: a tile still under the finger is drawn at 97 % (.bzt:active), 42.7 px, and on a slow machine the last tap is not over yet */
+    eq(await ev(()=>[...document.querySelectorAll('#bzq .bzt')].map(b=>b.offsetHeight).filter(h=>h<44)),[],'a finger fits');
   });
   await t('drinks come in runs: one switch each, every caffeine drink in the run of its group, and the run chosen stays',async()=>{
     await fresh();await W();

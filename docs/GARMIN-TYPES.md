@@ -30,7 +30,7 @@ does not know yet).
 
 | Type | Decision | Why |
 |---|---|---|
-| multi_sport, transition, transition_v2 | not imported as such | The container of a triathlon: its legs are their own activities (swim, bike, run) and are imported as those. Showing a race as one record with its legs is for T24/T29 (`r.multi` already links a leg to its container). |
+| multi_sport, transition, transition_v2 | not imported as such | The container of a triathlon: its legs are their own activities (swim, bike, run) and are imported as those. From a .FIT file they stay joined: `multi` (the event), `leg` (its place) and `tr` (seconds of the transition before it), `rideLegs` in `domain/import-rides.js`. Showing a race as one record with its legs is for T24/T29 (`r.multi` already links a leg to its container). |
 | sleep | not an activity | The night lives in the Recovery card. |
 | breathwork / breathing, meditation | **not imported** | No physical load: they would add zero-effort "activities" to the week and to training load. |
 | incident_detected, assistance | not an activity | A safety record. |

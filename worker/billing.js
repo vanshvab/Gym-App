@@ -289,8 +289,13 @@ export async function entitlement(env, userId, now) {
 }
 
 /* The AI gate: true when this call needs Pro and the account has none. One
-   function for every place money is spent (worker/index.js). */
+   function for every place money is spent (worker/index.js). The owner always
+   has Pro and AI (Ivan, 24 Dec: «Я завжди Pro»), whatever the switches, dates
+   and payments say: asked first, of the server's own OWNER_USER_ID, so no
+   later rule about plans can take it away. Consent, age and the ceilings on
+   money are not about plans and hold for the owner too. */
 export async function planRefuses(env, me, kind) {
+  if (roleOf(env, me) === 'owner') return false;
   if (PLAN_FREE.includes(kind) || !enforced(env)) return false;
   if (!me || !me.id) return false;
   const f = (await entitlement(env, me.id)).features, item = PRO_ITEMS.find(i => (i.ai || []).includes(kind));
@@ -299,7 +304,7 @@ export async function planRefuses(env, me, kind) {
 
 /* One more service, with `held` connected already: true when the free plan has no room for it. */
 export async function integrationsFull(env, userId, held) {
-  if (!enforced(env)) return false;
+  if (!enforced(env) || roleOf(env, { id: userId }) === 'owner') return false;
   const n = (await entitlement(env, userId)).features.integrations;
   return n != null && held >= n;
 }

@@ -19,10 +19,10 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
   for (const lang of ['en', 'uk']) {
     let P; try { P = await boot({ lang, seed: 'lifter', state: SIGNIN, page: { viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' } }); } catch (e) { console.log('boot failed: ' + e.message); }
     if (!P) { console.log('\n0 passed, 1 failed'); process.exit(1); }
-    const pg = P.page, ev = (f, a) => pg.evaluate(f, a); let LINKS = [], WAIT = [], TAKEN = [], asked = [], down = false;
-    await pg.route('**/api/links/**', r => {
+    const pg = P.page, ev = (f, a) => pg.evaluate(f, a); let LINKS = [], WAIT = [], TAKEN = [], asked = [], down = false, slow = 0;
+    await pg.route('**/api/links/**', async r => {
       const p = new URL(r.request().url()).pathname.replace('/api/links/', ''), J = (o, s) => r.fulfill({ status: s || 200, contentType: 'application/json', body: JSON.stringify(o) }); asked.push(p);
-      if (p === 'status') return J({ links: LINKS });
+      if (p === 'status') { if (slow) await new Promise(r => setTimeout(r, slow)); return J({ links: LINKS }); }
       if (down) return J({ error: 'links.later' }, 502);
       if (/\/waiting$/.test(p)) return J({ ids: p.startsWith('wahoo') ? WAIT.filter(x => !TAKEN.includes(x)) : [] });
       if (/\/file\//.test(p)) { const b = FILES[p.split('/').pop().replace(/\d+$/, '')]; return b ? r.fulfill({ status: 200, contentType: 'application/octet-stream', body: b }) : J({ error: 'links.nofile' }, 404); }
@@ -70,7 +70,8 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
       down = true; WAIT = ['ride5']; TAKEN = []; is(await ev(() => linksSync(true)), 0); is(TAKEN, []); down = false;
     });
     await t(lang + ': nothing is asked of the server while no service is connected and nothing of Wahoo\'s is held', async () => {
-      await ev(() => { ST.settings.linksOn = false; ST.activities = ST.activities.filter(a => a.via !== 'wahoo'); }); await pg.waitForFunction(() => !LINKBUSY);   /* nothing of Wahoo's held either: what it brought has to be watched */   /* the reload's own look for workouts has ended */ asked = []; await ev(() => linksSync()); is(asked, []);
+      /* A look still on its way: its answer turns linksOn back on, so it ends before the link goes off (CI, 24 Dec). */
+      LINKS = [svc('wahoo', 'Wahoo', { on: true })]; slow = 400; await ev(() => { linksSync(true); }); await pg.waitForFunction(() => !LINKBUSY); await ev(() => { ST.settings.linksOn = false; ST.activities = ST.activities.filter(a => a.via !== 'wahoo'); });   /* nothing of Wahoo's held either: what it brought has to be watched */   /* the reload's own look for workouts has ended */ asked = []; await ev(() => linksSync()); is(asked, []); slow = 0;
     });
     await t(lang + ': back from the approval page: said, and on the service\'s screen', async () => {
       LINKS = [svc('wahoo', 'Wahoo', { on: true })]; WAIT = [];
