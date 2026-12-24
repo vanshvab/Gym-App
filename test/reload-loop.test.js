@@ -19,12 +19,13 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* The site: build id, how many times its worker was "signed anew", and which script it fails to give. */
-const S = { build: 'aaaaaaa', anew: 0, broken: '', js: 0 };
+const S = { build: 'aaaaaaa', anew: 0, broken: '', js: 0, pic: 0 };
 const swSrc = fs.readFileSync(path.join(PUB, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
 const scripts = new Set(stampHtml(html, 'x').files);
 const srv = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), rel = u.pathname.replace(/^\//, '') || 'index.html', f = path.join(PUB, rel);
   const send = (code, body) => { r.writeHead(code, { 'content-type': TYPE[path.extname(rel)] || 'text/plain', 'cache-control': 'no-cache' }); r.end(body); };
+  if (rel.startsWith('img/body/')) S.pic = Date.now();
   if (rel.startsWith('api/')) { r.writeHead(503, { 'content-type': 'application/json' }); return r.end('{"error":"down"}'); }
   if (rel === 'sw.js') return send(200, stamp(swSrc, S.build) + '\n/* signed anew ' + S.anew + ' */\n');
   if (rel === 'index.html') return send(200, stampHtml(html, S.build).html);
@@ -37,7 +38,7 @@ const srv = http.createServer((q, r) => {
   await new Promise(r => srv.listen(0, r));
   const URL0 = 'http://localhost:' + srv.address().port + '/';
   const run = async name => {
-    const browser = await pw[name].launch(); S.build = 'aaaaaaa'; S.anew = 0; S.broken = '';
+    const browser = await pw[name].launch(); S.build = 'aaaaaaa'; S.anew = 0; S.broken = ''; S.pic = 0;
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     let loads = 0; page.on('load', () => loads++);
     await page.addInitScript(() => { window.__took = 0; if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', () => { window.__took++; }); });
@@ -45,7 +46,9 @@ const srv = http.createServer((q, r) => {
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 60000 });
     await page.evaluate(s => { CL().token = s.token; CL().user = s.user; CL().owner = s.user.id; ST.onboard = Object.assign(ST.onboard || {}, { done: true }); save(); }, SESSION);
     await page.reload(); await page.waitForFunction(() => typeof SWREG !== 'undefined' && SWREG && navigator.serviceWorker.controller, null, { timeout: 60000 });
-    await wait(500);
+    /* The page fetches the body pictures ahead a moment after it opens, through its worker, and the browser does not hand
+       over from a worker that is still serving: the takeovers are asked for once the pictures are in. */
+    for (const until = Date.now() + 30000; !(S.pic && Date.now() - S.pic > 1500);) { ok(Date.now() < until, 'premise: the pictures fetched ahead came'); await wait(100); }
     ok(await page.evaluate(() => /v=aaaaaaa/.test(document.querySelector('script[src*="js/app.js"]').src) && swSafe()), 'premise: the page is build aaaaaaa and may reload');
     loads = 0;
     /* The browser finds other bytes in sw.js, installs, and the worker takes over; then the page has time to act. */
