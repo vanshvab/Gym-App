@@ -302,6 +302,7 @@ function render(){
   try{ntRelease()}catch(e){}
   viewPut(V(),tr(html),BGNOW&&now===was&&TAB===SCREENTAB);
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
+  try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
      opened from a scrolled diary started part-way down and then jumped as
@@ -379,6 +380,7 @@ function render(){
 function viewPut(v,html,patch){
   const tpl=document.createElement('template'); tpl.innerHTML=html;
   const prev=v.__prev;
+  if(typeof deskUndo==='function')deskUndo();   // a wide screen's places are taken out first (ui/desktop.js), and laid again after
   /* The pinned switch, and a row pinned under it, were moved into the app bar after the last drawing
      (segDock, ui/kit.js), each leaving a mark: they go back to their places first. */
   if(patch){const back={segdock:document.querySelector('#barSeg>.k-segbar'),pindock:document.querySelector('#barSeg>.k-pinrow')}, w=document.createTreeWalker(v,NodeFilter.SHOW_COMMENT), marks=[];
