@@ -125,6 +125,7 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 
 ### 6.3 Names of others
 - TSS, CTL, ATL, TSB, NP, IF and their full names are not used in the app. We say Load, Fitness, Fatigue, Form, Weighted power.
+- Races by neutral names only, never a brand's: «Full distance · 3.8 / 180 / 42.2 km», not the name of a race series (Ivan, 24 Dec: «щоб усім було зрозуміло»).
 - No logos, screens or texts of other products. A partner's logo only by its own rules.
 
 ### 6.4 Before coaches, nutritionists, maps with guidance, or Pro
