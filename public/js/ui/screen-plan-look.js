@@ -65,9 +65,18 @@ function lkHist(){
     '<input type="file" multiple id="imp_f" hidden aria-label="'+esc(t('look.pick'))+'" onchange="importPicked(this)">');
 }
 const lkP=h=>'<p class="sm">'+h+'</p>';
+/* Another app: a heading for each kind of file, a short line for each thing to know (Ivan's reviewer, 24 Dec: one long text was hard to read). */
+const lkSec=(title,lines)=>'<section class="k-group"><h4 class="k-sec">'+esc(title)+'</h4><ul class="lk-pts">'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ul></section>';
+const lkOther=()=>uiStack(
+  lkSec('TrainingPeaks',[importQuote(t('imp.tpWhere'),{path:IMP_TP_MENU}),esc(t('imp.tpBoth')),esc(t('imp.tpTwice')),esc(t('imp.tpYear'))]),
+  lkSec('Strava',[esc(t('look.h_strava'))]),
+  lkSec(t('imp.hDone'),[esc(t('imp.hDoneF')),esc(t('imp.hDoneN'))]),
+  lkSec(t('imp.hPlan'),[esc(t('imp.hPlanF')),esc(t('imp.hPlanW'))]),
+  lkSec(t('imp.hTable'),[esc(t('look.h_csv'))]),
+  lkSec(t('imp.hRest'),[esc(t('imp.anyHint'))]));
 function lkSrc(k){
   const T={hevy:lkP(esc(t('look.h_hevy'))),garmin:lkP(esc(t('look.h_garmin')))+lkP(esc(t('look.h_garmin2'))),mf:lkP(importQuote(t('imp.bookHint'),{path:IMP_MF_MENU})),
-    oth:lkP(esc(t('look.h_strava')))+lkP(importQuote(t('imp.tpHint'),{path:IMP_TP_MENU}))+lkP(esc(t('imp.ridesHint')))+lkP(esc(t('imp.plansHint')))+lkP(esc(t('look.h_csv')))+lkP(esc(t('imp.anyHint')))};
+    oth:lkOther()};
   sheet('<h3>'+esc((LK_SRC.find(x=>x[2]===k)||[])[0]||t('look.a_oth'))+'</h3>'+T[k]);
 }
 
