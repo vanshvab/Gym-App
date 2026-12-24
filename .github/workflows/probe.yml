@@ -3,11 +3,13 @@ on: { push: { branches: ['probe/ios-home-screen'] } }
 permissions: { contents: read }
 jobs:
   ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 40
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
+        os: [macos-26, macos-26-intel]
+        id: [apple, google, popup]
         include:
           - { id: apple, url: 'https://localhost:8443/', tap: 'Sign in with Apple', mode: '' }
           - { id: google, url: 'https://localhost:8443/', tap: 'Sign in with Google', mode: '' }
@@ -36,7 +38,12 @@ jobs:
         env: { TEST_RUNNER_PROBE_URL: '${{ matrix.url }}', TEST_RUNNER_PROBE_TAP: '${{ matrix.tap }}' }
         run: |
           cd probe/ios && xcodegen -q
-          xcodebuild test -project Probe.xcodeproj -scheme Probe -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath ../../out/r.xcresult CODE_SIGNING_ALLOWED=NO ARCHS=$(uname -m) 2>&1 | grep -vE "^    (cd|export|/)" > ../../out/xcode.log || echo "test ended red"; tail -5 ../../out/xcode.log
+          for i in 1 2 3 4; do
+            rm -rf ../../out/r.xcresult
+            xcodebuild test -project Probe.xcodeproj -scheme Probe -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath ../../out/r.xcresult CODE_SIGNING_ALLOWED=NO ARCHS=$(uname -m) 2>&1 | grep -vE "^    (cd|export|/)" > ../../out/xcode.log || echo "test ended red"
+            grep -qE "failed to initialize for UI testing|no icon" ../../out/xcode.log || break; echo "try $i did not get going"; sleep 20
+          done
+          tail -5 ../../out/xcode.log
       - if: always()
         run: |
           mkdir -p shots && xcrun xcresulttool export attachments --path out/r.xcresult --output-path shots || true
@@ -44,4 +51,4 @@ jobs:
           echo "== stand"; tail -80 out/stand.log || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'probe-${{ matrix.id }}', path: shots }
+        with: { name: 'probe-${{ matrix.id }}-${{ matrix.os }}', path: shots }
