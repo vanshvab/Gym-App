@@ -23,7 +23,7 @@ function proMoney(n,cur){
 /* The year may not be on sale: then the month is the plan, whatever was picked before. */
 const proPlan=()=>{const m=proState();return viewOf('pro.plan','month')==='year'&&(!m||(m.prices&&m.prices.year>0))?'year':'month'};
 const proMonthPrice=m=>m&&m.prices&&m.prices.month>0?proMoney(m.prices.month,m.prices.currency):'';
-const proNow=m=>proView(m||proState(),ageMinorNow(),ageClassNow()==='adult');
+const proNow=()=>proView(proState(),ageMinorNow(),ageClassNow()==='adult');
 
 /* ---------- the pictures ---------- */
 /* The violet plate is the sign of Pro: one large picture leads each state, and no two states share one. Each stands on
@@ -49,7 +49,7 @@ function proSplit(x,cut){
 /* ---------- the row on More ---------- */
 function proRowSub(){
   if(!signedIn())return t('pro.rowSign');
-  const v=proNow(proSeen()); if(!v)return'\u00a0';   // no answer yet: its line is held, so nothing below moves when it comes
+  const v=proNow(); if(!v)return'';
   const d=v.until?{date:proDay(v.until)}:null;
   if(v.k==='off')return t('pro.rowOff');
   if(v.k==='open')return t('pro.rowOpen');
@@ -61,7 +61,7 @@ function proRowSub(){
 /* The tester's card on More, right above Friends (Ivan, 23 Dec: the hamster): only while the server says that the
    account's free year runs, so nobody else sees it and nothing stands in its place. All of it is one button. */
 function proTesterCard(){
-  const m=proSeen(), v=proNow(m); if(!signedIn()||!v||v.k!=='tester'||!m.seat||!v.until)return'';
+  const m=proState(), v=proNow(); if(!signedIn()||!v||v.k!=='tester'||!m.seat||!v.until)return'';
   const day=proDay(v.until), seat={n:m.seat.n,of:m.seat.of}, cell=(k,x)=>'<span><span>'+esc(t(k))+'</span><b>'+esc(x)+'</b></span>';
   return'<button type="button" class="pro-tester" id="p_tester" aria-label="'+esc(t('pro.testCardA11y',Object.assign({date:day},seat)))+'" onclick="proOpen()">'+
     '<span class="top"><span class="say"><span class="k-pro">'+esc(t('pro.testSeat',seat))+'</span><b>'+esc(t('pro.testYear'))+'</b><span>'+esc(t('pro.testSay'))+'</span></span>'+

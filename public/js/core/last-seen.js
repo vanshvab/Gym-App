@@ -1,14 +1,14 @@
 /* OVERHUMAN — the server's last answers for the account signed in here, kept on this phone for the first frame.
 
-   Ivan, 24 Dec, a video of More after a cold start: «Все поламано стрибає, миготить». The Admin row, the friends and
-   the plan were drawn only once the server had answered, each in its own moment, and everything under them moved.
+   Ivan, 24 Dec, a video of More after a cold start: «Все поламано стрибає, миготить». The Admin row and the friends
+   were drawn only once the server had answered, each in its own moment, and everything under them moved.
    So the last answer is drawn at once and then quietly checked against the server, which still decides everything.
 
      seenGet(k)      the kept answer, or null: none, or it is another account's
      seenSet(k,v)    keep it (null forgets it)
      seenWipe()      forget all of it: sign-out, another account, "Clear everything"
 
-   k: 'owner' (whether the Admin row is drawn, never a right: worker/admin.js checks every request), 'pro', 'friends',
+   k: 'owner' (whether the Admin row is drawn, never a right: worker/admin.js checks every request), 'friends',
    'feed', 'pulse'. Not in ST: these are the server's facts, not the person's decisions, so they are not synced and not in
    the backup file. That is why this file writes storage itself, past save(), like core/gym-place.js. One account at a
    time, under its id; the session token is never written here. */

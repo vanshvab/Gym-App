@@ -1,8 +1,9 @@
 /* OVERHUMAN — More stands still at a start: the first frame is as tall as the last.
 
-   Ivan, 24 Dec, a video of More: «Все поламано стрибає, миготить». Admin, the friends and the plan came one after
+   Ivan, 24 Dec, a video of More: «Все поламано стрибає, миготить». Admin and the friends came one after
    another with the server's answers and pushed everything below them. Now the last answers this account had are drawn at
-   once (core/last-seen.js) and then checked. The running app against the real Worker over the real schema.sql. */
+   once (core/last-seen.js) and then checked. The Plan row is not held here: Pro is put away (Ivan, 24 Dec), so its own
+   height is taken out of the page's. The running app against the real Worker over the real schema.sql. */
 const { boot: probe } = require('./probe.js');
 const { boot: worker } = require('./worker-harness.js');
 let pass = 0, fail = 0;
@@ -32,19 +33,19 @@ const dayOf = n => { const d = new Date(Date.now() - n * 864e5); return new Date
   const pg = P.page;
   const pause = () => { hold = new Promise(r => { free = () => { hold = null; r(); }; }); };
   /* Where every block of More stands. */
-  const look = () => pg.evaluate(() => ({ h: document.documentElement.scrollHeight, admin: !!document.querySelector('[onclick="go(\'admin\')"]'), faces: document.querySelectorAll('.frone').length,
-    plan: (document.querySelector('#p_plan .k-sub') || {}).textContent || '', tops: [...document.querySelectorAll('.mestats,.frsec,.frcard,.metiles,#p_plan')].map(e => e.className.split(' ')[0] + '@' + Math.round(e.getBoundingClientRect().top + scrollY)) }));
+  const look = () => pg.evaluate(() => ({ h: document.documentElement.scrollHeight - (document.querySelector('#p_plan') || { offsetHeight: 0 }).offsetHeight, admin: !!document.querySelector('[onclick="go(\'admin\')"]'), faces: document.querySelectorAll('.frone').length,
+    tops: [...document.querySelectorAll('.mestats,.frsec,.frcard,.metiles')].map(e => e.className.split(' ')[0] + '@' + Math.round(e.getBoundingClientRect().top + scrollY)) }));
   const settled = async () => { await pg.waitForFunction(() => FRM.at && !FRM.busy && ADM_OWNER !== null && (proState() || proError()), null, { timeout: 20000 }); await pg.waitForTimeout(500); };
   const start = async () => { await pg.reload(); await pg.waitForFunction(() => typeof FRM !== 'undefined' && document.querySelector('.mestats')); };
   const as = async who => { await pg.evaluate(w => { authKeep({ token: w.token, user: { id: w.id, handle: w.handle, name: w.name } }); NAV = []; TAB = 'me'; render(); }, who); await settled(); await pg.evaluate(() => saveUI()); };
 
   let first;
-  await t('the first start of an account holds the place of the friends’ cards and the plan’s line', async () => {
+  await t('the first start of an account holds the place of the friends’ cards', async () => {
     pause(); await pg.evaluate(w => { authKeep({ token: w.token, user: { id: w.id, handle: w.handle, name: w.name } }); NAV = []; TAB = 'me'; render(); }, me);
-    const a = await pg.evaluate(() => [document.querySelector('.frcard').offsetHeight, document.querySelector('#p_plan').offsetHeight]);
+    const a = await pg.evaluate(() => document.querySelector('.frcard').offsetHeight);
     free(); await settled();
-    const b = await pg.evaluate(() => [document.querySelector('.frsec').offsetHeight, document.querySelector('#p_plan').offsetHeight]);
-    ok(Math.abs(a[0] - b[0]) <= 4, 'friends ' + a[0] + ' → ' + b[0]); is(a[1], b[1], 'plan');
+    const b = await pg.evaluate(() => document.querySelector('.frsec').offsetHeight);
+    ok(Math.abs(a - b) <= 4, 'friends ' + a + ' → ' + b);
   });
   await t('the second start is the same from the first frame to the last answer', async () => {
     await as(me); pause(); await start();
