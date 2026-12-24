@@ -139,10 +139,10 @@ const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=
   "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
 const BUILD_SEED="ST.cal={};NAV=[{screen:'calEdit',params:{sport:'bike'}}];render();";
 /* Gear (ui/screen-gear.js), switched on here and off again by GEAR_END: the owner's real rides, runs, hikes and snow days, moved to
-   the last weeks; two bikes with parts, one due, shoes, a board, cycling shoes, one retired, and names in files. */
+   the last weeks; the question about the account answered (its sheet would open over the page and shrink it); two bikes with parts, one due, shoes, a board, cycling shoes, one retired, and names in files. */
 const GEAR_ACTS=JSON.stringify([].concat(...['bike','hike','run','snowboard'].map(k=>JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts.filter(a=>a.type===k).slice(-6))));
-const GEAR_SEED="GEAR_OPEN=true;if(!ST.gear||!ST.gear.item){ST.gear={};ST.activities=ST.activities.concat("+GEAR_ACTS+".map(function(a,i){return Object.assign(a,{id:'gr'+i,ext:'gr'+i,date:addDays(today(),-1-i),gearN:i===4?'Winter bike':''})}));"+
-  "(function(){const w=addDays(today(),-20)+'T00:00',b=gearAdd({kind:'bike',name:'Чорний шосейний',base:{km:1200},from:'2025-03-12'});gearAdd({kind:'bike',name:'Гравійний'});const f=gearAdd({kind:'bikeshoes',name:'Літні велотуфлі'}),r=gearAdd({kind:'runshoes',name:'Сірі бігові'}),s=gearAdd({kind:'snowboard',name:'Дошка для схилу'});gearRetire(gearAdd({kind:'runshoes',name:'Старі сині'}));"+
+const GEAR_SEED="GEAR_OPEN=true;if(ST.cloud&&ST.cloud.consent)ST.cloud.consent.gear={granted:false,at:1,v:'1'};if(!ST.gear||!ST.gear.item){ST.gear={};ST.activities=ST.activities.concat("+GEAR_ACTS+".map(function(a,i){return Object.assign(a,{id:'gr'+i,ext:'gr'+i,date:addDays(today(),-1-i),gearN:i!==4?'':LANGUAGE()==='en'?'Winter bike':'Зимовий велосипед'})}));"+
+  "(function(){const N=function(en,uk){return LANGUAGE()==='en'?en:uk},w=addDays(today(),-20)+'T00:00',b=gearAdd({kind:'bike',name:N('Black road bike','Чорний шосейний'),base:{km:1200},from:'2025-03-12'});gearAdd({kind:'bike',name:N('Gravel bike','Гравійний')});const f=gearAdd({kind:'bikeshoes',name:N('Summer cycling shoes','Літні велотуфлі')}),r=gearAdd({kind:'runshoes',name:N('Grey running shoes','Сірі бігові')}),s=gearAdd({kind:'snowboard',name:N('Piste board','Дошка для схилу')});gearRetire(gearAdd({kind:'runshoes',name:N('Old blue ones','Старі сині')}));"+
   "[['bike',b],['bike',f],['snowboard',s]].forEach(function(x){gearDefaultSet(x[0],x[1],w)});const c=gearAddSet(b,['chain','pads','tyre'],true);gearAddCare(c[1],{kind:'check',every:{m:'km',v:900}});const n=gearReplace(c[0],{when:addDays(today(),-5)});gearAddCare(n,{kind:'check',every:{m:'km',v:2000}});"+
   "gearCareDone(gearAddCare(b,{kind:'lube',every:{m:'km',v:300}}),addDays(today(),-4));gearAddCare(r,{kind:'check',every:{m:'km',v:700}});gearAddCare(s,{kind:'edge',every:{m:'days',v:3}})})()}";
 const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(function(a){return!/^gr\\d/.test(a.id)});";
@@ -205,7 +205,7 @@ const SHEETS=[
   /* last: they leave the gear switched on */
   ['gear: a part', GEAR_SEED+';gearPartSheet', "gearParts(gearThings().find(function(x){return x.base.km>0}).id).now[0].id"],
   ['gear: move a part', GEAR_SEED+';gearMoveSheet', "gearParts(gearThings().find(function(x){return x.base.km>0}).id).now[0].id"],
-  ['gear: which thing takes past workouts', GEAR_SEED+";NAV=[{screen:'gearOld',params:{}}];gearOldTo"],
+  ['gear: which thing takes past workouts', GEAR_SEED+";NAV=[{screen:'gearOld',params:{}}];render();gearOldTo"],
   ['gear: what a name in a file is', GEAR_SEED+';gearFileSheet', '0'],
   ['gear: what a workout was done on', GEAR_SEED+';gearPick', "ST.activities.find(function(a){return a.type==='bike'&&/^gr/.test(a.id)}).id,''"],
 ];
@@ -296,6 +296,7 @@ const UK_ALLOWED=new Set([
   'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
   'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
+  'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
