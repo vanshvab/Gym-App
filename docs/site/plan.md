@@ -117,6 +117,18 @@ There is no install card today. Near it: the steps behind "Notifications" (`push
   computer with an open model (ESRGAN through upscaler.js, MIT), then shown smaller than in the first mock-up. Nothing was sent to
   a service. The files on the site carry the same AI mark in their metadata as the original (the enlarging drops it, so it is put back), and the
   licence note goes in with the first code PR.
+- **Charts and the rest** (Ivan, 24 Dec: «А круто, але графіки та інше теж мають бути»). Three screens more on the home page, one thought each:
+  - "Twelve weeks on one line": fitness and fatigue, form, sets for chest with the 6 to 20 band, estimated best bench press, weight,
+    sleep and HRV on one time axis, the lighter weeks shaded; under it the last week on the hour scale of direction B.
+  - "Zones from your own 20 minutes": the power curve, the threshold, five zones and one structured workout.
+  - "Machine taken? Here is a swap": the swap list, the ready programs, a sore spot, logging without a signal.
+- The series are the app's own calculations on the sample data. The charts are drawn again for the site, larger, so that no label
+  is under 15 px on a phone; in the app each has a screen of its own, and the caption says so. Rows are told apart by their name,
+  thickness, dash or place, never by colour alone.
+- On a phone the home page leaves food search, water and caffeine to the food page. Details belong on the pages below.
+- **Only what works on main is shown.** Waiting for a merge, not on the site until then: gear (#532), where the threshold came from
+  (#517), correcting a recorded workout (#541), TrainingPeaks files (#538), Intervals.icu (#530), the workout on a computer (#535),
+  the phone apps (#515), Sign in with Apple (#536). Accounts for trainers and nutritionists do not exist yet: "in preparation".
 - Not switched on before Ivan's yes: sending new people from "/" to the site, and the install card in the app.
 
 ## Pages

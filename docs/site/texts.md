@@ -60,10 +60,10 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | why1 | Yesterday’s ride took 128 minutes, a load of 126. After that the legs are still recovering, so leg day gives way to upper body. | Учорашній заїзд тривав 128 хвилин, навантаження 126. Після такого ноги ще відновлюються, тож день ніг поступається верху. |
 | why2T | The hour is on the screen | Година є на екрані |
 | why2 | Legs ready today at about 19:00. It is worked out from how long and how hard the ride was; it does not measure your body. | Ноги будуть готові сьогодні близько 19:00. Це розрахунок за тривалістю й важкістю заїзду, а не вимірювання тіла. |
-| why3T | Fewer sets, with the reason | Менше підходів, і видно чому |
-| why3 | Sleep and form are below usual, so 18 of the 20 planned sets are offered. You can keep the plan or pick another day. | Сон і форма нижче звичного, тому пропонується 18 підходів із 20. Можна лишити план як є або взяти інший день. |
-| scale | An hour at your limit is a load of about 100. An easy hour is about 40. A gym workout is counted from its sets. | Година на межі сил дає навантаження приблизно 100. Легка година приблизно 40. Тренування в залі рахується за підходами. |
-| gymT | Every set has a target | На кожен підхід є ціль |
+| why3T | Fewer sets, with the reason | Менше сетів, і видно чому |
+| why3 | Sleep and form are below usual, so 18 of the 20 planned sets are offered. You can keep the plan or pick another day. | Сон і форма нижче звичного, тому пропонується 18 сетів із 20. Можна лишити план як є або взяти інший день. |
+| scale | An hour at your limit is a load of about 100. An easy hour is about 40. A gym workout is counted from its sets. | Година на межі сил дає навантаження приблизно 100. Легка година приблизно 40. Тренування в залі рахується за сетами. |
+| gymT | Every set has a target | На кожен сет є ціль |
 | gym | Weight, reps and how many reps to keep in reserve. Your last time stands beside it, the rest timer starts by itself, and the plan for next week follows how this one went. | Вага, повтори й скільки повторів лишити в запасі. Поруч стоїть минулий раз, таймер відпочинку запускається сам, а план наступного тижня враховує, як пройшов цей. |
 | endT | A week with every sport in it | Тиждень, де видно всі види спорту |
 | end | Plan rides, runs and swims with steps by power, heart rate or pace. Gym days stand in the same calendar, and each workout shows its load before you do it. | Плануй заїзди, біг і плавання з кроками за потужністю, пульсом чи темпом. Дні залу стоять у тому самому календарі, і кожне тренування показує своє навантаження ще до старту. |
@@ -100,13 +100,13 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | Key | English | Українською |
 |---|---|---|
 | metaT | Gym workout log and plans \| OVERHUMAN | Щоденник тренувань і плани для залу \| OVERHUMAN |
-| metaD | Programs, a set-by-set log with targets and a rest timer, weekly sets per muscle, exercise swaps and progress on every lift. Free, works with no signal. | Програми, запис підходів із ціллю й таймером, підходи на м’яз за тиждень, заміна вправ і прогрес у кожній. Безкоштовно, працює без зв’язку. |
+| metaD | Programs, a set-by-set log with targets and a rest timer, weekly sets per muscle, exercise swaps and progress on every lift. Free, works with no signal. | Програми, запис сетів із ціллю й таймером, сети на м’яз за тиждень, заміна вправ і прогрес у кожній. Безкоштовно, працює без зв’язку. |
 | h1 | A gym plan that knows about your other sport | План для залу, який знає про твій другий спорт |
-| lead | Pick a program or build your own. Each set has a target, and a hard ride or run can move leg day. | Обери програму або збери свою. На кожен підхід є ціль, а важкий заїзд чи пробіжка може зсунути день ніг. |
+| lead | Pick a program or build your own. Each set has a target, and a hard ride or run can move leg day. | Обери програму або збери свою. На кожен сет є ціль, а важкий заїзд чи пробіжка може зсунути день ніг. |
 | s1T | The log | Запис тренування |
-| s1 | The set’s target stands above, last time’s weight and reps stand in the row. Type yours and tick it. The rest timer starts by itself and is also on the lock screen if notifications are on. | Ціль підходу стоїть угорі, вага й повтори минулого разу в рядку. Впиши свої й постав галочку. Таймер відпочинку запуститься сам, а якщо сповіщення ввімкнено, нагадає й на заблокованому екрані. |
-| s2T | How many sets a muscle gets | Скільки підходів отримує м’яз |
-| s2 | For each muscle the week shows the sets done and a range to aim for. Example: 5 sets for side delts with a range of 8 to 24 means there is room for more. As you train, the ranges move toward your own results. | Для кожного м’яза видно зроблені за тиждень підходи й межі, на які варто орієнтуватися. Приклад: 5 підходів на середні дельти за меж від 8 до 24 означають, що є куди додати. З часом межі підлаштовуються під твої результати. |
+| s1 | The set’s target stands above, last time’s weight and reps stand in the row. Type yours and tick it. The rest timer starts by itself and is also on the lock screen if notifications are on. | Ціль сету стоїть угорі, вага й повтори минулого разу в рядку. Впиши свої й постав галочку. Таймер відпочинку запуститься сам, а якщо сповіщення ввімкнено, нагадає й на заблокованому екрані. |
+| s2T | How many sets a muscle gets | Скільки сетів отримує м’яз |
+| s2 | For each muscle the week shows the sets done and a range to aim for. Example: 5 sets for side delts with a range of 8 to 24 means there is room for more. As you train, the ranges move toward your own results. | Для кожного м’яза видно зроблені за тиждень сети й межі, на які варто орієнтуватися. Приклад: 5 сетів на середні дельти за меж від 8 до 24 означають, що є куди додати. З часом межі підлаштовуються під твої результати. |
 | s3T | When a movement hurts | Коли рух болить |
 | s3 | One tap stops the movement or shows ones that load that place less. The mark counts in every later workout until you take it off. This is not a medical assessment. | Один дотик зупиняє рух або показує ті, що менше навантажують це місце. Позначка враховується в усіх наступних тренуваннях, доки її не знято. Це не медична оцінка. |
 | s4T | More than one gym | Кілька залів |
@@ -114,7 +114,7 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | s5T | Getting ready for a record | Підготовка до рекорду |
 | s5 | Pick one to three lifts and a date. The app lays out three or four weeks and the attempts for test day. | Обери від однієї до трьох вправ і дату. Застосунок розкладе три-чотири тижні й спроби на день тесту. |
 | s6T | Coming from Hevy | Перехід із Hevy |
-| s6 | The Hevy CSV export brings in your workouts with every set. The app reads the file on your phone. | Експорт Hevy у CSV переносить тренування з кожним підходом. Застосунок читає файл на твоєму телефоні. |
+| s6 | The Hevy CSV export brings in your workouts with every set. The app reads the file on your phone. | Експорт Hevy у CSV переносить тренування з кожним сетом. Застосунок читає файл на твоєму телефоні. |
 | q1 | Do I have to follow a program? | Чи обов’язково йти за програмою? |
 | a1 | No. You can start an empty workout and log what you do. | Ні. Можна почати порожнє тренування й записувати те, що робиш. |
 | q2 | What is RIR? | Що таке RIR? |
@@ -175,7 +175,7 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | s1T | Compared with you | Порівняно з тобою |
 | s1 | An HRV of 41 ms means little by itself. Against your usual 55 it means a harder night. The comparison needs at least 14 nights of the last 30. | HRV 41 мс саме собою мало що каже. Проти твоїх звичних 55 це важча ніч. Для порівняння потрібно щонайменше 14 ночей з останніх 30. |
 | s2T | What changes in the workout | Що змінюється в тренуванні |
-| s2 | The same weight with one rep fewer, or a couple of sets fewer. The app offers it and says why. You decide. | Та сама вага на один повтор менше або на кілька підходів менше. Застосунок пропонує й пояснює чому. Вирішуєш ти. |
+| s2 | The same weight with one rep fewer, or a couple of sets fewer. The app offers it and says why. You decide. | Та сама вага на один повтор менше або на кілька сетів менше. Застосунок пропонує й пояснює чому. Вирішуєш ти. |
 | s3T | Muscles after sport | М’язи після спорту |
 | s3 | After a hard ride or run, the app marks the legs as recovering for 8 to 48 hours, after a hard swim the back and shoulders for up to 24. Soreness you mark also counts. | Після важкого заїзду чи бігу застосунок вважає, що ноги відновлюються від 8 до 48 годин, після важкого плавання спина й плечі до 24. Крепатура, яку ти позначаєш, теж враховується. |
 | s4T | Weight, measurements, cycle | Вага, заміри, цикл |
@@ -201,7 +201,7 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | in2 | Garmin export | Експорт Garmin |
 | in2s | Workouts, sleep, HRV and resting heart rate | Тренування, сон, HRV і пульс спокою |
 | in3 | Hevy export | Експорт Hevy |
-| in3s | Workouts with every set, programs, measurements | Тренування з кожним підходом, програми, заміри |
+| in3s | Workouts with every set, programs, measurements | Тренування з кожним сетом, програми, заміри |
 | in4 | MacroFactor and CSV files | MacroFactor і файли CSV |
 | in4s | Food, weight, workouts | Їжа, вага, тренування |
 | in5 | A program from a PDF, photo, table or text | Програма з PDF, фото, таблиці чи тексту |
@@ -209,7 +209,7 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | out1 | A full copy in one file | Повна копія одним файлом |
 | out1s | Everything can be restored from it, except photos | З неї можна відновити все, крім фото |
 | out2 | CSV tables | Таблиці CSV |
-| out2s | Sets, workouts, food, weight | Підходи, тренування, їжа, вага |
+| out2s | Sets, workouts, food, weight | Сети, тренування, їжа, вага |
 | out3 | A planned workout as .ZWO or .FIT | Заплановане тренування у .ZWO чи .FIT |
 | out3s | For Zwift, ROUVY, MyWhoosh, Hammerhead Karoo or Garmin | Для Zwift, ROUVY, MyWhoosh, Hammerhead Karoo чи Garmin |
 | so1 | Garmin Connect, directly | Garmin Connect напряму |
@@ -218,6 +218,8 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | so2s | Only through each company’s official programme | Лише через офіційні програми компаній |
 | so3 | Apple Health and Health Connect | Apple Health і Health Connect |
 | so3s | Together with the phone apps | Разом із застосунками для телефона |
+| so4 | Accounts for trainers and nutritionists | Кабінет тренера й нутриціолога |
+| so4s | They see only what you allow | Вони бачать лише те, що ти дозволиш |
 | s1T | Data from a connected service | Дані підключеного сервісу |
 | s1 | You allow access on the service’s own page. We never ask for its password. The data is not sold, not used for advertising and not sent to AI features. | Дозвіл даєш на сторінці самого сервісу. Його пароля ми не просимо. Дані не продаються, не йдуть на рекламу й не надсилаються функціям ШІ. |
 | s2T | Your data in Claude | Свої дані в Claude |
@@ -316,7 +318,7 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | hr3 | the app gives your legs after a ride like that | застосунок дає ногам після такого заїзду |
 | hr4 | roughly when your legs are ready. It is worked out, not measured on your body | приблизно тоді ноги будуть готові. Це розрахунок, а не вимірювання тіла |
 | upT | So today is upper body | Тому сьогодні верх |
-| up | Leg day waits and the plan goes on. Every set has a target: weight, reps and how many to keep in reserve. | День ніг чекає, а план іде далі. На кожен підхід є ціль: вага, повтори й запас. |
+| up | Leg day waits and the plan goes on. Every set has a target: weight, reps and how many to keep in reserve. | День ніг чекає, а план іде далі. На кожен сет є ціль: вага, повтори й запас. |
 | fwT | Food follows the training | Їжа йде за тренуванням |
 | fw | Harder days get more carbs, lighter days fewer. The week adds up to the same. | У важчі дні вуглеводів більше, у легші менше. За тиждень сума та сама. |
 | fwg | g of carbs | г вуглеводів |
@@ -338,6 +340,60 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | fdT | Water and caffeine | Вода й кофеїн |
 | fd | How much you have had, and until what hour coffee keeps clear of sleep. | Скільки вже було і до котрої години кава не завадить сну. |
 | more | More about food | Докладніше про їжу |
+| swT | Machine taken? Here is a swap | Тренажер зайнятий? Ось заміна |
+| sw | The same muscles on other equipment. Sets, reps and reserve stay as planned. | Ті самі м’язи на іншому обладнанні. Сети, повтори й запас лишаються за планом. |
+| sw1 | 9 ready programs, or your own from a PDF, a spreadsheet, a photo or text | 9 готових програм або своя з PDF, таблиці, фото чи тексту |
+| sw2 | Sore spot? That exercise stops being offered | Болить? Цю вправу більше не пропонують |
+| sw3 | No signal in the gym? Every set is still logged | У залі немає зв’язку? Кожен сет усе одно запишеться |
+| swMore | More about the gym | Докладніше про зал |
+| chT | Twelve weeks on one line | Дванадцять тижнів на одній лінії |
+| ch | In this example every fourth week is lighter: fatigue drops and form comes back. | У цьому прикладі кожен четвертий тиждень легший: втома спадає, форма повертається. |
+| chEasy | lighter week | легший тиждень |
+| chFit | Fitness and fatigue | Фітнес і втома |
+| chFitS | The thick line is six weeks of training, the thin one is the last week | Товста лінія: шість тижнів тренувань. Тонка: останній тиждень |
+| chFitV | fitness | фітнес |
+| chFatV | fatigue | втома |
+| chForm | Form | Форма |
+| chFormS | Fitness minus fatigue | Фітнес мінус втома |
+| chFormV | tired after the long ride | втома після довгого заїзду |
+| chSet | Sets for chest | Сети на груди |
+| chSetS | The band is where a muscle grows: from 6 to 20 a week | Смуга показує, де м’яз росте: від 6 до 20 на тиждень |
+| chSetV | this week so far | цього тижня, ще не кінець |
+| chLift | Bench press | Жим лежачи |
+| chLiftS | Estimated best for one rep | Орієнтовний максимум на один раз |
+| chLiftV | kg | кг |
+| chBw | Weight | Вага |
+| chBwS | Dots are weigh-ins, the line is the trend | Точки: зважування. Лінія: тренд |
+| chSl | Sleep | Сон |
+| chSlS | The line is your usual, 7 h 25 min | Лінія: твоя звична ніч, 7 год 25 хв |
+| chSlV | 6 h 55 min | 6 год 55 хв |
+| chHrv | HRV | HRV |
+| chHrvS | How the heart rate varies at night. Your usual is 61 | Як змінюється ритм серця вночі. Твоя звична 61 |
+| chHrvV | ms | мс |
+| wkT | And this is its last week | А це її останній тиждень |
+| wkNow | now, 13:40 | зараз, 13:40 |
+| wkLeg | Training load by day. Solid is done, dashed is planned. | Навантаження за днями. Суцільне зроблено, пунктирне заплановано. |
+| wkRec | The green strip is the legs recovering until about 19:00. | Зелена смуга: ноги відновлюються приблизно до 19:00. |
+| gGym | Upper | Верх |
+| gLow | Lower | Низ |
+| gBike | Bike | Вело |
+| gRun | Run | Біг |
+| gSwim | Swim | Плавання |
+| chN | Sample data. In the app every chart opens on its own and answers to a finger. | Приклад даних. У застосунку кожен графік відкривається окремо й реагує на палець. |
+| enT | Zones from your own 20 minutes | Зони з твоїх 20 хвилин |
+| en | The curve shows the most you have held for each length of time. Your best 20 minutes give the threshold, and the threshold gives the watts for the intervals. | Крива показує, скільки ти тримаєш за кожну тривалість. Найкращі 20 хвилин дають поріг, а поріг дає вати для інтервалів. |
+| enNow | last 90 days | останні 90 днів |
+| enAll | best ever | найкраще за весь час |
+| enThr | threshold 250 W | поріг 250 Вт |
+| enW | Saturday: 5 times 3 minutes | Субота: 5 разів по 3 хвилини |
+| enZ | 265–300 W | 265–300 Вт |
+| enWarm | warm-up 12 min | розминка 12 хв |
+| enCool | cool-down 8 min | заминка 8 хв |
+| enRest | 3 min easy between | між ними 3 хв легко |
+| enRun | Running works the same way in pace, swimming in time per 100 m. | Для бігу так само з темпом, для плавання з часом на 100 м. |
+| enMore | More about cycling, running and swimming | Докладніше про вело, біг і плавання |
+| q7 | Can I work with a trainer or a nutritionist here? | Чи можна тут працювати з тренером або нутриціологом? |
+| a7 | Not yet. We are preparing accounts for them, where they see only what you allow. For now you can send a program by link and take your workouts out as tables. | Ще ні. Ми готуємо для них кабінет, де видно лише те, що ти дозволиш. Поки можна надіслати програму посиланням і вивантажити тренування таблицями. |
 | reT | The night against your usual | Ніч проти твоєї звичної |
 | re | Sleep, HRV and resting heart rate are compared with your own last 30 days. A shorter night, and the app suggests stopping short of failure. You decide. | Сон, HRV і пульс спокою порівнюються з твоїми останніми 30 днями. Після коротшої ночі застосунок радить не йти до відмови. Вирішуєш ти. |
 | endT | Start with today’s workout | Почни із сьогоднішнього тренування |
