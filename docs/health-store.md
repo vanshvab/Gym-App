@@ -60,7 +60,7 @@ workouts into Health was confirmed on 10 December; it is a separate permission a
 
 So every record carries `via: 'health'`, the day's readings a list of which ones came this way (as `gk` does for Garmin), and a
 weight the same mark. **The weekly report today sends the weight trend and averages of sleep, HRV and resting pulse from imported
-files: it must leave these out first**, before anything is read. So must `worker/mcp.js` and the feed. A figure counted from both is left out whole.
+files: it must leave these out first**, before anything is read. So must `explainBrief`, which sends body weight, `worker/mcp.js` and the feed. A figure counted from both is left out whole.
 
 ## Disconnecting
 
