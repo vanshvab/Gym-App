@@ -23,7 +23,7 @@ const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=pat
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const ALL=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]);
 /* every core, domain and data file in the page's order, then the screen that draws the rows */
-const FILES=ALL.filter(f=>!/^ui\//.test(f)&&f!=='app.js').concat(['ui/sport-hue.js','ui/screen-activities.js','ui/screen-act.js','ui/screen-garmin.js']);
+const FILES=ALL.filter(f=>!/^ui\//.test(f)&&f!=='app.js').concat(['ui/sport-hue.js','ui/screen-activities.js','ui/ride-chart.js','ui/screen-act.js','ui/screen-garmin.js']);
 /* and the (i) of the kit that the Load cell uses (ui/kit.js uiInfoGlyph, uiInfo), cut out of the kit as written
    there: the kit itself needs a page */
 const KIT=fs.readFileSync(path.join(JS,'ui','kit.js'),'utf8');
