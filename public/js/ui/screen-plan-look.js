@@ -67,7 +67,7 @@ function lkHist(){
 const lkP=h=>'<p class="sm">'+h+'</p>';
 function lkSrc(k){
   const T={hevy:lkP(esc(t('look.h_hevy'))),garmin:lkP(esc(t('look.h_garmin')))+lkP(esc(t('look.h_garmin2'))),mf:lkP(importQuote(t('imp.bookHint'),{path:IMP_MF_MENU})),
-    oth:lkP(esc(t('look.h_strava')))+lkP(esc(t('imp.ridesHint')))+lkP(esc(t('look.h_csv')))+lkP(esc(t('imp.anyHint')))};
+    oth:lkP(esc(t('look.h_strava')))+lkP(importQuote(t('imp.tpHint'),{path:IMP_TP_MENU}))+lkP(esc(t('imp.ridesHint')))+lkP(esc(t('imp.plansHint')))+lkP(esc(t('look.h_csv')))+lkP(esc(t('imp.anyHint')))};
   sheet('<h3>'+esc((LK_SRC.find(x=>x[2]===k)||[])[0]||t('look.a_oth'))+'</h3>'+T[k]);
 }
 

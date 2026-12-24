@@ -4,6 +4,8 @@
 
 Object.defineProperty(KIND_N,'rides',{enumerable:true,get:function(){return t('imp.ridesKind')}});
 
+Object.defineProperty(KIND_N,'plans',{enumerable:true,get:function(){return t('imp.plansKind')}});
+
 const RIDE_SPORTS=['bike','run','swim','hike','walk','other'];
 const rideLine=a=>fmtD(a.date)+(a.t?' '+a.t:'')+' · '+tr((ACT[a.type]||ACT.other).n)+' · '+(a.dist?t('acts.km',{v:fmtNum(Math.round(a.dist*10)/10)})+' · ':'')+actTime(a.dur);
 function ridesPreviewCard(f,pf){
@@ -25,6 +27,8 @@ function ridesPreviewCard(f,pf){
   if(p.n.strength)parts.push(line(t('imp.ridesStrength')));
   if(no.date)parts.push(line(t('imp.ridesNo_date',{n:no.date})));
   if(no.other)parts.push(line(t('imp.ridesNo_other',{n:no.other})));
+  if(no.undone)parts.push(line(t('imp.ridesNo_undone',{n:no.undone})));
+  if(no.ahead)parts.push(line(t('imp.ridesNo_ahead',{n:no.ahead})));
   if(no.skip)parts.push(line(t('imp.ridesNo_skip',{n:no.skip})));
   if(no.short)parts.push(line(t('imp.ridesNo_short',{n:no.short})));
   if(no.cut)parts.push(line(t('imp.ridesCut',{n:no.cut})));
@@ -40,4 +44,28 @@ function ridesResultHtml(r){
   return'<div class="card" id="imp_rides_done" style="margin-top:12px">'+uiStack('<b class="sm">'+esc(t('imp.ridesAdded',{n:n.acts}))+'</b>',
     n.filled?'<div class="tiny muted">'+esc(t('imp.ridesFilledDone',{n:n.filled}))+'</div>':'',
     n.charts?'<div class="tiny muted">'+esc(t('imp.ridesChartsDone',{n:n.charts}))+'</div>':'')+'</div>';
+}
+
+/* ---------- planned workouts for the builder ---------- */
+const PLANS_SHOWN=5;
+const PLAN_WHY={thr:'imp.plansNo_thr',run:'imp.plansNo_run',open:'imp.plansNo_open',zone:'imp.plansNo_zone',sport:'imp.plansNo_sport',long:'imp.plansNo_long'};
+function planLine(w){
+  const q=stwTotals(w,today());
+  return[w.name,q.sec>0&&!q.unknown?actTime(Math.round(q.sec/60)):'',q.load>0&&!q.open?t('imp.plansLoad',{n:Math.round(q.load)}):''].filter(Boolean).join(' · ');
+}
+function plansPreviewCard(f,pf){
+  const n=pf.n, line=(s,cls)=>'<div class="tiny '+(cls==null?'muted':cls)+'" style="overflow-wrap:anywhere">'+esc(s)+'</div>';
+  const parts=['<b class="sm">'+esc(t('imp.plansTitle'))+(f.app?' · '+esc(f.app):'')+'</b>',line(f.name,'dim')];
+  parts.push(line(n.plans?t('imp.plansAdd',{n:n.plans}):t('imp.plansNone'),''));
+  pf.add.slice(0,PLANS_SHOWN).forEach(x=>parts.push('<div class="sm imp-plan" translate="no" style="overflow-wrap:anywhere">'+esc(planLine(x.w))+'</div>'));
+  if(pf.add.length>PLANS_SHOWN)parts.push(line(t('imp.plansMore',{n:pf.add.length-PLANS_SHOWN})));
+  if(pf.add.some(x=>x.own))parts.push(line(t('imp.plansOwnFtp',{w:pf.add.find(x=>x.own).ftp})));
+  if(n.same)parts.push(line(t('imp.plansSame',{n:n.same})));
+  pf.bad.slice(0,PLANS_SHOWN).forEach(x=>parts.push(line(t('imp.plansBad',{file:x.file,why:t(PLAN_WHY[x.err]||'imp.plansNo_unread')}))));
+  if(pf.bad.length>PLANS_SHOWN)parts.push(line(t('imp.plansBadMore',{n:pf.bad.length-PLANS_SHOWN})));
+  return'<div class="card" id="imp_plans" style="margin-top:12px">'+uiStack.apply(null,parts)+'</div>';
+}
+function plansResultHtml(r){
+  return'<div class="card" id="imp_plans_done" style="margin-top:12px">'+uiStack('<b class="sm">'+esc(t('imp.plansAdded',{n:r.n.plans}))+'</b>',
+    r.n.plans?'<div class="tiny muted">'+esc(t('imp.plansWhere'))+'</div>':'')+'</div>';
 }

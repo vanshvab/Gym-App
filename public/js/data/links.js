@@ -59,7 +59,7 @@ async function linkBring(p){
     for(const id of ids.slice(i,i+LINK_BATCH)){
       const u8=await linkBytes(p,id); if(!u8)continue;
       const f=rideFromBytes(linkOf(p).name+' '+id+'.fit',u8);
-      if(!f||!f.parcel.acts.length){if(!f)LINKBAD[p]=(LINKBAD[p]||0)+1;done.push(id);continue}
+      if(!f||!f.parcel.acts||!f.parcel.acts.length){if(!f)LINKBAD[p]=(LINKBAD[p]||0)+1;done.push(id);continue}
       f.parcel.acts.forEach(a=>{a.via=p});            // where it came from: kept from AI (worker/mcp.js), removable as one
       if(ridePlanFile(f,{}).maybe.length){held.push({id:id,f:f});continue}
       files.push(f); done.push(id);

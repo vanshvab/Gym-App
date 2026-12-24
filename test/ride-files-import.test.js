@@ -47,7 +47,7 @@ const LIST="acts().filter(a=>a.source==='file').map(a=>[a.type,a.dev||'',a.dist|
     is(await a.value("acts().length"),0,lang+': nothing is written before the yes');
     const c=await card();
     must(c.length>40,'the card should say something');
-    if(lang==='en')is([/4 workouts will be added/.test(c),/do not say the sport: 1/.test(c),/Not a finished workout[^:]*: 1/.test(c)],[true,true,true],'the card says how many, asks the sport of one, names what is left out');
+    if(lang==='en')is([/4 workouts will be added/.test(c),/do not say the sport: 1/.test(c),/only cycling, running and swimming/.test(await p.evaluate(()=>document.querySelector('#imp_plans').innerText))],[true,true,true],'the card says how many, asks the sport of one; the planned workout of a sport that cannot be planned says why');
     is(/[А-Яа-яЇїІіЄєҐґ]/.test(c),lang==='uk',lang+': the card is in one language');
     await p.click('#imp_rides .k-chip:nth-child(3)');                      // Swim
     is(await a.value("IMP.plan.files[0].acts.filter(x=>x.type==='swim').length"),1,lang+': the sport is answered with one tap');
