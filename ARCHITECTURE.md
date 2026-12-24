@@ -104,6 +104,7 @@ public/
 | `domain/week-flow.js` | Як проживається тиждень плану: лише вперед, наступний день |
 | `domain/deload.js` | Делоад раніше: рішення, до/після, скасування |
 | `domain/deload-signal.js` | Сигнал розвантаження: сила нижче двічі поспіль (S) і відновлення гірше (R); тиша й «Не зараз» з `at` (brain-spec.md §3) |
+| `domain/plan-days.js` | План на іншу кількість днів: пропозиція, хвилини, понеділок, скасування (`ui/plan-days.js`) |
 | `domain/plan-peak.js` | Peak for a record: 1–3 lifts, a 3–4 week block laid over the active plan (`m.peak`, the plan's days never rewritten), the gate, the test morning's readiness, the warm-up and three attempts, the result |
 | `domain/plan-prio.js` | Priority muscles on one's own plan: up to three grow, the rest are held — a pure rebuild of the days (`planPrio`), the choice stored on the plan (`m.prio`), applied to days another device kept (`prioSettle`) |
 | `domain/session.js` | Тренування, що йде: годинник, таймер відпочинку, план проти зробленого |

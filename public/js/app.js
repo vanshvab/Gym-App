@@ -82,6 +82,7 @@ function viewFor(cur,ob){
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
+    if(cur.screen==='planDays')return viewPlanDays();       // the plan on another number of days (ui/plan-days.js)
     if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
     if(cur.screen==='loc')return viewLoc(cur.params);
     if(cur.screen==='bpCmp')return viewBpCmp();
@@ -478,6 +479,8 @@ try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
 /* One plan on, by the latest decision any device made (domain/plan-status.js). */
 try{if(normalizePlans())save()}catch(e){}
+/* A plan on another number of days goes on when its Monday has come (domain/plan-days.js). */
+try{if(planDaysDue())save()}catch(e){}
 /* A movement folded into another: every record follows it (domain/exercise-merge.js). */
 try{if(normalizeExMerged())save()}catch(e){}
 /* One imported workout, one record: copies joined in by a sync are folded (domain/imports.js). */
