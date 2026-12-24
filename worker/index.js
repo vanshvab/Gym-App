@@ -2224,10 +2224,12 @@ const ROUTES = checkRoutes([
     if (!at || at < now() - 3600 * 1000) return bad('Вкажи час у майбутньому');
     const handles = list(body.guests, 20).map(h => str(h, 60).toLowerCase()).filter(Boolean);
     if (!handles.length) return bad('Обери, кого кличеш');
+    const place = str(body.place, 80), note = str(body.note, 200);
+    const words = wordsRefused(place) || wordsRefused(note); if (words) return fail(words);
     const id = uid();
     const stmts = [env.DB.prepare(
       'INSERT INTO invites (id,host_id,starts_at,place,note,created_at) VALUES (?1,?2,?3,?4,?5,?6)'
-    ).bind(id, me.id, at, str(body.place, 80) || null, str(body.note, 200) || null, now())];
+    ).bind(id, me.id, at, place || null, note || null, now())];
     const guests = [];
     for (const h of handles) {
       const o = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();

@@ -107,6 +107,16 @@ const STOP=[
     is((await W.call('POST','comments',{workout_id:'w1',body:'вбила ноги, killer set'},masha)).status,200);
     is([n('messages'),n('comments')],[1,1]);
   });
+  await t('an invitation to train carries no threat and no sexual word in its place or its note; an ordinary one goes',async()=>{
+    const W=await H.boot(), ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha');
+    await W.call('POST','friends/request',{handle:'masha'},ivan);await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
+    const send=o=>W.call('POST','invites',Object.assign({starts_at:Date.now()+864e5,guests:['ivan']},o),masha).then(r=>r.status===200?'sent':r.data.error);
+    const n=()=>W.DB.db.prepare('SELECT COUNT(*) c FROM invites').get().c;
+    is([await send({place:'Gym',note:'я тебе вб\'ю'}),await send({place:'I will kill you'}),await send({note:'send nudes'}),await send({place:'pornhub'})],
+      ['text.abuse','text.abuse','text.sexual','text.sexual']);
+    is(n(),0,'stored');
+    is([await send({place:'Skyfitness',note:'Leg day, this will kill us'}),await send({})],['sent','sent']);is(n(),2);
+  });
   await t('the phone says why in kind words, in both languages, wherever it was typed',()=>{
     const src=fs.readFileSync(path.join(H.ROOT,'public/js/data/strings/body.js'),'utf8');
     let S;vm.runInNewContext(src,{strings:(a,o)=>{S=o}});
