@@ -23,6 +23,7 @@ strings('access',{
   'g.ai':         ['AI', 'AI'],
   'g.friends':    ['Friends and visibility', 'Друзі й видимість'],
   'g.phone':      ['Phone', 'Телефон'],
+  'g.device':     ['This device', 'Цей пристрій'],
   'g.conn':       ['Connections', 'Підключення'],
   'g.health':     ['Health', 'Здоровʼя'],
   'g.train':      ['Training', 'Тренування'],
@@ -31,6 +32,8 @@ strings('access',{
   'g.body':       ['Body', 'Тіло'],
   'f.data':       ['You decide what is kept outside this phone.', 'Ти вирішуєш, що зберігається поза цим телефоном.'],
   'f.phone':      ['Camera and location are changed in the iPhone’s Settings.', 'Камеру й геолокацію змінюють у Параметрах iPhone.'],
+  'f.dev':        ['Camera and location are changed in this device’s settings.', 'Камеру й геолокацію змінюють у налаштуваннях пристрою.'],
+  'f.browser':    ['Camera and location are changed in the browser’s settings for this site.', 'Камеру й геолокацію змінюють у налаштуваннях браузера для цього сайту.'],
   'f.body':       ['Body photos have a consent of their own, 18 and over only.', 'Фото тіла мають окрему згоду, лише з 18 років.'],
 
   /* rows */
@@ -78,6 +81,8 @@ strings('access',{
   'd.history':    ['Your decision', 'Твоє рішення'],
   'd.never':      ['Not decided yet', 'Ще не вирішено'],
   'd.osNote':     ['The iPhone asks the first time it is needed. To change the answer: Settings › OVERHUMAN on the iPhone.', 'iPhone питає вперше, коли це потрібно. Змінити відповідь: Параметри › OVERHUMAN на iPhone.'],
+  'd.osNoteDev':  ['The device asks the first time it is needed. To change the answer, open OVERHUMAN in its settings, under Apps.', 'Пристрій питає вперше, коли це потрібно. Змінити відповідь: налаштування пристрою, застосунки, OVERHUMAN.'],
+  'd.osNoteWeb':  ['The browser asks the first time it is needed. To change the answer, open the browser’s settings for this site.', 'Браузер питає вперше, коли це потрібно. Змінити відповідь: налаштування браузера для цього сайту.'],
   'd.where':      ['Also in', 'Також тут'],
 
   'sync.foot':    ['Every phone and computer you sign in on shows the same records. Turn it off and the copy on the server is deleted; this phone keeps its own.', 'Кожен телефон і компʼютер, де ти входиш, показує ті самі записи. Вимкнеш — копію на сервері видалено, телефон лишає свої.'],

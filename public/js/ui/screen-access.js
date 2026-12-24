@@ -101,7 +101,7 @@ function viewAccess(){
   if(s&&typeof pushState==='function')ph.push(stRow({ic:'bell',label:t('access.notif'),value:accOnOff(pushState()==='on'),onclick:'notifSheet()'}));
   ph.push(stRow({ic:'locate',label:t('access.geo'),value:accPermV('geo'),onclick:"go('accDet',{k:'geo'})"}));
   ph.push(stRow({ic:'camera',label:t('access.cam'),value:accPermV('cam'),onclick:"go('accDet',{k:'cam'})"}));
-  g.push(stGroup(t('access.g.phone'),ph,t('access.f.phone')));
+  g.push(stGroup(t(osKind()==='iphone'?'access.g.phone':'access.g.device'),ph,t(ACC_OS[osKind()][0])));
   const cn=[];
   if(typeof garminOpen==='function')cn.push(stRow({ic:'run',label:t('access.garmin'),value:typeof garminRowSub==='function'?garminRowSub():'',onclick:'garminOpen()'}));
   if(s&&typeof claudeOpen==='function')cn.push(stRow({ic:'comment',label:CLAUDE_NAME,value:typeof claudeRowSub==='function'?claudeRowSub():'',onclick:'claudeOpen()'}));
@@ -188,6 +188,8 @@ function accDef(k){
   return null;
 }
 const accCurK=()=>{const c=NAV[NAV.length-1];return c&&c.params?c.params.k:null};
+/* where these answers are changed: core/store-app.js osKind */
+const ACC_OS={iphone:['access.f.phone','access.d.osNote'],dev:['access.f.dev','access.d.osNoteDev'],browser:['access.f.browser','access.d.osNoteWeb']};
 function viewAccDet(params){
   const k=params&&params.k, d=accDef(k);
   if(!d)return uiScreen({title:t('access.title'),body:''});
@@ -195,7 +197,7 @@ function viewAccDet(params){
   if(d.fn)g.push(stGroup('',[switchRow(t(d.title),d.on,d.fn)],t(d.foot)+(d.dim?' '+t('access.aiAllOff'):''),d.dim?'st-dim':''));
   else if(d.why)g.push(stGroup('',[stRow({label:t(d.title),value:t('access.v.off')})],
     t(d.why==='minor'?'body.aiMinor':d.why==='sex'?'body.aiNeedSex':'body.aiNeedBorn')));
-  else g.push(stGroup('',[stRow({label:t(d.title),value:d.value})],t(d.foot)+(d.os?' '+t('access.d.osNote'):'')));
+  else g.push(stGroup('',[stRow({label:t(d.title),value:d.value})],t(d.foot)+(d.os?' '+t(ACC_OS[osKind()][1]):'')));
   if(d.sent){
     const two=(ic,lk,tk)=>uiRow({pic:stTile(ic),label:esc(t(lk)),sub:esc(t(tk)),raw:true,cls:'st-two'});
     g.push(stGroup(t('access.d.when'),[two('upload','access.d.sent',d.sent),two('globe','access.d.to',d.to),two('archive','access.d.kept',d.kept)]));

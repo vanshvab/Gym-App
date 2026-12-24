@@ -3292,7 +3292,7 @@ function startScan(){
     camShow(v,stream);
     scanTune(stream.getVideoTracks()[0]);
     const det=('BarcodeDetector' in window)?scanDetector():null;
-    if(!det&&!scanWorker()){msg(t('food.scanNoWorker'));return}
+    if(!det&&!scanWorker()){msg(t(osKind()==='iphone'?'food.scanNoWorker':'food.scanNoWorkerDev'));return}
     const me=SCAN;
     const next=()=>{if(SCAN!==me)return;me.t=setTimeout(frame,66)};       // at most ~15 a second
     const frame=()=>{
