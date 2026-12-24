@@ -252,6 +252,7 @@ strings('food',{
   lookupSlow:   ['No answer from the food database', 'База продуктів не відповідає'],
   lookupOffline:['Can’t reach the food database', 'Немає звʼязку з базою продуктів'],
   scanWorkerFail:['The scanner couldn’t start. Close it and try again, or enter the code by hand.', 'Сканер не запустився. Закрий і спробуй ще раз або введи код вручну.'],
+  torchNoApp:   ['The flash cannot be turned on here. Try “Photo from library”: the phone’s camera can use it.', 'Спалах тут не вмикається. Спробуй «Фото з галереї»: камера телефона вміє його вмикати.'],
   scanNoWorkerDev: ['The scanner can’t run here. Enter the code by hand.', 'Сканер тут не запускається. Введи код вручну.'],
   scanNoWorker: ['The scanner can’t run on this phone. Update iOS, or enter the code by hand.',
                  'Сканер на цьому телефоні не запускається. Онови iOS або введи код вручну.'],

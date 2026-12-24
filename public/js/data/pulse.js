@@ -44,6 +44,7 @@ const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=
 const standalone=()=>(typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 /* 'on' | 'off' | 'denied' | 'home' (iPhone, not on the home screen yet) | 'none' */
 function pushState(){
+  if(storeApp())return'none';      // Web Push does not reach a store app; its own notifications are the shell's (docs/team/handoffs/store-app.md)
   if(!('serviceWorker' in navigator)||typeof PushManager==='undefined'||typeof Notification==='undefined')
     return isIOS()&&!standalone()?'home':'none';
   if(Notification.permission==='denied')return'denied';

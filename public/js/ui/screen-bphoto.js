@@ -139,7 +139,7 @@ function viewBpCam(params){
   const frame='<span class="bpframe"><svg viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">'+
     '<path d="M14 56V14h42M244 14h42v42M286 344v42h-42M56 386H14v-42"/></svg></span>';
   const stage='<div class="bpcam'+(cs.facing==='user'?' mirror':'')+'" id="bpcam" data-pose="'+pose+'">'+
-    (okCam?'<video id="bpvid" playsinline muted autoplay></video>':'<span class="bpnone">'+esc(t(denied?'body.camDenied':'body.noCam'))+'</span>')+
+    (okCam?'<video id="bpvid" playsinline muted autoplay></video>':'<span class="bpnone">'+esc(t(denied?(storeApp()?'body.camDeniedApp':'body.camDenied'):'body.noCam'))+'</span>')+
     (denied?'':(gid?'<img class="bpghost" data-photo="'+gid+'" alt="">':'<span class="bpfig">'+fig+'</span>')+
     frame+'<span class="bpguide"></span>')+'</div>';
   const body=uiStack(

@@ -386,6 +386,7 @@ strings('rest',{
   lock_denied:['Blocked in the phone’s settings', 'Заборонено в телефоні'],
   lock_muted: ['Off in Notifications. Turn on', 'Вимкнено. Натисни, щоб увімкнути'],
   lock_none:  ['This browser has no notifications', 'Браузер не вміє сповіщень'],
+  lock_noneApp:['Not available in this version', 'У цій версії недоступно'],
   soundSub: ['Beeps on the last 5 seconds while the app is open', 'Сигнали на останніх 5 секундах, коли апка відкрита'],
   on:       ['On', 'Увімк.'],
   off:      ['Off', 'Вимк.'],

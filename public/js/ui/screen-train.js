@@ -1461,7 +1461,7 @@ const REST_WHY={on:'rest.lock_on',net:'rest.lock_net',out:'rest.lock_out',home:'
 const REST_FIX={out:1,home:1,off:1,denied:1,muted:1};
 function restSignalRow(ei){
   const k=restSignal();
-  return uiRow({raw:true,cls:'rsignal',label:esc(t('rest.lock')),sub:esc(t(REST_WHY[k])),value:t(k==='on'?'rest.comes':'rest.comesNot'),
+  return uiRow({raw:true,cls:'rsignal',label:esc(t('rest.lock')),sub:esc(t(k==='none'&&storeApp()?'rest.lock_noneApp':REST_WHY[k])),value:t(k==='on'?'rest.comes':'rest.comesNot'),
     onclick:REST_FIX[k]?'restSignalFix('+ei+')':''});
 }
 async function restSignalFix(ei){
@@ -1980,7 +1980,7 @@ function finishSession(update){
   const offers=jpOffers(sess);
   const say=!!m&&(rows.some(r=>!quiet[r.why])||offers.length>0);
   const first=res.saved&&typeof fsFirstDone==='function'&&fsFirstDone(d.id);   // the first run ends on its own screen, not a toast
-  if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
+  if(!res.saved)toast(storeApp()?t('nd.fullApp'):'Не вдалось зберегти — пам’ять браузера заповнена',storeApp()?{kind:'bad'}:undefined);
   else if(m&&mesoFinished(m))toast('Блок завершено',{kind:'event',icon:'flame',sub:tr('Розвантаження позаду — час планувати наступний')});
   else if(d.peak==='test'){   /* the peak is over, the plan whole again (domain/plan-peak.js): its result screen */
     toast(t('peak.done'),{kind:'event'});NAV=[{screen:'peakDone',params:{id:d.id}}];render();window.scrollTo(0,0)}

@@ -46,6 +46,8 @@ strings('imp',{
   unreadPages:  ['Pages {from}–{to}: the reader could not make them out','Сторінки {from}–{to}: не вдалося розібрати'],
   unreadPage:   ['Page {n}: the reader could not make it out','Сторінка {n}: не вдалося розібрати'],
   picPages:     ['Pages {from}–{to}: pictures only, no text','Сторінки {from}–{to}: лише зображення, без тексту'],
+  zipNoApp:     ['zip files cannot be opened on this phone. Unpack it and choose the files inside.','файли zip на цьому телефоні не відкриваються. Розпакуй архів і обери файли з нього.'],
+  fullApp:      ['The phone’s storage for the app is full. The import does not fit.','Місце для застосунку на телефоні заповнене. Імпорт не вміщається.'],
   picPage:      ['Page {n}: pictures only, no text','Сторінка {n}: лише зображення, без тексту'],
   unreadText:   {en:{one:'{n} part of the text could not be made out',other:'{n} parts of the text could not be made out'},uk:{one:'{n} частину тексту не вдалося розібрати',few:'{n} частини тексту не вдалося розібрати',many:'{n} частин тексту не вдалося розібрати',other:'{n} частини тексту не вдалося розібрати'}},
   shapeTitle:   ['In the document','У документі'],

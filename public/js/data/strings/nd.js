@@ -148,6 +148,8 @@ strings('nd',{
   xtSaved:    ['File saved','Файл збережено'],
   xtFail:     ['The file could not be made. Try again.','Не вдалося створити файл. Спробуй ще раз.'],
   ioNoteAcc:  ['Your data is on this phone and in your account. Photos stay only on this phone.','Дані лежать на цьому телефоні й у твоєму акаунті. Фото лишаються тільки на цьому телефоні.'],
+  ioNoteApp:  ['All your data lives only on this phone. Export a copy before you change phones.','Усі дані лежать лише на цьому телефоні. Роби експорт перед зміною телефона.'],
+  fullApp:    ['Could not save: the phone’s storage for the app is full','Не вдалося зберегти: місце для застосунку на телефоні заповнене'],
   ioNote:     ['All your data lives only in this browser. Export a copy before you change phones.','Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.'],
   ioWipe:     ['Erase everything','Очистити все'],
 });

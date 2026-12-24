@@ -318,7 +318,7 @@ function importCommit(files,choices){
      said so. */
   if(!save()){
     ST=JSON.parse(snap); save();
-    throw new Error('пам’ять браузера заповнена — імпорт не вміщається');
+    throw new Error(typeof storeApp==='function'&&storeApp()?t('imp.fullApp'):'пам’ять браузера заповнена — імпорт не вміщається');
   }
   /* the days this import wrote that the store now holds as incomplete */
   const mine={}; results.forEach(r=>{mine[r.batch]=1});

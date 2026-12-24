@@ -231,7 +231,7 @@ function viewSetNotif(){
   const st=typeof pushState==='function'?pushState():'none', on=st==='on';
   const scr=g=>uiScreen({title:t('profile.notif'),body:'<div id="notifsh">'+stPage(g)+'</div>'});
   if(st==='home')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),onclick:'pushHomeSheet()'})],t('set.nHome'))]);
-  if(st==='none')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nNoneV')})],t('set.nNone'))]);
+  if(st==='none')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nNoneV')})],t(storeApp()?'set.nNoneApp':'set.nNone'))]);
   if(st==='denied')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nBlocked')})],t('set.nDenied'))]);
   const g=[stGroup('',[stSwitch(t('set.nAllow'),on,'pushSet','bell')])];
   if(!on)return scr(g);
@@ -306,7 +306,8 @@ function dataSheet(){
          that performs it, and the description carries what it takes. */
       '<button onclick="closeSheet();importFilesSheet()"><span>Імпорт: Garmin, Hevy, MacroFactor</span><i>›</i></button>'+
     (has?'<button onclick="closeSheet();coverageSheet()"><span>Що вже імпортовано</span><i>›</i></button>':'')+'</div>'+
-    '<p class="tiny muted" style="margin:12px 2px 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p>'+
+    (storeApp()?'<p class="tiny muted" style="margin:12px 2px 0">'+esc(t('nd.ioNoteApp'))+'</p>':
+    '<p class="tiny muted" style="margin:12px 2px 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p>')+
     '<button class="pioff" onclick="closeSheet();wipe()">Очистити все</button>');
 }
 /* Everything the first run does not ask about lives here. */

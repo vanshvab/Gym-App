@@ -215,7 +215,7 @@ function islandSwipe(el,hide,restart){
 let SAVEWARN=0;
 function onSaveFailed(){
   if(Date.now()-SAVEWARN<60000)return;
-  SAVEWARN=Date.now();toast('Не вдалось зберегти — пам’ять браузера заповнена');
+  SAVEWARN=Date.now();toast(storeApp()?t('nd.fullApp'):'Не вдалось зберегти — пам’ять браузера заповнена',storeApp()?{kind:'bad'}:undefined);
 }
 /* A sheet drawn again in place is shown at rest. A pull-down slides the sheet off
    the screen and clears its backdrop (dragToClose), and a section sheet is then not

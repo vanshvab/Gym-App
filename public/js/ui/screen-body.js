@@ -485,7 +485,7 @@ function bodyRemind(){
   if(!now)h+='<div class="msnext">'+
     '<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(t('body.msNext'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>'+
     '<p>'+esc(tr('Того дня нагадаю о'))+' '+esc(msTimes(s.hour).join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
-      (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p>'+
+      (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(storeApp()?t('set.nNoneApp')+'.':tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p>'+
     '</div>';
   return h+'</div>';
 }

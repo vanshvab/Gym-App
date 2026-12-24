@@ -3030,7 +3030,7 @@ function scanTorch(){
   const tk=SCAN&&SCAN.stream&&SCAN.stream.getVideoTracks()[0];
   const caps=tk&&tk.getCapabilities?tk.getCapabilities():{};
   if(!tk||!caps||!caps.torch){
-    toast('Ліхтарик недоступний',{kind:'warn',sub:tr('Цей телефон не дає браузеру вмикати спалах. Спробуй «Фото з галереї» — камера телефону вміє його вмикати.')});
+    toast('Ліхтарик недоступний',{kind:'warn',sub:storeApp()?t('food.torchNoApp'):tr('Цей телефон не дає браузеру вмикати спалах. Спробуй «Фото з галереї» — камера телефону вміє його вмикати.')});
     return;
   }
   const on=!SCAN.torch;

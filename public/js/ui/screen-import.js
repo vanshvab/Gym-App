@@ -88,7 +88,7 @@ const importRefused=(name,why)=>{const x=importInspect(name,'');x.err=why;return
    tables, each to be recognised like a picked file, and a zip inside it is
    opened in turn — people zip their exports again. */
 async function importZip(blob,name,say,depth){
-  if(!zipSupported())return[importRefused(name,'цей браузер не вміє розпаковувати zip — онови iOS або браузер')];
+  if(!zipSupported())return[importRefused(name,storeApp()?t('imp.zipNoApp'):'цей браузер не вміє розпаковувати zip — онови iOS або браузер')];
   let z; try{z=await zipOpen(blob)}catch(e){return[importRefused(name,'архів пошкоджений або це не zip')]}
   const names=z.entries.map(e=>e.name);
   if(isGarminExport(names)){

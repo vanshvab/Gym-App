@@ -53,6 +53,6 @@ function viewDataIo(){
       has?row('trendUp','nd.ioCov','nd.ioCovSub','coverageSheet()'):null].filter(Boolean),t('nd.ioImport')),
     uiList([row('upload','nd.ioExport','','exportData()'),row('download','nd.ioRestore','','importSheet()')],t('nd.ioCopy')),
     uiList([row('archive','nd.ioTables','nd.ioTablesSub','exportTablesSheet()')],t('nd.ioYours')),
-    '<p class="tiny muted">'+esc(t(signedIn()?'nd.ioNoteAcc':'nd.ioNote'))+'</p>',
+    '<p class="tiny muted">'+esc(t(signedIn()?'nd.ioNoteAcc':storeApp()?'nd.ioNoteApp':'nd.ioNote'))+'</p>',
     '<button class="pioff" onclick="wipe()">'+esc(t('nd.ioWipe'))+'</button>')});
 }
