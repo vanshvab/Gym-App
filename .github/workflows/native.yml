@@ -1,0 +1,77 @@
+# The iPhone and Android apps (native/, docs/native.md): built, started on a
+# simulated phone, photographed, and their stored data emptied and brought back.
+# Nothing is signed and nothing is sent to a store: this workflow has no secrets.
+# It is not the gate for main (that is ci.yml); it runs only when something the
+# shell is made of changes.
+name: native
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['native/**', '.github/workflows/native.yml', 'worker/headers.js', 'worker/native.js', 'public/js/core/store.js', 'public/js/ui/nav.js']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: native-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: pages into the shell
+        working-directory: native
+        run: npm ci && npm run sync
+      - name: the simulator starts while the app is being built
+        run: (xcrun simctl boot "iPhone 17" || true) &
+      - name: build
+        working-directory: native/ios/App
+        run: >
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+          ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: start it, empty its storage, start it again
+        run: native/smoke/ios.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios, path: native/smoke/out, if-no-files-found: ignore }
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: pages into the shell
+        working-directory: native
+        run: npm ci && npm run sync
+      - name: build
+        working-directory: native/android
+        run: JAVA_HOME=$JAVA_HOME_21_X64 ./gradlew --no-daemon -q assembleDebug
+      - name: let the emulator use the machine's own virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: start it, empty its storage, start it again
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: native/smoke/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android, path: native/smoke/out, if-no-files-found: ignore }

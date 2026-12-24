@@ -282,6 +282,7 @@ public/
 | `worker/index.js` | Вхід (код, сторінка з листа), сесії, ліміти частоти, шар ШІ (`aiAsk`, резерв, стелі, кеш), стан і синхронізація, друзі, стрічка, повідомлення, запрошення, USDA, Hevy, маршрутизація `/api/*`, cron |
 | `worker/input.js` | Єдине місце, де тіло запиту стає значеннями: розмір, тип, обрізання |
 | `worker/headers.js` | Заголовки безпеки (CSP, HSTS…) для кожної відповіді |
+| `worker/native.js` | The phone apps' two origins (`capacitor://localhost`, `https://localhost`) may read `/api/*`; no cookie, no other origin (`docs/native.md`) |
 | `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін |
 | `worker/ai-guard.js` | Захист ШІ від зловживань: темп на акаунт, денна стеля акаунта (лише проти зловживань), листи власнику |
 | `worker/ai-fault.js` | Why Claude refused the account (spend limit, no credits, key revoked): one letter a day to the owner; the hourly sweep of stale AI reservations |

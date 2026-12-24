@@ -58,6 +58,7 @@ shared      test/science-sources.baseline.json
 
 tech        worker/**
 tech        scripts/**
+tech        native/**
 tech        schema.sql
 tech        wrangler.toml
 tech        package.json
