@@ -207,7 +207,6 @@
   :root[data-pal="classic"]:not([data-theme="dark"]){--wdf:#2a82e6; --rest-fg:#9A5200}
 }
 :root[data-pal="classic"][data-theme="light"]{--wdf:#2a82e6; --rest-fg:#9A5200}
-:root[data-pal="classic"] .ht-tile .ht-ic{color:var(--fg-2)}
 :root[data-area="health"]{--acc:var(--acc-health)}
 :root[data-area="train"]{--acc:var(--acc-train)}
 :root[data-area="food"]{--acc:var(--acc-food)}
@@ -5878,15 +5877,13 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ht-strip{gap:var(--sp-3);scroll-padding:0}
 .ht-strip>.ht-tile{scroll-margin-left:var(--sp-3)}
 .ht-strip>.ht-tile:first-child{scroll-margin-left:max(18px,env(safe-area-inset-left,0px))}
-.ht-tile{flex:0 0 146px;height:112px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
+.ht-tile{flex:0 0 146px;height:128px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
   padding:14px;border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0;
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ht-tile:active{opacity:.7}
 .ht-top{display:flex;justify-content:space-between;align-items:flex-start;min-height:22px}
-.ht-ic{display:flex;color:var(--acc-health)}
-/* A tile that leads to another area wears that area's hue: the colour says where the tap goes (AREA HUES). */
-.ht-tile[data-k="workout"] .ht-ic{color:var(--acc-train)}
-.ht-tile[data-k="meals"] .ht-ic{color:var(--acc-food)}
+.ht-ic{display:flex}
+.ht-ic img{width:48px;height:48px;object-fit:contain}
 .ht-ok{display:flex;color:var(--ok)}
 /* due today, once the person has set the order: a mark in the corner instead of a jump to the front - a small rounded
    square, not a circle, like the app's red badges (Ivan, 20 Dec) */
