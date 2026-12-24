@@ -7,7 +7,7 @@ Specs (project docs): `claude/tasks/cycle-tracking-spec.md`, `claude/tasks/femal
 
 ## 22 Dec — the forecast learns (branch `pr/cycle-learn-1222`, not pushed; the coordinator ships)
 Ivan: «цикл повинен ще перевіритись… дуже потужний ресерч… навчився на даних… trustful і якісним».
-- `domain/cycle.js`: `CYC_PRIOR` (S320). Length = her recency-weighted mean pulled toward 29 d by
+- `domain/cycle.js`: `CYC_PRIOR` (S360). Length = her recency-weighted mean pulled toward 29 d by
   `k = min(1, variance/2.9²)/n`; range = 80 % Student-t on a ratio scale from a spread that starts typical (SD 2.6, 2 df)
   and is never under her own; learning starts at the FIRST full cycle (`model.half != null`; `personal` still means two).
   Ovulation = cycle day `len − luteal` (was a day late); after a measured sign the period is `luteal + 1` days on.

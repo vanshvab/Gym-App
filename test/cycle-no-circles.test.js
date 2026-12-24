@@ -127,7 +127,7 @@ function roundShapes(root){
      ovulation with 12 luteal days before the next period (Bull 2019), a fertile window
      from the shortest cycle − 18 to the longest − 11 (WHO calendar rhythm
      method), 5 days and the day itself after a test (Wilcox 1995), a
-     forecast that learns from the first kept cycle (S320), at most the last
+     forecast that learns from the first kept cycle (S360), at most the last
      12, 28 days before that, and an irregular history at a spread over 9 days. */
   const pr=await boot({lang:'en',seed:'lifter',clock:'2026-06-04T13:00:00',state:steady('dark')});
   await test('the (i) sheet says the numbers the forecast uses: 12 days, 18 and 11, 5 days and the day itself, the first full cycle, the last 12, 28 days, more than 9 days',async()=>{

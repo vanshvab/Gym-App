@@ -128,7 +128,7 @@ const CYC={  // @source S18
              first day (Bull 2019); LUTEAL_N how many of her own measured
              cycles that figure is worth; a measured length outside
              LUTEAL_MIN…LUTEAL_MAX is a test read wrong, not a luteal phase. */
-const CYC_PRIOR={LEN:29, BETWEEN:2.9, SD:2.6, DF:2, MAX:1, LUTEAL:12.4, LUTEAL_N:1, LUTEAL_MIN:5, LUTEAL_MAX:18};  // @source S320
+const CYC_PRIOR={LEN:29, BETWEEN:2.9, SD:2.6, DF:2, MAX:1, LUTEAL:12.4, LUTEAL_N:1, LUTEAL_MIN:5, LUTEAL_MAX:18};  // @source S360
 
 /* ---------- dates as day numbers ---------- */
 function cycNum(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));

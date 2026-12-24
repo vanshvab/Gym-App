@@ -2180,6 +2180,7 @@ button.meava{padding:0;border:0;cursor:pointer}
 .cybl{position:relative;display:block;width:24px;height:8px}
 .cybl i{position:absolute;top:2px;height:4px}
 .cybl i+i{border-left:1px solid var(--ctl)}
+.cybk{display:block;margin-top:6px;font-size:var(--fs-xs);line-height:1.35;color:var(--fg-2)} .cybk i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .cybl .cyph-r{background:var(--cy-lf)}
 .cybl em{position:absolute;top:0;width:2px;height:8px;margin-left:-1px;background:var(--fg);border-radius:0}
 .cyask{padding:var(--sp-4)}
@@ -2286,7 +2287,7 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .stsct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:104px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .stsct:active{transform:scale(.96)}
 .stsct b{font-size:var(--fs-md);font-weight:600;margin-top:12px}
-.stsct>span:last-child{font-size:var(--fs-xs);color:var(--fg-3)}
+.stsct>b+span{font-size:var(--fs-xs);color:var(--fg-3)}
 .stsct.hot{box-shadow:inset 0 0 0 1.5px var(--fg)}
 .stsct.hot>span:last-child{color:var(--fg);font-weight:600}
 .vis{display:flex;align-items:center;height:44px;margin-bottom:auto}

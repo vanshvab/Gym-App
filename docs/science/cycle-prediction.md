@@ -1,6 +1,6 @@
 # The cycle forecast: what it is built on, how good it is, where it stops
 
-22 Dec 2026. Code: `public/js/domain/cycle.js`. Constants: rows S18 and S320 of `sources.md`.
+22 Dec 2026. Code: `public/js/domain/cycle.js`. Constants: rows S18 and S360 of `sources.md`.
 Measurement: `node test/cycle.bench.js` (seeded, about ten seconds; every figure below comes from it).
 No personal data is in this file.
 

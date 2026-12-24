@@ -18,17 +18,18 @@ const read=f=>fs.readFileSync(f,'utf8');
 const STEADY=['2026-01-05','2026-02-02','2026-03-02','2026-03-31','2026-04-27','2026-05-25'];
 const seed=(ds,more)=>"ST.profile.sex='f';save();setCycle(true);"+JSON.stringify(ds)+".forEach(function(d){addPeriod(d);PRIV.ends[d]=addDays(d,4)});"+(more||'')+'psave();';
 const SCREENS=[['Cycle screen',"NAV=[{screen:'cycle'}]",'.cycal'],['Health',"NAV=[];TAB='health'",'.ht-tile[data-k="cycle"]'],
+  ['Strategy',"NAV=[];TAB='food';viewSet('food.scope','strategy')",'.stsct .cyb'],
   ['More',"NAV=[];TAB='me'",".metile[onclick=\"go('cycle')\"]"],['Settings',"NAV=[];TAB='me';go('setHealth')",'[data-cycle="settings"]']];
 const SHEETS=['cycleMarksSheet()','cycleHiddenSheet()','cycleHowSheet()','cycleAllSheet()','cycleLog(today())'];
 function blocks(){
   const WORD=/fertil|ovulat|фертильн|овуляц/i,NOTE=/Not for contraception|Не для контрацепції/,EST=/estimate|approximate|оцін|приблизн/i;
   const root=document.querySelector(SHEET?'#scrim':'#view'),hit=new Map();
-  const add=(e,w)=>{const b=e.closest('.dashcard,.card,.cygrp,.cymrs,.cymhow,.cytext,.ht-tile,.metile,.k-group')||root;if(!hit.has(b))hit.set(b,w)};
+  const add=(e,w)=>{const b=e.closest('.dashcard,.card,.cygrp,.cymrs,.cymhow,.cytext,.ht-tile,.metile,.stsct,.k-group')||root;if(!hit.has(b))hit.set(b,w)};
   root.querySelectorAll('.cyph-w,.cyc.w,.cyc.o,.cyc.wa').forEach(e=>add(e,e.className));
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(w.nextNode())if(WORD.test(w.currentNode.textContent))add(w.currentNode.parentElement,w.currentNode.textContent.trim());
   return[...hit].map(([b,what])=>({b:String(b.className||b.id),what,
-    note:[...b.querySelectorAll('p')].some(p=>NOTE.test(p.textContent)&&p.getBoundingClientRect().height>8),est:EST.test(b.textContent)}));
+    note:[...b.querySelectorAll('p,.cybk')].some(p=>NOTE.test(p.textContent)&&p.getBoundingClientRect().height>8),est:EST.test(b.textContent)}));
 }
 (async()=>{
   for(const lang of ['en','uk'])for(const [name,clock,st] of [['inside the window','2026-06-04T13:00:00',seed(STEADY)],['after the window','2026-06-16T13:00:00',seed(STEADY)],
@@ -44,7 +45,7 @@ function blocks(){
       /* the "why approximate" sheet only where its link is on the screen: nobody else can open it */
       const why=!!(await pr.page.$('[onclick="cycleHiddenSheet()"]'));
       for(const f of SHEETS){if(f==='cycleHiddenSheet()'&&!why)continue;await pr.page.evaluate(js=>{(0,eval)(js)},f);await pr.page.waitForTimeout(200);ok(await pr.value('!!SHEET'),f+' did not open');await look(f)}
-      ok(n['Cycle screen']===2&&n['cycleMarksSheet()']===2&&n['cycleLog(today())']===1,'the walk saw too little: '+JSON.stringify(n));
+      ok(n['Cycle screen']===2&&n.Strategy===1&&n['cycleMarksSheet()']===2&&n['cycleLog(today())']===1,'the walk saw too little: '+JSON.stringify(n));
       ok(!bad.length,bad.join('\n  '));
     });
     await pr.close();

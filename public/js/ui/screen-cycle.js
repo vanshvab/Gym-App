@@ -109,6 +109,11 @@ function cyBadge(s){
   const line=segs.map(function(g){return'<i class="cyph-'+g.c+'" style="left:'+pc(g.a)+';width:'+pc(g.b-g.a)+'"></i>'}).join('');
   return'<span class="cyb" aria-hidden="true"><b class="num">'+s.day+'</b><span class="cybl">'+line+'<em style="left:'+pc(f)+'"></em></span></span>';
 }
+/* What the coloured stretch of the badge is, under the tile's own words, with its colour as the key (Ivan, 24 Dec:
+   «просто дай пояснення і навчи користувачів… зручно і очевидно»). Nothing where the line has no such stretch. */
+function cyBadgeKey(s){
+  return cySegs(s).some(function(g){return g.c==='w'})?'<small class="cybk"><i class="cyph-w"></i>'+esc(t('cycle.notContra'))+'</small>':'';
+}
 /* The More tab's tile: [icon html, title, the state, what a tap does]. For
    someone who has said she has no cycle — or not said — it still shows, as the
    way to find the feature: the screen then says how to turn it on. Never for
