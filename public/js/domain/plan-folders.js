@@ -16,9 +16,8 @@
      in     {<plan id>:   '<folder id>'}  '' = in no folder
      pcolor, picon, pnote {<plan id>: …}  a programme's colour, icon and the
                                           lifter's own line about it
-     fpic   {<folder id>: 'armchair'}     its picture: one of the places' scenes
-                                          (GYM_PICS), 'own' = a photo kept on the
-                                          phone, '' = the icon
+     fpic   {<folder id>: 'f-ghost'}      its picture (PLAN_PICS), '' = the plain
+                                          folder
      pgym   {<plan id>: '<gym id>'}       the gym it is for, '' = any gym
      lname  {<label id>: 'Strength'}      a label; '' = deleted
      lcolor, lord {<label id>: …}         its colour and its place
@@ -67,8 +66,11 @@ function plansEdit(){
 }
 const planColorOk=c=>PLAN_COLORS.indexOf(c)>=0?c:'';
 const planIconOk=i=>PLAN_ICONS.indexOf(i)>=0?i:'';
-/* 'own' says only that there is a photo: the photo itself never leaves the phone. */
-const planPicOk=p=>p==='own'||GYM_PICS.indexOf(p)>=0?p:'';
+/* The pictures a folder can have (img/plans/<id>.webp), in the order they are offered: folders with something inside,
+   then things on their own. The first is what a folder has until another is chosen, and what an unknown id shows. */
+const PLAN_PICS=['f-plain','f-ghost','f-eyes','f-arm','f-cool','f-tired','f-cactus','f-robot','f-flag','f-heart','f-avocado','f-egg','f-brain','f-sleep','f-spring','f-astro','f-rocket','f-ufo','f-knight','f-cup','f-peak','f-volcano','f-storm','f-sun','f-flower','f-gems','f-thumb','f-scope','f-shoe','f-mat','f-plate'];
+const PLAN_PICS_ICON=['flame','bolt','target','crown','battery','wink','alarm','coffee','donut','icecream','mushroom','socks','toaster','hat','ring','dice','pad','tape','vinyl','disco','planet','anchor','snow'];
+const planPicOk=p=>p!==PLAN_PICS[0]&&PLAN_PICS.concat(PLAN_PICS_ICON).indexOf(p)>=0?p:'';
 /* A name as it is kept: one line, no edge spaces, held to a length a row can
    show. '' when there is nothing left of it. */
 function folderNameClean(name){

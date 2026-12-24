@@ -26,6 +26,12 @@
    header actions), 5 a 44 × 44 square, and 6 both stand in the Programs
    header.
 
+   On 24 Dec he approved the new screen: one "+" in the page's header, and
+   behind it a sheet that says in words what each choice makes. So now: "+"
+   and the search are 44 × 44 squares with names; the sheet holds New program
+   and New folder, each a row of its own with its icon and its text, neither
+   the primary one, both opening what they did before.
+
      node test/plans-create-buttons.test.js                                 */
 const {boot,must}=require('./probe.js');
 
@@ -47,37 +53,35 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
     const a=await boot({lang,seed:'lifter',state:STATE,page:{viewport:{width:w,height:h}}});
     if(!a){console.log('SKIP: playwright is not installed here');process.exit(1)}
     must(await a.value("planFolders().length===1"),'the seed made no folder');
-    await a.screen("NAV=[{screen:'plans',params:{}}]",'#plnew');
+    await a.screen("NAV=[{screen:'plans',params:{}}]",'#plplus');
+    const sq=await a.value("['plsearch','plplus'].map(id=>{const b=document.getElementById(id),r=b.getBoundingClientRect();return[b.tagName,!!b.getAttribute('aria-label'),r.width>=44,r.height>=44,!!b.closest('.k-headr')]})");
+    is(sq,[['BUTTON',true,true,true,true],['BUTTON',true,true,true,true]],lang+' '+dev+': search and "+" are named squares of at least 44 px in the header');
+    await a.page.click('#plplus');await a.page.waitForSelector('#plplusm');await a.page.waitForTimeout(350);
     const m=await a.value(`(function(){
       const out={};
       for(const id of ['plnew','plnewfolder']){
         const b=document.getElementById(id), r=b.getBoundingClientRect(), cs=getComputedStyle(b);
-        out[id]={tag:b.tagName, name:(b.getAttribute('aria-label')||'').trim(), onclick:b.getAttribute('onclick'),
+        out[id]={tag:b.tagName, name:b.querySelector('.grow').textContent.trim(), onclick:b.getAttribute('onclick'),
           paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),
           primary:b.classList.contains('primary'), bg:cs.backgroundColor, fg:cs.color,
           l:r.left, r:r.right, top:r.top, h:r.height, w:r.width,
-          inHead:!!b.closest('#plprogs')};
+          inHead:!!b.closest('#plplusm')};
       }
-      const p=document.getElementById('plnew').parentElement, pb=getComputedStyle(p).backgroundColor;
-      out.sameParent=p===document.getElementById('plnewfolder').parentElement;
-      out.track=!/rgba\\(0, 0, 0, 0\\)|transparent/.test(pb);
       return out;})()`);
     const at=lang+' '+dev+': ';
     for(const id of ['plnew','plnewfolder']){
       const b=m[id];
-      is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named "'+NAME[lang][id]+'" for VoiceOver');
+      is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named "'+NAME[lang][id]+'" ');
       ok(PLUS[id].every(d=>b.paths.indexOf(d)>=0),at+id+' carries its own icon ('+(id==='plnew'?'clipboard-plus':'folder-plus')+')');
-      ok(b.h>=44&&Math.abs(b.w-b.h)<0.5,at+id+' is a square at least 44 px (got '+b.w+'x'+b.h+')');
-      is(b.inHead,true,at+id+' stands in the Programs header');
+      ok(b.h>=44,at+id+' is at least 44 px tall (got '+b.h+')');
+      is(b.inHead,true,at+id+' stands in the sheet of "+"');
     }
-    is(m.plnew.onclick,"go('how')",at+'New program still opens the choice of how to make one');
-    is(m.plnewfolder.onclick,"go('planFolder')",at+'New folder still opens the folder form');
+    is(m.plnew.onclick,"closeSheet();go('how')",at+'New program still opens the choice of how to make one');
+    is(m.plnewfolder.onclick,"closeSheet();go('planFolder')",at+'New folder still opens the folder form');
     is([m.plnew.primary,m.plnewfolder.primary],[false,false],at+'neither is the black primary one — no "selected half"');
     is(m.plnew.bg,m.plnewfolder.bg,at+'both have the same background');
     is(m.plnew.fg,m.plnewfolder.fg,at+'both have the same text colour');
-    const gap=Math.min(Math.abs(m.plnewfolder.l-m.plnew.r),Math.abs(m.plnew.l-m.plnewfolder.r));
-    ok(gap>=8,at+'a clear gap between them, at least 8 px (got '+gap+')');
-    is(m.track,false,at+'no shared track drawn behind the two');
+    ok(m.plnewfolder.top>=m.plnew.top+m.plnew.h-0.5,at+'each is a row of its own, one under the other');
     ok(a.clean(),at+'nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
   }

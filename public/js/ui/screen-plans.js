@@ -61,7 +61,7 @@ function viewPlans(){
       (V.folders.length?'<h3 class="plsec">'+esc(t('plans.noFolder'))+'</h3>':'')+uiList(loose.map(m=>planRowHtml(m,D)))+'</div>');
     else if(V.gym&&!V.folders.length&&!V.now)parts.push('<p class="muted sm" id="plnomatch">'+esc(t('plans.gymEmpty'))+'</p>');
   }
-  if(!any)parts.push('<div class="plnone" id="plnone"><img src="'+PLAN_FOLDER_PIC+'" alt="" width="180" height="166"><b>'+esc(t('plans.none'))+'</b>'+
+  if(!any)parts.push('<div class="plnone" id="plnone"><img src="'+planPicSrc('')+'" alt="" width="180" height="180"><b>'+esc(t('plans.none'))+'</b>'+
     '<p class="muted">'+esc(t('plans.noneSub'))+'</p>'+uiBtn(t('plans.newProgram'),"go('how')",'primary')+uiBtn(t('plans.takeReady'),"go('lib')")+'</div>');
   if(L.archived.length)parts.push('<div id="plarchive">'+uiList([uiRow({raw:true,label:esc(t('train.archive')),
     value:String(L.archived.length),chev:true,onclick:'planArchiveSheet()'})])+'</div>');
@@ -83,16 +83,14 @@ function planNowHtml(m,D){
     '<span class="k-sub plnowt">'+esc(t('plans.now'))+'</span><b class="k-label">'+esc(m.name)+'</b><span class="k-sub">'+esc(plansCap([g?gyName(gymFace(g)):'',at].filter(Boolean).join(', ')))+'</span></button>'+
     (tscTodayOn()?'<button type="button" class="plplay" id="plplay" aria-label="'+esc(t('tabsc.today'))+'" onclick="tscToday()">'+icon('play',24)+'</button>':'')+'</div>';
 }
-/* A folder's picture: our own drawn folder until the person picks one of the
-   scenes (Ivan, 24 Dec: «Давай цю папку поставимо»). The colour and the icon
-   picked before stay stored and still show in "Move to…". */
-const PLAN_FOLDER_PIC='/img/more/plan-folder.webp';
-const planPicSrc=p=>p&&p!=='own'?'/img/places/'+p+'-s.webp':PLAN_FOLDER_PIC;
+/* A folder's picture: the plain folder until another is chosen (planPic). The
+   colour and the icon picked before stay stored and still show in "Move to…". */
+const planPicSrc=p=>'/img/plans/'+(planPicOk(p)||PLAN_PICS[0])+'.webp';
 /* One folder's tile. Read aloud as "Cut 2027, 2 programs". */
 function planTileHtml(g,open){
   const f=g.folder, n=g.plans.length, on=!!open&&open.folder.id===f.id, count=t('plans.entryN',{n:n});
   return'<button type="button" class="plft'+(on?' on':'')+'" data-folder="'+esc(f.id)+'" data-dropf="'+esc(f.id)+'" aria-expanded="'+on+'" '+
-    'aria-label="'+esc(f.name+', '+count)+'" onclick="plansOpen(\''+f.id+'\')"><span class="plftp"><img class="gy-sc" src="'+planPicSrc(f.pic)+'" alt="" draggable="false" decoding="async"></span>'+
+    'aria-label="'+esc(f.name+', '+count)+'" onclick="plansOpen(\''+f.id+'\')"><span class="plftp"><img src="'+planPicSrc(f.pic)+'" alt="" draggable="false" loading="lazy" decoding="async"></span>'+
     '<b>'+esc(f.name)+'</b><small class="n">'+esc(count)+'</small><small class="d">'+esc(t('plans.dropHere'))+'</small></button>';
 }
 /* The folder that is open: its name, its menu, its programmes and the way to add one. */
@@ -218,14 +216,16 @@ function planPickDone(){
 }
 
 /* ============================================================
-   SCREEN: a folder's picture
+   SCREEN: a folder's look
    ============================================================
-   Our drawn folder first, then the scenes (img/places). A tap keeps it. */
+   Folders with something inside, then things on their own (Ivan, 24 Dec: «можна додавати всі»). A tap keeps it. */
+const planPicName=key=>t(key);        // a key made from an id: plans.pic.<id> (FAMILIES, test/strings.test.js)
 function viewPlanPic(p){
   const f=planFolderById(p&&p.id); if(!f)return uiScreen({title:t('plans.folderPic'),body:''});
-  const cur=f.pic==='own'?'':f.pic, one=(k,name)=>'<button type="button" class="gy-pt gy-ours'+(k===cur?' on':'')+'" data-pic="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+uiAttr(name)+'" onclick="planPicSet(\''+f.id+'\',\''+k+'\')">'+
-    '<img class="gy-sc" src="'+planPicSrc(k)+'" alt="" loading="lazy" decoding="async"><b>'+esc(name)+'</b></button>';
-  return gyWrap('gy-pic',uiScreen({title:t('plans.folderPic'),body:'<div class="gy-pgrid" id="plpics">'+one('',t('plans.iFolder'))+GYM_PICS.map(k=>one(k,gyT('gyms.pic.'+k))).join('')+'</div>'}));
+  const cur=f.pic||PLAN_PICS[0];
+  const part=(title,a)=>'<div class="plgroup"><h3 class="plsec">'+esc(title)+'</h3><div class="plpics">'+a.map(k=>'<button type="button" class="plpic" data-pic="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+
+    uiAttr(planPicName('plans.pic.'+k))+'" onclick="planPicSet(\''+f.id+'\',\''+k+'\')"><img src="'+planPicSrc(k)+'" alt="" width="82" height="82" loading="lazy" decoding="async"></button>').join('')+'</div></div>';
+  return'<div class="plv">'+uiScreen({title:t('plans.folderPic'),compact:true,body:'<div class="plbody" id="plpics">'+part(t('plans.folders'),PLAN_PICS)+part(t('plans.picIcons'),PLAN_PICS_ICON)+'</div>'})+'</div>';
 }
 function planPicSet(id,k){planFolderLook(id,{pic:k});haptic('tap');back()}
 
@@ -316,8 +316,8 @@ function viewPlanSel(){
 }
 function planSelTap(id){if(!PLSEL)PLSEL={};if(PLSEL[id])delete PLSEL[id];else PLSEL[id]=1;render()}
 function planSelMoveSheet(){
-  const row=(fid,label,ic)=>'<button data-to="'+fid+'" onclick="planSelMove(\''+fid+'\')"><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(label)+'</span></button>';
-  sheet('<h3>'+esc(t('plans.toFolder'))+'</h3><div class="menu emenu" id="plselmove">'+planFolders().map(f=>row(f.id,f.name,f.icon)).join('')+row('',t('plans.noFolder'),'minus')+'</div>');
+  const row=(fid,label,ic,color)=>'<button data-to="'+fid+'" onclick="planSelMove(\''+fid+'\')">'+(color?planTile(ic,color):'<span class="emic">'+icon(ic,18)+'</span>')+'<span class="grow">'+esc(label)+'</span></button>';
+  sheet('<h3>'+esc(t('plans.toFolder'))+'</h3><div class="menu emenu" id="plselmove">'+planFolders().map(f=>row(f.id,f.name,f.icon,f.color)).join('')+row('',t('plans.noFolder'),'minus')+'</div>');
 }
 function planSelMove(fid){
   const f=fid?planFolderById(fid):null, n=planMoveMany(planSelList().map(m=>m.id),f?f.id:'');
@@ -453,6 +453,8 @@ function planFolderSave(){
   const moved=move&&made?ST.mesos.find(x=>x.id===move):null;
   if(moved)planMove(moved,made);
   uiFormDone(draft);
+  /* It stands open on the list, with no gym chosen that would hide it. */
+  if(!id&&made){viewSet('plans.open',made);viewSet('plans.gym','')}
   /* A folder just made, with programmes it could hold: the list to tick takes
      this screen's place, so Back from it is the list of programmes. */
   if(!id&&made&&!moved&&planPickList(made).length){

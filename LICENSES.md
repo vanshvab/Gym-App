@@ -270,12 +270,13 @@ Recraft (model `nano_banana_3`, some sharpened with its crisp upscale) on a paid
 holder; then cut out and toned to graphite and violet. No real gym, person or brand is in them. Each file says what it is in its
 XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/gyms-ui.test.js` holds the folder.
 
-## The folder of «My programs» (`public/img/more/plan-folder.webp`)
+## Pictures of the folders in «My programs» (`public/img/plans`)
 
-The picture a folder of programs has until another is chosen (420 × 387), vendored, cut out on nothing, one file for both themes.
-An AI illustration generated in Dec 2026 on a paid account, whose output belongs to the account holder; toned to graphite with the
-app's violet. No real person, brand or text is in it. The file says what it is in its XMP (`DigitalSourceType` =
-`trainedAlgorithmicMedia`). `test/plans-screen.test.js` holds it.
+The 54 pictures a folder of programs can have (`PLAN_PICS` and `PLAN_PICS_ICON`, `domain/plan-folders.js`): 31 folders (`f-*`) and
+23 things on their own, 420 × 420 or smaller, cut out on nothing, one file for both themes, vendored. AI illustrations generated on
+24 Dec 2026 on a paid account, whose output belongs to the account holder; toned to graphite and violet. No real person, brand or
+text is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
+`test/plans-screen.test.js` holds the folder.
 
 ## Pictures of OVERHUMAN Pro (`public/img/pro`)
 

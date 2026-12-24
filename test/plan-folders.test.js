@@ -27,16 +27,13 @@
    5. NAME, COLOUR, ICON: the folder renamed and turned green from its menu;
       a programme given a name, a note, pink and a star from its own sheet.
       Each shows where it is drawn.
-   6. Folded shut and sorted by name; everything above is still so after a
+   6. A fold kept from before and sorted by name; everything above is so after a
       real reload.
    7. DELETE THE FOLDER: asked first; then the folder is gone and all 4
       programmes are still listed; its name is stored as '' — a value.
    8. None of it changed which plan is on or any plan's run record.
 
-   DRAGGING (ui/plan-drag.js), with a held pointer: a programme from "no
-   folder" into an empty folder; before another programme; after it; onto a
-   folder that is folded shut. A move with no hold drags nothing, and a tap
-   still opens the programme's sheet.
+   DRAGGING, the swipe and the filters: test/plans-screen.test.js.
 
    TWO DEVICES, merged by the app's own sync code (syncCombine + syncApply),
    each change made at its own time, merged in both directions:
@@ -108,7 +105,7 @@ async function twoDevices(A,base,a,b,read){
       ['plans',3,UL],lang+': a tap opens My programs: 3 programmes, the one that is on first');
 
     /* 2. A new folder, which offers the programmes to put in it. */
-    await tap('#plnewfolder',280);
+    await tap('#plplus',350);await tap('#plnewfolder',280);
     is(await a.value("document.querySelector('#pf_save').classList.contains('k-idle')"),true,lang+': Create is hidden before anything is typed');
     await p.fill('#pf_name','Cut 2027');
     await tap('#pf_colors [data-v="blue"]',80);await tap('#pf_icons [data-v="flame"]',80);
@@ -122,8 +119,8 @@ async function twoDevices(A,base,a,b,read){
     is(await a.value("[document.querySelector('#plpickgo').disabled,/\\b2\\b/.test(document.querySelector('#plpickgo').textContent),document.querySelectorAll('.plpick[aria-pressed=true]').length]"),
       [false,true,2],lang+': two ticked: the button is live and says 2');
     await tap('#plpickgo',320);
-    is(await a.value("({scr:"+top+",inF:"+inF(F)+".sort(),loose:[...document.querySelectorAll('#plloose .plrow[data-plan]')].map(r=>r.dataset.plan),rows:document.querySelectorAll('.plrow[data-plan]').length})"),
-      {scr:'plans',inF:[FB,U4].sort(),loose:[UL],rows:3},lang+': back on the list the folder holds exactly those 2, the third stands in no folder');
+    is(await a.value("({scr:"+top+",inF:"+inF(F)+".sort(),now:document.querySelector('.plnow .plrow').dataset.plan,tile:document.querySelector('#plfolders .plft').getAttribute('aria-expanded'),rows:document.querySelectorAll('.plrow[data-plan]').length})"),
+      {scr:'plans',inF:[FB,U4].sort(),now:UL,tile:'true',rows:3},lang+': back on the list the folder stands open and holds exactly those 2, the third is the one that is on, above');
 
     /* 3. A new programme inside the folder, saved without being started. */
     await tap('.plfolder[data-folder="'+F+'"] .pladd');
@@ -139,26 +136,28 @@ async function twoDevices(A,base,a,b,read){
 
     /* 4. Move, from the programme's own sheet. */
     await tap('.plrow[data-plan="'+UL+'"]');
-    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','archive','delete'],
-      lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, move, archive, delete');
+    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','note','archive','delete'],
+      lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, move, labels, archive, delete');
     await tap('#scrim [data-act="folder"]');
     is(await a.value("[...document.querySelectorAll('#planmove [data-to]')].map(b=>b.dataset.to)"),[F,'','new'],lang+': Move offers the folder, no folder, and a new one');
     await tap('#planmove [data-to="'+F+'"]',260);
     is(await a.value(inF(F)+".sort()"),[UL,FB,U4,NEW].sort(),lang+': moved: the folder holds all 4');
-    await tap('.plrow[data-plan="'+U4+'"]');await tap('#scrim [data-act="folder"]');await tap('#planmove [data-to="new"]',280);
+    await tap('.plfolder .plrow[data-plan="'+U4+'"]');await tap('#scrim [data-act="folder"]');await tap('#planmove [data-to="new"]',280);
     await p.fill('#pf_name','Home gym');await tap('#pf_save',320);
     const G=await a.value("planFolders().find(f=>f.name==='Home gym').id");
     is([await a.value(top),await a.value(inF(G))],['plans',[U4]],lang+': "New folder…" from Move makes the folder and files that programme in it, with no list to tick');
 
     /* 5. Name, colour, icon — the folder's, then a programme's. */
+    const openF=async id=>{await a.value("(viewSet('plans.open','"+id+"'),NAV=[{screen:'plans',params:{}}],render(),1)");await p.waitForTimeout(250)};
+    await openF(F);
     await tap('.plfolder[data-folder="'+F+'"] .plfmore');
-    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['new','existing','send','edit','drag','delete'],lang+': a folder\'s menu: add new, add existing, send (Ivan, 23 Dec), edit, reorder, delete');
+    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['new','existing','send','image','edit','drag','delete'],lang+': a folder\'s menu: add new, add existing, send (Ivan, 23 Dec), its look (24 Dec), edit, reorder, delete');
     await tap('#scrim [data-act="edit"]',280);
     is(await a.value("[document.querySelector('#pf_name').value,document.querySelector('#pf_save').classList.contains('k-idle')]"),['Cut 2027',true],lang+': Edit opens on the name it has, Save hidden until something changes');
     await p.fill('#pf_name','  Cut   spring  ');await tap('#pf_colors [data-v="green"]',80);
     await tap('#pf_save',300);
-    is(await a.value("(function(){const f=planFolderById('"+F+"');return[f.name,f.color,f.icon,document.querySelector('.plfolder[data-folder=\""+F+"\"] .plftog .pltile').dataset.c]})()"),
-      ['Cut spring','green','flame','green'],lang+': the folder is renamed (spare spaces gone) and green, its flame kept');
+    is(await a.value("(function(){const f=planFolderById('"+F+"');return[f.name,f.color,f.icon,document.querySelector('#plfolders [data-folder=\""+F+"\"] b').textContent]})()"),
+      ['Cut spring','green','flame','Cut spring'],lang+': the folder is renamed (spare spaces gone) and green, its flame kept');
     /* A tester, 21 Dec: "the folder does not remember the change of colour and look". The name was left alone, and
        then Save never came up: only the picked swatch may bring it up, and picking the old one back hides it. */
     const idle=()=>a.value("document.querySelector('#pf_save').classList.contains('k-idle')");
@@ -172,7 +171,9 @@ async function twoDevices(A,base,a,b,read){
     is(await idle(),true,lang+': the old colour picked back hides it again');
     await tap('#pf_colors [data-v="teal"]',80);await tap('#pf_save',300);
     is(await look(),['teal','flame'],lang+': a colour alone is saved');
-    is(await a.value("document.querySelector('.plfolder[data-folder=\"'+planFolders().find(f=>f.name==='Cut spring').id+'\"] .plftog .pltile').getAttribute('data-c')"),'teal',lang+': and the list of programs wears it');
+    await a.value("(planMoveSheet('"+UL+"'),1)");await p.waitForTimeout(200);
+    is(await a.value("(document.querySelector('#planmove [data-to=\""+F+"\"] [data-c]')||{dataset:{}}).dataset.c"),'teal',lang+': and "Move to…" wears it');
+    await a.value("(closeSheet(),1)");
     await editFolder();
     await tap('#pf_icons [data-v="star"]',80);await tap('#pf_save',300);
     is(await look(),['teal','star'],lang+': an icon alone is saved');
@@ -181,20 +182,21 @@ async function twoDevices(A,base,a,b,read){
     await a.value("uiFormKeep()");
     is(await a.value("(formDraftOf('pf:"+fid+"')||{f:{}}).f.pf_color||''"),'green',lang+': a colour picked and not saved is kept as a draft');
     await tap('#pf_save',300);
+    await openF(F);
     await tap('.plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
     await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');
     await tap('#pl_colors [data-v="pink"]',80);await tap('#pl_icons [data-v="star"]',80);await tap('#pl_save',300);
-    is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plrow[data-plan=\""+UL+"\"] .pltile').dataset.c]})()"),
-      ['UL heavy','Four days','pink','star','pink'],lang+': the programme has its new name, note, pink and a star');
+    is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plbar').dataset.c]})()"),
+      ['UL heavy','Four days','pink','star','pink'],lang+': the programme has its new name, note, pink and a star, and its row a pink bar');
     await tap('.plrow[data-plan="'+UL+'"]');
     is(await a.textOf('#plannote'),'Four days',lang+': and its sheet shows the note');
     await a.value("(closeSheet(),1)");
 
     /* 6. Folded, sorted by name, and all of it after a reload. */
-    await tap('#plsort');await tap('#plsorts [data-sort-by="name"]',260);
+    await tap('#plplus',350);await tap('#plsort',350);await tap('#plsorts [data-sort-by="name"]',260);
     const names=await a.value("[...document.querySelectorAll('.plfolder[data-folder=\""+F+"\"] .plrow[data-plan] .k-label')].map(e=>e.textContent)");
     is(names,names.slice().sort((x,y)=>x.localeCompare(y)),lang+': sorted by name, the folder\'s programmes stand in alphabetical order');
-    await tap('.plfolder[data-folder="'+G+'"] .plftog');
+    await a.value("(planFolderShut('"+G+"',true),1)");
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plfolder');
     is(await a.value("({f:planFolders().map(f=>[f.name,f.color,f.icon,f.shut]),inF:ST.mesos.filter(m=>planFolderOf(m)==='"+F+"').length,sort:planSort(),look:planLook(ST.mesos.find(x=>x.id==='"+UL+"')),name:ST.mesos.find(x=>x.id==='"+UL+"').name})"),
@@ -205,52 +207,14 @@ async function twoDevices(A,base,a,b,read){
     is(await a.value("JSON.stringify(ST.mesos.filter(m=>m.tpl!=='bro5').map(m=>[m.id,!!m.active,m.run||null]))"),runs0,lang+': none of it changed which plan is on or any plan\'s run record');
 
     /* 7. Deleting the folder loses nothing. */
+    await openF(F);
     await tap('.plfolder[data-folder="'+F+'"] .plfmore');await tap('#scrim [data-act="delete"]');
     is(await a.value("planFolders().length"),2,lang+': delete asks before anything goes');
     await tap('#scrim .btn.danger',300);
-    await tap('.plfolder[data-folder="'+G+'"] .plftog');
-    is(await a.value("({f:planFolders().map(f=>f.name),rows:document.querySelectorAll('.plrow[data-plan]').length,of:planFolderOf(ST.mesos.find(m=>m.id==='"+UL+"')),stored:ST.plans.fname['"+F+"'],plans:ST.mesos.length})"),
-      {f:['Home gym'],rows:4,of:'',stored:'',plans:4},lang+': the folder is gone, all 4 programmes are listed, and its name is stored as an empty value');
+    is(await a.value("({f:planFolders().map(f=>f.name),open:!!document.querySelector('.plfolder'),listed:planGroups().reduce((n,g)=>n+g.plans.length,0),of:planFolderOf(ST.mesos.find(m=>m.id==='"+UL+"')),stored:ST.plans.fname['"+F+"'],plans:ST.mesos.length})"),
+      {f:['Home gym'],open:false,listed:4,of:'',stored:'',plans:4},lang+': the folder is gone, all 4 programmes are listed, and its name is stored as an empty value');
 
     ok(a.clean(),lang+': nothing threw'+(a.errors.length?': '+a.errors[0]:''));
-    await a.close();
-  }
-
-  /* Dragging, with a held pointer. */
-  {
-    const a=await boot({lang:'en',seed:'lifter',state:SEED+";(function(){planFolderAdd('2027');const g=planFolderAdd('2028');planFolderShut(g,true);save()})()"});
-    const p=a.page;
-    const FB=await a.value("ST.mesos.find(m=>m.tpl==='fb3').id"), U4=await a.value("ST.mesos.find(m=>m.tpl==='ul4').id");
-    const F=await a.value("planFolders()[0].id"), G=await a.value("planFolders()[1].id");
-    await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plrow');
-    const mid=async(sel,fy)=>{const b=await (await p.$(sel)).boundingBox();return{x:b.x+b.width/2,y:b.y+b.height*(fy==null?0.5:fy)}};
-    /* hold: true = wait past the hold before moving */
-    const drag=async(fromSel,toSel,fy,hold)=>{
-      const s=await mid(fromSel), t=await mid(toSel,fy);
-      await p.mouse.move(s.x,s.y);await p.mouse.down();
-      if(hold!==false)await p.waitForTimeout(460);
-      for(let i=1;i<=8;i++){await p.mouse.move(s.x+(t.x-s.x)*i/8,s.y+(t.y-s.y)*i/8);await p.waitForTimeout(16)}
-      await p.mouse.up();await p.waitForTimeout(450);
-    };
-    const row=id=>'.plrow[data-plan="'+id+'"]', folder=f=>'.plfolder[data-folder="'+f+'"]';
-    const inF=f=>"planGroups().find(g=>g.folder&&g.folder.id==='"+f+"').plans.map(m=>m.id)";
-
-    await drag(row(U4),folder(F)+' .plfempty');
-    is(await a.value(inF(F)),[U4],'drag: a programme held and dragged from "no folder" lands in the empty folder');
-    await drag(row(FB),row(U4),0.2);
-    is(await a.value(inF(F)),[FB,U4],'drag: dropped on the upper half of a programme, it stands before it');
-    await drag(row(FB),row(U4),0.9);
-    is(await a.value(inF(F)),[U4,FB],'drag: dropped below it, it stands after it');
-    await drag(row(FB),folder(G)+' .plfhead');
-    is([await a.value(inF(G)),await a.value(inF(F))],[[FB],[U4]],'drag: dropped on a folder that is folded shut, it goes into that folder');
-    await drag(row(U4),'#plloose',0.5,false);
-    is([await a.value(inF(F)),await a.value('!!SHEET')],[[U4],false],'drag: a move with no hold drags nothing');
-    await p.click(row(U4));await p.waitForTimeout(250);
-    is(await a.value("!!document.querySelector('#scrim [data-act=\"folder\"]')"),true,'drag: and a tap still opens the programme\'s sheet');
-    await a.value("(closeSheet(),1)");
-    await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
-    is([await a.value(inF(G)),await a.value(inF(F))],[[FB],[U4]],'drag: where they were dropped is where they are after a reload');
-    ok(a.clean(),'drag: nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
   }
 

@@ -6785,12 +6785,16 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plplay{flex:none;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:16px;background:var(--fg);color:var(--bg)}
 .plplay svg path{fill:currentColor}
 .plft{flex:none;width:148px;display:flex;flex-direction:column;padding:14px;border:0;border-radius:24px;background:var(--tile);color:var(--fg);font:inherit;text-align:left}
-.plftp{display:grid;place-items:center;width:100%;height:98px;margin-bottom:var(--sp-3)}
-.plftp img{width:106px;height:98px;object-fit:contain;pointer-events:none}
+.plftp{display:grid;place-items:center;width:100%;height:112px;margin:-6px 0 var(--sp-2)}
+.plftp img{width:112px;height:112px;object-fit:contain;pointer-events:none}
 .plft b{max-width:100%;font-size:var(--fs-md);font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plft small{margin-top:3px;font-size:var(--fs-sm);color:var(--fg-2)}
 .plft .d{display:none;color:var(--acc);font-weight:600}
 .plft.on{box-shadow:inset 0 0 0 2px var(--fg)}
+.plpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.plpic{display:grid;place-items:center;height:106px;padding:0;border:0;border-radius:20px;background:var(--tile)}
+.plpic img{width:82px;height:82px;object-fit:contain}
+.plpic[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--fg)}
 .plfempty{display:flex;flex-direction:column;gap:var(--sp-2);margin:0}
 .plfempty p{margin:0}
 .plfmore{flex:none;width:var(--tap);height:var(--tap);margin-right:calc(-1*var(--sp-2))}

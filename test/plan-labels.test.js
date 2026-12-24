@@ -71,17 +71,17 @@ const T0=Date.parse('2026-12-07T09:00:00'), MIN=60000;
   await v("(planDelete(ST.mesos[ST.mesos.length-1]),1)");
 
   /* the folder's picture */
-  const D=await v("planFolderAdd('Home',{color:'blue',icon:'star',pic:'armchair'})");
-  is(await v("[planFolderById('"+D+"').pic,planFolderLook('"+D+"',{pic:'nonsense'}),planFolderById('"+D+"').pic,planFolderById('"+D+"').icon]"),['armchair',true,'','star'],'a scene is kept, an unknown one reads as none, and the icon stays');
+  const D=await v("planFolderAdd('Home',{color:'blue',icon:'star',pic:'f-ghost'})");
+  is(await v("[planFolderById('"+D+"').pic,planFolderLook('"+D+"',{pic:'nonsense'}),planFolderById('"+D+"').pic,planFolderById('"+D+"').icon]"),['f-ghost',true,'','star'],'a picture is kept, an unknown one reads as none, and the icon stays');
   await v("(planFolderLook('"+D+"',{pic:'own'}),planMove("+M(FB)+",'"+D+"'),1)");
   is(await v("sharePackOf('folder','"+D+"').folder"),{name:'Home',color:'blue',icon:'star'},'a shared folder never says there is a photo of one\'s own');
-  await v("(planFolderLook('"+D+"',{pic:'armchair'}),1)");
-  is(await v("sharePackOf('folder','"+D+"').folder"),{name:'Home',color:'blue',icon:'star',pic:'armchair'},'a scene goes with the folder');
+  await v("(planFolderLook('"+D+"',{pic:'f-ghost'}),1)");
+  is(await v("sharePackOf('folder','"+D+"').folder"),{name:'Home',color:'blue',icon:'star',pic:'f-ghost'},'the picture goes with the folder');
   is(await v("/Heavy strength/.test(JSON.stringify(sharePackOf('folder','"+D+"')))"),false,'the person\'s labels do not go to a friend');
 
   /* the backup file, restored after everything was cleared */
   const read="({l:planLabels().map(l=>[l.name,l.color]),fb:"+names(FB)+",g:[planGymOf("+M(UL)+"),planGymOf("+M(FB)+")],pic:planFolders().map(f=>[f.name,f.pic])})";
-  const want={l:[['Heavy strength','violet']],fb:['Heavy strength'],g:[G,''],pic:[['Home','armchair']]};
+  const want={l:[['Heavy strength','violet']],fb:['Heavy strength'],g:[G,''],pic:[['Home','f-ghost']]};
   is(await v(read),want,'before the backup');
   const file=await p.evaluate(async()=>{let b=null;const was=URL.createObjectURL;URL.createObjectURL=x=>{b=x;return'blob:x'};try{exportData()}finally{URL.createObjectURL=was}return b?await b.text():''});
   await p.evaluate(text=>{ST.plans={};save();if(planLabels().length)throw new Error('ASSUMPTION BROKEN: not cleared');doImport({files:[new File([text],'overhuman.json',{type:'application/json'})]})},file);
@@ -99,13 +99,13 @@ const T0=Date.parse('2026-12-07T09:00:00'), MIN=60000;
     await v(loadJs(sa));await v(mergeJs(sb));return[await v(rd),onB];
   };
   let r=await two("(function(){planLabelSet('"+FB+"',planLabelAdd('Gym A','red'),true);return 1})()","(function(){planLabelSet('"+FB+"',planLabelAdd('Holiday',''),true);return 1})()");
-  is(r[0],{l:[['Gym A','red'],['Heavy strength','violet'],['Holiday','']],fb:['Gym A','Heavy strength','Holiday'],g:null,pic:'armchair',n:3},'two devices: the same programme labelled differently on each keeps both labels');
+  is(r[0],{l:[['Gym A','red'],['Heavy strength','violet'],['Holiday','']],fb:['Gym A','Heavy strength','Holiday'],g:null,pic:'f-ghost',n:3},'two devices: the same programme labelled differently on each keeps both labels');
   is(r[0],r[1],'two devices: and both devices agree');
-  r=await two("(planLabelDelete('"+S+"'),1)","(planGymSet("+M(U4)+",'main'),planFolderLook('"+D+"',{pic:'rack'}),1)");
-  is(r[0],{l:[],fb:[],g:'main',pic:'rack',n:3},'two devices: a label deleted on one, a gym and a picture chosen on the other, all arrive');
+  r=await two("(planLabelDelete('"+S+"'),1)","(planGymSet("+M(U4)+",'main'),planFolderLook('"+D+"',{pic:'crown'}),1)");
+  is(r[0],{l:[],fb:[],g:'main',pic:'crown',n:3},'two devices: a label deleted on one, a gym and a picture chosen on the other, all arrive');
   is(r[0],r[1],'two devices: and both devices agree');
   r=await two("(planLabelSet('"+FB+"','"+S+"',false),1)","(planLabelEdit('"+S+"',{name:'Power',color:''}),1)");
-  is(r[0],{l:[['Power','']],fb:[],g:null,pic:'armchair',n:3},'two devices: taken off on one and renamed on the other, both hold');
+  is(r[0],{l:[['Power','']],fb:[],g:null,pic:'f-ghost',n:3},'two devices: taken off on one and renamed on the other, both hold');
   r=await two("(planLabelSet('"+FB+"','"+S+"',false),1)","(planLabelSet('"+FB+"','"+S+"',false),planLabelSet('"+FB+"','"+S+"',true),1)");
   is(r.map(x=>x.fb),[['Heavy strength'],['Heavy strength']],'two devices: taken off on one, then taken off and put back later on the other: the later answer holds on both');
   /* a gym deleted since is no answer */
