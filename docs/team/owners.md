@@ -218,6 +218,7 @@ nutrition   worker/supp-lookup.js
 
 food        public/js/domain/food*.js
 food        public/js/data/foods.js
+food        public/js/data/foods-more.js
 food        public/js/data/recipes.js
 food        public/js/domain/recipe-rules.js
 food        public/js/data/food-icons.js

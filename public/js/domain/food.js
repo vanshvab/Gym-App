@@ -272,7 +272,7 @@ function recipeFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','mvt','brand','pack','liquid','parts','cook','chk','img','nutGap','drink','dk','rcp'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  ['units','nut','src','q','base','en','fdc','mvt','tab','brand','pack','liquid','parts','cook','chk','img','nutGap','drink','dk','rcp'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
   return typeof dishNutOf==='function'?dishNutOf(c):c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food
@@ -534,6 +534,7 @@ function formFit(f,h){
 /* A food's words, folded once and kept while its names stay the same. The
    names it is called by come first; `k` (the other ways people say it) and
    the brand count for a little less. */
+const FOOD_WITH=/ (?:with|med|із|з|зі) /i;   // cyr-ok the word "with" in a food's name, read, never shown
 const FIDX=typeof WeakMap!=='undefined'?new WeakMap():null;
 function foodIndex(x,hay){
   const main=hay?[hay(x)]:[x.name,x.en||'',x.no||''], more=hay?[]:[x.k||'',x.brand||''];
@@ -546,23 +547,30 @@ function foodIndex(x,hay){
     o.names.push({cyr:/[\u0400-\u04ff]/.test(s),ws:ws});
     o.heads.push(ws[0]);
     o.whole.push(ws.join(' '),foodFold(String(s).split(',')[0]));
-    ws.forEach(function(w){o.words.push([w,1])});
+    /* What a dish is made WITH counts for less than what it is: «курка» is a chicken before it is a burger with chicken. */
+    const own=x&&x.more?split(String(s).split(FOOD_WITH)[0]).length:ws.length;
+    ws.forEach(function(w,i){o.words.push([w,i<own?1:.75])});
   });
   more.forEach(function(s){split(s).forEach(function(w){o.words.push([w,.85])})});
   if(FIDX&&x&&typeof x==='object')FIDX.set(x,o);
   return o;
 }
+/* What a whole word of a name scores at least, by a synonym of the query's word (formFit): below it the word only begins
+   so, or stands in `k` by a synonym. Derived from formFit's own weights, 4 x .8.
+   @source S313 */
+const FIT_WHOLE=3.2;
 /* The distinct words of a list, sorted, so a form finds the words it begins
-   by halving instead of by reading every food. The basic foods never change:
+   by halving instead of by reading every food, each with the foods that hold it. The basic foods never change:
    theirs is built once. */
 const FVOC=typeof WeakMap!=='undefined'?new WeakMap():null;
+let FVLAST=null;   // the last mixed list (own foods and the base): the same foods under the same names are not read again
 function listVocab(list,items){
   const fixed=FVOC&&items.length&&items.every(function(it){return it.x&&it.x.src==='base'});
-  const old=fixed&&FVOC.get(list); if(old&&old.n===items.length)return old;
-  const set=new Set();
-  items.forEach(function(it){it.ix.words.forEach(function(p){set.add(p[0])})});
-  const o={n:items.length,set:set,sorted:Array.from(set).sort()};
-  if(fixed)FVOC.set(list,o);
+  const old=fixed?FVOC.get(list):FVLAST; if(old&&old.n===items.length&&(fixed||items.every(function(it,n){return it.ix===old.ix[n]})))return old;
+  const set=new Map();
+  items.forEach(function(it,n){it.ix.words.forEach(function(p){let l=set.get(p[0]);if(!l)set.set(p[0],l=[]);l.push(n,p[1])})});
+  const o={n:items.length,set:set,sorted:Array.from(set.keys()).sort()};
+  if(fixed)FVOC.set(list,o);else if(items.length>200){o.ix=items.map(function(it){return it.ix});FVLAST=o}
   return o;
 }
 /* What each word of the list scores for one query word: the best of its forms. */
@@ -579,11 +587,12 @@ function fitTable(forms,voc){
   });
   return t;
 }
-/* How a query word fits a food: its best word, a word of `k` worth a little less. */
-function wordFit(table,ix){
-  let best=0;
-  for(const p of ix.words){const s=(table.get(p[0])||0)*p[1];if(s>best)best=s}
-  return best;
+/* How a query word fits each food: its best word, a word of `k` worth a little less. Read from the words found to the
+   foods that hold them, so a letter typed costs what it matches, not the length of the list. */
+function wordFits(table,voc){
+  const out=new Float64Array(voc.n);
+  table.forEach(function(s,w){const l=voc.set.get(w);for(let i=0;i<l.length;i+=2){const v=s*l[i+1];if(v>out[l[i]])out[l[i]]=v}});
+  return out;
 }
 /* Every word of the query must be found, in any of its forms; the foods are
    then ordered by how well: the name itself typed first ("рис" brings rice
@@ -606,12 +615,14 @@ function foodMatches(q,list,hay){
     const k=foodKey(x); if(seen[k])return; seen[k]=1;
     items.push({x:x,i:i,ix:foodIndex(x,hay)});
   });
-  const voc=listVocab(list,items), tables=forms.map(function(f){return fitTable(f,voc)});
-  const fits=items.map(function(it){return tables.map(function(t){return wordFit(t,it.ix)})});
+  const voc=listVocab(list,items), fits=forms.map(function(f){return wordFits(fitTable(f,voc),voc)});
   let use=words.map(function(){return true});
-  const known=words.map(function(w,j){return fits.some(function(f){return f[j]>0})});
+  const known=words.map(function(w,j){return fits[j].some(function(v){return v>0})});
   const latin=function(w){return /^[a-z0-9]+$/.test(w)};
-  const loose=words.length>1&&items.length&&items.every(function(it){return it.x&&it.x.src==='base'})&&known.some(Boolean)&&!known.every(Boolean);
+  const basic=words.length>1&&items.length&&items.every(function(it){return it.x&&it.x.src==='base'});
+  /* A number names no food: with the other word left out, "xbox 12" would answer with a wine of 12 %. */
+  const named=function(ok){return ok.some(function(v,j){return v&&/\D/.test(words[j])})};
+  const loose=basic&&named(known)&&!known.every(Boolean);
   if(loose){
     let vocab=null;
     use=words.map(function(w,j){
@@ -621,9 +632,8 @@ function foodMatches(q,list,hay){
          list does not have, and is not dropped to show another. */
       if(!latin(w))return true;
       if(w.length<3)return false;
-      vocab=vocab||foodWordList(items);
-      const m=distMemo(w);
-      return vocab.some(function(v){return wordDistM(w,v[0],m)<=sugCap(w)});
+      vocab=vocab||foodPost(items.map(function(it){return it.x}));
+      return wordsNear(vocab,w).length>0;
     });
   }
   const qf=words.join(' ');
@@ -639,25 +649,42 @@ function foodMatches(q,list,hay){
     let ns=ix.names.filter(function(n){return n.cyr===qcyr}); if(!ns.length)ns=ix.names;
     return ns.some(function(n){return n.ws.some(function(w){return apart.some(function(g){return g.some(function(m){return w.indexOf(m)>=0})})})});
   };
+  /* The basics keep their order; a food of the longer list (`more`, domain/food-base.js) stands after the last basic that
+     answers the query as well as it does: "торт" is a cake before it is a tortilla, "курка" a breast before a curry. */
+  const tiers=function(out){
+    const base=out.filter(function(o){return!o.x.more}), more=out.filter(function(o){return o.x.more}), res=[];
+    const cls=function(o){return o.o?3:o.c};
+    let i=0;
+    for(let c=0;c<4;c++){
+      let end=i; for(let k=i;k<base.length;k++)if(cls(base[k])<=c)end=k+1;
+      res.push.apply(res,base.slice(i,end).concat(more.filter(function(o){return cls(o)===c})));i=end;
+    }
+    return res;
+  };
   const rank=function(use){
-    const out=[];
+    let out=[];
     items.forEach(function(it,n){
       let s=0;
-      for(let j=0;j<words.length;j++){if(!use[j])continue;if(!fits[n][j])return;s+=fits[n][j]}
-      if(it.ix.whole.indexOf(qf)>=0)s+=6;
+      for(let j=0;j<words.length;j++){if(!use[j])continue;if(!fits[j][n])return;s+=fits[j][n]}
+      const all=it.ix.whole.indexOf(qf)>=0; if(all)s+=6;
       const first=forms[use.indexOf(true)]||[];
       if(first.some(function(f){return f.wt>=.9&&it.ix.heads.some(function(h){return h===f.v||(f.wt===1&&h.indexOf(f.v)===0)})}))s+=1;
-      out.push({x:it.x,s:s,i:it.i,o:apart.length&&other(it.ix)?1:0});
+      out.push({x:it.x,s:s,i:it.i,o:apart.length&&other(it.ix)?1:0,
+        /* how the name answers: 0 it is the query, 1 every word of the query is a whole word of it, 2 some only begin one */
+        c:all?0:fits.every(function(f,j){return!use[j]||f[n]>=FIT_WHOLE})?1:2});
     });
     out.sort(function(a,b){return a.o-b.o||b.s-a.s||a.i-b.i});
+    if(out.some(function(o){return o.x.more}))out=tiers(out);
     return out.map(function(o){return o.x});
   };
   let found=rank(use);
   /* A word kept as a likely typo that "did you mean" cannot place either
-     ("tine" is one letter from "lime", but no food is called "lime yoghurt")
-     is a brand after all: the food is found without it. */
-  if(loose&&!found.length&&use.some(function(u,j){return u&&!known[j]&&latin(words[j])})&&!foodSuggest(q,list).foods.length)
-    found=rank(words.map(function(w,j){return known[j]||!latin(w)}));
+     ("tine" is one letter from "lime", but no food is called "lime yoghurt"),
+     or held only inside another word ("tine" in "clementine"), is a brand
+     after all: the food is found without it. */
+  const firm=fits.map(function(f){return f.some(function(v){return v>1.5})});
+  if(!found.length&&basic&&named(firm)&&use.some(function(u,j){return u&&!firm[j]&&latin(words[j])})&&!foodSuggest(q,list).foods.length)
+    found=rank(words.map(function(w,j){return firm[j]||!latin(w)}));
   return found;
 }
 /* ---------- "did you mean" ----------
@@ -726,20 +753,39 @@ function foodWords(x){
   if(FWDS&&x&&typeof x==='object')FWDS.set(x,{src:src,o:o});
   return o;
 }
-/* A query word's distance to each word it has been held against, kept
-   across the letters typed: "chiken" is compared once, not on every redraw. */
-const FDIST=typeof Map!=='undefined'?new Map():null;
-function distMemo(w){
-  let m=FDIST.get(w);
-  if(!m){if(FDIST.size>300)FDIST.clear();m=new Map();FDIST.set(w,m)}
-  return m;
+/* Every word of a list, first spelling first, and the foods that hold each: [food's place, word's place, …]. The last
+   two lists (the basics, and everything) are kept while their foods and names are the same, so typing on does not read
+   them all again. */
+let FPOST=[];
+function foodPost(xs){
+  const ws=xs.map(foodWords);
+  const kept=FPOST.find(function(k){return k.ws.length===ws.length&&ws.every(function(w,i){return w===k.ws[i]})});
+  if(kept)return kept;
+  const post=new Map(), list=[];
+  ws.forEach(function(o,i){o.forEach(function(w,at){let l=post.get(w[0]);if(!l){post.set(w[0],l=[]);list.push(w)}l.push(i,at)})});
+  const made={ws:ws,list:list,near:new Map(),
+    words:list.map(function(w){return{w:w[0],l:post.get(w[0]),has:letterMask(w[0])}})};
+  FPOST=[made].concat(FPOST.slice(0,1));
+  return made;
 }
-function wordDistM(w,v,m){let d=m.get(v);if(d===undefined){d=wordDist(w,v);m.set(v,d)}return d}
-function foodWordList(items){
-  const seen={}, out=[];
-  items.forEach(function(it){foodWords(it.x).forEach(function(w){if(!seen[w[0]]){seen[w[0]]=1;out.push(w)}})});
-  return out;
+/* The letters of a word as bits. Two letters may share one: it only ever lets a word through to the count. */
+function letterMask(w){let m=0;for(let i=0;i<w.length;i++)m|=1<<(w.charCodeAt(i)&31);return m}
+/* The words of a list near enough to a query word: [distance, the foods that hold it]. Kept with the list, since the
+   search and "did you mean" ask for the same word. Most words of a long list miss too many of its letters, and are
+   passed over before anything is counted. */
+function wordsNear(P,q){
+  let r=P.near.get(q); if(r)return r;
+  const cap=sugCap(q), n=q.length, mask=letterMask(q); r=[];
+  P.words.forEach(function(v){
+    const m=v.w.length; if(m<n-cap)return;
+    let x=mask&~v.has, miss=0; while(x&&miss<=cap){x&=x-1;miss++} if(miss>cap)return;
+    const d=wordDist(q,v.w); if(d<=cap)r.push([d,v.l]);
+  });
+  if(P.near.size>300)P.near.clear();
+  P.near.set(q,r);
+  return r;
 }
+const foodWordList=items=>foodPost(items.map(function(it){return it.x})).list;
 let FSUG_IN=false;
 function foodSuggest(q,list){
   const V=foodVocab(), raw=String(q||'');
@@ -751,29 +797,29 @@ function foodSuggest(q,list){
   /* Each food's words once, and each distance once per query word. */
   const foods=[], seen={};
   (list||[]).forEach(function(x){const k=foodKey(x);if(seen[k])return;seen[k]=1;foods.push({x:x,i:foods.length,words:foodWords(x)})});
+  const post=foodPost(foods.map(function(F){return F.x}));   // a word is held against the query once, however many foods share it
   let best=null;
   tries.forEach(function(fq){
     const qw=fq.split(' ').filter(function(w){return w.length>=2});
     if(!qw.length)return;
-    const memo=qw.map(distMemo);
     const scored=[];
     /* Read on the other keyboard or in the other alphabet, a short word
        must then be a food word exactly: "sushi" read as «суші» is not a
        typo of «сухі», "skyr" as «скир» not of «сир». */
     const exact=fq!==typed;
-    foods.forEach(function(F){
-      let total=0; const fix=[];
-      for(let j=0;j<qw.length;j++){
-        const w=qw[j], cap=exact&&w.length<SUG_READ?0:sugCap(w);
-        let d=cap+1, at='';
-        for(const v of F.words){
-          const e=wordDistM(w,v[0],memo[j]);
-          if(e<d){d=e;at=v[1]}
-        }
-        if(d>cap)return;
-        total+=d;fix.push(at);
-      }
-      scored.push({x:F.x,i:F.i,d:total,fix:fix});
+    /* For each query word, the foods that hold a word near enough: [distance, which of the food's words]. */
+    const held=qw.map(function(w){
+      const cap=exact&&w.length<SUG_READ?0:sugCap(w), at=new Map();
+      wordsNear(post,w).forEach(function(v){
+        const e=v[0], l=v[1]; if(e>cap)return;
+        for(let i=0;i<l.length;i+=2){const o=at.get(l[i]);if(!o||e<o[0]||(e===o[0]&&l[i+1]<o[1]))at.set(l[i],[e,l[i+1]])}
+      });
+      return at;
+    });
+    held[0].forEach(function(o,n){
+      if(!held.every(function(h){return h.has(n)}))return;
+      const F=foods[n], of=held.map(function(h){return h.get(n)});
+      scored.push({x:F.x,i:F.i,d:of.reduce(function(s,p){return s+p[0]},0),fix:of.map(function(p){return F.words[p[1]][1]})});
     });
     /* Among equals the list's own order: the person's foods first, then the
        basic foods as they are ordered (chicken breast before chicken broth). */
@@ -802,7 +848,11 @@ function foodSuggest(q,list){
   }
   const top=best.list[0], fix=top.fix.join(' ');
   /* Only the nearest: one edit further is already another food. */
-  return{fix:fix&&foldText(fix)!==foldText(q)?fix:null,foods:best.list.filter(function(s){return s.d===top.d}).slice(0,6).map(function(s){return s.x})};
+  let near=best.list.filter(function(s){return s.d===top.d}).map(function(s){return s.x});
+  /* "straberry" is one letter from "strawberry", which only the longer list has word for word (jam, yoghurt): the basics
+     that word finds, "Strawberries", stand first. */
+  if(fix&&near[0].more)near=foodMatches(fix,list).filter(function(x){return!x.more}).concat(near).filter(function(x,i,a){return a.indexOf(x)===i});
+  return{fix:fix&&foldText(fix)!==foldText(q)?fix:null,foods:near.slice(0,6)};
 }
 /* ---------- what the shop search is asked ----------
    Open Food Facts matches the words it is sent and corrects nothing, so a

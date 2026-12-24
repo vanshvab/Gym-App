@@ -163,8 +163,9 @@ public/
 | Файл | Відповідає за |
 |---|---|
 | `domain/food.js` | Денні підсумки, щоденник, одиниці продукту, повнота дня |
-| `data/foods.js` | Base food rows: USDA SR Legacy per 100 g with fdcId, sugars, fibre, saturates, sodium, free-sugar flag (en, uk, no) |
-| `domain/food-base.js` | Builds FOOD_BASE from data/foods.js; baseAmount / baseTotals (recipe totals), baseRefresh (recents follow corrected rows) |
+| `data/foods.js` | Base food rows, the everyday basics: USDA SR Legacy (fdcId) and Matvaretabellen per 100 g with sugars, fibre, saturates, sodium, free-sugar flag (en, uk, no) |
+| `data/foods-more.js` | The longer list (dishes, bakery, sweets, drinks and rarer foods) from Matvaretabellen, FNDDS, BLS, Ciqual and the Swiss table, whole profiles; loaded when Food opens (`foodMoreLoad`), kept offline by `LAZY` in `sw.js` |
+| `domain/food-base.js` | Builds FOOD_BASE from data/foods.js and, once loaded, FOOD_MORE (`foodMoreReady`); FOOD_ALL is both, `baseFind` the search over them; baseAmount / baseTotals (recipe totals), baseRefresh (recents follow corrected rows) |
 | `domain/food-basic.js` | The basic foods of Add food: their groups and the order a person gave them, the usual portion, what is eaten most (`ui/basic-foods.js` draws them) |
 | `data/recipes.js` | The recipe catalogue: 36 dishes as food ids and grams for one portion, minutes, level, meal, picture credit |
 | `domain/recipe-rules.js` | A recipe's macros, true labels, level gates and difficulty from FOOD_BASE; the hearts (`ST.food.rfav`); a product of one's own in place of an ingredient (`ST.food.rswap`). `ui/screen-recipes.js` draws the catalogue and a recipe's page |
