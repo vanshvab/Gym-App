@@ -391,18 +391,18 @@ const CONTROLS=[
       "go('planFolder',{id:f});el('#pf_name').value='Cut 2027';planLookPick('pf_icon',el('#pf_icons [data-v=flame]'));planFolderSave();"+
       "go('planLook',{id:P.id});el('#pl_note').value='Main block';planLookPick('pl_color',el('#pl_colors [data-v=pink]'));planLookSave();"+
       "planFolderShut(f,true);planSortDo('recent');NAV=[]})()",
-   read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&planFolderOf(m));return[planFolders().map(f=>[f.name,f.color,f.icon,f.shut]),P?planLook(P):null,planSort()]})()",
+   read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&(planFolderById(planFolderOf(m))||{}).name==='Cut 2027');return[planFolders().filter(f=>f.name==='Cut 2027').map(f=>[f.name,f.color,f.icon,f.shut]),P?planLook(P):null,planSort()]})()",
    also:x=>is(x,[[['Cut 2027','blue','flame',true]],{color:'pink',icon:'',note:'Main block'},'recent'],'the folder, the programme in it with its look, and the sorting')},
 
   {name:'the gym chosen above My programs and the folder left open on it',
-   do:"(function(){const g=gymAdd('Garage'),f=planFolderAdd('Light');planGymSet(ST.mesos[0],g);planMove(ST.mesos[0],f);go('plans');plansGymSet(g);plansOpen(f);NAV=[]})()",
+   do:"(function(){const g=gymAdd('Garage'),f=planFolderAdd('Light'),x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);planGymSet(x,g);planMove(x,f);go('plans');plansGymSet(g);plansOpen(f);NAV=[]})()",
    read:"[gymFace(plansGym()).name,(plansShown().open||{folder:{}}).folder.name]",
    also:x=>is(x,['Garage','Light'],'the gym and the open folder')},
 
   {name:'a folder\'s picture, a programme\'s gym and its label',
-   do:"(function(){const f=planFolderAdd('Look'),m=ST.mesos[0];planMove(m,f);go('plans');go('planPic',{id:f});planPicSet(f,'f-ghost');planGymDo(m.id,'');"+
+   do:"(function(){const f=planFolderAdd('Look'),m=programMeso('ul4',null,4);m.active=false;m.name='Labelled';ST.mesos.push(m);planMove(m,f);go('plans');go('planPic',{id:f});planPicSet(f,'f-ghost');planGymDo(m.id,'');"+
       "go('planTags',{id:m.id});go('planTag',{on:m.id});document.querySelector('#pt_name').value='Holiday';planLookPick('pt_color',document.querySelector('#pt_colors [data-v=teal]'));planTagSave();NAV=[]})()",
-   read:"[(planFolders().find(f=>f.name==='Look')||{}).pic,planGymOf(ST.mesos[0]),planLabelsOf(ST.mesos[0]).map(l=>[l.name,l.color])]",
+   read:"[(planFolders().find(f=>f.name==='Look')||{}).pic,planGymOf(ST.mesos.find(m=>m.name==='Labelled')),planLabelsOf(ST.mesos.find(m=>m.name==='Labelled')).map(l=>[l.name,l.color])]",
    also:x=>is(x,['f-ghost','',[['Holiday','teal']]],'the picture, any gym, the label')},
 
   {name:'a plan archived, and the order of the plans',
