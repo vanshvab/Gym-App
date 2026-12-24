@@ -2,6 +2,11 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## 24 Dec — store review points 10, 12, 13 (Ivan: «теж виправляй»)
+- 10: deleting the account is `eraseStart` (one page, Stay and Delete equal) → `erase` (the code from the letter). `eraseStay` and the sentence typed by hand are gone; the server's rule is unchanged: no deletion without the emailed code.
+- 12: `settings.suppNames` (off at first). `POST supps {names:true}` is the only thing that lets a name into `supp_plans` and into the push; anything else, an old phone or an old row included, gives the nameless text. The app has no reminder built on the phone; a native shell that adds one must follow the same setting.
+- 13: `wordsRefused(text)` in `worker/moderation.js` is the one question for words others read: `text.sexual`, `text.abuse` or ''. A sentence judged wrongly goes first into a list of `test/moderation-threats.test.js`, then into the patterns.
+
 ## 21 Dec — pre-flight in ship-pr.sh (Ivan: «все постійно падає, і воно знову запускає ті перевірки довгі … Оптимізуй роботу»)
 - `scripts/ship-pr.sh` runs `scripts/preflight.js --rev <work merged with newest main>` after committing, before the push: the 29 no-browser guards of `scripts/preflight-tests.txt` (docs-match-code, strings, science-sources, cyrillic-literals, globals, sync, sync-picks, owners, ia-map …), in parallel, ~6-8 s on 4 cores. Red → the failing lines, exit 1, nothing pushed. A missing listed file, a crash, a timeout (60 s each) or SKIP is red. No skip switch (CLAUDE.md allows none). The merge is made with `git merge-tree`; when it conflicts the pre-flight runs on the branch alone and says so.
 - `main_ci` in ship-pr.sh warns (never stops) when main's newest completed full run (push/schedule; cancelled ignored) is red, naming the files from the shards' "Test failed" annotations; again at a red verdict.
