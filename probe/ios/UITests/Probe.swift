@@ -15,18 +15,21 @@ final class Probe: XCTestCase {
     let url = env("PROBE_URL"), tap = env("PROBE_TAP").components(separatedBy: "|")
     safari.launch(); sleep(4)
     any(safari, ["Continue", "Not Now", "Close"], 3)?.tap()
-    safari.open(URL(string: url)!); sleep(12); shot("safari")
+    safari.open(URL(string: url)!); _ = safari.buttons["Send code"].waitForExistence(timeout: 120); sleep(2); shot("safari")
     if let s = any(safari, ["ShareButton", "Share"], 3) { s.tap() } else { any(safari, ["MoreMenuButton", "More", "Page Menu", "PageFormatMenuButton"], 5)?.tap(); sleep(2); shot("menu"); any(safari, ["ShareButton", "Share", "Share…"], 5)?.tap() }
     sleep(3); shot("share")
     var add = any(safari, ["Add to Home Screen"], 2)
-    for _ in 0..<5 where add == nil { any(safari, ["View More", "More"], 1)?.tap(); safari.swipeUp(); sleep(1); add = any(safari, ["Add to Home Screen"], 2) }
+    /* The actions' own "View More", not the row of apps above it, which has a "More" too. */
+    let more = safari.cells.matching(NSPredicate(format: "identifier == 'actionGroupCell' AND label CONTAINS 'More'")).firstMatch
+    if add == nil, more.waitForExistence(timeout: 5) { more.tap(); sleep(3); shot("more") }
+    for _ in 0..<4 where add == nil { add = any(safari, ["Add to Home Screen"], 2); if add == nil { safari.swipeUp(); sleep(1) } }
     if add == nil { dump(safari, "no Add to Home Screen") }
     add?.tap(); sleep(3); shot("add")
     any(safari, ["Add"], 6)?.tap(); sleep(4)
     XCUIDevice.shared.press(.home); sleep(2); shot("home")
     var icon = board.icons["OVERHUMAN"]; if !icon.exists { board.swipeLeft(); sleep(1); icon = board.icons["OVERHUMAN"] }
-    XCTAssertTrue(icon.waitForExistence(timeout: 10), "no icon"); if !icon.isHittable { board.swipeLeft(); sleep(1) }
-    icon.tap(); sleep(15); shot("app"); print("webapp state \(web.state.rawValue)"); dump(web, "app")
+    guard icon.waitForExistence(timeout: 10) else { return XCTFail("no icon") }; if !icon.isHittable { board.swipeLeft(); sleep(1) }
+    icon.tap(); _ = web.buttons[tap[0]].waitForExistence(timeout: 90); sleep(2); shot("app"); print("webapp state \(web.state.rawValue)"); dump(web, "app")
     guard let b = any(web, tap, 20) else { shot("no-button"); return XCTFail("no button") }
     b.tap(); sleep(2); shot("tapped-2s"); sleep(6); shot("tapped-8s"); dump(web, "after the tap")
     if let c = any(web, ["Provider continue"], 10) { c.tap(); sleep(1); shot("back-1s"); sleep(3); shot("back-4s"); sleep(8); shot("back-12s"); dump(web, "after the provider") }
