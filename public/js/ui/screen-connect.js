@@ -14,7 +14,7 @@ function ndDataGroup(){
   /* The title of a list sits on its list through a negative margin that only the gap of a
      stack makes up (.k-sec); in a bare block there is no gap and the title touched the card. */
   return uiBlocks([uiStack(uiList([
-    uiRow({pic:uiPic('repeat'),raw:true,label:esc(t('nd.conn')),sub:esc(t('nd.connSub')),onclick:'connectOpen()',chev:true}),
+    uiRow({pic:uiPic('repeat'),raw:true,label:esc(t('nd.conn')),sub:esc(t(garminOffered()?'nd.connSub':'nd.connSubNo')),onclick:'connectOpen()',chev:true}),
     uiRow({pic:uiPic('archive'),raw:true,label:esc(t('nd.io')),sub:esc(t('nd.ioSub')),onclick:"go('dataio')",chev:true})
   ],t('nd.dataSec')))]);
 }
@@ -33,8 +33,8 @@ function viewConnect(){
   const row=(ic,name,sub,fn,bad)=>uiRow({pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:sub&&bad?'<span class="conn-bad">'+esc(sub)+'</span>':esc(sub||''),onclick:fn,chev:true});
   const soon=(ic,name,sub)=>uiRow({cls:'conn-soon',pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub),value:t('nd.soonTag')});
   return uiScreen({title:t('nd.conn'),body:uiStack(
-    uiList([row('watch',GARMIN_NAME,garminRowSub(),'garminOpen()',garminBad()),...linksShown().map(x=>row(LINK_IC[x.id],x.name,linkRowSub(x),"linkOpen('"+x.id+"')",x.lost)),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()'),
-      uiRow({cls:'conn-soon',pic:uiPic('bike'),raw:true,label:'<span translate="no">'+esc(ZWIFT_NAME)+'</span>',value:t('nd.soonTag')})]),
+    uiList([garminOffered()?row('watch',GARMIN_NAME,garminRowSub(),'garminOpen()',garminBad()):'',...linksShown().map(x=>row(LINK_IC[x.id],x.name,linkRowSub(x),"linkOpen('"+x.id+"')",x.lost)),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()'),
+      uiRow({cls:'conn-soon',pic:uiPic('bike'),raw:true,label:'<span translate="no">'+esc(ZWIFT_NAME)+'</span>',value:t('nd.soonTag')})].filter(Boolean)),
     /* One connection for every watch that writes to the phone's health store, files from any watch, and a way in for
        the rest (Ivan, 21 Dec: «треба зробити щось універсальне під все»; free only, the native app first). Announced,
        not connected: rows that say "Soon", with nothing to tap. */
