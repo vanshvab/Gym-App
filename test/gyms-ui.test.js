@@ -187,7 +187,13 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       render();const card=!!document.querySelector('.hero #wadvrow');
       beginDay(m,i,w);openLog();closeSheet();NAV=[{screen:'log',params:{}}];render();
       const b=document.querySelector('.extarget button.wadvline');const row=document.querySelector('.log #wadvrow .k-row,#view #wadvrow .k-row');let n=0;if(b||row){(b||row).click();n=document.querySelectorAll('#scrim .wadv p').length;closeSheet()}
-      let after=null;if(row){ST.draft.entries[0].sets[0].done=true;render();after=!!document.querySelector('#wadvrow')}
+      let after=null;if(row){
+        const e=ST.draft.entries[0].sets[0];if(!(+e.w))e.w=20;if(!(+e.reps))e.reps=8;render();
+        const at=()=>document.querySelector('#view button.ck[onclick="doneSet(0,0)"]').getBoundingClientRect().top+scrollY, y=at(), has=()=>!!document.querySelector('#wadvrow');
+        document.querySelector('#view button.ck[onclick="doneSet(0,0)"]').click();await new Promise(r=>setTimeout(r,400));
+        after=[ST.draft.entries[0].sets[0].done===true,Math.round(at()-y),has()];
+        NAV=[];render();NAV=[{screen:'log',params:{}}];render();after.push(has())}
+      if(row){skipRest();clearTimeout(TOASTT);const i=document.getElementById('island');if(i)i.remove()}
       day.slots=keep;ST.draft=null;delete ST.settings.warmCool;save();NAV=[];render();
       return{card,inside:n,want,row:!!row,after};
     },[choice,own])};
@@ -197,8 +203,8 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       inside(await warm(false,'s_warm_up'),'its Warm Up');
       const tr=await ev(()=>allEx().find(e=>!exCountsVolume(e)&&/Treadmill/.test(e.id+e.name+e.en)).id);inside(await warm(false,tr),'a treadmill');
     });
-    await t('blocks refused and the plan has none: nothing on the day card, the row opens the workout and goes with the first set done',async()=>{const r=await warm(false,'');inside(r);is([r.row,r.after],[true,false])});
-    await t('never asked about the blocks and the plan has none: the same',async()=>{const r=await warm(null,'');inside(r);is([r.row,r.after],[true,false])});
+    await t('blocks refused and the plan has none: nothing on the day card, the row opens the workout, the first tick moves no set from under the finger, and it is gone when the workout is opened again',async()=>{const r=await warm(false,'');inside(r);is([r.row,r.after],[true,[true,0,true,false]])});
+    await t('never asked about the blocks and the plan has none: the same',async()=>{const r=await warm(null,'');inside(r);is([r.row,r.after],[true,[true,0,true,false]])});
     await t('«Мої зали» on phones with a notch and a home indicator: Equipment and Settings are whole, above the button, and take the tap; nothing to scroll',async()=>{
       const c=await P.page.context().newCDPSession(P.page), was=P.page.viewportSize(), got=[];
       try{

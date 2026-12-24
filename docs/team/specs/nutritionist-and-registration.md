@@ -74,6 +74,9 @@ allergy is health data and a plan without it can do harm). When it is not shared
 
 Never shared, no switch exists: cycle and wellbeing, pregnancy, e-mail, messages. Photos only one by one (1.8).
 
+**What came from a connected service** follows that service's terms, whatever the person ticks (`docs/ground-rules.md` 6.2): nothing from
+Wahoo reaches a professional, Garmin and COROS only with their written approval. The professional sees "not shared", without a reason.
+
 ## 5. Who decides
 
 **The person, then the professional in their topic, then the app. The safety limits (6) stand above all three.**
@@ -179,9 +182,10 @@ under 18 can neither lead nor be led in `food`.
 
 ## 12. What is needed from Ivan
 
-1. Yes or edits on the mockups (coach v4 and these).
-2. A lawyer in Norway: the consent texts; the professional terms; the privacy policy and terms of use; the DPIA; who is the controller for
+1. The company form and insurance, decided before any code (`docs/ground-rules.md` 6.4).
+2. Yes or edits on the mockups (coach v4 and these).
+3. A lawyer in Norway: the consent texts; the professional terms; the privacy policy and terms of use; the DPIA; who is the controller for
    what a professional sees; protected titles; age 16–17; pregnancy.
-3. Decisions: the word "clients" for both roles; the address `/coaches`; adults only for nutrition at first; who compares authorisations with the register.
-4. How many clients a professional may lead at first.
-5. The letter to Garmin (Q1 there) is still open.
+4. Decisions: the word "clients" for both roles; the address `/coaches`; adults only for nutrition at first; who compares authorisations with the register.
+5. How many clients a professional may lead at first.
+6. The letter to Garmin (Q1 there) is still open.
