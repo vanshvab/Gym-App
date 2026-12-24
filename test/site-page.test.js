@@ -221,6 +221,16 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
     await k('r2');await k('-r');if(!/80\s*кг × 7/.test(await said()))throw new Error('8, 8, 7: '+await said());
     if(await p.textContent('#g2')!=='23')throw new Error('repetitions '+await p.textContent('#g2'));await c.close();  // 8 + 8 + 7
   });
+  await t('every chart says on itself what is drawn, and no word leaves its chart, on phones and a computer',async()=>{
+    none(await few(LANGS.flatMap(l=>[[l,320,640],[l,390,844],[l,1440,900]]),async([l,w,h])=>{const {p,c}=await open(w,h,l),b=[];
+      const look=at=>p.evaluate(([at,w])=>{const out=[],R=e=>e.getBoundingClientRect(),need=[['#bl0','#bp'],['#bl1','#bp'],['#cbox .lb','#cbox .cp'],['#dots .lb','#dots'],['#gx2','.ggo'],['.pl .note','.pace'],['#sn','#swim'],['#rl','.rfig']].map(([q,k])=>[document.querySelector(q),document.querySelector(k),q]);
+        document.querySelectorAll('#five b').forEach(e=>need.push([e,e.parentNode,'metres']));document.querySelectorAll('.grid small').forEach(e=>{if(w>=360)need.push([e,e.parentNode,'day'])});
+        for(const [e,k,q] of need){if(!e||!e.textContent.trim()||!e.checkVisibility()){out.push(at+' '+q+' says nothing');continue}const g=document.createRange();g.selectNodeContents(e);const r=R(g),o=R(k);if(r.left<o.left-1||r.right>o.right+1||r.top<o.top-4||r.bottom>o.bottom+4)out.push(at+' '+q+' leaves its chart: '+e.textContent)}
+        const d=document.querySelector('#dots'),lb=d.querySelector('.lb'),g=document.createRange();g.selectNodeContents(lb);const a=R(g);[...d.querySelectorAll('i')].forEach(i=>{const r=R(i);if(r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top)out.push(at+' a day under the words')});if(a.right>R(d).left+R(d).width/2)out.push(at+' the words cross into the other half');return out},[at,w]);
+      const set=(q,v)=>p.evaluate(([q,v])=>{const e=document.querySelector(q);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},[q,v]);
+      await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.querySelector('#five').scrollIntoView({block:'center'})});await p.waitForFunction(()=>document.querySelector('#five b').textContent);await p.waitForTimeout(1300);
+      await set('#wks',12);for(const x of [0,1,2])for(const v of [70,150]){await p.evaluate(i=>document.querySelectorAll('#pseg button')[i].click(),x);await set('#css',v);await p.waitForTimeout(750);b.push(...await look(l+' '+w+' pattern '+x+' pace '+v))}
+      await set('#hrs',48);if(await p.evaluate(()=>getComputedStyle(document.querySelector('#rl')).visibility)!=='hidden')b.push(l+' '+w+' rested legs are still called resting');await c.close();return b}))});
   await t('"Start" opens the app and the footer leads to the documents and the support address',async()=>{
     const {p,c}=await open(390,844);const go=await p.locator('a.btn').evaluateAll(a=>a.map(x=>x.getAttribute('href')));none(go.filter(x=>x!=='/'));
     await c.close();for(const l of LANGS){const {p,c}=await open(390,844,l);const f=await p.locator('.fl a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));

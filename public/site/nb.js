@@ -54,15 +54,17 @@ best:{name:'Beste effekt',l:['W i 5 sekunder','W i 1 minutt','W i 5 minutter','W
 load:{name:'Belastning per uke',l:D.map(d=>'uka fra '+d),ax:['28. september','13. desember']},
 /* swimming */
 per100:p=>p+' per 100 meter',swim:(a,b,m)=>`Mål for hvert drag: ${a}–${b} per 100${S}m. Det blir omtrent ${m}${S}m på 5 minutter.`,
+/* words on the charts themselves */
+mt:'m',bl:['mål','tur'],kind:{e:'rolig',l:'lang',h:'rask'},goalR:'altså kunne du tatt 2 til',dot:'Prikk: én dag',recL:['beina hviler fortsatt','overkroppen hviler fortsatt'],
 /* charts and patterns */
 cseg:['Styrke','Vekt','Belastning','Søvn'],sample:' Eksempeltall.',
-str:{name:'Styrke',l:MO.map(m=>'kg, '+m),ax:['januar','juni','desember'],nt:'Benkpress: beregnet maks for én repetisjon. Beste resultat hver måned.'},
+str:{name:'Styrke',on:'Benkpress: beregnet maks for én repetisjon',l:MO.map(m=>'kg, '+m),ax:['januar','juni','desember'],nt:'Benkpress: beregnet maks for én repetisjon. Beste resultat hver måned.'},
 wt:{name:'Vekt',l:Array.from({length:13},(_,i)=>i===12?'kg denne uka':'kg, for '+weeks(12-i)+' siden'),ax:['for 12 uker siden','i dag'],nt:'Små hopp fra dag til dag betyr ingenting. Appen regner ut hvor mye vekta endrer seg i uka.'},
 loadN:'Hvor mye du trente i løpet av uka: styrke, sykling, løping og svømming til sammen. Én time så hardt du klarer, gir 100.',
 sleep:{name:'Søvn',l:Array.from({length:16},(_,i)=>i===15?'siste natt':'for '+(15-i)+S+one(15-i,'natt','netter')+' siden'),ax:['for 15 netter siden','siste natt'],nt:'Appen sammenligner natta med det som er vanlig for deg, og med 7 timer.'},
-pt:[{n:'Søvn',a:'under 6 t søvn',b:'7 t søvn eller mer',t:(a,b)=>`Etter netter på 7 timer eller mer er styrken ${b} mot økta før. Etter netter på under 6 timer: ${a}.`},
-{n:'Koffein',a:'koffein sent på dagen',b:'andre dager',t:(a,b)=>`Når den siste koffeinen kommer under 8 timer før leggetid, sover du ${a}. Andre dager: ${b}.`},
-{n:'Stress',a:'stressende dag',b:'rolig dag',t:(a,b)=>`Etter dager med mye stress sover du ${a}, etter rolige dager ${b}.`}],
+pt:[{n:'Søvn',up:'Høyere: mer styrke',a:'under 6 t søvn',b:'7 t søvn eller mer',t:(a,b)=>`Etter netter på 7 timer eller mer er styrken ${b} mot økta før. Etter netter på under 6 timer: ${a}.`},
+{n:'Koffein',up:'Høyere: lengre søvn',a:'koffein sent på dagen',b:'andre dager',t:(a,b)=>`Når den siste koffeinen kommer under 8 timer før leggetid, sover du ${a}. Andre dager: ${b}.`},
+{n:'Stress',up:'Høyere: lengre søvn',a:'stressende dag',b:'rolig dag',t:(a,b)=>`Etter dager med mye stress sover du ${a}, etter rolige dager ${b}.`}],
 quiet:'For lite data til å si noe ennå.',weeksA:n=>weeks(n),
 /* recovery */
 rseg:['Sykkeltur 2:08','Langtur','Rolig sykkeltur','Svømming'],hoursA:h=>h+' '+one(h,'time','timer'),
