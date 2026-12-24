@@ -447,7 +447,7 @@ const ND_SCREENS=[
   ['forwork-club',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'club'}}]")],
   ['forwork-blog',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'blog'}}]")],
   ['forwork-ask',      nd("FWNOW=null;TAB='me';NAV=[{screen:'forworkAsk',params:{k:'coach'}}]")],
-  ['forwork-letter',   nd("FWNOW={who:(CL().user||{}).handle||'',k:'gym',name:'24/7',page:'10.20.30.40/2027',about:'5 × 5, 10 × 10, 2019 – 2027',adult:true};TAB='me';NAV=[{screen:'forworkAsk',params:{k:'gym'}}]")],
+  ['forwork-letter',   nd("FWNOW={who:(CL().user||{}).handle||'',k:'gym',name:'24/7',page:'localhost/2027',about:'5 × 5, 10 × 10, 2019 – 2027',adult:true};TAB='me';NAV=[{screen:'forworkAsk',params:{k:'gym'}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)
