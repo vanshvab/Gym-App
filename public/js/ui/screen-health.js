@@ -103,13 +103,17 @@ function htOrdered(cells){
   const full=htFull(cells), set=!!htSaved();
   return cells.slice().sort((a,b)=>full.indexOf(a.k)-full.indexOf(b.k)).map(c=>Object.assign(c,{dot:set&&c.due&&!c.done}));
 }
+/* Each tile's picture: a graphite thing with one violet part, the set of «Your gym and your state» and «My limits» on
+   More (Ivan, 24 Dec: «треба замінити іконки на ці 3D… в стилі сайту»). public/img/today/<tile>-<dark|light>.webp, 192 px;
+   the cycle keeps the one it has there; a workout that is running shows the stopwatch. */
+const htPic=c=>'<img src="/img/'+(c.k==='cycle'?'more/cycle':'today/'+(c.pic==='timer'?'timer':c.k))+'-'+bplTheme()+'.webp" alt="" width="48" height="48" draggable="false" decoding="async">';
 function healthToday(){
   const cells=cardTiles(healthCells()), ed=cedOn('health');
   /* The strip has an id: render() keeps the scroll of every element with one across a redraw
      (a sync or a timer redraws this screen nobody tapped for) - without it the strip went back to the first tile. */
   return'<div class="sectitle">'+esc(t('nd.today'))+'</div><div id="hdaystrip" class="hstrip ht-strip"'+(ed?'':' data-hthold="1"')+'>'+cells.map(c=>
     '<button type="button" class="ht-tile'+(c.done?' done':'')+(c.ced==='off'?' ced-toff':'')+'" data-k="'+c.k+'"'+(c.ced?' aria-pressed="'+(c.ced==='off')+'" aria-label="'+uiAttr(c.a11y)+'"':c.dot?' aria-label="'+uiAttr(t('nd.htDueA11y',{lb:c.lb,sub:c.sub}))+'"':'')+' onclick="'+uiAttr(c.onclick)+'">'+
-    '<span class="ht-top"><span class="ht-ic" aria-hidden="true">'+icon(c.pic,22)+'</span>'+
+    '<span class="ht-top"><span class="ht-ic" aria-hidden="true">'+htPic(c)+'</span>'+
     (c.ced?'<span class="ced-badge" aria-hidden="true">'+icon(c.ced==='on'?'eye':'eyeOff',16)+'</span>':c.done?'<span class="ht-ok" aria-hidden="true">'+icon('check',14,0,true)+'</span>':c.dot?'<span class="ht-dot" aria-hidden="true"></span>':'')+'</span>'+
     '<span class="ht-tx"><span class="ht-lb">'+esc(c.lb)+'</span><span class="ht-sub">'+esc(c.sub)+'</span></span></button>').join('')+'</div>';
 }

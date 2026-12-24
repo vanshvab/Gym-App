@@ -48,15 +48,16 @@ const KB=336;
 /* A day's weight the way Ivan types it, and a few words for a text field. */
 const NUM='82,4', TEXT='Oats 2';
 
-/* Two halves, so each stays inside the runner's time limit (24 Dec: eight minutes alone on GitHub, ten on a slow
-   machine, and the shard was stopped at 25): this file types into the first half of the places and records the
-   weight, test/typing-survives-2.test.js into the second half. Every place belongs to exactly one. */
+/* Four parts, so each stays inside the runner's time limit (24 Dec: in two halves the first took 392 s on GitHub, the
+   second went past its limit and its shard was stopped at 25 minutes). The fields are dealt round like cards: every
+   part opens every place and counts every field, and types into each fourth one, so the logger's screens with some 50
+   fields each cannot fall into one part and every field belongs to exactly one. This file takes the first hand and
+   records the weight; test/typing-survives-2, -3 and -4.test.js take the others. */
 const CASES=SCREENS.map(c=>({id:c.id,go:c.go})).concat(SHEETS);
-const HALF=CASES.findIndex(c=>c.id==='log mini hint');   // about 200 fields before it and 185 after
-if(HALF<1)throw new Error('the place the two halves meet at has gone from the screens of layout-lint');
-const PARTS={first:CASES.slice(0,HALF),second:CASES.slice(HALF)};
+const PARTS=['first','second','third','fourth'];
 
 async function main(part){
+  const hand=PARTS.indexOf(part);if(hand<0)throw new Error('no such part: '+part);
   let P;
   /* No service worker: once it holds the page, a second or two after the load, Playwright's route() may not see a
      request, and the stand-in server below is never asked (CI red on #428, 23 Dec). As in api-errors.test.js. */
@@ -136,12 +137,12 @@ async function main(part){
   },FIELD);
 
   let seen=0;
-  for(const C of PARTS[part]){
+  for(const C of CASES){
     await open(C.go);
     const list=await fields();
     for(let i=0;i<list.length;i++){
       const F=list[i];
-      seen++;
+      if(seen++%PARTS.length!==hand)continue;
       await t(C.id+' · #'+F.id,async()=>{
         await open(C.go);
         /* A field with no id of its own is found again by its place among the visible ones. */
@@ -170,7 +171,7 @@ async function main(part){
       });
     }
   }
-  await t('the sweep found fields to type into',async()=>ok(ONLY||seen>=40,'only '+seen+' fields — the screen list is out of date'));
+  await t('the sweep found fields to type into',async()=>ok(ONLY||seen>=80,'only '+seen+' fields — the screen list is out of date'));
 
   /* Recording the weight, the way Ivan does it: comma and dot, on Body and on
      Health. The background runs between the typing and
@@ -232,5 +233,5 @@ const run=part=>main(part).catch(e=>{console.error(e);console.log('\n'+pass+' pa
 
 /* CSS.escape for an id, here in Node. */
 function CSS_escape(s){return String(s).replace(/([^\w-])/g,'\\$1')}
-module.exports={main:run,PARTS};
+module.exports={main:run};
 if(require.main===module)run('first');
