@@ -2590,9 +2590,12 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .pill .badge{margin-left:6px;height:16px;min-width:16px;font-size:var(--fs-xs)}
 .lrow .badge{flex:0 0 auto}
 .pushnudge{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.instsheet p{margin:0}
+#instcard{margin-top:var(--sp-3)}
 .pnrow{display:flex;align-items:flex-start;gap:12px}
 .pnrow .metic{flex:0 0 auto}
 .pnrow .iconbtn{flex:0 0 auto;margin:-6px -6px 0 0}
+#instcard .iconbtn{width:44px;height:44px;margin:-10px -10px 0 0}
 .hsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .hsteps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--tile-2);font-size:var(--fs-sm)}
 .hsteps li svg{flex:0 0 auto;color:var(--fg-2)}
@@ -2605,7 +2608,7 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .metile b{font-size:var(--fs-md);font-weight:600;margin-top:12px}
 .metile>span:last-child{font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:auto;padding-top:var(--sp-1)}
 .sechead{display:flex;align-items:baseline;justify-content:space-between}
-.seclink{color:var(--fg-2);font-size:var(--fs-md);font-weight:600;padding:8px 0 8px 12px}
+.seclink{color:var(--fg-2);font-size:var(--fs-md);font-weight:600;padding:11px 0 11px 12px;margin:-3px 0}   /* 44 px to tap, the row no taller */
 .seclink:active{opacity:.5}
 /* History strip: small cards that swipe sideways and snap, edge to edge. */
 .hstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;
@@ -6996,6 +6999,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
+<script src="js/data/strings/inst.js"></script>
 <script src="js/data/strings/kit.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
@@ -7178,6 +7182,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-compete.js"></script>
 <script src="js/data/pulse.js"></script>
 <script src="js/ui/pulse-ui.js"></script>
+<script src="js/ui/install-card.js"></script>
 <script src="js/data/research.js"></script>
 <script src="js/data/sync.js"></script>
 <script src="js/data/consent.js"></script>

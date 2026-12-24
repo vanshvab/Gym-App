@@ -31,7 +31,5 @@
  "tab-prog|tap|div.vchart>div.vcweek>button.iconbtn.sm",
  "tab-prog|tap|div.vcticks>span.r.tr>button.abbr",
  "tab-prog|tap|div.vcticks>span.tl>button.abbr",
- "tab-prog|tap|div.vcticks>span>button.abbr",
- "nd-sport-gym|tap|div.sechead>button.seclink",
- "tab-train|tap|div.sechead>button.seclink"
+ "tab-prog|tap|div.vcticks>span>button.abbr"
 ]
