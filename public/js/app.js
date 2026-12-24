@@ -217,6 +217,7 @@ function render(){
      the visible part of the page being left, and its header, are kept live to
      slide away. First, before anything here retitles the header. A redraw of
      the screen already on shows no motion. */
+  try{segKeep()}catch(e){}           // the switch in the bar stays where it was slid (ui/kit.js)
   let motion=null;
   try{motion=ntBegin(was,SCREENTAB,NAVDEPTH,now)}catch(e){motion=null;try{ntFinish()}catch(_){}}
   /* The area's hue (<html data-area>, ui/tabs.js) is set before the page is
