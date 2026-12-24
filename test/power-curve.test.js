@@ -7,8 +7,8 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),zlib=require('zlib'
 const JS=path.join(__dirname,'..','public','js'), FX=path.join(__dirname,'fixtures','rides');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js',
   'domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/act-merge.js','domain/sport-map.js','domain/endur-stats.js','domain/thresholds.js','domain/train-load.js',
-  'domain/ble-session.js','domain/fit.js','domain/garmin.js','domain/imports.js','domain/import-tracks.js','domain/import-rides.js','domain/endur-records.js'];
-const mem={}, ctx={console,Math,Date,JSON,Object,Array,String,Number,DataView,Uint8Array,RegExp,isFinite,parseFloat,parseInt,Set,Map,WeakMap,Intl,navigator:{languages:['en-US']},
+  'domain/ble-session.js','domain/fit.js','domain/garmin.js','domain/imports.js','domain/import-tracks.js','domain/ride-trace.js','domain/import-rides.js','domain/endur-records.js'];
+const mem={}, ctx={console,Math,Date,JSON,Object,Array,String,Number,DataView,Uint8Array,Int16Array,Uint16Array,Uint32Array,Float64Array,RegExp,isFinite,parseFloat,parseInt,Set,Map,WeakMap,Intl,navigator:{languages:['en-US']},
   localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}}};
 vm.createContext(ctx);
 const A=vm.runInContext(FILES.map(f=>fs.readFileSync(path.join(JS,f),'utf8')).join('\n;\n')+

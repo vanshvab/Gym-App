@@ -394,13 +394,13 @@ function beginDay(m,dayIdx,week,off){
   const pk=off?null:peakOf(m), pkK=pk?peakWeekOf(pk,today()):0, pkDay=pkK?peakDay(m,pk,dayIdx,pkK,today()):null;
   const entries=day.slots.map((sl0,si)=>{
     const pd=pkDay&&pkDay[si];
-    if(pd&&pd.peak)return peakEntry(pd,si,groups);
+    if(pd&&pd.peak&&!backAt(pd.exId))return peakEntry(pd,si,groups);
     const sl=sl0, ex=exById(sl.exId), ks=ex?ex.pri:[];
     const rec=!dl&&ks.some(k=>st[k]&&st[k].rec==='due');            // RP recovery session for this muscle
     const back=!dl&&ks.some(k=>st[k]&&st[k].resume&&st[k].resume.week===week&&st[k].resume.day===dayIdx);
     const tk=exTrack(ex), timed=!trackHasReps(tk), ts=trackSlot(tk);
     let n=plannedSets(m,dayIdx,si,week); if(rec)n=Math.max(1,Math.ceil(n/2));
-    if(pd&&!dl)n=pd.sets;                                              // the rest of a peak week: half the sets
+    if(pd&&!dl&&!pd.peak)n=pd.sets;                                              // the rest of a peak week: half the sets
     /* One block, whatever the plan says: a warm-up done three times with a
        rest between is not a warm-up. */
     if(!trackHasSets(tk))n=1;
@@ -642,7 +642,8 @@ function viewLog(){
        five paragraphs of advice (Ivan, 21 Dec: «Ну, от, маленька
        рекомендація для 5 хвилин» — the picture he approved). */
     const wl=wadvLineHtml(d,ei);
-    if(!en.pain&&(tl||en.hint||wk||wl))h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wl+wk+'</div>';
+    const bk=backBlock(en);
+    if(!en.pain&&(tl||en.hint||wk||wl||bk))h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+bk+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wl+wk+'</div>';
     h+=wcLogHtml(d,ei);
 
     const tk=exTrack(exById(en.exId)), timed=!trackHasReps(tk);
@@ -703,7 +704,7 @@ function viewLog(){
         tk==='dist'?
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':decBox(s.km))+'" placeholder="'+decBox((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?decBox(Math.round(s.sec/6)/10):'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':bk?'':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:prK)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?stimBtn(ei,si,s):'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirSet('+ei+','+si+')">'+
@@ -872,6 +873,9 @@ function setGuess(en,si){
   const pW=ps&&ps.w!==''&&ps.w!=null?ps.w:'', pR=ps?ps.reps:'';
   /* A working set: the target first, as before. A warm-up or a drop: last
      time's set of its kind first; the target only where there was none. */
+  /* Back after a mark: no weight is put in for the person, only the one they typed a set before (domain/avoid.js). */
+  const bk=backAt(en.exId);
+  if(bk&&bk.first){const d=en.sets.slice(0,si).filter(x=>x.done&&x.w!=='').pop();return{w:d?d.w:'',reps:pR}}
   if(setRun(s)!=='n'&&ps)return{w:pW,reps:pR};
   return{w:tg.w>0?tg.w:pW,reps:tg.reps!=null&&tg.reps!==''?tg.reps:pR};
 }
@@ -2375,9 +2379,11 @@ function wadvHtml(adv){
 }
 /* The warm-up is read inside the workout and never on the day card (Ivan, 22 Dec: «розминка переноситься всередині
    тренування, не треба вона тут»). A workout of the plan that opens with no warm-up of its own (the blocks refused or not
-   asked about yet) has this row at its top: how long and what, the advice a tap away. It goes with the first set done. */
+   asked about yet) has this row at its top: how long and what, the advice a tap away. Once a set is done the workout opens without it; on the
+   screen it already stands on it stays, or the first tick would pull every set up from under the finger (24 Dec, 73 px). */
 function wadvRow(d,m){
-  if(!m||wcHas(d).warm||d.entries.some(en=>en.wc==='warm'||en.sets.some(s=>s.done)))return'';
+  if(!m||wcHas(d).warm||d.entries.some(en=>en.wc==='warm'))return'';
+  if(d.entries.some(en=>en.sets.some(s=>s.done))&&!document.getElementById('wadvrow'))return'';
   const adv=warmupAdvice(d); if(!adv.lines.length)return'';
   const R={legs:'wadv.rLegs',hinge:'wadv.rHinge',push:'wadv.rPush',pull:'wadv.rPull'};
   return'<div id="wadvrow" class="wadvrow">'+uiList([uiRow({pic:uiPic('flame'),label:t('wadv.sum',{min:adv.min}),
