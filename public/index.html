@@ -6202,7 +6202,12 @@ body:has(:where(#view) .obn){padding-bottom:0}
 .obn-fl{display:flex;align-items:center;gap:var(--sp-1);flex:1;min-width:0;font-weight:500}
 .obn-fl>span:first-child{min-width:0;overflow-wrap:anywhere}
 .obn-num input{flex:none;width:104px;min-height:var(--tap);padding:0 var(--sp-3);text-align:right}
-.obn-num .dtf{flex:0 1 150px;min-width:0}
+.k-row.obn-num>.dtf{flex:none;width:150px}
+/* Open, the three wheels take a line of their own as wide as the card; the button stays where it was tapped. */
+.obn-num:has(.dtw:not([hidden])){flex-wrap:wrap}
+.obn-num .dtf:has(.dtw:not([hidden])){display:contents}
+.obn-num .dtf:has(.dtw:not([hidden]))>.dtbtn{flex:none;width:150px}
+.obn-num .dtf>.dtw{flex:1 0 100%;min-width:0}
 .obn-card{display:flex;flex-direction:column}
 .obn-ch{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-4) var(--sp-4) var(--sp-2)}
 .obn-ch h3{margin:0;font-size:var(--fs-lg);min-width:0;overflow-wrap:anywhere}
