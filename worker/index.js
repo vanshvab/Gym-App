@@ -1661,7 +1661,7 @@ const ROUTES = checkRoutes([
     return json({ ok: true });
   } },
   { method: 'DELETE', path: 'push/rest', auth: 'user', handler: async ({ env, me }) => { await clearRest(env, me.id); return json({ ok: true }); } },
-  { method: 'POST', path: 'supps', auth: 'user', handler: async ({ env, body, me }) => { await saveSupps(env, me.id, body); return json({ ok: true }); } },
+  { method: 'POST', path: 'supps', auth: 'user', handler: async ({ env, body, me }) => (await saveSupps(env, me.id, body)) ? json({ ok: true }) : json({ error: 'supps.size' }, 413) },
   { method: 'POST', path: 'reminders', auth: 'user', handler: async ({ env, body, me }) => {
     if (!(await saveReminder(env, me.id, body))) return bad('Неповне нагадування');
     return json({ ok: true });

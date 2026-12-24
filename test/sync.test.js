@@ -327,6 +327,14 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
        [true,['2016-07-12','2016-08-23'],{'2016-07-12':'2016-07-16'},{flow:2}]);
   });
 
+  /* 24 Dec 2026, with the switch that was never kept: a device whose copy still said "on" and had news of its own
+     put the reminders back on, and the other one's were asked for again. */
+  t('supplement reminders switched off on one device stay off when the other one, behind, syncs a change of its own',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.ST.supps={stack:[{id:'vitd',time:'09:00'}],log:{},custom:[],remind:true}; A.save(); await A.syncNow(true); await B.syncNow(true);
+    is(B.ST.supps.remind,true); B.ST.supps.remind=false; B.save(); await B.syncNow(false);
+    A.ST.settings.probe=1; A.save(); await A.syncNow(false); is(A.ST.supps.remind,false,'A'); await B.syncNow(true); is(B.ST.supps.remind,false,'B');
+  });
   /* Ivan, 14 Dec: «з відкатом назад, щоб можна мінусувати було воду» — water is taken back with the arrow or
      deleted from the day's entries. An entry is a record: one taken back on the phone must stay gone on the
      laptop that still had it, and two devices that both logged a glass on the same day keep both glasses.
