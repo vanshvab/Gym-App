@@ -64,7 +64,8 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 2. Every AI answer is marked as made by AI.
 3. Off until the person agrees. Only what the feature needs is sent: no name, email, notes, medicines, diagnoses or cycle.
 4. Requests go to Anthropic only. Personal data is not used to train models.
-5. **Nothing that came from a connected service goes to an AI**, nor does a figure it filled in on another workout.
+5. **Nothing that came from a connected service goes to an AI**, nor does a figure it filled in on another workout. A person's gear
+   and the distances added up for it go neither to an AI nor to a coach (Ivan, 24 Dec).
 6. A body photo goes to AI only for an adult who agreed to it, and is not kept after the reading.
 
 ## 5. Personal data
