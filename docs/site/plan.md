@@ -103,6 +103,22 @@ There is no install card today. Near it: the steps behind "Notifications" (`push
 - When a store is switched on, the same card names that store, one time.
 - The existing steps say «Поділитися»; the iPhone says «Поширити». They should be corrected together with the card.
 
+## The look: direction A, "the body" (Ivan, 24 Dec: «Клас. Все дуже подобається. Але ще треба фудтрекер»)
+
+- One story down the home page: yesterday's ride lights the legs, "Where this hour comes from" (taken from direction C) shows the sum,
+  today is upper body, food follows the training, what is left for today, recovery, connections, the pocket, questions.
+- **What the food part may say.** The app shares the week's carbs between days by the kind of day (`dayTargets` in
+  `domain/nutrition.js`, `fuelWeekKinds` and `carbSplit` in `domain/fuel.js`): more on a heavier day, less on a lighter one, the
+  same total over the week, protein and fat unchanged. It does **not** add "burned calories" to the day, so no text says so.
+  The example (294, 411, 411, 294 and 233 g, 2,170 g a week) is read off the running app with the sample data.
+- A session planned ahead in the calendar does not move the day's carbs yet, so the site does not promise it.
+- No weight-loss promises, no before and after. Recipe photos are the app's own, with the credit on the screen.
+- **The figure.** There is no larger original of the app's figure. The site uses the same drawing enlarged four times on our own
+  computer with an open model (ESRGAN through upscaler.js, MIT), then shown smaller than in the first mock-up. Nothing was sent to
+  a service. The files on the site carry the same AI mark in their metadata as the original (the enlarging drops it, so it is put back), and the
+  licence note goes in with the first code PR.
+- Not switched on before Ivan's yes: sending new people from "/" to the site, and the install card in the app.
+
 ## Pages
 
 English at the root, Ukrainian under `/uk/`, each pair linked with `hreflang` and a language switch.

@@ -301,6 +301,76 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | partT | Delete only some of the data | Видалити лише частину даних |
 | part | Turn off the copy in Settings → Private, and it is deleted from the server while the account stays. The cycle has its own switch there. | Вимкни копію в «Налаштування → Приватне», і вона видалиться із сервера, а акаунт лишиться. Для циклу там є окремий перемикач. |
 
+## Home, direction A (24 Dec): replaces the matching keys above
+
+| Key | English | Українською |
+|---|---|---|
+| cta | Start for free | Почати безкоштовно |
+| under | All you need is an email. Ages 16 and over. | Потрібна лише пошта. Від 16 років. |
+| km | 62 km | 62 км |
+| kmS | on the bike yesterday. Legs ready at about 19:00 | учора на велосипеді. Ноги готові близько 19:00 |
+| hrT | Where this hour comes from | Звідки ця година |
+| hr1 | yesterday’s 62 km ride took this long | тривав учорашній заїзд на 62 км |
+| hr2 | its load. An hour at your limit is about 100 | таке його навантаження. Година на межі сил дає приблизно 100 |
+| hr3n | 24 h | 24 год |
+| hr3 | the app gives your legs after a ride like that | застосунок дає ногам після такого заїзду |
+| hr4 | roughly when your legs are ready. It is worked out, not measured on your body | приблизно тоді ноги будуть готові. Це розрахунок, а не вимірювання тіла |
+| upT | So today is upper body | Тому сьогодні верх |
+| up | Leg day waits and the plan goes on. Every set has a target: weight, reps and how many to keep in reserve. | День ніг чекає, а план іде далі. На кожен підхід є ціль: вага, повтори й запас. |
+| fwT | Food follows the training | Їжа йде за тренуванням |
+| fw | Harder days get more carbs, lighter days fewer. The week adds up to the same. | У важчі дні вуглеводів більше, у легші менше. За тиждень сума та сама. |
+| fwg | g of carbs | г вуглеводів |
+| dMon | Monday | Понеділок |
+| dTue | Tuesday | Вівторок |
+| dWed | Wednesday | Середа |
+| dThu | Today | Сьогодні |
+| dUp | Upper body | Верх |
+| dUpB | Upper body and bike | Верх і вело |
+| dB | Bike, 62 km | Вело, 62 км |
+| ftT | What is left for today | Що лишилося на сьогодні |
+| ft | Breakfast and lunch are in the diary. The rest of the day is in plain sight: calories, protein, fat and carbs. | Сніданок і обід уже в щоденнику. Решту дня видно одразу: калорії, білок, жири й вуглеводи. |
+| fcT | Scan the barcode | Скануй штрихкод |
+| fc | Or a photo of the label. If a number is wrong, correct it. | Або зніми етикетку. Якщо число неправильне, його можна виправити. |
+| fsT | Search by name | Шукай за назвою |
+| fs | Basic foods open at once, packaged ones come from open databases. | Базові продукти під рукою, а фасовані беруться з відкритих баз. |
+| frT | 36 recipes with photos | 36 рецептів із фото |
+| fr | A portion shows its calories and protein and goes into the diary. | Порція показує калорії й білок і додається в щоденник. |
+| fdT | Water and caffeine | Вода й кофеїн |
+| fd | How much you have had, and until what hour coffee keeps clear of sleep. | Скільки вже було і до котрої години кава не завадить сну. |
+| more | More about food | Докладніше про їжу |
+| reT | The night against your usual | Ніч проти твоєї звичної |
+| re | Sleep, HRV and resting heart rate are compared with your own last 30 days. A shorter night, and the app suggests stopping short of failure. You decide. | Сон, HRV і пульс спокою порівнюються з твоїми останніми 30 днями. Після коротшої ночі застосунок радить не йти до відмови. Вирішуєш ти. |
+| endT | Start with today’s workout | Почни із сьогоднішнього тренування |
+
+## Food page, direction A (24 Dec): replaces the matching keys above
+
+| Key | English | Українською |
+|---|---|---|
+| h1 | A food diary that knows your training | Щоденник їжі, який знає про тренування |
+| lead | Calories, protein, fat and carbs. The day’s target follows what you trained, and the screen shows what is left. | Калорії, білок, жири й вуглеводи. Ціль на день іде за тренуваннями, а на екрані видно, що лишилося. |
+| addT | Three ways to add food | Три способи додати їжу |
+| a1 | Scan | Скануй |
+| a1s | The barcode on the packet, or the table on its label. | Штрихкод на упаковці або таблицю на етикетці. |
+| a2 | Search | Шукай |
+| a2s | Basic foods, Open Food Facts, USDA and the Norwegian Matvaretabellen. | Базові продукти, Open Food Facts, USDA й норвезька Matvaretabellen. |
+| a3 | Make your own | Створи своє |
+| a3s | A product or a dish, once. After that it is one tap away. | Продукт або страву, один раз. Далі це один дотик. |
+| rT | 36 recipes with photos | 36 рецептів із фото |
+| r | Calories and protein for a portion, ingredients in grams, steps. Any ingredient can be swapped for a product of yours, and the numbers follow. | Калорії й білок на порцію, складники в грамах, кроки. Будь-який складник можна замінити своїм продуктом, і числа перерахуються. |
+| cT | Where the day’s carbs come from | Звідки вуглеводи на день |
+| c1 | on a heavier day: a load over 90, or an hour and a half of riding, running or swimming | у важчий день: навантаження понад 90 або півтори години вело, бігу чи плавання |
+| c2 | on an ordinary training day | у звичайний день тренування |
+| c3 | on a rest day | у день відпочинку |
+| c4 | over the week, the same total every time. Protein and fat do not move | за тиждень, і ця сума не змінюється. Білок і жири лишаються однаковими |
+| cN | An example for one person. Your numbers will be your own, and the split can be switched off. | Приклад для однієї людини. Твої числа будуть інші, а розподіл можна вимкнути. |
+| tT | A target that checks itself | Ціль, яка себе перевіряє |
+| t | Choose to gain, hold or lose weight. With enough entries the app compares the plan with your real weight trend and offers a change once a week. You accept it or not. | Обери: набирати, тримати чи знижувати вагу. Коли записів досить, застосунок звіряє план зі справжньою зміною ваги й раз на тиждень пропонує поправку. Приймати чи ні, вирішуєш ти. |
+| t1 | There is a floor under the calories and a limit on the pace. | Калорії мають нижню межу, а темп обмежено. |
+| t2 | Under 18, losing weight is not offered. | До 18 років зниження ваги не пропонується. |
+| t3 | With too few entries the app says nothing. | Коли записів замало, застосунок мовчить. |
+| wT | Water and caffeine | Вода й кофеїн |
+| w | Water has its own target for the day. Caffeine shows how much there has been and until what hour coffee keeps clear of sleep. | Вода має власну ціль на день. Для кофеїну видно, скільки вже було й до котрої години кава не завадить сну. |
+
 ## On the phone (hA, hB, hC: one heading per direction)
 
 | Key | English | Українською |
