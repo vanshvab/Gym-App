@@ -13,8 +13,10 @@ sleep 20; xcrun simctl io "$DEV" screenshot out/2-first-start.png
 DATA=$(xcrun simctl get_app_container "$DEV" "$ID" data)
 xcrun simctl terminate "$DEV" "$ID"
 copies() { find "$DATA/Library" -name 'state-[ab].json'; }
+find "$DATA/Library" -maxdepth 3 | sed "s#$DATA/##" | head -40
 IFS=$'\n'; node check-copy.js plant $(copies)
-find "$DATA/Library/WebKit" -type d -name LocalStorage | grep . && rm -rf "$DATA/Library/WebKit"
+[ -d "$DATA/Library/WebKit" ] || { echo 'no web storage to empty: the check would prove nothing'; exit 1; }
+rm -rf "$DATA/Library/WebKit"
 xcrun simctl launch "$DEV" "$ID"; sleep 20; xcrun simctl io "$DEV" screenshot out/3-storage-emptied.png
 node check-copy.js mark $(copies)
 xcrun simctl ui "$DEV" appearance light; xcrun simctl terminate "$DEV" "$ID"; xcrun simctl launch "$DEV" "$ID"; sleep 10

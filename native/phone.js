@@ -33,8 +33,8 @@
     dirty = false;
     const path = FILES[turn], data = JSON.stringify({ n: ++n, keys: all() });
     turn = 1 - turn;
-    writing = writing.then(() => P.Filesystem.writeFile({ path, data, directory: DIR, encoding: 'utf8' }))
-      .catch(function () { dirty = true });                       // tried again with the next change or the next pause
+    writing = writing.then(() => P.Filesystem.writeFile({ path, data, directory: DIR, encoding: 'utf8', recursive: true }))   // the folder is not there on a new iPhone
+      .catch(function (e) { dirty = true; console.error('the copy of the data was not written', e && e.message) });   // tried again with the next change or the next pause
     return writing;
   }
   function touched() { dirty = true; if (ready && !timer) timer = setTimeout(flush, WAIT) }

@@ -57,7 +57,7 @@ async function open(o = {}) {
   await page.route(SITE + '/**', r => { asked.push(r.request().url()); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, contentType: 'application/json', body: '{}' }) });
   await page.exposeFunction('__phone', (p, m, a) => {
     CALLS.push([p, m, a]);
-    if (m === 'writeFile') { DISK[a.directory + '/' + a.path] = a.data; return {} }
+    if (m === 'writeFile') { if (!a.recursive && !Object.keys(DISK).length) return { __no: 'Parent directory does not exist' }; DISK[a.directory + '/' + a.path] = a.data; return {} }
     if (m === 'readFile') { const d = DISK[a.directory + '/' + a.path]; return d === undefined ? { __no: 'File does not exist' } : { data: d } }
     return {};
   });
