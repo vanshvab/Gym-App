@@ -88,6 +88,7 @@ interface   public/js/ui/screen-profile.js
 interface   public/js/ui/screen-day.js
 interface   public/js/ui/pulse-ui.js
 interface   public/js/core/view.js
+interface   public/js/core/last-seen.js
 interface   public/js/core/drafts.js
 
 design      public/js/ui/kit.js

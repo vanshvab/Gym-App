@@ -31,6 +31,13 @@ function proHere(){
   return PRO;
 }
 function proState(){return proHere().me}
+/* For what is only shown (the Plan row, the tester's card, the label by the name): until the server answers, its last
+   answer for this account (core/last-seen.js). Never for a limit or a door: those go by proState() alone. */
+function proSeen(){
+  const m=proState(); if(m||!proTok())return m;
+  const c=seenGet('pro');
+  return c&&typeof c.launched==='boolean'&&!(c.until&&new Date(c.until).getTime()<Date.now())?c:null;
+}
 function proError(){return proHere().err}
 function proLoad(){
   const mine=proHere();
@@ -40,7 +47,7 @@ function proLoad(){
   mine.at=Date.now();
   return mine.busy=api('billing/me').then(function(r){
     if(!r||typeof r.launched!=='boolean')throw new Error(t('net.unreachable'));   // an answer that is not the plan
-    mine.me=r;mine.err='';if(r.free)PROFREE=r.free;
+    mine.me=r;mine.err='';if(PRO===mine)seenSet('pro',r);if(r.free)PROFREE=r.free;
   }).catch(function(e){mine.err=e&&e.message||t('net.unreachable')}).then(function(){
     mine.busy=null;
     return PRO===mine&&JSON.stringify([mine.me,mine.err])!==was;
@@ -53,7 +60,7 @@ function proHas(f){
   return!!(x.open&&f in x.open?x.open[f]:x[f]);
 }
 /* Whether the account signed in has Pro, for the label beside its name. False before the launch: then everybody has everything. */
-function proOwn(){const m=proState();return!!(m&&m.launched&&m.pro)}
+function proOwn(){const m=proSeen();return!!(m&&m.launched&&m.pro)}
 function proFree(){const m=proState();return m&&m.free||PROFREE}
 /* Whether item k is something Pro adds: the free plan has it closed, or holds a number of it. False until the map is here. */
 function proAdds(k){
