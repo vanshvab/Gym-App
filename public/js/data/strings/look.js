@@ -17,7 +17,7 @@ strings('look',{
   a_oth: ['Another app','Інший застосунок'], a_othS:['Strava, a watch, a spreadsheet','Strava, годинник, таблиця'],
   h_hevy:['In Hevy open Profile, Settings, Export Data. Two CSV files arrive, workouts and measurements: choose both here.','У Hevy відкрий Profile, Settings, Export Data. Прийдуть два файли CSV, тренування й заміри: обери тут обидва.'],
   h_garmin:['On garmin.com open Account, Data Management, Export Your Data. A letter brings a link to a zip: choose it as it is, no need to unpack.','На garmin.com відкрий Акаунт, Керування даними, Експорт даних. Прийде лист із посиланням на zip: обирай його як є, розпаковувати не треба.'],
-  h_garmin2:['Taken from it: strength sets, sleep, HRV, resting pulse, Body Battery, readiness and load.','Звідти візьму: підходи силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження.'],
+  h_garmin2:['Taken from it: strength sets, sleep, HRV, resting pulse, Body Battery, readiness and load.','Звідти візьму: сети силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження.'],
   h_strava:['Strava does not connect directly yet. A file exported from it can be added here already.','Strava напряму ще не підключається. Файл експорту з неї можна додати вже зараз.'],
   h_csv: ['A CSV the app does not know is shown by columns: you say what is in each, and next time the same file is recognised.','Незнайомий файл CSV покажу по стовпцях і спитаю, що в кожному. Наступного разу такий самий упізнаю.'],
   known: ['Formats the app knows','Формати, які вже знайомі'], forget:['Forget','Забути'], cov:['What is already imported','Що вже імпортовано'],

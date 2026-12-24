@@ -18,6 +18,10 @@
                             wrappers, in their order, so ids, handlers and
                             the reading order stay as they were.
 
+     a page's own plan      the tabs in DESK_PLANS (ui/desk-pages.js) are laid
+                            out by their plan instead: the same moving of the
+                            screen's own nodes, into named places of a grid.
+
    Screens are never edited for the desktop. A screen that should not be split
    says so with data-desk="1" on its root. */
 
@@ -28,7 +32,11 @@ const DESK_COL_TABS=tabIds(x=>x.desk);   // the registry, ui/tabs.js
 const DESK_SEC='.sectitle,.sechead,.k-sec';
 const DESK_HEAD='.k-tgroup,.daystrip,.mehead,.mestats,.backlink';
 
-let DESKVIEW=null, DESKFOCUS=null, DESKBUSY=false, DESKINERT=false, DESKNAME=null;
+/* A tab's plan: given the screen's root it answers what stands where, or null
+   when this drawing has nothing to lay out (ui/desk-pages.js fills it in). */
+const DESK_PLANS={};
+
+let DESKLAID=null, DESKBACK=null, DESKVIEW=null, DESKFOCUS=null, DESKBUSY=false, DESKINERT=false, DESKNAME=null;
 
 function deskOn(q){return typeof window!=='undefined'&&window.matchMedia&&window.matchMedia(q||DESK_WIDE).matches}
 
@@ -80,9 +88,28 @@ function deskColsWanted(){
     typeof TAB!=='undefined'&&DESK_COL_TABS.indexOf(TAB)>=0&&
     !(typeof onboardStep==='function'&&onboardStep());
 }
+/* Moving a node takes the focus off it and a strip back to its first card:
+   both are put back when the moving is over. */
+function deskKeep(v){
+  const f=document.activeElement, in_=f&&f!==document.body&&v.contains(f)?f:null;
+  const x=[].filter.call(v.querySelectorAll('.hstrip,.dashrow,.daystrip,.weeks,[id]'),function(e){return e.scrollLeft>0}).map(function(e){return[e,e.scrollLeft]});
+  return function(){
+    x.forEach(function(p){if(p[0].isConnected&&p[0].scrollLeft!==p[1])p[0].scrollLeft=p[1]});
+    if(in_&&in_.isConnected&&document.activeElement!==in_)try{in_.focus({preventScroll:true})}catch(e){}
+  };
+}
 /* Put the screen's own nodes back where they were: the wrappers out, the
    nodes in their order. */
 function deskUncols(v){
+  const L=DESKLAID; DESKLAID=null;
+  if(L&&L.root.isConnected){
+    L.root.querySelectorAll('.dkown').forEach(function(e){e.remove()});   // what the plan itself added
+    L.order.forEach(function(n){if(L.root.contains(n))L.root.appendChild(n)});
+    /* What something else put into a place meanwhile is the screen's too. */
+    L.root.querySelectorAll(':scope>.dkx').forEach(function(w){
+      [].slice.call(w.querySelectorAll('.dkx')).reverse().concat(w).forEach(function(x){while(x.firstChild)x.parentNode.insertBefore(x.firstChild,x);x.remove()});
+    });
+  }
   const w=[].slice.call(v.children).filter(function(c){return c.classList.contains('dkcols')||c.classList.contains('dkhead')});
   w.forEach(function(c){
     if(c.classList.contains('dkcols'))[].slice.call(c.children).forEach(function(s){while(s.firstChild)v.insertBefore(s.firstChild,c)});
@@ -90,13 +117,42 @@ function deskUncols(v){
     c.remove();
   });
 }
+/* The screen by its plan: {root, tree}. A place is {c: its class, n: what stands
+   in it, places or the screen's own nodes, in reading order}. What the plan
+   did not name goes under everything at full width, so nothing is ever lost. */
+function deskLay(plan){
+  const root=plan.root, order=[].slice.call(root.childNodes);
+  const make=function(p){const d=document.createElement('div');d.className='dkx '+p.c;p.n.filter(Boolean).forEach(function(x){d.appendChild(x.nodeType?x:make(x))});return d};
+  const built=plan.tree.map(make);   // takes the named nodes out of the root
+  const rest=order.filter(function(n){return n.parentNode===root});
+  rest.filter(function(n){return n.nodeType!==1}).forEach(function(n){root.appendChild(n)});   // the marks of a pinned row
+  built.forEach(function(d){root.appendChild(d)});
+  const left=rest.filter(function(n){return n.nodeType===1});
+  if(left.length)root.appendChild(make({c:'dkrestof',n:left}));
+  DESKLAID={root:root,order:order};
+}
+/* Before a drawing is compared with the last one (viewPut, app.js) its nodes stand in their own order again. */
+function deskUndo(){
+  if(!DESKLAID&&!deskOn(DESK_COLS))return;   // nothing was laid and nothing will be: a phone
+  const v=document.getElementById('view');
+  if(!v||!(DESKLAID||v.querySelector(':scope>.dkcols,:scope>.dkhead')))return;
+  DESKBACK=deskKeep(v);   // the focus and the strips, until the places are laid again (deskCols)
+  DESKBUSY=true;try{deskUncols(v)}finally{if(DESKVIEW)DESKVIEW.takeRecords();DESKBUSY=false}
+}
 function deskCols(){
   const v=document.getElementById('view'); if(!v)return;
+  const was=!!(DESKLAID||v.querySelector(':scope>.dkcols')), wide=deskColsWanted();
+  const owed=DESKBACK; DESKBACK=null;
+  if(!was&&!wide){document.body.classList.remove('dk2','dkp');return}
   DESKBUSY=true;
+  const back=owed||deskKeep(v);
   try{
     deskUncols(v);
-    const want=deskColsWanted()&&!v.querySelector('[data-desk="1"]');
-    document.body.classList.toggle('dk2',!!want);
+    const want=wide&&!v.querySelector('[data-desk="1"]');
+    const plan=want&&DESK_PLANS[TAB]?DESK_PLANS[TAB](v):null;
+    document.body.classList.toggle('dkp',!!plan);
+    document.body.classList.toggle('dk2',!!want&&!plan);
+    if(plan){deskLay(plan);return}
     if(!want)return;
     const nodes=[].slice.call(v.childNodes);
     const isEl=function(n){return n.nodeType===1};
@@ -125,6 +181,7 @@ function deskCols(){
   }finally{
     /* Its own moves are not news: drop the records they queued, or the
        observer would answer them by cutting the screen again, for ever. */
+    back();
     if(DESKVIEW)DESKVIEW.takeRecords();
     DESKBUSY=false}
 }
@@ -143,7 +200,7 @@ function deskInit(){
   const v=document.getElementById('view');
   if(v)DESKVIEW=new MutationObserver(function(){
     /* Under 1280 px there is nothing to undo unless the window just narrowed. */
-    if(!DESKBUSY&&(deskOn(DESK_COLS)||document.body.classList.contains('dk2')))deskCols()});
+    if(!DESKBUSY&&(deskOn(DESK_COLS)||document.body.classList.contains('dk2')||document.body.classList.contains('dkp')))deskCols()});
   if(DESKVIEW)DESKVIEW.observe(v,{childList:true});
   if(window.matchMedia){
     const mq=window.matchMedia(DESK_COLS);
