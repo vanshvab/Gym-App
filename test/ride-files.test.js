@@ -64,6 +64,20 @@ is([co.dev,co.type,co.t],['COROS','bike','13:10'],'COROS writes UTC as its local
 const tri=parcel('garmin-triathlon.fit.gz');
 is([tri.acts.map(a=>a.type),tri.no.skip],[['bike','run','run','other'],3],'a triathlon is its legs; three transitions are left out');
 is(tri.acts.map(a=>a.dist),[28.93,12.74,2.25,25.07],'each leg with its own distance');
+/* swim, T1, run, T1b, run, T2, bike: starts 1440844224 -> 1440844560, 1440846856 -> 1440846861, 1440853627 -> 1440853897 (expected.json) */
+const legs=tri.acts.slice().sort((a,b)=>a.leg-b.leg);
+is(legs.map(a=>[a.leg,a.dist,a.tr||null]),[[1,25.07,null],[2,2.25,336],[3,12.74,5],[4,28.93,270]],'the legs are numbered as they were done, each with the seconds of the transition before it');
+is([new Set(legs.map(a=>a.multi)).size,!!legs[0].multi,legs.every(a=>a.multi!==a.ext)],[1,true,true],'one event joins the four legs');
+is(tri.acts.reduce((s,a)=>s+Math.round(a.dur*60),0),[11738.24,2294.84,6764.48,3211].reduce((s,x)=>s+Math.round(x/6)*6,0),'the transitions add no minutes');
+is([zw,ed,po,co].map(a=>[a.multi,a.leg,a.tr]),[[],[],[],[]].map(()=>[undefined,undefined,undefined]),'one workout alone is no event');
+{
+  const S0=1440000000, leg=(key,at,timer)=>({key:key,start:S0+at,timer:timer,km:5,recs:[],laps:[]});
+  const of=l=>A.rideParcel([{name:'x',o:{fmt:'fit',kind:4,dev:'',off:0,legs:l,cut:false}}],()=>MAX).acts.slice().sort((a,b)=>a.leg-b.leg).map(a=>[a.type,a.leg,a.tr]);
+  is(of([leg('transition',0,60),leg('running',60,600)]),[['run',undefined,undefined]],'a transition and one run: no event');
+  is(of([leg('cycling',0,600),leg('transition',600,40),leg('transition',660,30),leg('running',700,600)]),[['bike',1,undefined],['run',2,100]],'a transition recorded in two parts is one, its pause counted');
+  is(of([leg('cycling',0,600),leg('transition',600,40),leg('running',640,20),leg('running',700,600)]),[['bike',1,undefined],['run',2,undefined]],'a leg pressed by mistake after it: the time is not given to the next leg');
+}
+{const g=A.ridePlan({activities:[],gone:[]},tri,{});is([g.acts.length,g.maybe.length],[4,0],'the first leg says it ran into the second: still four workouts, and nothing is asked')}
 is([zw.type,ed.type,po.type,po.pool],['spin','bike','swim',25],'Zwift is indoor riding, the pool is a swim of 25 m lengths');
 const none=f=>{const p=parcel(f);return[p.acts.length,p.no.other,p.no.date>0]};
 is(none('planned-workout.fit.gz'),[0,1,false],'a planned workout is not a done one');
