@@ -395,9 +395,9 @@ async function card(env, id) {
 /* True only for an account known to be 18 or over: a date of birth that says
    so, or a birth year at least AGE.adult + 1 years back (a year alone may still
    be before this year's birthday). Unknown counts as under 18. */
-async function knownAdult(env, id) {
-  const r = await env.DB.prepare('SELECT decl, born, bday FROM account_age WHERE user_id = ?1').bind(id).first();
-  if (!r || !r.decl) return false;
+export async function knownAdult(env, id) {
+  const r = await env.DB.prepare('SELECT decl, born, bday, store FROM account_age WHERE user_id = ?1').bind(id).first();
+  if (!r || !r.decl || r.store === 'under' || r.store === 'minor') return false;
   const a = ageYears(r.born, r.bday);
   if (a == null) return false;
   return r.bday ? a >= AGE.adult : a >= AGE.adult + 1;

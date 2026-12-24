@@ -98,14 +98,14 @@ export async function socialTables(env) {
 }
 
 /* An adult on record: the age table holds a year (or date) of 18 or more. */
-function adultRow(r, at) {
-  if (!r || r.born == null) return false;
+export function adultRow(r, at) {
+  if (!r || r.born == null || r.store === 'under' || r.store === 'minor') return false;
   const a = ageYears(r.born, r.bday, at);
   return a != null && a >= AGE.adult;
 }
 async function isAdult(env, userId) {
   await ageTables(env);
-  return adultRow(await env.DB.prepare('SELECT born, bday FROM account_age WHERE user_id = ?1').bind(userId).first(), Date.now());
+  return adultRow(await env.DB.prepare('SELECT born, bday, store FROM account_age WHERE user_id = ?1').bind(userId).first(), Date.now());
 }
 async function visOf(env, userId) {
   const r = await env.DB.prepare('SELECT vis FROM social_prefs WHERE user_id = ?1').bind(userId).first();
@@ -208,7 +208,7 @@ async function listed(env, me, rows, at, who) {
   /* At most 60 ids: well under D1's 100 bound parameters. */
   const ids = rows.map(r => r.id), adults = {}, follow = {};
   const qs = from => ids.map((_, i) => '?' + (i + from)).join(',');
-  (await env.DB.prepare(`SELECT user_id, born, bday FROM account_age WHERE user_id IN (${qs(1)})`)
+  (await env.DB.prepare(`SELECT user_id, born, bday, store FROM account_age WHERE user_id IN (${qs(1)})`)
     .bind(...ids).all()).results.forEach(r => { if (adultRow(r, at)) adults[r.user_id] = 1; });
   (await env.DB.prepare(`SELECT followee_id, status FROM follows WHERE follower_id = ?1 AND followee_id IN (${qs(2)})`)
     .bind(me.id, ...ids).all()).results.forEach(r => { follow[r.followee_id] = r.status; });
