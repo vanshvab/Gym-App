@@ -631,8 +631,9 @@ function exRowHTML(e,act){
      not drawn yet has no innerText, so its plain text (textContent) is what a
      reader of the row gets: the line break keeps the name on a line of its
      own there instead of glued to the muscles; on screen it is collapsed. */
+  const hb=bodyBlocked(e.id), hn=hb?null:exNearInjury(e.id);      // a marked place is said, the choice is the person's
   return uiRow({cls:'exrow',pic:exPic(e,48,{fig:1,place:'catalogue'}),raw:true,label:esc(exShown(e)),
-    sub:'\n'+esc(tr(musLine(e)))+' · '+esc(tr(eqLabel(e.eq)))+(e.custom?' · '+esc(tr('своя')):''),chev:true,onclick:act});
+    sub:'\n'+esc(tr(musLine(e)))+' · '+esc(tr(eqLabel(e.eq)))+(e.custom?' · '+esc(tr('своя')):'')+(hb||hn?'\n · '+esc(t(hb?'avoid.search':'avoid.near',{area:tr(bodyPlace(hb||{area:hn}))})):''),chev:true,onclick:act});
 }
 /* The rows of a list of movements. With nothing typed they read alphabetically
    (exFilter sorts them), and a letter heading says where in the alphabet you

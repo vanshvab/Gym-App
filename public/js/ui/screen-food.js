@@ -25,6 +25,7 @@ function coachLines(list){
 }
 
 function viewFood(){
+  foodMoreLoad();
   const d=foodDay(), tot=dayTotals(d), ck=checkIn();
   /* The title says which day is open in words, and the strip under it is
      the way to change it: arrows beside a date did not read as "other days". */
@@ -1788,6 +1789,20 @@ function fpickGet(i){return i<0?FPLIVE[-i-1]:FPICK[i]}
    давай»). It opens with the caret in it; the barcode, the commonest other
    way in, sits in the field's own slot; the rest is one quiet row under it,
    and making a dish is a choice inside Own, not a wide row to hit by mistake. */
+/* The longer list of foods (data/foods-more.js) is fetched once, when Food or its search first opens, so the app starts
+   without it; offline it comes from the service worker's store (LAZY in sw.js). Its words are indexed a few foods at a
+   time between frames. A search already typed is answered again when it arrives; a failed fetch is tried again at the
+   next opening. */
+let FMLOAD=null;
+function foodMoreLoad(){
+  if(FMLOAD||FOOD_MORE.length)return;
+  FMLOAD=loadScript('js/data/foods-more.js').then(function(){
+    foodMoreReady();
+    (function warm(){if(foodMoreWarm(40))setTimeout(warm,30)})();
+    const box=$('#slocal');
+    if(box&&SEARCH_ID==='food'&&searchNow().trim())box.innerHTML=tr(SEARCHES.food.body(searchNow()));
+  }).catch(function(){FMLOAD=null});
+}
 searchDef('food',{
   title:function(){return t('food.addTitle')},
   placeholder:function(){return t('food.searchPh')},
@@ -1804,16 +1819,19 @@ searchDef('food',{
   /* What this phone can answer with, at once: saved, recent, own foods and
      the base list, by brand and name in any order. */
   body:function(q){
-    FPICK=[];
+    FPICK=[];foodMoreLoad();
     if(!String(q||'').trim())return foodHome();
     const mine=foodMatches(q,favList().concat(ST.food.recent||[],ST.food.custom||[]));
     const wet=rcDrinking()?foodMatches(q,drinkFoods()):[], wk={};wet.forEach(function(x){wk[foodKey(x)]=1});
-    const base=foodMatches(q,FOOD_BASE).filter(function(x){return!wk[foodKey(x)]});
+    /* Twelve basics as before, then six of the longer list, or as many as make twelve (domain/food-base.js baseFind). */
+    const all=baseFind(q).filter(function(x){return!wk[foodKey(x)]}), nb=Math.min(12,all.filter(function(x){return!x.more}).length);
+    let lb=nb, lm=Math.max(6,12-nb);
+    const base=all.filter(function(x){return x.more?lm-->0:lb-->0});
     FSUG=null;
     if(!mine.length&&!base.length&&!wet.length&&String(q).trim().length>=3){
       /* Nothing matches as typed: what it most likely meant, instead of an
          empty page (domain/food.js foodSuggest). */
-      const s=foodSuggest(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_BASE));
+      const s=foodSuggest(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_ALL));
       if(s.foods.length){FSUG=s;
         return'<div class="sublabel">'+esc(t('food.didYouMean'))+'</div>'+
           (s.fix?'<button type="button" class="k-chip fsugq" onclick="foodSugQ()">'+icon('search',14)+'<span>'+esc(s.fix)+'</span></button>':'')+
@@ -1821,7 +1839,7 @@ searchDef('food',{
     }
     return(wet.length?'<div class="sublabel">'+esc(t('food.secDrinks'))+'</div>'+foodRows(wet.slice(0,12),true):'')+
       (mine.length?'<div class="sublabel">'+esc(t('food.secYours'))+'</div>'+foodRows(mine.slice(0,8),true):'')+
-      (base.length?'<div class="sublabel">'+esc(t('food.secBasic'))+'</div>'+foodRows(base.slice(0,12),false):'');
+      (base.length?'<div class="sublabel">'+esc(t('food.secBasic'))+'</div>'+foodRows(base,false):'');
   },
   /* the tray of picked basics (ui/basic-foods.js) */
   foot:function(){return bzTray()},
@@ -1830,7 +1848,7 @@ searchDef('food',{
     if(typeof navigator!=='undefined'&&navigator.onLine===false){show(t('food.searchOffline'),true);return}
     /* The shop is asked what was meant, not the typo or the other keyboard
        (domain/food.js foodShopQuery). */
-    foodOnline(foodShopQuery(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_BASE)),function(list,info){
+    foodOnline(foodShopQuery(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_ALL)),function(list,info){
       if(!list.length&&info&&info.offDown){show(t(navigator.onLine===false?'food.searchOffline':'food.searchDown'),true);return}
       /* With suggestions on the page, an empty shop answer says nothing. */
       if(!list.length){show(FSUG?'':'У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.',true);return}
@@ -2014,6 +2032,7 @@ function foodOnline(q,cb){
    against its daily reference. The amount and unit sit at the bottom with
    the Add button, where the thumb is. */
 let PF=null, PFU=null;
+const FOOD_TAB_SRC={bls:'food.srcBls',ciqual:'food.srcCiqual',swiss:'food.srcSwiss'};
 const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базовий продукт · USDA',custom:'Свій продукт',label:'З етикетки'};
 /* One food and how much of it: a screen of its own (it takes typing), built
    from the kit — the amount and Add on the one bottom bar, which sits on the
@@ -2183,6 +2202,7 @@ function pfUnitPick(i){
 }
 function pfSource(f){
   if(f.mvt)return t('food.srcMvt');
+  if(FOOD_TAB_SRC[f.tab])return t(FOOD_TAB_SRC[f.tab]);
   if(f.rcp&&dishById(f.id))return t('recipes.srcOwn');
   if(f.rcp){const r=recipeById(f.rcp);return t(r&&r.cook>0?'recipes.srcRaw':'recipes.src')}
   return f.src==='recipe'?t(f.drink?'food.rcSrcDrink':'food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));

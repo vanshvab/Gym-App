@@ -517,8 +517,8 @@ strings('sore',{
   pain:       ['Pain in a joint, or sharp pain', 'Біль у суглобі чи гострий біль'],
   rowAsk:     ['soreness now', 'кріпатура зараз'],
   l0:         ['None', 'Не було'],
-  l1:         ['Healed early', 'Пройшла раніше'],
-  l2:         ['Just healed', 'Щойно пройшла'],
+  l1:         ['Gone early', 'Пройшла раніше'],
+  l2:         ['Just gone', 'Щойно пройшла'],
   l3:         ['Still sore', 'Ще болить'],
   fromHome:   ['from the home screen', 'з головної'],
   none:       ['Not answered', 'Без відповіді'],
@@ -533,7 +533,7 @@ strings('pain',{
   hint:   ['Joint or sharp pain is not soreness: exercises that load the place are marked, a swap is offered, and their weight stops climbing until you remove it in Profile.', 'Біль у суглобі чи гострий — не кріпатура: вправи, що навантажують це місце, позначаються, пропонується заміна, а вага в них перестає рости, доки не прибереш це в профілі.'],
   doctor: ['If the pain stays, see a doctor or a physiotherapist.', 'Якщо біль тримається — до лікаря чи фізіотерапевта.'],
   saved:  ['Marked: {area}', 'Позначено: {area}'],
-  hold:   ['Loads a painful place ({area}): weight held, a swap is one tap away', 'Навантажує болюче місце ({area}): вага не росте, заміна — в одну дію'],
+  hold:   ['Loads a painful place ({area}): weight held', 'Навантажує болюче місце ({area}): вага не росте'],
 });
 
 /* the length of a block (domain/plan-list.js, blockSheet) */

@@ -272,7 +272,7 @@ const FS_COMMON={gym:['s_bench_press','s_back_squat','s_lat_pulldown','s_leg_pre
 const fsBlankOn=d=>fsFirst()&&!d.entries.length&&!d.mesoId&&!d.off;
 function fsBlank(){
   const seen=[];ST.sessions.slice().sort((a,b)=>a.date<b.date?1:-1).forEach(x=>(x.entries||[]).forEach(e=>{if(seen.indexOf(e.exId)<0&&exById(e.exId))seen.push(e.exId)}));
-  const ids=(seen.length?seen:FS_COMMON[fsPlace()].filter(exById)).slice(0,4);
+  const ids=(seen.length?seen:FS_COMMON[fsPlace()].filter(exById)).filter(id=>!bodyBlocked(id)).slice(0,4);
   return'<div class="fs fs-blank"><p class="fs-sub">'+esc(t('start.bS'))+'</p>'+
     '<button type="button" class="k-btn fs-go" id="fsadd" onclick="pickExercise(function(id){addEntry(id)})">'+icon('plus',22)+'<span>'+esc(t('start.bAdd'))+'</span></button>'+
     '<h2 class="fs-qt">'+esc(seen.length?t('start.bLast'):t('start.bCommon'))+'</h2>'+

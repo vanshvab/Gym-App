@@ -21,6 +21,8 @@ function frLoad(){
   if(FRM.tok!==tok){                       // another account: nothing of the one before is drawn
     if(FRM.tok!==null)CREWDATA={};
     FRM={tok:tok,at:0,busy:false};
+    /* the last answers this account had, until the new ones come (core/last-seen.js) */
+    ['friends','feed'].forEach(function(k){const s=seenGet(k);if(s&&CREWDATA[k]===undefined)CREWDATA[k]=s});
   }
   const known=CREWDATA.friends&&CREWDATA.feed, age=Date.now()-FRM.at;
   const behind=known&&frAsks().length<pulseOf('friends');
@@ -34,8 +36,16 @@ function frLoad(){
     const was=JSON.stringify([CREWDATA.friends,CREWDATA.feed]);
     if(r[0])CREWDATA.friends=r[0];
     if(r[1])CREWDATA.feed=r[1];
-    if(TAB==='me'&&!NAV.length&&JSON.stringify([CREWDATA.friends,CREWDATA.feed])!==was)renderBg();
+    frKeep();
+    const held=!mine.none&&!CREWDATA.friends; mine.none=!CREWDATA.friends;   // no answer: the held place is given back
+    if(TAB==='me'&&!NAV.length&&(held||JSON.stringify([CREWDATA.friends,CREWDATA.feed])!==was))renderBg();
   },0);
+}
+/* What the card needs next time: the friends, and each one's latest workout, not the whole feed. */
+function frKeep(){
+  if(CREWDATA.friends)seenSet('friends',CREWDATA.friends);
+  const f=CREWDATA.feed, had={};
+  if(f&&f.feed)seenSet('feed',{feed:f.feed.filter(function(w){if(w.mine||w.friend===false||w.handle in had)return false;had[w.handle]=1;return true}).slice(0,FR_CARDS)});
 }
 const frList=function(){return((CREWDATA.friends||{}).friends)||[]};
 const frAsks=function(){return frList().filter(function(f){return f.status==='pending'&&f.incoming})};
@@ -106,7 +116,9 @@ function frCard(in_,known){
     '<span class="fric" aria-hidden="true">'+icon('crew',22)+'</span>'+
     '<span class="frt"><b>'+esc(t('morefr.title'))+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</span>'+icon('fwd',14)+'</button>';
   if(ok.length)return'<section class="frsec">'+head+(asks.length?'<div class="frcard">'+frAskRows(asks)+'</div>':'')+frStrip(ok)+'</section>';
-  let h='<div class="frcard">'+head+(asks.length?frAskRows(asks):'');
+  /* the first start of an account on this phone: nothing is known yet, so the place of the cards is held */
+  const wait=in_&&!known&&!FRM.none;
+  let h='<div class="frcard'+(wait?' frhold':'')+'">'+head+(asks.length?frAskRows(asks):'');
   if(none){
     h+='<ul class="frpts">'+[['train',t('morefr.get1')],['target',t('morefr.get2')],['comment',t('morefr.get3')]].map(function(p){
       return'<li><span class="fric" aria-hidden="true">'+icon(p[0],18)+'</span>'+esc(p[1])+'</li>'}).join('')+'</ul>';

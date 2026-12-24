@@ -25,7 +25,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const {boot,must}=require('./probe.js');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js',
-  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/draft.js','domain/recovery.js','domain/stations.js','domain/swap.js','data/strings/train.js'];
+  'domain/avoid.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/draft.js','domain/recovery.js','domain/stations.js','domain/swap.js','data/strings/train.js'];
 
 let pass=0,fail=0;
 const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++;console.log('PASS '+what)}
