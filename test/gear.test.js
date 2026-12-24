@@ -162,6 +162,31 @@ t('two phones: a chain waxed on one and the bike renamed on the other are both k
   fresh('2025-05-01');const b=bike(), c=A.gearAddPart(b,{kind:'chain'}), l=A.gearAddCare(c,{kind:'lube',every:{m:'km',v:300}});const base=JSON.stringify(A.ST);
   A.gearCareDone(l);const one=JSON.parse(JSON.stringify(A.ST));A.ST=JSON.parse(base);NOW+=60000;A.gearEdit(b,{name:'Зимовий'});const two=JSON.parse(JSON.stringify(A.ST));
   [[one,two],[two,one]].forEach(([x,y])=>{const m=A.syncMerge(x.gear,y.gear);is([m.item[b].name,m.item[l].done.length],['Зимовий',1])})});
+t('one pair of boots on two boards: each board keeps its own days, the boots have all of them, both by default',()=>{
+  fresh('2024-06-01');const a=A.gearAdd({kind:'snowboard',name:'Дошка для схилу'}), b=A.gearAdd({kind:'snowboard',name:'Дошка для парку'}), f=A.gearAdd({kind:'snowboots',name:'Черевики'});
+  A.gearDefaultSet('snowboard',a);A.gearDefaultSet('snowboard',f);ride(REAL.filter(x=>x.date>='2024-06-01'));go('2024-08-01','00:00');A.gearDefaultSet('snowboard',b);go('2026-05-01');
+  const S=by('snowboard','2024-06-01T12:00'), A1=S.filter(x=>x.date<'2024-08-01'), B1=S.filter(x=>x.date>='2024-08-01');ok(A1.length&&B1.length);
+  is([a,b,f].map(id=>A.gearUsed(id).n),[A1.length,B1.length,S.length]);near(A.gearUsed(f).h,hours(S));
+  is([A.gearFor('snowboard').map(x=>x.id),A.gearFor('snowboard','foot').map(x=>x.id)],[[b,a],[f]]);
+  const last=A.ST.activities.find(x=>x.ext===S[S.length-1].ext);is([A.gearOf(last).id,A.gearOf(last,'foot').id],[b,f])});
+t('the shoes changed on one ride: the bike stays, and the other way round; undone, both are as they were',()=>{
+  fresh('2025-01-01');const b=bike(), f=A.gearAdd({kind:'bikeshoes',name:'Літні'}), w=A.gearAdd({kind:'bikeshoes',name:'Зимові'});A.gearDefaultSet('bike',b);A.gearDefaultSet('bike',f);
+  const a=ride(by('bike','2025-01-02')[0]);go('2026-05-01');const k=['e:'+a.ext], see=()=>[A.gearOf(a),A.gearOf(a,'foot')].map(x=>x&&x.id);
+  is(see(),[b,f]);const u=A.gearAssign(k,w);is(see(),[b,w]);A.gearAssign(k,'');is(see(),[null,w]);A.gearAssignBack(u);is(see(),[null,f]);A.gearAssign(k,'','foot');is(see(),[null,null]);A.gearAssign(k,null);is(see(),[b,null])});
+t('retired winter shoes end their own default and leave the bike\'s; insoles in them count with them',()=>{
+  fresh('2025-01-01');const b=bike(), f=A.gearAdd({kind:'bikeshoes',name:'Зимові'}), i=A.gearAddPart(f,{kind:'insole',from:''});A.gearDefaultSet('bike',b);A.gearDefaultSet('bike',f);
+  ride(by('bike','2025-01-02','2025-03-01'));go('2025-03-01','00:00');const R=by('bike','2025-01-02','2025-03-01');near(A.gearUsed(i).km,km(R));A.gearRetire(f);is([A.gearDefault('bike').id,A.gearDefault('bike','foot')],[b,null]);
+  ride(by('bike','2025-03-01'));go('2026-05-01');is([A.gearUsed(f).n,A.gearUsed(b).n],[R.length,by('bike','2025-01-02').length])});
+t('a file names the shoes: they are the footwear, and the bike of the ride stays the default one',()=>{
+  fresh('2025-01-01');const b=bike(), f=A.gearAdd({kind:'bikeshoes',name:'Літні'});A.gearDefaultSet('bike',b);const a=ride(Object.assign({},by('bike','2025-01-02')[0],{gearN:'My shoes'}));go('2026-05-01');
+  is(A.gearOf(a),null);A.gearMatch('My shoes',f);is([A.gearOf(a).id,A.gearOf(a,'foot').id],[b,f])});
+t('the ready set of a new bike: only what was left ticked, with what the bike did before the app, and no number to check at',()=>{
+  fresh('2025-01-01');const b=bike({base:{km:1200}});const l=A.gearAddSet(b,['chain','tyre','chain','wing'],true);is(l.length,2);is(l.map(x=>A.gearUsed(x).km),[1200,1200]);
+  is([A.gearParts(b).now.map(x=>x.kind),l.flatMap(x=>A.gearCare(x)).length],[['chain','tyre'],0]);is(A.gearUsed(A.gearAddSet(b,['drive'],false)[0]).km,0);is(A.gearAddSet(b,[]),[])});
+t('a service leaves with all it brought: no id of its workouts stays in the gear, and what each thing loses is said before',()=>{
+  fresh();const b=bike(), f=A.gearAdd({kind:'bikeshoes',name:'Літні'}), R=by('bike').slice(0,10), out=R.slice(0,4);A.gearAssign(keys(R),b);A.gearAssign(keys(R),f);
+  const acts=A.ST.activities.filter(a=>out.some(x=>x.ext===a.ext)), L=A.gearLoses(acts);is(L.map(x=>[x.id,x.n]),[[b,4],[f,4]]);near(L[0].km,km(out));
+  A.ST.activities=A.ST.activities.filter(a=>acts.indexOf(a)<0);is(A.gearForget(out.map(a=>a.ext)),8);const s=JSON.stringify(A.ST.gear);ok(!out.some(a=>s.includes('e:'+a.ext+'"')),'an id is still there');is(A.gearUsed(b).n,6)});
 t('the default bike deleted: the next ride has no bike and nobody\'s name on it',()=>{
   fresh('2025-01-01');const b=bike();A.gearDefaultSet('bike',b);A.gearOff(b);const a=ride(by('bike','2025-01-02')[0]);go('2026-05-01');is([A.gearRide(a).g,A.gearRide(a).how],['',''])});
 t('deleted on one phone stays deleted after the merge',()=>{
