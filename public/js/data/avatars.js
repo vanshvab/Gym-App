@@ -67,7 +67,7 @@ function avaKeep(src){
    з входу через еппл та гугл»). Our own copy, kept like a chosen one: avaPush checks it here and on
    the server before friends see it. profile.avaIn is its fingerprint: a photo taken off never comes back by itself, on any
    phone. Nobody chose this one, so a refusal or an error is silent. */
-const avaNever=function(){return!ST.profile.avatar&&!ST.profile.avaIn&&!avaMine().length&&!Object.keys(goneAll()).some(function(k){return k.indexOf('ava:')===0})};
+const avaNever=function(){return!ST.profile.avatar&&!ST.profile.avaIn&&!syncStamps()['profile.avatar']&&!avaMine().length&&!Object.keys(goneAll()).some(function(k){return k.indexOf('ava:')===0})};
 async function avaArrive(named){
   const who=CL().owner; let got=false;
   if(avaNever())try{

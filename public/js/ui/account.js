@@ -105,9 +105,9 @@ async function authLanding(){
 let LANDING=false;      // signed in a moment ago: the account's answers and its copy are on their way
 /* What the sign-in put into an empty profile, said once, with the way to change it. */
 function profileCame(named,photo){
-  const g=CL().via==='google', k=named&&photo?'cameBoth':photo?'camePhoto':g?'cameName':CL().via==='apple'?'cameApple':'';
+  const tx=named&&photo?t('profile.cameBoth'):photo?t('profile.camePhoto'):CL().via==='google'?t('profile.cameName'):CL().via==='apple'?t('profile.cameApple'):'';
   if(typeof renderBg==='function')renderBg();
-  if(k)toast(t('profile.'+k),{kind:'ok',action:{label:t('profile.cameChange'),fn:function(){idSheet()}}});
+  if(tx)toast(tx,{kind:'ok',action:{label:t('profile.cameChange'),fn:function(){idSheet()}}});
 }
 function authLanded(r){
   /* Ivan, 20 Dec 2026: an account's data never goes into another account. This phone

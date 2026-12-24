@@ -263,10 +263,10 @@ async function oauthUser(env, provider, who, deps) {
   return nameFill(env, u, who.name);
 }
 /* A name from Google or Apple fills an empty one and never overwrites a chosen one: the person's own name is theirs, not
-   the provider's. On every sign-in, a known link's too: Google's was dropped for everyone linked before they had a name. */
+   the provider's. '' is a name taken off on purpose (POST me) and stays. On every sign-in, a known link's too: Google's was dropped for everyone linked before they had a name. */
 async function nameFill(env, u, name) {
-  if (!name || u.name) return u;
-  await env.DB.prepare("UPDATE users SET name = ?1 WHERE id = ?2 AND COALESCE(name, '') = ''").bind(name, u.id).run();
+  if (!name || u.name != null) return u;
+  await env.DB.prepare("UPDATE users SET name = ?1 WHERE id = ?2 AND name IS NULL").bind(name, u.id).run();
   return Object.assign({}, u, { name });
 }
 

@@ -1813,7 +1813,8 @@ const ROUTES = checkRoutes([
   { method: ['GET', 'POST'], path: 'consents', auth: 'user', handler: async ({ env, p, method, body, me }) => { await stateTables(env); return consentRoute(env, me, p, method, body); } },
 
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
-    const name = str(body.name, 40) || null;
+    /* A name taken off is '', an answer no sign-in fills again (worker/oauth.js nameFill); one never given stays NULL. */
+    const name = str(body.name, 40) || (me.name == null ? null : '');
     let handle = str(body.handle, 60).toLowerCase();
     /* Others read both: nothing clearly sexual (worker/moderation.js). */
     if (sexualText(name) || sexualText(handle && handle.replace(/_/g, ' '))) return fail('text.sexual');

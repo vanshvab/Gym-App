@@ -111,6 +111,8 @@ const signedIn=()=>!!(CL().token&&CL().user);
    first (rev 0, no hash): on a second device that is what fills it. */
 function authKeep(r){
   if(!CL().user||!r.user||String(CL().user.id)!==String(r.user.id))seenWipe();   // another account: nothing of the one before
+  /* The same person again on a phone that held their copy: what they changed since is still theirs (data/sync.js syncFirst). */
+  CL().mine=(CL().rev||CL().mine)&&r.user&&CL().owner===String(r.user.id)?1:0;
   CL().token=r.token;CL().user=r.user;CL().rev=0;CL().hash=null;
   /* The account's own address and name. The address typed on this phone may be another account's: Settings showed it under
      an account Apple had opened with a hidden address (24 Dec). */

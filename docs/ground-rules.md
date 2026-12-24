@@ -89,6 +89,14 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    logs; find out whose data and how much; tell the partners whose data it touches and the data protection authority; tell the
    people affected if the risk is high. Never decide alone that it is too small: tell Ivan at once.
 10. New terms, privacy text or consents reach people only after Ivan's yes. Questions for a lawyer: `docs/legal-questions.md`.
+11. **Signing in only fills what is empty** (Ivan, 24 Dec: «Якщо вже дані заповнені, і людина входить іншим методом, вони не мають
+    змінюватись, лише доповнюватись»). The code from the letter, Apple and Google, in any order and as often as one likes: a filled
+    field stays, an empty one is filled. Name, photo, email, language, units, targets, programmes, records: everything.
+    - A field the person cleared on purpose is decided. Nothing fills it by itself.
+    - On a new phone nothing is filled in, and an empty profile is not shown as the person's, until the account's data has come.
+    - A second way in with the same confirmed email opens the same account. With another email no second account is made without
+      asking, and a way in is linked only after the person has proved the existing account is theirs.
+    - `syncFillIn` (`data/sync.js`), `nameFill` (`worker/oauth.js`); held by `test/signin-fills-only.test.js`, all six orders.
 
 ## 6. Stores, partners, accounts
 

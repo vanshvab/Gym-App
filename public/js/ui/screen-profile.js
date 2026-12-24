@@ -467,7 +467,7 @@ function viewSetId(keep){
   setTimeout(idWire,0);
   const acc=signedIn()?CL():null, come=idComing();
   return uiScreen({title:t('profile.id'),body:'<div class="setpage">'+
-    '<div class="st-hero"><div class="avaedit">'+avaHtml('meava',ini)+(nm?'<b>'+esc(nm)+'</b>':come==='now'?uiWaitIn(t('profile.coming')):'<button class="avalink" onclick="idNameAsk()">'+esc(t('profile.askName'))+'</button>')+(acc&&acc.email?'<small>'+esc(acc.email)+'</small>':'')+
+    '<div class="st-hero"><div class="avaedit">'+avaHtml('meava',ini)+(nm?'<b>'+esc(nm)+'</b>':come==='now'?uiWaitIn(t('profile.coming')):uiBtn(t('profile.askName'),'idNameAsk()','sm'))+(acc&&acc.email?'<small>'+esc(acc.email)+'</small>':'')+
       '<button class="avalink" onclick="avaTap()">'+icon('camera',18)+esc(t(ST.profile.avatar?'set.photoChange':'set.photoAdd'))+'</button></div></div>'+
     /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
