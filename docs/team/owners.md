@@ -106,6 +106,7 @@ design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
 sport       public/js/ui/screen-cal.js
+sport       public/js/ui/screen-gear.js
 sport       public/js/ui/cal-views.js
 sport       public/js/ui/screen-form.js
 sport       public/js/ui/screen-zones.js
@@ -156,6 +157,7 @@ training    public/js/domain/stations.js
 training    public/js/domain/gyms.js
 training    public/js/domain/gym-spot.js
 training    public/js/core/gym-place.js
+sport       public/js/core/gear-keep.js
 training    public/js/ui/screen-gyms.js
 training    public/js/domain/draft.js
 training    public/js/domain/deload*.js
@@ -329,6 +331,7 @@ site        public/404.html
 site        public/robots.txt
 site        public/sitemap.xml
 site        public/uk/**
+site        public/en/**
 site        public/site/**
 site        public/img/about/**
 site        scripts/site-*.js
