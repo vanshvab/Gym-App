@@ -61,7 +61,7 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
     const {p,c,bad}=await open(w,h,lang),n=await p.locator('.scene').count();if(n!==14)throw new Error(n+' scenes');
     for(let i=0;i<n;i++){await p.evaluate(i=>document.querySelectorAll('.scene')[i].scrollIntoView(),i);await p.waitForTimeout(60);
       const o=await p.evaluate(i=>{const s=document.querySelectorAll('.scene')[i],r=s.getBoundingClientRect(),W=document.documentElement.clientWidth,room=innerHeight-document.querySelector('.nav').offsetHeight,pad=parseFloat(getComputedStyle(s).paddingBottom);
-        const out=[...s.querySelectorAll('h2,h3,p,button,label,.fig,svg')].filter(e=>e.checkVisibility()&&!e.closest('.sl,.sfig,.gth,details>p,.pack')).filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>W+1||b.left<-1||b.bottom>r.bottom-pad*.3)});
+        const out=[...s.querySelectorAll('h2,h3,p,button,label,.seg,.fig,svg')].filter(e=>e.checkVisibility()&&!e.closest('.sl,.sr,.sfig,.gth,details>p,.pack')).filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>W+1||b.left<-1||b.bottom>r.bottom-pad*.3)});
         return{n:s.dataset.n,k:r.height/room,over:document.documentElement.scrollWidth-W,out:out.slice(0,3).map(e=>e.id||e.className||e.tagName)}},i);
       if(o.over>0)bad.push(o.n+': '+o.over+' px sideways');if(w<700?o.k>1.5:Math.abs(o.k-1)>.01)bad.push(o.n+': '+o.k.toFixed(2)+' screens');if(o.out.length)bad.push(o.n+': outside '+o.out.join(','))}
     await c.close();none(bad)});
@@ -79,19 +79,19 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
       const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],tap=async e=>{if(e&&!e.disabled){e.click();await 0}};let used=0;
       const slide=async r=>{const a=+r.min,b=+r.max,s=Math.max(+r.step||1,(b-a)/150);for(let v=a;v<=b+.001;v+=s){r.value=v;r.dispatchEvent(new Event('input'));await 0;used++}};
       for(const s of $$('section')){s.scrollIntoView();await wait(120);
-        for(const g of [...s.querySelectorAll('.seg')]){const n=g.children.length;for(let i=0;i<n;i++){await tap(g.children[i]);used++;for(const r of [...s.querySelectorAll('input[type=range]')])if(r.checkVisibility())await slide(r);
+        for(const g of [...s.querySelectorAll('.seg')]){const n=g.querySelectorAll('button').length;for(let i=0;i<n;i++){await tap(g.querySelectorAll('button')[i]);used++;for(const r of [...s.querySelectorAll('input[type=range]')])if(r.checkVisibility())await slide(r);
           for(const b of [...s.querySelectorAll('.gopt button')])await tap(b)}}
         for(const r of [...s.querySelectorAll('input[type=range]')])await slide(r)}
       for(const b of $$('#zl button')){await tap(b);await slide($('#zr'))}
       for(let ex=0;ex<4;ex++){await tap($('[data-a=s]'));const o=$(`.gop[data-i="${ex}"]`);if(o)await tap(o);else await tap($('.gcl'));used++;
         for(const n of [0,1,2])if($('[data-k=c'+n+']').getAttribute('aria-pressed')==='false')await tap($('[data-k=c'+n+']'));
-        for(const k of ['r2','-r','+r','-w','+w'])await tap($(`[data-k="${k}"]`));for(let q=0;q<5;q++)await tap($('#gq').children[q]);await tap($('[data-k="-r"]'));for(let i=0;i<9;i++)await tap($('[data-k="-r"]'));
+        for(const k of ['r2','-r','+r','-w','+w'])await tap($(`[data-k="${k}"]`));for(let q=0;q<5;q++)await tap($$('#gq button')[q]);await tap($('[data-k="-r"]'));for(let i=0;i<9;i++)await tap($('[data-k="-r"]'));
         await tap($('#gadd'));await tap($('[data-k=n3]'));await tap($('[data-k=n0]'));for(const n of [0,1,2])await tap($('[data-k=n'+n+']'));await tap($('[data-k=n0]'));await tap($('[data-k=w0]'));await tap($('[data-k=del]'));
-        await tap($('[data-a=h]'));for(let h=0;h<3;h++)await tap($('#huseg').children[h]);await tap($('#hub'));await tap($('.gcl'))}
+        await tap($('[data-a=h]'));for(let h=0;h<3;h++)await tap($$('#huseg button')[h]);await tap($('#hub'));await tap($('.gcl'))}
       /* a fresh card: nothing done, one short, one with no reserve, warm-up only */
-      await tap($('[data-a=s]'));await tap($('.gop[data-i="0"]'));for(const k of ['c0','c1','c1','r0','-r'])await tap($(`[data-k="${k}"]`));await tap($('[data-k="+r"]'));await tap($('#gq').children[1]);await tap($('[data-k=q0]'));for(const k of ['n0','n1','n2'])await tap($(`[data-k=${k}]`));
+      await tap($('[data-a=s]'));await tap($('.gop[data-i="0"]'));for(const k of ['c0','c1','c1','r0','-r'])await tap($(`[data-k="${k}"]`));await tap($('[data-k="+r"]'));await tap($$('#gq button')[1]);await tap($('[data-k=q0]'));for(const k of ['n0','n1','n2'])await tap($(`[data-k=${k}]`));
       await tap($('[data-a=n]'));$('#gnt').value='7';$('#gnt').dispatchEvent(new Event('input'));await tap($('#gns'));for(let i=0;i<4;i++){await tap($('[data-a=r]'));await tap($('#rm'));await tap($('#rpl'))}
-      $('#food').scrollIntoView();for(let i=0;i<4;i++){await tap($('#ftabs').children[i]);await wait(900)}for(const b of $$('.again'))await tap(b);await wait(3600);
+      $('#food').scrollIntoView();for(let i=0;i<4;i++){await tap($$('#ftabs button')[i]);await wait(900)}for(const b of $$('.again'))await tap(b);await wait(3600);
       for(const b of $$('.step button,#thumbs button,#ing button'))await tap(b);for(let i=0;i<6;i++)for(const b of $$('#ing li button:first-child'))await tap(b);await tap($('#ing li button:last-child'));
       await tap($('#save'));await wait(1300);await tap($('#save'));for(let i=0;i<4;i++)for(const b of $$('.add,#radd'))await tap(b);await wait(1600);await tap($('#dz'));
       $$('details').forEach(d=>d.open=true);for(const b of $$('#gseg button')){await tap(b);await tap($('#gopt button:last-child'))}await wait(300);
@@ -137,6 +137,21 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
     await go('uk');await p.waitForURL('**/uk/#food');await c.close();
   });
 
+  /* Ivan, 24 Dec, of the switch on the live page: «Ширше зроби і слайдером» */
+  await t('a switch that does not fit slides under the finger, its pill is pulled along it, and neither moves the page sideways',async()=>{
+    for(const l of LANGS){const {p,c}=await open(390,844,l),cdp=await c.newCDPSession(p);
+      const swipe=async(x,y,dx,dy)=>{const T=(type,a,b)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:a,y:b}]});await T('touchStart',x,y);for(let i=1;i<=20;i++){await T('touchMove',x+dx*i/20,y+dy*i/20);await p.waitForTimeout(16)}await T('touchEnd');await p.waitForTimeout(700)};
+      const st=()=>p.evaluate(()=>{const e=document.querySelector('#sport'),B=[...e.querySelectorAll('button')],o=e.querySelector('.on').getBoundingClientRect(),s=e.querySelector('.sp').getBoundingClientRect();return{i:B.findIndex(b=>b.classList.contains('on')),x:e.scrollLeft,y:scrollY,px:scrollX,off:Math.abs(s.left-o.left)+Math.abs(s.width-o.width),seen:o.left>=0&&o.right<=innerWidth,say:document.querySelector('#say').textContent,r:B.map(b=>{const q=b.getBoundingClientRect();return[q.left+q.width/2,q.top+q.height/2]})}});
+      const say=await p.evaluate(()=>TX.sport.map(x=>{const d=document.createElement('p');d.innerHTML=x[1];return d.textContent}));
+      await p.evaluate(()=>document.querySelector('#sport button').click());await p.waitForTimeout(500);let a=await st();
+      await swipe(...a.r[2],-140,0);let b=await st();if(!(b.x>60)||b.i!==0||b.y!==a.y||b.px)throw new Error(l+': a swipe beside the pill '+JSON.stringify(b));
+      await swipe(...b.r[2],0,-160);b=await st();if(!(b.y>a.y+60)||b.i!==0)throw new Error(l+': a vertical swipe over the switch '+JSON.stringify(b));
+      await p.evaluate(()=>{scrollTo(0,0);document.querySelector('#sport').scrollLeft=0});await p.waitForTimeout(100);a=await st();
+      await swipe(...a.r[0],a.r[2][0]-a.r[0][0],0);b=await st();if(b.i!==2||b.say!==say[2]||b.off>2||!b.seen||b.y||b.px)throw new Error(l+': the pill pulled to the third tab '+JSON.stringify(b));
+      await c.close()}
+    none((await Promise.all(LANGS.flatMap(l=>[[320,568],[390,844],[430,932],[820,1180],[1024,768],[1440,900]].map(async([w,h])=>{const {p,c}=await open(w,h,l);const r=await p.evaluate(()=>[...document.querySelectorAll('.seg')].filter(e=>e.clientWidth).map(e=>{const B=[...e.querySelectorAll('button')],W=e.getBoundingClientRect(),q=B.map(b=>b.getBoundingClientRect()),slides=e.scrollWidth-e.clientWidth>2;
+      const cut=q.find(b=>b.right>W.right+1),f=cut&&(W.right-cut.left)/cut.width;return[e.id,q.some(b=>b.height<48||b.width<48)?'a tab under 48':'',slides&&innerWidth>=700?'slides on a computer':'',slides&&(Math.abs(W.left)>1||Math.abs(W.right-innerWidth)>1)?'does not reach the edges':'',slides&&!(f>.2&&f<.8)?'the next tab is not cut in sight: '+f:''].filter(Boolean)}).filter(x=>x.length>1).map(x=>x.join(' ')));await c.close();return r.map(x=>l+' '+w+' '+x)})))).flat());
+  });
   await t('the exercise card says what the app itself would say next time, for every weight, repetition and reserve it lets you enter',()=>{
     const vm=require('vm'),src=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js'].map(f=>rd('js/'+f)).join('\n;\n');
     const ctx={console,Intl,navigator:{languages:['en-US']},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},sheet(){},$:()=>null,tr:x=>x,esc:String,closeSheet(){},render(){},signedIn:()=>false,toast(){}};vm.createContext(ctx);

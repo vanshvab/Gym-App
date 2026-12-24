@@ -8,7 +8,29 @@ const N=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,TX.th),D1=n=>n.toFix
 /* a number counts to its new value; the last call wins */
 function num(el,to,f=N){const from=el._v||0;el._v=to;cancelAnimationFrame(el._r);if(RM||from===to){el.textContent=f(to);return}const t0=performance.now();const go=t=>{const k=Math.min(1,Math.max(0,(t-t0)/650)),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(go)};el.textContent=f(from);el._r=requestAnimationFrame(go);clearTimeout(el._t);el._t=setTimeout(()=>{if(el._v===to)el.textContent=f(to)},900)}
 const seen=(el,on,off,th=.35)=>new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?on():off&&off()),{threshold:th}).observe(el);
-function seg(el,list,pick,i0=0){el.innerHTML=list.map((t,i)=>`<button type="button" aria-pressed="${i===i0}" class="${i===i0?'on':''}">${t}</button>`).join('');const b=[...el.children];const set=i=>b.forEach((x,j)=>{x.classList.toggle('on',i===j);x.setAttribute('aria-pressed',i===j)});b.forEach((x,i)=>x.onclick=()=>{set(i);pick(i,true)});return set}
+/* One switch for the whole page. The choice is a pill that slides between the tabs and can be pulled along them; where the tabs do not
+   fit they become a strip that slides from one edge of the screen to the other, with the next name cut so that it is plain there is more.
+   A finger on the pill pulls the pill, anywhere else it slides the strip. late: the choice is read when the finger lets go. */
+function seg(el,list,pick,i0=0,late){el.innerHTML='<div class="sr">'+list.map((t,i)=>`<button type="button" aria-pressed="${i===i0}" class="${i===i0?'on':''}">${t}</button>`).join('')+'<i class="sp"></i></div>';
+const row=el.firstChild,b=[...row.querySelectorAll('button')],pill=row.lastChild,room=()=>el.scrollWidth-el.clientWidth>2;let cur=i0,drag=null,eaten=false,raf=0;
+const put=(x,w)=>{pill.style.width=w+'px';pill.style.transform=`translateX(${x}px)`;pill.style.opacity=1};
+const show=still=>{if(cur<0||!b[cur].offsetWidth)return;if(still||!pill.style.width){pill.classList.add('still');put(b[cur].offsetLeft,b[cur].offsetWidth);pill.getBoundingClientRect();pill.classList.remove('still')}else put(b[cur].offsetLeft,b[cur].offsetWidth)};
+const view=still=>{if(cur<0||!room())return;const t=b[cur].getBoundingClientRect(),v=el.getBoundingClientRect();el.scrollTo({left:el.scrollLeft+t.left-v.left-(v.width-t.width)/2,behavior:still||RM?'auto':'smooth'})};
+const mark=i=>{cur=i;b.forEach((x,j)=>{x.classList.toggle('on',i===j);x.setAttribute('aria-pressed',i===j)})};
+const set=i=>{if(drag)return;const same=i===cur;mark(i);show();if(!same)view()};
+/* the space inside a tab: as asked by the page where all of them fit, else the one that leaves the last name in sight cut in the middle */
+const fit=()=>{el.style.removeProperty('--sg');if(!el.clientWidth||!room())return;const base=parseFloat(getComputedStyle(b[0]).paddingLeft),ink=b.map(x=>x.offsetWidth-2*base),x0=row.offsetLeft+3;if(innerWidth>=700)for(let p=base;p>=10;p--){el.style.setProperty('--sg',p+'px');if(!room())return}let best=base,far=1;
+for(let p=base;p<=base+12;p++){let x=x0;for(const w of ink){const t=w+2*p;if(x+t>el.clientWidth){const d=Math.abs((el.clientWidth-x)/t-.5);if(d<far-.02){far=d;best=p}break}x+=t+2}}el.style.setProperty('--sg',best+'px')};
+let was=0;new ResizeObserver(()=>{if(drag||el.clientWidth===was)return;was=el.clientWidth;fit();show(true);view(true)}).observe(el);document.fonts.ready.then(()=>{fit();show(true)});
+const choose=i=>{set(i);pick(i,true)};b.forEach((x,i)=>x.onclick=e=>{const skip=eaten&&e.detail;eaten=false;if(!skip)choose(i)});
+row.addEventListener('pointerdown',e=>{eaten=false;const t=e.target.closest('button');if(e.button||!e.isPrimary||cur<0||t!==b[cur])return;
+const from=cur,x0=e.clientX,grab=x0-t.getBoundingClientRect().left;let px=x0,on=false;t.setPointerCapture(e.pointerId);
+const at=()=>{const r=row.getBoundingClientRect(),w=b[cur].offsetWidth,x=Math.max(3,Math.min(row.offsetWidth-3-w,px-r.left-grab)),c=x+w/2;let j=b.findIndex(q=>c<q.offsetLeft+q.offsetWidth+1);if(j<0)j=b.length-1;if(j!==cur){mark(j);if(!late)pick(j,true)}put(Math.max(3,Math.min(row.offsetWidth-3-b[cur].offsetWidth,x)),b[cur].offsetWidth)};
+const edge=()=>{if(!on)return;const v=el.getBoundingClientRect(),d=px<v.left+56?px-v.left-56:px>v.right-56?px-v.right+56:0;if(d&&room()){el.scrollLeft+=Math.max(-9,Math.min(9,d/5));at()}raf=requestAnimationFrame(edge)};
+const move=v=>{if(v.pointerId!==e.pointerId)return;px=v.clientX;if(!on){if(Math.abs(px-x0)<5)return;on=true;drag=true;el.classList.add('pull');raf=requestAnimationFrame(edge)}at()};
+const end=v=>{if(v.pointerId!==e.pointerId)return;t.removeEventListener('pointermove',move);['pointerup','pointercancel'].forEach(n=>t.removeEventListener(n,end));if(!on)return;on=false;drag=null;cancelAnimationFrame(raf);eaten=true;el.classList.remove('pull');show();view();if(late&&cur!==from)pick(cur,true)};
+t.addEventListener('pointermove',move);['pointerup','pointercancel'].forEach(n=>t.addEventListener(n,end))});
+show(true);return set}
 /* ---- figures ---- */
 document.head.append(Object.assign(document.createElement('style'),{textContent:Object.keys(BOX).map(k=>`.mu.${k}{background-image:url(${PIC(k)});-webkit-mask-image:url(${PIC(k)});mask-image:url(${PIC(k)})}`).join('')}));
 function body(root){root.innerHTML=['front','back'].map(s=>`<div class="fig" data-s="${s}"><img src="${PIC(s)}" alt="" draggable="false">${Object.keys(BOX).filter(k=>k.startsWith(s)).map(k=>{const b=BOX[k];return`<i class="mu ${k}" data-m="${k.split('-')[1]}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%;--d:${(b[1]/260).toFixed(2)}s"></i>`}).join('')}</div>`).join('');const mu=[...root.querySelectorAll('.mu')];return f=>mu.forEach(m=>{const r=f(m.dataset.m);if(r[0])m.style.setProperty('--c',r[0]);m.style.opacity=r[1]})}
@@ -18,6 +40,7 @@ const SP=[['train',()=>1],['bike',m=>LEG.includes(m)],['run',m=>LEG.includes(m)]
 const paintH=body($('#hfig'));let hi=0,held=false,hT=0,hOn=false;
 function sport(i){hi=i;const s=SP[i];$('.hero').style.setProperty('--acc',s[0]?V(s[0]):'var(--ink)');document.documentElement.style.setProperty('--hero',s[0]?V(s[0]):'var(--ink)');$('#say').innerHTML=TX.sport[i][1];paintH(m=>{const r=s[1](m);return r?[V(s[0]||r),1]:[null,0]})}
 const setSport=seg($('#sport'),TX.sport.map(s=>s[0]),i=>{held=true;clearInterval(hT);sport(i)});sport(0);
+$('#sport').addEventListener('pointerdown',()=>{held=true;clearInterval(hT)});
 seen($('#hfig'),()=>{if(held||RM||hOn)return;hOn=true;hT=setInterval(()=>{const i=(hi+1)%SP.length;setSport(i);sport(i)},3600)},()=>{clearInterval(hT);hOn=false},.2);
 /* ---- growth zone: limits from domain/muscles.js (from, to, ceiling) ---- */
 const Z=[['chest',6,16,20,10],['back',10,20,25,11],['sdelt',8,24,27,5],['fdelt',2,8,10,9],['biceps',10,20,23,8],['triceps',6,16,18,7],['quads',6,14,16,8],['hams',4,12,16,3],['calves',6,16,20,4],['abs',4,12,16,5]].map(a=>({k:a[0],n:TX.m[a[0]],lo:a[1],hi:a[2],top:a[3],v:a[4]}));
@@ -44,11 +67,12 @@ const DAY0={k:1323,p:78};let day={...DAY0},dayOn=RM;
 function drawDay(){if(!dayOn)return;const l=2586-day.k;num($('#dl'),Math.abs(l));$('#dlt').textContent=l>=0?TX.left:TX.over;num($('#de'),day.k);num($('#dp'),day.p);$('#db').style.transform=`scaleX(${Math.min(1,day.k/2586)})`;$('#dpb').style.transform=`scaleX(${Math.min(1,day.p/165)})`;$('#dz').hidden=day.k===DAY0.k}
 const eat=(k,p,b)=>{day.k+=Math.round(k);day.p+=Math.round(p);drawDay();if(b){const t=b._t||(b._t=b.textContent);b.textContent=TX.added;clearTimeout(b._q);b._q=setTimeout(()=>b.textContent=t,1400)}};
 $('#dl').textContent=N(1263);$('#dlt').textContent=TX.left;$('#de').textContent=N(1323);$('#dp').textContent=78;$('#dl')._v=2586;$('#dz').onclick=()=>{day={...DAY0};drawDay()};seen($('#day'),()=>{if(!dayOn){dayOn=true;drawDay()}},null,.8);drawDay();
-const sl=$('#sl'),S=$$('.slide'),setF=seg($('#ftabs'),TX.ways,i=>go(i));let fi=0,foodSeen=false;const ran={};
-[...$('#ftabs').children].forEach((b,i)=>b.setAttribute('aria-label',TX.waysA[i]));
-const go=i=>{i=Math.max(0,Math.min(3,i));const x=S[i].offsetLeft-S[0].offsetLeft;sl.scrollTo({left:x,behavior:RM?'auto':'smooth'})};
+const sl=$('#sl'),S=$$('.slide'),setF=seg($('#ftabs'),TX.ways,i=>go(i));let fi=0,asked=-1,foodSeen=false;const ran={};
+$$('#ftabs button').forEach((b,i)=>b.setAttribute('aria-label',TX.waysA[i]));
+/* on its way to a card the row passes the others: the switch waits for the one that was asked for */
+const go=i=>{i=Math.max(0,Math.min(3,i));if(i!==fi){asked=i;clearTimeout(sl._g);sl._g=setTimeout(()=>{asked=-1;sl.dispatchEvent(new Event('scroll'))},1200)}else asked=-1;const x=S[i].offsetLeft-S[0].offsetLeft;sl.scrollTo({left:x,behavior:RM?'auto':'smooth'})};
 function atF(i){fi=i;setF(i);$('#fp').disabled=!i;$('#fn').disabled=i===3;if(foodSeen&&!ran[i]){ran[i]=1;[scan,label,mine,()=>ready(0)][i]()}}
-sl.addEventListener('scroll',()=>{cancelAnimationFrame(sl._r);sl._r=requestAnimationFrame(()=>{const end=sl.scrollLeft+sl.clientWidth>=sl.scrollWidth-4;const i=end?3:Math.round(sl.scrollLeft/(S[1].offsetLeft-S[0].offsetLeft));if(i!==fi)atF(i)})},{passive:true});
+sl.addEventListener('scroll',()=>{cancelAnimationFrame(sl._r);sl._r=requestAnimationFrame(()=>{const end=sl.scrollLeft+sl.clientWidth>=sl.scrollWidth-4;const i=end?3:Math.round(sl.scrollLeft/(S[1].offsetLeft-S[0].offsetLeft));if(asked>=0){if(i!==asked)return;asked=-1}if(i!==fi)atF(i)})},{passive:true});['pointerdown','wheel'].forEach(n=>sl.addEventListener(n,()=>asked=-1,{passive:true}));
 sl.onkeydown=e=>{if(e.target!==sl)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(fi+d)}};$('#fp').onclick=()=>go(fi-1);$('#fn').onclick=()=>go(fi+1);
 {let x=0,s='';const w='3112312113211231132112311321231131211321123113211231213112';for(let i=0;i<w.length&&x<95;i++){if(i%2===0)s+=`<rect x="${x}" width="${w[i]}" height="40"/>`;x+=+w[i]}$('#bc').innerHTML=s}
 function stepper(el,cb){let g=+el.dataset.g;el.innerHTML=`<button type="button" aria-label="${TX.less}">−</button><span></span><button type="button" aria-label="${TX.more}">+</button>`;const d=()=>{el.children[1].textContent=TX.g(g);cb(g)};el.children[0].onclick=()=>{g=Math.max(10,g-10);d()};el.children[2].onclick=()=>{g=Math.min(300,g+10);d()};d();return()=>g}
@@ -127,7 +151,7 @@ let n=0;$('#rows').innerHTML=gs2.map((s,i)=>{const l=s.warm?TX.warmL:++n,nm=s.wa
 $('#lt').textContent=advice();$('#gadd').hidden=gs2.length>=(WIDE.matches&&innerHeight<800?4:5);
 $$('#rows [data-k]').forEach(b=>{const k=b.dataset.k,i=+k.slice(1);b.onclick=()=>{const s=gs2[isNaN(i)?ged:i];
 if(k==='del'){gs2.splice(ged,1);ged=-1}else if(k[0]==='n'){s.warm=!s.warm}else if(k[0]==='c'){s.done=!s.done;rest(s.done&&gs2.some(x=>!x.done)?rL:0);ged=-1}else if(k[0]==='-'||k[0]==='+'){const d=k[0]==='+'?1:-1;if(k[1]==='w')s.w=Math.max(0,s.w+d*e.st);else s.r=Math.max(0,Math.min(30,s.r+d))}else ged=ged===i?-1:i;card(k)}});
-if(ged>=0)seg($('#gq'),['0','1','2','3','4+'],i=>{gs2[ged].q=i;card('gq')},gs2[ged].q);
+if(ged>=0)seg($('#gq'),['0','1','2','3','4+'],i=>{gs2[ged].q=i;card('gq')},gs2[ged].q,true);
 if(fk){const b=fk==='gq'?$('#gq .on'):$(`#rows [data-k="${fk}"]`)||$('#gadd');if(b)b.focus({preventScroll:true})}}
 $('#gadd').onclick=()=>{const l=gs2[gs2.length-1];gs2.push({w:l?l.w:EX[ex].w,r:8,q:2,pr:0,done:false,warm:false});ged=-1;card();};
 rest(0);acts();card();
