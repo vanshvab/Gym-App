@@ -235,7 +235,7 @@ strings('imp',{
   plansNone:    ['Nothing new to save.','Нового тут немає.'],
   plansMore:    ['And {n} more.','І ще {n}.'],
   plansLoad:    ['Load {n}','Навантаження {n}'],
-  plansOwnFtp:  ['The file is in watts and does not say for which FTP, so I count from yours: {w} W.','У файлі вати, але не сказано, для якого FTP, тож рахую від твого: {w} Вт.'],
+  plansOwnFtp:  ['The file is in watts and does not name the threshold power they were set for, so they are counted from yours: {w} W.','У файлі вати, але не сказано, від якої порогової потужності, тож рахую від твоєї: {w} Вт.'],
   plansSame:    ['Saved before or picked twice: {n}. Kept once.','Уже збережені або вибрані двічі: {n}. Лишаю по одному.'],
   plansBad:     ['{file}: {why}','{file}: {why}'],
   plansBadMore: ['Files not taken besides these: {n}.','Ще файлів, яких не беру: {n}.'],

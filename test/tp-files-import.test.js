@@ -37,6 +37,8 @@ const plans=['long.zwo','criterium.erg','criterium.mrc','base.mrc','sst.fit','ra
     is(await a.value("stwList().length"),5,lang+': five of them');
     is(await a.value("(function(){go('calAdd',{date:today()});calAddSport('bike');render();const x=document.querySelector('.cal-tpls')&&document.querySelector('main').innerText;back();return!!x&&x.includes('60km SST + VO2')})()"),true,lang+': the calendar offers them when a workout is planned');
     is(await a.value("(function(){const w=stwList().find(x=>x.name==='Sample'),r=wofZwo(w);return[/<IntervalsT Repeat=\"3\"/.test(r.text),wrdKey(wrdZwo(r.text).w)===wrdKey(w)]})()"),[true,true],lang+': and it goes out again as a .ZWO, the same workout');
+    /* ground rules 2.1: a new way to start a workout heeds a marked injury */
+    is(await a.value("(function(){injuriesEdit().push({area:'knee',how:'tweak',since:today(),off:[]});go('calAdd',{date:today()});calAddSport('bike');calPutStw(stwList().find(x=>x.name==='Sample').id);const c=calList().find(x=>x.name==='Sample');go('calItem',{id:c.id});render();const said=document.querySelector('main').innerText.includes(t('avoid.sport',{area:tr(sportMarked('bike'))}));calOff(c.id);injuriesEdit().pop();save();NAV.length=0;render();return[said,sportMarked('bike')]})()"),[true,''],lang+': a planned ride from a file says that the knee is marked');
     await pick(plans);
     is(await a.value("IMP.plan.files[0].n"),{plans:0,same:6,bad:0},lang+': the same files again add nothing');
     await p.evaluate(()=>{importCancel();undoImport(importsLive()[0].id);save()});
