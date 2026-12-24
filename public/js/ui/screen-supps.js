@@ -6,9 +6,9 @@
 function suppCard(){
   const mine=suppMine();
   if(!mine.length)
-    return'<div class="sectitle">'+esc(tr('Добавки'))+'</div><button class="card spempty" onclick="suppPick()">'+
-      '<span class="metic">'+icon('pill',20)+'</span><span class="grow"><b class="sm">'+esc(tr('Креатин, вітамін D, магній…'))+'</b>'+
-      '<span class="tiny dim">'+esc(tr('Обери, що приймаєш — підкажу ідеальний час і нагадаю'))+'</span></span><i>›</i></button>';
+    return'<div class="sectitle">'+esc(t('supp.title'))+'</div><button class="card spempty" onclick="suppPick()">'+
+      '<span class="metic">'+icon('pill',20)+'</span><span class="grow"><b class="sm">'+esc(t('supp.card.emptyT'))+'</b>'+
+      '<span class="tiny dim">'+esc(t('supp.card.emptyP'))+'</span></span><i>›</i></button>';
   /* The screen's open day (screen-food.js): yesterday's ticks go on
      yesterday. A day ahead shows its plan, with nothing to tick yet. */
   const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), isNow=d===today();
@@ -18,8 +18,8 @@ function suppCard(){
      skipped. Today and a day ahead show the count as it stands. */
   const marked=list.some(x=>suppTaken(x.id,d)!=null);
   const tally=!list.length?'':(d<today()&&!marked?esc(t('food.suppUnmarked')):done+' / '+list.length);
-  let h='<div class="sectitle">'+esc(tr('Добавки'))+(tally?' <span class="sxready">'+tally+'</span>':'')+'</div><div class="card spcard">';
-  if(!list.length)h+='<p class="tiny dim" style="margin:0">'+esc(isNow?tr('Сьогодні нічого — лише дні тренувань.'):t('food.suppNoneDay'))+'</p>';
+  let h='<div class="sectitle">'+esc(t('supp.title'))+(tally?' <span class="sxready">'+tally+'</span>':'')+'</div><div class="card spcard">';
+  if(!list.length)h+='<p class="tiny dim" style="margin:0">'+esc(isNow?t('supp.card.noneToday'):t('food.suppNoneDay'))+'</p>';
   list.forEach(function(x){
     const def=suppDef(x.id), tk=suppTaken(x.id,d), late=isNow&&tk==null&&hm(x.time)!=null&&now>hm(x.time)+60, off=ahead?' disabled':'';
     h+='<div class="sprow'+(tk===true?' on':'')+'">'+
@@ -49,8 +49,8 @@ function suppCard(){
     esc(fast.protein?t('supp.fast.p',{g:fast.protein}):t('supp.fast.p0'))+'</span></div>';
   const notes=suppNotes().filter(n=>n.k==='warn');
   if(notes.length)h+='<button class="spwarn" onclick="suppPick()">'+icon('warn',14)+'<span>'+esc(tr(notes[0].t))+(notes.length>1?' · +'+(notes.length-1):'')+'</span></button>';
-  h+='<div class="spfoot"><button class="btn sm grow" onclick="suppPatterns()">'+icon('trendUp',16)+esc(tr('Закономірності'))+'</button>'+
-    '<button class="btn sm grow" onclick="suppPick()">'+icon('settings',16)+esc(tr('Налаштувати'))+'</button></div>';
+  h+='<div class="spfoot"><button class="btn sm grow" onclick="suppPatterns()">'+icon('trendUp',16)+esc(t('supp.card.patterns'))+'</button>'+
+    '<button class="btn sm grow" onclick="suppPick()">'+icon('settings',16)+esc(t('supp.card.setup'))+'</button></div>';
   return h+'</div>';
 }
 /* Under the name: the dose, how many of today's doses are in, and for an
@@ -74,7 +74,7 @@ function suppTick(id,v){
 /* ---------- choosing ---------- */
 function suppPick(){
   const s=suppState(), mine=suppMine();
-  let h='<h3>'+esc(tr('Добавки'))+'</h3><p class="muted sm" style="margin:0 0 6px">'+esc(tr('Лише те, що має докази. Обери своє — решти на екрані не буде.'))+'</p>';
+  let h='<h3>'+esc(t('supp.title'))+'</h3><p class="muted sm" style="margin:0 0 6px">'+esc(t('supp.pick.lead'))+'</p>';
   const notes=suppNotes();
   if(notes.length)h+='<div class="spnotes">'+notes.map(n=>'<div class="spnote '+n.k+'"><b>'+esc(tr(n.t))+'</b><span>'+esc(tr(n.p))+'</span></div>').join('')+'</div>';
   SUPP_G.forEach(function(g){
@@ -82,41 +82,41 @@ function suppPick(){
     SUPPS.filter(x=>x.g===g[0]).forEach(function(x){
       const on=suppHas(x.id);
       h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(tr(suppTx(x.dose)))+' · '+esc(tr(SUPP_ON[x.on]))+'</span></button>'+
-        '<button class="sptog" aria-pressed="'+on+'" aria-label="'+esc(tr(on?'Прибрати':'Додати'))+'" onclick="suppToggle(\''+x.id+'\')">'+icon(on?'check':'plus',18)+'</button></div>';
+        '<button class="sptog" aria-pressed="'+on+'" aria-label="'+esc(t(on?'supp.pick.remove':'supp.pick.add'))+'" onclick="suppToggle(\''+x.id+'\')">'+icon(on?'check':'plus',18)+'</button></div>';
     });
     h+='</div>';
   });
   /* The person's own: anything else, a prescription, a peptide. */
-  h+='<div class="setsec">'+esc(tr('Своє'))+'</div><div class="menu">'+
+  h+='<div class="setsec">'+esc(t('supp.pick.own'))+'</div><div class="menu">'+
     suppCustom().map(x=>'<div class="sppick"><button class="grow spinfo" onclick="suppOwn(\''+x.id+'\')"><b>'+esc(x.n)+'</b><span>'+esc([suppDoseText(x.id),suppSchedText(x.id)].filter(Boolean).join(' · '))+'</span></button>'+
-      '<button class="sptog" aria-pressed="true" aria-label="'+esc(tr('Видалити'))+'" onclick="suppDropAsk(\''+x.id+'\')">'+icon('trash',16)+'</button></div>').join('')+
+      '<button class="sptog" aria-pressed="true" aria-label="'+esc(t('supp.pick.delete'))+'" onclick="suppDropAsk(\''+x.id+'\')">'+icon('trash',16)+'</button></div>').join('')+
     '<button class="spadd" onclick="suppOwn()">'+icon('plus',16)+esc(t('supp.own.addBtn'))+'</button>'+
     /* straight to the camera: the same screen, the label read into it (Ivan, 20 Dec) */
     '<button class="spadd" onclick="suppOwnScan()">'+icon('camera',16)+esc(t('supp.scan.btn'))+'</button></div>';
   /* The hours are My day's (Settings → My day); here only a summary that
      leads there, and this list's own switch. */
   h+=dayLinkRow()+'<div class="card setcard">'+
-    switchRow('Нагадування',!!s.remind,'suppRemindS')+
-    '<p class="tiny dim" style="margin:4px 0 8px">'+esc(tr('Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'))+'</p></div>'+
+    switchRow(t('supp.pick.remind'),!!s.remind,'suppRemindS')+
+    '<p class="tiny dim" style="margin:4px 0 8px">'+esc(t('supp.pick.remindNote'))+'</p></div>'+
     suppMedNote();
   sheet(h);
 }
 function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()}
 function suppAnchor(k,v){if(hm(v)==null)return;suppState()[k]=v;suppReanchor();save();suppPick();render();suppSync()}
 function suppRemindS(v){suppState().remind=v==='1';save();suppPick();suppSync()}
-function suppDropAsk(id){const d=suppDef(id);confirmSheet(tr('Видалити')+' «'+(d?d.n:'')+'»?',tr('Позначки за минулі дні теж зникнуть із закономірностей.'),'Видалити',function(){suppDropCustom(id);save();suppPick();render();suppSync()})}
+function suppDropAsk(id){const d=suppDef(id);confirmSheet(t('supp.drop.title',{name:d?d.n:''}),t('supp.drop.body'),t('supp.pick.delete'),function(){suppDropCustom(id);save();suppPick();render();suppSync()})}
 
 /* What it is, before choosing it. */
 function suppAbout(id){
   const d=suppDef(id); if(!d)return;
   const on=suppHas(id);
   sheet('<h3>'+esc(tr(d.n))+'</h3>'+
-    '<div class="spfacts"><div><span>'+esc(tr('Доза'))+'</span><b>'+esc(tr(suppTx(d.dose)))+'</b></div><div><span>'+esc(tr('Ідеальний час'))+'</span><b class="num">'+suppIdeal(id)+'</b></div>'+
-    '<div><span>'+esc(tr('Ефект'))+'</span><b>'+esc(tr(d.effect==='acute'?'того ж дня':'за тижні'))+'</b></div></div>'+
+    '<div class="spfacts"><div><span>'+esc(t('supp.fact.dose'))+'</span><b>'+esc(tr(suppTx(d.dose)))+'</b></div><div><span>'+esc(t('supp.fact.ideal'))+'</span><b class="num">'+suppIdeal(id)+'</b></div>'+
+    '<div><span>'+esc(t('supp.fact.effect'))+'</span><b>'+esc(t(d.effect==='acute'?'supp.fact.acute':'supp.fact.chronic'))+'</b></div></div>'+
     '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr(suppTx(d.why)))+'</p>'+
     '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(suppTx(d.tip)))+'</p>'+
-    '<button class="btn block '+(on?'':'primary')+'" style="margin-top:16px" onclick="suppToggle(\''+id+'\')">'+esc(tr(on?'Прибрати':'Додати'))+'</button>'+
-    '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(tr('Назад'))+'</button>'+
+    '<button class="btn block '+(on?'':'primary')+'" style="margin-top:16px" onclick="suppToggle(\''+id+'\')">'+esc(t(on?'supp.pick.remove':'supp.pick.add'))+'</button>'+
+    '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(t('supp.about.back'))+'</button>'+
     suppMedNote());
 }
 /* Not medical advice — the same sentence wherever a dose is shown or typed. */
@@ -128,14 +128,14 @@ function suppDetail(id){
   const ideal=suppIdeal(id);
   sheet('<h3>'+esc(tr(d.n))+'</h3>'+
     (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(tr(suppTx(d.why)))+'</p>':
-      '<p class="tiny dim" style="margin:0 0 6px">'+esc(tr('Своє: доза й час — твої. Застосунок нічого не радить і цілей через це не міняє, лише показує закономірності.'))+'</p>')+
+      '<p class="tiny dim" style="margin:0 0 6px">'+esc(t('supp.detail.ownNote'))+'</p>')+
     '<div class="card setcard" style="margin-top:10px">'+
-    dtField('sp_time',{kind:'time',value:x.time,label:'Час',onpick:v=>{suppSet(id,{time:v});save();render();suppSync()}})+
-    (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+esc(tr('Ідеально'))+': <b class="num">'+ideal+'</b> — '+esc(tr(suppTx(d.tip)))+
-      (x.auto===false&&x.time!==ideal?' <button class="linkbtn" onclick="suppSet(\''+id+'\',{auto:true});save();suppDetail(\''+id+'\');render();suppSync()">'+esc(tr('Повернути'))+'</button>':'')+'</p>':'')+
-    '<label class="setrow2 setinline"><span>'+esc(tr('Доза'))+'</span><input type="text" class="sptimein" value="'+esc(suppTx(x.dose||''))+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
-    pillRow('Коли',[['all','Щодня'],['train','Дні тренувань']],x.days,'suppDaysS_'+id.replace(/[^a-z0-9_]/gi,''))+
-    '</div><button class="btn block" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
+    dtField('sp_time',{kind:'time',value:x.time,label:t('supp.detail.time'),onpick:v=>{suppSet(id,{time:v});save();render();suppSync()}})+
+    (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+t('supp.detail.idealAt',{time:'<b class="num">'+ideal+'</b>',tip:esc(tr(suppTx(d.tip)))})+
+      (x.auto===false&&x.time!==ideal?' <button class="linkbtn" onclick="suppSet(\''+id+'\',{auto:true});save();suppDetail(\''+id+'\');render();suppSync()">'+esc(t('supp.detail.restore'))+'</button>':'')+'</p>':'')+
+    '<label class="setrow2 setinline"><span>'+esc(t('supp.fact.dose'))+'</span><input type="text" class="sptimein" value="'+esc(suppTx(x.dose||''))+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
+    pillRow(t('supp.detail.when'),[['all',t('supp.detail.daily')],['train',t('supp.detail.train')]],x.days,'suppDaysS_'+id.replace(/[^a-z0-9_]/gi,''))+
+    '</div><button class="btn block" style="margin-top:14px" onclick="closeSheet()">'+esc(t('supp.detail.done'))+'</button>');
   window['suppDaysS_'+id.replace(/[^a-z0-9_]/gi,'')]=function(v){suppSet(id,{days:v});save();suppDetail(id);render();suppSync()};
 }
 /* ---------- something of the person's own ----------
@@ -164,7 +164,7 @@ function suppOwn(id){
 }
 /* Carried on from the start-up question: the same opener, so the draft is
    filled in and watched again. */
-uiFormDef('so',{title:'Своє',open:function(f,id){const k=String(id||'').split(':')[1];suppOwn(k&&k!=='new'?k:null)}});
+uiFormDef('so',{get title(){return t('supp.pick.own')},open:function(f,id){const k=String(id||'').split(':')[1];suppOwn(k&&k!=='new'?k:null)}});
 /* ---------- what it is, and what to watch for ----------
    "Look it up" beside the name. A known name (domain/supp-safety.js) is
    recognised at once, without the network or an account; with an account the
@@ -332,9 +332,9 @@ function viewSuppOwn(p){
       soField('so_left',t('supp.own.leftAny'),d&&d.stock?String(d.stock.left).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal'})+
       '<p class="tiny dim somsg">'+esc(t('supp.own.stockNote'))+'</p></div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.watch'))+'</span>'+
-      soChips('on',[['sleep',tr('Сон')],['recovery',tr('Відновлення')],['train',tr('Тренування')],['energy',tr('Енергія')]],d?d.on:'energy')+'</div>',
+      soChips('on',[['sleep',t('supp.watch.sleep')],['recovery',t('supp.watch.recovery')],['train',t('supp.watch.train')],['energy',t('supp.watch.energy')]],d?d.on:'energy')+'</div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.effect'))+'</span>'+
-      soChips('eff',[['chronic',tr('Діє тижнями')],['acute',tr('Того ж дня')]],d?d.effect:'chronic')+'</div>',
+      soChips('eff',[['chronic',t('supp.eff.chronic')],['acute',t('supp.eff.acute')]],d?d.effect:'chronic')+'</div>',
     '<label class="k-field"><span class="k-flabel">'+esc(t('supp.own.note'))+'</span><textarea id="so_note" rows="2" maxlength="200" placeholder="'+esc(t('supp.own.notePh'))+'" oninput="uiDirty(this)">'+esc(d?d.note||'':'')+'</textarea></label>',
     d?soFxHtml(d):'',
     d?suppStackNotes().filter(n=>n.names.indexOf(d.n)>=0).map(n=>'<p class="sm sored">'+icon('warn',14)+'<span>'+esc(t(n.k==='dupGlp1'?'supp.stack.dupGlp1':'supp.stack.hypoMix',{names:n.names.join(', ')}))+'</span></p>').join(''):'',
@@ -634,42 +634,41 @@ function suppOwnSave(){
 /* ---------- patterns ---------- */
 function suppPatterns(){
   const mine=suppMine();
-  let h='<h3>'+esc(tr('Закономірності'))+'</h3><p class="tiny dim" style="margin:0 0 12px">'+
-    esc(tr('Порівняння твоїх же днів із добавкою і без неї. Це кореляція, а не доказ: багато що міняється водночас. Для сну потрібні відповіді «Як день» після тренувань.'))+'</p>';
+  let h='<h3>'+esc(t('supp.card.patterns'))+'</h3><p class="tiny dim" style="margin:0 0 12px">'+
+    esc(t('supp.pat.lead'))+'</p>';
   mine.forEach(function(x){
     const def=suppDef(x.id), p=suppPattern(x.id);
     h+='<div class="sppat"><div class="sppath"><b>'+esc(tr(def.n))+'</b><span class="num">'+(p.adherence!=null?p.adherence+'%':'—')+'</span></div>'+
       '<div class="spbar"><i style="width:'+(p.adherence||0)+'%"></i></div>'+
-      '<span class="tiny dim">'+esc(tr('Прийнято'))+' '+p.yes+' · '+esc(tr('пропущено'))+' '+p.no+' '+esc(tr('за 90 днів'))+'</span>';
+      '<span class="tiny dim">'+esc(t('supp.pat.count',{yes:p.yes,no:p.no}))+'</span>';
     const ready=p.metrics.filter(m=>m.enough);
-    if(!p.marked)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr('Ще нема позначок.'))+'</p>';
+    if(!p.marked)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t('supp.pat.none'))+'</p>';
     else if(!ready.length){
       const m=p.metrics[0];
-      h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr(p.before?'Діє тижнями: порівняю 4 тижні до початку з часом відтоді, коли набереться 3 тижні позначок.':'Замало днів для порівняння'))+
-        (m&&!p.before?' ('+m.with.n+' / '+m.without.n+'; '+esc(tr('треба від'))+' '+SUPP_MIN+')':'')+'.</p>';
+      h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(p.before?t('supp.pat.weeksWait'):m?t('supp.pat.fewN',{w:m.with.n,o:m.without.n,min:SUPP_MIN}):t('supp.pat.few'))+'</p>';
     }else{
-      const f=(m,v)=>m.unit==='%'?fmtSigned(v,1)+'%':(m.unit==='кг/тиж'?fmtSigned(v,2):fmtFix(v,1));
-      h+='<div class="spgrid"><span></span><span>'+esc(tr(p.before?'Відтоді':'З ним'))+'</span><span>'+esc(tr(p.before?'До того':'Без нього'))+'</span><span></span>';
+      const f=(m,v)=>m.unit==='%'?fmtSigned(v,1)+'%':(m.unit==='кг/тиж'?fmtSigned(v,2):fmtFix(v,1)); // cyr-ok the unit value domain/supplements.js returns (compared, never shown from here)
+      h+='<div class="spgrid"><span></span><span>'+esc(t(p.before?'supp.pat.since':'supp.pat.with'))+'</span><span>'+esc(t(p.before?'supp.pat.before':'supp.pat.without'))+'</span><span></span>';
       ready.forEach(function(m){
         h+='<b>'+esc(tr(m.name))+' <i>'+esc(tr(m.unit))+'</i></b><span class="num">'+f(m,m.with.m)+'</span><span class="num">'+f(m,m.without.m)+'</span>'+
-          '<span class="num '+(m.good===true?'up':(m.good===false?'down':''))+'">'+fmtSigned(m.diff,m.unit==='кг/тиж'?2:1)+'</span>';
+          '<span class="num '+(m.good===true?'up':(m.good===false?'down':''))+'">'+fmtSigned(m.diff,m.unit==='кг/тиж'?2:1)+'</span>'; // cyr-ok the unit value domain/supplements.js returns (compared, never shown from here)
       });
       h+='</div>';
     }
-    h+='<div class="sppool" id="pool_'+x.id.replace(/[^a-z0-9_]/gi,'')+'">'+(researchOn()?uiWaitIn('Інші користувачі: завантажую…'):
-      '<span>'+esc(tr('Що помічали інші з тим самим — анонімно, за згодою.'))+' <button class="linkbtn" onclick="researchSheet()">'+esc(tr('Докладніше'))+'</button></span>')+'</div>';
+    h+='<div class="sppool" id="pool_'+x.id.replace(/[^a-z0-9_]/gi,'')+'">'+(researchOn()?uiWaitIn(t('supp.pat.poolLoading')):
+      '<span>'+esc(t('supp.pat.poolLead'))+' <button class="linkbtn" onclick="researchSheet()">'+esc(t('supp.pat.more'))+'</button></span>')+'</div>';
     h+='</div>';
   });
   sheet(h);
   if(researchOn())mine.forEach(function(x){
     researchPool(x.id).then(function(r){
       const el=$('#pool_'+x.id.replace(/[^a-z0-9_]/gi,'')); if(!el)return;
-      if(!r||!r.enough){el.innerHTML=tr('<span>'+esc(tr('Інші користувачі: поки замало людей з цією позначкою (треба від 30).'))+'</span>');return}
-      const nm={sleep:'Сон',energy:'Енергія',train:'Тренування',recovery:t('supp.cat.sore'),weight:'Вага'};
-      let g='<span>'+esc(tr('У людей, що позначали це'))+' · '+r.people+'</span><div class="spgrid"><span></span><span>'+esc(tr('З ним'))+'</span><span>'+esc(tr('Без нього'))+'</span><span>n</span>';
+      if(!r||!r.enough){el.innerHTML=tr('<span>'+esc(t('supp.pat.poolFew'))+'</span>');return}
+      const nm={sleep:t('supp.watch.sleep'),energy:t('supp.watch.energy'),train:t('supp.watch.train'),recovery:t('supp.cat.sore'),weight:t('supp.pat.m.weight')};
+      let g='<span>'+esc(t('supp.pat.poolPeople',{people:r.people}))+'</span><div class="spgrid"><span></span><span>'+esc(t('supp.pat.with'))+'</span><span>'+esc(t('supp.pat.without'))+'</span><span>n</span>';
       Object.keys(r.metrics).forEach(function(k){const m=r.metrics[k];
         g+='<b>'+esc(tr(nm[k]||k))+'</b><span class="num">'+fmtFix(m.w,k==='weight'?2:1)+'</span><span class="num">'+fmtFix(m.o,k==='weight'?2:1)+'</span><span class="num">'+m.n+'</span>'});
-      el.innerHTML=tr(g+'</div><span style="margin-top:6px">'+esc(tr('Це не означає, що саме воно так діє: такі люди часто міняють і інше водночас.'))+'</span>');
+      el.innerHTML=tr(g+'</div><span style="margin-top:6px">'+esc(t('supp.pat.poolCaveat'))+'</span>');
     });
   });
 }
