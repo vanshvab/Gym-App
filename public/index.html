@@ -6943,8 +6943,8 @@ button[aria-busy="true"]:disabled{opacity:1}
   .wkbar{--wkbase:16px;left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
+  .fselbar{left:var(--side-w);padding-left:max(18px,calc((100% - var(--col))/2 + 18px));padding-right:max(18px,calc((100% - var(--col))/2 + 18px))}
   .island{bottom:calc(var(--kbh,0px) + var(--sp-4) - var(--tblag,0px))}
-  /* A control only a computer shows, inside a screen the phone draws too. */
 
   /* THE WORKOUT (ui/desk-log.js): the sets on the left, and a column that
      stays in sight on the right. The column stands outside the page's flow,
@@ -6990,7 +6990,7 @@ button[aria-busy="true"]:disabled{opacity:1}
   .dkadd{display:flex;align-items:center;justify-content:center;gap:var(--sp-2)}
   .dkkbd{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;padding:0 6px;font-size:var(--fs-sm);line-height:20px;color:var(--fg-2)}
   .dkkbd dt{display:flex;gap:4px} .dkkbd dd{margin:0}
-  .dkkbd kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:18px;height:20px;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:6px;padding:0 6px;white-space:nowrap}
+  .dkkbd kbd,.dksearch kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:18px;height:20px;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:6px;padding:0 6px;white-space:nowrap}
   .dkkbd kbd i{display:flex;height:18px;align-items:center} .dkkbd .up svg{transform:rotate(-90deg)} .dkkbd .dn svg{transform:rotate(90deg)}
 }
 /* A mouse and a keyboard: the set's keys on the screen are not needed, the
@@ -7010,6 +7010,39 @@ button[aria-busy="true"]:disabled{opacity:1}
   .dksec{break-inside:avoid;display:flow-root;padding-bottom:var(--sp-6)}
   .dksec>:first-child,.dksec>:first-child>.sectitle:first-child,.dkhead+.dkcols{margin-top:0!important}
   .dkhead{display:flow-root}
+
+  /* A PAGE BY ITS PLAN (ui/desk-pages.js): the screen's own cards in places of
+     a grid. .dkw is the work screen (the main column and a side of 340 px),
+     .dkg the grid of twelve; a place inside it is .s4, .s6 and so on. The
+     gap is the grid's, so what stood apart by its own margin does not here. */
+  body.dkp{--col:1200px}
+  .dkx{min-width:0}
+  .dkw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:var(--sp-4)}
+  .dkm>:first-child,.dks>*,.dkg>*,.dkg>.dkx>:first-child{margin-top:0!important}
+  .dks{display:flex;flex-direction:column;gap:14px}
+  .dks>*{margin-bottom:0!important;flex:none}
+  .dkg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:stretch;margin-top:28px}
+  .dkg>*{grid-column:span 12;margin-bottom:0!important}
+  .dkg>.s3{grid-column:span 3} .dkg>.s4{grid-column:span 4} .dkg>.s5{grid-column:span 5}
+  .dkg>.s6{grid-column:span 6} .dkg>.s7{grid-column:span 7} .dkg>.s8{grid-column:span 8}
+  /* A place whose last card takes the height of the row. */
+  .dkfill{display:flex;flex-direction:column}
+  .dkfill>:last-child{flex:1;margin-bottom:0!important}
+  .dkrestof{margin-top:28px}
+  /* A strip that a finger swipes stands open: a mouse has no swipe. */
+  .dkopen>.hstrip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;overflow:visible}
+  .dkopen>.hstrip>*{width:auto;min-width:0;margin:0}
+  /* The quick drinks one under another, each a whole line: the name, what goes in, the plus. */
+  .dks .hstrip.cafbtns{display:grid;gap:var(--sp-2);margin:0;padding:0;overflow:visible}
+  .dks .cafq{min-height:48px;padding:0 var(--sp-3)}
+  .dks .cafqt{flex-direction:row;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+  .dksearch{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 12px;border-radius:var(--r-sm);
+    background-color:var(--ctl);color:var(--fg-2);font-size:var(--fs-md);text-align:left}
+  .dksearch span{flex:1}
+  /* ‹ and › stand on the line of the dots, at the card's two edges. */
+  .dash:has(>.dkown){display:grid;grid-template-columns:var(--tap) 1fr var(--tap);align-items:center}
+  .dash:has(>.dkown)>.dashrow{grid-column:1 / -1}
+  .dash:has(>.dkown)>.dashdots{margin:0}
 }
 </style>
 </head>
@@ -7388,6 +7421,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/import-rides.js"></script>
 <script src="js/ui/screen-progimport.js"></script>
 <script src="js/ui/desktop.js"></script>
+<script src="js/ui/desk-pages.js"></script>
 <script src="js/ui/desk-log.js"></script>
 <script src="js/ui/screen-health.js"></script>
 <script src="js/ui/sport-hue.js"></script>

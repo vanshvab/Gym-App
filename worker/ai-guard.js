@@ -11,18 +11,18 @@
      minute; the defaults (10 and 120) are far past that and far short of a
      loop. A cached answer never reaches this check, so asking the same
      thing again costs nothing and counts nothing.
-   - Share: one account may not spend more than AI_USER_DAY_USD in 24 hours
-     (default $2, never below USER_DAY_USD_FLOOR, $1). That is hundreds of
-     label scans or table reads on Haiku — no person gets near it;
-     it only stops one runaway client or a stolen session. In money, not in
-     calls, so it scales with the model. It does NOT depend on AI_DAY_USD:
-     a quarter of the signal budget ($0.125 of $0.50) was a wall a person
-     hit after a few imports (Ivan, 7 Dec: no limits on the cheap models).
+   - The month: what one account may spend on AI in a calendar month (UTC),
+     every feature together, imports and photo checks included (Ivan, 24 Dec:
+     «якщо 2 моделі, це $2, це максимум, тотал по моделях»): $1 at each
+     provider and $2 in all (AI_MONTH_CLAUDE_USD, AI_MONTH_OPENAI_USD,
+     AI_MONTH_USD). It replaces the daily $2 and the daily $1 for imports, and
+     Ivan's "no limits on the light models" of 7 Dec. See aiSeat() below: the
+     sum is checked in the same statement that writes the reservation.
    - The day's budget (AI_DAY_USD) is a SIGNAL since Ivan's rule of 7 Dec
      (nobody is refused for it); the hard stop is the breaker AI_DAY_USD_MAX,
      checked by aiRoom(). This file tells Ivan when the day reaches half of
-     the signal, 80 % and all of it, when it reaches the breaker, and when an
-     account hits its cap — once each a day, by
+     the signal, 80 % and all of it, when it reaches the breaker (once each a
+     day), and when an account uses up its month (once a month), by
      letter to ALERT_EMAIL (default hello@overhuman.app, which forwards to
      him). The letter carries numbers and an opaque account id, nothing a
      person typed.
@@ -36,15 +36,11 @@
      own code, not a switch anyone can reach with fresh accounts.
 
    - Reading an imported file (kind 'import': a file or program read, a
-     column mapping) is there for every account (Ivan, 21 Dec: «на
-     розпізнання повинна йти ШІ… не повинно лімітуватися Pro чи звичайною
-     версією. Воно завжди повинно бути»). It is outside the dollar share and
-     the new-account pool above, and has limits of its own instead, set far
-     past what a person moving their history needs: AI_IMPORT_DAY_USD for
-     one account, and AI_NEW_IMPORT_DAY_USD for the imports of all new
-     accounts together. The bursts and the breaker hold for it as for every
-     call (the breaker counts older accounts only, imports included); the
-     size caps of worker/import-ai.js and the age rules (aiAsk) too.
+     column mapping) is outside the new-account pool above and has a pool of
+     its own (AI_NEW_IMPORT_DAY_USD), so new people bringing their history in
+     do not use up the others' AI. It counts in the account's month like
+     everything else (Ivan, 24 Dec), and the bursts, the breaker, the size
+     caps of worker/import-ai.js and the age rules (aiAsk) hold for it too.
 
    Everything is counted in ai_calls, the same ledger aiReserve() writes
    first, so twenty calls sent at once are ordered by the database and no
@@ -52,34 +48,98 @@
 
 const num = (v, d) => { const n = parseFloat(v); return isFinite(n) && n >= 0 ? n : d; };
 
-/* The per-account cap never goes under this, whatever the variable says:
-   below ~$1 a day the cap stops being about abuse and starts refusing people. */
-export const USER_DAY_USD_FLOOR = 1;
-
 export function guardLimits(env) {
   return {
     perMin: num(env.AI_BURST_MIN, 10),
     /* calls of ONE job in a minute — a job id is the client's word, so it is capped */
     perJob: num(env.AI_BURST_JOB, 30),
     perHour: num(env.AI_BURST_HOUR, 120),
-    userDayUsd: Math.max(USER_DAY_USD_FLOOR, num(env.AI_USER_DAY_USD, 2)),
+    /* one account in a calendar month: at each provider, and in all */
+    monthUsd: num(env.AI_MONTH_USD, 2),
+    monthClaudeUsd: num(env.AI_MONTH_CLAUDE_USD, 1),
+    monthOpenaiUsd: num(env.AI_MONTH_OPENAI_USD, 1),
     /* an account younger than this is new: its spending goes to the shared new-account pool */
     newDays: num(env.AI_NEW_DAYS, 7),
     newDayUsd: num(env.AI_NEW_DAY_USD, 5),
-    /* Import reads, one account in 24 hours. Rationale, not a source: the
-       dearest read (Haiku 5.5 at $0.10 / $0.50 per 1M tokens, worker/index.js
-       AI_PRICE) is reserved at most at 20 000 characters = 5 000 tokens and
-       4 pictures = 6 000 tokens in (worker/import-ai.js IMP; aiAsk counts
-       ~4 characters and 1 500 tokens a picture), 6 000 out: about $0.0041,
-       so $1 is about 240 full reads a day; a guide of 60 pages is read in
-       under 20. */
-    importDayUsd: num(env.AI_IMPORT_DAY_USD, 1),
     /* Import reads of all new accounts together in 24 hours. Rationale, not a
-       source: at the same $0.0041 a read, $15 is about 3 600 full reads a day,
-       room for hundreds of new people bringing their history in on the same
-       day. Only new accounts' imports wait when it is full. */
+       source: the dearest read (Haiku 5.5, worker/index.js AI_PRICE: 5 000
+       tokens of text and 4 pictures in, 6 000 out) is about $0.0041, so $15
+       is about 3 600 full reads a day, room for
+       hundreds of new people bringing their history in on the same day. Only new accounts' imports wait when it is full. */
     newImportDayUsd: num(env.AI_NEW_IMPORT_DAY_USD, 15),
   };
+}
+
+/* ---------- the account's month ---------- */
+
+/* The calendar month `t` falls in, in UTC: [from, next). UTC because the
+   server must decide alone: a month read off the phone's clock or time zone
+   could be started again by changing it. */
+export function aiMonth(t) {
+  const d = new Date(t), y = d.getUTCFullYear(), m = d.getUTCMonth();
+  return { from: Date.UTC(y, m, 1), next: Date.UTC(y, m + 1, 1) };
+}
+/* Whose bill a model is on. */
+export const aiVendor = model => (/^(gpt|chatgpt|o\d)/i.test(String(model || '')) ? 'openai' : 'claude');
+const vendorCap = (G, vendor) => (vendor === 'openai' ? G.monthOpenaiUsd : G.monthClaudeUsd);
+
+/* The three statements below add up one account's ledger rows of a month the
+   same way (?1 user, ?2 from, ?3 next, ?4 vendor), written out whole so that
+   test/worker-schema.test.js checks them against schema.sql. A row from
+   before the vendor column is Claude's. */
+/* Sums of small REALs: a call that lands exactly on the cap still fits. */
+const EPS = 1e-9;
+
+/* Writes the reservation of one call, if the month has room for it, and says
+   whether it did. The room is checked INSIDE the INSERT: D1 runs one statement
+   at a time, so of any number of calls sent at once each sees the
+   reservations before it, and the sum cannot pass the cap. `row`: { id,
+   user, kind, at, model, usd, tier, job, fresh }. */
+export async function aiSeat(env, row) {
+  const G = guardLimits(env), M = aiMonth(row.at), vendor = aiVendor(row.model);
+  const r = await env.DB.prepare(
+    `INSERT INTO ai_calls (id, user_id, kind, created_at, provider, model, tok_in, tok_out, usd, tier, job, fresh, vendor)
+     SELECT ?5, ?1, ?6, ?7, 'reserved', ?8, 0, 0, ?9, ?10, ?11, ?12, ?4
+       FROM (SELECT COALESCE(SUM(usd), 0) AS total,
+                    COALESCE(SUM(CASE WHEN COALESCE(vendor, 'claude') = ?4 THEN usd ELSE 0 END), 0) AS own
+               FROM ai_calls WHERE user_id = ?1 AND created_at >= ?2 AND created_at < ?3) AS m
+      WHERE m.own + ?9 <= ?13 AND m.total + ?9 <= ?14`
+  ).bind(row.user, M.from, M.next, vendor, row.id, row.kind, row.at, row.model || '', row.usd, row.tier, row.job, row.fresh,
+    vendorCap(G, vendor) + EPS, G.monthUsd + EPS).run();
+  return !!(r.meta && r.meta.changes === 1);
+}
+/* The same for a reservation moved to another model (the backup): the new
+   price must fit beside everything else of the month the call began in. */
+export async function aiSeatMove(env, row) {
+  const G = guardLimits(env), M = aiMonth(row.at), vendor = aiVendor(row.model);
+  const r = await env.DB.prepare(
+    `UPDATE ai_calls SET usd = ?6, model = ?7, tier = ?8, vendor = ?4
+      WHERE id = ?5 AND EXISTS (SELECT 1 FROM (SELECT COALESCE(SUM(usd), 0) AS total,
+                    COALESCE(SUM(CASE WHEN COALESCE(vendor, 'claude') = ?4 THEN usd ELSE 0 END), 0) AS own
+               FROM ai_calls WHERE user_id = ?1 AND created_at >= ?2 AND created_at < ?3 AND id != ?5) AS m
+                     WHERE m.own + ?6 <= ?9 AND m.total + ?6 <= ?10)`
+  ).bind(row.user, M.from, M.next, vendor, row.id, row.usd, row.model, row.tier, vendorCap(G, vendor) + EPS, G.monthUsd + EPS).run();
+  return !!(r.meta && r.meta.changes === 1);
+}
+/* The refusal for a month without room: { no:'month', retry, left }. `left` is
+   the whole percent of the month still unspent (0 when it is used up; more
+   when only this call is too dear for what is left), `retry` the ms until the
+   next month. Ivan hears of an account that used its month up, once a month. */
+export async function aiMonthOver(env, user, at, model) {
+  const G = guardLimits(env), M = aiMonth(at), vendor = aiVendor(model), cap = vendorCap(G, vendor);
+  const s = await env.DB.prepare(
+    `SELECT COALESCE(SUM(usd), 0) AS total,
+            COALESCE(SUM(CASE WHEN COALESCE(vendor, 'claude') = ?4 THEN usd ELSE 0 END), 0) AS own
+       FROM ai_calls WHERE user_id = ?1 AND created_at >= ?2 AND created_at < ?3`
+  ).bind(user, M.from, M.next, vendor).first();
+  const own = (s && s.own) || 0, total = (s && s.total) || 0;
+  const part = (cap_, used) => (cap_ > 0 ? (cap_ - used) / cap_ : 0);
+  const left = Math.max(0, Math.floor(100 * Math.min(part(cap, own), part(G.monthUsd, total))));
+  if (!left) await ownerAlert(env, 'month:' + vendor + ':' + user, 'AI: one account used up its month',
+    `Account ${user} has spent $${own.toFixed(4)} at ${vendor} (its cap is $${cap.toFixed(2)}) and $${total.toFixed(4)} in all ` +
+    `(its cap is $${G.monthUsd.toFixed(2)}) this calendar month. Its AI calls wait for the next month; the app works on its rules. ` +
+    `Few people get near this: if it happened within days, look for a loop or a stolen session.`, 'month');
+  return { no: 'month', retry: Math.max(1000, M.next - Date.now()), left };
 }
 
 /* When an account was made (ms), from the session's row or the users table;
@@ -118,7 +178,7 @@ export async function aiSpentByAge(env, exceptId) {
   return { old: (r && r.old) || 0, young: (r && r.young) || 0, youngImp: (r && r.youngImp) || 0 };
 }
 
-/* null to go ahead, or { no: 'burst' | 'share', retry } — why not, and how
+/* null to go ahead, or { no: 'burst' | 'breaker', retry } — why not, and how
    many ms until this account may ask again. `own` is the reservation already
    written for this call ({ id, usd }); it is left out of the counts (by id;
    without one, one call is taken off).
@@ -130,8 +190,7 @@ export async function aiSpentByAge(env, exceptId) {
    a person refused for a minute was told to wait an hour (11 Dec).
    The wait is exact: a window frees when the call that put it at its limit
    leaves it, not a whole minute or hour later.
-   The fourth argument (the day's signal budget, which index.js still passes)
-   is ignored on purpose: the cap is the account's own, see above. */
+   The account's month is not here: aiSeat() checks it as it writes. */
 export async function aiGuard(env, me, own) {
   const G = guardLimits(env), t = Date.now();
   const oid = own && own.id || '';
@@ -139,12 +198,6 @@ export async function aiGuard(env, me, own) {
   const rows = (await env.DB.prepare(
     `SELECT created_at, id, job FROM ai_calls WHERE user_id = ?1 AND created_at > ?2 AND id != ?3 ORDER BY created_at DESC`
   ).bind(me.id, t - 3600e3, oid).all()).results || [];
-  /* the account's spending of the last 24 hours: its imports, and the rest
-     (the dollar share), counted apart */
-  const imp = !!(own && own.kind === 'import');
-  const r = await env.DB.prepare(
-    "SELECT COALESCE(SUM(CASE WHEN kind = 'import' THEN 0 ELSE usd END), 0) AS usd, COALESCE(SUM(CASE WHEN kind = 'import' THEN usd ELSE 0 END), 0) AS imp FROM ai_calls WHERE user_id = ?1 AND created_at > ?2"
-  ).bind(me.id, t - 86400e3).first();
   /* rows: the account's other calls in the last hour, newest first */
   const inHour = rows.length - one;
   /* a window of `span` ms holding `limit` calls frees when the limit-th
@@ -167,44 +220,22 @@ export async function aiGuard(env, me, own) {
   }
   if (inHour >= G.perHour) wait = Math.max(wait, frees(rows, G.perHour, 3600e3));
   if (wait) return { no: 'burst', retry: wait };
-  if (imp) return importRoom(env, me, G, oid, mine, (r && r.imp) || 0);
-  if ((r.usd || 0) - mine >= G.userDayUsd) {
-    await ownerAlert(env, 'share:' + me.id, `AI: one account reached its daily cap`,
-      `Account ${me.id} has spent $${(r.usd || 0).toFixed(4)} on AI in the last 24 hours, ` +
-      `its cap ($${G.userDayUsd.toFixed(2)}, AI_USER_DAY_USD). Its further calls are refused until the 24 hours roll on. ` +
-      `No person gets near this: look for a loop or a stolen session.`);
-    return { no: 'share', retry: 24 * 3600 * 1000 };
-  }
-  /* A new account also has to fit in the pool all new accounts share. */
+  /* A new account also has to fit in the pool all new accounts share;
+     imports have a pool of their own. */
   if (await aiNewAccount(env, me)) {
     const s = await aiSpentByAge(env, oid);
+    if (own && own.kind === 'import') {
+      if (s.youngImp + mine < G.newImportDayUsd) return null;
+      await ownerAlert(env, 'newimport', `AI: new accounts' imports reached the daily pool`,
+        `Accounts younger than ${G.newDays} days have spent $${s.youngImp.toFixed(4)} on import reads in the last 24 hours, ` +
+        `their shared pool ($${G.newImportDayUsd.toFixed(2)}, AI_NEW_IMPORT_DAY_USD). New accounts' imports wait; older accounts and every other AI feature are still served.`);
+      return { no: 'breaker', retry: 3600 * 1000 };
+    }
     if (s.young + mine >= G.newDayUsd) {
       await ownerAlert(env, 'newpool', `AI: new accounts reached their shared daily pool`,
         `Accounts younger than ${G.newDays} days have spent $${s.young.toFixed(4)} on AI in the last 24 hours, ` +
         `their shared pool ($${G.newDayUsd.toFixed(2)}, AI_NEW_DAY_USD). New accounts wait; older accounts are still served. ` +
         `Many new accounts spending at once: look for sign-ups made to use AI.`);
-      return { no: 'breaker', retry: 3600 * 1000 };
-    }
-  }
-  return null;
-}
-
-/* An import's own limits: the account's import ceiling, then, for a new
-   account, the pool all new accounts' imports share. Refused with the same
-   neutral limits as the rest ('share', 'breaker'). */
-async function importRoom(env, me, G, oid, mine, spentImp) {
-  if (spentImp - mine >= G.importDayUsd) {
-    await ownerAlert(env, 'import:' + me.id, `AI: one account reached its daily import limit`,
-      `Account ${me.id} has spent $${spentImp.toFixed(4)} on import reads in the last 24 hours, ` +
-      `its limit ($${G.importDayUsd.toFixed(2)}, AI_IMPORT_DAY_USD). Its further import reads are refused until the 24 hours roll on.`);
-    return { no: 'share', retry: 24 * 3600 * 1000 };
-  }
-  if (await aiNewAccount(env, me)) {
-    const s = await aiSpentByAge(env, oid);
-    if (s.youngImp + mine >= G.newImportDayUsd) {
-      await ownerAlert(env, 'newimport', `AI: new accounts' imports reached the daily pool`,
-        `Accounts younger than ${G.newDays} days have spent $${s.youngImp.toFixed(4)} on import reads in the last 24 hours, ` +
-        `their shared pool ($${G.newImportDayUsd.toFixed(2)}, AI_NEW_IMPORT_DAY_USD). New accounts' imports wait; older accounts and every other AI feature are still served.`);
       return { no: 'breaker', retry: 3600 * 1000 };
     }
   }
@@ -231,12 +262,12 @@ export async function aiBudgetWatch(env, dayUsd, maxUsd) {
       `$${old.toFixed(4)} by accounts older than ${guardLimits(env).newDays} days in the last 24 hours reached the breaker ($${maxUsd.toFixed(2)}). AI calls are refused and the app runs on its rules until spending rolls off. Most likely a loop in our code: check ai_calls.`);
 }
 
-/* One letter per key per UTC day: the first INSERT wins, every later one
-   finds the row and sends nothing. Never throws — an alert that fails must
+/* One letter per key per UTC day (per 'month': per UTC month): the first
+   INSERT wins, every later one finds the row and sends nothing. Never throws — an alert that fails must
    not fail the call it rode on. */
-export async function ownerAlert(env, key, subject, text) {
+export async function ownerAlert(env, key, subject, text, per) {
   try {
-    const k = key + ':' + new Date().toISOString().slice(0, 10);
+    const k = key + ':' + new Date().toISOString().slice(0, per === 'month' ? 7 : 10);
     const r = await env.DB.prepare('INSERT OR IGNORE INTO owner_alerts (k, at) VALUES (?1, ?2)').bind(k, Date.now()).run();
     if (!r.meta || r.meta.changes !== 1) return false;
     if (!env.RESEND_API_KEY) { console.log('owner alert (no RESEND_API_KEY):', subject); return false; }

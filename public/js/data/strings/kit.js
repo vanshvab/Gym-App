@@ -4,3 +4,10 @@ strings('kit',{
   tileLoading: ['Loading', 'Завантаження'],
   tileErr:     ['Couldn’t load · tap to retry', 'Не вдалося завантажити · торкнись ще раз'],
 });
+
+/* the tabs on a computer (ui/desk-pages.js) */
+strings('desk',{
+  prev:     ['Previous card', 'Попередня картка'],
+  next:     ['Next card', 'Наступна картка'],
+  findFood: ['Find a food', 'Знайти їжу'],
+});

@@ -26,6 +26,16 @@ const MIN=60000;
 /* 10:00 local on a fixed day, so "later today" and "tomorrow" are known. */
 const NOON=new Date(2026,11,7,10,0,0).getTime();
 
+t('the month: used up, or too little left for this, and the day it renews',()=>{
+  const NY=new Date(2027,0,1,0,0,0).getTime()-NOON;                       /* 7 Dec 10:00 -> 1 January */
+  is(en.aiLimitText({limit:'month',left:0,retry:NY},NOON),'You’ve used this month’s AI. It renews on 1 January. Everything else works without it.');
+  is(uk.aiLimitText({limit:'month',left:0,retry:NY},NOON),'AI на цей місяць використано. Оновиться 1 січня. Усе інше працює й без нього.');
+  is(en.aiLimitText({limit:'month',left:7,retry:NY},NOON),'7% of this month’s AI is left, and this needs more. It renews on 1 January. Everything else works without it.');
+  is(uk.aiLimitText({limit:'month',left:7,retry:NY},NOON),'Цього місяця лишилося 7% AI, а тут потрібно більше. Оновиться 1 січня. Усе інше працює й без нього.');
+  /* the evening before: a time, not a date */
+  const eve=new Date(2026,11,31,22,0,0).getTime();
+  is(en.aiLimitText({limit:'month',left:0,retry:3*60*MIN},eve),'You’ve used this month’s AI. It renews tomorrow at 01:00. Everything else works without it.');
+});
 t('within the hour: "in N minutes", with the Ukrainian plural',()=>{
   is(uk.aiLimitText({limit:'burst',retry:1*MIN},NOON),'Забагато запитів до AI поспіль. Спробуй через 1 хвилину.');
   is(uk.aiLimitText({limit:'burst',retry:3*MIN},NOON),'Забагато запитів до AI поспіль. Спробуй через 3 хвилини.');
