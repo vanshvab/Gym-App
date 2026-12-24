@@ -61,7 +61,7 @@
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 
-export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle'];
+export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear'];
 /* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
 export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'supp', 'import'];
 const AI_FEAT_KINDS = AI_FEATS.map(k => 'ai.' + k);

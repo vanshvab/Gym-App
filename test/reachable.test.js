@@ -50,9 +50,10 @@ const routes=[];
 /* Every way the app navigates. Both spellings count: go('x') in script, and
    go(\'x\') inside an onclick written into an HTML string — missing the
    escaped one is how a hand-written grep reports screens as orphaned when
-   they are not. NAV.push({screen:'x'}) counts too. */
+   they are not. NAV.push({screen:'x'}) counts too, and grGo('x',{id}), which writes
+   the same go(...) with a record's id in it (ui/screen-gear.js). */
 function linksTo(name){
-  const re=new RegExp("go\\(\\\\?['\"]"+name+"\\\\?['\"]|screen:\\s*\\\\?['\"]"+name+"\\\\?['\"]");
+  const re=new RegExp("(?:go|grGo)\\(\\\\?['\"]"+name+"\\\\?['\"]|screen:\\s*\\\\?['\"]"+name+"\\\\?['\"]");
   return files.filter(function(f){
     if(f.endsWith(path.sep+'app.js'))return false;   // the router is not a way in
     return re.test(SRC[f]);

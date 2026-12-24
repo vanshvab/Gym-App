@@ -589,6 +589,11 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';render();document.querySelectorAll('.k-seg [role=tab]')[1].click()",
    read:"({v:viewOf('sport.scope',''),g:scopeOf('sport.scope',SPORT_SCOPES,'gym')})",
    also:x=>is(x.g,'bike','the screen\'s getter did not read the stored mode')},
+  /* gear is behind GEAR_OPEN until its consent text is agreed: the switch is tapped on the bike's own screen drawn by hand */
+  {name:'A bike\'s default for rides, switched on on its screen',
+   do:"GEAR_OPEN=true;NAV=[];TAB='train';const id=gearAdd({kind:'bike',name:'Gravel'});go('gearItem',{id});document.querySelector('#view .swrow').click();NAV=[];render()",
+   read:"(function(){const d=gearDefault('bike');return d?d.name:null})()",
+   also:x=>is(x,'Gravel','the default bike was lost')},
   {name:'The calendar on Run, tapped on its switch',
    do:"NAV=[];TAB='train';go('cal');document.querySelector('.k-segbar button[data-v=run]').click();NAV=[];render()",
    read:"({v:viewOf('cal.scope',''),g:scopeOf('cal.scope',CAL_SCOPES(),'all')})",

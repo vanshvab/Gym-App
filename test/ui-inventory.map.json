@@ -23516,6 +23516,1000 @@
   "block": "cal",
   "view": "як є"
  },
+ "nd-gear-all|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearAll",
+  "block": "gearAll",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Add a part": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Add care": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|All workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Brake pads": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Chain": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Cycling": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Edit": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Lube the chain": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Lube the chain: done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Retire": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|button|Tyres": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-bike|switch|Cycling": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Add a part": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Add care": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|All workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Edit": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Retire": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Sharpen the edges": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Sharpen the edges: done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Snowboard": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|switch|Snowboard": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-file|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearFile",
+  "block": "gearFile",
+  "view": "як є"
+ },
+ "nd-gear-in|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-kit|button|Add # parts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|button|Brake pads": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|button|Cassette": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|button|Chain": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|button|Shift cable": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|button|Tyres": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|button|Without parts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|tab|Drivetrain": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|tab|Groupset": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-kit|tab|Part": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKit",
+  "block": "gearKit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Cycling shoes": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Hiking boots": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Photo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Running shoes": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Ski or snowboard boots": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Skis": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Snowboard": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|button|Something else": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|date|#gr_from": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|switch|Cycling": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|textbox|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|textbox|What you call it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-none|button|Add a thing": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "nd-gear-none|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "nd-gear-none|button|Gear from files": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "nd-gear-old|button|All #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearOld",
+  "block": "gearOld",
+  "view": "як є"
+ },
+ "nd-gear-old|button|Assign # · +# km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearOld",
+  "block": "gearOld",
+  "view": "як є"
+ },
+ "nd-gear-old|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearOld",
+  "block": "gearOld",
+  "view": "як є"
+ },
+ "nd-gear-old|button|Running": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearOld",
+  "block": "gearOld",
+  "view": "як є"
+ },
+ "nd-gear-out|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearOut",
+  "block": "gearOut",
+  "view": "як є"
+ },
+ "nd-gear-part-set|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part-set|button|Delete": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part-set|textbox|# if it is new": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part-set|textbox|A name of your own is optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Brake pads": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Cassette": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Chain": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Chainrings": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Drivetrain": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Fork": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Groupset": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Other part": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Saddle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Shift cable": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Tyres": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|date|#gr_from": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|tab|days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|tab|hours": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|tab|km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|tab|times": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|textbox|# if it is new": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|textbox|A name of your own is optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|textbox|Empty: no reminder": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-rem-set|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem-set|button|Delete": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem-set|tab|days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem-set|tab|hours": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem-set|tab|km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem-set|tab|times": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem-set|textbox|Empty: no reminder": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|button|Check": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|button|Full service": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|button|Lube the chain": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|button|Something else": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|date|#gr_last": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|tab|days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|tab|hours": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|tab|km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|tab|times": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-rem|textbox|Empty: no reminder": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
+ "nd-gear-set|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-set|button|Delete": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-set|button|Photo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-set|date|#gr_from": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-set|textbox|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-set|textbox|What you call it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-shoes|button|Add a part": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|button|Add a reminder": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|button|Check": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|button|Check: done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|button|Edit": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|button|Retire": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|switch|Running": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|switch|Treadmill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-swap|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearSwap",
+  "block": "gearSwap",
+  "view": "як є"
+ },
+ "nd-gear-swap|button|Replace": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearSwap",
+  "block": "gearSwap",
+  "view": "як є"
+ },
+ "nd-gear-swap|datetime-local|#gr_when": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearSwap",
+  "block": "gearSwap",
+  "view": "як є"
+ },
+ "nd-gear-swap|textbox|# if it is new": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearSwap",
+  "block": "gearSwap",
+  "view": "як є"
+ },
+ "nd-gear-swap|textbox|A name of your own is optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearSwap",
+  "block": "gearSwap",
+  "view": "як є"
+ },
+ "nd-gear|button|Add a thing": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "nd-gear|button|Assign past workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "nd-gear|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "nd-gear|button|Brake pads": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "nd-gear|button|Gear from files": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "nd-gear|button|Retired": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gear",
+  "block": "gear",
+  "view": "як є"
+ },
+ "sheet:gear: a part|button|Checked, all good": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPartSheet",
+  "block": "gear: a part",
+  "view": "як є"
+ },
+ "sheet:gear: a part|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPartSheet",
+  "block": "gear: a part",
+  "view": "як є"
+ },
+ "sheet:gear: a part|button|Delete": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPartSheet",
+  "block": "gear: a part",
+  "view": "як є"
+ },
+ "sheet:gear: a part|button|Move to another bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPartSheet",
+  "block": "gear: a part",
+  "view": "як є"
+ },
+ "sheet:gear: a part|button|Name and start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPartSheet",
+  "block": "gear: a part",
+  "view": "як є"
+ },
+ "sheet:gear: a part|button|Reminder: every # km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPartSheet",
+  "block": "gear: a part",
+  "view": "як є"
+ },
+ "sheet:gear: a part|button|Replace": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPartSheet",
+  "block": "gear: a part",
+  "view": "як є"
+ },
+ "sheet:gear: a part|button|Take off and keep": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPartSheet",
+  "block": "gear: a part",
+  "view": "як є"
+ },
+ "sheet:gear: move a part|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearMoveSheet",
+  "block": "gear: move a part",
+  "view": "як є"
+ },
+ "sheet:gear: what a name in a file is|button|Add a thing": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearFileSheet",
+  "block": "gear: what a name in a file is",
+  "view": "як є"
+ },
+ "sheet:gear: what a name in a file is|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearFileSheet",
+  "block": "gear: what a name in a file is",
+  "view": "як є"
+ },
+ "sheet:gear: what a name in a file is|button|Not mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearFileSheet",
+  "block": "gear: what a name in a file is",
+  "view": "як є"
+ },
+ "sheet:gear: what a workout was done on|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPick",
+  "block": "gear: what a workout was done on",
+  "view": "як є"
+ },
+ "sheet:gear: what a workout was done on|button|Without gear": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPick",
+  "block": "gear: what a workout was done on",
+  "view": "як є"
+ },
+ "sheet:gear: which thing takes past workouts|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearOldTo",
+  "block": "gear: which thing takes past workouts",
+  "view": "як є"
+ },
  "chat-program|button|Add": {
   "tab": "me",
   "mode": null,

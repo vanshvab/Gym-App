@@ -187,6 +187,23 @@ t('new shoes made the default in the evening: today\'s ride with no time of day 
   fresh('2025-01-01');const b=bike(), o=A.gearAdd({kind:'bikeshoes',name:'Старі'}), n=A.gearAdd({kind:'bikeshoes',name:'Нові'});A.gearDefaultSet('bike',b);A.gearDefaultSet('bike',o);
   const f=by('bike','2025-01-02')[0];go(f.date,'20:00');const a=ride(Object.assign({},f,{t:''}));is(A.gearRide(a).foot,o);
   A.gearDefaultSet('bike',n);const r=A.gearRide(a);is([r.foot,r.footHow,r.g,r.how],[o,'hand',b,'def'])});
+t('the list keeps its order: time to check, then what new workouts take, then the last used, and the same however the state is stored',()=>{
+  fresh('2025-01-01');const add=(k,n)=>A.gearAdd({kind:k,name:n}), old=add('bike','Б старий'), used=add('bike','А новіший'), never=add('bike','В'), def=add('bike','Я основний'), shoes=add('runshoes','Кросівки');A.gearDefaultSet('bike',def);
+  const R=by('bike').slice(0,2);A.gearAssign(keys(R.slice(0,1)),old);A.gearAssign(keys(R.slice(1,2)),used);ok(R[0].date+R[0].t<R[1].date+R[1].t,'the file is not in order');
+  A.gearAddCare(shoes,{kind:'check',every:{m:'km',v:1}});
+  const seen=()=>A.gearThings().map(x=>x.id);is(seen(),[def,used,old,never,shoes],'nothing is due yet');
+  ride(by('run').slice(0,1));A.gearAssign(keys(by('run').slice(0,1)),shoes);const want=[shoes,def,used,old,never];is(seen(),want);
+  const m=A.ST.gear.item, o={};Object.keys(m).sort((a,b)=>m[a].name<m[b].name?1:-1).forEach(k=>{o[k]=m[k]});A.ST.gear.item=o;A.save();is(seen(),want,'the order came from how it is stored')});
+t('care: time to check first, then the one done last',()=>{
+  fresh('2025-01-01');const b=bike({base:{km:1200}}), c=(k,v)=>A.gearAddCare(b,{kind:k,every:{m:'km',v:v}}), lube=c('lube',9000), serv=c('service',9000), chk=c('check',500);
+  A.gearCareDone(lube,'2024-10-01');A.gearCareDone(serv,'2024-12-01');is(A.gearCare(b).map(x=>x.id),[chk,serv,lube])});
+t('a distance the person corrects on a workout moves the bike and its parts at once; the workout stays on them',()=>{
+  fresh('2025-01-01');const b=bike(), a=ride(by('bike','2025-01-02')[0]);go('2026-05-01');A.gearAssign(['e:'+a.ext],b);near(A.gearUsed(b).km,a.dist);
+  a.dist=a.dist+12.5;A.save();near(A.gearUsed(b).km,by('bike','2025-01-02')[0].dist+12.5);is(A.gearUsed(b).n,1)});
+t('a bike picked by hand on today\'s ride does not let new shoes slip under it: the ride keeps the pair it was ridden in',()=>{
+  fresh('2025-01-01');const b=bike(), c=bike({name:'Другий'}), o=A.gearAdd({kind:'bikeshoes',name:'Старі'}), n=A.gearAdd({kind:'bikeshoes',name:'Нові'});A.gearDefaultSet('bike',b);A.gearDefaultSet('bike',o);
+  const f=by('bike','2025-01-02')[0];go(f.date,'20:00');const a=ride(Object.assign({},f,{t:''}));A.gearAssign(['e:'+a.ext],c);is([A.gearRide(a).how,A.gearRide(a).foot],['hand',o]);
+  A.gearDefaultSet('bike',n);is([A.gearRide(a).g,A.gearRide(a).foot],[c,o])});
 t('shoes chosen by hand, changed and undone: the pair chosen first is back, not the bike and not nothing',()=>{
   fresh();const b=bike(), x=A.gearAdd({kind:'bikeshoes',name:'Літні'}), y=A.gearAdd({kind:'bikeshoes',name:'Зимові'}), R=by('bike').slice(0,1);
   A.gearAssign(keys(R),x);const was=A.gearAssign(keys(R),y);is(A.gearUsed(y).n,1);A.gearAssignBack(was);
