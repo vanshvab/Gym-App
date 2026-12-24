@@ -19,7 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: |
-          (xcrun simctl boot "iPhone 17" || true) &
           curl -sSfL -o "$RUNNER_TEMP/x.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
           echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/x.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP"; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
@@ -31,7 +30,8 @@ jobs:
           openssl req -newkey rsa:2048 -nodes -keyout k.pem -out c.csr -subj /CN=localhost
           printf 'subjectAltName=DNS:localhost,IP:127.0.0.1\nextendedKeyUsage=serverAuth\n' > ext
           openssl x509 -req -in c.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 -extfile ext -out c.pem
-          xcrun simctl bootstatus "iPhone 17" -b >/dev/null; xcrun simctl keychain "iPhone 17" add-root-cert ca.pem
+          for i in 1 2 3; do xcrun simctl bootstatus "iPhone 17" -b >/dev/null && break; xcrun simctl shutdown "iPhone 17" || true; sleep 5; done
+          xcrun simctl keychain "iPhone 17" add-root-cert ca.pem
           LOG=$PWD/stand.log TLS_KEY=$PWD/k.pem TLS_CERT=$PWD/c.pem nohup node ../probe/ios/server.js > server.out 2>&1 &
           sleep 5; curl -sk https://localhost:8443/api/auth/options
       - name: drive
@@ -43,6 +43,7 @@ jobs:
         run: |
           mkdir -p shots && xcrun xcresulttool export attachments --path out/r.xcresult --output-path shots || true
           cp out/*.log out/server.out shots/ || true
+          echo "== stand"; tail -80 out/stand.log || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'probe-${{ matrix.id }}', path: shots }
