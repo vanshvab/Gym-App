@@ -43,6 +43,12 @@ strings('pro',{
   testNext:   ['After that', 'Після цього'],
   testFree:   ['Nothing is charged', 'Нічого не спишеться'],
   testCardA11y:['Tester {n} of {of}: a year of Pro, free until {date}', 'Тестер {n} із {of}: рік Pro безкоштовно, до {date}'],
+  /* the same card in the store apps */
+  giftSeat:   ['No. {n} of the first {of}', '№\u00a0{n} із перших {of}'],
+  giftYear:   ['A year of Pro, our gift', 'Рік Pro в подарунок'],
+  giftSay:    ['Thank you for being here from the start', 'Дякуємо, що ти з\u00a0нами від початку'],
+  giftAfter:  ['Your records stay', 'Записи лишаться'],
+  giftCardA11y:['No. {n} of the first {of}: a year of Pro, our gift, until {date}', '№ {n} із перших {of}: рік Pro в подарунок, до {date}'],
   after:      ['Nothing is charged by itself after that.', 'Після цього нічого не спишеться само.'],
   paid:       ['Pro renews on {date}', 'Pro поновиться {date}'],
   paidMonth:  ['{price} a month, VAT included.', '{price} на місяць, з ПДВ.'],

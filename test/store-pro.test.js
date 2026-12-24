@@ -46,6 +46,10 @@ const PRICE=/\d[\d\s.,]*\s?(kr|кр)(?![a-zа-яіїєґ])|\bNOK\b/i, SELL=/stri
         const x=await ev(()=>document.querySelector('#pro_now').innerText);ok(k==='good'||k==='hold'||/20(26|27)/.test(x),k+': no day in '+x)}
       for(const k of NONE){await as(k);ok(!(await ev(()=>!!document.querySelector('#p_plan'))),k+': a row');await ev(()=>proOpen());eq(await at(),null,k);
         ok(await ev(()=>!!document.querySelector('#pro_none')),k+': nothing is said');await clean(k+' sheet')}});
+    await t(N+'the card of the first 30 is a thank-you gift, not a beta: the hamster stays, no tester and nothing to report',async()=>{
+      await as('tester');const c=await ev(()=>{const e=document.querySelector('#p_tester');return{x:e.innerText+' '+e.getAttribute('aria-label'),img:!!e.querySelector('img[src*="hamster"]')}});
+      ok(c.img,'the hamster is gone');ok(!/test|squeak|beta|charged|тестер|скрип|спиш/i.test(c.x),c.x);ok(/12/.test(c.x)&&/30/.test(c.x)&&/2027/.test(c.x),c.x);
+      await pg.tap('#p_tester');eq(await at(),'pro');ok(!/tester|тестер|test the app|тестує/i.test(await seen()),await seen())});
     await t(N+'a renewal that failed and ran out does not say Pro works until a day that has passed',async()=>{
       ME=Object.assign({},A.hold,{until:Date.parse(NOW)-5*864e5});await ev(js=>{(0,eval)(js)},proSet(ME)+"NAV=[];TAB='me';go('pro');render()");
       ok(!/20(26|27)/.test(await ev(()=>document.querySelector('#pro_now').innerText)))});

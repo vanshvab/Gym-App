@@ -98,10 +98,12 @@ function proRowSub(){
 function proTesterCard(){
   const m=proState(), v=proNow(); if(!signedIn()||!v||v.k!=='tester'||!m.seat||!v.until)return'';
   const day=proDay(v.until), seat={n:m.seat.n,of:m.seat.of}, cell=(k,x)=>'<span><span>'+esc(t(k))+'</span><b>'+esc(x)+'</b></span>';
-  return'<button type="button" class="pro-tester" id="p_tester" aria-label="'+esc(t('pro.testCardA11y',Object.assign({date:day},seat)))+'" onclick="proOpen()">'+
-    '<span class="top"><span class="say"><span class="k-pro">'+esc(t('pro.testSeat',seat))+'</span><b>'+esc(t('pro.testYear'))+'</b><span>'+esc(t('pro.testSay'))+'</span></span>'+
+  /* in a store app the same card is a thank-you gift: a store takes no beta (Apple 2.2), and nothing there speaks of paying */
+  const K=storeApp()?{seat:'pro.giftSeat',year:'pro.giftYear',say:'pro.giftSay',after:'pro.giftAfter',a11y:'pro.giftCardA11y'}:{seat:'pro.testSeat',year:'pro.testYear',say:'pro.testSay',after:'pro.testFree',a11y:'pro.testCardA11y'};
+  return'<button type="button" class="pro-tester" id="p_tester" aria-label="'+esc(t(K.a11y,Object.assign({date:day},seat)))+'" onclick="proOpen()">'+
+    '<span class="top"><span class="say"><span class="k-pro">'+esc(t(K.seat,seat))+'</span><b>'+esc(t(K.year))+'</b><span>'+esc(t(K.say))+'</span></span>'+
     '<img src="/img/bring/hamster.webp" alt="" width="472" height="560" decoding="async"></span>'+
-    '<span class="cells">'+cell('pro.testTo',day)+cell('pro.testNext',t('pro.testFree'))+'</span></button>';
+    '<span class="cells">'+cell('pro.testTo',day)+cell('pro.testNext',t(K.after))+'</span></button>';
 }
 function proMoreRow(){
   proNeed();
