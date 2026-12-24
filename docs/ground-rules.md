@@ -15,9 +15,9 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 |---|---|
 | Endurance reaches the level of TrainingPeaks, easier to use and better made: its functions, not its look or its names. Gym and endurance count in one load | 24 Dec |
 | We treat it as an app for the App Store and Google Play. The web app stays | 24 Dec |
-| An account is required. No diary without one | 24 Dec |
+| New people need an account: no diary without one. Those who already use the app without one are not locked out; at 16–17 without a parent's permission the data stays on the phone | 24 Dec |
 | OVERHUMAN Pro is hidden with no date. The code stays, nothing of it shows, no limits apply (#521) | 24 Dec |
-| Routes and GPS guidance wait. "My map" for running and walking stays: fog and the share explored, kept on the phone | 24 Dec |
+| Routes and GPS guidance wait. "My map" for running and walking stays: fog and the share explored. The track stays on the phone; the name of a city and its percentage reach the server only when the person shows them to friends | 24 Dec |
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
 | Gear with wear and an odometer for every sport, parts included | 24 Dec |
 | Files a person exports from TrainingPeaks can be imported. We do not apply for its API | 24 Dec |
@@ -46,7 +46,8 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 1. A reminder is an alarm with the person's own words. Reminders stay. The app never proposes a dose, a time or an interval for
    a medicine, and it does not check medicines against each other.
 2. The medicine's name does not show on the lock screen. The text says that a notification may not arrive.
-3. Reminders and their "taken" marks are not read by the AI or by the readiness and food advice.
+3. Reminders for medicines and their "taken" marks are not read by the AI or by the readiness and food advice. The calories and
+   caffeine of supplements still count in the day (Ivan, 20 Dec).
 4. A supplement card gives general information with its source, the same for everyone. Never matched to symptoms or tests.
 5. Ashwagandha and TUDCA leave the ready-made list. What people already recorded stays.
 6. Reminders must not depend on the app having been opened lately, and "off" and "deleted" must reach the server (#520).
@@ -72,7 +73,8 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    same PR, and people who agreed before are asked again.
 4. Age: 16 and over. At 16–17 a parent's permission is needed; without it the data stays on the phone. Closed until 18:
    `domain/age-policy.js`. The server decides for itself and never trusts the client. Do not ask for more documents than needed.
-5. No outside scripts, no visit counter, no advertising networks (#519). Adding one is a decision for Ivan.
+5. No outside scripts, no outside visit counter, no advertising networks (#519). Adding one is a decision for Ivan, and so are our
+   own daily totals for Admin, which would hold nothing about a person.
 6. Ask for the least: no location in a request, no full trace on the server when a summary is enough.
 7. Deleting the account deletes it everywhere: server, connected services, copies. A web page for it is also needed for Google Play.
 8. Friends see only what the person shares. Feed and chat are between friends. Report, block and an answer within 24 hours.
@@ -142,10 +144,7 @@ coach, which can be taken back; coaches are 18 or over; for Pro a simple cancell
 - A new screen or a visible change: mock-up first, then Ivan's yes.
 - A report says what was checked and how. "Built" means seen in the running app, not read in a document.
 
-## 9. Open: do not decide these in passing
+## 9. Ivan's own decisions: do not make them in passing
 
-- The company form (sole proprietorship or limited company) and insurance.
-- The data protection impact assessment and the record of processing: needed before the stores.
-- A lawyer's reading of the terms, the consents and the limits of sections 2 and 3.
-- Read by hand before launch, because the pages would not open to us: the Norwegian acts on lovdata.no, the rest of Google Play's
-  policies, the end of COROS's agreement.
+The company form and insurance, legal documents and their wording, new terms and consents, anything that costs money. The open
+list is kept with Ivan, not in this repository.
