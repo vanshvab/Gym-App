@@ -55,7 +55,7 @@ strings('progshare',{
   about:      ['You get your own copy. Working weights come from your own training.', 'Додасться твоя копія. Робочі ваги застосунок підбере з твоїх тренувань.'],
   folderHow:  ['Tap a program to view it or to add only that one.', 'Натисни на програму, щоб переглянути її або додати лише її.'],
   sets:       ['{n} × {r}', '{n} × {r}'],
-  setsOnly:   {en:{one:'{n} set', other:'{n} sets'}, uk:{one:'{n} підхід', few:'{n} підходи', many:'{n} підходів', other:'{n} підходу'}},
+  setsOnly:   {en:{one:'{n} set', other:'{n} sets'}, uk:{one:'{n} сет', few:'{n} сети', many:'{n} сетів', other:'{n} сета'}},
   open:       ['Opening the program…', 'Відкриваю програму…'],
   gone:       ['This program is no longer available', 'Ця програма вже недоступна'],
   goneWhat:   ['The person turned the link off, or the message was deleted.', 'Посилання вимкнено або повідомлення видалено.'],

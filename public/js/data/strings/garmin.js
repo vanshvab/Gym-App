@@ -74,7 +74,7 @@ strings('garmin',{
   sendAllSub:  {en:{one:'{n} workout', other:'{n} workouts'}, uk:{one:'{n} тренування', few:'{n} тренування', many:'{n} тренувань', other:'{n} тренування'}},
   sendAskT:    ['Send your plan to Garmin?', 'Надіслати план у Garmin?'],
   sendAskBody: ['The workouts you choose — exercises, sets, reps, weights and rest — go to Garmin Connect, which puts them on your watch. Garmin then holds them under its own privacy policy.',
-                'Обрані тренування — вправи, підходи, повтори, ваги й відпочинок — підуть у Garmin Connect, а звідти на годинник. Далі Garmin зберігає їх за своєю політикою конфіденційності.'],
+                'Обрані тренування — вправи, сети, повтори, ваги й відпочинок — підуть у Garmin Connect, а звідти на годинник. Далі Garmin зберігає їх за своєю політикою конфіденційності.'],
   sendPrivacy: ['Garmin\'s privacy policy', 'Політика конфіденційності Garmin'],
   sendYes:     ['Allow and continue', 'Дозволити й продовжити'],
   sendNo:      ['Not now', 'Не зараз'],
