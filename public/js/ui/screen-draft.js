@@ -55,7 +55,7 @@ function draftSrcText(r){
   const k=draftSrcKey(r);
   if(k!=='draft.srcLimit')return t(k);
   const L=r.limit&&typeof r.limit==='object'?r.limit:{};
-  return t(k,{why:aiLimitText({limit:L.limit,retry:(+L.retry||0)-(Date.now()-(+L.at||Date.now()))})});
+  return t(k,{why:aiLimitText({limit:L.limit,left:L.left,retry:(+L.retry||0)-(Date.now()-(+L.at||Date.now()))})});
 }
 function draftSrcKey(r){
   if(DRAFT_UI.busy)return'draft.srcBusy';
@@ -81,7 +81,7 @@ async function draftMake(){
   const a=await aiDraft(inp);
   DRAFT_UI.busy=false;
   if(a&&a.days){const r=draftCheck(a.days,inp,{src:'ai'});if(r.days.length){s.res=r;save()}}
-  else if(a&&a.off&&a.reason==='limit'){s.res.limit={limit:a.limit||null,retry:+a.retry||0,at:stampAt()};save()}
+  else if(a&&a.off&&a.reason==='limit'){s.res.limit={limit:a.limit||null,retry:+a.retry||0,left:+a.left||0,at:stampAt()};save()}
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 function draftOpen(){

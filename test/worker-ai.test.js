@@ -71,7 +71,7 @@ const claudeBody=t=>({content:[{type:'text',text:t}],usage:{input_tokens:1000,ou
 /* Two Anthropic models in a fixed plan, as a route with its own plan names them. */
 const TWO=[{up:'claude',model:'claude-haiku-5-5'},{up:'claude',model:'claude-sonnet-5-5'}];
 
-const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),constOf('AI_STRONG'),constOf('aiTier'),constOf('AI_NO_THINK'),constOf('AI_FALLBACK'),constOf('AI_NO_FALLBACK'),
+const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),constOf('AI_IMG_TOKENS'),lift('aiTextTokens'),constOf('AI_STRONG'),constOf('aiTier'),constOf('AI_NO_THINK'),constOf('AI_FALLBACK'),constOf('AI_NO_FALLBACK'),
   'const AI_TIMEOUT=50;',
   'const aiNum=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};',
   lift('aiLimits'),lift('aiProviders'),lift('aiCost'),lift('aiTables'),lift('aiMake'),
@@ -85,7 +85,7 @@ const LIB={};
 const FAULT={};
 const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','aiNewAccount','aiSpentByAge','sha256','once','consentGranted','aiFeatOff','planRefuses',
   'aiMinor','MINOR_SYSTEM','minorScreen','minorSignal','minorLog',
-  'aiFault','aiFaultOf','aiKeyAlarm','aiKeyOk',
+  'aiFault','aiFaultOf','aiKeyAlarm','aiKeyOk','aiSeat','aiSeatMove','aiMonthOver','aiVendor',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
   setTimeout, clearTimeout, AbortController, TextEncoder,
@@ -101,7 +101,9 @@ const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout',
   /* ... and is an adult: the under-18 rules have their own test (test/age-16.test.js). */
   async()=>'', '', ()=>'', ()=>'', async()=>{},
   /* worker/ai-fault.js, the real module (loaded below, reached through FAULT) */
-  (...a)=>FAULT.aiFault(...a), (...a)=>FAULT.aiFaultOf(...a), (...a)=>FAULT.aiKeyAlarm(...a), (...a)=>FAULT.aiKeyOk(...a));
+  (...a)=>FAULT.aiFault(...a), (...a)=>FAULT.aiFaultOf(...a), (...a)=>FAULT.aiKeyAlarm(...a), (...a)=>FAULT.aiKeyOk(...a),
+  /* the account's month (test/worker-ai-month.test.js) */
+  (...a)=>GUARD.aiSeat(...a), (...a)=>GUARD.aiSeatMove(...a), (...a)=>GUARD.aiMonthOver(...a), (...a)=>GUARD.aiVendor(...a));
 
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',
