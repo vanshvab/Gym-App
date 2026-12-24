@@ -24,6 +24,15 @@ function gearJoin(a,b){
     Object.keys(g[k]||{}).forEach(id=>{const x=g[k][id];if(!m[id]||((x&&x.at)||0)>(m[id].at||0))m[id]=x})})});
   return out;
 }
+/* A workout a connected service brought is gone (its tombstone, ST.gone): the choice made on it goes too, because its key is
+   that service's id. Taken out, not switched off: the id itself has to go. Told by the tombstone, so every device does it by
+   itself and none hands it back; `dec` is what the sync remembers of past decisions, which would. How many went. */
+function gearSweep(st,dec){
+  const gone=st&&st.gone||{}, use=st&&st.gear&&st.gear.use, dead=x=>!!x&&typeof x==='object'&&!!x.act&&!!gone['act:'+x.act]; let n=0;
+  if(use&&typeof use==='object')Object.keys(use).forEach(k=>{if(dead(use[k])){delete use[k];n++}});
+  if(dec&&typeof dec==='object')Object.keys(dec).forEach(k=>{if(k.indexOf('gear.use.')===0&&dead(dec[k]))delete dec[k]});
+  return n;
+}
 function gearKeepRead(){try{const o=JSON.parse(localStorage.getItem(GEARKEEP_KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}}
 function gearKeepWrite(all){
   try{if(Object.keys(all).length)localStorage.setItem(GEARKEEP_KEY,JSON.stringify(all));else localStorage.removeItem(GEARKEEP_KEY);return true}

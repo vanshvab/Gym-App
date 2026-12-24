@@ -23,7 +23,7 @@ function linkPurge(p){
   const whole=mine.filter(a=>a.via===p), ids={}; whole.forEach(a=>{ids[a.id]=1;dropRec('act',a.id)});
   mine.forEach(a=>{if(ids[a.id])return;
     a.srcs.forEach(s=>{if(s&&s.via===p)(s.keys||[]).forEach(k=>{a[k]=null})}); a.srcs=a.srcs.filter(s=>!(s&&s.via===p))});
-  ST.activities=ST.activities.filter(a=>!ids[a.id]); save();
+  ST.activities=ST.activities.filter(a=>!ids[a.id]); if(typeof gearSweep==='function')gearSweep(ST,CL().dec); save();
   return whole.length;
 }
 const linkEnded=x=>!!x&&!x.on&&(!x.lost||(x.lostAt>0&&Date.now()-x.lostAt>=LINK_LOST_KEEP));

@@ -15,8 +15,10 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   `strings/consent.js` (`gear.*`, `row.gear*`, `gearOff.*`) and the privacy page paragraph wait for Ivan; `GEAR_OPEN` stays off.
 - A corrected distance of a workout moves every figure by itself, if the correction is what `actsIn()` returns.
 - The sync carries `ST.gear` (`SYNC_DECISIONS`), the file copy too. A photo stays on the phone (`pic:'own'` in the record).
-- When a service is disconnected `linkPurge` has to call `gearForget(exts)` and also drop the decisions the sync remembers
-  (`gear.use.e:...`), or `syncGuardPush` brings the erased ids back. `gearLoses` gives the words to say before it.
+- A choice made on a workout a connected service brought carries our id of that workout (`act`). The workout's tombstone takes
+  the choice with it: `gearSweep` (`core/gear-keep.js`) in `linkPurge` and in `syncApply`, the same in `linkCut` on the server,
+  and out of the decisions the sync remembers. A plain delete would come back from the other phone. `gearLoses(service)` gives
+  the numbers said before a disconnect.
 - Import: two fields the domain reads and nobody writes yet: `gearN`, the name of the bike or shoes in a file, and `down`, metres
   descended. The climb of a snow day is not shown as its descent.
 - No number is suggested for any reminder: none has a row in `docs/science/sources.md`. The field stays empty.

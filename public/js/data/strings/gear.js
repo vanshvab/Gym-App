@@ -229,6 +229,11 @@ strings('gear',{
   fileNot:  ['Not mine','Не моє'],
   fileWhat: ['What is “{name}”?','Що таке «{name}»?'],
 
+  /* before a service whose workouts must go is disconnected (ui/screen-links.js) */
+  loses:    ['Your gear loses what it gathered on them: {list}.','Спорядження втратить те, що набрало на них: {list}.'],
+  loseOne:  ['{name} {v}','{name} {v}'],
+  loseMore: ['{list} and {n} more','{list} і ще {n}'],
+
   /* the row on a workout */
   actNone:  ['No gear chosen','Спорядження не обрано'],
   actFile:  ['In the file: “{name}”','У файлі: «{name}»'],
