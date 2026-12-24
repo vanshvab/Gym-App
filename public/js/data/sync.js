@@ -881,18 +881,20 @@ function syncShown(){return syncHash(JSON.stringify(ST,function(k,v){return k===
    neither as an answer (syncBaseReset) nor as the half-yearly change of name (profile.nameAt). */
 function nameArrive(){
   const c=CL(), p=ST.profile;
-  if(!c.named||!signedIn()||(syncAllowed()&&!c.rev))return false;
-  const n=c.named, fill=!p.name;
-  c.named='';if(fill)p.name=n;
+  if(!(c.named||c.photoIn)||!signedIn()||(syncAllowed()&&!c.rev))return false;
+  const n=c.named, fill=!!n&&!p.name, pic=c.photoIn;
+  c.named='';c.photoIn=0;if(fill)p.name=n;
   syncBaseReset();save();
+  if(pic&&typeof avaArrive==='function')avaArrive(fill);else if(fill&&typeof profileCame==='function')profileCame(true,false);
   return fill;
 }
 /* One at a time; a change made while one runs is sent right after it. */
 function syncNow(pull){
   if(!signedIn())return Promise.resolve();
   if(SYNCING){SYNCAGAIN=true;return SYNCING}
+  const first=!CL().rev&&syncAllowed();        // the profile says it is on its way (ui/screen-profile.js idComing)
   SYNCING=(pull?syncPull():syncPush()).then(()=>{syncRetryClear()},e=>{console.log('sync',e&&e.message);syncRetryLater(e)})
-    .then(()=>{SYNCING=null;if(nameArrive()&&typeof renderBg==='function')renderBg();if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
+    .then(()=>{SYNCING=null;if((nameArrive()||first)&&typeof renderBg==='function')renderBg();if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
   return SYNCING;
 }
 /* A sync that could not reach the account is tried again (VoC A2, 14 Dec): a workout logged

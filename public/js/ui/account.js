@@ -102,6 +102,13 @@ async function authLanding(){
   }catch(e){SIGN_LAND=false;render();toast(tr(e.message)||'Не вдалось завершити вхід');return false}
 }
 /* What happens once a session exists, whichever door it came through. */
+let LANDING=false;      // signed in a moment ago: the account's answers and its copy are on their way
+/* What the sign-in put into an empty profile, said once, with the way to change it. */
+function profileCame(named,photo){
+  const g=CL().via==='google', k=named&&photo?'cameBoth':photo?'camePhoto':g?'cameName':CL().via==='apple'?'cameApple':'';
+  if(typeof renderBg==='function')renderBg();
+  if(k)toast(t('profile.'+k),{kind:'ok',action:{label:t('profile.cameChange'),fn:function(){idSheet()}}});
+}
 function authLanded(r){
   /* Ivan, 20 Dec 2026: an account's data never goes into another account. This phone
      may still hold another account's state that never reached it (its session ran out
@@ -119,8 +126,9 @@ function authLanded(r){
   if(typeof openFlush==='function')openFlush();
   /* The account's consents decide whether there is a copy to fetch; the two
      questions are asked here, at sign-in, if the account has no answer yet. */
+  LANDING=true;
   (typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)})
-    .then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush();if(typeof aiFeatSync==='function')aiFeatSync()});render();
+    .then(()=>{LANDING=false},e=>{LANDING=false;throw e}).then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush();if(typeof aiFeatSync==='function')aiFeatSync()});render();
 }
 /* The new session is given back to the server unused: its token was never kept. */
 function authRefuse(r,why){

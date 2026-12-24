@@ -63,6 +63,28 @@ function avaKeep(src){
   const l=Array.isArray(ST.profile.avaMine)?ST.profile.avaMine:[], id=avaHash(src);
   if(!l.some(function(x){return x.id===id}))ST.profile.avaMine=l.concat({id:id,at:Date.now(),src:src});
 }
+/* Google's picture goes into a profile that has never had a photo (Ivan, 24 Dec: «Профіль має заповнюватись автоматично
+   з входу через еппл та гугл»). Our own copy, kept like a chosen one: avaPush checks it here and on
+   the server before friends see it. profile.avaIn is its fingerprint: a photo taken off never comes back by itself, on any
+   phone. Nobody chose this one, so a refusal or an error is silent. */
+const avaNever=function(){return!ST.profile.avatar&&!ST.profile.avaIn&&!avaMine().length&&!Object.keys(goneAll()).some(function(k){return k.indexOf('ava:')===0})};
+async function avaArrive(named){
+  const who=CL().owner; let got=false;
+  if(avaNever())try{
+    const r=await api('auth/photo',{method:'POST',body:{}}), a=r&&r.data?'data:image/jpeg;base64,'+r.data:'';
+    if(a&&signedIn()&&CL().owner===who&&avaNever()){
+      ST.profile.avatar=a;ST.profile.avaIn=avaHash(a);syncBaseReset();save();got=true;avaPush();
+    }
+  }catch(e){}
+  if(signedIn()&&CL().owner===who&&(named||got)&&typeof profileCame==='function')profileCame(named,got);
+}
+/* Refused by the server's check: a photo nobody chose goes without a word. */
+function avaInDrop(a){
+  if(!a||ST.profile.avatar!==a||ST.profile.avaIn!==avaHash(a))return false;
+  ST.profile.avatar=null;save();
+  if(typeof renderBg==='function')renderBg();
+  return true;
+}
 let AVABUSY=false, AVACHECK=false;
 async function avaPush(){
   if(AVABUSY||typeof signedIn!=='function'||!signedIn())return;
@@ -77,7 +99,7 @@ async function avaPush(){
       const ready=avaIsReady(a);
       AVACHECK=!ready;avaModDraw();
       const c=ready?{verdict:'skip'}:typeof photoCheck==='function'?await photoCheck(a):{verdict:'skip'};
-      if(c.verdict==='block'){done('blocked');phcRefusal();return}
+      if(c.verdict==='block'){if(!avaInDrop(a)){done('blocked');phcRefusal()}return}
       const r=await api('avatar',{method:'POST',body:{data:a}});
       done(r&&r.mod==='held'?'held':'');
     }else{await api('avatar',{method:'DELETE',body:{}});done('')}
@@ -85,7 +107,8 @@ async function avaPush(){
     /* Blocked by the server's check: the same explanation. Refused for what
        the photo is: say so once and stop asking — the same photo will be
        refused again. Offline or a limit: try later. */
-    if(e&&e.code==='photo.blocked'){done('blocked');phcRefusal()}
+    if(e&&(e.code==='photo.blocked'||e.status===400)&&avaInDrop(a)){}
+    else if(e&&e.code==='photo.blocked'){done('blocked');phcRefusal()}
     else if(e&&e.status===400){done('');toast(t('body.avaRefused'),{kind:'warn'})}
   }finally{
     AVABUSY=false;AVACHECK=false;avaModDraw();
