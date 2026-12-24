@@ -183,8 +183,16 @@ t('a file names the shoes: they are the footwear, and the bike of the ride stays
 t('the ready set of a new bike: only what was left ticked, with what the bike did before the app, and no number to check at',()=>{
   fresh('2025-01-01');const b=bike({base:{km:1200}});const l=A.gearAddSet(b,['chain','tyre','chain','wing'],true);is(l.length,2);is(l.map(x=>A.gearUsed(x).km),[1200,1200]);
   is([A.gearParts(b).now.map(x=>x.kind),l.flatMap(x=>A.gearCare(x)).length],[['chain','tyre'],0]);is(A.gearUsed(A.gearAddSet(b,['drive'],false)[0]).km,0);is(A.gearAddSet(b,[]),[])});
+t('new shoes made the default in the evening: today\'s ride with no time of day keeps the old pair, and its bike',()=>{
+  fresh('2025-01-01');const b=bike(), o=A.gearAdd({kind:'bikeshoes',name:'Старі'}), n=A.gearAdd({kind:'bikeshoes',name:'Нові'});A.gearDefaultSet('bike',b);A.gearDefaultSet('bike',o);
+  const f=by('bike','2025-01-02')[0];go(f.date,'20:00');const a=ride(Object.assign({},f,{t:''}));is(A.gearRide(a).foot,o);
+  A.gearDefaultSet('bike',n);const r=A.gearRide(a);is([r.foot,r.footHow,r.g,r.how],[o,'hand',b,'def'])});
+t('shoes chosen by hand, changed and undone: the pair chosen first is back, not the bike and not nothing',()=>{
+  fresh();const b=bike(), x=A.gearAdd({kind:'bikeshoes',name:'Літні'}), y=A.gearAdd({kind:'bikeshoes',name:'Зимові'}), R=by('bike').slice(0,1);
+  A.gearAssign(keys(R),x);const was=A.gearAssign(keys(R),y);is(A.gearUsed(y).n,1);A.gearAssignBack(was);
+  is([A.gearUsed(x).n,A.gearUsed(y).n,A.gearUsed(b).n],[1,0,0])});
 t('a service leaves with all it brought: no id of its workouts stays in the gear, and what each thing loses is said before',()=>{
-  fresh();const b=bike(), f=A.gearAdd({kind:'bikeshoes',name:'Літні'}), R=by('bike').slice(0,10), out=R.slice(0,4);A.gearAssign(keys(R),b);A.gearAssign(keys(R),f);
+  fresh();const b=bike();go('2026-05-01','12:01');const f=A.gearAdd({kind:'bikeshoes',name:'Літні'}), R=by('bike').slice(0,10), out=R.slice(0,4);A.gearAssign(keys(R),b);A.gearAssign(keys(R),f);
   const acts=A.ST.activities.filter(a=>out.some(x=>x.ext===a.ext)), L=A.gearLoses(acts);is(L.map(x=>[x.id,x.n]),[[b,4],[f,4]]);near(L[0].km,km(out));
   A.ST.activities=A.ST.activities.filter(a=>acts.indexOf(a)<0);is(A.gearForget(out.map(a=>a.ext)),8);const s=JSON.stringify(A.ST.gear);ok(!out.some(a=>s.includes('e:'+a.ext+'"')),'an id is still there');is(A.gearUsed(b).n,6)});
 t('the default bike deleted: the next ride has no bike and nobody\'s name on it',()=>{
