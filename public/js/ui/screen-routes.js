@@ -220,7 +220,7 @@ function viewTrail(p){
       (own?'':'<p class="tiny dim">'+esc(t('trails.source'))+': <span translate="no">'+esc(o.op?t('trails.bySrc',{by:o.by,op:o.op}):o.by||'')+'</span></p>')})+'</div>');
 }
 /* What following needs of the phone, said before "Start" and, on the web, again on the way: only there the screen must stay on. */
-const rtCare=short=>short&&appNative()?'':'<p class="rt-care">'+icon('phoneUp',22)+'<span><b>'+esc(t(appNative()?'trails.gpsEats':'trails.screen'))+'</b>'+(short?'':esc(t('trails.battery')))+'</span></p>';
+const rtCare=short=>short&&storeApp()?'':'<p class="rt-care">'+icon('phoneUp',22)+'<span><b>'+esc(t(storeApp()?'trails.gpsEats':'trails.screen'))+'</b>'+(short?'':esc(t('trails.battery')))+'</span></p>';
 /* Asked once, here: a route already being followed is never cut off (routeCan, domain/routes.js). */
 function rtGo(id,c){if(routeCan('guide'))go('trailGo',{id:id,c:c})}
 function rtHow(){
@@ -329,8 +329,8 @@ function rtPanel(){
   let top;
   if(G&&G.fail)top=say('gps','locate',t('trails.lostH'),[t('trails.noPos')]);
   else if(!G||!G.at)top='<div class="rt-say">'+uiWaitIn(t('trails.gps'))+'</div>';
-  else if(G.gone)top=say('gps','locate',t('trails.lostH'),[t('trails.lostT',{t:new Date(G.at.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}),was,t('trails.signs')]);
-  else if(S&&S.weak)top=say('gps','locate',t('trails.weakH',{n:rtMeters(G.at.acc)}),[t('trails.weakT'),was]);
+  else if(G.gone)top=say('gps','locate',t('trails.lostH'),[t(was?'trails.lostOff':'trails.lostT',{t:new Date(G.at.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}),n:rtMeters(S?S.off:0)}),t('trails.signs')]);
+  else if(S&&S.weak)top=say('gps','locate',t('trails.weakH',{n:rtMeters(G.at.acc)}),[was||t('trails.weakT'),t('trails.signs')]);
   else if(S&&S.off>2000)top='<div class="rt-say">'+esc(t('trails.far',{n:fmtNum(Math.round(G.start))}))+'</div>';
   else if(S&&S.lost)top=say('out','warn',t('trails.offH',{n:rtMeters(S.off)}),[t('trails.off')]);
   else{
@@ -373,7 +373,7 @@ function rtAsk(){
 }
 /* On the web the screen is kept on; the phone lets go of that whenever the app is left, so it is asked again on the way back. */
 function rtAwake(){
-  if(!RT_GO||appNative()||!navigator.wakeLock||document.visibilityState!=='visible')return;
+  if(!RT_GO||storeApp()||!navigator.wakeLock||document.visibilityState!=='visible')return;
   navigator.wakeLock.request('screen').then(l=>{if(RT_GO)RT_GO.lock=l;else l.release()},()=>{});
 }
 document.addEventListener('visibilitychange',function(){rtAwake();if(document.visibilityState==='visible')rtBeat()});

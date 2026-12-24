@@ -1,13 +1,9 @@
-/* OVERHUMAN — where the positions of a walk come from, and what runs the app: the one place that knows either.
+/* OVERHUMAN — where the positions of a walk come from: the one place that knows.
    Following a route (ui/screen-routes.js) and the rules (domain/routes.js) see only plain positions, so the store app's own
    source, which goes on with the screen off, takes the place of the browser's here and nowhere else. */
 
-/* The store app (a Capacitor shell, decided and not built yet) says so itself; everything else is the web, a page put on
-   the home screen included. Before the store app goes out it must have its own source below: on the strength of this answer
-   the screen stops saying that following works only while the screen is on. */
-function appNative(){
-  return typeof Capacitor!=='undefined'&&!!Capacitor&&typeof Capacitor.isNativePlatform==='function'&&!!Capacitor.isNativePlatform();
-}
+/* Before the store app (storeApp(), core/store-app.js) goes out it must have its own source here: there the screen no longer
+   says that following works only while the screen is on. */
 /* The browser's own. A source has can() and watch(got, failed), which gives back the way to stop it. got:
    {lat, lon, acc in metres, head in degrees or null, speed in m/s or null, at in ms}; failed(denied). */
 const PLACE_WEB={

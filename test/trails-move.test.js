@@ -61,9 +61,9 @@ const ID='osm:1417687', D=1/111195;
     ok(/screen is on/.test(r.t)&&/full battery/.test(r.t)&&r.above,JSON.stringify(r));
   });
   await t('in the store app the note about the screen is not there, before Start or on the way; the battery advice stays',async()=>{
-    const r=await ev(()=>{const at=()=>[document.querySelector('.rt-one .rt-care').innerText,rtPanel()],web=[appNative(),...at()];window.Capacitor={isNativePlatform:()=>false};web.push(appNative());
-      window.Capacitor={isNativePlatform:()=>true};render();const own=[appNative(),...at()];delete window.Capacitor;render();return{web,own}});
-    is([r.web[0],r.web[3],r.own[0]],[false,false,true],'a shell that says it is the web is the web'); ok(/screen is on/.test(r.web[1])&&/screen is on/.test(r.web[2]),'web '+r.web);
+    const r=await ev(()=>{const at=()=>[document.querySelector('.rt-one .rt-care').innerText,rtPanel()],web=[storeApp(),...at()];window.Capacitor={getPlatform:()=>'web'};web.push(storeApp());
+      window.Capacitor={getPlatform:()=>'ios'};render();const own=[storeApp(),...at()];delete window.Capacitor;render();return{web,own}});
+    is([r.web[0],r.web[3],r.own[0]],['','','ios'],'a shell that says it is the web is the web'); ok(/screen is on/.test(r.web[1])&&/screen is on/.test(r.web[2]),'web '+r.web);
     ok(!/screen/i.test(r.own[1])&&/battery/.test(r.own[1])&&/power bank/.test(r.own[1])&&!/screen is on|rt-care/.test(r.own[2])&&/Finish/.test(r.own[2]),'store app '+r.own);
   });
   await t('the browser gives its positions in the plain form the screen reads, says when it is refused, and can be stopped',async()=>{
@@ -88,12 +88,12 @@ const ID='osm:1417687', D=1/111195;
     for(let i=0;i<5;i++)await give(la+200*D,lo,150); let s=await say(); ok(/GPS is not exact: ±150 m/.test(s)&&!/off the route/.test(s)&&!/to go/.test(s),s); is(await ev(()=>!!document.querySelector('.rt-off.out')),false);
     for(let i=0;i<3;i++)await give(la+200*D,lo,7); s=await say(); const n=await ev(()=>Math.round(RT_GO.st.off)); ok(n>50&&n<=201,'off '+n);
     ok(s.includes((n<100?n:Math.round(n/10)*10)+' m to the trail')&&/off the route/.test(s)&&!/GPS/.test(s),s);
-    await give(la+200*D,lo,150); s=await say(); ok(/not exact/.test(s)&&/When last known, the trail was \d+ m away/.test(s),s);
+    await give(la+200*D,lo,150); s=await say(); ok(/not exact/.test(s)&&/Last sure position: \d+ m off the trail/.test(s)&&/Follow the marks/.test(s),s); is(await ev(()=>document.querySelectorAll('.rt-off span span').length),2,'two lines, no more');
     await give(la,lo,7); s=await say(); ok(/to go/.test(s)&&!/off the route/.test(s),s);
   });
   await t('the signal is lost: an old position is never shown as now; the phone is asked again, and a new one puts it right',async()=>{
     const n=await ev(()=>__geo.n); await ev(()=>{__geo.skew+=30000;rtBeat()}); ok(/to go/.test(await say()),'30 s is still now'); ok(await ev(()=>__geo.n)>n,'the phone was not asked again');
-    await ev(()=>{__geo.skew+=20000;rtBeat()}); const s=await say(); ok(/No GPS signal/.test(s)&&/not now/.test(s)&&!/to go/.test(s)&&!/off the route/.test(s),s); const m=await mark(); if(m)is(m.slice(0,2),[true,false]);
+    await ev(()=>{__geo.skew+=20000;rtBeat()}); const s=await say(); ok(/No GPS signal/.test(s)&&/Position from \d\d:\d\d( [AP]M)?, not now/.test(s)&&/Follow the marks/.test(s)&&!/to go/.test(s)&&!/off the route/.test(s),s); const m=await mark(); if(m)is(m.slice(0,2),[true,false]);
     /* a cached reading from before is no news */
     await ev(a=>__geo.f({lat:a[0],lon:a[1],acc:5,head:90,speed:1,at:Date.now()-50000+1000}),[la,lo]); ok(/No GPS signal/.test(await say()),'an old reading taken for a new one');
     await give(la,lo,7); ok(/to go/.test(await say())); const k=await mark(); if(k)is(k[0],false);
