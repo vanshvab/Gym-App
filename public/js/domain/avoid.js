@@ -435,48 +435,12 @@ function painPick(d,ei,id){
   painLift(en);en.own=1;return ei;
 }
 
-/* ---------- the first weight after a mark is taken off ----------
-   When and how to come back is the person's or their clinician's to say (Ivan, 24 Dec: «людина сама вписує першу вагу»).
-   So the app suggests nothing for the first workout with such a movement: the field is empty, and what was lifted before
-   the break stands beside it. From the weight typed the usual rules go on, but for BACK_WEEKS from that workout they
-   never suggest more than has been lifted since, and no maximum is tried.
-   profile.injBack[key] = {area, limb, side, how, off, from, at}: a mark taken off, a decision that syncs. */
-// @source S320
-const BACK_WEEKS=4;
-/* Kept only for a mark that stood for at least a day: one tapped by mistake asks for nothing. */
-function backNote(x){
-  if(!x||(x.since&&x.since>=today()))return;
-  const p=ST.profile, k=x.limb?'l:'+x.limb+':'+(x.side||''):(x.how==='move'?'m:':'a:')+x.area;
-  if(!p.injBack)p.injBack={};
-  p.injBack[k]={area:x.area||null,limb:x.limb||null,side:x.side||null,how:x.how||null,off:(x.off||[]).slice(),from:today(),at:stampAt()};
-}
-/* Where a movement is after a mark came off -> null · {first, was:{w,reps,date}} · {max} the most lifted since. */
-function backAt(exId,day){
-  const all=ST.profile&&ST.profile.injBack, e=exById(exId); if(!all||!e||!trackHasReps(exTrack(e)))return null;
-  const d=day||today(), from=Object.keys(all).map(k=>all[k]).filter(r=>r&&r.from<=d&&(r.limb?limbHit(r,e):injHit(r,e))).map(r=>r.from).sort().pop();
-  if(!from)return null;
-  const had=ST.sessions.filter(s=>s.date<=d&&(s.entries||[]).some(x=>x.exId===exId&&!x.rec&&workSets(x).length));
-  const top=s=>s.entries.filter(x=>x.exId===exId&&!x.rec&&workSets(x).length).map(x=>topSet(x,s.date)).filter(Boolean);
-  const since=had.filter(s=>s.date>=from), old=had.filter(s=>s.date<from).sort((a,b)=>a.date<b.date?1:-1)[0];
-  if(!old)return null;                                       // never lifted before the mark: an ordinary new movement
-  if(!since.length){const w=top(old)[0];return w?{first:true,was:{w:w.w,reps:w.reps,date:old.date}}:null}
-  if(dayGap(since.map(s=>s.date).sort()[0],d)>=BACK_WEEKS*7)return null;
-  const ws=[].concat(...since.map(top)).map(x=>+x.w||0);
-  return{max:exAsst(exId)?Math.min(...ws):Math.max(...ws)};  // help taken off a machine is the load there
-}
-/* What the weight engine suggests (meso.js suggestLoad), held by the body. A movement that loads a marked place and was
-   chosen by hand keeps last time's weight: no climbing into pain. */
+/* What the weight engine suggests (meso.js suggestLoad) for a movement that loads a marked place and was chosen by hand:
+   last time's weight, no climbing into pain. */
 function bodyLoad(exId,sg){
-  if(!sg)return sg;
-  const b=bodyBlocked(exId);
-  if(b){
-    const lp=lastPerf(exId), top=lp&&lp.top;
-    return Object.assign({},sg,{w:top&&top.w>0&&(!(sg.w>0)||sg.w>top.w)?top.w:sg.w,why:t('pain.hold',{area:tr(bodyPlace(b))})});
-  }
-  const a=backAt(exId); if(!a)return sg;
-  if(a.first)return Object.assign({},sg,{w:'',reps:null,why:null});
-  const over=exAsst(exId)?sg.w<a.max:sg.w>a.max;
-  return over?Object.assign({},sg,{w:a.max,why:t('avoid.backHold',{n:BACK_WEEKS})}):sg;
+  const b=sg&&bodyBlocked(exId); if(!b)return sg;
+  const lp=lastPerf(exId), top=lp&&lp.top;
+  return Object.assign({},sg,{w:top&&top.w>0&&(!(sg.w>0)||sg.w>top.w)?top.w:sg.w,why:t('pain.hold',{area:tr(bodyPlace(b))})});
 }
 
 /* ---------- something changed ----------

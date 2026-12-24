@@ -111,7 +111,7 @@ function peakLoad(exId,full,pct,date){
 
 /* ---------- which lifts ---------- */
 /* Every lift the person could test, with why not when not:
-   [{id, n, need, ok, why:''|'few'|'none'|'injury'|'hurts'|'back'|'noest', base}]
+   [{id, n, need, ok, why:''|'few'|'none'|'injury'|'hurts'|'noest', base}]
    Qualifies: LIFT_MIN counted sessions in the last LIFT_DAYS (S13, liftRowsAll)
    and a recent estimate. A lift with no data is listed only if it is a classic. */
 function peakCands(asOf){
@@ -124,7 +124,6 @@ function peakCands(asOf){
     const hurt=typeof exBlocked==='function'?exBlocked(id):null;
     let why='';
     if(hurt&&bodyPlace(hurt))why=hurt.why==='hurts'?'hurts':'injury';
-    else if(typeof backAt==='function'&&backAt(id,day))why='back';
     else if(!n&&!seen[id])why='none';
     else if(n<LIFT_MIN)why='few';
     else if(!base)why='noest';

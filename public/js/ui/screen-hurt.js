@@ -48,12 +48,6 @@ function painSkip(ei){
   toast(t('avoid.skipped'),{action:{label:t('avoid.undo'),fn:function(){if(en.pain)en.pain.skip=false;save();render()}}});
 }
 
-/* The first workout with a movement after its mark came off: the weight field is empty, what was before stands here. */
-function backBlock(en){
-  const a=en.pain||en.own?null:backAt(en.exId); if(!a||!a.first)return'';
-  return'<div class="extarget back-first"><b class="num">'+esc(t('avoid.backWas',{w:decBox(wShow(a.was.w,en.exId)),reps:a.was.reps,date:fmtDate(a.was.date)}))+'</b><span>'+esc(t('avoid.backStart'))+'</span></div>';
-}
-
 /* ---------- a mark that shuts a whole place because of one movement ----------
    Made before a mark could name one movement. Asked once, in the workout and in Profile; both answers are kept. */
 function injWideHtml(i,from){

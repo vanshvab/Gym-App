@@ -132,28 +132,6 @@ const ok=(name,c,why)=>{if(c){pass++;console.log('PASS '+name)}else{fail++;conso
   ok('marking the place after one movement shuts the place',m1.wide);
   ok('a marked movement of the own plan keeps its place, the plan is untouched and the sets return with the mark gone',m1.held[0]&&!m1.held[1]&&m1.ch===0&&m1.plan&&!m1.back[0]&&m1.back[1],js(m1));
 
-  /* A mark taken off: the person types the first weight (Ivan, 24 Dec). Before the break: 85 kg. */
-  const b1=await P.page.evaluate(()=>{
-    const id='s_bench_press',m=ST.mesos.find(x=>x.active),di=m.days.findIndex(d=>d.slots.some(s=>s.exId===id));
-    ST.draft=null;ST.profile.injBack={};
-    const go1=()=>{ST.draft=null;beginDay(m,di,2);const en=ST.draft.entries.find(x=>x.exId===id),ei=ST.draft.entries.indexOf(en),el=document.getElementById('sw_'+ei+'_'+(en.sets.length-1));
-      return{w:en.sets.map(s=>s.w),tgt:en.tgt.w,guess:setGuess(en,en.sets.length-1).w,box:el?[el.value,el.placeholder]:null,txt:(document.querySelector('.back-first')||{}).textContent||''}};
-    ST.profile.inj=[{area:'chestA',how:'tweak',since:today(),off:[]}];injDrop(0);const slip=backAt(id);
-    ST.profile.inj=[{area:'chestA',how:'tweak',since:addDays(today(),-20),off:[]}];injDrop(0);closeSheet();
-    const was=backAt(id).was,first=go1();
-    const old=ST.sessions.slice();
-    const add=(day,w)=>ST.sessions.push({id:'x'+day,date:addDays(today(),day),started:1,mesoId:m.id,week:2,dayIdx:di,entries:[{exId:id,sets:[{w,reps:12,rir:4,done:true}],tgt:{w,reps:8,rir:2,lo:6,hi:10}}]});
-    Object.values(ST.profile.injBack)[0].from=addDays(today(),-10);add(-7,40);const wk1=suggestLoad(id,m,2,{dayIdx:di}).w,max=peakCands().find(c=>c.id===id).why;
-    ST.sessions=old.slice();Object.values(ST.profile.injBack)[0].from=addDays(today(),-40);add(-28,40);const later=backAt(id);
-    ST.sessions=old;ST.profile.injBack={};ST.draft=null;save();
-    return{slip,was,first,wk1,max,later};
-  });
-  ok('a mark tapped by mistake and taken off the same day asks for nothing',b1.slip===null);
-  ok('the first weight after a mark is empty, never put in, and the weight before the break is shown',
-    b1.first.w.every(w=>w==='')&&!b1.first.tgt&&b1.first.guess===''&&b1.first.box&&b1.first.box.join('')===''&&b1.was.w>0&&b1.first.txt.includes(String(b1.was.w)),js(b1.first)+js(b1.was));
-  ok('for the first weeks no more than the weight typed is suggested, and no maximum',b1.wk1===40&&b1.max==='back',js([b1.wk1,b1.max]));
-  ok('four weeks after the first workout the usual rules go on alone',b1.later===null,js(b1.later));
-
   /* The diagnosis goes nowhere but the person's own account copy. Each sender is the real one; the wire is read. */
   sent.length=0;
   await P.page.evaluate(async()=>{

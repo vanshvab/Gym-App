@@ -61,10 +61,6 @@ strings('avoid',{
   wideOne:         ['Only this movement','Лише цю вправу'],
   wideAll:         ['The whole place','Усе місце'],
   fbMarked:        ['its place is marked, so no set is added','його місце позначено, тож сет не додаю'],
-  backWas:         ['Before the break: {w} kg × {reps}, {date}','До перерви: {w} кг × {reps}, {date}'],
-  backStart:       ['Start lighter. When and how to come back is up to you or your doctor or physiotherapist.','Почни легше. Коли й як вертатися, вирішуєш ти або твій лікар чи фізіотерапевт.'],
-  backHold:        ['You are coming back after a break. The weight is not raised for the first {n} weeks','Ти повертаєшся після перерви. Перші {n} тижні вага не росте'],
-  backMax:         ['Back after a break — no max attempts for the first {n} weeks','Після перерви — перші {n} тижні без максимальних спроб'],
   fixDrop:         ['the place is empty: {area} is marked','місце порожнє: позначено {area}'],
   /* the gym's equipment classes */
   'eq.barbell':    ['Barbell','Штанга'],
