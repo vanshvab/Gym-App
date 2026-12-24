@@ -129,7 +129,8 @@ function deskLay(plan){
   built.forEach(function(d){root.appendChild(d)});
   const left=rest.filter(function(n){return n.nodeType===1});
   if(left.length)root.appendChild(make({c:'dkrestof',n:left}));
-  DESKLAID={root:root,order:order};
+  DESKLAID={root:root,order:order,after:plan.after};
+  if(plan.after)plan.after();   // what is drawn to the size of its place
 }
 /* Before a drawing is compared with the last one (viewPut, app.js) its nodes stand in their own order again. */
 function deskUndo(){
@@ -206,6 +207,7 @@ function deskInit(){
     const mq=window.matchMedia(DESK_COLS);
     const re=function(){deskCols()};
     if(mq.addEventListener)mq.addEventListener('change',re);else if(mq.addListener)mq.addListener(re);
+    let rs=null;window.addEventListener('resize',function(){clearTimeout(rs);rs=setTimeout(function(){if(DESKLAID&&DESKLAID.after&&DESKLAID.root.isConnected)DESKLAID.after()},120)});
     const mw=window.matchMedia(DESK_WIDE);
     const rw=function(){const s=document.getElementById('scrim');if(mw.matches&&s)deskSheetOpened(s);else deskSheetClosed()};
     if(mw.addEventListener)mw.addEventListener('change',rw);else if(mw.addListener)mw.addListener(rw);

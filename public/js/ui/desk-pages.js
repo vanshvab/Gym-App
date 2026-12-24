@@ -56,6 +56,28 @@ DESK_PLANS.food=function(v){
       r.foot?{c:'',n:r.foot}:[])}]};
 };
 
+/* ---------- Health ---------- today and recovery across, the weight beside its reminders, the body's three cards in a row */
+DESK_PLANS.health=function(v){
+  const root=v.querySelector(':scope>.k-blocks');
+  if(!root||cedOn('health')||!root.querySelector(':scope>#hweight'))return null;
+  const kids=dkKids(root), id=s=>root.querySelector(':scope>#'+s), has=s=>kids.find(e=>e.querySelector(s));
+  const today=has('.ht-strip'), folds=has('.hfold'), foot=has('.ced-foot'), wt=id('hweight'), rem=id('hremind');
+  const three=['htape','hfat','hphotos'].map(id).filter(Boolean);
+  const known=[today,folds,foot,wt,rem].concat(three), top=[], low=[];
+  kids.filter(e=>known.indexOf(e)<0).forEach(e=>(kids.indexOf(e)<kids.indexOf(wt)?top:low).push(e));
+  const row=(e,c)=>e&&{c:c+' dkcard1',n:[e]};
+  return{root:root,after:dkWeightFit,tree:[{c:'dkg',n:[row(today,'')].concat(top.map(e=>row(e,'')),
+    [row(wt,rem?'s7':''),row(rem,'s5')],three.map(e=>row(e,'s'+12/three.length)),low.map(e=>row(e,'')),[row(folds,''),row(foot,'')])}]};
+};
+/* The weight's line takes the height its card has beside the reminders: drawn again for that box, the phone's drawing hidden under it. */
+function dkWeightFit(){
+  const box=document.querySelector('.dkx>#hweight .chartbox'); if(!box)return;
+  const old=box.querySelector('.dkown'); if(old)old.remove();
+  const w=Math.floor(box.clientWidth), h=Math.floor(box.clientHeight), pts=bodyWeightPts();
+  if(w<340||pts.length<2)return;
+  box.appendChild(dkOwn(bodyWeightLine(pts,{w:w,h:Math.max(160,h)})));
+}
+
 /* "/" opens the food search from the diary, as on every site with a search. Never while something is being typed. */
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',function(e){
   if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!document.body.classList.contains('dkp')||TAB!=='food'||document.getElementById('scrim'))return;

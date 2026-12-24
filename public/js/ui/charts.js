@@ -7,7 +7,7 @@
 function lineChart(pts,opt){
   opt=opt||{};
   if(pts.length<2)return'<p class="muted sm center" style="padding:18px 0">Потрібно щонайменше 2 записи</p>';
-  const W=320,H=130,L=38,R=8,T=12,B=22;
+  const W=opt.w||320,H=opt.h||130,L=38,R=8,T=12,B=22;   // w, h: the box's own size where it has one (ui/desk-pages.js)
   const vals=pts.map(p=>p.v), mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
   /* The axis never spans less than 6% of the values it shows. Fitted tight
      to the data, a 1% rise in an e1RM filled the whole height and read as a

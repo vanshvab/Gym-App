@@ -17,7 +17,8 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not ok')};
 const t=async(n,f)=>{try{await f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('  FAIL '+n+'\n       '+String(e&&e.message||e).split('\n')[0])}};
 const FOOD="[['breakfast',480,'spinach-omelette'],['lunch',780,'chicken-rice-broccoli'],['snack',960,'yogurt-berries']].forEach(function(x,n){const r=RECIPES.find(q=>q.id===x[2]),m=recipeMacros(r),g=r.items.reduce((s,i)=>s+i[1],0),k=100/g;ST.food.log.push({id:'pc'+n,date:today(),t:x[1],name:rcpName(r.id),g:g,per:{kcal:m.kcal*k,p:m.p*k,c:m.c*k,f:m.f*k},nut:{}})});";
 /* page: how it is opened, and the place its first card must stand in */
-const PAGES={food:{go:"NAV=[];TAB='food';viewSet('food.scope','log')",has:'.dkm .dvhead'}};
+const PAGES={food:{go:"NAV=[];TAB='food';viewSet('food.scope','log')",has:'.dkm .dvhead'},
+  health:{go:"NAV=[];TAB='health'",has:'.s7>#hweight'}};
 const only=process.argv[2];
 
 const open=async(o)=>{const P=await boot({lang:o.lang||'uk',seed:'lifter',clock:'2026-12-21T17:30:00',page:{viewport:{width:o.w,height:900},colorScheme:o.th||'dark',reducedMotion:'reduce'}});
