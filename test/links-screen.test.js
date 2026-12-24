@@ -92,10 +92,14 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
     });
     await t(lang + ': disconnecting Wahoo says how many workouts go and deletes them after a reload too; Polar\'s stay', async () => {
       await put(); is(await has(), FULL); LINKS = [svc('wahoo', 'Wahoo', { on: true })]; await open(LINKS);
+      /* the charts on this phone (data/ride-traces.js), and one of a ride another phone has deleted */
+      const charts = () => ev(async () => { const o = []; for (const n of [1, 2, 3, 9]) if (await photoGet(traceKey('file:' + n))) o.push(n); return o });
+      await ev(async () => { for (const n of [1, 2, 3, 9]) await photoPut(traceKey('file:' + n), { v: 1 }) }); is(await charts(), [1, 2, 3, 9]);
       await pg.click('button:has-text("' + (lang === 'en' ? 'Disconnect' : 'Відключити') + '")'); await pg.waitForSelector('#scrim'); await pg.waitForTimeout(200);
       const q = await ev(() => document.querySelector('#scrim').innerText); ok(/Wahoo brought \(1\) are deleted|прийшли з Wahoo \(1\), тут видаляться/.test(q), q); is(await has(), FULL, 'asked, not yet done');
       LINKS = [svc('wahoo', 'Wahoo')]; await pg.locator('#scrim button', { hasText: lang === 'en' ? 'Disconnect' : 'Відключити' }).last().click(); await pg.waitForFunction(() => !ST.activities.some(a => a.id === 'w1'));
-      is(await has(), LEFT); ok(await ev(() => isGone('act', 'w1') && !(ST.extGone || []).includes('file:1')), 'tombstone, and free to come back');
+      is(await has(), LEFT); await pg.waitForTimeout(200); ok(!(await charts()).some(n => n < 3), 'its charts go with it'); await ev(() => traceSweep()); await pg.waitForTimeout(200); is(await charts(), [3], 'Polar\'s chart stays, the orphan goes');
+      ok(await ev(() => isGone('act', 'w1') && !(ST.extGone || []).includes('file:1')), 'tombstone, and free to come back');
       await pg.reload(); await pg.waitForFunction(() => typeof ST === 'object' && ST.activities); is(await has(), LEFT);
     });
     await t(lang + ': access ended on Wahoo\'s side: the date is said, and only a week later the workouts go; an error deletes nothing', async () => {

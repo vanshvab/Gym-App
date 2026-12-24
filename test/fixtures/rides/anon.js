@@ -30,6 +30,6 @@ function fit(b){
   b.writeUInt16LE(c,end);return b;
 }
 if(/\.fit$/i.test(src))b=fit(b);
-else{let s=b.toString('utf8').replace(/\s*<Position>[\s\S]*?<\/Position>/g,'').replace(/\s*<wpt[\s\S]*?<\/wpt>/g,'').replace(/<UnitId>\d+</g,'<UnitId>0<')
+else{let s=b.toString('utf8').replace(/\s*<Position>[\s\S]*?<\/Position>/g,'').replace(/\s*<wpt[\s\S]*?<\/wpt>/g,'').replace(/(<trk>\s*)<name>[^<]*<\/name>\s*/g,'$1').replace(/<UnitId>\d+</g,'<UnitId>0<')
   .replace(/lon="(-?[\d.]+)"/g,(m,x)=>'lon="'+(+x-40).toFixed(9)+'"').replace(/(min|max)lon="[^"]*"/g,'$1lon="0"');b=Buffer.from(s)}
 fs.writeFileSync(out,/\.gz$/.test(out)?zlib.gzipSync(b,{level:9}):b);

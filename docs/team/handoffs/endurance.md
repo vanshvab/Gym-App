@@ -75,7 +75,11 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 ## 23 Dec: the workout screen and the power curve (`ui/screen-act.js` route `act`, `ui/screen-curve.js` route `curve`)
 - `actDetail` opens the screen for everything but strength, which keeps its sheet. `calOfAct` finds the plan a workout belongs to.
-- Run cadence is not shown: some files count one foot, some both. There is no second-by-second trace, so no ride chart and no minutes in power zones.
+- Ride chart (24 Dec): a file's power and pulse are kept on this phone only (`domain/ride-trace.js`, `data/ride-traces.js`, the
+  photos' store), at most 3,600 averages a ride; not synced, not exported (Ivan's choice D). Importing the same file on
+  another phone brings the chart without a second workout. Rides that came from Garmin's connection have no chart.
+  With no plan the screen says Laps, with one whose steps match it says Intervals.
+- Run cadence is not shown: some files count one foot, some both. 
 - The curve reads `pwrRides`: a ride stored twice is counted once. The threshold is not taken from the best 20 minutes (a calculation, for Ivan).
 
 ## 23 Dec: building a workout (`ui/screen-build.js`, route `calEdit`)

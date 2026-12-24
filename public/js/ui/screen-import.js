@@ -81,6 +81,7 @@ async function importPicked(inp){
     files.push(importRefused(list[0].name,'не вдалося прочитати: '+String((e&&e.message)||e)));
   }finally{try{if(lock)lock.release()}catch(e){}}
   IMP={choices:{},files:rideGather(files)};
+  for(const f of IMP.files)if(f.kind==='rides')await traceLook(Object.keys(f.parcel.traces||{}));
   importNext();
 }
 const importRefused=(name,why)=>{const x=importInspect(name,'');x.err=why;return x};

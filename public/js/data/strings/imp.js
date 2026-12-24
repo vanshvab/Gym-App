@@ -202,6 +202,8 @@ strings('imp',{
   ridesAdded:   {en:{one:'{n} workout added',other:'{n} workouts added'},uk:{one:'Додано {n} тренування',few:'Додано {n} тренування',many:'Додано {n} тренувань',other:'Додано {n} тренування'}},
   ridesFilled:  {en:{one:'{n} is already in your history. It will gain what it lacks: laps, power and the like.',other:'{n} are already in your history. They will gain what they lack: laps, power and the like.'},uk:{one:'{n} вже є в історії. Допишу, чого там бракує: кола, потужність тощо.',few:'{n} вже є в історії. Допишу, чого там бракує: кола, потужність тощо.',many:'{n} вже є в історії. Допишу, чого там бракує: кола, потужність тощо.',other:'{n} вже є в історії. Допишу, чого там бракує: кола, потужність тощо.'}},
   ridesFilledDone:{en:{one:'Details added to {n} workout you already had.',other:'Details added to {n} workouts you already had.'},uk:{one:'Доповнено {n} тренування, яке вже було.',few:'Доповнено {n} тренування, які вже були.',many:'Доповнено {n} тренувань, які вже були.',other:'Доповнено {n} тренування, які вже були.'}},
+  ridesCharts:  ['The chart will appear on this phone for workouts you already have: {n}.','Графік з’явиться на цьому телефоні для тренувань, які вже є: {n}.'],
+  ridesChartsDone:['Charts added on this phone: {n}.','Графіків додано на цьому телефоні: {n}.'],
   ridesSame:    ['Already in your history, left as they are: {n}.','Уже є в історії, лишаю як є: {n}.'],
   ridesTwice:   ['The same workout picked twice, counted once: {n}.','Те саме тренування вибрано двічі, рахую раз: {n}.'],
   ridesSport:   ['Files that do not say the sport: {n}. What was it?','Файлів, де не вказано вид спорту: {n}. Що це було?'],

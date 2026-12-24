@@ -62,7 +62,7 @@ function actTwin(list,rec){
 /* What `from` has and `to` lacks. Zones are the exception: a watch's are
    counted against the watch's own maximum and ours against the app's, and
    train-load.js tells them apart by `source`, so they are not carried over. */
-const ACTM_OWN={id:1,ext:1,source:1,src:1,srcs:1,imp:1,dev:1,via:1,zones:1,date:1,t:1,type:1,gtype:1,ebike:1};
+const ACTM_OWN={id:1,ext:1,source:1,src:1,srcs:1,imp:1,dev:1,via:1,zones:1,hrCov:1,date:1,t:1,type:1,gtype:1,ebike:1};
 function actFill(to,from){
   const f={}, no=v=>v===undefined||v===null||v==='';
   Object.keys(from).forEach(k=>{if(!ACTM_OWN[k]&&!no(from[k])&&no(to[k]))f[k]=from[k]});
