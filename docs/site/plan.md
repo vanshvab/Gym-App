@@ -72,6 +72,10 @@ from `single-page-application` to `404-page` in both `[assets]` blocks. The app 
 `public/index.html` (shared: the script and the tags for shared links), `wrangler.toml` (tech), the skip list of the
 phone shell's build (PR #515), the tests that read `about.html`.
 
-## Later, only if Ivan asks
+## After the launch
 
-Norwegian for the home, support and account deletion pages.
+Norwegian for three pages only: home, support, account deletion.
+
+## Order
+
+The account deletion page describes the steps of PR #539 (one page, Delete, the code), so it is published after #539 is live.
