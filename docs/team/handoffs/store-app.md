@@ -3,7 +3,15 @@
 State of 24 Dec 2026. The one test for "this is a store app" is `storeApp()` (`public/js/core/store-app.js`): `'ios'`, `'android'` or `''`.
 Everything below is open work for whoever builds the shell. Without it the app fails closed: it sells nothing and promises nothing.
 
+## Location: only while the app is in use
+
+Ivan postponed maps and following by GPS on 24 Dec («Поки без карт»): the shell asks for location only while the app is in use (city, gym), never for constant or background location, and the store texts name no maps or routes, no "Soon". Nothing to build.
+
 ## Pro: nothing is for sale in the store apps
+
+**Stopped by Ivan's word, 24 Dec 2026: Pro is hidden everywhere and postponed without a date. Do not build the shell's or the server's part below until he says so.**
+Ready and kept for the day Pro returns: the store apps' closed paths (next paragraph), the thank-you card for the first 30, the texts in `strings/pro.js`, and `test/store-pro.test.js`.
+Not started: the purchase screen, `OverhumanStore`, `POST billing/store` and the two stores' notifications.
 
 Closed on every path in `public/js/ui/screen-pro.js`: `proNow` (never `buy`), `proOpen` (no Pro: a sheet that says what there is room for),
 `proBuy` / `proPortal` (do nothing), `proReturn`, `proMark`, `proStatsMark`, `viewProStore`. Whoever has Pro (bought on the website, a gift, a free
