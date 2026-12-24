@@ -642,8 +642,8 @@ function viewLog(){
        five paragraphs of advice (Ivan, 21 Dec: «Ну, от, маленька
        рекомендація для 5 хвилин» — the picture he approved). */
     const wl=wadvLineHtml(d,ei);
-    if(!en.pain&&(tl||en.hint||wk||wl))h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wl+wk+'</div>';
-    const bk=backBlock(en);h+=bk;
+    const bk=backBlock(en);
+    if(!en.pain&&(tl||en.hint||wk||wl||bk))h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+bk+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wl+wk+'</div>';
     h+=wcLogHtml(d,ei);
 
     const tk=exTrack(exById(en.exId)), timed=!trackHasReps(tk);

@@ -4243,7 +4243,7 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 /* The rest chip's stopwatch in --warn (the chip that opens editRest) (Ivan, 14 Dec: «І цю іконку також жовтим»); its text and background unchanged. */
 .exchips .chipbtn[onclick^="editRest("] svg{color:var(--warn)}
 .extarget b{display:block}
-.extarget span{display:block;color:var(--fg-2);margin-top:2px}
+.extarget span:where(:not(.k-info,.k-ig)){display:block;color:var(--fg-2);margin-top:2px}
 .oddslot:empty{display:none}
 .setrow input.oddin,.setrow .fbtn.oddin,.setrow.done input.oddin{border-color:var(--warn);
   box-shadow:0 0 0 1px var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--tile-2))}

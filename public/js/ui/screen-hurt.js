@@ -48,11 +48,14 @@ function painSkip(ei){
   toast(t('avoid.skipped'),{action:{label:t('avoid.undo'),fn:function(){if(en.pain)en.pain.skip=false;save();render()}}});
 }
 
-/* The first workout with a movement after its mark came off: the weight field is empty, what was before stands here. */
+/* The first workout with a movement after its mark came off: the weight field is empty, and one line of the target says to
+   go lighter than before; whose decision it is stands behind the (i) (Ivan, 24 Dec, of the longer card: «Жахливий текст»). */
 function backBlock(en){
   const a=en.pain||en.own?null:backAt(en.exId); if(!a||!a.first)return'';
-  return'<div class="extarget back-first"><b class="num">'+esc(t('avoid.backWas',{w:decBox(wShow(a.was.w,en.exId)),reps:a.was.reps,date:fmtDate(a.was.date)}))+'</b><span>'+esc(t('avoid.backStart'))+'</span></div>';
+  return'<span class="back-first num">'+esc(exAsst(en.exId)||!(a.was.w>0)?t('avoid.backStartAny'):t('avoid.backStart',{w:decBox(wShow(a.was.w,en.exId))}))+
+    uiInfo({label:t('avoid.backInfo'),onclick:'event.stopPropagation();backInfo()'})+'</span>';
 }
+function backInfo(){sheet('<h3>'+esc(t('avoid.backInfo'))+'</h3><p>'+esc(t('avoid.backInfoD'))+'</p>')}
 
 /* ---------- a mark that shuts a whole place because of one movement ----------
    Made before a mark could name one movement. Asked once, in the workout and in Profile; both answers are kept. */
