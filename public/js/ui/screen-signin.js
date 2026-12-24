@@ -79,7 +79,7 @@ function viewSignin(){
         'onkeydown="if(event.key===\'Enter\')authRequest()"')+
       uiBtn(t('signin.send'),'authRequest()','primary',' id="au_go"'))+
     '<p class="sm" id="au_msg" role="status" aria-live="polite">'+esc(SIGN_MSG)+'</p>'+
-    (code?uiBtn(t('signin.other'),'signinOther()'):(appleMay()?appleBtn():'')+(googleMay()?uiBtn(t('signin.google'),'authGoogle()'):'')))+
+    (code?uiBtn(t('signin.other'),'signinOther()'):(appleMay()?appleBtn():'')+(googleMay()?googleMark():'')))+
     '<div class="fs-legal"><span>'+esc(t('start.legal'))+'</span><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('start.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('start.priv'))+'</a></div>'+
     (own?'<div class="fs-legal"><button type="button" class="signin-data" onclick="signinData()">'+esc(t('signin.data'))+'</button></div>':'')+'</div>';
 }

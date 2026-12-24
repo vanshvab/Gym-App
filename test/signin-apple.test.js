@@ -65,6 +65,12 @@ async function open(o) {
           return { say: b.textContent, bg: s.backgroundColor, fg: s.color, asBig: B.height === G.height && B.width === G.width, above: B.bottom <= G.top, ratio: Math.round(parseFloat(s.fontSize) / B.height * 100), logo: im.length + ':' + (im[0].getBoundingClientRect().height === B.height), ink: /%22black%22|logo-black/.test(im[0].src) ? 'black' : 'white', right: (B.right - tx.right) / B.width >= .08, fits: sc.scrollHeight <= sc.clientHeight + 1, seen: G.bottom <= innerHeight }; }, dark);
         is(r, { say: lang === 'en' ? 'Sign in with Apple' : 'Увійти з Apple', bg: dark ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)', fg: dark ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)', asBig: true, above: true, ratio: 43, logo: '1:true', ink: dark ? 'black' : 'white', right: true, fits: true, seen: true }, dark ? 'dark' : 'light'); }
     });
+    await t(at + ': Google’s button had no logo; it is Google’s own Neutral button, and the step forward is violet', async () => {
+      for (const dark of [true, false]) {
+        const r = await p.evaluate(async d => { ST.settings.theme = d ? 'dark' : 'light'; render(); const g = document.querySelector('.signin [onclick="authGoogle()"]'), i = g.querySelector('img'), s = getComputedStyle(g), v = getComputedStyle(document.querySelector('#au_go')); await i.decode();
+          return { say: g.textContent, bg: s.backgroundColor, fg: s.color, line: s.borderTopWidth + s.boxShadow, font: s.fontFamily.split(',')[0].replace(/["']/g, ''), logo: i.naturalWidth + 'x' + i.naturalHeight, square: i.getBoundingClientRect().width === i.getBoundingClientRect().height && i.getBoundingClientRect().height === g.getBoundingClientRect().height, go: v.backgroundColor }; }, dark);
+        is(r, { say: lang === 'en' ? 'Sign in with Google' : 'Увійти через Google', bg: 'rgb(242, 242, 242)', fg: 'rgb(31, 31, 31)', line: '0pxnone', font: 'Google Sans', logo: '160x160', square: true, go: dark ? 'rgb(169, 139, 255)' : 'rgb(106, 69, 217)' }, dark ? 'dark' : 'light'); }
+    });
     if (!shell) { await P.close(); continue; }
     await t(lang + ': the sheet closed by the person says nothing; a failure is said, and nobody is signed in', async () => {
       await p.evaluate(() => { window.__cancel = 1; }); await p.click('#au_apple'); await p.waitForTimeout(300); is(await p.textContent('#au_msg'), '');

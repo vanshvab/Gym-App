@@ -18,6 +18,8 @@ function googleBtn(){
     '<p class="tiny dim" style="margin-top:10px">Та сама адреса — той самий акаунт, '+
     'хоч кодом, хоч через Google.</p>';
 }
+/* The sign-in screen's own: Google's logo as downloaded with its branding guidelines, never drawn or recoloured by us. */
+const googleMark=()=>'<button type="button" class="k-btn googlebtn" onclick="authGoogle()"><img src="img/google/g-neutral.png" alt="" width="54" height="54"><span>'+esc(t('signin.google'))+'</span></button>';
 /* A full page move, not fetch: the provider has to show its own screen, and
    an embedded view is refused by Google anyway. */
 function authGoogle(){ location.href='/api/auth/google/start' }
