@@ -23,11 +23,16 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
     return s&&{top:s.getBoundingClientRect().top,cur:e.getAttribute('data-cur')}});
   const open=async()=>{await p.evaluate(()=>{TAB='train';NAV=[];render();soreSheet(1)});await p.waitForSelector('.sheet .k-step');await p.waitForTimeout(500);
     return p.evaluate(()=>{const r=document.querySelector('.sheet .k-steptrack').getBoundingClientRect();return{x:r.left,y:r.top+r.height/2,w:r.width}})};
+  /* The finger is up: read the sheet once its own movement has ended, not after a fixed half second. On a busy machine
+     the 220 ms spring back was read half way (39 px off, back in place 100 ms later; CI, 24 Dec). A sheet that never
+     comes back runs out the wait and is then read where it hangs. */
+  const still=()=>p.waitForFunction(()=>{const s=document.querySelector('.sheet');
+    return!s||!s.classList.contains('dragging')&&!s.getAnimations().length},null,{timeout:5000}).catch(()=>{});
   /* the finger's way in ten moves; the sheet's furthest shift on the way */
   const go=async(x0,y0,x1,y1,ms)=>{const at=(await look()).top;let far=0;
     await touch('touchStart',[{x:x0,y:y0}]);
     for(let i=1;i<=10;i++){await touch('touchMove',[{x:x0+(x1-x0)*i/10,y:y0+(y1-y0)*i/10}]);await p.waitForTimeout(ms||20);far=Math.max(far,Math.abs((await look()).top-at))}
-    await touch('touchEnd',[]);await p.waitForTimeout(500);return Math.round(far)};
+    await touch('touchEnd',[]);await p.waitForTimeout(500);await still();return Math.round(far)};
 
   let r=await open(), a=await look();
   is(await go(r.x+4,r.y,r.x+r.w-4,r.y+60),0,'a sideways drag that drifts 60 px down: the sheet stands still');
@@ -40,7 +45,8 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
   b=await look();
   is([far>20,b&&b.top===a.top,b&&b.cur===a.cur],[true,true,true],'a pull down that starts on the slider moves the sheet, springs back and leaves the answer alone');
 
-  await go(r.x+r.w*.2,r.y,r.x+r.w*.2,r.y+420).catch(()=>{});await p.waitForTimeout(500);
+  await go(r.x+r.w*.2,r.y,r.x+r.w*.2,r.y+420).catch(()=>{});
+  await p.waitForFunction(()=>!document.querySelector('#scrim .sheet'),null,{timeout:5000}).catch(()=>{});
   is(await p.evaluate(()=>!!document.querySelector('#scrim .sheet')),false,'a long pull from the same place closes the sheet');
   is(P.errors,[],'no error on the page');
   await P.close();

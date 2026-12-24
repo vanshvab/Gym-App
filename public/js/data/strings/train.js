@@ -533,7 +533,8 @@ strings('sore',{
 /* pain is not soreness (domain/avoid.js injuries) */
 strings('pain',{
   title:  ['Where does it hurt?', 'Де болить?'],
-  hint:   ['Joint or sharp pain is not soreness: exercises that load the place are marked, a swap is offered, and their weight stops climbing until you remove it in Profile.', 'Біль у суглобі чи гострий — не кріпатура: вправи, що навантажують це місце, позначаються, пропонується заміна, а вага в них перестає рости, доки не прибереш це в профілі.'],
+  hint:   ['Joint or sharp pain is not soreness. Movements whose main muscles belong to the marked place lose the sets not done yet, and a swap is offered. If you keep one by hand, its weight does not go up. The rest stay, even if they load this place. The mark comes off in Profile.',
+           'Біль у суглобі чи гострий — не кріпатура. У вправах, де основні мʼязи з позначеного місця, незроблені сети прибираються й пропонується заміна. Якщо лишити таку вправу вручну, вага в ній не росте. Решта лишається, навіть якщо вантажить це місце. Позначка знімається у профілі.'],
   doctor: ['If the pain stays, see a doctor or a physiotherapist.', 'Якщо біль тримається — до лікаря чи фізіотерапевта.'],
   saved:  ['Marked: {area}', 'Позначено: {area}'],
   hold:   ['Loads a painful place ({area}): weight held', 'Навантажує болюче місце ({area}): вага не росте'],

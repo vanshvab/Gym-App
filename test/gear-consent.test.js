@@ -5,6 +5,7 @@
      - no answer, or no: the whole stored text does not name the bike, while a workout made beside it is there;
      - nothing the account sends takes the gear off the phone;
      - yes: the other phone has it. Taken back: the account forgets it, whoever syncs next, and both phones keep it;
+     - a service whose workouts have to go takes the choices made on them: its ids are left nowhere, on no phone;
      - signing out leaves nothing of it in the app for the next account, and it is back for its owner.
 
      node test/gear-consent.test.js */
@@ -14,7 +15,7 @@ let pass=0,fail=0;const T=[];
 const t=(n,f)=>T.push([n,f]);
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
-const FILES=['core/dates','core/store','core/private','core/gear-keep','domain/activities','domain/act-merge','domain/gear','data/api','data/sync','data/consent'];
+const FILES=['core/dates','core/store','core/private','core/gear-keep','domain/activities','domain/act-merge','domain/gear','data/api','data/sync','data/consent','data/links'];
 const SRC=FILES.map(f=>fs.readFileSync(path.join(ROOT,'public','js',f+'.js'),'utf8')).join('\n;\n');
 
 async function world(){
@@ -38,7 +39,7 @@ function device(W,u){
     fetch:async(p,q)=>{if(!net.on)throw new TypeError('Failed to fetch');return W.fetchRaw(new Request('https://overhuman.app'+p,q))}};
   vm.createContext(ctx);
   vm.runInContext(SRC+`
-;globalThis.X={get ST(){return ST},syncNow,save,CL,gearAdd,gearEdit,gearThings,gearHere,gearAskDue,wipePrivate,
+;globalThis.X={get ST(){return ST},gearAssign,gearUsed,linkPurge,syncNow,save,CL,gearAdd,gearEdit,gearThings,gearHere,gearAskDue,wipePrivate,
   consentSet,consentLoad,syncLeave,syncArrive,authForget,authKeep,ageForget(){CONSENTREAD=0}};`,ctx);
   const X=ctx.X; X.net=net; X.mem=mem;
   X.in=who=>{const r={token:who.token,user:{id:who.id,handle:who.handle||'x',name:'N'}};is(X.syncArrive(r.user),'');X.authKeep(r)};
@@ -108,6 +109,32 @@ t('Clear everything takes what was put aside too',async()=>{
   const {A}=await one(); await A.syncLeave(); ok(/Gravel/.test(A.mem['overhuman.gear.v1']||''),'nothing was put aside'); A.wipePrivate(); is(A.mem['overhuman.gear.v1']===undefined,true);
 });
 
+/* Two phones with a ride of Wahoo's and one of the person's own, a bike chosen on both, all of it in the account. */
+async function rides(){
+  const {W,A}=await one(), id=A.gearThings()[0].id; await A.consentSet('gear',true);
+  A.ST.activities.push({id:'w1',date:'2026-12-20',t:'10:00',type:'bike',dur:60,dist:30,source:'file',ext:'file:1734600001',via:'wahoo'},
+    {id:'h1',date:'2026-12-21',t:'10:00',type:'bike',dur:60,dist:12,source:'file',ext:'file:1734700002'}); A.save();
+  A.gearAssign(['e:file:1734600001','e:file:1734700002'],id); await A.syncNow(true);
+  const B=W.dev(); await load(B); await B.syncNow(true);
+  is([A.gearUsed(id).km,B.gearUsed(id).km],[42,42],'ASSUMPTION BROKEN: the rides are not on both phones'); ok(knows(W,'1734600001'),'ASSUMPTION BROKEN: not in the account');
+  const left=async()=>{for(const X of[A,B,A,B])await X.syncNow(true);
+    is([knows(W,'1734600001'),JSON.stringify(A.mem).includes('1734600001'),JSON.stringify(B.mem).includes('1734600001')],[false,false,false],'the id is still in: account, phone A, phone B');
+    is([A.gearUsed(id).km,B.gearUsed(id).km,knows(W,'1734700002')],[12,12,true],'the person\'s own ride')};
+  return{W,A,B,id,left};
+}
+t('Wahoo is disconnected on the server: its ids leave the account and both phones, and no phone brings them back',async()=>{
+  const {W,B,left}=await rides(); train(B,'b1');            // B has something of its own to send, and still holds the choice
+  is((await W.call('POST','links/wahoo/disconnect',{},W.u)).status,200); ok(!knows(W,'1734600001'),'the server left it in the account'); await left();
+});
+t('the phone takes Wahoo\'s workouts out while the other phone is away: the same',async()=>{
+  const {A,B,left}=await rides(); B.net.on=false; train(B,'b1'); is(A.linkPurge('wahoo'),1); await A.syncNow(true); B.net.on=true; await left();
+});
+t('gear kept on this phone only, signed out while Wahoo goes, signed in again: what was put aside does not bring the ids back',async()=>{
+  const {W,A,B,id}=await rides(); await A.consentSet('gear',false); is(await A.syncLeave(),''); A.authForget();
+  ok(JSON.stringify(A.mem).includes('1734600001'),'ASSUMPTION BROKEN: nothing was put aside'); B.linkPurge('wahoo'); await B.syncNow(true);
+  A.in(W.u); await load(A); await A.syncNow(true); await A.syncNow(true);
+  is([A.gearUsed(id).km,JSON.stringify(A.mem).includes('1734600001')],[12,false]);
+});
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+(e.stack||e.message).split('\n').slice(0,3).join(' | '));fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);

@@ -69,8 +69,10 @@ function gearWhen(w){
 }
 
 /* ---------- the workouts, each once, and the thing each was done on ---------- */
-/* Every name a workout is known by: the outside ids survive an import taken back and brought in again, so they come first. */
-const gearKeys=a=>a.sessRec?['s:'+a.id]:actExts(a).map(x=>'e:'+x).concat('i:'+a.id);
+/* Every name a workout is known by: the outside ids survive an import taken back and brought in again, so they come first.
+   The id of what a connected service added to it comes last: a choice is written under the first, and that one can be cut off. */
+const gearKeys=a=>a.sessRec?['s:'+a.id]:[a.ext].concat((a.srcs||[]).map(s=>s&&!s.via&&s.ext)).filter(Boolean).map(x=>'e:'+x)
+  .concat('i:'+a.id,(a.srcs||[]).filter(s=>s&&s.via&&s.ext).map(s=>'e:'+s.ext));
 const gearNameKey=s=>String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ');
 /* The kinds' defaults in the order they came into force: {type:[{when, g}]}; footwear under 'foot|type'. */
 function gearDefs(){
@@ -98,7 +100,7 @@ const gearRides=()=>stMemo('gearRides',[],function(){
       const g=gearDefAt(defs,gearSlotKey(slot,a.type),when); return[g,g?'def':''];
     };
     const [g,how]=pick('',!!file&&!shoe), [foot,footHow]=pick('foot',shoe);
-    out.push({key:keys[0],keys:keys,id:a.id,sess:!!a.sessRec,date:a.date,when:when,type:a.type,km:+a.dist>0?+a.dist:0,min:+a.dur>0?+a.dur:0,
+    out.push({key:keys[0],keys:keys,id:a.id,act:a.via?a.id:'',sess:!!a.sessRec,date:a.date,when:when,type:a.type,km:+a.dist>0?+a.dist:0,min:+a.dur>0?+a.dur:0,
       down:+a.down>0?+a.down:0,g:g,how:how,foot:foot,footHow:footHow,file:how==='ask'?String(a.gearN).trim():''});
   });
   return out.sort((a,b)=>a.when<b.when?-1:a.when>b.when?1:0);
@@ -168,6 +170,12 @@ function gearWrite(sec,o){
   const m=ST.gear[sec]=gearMap(sec);
   Object.keys(o).forEach(k=>{m[k]=Object.assign({},o[k],{at:Math.max(stampAt(),(m[k]&&m[k].at||0)+1)})});
   save();
+}
+/* Which thing workouts were done on. On one a connected service brought, the choice also names that workout by our own id
+   (`act`): when the workout goes, so does the choice, on every device (core/gear-keep.js gearSweep). */
+function gearUseWrite(o){
+  const R={}; gearRides().forEach(r=>{if(r.act)r.keys.forEach(k=>{R[k]=r.act})});
+  Object.keys(o).forEach(k=>{const act=R[k.replace(/^foot\|/,'')];if(act)o[k].act=act}); gearWrite('use',o);
 }
 const gearPut=list=>{const o={};list.forEach(x=>{o[x.id]=x});gearWrite('item',o);return list.map(x=>x.id)};
 const gearNum=v=>typeof v==='number'&&isFinite(v)&&v>0?v:0;
@@ -263,7 +271,7 @@ function gearDefaultSet(type,g,when,slot){
   const x=g?gearGet(g):null, w=gearWhen(when); if(!w||(g&&(!x||x.k!=='thing'||x.out||x.sports.indexOf(type)<0)))return false;
   const s=x?gearSlot(x):slot||'', pin={};
   gearRides().forEach(r=>{const how=s?r.footHow:r.how;if(r.type===type&&r.date===w.slice(0,10)&&r.when.slice(11)==='23:59'&&(how==='def'||how===''))pin[gearSlotKey(s,r.key)]={g:s?r.foot:r.g}});
-  if(Object.keys(pin).length)gearWrite('use',pin);
+  if(Object.keys(pin).length)gearUseWrite(pin);
   gearWrite('def',{[gearSlotKey(s,type)+'|'+w]:{g:g||''}}); return true;
 }
 /* The defaults this thing holds at that moment, ended. */
@@ -276,10 +284,10 @@ function gearAssign(keys,g,slot){
   const x=g?gearGet(g):null, s=x?gearSlot(x):slot||'', R={}, o={}, was=[]; if(g&&(!x||x.k!=='thing'))return null;
   gearRides().forEach(r=>r.keys.forEach(k=>{R[k]=r}));
   (keys||[]).forEach(k=>{const r=R[k], id=r&&gearSlotKey(s,r.key);if(r&&!o[id]){was.push({key:id,g:(s?r.footHow:r.how)==='hand'?(s?r.foot:r.g):null});o[id]={g:g==null?null:g}}});
-  if(was.length)gearWrite('use',o);
+  if(was.length)gearUseWrite(o);
   return was;
 }
-function gearAssignBack(was){const o={};(was||[]).forEach(w=>{o[w.key]={g:w.g}});if(Object.keys(o).length)gearWrite('use',o)}
+function gearAssignBack(was){const o={};(was||[]).forEach(w=>{o[w.key]={g:w.g}});if(Object.keys(o).length)gearUseWrite(o)}
 /* What an assignment would add to a thing, before it is made: the person's own «before the app» may already hold it. */
 const gearAdds=(keys,g)=>gearSum(gearRides().filter(r=>!gearOn(r,g)&&r.keys.some(k=>(keys||[]).indexOf(k)>=0)));
 /* The names in imported files nobody has matched yet: [{name, n, types, from, to}], the most used first. A workout with
@@ -296,15 +304,15 @@ function gearMatch(name,g){
   const k=gearNameKey(name), x=g?gearGet(g):null; if(!k||(g&&(!x||x.k!=='thing')))return false;
   gearWrite('name',{[k]:{g:g==null?null:g,n:gearText(name)}}); return true;
 }
-/* Which workouts the person chose a thing for, by the outside ids they no longer have: a service whose agreement asks for
-   everything it brought to go takes its ids out of here too (data/links.js linkPurge). Gone, not switched off: the id
-   itself is what has to go. How many. */
-function gearForget(exts){
-  const m=gearMap('use'), gone={}; (exts||[]).forEach(e=>{if(e){gone['e:'+e]=1;gone['foot|e:'+e]=1}});
-  const l=Object.keys(m).filter(k=>gone[k]); l.forEach(k=>{delete m[k]}); if(l.length)save(); return l.length;
-}
-/* What a service's workouts gave each thing, to be said before its link ends: [{id, km, h, n}], only what would be lost. */
-function gearLoses(acts){
-  const ids={}; (acts||[]).forEach(a=>{ids['i:'+a.id]=1});
-  return gearThings().map(x=>({id:x.id,sum:gearSum(gearRidesOf(x.id).filter(r=>r.keys.some(k=>ids[k])))})).filter(o=>o.sum.n).map(o=>({id:o.id,km:o.sum.km,h:o.sum.h,n:o.sum.n}));
+/* What each thing would lose if what a connected service brought went (data/links.js linkPurge), to be said before it goes:
+   its workouts whole, and from a workout of another source the distance or the time it filled in. The most lost first. */
+function gearLoses(p){
+  const cut={}; (ST.activities||[]).forEach(function(a){
+    const all=a.via===p, keys={}; (a.srcs||[]).forEach(s=>{if(s&&s.via===p)(s.keys||[]).forEach(k=>{keys[k]=1})});
+    if(all||keys.dist||keys.dur)cut[a.id]={all:all,km:all||keys.dist,min:all||keys.dur};
+  });
+  return gearAll('thing').map(function(x){
+    const l=gearRidesOf(x.id).filter(r=>!r.sess&&cut[r.id]), whole=l.filter(r=>cut[r.id].all), s=gearSum(l.map(r=>Object.assign({},r,{km:cut[r.id].km?r.km:0,min:cut[r.id].min?r.min:0})));
+    return{id:x.id,km:s.km,h:s.h,n:whole.length,days:gearSum(whole).days};
+  }).filter(o=>o.km||o.h||o.n).sort((a,b)=>b.km-a.km||b.h-a.h);
 }

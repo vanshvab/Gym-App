@@ -647,6 +647,7 @@ function syncApply(state){
   const was=ST.food&&ST.food.phase?Object.assign({},ST.food.phase):null;
   if(syncGearHere()&&state)state.gear=gearJoin(state.gear,ST.gear);      // the account has none of it to give back
   ST=Object.assign(syncFill(blank(),state||{}),keep);
+  if(typeof gearSweep==='function')gearSweep(ST,CL().dec);      // a workout that is gone takes the gear chosen on it (core/gear-keep.js)
   /* One decision, written down twice, merged by two different rules: the
      phase whole by its stamp, profile.goal field by field with no stamp. A
      merge could therefore leave today's phase beside the other device's

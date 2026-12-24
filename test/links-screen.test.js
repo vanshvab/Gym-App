@@ -109,6 +109,19 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
       await ev(() => { LINKSTAT = null; }); await pg.route('**/api/links/status', r => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"x"}' })); await ev(() => linksFetch()); is(await has(), FULL, 'an error'); await pg.unroute('**/api/links/status');
       LINKS = [svc('wahoo', 'Wahoo', { lost: true, lostAt: day(8) })]; await ev(() => { ST.settings.linksOn = false; return linksSync(); }); is(await has(), LEFT, 'eight days, on a phone that no longer asks by itself');
     });
+    await t(lang + ': before Wahoo goes the gear says how much each thing loses, by hand and when access ended; nothing while Gear is closed; the ids go', async () => {
+      await ev(() => { ST.activities = ST.activities.filter(a => !['g1', 'p1'].includes(a.id)); save(); }); await put();
+      const id = await ev(() => { delete ST.gone['act:w1']; const w = ST.activities.find(a => a.id === 'w1'), g = ST.activities.find(a => a.id === 'g1'); w.dist = 24.5; g.dist = 10; g.srcs[0].keys = ['pw', 'dist']; ST.gear = {}; save();
+        const x = gearAdd({ kind: 'bike', name: 'Gravel' }); gearAdd({ kind: 'bike', name: 'Idle' }); gearAssign(['e:file:1', 'e:garmin:2'], x); return x; });
+      const ask = async () => { await open([svc('wahoo', 'Wahoo', { on: true })]); await ev(() => linkOffAsk('wahoo')); await pg.waitForSelector('#scrim h3'); return ev(() => { const s = document.querySelector('#scrim').innerText; closeSheet(); return s; }); };
+      const SAY = lang === 'en' ? /Your gear loses what it gathered on them: Gravel 34\.5.km\./ : /Спорядження втратить те, що набрало на них: Gravel 34,5.км\./;
+      const shut = await ask(); ok(!/Gravel/.test(shut), shut); await ev(() => { GEAR_OPEN = true; });
+      const q = await ask(); ok(SAY.test(q) && !/Idle/.test(q), q);
+      const s = await open([svc('wahoo', 'Wahoo', { lost: true, lostAt: day(6) })]); ok(SAY.test(s), s);
+      ok(await ev(() => JSON.stringify(ST.gear).includes('file:1')), 'ASSUMPTION BROKEN: no choice to take out'); is(await ev(() => linkPurge('wahoo')), 1);
+      await pg.reload(); await pg.waitForFunction(() => typeof ST === 'object' && ST.activities);
+      is(await ev(i => [Object.keys(ST.gear.use), Object.keys(CL().dec || {}).filter(k => k.startsWith('gear.use.')), gearUsed(i).km], id), [['e:garmin:2'], ['gear.use.e:garmin:2'], 0]);
+    });
     await t(lang + ': no error on the page', async () => is(P.errors, []));
     await P.close();
   }

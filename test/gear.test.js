@@ -6,7 +6,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts;
-const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
+const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','core/gear-keep.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/act-merge.js','domain/gear.js','data/sync.js'];
 let NOW=new Date(2026,4,1,12,0,0).getTime();
 class FakeDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW)}static now(){return NOW}}
@@ -208,10 +208,23 @@ t('shoes chosen by hand, changed and undone: the pair chosen first is back, not 
   fresh();const b=bike(), x=A.gearAdd({kind:'bikeshoes',name:'Літні'}), y=A.gearAdd({kind:'bikeshoes',name:'Зимові'}), R=by('bike').slice(0,1);
   A.gearAssign(keys(R),x);const was=A.gearAssign(keys(R),y);is(A.gearUsed(y).n,1);A.gearAssignBack(was);
   is([A.gearUsed(x).n,A.gearUsed(y).n,A.gearUsed(b).n],[1,0,0])});
-t('a service leaves with all it brought: no id of its workouts stays in the gear, and what each thing loses is said before',()=>{
-  fresh();const b=bike();go('2026-05-01','12:01');const f=A.gearAdd({kind:'bikeshoes',name:'Літні'}), R=by('bike').slice(0,10), out=R.slice(0,4);A.gearAssign(keys(R),b);A.gearAssign(keys(R),f);
-  const acts=A.ST.activities.filter(a=>out.some(x=>x.ext===a.ext)), L=A.gearLoses(acts);is(L.map(x=>[x.id,x.n]),[[b,4],[f,4]]);near(L[0].km,km(out));
-  A.ST.activities=A.ST.activities.filter(a=>acts.indexOf(a)<0);is(A.gearForget(out.map(a=>a.ext)),8);const s=JSON.stringify(A.ST.gear);ok(!out.some(a=>s.includes('e:'+a.ext+'"')),'an id is still there');is(A.gearUsed(b).n,6)});
+t('a service leaves with all it brought: what each thing loses is said before, and only that',()=>{
+  fresh();const b=bike();go('2026-05-01','12:01');const f=A.gearAdd({kind:'bikeshoes',name:'Літні'}), idle=bike({name:'Другий'}), R=by('bike').slice(0,10);
+  const live=x=>A.ST.activities.find(a=>a.ext===x.ext), whole=R.slice(0,3), part=R[3], pulse=R[4], time=R[5];
+  whole.forEach(x=>{live(x).via='wahoo'});live(part).srcs=[{ext:'file:900',via:'wahoo',keys:['dist']}];live(pulse).srcs=[{ext:'file:901',via:'wahoo',keys:['hr']}];live(time).srcs=[{ext:'file:902',via:'wahoo',keys:['dur']}];A.save();
+  A.gearAssign(keys(R),b);A.gearAssign(keys(R),f);
+  const L=A.gearLoses('wahoo'), mins=whole.reduce((n,x)=>n+x.dur,0);is(L.map(x=>[x.id,x.n]).sort(),[[b,3],[f,3]].sort());ok(!L.some(x=>x.id===idle));
+  near(L[0].km,km(whole.concat([part])));near(L[0].h,(mins+time.dur)/60);is(A.gearLoses('polar'),[])});
+t('the choice made on a workout a service brought carries our id of it and goes with its tombstone; one on another workout stays',()=>{
+  fresh();const b=bike();go('2026-05-01','12:01');const [w,g]=by('bike'), live=x=>A.ST.activities.find(a=>a.ext===x.ext);live(w).via='wahoo';A.save();
+  A.gearAssign(keys([w,g]),b);const use=A.ST.gear.use;is([use['e:'+w.ext].act,'act' in use['e:'+g.ext]],[live(w).id,false]);
+  is(A.gearSweep(A.ST),0,'the workout is still here');A.ST.gone={['act:'+live(w).id]:1,['act:'+live(g).id]:1};
+  const dec={['gear.use.e:'+w.ext]:Object.assign({},use['e:'+w.ext]),['gear.use.e:'+g.ext]:Object.assign({},use['e:'+g.ext]),'food.phase':{at:1}};
+  is(A.gearSweep(A.ST,dec),1);is(Object.keys(A.ST.gear.use),['e:'+g.ext]);is(Object.keys(dec),['gear.use.e:'+g.ext,'food.phase'])});
+t('a ride typed by hand that a service added to: the bike chosen on it is not kept under the service\'s id, and stays when the service goes',()=>{
+  fresh();const b=bike(), a={id:'hand1',date:'2026-04-20',t:'10:00',type:'bike',dur:60,dist:25,source:'manual',srcs:[{ext:'file:777',via:'wahoo',keys:['hr']}]};
+  A.ST.activities.push(a);A.save();A.gearAssign(['e:file:777'],b);is(Object.keys(A.ST.gear.use),['i:hand1']);
+  a.srcs=[];A.save();is(A.gearUsed(b).km,25)});
 t('the default bike deleted: the next ride has no bike and nobody\'s name on it',()=>{
   fresh('2025-01-01');const b=bike();A.gearDefaultSet('bike',b);A.gearOff(b);const a=ride(by('bike','2025-01-02')[0]);go('2026-05-01');is([A.gearRide(a).g,A.gearRide(a).how],['',''])});
 t('deleted on one phone stays deleted after the merge',()=>{
