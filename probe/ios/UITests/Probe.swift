@@ -37,7 +37,7 @@ final class Probe: XCTestCase {
     icon.tap(); _ = web.buttons[tap[0]].waitForExistence(timeout: 90); sleep(2); shot("app"); print("webapp state \(web.state.rawValue)"); dump(web, "app")
     guard let b = any(web, tap, 20) else { shot("no-button"); return XCTFail("no button") }
     b.tap(); sleep(2); shot("tapped-2s"); sleep(6); shot("tapped-8s"); dump(web, "after the tap")
-    if let c = any(web, ["Provider continue"], 10) { c.tap(); sleep(1); shot("back-1s"); sleep(3); shot("back-4s"); sleep(8); shot("back-12s"); dump(web, "after the provider") }
+    if let c = any(web, ["Provider continue"], 10) { c.tap(); sleep(1); shot("back-1s"); sleep(3); shot("back-4s"); sleep(8); print("PROVIDER DONE"); shot("back-12s"); dump(web, "after the provider") }
     if let d = any(web, ["Done", "Close", "xmark", "Cancel"], 3) { d.tap(); sleep(6); shot("window-closed"); dump(web, "window closed") }
     web.terminate(); sleep(2); XCUIDevice.shared.press(.home); sleep(2); icon.tap(); sleep(14); shot("app-again")
   }
