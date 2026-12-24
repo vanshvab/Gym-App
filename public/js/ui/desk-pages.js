@@ -26,7 +26,10 @@ function dkRuns(root,starts){
   });
   return out;
 }
-function dkOwn(html){const d=document.createElement('div');d.innerHTML=html;const e=d.firstElementChild;e.classList.add('dkown');return e}
+function dkOwn(html){const d=document.createElement('div');d.innerHTML=tr(html);const e=d.firstElementChild;e.classList.add('dkown');return e}
+/* The same block again, the very node, while what it says has not changed: the focus stays where it was. */
+const DKSAME={};
+function dkSame(key,html){const k=DKSAME[key];return k&&k.html===html?k.el:(DKSAME[key]={html:html,el:dkOwn(html)}).el}
 /* ‹ › on both sides of a strip's dots. */
 function dkSteps(strip,dots){
   if(!strip||!dots)return;
@@ -78,6 +81,20 @@ function dkWeightFit(){
   box.appendChild(dkOwn(bodyWeightLine(pts,{w:w,h:Math.max(160,h)})));
 }
 
+/* ---------- My programs ---------- the list on the left, the programme picked in it open on the right */
+DESK_PLANS['go:plans']=function(v){
+  const root=v.querySelector(':scope>.k-screen'), body=root&&root.querySelector(':scope>.k-body'), m=body&&dkPlanPicked();
+  if(!m)return null;
+  const act=body.querySelector(':scope>#plact'), list=dkKids(body).filter(e=>e!==act), top=dkKids(root).filter(e=>e!==body);
+  return{root:root,open:[body],tree:[{c:'dkplhd',n:top},act&&{c:'',n:[act]},{c:'dkl',n:[{c:'dklist',n:list},{c:'dkdet',n:[dkSame('plan'+LANGUAGE(),planDetailHtml(m,true))]}]}].filter(Boolean),
+    after:function(){dkPlanMark(m.id)},   // a press on a row picks it (planOpen, ui/plan-card.js)
+    undo:function(){dkPlanMark(null)}};
+};
+function dkPlanMark(id){document.querySelectorAll('#plgroups .plrow[data-plan]').forEach(e=>{if(e.getAttribute('data-plan')===id)e.setAttribute('aria-current','true');else e.removeAttribute('aria-current')})}
+function dkPlanPicked(){
+  const L=ST.mesos.filter(m=>!m.archived), id=viewOf('plans.pick','');
+  return L.find(m=>m.id===id)||L.find(m=>m.active)||L[0]||null;
+}
 /* "/" opens the food search from the diary, as on every site with a search. Never while something is being typed. */
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',function(e){
   if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!document.body.classList.contains('dkp')||TAB!=='food'||document.getElementById('scrim'))return;

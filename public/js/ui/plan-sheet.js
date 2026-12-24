@@ -1,45 +1,45 @@
-/* OVERHUMAN — one programme's row, its actions, and the sheets they open.
+/* OVERHUMAN — one programme's actions, and the sheets they open.
 
    The list these rows stand in is ui/screen-plans.js ("My programs"); what a
-   tap on "Continue" or "Start" has to ask first is ui/plan-switch.js. The
-   list, the folders and the states themselves live in domain/plan-list.js,
+   tap on "Continue" or "Start" has to ask first is ui/plan-switch.js. Its row and
+   its page are ui/plan-card.js. The list, the folders and the states live in domain/plan-list.js,
    plan-folders.js and plan-status.js. */
 
-/* One programme as a row: its tile, its name, and under it where it stands.
-   Its state — on, left unfinished, finished — leads that line as a word in
-   the state's colour, not as a badge beside the name: on a narrow phone a
-   badge took the name's room and broke it in the middle of a word. A block
-   left unfinished says the week it stopped in and the day it was left. */
-/* The tile a folder or a programme is known by: its icon, in its colour. */
-function planTile(ic,color){
-  return'<span class="k-ic pltile"'+(color?' data-c="'+color+'"':'')+' aria-hidden="true">'+icon(ic,20)+'</span>';
+/* What stands in the list under this id: {id, m} a programme or {id, w} a workout done without a plan. */
+function planItem(id){
+  const m=ST.mesos.find(x=>x.id===id); if(m)return{id:id,m:m};
+  const w=/^w:/.test(id)?freeWorkouts().find(x=>planFreeId(x.ex)===id):null; return w?{id:id,w:w}:null;
 }
-function planRowHtml(m){
-  const st=planStatus(m), ex=sum(m.days.map(d=>d.slots.length)), look=planLook(m);
-  const at=st.weeks?t('train.planAtWeek',{w:st.week,of:st.weeks}):t('train.planAtWeekPlain',{w:st.week});
-  const size=t('train.planSub',{days:m.days.length,ex:ex});
-  const word=st.s==='active'?'<span class="plst ok">'+esc(t('plans.stActive'))+'</span>':
-    st.s==='stopped'?'<span class="plst warn">'+esc(t('plans.stStopped'))+'</span>':
-    st.s==='done'?'<span class="plst">'+esc(t('plans.stDone'))+'</span>':'';
-  const rest=st.s==='stopped'?at+' · '+fmtDate(st.date):st.s==='done'?size:at+' · '+size;
-  return uiRow({cls:'plrow',attr:'data-plan="'+esc(m.id)+'" data-st="'+st.s+'"',pic:planTile(look.icon||'meso',look.color),raw:true,label:esc(m.name),
-    sub:(word?word+' · ':'')+esc(rest),chev:true,onclick:"planSheet('"+m.id+"')"});
+const planItemName=x=>x.m?x.m.name:freeWorkoutName(x.w.s);
+/* Its place, and the three ways to change it that need no dragging. While the list is looked at by name or by date
+   there is nothing to step through: Up and Down wait for the lifter's own order. */
+function planPlaceRows(id){
+  const s=planSpot(id), f=planFolderById(s.folder), hand=planSort()==='manual';
+  const row=(act,ic,label,fn,off,sub)=>'<button data-act="'+act+'" onclick="'+fn+'"'+(off?' disabled':'')+'><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(label)+
+    (sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>';
+  return'<p class="tiny muted" id="planspot">'+esc((f?t('plans.spotIn',{name:f.name}):t('plans.noFolder'))+(hand?' · '+t('plans.spot',{at:s.at+1,of:s.of}):''))+'</p>'+
+    '<div class="menu emenu" id="planplace">'+row('up','arrowUp',t('plans.up'),"planStepBy('"+id+"',-1)",!hand||s.at<1)+row('down','arrowDown',t('plans.down'),"planStepBy('"+id+"',1)",!hand||s.at>=s.of-1)+
+      row('folder','folder',t('plans.move'),"planMoveSheet('"+id+"')",false,f?f.name:t('plans.noFolder'))+'</div>';
+}
+function planStepBy(id,by){
+  const s=planSpot(id), x=planItem(id); if(!x||s.at+by<0||s.at+by>=s.of)return;
+  planPut(id,s.folder,s.at+by);render();
+  if(x.m)planSheet(id);else freeSheet(x.w.s.id);
 }
 
 /* One plan's actions. A popup: a choice between a few things, no typing. */
 function planSheet(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  const st=planStatus(m), fid=planFolderOf(m), look=planLook(m);
+  const st=planStatus(m), look=planLook(m);
   const row=(ic,label,fn,sub,cls)=>'<button class="'+(cls||'')+'" data-act="'+ic+'" onclick="'+fn+'"><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(label)+
     (sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>';
   const where=st.s==='done'?t('train.planFinished'):t('train.planWhere',{w:st.week,done:st.day,days:st.days});
   const head=st.s==='stopped'?t('plans.stoppedHead',{w:st.week,of:st.weeks,done:st.day,days:st.days,date:fmtDate(st.date)}):
     where+' · '+(m.plain?t('train.planRunPlain'):t('train.planRunMeso'));
-  /* Its own order is worth changing only among others in the same place. */
-  const peers=planList().rest.filter(x=>planFolderOf(x)===fid).length;
   sheet('<div class="emhead"><h3 style="overflow-wrap:anywhere">'+esc(m.name)+'</h3></div>'+
     '<p class="tiny muted" id="planwhere" style="margin:-6px 0 12px">'+esc(head)+'</p>'+
     (look.note?'<p class="sm" id="plannote" style="margin:-4px 0 12px;overflow-wrap:anywhere">'+esc(look.note)+'</p>':'')+
+    (m.archived?'':planPlaceRows(id))+
     '<div class="menu emenu">'+
       (!m.active&&!m.archived&&st.s!=='done'?row('play',t('train.planContinue'),"planDo('resume','"+id+"')",where):'')+
       row('repeat',t('train.planRestart'),"planDo('restart','"+id+"')",t('train.planRestartSub'))+
@@ -48,8 +48,6 @@ function planSheet(id){
       row('sliders',t('plans.lookAct'),"closeSheet();go('planLook',{id:'"+id+"'})",t('plans.lookActSub'))+
       row('send',t('progshare.send'),"progSendSheet('plan','"+id+"')",t('progshare.sendSub'))+
       row('copy',t('train.planDuplicate'),"planDo('dup','"+id+"')")+
-      (!m.archived?row('folder',t('plans.move'),"planMoveSheet('"+id+"')",fid?planFolderById(fid).name:t('plans.noFolder')):'')+
-      (!m.active&&!m.archived&&peers>1&&planSort()==='manual'?row('drag',t('train.planOrder'),"planOrderSheet('"+fid+"')"):'')+
       row('archive',m.archived?t('train.planUnarchive'):t('train.planArchive'),"planDo('"+(m.archived?'unarchive':'archive')+"','"+id+"')",
         m.archived?'':t('train.planArchiveSub'))+
     '</div>'+
@@ -71,7 +69,7 @@ function planDo(what,id){
     if(proDoor())return;
     /* A copy stands beside the original: same folder, not on, no state. */
     const c=planDuplicate(m,t('train.planCopyName',{name:m.name}));
-    if(c)planMove(c,planFolderOf(m));
+    if(c){const at=planSpot(id);planPut(c.id,at.folder,at.at+1)}
     closeSheet();render();toast(t('train.planDuplicated'));return;
   }
   if(what==='archive'){planArchive(m,true);closeSheet();render();toast(t('train.planArchived'));return}
@@ -79,7 +77,9 @@ function planDo(what,id){
   if(what==='delete'){
     if(ST.draft&&ST.draft.mesoId===id){planDraftFirst();return}
     confirmSheet(t('train.planDeleteQ',{name:m.name}),t('train.planDeleteBody'),'Видалити',function(){
-      planDelete(m);VW=null;render();
+      planDelete(m);VW=null;
+      if((NAV[NAV.length-1]||{}).screen==='plan')NAV.pop();   // its own page goes with it
+      render();
     });
   }
 }
@@ -94,26 +94,14 @@ function planResumeGo(id){
 }
 function planGoTrain(){VW=null;NAV=[];TAB='train';render();window.scrollTo(0,0)}
 
-/* The programmes of one folder (or the loose ones) that are not on, held and
-   dragged into the lifter's own order. */
-function planOrderSheet(fid){
-  fid=fid||'';
-  const r=planList().rest.filter(m=>planFolderOf(m)===fid);
-  sheet('<h3>'+esc(t('train.planOrder'))+'</h3><p class="tiny dim" style="margin:-4px 0 12px">'+esc(t('plans.dragHint'))+'</p>'+
-    '<div class="menu roword" data-sort="planOrderMove" data-sortarg="'+fid+'">'+
-    r.map(m=>'<div class="rorow" data-sortrow><span class="grow"><b>'+esc(m.name)+'</b></span><span class="rograb">'+icon('drag',18)+'</span></div>').join('')+
-    '</div><button class="btn block primary" style="margin-top:14px" onclick="closeSheet()">'+esc(t('plans.done'))+'</button>');
-}
-function planOrderMove(fid,from,to){planReorderIn(fid||'',from,to);render();planOrderSheet(fid||'')}
-
 /* Which folder a programme goes into. A choice between a few things; a new
    folder needs a name, which is a screen of its own. */
 function planMoveSheet(id){
-  const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  const cur=planFolderOf(m);
+  const x=planItem(id); if(!x)return;
+  const cur=planInFolder(id);
   const row=(fid,label,ic)=>'<button data-to="'+fid+'" aria-pressed="'+(fid===cur)+'" onclick="planMoveDo(\''+id+'\',\''+fid+'\')"><span class="emic">'+icon(ic,18)+'</span>'+
     '<span class="grow">'+esc(label)+'</span>'+(fid===cur?icon('check',18):'')+'</button>';
-  sheet('<h3 style="overflow-wrap:anywhere">'+esc(t('plans.moveTitle',{name:m.name}))+'</h3>'+
+  sheet('<h3 style="overflow-wrap:anywhere">'+esc(t('plans.moveTitle',{name:planItemName(x)}))+'</h3>'+
     '<div class="menu emenu" id="planmove">'+
       planFolders().map(f=>row(f.id,f.name,f.icon)).join('')+
       row('',t('plans.noFolder'),'minus')+
@@ -121,10 +109,14 @@ function planMoveSheet(id){
     '</div>');
 }
 function planMoveDo(id,fid){
-  const m=ST.mesos.find(x=>x.id===id), f=fid?planFolderById(fid):null;
-  const moved=m&&planMove(m,f?f.id:'');
+  const x=planItem(id), f=fid?planFolderById(fid):null, to=f?f.id:'', was=x&&planSpot(id);
+  const moved=x&&was.folder!==to&&planPut(id,to);
   closeSheet();render();
-  if(moved)toast(f?t('plans.moved',{name:f.name}):t('plans.movedOut'));
+  if(moved)planMoved(id,was,f);
+}
+/* Said once it is somewhere else, with the way back (ui/plan-drag.js uses it too). */
+function planMoved(id,was,f){
+  toast(f?t('plans.moved',{name:f.name}):t('plans.movedOut'),{kind:'ok',action:{label:t('plans.undo'),fn:function(){planPut(id,was.folder,was.at);render()}}});
 }
 
 /* The plans put away, each opening its own actions in this same sheet. */

@@ -27155,5 +27155,257 @@
   "screen": "viewMe",
   "block": "viewMe",
   "view": "як є"
+ },
+ "planLook|textbox|Bench press # kg, stronger back…": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planPick|button|From my list": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planPick",
+  "block": "planPick",
+  "view": "як є"
+ },
+ "plans|button|#": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|From my list": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Order and archive": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Order: My order": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Program actions: Full body": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Program actions: Upper/Lower": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Start Day #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plan|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Back Squat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Barbell Curl": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Barbell Row": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Barbell Shrug": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Bench Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Edit": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Incline Dumbbell Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Lat Pulldown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Lateral Raise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Overhead Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Program actions: Upper/Lower": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Romanian Deadlift": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Standing Calf Raise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Start Day #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "plan|button|Triceps Pushdown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plan",
+  "block": "plan",
+  "view": "як є"
+ },
+ "sheet:plan menu|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planMenuSheet",
+  "block": "plan menu",
+  "view": "як є"
+ },
+ "sheet:plan menu|button|Order": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planMenuSheet",
+  "block": "plan menu",
+  "view": "як є"
+ },
+ "sheet:plan new|button|Bring mine over": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planNewSheet",
+  "block": "plan new",
+  "view": "як є"
+ },
+ "sheet:plan new|button|Build my own": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planNewSheet",
+  "block": "plan new",
+  "view": "як є"
+ },
+ "sheet:plan new|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planNewSheet",
+  "block": "plan new",
+  "view": "як є"
+ },
+ "sheet:plan new|button|Pick one for me": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planNewSheet",
+  "block": "plan new",
+  "view": "як є"
+ },
+ "sheet:plan new|button|Take a ready one": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planNewSheet",
+  "block": "plan new",
+  "view": "як є"
+ },
+ "sheet:plan|button|Down": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSheet",
+  "block": "plan",
+  "view": "як є"
+ },
+ "sheet:plan|button|Move to a folder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSheet",
+  "block": "plan",
+  "view": "як є"
+ },
+ "sheet:plan|button|Up": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSheet",
+  "block": "plan",
+  "view": "як є"
  }
 }

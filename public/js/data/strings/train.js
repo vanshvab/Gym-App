@@ -144,7 +144,6 @@ strings('train',{
   /* the lifter's plans (ui/plan-sheet.js) */
   planSub:          ['{days} days · {ex} exercises', 'Днів: {days} · вправ: {ex}'],
   planAtWeek:       ['week {w} of {of}', 'тиждень {w} з {of}'],
-  planAtWeekPlain:  ['week {w}', 'тиждень {w}'],
   planFinished:     ['finished', 'завершено'],
   planRunMeso:      ['mesocycle', 'мезоцикл'],
   planRunPlain:     ['no block', 'без блоку'],
@@ -162,7 +161,6 @@ strings('train',{
   dayCopied:    ['Day copied', 'День скопійовано'],
   peGone:       ['Removed: {name}', 'Прибрано: {name}'],
   planDuplicated: ['Copy added', 'Копію додано'],
-  planOrder: ['Reorder', 'Змінити порядок'],
   planArchive:      ['Archive', 'Архівувати'],
   planArchiveSub:   ['Hidden from the list, nothing is deleted', 'Зникне зі списку, нічого не видаляється'],
   planUnarchive:    ['Restore from archive', 'Повернути з архіву'],

@@ -241,6 +241,11 @@ const CONTROLS=[
    read:"({v:viewOf('dist.period',''),g:dzPer()})",
    also:x=>{is(x.v,'year','the stored period');is(x.g,'year','the card came back on another period')}},
 
+  {name:'the programme open beside the list on a computer (My programs)',
+   do:"if(!ST.mesos.some(m=>!m.active&&!m.archived)){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);save()}NAV=[{screen:'plans'}];render();viewSet('plans.pick',ST.mesos.find(m=>!m.active&&!m.archived).id)",
+   read:"({v:viewOf('plans.pick',''),p:dkPlanPicked().id,a:dkPlanPicked().active})",
+   also:x=>{is(x.p,x.v,'the programme picked is not the one open');is(!!x.a,false,'fell back to the one that is on')}},
+
   {name:'the muscle volume look: columns, zones or radar, one choice for every place',
    /* The switch over the card on the weekly report, tapped the way its button
       does it; read back through both places' own getter — the pick is one
@@ -389,14 +394,14 @@ const CONTROLS=[
       "go('planFolder');el('#pf_name').value='Cut';planLookPick('pf_color',el('#pf_colors [data-v=blue]'));planFolderSave();"+
       "const f=planFolders()[0].id;planPickToggle(P.id);planPickDone();"+
       "go('planFolder',{id:f});el('#pf_name').value='Cut 2027';planLookPick('pf_icon',el('#pf_icons [data-v=flame]'));planFolderSave();"+
-      "go('planLook',{id:P.id});el('#pl_note').value='Main block';planLookPick('pl_color',el('#pl_colors [data-v=pink]'));planLookSave();"+
+      "go('planLook',{id:P.id});el('#pl_note').value='Main block';el('#pl_goal').value='Bench 100 kg';planLookPick('pl_color',el('#pl_colors [data-v=pink]'));planLookSave();"+
       "planFolderToggle(f);planSortDo('recent');NAV=[]})()",
    read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&planFolderOf(m));return[planFolders().map(f=>[f.name,f.color,f.icon,f.shut]),P?planLook(P):null,planSort()]})()",
-   also:x=>is(x,[[['Cut 2027','blue','flame',true]],{color:'pink',icon:'',note:'Main block'},'recent'],'the folder, the programme in it with its look, and the sorting')},
+   also:x=>is(x,[[['Cut 2027','blue','flame',true]],{color:'pink',icon:'',note:'Main block',goal:'Bench 100 kg'},'recent'],'the folder, the programme in it with its look, and the sorting')},
 
   {name:'a plan archived, and the order of the plans',
-   do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
-   read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof m.ord])"},
+   do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planPut(y.id,'',0)})()",
+   read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof ST.plans.pord[m.id]])"},
 
   {name:'soreness today, from its own popup',
    do:"soreSheet(1);soreAll();[['chest',2],['back',1]].forEach(([k,i])=>uiStepPick(document.querySelector('#sorelist [data-m='+k+'] [role=slider]'),i));soreDone()",

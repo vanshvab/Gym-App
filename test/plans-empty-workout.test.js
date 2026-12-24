@@ -12,9 +12,8 @@
         one row, then a "Programs" section) shows the row #plempty: a button
         named "Start empty workout" / "Почати порожнє тренування", with
         "No plan, add as you go" / "Без плану, вправи по ходу" under it,
-        the plus drawing, 44 px tall at least, its name not cut, inside
-        the Quick start section and above the Programs header that holds New
-        program / New folder.
+        the plus drawing, 44 px tall at least, its name not cut. Since 24 Dec
+        it stands at the end of the page, under the programmes.
      2. A tap opens the logger with a workout of no exercises, no plan
         (mesoId null), week 0, titled "Workout · <date>" / "Тренування ·
         <date>" in the header; the plan's state is not touched.
@@ -60,13 +59,13 @@ const PLAN="JSON.stringify((function(){const m=ST.mesos.find(x=>x.active);return
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'#plempty');
     const b=await a.value(`(function(){const b=document.getElementById('plempty'),r=b.getBoundingClientRect(),hd=document.getElementById('plprogs'),s=b.querySelector('.k-label');
       return{tag:b.tagName,name:b.innerText.split('\\n')[0].trim(),sub:(b.querySelector('.k-sub')||{}).textContent,paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),h:r.height,
-        inQuick:!!b.closest('#plquick'),above:!!hd&&r.bottom<=hd.getBoundingClientRect().top,headHolds:!!hd&&hd.contains(document.getElementById('plnew'))&&hd.contains(document.getElementById('plnewfolder')),
+        inQuick:!!b.closest('#plquick'),below:!!hd&&r.top>=hd.getBoundingClientRect().bottom,last:!document.getElementById('plquick').nextElementSibling,
         cut:s.scrollWidth>s.clientWidth+0.5}})()`);
     is([b.tag,b.name,b.sub],['BUTTON',NAME[lang],SUB[lang]],at+'"Start empty workout" is a row button named by its own text, with its line under it');
     ok(PLUS.every(d=>b.paths.indexOf(d)>=0),at+'it carries the plus drawing');
     ok(b.h>=44,at+'it is at least 44 px tall (got '+b.h+')');
     is(b.cut,false,at+'its whole name shows');
-    is([b.inQuick,b.above,b.headHolds],[true,true,true],at+'it stands in Quick start, above the Programs header that holds New program / New folder');
+    is([b.inQuick,b.below,b.last],[true,true,true],at+'it stands at the end of the page, under the programmes (Ivan, 24 Dec: «Мені виглядає кльово»)');
 
     /* 2 */
     await a.tap('#plempty');

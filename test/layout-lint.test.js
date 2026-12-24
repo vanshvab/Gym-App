@@ -110,6 +110,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
     {id:'sheet:plan move',go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
+    {id:'sheet:plan new',go:"NAV=[{screen:'plans'}];render();planNewSheet('')"},
+    {id:'sheet:plan menu',go:"NAV=[{screen:'plans'}];render();planMenuSheet()"},
     {id:'sheet:plan switch',go:"NAV=[{screen:'plans'}];render();planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"},
     {id:'sheet:plan return',go:"NAV=[{screen:'plans'}];render();planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"},
     /* the analysis verdicts (Ivan, 13 Dec: «Fewer sets than MEV», its text on its button), the first and that one,
@@ -253,6 +255,7 @@ const SCREENS=[
   {id:'planFolder',go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
   ...SHR_SCREENS.map(([id,go])=>({id:id.replace(' ','-'),go})),   // a program that was sent (ui/program-send.js)
+  {id:'plan',      go:"NAV=[{screen:'plan',params:{id:ST.mesos[0].id}}]"},
   {id:'planLook',  go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
   {id:'finish fb', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}]"},
   {id:'finish fb skipped', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};(ST.draft.fin=ST.draft.fin||{}).fbSkip=true;NAV=[{screen:'finish',params:{}}]"},

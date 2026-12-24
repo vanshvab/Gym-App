@@ -1012,8 +1012,8 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   ['food','rfav'],
   /* The folders of the programmes: four flat maps, every value one answer of
      its own (domain/plan-folders.js). */
-  ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
-  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],
+  ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],['plans','pord'],
+  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],['plans','pgoal'],
   'plans'];                              // and the one plain value beside them: plans.sort
 const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};
 /* The plain values of the tracked sections, flattened to 'water.on' and the

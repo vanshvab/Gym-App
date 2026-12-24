@@ -44,7 +44,7 @@ async function scenario(lang,daysLater,choice){
   await p.clock.setFixedTime(new Date(Date.now()+daysLater*864e5));
   const id=await a.value("ST.mesos.find(x=>x.name==='Upper/Lower').id");
   await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow[data-plan="'+id+'"]');
-  await p.click('.plrow[data-plan="'+id+'"]');await p.waitForTimeout(120);
+  await p.click('.plrow[data-plan="'+id+'"] .plmore');await p.waitForTimeout(120);
   await p.click('#scrim [data-act="play"]');await p.waitForTimeout(150);
   const asked=!!(await p.$('#pauserepeat'));
   if(choice&&asked){await p.click(choice==='repeat'?'#pauserepeat':'#pausego');await p.waitForTimeout(150)}

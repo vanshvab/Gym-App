@@ -41,6 +41,21 @@ function activityStats(days){
 function brandBlock(){
   return'<img class="brandmark" src="icon-180.png" width="64" height="64" alt="OVERHUMAN">';
 }
+/* The block's weeks with the one in hand marked: on Sport, and beside the programmes on a computer (desk-pages.js). */
+function weekStrip(m,w){
+  let h='<div class="weeks">';
+  /* A block shows all of its weeks: that is its shape. A plan run without a
+     block has no shape to show and no last week, so its strip is a window —
+     the week ahead and the four before it — and does not grow by a tile a
+     week for as long as the plan is trained. */
+  for(let i=m.plain?Math.max(1,totalWeeks(m)-4):1;i<=totalWeeks(m);i++){
+    const d=isDeload(m,i);
+    /* Shown, not chosen: weeks only go forward, one after the other. */
+    h+='<div class="wk '+(d?'dl':'')+'" aria-current="'+(i===w)+'">'+
+      '<b>'+(d?'DL':'W'+i)+'</b><i>RIR '+rirLabel(m,i)+'</i></div>';
+  }
+  return h+'</div>';
+}
 function viewTrainBody(m){
   /* An unfinished plan is the most likely thing the lifter came back for,
      so it sits above the invitation to start another one. */
@@ -64,18 +79,7 @@ function viewTrainBody(m){
   const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
   let h=plansEntry()+planDaysRow()+(backNow?reopenCard(m):'')+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
   h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
-  h+='<div class="weeks">';
-  /* A block shows all of its weeks: that is its shape. A plan run without a
-     block has no shape to show and no last week, so its strip is a window —
-     the week ahead and the four before it — and does not grow by a tile a
-     week for as long as the plan is trained. */
-  for(let i=m.plain?Math.max(1,totalWeeks(m)-4):1;i<=totalWeeks(m);i++){
-    const d=isDeload(m,i);
-    /* Shown, not chosen: weeks only go forward, one after the other. */
-    h+='<div class="wk '+(d?'dl':'')+'" aria-current="'+(i===w)+'">'+
-      '<b>'+(d?'DL':'W'+i)+'</b><i>RIR '+rirLabel(m,i)+'</i></div>';
-  }
-  h+='</div>';
+  h+=weekStrip(m,w);
   /* The block's shape in words, and its length behind a tap (blockSheet). */
   if(!m.plain)h+='<div id="blockrow">'+uiList([uiRow({label:t('block.weekOf',{w:Math.min(w,totalWeeks(m)),n:totalWeeks(m)}),
     sub:t('block.shape',{n:m.weeks}),chev:blockCanResize(m),onclick:blockCanResize(m)?"blockSheet('"+m.id+"')":''})])+'</div>';

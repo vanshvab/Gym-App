@@ -49,15 +49,15 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
 
     /* 3. The list: the program on top and marked, the old plan under it. */
     await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow');
-    const rows=await a.value("[...document.querySelectorAll('.plrow')].map(r=>({id:r.dataset.plan,on:!!r.querySelector('.plst.ok')}))");
+    const rows=await a.value("[...document.querySelectorAll('.plrow')].map(r=>({id:r.dataset.plan,on:!!r.querySelector('.plst.on')}))");
     is(rows[0],{id:FB,on:true},lang+': the plan that is on stands first, marked');
     ok(rows.some(r=>r.id===UL&&!r.on),lang+': the earlier plan is listed, not marked');
 
-    await p.click('.plrow[data-plan="'+UL+'"]');
+    await p.click('.plrow[data-plan="'+UL+'"] .plmore');
     await p.waitForTimeout(150);
     must(await p.$('#scrim [data-act="play"]'),'the plan sheet did not open with a Continue action');
     const acts=await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)");
-    is(acts,['play','repeat','edit','sliders','send','copy','folder','archive','delete'],lang+': the sheet offers continue, start over, edit, name and look, send (Ivan, 23 Dec), duplicate, move, archive, delete');
+    is(acts,['up','down','folder','play','repeat','edit','sliders','send','copy','archive','delete'],lang+': the sheet offers up, down and a folder, continue, start over, edit, name and look, send (Ivan, 23 Dec), duplicate, archive, delete');
     await p.click('#scrim [data-act="play"]');
     await p.waitForTimeout(200);
     is(await a.value("({on:ST.mesos.find(m=>m.active).id,w:mesoWeek(ST.mesos.find(m=>m.id==='"+UL+"')),"+
@@ -68,7 +68,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
 
     /* 4a. Duplicate: a copy next to it, not on, the same days from week one. */
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plrow');
-    await p.click('.plrow[data-plan="'+UL+'"]');await p.waitForTimeout(120);
+    await p.click('.plrow[data-plan="'+UL+'"] .plmore');await p.waitForTimeout(120);
     await p.click('#scrim [data-act="copy"]');await p.waitForTimeout(150);
     const dup=await a.value("(function(){const o=ST.mesos.find(m=>m.id==='"+UL+"'),c=ST.mesos[ST.mesos.length-1];"+
       "return{name:c.name,on:c.active,same:JSON.stringify(c.days.map(d=>d.slots.map(s=>s.exId)))===JSON.stringify(o.days.map(d=>d.slots.map(s=>s.exId))),id:c.id,ses:ST.sessions.filter(s=>s.mesoId===c.id).length}})()");
@@ -76,7 +76,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
 
     /* 4b. Archive the copy: out of the list, into the archive, kept on reload. */
     await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow[data-plan="'+dup.id+'"]');
-    await p.click('.plrow[data-plan="'+dup.id+'"]');await p.waitForTimeout(120);
+    await p.click('.plrow[data-plan="'+dup.id+'"] .plmore');await p.waitForTimeout(120);
     await p.click('#scrim [data-act="archive"]');await p.waitForTimeout(150);
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow');
@@ -90,7 +90,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
 
     /* 4d. Delete the program: asked first, gone after, sessions untouched, tombstone left. */
     await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow[data-plan="'+FB+'"]');
-    await p.click('.plrow[data-plan="'+FB+'"]');await p.waitForTimeout(120);
+    await p.click('.plrow[data-plan="'+FB+'"] .plmore');await p.waitForTimeout(120);
     await p.click('#scrim [data-act="delete"]');await p.waitForTimeout(120);
     is(await a.value("ST.mesos.some(m=>m.id==='"+FB+"')"),true,lang+': delete asks before anything goes');
     await p.click('#scrim .btn.danger, #scrim .btn.primary');await p.waitForTimeout(150);
@@ -102,15 +102,15 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
     await a.close();
   }
 
-  /* Order: the plans not on, in the lifter's own order, newest unordered first. */
+  /* Order: Down in a plan's own sheet. The one that is on stands where it is put, like any other. */
   {
     const a=await boot({lang:'uk',seed:'lifter'});
     const r=await a.value("(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;"+
-      "ST.mesos.push(x,y);save();const before=planList().rest.map(m=>m.id);planOrderMove(null,1,0);"+
-      "return{before,after:planList().rest.map(m=>m.id),x:x.id,y:y.id}})()");
-    is(r.after,[r.before[1],r.before[0]],'moving the second plan up puts it first');
+      "ST.mesos.push(x,y);save();const at=()=>planShelves().loose.map(i=>i.id), before=at();NAV=[{screen:'plans',params:{}}];render();planSheet(before[1]);"+
+      "document.querySelector('#scrim [data-act=down]').click();return{before,after:at()}})()");
+    is(r.after,[r.before[0],r.before[2],r.before[1]],'Down moves the second plan below the third, and nothing else');
     await a.page.reload({waitUntil:'load'});await a.page.waitForTimeout(700);
-    is(await a.value("planList().rest.map(m=>m.id)"),r.after,'and the order holds after a reload');
+    is(await a.value("planShelves().loose.map(i=>i.id)"),r.after,'and the order holds after a reload');
     await a.close();
   }
   console.log('\n'+pass+' passed, '+fail+' failed');

@@ -6773,28 +6773,91 @@ button[aria-busy="true"]:disabled{opacity:1}
 .se-hd{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-align:center}
 .se-hd>span:has(.wkg){flex-direction:column}
 .se-hd>span{display:inline-flex;align-items:center;justify-content:center}
-/* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
-   (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
-/* the Programs header: its two make-buttons are icons, 44 px square (Ivan, 15 Dec, Q1) */
-.plhead>.k-sec{margin:0}.plhead .k-btn{width:var(--tap);padding:0;color:var(--fg)}
-.plfhead{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--tap)}
-.plftog{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0;border:0;
-  background:none;color:var(--fg);font:inherit;text-align:left}
-.plfchev{flex:none;display:grid;place-items:center;width:var(--sp-5);color:var(--fg-3)}
-.plfname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-lg);font-weight:700}
-.plfn{flex:none;color:var(--fg-3);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
-.plftog .pill{flex:none;min-height:24px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
-.plfmore{flex:none;width:var(--tap);height:var(--tap)}
-/* A program's state leads the line under its name, as a word in the state's colour. */
+/* My programs (ui/screen-plans.js, plan-card.js): the one that is on as a card, then the folders with
+   everything in them. One row for every kind of program: grip · tile · what it is · its actions. */
+.plact{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r);background:var(--tile);padding:var(--sp-4);display:grid;gap:var(--sp-3);grid-template-columns:minmax(0,1fr)}
+.plact::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 100% 0,color-mix(in srgb,var(--acc-train) 30%,var(--tile)),var(--tile) 74%)}
+.placta,.plactb{display:grid;gap:var(--sp-3);grid-template-columns:minmax(0,1fr);align-content:start}
+.placth{display:flex;gap:var(--sp-2);align-items:flex-start}
+.placth>.grow{min-width:0}
+.placth>.plmore{height:var(--tap);margin:-10px -12px -8px 0}
+.plactk{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);overflow-wrap:anywhere}
+.plactk b{color:var(--acc-train);font-weight:700}
+.plact h3{margin:3px 0 0;font-size:22px;line-height:1.15;letter-spacing:-.02em;font-weight:700;overflow-wrap:anywhere}
+.plact h3.lg{font-size:18px;line-height:1.2}
+.plactl{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.plbar{display:flex;gap:3px}
+.plbar i{flex:1;height:7px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden}
+.plbar i b{display:block;height:100%;border-radius:3px;background:var(--acc-train)}
+.plbar.s{margin-top:6px;max-width:220px}
+.plbar.s i{height:4px}
+.plnx{border-top:1px solid var(--line);padding-top:var(--sp-3);display:grid;gap:2px}
+.plnx span{display:flex;gap:6px;align-items:center;font-size:var(--fs-sm);color:var(--fg-2)}
+.plnx b{font-size:var(--fs-lg);font-weight:600;overflow-wrap:anywhere}
+.pltwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-2)}
+.pltwo>:is(.btn,.k-btn){width:100%;min-width:0;padding:var(--sp-2);white-space:normal;line-height:1.2}
+.plmk .k-btn{gap:7px}
+.plsec{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
+.plsec h3{margin:0;font-size:var(--fs-lg);font-weight:700}
+.plsort{display:flex;align-items:center;gap:5px;min-height:var(--tap);padding:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:var(--fs-sm);font-weight:500}
+#plgroups,.pllib{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#plfree{margin-top:var(--sp-2)}
+#plgroups{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.plfolder{background:var(--tile);border-radius:var(--r);border:1px solid transparent;padding:var(--sp-1) 0}
+.pllist{background:var(--tile);border-radius:var(--r);padding:var(--sp-1) 0}
+.plnof{margin:var(--sp-2) 0 0}
+.plfhead{display:flex;align-items:center;min-height:60px}
+.plgrip{flex:none;align-self:stretch;width:30px;display:grid;place-items:center;color:var(--fg-3);cursor:grab;touch-action:pan-y}
+.plftog,.plgo{flex:1 1 auto;min-width:0;min-height:var(--tap);display:flex;align-items:center;gap:11px;padding:var(--sp-2) 0;border:0;background:none;color:var(--fg);font:inherit;text-align:left}
+.plgo{align-items:flex-start;padding:11px 0}
+.pltx{flex:1;min-width:0;display:grid;gap:1px}
+.pltx>b{font-size:var(--fs-md);font-weight:600;line-height:1.25;overflow-wrap:anywhere;white-space:normal}
+.pltx>b.plfname{font-size:var(--fs-lg);font-weight:700}
+.pltx>.k-sub{font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.pltx>.k-sub.plfon{color:var(--acc-train);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plfchev{flex:none;display:grid;place-items:center;color:var(--fg-3)}
+.plmore{flex:none;align-self:stretch;width:var(--tap);min-height:var(--tap);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}
+.plrow{display:flex;align-items:stretch;position:relative}
+.plrow::before{content:'';position:absolute;left:30px;right:0;top:0;height:1px;background:var(--line)}
+.pllist>.plrow:first-child::before{display:none}
+/* A program's state leads its line: on in the area's hue, left unfinished as a warning. */
 .plst{font-weight:600;color:var(--fg-2)}
-.plst.ok{color:var(--ok)}
+.plst.on{color:var(--acc-train)}
 .plst.warn{color:var(--warn)}
-/* A program's name and where it stands are never cut short: on a narrow phone they wrap. */
-.plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.plfempty{margin:0 14px 12px;padding:14px;border-radius:var(--r-sm);background:var(--tile-2);display:grid;gap:10px}
+.plfempty p{margin:0}
+/* Held and dragged (ui/plan-drag.js): a copy follows the pointer, the gap shows where it would land. */
+.pdon,.pdon *{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}
+.pdghost{position:fixed;z-index:60;margin:0;pointer-events:none;overflow:hidden;border-radius:14px;background:var(--tile-2);box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px var(--line-strong);transform:scale(1.02)}
+.pdghost::before{display:none}
+.pdhole{border-radius:14px;background:color-mix(in srgb,var(--acc-train) 14%,transparent);outline:1.5px dashed var(--acc-train);outline-offset:-4px}
+.pdhole>*{visibility:hidden}
+.pdhole::before{display:none}
+.plin:has(>.pdhole)>.plfempty{display:none}
+.plfolder.pdover{border-color:var(--acc-train)}
+.plout{display:none;place-items:center;min-height:56px;padding:var(--sp-2);border:1.5px dashed var(--line-strong);border-radius:var(--r);color:var(--fg-2);font-size:var(--fs-sm);text-align:center}
+.pdm .plout[data-kind="m"],.pdw .plout[data-kind="w"]{display:grid}
+#plquick .k-label{white-space:normal}
+#planplace{margin-bottom:var(--sp-3)}
+#planplace button:disabled{opacity:.4}
+#planspot{margin:0 0 var(--sp-2)}
+/* a program opened: on a phone one under the other, on a computer beside the list */
+.dkplan{display:flex;flex-direction:column;gap:var(--sp-4)}
+.dkplan .dkhd{display:flex;align-items:flex-start;gap:var(--sp-3);margin:0}
+.dkplan .dkhd>.k-main{flex:1;min-width:0}
+.dkplan .k-title,.plgoal,.plnote{overflow-wrap:anywhere}
+.plgoal,.plnote{margin:4px 0}
+.plgoal{font-weight:600}
+.dkplan .weeks{margin:0}
+.dkdays{display:grid;gap:var(--sp-3);grid-template-columns:minmax(0,1fr)}
+.dkdays>.card{margin:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.dkdays h4{margin:0;font-size:var(--fs-md);font-weight:700}
+.dkslot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.dkslot .k-exn{font-size:var(--fs-sm);font-weight:600;line-height:1.35}
+.plnext{color:var(--acc-train);font-weight:600}
+@media (max-width:359px){.plgrip{width:26px}.plrow::before{left:26px}.plrow .pltile{display:none}.plmk .k-btn svg{display:none}}
 .setcard .k-row.remhour{padding-left:0;padding-right:0}
 .remhour .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
-.plfolder{gap:var(--sp-1)}
-.plfempty{margin:0;padding:var(--sp-2) 0}
 #plansentry{margin-bottom:var(--sp-3)}
 /* The way to every program is the page's first thing to find (22 Dec, «зробити візуально помітнішим»):
    a taller row, a larger name, the folder in the area's hue. */
@@ -6802,11 +6865,6 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plentry .k-ic{width:48px;height:48px;border-radius:var(--r-md,14px);color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .plentry .k-ic svg{width:26px;height:26px}
 .plentry .k-label{font-size:18px;font-weight:700}
-.plfempty{display:flex;flex-direction:column;gap:var(--sp-2)}
-.plfempty p{margin:0}
-.pladd .k-label{color:var(--fg-2);font-weight:500}
-.plftog .pltile{width:28px;height:28px}
-.plftog .pltile svg{width:16px;height:16px}
 /* A folder's or a program's colour. The names are the data (domain/plan-folders.js, PLAN_COLORS); what each
    looks like is here, one tone that reads on both themes: the icon in it, the tile a tint of it. */
 .pltile[data-c="red"],.plsw[data-c="red"]{--c:#E5484D}
@@ -6832,13 +6890,6 @@ button[aria-busy="true"]:disabled{opacity:1}
 /* The list to tick (planPick): a ring that fills. */
 .plcheck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:var(--bg)}
 .plpick[aria-pressed="true"] .plcheck{background:var(--fg);box-shadow:none}
-/* Hold a program and drag it (ui/plan-drag.js): it lifts, the place it would land is marked. */
-#plgroups .plrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.plrow.pdlift{position:relative;z-index:5;border-radius:var(--r-sm);background:var(--tile-2);box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.plrow.pdbefore{box-shadow:inset 0 2px 0 var(--fg)}
-.plrow.pdafter{box-shadow:inset 0 -2px 0 var(--fg)}
-.plgroup.pdzone>.plfhead .plfname,.plgroup.pdzone>.k-sec{text-decoration:underline;text-underline-offset:4px}
-.plgroup.pdinto{border-radius:var(--r-sm);box-shadow:0 0 0 2px var(--fg)}
 /* The plan on another number of days (ui/plan-days.js): long lines wrap, the two answers side by side. */
 .pdrow .k-label,.pdrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
 .pdrow .k-sub{color:var(--fg)}
@@ -7075,6 +7126,20 @@ button[aria-busy="true"]:disabled{opacity:1}
   .dkx .ht-strip>.ht-tile :is(.ht-lb,.ht-sub){white-space:normal}
   .k-blocks>.dkg{margin-top:0}
   .dkx .ht-strip>.ht-tile{height:auto;min-height:112px}
+  /* My programs: the one that is on across the top, the list, and the program picked in it beside. */
+  .dkhd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-3)}
+  .dkbtns{display:flex;justify-content:flex-end;gap:var(--sp-3);margin-top:var(--sp-3)}
+  .dkplhd>.k-title{margin:0}
+  .dkx>.plact{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+  .dkx>.plact .plactb{align-self:center}
+  .dkx>.plact .plnx{border:0;padding:0}
+  .dkl{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:32px;align-items:start}
+  .dklist{display:flex;flex-direction:column;gap:var(--sp-3)}
+  .dkdet{position:sticky;top:20px}
+  .dklist .plrow[aria-current="true"]{background:var(--ctl)}
+  .dkl :is(.plfhead,.plrow)>.plgrip{opacity:.45} .dkl :is(.plfhead,.plrow):hover>.plgrip{opacity:1}
+  .dkplan .dkbtns{max-width:440px}
+  .dkdays{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
   .dksearch{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 12px;border-radius:var(--r-sm);
     background-color:var(--ctl);color:var(--fg-2);font-size:var(--fs-md);text-align:left}
   .dksearch span{flex:1}
@@ -7403,6 +7468,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-onboard-new.js"></script>
 <script src="js/ui/screen-onboard-start.js"></script>
 <script src="js/ui/screen-plan-look.js"></script>
+<script src="js/ui/plan-card.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
 <script src="js/ui/program-send.js"></script>
 <script src="js/ui/plan-switch.js"></script>

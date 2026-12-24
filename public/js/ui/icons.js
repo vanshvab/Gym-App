@@ -38,6 +38,8 @@ const ICON={
 "close": "<path d=\"M6 6l12 12\" /><path d=\"M18 6 6 18\" />",
 "crew": "<circle cx=\"8.7\" cy=\"8\" r=\"3.8\" /><path d=\"M2 20a6.7 6.7 0 0 1 13.4 0\" /><path d=\"M15.7 4.5a3.8 3.8 0 0 1 0 7\" /><path d=\"M18.2 14.3a6.7 6.7 0 0 1 3.8 5.7\" />",
 "down": "<path d=\"m5 9 7 7 7-7\" />",
+"arrowUp": "<path d=\"M12 19V5\" /><path d=\"m6 11 6-6 6 6\" />",
+"arrowDown": "<path d=\"M12 5v14\" /><path d=\"m6 13 6 6 6-6\" />",
 "download": "<path d=\"M12 3v12\" /><path d=\"m7 10.5 5 5 5-5\" /><path d=\"M3.5 16v2A2.5 2.5 0 0 0 6 20.5h12a2.5 2.5 0 0 0 2.5-2.5v-2\" />",
 "drag": "<path d=\"M9 5h.01\" stroke-width=\"3\" /><path d=\"M15 5h.01\" stroke-width=\"3\" /><path d=\"M9 12h.01\" stroke-width=\"3\" /><path d=\"M15 12h.01\" stroke-width=\"3\" /><path d=\"M9 19h.01\" stroke-width=\"3\" /><path d=\"M15 19h.01\" stroke-width=\"3\" />",
 "edit": "<path d=\"m4 16.5-1 4.5 4.5-1L20 7.5a2.5 2.5 0 0 0-3.5-3.5z\" /><path d=\"m14.3 6.2 3.5 3.5\" />",

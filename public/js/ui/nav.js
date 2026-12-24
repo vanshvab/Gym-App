@@ -30,7 +30,7 @@
    be here, or the screen's Back cannot return to it. */
 /* (Settings and its sections left this list on 20 Dec: they are screens, ui/screen-profile.js) */
 const SHEET_RETURN=['avaTap','dataSheet','gymSheet','gyPickSheet',
-  'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','actAllSheet','gxAskSheet',
+  'planSheet','planFolderSheet','planMoveSheet','planNewSheet','freeSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','actAllSheet','gxAskSheet',
   'pfWhenSheet','wsPlace',    // wsPlace: a workout file that needs a threshold; its screen comes back here
   'gearPartSheet',   // a part on a bike or skis: its care, edit and replacement are screens, whose Back comes back here
   'caffeineInfo',    // the caffeine list: a drink's pencil opens its entry as a screen, whose Back comes back here

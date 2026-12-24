@@ -116,7 +116,7 @@ function planDaysTake(b,now){
   ST.mesos.push(x);
   learnState().dec[PDAYS_KEY]={choice:'take',at:stampAt(),from:m.id,to:x.id,n:b.asked,was:b.was,start,on:false};
   planMove(x,planFolderOf(m));
-  const look=planLook(m); if(look.color||look.icon||look.note)planLookSet(x,look);
+  const look=planLook(m); if(look.color||look.icon||look.note||look.goal)planLookSet(x,look);
   planDaysDue(t);
   save();
   return x;

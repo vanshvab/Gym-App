@@ -26,6 +26,10 @@
    header actions), 5 a 44 × 44 square, and 6 both stand in the Programs
    header.
 
+   On 24 Dec, of the live mock-up of the folders («Мені виглядає кльово… можеш
+   запускати»): the two carry their names again, a plain plus and the folder
+   with a plus, side by side over the list, apart and of the same weight.
+
      node test/plans-create-buttons.test.js                                 */
 const {boot,must}=require('./probe.js');
 
@@ -39,7 +43,7 @@ const STATE="(function(){const f=planFolderAdd('Cut 2027');const a=programMeso('
   "[a,b].forEach(m=>{m.active=false;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m)});planMove(a,f);save();})()";
 /* Our own line set (Ivan, 23 Dec): what tells the two apart is the "+" — two strokes that cross, one upright, one level —
    inside a clipboard (a clip on a board) and inside a folder (one outline with its tab). */
-const PLUS={plnew:['M12 10.5v6','M9 13.5h6'],plnewfolder:['M12 10.5v5.5','M9.25 13.25h5.5']};
+const PLUS={plnew:['M4.5 12h15','M12 4.5v15'],plnewfolder:['M12 10.5v5.5','M9.25 13.25h5.5']};
 const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нова програма',plnewfolder:'Нова папка'}};
 
 (async()=>{
@@ -52,11 +56,11 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
       const out={};
       for(const id of ['plnew','plnewfolder']){
         const b=document.getElementById(id), r=b.getBoundingClientRect(), cs=getComputedStyle(b);
-        out[id]={tag:b.tagName, name:(b.getAttribute('aria-label')||'').trim(), onclick:b.getAttribute('onclick'),
+        out[id]={tag:b.tagName, name:b.innerText.trim(),cut:b.scrollWidth>b.clientWidth+0.5, onclick:b.getAttribute('onclick'),
           paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),
           primary:b.classList.contains('primary'), bg:cs.backgroundColor, fg:cs.color,
           l:r.left, r:r.right, top:r.top, h:r.height, w:r.width,
-          inHead:!!b.closest('#plprogs')};
+          inHead:!!b.closest('.pllib')};
       }
       const p=document.getElementById('plnew').parentElement, pb=getComputedStyle(p).backgroundColor;
       out.sameParent=p===document.getElementById('plnewfolder').parentElement;
@@ -65,12 +69,12 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
     const at=lang+' '+dev+': ';
     for(const id of ['plnew','plnewfolder']){
       const b=m[id];
-      is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named "'+NAME[lang][id]+'" for VoiceOver');
-      ok(PLUS[id].every(d=>b.paths.indexOf(d)>=0),at+id+' carries its own icon ('+(id==='plnew'?'clipboard-plus':'folder-plus')+')');
-      ok(b.h>=44&&Math.abs(b.w-b.h)<0.5,at+id+' is a square at least 44 px (got '+b.w+'x'+b.h+')');
-      is(b.inHead,true,at+id+' stands in the Programs header');
+      is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named "'+NAME[lang][id]+'" by its own text');
+      ok(PLUS[id].every(d=>b.paths.indexOf(d)>=0),at+id+' carries its own icon ('+(id==='plnew'?'plus':'folder-plus')+')');
+      ok(b.h>=44&&!b.cut,at+id+' is at least 44 px tall and its name is whole (got '+b.w+'x'+b.h+')');
+      is(b.inHead,true,at+id+' stands over the list of programs');
     }
-    is(m.plnew.onclick,"go('how')",at+'New program still opens the choice of how to make one');
+    is(m.plnew.onclick,"planNewSheet('')",at+'New program still opens the choice of how to make one');
     is(m.plnewfolder.onclick,"go('planFolder')",at+'New folder still opens the folder form');
     is([m.plnew.primary,m.plnewfolder.primary],[false,false],at+'neither is the black primary one — no "selected half"');
     is(m.plnew.bg,m.plnewfolder.bg,at+'both have the same background');
