@@ -34,6 +34,7 @@ Zones (`areas.md` has the prose):
 | body | 📸 Body, photos, friends |
 | cycle | 🌸 Cycle tracking |
 | notify | 🔔 Notifications |
+| site | 🪧 Site — the public pages (`docs/site/`). It owns the look and navigation of privacy.html and terms.html; their wording changes only after Ivan's yes |
 
 ```owners
 # zone      pattern
@@ -306,4 +307,23 @@ cycle       public/js/data/cycle-*.js
 cycle       public/js/ui/screen-cycle.js
 
 notify      worker/push.js
+
+site        public/about.html
+site        public/claude.html
+site        public/privacy.html
+site        public/terms.html
+site        public/strength.html
+site        public/endurance.html
+site        public/food.html
+site        public/recovery.html
+site        public/connections.html
+site        public/support.html
+site        public/delete-account.html
+site        public/404.html
+site        public/robots.txt
+site        public/sitemap.xml
+site        public/uk/**
+site        public/site/**
+site        public/img/about/**
+site        scripts/site-*.js
 ```
