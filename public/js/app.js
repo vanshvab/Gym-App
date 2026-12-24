@@ -59,6 +59,7 @@ function viewFor(cur,ob){
     if(cur.screen==='history')return viewHistory();
     if(cur.screen==='sessEdit')return viewSessEdit(cur.params);   // edit a finished workout (ui/screen-profile.js)
     if(cur.screen==='swap')return viewSwap(cur.params);
+    if(cur.screen==='hurt')return viewHurt(cur.params);
     if(cur.screen==='weekly')return viewWeekly(cur.params);
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();

@@ -167,6 +167,8 @@ training    public/js/ui/screen-meso.js
 training    public/js/ui/screen-plans.js
 training    public/js/ui/screen-exercise.js
 training    public/js/ui/screen-swap.js
+training    public/js/ui/screen-hurt.js
+training    public/js/domain/avoid.js
 training    public/js/ui/screen-draft.js
 training    public/js/ui/plan-*.js
 training    public/js/ui/workout-bar.js
