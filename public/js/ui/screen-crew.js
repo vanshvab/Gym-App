@@ -1149,10 +1149,11 @@ function chatFit(){
   if(!v){root.classList.remove('chat-open');chatGone();return}
   root.classList.add('chat-open');
   const vv=window.visualViewport;
-  const top=vv?Math.round(vv.offsetTop):0, hgt=vv?Math.round(vv.height):window.innerHeight;
+  /* with no keyboard, down to the bottom of the screen: iOS keeps the visible part short for a while after one (vvFloor, kit.js) */
+  const kb=root.classList.contains('kb');
+  const top=vv&&kb?Math.round(vv.offsetTop):0, hgt=vv?(kb?Math.round(vv.height):vvFloor()):window.innerHeight;
   v.style.top=top+'px'; v.style.height=hgt+'px';
-  /* The keyboard is up when the visible height is well short of the window. */
-  v.classList.toggle('kb',!!vv&&window.innerHeight-hgt>120);
+  v.classList.toggle('kb',!!vv&&kb);
 }
 /* Called by vvSync() in kit.js, the one keyboard listener: refit the open
    chat, and keep the last message in sight if it was in sight. */
