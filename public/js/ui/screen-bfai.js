@@ -162,7 +162,7 @@ function viewBfAi(){
       end:'<button type="button" class="iconbtn plain bfaidel" aria-label="'+esc(t('body.aiDelOne'))+'" onclick="bfaiDelAsk(\''+r.id+'\')">'+icon('trash',18)+'</button>'})),t('body.aiHistory')):'');
   return uiScreen({title:t('body.aiTitle'),body:body,
     right:'<button type="button" class="iconbtn plain bfaimore" aria-label="'+esc(t('body.aiMore'))+'" onclick="bfaiMore()">'+icon('more',20)+'</button>',
-    bar:BFAI.busy||need?uiBtn(t('body.aiRun'),'bfaiRun()','primary grow',BFAI.busy?' aria-busy="true" disabled':bfaiBlocked()?' disabled':''):''});
+    bar:BFAI.busy||need&&!(storeApp()&&proMarked('bodyfat'))?uiBtn(t('body.aiRun'),'bfaiRun()','primary grow',BFAI.busy?' aria-busy="true" disabled':bfaiBlocked()?' disabled':''):''});
 }
 /* The fingerprint of the photos on screen, worked out once: a retake on the same day is a new set. */
 async function bfaiVerify(v){

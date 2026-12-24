@@ -23,7 +23,42 @@ function proMoney(n,cur){
 /* The year may not be on sale: then the month is the plan, whatever was picked before. */
 const proPlan=()=>{const m=proState();return viewOf('pro.plan','month')==='year'&&(!m||(m.prices&&m.prices.year>0))?'year':'month'};
 const proMonthPrice=m=>m&&m.prices&&m.prices.month>0?proMoney(m.prices.month,m.prices.currency):'';
-const proNow=()=>proView(proState(),ageMinorNow(),ageClassNow()==='adult');
+const proNow=()=>{const v=proView(proState(),ageMinorNow(),ageClassNow()==='adult');return v&&storeApp()?Object.assign(v,{buy:false,soon:false,why:null}):v};
+
+/* ---------- the App Store and Google Play apps ---------- */
+/* Nothing is sold there and nothing leads to paying (core/store-app.js says what selling through the store would take):
+   no price, no order, no payment page, no list of what Pro adds. Whoever has Pro keeps all of it and is told what they
+   have and until when; whoever has none is told, where they tapped, that the thing is not in this version. */
+const PRO_HELD=['paid','ending','failing','gift','tester','early','trial'];
+const proHeld=()=>{const v=proNow();return!!v&&PRO_HELD.indexOf(v.k)>=0};
+const PRO_NONE={programs:()=>[t('pro.noneProgT',{n:proLimit('programmes')}),t('pro.noneProg')],
+  stats:()=>[t('pro.noneStatsT',{n:proLimit('statsMonths')}),t('pro.noneStats')],
+  integrations:()=>[t('pro.noneConnT',{n:proLimit('integrations')}),t('pro.noneConn')]};
+const PRO_LIMIT={programs:'programmes',stats:'statsMonths',integrations:'integrations'};
+/* The limit's number may be gone by the time the answer comes (Pro has just begun): then the plain sentence. */
+function proNone(why){
+  const x=PRO_NONE[why]&&proLimit(PRO_LIMIT[why])!=null?PRO_NONE[why]():[t('pro.none'),''];
+  sheet('<div id="pro_none"><h3>'+esc(x[0])+'</h3>'+(x[1]?'<p class="muted sm">'+esc(x[1])+'</p>':'')+'</div>'+uiStack(uiBtn(t('pro.noneOk'),'closeSheet()')));
+}
+/* Said only where the person came for the thing itself. A verdict, a report, a swap or a draft made by the app's own
+   rules is whole without AI, so nothing is said to be missing there. */
+const PRO_NOTE={label:'pro.labelNoApp',supp:'pro.noneSupp',bodyfat:'pro.noneFat'};
+const proNote=feat=>PRO_NOTE[feat]?'<p class="k-sub wk-src" data-pro-none="'+feat+'">'+esc(t(PRO_NOTE[feat]))+'</p>':'';
+function viewProStore(){
+  const m=proState(), v=proNow(), say=x=>'<p class="pro-now" id="pro_now" data-state="'+(v?v.k:'none')+'"><b>'+esc(x)+'</b></p>';
+  proNeed();
+  let mid;
+  if(signedIn()&&!m)mid=proError()?'<p class="pro-sub" role="status">'+esc(proError())+'</p>'+uiBtn(t('food.retry'),'proRetry(this)'):uiWait(t('pro.load'),{start:true});
+  else if(PROUI.back==='left')mid=proBackBlock();
+  else if(!signedIn()||!proHeld())mid=say(t('pro.none'));
+  else{
+    const over=v.k==='failing'&&!m.pro, d=v.until&&!over?{date:proDay(v.until)}:null, ends=v.k!=='paid'&&d;
+    mid=say(over?t('pro.fail'):!d?t('pro.rowGood'):t(v.k==='paid'?'pro.paid':'pro.ending',d))+
+      (over?proP('pro.failRecApp'):v.k==='failing'?proP('pro.fail'):v.k==='ending'?proP('pro.endingSub'):v.k==='tester'&&m.seat?proP('pro.first',{n:m.seat.of}):'')+
+      (ends?proP('pro.heldAfter'):'')+(m.pro&&aiAllOff()?proP('pro.aiOff'):'');
+  }
+  return'<div class="pro">'+uiScreen({body:proHero(v)+'<div class="pro-top"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+mid+'</div>'+(m&&v&&proHeld()?proManage(v,m):'')})+'</div>';
+}
 
 /* ---------- the pictures ---------- */
 /* The violet plate is the sign of Pro: one large picture leads each state, and no two states share one. Each stands on
@@ -70,6 +105,7 @@ function proTesterCard(){
 }
 function proMoreRow(){
   proNeed();
+  if(storeApp()&&!(signedIn()&&proHeld()))return'';
   return uiBlocks([uiStack(uiList([uiRow({pic:PRO_PLATE,raw:true,label:esc(t('pro.row')),sub:esc(proRowSub()),onclick:'proOpen()',chev:true,attr:'id="p_plan"'})]))]);
 }
 /* Drawn with no answer yet, the plan is asked for, whichever way the person came: also back from the sign-in screen
@@ -80,7 +116,10 @@ function proNeed(){if(signedIn()&&!proState()&&!proError())proAsk()}
 function proAsk(){
   setTimeout(function(){proLoad().then(function(ch){if(ch)renderBg()})},0);
 }
-function proOpen(why){PROUI={ok:false,need:false,back:'',run:PROUI.run+1,why:typeof why==='string'?why:''};go('pro');proAsk()}
+function proOpen(why){
+  if(storeApp()&&!proHeld()){proNone(why);return}
+  PROUI={ok:false,need:false,back:'',run:PROUI.run+1,why:typeof why==='string'?why:''};go('pro');proAsk();
+}
 /* The label itself was tapped. */
 function proTap(){if(SHEET)closeSheet();proOpen()}
 /* The one door a new program goes through. True: the free places are taken, and the Pro screen says so instead. */
@@ -99,7 +138,7 @@ function proWhyBlock(){
     '<p class="pro-now"><b>'+esc(t('pro.whyStats',{n:proLimit('statsMonths')}))+'</b></p>'+proP('pro.whyStatsSub'))+'</div>';
 }
 function proStatsMark(){
-  if(!statsSince())return'';
+  if(storeApp()||!statsSince())return'';
   return uiList([uiRow({label:esc(t('pro.markStats')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('stats')"})]);
 }
 
@@ -109,6 +148,7 @@ function proStatsMark(){
 const PRO_MARK={explain:'pro.markWhy',weekly:'pro.markWeek',swap:'pro.markSwap',draft:'pro.markDraft',label:'pro.markLabel',supp:'pro.markSupp',bodyfat:'pro.markFat'};
 function proMark(feat,from){
   if(!proMarked(feat))return'';
+  if(storeApp())return proNote(feat);
   return uiList([uiRow({label:esc(t(PRO_MARK[feat])),sub:feat==='label'?esc(t('pro.labelFree')):'',raw:true,cls:'wk-wrap pro-mark',chev:true,
     end:uiPro({in:true}),onclick:from?"proFrom('"+from+"')":'proOpen()'})]);
 }
@@ -268,12 +308,14 @@ function proLeave(r){
   location.href=r.url;
 }
 async function proBuy(btn){
+  if(storeApp())return;
   if(!PROUI.ok){PROUI.need=true;const n=document.getElementById('pro_need');if(n)n.textContent=t('pro.okNeed');
     const o=document.querySelector('.pro-ok');if(o)o.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});haptic('bad');return}
   try{await uiBusy(btn,async function(){proLeave(await api('billing/checkout',{method:'POST',body:{plan:proPlan(),now:true,lang:LANGUAGE()}}))})}
   catch(e){toast(proErr(e),{kind:'bad'})}
 }
 async function proPortal(btn){
+  if(storeApp())return;
   try{await uiBusy(btn,async function(){proLeave(await api('billing/portal',{method:'POST',body:{lang:LANGUAGE()}}))})}
   catch(e){toast(proErr(e),{kind:'bad'})}
 }
@@ -283,7 +325,7 @@ function proManage(v,m){
   if(v.k!=='paid'&&v.k!=='ending'&&v.k!=='failing')return'';
   const row=(id,k,fn,sub)=>uiRow({label:esc(t(k)),sub:sub?esc(sub):'',raw:true,chev:true,cls:'wk-wrap',attr:'id="'+id+'"',onclick:fn});
   const rows=[];
-  if(m.manage)rows.push(row('pro_portal',v.k==='failing'?'pro.receipts':'pro.portal','proPortal(this)'));
+  if(m.manage&&!storeApp())rows.push(row('pro_portal',v.k==='failing'?'pro.receipts':'pro.portal','proPortal(this)'));
   if(v.k!=='ending')rows.push(row('pro_cancel','pro.cancel','proCancelAsk()'));
   const wd=proWithdrawUntil(m,Date.now());
   if(wd)rows.push(row('pro_wd','pro.wd','proWithdrawAsk(this)',t('pro.wdTo',{date:proDay(wd-1)})));
@@ -306,7 +348,7 @@ async function proWithdrawAsk(el){
   catch(e){toast(proErr(e),{kind:'bad'});return}
   const d=PROWD, line=(k,v)=>v?'<div><dt>'+esc(t(k))+'</dt><dd>'+esc(v)+'</dd></div>':'';
   proSure(t('pro.wd'),'<dl class="pro-facts">'+line('pro.wdName',d.name)+line('pro.wdWhat',d.contract)+line('pro.wdDay',d.ordered&&proDay(d.ordered))+
-    line('pro.wdMail',d.to)+line('pro.wdSum',d.amount>0&&proMoney(d.amount,d.currency))+'</dl>'+proSay(['pro.wdBody']),t('pro.wdOk'),'proWithdraw(this)');
+    line('pro.wdMail',d.to)+line('pro.wdSum',!storeApp()&&d.amount>0&&proMoney(d.amount,d.currency))+'</dl>'+proSay(['pro.wdBody']),t('pro.wdOk'),'proWithdraw(this)');
 }
 /* "Done" comes from the server's yes; the screen then shows what the server holds. */
 const proAfterDo=async()=>{await proLoad();renderBg()};
@@ -329,6 +371,7 @@ async function proWithdraw(btn){
 function proReturn(){
   const m=/[?&]pro=([a-z]+)/.exec(location.search||''); if(!m)return;
   history.replaceState(null,'',location.pathname+location.hash);
+  if(storeApp()){proAsk();return}      // a link from the website's payment page opened in the app
   TAB='me';NAV=[{screen:'pro',params:{}}];
   PROUI={ok:false,need:false,back:m[1]==='done'?'checking':'',run:PROUI.run+1,why:''};
   render();
@@ -357,6 +400,7 @@ function proBackBlock(){
 
 /* ---------- the screen ---------- */
 function viewPro(){
+  if(storeApp())return viewProStore();
   const m=proState(), v=proNow(), why=proWhyNow();
   let mid;
   proNeed();

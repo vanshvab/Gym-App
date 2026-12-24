@@ -349,7 +349,7 @@ function uiRow(o){
    itself the button to the Pro screen, or on that screen. */
 function uiPro(o){
   const s='<span class="k-pro'+(o&&o.big?' big':'')+'">Pro</span>';
-  return o&&o.in?s:'<button type="button" class="k-probtn" aria-label="'+esc(t('pro.tagOpen'))+'" onclick="event.stopPropagation();proTap()">'+s+'</button>';
+  return o&&o.in?s:'<button type="button" class="k-probtn" aria-label="'+esc(t(storeApp()?'pro.row':'pro.tagOpen'))+'" onclick="event.stopPropagation();proTap()">'+s+'</button>';
 }
 /* An icon in a tile, the leading picture of a row (uiRow {pic}). */
 function uiPic(name){return'<span class="k-ic" aria-hidden="true">'+icon(name,20)+'</span>'}

@@ -536,6 +536,7 @@ async function soScanRead(blob){
   try{SO_PHOTO_URL=URL.createObjectURL(blob)}catch(e){SO_PHOTO_URL=''}
   const run=++SO_SCAN_RUN, form=SO_ID||'new', live=()=>run===SO_SCAN_RUN&&(SO_ID||'new')===form&&!!document.querySelector('.soform #so_scan');
   if(typeof navigator!=='undefined'&&navigator.onLine===false){soScanFail('offline');return}
+  if(storeApp()&&proMarked('label')){soScanState('fail',{say:t('pro.labelNoApp')});haptic('bad');return}   // the server would refuse it, and nothing here sells it
   if(!(typeof signedIn==='function'&&signedIn())){soScanFail('signin');return}
   soScanState('busy');
   let img;try{img=await labelJpeg(blob)}catch(e){if(live())soScanFail('photo');return}

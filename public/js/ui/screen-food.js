@@ -3115,13 +3115,13 @@ function labelWhy(tries){
 let LABEL_LIMIT=null;
 function labelFail(why,tries){
   const detail=tries&&tries.length?labelTries(tries):'';
-  const say=why==='limit'&&LABEL_LIMIT?aiLimitText(LABEL_LIMIT):t(LABEL_FAIL[why]||LABEL_FAIL.unread);
+  const say=why==='limit'&&LABEL_LIMIT?aiLimitText(LABEL_LIMIT):t(why==='plan'&&storeApp()?'pro.labelNoApp':LABEL_FAIL[why]||LABEL_FAIL.unread);
   sheet('<div id="label_fail"><h3>'+esc(t('food.labelFailTitle'))+'</h3>'+
     '<p class="muted sm">'+esc(say)+'</p>'+
     (detail?'<p class="tiny muted" id="label_why" style="margin:8px 0 0">'+esc(detail)+'</p>':'')+
     (LABEL_PHOTO&&why!=='plan'?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
     '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\',code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'+
-    (why==='plan'?proMark('label','label'):'')+'</div>');
+    (why==='plan'&&!storeApp()?proMark('label','label'):'')+'</div>');
 }
 /* One step: the answer checked, or {off} / {error}. */
 async function labelAsk(img,step){
