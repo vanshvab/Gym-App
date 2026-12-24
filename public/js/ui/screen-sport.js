@@ -59,8 +59,8 @@ function viewEndur(sc){
   if(day)parts.push(...day.more);
   parts.push(sc==='other'?'':sportPlan(sc,day),day&&day.start?'':cardioEntry(sc),calBlock(sc),plan.next);   // cardioEntry: start one now, with a clock (ui/cardio.js); under building, which must be in sight on the smallest phone; today's card of a plan has its own Start
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
-  if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
-    (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
+  if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
+    (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
   if(list.length)parts.push(endurWeek(list,sc),'<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
   parts.push(sportLogRow(sc));

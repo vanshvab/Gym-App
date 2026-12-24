@@ -6787,6 +6787,7 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 /* A label that takes two lines keeps its room above and below: the button grows (Ivan, 24 Dec: «Виправити»; test/button-lines.test.js). */
 .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) var(--sp-5);
   border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:600}
+.endact>.k-btn{padding-block:var(--sp-2)}   /* a label of two lines keeps clear of the edges; one line stays 44 */
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
 .k-btn.danger{color:var(--bad)}

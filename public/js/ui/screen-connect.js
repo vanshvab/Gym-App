@@ -25,6 +25,21 @@ function connectOpen(){
   go('connect');GSTAT=null;CSTAT=null;LINKSTAT=null;
   Promise.all([garminLoad(),claudeLoad(),linksFetch()]).then(function(){if(NAV.length&&NAV[NAV.length-1].screen==='connect')renderBg()});
 }
+/* Whether a watch or a sport service can be connected here at all. Only a store app may say no (Ivan's pictures, 24 Dec:
+   the Bike card sent people to Connections, where there was nothing to connect); the website always offers the way.
+   Asked once for an account by the first screen that needs to know; until the answer the way that always works is shown. */
+let CONNASKED=null;
+function connAny(){
+  if(!storeApp()||ST.settings.linksOn||garminOffered()||linksShown().length)return true;
+  const tok=signedIn()?String(CL().token):null;
+  if(tok&&CONNASKED!==tok){
+    CONNASKED=tok;
+    if(!LINKSTAT)setTimeout(function(){linksFetch().then(function(){if(linksShown().length)renderBg()})},0);
+  }
+  return false;
+}
+/* The button of a screen with no workouts or readings yet: to Connections, or straight to a file where nothing connects. */
+const connBtn=(kind,extra)=>connAny()?uiBtn(t('smode.connect'),'connectOpen()',kind,extra):uiBtn(t('smode.byFile'),'importFilesSheet()',kind,extra);
 const ZWIFT_NAME='Zwift';
 /* Garmin and Zwift wear our own neutral line icons (a watch, a bike), never the services' logos: an official
    mark goes in only from the service's own brand kit (Ivan, 11 Dec). Zwift is announced, not connected: a row
@@ -41,7 +56,9 @@ function viewConnect(){
        nor the other store's name (Ivan, 24 Dec). */
     storeApp()?'':uiList([soon('pulse',t('smode.apple'),'iPhone'),soon('pulse',HC_NAME,'Android')],t('smode.allT'))+'<p class="tiny muted">'+smoTxt('smode.allNote',{},{names:'Whoop, Polar, Coros, Oura, Garmin',a:'App Store',b:'Google Play'})+'</p>',
     uiList([uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.fileT')),sub:esc(t('smode.fileSub')),onclick:'importFilesSheet()',chev:true}),
-      uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.notSeen')),sub:esc(t('smode.notSeenSub')),onclick:"go('dataio')",chev:true,attr:'id="conn_file"'})]),
+      /* "Don't see yours?" answers a list of services; with none listed it is the row above once more (the same import
+         stands first on the screen it opens) */
+      !connAny()?'':uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.notSeen')),sub:esc(t('smode.notSeenSub')),onclick:"go('dataio')",chev:true,attr:'id="conn_file"'})].filter(Boolean)),
     ndSoon(t('nd.connSoon')))});
 }
 
