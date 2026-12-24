@@ -173,6 +173,7 @@ function freeAgain(id){
     ST.draft.entries.push({exId:sl.exId,src:null,sets:sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest,hint:null,ss:null,
       tgt:timed?{w:null,reps:null,rir:null,sec:trackSlot(tk).sec}:{w:null,reps:null,rir:null,lo:null,hi:null,free:true}});
   });
+  draftGate(ST.draft);
   save();render();
 }
 /* Made a programme: one day, and the usual question of how to run it, with "save for later" there. */

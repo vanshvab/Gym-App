@@ -271,7 +271,7 @@ function notifSetRest(v){notifFlip('rest',v)}
 function notifSetMsg(v){notifFlip('msg',v)}
 function notifSetFriends(v){notifFlip('friends',v)}
 function notifSetInvite(v){notifFlip('invite',v)}
-function notifSetSupp(v){suppState().remind=v==='1';save();suppSync();notifSheet()}
+function notifSetSupp(v){suppRemindSet(v==='1');save();suppSync();notifSheet()}
 function notifSetMeasure(v){ST.settings.msRemind=v==='1';save();remindSync();notifSheet()}
 function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();render()}
 function notifQuietStep(k,d){const q=notifPrefs().quiet;q[k]=((q[k]+d)%24+24)%24;save();notifSync();render()}
@@ -509,7 +509,7 @@ function delSession(id){
     const gone=ST.sessions.find(s=>s.id===id);
     if(gone&&gone.photo)photoDel(gone.photo);
     dropRec('sess',id);
-    ST.sessions=ST.sessions.filter(s=>s.id!==id);save();render();
+    ST.sessions=ST.sessions.filter(s=>s.id!==id);feedbackForget(id);save();render();
   });
 }
 
@@ -696,6 +696,7 @@ function gymSheet(){
       '<div class="row" style="justify-content:center;gap:14px;margin-top:4px">'+
       '<span class="tiny dim"><i class="lgd hurt"></i> болить</span>'+
       '<span class="tiny dim"><i class="lgd near"></i> поруч</span></div></div>';
+  injWide().forEach(i=>{h+=injWideHtml(i,'gym')});
   h+=inj.length?inj.map(function(x,i){
       const a=INJURY_AREAS[x.area]||{n:x.area}, how=INJURY_HOW[x.how||'tweak']||{};
       return'<div class="card flat" style="margin-bottom:8px"><div class="lrow" style="padding:0">'+
@@ -704,7 +705,7 @@ function gymSheet(){
         (x.off&&x.off.length?' · окремих вправ: '+x.off.length:'')+'</span></span>'+
         delBtn('Видалити травму?','Програма більше не враховуватиме її.',()=>injDrop(i))+'</div>'+
         '<div class="row wrap tiny" style="margin-top:8px">'+
-          Object.keys(INJURY_HOW).filter(k=>k!=='out').map(function(k){
+          Object.keys(INJURY_HOW).filter(k=>k!=='out'&&(k!=='move'||(x.off||[]).length)).map(function(k){
             return'<button class="pill '+((x.how||'tweak')===k?'acc':'')+'" onclick="injHow('+i+',\''+k+'\')">'+INJURY_HOW[k].n+'</button>';
           }).join('')+'</div>'+
         '<p class="tiny dim" style="margin:6px 0 0">'+esc((INJURY_HOW[x.how||'tweak']||{}).d||'')+'</p>'+
@@ -764,9 +765,9 @@ function gymNo(id){
 function gymAddNo(){
   pickExercise(function(id){const g=gymEdit();if(g.no.indexOf(id)<0)g.no.push(id);save();closeSheet();gymSheet()});
 }
-function injAdd(k){injuriesEdit().push({area:k,how:'tweak',since:today(),off:[]});save();gymSheet()}
-function injDrop(i){injuriesEdit().splice(i,1);save();gymSheet()}
-function injHow(i,k){const x=injuriesEdit()[i];if(x){x.how=INJURY_HOW[k]?k:'tweak';save();gymSheet()}}
+function injAdd(k){injMark(k);save();hurtSync();gymSheet()}
+function injDrop(i){backNote(injuries()[i]);injuriesEdit().splice(i,1);save();hurtSync();gymSheet()}
+function injHow(i,k){const x=injuriesEdit()[i];if(x){x.how=INJURY_HOW[k]?k:'tweak';save();hurtSync();gymSheet()}}
 /* Written as typed, read by nobody. A clinic's words make the entry clinical,
    which is the flag that stops anything here expiring it on its own. */
 function injDx(i,v){
@@ -782,21 +783,9 @@ function evDrop(i){dropEvent(i);gymSheet()}
    someone. */
 function limbAdd(limb,side){
   limbsOut().push({limb:limb,side:side,since:today()});
-  save();gymSheet();
+  save();hurtSync();gymSheet();
 }
-function limbDrop(i){limbsOut().splice(i,1);save();gymSheet()}
-/* Marked from the logger, which is the only signal that is never wrong about
-   itself: this movement, this body, it hurts. Recorded against a region so
-   the substitution has somewhere to hang, but it blocks the one movement. */
-function exHurts(exId,area){
-  const inj=injuriesEdit();
-  let x=inj.find(y=>y.area===area);
-  if(!x){x={area:area,since:today(),off:[]};inj.push(x)}
-  if(!x.off)x.off=[];
-  if(x.off.indexOf(exId)<0)x.off.push(exId);
-  save();
-}
-
+function limbDrop(i){backNote(limbsOut()[i]);limbsOut().splice(i,1);save();hurtSync();gymSheet()}
 /* ── History ───────────────────────────────────────────────────────────
    The profile shows the latest workouts as a strip of small cards that
    swipes sideways, like Apple's Fitness summaries; a tap opens the whole
@@ -882,7 +871,7 @@ function histDel(id){
   confirmSheet('Видалити тренування?','Запис зникне з історії та зі статистики. Дію не відмінити.','Видалити',()=>{
     const s=ST.sessions.find(x=>x.id===id);if(s&&s.photo)photoDel(s.photo);
     dropRec('sess',id);
-    ST.sessions=ST.sessions.filter(x=>x.id!==id);save();closeSheet();render()});
+    ST.sessions=ST.sessions.filter(x=>x.id!==id);feedbackForget(id);save();closeSheet();render()});
 }
 
 /* ── Editing a finished workout (audit TRK-6, 15 Dec) ─────────────────────

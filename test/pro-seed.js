@@ -1,8 +1,9 @@
 /* GET billing/me as the server answers it, one answer per state of a person's plan
    (the contract of the Pro server, worker/billing.js; the prices are Ivan's, 89 a month; 649 a year waits for his final word).
    Shared by the lint walks and test/pro-screen.test.js. Dates stand around `now`. */
+/* shown: the server has a launch date (PRO_LAUNCH). Without one nothing of this is drawn: test/pro-hidden.test.js. */
 const OF=v=>({explain:v,weekly:v,swap:v,draft:v,label:v,supp:v,bodyfat:v});
-const SHUT={launched:true,canBuy:true,enforced:true,pro:false,until:null,source:null,status:null,renews:false,plan:null,
+const SHUT={shown:true,launched:true,canBuy:true,enforced:true,pro:false,until:null,source:null,status:null,renews:false,plan:null,
   features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,open:OF(false),programmes:5,statsMonths:3,integrations:2},prices:{month:8900,year:64900,currency:'NOK'},manage:null};
 SHUT.free=SHUT.features;
 const SHIP=Object.assign({},SHUT.features,{integrations:null});   // as deployed: connections wait in PRO_LATER, so nothing limits them
@@ -34,5 +35,5 @@ function proAnswers(now){
   };
 }
 /* The page's own memory of the answer, for a walk that has no server: code to eval after the account is set. */
-const proSet=m=>"PRO={tok:String(CL().token),me:"+JSON.stringify(m)+",err:'',busy:null,at:0};PROUI={ok:false,need:false,back:'',run:0,why:''};";
+const proSet=m=>"PROON=true;PRO={tok:String(CL().token),me:"+JSON.stringify(m)+",err:'',busy:null,at:0};PROUI={ok:false,need:false,back:'',run:0,why:''};";
 module.exports={proAnswers,proSet};

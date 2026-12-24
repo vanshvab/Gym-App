@@ -307,7 +307,7 @@ export async function runReminders(env, origin) {
 }
 
 /* ---------- supplements ----------
-   The app sends the next seven days of its plan, each item already on the
+   The app sends the next 35 days of its plan (an older one: seven), each item already on the
    days it is due and marked when taken. Every quarter of an hour the cron
    sends what is due in the person's own time zone: at its time, and once
    more an hour later if it is still not ticked. Items at the same minute go
@@ -318,16 +318,35 @@ async function suppTables(env) {
     user_id TEXT PRIMARY KEY, on_ INTEGER NOT NULL, tz TEXT NOT NULL, items TEXT NOT NULL, sent TEXT NOT NULL DEFAULT '{}')`).run();
   });
 }
+/* More doses than this are refused, never cut: a plan cut short is a reminder that
+   does not come and nobody is told. The app ends its plan at a whole day before it. */
+const SUPP_ITEMS_MAX = 2000;
+/* The cron reads every plan every quarter of an hour, so a dose at the same hour on
+   many days is one record: its first day, and in `days` a 1 for each day from it on
+   which it is due. A dose of one day is written as it always was, and reads the same. */
+const dayNo = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5);
+function foldDays(items) {
+  const out = [], open = new Map();
+  for (const x of [...items].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))) {
+    const k = JSON.stringify({ ...x, date: 0 }), g = open.get(k), n = g ? dayNo(x.date) - dayNo(g.date) : NaN;
+    if (n === 0) continue;
+    if (n > 0 && n < 400) { g.days = (g.days || '1').padEnd(n, '0') + '1'; continue; }
+    const r = { ...x }; open.set(k, r); out.push(r);
+  }
+  return out;
+}
+const onDay = (x, d) => x.date === d || (typeof x.days === 'string' && x.days[dayNo(d) - dayNo(x.date)] === '1');
 export async function saveSupps(env, userId, b) {
+  if (b.on && Array.isArray(b.items) && b.items.length > SUPP_ITEMS_MAX) return false;
   await suppTables(env);
   let tz = String(b.tz || 'UTC').slice(0, 64);
   try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
   /* Turned off, the reminder keeps nothing: neither the names nor the times. */
-  const items = !b.on ? [] : recs(b.items, 200).filter(x =>
+  const items = !b.on ? [] : recs(b.items, SUPP_ITEMS_MAX).filter(x =>
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
       date: x.date, time: x.time, id: String(x.id).slice(0, 40), name: nameIn(x.name, 40), taken: !!x.taken }));
   await env.DB.prepare(`INSERT INTO supp_plans (user_id,on_,tz,items,sent) VALUES (?1,?2,?3,?4,'{}')
-    ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4, sent=CASE WHEN ?2=1 THEN supp_plans.sent ELSE '{}' END`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
+    ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4, sent=CASE WHEN ?2=1 THEN supp_plans.sent ELSE '{}' END`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(foldDays(items))).run();
   return true;
 }
 const minOf = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
@@ -336,10 +355,10 @@ const minOf = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? (+m[1
 function suppDueNow(items, sent, L) {
   const out = [];
   (items || []).forEach(x => {
-    if (x.date !== L.date || x.taken) return;
+    if (!onDay(x, L.date) || x.taken) return;
     const t = minOf(x.time); if (t == null) return;
     [[0, 'a'], [60, 'b']].forEach(([off, k]) => {
-      const key = x.date + '|' + x.id + '|' + x.time + '|' + k;
+      const key = L.date + '|' + x.id + '|' + x.time + '|' + k;
       if (L.min >= t + off && L.min < t + off + 25 && !sent[key]) out.push({ x, key, again: k === 'b' });
     });
   });

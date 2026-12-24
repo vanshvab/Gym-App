@@ -59,6 +59,7 @@ function viewFor(cur,ob){
     if(cur.screen==='history')return viewHistory();
     if(cur.screen==='sessEdit')return viewSessEdit(cur.params);   // edit a finished workout (ui/screen-profile.js)
     if(cur.screen==='swap')return viewSwap(cur.params);
+    if(cur.screen==='hurt')return viewHurt(cur.params);
     if(cur.screen==='weekly')return viewWeekly(cur.params);
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
@@ -197,6 +198,9 @@ let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
+  /* Pro is hidden while the server names no launch date (core/pro.js): a way to its screens, also one kept from an
+     earlier visit, opens the first tab. */
+  if(!proShown()&&NAV.some(x=>x.screen==='pro'||x.screen==='proorder')){TAB=TABS[0].id;NAV=[]}
   applyTheme();          // the theme may have arrived with the account's state (data/sync.js draws, never paints)
   /* A row left hanging open would survive a redraw with no way to close it:
      the element it was is gone. See ui/swipe-row.js. */
@@ -518,6 +522,7 @@ restoreUI();
    test/resume-tabs.test.js). A link opens its own place, so it is left alone. */
 if(RESUMED_BY==='first-run')TAB=TABS[0].id;
 if(typeof signinOpen==='function'&&!signedIn())signinOpen();   // a start with no session: a new picture (ui/screen-signin.js)
+pulseSeed();   // the last known counts (data/pulse.js)
 render();
 resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)
 /* Back from a provider, carrying a one-time code in the address. Run after
@@ -561,13 +566,52 @@ function swSafe(){
   const inLogger=TAB===tabGym()&&NAV.some(x=>x.screen==='log'||x.screen==='finish');
   return !inLogger&&!$('#scrim .sheetc')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
+/* 24 Dec, Ivan's iPhone: «Все поламано стрибає, миготить», the whole page starting again every few seconds. The page
+   reloaded on every controllerchange, whoever took over; and Safari may install the very same worker again (WebKit
+   compares the certificate and the address space too, not only the code), which takes over, reloads the page, whose load
+   checks for a worker again. So a takeover alone is no reason:
+   - only a build other than the page's own is (the page's: ?v= on its scripts, the worker's: its answer to 'version');
+     the same build, or no answer, is left alone;
+   - one build reloads this page by itself once, and then only the button does;
+   - and never under the person's eyes: when the app is put away, or on coming back to it before the first touch. */
+const PAGEBUILD=(function(){const s=document.querySelector('script[src*="js/app.js"]'),m=/[?&]v=([0-9a-z]+)/.exec(s?s.getAttribute('src'):'');return m?m[1]:''})();
+const SW_KEY='overhuman.swreload', SW_WAIT=5000;
+let SWNEW=null;                       // the build waiting to be started
+/* The build a worker runs: '' when it carries none, null when it does not answer. */
+function swBuild(w){
+  return new Promise(function(done){
+    if(!w)return done(null);
+    try{
+      const ch=new MessageChannel();
+      ch.port1.onmessage=function(e){const v=e.data&&e.data.version;done(typeof v==='string'?(/^overhuman-v\d+-([0-9a-z]+)$/.exec(v)||['',''])[1]:null)};
+      w.postMessage('version',[ch.port2]);
+      setTimeout(function(){done(null)},SW_WAIT);
+    }catch(e){done(null)}
+  });
+}
+function swTook(build){
+  if(build==null||build===PAGEBUILD||SWRELOADED||SWNEW===build)return;
+  SWNEW=build;
+  if(swGo())return;
+  toast('Нова версія',{kind:'info',sub:'Готова до запуску',action:{label:'Оновити',fn:function(){SWRELOADED=true;location.reload()}}});
+}
+/* The reload nobody tapped for. Written down before it happens: a phone that cannot write it down gets the button only. */
+function swGo(turn){
+  if(SWNEW==null||SWRELOADED||!(turn||document.hidden)||!swSafe()||smoRun()||$('#au_code'))return false;   // nor out of a running session, nor while the sign-in code is fetched from the mail
+  try{
+    const had=JSON.parse(sessionStorage.getItem(SW_KEY)||'[]');
+    if(had.indexOf(SWNEW)>=0)return false;
+    sessionStorage.setItem(SW_KEY,JSON.stringify(had.concat(SWNEW)));
+  }catch(e){return false}
+  SWRELOADED=true;location.reload();return true;
+}
 if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(!hadController||SWRELOADED)return;          // the very first install takes control quietly
-    if(swSafe()){SWRELOADED=true;location.reload();return}
-    toast('Нова версія',{kind:'info',sub:'Готова до запуску',action:{label:'Оновити',fn:function(){SWRELOADED=true;location.reload()}}});
+    swBuild(navigator.serviceWorker.controller).then(swTook);
   });
+  document.addEventListener('visibilitychange',function(){swGo(true)});   // put away, or just back: before any touch
   navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.version){APPVER=e.data.version;const el=$('#appver');if(el)el.textContent=APPVER.replace('overhuman-','')}});
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){SWREG=r;swCheck()}).catch(function(){});
