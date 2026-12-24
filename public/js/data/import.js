@@ -329,6 +329,7 @@ function importCommit(files,choices){
      of every count until the lifter says otherwise, so the result screen has
      to show them — a mark nobody is shown is a mark that does nothing. */
   const odd=[]; results.forEach(r=>(r.odd||[]).forEach(x=>odd.push(x)));
+  results.forEach(r=>{if(r.kind==='rides')traceSave(r.plan.traces)});      // only once the state itself is saved
   return{group:group,results:results,overlaps:plan.overlaps,partial:partial,frag:frag,odd:odd};
 }
 /* Sessions deleted outright — fragments the lifter did not want kept. */

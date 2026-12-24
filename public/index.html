@@ -5745,7 +5745,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .sb-mine{display:flex;align-items:center;gap:var(--sp-2)}.sb-mine .cal-tpl{flex:1;min-width:0}.sb-mine .iconbtn{width:44px;height:44px;flex:none}
 /* one workout (ui/screen-act.js). The (i) reaches for its 44 px to the left, over its own label: to the right is the card's edge */
 .fm-card>.actgrid .k-info{justify-items:end;margin-right:0;margin-left:-22px}
-.ac-head{margin:0}.fm-card>.actgrid{column-gap:8px}.fm-card>.actgrid b{font-size:clamp(16px,4.4vw,20px);word-spacing:-.16em}.fm-card>.actgrid b i{margin-left:0;font-size:12px;color:var(--fg-2)}.ac-head b{display:block}.ac-z{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 76px;align-items:center;gap:var(--sp-3);font-size:14px}.ac-z b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rd-lg{background:var(--fg)!important;opacity:.22;width:16px!important;height:8px!important}.ac-z.pz{grid-template-columns:max-content 1fr auto}.ac-z.pz>span:first-child{min-width:8.6em;white-space:nowrap}.ac-z small{display:block;font-size:12px;color:var(--fg-2)}.ac-head{margin:0}.fm-card>.actgrid{column-gap:8px}.fm-card>.actgrid b{font-size:clamp(16px,4.4vw,20px);word-spacing:-.16em}.fm-card>.actgrid b i{margin-left:0;font-size:12px;color:var(--fg-2)}.ac-head b{display:block}.ac-z{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 76px;align-items:center;gap:var(--sp-3);font-size:14px}.ac-z b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ac-b i{display:block;height:14px;border-radius:4px;background:var(--sport,var(--acc))}.cv-t .on td:first-child{font-weight:600}
 /* the power curve (ui/screen-curve.js) */
 .cv-ch .cv-big{font-size:14px}.cv-t{width:100%;border-collapse:collapse;font-size:clamp(12px,3.7vw,14px);font-variant-numeric:tabular-nums}.cv-t th{font-size:12px;font-weight:500;color:var(--fg-2)}
@@ -7152,6 +7152,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/export-tables.js"></script>
 <script src="js/domain/imports.js"></script>
 <script src="js/domain/import-tracks.js"></script>
+<script src="js/domain/ride-trace.js"></script>
 <script src="js/domain/import-rides.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
 <script src="js/domain/set-spec.js"></script>
@@ -7176,6 +7177,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/age.js"></script>
 <script src="js/data/zip.js"></script>
 <script src="js/data/import.js"></script>
+<script src="js/data/ride-traces.js"></script>
 <script src="js/data/import-rides.js"></script>
 <script src="js/data/garmin.js"></script>
 <script src="js/data/import-ai.js"></script>
@@ -7308,6 +7310,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>
 <script src="js/ui/screen-curve.js"></script>
+<script src="js/ui/ride-chart.js"></script>
 <script src="js/ui/screen-act.js"></script>
 <script src="js/ui/screen-build.js"></script>
 <script src="js/ui/workout-send.js"></script>
