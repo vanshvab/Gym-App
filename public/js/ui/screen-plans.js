@@ -34,7 +34,7 @@ function plansEntry(){
 function plansGym(){const g=viewOf('plans.gym',''), ids=gymIds();return ids.length>1&&ids.indexOf(g)>=0?g:''}
 function plansGymSet(g){viewSet('plans.gym',g);haptic('tap');render()}
 function plansOpen(id){viewSet('plans.open',viewOf('plans.open','')===id?'':id);haptic('tap');render();
-  const e=document.querySelector('#plfolders .plft.on'); if(e)e.scrollIntoView({inline:'nearest',block:'nearest'})}
+  const e=document.querySelector('#plfolders .plft.on'); if(e)e.scrollIntoView({inline:'nearest',block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 /* Ivan, 24 Dec: «Зали це фільтри, папки це зовсім інше». A gym is a filter and a
    word under a programme; folders are tiles in one sideways row, and the
    programmes of the one that is tapped, or of none, are the list under it. */
