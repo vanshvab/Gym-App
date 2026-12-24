@@ -111,7 +111,7 @@ function planOpenHtml(g,D){
 /* Ivan, 24 Dec: «через плюсик зверху там вибір: додати папку чи додати програму… Треба зробити це все зручно». One tap
    to each thing that can be made. A programme lands in the folder that is open (planDirNow); one half built is first. */
 function planPlusSheet(){
-  const row=(id,ic,label,sub,fn)=>'<button id="'+id+'" onclick="'+uiAttr(fn)+'"><span class="emic">'+icon(ic,24)+'</span><span class="grow">'+esc(label)+'<small>'+esc(sub)+'</small></span>'+icon('chev',18)+'</button>';
+  const row=(id,ic,label,sub,fn)=>'<button id="'+id+'" onclick="'+uiAttr(fn)+'"><span class="emic">'+icon(ic,24)+'</span><span class="grow">'+esc(label)+'<small>'+esc(sub)+'</small></span>'+icon('fwd',16)+'</button>';
   const part=(title,rows)=>'<h3 class="pladdh">'+esc(title)+'</h3><div class="menu emenu">'+rows+'</div>', half=(ST.planDraft||{}).mb;
   sheet('<div class="pladds" id="plplusm">'+
     part(t('plans.program'),(half?row('plhalf','edit',half.name||t('look.my'),t('plans.halfSub'),"planPlusGo('half')"):'')+
