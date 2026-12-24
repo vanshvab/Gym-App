@@ -86,7 +86,6 @@ const CASES=[
   {frag:'прив\'язувати локацію до залів',word:'прив',why:'a comment quoting Ivan: прив\'язувати, cut at its apostrophe'},
   {frag:'зал обирається сам',word:'сам',why:'subject: зал'},
   {frag:'Надрив, розтягнення',word:'надрив',why:'a noun: a tear. The -ив rule cannot tell a noun from a verb'},
-  {frag:'Запишу, що сказав лікар',word:'сказав',why:'subject: лікар, a third party and not the reader'},
   {frag:'мʼяз ще не відновився',word:'відновився',why:'subject: мʼяз'},
   {frag:'які додав саме цей файл',word:'додав',why:'subject: файл'},
   {frag:'те, що додав саме файл',word:'додав',why:'subject: файл'},

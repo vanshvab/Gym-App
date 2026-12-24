@@ -988,7 +988,6 @@ Object.assign(DICT,{
   "+ Інший тренажер": "+ Another machine",
   "Травми й біль": "Injuries and pain",
   "Нічого не позначено.": "Nothing marked.",
-  "Застосунок не ставить діагнозів і не лікує. Він обходить ті рухи, які навантажують позначену ділянку, і показує поруч ті, що зачіпають її побічно. Якщо біль гострий, віддає кудись або не минає \u2014 це до лікаря, а не до застосунку.": "The app does not diagnose and does not treat. It routes around movements that load the area you marked, and flags the ones that touch it indirectly. Pain that is sharp, radiates, or does not go away is for a clinician, not for an app.",
   "немає обладнання: ": "equipment missing: ",
   "тренажерів немає: ": "machines missing: ",
   "травм: ": "injuries: ",
