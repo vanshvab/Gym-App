@@ -53,6 +53,7 @@ const HOSTS = {
   'i.ytimg.com': { what: 'CSP: technique video stills' },
   'www.youtube-nocookie.com': { what: 'CSP: technique videos' }, '*.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
   'platform.claude.com': { what: 'Anthropic\'s documentation, in comments' },
+  'localhost': { what: 'the origin of our own pages inside the iPhone and Android apps (worker/native.js), compared and never fetched' },
   'overhuman.app': { what: 'ourselves' }, 'fdc.cache': { what: 'a cache key, never fetched' }, 'rest': { what: 'a Durable Object stub URL' },
 };
 /* Model APIs other than Anthropic's. Any of them, or a subdomain, written

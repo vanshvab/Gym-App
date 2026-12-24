@@ -1,0 +1,24 @@
+{
+  "appId": "app.overhuman",
+  "appName": "OVERHUMAN",
+  "webDir": "www",
+  "backgroundColor": "#090909",
+  "loggingBehavior": "debug",
+  "zoomEnabled": false,
+  "ios": {
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 8000,
+      "backgroundColor": "#090909",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}
