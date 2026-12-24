@@ -14,8 +14,10 @@ const files = d => { const o = []; (function w(x) { for (const f of fs.readdirSy
 const skipped = f => [...SKIP].some(s => f === s || f.startsWith(s + '/'));
 let browser, srv, base;
 
-t('the website knows nothing of the apps: no file of public/ mentions the shell', () => {
-  const bad = files(PUB).filter(f => /\.(js|html)$/.test(f) && !f.includes('vendor')).filter(f => /OH_NATIVE|phone\.js|Capacitor/.test(fs.readFileSync(path.join(PUB, f), 'utf8')));
+/* One file may ask which shell this is (core/store-app.js, Sign in with Apple); every screen reads storeApp(). */
+const ASKS = path.join('js', 'core', 'store-app.js');
+t('the website knows nothing of the apps: no file of public/ but the one that asks mentions the shell', () => {
+  const bad = files(PUB).filter(f => /\.(js|html)$/.test(f) && !f.includes('vendor') && f !== ASKS).filter(f => /OH_NATIVE|phone\.js|Capacitor/.test(fs.readFileSync(path.join(PUB, f), 'utf8')));
   is(bad, []);
 });
 t('the app carries every file of the website but the website-only ones, each the same byte for byte', () => {
