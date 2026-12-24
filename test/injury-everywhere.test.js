@@ -145,12 +145,18 @@ const ok=(name,c,why)=>{if(c){pass++;console.log('PASS '+name)}else{fail++;conso
     const add=(day,w)=>ST.sessions.push({id:'x'+day,date:addDays(today(),day),started:1,mesoId:m.id,week:2,dayIdx:di,entries:[{exId:id,sets:[{w,reps:12,rir:4,done:true}],tgt:{w,reps:8,rir:2,lo:6,hi:10}}]});
     Object.values(ST.profile.injBack)[0].from=addDays(today(),-10);add(-7,40);const wk1=suggestLoad(id,m,2,{dayIdx:di}).w,max=peakCands().find(c=>c.id===id).why;
     ST.sessions=old.slice();Object.values(ST.profile.injBack)[0].from=addDays(today(),-40);add(-28,40);const later=backAt(id);
+    /* whose weight: this person's own last one in this very movement. Two movements, then another person's history. */
+    const line=(ex,w)=>{ST.profile.injBack={};ST.sessions=[{id:'own',date:addDays(today(),-20),started:1,entries:[{exId:'s_bench_press',sets:[{w:w[0],reps:8,rir:2,done:true}]},{exId:'s_incline_dumbbell_press',sets:[{w:w[1],reps:8,rir:2,done:true}]}]}];
+      ST.profile.inj=[{area:'chestA',how:'tweak',since:addDays(today(),-10),off:[]}];injDrop(0);closeSheet();
+      const e=document.createElement('div');e.innerHTML=backBlock({exId:ex,sets:[]});return e.textContent.replace(/\D+/g,' ').trim()};
+    const own=[line('s_bench_press',[62.5,22]),line('s_incline_dumbbell_press',[62.5,22]),line('s_bench_press',[40,12]),line('s_overhead_press',[40,12])];
     ST.sessions=old;ST.profile.injBack={};ST.draft=null;save();
-    return{slip,was,first,wk1,max,later};
+    return{slip,was,first,wk1,max,later,own};
   });
   ok('a mark tapped by mistake and taken off the same day asks for nothing',b1.slip===null);
   ok('the first weight after a mark is empty, never put in, and the weight before the break is shown',
     b1.first.w.every(w=>w==='')&&!b1.first.tgt&&b1.first.guess===''&&b1.first.box&&b1.first.box.join('')===''&&b1.was.w>0&&b1.first.txt.includes(String(b1.was.w)),js(b1.first)+js(b1.was));
+  ok('the weight named is the person\'s own last one in that very movement, and none is named where they never lifted it',js(b1.own)===js(['62 5','22','40','']),js(b1.own));
   ok('for the first weeks no more than the weight typed is suggested, and no maximum',b1.wk1===40&&b1.max==='back',js([b1.wk1,b1.max]));
   ok('four weeks after the first workout the usual rules go on alone',b1.later===null,js(b1.later));
 
