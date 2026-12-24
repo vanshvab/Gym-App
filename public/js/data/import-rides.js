@@ -4,10 +4,12 @@
    entry of the import: one card in the preview, one undo. Reading is
    domain/fit.js and domain/import-tracks.js; the records are
    domain/import-rides.js; the same workout from another source is
-   domain/act-merge.js. */
+   domain/act-merge.js. A planned workout in a file goes to the builder
+   (domain/workout-read.js), TrainingPeaks' table of done ones joins the rest
+   (domain/import-summary.js). */
 
 const RIDE_APP='FIT · TCX · GPX';       // where the file names no maker
-const RIDE_FILE=/\.(fit|tcx|gpx)(\.gz)?$/i;
+const RIDE_FILE=/\.(fit|tcx|gpx|zwo|erg|mrc)(\.gz)?$/i;
 /* An archive another app gave: its activities, not its tables. */
 const isRideExport=names=>names.some(n=>/(^|\/)activities\.csv$/i.test(n))&&names.some(n=>RIDE_FILE.test(n));
 
@@ -26,11 +28,17 @@ function rideFile(name,o){
 /* null when the bytes are not a FIT file. */
 function rideFromBytes(name,u8){
   if(!fitIs(u8))return null;
+  let plan=null; try{plan=wrdFit(u8,planThr)}catch(e){}
+  if(plan)return planFileRead(name,plan);
   let o=null; try{o=fitActivity(u8)}catch(e){}
   return rideFile(name,o);
 }
 /* null when the text is neither a TCX nor a GPX file. */
 function rideFromText(name,text){
+  if(zwoIs(text)||ergIs(text)){
+    let plan={err:'unread'}; try{plan=zwoIs(text)?wrdZwo(text):wrdErg(text,thrAt('power','bike',today())||null)}catch(e){}
+    return planFileRead(name,plan);
+  }
   const k=trackKind(text); if(!k)return null;
   let o=null; try{o=k==='gpx'?gpxActivity(text):tcxActivity(text)}catch(e){}
   return rideFile(name,o);
@@ -38,9 +46,11 @@ function rideFromText(name,text){
 /* Every workout file of one pick becomes one entry. The richest reading of a
    workout stands first, so a .FIT and a .GPX of one ride meet in that order. */
 function rideGather(files){
+  files=planGather(files);
   const mine=files.filter(f=>f.kind==='rides'&&f.parcel), rest=files.filter(f=>mine.indexOf(f)<0);
   if(mine.length<2)return files;
   const acts=[], no={}, byType={}, apps={};
+  const all=mine.reduce((s,f)=>s+f.parcel.n.files,0);
   mine.forEach(f=>{
     acts.push(...f.parcel.acts); apps[f.app]=1;
     Object.keys(f.parcel.no).forEach(k=>{no[k]=(no[k]||0)+f.parcel.no[k]});
@@ -49,8 +59,56 @@ function rideGather(files){
   const size=a=>Object.keys(a).length+(a.laps||[]).length;
   acts.sort((x,y)=>size(y)-size(x));
   const dates=acts.map(a=>a.date).sort(), one=Object.keys(apps);
-  const p={acts:acts,no:no,from:dates[0]||null,to:dates[dates.length-1]||null,n:{acts:acts.length,files:mine.length,byType:byType,strength:byType.strength||0}};
-  return rest.concat([Object.assign({},mine[0],{name:t('imp.ridesFiles',{n:mine.length}),app:one.length===1?one[0]:RIDE_APP,parcel:p})]);
+  const p={acts:acts,no:no,from:dates[0]||null,to:dates[dates.length-1]||null,n:{acts:acts.length,files:all,byType:byType,strength:byType.strength||0}};
+  return rest.concat([Object.assign({},mine[0],{name:t('imp.ridesFiles',{n:all}),app:one.length===1?one[0]:apps.TrainingPeaks?'TrainingPeaks · '+RIDE_APP:RIDE_APP,parcel:p})]);
+}
+
+/* TrainingPeaks' table of workouts (domain/import-summary.js), or null when the table is another one. */
+function rideFromTable(name,text){
+  if(!/workoutday/i.test(String(text).slice(0,2000)))return null;
+  let tbl=null; try{tbl=parseTable(text)}catch(e){}
+  if(!tpsIs(tbl))return null;
+  return Object.assign(rideFile(name,null),{app:'TrainingPeaks',parcel:tpsParcel(tbl)});
+}
+
+/* ---------- planned workouts: .ZWO, .ERG, .MRC, .FIT ----------
+   They go to the saved workouts of the builder (ST.stw), from where the calendar takes them: such a file has no day. */
+function planThr(sport){
+  const d=today(), h=hrOn(d,sport), o={power:sport==='bike'?thrAt('power','bike',d):null,hr:h.thr,hrMax:h.max,
+    speed:sport==='run'?thrAt('pace','run',d):sport==='swim'?thrAt('css','swim',d):null};
+  return o;
+}
+function planFileRead(name,r){
+  const base=String(name).split(/ › |\//).pop().replace(/\.gz$/i,''), ext=(/\.(\w+)$/.exec(base)||[])[1]||'';
+  if(r.w&&!r.w.name)r.w.name=base.replace(/\.\w+$/,'').slice(0,80);
+  return{name:name,text:'',tbl:null,status:'ready',err:null,app:ext?'.'+ext.toUpperCase():'',kind:'plans',conf:1,
+    adapter:{id:'plan-file',app:'',kind:'plans',level:'verified'},parcel:{list:[Object.assign({file:base},r)],from:null},map:null,learn:null};
+}
+function planGather(files){
+  const mine=files.filter(f=>f.kind==='plans'&&f.parcel); if(mine.length<2)return files;
+  const apps=mine.map(f=>f.app).filter((x,i,l)=>x&&l.indexOf(x)===i);
+  return files.filter(f=>mine.indexOf(f)<0).concat([Object.assign({},mine[0],{name:t('imp.ridesFiles',{n:mine.length}),app:apps.join(' · '),
+    parcel:{list:[].concat(...mine.map(f=>f.parcel.list)),from:null}})]);
+}
+/* What writing would do: which are new, which are saved already or picked twice, which could not be read and why. */
+function planPlanFile(f){
+  const have={}, add=[], bad=[]; let same=0;
+  stwList().forEach(w=>{have[wrdKey(w)]=1});
+  f.parcel.list.forEach(x=>{
+    if(!x.w){bad.push(x);return}
+    const k=wrdKey(x.w); if(have[k]){same++;return}
+    have[k]=1; add.push(x);
+  });
+  return{name:f.name,app:f.app,kind:'plans',add:add,bad:bad,partial:[],n:{plans:add.length,same:same,bad:bad.length}};
+}
+function planWrite(pf,batch){
+  batch.stw=[];
+  bulkWrite(()=>pf.add.forEach(x=>{const w=stwSave(Object.assign({},x.w,{id:uid(),imp:batch.id}));if(w)batch.stw.push(w.id)}));
+  return{n:pf.n};
+}
+/* Taken back: switched off, as the builder's own delete does it. A copy already in the calendar stays there. */
+function planUndo(b,out){
+  (b.stw||[]).forEach(id=>{if(stwList().some(w=>w.id===id)){stwOff(id);out.plans=(out.plans||0)+1}});
 }
 
 function ridePlanFile(f,choices){

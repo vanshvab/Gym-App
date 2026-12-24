@@ -197,6 +197,7 @@ import      public/js/ui/screen-links.js
 import      public/js/ui/screen-import.js
 import      public/js/ui/import-rides.js
 import      public/js/domain/act-merge.js
+import      public/js/domain/import-summary.js
 import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
 import      public/js/scan-worker.js
@@ -231,6 +232,7 @@ endurance   public/js/domain/thresholds.js
 endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
 endurance   public/js/domain/workout-file.js
+endurance   public/js/domain/workout-read.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
 endurance   public/js/domain/endur-stats.js

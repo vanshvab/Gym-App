@@ -148,6 +148,7 @@ async function importWorkbook(blob,name,say,bad){
    they are, in any language: each {name} in the text is put in as a translate="no"
    span, so the person finds the same words in that app. */
 const IMP_MF_MENU='More → Data Management → Data Export';
+const IMP_TP_MENU='Settings → Export Data';
 function importQuote(text,quoted){
   return esc(text).replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(quoted,k)?'<span translate="no">'+esc(quoted[k])+'</span>':m);
 }
@@ -220,7 +221,7 @@ function importDocCard(f,i){
     '<div class="sm" style="overflow-wrap:anywhere">'+esc(f.name)+'</div>'+
     '<div class="tiny muted" style="margin-top:4px">'+esc(found)+'</div>'+
     '<div class="tiny muted" style="margin-top:6px">'+esc(t('imp.docAiWhat'))+'</div>'+
-    '<div class="tiny dim" style="margin-top:6px">'+importQuote(t('imp.docSupported'),{apps:'Garmin, Hevy, MacroFactor, Strong, CSV, Excel'})+'</div>'+
+    '<div class="tiny dim" style="margin-top:6px">'+importQuote(t('imp.docSupported'),{apps:'Garmin, Hevy, MacroFactor, Strong, TrainingPeaks, CSV, Excel'})+'</div>'+
     '<button class="btn block ghost" style="margin-top:12px" onclick="importDocAi('+i+')">'+esc(t('imp.docAi'))+'</button></div>';
 }
 /* Hand the document to the program reader (ui/screen-progimport.js): a PDF
@@ -462,7 +463,7 @@ function importPreviewSheet(){
   const ready=plan.ordered, rest=IMP.files.filter(f=>ready.indexOf(f)<0);
   let h='<h3>Що знайдено</h3>', news=0, offAll=false, anyOff=false, anySwitch=false;
   ready.forEach((f,i)=>{
-    const pf=plan.files[i], n=pf.n, L=f.kind==='rides'?null:fileLine(f), p=f.parcel;
+    const pf=plan.files[i], n=pf.n, L=f.kind==='rides'||f.kind==='plans'?null:fileLine(f), p=f.parcel;
     if(f.kind==='garmin'){
       news+=n.acts+n.days+(n.fixed||0);   // a repaired effort is a write too
       /* "Everything is switched off" is about what this archive actually
@@ -479,6 +480,7 @@ function importPreviewSheet(){
       h+=garminPreviewCard(f,pf,L);return;
     }
     if(f.kind==='rides'){news+=ridesNews(n);h+=ridesPreviewCard(f,pf);return}
+    if(f.kind==='plans'){news+=n.plans;h+=plansPreviewCard(f,pf);return}
     const add=[], had=[];
     if(n.sess)add.push('тренувань: '+n.sess); if(n.sessSame)had.push('тренувань: '+n.sessSame);
     if(n.bw+n.bwRep)add.push('днів ваги: '+(n.bw+n.bwRep)); if(n.bwSame)had.push('днів ваги: '+n.bwSame);
@@ -571,6 +573,7 @@ function importDoneSheet(){
     h+='<div class="sectitle" style="overflow-wrap:anywhere">'+esc(r.app)+' · '+KIND_N[r.kind]+'</div>';
     if(r.kind==='garmin')h+=garminResultHtml(r);
     else if(r.kind==='rides')h+=ridesResultHtml(r);
+    else if(r.kind==='plans')h+=plansResultHtml(r);
     else if(r.kind==='workouts')h+=workoutsResultHtml(r);
     else{
       const n=r.n, cells=[];
@@ -630,7 +633,7 @@ function importDoneSheet(){
       }).join('')+'</div>'+
       '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="impOddDropAsk()">Видалити ці сети: '+odd.length+'</button>';
   }
-  if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'&&r.kind!=='garmin'&&r.kind!=='rides'))h+=bodyOddHtml();
+  if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'&&r.kind!=='garmin'&&r.kind!=='rides'&&r.kind!=='plans'))h+=bodyOddHtml();
   h+='<button class="btn block primary" style="margin-top:16px" onclick="IMPDONE=null;closeSheet();render()">Готово</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="coverageSheet()">Що звідки: покриття по датах</button>';
   R.results.forEach(r=>{
