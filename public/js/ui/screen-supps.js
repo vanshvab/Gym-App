@@ -729,7 +729,7 @@ function suppPlanWake(){
 const suppWakeSoon=()=>setTimeout(function(){try{suppPlanWake()}catch(e){}},1500);
 document.addEventListener('DOMContentLoaded',function(){SUPPWAS={who:suppWho(),k:suppPlanKey()};suppWakeSoon()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)suppWakeSoon()});
-window.addEventListener('online',suppWakeSoon);
+if(typeof window!=='undefined')window.addEventListener('online',suppWakeSoon);
 
 /* ---------- caffeine of the day, under the water card ----------
    Ivan, 15 Dec: coffee and energy drinks are logged as food; under the water
