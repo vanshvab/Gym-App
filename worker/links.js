@@ -11,6 +11,7 @@
 import { randomHex, sealText, openText, sameHex, sha256Hex, hmacSha256 } from './lib/crypto.js';
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
+import { stateCut } from './consent.js';
 
 const now = () => Date.now();
 const FLOW_TTL = 10 * 60 * 1000;
@@ -19,6 +20,8 @@ const FILE_MAX = 20 * 1024 * 1024;
 const LIST_EVERY = 6 * 3600 * 1000;      // a missed notice is caught by asking for the list, at most this often
 const LIST_BACK = 30 * 86400 * 1000;     // how far back the first list goes
 const NOFILE_WAIT = 3 * 86400 * 1000;    // a workout without a file is asked for this long
+const LOST_KEEP = 7 * 86400 * 1000;      // ended on the service's side: what it brought waits this long (data/links.js LINK_LOST_KEEP)
+const ERASE_AT_ONCE = 20;                // accounts erased in one hourly run: 960 in the 48 hours Wahoo gives
 const WAIT_MAX = 200;                    // waiting workouts kept for a person
 
 const basic = (id, secret) => 'Basic ' + btoa(id + ':' + secret);
@@ -34,6 +37,9 @@ const day = t => new Date(t).toISOString().slice(0, 10);
      hook(raw, headers, c)    {ping} | {ext, id} | null when it is not from the service */
 const SERVICES = {
   wahoo: {
+    /* Its agreement (docs/legal/connection-terms.md): what it brought is deleted when the link ends, and nothing may be
+       charged for the connection, so it takes no place in the free plan. */
+    drops: true, free: true,
     name: 'Wahoo', auth: 'https://api.wahooligan.com/oauth/authorize', token: 'https://api.wahooligan.com/oauth/token',
     api: 'https://api.wahooligan.com/v1', scope: 'user_read workouts_read workouts_write plans_read plans_write offline_data',
     who: async (tk, get) => (await read(await get('/user'))).id,
@@ -98,7 +104,8 @@ async function signed(raw, sig, secret) {
 /* Secrets: LINKS_TOKEN_KEY for all; <SERVICE>_CLIENT_ID, _CLIENT_SECRET, _HOOK_SECRET for each. */
 function config(env, p) {
   const P = p.toUpperCase(), c = { id: env[P + '_CLIENT_ID'] || '', secret: env[P + '_CLIENT_SECRET'] || '', hook: env[P + '_HOOK_SECRET'] || '', key: env.LINKS_TOKEN_KEY || '' };
-  c.ready = !!(c.id && c.secret && c.key);
+  c.set = !!(c.id && c.secret && c.key);
+  c.ready = c.set && !/^all\b/.test(env[P + '_ERASE'] || '');      // while everything of it is being erased nobody connects
   return c;
 }
 const redirect = (url, p) => url.origin + '/api/links/' + p + '/callback';
@@ -155,9 +162,9 @@ const COOKIE = 'oh_ln';
    connecting it again is never "one more". `full(held)`: whether the plan has no room (worker/index.js). */
 export async function linksHeld(env, userId) {
   await tables(env);
-  return ((await env.DB.prepare('SELECT service FROM link_accounts WHERE user_id = ?1 AND lost_at IS NULL').bind(userId).all()).results || []).map(r => SERVICES[r.service].name.toLowerCase());
+  return ((await env.DB.prepare('SELECT service FROM link_accounts WHERE user_id = ?1 AND lost_at IS NULL').bind(userId).all()).results || []).filter(r => !SERVICES[r.service].free).map(r => SERVICES[r.service].name.toLowerCase());
 }
-const noRoom = async (env, userId, p, full) => !!full && !(await conn(env, userId, p)) && await full(userId);
+const noRoom = async (env, userId, p, full) => !!full && !SERVICES[p].free && !(await conn(env, userId, p)) && await full(userId);
 export async function linkConnect(env, url, me, p, full) {
   const S = SERVICES[p], c = config(env, p); if (!c.ready) return fail('links.unset', 503);
   await tables(env);
@@ -202,14 +209,34 @@ export async function linkCallback(env, url, p, cookies, full) {
 export async function linkForget(env, userId, p) {
   await tables(env);
   const a = await conn(env, userId, p), c = config(env, p);
-  if (a && c.ready && a.access_enc) { try { const tk = await access(env, a, c); if (tk) await SERVICES[p].revoke(a, tk, c); } catch (e) { console.log('link revoke', p, e && e.message); } }
+  if (a && c.set && a.access_enc) { try { const tk = await access(env, a, c); if (tk) await SERVICES[p].revoke(a, tk, c); } catch (e) { console.log('link revoke', p, e && e.message); } }
   await env.DB.batch([
     'DELETE FROM link_waiting WHERE user_id = ?1 AND service = ?2',
     'DELETE FROM link_flow WHERE user_id = ?1 AND service = ?2',
     'DELETE FROM link_accounts WHERE user_id = ?1 AND service = ?2',
   ].map(sql => env.DB.prepare(sql).bind(userId, p)));
 }
-export async function linkDisconnect(env, me, p) { await linkForget(env, me.id, p); return json({ ok: true }); }
+/* What a service brought, out of a state, in place: its workouts with a tombstone each, and what it filled in on a
+   workout of another source. The same as linkPurge on the phone (data/links.js). */
+export function linkCut(o, p) {
+  if (!o || !Array.isArray(o.activities)) return false;
+  let cut = false; const at = now(), gone = {};
+  o.activities = o.activities.filter(a => {
+    if (!a) return true;
+    if (a.via === p) { gone['act:' + a.id] = at; cut = true; return false; }
+    const theirs = (Array.isArray(a.srcs) ? a.srcs : []).filter(s => s && s.via === p);
+    if (theirs.length) { theirs.forEach(s => (s.keys || []).forEach(k => { a[k] = null; })); a.srcs = a.srcs.filter(s => !(s && s.via === p)); cut = true; }
+    return true;
+  });
+  if (Object.keys(gone).length) o.gone = Object.assign(o.gone && typeof o.gone === 'object' ? o.gone : {}, gone);
+  return cut;
+}
+/* The copy first: if it cannot be written now, the link is still on record and the sweep comes back to it. */
+async function linkEnd(env, userId, p) {
+  if (SERVICES[p].drops) await stateCut(env, userId, o => linkCut(o, p));
+  await linkForget(env, userId, p);
+}
+export async function linkDisconnect(env, me, p) { await linkEnd(env, me.id, p); return json({ ok: true }); }
 export async function linksForget(env, me) { for (const p of LINK_IDS) { try { await linkForget(env, me.id, p); } catch (e) { console.log('links forget', p, e && e.message); } } }
 
 /* ---------- what is there ---------- */
@@ -219,7 +246,7 @@ export async function linksStatus(env, me, services) {
   const w = await env.DB.prepare('SELECT service, COUNT(*) AS n FROM link_waiting WHERE user_id = ?1 AND taken_at IS NULL GROUP BY service').bind(me.id).all();
   return json({ services: services || [], links: LINK_IDS.map(p => {
     const a = (results || []).find(r => r.service === p), q = (w.results || []).find(r => r.service === p);
-    return { id: p, name: SERVICES[p].name, ready: config(env, p).ready, on: !!a && !a.lost_at, lost: !!(a && a.lost_at), since: a ? a.created_at : null, waiting: q ? q.n : 0 };
+    return { id: p, name: SERVICES[p].name, ready: config(env, p).ready, on: !!a && !a.lost_at, lost: !!(a && a.lost_at), lostAt: a && a.lost_at || null, free: !!SERVICES[p].free, since: a ? a.created_at : null, waiting: q ? q.n : 0 };
   }) });
 }
 const cleanId = v => { const s = String(v == null ? '' : v); return /^[A-Za-z0-9._-]{1,100}$/.test(s) && !/^\.+$/.test(s) ? s : null; };
@@ -290,6 +317,13 @@ export async function linkHook(env, p, raw, headers) {
 }
 export async function linksSweep(env) {
   await tables(env);
+  for (const p of LINK_IDS.filter(x => SERVICES[x].drops)) {
+    /* Ended on its side a week ago; or the service asked us to erase: <SERVICE>_ERASE is 'all' or its user ids. */
+    const ask = String(env[p.toUpperCase() + '_ERASE'] || '').split(/[\s,]+/).filter(Boolean), all = ask[0] === 'all';
+    const { results } = await env.DB.prepare('SELECT user_id FROM link_accounts WHERE service = ?1 AND (lost_at < ?2 OR ?3 = 1 OR ext_user IN (SELECT value FROM json_each(?4))) ORDER BY created_at LIMIT ?5')
+      .bind(p, now() - LOST_KEEP, all ? 1 : 0, JSON.stringify(ask), ERASE_AT_ONCE).all();
+    for (const r of results || []) { try { await linkEnd(env, r.user_id, p); } catch (e) { console.log('link erase', p, e && e.message); } }
+  }
   await env.DB.batch([env.DB.prepare('DELETE FROM link_flow WHERE expires_at < ?1').bind(now()),
     env.DB.prepare('DELETE FROM link_waiting WHERE taken_at IS NULL AND created_at < ?1').bind(now() - 90 * 86400 * 1000)]);
 }

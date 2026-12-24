@@ -334,7 +334,7 @@ function trainTiles(){
   /* A pair, not a tile and a half-empty row. The weight tile took one column
      and the next tile spanned two, so the cell beside the weight stayed
      blank and the screen read as a layout that had failed. */
-  h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
+  h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · '+t('train.unrated',{n:st.unrated}):''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
   h+=activityBlock();
   h+='</div>';
@@ -910,7 +910,7 @@ function doneSet(ei,si,opt){
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
     if(s.mk==='myo'&&tk==='wr'&&!s.warm&&!later&&!myoEnough(s))myoPause(ei,si);
-    else if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
+    else if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei,true);
     /* the weight on the signed scale where the movement is on it: help minus, added weight plus (Ivan, 15 Dec) */
     const sgn=liftSigned(en.exId)&&+s.w?(exAsst(en.exId)?'\u2212':'+'):'';
     if(isPR(en.exId,s,ST.draft.id,ST.draft.date,ST.draft)){toast(t('lift.newBest'),{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+sgn+kgStr(wShow(s.w,en.exId))+' '+t('lift.kgU')+' × '+s.reps});
@@ -1559,7 +1559,8 @@ function showMuscles(){
    The timer is an end time kept in the draft, so it is saved with the sets
    and reads the same after a reload. On the logger it is the pill with its
    controls; on any other screen the workout bar carries the countdown. */
-function startRest(sec,ei){if(!ST.draft)return;restAudio();ST.draft.rest=restStart(sec,Date.now(),ei);save();drawRest();restSync()}
+/* held: the caller saves right after, so the whole state is not written twice for one tap (doneSet). */
+function startRest(sec,ei,held){if(!ST.draft)return;restAudio();ST.draft.rest=restStart(sec,Date.now(),ei);if(!held)save();drawRest();restSync()}
 /* The push for the end of the rest. The page is frozen as soon as the phone
    locks, so the server sends it (worker/push.js RestTimer). This compares the
    rest the draft holds with the one last handed to the server and sends only
@@ -2401,7 +2402,7 @@ function wadvLineHtml(d,ei){
 /* The advice of a plan's day; with nothing named, of the workout that is running. */
 function wadvSheet(mid,dayIdx){
   const m=ST.mesos.find(x=>x.id===mid), day=mid?m&&m.days[dayIdx]:ST.draft; if(!day)return;
-  sheet('<h3>'+esc(t('wadv.title'))+' · '+esc(dayBare(day.name||''))+'</h3>'+wadvHtml(warmupAdvice(day)));
+  sheet('<h3>'+esc([t('wadv.title'),dayBare(day.name||'')].filter(Boolean).join(' · '))+'</h3>'+wadvHtml(warmupAdvice(day)));
 }
 /* The blocks, added to a new workout when the answer is yes and the plan
    has none of its own. A block carries `wc`, so the finish never offers to

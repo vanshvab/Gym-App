@@ -220,4 +220,9 @@ strings('supp',{
   'pat.poolPeople':['People who marked this · {people}','У людей, що позначали це · {people}'],
   'pat.m.weight':['Weight','Вага'],
   'pat.poolCaveat':['This does not mean it works this way: such people often change other things at the same time.','Це не означає, що саме воно так діє: такі люди часто міняють і інше водночас.'],
+  /* what a supplement in the ready list is for, beside its dose */
+  on_train:['training','тренування'],
+  on_sleep:['sleep','сон'],
+  on_recovery:['recovery','відновлення'],
+  on_energy:['energy','енергія'],
 });
