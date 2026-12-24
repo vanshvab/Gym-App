@@ -17,6 +17,11 @@
      FINGER    hold and drag: A onto Two → in Two; in the open folder up to "No folder" → out; a row between two others
                → there; tile One past Two → Two, One, Three; a swipe on the tiles only scrolls them. Right to left on a
                row: one red action; it asks; Cancel leaves all, Delete takes one. Down or up without a hold: nothing.
+     ADDING    (Ivan, 24 Dec: «в кінці цього списку, просто плитка з плюсиком»; «це повинен бути свайп даун») the last
+               tile is "New folder", there with no folders too, no place to drop on and not a folder to move; "+" opens
+               one sheet of five; pulled down with a finger it closes, as do the folder's menu and the delete question;
+               a tap outside too. With folder Two open a blank program made from "+" lands in Two; one half built is
+               offered first and nothing of it is lost. The form of a new folder has its picture.
      SEVERAL   two ticked: moved together; deleted after one question; the block that is on is untouched.
      SEARCH    by programme, folder and day; a folder found opens on the list.
      LONG      40 programmes, 15 folders: drawn and a filter tapped in under a second each.
@@ -131,6 +136,44 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   await sw1();await a.tap('.swdel');await wait(300);await a.tap('#scrim .btn.danger');await wait(350);
   is(await v("[ST.mesos.length,ST.mesos.some(m=>m.id==='"+P.B+"'),!!document.querySelector('"+row(P.B)+"')]"),[n0-1,false,false],'Delete takes that one and no other');
 
+  /* ADDING */
+  await open();
+  const last="(function(){const e=document.getElementById('plfolders').lastElementChild,f=document.querySelector('#plfolders .plft');return[e.id,e.textContent.trim(),e.offsetWidth===f.offsetWidth,Math.abs(e.offsetHeight-f.offsetHeight)<=1]})()";
+  is(await v(last),['pltnew','New folder',true,true],'the last tile is a plus, "New folder", the size of a folder');
+  await v("(document.getElementById('plfolders').scrollLeft=9999,1)");await wait(200);
+  seen=await finger(await at(row(P.A)),await at('#pltnew'),{see:"[document.querySelectorAll('.pdinto').length,!!document.querySelector('.plfly')]"});
+  is([seen,await v("planFolderOf(ST.mesos.find(m=>m.id==='"+P.A+"'))"),await v("planFolders().length"),await v("NAV[NAV.length-1].screen")],[[0,true],'',3,'plans'],'a programme held over it lights nothing and is filed nowhere');
+  await a.tap('#pltnew');await wait(300);
+  is(await v("[NAV[NAV.length-1].screen,document.querySelectorAll('#pf_pics .plpic').length]"),['planFolder',54],'a tap opens the form of a new folder, with the pictures');
+  await p.fill('#pf_name','Four');await a.tap('#pf_pics [data-v="f-eyes"]');await a.tap('#pf_save');await wait(350);
+  is(await v("planFolders().map(f=>[f.name,f.pic]).pop()"),['Four','f-eyes'],'made with its name and its picture');
+  await v("(planFolderDelete(planFolders().pop().id),1)");
+  /* the sheet and the pull */
+  const pull=async()=>{const g=await at('#scrim .grabwrap');await finger(g,[g[0],g[1]+330],{hold:30});await wait(250);return v("[!!SHEET,!!document.querySelector('#scrim .sheet')]")};
+  await open();await a.tap('#plplus');await wait(400);
+  is(await v("[...document.querySelectorAll('#plplusm button')].map(b=>b.id)"),['plready','plblank','plbring','plnewfolder','plempty'],'"+" opens one sheet: ready-made, blank, bring over, folder, empty workout');
+  is(await pull(),[false,false],'pulled down with a finger it closes');
+  await a.tap('#plplus');await wait(400);await p.touchscreen.tap(195,30);await wait(400);
+  is(await v("!!SHEET"),false,'a tap outside closes it');
+  await v("(planFolderSheet('"+fol[1]+"'),1)");await wait(400);
+  is(await pull(),[false,false],'the folder\'s menu is pulled down the same way');
+  const n1=await v("ST.mesos.length");
+  {const s=await at(row(P.A),.7);await finger(s,[s[0]-100,s[1]],{hold:20})}await a.tap('.swdel');await wait(400);
+  is([await pull(),await v("ST.mesos.length")],[[false,false],n1],'and the delete question, which then deletes nothing');
+  /* where a programme made from "+" goes */
+  await open(fol[1]);await a.tap('#plplus');await wait(350);await a.tap('#plblank');await wait(400);
+  is(await v("[NAV[NAV.length-1].screen,MB&&MB.dir]"),['mesoNew',fol[1]],'with folder Two open, a blank programme is on its way into Two');
+  await v("(MB.name='Halfway',MB.days[0].slots.push({exId:'s_bench_press',ws:[3]}),mbKeep(),1)");
+  await open();await a.tap('#plplus');await wait(350);
+  is(await v("[document.querySelector('#plplusm button').id,/Halfway/.test(document.querySelector('#plplusm button').textContent)]"),['plhalf',true],'one half built is offered first, by name');
+  await a.tap('#plhalf');await wait(350);
+  is(await v("[NAV[NAV.length-1].screen,MB.name,MB.days[0].slots.length]"),['mesoNew','Halfway',1],'and opens as it was left');
+  await open();await a.tap('#plplus');await wait(350);await a.tap('#plready');await wait(350);
+  is(await v("[NAV[NAV.length-1].screen,planDirNow()]"),['lib',''],'with no folder open, a ready-made one goes in none');
+  await v("(ST.planDraft=null,save(),1)");
+  await open();
+  is(await v("[...document.querySelectorAll('#plmore button')].map(b=>b.id)"),['plsort','plselect'],'sorting and selecting stand under the list');
+
   /* SEVERAL */
   await open();await v("(planSelOpen(),1)");await wait(250);
   is(await v("[...document.querySelectorAll('.plact')].every(b=>b.disabled)"),true,'select several: nothing to press until something is ticked');
@@ -149,6 +192,9 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   await open();await a.tap('#plsearch');await wait(300);await p.fill('#sq','two');await wait(400);
   await a.tap('[data-find="folder"]');await wait(400);
   is(await v("[NAV[NAV.length-1].screen,(document.querySelector('.plfolder .plsec')||{}).textContent]"),['plans','Two'],'a folder found opens on the list');
+
+  await v("(planFolders().forEach(f=>planFolderDelete(f.id)),1)");await open();
+  is(await v("[...document.getElementById('plfolders').children].map(e=>e.id)"),['pltnew'],'with no folders the plus tile is the only one');
 
   /* LONG */
   await v("(function(){for(let i=0;i<40;i++){const m=programMeso('fb3',null,3);m.active=false;m.name='P'+i;ST.mesos.push(m)}while(planFolders().length<15)planFolderAdd('F'+planFolders().length);save();return 1})()");

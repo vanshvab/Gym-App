@@ -10,10 +10,9 @@
    week), in both languages:
      1. My programs (Ivan's design of 24 Dec: one "+" in the header, its sheet
         the choices) has the row #plempty behind "+": a button
-        named "Start empty workout" / "Почати порожнє тренування", with
-        "No plan, add as you go" / "Без плану, вправи по ходу" under it,
-        the plus drawing, 44 px tall at least, its name not cut, under
-        New program and New folder.
+        named "Empty workout" / "Пусте тренування", with "Add exercises as
+        you go" / "Вправи додаєш по ходу" under it, its own drawing, 44 px
+        tall at least, its name not cut, last of the five.
      2. A tap opens the logger with a workout of no exercises, no plan
         (mesoId null), week 0, titled "Workout · <date>" / "Тренування ·
         <date>" in the header; the plan's state is not touched.
@@ -38,9 +37,9 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
   else{fail++;console.log('FAIL '+what+' — got '+JSON.stringify(got)+', want '+JSON.stringify(want))}};
 const ok=(c,what)=>is(!!c,true,what);
 
-const PLUS=['M4.5 12h15','M12 4.5v15'];
-const SUB={en:'No plan, add as you go',uk:'Без плану, вправи по ходу'};
-const NAME={en:'Start empty workout',uk:'Почати порожнє тренування'};
+/* The drawing on the row is the play triangle he approved in the picture of the sheet (24 Dec). */
+const SUB={en:'Add exercises as you go',uk:'Вправи додаєш по ходу'};
+const NAME={en:'Empty workout',uk:'Пусте тренування'};
 const WORD={en:'Workout',uk:'Тренування'};
 /* The date as the header writes it: today, short month — the same Intl format as fmtD. */
 const DATE="fmtD(today())";
@@ -60,13 +59,13 @@ const PLAN="JSON.stringify((function(){const m=ST.mesos.find(x=>x.active);return
     await plus();
     const b=await a.value(`(function(){const b=document.getElementById('plempty'),r=b.getBoundingClientRect(),g=b.querySelector('.grow'),s=g;
       return{tag:b.tagName,name:g.firstChild.textContent.trim(),sub:(g.querySelector('small')||{}).textContent,paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),h:r.height,
-        order:[...document.querySelectorAll('#plplusm button')].map(x=>x.id).slice(0,3),
+        order:[...document.querySelectorAll('#plplusm button')].map(x=>x.id),
         cut:s.scrollWidth>s.clientWidth+0.5}})()`);
-    is([b.tag,b.name,b.sub],['BUTTON',NAME[lang],SUB[lang]],at+'"Start empty workout" is a row button named by its own text, with its line under it');
-    ok(PLUS.every(d=>b.paths.indexOf(d)>=0),at+'it carries the plus drawing');
+    is([b.tag,b.name,b.sub],['BUTTON',NAME[lang],SUB[lang]],at+'"Empty workout" is a row button named by its own text, with its line under it');
+    ok(b.paths.length>0,at+'it carries its own drawing');
     ok(b.h>=44,at+'it is at least 44 px tall (got '+b.h+')');
     is(b.cut,false,at+'its whole name shows');
-    is(b.order,['plnew','plnewfolder','plempty'],at+'it stands behind "+", under New program and New folder');
+    is(b.order,['plready','plblank','plbring','plnewfolder','plempty'],at+'it stands behind "+", last, under the programs and New folder');
 
     /* 2 */
     await a.tap('#plempty');

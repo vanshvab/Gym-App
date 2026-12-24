@@ -193,7 +193,7 @@ async function twoDevices(A,base,a,b,read){
     await a.value("(closeSheet(),1)");
 
     /* 6. Folded, sorted by name, and all of it after a reload. */
-    await tap('#plplus',350);await tap('#plsort',350);await tap('#plsorts [data-sort-by="name"]',260);
+    await tap('#plsort',350);await tap('#plsorts [data-sort-by="name"]',260);
     const names=await a.value("[...document.querySelectorAll('.plfolder[data-folder=\""+F+"\"] .plrow[data-plan] .k-label')].map(e=>e.textContent)");
     is(names,names.slice().sort((x,y)=>x.localeCompare(y)),lang+': sorted by name, the folder\'s programmes stand in alphabetical order');
     await a.value("(planFolderShut('"+G+"',true),1)");

@@ -53,7 +53,8 @@ function viewPlans(){
   if(any&&gymIds().length>1)parts.push(plansFilter(V.gym));
   if(V.now)parts.push(planNowHtml(V.now,D));
   /* Every place a programme can be dropped is marked data-dropf (plan-drag.js). */
-  if(V.folders.length)parts.push('<div class="plstrip" id="plfolders" role="group" aria-label="'+esc(t('plans.folders'))+'">'+V.folders.map(g=>planTileHtml(g,V.open)).join('')+'</div>');
+  if(any)parts.push('<div class="plstrip" id="plfolders" role="group" aria-label="'+esc(t('plans.folders'))+'">'+V.folders.map(g=>planTileHtml(g,V.open)).join('')+
+    '<button type="button" class="pltnew" id="pltnew" onclick="go(\'planFolder\')"><i aria-hidden="true">'+icon('plus',28)+'</i><b>'+esc(t('plans.newFolder'))+'</b></button></div>');
   if(V.open)parts.push(planOpenHtml(V.open,D));
   else{
     const loose=V.loose.filter(m=>m!==V.now);
@@ -63,12 +64,15 @@ function viewPlans(){
   }
   if(!any)parts.push('<div class="plnone" id="plnone"><img src="'+planPicSrc('')+'" alt="" width="180" height="180"><b>'+esc(t('plans.none'))+'</b>'+
     '<p class="muted">'+esc(t('plans.noneSub'))+'</p>'+uiBtn(t('plans.newProgram'),"go('how')",'primary')+uiBtn(t('plans.takeReady'),"go('lib')")+'</div>');
-  if(L.archived.length)parts.push('<div id="plarchive">'+uiList([uiRow({raw:true,label:esc(t('train.archive')),
-    value:String(L.archived.length),chev:true,onclick:'planArchiveSheet()'})])+'</div>');
   parts.push(freeWorkoutsHtml());
+  /* What is done to the list as a whole, under it. */
+  if(any)parts.push('<div class="plmore" id="plmore">'+uiList([uiRow({attr:'id="plsort"',raw:true,label:esc(t('plans.sortBtn')),value:esc(t(PLAN_SORT_NAME[planSort()]||PLAN_SORT_NAME.manual)),chev:true,onclick:'planSortSheet()'})]
+    .concat(L.active||L.rest.length?[uiRow({attr:'id="plselect"',raw:true,label:esc(t('plans.select')),chev:true,onclick:'planSelOpen()'})]:[])
+    .concat(L.archived.length?[uiRow({attr:'id="plarchive"',raw:true,label:esc(t('train.archive')),value:String(L.archived.length),chev:true,onclick:'planArchiveSheet()'})]:[]))+'</div>');
   return'<div class="plv">'+uiScreen({title:t('plans.title'),compact:true,body:'<div class="plbody" id="plgroups">'+parts.join('')+'</div>',
     right:ib('plsearch','search',t('plans.search'),"openSearch('plans')")+ib('plplus','plus',t('plans.plus'),'planPlusSheet()')})+'</div>';
 }
+const PLAN_SORT_NAME={manual:'plans.sortManual',recent:'plans.sortRecent',name:'plans.sortName'};
 /* The gyms as one row of chips, only with two or more of them. */
 function plansFilter(cur){
   const chip=(v,label)=>'<button type="button" class="k-chip'+(v===cur?' on':'')+'" data-gym="'+esc(v)+'" aria-pressed="'+(v===cur)+'" onclick="plansGymSet(\''+v+'\')">'+esc(label)+'</button>';
@@ -104,16 +108,26 @@ function planOpenHtml(g,D){
         uiBtn(t('plans.addNewHere'),"planNewIn('"+f.id+"')",'primary',' data-add="new"')+
         uiBtn(t('plans.addExisting'),"planPickOpen('"+f.id+"')",'',' data-add="existing"')+'</div>')+'</div>';
 }
-/* What "+" makes, and what is done to the list as a whole. A choice of a few. */
+/* Ivan, 24 Dec: «через плюсик зверху там вибір: додати папку чи додати програму… Треба зробити це все зручно». One tap
+   to each thing that can be made. A programme lands in the folder that is open (planDirNow); one half built is first. */
 function planPlusSheet(){
-  const row=(id,ic,label,fn,sub)=>'<button id="'+id+'" onclick="'+uiAttr(fn)+'"><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(label)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>';
-  const L=planList();
-  sheet('<h3>'+esc(t('plans.title'))+'</h3><div class="menu emenu" id="plplusm">'+
-    row('plnew','clipboardPlus',t('plans.newProgram'),"closeSheet();go('how')")+
-    row('plnewfolder','folderPlus',t('plans.newFolder'),"closeSheet();go('planFolder')")+
-    row('plempty','plus',t('plans.emptyStart'),'closeSheet();planEmptyStart()',t('plans.emptySub'))+
-    row('plsort','sliders',t('plans.sortBtn'),'planSortSheet()')+
-    (L.active||L.rest.length?row('plselect','check',t('plans.select'),'planSelOpen()',t('plans.selectSub')):'')+'</div>');
+  const row=(id,ic,label,sub,fn)=>'<button id="'+id+'" onclick="'+uiAttr(fn)+'"><span class="emic">'+icon(ic,24)+'</span><span class="grow">'+esc(label)+'<small>'+esc(sub)+'</small></span>'+icon('chev',18)+'</button>';
+  const part=(title,rows)=>'<h3 class="pladdh">'+esc(title)+'</h3><div class="menu emenu">'+rows+'</div>', half=(ST.planDraft||{}).mb;
+  sheet('<div class="pladds" id="plplusm">'+
+    part(t('plans.program'),(half?row('plhalf','edit',half.name||t('look.my'),t('plans.halfSub'),"planPlusGo('half')"):'')+
+      row('plready','gym',t('plans.addReady'),t('plans.addReadySub'),"planPlusGo('lib')")+
+      row('plblank','edit',t('plans.addBlank'),t('plans.addBlankSub'),"planPlusGo('blank')")+
+      row('plbring','upload',t('plans.addBring'),t('plans.addBringSub'),"planPlusGo('progImport')"))+
+    part(t('plans.folder'),row('plnewfolder','folder',t('plans.newFolder'),t('plans.newFolderSub'),"closeSheet();go('planFolder')"))+
+    part(t('plans.noProgram'),row('plempty','play',t('plans.addEmpty'),t('plans.emptySub'),'closeSheet();planEmptyStart()'))+'</div>');
+}
+function planPlusGo(what){
+  closeSheet();
+  const V=plansShown(), at=NAV[NAV.length-1];
+  if(at&&at.screen==='plans')at.params=Object.assign({},at.params,{dir:V.open?V.open.folder.id:''});
+  if(what==='half'){if(mbResume())go('mesoNew')}
+  else if(what==='blank')mbQuick();
+  else go(what);
 }
 /* The empty workout: an open one is finished or thrown away first, the same
    question every other start asks (ui/plan-switch.js). */
@@ -400,7 +414,7 @@ function planLookPick(inputId,btn){
    after the form draft has filled them in. The icons wear the chosen colour. */
 function planLookSync(pre){
   const c=document.getElementById(pre+'_color'), i=document.getElementById(pre+'_icon'); if(!c)return;
-  [[pre+'_colors',c.value],[pre+'_icons',i?i.value:'']].forEach(function(x){
+  [[pre+'_colors',c.value],[pre+'_icons',i?i.value:''],[pre+'_pics',(document.getElementById(pre+'_pic')||{}).value||'']].forEach(function(x){
     const box=document.getElementById(x[0]); if(!box)return;
     [].forEach.call(box.children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===x[1]))});
   });
@@ -415,10 +429,15 @@ function viewPlanFolder(p){
      and nothing else, so once this screen is left it has nothing to watch. */
   const body='<div class="k-body" id="pf_form">'+
     uiField({id:'pf_name',label:t('plans.name'),value:f?f.name:'',place:t('plans.folderPlace'),oninput:'uiDirty(this)'})+
-    planLookPickers('pf',f?f.color:'',f?f.icon:'folder',PLAN_ICONS)+
+    planPicStrip(f?f.pic:'')+planLookPickers('pf',f?f.color:'',f?f.icon:'folder',PLAN_ICONS)+
     '<input type="hidden" id="pf_id" value="'+esc(f?f.id:'')+'"><input type="hidden" id="pf_move" value="'+esc(p.move||'')+'"></div>';
   return uiScreen({title:f?t('plans.folderEditTitle'):t('plans.folderNewTitle'),body:body,
     bar:uiBtn(f?t('plans.save'):t('plans.folderCreate'),'planFolderSave()','primary grow k-idle',' data-save id="pf_save"')});
+}
+/* The pictures on the form of a folder: the same set as the chooser's, in one sideways row. */
+function planPicStrip(cur){
+  return'<div class="k-stack plv"><div class="k-sec">'+esc(t('plans.pics'))+'</div><div class="plstrip" id="pf_pics">'+PLAN_PICS.concat(PLAN_PICS_ICON).map(k=>{const v=planPicOk(k);
+    return'<button type="button" class="plpic" data-v="'+v+'" aria-pressed="'+(v===cur)+'" aria-label="'+uiAttr(planPicName('plans.pic.'+k))+'" onclick="planLookPick(\'pf_pic\',this)"><img src="'+planPicSrc(k)+'" alt="" width="82" height="82" loading="lazy" decoding="async"></button>'}).join('')+'</div></div>'+uiHidden('pf_pic',cur);
 }
 function viewPlanLook(p){
   const m=ST.mesos.find(x=>x.id===(p&&p.id));
@@ -434,6 +453,8 @@ function viewPlanLook(p){
 }
 const planFormId=(pre,idSel)=>{const e=document.querySelector(idSel);return pre+':'+((e&&e.value)||'new')};
 function plansAfterRender(now){
+  /* Back on the list, the folder a programme was being added to is not remembered. */
+  const at=NAV[NAV.length-1]; if(now==='plans'&&at&&at.params&&at.params.dir&&!SHEET)at.params.dir='';
   const form=now==='planFolder'?['pf','#pf_id','#pf_form','#pf_name',FOLDER_NAME_MAX]:now==='planLook'?['pl','#pl_id','#pl_form','#pl_name',60]:
     now==='planTag'?['pt','#pt_id','#pt_form','#pt_name',FOLDER_NAME_MAX]:null;
   if(!form||!document.querySelector(form[3]))return;
@@ -445,7 +466,7 @@ function plansAfterRender(now){
 function planFolderSave(){
   const val=id=>(document.getElementById(id)||{}).value||'';
   const n=document.querySelector('#pf_name'), id=val('pf_id'), move=val('pf_move');
-  const name=folderNameClean(n?n.value:''), look={color:val('pf_color'),icon:val('pf_icon')};
+  const name=folderNameClean(n?n.value:''), look={color:val('pf_color'),icon:val('pf_icon'),pic:val('pf_pic')};
   if(!name){if(n)n.focus();return}
   const draft=planFormId('pf','#pf_id');
   let made=id;

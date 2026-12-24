@@ -28,9 +28,10 @@
 
    On 24 Dec he approved the new screen: one "+" in the page's header, and
    behind it a sheet that says in words what each choice makes. So now: "+"
-   and the search are 44 × 44 squares with names; the sheet holds New program
-   and New folder, each a row of its own with its icon and its text, neither
-   the primary one, both opening what they did before.
+   and the search are 44 × 44 squares with names; the sheet holds, one tap
+   each, a ready-made program, a blank one, one brought over, a new folder and
+   an empty workout, each a row of its own with its own icon and two lines of
+   text, none the primary one. The folder row opens the form it did before.
 
      node test/plans-create-buttons.test.js                                 */
 const {boot,must}=require('./probe.js');
@@ -45,8 +46,9 @@ const STATE="(function(){const f=planFolderAdd('Cut 2027');const a=programMeso('
   "[a,b].forEach(m=>{m.active=false;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m)});planMove(a,f);save();})()";
 /* Our own line set (Ivan, 23 Dec): what tells the two apart is the "+" — two strokes that cross, one upright, one level —
    inside a clipboard (a clip on a board) and inside a folder (one outline with its tab). */
-const PLUS={plnew:['M12 10.5v6','M9 13.5h6'],plnewfolder:['M12 10.5v5.5','M9.25 13.25h5.5']};
-const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нова програма',plnewfolder:'Нова папка'}};
+const IDS=['plready','plblank','plbring','plnewfolder','plempty'];
+const NAME={en:{plready:'Ready-made',plblank:'Blank',plbring:'Bring one over',plnewfolder:'New folder',plempty:'Empty workout'},
+  uk:{plready:'Готова',plblank:'Порожня',plbring:'Перенести',plnewfolder:'Нова папка',plempty:'Пусте тренування'}};
 
 (async()=>{
   for(const lang of ['en','uk'])for(const [dev,w,h] of [['se',375,667],['13',390,844],['max',430,932]]){
@@ -59,9 +61,9 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
     await a.page.click('#plplus');await a.page.waitForSelector('#plplusm');await a.page.waitForTimeout(350);
     const m=await a.value(`(function(){
       const out={};
-      for(const id of ['plnew','plnewfolder']){
+      for(const id of ['plready','plblank','plbring','plnewfolder','plempty']){
         const b=document.getElementById(id), r=b.getBoundingClientRect(), cs=getComputedStyle(b);
-        out[id]={tag:b.tagName, name:b.querySelector('.grow').textContent.trim(), onclick:b.getAttribute('onclick'),
+        out[id]={tag:b.tagName, name:b.querySelector('.grow').firstChild.textContent.trim(),sub:b.querySelector('.grow small').textContent, onclick:b.getAttribute('onclick'),
           paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),
           primary:b.classList.contains('primary'), bg:cs.backgroundColor, fg:cs.color,
           l:r.left, r:r.right, top:r.top, h:r.height, w:r.width,
@@ -69,19 +71,17 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
       }
       return out;})()`);
     const at=lang+' '+dev+': ';
-    for(const id of ['plnew','plnewfolder']){
+    for(const id of ['plready','plblank','plbring','plnewfolder','plempty']){
       const b=m[id];
       is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named "'+NAME[lang][id]+'" ');
-      ok(PLUS[id].every(d=>b.paths.indexOf(d)>=0),at+id+' carries its own icon ('+(id==='plnew'?'clipboard-plus':'folder-plus')+')');
+      ok(b.sub.length>3&&b.sub!==b.name,at+id+' says under its name what it is');
       ok(b.h>=44,at+id+' is at least 44 px tall (got '+b.h+')');
       is(b.inHead,true,at+id+' stands in the sheet of "+"');
     }
-    is(m.plnew.onclick,"closeSheet();go('how')",at+'New program still opens the choice of how to make one');
+    is(new Set(IDS.map(id=>m[id].paths.join())).size,5,at+'five different drawings');
     is(m.plnewfolder.onclick,"closeSheet();go('planFolder')",at+'New folder still opens the folder form');
-    is([m.plnew.primary,m.plnewfolder.primary],[false,false],at+'neither is the black primary one — no "selected half"');
-    is(m.plnew.bg,m.plnewfolder.bg,at+'both have the same background');
-    is(m.plnew.fg,m.plnewfolder.fg,at+'both have the same text colour');
-    ok(m.plnewfolder.top>=m.plnew.top+m.plnew.h-0.5,at+'each is a row of its own, one under the other');
+    is([IDS.some(id=>m[id].primary),new Set(IDS.map(id=>m[id].bg)).size,new Set(IDS.map(id=>m[id].fg)).size],[false,1,1],at+'none is the black primary one — no "selected half": the same background and text colour');
+    ok(IDS.every((id,i)=>!i||m[id].top>=m[IDS[i-1]].top+m[IDS[i-1]].h-0.5),at+'each is a row of its own, one under the other');
     ok(a.clean(),at+'nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
   }
