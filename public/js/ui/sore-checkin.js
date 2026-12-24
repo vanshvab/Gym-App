@@ -63,12 +63,12 @@ function soreDone(){
    their weight. One sentence about a doctor; no diagnosis. */
 function painSheet(){
   sheet('<h3>'+esc(t('pain.title'))+'</h3><p class="tiny dim">'+esc(t('pain.hint'))+'</p>'+
-    '<div id="painareas" style="margin-top:12px">'+uiChips(Object.keys(INJURY_AREAS).map(k=>[k,INJURY_AREAS[k].n]),injuries().map(x=>x.area),'painAdd')+'</div>'+
+    '<div id="painareas" style="margin-top:12px">'+uiChips(Object.keys(INJURY_AREAS).map(k=>[k,INJURY_AREAS[k].n]),injuries().filter(x=>x.how!=='move').map(x=>x.area),'painAdd')+'</div>'+
     '<p class="tiny warnline" style="margin-top:12px">'+esc(t('pain.doctor'))+'</p>'+
     '<div class="k-stack" style="margin-top:14px">'+uiBtn(t('sore.done'),'closeSheet();render()','primary',' id="pain_done"')+'</div>');
 }
 function painAdd(k){
   if(!INJURY_AREAS[k])return;
-  if(!injuries().some(x=>x.area===k)){injuriesEdit().push({area:k,how:'tweak',since:today(),off:[]});save();toast(t('pain.saved',{area:tr(INJURY_AREAS[k].n)}))}
+  if(injMark(k)){save();hurtSync();toast(t('pain.saved',{area:tr(INJURY_AREAS[k].n)}))}
   painSheet();
 }

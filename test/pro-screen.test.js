@@ -42,7 +42,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       calls.push(q.method()+' '+p+' '+(q.postData()||''));
       const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
       if(FAIL===p)return J({error:'The server said no'},503);
-      if(p==='plan')return J({free:A.free.features});
+      if(p==='plan')return J({free:A.free.features,shown:true});
       if(p==='me')return J(ME);
       if(p==='withdraw'&&!(q.postDataJSON()||{}).confirm)return J({confirm:'w1',name:'Anna',contract:'OVERHUMAN Pro',plan:'month',ordered:new Date(NOW).getTime(),to:'anna@example.com',amount:8900,currency:'NOK',until:ME.withdrawUntil});
       if(after[p])ME=after[p];
@@ -54,7 +54,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     const wait=(s,ms)=>pg.waitForSelector(s,{timeout:ms||20000});
     /* the screen opened by its own door, waited for by the state it shows */
     const open=async(me,state,born)=>{ME=me;calls.length=0;
-      await ev(b=>{if(SHEET)closeSheet();ST.profile.born=b;PRO={tok:null};NAV=[];TAB='me';render();proOpen()},born===undefined?1995:born);
+      await ev(b=>{if(SHEET)closeSheet();ST.profile.born=b;PROON=true;PRO={tok:null};NAV=[];TAB='me';render();proOpen()},born===undefined?1995:born);
       await wait('#pro_now[data-state="'+state+'"]')};
     const text=s=>ev(s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').trim():null},s||'#view');
     const has=s=>ev(s=>!!document.querySelector(s),s);

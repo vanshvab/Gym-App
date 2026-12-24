@@ -123,11 +123,11 @@ function peakCands(asOf){
     const n=liftRowsAll(id,day).length, base=n?peakBase(id,day):null;
     const hurt=typeof exBlocked==='function'?exBlocked(id):null;
     let why='';
-    if(hurt&&(hurt.why==='injury'||hurt.why==='hurts'))why=hurt.why;
+    if(hurt&&bodyPlace(hurt))why=hurt.why==='hurts'?'hurts':'injury';
     else if(!n&&!seen[id])why='none';
     else if(n<LIFT_MIN)why='few';
     else if(!base)why='noest';
-    return{id:id,n:n,need:LIFT_MIN,ok:!why,why:why,base:base,area:hurt&&hurt.area};
+    return{id:id,n:n,need:LIFT_MIN,ok:!why,why:why,base:base,area:hurt&&hurt.area,limb:hurt&&hurt.limb};
   });
   const rank=r=>r.ok?0:(r.why==='few'||r.why==='noest'?1:(r.why==='none'?3:2));
   return rows.sort((a,b)=>rank(a)-rank(b)||b.n-a.n);

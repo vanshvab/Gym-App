@@ -9,7 +9,7 @@
    else 100 g, the amount the row is described in. Nothing here is a number of its own.
 
    Layer rule: files under domain/ never touch the DOM. */
-const BASIC_FRUIT=/^(banana|apple$|orange$|mandarin|blueb|strawb|raspb|blackb|mango|pineapple|kiwi|pear|grapes|dates|raisins|cherries|watermelon|lemon|lime|avocado$)/;
+const BASIC_FRUIT=/^(banana|apple$|orange$|mandarin|blueb|strawb|raspb|blackb|mango|pineapple|kiwi|pear|grapes|dates|raisins|cherries|watermelon|lemon|lime|avocado$|redcurrant|blackcur|cloudberry|lingon$|cherry-sour|cranberry|berrymix|clementine|grapefruit|nectarine|pomegranate|persimmon|fig)/;
 /* The drinks in runs, one switch each (Ivan, 22 Dec: «напої треба якось його згрупувати»). The caffeine card's own groups
    (grp) carry its drinks, so one added there lands in its run by itself; base are rows of the catalogue. */
 const BASIC_RUNS=[

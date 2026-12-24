@@ -64,7 +64,7 @@ const warmHeavy=ex=>!!ex&&ex.t==='compound'&&exTrack(ex)==='wr'&&exCountsVolume(
 function warmupTargets(entries){
   const seen={}, out=[];
   (entries||[]).forEach((en,i)=>{
-    const ex=exById(en.exId); if(!ex)return;
+    const ex=exById(en.exId); if(!ex||en.pain)return;   // an empty place warms nothing up
     const fresh=ex.pri.some(k=>!seen[k]);
     if(fresh&&warmHeavy(ex))out.push(i);
     ex.pri.forEach(k=>{seen[k]=1});
@@ -122,7 +122,8 @@ const wadvLower=ex=>!!ex&&ex.pri.some(k=>WADV_LOWER[k]);
    running workout ({entries}) or a plain list. Unknown ids are dropped. */
 function wadvMoves(day){
   const list=Array.isArray(day)?day:((day&&(day.slots||day.entries))||[]);
-  return list.map(x=>typeof x==='string'?x:(x&&x.exId)).map(id=>exById(id)).filter(ex=>ex&&Array.isArray(ex.pri));
+  return list.map(x=>typeof x==='string'?x:(x&&x.exId)).map(id=>exById(id)).filter(ex=>ex&&Array.isArray(ex.pri)&&
+    !(typeof bodyBlocked==='function'&&bodyBlocked(ex.id)));   // nothing is warmed up for a movement whose place is empty
 }
 
 /* The advice for one day: a few keyed lines, each {k, p}, in the order they

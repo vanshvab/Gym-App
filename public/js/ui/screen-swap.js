@@ -18,7 +18,7 @@ function viewSwap(p){
     uiList([uiRow({label:esc(t('swap.over')),sub:esc(t('swap.overSub')),raw:true,cls:'wk-wrap'}),
             uiRow({label:esc(t('swap.toTrain')),raw:true,chev:true,onclick:"NAV=[];setTab('train')"})])});
   /* A new visit (its own params object) starts at the question again. */
-  if(SWAP_UI.p!==p||SWAP_UI.ei!==ei||SWAP_UI.from!==en.exId){SWAP_UI.p=p;SWAP_UI.step='why';SWAP_UI.busy=false;SWAP_UI.gone=false;SWAP_UI.why='';swapLoad(ei,en.exId)}
+  if(SWAP_UI.p!==p||SWAP_UI.ei!==ei||SWAP_UI.from!==en.exId){SWAP_UI.p=p;SWAP_UI.step=p.list?'list':'why';SWAP_UI.busy=false;SWAP_UI.gone=false;SWAP_UI.why='';swapLoad(ei,en.exId)}
   if(SWAP_UI.step==='why')return swapWhyView(en);
   const list=swapRows();
   /* RIR is explained by a row of its own: an (i) inside a line is a 17 px tap. */
@@ -57,7 +57,7 @@ function swapWhy(k){
   SWAP_UI.why=k;SWAP_UI.step='list';
   if(k==='busy')SWAP_UI.busy=true;
   if(k==='gone')SWAP_UI.gone=true;
-  if(k==='hurts'){exHurts(en.exId,swapArea(en.exId));toast(t('swap.hurtsDone'))}
+  if(k==='hurts'){hurtMark(ei);toast(t('swap.hurtsDone'))}
   swapLoad(ei,en.exId,true);
   render();
 }
@@ -130,6 +130,7 @@ function swapSearch(){
    (domain/swap.js swapHow). */
 function swapPick(ei,id){
   const d=ST.draft, en=d&&d.entries&&d.entries[ei];
+  if(en&&en.pain&&en.exId===id){back();painTake(ei,id);return}
   if(!en||!exById(id)||en.exId===id)return;
   swapApply(ei,id,swapHow(en,SWAP_UI.why));
 }

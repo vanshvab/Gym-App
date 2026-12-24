@@ -106,7 +106,8 @@ async function signOut(o){
     if(why){toast(why==='workout'?t('account.out.workout'):why==='onlyHere'?t('account.out.onlyHere'):t('account.out.unsynced'),{kind:'warn'});return false}
   }
   /* This phone stops getting the account's pushes before the token goes. */
-  if(typeof pushOff==='function'&&ST.settings.push)await pushOff(true);
+  /* settings.push may be another device's "off" (settings travel), so the permission is asked too. */
+  if(typeof pushOff==='function'&&(ST.settings.push||(typeof Notification!=='undefined'&&Notification.permission==='granted')))await pushOff(true);
   try{api('auth/logout',{method:'POST',body:{}})}catch(e){}
   PULSE={requests:0,unread:0,invites:0,last:null};appBadge();
   const pic=CL().pic;authForget(!!o.erased);

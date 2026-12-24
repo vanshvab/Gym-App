@@ -1,0 +1,224 @@
+# 221 foods people search for, in Ukrainian (82), English (75) and Norwegian (64), written on 23 Dec 2026 BEFORE the list
+# was looked at. language | the query | a regex the right food's ENGLISH name matches (a line may have several, joined by |).
+# Left as first written, so a right answer under another spelling ("Lasagne with mince" for "lasagna") counts as a miss.
+uk|борщ|borscht|borsch
+uk|вареники з картоплею|dumpling|varenyk|pierogi
+uk|пельмені|dumpling|pelmeni
+uk|голубці|cabbage roll
+uk|сирники|syrnyk|cheese pancake|cottage cheese pancake
+uk|деруни|potato pancake
+uk|котлета куряча|chicken (cutlet|patty)|cutlet
+uk|котлета по-київськи|kyiv|kiev
+uk|олівʼє|olivier|russian salad|potato salad
+uk|вінегрет|vinegret|beet salad
+uk|капусняк|sauerkraut soup|cabbage soup
+uk|курячий суп|chicken.*soup|chicken broth
+uk|гороховий суп|pea soup
+uk|плов|pilaf|plov
+uk|шашлик|shashlik|kebab|skewer
+uk|млинці|pancake|crepe
+uk|оладки|pancake
+uk|холодець|aspic|jellied
+uk|сало|lard|pork fat|salo|fatback
+uk|ковбаса варена|bologna|sausage
+uk|ковбаса копчена|salami|smoked sausage|sausage
+uk|сосиски|frankfurter|hot dog|wiener|sausage
+uk|шинка|ham
+uk|бекон|bacon
+uk|печінка куряча|chicken liver|liver, chicken
+uk|печінка яловича|beef liver|liver, beef
+uk|свинина|pork
+uk|свиняча вирізка|pork.*tenderloin|pork.*loin
+uk|баранина|lamb
+uk|качка|duck
+uk|кролик|rabbit
+uk|оселедець|herring
+uk|скумбрія копчена|mackerel.*smoked|smoked mackerel
+uk|хек|hake
+uk|минтай|pollock
+uk|ікра червона|roe|caviar
+uk|кальмари|squid|calamari
+uk|крабові палички|surimi|crab stick|imitation crab
+uk|кефір|kefir
+uk|ряжанка|ryazhanka|baked milk
+uk|сметана|sour cream
+uk|бринза|feta|bryndza
+uk|плавлений сир|processed cheese|cheese spread
+uk|згущене молоко|condensed milk
+uk|манна каша|semolina|cream of wheat|farina
+uk|пшоняна каша|millet
+uk|перловка|barley
+uk|кукурудзяна каша|cornmeal|polenta|grits
+uk|булгур|bulgur
+uk|кускус|couscous
+uk|лаваш|lavash|pita|flatbread|tortilla
+uk|батон|bread, white|white bread|baguette
+uk|чорний хліб|rye bread|bread, rye
+uk|сухарі|rusk|crouton|breadcrumb
+uk|вафлі|wafer|waffle
+uk|печиво|cookie|biscuit
+uk|пряник|gingerbread
+uk|зефір|marshmallow|zefir
+uk|халва|halva
+uk|морозиво|ice cream
+uk|торт|cake
+uk|чіпси|potato chips|crisps
+uk|насіння соняшнику|sunflower
+uk|хурма|persimmon
+uk|гранат|pomegranate
+uk|кавун|watermelon
+uk|диня|melon|cantaloupe
+uk|абрикос|apricot
+uk|сливи|plum
+uk|смородина|currant
+uk|журавлина|cranberr
+uk|чорнослив|prune
+uk|курага|apricots?, dried|dried apricot
+uk|родзинки|raisin
+uk|квашена капуста|sauerkraut
+uk|солоні огірки|pickle
+uk|аджика|adjika|chili sauce|harissa
+uk|хрін|horseradish
+uk|майонез|mayonnaise
+uk|кава з молоком|coffee.*milk|latte|cappuccino
+uk|квас|kvass
+uk|компот|compote
+en|pepperoni pizza|pizza
+en|cheeseburger|cheeseburger|hamburger
+en|caesar salad|caesar
+en|lasagna|lasagna
+en|mac and cheese|macaroni and cheese
+en|sushi|sushi
+en|ramen|ramen
+en|pad thai|pad thai
+en|burrito|burrito
+en|tacos|taco
+en|quesadilla|quesadilla
+en|hummus|hummus
+en|falafel|falafel
+en|guacamole|guacamole
+en|chicken curry|chicken curry|curry
+en|butter chicken|butter chicken|chicken curry
+en|fish and chips|fish.*(fried|batter)
+en|chicken nuggets|nugget
+en|kebab|kebab|gyro|doner
+en|gyros|gyro
+en|steak|steak|sirloin|ribeye
+en|ribeye|rib eye|ribeye
+en|pork chop|pork.*(chop|loin)
+en|pulled pork|pulled pork|pork.*shoulder
+en|meatballs|meatball
+en|chili con carne|chili con carne|chili with beans|chili
+en|bagel|bagel
+en|croissant|croissant
+en|muffin|muffin
+en|donut|doughnut|donut
+en|granola|granola
+en|cornflakes|corn flakes|cornflakes
+en|muesli|muesli
+en|pancakes|pancake
+en|waffles|waffle
+en|brownie|brownie
+en|apple pie|apple pie|pie, apple
+en|cheesecake|cheesecake
+en|popcorn|popcorn
+en|pretzels|pretzel
+en|beef jerky|jerky
+en|tofu|tofu
+en|tempeh|tempeh
+en|edamame|edamame
+en|soy sauce|soy sauce
+en|ketchup|ketchup
+en|ranch dressing|ranch
+en|maple syrup|maple syrup
+en|orange juice|orange juice
+en|coca cola|cola
+en|beer|beer
+en|red wine|wine.*red|red wine
+en|energy drink|energy drink
+en|protein bar|protein bar
+en|kale|kale
+en|asparagus|asparagus
+en|sweet potato|sweet potato
+en|cauliflower rice|cauliflower
+en|brussels sprouts|brussels
+en|papaya|papaya
+en|dates|dates?\b
+en|chia seeds|chia
+en|flax seeds|flax
+en|pumpkin seeds|pumpkin seed
+en|pistachios|pistachio
+en|pecans|pecan
+en|macadamia|macadamia
+en|tilapia|tilapia
+en|crab|crab
+en|lobster|lobster
+en|oysters|oyster
+en|sardines|sardine
+en|ricotta|ricotta
+en|brie|brie
+en|goat cheese|goat cheese|cheese, goat
+no|brunost|brown cheese|brunost|whey cheese
+no|leverpostei|liver p
+no|fiskekaker|fish cake
+no|fiskeboller|fish ball
+no|fiskegrateng|fish gratin
+no|kjøttkaker|meat (cake|patt)|meatball
+no|fårikål|lamb.*cabbage|fårikål
+no|lapskaus|stew|lapskaus
+no|raspeball|potato dumpling|raspeball
+no|pinnekjøtt|pinnekjøtt|lamb.*(rib|salted)
+no|ribbe|pork.*(rib|belly)
+no|lutefisk|lutefisk|lye
+no|rømmegrøt|sour cream porridge
+no|risgrøt|rice porridge|rice pudding
+no|lefse|lefse
+no|knekkebrød|crisp ?bread
+no|grovbrød|whole.*bread|bread.*whole
+no|rundstykke|roll
+no|boller|bun
+no|kanelbolle|cinnamon (bun|roll)
+no|vafler|waffle
+no|makrell i tomat|mackerel.*tomato
+no|røkt laks|salmon.*smoked|smoked salmon
+no|gravlaks|gravlax|cured salmon
+no|reker|shrimp|prawn
+no|sei|saithe|pollock|coalfish
+no|hyse|haddock
+no|kveite|halibut
+no|ørret|trout
+no|servelat|bologna|saveloy|servelat|sausage
+no|spekeskinke|cured ham|dry-cured|prosciutto
+no|pølse|sausage|frankfurter|hot dog
+no|medisterpølse|pork sausage|sausage
+no|elgkjøtt|moose|elk
+no|reinsdyr|reindeer|venison|caribou
+no|kylling lår|chicken.*thigh|thigh
+no|svinekotelett|pork.*(chop|loin)
+no|entrecôte|rib ?eye|entrec
+no|biff|steak|sirloin
+no|skyr|skyr
+no|kvarg|quark
+no|kesam|quark
+no|cottage cheese|cottage
+no|gulost|cheddar|gouda|norvegia|cheese
+no|syltetøy|jam
+no|tyttebær|lingonberr
+no|multer|cloudberr
+no|rips|currant
+no|kålrot|rutabaga|swede
+no|nepe|turnip
+no|purre|leek
+no|rosenkål|brussels
+no|rødbeter|beet
+no|surkål|sauerkraut
+no|flatbrød|flat ?bread
+no|smågodt|candy|sweets
+no|kvikk lunsj|chocolate wafer|wafer
+no|taco|taco
+no|grandiosa|pizza
+no|potetgull|potato chips|crisps
+no|potetmos|mashed potato|potato.*mash
+no|flotegratinerte poteter|scalloped|au gratin|gratin
+no|tran|cod liver oil
+no|saft|cordial|squash|fruit drink
