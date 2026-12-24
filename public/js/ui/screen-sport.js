@@ -56,7 +56,7 @@ function viewEndur(sc){
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>');
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
-  else if(!list.length)parts.push('<div class="card ndsoon"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
+  else if(!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
   if(sc!=='other')parts.push(formTiles(sc,1));
   if(list.length){

@@ -48,6 +48,17 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       });
     }
     await p.setViewportSize({width:390,height:844});
+    /* Ivan, 24 Dec, circled the button of the empty Run screen: «Виправити». */
+    await t('['+lang+'] a sport with no workouts yet: the button is one line, the card has the same room above and below, the profile follows close',async()=>{
+      for(const vw of [320,360,390])for(const sc of ['bike','run','swim']){
+        await p.setViewportSize({width:vw,height:844});await sport(sc);await toSport(sc);
+        const m=await ev(()=>{const c=document.querySelector('.ndempty'),b=c.querySelector('.k-btn'),box=e=>e.getBoundingClientRect(),g=e=>{const r=document.createRange();r.selectNodeContents(e);return[...r.getClientRects()].filter(q=>q.width>1)};
+          const w=g(b),x=g(c.querySelector('p')),C=box(c),B=box(b),h=[...document.querySelectorAll('.sectitle')].map(e=>box(e).top).filter(y=>y>C.bottom)[0];
+          return{say:b.textContent.trim(),lines:new Set(w.map(q=>Math.round(q.top))).size,top:x[0].top-C.top,bot:C.bottom-B.bottom,gap:B.top-x[x.length-1].bottom,next:h-C.bottom,txt:c.querySelector('p').textContent}});
+        must(m.say===(lang==='en'?'Connect a watch':'Підключити годинник')&&m.lines===1&&Math.abs(m.top-m.bot)<=4&&m.gap>=12&&m.gap<=24&&m.next<=32&&!/—/.test(m.txt),vw+' '+sc+' '+JSON.stringify(m));
+      }
+      await p.setViewportSize({width:390,height:844});
+    });
     await t('['+lang+'] built for another day: it opens on that day in the calendar, says both places, and stands on Sport under My workouts',async()=>{
       await sport('bike');await toSport('bike');await tap('#sportplan .k-btn',w.build);
       await tap('.k-row',lang==='en'?'Day':'День');await tap('.sheet .k-row',lang==='en'?'12 Dec':'12 груд');
