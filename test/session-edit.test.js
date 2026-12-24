@@ -36,7 +36,9 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   must(+E0.sets[0].w===72.5&&+E0.sets[0].reps===10&&+E0.sets[1].w===72.5&&+E0.sets[1].reps===10,'the first movement opens with 72.5 × 10, 72.5 × 10');
   /* independent arithmetic: the work sets, weight × reps */
   const work=x=>x.done!==false&&!x.warm&&(+x.reps>0);
-  const ton=en=>en.sets.filter(work).reduce((a,x)=>a+(+x.w||0)*(+x.reps),0);
+  /* two dumbbells of the logged weight (Ivan, 23 Dec 2026): the workout's incline press and lateral raise */
+  const two=en=>en.exId==='s_incline_dumbbell_press'||en.exId==='s_lateral_raise'?2:1;
+  const ton=en=>two(en)*en.sets.filter(work).reduce((a,x)=>a+(+x.w||0)*(+x.reps),0);
   const nset=en=>en.sets.filter(work).length;
   const vol0=S0.entries.reduce((a,en)=>a+ton(en),0), sets0=S0.entries.reduce((a,en)=>a+nset(en),0);
   const VOL=vol0+300-725-ton(LAST)+300, SETS=sets0-1-nset(LAST)+1;

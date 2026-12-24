@@ -44,7 +44,12 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
          '2026-12-07':{hrv:57,sleep:{total:400},note:'slept badly',via:'garmin_starter',gk:['hrv','sleep'],dev:'Forerunner 965'},
          '2026-12-05':{rhr:50,via:'garmin_starter',gk:['rhr']}},
   activities:[{id:'a1',date:'2026-12-06',t:'09:15',type:'run',dur:30,dist:5,hr:150,source:'garmin',ext:'garmin:9'},
-    {id:'a2',date:'2026-12-07',type:'bike',dur:60,dist:20,source:'garmin',via:'garmin_starter',ext:'garmin:10'}],
+    {id:'a2',date:'2026-12-07',type:'bike',dur:60,dist:20,source:'garmin',via:'garmin_starter',ext:'garmin:10'},
+    /* From connected services (docs/legal/connection-terms.md): none may reach Claude, nor the watts one filled in on Anna's own ride. */
+    {id:'a3',date:'2026-12-05',type:'bike',dur:70,dist:33,source:'file',via:'wahoo',ext:'file:3'},
+    {id:'a4',date:'2026-12-04',type:'bike',dur:70,dist:44,source:'file',via:'polar',ext:'file:4'},
+    {id:'a5',date:'2026-12-03',type:'bike',dur:70,dist:55,source:'file',via:'hammerhead',ext:'file:5'},
+    {id:'a6',date:'2026-12-02',type:'bike',dur:70,dist:21,kcal:777,source:'file',ext:'file:6',srcs:[{ext:'file:7',app:'Wahoo',via:'wahoo',keys:['kcal']}]}],
   gone:{'sess:s0':1,'food:f3':1},extGone:[],friends:[{handle:'secretfriend'}],forms:{x:{text:'private draft'}}};
 
 (async()=>{
@@ -150,7 +155,7 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     is(b.bodyweight,[{date:'2026-12-08',kg:61.2},{date:'2026-12-01',kg:60.8}]); is(b.measurements,[{date:'2026-12-01',what:'waist',value:70}]);
     const rc=(await call(T.access_token,'get_recovery',{from:'2026-12-01',to:'2026-12-08'})).structuredContent;
     is(rc.days,[{date:'2026-12-08',hrv:54,rhr:52,sleep:{total:420}},{date:'2026-12-07',note:'slept badly'}],'no Starter reading, the typed note kept, an all-Starter day gone');
-    is(rc.activities.map(x=>x.distance_km),[5],'the Starter ride left out');
+    is(rc.activities.map(x=>[x.distance_km,x.kcal]),[[5,null],[21,null]],'the Starter ride and those of connected services left out, and what one filled in');
     const o=await call(T.access_token,'get_overview');
     is([o.structuredContent.bodyweight_latest,o.structuredContent.data.sessions,o.structuredContent.training_block.name],[{date:'2026-12-08',kg:61.2},2,'Glutes block']);
     const all=JSON.stringify(o)+JSON.stringify(rc)+JSON.stringify(b);

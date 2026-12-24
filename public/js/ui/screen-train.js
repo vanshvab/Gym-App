@@ -334,7 +334,7 @@ function trainTiles(){
   /* A pair, not a tile and a half-empty row. The weight tile took one column
      and the next tile spanned two, so the cell beside the weight stayed
      blank and the screen read as a layout that had failed. */
-  h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
+  h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · '+t('train.unrated',{n:st.unrated}):''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
   h+=activityBlock();
   h+='</div>';
@@ -489,12 +489,11 @@ function beginEmpty(){
    value in the state, the weight of one — Hevy's and Strong's convention,
    and what his Hevy history holds — whatever he types in. Per movement he
    says whether he types one dumbbell or both together; the logger shows and
-   reads in that, so 30 (one) and 60 (together) are the same set and never
-   double the tonnage. Asked once, at the first ticked set of such a
+   reads in that, so 30 (one) and 60 (together) are the same set with the
+   same tonnage: both dumbbells, 60 a rep (exBells, domain/load.js). Asked once, at the first ticked set of such a
    movement; the chip under the movement's name says it and changes it.
    A single-arm movement holds one dumbbell by definition: not asked. */
-const WPAIR_EQ={dumbbell:1,kettlebell:1};
-function wPair(exId){const e=exById(exId);return !!(e&&WPAIR_EQ[e.eq])}
+function wPair(exId){const e=exById(exId);return !!(e&&BELL_EQ[e.eq])}
 function wSingle(exId){const s=exSide(exId);return s==='arm'||s==='side'}
 /* One side at a time on anything else — a cable, a machine, a landmine: the
    kg typed is what one arm or one leg moves, stored as typed (wK 1) and
@@ -529,6 +528,13 @@ function wShow(w,exId){if(w===''||w==null||isNaN(w))return w;const k=wK(exId);re
 function wSet(exId,mode){
   const a=Object.assign({},ST.settings.wmode||{});a[exId]=mode;ST.settings.wmode=a;
 }
+/* Under the kg column of a pair: whose weight the number is (Ivan, 23 Dec: «Біля поля написати, що це вага однієї
+   гантелі»). '' for a movement with one dumbbell or none. */
+function wKgHint(exId){
+  if(exBells(exId)!==2)return'';
+  return wMode(exId)==='both'?'wmode.colBoth':exById(exId).eq==='kettlebell'?'wmode.colKb':'wmode.colDb';
+}
+const wKgHead=(lab,exId)=>{const k=wKgHint(exId);return esc(lab)+(k?'<small class="wkg">'+esc(t(k))+'</small>':'')};
 function wChip(ei){
   const en=ST.draft.entries[ei];
   if(!wPair(en.exId)){
@@ -656,7 +662,7 @@ function viewLog(){
     const c1=tk==='dist'?'км':(tk==='time'||tk==='dur')?'':tk==='reps'?'+кг':'кг';
     const c2=tk==='dist'?'хв':tk==='time'?'сек':tk==='dur'?'хв':'Повт.';
     h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
-       '<span>Сет</span><span>Минуле</span><span>'+c1+'</span><span>'+c2+'</span>'+
+       '<span>Сет</span><span>Минуле</span><span>'+(tk==='wr'?wKgHead(tr(c1),en.exId):c1)+'</span><span>'+c2+'</span>'+
        (eff?'<span>'+(timed?'':effortName()+(ei===0?abbrInfo(effortName()):''))+'</span>':'')+'<span>'+icon('check',16)+'</span></div>';
     /* "Last time" lines up each row with last time's set of the same kind at
        the same place among that kind — warm-up with warm-up, working with
@@ -706,7 +712,7 @@ function viewLog(){
         tk==='dist'?
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':decBox(s.km))+'" placeholder="'+decBox((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?decBox(Math.round(s.sec/6)/10):'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':bk?'':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1})+(wKgHint(en.exId)?', '+t(wKgHint(en.exId)):''))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':bk?'':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:prK)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?stimBtn(ei,si,s):'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirSet('+ei+','+si+')">'+
@@ -910,7 +916,7 @@ function doneSet(ei,si,opt){
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
     if(s.mk==='myo'&&tk==='wr'&&!s.warm&&!later&&!myoEnough(s))myoPause(ei,si);
-    else if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
+    else if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei,true);
     /* the weight on the signed scale where the movement is on it: help minus, added weight plus (Ivan, 15 Dec) */
     const sgn=liftSigned(en.exId)&&+s.w?(exAsst(en.exId)?'\u2212':'+'):'';
     if(isPR(en.exId,s,ST.draft.id,ST.draft.date,ST.draft)){toast(t('lift.newBest'),{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+sgn+kgStr(wShow(s.w,en.exId))+' '+t('lift.kgU')+' × '+s.reps});
@@ -1559,7 +1565,8 @@ function showMuscles(){
    The timer is an end time kept in the draft, so it is saved with the sets
    and reads the same after a reload. On the logger it is the pill with its
    controls; on any other screen the workout bar carries the countdown. */
-function startRest(sec,ei){if(!ST.draft)return;restAudio();ST.draft.rest=restStart(sec,Date.now(),ei);save();drawRest();restSync()}
+/* held: the caller saves right after, so the whole state is not written twice for one tap (doneSet). */
+function startRest(sec,ei,held){if(!ST.draft)return;restAudio();ST.draft.rest=restStart(sec,Date.now(),ei);if(!held)save();drawRest();restSync()}
 /* The push for the end of the rest. The page is frozen as soon as the phone
    locks, so the server sends it (worker/push.js RestTimer). This compares the
    rest the draft holds with the one last handed to the server and sends only
@@ -2402,7 +2409,7 @@ function wadvLineHtml(d,ei){
 /* The advice of a plan's day; with nothing named, of the workout that is running. */
 function wadvSheet(mid,dayIdx){
   const m=ST.mesos.find(x=>x.id===mid), day=mid?m&&m.days[dayIdx]:ST.draft; if(!day)return;
-  sheet('<h3>'+esc(t('wadv.title'))+' · '+esc(dayBare(day.name||''))+'</h3>'+wadvHtml(warmupAdvice(day)));
+  sheet('<h3>'+esc([t('wadv.title'),dayBare(day.name||'')].filter(Boolean).join(' · '))+'</h3>'+wadvHtml(warmupAdvice(day)));
 }
 /* The blocks, added to a new workout when the answer is yes and the plan
    has none of its own. A block carries `wc`, so the finish never offers to

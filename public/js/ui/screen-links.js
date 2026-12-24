@@ -21,7 +21,7 @@ function viewLink(params){
         LINKBAD[p]?linkP(t('links.bad',{n:LINKBAD[p]}),'sm muted'):'')+'</div>',
       held?'<div class="card" id="ln_held">'+uiStack('<b class="sm">'+esc(t('links.heldT',{n:held}))+'</b>',linkP(t('links.heldBody'),'sm muted'),uiBtn(t('links.heldLook'),"linkHeld('"+x.id+"')"))+'</div>':'',
       uiBtn(t('links.disconnect'),"linkOffAsk('"+x.id+"')",'ghost'));
-  }else body=uiStack(linkP(t(x.lost?'links.lost':'links.intro',{name:x.name})),x.lost?'':linkP(p==='polar'?t('links.noBefore',{name:x.name}):t('links.before',{name:x.name}),'sm muted')   /* docs/links.md */,linkP(t('links.privacy'),'tiny dim'),
+  }else body=uiStack(linkP(x.lost&&LINK_DROPS[p]&&x.lostAt?t('links.lostDrop',{name:x.name,date:fmtDate(new Date(x.lostAt+LINK_LOST_KEEP).toISOString().slice(0,10),{day:'numeric',month:'long'})}):t(x.lost?'links.lost':'links.intro',{name:x.name})),x.lost?'':linkP(p==='polar'?t('links.noBefore',{name:x.name}):t('links.before',{name:x.name}),'sm muted')   /* docs/links.md */,linkP(t('links.privacy'),'tiny dim'),linkP(t('links.noAi',{name:x.name}),'tiny dim'),LINK_DROPS[p]&&!x.lost?linkP(t('links.dropNote',{name:x.name}),'tiny dim'):'',
     uiBtn(t('links.connect',{name:x.name}),"linkConnect(this,'"+x.id+"')",'primary'));
   return uiScreen({title:linkName(p),body:body});
 }
@@ -30,14 +30,14 @@ const linkName=p=>LINK_NAMES[p]||'';
 function linkAgain(){LINKSTAT=null;render()}
 async function linkConnect(btn,p){
   const x=linkOf(p);
-  if(!(x&&x.lost)&&!connRoom(linkName(p))){proOpen('integrations');return}      // one that dropped us is not one more
+  if(!(x&&(x.lost||x.free))&&!connRoom(linkName(p))){proOpen('integrations');return}      // one that dropped us is not one more
   try{const r=await uiBusy(btn,()=>api('links/'+p+'/connect',{method:'POST',body:{}}));location.href=r.url}
   catch(e){
     if(e&&e.code==='links.plan'){await Promise.all([linksFetch(),proLoad()]);proOpen('integrations');return}
     toast(/^links\./.test(e.message)?t('links.back_error',{name:linkName(p)}):e.message,{kind:'bad'})}
 }
 function linkOffAsk(p){
-  confirmSheet(t('links.discQ',{name:linkName(p)}),t('links.discBody',{name:linkName(p)}),t('links.disconnect'),async function(){
+  confirmSheet(t('links.discQ',{name:linkName(p)}),LINK_DROPS[p]?t('links.discDrop',{name:linkName(p),n:linkActs(p).filter(a=>a.via===p).length}):t('links.discBody',{name:linkName(p)}),t('links.disconnect'),async function(){
     try{await api('links/'+p+'/disconnect',{method:'POST',body:{}});LINKHOLD[p]=[];LINKBAD[p]=0;toast(t('links.discDone',{name:linkName(p)}),{kind:'ok'})}
     catch(e){toast(e.message,{kind:'bad'})}
     await linksFetch();renderBg();

@@ -40,6 +40,29 @@ const JUL={id:'j',date:'2026-07-14',best:{5:934,60:466,300:310,1200:262,3600:236
     await t('a finger on the chart reads the nearest measured length',async()=>{
       await seed([JUL,NOV]);await open();const b=await p.locator('.cv-ch').boundingBox();await p.mouse.click(b.x+b.width*.13,b.y+60);is(await text('.fm-read'),'5 s: 890 W, 24 Nov. All-time best 934 W');
     });
+    /* On paper: 95 % of 274 W is 260.3, said as 260; of 262 it is 248.9 → 249. 260 / 250 is 4 % up, past the 3 % the proposal starts from. */
+    const thr=(v,from,src)=>ev(([v,from,src])=>{ST.thr={};thrSet('power','bike',v,from,src);render()},[v,from,src]).then(()=>wait()), page=()=>ev(()=>document.querySelector('main').textContent.replace(/\u00a0/g,' '));
+    const force=()=>ev(()=>thrAt('power','bike',today()));
+    await t('threshold 250 beside a best 20 min of 274 W: where the 250 came from, and 260 offered, set only by a tap',async()=>{
+      await seed([JUL,NOV]);await thr(250,'2026-03-02','typed');await open();const s=await page();
+      must(/Typed in, 2 Mar/.test(s)&&/250 W/.test(s)&&s.includes('Set 260 W')&&/274 W/.test(s),s);is(await force(),250,'opening the screen changed it');
+      await p.click('.zn-offer .k-btn');await wait();is(await force(),260);
+      is(await ev(()=>thrAt('power','bike','2026-11-24')),250,'a past ride keeps the threshold of its day');
+      const a=await page();must(/From a workout, 10 Dec/.test(a)&&a.includes('close to your threshold')&&!a.includes('Set 260 W'),a);
+    });
+    await t('«Not now» leaves 250, and the screen says it was a choice',async()=>{
+      await seed([JUL,NOV]);await thr(250,'2026-03-02','test');await open();must(/Test, 2 Mar/.test(await page()),await page());
+      await p.click('.zn-offer .k-btn:nth-child(2)');await wait();is(await force(),250);const s=await page();
+      must(s.includes('you chose to leave it as it is')&&!s.includes('Set 260 W')&&s.includes('274 W, 24 Nov')&&s.includes('260 W'),s);
+    });
+    await t('a ride never lowers the threshold; one older than six weeks does not raise it',async()=>{
+      await seed([JUL,NOV]);await thr(290,'2026-03-02','typed');await open();let s=await page();must(s.includes('A ride does not lower it')&&!(await p.$('.zn-offer')),s);
+      await seed([JUL,Object.assign({},NOV,{date:'2026-10-20'})]);await thr(250,'2026-03-02','typed');await open();s=await page();must(s.includes('older than six weeks')&&!(await p.$('.zn-offer')),s);
+    });
+    await t('the threshold row opens its own screen, and Back returns to the curve; the year does not change what is said',async()=>{
+      await per('y');must((await page()).includes('274 W, 20 Oct'),await page());
+      await p.click('.k-row.zn-row');await wait();is(await ev(()=>NAV[NAV.length-1].screen),'thrEdit');await ev(()=>navBack());await wait();is(await ev(()=>NAV[NAV.length-1].screen),'curve');
+    });
     await t('a person without power sees no row; an e-bike ride does not make one',async()=>{
       await seed([{id:'e',date:'2026-12-01',gtype:'e_bike_fitness',best:{1200:400}},{id:'p',date:'2026-12-02'}]);must(!/Power curve/.test(await text('.k-row')),'the row is there');
       await open();must(/No power yet/.test(await text('.fm-card')),await text('.fm-card'));

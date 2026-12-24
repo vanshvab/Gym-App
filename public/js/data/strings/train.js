@@ -26,6 +26,9 @@ strings('train',{
   acbWorkout:   ['Workout','Тренування'],
   acbLess:      ['Less','Менше'],
   acbMore:      ['More','Більше'],
+  /* sets logged without a rating of effort */
+  unrated:   {en:{one:'{n} set without RIR', other:'{n} sets without RIR'},
+              uk:{one:'без RIR: {n} сет', few:'без RIR: {n} сети', many:'без RIR: {n} сетів', other:'без RIR: {n} сета'}},
   actTitle:     ['Activity','Активність'],
   actW:         ['Week','Тиждень'],
   actM:         ['Month','Місяць'],
@@ -424,6 +427,11 @@ strings('wmode',{
   chipArm:  ['kg: one arm', 'кг: одна рука'],
   chipLeg:  ['kg: one leg', 'кг: одна нога'],
   chipSide: ['kg: one side', 'кг: одна сторона'],
+  colDb:    ['1 dumbbell', '1 гантель'],
+  colKb:    ['1 kettlebell', '1 гиря'],
+  colBoth:  ['both', 'обидві'],
+  perOne:   ['one dumbbell', 'одна гантель'],
+  perOneKb: ['one kettlebell', 'одна гиря'],
   /* the cue in the Target box of a one-side movement, until its first set is ticked (viewLog) */
   weakFirst: ['Start with your weaker side, then match its reps with the stronger one', 'Почни зі слабшої сторони, а сильнішою зроби стільки ж повторів'],
 });

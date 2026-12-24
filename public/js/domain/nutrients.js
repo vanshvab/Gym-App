@@ -219,8 +219,14 @@ const cafText=s=>String(s==null?'':s).toLowerCase().replace(/[«»"“”„()\[
 function cafBaseId(e){
   if(e&&e.base)return e.base;
   if(typeof FOOD_BASE==='undefined'||!e||!e.name)return null;
-  const n=cafText(e.name), b=FOOD_BASE.find(function(x){return[x.name,x.en,x.no].some(function(s){return s&&cafText(s)===n})});
-  return b?b.base:null;
+  return cafNames().get(cafText(e.name))||null;
+}
+/* Every name of the base list, cleaned once: asked for each entry of the diary, it cleaned some thousand names each time.
+   Two foods under one name: the first in the list, as before. */
+let CAF_NAMES=null;
+function cafNames(){
+  if(!CAF_NAMES){CAF_NAMES=new Map();FOOD_BASE.forEach(function(x){[x.name,x.en,x.no].forEach(function(s){const n=s&&cafText(s);if(n&&!CAF_NAMES.has(n))CAF_NAMES.set(n,x.base)})})}
+  return CAF_NAMES;
 }
 /* The typical row for an entry, or null. */
 function cafTypical(e){
@@ -431,7 +437,7 @@ function cafSuppDoses(d){
 function suppIntakeDay(d){
   const out={kcal:0,p:0,c:0,f:0,items:[]};
   if(typeof suppMine!=='function'||!ST.food||!Array.isArray(ST.food.log))return out;
-  const eaten=ST.food.log.filter(function(x){return x.date===d});
+  const eaten=dayFood(d);
   if(!eaten.length)return out;
   const names=eaten.map(function(x){return String(x.name||'').trim().toLowerCase()}).filter(Boolean);
   suppMine().forEach(function(x){

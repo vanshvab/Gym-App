@@ -127,10 +127,21 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.g
   await t('the phone sends the mannequin with a workout, and once more for the newest ones when it changes', async () => {
     const r = await pg.evaluate(async () => { const keep = [ST.profile.sex, CL().synced, CL().figSent, api, CL().token, CL().user], sent = [];
       api = async (p, o) => { sent.push(o.body.workouts.map(w => w.payload.fig)); return {}; }; CL().token = 't'; CL().user = { handle: 'x' };
-      CL().synced = {}; ST.sessions.forEach(s => { CL().synced[s.id] = 1; }); CL().figSent = 'm'; ST.profile.sex = 'f';
+      CL().synced = {}; ST.sessions.forEach(s => { CL().synced[s.id] = 1; }); CL().figSent = 'm'; CL().bells = 1; ST.profile.sex = 'f';   // bells: the tonnage of dumbbell pairs has gone again already (the next test)
       try { await cloudPush(); await cloudPush(); ST.profile.sex = ''; await cloudPush(); return [sent, ST.sessions.length >= 5]; }
       finally { [ST.profile.sex, CL().synced, CL().figSent, api, CL().token, CL().user] = keep; } });
     is(r, [[['f', 'f', 'f', 'f', 'f']], true]);
+  });
+  await t('a workout with a pair of dumbbells goes once more with its tonnage counted for both; the others do not, and only once', async () => {
+    const r = await pg.evaluate(async () => { const keep = [ST.sessions, CL().synced, CL().figSent, CL().bells, api, CL().token, CL().user], sent = [];
+      api = async (p, o) => { sent.push(o.body.workouts.map(w => w.id)); return {}; }; CL().token = 't'; CL().user = { handle: 'x' };
+      const ses = (id, date, exId) => Object.assign({}, keep[0][0], { id, date, entries: [{ exId, sets: [{ w: 20, reps: 10, done: true, warm: false }] }] });
+      /* two with a pair (a dumbbell fly, a dumbbell bench press), one with a barbell, one with a single dumbbell held in both hands */
+      ST.sessions = [ses('old', '2026-12-01', 's_dumbbell_fly'), ses('bar', '2026-12-02', 's_bench_press'), ses('one', '2026-12-03', 's_goblet_squat'), ses('new', '2026-12-04', 's_dumbbell_bench_press')];
+      CL().synced = {}; ST.sessions.forEach(s => { CL().synced[s.id] = 1; }); CL().figSent = SEX(); CL().bells = 0;
+      try { await cloudPush(); await cloudPush(); return sent; }
+      finally { [ST.sessions, CL().synced, CL().figSent, CL().bells, api, CL().token, CL().user] = keep; } });
+    is(r, [['new', 'old']]);
   });
   await t('an unnamed workout says Training once, with no date in another language; a real name with a dot stays', async () => {
     is(await pg.evaluate(() => ['Тренування · 21 груд.', 'Workout · 21 Dec', '', 'Workout · Legs', 'D1 · Upper · W3'].map(x => frTitle({ title: x }))),

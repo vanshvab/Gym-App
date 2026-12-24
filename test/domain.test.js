@@ -735,9 +735,9 @@ t('every kind of change is seen, and the words match what moved',()=>{
   const ch=B.routineChanges(d);
   is(ch.map(c=>c.t).sort(),['note','rest','sets']);
   is(ch.find(c=>c.t==='sets'),{t:'sets',exId:id('Bench Press'),src:0,from:3,to:4});
-  is(B.changeText(ch.find(c=>c.t==='sets')),'Bench Press — сетів: 3 → 4');
-  is(B.changeText(ch.find(c=>c.t==='rest')),'Lat Pulldown — відпочинок: 2:30 → 5:00');
-  is(B.changeText(ch.find(c=>c.t==='note')),'Cable Curl — нотатку змінено');
+  is(B.changeText(ch.find(c=>c.t==='sets')),'Жим штанги лежачи — сетів: 3 → 4');
+  is(B.changeText(ch.find(c=>c.t==='rest')),'Тяга верхнього блока до грудей — відпочинок: 2:30 → 5:00');
+  is(B.changeText(ch.find(c=>c.t==='note')),'Згинання рук на блоці — нотатку змінено');
 });
 t('warm-up sets are not a change to the program',()=>{
   const {B,d}=liveDraft();
@@ -752,9 +752,9 @@ t('an exercise added, removed, swapped or moved is named',()=>{
   d.entries[0].exId=id('Dumbbell Bench Press');                                 // swapped
   const ch=B.routineChanges(d);
   is(ch.filter(c=>c.t==='add').length,1);is(ch.filter(c=>c.t==='remove').length,1);
-  is(B.changeText(ch.find(c=>c.t==='add')),'Додано вправу: Cable Fly — сетів: 1');
-  is(B.changeText(ch.find(c=>c.t==='remove')),'Прибрано вправу: Lat Pulldown');
-  is(B.changeText(ch.find(c=>c.t==='swap')),'Замінено вправу: Bench Press → Dumbbell Bench Press');
+  is(B.changeText(ch.find(c=>c.t==='add')),'Додано вправу: Зведення рук на блоках — сетів: 1');
+  is(B.changeText(ch.find(c=>c.t==='remove')),'Прибрано вправу: Тяга верхнього блока до грудей');
+  is(B.changeText(ch.find(c=>c.t==='swap')),'Замінено вправу: Жим штанги лежачи → Жим гантелей лежачи');
 });
 t('reordering the day is a change on its own',()=>{
   const {B,d}=liveDraft();

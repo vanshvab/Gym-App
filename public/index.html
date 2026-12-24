@@ -3120,6 +3120,8 @@ button.prev:active{background:var(--ctl)}
 .my-r>.my-add{width:100%}
 .sethead{font-size:var(--fs-xs);color:var(--fg-3);padding:0 4px 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .sethead>span:nth-child(n+3){text-align:center}
+/* whose weight it is, under the kg of a pair of dumbbells (screen-train.js wKgHead) */
+.wkg{display:block;font-size:var(--fs-xs);font-weight:500;text-transform:none;letter-spacing:0;line-height:1.2;white-space:nowrap;color:var(--fg-2)}
 .sethead>span:last-child{display:flex;justify-content:flex-end;padding-right:9px}
 /* 4px, not 8: at 16px type — which every field must state so that Safari
    does not zoom the page on focus — eight each side left 32px of content in a
@@ -5430,7 +5432,7 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .st-quiet{display:block;margin:0 auto;min-height:44px;padding:0 var(--sp-4);background:none;border:0;font:inherit;font-size:var(--fs-sm);color:var(--fg-2)}
 .er-lead{margin:0;color:var(--fg-2)}
 .er-stay{display:grid;justify-items:center;text-align:center;gap:var(--sp-2)}
-.er-stay img{height:190px;width:auto}
+.er-stay img{height:150px;width:auto}
 .er-stay h2{margin:var(--sp-2) 0 0;font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.035em}
 .er-stay p{margin:0;color:var(--fg-2)}
 .er-nums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 0}
@@ -5438,11 +5440,9 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .er-nums>div+div{border-left:1px solid var(--line)}
 .er-nums b{font-size:28px;line-height:1.1;letter-spacing:-.03em}
 .er-nums span{font-size:var(--fs-xs,12px);color:var(--fg-2)}
-.er-ways{display:grid;gap:var(--sp-2)}
-.er-type{display:grid;gap:var(--sp-2)}
-.er-type p{margin:0}
-.er-say{color:var(--fg-2)}
-.er-phrase{font-size:var(--fs-lg);font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.er-ways{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.er-ways.one{grid-template-columns:1fr}
+.er-ways .k-btn{width:100%;padding:0 var(--sp-2)}
 .k-row.st-step{gap:var(--sp-3)}
 .k-row.st-step .istep,.k-row.st-step .istep button{height:var(--tap)}
 .k-row.st-me{min-height:80px;gap:var(--sp-4)}
@@ -6719,6 +6719,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 .se-row .iconbtn,.se-exh .iconbtn{width:var(--tap);height:var(--tap);background:none}
 .se-m{text-align:center;font-weight:700;color:var(--fg-2)}
 .se-hd{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-align:center}
+.se-hd>span:has(.wkg){flex-direction:column}
 .se-hd>span{display:inline-flex;align-items:center;justify-content:center}
 /* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
    (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
