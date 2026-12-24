@@ -708,7 +708,7 @@ function gymSheet(){
           Object.keys(INJURY_HOW).filter(k=>k!=='out'&&(k!=='move'||(x.off||[]).length)).map(function(k){
             return'<button class="pill '+((x.how||'tweak')===k?'acc':'')+'" onclick="injHow('+i+',\''+k+'\')">'+INJURY_HOW[k].n+'</button>';
           }).join('')+'</div>'+
-        '<p class="tiny dim" style="margin:6px 0 0">'+esc((INJURY_HOW[x.how||'tweak']||{}).d||'')+'</p>'+
+        '<p class="tiny dim" style="margin:6px 0 0">'+esc(INJURY_HOW[x.how||'tweak']?INJURY_HOW[x.how||'tweak'].d(x.area):'')+'</p>'+
         /* What a clinic said, kept as words and never read by the app. */
         '<label class="field" style="margin-top:8px"><span>Слова лікаря</span>'+
         '<input type="text" value="'+esc(x.dx||'')+'" placeholder="діагноз, обмеження, словами лікаря" '+
@@ -739,7 +739,7 @@ function gymSheet(){
 
   /* Said once, plainly, where the decision is made. The app routes around
      things; it does not know what is wrong and must not pretend to. */
-  h+='<p class="tiny muted" style="margin:12px 0 0">Застосунок не ставить діагнозів і не лікує. Він обходить ті рухи, які навантажують позначену ділянку, і показує поруч ті, що зачіпають її побічно. Якщо біль гострий, віддає кудись або не минає — це до лікаря, а не до застосунку.</p>';
+  h+='<p class="tiny muted" style="margin:12px 0 0">'+esc(t('avoid.about'))+'</p>';
   h+='<button class="btn block primary" style="margin-top:16px" onclick="closeSheet();render()">Готово</button>';
   sheet(h);
 }
