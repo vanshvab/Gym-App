@@ -106,8 +106,8 @@ function roundShapes(root){
       });
       await test('no circle where the cycle stands elsewhere — the Health tile, the More tile: '+st+', '+pal+', '+th,async()=>{
         const out={};
-        /* the tile carries a picture of a drop since 23 Dec (Ivan: «іконки треба переробити»), Today's tile its own drop */
-        for(const [nm,go,sel,pic] of [['Health tile',"TAB='health';NAV=[]",'#view .ht-tile[data-k="cycle"]',' .ht-ic svg'],
+        /* the tile carries a picture of a drop since 23 Dec (Ivan: «іконки треба переробити»), Today's tile the same one since 24 Dec */
+        for(const [nm,go,sel,pic] of [['Health tile',"TAB='health';NAV=[]",'#view .ht-tile[data-k="cycle"]',' .ht-ic img'],
                                   ['More tile',"TAB='me';NAV=[]",'#view .metile[onclick="go(\'cycle\')"]',' .metic img']]){
           await pr.screen(go,sel);
           await pr.page.evaluate(p=>{const h=document.documentElement;if(p==='n1')h.removeAttribute('data-pal');else h.setAttribute('data-pal',p)},pal);
