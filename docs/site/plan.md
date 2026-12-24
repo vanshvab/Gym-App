@@ -17,7 +17,7 @@ every one of these is true:
 
 1. the host is `overhuman.app` (not a preview, a test or the phone shell);
 2. the address has no `?…` and no `#…`;
-3. there is no app state on the device (`overhuman.v1`, `meso.v1`);
+3. there is no app state on the device (`overhuman.v1`, `meso.v1`) and no mark `overhuman.app` (next section);
 4. the app is not started from the home screen;
 5. it is not the iPhone or Android shell;
 6. there is a connection.
@@ -37,6 +37,72 @@ Costs: a new person loads the start of one extra page. Someone whose browser era
 taps "Sign in". Taking the script out returns everything to how it was.
 The alternative is to leave "/" alone and only link to `/about`: no risk, but a new person meets a sign-in form.
 
+## From the site into the app (Ivan, 24 Dec, 13:26)
+
+The main button leads straight into the app and is always at hand: in the header, and on a phone also in a bar at the
+bottom once the first button has scrolled away. The page keeps room for the bar, so it covers no text.
+
+| Who | Button | Leads to |
+|---|---|---|
+| no account and no records on this device | Start for free | `/?app`, the sign-in |
+| signed in, or with records on this device | Open the app | `/?app` |
+| the same, on a feature's page | Open the app | `/?app&open=<section>` |
+
+- The label is read on the device from `overhuman.v1` (a session, or at least one record). A state alone is not enough: the
+  sign-in screen writes one too. An iPhone keeps the storage of a Home Screen app apart from Safari's, so there Safari may
+  still say "Start for free"; the button works all the same.
+- Sections: `open=food` exists. Gym, endurance, recovery and connections need new targets in `openTarget`
+  (`ui/pulse-ui.js`): `open=train` cannot be used, it is the reminder's address and plays the gym sound.
+- **No way back to the site by itself.** The parameter alone does not hold: the app wipes `?…` from the address after the
+  start, and a reload of the bare "/" would send the person to the site again. So the script on "/" leaves a permanent
+  mark on the device, `overhuman.app`, the first time "/" is opened with any `?…` or `#…`. With the mark it never redirects.
+- Tried on a prototype, the real app served as overhuman.app with nothing leaving the computer: a new person, the button,
+  a reload, a bare "/" after the button, an invitation, a failed sign-in, a feature link, data on the device, the Home
+  Screen, forbidden storage. No loop. Without the mark the invitation case does return to the site, so the test can fail.
+  It becomes `test/site-gate.test.js`.
+
+## Getting the app onto the phone
+
+One file, `docs/site/stores.json`, `{ "apple": "", "google": "" }`: an empty value is "not out yet". Each store is switched
+on by itself, by its number or package name.
+
+| Out | iPhone | Android | Computer |
+|---|---|---|---|
+| none | Home Screen steps | Install button | both, "App Store and Google Play: in preparation" |
+| Apple only | App Store badge, Apple's banner | Install button | Apple's badge and QR, Install button |
+| Google only | Home Screen steps | Google Play badge, Chrome's own offer | Google's badge and QR, Home Screen steps |
+| both | App Store badge, Apple's banner | Google Play badge, Chrome's own offer | both badges, one QR |
+
+- No waiting list, no collecting of addresses.
+- Reasons named now: an icon, the full screen, a start without a connection, a notice when the rest is over.
+- iPhone: Share, Add to Home Screen, Add. In Safari's newer layout Share is inside the page menu. Ukrainian names are
+  Apple's own: «Поширити», «На Початковий екран». After that the person signs in once more, because the storage is separate.
+- Install button: shown only when the browser sends `beforeinstallprompt`. Checked in Chrome: the app can be installed today.
+  The site's pages link a manifest that starts the app, never the site. To be checked on a real iPhone in stage C.
+- `id: "/index.html"` goes into the manifest before `start_url` is ever changed, or browsers take it for a new app.
+- The QR and both badges on a computer lead to `/get`, which opens the store of the phone that scanned it. Drawn by the
+  generator the app already has.
+- Apple's banner: the `apple-itunes-app` tag on the site's pages, not in the app. Android: `related_applications` with
+  `prefer_related_applications` in the site's manifest only; the app's own stays installable from the browser.
+- Badges: the official files, unchanged, Apple's first and black, both 56 px high, a quarter of the height clear around them,
+  credit line below. Apple allows its badge only for an app that is available, which is what the switch does. Apple's Ukrainian file is
+  the English one; Google's Ukrainian file is still to be found.
+- **Reasons after the launch are taken from what the released build does.** By `docs/native.md` of PR #515 the store apps do not
+  yet have notifications, Google or Apple sign-in, connections or file export, all of which the web app has. Until they do, the
+  site should not lead people from the web app to a store. Apple Health and Health Connect are not promised.
+
+## A card in the web app: a proposal only
+
+There is no install card today. Near it: the steps behind "Notifications" (`pushHomeSheet`), a card about messages in Friends
+(`pushNudge`), and one line at the first rest (`restPushHint`).
+
+- One calm card on Sport, above "Weeks", after the third finished workout. Android: Install. iPhone: Show how, which opens the
+  existing steps.
+- Never during a workout, never in an installed app or a store app, never on a computer, never beside another hint.
+- Closed once, closed for good: a value in the settings, so it travels to the other devices. Installing closes it too.
+- When a store is switched on, the same card names that store, one time.
+- The existing steps say «Поділитися»; the iPhone says «Поширити». They should be corrected together with the card.
+
 ## Pages
 
 English at the root, Ukrainian under `/uk/`, each pair linked with `hreflang` and a language switch.
@@ -55,7 +121,7 @@ from `single-page-application` to `404-page` in both `[assets]` blocks. The app 
 - No outside scripts, fonts or counters. Fonts are the app's own. Script only for section search and the menu; without
   it every page still reads.
 - Screens are shot from the real app with sample data, WebP, two sizes, width and height set, light and dark.
-- The slot for App Store and Google Play buttons is in the template and is empty until there is a link to put in it.
+- App Store and Google Play: the switch above; nothing of them is on a page while it is empty.
 
 ## Tests
 
@@ -63,13 +129,13 @@ from `single-page-application` to `404-page` in both `[assets]` blocks. The app 
 - Service worker: install, offline start and update with the new `index.html`.
 - Pages: committed HTML equals the generated one; every link, anchor and `hreflang` pair resolves; the legal text is
   byte for byte the same as before; no outside address is loaded; contrast, names, 44 px, no sideways scroll at 390 and
-  1440 in both themes; the store slot is empty.
+  1440 in both themes; the four rows of the store table, each phone shown only its own store.
 - `delete-account` against `worker/account.js`: a table the code erases or keeps that the page does not cover is red.
 - After the release: status codes and headers on overhuman.app.
 
 ## Touches other zones
 
-`public/index.html` (shared: the script and the tags for shared links), `wrangler.toml` (tech), the skip list of the
+`public/index.html` (shared: the script and the tags for shared links), `public/manifest.webmanifest`, `ui/pulse-ui.js` (section targets, the card), `wrangler.toml` (tech), the skip list of the
 phone shell's build (PR #515), the tests that read `about.html`.
 
 ## After the launch

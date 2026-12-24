@@ -8,6 +8,7 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 |---|---|---|
 | signin | Sign in | Увійти |
 | start | Start for free | Почати безкоштовно |
+| open | Open the app | Відкрити застосунок |
 | features | Features | Можливості |
 | gym | Gym | Зал |
 | endurance | Bike, run and swim | Вело, біг і плавання |
@@ -299,6 +300,37 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | s6l | Up to 7 days | До 7 днів |
 | partT | Delete only some of the data | Видалити лише частину даних |
 | part | Turn off the copy in Settings → Private, and it is deleted from the server while the account stays. The cycle has its own switch there. | Вимкни копію в «Налаштування → Приватне», і вона видалиться із сервера, а акаунт лишиться. Для циклу там є окремий перемикач. |
+
+## On the phone (hA, hB, hC: one heading per direction)
+
+| Key | English | Українською |
+|---|---|---|
+| hA | All of it in your pocket | Усе це в кишені |
+| hB | Next to your other apps | Поруч з іншими застосунками |
+| hC | No more hunting for the tab | Щоб не шукати вкладку |
+| w1 | An icon among your apps | Іконка серед твоїх застосунків |
+| w2 | Full screen, no address bar | На весь екран, без рядка адреси |
+| w3 | Starts without a connection | Запускається без мережі |
+| w4 | A notification when your rest is over | Сповіщення про кінець відпочинку |
+| ipT | On iPhone | На iPhone |
+| ip1 | Tap Share in Safari | Торкни «Поширити» в Safari |
+| ip2 | Choose Add to Home Screen | Обери «На Початковий екран» |
+| ip3 | Tap Add and sign in | Торкни «Додати» і ввійди |
+| ipN | In the newer Safari, Share is inside the page menu. | У новому Safari «Поширити» сховано в меню сторінки. |
+| anT | On Android | На Android |
+| anPcT | On Android and computers | На Android і комп’ютері |
+| an | Install | Встановити |
+| anN | Works in Chrome and Edge. In another browser, look for Install in its menu. | Працює в Chrome та Edge. В іншому браузері шукай «Установити» в його меню. |
+| soon | App Store and Google Play: in preparation. | App Store і Google Play: готуємо. |
+| s1 | The icon appears by itself | Іконка з’являється сама |
+| s2 | Works without a connection | Працює без мережі |
+| s3 | The same account, the same records | Той самий акаунт, ті самі записи |
+| qr | Point your phone’s camera here: the store for your phone opens. | Наведи камеру телефона: відкриється магазин для твого телефона. |
+| web | Or just use it in the browser. | Або користуйся просто в браузері. |
+| marks | Apple and the Apple logo are trademarks of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC. | Apple і логотип Apple є торговельними марками Apple Inc. Google Play і логотип Google Play є торговельними марками Google LLC. |
+| cardT | OVERHUMAN on your Home Screen | OVERHUMAN на початковому екрані |
+| cardS | An icon, the full screen, a notification when your rest is over | Іконка, весь екран, сповіщення про кінець відпочинку |
+| cardI | Show how | Показати, як |
 
 ## Privacy and terms: navigation only
 
