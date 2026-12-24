@@ -189,8 +189,8 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 - The routes of the whole of Norway were built once as a trial: 9,182 of them (8,476 hikes, 677 rides, 29 runs), before pieces of
   one path were joined. As map tiles, Oslo and Jotunheimen are built.
 - MapLibre is 1.5 MB (415 KB compressed), fetched on the first opened map and then kept by the service worker.
-- A square of 1° by 0.5° is the smallest place the server is ever asked about. The position is asked on the tap, stays in
-  memory and is never written down.
+- A square of 1° by 0.5° is the smallest place the server is ever asked about. "Near me" looks round the town of the
+  profile, or opens the search by place: the phone's position is asked for by "Start" only (Ivan, 24 Dec 2026).
 - Climb: heights every 25 m along the line, counted from 10 m up. Length and climb against published figures:
 
 | Route | Ours | Published |
@@ -226,7 +226,7 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
    need `rclone` with an R2 key; wrangler refuses them. A changed `.pmtiles` gets a new name, because phones keep the old
    one for a month; `index.json` names the current one and goes up last.
 3. Open `/api/map/index.json`.
-4. After Ivan's yes: `ROUTES_ON=true` in `ui/screen-routes.js`, and the privacy text (position on a tap, kept routes) first.
+4. After Ivan's yes: `ROUTES_ON=true` in `ui/screen-routes.js`, and the privacy text (position from Start to Finish, kept routes) first.
 
 ### Ivan's corrections of 23 December
 

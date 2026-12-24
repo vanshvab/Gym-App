@@ -100,11 +100,11 @@ function viewRoutes(){
   if(RT_SEL&&!show.some(x=>x.o.id===RT_SEL))RT_SEL=null;
   /* the map shows what the list shows; a place is looked at from its nearest ten */
   const lines=show.map(x=>({id:x.o.id,pts:RT_ONE[x.o.id]||(RT_ONE[x.o.id]=routeUnpack(x.o,'',true))})), look=RT_AT?show.map((x,i)=>[x.d,lines[i]]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]):lines.slice(0,12);
-  mapWant({key:'near/'+k+'/'+(RT_AT?RT_AT.lat+','+RT_AT.lon:'')+'/'+[f.km,f.up].join('/')+'/'+look.length,sport:rtSport(k),routes:lines,me:!!(RT_AT&&RT_AT.me),
+  mapWant({key:'near/'+k+'/'+(RT_AT?RT_AT.lat+','+RT_AT.lon:'')+'/'+[f.km,f.up].join('/')+'/'+look.length,sport:rtSport(k),routes:lines,
     box:look.length?rtView(mapBoxOf([].concat(...look.map(r=>r.pts)).concat(RT_AT?[RT_AT]:[]))):null,at:RT_AT?{lat:RT_AT.lat,lon:RT_AT.lon,z:11}:{lat:61.5,lon:10,z:6},
     on:RT_SEL,quiet:!!RT_SEL,tap:rtTap});
   const over='<button type="button" class="ohm-btn ohm-tr" aria-label="'+uiAttr(t('trails.near'))+'" onclick="rtNear(this)">'+icon('locate',20)+'</button>';
-  const head=RT_AT?(RT_AT.me?t('trails.roundMe'):t('trails.round',{place:RT_AT.n})):t('trails.best');
+  const head=RT_AT?t('trails.round',{place:RT_AT.n}):t('trails.best');
   let body='';
   if(RT_ERR)body='<p class="muted">'+esc(t(RT_ERR==='none'?'trails.notYet':'trails.noNet'))+'</p>'+uiBtn(t('trails.again'),'rtAgain()','');
   else if(!RT_ROWS)body=uiWait(t('trails.wait'));
@@ -133,11 +133,12 @@ function rtFilters(){
 function rtFilt(key,v){RT_N=RT_PAGE;viewSet('routes.'+key,v);render();rtFilters()}
 /* The one place the position is asked for the list: on the tap, once, kept in memory only. What is asked of the server
    is the squares of 1° by 0.5° around it. */
+/* Round the person's own town, set in the profile; without one, the search by place. The phone's position is not asked for
+   here: Ivan, 24 Dec 2026, GPS only from "Start" to "Finish". */
 async function rtNear(btn){
-  if(typeof navigator==='undefined'||!navigator.geolocation){toast(t('trails.noGps'),{kind:'warn'});return}
-  let p=null;
-  try{p=await uiBusy(btn,()=>locPosition())}catch(e){toast(t('trails.noGps'),{kind:'warn'});return}
-  rtSet({lat:p.lat,lon:p.lon,me:true});
+  if(locPlace())await uiBusy(btn,()=>locLoad());
+  if(!rtTop('routes'))return;
+  const c=rtTownOwn(); if(c)rtSet({lat:c[2],lon:c[3],n:locRowName(c)});else openSearch('trail');
 }
 function rtSet(at){RT_SEL=null;RT_AT=at;RT_ROWS=null;RT_ERR=false;RT_N=RT_PAGE;viewRoutes.asked=false;render()}
 
@@ -147,9 +148,10 @@ function rtShape(o){
   return'<span class="k-ic rt-shape'+(o.k==='hike'?' hike':'')+'"'+sportAttr(rtSport(o.k))+' aria-hidden="true">'+s+'</span>';
 }
 /* Where the places are looked at from: the place on the map, else the city the person has set. Read on the phone, sent nowhere. */
+function rtTownOwn(){const l=locPlace();return l&&l.city&&(LOC_CITIES||[]).find(x=>x[4]===l.country&&(x[1]===l.city||x[5]===l.city))||null}
 function rtFrom(){
   if(RT_AT)return RT_AT;
-  const l=locPlace(), c=l&&l.city&&(LOC_CITIES||[]).find(x=>x[4]===l.country&&(x[1]===l.city||x[5]===l.city));
+  const c=rtTownOwn();
   return c?{lat:c[2],lon:c[3]}:null;
 }
 /* the shared search: routes by name, and places to look around */
@@ -420,5 +422,4 @@ function routesAfterRender(now){
   document.documentElement.classList.toggle('rt-on',now==='trailGo'||now==='exploredMap');
   mapAfterRender();
   if(now==='trailGo'&&RT_GO&&RT_GO.at)rtMark(!RT_GO.free&&!RT_GO.gone&&!!RT_GO.st&&!RT_GO.st.weak&&RT_GO.st.off<=2000);
-  if(now==='routes'&&RT_AT&&RT_AT.me)mapMe(RT_AT);
 }

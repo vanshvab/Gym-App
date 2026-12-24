@@ -28,7 +28,7 @@ const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NA
 /* Routes (ui/screen-routes.js), off in Sport until Ivan has seen it: a real route of the map file (test/fixtures/maps), put in
    as if just fetched. There is no map server here, so the map says it is offline and draws the line alone. */
 const TR_ROW=Object.assign({by:'© OpenStreetMap contributors',c:'8_122'},JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures/maps/routes/osm/8_122.json'),'utf8')).rows[0]);
-const TR_SEED="(()=>{const r="+JSON.stringify(TR_ROW)+";RT_SEQ++;RT_ERR=false;RT_ROWS=[r];RT_AT={lat:61.494,lon:8.811,me:true};RT_CUR={id:r.id,row:r,r:routeUnpack(r,r.by),saved:null,ph:[]}})();TAB='sport';";
+const TR_SEED="(()=>{const r="+JSON.stringify(TR_ROW)+";RT_SEQ++;RT_ERR=false;RT_ROWS=[r];RT_AT={lat:61.494,lon:8.811,n:'Gjendesheim'};RT_CUR={id:r.id,row:r,r:routeUnpack(r,r.by),saved:null,ph:[]}})();TAB='sport';";
 const TR_SCREENS=[['routes',"NAV=[{screen:'routes',params:{}}]"],['route one',"NAV=[{screen:'trail',params:{id:'osm:1417687',c:'8_122'}}]"],
   ['route follow',"RT_GO={at:null,st:null};NAV=[{screen:'trailGo',params:{id:'osm:1417687',c:'8_122'}}]"],['route safety',"NAV=[{screen:'trailSafe',params:{id:'osm:1417687',c:'8_122'}}]"],['routes mine',"NAV=[{screen:'trailsMine',params:{}}]"],['map credits',"NAV=[{screen:'mapBy',params:{}}]"]]
   .map(x=>[x[0],TR_SEED+x[1]]);

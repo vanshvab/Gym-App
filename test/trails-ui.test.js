@@ -32,10 +32,12 @@ const ID='osm:1417687', NAME='Gjendesheim\u00a0– Besseggen\u00a0– Memurubu';
     empty=false; await p.click('.ex .k-btn'); await p.waitForSelector('.ex-h'); await ev(()=>{NAV=[];go('routes');rtAgain()}); await see('.rt-row');
     await ev(()=>{if(MAPV){MAPV.map.remove();MAPV=null}NAV=[];RT_ROWS=null});
   });
-  await t('the position is asked for on the tap, not on opening; the list then says how the route is',async()=>{
+  await t('the phone is never asked where it is, not on opening and not on the tap (Ivan: GPS only from Start to Finish): the tap looks round the town of the profile, or opens the search',async()=>{
     await ev(()=>{window.__asked=0;const g=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);navigator.geolocation.getCurrentPosition=(...a)=>{window.__asked++;return g(...a)};TAB='sport';NAV=[];go('routes')});
     await see('.rt-row'); is(await ev(()=>window.__asked),0,'asked on opening');
-    await p.click('.ohm-tr'); await p.waitForFunction(()=>RT_AT&&RT_AT.me&&RT_ROWS); await see('.rt-row');
+    await p.click('.ohm-tr'); await see('#sq'); is(await ev(()=>RT_AT),null); await ev(()=>navBack()); await see('.rt-row');
+    await ev(()=>{ST.profile.loc={country:'NO',city:'Vågåmo',source:'list',confirmed:1,at:1}}); await p.click('.ohm-tr'); await p.waitForFunction(()=>RT_AT&&RT_ROWS,null,{timeout:15000}); is(await ev(()=>[RT_AT.n,Math.abs(RT_AT.lat-61.88)<.01,window.__asked]),['Vågåmo',true,0]);
+    await ev(()=>{delete ST.profile.loc;rtSet({lat:61.49412,lon:8.81057,n:'Gjendesheim'})}); await p.waitForFunction(()=>RT_ROWS); await see('.rt-row');
     const row=(await txt('.rt-row'))[0]; ok(row.includes(NAME),row); ok(/14\.1 km/.test(row)&&/1,041 m climb/.test(row)&&/7 h 20 min/.test(row),row);
   });
   await t('the exact place is in nothing that was sent, and nothing of it is written down',async()=>{
