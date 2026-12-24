@@ -35,6 +35,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
+import { appleReady, appleNonce, appleSignIn, appleEvents, appleSweep } from './apple.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
 import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proItemsRoute } from './billing.js';
@@ -273,6 +274,7 @@ const RATE = {
   links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
   billing:  { max: 60, win: 15 * 60 * 1000 },             // Pro: checkout, portal, cancel, withdraw (worker/billing.js)
+  apple:    { max: 3000, win: 60 * 1000 },                // Apple's notices about accounts, all from its few addresses; signed
   stripe:   { max: 6000, win: 60 * 1000 },                // Stripe's notifications, all from its few addresses; signed
   claude:   { max: 3000, win: 60 * 1000 },
   admin:    { max: 120, win: 60 * 1000 },                // the owner's admin panel, counted after the owner gate (worker/admin.js)
@@ -1482,6 +1484,16 @@ const ROUTES = checkRoutes([
     return json({ token: await createSession(env, r.user.id), user: pub(r.user) });
   } },
 
+  /* Which ways in this server has besides the code: the App Store app shows Google only beside Apple's own. */
+  { method: 'GET', path: 'auth/options', auth: 'public', handler: async ({ env }) => json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), apple: appleReady(env) }) },
+  /* --- Sign in with Apple (worker/apple.js) --- */
+  { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env }) => appleNonce(env) },
+  { method: 'POST', path: 'auth/apple', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
+    const r = await appleSignIn(env, body, OA_DEPS);
+    return r.res || json({ token: await createSession(env, r.user.id), user: pub(r.user) });
+  } },
+  { method: 'POST', path: 'auth/apple/events', auth: 'public', rate: 'apple', handler: async ({ env, body }) => appleEvents(env, body) },
+
   { method: 'POST', path: 'auth/verify', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
     const email = normEmail(body.email);
     if (!validEmail(email)) return bad('Вкажи адресу пошти');
@@ -2325,6 +2337,7 @@ export default {
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),
       oauthSweep(env).catch(() => {}),
+      appleSweep(env).catch(e => console.log('apple', e && e.message)),
       linksSweep(env).catch(e => console.log('links', e && e.message)),
       garminCron(env, origin).catch(e => console.log('garmin', e && e.message)),
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),

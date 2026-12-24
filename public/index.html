@@ -5972,6 +5972,13 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .signin #au_code{font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .signin .k-btn{min-height:54px;border-radius:16px;font-size:17px;width:100%}
 .signin .fs-legal{margin:0;flex-wrap:wrap}
+/* Apple's own rules (ui/account.js appleBtn): black or white and nothing else, their logo file as tall as the button, the
+   system font at 43% of the height (54 px: 23 px). */
+.signin .applebtn{background:#fff;color:#000;height:54px;padding:0 8%;gap:0;font:500 23px/1 -apple-system,system-ui,sans-serif;overflow:hidden}
+.applebtn img{height:54px;width:auto;flex:none}.applebtn .on-l{display:none}
+:root[data-theme=light] .applebtn{background:#000;color:#fff}
+:root[data-theme=light] .applebtn .on-l{display:block}:root[data-theme=light] .applebtn .on-d{display:none}
+@media (prefers-color-scheme:light){:root:not([data-theme]) .applebtn{background:#000;color:#fff}:root:not([data-theme]) .applebtn .on-l{display:block}:root:not([data-theme]) .applebtn .on-d{display:none}}
 .signin .fs-legal+.fs-legal{margin-top:calc(-1*var(--sp-3))}
 .signin-data{min-height:44px;padding:0 6px;border:0;background:none;font:inherit;color:var(--fg-2);text-decoration:underline;text-underline-offset:3px}
 html.kb .signin .fs-legal{display:none}

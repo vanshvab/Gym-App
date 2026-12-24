@@ -47,6 +47,13 @@ Hevy — це скрейпінг (рішення Івана, 20 грудня). �
 ```
 npx wrangler secret put RESEND_API_KEY
 
+# --- вхід з Apple (застосунок з App Store; worker/apple.js) --------------------
+# Без усіх чотирьох кнопки немає, і Google в застосунку для iPhone теж схований.
+npx wrangler secret put APPLE_TEAM_ID        # Team ID, 10 знаків
+npx wrangler secret put APPLE_KEY_ID         # Key ID ключа Sign in with Apple
+npx wrangler secret put APPLE_PRIVATE_KEY    # увесь текст файлу .p8
+npx wrangler secret put APPLE_CLIENT_ID      # Bundle ID застосунку
+
 # --- помічник імпорту (необовʼязково) ---------------------------------------
 # Без цих ключів маршрути відповідають {off:true}, а застосунок працює на
 # розпізнавачі, що живе на телефоні. Ключі в клієнт не потрапляють ніколи.

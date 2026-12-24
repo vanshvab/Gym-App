@@ -250,7 +250,7 @@ CREATE TABLE IF NOT EXISTS user_state_rev (
 -- Signing in with a provider. Created by the Worker on first use too, so no
 -- deploy needs a manual migration; they are written down here as well.
 CREATE TABLE IF NOT EXISTS identities (
-  provider   TEXT NOT NULL,       -- 'google'
+  provider   TEXT NOT NULL,       -- 'google' | 'apple'
   subject    TEXT NOT NULL,       -- the provider's own stable id for the person
   user_id    TEXT NOT NULL,
   email      TEXT,                -- what it was at the time, to show which account is linked
@@ -258,6 +258,19 @@ CREATE TABLE IF NOT EXISTS identities (
   PRIMARY KEY (provider, subject)
 );
 CREATE INDEX IF NOT EXISTS idx_identities_user ON identities(user_id);
+
+-- Sign in with Apple (worker/apple.js): the refresh token that takes the app's
+-- access back at Apple when the account is deleted, sealed. A deleted account's
+-- row loses the person and waits, at most 30 days, for Apple's answer.
+CREATE TABLE IF NOT EXISTS apple_tokens (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT,
+  subject    TEXT,
+  refresh    TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  gone_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_apple_tokens_user ON apple_tokens(user_id);
 
 -- One row per trip to the provider: the PKCE verifier, which never leaves
 -- the server, and the state, which proves the browser coming back is the

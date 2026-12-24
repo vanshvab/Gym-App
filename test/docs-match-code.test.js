@@ -265,7 +265,7 @@ function claims(doc) {
      page (both languages) and add it here. */
   const PROVIDER = {
     'api.anthropic.com': 'Anthropic', 'api.resend.com': 'Resend',
-    'accounts.google.com': 'Google', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
+    'accounts.google.com': 'Google', 'appleid.apple.com': 'Apple', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
     /* visits and load times, added to the page by the hosting itself (Ivan, 23 Dec) */
     'static.cloudflareinsights.com': 'Cloudflare',
