@@ -54,7 +54,9 @@ Everything lives in the synced state (`ST.profile`), so it is exported, imported
 3. **"Use my location"** (Ivan Q2: «Так», now, on tap only): one `getCurrentPosition` with
    `{enableHighAccuracy:false, maximumAge:600000, timeout:10000}`. The coordinates go into the on-phone nearest-city
    lookup (haversine over the list, no further than `LOC_NEAR_KM` = 300 km) and are dropped in the same function; the
-   city name, GeoNames id and country are stored. `watchPosition` is written nowhere. Denied or unavailable: a toast
+   city name, GeoNames id and country are stored. Nothing of the profile watches the position. The one
+   `watchPosition` of the app is in `data/place-source.js`, for following a route (Ivan, 24 Dec 2026: GPS only from Start to
+   Finish, the place stays on the phone; `docs/team/specs/run-hike-routes.md`, section 10). Denied or unavailable: a toast
    says so and the person picks the city.
 4. **No account, no location** (Ivan Q6: «Так»): the row in Settings is drawn only when signed in, and the check on
    open runs only when signed in.
@@ -158,7 +160,8 @@ country are ordinary personal data, not Art. 9, but they sit beside health data 
 
 - `test/location.test.js` — zone → country on the real `zone.tab`; nearest city on the real list with haversine
   distances worked by hand; the verdict table (29 / 31 days, VPN, both agree); the writers store no coordinates; one
-  `getCurrentPosition`, no `watchPosition`; the headers allow `geolocation=(self)`.
+  `getCurrentPosition`; one `watchPosition`, started from "Start" on a route only, cleared at "Finish" and on leaving, never
+  saved or sent; the headers allow `geolocation=(self)`.
 - `test/location-sync.test.js` — two devices through the real worker: a city set on one is on the other; "Show local
   offers" off survives the other device pushing; removal travels; the guess never beats a decision; an older backup
   never brings back an older place or switch.

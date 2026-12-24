@@ -178,6 +178,7 @@ function viewFor(cur,ob){
     if(cur.screen==='trail')return viewTrail(cur.params);
     if(cur.screen==='trailsMine')return viewTrailsMine();
     if(cur.screen==='trailGo')return viewTrailGo(cur.params);
+    if(cur.screen==='trailSafe')return viewTrailSafe(cur.params);
     if(cur.screen==='explored')return viewExplored();
     if(cur.screen==='exploredMap')return viewExploredMap();
     if(cur.screen==='mapBy')return viewMapBy();

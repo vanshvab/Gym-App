@@ -25546,6 +25546,13 @@
   "block": "trailGo",
   "view": "як є"
  },
+ "route follow|button|Safety and emergency numbers": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
  "route follow|button|Show where I am": {
   "tab": "train",
   "mode": "run",
@@ -25602,6 +25609,13 @@
   "block": "trail",
   "view": "як є"
  },
+ "route one|button|Safety and emergency numbers": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
  "route one|button|Save for offline": {
   "tab": "train",
   "mode": "run",
@@ -25628,6 +25642,20 @@
   "mode": "run",
   "screen": "trail",
   "block": "trail",
+  "view": "як є"
+ },
+ "route safety|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailSafe",
+  "block": "trailSafe",
+  "view": "як є"
+ },
+ "route safety|button|I understand, start": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailSafe",
+  "block": "trailSafe",
   "view": "як є"
  },
  "routes mine|button|Back": {
@@ -25803,6 +25831,13 @@
   "mode": "run",
   "screen": "routes",
   "block": "routes order",
+  "view": "як є"
+ },
+ "sheet:route safety|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "route safety",
   "view": "як є"
  },
  "my map city|button|All": {

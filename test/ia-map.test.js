@@ -74,9 +74,9 @@ const SCREEN_OF={
   'pro-conn':'pro','pro-prog':'pro','pro-why':'pro','pro-stats':'stats','pro-row':'viewMe','pro-weekly':'weekly','pro-swap':'swap','pro-supp':'suppOwn','sheet:pro cancel':'pro','sheet:pro withdraw':'pro','sheet:pro why':'coachSheet',
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   /* routes on the real map (ui/screen-routes.js); off until Ivan's word */
-  'route one':'trail','route follow':'trailGo','routes mine':'trailsMine','map credits':'mapBy',
+  'route one':'trail','route follow':'trailGo','route safety':'trailSafe','routes mine':'trailsMine','map credits':'mapBy',
   'my map city':'explored','my map hills':'explored','my map full':'exploredMap','sheet:my map counted':'explored','sheet:my map delete':'explored',
-  'sheet:route worked out':'trail','sheet:routes filter':'routes','sheet:routes order':'routes',
+  'sheet:route worked out':'trail','sheet:route safety':'trail','sheet:routes filter':'routes','sheet:routes order':'routes',
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
   'friend followed':'friend','sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
   'sheet:friend menu':'friend','sheet:followed menu':'friend',

@@ -59,15 +59,18 @@ function mapFlat(){
   });
   return mapFlat.p.then(b=>b.slice(0));
 }
+/* The routes beside the chosen one: a whisper of their colour in the ground's own. One flat colour, not a clear one: where
+   several share a path, clear lines add up and are bright again. */
+const mapPale=(hue,land)=>{const n=parseInt(land.slice(1),16),a=(hue.match(/[\d.]+/g)||[0,0,0]).map(Number);return'rgb('+[n>>16,n>>8&255,n&255].map((g,i)=>Math.round(g+(a[i]-g)*.17)).join(',')+')'};
 function mapFull(dark){
   const at0={base:'ohm://base/{z}/{x}/{y}',dem:'ohm://dem/{z}/{x}/{y}',world:'ohm://world/{z}/{x}/{y}'}, fog=MAPWANT&&MAPWANT.fog;
   if(fog){fogSet(fog);return mapMine(fog.v,fog.open>1,at0)}
   const s=mapStyle(dark,at0,{m:t('map.m')});
-  const edge=dark?'#FFFFFF':'#1A1A1D', hue=mapHue((MAPWANT&&MAPWANT.sport)||'hike'), on=['==',['get','on'],1], wen=['==',['get','w'],1], fade=(v,q)=>['case',['==',['get','q'],1],q,v], at=s.layers.findIndex(l=>l.type==='symbol');
+  const edge=dark?'#FFFFFF':'#1A1A1D', hue=mapHue((MAPWANT&&MAPWANT.sport)||'hike'), on=['==',['get','on'],1], wen=['==',['get','w'],1], fade=(v,q)=>['case',['==',['get','q'],1],q,v], pale=mapPale(hue,MAP_INK[dark?'dark':'light'].land), at=s.layers.findIndex(l=>l.type==='symbol');
   s.sources.rt={type:'geojson',data:mapLines(),tolerance:0}; s.sources.acc={type:'geojson',data:mapAcc()};      // tolerance 0: every point of the trail, at every zoom
   const line=(id,f,c,w,o)=>({id:id,type:'line',source:'rt',filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w,'line-opacity':o||1}});
   s.layers.splice(at<0?s.layers.length:at,0,
-    line('rtE',['!',on],edge,mapW(8,4,15,8),fade(.8,0)),line('rt',['!',on],hue,mapW(8,2.6,15,5.5),fade(1,.2)),
+    line('rtE',['!',on],edge,mapW(8,4,15,8),fade(.8,0)),line('rt',['!',on],fade(hue,pale),mapW(8,2.6,15,5.5)),
     line('rtWent',['all',on,wen],hue,mapW(8,4,15,7),.42),
     line('rtOnE',['all',on,['!',wen]],edge,mapW(8,6,15,10)),line('rtOn',['all',on,['!',wen]],hue,mapW(8,4,15,7)),
     {id:'acc',type:'fill',source:'acc',paint:{'fill-color':dark?'#FFFFFF':'#1A1A1D','fill-opacity':.14}},{id:'accE',type:'line',source:'acc',paint:{'line-color':edge,'line-width':1.5,'line-opacity':.6}});
@@ -158,6 +161,14 @@ function mapMe(p,follow){
   v.me.setLngLat([p.lon,p.lat]);
   const e=v.me.getElement(), dir=p.dir!=null&&!p.old; e.classList.toggle('old',!!p.old); e.classList.toggle('dir',dir); if(dir)e.style.setProperty('--dir',Math.round(p.dir)+'deg');
   if(follow)v.map.easeTo({center:[p.lon,p.lat],zoom:Math.max(v.map.getZoom(),follow===true?14:follow),duration:600});
+}
+/* Where the person was is taken off the map, which lives on for a while after its screen: the mark, the ring of doubt, the
+   part walked, and the view that had followed them. */
+function mapForget(){
+  const v=MAPV,w=MAPWANT; if(w&&w.went)w.went=[];
+  mapMe(null); if(!v||!v.map)return;
+  v.map.stop(); if(w&&w.went)mapWent([]);
+  if(w&&(w.box||w.at)){v.key=w.key;mapLook(false)}else v.map.jumpTo({center:[10,61.5],zoom:6});
 }
 function mapSay(slot,html){const o=slot.querySelector('.ohm-say');if(o)o.remove();if(html)slot.insertAdjacentHTML('beforeend','<div class="ohm-say">'+html+'</div>')}
 /* How much of the map's height is seen: the panel of a screen may stand over its foot. */

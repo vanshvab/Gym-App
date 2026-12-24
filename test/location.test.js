@@ -215,16 +215,45 @@ t('reading writes nothing',()=>{
   is(G.saves(),n,'a read saved');
 });
 
-/* Static: the position is asked for in one place, on a tap, and never watched. */
-t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js, and no watchPosition anywhere',()=>{
-  const files=[];
-  (function walk(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);
-    if(fs.statSync(p).isDirectory()){if(f!=='vendor')walk(p)}else if(f.endsWith('.js'))files.push(p)}})(path.join(ROOT,'public','js'));
-  const watch=[], get=[];
-  for(const f of files){const s=fs.readFileSync(f,'utf8'),r=path.relative(path.join(ROOT,'public','js'),f);
-    if(/watchPosition/.test(s))watch.push(r);
-    const n=(s.match(/getCurrentPosition\(/g)||[]).length; if(n)get.push(r+':'+n)}
-  is(watch,[],'watchPosition');
+/* Static: the position is asked for once in one place, on a tap; it is watched in one place, only while a route is followed.
+   Ivan, 24 Dec 2026, GPS only from Start to Finish: «GPS ДОЗВОЛЕНО лише від «Почати» до «Завершити», місце лишається на
+   телефоні: не на сервер, не друзям, не в ШІ.» */
+const files=[];
+(function walk(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);
+  if(fs.statSync(p).isDirectory()){if(f!=='vendor')walk(p)}else if(/\.(js|html)$/.test(f))files.push(p)}})(path.join(ROOT,'public'));
+const code=f=>fs.readFileSync(f,'utf8').replace(/\/\*[^]*?\*\//g,''), rel=f=>path.relative(path.join(ROOT,'public','js'),f);
+const PLACE=code(path.join(ROOT,'public/js/data/place-source.js')), ROUTE=code(path.join(ROOT,'public/js/ui/screen-routes.js')), MAPV=code(path.join(ROOT,'public/js/ui/map-view.js'));
+/* one top-level function of a file, whole */
+const fn=(s,name)=>{const m=new RegExp('^(?:async )?function '+name+'\\(.*$','m').exec(s); if(!m)throw new Error('no function '+name); return /\}\s*(\/\/.*)?$/.test(m[0])&&(m[0].match(/\{/g)||[]).length===(m[0].match(/\}/g)||[]).length?m[0]:s.slice(m.index,s.indexOf('\n}',m.index)+2)};
+const inside=(s,call)=>{const out=[];for(const m of s.matchAll(/^(?:async )?function (\w+)\(/gm)){const b=fn(s,m[1]).replace(/^(?:async )?function \w+\(/,'');const n=b.split(call).length-1;if(n)out.push(m[1]+':'+n)}
+  is(out.reduce((n,x)=>n+ +x.split(':')[1],0),s.split(call).length-1-(s.match(new RegExp('function '+call.replace(/\W/g,'\\$&'),'g'))||[]).length,call+' also stands outside a function');return out.sort()};
+
+t('the position is watched in one file, by one call, and the way to stop it is given back with it',()=>{
+  const watch=[], clear=[];
+  for(const f of files){const s=code(f);for(let i=s.split('watchPosition').length;i>1;i--)watch.push(rel(f));for(let i=s.split('clearWatch').length;i>1;i--)clear.push(rel(f))}
+  is(watch,['data/place-source.js'],'who watches'); is(clear,['data/place-source.js'],'who stops it');
+  const on=[],off=[], src=vm.runInNewContext(PLACE+';PLACE_SRC',{navigator:{geolocation:{watchPosition:()=>{on.push(1);return 41},clearWatch:id=>{off.push(id)}}}});
+  const stop=src.watch(()=>{},()=>{}); is([on.length,off.length],[1,0]); stop(); is(off,[41],'stopping does not clear the watch');
+});
+t('it starts from "Start" only, once the safety text is agreed to, and ends at "Finish" and with the screen',()=>{
+  is(files.filter(f=>/PLACE_SRC\b/.test(code(f))).map(rel).sort(),['data/place-source.js','ui/screen-routes.js'],'who knows the source');
+  is(inside(ROUTE,'PLACE_SRC.watch('),['rtAsk:1']); is(inside(ROUTE,'rtAsk('),['rtBeat:1','rtBegin:1'],'who begins the watch, or asks again');
+  is(inside(ROUTE,'rtBegin('),['rtGo:1','rtSafeYes:1'],'who starts'); files.filter(f=>rel(f)!=='ui/screen-routes.js').forEach(f=>ok(!/\b(rtBegin|rtAsk|rtSafeYes)\b/.test(code(f)),rel(f)+' starts it'));
+  ok(/if\(rtSafeOk\(\)\)rtBegin\(id,c\);else go\('trailSafe'/.test(fn(ROUTE,'rtGo')),'Start does not ask for the safety text'); ok(/trailSafe=\{v:RT_SAFE_V,at:stampAt\(\)\};save\(\);.*rtBegin\(/.test(fn(ROUTE,'rtSafeYes')),'the answer is not kept');
+  ok(/^function rtBeat\(\)\{\s*const G=RT_GO; if\(!G\|\|!G\.at\)return;/.test(fn(ROUTE,'rtBeat')),'the beat asks with no route followed');
+  const end=fn(ROUTE,'rtEnd'); ok(/if\(G\.w\)G\.w\(\)/.test(end)&&/clearInterval\(G\.beat\)/.test(end)&&/mapForget\(\)/.test(end),'the end does not stop the watch');
+  ok(/function\(\)\{rtEnd\(\);back\(\)\}/.test(fn(ROUTE,'rtStop')),'Finish does not end it'); ok(/if\(now!=='trailGo'\)rtEnd\(\)/.test(fn(ROUTE,'routesAfterRender')),'leaving does not end it');
+  ok(/NOT_RESUMABLE=\[[^\]]*'trailGo'/.test(fs.readFileSync(path.join(ROOT,'public/js/core/resume.js'),'utf8')),'the app opens on it by itself');
+});
+t('nothing where the position goes is saved or sent',()=>{
+  const way=['rtBegin','rtEnd','rtPanel','rtPut','rtCentre','rtMoved','rtMark','rtBeat','rtAsk'].map(n=>fn(ROUTE,n)).concat(['mapWent','mapAcc','mapMe','mapForget'].map(n=>fn(MAPV,n)),PLACE).join('\n');
+  const bad=way.match(/\b(fetch|save|saveUI|api|sendBeacon|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|mapKv\w*|trackPut|postMessage|console|viewSet|ST|NAV|CL)\b/g); is(bad,null,'on the way of the position');
+  const reads=ROUTE.split('RT_GO').length-1, own=['rtStop','rtBegin','rtEnd','rtPanel','rtCentre','rtMoved','rtMark','rtBeat','rtAsk','rtAwake','viewTrailGo','routesAfterRender'].reduce((n,f)=>n+fn(ROUTE,f).split('RT_GO').length-1,0);
+  is(reads-own,1,'RT_GO is read elsewhere too (1: where it is declared)'); files.filter(f=>rel(f)!=='ui/screen-routes.js').forEach(f=>ok(!/\bRT_GO\b/.test(code(f)),rel(f)+' reads RT_GO')); is(files.filter(f=>/\bMAPME\b/.test(code(f))).map(rel),['ui/map-view.js'],'who reads the mark');
+});
+t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js',()=>{
+  const get=[];
+  for(const f of files){const n=(fs.readFileSync(f,'utf8').match(/getCurrentPosition\(/g)||[]).length; if(n)get.push(rel(f)+':'+n)}
   is(get,['ui/screen-location.js:1']);
   /* and the one call is reached only from the button's handler */
   const ui=fs.readFileSync(path.join(ROOT,'public','js','ui','screen-location.js'),'utf8');
@@ -232,7 +261,7 @@ t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js, and no
      (Ivan: «прив'язувати локацію до залів… автоматично вибирається першим оцей зал»): these three and no other */
   is((ui.match(/locPosition\(\)/g)||[]).length,1,'called once in ui/screen-location.js (locGpsWork)');
   is((ui.match(/function locPosition\(exact\)/g)||[]).length,1,'defined once');
-  const calls={};files.forEach(f=>{const s=fs.readFileSync(f,'utf8').replace(/function locPosition\(/g,'');const n=(s.match(/locPosition\(/g)||[]).length;if(n)calls[path.basename(f)]=n});
+  const calls={};files.filter(f=>f.endsWith('.js')).forEach(f=>{const s=fs.readFileSync(f,'utf8').replace(/function locPosition\(/g,'');const n=(s.match(/locPosition\(/g)||[]).length;if(n)calls[path.basename(f)]=n});
   is(calls,{'screen-gyms.js':2,'screen-location.js':1},'who asks where the phone is');
   ok(!/locGps\(|locPosition\(/.test(ui.slice(ui.indexOf('async function locOnOpen'))),'the check on app open reaches the Geolocation API');
 });

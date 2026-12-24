@@ -20,6 +20,7 @@ const ID='osm:1417687', D=1/111195;
       return r.fulfill({status:206,headers:{'content-type':'application/octet-stream','content-range':`bytes ${h[1]}-${z}/${b.length}`,etag:'"a"'},body:b.subarray(+h[1],z+1)})});
   }});
   if(!P){console.log('SKIP: playwright is not installed here');process.exit(1)}
+  const sent=[]; P.page.on('request',r=>sent.push(r.url()+' '+(r.postData()||'')));
   const p=P.page, ev=(f,a)=>p.evaluate(f,a), see=(s,ms)=>p.waitForSelector(s,{timeout:ms||8000}), txt=s=>ev(q=>[...document.querySelectorAll(q)].map(e=>e.innerText.trim()),s);
   /* a second, real-shaped route beside the first: the same line 0.01° south, longer than a day by its own figures */
   await ev(()=>{TAB='sport';NAV=[];go('routes')}); await see('.rt-sel');
@@ -61,8 +62,8 @@ const ID='osm:1417687', D=1/111195;
     ok(/screen is on/.test(r.t)&&/full battery/.test(r.t)&&r.above,JSON.stringify(r));
   });
   await t('in the store app the note about the screen is not there, before Start or on the way; the battery advice stays',async()=>{
-    const r=await ev(()=>{const at=()=>[document.querySelector('.rt-one .rt-care').innerText,rtPanel()],web=[storeApp(),...at()];window.Capacitor={getPlatform:()=>'web'};web.push(storeApp());
-      window.Capacitor={getPlatform:()=>'ios'};render();const own=[storeApp(),...at()];delete window.Capacitor;render();return{web,own}});
+    const r=await ev(()=>{const at=()=>{RT_GO={at:null,st:null};return[document.querySelector('.rt-one .rt-care').innerText,rtPanel()]},web=[storeApp(),...at()];window.Capacitor={getPlatform:()=>'web'};web.push(storeApp());
+      window.Capacitor={getPlatform:()=>'ios'};render();const own=[storeApp(),...at()];delete window.Capacitor;render();RT_GO=null;return{web,own}});
     is([r.web[0],r.web[3],r.own[0]],['','','ios'],'a shell that says it is the web is the web'); ok(/screen is on/.test(r.web[1])&&/screen is on/.test(r.web[2]),'web '+r.web);
     ok(!/screen/i.test(r.own[1])&&/battery/.test(r.own[1])&&/power bank/.test(r.own[1])&&!/screen is on|rt-care/.test(r.own[2])&&/Finish/.test(r.own[2]),'store app '+r.own);
   });
@@ -71,7 +72,23 @@ const ID='osm:1417687', D=1/111195;
       const stop=__geo.web.watch(p=>out.push(p),d=>out.push(d)); cb({coords:{latitude:61.5,longitude:8.8,accuracy:9,heading:null,speed:1.2},timestamp:123}); no({code:1});no({code:3});stop();
       delete g.watchPosition;delete g.clearWatch;return[out,off]}),[[{lat:61.5,lon:8.8,acc:9,head:null,speed:1.2,at:123},true,false],7]);
   });
-  await ev(()=>rtGo(RT_CUR.id,'8_122')); await see('#rtpanel');
+  const tap=(q,re)=>ev(([q,re])=>[...document.querySelectorAll(q)].find(b=>new RegExp(re).test(b.innerText.trim())).click(),[q,re]), top=()=>ev(()=>NAV.map(n=>n.screen).join(' '));
+  await t('the first Start shows the safety text and starts nothing; Back goes to the route, still not started',async()=>{
+    await tap('.rt-one .k-btn','^Start$'); await see('.rt-safer'); is(await top(),'routes trail trailSafe'); is(await ev(()=>[RT_GO,__geo.n,ST.settings.trailSafe===undefined,!!document.querySelector('.sheet')]),[null,0,true,false]);
+    const s=(await txt('.rt-safer')).join(' | '); [/map and GPS can be wrong/,/closed or dangerous/,/yr\.no/,/varsom\.no/,/paper map/,/not a rescue device/,/112 is the police/,/113 is for a medical emergency/].forEach(r=>ok(r.test(s),r+' in '+s));
+    is(await ev(()=>[...document.querySelectorAll('.rt-safer .k-label')].filter(e=>e.scrollWidth>e.clientWidth+1).length),0,'a line is cut');
+    await ev(()=>navBack()); await see('.rt-one .k-tile'); is([await top(),await ev(()=>[RT_GO,__geo.n,ST.settings.trailSafe===undefined])],['routes trail',[null,0,true]]);
+  });
+  await t('agreed to: it is kept with its version and moment, the way starts, and Finish leads to the route; it is not asked again until the text changes',async()=>{
+    await tap('.rt-one .k-btn','^Start$'); await see('.rt-safer'); await tap('.k-btn','^I understand'); await see('#rtpanel'); is([await top(),await ev(()=>[!!RT_GO,__geo.n])],['routes trail trailGo',[true,1]]);
+    ok(await ev(()=>{const s=ST.settings.trailSafe;return s.v===RT_SAFE_V&&Math.abs(Date.now()-s.at)<60000}),'the answer');
+    await ev(()=>navBack()); await see('.rt-one .k-tile'); await tap('.rt-one .k-btn','^Start$'); is([await top(),await ev(()=>__geo.n)],['routes trail trailGo',2],'asked twice'); await ev(()=>navBack());
+    await ev(()=>{ST.settings.trailSafe.v=RT_SAFE_V-1;rtGo(RT_CUR.id,'8_122')}); is([await top(),await ev(()=>__geo.n)],['routes trail trailSafe',2],'an older text counts for the new one'); await tap('.k-btn','^I understand'); await see('#rtpanel');
+  });
+  await t('the same words are behind the (i), on the route and on the way, where reading them ends nothing',async()=>{
+    const n=await ev(()=>__geo.n); await p.click('#rtpanel .k-info'); await see('.sheet .rt-safer'); ok(/112 is the police/.test((await txt('.sheet'))[0])); is(await ev(()=>[!!RT_GO,__geo.n]),[true,n]); await ev(()=>closeSheet());
+    await ev(()=>navBack()); await see('.rt-one .k-tile'); await p.click('.rt-one .rt-care .k-info'); await see('.sheet .rt-safer'); is(await ev(()=>RT_GO),null); await ev(()=>closeSheet()); await tap('.rt-one .k-btn','^Start$'); await see('#rtpanel');
+  });
   const Q=await ev(()=>RT_CUR.r.pts.map(x=>[x.lat,x.lon])), give=(la,lo,acc,o)=>ev(a=>__geo.give(...a),[la,lo,acc,o||{}]), say=async()=>(await txt('#rtpanel'))[0], mark=()=>ev(()=>{const e=MAPV&&MAPV.me&&MAPV.me.getElement();return e?[e.classList.contains('old'),e.classList.contains('dir'),e.style.getPropertyValue('--dir')]:null});
   await t('on the way: how much is left, the climb and the time to the finish; the passed part is told from the rest',async()=>{
     for(const i of [0,100,200,300,400,500])await give(Q[i][0],Q[i][1],6);
@@ -108,6 +125,36 @@ const ID='osm:1417687', D=1/111195;
     await ev(()=>document.querySelector('.rt-full .ohm-tl').click()); await see('.sheet'); is(await ev(()=>!!RT_GO),true,'the arrow of the same screen ended it without asking');
     await ev(()=>[...document.querySelectorAll('.sheet button')].find(b=>/Finish/.test(b.innerText)).click()); await p.waitForFunction(()=>!RT_GO&&NAV[NAV.length-1].screen==='trail');
   });
+  /* Everything the place could stay in, looked at one by one. The digits are of no other number. */
+  const LA=la+.000012345678, SIGN=String(LA).slice(0,11);
+  const walk=async()=>{await ev(id=>{NAV=[];go('routes');go('trail',{id:id,c:'8_122'})},ID); await see('.rt-one .k-tile'); await tap('.rt-one .k-btn','^Start$'); await see('#rtpanel'); await ev(()=>{RT_GO.free=false});
+    for(const i of [440,460,480,504])await give(i===504?LA:Q[i][0],Q[i][1],9,{head:200,speed:1.2}); await p.waitForTimeout(700); await ev(()=>{window.__was=RT_GO;save()})};
+  const left=()=>ev(async sign=>{
+    const has=o=>{const seen=new Set();try{return(JSON.stringify(o,(k,v)=>{if(v&&typeof v==='object'){if(seen.has(v))return;seen.add(v)}return v})||'').includes(sign)}catch(e){return'unread: '+e.message}};
+    const kept=[]; for(const d of await indexedDB.databases()){const b=await new Promise((y,n)=>{const r=indexedDB.open(d.name);r.onsuccess=()=>y(r.result);r.onerror=n});for(const s of b.objectStoreNames){const a=await new Promise(y=>{const r=b.transaction(s).objectStore(s).getAll();r.onsuccess=()=>y(r.result)});if(has(a))kept.push(d.name+'/'+s)}b.close()}
+    const M=MAPV&&MAPV.map, src=k=>{const s=M&&M.style&&M.getSource(k);return s?s.serialize().data:null}, acc=src('acc'), rt=src('rt'), c=M&&M.getCenter();
+    return{following:RT_GO,held:window.__was&&Object.keys(window.__was),mark:MAPME,markOnMap:!!(MAPV&&MAPV.me)||!!document.querySelector('.ohm-mk.me')||!!(MAPV&&MAPV.el.querySelector('.ohm-mk.me')),
+      ring:acc?acc.features.length:0,ringNow:mapAcc().features.length,walked:(rt?rt.features:[]).concat(mapLines().features).filter(f=>f.properties.w).length,went:(MAPWANT&&MAPWANT.went||[]).length,panel:rtPut.h,
+      view:c&&window.__at?locKm(c.lat,c.lng,__at[0],__at[1])<.05:false,state:has(ST),other:[NAV,RT_CUR,RT_AT,MAPWANT&&Object.assign({},MAPWANT,{tap:0,drag:0}),CL()].some(x=>has(x)),storage:has(Object.assign({},localStorage))||has(Object.assign({},sessionStorage)),page:document.documentElement.outerHTML.includes(sign),db:kept};
+  },SIGN);
+  const none={following:null,held:[],mark:null,markOnMap:false,ring:0,ringNow:0,walked:0,went:0,panel:null,view:false,state:false,other:false,storage:false,page:false,db:[]};
+  await ev(a=>{window.__at=a},[LA,Q[504][1]]);
+  await t('while following, the place is in memory and on the map, and nowhere it would be kept',async()=>{
+    await walk(); const r=await left(); ok(r.following&&r.mark&&r.walked>0&&r.went>0&&r.panel&&r.held.includes('fixes'),'the look finds nothing where there is something: '+JSON.stringify(r)); if(await ev(()=>!!MAPV))ok(r.markOnMap&&r.ring===1&&r.view,'on the map '+JSON.stringify([r.markOnMap,r.ring,r.view]));
+    is([r.state,r.other,r.storage,r.db],[false,false,false,[]],'kept');
+  });
+  const ways=[['Finish',async()=>{await tap('#rtpanel .k-btn','^Finish$');await see('.sheet');await tap('.sheet button','^Finish$')}],['Back',()=>ev(()=>navBack())],['another tab',()=>ev(()=>setTab('food'))],
+    ['the page of the map\'s sources',()=>p.click('.rt-full .ohm-by')],['the search',()=>ev(()=>openSearch('trail'))]];
+  for(const [name,leave] of ways)await t('left by '+name+': the watch is stopped and nothing of the place is left, in memory, on the map or on the phone',async()=>{
+    if(!await ev(()=>!!RT_GO))await walk(); const n=await ev(()=>[__geo.n,__geo.cleared||0]); await leave(); await p.waitForFunction(()=>NAV.every(x=>x.screen!=='trailGo')||rtTop('trailGo')===null); await p.waitForTimeout(700);
+    is(await left(),none); is(await ev(()=>[__geo.n,__geo.cleared]),[n[0],n[1]+1],'the watch'); is(await ev(()=>__geo.cleared-__geo.n),0,'a watch still runs');
+    await ev(a=>{__geo.give(a[0],a[1],9);rtBeat();document.dispatchEvent(new Event('visibilitychange'))},[LA,Q[504][1]]); await p.waitForTimeout(100); is(await left(),none,'a late reading is taken'); is(await ev(()=>__geo.n),n[0],'asked again after the end');
+  });
+  await t('come back to from another page, or opened anew, it does not start by itself: only Start does',async()=>{
+    await walk(); await p.click('.rt-full .ohm-by'); await p.waitForFunction(()=>rtTop('mapBy')); const n=await ev(()=>__geo.n); await ev(()=>navBack()); await see('#rtpanel'); is(await ev(()=>[RT_GO,__geo.n]),[null,n]); is(await txt('#rtpanel .k-btn'),['Start']);
+    await ev(()=>document.querySelector('.rt-full .ohm-tl').click()); is(await top(),'routes trail','nothing to finish, and it asked'); is(await ev(()=>resumeTarget({v:2,tab:'sport',nav:[{screen:'routes',params:{}},{screen:'trail',params:{}},{screen:'trailGo',params:{}}],ys:[],logY:0,at:Date.now()},Date.now(),{}).nav.map(x=>x.screen)),['routes','trail']);
+  });
+  await t('nothing that was asked of any server says where the person was',async()=>{ok(sent.length>1,'nothing was looked at'); const d=SIGN.slice(0,8); is(sent.filter(u=>u.includes(d)),[])});
   await t('scrolled to the end, the last row, the height chart and the credit stand clear of the tab bar and of the edge, on three phones',async()=>{
     for(const [w,h] of [[375,667],[390,844],[430,932]]){
       await p.setViewportSize({width:w,height:h});

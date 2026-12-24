@@ -220,9 +220,30 @@ function viewTrail(p){
       (own?'':'<p class="tiny dim">'+esc(t('trails.source'))+': <span translate="no">'+esc(o.op?t('trails.bySrc',{by:o.by,op:o.op}):o.by||'')+'</span></p>')})+'</div>');
 }
 /* What following needs of the phone, said before "Start" and, on the web, again on the way: only there the screen must stay on. */
-const rtCare=short=>short&&storeApp()?'':'<p class="rt-care">'+icon('phoneUp',22)+'<span><b>'+esc(t(storeApp()?'trails.gpsEats':'trails.screen'))+'</b>'+(short?'':esc(t('trails.battery')))+'</span></p>';
+const rtCare=short=>{
+  const i=uiInfo({label:t('trails.safe.i'),onclick:'rtSafeInfo()'});
+  return short&&storeApp()?'<p class="rt-safe">'+esc(t('trails.safe.i'))+i+'</p>':
+    '<p class="rt-care">'+icon('phoneUp',22)+'<span><b>'+esc(t(storeApp()?'trails.gpsEats':'trails.screen'))+'</b>'+(short?'':esc(t('trails.battery')))+'</span>'+i+'</p>';
+};
 /* Asked once, here: a route already being followed is never cut off (routeCan, domain/routes.js). */
-function rtGo(id,c){if(routeCan('guide'))go('trailGo',{id:id,c:c})}
+function rtGo(id,c){
+  if(!routeCan('guide'))return;
+  if(rtSafeOk())rtBegin(id,c);else go('trailSafe',{id:id,c:c});
+}
+
+/* ---------- before the first "Start" ----------
+   Ivan, 24 Dec: one short screen about safety, agreed to once. The answer is kept with the version of the text it was given
+   to (settings.trailSafe, {v, at}): a text that changes in substance takes the next number and is asked about again. What it
+   says of 112 and 113 is from Norwegian authorities (docs/team/specs/run-hike-routes.md, section 10). */
+const RT_SAFE_V=1;
+const rtSafeOk=()=>{const s=ST.settings.trailSafe;return!!s&&s.v>=RT_SAFE_V};
+const rtSafeList=()=>uiList([['locate',t('trails.safe.map')],['warn',t('trails.safe.trail')],['cloud',t('trails.safe.weather')],['note',t('trails.safe.paper')],['phoneUp',t('trails.safe.app')],['pulse',t('trails.safe.call')]].map(x=>uiRow({pic:uiPic(x[0]),raw:true,label:esc(x[1]),cls:'rt-safer'})));
+function viewTrailSafe(p){
+  return uiScreen({title:t('trails.safe.h'),body:rtSafeList()+uiBtn(t('trails.safe.yes'),"rtSafeYes('"+rtId(p.id)+"','"+rtId(p.c||'')+"')",'primary')});
+}
+function rtSafeYes(id,c){ST.settings.trailSafe={v:RT_SAFE_V,at:stampAt()};save();NAV.pop();rtBegin(id,c)}
+/* The same words later, behind the (i): over the map, so that reading them does not end the way. */
+function rtSafeInfo(){sheet('<h2>'+esc(t('trails.safe.h'))+'</h2>'+rtSafeList())}
 function rtHow(){
   const o=RT_CUR.row, g=rtGradeWord(o), m=routeTime(o); let back='';
   if(m&&!o.loop)back='<p>'+esc(t('trails.timeOne',{t:rtTime(routeTime({k:o.k,km:o.km,up:o.down,down:o.up}))}))+'</p>';
@@ -305,8 +326,23 @@ function viewTrailsMine(){
 }
 
 /* ---------- 4. on the way ----------
-   The position stays in memory and is dropped with the screen. A web page is stopped by the phone when the screen is
-   locked, so the screen is kept on while this one is open, and the page says it. */
+   Ivan, 24 Dec 2026: GPS only from "Start" to "Finish", and the place stays on the phone. rtBegin is the one start, reached
+   from "Start" after the safety text is agreed to; "Finish" and leaving the screen in any way end it, and nothing of where
+   the person was is left (rtEnd). Nothing in this part saves or sends (test/location.test.js, test/trails-move.test.js).
+   A web page is stopped by the phone when the screen is locked, so the screen is kept on while this one is open, and the
+   page says it. */
+function rtBegin(id,c){
+  rtEnd(); RT_GO={at:null,st:null};
+  if(!PLACE_SRC.can())RT_GO.fail=true;
+  else{rtAsk();RT_GO.beat=setInterval(rtBeat,5000);rtAwake()}
+  if(rtTop('trailGo'))render();else go('trailGo',{id:id,c:c});
+}
+function rtEnd(){
+  const G=RT_GO; if(!G)return;
+  RT_GO=null; clearInterval(G.beat); if(G.w)G.w(); if(G.lock)G.lock.release().catch(()=>{});
+  for(const k in G)delete G[k];
+  rtPut.h=null; mapForget();
+}
 function viewTrailGo(p){
   const id=p&&p.id;
   if(!RT_CUR||RT_CUR.id!==id){RT_CUR={id:id,wait:true};rtFetch(id,p.c)}
@@ -319,16 +355,17 @@ function viewTrailGo(p){
     '<div class="rt-panel" id="rtpanel" role="status">'+rtPanel()+'</div></div>');
 }
 /* A mistaken tap must not end it half way up a mountain. */
-function rtStop(){confirmSheet(t('trails.stopQ'),t('trails.stopT'),t('trails.stop'),function(){back()})}
+function rtStop(){if(!RT_GO){back();return}confirmSheet(t('trails.stopQ'),t('trails.stopT'),t('trails.stop'),function(){rtEnd();back()})}
 const rtMeters=m=>fmtNum(m<100?Math.round(m):Math.round(m/10)*10);
 /* One thing at a time, the one that matters most: no position, an old one, an unsure one, off the route, else how much is left. */
 function rtPanel(){
   const G=RT_GO, o=RT_CUR&&RT_CUR.row; if(!o)return'';
-  const S=G&&G.st, say=(cls,ic,h,p)=>'<div class="rt-off '+cls+'">'+icon(ic,26)+'<span><b>'+esc(h)+'</b>'+p.filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+'</span></div>';
+  if(!G)return rtCare(true)+uiBtn(t('trails.go'),"rtGo('"+rtId(RT_CUR.id)+"','"+rtId(o.c||'')+"')",'primary');      // left and come back to: only "Start" starts
+  const S=G.st, say=(cls,ic,h,p)=>'<div class="rt-off '+cls+'">'+icon(ic,26)+'<span><b>'+esc(h)+'</b>'+p.filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+'</span></div>';
   const was=S&&S.lost?t('trails.wasOff',{n:rtMeters(S.off)}):'';
   let top;
-  if(G&&G.fail)top=say('gps','locate',t('trails.lostH'),[t('trails.noPos')]);
-  else if(!G||!G.at)top='<div class="rt-say">'+uiWaitIn(t('trails.gps'))+'</div>';
+  if(G.fail)top=say('gps','locate',t('trails.lostH'),[t('trails.noPos')]);
+  else if(!G.at)top='<div class="rt-say">'+uiWaitIn(t('trails.gps'))+'</div>';
   else if(G.gone)top=say('gps','locate',t('trails.lostH'),[t(was?'trails.lostOff':'trails.lostT',{t:new Date(G.at.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}),n:rtMeters(S?S.off:0)}),t('trails.signs')]);
   else if(S&&S.weak)top=say('gps','locate',t('trails.weakH',{n:rtMeters(G.at.acc)}),[was||t('trails.weakT'),t('trails.signs')]);
   else if(S&&S.off>2000)top='<div class="rt-say">'+esc(t('trails.far',{n:fmtNum(Math.round(G.start))}))+'</div>';
@@ -374,21 +411,12 @@ function rtAsk(){
 /* On the web the screen is kept on; the phone lets go of that whenever the app is left, so it is asked again on the way back. */
 function rtAwake(){
   if(!RT_GO||storeApp()||!navigator.wakeLock||document.visibilityState!=='visible')return;
-  navigator.wakeLock.request('screen').then(l=>{if(RT_GO)RT_GO.lock=l;else l.release()},()=>{});
+  const G=RT_GO; navigator.wakeLock.request('screen').then(l=>{if(RT_GO===G)G.lock=l;else l.release()},()=>{});
 }
 document.addEventListener('visibilitychange',function(){rtAwake();if(document.visibilityState==='visible')rtBeat()});
-function rtWatch(on){
-  if(on&&!RT_GO){
-    RT_GO={at:null,st:null};
-    if(!PLACE_SRC.can()){RT_GO.fail=true;return}
-    rtAsk(); RT_GO.beat=setInterval(rtBeat,5000);
-    rtAwake();
-  }
-  if(!on&&RT_GO){clearInterval(RT_GO.beat);if(RT_GO.w)RT_GO.w();if(RT_GO.lock)RT_GO.lock.release().catch(()=>{});RT_GO=null}
-}
 /* After every draw (app.js). */
 function routesAfterRender(now){
-  rtWatch(now==='trailGo');
+  if(now!=='trailGo')rtEnd();
   document.documentElement.classList.toggle('rt-on',now==='trailGo'||now==='exploredMap');
   mapAfterRender();
   if(now==='trailGo'&&RT_GO&&RT_GO.at)rtMark(!RT_GO.free&&!RT_GO.gone&&!!RT_GO.st&&!RT_GO.st.weak&&RT_GO.st.off<=2000);

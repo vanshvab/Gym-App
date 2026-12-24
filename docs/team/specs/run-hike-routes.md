@@ -250,6 +250,15 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 - **On the way** one message at a time: no signal, an unsure position, off the trail, else what is left. A reading the phone
   doubts by more than 50 m neither raises nor ends the alarm; one older than 45 s is shown hollow, with its hour. When the
   phone is silent for half of that it is asked again. The passed part is what was seen passed, not all that lies behind.
+- **Start to Finish** (Ivan, 24 Dec 2026: GPS only from "Start" to "Finish", the place stays on the phone). `rtBegin` is the one
+  start. "Finish", Back, another tab, the page of the map's sources: every way out ends the watch and wipes the fixes, the
+  heading, the part walked, the mark, the ring and the view that followed (`rtEnd`, `mapForget`). Coming back, or opening the
+  app anew, does not start it: only "Start" does. The map's tiles are asked for by the part of the map on the screen.
+- **Before the first "Start"** a short safety screen is agreed to: `settings.trailSafe = {v, at}`. A text that changes in
+  substance raises `RT_SAFE_V` and is asked again; the same words are behind the (i). The numbers, looked up on 24 Dec 2026:
+  112 is the police and 113 medical help (DSB, https://www.dsb.no/brannsikkerhet/nodmelding/nodmeldetjenesten/); an accident
+  outdoors is reported to the police on 112, who start the rescue (Hovedredningssentralen,
+  https://www.hovedredningssentralen.no/english/). Weather is yr.no, warnings of avalanche, flood and landslide varsom.no (NVE).
 - **Web and store app** (Ivan: both stores soon, in the Capacitor shell already decided). `storeApp()` (`core/store-app.js`) says
   which of the two this is; `data/place-source.js` is the one place that gives positions (`PLACE_SRC`: `can()`, `watch(got, failed)`).
   On the web the screen has to stay on and the route's page and the panel say so. In the store app neither says it, and only

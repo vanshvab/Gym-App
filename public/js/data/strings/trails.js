@@ -151,5 +151,14 @@ strings('trails',{
   stopT:   ['The map will stop showing how much is left and warning you off the trail.','Карта перестане показувати, скільки лишилось, і попереджати, що ти не на стежці.'],
   stop:    ['Finish','Завершити'],
   back:    ['Back','Назад'],
-  centre:  ['Show where I am','Показати, де я']
+  centre:  ['Show where I am','Показати, де я'],
+  'safe.h':       ['Before you set out','Перш ніж вирушити'],
+  'safe.map':     ['The map and GPS can be wrong.','Карта й GPS можуть помилятися.'],
+  'safe.trail':   ['The trail may be closed or dangerous.','Стежка може бути закрита або небезпечна.'],
+  'safe.weather': ['Check the weather on yr.no and the danger warnings on varsom.no.','Перевір погоду на yr.no і попередження про небезпеку на varsom.no.'],
+  'safe.paper':   ['Carry a paper map or another map too.','Візьми ще паперову або іншу карту.'],
+  'safe.app':     ['This app is not a rescue device and will not call for help.','Цей застосунок не засіб порятунку: допомогу він не викличе.'],
+  'safe.call':    ['In Norway: 112 is the police, 113 is for a medical emergency.','У Норвегії: 112 — поліція, 113 — невідкладна медична допомога.'],
+  'safe.yes':     ['I understand, start','Зрозуміло, почати'],
+  'safe.i':       ['Safety and emergency numbers','Безпека й екстрені номери']
 });

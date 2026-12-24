@@ -30,7 +30,7 @@ const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NA
 const TR_ROW=Object.assign({by:'© OpenStreetMap contributors',c:'8_122'},JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures/maps/routes/osm/8_122.json'),'utf8')).rows[0]);
 const TR_SEED="(()=>{const r="+JSON.stringify(TR_ROW)+";RT_SEQ++;RT_ERR=false;RT_ROWS=[r];RT_AT={lat:61.494,lon:8.811,me:true};RT_CUR={id:r.id,row:r,r:routeUnpack(r,r.by),saved:null,ph:[]}})();TAB='sport';";
 const TR_SCREENS=[['routes',"NAV=[{screen:'routes',params:{}}]"],['route one',"NAV=[{screen:'trail',params:{id:'osm:1417687',c:'8_122'}}]"],
-  ['route follow',"NAV=[{screen:'trailGo',params:{id:'osm:1417687',c:'8_122'}}]"],['routes mine',"NAV=[{screen:'trailsMine',params:{}}]"],['map credits',"NAV=[{screen:'mapBy',params:{}}]"]]
+  ['route follow',"RT_GO={at:null,st:null};NAV=[{screen:'trailGo',params:{id:'osm:1417687',c:'8_122'}}]"],['route safety',"NAV=[{screen:'trailSafe',params:{id:'osm:1417687',c:'8_122'}}]"],['routes mine',"NAV=[{screen:'trailsMine',params:{}}]"],['map credits',"NAV=[{screen:'mapBy',params:{}}]"]]
   .map(x=>[x[0],TR_SEED+x[1]]);
 /* My map: real streets of Torshov and trails round Besseggen, a real street walked and the ridge */
 const EX_D=id=>JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures/maps/explore',id+'.json'),'utf8')));
@@ -199,7 +199,7 @@ const SHEETS=[
   ['gym choice',     GY_SHEET],
   ['routes filter',  TR_SHEET('rtFilters()')],
   ['routes order',   TR_SHEET('rtOrder()')],
-  ['route worked out', TR_SHEET('rtHow()')],
+  ['route worked out', TR_SHEET('rtHow()')],['route safety', TR_SHEET('rtSafeInfo()')],
   ['my map counted', '(()=>{'+EX_SEED('oslo')+'exHow()})'],
   ['my map delete', '(()=>{'+EX_SEED('oslo')+'exDrop()})'],
   ['workout open',   'planDraftFirst'],

@@ -103,7 +103,7 @@ const ID='osm:1417687', NAME='Gjendesheim\u00a0– Besseggen\u00a0– Memurubu';
   await t('following: how much is left; off the route is said after three readings, once back it is gone',async()=>{
     net=true; await ev(id=>{RT_CUR=null;NAV=[];go('trail',{id:id,c:'8_122'})},ID); await see('.rt-one .k-tile');
     const at=await ev(()=>RT_CUR.r.pts[Math.floor(RT_CUR.r.pts.length*.4)]);
-    await p.context().setGeolocation({latitude:at.lat,longitude:at.lon,accuracy:6}); await ev(()=>rtGo(RT_CUR.id,'8_122')); await see('#rtpanel .rt-two',15000);
+    await p.context().setGeolocation({latitude:at.lat,longitude:at.lon,accuracy:6}); await ev(()=>{ST.settings.trailSafe={v:RT_SAFE_V,at:1};rtGo(RT_CUR.id,'8_122')}); await see('#rtpanel .rt-two',15000);
     const say=await txt('#rtpanel'); ok(/to go/.test(say[0])&&/while the screen is on/.test(say[0]),say[0]);
     await ev(a=>{for(let i=0;i<2;i++)rtMoved({lat:a.lat+.0015,lon:a.lon,acc:6})},at); is((await txt('.rt-off')).length,0,'too early');
     await ev(a=>rtMoved({lat:a.lat+.0015,lon:a.lon,acc:6}),at); ok(/1[67]0 m to the trail[^]*off the route/.test((await txt('.rt-off'))[0]),(await txt('.rt-off'))[0]);
