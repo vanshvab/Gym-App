@@ -92,9 +92,9 @@ Writing rules: decimal comma (77,5 kg), a space in thousands (2 586 kcal), a spa
 | nutrition per 100 g | поживна цінність на 100 г | næringsinnhold per 100 g | lovdata.no (matinformasjonsforskriften) |
 | energy | енергія | energi | lovdata.no (matinformasjonsforskriften), mattilsynet.no |
 | fat | жири | fett | lovdata.no (matinformasjonsforskriften), mattilsynet.no |
-| of which saturates | з них насичені | hvorav mettede fettsyrer | "mettede fettsyrer": lovdata.no, mattilsynet.no; **check "hvorav" on a package** |
+| of which saturates | з них насичені | hvorav mettede fettsyrer | "mettede fettsyrer": lovdata.no, mattilsynet.no; "hvorav" confirmed by the coordinator |
 | carbohydrate | вуглеводи | karbohydrater | lovdata.no (matinformasjonsforskriften), mattilsynet.no |
-| of which sugars | з них цукри | hvorav sukkerarter | "sukkerarter": lovdata.no, mattilsynet.no; **check "hvorav" on a package** |
+| of which sugars | з них цукри | hvorav sukkerarter | "sukkerarter": lovdata.no, mattilsynet.no; "hvorav" confirmed by the coordinator |
 | fibre | клітковина | kostfiber | lovdata.no (matinformasjonsforskriften), mattilsynet.no |
 | protein | білок | protein | lovdata.no (matinformasjonsforskriften), sportylab.no |
 | salt | сіль | salt | lovdata.no (matinformasjonsforskriften), mattilsynet.no |
@@ -106,7 +106,7 @@ Writing rules: decimal comma (77,5 kg), a space in thousands (2 586 kcal), a spa
 | English | Українська | Norsk | Seen in |
 |---|---|---|---|
 | Add to Home Screen | На початковий екран | Legg til på Hjem-skjermen | support.apple.com/no-no |
-| Install (Chrome) | Установити | Installer | support.google.com (no), support.apple.com/no-no |
+| Install (Chrome) | Установити | Installer | support.google.com, in Ukrainian and in Norwegian |
 | sign in | увійти | logg inn | sportylab.no, snl.no/triatlon |
 | privacy | конфіденційність | personvern | support.apple.com/no-no, support.google.com (no) |
 | terms | умови | vilkår | lovdata.no (matinformasjonsforskriften), support.google.com (no) |

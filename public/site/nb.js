@@ -48,7 +48,7 @@ kgA:w=>w+' kg, endre',repA:r=>`${r} ${one(r,'repetisjon','repetisjoner')}, endre
 kg:'kg',kgN:'vekt',rep:()=>'reps',repN:'repetisjoner',lessOf:'Mindre: ',moreOf:'Mer: ',resQ:'Hvor mange repetisjoner hadde du igjen?',resG:'Repetisjoner i reserve',del:'Slett sett',
 caps:[['Ferdig program eller ditt eget','9 programmer å velge mellom. Lag ditt eget, eller hent et fra Hevy, PDF, bilde eller regneark.'],['Er apparatet opptatt?','Appen foreslår en annen øvelse for de samme musklene og forklarer hvorfor.'],['Gjør noe vondt?','Stopp øvelsen eller bytt den ut. Appen foreslår den ikke igjen før du fjerner markeringen.'],['Ingen dekning?','Settene lagres på telefonen og kommer inn på kontoen når du er på nett igjen.']],
 /* cycling */
-bst:{warm:'Oppvarming',fast:'Raskt',calm:'Rolig',cool:'Nedsykling'},bNow:(a,b)=>`mål ${a}–${b}${S}W`,watts:(n,w)=>`${n}, ${w} watt`,
+bst:{warm:'Oppvarming',fast:'Raskt',calm:'Rolig',cool:'Nedtrapping'},bNow:(a,b)=>`mål ${a}–${b}${S}W`,watts:(n,w)=>`${n}, ${w} watt`,
 bseg:['Intervaller','Beste','Belastning'],bnote:['Eksempel på en økt på 47 minutter. De lyse feltene er målet, linja er en tenkt tur.','Den beste gjennomsnittseffekten for hver varighet: en spurt, en bakke, en langtur.','Én time så hardt du klarer, gir 100. Den lettere uka etter de harde er lagt inn med vilje.'],
 best:{name:'Beste effekt',l:['W i 5 sekunder','W i 1 minutt','W i 5 minutter','W i 20 minutter','W i 1 time'],ax:['5 s','1 min','5 min','20 min','1 t']},
 load:{name:'Belastning per uke',l:D.map(d=>'uka fra '+d),ax:['28. september','13. desember']},
