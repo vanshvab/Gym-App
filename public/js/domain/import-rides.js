@@ -147,20 +147,21 @@ function ridePlan(view,parcel,o){
   const have=(view.activities||[]).slice(), by={}, gone={};
   have.forEach(a=>actExts(a).forEach(x=>{by[x]=a}));
   (view.gone||[]).forEach(x=>gone[x]=1);
-  const out={acts:[],fill:[],claim:{acts:[],days:[]},maybe:[],n:{acts:0,same:0,filled:0,twice:0,maybe:0,gone:0,nosport:0}};
+  const out={acts:[],fill:[],claim:{acts:[],days:[]},maybe:[],own:[],n:{acts:0,same:0,filled:0,twice:0,maybe:0,gone:0,nosport:0}};
   parcel.acts.forEach(p=>{
     const a=Object.assign({},p);
     if(gone[a.ext]){out.n.gone++;return}
     if(!a.gtype){out.n.nosport++;if(o.sport&&ACT[o.sport])a.type=o.sport}
     if(by[a.ext]){
       const was=by[a.ext];
-      if(was.id){out.n.same++;out.claim.acts.push(a.ext)}else out.n.twice++;
+      /* The person's own file of a workout a service brought: from now on it is theirs, not the service's (data/links.js). */
+      if(was.id){out.n.same++;out.claim.acts.push(a.ext);if(was.via&&!a.via&&was.ext===a.ext)out.own.push(was.id)}else out.n.twice++;
       return;
     }
     const tw=actTwin(have,a), say=tw&&tw.how==='maybe'?o.maybe||'skip':null;
     if(say){out.maybe.push({a:a,was:tw.a});out.n.maybe++;if(say==='skip')return}
     if(tw&&(tw.how==='same'||say==='join')){
-      const f=actFill(tw.a,a), src={ext:a.ext,app:a.dev||''};
+      const f=actFill(tw.a,a), src=Object.assign({ext:a.ext,app:a.dev||''},a.via?{via:a.via}:{});
       by[a.ext]=tw.a;
       if(tw.a.id){out.fill.push({id:tw.a.id,f:f,src:src});if(Object.keys(f).length)out.n.filled++;else out.n.same++}
       else{Object.assign(tw.a,f);tw.a.srcs=(tw.a.srcs||[]).concat(src);out.n.twice++}      // a twin from this same pick, not written yet

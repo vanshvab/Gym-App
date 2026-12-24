@@ -186,10 +186,17 @@ function cloudFig(){
   ST.sessions.filter(s=>CL().synced[s.id]).sort((a,b)=>a.date<b.date?1:-1).slice(0,FIG_AGAIN).forEach(s=>{CL().synced[s.id]=0});
   CL().figSent=SEX();
 }
+/* Tonnage counts both dumbbells of a pair since 23 Dec 2026: what friends see of the workouts shared before goes once
+   more with the new figure, newest first, 40 a time. */
+function cloudBells(){
+  if(CL().bells===1)return;
+  ST.sessions.forEach(s=>{if(CL().synced[s.id]&&(s.entries||[]).some(e=>e&&exBells(e.exId)===2))CL().synced[s.id]=0});
+  CL().bells=1;
+}
 async function cloudPush(force){
   if(!signedIn())return;
-  cloudFig();
-  const todo=ST.sessions.filter(s=>force||!CL().synced[s.id]).slice(0,40);
+  cloudFig();cloudBells();
+  const todo=ST.sessions.filter(s=>force||!CL().synced[s.id]).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,40);
   if(!todo.length)return;
   try{
     await api('workouts',{method:'POST',body:{workouts:todo.map(toPayload)}});

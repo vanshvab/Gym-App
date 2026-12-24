@@ -58,7 +58,7 @@ function ridePlanFile(f,choices){
   const g=ridePlan(garminView(),f.parcel,{maybe:choices['rides:maybe'],sport:choices['rides:sport']}), T=f.parcel.traces||{};
   /* Workouts that are here already and have no chart on this phone: the file brings it. */
   g.n.charts=g.claim.acts.concat(g.fill.filter(x=>!Object.keys(x.f).length).map(x=>x.src.ext)).filter(x=>T[x]&&!TRACEHAVE[x]).length;
-  return{traces:T,name:f.name,app:f.app,kind:'rides',acts:g.acts,fill:g.fill,claim:g.claim,maybe:g.maybe,partial:[],n:g.n};
+  return{traces:T,name:f.name,app:f.app,kind:'rides',acts:g.acts,fill:g.fill,claim:g.claim,own:g.own,maybe:g.maybe,partial:[],n:g.n};
 }
 /* Undone by garminUndo (data/garmin.js), which reads the same three lists:
    acts, claim, filled. */
@@ -73,9 +73,11 @@ function rideWrite(pf,batch){
       const x=acts().find(a=>a.id===f.id); if(!x)return;
       const keys=Object.keys(f.f).filter(k=>x[k]===undefined||x[k]===null||x[k]==='');
       keys.forEach(k=>{x[k]=f.f[k]});
-      if(actExts(x).indexOf(f.src.ext)<0)x.srcs=(x.srcs||[]).concat(f.src);
+      /* `keys`: what a connected service filled in, so exactly that can be taken out again (data/links.js linkPurge). */
+      if(actExts(x).indexOf(f.src.ext)<0)x.srcs=(x.srcs||[]).concat(f.src.via?Object.assign({},f.src,{keys:keys}):f.src);
       (batch.filled=batch.filled||[]).push({id:x.id,keys:keys,src:f.src.ext});
     });
+    pf.own.forEach(id=>{const x=acts().find(a=>a.id===id);if(x)x.via=null});
     acts().sort((x,y)=>(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1);
   });
   return{n:pf.n};

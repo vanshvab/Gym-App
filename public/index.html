@@ -3120,6 +3120,8 @@ button.prev:active{background:var(--ctl)}
 .my-r>.my-add{width:100%}
 .sethead{font-size:var(--fs-xs);color:var(--fg-3);padding:0 4px 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .sethead>span:nth-child(n+3){text-align:center}
+/* whose weight it is, under the kg of a pair of dumbbells (screen-train.js wKgHead) */
+.wkg{display:block;font-size:var(--fs-xs);font-weight:500;text-transform:none;letter-spacing:0;line-height:1.2;white-space:nowrap;color:var(--fg-2)}
 .sethead>span:last-child{display:flex;justify-content:flex-end;padding-right:9px}
 /* 4px, not 8: at 16px type — which every field must state so that Safari
    does not zoom the page on focus — eight each side left 32px of content in a
@@ -6717,6 +6719,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 .se-row .iconbtn,.se-exh .iconbtn{width:var(--tap);height:var(--tap);background:none}
 .se-m{text-align:center;font-weight:700;color:var(--fg-2)}
 .se-hd{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-align:center}
+.se-hd>span:has(.wkg){flex-direction:column}
 .se-hd>span{display:inline-flex;align-items:center;justify-content:center}
 /* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
    (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */

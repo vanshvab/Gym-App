@@ -48,6 +48,14 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       is([r.w,r.done,r.shown],[30,true,'60']);
       ok(/обидві разом|both together/i.test(r.chip),'the chip does not say both: '+r.chip);
     });
+    await t('the kg column says whose weight it is, in the logger and when a finished workout is edited · '+lang,async()=>{
+      const col=()=>pg.evaluate(()=>[...document.querySelectorAll('.exblock')].slice(0,2).map(b=>{const e=b.querySelector('.sethead .wkg');return e?e.textContent:''}));
+      is(await col(),[lang==='uk'?'обидві':'both',''],'both together, and a one-arm row');
+      await pg.evaluate(id=>{wSet(id,'one');render()},ids.pair);
+      is(await col(),[lang==='uk'?'1 гантель':'1 dumbbell',''],'one dumbbell');
+      ok((await pg.getAttribute('#sw_0_0','aria-label')).includes(lang==='uk'?'1 гантель':'1 dumbbell'),'a screen reader is not told');
+      await pg.evaluate(id=>{wSet(id,'both');render()},ids.pair);await wait();
+    });
     await t('typing 50 in the next set stores 25 · '+lang,async()=>{
       await pg.fill('#sw_0_1','50');
       is(await pg.evaluate(()=>ST.draft.entries[0].sets[1].w),25);

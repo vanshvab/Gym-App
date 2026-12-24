@@ -48,7 +48,15 @@ const KB=336;
 /* A day's weight the way Ivan types it, and a few words for a text field. */
 const NUM='82,4', TEXT='Oats 2';
 
-(async()=>{
+/* Two halves, so each stays inside the runner's time limit (24 Dec: eight minutes alone on GitHub, ten on a slow
+   machine, and the shard was stopped at 25): this file types into the first half of the places and records the
+   weight, test/typing-survives-2.test.js into the second half. Every place belongs to exactly one. */
+const CASES=SCREENS.map(c=>({id:c.id,go:c.go})).concat(SHEETS);
+const HALF=CASES.findIndex(c=>c.id==='log mini hint');   // about 200 fields before it and 185 after
+if(HALF<1)throw new Error('the place the two halves meet at has gone from the screens of layout-lint');
+const PARTS={first:CASES.slice(0,HALF),second:CASES.slice(HALF)};
+
+async function main(part){
   let P;
   /* No service worker: once it holds the page, a second or two after the load, Playwright's route() may not see a
      request, and the stand-in server below is never asked (CI red on #428, 23 Dec). As in api-errors.test.js. */
@@ -127,9 +135,8 @@ const NUM='82,4', TEXT='Oats 2';
       return{id:e.id,num:num,type:e.type}});
   },FIELD);
 
-  const cases=SCREENS.map(c=>({id:c.id,go:c.go})).concat(SHEETS);
   let seen=0;
-  for(const C of cases){
+  for(const C of PARTS[part]){
     await open(C.go);
     const list=await fields();
     for(let i=0;i<list.length;i++){
@@ -185,7 +192,7 @@ const NUM='82,4', TEXT='Oats 2';
   const WEIGHT=[
     {d:'Body', go:"TAB='me';NAV=[{screen:'body'}]"},
     {d:'Health',  go:"TAB='health';NAV=[]"}];
-  for(const W of WEIGHT)for(const [typedW,kg] of [['82,4',82.4],['81.7',81.7]]){
+  if(part==='first')for(const W of WEIGHT)for(const [typedW,kg] of [['82,4',82.4],['81.7',81.7]]){
     await t('weight '+typedW+' · '+W.d+' · recorded and still there after a reload',async()=>{
       await pg.evaluate(function(go){if(SHEET)closeSheet();ST.profile.bw=(ST.profile.bw||[]).filter(b=>b.date!==today());save();
         /* eslint-disable no-eval */ eval(go);render()},W.go);
@@ -220,7 +227,10 @@ const NUM='82,4', TEXT='Oats 2';
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exitCode=fail?1:0;
-})().catch(e=>{console.error(e);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});
+}
+const run=part=>main(part).catch(e=>{console.error(e);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});
 
 /* CSS.escape for an id, here in Node. */
 function CSS_escape(s){return String(s).replace(/([^\w-])/g,'\\$1')}
+module.exports={main:run,PARTS};
+if(require.main===module)run('first');

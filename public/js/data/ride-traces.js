@@ -19,3 +19,12 @@ function traceSave(traces){
   return Promise.all(Object.keys(traces||{}).filter(x=>here[x]).map(x=>photoPut(traceKey(x),traces[x]).then(()=>{TRACEHAVE[x]=true},()=>{})));      // a full phone: no chart, the workout is kept
 }
 function traceDrop(exts){(exts||[]).forEach(x=>{if(/^file:/.test(x)){delete TRACEHAVE[x];photoDel(traceKey(x))}})}
+/* A workout deleted on another phone goes from here by the sync, and its trace would stay: it goes too. An empty history
+   is not a reason to delete anything (a state that has not arrived yet). */
+async function traceSweep(){
+  if(!acts().length)return 0;
+  const pre=photoKeyOf(photoOwner(),'ride:'), here={}; acts().forEach(a=>actExts(a).forEach(x=>{here[x]=1}));
+  let keys=[]; try{await photoJoin();keys=await photoTx('readonly',s=>s.getAllKeys())}catch(e){}
+  const gone=keys.filter(k=>String(k).indexOf(pre)===0).map(k=>String(k).slice(pre.length)).filter(x=>!here[x]);
+  traceDrop(gone); return gone.length;
+}
