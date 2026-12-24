@@ -108,7 +108,7 @@ function viewPeak(){
     uiBtn(t('peak.next'),picks.length?"go('peakPlan')":'','primary',picks.length?'':' disabled aria-disabled="true"');
   return'<div class="pk-root" id="pk-pick">'+uiScreen({title:t('peak.title'),body:uiStack.apply(null,parts),bar:bar})+'</div>';
 }
-const pkArea=c=>tr((INJURY_AREAS[c.area]||{}).n||'');
+const pkArea=c=>tr(bodyPlace(c));
 /* How far a lift is from being testable: "2 of 6" and six marks. */
 function pkSoFar(c){
   const n=Math.min(c.n,c.need);

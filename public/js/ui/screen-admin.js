@@ -41,7 +41,7 @@ const ADM_ERR={'admin.reason':()=>t('admin.err.admin.reason'),'admin.note':()=>t
 function admAccount(){
   const k=typeof signedIn==='function'&&signedIn()?String(CL().token):'';
   if(k===ADM_TOK)return;
-  ADM_TOK=k;ADM_OWNER=null;ADM_ASKED=false;ADMH=null;ADMR={};
+  ADM_TOK=k;ADM_OWNER=k?seenGet('owner'):null;ADM_ASKED=false;ADMH=null;ADMR={};
   Object.keys(ADMC).forEach(function(r){delete ADMC[r]});
 }
 /* Ask the server once per session whether this account is the owner. */
@@ -52,8 +52,10 @@ function admProbe(){
   const tok=ADM_TOK;
   api('me').then(function(r){
     if(tok!==ADM_TOK)return;                     // an answer for a session that is gone
+    const was=JSON.stringify(ADM_OWNER);
     ADM_OWNER=r&&r.owner===true?{until:+r.owner_until||0,email:String(r.email||'')}:false;
-    if(ADM_OWNER)renderBg();
+    seenSet('owner',ADM_OWNER?{until:ADM_OWNER.until}:null);   // for drawing the row at the next start; the server checks the right every time
+    if(ADM_OWNER||was!=='null')renderBg();
   }).catch(function(){setTimeout(function(){if(tok===ADM_TOK)ADM_ASKED=false},ADM_FRESH)});   // offline: asked again in a minute, not on every draw
 }
 /* Whole hours this session still opens the panel, or -1 once it no longer does. */
@@ -66,7 +68,7 @@ function admLeft(){
    whether this sign-in still opens the panel, and for how long. */
 function adminItem(){
   admAccount();
-  if(ADM_OWNER===null)setTimeout(admProbe,0);
+  if(!ADM_ASKED)setTimeout(admProbe,0);
   if(!ADM_OWNER)return'';
   const h=admLeft();
   return uiRow({label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
@@ -172,7 +174,7 @@ function admCity(id){
 
 /* ---------- 1 · the overview ---------- */
 function viewAdmin(){
-  if(ADM_OWNER===null)setTimeout(admProbe,0);
+  if(!ADM_ASKED)setTimeout(admProbe,0);
   const o=admData('overview'), g=admData('growth');
   let body;
   if(!o)body=admWait('overview');

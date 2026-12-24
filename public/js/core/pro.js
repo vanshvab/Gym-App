@@ -5,6 +5,8 @@
    memory: it is the server's fact, not a decision of the person's, so it is
    never in ST, never synced and gone with the page.
 
+     proShown()    whether anything of Pro is seen at all: the server says so (shown), which it does only with a
+                   launch date set. False until it has answered, so also offline; kept in memory only, never by a clock
      proLoad()     asks the server; resolves to true when the answer differs from
                    the one held, so the caller knows whether to draw again
      proState()    the last answer for the account signed in now, or null
@@ -22,6 +24,7 @@
 
    Layer rule: core/ never touches the DOM and calls no screen. */
 let PROFREE=null;   // the last {free} the server gave; no account's, so it outlives a sign-out
+let PROON=false;    // what the server last said of `shown`; the same for every account
 let PRO={tok:null,me:null,err:'',busy:null,at:0};
 const proTok=()=>typeof signedIn==='function'&&signedIn()?String(CL().token):null;
 /* Another account, or none: what is held is not about it. */
@@ -30,17 +33,18 @@ function proHere(){
   if(PRO.tok!==k)PRO={tok:k,me:null,err:'',busy:null,at:0};
   return PRO;
 }
+function proShown(){return PROON}
 function proState(){return proHere().me}
 function proError(){return proHere().err}
 function proLoad(){
   const mine=proHere();
-  if(!mine.tok)return PROFREE?Promise.resolve(false):api('billing/plan').then(function(r){PROFREE=r&&r.free||null;return!!PROFREE}).catch(function(){return false});
+  if(!mine.tok)return PROFREE?Promise.resolve(false):api('billing/plan').then(function(r){PROFREE=r&&r.free||null;PROON=!!r&&r.shown===true;return!!PROFREE}).catch(function(){return false});
   if(mine.busy)return mine.busy;
   const was=JSON.stringify([mine.me,mine.err]);
   mine.at=Date.now();
   return mine.busy=api('billing/me').then(function(r){
     if(!r||typeof r.launched!=='boolean')throw new Error(t('net.unreachable'));   // an answer that is not the plan
-    mine.me=r;mine.err='';if(r.free)PROFREE=r.free;
+    mine.me=r;mine.err='';PROON=r.shown===true;if(r.free)PROFREE=r.free;
   }).catch(function(e){mine.err=e&&e.message||t('net.unreachable')}).then(function(){
     mine.busy=null;
     return PRO===mine&&JSON.stringify([mine.me,mine.err])!==was;

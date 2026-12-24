@@ -258,7 +258,8 @@ t('every food is found by its whole English name and its whole Ukrainian name',(
 t('the words people type: onion / цибуля, whey / протеїн, zucchini / кабачок, cocoa powder / какао',()=>{
   const f=q=>X.foodMatches(q,ALL).map(x=>x.base);
   eq([f('onion'),f('цибуля'),f('whey'),f('протеїн'),f('zucchini'),f('кабачок'),f('cocoa powder'),f('какао')],
-    [['onion','onion-spring'],['onion','onion-spring'],['whey'],['whey'],['zucchini'],['zucchini'],['cocoa'],['cocoa']]);
+    /* the leek is «цибуля-порей» and the shallot «цибуля-шалот» (both added 23 Dec); the onion stays first */
+    [['onion','onion-spring','leek','shallot'],['onion','onion-spring','leek','shallot'],['whey'],['whey'],['zucchini'],['zucchini'],['cocoa'],['cocoa']]);
 });
 
 /* ---------- 5. what the recipes need ---------- */

@@ -88,6 +88,7 @@ interface   public/js/ui/screen-profile.js
 interface   public/js/ui/screen-day.js
 interface   public/js/ui/pulse-ui.js
 interface   public/js/core/view.js
+interface   public/js/core/last-seen.js
 interface   public/js/core/drafts.js
 
 design      public/js/ui/kit.js
@@ -168,6 +169,8 @@ training    public/js/ui/screen-meso.js
 training    public/js/ui/screen-plans.js
 training    public/js/ui/screen-exercise.js
 training    public/js/ui/screen-swap.js
+training    public/js/ui/screen-hurt.js
+training    public/js/domain/avoid.js
 training    public/js/ui/screen-draft.js
 training    public/js/ui/plan-*.js
 training    public/js/ui/workout-bar.js
@@ -221,6 +224,7 @@ nutrition   worker/supp-lookup.js
 
 food        public/js/domain/food*.js
 food        public/js/data/foods.js
+food        public/js/data/foods-more.js
 food        public/js/data/recipes.js
 food        public/js/domain/recipe-rules.js
 food        public/js/data/food-icons.js

@@ -15,7 +15,7 @@ a real watch. The code side is in `docs/GARMIN.md`. Requirements were checked ag
 - **Use a contact address on the app's own domain.** Developers report that free-mail and generic inboxes are turned
   down. This is their report, not one of Garmin's pages:
   https://github.com/the-momentum/open-wearables/blob/main/docs/providers/garmin-api-integration.mdx
-- **The programme changed in autumn 2026.** Three tiers: Personal, Starter, Enterprise. Starter: "Push only", history
+- **The programme changed in autumn 2026** (page read again 24 December). Three tiers: Personal, Starter, Enterprise. Starter includes the Activity, Health and Training APIs, "Push only", history
   "Not included", "User Capacity Limited" (the number is not on Garmin's pages; press says 1,000).
   — https://developer.garmin.com/gc-developer-program/overview/
 - **Read the agreement shown in the portal before accepting it, and save a copy.** The public text of 14 October 2026 has
