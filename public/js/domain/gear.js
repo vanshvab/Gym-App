@@ -42,8 +42,18 @@ const GEAR_BASE=['km','h','n','days','down'];
 const gearMap=k=>{const g=ST.gear, m=g&&typeof g==='object'&&g[k];return m&&typeof m==='object'?m:{}};
 const gearGet=id=>{const m=gearMap('item'), x=Object.prototype.hasOwnProperty.call(m,id)?m[id]:null;return x&&!x.off?x:null};
 const gearAll=k=>{const m=gearMap('item');return Object.keys(m).map(id=>m[id]).filter(x=>x&&!x.off&&x.k===k)};
-/* The things in use, the ones added first standing first; {out:true} the retired ones instead, the latest first. */
-const gearThings=o=>{const out=!!(o&&o.out);return gearAll('thing').filter(x=>!!x.out===out).sort((a,b)=>out?(a.out<b.out?1:a.out>b.out?-1:0):(a.made||0)-(b.made||0)||(a.id<b.id?-1:1))};
+/* The same order on every read and every device: a list whose rows trade places cannot be used from memory. First what
+   is time to check, then what new workouts take, then the last used; the rest, and every tie, by when it was added, by
+   name, by id. Retired ({out:true}): the latest first. */
+const gearTie=(a,b)=>(a.made||0)-(b.made||0)||(a.name||'').localeCompare(b.name||'')||(a.id<b.id?-1:a.id>b.id?1:0);
+const gearThings=o=>o&&o.out?gearAll('thing').filter(x=>x.out).sort((a,b)=>a.out<b.out?1:a.out>b.out?-1:gearTie(a,b)):gearInUse().slice();
+const gearInUse=()=>stMemo('gearInUse',[],function(){
+  const due={}, last={}; gearDue().forEach(c=>{const x=gearGet(c.of);due[x.k==='part'?gearHost(x):x.id]=1});
+  gearRides().forEach(r=>{if(r.g)last[r.g]=r.when;if(r.foot)last[r.foot]=r.when});
+  const def=x=>x.sports.some(s=>{const d=gearDefault(s,gearSlot(x));return!!d&&d.id===x.id});
+  return gearAll('thing').filter(x=>!x.out).map(x=>({x:x,due:due[x.id]?0:1,def:def(x)?0:1,last:last[x.id]||''}))
+    .sort((a,b)=>a.due-b.due||a.def-b.def||(a.last<b.last?1:a.last>b.last?-1:gearTie(a.x,b.x))).map(o=>o.x);
+});
 
 /* 'foot' for what is worn beside the main thing, '' for the main thing itself. */
 const gearSlot=x=>x&&x.k==='thing'&&(GEAR_KINDS[x.kind]||{}).foot?'foot':'';
@@ -59,8 +69,10 @@ function gearWhen(w){
 }
 
 /* ---------- the workouts, each once, and the thing each was done on ---------- */
-/* Every name a workout is known by: the outside ids survive an import taken back and brought in again, so they come first. */
-const gearKeys=a=>a.sessRec?['s:'+a.id]:actExts(a).map(x=>'e:'+x).concat('i:'+a.id);
+/* Every name a workout is known by: the outside ids survive an import taken back and brought in again, so they come first.
+   The id of what a connected service added to it comes last: a choice is written under the first, and that one can be cut off. */
+const gearKeys=a=>a.sessRec?['s:'+a.id]:[a.ext].concat((a.srcs||[]).map(s=>s&&!s.via&&s.ext)).filter(Boolean).map(x=>'e:'+x)
+  .concat('i:'+a.id,(a.srcs||[]).filter(s=>s&&s.via&&s.ext).map(s=>'e:'+s.ext));
 const gearNameKey=s=>String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ');
 /* The kinds' defaults in the order they came into force: {type:[{when, g}]}; footwear under 'foot|type'. */
 function gearDefs(){
@@ -88,7 +100,7 @@ const gearRides=()=>stMemo('gearRides',[],function(){
       const g=gearDefAt(defs,gearSlotKey(slot,a.type),when); return[g,g?'def':''];
     };
     const [g,how]=pick('',!!file&&!shoe), [foot,footHow]=pick('foot',shoe);
-    out.push({key:keys[0],keys:keys,id:a.id,sess:!!a.sessRec,date:a.date,when:when,type:a.type,km:+a.dist>0?+a.dist:0,min:+a.dur>0?+a.dur:0,
+    out.push({key:keys[0],keys:keys,id:a.id,act:a.via?a.id:'',sess:!!a.sessRec,date:a.date,when:when,type:a.type,km:+a.dist>0?+a.dist:0,min:+a.dur>0?+a.dur:0,
       down:+a.down>0?+a.down:0,g:g,how:how,foot:foot,footHow:footHow,file:how==='ask'?String(a.gearN).trim():''});
   });
   return out.sort((a,b)=>a.when<b.when?-1:a.when>b.when?1:0);
@@ -127,7 +139,7 @@ const gearHost=x=>{const o=(x.on||[])[(x.on||[]).length-1];return o&&!o.to?o.g:'
 /* {now, was}: mounted on this thing now, and what has been on it before, the latest first. */
 function gearParts(g){
   const last=x=>x.on.filter(o=>o.g===g).reduce((m,o)=>o.to>m?o.to:m,''), P=gearAll('part');
-  return{now:P.filter(x=>!x.out&&gearHost(x)===g).sort((a,b)=>(a.made||0)-(b.made||0)||(a.id<b.id?-1:1)),
+  return{now:P.filter(x=>!x.out&&gearHost(x)===g).sort(gearTie),
     was:P.filter(x=>(x.out||gearHost(x)!==g)&&(x.on||[]).some(o=>o.g===g)).sort((a,b)=>last(a)<last(b)?1:-1)};
 }
 /* Parts in use that are on nothing: taken off, or their bike was deleted. */
@@ -144,11 +156,12 @@ function gearCareOf(c){
   const e=c.every, used=e?sum[e.m]:null;
   return{id:c.id,of:c.of,kind:c.kind,name:c.name,every:e,since:sum,used:used,left:e&&used!=null?Math.max(0,Math.round((e.v-used)*100)/100):null,due:!!e&&used!=null&&used>=e.v,last:last};
 }
-const gearCare=id=>gearAll('care').filter(c=>c.of===id).sort((a,b)=>(a.made||0)-(b.made||0)||(a.id<b.id?-1:1)).map(gearCareOf);
-/* Every «time to check» of what is in use: a thing not retired, or a part mounted on one. */
+/* The care of one thing or part: what is time to check first, then the one done last; ties as they were added. */
+const gearCare=id=>gearAll('care').filter(c=>c.of===id).sort(gearTie).map(gearCareOf).sort((a,b)=>(b.due?1:0)-(a.due?1:0)||(a.last<b.last?1:a.last>b.last?-1:0));
+/* Every «time to check» of what is in use: a thing not retired, or a part mounted on one. The one furthest past its number first. */
 function gearDue(){
   const live=x=>!!x&&!x.out&&(x.k==='thing'||(h=>!!h&&!h.out)(gearGet(gearHost(x))));
-  return gearAll('care').filter(c=>live(gearGet(c.of))).map(gearCareOf).filter(c=>c.due);
+  return gearAll('care').filter(c=>live(gearGet(c.of))).sort(gearTie).map(gearCareOf).filter(c=>c.due).sort((a,b)=>b.used/b.every.v-a.used/a.every.v);
 }
 
 /* ---------- writing ---------- */
@@ -157,6 +170,12 @@ function gearWrite(sec,o){
   const m=ST.gear[sec]=gearMap(sec);
   Object.keys(o).forEach(k=>{m[k]=Object.assign({},o[k],{at:Math.max(stampAt(),(m[k]&&m[k].at||0)+1)})});
   save();
+}
+/* Which thing workouts were done on. On one a connected service brought, the choice also names that workout by our own id
+   (`act`): when the workout goes, so does the choice, on every device (core/gear-keep.js gearSweep). */
+function gearUseWrite(o){
+  const R={}; gearRides().forEach(r=>{if(r.act)r.keys.forEach(k=>{R[k]=r.act})});
+  Object.keys(o).forEach(k=>{const act=R[k.replace(/^foot\|/,'')];if(act)o[k].act=act}); gearWrite('use',o);
 }
 const gearPut=list=>{const o={};list.forEach(x=>{o[x.id]=x});gearWrite('item',o);return list.map(x=>x.id)};
 const gearNum=v=>typeof v==='number'&&isFinite(v)&&v>0?v:0;
@@ -252,7 +271,7 @@ function gearDefaultSet(type,g,when,slot){
   const x=g?gearGet(g):null, w=gearWhen(when); if(!w||(g&&(!x||x.k!=='thing'||x.out||x.sports.indexOf(type)<0)))return false;
   const s=x?gearSlot(x):slot||'', pin={};
   gearRides().forEach(r=>{const how=s?r.footHow:r.how;if(r.type===type&&r.date===w.slice(0,10)&&r.when.slice(11)==='23:59'&&(how==='def'||how===''))pin[gearSlotKey(s,r.key)]={g:s?r.foot:r.g}});
-  if(Object.keys(pin).length)gearWrite('use',pin);
+  if(Object.keys(pin).length)gearUseWrite(pin);
   gearWrite('def',{[gearSlotKey(s,type)+'|'+w]:{g:g||''}}); return true;
 }
 /* The defaults this thing holds at that moment, ended. */
@@ -265,10 +284,10 @@ function gearAssign(keys,g,slot){
   const x=g?gearGet(g):null, s=x?gearSlot(x):slot||'', R={}, o={}, was=[]; if(g&&(!x||x.k!=='thing'))return null;
   gearRides().forEach(r=>r.keys.forEach(k=>{R[k]=r}));
   (keys||[]).forEach(k=>{const r=R[k], id=r&&gearSlotKey(s,r.key);if(r&&!o[id]){was.push({key:id,g:(s?r.footHow:r.how)==='hand'?(s?r.foot:r.g):null});o[id]={g:g==null?null:g}}});
-  if(was.length)gearWrite('use',o);
+  if(was.length)gearUseWrite(o);
   return was;
 }
-function gearAssignBack(was){const o={};(was||[]).forEach(w=>{o[w.key]={g:w.g}});if(Object.keys(o).length)gearWrite('use',o)}
+function gearAssignBack(was){const o={};(was||[]).forEach(w=>{o[w.key]={g:w.g}});if(Object.keys(o).length)gearUseWrite(o)}
 /* What an assignment would add to a thing, before it is made: the person's own «before the app» may already hold it. */
 const gearAdds=(keys,g)=>gearSum(gearRides().filter(r=>!gearOn(r,g)&&r.keys.some(k=>(keys||[]).indexOf(k)>=0)));
 /* The names in imported files nobody has matched yet: [{name, n, types, from, to}], the most used first. A workout with
@@ -285,15 +304,15 @@ function gearMatch(name,g){
   const k=gearNameKey(name), x=g?gearGet(g):null; if(!k||(g&&(!x||x.k!=='thing')))return false;
   gearWrite('name',{[k]:{g:g==null?null:g,n:gearText(name)}}); return true;
 }
-/* Which workouts the person chose a thing for, by the outside ids they no longer have: a service whose agreement asks for
-   everything it brought to go takes its ids out of here too (data/links.js linkPurge). Gone, not switched off: the id
-   itself is what has to go. How many. */
-function gearForget(exts){
-  const m=gearMap('use'), gone={}; (exts||[]).forEach(e=>{if(e){gone['e:'+e]=1;gone['foot|e:'+e]=1}});
-  const l=Object.keys(m).filter(k=>gone[k]); l.forEach(k=>{delete m[k]}); if(l.length)save(); return l.length;
-}
-/* What a service's workouts gave each thing, to be said before its link ends: [{id, km, h, n}], only what would be lost. */
-function gearLoses(acts){
-  const ids={}; (acts||[]).forEach(a=>{ids['i:'+a.id]=1});
-  return gearThings().map(x=>({id:x.id,sum:gearSum(gearRidesOf(x.id).filter(r=>r.keys.some(k=>ids[k])))})).filter(o=>o.sum.n).map(o=>({id:o.id,km:o.sum.km,h:o.sum.h,n:o.sum.n}));
+/* What each thing would lose if what a connected service brought went (data/links.js linkPurge), to be said before it goes:
+   its workouts whole, and from a workout of another source the distance or the time it filled in. The most lost first. */
+function gearLoses(p){
+  const cut={}; (ST.activities||[]).forEach(function(a){
+    const all=a.via===p, keys={}; (a.srcs||[]).forEach(s=>{if(s&&s.via===p)(s.keys||[]).forEach(k=>{keys[k]=1})});
+    if(all||keys.dist||keys.dur)cut[a.id]={all:all,km:all||keys.dist,min:all||keys.dur};
+  });
+  return gearAll('thing').map(function(x){
+    const l=gearRidesOf(x.id).filter(r=>!r.sess&&cut[r.id]), whole=l.filter(r=>cut[r.id].all), s=gearSum(l.map(r=>Object.assign({},r,{km:cut[r.id].km?r.km:0,min:cut[r.id].min?r.min:0})));
+    return{id:x.id,km:s.km,h:s.h,n:whole.length,days:gearSum(whole).days};
+  }).filter(o=>o.km||o.h||o.n).sort((a,b)=>b.km-a.km||b.h-a.h);
 }

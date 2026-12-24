@@ -47,7 +47,8 @@ const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]}};
    «нічого зайвого бути не має. Дублікатів також»; docs/redesign/ia.md 2 and 8).
      tab   whose page it is: its hue and its button in the bar are the live ones while it is open
      mode  the mode of the tab's switch it is: [the view choice, its value, the mode a tab with no choice yet opens] */
-const TAB_PAGES={strategy:{tab:'food',mode:['food.scope','strategy','log']}};
+const TAB_PAGES={strategy:{tab:'food',mode:['food.scope','strategy','log']},
+  recipes:{tab:'food',mode:['food.scope','recipes','log']}};
 const tabPageNow=()=>{const c=typeof NAV!=='undefined'&&NAV.length?NAV[NAV.length-1]:null;return c&&Object.prototype.hasOwnProperty.call(TAB_PAGES,c.screen)?TAB_PAGES[c.screen]:null};
 /* The tab whose page is on screen. */
 const tabShown=()=>{const p=tabPageNow();return p?p.tab:TAB};

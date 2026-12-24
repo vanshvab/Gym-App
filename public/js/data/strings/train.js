@@ -533,7 +533,8 @@ strings('sore',{
 /* pain is not soreness (domain/avoid.js injuries) */
 strings('pain',{
   title:  ['Where does it hurt?', 'Де болить?'],
-  hint:   ['Joint or sharp pain is not soreness: exercises that load the place are marked, a swap is offered, and their weight stops climbing until you remove it in Profile.', 'Біль у суглобі чи гострий — не кріпатура: вправи, що навантажують це місце, позначаються, пропонується заміна, а вага в них перестає рости, доки не прибереш це в профілі.'],
+  hint:   ['Joint or sharp pain is not soreness. Movements whose main muscles belong to the marked place lose the sets not done yet, and a swap is offered. If you keep one by hand, its weight does not go up. The rest stay, even if they load this place. The mark comes off in Profile.',
+           'Біль у суглобі чи гострий — не кріпатура. У вправах, де основні мʼязи з позначеного місця, незроблені сети прибираються й пропонується заміна. Якщо лишити таку вправу вручну, вага в ній не росте. Решта лишається, навіть якщо вантажить це місце. Позначка знімається у профілі.'],
   doctor: ['If the pain stays, see a doctor or a physiotherapist.', 'Якщо біль тримається — до лікаря чи фізіотерапевта.'],
   saved:  ['Marked: {area}', 'Позначено: {area}'],
   hold:   ['Loads a painful place ({area}): weight held', 'Навантажує болюче місце ({area}): вага не росте'],
@@ -667,4 +668,27 @@ strings('rir',{
   all:       ['All sets of this exercise', 'Усі сети вправи'],
   allTitle:  ['{name} for sets', '{name} для сетів'],
   done:      ['Done', 'Готово'],
+});
+
+/* the workout on a computer: the column beside the sets (ui/desk-log.js) */
+strings('dlog',{
+  side:    ['Beside the workout', 'Поруч із тренуванням'],
+  rest:    ['Rest', 'Відпочинок'],
+  restOf:  ['of {t}', 'із {t}'],
+  restNext:['after the set', 'після сету'],
+  skip:    ['Skip', 'Пропустити'],
+  last:    ['Last times', 'Минулі рази'],
+  first:   ['Not done before', 'Ще не виконувалась'],
+  reps:    ['{n} reps', '{n} повт.'],
+  km:      ['{n} km', '{n} км'],
+  list:    ['Exercises', 'Вправи'],
+  of:      ['{n} of {all}', '{n} з {all}'],
+  add:     ['Add exercise', 'Додати вправу'],
+  kEnter:  ['save the set and go to the next', 'зберегти сет і перейти далі'],
+  up:      ['Up arrow', 'Стрілка вгору'],
+  down:    ['Down arrow', 'Стрілка вниз'],
+  kStep:   ['a step more or less', 'на крок більше чи менше'],
+  kTab:    ['next field', 'наступне поле'],
+  kEsc:    ['leave the field or close the window', 'вийти з поля чи закрити вікно'],
+  kMove:   ['move the chosen exercise', 'пересунути вибрану вправу'],
 });

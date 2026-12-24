@@ -45,6 +45,7 @@ function syncSnapshot(){
      state had news (test/reads-dont-write.test.js). */
   const cy=ST.cycle, cyFull=!!(cy&&typeof cy==='object'&&((Array.isArray(cy.periods)&&cy.periods.length)||(Array.isArray(cy.days)&&cy.days.length)||cy.has||cy.ask));
   Object.keys(ST).forEach(k=>{if(SYNC_SKIP.indexOf(k)<0&&!(keep&&k==='cycle'&&cyFull))o[k]=ST[k]});
+  if(syncGearHere()&&gearAny(o.gear))delete o.gear;      // only on this phone without its own yes (core/gear-keep.js)
   if(keep){
     const less=(f,re)=>{if(!syncRec(o[f]))return;const g={};let n=0;for(const k in o[f])if(re.test(k))n++;else g[k]=o[f][k];if(n)o[f]=g};
     less('gone',/^cyc(day)?:/);
@@ -57,6 +58,8 @@ function syncSnapshot(){
 }
 /* The cycle is kept on this phone only, for want of its own consent. */
 const syncCycHere=()=>typeof privLocal==='function'&&privLocal();
+/* The gear likewise: until its question is answered yes (core/gear-keep.js). */
+const syncGearHere=()=>typeof gearHere==='function'&&gearHere();
 /* A line of the sync's journal about one of the cycle's lists (SYNC_HISTORY). */
 const syncCycLine=e=>/period first days|cycle days/.test(JSON.stringify(e)||'');
 /* The two places in the diet's records that say something of the cycle: a check-in held for the
@@ -231,10 +234,10 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['exAliases','*'],['oddOk','*'],
+const SYNC_DECISIONS=[['food','phase'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
-  ['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
-     // has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
+  ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
+     // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
      // a product of one's own in place of a recipe's ingredient (domain/recipe-rules.js)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
@@ -272,8 +275,8 @@ function syncRemember(st){
 function syncGuardPush(snap){
   const c=CL(); if(!syncRec(c.dec))return snap;
   /* Kept on this phone: the cycle's remembered answers are not put into what is sent. */
-  const here=syncCycHere();
-  for(const p0 of SYNC_DECISIONS)for(const p of here&&p0[0]==='cycle'?[]:syncDecPaths(p0,[snap],c.dec)){
+  const here=syncCycHere(), gear=syncGearHere();
+  for(const p0 of SYNC_DECISIONS)for(const p of here&&p0[0]==='cycle'||gear&&p0[0]==='gear'?[]:syncDecPaths(p0,[snap],c.dec)){
     const key=p.join('.'), had=c.dec[key]; if(!syncRec(had))continue;
     const o=syncPath(snap,p.slice(0,-1)); if(!o)continue;
     const k=p[p.length-1], v=o[k];
@@ -642,7 +645,9 @@ function syncApply(state){
      it displaced. Four times Ivan has re-chosen the same rate and every
      investigation had to reason backwards from the end state. */
   const was=ST.food&&ST.food.phase?Object.assign({},ST.food.phase):null;
+  if(syncGearHere()&&state)state.gear=gearJoin(state.gear,ST.gear);      // the account has none of it to give back
   ST=Object.assign(syncFill(blank(),state||{}),keep);
+  if(typeof gearSweep==='function')gearSweep(ST,CL().dec);      // a workout that is gone takes the gear chosen on it (core/gear-keep.js)
   /* One decision, written down twice, merged by two different rules: the
      phase whole by its stamp, profile.goal field by field with no stamp. A
      merge could therefore leave today's phase beside the other device's
@@ -664,6 +669,10 @@ function syncApply(state){
   if(typeof normalizeAiImport==='function')try{normalizeAiImport()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
+  /* A preparation plan rebuilt on two phones: its entries are brought to one plan (domain/prep.js). Before syncRemember:
+     what is remembered is put back into every push. */
+  let moved=false;
+  if(typeof normalizePrep==='function')try{moved=normalizePrep()}catch(e){}
   const ph=ST.food&&ST.food.phase;
   if(ph&&ph.kind&&ph.at&&ST.profile&&ST.profile.goal!==ph.kind){
     if(typeof phaseNote==='function')phaseNote('sync: the goal follows the phase that arrived',ph,{note:'goal was '+ST.profile.goal});
@@ -681,6 +690,7 @@ function syncApply(state){
      win every later merge by sheer coincidence of having synced. */
   syncBaseReset();
   save();
+  return moved;      // written here, so the account does not have it yet
 }
 /* Never synced on this device: what the account holds wins every setting, and
    this device's records are added to it — a fresh phone's blank profile must
@@ -720,13 +730,14 @@ function syncEmpty(s){
     !!f.phase||!!(f.phases||[]).length||!!(f.checkins||[]).length||
     !!((f.goals||{}).kcal>0)||!!f.plan||
     !!(w.on||w.goal>0||Object.keys(w.log||{}).length||(w.ent||[]).length)||
-    !!Object.keys((s.learn||{}).dec||{}).length||
+    !!Object.keys((s.learn||{}).dec||{}).length||!!Object.keys(s.prep||{}).length||
     !!(s.soreLog||[]).length;
   /* A watch archive or any file imported before signing in is on the device too: counted
      as empty, the account's copy was taken whole and the days of sleep, HRV and resting
      pulse went with it, and the import could no longer be undone (audit A5, P1-3). */
   return !told&&!(s.sessions||[]).length&&!(s.mesos||[]).length&&
     !(f.log||[]).length&&!(s.customEx||[]).length&&
+    !Object.keys((s.gear||{}).item||{}).length&&
     !(s.activities||[]).length&&!Object.keys(s.daily&&typeof s.daily==='object'?s.daily:{}).length&&!(s.imports||[]).length;
 }
 
@@ -798,10 +809,11 @@ async function syncPush(){
   const json=JSON.stringify(snap), h=syncHash(json);
   if(h===CL().hash)return;
   /* The cycle is about to go: only on the account's answer as it stands now. */
-  if(syncCycAccount()&&typeof consentFresh==='function'){
+  const cyc=syncCycAccount(), gear=typeof gearAny==='function'&&gearAny(snap.gear)&&!syncGearHere();      // the gear likewise
+  if((cyc||gear)&&typeof consentFresh==='function'){
     await consentFresh();
     if(!syncAllowed())return;
-    if(syncCycHere())return syncPush();
+    if(cyc&&syncCycHere()||gear&&syncGearHere())return syncPush();
   }
   const pk=await syncPack(json);
   try{
@@ -839,6 +851,7 @@ async function syncPull(){
   const local=syncSnapshot();
   /* Nothing changed here since the last sync, or nothing here at all: the
      account's copy is simply taken. Otherwise the two are merged and sent. */
+  let moved=false;
   const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||syncEmpty(local);
   if(pure){
     if(!CL().rev&&ST.settings&&ST.settings.lang)       // a fresh device keeps the language just chosen on it
@@ -848,10 +861,10 @@ async function syncPull(){
        merge, so a device that was behind can have written its stale copy
        over a newer decision. Those are kept here, and what was deleted
        stays deleted, exactly as on the merging path. */
-    syncApply(syncSweepGone(syncSettlePicks(syncKeepDecisions(server,local),local,server),local,server));
+    moved=syncApply(syncSweepGone(syncSettlePicks(syncKeepDecisions(server,local),local,server),local,server));
   }else syncApply(syncCombine(server));
   CL().rev=r.rev; CL().syncedAt=r.updated_at;
-  CL().hash=pure?syncHash(JSON.stringify(syncSnapshot())):null;
+  CL().hash=pure&&!moved?syncHash(JSON.stringify(syncSnapshot())):null;
   save();
   if(syncShown()!==seen&&typeof renderBg==='function')renderBg();
   return syncPush();
@@ -932,6 +945,7 @@ function syncSettled(){
    account's bookkeeping goes with the data: the history and decisions this device
    remembers (CL().hist, CL().dec) are A's and must not guard anything of B's. */
 function syncStartOver(owner,name){
+  if(typeof gearPutAside==='function')gearPutAside(syncOwner());
   const c=CL(), s=ST.settings||{}, keep={lang:s.lang,theme:s.theme};
   const onboard=ST.onboard, invite=ST.invite;
   clearTimeout(SYNCT);SYNCT=null;syncRetryClear();
@@ -949,6 +963,7 @@ function syncStartOver(owner,name){
 async function syncLeave(){
   if(!signedIn())return'';
   if(ST.draft)return'workout';
+  if(typeof gearPutAside==='function'&&!gearPutAside(syncOwner()))return'onlyHere';      // no room to put it aside: it would be lost
   if(syncEmpty(syncSnapshot()))return'';
   if(!syncAllowed())return'onlyHere';
   clearTimeout(SYNCT);SYNCT=null;
@@ -1179,6 +1194,7 @@ let SYNC_DEVOWN=null;
 saveHook('after',function(){
   const o=syncOwner(); if(o===SYNC_DEVOWN)return; SYNC_DEVOWN=o;
   if(typeof privOwner==='function')privOwner(o);
+  if(typeof gearTakeBack==='function')gearTakeBack(o);
   if(typeof photoJoin==='function')photoJoin();
 });
 document.addEventListener('visibilitychange',()=>{

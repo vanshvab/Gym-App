@@ -53,6 +53,7 @@ function viewFor(cur,ob){
     if(cur.screen==='shared')return viewShared(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewFoodTab('strategy');
+    if(cur.screen==='recipes')return viewFoodTab('recipes');
     if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
     if(cur.screen==='progImport')return viewProgImport();
@@ -107,6 +108,10 @@ function viewFor(cur,ob){
     if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
+    /* For trainers and partners, the application by letter (ui/screen-forwork.js) */
+    if(cur.screen==='forwork'&&FORWORK_ON)return viewForwork();
+    if(cur.screen==='forworkKind'&&FORWORK_ON)return viewForworkKind(cur.params);
+    if(cur.screen==='forworkAsk'&&FORWORK_ON)return viewForworkAsk(cur.params);
     /* the partner programme, off until PARTNER_ON (ui/screen-partner.js) */
     if(cur.screen==='partner'&&PARTNER_ON)return viewPartner();
     if(cur.screen==='partnerTip'&&PARTNER_ON)return viewPartnerTip(cur.params);
@@ -143,6 +148,20 @@ function viewFor(cur,ob){
     if(cur.screen==='zones')return viewZones(cur.params);
     if(cur.screen==='calEdit')return viewCalEdit(cur.params);
     if(cur.screen==='act')return viewAct(cur.params);
+    /* gear, off until GEAR_OPEN (ui/screen-gear.js) */
+    if(GEAR_OPEN){
+      if(cur.screen==='gear')return viewGear();
+      if(cur.screen==='gearItem')return viewGearItem(cur.params);
+      if(cur.screen==='gearEdit')return viewGearEdit(cur.params);
+      if(cur.screen==='gearKit')return viewGearKit(cur.params);
+      if(cur.screen==='gearPart')return viewGearPart(cur.params);
+      if(cur.screen==='gearSwap')return viewGearSwap(cur.params);
+      if(cur.screen==='gearRem')return viewGearRem(cur.params);
+      if(cur.screen==='gearOld')return viewGearOld();
+      if(cur.screen==='gearFile')return viewGearFile();
+      if(cur.screen==='gearOut')return viewGearOut();
+      if(cur.screen==='gearAll')return viewGearAll(cur.params);
+    }
     if(cur.screen==='curve')return viewCurve();
     if(cur.screen==='thrEdit')return viewThrEdit(cur.params);
     if(cur.screen==='thrTest')return viewThrTest(cur.params);
@@ -218,6 +237,7 @@ function render(){
      the visible part of the page being left, and its header, are kept live to
      slide away. First, before anything here retitles the header. A redraw of
      the screen already on shows no motion. */
+  try{segKeep()}catch(e){}           // the switch in the bar stays where it was slid (ui/kit.js)
   let motion=null;
   try{motion=ntBegin(was,SCREENTAB,NAVDEPTH,now)}catch(e){motion=null;try{ntFinish()}catch(_){}}
   /* The area's hue (<html data-area>, ui/tabs.js) is set before the page is
@@ -302,6 +322,7 @@ function render(){
   try{ntRelease()}catch(e){}
   viewPut(V(),tr(html),BGNOW&&now===was&&TAB===SCREENTAB);
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
+  try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
      opened from a scrolled diary started part-way down and then jumped as
@@ -327,11 +348,13 @@ function render(){
   try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
+  try{fwAfterRender(now)}catch(e){}   // an application keeps what is typed (ui/screen-forwork.js)
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
+  try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
@@ -339,6 +362,7 @@ function render(){
   try{signDot()}catch(e){}           // the red dot on More while signed out (ui/pulse-ui.js)
   /* The running workout follows the lifter to every screen but its own. */
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
+  try{deskLogDraw()}catch(e){}       // the workout's side column on a computer (ui/desk-log.js)
   try{hydrateAvas()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
@@ -378,6 +402,7 @@ function render(){
 function viewPut(v,html,patch){
   const tpl=document.createElement('template'); tpl.innerHTML=html;
   const prev=v.__prev;
+  if(typeof deskUndo==='function')deskUndo();   // a wide screen's places are taken out first (ui/desktop.js), and laid again after
   /* The pinned switch, and a row pinned under it, were moved into the app bar after the last drawing
      (segDock, ui/kit.js), each leaving a mark: they go back to their places first. */
   if(patch){const back={segdock:document.querySelector('#barSeg>.k-segbar'),pindock:document.querySelector('#barSeg>.k-pinrow')}, w=document.createTreeWalker(v,NodeFilter.SHOW_COMMENT), marks=[];
@@ -485,6 +510,8 @@ try{if(normalizeExMerged())save()}catch(e){}
 /* One imported workout, one record: copies joined in by a sync are folded (domain/imports.js). */
 try{if(normalizeSessions())save()}catch(e){}
 try{if(normalizeGarminRpe())save()}catch(e){}
+/* A preparation plan: one plan's entries after two phones changed it, and the week that has come near (domain/prep.js). */
+try{if(normalizePrep())save()}catch(e){}
 /* The program-import AI answer, from a bare true to a dated decision (domain/imports.js). */
 try{if(normalizeAiImport())save()}catch(e){}
 /* The routine was kept twice (meal settings, supplements); read once into ST.profile.day. */

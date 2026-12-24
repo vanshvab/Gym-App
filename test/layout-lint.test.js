@@ -435,6 +435,8 @@ const CREW_SCREENS=[
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'bring',     go:CREW_SIGN+"CL().inv={who:clInvWho(),tok:'0123456789abcdef0123456789abcdef'};CLINV=null;NAV=[{screen:'bring'}];TAB='me'"},
+  /* The application of For trainers and partners, with the keyboard; its other pages come with ND_SCREENS (test/sweep.js) */
+  {id:'forworkAsk', go:"TAB='me';FWNOW=null;NAV=[{screen:'forwork'},{screen:'forworkAsk',params:{k:'coach'}}]", input:'#fw_about'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
   /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
@@ -685,11 +687,19 @@ function LINT(o){
 const only0=(sheet,kb)=>sheet||kb==='x';
 let pass=0,fail=0;
 function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
-/* Two halves, so each stays well inside the runner's time limit: this file
-   lints the screens, test/layout-lint-sheets.test.js the sheets. They share
-   the one baseline; each judges only its own lines (sheet ones start "sheet:"). */
+/* The screens and the sheets apart (test/layout-lint-sheets.test.js has the sheets). They share the one baseline; each
+   run judges only its own lines (sheet ones start "sheet:"). */
+/* The screens in PARTS runs of about the same length, in their order (a file each: this one is part 1). In one piece
+   they took over 10 minutes on GitHub: the time limit stopped the test in every pull request, it ran again alone, and
+   the shard it was in ended at 23 of its 25 minutes, or was cut off (24 Dec, #549). Every screen is in exactly one. */
+const PARTS=5;
+function partOf(n){const a=SCREENS.concat(CREW_SCREENS), at=i=>Math.round(a.length*i/PARTS);return a.slice(at(n-1),at(n))}
 async function main(part){
-  const mine=k=>part==='sheets'?k.startsWith('sheet:'):!k.startsWith('sheet:');
+  const list=part==='sheets'?SHEETS.concat(CREW_SHEETS):part?partOf(part):SCREENS.concat(CREW_SCREENS), ids=new Set(list.map(x=>x.id));
+  /* A line of the list is judged by the part that draws its screen. One whose screen is in no part (renamed, taken out)
+     is part 1's, so it is still said. */
+  const lost=id=>!SCREENS.concat(CREW_SCREENS).some(x=>x.id===id);
+  const mine=k=>{const id=k.split('|')[0];return part==='sheets'?k.startsWith('sheet:'):!k.startsWith('sheet:')&&(!part||ids.has(id)||part===1&&lost(id))};
   let P;
   try{P=await boot({lang:'uk',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
@@ -698,7 +708,7 @@ async function main(part){
   const found={}; // key -> first context
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
-    for(const S of (part==='sheets'?SHEETS.concat(CREW_SHEETS):SCREENS.concat(CREW_SCREENS))){
+    for(const S of list){
       const sheet=S.id.startsWith('sheet:');
       /* Full rules: with the keyboard on the iPhone 13. The sideways rules:
          with the keyboard on every iPhone. */
@@ -749,7 +759,7 @@ async function main(part){
      on a new screen is new. The body map numbers its drawings (#bm5, #bm6 …) as
      it goes, so the number is left out of that match. */
   const tailOf=k=>k.slice(k.indexOf('|')).replace(/#bm\d+/g,'#bm');
-  const known=new Set(base.map(tailOf));
+  const known=new Set((part==='sheets'?base:all.filter(k=>!k.startsWith('sheet:'))).map(tailOf));   // the old screen may be in another part
   const inherited=k=>k.indexOf('nd-')===0&&known.has(tailOf(k));
   let fresh=REBASE?[]:keys.filter(k=>base.indexOf(k)<0&&!inherited(k)), gone=REBASE?[]:base.filter(k=>keys.indexOf(k)<0);
   /* --prune takes fixed lines out — the only edit to the list that needs no agreement. */
@@ -765,7 +775,7 @@ async function main(part){
   });
   /* The body figure at the end of a page: with the page's own room it stands clear of the tab bar though the pictures
      cut inside it reach under it; without that room it ends under the bar and is caught. */
-  if(part!=='sheets')await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
+  if(!part||part===1)await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
     await pg.setViewportSize({width:375,height:667});
     const at=low=>pg.evaluate(async a=>{
       NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech');
@@ -784,5 +794,6 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
-if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');
+module.exports={main,PARTS,partOf,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
+/* By hand the whole list at once with --all, and always with --report, --prune and --rebaseline. */
+if(require.main===module)main(process.argv.includes('--sheets')?'sheets':REPORT||PRUNE||REBASE||process.argv.includes('--all')?0:1);

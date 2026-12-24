@@ -77,6 +77,9 @@ const SCREEN_OF={
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
   'friend followed':'friend','sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
   'sheet:friend menu':'friend','sheet:followed menu':'friend',
+  /* For trainers and partners (Ivan, 24 Dec; ui/screen-forwork.js) */
+  'forwork-coach':'forworkKind','forwork-food':'forworkKind','forwork-gym':'forworkKind','forwork-shop':'forworkKind','forwork-club':'forworkKind','forwork-blog':'forworkKind',
+  'forwork-ask':'forworkAsk','forwork-letter':'forworkAsk',
   /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
   compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
@@ -106,8 +109,12 @@ const SCREEN_OF={
   'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio',
   'nd-history-bike':'endurHist',
   'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','sheet:builder: a step':'sbStep','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
+  /* gear (ui/screen-gear.js, GEAR_OPEN) */
+  'nd-gear':'gear','nd-gear-none':'gear','nd-gear-in':'viewTrain','nd-gear-off':'viewTrain','nd-gear-bike':'gearItem','nd-gear-shoes':'gearItem','nd-gear-board':'gearItem','nd-gear-new':'gearEdit','nd-gear-set':'gearEdit',
+  'nd-gear-kit':'gearKit','nd-gear-part':'gearPart','nd-gear-part-set':'gearPart','nd-gear-swap':'gearSwap','nd-gear-rem':'gearRem','nd-gear-rem-set':'gearRem','nd-gear-old':'gearOld','nd-gear-file':'gearFile','nd-gear-out':'gearOut','nd-gear-all':'gearAll',
+  'sheet:gear: a part':'gearPartSheet','sheet:gear: move a part':'gearMoveSheet','sheet:gear: which thing takes past workouts':'gearOldTo','sheet:gear: what a name in a file is':'gearFileSheet','sheet:gear: what a workout was done on':'gearPick',
   'nd-form':'form','nd-form-short':'form','nd-form-all':'form','nd-form-home':'viewTrain','sheet:form: how to read':'formInfo','sheet:AI: off everywhere':'accAiOffSheet',
-  'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-month':'cal','nd-cal-moving':'cal','nd-cal-day':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-add-gym':'calAdd',
+  'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-month':'cal','nd-cal-moving':'cal','nd-cal-day':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-ready':'calAdd','nd-cal-mine':'calAdd','nd-cal-mine-none':'calAdd','nd-cal-add-gym':'calAdd',
   'sheet:calendar: pause':'calPauseSheet','sheet:calendar: another day':'calDays','sheet:calendar: why likely':'calEstInfo',
   'nd-patterns':'recPat','nd-improve':'recHow',
   /* the chat with reactions, the exercise search, the coach's sheets, the cycle's sheets, the swap's list */

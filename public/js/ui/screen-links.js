@@ -21,7 +21,7 @@ function viewLink(params){
         LINKBAD[p]?linkP(t('links.bad',{n:LINKBAD[p]}),'sm muted'):'')+'</div>',
       held?'<div class="card" id="ln_held">'+uiStack('<b class="sm">'+esc(t('links.heldT',{n:held}))+'</b>',linkP(t('links.heldBody'),'sm muted'),uiBtn(t('links.heldLook'),"linkHeld('"+x.id+"')"))+'</div>':'',
       uiBtn(t('links.disconnect'),"linkOffAsk('"+x.id+"')",'ghost'));
-  }else body=uiStack(linkP(x.lost&&LINK_DROPS[p]&&x.lostAt?t('links.lostDrop',{name:x.name,date:fmtDate(new Date(x.lostAt+LINK_LOST_KEEP).toISOString().slice(0,10),{day:'numeric',month:'long'})}):t(x.lost?'links.lost':'links.intro',{name:x.name})),x.lost?'':linkP(p==='polar'?t('links.noBefore',{name:x.name}):t('links.before',{name:x.name}),'sm muted')   /* docs/links.md */,linkP(t('links.privacy'),'tiny dim'),linkP(t('links.noAi',{name:x.name}),'tiny dim'),LINK_DROPS[p]&&!x.lost?linkP(t('links.dropNote',{name:x.name}),'tiny dim'):'',
+  }else body=uiStack(linkP(x.lost&&LINK_DROPS[p]&&x.lostAt?t('links.lostDrop',{name:x.name,date:fmtDate(new Date(x.lostAt+LINK_LOST_KEEP).toISOString().slice(0,10),{day:'numeric',month:'long'})}):t(x.lost?'links.lost':'links.intro',{name:x.name})),x.lost?'':linkP(p==='polar'?t('links.noBefore',{name:x.name}):t('links.before',{name:x.name}),'sm muted')   /* docs/links.md */,x.lost&&linkGear(p)?linkP(linkGear(p),'sm muted'):'',linkP(t('links.privacy'),'tiny dim'),linkP(t('links.noAi',{name:x.name}),'tiny dim'),LINK_DROPS[p]&&!x.lost?linkP(t('links.dropNote',{name:x.name}),'tiny dim'):'',
     uiBtn(t('links.connect',{name:x.name}),"linkConnect(this,'"+x.id+"')",'primary'));
   return uiScreen({title:linkName(p),body:body});
 }
@@ -36,8 +36,14 @@ async function linkConnect(btn,p){
     if(e&&e.code==='links.plan'){await Promise.all([linksFetch(),proLoad()]);proOpen('integrations');return}
     toast(/^links\./.test(e.message)?t('links.back_error',{name:linkName(p)}):e.message,{kind:'bad'})}
 }
+/* What the gear loses with the workouts, said before they go (domain/gear.js gearLoses); nothing while Gear is closed. */
+function linkGear(p){
+  const l=LINK_DROPS[p]&&GEAR_OPEN?gearLoses(p):[]; if(!l.length)return'';
+  const s=l.slice(0,3).map(function(o){const x=gearGet(o.id), m=grMain(x.kind,gearUsed(o.id));return t('gear.loseOne',{name:x.name,v:o[m]?grSay(o[m],m):o.n?grSay(o.n,'n'):grSay(o.km||o.h,o.km?'km':'h')})}).join(', ');
+  return t('gear.loses',{list:l.length>3?t('gear.loseMore',{list:s,n:l.length-3}):s});
+}
 function linkOffAsk(p){
-  confirmSheet(t('links.discQ',{name:linkName(p)}),LINK_DROPS[p]?t('links.discDrop',{name:linkName(p),n:linkActs(p).filter(a=>a.via===p).length}):t('links.discBody',{name:linkName(p)}),t('links.disconnect'),async function(){
+  confirmSheet(t('links.discQ',{name:linkName(p)}),LINK_DROPS[p]?t('links.discDrop',{name:linkName(p),n:linkActs(p).filter(a=>a.via===p).length})+(linkGear(p)?' '+linkGear(p):''):t('links.discBody',{name:linkName(p)}),t('links.disconnect'),async function(){
     try{await api('links/'+p+'/disconnect',{method:'POST',body:{}});LINKHOLD[p]=[];LINKBAD[p]=0;toast(t('links.discDone',{name:linkName(p)}),{kind:'ok'})}
     catch(e){toast(e.message,{kind:'bad'})}
     await linksFetch();renderBg();

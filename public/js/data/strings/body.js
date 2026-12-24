@@ -90,6 +90,7 @@ strings('body',{
   notHereShort: ['Other device', 'Інший пристрій'],
   openPhoto:    ['Open the {pose} photo of {date}', 'Відкрити фото «{pose}» за {date}'],
   bwLabel:      ['Weight today, kg', 'Вага сьогодні, кг'],
+  bwChart:      ['Bodyweight', 'Вага тіла'],
   /* body fat from photos, by AI, only with consent (ui/screen-bfai.js) */
   aiTitle:      ['Estimate from photos', 'Оцінка за фото'],
   aiRow:        ['Body fat from photos', 'Жир за фото'],

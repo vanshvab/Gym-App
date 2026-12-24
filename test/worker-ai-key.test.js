@@ -186,7 +186,7 @@ async function logged(f) {
     ok(!since(), '"since" outlived the outage');
   });
 
-  await t('the hourly cron releases reservations still "reserved" after an hour, and nothing else', async () => {
+  await t('the hourly cron closes reservations still "reserved" after an hour at their estimate, and nothing else', async () => {
     const W = await stand();
     const ins = W.DB.db.prepare("INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES (?,?,?,?,?,?,0,0,?,?)");
     const t0 = Date.now(), H1 = 3600e3;
@@ -198,7 +198,9 @@ async function logged(f) {
     const waits = [];
     await worker.scheduled({ cron: '0 * * * *', scheduledTime: t0 }, W.env, { waitUntil: p => waits.push(Promise.resolve(p).catch(() => {})) });
     await Promise.all(waits);
-    is(W.DB.db.prepare('SELECT id FROM ai_calls ORDER BY id').all().map(r => r.id), ['fresh', 'paid']);
+    is(W.DB.db.prepare('SELECT id, provider, tier, usd FROM ai_calls ORDER BY id').all().map(r => [r.id, r.provider, r.tier, r.usd]), [
+      ['fresh', 'reserved', 'light', 0.0004], ['paid', 'claude', 'light', 0.0003],
+      ['stale1', 'claude', 'failed', 0.0004], ['stale2', 'claude', 'failed', 0.0004]]);
   });
 
   console.log(`\n${pass} passed, ${fail} failed`);

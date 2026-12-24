@@ -229,6 +229,9 @@ export function linkCut(o, p) {
     return true;
   });
   if (Object.keys(gone).length) o.gone = Object.assign(o.gone && typeof o.gone === 'object' ? o.gone : {}, gone);
+  /* The gear chosen on a workout is kept under the service's id for it: it goes with the workout (core/gear-keep.js gearSweep). */
+  const use = o.gear && o.gear.use;
+  if (use && typeof use === 'object') for (const k of Object.keys(use)) if (use[k] && use[k].act && o.gone && o.gone['act:' + use[k].act]) { delete use[k]; cut = true; }
   return cut;
 }
 /* The copy first: if it cannot be written now, the link is still on record and the sweep comes back to it. */

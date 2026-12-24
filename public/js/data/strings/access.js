@@ -93,7 +93,7 @@ strings('access',{
   'explain.foot': ['A coach’s note in plain words next to a suggestion, for example why the weight stays at 80 kg × 8. Off: the same advice from the rules, without the text.', 'Пояснення простими словами біля поради, напр. чому вага лишається 80 кг × 8. Вимкнено: та сама порада за правилами, без тексту.'],
   'explain.sent': ['The rule’s numbers and verdict. No notes, no name', 'Числа й висновок правила. Без нотаток та імені'],
   'weekly.foot':  ['A paragraph in the weekly report on what changed, for example weight −0.4 kg and two more sets. Off: the report shows only the numbers.', 'Абзац у тижневому звіті про те, що змінилося, напр. вага −0,4 кг і на два сети більше. Вимкнено: у звіті лише числа.'],
-  'weekly.sent':  ['The week’s totals the app counted: sets, weight trend, sleep', 'Підсумки тижня з розрахунків застосунку: підходи, тренд ваги, сон'],
+  'weekly.sent':  ['The week’s totals the app counted: sets, weight trend, sleep', 'Підсумки тижня з розрахунків застосунку: сети, тренд ваги, сон'],
   'swap.foot':    ['When a machine is busy, AI orders the alternatives and says why. Off: the same alternatives in the rules’ order.', 'Коли тренажер зайнятий, AI впорядковує заміни й каже чому. Вимкнено: ті самі заміни в порядку правил.'],
   'swap.sent':    ['Exercise ids from the catalogue', 'Номери вправ з каталогу'],
   'draft.foot':   ['A first draft of a 4–6 week block from your goal and days. Off: you build the block from templates.', 'Перша чернетка блоку на 4–6 тижнів за ціллю й днями. Вимкнено: блок збирається з шаблонів.'],

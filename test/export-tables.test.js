@@ -59,7 +59,7 @@ function read(text,sep){
   const old=await p.evaluate(f=>{ST.food.log[0].g=200;const n=ST.food.log.length;__in('f.csv',f.food);return[ST.food.log.length===n,ST.food.log.some(e=>e.g===200)]},files);
   ok('an old file does not take back what was corrected since',old[0]&&old[1],old);
   const sum=await p.evaluate(f=>{const x=importInspect('w.csv',f.work);return[x.status,x.err]},files);
-  ok('the summary table says which file to choose',sum[0]==='error'&&/підходами/.test(sum[1]),sum);
+  ok('the summary table says which file to choose',sum[0]==='error'&&/сетами/.test(sum[1]),sum);
 
   for(const k of ['sets','setsDot']){
     const back=await p.evaluate(([f,k])=>{const keep=ST;ST=blank();const r=__in('s.csv',f[k]);const twice=__in('s.csv',f[k]);__in('f.csv',f.food);__in('b.csv',f.body);

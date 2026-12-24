@@ -137,7 +137,7 @@ export async function importStructureRoute(env, me, body, dep) {
     hash: await dep.aiHash('structure:v3:' + d.kind + ':' + d.text + ':' + d.images.join('|')),
     valid: txt => importRead(txt, d.kind),
   });
-  if (r.off) return dep.json({ off: true, reason: r.reason, limit: r.limit || null, retry: r.retry || null });
+  if (r.off) return dep.json({ off: true, reason: r.reason, limit: r.limit || null, retry: r.retry || null, left: r.left });
   const c = importCheck(r.text, d.kind);
   if (!c.ok) return dep.json({ off: true, reason: c.reason === 'empty' ? 'empty' : 'shape' });
   return dep.json({ ok: true, value: c.value, flags: c.flags, dropped: c.dropped,

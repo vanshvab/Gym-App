@@ -1,0 +1,14 @@
+node_modules/
+www/
+# signing never enters this public repository
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+key.properties
+google-services.json
+GoogleService-Info.plist
+smoke/out/
+smoke/copy/

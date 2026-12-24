@@ -64,11 +64,18 @@ const draw=(pg,a)=>pg.evaluate(a=>{
       ok(tab.screen==='search'&&tab.id==='food','the food search did not open: '+JSON.stringify(tab));
       await pg.evaluate(()=>{NAV=[];TAB='health';render()});
     });
-    await t(L+'the tiles are small (variant C: 112 px), share one height, and the whole tile is the 44 px button',async()=>{
+    await t(L+'the tiles are small (128 px with the 3D pictures of 24 Dec, 112 before), each with its picture loaded, share one height, and the whole tile is the 44 px button',async()=>{
       for(const a of[{kg:0,kcal:2400},{kg:84.3,kcal:0}]){const r=await draw(pg,a);
-        ok(r.stripH<=124,'strip is '+r.stripH+' px');
+        ok(r.stripH<=140,'strip is '+r.stripH+' px');
         ok(Math.max(...r.heights)-Math.min(...r.heights)<=1,'card heights differ: '+r.heights);
         ok(r.btnH>=44,'action button '+r.btnH+' px')}
+      /* every tile in both themes, the running workout's stopwatch included: a missing file is a hole in the row */
+      const miss=await pg.evaluate(async()=>{const was=bplTheme(),out=[];
+        for(const c of HT_ORDER.map(k=>({k:k})).concat({k:'workout',pic:'timer'}))for(const th of['dark','light']){
+          const i=new Image();i.src=/src="([^"]+)"/.exec(htPic(c))[1].replace('-'+was+'.','-'+th+'.');
+          try{await i.decode();if(i.naturalWidth<144)out.push(i.src)}catch(e){out.push(i.src)}}
+        return out});
+      ok(!miss.length,'no picture: '+miss.join(', '));
     });
     await t(L+'a redraw nobody tapped for (renderBg: sync, timer) leaves the strip on the card it was on (Ivan, 12 Dec: it jumped back to the first card)',async()=>{
       await draw(pg,{kg:84.3,kcal:2400});

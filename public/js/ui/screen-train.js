@@ -58,7 +58,7 @@ function viewTrainBody(m){
     /* An imported history is shown at once, not only in Progress and Me. */
     (ST.sessions.length?'<div id="nohist" style="margin-top:14px">'+uiList([uiRow({label:t('train.history'),
       sub:t('train.historySub',{n:ST.sessions.length,date:fmtDate(ST.sessions.reduce((a,x)=>x.date>a?x.date:a,''))}),chev:true,onclick:"go('history')"})])+'</div>'+trainTiles():'')+
-    '<div style="margin-top:var(--sp-3)">'+uiList([calRow('all')])+'</div>';
+    '<div style="margin-top:var(--sp-3)">'+uiList([calRow('all'),gearRow('all')])+'</div>';
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
@@ -120,7 +120,7 @@ function trainAddDay(id){go('mesoEdit',{id:id});peAddDay()}
 function trainManage(m,w){
   const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
   const own=(ST.customEx||[]).length;
-  return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([calRow('gym'),
+  return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([calRow('gym'),gearRow('gym'),
     uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
     /* Peak for a record (ui/plan-peak-screen.js): its state, the test date the moment it moves. */
@@ -1604,6 +1604,7 @@ function restSync(){
 function drawRest(){
   const d=ST.draft, left=d?restLeft(d.rest,Date.now()):0;
   const el=$('#rest');
+  if(typeof deskLogRest==='function')deskLogRest();   // the computer's side column shows it too
   /* The end is said before the rest is let go: restCue reads its own clock, so
      when zero is crossed between the tick's cue and this drawing, the cue saw
      a second left and the long beep would never come (CI, 21 Dec). Said once
@@ -1646,7 +1647,7 @@ function bumpRest(n){
 function skipRest(key){
   let go=false;
   if(ST.draft&&ST.draft.rest){if(key)go=restOver(Date.now());ST.draft.rest=null;save()}
-  const el=$('#rest');if(el)el.remove();if(go)stimGo();renderWorkoutBar();restSync();
+  const el=$('#rest');if(el)el.remove();if(typeof deskLogRest==='function')deskLogRest();if(go)stimGo();renderWorkoutBar();restSync();
 }
 /* The rest is over at `at`: a timed set next starts its own clock from that
    moment (domain/session.js stimAfterRest). No sound of its own: the rest's

@@ -96,7 +96,7 @@ async function importZip(blob,name,say,depth){
     try{
       const parcel=await garminReadZip(z,(stage,done,total)=>say(stage==='json'
         ?tr('Garmin: читаю підсумки')+' '+(done+1)+' / '+total
-        :tr('Garmin: шукаю підходи силових')+' '+done+' / '+total));
+        :t('imp.gSetsWait',{n:done,of:total})));
       if(!parcel.n.acts&&!parcel.n.days)return[importRefused(name,'в архіві Garmin не знайшлось ні активностей, ні днів')];
       return[garminImportFile(name,parcel)];
     }catch(e){return[importRefused(name,'архів Garmin не вдалося прочитати')]}
@@ -149,6 +149,7 @@ async function importWorkbook(blob,name,say,bad){
    they are, in any language: each {name} in the text is put in as a translate="no"
    span, so the person finds the same words in that app. */
 const IMP_MF_MENU='More → Data Management → Data Export';
+const IMP_TP_MENU='Settings → Export Data';
 function importQuote(text,quoted){
   return esc(text).replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(quoted,k)?'<span translate="no">'+esc(quoted[k])+'</span>':m);
 }
@@ -221,7 +222,7 @@ function importDocCard(f,i){
     '<div class="sm" style="overflow-wrap:anywhere">'+esc(f.name)+'</div>'+
     '<div class="tiny muted" style="margin-top:4px">'+esc(found)+'</div>'+
     '<div class="tiny muted" style="margin-top:6px">'+esc(t('imp.docAiWhat'))+'</div>'+
-    '<div class="tiny dim" style="margin-top:6px">'+importQuote(t('imp.docSupported'),{apps:'Garmin, Hevy, MacroFactor, Strong, CSV, Excel'})+'</div>'+
+    '<div class="tiny dim" style="margin-top:6px">'+importQuote(t('imp.docSupported'),{apps:'Garmin, Hevy, MacroFactor, Strong, TrainingPeaks, CSV, Excel'})+'</div>'+
     '<button class="btn block ghost" style="margin-top:12px" onclick="importDocAi('+i+')">'+esc(t('imp.docAi'))+'</button></div>';
 }
 /* Hand the document to the program reader (ui/screen-progimport.js): a PDF
@@ -463,7 +464,7 @@ function importPreviewSheet(){
   const ready=plan.ordered, rest=IMP.files.filter(f=>ready.indexOf(f)<0);
   let h='<h3>Що знайдено</h3>', news=0, offAll=false, anyOff=false, anySwitch=false;
   ready.forEach((f,i)=>{
-    const pf=plan.files[i], n=pf.n, L=f.kind==='rides'?null:fileLine(f), p=f.parcel;
+    const pf=plan.files[i], n=pf.n, L=f.kind==='rides'||f.kind==='plans'?null:fileLine(f), p=f.parcel;
     if(f.kind==='garmin'){
       news+=n.acts+n.days+(n.fixed||0);   // a repaired effort is a write too
       /* "Everything is switched off" is about what this archive actually
@@ -480,6 +481,7 @@ function importPreviewSheet(){
       h+=garminPreviewCard(f,pf,L);return;
     }
     if(f.kind==='rides'){news+=ridesNews(n);h+=ridesPreviewCard(f,pf);return}
+    if(f.kind==='plans'){news+=n.plans;h+=plansPreviewCard(f,pf);return}
     const add=[], had=[];
     if(n.sess)add.push('тренувань: '+n.sess); if(n.sessSame)had.push('тренувань: '+n.sessSame);
     if(n.bw+n.bwRep)add.push('днів ваги: '+(n.bw+n.bwRep)); if(n.bwSame)had.push('днів ваги: '+n.bwSame);
@@ -572,6 +574,7 @@ function importDoneSheet(){
     h+='<div class="sectitle" style="overflow-wrap:anywhere">'+esc(r.app)+' · '+KIND_N[r.kind]+'</div>';
     if(r.kind==='garmin')h+=garminResultHtml(r);
     else if(r.kind==='rides')h+=ridesResultHtml(r);
+    else if(r.kind==='plans')h+=plansResultHtml(r);
     else if(r.kind==='workouts')h+=workoutsResultHtml(r);
     else{
       const n=r.n, cells=[];
@@ -607,8 +610,7 @@ function importDoneSheet(){
   const frag=R.frag.filter(x=>ST.sessions.some(s=>s.id===x.id&&!sessionCounted(s)));
   if(frag.length){
     h+='<div class="sectitle">Тренування, схожі на уривки: '+frag.length+'</div>'+
-      '<p class="muted sm">Менше трьох робочих сетів — це радше початок тренування, ніж тренування. Сети лишаються в історії вправ і в обʼємі, '+
-      'але в кількість тренувань ці записи не йдуть. Якщо то був один важкий підхід і це справді все тренування — поверни його.</p>'+
+      '<p class="muted sm">'+esc(t('imp.fragWhy'))+'</p>'+
       '<div class="card" style="margin-top:10px">'+frag.slice(0,12).map(x=>
         '<div class="lrow"><div class="grow"><span class="nm sm">'+fmtShort(x.date)+' · '+esc(x.name)+'</span>'+
         '<div class="tiny dim">робочих сетів: '+x.n+'</div></div>'+
@@ -631,7 +633,7 @@ function importDoneSheet(){
       }).join('')+'</div>'+
       '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="impOddDropAsk()">Видалити ці сети: '+odd.length+'</button>';
   }
-  if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'&&r.kind!=='garmin'&&r.kind!=='rides'))h+=bodyOddHtml();
+  if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'&&r.kind!=='garmin'&&r.kind!=='rides'&&r.kind!=='plans'))h+=bodyOddHtml();
   h+='<button class="btn block primary" style="margin-top:16px" onclick="IMPDONE=null;closeSheet();render()">Готово</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="coverageSheet()">Що звідки: покриття по датах</button>';
   R.results.forEach(r=>{
@@ -859,10 +861,10 @@ function garminPreviewCard(f,pf,L){
     /* A switch for a category the archive does not contain is a question
        with one answer. Only what is in there is offered. */
     /* Zeros in the detail line read as something missing: "770 · силових 0,
-       з них із підходами 0" says nothing except that two counts exist. Only
+       з них із сетами 0" says nothing except that two counts exist. Only
        what is actually in the archive is mentioned. */
     (p.n.acts?sw('acts',pf.want.acts,'Активності',p.n.acts+
-      (p.n.strength?' · силових '+p.n.strength+(p.n.sets?', з них із підходами '+p.n.sets:''):'')):'')+
+      (p.n.strength?' · '+(p.n.sets?t('imp.gStrSets',{n:p.n.strength,sets:p.n.sets}):t('imp.gStr',{n:p.n.strength})):'')):'')+
     (p.n.days?sw('days',pf.want.days,'Сон і відновлення',nDays(p.n.days)+' · сон, HRV, пульс спокою, Body Battery, готовність, навантаження'):'')+
     '</div>'+
     '<div class="tiny muted" style="margin-top:8px">'+(add.length?'Запишу — '+add.join(', ')+'.':'Нового тут немає.')+
@@ -870,10 +872,9 @@ function garminPreviewCard(f,pf,L){
     (n.fixed?'<div class="tiny muted" style="margin-top:6px">'+tr('Виправлю оцінку зусилля (RPE) у вже записаних: ')+n.fixed+'.</div>':'')+
     (n.actsGone?'<div class="tiny muted" style="margin-top:6px">Видалені раніше вручну, тож не повертаю: '+n.actsGone+'.</div>':'')+
     (skN?'<div class="tiny muted" style="margin-top:6px">Не тренування, тож не беру: '+skN+' (польоти, дихальні вправи, переходи тріатлону).</div>':'')+
-    (p.fitSkipped?'<div class="tiny muted" style="margin-top:6px">Частину архіву з файлами тренувань пропущено: вона завелика, щоб розпакувати її на телефоні. Підходи силових з неї не взято.</div>':'')+
+    (p.fitSkipped?'<div class="tiny muted" style="margin-top:6px">'+esc(t('imp.gSkipped'))+'</div>':'')+
     (p.n.cut?'<div class="tiny muted" id="gcut" style="margin-top:6px">'+esc(t('imp.gCut',{n:p.n.cut}))+'</div>':'')+
-    (p.n.strength&&p.n.sets<p.n.strength?'<div class="tiny muted" style="margin-top:6px">Силових без файла з підходами: '+(p.n.strength-p.n.sets)+
-      '. Для них лишаю те, що дав підсумок Garmin: вправа, сети, повтори, найбільша вага.</div>':'')+
+    (p.n.strength&&p.n.sets<p.n.strength?'<div class="tiny muted" style="margin-top:6px">'+esc(t('imp.gNoSets',{n:p.n.strength-p.n.sets}))+'</div>':'')+
     '</div>';
 }
 function garminToggle(k){
@@ -893,6 +894,6 @@ function garminToggleDays(v){garminSet('days',v)}
 function garminResultHtml(r){
   const n=r.n;
   return'<div class="card" style="margin-top:12px"><div class="row wrap" style="gap:20px">'+
-    bigNum('Активностей',n.acts)+bigNum('З підходами',n.sets)+bigNum('Днів відновлення',n.days)+bigNum('Вже було',n.actsSame+n.daysSame)+
+    bigNum('Активностей',n.acts)+bigNum(t('imp.gWithSets'),n.sets)+bigNum('Днів відновлення',n.days)+bigNum('Вже було',n.actsSame+n.daysSame)+
     '</div></div><p class="muted sm" style="margin-top:10px">Активності — на екрані «Активності», там само картка відновлення.</p>';
 }

@@ -83,6 +83,10 @@ function blank(){return{
   cycle:{has:null,ask:null,periods:[],days:[]},
   /* What is planned on the calendar, one stamped decision per entry — see domain/calendar.js. */
   cal:{},
+  /* Plans of preparation for a start, one stamped decision each — see domain/prep.js. */
+  prep:{},
+  /* Bikes, shoes, boards, their parts and care (domain/gear.js): only what the person decided, never a distance. */
+  gear:{},
   friends:[],
   onboard:null
 }}

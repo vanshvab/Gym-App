@@ -59,6 +59,7 @@ shared      test/science-sources.baseline.json
 
 tech        worker/**
 tech        scripts/**
+tech        native/**
 tech        schema.sql
 tech        wrangler.toml
 tech        package.json
@@ -105,6 +106,7 @@ design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
 sport       public/js/ui/screen-cal.js
+sport       public/js/ui/screen-gear.js
 sport       public/js/ui/cal-views.js
 sport       public/js/ui/screen-form.js
 sport       public/js/ui/screen-zones.js
@@ -122,6 +124,7 @@ health      public/js/ui/sleep-fix.js
 health      public/js/ui/more-friends.js
 health      public/js/ui/screen-bring.js
 health      public/js/ui/screen-partner.js
+health      public/js/ui/screen-forwork.js
 health      public/js/data/partner-terms.js
 health      public/js/data/partner-tips.js
 onboard     public/js/ui/screen-onboard*.js
@@ -155,6 +158,7 @@ training    public/js/domain/stations.js
 training    public/js/domain/gyms.js
 training    public/js/domain/gym-spot.js
 training    public/js/core/gym-place.js
+sport       public/js/core/gear-keep.js
 training    public/js/ui/screen-gyms.js
 training    public/js/domain/draft.js
 training    public/js/domain/deload*.js
@@ -165,6 +169,8 @@ training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
 training    public/js/ui/screen-train.js
+training    public/js/ui/desk-log.js
+interface   public/js/ui/desk-pages.js
 training    public/js/ui/screen-finish.js
 training    public/js/ui/screen-meso.js
 training    public/js/ui/screen-plans.js
@@ -199,6 +205,7 @@ import      public/js/ui/screen-links.js
 import      public/js/ui/screen-import.js
 import      public/js/ui/import-rides.js
 import      public/js/domain/act-merge.js
+import      public/js/domain/import-summary.js
 import      public/js/domain/ride-trace.js
 import      public/js/data/ride-traces.js
 import      public/js/ui/screen-progimport.js
@@ -235,8 +242,10 @@ endurance   public/js/domain/thresholds.js
 endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
 endurance   public/js/domain/workout-file.js
+endurance   public/js/domain/workout-read.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
+endurance   public/js/domain/prep.js
 endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
@@ -324,6 +333,8 @@ site        public/404.html
 site        public/robots.txt
 site        public/sitemap.xml
 site        public/uk/**
+site        public/en/**
+site        public/no/**
 site        public/site/**
 site        public/img/about/**
 site        scripts/site-*.js
