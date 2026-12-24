@@ -377,7 +377,14 @@ body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;heigh
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
 .restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
-.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:var(--sp-2)}
+/* The word gives way to the time. On a narrow phone «Відпочинок», the time and three keys do not fit, and the time ran
+   under −15 (Ivan, 24 Dec). The time comes first in the line and the word second, laid from the right so they are seen
+   as before; a word with no room wraps to a second line, which is cut off. A screen reader still says it. ::before
+   keeps the line as high as the keys, takes no width, and lets the time come as near as 4 px to −15. */
+.restrow .rtext{flex:1;min-width:0;height:var(--tap);display:flex;flex-flow:row-reverse wrap;justify-content:flex-end;align-items:center;align-content:flex-start;gap:var(--sp-2);
+  clip-path:inset(0 -16px)}
+.restrow .rtext::before{content:'';order:-2;width:0;height:var(--tap);margin-inline-start:calc(-1*var(--sp-2) - var(--sp-1))}
+.restrow .rtext b{order:-1}
 .restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
 .restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);flex:none;margin-top:0}
 /* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
