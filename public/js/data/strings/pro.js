@@ -19,6 +19,22 @@ strings('pro',{
   rowFree:    ['Free plan', 'Безкоштовний план'],
   /* where the person stands: under the name OVERHUMAN Pro, so the word is not said again (Ivan, 25 Dec) */
   off:        ['Not out yet', 'Ще не запущено'],
+  /* the App Store and Google Play apps: what is had, and what is not in this version */
+  none:       ['Not available in this version of the app', 'Недоступно в цій версії застосунку'],
+  noneOk:     ['OK', 'Зрозуміло'],
+  noneProgT:  {en:{one:'Room for {n} program',other:'Room for {n} programs'},uk:{one:'Місце для {n} програми',few:'Місце для {n} програм',many:'Місце для {n} програм',other:'Місце для {n} програм'}},
+  noneProg:   ['Finish or archive one to start another. Nothing is deleted.', 'Заверши одну або перенеси в архів, щоб почати нову. Нічого не видаляється.'],
+  noneStatsT: {en:{one:'Statistics for the last {n} month',other:'Statistics for the last {n} months'},uk:{one:'Статистика за останній {n} місяць',few:'Статистика за останні {n} місяці',many:'Статистика за останні {n} місяців',other:'Статистика за останні {n} місяця'}},
+  noneStats:  ['Longer periods are not available in this version. The older part is in recaps and the export.', 'Довші періоди в цій версії недоступні. Старіше є в підсумках і в експорті.'],
+  noneConnT:  {en:{one:'Room for {n} connection',other:'Room for {n} connections'},uk:{one:'Місце для {n} підключення',few:'Місце для {n} підключень',many:'Місце для {n} підключень',other:'Місце для {n} підключення'}},
+  noneConn:   ['Disconnect one to add another. Garmin does not count.', 'Відключи одне, щоб додати інше. Garmin не рахується.'],
+  noneSupp:   ['Names outside the app\'s own list cannot be looked up in this version. You can fill in the rest yourself.', 'Назви, яких немає у списку застосунку, у цій версії знайти не можна. Решту можна заповнити вручну.'],
+  noneFat:    ['Estimating body fat from photos is not available in this version.', 'Оцінка відсотка жиру за фото в цій версії недоступна.'],
+  heldAfter:  ['After that everything you recorded stays, and the extra features switch off.', 'Після цього всі твої записи лишаться, а додаткові можливості вимкнуться.'],
+  failRecApp: ['Pro is off for now. Everything you recorded stays.', 'Pro зараз вимкнено. Усі твої записи лишаються.'],
+  first:      ['A gift for the first {n} people, with our thanks.', 'Подарунок першим {n}, з подякою.'],
+  noneOwnT:   {en:{one:'Room for {n} of your own',other:'Room for {n} of your own'},uk:{one:'Місце для {n} свого запису',few:'Місце для {n} своїх записів',many:'Місце для {n} своїх записів',other:'Місце для {n} свого запису'}},
+  noneOwn:    ['Delete one to add another. Everything else stays.', 'Видали один, щоб додати інший. Усе інше лишається.'],
   offSub:     ['For now everything in the app is open to everyone.', 'Поки що все в застосунку відкрите для всіх.'],
   open:       ['Free for now, later {price} a month', 'Поки безкоштовно, далі {price} на місяць'],
   early:      ['Free for you until {date}, then {price} a month if you choose Pro', 'Безкоштовно до {date}, далі {price} на місяць, якщо обереш Pro'],
@@ -264,5 +280,6 @@ strings('pro',{
   markFat:    ['An estimate of body fat from photos', 'Оцінка відсотка жиру за фото'],
   markStats:  ['Statistics older than 3 months', 'Статистика, старша за 3 місяці'],
   labelNo:    ['Reading a label from a photo is part of Pro. You can type the numbers from the pack.', 'Читання етикетки з фото входить у Pro. Цифри з упаковки можна ввести вручну.'],
+  labelNoApp: ['Reading a label from a photo is not available in this version. You can type the numbers from the pack.', 'Читання етикетки з фото в цій версії недоступне. Цифри з упаковки можна ввести вручну.'],
   labelFree:  ['Barcode, search and typing it in stay free.', 'Штрихкод, пошук і ручне введення лишаються безкоштовними.']
 });

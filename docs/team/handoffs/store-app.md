@@ -1,0 +1,43 @@
+# The App Store and Google Play apps: what the web code does, what the native shell must bring
+
+State of 24 Dec 2026. The one test for "this is a store app" is `storeApp()` (`public/js/core/store-app.js`): `'ios'`, `'android'` or `''`.
+Everything below is open work for whoever builds the shell. Without it the app fails closed: it sells nothing and promises nothing.
+
+## Pro: nothing is for sale in the store apps
+
+Closed on every path in `public/js/ui/screen-pro.js`: `proNow` (never `buy`), `proOpen` (no Pro: a sheet that says what there is room for),
+`proBuy` / `proPortal` (do nothing), `proReturn`, `proMark`, `proStatsMark`, `viewProStore`. Whoever has Pro (bought on the website, a gift, a free
+period) keeps every feature, reads until when, and can cancel or withdraw from what was bought on the website. The card page is a payment page, so it is not linked.
+
+### The shell's part (not built)
+
+One object, `globalThis.OverhumanStore`, defined before the page's scripts, over StoreKit 2 (iOS) and Play Billing (Android):
+
+| call | answers |
+|---|---|
+| `products()` | `[{plan:'month'\|'year', id, price}]`; `price` is the store's own localized text. Never our own price list |
+| `buy(plan, account)` | `{state:'bought', proof}`, `{state:'pending'}` or `{state:'cancelled'}`. `account` is a UUID our server gives for the signed-in person: `appAccountToken` on iOS, `setObfuscatedAccountId` on Android |
+| `restore()` | `[proof]` for what the store account holds. The button "Restore purchases" is mandatory (Apple 3.1.1) |
+| `onChange(fn)` | calls `fn(proof)` for purchases that arrive by themselves: renewals, Ask to Buy, a purchase made while the app was closed |
+| `manage()` | opens the store's own subscriptions page |
+
+`proof` is the signed transaction: on iOS the `jwsRepresentation` of the `VerificationResult`, on Android the `purchaseToken` with its product id.
+The shell finishes (iOS) or leaves unacknowledged (Android) a purchase only after our server has answered yes to the proof.
+
+### The server's part (not built: it cannot be tested without store accounts)
+
+- New signed-in route `POST billing/store {store:'apple'|'google', proof}`. The proof is a claim: the server reads the subscription from the store itself, as it does with Stripe.
+- **Apple**: verify the JWS signature and its certificate chain up to Apple's root, the bundle id and the environment; then App Store Server API,
+  `GET https://api.storekit.apple.com/inApps/v1/subscriptions/{transactionId}`. Requests carry a JWT signed with an In-App Purchase key.
+  Secrets: the key (.p8), its key id, the issuer id; config: bundle id. Changes arrive as App Store Server Notifications V2 at a public route; each only says which subscription to read again.
+- **Google**: Google Play Developer API, `purchases.subscriptionsv2.get` with the purchase token; then `purchases.subscriptions.acknowledge` (an unacknowledged purchase is refunded after 3 days).
+  Follow `linkedPurchaseToken` and end the older row. Secret: a service account's JSON key with access in Play Console; config: package name. Changes arrive as Real-time developer notifications (Pub/Sub push; check its token).
+- **One entitlement.** Store the result as a row of `billing_subs` with `source` `'apple'` / `'google'` and `ext_id` the original transaction id / purchase token. In `worker/billing.js`:
+  add both to `SOURCE` as `'paid'`; let `rowNow` treat them like Stripe rows (status, grace, slack), since today every non-Stripe row is simply on until `period_end`;
+  count them in `alive`, so the website cannot sell a second subscription. `entitlement()` then answers for them, and nothing else decides who has Pro.
+- One store purchase belongs to one account: the row's `user_id` is set once, from the account UUID; another account sending the same proof is refused.
+- Withdrawal, refunds and cancelling belong to the store: `withdrawable`, `billing/cancel`, `billing/withdraw` and `billing/portal` stay for Stripe rows. Deleting an account cannot cancel a store subscription: `account.js` and the deletion screen must say so.
+- `GET billing/me` says which store's shop is ready (for example `stores:{apple:true}`). The purchase screen opens only with both this and `OverhumanStore`; either missing means nothing is for sale. The screen itself needs Ivan's look at a picture.
+- `terms.html` and `privacy.html` change with it: the seller, renewal, cancelling and what Apple and Google receive.
+
+The server does not refuse a Stripe checkout "from the store app": a request says where it comes from only by its own word, so such a refusal would prove nothing. The app never makes the call.
