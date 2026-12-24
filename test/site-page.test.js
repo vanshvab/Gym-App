@@ -169,6 +169,16 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
     const k=await q.locator('.hd .lgl [lang=uk]').boundingBox();if(!k)throw new Error('no script: the button opens nothing');await q.mouse.click(k.x+k.width/2,k.y+k.height/2);await q.waitForURL('**/uk/');await n.close();
   });
 
+  /* Ivan, 24 Dec, of the food cards on his iPhone: «Надто великий відступ» */
+  await t('no card of a row ends in emptiness on a phone, sections stand one measure apart, and the day covers what goes under it',async()=>{
+    none(await few(LANGS.flatMap(l=>[[320,568],[360,740],[390,844],[430,932]].map(z=>[l,...z])),async([l,w,h])=>{const {p,c,bad}=await open(w,h,l),at=l+' '+w+': ';
+      await p.evaluate(()=>{const e=document.querySelector('#sl');scrollTo(0,e.getBoundingClientRect().top+scrollY-130)});await p.waitForFunction(()=>!document.querySelector('.day').classList.contains('bye'));
+      const r=await p.evaluate(()=>{const o=[],R=e=>e.getBoundingClientRect(),S=[...document.querySelectorAll('.slide')],d=R(document.querySelector('#day'));if(S.length!==4)o.push('ASSUMPTION BROKEN: '+S.length+' cards');
+        S.forEach(s=>{const v=[...s.querySelectorAll('.act>*')].filter(e=>e.checkVisibility()&&R(e).height),b=Math.max(...v.map(e=>R(e).bottom)),f=R(s).bottom-b,k=s.dataset.k;if(f<0||f>16)o.push(k+' ends with '+Math.round(f)+' px of nothing')});
+        const q=R(document.querySelector('.sheet')),z=R(document.querySelector('#lab'));if(q.top<z.top+4||q.bottom>z.bottom-4)o.push('the label is cut');for(const i of ['#rn','#rk'])if(!document.querySelector(i).checkVisibility())o.push('the dish has no '+i);
+        const g=R(document.querySelector('.shot.sh img')),k=R(document.querySelector('.shot.sh').closest('.cslide'));if(k.bottom-g.bottom>48)o.push('the last gym card ends with '+Math.round(k.bottom-g.bottom));
+        if(d.left!==0||d.right!==innerWidth)o.push('the day leaves an edge open: '+d.left+' '+d.right);document.querySelectorAll('.dbars p').forEach(p=>{const n=getComputedStyle(p,'::before').content;if(!/[a-zа-яіїєґ]{4}/i.test(n))o.push('a bar has no name');if(p.scrollWidth>p.clientWidth+1)o.push('a bar’s text does not fit: '+p.textContent)});
+        const m=new Set([...document.querySelectorAll('.scene')].filter(e=>e.id!=='top').map(e=>getComputedStyle(e).paddingBottom));if(m.size!==1)o.push('sections differ: '+[...m]);return o});await c.close();return r.concat(bad).map(x=>at+x)}))});
   /* Ivan, 24 Dec, of the switch on the live page: «Ширше зроби і слайдером» */
   await t('a switch that does not fit slides under the finger, its pill is pulled along it, and neither moves the page sideways',async()=>{
     for(const l of LANGS){const {p,c}=await open(390,844,l),cdp=await c.newCDPSession(p);
