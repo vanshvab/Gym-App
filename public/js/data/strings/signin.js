@@ -16,6 +16,13 @@ strings('signin',{
   crab:      ['We’ve got a firm grip on your progress', 'Тримаємо міцно. Твій прогрес теж'],
   penguins:  ['Snow day? Still a training day', 'Сніг не привід пропускати'],
   ostrich:   ['Next stop: training', 'Наступна зупинка: тренування'],
+  /* The introduction before the first sign-in (ui/screen-intro.js): one line a screen. */
+  in1:       ['A program that fits your week', 'Програма під твій тиждень'],
+  in2:       ['Every set remembered', 'Кожен підхід запамʼятовано'],
+  in3:       ['Scan your food, see the calories', 'Скануй їжу й бач калорії'],
+  in4:       ['Train together with friends', 'Тренуйся разом із друзями'],
+  inOf:      ['{n} of {all}', '{n} з {all}'],
+  inNext:    ['Next', 'Далі'],
   lead:      ['Sign in, and your data is on all your devices.', 'Увійди, і твої дані будуть на всіх пристроях.'],
   /* The session ended by itself, and what this phone holds without an account: neither is lost. */
   again:     ['@{handle}, sign in again. Everything on this phone is still here.', '@{handle}, увійди ще раз. Усе на цьому телефоні на місці.'],
