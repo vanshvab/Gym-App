@@ -107,8 +107,10 @@ function viewEndurHist(p){
   if(body)h+=body+'</div>';
   return uiScreen({title:t('nd.'+sc)+' · '+t('nd.history'),body:sportIn(sc,'<div>'+h+'</div>')});
 }
-/* What is coming to a screen, said once, with no figure in it. */
+/* What is coming to a screen, said once, with no figure in it. Not in the store apps: a store takes no placeholders
+   (Ivan, 24 Dec). */
 function ndSoon(text){
+  if(storeApp())return'';
   return'<div class="card ndsoon"><b class="sm">'+esc(t('nd.soonT'))+'</b><p class="tiny muted">'+esc(text)+'</p></div>';
 }
 

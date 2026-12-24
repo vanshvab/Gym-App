@@ -729,6 +729,7 @@ function invUrl(p){return location.origin+'/?'+(p.k==='add'?'add=':p.k+'=')+enco
 /* Telegram, Instagram, Facebook and friends open links in a browser of their
    own, with storage of their own: the account from Safari is not there. */
 function invInApp(){
+  if(storeApp())return false;      // our own store app is a web view too
   const ua=navigator.userAgent||'';
   return!!(window.TelegramWebviewProxy||window.TelegramWebview)||/Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|; wv\)/i.test(ua);
 }

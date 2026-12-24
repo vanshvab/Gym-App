@@ -337,5 +337,5 @@ function smoSeasonBlock(list){
   return uiStack('<div class="card smo-season" id="smo_season">'+nav(all[i+1]?all[i+1].id:'',t('smode.prevS'),'back',!!all[i+1])+
       '<span class="smo-sname"><b>'+esc(t('smode.season',{s:s.id}))+'</b><span class="tiny muted">'+esc(dd(s.first)+' – '+dd(s.last))+'</span></span>'+
       nav(i>0?all[i-1].id:'',t('smode.nextS'),'fwd',i>0)+'</div>',uiTiles(tiles),
-    '<div class="card ndsoon"><b class="sm">'+esc(t('smode.notYet'))+'</b><p class="tiny muted">'+esc(t('smode.notYetTxt'))+'</p></div>');
+    storeApp()?'':'<div class="card ndsoon"><b class="sm">'+esc(t('smode.notYet'))+'</b><p class="tiny muted">'+esc(t('smode.notYetTxt'))+'</p></div>');
 }
