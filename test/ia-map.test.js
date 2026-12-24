@@ -135,6 +135,7 @@ const SCREEN_OF={
   /* a sheet with no function named …Sheet lives on the screen that opens it: a plan half built stands before the
      editor, where a file comes from is a row of the history from files, "⋯" of a friend's card is on More,
      the profile photo is the Profile's, the data on this phone is under the sign-in */
+  'sheet:consent copy':'consentHtml','sheet:consent copy again':'consentHtml',
   'sheet:plan half built':'mesoNew','sheet:save changed day':'finProgSheet',
   'sheet:file from Hevy':'histImport','sheet:file from Garmin':'histImport','sheet:file from another app':'histImport',
   'sheet:friend card menu':'viewMe','sheet:data on this phone':'viewSignin',

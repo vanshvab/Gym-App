@@ -549,7 +549,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Їжа · Стратегія | `phaseSheet`, `goalsSheet`, `todaySheet`, `protSheet`, `feelSheet`; `yearMore`, `yearHow` — меню плану на рік і як його пораховано |
 | Аналітика | `coachSheet`, `vcLmSheet`, `sfcMore` (моя сила: «…»), `sfcInfo` (моя сила: як це пораховано); `periodsMore`, `periodsHow`, `periodsWhat` — поміняти періоди місцями, як це пораховано, що показує графік |
 | Інше · `learn` | `lrnLiftsSheet` («Мої межі»: рядок «Крок ваги» — на скільки можна підняти вагу у вправі за тиждень, типово й твоє; Іван, 28.12) |
-| Інше | `setSheet`, `accAiOffSheet`, `profileSheet`, `idSheet`, `avaSentSheet`, `notifSheet`, `appSheet`, `dataSheet`, `soundsSheet`, `researchSheet`, `pushHomeSheet`, `importSheet`, `importFilesSheet`, `exportTablesSheet`, `mapSheet`, `importPreviewSheet`, `importDoneSheet`, `partialDaysSheet`, `coverageSheet`, `undoImportSheet`, `authSheet` |
+| Інше | `setSheet`, `accAiOffSheet`, `profileSheet`, `idSheet`, `avaSentSheet`, `notifSheet`, `appSheet`, `dataSheet`, `soundsSheet`, `researchSheet`, `pushHomeSheet`, `importSheet`, `importFilesSheet`, `exportTablesSheet`, `mapSheet`, `importPreviewSheet`, `importDoneSheet`, `partialDaysSheet`, `coverageSheet`, `undoImportSheet`, `authSheet`, `consentHtml` (питання про копію даних в акаунті, на старті; `ui/screen-consent.js`) |
 | Інше → Друзі | `visSheet` («Хто бачить твої тренування»: раз, коли вперше відкривається Стрічка; далі з Налаштування → Приватність; Іван, 15.12), `cpShareSheet` («План тижня для друзів»: Налаштування → Приватність, під «Хто бачить твої тренування»; Іван, 20.12, «Лише за згодою.») |
 | Усюди | `abbrSheet`, `confirmSheet` |
 

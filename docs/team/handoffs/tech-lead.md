@@ -2,6 +2,13 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## 28 Dec — the copy's question names its whole list (Ivan said yes to it and its privacy text, 28 Dec)
+- `domain/copy-list.js` says which field of the snapshot is in which group of the question; `test/copy-names-all.test.js` fails on a field in none.
+  A new field: put it in a group, and if its words do not cover it, change them and the privacy page and raise `CONSENT_V.sync`
+  (`data/consent.js`), which asks everyone again.
+- Merge with `pr/store-consent-1224`: both change `CONSENT_V`, `consentRead` and the consent tests.
+- The safety screen before the first workout is on the local branch `pr/safety-first-1228`, not published: it waits for Ivan's word.
+
 ## 28 Dec — ci: a pull request runs the tests of its own change, on as many machines as they need (Ivan: «Щось надто довго ці перевірки тривають … Покращ, оптимізуй. Зроби професійним», «під кожну фічу різні перевірки»)
 - Measured first (242 runs, 25–27 Dec): 155 of 158 pull-request runs were the whole suite (834 files, ~164 machine-minutes, ten shards); the account runs 20 jobs at once (GitHub Free), so two pull requests filled it and the rest queued: median 30 min from push to verdict, 60–90 on the night of 27 Dec, the one-line job `ci` itself waited up to 24 min for a machine. 50 cancelled runs had burned 18 % of the machine time.
 - Why everything ran: (a) the change was counted from the impact map's commit, so main's own merges counted as the pull request's; (b) `public/index.html` (136 of the last 250 merges), `data/strings/` (129), test helpers, app.js, core, kit, sync, worker and every `shared` file meant the whole suite by name; (c) a red main saved no map; (d) ten shards always, for one test too.

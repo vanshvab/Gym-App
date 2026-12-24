@@ -311,6 +311,7 @@ body        public/js/domain/bodyfat.js
 body        public/js/domain/photofat.js
 body        public/js/domain/body-map.js
 body        public/js/domain/moderation.js
+tech        public/js/domain/copy-list.js
 body        public/js/data/photos.js
 body        public/js/data/avatars.js
 body        public/js/data/body-*.js
