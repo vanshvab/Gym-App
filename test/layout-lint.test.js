@@ -224,8 +224,7 @@ const SCREENS=[
   {id:'bfAiOn',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bfAiLimit',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;BFAI=Object.assign({},BFAI0,{limit:{data:{limit:'strong',retry:3600000},until:Date.now()+3600000}});NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bpCam',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCam'}]"},
-  {id:'eraseStay', go:"NAV=[{screen:'settings'},{screen:'setId'},{screen:'eraseStay'}]"},
-  {id:'eraseStart',go:"NAV=[{screen:'settings'},{screen:'setId'},{screen:'eraseStart'}]", input:'#er_phrase'},
+  {id:'eraseStart',go:"NAV=[{screen:'settings'},{screen:'setId'},{screen:'eraseStart'}]"},
   {id:'erase',     go:"NAV=[{screen:'erase',params:{to:''}}]", input:'#er_code'},
   {id:'history',   go:"NAV=[{screen:'history'}]"},
   /* Edit a finished workout (audit TRK-6): fields, set rows, the Save bar. */

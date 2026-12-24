@@ -411,7 +411,7 @@ function routineChanges(d){
 }
 /* The same row in words. The UI passes it through tr(). */
 function changeText(c){
-  const nm=id=>exName(id);
+  const nm=id=>exNameIn(id);
   if(c.t==='add')return'Додано вправу: '+nm(c.exId)+' — сетів: '+c.sets;
   if(c.t==='remove')return'Прибрано вправу: '+nm(c.exId);
   if(c.t==='swap')return'Замінено вправу: '+nm(c.from)+' → '+nm(c.to);

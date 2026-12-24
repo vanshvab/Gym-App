@@ -5,6 +5,7 @@ Read `CLAUDE.md` in full before the first change, in parts of about 70 lines (it
 
 ## Where things are
 - `CLAUDE.md` — the standing rules: English first, nothing goes, state and sync, the kit, tests, shipping.
+- `docs/ground-rules.md` — product, safety, data, partner and security decisions; read it whole before the first change.
 - `docs/team/README.md` — start here for how the team works; then:
   - `hierarchy.md` — roles and rules 0, Q, D, E, 1–16;
   - `areas.md` and `owners.md` — which zone owns which file (one owner per file);

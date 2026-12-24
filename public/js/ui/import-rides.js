@@ -15,6 +15,7 @@ function ridesPreviewCard(f,pf){
   parts.push(line(n.acts?t('imp.ridesAdd',{n:n.acts}):t('imp.ridesNone'),''));
   if(n.filled)parts.push(line(t('imp.ridesFilled',{n:n.filled})));
   if(n.same)parts.push(line(t('imp.ridesSame',{n:n.same})));
+  if(n.charts)parts.push(line(t('imp.ridesCharts',{n:n.charts}),''));
   if(n.twice)parts.push(line(t('imp.ridesTwice',{n:n.twice})));
   if(n.nosport)parts.push(line(t('imp.ridesSport',{n:n.nosport})),uiChips(RIDE_SPORTS.map(k=>[k,tr(ACT[k].n)]),IMP.choices['rides:sport']||'other','ridesSport'));
   if(n.maybe)parts.push(line(t('imp.ridesMaybe',{n:n.maybe}),''),
@@ -33,9 +34,10 @@ function ridesPreviewCard(f,pf){
 function ridesSport(k){if(!IMP)return;IMP.choices['rides:sport']=k;importPreviewSheet()}
 function ridesMaybe(k){if(!IMP)return;IMP.choices['rides:maybe']=k;importPreviewSheet()}
 /* something to write: new workouts, or details for those already here */
-const ridesNews=n=>n.acts+n.filled;
+const ridesNews=n=>n.acts+n.filled+(n.charts||0);
 function ridesResultHtml(r){
   const n=r.n;
   return'<div class="card" id="imp_rides_done" style="margin-top:12px">'+uiStack('<b class="sm">'+esc(t('imp.ridesAdded',{n:n.acts}))+'</b>',
-    n.filled?'<div class="tiny muted">'+esc(t('imp.ridesFilledDone',{n:n.filled}))+'</div>':'')+'</div>';
+    n.filled?'<div class="tiny muted">'+esc(t('imp.ridesFilledDone',{n:n.filled}))+'</div>':'',
+    n.charts?'<div class="tiny muted">'+esc(t('imp.ridesChartsDone',{n:n.charts}))+'</div>':'')+'</div>';
 }

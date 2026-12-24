@@ -1,0 +1,76 @@
+# The app on a computer — one system of layouts
+
+Ivan, 24 Dec: «всі звичайні сторінки в апці треба переробити для пк. бо це зараз жах в 2 колонки, максимально не зручно.»
+Status: proposal with mockups, waiting for Ivan's yes. No code before it. The phone (under 768 px) does not change by a pixel.
+
+## 1. What is wrong today (1280, 1440 and 1920 px, both themes, an empty and a full account)
+
+Heights are at 1440 px, full account.
+
+| Page | What is inconvenient |
+|---|---|
+| Food diary | Two columns of 941 and 2823 px: a hole on the left, the diary itself pushed to the right and down |
+| Sport | Two columns with no order: the eye jumps between days, history and weight |
+| Workout under way | A 720 px strip, 3128–4200 px tall; rest, last times and the list of exercises are each a tap away |
+| Health, Analytics | A phone's strip in the middle, 2843 and 2568 px tall; charts no wider than on a phone |
+| Finish of a workout | Up to 5190 px in one strip |
+| Exercises, recipes, history, activities, programs, settings, More | A narrow list with empty sides; every detail opens a page and loses the list |
+| Program editor, builder | The days stand under one another, so a week is never seen whole |
+| Weekly report, statistics, exercise card | One long strip, charts of a phone's width |
+| Search, chat | They cover the window, the sidebar included |
+| 1920 px | The same as 1440 with wider empty sides |
+
+## 2. Five layouts, and every screen is one of them
+
+| Layout | Where | How |
+|---|---|---|
+| **List and detail** | Programs, exercises, history, activities, recipes, chat, settings, More | List `--pane-list` (320 px) on the left, the chosen item on the right. The list keeps its scroll, search and filter. The address and Back work as on the phone |
+| **Work screen** | Workout under way, food diary, program editor, builder | One main column and a side pane `--pane-side` (340 px) that stays in place while the main column scrolls |
+| **Overview** | Health, Sport, Analytics, statistics, weekly report | Twelve columns: the most important on top at full width, then rows of equal height. Reading order is the phone's order, left to right, top to bottom. Never two independent columns |
+| **Form or text** | Settings sections, forms, check-in, first run, learning, legal | One column up to 680 px in the middle |
+| **Week** | Calendar, days of a program | Seven days, or all days of the program, side by side at full width |
+
+The content is at most 1200 px wide; at 1920 px rows do not stretch, the margins grow. The sidebar stays.
+
+| Width | What happens |
+|---|---|
+| under 768 | The phone, unchanged |
+| 768–1023 | Tab bar below. One column of 720 px; list and detail are two pages; overview in pairs of equal height |
+| 1024–1279 | Sidebar. Two panes for list and detail; the work screen's side pane is 300 px |
+| from 1280 | Everything above in full |
+
+## 3. Sheets
+
+- A question, a choice, a short form: a dialog in the middle (as today from 768 px).
+- Something about the thing on screen (a food's portion, an exercise's settings, a day's details): a panel at the right
+  edge from 1024 px, the page behind it stays in sight. One at a time, never over another, as on the phone.
+
+## 4. Mouse and keyboard
+
+- Hover and a visible focus on everything that can be clicked; Tab follows the reading order, the side pane after the main column.
+- Enter saves a set and moves to the next field to fill; Esc closes; `/` opens the page's search; arrows move along a
+  list; a number field selects its content on focus, so typing replaces it.
+- Everything a swipe does has a button that shows on hover and on focus. Dragging has "move up / down".
+- `?` shows the shortcuts. The letters are those of the coach's workspace.
+
+## 5. One system with the coach's and the nutritionist's workspace
+
+`coach-accounts.md` 5.1 uses the same panes, tokens (`--pane-list`, `--pane-side`), widths and shortcuts. The people list
+is "list and detail" with a third pane; nothing is built twice. The panes live in the kit (`ui/kit.js`, the desktop block
+of `index.html`), screens only say which part goes where.
+
+No screen of this work shows a Pro label, a price or a date (Ivan, 24 Dec: Pro is put away).
+
+## 6. Order of work, one small PR per group
+
+1. The kit: panes, overview grid, side panel; `.dkcols` stays until its last screen has moved.
+2. Workout under way, its finish. 3. Food diary, search, portion. 4. Sport and the calendar. 5. Programs, editor, exercises.
+6. Health. 7. Analytics, statistics, weekly. 8. History, activities, recipes, chat. 9. Settings, More, forms. 10. `.dkcols` goes.
+
+## 7. Tests
+
+- 1024, 1280, 1440 and 1920 px, both themes, both languages: no sideways scroll, no hole, equal heights in a row.
+- A whole task with the keyboard alone: a workout from start to finish; a food found, added and corrected.
+- The phone is pixel for pixel the same with the desktop block on and off (`test/desktop.test.js`); every control of the
+  phone is on the computer (`test/ui-inventory.test.js` at 1440).
+- The start is no slower: nothing extra is loaded or drawn under 768 px, first draw at 1440 within today's budget.

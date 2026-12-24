@@ -16,9 +16,11 @@ distances stay exact and the place does not); every other byte is the device's. 
 | `garmin-pool.fit.gz` | Garmin fēnix 3 | tormoder/fit | pool, UTC−6 |
 | `planned-workout.fit.gz` | FIT SDK | python-fitparse | a planned workout, not a done one |
 | `run.tcx.gz`, `other.tcx.gz` | Garmin | python-tcxparser | laps; sport "Other" |
+| `edge1000-power.tcx.gz` | Garmin Edge 1000, power meter, through Garmin Connect | sweatpy | two minutes long; power in a TCX, 5 laps, a pause |
+| `edge1000-pulse.gpx.gz` | the same ride through Garmin Connect | sweatpy | pulse in a GPX; Garmin leaves the power out |
 | `track.gpx.gz`, `route.gpx.gz` | GPSBabel | gpxpy | no sport; a route with no times |
 
 `expected.json` is worked out by `expected.py` without the app: python-fitparse, Python's XML reader, a slow search.
-Not covered by a real file yet: heart rate and power in a GPX, power in a TCX.
+Not covered by a real file yet: power in a GPX.
 
-Licences: python-fitparse and tormoder/fit MIT, python-tcxparser BSD 2-Clause, gpxpy Apache 2.0; notices in `LICENSES.txt`.
+Licences: python-fitparse, tormoder/fit and sweatpy MIT, python-tcxparser BSD 2-Clause, gpxpy Apache 2.0; notices in `LICENSES.txt`.

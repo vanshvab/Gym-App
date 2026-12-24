@@ -2921,7 +2921,12 @@ function newFoodSheet(pre,note,marks){
     '<div class="row" style="margin-top:10px">'+fdPadBox('nf_s',t('food.nfServing'),portion?fnum(portion.g):'')+fdPadBox('nf_u',t('food.nfPiece'),'')+'</div>'+
     (NF.fixOf?'<p class="tiny muted" id="nf_helps" style="margin-top:14px">'+esc(t('food.fixHelps'))+'</p>':'')+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveNewFood()">Зберегти продукт</button>');
+  /* Typed by hand only: a form filled from a label or a product has its numbers from there, and an old draft must not write over them. */
+  if(!NF.per)uiFormDraft(nfDraftId(),'#scrim');
 }
+/* One draft for a new food, one per barcode it is typed in for. */
+const nfDraftId=()=>'nf:'+(NF.code?safeId(NF.code):'new');
+if(typeof uiFormDef==='function')uiFormDef('nf',{get title(){return t('food.nfDraft')},open:function(f,id){const k=String(id||'').slice(3);newFoodSheet(/^\d+$/.test(k)?{code:k}:null)}});
 function saveNewFood(){
   const n=($('#nf_n').value||'').trim(); if(!n){toast('Введи назву');return}
   const num=id=>{const x=decNum($('#'+id).value);return x>0?x:0};
@@ -2934,6 +2939,7 @@ function saveNewFood(){
     per:{kcal:num('nf_k'),p:mac('nf_p'),c:mac('nf_c'),f:mac('nf_f')}});
   delete f.base;
   if(!(f.per.kcal>0)){toast('Вкажи калорії');return}
+  if(!NF.per)uiFormDone(nfDraftId());
   delete f.fixOf;
   ST.food.custom=[f].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(f)})).slice(0,200);
   save();
