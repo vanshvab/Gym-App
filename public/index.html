@@ -6912,9 +6912,67 @@ button[aria-busy="true"]:disabled{opacity:1}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
   .island{bottom:calc(var(--kbh,0px) + var(--sp-4) - var(--tblag,0px))}
+  /* A control only a computer shows, inside a screen the phone draws too. */
+
+  /* THE WORKOUT (ui/desk-log.js): the sets on the left, and a column that
+     stays in sight on the right. The column stands outside the page's flow,
+     so the sets scroll and it does not; when it is taller than the window it
+     scrolls by itself. */
+  body.dk-work{--col:1200px;--dkside:280px;--dkgap:20px}
+  body.dk-work main{padding-right:calc(18px + var(--dkside) + var(--dkgap))}
+  body.dk-work .exchips{flex-wrap:wrap;overflow:visible}
+  /* The rest is a card of the column here, so the header keeps its title. */
+  body.dk-work.hasrest .appbar.log .grow{display:block}
+  body.dk-work.hasrest .appbar.log .restrow{display:none}
+  #dkside{position:fixed;z-index:1;width:var(--dkside);box-sizing:border-box;
+    right:max(18px,calc((100% - var(--side-w) - var(--col))/2 + 18px));
+    top:calc(var(--abh) + var(--lbar) + 2*var(--lgair));bottom:var(--padh,0px);
+    padding:var(--sp-4) 0 var(--sp-6);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:none;display:flex;flex-direction:column;gap:14px}
+  #dkside::-webkit-scrollbar{display:none}
+  #dkside>*{flex:none}
+  .dkcard{background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 20px;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+  .dkcard h3{margin:0;font-size:var(--fs-md);font-weight:700}
+  .dkhd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
+  .dkhd span,.dksm{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+  .dkbig{font-family:var(--font-brand);font-weight:800;font-size:40px;line-height:44px;color:var(--fg-2)}
+  .dkrest.on .dkbig{color:var(--fg)}
+  .dkrest.ending .dkbig{color:var(--rest-fg)}
+  .dkbar{display:block;height:6px;border-radius:3px;background:var(--ctl-press);overflow:hidden}
+  .dkbar i{display:block;height:100%;border-radius:3px;background:var(--rest-hue);transition:width 1s linear}
+  .dkkeys{display:flex;gap:var(--sp-2)}
+  .dkkeys .btn{flex:1;min-width:0;padding:0 var(--sp-2);min-height:40px}
+  .dkkeys .dkskip{flex:1.7}
+  .dkkeys .btn:disabled{opacity:1;color:var(--fg-3)}
+  .dkpast{margin:0}
+  .dkpast div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
+  .dkpast div:last-child{padding-bottom:0}
+  .dkpast dt{flex:none;color:var(--fg-2)}
+  .dkpast dd{margin:0;font-weight:600;text-align:right;text-wrap:balance}
+  .dkexs{display:flex;flex-direction:column;gap:2px;margin:0 -10px}
+  .dkex{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:48px;padding:6px 10px;border-radius:var(--r-sm);text-align:left;color:var(--fg)}
+  .dkex b{flex:1;min-width:0;font-size:var(--fs-sm);font-weight:600;line-height:18px}
+  .dkex span.num{flex:none;font-size:var(--fs-sm);color:var(--fg-2)}
+  .dkex.done span.num{color:var(--ok)}
+  .dkex[aria-current]{background-color:var(--ctl)}
+  .dkadd{display:flex;align-items:center;justify-content:center;gap:var(--sp-2)}
+  .dkkbd{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;padding:0 6px;font-size:var(--fs-sm);line-height:20px;color:var(--fg-2)}
+  .dkkbd dt{display:flex;gap:4px} .dkkbd dd{margin:0}
+  .dkkbd kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:18px;height:20px;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:6px;padding:0 6px;white-space:nowrap}
+  .dkkbd kbd i{display:flex;height:18px;align-items:center} .dkkbd .up svg{transform:rotate(-90deg)} .dkkbd .dn svg{transform:rotate(90deg)}
+}
+/* A mouse and a keyboard: the set's keys on the screen are not needed, the
+   real ones type into the same box (kit.js). A tablet's touch keeps them. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  body.dk-work #kpad[data-kind="set"]{display:none}
+  html.pad body.dk-work nav.tabbar:not([style*="none"]){display:flex}
+}
+@media (min-width:1024px) and (hover:hover){
+  .dkex:hover{background-image:linear-gradient(var(--hov),var(--hov))}
 }
 
 @media (min-width:1280px){
+  body.dk-work{--dkside:340px;--dkgap:28px}
   body.dk2{--col:1128px}
   .dkcols{columns:2;column-gap:var(--sp-6)}
   .dksec{break-inside:avoid;display:flow-root;padding-bottom:var(--sp-6)}
@@ -7290,6 +7348,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/import-rides.js"></script>
 <script src="js/ui/screen-progimport.js"></script>
 <script src="js/ui/desktop.js"></script>
+<script src="js/ui/desk-log.js"></script>
 <script src="js/ui/screen-health.js"></script>
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>

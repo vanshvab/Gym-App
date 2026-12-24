@@ -660,3 +660,26 @@ strings('rir',{
   allTitle:  ['{name} for sets', '{name} для сетів'],
   done:      ['Done', 'Готово'],
 });
+
+/* the workout on a computer: the column beside the sets (ui/desk-log.js) */
+strings('dlog',{
+  side:    ['Beside the workout', 'Поруч із тренуванням'],
+  rest:    ['Rest', 'Відпочинок'],
+  restOf:  ['of {t}', 'із {t}'],
+  restNext:['after the set', 'після сету'],
+  skip:    ['Skip', 'Пропустити'],
+  last:    ['Last times', 'Минулі рази'],
+  first:   ['Not done before', 'Ще не виконувалась'],
+  reps:    ['{n} reps', '{n} повт.'],
+  km:      ['{n} km', '{n} км'],
+  list:    ['Exercises', 'Вправи'],
+  of:      ['{n} of {all}', '{n} з {all}'],
+  add:     ['Add exercise', 'Додати вправу'],
+  kEnter:  ['save the set and go to the next', 'зберегти сет і перейти далі'],
+  up:      ['Up arrow', 'Стрілка вгору'],
+  down:    ['Down arrow', 'Стрілка вниз'],
+  kStep:   ['a step more or less', 'на крок більше чи менше'],
+  kTab:    ['next field', 'наступне поле'],
+  kEsc:    ['leave the field or close the window', 'вийти з поля чи закрити вікно'],
+  kMove:   ['move the chosen exercise', 'пересунути вибрану вправу'],
+});
