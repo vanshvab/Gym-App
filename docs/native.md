@@ -37,7 +37,8 @@ Node 24. A change in `public/` reaches an app only with the next `npm run sync` 
 1. Sign in with Google and with Apple. In the app only the code by letter shows: Google refuses its page inside an app, and
    Apple (4.8) wants an equal private sign-in beside Google's. Needs the Team ID. The return into the app carries a one-time
    code, so it needs PKCE or a universal link: another app can claim a URL scheme.
-2. Pro: no Stripe on iPhone. Until in-app purchase exists, the app must not show the site's checkout or prices.
+2. Pro is hidden and postponed without a date (Ivan, 24 Dec); its code stays. The apps show no Pro marks, prices or
+   checkout. If it ever returns, the stores' purchase rules come first.
 3. Saving and sharing files: a web view does not download, so exports need the phone's share sheet.
 4. Connecting Garmin, Wahoo and the others: the approval page opens in the browser and must come back into the app.
 5. Links `overhuman.app/?add=…` opening the app; notifications (APNs, FCM); Apple Health and Health Connect; Bluetooth.
