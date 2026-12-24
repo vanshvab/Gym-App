@@ -50,6 +50,7 @@ const HOSTS = {
   'api.nal.usda.gov': { what: 'USDA FoodData Central' }, 'api.cloudflare.com': { what: 'Cloudflare' },
   'cdn.jsdelivr.net': { what: 'CSP: the pinned exercise photos' }, 'images.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
   'i.ytimg.com': { what: 'CSP: technique video stills' },
+  'static.cloudflareinsights.com': { what: 'CSP: the Cloudflare visit counter, named on the privacy page' },
   'www.youtube-nocookie.com': { what: 'CSP: technique videos' }, '*.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
   'platform.claude.com': { what: 'Anthropic\'s documentation, in comments' },
   'overhuman.app': { what: 'ourselves' }, 'fdc.cache': { what: 'a cache key, never fetched' }, 'rest': { what: 'a Durable Object stub URL' },
