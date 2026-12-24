@@ -73,6 +73,7 @@ function deskLogHTML(d){
    With no rest running the card says how long the next one will be, at the
    same height, so nothing under it moves when a rest begins or ends. */
 function deskLogRest(){
+  if(!deskLogOn())return;
   const v=document.getElementById('dkrest_v'), d=ST.draft; if(!v||!d)return;
   const left=restLeft(d.rest,Date.now()), cur=deskLogCur(d);
   const next=cur&&trackHasSets(exTrack(exById(cur.exId)))?restFor(cur):0;
