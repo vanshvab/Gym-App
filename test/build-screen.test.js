@@ -1,4 +1,5 @@
-/* OVERHUMAN — building a workout by taps (ui/screen-build.js). Spec: docs/team/specs/bike.md 4 (7).
+/* OVERHUMAN — building a workout (ui/screen-build.js). Spec: docs/team/specs/bike.md 4 (7); the look of 24 Dec 2026.
+   The typed numbers, the sports and the stillness of the page are in test/build-typed.test.js.
    On paper, threshold 250 W: zone 4 is 91–105 %, so 228–263 W; the template "Short hard 5 × 3" is 12 + 5 × (3 + 3) + 8 = 50 min;
    with one repeat fewer 44 min.
      node test/build-screen.test.js */
@@ -11,36 +12,35 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   if(!P){console.log('SKIP no browser\n\n0 passed, 1 failed');process.exit(1)}
   const p=P.page, ev=(f,a)=>p.evaluate(f,a), wait=n=>p.waitForTimeout(n||350), text=s=>ev(s=>[...document.querySelectorAll(s)].map(e=>e.textContent).join(' | ').replace(/[\u00a0\u202f]/g,' '),s);
   const tap=async(sel,txt)=>{const ok=await ev(([s,x])=>{const e=[...document.querySelectorAll(s)].find(b=>b.offsetParent!==null&&((b.getAttribute('aria-label')||'')+' '+b.textContent).replace(/\u00a0/g,' ').includes(x||''));if(!e)return false;e.click();return true},[sel,txt||'']);must(ok,'nothing to tap: '+sel+' '+(txt||''));await wait()};
+  /* behind the dots: a tap in the sheet, then the sheet is put away; four — its numbers */
+  const dots=()=>tap('.iconbtn','More options'), more=async(sel,txt)=>{await dots();await tap('.sheet '+sel,txt);await ev(()=>closeSheet());await wait()}, four=async()=>{await dots();const s=await text('.sheet .cal-four');await ev(()=>closeSheet());await wait();return s};
   const reset=(sp)=>ev(sp=>{closeSheet();ST.cal={};ST.stw=[];ST.forms={};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2026-01-01',at:1,src:'typed',off:false}};save();TAB='train';NAV=[];go('cal');go('calAdd',{sport:sp||'bike',date:'2026-12-12'})},sp).then(()=>wait());
   const steps=()=>ev(()=>JSON.parse(JSON.stringify(SB.steps),(k,v)=>k==='id'?undefined:v)), cal=()=>ev(()=>calList().map(x=>[x.date,x.name,Math.round(stwTotals(x,x.date).sec/60)])), where=()=>ev(()=>NAV[NAV.length-1].screen);
   try{
     await t('from "Plan a workout": a template, one repeat fewer, on the chosen day and in My workouts',async()=>{
-      await reset();await tap('.k-row','Build your own');is(await where(),'calEdit');await tap('.k-chip','Template');await tap('.sheet .cal-tpl','Short hard');must((await text('.cal-four')).startsWith('50 min'),await text('.cal-four'));
-      await tap('.sb-rep button','One repeat fewer');must((await text('.cal-four')).startsWith('44 min'),await text('.cal-four'));await p.fill('#sb_n','Tuesday hills');await tap('.k-bar .k-btn','Add to Sat 12 Dec');
+      await reset();await tap('.k-row','Build your own');is(await where(),'calEdit');await dots();await tap('.sheet .k-row','Template');await tap('.sheet .cal-tpl','Short hard');must((await text('.sb-sum')).startsWith('50 min'),await text('.sb-sum'));must((await four()).startsWith('50 min'),'the numbers behind the dots');
+      await tap('.sb-rep button','One repeat fewer');must((await text('.sb-sum')).startsWith('44 min'),await text('.sb-sum'));await p.fill('#sb_n','Tuesday hills');must(/Sat 12 December/.test(await text('.appbar,.k-head,h1,h2')),'the day');await tap('.k-bar .k-btn','Add to calendar');
       is(await cal(),[['2026-12-12','Tuesday hills',44]]);is(await where(),'cal');is(await ev(()=>stwList().map(w=>w.name)),['Tuesday hills']);
     });
-    await t('one step by taps: kind, length, zone with its watts, exact range',async()=>{
-      await reset();await tap('.k-row','Build your own');await tap('.sb-node .k-row','Work · 30 min');must(/228–263 W/.test(await text('.sheet .k-row')),await text('.sheet .k-row'));
-      await tap('.sheet .k-row','4 · Threshold');await tap('.sheet button','Shorter');await tap('.sheet button','To higher');await tap('.sheet .k-segrow button','Warm-up');
-      is((await steps())[1],{k:'warm',dur:{t:'time',v:1740},tgt:{m:'power',lo:91,hi:106}});await tap('.sheet .k-btn','Done');must(!(await ev(()=>!!SHEET)),'the sheet stayed');
-    });
-    await t('the lower edge pushed over the upper one takes it along: never a range upside down',async()=>{
-      await ev(()=>{const id=safeId(SB.steps[1].id);sbStep(id);for(let i=0;i<20;i++)sbEdge(id,'lo',1)});const g=(await steps())[1].tgt;is([g.lo,g.hi],[111,111]);
+    await t('one step on its own screen: kind, length, zone with its watts, exact numbers; Back keeps it all',async()=>{
+      await reset();await tap('.k-row','Build your own');await tap('.sb-st','30 min');is(await where(),'calStep');must(/Step 2 of 3/.test(await text('.appbar,.k-head,h1,h2')),'which step');await tap('.sb button','Zone');must(/228–263 W/.test(await text('.k-row')),await text('.k-row'));
+      await tap('.k-row','4 · Threshold');await tap('.sb-pm','Shorter');await tap('.sb button','Warm-up');is((await steps())[1],{k:'warm',dur:{t:'time',v:1740},tgt:{m:'power',lo:91,hi:105}});
+      await tap('.sb button','Power');is(await ev(()=>['sb_a','sb_b'].map(i=>$('#'+i).value)),['228','263']);await ev(()=>navBack());await wait();is(await where(),'calEdit');must(/Warm-up228–263 W29 min/.test(await text('.sb-st')),await text('.sb-st'));
     });
     await t('a removed step comes back with Undo, in its place',async()=>{
-      await reset();await tap('.k-row','Build your own');const was=await steps();await tap('.sb-node .k-row','Work');await tap('.sheet .k-row','Remove the step');is((await steps()).length,2);await tap('#island button','Undo');is(await steps(),was);
+      await reset();await tap('.k-row','Build your own');const was=await steps();await tap('.sb-st','Work');await tap('.iconbtn','Remove the step');is(await where(),'calEdit');is((await steps()).length,2);await tap('#island button','Undo');is(await steps(),was);
     });
     await t('the last step of a repeat takes the empty repeat with it; the very last step cannot be removed',async()=>{
-      await reset();await tap('.k-row','Build your own');await ev(()=>{sbSet(stwIds([stwR(3,[stwS('work',2,'power',100)]),stwS('cool',5,'power',50)]))});await tap('.sb-list.in .k-row','Work');await tap('.sheet .k-row','Remove the step');is((await steps()).map(x=>x.k),['cool']);
-      await tap('.sb-node .k-row','Cool-down');must(!/Remove the step/.test(await text('.sheet .k-row')),'an empty workout is offered');await ev(()=>closeSheet());
+      await reset();await tap('.k-row','Build your own');await ev(()=>{sbSet(stwIds([stwR(3,[stwS('work',2,'power',100)]),stwS('cool',5,'power',50)]))});await tap('.sb-list.in .sb-st','Hard');await tap('.iconbtn','Remove the step');is((await steps()).map(x=>x.k),['cool']);
+      await tap('.sb-st','Cool-down');must(!(await ev(()=>!!document.querySelector('[aria-label="Remove the step"]'))),'an empty workout is offered');await ev(()=>navBack());
     });
     await t('held and dragged, a step changes places; with buttons too',async()=>{
       await reset();await tap('.k-row','Build your own');await ev(()=>scrollTo(0,0));const b=await p.locator('.sb-node').first().boundingBox();
-      await p.mouse.move(b.x+60,b.y+20);await p.mouse.down();await wait(500);await p.mouse.move(b.x+60,b.y+50,{steps:4});await p.mouse.move(b.x+60,b.y+95,{steps:4});await p.mouse.up();await wait(500);is((await steps()).map(x=>x.k),['work','warm','cool']);
-      await tap('.sb-node .k-row','Warm-up');await tap('.sheet .k-row','Move up');is((await steps()).map(x=>x.k),['warm','work','cool']);await ev(()=>closeSheet());
+      await p.mouse.move(b.x+60,b.y+20);await p.mouse.down();await wait(500);await p.mouse.move(b.x+60,b.y+60,{steps:4});await p.mouse.move(b.x+60,b.y+110,{steps:4});await p.mouse.up();await wait(500);is((await steps()).map(x=>x.k),['work','warm','cool']);
+      await tap('.sb-st','Warm-up');await tap('.k-row','Move up');is((await steps()).map(x=>x.k),['warm','work','cool']);must(/Step 1 of 3/.test(await text('.appbar,.k-head,h1,h2')),'the screen stays with its step');await ev(()=>navBack());
     });
     await t('aimed by heart rate the zones stay the same ones',async()=>{
-      await ev(()=>sbTpl('vo2'));const z=()=>ev(()=>stwFlat(SB.steps).map(s=>sbZone(s))), was=await z();await tap('.k-segrow button','Heart rate');is(await z(),was);is(await ev(()=>[...new Set(stwFlat(SB.steps).map(s=>s.tgt.m))]),['hr']);
+      await ev(()=>sbTpl('vo2'));const z=()=>ev(()=>stwFlat(SB.steps).map(s=>sbZone(s))), was=await z();await more('button','Heart rate');is(await z(),was);is(await ev(()=>[...new Set(stwFlat(SB.steps).map(s=>s.tgt.m))]),['hr']);
     });
     await t('what is being built is there after iOS stops the app, and Back does not add it',async()=>{
       await reset();await tap('.k-row','Build your own');await ev(()=>sbTpl('sweetspot'));await wait(600);const was=await steps();await p.reload();await p.waitForFunction(()=>typeof ST!=='undefined'&&ST.thr);await wait(700);
@@ -53,41 +53,42 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('one of My workouts is changed and removed, what stands in the calendar stays',async()=>{
       await reset();await ev(()=>{stwSave(Object.assign(stwFromTpl('vo2','bike'),{name:'Mine'}));calPut({date:'2026-12-12'},stwList()[0]);render()});await tap('.sb-mine .iconbtn','Change: Mine');await tap('.sb-rep button','One repeat fewer');await tap('.k-bar .k-btn','Save');is(await ev(()=>stwTotals(stwList()[0]).sec/60),44);is((await cal())[0][2],50);
-      await tap('.sb-mine .iconbtn','Change: Mine');await tap('.k-btn','Remove from My workouts');is(await ev(()=>stwList().length),1,'gone unasked');await tap('.sheet .btn','Remove');is(await ev(()=>stwList().length),0);is((await cal()).length,1);
+      await tap('.sb-mine .iconbtn','Change: Mine');await dots();await tap('.sheet .k-btn','Remove from My workouts');is(await ev(()=>stwList().length),1,'gone unasked');await tap('.sheet .btn','Remove');is(await ev(()=>stwList().length),0);is((await cal()).length,1);
     });
     await t('a swim is built in metres; without a threshold the screen offers to set one and draws no invented pace',async()=>{
-      await reset('swim');await tap('.k-row','Build your own');await tap('.sb-node .k-row','Work');await tap('.sheet .k-segrow button','Distance');await tap('.sheet button','Longer');is((await steps())[1].dur,{t:'dist',v:225});must(/225 m/.test(await text('.sheet h3')),await text('.sheet h3'));await ev(()=>closeSheet());
-      must(/Set your threshold/.test(await text('.k-row')),'no offer');must(/^—/.test(await text('.cal-four')),'a time out of nothing: '+await text('.cal-four'));
+      await reset('swim');await tap('.k-row','Build your own');await tap('.sb-st','Work');await tap('.sb button','Distance');await tap('.sb-pm','Longer');is((await steps())[1].dur,{t:'dist',v:225});is(await ev(()=>$('#sb_d').value),'225');
+      await tap('.sb button','Pace');must(/Set your threshold/.test(await text('.k-row')),'no offer');must(await ev(()=>!document.querySelector('#sb_a')),'a pace of nothing');await ev(()=>navBack());await wait();
+      must(/Set your threshold/.test(await text('.k-row')),'no offer');must(/^Time unknown$/.test(await text('.sb-sum')),'a time out of nothing: '+await text('.sb-sum'));must(/^—/.test(await four()),'behind the dots');
     });
-    await t('"Other" has no steps to build: the row is not offered, so it cannot turn into a bike workout',async()=>{
-      await reset('other');must(!(await text('.k-row')).includes('Build your own'),'offered');
+    await t('any other sport is built by heart rate, and stays that sport',async()=>{
+      await reset('other');await tap('.k-row','Build your own');is(await ev(()=>[SB.sport,[...new Set(stwFlat(SB.steps).map(s=>s.tgt.m))]]),['other',['hr']]);await dots();must(!/Template|Power|Pace/.test(await text('.sheet .k-row,.sheet button')),'what this sport has none of');await ev(()=>closeSheet());await tap('.k-bar .k-btn','Add to calendar');is(await ev(()=>calList().map(x=>x.sport)),['other']);
     });
     await t('heart rate and back to power brings the exact targets back; the change has Undo',async()=>{
       const open=async()=>{await reset();await tap('.k-row','Build your own');await ev(()=>sbTpl('sweetspot'));await wait()};
-      await open();const was=(await steps());await tap('.k-segrow button','Heart rate');must(JSON.stringify(await steps())!==JSON.stringify(was),'no change');await tap('.k-segrow button','Power');is(await steps(),was);
-      await tap('.k-segrow button','Heart rate');await tap('#island button','Undo');is(await steps(),was);
+      await open();const was=(await steps());await more('button','Heart rate');must(JSON.stringify(await steps())!==JSON.stringify(was),'no change');await more('button','Power');is(await steps(),was);
+      await more('button','Heart rate');await tap('#island button','Undo');is(await steps(),was);
     });
     await t('90 seconds and 90 minutes read differently',async()=>{
-      await ev(()=>sbSet(stwIds([stwS('work',90),stwS('cool',1.5)])));await wait();const s=await text('.sb-node .k-row');must(/Work · 90 min/.test(s)&&/Cool-down · 1 min 30 s/.test(s),s);
+      await ev(()=>sbSet(stwIds([stwS('work',90),stwS('cool',1.5)])));await wait();const s=await text('.sb-st');must(/Workby feel90 min/.test(s)&&/Cool-downby feel1 min 30 s/.test(s),s);must(/^1 h 32 min$/.test(await text('.sb-sum')),await text('.sb-sum'));
     });
     await t('with a step without a target the load is unknown, as in the calendar, not 0',async()=>{
-      const s=await text('.cal-four');must(/—load/.test(s),s);
+      const s=await four();must(/—load/.test(s),s);
     });
     await t('no targets at all: the measure can still be chosen, and the next zone is of it',async()=>{
-      await tap('.k-segrow button','Heart rate');await ev(()=>sbHard(safeId(SB.steps[0].id),2));is((await steps())[0].tgt.m,'hr');await ev(()=>closeSheet());
+      await more('button','Heart rate');await ev(()=>sbHard(safeId(SB.steps[0].id),2));is((await steps())[0].tgt.m,'hr');
     });
     await t('the top heart-rate zone ends at the highest pulse, not at 150 % of the threshold',async()=>{
       /* threshold 170, highest 187: 187 / 170 = 110 % */
       const hi=await ev(()=>{ST.thr.h={id:'h',kind:'hr',sport:'all',v:170,from:'2026-01-01',at:1,src:'typed',off:false};ST.thr.m={id:'m',kind:'max',sport:'all',v:187,from:'2026-01-01',at:1,src:'typed',off:false};save();return sbTgt('hr',5).hi});is(hi,110);
     });
     await t('30 minutes at 102-105 % are above the threshold',async()=>{
-      await ev(()=>sbSet(stwIds([stwS('work',30,'power',102,105)])));await wait();must(/30 minabove threshold/.test(await text('.cal-four')),await text('.cal-four'));
+      await ev(()=>sbSet(stwIds([stwS('work',30,'power',102,105)])));await wait();const s=await four();must(/30 minabove threshold/.test(s),s);
     });
     await t('Undo goes with the next change, so it cannot take that one back too',async()=>{
       await ev(()=>{sbSet(stwIds([stwS('warm',10,'power',50,60),stwR(3,[stwS('work',5,'power',90,95)]),stwS('cool',5,'power',50,55)]));sbOpenRep(safeId(SB.steps[1].id))});must(/Undo/.test(await text('#island')),'no Undo');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});must(!/Undo/.test(await text('#island')),'Undo stayed');is((await steps())[0].dur.v,660);
     });
     await t('exact targets come back even when a length was changed in between',async()=>{
-      await ev(()=>{sbTpl('sweetspot')});const g=await ev(()=>stwFlat(SB.steps).map(x=>x.tgt));await tap('.k-segrow button','Heart rate');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await tap('.k-segrow button','Power');is(await ev(()=>stwFlat(SB.steps).map(x=>x.tgt)),g);
+      await ev(()=>{sbTpl('sweetspot')});const g=await ev(()=>stwFlat(SB.steps).map(x=>x.tgt));await more('button','Heart rate');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await more('button','Power');is(await ev(()=>stwFlat(SB.steps).map(x=>x.tgt)),g);
     });
     await t('a draft opened for another day or other weeks: the screen stands still and the steps are there',async()=>{
       await reset();await tap('.k-row','Build your own');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await wait(400);await ev(()=>navBack());await wait();await tap('.k-segrow button','8 weeks');await tap('.k-row','Build your own');await wait();
@@ -114,7 +115,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('saved without the tick and ticked later: still one in My workouts',async()=>{
       await ev(()=>{ST.stw=[];ST.cal={};const w=stwSave({id:'mine',name:'Mine',sport:'bike',tpl:'',steps:stwFromTpl('vo2','bike').steps});calPut({date:'2026-12-14'},w)});
-      for(const tick of [0,1]){await ev(()=>{NAV=[];go('cal');go('calEdit',{cal:calList()[0].id})});await wait(400);await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});if(tick)await tap('.k-row','My workouts too');await tap('.k-bar .k-btn','Save')}
+      for(const tick of [0,1]){await ev(()=>{NAV=[];go('cal');go('calEdit',{cal:calList()[0].id})});await wait(400);await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});if(tick)await more('.k-row','My workouts too');await tap('.k-bar .k-btn','Save')}
       is(await ev(()=>stwList().map(w=>w.name)),['Mine']);await reset();await tap('.k-row','Build your own');await wait();
     });
     await t('more than 500 steps is said as steps, not as a day',async()=>{
@@ -132,10 +133,10 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await t('a plan out of My workouts: ticked, that same one changes and no second one appears',async()=>{
       await ev(()=>{const x=calList()[0];NAV=[];go('cal');go('calItem',{id:x.id});go('calEdit',{cal:x.id})});await wait(500);const had=await ev(()=>stwList().length);
       await ev(()=>{ST.stw=[];const w=stwSave({id:'mine',name:'Mine',sport:'bike',tpl:'',steps:stwFromTpl('vo2','bike').steps});ST.cal={};calPut({date:'2026-12-14'},w);const x=calList()[0];NAV=[];go('cal');go('calItem',{id:x.id});go('calEdit',{cal:x.id})});await wait(500);
-      await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await tap('.k-row','Change it in My workouts too');await tap('.k-bar .k-btn','Save');is(await ev(()=>stwList().map(w=>[w.id,w.name,w.steps[0].dur.v])),[['mine','Mine',780]]);
+      await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await more('.k-row','Change it in My workouts too');await tap('.k-bar .k-btn','Save');is(await ev(()=>stwList().map(w=>[w.id,w.name,w.steps[0].dur.v])),[['mine','Mine',780]]);
     });
     await t('a cleared name stays cleared, and the workout is called by its main part',async()=>{
-      await ev(()=>{const x=calList()[0];NAV=[];go('cal');go('calItem',{id:x.id});go('calEdit',{cal:x.id})});await wait(500);await p.fill('#sb_n','');await tap('.sb-rep button','One repeat more');is(await ev(()=>$('#sb_n').value),'');await tap('.k-bar .k-btn','Save');is((await cal())[0][1],'Above threshold 6 × 3 min');
+      await ev(()=>{const x=calList()[0];NAV=[];go('cal');go('calItem',{id:x.id});go('calEdit',{cal:x.id})});await wait(500);await p.fill('#sb_n','');await tap('.sb-rep button','One repeat more');is(await ev(()=>$('#sb_n').value),'');await tap('.k-bar .k-btn','Save');is((await cal())[0][1],'Intervals 6 × 3 min');
     });
     await t('the plan changed meanwhile: the new one is shown, the draft is one tap away',async()=>{
       await ev(()=>{const x=calList()[0];go('calEdit',{cal:x.id})});await wait(500);await tap('.sb-rep button','One repeat fewer');await wait(400);await ev(()=>{navBack();calSet(calList()[0].id,{steps:stwIds([stwS('work',20,'power',60,70)]),name:'From tablet'});go('calEdit',{cal:calList()[0].id})});await wait(500);
