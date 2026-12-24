@@ -17,7 +17,7 @@ const langBare=()=>!signedIn()&&!syncOwner()&&syncEmpty(syncSnapshot());
 let LANG_NEW=null;
 const langNew=()=>LANG_NEW!==false&&(LANG_NEW=!(ST.settings&&ST.settings.lang)&&langBare());
 /* Read once, while the address still says what the person came for: the start wipes ?… from it. */
-const LANG_ERRAND=/[?#]./.test(location.search+location.hash);
+const LANG_ERRAND=typeof location==='object'&&/[?#]./.test(location.search+location.hash);
 function langAsk(){return langWeb()&&langNew()&&!LANG_ERRAND&&!(typeof invShown==='function'&&invShown())}
 const langWeb=()=>!storeApp()&&!standalone();
 /* The page about the app, in the language chosen for the site: Norwegian too, which the app does not speak. */
