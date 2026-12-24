@@ -1,0 +1,48 @@
+# One build of the iPhone app into TestFlight. Started by hand, from main only.
+# The keys live in the GitHub environment `testflight`; Ivan puts them there himself (docs/native.md).
+# This repository and its logs are public: xcodebuild writes to a file, and only its error lines are shown, with the
+# team and addresses covered. The signed app is not kept as an artifact.
+name: testflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    environment: testflight
+    timeout-minutes: 40
+    steps:
+      - name: are the keys here
+        env:
+          HAVE: ${{ secrets.APPLE_TEAM_ID != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.ASC_KEY_P8 != '' }}
+        run: |
+          [ "$HAVE" = true ] || { echo "::error::Not every key is in the environment testflight: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. Steps: docs/native.md"; exit 1; }
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: pages into the shell
+        working-directory: native
+        run: npm ci --ignore-scripts && npm run sync
+      - name: build
+        run: native/ios/archive.sh "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/App.xcarchive"
+      - name: sign and send to TestFlight
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: native/ios/send.sh "$RUNNER_TEMP/App.xcarchive"

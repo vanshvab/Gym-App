@@ -43,6 +43,8 @@ jobs:
           ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
       - name: start it, empty its storage, start it again
         run: native/smoke/ios.sh
+      - name: the release build for a real iPhone, unsigned
+        run: native/ios/archive.sh 1 "$RUNNER_TEMP/App.xcarchive"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios, path: native/smoke/out, if-no-files-found: ignore }

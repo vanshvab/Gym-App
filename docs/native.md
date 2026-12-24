@@ -11,6 +11,7 @@ Capacitor 9 around the pages of `public/`. Everything of the apps is in `native/
 | `native/ios`, `native/android` | the two projects. Portrait, phone only |
 | `native/make-assets.js` | draws the icons and the splash from the same mark as `public/icon.png` |
 | `native/smoke` | what `.github/workflows/native.yml` does on a simulated iPhone and Android |
+| `native/ios/archive.sh`, `send.sh` | the release build, then its signing and sending; `.github/workflows/testflight.yml` runs both |
 | `worker/native.js` | lets the two apps read `/api/*` |
 
 ## Working on it
@@ -32,14 +33,37 @@ Node 24. A change in `public/` reaches an app only with the next `npm run sync` 
   the room from Capacitor's SystemBars.
 - **The site's own pages** (privacy, terms) open over the app from the site.
 
+## A build in TestFlight
+
+`testflight` in GitHub Actions, started by hand, from main only. It signs with a certificate Apple keeps, so no certificate or
+profile is made or stored by us, and marks the build for our own testers only: it cannot reach the App Store.
+Until the four values below are there it stops at its first step.
+
+Once, by Ivan (values are typed into Apple and GitHub only, never into a chat or this repository):
+
+1. Apple Developer → Identifiers: App ID `app.overhuman`, explicit. One capability is ticked, Sign in with Apple, the same
+   App ID the website's sign-in needs. The app itself uses no capability yet, so nothing else is ticked for this build.
+2. App Store Connect → Business: accept the agreement if it asks. Then Apps → New App: iOS, name, English (U.S.),
+   `app.overhuman`, any SKU.
+3. App Store Connect → Users and Access → Integrations → Team Keys: a key with the role Admin (on Apple's forum a lower role is
+   reported as refused when signing with a certificate Apple keeps). The `.p8` is downloaded once.
+4. GitHub → Settings → Environments → `testflight`, deployment branches: `main` only. Its secrets: `APPLE_TEAM_ID`,
+   `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the whole text of the `.p8`).
+5. App Store Connect → the app → TestFlight → an internal group with Ivan in it. No review for it; a build lasts 90 days.
+
+Every build after that is one run of the workflow. The key can do much in the Apple account: if it is ever seen by anyone,
+revoke it in the same place and make a new one. The workflow has not been run with real keys yet.
+
 ## Not done yet, in this order
 
 1. Sign in with Google and with Apple. In the app only the code by letter shows: Google refuses its page inside an app, and
-   Apple (4.8) wants an equal private sign-in beside Google's. Needs the Team ID. The return into the app carries a one-time
+   Apple (4.8) wants an equal private sign-in beside Google's. Needs the Team ID, and an entitlement: then the archive
+   itself has to be signed (`native/ios/archive.sh` stops and says so). The return into the app carries a one-time
    code, so it needs PKCE or a universal link: another app can claim a URL scheme.
 2. Pro is hidden and postponed without a date (Ivan, 24 Dec); its code stays. The apps show no Pro marks, prices or
    checkout. If it ever returns, the stores' purchase rules come first.
 3. Saving and sharing files: a web view does not download, so exports need the phone's share sheet.
 4. Connecting Garmin, Wahoo and the others: the approval page opens in the browser and must come back into the app.
 5. Links `overhuman.app/?add=…` opening the app; notifications (APNs, FCM); Apple Health and Health Connect; Bluetooth.
-6. Store texts, privacy manifest, forms, the reviewer's sign-in.
+6. Store texts, forms, the reviewer's sign-in. The privacy manifest names the one phone function we use that Apple asks a
+   reason for (file dates, by the Filesystem plugin); what data we collect is still to be written in it and in the store form.

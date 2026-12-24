@@ -46,6 +46,19 @@ t('every permission the app\'s pages can ask for has its reason on iPhone, in bo
   }
 });
 
+t('TestFlight: only by hand and from main, keys only from GitHub\'s own store, the log keeps names covered, and the build is for our testers only', () => {
+  const y = fs.readFileSync(path.join(ROOT, '.github/workflows/testflight.yml'), 'utf8'), sh = fs.readFileSync(path.join(ROOT, 'native/ios/send.sh'), 'utf8');
+  is(y.slice(y.indexOf('\non:'), y.indexOf('\npermissions:')).trim(), 'on:\n  workflow_dispatch:');
+  ok(/if: github\.ref == 'refs\/heads\/main'/.test(y) && /environment: testflight/.test(y) && !/upload-artifact/.test(y), 'when and where');
+  is([...new Set(y.match(/secrets\.\w+/g))].sort(), ['secrets.APPLE_TEAM_ID', 'secrets.ASC_ISSUER_ID', 'secrets.ASC_KEY_ID', 'secrets.ASC_KEY_P8']);
+  ok(/<key>testFlightInternalTestingOnly<\/key><true\/>/.test(sh) && /> "\$dir\/log" 2>&1/.test(sh) && /trap 'rm -rf "\$dir"' EXIT/.test(sh), 'send.sh');
+});
+t('the app carries Apple\'s privacy manifest, with the reason for reading file dates', () => {
+  const m = fs.readFileSync(path.join(ROOT, 'native/ios/App/App/PrivacyInfo.xcprivacy'), 'utf8');
+  ok(/PrivacyInfo\.xcprivacy in Resources \*\/,/.test(fs.readFileSync(path.join(ROOT, 'native/ios/App/App.xcodeproj/project.pbxproj'), 'utf8')), 'not in the build');
+  ok(/NSPrivacyAccessedAPICategoryFileTimestamp[\s\S]*C617\.1/.test(m) && /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(m));
+});
+
 /* ---------- the pages, in a page with a stand-in for the bridge ---------- */
 const CALLS = [];                 // what the app asked the phone for
 const DISK = {};                  // the app's own files: outlive the web view's storage
