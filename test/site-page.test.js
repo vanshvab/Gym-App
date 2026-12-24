@@ -165,7 +165,8 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
     await b1.click();await p.click('.nin .lgl [aria-current]');if(await isOpen()||!p.url().endsWith('/en/'))throw new Error('the current language: '+p.url());
     await p.evaluate(()=>document.querySelector('#run').scrollIntoView());await p.waitForFunction(()=>document.querySelector('.nin .lang').hash==='#run');await b1.click();await p.click('.nin .lgl [lang=nb]');await p.waitForURL('**/no/#run');await c.close();
     /* no script at all: the button still opens and the links are links */
-    const n=await b.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),q=await n.newPage();await q.goto(base+'/en/');await q.click('.hd .lgm summary');await q.click('.hd .lgl [lang=uk]');await q.waitForURL('**/uk/');await n.close();
+    const n=await b.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),q=await n.newPage();await q.goto(base+'/en/');await q.click('.hd .lgm summary');/* a page with no script stops drawing once the list is open, so a click that waits for the next frame would wait for ever: the mouse goes to the link itself */
+    const k=await q.locator('.hd .lgl [lang=uk]').boundingBox();if(!k)throw new Error('no script: the button opens nothing');await q.mouse.click(k.x+k.width/2,k.y+k.height/2);await q.waitForURL('**/uk/');await n.close();
   });
 
   /* Ivan, 24 Dec, of the switch on the live page: «Ширше зроби і слайдером» */
