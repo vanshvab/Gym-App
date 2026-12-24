@@ -26,6 +26,7 @@
 import { randomHex, sha256Raw, sha256Hex, b64url, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
+import { LINK_IDS } from './links.js';
 /* A set is read by the app's own rules, not a copy of them: what counts as a
    work set, its reps in reserve, the load it put on the body (the lifter's
    weight on a pull-up or a dip) and the estimated 1RM — so the number Claude
@@ -403,7 +404,7 @@ const TOOLS = [
         food_targets: st.food && st.food.goals ? st.food.goals : null,
         data: { sessions: ss.length, first_session: ss.length ? ss.map(s => s.date).sort()[0] : null, last_session: ss.length ? ss.map(s => s.date).sort().pop() : null,
           food_entries: food.length, bodyweight_entries: bw.length, measurement_entries: (p.ms || []).length,
-          recovery_days: days.length, activities: (st.activities || []).length } };
+          recovery_days: days.length, activities: (st.activities || []).filter(x => x && !LINK_IDS.includes(x.via)).length } };
     } },
   { name: 'get_workouts', title: 'Strength sessions',
     description: 'Strength sessions in a date range with every exercise and working set (kg, reps, RIR). Default: last 28 days. Max 180 days.',
@@ -474,10 +475,13 @@ const TOOLS = [
       /* A night the person typed over the watch's (domain/activities.js dayRead): their own words, not Garmin's data. */
       const fix = st.sleepFix && typeof st.sleepFix === 'object' ? st.sleepFix : {};
       const night = k => { const f = fix[k]; return f && f.on ? { sleep: { total: ((+f.to - +f.from) % 1440 + 1440) % 1440 || 1440, typed_by_hand: true } } : {}; };
+      /* A connected service's workouts too: Wahoo's agreement forbids passing them to anyone, with consent as well; the
+         others wait for a question of their own (docs/legal/connection-terms.md). What one filled in on another workout is left out. */
+      const own = x => { const c = Object.assign({}, x); (Array.isArray(x.srcs) ? x.srcs : []).forEach(q => { if (q && LINK_IDS.includes(q.via)) (q.keys || []).forEach(k => { delete c[k]; }); }); return c; };
       return { range: r,
         days: [...new Set(Object.keys(d).concat(Object.keys(fix).filter(k => fix[k] && fix[k].on)))].filter(k => inR(k, r)).sort().reverse()
           .map(k => Object.assign({ date: k }, strip(d[k] || {}), night(k))).filter(x => Object.keys(x).length > 1),
-        activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via !== 'garmin_starter' && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext))
+        activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via !== 'garmin_starter' && !LINK_IDS.includes(x.via) && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext)).map(own)
           .sort((x, y) => x.date < y.date ? 1 : -1).map(x => ({ date: x.date, time: x.t || null, type: x.type || null, name: x.name || null, duration_min: x.dur || null, distance_km: x.dist || null, avg_hr: x.hr || null, kcal: x.kcal || null, source: x.source || null, device: x.dev || null })) };
     } },
 ];

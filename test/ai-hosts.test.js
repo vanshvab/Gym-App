@@ -45,7 +45,7 @@ const HOSTS = {
   'personal.connectapi.garmin.com': { what: 'Garmin' },
   /* worker/links.js: only for a person who connected one; no AI */
   'api.wahooligan.com': { what: 'Wahoo' }, 'flow.polar.com': { what: 'Polar' }, 'polarremote.com': { what: 'Polar' },
-  'www.polaraccesslink.com': { what: 'Polar' }, 'api.hammerhead.io': { what: 'Hammerhead' },
+  'www.polaraccesslink.com': { what: 'Polar' }, 'api.hammerhead.io': { what: 'Hammerhead' }, 'intervals.icu': { what: 'Intervals.icu' },
   'api.hevyapp.com': { what: 'Hevy' }, 'hevy.com': { what: 'Hevy' },
   'api.nal.usda.gov': { what: 'USDA FoodData Central' }, 'api.cloudflare.com': { what: 'Cloudflare' },
   'cdn.jsdelivr.net': { what: 'CSP: the pinned exercise photos' }, 'images.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },

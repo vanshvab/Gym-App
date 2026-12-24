@@ -140,7 +140,7 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
       /* Wahoo, Polar, Hammerhead (worker/links.js): the browser coming back
          from the service, held to a cookie; and the service's notice, which
          does nothing until its signature or token is proven. */
-      'GET /^links\\/(wahoo|polar|hammerhead)\\/callback$/', 'POST /^links\\/(wahoo|polar|hammerhead)\\/hook$/',
+      'GET /^links\\/(wahoo|polar|hammerhead|intervals)\\/callback$/', 'POST /^links\\/(wahoo|polar|hammerhead)\\/hook$/',
       'GET integrations/garmin/oauth/callback', 'POST /^integrations\\/garmin\\/webhooks\\/([A-Za-z0-9_-]{16,128})\\/([A-Za-z_]{2,40})$/',
     ].sort();
     is(TABLE.filter(r => r.auth === 'public').map(r => r.methods + ' ' + r.path).sort(), want, 'public');

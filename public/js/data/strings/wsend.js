@@ -29,5 +29,14 @@ strings('wsend',{
   noBoth:  ['This file holds only power and time, and the workout has steps by heart rate and by distance. Send it to a Garmin, or change these steps.','Цей файл знає лише потужність і час, а в тренуванні є кроки за пульсом і за відстанню. Надішли його на Garmin або зміни ці кроки.'],
   noThr:   ['A Garmin needs exact numbers, and your threshold is not set yet.','Для Garmin потрібні точні числа, а твій поріг ще не вказано.'],
   setThr:  ['Set the threshold','Вказати поріг'],
+  net:     ['It goes to your calendar in {name} on {date}.','Потрапить у твій календар {name} на {date}.'],
+  netThere:['It is in your calendar in {name} on {date}.','Є у твоєму календарі {name} на {date}.'],
+  netFollow:['Change the workout here and it changes there too.','Зміниш тренування тут, зміниться й там.'],
+  netGo:   ['Send','Надіслати'],
+  netOff:  ['Remove from {name}','Прибрати з {name}'],
+  netDone: ['Sent to {name}','Надіслано в {name}'],
+  netGone: ['Removed from {name}','Прибрано з {name}'],
+  netBusy: ['{name} is busy. Try again in a quarter of an hour.','До {name} зараз забагато запитів. Спробуй за чверть години.'],
+  netFail: ['{name} did not take the workout. Try again later.','Тренування не потрапило в {name}. Спробуй пізніше.'],
   bad:     ['This workout does not fit in a file: too many steps.','Тренування не вміщується у файл: забагато кроків.']
 });

@@ -28,7 +28,7 @@ import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateO
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep } from './mcp.js';
-import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
+import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkPlan, linkHook, linksSweep, linksHeld } from './links.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json, fail } from './lib/http.js';
@@ -1542,9 +1542,10 @@ const ROUTES = checkRoutes([
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/personal/key', auth: 'user', handler: async ({ env, method, body, me }) => garminPersonalKey(env, me, method, body) },
   /* --- Wahoo, Polar, Hammerhead (worker/links.js, docs/links.md) --- */
   { method: 'GET', path: 'links/status', auth: 'user', handler: async ({ env, me }) => linksStatus(env, me, await servicesHeld(env, me.id)) },
-  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/connect$/, auth: 'user', handler: async ({ env, url, me, m }) => linkConnect(env, url, me, m[1], servicesFull(env)) },
-  { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/callback$/, auth: 'public', handler: async ({ req, env, url, m }) => linkCallback(env, url, m[1], req.headers.get('cookie'), servicesFull(env)) },
-  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/disconnect$/, auth: 'user', handler: async ({ env, me, m }) => linkDisconnect(env, me, m[1]) },
+  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead|intervals)\/connect$/, auth: 'user', handler: async ({ env, url, me, m }) => linkConnect(env, url, me, m[1], servicesFull(env)) },
+  { method: 'GET', path: /^links\/(wahoo|polar|hammerhead|intervals)\/callback$/, auth: 'public', handler: async ({ req, env, url, m }) => linkCallback(env, url, m[1], req.headers.get('cookie'), servicesFull(env)) },
+  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead|intervals)\/disconnect$/, auth: 'user', handler: async ({ env, me, m }) => linkDisconnect(env, me, m[1]) },
+  { method: 'POST', path: /^links\/(intervals)\/plan$/, auth: 'user', handler: async ({ env, me, body, m }) => linkPlan(env, me, m[1], body) },
   { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/waiting$/, auth: 'user', handler: async ({ env, me, m }) => linkWaiting(env, me, m[1]) },
   { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/file\/([A-Za-z0-9._-]{1,100})$/, auth: 'user', handler: async ({ env, me, m }) => linkFile(env, me, m[1], m[2]) },
   { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/taken$/, auth: 'user', handler: async ({ env, me, body, m }) => linkTaken(env, me, m[1], body) },

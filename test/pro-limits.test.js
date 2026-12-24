@@ -103,16 +103,16 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     eq(await conn(['one app','two app']),'pro:integrations');const s=await ev(()=>document.querySelector('#pro_why').innerText);ok(/^2 of 2/.test(s)&&/Garmin is always free/.test(s),s);
     await pg.click('#view .k-back');eq(await ev(()=>NAV[NAV.length-1].screen),'claude');
     await as(A.paid);eq(await conn(['a','b','c']),'opened');await as(A.off);eq(await conn(['a','b','c']),'opened','before the launch')});
-  await t('Wahoo, Polar and Hammerhead count too: the third service leads to the Pro screen, one that dropped us connects again',async()=>{
+  await t('Polar and Hammerhead count too: the third service leads to the Pro screen, one that dropped us connects again; Wahoo never counts',async()=>{
     let asked=[],LINKS=[];
     await pg.route('**/api/links/**',r=>{const u=r.request().url();asked.push(u.split('/api/')[1]);
       return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(/status/.test(u)?{services:HELD,links:LINKS}:{url:'javascript:void 0'})})});
-    const tap=async(held,lost)=>{HELD=held;LINKS=[{id:'wahoo',name:'Wahoo',ready:true,on:false,lost:!!lost}];asked=[];
-      await ev(async()=>{NAV=[];LINKSTAT=null;await linksFetch();linkOpen('wahoo');render()});await pg.click('#view .k-btn.primary, #view button.primary');await pg.waitForTimeout(250);
-      return(asked.indexOf('links/wahoo/connect')>=0?'asked':'not asked')+':'+await ev(()=>NAV[NAV.length-1].screen)};
+    const tap=async(held,lost,p)=>{p=p||'hammerhead';HELD=held;LINKS=[{id:p,name:p,ready:true,on:false,lost:!!lost,free:p==='wahoo'}];asked=[];
+      await ev(async p=>{NAV=[];LINKSTAT=null;await linksFetch();linkOpen(p);render()},p);await pg.click('#view .k-btn.primary, #view button.primary');await pg.waitForTimeout(250);
+      return(asked.indexOf('links/'+p+'/connect')>=0?'asked':'not asked')+':'+await ev(()=>NAV[NAV.length-1].screen)};
     await as(A.free);
     eq(await tap(['claude']),'asked:link');eq(await tap(['claude','polar']),'not asked:pro');ok(/^2 of 2/.test(await ev(()=>document.querySelector('#pro_why').innerText)));
-    eq(await tap(['claude','polar'],true),'asked:link','dropped before');await pg.unroute('**/api/links/**')});
+    eq(await tap(['claude','polar'],true),'asked:link','dropped before');eq(await tap(['claude','polar'],false,'wahoo'),'asked:link','Wahoo with a full plan');await pg.unroute('**/api/links/**')});
   await t('three connected when Pro ends: all three stay on the list, each with Disconnect, and Garmin opens as ever',async()=>{
     await as(A.free);eq(await conn(['a','b','c']),'pro:integrations');await pg.click('#view .k-back');
     eq(await ev(()=>document.querySelectorAll('#c_list button').length),3);

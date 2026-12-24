@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path');
 const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','Datatilsynet','Ireland','Limited','Facts','Food',
   'FoodData','GDPR','Google','Haiku','Hevy','Mozilla','Link','OVERHUMAN','Open','Opus','Pro','Push-','Resend','Sonnet','Stripe','USDA','app',
   'hello','id','jsDelivr','overhuman','px','Garmin','MacroFactor','CSV','PDF','iPhone','iOS','PWA','AI','Apple',
-  'Wahoo','Polar','Hammerhead','Connect','HRV','Body','Battery','GPS-','Ltd',
+  'Wahoo','Polar','Hammerhead','Intervals','icu','Connect','HRV','Body','Battery','GPS-','Ltd',
   /* the technique video player (ui/exercise-video.js) and its address */
   'YouTube','youtube-nocookie','com',
   /* the operator's registered name and address (Brønnøysund register, 20 Dec 2026) */

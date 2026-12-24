@@ -243,7 +243,7 @@ public/
 | `data/import-rides.js` | Файли FIT, TCX, GPX (і .gz, і в zip) → один запис журналу імпорту |
 | `data/garmin.js` | Архів Garmin: з zip у `ST.activities` і `ST.daily`, скасування |
 | `data/garmin-link.js` | Пам'ять відповідності «вправа годинника → наша» (`ST.exAliases`, з `at`, синхронізується), кандидати, пропозиція нової вправи |
-| `data/links.js` | Wahoo, Polar, Hammerhead: телефон забирає файли нових тренувань через `worker/links.js` і віддає їх звичайному імпорту; можливий дубль чекає на рішення людини |
+| `data/links.js` | Wahoo, Polar, Hammerhead: телефон забирає файли нових тренувань через `worker/links.js` і віддає їх звичайному імпорту; можливий дубль чекає на рішення людини. Заплановані тренування пише в календар Intervals.icu |
 | `data/zip.js` | Zip на пристрої: лише потрібні записи, zip у zip, zip64 |
 | `data/cycle-import.js` | Cycle import on the device: sniff by bytes, Period Calendar .pc reader (cloud.db through sql.js, named columns only), merge plan where her own entry wins |
 | `data/i18n.js` | Старий словник `DICT` (укр → англ) для екранів, ще не переведених на ключі |
