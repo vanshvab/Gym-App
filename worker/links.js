@@ -62,6 +62,7 @@ const SERVICES = {
     list: async get => ((await read(await get('/exercises'))) || []).map(x => x && x.id),
     file: (id, get) => get('/exercises/' + id + '/fit'),
     revoke: (conn, token) => fetch('https://www.polaraccesslink.com/v3/users/' + encodeURIComponent(conn.ext_user), { method: 'DELETE', headers: { authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(TIMEOUT) }),
+    pingFirst: true,
     hook: async (raw, h, c) => {
       if (!(await signed(raw, h.get('polar-webhook-signature'), c.hook))) return null;
       const b = parse(raw) || {};
@@ -275,7 +276,10 @@ export async function linkTaken(env, me, p, body) {
 /* ---------- notices ----------
    Anyone can POST here, so nothing is done before the sender is proven, and a notice only ever adds an id to wait. */
 export async function linkHook(env, p, raw, headers) {
-  const c = config(env, p); if (!c.ready || !c.hook) return fail('not_found', 404);
+  const c = config(env, p); if (!c.ready) return fail('not_found', 404);
+  /* Polar gives its signing key only once the webhook is made, and makes it only if this address answers a ping with
+     200. So before the key is set a ping is answered and nothing else is: it is told, and changes nothing here. */
+  if (!c.hook) return SERVICES[p].pingFirst && (parse(raw) || {}).event === 'PING' ? new Response(null, { status: 200 }) : fail('not_found', 404);
   const n = await SERVICES[p].hook(raw, headers, c); if (!n) return fail('links.sign', 401);
   if (!n.ping && n.ext != null) {
     await tables(env);
