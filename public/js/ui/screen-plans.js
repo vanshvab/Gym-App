@@ -234,14 +234,14 @@ function planPickDone(){
 /* ============================================================
    SCREEN: a folder's look
    ============================================================
-   Folders with something inside, then things on their own (Ivan, 24 Dec: «можна додавати всі»). A tap keeps it. */
+   Folders with something inside, the calm ones, then things on their own (Ivan, 24 Dec: «можна додавати всі»). A tap keeps it. */
 const planPicName=key=>t(key);        // a key made from an id: plans.pic.<id> (FAMILIES, test/strings.test.js)
 function viewPlanPic(p){
   const f=planFolderById(p&&p.id); if(!f)return uiScreen({title:t('plans.folderPic'),body:''});
   const cur=f.pic||PLAN_PICS[0];
   const part=(title,a)=>'<div class="plgroup"><h3 class="plsec">'+esc(title)+'</h3><div class="plpics">'+a.map(k=>'<button type="button" class="plpic" data-pic="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+
     uiAttr(planPicName('plans.pic.'+k))+'" onclick="planPicSet(\''+f.id+'\',\''+k+'\')"><img src="'+planPicSrc(k)+'" alt="" width="82" height="82" loading="lazy" decoding="async"></button>').join('')+'</div></div>';
-  return'<div class="plv">'+uiScreen({title:t('plans.folderPic'),compact:true,body:'<div class="plbody" id="plpics">'+part(t('plans.folders'),PLAN_PICS)+part(t('plans.picIcons'),PLAN_PICS_ICON)+'</div>'})+'</div>';
+  return'<div class="plv">'+uiScreen({title:t('plans.folderPic'),compact:true,body:'<div class="plbody" id="plpics">'+part(t('plans.folders'),PLAN_PICS)+part(t('plans.picCalm'),PLAN_PICS_CALM)+part(t('plans.picIcons'),PLAN_PICS_ICON)+'</div>'})+'</div>';
 }
 function planPicSet(id,k){planFolderLook(id,{pic:k});haptic('tap');back()}
 
@@ -438,7 +438,7 @@ function viewPlanFolder(p){
 }
 /* The pictures on the form of a folder: the same set as the chooser's, in one sideways row. */
 function planPicStrip(cur){
-  return'<div class="k-stack plv"><div class="k-sec">'+esc(t('plans.pics'))+'</div><div class="plstrip" id="pf_pics">'+PLAN_PICS.concat(PLAN_PICS_ICON).map(k=>{const v=planPicOk(k);
+  return'<div class="k-stack plv"><div class="k-sec">'+esc(t('plans.pics'))+'</div><div class="plstrip" id="pf_pics">'+PLAN_PICS.concat(PLAN_PICS_CALM,PLAN_PICS_ICON).map(k=>{const v=planPicOk(k);
     return'<button type="button" class="plpic" data-v="'+v+'" aria-pressed="'+(v===cur)+'" aria-label="'+uiAttr(planPicName('plans.pic.'+k))+'" onclick="planLookPick(\'pf_pic\',this)"><img src="'+planPicSrc(k)+'" alt="" width="82" height="82" loading="lazy" decoding="async"></button>'}).join('')+'</div></div>'+uiHidden('pf_pic',cur);
 }
 function viewPlanLook(p){

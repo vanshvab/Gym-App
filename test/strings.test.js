@@ -132,7 +132,7 @@ const FAMILIES={
     return c.IDS;}});
 /* the pictures of a folder of programs (domain/plan-folders.js) */
 FAMILIES['plans.pic.']=()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
-  vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/plan-folders.js'),'utf8')+';globalThis.IDS=PLAN_PICS.concat(PLAN_PICS_ICON)',c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/plan-folders.js'),'utf8')+';globalThis.IDS=PLAN_PICS.concat(PLAN_PICS_CALM,PLAN_PICS_ICON)',c);
   return c.IDS;};
 /* the recipe catalogue (data/recipes.js, domain/recipe-rules.js, ui/screen-recipes.js) */
 const RCP=(()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);

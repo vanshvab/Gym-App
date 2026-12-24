@@ -69,8 +69,10 @@ const planIconOk=i=>PLAN_ICONS.indexOf(i)>=0?i:'';
 /* The pictures a folder can have (img/plans/<id>.webp), in the order they are offered: folders with something inside,
    then things on their own. The first is what a folder has until another is chosen, and what an unknown id shows. */
 const PLAN_PICS=['f-plain','f-ghost','f-eyes','f-arm','f-cool','f-tired','f-cactus','f-robot','f-flag','f-heart','f-avocado','f-egg','f-brain','f-sleep','f-spring','f-astro','f-rocket','f-ufo','f-knight','f-cup','f-peak','f-volcano','f-storm','f-sun','f-flower','f-gems','f-thumb','f-scope','f-shoe','f-mat','f-plate'];
+/* The calm ones: no faces, no jokes (Ivan, 24 Dec: serious folders for serious people). */
+const PLAN_PICS_CALM=['f-band','f-tabs','f-watch','f-chart','f-lock','f-list','f-month','f-pen','f-chess','f-sand','f-compass','f-key','f-roll','f-medal','f-pulse','f-seal','f-wrist'];
 const PLAN_PICS_ICON=['flame','bolt','target','crown','battery','wink','alarm','coffee','donut','icecream','mushroom','socks','toaster','hat','ring','dice','pad','tape','vinyl','disco','planet','anchor','snow'];
-const planPicOk=p=>p!==PLAN_PICS[0]&&PLAN_PICS.concat(PLAN_PICS_ICON).indexOf(p)>=0?p:'';
+const planPicOk=p=>p!==PLAN_PICS[0]&&PLAN_PICS.concat(PLAN_PICS_CALM,PLAN_PICS_ICON).indexOf(p)>=0?p:'';
 /* A name as it is kept: one line, no edge spaces, held to a length a row can
    show. '' when there is nothing left of it. */
 function folderNameClean(name){
