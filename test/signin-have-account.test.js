@@ -63,7 +63,8 @@ async function world(env) {
     const W = await world(), B = W.browser(), me = (await B.letter(OLD)).data; await B.apple('a1', HIDDEN); const { appleSweep } = await import('../worker/apple.js'), { oauthSweep } = await import('../worker/oauth.js');
     await appleSweep(W.env); is(W.A.revoked, [], 'taken back while the person was still answering');
     W.DB.db.prepare('UPDATE oauth_new SET expires_at = 1').run(); W.DB.db.prepare('UPDATE apple_tokens SET gone_at = ?').run(Date.now() - 1);
-    is((await B.call('auth/new')).data, { error: 'link.gone' }); is((await B.call('auth/link', {}, me.token)).status, 409); await appleSweep(W.env); await oauthSweep(W.env);
+    is((await B.call('auth/new')).data, { error: 'link.gone' }); is((await B.call('auth/link', {}, me.token)).status, 409);
+    W.A.down.api = true; await appleSweep(W.env).catch(() => {}); is(W.q('SELECT subject FROM apple_tokens').map(r => r.subject), [null], 'Apple is down, and whose key it was is still kept'); W.A.down.api = false; await appleSweep(W.env); await oauthSweep(W.env);
     is([W.A.revoked.length, W.n('apple_tokens'), W.n('oauth_new'), W.n('users'), W.n('identities')], [1, 0, 0, 1, 0]); });
   await t('after an answer Apple’s access belongs to the account and is not taken back', async () => {
     for (const yes of [true, false]) { const W = await world(), B = W.browser(), me = (await B.letter(OLD)).data; await B.apple('a1', HIDDEN); await B.call(yes ? 'auth/link' : 'auth/new', {}, yes ? me.token : ''); const { appleSweep } = await import('../worker/apple.js'); await appleSweep(W.env);

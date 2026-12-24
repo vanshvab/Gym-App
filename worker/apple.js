@@ -187,6 +187,8 @@ async function signIn(env, way, body, deps) {
 export async function appleSweep(env) {
   await appleTables(env);
   await env.DB.prepare('DELETE FROM apple_tokens WHERE gone_at < ?1').bind(now() - GONE_MAX).run();
+  /* A question nobody answered in time: only the sealed key waits for Apple, not whose it was. */
+  await env.DB.prepare('UPDATE apple_tokens SET subject = NULL WHERE user_id IS NULL AND gone_at <= ?1').bind(now()).run();
   const c = conf(env, 'app') || conf(env, 'web'); if (!c) return;
   const { results } = await env.DB.prepare('SELECT id, client, refresh FROM apple_tokens WHERE gone_at <= ?1 ORDER BY gone_at LIMIT 10').bind(now()).all();
   for (const r of results || []) {
