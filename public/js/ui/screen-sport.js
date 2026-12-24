@@ -47,44 +47,53 @@ function sportBarSub(){
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
-  const list=sportList(sc), T=today(), parts=[], plan=sc==='other'?{html:'',facts:[]}:formToday(sc);
-  if(plan.html)parts.push(plan.html);
+  const list=sportList(sc), T=today(), parts=[], plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc);
   const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
-  if(td)parts.push('<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
+  const hero=!td?'':'<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
     '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
-    '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>');
+    '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
+  /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then logging, form and the profile. */
+  parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
+  if(sc!=='other')parts.push(sportPlan(sc),calBlock(sc),plan.next);
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
-  else if(!list.length)parts.push('<div class="card ndsoon"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
+  if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
-  if(sc!=='other')parts.push(formTiles(sc,1));
-  if(list.length){
-    parts.push(endurWeek(list,sc));
-    parts.push(thrProfile(sc));
-    parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
+  if(list.length)parts.push(endurWeek(list,sc),'<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
-  }
-  if(!list.length)parts.push(thrProfile(sc));
   parts.push(sportLogRow(sc));
+  if(sc!=='other')parts.push(formTiles(sc,1));
+  parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([calRow(sc),gearRow(sc),
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([sc==='other'?calRow(sc):'',gearRow(sc),
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
-/* The one place a workout is logged from, the same main button on every mode (Gym has its own logger).
+/* Planning ahead, on Bike, Run and Swim, with workouts or without, under today's card alone (Ivan, 24 Dec: «Скласти одне тренування вже можна,
+   але воно заховане: зроби видимим і очевидним»). The main button builds one of this sport; under it what is ready and what the person
+   has saved; the open week follows (calBlock). */
+function sportPlan(sc){
+  const mine=stwList().filter(w=>w.sport===sc).length, ready=calTplKeys(sc).length;
+  const row=(ic,l,sub,go)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go});
+  return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+uiStack(uiBtn(t('build.title'),"go('calEdit',{sport:'"+sc+"'})",'primary'),
+    uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
+      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'']))+'</div>';
+}
+/* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
+   what is done; where a workout can also be built for later (sportPlan) the white button is that one, and this one is quiet.
    It is the main button of the concept canvas (Ivan, 10 Dec); QA found it as a big card on Other and a quiet row on Bike/Run. */
 function sportLogRow(sc){
-  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div>';
+  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",sc==='other'?'primary':'')+'</div>';
 }
 /* This week of the sport: workouts, time, distance, climb; time against last week.
    A week with nothing in it says so and when the last one was; it does not compare nothing with nothing. */
 function endurWeek(list,sc){
   const ws=weekStart(today()), w=endurSum(list,sc,ws,addDays(ws,7)), p=endurSum(list,sc,addDays(ws,-7),ws);
-  const hrs=v=>Math.round(v/6)/10, strip=sc==='other'?'':formWeekStrip(sc);
+  const hrs=v=>Math.round(v/6)/10;
   if(!w.n){
     const last=list.reduce((m,a)=>a.date>m?a.date:m,'');
-    return'<div class="sectitle">'+esc(t('nd.week'))+'</div>'+strip+'<div class="card ndsoon ndweek0"><p class="sm muted">'+esc(t('nd.weekNone',{d:fmtD(last).replace(/ /g,'\u00a0')}))+'</p></div>';
+    return'<div class="sectitle">'+esc(t('nd.week'))+'</div><div class="card ndsoon ndweek0"><p class="sm muted">'+esc(t('nd.weekNone',{d:fmtD(last).replace(/ /g,'\u00a0')}))+'</p></div>';
   }
   const d=hrs(w.dur)-hrs(p.dur);
   const swim=sc==='swim';
@@ -92,7 +101,7 @@ function endurWeek(list,sc){
     {label:t('nd.time'),value:fmtNum(hrs(w.dur))+' '+t('nd.h'),sub:d||p.dur?t('nd.vsLast',{d:fmtSigned(Math.round(d*10)/10,1)||'0',u:t('nd.h')}):''}];
   if(w.dist)tiles.push({label:t('nd.distance'),value:swim?fmtNum(Math.round(w.dist*1000))+' '+t('nd.m'):fmtNum(Math.round(w.dist*10)/10)+' '+t('nd.km')});
   if(w.elev&&!swim)tiles.push({label:t('nd.climb'),value:fmtNum(Math.round(w.elev))+' '+t('nd.m')});
-  return'<div class="sectitle">'+esc(t('nd.week'))+'</div>'+strip+uiTiles(tiles);
+  return'<div class="sectitle">'+esc(t('nd.week'))+'</div>'+uiTiles(tiles);
 }
 /* One sport's whole history, by month, with the same rows. */
 function viewEndurHist(p){

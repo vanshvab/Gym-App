@@ -54,6 +54,5 @@ strings('form',{
   /* today's plan */
   open:     ['Open the workout','Відкрити тренування'],
   openPlan: ['Open the plan','Відкрити план'],
-  nextUp:   ['Next: {day} · {name}','Далі: {day} · {name}'],
-  strip:    ['Load by day: {list}','Навантаження за днями: {list}']
+  nextUp:   ['Next: {day} · {name}','Далі: {day} · {name}']
 });
