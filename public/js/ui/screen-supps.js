@@ -3,6 +3,8 @@
    timing and patterns live in sheets behind it, so the card stays a list of
    what to take today and nothing else.                                     */
 
+/* What a supplement is for, beside its dose. */
+const suppOnName=k=>({train:t('supp.on_train'),sleep:t('supp.on_sleep'),recovery:t('supp.on_recovery'),energy:t('supp.on_energy')})[k]||'';
 function suppCard(){
   const mine=suppMine();
   if(!mine.length)
@@ -81,7 +83,7 @@ function suppPick(){
     h+='<div class="setsec">'+esc(tr(g[1]))+'</div><div class="menu">';
     SUPPS.filter(x=>x.g===g[0]).forEach(function(x){
       const on=suppHas(x.id);
-      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(tr(suppTx(x.dose)))+' · '+esc(tr(SUPP_ON[x.on]))+'</span></button>'+
+      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(tr(suppTx(x.dose)))+' · '+esc(suppOnName(x.on))+'</span></button>'+
         '<button class="sptog" aria-pressed="'+on+'" aria-label="'+esc(t(on?'supp.pick.remove':'supp.pick.add'))+'" onclick="suppToggle(\''+x.id+'\')">'+icon(on?'check':'plus',18)+'</button></div>';
     });
     h+='</div>';

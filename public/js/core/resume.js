@@ -30,7 +30,7 @@ const RESUME_COLD_TAB='train';
 /* Screens that cannot be drawn from saved state alone: the camera, the chat,
    the check of an import, deleting the account, Claude's request for access.
    The stack is cut at the first of them — the person lands on its parent. */
-const NOT_RESUMABLE=['bpCam','chat','progImport','progReview','erase','eraseStart','eraseStay','claude'];
+const NOT_RESUMABLE=['bpCam','chat','progImport','progReview','erase','eraseStart','claude'];
 
 /* The stored text -> a record, or null when there is none or it cannot be
    read. A v:1 record is the logger's place with no time: it can never be

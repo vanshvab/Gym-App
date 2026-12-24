@@ -133,7 +133,7 @@ const SUPPS=[
    tip:'1 капсула на день зі склянкою води (240–350 мл). Про печінку більше скаже аналіз крові, ніж добавка.'}
 ];
 const SUPP_G=[['train','Сила й тренування'],['sleep','Сон і відновлення'],['health','Здоровʼя']];
-const SUPP_ON={train:'тренування',sleep:'сон',recovery:'відновлення',energy:'енергію'};
+const SUPP_ON={train:1,sleep:1,recovery:1,energy:1};      // what it is for; in words: supp.on_<id>
 /* The person's own entries — anything not in the list above, including a
    prescription or a peptide. Nothing is suggested for them: no dose, no time,
    no claim. They are logged and read for patterns like the rest, and the
