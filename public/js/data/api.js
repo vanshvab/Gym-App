@@ -26,7 +26,7 @@ const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|sug
 const apiSay=(k,p)=>typeof t==='function'?t(k,p):k;
 /* Server codes a screen shows as they come (tr(e.message)): the sentence for
    each, in the reader's language. e.code stays the code. */
-const SRV_SAY={'social.many':'net.tooMany'};
+const SRV_SAY={'social.many':'net.tooMany','link.none':'signin.haveNone','link.gone':'signin.haveGone'};
 async function api(path,opts){
   opts=opts||{};
   /* An AI feature the person turned off answers here, as the Worker would, and nothing is sent (data/ai-feat.js). */

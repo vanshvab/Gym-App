@@ -81,6 +81,7 @@ const LEXICAL={
    subject. The fragment is matched in any file, which keeps it in step with
    the translation-dictionary keys that repeat the same sentence. */
 const CASES=[
+  {frag:'раніше був вхід іншим способом',word:'був',why:'the sign-in was, not the reader (Ivan approved the sentence, 24 Dec)'},
   {frag:'Прив’язати до місця',word:'прив',why:'the infinitive прив’язати, cut at its apostrophe'},
   {frag:'Зал прив’язано до цього місця',word:'прив',why:'the impersonal прив’язано, cut at its apostrophe'},
   {frag:'прив\'язувати локацію до залів',word:'прив',why:'a comment quoting Ivan: прив\'язувати, cut at its apostrophe'},

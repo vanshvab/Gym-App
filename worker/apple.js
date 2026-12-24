@@ -40,7 +40,7 @@ import { randomHex, sha256Hex, sameHex, uid, jwtParts, jwtSigned, jwtSignEs256, 
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { str } from './input.js';
-import { oauthTables, oauthUser, issueExchange } from './oauth.js';
+import { oauthTables, oauthUser, issueExchange, newCookie, OA_NEW_TTL } from './oauth.js';
 import { sexualText } from './moderation.js';
 
 const APPLE = 'https://appleid.apple.com';
@@ -99,21 +99,21 @@ async function sealKey(c) { return btoa(String.fromCharCode(...await hmacSha256(
 
 /* ---------- signing in ---------- */
 const FLOW = { app: 'apple', web: 'apple-web' };
-async function flowNew(env, way) {
+async function flowNew(env, way, ask) {
   await oauthTables(env);
   const id = randomHex(32), nonce = await sha256Hex(id);
-  await env.DB.prepare("INSERT INTO oauth_flow (state, provider, verifier, origin, created_at, expires_at) VALUES (?1,?2,'','',?3,?4)")
-    .bind(nonce, FLOW[way], now(), now() + FLOW_TTL).run();
+  await env.DB.prepare("INSERT INTO oauth_flow (state, provider, verifier, origin, created_at, expires_at, ask) VALUES (?1,?2,'','',?3,?4,?5)")
+    .bind(nonce, FLOW[way], now(), now() + FLOW_TTL, ask ? 1 : null).run();
   return { id, nonce };
 }
-export async function appleNonce(env) {
-  return conf(env, 'app') ? json(await flowNew(env, 'app')) : fail('apple.off', 503);
+export async function appleNonce(env, body) {
+  return conf(env, 'app') ? json(await flowNew(env, 'app', body && body.ask)) : fail('apple.off', 503);
 }
 
-/* {user} or {res}: the refusal to answer with. */
+/* {user}, {fresh}: nobody has this address yet (worker/oauth.js newKeep), or {res}: the refusal to answer with. */
 export async function appleSignIn(env, body, deps) {
   const r = await signIn(env, 'app', body, deps);
-  return r.user ? r : { res: fail(r.code, r.status) };
+  return r.user || r.fresh ? r : { res: fail(r.code, r.status) };
 }
 
 /* ---------- the website ---------- */
@@ -121,7 +121,7 @@ const PIN = '__Secure-oh_apple', PIN_ATTR = '; Path=/api/auth/apple; HttpOnly; S
 const back = url => url.origin + '/api/auth/apple/callback';     // registered at Apple letter for letter
 export async function appleStart(env, url) {
   const c = conf(env, 'web'); if (!c) return fail('apple.off', 503);
-  const f = await flowNew(env, 'web');
+  const f = await flowNew(env, 'web', url.searchParams.get('ask'));
   const q = new URLSearchParams({ client_id: c.client, redirect_uri: back(url), response_type: 'code id_token', scope: 'name email',
     response_mode: 'form_post', state: f.nonce, nonce: f.nonce }).toString().replace(/\+/g, '%20');
   return new Response(null, { status: 302, headers: { location: APPLE + '/auth/authorize?' + q, 'cache-control': 'no-store',
@@ -137,11 +137,12 @@ export async function appleCallback(env, url, raw, cookie, deps) {
   if (f.get('error')) return home(f.get('error') === 'user_cancelled_authorize' ? '' : '?signin_error=apple.token');
   let n = {}; try { n = (JSON.parse(f.get('user') || '{}') || {}).name || {}; } catch (e) { n = {}; }
   const r = await signIn(env, 'web', { id, token: f.get('id_token'), code: f.get('code'), given: n.firstName, family: n.lastName, redirect: back(url) }, deps);
+  if (r.fresh) { const h = home('?signin_new=apple'); h.headers.append('set-cookie', newCookie(r.fresh)); return h; }
   return home(r.user ? '?signin=' + await issueExchange(env, r.user.id, { via: 'apple' }) : '?signin_error=' + r.code);
 }
 
 /* ---------- both ways ----------
-   {user}, or {code, status}. body: {id, token, code, given?, family?}, and on the website the address Apple came back to. */
+   {user}, {fresh}, or {code, status}. body: {id, token, code, given?, family?}, and on the website the address Apple came back to. */
 async function signIn(env, way, body, deps) {
   const c = conf(env, way), no = (code, status) => ({ code, status });
   if (!c) return no('apple.off', 503);
@@ -152,6 +153,7 @@ async function signIn(env, way, body, deps) {
   const nonce = await sha256Hex(id);
   const used = await env.DB.prepare("UPDATE oauth_flow SET used_at = ?1 WHERE state = ?2 AND provider = ?3 AND used_at IS NULL AND expires_at > ?1").bind(now(), nonce, FLOW[way]).run();
   if (!used.meta || !used.meta.changes) return no('apple.token', 401);
+  const flow = await env.DB.prepare('SELECT ask FROM oauth_flow WHERE state = ?1').bind(nonce).first();
   let who, tok;
   try {
     who = await appleClaims(c, token);
@@ -167,14 +169,16 @@ async function signIn(env, way, body, deps) {
   /* Apple gives the name to the phone alone, once. It fills an empty one, and friends will read it. */
   const name = str([body.given, body.family].map(x => str(x, 40).trim()).filter(Boolean).join(' '), 40);
   const user = await oauthUser(env, 'apple', { sub: String(who.sub), email: verified && who.email ? String(who.email).trim().toLowerCase() : null,
-    name: name && !sexualText(name) ? name : null }, deps);
+    name: name && !sexualText(name) ? name : null }, deps, flow && flow.ask);
   if (!user) return no('apple.mail', 409);
+  /* Until the person answers, the access is nobody's and is taken back at Apple when the time is up (appleSweep). */
+  const gone = user.fresh ? now() + OA_NEW_TTL : null;
   await env.DB.batch([
     env.DB.prepare('DELETE FROM apple_tokens WHERE subject = ?1 AND client = ?2').bind(String(who.sub), c.client),
-    env.DB.prepare('INSERT INTO apple_tokens (id, user_id, subject, client, refresh, created_at) VALUES (?1,?2,?3,?4,?5,?6)')
-      .bind(uid(), user.id, String(who.sub), c.client, await sealText(await sealKey(c), tok.refresh_token), now()),
+    env.DB.prepare('INSERT INTO apple_tokens (id, user_id, subject, client, refresh, created_at, gone_at) VALUES (?1,?2,?3,?4,?5,?6,?7)')
+      .bind(uid(), user.fresh ? null : user.id, String(who.sub), c.client, await sealText(await sealKey(c), tok.refresh_token), now(), gone),
   ]);
-  return { user };
+  return user.fresh ? { fresh: user.fresh } : { user };
 }
 
 /* ---------- letting go ---------- */
@@ -184,7 +188,7 @@ export async function appleSweep(env) {
   await appleTables(env);
   await env.DB.prepare('DELETE FROM apple_tokens WHERE gone_at < ?1').bind(now() - GONE_MAX).run();
   const c = conf(env, 'app') || conf(env, 'web'); if (!c) return;
-  const { results } = await env.DB.prepare('SELECT id, client, refresh FROM apple_tokens WHERE gone_at IS NOT NULL ORDER BY gone_at LIMIT 10').all();
+  const { results } = await env.DB.prepare('SELECT id, client, refresh FROM apple_tokens WHERE gone_at <= ?1 ORDER BY gone_at LIMIT 10').bind(now()).all();
   for (const r of results || []) {
     const token = await openText(await sealKey(c), r.refresh);
     if (token) {

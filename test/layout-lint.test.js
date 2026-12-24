@@ -420,7 +420,9 @@ const SIGN_OUT=(pic,code,msg)=>"window.__crew=true;CL().token=null;CL().user=nul
 const CREW_SCREENS=[
   {id:'signin', go:SIGN_OUT('rheli')},
   {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
-  {id:'signin-code', go:SIGN_OUT('crab',true)},
+  {id:'signin-have', go:SIGN_OUT('elephant2')+";CL().fresh={via:'apple',at:Date.now(),step:'ask'}"},
+  {id:'signin-have-in', go:SIGN_OUT('elephant2')+";CL().fresh={via:'apple',at:Date.now(),step:'in'}"},
+  {id:'signin-code', go:SIGN_OUT('crab',true)+";CL().fresh=false"},
   {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
   {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},

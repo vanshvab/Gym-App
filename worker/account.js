@@ -81,6 +81,7 @@ export const ERASE = [
   ['user_state_parts', 'DELETE FROM user_state_parts WHERE user_id = ?1'],
   ['user_state_rev',   'DELETE FROM user_state_rev WHERE user_id = ?1'],
   ['user_state',       'DELETE FROM user_state WHERE user_id = ?1'],
+  ['oauth_new',        'DELETE FROM oauth_new WHERE email = ?2 OR subject IN (SELECT subject FROM identities WHERE user_id = ?1)'],
   ['identities',       'DELETE FROM identities WHERE user_id = ?1'],
   ['apple_tokens',     'UPDATE apple_tokens SET user_id = NULL, subject = NULL, gone_at = CAST(unixepoch() * 1000 AS INTEGER) WHERE user_id = ?1'],
   ['oauth_exchange',   'DELETE FROM oauth_exchange WHERE user_id = ?1'],
