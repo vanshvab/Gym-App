@@ -291,8 +291,8 @@ function planGymSet(m,gym){
 
 /* ---------- labels ----------
    Free words the person puts on programmes: any name, a colour or none, as
-   many as they like, several on one programme (Ivan, 24 Dec: «я б не обмежував
-   би людей»). A label exists while it has a name, like a folder. */
+   many as they like, several on one programme (Ivan, 24 Dec:
+   people are not to be limited). A label exists while it has a name, like a folder. */
 const planLabelLive=(P,id)=>typeof P.lname[id]==='string'&&P.lname[id]!=='';
 /* In the person's order: [{id, name, color}]. */
 function planLabels(){
