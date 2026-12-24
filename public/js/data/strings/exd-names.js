@@ -257,7 +257,7 @@ strings('exd',{
   'desc.s_offset_dumbbell_lunge': ['A forward lunge with one dumbbell in one hand. The front leg does the work as in any lunge; the trunk has to keep you from leaning towards the weight.', 'Випад уперед з однією гантеллю в одній руці. Працює передня нога, як у будь-якому випаді; корпус не дає нахилитися до гантелі.'],
   's1.s_offset_dumbbell_lunge': ['Stand tall with one dumbbell at your side.', 'Стань рівно, одна гантеля в руці збоку.'],
   's2.s_offset_dumbbell_lunge': ['Step forward and lower until the back knee nearly touches the floor, shoulders level.', 'Зроби крок уперед і опускайся, поки заднє коліно майже не торкнеться підлоги, плечі на одному рівні.'],
-  's3.s_offset_dumbbell_lunge': ['Push through the front heel to step back, and switch hands halfway through the set.', 'Відштовхнися передньою п’ятою й повернися, а посеред підходу переклади гантелю в другу руку.'],
+  's3.s_offset_dumbbell_lunge': ['Push through the front heel to step back, and switch hands halfway through the set.', 'Відштовхнися передньою п’ятою й повернися, а посеред сету переклади гантелю в другу руку.'],
   'm1.s_offset_dumbbell_lunge': ['Leaning towards the dumbbell.', 'Нахилятися в бік гантелі.'],
   'm2.s_offset_dumbbell_lunge': ['A short step that sends the front knee far past the toes.', 'Короткий крок, від якого переднє коліно йде далеко за носок.'],
   /* Single Leg Deadlift to Row */
@@ -273,7 +273,7 @@ strings('exd',{
   's1.s_single_arm_dumbbell_deadlift': ['Stand with a dumbbell on the floor beside one foot.', 'Стань так, щоб гантеля стояла на підлозі біля однієї стопи.'],
   's2.s_single_arm_dumbbell_deadlift': ['Bend the hips and knees with a flat back and grip it, shoulders level.', 'Зігни таз і коліна з рівною спиною й візьми гантелю, плечі на одному рівні.'],
   's3.s_single_arm_dumbbell_deadlift': ['Stand up tall without leaning to the side, then lower it the same way.', 'Випрямися, не нахиляючись убік, потім так само опусти.'],
-  's4.s_single_arm_dumbbell_deadlift': ['Switch sides after the set.', 'Після підходу зміни бік.'],
+  's4.s_single_arm_dumbbell_deadlift': ['Switch sides after the set.', 'Після сету зміни бік.'],
   'm1.s_single_arm_dumbbell_deadlift': ['Leaning towards the dumbbell.', 'Нахилятися в бік гантелі.'],
   'm2.s_single_arm_dumbbell_deadlift': ['Rounding the lower back at the bottom.', 'Округлювати поперек унизу.'],
   /* Stiff Leg Deadlift to Row */
@@ -321,7 +321,7 @@ strings('exd',{
   /* Single Leg Bent Knee Calf Raise */
   'desc.s_single_leg_bent_knee_calf_raise': ['A calf raise on one leg with the knee held bent. With the knee bent the deeper calf muscle, the soleus, does more of the work.', 'Підйом на носок однієї ноги з коліном, що лишається зігнутим. Коли коліно зігнуте, більше працює глибший литковий м’яз, камбалоподібний.'],
   's1.s_single_leg_bent_knee_calf_raise': ['Stand on one foot, on a step if you have one, a hand on a wall for balance.', 'Стань на одну стопу, на сходинку, якщо є, рукою тримайся за стіну.'],
-  's2.s_single_leg_bent_knee_calf_raise': ['Bend the knee a little and keep it there for the whole set.', 'Трохи зігни коліно й тримай його так увесь підхід.'],
+  's2.s_single_leg_bent_knee_calf_raise': ['Bend the knee a little and keep it there for the whole set.', 'Трохи зігни коліно й тримай його так увесь сет.'],
   's3.s_single_leg_bent_knee_calf_raise': ['Rise onto the toes as high as you can, pause, and lower the heel slowly.', 'Піднімися на носок якнайвище, затримайся й повільно опусти п’яту.'],
   'm1.s_single_leg_bent_knee_calf_raise': ['Straightening the knee as you rise.', 'Розгинати коліно на підйомі.'],
   'm2.s_single_leg_bent_knee_calf_raise': ['Rushing the reps.', 'Поспішати з повтореннями.'],
@@ -343,7 +343,7 @@ strings('exd',{
   'desc.s_single_arm_inverted_row': ['An inverted row pulled with one arm. The back works as in the two-arm row, and the trunk has to stop the body twisting.', 'Тяга лежачи під грифом однією рукою. Спина працює, як у тязі двома руками, а корпус не дає тілу скручуватися.'],
   's1.s_single_arm_inverted_row': ['Lie under a bar or a suspension handle at about waist height and grip it with one hand, body straight from heels to head.', 'Ляж під гриф чи ручку підвісних петель на рівні пояса й візьмися однією рукою, тіло пряме від п’ят до голови.'],
   's2.s_single_arm_inverted_row': ['Pull the chest towards the hand, keeping the hips and shoulders square to the bar.', 'Підтягни груди до руки, плечі й таз паралельні грифу.'],
-  's3.s_single_arm_inverted_row': ['Lower slowly to a straight arm and switch arms after the set.', 'Повільно опустися на пряму руку й після підходу зміни руку.'],
+  's3.s_single_arm_inverted_row': ['Lower slowly to a straight arm and switch arms after the set.', 'Повільно опустися на пряму руку й після сету зміни руку.'],
   'm1.s_single_arm_inverted_row': ['Turning the body open to the side to reach the bar.', 'Розвертати тіло вбік, щоб дотягнутися до грифа.'],
   'm2.s_single_arm_inverted_row': ['Sagging hips.', 'Таз провисає.'],
   /* Weighted Inverted Row */
@@ -385,21 +385,21 @@ strings('exd',{
   'desc.s_side_lying_internal_rotation': ['Turning the forearm in towards the belly with a light dumbbell, lying on the side of the working arm. Trains the muscles that turn the shoulder inward.', 'Поворот передпліччя всередину до живота з легкою гантеллю, лежачи на боці робочої руки. Тренує м’язи, що повертають плече всередину.'],
   's1.s_side_lying_internal_rotation': ['Lie on the side of the working arm, the upper arm on the floor, the elbow bent 90 degrees and the forearm pointing forward, a light dumbbell in the hand.', 'Ляж на бік робочої руки, плече на підлозі, лікоть зігнутий під 90 градусів, передпліччя вперед, у руці легка гантеля.'],
   's2.s_side_lying_internal_rotation': ['Keeping the elbow where it is, raise the forearm up towards the belly.', 'Не рухаючи лікоть, піднімай передпліччя до живота.'],
-  's3.s_side_lying_internal_rotation': ['Lower it slowly back to the floor and switch sides after the set.', 'Повільно опусти його назад і після підходу зміни бік.'],
+  's3.s_side_lying_internal_rotation': ['Lower it slowly back to the floor and switch sides after the set.', 'Повільно опусти його назад і після сету зміни бік.'],
   'm1.s_side_lying_internal_rotation': ['Lifting the elbow off the floor.', 'Відривати лікоть від підлоги.'],
   'm2.s_side_lying_internal_rotation': ['A weight so heavy that the shoulder rolls with it.', 'Вага така велика, що плече котиться разом із нею.'],
   /* Band Internal Rotation */
   'desc.s_band_internal_rotation': ['Turning the forearm in across the belly against a band, the elbow at the side. Trains the muscles that turn the shoulder inward.', 'Поворот передпліччя всередину перед животом проти гуми, лікоть біля боку. Тренує м’язи, що повертають плече всередину.'],
   's1.s_band_internal_rotation': ['Anchor a band at elbow height and stand side-on with the working arm nearest the anchor, elbow bent 90 degrees at your side.', 'Закріпи гуму на висоті ліктя й стань боком, робоча рука ближче до кріплення, лікоть зігнутий під 90 градусів біля боку.'],
   's2.s_band_internal_rotation': ['Turn the forearm in across the belly, the elbow staying against the body.', 'Поверни передпліччя всередину перед животом, лікоть притиснутий до тіла.'],
-  's3.s_band_internal_rotation': ['Let it back out slowly and switch sides after the set.', 'Повільно поверни назовні й після підходу зміни бік.'],
+  's3.s_band_internal_rotation': ['Let it back out slowly and switch sides after the set.', 'Повільно поверни назовні й після сету зміни бік.'],
   'm1.s_band_internal_rotation': ['Letting the elbow drift away from the body.', 'Лікоть відходить від тіла.'],
   'm2.s_band_internal_rotation': ['Turning the whole torso instead of the arm.', 'Повертати весь корпус замість руки.'],
   /* Single Arm Dumbbell Floor Press */
   'desc.s_single_arm_dumbbell_floor_press': ['A floor press with one dumbbell. The elbow stops on the floor, which shortens the range; the trunk keeps the body from rolling towards the weight.', 'Жим лежачи на підлозі з однією гантеллю. Лікоть зупиняється на підлозі, що вкорочує амплітуду; корпус не дає тілу скотитися до гантелі.'],
   's1.s_single_arm_dumbbell_floor_press': ['Lie on the floor, knees bent, one dumbbell in one hand over the chest.', 'Ляж на підлогу, коліна зігнуті, одна гантеля в руці над грудьми.'],
   's2.s_single_arm_dumbbell_floor_press': ['Lower it until the upper arm touches the floor, the elbow about 45 degrees from the body.', 'Опускай, поки плече не торкнеться підлоги, лікоть приблизно під 45 градусів від тіла.'],
-  's3.s_single_arm_dumbbell_floor_press': ['Press it straight back up without the body rolling, and switch arms after the set.', 'Витисни назад угору, не перекочуючись, і після підходу зміни руку.'],
+  's3.s_single_arm_dumbbell_floor_press': ['Press it straight back up without the body rolling, and switch arms after the set.', 'Витисни назад угору, не перекочуючись, і після сету зміни руку.'],
   'm1.s_single_arm_dumbbell_floor_press': ['Bouncing the elbow off the floor.', 'Відбивати лікоть від підлоги.'],
   'm2.s_single_arm_dumbbell_floor_press': ['Rolling towards the dumbbell.', 'Перекочуватися в бік гантелі.'],
   /* Stability Ball Dumbbell Press */
@@ -462,7 +462,7 @@ strings('exd',{
   'desc.s_band_triceps_kickback': ['A triceps kickback against a band: bent over, the upper arm still at your side, the forearm straightens back.', 'Розгинання руки назад проти гуми: у нахилі, плече нерухомо біля боку, передпліччя розгинається назад.'],
   's1.s_band_triceps_kickback': ['Anchor the band low in front of you or stand on it, hold the end in one hand and hinge forward with the upper arm along your side.', 'Закріпи гуму низько перед собою або стань на неї, кінець в одній руці, нахилися вперед, плече вздовж боку.'],
   's2.s_band_triceps_kickback': ['Straighten the elbow until the arm points straight back.', 'Розгинай лікоть, поки рука не буде прямою назад.'],
-  's3.s_band_triceps_kickback': ['Let it bend back slowly, the upper arm staying put, and switch arms after the set.', 'Повільно зігни назад, плече на місці, і після підходу зміни руку.'],
+  's3.s_band_triceps_kickback': ['Let it bend back slowly, the upper arm staying put, and switch arms after the set.', 'Повільно зігни назад, плече на місці, і після сету зміни руку.'],
   'm1.s_band_triceps_kickback': ['Swinging the upper arm to move the band.', 'Махати плечем, щоб рухати гуму.'],
   'm2.s_band_triceps_kickback': ['Stopping short of a straight elbow.', 'Не розгинати лікоть до кінця.'],
   /* Double Crunch */
@@ -476,7 +476,7 @@ strings('exd',{
   'desc.s_mcgill_curl_up': ['A small crunch that keeps the lower back still: one knee bent, the hands under the lower back, only the head and shoulders lift a little. The abs work while the spine barely bends.', 'Невелике скручування, у якому поперек лишається нерухомим: одне коліно зігнуте, руки під поперековим вигином, піднімаються лише голова й плечі. Прес працює, а хребет майже не згинається.'],
   's1.s_mcgill_curl_up': ['Lie on your back, one knee bent and one leg straight, hands under the arch of the lower back.', 'Ляж на спину, одне коліно зігнуте, друга нога пряма, руки під вигином попереку.'],
   's2.s_mcgill_curl_up': ['Brace the abs and lift the head and shoulders just off the floor as one piece, the neck still.', 'Напруж прес і підніми голову й плечі трохи над підлогою як одне ціле, шия нерухома.'],
-  's3.s_mcgill_curl_up': ['Hold for a few seconds, lower, and switch the bent leg halfway through the set.', 'Затримайся на кілька секунд, опустися й посеред підходу зміни зігнуту ногу.'],
+  's3.s_mcgill_curl_up': ['Hold for a few seconds, lower, and switch the bent leg halfway through the set.', 'Затримайся на кілька секунд, опустися й посеред сету зміни зігнуту ногу.'],
   'm1.s_mcgill_curl_up': ['Tucking the chin to the chest.', 'Притискати підборіддя до грудей.'],
   'm2.s_mcgill_curl_up': ['Flattening the lower back into the hands.', 'Притискати поперек до рук.'],
   /* Weighted Hanging Leg Raise */
@@ -527,7 +527,7 @@ strings('exd',{
   'desc.s_waiter_carry': ['Walking with one dumbbell held overhead in one hand, like a waiter\'s tray. The shoulder holds it; the trunk keeps you from leaning away.', 'Ходьба з однією гантеллю над головою в одній руці, як тацю офіціанта. Плече її тримає; корпус не дає нахилитися вбік.'],
   's1.s_waiter_carry': ['Press one dumbbell overhead and lock the arm by the ear.', 'Витисни одну гантелю над головою й зафіксуй руку біля вуха.'],
   's2.s_waiter_carry': ['Walk with short steady steps, the torso upright and the shoulders level.', 'Іди короткими рівними кроками, корпус рівний, плечі на одному рівні.'],
-  's3.s_waiter_carry': ['Lower it to the shoulder, then down, and switch hands for the next set.', 'Опусти гантелю до плеча, потім донизу, і в наступному підході зміни руку.'],
+  's3.s_waiter_carry': ['Lower it to the shoulder, then down, and switch hands for the next set.', 'Опусти гантелю до плеча, потім донизу, і в наступному сеті зміни руку.'],
   'm1.s_waiter_carry': ['Leaning away from the weight.', 'Нахилятися в протилежний бік від гантелі.'],
   'm2.s_waiter_carry': ['Letting the elbow bend.', 'Лікоть згинається.'],
   /* Barbell Lateral Step Up */
@@ -562,7 +562,7 @@ strings('exd',{
   'desc.s_band_leg_extension': ['A leg extension against a band, sitting on a bench: the knee straightens and stretches the band. Trains the quads, one leg at a time.', 'Розгинання ноги проти гуми сидячи на лаві: коліно розгинається й розтягує гуму. Тренує квадрицепс, по одній нозі.'],
   's1.s_band_leg_extension': ['Sit on a bench or chair, loop a band round one ankle and anchor it behind the leg of the bench.', 'Сядь на лаву чи стілець, накинь гуму на одну щиколотку й закріпи за ніжкою лави позаду.'],
   's2.s_band_leg_extension': ['Straighten the knee until the leg is straight out in front.', 'Розгинай коліно, поки нога не стане прямою перед тобою.'],
-  's3.s_band_leg_extension': ['Bend it back slowly and switch legs after the set.', 'Повільно зігни назад і після підходу зміни ногу.'],
+  's3.s_band_leg_extension': ['Bend it back slowly and switch legs after the set.', 'Повільно зігни назад і після сету зміни ногу.'],
   'm1.s_band_leg_extension': ['Leaning back to help the leg up.', 'Відхилятися назад, щоб допомогти нозі піднятися.'],
   'm2.s_band_leg_extension': ['Letting the band snap the knee back.', 'Гума різко повертає коліно назад.'],
   /* Suspension Leg Curl */
@@ -704,4 +704,38 @@ strings('exn',{
   'find.s_dumbbell_external_rotation': ['seated dumbbell external rotation', 'зовнішня ротація з гантеллю сидячи'],
   'find.s_glute_kickback_on_floor': ['quadruped hip extension', 'розгинання стегна на чотирьох опорах'],
   'find.s_stability_ball_leg_curl': ['swiss ball hip raise and leg curl', 'згинання ніг на фітболі з підйомом таза']
+});
+
+/* Phrases of domain/exercise-detail.js that say «сет» (Ivan, 24 Dec: «Обери одне слово для всієї апки»): the row there
+   holds the key, exDetail() reads the text. */
+strings('exdt',{
+  p1: ['Finish with one or two light sets of the first exercise, well short of effort.', 'Закінчи одним-двома легкими сетами першої вправи, далеко від зусилля.'],
+  p2: ['Static stretching held for a long time right before heavy work: it leaves you weaker for the first sets.', 'Довга статична розтяжка перед важкою роботою: перші сети будуть слабші.'],
+  p3: ['Treating the warm-up as training and arriving at the first working set already fatigued.', 'Розминка як тренування: до першого робочого сету вже втомлений.'],
+  p4: ['On a lifting day put it after the lifting, or on a separate day, so it does not take the first sets.', 'У день залу став це після штанги або в окремий день, щоб не забирати перші сети.'],
+  p5: ['Going hard before a heavy session and arriving at the first set already tired.', 'Важке кардіо перед важким тренуванням: до першого сету вже втомлений.'],
+  p6: ['Lie back with your eyes under the bar. Pull the shoulder blades together and down and keep them there for the whole set.', 'Ляж так, щоб очі були під грифом. Зведи лопатки й опусти їх вниз, і тримай так увесь сет.'],
+  p7: ['End the set by lowering the dumbbells to the thighs and sitting up with them; do not drop them from the top.', 'Закінчуй сет так: опусти гантелі на стегна й сядь із ними; не скидай згори.'],
+  p8: ['Shrugging the shoulders up toward the ears as the set tires.', 'Плечі лізуть до вух, коли сет стомлює.'],
+  p9: ['Overhead loads can come back at your head. Press inside a rack with the safeties set, or with a spotter, and do not push barbell sets to a grinding failure.', 'Вага над головою може повернутися на голову. Жми в стійці з виставленими упорами або зі страхувальником і не доводь штангові сети до відмови.'],
+  p10: ['Hold the bent-over position with a braced trunk. If your lower back rounds or aches as the set tires, end the set.', 'Тримай нахил із напруженим корпусом. Якщо поперек округляється чи болить зі стомою, закінчуй сет.'],
+  p11: ['Letting the shoulders hike up as the set tires.', 'Плечі лізуть вгору, коли сет стомлює.'],
+  p12: ['Sagging hips as the set tires.', 'Таз провисає, коли сет стомлює.'],
+  p13: ['The weight travels near your face. Use a load you can control, and have a spotter for heavy sets.', 'Вага рухається біля обличчя. Бери вагу, яку контролюєш, на важких сетах потрібен страхувальник.'],
+  p14: ['Re-rack with the safeties when the set is finished.', 'Після сету постав платформу на упори.'],
+  p15: ['End the set when your lower back starts to round, even if the muscles could keep going.', 'Закінчуй сет, коли поперек починає округлятись, навіть якщо м’язи могли б працювати далі.'],
+  p16: ['A loaded bar on the back with the torso near horizontal is unforgiving of a rounded back. Keep the load modest and stop the set when the back starts to round.', 'Штанга на спині з майже горизонтальним корпусом не пробачає округлену спину. Тримай вагу помірною й закінчуй сет, коли спина починає округлятись.'],
+  p17: ['Breaking at the hips as the set tires.', 'Злам у тазі, коли сет стомлює.'],
+  p18: ['Keep the pace steady and stop the set when the steps shorten.', 'Тримай рівний темп і закінчуй сет, коли кроки вкорочуються.'],
+  p19: ['The adductors are easy to strain when they are loaded cold in a deep stretch. Make the first set a light one and build range and load gradually; a sharp pain in the groin ends the set.', 'Привідні м’язи легко травмувати, якщо навантажити їх нерозігрітими в глибокому розтягненні. Перший сет роби легким, амплітуду й вагу нарощуй поступово; різкий біль у паху — кінець сету.'],
+  p20: ['Do 12-20 reps and end the set with two or three clean reps still in hand. These muscles are not trained to failure.', 'Роби 12-20 повторів і закінчуй сет, коли в запасі ще два-три чисті повтори. Ці м’язи не тренують до відмови.'],
+  p21: ['The rotator cuff is a group of small muscles trained for the health of the shoulder, not for load. Start with 1-3 kg, the lightest plate on the stack or the thinnest band, and add a little at a time. A sharp or pinching pain in the joint ends the set.', 'Ротаторна манжета — це група малих м’язів, які тренують для здоров’я плеча, а не заради ваги. Починай з 1-3 кг, найлегшої плитки чи найтоншої гуми й додавай потроху. Гострий чи защемлювальний біль у суглобі — кінець сету.'],
+  p22: ['This is a loaded spinal flexion: the back is rounded on purpose under weight, the position other lifts tell you to avoid. Begin with no weight or 2-5 kg and add load only in small steps over weeks. Do not do it with a current back problem of any kind (a disc injury, sciatica, a recent strain, lower back pain). Pain, tingling or numbness in the back or down a leg ends the set.', 'Це згинання хребта під навантаженням: спина навмисно округлюється з вагою — положення, якого в інших вправах уникають. Починай без ваги чи з 2-5 кг і додавай малими кроками протягом тижнів. Не виконуй за будь-якої поточної проблеми зі спиною (грижа чи протрузія диска, ішіас, недавнє розтягнення, біль у попереку). Біль, поколювання чи оніміння в спині або в нозі — кінець сету.'],
+  p23: ['The lower back carries the whole bar out of a deep forward bend. Use far less than you would standing, take the bar from a rack and return it there, and end the set when the back starts to round or a rep slows down.', 'Поперек тримає весь гриф у глибокому нахилі. Бери набагато менше, ніж стоячи, знімай і повертай гриф у рамі й закінчуй сет, коли спина починає округлюватись чи повтор сповільнюється.'],
+  p24: ['Row until the plates touch the chest. Load with small plates (10 kg or less) so they do not cut the range short, and swap the top hand every set.', 'Тягни, доки диски не торкнуться грудей. Став малі диски (до 10 кг), щоб вони не вкорочували амплітуду, і кожен сет міняй верхню руку.'],
+  p25: ['A barbell curl done as 7 bottom half reps, 7 top half reps and 7 full reps in one set.', 'Згинання зі штангою: 7 повторів нижньої половини, 7 верхньої і 7 повних в одному сеті.'],
+  p26: ['Keep the lower back on the floor for the whole set.', 'Поперек увесь сет притиснутий до підлоги.'],
+  p27: ['A push-up with one hand ahead of the other, which loads one side more; swap the hands between sets.', 'Віджимання, де одна рука попереду другої: одна сторона працює більше; між сетами міняй руки.'],
+  p28: ['Put one hand over and one under the bar, and switch the hands between sets.', 'Поклади одну руку на перекладину зверху, другу знизу, і між сетами міняй руки.'],
+  p29: ['A skull crusher that flows into a close grip press, so the heavier press finishes the set.', 'Французький жим, що переходить у жим вузьким хватом: важчий жим закінчує сет.']
 });

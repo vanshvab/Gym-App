@@ -207,7 +207,6 @@
   :root[data-pal="classic"]:not([data-theme="dark"]){--wdf:#2a82e6; --rest-fg:#9A5200}
 }
 :root[data-pal="classic"][data-theme="light"]{--wdf:#2a82e6; --rest-fg:#9A5200}
-:root[data-pal="classic"] .ht-tile .ht-ic{color:var(--fg-2)}
 :root[data-area="health"]{--acc:var(--acc-health)}
 :root[data-area="train"]{--acc:var(--acc-train)}
 :root[data-area="food"]{--acc:var(--acc-food)}
@@ -377,7 +376,14 @@ body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;heigh
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
 .restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
-.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:var(--sp-2)}
+/* The word gives way to the time. On a narrow phone «Відпочинок», the time and three keys do not fit, and the time ran
+   under −15 (Ivan, 24 Dec). The time comes first in the line and the word second, laid from the right so they are seen
+   as before; a word with no room wraps to a second line, which is cut off. A screen reader still says it. ::before
+   keeps the line as high as the keys, takes no width, and lets the time come as near as 4 px to −15. */
+.restrow .rtext{flex:1;min-width:0;height:var(--tap);display:flex;flex-flow:row-reverse wrap;justify-content:flex-end;align-items:center;align-content:flex-start;gap:var(--sp-2);
+  clip-path:inset(0 -16px)}
+.restrow .rtext::before{content:'';order:-2;width:0;height:var(--tap);margin-inline-start:calc(-1*var(--sp-2) - var(--sp-1))}
+.restrow .rtext b{order:-1}
 .restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
 .restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);flex:none;margin-top:0}
 /* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
@@ -5721,6 +5727,21 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-pb{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);padding:var(--sp-1) 0 var(--sp-3)}.cal-pb .k-btn{width:100%}
 .cal-xs{padding-bottom:var(--sp-2)}.cal-xs div{display:flex;justify-content:space-between;gap:var(--sp-3);padding:11px 0;border-top:1px solid var(--line)}.cal-xs b{flex:none;font-weight:500;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .cal-mv{display:flex;flex-direction:column;gap:var(--sp-3);padding-block:var(--sp-4)}.cal-mv h3,.cal-mv p{margin:0}
+/* gear (ui/screen-gear.js) */
+.gr .k-label,.gr .k-sub{white-space:normal;overflow:visible;text-overflow:clip}.gr .k-label,.gr .k-title{overflow-wrap:anywhere}
+.gr .k-row{align-items:center}.gr .k-ic{position:relative;overflow:hidden}.gr .k-ic[data-sport]{color:var(--sport)}.gr .k-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gr-v{flex:none;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}.gr-v i{margin-left:2px;font-style:normal;font-size:12px;font-weight:500;color:var(--fg-2)}
+.gr-due{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--warn)}.gr .cal-tr{margin-top:8px}.cal-tr.gr-over i{background:var(--warn)}
+.gr-nt{margin:0;font-size:13px;line-height:1.4;color:var(--fg-2)}.gr-lead{margin-bottom:var(--sp-3)}.gr-foot{margin-top:var(--sp-3)}
+.gr-h{display:flex;align-items:center;gap:14px}.gr-h b{display:block}.gr-h .gr-big{flex:none;width:56px;height:56px;border-radius:13px}
+.gr-first{display:flex;flex-direction:column;gap:var(--sp-3)}.gr-first p{margin:0}
+.gr-tick{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ctl)}.gr-tick.on{background:var(--fg);color:var(--bg)}
+.gr-care{gap:var(--sp-3)}.gr-hit{flex:1;min-width:0;min-height:var(--tap);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.gr-hit .k-main{display:block}.gr-hit .k-label,.gr-hit .k-sub{display:block}
+.k-btn.gr-do,.k-btn.gr-all{flex:none;width:auto;min-height:var(--tap);padding:0 14px}.gr .k-bar>.gr-go{flex:1 1 auto;width:auto}
+.gr-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.gr-kinds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gr-kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:56px;padding:10px 6px;border:0;border-radius:14px;background:var(--tile);color:var(--fg);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:center}
+.gr-kind span{max-width:100%;overflow-wrap:anywhere}.gr-kind.on{background:var(--fg);color:var(--bg)}
+.gr-form .cal-two{align-items:end}.gr-form input[type="date"],.gr-form input[type="datetime-local"]{min-width:0;width:100%}
 /* Form and Fitness (ui/screen-form.js) */
 .fm-card{display:flex;flex-direction:column;gap:var(--sp-3)}.fm-card p{margin:0}.fm-card .fm-head:has(.k-info)+p{margin-top:var(--sp-2)}
 .fm-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:14px;color:var(--fg-2)}
@@ -5856,15 +5877,13 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ht-strip{gap:var(--sp-3);scroll-padding:0}
 .ht-strip>.ht-tile{scroll-margin-left:var(--sp-3)}
 .ht-strip>.ht-tile:first-child{scroll-margin-left:max(18px,env(safe-area-inset-left,0px))}
-.ht-tile{flex:0 0 146px;height:112px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
+.ht-tile{flex:0 0 146px;height:128px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
   padding:14px;border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0;
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ht-tile:active{opacity:.7}
 .ht-top{display:flex;justify-content:space-between;align-items:flex-start;min-height:22px}
-.ht-ic{display:flex;color:var(--acc-health)}
-/* A tile that leads to another area wears that area's hue: the colour says where the tap goes (AREA HUES). */
-.ht-tile[data-k="workout"] .ht-ic{color:var(--acc-train)}
-.ht-tile[data-k="meals"] .ht-ic{color:var(--acc-food)}
+.ht-ic{display:flex}
+.ht-ic img{width:48px;height:48px;object-fit:contain}
 .ht-ok{display:flex;color:var(--ok)}
 /* due today, once the person has set the order: a mark in the corner instead of a jump to the front - a small rounded
    square, not a circle, like the app's red badges (Ivan, 20 Dec) */
@@ -7105,6 +7124,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/food-an.js"></script>
 <script src="js/data/strings/form.js"></script>
 <script src="js/data/strings/garmin.js"></script>
+<script src="js/data/strings/gear.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/kit.js"></script>
@@ -7153,6 +7173,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/wsend.js"></script>
 <script src="js/data/strings/zones.js"></script>
 <script src="js/core/private.js"></script>
+<script src="js/core/gear-keep.js"></script>
 <script src="js/core/gym-place.js"></script>
 <script src="js/domain/muscles.js"></script>
 <script src="js/domain/body-map.js"></script>
@@ -7220,6 +7241,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/geo.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/act-merge.js"></script>
+<script src="js/domain/gear.js"></script>
 <script src="js/domain/endur-stats.js"></script>
 <script src="js/domain/sport-modes.js"></script>
 <script src="js/domain/breath.js"></script>
@@ -7428,6 +7450,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-recipes.js"></script>
 <script src="js/ui/screen-cal.js"></script>
+<script src="js/ui/screen-gear.js"></script>
 <script src="js/ui/cal-views.js"></script>
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>

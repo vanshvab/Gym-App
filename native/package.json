@@ -1,0 +1,22 @@
+{
+  "name": "overhuman-native",
+  "private": true,
+  "description": "The iPhone and Android apps around public/ (docs/native.md). The website needs nothing from here.",
+  "scripts": {
+    "build": "node build-www.js",
+    "sync": "node build-www.js && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/browser": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/splash-screen": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  },
+  "version": "1.0.0"
+}

@@ -868,7 +868,7 @@ t('rest on Ivan\'s real history: 48 h for every muscle',()=>{
 function decSync(){
   const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
   const line=re=>{const m=src.match(re);if(!m)throw new Error('sync.js changed: '+re);return m[0]};
-  const body=line(/^const syncRec=.*$/m)+'\n'+line(/^const syncAt=.*$/m)+'\n'+line(/^const syncPath=.*$/m)+'\n'+line(/^const syncCycHere=.*$/m)+'\n'+
+  const body=line(/^const syncRec=.*$/m)+'\n'+line(/^const syncAt=.*$/m)+'\n'+line(/^const syncPath=.*$/m)+'\n'+line(/^const syncCycHere=.*$/m)+'\n'+line(/^const syncGearHere=.*$/m)+'\n'+
     src.slice(src.indexOf('const SYNC_DECISIONS='),src.indexOf('/* ---------- what was deleted'));
   const cl={rev:1};
   return new Function('CL',body+';return{syncRemember,syncGuardPush,syncKeepDecisions,syncDecPaths}')(()=>cl);

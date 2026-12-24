@@ -4,12 +4,19 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
-## 24 Dec: gear, without a screen (`domain/gear.js`, `ST.gear`)
-- Things, parts, care, defaults, matching a name in a file, bulk choice, and every distance added up on reading (bike.md 4, 13). Not in
-  `index.html` yet: nothing calls it. The phone look and the way in (Sport, Manage, Gear) have
-  Ivan's yes of 24 Dec; the computer page and the consent text do not yet.
-- Before a screen writes `ST.gear` (tech): `gear:{}` in `blank()`, and `['gear','item','*']`, `['gear','use','*']`, `['gear','def','*']`,
-  `['gear','name','*']` in `SYNC_DECISIONS`; `test/sync-picks.test.js`; the export.
+## 24 Dec: gear (`domain/gear.js`, `ui/screen-gear.js`, `ST.gear`)
+- Things, parts, care, defaults, matching a name in a file, bulk choice, and every distance added up on reading (bike.md 4, 13).
+  The phone screens are built and closed: `GEAR_OPEN=false` hides the row, the routes and the row on a workout. It opens only
+  after Ivan's yes to the new consent and privacy text (gear goes to the account), which is not given yet.
+- The row on a workout is in `viewAct` (agreed with chat B, the look has its yes). The computer page has its yes too: list 320, gap 28,
+  the thing on the right, from 1280 px; it waits for chat A's shared layout. In the left list give the name the room (no chevron there).
+- The question about the account is asked on the first look at Gear (`consentAskGear`), its own consent kind `gear`. Until the yes the gear is
+  only on the phone (`core/gear-keep.js`: left out of the push, kept on a pull, put aside per owner on signing out). The WORDS in
+  `strings/consent.js` (`gear.*`, `row.gear*`, `gearOff.*`) and the privacy page paragraph wait for Ivan; `GEAR_OPEN` stays off.
+- A corrected distance of a workout moves every figure by itself, if the correction is what `actsIn()` returns.
+- The sync carries `ST.gear` (`SYNC_DECISIONS`), the file copy too. A photo stays on the phone (`pic:'own'` in the record).
+- When a service is disconnected `linkPurge` has to call `gearForget(exts)` and also drop the decisions the sync remembers
+  (`gear.use.e:...`), or `syncGuardPush` brings the erased ids back. `gearLoses` gives the words to say before it.
 - Import: two fields the domain reads and nobody writes yet: `gearN`, the name of the bike or shoes in a file, and `down`, metres
   descended. The climb of a snow day is not shown as its descent.
 - No number is suggested for any reminder: none has a row in `docs/science/sources.md`. The field stays empty.

@@ -82,7 +82,7 @@ strings('crewlook',{
   'prof.since': ['Friends since {date}', 'Друзі з {date}'],
   'prof.workouts':['Workouts', 'Тренування'],
   'prof.noWorkouts':['No workouts shared yet.', 'Ще немає тренувань, якими поділились.'],
-  'prof.sets':  {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} підхід',few:'{n} підходи',many:'{n} підходів',other:'{n} підходу'}},
+  'prof.sets':  {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} сет',few:'{n} сети',many:'{n} сетів',other:'{n} сета'}},
   'prof.muted': ['You muted their posts, so they are not in your Feed.', 'Дописи цієї людини приглушено: у твоїй стрічці їх немає.'],
   'prof.unmute':['Show posts again', 'Показувати знову'],
   'prof.together':['Together', 'Разом'],

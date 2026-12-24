@@ -1,0 +1,152 @@
+/* The public pages /en/ and /uk/ (docs/site/plan.md), served with exactly the headers a visitor gets (public/_headers).
+   Ivan, 24 Dec, of the draft: «дуже погано оптимізований для вебу. Переконайся, що все гарно працює для телефону,
+   для ширини ПК і великого екрану». So on every size: nothing fails in the console, nothing pushes the page sideways,
+   and on a tablet and a computer every scene is exactly one screen under the strip. Until his yes the page is also
+   out of search, out of the app and out of the service worker's list.
+   And Ivan, the same day: «Переконайся що ця сторінка існує англійською та українською без помилок та міксів». So every
+   button is pressed and every slider moved, each word that ever appears on the page or in its labels is collected, and a
+   Latin word on the Ukrainian page or a Cyrillic one on the English page fails, as does a wrong form after a number.
+
+     node test/site-page.test.js
+*/
+const fs=require('fs'),path=require('path'),http=require('http');
+const {headersFor}=require('./asset-headers.js');
+const PUB=path.join(__dirname,'..','public'),rd=f=>fs.readFileSync(path.join(PUB,f),'utf8');
+const TYPE={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',woff2:'font/woff2'};
+const SIZES=[[390,844],[820,1180],[1280,720],[1440,900],[1920,1080],[2560,1440]];
+let pass=0,fail=0;
+const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n     '+e.message)}};
+const none=a=>{if(a.length)throw new Error(a.slice(0,8).join(' | '))};
+const files=[];(function walk(d){for(const f of fs.readdirSync(path.join(PUB,d))){const p=d+'/'+f;if(fs.statSync(path.join(PUB,p)).isDirectory())walk(p);else files.push(p)}})('site');
+const DIR={en:'en',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntries(LANGS.map(l=>[l,rd(DIR[l]+'/index.html')])),html=Object.values(HTML).join('');
+
+(async()=>{
+  await t('the page asks search engines to stay away, and the app neither links nor lists it',()=>{
+    none(LANGS.filter(l=>!/<meta name="robots" content="noindex">/.test(HTML[l])));
+    none(['index.html','sw.js','manifest.webmanifest'].filter(f=>/["'(]\.?\/?(uk|en|site)\//.test(rd(f))));
+  });
+  await t('nothing comes from another host, and every file the page names exists',()=>{
+    const src=html.replace(/<link rel="alternate"[^>]+>/g,'')+rd('site/site.css')+files.filter(f=>/\.js$/.test(f)).map(rd).join('');
+    none((src.match(/(?:src|href)="https?:[^"]+|url\(["']?https?:[^)]+/g)||[]));
+    none([...html.matchAll(/(?:src|href)="\/([^"#?]*)/g)].map(m=>m[1]).concat([...rd('site/site.css').matchAll(/url\(\/([^)]+)\)/g)].map(m=>m[1]))
+      .filter(f=>f&&!fs.existsSync(path.join(PUB,f))));
+  });
+  await t('the drawn figure says in its file that a model made it, and no picture is heavy',()=>{
+    const img=files.filter(f=>/^site\/img\/(front|back)/.test(f));if(img.length<20)throw new Error('only '+img.length+' figure files');
+    none(img.filter(f=>!fs.readFileSync(path.join(PUB,f)).includes('trainedAlgorithmicMedia')));
+    none(files.filter(f=>fs.statSync(path.join(PUB,f)).size>80*1024));
+  });
+
+  await t('the two pages are one page: the same tags in the same order, and each names the other',()=>{
+    const tags=h=>[...h.slice(h.indexOf('<body>')).matchAll(/<(\/?[a-z0-9]+)[^>]*?(?: id="([^"]+)")?[^>]*>/g)].map(m=>m[1]).join(' ');
+    none(LANGS.filter(l=>tags(HTML[l])!==tags(HTML.en)).map(l=>l+': the markup differs from the English'));
+    for(const l of LANGS){if(!HTML[l].includes('<html lang="'+l+'">'))throw new Error(l+': lang');
+      for(const o of LANGS)if(!HTML[l].includes(`<link rel="alternate" hreflang="${o}" href="https://overhuman.app/${DIR[o]}/">`))throw new Error(l+': no hreflang '+o)}
+    const keys=l=>{const T=new Function(rd('site/'+l+'.js')+';return TX')(),o=[];(function w(v,p){if(Array.isArray(v)||v&&typeof v==='object')for(const k in v)w(v[k],p+'.'+k);else o.push(p+':'+typeof v)})(T,'');return o};
+    const b=keys('en');for(const l of ['uk']){const a=keys(l);none(a.filter(k=>!b.includes(k)).map(k=>'only '+l+' '+k).concat(b.filter(k=>!a.includes(k)).map(k=>'not in '+l+' '+k)))}
+    none(['uk.js','en.js','races.js'].concat(LANGS.map(l=>'../'+DIR[l]+'/index.html')).filter(f=>/\u2014/.test(fs.readFileSync(path.join(PUB,'site',f),'utf8'))).map(f=>f+' has a long dash'));
+  });
+
+  const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);const f=path.join(PUB,p.endsWith('/')?p+'index.html':p);
+    if(!f.startsWith(PUB)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+    const h=headersFor(p);delete h['strict-transport-security'];r.writeHead(200,{...h,'content-type':TYPE[f.split('.').pop()]||'application/octet-stream'});r.end(fs.readFileSync(f))});
+  await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const base='http://127.0.0.1:'+srv.address().port;
+  const {chromium}=require('playwright');const b=await chromium.launch();
+  const open=async(w,h,lang='uk')=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:w<700,isMobile:w<700}),p=await c.newPage(),bad=[];
+    p.on('console',m=>{if(['error','warning'].includes(m.type()))bad.push(m.text())});p.on('pageerror',e=>bad.push(e.message));p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});
+    await p.goto(base+'/'+DIR[lang]+'/',{waitUntil:'load'});await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';return document.fonts.ready});return{p,c,bad}};
+
+  for(const lang of LANGS)for(const [w,h] of SIZES)await t('/'+DIR[lang]+'/ '+w+'×'+h+': no error, nothing sideways, '+(w<700?'a scene is at most a screen and a half':'every scene is one screen'),async()=>{
+    const {p,c,bad}=await open(w,h,lang),n=await p.locator('.scene').count();if(n!==14)throw new Error(n+' scenes');
+    for(let i=0;i<n;i++){await p.evaluate(i=>document.querySelectorAll('.scene')[i].scrollIntoView(),i);await p.waitForTimeout(60);
+      const o=await p.evaluate(i=>{const s=document.querySelectorAll('.scene')[i],r=s.getBoundingClientRect(),W=document.documentElement.clientWidth,room=innerHeight-document.querySelector('.nav').offsetHeight,pad=parseFloat(getComputedStyle(s).paddingBottom);
+        const out=[...s.querySelectorAll('h2,h3,p,button,label,.fig,svg')].filter(e=>e.checkVisibility()&&!e.closest('.sl,.sfig,.gth,details>p,.pack')).filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>W+1||b.left<-1||b.bottom>r.bottom-pad*.3)});
+        return{n:s.dataset.n,k:r.height/room,over:document.documentElement.scrollWidth-W,out:out.slice(0,3).map(e=>e.id||e.className||e.tagName)}},i);
+      if(o.over>0)bad.push(o.n+': '+o.over+' px sideways');if(w<700?o.k>1.5:Math.abs(o.k-1)>.01)bad.push(o.n+': '+o.k.toFixed(2)+' screens');if(o.out.length)bad.push(o.n+': outside '+o.out.join(','))}
+    await c.close();none(bad)});
+
+  const NAMES='OVERHUMAN|OH|Hevy|PDF|FIT|TCX|GPX|ZWO|CSV|App|Store|Google|Play|Garmin|Safari|Chrome|iPhone|Android|Shvab|Systems|Louis|Hansel|Toa|Heftiba|Susan|Wilkinson|Sonny|Mauricio|Masha|Koko|jeff|ahmadi|Wesual|Click'.split('|');
+  const FORMS=[['сет','сети','сетів'],['тиждень','тижні','тижнів'],['ніч','ночі','ночей'],['година','години','годин'],['хвилина','хвилини','хвилин'],['повтор','повтори','повторів'],['ват','вати','ватів'],['м’яз','м’язи','м’язів']];
+  /* everything the page ever says: what it opens with, then every change while each control is used */
+  const walk=async lang=>{const {p,c,bad}=await open(1440,900,lang);
+    const said=await p.evaluate(async()=>{const S=new Set,A=['aria-label','aria-valuetext','alt','title','placeholder','data-short','data-n'],own=document.documentElement.lang,wait=ms=>new Promise(r=>setTimeout(r,ms));
+      const foreign=e=>{const l=e.closest('[lang]');return l&&l.lang!==own},el=e=>{if(!foreign(e))A.forEach(a=>e.hasAttribute(a)&&S.add(e.getAttribute(a)))};
+      const tx=n=>{const e=n.parentElement;if(e&&!/^(SCRIPT|STYLE)$/.test(e.tagName)&&!foreign(e)){const b=e.closest('p,h1,h2,h3,h4,li,button,span,dt,dd,label,summary');S.add(n.data);if(b)S.add(b.textContent)}};
+      const all=r=>{if(r.nodeType===3)return tx(r);if(r.nodeType!==1)return;el(r);r.querySelectorAll('*').forEach(el);const w=document.createTreeWalker(r,4);while(w.nextNode())tx(w.currentNode)};
+      S.add(document.title);S.add(document.querySelector('meta[name=description]').content);all(document.body);
+      new MutationObserver(m=>m.forEach(x=>x.type==='attributes'?el(x.target):x.type==='characterData'?tx(x.target):x.addedNodes.forEach(all))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:A});
+      const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],tap=async e=>{if(e&&!e.disabled){e.click();await 0}};let used=0;
+      const slide=async r=>{const a=+r.min,b=+r.max,s=Math.max(+r.step||1,(b-a)/150);for(let v=a;v<=b+.001;v+=s){r.value=v;r.dispatchEvent(new Event('input'));await 0;used++}};
+      for(const s of $$('section')){s.scrollIntoView();await wait(120);
+        for(const g of [...s.querySelectorAll('.seg')]){const n=g.children.length;for(let i=0;i<n;i++){await tap(g.children[i]);used++;for(const r of [...s.querySelectorAll('input[type=range]')])if(r.checkVisibility())await slide(r);
+          for(const b of [...s.querySelectorAll('.gopt button')])await tap(b)}}
+        for(const r of [...s.querySelectorAll('input[type=range]')])await slide(r)}
+      for(const b of $$('#zl button')){await tap(b);await slide($('#zr'))}
+      for(let ex=0;ex<4;ex++){await tap($('[data-a=s]'));const o=$(`.gop[data-i="${ex}"]`);if(o)await tap(o);else await tap($('.gcl'));used++;
+        for(const n of [0,1,2])if($('[data-k=c'+n+']').getAttribute('aria-pressed')==='false')await tap($('[data-k=c'+n+']'));
+        for(const k of ['r2','-r','+r','-w','+w'])await tap($(`[data-k="${k}"]`));for(let q=0;q<5;q++)await tap($('#gq').children[q]);await tap($('[data-k="-r"]'));for(let i=0;i<9;i++)await tap($('[data-k="-r"]'));
+        await tap($('#gadd'));await tap($('[data-k=n3]'));await tap($('[data-k=n0]'));for(const n of [0,1,2])await tap($('[data-k=n'+n+']'));await tap($('[data-k=n0]'));await tap($('[data-k=w0]'));await tap($('[data-k=del]'));
+        await tap($('[data-a=h]'));for(let h=0;h<3;h++)await tap($('#huseg').children[h]);await tap($('#hub'));await tap($('.gcl'))}
+      /* a fresh card: nothing done, one short, one with no reserve, warm-up only */
+      await tap($('[data-a=s]'));await tap($('.gop[data-i="0"]'));for(const k of ['c0','c1','c1','r0','-r'])await tap($(`[data-k="${k}"]`));await tap($('[data-k="+r"]'));await tap($('#gq').children[1]);await tap($('[data-k=q0]'));for(const k of ['n0','n1','n2'])await tap($(`[data-k=${k}]`));
+      await tap($('[data-a=n]'));$('#gnt').value='7';$('#gnt').dispatchEvent(new Event('input'));await tap($('#gns'));for(let i=0;i<4;i++){await tap($('[data-a=r]'));await tap($('#rm'));await tap($('#rpl'))}
+      $('#food').scrollIntoView();for(let i=0;i<4;i++){await tap($('#ftabs').children[i]);await wait(900)}for(const b of $$('.again'))await tap(b);await wait(3600);
+      for(const b of $$('.step button,#thumbs button,#ing button'))await tap(b);for(let i=0;i<6;i++)for(const b of $$('#ing li button:first-child'))await tap(b);await tap($('#ing li button:last-child'));
+      await tap($('#save'));await wait(1300);await tap($('#save'));for(let i=0;i<4;i++)for(const b of $$('.add,#radd'))await tap(b);await wait(1600);await tap($('#dz'));
+      $$('details').forEach(d=>d.open=true);for(const b of $$('#gseg button')){await tap(b);await tap($('#gopt button:last-child'))}await wait(300);
+      return{said:[...S],used,img:$$('img').map(i=>i.getAttribute('src'))}});
+    await c.close();none(bad);if(said.used<400||said.said.length<600)throw new Error('the walk was too short: '+said.used+' uses, '+said.said.length+' texts');return said};
+  const walks=Object.fromEntries(LANGS.map(l=>[l,walk(l)]));Object.values(walks).forEach(p=>p.catch(()=>{}));
+  const cut=s=>s.replace(/\s+/g,' ').trim().slice(0,90);
+
+  await t('no text file holds a word of the other language, even one no state shows',()=>{
+    const lit=(rd('site/uk.js').replace(/\/\*[\s\S]*?\*\//g,'').match(/'(?:[^'\\]|\\.)*'|`[^`]*`/g)||[]).map(x=>x.replace(/\$\{[^}]*\}/g,' ').replace(/<[^>]*>|&nbsp;|\\u[0-9a-f]{4}/gi,' '));
+    if(lit.length<250)throw new Error('only '+lit.length+' texts read');
+    none(lit.flatMap(x=>(x.match(/[A-Za-z]+/g)||[]).filter(w=>!NAMES.includes(w)).map(w=>w+' in '+cut(x))));
+    for(const f of ['site/en.js','en/index.html'])none(rd(f).replace(/<a class="lang"[^>]*lang="uk"[^>]*>[^<]*<\/a>/g,'').split('\n').filter(x=>/[\u0400-\u04FF]/.test(x)).map(cut));none(/[\u0400-\u04FF]/.test(rd('site/home.js'))?['home.js has a Ukrainian text']:[]);
+  });
+  await t('/uk/ never says a word in another language, in any state',async()=>{const{said,img}=await walks.uk;
+    none([...new Set(said.flatMap(s=>(s.match(/[A-Za-z]+/g)||[]).filter(w=>!NAMES.includes(w)).map(w=>w+' in "'+cut(s)+'"')))]);
+    none(said.filter(s=>/\d\.\d/.test(s)||/[ыэъё]/i.test(s)).map(cut));none(img.filter(s=>/-en\./.test(s)));
+    const bad=[];for(const s of said)for(const f of FORMS)for(const m of s.matchAll(new RegExp('(?<![\\d,.:–])(\\d+)\\s('+f.join('|')+')(?![а-яіїє’])','g'))){const n=+m[1],k=n%10===1&&n%100!==11?0:n%10>1&&n%10<5&&(n%100<12||n%100>14)?1:2;
+      if(m[2]!==f[k]&&!/(?:від|до|менш ніж за|за|із)\s$/.test(s.slice(0,m.index)))bad.push(cut(s.slice(Math.max(0,m.index-20))))}none([...new Set(bad)]);
+  });
+  await t('/en/ never says a word in another language, in any state',async()=>{const{said,img}=await walks.en;
+    none(said.filter(s=>/[\u0400-\u04FF]/.test(s)).map(cut));none(said.filter(s=>/\d,(\d{1,2}(?!\d)|\d{4})/.test(s)).map(cut));none(img.filter(s=>/-uk\./.test(s)));
+    none(said.filter(s=>/(?<![\d.,:–])1\s(sets|weeks|nights|hours|minutes|reps|watts|runs|programs)\b/.test(s)||/(?<![\d.,:])([02-9]|\d{2,})\s(set|week|night|hour|minute|rep|watt)\b(?! \d)/.test(s)).map(cut));
+  });
+  await t('the page says which languages the app has, beside the button and in the questions',()=>{none(LANGS.filter(l=>!/class="btn" href="\/">[^<]+<\/a><p class="note al">[^<]+</.test(HTML[l])));
+    const lang=rd('js/core/lang.js');if(/'nb'|"nb"|'no'/.test(lang))throw new Error('the app has Norwegian now: say so on the page');if(LANGS.some(l=>(HTML[l].match(/works in&nbsp;English|працює українською/g)||[]).length!==1))throw new Error('the line about the languages is written once, under the button')});
+  await t('the language switch opens the same page in the other language, at the same section, and back',async()=>{
+    const {p,c}=await open(1440,900);await p.evaluate(()=>document.querySelector('#food').scrollIntoView());await p.waitForTimeout(200);
+    if(await p.evaluate(()=>document.querySelectorAll('.lang').length)!==3)throw new Error('three switches expected');
+    const go=l=>p.evaluate(l=>document.querySelector('footer .lang[lang='+l+']').click(),l);
+    await go('en');await p.waitForURL('**/en/#food');if(await p.evaluate(()=>document.documentElement.lang)!=='en')throw new Error('not English');await p.waitForFunction(()=>document.querySelector('.lang').hash==='#food');
+    await go('uk');await p.waitForURL('**/uk/#food');await c.close();
+  });
+
+  await t('the exercise card says what the app itself would say next time, for every weight, repetition and reserve it lets you enter',()=>{
+    const vm=require('vm'),src=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js'].map(f=>rd('js/'+f)).join('\n;\n');
+    const ctx={console,Intl,navigator:{languages:['en-US']},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},sheet(){},$:()=>null,tr:x=>x,esc:String,closeSheet(){},render(){},signedIn:()=>false,toast(){}};vm.createContext(ctx);
+    vm.runInContext(src+'\n;globalThis.ask=(id,w,sets)=>{ST.sessions=[{id:"s",date:"2026-12-01",started:1,entries:[{exId:id,sets:sets.map(x=>({w,reps:x[0],rir:x[1],done:true,warm:false}))}]}];return planLoad(id,null,1,{lo:5,hi:8,step:2.5,date:"2026-12-05"})};globalThis.bench=CAT.find(e=>e.name==="Bench Press (Barbell)")||CAT.find(e=>/^Bench Press/.test(e.name))',ctx);
+    if(!ctx.bench)throw new Error('ASSUMPTION BROKEN: no bench press');
+    const h=rd('site/home.js'),next=new Function(h.slice(h.indexOf('function nextLoad('),h.indexOf('/* the closing advice'))+';return nextLoad')(),bad=[];let n=0;
+    for(const w of [30,57.5,65,77.5,100])for(let r=1;r<=12;r++)for(let q=0;q<=4;q++){const a=ctx.ask(ctx.bench.id,w,[[r,q]]),b=next(w,r,q,2.5);n++;if(!a||a.w!==b.w||a.reps!==b.r)bad.push(`${w}×${r}, ${q} left: app ${a&&a.w+'×'+a.reps}, page ${b.w}×${b.r}`)}
+    if(n!==300)throw new Error('asked '+n);none(bad);
+    /* by hand: 77.5 for 7 with 2 left is on target, so one repetition more; for 8 it is the top of 5 to 8, so 80, and 40*77.5/80-32 = 6.75 repetitions */
+    const s=JSON.stringify([next(77.5,7,2,2.5),next(77.5,8,2,2.5)]);if(s!=='[{"w":77.5,"r":8},{"w":80,"r":7}]')throw new Error(s);
+  });
+  await t('the exercise card reads the best set, the way the app does',async()=>{
+    const {p,c}=await open(1440,900),k=x=>p.click('#rows [data-k="'+x+'"]'),said=()=>p.textContent('#lt');
+    await k('c1');await k('c2');if(!/80\s*кг × 7/.test(await said()))throw new Error('full sets: '+await said());
+    await k('r2');await k('-r');if(!/80\s*кг × 7/.test(await said()))throw new Error('8, 8, 7: '+await said());
+    if(await p.textContent('#g2')!=='23')throw new Error('repetitions '+await p.textContent('#g2'));await c.close();  // 8 + 8 + 7
+  });
+  await t('"Start" opens the app and the footer leads to the documents and the support address',async()=>{
+    const {p,c}=await open(390,844);const go=await p.locator('a.btn').evaluateAll(a=>a.map(x=>x.getAttribute('href')));none(go.filter(x=>x!=='/'));
+    await c.close();for(const l of LANGS){const {p,c}=await open(390,844,l);const f=await p.locator('.fl a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
+      const d=l==='uk'?'uk':'en';none(['/privacy.html#'+d,'/terms.html#'+d,'mailto:hello@overhuman.app'].filter(x=>!f.includes(x)));none(f.filter(x=>/#(uk|en)$/.test(x)&&!x.endsWith('#'+d)));await c.close()}
+  });
+  await b.close();srv.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+})();

@@ -34,6 +34,7 @@ function consentAsk(next0){
 const CONSENT_K={
   sync:['consent.sync.title','consent.sync.lead','consent.sync.what','consent.sync.where','consent.sync.never','consent.sync.undo','consent.sync.yes','consent.sync.no'],
   cycle:['consent.cycle.title','consent.cycle.lead','consent.cycle.what','consent.sync.where','consent.cycle.never','consent.cycle.stay','consent.cycle.yes','consent.cycle.no'],
+  gear:['consent.gear.title','consent.gear.lead','consent.gear.what','consent.sync.where','consent.gear.never','consent.gear.undo','consent.cycle.yes','consent.cycle.no'],
   ai:['consent.ai.title','consent.ai.lead','consent.ai.what','consent.ai.who','consent.ai.without',null,'consent.ai.yes','consent.ai.no']};
 function consentHtml(kind){
   const k=CONSENT_K[kind];
@@ -54,10 +55,24 @@ async function consentAnswer(kind,yes,el){
   try{await uiBusy(el,()=>consentSet(kind,yes))}
   catch(e){toast(t('consent.fail'),{kind:'warn'});return}
   CONSENTQ=null;
-  if((kind==='sync'||kind==='cycle')&&yes)syncNow(true);
+  if((kind==='sync'||kind==='cycle'||kind==='gear')&&yes)syncNow(true);
   /* The next question, if one is due, goes into the same sheet: after the copy
      and AI, the cycle's own (core/private.js privAskDue). */
-  if(kind!=='cycle')consentAsk(true);else closeSheet();
+  if(kind!=='cycle'&&kind!=='gear')consentAsk(true);else closeSheet();
+}
+/* The gear's own question, on the first look at Gear and nowhere else (ui/screen-gear.js): only who has something to keep
+   there is asked. A sheet pulled away is no answer: asked at the next look, and until then the gear stays on this phone. */
+function consentAskGear(){
+  if(!signedIn()||SHEET||!gearAskDue())return;
+  CONSENTQ='gear';sheet(consentHtml('gear'));
+}
+/* Its switch in Settings, once Gear is open and there is gear or an answer. */
+function consentGearRow(){
+  return GEAR_OPEN&&consentOk('sync')&&(consentOf('gear')||gearAny(ST.gear))?switchRow(t('consent.row.gear'),consentOk('gear'),'consentGearS',{sub:t('consent.row.gearSub')}):'';
+}
+function consentGearS(v){
+  if(v==='1'){consentSwitch('gear',true);return}
+  confirmSheet(t('consent.gearOff.q'),t('consent.gearOff.body'),t('consent.gearOff.ok'),function(){consentSwitch('gear',false)});
 }
 
 /* ---------- Settings → Private ---------- */
@@ -66,7 +81,7 @@ function consentRows(){
   return switchRow(t('consent.row.sync'),consentOk('sync'),'consentSyncS',{sub:t('consent.row.syncSub')})+
     /* The cycle's own consent, once there is a copy and a cycle to keep in it (or it was given). */
     (consentOk('sync')&&(consentOk('cycle')||(typeof hasPrivate==='function'&&hasPrivate()))?
-      switchRow(t('consent.row.cycle'),consentOk('cycle'),'consentCycleS',{sub:t('consent.row.cycleSub')}):'')+
+      switchRow(t('consent.row.cycle'),consentOk('cycle'),'consentCycleS',{sub:t('consent.row.cycleSub')}):'')+consentGearRow()+
     switchRow(t('consent.row.ai'),consentOk('ai'),'consentAiS',{sub:t('consent.row.aiSub')})+
     /* The program import's own yes (ui/screen-progimport.js piConsent): asked
        there once, changed here. Kept in the synced state, not on the server. */
@@ -88,7 +103,7 @@ async function consentSwitch(kind,on){
   try{
     await consentSet(kind,on);
     toast(t('consent.saved'),{kind:'ok'});
-    if((kind==='sync'||kind==='cycle')&&on)syncNow(true);
+    if((kind==='sync'||kind==='cycle')&&on||kind==='gear')syncNow(true);      // the gear off: the copy goes again without it
   }catch(e){toast(t('consent.fail'),{kind:'warn'})}
   if(typeof setSheet==='function')setSheet();
 }
