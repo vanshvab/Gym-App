@@ -766,7 +766,7 @@ function gymAddNo(){
   pickExercise(function(id){const g=gymEdit();if(g.no.indexOf(id)<0)g.no.push(id);save();closeSheet();gymSheet()});
 }
 function injAdd(k){injMark(k);save();hurtSync();gymSheet()}
-function injDrop(i){injuriesEdit().splice(i,1);save();hurtSync();gymSheet()}
+function injDrop(i){backNote(injuries()[i]);injuriesEdit().splice(i,1);save();hurtSync();gymSheet()}
 function injHow(i,k){const x=injuriesEdit()[i];if(x){x.how=INJURY_HOW[k]?k:'tweak';save();hurtSync();gymSheet()}}
 /* Written as typed, read by nobody. A clinic's words make the entry clinical,
    which is the flag that stops anything here expiring it on its own. */
@@ -785,7 +785,7 @@ function limbAdd(limb,side){
   limbsOut().push({limb:limb,side:side,since:today()});
   save();hurtSync();gymSheet();
 }
-function limbDrop(i){limbsOut().splice(i,1);save();hurtSync();gymSheet()}
+function limbDrop(i){backNote(limbsOut()[i]);limbsOut().splice(i,1);save();hurtSync();gymSheet()}
 /* ── History ───────────────────────────────────────────────────────────
    The profile shows the latest workouts as a strip of small cards that
    swipes sideways, like Apple's Fitness summaries; a tap opens the whole
