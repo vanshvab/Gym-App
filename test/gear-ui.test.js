@@ -148,7 +148,9 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
      other side too. Only these files may know of the gear at all, so a new reader anywhere is a red test, not a missed line. */
   await t('no other file reads the gear or the name a file gives it: not an AI, a coach, a friend, a card, the research or the server',()=>{
     const R=path.join(__dirname,'..'), may=['public/js/core/gear-keep.js','public/js/core/store.js','public/js/core/private.js','public/js/domain/gear.js','public/js/data/sync.js','public/js/data/consent.js',
-      'public/js/ui/screen-gear.js','public/js/ui/screen-consent.js','public/js/ui/screen-access.js','public/js/ui/screen-act.js','public/js/ui/screen-sport.js','public/js/ui/screen-train.js','public/js/ui/nav.js','public/js/app.js'];
+      'public/js/ui/screen-gear.js','public/js/ui/screen-consent.js','public/js/ui/screen-access.js','public/js/ui/screen-act.js','public/js/ui/screen-sport.js','public/js/ui/screen-train.js','public/js/ui/nav.js','public/js/app.js',
+      'public/js/ui/screen-links.js',   // tells the owner what a thing loses before a service's workouts go
+      'worker/links.js'];               // only takes out the choices made on those workouts
     const own=[...fs.readFileSync(path.join(R,'public/js/domain/gear.js'),'utf8').matchAll(/^(?:const|function) (gear\w+)/gm)].map(m=>m[1]).concat('gearN','gearJoin','gearAny');ok(own.length>40,'the names were not read');
     const L=[];['public/js','worker'].forEach(function w(d){fs.readdirSync(path.join(R,d),{withFileTypes:true}).forEach(e=>{const f=d+'/'+e.name;if(e.isDirectory()){if(!/vendor|strings/.test(e.name))w(f)}else if(f.endsWith('.js'))L.push(f)})});
     ok(L.length>200,'only '+L.length+' files');const re=new RegExp('\\b('+own.join('|')+')\\b|\\bST\\.gear\\b|\\b(s|st|state|o|S)\\.gear\\b|\\[\'gear\'\\]');
