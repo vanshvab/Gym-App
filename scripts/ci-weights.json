@@ -57,6 +57,7 @@
 "test/breath.test.js":16276,
 "test/bring.test.js":40065,
 "test/build-screen.test.js":55197,
+"test/button-lines.test.js":170000,
 "test/bw-empty-weight.test.js":17928,
 "test/caffeine-card.test.js":37199,
 "test/caffeine-day.test.js":3961,

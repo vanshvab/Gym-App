@@ -219,7 +219,7 @@ function viewPost(){
       stat('crew.stat.volume',t('crew.kg',{n:Math.round(w.volume_kg||0)}))+stat('crew.stat.sets',String(w.sets||0))+
       (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</div>';
   const lk=w.likers||[], others=Math.max(0,(+w.likes||0)-1);
-  const likes=w.likes&&lk.length?'<div class="pd-likes"><span class="fs" aria-hidden="true">'+lk.map(function(p){return avaFor(p.handle,p.name,0)}).join('')+'</span>'+
+  const likes=w.likes&&lk.length?'<div class="pd-likes"><span class="pd-faces" aria-hidden="true">'+lk.map(function(p){return avaFor(p.handle,p.name,0)}).join('')+'</span>'+
       '<span class="grow">'+esc(others?t('crew.post.likedMore',{a:lk[0].name,n:others}):t('crew.post.liked',{a:lk[0].name}))+'</span></div>':'';
   const acts='<div class="pd-acts">'+feedAct(w.liked,'heart',0,t('crew.like'),'postLike('+(w.liked?'false':'true')+')',true)+
       feedAct(false,'comment',0,t('crew.comments'),'postToComments(true)')+feedChat(w)+'</div>';
@@ -1149,10 +1149,11 @@ function chatFit(){
   if(!v){root.classList.remove('chat-open');chatGone();return}
   root.classList.add('chat-open');
   const vv=window.visualViewport;
-  const top=vv?Math.round(vv.offsetTop):0, hgt=vv?Math.round(vv.height):window.innerHeight;
+  /* with no keyboard, down to the bottom of the screen: iOS keeps the visible part short for a while after one (vvFloor, kit.js) */
+  const kb=root.classList.contains('kb');
+  const top=vv&&kb?Math.round(vv.offsetTop):0, hgt=vv?(kb?Math.round(vv.height):vvFloor()):window.innerHeight;
   v.style.top=top+'px'; v.style.height=hgt+'px';
-  /* The keyboard is up when the visible height is well short of the window. */
-  v.classList.toggle('kb',!!vv&&window.innerHeight-hgt>120);
+  v.classList.toggle('kb',!!vv&&kb);
 }
 /* Called by vvSync() in kit.js, the one keyboard listener: refit the open
    chat, and keep the last message in sight if it was in sight. */
