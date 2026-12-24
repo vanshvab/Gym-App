@@ -380,6 +380,9 @@ async function userForEmail(env, email) {
 }
 
 const pub = u => ({ id: u.id, handle: u.handle, name: u.name || u.handle, last_seen: u.last_seen });
+/* What every door answers to the person themselves: the session, and whose account it is. The address is the account's own,
+   not the one typed on this phone; `named` is the account's name, '' when it has none (pub() puts the nickname there). */
+const signedInAs = async (env, u) => ({ token: await createSession(env, u.id), user: pub(u), email: u.email, named: u.name || '' });
 
 /* ---------- friends ---------- */
 async function areFriends(env, a, b) {
@@ -1493,7 +1496,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'auth/exchange', auth: 'public', handler: async ({ env, body }) => {
     const r = await oauthExchange(env, body.code, OA_DEPS);
     if (r.error) return bad(r.error, r.status || 401);
-    return json({ token: await createSession(env, r.user.id), user: pub(r.user) });
+    return json(await signedInAs(env, r.user));
   } },
 
   /* Which ways in this server has besides the code: the App Store app shows Google only beside Apple's own, the website Apple once it is set up. */
@@ -1502,7 +1505,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env }) => appleNonce(env) },
   { method: 'POST', path: 'auth/apple', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
     const r = await appleSignIn(env, body, OA_DEPS);
-    return r.res || json({ token: await createSession(env, r.user.id), user: pub(r.user) });
+    return r.res || json(await signedInAs(env, r.user));
   } },
   { method: 'POST', path: 'auth/apple/events', auth: 'public', rate: 'apple', handler: async ({ env, body }) => appleEvents(env, body) },
 
@@ -1513,7 +1516,7 @@ const ROUTES = checkRoutes([
     const r = await consumeCode(env, email, body.code);
     if (r.error) return bad(r.error, r.status || 401);
     const u = await userForEmail(env, email);
-    return json({ token: await createSession(env, u.id), user: pub(u) });
+    return json(await signedInAs(env, u));
   } },
 
   /* Program import from Hevy: no account needed, nothing stored. */

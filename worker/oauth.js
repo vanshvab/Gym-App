@@ -234,7 +234,7 @@ async function oauthUser(env, provider, who, deps) {
   ).bind(provider, who.sub).first();
   if (link) {
     const u = await deps.userById(env, link.user_id);
-    if (u) return u;
+    if (u) return nameFill(env, u, who.name);
     /* The account was deleted under a live link: drop the link and start
        over rather than hand back nothing. */
     await env.DB.prepare('DELETE FROM identities WHERE provider = ?1 AND subject = ?2')
@@ -246,13 +246,14 @@ async function oauthUser(env, provider, who, deps) {
     `INSERT OR IGNORE INTO identities (provider, subject, user_id, email, created_at)
      VALUES (?1,?2,?3,?4,?5)`
   ).bind(provider, who.sub, u.id, who.email, oaNow()).run();
-  /* A name from Google fills an empty one and never overwrites a chosen
-     one: the person's own name is theirs, not the provider's. */
-  if (who.name && !u.name) {
-    await env.DB.prepare('UPDATE users SET name = ?1 WHERE id = ?2').bind(who.name, u.id).run();
-    u.name = who.name;
-  }
-  return u;
+  return nameFill(env, u, who.name);
+}
+/* A name from Google or Apple fills an empty one and never overwrites a chosen one: the person's own name is theirs, not
+   the provider's. On every sign-in, a known link's too: Google's was dropped for everyone linked before they had a name. */
+async function nameFill(env, u, name) {
+  if (!name || u.name) return u;
+  await env.DB.prepare("UPDATE users SET name = ?1 WHERE id = ?2 AND COALESCE(name, '') = ''").bind(name, u.id).run();
+  return Object.assign({}, u, { name });
 }
 
 /* ---------- the trade ---------- */

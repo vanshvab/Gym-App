@@ -112,6 +112,10 @@ const signedIn=()=>!!(CL().token&&CL().user);
 function authKeep(r){
   if(!CL().user||!r.user||String(CL().user.id)!==String(r.user.id))seenWipe();   // another account: nothing of the one before
   CL().token=r.token;CL().user=r.user;CL().rev=0;CL().hash=null;
+  /* The account's own address and name. The address typed on this phone may be another account's: Settings showed it under
+     an account Apple had opened with a hidden address (24 Dec). */
+  if(r.email)CL().email=r.email;
+  CL().named=r.named||'';                    // waits for the account's copy (data/sync.js nameArrive)
   /* The state on this phone is now this account's (data/sync.js, syncOwner): one that
      belonged to nobody goes into it with this sign-in's merge, and only this once. */
   if(r.user&&r.user.id!=null){CL().owner=String(r.user.id);CL().ownerName=r.user.handle||''}

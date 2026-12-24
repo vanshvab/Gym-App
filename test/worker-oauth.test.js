@@ -351,6 +351,15 @@ t('a name from Google fills an empty one and never overwrites a chosen one',asyn
   is([...env.DB.t.users.values()][0].name,'Ваня','Google overwrote the name the person chose: ');
 });
 
+t('someone linked before they had a name gets it at the next sign-in',async()=>{
+  const env=makeEnv();
+  await roundTrip(env,{name:undefined});
+  const u=()=>[...env.DB.t.users.values()][0];
+  is(u().name,null,'no name was given: ');
+  await roundTrip(env);
+  is(u().name,'Ivan','a known link never got its name: ');
+});
+
 /* ---------- the trade ---------- */
 
 t('the one-time code is traded once and then is worthless',async()=>{

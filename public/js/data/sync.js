@@ -875,12 +875,24 @@ async function syncPull(){
    rebuilds every node, so a photo reloads, a strip loses its place and a
    section that was opened closes. */
 function syncShown(){return syncHash(JSON.stringify(ST,function(k,v){return k==='cloud'||k==='synclog'?undefined:v}))}
+/* The account's name, from Google, Apple or the account card, goes into a profile that has none (Ivan, 24 Dec: «No name»
+   after signing in with either: the name stopped at the server). Only once the account's own copy has been here: a name
+   the person typed on another device is theirs and wins. It arrived, nobody answered it on this phone, so it is stamped
+   neither as an answer (syncBaseReset) nor as the half-yearly change of name (profile.nameAt). */
+function nameArrive(){
+  const c=CL(), p=ST.profile;
+  if(!c.named||!signedIn()||(syncAllowed()&&!c.rev))return false;
+  const n=c.named, fill=!p.name;
+  c.named='';if(fill)p.name=n;
+  syncBaseReset();save();
+  return fill;
+}
 /* One at a time; a change made while one runs is sent right after it. */
 function syncNow(pull){
   if(!signedIn())return Promise.resolve();
   if(SYNCING){SYNCAGAIN=true;return SYNCING}
   SYNCING=(pull?syncPull():syncPush()).then(()=>{syncRetryClear()},e=>{console.log('sync',e&&e.message);syncRetryLater(e)})
-    .then(()=>{SYNCING=null;if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
+    .then(()=>{SYNCING=null;if(nameArrive()&&typeof renderBg==='function')renderBg();if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
   return SYNCING;
 }
 /* A sync that could not reach the account is tried again (VoC A2, 14 Dec): a workout logged
