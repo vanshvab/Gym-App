@@ -3504,7 +3504,10 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
   max-width:720px;margin:0 auto;width:100%;
-  padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  /* 8 px over the home indicator, never less than 22: the two were added up and left 56 px empty under the last button. */
+  padding-bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 8px));
+  /* where iOS keeps the window itself a little short of the screen, what is left under the sheet has the sheet's colour */
+  box-shadow:0 120px 0 var(--tile)}
 /* The grab bar is also the handle: a sheet can be dragged down to close. It
    is padded well past its 4px of ink so there is something to catch with a
    thumb, and touch-action tells the browser this one gesture is ours — the
@@ -4070,7 +4073,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
   padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 .sheet.sfix .sfhead h3{margin-bottom:16px}
 .sheet.sfix .sfscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding-top:4px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  padding-top:4px;padding-bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 8px))}
 .sheet.sfix input[type=search]{-webkit-appearance:none;appearance:none}
 .sheet.sfix input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 /* A list row that opens or adds something: the whole row is the button. */
@@ -5954,7 +5957,8 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-body .fs-fig{position:absolute;right:-14px;top:14px;height:136%;width:auto}
 .fs-body::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,color-mix(in srgb,var(--tile) 84%,transparent) 54%,var(--tile) 70%)}
 .fs-card:has(.fs-pair) .fs-body{top:44px}
-.fs-body .fs-pair .fs-fig{height:100%;top:20px;right:-30px}.fs-body .fs-pair>.fs-fig:first-child{right:50px}
+/* both stand whole inside the card (the man's arm was cut by its edge), clear of the days' plus above */
+.fs-body .fs-pair .fs-fig{height:100%;top:30px;right:-4px}.fs-body .fs-pair>.fs-fig:first-child{right:68px}
 .fs-days{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .fs-days small{font-size:14px;line-height:1.25;color:var(--fg);padding-left:2px}
 .fs-pm{display:flex;align-items:center;gap:8px}
@@ -7068,6 +7072,18 @@ button[aria-busy="true"]:disabled{opacity:1}
   .dks .hstrip.cafbtns{display:grid;gap:var(--sp-2);margin:0;padding:0;overflow:visible}
   .dks .cafq{min-height:48px;padding:0 var(--sp-3)}
   .dks .cafqt{flex-direction:row;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+  /* A block of Health in its place: the card in it takes the height of the row. */
+  .dkcard1>.k-blk{height:100%;display:flex;flex-direction:column}
+  .dkcard1>.k-blk>:first-child{margin-top:0}
+  .dkcard1>.k-blk>.card:last-child{flex:1}
+  .dkx>#hweight>.card{display:flex;flex-direction:column}
+  .dkx>#hweight .chartbox{flex:1;min-height:180px;position:relative;overflow:hidden}
+  .dkx>#hweight .chartbox:has(>.dkown)>.chart:not(.dkown){visibility:hidden}
+  .dkx>#hweight .chartbox>.chart{position:absolute;inset:0}
+  .dkx .ht-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));margin:0;padding:0;overflow:visible}
+  .dkx .ht-strip>.ht-tile :is(.ht-lb,.ht-sub){white-space:normal}
+  .k-blocks>.dkg{margin-top:0}
+  .dkx .ht-strip>.ht-tile{height:auto;min-height:112px}
   .dksearch{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 12px;border-radius:var(--r-sm);
     background-color:var(--ctl);color:var(--fg-2);font-size:var(--fs-md);text-align:left}
   .dksearch span{flex:1}
@@ -7265,6 +7281,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
 <script src="js/domain/calendar.js"></script>
+<script src="js/domain/prep.js"></script>
 <script src="js/domain/workout-file.js"></script>
 <script src="js/domain/workout-read.js"></script>
 <script src="js/domain/ble.js"></script>

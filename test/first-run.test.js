@@ -110,6 +110,10 @@ async function signIn(p,mail,known){
     links:[...document.querySelectorAll('.fs-legal a')].map(x=>x.getAttribute('href')),sign:!!document.querySelector('.fs-sign')}));
   t('then the first screen: four programs, the first one chosen, terms and privacy, and no second sign-in',()=>
     is(home,{on:'fb3',cards:4,links:['/terms.html','/privacy.html'],sign:false}));
+  /* a drawing has some 6 px of air at each side, so its box may pass the card by that and no more (24 Dec: it passed by 30) */
+  const duo=await a.evaluate(()=>{const c=document.querySelector('.fs-card[data-p="fb3"]'),r=c.getBoundingClientRect().right,f=[...c.querySelectorAll('.fs-pair .fs-fig')].map(x=>x.getBoundingClientRect()),
+    plus=c.querySelector('.fs-pm button:last-child').getBoundingClientRect().bottom;return{n:f.length,over:Math.round(Math.max(...f.map(x=>x.right))-r),under:f.every(x=>x.top>=plus)}});
+  t('with no sex answered both figures stand whole in the card: its edge cuts nobody\'s arm, and they start below the plus',()=>ok(duo.n===2&&duo.over<=6&&duo.under,JSON.stringify(duo)));
   await tap(a,'.fs-sex button:first-child');
   const more='.fs-card[data-p="fb3"] .fs-pm button:last-child';await tap(a,more);
   await tap(a,'#fsgo');

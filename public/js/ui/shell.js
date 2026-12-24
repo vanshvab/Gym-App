@@ -409,13 +409,18 @@ function sheetFix(sh){
 function fitScrim(){
   const s=$('#scrim'), vv=typeof window!=='undefined'&&window.visualViewport;
   if(!s||!vv)return;
-  s.style.top=Math.round(vv.offsetTop)+'px';
-  s.style.height=Math.round(vv.height)+'px';
+  /* With no keyboard the backdrop goes down to the bottom of the screen (vvFloor, kit.js), not of the visible part:
+     iOS keeps that part, or the whole window, short for a while after a keyboard, and the sheet ended above the
+     edge with a black strip under it (Ivan's chat, 24 Dec). */
+  const kb=document.documentElement.classList.contains('kb'), floor=typeof vvFloor==='function';
+  const top=kb||!floor?Math.round(vv.offsetTop):0, h=kb||!floor?Math.round(vv.height):vvFloor();
+  s.style.top=top+'px';
+  s.style.height=h+'px';
   s.style.bottom='auto';
-  s.style.setProperty('--vvh',Math.round(vv.height)+'px');
+  s.style.setProperty('--vvh',h+'px');
   /* With the keyboard up the home-indicator strip is under it, so nothing
      at the bottom should keep room for it. */
-  s.classList.toggle('kb',window.innerHeight-vv.height>120);
+  s.classList.toggle('kb',kb);
 }
 /* fitScrim runs from vvSync() in kit.js — the one keyboard listener — when the
    viewport actually changes, never per keystroke: re-measuring on every

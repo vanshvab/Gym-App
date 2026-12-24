@@ -322,7 +322,10 @@ async function stand(env, o) {
   await t('two taps give one page; a second plan closes the first page, so nobody pays twice', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO, PRO_YEARLY: '1' }, LIVE)), a = W.user('anna');
     const go = plan => W.call('POST', 'billing/checkout', { plan, now: true }, a);
-    const [x, y] = await Promise.all([go('month'), go('month')]);
+    /* At once means at once: both ask Stripe before either is answered, in one minute of the clock. Left to the
+       machine, a busy one let the first tap finish before the second began, and that is the next line's case (24 Dec). */
+    const real = Date.now, at = real(); W.S.together(2); Date.now = () => at;
+    let x, y; try { [x, y] = await Promise.all([go('month'), go('month')]); } finally { Date.now = real; }
     is(x.data.url, y.data.url, 'two pages');
     await go('year');
     is(Object.values(W.S.sessions).map(s => s.status), ['expired', 'open']);

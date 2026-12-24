@@ -99,14 +99,17 @@ function bodyDue(){
     '<div class="grow"><em class="bdue-day">'+esc(t('body.dueToday'))+'</em><b>'+esc(t('body.dueTitle'))+'</b><span>'+esc(sub)+'</span></div>'+
     '<button class="btn sm primary" onclick="msSheet()">'+esc(t('body.dueStart'))+'</button></div>';
 }
+const bodyWeightPts=()=>(ST.profile.bw||[]).slice(0,60).reverse();
+/* The weight's line; o.w and o.h draw it for a box of that size (a computer's, ui/desk-pages.js). */
+const bodyWeightLine=(pts,o)=>lineChart(pts.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),Object.assign({label:t('body.bwChart'),mark:(typeof cycleMarks==='function'?cycleMarks(pts):[])},o));
 function bodyWeight(){
-  const bw=ST.profile.bw||[], last=bw[0], wp=weightPace(), pts=bw.slice(0,60).reverse();
+  const bw=ST.profile.bw||[], last=bw[0], wp=weightPace(), pts=bodyWeightPts();
   let h='<div class="sectitle">'+esc(tr('Вага'))+'</div><div class="card">'+
     '<div class="bhead"><div><b class="num">'+(last?fmtNum(last.kg,{maximumFractionDigits:1}):'—')+'<small> '+esc(tr('кг'))+'</small></b>'+
     '<span>'+(last?esc(fmtD(last.date))+(wp?' · '+esc(tr(weightPaceText(wp))):''):esc(tr('ще не записано')))+'</span></div></div>'+
     '<div class="bwin"><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="bwin" aria-label="'+esc(t('body.bwLabel'))+'" placeholder="'+(last?fmtNum(last.kg,{maximumFractionDigits:1}):'—')+'">'+
     '<button class="btn primary" onclick="bodyBW()">'+esc(tr('Записати'))+'</button></div>';
-  if(pts.length>1)h+='<div class="chartbox" style="margin-top:14px">'+lineChart(pts.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),{label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(pts):[])})+'</div>'+
+  if(pts.length>1)h+='<div class="chartbox" style="margin-top:14px">'+bodyWeightLine(pts)+'</div>'+
     (typeof cycleChartNote==='function'?cycleChartNote(pts):'');   // the dotted marks said once, and a way into the cycle
   else h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Зважуйся зранку, після туалету, до їжі. Важить тренд, не окремий день.'))+'</p>';
   return h+'</div>';

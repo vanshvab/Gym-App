@@ -234,7 +234,7 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['exAliases','*'],['oddOk','*'],
+const SYNC_DECISIONS=[['food','phase'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
   ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
@@ -669,6 +669,10 @@ function syncApply(state){
   if(typeof normalizeAiImport==='function')try{normalizeAiImport()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
+  /* A preparation plan rebuilt on two phones: its entries are brought to one plan (domain/prep.js). Before syncRemember:
+     what is remembered is put back into every push. */
+  let moved=false;
+  if(typeof normalizePrep==='function')try{moved=normalizePrep()}catch(e){}
   const ph=ST.food&&ST.food.phase;
   if(ph&&ph.kind&&ph.at&&ST.profile&&ST.profile.goal!==ph.kind){
     if(typeof phaseNote==='function')phaseNote('sync: the goal follows the phase that arrived',ph,{note:'goal was '+ST.profile.goal});
@@ -686,6 +690,7 @@ function syncApply(state){
      win every later merge by sheer coincidence of having synced. */
   syncBaseReset();
   save();
+  return moved;      // written here, so the account does not have it yet
 }
 /* Never synced on this device: what the account holds wins every setting, and
    this device's records are added to it — a fresh phone's blank profile must
@@ -725,7 +730,7 @@ function syncEmpty(s){
     !!f.phase||!!(f.phases||[]).length||!!(f.checkins||[]).length||
     !!((f.goals||{}).kcal>0)||!!f.plan||
     !!(w.on||w.goal>0||Object.keys(w.log||{}).length||(w.ent||[]).length)||
-    !!Object.keys((s.learn||{}).dec||{}).length||
+    !!Object.keys((s.learn||{}).dec||{}).length||!!Object.keys(s.prep||{}).length||
     !!(s.soreLog||[]).length;
   /* A watch archive or any file imported before signing in is on the device too: counted
      as empty, the account's copy was taken whole and the days of sleep, HRV and resting
@@ -846,6 +851,7 @@ async function syncPull(){
   const local=syncSnapshot();
   /* Nothing changed here since the last sync, or nothing here at all: the
      account's copy is simply taken. Otherwise the two are merged and sent. */
+  let moved=false;
   const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||syncEmpty(local);
   if(pure){
     if(!CL().rev&&ST.settings&&ST.settings.lang)       // a fresh device keeps the language just chosen on it
@@ -855,10 +861,10 @@ async function syncPull(){
        merge, so a device that was behind can have written its stale copy
        over a newer decision. Those are kept here, and what was deleted
        stays deleted, exactly as on the merging path. */
-    syncApply(syncSweepGone(syncSettlePicks(syncKeepDecisions(server,local),local,server),local,server));
+    moved=syncApply(syncSweepGone(syncSettlePicks(syncKeepDecisions(server,local),local,server),local,server));
   }else syncApply(syncCombine(server));
   CL().rev=r.rev; CL().syncedAt=r.updated_at;
-  CL().hash=pure?syncHash(JSON.stringify(syncSnapshot())):null;
+  CL().hash=pure&&!moved?syncHash(JSON.stringify(syncSnapshot())):null;
   save();
   if(syncShown()!==seen&&typeof renderBg==='function')renderBg();
   return syncPush();

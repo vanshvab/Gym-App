@@ -32,7 +32,7 @@ const put=(p,w)=>at(new Date(p.date+'T00:30:00').getTime()-864e5*30,()=>A.calPut
 
 t('an entry carries every field, is stamped, and lives in the saved state',()=>{
   fresh();const x=A.calPut({date:day(3),sport:'bike',kind:'tempo',dur:45,zone:3,name:'Tempo'});
-  is(Object.keys(x).sort(),['at','by','date','dist','dur','fact','id','kind','meso','name','note','off','ser','skip','sport','src','stw','steps','sub','t','zone'].sort());
+  is(Object.keys(x).sort(),['at','by','date','dist','dur','fact','id','kind','meso','name','note','off','prep','ser','skip','sport','src','stw','steps','sub','t','zone'].sort());
   is(Object.values(x).includes(undefined),false);is(JSON.parse(mem['overhuman.v1']).cal[x.id],x);if(!(x.at>0))throw new Error('no stamp')});
 t('a day behind, a day that does not exist and a sport nobody knows are not plans',()=>{
   fresh();is([A.calPut({date:day(-1),sport:'bike'}),A.calPut({date:'2026-02-30',sport:'bike'}),A.calPut({date:day(1),sport:'chess'}),A.calPut({date:day(1),sport:'bike',kind:'x'})],[null,null,null,null]);
