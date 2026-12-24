@@ -67,7 +67,7 @@ function viewForworkAsk(p){
     uiStack(field('name','forwork.name'),field('page','forwork.page'),field('about','forwork.about'),
       '<div class="k-list">'+stSwitch(t('forwork.adult'),f.adult,'fwAdult')+'<input type="checkbox" id="fw_adult" hidden'+(f.adult?' checked':'')+'></div>'),
     '<div class="k-group"><div class="k-sec">'+esc(t('forwork.letter'))+'</div><div class="k-list">'+
-      uiRow({raw:true,cls:'cal-wrap',label:esc(t('forwork.to')),sub:esc(L.to)})+
+      uiRow({raw:true,cls:'cal-wrap',label:esc(t('forwork.to')),sub:'<span translate="no">'+esc(L.to)+'</span>'})+
       uiRow({raw:true,cls:'cal-wrap',label:esc(t('forwork.subj')),sub:esc(L.subject)})+
       '<div class="k-row"><div class="k-main fw-letter" id="fw_letter">'+fwLines(f)+'</div></div></div><p class="st-foot">'+esc(t('forwork.foot'))+'</p></div>',
     '<div id="fw_end">'+fwEnd(f)+'</div>'])});

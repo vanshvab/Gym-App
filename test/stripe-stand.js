@@ -44,12 +44,16 @@ function stripeStand(o) {
     const sub = X.sub({ plan: s.price === 'price_year' ? 'year' : 'month', metadata: s.submeta, customer: s.customer || undefined });
     Object.assign(s, { status: 'complete', payment_status: 'paid', subscription: sub.id, customer: sub.customer, url: null }); return sub; };
 
+  X.together = n => { let go, left = n; const all = new Promise((ok, no) => { go = ok; setTimeout(() => no(new Error('the taps never met')), 10000).unref(); });
+    X.meet = () => { if (!--left) { X.meet = null; go(); } return all; }; };
   X.net = async (url, init) => {
     const u = new URL(url), path = u.pathname.replace(/^\/v1\//, ''), m = init.method, q = new URLSearchParams(m === 'POST' ? init.body : u.search);
     const h = init.headers;
     X.calls.push({ m, path, q, h });
     if (X.down) throw new TypeError('fetch failed');
     if (!/^Bearer (sk|rk)_(live|test)_/.test(h.authorization) || h['stripe-version'] !== '2026-12-16.endive') throw new Error('stripe stand: bad headers');
+    /* X.together(n): the next n new pages are asked for before any of them is answered, as taps at once are */
+    if (X.meet && m === 'POST' && path === 'checkout/sessions') await X.meet();
     const key = h['idempotency-key'];
     let r;
     if (key && X.keys[key]) r = X.keys[key].q === q.toString() ? X.keys[key].r : err(400, 'idempotency_key_in_use', '', 'idempotency_error');

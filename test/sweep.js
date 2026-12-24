@@ -377,7 +377,8 @@ const ND_SCREENS=[
   ['nd-recipes-reset', nd("viewSet('rcp.fav',0);NAV=[];TAB='food'")],
   ['nd-stats-all',     nd(ndMode('stats.scope','all')+"NAV=[];TAB='prog'")],
   ['nd-stats-gym',     nd(ndMode('stats.scope','gym')+"NAV=[];TAB='prog'")],
-  ['nd-stats-bike',    nd(ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],
+  /* without the thirty rides nd-form lays down for itself: whether it was drawn before this one depends on where the parts of the lint are cut */
+  ['nd-stats-bike',    nd("ST.activities=(ST.activities||[]).filter(a=>!/^fmx/.test(a.id));"+ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],
   ['nd-stats-swim',    nd(ndMode('stats.scope','swim')+"NAV=[];TAB='prog'")],
   ['nd-stats-other',   nd(ndMode('stats.scope','other')+"NAV=[];TAB='prog'")],
   ['nd-more',          nd("NAV=[];TAB='me'")],
@@ -446,7 +447,7 @@ const ND_SCREENS=[
   ['forwork-club',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'club'}}]")],
   ['forwork-blog',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'blog'}}]")],
   ['forwork-ask',      nd("FWNOW=null;TAB='me';NAV=[{screen:'forworkAsk',params:{k:'coach'}}]")],
-  ['forwork-letter',   nd("FWNOW={who:(CL().user||{}).handle||'',k:'gym',name:'Strength Gym',page:'example.com',about:'Open since 2019',adult:true};TAB='me';NAV=[{screen:'forworkAsk',params:{k:'gym'}}]")],
+  ['forwork-letter',   nd("FWNOW={who:(CL().user||{}).handle||'',k:'gym',name:'24/7',page:'10.20.30.40/2027',about:'5 × 5, 10 × 10, 2019 – 2027',adult:true};TAB='me';NAV=[{screen:'forworkAsk',params:{k:'gym'}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)

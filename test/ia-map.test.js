@@ -78,7 +78,7 @@ const SCREEN_OF={
   'sheet:friend menu':'friend','sheet:followed menu':'friend',
   /* For trainers and partners (Ivan, 24 Dec; ui/screen-forwork.js) */
   'forwork-coach':'forworkKind','forwork-food':'forworkKind','forwork-gym':'forworkKind','forwork-shop':'forworkKind','forwork-club':'forworkKind','forwork-blog':'forworkKind',
-  'forwork-ask':'forworkAsk','forwork-letter':'forworkAsk',forworkLetter:'forworkAsk',
+  'forwork-ask':'forworkAsk','forwork-letter':'forworkAsk',
   /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
   compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
