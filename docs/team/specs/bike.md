@@ -190,7 +190,7 @@ One PR per line. New files get an `owners.md` row first; strings go through 🌐
 | 10 (built, 23 Dec) | Power curve | sport: `ui/screen-records.js` | e-bike left out; period borders |
 | 11 | Race and projection: `loadForecast`, taper offer | endurance: `train-load.js`, `events.js`; sport: `ui/screen-events.js` | empty plan gives plain decay; projection equals `loadState` once the days pass |
 | 12 | Garmin Training API for bike; .ZWO, .FIT, .ERG (2.7) | import: `garmin-workout.js`, `workout-file.js`; tech: `worker/garmin.js` | file of every template reads back; second send does not duplicate |
-| 13 | Gear | sport: `ui/screen-gear.js`; endurance: `gear.js` | distance is a selector over activities, never a stored sum |
+| 13 (domain built, 24 Dec; screens wait for Ivan's yes) | Gear | sport: `ui/screen-gear.js`; endurance: `gear.js` | distance is a selector over activities, never a stored sum |
 
 PRs 1–3 need no new data and give the profile its first real value. PR 8 needs real ride files with power, laps and
 pauses as fixtures. PRs 1, 3 and 6 also need an independent look by 🔍 before Ivan sees them.
