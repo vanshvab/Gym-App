@@ -196,6 +196,69 @@ t('the decision is a value with its time, under learn.dec, which the sync carrie
   ok(A.SYNC_DECISIONS.some(p=>p.join('.')==='learn.dec.*'),'learn.dec.* is not in SYNC_DECISIONS');
 });
 
+/* ---------- 2 signals or more: the lighter reps as well (Ivan, 24 Dec) ----------
+   4 Jan 2024 is 2 points: a set off the row and the press, the bench held at the chest MEV. The three are compounds
+   with a target of 8 at RIR 2 on a 6–10 range, so each goes to 7 at RIR 3 with the same 60 kg; curl and pushdown stay. */
+function take2(lo,now){
+  A.budgetDecide('take',2,'2024-01-04');
+  const d=start(A.ST.mesos[0],0,1,now);d.entries.forEach(en=>{en.tgt.lo=lo;en.tgt.hi=10});
+  const realNow=Date.now;ctx.Date.now=()=>now;
+  try{A.dayBrainApply(d,A.ST.mesos[0])}finally{ctx.Date.now=realNow}
+  return d;
+}
+t('2 points: the main lifts also go 1 rep down and 1 more in reserve at the same weight; the small ones stay',()=>{
+  fresh(false);plan();const d=take2(6,at('2024-01-04'));
+  eq(d.entries.map(en=>[en.tgt.w,en.tgt.reps,en.tgt.rir]),[[60,7,3],[60,7,3],[60,7,3],[60,8,2],[60,8,2]]);
+  eq(d.entries.map(en=>en.sets.length),[4,3,2,3,3]);
+});
+t('a main lift already at the lowest reps of the program keeps them: 8 on an 8–10 range stays 8',()=>{
+  fresh(false);plan();const d=take2(8,at('2024-01-04'));
+  eq(d.entries.map(en=>[en.tgt.reps,en.tgt.rir]),[[8,2],[8,2],[8,2],[8,2],[8,2]]);
+  eq(d.entries.map(en=>en.sets.length),[4,3,2,3,3],'the sets still come off');
+});
+t('one tap gives the reps back with the sets, and nothing is marked on a workout that was undone',()=>{
+  fresh(false);plan();const d=take2(6,at('2024-01-04'));
+  ok(A.budgetUndo(d));
+  eq(d.entries.map(en=>[en.tgt.reps,en.tgt.rir,en.sets.length]),[[8,2,4],[8,2,4],[8,2,3],[8,2,3],[8,2,3]]);
+  A.markLite(d);ok(!d.entries.some(en=>en.lite),'marked after an undo');
+});
+
+/* The same lift on the same plan day a week apart: 60 kg × 8, then the lighter 60 × 7 with no RIR written.
+   Read bare, Epley gives 76 and then 74: a drop. The app asked for that rep, so nobody may read it as one. */
+function weeks(list){
+  A.ST.sessions=list.map(([date,week,w,reps,rir,lite],i)=>{const e={exId:'s_barbell_row',sets:[1,2,3].map(()=>({w,reps,rir,done:true,warm:false}))};
+    if(lite)e.lite=true;return{id:'s'+i,date,started:at(date),mesoId:A.ST.mesos[0].id,week,dayIdx:0,entries:[e]}}).reverse();
+}
+const next=w=>{const m=A.ST.mesos[0], r=A.suggestLoad('s_barbell_row',m,w,{dayIdx:0,lo:6,hi:10,date:'2025-07-21',step:2.5});return[r.w,r.reps]};
+t('the saved workout carries the mark on the lifts made lighter and on no other',()=>{
+  fresh(false);plan();const d=take2(6,at('2024-01-04'));
+  d.entries.forEach(en=>en.sets.forEach(s=>{s.reps=7;s.done=true}));
+  A.commitSession(d,{now:at('2024-01-04')+36e5});
+  eq(A.ST.sessions[0].entries.map(e=>[e.exId,!!e.lite]),[['s_bench_press',true],['s_barbell_row',true],['s_overhead_press',true],['s_barbell_curl',false],['s_triceps_pushdown',false]]);
+});
+t('the next target after a lighter day is the one the full workout before it earned, never a lower one',()=>{
+  fresh(false);plan();
+  weeks([['2025-07-07',1,60,8,2]]);const was=next(3);
+  weeks([['2025-07-07',1,60,8,2],['2025-07-14',2,60,7,null,true]]);eq(next(3),was,'no RIR written');
+  weeks([['2025-07-07',1,60,8,2],['2025-07-14',2,60,7,1,true]]);eq(next(3),was,'a hard one');
+  weeks([['2025-07-14',2,60,6,0,true]]);ok(next(1)[0]===60,'nothing before it: the weight stays, got '+next(1));
+  weeks([['2025-07-14',2,60,6,0]]);ok(next(1)[0]<60,'premise: the same sets on an ordinary day do lower it, got '+next(1));
+  weeks([['2025-07-07',1,60,8,2],['2025-07-14',2,65,8,3,true]]);ok(next(3)[0]>=65,'a stronger lighter day still raises it, got '+next(3));
+});
+t('the volume verdict: far fewer reps on a lighter day are no drop, on an ordinary day they are',()=>{
+  fresh(false);const m=plan();
+  const v=lite=>{weeks([['2025-07-07',1,60,10,2],['2025-07-14',2,60,6,1,lite]]);return A.perfByMuscle(m,A.ST.sessions[0]).back};
+  eq([v(false).score,v(true).score,v(true).drops],[3,2,0]);
+  /* 60 × 10, then 60 × 9 as advised, no RIR: week 2 of 3→0 asks RIR 2, the advice made it 3: 9 + 3 − 10 = 2 = as planned. */
+  weeks([['2025-07-07',1,60,10,2],['2025-07-14',2,60,9,null,true]]);eq(A.perfByMuscle(m,A.ST.sessions[0]).back.score,1);
+});
+t('the trend and the deload signal leave the lighter days out: two of them in a row are not strength held lower',()=>{
+  fresh(false);plan();
+  const L=lite=>{weeks([['2025-06-20',2,60,10,2],['2025-06-27',2,60,10,2],['2025-07-04',2,60,6,0,lite],['2025-07-11',2,60,6,0,lite]]);
+    const by=A.dlsExposures('2025-07-12'), k=Object.keys(by)[0];return[by[k].list.filter(x=>x.down).length,A.liftRowsAll('s_barbell_row','2025-07-12').length]};
+  eq(L(false),[2,4],'premise');eq(L(true),[0,2]);
+});
+
 /* ---------- B. a real run and the legs ---------- */
 const runEnd=new Date(2025,0,5,17,53).getTime()+75.2*60000;
 t('5 Jan 2025, a real run of Load 119: the legs are held 48 h, to 7 Jan 19:08',()=>{
@@ -246,6 +309,23 @@ t('starting Lower anyway: the two leg compounds, one rep fewer at the same weigh
   eq(d.entries.map(en=>[en.tgt.reps,en.tgt.rir,en.tgt.w,en.sets.length]),[[7,3,60,4],[7,3,60,3],[8,2,60,3]]);
   eq(d.entries[0].tgtPlan,{w:60,reps:8,rir:2});
   ok(A.legsLighter(m,0,5,now)===null,'never on a deload week');
+});
+t('the lighter legs are marked on the saved workout, the calf raise is not; "As planned" marks nothing; a workout saved before the mark stays without it',()=>{
+  const now=new Date(2025,0,6,9,0).getTime();
+  const old={id:'s1',date:'2024-12-30',started:new Date(2024,11,30,18,0).getTime(),mesoId:null,week:0,dayIdx:0,entries:[
+    {exId:'s_back_squat',tgt:{w:100,reps:7,rir:3},tgtPlan:{w:100,reps:8,rir:2},sets:[1,2,3,4].map(()=>({w:100,reps:8,rir:2,done:true,warm:false}))},
+    {exId:'s_romanian_deadlift',sets:[1,2,3].map(()=>({w:90,reps:8,rir:2,done:true,warm:false}))}]};
+  const run=choice=>{
+    fresh(true);const m=legsPlan();A.ST.sessions=[JSON.parse(JSON.stringify(old))];A.legsDecide(choice,'2025-01-06');
+    const d=start(m,0,1,now), realNow=Date.now;ctx.Date.now=()=>now;
+    try{A.dayBrainApply(d,m)}finally{ctx.Date.now=realNow}
+    d.entries.forEach(en=>en.sets.forEach(s=>{s.reps=7;s.done=true}));
+    A.commitSession(d,{now:now+36e5});
+    const by=id=>A.ST.sessions.find(s=>s.id===id).entries.map(e=>[e.exId,!!e.lite]);
+    return[by('d1'),by('s1')]};
+  const none=[['s_back_squat',false],['s_romanian_deadlift',false]];
+  eq(run('rir'),[[['s_back_squat',true],['s_romanian_deadlift',true],['s_standing_calf_raise',false]],none]);
+  eq(run('plan'),[none.concat([['s_standing_calf_raise',false]]),none]);
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

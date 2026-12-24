@@ -145,6 +145,9 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:coach why',go:"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */
+/* a plan of five days that is on, and three days ticked. CREW_OFF, run before every screen, puts back what stood: the
+   screens are drawn again for the next language and phone, and must meet the same plan. */
+const PDAYS5="(function(){if(!window.PDWAS)window.PDWAS=JSON.stringify({m:ST.mesos,d:ST.draft,p:ST.profile});ST.draft=null;ST.mesos.forEach(function(x){x.active=false});var m=ST.mesos.find(function(x){return x.id==='pdlint'})||programMeso('bro5',null,5);m.id='pdlint';m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);dayEdit().train.days=[0,2,4]})();";
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
@@ -309,7 +312,8 @@ const SCREENS=[
    signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
-const CREW_OFF="PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
+const PDAYS_OFF="if(window.PDWAS){(function(w){ST.mesos=w.m;ST.draft=w.d;ST.profile=w.p})(JSON.parse(window.PDWAS));window.PDWAS=null}";
+const CREW_OFF=PDAYS_OFF+"PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -371,6 +375,10 @@ const ADM_SCREENS=[
   /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
+  /* the plan on another number of days (ui/plan-days.js), with its row under the days and the comparison.
+     Last: they change the training days, which every screen before them reads */
+  {id:'dayDaysPlan',go:PDAYS5+"NAV=[{screen:'day'},{screen:'dayDays'}]"},
+  {id:'planDays',  go:PDAYS5+"NAV=[{screen:'day'},{screen:'dayDays'},{screen:'planDays'}]"},
 ];
 /* OVERHUMAN Pro (ui/screen-pro.js): the server's answer stood in, one entry per look of the screen; and the PRO row at
    the places where AI adds to the app's own answer. */
