@@ -22,6 +22,7 @@ strings('signin',{
   keep:      ['Everything you logged on this phone will go into your account.', 'Усе, що записано на цьому телефоні, перейде у твій акаунт.'],
   mail:      ['Your email', 'Твоя пошта'],
   send:      ['Send code', 'Надіслати код'],
+  or:        ['or sign in with', 'або увійти через'],
   google:    ['Sign in with Google', 'Увійти через Google'],
   /* One of Apple's own three titles for this button; the wording is theirs. */
   apple:     ['Sign in with Apple', 'Увійти з Apple'],

@@ -19,7 +19,7 @@ function googleBtn(){
     'хоч кодом, хоч через Google.</p>';
 }
 /* The sign-in screen's own: Google's logo as downloaded with its branding guidelines, never drawn or recoloured by us. */
-const googleMark=()=>'<button type="button" class="k-btn googlebtn" onclick="authGoogle()"><img src="img/google/g-neutral.png" alt="" width="54" height="54"><span>'+esc(t('signin.google'))+'</span></button>';
+const googleMark=()=>'<button type="button" class="k-btn signin-way googlebtn" aria-label="'+esc(t('signin.google'))+'" onclick="authGoogle()"><img src="img/google/g-neutral.png" alt="" width="60" height="60"></button>';
 /* A full page move, not fetch: the provider has to show its own screen, and
    an embedded view is refused by Google anyway. */
 function authGoogle(){ location.href='/api/auth/google/start' }
@@ -33,7 +33,7 @@ function authGoogle(){ location.href='/api/auth/google/start' }
    the server has its secrets (auth/options), the shell can show Apple's sheet, and it brings Apple's own logo file —
    the mark is never drawn by us. The Google Play app stays as it was and asks nothing. */
 let SIGN_OPT=null, SIGNOPTAT=0;                 // what the server answered; when it was last asked
-/* Apple's artwork for buttons with text, as downloaded (developer.apple.com/design/resources, "Sign in with Apple Logo"). */
+/* Apple's logo-only artwork, as downloaded (developer.apple.com/design/resources, "Sign in with Apple Logo"). */
 const APPLE_WEB_LOGO={black:'img/apple/logo-black.svg',white:'img/apple/logo-white.svg'};
 let APPLEWEB=false;                             // set up on the server, and both files load
 const appleLogo=()=>storeApp()==='ios'?shellHas('appleLogo'):APPLE_WEB_LOGO;
@@ -53,11 +53,11 @@ function signOptLoad(){
   }).catch(()=>{});   // not answered: asked again by a later drawing
 }
 /* Apple's rules for a button of one's own (Human Interface Guidelines, Sign in with Apple): black on light and white on
-   dark, their logo file at the button's full height, one of their three titles, the title 43% of the height. */
+   dark, a square with their logo-only file at the button's full height. The words are its name for VoiceOver. */
 function appleBtn(){
   const g=appleLogo();
-  return'<button type="button" class="k-btn applebtn" id="au_apple" onclick="authApple()">'+
-    '<img class="on-l" src="'+esc(g.white)+'" alt=""><img class="on-d" src="'+esc(g.black)+'" alt=""><span>'+esc(t('signin.apple'))+'</span></button>';
+  return'<button type="button" class="k-btn signin-way applebtn" id="au_apple" aria-label="'+esc(t('signin.apple'))+'" onclick="authApple()">'+
+    '<img class="on-l" src="'+esc(g.white)+'" alt=""><img class="on-d" src="'+esc(g.black)+'" alt=""></button>';
 }
 const APPLE_SAY={'apple.mail':'signin.appleMail','apple.down':'signin.appleDown'};
 const appleSay=c=>t(APPLE_SAY[c]||'signin.appleNo');
