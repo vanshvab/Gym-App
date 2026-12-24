@@ -310,3 +310,33 @@ how often a street was passed is the strength of its line. The clouds are a WebG
 - **A route of a chosen length from home.** Needs a routing server (section 2, Valhalla). `routeCan('length')` is its switch.
 - **What a plan may hold back**: `routeCan('offline' | 'guide' | 'length')`, all open now. Everything else is free. It is asked
   when something starts; a saved map and a route already being followed are never cut off.
+
+## 13. Postponed, 24 Dec 2026
+
+Ivan: «Поки без карт». Maps, routes and following by GPS wait, without a date; nothing is deleted. The branch is
+`pr/explored-map-1223`, not in main. `ROUTES_ON` and `EXPLORED_ON` are false: nobody sees any of it.
+
+**Done.** Ivan's 13 corrections of 23 Dec; tunnels, loops, ferries and shares in the route data; one source of positions
+(`data/place-source.js`); the safety text before the first "Start"; GPS from "Start" to "Finish" only, wiped at the end;
+the routes beside the chosen one much paler; "Near me" by the town of the profile, without the phone's position.
+
+**Not done.**
+- The privacy text does not speak of following a route yet; it needs Ivan's yes.
+- Nothing says on the screen that a route has a ferry. No filters by surface, no `.FIT`, no routes of a chosen length.
+- The store app has no source of positions that works with the screen off.
+- "Near me" may read the position once on a tap only if Ivan allows it; the commit "Near me looks round the town of the
+  profile" stands alone, so that it can be taken back.
+
+**Tests.** None is known to be red. Green on the last code: trails, trails-ui, trails-move, location, explored, routes, map-file,
+docs-match-code, globals, strings, gender, cyrillic-literals, sw, owners, ia-map, no-popup-input, no-static-wait. Not run on it,
+because the work was stopped: explored-ui, one-info, block-moved, reads-dont-write, nav-back, boot-every-tab, sync,
+state-persists (it has a new row), ui-inventory, a11y-lint, layout-lint, layout-lint-sheets, preflight and the whole suite.
+
+**Map files are not uploaded**, and there is no bucket. They were built on a working machine that does not last: build them
+again with `scripts/maps`. Before an upload look at the `explore` list in `index.json`: building the routes anew has dropped
+it once, and without it My map is empty.
+
+**To go on**: merge main into the branch, run the tests named above as not run, build the files, take new pictures of both themes.
+
+**Conditions for coming back**: the safety screen (built, section 10), a legal check, the form of the business, and only easy
+routes at first.
