@@ -5427,7 +5427,7 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .st-quiet{display:block;margin:0 auto;min-height:44px;padding:0 var(--sp-4);background:none;border:0;font:inherit;font-size:var(--fs-sm);color:var(--fg-2)}
 .er-lead{margin:0;color:var(--fg-2)}
 .er-stay{display:grid;justify-items:center;text-align:center;gap:var(--sp-2)}
-.er-stay img{height:190px;width:auto}
+.er-stay img{height:150px;width:auto}
 .er-stay h2{margin:var(--sp-2) 0 0;font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.035em}
 .er-stay p{margin:0;color:var(--fg-2)}
 .er-nums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 0}
@@ -5435,11 +5435,9 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .er-nums>div+div{border-left:1px solid var(--line)}
 .er-nums b{font-size:28px;line-height:1.1;letter-spacing:-.03em}
 .er-nums span{font-size:var(--fs-xs,12px);color:var(--fg-2)}
-.er-ways{display:grid;gap:var(--sp-2)}
-.er-type{display:grid;gap:var(--sp-2)}
-.er-type p{margin:0}
-.er-say{color:var(--fg-2)}
-.er-phrase{font-size:var(--fs-lg);font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.er-ways{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.er-ways.one{grid-template-columns:1fr}
+.er-ways .k-btn{width:100%;padding:0 var(--sp-2)}
 .k-row.st-step{gap:var(--sp-3)}
 .k-row.st-step .istep,.k-row.st-step .istep button{height:var(--tap)}
 .k-row.st-me{min-height:80px;gap:var(--sp-4)}

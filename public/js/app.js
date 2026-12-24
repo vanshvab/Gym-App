@@ -89,7 +89,6 @@ function viewFor(cur,ob){
     if(cur.screen==='bfAi')return viewBfAi();
     if(cur.screen==='erase')return viewErase(cur.params);
     if(cur.screen==='eraseStart')return viewEraseStart();
-    if(cur.screen==='eraseStay')return viewEraseStay();
     /* the owner's admin panel (ui/screen-admin.js); the server answers anyone else 404 */
     if(cur.screen==='admin')return viewAdmin();
     if(cur.screen==='adminPeople')return viewAdminPeople();
