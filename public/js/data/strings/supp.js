@@ -33,6 +33,10 @@ strings('supp',{
   'form.injection':['Injection','Інʼєкція'], 'form.drops':['Drops','Краплі'], 'form.other':['Other','Інше'],
   'site.abdL':['Abdomen, left','Живіт ліворуч'], 'site.abdR':['Abdomen, right','Живіт праворуч'], 'site.thighL':['Thigh, left','Стегно ліворуч'],
   'site.thighR':['Thigh, right','Стегно праворуч'], 'site.armL':['Arm, left','Плече ліворуч'], 'site.armR':['Arm, right','Плече праворуч'],
+  /* the reminder on a locked phone */
+  'names':    ['Names in the reminder','Назви в нагадуванні'],
+  'namesSub': ['Anyone near your locked phone can read the names. Off: just “Time to take”.',
+               'Назви прочитає кожен, хто поруч із заблокованим телефоном. Вимкнено — лише «Час прийняти».'],
   /* the "your own" screen */
   'own.new':['Your own supplement','Своя добавка'], 'own.addBtn':['Your own supplement','Своя добавка'], 'own.edit':['Edit','Змінити'],
   'own.name':['Name','Назва'], 'own.namePh':['e.g. Vitamin K2, or the name on the box','Напр. вітамін K2 або назва з упаковки'],

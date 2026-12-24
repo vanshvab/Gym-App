@@ -3,8 +3,8 @@
    (test/worker-harness.js), the page's own files beside it.
 
      - a new account's nickname is random: nothing of the email address is in it;
-     - a supplement reminder's names and times are on the server while it is on;
-       off, the row holds none;
+     - a supplement reminder's times are on the server while it is on, its names
+       only when the person wants them on the lock screen; off, the row holds none;
      - deleting the account on a phone that shares patterns takes them back too.
 
      node test/worker-account-privacy.test.js                                 */
@@ -47,15 +47,30 @@ const MAIL = { RESEND_API_KEY: 're_test', MAIL_FROM: 'OVERHUMAN <no-reply@overhu
     is((await post(false)).status, 200); is(row(), [0, 0, '{}'], 'off');
   });
 
-  await t('the phone sends names and times only while the reminder is on', async () => {
+  await t('the name of a medicine is not on the lock screen until the person turns names on, and goes again when they turn it off', async () => {
+    const W = await H.boot(); const me = W.user('lifter');
+    const P = await import(path.join(H.ROOT, 'worker', 'push.js'));
+    const row = () => JSON.parse(W.DB.db.prepare('SELECT items FROM supp_plans WHERE user_id = ?').get(me.id).items);
+    const said = () => { const m = P._test.suppMsg(row().map(x => ({ x, again: false })), '2026-12-22'); return ['uk', 'en'].map(l => { const o = P._test.localize(m, l); return o.title + ' | ' + o.body }) };
+    const post = names => W.call('POST', 'supps', { on: true, names, tz: 'Europe/Oslo', items: [{ ...item, name: 'Sertraline' }] }, me);
+    const quiet = ['Час прийняти | Відкрий застосунок, щоб побачити, що саме.', 'Time to take | Open the app to see what.'];
+    /* a phone still on the old version sends the name and no answer; 'false' and 1 are not a yes either */
+    for (const v of [undefined, false, 'false', 1, null]) { await post(v); is(said(), quiet, String(v)); ok(!/Sertraline/.test(JSON.stringify(row())), 'the name is kept: ' + v) }
+    await post(true); is(said(), ['Час прийняти | Sertraline', 'Time to take | Sertraline'], 'on');
+    await post(false); is(said(), quiet, 'off again'); ok(!/Sertraline/.test(JSON.stringify(row())), 'still kept');
+    /* a plan saved before the switch existed: the name is in it, nobody asked for it on the screen */
+    is(P._test.localize(P._test.suppMsg([{ x: { ...item, name: 'Sertraline' }, again: true }], 'd'), 'en'),
+      { kind: 'supp', title: 'Not ticked yet', body: 'Open the app to see what.', tag: 'supp-d-08:00', url: '/?open=supps' });
+  });
+  await t('the phone sends the times only while the reminder is on, and the names only when they are wanted', async () => {
     const src = fs.readFileSync(path.join(H.ROOT, 'public/js/ui/screen-supps.js'), 'utf8');
     const fn = (/\nfunction suppSync\(\)\{[\s\S]*?\n\}/.exec(src) || [])[0]; ok(fn, 'suppSync not found');
-    const sent = [], s = { remind: true };
+    const sent = [], s = { remind: true }; let names = false;
     const ctx = { Intl, SUPPSYNC: null, clearTimeout() {}, setTimeout: f => f(), signedIn: () => true, suppState: () => s, suppMine: () => [1],
-      suppSchedule: () => [item], suppPushName: x => x, api: (p, q) => { sent.push([p, q.body.on, q.body.items.length]); return Promise.resolve() } };
+      suppSchedule: () => [item], suppPushName: x => x, suppNamesOn: () => names, api: (p, q) => { sent.push([p, q.body.on, q.body.names, q.body.items.map(x => x.name).join()]); return Promise.resolve() } };
     vm.createContext(ctx); vm.runInContext(fn, ctx);
-    vm.runInContext('suppSync()', ctx); s.remind = false; vm.runInContext('suppSync()', ctx);
-    is(sent, [['supps', true, 1], ['supps', false, 0]]);
+    vm.runInContext('suppSync()', ctx); names = true; vm.runInContext('suppSync()', ctx); s.remind = false; vm.runInContext('suppSync()', ctx);
+    is(sent, [['supps', true, false, ''], ['supps', true, true, 'Magnesium'], ['supps', false, true, '']]);
   });
 
   /* The two page files as they ship, with the screen's helpers stood in and every
