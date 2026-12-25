@@ -55,7 +55,7 @@ const NOW='2026-12-25T10:00:00', A=proAnswers(NOW);
     await t(lang+': three keys and no more; one deleted after a question; what is not given is said',async()=>{
       KEYS=keys(3);await io();await pg.click(ROW);await wait('[onclick^="ownApiDropAsk"]');
       eq(await ev(()=>[document.querySelectorAll('[onclick^="ownApiDropAsk"]').length,!!document.querySelector('[onclick="go(\'ownapiNew\')"]')]),[3,false]);
-      const x=await text();for(const w of ['Garmin','Wahoo','Polar',API+'workouts'])ok(x.includes(w),w+' is not said');ok(/24 (Dec|груд)/.test(x),'the last day: '+x);
+      const x=await text();for(const w of ['Garmin','Wahoo',API+'workouts'])ok(x.includes(w),w+' is not said');ok(!/Polar|Hammerhead/.test(x),'a service that is put off is named');ok(/24 (Dec|груд)/.test(x),'the last day: '+x);
       await pg.click('[onclick^="ownApiDropAsk"]');eq(calls.some(c=>c[1]==='/drop'),false,'deleted with no question');await pg.click('#sheet .btn:last-child, #scrim .btn:last-child');
       await pg.waitForFunction(()=>document.querySelectorAll('[onclick^="ownApiDropAsk"]').length===2,null,{timeout:10000});eq(calls.filter(c=>c[1]==='/drop').pop()[2],{id:'k1'});
       ok(await ev(()=>!!document.querySelector('[onclick="go(\'ownapiNew\')"]')),'no way to make another')});

@@ -6,7 +6,7 @@ strings('ownapi',{
   rowN:     {en:{one:'{n} key',other:'{n} keys'}, uk:{one:'{n} ключ',few:'{n} ключі',many:'{n} ключів',other:'{n} ключа'}},
   what:     ['With a key, your own spreadsheet or program reads what you keep here. It can only read, never change anything.', 'З ключем твоя таблиця чи програма читає твої записи. Лише читає й нічого не змінює.'],
   gives:    ['A key gives workouts, activities, weight, measurements and meals.', 'Ключ віддає тренування, активності, вагу, заміри та їжу.'],
-  notGiven: ['Data from Garmin and other connected services is not given: those are their terms.', 'Дані з Garmin та інших підключених сервісів ключ не віддає: такі їхні умови.'],
+  notGiven: ['Data from Garmin, Wahoo and other connected services is not given: those are their terms.', 'Дані з Garmin, Wahoo та інших підключених сервісів ключ не віддає: такі їхні умови.'],
   signIn:   ['A key needs an account.', 'Для ключа потрібен акаунт.'],
   make:     ['Create a key', 'Створити ключ'],
   max:      ['You have {n} keys, the most there can be. Delete one to make another.', 'У тебе {n} ключі, більше не можна. Видали один, щоб створити новий.'],
