@@ -109,6 +109,7 @@ function renderTabs(){
       icon(ic,cap?24:26,0,false)+'<span class="tlbl" aria-hidden="true">'+esc(tabLabel(l))+'</span></button>').join('');
     tabsMark(bar,t,cap,true);
   }else tabsMark(bar,t,cap,false);
+  if(typeof dksSide==='function')dksSide(bar);      // the pages of Sport under its tab on a computer (ui/desk-sport.js)
   if(!bar.tscWired&&typeof bar.addEventListener==='function'){bar.tscWired=1;tscWire(bar)}
 }
 /* The area of the live tab on <html>: index.html reads data-area to set --acc, the one hue every
