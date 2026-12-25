@@ -50,6 +50,10 @@ function viewFor(cur,ob){
     if(cur.screen==='plans')return viewPlans();
     if(cur.screen==='planFolder')return viewPlanFolder(cur.params);
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
+    if(cur.screen==='planPic')return viewPlanPic(cur.params);
+    if(cur.screen==='planTags')return viewPlanTags(cur.params);
+    if(cur.screen==='planTag')return viewPlanTag(cur.params);
+    if(cur.screen==='planSel')return viewPlanSel();
     if(cur.screen==='shared')return viewShared(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewFoodTab('strategy');

@@ -309,7 +309,7 @@ const SYNC_GONE=[
   ['ex',         s=>s.customEx,          x=>x.id,  (s,v)=>{s.customEx=v}],
   ['sess',       s=>s.sessions,          x=>x.id,  (s,v)=>{s.sessions=v}],
   ['supp',       s=>(s.supps||{}).custom,x=>x.id,  (s,v)=>{if(s.supps)s.supps.custom=v}],
-  ['meso',       s=>s.mesos,             x=>x.id,  (s,v)=>{s.mesos=v}],
+  ['meso',       s=>s.mesos,             x=>x.id,  (s,v)=>{s.mesos=v}, x=>x.back],   // put back by Undo (planRestore)
   /* An activity typed by hand: an id of ours, so a tombstone like the rest.
      One from a watch keeps its own older list (ST.extGone), because the
      import reads that when deciding what to bring in again. */
@@ -1010,10 +1010,11 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   ['settings','cards'],
   /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
   ['food','rfav'],
-  /* The folders of the programmes: four flat maps, every value one answer of
+  /* The folders of the programmes: flat maps, every value one answer of
      its own (domain/plan-folders.js). */
   ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
   ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],
+  ['plans','fpic'],['plans','pgym'],['plans','lname'],['plans','lcolor'],['plans','lord'],['plans','plab'],
   'plans'];                              // and the one plain value beside them: plans.sort
 const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};
 /* The plain values of the tracked sections, flattened to 'water.on' and the

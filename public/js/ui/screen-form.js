@@ -115,20 +115,6 @@ function formToday(sc){
     out.push('<div class="card cal-head"><div class="cal-t"><span class="fm-day">'+esc(t('cal.today'))+'</span>'+(i.st==='today'?'':calChip(i.st))+'</div><h3 class="endname">'+esc(calName(x))+'</h3>'+(x.src==='stw'?calGraph(x,44):'')+
       (i.fact?formTwo(x,i.fact):calLine(x)?'<p class="sm muted">'+esc(calLine(x))+'</p>':'')+(i.fact?uiBtn(t('form.open'),calFactOpen(i.fact),''):uiBtn(t('form.openPlan'),go,''))+'</div>');
   });
-  const n=items.find(i=>i.date>T);
-  if(n)out.push(uiList([uiRow({pic:uiPic('calendar'),raw:true,label:esc(t('form.nextUp',{day:calWd(n.date),name:calName(n.plan)})),sub:esc(calLine(n.plan)),chev:true,onclick:"go('calItem',{id:"+calArg(n.plan.id)+"})"})]));
-  return{html:out.length?'<div class="fm-stack">'+out.join('')+'</div>':'',facts:items.filter(i=>i.date===T&&i.fact).map(i=>i.fact.id)};
-}
-/* The week in seven columns: load done, and what the plan asked for behind it as a dashed outline. */
-function formWeekStrip(sc){
-  const ws=weekStart(today()), items=calItems(ws,addDays(ws,6),sc), days=[0,1,2,3,4,5,6].map(k=>{
-    const d=addDays(ws,k), l=items.filter(i=>i.date===d&&i.st!=='skipped'), sum=(f)=>l.reduce((s,i)=>s+(f(i)||0),0);
-    const seen={}, F=l.reduce((o,i)=>o.concat(i.fact?[i.fact]:i.ask||[]),[]).filter(f=>{const k=f.k+f.id;return seen[k]?false:seen[k]=true}).map(f=>calFactSize(f).load);
-    return{d:d,a:F.reduce((s,v)=>s+(v||0),0),q:F.some(v=>v==null),p:sum(i=>i.plan&&calPlan(i.plan).load)};
-  }), max=Math.max.apply(null,days.map(x=>Math.max(x.a,x.p)));
-  if(!max)return'';
-  const n=calWeekSummary(ws,sc).unread, h=v=>Math.max(3,v/max*78).toFixed(0), read=x=>calWd(x.d)+' '+(x.q&&!x.a?t('form.unk'):x.a||!x.p?formN(x.a):t('form.planned')+' '+formN(x.p));
-  return'<div class="card fm-card fm-strip"><div class="fm-week" role="img" aria-label="'+esc(t('form.strip',{list:days.map(read).join(', ')}))+'">'+days.map(x=>'<div class="'+(x.d===today()?'now':'')+'"><span class="fm-bar">'+(x.p?'<i class="ou" style="height:'+h(x.p)+'px"></i>':'')+(x.a?'<i class="dn" style="height:'+h(x.a)+'px"></i>':'')+(!x.a&&!x.p?'<i class="no"></i>':'')+'</span>'+
-    '<b>'+(x.q&&!x.a?'?':x.a||x.p?formN(x.a||x.p):'–')+'</b><small>'+esc(calWd(x.d))+'</small></div>').join('')+'</div>'+
-    '<div class="fm-lg"><span><i class="dn"></i>'+esc(t('form.done'))+'</span>'+(days.some(x=>x.p)?'<span><i class="ou"></i>'+esc(t('form.planned'))+'</span>':'')+'<span>'+esc(t('cal.loadT').toLowerCase())+'</span></div>'+(n?'<p class="tiny muted">'+esc(t('cal.unread',{n:n}))+'</p>':'')+'</div>';
+  const now=out.join(''), n=items.find(i=>i.date>T), next=n?uiList([uiRow({pic:uiPic('calendar'),raw:true,label:esc(t('form.nextUp',{day:calWd(n.date),name:calName(n.plan)})),sub:esc(calLine(n.plan)),chev:true,onclick:"go('calItem',{id:"+calArg(n.plan.id)+"})"})]):'';
+  return{now:now,next:next,facts:items.filter(i=>i.date===T&&i.fact).map(i=>i.fact.id)};
 }

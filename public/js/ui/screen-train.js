@@ -260,7 +260,7 @@ function deloadUndoTap(id){
 function startRepeat(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
   planSwitch({off:null,go:function(){
-    const next=repeatMeso(m);activateMeso(next);planMove(next,planFolderOf(m));
+    const next=repeatMeso(m);activateMeso(next);planMove(next,planFolderOf(m));planTagsCopy(m,next);
     VW=null;NAV=[];toast('Новий блок розпочато');render();
   }});
 }
