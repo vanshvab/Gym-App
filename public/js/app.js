@@ -71,6 +71,10 @@ function viewFor(cur,ob){
     if(cur.screen==='stats')return viewStats(cur.params);
     if(cur.screen==='periods')return viewPeriods();                    // two periods side by side (ui/screen-periods.js)
     if(cur.screen==='periodPick')return viewPeriodPick(cur.params);
+    if(cur.screen==='splan')return viewSplan(cur.params);              // the plan to a start (ui/screen-start.js)
+    if(cur.screen==='splanSet')return viewSplanSet(cur.params);
+    if(cur.screen==='splanDays')return viewSplanDays(cur.params);
+    if(cur.screen==='splanWeeks')return viewSplanWeeks(cur.params);
     /* the monthly recap (ui/screen-recap.js) */
     if(cur.screen==='recap')return viewRecap(cur.params);
     if(cur.screen==='recapList')return viewRecapList();
@@ -360,6 +364,7 @@ function render(){
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
   try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
   try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
+  try{splanAfterRender(now)}catch(e){}   // a new plan keeps what is answered (ui/screen-start.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}

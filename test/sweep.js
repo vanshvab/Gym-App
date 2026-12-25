@@ -138,6 +138,8 @@ const SCREENS=[
    this list for LANG_SCREENS. */
 /* A week of the training calendar (ui/screen-cal.js): every kind of entry on its own day, set and never added to, so a
    second pass draws the same. */
+/* a sheet over the plan to a start, the fixture's own runs back once it is drawn */
+const SPS=require('./start-plan-seed.js'), splSheet=f=>SPS.FILL+';'+SPS.ZERO+SPS.RUN+'(x=>{'+f+'(x);'+SPS.SPS_UNDO+'})';
 const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=Object.assign({id:id,at:1,off:false,date:addDays(T,n),t:null,sport:'bike',sub:'',src:'free',kind:'easy',dur:60,dist:null,zone:null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null},x)},"+
   "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
 /* a runner who has run hard: threshold 4 m/s, five laps of 1 km in 4:00 */
@@ -161,6 +163,9 @@ const SHEETS=[
   ['curve: what the power curve is', 'curveInfo'],
   ['periods: more', 'periodsMore'],
   ['periods: how it is counted', 'periodsHow'],
+  ['plan to a start: menu',  splSheet('splMore'), "'run'"],
+  ['plan to a start: how it is counted', splSheet('splHow'), "'run'"],
+  ['plan to a start: counted again', splSheet('splAgain'), "'run'"],
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
@@ -239,6 +244,7 @@ const LANG_SCREENS=[
   ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],
   ...require('./recap-seed.js').SCREENS.map(s=>[s.id,s.go]),
   ...require('./periods-seed.js').SCREENS.map(s=>[s.id,s.go]),   // two periods side by side (Ivan, 25 Dec)
+  ...require('./start-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the plan to a start (Ivan, 25 Dec)
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],

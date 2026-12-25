@@ -52,6 +52,8 @@ const SCREENS=[
   {set:PK_SEED(10),go:"NAV=[{screen:'peakDate',params:{}}]"},
   {set:PK_HARD,go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_DONE,go:"NAV=[{screen:'peakDone',params:{}}]"},
   {set:PK_SEED(25),go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_SEED(10),go:"TAB='train';NAV=[]"},
+  /* the plan to a start: running, cycling, a new one, too little data */
+  ...require('./start-plan-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
   /* Friend competitions (ui/screen-compete.js), signed in, the board's data already arrived: the plan board with the
      consent card, the whole list, growth, the week's result and Compare. Last: they leave a session behind. */
   "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}},"+
