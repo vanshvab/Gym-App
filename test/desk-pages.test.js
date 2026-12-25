@@ -18,7 +18,8 @@ const t=async(n,f)=>{try{await f();pass++;console.log('  ok  '+n)}catch(e){fail+
 const FOOD="[['breakfast',480,'spinach-omelette'],['lunch',780,'chicken-rice-broccoli'],['snack',960,'yogurt-berries']].forEach(function(x,n){const r=RECIPES.find(q=>q.id===x[2]),m=recipeMacros(r),g=r.items.reduce((s,i)=>s+i[1],0),k=100/g;ST.food.log.push({id:'pc'+n,date:today(),t:x[1],name:rcpName(r.id),g:g,per:{kcal:m.kcal*k,p:m.p*k,c:m.c*k,f:m.f*k},nut:{}})});";
 /* page: how it is opened, and the place its first card must stand in */
 const PAGES={food:{go:"NAV=[];TAB='food';viewSet('food.scope','log')",has:'.dkm .dvhead'},
-  health:{go:"NAV=[];TAB='health'",has:'.s7>#hweight'}};
+  health:{go:"NAV=[];TAB='health'",has:'.s7>#hweight'},
+  bike:{go:"NAV=[];TAB='train';viewSet('sport.scope','bike')",has:'.dkg .calb'}};
 const only=process.argv[2];
 
 const open=async(o)=>{const P=await boot({lang:o.lang||'uk',seed:'lifter',clock:'2026-12-21T17:30:00',page:{viewport:{width:o.w,height:900},colorScheme:o.th||'dark',reducedMotion:'reduce'}});
@@ -57,6 +58,19 @@ for(const [n,p] of Object.entries(PAGES).filter(x=>!only||x[0]===only)){
     await P.close();
   });
 }
+
+/* Ivan's coordinator, 24 Dec: «на ПК головна кнопка на всю ширину завелика, зроби її звичайною, а календар дай на всю ширину». */
+for(const sc of ['bike','run','swim'])if(!only||only==='bike')jobs.push(async()=>{
+  const P=await open({w:1440}), pg=P.page;
+  for(const full of [0,1]){
+    await go(P,"NAV=[];TAB='train';viewSet('sport.scope','"+sc+"');ST.cal={};"+(full?"calPut({date:today()},stwFromTpl('endurance','"+sc+"'))":''));
+    await t(sc+(full?' with a plan today':' with nothing today')+': the main button is as wide as a button, the calendar as the page',async()=>{
+      const r=await pg.evaluate(()=>{const w=e=>Math.round(e.getBoundingClientRect().width), b=document.querySelector('#sportplan .k-btn');return{b:w(b),h:Math.round(b.getBoundingClientRect().height),cal:w(document.querySelector('.calb')),page:w(document.querySelector('.k-segbar')),
+        first:b.getBoundingClientRect().bottom<innerHeight,today:!!document.querySelector('.dkx .cal-head')}});
+      ok(r.b>=160&&r.b<=320&&r.h>=44&&r.cal===r.page&&r.cal>1000&&r.first&&r.today===!!full,JSON.stringify(r))});
+  }
+  await P.close();
+});
 
 if(!only||only==='food')jobs.push(async()=>{
   const P=await open({w:1440}), pg=P.page, K=pg.keyboard;await go(P,PAGES.food.go);

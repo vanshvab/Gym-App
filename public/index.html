@@ -5765,6 +5765,15 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-ci{display:flex;align-items:center;gap:2px;height:18px}.cal-ci i{font-style:normal;font-size:12px;font-weight:600;color:var(--fg-2)}
 .cal-c .pale{opacity:.45}.cal-c .miss{color:var(--bad)}.cal-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.cal-c.free{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .cal-c.sel{background:var(--fg);box-shadow:none}.cal-c.sel b,.cal-c.sel i,.cal-c.sel .cal-ic{color:var(--bg);opacity:1}.cal-c:disabled{opacity:.35}
+.calb-h{display:flex;align-items:center;gap:var(--sp-2)}.calb-h .sectitle{flex:1;min-width:0;margin:0}.calb-h .k-btn{flex:none;width:auto;padding-inline:var(--sp-2);margin-right:calc(-1*var(--sp-2));color:var(--fg-2)}
+.calb .fm-week{gap:0}.calb-c{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:56px;padding:6px 0 7px;border:2px solid transparent;border-radius:14px;background:var(--tile) padding-box;color:var(--fg);font:inherit}
+.calb-c>b{font-size:16px;line-height:20px}.calb-c.none>b{color:var(--fg-2);font-weight:600}.calb-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.calb-c.now>b{color:var(--fg)}
+.calb-c .fm-bar{width:100%;height:44px;margin:6px 0 4px}.calb-c .fm-bar .cal-ic{position:absolute;inset:auto 0 0;justify-content:center}.calb-c>.cal-ic{margin-top:4px}
+.calb-n{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.calb-n i{font-style:normal;font-weight:500;font-size:11px;color:var(--fg-2);margin-left:2px}.calb-n.miss{color:var(--bad)}.calb-c.none .calb-n{color:var(--fg-2);font-weight:500}
+.calb-o{display:flex;gap:2px;height:13px;margin-top:4px;opacity:.75}.calb-u{margin:0}
+@media(max-width:345px){.calb .fm-week{margin-inline:-14px}}
+/* a phone as low as the SE: today's card gives up its graph (one tap away), so building a workout is still in sight under it */
+@media(max-height:600px){.fm-stack>.cal-head>.cal-g{display:none}}
 .cal-of h3{margin:0 0 var(--sp-3);font-size:18px}.cal-pn{padding-block:var(--sp-1)}.cal-pi+.cal-pi{border-top:1px solid var(--line)}
 /* On a computer the main button is as wide as a button, not as the page. */
 @media(min-width:768px){#sportplan>.k-stack>.k-btn{align-self:flex-start;width:auto;min-width:240px}}
@@ -5914,7 +5923,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ndsoon{margin-top:var(--sp-3)}
 .ndsoon p{margin:var(--sp-2) 0 0}
 /* A mode with no workouts yet: the words, then the button, the same room above and below; the profile follows at a section's distance. */
-.ndempty{margin:0}.ndempty>p:first-child{margin-top:0}.ndempty>.endact{margin-top:var(--sp-4)}.k-blk:has(>.ndempty)+.k-blk>.k-group>.sectitle:first-child{margin-top:0}
+.ndempty{margin:0}.ndempty>p:first-child{margin-top:0}.ndempty>.endact{margin-top:var(--sp-4)}.k-blk:has(>.ndempty)~.k-blk>.k-group>.sectitle:first-child{margin-top:0}
 /* The day strip "Today", variant C (Ivan, 20 Dec): small tiles, about two and a third on screen, each
    one button - the icon at the top in its area's hue, the action word, one short line. Hold one to
    drag it (ui/screen-health.js); the lifted tile rises, the others make room. */
@@ -7095,6 +7104,13 @@ button[aria-busy="true"]:disabled{opacity:1}
   .dkfill{display:flex;flex-direction:column}
   .dkfill>:last-child{flex:1;margin-bottom:0!important}
   .dkrestof{margin-top:28px}
+  .dkfirst{margin-top:var(--sp-4)}
+  .dkstk{display:flex;flex-direction:column;gap:var(--sp-6)}
+  .dkstk>.k-blk:first-child>.k-group>.sectitle:first-child,.dkstk>.k-blk:first-child>.sectitle:first-child{margin-top:0}
+  /* Nothing for today: planning ahead is one line, the button and beside it what is ready and what is one's own. */
+  .dkwide>.k-blk>#sportplan>.k-stack{flex-direction:row;align-items:center;gap:var(--sp-4)}
+  .dkwide>.k-blk>#sportplan>.k-stack>.k-btn{align-self:center;flex:none}
+  .dkwide>.k-blk>#sportplan>.k-stack>.k-list{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   /* A strip that a finger swipes stands open: a mouse has no swipe. */
   .dkopen>.hstrip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;overflow:visible}
   .dkopen>.hstrip>*{width:auto;min-width:0;margin:0}

@@ -29,6 +29,9 @@ function calName(x){
 const calFactName=f=>f.k==='sess'?histName(f.rec):f.rec.type==='other'&&f.rec.name?f.rec.name:tr((ACT[f.rec.type]||ACT.other).n);
 const calFactOpen=f=>f.k==='sess'?"histOpen('"+safeId(f.id)+"')":"actDetail('"+safeId(f.id)+"')";
 
+/* What a tap on an entry of the week opens: the planned workout, or what was done with no plan. */
+const calSee=i=>{const x=i.plan;return x?(x.est?"go('calItem',{m:'"+safeId(x.meso.id)+"',w:"+x.meso.w+",d:"+x.meso.d+",date:'"+x.date+"'})":"go('calItem',{id:"+calArg(x.id)+"})"):calFactOpen(i.fact)};
+
 /* A state in a word, never in a colour alone. */
 const CAL_TONE={done:'ok',partial:'warn',more:'warn',missed:'bad'};
 function calChip(st){return'<span class="cal-st'+(CAL_TONE[st]?' '+CAL_TONE[st]:'')+'">'+(st==='done'?icon('check',13):'')+esc(t(CAL_ST[st]))+'</span>'}
@@ -55,7 +58,7 @@ function calLine(x,f){
 /* ---------- the week ---------- */
 function calItemHtml(i,all){
   const x=i.plan, sp=x?x.sport:i.fact.sport, name=x?calName(x):calFactName(i.fact), line=x&&x.est&&!i.fact?[t('cal.gymWk',{n:x.meso.w}),calLine(x)].filter(Boolean).join(' · '):calLine(x,i.fact);
-  const go=x?(x.est?"go('calItem',{m:'"+safeId(x.meso.id)+"',w:"+x.meso.w+",d:"+x.meso.d+",date:'"+x.date+"'})":"go('calItem',{id:"+calArg(x.id)+"})"):calFactOpen(i.fact);
+  const go=calSee(i);
   return'<button type="button" class="cal-it"'+sportAttr(sp)+' onclick="'+go+'"><span class="cal-t">'+(all?'<span class="cal-ic" role="img" aria-label="'+esc(SCOPE_LABEL[sp]())+'">'+icon(smoIc(sp),16)+'</span>':'')+
     '<b>'+esc(name)+'</b>'+calChip(i.st)+'</span>'+(x&&x.src==='stw'?calGraph(x,22):'')+(line?'<small>'+esc(line)+'</small>':'')+'</button>';
 }
@@ -99,16 +102,15 @@ function calWeekView(ws,sc){
       '<div class="cal-week">'+[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k);return calDayHtml(d,by[d]||[],sc==='all')}).join('')+'</div>'};
 }
 /* The week on screen is a place, not a choice: it lives with the screen (NAV) and today's week is back next time. */
-const calNav=()=>{const n=NAV[NAV.length-1];if(!n.params)n.params={};return n.params};
+const calNav=()=>{const n=NAV[NAV.length-1];if(!n)return calBlockNav();if(!n.params)n.params={};return n.params};
 function calWeek(ws){Object.assign(calNav(),{ws:ws,at:'',op:''});render()}
 function calEstInfo(){sheet('<h3>'+esc(t('cal.estInfoT'))+'</h3><p class="anp">'+esc(t('cal.estInfo'))+'</p>')}
 /* The way in, from Gym, Bike, Run, Swim and Other (a mode a person added has no calendar of its own): the next thing planned, or what the calendar is. */
-/* plain: the screen says what is next in a row of its own (formToday). */
-function calRow(sc,plain){
-  const n=plain?null:calItems(today(),addDays(today(),13),sc||'all').find(i=>i.plan&&['planned','today','forecast'].indexOf(i.st)>=0);
+function calRow(sc){
+  const n=calItems(today(),addDays(today(),13),sc||'all').find(i=>i.plan&&['planned','today','forecast'].indexOf(i.st)>=0);
   return uiRow({pic:uiPic('calendar'),raw:true,label:esc(t('cal.title')),sub:esc(n?t('cal.rowSubN',{name:calName(n.plan),date:n.date===today()?t('cal.today').toLowerCase():calDate(n.date,1)}):t('cal.rowSub')),chev:true,onclick:"calOpen('"+(sc||'all')+"')"});
 }
-function calOpen(sc){if(CAL_SCOPES().indexOf(sc)>=0)viewSet('cal.scope',sc);go('cal')}
+function calOpen(sc,p){if(CAL_SCOPES().indexOf(sc)>=0)viewSet('cal.scope',sc);go('cal',p)}
 
 /* ---------- one planned workout ---------- */
 function calAbs(s,sp,date){
@@ -254,6 +256,7 @@ function calAdded(list,kept){
   const at=scopeOf('cal.scope',CAL_SCOPES(),'all');if(at!=='all'&&at!==list[0].sport)viewSet('cal.scope','all');
   /* the calendar opens on that day, also for the one who came from Sport: the workout is seen where it stands, and Back leads to Sport */
   const to={ws:weekStart(list[0].date),at:list[0].date,op:''};
+  calBlockNav().ws=to.ws;
   back();const top=NAV[NAV.length-1];if(top&&top.screen==='cal'){top.params=Object.assign({},top.params,to);render()}else go('cal',to);
   calShow(list[0].date);
   toast(list.length>1?t('cal.addedN',{n:list.length}):t('cal.added',{date:calDate(list[0].date,1)}),{kind:'ok',sub:kept?t('cal.keptToo'):'',action:{label:t('cal.undo'),fn(){ids.forEach(calOff);render()}}});
