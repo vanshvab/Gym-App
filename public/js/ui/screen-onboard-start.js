@@ -87,7 +87,7 @@ function fsCard(k,on){
     '<span class="fs-days"><span class="fs-pm">'+pm(-1)+'<b class="fs-n">'+P.per+'</b>'+pm(1)+'</span><small>'+esc(fsUnit('start.perWk',P.per))+'</small></span>'+
     '<span class="fs-cap"><b class="fs-t">'+esc(obnT('start.n_'+k))+'</b>'+
       (P.split?'<small class="fs-spl">'+esc(obnT('start.sp'+P.split))+'</small>':'<small>'+esc(t('start.day1',{d:tr(dayBare(d.name))}))+'</small>')+
-      '<small>'+esc(t('start.mv',{n:d.slots.length})+' · '+t('start.sets',{n:d.sets})+' · '+t('start.mins',{n:d.min}))+'</small>'+
+      '<small>'+esc(t('start.mv',{n:d.slots.length})+' · '+t('start.sets',{n:d.sets})+' · '+t('start.mins',{n:Math.round(d.min)}))+'</small>'+
       fsLow(P)+fsWeek(P)+'</span></div>';
 }
 /* a week that leaves a muscle behind says which one, and offers the smallest step out of it */

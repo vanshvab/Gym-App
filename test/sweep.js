@@ -379,7 +379,8 @@ const ND_SCREENS=[
   ['nd-recipes-reset', nd("viewSet('rcp.fav',0);NAV=[];TAB='food'")],
   ['nd-stats-all',     nd(ndMode('stats.scope','all')+"NAV=[];TAB='prog'")],
   ['nd-stats-gym',     nd(ndMode('stats.scope','gym')+"NAV=[];TAB='prog'")],
-  ['nd-stats-bike',    nd(ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],
+  /* without the thirty rides nd-form lays down for itself: whether it was drawn before this one depends on where the parts of the lint are cut */
+  ['nd-stats-bike',    nd("ST.activities=(ST.activities||[]).filter(a=>!/^fmx/.test(a.id));"+ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],
   ['nd-stats-swim',    nd(ndMode('stats.scope','swim')+"NAV=[];TAB='prog'")],
   ['nd-stats-other',   nd(ndMode('stats.scope','other')+"NAV=[];TAB='prog'")],
   ['nd-more',          nd("NAV=[];TAB='me'")],
@@ -446,6 +447,16 @@ const ND_SCREENS=[
   ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
+  /* For trainers and partners (ui/screen-forwork.js): who you are, each page, the application empty and filled in */
+  ['forwork',          nd("TAB='me';NAV=[{screen:'forwork',params:{}}]")],
+  ['forwork-coach',   nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'coach'}}]")],
+  ['forwork-food',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'food'}}]")],
+  ['forwork-gym',     nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'gym'}}]")],
+  ['forwork-shop',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'shop'}}]")],
+  ['forwork-club',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'club'}}]")],
+  ['forwork-blog',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'blog'}}]")],
+  ['forwork-ask',      nd("FWNOW=null;TAB='me';NAV=[{screen:'forworkAsk',params:{k:'coach'}}]")],
+  ['forwork-letter',   nd("FWNOW={who:(CL().user||{}).handle||'',k:'gym',name:'24/7',page:'localhost/2027',about:'5 × 5, 10 × 10, 2019 – 2027',adult:true};TAB='me';NAV=[{screen:'forworkAsk',params:{k:'gym'}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)
