@@ -357,6 +357,8 @@ const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').
 const grAt=(scr,par)=>nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}},{screen:'"+scr+"',params:"+(par||'{}')+"}]");
 const grId=k=>"{id:gearThings().find(function(x){return x.kind==='"+k+"'}).id}";
 const ND_SCREENS=[
+  /* the sports of a month as a picture (ui/share-sports.js) */
+  ['nd-share-sports',  nd("viewSet('share.sp.r','m');viewSet('share.sp.fig','');SHSP_OFF=0;NAV=[{screen:'shareSports',params:{}}];TAB='prog'")],
   ['nd-health',        nd("NAV=[];TAB='health'")],
   ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
   ['nd-sport-bike',    nd(ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
