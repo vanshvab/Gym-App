@@ -23,7 +23,7 @@ const tap=(p,name)=>p.evaluate(n=>[...document.querySelectorAll('#seg-sbkind .k-
     const p=P.page, whole=o=>o.left>=-0.5&&o.right>=-0.5;
     await p.evaluate(()=>{TAB='train';NAV=[];render();go('calEdit',{sport:'run'})});
     await p.waitForFunction(()=>SB&&SB.steps&&SB.steps.length>2);
-    await p.evaluate(()=>sbStep(safeId(SB.steps[SB.steps.length-1].id)));
+    await p.evaluate(()=>{sbStep(safeId(SB.steps[SB.steps.length-1].id));sbMoreOn()});
     await p.waitForSelector('#seg-sbkind');await p.waitForTimeout(600);
     let o=await look(p);
     ok(o.air>=12,width+': every name has air inside its pill',o);

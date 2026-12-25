@@ -24968,155 +24968,155 @@
  "sheet:builder: a step|button|Add a step after it": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Close": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Cool-down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Done": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Easy": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|From higher": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|From lower": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Longer": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Move down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Move up": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Remove the step": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Shorter": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|To higher": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|To lower": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Warm-up": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|button|Work": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|radio|# · Above threshold": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|radio|# · Easy": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|radio|# · Endurance": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|radio|# · Tempo": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|radio|# · Threshold": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a step|radio|No target, by feel": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: a template|button|Close": {
@@ -25591,463 +25591,463 @@
  "nd-cal-step-typed|button|Add a step after it": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|button|Back": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|button|Longer": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|button|Move down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|button|Remove the step": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|button|Shorter": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Cool-down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Distance": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Heart rate": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Pace": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Recovery": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Time": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Warm-up": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Work": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Zone": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|textbox|From, /km": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|textbox|Time, min": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|textbox|To, /km": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|button|Cadence": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|checkbox|Gradual change": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-typed|tab|Until Lap": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|button|Add a step after it": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|button|Back": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|button|Longer": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|button|Move down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|button|Move up": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|button|Remove the cadence": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|button|Remove the step": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|button|Shorter": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|checkbox|Gradual change": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Cool-down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Distance": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Heart rate": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Power": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Recovery": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Time": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Until Lap": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Warm-up": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Work": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|tab|Zone": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|textbox|Cadence, From, rpm": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|textbox|Cadence, To, rpm": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|textbox|Ends at, W": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|textbox|Starts at, W": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-more|textbox|Time, min": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|button|Add a step after it": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|button|Back": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|button|Cadence": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|button|Move down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|button|Remove the step": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|radio|# · Above threshold": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|radio|# · Easy": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|radio|# · Endurance": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|radio|# · Tempo": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|radio|# · Threshold": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|radio|No target, by feel": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Cool-down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Distance": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Heart rate": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Power": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Recovery": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Time": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Until Lap": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Warm-up": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Work": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step-lap|tab|Zone": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-edit-more|button|Add to calendar": {
@@ -26165,176 +26165,176 @@
  "nd-cal-step|button|Add a step after it": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|button|Back": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|button|Longer": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|button|Move down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|button|Move up": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|button|Remove the step": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|button|Shorter": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|radio|# · Above threshold": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|radio|# · Easy": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|radio|# · Endurance": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|radio|# · Tempo": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|radio|# · Threshold": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|radio|No target, by feel": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Cool-down": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Distance": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Heart rate": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Power": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Recovery": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Time": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Warm-up": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Work": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Zone": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|textbox|Time, min": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|button|Cadence": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "nd-cal-step|tab|Until Lap": {
   "tab": "train",
   "mode": null,
-  "screen": "calStep",
-  "block": "calStep",
+  "screen": "calEdit",
+  "block": "calEdit",
   "view": "як є"
  },
  "sheet:builder: more|button|Close": {

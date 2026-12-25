@@ -45,6 +45,10 @@ strings('build',{
   ints:     ['Intervals','Інтервали'],
   /* a step in the list */
   rest:     ['Recovery','Відпочинок'],
+  restBetween:['Recovery between repeats','Відпочинок між повторами'],
+  backOne:  ['One change back','Скасувати останню зміну'],
+  reset:    ['Back to how it was at the start','Повернути, як було спочатку'],
+  isReset:  ['As it was at the start','Усе, як було спочатку'],
   fast:     ['Fast','Швидко'],
   strong:   ['Hard','Сильно'],
   feel:     ['by feel','за відчуттям'],
@@ -107,7 +111,6 @@ strings('build',{
   lap:      ['until Lap','до кнопки'],
   lapSub:   ['Lasts until you press Lap on your watch or bike computer','Триває, доки не натиснеш кнопку кола на годиннику чи велокомп’ютері'],
   /* one step */
-  stepOf:   ['Step {n} of {all}','Крок {n} з {all}'],
   howFast:  ['How fast','Як швидко'],
   mPower:   ['Power','Потужність'],
   mPace:    ['Pace','Темп'],

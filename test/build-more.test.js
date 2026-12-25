@@ -15,11 +15,11 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   const B=`()=>stwIds([stwS('warm',10,'power',50,60),stwS('work',10,'power',60,100),stwS('cool',5,'power',50)])`, RP=`()=>stwIds([stwS('warm',10,'pace',70),stwR(5,[stwS('work',1,'pace',110),stwS('rest',1,'pace',40,77)]),stwS('cool',10,'pace',70)])`;
   const step=async i=>{await wait(650);await p.locator('.sb-st').nth(i).tap();await wait()}, keys=async s=>{for(const k of s)await p.tap('#kpad [data-k="'+k+'"]')}, key=k=>p.tap('#kpad [data-k="'+k+'"]'), val=id=>ev(i=>$('#'+i).value,id);
   const type=async(id,s)=>{await wait(650);await p.locator('#'+id).scrollIntoViewIfNeeded();await p.tap('#'+id);await wait(260);await keys(s)}, leaf=i=>ev(i=>JSON.parse(JSON.stringify(stwFlat(SB.steps)[i],(k,v)=>k==='id'?undefined:v)),i);
-  const row=async(w,sel)=>{await wait(650);await p.locator(sel||'.sb .k-row').filter({hasText:w}).first().tap();await wait()}, back=async()=>{await ev(()=>navBack());await wait()}, undo=async()=>{await ev(()=>[...document.querySelectorAll('#island button')].find(b=>/Undo/.test(b.textContent)).click());await wait()};
+  const row=async(w,sel)=>{await wait(650);if(!sel&&await ev(()=>!!sbCur())){await ev(()=>{if(!SB.more)sbMoreOn()});await wait()}await p.locator(sel||'.sb .k-row').filter({hasText:w}).first().tap();await wait()}, back=async()=>{await ev(()=>{const c=sbCur();if(c)sbStep(safeId(c.id))});await wait()}, undo=async()=>{await ev(()=>[...document.querySelectorAll('#island button')].find(b=>/Undo/.test(b.textContent)).click());await wait()};
   try{
     /* ---------- a gradual change ---------- */
     await t('one tap makes 150–250 W a rise from 150 to 250, a second tap a range again, and nothing else moves',async()=>{
-      await open('bike',B);await step(1);const was=await leaf(1), y=await ev(()=>$('#sb_a').getBoundingClientRect().top);await row('Gradual change');
+      await open('bike',B);await step(1);await ev(()=>{if(!SB.more)sbMoreOn()});await wait();await p.locator('.sb .k-row').filter({hasText:'Gradual change'}).first().scrollIntoViewIfNeeded();const was=await leaf(1), y=await ev(()=>$('#sb_a').getBoundingClientRect().top);await row('Gradual change');
       is((await leaf(1)).tgt,{m:'power',lo:60,hi:100,ramp:'up'});is([await val('sb_a'),await val('sb_b')],['150','250']);must((await text('.sb-d')).includes('→'),await text('.sb-d'));is(await ev(()=>$('#sb_a').getBoundingClientRect().top),y);
       await row('Gradual change');is(await leaf(1),was);
     });
@@ -35,8 +35,8 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('an emptied end of a rise is no number: the last good one comes back',async()=>{await open('bike',B);await step(1);await row('Gradual change');await type('sb_b',['del']);is(await ev(()=>$('#sb_b').getAttribute('aria-invalid')),'true');await key('hide');is(await val('sb_b'),'250');is((await leaf(1)).tgt.ramp,'up')});
     await t('a zone with no upper edge gets an end of its own; picking a zone ends the change',async()=>{
-      await open('bike');await step(1);await wait(650);await ev(()=>sbHard(safeId(sbAt(NAV[NAV.length-1].params.at).id),5));await wait();await row('Gradual change');must(+(await val('sb_b'))>+(await val('sb_a'))&&+(await val('sb_b'))<400,await val('sb_a')+' '+await val('sb_b'));
-      await ev(()=>sbHard(safeId(sbAt(NAV[NAV.length-1].params.at).id),3));is((await leaf(1)).tgt.ramp,undefined);
+      await open('bike');await step(1);await wait(650);await ev(()=>sbHard(safeId(sbCur().id),5));await wait();await row('Gradual change');must(+(await val('sb_b'))>+(await val('sb_a'))&&+(await val('sb_b'))<400,await val('sb_a')+' '+await val('sb_b'));
+      await ev(()=>sbHard(safeId(sbCur().id),3));is((await leaf(1)).tgt.ramp,undefined);
     });
     /* ---------- cadence ---------- */
     await t('a cadence is not there until it is asked for; 90 typed is 90, then up to 95; its row says so; the bin takes it away',async()=>{
@@ -45,7 +45,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await step(1);await wait(650);await ev(()=>document.querySelector('#sb_cad .sb-pm').click());await wait();is([(await leaf(1)).cad,await ev(()=>!!$('#sb_c'))],[null,false]);
     });
     await t('a run counts steps, 210 of them if it must; a slip of 17 is not kept; other sports are not asked',async()=>{
-      await open('run',RP);await step(1);must((await text('.sb .k-row')).includes('steps/min'),await text('.sb .k-row'));await row('Cadence');await wait(300);await keys('210');is((await leaf(1)).cad,{lo:210,hi:210});await key('hide');
+      await open('run',RP);await step(1);await ev(()=>{if(!SB.more)sbMoreOn()});await wait();must((await text('.sb .k-row')).includes('steps/min'),await text('.sb .k-row'));await row('Cadence');await wait(300);await keys('210');is((await leaf(1)).cad,{lo:210,hi:210});await key('hide');
       await type('sb_c','17');is(await ev(()=>$('#sb_c').getAttribute('aria-invalid')),'true');await key('hide');is([await val('sb_c'),(await leaf(1)).cad.hi],['210',210]);await open('other');await step(1);must(!/Cadence/.test(await text('.sb')),'asked in other');
     });
     /* ---------- until Lap ---------- */
