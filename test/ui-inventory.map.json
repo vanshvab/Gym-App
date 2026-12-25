@@ -10928,6 +10928,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-meditate|button|Breathe with the light": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-meditate|button|Delete": {
   "tab": "train",
   "mode": "gym",
@@ -11337,6 +11344,13 @@
  "nd-sport-swim|tab|Swim": {
   "tab": "train",
   "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-yoga|button|Breathe with the light": {
+  "tab": "train",
+  "mode": "gym",
   "screen": "viewTrain",
   "block": "viewTrain",
   "view": "як є"
@@ -23318,6 +23332,97 @@
   "mode": null,
   "screen": "act",
   "block": "act",
+  "view": "як є"
+ },
+ "nd-breath-run|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-breath-run|button|Continue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-breath-run|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-breath-run|button|Turn the sound off": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-breath|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
+  "view": "як є"
+ },
+ "nd-breath|button|Before sleep": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
+  "view": "як є"
+ },
+ "nd-breath|button|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
+  "view": "як є"
+ },
+ "nd-breath|button|Square": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
+  "view": "як є"
+ },
+ "nd-breath|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
+  "view": "як є"
+ },
+ "nd-breath|tab|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
+  "view": "як є"
+ },
+ "nd-breath|tab|Bowl": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
+  "view": "як є"
+ },
+ "nd-breath|tab|Breath": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
+  "view": "як є"
+ },
+ "nd-breath|tab|Off": {
+  "tab": "train",
+  "mode": null,
+  "screen": "breath",
+  "block": "breath",
   "view": "як є"
  },
  "sheet:workout: what weighted power is|button|Close": {
