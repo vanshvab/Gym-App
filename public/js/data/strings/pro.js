@@ -157,7 +157,7 @@ strings('pro',{
   whyMesoSub: ['Without Pro there is one at a time. It runs to its end, then the place is free. Any program works without a mesocycle too.', 'Без Pro він один. Дійде до кінця, і місце звільниться. Будь-яка програма працює й без мезоциклу.'],
   whyStats:   ['The free plan shows the last {n} months', 'У безкоштовному плані видно останні {n} місяці'],
   whyStr:     ['My strength is part of Pro', 'Екран «Моя сила» входить у Pro'],
-  whyStrSub:  ['Your records and every set you logged stay open without it.', 'Рекорди й усі записані підходи відкриті й без нього.'],
+  whyStrSub:  ['Your records and every set you logged stay open without it.', 'Рекорди й усі записані сети відкриті й без нього.'],
   whyYear:    ['A plan for the year is part of Pro', 'План на рік входить у Pro'],
   whyYearSub: ['Your goal, calories and weight chart stay open without it.', 'Ціль, калорії та графік ваги відкриті й без нього.'],
   whyPer:     ['Comparing two periods is part of Pro', 'Порівняння періодів входить у Pro'],
