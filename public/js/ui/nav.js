@@ -35,6 +35,7 @@ const SHEET_RETURN=['avaTap','dataSheet','gyPickSheet',
   'gearPartSheet',   // a part on a bike or skis: its care, edit and replacement are screens, whose Back comes back here
   'caffeineInfo',    // the caffeine list: a drink's pencil opens its entry as a screen, whose Back comes back here
   'calDaySheet',     // a day with several workouts on Sport's open week: each opens as a screen
+  'yearMore',        // the year plan's menu: a new period and the order are screens
   'histOpen'];      // a finished workout: its Edit is a screen, whose Back comes back here   // the food page's When: its New meal is a screen, whose Back comes back here
 
 let NAVCALL=null;       // the builder drawing a sheet right now: "setSheet()"

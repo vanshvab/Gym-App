@@ -226,6 +226,8 @@ nutrition   public/js/domain/meal-windows.js
 nutrition   public/js/domain/supplements.js
 nutrition   public/js/domain/supp-safety.js
 nutrition   public/js/domain/water.js
+nutrition   public/js/domain/year-plan.js
+nutrition   public/js/ui/screen-year.js
 nutrition   public/js/domain/nutrients.js
 nutrition   public/js/domain/day-fill.js
 nutrition   public/js/ui/day-fill.js

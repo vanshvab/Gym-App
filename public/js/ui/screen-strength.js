@@ -13,7 +13,8 @@ const SFC_SAY={flat:['sfc.flatT','sfc.flat','sfc.s_flat'],down:['sfc.downT','sfc
 const sfcTitle=r=>r.state==='few'?(r.why?t('sfc.repsT'):r.need?t('sfc.needN',{n:r.need}):t('sfc.weeksN',{n:r.weeks})):t(SFC_SAY[r.state][0]);
 const sfcShort=r=>r.state==='few'?(r.why?t('sfc.s_reps'):r.need?t('sfc.inN',{n:r.need}):t('sfc.inW',{n:r.weeks})):t(SFC_SAY[r.state][2]);
 
-function strengthOpen(id){if(id)viewSet('sfc.lift',id);go('strength');window.scrollTo(0,0)}
+const sfcShut=()=>!proHas('strength');   // the whole screen is part of Pro (Ivan, 25 Dec); the exercise's own screen and records are not
+function strengthOpen(id){if(sfcShut()){proOpen('strength');return}if(id)viewSet('sfc.lift',id);go('strength');window.scrollTo(0,0)}
 /* The lift on the screen: the one chosen, while it is still in the lists; else the most trained. */
 function sfcPick(L){const v=viewOf('sfc.lift',''), all=L.main.concat(L.more);return all.find(r=>r.id===v)||all[0]||null}
 function sfcSet(id){viewSet('sfc.lift',id);render()}
@@ -103,6 +104,7 @@ function sfcOthers(L,cur){
 
 /* ---------- the screen ---------- */
 function viewStrength(){
+  if(sfcShut())return uiScreen({title:t('sfc.title'),compact:true,body:uiList([uiRow({label:esc(t('pro.whyStr')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('strength')"})])});
   const L=sfLifts(), r=sfcPick(L), more='<button type="button" class="iconbtn plain" aria-label="'+esc(t('sfc.more'))+'" onclick="sfcMore()">'+icon('more',20)+'</button>';
   if(!r)return uiScreen({title:t('sfc.title'),compact:true,right:more,body:'<div class="sf"><div class="card sf-card"><h3>'+esc(t('sfc.noneT'))+'</h3><p class="muted">'+esc(t('sfc.none'))+'</p></div></div>'});
   const tabs=L.main.some(x=>x.id===r.id)?L.main:L.main.concat([r]);
@@ -120,5 +122,5 @@ function sfcInfo(){sheet('<h3>'+esc(t('sfc.infoT'))+'</h3>'+['sfc.info1','sfc.in
 /* The row in Statistics · Gym, over the list of exercises; none for a person with no gym session. */
 function sfcOpenRow(){
   if(!(ST.sessions||[]).length)return'';
-  return'<button type="button" class="card wkopen" onclick="strengthOpen()">'+icon('prog',20)+'<span class="grow"><b>'+esc(t('sfc.title'))+'</b><small>'+esc(t('sfc.openSub'))+'</small></span>'+icon('fwd',16)+'</button>';
+  return'<button type="button" class="card wkopen" onclick="strengthOpen()">'+icon('prog',20)+'<span class="grow"><b>'+esc(t('sfc.title'))+'</b><small>'+esc(t('sfc.openSub'))+'</small></span>'+(sfcShut()?uiPro({in:true}):'')+icon('fwd',16)+'</button>';
 }

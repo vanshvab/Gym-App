@@ -164,6 +164,8 @@ const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(fu
 const SHEETS=[
   ['install: steps', 'instShow', "{photos:2,cycle:true,rides:true,gyms:true},true"],
   ['install: a copy first', 'instMsg', "'inst.onlyT','inst.onlyS',uiBtn(t('inst.onlyB'),'closeSheet()','primary')"],
+  ['year plan: more', 'yearMore'],
+  ['year plan: how it is counted', 'yearHow'],
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
   ['zones: what a threshold is', 'thrInfo'],
@@ -249,6 +251,7 @@ const LANG_SCREENS=[
   ['weekly',        "NAV=[{screen:'weekly',params:{}}]"],
   ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],
   ...require('./recap-seed.js').SCREENS.map(s=>[s.id,s.go]),
+  ...require('./year-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the year plan (Ivan, 25 Dec)
   ...require('./periods-seed.js').SCREENS.map(s=>[s.id,s.go]),   // two periods side by side (Ivan, 25 Dec)
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],

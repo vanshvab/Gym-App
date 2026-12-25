@@ -17,6 +17,7 @@ function viewStrategy(){
   h+=weekAnCard();   // the week's analysis first (Ivan, 22 Dec)
   h+=stratShortcuts();
   h+=stratProgram();
+  h+=yearRow();          // the plan for the year (ui/screen-year.js; Ivan, 25 Dec)
   h+=stratTargets();
   h+=stratGoal();
   h+=stratDesign();
@@ -482,7 +483,7 @@ function feelOff(){setAskWellbeing(false);closeSheet();render()}
    works out itself (auto) have the check-in instead, so nothing shows. */
 function suggCard(d){
   if(d!==today())return'';
-  return bridgeCard()+suggCardInner();
+  return yearDueCard()+bridgeCard()+suggCardInner();
 }
 /* The maintenance bridge between two goals, every day it runs. */
 function bridgeCard(){
