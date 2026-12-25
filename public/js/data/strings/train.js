@@ -533,10 +533,11 @@ strings('sore',{
 /* pain is not soreness (domain/avoid.js injuries) */
 strings('pain',{
   title:  ['Where does it hurt?', 'Де болить?'],
-  hint:   ['Joint or sharp pain is not soreness. Movements whose main muscles belong to the marked place lose the sets not done yet, and a swap is offered. If you keep one by hand, its weight does not go up. The rest stay, even if they load this place. The mark comes off in Profile.',
-           'Біль у суглобі чи гострий — не кріпатура. У вправах, де основні мʼязи з позначеного місця, незроблені сети прибираються й пропонується заміна. Якщо лишити таку вправу вручну, вага в ній не росте. Решта лишається, навіть якщо вантажить це місце. Позначка знімається у профілі.'],
+  hint:   ['Joint or sharp pain is not soreness. Movements whose main muscles belong to the marked place lose the sets not done yet, and a swap is offered. If you keep one by hand, its weight does not go up. The rest stay, even if they load this place. Tap a marked place again to take the mark off.',
+           'Біль у суглобі чи гострий — не кріпатура. У вправах, де основні мʼязи з позначеного місця, незроблені сети прибираються й пропонується заміна. Якщо лишити таку вправу вручну, вага в ній не росте. Решта лишається, навіть якщо вантажить це місце. Щоб зняти позначку, торкнись місця ще раз.'],
   doctor: ['If the pain stays, see a doctor or a physiotherapist.', 'Якщо біль тримається — до лікаря чи фізіотерапевта.'],
   saved:  ['Marked: {area}', 'Позначено: {area}'],
+  off:    ['Mark removed: {area}', 'Позначку знято: {area}'],
   hold:   ['Loads a painful place ({area}): weight held', 'Навантажує болюче місце ({area}): вага не росте'],
 });
 
