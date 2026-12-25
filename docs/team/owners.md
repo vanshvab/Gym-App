@@ -124,6 +124,7 @@ health      public/js/ui/sleep-fix.js
 health      public/js/ui/more-friends.js
 health      public/js/ui/screen-bring.js
 health      public/js/ui/screen-partner.js
+health      public/js/ui/screen-forwork.js
 health      public/js/data/partner-terms.js
 health      public/js/data/partner-tips.js
 onboard     public/js/ui/screen-onboard*.js
@@ -301,6 +302,9 @@ body        public/js/ui/share-art.js
 body        public/js/domain/share-things.js
 body        public/img/things/**
 body        public/img/body/**
+body        public/img/chatbg/**
+body        scripts/chat-backgrounds.py
+body        scripts/chat-pattern.js
 body        public/js/ui/body-figure.js
 body        scripts/things-import.js
 body        public/js/ui/camera.js

@@ -249,6 +249,15 @@ function injMark(area){
   else injuriesEdit().push({area:area,how:'tweak',since:today(),off:[]});
   return true;
 }
+/* The mark taken off again where it was put on. Movements it named one by one stay named: the place goes back to them
+   alone, as it was before the whole place was marked. -> the record as it stood, or null when there was no mark. */
+function injUnmark(area){
+  const x=injuries().find(y=>y.area===area&&y.how!=='move'); if(!x)return null;
+  const was=JSON.parse(JSON.stringify(x));
+  backNote(x);
+  if((x.off||[]).length&&!x.dx)x.how='move';else injuriesEdit().splice(injuries().indexOf(x),1);
+  return was;
+}
 /* Loads an injured region without being about it. Not removed — flagged. */
 function exNearInjury(exId){
   const e=exById(exId); if(!e)return null;

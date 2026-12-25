@@ -85,7 +85,15 @@ function LS(){
 let pass=0,fail=0;
 function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
 
+/* A place is opened, left and come back to on one day. At midnight a plan for today becomes yesterday's and its edit
+   screen rightly says that its day has passed: a shorter page, read here as a jump (24 Dec, nd-cal-edit-plan, on GitHub
+   at 00:00 in Oslo). With less than half a minute of the day left, the place waits for the new one. */
+async function sameDay(pg){
+  const left=await pg.evaluate(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n});
+  if(left<30000)await pg.waitForTimeout(left+500);
+}
 async function reset(pg,lang){
+  await sameDay(pg);
   await pg.evaluate(function(lang){
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}

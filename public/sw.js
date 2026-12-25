@@ -188,7 +188,7 @@ const scriptsOf = html => (String(html).match(/<script src="[^"]+"/g) || [])
    a new page with an old file; the last line catches a file that arrives
    stale under the new address anyway (an edge still holding the previous
    deploy). Unstamped (a session's checkout, the tests) nothing is checked. */
-/* The body figures have a store of their own that a new version keeps: a deploy a day would otherwise fetch three
+/* The body figures and the chat's backgrounds have a store of their own that a new version keeps: a deploy a day would otherwise fetch three
    megabytes again, and a gym with no signal would open on empty tiles. A redrawn figure comes under a new name. */
 const PICS = 'overhuman-pics';
 const BUILD = (/^overhuman-v\d+-([0-9a-f]+)$/.exec(CACHE) || [])[1] || '';
@@ -296,9 +296,9 @@ self.addEventListener('fetch', e => {
   /* Equipment icons, the sports' and the gyms' pictures and the body figures never change
      under the same name: cache first, so a list of thirty thumbnails costs
      nothing after the first look. */
-  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/bring/') || url.pathname.startsWith('/img/recipes/') || url.pathname.startsWith('/img/sport/') || url.pathname.startsWith('/img/sport-big/') || url.pathname.startsWith('/img/ava-big/') || url.pathname.startsWith('/img/body/') || url.pathname.startsWith('/img/gyms/') || url.pathname.startsWith('/img/places/') || url.pathname.startsWith('/img/ava/') || url.pathname.startsWith('/img/more/') || url.pathname.startsWith('/img/today/') || url.pathname.startsWith('/img/import/') || url.pathname.startsWith('/img/pro/')) {
+  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/bring/') || url.pathname.startsWith('/img/chatbg/') || url.pathname.startsWith('/img/recipes/') || url.pathname.startsWith('/img/sport/') || url.pathname.startsWith('/img/sport-big/') || url.pathname.startsWith('/img/ava-big/') || url.pathname.startsWith('/img/body/') || url.pathname.startsWith('/img/gyms/') || url.pathname.startsWith('/img/places/') || url.pathname.startsWith('/img/ava/') || url.pathname.startsWith('/img/more/') || url.pathname.startsWith('/img/today/') || url.pathname.startsWith('/img/import/') || url.pathname.startsWith('/img/pro/')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(/^\/img\/(body|bring)\//.test(url.pathname) ? PICS : CACHE).then(store => store.put(req, copy)).catch(() => {}); }
+      if (res.ok) { const copy = res.clone(); caches.open(/^\/img\/(body|bring|chatbg)\//.test(url.pathname) ? PICS : CACHE).then(store => store.put(req, copy)).catch(() => {}); }
       return res;
     })));
     return;
