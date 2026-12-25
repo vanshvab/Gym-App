@@ -94,7 +94,7 @@ function sbType(steps){
 }
 function sbSay(){
   clearTimeout(SBSAY);SBSAY=0; if(!SB)return;
-  const st=$('#sb_stv'), x=sbCur(); if(st&&x)st.innerHTML=sbStepSay(x);
+  const st=$('#sb_stv'), x=sbCur(); if(st&&x)st.innerHTML=sbUnderNo(x);
   if($('#sb_ver')&&NAV[NAV.length-1]===SB.e)sbHold(()=>{const v=$('#sb_ver');v.innerHTML=sbVerdict(sbDate())});
 }
 /* Another day for a new one: a change like the rest, kept in the draft. */
@@ -314,10 +314,16 @@ const SB_CAD0={bike:90,run:170,swim:60};
 /* Where a step stands: "1.0" — the first inside the second. It outlives a reload, which an id made on opening does not. */
 function sbPath(id){let r=null;(function walk(l,p){l.forEach((x,i)=>{if(x.id===id)r=p.concat(i);if(x.k==='rep')walk(x.steps,p.concat(i))})})(SB.steps,[]);return r?r.join('.'):''}
 const sbAt=path=>String(path||'').split('.').reduce((x,i)=>x&&x.steps?x.steps[+i]:null,{steps:SB.steps});
+/* Under the typed numbers: what is wrong with them, else which zone they are. On the strip of zones the chosen one says it. */
+function sbUnderNo(s){
+  const say=sbStepSay(s), z=sbZone(s); if(say||!z||sbMode(s)==='zone')return say;
+  return sbZc(z)+'<span>'+z+' · '+esc(t(SB_ZN[z-1]))+'</span>';
+}
 /* The step that is unfolded; a repeat never is, its count stands on it. */
 function sbCur(){const o=SB&&sbP().open, x=o?sbAt(o):null;return x&&x.k!=='rep'&&x.dur?x:null}
 /* One is open at a time. The row that was tapped stays where it is, whatever closes above it. */
 function sbStep(sid){
+  if(SB.typing){const el=document.getElementById(SB.typing.id);if(el)sbLeave(el);SB.typing=null}   // a number half typed is left first, as by a tap elsewhere
   const id=sbId(sid), c=sbCur(), row=()=>document.querySelector('.sb-st[data-sid="'+sid+'"]'), y=()=>row()?row().getBoundingClientRect().top:null, was=y(); if(!id)return;
   sbP().open=c&&c.id===id?'':sbPath(id);SB.edge=null;SB.zx=null;SB.more=0;render();
   const now=y();if(was!=null&&now!=null&&Math.abs(now-was)>=1)window.scrollBy(0,now-was);
@@ -376,7 +382,7 @@ function sbEdit(s){
       (mode==='zone'?'<div class="sb-zs" id="sb_zs" role="radiogroup" aria-label="'+esc(t(how))+'">'+[1,2,3,4,5,0].map(tile).join('')+'</div>'
         :(sbThr(mode)>0?'<div class="sb-fl" data-padrow>'+box(0)+'<span class="sb-d" aria-hidden="true">'+(up?'→':'–')+'</span>'+box(1)+'</div>':uiList([sbNoThr(mode)]))+
       /* Room for the word about a typed number is kept, so that nothing jumps when it comes; a zone is judged above the steps. */
-      '<p class="sb-ds" id="sb_stv" aria-live="polite">'+sbStepSay(s)+'</p>')+'</div>',
+      '<p class="sb-ds" id="sb_stv" aria-live="polite">'+sbUnderNo(s)+'</p>')+'</div>',
     cad?'<div class="sb-g" id="sb_cad"><span class="sb-cap">'+esc(t('build.cad'))+'</span><div class="sb-fl" data-padrow>'+[0,1].map(k=>sbBox({id:'sb_'+'ce'[k],v:s.cad?String(k?s.cad.hi:s.cad.lo):'',label:t('build.cad')+', '+t(k?'build.to':'build.from')+', '+cu,fn:'sbCadIn('+q+',this)',pad:'set',unit:k?cu:''})).join('<span class="sb-d" aria-hidden="true">–</span>')+
       '<button type="button" class="sb-pm" aria-label="'+esc(t('build.cadOff'))+'" onclick="sbCadOff('+q+')">'+icon('trash',20)+'</button></div></div>':'',
     /* what an ordinary step does not need: one tap away */

@@ -52,6 +52,11 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await open('run',R);await p.locator('.sb-n input').tap();await wait(260);await keys('12');is(await ev(()=>SB.steps[1].n),12);must(/1 h 20 min/.test(await text('.sb-sum')),await text('.sb-sum'));is(await ev(()=>$('#sb_n').placeholder),'Intervals 12 × 3 min');await key('next');
       await p.locator('.sb-n input').tap();await wait(260);await keys('0');await key('hide');is([await ev(()=>SB.steps[1].n),await ev(()=>document.querySelector('.sb-n input').value)],[12,'12'],'no zero repeats');
     });
+    await t('under a typed pace stands its zone, and it follows the number: 4:15 is the threshold, 5:10 endurance',async()=>{
+      /* threshold 4:10 = 250 s: 255 s is 98 %; 310 s is 81 % */
+      await open('run',R);await step(1);await type('sb_a','415');await key('next');await keys('415');await key('hide');await wait(600);must(/4 · Threshold/.test(await text('#sb_stv')),await text('#sb_stv'));
+      await wait(200);await type('sb_b','510');await key('hide');await type('sb_a','510');await key('hide');await wait(600);must(/2 · Endurance/.test(await text('#sb_stv')),await text('#sb_stv'));
+    });
     await t('a length typed with three digits is one change back, by a tap on the arrow',async()=>{
       await open('run',R);await step(1);await type('sb_d','450');await key('hide');is((await leaf(1)).dur.v,290);await wait(700);await ev(()=>scrollTo(0,0));await wait();await p.tap('#sb_undo');await wait();is((await leaf(1)).dur.v,180);is(await ev(()=>!!sbCur()),true,'the step folded');
     });
