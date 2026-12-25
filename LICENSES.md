@@ -281,7 +281,7 @@ text is in them. Each file says what it is in its XMP (`DigitalSourceType` = `tr
 ## Pictures of OVERHUMAN Pro (`public/img/pro`)
 
 Vendored, cut out on nothing, each for the dark theme (`-dark`) and the light one (`-light`): `have` (the mannequin holding the
-violet plate, 760 px wide; since 25 December the plate here and in `mine` is recoloured by us to graphite with a thin violet line), `mine` (the plate in its hands, 800), `pair` (a large plate and a small one, 960), `steps` (climbing,
+violet plate, 760 px wide), `mine` (the plate in its hands, 800), `pair` (a large plate and a small one, 960), `steps` (climbing,
 800), `fail` (the plate off the bar, 960 and 860), `rack` (five plates on a rack and a sixth beside it, 960 and 860), and `plate`
 (192, both themes). AI illustrations generated on 22 Dec 2026 with Recraft on a paid account, whose output belongs to the account
 holder; then cut out and evened to the page. For the plan on More, one picture for both themes: `plan-back`, `plan-rings`,
