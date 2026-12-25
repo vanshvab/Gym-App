@@ -233,7 +233,7 @@ function viewFor(cur,ob){
   return (tabOf(TAB)||tabOf('me')).root();
 }
 let STRIPX=[];            // the sideways place of each level's strips, by id, while another screen lies over it
-let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
+let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, TAPKEEP=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
@@ -340,7 +340,7 @@ function render(){
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   /* The new page goes in where the old one stood (ui/transition.js). */
   try{ntRelease()}catch(e){}
-  viewPut(V(),tr(html),BGNOW&&now===was&&TAB===SCREENTAB);
+  viewPut(V(),tr(html),(BGNOW||TAPKEEP)&&now===was&&TAB===SCREENTAB);
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
   /* A screen pushed on top opens at its own top. It used to keep the page
@@ -438,9 +438,28 @@ function viewPut(v,html,patch){
   barGone();
   v.__prev=tpl.content;
 }
+/* A tap on a switch that stands in the page (scopeSet, ui/kit.js): only the parts its choice changes are drawn again.
+   The pictures above and below stay as they are instead of going blank and loading anew (Ivan, 25 Dec). */
+function renderKeep(){TAPKEEP=true;try{render()}finally{TAPKEEP=false}}
 /* live: the nodes on screen; was: how they were drawn; now: how they are drawn now. */
 function viewMorph(live,was,now){
   const L=Array.from(live.childNodes), W=Array.from(was.childNodes), N=Array.from(now.childNodes);
+  if(TAPKEEP&&L.length===W.length&&W.length!==N.length&&W.length*N.length<2500){
+    /* A part came or went with the choice. Every part drawn the same stays where it is (the longest run of them, in
+       order); between two that stay, the first that differs is gone into and the rest is put in its place. */
+    const w=W.length, n=N.length, T=Array.from({length:w+1},function(){return new Array(n+1).fill(0)}), S=W.map(function(x){return N.map(function(y){return viewSame(x,y)})});
+    for(let i=w-1;i>=0;i--)for(let k=n-1;k>=0;k--)T[i][k]=S[i][k]?T[i+1][k+1]+1:Math.max(T[i+1][k],T[i][k+1]);
+    let i=0,k=0;
+    while(i<w||k<n){
+      if(i<w&&k<n&&S[i][k]){i++;k++;continue}
+      const i0=i,k0=k; while((i<w||k<n)&&!(i<w&&k<n&&S[i][k])){if(k>=n||i<w&&T[i+1][k]>=T[i][k+1])i++;else k++}
+      let a=i0,b=k0; const end=L[i]||null;
+      if(a<i&&b<k&&W[a].nodeType===1&&N[b].nodeType===1&&W[a].tagName===N[b].tagName&&viewSameAttrs(W[a],N[b])){viewMorph(L[a],W[a],N[b]);a++;b++}
+      for(;a<i;a++)live.removeChild(L[a]);
+      for(;b<k;b++)live.insertBefore(N[b],end);
+    }
+    return;
+  }
   if(L.length!==W.length||W.length!==N.length){
     while(live.firstChild)live.removeChild(live.firstChild);
     N.forEach(function(n){live.appendChild(n)});

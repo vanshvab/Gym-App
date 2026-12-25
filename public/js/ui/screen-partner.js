@@ -47,11 +47,18 @@ function ptLead(){
   return '<div class="pt-lead"><b>'+L[0][1]+'–'+ptPct(L[L.length-1][1])+'</b><span>'+esc(t('partner.leadSub'))+'</span><span>'+
     esc(t('partner.leadThen',{n:T.months}))+'</span><span>'+esc(t('partner.howFree'))+'</span></div>';
 }
+/* The first two pictures of every kind, fetched once the page has been drawn: a tap on the switch shows them at once
+   instead of an empty dark card. */
+let PT_WARM='';
+function ptWarm(){
+  if(PT_WARM===LANGUAGE()||typeof Image!=='function')return; PT_WARM=LANGUAGE();
+  setTimeout(function(){PT_KINDS.forEach(function(k){partnerIdeas(k).slice(0,2).forEach(function(id){const i=new Image();i.decoding='async';i.src=ptIdeaPic(id)})})},600);
+}
 /* What it pays, ideas for who you are, what already works, how the share grows, a look at a partner's page, and only
    then the application (Ivan, 25 Dec: «Немає рекомендацій. Немає перегляду. Відразу просить… відправити заявку»). */
 function viewPartner(p){
   if((p||{}).k&&PT_KINDS.indexOf(p.k)>=0&&viewOf('partner.kind')==null)viewSet('partner.kind',p.k);
-  const kind=scopeOf('partner.kind',PT_KINDS,'shop'), fw=FW_KINDS[kind];
+  const kind=scopeOf('partner.kind',PT_KINDS,'shop'), fw=FW_KINDS[kind]; ptWarm();
   return uiScreen({title:t('partner.row'),body:uiBlocks([
     uiStack(ptLead(),
       uiList([uiRow({raw:true,label:esc(t('partner.how')),onclick:'ptHow()',chev:true}),
