@@ -54,6 +54,14 @@ const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload
     ok(!/refresh-of/.test(JSON.stringify(W.q('SELECT * FROM apple_tokens'))), 'the refresh token is readable in the database');
   });
 
+  await t('a name taken off on purpose stays off at the next sign-in; one never given is filled', async () => {
+    const W = await stand(), name = () => W.q('SELECT name FROM users')[0].name, sign = () => W.signIn('s9', { email: 's9@example.no' }, { body: { given: 'Marta' } });
+    const me = (await W.signIn('s9', { email: 's9@example.no' })).data; is(name(), null);
+    await W.call('POST', 'me', { name: '', handle: me.user.handle }, me); is(name(), null, 'the card saved with a name never given');
+    await sign(); is(name(), 'Marta');
+    is((await W.call('POST', 'me', { name: '', handle: me.user.handle }, me)).status, 200); const r = await sign(); is([name(), r.data.named], ['', '']);
+  });
+
   await t('the address of an account that exists opens that account, and only when Apple says it is verified', async () => {
     const W = await stand(), u = W.user('ola');
     for (const v of ['false', false, undefined, 'yes']) { const r = await W.signIn('s2', { email: 'ola@example.no', email_verified: v }); is([r.status, r.data], [409, { error: 'apple.mail' }], String(v)); }

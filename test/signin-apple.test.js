@@ -56,6 +56,18 @@ async function open(o) {
     const P = await open(o); is(await P.ways(), want); is(P.asked.includes('/api/auth/options'), o.shell !== 'android', 'asked the server');
     is(await P.page.evaluate(() => /onclick="authGoogle/.test(googleBtn())), want[2], 'the first run’s own form'); is(P.errors, []); await P.close(); });
 
+  await t('«Виглядає як браузер по кліку на еппл та гугл»: once tapped, the screen says where it is going instead of asking to sign in again, and Back brings the form and the typed email', async () => {
+    const P = await open({ shell: '', env: { ...WEB_SECRETS, ...GOOGLE }, files: true }), p = P.page, went = [];
+    await p.route('**/api/auth/*/start', r => { went.push(new URL(r.request().url()).pathname); return r.fulfill({ status: 204 }); });      // the provider's page is slow: this one stays
+    await p.fill('#au_mail', 'ola@example.no');
+    for (const [way, name] of [['apple', 'Opening Apple…'], ['google', 'Opening Google…']]) {
+      await p.evaluate(w => { document.querySelector(w === 'apple' ? '#au_apple' : '.signin [onclick="authGoogle()"]').click(); }, way);
+      is(await p.evaluate(() => [document.querySelector('.signin .k-wait').innerText.trim(), !!document.querySelector('.signin input'), document.querySelectorAll('.signin .k-btn').length]), [name, false, 0], way);
+      await p.waitForTimeout(300); is(went.pop(), '/api/auth/' + way + '/start');
+      await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+      is(await P.ways(), [true, true, true], 'back from ' + way); await p.waitForFunction(() => document.querySelector('#au_mail').value, null, { timeout: 3000 }).catch(() => {}); is(await p.inputValue('#au_mail'), 'ola@example.no'); }
+    is(P.errors, []); await P.close(); });
+
   for (const [lang, shell] of [['en', 'ios'], ['uk', 'ios'], ['en', ''], ['uk', '']]) {
     const P = await open({ shell, env: shell ? ALL : { ...WEB_SECRETS, ...GOOGLE }, lang, files: true }), p = P.page, at = lang + (shell ? '' : ' website');
     await t(at + ': «зробити їх іконками лише Apple і Google» — two equal tiles with their own logos on an iPhone SE, dark and light, named for VoiceOver, and the page still fits', async () => {
