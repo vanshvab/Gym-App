@@ -8,7 +8,7 @@
    meso.js. What the phone draws and this page says in its own way stands hidden (.dsp-gone), so its ids and handlers
    live on. The phone never gets here. */
 
-let DKS_ON=false;                       // the page is not switched on yet
+let DKS_ON=true;                        // false puts the page of before back
 const DKS_SPORTS=['gym','bike','run','swim'], DKS_MORE=8;
 /* What is looked at now: a place, not a choice; a new day starts afresh. sel: {k: the key of a workout, d: its day}. */
 let DKS={}, DKSDRAG=null, DKSTIP=0;
@@ -191,6 +191,7 @@ const dksFind=(k,d)=>k?calItems(d,d,'all').find(i=>calKey(i)===k)||null:null;
 /* Today's workout still to do, else today's, else the next ahead this week, else the day itself. */
 function dksSel(sc){
   const S=dksS(), T=today();
+  if(S.sc&&S.sc!==sc)S.sel=null; S.sc=sc;      // the sport was changed elsewhere (another device): its own workout, not the old one
   if(S.sel){if(!S.sel.k)return null;const i=dksFind(S.sel.k,S.sel.d);if(i)return i}
   const l=dksOf(calItems(T,addDays(T,6),'all'),sc).filter(i=>i.st!=='skipped'), n=l.filter(i=>i.date===T), i=n.find(x=>!x.fact)||n[0]||l[0]||null;
   S.sel=i?{k:calKey(i),d:i.date}:{k:'',d:T};

@@ -156,14 +156,15 @@ async function closeAll(P){await P.page.evaluate(()=>{if(typeof closeSheet==='fu
     }
 
     if(w>=1280){
-      await t(at+': the Training tab flows in two columns, nothing lost and nothing reordered',async()=>{
+      await t(at+': a dashboard (Analytics) flows in two columns, nothing lost and nothing reordered',async()=>{
+        await go(P,"NAV=[];TAB='prog'");
         /* The screen as drawn, before anything moved it: its HTML in a detached box. */
         const SEL='[id], .card, .sectitle';
         /* the mode switch and a pinned row move into the app bar (segDock, kit.js), out of the screen's flow */
         const flat=await pg.evaluate(sel=>{const d=document.createElement('div');d.innerHTML=tr(viewFor(null,null));
           d.querySelectorAll('.k-segbar,.k-pinrow').forEach(e=>e.remove());
-          return[...d.querySelectorAll(sel)].map(e=>e.id||e.className)},SEL);
-        const s=await pg.evaluate(sel=>({order:[...document.getElementById('view').querySelectorAll(sel)].map(e=>e.id||e.className),
+          return[...d.querySelectorAll(sel)].map(e=>(e.id||e.className).replace(/bm\d+/,'bm'))},SEL);
+        const s=await pg.evaluate(sel=>({order:[...document.getElementById('view').querySelectorAll(sel)].map(e=>(e.id||e.className).replace(/bm\d+/,'bm')),   // a body map numbers itself on every draw
           xs:[...new Set([...document.querySelectorAll('#view .dksec')].map(e=>Math.round(e.getBoundingClientRect().left)))],
           dk2:document.body.classList.contains('dk2')}),SEL);
         ok(s.dk2,'no two-column class');
@@ -171,17 +172,19 @@ async function closeAll(P){await P.page.evaluate(()=>{if(typeof closeSheet==='fu
         ok(JSON.stringify(s.order)===JSON.stringify(flat),'reading order changed:\n'+flat.join(',')+'\n'+s.order.join(','));
       });
       await t(at+': the cutting settles at once (no loop answering its own moves)',async()=>{
+        for(const tab of ['prog','train']){await go(P,"NAV=[];TAB='"+tab+"'");
         const n=await Promise.race([pg.evaluate(()=>new Promise(res=>{let c=0;const o=new MutationObserver(m=>{c+=m.length});
-          o.observe(document.getElementById('view'),{childList:true});render();setTimeout(()=>{o.disconnect();res(c)},400)})),
+          render();setTimeout(()=>o.observe(document.getElementById('view'),{childList:true,subtree:true}),200);setTimeout(()=>{o.disconnect();res(c)},600)})),
           new Promise((_,rej)=>setTimeout(()=>rej(new Error('the page hung')),8000))]);
-        ok(n<40,n+' changes to the screen after one redraw');
+        ok(n===0,tab+': '+n+' changes to the screen 200 ms after one redraw');}
       });
       await t(at+': every tab dashboard is two columns; a pushed screen is one',async()=>{
         /* Health and More are drawn in one column on a wide window, as they have been for everyone since
            14 Dec (main at 64812fe5 draws them so with the new design on): Health is built from the kit's
            blocks and More from its own groups, which the desktop layer does not cut yet — an open item, not a claim */
         /* Food is laid out by its own plan since 24 Dec (test/desk-pages.test.js) */
-        for(const [n,js] of TABS.filter(x=>x[0]!=='health'&&x[0]!=='me'&&x[0]!=='food')){await go(P,js);
+        /* and Sport since 25 Dec (test/desk-sport.test.js) */
+        for(const [n,js] of TABS.filter(x=>x[0]!=='health'&&x[0]!=='me'&&x[0]!=='food'&&x[0]!=='train')){await go(P,js);
           ok(await pg.evaluate(()=>document.body.classList.contains('dk2')&&!!document.querySelector('.dkcols')),n+' is not in two columns')}
         await go(P,"NAV=[{screen:'exList',params:{}}]");
         const s=await pg.evaluate(()=>({dk2:document.body.classList.contains('dk2'),cols:!!document.querySelector('.dkcols')}));
