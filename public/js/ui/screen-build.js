@@ -311,6 +311,7 @@ function viewCalStep(p){
   const s=ok?sbAt(p&&p.at):null; if(!s||s.k==='rep')return uiScreen({title:t('build.titleE'),body:'<div class="card"><p class="sm muted">'+esc(t('cal.gone'))+'</p></div>'});
   sbArrive(e.params||{});SB.at=p.at;
   const q="'"+safeId(s.id)+"'", w=stwWhere(SB.steps,s.id), z=sbZone(s), all=sbLeaves(), mode=sbMode(s), ms=STW_METRICS[SB.sport], zm=s.tgt?s.tgt.m:sbAim(), can=all.length>1, up=s.tgt&&s.tgt.ramp||'', lap=s.dur.t==='lap', cu=SB_CAD[SB.sport]?t(SB_CAD[SB.sport],{v:''}).trim():'', cad=cu&&(s.cad||(SB.cad||{})[s.id]);
+  /* Room for the word about a step is kept, so that nothing jumps when it comes; a step until Lap has no length and no best to be judged by. */
   const seg=(id,l,cur,act,items)=>uiSeg({id:id,label:t(l),cur:cur,act:act,items:items}), pace=SB.sport==='run'||SB.sport==='swim', how=pace?'build.howFast':'build.hard';
   const zr=k=>uiRow({raw:true,cls:'zn-row',pic:sbZc(k),label:k?k+' · '+esc(t(SB_ZN[k-1])):esc(t('build.free')),sub:k?esc(sbSaid(sbTgt(zm,k))):'',attr:'role="radio" aria-checked="'+(z===k&&!up)+'"',end:z===k&&!up?icon('check',18):'',onclick:'sbHard('+q+','+k+')'});
   const ed=mode==='zone'?null:sbEdges(s,mode), unit=mode==='zone'?'':sbUnit(mode,'').trim(), side=k=>t(up?k?'build.rampTo':'build.rampFrom':k?'build.to':'build.from')+', '+unit;
@@ -322,7 +323,7 @@ function viewCalStep(p){
       '<button type="button" class="sb-pm" data-padkeep aria-label="'+esc(t('build.longer'))+'" onclick="sbLong('+q+',1)">'+icon('plus',20)+'</button></div></div>'),
     '<div class="k-group"><div class="k-sec">'+esc(t(how))+'</div>'+seg('sbhow',how,mode,'sbMeasure('+q+',{v})',ms.map(k=>[k,t(SB_HOW[k])]).concat([['zone',t('build.zone')]]))+
       '<div class="sb-aim" data-padrow>'+(mode==='zone'?'<div role="radiogroup" aria-label="'+esc(t(how))+'">'+uiList([1,2,3,4,5,0].map(zr))+'</div>':sbThr(mode)>0?'<div class="sb-fl">'+box(0)+'<span class="sb-d" aria-hidden="true">'+(up?'→':'–')+'</span>'+box(1)+'</div>':uiList([sbNoThr(mode)]))+
-      '<p class="sb-ds" id="sb_stv" aria-live="polite">'+sbStepSay(s)+'</p></div></div>',
+      '<p class="sb-ds'+(lap&&mode==='zone'&&zm!=='hr'&&s.k!=='rest'&&!sbStepSay(s)?' no':'')+'" id="sb_stv" aria-live="polite">'+sbStepSay(s)+'</p></div></div>',
     /* what an ordinary step does not need: one tap away */
     uiList([!lap&&sbThr(zm)>0?sbCk(!!up,'build.ramp','build.rampSub',{},'sbRamp('+q+')'):'',cu&&!cad?uiRow({raw:true,cls:'zn-row',label:esc(t('build.cad')),sub:esc(t('build.cadSub',{v:cu})),end:'<span class="sb-pl">'+icon('plus',20)+'</span>',onclick:'sbCadOn('+q+')'}):''].filter(Boolean)),
     cad?'<div class="k-group" id="sb_cad"><div class="k-sec">'+esc(t('build.cad'))+'</div><div class="sb-fl" data-padrow>'+[0,1].map(k=>sbBox({id:'sb_'+'ce'[k],v:s.cad?String(k?s.cad.hi:s.cad.lo):'',label:t('build.cad')+', '+t(k?'build.to':'build.from')+', '+cu,fn:'sbCadIn('+q+',this)',pad:'set',unit:k?cu:''})).join('<span class="sb-d" aria-hidden="true">–</span>')+
