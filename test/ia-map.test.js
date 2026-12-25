@@ -57,7 +57,7 @@ const SCREEN_OF={
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
   'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
-  'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet',
+  'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet','sheet:plan gym':'planGymSheet','sheet:plans plus':'planPlusSheet','sheet:plans to folder':'planSelMoveSheet','plans-none':'plans',
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
   'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */

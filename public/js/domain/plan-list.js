@@ -97,6 +97,18 @@ function planDelete(m){
   return true;
 }
 
+/* Undo of a delete. The tombstone stays (a delete of it would not travel); the
+   programme carries `back`, later than the tombstone, and the merge lets it
+   stand (data/sync.js, SYNC_GONE). Two programmes are never on at once. */
+function planRestore(m,at){
+  if(!m||ST.mesos.some(x=>x.id===m.id))return false;
+  m.back=Math.max(Date.now(),(+goneAll()['meso:'+m.id]||0)+1);
+  if(m.active&&ST.mesos.some(x=>x.active))m.active=false;
+  ST.mesos.splice(at>=0&&at<=ST.mesos.length?at:ST.mesos.length,0,m);
+  save();
+  return true;
+}
+
 /* The lifter's own order of the plans not on: the whole list gets numbers, so
    the order holds when a new plan arrives above it. */
 function planReorder(from,to){

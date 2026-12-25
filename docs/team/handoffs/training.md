@@ -3,6 +3,10 @@
 Older detail (T44, T43, T56, T-GX 2): the project doc `claude/handoff/training.md`.
 
 ## Done (in main)
+- **My programs, the new screen (Ivan, 24 Dec: «Давай цю папку поставимо», «можна додавати всі», «Все підтверджую»; pictures pm-1, pm-2, pq-1, pq-2)**: branch pr/my-programs-1224, shipped by the coordinator. Gyms are a filter (`plans.gym`), folders a sideways row of tiles with one of 71 pictures (`PLAN_PICS`, `img/plans`), the open one stands under it (`plans.open`). A program's gym is optional: chosen in its menu, else the last workout's. «+» = `planPlusSheet`, the plus tile = new folder. Hold and drag: into a folder, out through "No folder", order (`plan-drag.js`); right to left: delete, asked first.
+  - Labels (`lname`, `plab`…): the word and bar of a row are its first labels' colour; `planTags` / `planTag`. Data in `plan-folders.js`, stamped per key.
+  - Kept: a folder's colour and icon are stored and drawn only in "Move to…"; `fshut` is stored and has no control since a folder opens by a tap.
+  - Open: whether the colour and icon pickers of a folder stay beside the picture (removing them needs Ivan's yes); the placeholder "Cut, Bulk, Home gym…" names a gym as a folder.
 - **My gyms and the day card (Ivan, 22 Dec: «Ти обираєш, що там НЕМА, це легше»; «Це окей, все, одобрюю»; the day card: «Да, перший виглядає окей»; the cable handles: «Рукоятки топ»)** — PR of `domain/gyms.js`, `domain/gym-spot.js`, `core/gym-place.js`, `ui/screen-gyms.js`, then this PR (handles). Spec with every decision: `docs/team/specs/my-gyms.md`.
   - The gym is never asked before a workout: hand, place, habit, last (`gymChoice`). Place and own photo stay on the phone. An edit of a gym is stamped `at` and merged by id.
   - The warm-up advice leaves the day card when the workout has a warm-up block (`wadvInside`), and opens from that block; otherwise the row stays.
