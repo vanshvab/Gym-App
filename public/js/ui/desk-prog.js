@@ -84,10 +84,10 @@ function dpeDay(m,w){
 }
 function dpeRow(m,di,s,si,w,past){
   const op=DPE.op===si, e=exById(s.exId), name=exTitle(s.exId), tk=exTrack(e), hs=trackHasSets(tk), n=plannedSets(m,di,si,w), at=' data-x="'+si+'" data-ex="'+uiAttr(esc(s.exId))+'"';
-  const amt=dpeAmount(s), rest=hs?fmtDur(restFor(s)):'', st=(sign,dir,key,off)=>'<button type="button"'+dpeK(dir+si)+(off?' disabled':'')+' aria-label="'+uiAttr(esc(t('dprog.'+key,{name:name})))+'" onclick="dpeSets(this,'+(dir==='p'?1:-1)+')">'+sign+'</button>';
+  const amt=dpeAmount(s), rest=hs?fmtDur(restFor(s)):'', st=(sign,dir,label,off)=>'<button type="button"'+dpeK(dir+si)+(off?' disabled':'')+' aria-label="'+uiAttr(esc(label))+'" onclick="dpeSets(this,'+(dir==='p'?1:-1)+')">'+sign+'</button>';
   return'<tr class="m'+(op?' op':'')+'"'+at+' draggable="'+!op+'" onclick="dpeOpen(event,this)"><td class="h">'+icon('drag',16)+'</td><td><div class="ex">'+dksPic1(s.exId)+'<span class="nx"><button type="button" class="xn"'+dpeK('x'+si)+' aria-expanded="'+op+'">'+esc(name)+'</button><small>'+
       esc((e&&e.pri||[]).map(dpeLow).concat(s.note?t('dprog.hasNote'):[]).join(', '))+'</small><small class="nr">'+esc([amt,rest].filter(Boolean).join(', '))+'</small></span></div></td>'+
-    '<td class="c">'+(hs?'<span class="st">'+st('−','m','fewer',past||n<=0)+'<b>'+n+'</b>'+st('+','p','more',past||n>=SLOT_MAX)+'</span>':'')+'</td><td class="nb wd">'+esc(amt)+'</td><td class="nb wd d">'+esc(rest)+'</td>'+
+    '<td class="c">'+(hs?'<span class="st">'+st('−','m',t('dprog.fewer',{name:name}),past||n<=0)+'<b>'+n+'</b>'+st('+','p',t('dprog.more',{name:name}),past||n>=SLOT_MAX)+'</span>':'')+'</td><td class="nb wd">'+esc(amt)+'</td><td class="nb wd d">'+esc(rest)+'</td>'+
     '<td class="chv"><span>'+dpeI('more',t('dprog.exActs',{name:name}),'event.stopPropagation();dpeRowMenu(this)','xm'+si,' aria-haspopup="menu"')+'<i aria-hidden="true">'+icon('down',16)+'</i></span></td></tr>'+
     (op?'<tr class="op mx"'+at+'><td colspan="6">'+dpeFields(m,di,s,si,tk)+'</td></tr>':'');
 }
@@ -206,7 +206,7 @@ function dpeDo(fn,o){
   if(o.fk!=null&&document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   if(o.fk!=null)DPE.fk=o.fk;
   if(o.later)dpeLater();else dpeDraw();
-  if(o.msg){toast(o.msg,{kind:'info',action:{label:t('dprog.undo'),fn:dpeUndo}});const i=document.getElementById('island');if(i)i.dpe=1}
+  if(o.msg){toast(o.msg,{kind:'info',sub:o.sub||'',action:{label:t('dprog.undo'),fn:dpeUndo}});const i=document.getElementById('island');if(i)i.dpe=1}
   return r;
 }
 function dpeBack(back){
@@ -225,7 +225,7 @@ function dpeAt(el){
   const di=DPE.d, l=m.days[di]?m.days[di].slots:[], x=r.dataset.ex; let si=+r.dataset.x;
   if(!l[si]||l[si].exId!==x)si=l.findIndex(s=>s.exId===x);
   if(si<0){dpeDraw();return null}
-  return{m:m,di:di,si:si,s:l[si],name:exTitle(l[si].exId)};
+  return{m:m,di:di,si:si,s:l[si],name:tr(exTitle(l[si].exId))};
 }
 function dpeWeek(n){DPE.w=n;dpeDraw()}
 function dpeGo(i){if(i!==DPE.d){DPE.d=i;DPE.op=-1;if(DPE.swap>=0){DPE.swap=-1;DPE.pick=null}viewSet('desk.prog.day',DPE.id+':'+i)}dpeDraw()}
@@ -242,7 +242,7 @@ function dpeSets(el,by){
 }
 function dpeDrop(el){
   const a=dpeAt(el); if(!a)return; const n=a.m.days[a.di].slots.length-1; DPE.op=-1; if(DPE.swap>=0){DPE.swap=-1;DPE.pick=null}
-  dpeDo(m=>planDropSlot(m,a.di,a.si),{msg:t('dprog.removed',{name:a.name}),fk:n?'x'+Math.min(a.si,n-1):'add'});
+  dpeDo(m=>planDropSlot(m,a.di,a.si),{msg:t('dprog.removed'),sub:a.name,fk:n?'x'+Math.min(a.si,n-1):'add'});
 }
 function dpeMove(a,to){
   if(to<0||to>=a.m.days[a.di].slots.length||to===a.si)return; DPE.op=-1;
@@ -251,7 +251,7 @@ function dpeMove(a,to){
 function dpeToDay(a,d){
   if(!a.m.days[d]||d===a.di)return; DPE.op=-1; if(DPE.swap>=0){DPE.swap=-1;DPE.pick=null}
   const n=a.m.days[a.di].slots.length-1;
-  dpeDo(m=>planSlotToDay(m,a.di,a.si,d),{msg:t('dprog.wentTo',{name:a.name,day:dayBare(a.m.days[d].name)}),fk:n?'x'+Math.min(a.si,n-1):'d'+a.di});
+  dpeDo(m=>planSlotToDay(m,a.di,a.si,d),{msg:t('dprog.wentTo',{day:dayBare(a.m.days[d].name)}),sub:a.name,fk:n?'x'+Math.min(a.si,n-1):'d'+a.di});
 }
 function dpeMoveDay(i,to){
   const m=peM(); if(!m||to<0||to>=m.days.length||to===i)return;
@@ -317,10 +317,10 @@ function dpeQuery(el){
 function dpeTake(id){
   const m=peM(); if(!m||!exById(id))return; const di=DPE.d, si=DPE.swap;
   if(si>=0){
-    const was=m.days[di].slots[si]?exTitle(m.days[di].slots[si].exId):''; DPE.swap=-1;DPE.pick=null;DPE.q='';
-    dpeDo(x=>planSwapSlot(x,di,si,id),{msg:t('dprog.swapped',{was:was,now:exTitle(id)}),fk:'x'+si});return;
+    DPE.swap=-1;DPE.pick=null;DPE.q='';
+    dpeDo(x=>planSwapSlot(x,di,si,id),{msg:t('dprog.swapped'),sub:tr(exTitle(id)),fk:'x'+si});return;
   }
-  dpeDo(x=>planAddSlot(x,di,id),{msg:t('dprog.added',{name:exTitle(id)})});
+  dpeDo(x=>planAddSlot(x,di,id),{msg:t('dprog.added'),sub:tr(exTitle(id))});
 }
 function dpeFull(){pickExercise(function(id){dpeTake(id)})}
 
@@ -340,7 +340,7 @@ function dpeDayMenu(el,i,x,y){
   if(i<n-1)out.push([t('dprog.later'),'fwd',()=>dpeMoveDay(i,i+1)]);
   if(n>1)out.push(null,[t('dprog.dayDel'),'trash',function(){
     DPE.op=-1;DPE.pick=null;DPE.swap=-1;if(DPE.d>i||DPE.d===n-1)DPE.d--;
-    dpeDo(m=>planDropDay(m,i),{msg:t('dprog.dayGone',{name:name}),fk:'d'+Math.max(0,DPE.d)})},1]);
+    dpeDo(m=>planDropDay(m,i),{msg:t('dprog.dayGone',{name:name}),sub:t('dprog.dayGoneB'),fk:'d'+Math.max(0,DPE.d)})},1]);
   dpeMenuAt(el,n>1?name:t('dprog.lastDay'),out,x,y);
 }
 function dpeRowMenu(el,x,y){
@@ -354,9 +354,11 @@ function dpeRowMenu(el,x,y){
   dpeMenuAt(el,a.name,out,x,y);
 }
 function dpeKeysSheet(){
-  const mac=/Mac|iP/.test(navigator.platform||''), alt=mac?'⌥':'Alt', cmd=mac?'⌘':'Ctrl', row=(k,s)=>'<dt>'+k.map(x=>'<kbd>'+esc(x)+'</kbd>').join(' ')+'</dt><dd>'+esc(t('dprog.'+s))+'</dd>';
-  sheet('<h3>'+esc(t('dprog.keys'))+'</h3><dl class="dpe-keys">'+row(['↑','↓'],'kPick')+row(['+','−'],'kSets')+row(['Enter'],'kOpen')+row([alt+' ↑',alt+' ↓'],'kMove')+row([alt+' ←',alt+' →'],'kDay')+row(['Delete'],'kDel')+
-    row(['1','…','7'],'kDays')+row(['A'],'kAdd')+row([cmd+' Z'],'kUndo')+row([mac?'⇧ ⌘ Z':'Ctrl Y'],'kRedo')+row(['?'],'kThis')+'</dl>');
+  const mac=/Mac|iP/.test(navigator.platform||''), alt=mac?'\u2325':'Alt', cmd=mac?'\u2318':'Ctrl', row=(k,s)=>'<dt>'+k.map(x=>'<kbd>'+esc(x)+'</kbd>').join(' ')+'</dt><dd>'+esc(s)+'</dd>';
+  /* the four arrow keys, as they are printed on the keys */
+  const up='\u2191', down='\u2193', left='\u2190', right='\u2192';
+  sheet('<h3>'+esc(t('dprog.keys'))+'</h3><dl class="dpe-keys">'+row([up,down],t('dprog.kPick'))+row(['+','−'],t('dprog.kSets'))+row(['Enter'],t('dprog.kOpen'))+row([alt+' '+up,alt+' '+down],t('dprog.kMove'))+row([alt+' '+left,alt+' '+right],t('dprog.kDay'))+
+    row(['Delete'],t('dprog.kDel'))+row(['1','…','7'],t('dprog.kDays'))+row(['A'],t('dprog.kAdd'))+row([cmd+' Z'],t('dprog.kUndo'))+row([mac?'\u21e7 \u2318 Z':'Ctrl Y'],t('dprog.kRedo'))+row(['?'],t('dprog.kThis'))+'</dl>');
 }
 
 /* ---------- keys ---------- */
