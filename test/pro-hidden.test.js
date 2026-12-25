@@ -24,7 +24,7 @@ const vals=k=>[...TOML.matchAll(new RegExp('^'+k+'\\s*=\\s*"([^"]*)"','gm'))].ma
 const SHIPPED=Object.fromEntries(['PRO_LAUNCH','PRO_SPLIT','PRO_LATER','PRO_YEARLY','STRIPE_PRICE_MONTH','STRIPE_PRICE_YEAR','AI_DAY_USD_MAX','AI_NEW_DAYS'].map(k=>[k,k==='PRO_LAUNCH'?'':vals(k)[0]]));
 /* "Hevy Pro" is another company's plan, "Like A Pro" a video's name, "Pro Max" a phone. */
 const BAD={pro:/(?<!Hevy |Like A )\bPro\b(?! Max)/, price:/\d[\d\s.,]*(kr|кр)(?![a-zа-яіїєґ])|\bNOK\b/i, stripe:/stripe/i, subscription:/\bsubscription\b|підписк[аиу]\b.*(оплат|скасу)/i};
-const PRO_EL='#p_plan,#p_tester,.k-pro,.pro,.pro-mark,.pro-tester,.pro-plate,[onclick*="proOpen"],[onclick*="proTap"],[onclick*="proFrom"]';
+const PRO_EL='#p_plan,#p_tester,.k-pro,.pro,.pro-mark,.pro-tester,.pro-plan,[onclick*="proOpen"],[onclick*="proTap"],[onclick*="proFrom"]';
 /* The owner's Admin keeps its list of what Pro holds; the partner programme is off (PARTNER_ON); the last two are the Pro screens, which here open the first tab. */
 const SKIP=/partner|ambassador|admin|adm-/i;
 (async()=>{

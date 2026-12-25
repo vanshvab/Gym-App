@@ -6614,7 +6614,20 @@ html:has(#view .pro) nav.tabbar{display:none}
 @media (prefers-reduced-motion:reduce){
 .glad .pro-tick,.glad .pro-slip{animation:pro-show .3s ease-out both}
 }
-.pro-plate{display:block;flex:none;width:30px;height:30px}
+/* The plan on More: its name large, a figure of its own on the right that stands on the card's edge. */
+.pro-plan{position:relative;display:block;width:100%;height:148px;padding:0;overflow:hidden;text-align:left;color:var(--fg);border-radius:var(--r);background:var(--tile)}
+.pro-plan .say{position:absolute;inset:0 auto 0 20px;width:180px;display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:var(--fs-md);line-height:1.3;color:var(--fg-2)}
+.pro-plan .say>:first-child{font-size:var(--fs-sm)}
+.pro-plan b{font-size:25px;font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--fg);text-wrap:balance}
+/* the plate inside a heading: as tall as its capitals, on the line of the words */
+.pro-plan b .k-pro,.pro-h .k-pro,.pro-now b .k-pro,.pro-tester b .k-pro{font-size:.74em;padding:.1em .42em;border-radius:.36em;line-height:1.2;vertical-align:.09em}
+.pro-plan img{position:absolute;height:auto;background:none}
+.pro-plan .p-back{width:158px;top:12px;right:6px}
+.pro-plan .p-rings{width:112px;top:-14px;right:22px}
+.pro-plan .p-ropes{width:150px;top:12px;right:0}
+.pro-plan .p-pull{width:166px;top:12px;right:-14px}
+.pro-plan .p-fail img{width:180px;top:18px;right:-22px;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
+@media (max-width:360px){.pro-plan .say{width:150px;left:16px}.pro-plan b{font-size:21px}.pro-plan .p-back,.pro-plan .p-ropes,.pro-plan .p-pull{width:134px;top:auto;bottom:-10px}.pro-plan .p-back{right:0}.pro-plan .p-ropes{width:112px}.pro-plan .p-fail img{width:144px;top:36px}}
 /* the tester's card on More: words and the hamster, a line, two cells */
 .pro-tester{display:block;width:100%;padding:0;overflow:hidden;text-align:left;color:var(--fg);border-radius:var(--r);background:var(--tile)}
 .pro-tester .top{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-5)}

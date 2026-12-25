@@ -28,7 +28,6 @@ const proNow=()=>proView(proState(),ageMinorNow(),ageClassNow()==='adult');
 /* ---------- the pictures ---------- */
 /* The violet plate is the sign of Pro: one large picture leads each state, and no two states share one. Each stands on
    nothing and comes twice, for the dark theme and the light; the theme fetches only its own (index.html --pic-dk). */
-const PRO_PLATE='<img class="pro-plate" src="/img/pro/plate.webp" alt="" width="30" height="30" loading="lazy" decoding="async">';
 function proImg(name){
   const one=(cls,th)=>'<img class="'+cls+'" src="/img/pro/'+name+'-'+th+'.webp" alt="" loading="lazy" decoding="async">';
   return one('pic-dk','dark')+one('pic-lt','light');
@@ -41,23 +40,36 @@ function proHero(v){
     v&&v.k==='failing'?'fail':v&&(v.k==='paid'||v.k==='ending')?'mine':'have');
   return'<div class="pro-hero" data-pic="'+k+'" aria-hidden="true">'+proImg(k)+'</div>';
 }
+/* In a name or a heading the word Pro always stands on its violet plate (Ivan, 25 Dec: «Приставка про завжди в
+   фіолетовому шейпі»); inside a sentence and on a button it is a word. */
+function proTag(x){return esc(x).replace(/\bPro\b/g,uiPro({in:true}))}
 /* One sentence, said large up to its first comma and quietly after it: "Free until 5 January, | then so much a month". */
 function proSplit(x,cut){
-  const i=x.indexOf(cut); if(i<0)return esc(x);
-  return'<b>'+esc(x.slice(0,i))+'</b> <small>'+esc(x.slice(i+1).trim())+'</small>';
+  const i=x.indexOf(cut); if(i<0)return proTag(x);
+  return'<b>'+proTag(x.slice(0,i))+'</b> <small>'+esc(x.slice(i+1).trim())+'</small>';
 }
 
-/* ---------- the row on More ---------- */
-function proRowSub(){
-  if(!signedIn())return t('pro.rowSign');
-  const v=proNow(); if(!v)return'';
-  const d=v.until?{date:proDay(v.until)}:null;
-  if(v.k==='off')return t('pro.rowOff');
-  if(v.k==='open')return t('pro.rowOpen');
-  if(v.k==='free')return t('pro.rowFree');
-  if(v.k==='failing')return t('pro.rowFail');
-  if(!d)return t('pro.rowGood');
-  return t(v.k==='paid'?'pro.rowPaid':'pro.rowEnds',d);
+/* ---------- the plan on More ---------- */
+/* What the card says: the plan, large, and one line under it. No answer yet: the name alone, so the card keeps its height. */
+function proPlanSay(){
+  const own=x=>['OVERHUMAN Pro',x||''], v=signedIn()?proNow():null;
+  if(!signedIn())return own(t('pro.rowSign'));
+  if(!v)return own();
+  if(v.k==='off'||v.k==='open')return own(t(v.k==='off'?'pro.rowOff':'pro.rowOpen'));
+  if(v.k==='free')return[t('pro.rowFree'),t('pro.cardSee')];
+  if(v.k==='failing')return[t('pro.rowFail'),t('pro.cardCard')];
+  if(!v.until)return[t('pro.rowGood'),t('pro.cardAll')];
+  /* The year only where the day alone could be read as another one; the day never parts from its month. */
+  const d={date:(new Date(v.until)-Date.now()<330*864e5?fmtDate(new Date(v.until),{day:'numeric',month:'long'}):proDay(v.until)).replace(' ','\u00a0')};
+  return v.k==='paid'?['OVERHUMAN Pro',t('pro.cardRenews',d)]:[t('pro.rowEnds',d),t('pro.cardAll')];
+}
+/* Ivan, 25 Dec: «зроби кілька індивідуальних фото… бо постійно використовуєш одні і ті ж». With Pro the picture changes
+   with the month; the free plan and a payment that failed have their own. No answer yet: none, so nothing is swapped. */
+const PRO_MONTHPIC=['back','rings','ropes'];
+function proPlanPic(){
+  const v=signedIn()?proNow():null, one=k=>'<img class="p-'+k+'" src="/img/pro/plan-'+k+'.webp" alt="" loading="lazy" decoding="async">';
+  if(!v)return signedIn()?'':one('pull');
+  return v.k==='failing'?'<span class="p-fail">'+proImg('fail')+'</span>':one(v.k==='free'?'pull':PRO_MONTHPIC[new Date().getMonth()%PRO_MONTHPIC.length]);
 }
 /* The tester's card on More, right above Friends (Ivan, 23 Dec: the hamster): only while the server says that the
    account's free year runs, so nobody else sees it and nothing stands in its place. All of it is one button. */
@@ -65,14 +77,15 @@ function proTesterCard(){
   const m=proState(), v=proNow(); if(!signedIn()||!v||v.k!=='tester'||!m.seat||!v.until)return'';
   const day=proDay(v.until), seat={n:m.seat.n,of:m.seat.of}, cell=(k,x)=>'<span><span>'+esc(t(k))+'</span><b>'+esc(x)+'</b></span>';
   return'<button type="button" class="pro-tester" id="p_tester" aria-label="'+esc(t('pro.testCardA11y',Object.assign({date:day},seat)))+'" onclick="proOpen()">'+
-    '<span class="top"><span class="say"><span class="k-pro">'+esc(t('pro.testSeat',seat))+'</span><b>'+esc(t('pro.testYear'))+'</b><span>'+esc(t('pro.testSay'))+'</span></span>'+
+    '<span class="top"><span class="say"><span class="k-pro">'+esc(t('pro.testSeat',seat))+'</span><b>'+proTag(t('pro.testYear'))+'</b><span>'+esc(t('pro.testSay'))+'</span></span>'+
     '<img src="/img/bring/hamster.webp" alt="" width="472" height="560" decoding="async"></span>'+
     '<span class="cells">'+cell('pro.testTo',day)+cell('pro.testNext',t('pro.testFree'))+'</span></button>';
 }
 function proMoreRow(){
   proNeed();
   if(!proShown())return'';
-  return uiBlocks([uiStack(uiList([uiRow({pic:PRO_PLATE,raw:true,label:esc(t('pro.row')),sub:esc(proRowSub()),onclick:'proOpen()',chev:true,attr:'id="p_plan"'})]))]);
+  const [name,say]=proPlanSay();
+  return uiBlocks(['<button type="button" class="pro-plan" id="p_plan" onclick="proOpen()"><span class="say"><span>'+esc(t('pro.row'))+'</span><b>'+proTag(name)+'</b><span>'+esc(say)+'</span></span>'+proPlanPic()+'</button>']);
 }
 /* Drawn with no answer yet, the plan is asked for, whichever way the person came: also back from the sign-in screen
    onto the page they were at, where nothing else asks and "Checking your plan" stood for good. */
@@ -190,8 +203,8 @@ function proList(){
   if(!cards&&!G.length)return'';
   const nm=(CL().user&&CL().user.name||ST.profile.name||'').trim();
   return'<section class="pro-gets" id="pro_gets">'+
-    (cards?'<h3 class="pro-h">'+esc(t(why?'pro.getsWhy':'pro.gets'))+'</h3><ul class="pro-strip">'+cards+'</ul>':'')+
-    (G.length?'<h3 class="pro-h">'+esc(t('pro.cmpT'))+'</h3><div class="pro-cmp"><div class="pro-cmph" aria-hidden="true"><span>'+esc(t('pro.cmpFree'))+'</span><span>'+uiPro({in:true})+'</span></div>'+
+    (cards?'<h3 class="pro-h">'+proTag(t(why?'pro.getsWhy':'pro.gets'))+'</h3><ul class="pro-strip">'+cards+'</ul>':'')+
+    (G.length?'<h3 class="pro-h">'+proTag(t('pro.cmpT'))+'</h3><div class="pro-cmp"><div class="pro-cmph" aria-hidden="true"><span>'+esc(t('pro.cmpFree'))+'</span><span>'+uiPro({in:true})+'</span></div>'+
       G.map(g=>'<h4 class="pro-gh">'+esc(t(g[0]))+'</h4><ul class="pro-rowsl">'+g[1]+'</ul>').join('')+'</div>':'')+
     /* what the money is for and what friends see: no item of the plan, so it stands only beside some */
     '<div class="pro-item pro-seen" data-item="support">'+avaHtml('pro-face',(nm||'?').charAt(0).toUpperCase())+
@@ -205,7 +218,7 @@ const proErr=e=>{const c=/^billing\.([a-z]+)$/.exec(e&&(e.code||e.message)||''),
 /* ---------- where the person stands ---------- */
 const proP=(k,p,cls)=>'<p class="'+(cls||'pro-sub')+'">'+esc(t(k,p))+'</p>';
 function proStand(v,m){
-  const d=v.until?{date:proDay(v.until)}:{}, say=x=>'<p class="pro-now" id="pro_now" data-state="'+v.k+'">'+x+'</p>', h=(k,p)=>say('<b>'+esc(t(k,p))+'</b>');
+  const d=v.until?{date:proDay(v.until)}:{}, say=x=>'<p class="pro-now" id="pro_now" data-state="'+v.k+'">'+x+'</p>', h=(k,p)=>say('<b>'+proTag(t(k,p))+'</b>');
   const two=(k,p)=>say(proSplit(t(k,p),','));
   const timed=PRO_TIMED.indexOf(v.k)>=0;
   const notes=(v.k==='tester'&&m.seat?proP('pro.tester',{n:m.seat.of}):'')+(m.pro&&v.k!=='off'&&aiAllOff()?proP('pro.aiOff'):'');

@@ -26,7 +26,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
 (async()=>{
   await t('the pictures: both themes of each, light enough, marked as made by AI, and in LICENSES.md',async()=>{
     const fs=require('fs'),D=__dirname+'/../public/img/pro/',F=fs.readdirSync(D).sort(),N=['fail','have','mine','pair','rack','steps'];
-    eq(F,[...N.flatMap(n=>[n+'-dark.webp',n+'-light.webp']),'plate.webp'].sort());
+    eq(F,[...N.flatMap(n=>[n+'-dark.webp',n+'-light.webp']),'plate.webp',...['back','rings','ropes','pull'].map(n=>'plan-'+n+'.webp')].sort());
     const L=fs.readFileSync(__dirname+'/../LICENSES.md','utf8').split('`public/img/pro`')[1]||'';
     for(const f of F){const b=fs.readFileSync(D+f);ok(b.length<=70*1024,f+': '+b.length);ok(b.includes('trainedAlgorithmicMedia'),f+': no AI mark');ok(L.includes('`'+f.replace(/(-dark|-light)?\.webp/,'')+'`'),f+': no licence row')}
     ok(/startsWith\('\/img\/pro\/'\)/.test(fs.readFileSync(__dirname+'/../public/sw.js','utf8')),'the worker does not keep them')});
@@ -92,7 +92,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     await t(lang+': the trial says until when it is free and what a month costs after, in one sentence',async()=>{
       await open(A.trial,'trial');const x=await text('#pro_now');ok(x.includes(D.d14)&&x.includes(K.month),x);ok(await has('#pro_togo'),'no way to buy')});
     await t(lang+': "free" about Pro never stands without a price',async()=>{
-      const bad=await ev(re=>{const r=new RegExp(re,'i'),out=[];['open','early','trial','rowOpen','rowEnds','rowPaid','noNeed','buy','today','barMonth','barYear','save','yearVs','after','soon','markWhy','markWeek','markSwap','markDraft','markSupp','markFat'].forEach(k=>{
+      const bad=await ev(re=>{const r=new RegExp(re,'i'),out=[];['open','early','trial','rowOpen','rowEnds','cardRenews','noNeed','buy','today','barMonth','barYear','save','yearVs','after','soon','markWhy','markWeek','markSwap','markDraft','markSupp','markFat'].forEach(k=>{
         const s=t('pro.'+k,{price:'89 kr',date:'1.1',mail:'x'});if(r.test(s)&&!/89 kr/.test(s))out.push(k)});return out},K.free.source);eq(bad,[])});
     await t(lang+': above the consent: the plan, the price, first and next payment, renewal, cancelling, 14 days; above the button also the seller; Back returns to the Pro screen',async()=>{
       await ev(()=>viewSet('pro.plan','month'));await order(A.free,'free');
@@ -254,8 +254,16 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       eq(await ev(()=>[document.querySelectorAll('.pro-gets,.pro-item').length,document.querySelectorAll('.pro-hero').length]),[0,1],'an empty list')});
     await t(lang+': the Plan row on More says where the plan stands and opens the screen; Back returns to More',async()=>{
       ME=A.trial;await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render()});
-      await pg.waitForFunction(d=>{const e=document.querySelector('#p_plan');return e&&e.innerText.includes(d)},D.d14,{timeout:20000});
+      await pg.waitForFunction(d=>{const e=document.querySelector('#p_plan');return e&&e.innerText.replace(/\u00a0/g,' ').includes(d)},D.d14.replace(' 2027',''),{timeout:20000});
       await pg.click('#p_plan');await wait('#pro_now');await pg.click('#view .k-back');eq(await ev(()=>[TAB,NAV.length]),['me',0])});
+    await t(lang+': the plan on More says each state in its own words with a picture of its own, and stays one height, also before the answer',async()=>{
+      const L=lang==='uk'?{good:'Pro назавжди',early:'Pro до 22\u00a0березня',free:'Безкоштовний план',failing:'Оплата не пройшла',paid:'OVERHUMAN Pro'}:{good:'Pro for good',early:'Pro until 22\u00a0March',free:'Free plan',failing:'Payment failed',paid:'OVERHUMAN Pro'};
+      const card=x=>ev(js=>{(0,eval)("NAV=[];TAB='me';"+js+'render();');const e=document.querySelector('#p_plan'),i=[...e.querySelectorAll('img')].filter(x=>x.getClientRects().length);
+        return{name:e.querySelector('b').textContent,h:e.offsetHeight,pic:i.map(x=>x.getAttribute('src').split('/').pop())}},x);
+      const h=(await card(proSet(A.free))).h;
+      for(const k in L){const c=await card(proSet(A[k]));eq([c.name,c.h,c.pic.length],[L[k],h,1],k);
+        eq(c.pic[0].replace(/-(dark|light)\.webp$/,'').replace('.webp',''),k==='free'?'plan-pull':k==='failing'?'fail':'plan-ropes',k+' picture')}   /* three pictures in turn: December, the twelfth month, has the third */
+      const z=await card("PRO={tok:String(CL().token),me:null,err:'',busy:new Promise(()=>{}),at:0};");eq([z.h,z.pic.length],[h,0],'no answer yet');});
 
     /* the split before the payments (Ivan, 23 Dec) */
     await t(lang+': while nothing can be bought: one headline and one line, no recommendation, "cannot be bought yet" once and under the benefits, no price, no button, no question about age',async()=>{
