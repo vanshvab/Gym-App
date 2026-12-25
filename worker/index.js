@@ -7,7 +7,7 @@
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
-import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
+import { oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readRaw, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
 import { appPreflight, appReadable } from './native.js';
@@ -380,6 +380,9 @@ async function userForEmail(env, email) {
 }
 
 const pub = u => ({ id: u.id, handle: u.handle, name: u.name || u.handle, last_seen: u.last_seen });
+/* What every door answers to the person themselves: the session, and whose account it is. The address is the account's own,
+   not the one typed on this phone; `named` is the account's name, '' when it has none (pub() puts the nickname there). */
+const signedInAs = async (env, u, via, photo) => ({ token: await createSession(env, u.id), user: pub(u), email: u.email, named: u.name || '', via: via || '', photo: !!photo });
 
 /* ---------- friends ---------- */
 async function areFriends(env, a, b) {
@@ -1495,8 +1498,10 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'auth/exchange', auth: 'public', handler: async ({ env, body }) => {
     const r = await oauthExchange(env, body.code, OA_DEPS);
     if (r.error) return bad(r.error, r.status || 401);
-    return json({ token: await createSession(env, r.user.id), user: pub(r.user) });
+    return json(await signedInAs(env, r.user, r.via, r.photo));
   } },
+  /* Google's picture for an empty profile, once, right after signing in (worker/oauth.js oauthPhoto). */
+  { method: 'POST', path: 'auth/photo', auth: 'user', handler: async ({ env, me }) => json(await oauthPhoto(env, me.id)) },
 
   /* Which ways in this server has besides the code: the App Store app shows Google only beside Apple's own, the website Apple once it is set up. */
   { method: 'GET', path: 'auth/options', auth: 'public', handler: async ({ env }) => json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), apple: appleReady(env, 'app'), appleWeb: appleReady(env, 'web') }) },
@@ -1504,7 +1509,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env }) => appleNonce(env) },
   { method: 'POST', path: 'auth/apple', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
     const r = await appleSignIn(env, body, OA_DEPS);
-    return r.res || json({ token: await createSession(env, r.user.id), user: pub(r.user) });
+    return r.res || json(await signedInAs(env, r.user, 'apple'));
   } },
   { method: 'POST', path: 'auth/apple/events', auth: 'public', rate: 'apple', handler: async ({ env, body }) => appleEvents(env, body) },
 
@@ -1515,7 +1520,7 @@ const ROUTES = checkRoutes([
     const r = await consumeCode(env, email, body.code);
     if (r.error) return bad(r.error, r.status || 401);
     const u = await userForEmail(env, email);
-    return json({ token: await createSession(env, u.id), user: pub(u) });
+    return json(await signedInAs(env, u));
   } },
 
   /* Program import from Hevy: no account needed, nothing stored. */
@@ -1810,7 +1815,8 @@ const ROUTES = checkRoutes([
   { method: ['GET', 'POST'], path: 'consents', auth: 'user', handler: async ({ env, p, method, body, me }) => { await stateTables(env); return consentRoute(env, me, p, method, body); } },
 
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
-    const name = str(body.name, 40) || null;
+    /* A name taken off is '', an answer no sign-in fills again (worker/oauth.js nameFill); one never given stays NULL. */
+    const name = str(body.name, 40) || (me.name == null ? null : '');
     let handle = str(body.handle, 60).toLowerCase();
     /* Others read both: nothing clearly sexual (worker/moderation.js). */
     if (sexualText(name) || sexualText(handle && handle.replace(/_/g, ' '))) return fail('text.sexual');

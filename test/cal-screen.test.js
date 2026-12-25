@@ -147,7 +147,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       is(await ev(()=>window.HIT),0);
     });
     await t('no program: the calendar is on the gym page, and an empty one says what to do',async()=>{
-      await reset();await ev(()=>{window.M=ST.mesos;ST.mesos=[];NAV=[];TAB='train';viewSet('sport.scope','gym');render()});await tap('.k-row','Calendar');must(/Nothing is planned yet/.test(await text('.cal .card')),'silent');
+      await reset();await ev(()=>{window.M=ST.mesos;ST.mesos=[];NAV=[];TAB='train';viewSet('sport.scope','gym');render()});is(await ev(()=>document.querySelectorAll('.calb-c').length),7,'the open week');await tap('.calb-h .k-btn','Full calendar');must(/Nothing is planned yet/.test(await text('.cal .card')),'silent');
       await ev(()=>{go('calAdd',{sport:'gym'})});await wait();must(/Choose a program/.test(await text('.k-btn')),'a dead end');await ev(()=>{ST.mesos=window.M;save()});
     });
     await t('no errors on the page',()=>is(P.errors,[]));

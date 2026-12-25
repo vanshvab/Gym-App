@@ -1,8 +1,8 @@
 /* OVERHUMAN — the partner programme: ideas by who you are, one idea with its steps, the ambassador page and a
-   partner's own earnings. Everything here stands behind PARTNER_ON (data/partner-terms.js), off: no row on More, no route.
+   partner's own earnings. It stands behind PARTNER_ON (data/partner-terms.js), on since 25 Dec 2026.
 
-   Which ideas and in what order is data/partner-tips.js. Until the application form exists in the app, Apply and
-   Write to us open our mailbox. A partner's figures come in PARTNERDATA; with no answer they are honest zeros. */
+   Which ideas and in what order is data/partner-tips.js. The application is a letter
+   from the person's own mail. A partner's figures come in PARTNERDATA; before that the page shows an example and says so. */
 const PT_KINDS=['shop','gym','coach','food','blog','club','work'];
 const PT_KIND={                          // icon, name
   shop:['bag','partner.shop'], gym:['barbell','partner.gym'], coach:['me','partner.coach'], food:['food','partner.food'],
@@ -20,6 +20,7 @@ function ptTip(k,title,sub){
   return'<article class="pt-tip"><img src="'+ptPic(k)+'" alt="" width="780" height="558" loading="lazy"><div class="pt-tx"><b>'+esc(t(title))+'</b><span>'+esc(t(sub))+'</span></div></article>';
 }
 const ptTipName=function(id){return'ptip.t.'+id}, ptTipLine=function(id){return'ptip.l.'+id};
+const ptStepHead=function(id,i){return'ptip.h.'+PT_HEAD[id][i]}, ptMissing=function(k){return'forwork.no.'+k};
 const ptIdeaPic=function(id){return ptPic(PT_PIC[id]||id)};
 /* An idea in the slider: the picture, the name, one line. A tap opens its four steps. */
 function ptIdea(id){
@@ -35,64 +36,86 @@ function viewPartnerTip(p){
   const steps=['ptip.s1.'+id,'ptip.s2.'+id,'ptip.s3.'+id,'ptip.s4.'+id];
   return uiScreen({title:t(ptTipName(id)),body:uiBlocks([
     uiStack('<img class="pt-hero" src="'+ptIdeaPic(id)+'" alt="" width="780" height="558">','<p class="pt-say">'+esc(t(ptTipLine(id)))+'</p>'),
-    '<ol class="pt-how">'+steps.map(function(k,i){return'<li><b aria-hidden="true">'+(i+1)+'</b><span>'+esc(t(k))+'</span></li>'}).join('')+'</ol>',
-    id==='mats'||id==='miss'?uiStack('<a class="k-btn primary" href="'+esc(ptMail(id==='mats'?'partner.matsMail':'partner.missMail'))+'">'+esc(t('partner.write'))+'</a>'):''])});
+    '<ol class="pt-how">'+steps.map(function(k,i){return'<li><i aria-hidden="true">'+(i+1)+'</i><div><b>'+esc(t(ptStepHead(id,i)))+'</b><span>'+esc(t(k))+'</span></div></li>'}).join('')+'</ol>',
+    id==='miss'?uiStack('<a class="k-btn primary" href="'+esc(ptMail('partner.missMail'))+'">'+esc(t('partner.write'))+'</a>'):
+      ptApply(PT_ORDER.indexOf(id)>=0?'partner.matsMail':'partner.applyMail',id)])});
 }
 const ptTitle=function(k){return'<h3 class="pt-h">'+esc(t(k))+'</h3>'};
-function viewPartner(){
-  const kind=scopeOf('partner.kind',PT_KINDS,'shop'), T=PARTNER_TERMS, L=T.levels;
+/* What a partner is paid, in one figure and three lines. */
+function ptLead(){
+  const T=PARTNER_TERMS, L=T.levels;
+  return '<div class="pt-lead"><b>'+L[0][1]+'–'+ptPct(L[L.length-1][1])+'</b><span>'+esc(t('partner.leadSub'))+'</span><span>'+
+    esc(t('partner.leadThen',{n:T.months}))+'</span><span>'+esc(t('partner.howFree'))+'</span></div>';
+}
+/* What it pays, ideas for who you are, what already works, how the share grows, a look at a partner's page, and only
+   then the application (Ivan, 25 Dec: «Немає рекомендацій. Немає перегляду. Відразу просить… відправити заявку»). */
+function viewPartner(p){
+  if((p||{}).k&&PT_KINDS.indexOf(p.k)>=0&&viewOf('partner.kind')==null)viewSet('partner.kind',p.k);
+  const kind=scopeOf('partner.kind',PT_KINDS,'shop'), fw=FW_KINDS[kind];
   return uiScreen({title:t('partner.row'),body:uiBlocks([
-    uiStack('<div class="pt-lead"><b>'+ptPct(T.first)+'</b><span>'+esc(t('partner.leadSub'))+'</span><span>'+
-      esc(t('partner.leadThen',{from:L[0][1],to:ptPct(L[L.length-1][1]),n:T.months}))+'</span><span>'+esc(t('partner.howFree'))+'</span></div>',
-      uiList([PARTNERDATA?uiRow({raw:true,label:esc(t('partner.cab')),onclick:"go('partnerHome')",chev:true}):'',uiRow({raw:true,label:esc(t('partner.how')),onclick:'ptHow()',chev:true})].filter(Boolean))),
+    uiStack(ptLead(),
+      uiList([uiRow({raw:true,label:esc(t('partner.how')),onclick:'ptHow()',chev:true}),
+        PARTNERDATA?uiRow({raw:true,label:esc(t('partner.cab')),onclick:"go('partnerHome')",chev:true}):
+          uiRow({raw:true,label:esc(t('partner.look')),sub:esc(t('partner.lookSub')),onclick:"go('partnerHome')",chev:true})])),
     uiStack(uiSeg({items:PT_KINDS.map(function(k){return[k,t(PT_KIND[k][1]),PT_KIND[k][0]]}),cur:kind,key:'partner.kind',label:t('partner.who')}),
       ptStrip(partnerIdeas(kind).map(ptIdea),'ptideas-'+kind)),
+    fw?uiStack(uiList(fw.map(function(r){return uiRow({pic:uiPic(r[0]),raw:true,cls:'cal-wrap',label:esc(t(r[1])),sub:esc(t(r[2])),onclick:FW_GO[r[3]],chev:true})}),t('partner.now')),'<p class="fw-none sm muted">'+esc(t('forwork.notYet'))+': '+esc(t(ptMissing(kind)))+'</p>'):'',
+    uiStack(ptTitle('partner.grow'),ptLevels(PARTNERDATA?PARTNERDATA.started:0)),
     uiStack(ptTitle('partner.allT'),ptWide('amb',"go('ambassador')"),ptWide('ever'),ptWide('mats'),ptWide('miss')),
     ptApply('partner.applyMail')])});
 }
-function ptApply(subject){
-  return uiStack('<a class="k-btn primary" href="'+esc(ptMail(subject))+'">'+esc(t('partner.apply'))+'</a>','<p class="pt-note">'+esc(t('partner.applyNote'))+'</p>');
+/* The application is a letter in the person's own mail, with the lines to fill in: the app sends nothing and the server
+   keeps nothing. Someone the app knows to be under 18 reads the page and is not offered it. */
+function ptLetter(subject,id){
+  const k=scopeOf('partner.kind',PT_KINDS,'shop'), body=[t('partner.bodyKind',{v:t(PT_KIND[k][1])}),id?t('partner.bodyIdea',{v:t(ptTipName(id))}):'',t('partner.bodyName'),t('partner.bodyPage'),t('partner.bodyAbout'),t('partner.bodyAge')].filter(Boolean);
+  return ptMail(subject)+'&body='+encodeURIComponent(body.join('\r\n'));
+}
+function ptApply(subject,id){
+  if(!fwMayApply())return'';
+  return uiStack('<p class="pt-note">'+esc(t('partner.soonT'))+'</p>','<a class="k-btn primary" href="'+esc(ptLetter(subject,id))+'">'+esc(t(id&&PT_ORDER.indexOf(id)>=0?'partner.order':'partner.apply'))+'</a>','<p class="pt-note">'+esc(t('partner.applyNote'))+' <span translate="no">'+esc(SUPPORT_MAIL)+'</span></p>');
 }
 function ptHow(){
   const T=PARTNER_TERMS;
   sheet(uiStack('<h3>'+esc(t('partner.how'))+'</h3>',[t('partner.howNet'),t('partner.howYear',{p:ptPct(T.levels[0][1])}),t('partner.howHold',{n:T.hold}),t('partner.howPay',{n:T.payout})].map(function(x){return'<p>'+esc(x)+'</p>'}).join(''),
     uiBtn(t('partner.close'),'closeSheet()')));
 }
-/* A picture with the figures on it, one per theme and language; the words are its name for VoiceOver. */
-function ptPoster(k,alt){
-  const l=LANGUAGE()==='uk'?'uk':'en';
-  return['dark','light'].map(function(th){return'<img class="pt-pic '+(th==='dark'?'pic-dk':'pic-lt')+'" src="img/partner/'+k+'-'+th+'-'+l+'.webp" alt="'+esc(alt)+'" width="700" height="'+(k==='rate'?892:1104)+'" loading="lazy">'}).join('');
-}
 function viewAmbassador(){
   const strip=function(a){return ptStrip(a.map(function(x){return ptTip(x[0],x[1],x[2])}))};
   return uiScreen({title:t('ptip.t.amb'),body:uiBlocks([
     uiStack('<img class="pt-hero" src="'+ptPic('amb')+'" alt="" width="780" height="558">'),
     uiStack(ptTitle('partner.do'),strip([['trans','partner.do1','partner.do1S'],['review','partner.do2','partner.do2S'],['mark','partner.do3','partner.do3S']])),
-    uiStack(ptTitle('partner.get'),ptPoster('rate',t('partner.rateAlt')),uiList([uiRow({raw:true,label:esc(t('partner.how')),onclick:'ptHow()',chev:true})])),
-    uiStack(ptTitle('partner.grow'),ptPoster('steps',t('partner.growAlt'))),
+    uiStack(ptTitle('partner.get'),ptLead(),uiList([uiRow({raw:true,label:esc(t('partner.how')),onclick:'ptHow()',chev:true})])),
+    uiStack(ptTitle('partner.grow'),ptLevels(PARTNERDATA?PARTNERDATA.started:0)),
     uiStack(ptTitle('partner.loyal'),strip([['yr1','partner.yr1','partner.yr1S'],['ever','partner.ever','partner.everS'],['yr3','partner.yr3','partner.yr3S']])),
     ptApply('partner.ambMail')])});
 }
+/* The share by how many people ever started paying, and how far the next step is. */
+function ptLevels(started){
+  const T=PARTNER_TERMS, lv=partnerLevel(started);
+  return'<section class="pt-lv"><div class="pt-lvtop"><b>'+ptPct(lv.rate)+'</b><span>'+esc(t('partner.rateSub'))+'</span></div><ol class="pt-steps" aria-label="'+esc(t('partner.levelsA11y'))+'">'+
+    T.levels.map(function(l,i){return'<li class="'+(i===lv.i?'now':i<lv.i?'on':'')+'" style="--n:'+i+'"><i>'+ptPct(l[1])+'</i><span>'+(l[0]||esc(t('partner.start')))+'</span></li>'}).join('')+
+    '</ol><b>'+esc(lv.next?t('partner.left',{n:lv.left,p:ptPct(lv.next)}):t('partner.top'))+'</b></section>';
+}
+/* What someone who is not a partner sees there: made-up figures, said to be an example at the top. */
+const PT_EXAMPLE={confirmed:320,waiting:178,paid:640,started:14,people:{week:{opened:18,joined:6,active:5,paying:2},month:{opened:64,joined:21,active:15,paying:8},all:{opened:140,joined:46,active:27,paying:14}}};
 /* A partner's own page. PARTNERDATA: {confirmed, waiting, paid (kr), started (people who ever paid), link,
    people:{week|month|all:{opened,joined,active,paying}}} */
 function viewPartnerHome(){
-  const d=PARTNERDATA||{}, T=PARTNER_TERMS, kr=function(n){return t('partner.kr',{n:fmtNum(+n||0,{maximumFractionDigits:0})})};
-  const sum=+d.confirmed||0, ready=sum>=T.payout, lv=partnerLevel(d.started), per=scopeOf('partner.per',['week','month','all'],'all');
+  const d=PARTNERDATA||PT_EXAMPLE, T=PARTNER_TERMS, kr=function(n){return t('partner.kr',{n:fmtNum(+n||0,{maximumFractionDigits:0})})};
+  const sum=+d.confirmed||0, ready=sum>=T.payout, per=scopeOf('partner.per',['week','month','all'],'all');
   const p=(d.people||{})[per]||{}, top=Math.max(1,+p.opened||0,+p.joined||0);
   const money='<section class="pt-money"><span>'+esc(t(ready?'partner.toNext':+d.paid?'partner.toMore':'partner.toPay'))+'</span><div class="pt-sum"><b>'+fmtNum(Math.floor(sum))+'</b><span>'+
     esc(ready?t('partner.kr',{n:''}).trim():t('partner.ofKr',{n:T.payout}))+'</span></div><div class="pt-bar" aria-hidden="true"><i style="width:'+Math.min(100,sum/T.payout*100).toFixed(1)+'%"></i></div>'+
     '<div class="pt-two"><div><b>'+esc(kr(d.waiting))+'</b><span>'+esc(t('partner.waiting',{n:T.hold}))+'</span></div><div><b>'+esc(kr(d.paid))+'</b><span>'+esc(t('partner.paid'))+'</span></div></div></section>';
-  const levels='<section class="pt-lv"><div class="pt-lvtop"><b>'+ptPct(lv.rate)+'</b><span>'+esc(t('partner.rateSub'))+'</span></div><ol class="pt-steps" aria-label="'+esc(t('partner.levelsA11y'))+'">'+
-    T.levels.map(function(l,i){return'<li class="'+(i===lv.i?'now':i<lv.i?'on':'')+'" style="--n:'+i+'"><i>'+ptPct(l[1])+'</i><span>'+(l[0]||esc(t('partner.start')))+'</span></li>'}).join('')+
-    '</ol><b>'+esc(lv.next?t('partner.left',{n:lv.left,p:ptPct(lv.next)}):t('partner.top'))+'</b></section>';
   const rows=PT_FUNNEL.map(function(r){const v=+p[r[0]]||0, few=r[0]==='active'&&v>0&&v<PT_FEW;
     return'<div class="'+(r[0]==='paying'?'last':'')+'"><span>'+esc(t(r[1]))+'</span>'+(few?'<span>'+esc(t('partner.few',{n:PT_FEW}))+'</span>':'<b>'+fmtNum(v)+'</b><span class="pt-bar" aria-hidden="true"><i style="width:'+(v/top*100).toFixed(1)+'%"></i></span>')+'</div>'}).join('');
   return uiScreen({title:t('partner.cab'),body:uiBlocks([
+    PARTNERDATA?'':'<p class="pt-ex"><b>'+esc(t('partner.example'))+'</b><span>'+esc(t('partner.exampleS'))+'</span></p>',
     uiStack(money),
     d.link?uiStack(uiList([uiRow({raw:true,label:esc(t('partner.link')),sub:usr(d.link),end:'<button type="button" class="k-btn sm" aria-label="'+esc(t('partner.copy'))+'" onclick="ptCopy()">'+icon('copy',18)+'</button>'}),
       uiRow({raw:true,label:esc(t('partner.mats')),sub:esc(t('partner.matsSub')),onclick:"go('partnerMats')",chev:true}),
       uiRow({raw:true,label:esc(t('partner.tips')),onclick:"go('partner')",chev:true})])):'',
-    uiStack(ptTitle('partner.grow'),levels),
+    uiStack(ptTitle('partner.grow'),ptLevels(d.started)),
     uiStack(ptTitle('partner.people'),uiSeg({items:PT_PERS.map(function(p){return[p[0],t(p[1])]}),cur:per,key:'partner.per',label:t('partner.people')}),
       d.people?'<section class="pt-fun">'+rows+'</section>':'<p class="cl-quiet">'+esc(t('partner.none'))+'</p>')])});
 }
