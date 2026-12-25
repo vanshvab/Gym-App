@@ -167,6 +167,11 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     for(const s of ['periods','periodPick']){eq(await ev(s=>{NAV=[];go(s,{w:'a'});return[document.querySelectorAll('.pp-two,#ppform').length,!!document.querySelector('.pro-mark')]},s),[0,true],s);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','periods'],s)}
     await as(A.paid);eq(await row(),[true,false]);await ev(()=>{NAV=[];periodsOpen()});eq([(await at()).scr,await ev(()=>document.querySelectorAll('.pp-two').length)],['periods',1]);
     await ev(()=>{NAV=[];PRO={tok:PRO.tok,me:null,err:'',busy:null,at:0};go('periods')});eq(await ev(()=>document.querySelectorAll('.pp-two').length),1,'closed on a guess')});
+  await t('my strength: closed by the plan the row says Pro and leads there, the screen opened again shows no figure, and with Pro it opens',async()=>{
+    const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=sfcOpenRow();return[!!d.querySelector('button'),!!d.querySelector('.k-pro')]}), figs=()=>ev(()=>document.querySelectorAll('.sf-big,.sf-ch,.sf-card').length);
+    await as(A.free);eq(await row(),[true,true]);await ev(()=>strengthOpen());eq(await at().then(x=>[x.scr,x.why]),['pro','strength']);
+    await ev(()=>{NAV=[];go('strength')});eq([await figs(),await ev(()=>!!document.querySelector('.pro-mark'))],[0,true]);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','strength']);
+    await as(A.paid);eq(await row(),[true,false]);await ev(()=>{NAV=[];strengthOpen()});eq((await at()).scr,'strength');ok(await figs()>1,'no figure with Pro')});
   await t('the year plan: closed by the plan the row says Pro and leads there, a screen opened again shows no plan; one already made stays open and can be changed',async()=>{
     const Y=require('./year-plan-seed.js'), run=js=>ev(js=>{(0,eval)(js)},js);
     const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=yearRow();return[!!d.querySelector('button'),!!d.querySelector('.k-pro')]});
