@@ -315,8 +315,9 @@ function viewPlanTag(p){
   return uiScreen({title:l?t('plans.tagEdit'):t('plans.tagNew'),body:'<div class="k-body" id="pt_form">'+
       uiField({id:'pt_name',label:t('plans.name'),value:l?l.name:'',place:t('plans.tagPlace'),oninput:'uiDirty(this)'})+
       '<div class="k-stack"><div class="k-sec">'+esc(t('plans.lookColor'))+'</div><div class="plpicks" id="pt_colors">'+sw+'</div></div>'+uiHidden('pt_color',col)+
-      '<input type="hidden" id="pt_id" value="'+esc(l?l.id:'')+'"></div>'+
-      (l?uiBtn(t('plans.tagDelete'),"planTagDelete('"+l.id+"')",'ghost danger',' id="pt_del"'):''),
+      '<input type="hidden" id="pt_id" value="'+esc(l?l.id:'')+'">'+
+      /* inside the form, under the colours: after it, the form's spare height kept Delete at the keyboard's edge and it jumped */
+      (l?uiBtn(t('plans.tagDelete'),"planTagDelete('"+l.id+"')",'ghost danger',' id="pt_del"'):'')+'</div>',
     bar:uiBtn(l?t('plans.save'):t('plans.tagCreate'),'planTagSave()','primary grow k-idle',' data-save id="pt_save"')});
 }
 function planTagSave(){
