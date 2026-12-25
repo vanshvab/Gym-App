@@ -6791,11 +6791,16 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plfilt{gap:var(--sp-2)}
 .plfilt .k-chip{flex:none;white-space:nowrap;border-radius:14px;font-size:var(--fs-md)}
 .plfilt .k-chip:not(.on){background:var(--tile);color:var(--fg)}
-.plnow{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-4);border-radius:24px;background:var(--tile)}
+.plnow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4) var(--sp-3);padding:var(--sp-4);border-radius:24px;background:var(--tile)}
 .plnowb{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:0 0 0 2px;border:0;background:none;color:var(--fg);font:inherit;text-align:left}
 .plnowb .k-label{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .plnowb .k-sub{font-size:var(--fs-sm);color:var(--fg-2)}
-.plnowb .plnowt{color:var(--acc)}
+.plnowb .plnowt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .plnowt b{font-weight:600;color:var(--acc)}
+.plnowl{flex:0 0 100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--sp-3);margin:-6px 0 0;padding:0 2px;box-sizing:border-box;font-size:var(--fs-sm);color:var(--fg-2)}
+/* The whole card is the button, the strip of weeks included; Start lies above it. */
+.plnowb::after{content:'';position:absolute;inset:0;border-radius:24px} .plnow .plplay{position:relative;z-index:1}
+.plwks{flex:0 0 100%;display:flex;gap:4px;padding:0 2px;box-sizing:border-box} .plwks i{flex:1 1 0;min-width:0;height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden}
+.plwks b{display:block;height:100%;border-radius:3px;background:var(--acc)}
 .plplay{flex:none;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:16px;background:var(--fg);color:var(--bg)}
 .plplay svg path{fill:currentColor}
 .plft{flex:none;width:148px;display:flex;flex-direction:column;padding:14px;border:0;border-radius:24px;background:var(--tile);color:var(--fg);font:inherit;text-align:left}
@@ -6844,6 +6849,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plst{font-weight:600;color:var(--fg-2)}
 .pltag{display:block;width:16px;height:16px;border-radius:5px;background:var(--lc,transparent)}
 .pltag:not([data-c]){box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+/* Until the first drag, and never again after it. */
+.plhint{margin:-6px 0 var(--sp-3);font-size:var(--fs-sm);color:var(--fg-3)}
 .plgrab{flex:none;display:grid;place-items:center;width:28px;color:var(--fg-3)}
 .plgrab svg{color:inherit}
 :is(.plbar,.pltag,.pltagw)[data-c]{--lc:color-mix(in srgb,var(--lb),var(--pl-mix))}

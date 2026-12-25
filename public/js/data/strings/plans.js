@@ -72,7 +72,6 @@ strings('plans',{
   byGym:        ['Programs by gym', 'Програми за залом'],
   gymEmpty:     ['No programs for this gym yet. A program takes the gym of its last workout, or the one chosen in its menu.',
                  'Для цього залу програм ще немає. Програма бере зал останнього тренування або той, що обрано в її меню.'],
-  now:          ['Now', 'Зараз'],
   folders:      ['Folders', 'Папки'],
   folderPic:    ['Folder look', 'Вигляд папки'],
   picCalm:      ['Serious folders', 'Серйозні папки'],
@@ -211,6 +210,12 @@ strings('plans',{
   waitsHere:    ['It waits in My programs', 'Чекає в «Мої програми»'],
   /* where a program stands */
   stActive:     ['Active', 'Активна'],
+  inFolder:     ['folder “{name}”', 'папка «{name}»'],
+  leftWeek:     {en:{one:'{n} workout left', other:'{n} workouts left'},
+                 uk:{one:'залишилось {n} тренування', few:'залишилось {n} тренування', many:'залишилось {n} тренувань', other:'залишилось {n} тренування'}},
+  weekDone:     ['Week done', 'Тиждень пройдено'],
+  gone:         ['Deleted: “{name}”', 'Видалено: «{name}»'],
+  undo:         ['Undo', 'Скасувати'],
   stStopped:    ['Unfinished', 'Не завершено'],
   stDone:       ['Finished', 'Завершено'],
   stoppedAt:    ['stopped at week {w} of {of} · {date}', 'зупинено на тижні {w} з {of} · {date}'],
@@ -261,6 +266,7 @@ strings('plans',{
   folderDeleteBody:  ['Its programs stay: they move out of the folder.', 'Програми лишаються: вони вийдуть із папки.'],
   folderDeleteOk:    ['Delete', 'Видалити'],
   folderDeleted:     ['Folder deleted, programs kept', 'Папку видалено, програми на місці'],
+  holdHint:          ['Hold a program to move it into a folder', 'Затисни програму, щоб перенести її в папку'],
   dragHint:          ['Hold and drag', 'Утримуй і тягни'],
   done:              ['Done', 'Готово'],
   /* moving a program */

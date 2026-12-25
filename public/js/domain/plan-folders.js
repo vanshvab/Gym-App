@@ -169,6 +169,17 @@ function planFolderDelete(id){
   P.fname[id]='';
   return save();
 }
+/* What a delete of a folder takes, kept so that Undo can put it back: its name and which programmes lay in it. */
+function planFolderKeep(id){
+  const f=planFolderById(id), P=plansRead();
+  return f?{id:id,name:P.fname[id],ids:Object.keys(P.in).filter(k=>P.in[k]===id)}:null;
+}
+function planFolderBack(k){
+  if(!k||planFolderById(k.id))return false;
+  const P=plansEdit();P.fname[k.id]=k.name;
+  k.ids.forEach(x=>{if(!P.in[x])P.in[x]=k.id});   // one moved elsewhere since stays where it was put
+  return save();
+}
 function planFolderShut(id,on){
   if(!planFolderById(id))return false;
   plansEdit().fshut[id]=!!on;

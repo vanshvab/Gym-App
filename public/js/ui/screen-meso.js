@@ -571,6 +571,7 @@ function delMeso(id){
      and the Training tab stands on "My programs" until they do. */
   if(ST.draft&&ST.draft.mesoId===id){planDraftFirst();return}
   confirmSheet('Видалити план?','Збережені тренування залишаться в історії.','Видалити',function(){
-    planDelete(ST.mesos.find(m=>m.id===id));VW=null;NAV=[];render();
+    const m=ST.mesos.find(x=>x.id===id), at=ST.mesos.indexOf(m);
+    if(planDelete(m)){VW=null;NAV=[];render();planGoneToast(m,at)}
   });
 }

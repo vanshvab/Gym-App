@@ -35,6 +35,8 @@ function pdLift(){
   ['id','onclick','data-plan','data-folder','data-dropf','data-del','data-st'].forEach(function(a){f.removeAttribute(a)});
   f.setAttribute('aria-hidden','true');f.tabIndex=-1;
   f.classList.add('plfly');
+  /* The six dots are only on what is held (Ivan, 25 Dec: «сховані по дефолту»). */
+  if(!d.tile)f.insertAdjacentHTML('beforeend','<span class="plgrab">'+icon('drag',20)+'</span>');
   /* A row flies as a shorter card, so the tiles stay in sight beside it. */
   d.w=d.tile?r.width:Math.min(r.width,PD_CARD);d.gx=d.tile?d.x-r.left:Math.min(d.x-r.left,d.w-40);
   f.style.cssText='left:0;top:0;width:'+d.w+'px;height:'+r.height+'px';
@@ -144,7 +146,7 @@ function planDragDrop(id,folderId,beforeId){
   const m=ST.mesos.find(function(x){return x.id===id}); if(!m)return;
   const was=planFolderOf(m), f=folderId?planFolderById(folderId):null, to=f?f.id:'';
   if(planSort()==='manual')planPlace(m,to,beforeId); else if(was!==to)planMove(m,to); else return;
-  render();
+  viewSet('plans.dragged',true);render();
   if(was!==to)toast(f?t('plans.moved',{name:f.name}):t('plans.movedOut'));
 }
 if(typeof document!=='undefined'&&document.addEventListener){

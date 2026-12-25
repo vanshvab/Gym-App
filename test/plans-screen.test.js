@@ -84,6 +84,9 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   await open();
   is(await v(names('#plfilt .k-chip')),['All','My gym','Home'],'two gyms: a row of chips');
   is(await v("document.querySelector('.plnow .plrow').dataset.plan"),P.on,'the programme that is on stands above');
+  /* Ivan, 25 Dec: its weeks are pieces of a strip. Counted here from the programme itself: a piece a week, those behind full, those ahead empty. */
+  is(await v("(()=>{const m=ST.mesos.find(x=>x.active),w=mesoWeek(m),b=[...document.querySelectorAll('.plnow .plwks b')].map(e=>e.style.width);return [b.length===totalWeeks(m),b.slice(0,w-1).every(x=>x==='100%'),b.slice(w).every(x=>x==='0%'),b.length>1]})()"),[true,true,true,true],'its weeks are a strip: a piece for each, full up to the week it is in');
+  is(await v("(()=>{const r=document.querySelector('.plnow .plwks').getBoundingClientRect(),p=document.querySelector('.plplay'),q=p&&p.getBoundingClientRect(),at=(x,y)=>document.elementFromPoint(x,y);return [!!at(r.left+20,r.top+3).closest('.plnowb'),!p||at(q.left+q.width/2,q.top+q.height/2).closest('.plplay')===p]})()"),[true,true],'the strip opens the programme like the rest of the card, and Start stays its own button');
   is(await v("[...document.querySelectorAll('#plloose .plrow')].map(r=>r.dataset.plan).sort()"),[P.A,P.B,P.D].sort(),'and is not repeated in the list');
   is(await v("/My gym|Home/.test(document.querySelector('"+row(P.D)+"').textContent)"),false,'a programme with no gym names none');
   await a.tap('#plfilt [data-gym="'+P.home+'"]');await wait(200);
@@ -102,16 +105,18 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   await a.tap(tile(1));await wait(250);
   is(await v("[!!document.querySelector('.plfolder'),!!document.getElementById('plloose')]"),[false,true],'a second tap shuts it');
 
+  /* The list stands low under the card of the programme that is on: scrolled up from under the tab bar first, as a person does. */
+  const low=async()=>{await v("(scrollTo(0,140),1)");await wait(120)};
   /* FINGER */
-  await open();
+  await open();await low();
   let seen=await finger(await at(row(P.A)),await at(tile(1)),{see:"[document.querySelector('"+tile(1)+"').classList.contains('pdinto'),getComputedStyle(document.querySelector('"+tile(1)+" .d')).display,!!document.querySelector('.plfly'),!!document.querySelector('.swdel')]"});
   is(seen,[true,'block',true,false],'held over a folder: it is outlined and says "Drop here", the card flies, and no red action opened');
   is(await v(inF(1)),['Gamma','Alpha'],'dropped there, Alpha is in Two, after what was there');
   is(await v("[!!document.querySelector('.plfly'),!!SHEET,document.querySelectorAll('.pdlift,.pdinto').length]"),[false,false,0],'and nothing of the drag is left on the screen');
-  await open(fol[1]);
+  await open(fol[1]);await low();
   seen=await finger(await at(row(P.A)),[195,40],{see:"document.querySelector('.plout')&&document.querySelector('.plout').className"});
   is([seen,await v("planFolderOf(ST.mesos.find(m=>m.id==='"+P.A+"'))"),await v(inF(1))],['plout pdinto','',['Gamma']],'from the open folder up to "No folder": out of it');
-  await open();
+  await open();await low();
   await v("(planSortSet('manual'),render(),1)");await wait(150);
   const order="[...document.querySelectorAll('#plloose .plrow')].map(r=>r.dataset.plan)", o0=await v(order);
   await finger(await at(row(o0[0])),await at(row(o0[2]),.5,.9));
@@ -121,11 +126,11 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   const x0=await v("document.getElementById('plfolders').scrollLeft");
   await finger(await at('#plfolders .plft:nth-child(2)'),[40,400],{hold:20});
   is([x0,await v("document.getElementById('plfolders').scrollLeft>40"),await v("planFolders().map(f=>f.name)")],[0,true,['Two','One','Three']],'a swipe on the folders scrolls them and moves none');
-  await open();
+  await open();await low();
   await finger(await at(row(P.B)),[195,300],{hold:20});
   is([await v("!!SHEET"),await v("planFolderOf(ST.mesos.find(m=>m.id==='"+P.B+"'))")],[false,''],'a finger that moves at once drags nothing');
   /* right to left */
-  await open();
+  await open();await low();
   const n0=await v("ST.mesos.length"), sw1=async()=>{const s=await at(row(P.B),.7);await finger(s,[s[0]-100,s[1]],{hold:20})};
   await sw1();
   is(await v("[document.querySelectorAll('.swdel').length,Math.abs(document.querySelector('.swdel').offsetHeight-document.querySelector('"+row(P.B)+"').offsetHeight)<=1,!!SHEET,ST.mesos.length]"),[1,true,false,n0],'right to left on a row: one red action as tall as the row, nothing deleted yet');
@@ -137,7 +142,7 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   is(await v("[ST.mesos.length,ST.mesos.some(m=>m.id==='"+P.B+"'),!!document.querySelector('"+row(P.B)+"')]"),[n0-1,false,false],'Delete takes that one and no other');
 
   /* ADDING */
-  await open();
+  await open();await low();
   const last="(function(){const e=document.getElementById('plfolders').lastElementChild,f=document.querySelector('#plfolders .plft');return[e.id,e.textContent.trim(),e.offsetWidth===f.offsetWidth,Math.abs(e.offsetHeight-f.offsetHeight)<=1]})()";
   is(await v(last),['pltnew','New folder',true,true],'the last tile is a plus, "New folder", the size of a folder');
   await v("(document.getElementById('plfolders').scrollLeft=9999,1)");await wait(200);
@@ -150,9 +155,18 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   await v("(planFolderDelete(planFolders().pop().id),1)");
   /* the sheet and the pull */
   const pull=async()=>{const g=await at('#scrim .grabwrap');await finger(g,[g[0],g[1]+330],{hold:30});await wait(250);return v("[!!SHEET,!!document.querySelector('#scrim .sheet')]")};
-  await open();await a.tap('#plplus');await wait(400);
+  await open();await low();await a.tap('#plplus');await wait(400);
   is(await v("[...document.querySelectorAll('#plplusm button')].map(b=>b.id)"),['plready','plblank','plbring','plnewfolder','plempty'],'"+" opens one sheet: ready-made, blank, bring over, folder, empty workout');
   is(await pull(),[false,false],'pulled down with a finger it closes');
+  /* Ivan, 25 Dec: the six dots are not in the list; a delete by mistake is taken back, and another device lets it stand. */
+  is(await v("document.querySelectorAll('#plgroups .plgrab').length"),0,'no dots stand in the list');
+  const undo=await v(`(()=>{const k=()=>ST.mesos.map(m=>m.id).join(), x=ST.mesos.find(m=>!m.active), was=k(), old=JSON.parse(JSON.stringify(ST));
+    planDeleteGo(x.id);const gone=k()!==was, b=document.querySelector('#island .iact');if(b)b.click();
+    const met=(l,r)=>syncSweepGone(syncMerge(l,r),l,r), has=s=>(s.mesos||[]).some(m=>m.id===x.id), tomb=JSON.parse(JSON.stringify(old));tomb.mesos=tomb.mesos.filter(m=>m.id!==x.id);tomb.gone=Object.assign({},ST.gone);
+    const f=planFolders()[0], inF=()=>Object.keys(plansRead().in).filter(i=>plansRead().in[i]===f.id).sort().join(), had=inF(), keep=planFolderKeep(f.id);
+    planFolderDelete(f.id);const fg=!planFolderById(f.id);planFolderBack(keep);
+    return [gone,k()===was,has(met(JSON.parse(JSON.stringify(ST)),tomb)),has(met(JSON.parse(JSON.stringify(tomb)),old)),fg,planFolderById(f.id).name===f.name&&inF()===had]})()`);
+  is(undo,[true,true,true,false,true,true],'Undo puts a program back in its place and it survives a merge with a device that knows it deleted; without Undo it stays deleted; a folder comes back with its programs');
   await a.tap('#plplus');await wait(400);await p.touchscreen.tap(195,30);await wait(400);
   is(await v("!!SHEET"),false,'a tap outside closes it');
   await v("(planFolderSheet('"+fol[1]+"'),1)");await wait(400);

@@ -59,7 +59,7 @@ function viewPlans(){
   else{
     const loose=V.loose.filter(m=>m!==V.now);
     if(loose.length)parts.push('<div class="plgroup" id="plloose" data-dropf="">'+
-      (V.folders.length?'<h3 class="plsec">'+esc(t('plans.noFolder'))+'</h3>':'')+uiList(loose.map(m=>planRowHtml(m,D)))+'</div>');
+      (V.folders.length?'<h3 class="plsec">'+esc(t('plans.noFolder'))+'</h3>'+(viewOf('plans.dragged',false)?'':'<p class="plhint">'+esc(t('plans.holdHint'))+'</p>'):'')+uiList(loose.map(m=>planRowHtml(m,D)))+'</div>');
     else if(V.gym&&!V.folders.length&&!V.now)parts.push('<p class="muted sm" id="plnomatch">'+esc(t('plans.gymEmpty'))+'</p>');
   }
   if(!any)parts.push('<div class="plnone" id="plnone"><img src="'+planPicSrc('')+'" alt="" width="180" height="180"><b>'+esc(t('plans.none'))+'</b>'+
@@ -78,14 +78,24 @@ function plansFilter(cur){
   const chip=(v,label)=>'<button type="button" class="k-chip'+(v===cur?' on':'')+'" data-gym="'+esc(v)+'" aria-pressed="'+(v===cur)+'" onclick="plansGymSet(\''+v+'\')">'+esc(label)+'</button>';
   return'<div class="plstrip plfilt" id="plfilt" role="group" aria-label="'+esc(t('plans.byGym'))+'">'+chip('',t('plans.all'))+gymIds().map(id=>chip(id,gyName(gymFace(id)))).join('')+'</div>';
 }
+/* Its weeks as a strip, a piece for each: the weeks behind it are full, the one it is in by the days done (Ivan, 25 Dec:
+   «було прикольно, щоб позначалася також по тижнях»). A programme with no end has no strip; the words say the week. */
+function planWeeksHtml(m,st){
+  if(!st.weeks)return'';
+  const over=mesoFinished(m);let h='';
+  for(let i=1;i<=st.weeks;i++)h+='<i><b style="width:'+(over||i<st.week?100:i===st.week?Math.min(100,Math.round(st.day/Math.max(1,st.days)*100)):0)+'%"></b></i>';
+  return'<span class="plwks" aria-hidden="true">'+h+'</span>';
+}
 /* The programme that is on: a tap opens its actions, the button starts today's
    workout (tabs.js, tscToday) and is there only while there is one to start. */
 function planNowHtml(m,D){
   const st=planStatus(m), g=D.gyms[m.id];
   const at=st.weeks?t('train.planAtWeek',{w:st.week,of:st.weeks}):t('train.planAtWeekPlain',{w:st.week});
+  const f=planFolderById(planFolderOf(m)), left=Math.max(0,st.days-st.day), sub=[g?gyName(gymFace(g)):'',st.weeks?'':at].filter(Boolean).join(', ');
   return'<div class="plnow"><button type="button" class="plrow plnowb" data-plan="'+esc(m.id)+'" data-st="'+st.s+'" onclick="planSheet(\''+m.id+'\')">'+
-    '<span class="k-sub plnowt">'+esc(t('plans.now'))+'</span><b class="k-label">'+esc(m.name)+'</b><span class="k-sub">'+esc(plansCap([g?gyName(gymFace(g)):'',at].filter(Boolean).join(', ')))+'</span></button>'+
-    (tscTodayOn()?'<button type="button" class="plplay" id="plplay" aria-label="'+esc(t('tabsc.today'))+'" onclick="tscToday()">'+icon('play',24)+'</button>':'')+'</div>';
+    '<span class="k-sub plnowt"><b>'+esc(t('plans.stActive'))+'</b>'+(f?' · '+esc(t('plans.inFolder',{name:f.name})):'')+'</span><b class="k-label">'+esc(m.name)+'</b>'+(sub?'<span class="k-sub">'+esc(plansCap(sub))+'</span>':'')+'</button>'+
+    (tscTodayOn()?'<button type="button" class="plplay" id="plplay" aria-label="'+esc(t('tabsc.today'))+'" onclick="tscToday()">'+icon('play',24)+'</button>':'')+planWeeksHtml(m,st)+
+    (st.weeks?'<p class="plnowl"><span>'+esc(plansCap(at))+'</span><span>'+esc(left?t('plans.leftWeek',{n:left}):t('plans.weekDone'))+'</span></p>':'')+'</div>';
 }
 /* A folder's picture: the plain folder until another is chosen (planPic). The
    colour and the icon picked before stay stored and still show in "Move to…". */
@@ -167,7 +177,9 @@ function planFolderSheet(id){
 function planFolderAskDelete(id){
   const f=planFolderById(id); if(!f){closeSheet();return}
   confirmSheet(t('plans.folderDeleteQ',{name:f.name}),t('plans.folderDeleteBody'),t('plans.folderDeleteOk'),function(){
-    planFolderDelete(id);render();toast(t('plans.folderDeleted'));
+    const back=planFolderKeep(id);
+    planFolderDelete(id);render();
+    toast(t('plans.folderDeleted'),{action:{label:t('plans.undo'),fn:function(){planFolderBack(back);render()}}});
   });
 }
 function planFolderOrderSheet(){
