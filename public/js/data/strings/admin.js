@@ -218,6 +218,12 @@ strings('admin',{
   itProgN:    ['Free plan: up to {n}', 'Безкоштовно: до {n}'],
   itStats:    ['Older statistics', 'Давніша статистика'],
   itStatsN:   ['Free plan: the last {n} months', 'Безкоштовно: останні {n} місяці'],
+  itMeso:     ['More mesocycles', 'Більше мезоциклів'],
+  itMesoN:    {en:{one:'Free plan: {n} program at a time',other:'Free plan: {n} programs at a time'},uk:{one:'Безкоштовно: {n} програма за раз',few:'Безкоштовно: {n} програми за раз',many:'Безкоштовно: {n} програм за раз',other:'Безкоштовно: {n} програми за раз'}},
+  itStw:      ['More interval workouts', 'Більше інтервальних тренувань'],
+  itEx:       ['More exercises of one\'s own', 'Більше своїх вправ'],
+  itGym:      ['More gyms', 'Більше залів'],
+  itRec:      ['More recipes of one\'s own', 'Більше своїх рецептів'],
   itConn:     ['More connections', 'Більше підключень'],
   itConnN:    ['Free plan: {n}, and Garmin is not counted', 'Безкоштовно: {n}, Garmin не рахується']
 });

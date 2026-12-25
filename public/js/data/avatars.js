@@ -133,7 +133,7 @@ function avaFor(handle,name,v,cls){
   const me=!!handle&&typeof signedIn==='function'&&signedIn()&&!!CL().user&&CL().user.handle===handle, own=me?ST.profile.avatar:null;
   if(!v&&!me&&handle&&typeof clAvaV==='function')v=clAvaV(handle);
   if(own)v=0;
-  return'<span class="fava '+(own?'hasimg':avaTint(handle||name))+(cls?' '+cls:'')+'"'+(v?' data-ava="'+esc(handle)+':'+(+v)+'"':'')+' aria-hidden="true">'+
+  return'<span class="fava '+(own?'hasimg':avaTint(handle||name))+(cls?' '+cls:'')+(typeof proOf==='function'&&proOf(handle)?' has-pro':'')+'"'+(v?' data-ava="'+esc(handle)+':'+(+v)+'"':'')+' aria-hidden="true">'+
     (own?'<img src="'+own+'" alt="">':v?avaBlank():avaAnimal(handle||name))+'</span>';
 }
 /* The same number for the same person on every device: read from their nickname. */

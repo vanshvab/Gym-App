@@ -128,7 +128,7 @@ function setOpen(scr){
 const setBody=g=>'<div class="setpage">'+stPage(g)+'</div>';
 function viewSettings(){
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
-  const me=uiRow({cls:'st-me',raw:true,pic:avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase()),label:esc(nm||t('set.noName')),
+  const me=uiRow({cls:'st-me',raw:true,pic:avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase()),label:meNamed(esc(nm||t('set.noName'))),
     sub:esc(acc&&acc.email?acc.email:t('set.notIn')),end:acc?'':signDotHtml(),onclick:'idSheet()',chev:true,attr:'id="p_me"'});
   const ps=typeof pushState==='function'?pushState():'none';
   const nv=t(ps==='on'?(notifPrefs().quiet.on?'set.nQuietOn':'set.on'):{denied:'set.nBlocked',home:'set.nHomeV',none:'set.nNoneV'}[ps]||'set.off');
@@ -463,7 +463,7 @@ function viewSetId(keep){
   setTimeout(idWire,0);
   const acc=signedIn()?CL():null;
   return uiScreen({title:t('profile.id'),body:'<div class="setpage">'+
-    '<div class="st-hero"><div class="avaedit">'+avaHtml('meava',ini)+'<b>'+esc(nm||t('set.noName'))+'</b>'+(acc&&acc.email?'<small>'+esc(acc.email)+'</small>':'')+
+    '<div class="st-hero"><div class="avaedit">'+avaHtml('meava',ini)+meNamed('<b>'+esc(nm||t('set.noName'))+'</b>')+(acc&&acc.email?'<small>'+esc(acc.email)+'</small>':'')+
       '<button class="avalink" onclick="avaTap()">'+icon('camera',18)+esc(t(ST.profile.avatar?'set.photoChange':'set.photoAdd'))+'</button></div></div>'+
     /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
@@ -1073,12 +1073,14 @@ if(typeof uiFormDef==='function')uiFormDef('se',{get title(){return t('sedit.for
    square and kept small (256 px JPEG, ~15 KB) right in the profile, so it
    travels with the backup and the sync like the rest of it — and a copy on
    the server that friends see (data/avatars.js, worker/avatar.js). */
+/* One's own name with the Pro label right of it, while there is Pro. */
+const meNamed=html=>proShown()&&proOwn()?'<span class="k-named">'+html+uiPro({in:true})+'</span>':html;
 function avaHtml(cls,ini,edit){
   const a=ST.profile.avatar;
   /* no photo: the same animal friends see (data/avatars.js avaAnimal) */
   const who=signedIn()&&CL().user&&CL().user.handle||ST.profile.name||ini;
   const inner=a?'<img src="'+a+'" alt="">':avaAnimal(who);
-  const c=cls+(a?' hasimg':' '+avaTint(who));
+  const c=cls+(a?' hasimg':' '+avaTint(who))+(proShown()&&proOwn()?' has-pro':'');
   if(!edit)return '<span class="'+c+'">'+inner+'</span>';
   return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }

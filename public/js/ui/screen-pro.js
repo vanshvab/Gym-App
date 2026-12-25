@@ -10,7 +10,7 @@
 const PRO_SELLER={name:'Shvab Systems',org:'931 868 535',mail:'hello@overhuman.app'};
 /* ok: the request to start at once, ticked by the person each time — never remembered, never ticked for them.
    back: '' | 'checking' | 'done' | 'none', the return from the payment page; 'left' after a withdrawal, `at` its moment. */
-let PROUI={ok:false,need:false,back:'',run:0,why:''};   // why: 'programs' | 'stats' | 'integrations', what was tapped to come here
+let PROUI={ok:false,need:false,back:'',run:0,why:''};   // why: a key of PRO_DOORS, 'stats' or 'integrations': what was tapped to come here
 const PRO_CHECK_MS=2500, PRO_CHECKS=8;       // the payment page's news reaches the server in seconds; asked for 20 s, then by hand
 
 const proDay=d=>{const x=new Date(d);return fmtDate(/^\d{4}-\d{2}-\d{2}$/.test(String(d))?String(d):x,{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')};   // cyr-ok the "р." Intl puts after a Ukrainian year
@@ -33,11 +33,12 @@ function proImg(name){
   const one=(cls,th)=>'<img class="'+cls+'" src="/img/pro/'+name+'-'+th+'.webp" alt="" loading="lazy" decoding="async">';
   return one('pic-dk','dark')+one('pic-lt','light');
 }
+const PRO_WHYPIC={programs:'rack',exercises:'rack',gyms:'rack',stats:'steps',meso:'steps',workouts:'steps',integrations:'pair',recipes:'pair'};
 function proHero(v){
   /* the day the payment arrives has a picture of its own: the finish line */
   if(proDone(v))return'<div class="pro-hero" data-pic="finish" aria-hidden="true"><img src="/img/signin/elephant2.webp" alt="" decoding="async"></div>';
-  const why=proWhyNow(), k=why==='programs'?'rack':why==='stats'?'steps':why==='integrations'?'pair':PROUI.back&&PROUI.back!=='done'?'have':
-    v&&v.k==='failing'?'fail':v&&(v.k==='paid'||v.k==='ending')?'mine':'have';
+  const why=proWhyNow(), k=PRO_WHYPIC[why]||(PROUI.back&&PROUI.back!=='done'?'have':
+    v&&v.k==='failing'?'fail':v&&(v.k==='paid'||v.k==='ending')?'mine':'have');
   return'<div class="pro-hero" data-pic="'+k+'" aria-hidden="true">'+proImg(k)+'</div>';
 }
 /* One sentence, said large up to its first comma and quietly after it: "Free until 5 January, | then so much a month". */
@@ -84,20 +85,30 @@ function proAsk(){
 function proOpen(why){PROUI={ok:false,need:false,back:'',run:PROUI.run+1,why:typeof why==='string'?why:''};go('pro');proAsk()}
 /* The label itself was tapped. */
 function proTap(){if(SHEET)closeSheet();proOpen()}
-/* The one door a new program goes through. True: the free places are taken, and the Pro screen says so instead. */
-function proDoor(){
-  if(planRoom())return false;
+/* The one door a new thing of one's own goes through: what was tapped → is there room for one more. True: the free
+   places are taken, and the Pro screen says so instead. `id`: the program a mesocycle is begun on. */
+const PRO_DOORS={programs:()=>planRoom(),meso:id=>ownRoom('mesocycles',id),exercises:()=>ownRoom('exercises'),recipes:()=>ownRoom('recipes'),
+  workouts:()=>ownRoom('workouts'),gyms:()=>ownRoom('gyms')};
+function proDoor(why,id){
+  const w=PRO_DOORS[why]?why:'programs';
+  if(PRO_DOORS[w](id))return false;
   if(SHEET)closeSheet();
-  proOpen('programs');return true;
+  proOpen(w);return true;
 }
 /* What was tapped and why it led here; gone as soon as it no longer holds. */
-const proWhyNow=()=>PROUI.back?'':PROUI.why==='programs'&&!planRoom()?'programs':PROUI.why==='stats'&&statsSince()?'stats':PROUI.why==='integrations'&&!connRoom()?'integrations':'';
+function proWhyNow(){
+  const w=PROUI.back?'':PROUI.why;
+  return(PRO_DOORS[w]?!PRO_DOORS[w]():w==='stats'?statsSince():w==='integrations'?!connRoom():false)?w:'';
+}
+const PRO_WHY={exercises:'pro.whyExSub',recipes:'pro.whyRecSub',workouts:'pro.whyStwSub',gyms:'pro.whyGymSub'};
 function proWhyBlock(){
   const w=proWhyNow(); if(!w)return'';
   const big=(n,k,sub)=>'<p class="pro-num">'+esc(t('pro.whyCount',{n:Math.max(n,k),k:k}))+'</p>'+proP(sub);
+  const say=(k,p,sub)=>'<p class="pro-now"><b>'+esc(t(k,p))+'</b></p>'+proP(sub);
   return'<div class="pro-why" id="pro_why" data-why="'+w+'">'+(w==='programs'?big(planOwnCount(),proLimit('programmes'),'pro.whyProgSub'):
     w==='integrations'?big(connHeld().length,proLimit('integrations'),'pro.whyConnSub'):
-    '<p class="pro-now"><b>'+esc(t('pro.whyStats',{n:proLimit('statsMonths')}))+'</b></p>'+proP('pro.whyStatsSub'))+'</div>';
+    w==='meso'?say('pro.whyMeso',{name:mesoHolder().name},'pro.whyMesoSub'):
+    PRO_WHY[w]?big(ownHeld(w),proLimit(w),PRO_WHY[w]):say('pro.whyStats',{n:proLimit('statsMonths')},'pro.whyStatsSub'))+'</div>';
 }
 function proStatsMark(){
   if(!statsSince())return'';
@@ -122,8 +133,8 @@ function proFrom(k){
 }
 
 /* ---------- what Pro adds ---------- */
-/* Only what the owner's list has under Pro (proAdds). One strip to swipe: a large picture of the thing on the tile's own surface, its name and one line. */
-function proTile(id,pic,title,text){return'<div class="pro-tile" data-tile="'+id+'"><div class="pro-pic" aria-hidden="true">'+pic+'</div><b>'+esc(title)+'</b><span>'+esc(text)+'</span></div>'}
+/* A row: a picture of the real thing on the tile's own surface, its name and one line. The older pictures are drawn at
+   280 x 220 and shown at .4 of that (.pro-th). */
 const proPair=(a,b)=>'<img class="'+a+'" src="'+b+'" alt="" loading="lazy" decoding="async">';
 const proGym=id=>'<span>'+proPair('pic-dk','/img/eq/gym/'+id+'.webp')+proPair('pic-lt','/img/eq/gym/'+id+'-l.webp')+'</span>';
 /* The label of a packet of oats, with the catalogue's own numbers. */
@@ -139,22 +150,43 @@ function proFig(lit,cls){
   const crop=h=>h.replace('xMidYMid meet','xMidYMin slice'), fig=how=>crop(bplFig('f',lit,null,how));
   return'<div class="'+cls+'">'+bplOr(bplLite('f','lite'),fig('still'),()=>fig('lite'))+'</div>';
 }
-function proTiles(){
-  const f=proFree()||{}, out=[], T=(k,id,pic,a,b,p)=>{if(proAdds(k))out.push(proTile(id,pic,t(a),t(b,p)))};
-  T('explain','explain',proFig({chest:1},'pro-chest'),'pro.whyT','pro.whyD');
-  T('label','label',proLabelPic(),'pro.labelT','pro.labelD');
-  /* swaps and the next block share a tile; with one of them free for everybody it names the other alone */
+/* The new rows' pictures, drawn at the size they are seen. */
+const proBlocksPic=()=>'<div class="pro-blocks">'+[2,3,4,5,1].map((n,i)=>'<span'+(i===4?'':' class="now"')+'>'+'<i></i>'.repeat(n)+'</span>').join('')+'</div>';
+const PRO_STEPS=[[10,30],[10,40],[8,82,1],[7,30],[8,82,1],[7,30],[8,82,1],[7,30],[8,82,1],[14,34]];   // an example: warm-up, four hard intervals, cool-down
+const proStepsPic=()=>'<div class="pro-steps">'+PRO_STEPS.map(x=>'<i'+(x[2]?' class="now"':'')+' style="flex:'+x[0]+';height:'+x[1]+'%"></i>').join('')+'</div>';
+const proPhoto=(src,whole)=>'<img class="pro-photo'+(whole?' whole':'')+'" src="'+src+'" alt="" loading="lazy" decoding="async">';
+/* Only what the owner's list has under Pro (proAdds), in four groups, one row each (Ivan, 25 Dec: «Кльово виглядає»);
+   the numbers are the server's own (proFree). A group with nothing in it is not drawn. */
+function proItem(id,pic,title,text,own){return'<li class="pro-item" data-item="'+id+'"><div class="pro-th" aria-hidden="true">'+(own?pic:'<div class="pro-pic">'+pic+'</div>')+'</div><div><b>'+esc(title)+'</b><p>'+esc(text)+'</p></div></li>'}
+function proList(){
+  const f=proFree()||{}, I=(k,id,pic,a,b,own)=>proAdds(k)?proItem(id,pic(),t(a),t(b,{n:f[k]}),own):'';
+  /* swaps and the next block share a row; with one of them free for everybody it names the other alone */
   const sw=proAdds('swap'), dr=proAdds('draft');
-  T(sw?'swap':'draft','swap','<div class="pro-swap">'+proGym('benchpress')+proGym('dumbbell')+'</div>',sw&&dr?'pro.swapT':sw?'pro.swapOne':'pro.draftOne','pro.swapD');
-  T('weekly','weekly','<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"></div>','pro.weekT','pro.weekD');
-  T('statsMonths','stats',proYearPic(),'pro.histT','pro.histD',{n:f.statsMonths});
-  T('programmes','programs','<div class="pro-parts">'+['chest','back','core'].map(k=>'<span>'+bplPart(k)+'</span>').join('')+'</div>','pro.progT','pro.progD',{n:f.programmes});
-  T('integrations','integrations','<div class="pro-bar"><img src="/img/things/barbell.webp" alt="" loading="lazy" decoding="async"></div>','pro.connT','pro.connD',{n:f.integrations});
-  T('supp','supp','<div class="pro-jar"><i></i><b>'+esc(t('pro.suppX'))+'</b></div>','pro.suppT','pro.suppD');
-  /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
-  if(!ageMinorNow())T('bodyfat','bodyfat','<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD');
-  if(!out.length)return'';
-  return'<section class="pro-gets"><h3 class="pro-h">'+esc(t('pro.gets'))+'</h3><div class="hstrip pro-strip" id="pro_strip" tabindex="0" role="group" aria-label="'+esc(t('pro.gets'))+'">'+out.join('')+'</div></section>';
+  const G=[['pro.gAnalysis',[
+      I('explain','explain',()=>proFig({chest:1},'pro-chest'),'pro.whyT','pro.whyD'),
+      I('weekly','weekly',()=>'<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"></div>','pro.weekT','pro.weekD'),
+      I('statsMonths','stats',proYearPic,'pro.histT','pro.histD')]],
+    ['pro.gFood',[
+      I('recipes','recipes',()=>proPhoto('/img/recipes/chicken-rice-broccoli-m.webp'),'pro.recT','pro.recD',1),
+      I('label','label',proLabelPic,'pro.labelT','pro.labelD'),
+      I('supp','supp',()=>'<div class="pro-jar"><i></i><b>'+esc(t('pro.suppX'))+'</b></div>','pro.suppT','pro.suppD'),
+      /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
+      ageMinorNow()?'':I('bodyfat','bodyfat',()=>'<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD')]],
+    ['pro.gTrain',[
+      I('mesocycles','meso',proBlocksPic,'pro.mesoT','pro.mesoD',1),
+      I('programmes','programs',()=>'<div class="pro-parts">'+['chest','back','core'].map(k=>'<span>'+bplPart(k)+'</span>').join('')+'</div>','pro.progT','pro.progD'),
+      I('workouts','workouts',proStepsPic,'pro.stwT','pro.stwD',1),
+      I('exercises','exercises',()=>'<div class="pro-own">'+proGym('dumbbell')+'</div>','pro.exT','pro.exD',1),
+      I('gyms','gyms',()=>proPhoto('/img/places/gym.webp'),'pro.gymT','pro.gymD',1),
+      I(sw?'swap':'draft','swap',()=>'<div class="pro-swap">'+proGym('benchpress')+proGym('dumbbell')+'</div>',sw&&dr?'pro.swapT':sw?'pro.swapOne':'pro.draftOne','pro.swapD')]],
+    ['pro.gOther',[
+      I('integrations','integrations',()=>'<div class="pro-bar"><img src="/img/things/barbell.webp" alt="" loading="lazy" decoding="async"></div>','pro.connT','pro.connD')]]]
+    .map(g=>[g[0],g[1].filter(Boolean)]);
+  if(!G.some(g=>g[1].length))return'';
+  /* what the money is for: no item of the plan, so it stands only beside some */
+  G[3][1].push(proItem('support',proPhoto('/img/plans/f-heart.webp',1),t('pro.supT'),t('pro.supD'),1));
+  return'<section class="pro-gets" id="pro_gets"><h3 class="pro-h">'+esc(t('pro.gets'))+'</h3>'+
+    G.filter(g=>g[1].length).map(g=>'<h4 class="pro-gh">'+esc(t(g[0]))+'</h4><ul class="pro-list">'+g[1].join('')+'</ul>').join('')+'</section>';
 }
 
 /* The server's refusals are codes; each has its own sentence here, anything else is said as it came. */
@@ -375,7 +407,7 @@ function viewPro(){
   const one=!!(m&&v)&&!why&&(proDone(v)||v.k==='failing'&&!PROUI.back);
   const body=proHero(v)+
     '<div class="pro-top'+(one?' one':'')+(one&&proDone(v)&&Date.now()-(PROUI.glad||0)<1200?' glad':'')+'"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
-    (m&&v?proManage(v,m):'')+(one?'':proTiles())+(m&&v?proAfterwards(v)+proAge(v):'');
+    (m&&v?proManage(v,m):'')+(one?'':proList())+(m&&v?proAfterwards(v)+proAge(v):'');
   return'<div class="pro">'+uiScreen({body:body})+'</div>';
 }
 function proRetry(btn){uiBusy(btn,()=>proLoad()).then(render)}

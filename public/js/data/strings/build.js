@@ -30,6 +30,8 @@ strings('build',{
   noThrH:   ['Then every step shows its heart rate','Тоді кожен крок матиме свій пульс'],
   keep:     ['Keep in My workouts','Зберегти в «Мої тренування»'],
   keepSub:  ['To put it on other days too','Щоб ставити й на інші дні'],
+  keepFull: {en:{one:'{n} is kept already. More with Pro',other:'{n} are kept already. More with Pro'},
+    uk:{one:'{n} вже збережено. Більше з Pro',few:'{n} вже збережено. Більше з Pro',many:'{n} вже збережено. Більше з Pro',other:'{n} вже збережено. Більше з Pro'}},
   save:     ['Save','Зберегти'],
   saved:    ['Saved','Збережено'],
   bad:      ['This workout is too long. A day is the limit.','Тренування задовге. Межа — доба.'],

@@ -77,7 +77,7 @@ function frStrip(ok){
   return'<div class="frstrip" id="frstrip">'+ok.slice(0,FR_CARDS).map(function(f){return frOne(f,last[f.handle])}).join('')+'</div>';
 }
 function frOne(f,w){
-  const who=clOpenBtn(f,avaFor(f.handle,clName(f),f.ava)+'<span class="frt"><b>'+usr(clName(f))+'</b>'+(w?'<span>'+esc(feedWhen(w))+'</span>':'')+'</span>','frwho');
+  const who=clOpenBtn(f,avaFor(f.handle,clName(f),f.ava)+'<span class="frt">'+proName(f.handle,'<b>'+usr(clName(f))+'</b>')+(w?'<span>'+esc(feedWhen(w))+'</span>':'')+'</span>','frwho');
   const say='<button type="button" class="frsay" aria-label="'+esc(t('crewlook.messageTo',{name:clName(f)}))+'" onclick="clProfChat(\''+uiAttr(f.handle)+'\')">'+icon('comment',18)+'<span>'+esc(t('morefr.say'))+'</span></button>';
   const more='<button type="button" class="fact frmore" aria-label="'+esc(t('morefr.more',{name:clName(f)}))+'" onclick="frMore(\''+uiAttr(f.handle)+'\')">'+icon('more',20)+'</button>';
   const acts=function(like){return'<div class="fracts">'+say+like+more+'</div>'};

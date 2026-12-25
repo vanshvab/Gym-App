@@ -58,6 +58,8 @@ function planState(from){
   /* The program's later blocks, each a plan of its own, filed beside this one
      when it starts (ui/screen-onboard.js, runStartNow). */
   P.queue=from&&Array.isArray(from.queue)?from.queue:[];
+  /* The program this is a new round of (runFromPlan): its own mesocycle never stands in the way of it. */
+  P.from=from&&from.from?from.from:null;
   /* The days exactly as the library gave them. While they still read the
      same, a new number of days is the library's to answer (mbDays). */
   P.lib=from&&from.lib?JSON.stringify(P.days):null;

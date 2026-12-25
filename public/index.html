@@ -6419,13 +6419,29 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-main{font-size:var(--fs-lg);font-weight:600;line-height:1.4}
 .pro-h{font-size:var(--fs-xl);font-weight:700;line-height:1.2;letter-spacing:-.01em}
 .pro-foot,.pro-foot .pro-sub{color:var(--fg-2);font-size:var(--fs-md);line-height:1.45}
-/* what Pro adds: a strip to swipe, each tile one surface with one large picture */
-.pro-gets{display:flex;flex-direction:column;gap:var(--sp-3)}
-.hstrip.pro-strip{gap:var(--sp-3);overflow-y:hidden;align-items:stretch}
-.pro-tile{flex:0 0 min(72%,300px);scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--sp-1);padding:0 0 var(--sp-5);border-radius:var(--r);background:var(--tile);overflow:hidden}
-.pro-tile>b{font-size:var(--fs-lg);font-weight:700;line-height:1.25;margin:var(--sp-3) var(--sp-4) 0}
-.pro-tile>span{color:var(--fg-2);font-size:var(--fs-md);line-height:1.35;margin:0 var(--sp-4)}
-.pro-pic{height:240px;overflow:hidden}
+/* what Pro adds: a list in groups, a row each, the picture on the left */
+.pro-gets{display:flex;flex-direction:column}
+.pro .pro-gh{margin:28px 0 var(--sp-1);font-size:var(--fs-xl);font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.pro-gets>.pro-h{font-size:var(--fs-2xl)}
+.pro-gets>.pro-h+.pro-gh{margin-top:var(--sp-4)}
+.pro-list{list-style:none;margin:0;padding:0}
+.pro-item{display:grid;grid-template-columns:112px minmax(0,1fr);gap:var(--sp-4);align-items:center;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
+.pro-item:last-child{border-bottom:0}
+.pro-item b{display:block;font-size:17px;font-weight:700;line-height:1.25}
+.pro .pro-item p{margin:var(--sp-1) 0 0;font-size:15px;line-height:1.35;color:var(--fg-2)}
+.pro-th{width:112px;height:88px;border-radius:16px;background:var(--tile);overflow:hidden}
+.pro-th>.pro-pic{width:280px;height:220px;transform:scale(.4);transform-origin:0 0}
+.pro-photo{display:block;width:100%;height:100%;object-fit:cover}
+.pro-photo.whole{object-fit:contain}
+.pro-own{height:100%;padding:6px}
+.pro .pro-own img{background:none;width:100%;height:100%;object-fit:contain}
+.pro-blocks{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:100%;padding-bottom:14px}
+.pro-blocks span{display:flex;flex-direction:column;gap:4px}
+.pro-blocks i{width:13px;height:9px;border-radius:3px;background:var(--ctl-press)}
+.pro-steps{display:flex;align-items:flex-end;gap:3px;height:100%;padding:18px 12px 0}
+.pro-steps i{border-radius:4px 4px 0 0;background:var(--ctl-press)}
+.pro-blocks .now i,.pro-steps i.now{background:var(--pro)}
+.pro-pic{overflow:hidden}
 .pro-pic img{background:none}
 .pro-pic>div{width:100%;height:100%}
 /* the body map's violet, deepened for a figure this large */
@@ -6574,6 +6590,28 @@ html:has(#view .pro) nav.tabbar{display:none}
 .k-pro.big{font-size:var(--fs-lg);padding:2px 9px}
 .k-probtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);margin-block:-12px;padding:0;background:none;color:inherit;touch-action:manipulation}
 .k-probtn:active .k-pro{opacity:.7}
+/* A person with Pro (Ivan, 25 Dec: «Ідея з рамкою ок… просто плажку зробити pro на фіолетовому фоні, десь біля імені
+   зверху, справа»): a violet frame around the face, off it by a gap where whatever is behind shows, and the label right of
+   the name, a little raised. Drawn outside the box, so the face keeps its size and nothing around it moves. */
+.has-pro{--fr:3px;outline:var(--fr) solid #7650E8;outline-offset:var(--fr)}
+.fava.has-pro:not(.cl-ava):not(.fa-ava),.idav.has-pro,.fava.cl-headava.has-pro,.cl-runava .has-pro,.fava.cl-rxava.has-pro{--fr:2px}
+.frwho .fava.has-pro,.st-me .idav.has-pro{--fr:3px}
+.cl-pava.has-pro.has-pro,.meava.has-pro{--fr:4px}
+/* the mask that cuts the online mark's notch would cut the frame too: there the frame is the cell's */
+.cl-face:has(>.has-pro){--fr:3px;border-radius:var(--ava-r);outline:var(--fr) solid #7650E8;outline-offset:var(--fr)}
+.cl-face>.has-pro{outline:none}
+.hstrip.cl-strip:has(.has-pro){margin:-6px;padding:6px 6px calc(var(--sp-1) + 6px);scroll-padding:0 6px}
+/* the small faces that lie over one another carry no frame */
+.pd-faces .has-pro{outline:none}
+.k-named.k-named{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;overflow:visible}
+.k-named.k-named>b{min-width:0;color:var(--fg)}
+.cl-top .k-named{flex:1 1 auto}
+.cl-top .k-named .cl-nm{flex:0 1 auto}
+.k-named .k-pro.k-pro{position:relative;top:-2px;margin-block:-3px;padding:2px 7px;font-size:14px;color:#fff}
+.frwho .k-named{gap:6px}
+.frwho .k-named .k-pro.k-pro,.chatwho .k-named .k-pro.k-pro,.pd-com .k-named .k-pro.k-pro{font-size:12px;padding:1px 6px}
+.cl-phero .k-named{align-items:flex-start;justify-content:center;gap:10px;margin-top:var(--sp-2)}
+.cl-phero .k-named .k-pro.k-pro{font-size:var(--fs-lg);padding:2px 9px;top:0;margin-block:0}
 .menm{display:flex;align-items:center;gap:var(--sp-1)}
 .menm b{min-width:0}
 /* ---------- My gyms (ui/screen-gyms.js; Ivan, 22 Dec: «Це окей, все, одобрюю») ----------
@@ -7444,6 +7482,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/garmin-link.js"></script>
 <script src="js/domain/stations.js"></script>
 <script src="js/domain/gyms.js"></script>
+<script src="js/domain/own-room.js"></script>
 <script src="js/domain/gym-spot.js"></script>
 <script src="js/domain/avoid.js"></script>
 <script src="js/domain/programs.js"></script>
