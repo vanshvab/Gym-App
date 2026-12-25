@@ -63,13 +63,15 @@ function proPlanSay(){
   const d={date:(new Date(v.until)-Date.now()<330*864e5?fmtDate(new Date(v.until),{day:'numeric',month:'long'}):proDay(v.until)).replace(' ','\u00a0')};
   return v.k==='paid'?['OVERHUMAN Pro',t('pro.cardRenews',d)]:[t('pro.rowEnds',d),t('pro.cardAll')];
 }
-/* Ivan, 25 Dec: «зроби кілька індивідуальних фото… бо постійно використовуєш одні і ті ж». With Pro the picture changes
-   with the month; the free plan and a payment that failed have their own. No answer yet: none, so nothing is swapped. */
-const PRO_MONTHPIC=['back','rings','ropes'];
+/* Ivan, 25 Dec: «зроби кілька індивідуальних фото… бо постійно використовуєш одні і ті ж», «тематичні мають
+   використовувати відповідні фото». Each state has the picture that says it: a key to a locker signed out, before and
+   after on the free plan, a card torn in two when a payment failed, an hourglass when Pro is ending, the king on the board
+   when it is for good. With Pro the picture changes with the month. No answer yet: none, so nothing is swapped. */
+const PRO_MONTHPIC=['start','wall','back','rings','pull'], PRO_STATEPIC={free:'grow',failing:'card',ending:'time'};
 function proPlanPic(){
   const v=signedIn()?proNow():null, one=k=>'<img class="p-'+k+'" src="/img/pro/plan-'+k+'.webp" alt="" loading="lazy" decoding="async">';
-  if(!v)return signedIn()?'':one('pull');
-  return v.k==='failing'?'<span class="p-fail">'+proImg('fail')+'</span>':one(v.k==='free'?'pull':PRO_MONTHPIC[new Date().getMonth()%PRO_MONTHPIC.length]);
+  if(!v)return signedIn()?'':one('key');
+  return one(PRO_STATEPIC[v.k]||(v.k==='gift'&&!v.until?'chess':PRO_MONTHPIC[new Date().getMonth()%PRO_MONTHPIC.length]));
 }
 /* The tester's card on More, right above Friends (Ivan, 23 Dec: the hamster): only while the server says that the
    account's free year runs, so nobody else sees it and nothing stands in its place. All of it is one button. */
