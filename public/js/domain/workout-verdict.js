@@ -51,6 +51,7 @@ const verSaid=(m,x)=>m==='pace'?-Math.round(1000/x):m==='css'?-Math.round(100/x)
 function verStep(s,sport,date,mult){
   const g=s&&s.tgt, a=g?stwAbs(g,sport,date):null; if(!a)return null;
   const v=stwOpenHi(g)?a.lo:a.hi, thr=g.m==='hr'?hrOn(date,sport).thr:thrAt(STW_THR[g.m][0],STW_THR[g.m][1],date);
+  if(g.ramp&&g.lo<g.hi&&g.m!=='hr')return verRamp(s,sport,date,mult,thr,v);
   const sec=s.dur.t==='time'?s.dur.v:STW_ZKIND[g.m]==='pace'?s.dur.v/v:null;
   let best=null;
   if(g.m==='hr'){const x=verMax(sport,date);best=x?{x:x,s:0}:null}
@@ -59,6 +60,25 @@ function verStep(s,sport,date,mult){
   if(!best||verSaid(g.m,v)<=verSaid(g.m,best.x)||zoneOf(STW_ZKIND[g.m],best.x/thr)<zoneOf(STW_ZKIND[g.m],v/thr))return null;
   const hi=stwPct(best.x,thr), lo=stwOpenHi(g)?hi:g.lo<hi?g.lo:Math.max(STW_PCT[0],Math.round((hi-(g.hi-g.lo))*1e3)/1e3);
   return{k:'hard',id:s.id,m:g.m,v:v,best:best.x,s:best.s,many:mult>1,tgt:{m:g.m,lo:lo,hi:hi}};
+}
+
+/* A ramp touches its hard end for a moment, so the end alone is compared with nothing. Its hardest part is: the quarter,
+   the half and the whole of it, the mean of each with the best for that long. The answer brings the hard end down until
+   all of them fit. */
+const VER_RAMP=[.25,.5,1];                                            // @source S354
+function verRamp(s,sport,date,mult,thr,v){
+  const g=s.tgt, sec=stwSec(s,sport,date), kind=STW_ZKIND[g.m]; if(!(sec>0))return null;
+  let top=null, hi=g.hi;
+  VER_RAMP.forEach(function(k){
+    const best=verBest(g.m,sport,sec*k,thr); if(!best)return;
+    const mean=(g.hi-(g.hi-g.lo)*k/2)/100*thr, b=stwPct(best.x,thr);
+    if(verSaid(g.m,mean)<=verSaid(g.m,best.x)||zoneOf(kind,best.x/thr)<zoneOf(kind,mean/thr))return;
+    const over=mean/best.x; if(!top||over>top.over)top={over:over,best:best};
+    hi=Math.min(hi,Math.max(b,(b-g.lo*k/2)/(1-k/2)));                 // the end whose mean over that part is the best
+  });
+  if(!top)return null;
+  hi=Math.max(STW_PCT[0],Math.floor(hi*1e3)/1e3);
+  return{k:'hard',id:s.id,m:g.m,v:v,best:top.best.x,s:top.best.s,many:mult>1,tgt:{m:g.m,lo:Math.min(g.lo,hi),hi:hi,ramp:g.ramp}};
 }
 
 /* How long the whole is, in the measure the sport is told in: {u:'m'|'s', v}, null when it cannot be known. */
@@ -122,10 +142,11 @@ function verOk(w,date){
   const now=today(), recent=a=>a.date<=now&&thrDays(a.date,now)<VER.RECENT, acts=thrActs().filter(a=>a&&a.date&&actSport(a.type)===w.sport&&recent(a));
   const act=acts.filter(a=>a.dur*60>=T.sec&&loadOfAct(a).load>=T.load).sort((a,b)=>a.date<b.date?1:-1)[0]; if(!act)return null;
   /* the hard steps: as much of it in one workout, and in pieces as long */
-  const hard=stwFlat(w.steps).filter(s=>s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))>=4);
+  /* a ramp counts as if all of it were at its hard end, which asks for more than it does and never for less */
+  const top=g=>g.ramp?{m:g.m,lo:g.hi,hi:g.hi}:g, hard=stwFlat(w.steps).filter(s=>s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(top(s.tgt)))>=4);
   const ms=hard.map(s=>s.tgt.m).filter((m,i,l)=>l.indexOf(m)===i);
   const held=ms.every(m=>{
-    const l=hard.filter(s=>s.tgt.m===m), at=Math.min(...l.map(s=>{const a=stwAbs(s.tgt,w.sport,date);return a?a.lo:Infinity})), sec=l.map(s=>stwSec(s,w.sport,date));
+    const l=hard.filter(s=>s.tgt.m===m), at=Math.min(...l.map(s=>{const a=stwAbs(top(s.tgt),w.sport,date);return a?a.lo:Infinity})), sec=l.map(s=>stwSec(s,w.sport,date));
     if(m==='hr'&&verMax(w.sport,date)==null)return false;
     return acts.filter(a=>!(m==='power'&&loadEbike(a))).some(a=>{const all=verParts(a,m).filter(y=>verSaid(m,y.x)>=verSaid(m,at)), p=all.filter(y=>!y.all), q=p.length?p:all;
       return q.reduce((n,y)=>n+y.s,0)>=sec.reduce((n,y)=>n+y,0)&&q.some(y=>y.s>=Math.max(...sec))});

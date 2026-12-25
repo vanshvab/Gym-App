@@ -4,6 +4,15 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 25 Dec: a ramp, a cadence, sets, a step until the Lap button (branch `pr/workout-builder-more-1225`, waits for Ivan's yes to the look)
+- Ivan: «Додавай звісно. Працюй.» Model: `tgt.ramp:'up'|'down'` beside lo and hi (never lo as the start), `dur:{t:'lap',v:0}`, `cad`, a repeat in a repeat.
+  Chosen so that a phone with the old app keeps the record and reads a range; there a run with a Lap step shows the known time without "from".
+- A ramp is added up second by second (`stwPieces`); a device that has only level steps gets `stwStairs`, and the sheet says so (`stairs`).
+- `stwTotals().laps`: with one the screen says "from 42 min"; `calPlan().from` carries it to the calendar, `min` and `load` stay null.
+- .ZWO: `Ramp`, no "until Lap" (named). .FIT: duration type 5, cadence of a run halved (the unit is turns). Not seen on a real watch.
+- `ble-session.js` follows a ramp and waits for `bleCtlLap`; it still has no screen, so no Lap button and no cadence shown during a ride.
+- Sets are made in the sheet of a repeat; the screen offers two levels, a file with three is read and shown.
+
 ## 24 Dec: the workout builder (`ui/screen-build.js`, `domain/workout-build.js`, `domain/workout-verdict.js`)
 - Ivan: «Я хочу ще прописувати», «Роби, як це роблять професійні додатки», «всюди треба зробити за однією логікою». Two screens: `calEdit` and
   `calStep` (its params hold a path, "1.0", which outlives a reload). One draft for both: the hidden `#sb_w`; number fields are `data-nodraft`.
