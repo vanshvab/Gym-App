@@ -140,6 +140,8 @@ const SCREENS=[
    second pass draws the same. */
 const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=Object.assign({id:id,at:1,off:false,date:addDays(T,n),t:null,sport:'bike',sub:'',src:'free',kind:'easy',dur:60,dist:null,zone:null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null},x)},"+
   "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
+/* a runner who has run hard: threshold 4 m/s, five laps of 1 km in 4:00 */
+const BUILD_RUN="if(!window.__thr0){window.__thr0=ST.thr||{};ST.thr={}}if(!window.__acts0)window.__acts0=ST.activities||[];ST.cal={};thrSet('pace','run',4,addDays(today(),-90));ST.activities=[{id:'brun',type:'run',date:addDays(today(),-9),dur:45,dist:9,laps:[1,2,3,4,5].map(()=>({s:240,km:1}))}];";
 const BUILD_SEED="ST.cal={};NAV=[{screen:'calEdit',params:{sport:'bike'}}];render();";
 /* Gear (ui/screen-gear.js), switched on here and off again by GEAR_END: the owner's real rides, runs, hikes and snow days, moved to
    the last weeks; the question about the account answered (its sheet would open over the page and shrink it); two bikes with parts, one due, shoes, a board, cycling shoes, one retired, and names in files. */
@@ -160,7 +162,7 @@ const SHEETS=[
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
-  ['builder: a step',       BUILD_SEED+'sbStep', "safeId(SB.steps[1].id)"],
+  ['builder: more',         BUILD_SEED+'sbMore'],
   ['builder: a repeat',     BUILD_SEED+"sbSet(stwFromTpl('vo2','bike').steps);sbRepSheet", "safeId(SB.steps[1].id)"],
   ['builder: a template',   BUILD_SEED+'sbTplSheet'],
   ['send a workout: where',  CAL_SEED+'wsSheet', "'c1'"],
@@ -407,6 +409,9 @@ const ND_SCREENS=[
   ['nd-cal-mine',      nd("ST.cal={};window.__stw0=ST.stw;ST.stw=[Object.assign(stwFromTpl('vo2','bike'),{id:'mine1',name:LANGUAGE()==='en'?'Tuesday hills':'Горби у вівторок',at:1,off:false})];NAV=[{screen:'calAdd',params:{sport:'bike',only:'mine'}}]")],
   ['nd-cal-mine-none', nd("ST.stw=window.__stw0||[];NAV=[{screen:'calAdd',params:{sport:'swim',only:'mine'}}]")],
   ['nd-cal-edit',      nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}]")],
+  /* one step of it on a screen of its own (Ivan, 24 Dec: «Я хочу ще прописувати»): by zones here; with the two typed
+     numbers, and a run with the card about it, further down (nd-cal-step-typed) */
+  ['nd-cal-step',      nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}},{screen:'calStep',params:{at:'1'}}]")],
   ['nd-cal-edit-plan', nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}},{screen:'calEdit',params:{cal:'c1'}}]")],
   ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.view','w')+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
   /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
@@ -499,7 +504,11 @@ const ND_SCREENS=[
   ['nd-smhist',        nd("NAV=[{screen:'smhist',params:{k:'snow'}}]")],
   ['nd-smode-search',  nd("NAV=[{screen:'search',params:{id:'smode'}}]")],
   ['nd-sport-yoga',    nd("ST.settings.sportRun='';ST.settings.sportModes='bike,run,-swim,other,padel,meditate,snow,yoga';"+ndMode('sport.scope','yoga')+"NAV=[];TAB='train'")],
-  ['nd-sport-reset',   nd("if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
+  /* the builder over a history of its own, put back by the next one; drawn as opened (SB.was), so no draft is left to be
+     asked about at the next start */
+  ['nd-cal-step-typed', nd(BUILD_RUN+"NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'run'}}];render();SB.steps=stwIds([stwS('warm',10,'pace',60,70),stwR(4,[stwS('work',3,'pace',95,130),stwS('rest',2,'pace',40,77)])]);SB.was=sbPack();NAV.push({screen:'calStep',params:{at:'1.0'}})")],
+  ['nd-cal-edit-run',  nd(BUILD_RUN+"NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'run'}}];render();SB.steps=stwIds([stwS('warm',10,'pace',60,70),stwR(4,[stwS('work',3,'pace',95,130),stwS('rest',2,'pace',40,77)])]);SB.was=sbPack()")],
+  ['nd-sport-reset',   nd("if(window.__thr0){ST.thr=window.__thr0;window.__thr0=null;ST.cal={}}if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
                           ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
      export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
