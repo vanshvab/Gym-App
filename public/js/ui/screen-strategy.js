@@ -156,7 +156,7 @@ function stratShortcuts(){
        audit C8, C14; edited by the cycle owner on the coordinator's call). */
     const s=cyState(), on=s.kind==='day'||s.kind==='period';
     tiles.push([t('cycle.title'),on?t('cycle.dayOf',{n:s.day,m:Math.round(s.len)}):t('cycle.rowFirst'),
-      '<span class="vis vcyc">'+(on?cyBadge(s):'<b class="num">—</b>')+'</span>','cycleSheet()']);
+      '<span class="vis vcyc">'+(on?cyBadge(s):'<b class="num">—</b>')+'</span>','cycleSheet()',0,on?cyBadgeKey(s):'']);
   }
   { // goal: the weekly rate, with its direction
     const ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), sign=dietSign(ph.kind);
@@ -173,8 +173,8 @@ function stratShortcuts(){
     tiles.push(['Сьогодні',g.kcal>0?fmtNum(fnum(g.kcal))+' '+tr('ккал'):'Цілей ще немає',
       '<span class="vis vmac"><span class="bar">'+seg+'</span></span>','todaySheet()']);
   }
-  return'<div class="stsc">'+tiles.map(([t,sub,vis,fn,hot])=>'<button class="stsct'+(hot?' hot':'')+'" onclick="'+fn+'">'+vis+
-    '<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+  return'<div class="stsc">'+tiles.map(([t,sub,vis,fn,hot,key])=>'<button class="stsct'+(hot?' hot':'')+'" onclick="'+fn+'">'+vis+
+    '<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span>'+(key||'')+'</button>').join('')+'</div>';
 }
 
 /* ---------- daily targets ----------

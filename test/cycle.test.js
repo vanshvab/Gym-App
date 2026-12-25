@@ -1,11 +1,11 @@
 /* OVERHUMAN — the cycle forecast is the calendar method, done right
 
    domain/cycle.js against:
-     1. an independent implementation of the same published method, written
-        here from the sources (FIGO 2018, Wilcox 1995, Lenton 1984) and not
-        from the code: dates as JS Date objects stepped one day at a time,
-        not day numbers — run over thousands of generated histories with
-        missed logs, pauses and duplicates mixed in;
+     1. an independent implementation of the same method, written here from
+        docs/science/cycle-prediction.md and its sources (FIGO 2018, Wilcox
+        1995, Bull 2019) and not from the code: dates as JS Date objects
+        stepped one day at a time, not day numbers — run over thousands of
+        generated histories with missed logs, pauses and duplicates mixed in;
      2. invariants any forecast must keep (a 6-day window ending on the
         ovulation day, a range that holds its own estimate, phases that never
         run backwards through a cycle);
@@ -52,25 +52,35 @@ function reference(starts,today){
   const used=gaps.filter(g=>g.keep).map(g=>g.n).slice(-12);
   const day=between(last,today)+1;
   if(day>90)return{stale:true};
-  let len=28,half=null;
-  if(used.length>=2){
-    /* the newest cycle weighs 1, one six cycles older weighs a half */
-    let W=0,X=0;const w=[];
-    for(let i=0;i<used.length;i++){const age=used.length-1-i;w.push(Math.pow(2,-age/6))}
-    used.forEach((x,i)=>{W+=w[i];X+=w[i]*x});len=X/W;
-    /* the range: an 80 % prediction interval, sample SD × t(0.90, n − 1) × √(1 + 1/n),
-       t from the published table (df 1…20), 1.28 past it (audit F9) */
-    const T80=[0,3.078,1.886,1.638,1.533,1.476,1.440,1.415,1.397,1.383,1.372,1.363,1.356,1.350,1.345,1.341,1.337,1.333,1.330,1.328,1.325];
-    const n=used.length, m=used.reduce((a,x)=>a+x,0)/n, s=Math.sqrt(used.reduce((a,x)=>a+(x-m)**2,0)/(n-1));
-    half=Math.max(2,Math.round((n-1<T80.length?T80[n-1]:1.28)*s*Math.sqrt(1+1/n)));
+  /* With none of her own cycles: 28 days and the whole normal span, 24–38 (FIGO 2018).
+     From her first cycle on (docs/science/cycle-prediction.md):
+       her mean, the newest cycle weighing 1 and one six cycles older a half;
+       her variance: (2 × 2.6² + the sum of squares around her plain mean) / (n + 1) — what is typical for a
+         woman counts as 2 cycles of evidence — but never under her own sample variance;
+       the usual woman's 29 days counts as k of her cycles, k = (variance / 2.9², at most 1) / n;
+       the 80 % range: Student t(0.90) with n + 1 degrees of freedom × √(variance × (1 + 1/(k + Σw))),
+         laid on a ratio scale: len × e^(±half/len); each side at least 2 days. */
+  const T80=[0,3.078,1.886,1.638,1.533,1.476,1.440,1.415,1.397,1.383,1.372,1.363,1.356,1.350,1.345,1.341,1.337,1.333,1.330,1.328,1.325];
+  let len=28,early=null,late=null;
+  if(used.length>=1){
+    let W=0,X=0;
+    used.forEach((x,i)=>{const w=Math.pow(2,-(used.length-1-i)/6);W+=w;X+=w*x});
+    const n=used.length, m=used.reduce((a,x)=>a+x,0)/n, ss=used.reduce((a,x)=>a+(x-m)**2,0);
+    let v=(2*2.6*2.6+ss)/(n+1);
+    if(n>=2&&ss/(n-1)>v)v=ss/(n-1);
+    const k=Math.min(1,v/(2.9*2.9))/n;
+    len=(k*29+X)/(k+W);
+    const half=T80[n+1]*Math.sqrt(v*(1+1/(k+W)));
+    early=Math.max(2,Math.round(len-len*Math.exp(-half/len)));late=Math.max(2,Math.round(len*Math.exp(half/len)-len));
   }
   const L=Math.round(len), next=plus(last,L);
-  let lo=half==null?plus(last,24):plus(next,-half), hi=half==null?plus(last,38):plus(next,half);
+  let lo=early==null?plus(last,24):plus(next,-early), hi=late==null?plus(last,38):plus(next,late);
   /* a period cannot come before day 15 or count after day 90 */
   if(between(last,lo)<15)lo=plus(last,15);
   if(between(last,hi)>90)hi=plus(last,90);
-  /* ovulation 12 days before the next period (Bull 2019, luteal 12.4) */
-  const ov=plus(next,-12);
+  /* ovulation on cycle day (length − 12.4): the luteal phase is the days after ovulation
+     up to the day before the next first day, 12.4 of them on average (Bull 2019) */
+  const ov=plus(last,Math.round(len-12.4)-1);
   const res={day,len:L,next,lo,hi,ov:null,from:null,to:null};
   if(between(last,ov)>1)res.ov=ov;
   /* The fertile window from the calendar rhythm method (WHO handbook): cycle day
@@ -148,24 +158,27 @@ t('invariants hold on every generated history',()=>{
 });
 
 /* ---------- by hand ---------- */
-t('one first day: day 9, the whole normal 24–38 span, ovulation 12 days before day 29, no window and no phase',()=>{
+t('one first day: day 9, the whole normal 24–38 span, ovulation on cycle day 16, no window and no phase',()=>{
   /* first day 1 Dec; 28-day default → 29 Dec; range 1 Dec + 24 = 25 Dec … 1 Dec + 38 = 8 Jan;
-     ovulation 29 Dec − 12 = 17 Dec; one first day is no history: no window, no phase name */
+     ovulation on cycle day 28 − 12.4 = 15.6 → 16 = 16 Dec; one first day is no history: no window, no phase name */
   const p=A.cycPredict(A.cycModel([{start:'2026-12-01'}]),'2026-12-09');
   is([p.day,p.personal,p.next.date,p.next.lo,p.next.hi,p.next.inDays],[9,false,'2026-12-29','2026-12-25','2027-01-08',20]);
-  is([p.ovulation.date,p.fertile,p.phase,p.steady],['2026-12-17',null,'cycle',false]);
+  is([p.ovulation.date,p.fertile,p.phase,p.steady],['2026-12-16',null,'cycle',false]);
 });
-t('four cycles of exactly 28: ±2 days, the window cycle days 8–19 (1–12 Dec), ovulation 10 Dec',()=>{
-  /* 24 Nov + 28 = 22 Dec, range 20–24 Dec (cycle lengths 26 and 30 at its ends).
-     Rhythm method: shortest min(28, 26) − 18 = day 8 = 1 Dec; longest max(28, 30) − 11 = day 19 = 12 Dec.
-     Ovulation 22 Dec − 12 = 10 Dec, inside it. */
+t('four cycles of exactly 28: ±3 days, the window cycle days 7–20 (30 Nov – 13 Dec), ovulation 9 Dec',()=>{
+  /* By hand. Σw = 1 + 0.8909 + 0.7937 + 0.7071 = 3.3917. Variance (2 × 6.76 + 0)/5 = 2.704: four alike cycles
+     do not prove she never varies. k = 2.704/8.41/4 = 0.0804; length (0.0804 × 29 + 3.3917 × 28)/3.4721 = 28.023.
+     Half-range t(0.90, 5) 1.476 × √(2.704 × (1 + 1/3.4721)) = 2.75; on the ratio scale 2.62 early, 2.89 late → 3 and 3.
+     24 Nov + 28 = 22 Dec, range 19–25 Dec (cycle lengths 25 and 31 at its ends).
+     Rhythm method: shortest min(28, 25) − 18 = day 7 = 30 Nov; longest max(28, 31) − 11 = day 20 = 13 Dec.
+     Ovulation on cycle day 28.023 − 12.4 = 15.6 → 16 = 9 Dec, inside it. */
   const m=A.cycModel(['2026-08-04','2026-09-01','2026-09-29','2026-10-27','2026-11-24'].map(s=>({start:s})));
   const p=A.cycPredict(m,'2026-11-30');
   is([p.personal,p.steady,p.len,p.next.date,p.next.lo,p.next.hi,p.ovulation.date,p.fertile.from,p.fertile.to,p.day,p.phase],
-     [true,true,28,'2026-12-22','2026-12-20','2026-12-24','2026-12-10','2026-12-01','2026-12-12',7,'follicular']);
-  is(A.cycPredict(m,'2026-12-01').phase,'fertile','day 8 opens the window');
-  is(A.cycPredict(m,'2026-12-12').phase,'fertile','day 19 closes it');
-  is(A.cycPredict(m,'2026-12-13').phase,'luteal');
+     [true,true,28,'2026-12-22','2026-12-19','2026-12-25','2026-12-09','2026-11-30','2026-12-13',7,'fertile']);
+  is(A.cycPredict(m,'2026-11-29').phase,'follicular','day 6 is before the window');
+  is(A.cycPredict(m,'2026-12-13').phase,'fertile','day 20 closes it');
+  is(A.cycPredict(m,'2026-12-14').phase,'luteal');
 });
 t('a missed first day (a 56-day "cycle" in a 28-day person) is left out, with its reason',()=>{
   const c=A.cycCycles(['2026-01-01','2026-01-29','2026-02-26','2026-03-26','2026-05-21','2026-06-18'].map(s=>({start:s})));
@@ -183,21 +196,23 @@ t('a cycle that began a pregnancy is not a cycle length',()=>{
   const c=A.cycCycles([{start:'2026-01-01'},{start:'2026-01-30',preg:true},{start:'2026-11-20'}]);
   is(c.map(x=>x.why),[null,'pregnancy']);
 });
-t('recent cycles weigh more: 30,30,30,30,30,30 then 24,24,24,24,24,24 → 26',()=>{
+t('recent cycles weigh more: 30,30,30,30,30,30 then 24,24,24,24,24,24 → 26, not the plain 27',()=>{
   /* weights 2^-(age/6): ages 11..6 for the 30s, 5..0 for the 24s.
-     Σw(30s)=2^-1·Σ2^-(a/6), a=0..5 = 0.5·S; Σw(24s)=S, S=Σ2^-(a/6) a=0..5.
-     mean = (30·0.5S + 24·S)/(1.5S) = (15+24)/1.5 = 26 */
+     Σw(30s)=2^-1·Σ2^-(a/6), a=0..5 = 0.5·S; Σw(24s)=S, S=Σ2^-(a/6) a=0..5 = 0.5/(1 − 2^(−1/6)) = 4.5829.
+     her weighted mean = (30·0.5S + 24·S)/(1.5S) = (15+24)/1.5 = 26, Σw = 1.5S = 6.8744.
+     Her sample variance 12 × 9/11 = 9.82 is over 2.9² = 8.41, so the usual woman's 29 counts as one cycle
+     shared over her twelve, k = 1/12: (29/12 + 6.8744 × 26)/(1/12 + 6.8744) = 26.036 */
   let d='2025-01-01';const st=[d];
   [30,30,30,30,30,30,24,24,24,24,24,24].forEach(n=>{d=plus(d,n);st.push(d)});
   const m=A.cycModel(st.map(s=>({start:s})));
-  ok(Math.abs(m.len-26)<1e-9,'len '+m.len);
+  ok(Math.abs(m.len-26.036)<0.001,'len '+m.len);
 });
-t('a positive LH test moves ovulation to the next day and the period 12 days after it',()=>{
+t('a positive LH test moves ovulation to the next day and the period to the day after 12 luteal days',()=>{
   const m=A.cycModel(['2026-10-01','2026-10-29','2026-11-26'].map(s=>({start:s})));
-  /* LH positive 13 Dec → ovulation 14 Dec, period 14 Dec + 12 = 26 Dec ±3; window 9–14 Dec */
+  /* LH positive 13 Dec → ovulation 14 Dec; luteal days 15–26 Dec (12.4 → 12), period 27 Dec ±3; window 9–14 Dec */
   const p=A.cycPredict(m,'2026-12-15',{lh:['2026-12-13']});
   is([p.ovulation.date,p.ovulation.source,p.next.date,p.next.lo,p.next.hi,p.fertile.from,p.fertile.to],
-     ['2026-12-14','lh','2026-12-26','2026-12-23','2026-12-29','2026-12-09','2026-12-14']);
+     ['2026-12-14','lh','2026-12-27','2026-12-24','2026-12-30','2026-12-09','2026-12-14']);
   /* an LH test from the cycle before does not count */
   is(A.cycPredict(m,'2026-12-15',{lh:['2026-11-10']}).ovulation.source,'calendar');
 });
@@ -211,10 +226,12 @@ t('three-over-six: a 0.25 °C rise confirms ovulation the day before it; 0.15 do
 });
 t('overdue: past the range, the forecast stays put and says how late',()=>{
   const m=A.cycModel(['2026-09-01','2026-09-29','2026-10-27'].map(s=>({start:s})));
-  const p=A.cycPredict(m,'2026-11-30');      // due 24 Nov, range to 26 Nov
-  is([p.next.date,p.late,p.phase],['2026-11-24',6,'late']);
-  is(A.cycPredict(m,'2026-11-26').phase,'cycle','the last day of the range is not late yet');
-  is(A.cycPredict(m,'2026-11-27').phase,'late','the day after it is');
+  /* two cycles of 28. Σw 1.8909; variance 13.52/3 = 4.507; k = 0.5359/2 = 0.2679; length (0.2679 × 29 + 1.8909 × 28)/2.1588
+     = 28.12; half 1.638 × √(4.507 × 1.4632) = 4.21 → 3.91 early, 4.54 late → 4 and 5: due 24 Nov, range 20–29 Nov */
+  const p=A.cycPredict(m,'2026-11-30');
+  is([p.next.date,p.next.lo,p.next.hi,p.late,p.phase],['2026-11-24','2026-11-20','2026-11-29',6,'late']);
+  is(A.cycPredict(m,'2026-11-29').phase,'cycle','the last day of the range is not late yet');
+  is(A.cycPredict(m,'2026-11-30').phase,'late','the day after it is');
 });
 t('a first day older than 90 days says nothing about today',()=>{
   ok(A.cycPredict(A.cycModel([{start:'2026-01-01'}]),'2026-04-01').stale,'day 91');
@@ -227,17 +244,19 @@ t('a period length comes only from logged ends',()=>{
 });
 t('the calendar: logged period to its end, forecast periods ahead, the window with its ovulation',()=>{
   const m=A.cycModel([{start:'2026-08-06'},{start:'2026-09-03'},{start:'2026-10-01',end:'2026-10-04'},{start:'2026-10-29',end:'2026-11-02'},{start:'2026-11-26',end:'2026-11-30'}]);
-  /* four cycles of 28: 26 Nov + 28 = 24 Dec ±2; period length (4+5+5)/3 → 5;
-     window: day 26 − 18 = 8 (3 Dec) to day 30 − 11 = 19 (14 Dec); ovulation 24 Dec − 12 = 12 Dec.
-     The past cycle 29 Oct → 26 Nov: ovulation 26 Nov − 12 = 14 Nov. The next forecast cycle
-     (24 Dec) repeats the window on its days 8–19 and its ovulation 24 Dec + 28 − 12 = 9 Jan. */
+  /* four cycles of 28 (worked above): 26 Nov + 28 = 24 Dec ±3; period length (4+5+5)/3 → 5;
+     window: day 25 − 18 = 7 (2 Dec) to day 31 − 11 = 20 (15 Dec); ovulation on cycle day 16 = 11 Dec.
+     The past cycle 29 Oct → 26 Nov: 12 luteal days before 26 Nov, ovulation the day before them = 13 Nov.
+     The next forecast cycle (24 Dec) repeats the window on its days 7–20 and its ovulation on day 16 = 8 Jan. */
   const p=A.cycPredict(m,'2026-12-01');
   const c=A.cycCalendar(m,p,'2026-11-01','2027-01-31');
   is(Object.keys(c).filter(d=>c[d].period==='logged'),['2026-11-01','2026-11-02','2026-11-26','2026-11-27','2026-11-28','2026-11-29','2026-11-30']);
   is(Object.keys(c).filter(d=>c[d].period==='predicted').slice(0,5),['2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28']);
-  is(Object.keys(c).filter(d=>c[d].ovulation),['2026-11-14','2026-12-12','2027-01-09']);
-  is(Object.keys(c).filter(d=>c[d].fertile&&d<'2026-12-31'&&d>'2026-12-01'),
-     ['2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12','2026-12-13','2026-12-14']);
+  is(Object.keys(c).filter(d=>c[d].ovulation),['2026-11-13','2026-12-11','2027-01-08']);
+  is(Object.keys(c).filter(d=>c[d].fertile&&d<'2026-12-24'&&d>'2026-11-26'),
+     ['2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12','2026-12-13','2026-12-14','2026-12-15']);
+  is(Object.keys(c).filter(d=>c[d].fertile&&d>='2026-12-24'&&d<'2027-01-21'),
+     ['2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09','2027-01-10','2027-01-11','2027-01-12'],'the next cycle, days 7–20');
   /* two cycles: no window anywhere in the future */
   const m2=A.cycModel([{start:'2026-10-01'},{start:'2026-10-29'},{start:'2026-11-26'}]);
   const c2=A.cycCalendar(m2,A.cycPredict(m2,'2026-12-01'),'2026-12-01','2027-01-31');
@@ -261,20 +280,26 @@ t('day counts do not slip across a daylight-saving night',()=>{
   is([q.day,q.next.date],[14,'2026-11-17']);
 });
 
-t('two cycles of 28 and 31 days showed the next period to ±2 days: it is ±8, and no fertile window is drawn',()=>{
-  /* by hand: mean (weighted) 29.6 → 30; sample SD of 28, 31 = 2.121; t(0.90, 1) = 3.078;
-     √(1 + 1/2) = 1.2247 → 2.121 × 3.078 × 1.2247 = 8.0 → ±8 */
+t('two cycles of 28 and 31 days showed the next period to ±2 days: it is 4 days early to 5 late, and no fertile window is drawn',()=>{
+  /* by hand: weights 0.8909 and 1, Σw 1.8909, her mean (24.945 + 31)/1.8909 = 29.587; sum of squares 4.5;
+     variance (13.52 + 4.5)/3 = 6.007 (her own 4.5 is under it); k = 6.007/8.41/2 = 0.3571;
+     length (0.3571 × 29 + 55.945)/2.2480 = 29.49 → 29; half t(0.90, 3) 1.638 × √(6.007 × (1 + 1/2.2480)) = 4.83;
+     29.49 × (1 − e^(−4.83/29.49)) = 4.45 → 4 early, 29.49 × (e^(4.83/29.49) − 1) = 5.24 → 5 late.
+     (Two cycles alone, with no knowledge of other women, gave ±8: the t quantile for one degree of freedom.) */
   const m=A.cycModel([{start:'2026-09-01'},{start:'2026-09-29'},{start:'2026-10-30'}]);
   const p=A.cycPredict(m,'2026-11-05');
-  is([p.next.lo,p.next.hi].map(d=>Math.round((Date.parse(d)-Date.parse(p.next.date))/864e5)),[-8,8]);
+  is(p.len,29);
+  is([p.next.lo,p.next.hi].map(d=>Math.round((Date.parse(d)-Date.parse(p.next.date))/864e5)),[-4,5]);
   is(p.steady,false,'two cycles: phases and the fertile window are not drawn from the calendar');
   is(p.fertile,null,'and the forecast holds no window either: nothing for a screen to draw by mistake');
 });
-t('three cycles of 29, 33 and 30: ±5 (4.53), not ±2; four kept cycles draw the phases',()=>{
-  /* by hand: sample SD 2.082; t(0.90, 2) 1.886; √(4/3) 1.1547 → 4.53 → ±5 */
+t('three cycles of 29, 33 and 30: ±4 (4.1), not ±2; four kept cycles draw the phases',()=>{
+  /* by hand: Σw 0.7937 + 0.8909 + 1 = 2.6846, her mean 82.417/2.6846 = 30.70; sum of squares 8.667;
+     variance (13.52 + 8.667)/4 = 5.547; k = 0.6595/3 = 0.2198; length (6.375 + 82.417)/2.9044 = 30.57 → 31;
+     half t(0.90, 4) 1.533 × √(5.547 × 1.3443) = 4.19 → 3.91 early, 4.49 late → 4 and 4 */
   const m=A.cycModel([{start:'2026-07-01'},{start:'2026-07-30'},{start:'2026-09-01'},{start:'2026-10-01'}]);
   const p=A.cycPredict(m,'2026-10-05');
-  is([p.next.lo,p.next.hi].map(d=>Math.round((Date.parse(d)-Date.parse(p.next.date))/864e5)),[-5,5]);
+  is([p.next.lo,p.next.hi].map(d=>Math.round((Date.parse(d)-Date.parse(p.next.date))/864e5)),[-4,4]);
   is(p.steady,false);
   const m4=A.cycModel([{start:'2026-06-02'},{start:'2026-07-01'},{start:'2026-07-30'},{start:'2026-09-01'},{start:'2026-10-01'}]);
   is(A.cycPredict(m4,'2026-10-05').steady,true,'four cycles: drawn');
@@ -295,26 +320,32 @@ t('after a 794-day pause the 2016 cycles (33 to 60 days) showed "Follicular phas
   is(m.used,[33,27,34,52,60,42,32,38,53],'the 2016 cycles by hand');
   is([m.steady,m.irregular,p.steady,p.irregular,p.fertile,p.phase],[false,true,false,true,null,'cycle']);
 });
-t('the steady 28 28 29 27 28 history showed "Fertile 3–8 June": the window is 1–12 June, the forecast’s uncertainty in it (C2)',()=>{
-  /* last 25 May; 22 Jun ±2 → cycle lengths 26 and 30 at the range's ends.
-     First fertile day: min(27, 26) − 18 = day 8 = 1 Jun; last: max(29, 30) − 11 = day 19 = 12 Jun.
-     Most likely ovulation 22 Jun − 12 = 10 Jun, inside. */
+t('the steady 28 28 29 27 28 history showed "Fertile 3–8 June": the window is 1–13 June, the forecast’s uncertainty in it (C2)',()=>{
+  /* last 25 May. Σw 4.0217, her mean 112.51/4.0217 = 27.98; sum of squares 2; variance (13.52 + 2)/6 = 2.587;
+     k = 0.3076/5 = 0.0615; length (1.784 + 112.51)/4.0832 = 27.99; half t(0.90, 6) 1.440 × √(2.587 × 1.2449) = 2.58 →
+     2.47 early, 2.71 late → 2 and 3: 22 Jun, 20–25 Jun → cycle lengths 26 and 31 at the range's ends.
+     First fertile day: min(27, 26) − 18 = day 8 = 1 Jun; last: max(29, 31) − 11 = day 20 = 13 Jun.
+     Most likely ovulation on cycle day 27.99 − 12.4 = 15.6 → 16 = 9 Jun, inside. */
   const m=A.cycModel(['2026-01-05','2026-02-02','2026-03-02','2026-03-31','2026-04-27','2026-05-25'].map(s=>({start:s})));
   const p=A.cycPredict(m,'2026-06-06');
   is([p.next.date,p.next.lo,p.next.hi,p.fertile.from,p.fertile.to,p.fertile.how,p.ovulation.date],
-     ['2026-06-22','2026-06-20','2026-06-24','2026-06-01','2026-06-12','calendar','2026-06-10']);
+     ['2026-06-22','2026-06-20','2026-06-25','2026-06-01','2026-06-13','calendar','2026-06-09']);
 });
 t('17 Feb 2016 not logged: the range read 24 Feb – 23 Jul, opening before the last period; the 61 is a possible missed entry (C5)',()=>{
-  /* 19 Dec → 21 Jan = 33, 21 Jan → 22 Mar = 61 ≥ 1.75 × 33 = 57.75 → missed. One cycle left:
-     the population span, 22 Mar + 24 = 15 Apr … 22 Mar + 38 = 29 Apr. */
+  /* 19 Dec → 21 Jan = 33, 21 Jan → 22 Mar = 61 ≥ 1.75 × 33 = 57.75 → missed. One cycle left, her 33:
+     variance 6.76 (nothing of her own yet), k = 6.76/8.41 = 0.8038; length (0.8038 × 29 + 33)/1.8038 = 31.22 → 31;
+     half t(0.90, 2) 1.886 × √(6.76 × 1.5544) = 6.11 → 5.55 early, 6.75 late → 6 and 7:
+     22 Mar + 31 = 22 Apr, 16–29 Apr. */
   const m=A.cycModel(NO_17FEB.map(s=>({start:s})));
   is(m.cycles.map(c=>[c.n,c.why]),[[33,null],[61,'missed']]);
   const p=A.cycPredict(m,'2016-04-01');
-  is([p.next.lo,p.next.hi],['2016-04-15','2016-04-29']);
-  /* she confirms the 61 was real: 33 and 61 → 48 ± 75 days, held to days 15–90: 6 Apr … 20 Jun */
+  is([p.next.date,p.next.lo,p.next.hi],['2016-04-22','2016-04-16','2016-04-29']);
+  /* she confirms the 61 was real: 33 and 61. Her mean (0.8909 × 33 + 61)/1.8909 = 47.81; her own variance 392
+     is far over what is typical, so it stands; k = 1/2; length (14.5 + 90.40)/2.3909 = 43.87 → 44 = 5 May;
+     half 1.638 × √(392 × 1.4183) = 38.6 → 25.7 early, 61.9 late: 9 Apr … held to day 90, 20 Jun */
   const r=A.cycModel([{start:'2015-12-19'},{start:'2016-01-21',real:true},{start:'2016-03-22'}]);
   const q=A.cycPredict(r,'2016-04-01');
-  is([r.used,q.next.date,q.next.lo,q.next.hi],[[33,61],'2016-05-09','2016-04-06','2016-06-20']);
+  is([r.used,q.next.date,q.next.lo,q.next.hi],[[33,61],'2016-05-05','2016-04-09','2016-06-20']);
 });
 t('a second "Started" on 24 Mar 2016 during the 22 Mar bleed moved every day number by 2: the count stays on 22 Mar (C16)',()=>{
   const m=A.cycModel(NO_17FEB.concat(['2016-03-24']).map(s=>({start:s})));
@@ -324,7 +355,7 @@ t('a second "Started" on 24 Mar 2016 during the 22 Mar bleed moved every day num
 
 /* 22 Dec, a tester: «У людей може бути не стабільний цикл… він очікує що програма навчиться по них і буде працювати
    як попередня». Of the generated histories: the likely days exist exactly for the person's own cycles that are not
-   steady and not past the range, ovulation 12 days before the next period and the five days before it. */
+   steady and not past the range, ovulation on cycle day (length − 12.4) and the five days before it. */
 t('irregular cycles get their likely fertile days, apart from the steady window, on 3000 generated histories',()=>{
   const r=rng(20261222); let n=0;
   for(let k=0;k<3000;k++){
@@ -338,6 +369,60 @@ t('irregular cycles get their likely fertile days, apart from the steady window,
     ok(p.approx.lo<=p.approx.ovulation&&p.approx.ovulation<=p.approx.hi,'likely ovulation outside its range '+k);
   }
   ok(n>300,'the generator covered too little: '+n);
+});
+
+/* ---------- 22 Dec: the forecast learns from the first cycle on, and from her own tests ---------- */
+t('one logged cycle of 34 days and the forecast still said 28 days, 24–38: it says 32, six days early to seven late',()=>{
+  /* by hand: nothing of her own about spread yet, variance 2.6² = 6.76; the usual woman's 29 days counts as
+     k = 6.76/2.9² = 0.8038 of a cycle: (0.8038 × 29 + 34)/1.8038 = 31.77 → 32; half t(0.90, 2) 1.886 ×
+     √(6.76 × (1 + 1/1.8038)) = 6.11 → 31.77 × (1 − e^(−6.11/31.77)) = 5.56 early, 31.77 × (e^(6.11/31.77) − 1) = 6.74 late.
+     4 Nov + 32 = 6 Dec, 30 Nov – 13 Dec. One cycle is not yet "her own cycles" for the window: nothing drawn. */
+  const m=A.cycModel([{start:'2026-10-01'},{start:'2026-11-04'}]);
+  const p=A.cycPredict(m,'2026-11-10');
+  is([p.len,p.next.date,p.next.lo,p.next.hi,p.personal,p.fertile,p.approx],[32,'2026-12-06','2026-11-30','2026-12-13',false,null,null]);
+});
+t('twelve cycles of exactly 28: ±2 days, and ovulation on cycle day 16 with 12 luteal days after it — it was drawn on day 17',()=>{
+  /* by hand: Σw 6.8744; variance 13.52/13 = 1.04; k = 0.1237/12 = 0.0103; length (0.0103 × 29 + 6.8744 × 28)/6.8847 = 28.002;
+     half t(0.90, 13) 1.350 × √(1.04 × 1.1453) = 1.47 → under 2, so ±2.
+     Ovulation: cycle day 28.002 − 12.4 = 15.6 → 16 (Bull 2019: the follicular phase ends on the day of ovulation).
+     The most likely day in a 28-day cycle measured by LH is day 16 as well (Johnson 2018). */
+  let d='2026-01-01';const st=[d];for(let i=0;i<12;i++){d=plus(d,28);st.push(d)}
+  const m=A.cycModel(st.map(x=>({start:x}))), p=A.cycPredict(m,plus(d,3));
+  is([p.next.date,p.next.lo,p.next.hi,p.ovulation.date],[plus(d,28),plus(d,26),plus(d,30),plus(d,15)]);
+  is(between(p.ovulation.date,p.next.date)-1,12,'luteal days between ovulation and the next first day');
+});
+t('her own ovulation tests teach the forecast her luteal phase: 10 days, not the usual 12, moves ovulation a day later',()=>{
+  /* three cycles of 30 days, the first positive LH test on cycle day 19 of each → ovulation day 20, and
+     30 − 20 = 10 luteal days. The population's 12.4 counts as one such cycle: (12.4 + 3 × 10)/4 = 10.6.
+     Length: Σw 2.6846, variance 13.52/4 = 3.38, k = 0.4019/3 = 0.1340 → (0.1340 × 29 + 2.6846 × 30)/2.8186 = 29.95.
+     Ovulation: cycle day 29.95 − 10.6 = 19.4 → 19 = 17 Nov. Without her tests: 29.95 − 12.4 = 17.6 → 18 = 16 Nov. */
+  const ps=['2026-08-01','2026-08-31','2026-09-30','2026-10-30'].map(x=>({start:x})), lh=['2026-08-19','2026-09-18','2026-10-18'];
+  const m=A.cycModel(ps,{lh:lh});
+  is([m.lutealN,+m.luteal.toFixed(2)],[3,10.6]);
+  is(A.cycPredict(m,'2026-11-02',{lh:lh}).ovulation.date,'2026-11-17');
+  is(A.cycPredict(A.cycModel(ps),'2026-11-02').ovulation.date,'2026-11-16','without tests');
+  /* the calendar shows the past ovulations where they were measured: the day after each test */
+  const c=A.cycCalendar(m,A.cycPredict(m,'2026-11-02',{lh:lh}),'2026-08-01','2026-10-29');
+  is(Object.keys(c).filter(x=>c[x].ovulation),['2026-08-20','2026-09-19','2026-10-19']);
+  /* a positive test in this cycle on day 19: ovulation 18 Nov, then her 10.6 → 11 luteal days, period 30 Nov */
+  const q=A.cycPredict(m,'2026-11-18',{lh:lh.concat(['2026-11-17'])});
+  is([q.ovulation.date,q.ovulation.source,q.next.date],['2026-11-18','lh','2026-11-30']);
+  /* a test four days before the next period would mean 3 luteal days: not a luteal phase, nothing is learned */
+  const odd=A.cycModel(ps,{lh:['2026-08-26','2026-09-25','2026-10-25']});
+  is([odd.lutealN,odd.luteal],[0,12.4]);
+});
+t('a temperature rise in a past cycle counts as her measured ovulation too',()=>{
+  /* cycle 20 Nov → 20 Dec; the three-over-six rise of the test above puts ovulation on 6 Dec;
+     luteal days 7–19 Dec = 13; (12.4 + 13)/2 = 12.7 */
+  const temps={'2026-12-01':36.40,'2026-12-02':36.50,'2026-12-03':36.40,'2026-12-04':36.45,'2026-12-05':36.50,'2026-12-06':36.40,
+    '2026-12-07':36.60,'2026-12-08':36.65,'2026-12-09':36.75};
+  const m=A.cycModel([{start:'2026-11-20'},{start:'2026-12-20'}],{temps:temps});
+  is([m.lutealN,+m.luteal.toFixed(2),A.cycIso(m.ovs['2026-11-20'])],[1,12.7,'2026-12-06']);
+});
+t('nothing of hers yet: no first day gives no forecast, and a model with no tests keeps the usual luteal phase',()=>{
+  is(A.cycPredict(A.cycModel([]),'2026-12-01'),null);
+  const m=A.cycModel([{start:'2026-12-01'}]);
+  is([m.half,m.luteal,m.lutealN],[null,12.4,0]);
 });
 
 console.log(pass+' passed, '+fail+' failed');
