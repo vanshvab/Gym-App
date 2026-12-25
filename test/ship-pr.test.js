@@ -20,7 +20,7 @@ function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.lo
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ship-pr-'));
-const GENV=Object.assign({},process.env,{GIT_AUTHOR_NAME:'t',GIT_AUTHOR_EMAIL:'t@t',GIT_COMMITTER_NAME:'t',GIT_COMMITTER_EMAIL:'t@t',
+const GENV=Object.assign({},process.env,{GIT_AUTHOR_NAME:'Claude',GIT_AUTHOR_EMAIL:'noreply@anthropic.com',GIT_COMMITTER_NAME:'Claude',GIT_COMMITTER_EMAIL:'noreply@anthropic.com',
   GIT_TERMINAL_PROMPT:'0',GIT_CONFIG_COUNT:'2',GIT_CONFIG_KEY_0:'push.negotiate',GIT_CONFIG_VALUE_0:'false',GIT_CONFIG_KEY_1:'commit.gpgsign',GIT_CONFIG_VALUE_1:'false'});
 const git=(cwd,...a)=>execFileSync('git',a,{cwd,encoding:'utf8',env:GENV}).trim();
 const origin=path.join(dir,'origin.git'), URL='file://'+origin;
@@ -30,7 +30,7 @@ execFileSync('git',['init','-q','--bare','-b','main',origin]);
 const seed=path.join(dir,'seed');
 execFileSync('git',['init','-q','-b','main',seed]);
 fs.mkdirSync(path.join(seed,'scripts'));fs.mkdirSync(path.join(seed,'public'));fs.mkdirSync(path.join(seed,'test'));
-for(const f of ['ship-pr.sh','merge-lists.js','preflight.js','run-tests.js','test-impact.js'])fs.copyFileSync(path.join(ROOT,'scripts',f),path.join(seed,'scripts',f));
+for(const f of ['ship-pr.sh','commit-authors.js','merge-lists.js','preflight.js','run-tests.js','test-impact.js'])fs.copyFileSync(path.join(ROOT,'scripts',f),path.join(seed,'scripts',f));
 fs.writeFileSync(path.join(seed,'public','app.js'),'var a=1;\n');
 /* The pre-flight's list, with one guard shaped like test/globals.test.js: no top-level
    name declared twice in public/domain — two PRs each green alone can be red together. */
@@ -195,6 +195,37 @@ t('queued, then merged: exit 0 and the checkout is back on main',()=>{
   ok(git(W,'branch','--show-current')==='main','on main');
   const st=JSON.parse(fs.readFileSync(STATE,'utf8'));
   ok(JSON.stringify(st.auto)===JSON.stringify(['merge_method=squash']),'squash asked: '+JSON.stringify(st.auto));
+});
+
+/* A stranger under Contributors (25 Dec): a commit of #360 was signed x@x, and GitHub gave it to whoever holds that address. */
+const signed=(who,msg)=>{const d=fresh();fs.writeFileSync(path.join(d,'public','app.js'),'var a=6;\n');
+  execFileSync('git',['commit','-qam',msg||'wip'],{cwd:d,env:Object.assign({},GENV,who)});return d};
+const FIX=/git rebase --rebase-merges --exec '([^']+)' origin\/main/;
+for(const [what,who,msg,mail] of [
+  ['author',{GIT_AUTHOR_NAME:'x',GIT_AUTHOR_EMAIL:'x@x'},'wip','x@x'],
+  ['committer',{GIT_COMMITTER_NAME:'t',GIT_COMMITTER_EMAIL:'t@t'},'wip','t@t'],
+  ['Co-authored-by',{},'wip\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nco-authored-by: Some One <someone@example.com>','someone@example.com'],
+  /* GitHub reads the number, not the name: another number is another person */
+  ['author',{GIT_AUTHOR_EMAIL:'1+vanshvab@users.noreply.github.com'},'wip','1+vanshvab@users.noreply.github.com'],
+])t('a commit with a foreign '+what+' <'+mail+'> is not pushed; the printed way out works',()=>{
+  const d=signed(who,msg);
+  /* a good commit on top: every commit of the branch is read, not the last one */
+  fs.writeFileSync(path.join(d,'public','top.js'),'var top1=1;\n');
+  const before=branches().length, r=ship(d,['--no-wait','Good on top','public']);
+  ok(r.code===1&&r.out.includes(what+' <'+mail+'>')&&/nothing was pushed/.test(r.out),'exit '+r.code+'\n'+r.out);
+  ok(branches().length===before&&!gh().some(c=>c.includes('-f')),'something left the machine');
+  const cmd=FIX.exec(r.out);ok(cmd,'no way out printed:\n'+r.out);
+  git(d,'rebase','-q','--rebase-merges','--exec',cmd[1],'origin/main');
+  const r2=ship(d,['--no-wait','Again','public']);ok(r2.code===3,'after the fix: exit '+r2.code+'\n'+r2.out);
+  const log=git(d,'log','--format=%ae %ce%n%B','origin/main..HEAD');
+  ok(!log.includes(mail)&&/^wip$/m.test(log)&&/^Good on top$/m.test(log),'after the fix:\n'+log);
+  if(msg!=='wip')ok(/Claude <noreply@anthropic\.com>/.test(log.split('wip')[1]),'our own Co-authored-by was dropped:\n'+log);
+  const st=JSON.parse(fs.readFileSync(STATE,'utf8'));ok(remoteHas(st.head,'public/app.js')==='var a=6;\n','the work itself changed');
+});
+t('Ivan, GitHub and github-actions[bot] pass',()=>{
+  const d=signed({GIT_AUTHOR_EMAIL:'96187803+vanshvab@users.noreply.github.com',GIT_COMMITTER_EMAIL:'noreply@github.com'},
+    'wip\n\nCo-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>');
+  const r=ship(d,['--no-wait','x','public']);ok(r.code===3,'exit '+r.code+'\n'+r.out);
 });
 
 t('nothing to ship is said, not pushed',()=>{
