@@ -42,8 +42,8 @@ const A=proAnswers(new Date());
       return{frame:s.outlineStyle==='solid'&&s.outlineColor==='rgb(118, 80, 232)'&&parseFloat(s.outlineWidth)>=2&&parseFloat(s.outlineOffset)>=2,tag:e.querySelectorAll('.k-pro').length,at:[r.x,r.y,r.width,r.height].map(Math.round),h:Math.round(e.getBoundingClientRect().height),name:n&&n.textContent}}),box)};
   for(const [k,[,,who]] of Object.entries(PLACES))await t(k+': with Pro the frame and the label stand; without it neither, and nothing has moved',async()=>{
     HAS=true;ME=A.paid;const a=await see(k);HAS=false;ME=who==='anna'?A.free:A.paid;const b=await see(k);
-    eq([a[0].frame,a[0].tag],[true,1]);eq([b[0].frame,b[0].tag],[false,0],'without Pro');/* the big face of a profile stays put too; its name stands 8 px lower, clear of the frame */
-    eq([b[0].at,b[0].h+(k==='profile'?8:0)],[a[0].at,a[0].h],'moved');
+    eq([a[0].frame,a[0].tag],[true,1]);eq([b[0].frame,b[0].tag],[false,0],'without Pro');/* the big face of a profile stays put too; its name stands 16 px lower, clear of the frame */
+    eq([b[0].at,b[0].h+(k==='profile'?16:0)],[a[0].at,a[0].h],'moved');
     if(a[1]&&who==='marta')eq([a[1].frame,a[1].tag],[false,0],'the friend without Pro')});
   await t('a friend request says nothing, and neither does someone who is no friend',async()=>{
     HAS=true;ME=A.paid;await see('friends');eq(await ev(()=>[proOf('marta'),proOf('oleh'),proOf('bo'),proOf('nobody'),proOf('')]),[true,false,false,false,false])});
