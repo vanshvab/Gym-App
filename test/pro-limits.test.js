@@ -154,6 +154,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
   await t('recipes: drinks take no place and are never refused; over the limit each dish opens, is changed and eaten; a changed recipe can be eaten without being kept',async()=>{
     await as(A.free);await ev(([f])=>{(0,eval)('('+f+')')(7)},[OWN.recipes.fill.toString()]);
     await ev(()=>openDrink());eq((await at()).scr,'recipe');
+    eq(await ev(()=>{const l=dishList();l.forEach(d=>{d.drink=true});const r=[ownHeld('recipes'),ownRoom('recipes')];l.forEach(d=>{delete d.drink});return r}),[0,true],'seven drinks');
     await as(A.free);eq(await ev(()=>{const d=dishList()[6];openRecipe(d);RC.name='Changed';RC.dirty=true;document.querySelector('#rc_n').value='Changed';rcSave();return[dishList().length,dishById(d.id).name,NAV[NAV.length-1].screen]}),[7,'Changed','portion']);
     await as(A.free);const id=await ev(()=>{const r=RECIPES[0].id;rcpMake(r);const x=RC.items[0];x.g=x.g*2;rcpOwnKeep();render();return r});
     eq(await ev(()=>document.querySelectorAll('#view .k-bar button').length),2,'no way to eat it without keeping it');
