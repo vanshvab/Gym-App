@@ -31,6 +31,7 @@ const SCREENS=[
   ['pro',           "PROON=true;NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
   ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
+  ['training: put it on the phone', "window.__due=window.__due||[instDue,instWay];instDue=()=>true;instWay=()=>'steps';setTimeout(()=>{[instDue,instWay]=window.__due},0);TAB='train';NAV=[]"],
   ['food',       "TAB='food';NAV=[]"],
   ['crew',       "TAB='crew';NAV=[]"],
   ['progress',   "TAB='prog';NAV=[]"],
@@ -41,6 +42,8 @@ const SCREENS=[
   ['my programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans',params:{}}]"],
   ['folder name', "NAV=[{screen:'planFolder',params:{}}]"],
   ['add existing programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"],
+  ['folder picture',"planFolders().length||planFolderAdd('2027');NAV=[{screen:'planPic',params:{id:planFolders()[0].id}}]"],
+  ['labels',"NAV=[{screen:'planTags',params:{id:ST.mesos[0].id}}]"],['label',"NAV=[{screen:'planTag',params:{}}]"],['select programs',"NAV=[{screen:'planSel',params:{}}]"],
   ['program look', "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]"],
   ['exercises',  "NAV=[{screen:'exList',params:{}}]"],
   ['exercise',   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"],
@@ -149,6 +152,8 @@ const GEAR_SEED="GEAR_OPEN=true;if(ST.cloud&&ST.cloud.consent)ST.cloud.consent.g
   "gearCareDone(gearAddCare(b,{kind:'lube',every:{m:'km',v:300}}),addDays(today(),-4));gearAddCare(r,{kind:'check',every:{m:'km',v:700}});gearAddCare(s,{kind:'edge',every:{m:'days',v:3}})})()}";
 const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(function(a){return!/^gr\\d/.test(a.id)});";
 const SHEETS=[
+  ['install: steps', 'instShow', "{photos:2,cycle:true,rides:true,gyms:true},true"],
+  ['install: a copy first', 'instMsg', "'inst.onlyT','inst.onlyS',uiBtn(t('inst.onlyB'),'closeSheet()','primary')"],
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
   ['zones: what a threshold is', 'thrInfo'],
@@ -266,7 +271,7 @@ const LANG_SHEETS=[
   ['plan: approach', "planWaySheet(ST.mesos[0].id)"],
   ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planMoveSheet(ST.mesos[0].id)"],
   ['plan: add',     "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planAddSheet(planFolders()[0].id)"],
-  ['plan: sort',    "planSortSheet()"],
+  ['plan: sort',    "planSortSheet()"], ['plans: plus', "planPlusSheet()"], ['plan: gym', "planGymSheet(ST.mesos[0].id)"], ['plans: to folder', "planSelMoveSheet()"],
   ['plan: folder',  "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planFolderSheet(planFolders()[0].id)"],
   ['plan: switch',  "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"],
   ['plan: one-off', "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}});planOffSheet()"],
@@ -297,7 +302,8 @@ const UK_ALLOWED=new Set([
   'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
   'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
-  'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
+  'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)
+  'Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
@@ -357,8 +363,11 @@ const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').
 const grAt=(scr,par)=>nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}},{screen:'"+scr+"',params:"+(par||'{}')+"}]");
 const grId=k=>"{id:gearThings().find(function(x){return x.kind==='"+k+"'}).id}";
 const ND_SCREENS=[
+  /* the sports of a month as a picture (ui/share-sports.js) */
+  ['nd-share-sports',  nd("viewSet('share.sp.r','m');viewSet('share.sp.fig','');SHSP_OFF=0;NAV=[{screen:'shareSports',params:{}}];TAB='prog'")],
   ['nd-health',        nd("NAV=[];TAB='health'")],
-  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
+  ['nd-sport-gym-month',nd(ndMode('sport.scope','gym')+"viewSet('act.range','m');NAV=[];TAB='train'")],   // the calendar of Gym on its month
+  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"viewSet('act.range','w');NAV=[];TAB='train'")],
   ['nd-sport-bike',    nd(ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
   ['nd-sport-run',     nd(ndMode('sport.scope','run')+"NAV=[];TAB='train'")],
   ['nd-sport-swim',    nd(ndMode('sport.scope','swim')+"NAV=[];TAB='train'")],
@@ -447,16 +456,20 @@ const ND_SCREENS=[
   ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
-  /* For trainers and partners (ui/screen-forwork.js): who you are, each page, the application empty and filled in */
-  ['forwork',          nd("TAB='me';NAV=[{screen:'forwork',params:{}}]")],
-  ['forwork-coach',   nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'coach'}}]")],
-  ['forwork-food',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'food'}}]")],
-  ['forwork-gym',     nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'gym'}}]")],
-  ['forwork-shop',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'shop'}}]")],
-  ['forwork-club',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'club'}}]")],
-  ['forwork-blog',    nd("TAB='me';NAV=[{screen:'forwork',params:{}},{screen:'forworkKind',params:{k:'blog'}}]")],
-  ['forwork-ask',      nd("FWNOW=null;TAB='me';NAV=[{screen:'forworkAsk',params:{k:'coach'}}]")],
-  ['forwork-letter',   nd("FWNOW={who:(CL().user||{}).handle||'',k:'gym',name:'24/7',page:'localhost/2027',about:'5 × 5, 10 × 10, 2019 – 2027',adult:true};TAB='me';NAV=[{screen:'forworkAsk',params:{k:'gym'}}]")],
+  /* The partner programme (ui/screen-partner.js): the page for each kind, a tip, a tip to order, the look inside, the ambassador, the materials */
+  ['partner-page', nd("TAB='me';viewSet('partner.kind','shop');NAV=[{screen:'partner',params:{}}]")],
+  ['partner-gym', nd("TAB='me';viewSet('partner.kind','gym');NAV=[{screen:'partner',params:{}}]")],
+  ['partner-coach', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}}]")],
+  ['partner-food', nd("TAB='me';viewSet('partner.kind','food');NAV=[{screen:'partner',params:{}}]")],
+  ['partner-blog', nd("TAB='me';viewSet('partner.kind','blog');NAV=[{screen:'partner',params:{}}]")],
+  ['partner-club', nd("TAB='me';viewSet('partner.kind','club');NAV=[{screen:'partner',params:{}}]")],
+  ['partner-work', nd("TAB='me';viewSet('partner.kind','work');NAV=[{screen:'partner',params:{}}]")],
+  ['partner-tip', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}},{screen:'partnerTip',params:{id:'msg'}}]")],
+  ['partner-order', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}},{screen:'partnerTip',params:{id:'vcard'}}]")],
+  ['partner-home', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}},{screen:'partnerHome',params:{}}]")],
+  ['partner-amb', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}},{screen:'ambassador',params:{}}]")],
+  ['partner-mats', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}},{screen:'partnerMats',params:{}}]")],
+  ['partner-mat', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}},{screen:'partnerMat',params:{id:'vcard'}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)

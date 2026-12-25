@@ -26,11 +26,11 @@ const NUMBOX='width:58px;padding:11px 4px;text-align:center;-moz-appearance:text
    a plan that skips the builder — a library program taken as written — is
    the same object made here and handed straight to the run screen. */
 /* The folder a plan being made belongs to: the one "New program here" was
-   tapped in. It rides on the route — the nearest "What do we train?" entry
-   under the screen on top — so a flow started anywhere else has none, and
+   tapped in, or the one open when "+" was. It rides on the route — the nearest
+   "What do we train?" or "My programs" entry under the screen on top — so a flow started anywhere else has none, and
    nothing has to be remembered or cleared. */
 function planDirNow(){
-  for(let i=NAV.length-1;i>=0;i--)if(NAV[i].screen==='how'){
+  for(let i=NAV.length-1;i>=0;i--)if(NAV[i].screen==='how'||NAV[i].screen==='plans'){
     const d=NAV[i].params&&NAV[i].params.dir;
     return d&&planFolderById(d)?d:'';
   }
@@ -571,6 +571,7 @@ function delMeso(id){
      and the Training tab stands on "My programs" until they do. */
   if(ST.draft&&ST.draft.mesoId===id){planDraftFirst();return}
   confirmSheet('Видалити план?','Збережені тренування залишаться в історії.','Видалити',function(){
-    planDelete(ST.mesos.find(m=>m.id===id));VW=null;NAV=[];render();
+    const m=ST.mesos.find(x=>x.id===id), at=ST.mesos.indexOf(m);
+    if(planDelete(m)){VW=null;NAV=[];render();planGoneToast(m,at)}
   });
 }

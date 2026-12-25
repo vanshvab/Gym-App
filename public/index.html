@@ -62,7 +62,7 @@
    Contrast on the card: dark — body 17.6:1, secondary 7.4, tertiary 5.2,
    --hi as text 6.1. Light — 18.9 / 7.1 / 5.0 / 5.6. Floor for text is 4.5. */
 :root{
-  --bg:#08080A; --pl-ink:0%; --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
+  --bg:#08080A; --pl-ink:0%; --pl-mix:#fff 26%; --pl-del:var(--bad); --pl-fly:var(--tile-2); --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
   --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3; --ph:#88888D;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
@@ -125,7 +125,7 @@
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
+    --bg:#F4F4F6; --pl-ink:20%; --pl-mix:#000 24%; --pl-del:#CC261D; --pl-fly:var(--tile); --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
     --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --water:#1a6fd8; --wcap:#222227;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --macro-protein:#0F248A; --macro-fat:#B07000; --macro-carbs:#219C7D;
@@ -139,7 +139,7 @@
   }
 }
 :root[data-theme="light"]{
-  --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
+  --bg:#F4F4F6; --pl-ink:20%; --pl-mix:#000 24%; --pl-del:#CC261D; --pl-fly:var(--tile); --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
   --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --water:#1a6fd8; --wcap:#222227;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --macro-protein:#0F248A; --macro-fat:#B07000; --macro-carbs:#219C7D;
@@ -2012,14 +2012,15 @@ body.search-open nav.tabbar{display:none}
    day trained: --sc the gym, --mk another kind of movement. */
 /* its violet in every palette (Ivan, 22 Dec, of this calendar: «його теж зробити фіолетовим… а не синім») */
 .acb{align-items:stretch;--trday:var(--acc-train);--heat-1:#743ed8;--heat-2:#9364ff;--heat-3:#af98fd;--heat-4:#cfc5fe;--sc:var(--trday);--mk:#C9C9D0}
-.acbhead{margin:18px 0 12px}
+.acbhead{margin:0 0 12px}
+.traincal{margin:var(--sp-5) 0 var(--sp-8)}
 .acbhead b{font-size:var(--fs-md);font-weight:600}
 .acbhead b::first-letter{text-transform:uppercase}
 .acbstats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-3);margin-bottom:18px}
 .acbstats>div{flex:0 0 auto}
 .acbstats.x4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4) var(--sp-3)}
 .acbstats.x4>div{min-width:0}
-.acbstats:not(.x4)>div>span{white-space:nowrap}
+.acbstats:last-child{margin-bottom:0}
 .acbstats b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
 .acbstats>div>span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:3px;line-height:1.25}
 .acbweek{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:150px}
@@ -2028,10 +2029,8 @@ body.search-open nav.tabbar{display:none}
 .acbweek em{font-style:normal;font-size:var(--fs-xs);color:var(--fg-2);height:14px;line-height:14px}
 .acbweek .bar{flex:1;width:100%;max-width:30px;border-radius:8px;background:var(--zone-0);position:relative;display:flex;align-items:flex-end;overflow:hidden}
 .acbweek .bar i{display:block;width:100%;background:var(--trday);border-radius:8px}
-.acbweek .bar.mv{overflow:visible;outline:1.5px solid var(--fg-3);outline-offset:2px}
 .acbweek small{font-size:var(--fs-xs);color:var(--fg-3)}
 .acbweek .today small{color:var(--fg);font-weight:700}
-.acbweek .fut .bar{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .acbheat{display:flex;gap:6px}
 .acbheat .side{display:grid;grid-template-rows:14px repeat(7,1fr);gap:4px;font-size:var(--fs-xs);color:var(--fg-3)}
 .acbheat .side span{display:flex;align-items:center}
@@ -2066,7 +2065,7 @@ body.search-open nav.tabbar{display:none}
 .acbnav{display:flex;margin:-8px -10px -8px 0}
 .acbnav .iconbtn.sm{width:var(--tap);height:var(--tap);background:none}
 .acb:has(.actcal) .acblegend u{width:14px;height:4px;border-radius:2px;box-shadow:none}
-.acb:has(.actcal) .acblegend u.onk{background:var(--sc)} .acb:has(.actcal) .acblegend u.mvk{background:var(--mk)}
+.acb:has(.actcal) .acblegend u.onk{background:var(--sc)} .actcal .m i.pl,.acb:has(.actcal) .acblegend u.plk{background:none;box-shadow:inset 0 0 0 1px var(--sc)} .acb:has(.actcal) .acblegend u.mvk{background:var(--mk)}
 .actcal{display:grid;grid-template-columns:repeat(7,1fr);align-content:start}
 .actcal .wd{font-size:12px;font-weight:600;color:var(--fg-3);text-align:center;height:22px}
 .actcal .day{height:44px;padding-top:7px;text-align:center;font-size:17px;line-height:20px;font-weight:500;color:var(--fg-3);font-variant-numeric:tabular-nums}
@@ -2082,6 +2081,16 @@ body.search-open nav.tabbar{display:none}
 .tile.act{--off:#2C2C31;--act-t:#26262B;--act-lift:1.35;gap:0;align-items:stretch}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .tile.act{--off:#DDDDE3;--act-t:var(--pic-tile);--act-lift:1}}
 :root[data-theme="light"] .tile.act{--off:#DDDDE3;--act-t:var(--pic-tile);--act-lift:1}
+.acttop{display:flex;align-items:center;gap:var(--sp-2)} .acttop>:first-child{flex:1;min-width:0}.acttop>.iconbtn{width:var(--tap);height:var(--tap);flex:none}
+.spsh-nav{display:flex;align-items:center;justify-content:space-between}
+.spsh-nav b{font-size:var(--fs-md);font-weight:600} .spsh-nav b::first-letter{text-transform:uppercase}
+.spsh-nav button{width:var(--tap);height:var(--tap);display:grid;place-items:center;color:var(--fg)} .spsh-nav button:disabled{opacity:.28}
+.spsh-figs{gap:var(--sp-2)}
+.spsh-fig{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;background:var(--tile);border:2px solid transparent;color:var(--fg-2);font-size:var(--fs-xs);font-weight:600;scroll-snap-align:start}
+.spsh-fig .k-ic{width:60px;height:60px;border-radius:12px;overflow:hidden} .spsh-fig .k-ic img{width:100%;height:100%}
+.spsh-fig span:last-child{max-width:100%;text-align:center;overflow-wrap:anywhere}
+.spsh-fig[aria-pressed="true"]{border-color:var(--sport,var(--fg));color:var(--fg)}
+.spsh-none{padding:var(--sp-5) 0;text-align:center}
 .acthero{position:relative;height:248px;margin-top:var(--sp-3);container-type:inline-size}
 .actfig{position:absolute;right:0;bottom:0;width:min(54cqw,220px);height:200px;pointer-events:none}
 .actfig img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}
@@ -2215,6 +2224,7 @@ button.meava{padding:0;border:0;cursor:pointer}
 .cybl{position:relative;display:block;width:24px;height:8px}
 .cybl i{position:absolute;top:2px;height:4px}
 .cybl i+i{border-left:1px solid var(--ctl)}
+.cybk{display:block;margin-top:6px;font-size:var(--fs-xs);line-height:1.35;color:var(--fg-2)} .cybk i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .cybl .cyph-r{background:var(--cy-lf)}
 .cybl em{position:absolute;top:0;width:2px;height:8px;margin-left:-1px;background:var(--fg);border-radius:0}
 .cyask{padding:var(--sp-4)}
@@ -2321,7 +2331,7 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .stsct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:104px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .stsct:active{transform:scale(.96)}
 .stsct b{font-size:var(--fs-md);font-weight:600;margin-top:12px}
-.stsct>span:last-child{font-size:var(--fs-xs);color:var(--fg-3)}
+.stsct>b+span{font-size:var(--fs-xs);color:var(--fg-3)}
 .stsct.hot{box-shadow:inset 0 0 0 1.5px var(--fg)}
 .stsct.hot>span:last-child{color:var(--fg);font-weight:600}
 .vis{display:flex;align-items:center;height:44px;margin-bottom:auto}
@@ -2522,14 +2532,18 @@ a.k-btn{text-decoration:none}
 .pt-wide{position:relative;display:grid;grid-template-columns:42% 1fr 32px;align-items:center;width:100%;padding:0;border:0;border-radius:var(--r-sm);overflow:hidden;background:var(--tile);color:var(--fg);font:inherit;text-align:left;text-decoration:none}
 .pt-wide img{display:block;width:100%;height:100%;min-height:112px;object-fit:cover}
 .pt-hero{display:block;width:100%;height:auto;aspect-ratio:780/558;object-fit:cover;border-radius:var(--r)}
-.pt-pic{display:block;width:100%;height:auto;border-radius:var(--r);background:none}
 .pt-strip{display:flex;gap:var(--sp-3);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(var(--sp-4)*-1);padding:0 var(--sp-4);scroll-padding:0 var(--sp-4);overscroll-behavior-x:contain}
 .pt-strip::-webkit-scrollbar{display:none}
 .pt-strip .pt-tip{flex:0 0 min(78%,300px);scroll-snap-align:start}
 .pt-say{margin:0;font-size:var(--fs-lg);line-height:1.4}
-.pt-how{display:grid;gap:var(--sp-5);list-style:none;margin:0;padding:0}
-.pt-how li{display:grid;grid-template-columns:40px 1fr;align-items:baseline;font-size:var(--fs-lg);line-height:1.35}
-.pt-how b{font-size:var(--fs-3xl);line-height:1;letter-spacing:-.04em}
+.pt-how{list-style:none;margin:0;padding:var(--sp-1) var(--sp-4);border-radius:var(--r);background:var(--tile)}
+.pt-how li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:var(--sp-4);align-items:center;padding:14px 0}
+.pt-how li+li{border-top:1px solid var(--line)}
+.pt-how i{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-sm);background:var(--ctl);font-style:normal;font-size:var(--fs-lg);font-weight:600}
+.pt-how div{display:grid;gap:2px}
+.pt-how b{font-size:var(--fs-lg);line-height:1.3;font-weight:600}
+.pt-how span{font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
+.pt-ex{display:grid;gap:2px;margin:0;font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)} .pt-ex b{font-size:var(--fs-lg);color:var(--fg)}
 .pt-mats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5) var(--sp-3)}
 .pt-mat{display:grid;gap:2px;padding:0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;min-width:0}
 .pt-mat.big{grid-column:1/-1}
@@ -2547,7 +2561,6 @@ a.k-btn{text-decoration:none}
 .pt-designs.two .pt-des:first-child{grid-column:1/-1;width:72%;justify-self:center}
 /* The page for trainers and partners (ui/screen-forwork.js): the letter, a line each, whole. */
 .fw-none{margin:0}
-.fw-letter{display:flex;flex-direction:column;gap:var(--sp-1);line-height:1.5;overflow-wrap:anywhere}
 .pt-note{margin:0;font-size:var(--fs-sm);color:var(--fg-2);text-align:center}
 .pt-money{display:grid;gap:var(--sp-3);padding:var(--sp-5);border-radius:var(--r);background:var(--tile)}
 .pt-money>span{color:var(--fg-2);font-size:var(--fs-md)}
@@ -2564,9 +2577,9 @@ a.k-btn{text-decoration:none}
 .pt-lvtop{display:grid;gap:2px}
 .pt-lvtop b{font-size:56px;line-height:1;letter-spacing:-.045em}
 .pt-lvtop span{font-size:var(--fs-md);color:var(--fg-2)}
-.pt-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;list-style:none;margin:0;padding:0}
+.pt-steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;list-style:none;margin:0;padding:0}
 .pt-steps li{display:grid;gap:var(--sp-2);text-align:center;font-size:var(--fs-sm);color:var(--fg-2)}
-.pt-steps i{display:grid;align-items:start;padding-top:var(--sp-2);height:calc(44px + var(--n)*26px);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2);font-style:normal;font-weight:600;font-size:var(--fs-md)}
+.pt-steps i{display:grid;align-items:start;padding-top:var(--sp-2);height:calc(52px + var(--n)*30px);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2);font-style:normal;font-weight:600;font-size:var(--fs-md)}
 .pt-steps .on i{background:color-mix(in srgb,var(--fg) 26%,var(--tile));color:var(--fg)}
 .pt-steps .now i{background:var(--acc-train);color:var(--accent-ink)}
 .pt-steps .now{color:var(--fg)}
@@ -2635,9 +2648,12 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .pill .badge{margin-left:6px;height:16px;min-width:16px;font-size:var(--fs-xs)}
 .lrow .badge{flex:0 0 auto}
 .pushnudge{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.instsheet p{margin:0}
+#instcard{margin-top:var(--sp-3)}
 .pnrow{display:flex;align-items:flex-start;gap:12px}
 .pnrow .metic{flex:0 0 auto}
 .pnrow .iconbtn{flex:0 0 auto;margin:-6px -6px 0 0}
+#instcard .iconbtn{width:44px;height:44px;margin:-10px -10px 0 0}
 .hsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .hsteps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--tile-2);font-size:var(--fs-sm)}
 .hsteps li svg{flex:0 0 auto;color:var(--fg-2)}
@@ -5765,6 +5781,16 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-ci{display:flex;align-items:center;gap:2px;height:18px}.cal-ci i{font-style:normal;font-size:12px;font-weight:600;color:var(--fg-2)}
 .cal-c .pale{opacity:.45}.cal-c .miss{color:var(--bad)}.cal-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.cal-c.free{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .cal-c.sel{background:var(--fg);box-shadow:none}.cal-c.sel b,.cal-c.sel i,.cal-c.sel .cal-ic{color:var(--bg);opacity:1}.cal-c:disabled{opacity:.35}
+.calb-h{display:flex;align-items:center;gap:var(--sp-2)}.calb-h .sectitle{flex:1;min-width:0;margin:0}.calb-h .k-btn{flex:none;width:auto;padding-inline:var(--sp-2);margin-right:calc(-1*var(--sp-2));color:var(--fg-2)}
+.calb .fm-week{gap:0}.calb-c{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:56px;padding:6px 0 7px;border:2px solid transparent;border-radius:14px;background:var(--tile) padding-box;color:var(--fg);font:inherit}
+.calb-c>b{font-size:16px;line-height:20px}.calb-c.none>b{color:var(--fg-2);font-weight:600}.calb-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.calb-c.now>b{color:var(--fg)}
+.calb-c .fm-bar{width:100%;height:44px;margin:6px 0 4px}.calb-c .fm-bar .cal-ic{position:absolute;inset:auto 0 0;justify-content:center}.calb-c>.cal-ic{margin-top:4px}
+.calb-n{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.calb-n i{font-style:normal;font-weight:500;font-size:11px;color:var(--fg-2);margin-left:2px}.calb-n.miss{color:var(--bad)}.calb-c.none .calb-n{color:var(--fg-2);font-weight:500}
+.calb-o{display:flex;gap:2px;height:13px;margin-top:4px;opacity:.75}.calb-u{margin:0}
+:is(.hero,.card,[class*="daycard"],.dc)+.calb{margin-top:var(--sp-5)}.calb+:is(.bento,.tiles,div){margin-top:var(--sp-8)}
+@media(max-width:345px){.calb .fm-week{margin-inline:-14px}}
+/* a phone as low as the SE: today's card gives up its graph (one tap away), so building a workout is still in sight under it */
+@media(max-height:600px){.fm-stack>.cal-head>.cal-g{display:none}}
 .cal-of h3{margin:0 0 var(--sp-3);font-size:18px}.cal-pn{padding-block:var(--sp-1)}.cal-pi+.cal-pi{border-top:1px solid var(--line)}
 /* On a computer the main button is as wide as a button, not as the page. */
 @media(min-width:768px){#sportplan>.k-stack>.k-btn{align-self:flex-start;width:auto;min-width:240px}}
@@ -5821,7 +5847,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .sb-st{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 16px 8px 14px;border:0;border-radius:18px;background:var(--tile);color:var(--fg);text-align:left}
 .sb-zc{flex:none;display:block;width:5px;height:34px;border-radius:3px}.sb-stm{flex:1;min-width:0}.sb-stm b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.sb-stm small{display:block;margin-top:2px;font-size:14px;color:var(--fg-2)}.sb-st em{flex:none;font-style:normal;font-size:17px;font-weight:600}
 .sb-rep{padding:6px 0;border-radius:22px;background:var(--tile)}.sb-reph{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 10px 0 16px}.sb-rept{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font-size:16px;font-weight:600;text-align:left}
-.sb-n{display:flex;align-items:center}.sb-n button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}.sb-n label{display:grid;height:44px;place-items:center}.sb-n input{width:46px;height:40px;padding:0;border:0;border-radius:12px;background:var(--sb-in);color:var(--fg);font-size:18px;font-weight:700;text-align:center}
+.sb-n{display:flex;align-items:center}.sb-n button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}.sb-n label{display:grid;height:44px;place-items:center}.sb-n input{width:46px;height:44px;padding:0;border:solid transparent;border-width:2px 0;border-radius:12px/14px;background:var(--sb-in) padding-box;color:var(--fg);font-size:18px;font-weight:700;text-align:center}
 .sb-list.in .sb-st{min-height:60px;padding-left:0;border-radius:0;background:none}.sb-list.in .sb-node+.sb-node{border-top:1px solid var(--sb-in)}.sb-list.in .sb-rep{border-radius:0}
 .sb-add{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.sb-add button{min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--sb-in);border-radius:16px;background:none;color:var(--fg);font-size:15px;font-weight:600}
 .sb-fl{display:flex;align-items:center;gap:10px}.sb-pm{flex:none;width:56px;height:60px;display:grid;place-items:center;padding:0;border:0;border-radius:16px;background:var(--tile);color:var(--fg)}
@@ -5931,7 +5957,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ndsoon{margin-top:var(--sp-3)}
 .ndsoon p{margin:var(--sp-2) 0 0}
 /* A mode with no workouts yet: the words, then the button, the same room above and below; the profile follows at a section's distance. */
-.ndempty{margin:0}.ndempty>p:first-child{margin-top:0}.ndempty>.endact{margin-top:var(--sp-4)}.k-blk:has(>.ndempty)+.k-blk>.k-group>.sectitle:first-child{margin-top:0}
+.ndempty{margin:0}.ndempty>p:first-child{margin-top:0}.ndempty>.endact{margin-top:var(--sp-4)}.k-blk:has(>.ndempty)~.k-blk>.k-group>.sectitle:first-child{margin-top:0}
 /* The day strip "Today", variant C (Ivan, 20 Dec): small tiles, about two and a third on screen, each
    one button - the icon at the top in its area's hue, the action word, one short line. Hold one to
    drag it (ui/screen-health.js); the lifted tile rises, the others make room. */
@@ -6051,6 +6077,9 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   padding:max(var(--sp-5),var(--topfree)) max(24px,calc(50% - 220px)) max(var(--sp-3),var(--safe-b));background:radial-gradient(90% 46% at 50% 27%,#3a3a42,#0b0b0d 100%)}
 .signin>*{flex:none}
+.signin-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:calc(-1*var(--sp-3))}
+.signin-top a{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+html.kb .signin-top{display:none}
 .signin>.signin-pic{flex:1 1 0;min-height:0;margin:0 -10px;display:flex}
 .signin>.signin-pic.wide{margin:0 -24px}
 .signin-pic img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:50% 58%}
@@ -6084,6 +6113,17 @@ html.kb .signin .fs-legal{display:none}
 :root[data-theme=light] .signin{background:radial-gradient(90% 46% at 50% 27%,#fff,#e4e4ea 100%)}
 @media (prefers-color-scheme:light){:root:not([data-theme]) .signin{background:radial-gradient(90% 46% at 50% 27%,#fff,#e4e4ea 100%)}}
 html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hidden}
+/* The language, before anything else (ui/screen-lang.js): the scene takes what two equal buttons leave. */
+.langs{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;gap:var(--sp-3);padding:max(var(--sp-5),var(--topfree)) max(24px,calc(50% - 220px)) max(var(--sp-5),var(--safe-b));background:radial-gradient(90% 46% at 50% 36%,#3a3a42,#0b0b0d 100%)}
+:root[data-theme=light] .langs{background:radial-gradient(90% 46% at 50% 36%,#fff,#e4e4ea 100%)}
+@media (prefers-color-scheme:light){:root:not([data-theme]) .langs{background:radial-gradient(90% 46% at 50% 36%,#fff,#e4e4ea 100%)}}
+.langs-wm{font-family:var(--font-brand);font-weight:800;font-size:15px;line-height:44px;letter-spacing:.06em;text-align:center}
+.langs-pic{flex:1 1 0;min-height:0;width:100%;object-fit:contain;margin-bottom:var(--sp-3)}
+.langs-b{flex:none;display:flex;flex-direction:column;justify-content:center;gap:2px;height:84px;padding:0 20px;border-radius:20px;text-align:left;font:inherit;color:var(--fg);background:var(--ctl)}
+.langs-b b{font-family:var(--font-brand);font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.03em}
+.langs-b span{font-size:16px;line-height:1.35;font-weight:500}
+.langs-b.own{background:var(--fg);color:var(--bg)}
+html:has(:where(#view) .langs),html:has(:where(#view) .langs) body{overflow:hidden}
 .fs-legal{display:flex;align-items:center;justify-content:center;margin:-8px 0 -10px;font-size:12px;color:var(--fg-2)}
 .fs-legal a{color:var(--fg-2);text-decoration:underline;text-underline-offset:3px;min-height:44px;min-width:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
 /* a question, a step */
@@ -6727,6 +6767,8 @@ div.logready:not(.logsub){margin-bottom:var(--sp-4)}
   /* Ivan, 23 Dec, a recipe's page: a step's number showed between the button and the rounded tab bar. The bar's own
      colour goes on down behind the tab bar (two halves: the bar can be lower than --nav-h); no box, no tap. */
   box-shadow:0 calc(var(--nav-h)/2) 0 var(--bg),0 var(--nav-h) 0 var(--bg)}
+/* Held on the screen, not on the page, while a finger scrolls it (kit.js barDock). */
+.k-bar.dock{position:fixed;margin:0;box-sizing:border-box}
 /* A bar whose every control is still .k-idle (its Save waits for a change) keeps
    its place, so nothing jumps when Save appears, but paints nothing and takes
    no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
@@ -6826,28 +6868,68 @@ button[aria-busy="true"]:disabled{opacity:1}
 .se-hd{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-align:center}
 .se-hd>span:has(.wkg){flex-direction:column}
 .se-hd>span{display:inline-flex;align-items:center;justify-content:center}
-/* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
-   (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
-/* the Programs header: its two make-buttons are icons, 44 px square (Ivan, 15 Dec, Q1) */
-.plhead>.k-sec{margin:0}.plhead .k-btn{width:var(--tap);padding:0;color:var(--fg)}
-.plfhead{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--tap)}
-.plftog{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0;border:0;
-  background:none;color:var(--fg);font:inherit;text-align:left}
-.plfchev{flex:none;display:grid;place-items:center;width:var(--sp-5);color:var(--fg-3)}
-.plfname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-lg);font-weight:700}
-.plfn{flex:none;color:var(--fg-3);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
-.plftog .pill{flex:none;min-height:24px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
-.plfmore{flex:none;width:var(--tap);height:var(--tap)}
-/* A program's state leads the line under its name, as a word in the state's colour. */
-.plst{font-weight:600;color:var(--fg-2)}
-.plst.ok{color:var(--ok)}
-.plst.warn{color:var(--warn)}
-/* A program's name and where it stands are never cut short: on a narrow phone they wrap. */
-.plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
-.setcard .k-row.remhour{padding-left:0;padding-right:0}
-.remhour .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
-.plfolder{gap:var(--sp-1)}
-.plfempty{margin:0;padding:var(--sp-2) 0}
+/* My programs (ui/screen-plans.js; Ivan, 24 Dec): the gyms as chips, the program that is on, the folders as one
+   sideways row of tiles, the programs under them. The area's hue is Sport's wherever it was opened from. */
+.plv{--acc:var(--acc-train);--pl-edge:18px;--pl-red:#DC2E25}
+.plv .k-headc{gap:var(--sp-1)}
+.plv .k-htitle{text-align:left;font-size:var(--fs-xl)}
+.plv .k-headr{gap:var(--sp-3)}
+.plib.iconbtn{width:var(--tap);height:var(--tap);border-radius:14px;background:var(--tile);color:var(--fg)}
+.plbody{display:flex;flex-direction:column;gap:var(--sp-4)}
+.plgroup{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.plgroup:not(:first-child){margin-top:var(--sp-1)}
+.plsec{margin:0;min-width:0;font-size:var(--fs-lg);font-weight:700;overflow-wrap:anywhere}
+.plsech{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap);margin-block:calc(-1*var(--sp-2))}
+.plstrip{display:flex;gap:var(--sp-3);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;scroll-padding-inline:var(--pl-edge);
+  margin-inline:calc(-1*var(--pl-edge));padding-inline:var(--pl-edge)}
+.plstrip::-webkit-scrollbar{display:none}
+.plfilt{gap:var(--sp-2)}
+.plfilt .k-chip{flex:none;white-space:nowrap;border-radius:14px;font-size:var(--fs-md)}
+.plfilt .k-chip:not(.on){background:var(--tile);color:var(--fg)}
+.plnow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4) var(--sp-3);padding:var(--sp-4);border-radius:24px;background:var(--tile)}
+.plnowb{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:0 0 0 2px;border:0;background:none;color:var(--fg);font:inherit;text-align:left}
+.plnowb .k-label{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.plnowb .k-sub{font-size:var(--fs-sm);color:var(--fg-2)}
+.plnowb .plnowt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .plnowt b{font-weight:600;color:var(--acc)}
+/* The last workout and the next one, side by side; a long name is cut, the day never is. */
+.pltwo{flex:0 0 100%;display:flex;gap:var(--sp-4);border-top:1px solid var(--line);padding:var(--sp-3) 2px 0;box-sizing:border-box}
+.pltwo>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:var(--fs-sm);color:var(--fg-2)}
+.pltwo b{font-size:var(--fs-md);font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plnowl{flex:0 0 100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--sp-3);margin:-6px 0 0;padding:0 2px;box-sizing:border-box;font-size:var(--fs-sm);color:var(--fg-2)}
+/* The whole card is the button, the strip of weeks included; Start lies above it. */
+.plnowb::after{content:'';position:absolute;inset:0;border-radius:24px} .plnow .plplay{position:relative;z-index:1}
+.plwks{flex:0 0 100%;display:flex;gap:4px;padding:0 2px;box-sizing:border-box} .plwks i{flex:1 1 0;min-width:0;height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden}
+.plwks b{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.plplay{flex:none;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:16px;background:var(--fg);color:var(--bg)}
+.plplay svg path{fill:currentColor}
+.plft{flex:none;width:148px;display:flex;flex-direction:column;padding:14px;border:0;border-radius:24px;background:var(--tile);color:var(--fg);font:inherit;text-align:left}
+.plftp{display:grid;place-items:center;width:100%;height:112px;margin:-6px 0 var(--sp-2)}
+.plftp img{width:112px;height:112px;object-fit:contain;pointer-events:none}
+.pltnew{flex:none;width:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3);min-height:180px;padding:14px;border:0;border-radius:24px;background:var(--tile);color:var(--fg);font:inherit}
+.pltnew i{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.pltnew b{font-size:var(--fs-md);font-weight:600}
+.pladds{display:flex;flex-direction:column;gap:var(--sp-3)}
+.sheet .pladdh{margin:0 0 0 4px;font-size:var(--fs-md);font-weight:600;color:var(--fg-2)}
+.sheet .pladdh:not(:first-child){margin-top:var(--sp-2)}
+.pladds .emenu{margin:0}
+.pladds .emic{background:none;color:var(--fg)}
+.emic.plfpic{background:none}
+.emic.plfpic img{width:100%;height:100%;object-fit:contain}
+.pladds .emenu button{min-height:62px}
+.pladds .emenu button>svg{color:var(--fg-2)}
+.plft b{max-width:100%;font-size:var(--fs-md);font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plft small{margin-top:3px;font-size:var(--fs-sm);color:var(--fg-2)}
+.plft .d{display:none;color:var(--acc);font-weight:600}
+.plft.on{box-shadow:inset 0 0 0 2px var(--fg)}
+.plpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.plpic{display:grid;place-items:center;height:106px;padding:0;border:0;border-radius:20px;background:var(--tile)}
+.plstrip .plpic{flex:none;width:106px}
+.plpic img{width:82px;height:82px;object-fit:contain}
+.plpic[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--fg)}
+.plfempty{display:flex;flex-direction:column;gap:var(--sp-2);margin:0}
+.plfempty p{margin:0}
+.plsech+.plfempty{margin-top:var(--sp-1)}
+.plfmore{flex:none;width:var(--tap);height:var(--tap);margin-right:calc(-1*var(--sp-2))}
 #plansentry{margin-bottom:var(--sp-3)}
 /* The way to every program is the page's first thing to find (22 Dec, «зробити візуально помітнішим»):
    a taller row, a larger name, the folder in the area's hue. */
@@ -6855,11 +6937,49 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plentry .k-ic{width:48px;height:48px;border-radius:var(--r-md,14px);color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .plentry .k-ic svg{width:26px;height:26px}
 .plentry .k-label{font-size:18px;font-weight:700}
-.plfempty{display:flex;flex-direction:column;gap:var(--sp-2)}
-.plfempty p{margin:0}
 .pladd .k-label{color:var(--fg-2);font-weight:500}
-.plftog .pltile{width:28px;height:28px}
-.plftog .pltile svg{width:16px;height:16px}
+/* A row: the bar and the words in the label's colour, then the gym. */
+.plv .k-row{min-height:66px}
+.plbar{display:block;width:4px;height:38px;border-radius:2px;background:var(--lc,transparent)}
+.plrow .k-pic,.plpick .k-pic{min-width:0}
+.plrow .k-pic:has(>.plbar:not([data-c])){display:none}
+.plrow .k-sub>span{margin-right:6px}
+.pltagw{font-weight:600;color:var(--lc,var(--fg))}
+.plst{font-weight:600;color:var(--fg-2)}
+.pltag{display:block;width:16px;height:16px;border-radius:5px;background:var(--lc,transparent)}
+.pltag:not([data-c]){box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+/* Until the first drag, and never again after it. */
+.plhint{margin:-6px 0 var(--sp-3);font-size:var(--fs-sm);color:var(--fg-3)}
+.plgrab{flex:none;display:grid;place-items:center;width:28px;color:var(--fg-3)}
+.plgrab svg{color:inherit}
+:is(.plbar,.pltag,.pltagw)[data-c]{--lc:color-mix(in srgb,var(--lb),var(--pl-mix))}
+:is(.plbar,.pltag,.pltagw)[data-c="red"]{--lb:#E5484D}
+:is(.plbar,.pltag,.pltagw)[data-c="orange"]{--lb:#E8730C}
+:is(.plbar,.pltag,.pltagw)[data-c="amber"]{--lb:#C28A00}
+:is(.plbar,.pltag,.pltagw)[data-c="green"]{--lb:#2F9E66}
+:is(.plbar,.pltag,.pltagw)[data-c="teal"]{--lb:#0F9B8E}
+:is(.plbar,.pltag,.pltagw)[data-c="blue"]{--lb:#3B82F6}
+:is(.plbar,.pltag,.pltagw)[data-c="violet"]{--lb:#8B6CF0}
+:is(.plbar,.pltag,.pltagw)[data-c="pink"]{--lb:#DB4F9A}
+.plnone{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);padding:var(--sp-8,40px) 0;text-align:center}
+.plnone b{font-size:var(--fs-xl)}
+.plnone p{margin:0 0 var(--sp-3)}
+.plnone .k-btn{width:100%}
+/* Select several: what can be done, icon over word. */
+.plact{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;padding:4px 0;border:0;background:none;color:var(--fg);font:inherit;font-size:var(--fs-xs);font-weight:600}
+.plact:disabled{color:var(--fg-3)}
+.plact.del:not(:disabled){color:var(--pl-del)}
+/* Swipe right to left: one plain red action the height of the row, and the question after it in the same red
+   (Ivan, 24 Dec). Scoped here: --bad stays what it is everywhere else. */
+.plv .swdel{top:0;right:-60px;width:60px;height:100%;transform:none;border-radius:0;background:var(--pl-red)}
+.plv .swdel svg{width:22px;height:22px}
+body:has(#view .plv) .sheet .row:has(>.btn.danger.grow){flex-direction:column-reverse;align-items:stretch}
+body:has(#view .plv) .sheet .btn.danger{background:#DC2E25;border-color:transparent;color:#fff}
+body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:center}
+/* A program's name and what it is are never cut short: on a narrow phone they wrap. */
+.plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.setcard .k-row.remhour{padding-left:0;padding-right:0}
+.remhour .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 /* A folder's or a program's colour. The names are the data (domain/plan-folders.js, PLAN_COLORS); what each
    looks like is here, one tone that reads on both themes: the icon in it, the tile a tint of it. */
 .pltile[data-c="red"],.plsw[data-c="red"]{--c:#E5484D}
@@ -6885,13 +7005,24 @@ button[aria-busy="true"]:disabled{opacity:1}
 /* The list to tick (planPick): a ring that fills. */
 .plcheck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:var(--bg)}
 .plpick[aria-pressed="true"] .plcheck{background:var(--fg);box-shadow:none}
-/* Hold a program and drag it (ui/plan-drag.js): it lifts, the place it would land is marked. */
-#plgroups .plrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.plrow.pdlift{position:relative;z-index:5;border-radius:var(--r-sm);background:var(--tile-2);box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.plrow.pdbefore{box-shadow:inset 0 2px 0 var(--fg)}
-.plrow.pdafter{box-shadow:inset 0 -2px 0 var(--fg)}
-.plgroup.pdzone>.plfhead .plfname,.plgroup.pdzone>.k-sec{text-decoration:underline;text-underline-offset:4px}
-.plgroup.pdinto{border-radius:var(--r-sm);box-shadow:0 0 0 2px var(--fg)}
+/* Hold a program or a folder and drag it (ui/plan-drag.js): what is held flies under the finger (.plfly), its own
+   place fades, the folder that would take it is outlined, the place between two rows is a line. */
+.plv :is(.plrow,.plft){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.plv .pdlift.pdlift{opacity:.28}
+.plfly{position:fixed;z-index:60;margin:0;pointer-events:none;border-radius:20px;background:var(--pl-fly);box-shadow:0 18px 40px rgba(0,0,0,.4);rotate:-2deg;-webkit-user-select:none;user-select:none}
+.plfly.plft{border-radius:24px}
+.plfly.over{transition:transform .14s ease-out}
+.plfly.in{transition:transform .16s ease-in,opacity .16s ease-in;opacity:0}
+.plrow.pdbefore{box-shadow:inset 0 2px 0 var(--acc)}
+.plrow.pdafter{box-shadow:inset 0 -2px 0 var(--acc)}
+.plft.pdinto{background:color-mix(in srgb,var(--acc) 18%,var(--tile));box-shadow:inset 0 0 0 2.5px var(--acc)}
+.plft.pdinto .n{display:none}
+.plft.pdinto .d{display:block}
+#plfolders.pdsort .plft{transition:transform .18s ease}
+.plout{position:fixed;z-index:59;left:18px;right:18px;top:max(var(--topfree),var(--sp-2));display:grid;place-items:center;height:60px;border-radius:20px;
+  background:var(--tile-2);color:var(--fg);font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1.5px var(--fg-3);pointer-events:none}
+.plout.pdinto{color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 2.5px var(--acc)}
+@media (prefers-reduced-motion:reduce){.plfly{rotate:none}.plfly.in,.plfly.over,#plfolders.pdsort .plft{transition:none}}
 /* The plan on another number of days (ui/plan-days.js): long lines wrap, the two answers side by side. */
 .pdrow .k-label,.pdrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
 .pdrow .k-sub{color:var(--fg)}
@@ -7112,6 +7243,13 @@ button[aria-busy="true"]:disabled{opacity:1}
   .dkfill{display:flex;flex-direction:column}
   .dkfill>:last-child{flex:1;margin-bottom:0!important}
   .dkrestof{margin-top:28px}
+  .dkfirst{margin-top:var(--sp-4)}
+  .dkstk{display:flex;flex-direction:column;gap:var(--sp-6)}
+  .dkstk>.k-blk:first-child>.k-group>.sectitle:first-child,.dkstk>.k-blk:first-child>.sectitle:first-child{margin-top:0}
+  /* Nothing for today: planning ahead is one line, the button and beside it what is ready and what is one's own. */
+  .dkwide>.k-blk>#sportplan>.k-stack{flex-direction:row;align-items:center;gap:var(--sp-4)}
+  .dkwide>.k-blk>#sportplan>.k-stack>.k-btn{align-self:center;flex:none}
+  .dkwide>.k-blk>#sportplan>.k-stack>.k-list{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   /* A strip that a finger swipes stands open: a mouse has no swipe. */
   .dkopen>.hstrip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;overflow:visible}
   .dkopen>.hstrip>*{width:auto;min-width:0;margin:0}
@@ -7204,7 +7342,9 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/gear.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
+<script src="js/data/strings/inst.js"></script>
 <script src="js/data/strings/kit.js"></script>
+<script src="js/data/strings/lang.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
 <script src="js/data/strings/links.js"></script>
@@ -7392,6 +7532,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-compete.js"></script>
 <script src="js/data/pulse.js"></script>
 <script src="js/ui/pulse-ui.js"></script>
+<script src="js/ui/install-card.js"></script>
 <script src="js/data/research.js"></script>
 <script src="js/data/sync.js"></script>
 <script src="js/data/consent.js"></script>
@@ -7498,6 +7639,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-weekly.js"></script>
 <script src="js/ui/screen-recap.js"></script>
 <script src="js/ui/screen-recap-year.js"></script>
+<script src="js/ui/share-sports.js"></script>
 <script src="js/ui/screen-stats.js"></script>
 <script src="js/ui/screen-bphoto.js"></script>
 <script src="js/ui/screen-bfai.js"></script>
@@ -7518,6 +7660,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-access.js"></script>
 <script src="js/ui/screen-age.js"></script>
 <script src="js/ui/screen-signin.js"></script>
+<script src="js/ui/screen-lang.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>
 <script src="js/ui/import-rides.js"></script>

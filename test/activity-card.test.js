@@ -92,6 +92,26 @@ const STREAK=(offs,moveOffs)=>{
         const q=await blk('q'); ok(q.cells===91&&/^4 workouts, 7 active days/.test(q.top),JSON.stringify(q));
         const y=await blk('y'); ok(y.months==='. . . . . . . . . . 1 3',JSON.stringify(y));
       });
+      /* Ivan, 24 Dec: the calendar is an open block on every sport; in Gym it is one block with the Activity card, not two under
+         each other. The week of 14 Dec by hand: the gym on the 15th only; the 15th, 16th and 19th active. */
+      await t('Sport, one calendar: the week with what is planned, its figures follow the week walked to, and no second one under it',async()=>{
+        await blk('w'); const see=()=>p.evaluate(()=>{const q=s=>document.querySelectorAll('#view '+s).length,c=document.querySelector('.calb');
+          return{cal:q('.calb'),acb:q('.acb'),days:q('.calb-c'),grid:q('.actcal'),first:(document.querySelector('.calb-c')||{getAttribute:()=>''}).getAttribute('data-d'),
+            in:!!c.querySelector('.acb'),row:[...document.querySelectorAll('#trainmanage .k-label')].filter(e=>/^Calendar$/.test(e.textContent)).length,
+            top:[...c.querySelectorAll('.acbstats>div')].map(d=>d.querySelector('b').textContent+' '+d.querySelector('span').textContent.trim()).join(', ')}});
+        let r=await see(); ok(r.cal===1&&r.acb===1&&r.in&&r.days===7&&r.grid===0&&r.row===0&&r.first==='2026-12-21'&&/^0 workouts, 0 active days, 0 sets, 1 week streak/.test(r.top),JSON.stringify(r));
+        const sets=await p.evaluate(()=>ST.sessions.find(s=>s.date==='2026-12-15').entries.reduce((n,e)=>n+e.sets.filter(x=>x.done&&!x.warm).length,0));
+        await p.evaluate(()=>document.querySelector('.calb .cal-nav button').click()); r=await see();
+        ok(sets>0&&r.first==='2026-12-14'&&r.top.indexOf('1 workout, 3 active days, '+sets+' sets, ')===0,sets+' '+JSON.stringify(r));
+        await blk('m'); r=await see(); ok(r.cal===1&&r.days===0&&r.grid===1,JSON.stringify(r));
+      });
+      await t('Sport, a month: a day ahead with a workout planned has a hollow mark and says so, a day done keeps the full one',async()=>{
+        const r=await p.evaluate(()=>{viewSet('act.range','m');ACBOFF=0;render();
+          const want=calItems('2026-12-22','2026-12-31','gym').filter(i=>i.plan&&!i.fact&&i.st!=='skipped').map(i=>i.date), L=[...document.querySelectorAll('.actcal .pl')].map(e=>e.closest('[data-d]'));
+          return{want:want.join(' '),got:L.map(e=>e.getAttribute('data-d')).join(' '),say:L.every(e=>/Planned/.test(e.getAttribute('aria-label'))),bg:L.length&&getComputedStyle(L[0].querySelector('.pl')).backgroundColor,leg:!!document.querySelector('.acblegend .plk')}});
+        ok(r.want&&r.want===r.got&&r.say&&r.leg&&r.bg==='rgba(0, 0, 0, 0)',JSON.stringify(r));
+        const prev=await p.evaluate(()=>{ACBOFF=-1;render();return document.querySelectorAll('.actcal .pl,.acblegend .plk').length}); ok(prev===0,'a past month has planned marks');
+      });
       /* Ivan's recording, 22 Dec: «Жахливо лагає, стрибає, не влазить в один екран». Each arrow redrew the whole page, and Safari
          scrolled it 52 px back when the switch left the page for the app bar. Safari's step is played here by hand. */
       const still=(sel,buttons)=>p.evaluate(([sel,buttons])=>{scrollTo(0,document.querySelector(sel).getBoundingClientRect().top+scrollY-120);
@@ -162,6 +182,10 @@ const STREAK=(offs,moveOffs)=>{
           const col=await p.evaluate(()=>[...document.querySelectorAll('.acsrow .ln')].map(e=>getComputedStyle(e,'::after').backgroundColor));
           const hue=k==='all'?'rgb(169, 139, 255)':'rgb(252, 57, 119)', at=k==='all'?0:1;
           ok(col[at]===hue&&new Set(col.filter((c,i)=>i!==at)).size===1&&col.filter(c=>c===hue).length===1,k+' colours '+col)}
+      });
+      await t('the streak agrees with its number: 1 тиждень, 4 тижні, 5 тижнів серії (it read «4 тижнів»)',async()=>{
+        const r=await p.evaluate(()=>{const was=ST.settings.lang;ST.settings.lang='uk';const x=[1,4,5].map(n=>t('train.acbStreak',{n}));ST.settings.lang=was;return x});
+        ok(r.join('|')==='1 тиждень серії|4 тижні серії|5 тижнів серії',r.join('|'));
       });
       await t('every sport has its large picture: transparent WebP, marked as an illustration, one under 80 KB, all under 850 KB',async()=>{
         const fs=require('fs'),D=__dirname+'/../public/img/sport-big/',want=await p.evaluate(()=>SPORT_IMG.map(k=>k+'.webp').sort().join(' '));

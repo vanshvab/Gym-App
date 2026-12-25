@@ -25,3 +25,15 @@ phone", "A card in the web app". Before anyone starts on it, please answer in yo
 
 - Screens: the sample plan asks for RIR 2 (`rirSchedule(weeks,3,2)`), Thursday is marked as a training day, the logger is shot
   mid-workout. The numbers in the texts (51, 69 + 50, 126, 18 of 20 sets, 19:00) are read off those screens.
+
+## 24 Dec, from the coordinator: the first visit and the documents
+
+- "/" on a new phone asks the language (Ukrainian, English, Norwegian) and leads to the page about the app; its Start leads to the
+  sign-in, which has «About the app» back to the site. `ui/screen-lang.js`, `test/first-visit.test.js`. The gate in `docs/site/plan.md`
+  is therefore built: do not build it again.
+- Terms, privacy, about and «for Claude» are one page per language: `/terms`, `/uk/terms`, `/no/terms`. The English address sends a
+  reader to the language chosen on the site, else the app's, else the browser's; `#uk` and `#age-uk` still work. A change of a
+  clause goes into all three files: `test/legal-lang.test.js` compares headings, items, links and, in Norwegian, numbers.
+- The Norwegian was translated from the English and no native speaker has read it yet. The app has no Norwegian, so its own
+  button names stand in English there, and a person who chose Norwegian goes on in the app in English.
+- The footer of each home page leads to the documents of its own language.

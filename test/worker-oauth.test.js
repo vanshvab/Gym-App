@@ -351,6 +351,15 @@ t('a name from Google fills an empty one and never overwrites a chosen one',asyn
   is([...env.DB.t.users.values()][0].name,'Ваня','Google overwrote the name the person chose: ');
 });
 
+t('someone linked before they had a name gets it at the next sign-in',async()=>{
+  const env=makeEnv();
+  await roundTrip(env,{name:undefined});
+  const u=()=>[...env.DB.t.users.values()][0];
+  is(u().name,null,'no name was given: ');
+  await roundTrip(env);
+  is(u().name,'Ivan','a known link never got its name: ');
+});
+
 /* ---------- the trade ---------- */
 
 t('the one-time code is traded once and then is worthless',async()=>{
@@ -387,6 +396,14 @@ t('a code for an account that has gone buys nothing',async()=>{
   env.DB.t.users.clear();
   const e=await O.oauthExchange(env,once,DEPS);
   ok(e.error);is(e.status,401);
+});
+
+t('only Google’s own picture host is ever asked for a photo, and a name is cut like a typed one',()=>{
+  const read=over=>O.oaReadIdToken(idToken(claims(over)),CLIENT,O.PROVIDERS.google,Date.now());
+  is(read({picture:'https://lh3.googleusercontent.com/a/abc-DEF_1=s96-c'}).photo,'https://lh3.googleusercontent.com/a/abc-DEF_1=s256-c');
+  for(const p of ['http://lh3.googleusercontent.com/a/x','https://lh3.googleusercontent.com.evil.example/a/x','https://evil.example/lh3.googleusercontent.com/a','https://lh3.googleusercontent.com@evil.example/a','https://127.0.0.1/a',7,null])
+    is(read({picture:p}).photo,null);
+  is(read({name:' '+'a'.repeat(60)}).name,'a'.repeat(40));is(read({name:'  '}).name,null);
 });
 
 (async()=>{

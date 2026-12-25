@@ -76,8 +76,8 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
 /* .k-segstrip: the segmented switch's own slider (uiSeg, kit.js) — Ivan's decision 11 Dec 21:16: what does not
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
-   the edge is better made a slider). */
-const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.lk-foc,.lk-mus,.lk-time,.frstrip,.pt-strip';
+   the edge is better made a slider). .plstrip: the gyms and the folders of My programs (Ivan, 24 Dec). */
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.lk-foc,.lk-mus,.lk-time,.frstrip,.pt-strip,.plstrip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -90,6 +90,12 @@ const {SHR_SCREENS,SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=requir
    next entry, puts the fixture back, so no other screen is measured on a state it was never measured on. */
 const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile.ms||[],sex:ST.profile.sex,height:ST.profile.height,rem:ST.settings.msRemind});"+
   "ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}];ST.settings.msRemind=false;";
+/* My programs with two gyms, a label and a folder open; PLG_UNDO, at the start of the entry after them, takes the
+   gym and the choices back, so no screen drawn later has two gyms. Put in again where a test has given back the state it began with. */
+const PLG="if(!window.__plg||!planFolders().length||!planLabels().length){window.__plg=JSON.stringify({g:ST.profile.gyms||null,c:ST.profile.gymCur,p:ST.plans||null,m:ST.mesos});"+
+  "const a=programMeso('fb3',null,3),b=programMeso('ul4',null,4);a.active=b.active=false;ST.mesos.push(a,b);const h=gymAdd('Garage'),f=planFolderAdd('2029');"+
+  "planFolderLook(f,{pic:'f-sun'});planGymSet(a,h);planGymSet(b,h);planMove(a,f);const l=planLabelAdd('Light','green');planLabelSet([a.id,b.id],l,true);viewSet('plans.open',f)}";
+const PLG_UNDO="if(window.__plg){const k=JSON.parse(window.__plg);ST.profile.gyms=k.g||undefined;ST.profile.gymCur=k.c;ST.plans=k.p||undefined;ST.mesos=k.m;viewSet('plans.open','');viewSet('plans.gym','');window.__plg=null}";
 const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profile.ms=k.ms;ST.profile.sex=k.sex;ST.profile.height=k.height;ST.settings.msRemind=k.rem;window.__rcKeep=null}";
 /* The check-in: a tape and photos of late November, Saturday the measuring day; CK_UNDO puts the fixture back. */
 const CK_SEED="if(!window.__ckKeep)window.__ckKeep=JSON.stringify({ms:ST.profile.ms||[],bp:ST.profile.bp||[],bw:ST.profile.bw||[],day:msSet().day});ST.settings.msDay=5;ST.profile.bw=[{date:'2026-12-01',kg:82.9}];";
@@ -109,7 +115,10 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:plan exercise',go:RC_UNDO+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
-    {id:'sheet:plan move',go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
+    {id:'sheet:plans plus',go:"NAV=[{screen:'plans'}];render();planPlusSheet()"},
+    {id:'sheet:plan gym',go:PLG+"NAV=[{screen:'plans'}];render();planGymSheet(ST.mesos[ST.mesos.length-1].id)"},
+    {id:'sheet:plans to folder',go:PLG+"PLSEL={};PLSEL[ST.mesos[ST.mesos.length-1].id]=1;NAV=[{screen:'planSel'}];render();planSelMoveSheet()"},
+    {id:'sheet:plan move',go:PLG_UNDO+"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
     {id:'sheet:plan switch',go:"NAV=[{screen:'plans'}];render();planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"},
     {id:'sheet:plan return',go:"NAV=[{screen:'plans'}];render();planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"},
     /* the analysis verdicts (Ivan, 13 Dec: «Fewer sets than MEV», its text on its button), the first and that one,
@@ -150,6 +159,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const PDAYS5="(function(){if(!window.PDWAS)window.PDWAS=JSON.stringify({m:ST.mesos,d:ST.draft,p:ST.profile});ST.draft=null;ST.mesos.forEach(function(x){x.active=false});var m=ST.mesos.find(function(x){return x.id==='pdlint'})||programMeso('bro5',null,5);m.id='pdlint';m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);dayEdit().train.days=[0,2,4]})();";
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
+  /* the card that puts the app on the phone (ui/install-card.js), for one drawing; without the history strip, measured on tab-train */
+  {id:'install-card', go:"window.__due=window.__due||[instDue,instWay,historyStrip];instDue=()=>true;instWay=()=>'steps';historyStrip=()=>'';setTimeout(()=>{[instDue,instWay,historyStrip]=window.__due},0);NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
   /* Diary › By hour with the meal windows on: the colour key beside the switch.
      On for this one drawing only (the wrapped render puts the switch back), and only the key is measured: the
@@ -250,7 +261,15 @@ const SCREENS=[
   {id:'planAskDays',go:"NAV=[{screen:'planAsk',params:{at:'days'}}]"},
   {id:'histImport',go:"NAV=[{screen:'histImport',params:{}}]"},
   {id:'plans',     go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}]"},
-  {id:'planFolder',go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
+  {id:'plans-open',go:PLG+"NAV=[{screen:'plans'}]"},
+  {id:'plans-empty-folder',go:PLG+"viewSet('plans.open',planFolderNamed('2030')?planFolderNamed('2030').id:planFolderAdd('2030'));NAV=[{screen:'plans'}]"},
+  {id:'plans-gym', go:PLG+"viewSet('plans.gym',gymIds()[1]);viewSet('plans.open','');NAV=[{screen:'plans'}]"},
+  {id:'planPic',   go:PLG+"NAV=[{screen:'planPic',params:{id:planFolders()[0].id}}]"},
+  {id:'planTags',  go:PLG+"NAV=[{screen:'planTags',params:{id:ST.mesos[ST.mesos.length-1].id}}]"},
+  {id:'planTag',   go:PLG+"NAV=[{screen:'planTag',params:{id:planLabels()[0].id}}]", input:'#pt_name'},
+  {id:'planSel',   go:PLG+"PLSEL={};PLSEL[ST.mesos[ST.mesos.length-1].id]=1;NAV=[{screen:'planSel'}]"},
+  {id:'plans-none',go:PLG+"ST.mesos=[];ST.plans=null;NAV=[{screen:'plans'}]"},
+  {id:'planFolder',go:PLG_UNDO+"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
   ...SHR_SCREENS.map(([id,go])=>({id:id.replace(' ','-'),go})),   // a program that was sent (ui/program-send.js)
   {id:'planLook',  go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
@@ -313,7 +332,7 @@ const SCREENS=[
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
 const PDAYS_OFF="if(window.PDWAS){(function(w){ST.mesos=w.m;ST.draft=w.d;ST.profile=w.p})(JSON.parse(window.PDWAS));window.PDWAS=null}";
-const CREW_OFF=PDAYS_OFF+"PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
+const CREW_OFF=PDAYS_OFF+"if(window.__la)langAsk=window.__la;PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -419,6 +438,7 @@ const SIGN_OUT=(pic,code,msg)=>"window.__crew=true;CL().token=null;CL().user=nul
   ";SIGN_PIC="+JSON.stringify(pic)+";SIGN_MSG="+(msg||"''")+";NAV=[]";
 const CREW_SCREENS=[
   {id:'signin', go:SIGN_OUT('rheli')},
+  {id:'lang-first', go:"window.__la=window.__la||langAsk;langAsk=()=>true;"+SIGN_OUT('rheli')},   // the very first screen, ui/screen-lang.js
   {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
   {id:'signin-code', go:SIGN_OUT('crab',true)},
   {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},
@@ -433,8 +453,6 @@ const CREW_SCREENS=[
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'bring',     go:CREW_SIGN+"CL().inv={who:clInvWho(),tok:'0123456789abcdef0123456789abcdef'};CLINV=null;NAV=[{screen:'bring'}];TAB='me'"},
-  /* The application of For trainers and partners, with the keyboard; its other pages come with ND_SCREENS (test/sweep.js) */
-  {id:'forworkAsk', go:"TAB='me';FWNOW=null;NAV=[{screen:'forwork'},{screen:'forworkAsk',params:{k:'coach'}}]", input:'#fw_about'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
   /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
@@ -711,8 +729,16 @@ async function main(part){
   const pg=P.page; await pg.addScriptTag({content:'window.__LINT='+LINT.toString()});
   await pg.addScriptTag({content:'window.__OFF='+fs.readFileSync(path.join(__dirname,'fixtures','real','off-products.json'),'utf8')});
   const found={}; // key -> first context
+  /* Every pass (a phone, a language) starts from the state the first one started from. What the screens lay down for
+     themselves (food, rides, folders) used to stay for the next pass, so a screen was judged by whoever shared its part:
+     adding screens elsewhere moved the cut between parts and turned Food and Bike red (24 Dec, #569). */
+  await pg.evaluate(()=>{window.__ST0=JSON.stringify(ST)});
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
+    /* A seed is put back by the screen after it. Where a part ends between the two, the next pass began on the seed's state:
+       25 Dec, one new screen moved the cut behind weekAn and the food tab was measured on another person's week. */
+    await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO);
+    await pg.evaluate(()=>{ST=JSON.parse(window.__ST0)});
     for(const S of list){
       const sheet=S.id.startsWith('sheet:');
       /* Full rules: with the keyboard on the iPhone 13. The sideways rules:

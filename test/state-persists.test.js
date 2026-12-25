@@ -226,7 +226,7 @@ const CONTROLS=[
    also:x=>is(x,{m:'vol',p:'month',gm:'vol',gp:'month'},'the card came back on another metric or period')},
 
   {name:'the Activity card on Sport: a year',
-   do:"NAV=[];TAB='train';render();document.querySelectorAll('.acb .k-seg button')[3].click()",
+   do:"NAV=[];TAB='train';render();document.querySelectorAll('.traincal .k-seg button')[3].click()",
    read:"({r:viewOf('act.range',''),gr:actRange()})",
    also:x=>is(x,{r:'y',gr:'y'},'the card came back on another period')},
   {name:'the summary by sport in Statistics: a year, and the gym chosen',
@@ -383,16 +383,27 @@ const CONTROLS=[
    do:"newExSheet({id:'s_bench_press'});NX.name='Мій жим';NX.sec=['sdelt'];saveNewEx()",
    read:"({t:exTitle('s_bench_press'),sec:exById('s_bench_press').sec})"},
 
-  {name:'a folder made with a colour, programmes ticked into it, renamed, folded; a programme\'s look; the sorting',
+  {name:'a folder made with a picture, programmes ticked into it, renamed, folded; a programme\'s look; the sorting',
    do:"(function(){const el=s=>document.querySelector(s),P=ST.mesos.find(m=>m.name!=='Block length probe');"+
       "const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);save();"+
-      "go('planFolder');el('#pf_name').value='Cut';planLookPick('pf_color',el('#pf_colors [data-v=blue]'));planFolderSave();"+
+      "go('planFolder');el('#pf_name').value='Cut';planLookPick('pf_pic',el('#pf_pics [data-v=f-ghost]'));planFolderSave();"+
       "const f=planFolders()[0].id;planPickToggle(P.id);planPickDone();"+
-      "go('planFolder',{id:f});el('#pf_name').value='Cut 2027';planLookPick('pf_icon',el('#pf_icons [data-v=flame]'));planFolderSave();"+
+      "go('planFolder',{id:f});el('#pf_name').value='Cut 2027';planLookPick('pf_pic',el('#pf_pics [data-v=f-arm]'));planFolderSave();"+
       "go('planLook',{id:P.id});el('#pl_note').value='Main block';planLookPick('pl_color',el('#pl_colors [data-v=pink]'));planLookSave();"+
-      "planFolderToggle(f);planSortDo('recent');NAV=[]})()",
-   read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&planFolderOf(m));return[planFolders().map(f=>[f.name,f.color,f.icon,f.shut]),P?planLook(P):null,planSort()]})()",
-   also:x=>is(x,[[['Cut 2027','blue','flame',true]],{color:'pink',icon:'',note:'Main block'},'recent'],'the folder, the programme in it with its look, and the sorting')},
+      "planFolderShut(f,true);planSortDo('recent');NAV=[]})()",
+   read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&(planFolderById(planFolderOf(m))||{}).name==='Cut 2027');return[planFolders().filter(f=>f.name==='Cut 2027').map(f=>[f.name,f.pic,f.shut]),P?planLook(P):null,planSort()]})()",
+   also:x=>is(x,[[['Cut 2027','f-arm',true]],{color:'pink',icon:'',note:'Main block'},'recent'],'the folder, the programme in it with its look, and the sorting')},
+
+  {name:'the gym chosen above My programs and the folder left open on it',
+   do:"(function(){const g=gymAdd('Garage'),f=planFolderAdd('Light'),x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);planGymSet(x,g);planMove(x,f);go('plans');plansGymSet(g);plansOpen(f);NAV=[]})()",
+   read:"[gymFace(plansGym()).name,(plansShown().open||{folder:{}}).folder.name]",
+   also:x=>is(x,['Garage','Light'],'the gym and the open folder')},
+
+  {name:'a folder\'s picture, a programme\'s gym and its label',
+   do:"(function(){const f=planFolderAdd('Look'),m=programMeso('ul4',null,4);m.active=false;m.name='Labelled';ST.mesos.push(m);planMove(m,f);go('plans');go('planPic',{id:f});planPicSet(f,'f-ghost');planGymDo(m.id,'');"+
+      "go('planTags',{id:m.id});go('planTag',{on:m.id});document.querySelector('#pt_name').value='Holiday';planLookPick('pt_color',document.querySelector('#pt_colors [data-v=teal]'));planTagSave();NAV=[]})()",
+   read:"[(planFolders().find(f=>f.name==='Look')||{}).pic,planGymOf(ST.mesos.find(m=>m.name==='Labelled')),planLabelsOf(ST.mesos.find(m=>m.name==='Labelled')).map(l=>[l.name,l.color])]",
+   also:x=>is(x,['f-ghost','',[['Holiday','teal']]],'the picture, any gym, the label')},
 
   {name:'a plan archived, and the order of the plans',
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
@@ -576,7 +587,7 @@ const CONTROLS=[
    do:"NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
    read:"({v:ST.settings.cards.supp,drawn:/spcard|spempty/.test(viewFood())})",
    also:x=>is(x,{v:false,drawn:false},'the hidden card came back after a reload')},
-  /* the partner programme is off (PARTNER_ON), so its switches are tapped on the screens drawn by hand */
+  /* the partner programme's switches */
   {name:'The partner programme on Gym, tapped on its switch',
    do:"NAV=[];document.getElementById('view').innerHTML=viewPartner();document.querySelector('#view [role=tab][data-v=gym]').click()",
    read:"scopeOf('partner.kind',PT_KINDS,'shop')",
@@ -773,6 +784,12 @@ const CONTROLS=[
    do:"NAV=[];go('peakPlan');[...document.querySelectorAll('#pk-plan .k-chip')][0].click()",
    read:"(function(){const p=peakOf(ST.mesos.find(x=>x.active));return p&&{r:p.reps,at:p.at>0,n:peakReps(p)}})()",
    also:x=>is(x,{r:1,at:true,n:1},'the plan\'s test type after a reload')},
+  {name:'Share my activity: a year, the square, another figure on top',
+   do:"ST.activities=(ST.activities||[]).concat({id:'shsp1',type:'run',date:today(),dur:30},{id:'shsp2',type:'bike',date:today(),dur:40});save();NAV=[];TAB='prog';shareSports();"+
+      "document.querySelectorAll('#view .k-seg button')[2].click();[].find.call(document.querySelectorAll('.spsh-fig'),b=>/'bike'/.test(b.getAttribute('onclick'))).click();"+
+      "[].find.call(document.querySelectorAll('#view .k-chip'),b=>/square/.test(b.getAttribute('onclick'))).click();NAV=[];render()",
+   read:"({r:viewOf('share.sp.r',''),f:viewOf('share.sp.fmt',''),k:viewOf('share.sp.fig',''),g:[shspRange(),shspFmt(),shspData().lead]})",
+   also:x=>is(x,{r:'y',f:'square',k:'bike',g:['y','square','bike']},'the picture came back with other choices')},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+

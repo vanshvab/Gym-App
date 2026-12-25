@@ -20,7 +20,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await reset();
     await t('from Sport to a planned workout in four taps, and it is there after a reload',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
-      await tap('.k-row','Calendar');is(await ev(()=>NAV[NAV.length-1].screen),'cal');
+      await tap('.calb-h .k-btn','Full calendar');is(await ev(()=>[NAV[NAV.length-1].screen,calView(),viewOf('cal.view','w')]),['cal','m','w'],'the month, and the kept week is not overwritten');await ev(()=>calViewTo('w'));await wait();
       await tap('.cal-plus','Fri');await tap('.cal-tpl','Short hard 5 × 3');
       is(await live(),[{date:'2026-12-11',sport:'bike',src:'stw',kind:'',dur:null,stw:'tpl:vo2',skip:false}]);
       await p.reload();await p.waitForFunction(()=>typeof ST!=='undefined'&&ST.cal);await wait(600);
@@ -147,7 +147,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       is(await ev(()=>window.HIT),0);
     });
     await t('no program: the calendar is on the gym page, and an empty one says what to do',async()=>{
-      await reset();await ev(()=>{window.M=ST.mesos;ST.mesos=[];NAV=[];TAB='train';viewSet('sport.scope','gym');render()});await tap('.k-row','Calendar');must(/Nothing is planned yet/.test(await text('.cal .card')),'silent');
+      await reset();await ev(()=>{window.M=ST.mesos;ST.mesos=[];NAV=[];TAB='train';viewSet('sport.scope','gym');render()});is(await ev(()=>document.querySelectorAll('.calb-c').length),7,'the open week');await tap('.traincal .k-btn','Full calendar');must(/Nothing is planned yet/.test(await text('.cal .card')),'silent');
       await ev(()=>{go('calAdd',{sport:'gym'})});await wait();must(/Choose a program/.test(await text('.k-btn')),'a dead end');await ev(()=>{ST.mesos=window.M;save()});
     });
     await t('no errors on the page',()=>is(P.errors,[]));

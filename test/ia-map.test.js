@@ -48,15 +48,16 @@ const SCREEN_OF={
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search',foodBasics:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
   'recap gym':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap',
-  'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare',
+  'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare','nd-share-sports':'shareSports',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
+  'install-card':'viewTrain','sheet:install: steps':'viewTrain','sheet:install: a copy first':'viewTrain',   // ui/install-card.js
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'weekAn','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'eraseStart','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
   drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
   'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
-  'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet',
+  'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet','sheet:plan gym':'planGymSheet','sheet:plans plus':'planPlusSheet','sheet:plans to folder':'planSelMoveSheet','plans-none':'plans',
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
   'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
@@ -76,9 +77,10 @@ const SCREEN_OF={
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
   'friend followed':'friend','sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
   'sheet:friend menu':'friend','sheet:followed menu':'friend',
-  /* For trainers and partners (Ivan, 24 Dec; ui/screen-forwork.js) */
-  'forwork-coach':'forworkKind','forwork-food':'forworkKind','forwork-gym':'forworkKind','forwork-shop':'forworkKind','forwork-club':'forworkKind','forwork-blog':'forworkKind',
-  'forwork-ask':'forworkAsk','forwork-letter':'forworkAsk',
+  /* the partner programme (Ivan, 25 Dec; ui/screen-partner.js) */
+  'partner-page':'partner','partner-gym':'partner','partner-coach':'partner','partner-food':'partner','partner-blog':'partner','partner-club':'partner','partner-work':'partner',
+  'forwork-coach':'partner','forwork-food':'partner','forwork-gym':'partner','forwork-shop':'partner','forwork-club':'partner','forwork-blog':'partner','forwork-ask':'partner','forwork-letter':'partner',forworkAsk:'partner',forwork:'partner',
+  'partner-tip':'partnerTip','partner-order':'partnerTip','partner-home':'partnerHome','partner-amb':'ambassador','partner-mats':'partnerMats','partner-mat':'partnerMat',
   /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
   compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
@@ -99,7 +101,7 @@ const SCREEN_OF={
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
   /* the new design's tab pages (test/sweep.js ND_SCREENS): each mode of a tab is that tab's page (OPENED_FROM
      gives the mode), the cycle drawn on Health and More, and the beta's own screens */
-  'nd-sport-gym':'viewTrain','nd-sport-bike':'viewTrain','nd-sport-run':'viewTrain','nd-sport-swim':'viewTrain','nd-sport-other':'viewTrain',
+  'nd-sport-gym':'viewTrain','nd-sport-gym-month':'viewTrain','nd-sport-bike':'viewTrain','nd-sport-run':'viewTrain','nd-sport-swim':'viewTrain','nd-sport-other':'viewTrain',
   'nd-food-strategy':'viewFood','nd-food-recipes':'viewFood',
   'nd-recipe':'rcp','nd-recipe-two':'rcp','nd-recipe-own':'rcp','nd-recipe-mine':'recipe','nd-recipe-kept':'recipe','nd-recipes-mine':'viewFood','nd-recipes-mine0':'viewFood','nd-recipes-meal':'viewFood','nd-recipes-none':'viewFood','nd-recipes-reset':'viewFood',
   'sheet:recipe meal':'viewFood','sheet:recipe level':'viewFood','sheet:recipe labels':'rcp','sheet:recipe swap':'rcp',
@@ -149,6 +151,8 @@ const SCREEN_OF={
      logger, and after the first saved workout two routes */
   'fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
   'fr-place':'viewOnboard','fr-own':'viewOnboard','fr-import':'viewOnboard','fr-auth':'viewOnboard','fr-tune':'viewOnboard','fr-exact':'viewOnboard',
+  /* before the first run, signed out: the language of the first visit (Ivan, 24 Dec) and the sign-in */
+  'lang-first':'viewLang',signin:'viewSignin','signin-wide':'viewSignin','signin-code':'viewSignin','signin-code-error':'viewSignin',
   'fr-food':'viewOnboard','fr-foodbody':'viewOnboard','fr-blank':'log','fr-done':'fsdone','fr-done-auth':'fsauth'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
@@ -191,7 +195,7 @@ function readIA(text){
 const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
   'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
   /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
-  'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},
+  'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-gym-month':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},
   'nd-sport-swim':{tab:'train',mode:'swim'},'nd-sport-other':{tab:'train',mode:'other'},
   'nd-food-strategy':{tab:'food',mode:'strategy'},'nd-food-recipes':{tab:'food',mode:'recipes'},
   'nd-recipes-mine':{tab:'food',mode:'recipes'},'nd-recipes-mine0':{tab:'food',mode:'recipes'},'nd-recipes-meal':{tab:'food',mode:'recipes'},'nd-recipes-none':{tab:'food',mode:'recipes'},'nd-recipes-reset':{tab:'food',mode:'recipes'},

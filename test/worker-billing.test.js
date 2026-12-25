@@ -292,7 +292,7 @@ async function stand(env, o) {
   });
   await t('Pro is 89 kr a month, and the prices are written in one place: no text, screen or page holds a copy', () => {
     is(B.BILL.prices, { month: 8900, year: 64900, currency: 'NOK' });
-    const files = ['worker/billing-mail.js', 'public/js/ui/screen-pro.js', 'public/js/core/pro.js', 'public/terms.html', 'public/privacy.html',
+    const files = ['worker/billing-mail.js', 'public/js/ui/screen-pro.js', 'public/js/core/pro.js', 'public/terms.html', 'public/privacy.html', 'public/uk/terms.html', 'public/uk/privacy.html', 'public/no/terms.html', 'public/no/privacy.html',
       ...fs.readdirSync(path.join(ROOT, 'public/js/data/strings')).map(f => 'public/js/data/strings/' + f)];
     const held = files.filter(f => /(^|[^\d.,])(49|89|649)([.,]\d\d)?(\s|&nbsp;|\\u00a0)*(kr|кр|NOK)\b/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')) || /(^|[^\d.,])(49|89|649)(\s|\\u00a0)*кр/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     is(held, []);
@@ -660,7 +660,7 @@ async function stand(env, o) {
   });
   /* ---------- the split before the payments (Ivan, 23 Dec: «воно вже є, і оплат просто немає. Уже розподілення повинно бути») ----------
      The settings are the ones in wrangler.toml, both environments, with no Stripe secret, and a launch date set: what the
-     first day looks like. No date is shipped now (Ivan, 24 Dec): test/pro-hidden.test.js holds that. */
+     first day looks like. The date that is shipped: test/pro-on.test.js. */
   const TOML = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8');
   const shipped = k => { const v = [...TOML.matchAll(new RegExp('^' + k + ' = "([^"]*)"', 'gm'))].map(m => m[1]); is([v.length, new Set(v).size], [2, 1], k + ' differs between the environments'); return v[0] };
   const DAY1 = () => Object.fromEntries(['PRO_SPLIT', 'PRO_LATER', 'STRIPE_PRICE_MONTH'].map(k => [k, shipped(k)]).concat([['PRO_LAUNCH', '2027-01-01']]));

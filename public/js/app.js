@@ -26,7 +26,7 @@ function viewFor(cur,ob){
   /* …except deleting the account, which that screen offers: its pages must open (ui/screen-erase.js). */
   if(typeof ageBlocked==='function'&&ageBlocked()&&!(cur&&(cur.screen==='eraseStart'||cur.screen==='erase')))return viewAgeUnder();
   /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
-  if(gated())return viewSignin();
+  if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():viewSignin();   // the language comes before it (ui/screen-lang.js)
   if(cur){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();
@@ -50,6 +50,10 @@ function viewFor(cur,ob){
     if(cur.screen==='plans')return viewPlans();
     if(cur.screen==='planFolder')return viewPlanFolder(cur.params);
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
+    if(cur.screen==='planPic')return viewPlanPic(cur.params);
+    if(cur.screen==='planTags')return viewPlanTags(cur.params);
+    if(cur.screen==='planTag')return viewPlanTag(cur.params);
+    if(cur.screen==='planSel')return viewPlanSel();
     if(cur.screen==='shared')return viewShared(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewFoodTab('strategy');
@@ -71,6 +75,7 @@ function viewFor(cur,ob){
     if(cur.screen==='recapNums')return viewRecapNums(cur.params);
     if(cur.screen==='recapPhotos')return viewRecapPhotos(cur.params);
     if(cur.screen==='recapShare')return viewRecapShare(cur.params);
+    if(cur.screen==='shareSports')return viewShareSports();     // the sports of a period as a picture (ui/share-sports.js)
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='planAsk')return viewPlanAsk(cur.params);   // "Build me a plan" outside the first run
     if(cur.screen==='histImport')return lkHist();
@@ -109,11 +114,8 @@ function viewFor(cur,ob){
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
     /* For trainers and partners, the application by letter (ui/screen-forwork.js) */
-    if(cur.screen==='forwork'&&FORWORK_ON)return viewForwork();
-    if(cur.screen==='forworkKind'&&FORWORK_ON)return viewForworkKind(cur.params);
-    if(cur.screen==='forworkAsk'&&FORWORK_ON)return viewForworkAsk(cur.params);
-    /* the partner programme, off until PARTNER_ON (ui/screen-partner.js) */
-    if(cur.screen==='partner'&&PARTNER_ON)return viewPartner();
+    /* the partner programme (ui/screen-partner.js) */
+    if(cur.screen==='partner'&&PARTNER_ON)return viewPartner(cur.params);
     if(cur.screen==='partnerTip'&&PARTNER_ON)return viewPartnerTip(cur.params);
     if(cur.screen==='ambassador'&&PARTNER_ON)return viewAmbassador();
     if(cur.screen==='partnerHome'&&PARTNER_ON)return viewPartnerHome();
@@ -349,7 +351,6 @@ function render(){
   try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
-  try{fwAfterRender(now)}catch(e){}   // an application keeps what is typed (ui/screen-forwork.js)
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
@@ -410,9 +411,10 @@ function viewPut(v,html,patch){
     for(let c=w.nextNode();c;c=w.nextNode())if(back[c.data])marks.push(c);
     marks.forEach(function(c){c.parentNode.replaceChild(back[c.data],c)})}
   if(!patch||!prev||prev.childNodes.length!==v.childNodes.length){
-    v.innerHTML=html; v.__prev=tpl.content; return;
+    v.innerHTML=html; v.__prev=tpl.content; barGone(); return;
   }
   viewMorph(v,prev,tpl.content.cloneNode(true));
+  barGone();
   v.__prev=tpl.content;
 }
 /* live: the nodes on screen; was: how they were drawn; now: how they are drawn now. */
@@ -528,6 +530,7 @@ ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to b
 /* Whatever an earlier version left in the draft, the logger has to be able to
    draw it — otherwise the first screen after a restart is a blank page. */
 ST.draft=normalizeDraft(ST.draft);
+if(typeof langFromSite==='function')langFromSite();   // chosen on the page about the app (ui/screen-lang.js)
 document.documentElement.lang=LANGUAGE();
 try{refreshEstimate()}catch(e){}
 /* From 3 to 4 December a name clash made the Hevy history import write

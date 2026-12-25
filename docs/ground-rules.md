@@ -16,7 +16,7 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | Endurance reaches the level of TrainingPeaks, easier to use and better made: its functions, not its look or its names. Gym and endurance count in one load | 24 Dec |
 | We treat it as an app for the App Store and Google Play. The web app stays | 24 Dec |
 | New people need an account: no diary without one. Those who already use the app without one are not locked out; at 16–17 without a parent's permission the data stays on the phone | 24 Dec |
-| OVERHUMAN Pro is hidden with no date. The code stays, nothing of it shows, no limits apply (#521) | 24 Dec |
+| OVERHUMAN Pro is shown again. Nothing is limited or sold until payments are connected; until then there is no button to buy, and the screen says so. It was hidden on 24 Dec (#521) | 25 Dec |
 | The owner's account always has everything of Pro and AI, whatever the switches, dates and payments say. The server decides it by the secret `OWNER_USER_ID` alone | 24 Dec |
 | Routes and GPS guidance wait. "My map" for running and walking stays: fog and the share explored. The track stays on the phone; the name of a city and its percentage reach the server only when the person shows them to friends | 24 Dec |
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
@@ -89,6 +89,14 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    logs; find out whose data and how much; tell the partners whose data it touches and the data protection authority; tell the
    people affected if the risk is high. Never decide alone that it is too small: tell Ivan at once.
 10. New terms, privacy text or consents reach people only after Ivan's yes. Questions for a lawyer: `docs/legal-questions.md`.
+11. **Signing in only fills what is empty** (Ivan, 24 Dec: «Якщо вже дані заповнені, і людина входить іншим методом, вони не мають
+    змінюватись, лише доповнюватись»). The code from the letter, Apple and Google, in any order and as often as one likes: a filled
+    field stays, an empty one is filled. Name, photo, email, language, units, targets, programmes, records: everything.
+    - A field the person cleared on purpose is decided. Nothing fills it by itself.
+    - On a new phone nothing is filled in, and an empty profile is not shown as the person's, until the account's data has come.
+    - A second way in with the same confirmed email opens the same account. With another email no second account is made without
+      asking, and a way in is linked only after the person has proved the existing account is theirs.
+    - `syncFillIn` (`data/sync.js`), `nameFill` (`worker/oauth.js`); held by `test/signin-fills-only.test.js`, all six orders.
 
 ## 6. Stores, partners, accounts
 

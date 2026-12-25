@@ -16,7 +16,8 @@ public/
   index.html   розмітка, стилі kit, ОДИН список скриптів у порядку завантаження
   sw.js        service worker: офлайн, скрипти читає з index.html (scriptsOf)
   _headers     заголовки безпеки для статики (SECURITY.md)
-  privacy.html, terms.html   правові сторінки, англійською й українською (SECURITY.md, «Відкрите»)
+  privacy.html, terms.html, about.html, claude.html   документи англійською; українською в uk/, норвезькою в no/;
+               вигляд і вибір мови: site/doc.css, site/doc.js (SECURITY.md, «Відкрите»)
   js/
     core/      дати, мова, сховище — нічого не знає про предметну область
     domain/    уся логіка тренувань і харчування — НЕ ЧІПАЄ DOM
