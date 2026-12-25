@@ -1184,7 +1184,7 @@ button.bpslot{font:inherit;padding:0}
 .sxrow span{display:block;margin-top:4px;font-size:var(--fs-xs);color:var(--fg-3)}
 .ckmore summary{padding:12px 0 4px;font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);cursor:pointer;list-style:none}
 .ckmore summary::-webkit-details-marker{display:none}
-.pgcard{padding-bottom:16px}
+.pgcard{padding-bottom:16px}.pgcard+.wkopen{margin-top:var(--sp-3)}
 .pghead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .pghead b{display:block;font-size:var(--fs-lg);font-weight:700}
 .pghead span{display:block;margin-top:2px;font-size:var(--fs-sm);color:var(--fg-3)}
@@ -5783,8 +5783,9 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .yp-svg{display:block;width:100%;height:auto}.yp-svg text{font-family:inherit;font-size:12.5px;font-weight:500;fill:var(--fg-2);font-variant-numeric:tabular-nums}
 .yp-svg .yp-l{font-size:14px;font-weight:600;fill:var(--fg)}
 .yp-band{fill:var(--yp-f);opacity:.2}.yp-pl,.yp-rl{fill:none;stroke:var(--yp-f);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.yp-pl{stroke-dasharray:.1 6.5}.yp-rl{stroke-width:3.6}
-.yp-cap{margin-top:8px;font-size:13.5px;line-height:1.35;color:var(--fg-2);overflow-wrap:anywhere}.yp-lane{display:flex;margin-top:4px}.yp-lane>span{flex:none;box-sizing:border-box;min-width:0;padding-right:3px}
+.yp-cap{margin-top:8px;font-size:13.5px;line-height:1.35;color:var(--fg-2);overflow-wrap:anywhere}.yp-lane{display:flex;margin-top:4px}.yp-lane>span{flex:none;container-type:inline-size;box-sizing:border-box;min-width:0;padding-right:3px}
 .yp-b i{display:grid;place-items:center;height:26px;border-radius:9px;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
+@container (max-width:32px){.yp-b i{border-radius:5px}}/* a short piece stays a bar, not an oval */
 .yp-b.cut i{background:var(--yp-f);color:var(--bg)}.yp-b.bulk i{background:var(--yp-f2);color:var(--fg)}.yp-b:is(.maintain,.recomp) i{background:var(--yp-f3);color:var(--fg)}
 .yp-b.gym i{background:color-mix(in srgb,var(--mode-gym) 48%,var(--tile));color:var(--fg)}.yp-b.gym.on i{background:var(--mode-gym);color:var(--bg)}
 .yp-st{display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:14px;line-height:1.35}.yp-st.l{justify-content:flex-end;text-align:right}.yp-st i{flex:none;width:11px;height:11px;margin-top:4px;border-radius:3.8px}.yp-st b{min-width:0;font-weight:600;overflow-wrap:anywhere}
