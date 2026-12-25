@@ -14,7 +14,10 @@
 const SPL_STEPS=['dist','date','days','pain','size'];
 const splSc=p=>p&&p.sc==='bike'?'bike':'run';
 const splTop=()=>{const n=NAV[NAV.length-1];return n?n.params||(n.params={}):{}};
-function splanOpen(sc){go('splan',{sc:splSc({sc})})}
+/* Closed by the plan: only a new plan is Pro. One already made stays the person's: it opens, changes and asks as before. */
+const splShut=sc=>!proHas('start')&&!stpOn(sc);
+const splShutView=sc=>splWrap(sc,{title:t('splan.title'),body:uiList([uiRow({label:esc(t('pro.whyStart')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('start')"})])});
+function splanOpen(sc){if(splShut(splSc({sc}))){proOpen('start');return}go('splan',{sc:splSc({sc})})}
 
 /* ---------- words and numbers ---------- */
 const splN=v=>fmtNum(Math.round(v*10)/10), splKm=v=>t('splan.km',{n:splN(v)});
@@ -31,7 +34,7 @@ function splLeft(p){
 function splanRow(sc){
   if(sc!=='run'&&sc!=='bike')return'';
   const p=stpOn(sc);
-  return uiRow({raw:true,pic:uiPic('target'),label:esc(t('splan.row')),sub:esc(p?t('splan.rowOn',{what:splWhat(p.goal.km),left:splLeft(p)}):t(sc==='run'?'splan.rowRun':'splan.rowBike')),chev:true,onclick:"splanOpen('"+sc+"')"});
+  return uiRow({raw:true,pic:uiPic('target'),label:esc(t('splan.row')),sub:esc(p?t('splan.rowOn',{what:splWhat(p.goal.km),left:splLeft(p)}):t(sc==='run'?'splan.rowRun':'splan.rowBike')),chev:true,end:splShut(sc)?uiPro({in:true}):'',onclick:"splanOpen('"+sc+"')"});
 }
 /* What a workout is aimed at: the person's own pace, watts or pulse on that day, or plain words. */
 function splAim(by,a,sp,date,bare){
@@ -166,6 +169,7 @@ function viewSplan(q){
 }
 /* No plan: what one would start from, or why there can be none. */
 function splEmpty(sc){
+  if(splShut(sc))return splShutView(sc);
   const B=stpBase(sc), stop=stpStop(sc), b=sc==='bike', f=(k,v)=>'<div class="spl-f"><span>'+esc(t(k))+'</span><b>'+esc(v)+'</b></div>';
   return splWrap(sc,{title:t('splan.title'),body:'<div class="spl-hero mt"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(t('splan.emptyT'))+'</h2></div>'+
     (stop?splStopCard(sc,stop):'<div class="card spl-md"><p class="spl-p">'+esc(t(b?'splan.empty_bike':'splan.empty_run'))+'</p>'+f('splan.factWeek',splKm(B.week))+f(b?'splan.factLong_bike':'splan.factLong_run',splKm(B.long))+f('splan.factHeld',String(B.held))+'</div>'),
@@ -247,7 +251,7 @@ function splPut(sc,o){
 }
 /* On screen the fields not asked now are hidden ones, so that the draft holds them all. */
 const splHid=(D,shown)=>Object.keys(SPL_F).filter(k=>shown.indexOf(k)<0).map(k=>uiHidden(SPL_F[k],k==='days'?D.days.join(','):k==='km'?D.km||'':D[k])).join('');
-const splNew=sc=>{closeSheet();go('splanSet',{sc,step:'dist'})};
+const splNew=sc=>{closeSheet();if(!proHas('start')){proOpen('start');return}go('splanSet',{sc,step:'dist'})};
 /* To a question: back to it where it is open below, else on top. */
 function splStep(sc,step){
   const i=NAV.findIndex(n=>n.screen==='splanSet'&&(n.params||{}).step===step);
@@ -290,7 +294,8 @@ function splEvent(sc,l){
 function splEv(sc){const e=ST.profile.event;splPut(sc,{km:SPL_EV[e.kind],date:e.date,race:''});haptic('tap');splStep(sc,'days')}
 const splQ=D=>({km:D.km,date:D.date,days:D.days,pain:D.pain==='yes',race:D.race});
 function viewSplanSet(q){
-  const sc=splSc(q), b=sc==='bike', stop=stpStop(sc); if(stop)return splEmpty(sc);
+  const sc=splSc(q), b=sc==='bike'; if(!proHas('start'))return splShutView(sc);
+  const stop=stpStop(sc); if(stop)return splEmpty(sc);
   let step=q&&SPL_STEPS.indexOf(q.step)>=0?q.step:'dist'; const D=splDraft(sc);
   /* the app opened again on a later question with no answers before it */
   if(step!=='dist'&&!(D.km>0))step='dist';else if(['days','pain','size'].indexOf(step)>=0&&!D.date)step='date';else if(step==='size'&&!D.pain)step='pain';
@@ -340,6 +345,7 @@ function splSizeCard(sc,r,cur,pick){
   return s?'<div class="card spl-size shut" aria-disabled="true" role="radio" aria-checked="false">'+in2+'</div>':'<button type="button" class="card spl-size" role="radio" aria-checked="'+(r.size===cur)+'" onclick="splSize(\''+sc+"','"+r.size+'\')">'+in2+'</button>';
 }
 function splMake(sc,size){
+  if(!proHas('start')){proOpen('start');return}
   splPut(sc,{});const D=splDraft(sc), sec=sc==='run'?splGoalSec(D.sec):0; if(sec<0){toast(t('splan.goalBad'),{kind:'warn'});return}
   const p=stpMake(Object.assign({sport:sc,size,sec:sec||null,name:D.name},splQ(D))); if(!p){render();return}
   uiFormDone(splId(sc));
