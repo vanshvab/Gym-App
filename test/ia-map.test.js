@@ -96,6 +96,7 @@ const SCREEN_OF={
      and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
   'nd-health':'body','nd-health-edit':'body','body-recomp':'body','sheet:recomp info':'body','sheet:recomp tips':'body','sheet:recomp period':'rcPerSheet','nd-food-log':'viewFood','nd-food-edit':'viewFood',
   /* Food › Analytics (Ivan, 22 Dec): the strip on the diary, and the screen its tiles open */
+  'yearplan first':'yearplan','yearplan draft':'yearplan','yearplan six':'yearplan','yearplan due':'yearplan','yearplan no weight':'yearplan','yearplan own':'yearplan','yearper weeks':'yearper','yearper new':'yearper','sheet:year plan: more':'yearMore','sheet:year plan: how it is counted':'yearHow',
   'food-an':'viewFood','foodan-exp':'foodAn','foodan-bal':'foodAn','foodan-none':'foodAn','foodan-trend':'foodAn','foodan-goal':'foodAn','sheet:food analytics':'foodAn',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
