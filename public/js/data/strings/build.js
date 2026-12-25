@@ -56,7 +56,7 @@ strings('build',{
   faster:   ['{v} or faster','{v} і швидше'],
   /* what is worth saying (domain/workout-verdict.js) */
   ok:       ['You can do this','Тобі під силу'],
-  okSub:    ['{date}: {len}, no easier than this','{date}: {len}, не легше за це'],
+  okSub:    ['You did one no easier on {date}: {len}','{date} було не легше: {len}'],
   tooFast:  ['{v} is too fast','{v} зашвидко'],
   fastest:  ['{v} is faster than your best','{v} швидше за твій рекорд'],
   tooHard:  ['{v} is too much','{v} забагато'],
