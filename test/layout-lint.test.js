@@ -91,8 +91,8 @@ const {SHR_SCREENS,SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=requir
 const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile.ms||[],sex:ST.profile.sex,height:ST.profile.height,rem:ST.settings.msRemind});"+
   "ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}];ST.settings.msRemind=false;";
 /* My programs with two gyms, a label and a folder open; PLG_UNDO, at the start of the entry after them, takes the
-   gym and the choices back, so no screen drawn later has two gyms. */
-const PLG="if(!window.__plg){window.__plg=JSON.stringify({g:ST.profile.gyms||null,c:ST.profile.gymCur,p:ST.plans||null,m:ST.mesos});"+
+   gym and the choices back, so no screen drawn later has two gyms. Put in again where a test has given back the state it began with. */
+const PLG="if(!window.__plg||!planFolders().length||!planLabels().length){window.__plg=JSON.stringify({g:ST.profile.gyms||null,c:ST.profile.gymCur,p:ST.plans||null,m:ST.mesos});"+
   "const a=programMeso('fb3',null,3),b=programMeso('ul4',null,4);a.active=b.active=false;ST.mesos.push(a,b);const h=gymAdd('Garage'),f=planFolderAdd('2029');"+
   "planFolderLook(f,{pic:'f-sun'});planGymSet(a,h);planGymSet(b,h);planMove(a,f);const l=planLabelAdd('Light','green');planLabelSet([a.id,b.id],l,true);viewSet('plans.open',f)}";
 const PLG_UNDO="if(window.__plg){const k=JSON.parse(window.__plg);ST.profile.gyms=k.g||undefined;ST.profile.gymCur=k.c;ST.plans=k.p||undefined;ST.mesos=k.m;viewSet('plans.open','');viewSet('plans.gym','');window.__plg=null}";

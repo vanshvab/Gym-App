@@ -218,7 +218,6 @@ strings('plans',{
   prev:         ['Last', 'Попереднє'],
   next:         ['Next', 'Наступне'],
   today:        ['today', 'сьогодні'],
-  emptySub:     ['No plan, add as you go', 'Без плану, вправи додаєш по ходу'],
   undo:         ['Undo', 'Скасувати'],
   stStopped:    ['Unfinished', 'Не завершено'],
   stDone:       ['Finished', 'Завершено'],

@@ -2082,6 +2082,16 @@ body.search-open nav.tabbar{display:none}
 .tile.act{--off:#2C2C31;--act-t:#26262B;--act-lift:1.35;gap:0;align-items:stretch}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .tile.act{--off:#DDDDE3;--act-t:var(--pic-tile);--act-lift:1}}
 :root[data-theme="light"] .tile.act{--off:#DDDDE3;--act-t:var(--pic-tile);--act-lift:1}
+.acttop{display:flex;align-items:center;gap:var(--sp-2)} .acttop>:first-child{flex:1;min-width:0}.acttop>.iconbtn{width:var(--tap);height:var(--tap);flex:none}
+.spsh-nav{display:flex;align-items:center;justify-content:space-between}
+.spsh-nav b{font-size:var(--fs-md);font-weight:600} .spsh-nav b::first-letter{text-transform:uppercase}
+.spsh-nav button{width:var(--tap);height:var(--tap);display:grid;place-items:center;color:var(--fg)} .spsh-nav button:disabled{opacity:.28}
+.spsh-figs{gap:var(--sp-2)}
+.spsh-fig{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;background:var(--tile);border:2px solid transparent;color:var(--fg-2);font-size:var(--fs-xs);font-weight:600;scroll-snap-align:start}
+.spsh-fig .k-ic{width:60px;height:60px;border-radius:12px;overflow:hidden} .spsh-fig .k-ic img{width:100%;height:100%}
+.spsh-fig span:last-child{max-width:100%;text-align:center;overflow-wrap:anywhere}
+.spsh-fig[aria-pressed="true"]{border-color:var(--sport,var(--fg));color:var(--fg)}
+.spsh-none{padding:var(--sp-5) 0;text-align:center}
 .acthero{position:relative;height:248px;margin-top:var(--sp-3);container-type:inline-size}
 .actfig{position:absolute;right:0;bottom:0;width:min(54cqw,220px);height:200px;pointer-events:none}
 .actfig img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}
@@ -2215,6 +2225,7 @@ button.meava{padding:0;border:0;cursor:pointer}
 .cybl{position:relative;display:block;width:24px;height:8px}
 .cybl i{position:absolute;top:2px;height:4px}
 .cybl i+i{border-left:1px solid var(--ctl)}
+.cybk{display:block;margin-top:6px;font-size:var(--fs-xs);line-height:1.35;color:var(--fg-2)} .cybk i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .cybl .cyph-r{background:var(--cy-lf)}
 .cybl em{position:absolute;top:0;width:2px;height:8px;margin-left:-1px;background:var(--fg);border-radius:0}
 .cyask{padding:var(--sp-4)}
@@ -2321,7 +2332,7 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .stsct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:104px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .stsct:active{transform:scale(.96)}
 .stsct b{font-size:var(--fs-md);font-weight:600;margin-top:12px}
-.stsct>span:last-child{font-size:var(--fs-xs);color:var(--fg-3)}
+.stsct>b+span{font-size:var(--fs-xs);color:var(--fg-3)}
 .stsct.hot{box-shadow:inset 0 0 0 1.5px var(--fg)}
 .stsct.hot>span:last-child{color:var(--fg);font-weight:600}
 .vis{display:flex;align-items:center;height:44px;margin-bottom:auto}
@@ -7024,7 +7035,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 .plft.pdinto .n{display:none}
 .plft.pdinto .d{display:block}
 #plfolders.pdsort .plft{transition:transform .18s ease}
-.plout{position:fixed;z-index:59;left:18px;right:18px;top:calc(env(safe-area-inset-top,0px) + var(--sp-2));display:grid;place-items:center;height:60px;border-radius:20px;
+.plout{position:fixed;z-index:59;left:18px;right:18px;top:max(var(--topfree),var(--sp-2));display:grid;place-items:center;height:60px;border-radius:20px;
   background:var(--tile-2);color:var(--fg);font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1.5px var(--fg-3);pointer-events:none}
 .plout.pdinto{color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 2.5px var(--acc)}
 @media (prefers-reduced-motion:reduce){.plfly{rotate:none}.plfly.in,.plfly.over,#plfolders.pdsort .plft{transition:none}}
@@ -7642,6 +7653,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-weekly.js"></script>
 <script src="js/ui/screen-recap.js"></script>
 <script src="js/ui/screen-recap-year.js"></script>
+<script src="js/ui/share-sports.js"></script>
 <script src="js/ui/screen-stats.js"></script>
 <script src="js/ui/screen-bphoto.js"></script>
 <script src="js/ui/screen-bfai.js"></script>
