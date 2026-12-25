@@ -25,7 +25,7 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 ## 24 Dec: the workout builder (`ui/screen-build.js`, `domain/workout-build.js`, `domain/workout-verdict.js`)
 - Ivan: «Я хочу ще прописувати», «Роби, як це роблять професійні додатки», «всюди треба зробити за однією логікою». Two screens: `calEdit` and
-  `calStep` (its params hold a path, "1.0", which outlives a reload). One draft for both: the hidden `#sb_w`; number fields are `data-nodraft`.
+  the open step (`open` in `calEdit`'s params holds its path, "1.0", which outlives a reload). One draft for both: the hidden `#sb_w`; number fields are `data-nodraft`.
 - Typed numbers: `stwClock`, `stwMetres`; kept as percent to three decimals (`stwPct`), so they read back as typed. The pad has a third kind,
   `data-pad="clock"` (":" for the separator), `data-bump` names a screen's own − / +, and a field hears `padclose`.
 - `STW_METRICS.other=['hr']`: ski, rowing, hike, walk are built by heart rate. Nothing is sent to a device for them.

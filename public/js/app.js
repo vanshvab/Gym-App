@@ -158,7 +158,6 @@ function viewFor(cur,ob){
     if(cur.screen==='form')return viewForm(cur.params);
     if(cur.screen==='zones')return viewZones(cur.params);
     if(cur.screen==='calEdit')return viewCalEdit(cur.params);
-    if(cur.screen==='calStep')return viewCalStep(cur.params);
     if(cur.screen==='act')return viewAct(cur.params);
     /* gear, off until GEAR_OPEN (ui/screen-gear.js) */
     if(GEAR_OPEN){
@@ -364,6 +363,7 @@ function render(){
   Object.keys(keepX).forEach(id=>{const e=document.getElementById(id);if(e){e.scrollLeft=keepX[id];if(e.onscroll)e.onscroll()}});
   /* The food tab's strip of days opens on the open day, not on five weeks ago. */
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);
+  try{sbSettle()}catch(e){}          // the builder's strip of zones (ui/screen-build.js)
   try{segSettle()}catch(e){}         // the segmented switches: live item in view, the pill's slide (ui/kit.js)
   try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}

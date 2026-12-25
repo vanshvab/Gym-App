@@ -116,7 +116,7 @@ function frCard(in_,known){
   if(ok.length)return'<section class="frsec">'+head+(asks.length?'<div class="frcard">'+frAskRows(asks)+'</div>':'')+frStrip(ok)+'</section>';
   /* the first start of an account on this phone: nothing is known yet, so the place of the cards is held */
   const wait=in_&&!known&&!FRM.none;
-  let h='<div class="frcard'+(wait?' frhold':'')+'">'+head+(asks.length?frAskRows(asks):'');
+  let h='<div class="frcard'+(wait?' frhold':'')+'">'+head+(asks.length?frAskRows(asks):'')+(wait?uiSkel(2):'');
   if(none){
     h+='<ul class="frpts">'+[['train',t('morefr.get1')],['target',t('morefr.get2')],['comment',t('morefr.get3')]].map(function(p){
       return'<li><span class="fric" aria-hidden="true">'+icon(p[0],18)+'</span>'+esc(p[1])+'</li>'}).join('')+'</ul>';

@@ -22,22 +22,39 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await tap('.sb-rep button','One repeat fewer');must((await text('.sb-sum')).startsWith('44 min'),await text('.sb-sum'));await p.fill('#sb_n','Tuesday hills');must(/Sat 12 December/.test(await text('.appbar,.k-head,h1,h2')),'the day');await tap('.k-bar .k-btn','Add to calendar');
       is(await cal(),[['2026-12-12','Tuesday hills',44]]);is(await where(),'cal');is(await ev(()=>stwList().map(w=>w.name)),['Tuesday hills']);
     });
-    await t('one step on its own screen: kind, length, zone with its watts, exact numbers; Back keeps it all',async()=>{
-      await reset();await tap('.k-row','Build your own');await tap('.sb-st','30 min');is(await where(),'calStep');must(/Step 2 of 3/.test(await text('.appbar,.k-head,h1,h2')),'which step');await tap('.sb button','Zone');must(/228–263 W/.test(await text('.k-row')),await text('.k-row'));
-      await tap('.k-row','4 · Threshold');await tap('.sb-pm','Shorter');await tap('.sb button','Warm-up');is((await steps())[1],{k:'warm',dur:{t:'time',v:1740},tgt:{m:'power',lo:91,hi:105}});
-      await tap('.sb button','Power');is(await ev(()=>['sb_a','sb_b'].map(i=>$('#'+i).value)),['228','263']);await ev(()=>navBack());await wait();is(await where(),'calEdit');must(/Warm-up228–263 W29 min/.test(await text('.sb-st')),await text('.sb-st'));
+    await t('one step opens where it stands: kind, length, zone with its watts, exact numbers; folding keeps it all',async()=>{
+      await reset();await tap('.k-row','Build your own');await tap('.sb-st','30 min');is(await where(),'calEdit','a screen of its own again');is(await ev(()=>[...document.querySelectorAll('.sb-st')].map(e=>e.getAttribute('aria-expanded'))),['false','true','false']);await tap('.sb button','Zone');must(/228–263 W/.test(await text('.sb-zs')),await text('.sb-zs'));
+      await tap('.sb-zs button','4 · Threshold');await tap('.sb-pm','Shorter');await tap('.sb-more','More');await tap('.k-seg button','Warm-up');is((await steps())[1],{k:'warm',dur:{t:'time',v:1740},tgt:{m:'power',lo:91,hi:105}});
+      await tap('.sb button','Power');is(await ev(()=>['sb_a','sb_b'].map(i=>$('#'+i).value)),['228','263']);await tap('.sb-st','Warm-up228');await wait();is(await where(),'calEdit');must(/Warm-up228–263 W29 min/.test(await text('.sb-st')),await text('.sb-st'));
     });
     await t('a removed step comes back with Undo, in its place',async()=>{
-      await reset();await tap('.k-row','Build your own');const was=await steps();await tap('.sb-st','Work');await tap('.iconbtn','Remove the step');is(await where(),'calEdit');is((await steps()).length,2);await tap('#island button','Undo');is(await steps(),was);
+      await reset();await tap('.k-row','Build your own');const was=await steps();await tap('.sb-st','Work');await tap('.sb-more','More');await tap('.sb .k-row','Remove the step');is(await where(),'calEdit');is((await steps()).length,2);await tap('#island button','Undo');is(await steps(),was);
     });
     await t('the last step of a repeat takes the empty repeat with it; the very last step cannot be removed',async()=>{
-      await reset();await tap('.k-row','Build your own');await ev(()=>{sbSet(stwIds([stwR(3,[stwS('work',2,'power',100)]),stwS('cool',5,'power',50)]))});await tap('.sb-list.in .sb-st','Hard');await tap('.iconbtn','Remove the step');is((await steps()).map(x=>x.k),['cool']);
-      await tap('.sb-st','Cool-down');must(!(await ev(()=>!!document.querySelector('[aria-label="Remove the step"]'))),'an empty workout is offered');await ev(()=>navBack());
+      await reset();await tap('.k-row','Build your own');await ev(()=>{sbSet(stwIds([stwR(3,[stwS('work',2,'power',100)]),stwS('cool',5,'power',50)]))});await tap('.sb-list.in .sb-st','Hard');await tap('.sb-more','More');await tap('.sb .k-row','Remove the step');is((await steps()).map(x=>x.k),['cool']);
+      await tap('.sb-st','Cool-down');await ev(()=>{if(!SB.more)sbMoreOn()});await wait();const rows=await text('.sb .k-row');must(/Add a step after it/.test(rows)&&!/Remove the step/.test(rows),'an empty workout is offered: '+rows);
     });
     await t('held and dragged, a step changes places; with buttons too',async()=>{
       await reset();await tap('.k-row','Build your own');await ev(()=>scrollTo(0,0));const b=await p.locator('.sb-node').first().boundingBox();
       await p.mouse.move(b.x+60,b.y+20);await p.mouse.down();await wait(500);await p.mouse.move(b.x+60,b.y+60,{steps:4});await p.mouse.move(b.x+60,b.y+110,{steps:4});await p.mouse.up();await wait(500);is((await steps()).map(x=>x.k),['work','warm','cool']);
-      await tap('.sb-st','Warm-up');await tap('.k-row','Move up');is((await steps()).map(x=>x.k),['warm','work','cool']);must(/Step 1 of 3/.test(await text('.appbar,.k-head,h1,h2')),'the screen stays with its step');await ev(()=>navBack());
+      await tap('.sb-st','Warm-up');await tap('.sb-more','More');await tap('.k-row','Move up');is((await steps()).map(x=>x.k),['warm','work','cool']);is(await ev(()=>[...document.querySelectorAll('.sb-st')].map(e=>e.getAttribute('aria-expanded'))),['true','false','false'],'the step that moved stays open');
+    });
+    /* Ivan, 25 Dec: «І не можна відвернути назад, а також не можна рефрешнути програму на дефолт» — «Перед тим як зберегти» */
+    await t('three changes go back one by one; the other button puts everything as it was at the start, and Undo takes that back',async()=>{
+      await reset();await tap('.k-row','Build your own');const off=()=>ev(()=>['sb_undo','sb_reset'].map(i=>$('#'+i).disabled)), s0=await steps();is(await off(),[true,true],'offered with nothing changed');
+      await tap('.sb-ts button','Short hard');const s1=await steps();await tap('.sb-rep button','One repeat more');const s2=await steps();is(s2[1].n,s1[1].n+1);await tap('.sb-rep button','One repeat more');is(await off(),[false,false]);
+      await tap('#sb_undo','One change back');is(await steps(),s2);await tap('#sb_undo','One change back');is(await steps(),s1);await tap('#sb_undo','One change back');is(await steps(),s0);is(await off(),[true,true]);
+      await tap('.sb-ts button','Short hard');await tap('.sb-rep button','One repeat more');await p.fill('#sb_n','Mine');await tap('#sb_reset','Back to how');is([await steps(),await ev(()=>$('#sb_n').value)],[s0,'']);await tap('#island button','Undo');is([await steps(),await ev(()=>$('#sb_n').value)],[s2,'Mine']);
+    });
+    await t('a planned workout goes back to how it stands in the plan, not to a new one',async()=>{
+      await reset();await ev(()=>{NAV=[];go('cal');const w=stwFromTpl('vo2','bike');calSeries({date:'2026-12-12'},1,w);go('calItem',{id:calList()[0].id})});await wait();await tap('.k-row','Change the steps');const s0=await steps();
+      await tap('.sb-rep button','One repeat more');await tap('#sb_reset','Back to how');is(await steps(),s0);
+    });
+    /* Ivan, 25 Dec: «Не розумію де ставити відпочинок» */
+    await t('a recovery has its own button: after the open step, else before the cool-down; a repeat with none offers one between the repeats',async()=>{
+      await reset();await tap('.k-row','Build your own');await tap('.sb-add button','Recovery');is((await steps()).map(x=>x.k),['warm','work','rest','cool']);is(await ev(()=>sbCur().k),'rest','it opens, to say how long');
+      await tap('.sb-st','Warm-up');await tap('.sb-add button','Recovery');is((await steps()).map(x=>x.k),['warm','rest','work','rest','cool']);
+      await ev(()=>sbSet(stwIds([stwR(3,[stwS('work',2,'power',100)])])));await wait();await tap('.sb-rin','Recovery between repeats');is((await steps())[0].steps.map(x=>x.k),['work','rest']);is(await ev(()=>!!document.querySelector('.sb-rin')),false,'offered twice');
     });
     await t('aimed by heart rate the zones stay the same ones',async()=>{
       await ev(()=>sbTpl('vo2'));const z=()=>ev(()=>stwFlat(SB.steps).map(s=>sbZone(s))), was=await z();await more('button','Heart rate');is(await z(),was);is(await ev(()=>[...new Set(stwFlat(SB.steps).map(s=>s.tgt.m))]),['hr']);
@@ -57,7 +74,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('a swim is built in metres; without a threshold the screen offers to set one and draws no invented pace',async()=>{
       await reset('swim');await tap('.k-row','Build your own');await tap('.sb-st','Work');await tap('.sb button','Distance');await tap('.sb-pm','Longer');is((await steps())[1].dur,{t:'dist',v:225});is(await ev(()=>$('#sb_d').value),'225');
-      await tap('.sb button','Pace');must(/Set your threshold/.test(await text('.k-row')),'no offer');must(await ev(()=>!document.querySelector('#sb_a')),'a pace of nothing');await ev(()=>navBack());await wait();
+      await tap('.sb button','Pace');must(/Set your threshold/.test(await text('.k-row')),'no offer');must(await ev(()=>!document.querySelector('#sb_a')),'a pace of nothing');await ev(()=>{const c=sbCur();if(c)sbStep(safeId(c.id))});await wait();
       must(/Set your threshold/.test(await text('.k-row')),'no offer');must(/^Time unknown$/.test(await text('.sb-sum')),'a time out of nothing: '+await text('.sb-sum'));must(/^—/.test(await four()),'behind the dots');
     });
     await t('any other sport is built by heart rate, and stays that sport',async()=>{

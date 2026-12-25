@@ -2596,7 +2596,7 @@ a.k-btn{text-decoration:none}
 :root[data-theme="light"]{--friends:#C2188B}
 .frcard{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);border-radius:var(--r);
   background:color-mix(in srgb,var(--friends) 6%,var(--tile))}
-.frcard.frhold{min-height:328px}   /* the height of the friends' cards, until it is known whether there are any */
+.frcard.frhold{min-height:328px}.frhold>.frtap{flex:none}.frhold>.k-skel,.frhold>.k-skel i{flex:1}   /* the height of the friends' cards, until it is known whether there are any */
 .frtap{display:flex;align-items:center;gap:var(--sp-3);flex:1 1 auto;min-width:0;min-height:var(--tap);padding:0;text-align:left;color:var(--fg)}
 .frtap>svg{flex:none;color:var(--fg-3)}
 .fric{flex:none;display:grid;place-items:center;width:22px;color:var(--friends)}
@@ -5885,10 +5885,22 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .sb-zc{flex:none;display:block;width:5px;height:34px;border-radius:3px}.sb-stm{flex:1;min-width:0}.sb-stm b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.sb-stm small{display:block;margin-top:2px;font-size:14px;color:var(--fg-2)}.sb-st em{flex:none;font-style:normal;font-size:17px;font-weight:600}
 .sb-rep{padding:6px 0;border-radius:22px;background:var(--tile)}.sb-reph{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 10px 0 16px}.sb-rept{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font-size:16px;font-weight:600;text-align:left}
 .sb-n{display:flex;align-items:center}.sb-n button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}.sb-n label{display:grid;height:44px;place-items:center}.sb-n input{width:46px;height:44px;padding:0;border:solid transparent;border-width:2px 0;border-radius:12px/14px;background:var(--sb-in) padding-box;color:var(--fg);font-size:18px;font-weight:700;text-align:center}
+/* the open step: one card, its row and its numbers under it; what stands in it is lighter than the card */
+.sb-ch{flex:none;display:grid;color:var(--fg-3);transition:transform .2s}[aria-expanded="true"]>.sb-ch{transform:rotate(180deg)}
+.sb-list:not(.in)>.sb-node.on{border-radius:18px;background:var(--tile)}.sb-node.on>.sb-st{background:none}
+.sb-ed{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-4);padding:4px 14px 8px}.sb-list.in .sb-ed{padding-left:0}.sb-g{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.sb-ed .sb-pm,.sb-ed .sb-f,.sb-ed .sb-lap,.sb-ed .k-list{background:var(--sb-in)}.sb-cap{font-size:14px;color:var(--fg-2)}
+.sb-zs{display:flex;gap:8px;margin:0 -14px;padding:0 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}.sb-zs::-webkit-scrollbar{display:none}
+.sb-zs button{flex:none;display:grid;align-content:center;gap:2px;min-width:104px;height:72px;padding:0 14px;border:0;border-radius:14px;background:var(--sb-in);color:var(--fg);text-align:left}.sb-zs button[aria-checked="true"]{background:var(--fg);color:var(--bg)}
+.sb-zs .sb-zc{width:24px;height:5px;margin-bottom:4px}.sb-zs b{font-size:15px;font-weight:600;white-space:nowrap}.sb-zs small{font-size:13px;color:var(--fg-2);white-space:nowrap}.sb-zs [aria-checked="true"] small{color:inherit}
+.sb-ts{margin:0 calc(-1*var(--pad,16px));padding:0 var(--pad,16px)}.sb-ts button{min-width:136px;height:84px;gap:8px;background:var(--tile)}.sb-ts button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--fg)}.sb-ts .cal-g{width:0;min-width:100%}
+.sb-tl{display:grid;grid-template-columns:minmax(0,1fr)}.sb-tl>div{grid-area:1/1}.sb-tl .sb-sum{padding-right:88px}.sb-tools{justify-self:end;align-self:start;display:flex;margin:-14px -12px 0 0}.sb-tools .iconbtn{width:44px;height:44px}.sb-tools [disabled]{opacity:.35}
+.sb-rin{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border:0;background:none;color:var(--fg);font-size:15px;font-weight:600}
+.sb-ed .sb-ds{margin:0 2px;min-height:40px}.sb-ed .sb-ds .sb-zc{height:18px;margin-top:1px}.sb-ed .sb-zs+.sb-ds:empty{display:none}.sb-more{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:var(--fg-2);font-size:15px;font-weight:600}
 .sb-list.in .sb-st{min-height:60px;padding-left:0;border-radius:0;background:none}.sb-list.in .sb-node+.sb-node{border-top:1px solid var(--sb-in)}.sb-list.in .sb-rep{border-radius:0}
 /* a repeat inside a repeat stands apart from what is round it: its count was glued to the row above */
 .sb-list.in:has(>.sb-node>.sb-rep){gap:var(--sp-2)}.sb-rep>.sb-list.in:has(>.sb-node:first-child>.sb-rep){padding-top:var(--sp-2)}
-.sb-add{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.sb-add button{min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--sb-in);border-radius:16px;background:none;color:var(--fg);font-size:15px;font-weight:600}
+.sb-add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);margin-top:12px}.sb-add button{min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 4px;border:1.5px solid var(--sb-in);border-radius:16px;background:none;color:var(--fg);font-size:15px;font-weight:600}
 .sb-fl{display:flex;align-items:center;gap:10px}.sb-pm{flex:none;width:56px;height:60px;display:grid;place-items:center;padding:0;border:0;border-radius:16px;background:var(--tile);color:var(--fg)}
 .sb-f{flex:1;min-width:0;height:60px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;background:var(--tile)}.sb-f:has(.padon){box-shadow:inset 0 0 0 2px var(--fg)}.sb-f:has([aria-invalid]){box-shadow:inset 0 0 0 2px var(--warn)}
 .sb-f input,.sb-f input[data-pad].padon{min-width:1ch;max-width:100%;height:100%;padding:0;border:0;background:none;box-shadow:none;color:var(--fg);font-size:26px;font-weight:700;letter-spacing:-.01em;text-align:center;font-variant-numeric:tabular-nums}.sb-f input::placeholder{color:var(--fg-2)}.sb-f small{flex:none;font-size:15px;font-weight:600;color:var(--fg-2)}.sb-f [data-pad].padon{caret-color:var(--fg)}
