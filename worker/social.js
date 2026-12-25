@@ -70,6 +70,7 @@ import { once } from './lib/db.js';
 import { blockBetween, notBlockedSql, discoverableSql, safetyTables } from './safety.js';
 import { ageTables, ageYears, AGE } from './age.js';
 import { socialAllowed, socialWithin, PENDING_OUT_MAX, inviteTables } from './invite.js';
+import { friendsOnly, ageGroup, mayRequest, saidNo, keepNo } from './social-rules.js';
 
 export const FOLLOWS_PER_DAY = 200;           // per person: more than this is not following people
 export const DISCOVER_PER_HOUR = 60;          // per person: Find athletes, the strip and the screen
@@ -139,6 +140,7 @@ export async function canMessage(env, a, b) {
   await socialTables(env); await safetyTables(env);
   if (await blockBetween(env, a, b)) return false;
   if (await friendsQ(env, a, b)) return true;
+  if (friendsOnly(env)) return false;
   /* an under-18 talks only with people it still follows, either way round */
   if (!(await isAdult(env, b)) && !(await followsQ(env, b, a))) return false;
   if (!(await isAdult(env, a)) && !(await followsQ(env, a, b))) return false;
@@ -149,11 +151,12 @@ export async function canMessage(env, a, b) {
 }
 /* For a button: 'friend' | 'ok' | 'pending' (asked; a no looks the same to the
    one who asked) | 'ask' (I follow them, not asked yet) | 'follow' (follow first)
-   | 'closed' (they hear only from people they follow — said without saying why,
+   | 'add' (friends only: become friends first) | 'closed' (they hear only from people they follow — said without saying why,
    so a stranger never learns that someone is under 18). */
 export async function chatStateOf(env, me, otherId) {
   await socialTables(env);
   if (await friendsQ(env, me.id, otherId)) return 'friend';
+  if (friendsOnly(env)) return 'add';
   if (await canMessage(env, me.id, otherId)) return 'ok';
   const mine = await env.DB.prepare('SELECT status FROM chat_perms WHERE asker_id = ?1 AND owner_id = ?2').bind(me.id, otherId).first();
   if (!(await followsQ(env, me.id, otherId))) return 'follow';
@@ -163,6 +166,7 @@ export async function chatStateOf(env, me, otherId) {
 }
 /* People asking to write to me, for the Friends tab. */
 export async function chatRequests(env, me) {
+  if (friendsOnly(env)) return [];               // shown as friend requests
   await socialTables(env); await safetyTables(env);
   const { results } = await env.DB.prepare(
     `SELECT u.handle, u.name, c.at FROM chat_perms c JOIN users u ON u.id = c.asker_id
@@ -195,7 +199,7 @@ export async function followRequests(env, me) {
 /* A person's relation to me, for a button: 'accepted' | 'pending' | 'none'. */
 async function followState(env, me, otherId) {
   const f = await env.DB.prepare('SELECT status FROM follows WHERE follower_id = ?1 AND followee_id = ?2').bind(me.id, otherId).first();
-  return f ? f.status : 'none';
+  return !f ? 'none' : f.status === 'declined' ? 'pending' : f.status;   // a no is never told
 }
 export async function followStateOf(env, me, otherId) { await socialTables(env); return followState(env, me, otherId); }
 
@@ -211,7 +215,9 @@ async function listed(env, me, rows, at, who) {
     .bind(...ids).all()).results.forEach(r => { if (adultRow(r, at)) adults[r.user_id] = 1; });
   (await env.DB.prepare(`SELECT followee_id, status FROM follows WHERE follower_id = ?1 AND followee_id IN (${qs(2)})`)
     .bind(me.id, ...ids).all()).results.forEach(r => { follow[r.followee_id] = r.status; });
-  const may = r => adults[r.id] || who === 'any' || (who === 'teen' && r.teen_open === 1);
+  /* a person of 16–17 is listed only to people of the same age */
+  const hide = friendsOnly(env) && (await ageGroup(env, me.id)) !== 'teen';
+  const may = r => adults[r.id] || hide ? !!adults[r.id] : who === 'any' || (who === 'teen' && r.teen_open === 1);
   return rows.filter(may).slice(0, DISCOVER_MAX)
     .map(r => ({ handle: r.handle, name: r.name || r.handle, why: r.why, rel: follow[r.id] || 'none' }));
 }
@@ -303,6 +309,7 @@ export async function socialRoute(env, me, p, method, body, url, dep) {
     if (had !== 'none') return json({ status: had });
     if (!(await socialAllowed(env, me, 'follow', FOLLOWS_PER_DAY, DAY))) return fail('social.many', 429);
     const open = (await visOf(env, other.id)) === 'all' && (await isAdult(env, other.id));
+    if (friendsOnly(env) && !open && !(await mayRequest(env, me.id, other.id))) return fail('request.closed', 409);
     const status = open ? 'accepted' : 'pending';
     /* A request to a closed account waits for its owner, like a friend
        request: it counts in the same daily budget, and at most
@@ -312,8 +319,9 @@ export async function socialRoute(env, me, p, method, body, url, dep) {
       const w = await env.DB.prepare("SELECT COUNT(*) AS n FROM follows WHERE follower_id = ?1 AND status = 'pending'").bind(me.id).first();
       if (w && w.n >= PENDING_OUT_MAX) return fail('social.many', 429);
     }
+    const quiet = friendsOnly(env) && status === 'pending' && await saidNo(env, 'follow', me.id, other.id);
     await env.DB.prepare('INSERT OR IGNORE INTO follows (follower_id, followee_id, status, created_at) VALUES (?1, ?2, ?3, ?4)')
-      .bind(me.id, other.id, status, Date.now()).run();
+      .bind(me.id, other.id, quiet ? 'declined' : status, Date.now()).run();
     return json({ status });
   }
   if (p === 'follow/respond') {
@@ -324,12 +332,20 @@ export async function socialRoute(env, me, p, method, body, url, dep) {
       await env.DB.prepare("UPDATE follows SET status = 'accepted' WHERE follower_id = ?1 AND followee_id = ?2 AND status = 'pending'")
         .bind(other.id, me.id).run();
       /* approving a follow on a closed account is also the yes to messages */
-      await permSet(env, other.id, me.id, 'ok', Date.now());
+      if (!friendsOnly(env)) await permSet(env, other.id, me.id, 'ok', Date.now());
       return json({ status: 'accepted' });
+    }
+    if (friendsOnly(env)) {
+      await env.DB.batch([
+        env.DB.prepare("UPDATE follows SET status = 'declined' WHERE follower_id = ?1 AND followee_id = ?2 AND status = 'pending'").bind(other.id, me.id),
+        keepNo(env, 'follow', other.id, me.id),
+      ]);
+      return json({ status: 'none' });
     }
     await env.DB.prepare('DELETE FROM follows WHERE follower_id = ?1 AND followee_id = ?2').bind(other.id, me.id).run();
     return json({ status: 'none' });
   }
+  if (friendsOnly(env) && (p === 'chat/ask' || p === 'chat/respond')) return fail('chat.friends', 403);
   if (p === 'chat/ask') {
     const st = await chatStateOf(env, me, other.id);
     if (st === 'friend' || st === 'ok' || st === 'pending') return json({ chat: st });

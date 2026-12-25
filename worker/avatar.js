@@ -29,6 +29,7 @@
 
    Errors are codes (avatar.type, avatar.size, avatar.dims, avatar.empty,
    avatar.limit), turned into words on the phone. */
+import { friendsOnly, askingMe } from './social-rules.js';
 import { once } from './lib/db.js';
 import { json, fail } from './lib/http.js';
 import { photoModerate, photoStatus, photoForget, modAnswer } from './moderation.js';
@@ -135,7 +136,7 @@ export async function avatarRoute(env, me, p, method, body, areFriends, modDep) 
     const u = await env.DB.prepare('SELECT id, handle FROM users WHERE handle = ?1').bind(h).first();
     /* Someone who is not a friend gets the same answer as someone with no
        photo, so the route cannot be used to learn who has one. */
-    if (!u || (u.id !== me.id && !(await areFriends(env, me.id, u.id)))) return no('avatar.none', 404);
+    if (!u || (u.id !== me.id && !(await areFriends(env, me.id, u.id)) && !(friendsOnly(env) && await askingMe(env, me.id, u.id)))) return no('avatar.none', 404);
     const a = await env.DB.prepare('SELECT data, v FROM avatars WHERE user_id = ?1').bind(u.id).first();
     if (!a) return no('avatar.none', 404);
     const bytes = a.data instanceof Uint8Array ? a.data : new Uint8Array(a.data);
