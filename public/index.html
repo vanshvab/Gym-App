@@ -2012,14 +2012,15 @@ body.search-open nav.tabbar{display:none}
    day trained: --sc the gym, --mk another kind of movement. */
 /* its violet in every palette (Ivan, 22 Dec, of this calendar: «його теж зробити фіолетовим… а не синім») */
 .acb{align-items:stretch;--trday:var(--acc-train);--heat-1:#743ed8;--heat-2:#9364ff;--heat-3:#af98fd;--heat-4:#cfc5fe;--sc:var(--trday);--mk:#C9C9D0}
-.acbhead{margin:18px 0 12px}
+.acbhead{margin:0 0 12px}
+.traincal{margin:var(--sp-5) 0 var(--sp-8)}
 .acbhead b{font-size:var(--fs-md);font-weight:600}
 .acbhead b::first-letter{text-transform:uppercase}
 .acbstats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-3);margin-bottom:18px}
 .acbstats>div{flex:0 0 auto}
 .acbstats.x4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4) var(--sp-3)}
 .acbstats.x4>div{min-width:0}
-.acbstats:not(.x4)>div>span{white-space:nowrap}
+.acbstats:last-child{margin-bottom:0}
 .acbstats b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
 .acbstats>div>span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:3px;line-height:1.25}
 .acbweek{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:150px}
@@ -2028,10 +2029,8 @@ body.search-open nav.tabbar{display:none}
 .acbweek em{font-style:normal;font-size:var(--fs-xs);color:var(--fg-2);height:14px;line-height:14px}
 .acbweek .bar{flex:1;width:100%;max-width:30px;border-radius:8px;background:var(--zone-0);position:relative;display:flex;align-items:flex-end;overflow:hidden}
 .acbweek .bar i{display:block;width:100%;background:var(--trday);border-radius:8px}
-.acbweek .bar.mv{overflow:visible;outline:1.5px solid var(--fg-3);outline-offset:2px}
 .acbweek small{font-size:var(--fs-xs);color:var(--fg-3)}
 .acbweek .today small{color:var(--fg);font-weight:700}
-.acbweek .fut .bar{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .acbheat{display:flex;gap:6px}
 .acbheat .side{display:grid;grid-template-rows:14px repeat(7,1fr);gap:4px;font-size:var(--fs-xs);color:var(--fg-3)}
 .acbheat .side span{display:flex;align-items:center}
@@ -2066,7 +2065,7 @@ body.search-open nav.tabbar{display:none}
 .acbnav{display:flex;margin:-8px -10px -8px 0}
 .acbnav .iconbtn.sm{width:var(--tap);height:var(--tap);background:none}
 .acb:has(.actcal) .acblegend u{width:14px;height:4px;border-radius:2px;box-shadow:none}
-.acb:has(.actcal) .acblegend u.onk{background:var(--sc)} .acb:has(.actcal) .acblegend u.mvk{background:var(--mk)}
+.acb:has(.actcal) .acblegend u.onk{background:var(--sc)} .actcal .m i.pl,.acb:has(.actcal) .acblegend u.plk{background:none;box-shadow:inset 0 0 0 1px var(--sc)} .acb:has(.actcal) .acblegend u.mvk{background:var(--mk)}
 .actcal{display:grid;grid-template-columns:repeat(7,1fr);align-content:start}
 .actcal .wd{font-size:12px;font-weight:600;color:var(--fg-3);text-align:center;height:22px}
 .actcal .day{height:44px;padding-top:7px;text-align:center;font-size:17px;line-height:20px;font-weight:500;color:var(--fg-3);font-variant-numeric:tabular-nums}

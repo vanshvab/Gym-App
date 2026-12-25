@@ -93,8 +93,10 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('+ on the repeat until the card about too much appears, and − until it goes: the button stays under the finger in every frame',async()=>{
       await open('run',R);const b='[aria-label="One repeat more"]',c='[aria-label="One repeat fewer"]';let seen=[];
-      const r=await watch(b,async()=>{for(let i=0;i<6;i++){await p.tap(b);await wait(120);seen.push(!!(await ev(()=>document.querySelector('.sb-ad'))))}for(let i=0;i<7;i++){await p.tap(c);await wait(120);seen.push(!!(await ev(()=>document.querySelector('.sb-ad'))))}});
-      must(seen.includes(true)&&seen.includes(false),'the card never came or never went '+seen);must(r[1]-r[0]<=1,'moved '+JSON.stringify(r)+' '+seen);
+      /* a finger stays on one point of the glass; p.tap looks for the button anew and may scroll the page to it */
+      const at=sel=>ev(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel), B=await at(b), C=await at(c);
+      const r=await watch(b,async()=>{for(let i=0;i<6;i++){await p.touchscreen.tap(...B);await wait(120);seen.push(!!(await ev(()=>document.querySelector('.sb-ad'))))}for(let i=0;i<7;i++){await p.touchscreen.tap(...C);await wait(120);seen.push(!!(await ev(()=>document.querySelector('.sb-ad'))))}});
+      is(await ev(()=>SB.steps[1].n),3,'six more and seven fewer than four');must(seen.includes(true)&&seen.includes(false),'the card never came or never went '+seen);must(r[1]-r[0]<=1,'moved '+JSON.stringify(r)+' '+seen);
     });
     await t('the number of repeats typed: its box and the pad stay where they are while the card appears',async()=>{
       await open('run',R);await p.locator('.sb-n input').tap();await wait(500);const r=await watch('.sb-n input',async()=>{await keys('12');await wait(800)});must(await ev(()=>!!document.querySelector('.sb-ad')),'no card');must(r[1]-r[0]<=1,JSON.stringify(r));
