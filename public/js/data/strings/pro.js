@@ -113,6 +113,9 @@ strings('pro',{
   statD:      ['The whole way, from the first day', 'Видно весь шлях, від першого дня'],
   statN:      ['{n} mo', '{n} міс.'],
   statAll:    ['all', 'уся'],
+  perT:       ['Compare two periods', 'Порівняння періодів'],
+  perD:       ['This autumn beside the last one: strength, distance, sleep and food in one table.', 'Ця осінь поруч із минулою: сила, кілометри, сон і їжа в одній таблиці.'],
+  perS:       ['This season beside the last one', 'Цей сезон поруч із минулим'],
   aiT:        ['AI', 'AI'],
   aiD:        ['Explanations, labels, swaps', 'Пояснення, етикетки, заміни'],
   sayFree:    ['Without Pro: {x}', 'Без Pro: {x}'],
@@ -145,6 +148,8 @@ strings('pro',{
   whyMeso:    ['A mesocycle is already running: {name}', 'Мезоцикл уже йде: {name}'],
   whyMesoSub: ['Without Pro there is one at a time. It runs to its end, then the place is free. Any program works without a mesocycle too.', 'Без Pro він один. Дійде до кінця, і місце звільниться. Будь-яка програма працює й без мезоциклу.'],
   whyStats:   ['The free plan shows the last {n} months', 'У безкоштовному плані видно останні {n} місяці'],
+  whyPer:     ['Comparing two periods is part of Pro', 'Порівняння періодів входить у Pro'],
+  whyPerSub:  ['Your records stay yours, and the statistics of the last months are open.', 'Записи лишаються з тобою, а статистика за останні місяці відкрита.'],
   whyStatsSub: ['The older part is in recaps and the export.', 'Старіше є в підсумках і в експорті.'],
   /* buying: the words of the order. The statutory label stands alone on the button. */
   month:      ['Month', 'Місяць'],

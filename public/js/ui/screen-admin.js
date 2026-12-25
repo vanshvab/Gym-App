@@ -373,7 +373,7 @@ function viewAdminLog(p){
    the server's list (worker/billing.js PRO_ITEMS) and nothing else, so an item is never written down twice; here are
    only its words. On: only with Pro. Off: free for everybody, from the next request. */
 const ADM_PRO={explain:()=>t('admin.itExplain'),weekly:()=>t('admin.itWeekly'),swap:()=>t('admin.itSwap'),draft:()=>t('admin.itDraft'),label:()=>t('admin.itLabel'),
-  supp:()=>t('admin.itSupp'),bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),integrations:()=>t('admin.itConn')};
+  supp:()=>t('admin.itSupp'),bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),integrations:()=>t('admin.itConn')};
 const ADM_PRO_UPTO=n=>t('admin.itProgN',{n:n});
 const ADM_PRO_N={mesocycles:n=>t('admin.itMesoN',{n:n}),workouts:ADM_PRO_UPTO,exercises:ADM_PRO_UPTO,gyms:ADM_PRO_UPTO,recipes:ADM_PRO_UPTO,programmes:n=>t('admin.itProgN',{n:n}),statsMonths:n=>t('admin.itStatsN',{n:n}),integrations:n=>t('admin.itConnN',{n:n})};
 function viewAdminPro(){

@@ -11,11 +11,13 @@ const PP_NAME={gym:'periods.gym',run:'periods.run',bike:'periods.bike',other:'pe
 const ppHue=k=>k==='food'?'var(--acc-food)':k==='body'?'var(--fg-3)':k==='weight'||k==='sleep'?'var(--fg)':sportHue(k);
 const ppPair=()=>duoPair(viewOf('periods.a',''),viewOf('periods.b',''));
 
-function periodsOpen(k){if(k)viewSet('periods.chart',k);go('periods')}
+function periodsOpen(k){if(!proHas('periods')){proOpen('periods');return}if(k)viewSet('periods.chart',k);go('periods')}
+/* The screen reached another way (the app opened again on it, a draft of dates) while the plan has it closed. */
+const ppShut=()=>uiScreen({title:t('periods.title'),compact:true,body:uiList([uiRow({label:esc(t('pro.whyPer')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('periods')"})])});
 function periodsRow(sc){
   if(!duoDays().length)return'';
   return'<button type="button" class="card wkopen" onclick="periodsOpen('+(sc==='run'||sc==='bike'?"'"+sc+"'":'')+')">'+icon('lookCols',20)+
-    '<span class="grow"><b>'+esc(t('periods.row'))+'</b><small>'+esc(t('periods.rowSub'))+'</small></span>'+icon('fwd',16)+'</button>';
+    '<span class="grow"><b>'+esc(t('periods.row'))+'</b><small>'+esc(t('periods.rowSub'))+'</small></span>'+(proHas('periods')?'':uiPro({in:true}))+icon('fwd',16)+'</button>';
 }
 
 /* ---------- the names of the periods ---------- */
@@ -148,6 +150,7 @@ function ppCard(w,x){
   return'<button type="button" class="card pp-per" id="pp_'+w+'" aria-label="'+esc(t(w==='a'?'periods.change':'periods.changeB',{p:name+', '+ppDates(x)}))+'" onclick="periodsPick(\''+w+'\')"><span class="pp-nm'+(name.length>11?' long':'')+'"><i class="'+w+'"></i><b>'+esc(name)+'</b></span><small>'+esc(ppDates(x))+'</small></button>';
 }
 function viewPeriods(){
+  if(!proHas('periods'))return ppShut();
   const P=ppPair(), D=duoData(P), H=ppHeads(P), miss=ppMiss(D), out=[];
   out.push('<div class="pp-two">'+ppCard('a',P.a)+ppCard('b',P.b)+'</div>');
   if(P.n<DUO_DAYS)out.push('<div class="card pp-no"><h3>'+esc(t('periods.soonT'))+'</h3><p>'+esc(t('periods.soon',{n:DUO_DAYS,date:fmtDate(addDays(P.a.to>P.b.to?P.a.from:P.b.from,DUO_DAYS-1),{day:'numeric',month:'long'})}))+'</p></div>');
@@ -190,6 +193,7 @@ function ppList(w,k,cur,not){
 }
 const ppField=(id,label,v)=>'<label class="k-field"><span class="k-flabel">'+esc(label)+'</span><input type="date" id="'+id+'" value="'+v+'" max="'+today()+'" oninput="uiDirty(this)"></label>';
 function viewPeriodPick(p){
+  if(!proHas('periods'))return ppShut();
   const w=p&&p.w==='b'?'b':'a', P=ppPair(), k=w==='a'?ppKind():P.a.k, out=[];
   if(w==='a')out.push(uiSeg({items:[['m',t('periods.kM')],['s',t('periods.kS')],['y',t('periods.kY')],['d',t('periods.kD')]],cur:k,act:'periodsKind({v})',id:'periodkind',label:t('periods.kind')}));
   else out.push(uiList([ppPickRow('b','',viewOf('periods.b','')?P.b.id:'',t('periods.auto'),t('periods.autoSub'))]));
