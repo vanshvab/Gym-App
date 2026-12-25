@@ -13658,6 +13658,55 @@
   "block": "planLook",
   "view": "як є"
  },
+ "install-card|button|Do not offer again": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "новий"
+ },
+ "install-card|button|Show how": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "новий"
+ },
+ "sheet:install: a copy first|button|About the copy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: a copy first",
+  "view": "новий"
+ },
+ "sheet:install: a copy first|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: a copy first",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Cycle and how you feel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Got it": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
  "planLook|button|Person": {
   "tab": "train",
   "mode": "gym",
@@ -27219,53 +27268,81 @@
   "block": "viewMe",
   "view": "як є"
  },
- "install-card|button|Do not offer again": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "новий"
+ "nd-share-sports|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
  },
- "install-card|button|Show how": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "новий"
+ "nd-share-sports|button|Next period": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
  },
- "sheet:install: a copy first|button|About the copy": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "install: a copy first",
-  "view": "новий"
+ "nd-share-sports|button|Post #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
  },
- "sheet:install: a copy first|button|Close": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "install: a copy first",
-  "view": "новий"
+ "nd-share-sports|button|Previous period": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
  },
- "sheet:install: steps|button|Close": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "install: steps",
-  "view": "новий"
+ "nd-share-sports|button|Save image": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
  },
- "sheet:install: steps|button|Cycle and how you feel": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "install: steps",
-  "view": "новий"
+ "nd-share-sports|button|Square #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
  },
- "sheet:install: steps|button|Got it": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "install: steps",
-  "view": "новий"
+ "nd-share-sports|button|Story #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|tab|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|tab|Week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|tab|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-stats-all|button|Share my activity": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
  }
 }
