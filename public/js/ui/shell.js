@@ -213,6 +213,12 @@ function islandSwipe(el,hide,restart){
 /* core/store.js calls this when the browser refuses a write. Once a minute at
    most: a full disk fails every save, and the logger saves on every keystroke. */
 let SAVEWARN=0;
+/* Another tab of this browser changed the state (data/tabs.js). `other`: another account, or none, is signed in now, so
+   nothing of the last one stays open. */
+function onTabNews(other){
+  if(!other){renderBg();return}
+  NAV=[];if(SHEET)closeSheet();render();
+}
 function onSaveFailed(){
   if(Date.now()-SAVEWARN<60000)return;
   SAVEWARN=Date.now();toast('Не вдалось зберегти — пам’ять браузера заповнена');
