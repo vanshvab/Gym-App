@@ -127,7 +127,7 @@ const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
   { k: 'label', ai: ['label', 'supplabel'] }, { k: 'supp', ai: ['supp'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
   { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
-  { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year' }, { k: 'strength' }, { k: 'integrations', free: 2 },
+  { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year' }, { k: 'strength' }, { k: 'start' }, { k: 'integrations', free: 2 },
 ];
 /* off: the items the owner has made free for everybody. open: each item a plan either has or has not, by its name (the AI
    ones, and comparing two periods); ai: all the AI ones. */

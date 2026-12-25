@@ -57,6 +57,13 @@ const SAY=()=>{const s=shspSpec(shspData());return{num:s.num,time:(s.time.match(
       const s=await ev(SAY);is([s.num,s.rows[0]],['7','gym 4']);
       ok(await ev(()=>document.querySelectorAll('.spsh-nav button')[1].disabled),'the next year can be opened');
     });
+    await t('Other activity is the last row however many days it has, and never the figure while a named sport is there; the card and the year say the same',async()=>{
+      /* five yoga-like days nobody names against three of the gym in December: more than any sport of the month */
+      const r=await ev(()=>{const was=ST.activities;ST.activities=was.concat([6,7,8,9,10].map(d=>({id:'o'+d,type:'other',date:'2026-12-'+String(d).padStart(2,'0'),dur:200})));save();viewSet('share.sp.fig','');viewSet('share.sp.r','m');
+        const D=actDays(),N=actCount(actWindow('m',0),D),o={n:N.n.other,ks:N.ks,lead:actLead(N,'all'),fig:shspData().lead,year:recapYSport({from:'2026-01-01',to:'2026-12-31'}).rows.map(x=>x.k),days:Object.keys(recapYDayKinds({days:{on:{a:{gym:0,kinds:{other:1}},b:{gym:0,kinds:{other:1,run:1}}}}}))};
+        ST.activities=was;save();viewSet('share.sp.r','y');render();return o});
+      is([r.n,r.ks[r.ks.length-1],r.ks[0],r.lead,r.fig],[5,'other','gym','gym','gym']);is(r.year[r.year.length-1],'other','the year');is(r.days,['run','other'],'the year\'s days');
+    });
     await t('the picture is drawn, and Send hands over a PNG',async()=>{
       await pg.waitForFunction(()=>{const i=document.getElementById('rcimg');return i&&i.src&&i.naturalWidth>0},null,{timeout:20000});
       await ev(()=>{window.__f=null;Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});

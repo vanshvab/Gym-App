@@ -256,6 +256,7 @@ const SCREENS=[
   ...require('./recap-seed.js').SCREENS,
   ...require('./year-plan-seed.js').SCREENS,   // the year plan (Ivan, 25 Dec; ui/screen-year.js)
   ...require('./periods-seed.js').SCREENS,   // two periods side by side (Ivan, 25 Dec; ui/screen-periods.js)
+  ...require('./start-plan-seed.js').SCREENS,   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},

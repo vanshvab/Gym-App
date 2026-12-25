@@ -47,6 +47,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     ...require('./recap-seed.js').SCREENS,
     ...require('./year-plan-seed.js').SCREENS,
     ...require('./periods-seed.js').SCREENS,
+    ...require('./start-plan-seed.js').SCREENS,
     {id:'history',  go:"NAV=[{screen:'history'}]"},
     {id:'day',      go:"NAV=[{screen:'day'}]"},
     {id:'plan',     go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},

@@ -1,0 +1,78 @@
+/* OVERHUMAN — the plan to a start, as a person walks it (Ivan, 25 Dec, of the picture): the way in from Sport, a new plan
+   question by question, the plan, its menu, a week that went differently, other days, and what closes it.
+   The data is test/start-plan-seed.js: a week is 5 + 6 + 9 = 20 km, the longest of thirty days 10 km. By hand from it:
+   the usual week is (20 + 20 + 20 + 21) / 4 = 20.25 km; a medium half marathon starts at 20.25 + 2 = 22.25 -> 22 km with a
+   longest of 10 × 1.1 = 11 km; "now" is 3300 s × 2.11^1.06 = 7282 s = 2:01, against 1:55 that is 382 s, 6 min, 18 s a km.
+     node test/start-plan-screen.test.js                                                                     */
+const {boot,must}=require('./probe.js'), S=require('./start-plan-seed.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m+': ':'')+'got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+(async()=>{
+  const P=await boot({lang:'en',seed:'lifter',clock:'2026-12-07T14:00:00+01:00',page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Europe/Oslo'}});
+  if(!P){console.log('FAIL playwright is not installed');process.exit(1)}
+  const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), wait=()=>P.settled(), errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  const run=async js=>{await ev(j=>{(0,eval)(j);render()},js);await wait()};
+  const tap=async sel=>{must(await pg.$(sel),'nothing at '+sel);await P.tap(sel);await wait()};
+  const text=sel=>ev(s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').trim():null},sel);
+  const nav=()=>ev(()=>NAV.map(x=>x.screen+((x.params||{}).step?':'+x.params.step:''))), show=id=>run(S.SCREENS.find(x=>x.id===id).go);
+  const rows=()=>ev(()=>[...document.querySelectorAll('.spl-wk .spl-r')].map(r=>[r.querySelector('.d').textContent,r.querySelector('.n b').textContent,r.querySelector('.v b').textContent]));
+
+  await t('one row on Run and one on Bike opens it, none on the gym; Back returns there',async()=>{
+    await run(S.FILL+';'+S.ZERO+"TAB='train';NAV=[];viewSet('sport.scope','gym')");is(await ev(()=>document.querySelectorAll('#view [onclick^="splanOpen"]').length),0);
+    for(const sc of ['bike','run']){await run("viewSet('sport.scope','"+sc+"')");is(await ev(()=>document.querySelectorAll('#view [onclick^="splanOpen"]').length),1,sc)}
+    await tap('#view [onclick^="splanOpen"]');is(await nav(),['splan']);await tap('.k-back');is(await nav(),[]);
+  });
+  await t('a new plan: distance, date, days, pain, size; each Back is one question, and the answers are still there',async()=>{
+    await run("NAV=[];splanOpen('run')");await tap('.k-bar .k-btn');await tap('.k-row[onclick*="21.1"]');
+    await pg.fill('#sp_date','2027-03-28');await pg.fill('#sp_name','Oslo');await tap('.k-bar .k-btn');
+    is(await ev(()=>[...document.querySelectorAll('.spl-days [aria-pressed="true"]')].map(b=>b.textContent)),['Tue','Thu','Sun'],'the days used so far');
+    await tap('.k-bar .k-btn');await tap('.k-row[onclick*="\'no\'"]');is(await nav(),['splan','splanSet:dist','splanSet:date','splanSet:days','splanSet:pain','splanSet:size']);
+    await tap('.k-back');await tap('.k-back');await tap('.k-back');is(await ev(()=>[document.getElementById('sp_date').value,document.getElementById('sp_name').value]),['2027-03-28','Oslo']);
+    await tap('.k-bar .k-btn');await tap('.k-bar .k-btn');await tap('.k-row[onclick*="\'no\'"]');
+    ok(/Calm Suggested/.test(await text('.spl-size')),await text('.spl-size'));ok(/Needs about 30 km a week now; yours is 20.3/.test(await text('.spl-size.shut')),await text('.spl-size.shut'));
+  });
+  await t('a wrong goal time is refused and nothing is made; every answer is in the draft (the reload is in test/state-persists.test.js)',async()=>{
+    await tap('.spl-size[onclick*="mid"]');await ev(()=>{const e=document.getElementById('sp_goal');e.value='155';e.dispatchEvent(new Event('input',{bubbles:true}))});
+    await tap('.k-bar .k-btn');is(await ev(()=>prepList().length),0);
+    await ev(()=>{const e=document.getElementById('sp_goal');e.value='1:55';e.dispatchEvent(new Event('input',{bubbles:true}));uiFormKeep()});
+    is(await ev(()=>{const D=splDraft('run');return[D.km,D.date,D.name,D.days,D.pain,D.size,D.sec]}),[21.1,'2027-03-28','Oslo',[1,3,6],'no','mid','1:55']);
+  });
+  await t('made: Back from the plan is Sport, one start in the calendar, and the figures are the ones worked out by hand',async()=>{
+    await tap('.k-bar .k-btn');is(await nav(),['splan']);is(await ev(()=>calList().filter(x=>x.kind==='race').map(x=>[x.date,x.dist,x.name])),[['2027-03-28',21.1,'Oslo']]);is(await ev(()=>formDraftOf('splan:run')),null);
+    is(await text('.spl-hero > b'),'16');is(await ev(()=>[...document.querySelectorAll('.spl-k3 b')].map(b=>b.textContent)),['1:55','≈ 2:01','6 min']);ok(/18 s per km/.test(await text('.spl-k3')),await text('.spl-k3'));
+    ok(/^Week 1, base 22 km/.test(await text('.spl-wk .spl-hd')),await text('.spl-wk .spl-hd'));is((await rows()).filter(r=>r[1]==='Long run'),[['Sun','Long run','11 km']]);
+    const pct=await ev(()=>[...document.querySelectorAll('.spl-lg.wide b')].map(b=>parseInt(b.textContent)));is(pct.reduce((a,b)=>a+b),100);ok(pct[0]>=80,pct.join());
+  });
+  await t('a tap on the last bar shows its week with the start in it; the cards above do not move',async()=>{
+    const y=()=>ev(()=>document.querySelector('.spl-wk').offsetTop), y0=await y(), b=await (await pg.$('.spl-svg')).boundingBox();
+    await pg.touchscreen.tap(b.x+b.width-6,b.y+60);await wait();ok(/^Week 16, taper/.test(await text('.spl-wk .spl-hd')),await text('.spl-wk .spl-hd'));is((await rows()).pop(),['Sun','Start','21.1 km']);is(await y(),y0);
+    await run("splMore('run')");await tap('.sheet [onclick*="splanWeeks"]');is(await ev(()=>document.querySelectorAll('.k-row').length),16);await tap('.k-row[onclick="splShow(1)"]');is(await nav(),['splan']);ok(/^Week 2,/.test(await text('.spl-wk .spl-hd')));
+  });
+  await t('a planned run opens as a calendar entry named by what it is',async()=>{
+    await run("NAV=[];splanOpen('run')");await tap('.spl-r[onclick*="calItem"][data-sport], .spl-wk .spl-r[onclick*="p%3A"]');is(await nav(),['splan','calItem']);await tap('.k-back');is(await nav(),['splan']);
+    ok(await ev(()=>calList().filter(x=>x.prep).every(x=>/Easy|Tempo|Long|Intervals/.test(calName(x)))),'an entry has no kind in its name');
+  });
+  await t('other days: Save only after a change; the plan then stands on them',async()=>{
+    await run("splGo('splanDays','run')");ok(await ev(()=>document.querySelector('[data-save]').classList.contains('k-idle')),'Save before a change');
+    await tap('.spl-days button:nth-child(5)');ok(!await ev(()=>document.querySelector('[data-save]').classList.contains('k-idle')),'no Save after it');await tap('[data-save]');
+    is(await ev(()=>stpOn('run').days),[1,3,4,6]);is(await nav(),['splan']);
+  });
+  await t('two lighter weeks: the plan says so, shows before and after, and changes only on the button',async()=>{
+    await show('splan asks');ok(/too long/.test(await text('.spl-ask')),await text('.spl-ask'));const was=await ev(()=>JSON.stringify(ST.prep));
+    await tap('.spl-ask .k-btn');ok(/Week 3/.test(await text('.sheet'))&&/→/.test(await text('.sheet')),await text('.sheet'));is(await ev(()=>JSON.stringify(ST.prep)),was);
+    await tap('.sheet .k-btn.primary');ok(await ev(()=>ST.prep&&stpOn('run').rev>0));is(await text('.spl-ask'),null);
+  });
+  await t('stopping asks first; then the workouts ahead are gone and the start stays',async()=>{
+    await show('splan');await run("splStop('run')");ok(await ev(()=>!!stpOn('run')));await tap('.sheet .btn.danger');is(await ev(()=>[!!stpOn('run'),calList().filter(x=>x.prep).length,calList().filter(x=>x.kind==='race').length]),[false,0,1]);
+  });
+  await t('too little data, a sore knee, pain now: a plain reason, no button that makes a plan',async()=>{
+    await show('splan few');ok(/there are 0, and it takes 6/.test(await text('.spl-ask')),await text('.spl-ask'));is(await text('.k-bar'),null);
+    await run(S.FILL+';'+S.ZERO+"ST.profile.inj=[{area:'knee',at:1}];NAV=[{screen:'splan',params:{sc:'run'}}]");ok(/Knee/i.test(await text('.spl-ask')),await text('.spl-ask'));is(await text('.k-bar'),null);
+    await run("ST.profile.inj=[]");await show('splanSet pain');is(await text('.k-bar'),null);ok(/no plan yet/.test(await text('.spl-ask')));
+    await run(S.SPS_UNDO);
+  });
+  await t('nothing threw',async()=>is(errs,[]));
+  await P.close();console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+})().catch(e=>{console.log('FAIL '+(e.stack||e));process.exit(1)});

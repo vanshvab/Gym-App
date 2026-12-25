@@ -225,6 +225,7 @@ strings('admin',{
   itGym:      ['More gyms', 'Більше залів'],
   itRec:      ['More recipes of one\'s own', 'Більше своїх рецептів'],
   itStr:      ['My strength', 'Моя сила'],
+  itStart:    ['A plan to a start', 'План до старту'],
   itYear:     ['A plan for the year', 'План на рік'],
   itPer:      ['Comparing two periods', 'Порівняння двох періодів'],
   itConn:     ['More connections', 'Більше підключень'],

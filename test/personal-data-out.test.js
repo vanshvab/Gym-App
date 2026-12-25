@@ -43,7 +43,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
   await same('the year picture is the same until a figure is turned on',()=>JSON.stringify(recapYPoster(recapYear('2026'),[],'post')),/items/);
   await same('a workout file is the same whatever the body',()=>{
     ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2026-01-01',at:1,src:'typed',off:false}};
-    const w={id:'w',name:'Test',sport:'bike',steps:[{id:'a',k:'work',dur:{t:'time',v:600},tgt:{m:'power',lo:90,hi:100}}]}, z=wofZwo(w), f=wofFit(w,today(),1.7e12);
+    const w={id:'w',name:'Test',sport:'bike',steps:[{id:'a',k:'work',dur:{t:'time',v:600},tgt:{m:'power',lo:90,hi:100}}]}, z=wofZwo(w), f=wofFit(w,today(),{now:1.7e12});
     return JSON.stringify([z.text||z,f.bytes?Array.from(f.bytes):f])},/workout_file/);
   ok(P.errors.length===0,'page errors: '+P.errors.join(' | '));
   await P.close();
