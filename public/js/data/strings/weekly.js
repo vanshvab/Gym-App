@@ -41,10 +41,10 @@ strings('weekly',{
      its words live in data/strings/dist.js. */
 
   liftUp:       ['Going up','Росте'],
-  liftFlat:     ['Holding','Стоїть'],
+  liftFlat: ['No clear change','Без чіткої зміни'],
   liftDown:     ['Going down','Падає'],
   e1rm:         ['{a} → {b} kg','{a} → {b} кг'],
-  liftsNote:    ['Last 3 sessions against the 3 before them. Up or down only when the best moved by at least one rep at ten (2.5 %) and the sessions agree; otherwise holding','Останні 3 тренування проти 3 попередніх. Росте чи падає — лише коли різниця найкращих результатів не менша за один повтор із десяти (2,5 %) і тренування це підтверджують; інакше тримається'],
+  liftsNote: ['A month ago and now, along the line through the sessions of the last 16 weeks. A new lift: the last 3 sessions against the 3 before. Up or down only when the change stands out from the usual scatter','Місяць тому й тепер, за лінією через тренування останніх 16 тижнів. Нова вправа: останні 3 тренування проти 3 попередніх. Росте чи падає лише тоді, коли зміна помітна на тлі звичайних коливань'],
 
   sleep:        ['Sleep','Сон'],
   hours:        ['{v} h','{v} год'],

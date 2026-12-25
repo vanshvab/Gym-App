@@ -211,7 +211,7 @@ function exE1(en,date){
 /* Like against like (audit T8): RIR adds 3-10 % to an estimate on its own, so
    a chart that mixes sessions with and without it draws a set at RIR 3 as high
    as the same weight done to failure. When any point in view has no RIR, every
-   point is drawn without it, as liftTrend compares. The chart's value goes in
+   point is drawn without it, as liftStep compares. The chart's value goes in
    `key`: exTrend keeps `e1rm` as the top set's estimate, which the progress
    list and its sparkline read (another screen's question), and puts the
    chart's in `e1c`; exSeries feeds only the exercise chart, so it is `e1rm`. */
@@ -268,7 +268,8 @@ function exTrend(exId,lim){
    so a lifter whose strength stood still read "going down" 58 % of the time
    and the real history got "N lifts going down" in 44 of 45 weeks.
 
-   Now one rule, here:
+   Now one rule, here (liftStep); it is one of the two readings inside the one answer every screen gives,
+   liftTrend in domain/strength.js, where the other is a line through sixteen weeks:
      - the sessions of the last 56 days that are evidence about the lift: a
        deload week, a recovery session, a day the app made lighter (day-ready.js) and the first week of a block (which
        starts well short of failure) are not;
@@ -367,7 +368,7 @@ function easyWeek(s){
   const m=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
   return m?isDeload(m,s.week):!!impDeloads()[s.id];
 }
-/* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
+/* The sessions liftStep reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
    first days back after time off, no
    recovery entry, no entry the app made lighter, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
    how many such sessions a movement has when the rule says "too few". `days` asks for a longer stretch than
@@ -394,7 +395,7 @@ function liftRowsAll(exId,asOf,days){
 }
 /* A change of machine, cable or attachment (audit T9). On 28 Jun 2025 the
    overhead cable extension went from 54-64 kg to 23-36 kg for the same reps:
-   a different stack, not a strength loss, yet liftTrend read it "down 41.8 %"
+   a different stack, not a strength loss, yet liftStep read it "down 41.8 %"
    and it led the weekly report and the coach. Strength does not fall by a
    quarter from one session to the next; a load does when the equipment
    changes. So when every session from some point on sits more than
@@ -422,7 +423,7 @@ function liftGear(exId,asOf){
   const rows=liftSort(liftRowsAll(exId,asOf)), i=liftGearAt(rows);
   return i>0?rows[i].date:null;
 }
-function liftTrend(exId,asOf){
+function liftStep(exId,asOf){
   const to=asOf||today(), rows=liftRows(exId,to);
   if(rows.length<LIFT_MIN)return null;
   rows.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));

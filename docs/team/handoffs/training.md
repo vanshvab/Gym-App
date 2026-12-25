@@ -139,3 +139,12 @@ Question: is this the look you want, and should notes also be longer than 160 ch
 - One gate, `draftGate` (`domain/avoid.js`), where every workout starts (`beginDay`, `freeAgain`) and when a mark is made or taken off (`hurtSync`). A blocked movement keeps its place, marked, with a swap offered; the plan is never touched. A ready-made programme being created still swaps, and leaves a place out with a note where nothing fits.
 - `how:'move'`: "It hurts" shuts one movement. An older mark still shuts the place until the person answers (`injWide`).
 - Open: "When to see a doctor" is not in the code: its two source pages have not been read.
+
+## 25 Dec, from the coordinator: one strength verdict (Ivan: «Треба одна система. Професійно.»)
+
+- `liftTrend(exId, asOf)` now lives in `domain/strength.js` and is the one answer to "is this lift moving": My strength, Statistics,
+  the exercise list, the weekly report, the coach, the cut and the recomposition all read it. Nobody compares sessions on their own.
+- It is the strength screen's line through 16 weeks; `ref` and `now` are the line 30 days ago and today. `liftStep` (the last 3 sessions
+  against the 3 before, S13) is a part of it: for a lift with too few weeks for a line, and for a sudden fall. `step: true` says which.
+- A lift not trained for 3 weeks (was 6) has no verdict today; Statistics reads it on its last day.
+- Checked against `test/lift-hand.js`, the same rule written from the document and not from the code. Change the rule in both.

@@ -49,11 +49,16 @@ t('a lift on the rise: today, the pace, the gain and the next goal, as worked ou
   is(A.sfSteps(r,T).map(s=>[s.kg,s.reps,s.w]),[[120,3,110],[125,3,112.5],[130,3,117.5]]);
 });
 t('nothing looks ahead: no day and no weight to come, neither on the lift nor on a step',()=>{
-  const r=F();is(r.state,'up');is(Object.keys(r).filter(k=>!['id','state','n','pts','now','nowOn','set','last','fit','load','month','gain','ref','cur','goal'].includes(k)),[]);
+  const r=F();is(r.state,'up');is(Object.keys(r).filter(k=>!['id','state','n','pts','now','nowOn','set','last','fit','load','whole','month','gain','ref','cur','goal'].includes(k)),[]);
   is(Object.keys(A.sfSteps(r,T)[0]),['kg','reps','w']);
 });
 t('the line bends: its first month brought more than the last',()=>{
   const f=F().fit, v=k=>A.sfAt(f,day(k));near(v(-30)-v(-60),10.397,.005);near(v(0)-v(-30),6.082,.005);
+});
+t('sets of ten with two left are trained sets: such a lift is not "not trained lately"',()=>{
+  /* 100 kg × 10 with two in reserve, every ten days: a twelve-rep max by Epley, 100 × (1 + 12/30) = 140, every time */
+  const l=[0,1,2,3,4,5,6].map(i=>{const s=one(i*10-60,100);s.entries[0].sets.forEach(x=>{x.reps=10;x.rir=2});return s});
+  fresh(l);const r=F();is([r.state,r.n],['flat',7]);near(r.now,140,.001,'now');near(r.month,0,.001,'the month');
 });
 t('a pace under its own error is no pace, and the goal still stands; a line down has no goal',()=>{
   fresh(curve(3));let r=F();is([r.state,r.goal],['flat',110]);is(A.sfSteps(r,T).map(s=>[s.kg,s.w]),[[110,100]]);

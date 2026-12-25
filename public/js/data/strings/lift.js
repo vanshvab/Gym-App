@@ -35,8 +35,8 @@ strings('lift',{
   /* one line in Analytics, the same two numbers */
   line:      ['Best {best} · estimate ~{kg} kg','Рекорд {best} · оцінка ~{kg} кг'],   /* no bare "est." (clarity U22) */
   lineReal:  ['Best {best}','Рекорд {best}'],
-  fewCount:  ['{n} of {need} sessions in 8 weeks','{n} із {need} сесій за 8 тижнів'],
-  fewOld:    ['last trained {date}, over 6 weeks ago','остання {date}, понад 6 тижнів тому'],
+  fewCount: ['{n} of {need} sessions','{n} із {need} тренувань'],
+  fewOld: ['last trained {date}, over 3 weeks ago','останнє {date}, понад 3 тижні тому'],
   /* the session summary */
   strength:  ['Strength','Сила'],
   newBest:   ['New best','Новий рекорд'],
