@@ -731,7 +731,7 @@ function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
    the tab bar and --padh lifts the screen's bottom bar onto the pad (the
    same rule as the keyboard's --kbh), and the page keeps room for it. Any
    screen can use it: the set logger may move onto it later.
-     uiPadField(o)   the field: {id, value, label, oninput, sug, attrs}
+     uiPadField(o)   the field: {id, value, label, oninput, sug, attrs, pad: 'set' | 'clock'}
      padOpen(el)     open on a field (a tap on the field does this)
      padClose()      put it away (Done, hide, Back, a redraw without it)  */
 const PAD_KEYS=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['sp'],['7'],['8'],['9'],['/'],['.'],['0'],['hide'],['done']];
@@ -747,17 +747,20 @@ const PAD_KEYS=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['sp'],['7'],['8'],[
    20 Dec: «Замінити місцями», «Нуль має бути по центру»); the food pad has
    its 0 there already. */
 const PAD_SET=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['dn'],['7'],['8'],['9'],['up'],['hide'],['0'],['.'],['next']];
+/* The same pad for a time or a pace (data-pad="clock"; Ivan, 24 Dec: «Я хочу ще прописувати»): ":" where the separator
+   stands. */
+const PAD_CLOCK=PAD_SET.map(x=>x[0]==='.'?[':']:x);
 function uiPadField(o){
-  return'<input type="text" inputmode="none" autocomplete="off" data-pad id="'+o.id+'" maxlength="'+(o.max||10)+'"'+
+  return'<input type="text" inputmode="none" autocomplete="off" data-pad'+(o.pad?'="'+o.pad+'"':'')+' id="'+o.id+'" maxlength="'+(o.max||10)+'"'+
     (o.sug?' data-sug':'')+' value="'+esc(o.value==null?'':String(o.value))+'" aria-label="'+esc(o.label||'')+'"'+
     (o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+(o.attrs||'')+'>';
 }
 function padSep(){return(typeof LOC==='function'&&/^(uk|ru|nb|no|de|fr|es|it|pl)/.test(LOC()))?',':'.'}
-function padKind(el){return el&&el.getAttribute('data-pad')==='set'?'set':''}
+function padKind(el){const k=el&&el.getAttribute('data-pad');return k==='set'||k==='clock'?k:''}
 function padHtml(kind){
   const L=function(k){return k==='del'?t('a11y.padDel'):k==='sp'?t('a11y.padSpace'):k==='hide'?t('a11y.padHide'):k==='done'?t('a11y.padDone'):
     k==='next'?t('a11y.padNext'):k==='dn'?t('a11y.padLess'):k==='up'?t('a11y.padMore'):k==='.'?padSep():k};
-  const keys=kind==='set'?PAD_SET:PAD_KEYS;
+  const keys=kind==='set'?PAD_SET:kind==='clock'?PAD_CLOCK:PAD_KEYS;
   return'<div class="kpad'+(kind?' k-'+kind:'')+'" id="kpad" data-kind="'+kind+'" role="group" aria-label="'+esc(t('a11y.pad'))+'">'+keys.map(function(x){
     const k=x[0], face=k==='del'?'⌫':k==='sp'?'␣':k==='hide'?icon('down',22):k==='done'||k==='next'?'<span>'+esc(L(k))+'</span>':
       k==='dn'?'−':k==='up'?'+':esc(L(k));
@@ -915,12 +918,14 @@ function padBarMove(from,to,ms){
     if(!to)a.onfinish=function(){a.cancel()};
   });
 }
+/* The field that was typed into hears "padclose" (it bubbles): the moment to write 320 as 3:20. */
 function padClose(){
-  padBarMove(0,0,0);
+  padBarMove(0,0,0); const was=PADEL;
   const p=document.getElementById('kpad'); if(p)p.remove();
   if(PADEL)PADEL.classList.remove('padon');
   PADEL=null;
   if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');kitFit()}
+  if(was&&was.isConnected&&typeof CustomEvent==='function')was.dispatchEvent(new CustomEvent('padclose',{bubbles:true}));
 }
 /* Where a key lands: [start, end] of what it replaces. The whole value just
    after the pad opened on it; the field's own selection while it has the
@@ -951,7 +956,9 @@ function padKey(k){
     const n=Math.max(0,Math.round(((cur==null||isNaN(cur)?0:cur)+(k==='up'?st:-st))*100)/100);
     PADFRESH=false;el.classList.remove('fresh');
     if(SELFRESH===el)SELFRESH=null;
-    el.value=String(n).replace('.',padSep());
+    /* data-bump names the screen's own step, for a number that is not a plain one (4:20 → 4:15): (field, ±1) → text. */
+    const own=window[el.getAttribute('data-bump')||''], o=typeof own==='function'?own(el,k==='up'?1:-1):null;
+    el.value=o!=null?o:String(n).replace('.',padSep());
     try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}
     el.dispatchEvent(new Event('input',{bubbles:true}));
     if(typeof haptic==='function')haptic('tap');
@@ -975,6 +982,7 @@ function padKey(k){
     const ch=k==='sp'?' ':k==='.'?padSep():k, rest=pre+post;
     /* One separator per number, one "/", no leading space. */
     const nv=pre+ch+post, num=(pre.split(/[ /]/).pop()+ch+post.split(/[ /]/)[0]);
+    if(ch===':'&&((rest.match(/:/g)||[]).length>1||!/\d$/.test(pre)))return;
     if((ch===','||ch==='.')&&(num.match(/[.,]/g)||[]).length>1)return;
     if(ch==='/'&&(/\//.test(rest)||!/\d$/.test(pre)))return;
     if(ch===' '&&(!/\d$/.test(pre)||/[ /]/.test(rest)))return;
@@ -1050,7 +1058,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('keydown',function(e){
     if(!PADEL||e.target!==PADEL||e.metaKey||e.ctrlKey||e.altKey)return;
     const k=e.key;
-    const m=/^\d$/.test(k)?k:k===','||k==='.'?'.':k==='/'?'/':k===' '?'sp':k==='Backspace'?'del':k==='Enter'?(padKind(PADEL)==='set'?'next':'done'):k==='Escape'?'hide':null;
+    const clock=padKind(PADEL)==='clock', m=/^\d$/.test(k)?k:clock&&/^[:.,]$/.test(k)?':':k===','||k==='.'?'.':k==='/'?'/':k===' '?'sp':k==='Backspace'?'del':k==='Enter'?(padKind(PADEL)?'next':'done'):k==='Escape'?'hide':null;
     if(!m)return;
     e.preventDefault();padKey(m);
   });

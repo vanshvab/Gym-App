@@ -115,7 +115,7 @@ function calOpen(sc,p){if(CAL_SCOPES().indexOf(sc)>=0)viewSet('cal.scope',sc);go
 /* ---------- one planned workout ---------- */
 function calAbs(s,sp,date){
   if(!s.tgt)return t('cal.free');
-  const pct=t('cal.ofThr',{v:s.tgt.lo===s.tgt.hi?s.tgt.lo:s.tgt.lo+'–'+s.tgt.hi}), a=stwAbs(s.tgt,sp,date), r=a?(a.lo===a.hi?a.lo:a.lo+'–'+a.hi):'';
+  const lo=Math.round(s.tgt.lo), hi=Math.round(s.tgt.hi), pct=t('cal.ofThr',{v:lo===hi?lo:lo+'–'+hi}), a=stwAbs(s.tgt,sp,date), r=a?(a.lo===a.hi?a.lo:a.lo+'–'+a.hi):'';
   const m=sp==='swim'?100:1000, pace=v=>{const c=Math.round(m/v);return Math.floor(c/60)+':'+String(c%60).padStart(2,'0')};
   if(a&&a.unit==='m/s')return t(sp==='swim'?'cal.pace100':'cal.paceKm',{v:a.lo===a.hi?pace(a.lo):pace(a.hi)+'–'+pace(a.lo)})+' · '+pct;
   return a&&s.tgt.m==='power'?t('cal.watts',{v:r})+' · '+pct:a&&s.tgt.m==='hr'?t('cal.bpm',{v:r})+' · '+pct:pct;
