@@ -1,7 +1,7 @@
 # The app on a computer — one system of layouts
 
 Ivan, 24 Dec: «всі звичайні сторінки в апці треба переробити для пк. бо це зараз жах в 2 колонки, максимально не зручно.»
-Status: proposal with mockups, waiting for Ivan's yes. No code before it. The phone (under 768 px) does not change by a pixel.
+Status: the layouts approved by Ivan on 24 Dec, built page by page; Sport is below. The phone (under 768 px) does not change by a pixel.
 
 ## 1. What is wrong today (1280, 1440 and 1920 px, both themes, an empty and a full account)
 
@@ -38,6 +38,20 @@ The content is at most 1200 px wide; at 1920 px rows do not stretch, the margins
 | 768–1023 | Tab bar below. One column of 720 px; list and detail are two pages; overview in pairs of equal height |
 | 1024–1279 | Sidebar. Two panes for list and detail; the work screen's side pane is 300 px |
 | from 1280 | Everything above in full |
+
+### Sport, from 1280 px (Ivan, 24 Dec: «Виглядає ок, публікуй»; live since 25 Dec)
+
+All sports, Gym, Bike, Run and Swim are one page, `ui/desk-sport.js`:
+
+1. One top row: the sport, the week (or month, 3 months, year), Build. It stays one row on every width.
+2. The week as a board, a card per workout: name, one picture, one line. Drag to another day, or with the keys: a card's menu, then ← →.
+3. Under it the chosen workout with the page's only bright button; beside it the muscles and the form; the history as a table that sorts and searches.
+4. At the end the program and what is managed: the phone's own cards, moved.
+
+Today's load is written out («load 85»), other days show the number and explain it on hover. A picture shows exactly this
+workout: its muscles, its steps, its own line of power or pulse; a guess carries «≈», and what is not known stays empty. The
+pages of Sport stand under its name in the sidebar. Other and the sports a person added keep the common layout, and so does
+everything under 1280 px. `DKS_ON=false` puts the page of before back.
 
 ## 3. Sheets
 

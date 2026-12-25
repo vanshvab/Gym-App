@@ -19,7 +19,8 @@ const FOOD="[['breakfast',480,'spinach-omelette'],['lunch',780,'chicken-rice-bro
 /* page: how it is opened, and the place its first card must stand in */
 const PAGES={food:{go:"NAV=[];TAB='food';viewSet('food.scope','log')",has:'.dkm .dvhead'},
   health:{go:"NAV=[];TAB='health'",has:'.s7>#hweight'},
-  bike:{go:"NAV=[];TAB='train';viewSet('sport.scope','bike')",has:'.dkg .calb'}};
+  /* Bike, Run and Swim have a page of their own since 25 Dec (test/desk-sport.test.js); this is what its switch puts back */
+  bike:{go:"DKS_ON=false;NAV=[];TAB='train';viewSet('sport.scope','bike')",has:'.dkg .calb'}};
 const only=process.argv[2];
 
 const open=async(o)=>{const P=await boot({lang:o.lang||'uk',seed:'lifter',clock:'2026-12-21T17:30:00',page:{viewport:{width:o.w,height:900},colorScheme:o.th||'dark',reducedMotion:'reduce'}});
@@ -63,7 +64,7 @@ for(const [n,p] of Object.entries(PAGES).filter(x=>!only||x[0]===only)){
 for(const sc of ['bike','run','swim'])if(!only||only==='bike')jobs.push(async()=>{
   const P=await open({w:1440}), pg=P.page;
   for(const full of [0,1]){
-    await go(P,"NAV=[];TAB='train';viewSet('sport.scope','"+sc+"');ST.cal={};"+(full?"calPut({date:today()},stwFromTpl('endurance','"+sc+"'))":''));
+    await go(P,"DKS_ON=false;NAV=[];TAB='train';viewSet('sport.scope','"+sc+"');ST.cal={};"+(full?"calPut({date:today()},stwFromTpl('endurance','"+sc+"'))":''));
     await t(sc+(full?' with a plan today':' with nothing today')+': the main button is as wide as a button, the calendar as the page',async()=>{
       const r=await pg.evaluate(()=>{const w=e=>Math.round(e.getBoundingClientRect().width), b=document.querySelector('#sportplan .k-btn');return{b:w(b),h:Math.round(b.getBoundingClientRect().height),cal:w(document.querySelector('.calb')),page:w(document.querySelector('.k-segbar')),
         first:b.getBoundingClientRect().bottom<innerHeight,today:!!document.querySelector('.dkx .cal-head')}});

@@ -40,6 +40,7 @@
 
 const GW_ACTIVE=0, GW_REST=1, GW_TIME=0, GW_REPS=29, GW_REPEAT=6;
 const GW_MAX_STEPS=100;          // a FIT workout holds at most this many steps here
+const GW_OPEN=5;                 // until the Lap button (FIT SDK profile, wkt_step_duration) @source S355
 const GW_DIST=1, GW_T_SPEED=0, GW_T_HR=1, GW_T_OPEN=2, GW_T_CAD=3, GW_T_POWER=4;
 const GW_INTENSITY={warm:2,work:GW_ACTIVE,recover:4,cool:3};
 const GW_OFFSET={power:1000,hr:100};                 // workout_power / workout_hr offsets
@@ -100,7 +101,8 @@ function gwFitStep(s,i){
     return f;
   }
   const f={messageIndex:i,intensity:GW_INTENSITY[s.kind]};
-  if(s.sec!=null){f.durationType=GW_TIME;f.durationValue=s.sec*1000}
+  if(s.lap){f.durationType=GW_OPEN;f.durationValue=0}
+  else if(s.sec!=null){f.durationType=GW_TIME;f.durationValue=s.sec*1000}
   else{f.durationType=GW_DIST;f.durationValue=Math.round(s.m*100)}
   const raw=(type,v)=>type==='speed'?Math.round(v*1000):Math.round(v)+(GW_OFFSET[type]||0);
   const code={power:GW_T_POWER,hr:GW_T_HR,speed:GW_T_SPEED};
@@ -113,32 +115,39 @@ function gwFitStep(s,i){
   else f.targetType=GW_T_OPEN;
   return f;
 }
+/* How many of our steps or strokes are one turn of the file. */
+const gwCad=sport=>sport==='run'?2:1;
 /* A builder workout (ST.stw) as Garmin steps for the day it is done.
    {model} — the steps, as gwDay gives them, for gwFitSteps and gwHash;
    {err} — why not: a builder check's code (stwCheck: 'sport', 'empty', …),
    'thr' with `need` — a target whose threshold is not set for that day
    (watts with no FTP are a guess, so nothing is sent), or 'long' — more
-   than GW_MAX_STEPS FIT steps, refused rather than cut. */
+   than GW_MAX_STEPS FIT steps, refused rather than cut.
+   A FIT step has one target or a range and no way to say "from here to there", so a ramp goes as stairs (stwStairs) and
+   `stairs` in the answer says so. Cadence there is in turns a minute, and a runner's turn is two steps. */
 function gwCardio(w,date){
   const bad=stwCheck(w); if(bad.length)return{err:bad[0]};
   date=date||today();
-  let need=null;
-  const conv=nodes=>nodes.map(function(x){
+  let need=null, stairs=false;
+  const conv=nodes=>[].concat(...nodes.map(function(y){
+    if(y.k==='rep')return[y];
+    const l=stwStairs(y,w.sport,date); if(l.length>1)stairs=true; return l;
+  })).map(function(x){
     if(x.k==='rep')return{repeat:x.n,steps:conv(x.steps)};
     const s={kind:x.k==='rest'?'recover':x.k};
-    if(x.dur.t==='time')s.sec=Math.round(x.dur.v); else s.m=x.dur.v;
+    if(x.dur.t==='time')s.sec=Math.round(x.dur.v); else if(x.dur.t==='lap')s.lap=true; else s.m=x.dur.v;
     if(x.tgt){
       const a=stwAbs(x.tgt,w.sport,date);
       if(a)s.tgt={type:x.tgt.m==='power'?'power':x.tgt.m==='hr'?'hr':'speed',lo:a.lo,hi:a.hi};
       else if(!need)need=x.tgt.m;
     }
-    if(x.cad)s.cad={lo:Math.round(x.cad.lo),hi:Math.round(x.cad.hi)};
+    if(x.cad){const c=gwCad(w.sport);s.cad={lo:Math.round(x.cad.lo/c),hi:Math.round(x.cad.hi/c)}}
     return s;
   });
   const steps=conv(w.steps);
   if(need)return{err:'thr',need:need};
   const model={name:String(w.name||'').slice(0,60),sport:w.sport,steps:steps};
-  return gwFitSteps(model)?{model:model}:{err:'long'};
+  return gwFitSteps(model)?Object.assign({model:model},stairs?{stairs:true}:{}):{err:'long'};
 }
 /* A short fingerprint of what the watch would show, to tell a changed plan
    from one already sent (FNV-1a over the FIT steps). */

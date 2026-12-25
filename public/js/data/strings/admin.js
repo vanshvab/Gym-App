@@ -224,6 +224,8 @@ strings('admin',{
   itEx:       ['More exercises of one\'s own', 'Більше своїх вправ'],
   itGym:      ['More gyms', 'Більше залів'],
   itRec:      ['More recipes of one\'s own', 'Більше своїх рецептів'],
+  itYear:     ['A plan for the year', 'План на рік'],
+  itPer:      ['Comparing two periods', 'Порівняння двох періодів'],
   itConn:     ['More connections', 'Більше підключень'],
   itConnN:    ['Free plan: {n}, and Garmin is not counted', 'Безкоштовно: {n}, Garmin не рахується']
 });

@@ -6,7 +6,11 @@
 
    What is planned, what is refused and why is domain/year-plan.js; here it is only drawn. A weight in the future is always
    «за планом» / "by the plan", with a band that widens: never a promise of a weight on a date. */
-function yearPlanOpen(){go('yearplan')}
+function yearPlanOpen(){if(yearShut()){proOpen('year');return}go('yearplan')}
+/* Closed by the plan: only a new plan for the year is Pro. One already made stays the person's: it opens, changes and
+   asks at each period as before. */
+const yearShut=()=>!proHas('year')&&!yearOn();
+const ypShut=()=>uiScreen({title:t('year.title'),compact:true,body:uiList([uiRow({label:esc(t('pro.whyYear')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('year')"})])});
 const YP_KIND={cut:'year.k_cut',maintain:'year.k_maintain',recomp:'year.k_recomp',bulk:'year.k_bulk'}, YP_IN={cut:'year.in_cut',maintain:'year.in_maintain',recomp:'year.in_recomp',bulk:'year.in_bulk'};
 const YP_BAD={many:'year.b_many',goal:'year.b_goal',under:'year.b_under',over:'year.b_over',weeks:'year.b_weeks',gone:'year.b_gone',noroom:'year.b_noroom',minor:'year.b_minor',age:'year.b_age',preg:'year.b_preg',fast:'year.b_fast',height:'year.b_height',bmi:'year.b_bmi',lean:'year.b_lean',fat:'year.b_fat',long:'year.b_long',soon:'year.b_soon',year:'year.b_year'};
 const ypKind=k=>t(YP_KIND[k]);
@@ -30,7 +34,7 @@ function ypTurns(y){
 function yearRow(){
   const y=yearOn(), on=y&&yearEnd(y)>today();
   return'<button type="button" class="card wkopen" onclick="yearPlanOpen()">'+icon('calendar',20)+'<span class="grow"><b>'+esc(t('year.title'))+'</b><small>'+
-    esc(on?t('year.rowOn',{w:t('year.kg',{n:ypTurns(y)}),date:ypDay(addDays(yearEnd(y),-1))}):t('year.rowNone'))+'</small></span>'+icon('fwd',16)+'</button>';
+    esc(on?t('year.rowOn',{w:t('year.kg',{n:ypTurns(y)}),date:ypDay(addDays(yearEnd(y),-1))}):t('year.rowNone'))+'</small></span>'+(yearShut()?uiPro({in:true}):'')+icon('fwd',16)+'</button>';
 }
 /* Why a chain is refused, in one line. i: the period being edited, whose name is not repeated. */
 function ypWhy(b,i,list){
@@ -147,6 +151,7 @@ function yearDueGo(){
 
 /* ---------- the plan ---------- */
 function viewYearPlan(){
+  if(yearShut())return ypShut();
   const y=yearOn(), T=today(), out=[]; let bar='', more=true;
   const head=p=>'<div class="yp-top"><h2>'+esc(t('year.kg',{n:ypTurns(p)}))+'</h2><p>'+esc(t('year.about',{d:t('year.span',{a:ypDay(p.from),b:ypDay(addDays(yearEnd(p),-1))}),w:ypWk(Math.round(dayGap(p.from,yearEnd(p))/7))}))+'</p></div>';
   const box=(h,p,b)=>'<div class="card yp-no"><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p>'+(b||'')+'</div>';
@@ -217,6 +222,7 @@ function ypResult(p){
     esc(fmtNum(f.kcal)+' '+t('year.kcal')+', '+t('year.g',{n:fmtNum(f.p)})+' '+t('year.prot'))+'</p>'+(note?'<p>'+esc(note)+'</p>':'')};
 }
 function viewYearPer(q){
+  if(yearShut())return ypShut();
   const s=yearSpec()||{from:'today',list:[]}, i=s.list.findIndex(x=>x.id===(q&&q.id)), nw=i<0, p=nw?ypFresh(s.list):s.list[i], S=ypSegs(p), r=ypResult(Object.assign({},p));
   const goal=p.goal, fld=(id,k,v,m)=>'<label class="field"><span>'+esc(t(k))+'</span>'+uiPadField({id:id,value:v==null?'':fmtNum(v),label:t(k),max:m,oninput:'yearPaint(this)',attrs:' data-selall'})+'</label>';
   return'<div class="yp">'+uiScreen({title:t(nw?'year.perNew':'year.perEdit'),compact:true,body:'<div class="yp-form" id="ypform" data-id="'+esc(p.id)+'">'+
@@ -277,6 +283,7 @@ const ypFromSeg=cur=>uiSeg({items:[['phase',t('year.fromPh')],['today',t('year.f
 const ypLocked=()=>{const y=yearOn();return y?ypFree()+1:0};
 const ypMayPhase=()=>!yearOn()&&yearFromPhase([{kind:curPhase().kind}]);
 function viewYearOrder(){
+  if(yearShut())return ypShut();
   const s=yearSpec(); if(!s)return viewYearPlan();
   const may=ypMayPhase(), r=yearBuild(s,yearRec()), bad=ypBad(r,-1);
   return'<div class="yp">'+uiScreen({title:t('year.order'),compact:true,body:'<div class="yp-form" id="yoform">'+uiHidden('yp_order',s.list.map(p=>p.id).join(','))+uiHidden('yp_from',s.from)+

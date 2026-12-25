@@ -30,11 +30,11 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
     };
     const toSport=async sc=>{
       await tap(await ev(()=>innerWidth>=1024)?'nav button, .tabbar button':'.tabbar button',lang==='en'?'Sport':'Спорт');
-      const seg=await ev(sc=>{const b=[...document.querySelectorAll('.seg button,.segslot button,[role=tab],[role=radio]')].find(e=>(e.getAttribute('onclick')||'').includes("'"+sc+"'")||e.dataset.k===sc||e.dataset.v===sc);if(!b)return null;b.scrollIntoView({inline:'center',block:'nearest'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sc);
+      const seg=await ev(sc=>{const b=[...document.querySelectorAll('.seg button,.segslot button,[role=tab],[role=radio]')].find(e=>e.getClientRects().length&&((e.getAttribute('onclick')||'').includes("'"+sc+"'")||e.dataset.k===sc||e.dataset.v===sc));if(!b)return null;b.scrollIntoView({inline:'center',block:'nearest'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sc);
       must(seg,'no mode '+sc+' in the switch');await wait(200);await p.mouse.click(seg[0],seg[1]);
       await p.waitForFunction(x=>TAB==='train'&&scopeOf('sport.scope',sportScopes(),'gym')===x&&(!STW_METRICS[x]||document.querySelector('#sportplan')),sc,{timeout:15000});await wait(500);   // the screen itself, then its slide
     };
-    for(const [vw,vh] of [[320,568],[390,844],[1440,900]]){
+    for(const [vw,vh] of [[320,568],[390,844],[1200,900]]){
       await p.setViewportSize({width:vw,height:vh});
       for(const sc of ['bike','run','swim'])for(const o of [{},{acts:1,mine:1,plan:1}])await t('['+lang+' '+vw+'] '+sc+(o.acts?' with workouts':' empty')+': from Sport to the builder of this sport in two taps, nothing scrolled',async()=>{
         await sport(sc,o);await toSport(sc);
@@ -44,11 +44,19 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
         const need=[[w.build,true],[w.ready,true]].concat(o.mine?[[w.mine,true]]:[]).slice(0,vw===320&&o.plan?1:3);is(seen.slice(0,need.length),need,'in sight');
         /* Ivan's order: today, building, the open week, the week in figures, the last ones; "coming" is far below */
         const pos=await ev(()=>['.cal-head','#sportplan','.calb','.k-tiles:not([data-x])','.actlist','#sportlog'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):null}).concat([...document.querySelectorAll('.ndsoon b')].map(e=>e.getBoundingClientRect().top+scrollY).pop()));
-        /* on a computer the log button closes the left column and "coming" stands in the right one: each below the calendar */
-        if(vw>=1280){const [log,soon]=pos.splice(5,2);must(log>pos[4]&&(!soon||soon>pos[2]),'under the calendar')}
         const y=pos.filter(v=>v!=null);is(y,y.slice().sort((a,b)=>a-b),'order');must(o.plan?pos[0]!=null:pos[0]==null,'today');
         await tap('#sportplan .k-btn',w.build);
         is([await top(),await ev(()=>SB.sport)],['calEdit',sc]);
+      });
+    }
+    /* From 1280 px Sport is a page of its own (ui/desk-sport.js): the button is in its top row, on the smallest laptop too */
+    for(const [vw,vh] of [[1280,720],[1440,900]]){
+      await p.setViewportSize({width:vw,height:vh});
+      for(const sc of ['bike','run','swim'])for(const o of [{},{acts:1,mine:1,plan:1}])await t('['+lang+' '+vw+'] '+sc+(o.acts?' with workouts':' empty')+': on a computer the builder is two taps from Sport, nothing scrolled, and what is ready is on the page',async()=>{
+        await sport(sc,o);await toSport(sc);is(await ev(()=>Math.round(window.scrollY)),0,'scrolled');
+        const rows=await ev(()=>[...document.querySelectorAll('#sportplan .k-row')].filter(e=>e.getClientRects().length).map(e=>(e.querySelector('.k-label')||e).textContent.replace(/\u00a0/g,' ')));
+        must(rows.includes(w.ready)&&(!o.mine||rows.includes(w.mine)),'rows '+rows);
+        await tap('.dsp [data-k=build]');is([await top(),await ev(()=>SB.sport)],['calEdit',sc]);
       });
     }
     await p.setViewportSize({width:390,height:844});
@@ -89,7 +97,7 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
     /* The open week (Ivan, 24 Dec: «І календар зроби відкритим блоком для кожного спорту»). Thu 10 Dec: the week is 7–13 Dec. */
     const cells=()=>ev(()=>[...document.querySelectorAll('.calb-c')].map(e=>({d:e.dataset.d,own:!e.classList.contains('none'),oth:[...e.querySelectorAll('.calb-o .cal-ic')].map(x=>x.dataset.sport),now:e.getAttribute('aria-current')==='date',btn:e.tagName==='BUTTON',w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,x:e.getBoundingClientRect()})));
     await t('['+lang+'] the open week: seven days of 44 px and more, today marked, this sport and quietly the others, one strip and no row of its own in Manage',async()=>{
-      for(const vw of [320,390,1440]){await p.setViewportSize({width:vw,height:vw===320?568:844});
+      for(const vw of [320,390,1200]){await p.setViewportSize({width:vw,height:vw===320?568:844});
         for(const sc of ['bike','run','swim']){
           const o=sc==='run'?'bike':'run';
           await sport(sc);await ev(([a,b])=>{ST.sessions=[];ST.mesos=[];calPut({date:'2026-12-12'},stwFromTpl('endurance',a));calPut({date:'2026-12-12'},stwFromTpl('endurance',b));calPut({date:'2026-12-13'},stwFromTpl('endurance',b));save()},[sc,o]);await toSport(sc);

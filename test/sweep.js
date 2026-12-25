@@ -161,6 +161,8 @@ const SHEETS=[
   ['zones: what a threshold is', 'thrInfo'],
   ['AI: off everywhere', 'accAiOffSheet'],
   ['curve: what the power curve is', 'curveInfo'],
+  ['periods: more', 'periodsMore'],
+  ['periods: how it is counted', 'periodsHow'],
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
@@ -239,6 +241,7 @@ const LANG_SCREENS=[
   ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],
   ...require('./recap-seed.js').SCREENS.map(s=>[s.id,s.go]),
   ...require('./year-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the year plan (Ivan, 25 Dec)
+  ...require('./periods-seed.js').SCREENS.map(s=>[s.id,s.go]),   // two periods side by side (Ivan, 25 Dec)
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],
@@ -511,6 +514,10 @@ const ND_SCREENS=[
      asked about at the next start */
   ['nd-cal-step-typed', nd(BUILD_RUN+"NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'run'}}];render();SB.steps=stwIds([stwS('warm',10,'pace',60,70),stwR(4,[stwS('work',3,'pace',95,130),stwS('rest',2,'pace',40,77)])]);SB.was=sbPack();NAV.push({screen:'calStep',params:{at:'1.0'}})")],
   ['nd-cal-edit-run',  nd(BUILD_RUN+"NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'run'}}];render();SB.steps=stwIds([stwS('warm',10,'pace',60,70),stwR(4,[stwS('work',3,'pace',95,130),stwS('rest',2,'pace',40,77)])]);SB.was=sbPack()")],
+  /* a ramp, a cadence, sets, a step until the Lap button (Ivan, 25 Dec) */
+  ['nd-cal-edit-more', nd(BUILD_RUN+"thrSet('power','bike',235,addDays(today(),-60));NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}];render();SB.steps=stwIds([{k:'warm',dur:{t:'lap',v:0},tgt:stwZoneTgt('power',1)},stwR(3,[stwR(5,[stwS('work',1,'power',110),stwS('rest',1,'power',50)]),stwS('rest',5,'power',50)]),{k:'work',dur:{t:'time',v:600},tgt:{m:'power',lo:60,hi:100,ramp:'up'},cad:{lo:90,hi:95}},{k:'cool',dur:{t:'time',v:600},tgt:{m:'power',lo:40,hi:65,ramp:'down'}}]);SB.was=sbPack()")],
+  ['nd-cal-step-more', nd(BUILD_RUN+"thrSet('power','bike',235,addDays(today(),-60));NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}];render();SB.steps=stwIds([{k:'warm',dur:{t:'lap',v:0},tgt:stwZoneTgt('power',1)},stwR(3,[stwR(5,[stwS('work',1,'power',110),stwS('rest',1,'power',50)]),stwS('rest',5,'power',50)]),{k:'work',dur:{t:'time',v:600},tgt:{m:'power',lo:60,hi:100,ramp:'up'},cad:{lo:90,hi:95}},{k:'cool',dur:{t:'time',v:600},tgt:{m:'power',lo:40,hi:65,ramp:'down'}}]);SB.was=sbPack();NAV.push({screen:'calStep',params:{at:'2'}})")],
+  ['nd-cal-step-lap',  nd(BUILD_RUN+"thrSet('power','bike',235,addDays(today(),-60));NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}];render();SB.steps=stwIds([{k:'warm',dur:{t:'lap',v:0},tgt:stwZoneTgt('power',1)},stwR(3,[stwR(5,[stwS('work',1,'power',110),stwS('rest',1,'power',50)]),stwS('rest',5,'power',50)]),{k:'work',dur:{t:'time',v:600},tgt:{m:'power',lo:60,hi:100,ramp:'up'},cad:{lo:90,hi:95}},{k:'cool',dur:{t:'time',v:600},tgt:{m:'power',lo:40,hi:65,ramp:'down'}}]);SB.was=sbPack();NAV.push({screen:'calStep',params:{at:'0'}})")],
   ['nd-sport-reset',   nd("if(window.__thr0){ST.thr=window.__thr0;window.__thr0=null;ST.cal={}}if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
                           ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar

@@ -622,7 +622,9 @@ function segSettle(root){
          where the person scrolled it; only a strip drawn anew, or one whose
          choice just changed, brings the chosen one into view (perf, 13 Dec). */
       const kept=s.__segOn===on&&!from; s.__segOn=on;
-      if(!kept&&(l<s.scrollLeft||r>s.scrollLeft+w)){
+      /* in view is not enough while the edge fade lies over it: the chosen pill then looks cut */
+      const fd=24, x0=s.scrollLeft, dim=x0>1&&l<x0+fd||x0+w<s.scrollWidth-1&&r>x0+w-fd;
+      if(!kept&&(l<x0||r>x0+w||dim)){
         const x=Math.max(0,Math.min(s.scrollWidth-w,Math.round(l-(w-on.offsetWidth)/2)));
         if(from&&!calm&&s.scrollTo)s.scrollTo({left:x,behavior:'smooth'});else s.scrollLeft=x;
       }

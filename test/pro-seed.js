@@ -2,7 +2,7 @@
    (the contract of the Pro server, worker/billing.js; the prices are Ivan's, 89 a month; 649 a year waits for his final word).
    Shared by the lint walks and test/pro-screen.test.js. Dates stand around `now`. */
 /* shown: the server has a launch date (PRO_LAUNCH). Without one nothing of this is drawn: test/pro-hidden.test.js. */
-const OF=v=>({explain:v,weekly:v,swap:v,draft:v,label:v,supp:v,bodyfat:v});
+const OF=v=>({explain:v,weekly:v,swap:v,draft:v,label:v,supp:v,bodyfat:v,periods:v,year:v});
 const SHUT={shown:true,launched:true,canBuy:true,enforced:true,pro:false,until:null,source:null,status:null,renews:false,plan:null,
   features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,open:OF(false),programmes:5,mesocycles:1,workouts:5,exercises:5,gyms:2,recipes:5,statsMonths:3,integrations:2},prices:{month:8900,year:64900,currency:'NOK'},manage:null};
 SHUT.free=SHUT.features;
