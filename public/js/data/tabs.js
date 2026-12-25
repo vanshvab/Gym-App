@@ -55,7 +55,7 @@ saveHook('before',function(){
 });
 saveHook('after',function(ok){
   if(SAVEHOLD||!ok)return;
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6), owed=TABOWED; TABOWED=null;
+  const id=Date.now().toString(36)+(typeof crypto!=='undefined'&&crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0].toString(36):''), owed=TABOWED; TABOWED=null;
   try{localStorage.setItem(TAB_KEY,[id].concat(tabRead()).slice(0,TAB_MARKS).join(','));TABAT=id}catch(e){}
   if(owed){TABDUE++;setTimeout(function(){TABDUE--;tabSee(owed)},0)}      // never inside save(): its caller still holds the state it changed
   else if(!TABDUE)tabNote();                                              // until the join, what counts is what changed since before it
