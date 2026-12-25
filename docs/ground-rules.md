@@ -16,7 +16,7 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | Endurance reaches the level of TrainingPeaks, easier to use and better made: its functions, not its look or its names. Gym and endurance count in one load | 24 Dec |
 | We treat it as an app for the App Store and Google Play. The web app stays | 24 Dec |
 | New people need an account: no diary without one. Those who already use the app without one are not locked out; at 16–17 without a parent's permission the data stays on the phone | 24 Dec |
-| OVERHUMAN Pro is hidden with no date. The code stays, nothing of it shows, no limits apply (#521) | 24 Dec |
+| OVERHUMAN Pro is shown again. Nothing is limited or sold until payments are connected; until then there is no button to buy, and the screen says so. It was hidden on 24 Dec (#521) | 25 Dec |
 | The owner's account always has everything of Pro and AI, whatever the switches, dates and payments say. The server decides it by the secret `OWNER_USER_ID` alone | 24 Dec |
 | Routes and GPS guidance wait. "My map" for running and walking stays: fog and the share explored. The track stays on the phone; the name of a city and its percentage reach the server only when the person shows them to friends | 24 Dec |
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
