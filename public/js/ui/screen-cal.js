@@ -35,18 +35,22 @@ function calChip(st){return'<span class="cal-st'+(CAL_TONE[st]?' '+CAL_TONE[st]:
 /* The steps as bars: width is time, height the target; stronger is a higher zone. */
 const CAL_ZOP=[.26,.42,.6,.8,1];
 function calGraph(x,h){
-  const fl=stwFlat(x.steps).map(s=>({s:s,sec:stwSec(s,x.sport,x.date)})).filter(o=>o.sec>0), T=fl.reduce((a,o)=>a+o.sec,0), W=320;
+  /* a step until the Lap button has no length: it stands as long as the average one and fades out */
+  const all=stwFlat(x.steps).map(s=>({s:s,sec:stwSec(s,x.sport,x.date),lap:s.dur.t==='lap'})), kn=all.filter(o=>o.sec>0), avg=kn.length?kn.reduce((a,o)=>a+o.sec,0)/kn.length:1;
+  const fl=all.filter(o=>o.lap||o.sec>0).map(o=>o.lap?Object.assign(o,{sec:avg}):o), T=fl.reduce((a,o)=>a+o.sec,0), W=320;
   if(!T)return'';
   let at=0;
   return'<svg class="cal-g" viewBox="0 0 '+W+' '+h+'" preserveAspectRatio="none" height="'+h+'" aria-hidden="true">'+fl.map(function(o){
-    const f=o.s.tgt?stwF(o.s.tgt):.4, z=o.s.tgt?zoneOf(STW_ZKIND[o.s.tgt.m],f)||1:1, b=o.sec/T*W, H=Math.max(4,Math.min(1,f/1.2)*h), X=at; at+=b;
+    const f=o.s.tgt?stwF(o.s.tgt):.4, z=o.s.tgt?zoneOf(STW_ZKIND[o.s.tgt.m],f)||1:1, b=o.sec/T*W, tall=q=>Math.max(4,Math.min(1,q/1.2)*h), H=tall(f), X=at; at+=b;
+    if(o.s.tgt&&o.s.tgt.ramp){const e=stwEnds(o.s.tgt).map(p=>(h-tall(p/100)).toFixed(1)), l=(X+.6).toFixed(1), r=(X+.6+Math.max(1,b-1.2)).toFixed(1);return'<path d="M'+l+' '+e[0]+'L'+r+' '+e[1]+'V'+h+'H'+l+'z" fill="var(--sport,var(--acc))" opacity="'+CAL_ZOP[z-1]+'"/>'}
+    if(o.lap)return[1,.7,.4,.15].map((k,i)=>'<rect x="'+(X+.6+i*b/4).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+(b/4).toFixed(1)+'" height="'+H.toFixed(1)+'" fill="var(--sport,var(--acc))" opacity="'+(CAL_ZOP[z-1]*k).toFixed(2)+'"/>').join('');
     return'<rect x="'+(X+.6).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+Math.max(1,b-1.2).toFixed(1)+'" height="'+H.toFixed(1)+'" rx="1.5" fill="var(--sport,var(--acc))" opacity="'+CAL_ZOP[z-1]+'"/>';
   }).join('')+'</svg>';
 }
 /* "1:10 / 1:10 · load 73 / 73": done against planned, only what is known. */
 function calLine(x,f){
   const p=x?calPlan(x):{}, d=f?calFactSize(f):{}, out=[], n=v=>fmtNum(Math.round(v));
-  if(d.min>0)out.push(calHM(d.min)+(p.min>0?' / '+calHM(p.min):'')); else if(p.min>0)out.push(calHM(p.min));
+  if(d.min>0)out.push(calHM(d.min)+(p.min>0?' / '+calHM(p.min):'')); else if(p.min>0)out.push(calHM(p.min)); else if(p.from>0&&!f)out.push(t('build.fromV',{v:calHM(p.from)}));
   const dist=d.dist>0?d.dist:p.min>0?0:p.dist; if(dist>0)out.push(t('cal.km',{v:fmtNum(Math.round(dist*10)/10)}));
   if(d.load>0)out.push(p.load>0?t('cal.loadOf',{v:n(d.load),p:n(p.load)}):t('cal.load',{v:n(d.load)})); else if(p.load>0)out.push(t('cal.load',{v:n(p.load)}));
   return out.join(' · ');
@@ -115,13 +119,17 @@ function calAbs(s,sp,date){
   if(!s.tgt)return t('cal.free');
   const lo=Math.round(s.tgt.lo), hi=Math.round(s.tgt.hi), pct=t('cal.ofThr',{v:lo===hi?lo:lo+'–'+hi}), a=stwAbs(s.tgt,sp,date), r=a?(a.lo===a.hi?a.lo:a.lo+'–'+a.hi):'';
   const m=sp==='swim'?100:1000, pace=v=>{const c=Math.round(m/v);return Math.floor(c/60)+':'+String(c%60).padStart(2,'0')};
+  if(s.tgt.ramp){                                                     // from where to where: 150 → 250 W
+    const way=(p,q)=>s.tgt.ramp==='up'?p+' → '+q:q+' → '+p, pc=t('cal.ofThr',{v:way(lo,hi)}), n=a&&(a.unit==='m/s'?way(pace(a.lo),pace(a.hi)):way(a.lo,a.hi));
+    return a?t(a.unit==='m/s'?sp==='swim'?'cal.pace100':'cal.paceKm':a.unit==='W'?'cal.watts':'cal.bpm',{v:n})+' · '+pc:pc;
+  }
   if(a&&a.unit==='m/s')return t(sp==='swim'?'cal.pace100':'cal.paceKm',{v:a.lo===a.hi?pace(a.lo):pace(a.hi)+'–'+pace(a.lo)})+' · '+pct;
   return a&&s.tgt.m==='power'?t('cal.watts',{v:r})+' · '+pct:a&&s.tgt.m==='hr'?t('cal.bpm',{v:r})+' · '+pct:pct;
 }
 function calSteps(x){
-  const row=(s,ind)=>uiRow({raw:true,cls:ind?'cal-ind':'',pic:'<i class="cal-zc" style="opacity:'+CAL_ZOP[(s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))||1)-1]+'"></i>',
-    label:esc(t(CAL_STEP[s.k]||CAL_STEP.work)+' · '+(s.dur.t==='dist'?(s.dur.v%1000?t('build.m',{v:fmtNum(s.dur.v)}):t('cal.km',{v:fmtNum(s.dur.v/1000)})):s.dur.v%60?t('cal.sec',{n:s.dur.v}):t('cal.min',{n:s.dur.v/60}))),sub:esc(calAbs(s,x.sport,x.date))});
-  const walk=(l,ind)=>l.reduce((a,s)=>a.concat(s.k==='rep'?['<div class="cal-rep">'+icon('repeat',16)+'<span>'+esc(t('cal.times',{n:s.n}))+'</span></div>'].concat(walk(s.steps,1)):[row(s,ind)]),[]);
+  const row=(s,ind)=>uiRow({raw:true,cls:ind?'cal-ind'+(ind>1?' two':''):'',pic:'<i class="cal-zc" style="opacity:'+CAL_ZOP[(s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))||1)-1]+'"></i>',
+    label:esc(t(CAL_STEP[s.k]||CAL_STEP.work)+' · '+(s.dur.t==='lap'?t('build.lap'):s.dur.t==='dist'?(s.dur.v%1000?t('build.m',{v:fmtNum(s.dur.v)}):t('cal.km',{v:fmtNum(s.dur.v/1000)})):s.dur.v%60?t('cal.sec',{n:s.dur.v}):t('cal.min',{n:s.dur.v/60}))),sub:esc(calAbs(s,x.sport,x.date)+(s.cad&&SB_CAD[x.sport]?' · '+t(SB_CAD[x.sport],{v:s.cad.lo===s.cad.hi?s.cad.lo:s.cad.lo+'–'+s.cad.hi}):''))});
+  const walk=(l,ind)=>l.reduce((a,s)=>a.concat(s.k==='rep'?['<div class="cal-rep'+(ind?' in':'')+'">'+icon('repeat',16)+'<span>'+esc(t('cal.times',{n:s.n}))+'</span></div>'].concat(walk(s.steps,ind+1)):[row(s,ind)]),[]);
   return'<div class="k-group"><div class="k-sec">'+esc(t('cal.steps'))+'</div>'+uiList(walk(x.steps,0))+'</div>';
 }
 /* What the screen is about: an entry, or a gym day that only has a likely date. */

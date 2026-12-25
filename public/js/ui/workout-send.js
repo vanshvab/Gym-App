@@ -31,7 +31,7 @@ function wsSheet(id){
 function wsFile(x,p){
   const w={name:calName(x),sport:x.sport,steps:x.steps};
   const r=p.ext==='fit'?wofFit(w,x.date):wofZwo(w);
-  return r.err?r:{file:r.file,data:r.text||r.bytes,type:p.ext==='fit'?'application/octet-stream':'application/xml'};
+  return r.err?r:{file:r.file,data:r.text||r.bytes,type:p.ext==='fit'?'application/octet-stream':'application/xml',stairs:r.stairs};
 }
 /* A phone shares the file, a computer keeps it; a phone that cannot share this kind keeps it as well. */
 function wsShares(f){
@@ -44,7 +44,7 @@ function wsPlace(id,pid){
   const f=wsFile(x,p), many=wsFor(x.sport).length>1, thr=thrAt('power','bike',x.date), out=[];
   const back=many?uiBtn(t('wsend.back'),'wsSheet('+calArg(id)+')','ghost'):'';
   if(f.err){
-    const un=f.steps||[], hr=un.some(s=>s.why==='hr'), dist=un.some(s=>s.why==='dist'), why=f.err==='unfit'?(hr&&dist?'wsend.noBoth':hr?'wsend.noHr':'wsend.noDist'):f.err==='thr'?'wsend.noThr':'wsend.bad';
+    const un=f.steps||[], hr=un.some(s=>s.why==='hr'), dist=un.some(s=>s.why==='dist'), lap=un.some(s=>s.why==='lap'), why=f.err==='unfit'?(lap?hr||dist?'wsend.noSome':'wsend.noLap':hr&&dist?'wsend.noBoth':hr?'wsend.noHr':'wsend.noDist'):f.err==='thr'?'wsend.noThr':'wsend.bad';
     out.push('<p>'+esc(t(why))+'</p>');
     /* Which ones, as the list of steps names them; the same step inside a repeat once. */
     if(un.length)out.push('<p class="sm muted">'+esc(un.map(u=>stwFind(x.steps,u.id)).filter(Boolean).map(s=>t(SB_K[s.k]||SB_K.work)+' '+sbLen(s)).filter((l,i,a)=>a.indexOf(l)===i).join(' · '))+'</p>');
@@ -53,6 +53,7 @@ function wsPlace(id,pid){
   }else{
     out.push('<ol class="ws-how">'+p.how.map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>');
     out.push('<p class="sm muted">'+(p.ext==='zwo'?esc(thr?t('wsend.thr',{v:fmtNum(thr)}):t('wsend.thrNo'))+' ':'')+esc(t('wsend.copy'))+'</p>');
+    if(f.stairs)out.push('<p class="sm muted">'+esc(t('wsend.stairs'))+'</p>');
     out.push(uiBtn(t(wsShares(f)?'wsend.share':'wsend.save'),'wsGo('+calArg(id)+",'"+p.id+"')",'primary'));
   }
   if(back)out.push(back);

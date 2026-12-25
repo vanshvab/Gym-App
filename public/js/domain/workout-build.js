@@ -4,19 +4,23 @@
    A workout is a list of steps, the way a smart trainer or a watch runs one:
      workout  {id, name, sport, tpl, steps:[node], at, off}
      step     {id, k:'warm'|'work'|'rest'|'cool',
-               dur:{t:'time', v:seconds} | {t:'dist', v:metres},
-               tgt:{m, lo, hi} | null,     — percent of the threshold
-               cad:{lo, hi}?}              — cadence, optional
+               dur:{t:'time', v:seconds} | {t:'dist', v:metres} | {t:'lap', v:0},
+               tgt:{m, lo, hi, ramp?} | null,   — percent of the threshold
+               cad:{lo, hi}?}              — cadence, optional: rpm on a bike, steps or strokes a minute
      repeat   {id, k:'rep', n:1–99, steps:[node]}   (nests up to 3 deep)
    Target metrics by sport: bike — power, hr; run — pace, hr; swim — css, hr;
    other (ski, rowing, hike, walk …) — hr.
+   A ramp (Ivan, 25 Dec) is a target with ramp:'up' (from lo to hi, evenly in time) or 'down' (from hi to lo). lo and hi
+   stay the lower and the higher end, so a copy of the app that knows no ramps reads a plain range with the same middle.
+   A step until the Lap button has no length: its time is unknown, and v is 0 only for a copy that knows no such step.
    A zone picked in the builder is stored as its range of percent
    (stwZoneTgt), a value as lo = hi. Percent, not watts: when the threshold
    moves, the workout still means what it meant. Watts and paces are worked
    out for the day it is done (stwAbs), from the threshold in force then.
 
    Totals (stwTotals): time, distance, planned load and time in zones, with
-   B1's formulas (docs/redesign/load-model.md 2.1) at each step's mid-point:
+   B1's formulas (docs/redesign/load-model.md 2.1) at each step's mid-point,
+   a ramp second by second (stwPieces):
      run pace          t × f² × 100      swim   t × f³ × 100
      power             t × w² × 100, w — the weighted power of all the power steps in the order they are ridden, as for
                        a done ride (Ivan, 23 Dec: yes to P1 of docs/team/specs/bike.md); step by step it read up to 21 % low
@@ -53,10 +57,14 @@ function stwAbs(tgt,sport,date){
 }
 
 /* The edges a zone has only because a range needs two numbers: below zone 1 and above zone 5 there is no limit. */
-const stwOpenLo=g=>!!g&&g.lo===stwZoneTgt(g.m,1).lo;
-const stwOpenHi=g=>!!g&&g.hi===stwZoneTgt(g.m,5).hi;
+const stwOpenLo=g=>!!g&&!g.ramp&&g.lo===stwZoneTgt(g.m,1).lo;
+const stwOpenHi=g=>!!g&&!g.ramp&&g.hi===stwZoneTgt(g.m,5).hi;
+/* Where a target starts and where it ends, in percent: a ramp's two ends, else its middle twice. */
+const stwEnds=g=>g.ramp==='up'?[g.lo,g.hi]:g.ramp==='down'?[g.hi,g.lo]:[(g.lo+g.hi)/2,(g.lo+g.hi)/2];
+/* The same, the other way: {lo, hi, ramp} from a start and an end; `was` keeps its direction when they are equal. */
+const stwRamp=(m,a,b,was)=>({m:m,lo:Math.min(a,b),hi:Math.max(a,b),ramp:a===b?was||'up':a<b?'up':'down'});
 /* The zone a target is, when it is exactly one; 0 otherwise. */
-const stwZoneOf=g=>g?[1,2,3,4,5].find(z=>{const x=stwZoneTgt(g.m,z);return x.lo===g.lo&&x.hi===g.hi})||0:0;
+const stwZoneOf=g=>g&&!g.ramp?[1,2,3,4,5].find(z=>{const x=stwZoneTgt(g.m,z);return x.lo===g.lo&&x.hi===g.hi})||0:0;
 
 /* ---------- what is typed ----------
    A person types 4:20, 210 or 150; the step keeps a percent of the threshold, to three decimals, so that what was typed
@@ -113,16 +121,42 @@ function stwEach(nodes,mult,fn){
   });
 }
 const stwF=tgt=>(tgt.lo+tgt.hi)/200;
-/* seconds of one step, or null when it cannot be known */
+/* seconds of one step, or null when it cannot be known. A ramp is even in time, so its mean speed is its middle. */
 function stwSec(s,sport,date){
   if(s.dur.t==='time')return s.dur.v;
+  if(s.dur.t==='lap')return null;
   const th=s.tgt&&STW_THR[s.tgt.m]&&s.tgt.m!=='power'?thrAt(STW_THR[s.tgt.m][0],STW_THR[s.tgt.m][1],date):null;
   return th>0?s.dur.v/(th*stwF(s.tgt)):null;
 }
 function stwDist(s,sec,date){
   if(s.dur.t==='dist')return s.dur.v;
+  if(s.dur.t==='lap')return null;
   const th=s.tgt&&STW_THR[s.tgt.m]&&s.tgt.m!=='power'?thrAt(STW_THR[s.tgt.m][0],STW_THR[s.tgt.m][1],date):null;
   return th>0&&sec!=null?sec*th*stwF(s.tgt):null;
+}
+
+/* A step of `sec` seconds as level pieces [{f, sec}]: one for a level step, every second for a ramp (of whole seconds
+   each, never more than about 600 pieces). */
+const STW_PIECES=600;                                               // @source S352
+function stwPieces(s,sec){
+  if(!s.tgt.ramp||s.tgt.lo===s.tgt.hi)return[{f:stwF(s.tgt),sec:sec}];
+  const e=stwEnds(s.tgt), one=Math.max(1,Math.ceil(sec/STW_PIECES)), out=[];
+  for(let at=0;at<sec;at+=one){const d=Math.min(one,sec-at);out.push({f:(e[0]+(e[1]-e[0])*(at+d/2)/sec)/100,sec:d})}
+  return out;
+}
+/* A ramp for a device that knows only level steps: about a minute each, 20 at most, every stair a range from where the
+   ramp is when it begins to where it is when it ends. Any other step comes back as it is. */
+const STW_STAIR=60, STW_STAIRS=20;                                  // @source S293
+function stwStairs(s,sport,date){
+  if(!s.tgt||!s.tgt.ramp||s.tgt.lo===s.tgt.hi||s.dur.t==='lap')return[s];
+  const e=stwEnds(s.tgt), sec=stwSec(s,sport,date), n=clamp(Math.round((sec||s.dur.v)/STW_STAIR),2,STW_STAIRS), out=[];
+  /* a distance is covered faster at the fast end, so its stairs are even in time and not in metres */
+  const f0=e[0], k=e[1]-e[0], part=x=>s.dur.t==='dist'&&sec?(f0*x+k*x*x/2)/(f0+k/2):x;
+  for(let i=0;i<n;i++){
+    const v=Math.round(s.dur.v*part((i+1)/n))-Math.round(s.dur.v*part(i/n)), a=e[0]+k*i/n, b=e[0]+k*(i+1)/n;
+    if(v>0)out.push(Object.assign({},s,{dur:{t:s.dur.t,v:v},tgt:{m:s.tgt.m,lo:Math.min(a,b),hi:Math.max(a,b)}}));
+  }
+  return out;
 }
 
 /* The weighted power of [{f: share of the threshold, sec}], one after another: 30-second averages to the fourth power
@@ -136,31 +170,37 @@ function stwWeighted(parts){
   return n?Math.pow(s4/n,0.25):run/f.length;
 }
 
-/* {sec, m, load, zones:[5], steps, open, openSec, unknown} */
+/* The power steps in the order they are ridden, for stwWeighted. */
+const stwRide=steps=>[].concat(...stwFlat(steps).filter(s=>s.tgt&&s.tgt.m==='power'&&s.dur.t==='time').map(s=>stwPieces(s,s.dur.v)));
+
+/* {sec, m, load, zones:[5], steps, open, openSec, unknown, laps}. With unknown steps sec and m are what is known of the
+   whole, so "from 42 min"; laps: how many of them last until the Lap button. */
 function stwTotals(w,date){
   date=date||today();
   const sport=w&&w.sport, P=hrOn(date,sport==='bike'||sport==='run'||sport==='swim'?sport:'all');
-  const r={sec:0,m:0,load:0,zones:[0,0,0,0,0],steps:0,open:0,openSec:0,unknown:0};
+  const r={sec:0,m:0,load:0,zones:[0,0,0,0,0],steps:0,open:0,openSec:0,unknown:0,laps:0};
   let loadOk=true;
   stwEach(w&&w.steps,1,function(s,mult){
-    r.steps+=mult;
+    r.steps+=mult; if(s.dur.t==='lap')r.laps+=mult;
     const sec=stwSec(s,sport,date), d=stwDist(s,sec,date);
     if(d!=null)r.m+=mult*d;
     if(sec==null){r.unknown+=mult;if(s.tgt)loadOk=false;return}
     r.sec+=mult*sec;
     if(!s.tgt){r.open+=mult;r.openSec+=mult*sec;return}
-    const f=stwF(s.tgt), t=sec/3600;
-    let L=null;
-    if(s.tgt.m==='power')L=0;                                        // below, all of them together
-    else if(s.tgt.m==='pace')L=t*f*f*100;
-    else if(s.tgt.m==='css')L=t*f*f*f*100;
-    else if(s.tgt.m==='hr'&&loadHrOk(P))L=loadHr(sec/60,P.thr*f,P);
-    if(L==null)loadOk=false; else r.load+=mult*L;
-    const z=zoneOf(STW_ZKIND[s.tgt.m],f);
-    if(z)r.zones[z-1]+=mult*sec;
+    stwPieces(s,sec).forEach(function(p){
+      const f=p.f, t=p.sec/3600;
+      let L=null;
+      if(s.tgt.m==='power')L=0;                                      // below, all of them together
+      else if(s.tgt.m==='pace')L=t*f*f*100;
+      else if(s.tgt.m==='css')L=t*f*f*f*100;
+      else if(s.tgt.m==='hr'&&loadHrOk(P))L=loadHr(p.sec/60,P.thr*f,P);
+      if(L==null)loadOk=false; else r.load+=mult*L;
+      const z=zoneOf(STW_ZKIND[s.tgt.m],f);
+      if(z)r.zones[z-1]+=mult*p.sec;
+    });
   });
   if(loadOk){
-    const ride=stwFlat(w&&w.steps).filter(s=>s.tgt&&s.tgt.m==='power'&&s.dur.t==='time').map(s=>({f:stwF(s.tgt),sec:s.dur.v}));
+    const ride=stwRide(w&&w.steps);
     if(ride.length){const p=stwWeighted(ride);r.load+=ride.reduce((a,x)=>a+x.sec,0)/3600*p*p*100}
   }
   else r.load=null;
@@ -168,6 +208,8 @@ function stwTotals(w,date){
 }
 
 /* ---------- checking ---------- */
+/* Rpm, steps or strokes a minute. Sprinting runners pass 200 steps, so the top is above it. */
+const STW_CAD={lo:20,hi:250};                                       // @source S353
 /* Codes of what is wrong, in the order found: 'sport' · 'empty' · 'depth' ·
    'repeat' · 'kind' · 'dur' · 'target' · 'cad' · 'long'. [] is a workout. */
 function stwCheck(w){
@@ -184,12 +226,13 @@ function stwCheck(w){
         walk(x.steps,depth+1);return;
       }
       if(STW_KINDS.indexOf(x.k)<0)bad('kind');
-      if(!x.dur||(x.dur.t!=='time'&&x.dur.t!=='dist')||!fin(x.dur.v)||x.dur.v<=0)bad('dur');
+      if(!x.dur||(x.dur.t!=='lap'&&((x.dur.t!=='time'&&x.dur.t!=='dist')||!fin(x.dur.v)||x.dur.v<=0)))bad('dur');
       if(x.tgt!=null){
         const g=x.tgt;
         if(ms.indexOf(g.m)<0||!fin(g.lo)||!fin(g.hi)||g.lo<1||g.hi>300||g.lo>g.hi)bad('target');
+        if(g.ramp!=null&&((g.ramp!=='up'&&g.ramp!=='down')||(x.dur&&x.dur.t==='lap')))bad('target');   // a ramp needs a length
       }
-      if(x.cad!=null&&!(fin(x.cad.lo)&&fin(x.cad.hi)&&x.cad.lo>=20&&x.cad.hi<=200&&x.cad.lo<=x.cad.hi))bad('cad');
+      if(x.cad!=null&&!(fin(x.cad.lo)&&fin(x.cad.hi)&&x.cad.lo>=STW_CAD.lo&&x.cad.hi<=STW_CAD.hi&&x.cad.lo<=x.cad.hi))bad('cad');
     });
   })(w.steps,0);
   if(out.length)return out;
@@ -218,7 +261,7 @@ const STW_TPL={
     return[stwS('warm',12,m,55,70),stwR(5,[stwS('work',3,m,sp==='bike'?106:105,sp==='bike'?120:110),stwS('rest',3,m,45,60)]),stwS('cool',8,m,50,60)]}}
 };
 function stwIds(nodes){return(nodes||[]).map(x=>Object.assign({},x,{id:uid()},x.k==='rep'?{steps:stwIds(x.steps)}:{},
-  x.dur?{dur:Object.assign({},x.dur)}:{},x.tgt?{tgt:Object.assign({},x.tgt)}:{}))}
+  x.dur?{dur:Object.assign({},x.dur)}:{},x.tgt?{tgt:Object.assign({},x.tgt)}:{},x.cad?{cad:Object.assign({},x.cad)}:{}))}
 function stwFromTpl(key,sport){
   const t=STW_TPL[key]; if(!t||t.sports.indexOf(sport)<0)return null;
   return{id:uid(),name:'',sport:sport,tpl:key,steps:stwIds(t.build(sport))};
@@ -246,11 +289,17 @@ function stwMove(nodes,rep,from,to){
   return rep?stwChange(nodes,rep,x=>[Object.assign({},x,{steps:mv(x.steps)})]):mv(nodes);
 }
 /* The same workout aimed by another measure: every target becomes the same zone of it, no target stays none.
-   tgt(m, zone, step) gives the target of a zone; stwZoneTgt when it is left out. */
+   A ramp goes from the zone it starts in to the zone it ends in. tgt(m, zone) gives the target of a zone; stwZoneTgt when
+   it is left out. */
+function stwAs(g,m,tgt){
+  const z=p=>zoneOf(STW_ZKIND[g.m],p/100)||1;
+  if(!g.ramp)return tgt(m,z((g.lo+g.hi)/2));
+  return Object.assign({m:m,lo:tgt(m,z(g.lo)).lo,hi:tgt(m,z(g.hi)).hi},{ramp:g.ramp});
+}
 function stwAim(nodes,m,tgt){
   tgt=tgt||stwZoneTgt;
   return(nodes||[]).map(x=>x.k==='rep'?Object.assign({},x,{steps:stwAim(x.steps,m,tgt)}):!x.tgt||x.tgt.m===m?x:
-    Object.assign({},x,{tgt:tgt(m,zoneOf(STW_ZKIND[x.tgt.m],stwF(x.tgt))||1,x)}));
+    Object.assign({},x,{tgt:stwAs(x.tgt,m,(k,z)=>tgt(k,z,x))}));
 }
 
 /* ---------- saved workouts (ST.stw, stamped) ---------- */

@@ -8,12 +8,10 @@
                 .MRC is in percent; .ERG in watts, for the FTP written in it, or else for the person's own.
      .FIT       watts, beats or speed for a threshold the file does not name: the person's own of today is used.
 
-   A ramp up at the start is a warm-up and one down at the end a cool-down, as the builder keeps them: one step with a
-   range. A ramp anywhere else becomes even steps of about a minute, so its load stays what it was.
+   A ramp stays a ramp, up or down (Ivan, 25 Dec); one up at the start is a warm-up and one down at the end a cool-down.
    Pure: text or bytes in, a plain object out. */
 
-const WRD_PIECE=60;       /* @source S293 — seconds of one even step a ramp is cut into */
-const WRD_PIECES=20;      /* @source S293 — and no more of them than this */
+const WRD_FEET=120;       /* @source S356 — a run's cadence under this counts one foot, as the format says; above it an app wrote both */
 const WRD_SAME=1;         /* percent (S293): two points closer than this are a level step */
 const wrdR=p=>Math.max(1,Math.round(p*10)/10);                  // the builder's smallest target is 1 %
 const wrdLeaf=(k,sec,lo,hi,cad)=>({k:k,dur:{t:'time',v:Math.round(sec)},tgt:lo==null?null:{m:'power',lo:wrdR(Math.min(lo,hi)),hi:wrdR(Math.max(lo,hi))},cad:cad||null});
@@ -22,11 +20,8 @@ const wrdLevel=(sec,p,cad)=>wrdLeaf(wrdKind(p),sec,p,p,cad);
 /* From a to b in `sec`. at: 'first' | 'last' | '' — where in the workout it stands. */
 function wrdRamp(sec,a,b,at,cad){
   if(Math.abs(a-b)<WRD_SAME)return[wrdLevel(sec,(a+b)/2,cad)];
-  if(at==='first'&&b>a)return[wrdLeaf('warm',sec,a,b,cad)];
-  if(at==='last'&&b<a)return[wrdLeaf('cool',sec,a,b,cad)];
-  const n=clamp(Math.round(sec/WRD_PIECE),2,WRD_PIECES), out=[];
-  for(let i=0;i<n;i++){const s=Math.round(sec*(i+1)/n)-Math.round(sec*i/n);if(s>0)out.push(wrdLevel(s,a+(b-a)*(i+.5)/n,cad))}
-  return out;
+  const x=wrdLeaf(at==='first'&&b>a?'warm':at==='last'&&b<a?'cool':wrdKind((a+b)/2),sec,a,b,cad);
+  x.tgt.ramp=b>a?'up':'down'; return[x];
 }
 /* The same steps again and again become one repeat. Files of points have no other way to say "4 times". */
 function wrdFold(list){
@@ -145,14 +140,15 @@ function wrdFit(u8,thrOf){
   };
   list.sort((a,b)=>(a[254]||0)-(b[254]||0)).forEach(function(m,i){
     if(err)return;
-    const at=m[254]==null?i:m[254], cadOf=(one,lo,hi)=>lo>0&&hi>=lo?{lo:lo,hi:hi}:one>0?{lo:one,hi:one}:null;
+    const at=m[254]==null?i:m[254], turn=gwCad(sport)>1&&Math.max(m[20]||0,m[22]||0,m[3]===GW_T_CAD?Math.max(m[4]||0,m[6]||0):0)<WRD_FEET?2:1, cadOf=(one,lo,hi)=>lo>0&&hi>=lo?{lo:lo*turn,hi:hi*turn}:one>0?{lo:one*turn,hi:one*turn}:null;
     if(m[1]===GW_REPEAT){
       const from=nodes.findIndex(x=>x.at>=m[2]); if(from<0||!(m[4]>=1)){stop('unread');return}
       const inside=nodes.splice(from);
       nodes.push({at:inside[0].at,x:{k:'rep',n:m[4],steps:inside.map(y=>y.x)}});return;
     }
-    if((m[1]!==GW_TIME&&m[1]!==GW_DIST)||!(m[2]>0)){stop('open');return}     // "until the button is pressed": no length to plan
-    const x={k:WRD_KIND[m[7]]||'work',dur:m[1]===GW_TIME?{t:'time',v:Math.round(m[2]/1000)}:{t:'dist',v:m[2]/100},tgt:null,cad:null};
+    const lap=m[1]===GW_OPEN;                                       // until the Lap button
+    if(!lap&&((m[1]!==GW_TIME&&m[1]!==GW_DIST)||!(m[2]>0))){stop('open');return}     // "until the pulse is below 120": no such step here
+    const x={k:WRD_KIND[m[7]]||'work',dur:lap?{t:'lap',v:0}:m[1]===GW_TIME?{t:'time',v:Math.round(m[2]/1000)}:{t:'dist',v:m[2]/100},tgt:null,cad:null};
     const kind=m[3]===GW_T_HR?'hr':m[3]===GW_T_SPEED?'speed':m[3]===GW_T_POWER||(m[3]>=7&&m[3]<=10)?'power':null;   // 7–10: power averaged over 3, 10, 30 s, a lap
     if(m[3]===GW_T_CAD)x.cad=cadOf(m[4],m[5],m[6]);
     else if(kind){
@@ -168,5 +164,7 @@ function wrdFit(u8,thrOf){
   if(err)return need?{err:err,need:need}:{err:err};
   return wrdDone(head[8],sport,nodes.map(y=>y.x));
 }
-/* The same steps, whatever ids they got: a file picked twice is one workout. */
-const wrdKey=w=>w.sport+JSON.stringify((function bare(l){return l.map(x=>x.k==='rep'?[x.n,bare(x.steps)]:[x.k,x.dur.t,x.dur.v,x.tgt?[x.tgt.m,x.tgt.lo,x.tgt.hi]:0,x.cad?[x.cad.lo,x.cad.hi]:0])})(w.steps));
+/* The same steps, whatever ids they got: a file picked twice is one workout. A warm-up with a range has always been written
+   into a .ZWO as one that rises, and a cool-down as one that falls, so read back they are still the same workout. */
+const wrdRise=x=>x.tgt.ramp&&!(x.k==='warm'&&x.tgt.ramp==='up')&&!(x.k==='cool'&&x.tgt.ramp==='down')?[x.tgt.ramp]:[];
+const wrdKey=w=>w.sport+JSON.stringify((function bare(l){return l.map(x=>x.k==='rep'?[x.n,bare(x.steps)]:[x.k,x.dur.t,x.dur.v,x.tgt?[x.tgt.m,x.tgt.lo,x.tgt.hi].concat(wrdRise(x)):0,x.cad?[x.cad.lo,x.cad.hi]:0])})(w.steps));

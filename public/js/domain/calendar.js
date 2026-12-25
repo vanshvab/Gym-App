@@ -116,12 +116,12 @@ const calRate=sport=>stMemo('calRate',[sport,today()],function(){
     .filter(s=>s.min>0&&s.load>0).map(s=>s.load/s.min*60).sort((a,b)=>a-b), n=v.length;
   return n?n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2:null;
 });
-/* {min, load, dist}: null where it cannot be known, never a guess. */
+/* {min, load, dist, from?}: null where it cannot be known, never a guess. */
 function calPlan(x){
   return stMemoOf('calPlan',x,function(){
     if(x.src==='stw'){
       const q=stwTotals({sport:x.sport,steps:x.steps},x.date), min=q.unknown?null:q.sec/60;
-      return{min:min,load:q.open||q.unknown?null:q.load,dist:q.m>0?q.m/1000:null};
+      return{min:min,load:q.open||q.unknown?null:q.load,dist:q.m>0&&!q.laps?q.m/1000:null,from:q.laps&&q.sec>0?q.sec/60:null};   // from: what is known of a workout with a step until Lap
     }
     if(x.src==='meso')return{min:null,load:loadOfPlanDay((ST.mesos||[]).find(m=>m&&m.id===x.meso.id),x.meso.w,x.meso.d),dist:null};
     const m=({bike:'power',run:'pace',swim:'css'})[x.sport], g=x.zone&&m?stwZoneTgt(m,x.zone):null;
@@ -135,6 +135,8 @@ function calHard(x){
   if(x.src==='free'){if(x.kind==='long')return'long';return x.kind==='easy'||x.kind==='rec'?'easy':'hard'}
   if(x.src==='meso')return'hard';
   const p=calPlan(x);
+  /* a step until Lap leaves no time and no load to read it by, so by what the steps ask for */
+  if(p.min==null&&x.src==='stw'&&stwFlat(x.steps).some(s=>s.dur.t==='lap'))return stwFlat(x.steps).some(s=>s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))>=4)?'hard':p.from>=FUEL.END_HARD?'long':'easy';
   if(p.min!=null&&p.load!=null&&p.load/p.min*60>=FUEL.HARD_PER_H)return'hard';
   return p.min>=FUEL.END_HARD?'long':'easy';
 }
