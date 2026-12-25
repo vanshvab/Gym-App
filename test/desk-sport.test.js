@@ -142,6 +142,8 @@ jobs.push(async()=>{
       await pg.evaluate(([k,d])=>dksMenu(document.body,k,d,50,50),[k,d]);await pg.click('.dsp-menu button:has-text("'+await pg.evaluate(()=>t('dsport.openFull'))+'")',{timeout:20000});await pg.waitForTimeout(150);const got=await see();await pg.waitForTimeout(300);
       ok(want!=='[null,null,null]'&&got===want,[k,'got',got,'want',want])}
     ok(P.clean(),P.errors.join(' | '))});
+  await t('the sport changed on the phone: the page opens a workout of that sport, not the one of before',async()=>{await go(P,'gym');
+    const r=await pg.evaluate(()=>{const g=dksFind(dksS().sel.k,dksS().sel.d);viewSet('sport.scope','bike');renderBg();const b=dksFind(dksS().sel.k,dksS().sel.d);return[g&&dksSp(g),b&&dksSp(b)]});ok(r[0]==='gym'&&r[1]==='bike',r)});
   await t('a planned padel is padel on the board, not "other"',async()=>{await go(P,'all');
     const r=await pg.evaluate(()=>{smoAdd('padel');calBlockNav().ws=weekStart(today());const x=calPut({date:addDays(today(),1),sport:'other',sub:'padel',kind:'easy',dur:60});render();
       const e=[...document.querySelectorAll('.dsp .it')].find(n=>n.dataset.id===calKey(calItems(x.date,x.date,'all').find(i=>i.plan&&i.plan.id===x.id)));
