@@ -53,6 +53,21 @@ workout: its muscles, its steps, its own line of power or pulse; a guess carries
 pages of Sport stand under its name in the sidebar. Other and the sports a person added keep the common layout, and so does
 everything under 1280 px. `DKS_ON=false` puts the page of before back.
 
+### The program editor, from 1024 px (Ivan, 25 Dec, of prog-pc-1: «На екрані комп'ютера наче виглядає ок», «Публікуй»)
+
+The route `mesoEdit` is drawn by `ui/desk-prog.js`; under 1024 px it is the phone's page, unchanged.
+
+1. The top: back, «Saved», Undo; the name, «Week 4 of 5, 1 rep to spare», the priority; the weeks.
+2. The days as cards with their muscles. A card is dragged into another order; an exercise is dragged onto a card.
+3. The chosen day as a table: sets, reps, rest, note are changed in place. Beside it what the week still lacks per muscle
+   and the pace; the picker of an exercise opens in the same place.
+
+Every change is saved at once and is one step of Undo (`domain/plan-undo.js`): the plan, the days the logged workouts
+belong to and the person's note come back together. A step is taken back only while the plan is as that step left it, so a
+change from another tab or device is never undone by accident. What is dragged is also in the «⋯» menu and on the keys
+(`?` lists them). The sets per muscle, «still needed» and the pace are the app's own rules (`volZone`, `mevFor`,
+`vcAdvice`, `mesoForecast`). A week behind is read only.
+
 ## 3. Sheets
 
 - A question, a choice, a short form: a dialog in the middle (as today from 768 px).
