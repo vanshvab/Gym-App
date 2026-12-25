@@ -114,6 +114,7 @@ export const ERASE = [
   ['mcp_tokens',       'DELETE FROM mcp_tokens WHERE user_id = ?1'],
   ['mcp_grants',       'DELETE FROM mcp_grants WHERE user_id = ?1'],
   ['mcp_requests',     'DELETE FROM mcp_requests WHERE user_id = ?1'],
+  ['api_keys',         'DELETE FROM api_keys WHERE user_id = ?1'],
   ['sessions',         'DELETE FROM sessions WHERE user_id = ?1'],
   ['users',            'DELETE FROM users WHERE id = ?1'],
 ];

@@ -200,6 +200,9 @@ function viewFor(cur,ob){
     if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    if(cur.screen==='ownapi')return viewOwnApi();                // the person's own keys (ui/screen-own-api.js)
+    if(cur.screen==='ownapiNew')return viewOwnApiNew();
+    if(cur.screen==='ownapiKey')return viewOwnApiKey();
     if(cur.screen==='myBody')return viewMyBody();
     if(cur.screen==='bodyAreas')return viewBodyAreas();
     if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
@@ -366,6 +369,7 @@ function render(){
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
   try{yearAfterRender(now)}catch(e){}   // a period of the year plan keeps what is typed (ui/screen-year.js)
+  try{ownApiAfterRender(now)}catch(e){} // the name of a new key, the key itself once its screen is left (ui/screen-own-api.js)
   try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
   try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen

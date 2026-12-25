@@ -1744,6 +1744,13 @@
   "block": "calAdd",
   "view": "як є"
  },
+ "nd-dataio|button|My API": {
+  "tab": "me",
+  "mode": null,
+  "screen": "dataio",
+  "block": "dataio",
+  "view": "як є"
+ },
  "nd-sport-bike|button|Build a workout": {
   "tab": "train",
   "mode": "bike",
@@ -1819,6 +1826,118 @@
   "mode": "swim",
   "screen": "viewTrain",
   "block": "viewTrain",
+  "view": "як є"
+ },
+ "ownapi first|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi first|button|Create a key": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi full|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi full|button|Delete the key Budget script": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi full|button|Delete the key Home server": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi full|button|Delete the key Моя таблиця": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi keys|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi keys|button|Create a key": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi keys|button|Delete the key Budget script": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi keys|button|Delete the key Моя таблиця": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi key|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiKey",
+  "block": "ownapiKey",
+  "view": "як є"
+ },
+ "ownapi key|button|Copy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiKey",
+  "block": "ownapiKey",
+  "view": "як є"
+ },
+ "ownapi key|button|Done": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiKey",
+  "block": "ownapiKey",
+  "view": "як є"
+ },
+ "ownapi new|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiNew",
+  "block": "ownapiNew",
+  "view": "як є"
+ },
+ "ownapi new|switch|Sleep and heart rate too": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiNew",
+  "block": "ownapiNew",
+  "view": "як є"
+ },
+ "ownapi new|textbox|My spreadsheet": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiNew",
+  "block": "ownapiNew",
   "view": "як є"
  },
  "recap yph|button|Back, # Nov": {

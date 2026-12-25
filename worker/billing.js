@@ -113,6 +113,8 @@ const API_VERSION = '2026-12-16.endive';
    mesocycles  how many programs may be in a mesocycle at once (1), null = no limit (Ivan, 25 Dec: «1 мезоцикл давати…
                пивязати до однієї програми»). One that runs always finishes; a program without a mesocycle takes no
                place (domain/own-room.js)
+   api         a person's own key to their own records (worker/own-api.js; Ivan, 25 Dec: «унікальний апі ключ теж
+               відкривається з про»). Asked when a key is made and again on every request; the export stays free
    workouts    interval workouts of one's own that are kept (5); the calendar takes any number
    exercises   exercises of one's own (5); imported ones are not counted
    gyms        places with their own equipment (2)
@@ -122,18 +124,19 @@ const API_VERSION = '2026-12-16.endive';
 /* Every item of Pro that exists in the app, in the order the owner's list shows them (Ivan, 22 Dec: «Я буду бачити весь
    список, що входить в Pro, і якщо щось що не входить, я виключу звідти»). ai: the kinds of AI call it is; free: what
    the free plan holds of it. The owner's switch (admin/pro/switch, table pro_switch) says whether an item needs Pro;
-   no row: it does. What is planned and not built (the personal API, coaching) is not an item. */
+   no row: it does. What is planned and not built (coaching) is not an item. */
 const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
   { k: 'label', ai: ['label', 'supplabel'] }, { k: 'supp', ai: ['supp'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
   { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
   { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year' }, { k: 'integrations', free: 2 },
+  { k: 'api' },
 ];
 /* off: the items the owner has made free for everybody. open: each item a plan either has or has not, by its name (the AI
    ones, and comparing two periods); ai: all the AI ones. */
 export function proFeatures(pro, off = []) {
   const has = i => !!pro || off.includes(i.k), ai = PRO_ITEMS.filter(i => i.ai);
-  return Object.assign({ ai: ai.every(has), api: !!pro, coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
+  return Object.assign({ ai: ai.every(has), api: has({ k: 'api' }), coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
     open: Object.fromEntries(PRO_ITEMS.filter(i => !i.free).map(i => [i.k, has(i)])) },
     Object.fromEntries(PRO_ITEMS.filter(i => i.free).map(i => [i.k, has(i) ? null : i.free])));
 }
@@ -335,6 +338,13 @@ export async function planRefuses(env, me, kind) {
   if (!me || !me.id) return false;
   const f = (await entitlement(env, me.id)).features, item = PRO_ITEMS.find(i => (i.ai || []).includes(kind));
   return !(item ? f.open[item.k] : f.ai);                   // a kind nobody has listed yet needs Pro
+}
+
+/* Whether an item the plan either has or has not (proFeatures open) is closed for this account now. For a door on the
+   server that is no AI call: the person's own API key. The owner and everybody while no limits hold have it. */
+export async function proRefuses(env, userId, k) {
+  if (roleOf(env, { id: userId }) === 'owner' || !enforced(env)) return false;
+  return !(await entitlement(env, userId)).features.open[k];
 }
 
 /* One more service, with `held` connected already: true when the free plan has no room for it. */

@@ -44,6 +44,8 @@ const SCREENS=[
   "NAV=[{screen:'loc',params:{}}]", "NAV=[{screen:'cafmore',params:{}}]",
   /* the year plan (ui/screen-year.js): in force, the suggestion, one period, the order, a period due */
   ...require('./year-plan-seed.js').SCREENS.map(s=>({set:s.go,go:'0'})),
+  /* My API (ui/screen-own-api.js): the keys, no more room, none yet, a new one, the key shown once */
+  ...require('./own-api-seed.js').SCREENS.map(s=>({set:s.go,go:'0'})),
   /* Food › Analytics: each tile opened (ui/screen-food-an.js) */
   "TAB='food';NAV=[{screen:'foodAn',params:{k:'exp'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'bal'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]",
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",

@@ -28,7 +28,8 @@ import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
-import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep } from './mcp.js';
+import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep, mcpOrigin } from './mcp.js';
+import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
 import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -272,6 +273,7 @@ const RATE = {
   hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
+  ownkey:   { max: 60, win: 15 * 60 * 1000 },             // wrong keys to a person's own API (worker/own-api.js)
   links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
   billing:  { max: 60, win: 15 * 60 * 1000 },             // Pro: checkout, portal, cancel, withdraw (worker/billing.js)
@@ -1425,6 +1427,10 @@ const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStat
 /* Every /api route, in one table (worker/router.js applies auth, the rate
    limit and the body read in that order, the same for all). The sign-in
    routes are public by nature; everything else that is public says why. */
+/* The person's own API key (worker/own-api.js): the copy it reads, the consent and the age it asks about. */
+const OWN_API_DEP = { ready: authTables, network: (env, req) => rateAllowed(env, req, 'ownkey'), origin: mcpOrigin,
+  readState: async (env, id) => { await stateTables(env); return readState(env, id); }, consent: (env, id) => consentGranted(env, id, 'sync'),
+  under: async (env, id, p) => (await accountAge(env, id, p ? async () => ({ born: +p.born || null, bday: p.bday || null }) : stateProfile)).cls === 'under' };
 /* The other services an account holds connected, one list for the plan's limit: apps that read it (worker/mcp.js) and
    the bike computers and watches (worker/links.js). Garmin never counts (worker/billing.js). */
 const servicesHeld = async (env, id) => [...await mcpServices(env, id), ...await linksHeld(env, id)];
@@ -1588,6 +1594,12 @@ const ROUTES = checkRoutes([
     return mcpDecide(env, me, body, () => servicesFull(env)(me.id)); } },
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me, await servicesHeld(env, me.id)) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
+  /* --- A person's own key to their own records (worker/own-api.js, docs/own-api.md). GET api/v1/… is public by
+     nature: a program has the key, not a session, and the handler asks for the key first. --- */
+  { method: 'GET', path: 'own-api', auth: 'user', handler: async ({ env, me }) => ownApiList(env, me, OWN_API_DEP) },
+  { method: 'POST', path: 'own-api', auth: 'user', handler: async ({ env, body, me }) => ownApiMake(env, me, body, OWN_API_DEP) },
+  { method: 'POST', path: 'own-api/drop', auth: 'user', handler: async ({ env, body, me }) => ownApiDrop(env, me, body) },
+  { method: 'GET', path: /^v1(?:\/(.*))?$/, auth: 'public', handler: async ({ req, env, url, m }) => ownApiRead({ req, env, url, what: m[1] || '', dep: OWN_API_DEP }) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
   /* Reporting and blocking (worker/safety.js). */
   { method: ['GET', 'POST', 'DELETE'], path: 'blocks', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },

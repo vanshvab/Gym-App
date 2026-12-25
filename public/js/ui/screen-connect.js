@@ -52,7 +52,7 @@ function viewDataIo(){
       row('meso','nd.ioProg','nd.ioProgSub',"go('progImport')"),
       has?row('trendUp','nd.ioCov','nd.ioCovSub','coverageSheet()'):null].filter(Boolean),t('nd.ioImport')),
     uiList([row('upload','nd.ioExport','','exportData()'),row('download','nd.ioRestore','','importSheet()')],t('nd.ioCopy')),
-    uiList([row('archive','nd.ioTables','nd.ioTablesSub','exportTablesSheet()')],t('nd.ioYours')),
+    uiList([row('archive','nd.ioTables','nd.ioTablesSub','exportTablesSheet()'),ownApiRow()],t('nd.ioYours')),
     '<p class="tiny muted">'+esc(t(signedIn()?'nd.ioNoteAcc':'nd.ioNote'))+'</p>',
     '<button class="pioff" onclick="wipe()">'+esc(t('nd.ioWipe'))+'</button>')});
 }

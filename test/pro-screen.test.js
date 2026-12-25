@@ -239,18 +239,18 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     await t(lang+': only what the owner has under Pro stands on the screen: switched off, a row and its words are gone, and nothing unbuilt is named',async()=>{
       const ids=()=>ev(()=>[...document.querySelectorAll('.pro-item')].map(e=>e.dataset.item));
       const w=over=>{const f=Object.assign({},A.free.features,over);return Object.assign({},A.free,{features:f,free:f})}, open1=o=>Object.assign({},A.free.features.open,o);
-      await open(A.free,'free');eq(await ids(),['explain','weekly','label','swap','stats','year','periods','supp','bodyfat','programs','meso','exercises','workouts','gyms','yearplan','recipes','integrations','history','compare','ai','support']);
+      await open(A.free,'free');eq(await ids(),['explain','weekly','label','swap','stats','year','periods','api','supp','bodyfat','programs','meso','exercises','workouts','gyms','yearplan','recipes','integrations','history','compare','apikey','ai','support']);
       eq(await ev(()=>[...document.querySelectorAll('.pro-gh')].map(e=>e.textContent)),lang==='uk'?['Тренування','Їжа','Дані та AI']:['Training','Food','Data and AI']);
       /* every number is the server\'s: change the map and the rows say the new one */
       const m=w({mesocycles:3,workouts:7,exercises:8,gyms:4,recipes:9});await open(m,'free');for(const [k,n] of [['meso',3],['workouts',7],['exercises',8],['gyms',4],['recipes',9]])ok(new RegExp('\\b'+n+'\\b').test(await text('.pro-item[data-item='+k+'] .pro-f')),k+': '+await text('.pro-item[data-item='+k+']'));
       await open(A.free,'free');
-      const s=await ev(()=>document.querySelector('#view').innerText);ok(!/\bAPI\b|coach|тренер/i.test(s),'something not built yet is promised');
+      const s=await ev(()=>document.querySelector('#view').innerText);ok(!/coach|тренер/i.test(s),'something not built yet is promised');
       const tile=async k=>text('.pro-item[data-item='+k+']');ok(/Garmin/.test(await tile('integrations'))&&/\b2\b/.test(await tile('integrations'))&&/\b5\b/.test(await tile('programs')),'the rows do not name the 2, Garmin and the 5');
       await open(w({open:open1({label:true,swap:true,supp:true}),programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,integrations:null}),'free');
-      eq(await ids(),['explain','weekly','swap','stats','year','periods','bodyfat','yearplan','history','compare','support']);
+      eq(await ids(),['explain','weekly','swap','stats','year','periods','api','bodyfat','yearplan','history','compare','apikey','support']);
       ok(/\b3\b/.test(await text('.pro-item[data-item=stats]>p'))&&/\b3\b/.test(await text('.pro-item[data-item=history] .pro-f')),await tile('stats'));
       ok(await ev(()=>!/[{}]|pro\./.test(document.querySelector('#view').innerText)),'a raw text');
-      await open(w({open:{explain:true,weekly:true,swap:true,draft:true,label:true,supp:true,bodyfat:true,periods:true,year:true},programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,statsMonths:null,integrations:null}),'free');
+      await open(w({open:{explain:true,weekly:true,swap:true,draft:true,label:true,supp:true,bodyfat:true,periods:true,year:true,api:true},programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,statsMonths:null,integrations:null}),'free');
       eq(await ev(()=>[document.querySelectorAll('.pro-gets,.pro-item').length,document.querySelectorAll('.pro-hero').length]),[0,1],'an empty list')});
     await t(lang+': the Plan row on More says where the plan stands and opens the screen; Back returns to More',async()=>{
       ME=A.trial;await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render()});

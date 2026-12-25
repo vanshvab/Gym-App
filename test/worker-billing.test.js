@@ -15,7 +15,7 @@ function ok(c, m) { if (!c) throw new Error(m || 'not true') }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m ? m + ':' : '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)) }
 
 /* the seven AI items, all open or all closed */
-const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, bodyfat: v, periods: v, year: v });
+const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, bodyfat: v, periods: v, year: v, api: v });
 const DAY = 864e5, Z = s => Date.parse(s), WH = 'whsec_madeup';
 const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 const LIVE = { STRIPE_SECRET_KEY: 'rk_live_madeup', STRIPE_WEBHOOK_SECRET: WH, STRIPE_PRICE_MONTH: 'price_month', STRIPE_PRICE_YEAR: 'price_year' };
@@ -721,7 +721,7 @@ async function stand(env, o) {
   const EXPLAIN = { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' };
   await t('the owner sees every item of Pro with its number, all on; anyone else gets the 404 of a path that is not there', async () => {
     const { W, a, o } = await panel(), r = await W.call('GET', 'admin/pro/items', undefined, o); is(r.status, 200);
-    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['year', true, null], ['integrations', true, 2]]);
+    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['year', true, null], ['integrations', true, 2], ['api', true, null]]);
     for (const who of [a, null]) is([(await W.call('GET', 'admin/pro/items', undefined, who)).status, (await W.call('POST', 'admin/pro/switch', { k: 'label', pro: false }, who)).status], [404, 404]);
     is(W.rows('SELECT * FROM pro_switch').length, 0);
   });
@@ -759,7 +759,7 @@ async function stand(env, o) {
     await set('label', false); await set('label', false); await set('label', true); await set('swap', true);
     is(W.rows('SELECT k, pro FROM pro_switch_log ORDER BY rowid'), [{ k: 'label', pro: 0 }, { k: 'label', pro: 1 }]);
     is(W.rows('SELECT k, pro FROM pro_switch'), [{ k: 'label', pro: 1 }]);
-    for (const [k, v] of [['coach', false], ['api', false], ['', false], ['label', 'no'], ['label', undefined]]) is((await set(k, v)).status, 400, k + v);
+    for (const [k, v] of [['coach', false], ['chat', false], ['', false], ['label', 'no'], ['label', undefined]]) is((await set(k, v)).status, 400, k + v);
     is(W.rows('SELECT k FROM pro_switch_log').length, 2);
     is(W.rows("SELECT note FROM admin_access WHERE route = 'pro/items' ORDER BY rowid").map(r => r.note), ['label: free', 'label: Pro', 'swap: Pro']);
   });

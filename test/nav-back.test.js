@@ -153,6 +153,16 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         if(bad.length)throw new Error(bad.join('\n    '));
       });
 
+      /* My API (ui/screen-own-api.js): Import and export → the keys → a new one, and Back the same way */
+      await t(D+': Import and export → My API → a new key → Back, Back',async function(){
+        await home(nd);
+        await pg.evaluate(function(js){const real=ownApiLoad;ownApiLoad=async function(){(0,eval)(js)};window.__oaReal=real;go('dataio')},require('./own-api-seed.js').stat(1));await settle();
+        const seen=[];
+        for(const s of ['[onclick="ownApiOpen()"]','[onclick="go(\'ownapiNew\')"]','.k-back','.k-back','.k-back']){await clickIn('#view '+s);await settle();seen.push((await at()).nav.join('>'))}
+        await pg.evaluate(function(){ownApiLoad=window.__oaReal;OASTAT=null});
+        eq(seen,['dataio>ownapi','dataio>ownapi>ownapiNew','dataio>ownapi','dataio',''],'the way');
+      });
+
       /* a section's own screens: each opens over its section, and Back returns to the section, then Settings */
       await t(D+': Settings → a section → its screen → Back, Back',async function(){
         const bad=[];

@@ -774,6 +774,19 @@ CREATE TABLE IF NOT EXISTS pro_switch_log (
   at   INTEGER NOT NULL
 );
 
+-- A person's own keys to their own records (worker/own-api.js): the key itself is shown once and never kept, only its
+-- SHA-256. health 1 = sleep and heart rate go with it; used_day is the last day it was used, not the time.
+CREATE TABLE IF NOT EXISTS api_keys (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  hash        TEXT NOT NULL UNIQUE,
+  health      INTEGER NOT NULL DEFAULT 0,
+  created_at  INTEGER NOT NULL,
+  used_day    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id);
+
 -- Wahoo, Polar, Hammerhead (worker/links.js): the link with its tokens sealed, a sign-in under way,
 -- and the ids of workouts waiting for the person's phone. No workout is stored here.
 CREATE TABLE IF NOT EXISTS link_accounts (
