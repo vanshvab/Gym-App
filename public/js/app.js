@@ -114,11 +114,8 @@ function viewFor(cur,ob){
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
     /* For trainers and partners, the application by letter (ui/screen-forwork.js) */
-    if(cur.screen==='forwork'&&FORWORK_ON)return viewForwork();
-    if(cur.screen==='forworkKind'&&FORWORK_ON)return viewForworkKind(cur.params);
-    if(cur.screen==='forworkAsk'&&FORWORK_ON)return viewForworkAsk(cur.params);
-    /* the partner programme, off until PARTNER_ON (ui/screen-partner.js) */
-    if(cur.screen==='partner'&&PARTNER_ON)return viewPartner();
+    /* the partner programme (ui/screen-partner.js) */
+    if(cur.screen==='partner'&&PARTNER_ON)return viewPartner(cur.params);
     if(cur.screen==='partnerTip'&&PARTNER_ON)return viewPartnerTip(cur.params);
     if(cur.screen==='ambassador'&&PARTNER_ON)return viewAmbassador();
     if(cur.screen==='partnerHome'&&PARTNER_ON)return viewPartnerHome();
@@ -353,7 +350,6 @@ function render(){
   try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
-  try{fwAfterRender(now)}catch(e){}   // an application keeps what is typed (ui/screen-forwork.js)
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}

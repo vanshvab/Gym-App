@@ -587,7 +587,7 @@ const CONTROLS=[
    do:"NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
    read:"({v:ST.settings.cards.supp,drawn:/spcard|spempty/.test(viewFood())})",
    also:x=>is(x,{v:false,drawn:false},'the hidden card came back after a reload')},
-  /* the partner programme is off (PARTNER_ON), so its switches are tapped on the screens drawn by hand */
+  /* the partner programme's switches */
   {name:'The partner programme on Gym, tapped on its switch',
    do:"NAV=[];document.getElementById('view').innerHTML=viewPartner();document.querySelector('#view [role=tab][data-v=gym]').click()",
    read:"scopeOf('partner.kind',PT_KINDS,'shop')",

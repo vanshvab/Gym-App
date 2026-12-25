@@ -13658,6 +13658,55 @@
   "block": "planLook",
   "view": "як є"
  },
+ "install-card|button|Do not offer again": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "новий"
+ },
+ "install-card|button|Show how": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "новий"
+ },
+ "sheet:install: a copy first|button|About the copy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: a copy first",
+  "view": "новий"
+ },
+ "sheet:install: a copy first|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: a copy first",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Cycle and how you feel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Got it": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
  "planLook|button|Person": {
   "tab": "train",
   "mode": "gym",
@@ -27026,379 +27075,379 @@
  "forwork-ask|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-ask|switch|I am # or over": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-ask|textbox|#fw_about": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-ask|textbox|#fw_name": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-ask|textbox|#fw_page": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-blog|button|A picture of your month": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-blog|button|A program by link": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-blog|button|Apply": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-blog|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-blog|button|Your code": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-club|button|A program by link": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-club|button|Apply": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-club|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-club|button|Friends’ competition": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-club|button|Your code": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-coach|button|A chat with a client": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-coach|button|A program by link": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-coach|button|A program from a file": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-coach|button|Apply": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-coach|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-food|button|A chat with a client": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-food|button|Apply": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-food|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-food|button|Food diary": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-food|button|Recipes with the numbers": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-food|button|The diary as a table": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-gym|button|A program by link": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-gym|button|Apply": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-gym|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-gym|button|Exercises for your equipment": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-gym|button|Friends’ competition": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-letter|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-letter|button|Copy the letter": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-letter|button|Open in mail": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-letter|switch|I am # or over": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-letter|textbox|#fw_about": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-letter|textbox|#fw_name": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-letter|textbox|#fw_page": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-shop|button|A program by link": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-shop|button|Apply": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-shop|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork-shop|button|Exercises for your equipment": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkKind",
-  "block": "forworkKind",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forworkAsk|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forworkAsk|switch|I am # or over": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forworkAsk|textbox|#fw_about": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forworkAsk|textbox|#fw_name": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forworkAsk|textbox|#fw_page": {
   "tab": "me",
   "mode": null,
-  "screen": "forworkAsk",
-  "block": "forworkAsk",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork|button|Back": {
   "tab": "me",
   "mode": null,
-  "screen": "forwork",
-  "block": "forwork",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork|button|Blogger": {
   "tab": "me",
   "mode": null,
-  "screen": "forwork",
-  "block": "forwork",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork|button|Club": {
   "tab": "me",
   "mode": null,
-  "screen": "forwork",
-  "block": "forwork",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork|button|Gym": {
   "tab": "me",
   "mode": null,
-  "screen": "forwork",
-  "block": "forwork",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork|button|Nutritionist": {
   "tab": "me",
   "mode": null,
-  "screen": "forwork",
-  "block": "forwork",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork|button|Shop": {
   "tab": "me",
   "mode": null,
-  "screen": "forwork",
-  "block": "forwork",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "forwork|button|Trainer": {
   "tab": "me",
   "mode": null,
-  "screen": "forwork",
-  "block": "forwork",
+  "screen": "partner",
+  "block": "partner",
   "view": "як є"
  },
  "tab-me|button|For trainers and partners": {
@@ -27483,6 +27532,1322 @@
   "mode": "all",
   "screen": "viewProg",
   "block": "viewProg",
+  "view": "як є"
+ },
+ "partner-amb|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ambassador",
+  "block": "ambassador",
+  "view": "як є"
+ },
+ "partner-amb|button|How it’s counted": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ambassador",
+  "block": "ambassador",
+  "view": "як є"
+ },
+ "partner-amb|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ambassador",
+  "block": "ambassador",
+  "view": "як є"
+ },
+ "partner-blog|button|A challenge for followers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|A picture of your month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|A post with a result": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|A programme review": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|A story after a workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|A story in news or a blog": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|A video together": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|A workout video": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Become an ambassador": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Film a review": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|How it’s counted": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Long-term partner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|My transformation": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Need materials?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Questions and answers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|See a partner’s page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Tell us what is missing": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|The app, piece by piece": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Train with me": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|button|Your code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|tab|Blogger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|tab|Club or event": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|tab|Company": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|tab|Gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|tab|Nutritionist": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|tab|Shop": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-blog|tab|Trainer": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|A challenge for followers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|A photo wall": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|A race pack": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|An open workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|Become an ambassador": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|Friends’ competition": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|How it’s counted": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|Long-term partner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|Need materials?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|See a partner’s page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|Tell us what is missing": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|button|Your code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|tab|Blogger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|tab|Club or event": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|tab|Company": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|tab|Gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|tab|Nutritionist": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|tab|Shop": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-club|tab|Trainer": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|A business card": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|A chat with a client": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|A link in your profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|A program from a file": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|An open workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Become an ambassador": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Film a review": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|How it’s counted": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Long-term partner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Need materials?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Run a session in the app": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|See a partner’s page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Show your code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Tell us what is missing": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|button|Write to your clients": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|tab|Blogger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|tab|Club or event": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|tab|Company": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|tab|Gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|tab|Nutritionist": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|tab|Shop": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-coach|tab|Trainer": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|A chat with a client": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|Become an ambassador": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|Food diary": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|How it’s counted": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|Long-term partner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|My day of eating": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|Need materials?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|Questions and answers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|Recipes with the numbers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|See a partner’s page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|Tell us what is missing": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|The diary as a table": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|button|The tracker for clients": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|tab|Blogger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|tab|Club or event": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|tab|Company": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|tab|Gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|tab|Nutritionist": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|tab|Shop": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-food|tab|Trainer": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|A code on the machines": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|A month with a membership": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|A post from the gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|A screen in the gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|A stand at reception": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|A sticker in the changing room": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|Become an ambassador": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|Exercises for your equipment": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|Friends’ competition": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|How it’s counted": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|Invite your trainers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|Long-term partner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|Need materials?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|See a partner’s page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|button|Tell us what is missing": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|tab|Blogger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|tab|Club or event": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|tab|Company": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|tab|Gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|tab|Nutritionist": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|tab|Shop": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-gym|tab|Trainer": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-home|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerHome",
+  "block": "partnerHome",
+  "view": "як є"
+ },
+ "partner-home|tab|All time": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerHome",
+  "block": "partnerHome",
+  "view": "як є"
+ },
+ "partner-home|tab|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerHome",
+  "block": "partnerHome",
+  "view": "як є"
+ },
+ "partner-home|tab|Week": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerHome",
+  "block": "partnerHome",
+  "view": "як є"
+ },
+ "partner-mats|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMats",
+  "block": "partnerMats",
+  "view": "як є"
+ },
+ "partner-mats|button|Business card": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMats",
+  "block": "partnerMats",
+  "view": "як є"
+ },
+ "partner-mats|button|Gift set card": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMats",
+  "block": "partnerMats",
+  "view": "як є"
+ },
+ "partner-mats|button|Gym screen": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMats",
+  "block": "partnerMats",
+  "view": "як є"
+ },
+ "partner-mats|button|Parcel card": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMats",
+  "block": "partnerMats",
+  "view": "як є"
+ },
+ "partner-mats|button|Poster": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMats",
+  "block": "partnerMats",
+  "view": "як є"
+ },
+ "partner-mats|button|Sticker": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMats",
+  "block": "partnerMats",
+  "view": "як є"
+ },
+ "partner-mats|button|Till stand": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMats",
+  "block": "partnerMats",
+  "view": "як є"
+ },
+ "partner-mat|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMat",
+  "block": "partnerMat",
+  "view": "як є"
+ },
+ "partner-mat|link|Ask us to print": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerMat",
+  "block": "partnerMat",
+  "view": "як є"
+ },
+ "partner-order|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerTip",
+  "block": "partnerTip",
+  "view": "як є"
+ },
+ "partner-order|link|Order from us": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerTip",
+  "block": "partnerTip",
+  "view": "як є"
+ },
+ "partner-page|button|A card in the parcel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|A code at the till": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|A gift in the cart": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|A gift set with Pro": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|A sticker on the product": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|A story in news or a blog": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|Become an ambassador": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|Exercises for your equipment": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|How it’s counted": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|Long-term partner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|Need materials?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|See a partner’s page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|Tell people about us": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|button|Tell us what is missing": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|tab|Blogger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|tab|Club or event": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|tab|Company": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|tab|Gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|tab|Nutritionist": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|tab|Shop": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-page|tab|Trainer": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-tip|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerTip",
+  "block": "partnerTip",
+  "view": "як є"
+ },
+ "partner-tip|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partnerTip",
+  "block": "partnerTip",
+  "view": "як є"
+ },
+ "partner-work|button|A challenge for followers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|A gift set with Pro": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|A month for the whole team": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|Become an ambassador": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|How it’s counted": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|Long-term partner": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|Need materials?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|See a partner’s page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|button|Tell us what is missing": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|link|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|tab|Blogger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|tab|Club or event": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|tab|Company": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|tab|Gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|tab|Nutritionist": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|tab|Shop": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "partner-work|tab|Trainer": {
+  "tab": "me",
+  "mode": null,
+  "screen": "partner",
+  "block": "partner",
+  "view": "як є"
+ },
+ "tab-me|button|Partner programme": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
   "view": "як є"
  }
 }
