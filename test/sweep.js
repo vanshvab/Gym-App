@@ -480,9 +480,10 @@ const ND_SCREENS=[
   ['nd-smhist',        nd("NAV=[{screen:'smhist',params:{k:'snow'}}]")],
   ['nd-smode-search',  nd("NAV=[{screen:'search',params:{id:'smode'}}]")],
   ['nd-sport-yoga',    nd("ST.settings.sportRun='';ST.settings.sportModes='bike,run,-swim,other,padel,meditate,snow,yoga';"+ndMode('sport.scope','yoga')+"NAV=[];TAB='train'")],
-  /* the builder over a history of its own, put back by the next one */
-  ['nd-cal-step-typed', nd(BUILD_RUN+"NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'run'}}];render();SB.steps=stwIds([stwS('warm',10,'pace',60,70),stwR(4,[stwS('work',3,'pace',95,130),stwS('rest',2,'pace',40,77)])]);NAV.push({screen:'calStep',params:{at:'1.0'}})")],
-  ['nd-cal-edit-run',  nd(BUILD_RUN+"NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'run'}}];render();SB.steps=stwIds([stwS('warm',10,'pace',60,70),stwR(4,[stwS('work',3,'pace',95,130),stwS('rest',2,'pace',40,77)])])")],
+  /* the builder over a history of its own, put back by the next one; drawn as opened (SB.was), so no draft is left to be
+     asked about at the next start */
+  ['nd-cal-step-typed', nd(BUILD_RUN+"NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'run'}}];render();SB.steps=stwIds([stwS('warm',10,'pace',60,70),stwR(4,[stwS('work',3,'pace',95,130),stwS('rest',2,'pace',40,77)])]);SB.was=sbPack();NAV.push({screen:'calStep',params:{at:'1.0'}})")],
+  ['nd-cal-edit-run',  nd(BUILD_RUN+"NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'run'}}];render();SB.steps=stwIds([stwS('warm',10,'pace',60,70),stwR(4,[stwS('work',3,'pace',95,130),stwS('rest',2,'pace',40,77)])]);SB.was=sbPack()")],
   ['nd-sport-reset',   nd("if(window.__thr0){ST.thr=window.__thr0;window.__thr0=null;ST.cal={}}if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
                           ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
