@@ -148,7 +148,7 @@ function smoPage(k){
   if(!list.length)parts.push(smoEmpty(k));
   else parts.push(smoWeekTiles(list,k));
   if(k==='yoga')parts.push(breathEntry());
-  parts.push(smoActions(k));
+  parts.push(smoActions(k),calBlock(k));
   if(k==='snow'&&list.length)parts.push(smoSeasonBlock(list));
   if(list.length)parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div>'+uiStack(uiList(list.slice(0,5).map(a=>smoActRow(a,k))),
     list.length>5?'<button class="exmore" onclick="go(\'smhist\',{k:\''+k+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':''));
@@ -183,8 +183,9 @@ function viewSmHist(p){
 }
 
 /* ---------- Meditation ---------- */
+const mindName=r=>r.pat&&breathOf(r.pat)?breathName(r.pat):t('smode.n.meditate');
 function mindRow(r){
-  return uiRow({pic:sportPic('meditate'),raw:true,cls:'smo-mind',label:esc(r.pat&&breathOf(r.pat)?breathName(r.pat):t('smode.n.meditate')),
+  return uiRow({pic:sportPic('meditate'),raw:true,cls:'smo-mind',label:esc(mindName(r)),
     /* the note is the person's own words: never translated */
     sub:esc(fmtD(r.date)+(r.t?' '+r.t:'')+' · '+(r.src==='timer'?t('smode.timer'):t('smode.manual')))+(r.note?' · <span translate="no">'+esc(r.note)+'</span>':''),
     end:'<span class="num actmain">'+esc(t('smode.min',{n:fmtNum(r.dur)}))+'</span>'+
@@ -198,7 +199,7 @@ function mindPage(){
     parts.push('<div class="sectitle">'+esc(t('nd.week'))+'</div>'+uiTiles([{label:t('smode.sessions'),value:String(w.n)},{label:t('smode.minutes'),value:fmtNum(Math.round(w.dur))}]));
   }
   parts.push(breathEntry());
-  parts.push(smoActions('meditate'));
+  parts.push(smoActions('meditate'),calBlock('meditate'));
   if(list.length)parts.push('<div class="sectitle">'+esc(t('smode.recentS'))+'</div>'+uiStack(uiList(list.slice(0,5).map(mindRow)),
     list.length>5?'<button class="exmore" onclick="go(\'smhist\',{k:\'meditate\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':''));
   parts.push(smoFoot());

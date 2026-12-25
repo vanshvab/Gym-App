@@ -138,29 +138,34 @@ let CALB={};      // the week looked at: a place, not a choice, as in the calend
 function calBlockNav(){if(CALB.on!==today())CALB={on:today()};return CALB}
 function calBlockStep(by){const p=calBlockNav();p.ws=addDays(calDay(p.ws)?p.ws:weekStart(today()),7*by);render();calSlide(by)}
 /* The whole calendar opens on the month: the week is already on the page. */
-function calBlockAll(sc){calOpen(sc,{v:'m'})}
-const calNew=(sc,d)=>STW_METRICS[sc]?"go('calEdit',{sport:'"+sc+"',date:'"+d+"'})":"go('calAdd',{sport:'"+sc+"',date:'"+d+"'})";
+function calBlockAll(sc){calOpen(CAL_SCOPES().indexOf(sc)>=0?sc:'all',{v:'m'})}
+const calNew=(sc,d)=>CAL_SPORTS.indexOf(sc)<0?"go('calAdd',{sport:'other',sub:'"+sc+"',date:'"+d+"'})":STW_METRICS[sc]?"go('calEdit',{sport:'"+sc+"',date:'"+d+"'})":"go('calAdd',{sport:'"+sc+"',date:'"+d+"'})";
 /* A day's load: done, planned, and whether something done could not be counted. */
 function calDayLoad(items){
-  const seen={}, F=items.reduce((o,i)=>o.concat(i.fact?[i.fact]:i.ask||[]),[]).filter(f=>{const k=f.k+f.id;return seen[k]?false:seen[k]=true}).map(f=>calFactSize(f).load);
+  const seen={}, F=items.reduce((o,i)=>o.concat(i.fact?[i.fact]:i.ask||[]),[]).filter(f=>{const k=f.k+f.id;return seen[k]?false:seen[k]=true}).filter(f=>f.k!=='mind').map(f=>calFactSize(f).load);
   return{a:F.reduce((s,v)=>s+(v||0),0),q:F.some(v=>v==null),p:items.reduce((s,i)=>s+(i.plan&&calPlan(i.plan).load||0),0)};
 }
 function calBlockDay(d,items,other,max,any,sc){
   const L=calDayLoad(items), T=today(), ahead=d>=T, miss=items.some(i=>i.st==='missed'), n=v=>fmtNum(Math.round(v)), h=v=>Math.max(3,v/max*44).toFixed(0), bare=items.length&&!L.a&&!L.p;
-  const load=L.q&&!L.a?t('form.unk'):L.a||L.p?t('cal.load',{v:n(L.a||L.p)}):'', kinds=other.map(i=>i.plan?i.plan.sport:i.fact.sport).filter((k,i,l)=>l.indexOf(k)===i);
+  const load=L.q&&!L.a?t('form.unk'):L.a||L.p?t('cal.load',{v:n(L.a||L.p)}):'', kinds=other.map(calModeOf).filter((k,i,l)=>l.indexOf(k)===i);
   const say=calLong(d)+': '+(items.map(i=>(i.plan?calName(i.plan):calFactName(i.fact))+', '+t(CAL_ST[i.st])).join('; ')||t('cal.dayFree'))+(load?'; '+load:'')+
-    (kinds.length?'; '+t('cal.also',{list:kinds.map(k=>SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k)).join(', ')}):'')+(!items.length&&ahead?'. '+t(STW_METRICS[sc]?'build.title':'cal.add'):'');
-  const go=items.length>1?"calDaySheet('"+d+"','"+sc+"')":items.length?calSee(items[0]):ahead?calNew(sc,d):'', tag=go?'button type="button" onclick="'+go+'"':'div role="img"';
+    (kinds.length?'; '+t('cal.also',{list:kinds.map(k=>SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k)).join(', ')}):'')+(!items.length&&ahead&&sc!=='meditate'?'. '+t(STW_METRICS[sc]?'build.title':'cal.add'):'');
+  const go=items.length>1?"calDaySheet('"+d+"','"+sc+"')":items.length?calSee(items[0]):ahead&&sc!=='meditate'?calNew(sc,d):'', tag=go?'button type="button" onclick="'+go+'"':'div role="img"';
   return'<'+tag+' class="calb-c'+(d===T?' now':'')+(items.length?'':' none')+'" data-d="'+d+'"'+(d===T?' aria-current="date"':'')+' aria-label="'+esc(say)+'"><small>'+esc(calWd(d))+'</small><b>'+(+d.slice(8))+'</b>'+
     (max?'<span class="fm-bar">'+(L.p?'<i class="ou" style="height:'+h(L.p)+'px"></i>':'')+(L.a?'<i class="dn" style="height:'+h(L.a)+'px"></i>':'')+(bare?'<span class="cal-ic">'+icon(smoIc(sc),18)+'</span>':items.length?'':'<i class="no"></i>')+'</span>':
       items.length?'<span class="cal-ic">'+icon(smoIc(sc),18)+'</span>':'')+
     (max?'<span class="calb-n'+(miss?' miss':'')+'">'+(L.q&&!L.a?'?':L.a||L.p?n(L.a||L.p):'–')+(items.length>1?'<i>×'+items.length+'</i>':'')+'</span>':'')+
     (any?'<span class="calb-o">'+kinds.slice(0,2).map(k=>'<span class="cal-ic"'+sportAttr(k)+'>'+icon(smoIc(k),13)+'</span>').join('')+'</span>':'')+'</'+(go?'button':'div')+'>';
 }
+/* What the days hold, a skipped plan aside. Meditation's sessions are no training: they stand in its own calendar alone. */
+const calBlockItems=(from,to,sc)=>calItems(from,to,'all').filter(i=>i.st!=='skipped').concat(sc==='meditate'?mindSorted().filter(r=>r.date>=from&&r.date<=to)
+  .map(r=>({date:r.date,t:null,plan:null,st:'done',fact:{k:'mind',id:r.id,date:r.date,sport:'meditate',rec:r,t:null},ask:null})):[]);
+/* The workouts of these days whose load nothing measured, each once. */
+const calUnread=items=>{const s={};items.forEach(i=>(i.fact?[i.fact]:i.ask||[]).forEach(f=>{if(f.k!=='mind'&&calFactSize(f).load==null)s[f.k+f.id]=1}));return Object.keys(s).length};
 function calBlock(sc){
-  const T=today(), cur=weekStart(T), ws=CALB.on===T&&calDay(CALB.ws)?CALB.ws:cur, end=addDays(ws,6), all=calItems(ws,end,'all').filter(i=>i.st!=='skipped'), of=i=>i.plan?i.plan.sport:i.fact.sport;
-  const by=calByDay(all.filter(i=>of(i)===sc)), oth=calByDay(all.filter(i=>of(i)!==sc)), days=[0,1,2,3,4,5,6].map(k=>addDays(ws,k)), L=days.map(d=>calDayLoad(by[d]||[]));
-  const max=Math.max.apply(null,L.map(x=>Math.max(x.a,x.p))), any=Object.keys(oth).length>0, un=calWeekSummary(ws,sc).unread, lg=(c,k)=>'<span>'+c+esc(k)+'</span>';
+  const T=today(), cur=weekStart(T), ws=CALB.on===T&&calDay(CALB.ws)?CALB.ws:cur, end=addDays(ws,6), all=calBlockItems(ws,end,sc), mine=all.filter(i=>calModeOf(i)===sc);
+  const by=calByDay(mine), oth=calByDay(all.filter(i=>mine.indexOf(i)<0)), days=[0,1,2,3,4,5,6].map(k=>addDays(ws,k)), L=days.map(d=>calDayLoad(by[d]||[]));
+  const max=Math.max.apply(null,L.map(x=>Math.max(x.a,x.p))), any=Object.keys(oth).length>0, un=calUnread(mine), lg=(c,k)=>'<span>'+c+esc(k)+'</span>';
   const legend=[max&&L.some(x=>x.a)?lg('<i class="dn"></i>',t('form.done')):'',max&&L.some(x=>x.p)?lg('<i class="ou"></i>',t('form.planned')):'',max?lg('',t('cal.loadT').toLowerCase()):'',any?lg(icon('other',13),t('cal.others')):''].join('');
   return'<section class="k-stack cal calb" aria-label="'+esc(t('cal.title'))+'"'+sportAttr(sc)+'><div class="calb-h"><h3 class="sectitle">'+esc(t('cal.title'))+'</h3>'+uiBtn(t('cal.full'),"calBlockAll('"+sc+"')",'ghost')+'</div>'+
     calNavBar(esc(calDate(ws)+' – '+calDate(end)),'cal.prev','cal.next','calBlockStep')+
@@ -169,7 +174,7 @@ function calBlock(sc){
 }
 /* A day with several workouts of the sport: which one. */
 function calDaySheet(d,sc){
-  const items=calItems(d,d,sc).filter(i=>i.st!=='skipped');
+  const items=calBlockItems(d,d,sc).filter(i=>calModeOf(i)===sc);
   sheet('<h3>'+esc(calLong(d))+'</h3>'+uiList(items.map(i=>uiRow({raw:true,cls:'zn-row',pic:sportPic(sc),label:esc(i.plan?calName(i.plan):calFactName(i.fact)),sub:esc([t(CAL_ST[i.st]),calLine(i.plan,i.fact)].filter(Boolean).join(' · ')),chev:true,onclick:'closeSheet();'+calSee(i)}))
-    .concat(d>=today()?uiRow({raw:true,pic:uiPic('plus'),label:esc(t(STW_METRICS[sc]?'build.title':'cal.add')),chev:true,onclick:'closeSheet();'+calNew(sc,d)}):'')));
+    .concat(d>=today()&&sc!=='meditate'?uiRow({raw:true,pic:uiPic('plus'),label:esc(t(STW_METRICS[sc]?'build.title':'cal.add')),chev:true,onclick:'closeSheet();'+calNew(sc,d)}):'')));
 }
