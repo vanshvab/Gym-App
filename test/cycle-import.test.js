@@ -109,16 +109,20 @@ t('the forecast from this history equals the calendar method worked by hand',asy
   const m=A.cycModel(r.periods);
   /* Python, sqlite3 on the same cloud.db: gaps 15–90 kept, median 42, ≥73.5 dropped;
      the last 12 kept: 39 48 37 44 39 32 34 33 61 50 37 39; weights 2^-(age/6);
-     mean 41.40 → 41; range: 80 % prediction interval: sample SD 8.404 of the 12 kept cycles × t(0.90, 11) 1.363 × √(13/12) = 11.92 → ±12 (audit F9); last first day 25 Apr 2026 */
+     Σw 6.8743, her weighted mean 41.405. Sum of squares around 41.083 = 776.92: her own sample variance 70.63
+     (SD 8.404) is over the joined (13.52 + 776.92)/13 = 60.80, so it stands; it is over 2.9² too, so the usual
+     woman's 29 days counts as one cycle shared over her twelve: (29/12 + 6.8743 × 41.405)/(1/12 + 6.8743) = 41.26 → 41.
+     Range: t(0.90, 13) 1.350 × √(70.63 × (1 + 1/6.9577)) = 12.13, on the ratio scale 10.5 early and 14.1 late
+     → 11 and 14; last first day 25 Apr 2026 → 5 Jun, 25 May – 19 Jun */
   is(m.used,[39,48,37,44,39,32,34,33,61,50,37,39]);
   is(m.cycles.filter(c=>c.why==='gap').map(c=>c.n),[794,615]);
   is(m.cycles.filter(c=>c.why==='missed').map(c=>c.n),[78],'78 ≥ 1.75 × 42: a possible missed entry, which she can confirm');
-  ok(Math.abs(m.len-41.40478)<1e-4,'mean '+m.len);
+  ok(Math.abs(m.len-41.2562)<1e-3,'mean '+m.len);
   is(m.periodLen,6);                                  // the last six set lengths 5 7 6 5 6 4 → 5.5 → 6
   const p=A.cycPredict(m,'2026-05-10');
-  is([p.day,p.len,p.next.date,p.next.lo,p.next.hi],[16,41,'2026-06-05','2026-05-24','2026-06-17']);
-  /* ovulation 5 Jun − 12 = 24 May; cycles 32–61 apart (spread 29 > 9): irregular, so no window and no phase name */
-  is([p.ovulation.date,p.fertile,p.phase,p.irregular],['2026-05-24',null,'cycle',true]);
+  is([p.day,p.len,p.next.date,p.next.lo,p.next.hi],[16,41,'2026-06-05','2026-05-25','2026-06-19']);
+  /* ovulation on cycle day 41.26 − 12.4 = 28.9 → 29 = 23 May; cycles 32–61 apart (spread 29 > 9): irregular, so no window and no phase name */
+  is([p.ovulation.date,p.fertile,p.phase,p.irregular],['2026-05-23',null,'cycle',true]);
   /* the year to 10 May 2026: 44 39 32 34 33 61 50 37 39 — median 39 > 38, spread 29 > 9 */
   is(A.cycFlags(m,'2026-05-10'),['infrequent','irregular']);
 });

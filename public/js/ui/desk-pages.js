@@ -78,6 +78,18 @@ function dkWeightFit(){
   box.appendChild(dkOwn(bodyWeightLine(pts,{w:w,h:Math.max(160,h)})));
 }
 
+/* ---------- Sport › Bike, Run, Swim ---------- today beside planning ahead, the open week across the whole page, then what is done beside the form and the profile */
+function dkEndur(v){
+  const plan=v.querySelector('#sportplan'), root=plan&&plan.closest('.k-blocks');
+  if(!root||cedOn('sport'))return null;
+  const kids=dkKids(root), at=s=>kids.findIndex(e=>e.querySelector(s)), p=at('#sportplan'), c=at('.calb'), l=at('#sportlog'), f=at('.ced-foot'), end=f<0?kids.length:f;
+  if(p<0||c<p||l<c)return null;
+  const now=kids.slice(0,p);
+  return{root:root,tree:[{c:'dkg dkfirst',n:[now.length&&{c:'s7 dkstk',n:now},{c:now.length?'s5':'dkwide',n:[kids[p]]},{c:'',n:[kids[c]]},
+    {c:'s6 dkstk',n:kids.slice(c+1,l+1)},{c:'s6 dkstk',n:kids.slice(l+1,end)},f>=0&&{c:'',n:kids.slice(f)}].filter(Boolean)}]};
+}
+DESK_PLANS.train=v=>dkEndur(v);   // Gym answers null here and flows in columns
+
 /* "/" opens the food search from the diary, as on every site with a search. Never while something is being typed. */
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',function(e){
   if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!document.body.classList.contains('dkp')||TAB!=='food'||document.getElementById('scrim'))return;

@@ -20,7 +20,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await reset();
     await t('from Sport to a planned workout in four taps, and it is there after a reload',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
-      await tap('.k-row','Calendar');is(await ev(()=>NAV[NAV.length-1].screen),'cal');
+      await tap('.calb-h .k-btn','Full calendar');is(await ev(()=>[NAV[NAV.length-1].screen,calView(),viewOf('cal.view','w')]),['cal','m','w'],'the month, and the kept week is not overwritten');await ev(()=>calViewTo('w'));await wait();
       await tap('.cal-plus','Fri');await tap('.cal-tpl','Short hard 5 × 3');
       is(await live(),[{date:'2026-12-11',sport:'bike',src:'stw',kind:'',dur:null,stw:'tpl:vo2',skip:false}]);
       await p.reload();await p.waitForFunction(()=>typeof ST!=='undefined'&&ST.cal);await wait(600);
