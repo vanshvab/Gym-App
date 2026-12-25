@@ -62,8 +62,8 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
     });
     await t('['+lang+'] built for another day: it opens on that day in the calendar, says both places, and stands on Sport under My workouts',async()=>{
       await sport('bike');await toSport('bike');await tap('#sportplan .k-btn',w.build);
-      await tap('.k-row',lang==='en'?'Day':'День');await tap('.sheet .k-row',lang==='en'?'12 Dec':'12 груд');
-      await tap('.k-bar .k-btn',lang==='en'?'12 Dec':'12 груд');
+      await tap('.iconbtn',lang==='en'?'More options':'Ще');await tap('.sheet .k-row',lang==='en'?'Day':'День');await tap('.sheet .k-row',lang==='en'?'12 Dec':'12 груд');
+      must((await ev(()=>$('#view').textContent)).replace(/\u00a0/g,' ').includes(lang==='en'?'Sat 12 December':'сб 12 грудня'),'the day is not in the header');await tap('.k-bar .k-btn',lang==='en'?'Add to calendar':'Додати в календар');
       is(await ev(()=>calList().map(x=>[x.date,x.sport,Math.round(stwTotals(x,x.date).sec/60)])),[['2026-12-12','bike',45]]);
       is([await top(),await ev(()=>calNav().at)],['cal','2026-12-12']);
       const said=await ev(()=>$('#island').textContent.replace(/\u00a0/g,' '));must(said.includes(lang==='en'?'12 Dec':'12 груд')&&said.includes(lang==='en'?'My workouts':'Моїх тренуваннях'),said);
