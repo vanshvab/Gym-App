@@ -41,7 +41,7 @@ const NOW='2026-12-25T10:00:00', A=proAnswers(NOW);
       await pg.click('.k-bar .k-btn');await wait('#oa_key');
       eq(calls.filter(c=>c[0]==='POST').pop(),['POST','',{name:'Моя таблиця',health:true}]);
       eq(await ev(()=>document.getElementById('oa_key').innerText),KEY);await pg.click('[onclick="ownApiCopy()"]');
-      await pg.waitForFunction(k=>navigator.clipboard.readText().then(x=>x===k),KEY,{timeout:5000});
+      eq(await ev(async k=>{let x='';for(let n=0;n<50&&x!==k;n++){x=await navigator.clipboard.readText();if(x!==k)await new Promise(r=>setTimeout(r,100))}return x},KEY),KEY);
       ok(!(await kept()),'the key is kept somewhere on the phone');
       await pg.click('.k-bar .k-btn');await wait('[onclick^="ownApiDropAsk"]');const x=await text();
       ok(x.includes('Моя таблиця')&&/Not used yet|Ще не використано/.test(x)&&/With sleep|Зі сном/.test(x),x);ok(!x.includes(KEY.slice(4,20)),'the key again');

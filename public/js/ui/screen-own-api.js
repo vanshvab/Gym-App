@@ -34,9 +34,9 @@ function viewOwnApi(){
   else if(s.error)body=uiStack(oaP(s.error,'dim'),uiBtn(t('food.retry'),'OASTAT=null;render()'));
   else{
     const keys=s.keys, full=keys.length>=s.max;
-    const row=k=>uiRow({pic:uiPic('key'),raw:true,label:'<span translate="no">'+esc(k.name)+'</span>',
+    const row=k=>uiRow({pic:uiPic('key'),raw:true,label:'<span translate="no">'+usr(k.name)+'</span>',
       sub:esc(k.used?t('ownapi.used',{when:cWhen(Date.parse(k.used))}):t('ownapi.notUsed'))+(k.health?'<br>'+esc(t('ownapi.health')):''),
-      end:'<button type="button" class="iconbtn plain oa-del" aria-label="'+uiAttr(esc(t('ownapi.drop',{name:k.name})))+'" onclick="ownApiDropAsk(\''+esc(k.id)+'\')">'+icon('trash',18)+'</button>'});
+      end:'<button type="button" class="iconbtn plain oa-del" aria-label="'+uiAttr(t('ownapi.drop',{name:usr(k.name)}))+'" onclick="ownApiDropAsk(\''+esc(k.id)+'\')">'+icon('trash',18)+'</button>'});
     body=uiStack(oaP(t('ownapi.what')),
       !proHas('api')?ownApiMark():full?oaP(t('ownapi.max',{n:s.max}),'dim'):uiBtn(t('ownapi.make'),"go('ownapiNew')",'primary'),
       keys.length?uiList(keys.map(row),t('ownapi.listT')):'',

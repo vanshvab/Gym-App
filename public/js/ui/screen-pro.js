@@ -175,7 +175,7 @@ const proPairPic=()=>'<svg class="pro-pair" viewBox="0 0 260 150" fill="none" st
 /* a key, and the table its records arrive in */
 /* A person's own sheet with three of their records in it: the letters and numbers of a sheet, a day, a movement, a load. */
 const proApiPic=()=>{const r=[['s_bench_press',100,1],['s_deadlift',140,3],['s_overhead_press',60,5]].map(x=>[exById(x[0]),x[1],x[2]]).filter(x=>x[0]);
-  return'<div class="pro-sheet"><p><i></i><i>A</i><i>B</i><i>C</i></p>'+r.map((x,n)=>'<p><i>'+(n+1)+'</i><span>'+esc(fmtDateOf(LOC(),{day:'2-digit',month:'2-digit'}).format(new Date(addDays(today(),-x[2])+'T00:00:00')))+'</span><span>'+esc(exNameIn(x[0]))+'</span><b>'+x[1]+'</b></p>').join('')+'</div>'};
+  return'<div class="pro-sheet"><div><i></i><i>A</i><i>B</i><i>C</i></div>'+r.map((x,n)=>'<div><i>'+(n+1)+'</i><span>'+esc(fmtDateOf(LOC(),{day:'2-digit',month:'2-digit'}).format(new Date(addDays(today(),-x[2])+'T00:00:00')))+'</span><span>'+esc(exNameIn(x[0]))+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'};
 const proJarPic=()=>'<div class="pro-jar"><svg viewBox="0 0 92 132"><defs><linearGradient id="pro_jg"><stop offset="0" stop-color="#55555B"/><stop offset=".35" stop-color="#9A9AA2"/><stop offset="1" stop-color="#4A4A50"/></linearGradient>'+
   '<linearGradient id="pro_jv"><stop offset="0" stop-color="#5B3BB4"/><stop offset=".35" stop-color="#7650E8"/><stop offset="1" stop-color="#5233A8"/></linearGradient></defs><rect x="22" y="4" width="48" height="22" rx="6" fill="url(#pro_jg)"/>'+
   '<path d="M8 48q0-18 18-18h40q18 0 18 18v84H8z" fill="url(#pro_jg)"/><rect x="8" y="58" width="76" height="48" fill="url(#pro_jv)"/></svg><i'+(t('pro.suppX').length>7?' class="long"':'')+'>'+esc(t('pro.suppX'))+'</i></div>';
