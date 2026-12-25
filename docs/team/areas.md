@@ -38,8 +38,8 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 - `test/state-persists*`, `test/reads-dont-write*`, `test/typing-survives*`, `test/nav-back*`
 
 ## 🏋 Training and catalogue
-- `domain/catalog.js` (in queue order), `exercise-*.js`, `training.js`, `meso.js`, `session*.js`, `plan-*.js`, `programs.js`, `swap.js`, `warmup.js`, `week-*.js`, `stations.js`, `draft.js`, `deload*.js`, `stimulus.js`, `muscle*.js`, `records.js`
-- `ui/screen-train.js`, `screen-finish.js`, `screen-meso.js`, `screen-plans.js`, `screen-exercise.js`, `screen-swap.js`, `screen-draft.js`, `plan-*.js`, `workout-bar.js`
+- `domain/catalog.js` (in queue order), `exercise-*.js`, `training.js`, `meso.js`, `session*.js`, `plan-*.js`, `programs.js`, `swap.js`, `warmup.js`, `week-*.js`, `stations.js`, `draft.js`, `deload*.js`, `stimulus.js`, `muscle*.js`, `records.js`, `strength-forecast.js`
+- `ui/screen-train.js`, `screen-forecast.js`, `screen-finish.js`, `screen-meso.js`, `screen-plans.js`, `screen-exercise.js`, `screen-swap.js`, `screen-draft.js`, `plan-*.js`, `workout-bar.js`
 - `data/ex-images.js` (in queue order)
 
 ## ⌚ Import (Garmin, Hevy, PDF programs)

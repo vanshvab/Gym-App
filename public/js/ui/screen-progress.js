@@ -387,7 +387,7 @@ function viewProg(){
   /* What is trained now by default; the whole history behind one tap. A summary first: how many are rising,
      holding, falling or too new to tell, and the first few rows; the whole list opens on a tap and stays open
      (viewOf 'prog.exOpen'). Drawn inside #progex so a tap redraws this part alone (uiKeep). */
-  h+='<div class="sectitle">'+esc(t('prog.title'))+'</div><div id="progex">'+progExHTML()+'</div>';
+  h+='<div class="sectitle">'+esc(t('prog.title'))+'</div>'+sfcOpenRow()+'<div id="progex">'+progExHTML()+'</div>';
 
   const fa=failAudit(28);
   if(fa.tot)h+='<div class="sectitle">Сети до відмови · 28 днів</div><div class="card">'+

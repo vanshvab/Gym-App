@@ -168,6 +168,8 @@ training    public/js/domain/records.js
 training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
+training    public/js/domain/strength-forecast.js
+training    public/js/ui/screen-forecast.js
 training    public/js/ui/screen-train.js
 training    public/js/ui/desk-log.js
 interface   public/js/ui/desk-pages.js

@@ -1821,6 +1821,111 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-stats-gym|button|Strength forecast": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-strength-empty|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-empty|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-few|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-few|button|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-few|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-few|button|Overhead Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|Back Squat": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|Overhead Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|tab|Back Squat": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|tab|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|tab|Deadlift": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
  "recap yph|button|Back, # Nov": {
   "tab": "prog",
   "mode": null,
@@ -18285,6 +18390,34 @@
   "block": "stimulus",
   "view": "як є"
  },
+ "sheet:strength forecast: how it works|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcInfo",
+  "block": "strength forecast: how it works",
+  "view": "як є"
+ },
+ "sheet:strength forecast: more|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength forecast: more",
+  "view": "як є"
+ },
+ "sheet:strength forecast: more|button|How the forecast works": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength forecast: more",
+  "view": "як є"
+ },
+ "sheet:strength forecast: more|button|Open the exercise": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength forecast: more",
+  "view": "як є"
+ },
  "sheet:undo import|button|Close": {
   "tab": "me",
   "mode": null,
@@ -20051,6 +20184,13 @@
   "view": "як є"
  },
  "tab-prog|button|Statistics": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "tab-prog|button|Strength forecast": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",

@@ -370,9 +370,11 @@ function easyWeek(s){
 /* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
    first days back after time off, no
    recovery entry, no entry the app made lighter, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
-   how many such sessions a movement has when the rule says "too few". */
-function liftRowsAll(exId,asOf){
-  const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[], back=backDates(addDays(since,-BACK.DAYS),to);
+   how many such sessions a movement has when the rule says "too few". `days` asks for a longer stretch than
+   LIFT_DAYS (the strength forecast, domain/strength-forecast.js): each row then carries the exercise chart's
+   estimate too (e1x, exE1). */
+function liftRowsAll(exId,asOf,days){
+  const to=asOf||today(), since=addDays(to,-(days||LIFT_DAYS)), rows=[], back=backDates(addDays(since,-BACK.DAYS),to);
   ST.sessions.forEach(s=>{
     if(!s||!s.date||s.date<since||s.date>to)return;
     if(back.some(b=>b<=s.date&&addDays(b,BACK.DAYS)>=s.date))return;
@@ -386,7 +388,7 @@ function liftRowsAll(exId,asOf){
       if(top&&top.e1rm>full){full=top.e1rm;rated=setRIR(top)!=null}
       workSets(en).forEach(x=>{const e=e1rm(loadIn(x,ctx),x.reps||0,0);if(e>bare)bare=e});
     });
-    if(full>0)rows.push({date:s.date,at:s.started||0,full:full,bare:bare,rated:rated});
+    if(full>0)rows.push({date:s.date,at:s.started||0,full:full,bare:bare,rated:rated,e1x:!days?null:exE1(exEntryOf(s,exId,e=>!e.rec&&!e.lite),s.date)});
   });
   return rows;
 }
@@ -411,8 +413,8 @@ function liftGearAt(rows){
   return -1;
 }
 const liftSort=rows=>rows.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));
-function liftRows(exId,asOf){
-  const rows=liftSort(liftRowsAll(exId,asOf)), i=liftGearAt(rows);
+function liftRows(exId,asOf,days){
+  const rows=liftSort(liftRowsAll(exId,asOf,days)), i=liftGearAt(rows);
   return i>0?rows.slice(i):rows;
 }
 /* The day a lift's load stepped down as a whole (see LIFT_GEAR), or null. */
