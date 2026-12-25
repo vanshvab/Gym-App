@@ -39,6 +39,7 @@ strings('signin',{
   toGoogle:  ['Opening Google…', 'Відкриваємо Google…'],
   noMail:    ['Enter your email', 'Введи пошту'],
   noCode:    ['The code has six digits', 'Код із шести цифр'],
+  about:     ['About the app', 'Про застосунок'],
   data:      ['Data on this phone', 'Дані на телефоні'],
   dataS:     ['Your records on this phone are yours, with or without an account.', 'Записи на цьому телефоні твої, з акаунтом чи без.'],
   dataOut:   ['Save them to a file', 'Зберегти у файл'],

@@ -6061,6 +6061,9 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   padding:max(var(--sp-5),var(--topfree)) max(24px,calc(50% - 220px)) max(var(--sp-3),var(--safe-b));background:radial-gradient(90% 46% at 50% 27%,#3a3a42,#0b0b0d 100%)}
 .signin>*{flex:none}
+.signin-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:calc(-1*var(--sp-3))}
+.signin-top a{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+html.kb .signin-top{display:none}
 .signin>.signin-pic{flex:1 1 0;min-height:0;margin:0 -10px;display:flex}
 .signin>.signin-pic.wide{margin:0 -24px}
 .signin-pic img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:50% 58%}
@@ -6094,6 +6097,17 @@ html.kb .signin .fs-legal{display:none}
 :root[data-theme=light] .signin{background:radial-gradient(90% 46% at 50% 27%,#fff,#e4e4ea 100%)}
 @media (prefers-color-scheme:light){:root:not([data-theme]) .signin{background:radial-gradient(90% 46% at 50% 27%,#fff,#e4e4ea 100%)}}
 html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hidden}
+/* The language, before anything else (ui/screen-lang.js): the scene takes what two equal buttons leave. */
+.langs{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;gap:var(--sp-3);padding:max(var(--sp-5),var(--topfree)) max(24px,calc(50% - 220px)) max(var(--sp-5),var(--safe-b));background:radial-gradient(90% 46% at 50% 36%,#3a3a42,#0b0b0d 100%)}
+:root[data-theme=light] .langs{background:radial-gradient(90% 46% at 50% 36%,#fff,#e4e4ea 100%)}
+@media (prefers-color-scheme:light){:root:not([data-theme]) .langs{background:radial-gradient(90% 46% at 50% 36%,#fff,#e4e4ea 100%)}}
+.langs-wm{font-family:var(--font-brand);font-weight:800;font-size:15px;line-height:44px;letter-spacing:.06em;text-align:center}
+.langs-pic{flex:1 1 0;min-height:0;width:100%;object-fit:contain;margin-bottom:var(--sp-3)}
+.langs-b{flex:none;display:flex;flex-direction:column;justify-content:center;gap:2px;height:84px;padding:0 20px;border-radius:20px;text-align:left;font:inherit;color:var(--fg);background:var(--ctl)}
+.langs-b b{font-family:var(--font-brand);font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.03em}
+.langs-b span{font-size:16px;line-height:1.35;font-weight:500}
+.langs-b.own{background:var(--fg);color:var(--bg)}
+html:has(:where(#view) .langs),html:has(:where(#view) .langs) body{overflow:hidden}
 .fs-legal{display:flex;align-items:center;justify-content:center;margin:-8px 0 -10px;font-size:12px;color:var(--fg-2)}
 .fs-legal a{color:var(--fg-2);text-decoration:underline;text-underline-offset:3px;min-height:44px;min-width:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
 /* a question, a step */
@@ -7314,6 +7328,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/inst.js"></script>
 <script src="js/data/strings/kit.js"></script>
+<script src="js/data/strings/lang.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
 <script src="js/data/strings/links.js"></script>
@@ -7628,6 +7643,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-access.js"></script>
 <script src="js/ui/screen-age.js"></script>
 <script src="js/ui/screen-signin.js"></script>
+<script src="js/ui/screen-lang.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>
 <script src="js/ui/import-rides.js"></script>

@@ -1541,6 +1541,27 @@
   "block": "recipe",
   "view": "як є"
  },
+ "lang-first|button|Hei": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewLang",
+  "block": "viewLang",
+  "view": "як є"
+ },
+ "lang-first|button|Hello": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewLang",
+  "block": "viewLang",
+  "view": "як є"
+ },
+ "lang-first|button|Привіт": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewLang",
+  "block": "viewLang",
+  "view": "як є"
+ },
  "nd-cal-bike|button|Build a workout": {
   "tab": "train",
   "mode": null,
@@ -18388,6 +18409,34 @@
   "mode": null,
   "screen": "tabbar",
   "block": "tabbar",
+  "view": "як є"
+ },
+ "signin-code-error|link|About the app": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewSignin",
+  "block": "viewSignin",
+  "view": "як є"
+ },
+ "signin-code|link|About the app": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewSignin",
+  "block": "viewSignin",
+  "view": "як є"
+ },
+ "signin-wide|link|About the app": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewSignin",
+  "block": "viewSignin",
+  "view": "як є"
+ },
+ "signin|link|About the app": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewSignin",
+  "block": "viewSignin",
   "view": "як є"
  },
  "statsDay|button|# days": {
