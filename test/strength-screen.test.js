@@ -33,7 +33,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       is((await rows('.sf-three'))[0],['In 9 weeks+'+gain+' kgon the chart','A week5 setswas 4','Goal160 kg9 kg to go']);
       is((await rows('.sf-card .sf-r')).slice(0,4),[['155 kg','3 × 140 kg'],['160 kg','3 × 145 kg'],['Sessions counted','13'],['Best set','3 × 137.5 kg']]);
       const s=await text('.k-body');must(!/January|February|forecast|likely|in 6 weeks|±/i.test(s),s);
-      const g=await ev(()=>{const c=document.querySelector('.sf-ch'), W=c.viewBox.baseVal.width;return{al:c.getAttribute('aria-label'),hi:[...c.querySelectorAll('.hi')].map(x=>x.textContent),last:Math.max(...[...c.querySelectorAll('rect')].map(r=>+r.getAttribute('x')))/W,bad:/NaN|Infinity|undefined/.test(document.querySelector('.sf').innerHTML)}});
+      const g=await ev(()=>{const c=document.querySelector('.sf-ch'), W=c.viewBox.baseVal.width;return{al:c.getAttribute('aria-label'),hi:[...c.querySelectorAll('.hi')].map(x=>x.textContent),last:Math.max(...[...c.querySelectorAll('rect')].map(r=>+r.getAttribute('x')))/W,bad:/NaN|Infinity|undefined/.test(document.querySelector('.sf-all').innerHTML)}});
       must(/The next goal is 160 kg/.test(g.al)&&!g.bad&&g.last>.9,JSON.stringify(g));is(g.hi,['160','151']);
     });
     await t('no number is said twice above the chart',async()=>{
@@ -48,7 +48,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('a lift that stands still says so, and keeps its goal and steps',async()=>{
       await p.click('#seg-sfc button[data-v="s_bench_press"]');await wait();
-      const h=await text('.sf-hero'), s=await text('.sf');must(/no clear change$/.test(h)&&!/in a month/.test(h)&&/too small to call it a rise or a drop/.test(s)&&/Steps to the goal/.test(s),s);is(await ev(()=>document.querySelectorAll('.sf-three').length),1);
+      const h=await text('.sf-hero'), s=await text('.sf-all');must(/no clear change$/.test(h)&&!/in a month/.test(h)&&/too small to call it a rise or a drop/.test(s)&&/Steps to the goal/.test(s),s);is(await ev(()=>document.querySelectorAll('.sf-three').length),1);
     });
     await t('the chosen lift stays after a reload',async()=>{
       await p.reload();await p.waitForFunction(()=>typeof ST!=='undefined'&&ST.sessions.length===13);await wait(600);await ev(()=>strengthOpen());await wait();
@@ -60,11 +60,11 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('a sore back: it is said, no goal is pushed',async()=>{
       await ev(()=>{injuriesEdit().push({area:'back',how:'tear',since:today()});save();strengthOpen('s_deadlift')});await wait();
-      const s=await text('.sf');must(/A sore spot is marked/.test(s)&&!/160 kg|to go|in a month/.test((await text('.sf-top'))+(await text('.sf-ch')))&&!/Steps to the goal/.test(s),s);await ev(()=>{injuriesEdit().length=0;save()});
+      const s=await text('.sf-all');must(/A sore spot is marked/.test(s)&&!/160 kg|to go|in a month/.test((await text('.sf-top'))+(await text('.sf-ch')))&&!/Steps to the goal/.test(s),s);await ev(()=>{injuriesEdit().length=0;save()});
     });
     await t('three sessions: how many more it takes, no goal',async()=>{
       await seed(3);await ev(()=>{NAV=[];strengthOpen('s_deadlift')});await wait();
-      const s=await text('.sf');must(/3 more sessions to see the pace/.test(s)&&/143 kg/.test(await text('.sf-hero'))&&!/Steps to the goal/.test(s),s);
+      const s=await text('.sf-all');must(/3 more sessions to see the pace/.test(s)&&/143 kg/.test(await text('.sf-hero'))&&!/Steps to the goal/.test(s),s);
     });
     await t('no gym session at all: one plain line, and no row in Statistics',async()=>{
       await ev(()=>{ST.sessions=[];save();NAV=[];go('strength')});await wait();must(/Nothing to show yet/.test(await text('.k-body')),await text('.k-body'));is(await ev(()=>sfcOpenRow()),'');
