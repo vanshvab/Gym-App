@@ -30501,5 +30501,572 @@
   "screen": "viewMe",
   "block": "viewMe",
   "view": "як є"
+ },
+ "nd-food-strategy|button|Year plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "sheet:year plan: how it is counted|button|Close": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearHow",
+  "block": "year plan: how it is counted",
+  "view": "як є"
+ },
+ "sheet:year plan: more|button|Add a period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearMore",
+  "block": "year plan: more",
+  "view": "як є"
+ },
+ "sheet:year plan: more|button|Close": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearMore",
+  "block": "year plan: more",
+  "view": "як є"
+ },
+ "sheet:year plan: more|button|How it is counted": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearMore",
+  "block": "year plan: more",
+  "view": "як є"
+ },
+ "sheet:year plan: more|button|Order and start": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearMore",
+  "block": "year plan: more",
+  "view": "як є"
+ },
+ "strategy|button|Year plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "strategy",
+  "block": "strategy",
+  "view": "як є"
+ },
+ "yearorder|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move down: Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move down: Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move down: Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move up: Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move up: Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move up: Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|tab|Start of the phase": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|tab|Today": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearper new|button|Add": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|tab|Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|tab|Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|tab|Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|tab|Recomposition": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|textbox|Weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|button|Delete the period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|tab|Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|tab|Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|tab|Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|tab|Recomposition": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|textbox|Weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|button|Delete the period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Aggressive": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Conservative": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|For weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Recommended": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Recomposition": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|To a weight": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|textbox|End weight, kg": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearplan draft|button|Add a period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|Make the plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Not now": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Switch": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Add a period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Make the plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan no weight|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan no weight|button|Record weight": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Add a period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Make the plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Change: Recomposition, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
  }
 }

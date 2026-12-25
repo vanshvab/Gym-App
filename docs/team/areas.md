@@ -51,6 +51,7 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 ## 💊 Nutrition, phases, supplements
 - `domain/nutrition.js`, `diet.js`, `energy.js`, `fuel.js`, `meal-windows.js`, `supplements.js`, `supp-safety.js`, `water.js`, `nutrients.js`
 - `ui/screen-supps.js`, `screen-strategy.js`
+- the year plan: `ui/screen-year.js`, `domain/year-plan.js`, `data/strings/year.js`
 
 ## 🍽 Food base
 - `domain/food*.js`, `data/food-icons.js`, and the food fixtures under `test/fixtures`

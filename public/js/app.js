@@ -57,6 +57,9 @@ function viewFor(cur,ob){
     if(cur.screen==='shared')return viewShared(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewFoodTab('strategy');
+    if(cur.screen==='yearplan')return viewYearPlan();            // food periods a year ahead (ui/screen-year.js)
+    if(cur.screen==='yearper')return viewYearPer(cur.params);
+    if(cur.screen==='yearorder')return viewYearOrder();
     if(cur.screen==='recipes')return viewFoodTab('recipes');
     if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
@@ -362,6 +365,7 @@ function render(){
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
+  try{yearAfterRender(now)}catch(e){}   // a period of the year plan keeps what is typed (ui/screen-year.js)
   try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
   try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen

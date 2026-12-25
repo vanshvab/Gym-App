@@ -167,6 +167,15 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     for(const s of ['periods','periodPick']){eq(await ev(s=>{NAV=[];go(s,{w:'a'});return[document.querySelectorAll('.pp-two,#ppform').length,!!document.querySelector('.pro-mark')]},s),[0,true],s);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','periods'],s)}
     await as(A.paid);eq(await row(),[true,false]);await ev(()=>{NAV=[];periodsOpen()});eq([(await at()).scr,await ev(()=>document.querySelectorAll('.pp-two').length)],['periods',1]);
     await ev(()=>{NAV=[];PRO={tok:PRO.tok,me:null,err:'',busy:null,at:0};go('periods')});eq(await ev(()=>document.querySelectorAll('.pp-two').length),1,'closed on a guess')});
+  await t('the year plan: closed by the plan the row says Pro and leads there, a screen opened again shows no plan; one already made stays open and can be changed',async()=>{
+    const Y=require('./year-plan-seed.js'), run=js=>ev(js=>{(0,eval)(js)},js);
+    const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=yearRow();return[!!d.querySelector('button'),!!d.querySelector('.k-pro')]});
+    await as(A.free);await run(Y.FILL+';yearDrop()');eq(await row(),[true,true]);
+    await ev(()=>yearPlanOpen());eq(await at().then(x=>[x.scr,x.why]),['pro','year']);
+    for(const s of ['yearplan','yearper','yearorder']){eq(await ev(s=>{NAV=[];go(s,{id:''});return[document.querySelectorAll('.yp-top,.yp-form').length,!!document.querySelector('.pro-mark')]},s),[0,true],s);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','year'],s)}
+    await run(Y.PLAN());eq(await row(),[true,false],'a plan already made is closed');await ev(()=>{NAV=[];yearPlanOpen()});eq([(await at()).scr,await ev(()=>document.querySelectorAll('.yp-top').length)],['yearplan',1]);
+    eq(await ev(()=>{go('yearper',{id:'a'});return document.querySelectorAll('.yp-form').length}),1);
+    await as(A.paid);await run('yearDrop()');eq(await row(),[true,false]);await ev(()=>{NAV=[];yearPlanOpen()});eq((await at()).scr,'yearplan');await run(Y.UNDO)});
   await t('interval workouts: with 5 kept a new one still goes to the calendar and is not kept; the box to keep it leads to Pro and the work is there on Back; one from a file takes no place',async()=>{
     const fill=n=>ev(n=>{ST.stw=[];for(let i=0;i<n;i++)stwSave(Object.assign(stwFromTpl(calTplKeys('bike')[0],'bike'),{id:'w'+i,sport:'bike',tpl:'',name:'W'+i}));return stwList().length},n);
     const build=()=>ev(()=>{NAV=[{screen:'sport',params:{}}];go('calEdit',{sport:'bike'});return NAV.length});

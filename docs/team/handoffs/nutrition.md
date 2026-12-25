@@ -2,6 +2,20 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 25 Dec — The year plan (Ivan, of the picture: «Дуже кайфово»)
+
+- **What:** up to six food periods in a chain (`domain/year-plan.js`, `ui/screen-year.js`, `data/strings/year.js`). Opened
+  by `yearPlanOpen()`, one row on Strategy (`yearRow()`). Stored as one decision, `food.year` (`SYNC_DECISIONS`), cleaned in
+  `normalizeFood()`; deleting writes `st:'off'`.
+- **No formula of its own:** `dietTarget`, `targetsFor`, `estimateTdee`, `dietNewPhase`, stepped week by week. S390, S391.
+- **Refused, not warned about:** cut over 16 weeks (the running one counts), fast pace over 6, too little time between
+  cuts, under 18 or age unknown, a marked pregnancy, body fat under the low limit, body mass index under 18.5, no height,
+  no room above the calorie floor, bulk from the high body-fat limit, over 52 weeks.
+- **A period begins:** `yearDueCard()` on Food asks once; the tap goes through `goalConfirm()`, then `yearGo()` calls
+  `startPhase` and `phaseNote`. Nothing changes without it.
+- **Open:** the app keeps no future strength cycles, so only the one under way is drawn; there is no state for an eating
+  disorder and none for pregnancy outside the imported cycle mark; the Pro lock is the coordinator's.
+
 ## 24 Dec — Supplement reminders reach 35 days ahead (Ivan: «Нагадування треба»)
 
 - The phone sends 35 days (it was 7), and the next day of anything rarer; the server folds equal days into one record
