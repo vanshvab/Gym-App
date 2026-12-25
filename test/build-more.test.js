@@ -46,7 +46,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('a run counts steps, 210 of them if it must; a slip of 17 is not kept; other sports are not asked',async()=>{
       await open('run',RP);await step(1);must((await text('.sb .k-row')).includes('steps/min'),await text('.sb .k-row'));await row('Cadence');await wait(300);await keys('210');is((await leaf(1)).cad,{lo:210,hi:210});await key('hide');
-      await type('sb_c','17');await key('hide');is([await val('sb_c'),(await leaf(1)).cad.hi],['210',210]);await open('other');await step(1);must(!/Cadence/.test(await text('.sb')),'asked in other');
+      await type('sb_c','17');is(await ev(()=>$('#sb_c').getAttribute('aria-invalid')),'true');await key('hide');is([await val('sb_c'),(await leaf(1)).cad.hi],['210',210]);await open('other');await step(1);must(!/Cadence/.test(await text('.sb')),'asked in other');
     });
     /* ---------- until Lap ---------- */
     await t('until Lap: "from 15 min", the row says until Lap, no load is made up, and the length comes back with Time',async()=>{
@@ -60,6 +60,8 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await open('bike',`()=>stwIds([{k:'warm',dur:{t:'lap',v:0},tgt:null},{k:'work',dur:{t:'time',v:600},tgt:{m:'power',lo:60,hi:100,ramp:'down'},cad:{lo:90,hi:95}},stwS('cool',5,'power',50)])`);await ev(()=>sbSave());await wait(500);
       const r=await ev(()=>{const x=calList()[0], w=stwList()[0], bare=l=>JSON.stringify(l), mine=JSON.parse(JSON.stringify(ST)), theirs=JSON.parse(JSON.stringify(ST));theirs.cal={};theirs.stw=[];const m=syncMerge(theirs,mine);return[calLine(x),bare(m.cal[x.id].steps)===bare(x.steps),bare(m.stw.find(y=>y.id===w.id).steps)===bare(w.steps),x.steps[1].tgt.ramp,x.steps[1].cad]});
       is(r,['from 15 min',true,true,'down',{lo:90,hi:95}]);await ev(()=>{NAV=[];go('calItem',{id:calList()[0].id})});await wait();const s=await text('#view');for(const w of ['until Lap','250 → 150 W','90–95 rpm'])must(s.includes(w),w+' is not in '+s);must(!/NaN|undefined/.test(s),s);
+      const say=async k=>{await ev(k=>wsPlace(calList()[0].id,k),k);await wait();const x=await text('#scrim p');await ev(()=>closeSheet());await wait();return x};
+      const g=await say('garmin'), z=await say('zwift');must(/staircase of level steps/.test(g),'Garmin: '+g);must(/steps until the Lap button/.test(z)&&/Warm-up until Lap/.test(z),'Zwift: '+z);
     });
     /* ---------- sets ---------- */
     await t('5 × 1 min becomes 3 sets with a long rest: read, counted, and one Undo away',async()=>{
@@ -70,7 +72,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await t('both numbers of sets are typed, a step inside is changed, and no third level is offered',async()=>{
       await open('run',RP);await wait(650);await ev(()=>sbMkSets(safeId(SB.steps[1].id)));await wait(700);await p.locator('.sb-n input').nth(0).tap();await wait(260);await keys('4');await key('hide');await wait(700);await p.locator('.sb-n input').nth(1).tap();await wait(260);await keys('8');await key('hide');
       is(await ev(()=>[SB.steps[1].n,SB.steps[1].steps[0].n]),[4,8]);await step(1);await type('sb_d',['2',':','0','0']);await key('hide');await back();is(await ev(()=>SB.steps[1].steps[0].steps[0].dur.v),120);
-      for(const i of [0,1]){await wait(650);await p.locator('.sb-rept').nth(i).tap();await wait();must(!/Make it sets/.test(await text('#scrim')),'offered in '+i);await ev(()=>closeSheet());await wait()}
+      for(const i of [0,1]){await wait(650);await p.locator('.sb-rept').nth(i).tap();await wait();const x=await text('#scrim .k-row');must(/Remove the/.test(x)&&!/Make it sets/.test(x),'offered in '+i+': '+x);await ev(()=>closeSheet());await wait()}
     });
     await t('dropping the sets leaves the repeat as it was, without the rest between them; Undo brings the sets back',async()=>{
       await open('run',RP);const was=await ev(()=>JSON.stringify(SB.steps));await ev(()=>sbMkSets(safeId(SB.steps[1].id)));const sets=await ev(()=>JSON.stringify(SB.steps));await wait(700);await p.locator('.sb-rept').first().tap();await wait();await row('drop the sets','#scrim .k-row');

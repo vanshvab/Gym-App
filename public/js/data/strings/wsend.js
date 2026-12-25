@@ -29,7 +29,7 @@ strings('wsend',{
   noBoth:  ['This file holds only power and time, and the workout has steps by heart rate and by distance. Send it to a Garmin, or change these steps.','Цей файл знає лише потужність і час, а в тренуванні є кроки за пульсом і за відстанню. Надішли його на Garmin або зміни ці кроки.'],
   noLap:   ['This file needs a time for every step, and the workout has steps until the Lap button. Send it to a Garmin, or give the steps a time.','У цьому файлі кожен крок має час, а в тренуванні є кроки до кнопки Lap. Надішли його на Garmin або вкажи крокам час.'],
   noSome:  ['This file holds only power and time. These steps need something else. Send the workout to a Garmin, or change them.','Цей файл знає лише потужність і час, а цим крокам треба інше. Надішли тренування на Garmin або зміни їх.'],
-  stairs:  ['This file has no gradual change, so it goes in even steps of about a minute.','У цьому файлі немає плавної зміни, тож вона піде рівними сходинками приблизно по хвилині.'],
+  stairs:  ['This file has no gradual change, so it goes as a staircase of level steps.','У цьому файлі немає плавної зміни, тож вона піде рівними сходинками.'],
   noThr:   ['A Garmin needs exact numbers, and your threshold is not set yet.','Для Garmin потрібні точні числа, а твій поріг ще не вказано.'],
   setThr:  ['Set the threshold','Вказати поріг'],
   bad:     ['This workout does not fit in a file: too many steps.','Тренування не вміщується у файл: забагато кроків.']

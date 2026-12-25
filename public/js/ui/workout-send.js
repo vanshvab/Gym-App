@@ -52,8 +52,7 @@ function wsPlace(id,pid){
     if(f.err==='thr')out.push(uiBtn(t('wsend.setThr'),"closeSheet();go('thrEdit',{kind:'"+safeId(f.need)+"',sc:'"+safeId(x.sport)+"'})",'primary'));
   }else{
     out.push('<ol class="ws-how">'+p.how.map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>');
-    out.push('<p class="sm muted">'+(p.ext==='zwo'?esc(thr?t('wsend.thr',{v:fmtNum(thr)}):t('wsend.thrNo'))+' ':'')+esc(t('wsend.copy'))+'</p>');
-    if(f.stairs)out.push('<p class="sm muted">'+esc(t('wsend.stairs'))+'</p>');
+    out.push('<p class="sm muted">'+(p.ext==='zwo'?esc(thr?t('wsend.thr',{v:fmtNum(thr)}):t('wsend.thrNo'))+' ':'')+(f.stairs?esc(t('wsend.stairs'))+' ':'')+esc(t('wsend.copy'))+'</p>');
     out.push(uiBtn(t(wsShares(f)?'wsend.share':'wsend.save'),'wsGo('+calArg(id)+",'"+p.id+"')",'primary'));
   }
   if(back)out.push(back);
