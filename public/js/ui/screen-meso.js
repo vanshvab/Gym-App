@@ -328,6 +328,7 @@ function viewMesoEdit(p){
   const m=ST.mesos.find(x=>x.id===p.id);
   if(!m)return'<button class="backlink" onclick="navBack()">‹ Назад</button>';
   PE=m.id;
+  if(typeof dpeOn==='function'&&dpeOn())return dpeView(m);   // on a computer: ui/desk-prog.js
   const w=viewWeek(m), dl=isDeload(m,w);
   let h='<button class="backlink" onclick="navBack()">‹ Назад</button>'+
     '<button class="pehead" onclick="peRenamePlan()"><h2>'+esc(m.name)+'</h2>'+icon('edit',17)+'</button>'+
