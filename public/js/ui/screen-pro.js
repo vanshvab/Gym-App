@@ -158,9 +158,9 @@ function proLabelPic(){
 }
 const PRO_YEAR=[26,31,29,38,36,45,24,50,58,55,66,72];   // an example year, month by month; the free plan sees the last three
 const proYearPic=()=>'<div class="pro-bars">'+PRO_YEAR.map((h,i)=>'<i'+(i>8?' class="open"':'')+' style="height:'+h+'%"></i>').join('')+'</div>';
-const proJarPic=()=>'<svg class="pro-jar" viewBox="0 0 92 132"><defs><linearGradient id="pro_jg"><stop offset="0" stop-color="#55555B"/><stop offset=".35" stop-color="#9A9AA2"/><stop offset="1" stop-color="#4A4A50"/></linearGradient>'+
+const proJarPic=()=>'<div class="pro-jar"><svg viewBox="0 0 92 132"><defs><linearGradient id="pro_jg"><stop offset="0" stop-color="#55555B"/><stop offset=".35" stop-color="#9A9AA2"/><stop offset="1" stop-color="#4A4A50"/></linearGradient>'+
   '<linearGradient id="pro_jv"><stop offset="0" stop-color="#5B3BB4"/><stop offset=".35" stop-color="#7650E8"/><stop offset="1" stop-color="#5233A8"/></linearGradient></defs><rect x="22" y="4" width="48" height="22" rx="6" fill="url(#pro_jg)"/>'+
-  '<path d="M8 48q0-18 18-18h40q18 0 18 18v84H8z" fill="url(#pro_jg)"/><rect x="8" y="58" width="76" height="48" fill="url(#pro_jv)"/><text x="46" y="87" text-anchor="middle"'+(t('pro.suppX').length>7?' class="long"':'')+'>'+esc(t('pro.suppX'))+'</text></svg>';
+  '<path d="M8 48q0-18 18-18h40q18 0 18 18v84H8z" fill="url(#pro_jg)"/><rect x="8" y="58" width="76" height="48" fill="url(#pro_jv)"/></svg><i'+(t('pro.suppX').length>7?' class="long"':'')+'>'+esc(t('pro.suppX'))+'</i></div>';
 /* A week as the report says it, with example numbers. */
 const proWeekPic=()=>'<div class="pro-week">'+[['pro.weekA','pro.weekAL'],['pro.weekB','pro.weekBL'],['pro.weekC','pro.weekCL']].map(x=>'<div><i>'+esc(t(x[0]))+'</i><span>'+esc(t(x[1]))+'</span></div>').join('')+'</div>';
 const proWhyPic=()=>'<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"><p><i>'+esc(t('pro.whyX'))+'</i><span>'+esc(t('pro.whyXL'))+'</span></p></div>';
@@ -175,7 +175,7 @@ const proLine=(d,cls,box,w)=>'<svg class="'+cls+'" viewBox="'+box+'" aria-hidden
 const PRO_INF='M14 8c-2.600-3.600-4.700-5.400-7.200-5.400a5.400 5.400 0 0 0 0 10.800C9.300 13.400 11.400 11.600 14 8s4.700-5.400 7.200-5.400a5.400 5.400 0 0 1 0 10.800C18.700 13.400 16.600 11.600 14 8z';
 /* One line of the comparison. free: what the free plan holds; pro: words, or nothing for "no limit". A sign is read out in words. */
 function proRow(id,title,text,free,pro){
-  const said=(cls,see,say)=>'<span class="'+cls+'"><span aria-hidden="true">'+see+'</span><span class="vh">'+esc(say)+'</span></span>';
+  const said=(cls,see,say)=>'<span class="'+cls+'" role="img" aria-label="'+esc(say)+'"><span aria-hidden="true">'+see+'</span></span>';
   return'<li class="pro-item pro-row" data-item="'+id+'">'+proLine(PRO_IC[id],'pro-ic','0 0 24 24',1.9)+'<div><b>'+esc(title)+'</b><p>'+esc(text)+'</p></div>'+
     said('pro-f',esc(free==null?'–':free),t('pro.sayFree',{x:free==null?t('pro.sayNone'):free}))+
     said('pro-p',id==='ai'?proLine('M5 12.500l4.500 4.500L19 7.500','pro-has','0 0 24 24',3):pro?esc(pro):proLine(PRO_INF,'pro-inf','0 0 28 16',2.6),t('pro.sayPro',{x:id==='ai'?t('pro.sayIn'):pro||t('pro.sayAll')}))+'</li>';

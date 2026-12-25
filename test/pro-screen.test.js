@@ -225,7 +225,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       const r=await ev(()=>{const s=document.querySelector('.pro-strip'),c=[...s.children].map(e=>e.getBoundingClientRect()),d=document.scrollingElement;s.scrollLeft=9999;
         const e=s.lastElementChild.getBoundingClientRect(),x=[[...new Set(c.map(b=>Math.round(b.width)+'x'+Math.round(b.height)))].length,s.scrollLeft>500,e.right<=innerWidth,d.scrollWidth<=innerWidth];s.scrollLeft=0;return x});
       eq(r,[1,true,true,true],'sizes, swipes, the last one whole, the page');
-      const say=k=>ev(k=>[...document.querySelectorAll('.pro-row[data-item='+k+'] .vh')].map(e=>e.textContent),k);
+      const say=k=>ev(k=>[...document.querySelectorAll('.pro-row[data-item='+k+']>[role=img]')].map(e=>e.getAttribute('aria-label')),k);
       eq(await say('programs'),lang==='uk'?['Без Pro: 5','З Pro: без ліміту']:['Without Pro: 5','With Pro: no limit']);eq(await say('ai'),lang==='uk'?['Без Pro: немає','З Pro: є']:['Without Pro: not included','With Pro: included']);
       eq(await ev(()=>[document.querySelector('.pro-seenn b').textContent===(CL().user.name||ST.profile.name),document.querySelectorAll('.pro-seen .pro-face').length,document.querySelectorAll('.pro-seen .k-pro').length]),[true,1,1])});
     await t(lang+': each state leads with a picture of its own, drawn from the files of the theme on screen, and never cut at the sides',async()=>{
