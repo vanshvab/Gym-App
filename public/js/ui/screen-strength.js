@@ -106,9 +106,9 @@ function sfcOthers(L,cur){
 function viewStrength(){
   if(sfcShut())return uiScreen({title:t('sfc.title'),compact:true,body:uiList([uiRow({label:esc(t('pro.whyStr')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('strength')"})])});
   const L=sfLifts(), r=sfcPick(L), more='<button type="button" class="iconbtn plain" aria-label="'+esc(t('sfc.more'))+'" onclick="sfcMore()">'+icon('more',20)+'</button>';
-  if(!r)return uiScreen({title:t('sfc.title'),compact:true,right:more,body:'<div class="sf"><div class="card sf-card"><h3>'+esc(t('sfc.noneT'))+'</h3><p class="muted">'+esc(t('sfc.none'))+'</p></div></div>'});
+  if(!r)return uiScreen({title:t('sfc.title'),compact:true,right:more,body:'<div class="sf-all"><div class="card sf-card"><h3>'+esc(t('sfc.noneT'))+'</h3><p class="muted">'+esc(t('sfc.none'))+'</p></div></div>'});
   const tabs=L.main.some(x=>x.id===r.id)?L.main:L.main.concat([r]);
-  return uiScreen({title:t('sfc.title'),compact:true,right:more,body:'<div class="sf">'+
+  return uiScreen({title:t('sfc.title'),compact:true,right:more,body:'<div class="sf-all">'+
     (tabs.length>1?uiSeg({id:'sfc',start:true,label:t('sfc.lift'),cur:r.id,act:'sfcSet({v})',items:tabs.map(x=>[x.id,exNameIn(x.id)])}):'<h3 class="sf-one">'+esc(exNameIn(r.id))+'</h3>')+
     '<div class="sf-top">'+sfcHero(r)+(sfcThree(r)||sfcWhy(r))+'</div>'+(r.state==='flat'?sfcWhy(r):'')+sfcChart(r)+sfcSteps(r)+sfcBasis(r)+sfcOthers(L,r.id)+'</div>'});
 }
