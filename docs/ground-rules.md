@@ -97,6 +97,7 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
     - A second way in with the same confirmed email opens the same account. With another email no second account is made without
       asking, and a way in is linked only after the person has proved the existing account is theirs.
     - `syncFillIn` (`data/sync.js`), `nameFill` (`worker/oauth.js`); held by `test/signin-fills-only.test.js`, all six orders.
+    - «Уже маєш акаунт?» before a second account: `oauthNew` (`worker/oauth.js`), `test/signin-have-account.test.js`.
 
 ## 6. Stores, partners, accounts
 

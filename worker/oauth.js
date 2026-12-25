@@ -26,6 +26,8 @@ import { avatarCheck, avatarB64, AVA_MAX } from './avatar.js';
 
 const OA_FLOW_TTL = 10 * 60 * 1000;   /* long enough to pick an account */
 const OA_CODE_TTL = 60 * 1000;        /* the app redeems it immediately */
+const OA_NEW_TTL = 30 * 60 * 1000;    /* long enough to sign in to the account they already have, by a letter too */
+const OA_NEW_COOKIE = '__Secure-oh_new';
 
 const GOOGLE = {
   id: 'google',
@@ -62,13 +64,16 @@ async function oauthMake(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS oauth_flow (
       state TEXT PRIMARY KEY, provider TEXT NOT NULL, verifier TEXT NOT NULL,
       origin TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
-      used_at INTEGER)`),
+      used_at INTEGER, ask INTEGER)`),
     /* The one-time code the browser carries home. It holds a user id and no
        token: nothing worth stealing is written down, and the session is
        minted only when the app asks for it over a POST. */
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS oauth_exchange (
       code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL,
-      expires_at INTEGER NOT NULL, used_at INTEGER, via TEXT, photo TEXT)`)
+      expires_at INTEGER NOT NULL, used_at INTEGER, via TEXT, photo TEXT)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS oauth_new (
+      id TEXT PRIMARY KEY, provider TEXT NOT NULL, subject TEXT NOT NULL, email TEXT NOT NULL,
+      name TEXT, photo TEXT, expires_at INTEGER NOT NULL)`)
   ]);
 }
 
@@ -93,9 +98,9 @@ async function oauthStart(env, url, providerKey) {
   const challenge = oaB64Url(await oaSha256Raw(verifier));
 
   await env.DB.prepare(
-    `INSERT INTO oauth_flow (state, provider, verifier, origin, created_at, expires_at)
-     VALUES (?1,?2,?3,?4,?5,?6)`
-  ).bind(state, P.id, verifier, url.origin, oaNow(), oaNow() + OA_FLOW_TTL).run();
+    `INSERT INTO oauth_flow (state, provider, verifier, origin, created_at, expires_at, ask)
+     VALUES (?1,?2,?3,?4,?5,?6,?7)`
+  ).bind(state, P.id, verifier, url.origin, oaNow(), oaNow() + OA_FLOW_TTL, url.searchParams.get('ask') ? 1 : null).run();
 
   const q = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
@@ -216,7 +221,8 @@ async function oauthCallback(env, url, providerKey, deps, cookieState) {
   const who = oaReadIdToken(tok.id_token, env.GOOGLE_CLIENT_ID, P, oaNow());
   if (who.error) return { error: who.error, status: 401 };
 
-  const user = await oauthUser(env, P.id, who, deps);
+  const user = await oauthUser(env, P.id, who, deps, flow.ask);
+  if (user.fresh) return { redirect: flow.origin + '/?signin_new=' + P.id, fresh: user.fresh };
   /* Home, carrying the one-time code and nothing else. */
   return { redirect: flow.origin + '/?signin=' + await issueExchange(env, user.id, { via: P.id, photo: who.photo }) };
 }
@@ -240,7 +246,7 @@ async function issueExchange(env, userId, from) {
    change. Only if no link exists do we fall back to the address, and only
    because the provider has just sworn it is verified — the check above has
    already refused anything else. */
-async function oauthUser(env, provider, who, deps) {
+async function oauthUser(env, provider, who, deps, ask) {
   const link = await env.DB.prepare(
     'SELECT user_id FROM identities WHERE provider = ?1 AND subject = ?2'
   ).bind(provider, who.sub).first();
@@ -253,6 +259,7 @@ async function oauthUser(env, provider, who, deps) {
       .bind(provider, who.sub).run();
   }
   if (!who.email) return null;           // Apple can leave the address out; nobody new is made without one
+  if (ask && !(await env.DB.prepare('SELECT 1 FROM users WHERE email = ?1').bind(who.email).first())) return { fresh: await newKeep(env, provider, who) };
   const u = await deps.userForEmail(env, who.email);
   await env.DB.prepare(
     `INSERT OR IGNORE INTO identities (provider, subject, user_id, email, created_at)
@@ -260,6 +267,40 @@ async function oauthUser(env, provider, who, deps) {
   ).bind(provider, who.sub, u.id, who.email, oaNow()).run();
   return nameFill(env, u, who.name);
 }
+
+/* ---------- nobody has this address yet ----------
+   Ivan, 24 Dec: a second account is never made in silence. The person may have one under another address (Apple can give a
+   hidden one), so the app asks first (`ask`, sent by an app that can: an older copy of it still gets its account at once).
+   What the provider proved waits in oauth_new, and the browser that proved it holds the key to it in a cookie no script and
+   no address bar sees. That is the lock: with a key in a link, a stranger could have a person add the stranger's Google to
+   the person's own account. Taken once, by a yes or a no; not taken, it is gone in half an hour. */
+async function newKeep(env, provider, who) {
+  const key = oaRandom(32);
+  await env.DB.prepare('INSERT INTO oauth_new (id, provider, subject, email, name, photo, expires_at) VALUES (?1,?2,?3,?4,?5,?6,?7)')
+    .bind(await oaSha256Hex(key), provider, who.sub, who.email, who.name || null, who.photo || null, oaNow() + OA_NEW_TTL).run();
+  return key;
+}
+const newCookie = key => OA_NEW_COOKIE + '=' + (key || '') + '; Path=/api/auth; Max-Age=' + (key ? OA_NEW_TTL / 1000 : 0) + '; HttpOnly; Secure; SameSite=Lax';
+/* {user, via, photo} or {error, status}. `sent`: the key as the App Store app sends it, which has no cookies here
+   (worker/native.js) and got it in the answer to its own request, never in an address. `me`: the account to add it to, with its own session already proven; without one
+   the answer was "no, a new one". */
+async function oauthNew(env, cookie, sent, me, deps) {
+  await oauthTables(env);
+  const key = (String(cookie || '').match(new RegExp('(?:^|;\\s*)' + OA_NEW_COOKIE + '=([0-9a-f]{64})(?:;|$)')) || [])[1] || (/^[0-9a-f]{64}$/.test(sent) ? sent : '');
+  const w = key && await env.DB.prepare('DELETE FROM oauth_new WHERE id = ?1 AND expires_at > ?2 RETURNING *').bind(await oaSha256Hex(key), oaNow()).first();
+  if (!w) return { error: 'link.gone', status: 409 };
+  if (me) {
+    await env.DB.prepare('INSERT OR IGNORE INTO identities (provider, subject, user_id, email, created_at) VALUES (?1,?2,?3,?4,?5)')
+      .bind(w.provider, w.subject, me.id, w.email, oaNow()).run();
+  }
+  /* Finds the link just made, or the one another phone made meanwhile; otherwise makes the account. */
+  const u = await oauthUser(env, w.provider, { sub: w.subject, email: w.email, name: w.name }, deps);
+  if (me && u.id !== me.id) return { error: 'link.taken', status: 409 };
+  if (w.provider === 'apple')
+    await env.DB.prepare('UPDATE apple_tokens SET user_id = ?1, gone_at = NULL WHERE subject = ?2 AND user_id IS NULL').bind(u.id, w.subject).run();
+  return oauthExchange(env, await issueExchange(env, u.id, { via: w.provider, photo: w.photo }), deps);
+}
+
 /* A name from Google or Apple fills an empty one and never overwrites a chosen one: the person's own name is theirs, not
    the provider's. '' is a name taken off on purpose (POST me) and stays. On every sign-in, a known link's too: Google's was dropped for everyone linked before they had a name. */
 async function nameFill(env, u, name) {
@@ -308,9 +349,10 @@ async function oauthSweep(env) {
   await oauthTables(env);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM oauth_flow WHERE expires_at < ?1').bind(oaNow() - OA_FLOW_TTL),
-    env.DB.prepare('DELETE FROM oauth_exchange WHERE expires_at < ?1').bind(oaNow() - OA_CODE_TTL)
+    env.DB.prepare('DELETE FROM oauth_exchange WHERE expires_at < ?1').bind(oaNow() - OA_CODE_TTL),
+    env.DB.prepare('DELETE FROM oauth_new WHERE expires_at < ?1').bind(oaNow())
   ]);
 }
 
-export { oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, OA_STATE_COOKIE, oaStateFromCookie, oauthUser, oauthTables, oauthSweep,
+export { oauthNew, newCookie, OA_NEW_TTL, oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, OA_STATE_COOKIE, oaStateFromCookie, oauthUser, oauthTables, oauthSweep,
          oaReadIdToken, oaB64Url, oaB64UrlDecode, PROVIDERS, OA_FLOW_TTL, OA_CODE_TTL };

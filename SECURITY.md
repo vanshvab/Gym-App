@@ -108,6 +108,12 @@ IP не зберігається: лише SHA-256 від `кошик:IP` (`rate
 прив'язується за `sub` Google, а не за адресою (адреса може змінити власника).
 Секрет клієнта не покидає Worker.
 
+**An address no account has** (Google and Apple). Nothing is created: what the provider proved waits in `oauth_new` for
+30 minutes and is taken once, by `POST auth/new` (a new account) or `POST auth/link` (added to the account whose session asks).
+The key to it is a `__Secure-` cookie, `HttpOnly; Secure; SameSite=Lax`, only its hash is stored, and it is never in an address:
+otherwise a link could make a person add a stranger's Google to their own account. The App Store app, which has no cookies here,
+gets the key in the answer to its own request. Held by `test/signin-have-account.test.js`.
+
 ### Apple
 
 `worker/apple.js`: застосунок з App Store (`APPLE_CLIENT_ID`) і сайт (`APPLE_WEB_CLIENT_ID`); токен для одного не діє в другому. Токен особи приймається, коли його підписано ключем, який

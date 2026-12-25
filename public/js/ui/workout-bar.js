@@ -30,7 +30,7 @@ function saveUI(){
 /* Whether the address carries a link that decides where the app opens:
    a pulse action, Claude's request, Garmin's return, a friend's invitation,
    or the way back from signing in. */
-function uiLinked(){return typeof location!=='undefined'&&/[?&](open|claude|garmin|pro|add|signin|signin_error)=/.test(location.search||'')}
+function uiLinked(){return typeof location!=='undefined'&&/[?&](open|claude|garmin|pro|add|signin|signin_new|signin_error)=/.test(location.search||'')}
 /* Whether the app can draw a screen of this name (the routes of viewFor). */
 function uiKnownScreen(name){
   return /^[A-Za-z]+$/.test(name)&&viewFor.toString().indexOf("cur.screen==='"+name+"'")>=0;

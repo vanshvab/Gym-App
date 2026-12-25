@@ -7,7 +7,7 @@
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
-import { oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
+import { oauthStart, oauthCallback, oauthExchange, oauthPhoto, oauthNew, newCookie, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readRaw, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
 import { appPreflight, appReadable } from './native.js';
@@ -1488,7 +1488,9 @@ const ROUTES = checkRoutes([
        app: send them back to the sign-in screen with a reason rather than
        leaving them on a bare JSON page they cannot do anything with. */
     const to = r.error ? url.origin + '/?signin_error=' + encodeURIComponent(r.error) : r.redirect;
-    return new Response(null, { status: 302, headers: { location: to, 'set-cookie': clear } });
+    const h = new Headers({ location: to, 'set-cookie': clear });
+    if (r.fresh) h.append('set-cookie', newCookie(r.fresh));
+    return new Response(null, { status: 302, headers: h });
   } },
   /* The one-time code, traded for a session. This is the only step that
      hands out a token, and it happens over a POST the app makes itself —
@@ -1498,15 +1500,26 @@ const ROUTES = checkRoutes([
     if (r.error) return bad(r.error, r.status || 401);
     return json(await signedInAs(env, r.user, r.via, r.photo));
   } },
+  /* Google or Apple proved an address nobody has here (worker/oauth.js newKeep). "No, a new account" makes it and signs in; "yes" is
+     answered by signing in to the account they have, whose session then adds the new way in. */
+  { method: 'POST', path: 'auth/new', auth: 'public', rate: 'auth', handler: async ({ req, env, body }) => {
+    const r = await oauthNew(env, req.headers.get('cookie'), body.key, null, OA_DEPS);
+    return r.error ? bad(r.error, r.status) : json(await signedInAs(env, r.user, r.via, r.photo));
+  } },
+  { method: 'POST', path: 'auth/link', auth: 'user', handler: async ({ req, env, me, body }) => {
+    const r = await oauthNew(env, req.headers.get('cookie'), body.key, me, OA_DEPS);
+    return r.error ? bad(r.error, r.status) : json({ via: r.via, named: r.user.name || '', photo: !!r.photo });
+  } },
   /* Google's picture for an empty profile, once, right after signing in (worker/oauth.js oauthPhoto). */
   { method: 'POST', path: 'auth/photo', auth: 'user', handler: async ({ env, me }) => json(await oauthPhoto(env, me.id)) },
 
   /* Which ways in this server has besides the code: the App Store app shows Google only beside Apple's own, the website Apple once it is set up. */
   { method: 'GET', path: 'auth/options', auth: 'public', handler: async ({ env }) => json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), apple: appleReady(env, 'app'), appleWeb: appleReady(env, 'web') }) },
   /* --- Sign in with Apple (worker/apple.js) --- */
-  { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env }) => appleNonce(env) },
+  { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env, body }) => appleNonce(env, body) },
   { method: 'POST', path: 'auth/apple', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
     const r = await appleSignIn(env, body, OA_DEPS);
+    if (r.fresh) return json({ fresh: 'apple', key: r.fresh });       // the phone app has no cookies here (worker/native.js)
     return r.res || json(await signedInAs(env, r.user, 'apple'));
   } },
   { method: 'POST', path: 'auth/apple/events', auth: 'public', rate: 'apple', handler: async ({ env, body }) => appleEvents(env, body) },
@@ -1517,6 +1530,8 @@ const ROUTES = checkRoutes([
     await authTables(env);
     const r = await consumeCode(env, email, body.code);
     if (r.error) return bad(r.error, r.status || 401);
+    /* `have`: the person said they already have an account. A mistyped address does not make a second one. */
+    if (body.have && !(await env.DB.prepare('SELECT 1 FROM users WHERE email = ?1').bind(email).first())) return bad('link.none', 409);
     const u = await userForEmail(env, email);
     return json(await signedInAs(env, u));
   } },

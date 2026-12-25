@@ -125,7 +125,7 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
        link, the generic food search and the anonymous research counts carry
        nothing personal. A route added to this list is a decision, made here. */
     const want = [
-      'POST auth/request', 'GET /^auth\\/([a-z]+)\\/start$/', 'GET /^auth\\/([a-z]+)\\/callback$/', 'POST auth/exchange', 'POST auth/verify',
+      'POST auth/request', 'GET /^auth\\/([a-z]+)\\/start$/', 'GET /^auth\\/([a-z]+)\\/callback$/', 'POST auth/exchange', 'POST auth/new', 'POST auth/verify',
       /* Sign in with Apple (worker/apple.js), and which ways in there are; Apple's notice does nothing until its signature is proven. */
       'GET auth/options', 'POST auth/apple/nonce', 'POST auth/apple', 'POST auth/apple/events',
       /* the website's way to Apple and Apple's form coming back: nothing without this browser's own cookie. */
