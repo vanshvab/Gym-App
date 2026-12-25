@@ -773,6 +773,12 @@ const CONTROLS=[
    do:"NAV=[];go('peakPlan');[...document.querySelectorAll('#pk-plan .k-chip')][0].click()",
    read:"(function(){const p=peakOf(ST.mesos.find(x=>x.active));return p&&{r:p.reps,at:p.at>0,n:peakReps(p)}})()",
    also:x=>is(x,{r:1,at:true,n:1},'the plan\'s test type after a reload')},
+  {name:'Share my activity: a year, the square, another figure on top',
+   do:"ST.activities=(ST.activities||[]).concat({id:'shsp1',type:'run',date:today(),dur:30},{id:'shsp2',type:'bike',date:today(),dur:40});save();NAV=[];TAB='prog';shareSports();"+
+      "document.querySelectorAll('#view .k-seg button')[2].click();[].find.call(document.querySelectorAll('.spsh-fig'),b=>/'bike'/.test(b.getAttribute('onclick'))).click();"+
+      "[].find.call(document.querySelectorAll('#view .k-chip'),b=>/square/.test(b.getAttribute('onclick'))).click();NAV=[];render()",
+   read:"({r:viewOf('share.sp.r',''),f:viewOf('share.sp.fmt',''),k:viewOf('share.sp.fig',''),g:[shspRange(),shspFmt(),shspData().lead]})",
+   also:x=>is(x,{r:'y',f:'square',k:'bike',g:['y','square','bike']},'the picture came back with other choices')},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+

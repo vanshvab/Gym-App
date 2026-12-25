@@ -711,13 +711,11 @@ async function main(part){
   const pg=P.page; await pg.addScriptTag({content:'window.__LINT='+LINT.toString()});
   await pg.addScriptTag({content:'window.__OFF='+fs.readFileSync(path.join(__dirname,'fixtures','real','off-products.json'),'utf8')});
   const found={}; // key -> first context
-  /* Every pass (a phone, a language) starts from the state the first one started from. What the screens lay down for
-     themselves (food, rides, folders) used to stay for the next pass, so a screen was judged by whoever shared its part:
-     adding screens elsewhere moved the cut between parts and turned Food and Bike red (24 Dec, #569). */
-  await pg.evaluate(()=>{window.__ST0=JSON.stringify(ST)});
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
-    await pg.evaluate(()=>{ST=JSON.parse(window.__ST0)});
+    /* A seed is put back by the screen after it. Where a part ends between the two, the next pass began on the seed's state:
+       25 Dec, one new screen moved the cut behind weekAn and the food tab was measured on another person's week. */
+    await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO);
     for(const S of list){
       const sheet=S.id.startsWith('sheet:');
       /* Full rules: with the keyboard on the iPhone 13. The sideways rules:
