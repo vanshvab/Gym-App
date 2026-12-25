@@ -411,7 +411,7 @@ function fileLine(f){
   const p=f.parcel, n=p.n||{};
   if(f.kind==='garmin'){
     const bits=[];
-    if(n.byType)Object.keys(n.byType).sort((a,b)=>n.byType[b]-n.byType[a]).forEach(k=>bits.push((ACT[k]||ACT.other).n+': '+n.byType[k]));
+    if(n.byType)Object.keys(n.byType).sort(otherLast((a,b)=>n.byType[b]-n.byType[a])).forEach(k=>bits.push((ACT[k]||ACT.other).n+': '+n.byType[k]));
     return{head:'Схоже на <b>Garmin</b> — експорт даних, '+fmtSpan(p.from,p.to)+'.',
       det:bits.join(' · ')};
   }

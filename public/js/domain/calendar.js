@@ -281,7 +281,8 @@ function calWeekSummary(ws,scope){
      'shift'  everything not done yet moves n days later.
    A race never moves, nor its week, nor anything after it. Where the days before the race week run out, what no longer
    fits falls out, easy workouts first: a harder one takes the day of the latest easy one. A gym day the person put on a
-   date stays. {move:[{id, from, to}], drop:[ids], race:id|null, next:{id, from, to}|null} */
+   date stays. A workout of a plan to a start never moves either: its later weeks are not entries yet and would come on
+   top of it. The ones in those days are left out, and the plan counts its weeks again (domain/start-plan.js). {move:[{id, from, to}], drop:[ids], race:id|null, next:{id, from, to}|null} */
 function calPause(from,n,how){
   n=Math.round(+n||0);
   const r={from:from,n:n,how:how,move:[],drop:[],race:null,next:null}; if(!calDay(from)||from<today()||!(n>=1))return r;
@@ -290,14 +291,14 @@ function calPause(from,n,how){
   if(race)r.race=race.id;
   if(how==='skip'){r.drop=ahead.filter(x=>x.date<=last&&!isRace(x)).map(x=>x.id)}
   else{
-    const wall=race?addDays(race.date,1-CAL.RACE_WEEK):null, list=ahead.filter(x=>!wall||x.date<wall);
+    const wall=race?addDays(race.date,1-CAL.RACE_WEEK):null, own=ahead.filter(x=>x.prep), list=ahead.filter(x=>!x.prep&&(!wall||x.date<wall));
     const fit=[], over=[];
     list.forEach(x=>{const to=addDays(x.date,n);(wall&&to>=wall?over:fit).push({id:x.id,from:x.date,to:to,x:x})});
     /* The harder ones that ran out of days, in their order, on the days of the latest easy ones. */
     const easy=fit.filter(f=>calHard(f.x)==='easy'), hard=over.filter(o=>calHard(o.x)!=='easy').slice(0,easy.length);
     const give=hard.length?easy.slice(-hard.length):[];
     give.forEach((e,i)=>{fit.splice(fit.indexOf(e),1,Object.assign({},hard[i],{to:e.to}))});
-    r.drop=over.filter(o=>hard.indexOf(o)<0).concat(give).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0).map(o=>o.id);
+    r.drop=over.filter(o=>hard.indexOf(o)<0).concat(give,own.filter(x=>x.date<=last).map(x=>({id:x.id,from:x.date}))).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0).map(o=>o.id);
     r.move=fit.map(f=>({id:f.id,from:f.from,to:f.to}));
   }
   const stay=ahead.filter(x=>r.drop.indexOf(x.id)<0).map(x=>r.move.find(m=>m.id===x.id)||{id:x.id,from:x.date,to:x.date});

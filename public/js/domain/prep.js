@@ -1,7 +1,7 @@
 /* OVERHUMAN — preparation for a start: how a plan is kept and laid on the calendar
-   Layer rule: files under domain/ never touch the DOM. Nothing on a screen uses this yet.
+   Layer rule: files under domain/ never touch the DOM.
 
-   Spec: docs/team/specs/preparation-model.md (1, 2). What counts the weeks (levels, three sizes of plan) is not here:
+   Spec: docs/team/specs/preparation-model.md (1, 2). What counts the weeks (levels, three sizes of plan) is domain/start-plan.js:
    a plan arrives with its weeks ready, and laying it out only copies them.
 
      ST.prep[id] = {id, at, off, made, rev, v, rules, by:{run, bike, swim}, st:'on'|'done'|'stopped', goal, race, sports,

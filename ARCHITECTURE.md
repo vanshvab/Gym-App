@@ -100,6 +100,7 @@ public/
 | `domain/rebuild.js` | Той самий тиждень роботи на іншу кількість днів |
 | `domain/session-time.js` | Скільки триває тренування за типом вправи, підгонка програми під хвилини і мʼязи нижче MEV |
 | `domain/plan-edit.js` | Правка плану, що вже йде |
+| `domain/plan-undo.js` | Крок назад і вперед у правці плану: план, дні записаних тренувань і нотатка повертаються разом; якщо план відтоді змінило щось інше, кроки відпускаються |
 | `domain/plan-list.js` | Плани людини списком: який увімкнено, порядок, дії |
 | `domain/plan-folders.js` | Папки програм і вигляд: плоскі мапи в `ST.plans` (назва, порядок, згорнута, колір, іконка папки; де лежить програма, її колір, іконка, опис) і сортування, кожне значення зі своїм штампом у синку |
 | `domain/program-share.js` | Що їде з надісланою програмою чи папкою: дозволені поля, без ваг, історії й даних про тіло; чия програма. Той самий файл читає Worker |
@@ -109,6 +110,7 @@ public/
 | `domain/deload-signal.js` | Сигнал розвантаження: сила нижче двічі поспіль (S) і відновлення гірше (R); тиша й «Не зараз» з `at` (brain-spec.md §3) |
 | `domain/plan-days.js` | План на іншу кількість днів: пропозиція, хвилини, понеділок, скасування (`ui/plan-days.js`) |
 | `domain/plan-peak.js` | Peak for a record: 1–3 lifts, a 3–4 week block laid over the active plan (`m.peak`, the plan's days never rewritten), the gate, the test morning's readiness, the warm-up and three attempts, the result |
+| `domain/strength.js` | My strength: today's estimate of a lift (`liftBests`), a robust line over the logarithm of time through the sessions `liftRows` counts, what it rose in a month and over the counted weeks, the next round weight and the steps to it; or the plain reason. Nothing looks ahead |
 | `domain/plan-prio.js` | Priority muscles on one's own plan: up to three grow, the rest are held — a pure rebuild of the days (`planPrio`), the choice stored on the plan (`m.prio`), applied to days another device kept (`prioSettle`) |
 | `domain/session.js` | Тренування, що йде: годинник, таймер відпочинку, план проти зробленого |
 | `domain/session-volume.js` | Що одне тренування дає кожному мʼязу проти його тижня |
@@ -160,7 +162,8 @@ public/
 | `domain/workout-read.js` | Те саме навпаки: .ZWO, .ERG, .MRC, .FIT → тренування конструктора; чого не можна сказати точно, те називає і не вгадує |
 | `domain/ble.js` | Bluetooth-датчики без транспорту: пульс 0x2A37, швидкість/каденс 0x2A5B, потужність 0x2A63, дані велотренажера FTMS 0x2AD2, команди й відповіді FTMS 0x2AD9 |
 | `domain/calendar.js` | Календар тренувань: заплановане (`ST.cal`, рішення з `at`), що з нього зроблено, перенесення, серії, пауза чи зсув плану. Екрани — `ui/screen-cal.js` (тиждень, тренування, додавання) і `ui/cal-views.js` (день і місяць) |
-| `domain/prep.js` | Підготовка до старту: план (`ST.prep`, рішення з `at`), його записи в календарі на чотири тижні, зведення до одного плану, коли його змінили на двох телефонах. Екранів ще немає |
+| `domain/prep.js` | Підготовка до старту: план (`ST.prep`, рішення з `at`), його записи в календарі на чотири тижні, зведення до одного плану, коли його змінили на двох телефонах. Тижні рахує `domain/start-plan.js` |
+| `domain/start-plan.js` | План до старту з бігу й велосипеда: від чого він починається (12 тижнів зробленого), межі, три розміри, тижні й дні, перерахунок з того, що зроблено. Зберігає його `domain/prep.js`, старт — запис `race` у календарі. Екран — `ui/screen-start.js` |
 | `domain/gear.js` | Спорядження (`ST.gear`, рішення з `at`): речі, частини на них, обслуговування з нагадуваннями людини, на чому було тренування. Пробіг, години й дні рахуються з тренувань при читанні й ніколи не зберігаються |
 | `ui/screen-gear.js` | Екрани спорядження за перемикачем `GEAR_OPEN` (вимкнений, доки Іван не погодив текст згоди): список, річ, частини, обслуговування, старі тренування, назви з файлів, рядок у тренуванні |
 | `domain/ble-session.js` | Жива Bluetooth-сесія: секунди руху, пауза, втрата датчика, середні, зони, зважена потужність, запис активності; керування тренажером (ERG) за кроками конструктора |

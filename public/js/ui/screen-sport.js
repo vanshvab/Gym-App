@@ -77,8 +77,8 @@ function sportPlan(sc){
   const mine=stwList().filter(w=>w.sport===sc).length, ready=calTplKeys(sc).length;
   const row=(ic,l,sub,go)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go});
   return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+uiStack(uiBtn(t('build.title'),"go('calEdit',{sport:'"+sc+"'})",'primary'),
-    uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
-      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'']))+'</div>';
+    uiList([splanRow(sc),ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
+      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):''].filter(Boolean)))+'</div>';
 }
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
    what is done; where a workout can also be built for later (sportPlan) the white button is that one, and this one is quiet.

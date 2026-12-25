@@ -139,7 +139,7 @@ function recapYSport(r){
   const rows=Object.keys(by).map(k=>by[k]);if(!rows.length)return null;
   const km=sum(rows.map(x=>x.km)), min=sum(rows.map(x=>x.min)), far=rows.slice().sort((a,b)=>b.max-a.max)[0];
   const unit=km>=1?'km':'min';
-  rows.sort((a,b)=>b[unit]-a[unit]||b.n-a.n);
+  rows.sort((a,b)=>otherLast(()=>b[unit]-a[unit]||b.n-a.n)(a.k,b.k));
   return{rows,km,min,n:sum(rows.map(x=>x.n)),unit,far:far.max>0?far:null};
 }
 /* The longest run of trained weeks inside the year; the week still going cannot have been missed. */

@@ -170,6 +170,8 @@ training    public/js/domain/records.js
 training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
+training    public/js/domain/strength.js
+training    public/js/ui/screen-strength.js
 training    public/js/ui/screen-train.js
 training    public/js/ui/desk-log.js
 interface   public/js/ui/desk-pages.js
@@ -251,6 +253,8 @@ endurance   public/js/domain/workout-read.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
 endurance   public/js/domain/prep.js
+endurance   public/js/domain/start-plan.js
+endurance   public/js/ui/screen-start.js
 endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js

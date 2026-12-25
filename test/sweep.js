@@ -139,6 +139,8 @@ const SCREENS=[
    this list for LANG_SCREENS. */
 /* A week of the training calendar (ui/screen-cal.js): every kind of entry on its own day, set and never added to, so a
    second pass draws the same. */
+/* a sheet over the plan to a start, the fixture's own runs back once it is drawn */
+const SPS=require('./start-plan-seed.js'), splSheet=f=>SPS.FILL+';'+SPS.ZERO+SPS.RUN+'(x=>{'+f+'(x);'+SPS.SPS_UNDO+'})';
 const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=Object.assign({id:id,at:1,off:false,date:addDays(T,n),t:null,sport:'bike',sub:'',src:'free',kind:'easy',dur:60,dist:null,zone:null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null},x)},"+
   "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
 /* a runner who has run hard: threshold 4 m/s, five laps of 1 km in 4:00 */
@@ -151,6 +153,15 @@ const GEAR_SEED="GEAR_OPEN=true;if(ST.cloud&&ST.cloud.consent)ST.cloud.consent.g
   "(function(){const N=function(en,uk){return LANGUAGE()==='en'?en:uk},w=addDays(today(),-20)+'T00:00',b=gearAdd({kind:'bike',name:N('Black road bike','Чорний шосейний'),base:{km:1200},from:'2025-03-12'});gearAdd({kind:'bike',name:N('Gravel bike','Гравійний')});const f=gearAdd({kind:'bikeshoes',name:N('Summer cycling shoes','Літні велотуфлі')}),r=gearAdd({kind:'runshoes',name:N('Grey running shoes','Сірі бігові')}),s=gearAdd({kind:'snowboard',name:N('Piste board','Дошка для схилу')});gearRetire(gearAdd({kind:'runshoes',name:N('Old blue ones','Старі сині')}));"+
   "[['bike',b],['bike',f],['snowboard',s]].forEach(function(x){gearDefaultSet(x[0],x[1],w)});const c=gearAddSet(b,['chain','pads','tyre'],true);gearAddCare(c[1],{kind:'check',every:{m:'km',v:900}});const n=gearReplace(c[0],{when:addDays(today(),-5)});gearAddCare(n,{kind:'check',every:{m:'km',v:2000}});"+
   "gearCareDone(gearAddCare(b,{kind:'lube',every:{m:'km',v:300}}),addDays(today(),-4));gearAddCare(r,{kind:'check',every:{m:'km',v:700}});gearAddCare(s,{kind:'edge',every:{m:'days',v:3}})})()}";
+/* My strength (ui/screen-strength.js): a deadlift on the rise, a squat rising slower, a bench press standing
+   still and a press three sessions short, every five days up to yesterday. n: how many sessions the first three have.
+   The lifter's own history is put aside; SFC_END, run by the screen after them, gives it back. */
+const SFC_ASIDE="window.SFCWAS=window.SFCWAS||{s:ST.sessions,d:ST.draft,i:ST.profile.inj,b:ST.profile.injBack};";
+const SFC_END="if(window.SFCWAS){ST.sessions=SFCWAS.s;ST.draft=SFCWAS.d;ST.profile.inj=SFCWAS.i;ST.profile.injBack=SFCWAS.b;window.SFCWAS=null}";
+const SFC_SEED=n=>"(()=>{"+SFC_ASIDE+"ST.draft=null;ST.profile.inj=[];ST.profile.injBack={};const w=(a,b,i)=>a+Math.round((b-a)*Math.log(1+i/3)/Math.log(5)/2.5)*2.5, out=[];"+
+  "for(let i=0;i<"+n+";i++){const e=(id,k,r)=>({exId:id,sets:[0,1,2].map(()=>({w:k,reps:r,rir:'',done:true}))});"+
+  "const E=[e('s_deadlift',w(125,137.5,i),3),e('s_bench_press',[85,87.5,82.5,87.5][i%4],5)];if(i%2==="+(n-1)%2+")E.push(e('s_back_squat',w(105,112.5,i),4));if(i>"+(n-4)+")E.push(e('s_overhead_press',50,5));"+
+  "out.push({id:'sfc'+i,date:addDays(today(),-1-("+(n-1)+"-i)*5),start:0,dur:3600,entries:E})}ST.sessions=out;viewSet('sfc.lift','s_deadlift')})();";
 const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(function(a){return!/^gr\\d/.test(a.id)});";
 const SHEETS=[
   ['install: steps', 'instShow', "{photos:2,cycle:true,rides:true,gyms:true},true"],
@@ -162,8 +173,13 @@ const SHEETS=[
   ['zones: what a threshold is', 'thrInfo'],
   ['AI: off everywhere', 'accAiOffSheet'],
   ['curve: what the power curve is', 'curveInfo'],
+  ['strength: more', 'sfcMore'],
+  ['strength: how it is counted', 'sfcInfo'],
   ['periods: more', 'periodsMore'],
   ['periods: how it is counted', 'periodsHow'],
+  ['plan to a start: menu',  splSheet('splMore'), "'run'"],
+  ['plan to a start: how it is counted', splSheet('splHow'), "'run'"],
+  ['plan to a start: counted again', splSheet('splAgain'), "'run'"],
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
@@ -242,6 +258,7 @@ const LANG_SCREENS=[
   ...require('./recap-seed.js').SCREENS.map(s=>[s.id,s.go]),
   ...require('./year-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the year plan (Ivan, 25 Dec)
   ...require('./periods-seed.js').SCREENS.map(s=>[s.id,s.go]),   // two periods side by side (Ivan, 25 Dec)
+  ...require('./start-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the plan to a start (Ivan, 25 Dec)
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],
@@ -453,7 +470,10 @@ const ND_SCREENS=[
   ['nd-link-lost',     nd("LINKSTAT={links:[{id:'wahoo',name:'Wahoo',ready:true,on:true},{id:'polar',name:'Polar',ready:true},{id:'hammerhead',name:'Hammerhead',ready:true,lost:true}]};GSTAT=GSTAT||{available:true};CSTAT=CSTAT||{grants:[]};NAV=[{screen:'connect',params:{}},{screen:'link',params:{p:'hammerhead'}}]")],
   ['nd-curve',         nd("ST.activities=ST.activities.filter(a=>!/^cv/.test(a.id)).concat([['cv1',-200,934,466,310,262],['cv2',-20,890,452,321,274]].map(x=>({id:x[0],type:'bike',date:addDays(today(),x[1]),dur:70,pw:200,dist:35,source:'garmin',best:{5:x[2],60:x[3],300:x[4],1200:x[5],3600:236}})));NAV=[{screen:'curve',params:{}}]")],
   ['nd-curve-empty',   nd("ST.activities=ST.activities.filter(a=>!/^(cv|ac[xs]$)/.test(a.id));NAV=[{screen:'curve',params:{}}]")],
-  ['nd-zones-swim',    nd("NAV=[{screen:'zones',params:{sc:'swim'}}]")],
+  ['nd-strength',      nd(SFC_SEED(13)+"TAB='prog';NAV=[{screen:'strength',params:{}}]")],
+  ['nd-strength-few',  nd(SFC_SEED(3)+"TAB='prog';NAV=[{screen:'strength',params:{}}]")],
+  ['nd-strength-empty',nd(SFC_ASIDE+"ST.sessions=[];ST.draft=null;TAB='prog';NAV=[{screen:'strength',params:{}}]")],
+  ['nd-zones-swim',    nd(SFC_END+"NAV=[{screen:'zones',params:{sc:'swim'}}]")],
   ['nd-thr-edit',      nd("NAV=[{screen:'zones',params:{sc:'bike'}},{screen:'thrEdit',params:{kind:'power',sc:'bike'}}]")],
   ['nd-thr-pace',      nd("NAV=[{screen:'zones',params:{sc:'run'}},{screen:'thrEdit',params:{kind:'pace',sc:'run'}}]")],
   ['nd-thr-test',      nd("NAV=[{screen:'zones',params:{sc:'bike'}},{screen:'thrTest',params:{kind:'power',sc:'bike'}}]")],
@@ -584,4 +604,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={SFC_SEED,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

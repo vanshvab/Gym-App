@@ -256,6 +256,7 @@ const SCREENS=[
   ...require('./recap-seed.js').SCREENS,
   ...require('./year-plan-seed.js').SCREENS,   // the year plan (Ivan, 25 Dec; ui/screen-year.js)
   ...require('./periods-seed.js').SCREENS,   // two periods side by side (Ivan, 25 Dec; ui/screen-periods.js)
+  ...require('./start-plan-seed.js').SCREENS,   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
@@ -740,7 +741,7 @@ async function main(part){
     await pg.setViewportSize({width:w,height:h});
     /* A seed is put back by the screen after it. Where a part ends between the two, the next pass began on the seed's state:
        25 Dec, one new screen moved the cut behind weekAn and the food tab was measured on another person's week. */
-    await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO);
+    await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO+require('./sweep.js').SFC_END);
     await pg.evaluate(()=>{ST=JSON.parse(window.__ST0)});
     for(const S of list){
       const sheet=S.id.startsWith('sheet:');

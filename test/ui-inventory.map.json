@@ -1744,13 +1744,6 @@
   "block": "calAdd",
   "view": "як є"
  },
- "nd-dataio|button|My API": {
-  "tab": "me",
-  "mode": null,
-  "screen": "dataio",
-  "block": "dataio",
-  "view": "як є"
- },
  "nd-sport-bike|button|Build a workout": {
   "tab": "train",
   "mode": "bike",
@@ -1828,116 +1821,109 @@
   "block": "viewTrain",
   "view": "як є"
  },
- "ownapi first|button|Back": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-stats-gym|button|My strength": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
   "view": "як є"
  },
- "ownapi first|button|Create a key": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength-empty|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi full|button|Back": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength-empty|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi full|button|Delete the key Budget script": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength-few|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi full|button|Delete the key Home server": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength-few|button|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi full|button|Delete the key Моя таблиця": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength-few|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi keys|button|Back": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength-few|button|Overhead Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi keys|button|Create a key": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi keys|button|Delete the key Budget script": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength|button|Back Squat": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi keys|button|Delete the key Моя таблиця": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapi",
-  "block": "ownapi",
+ "nd-strength|button|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi key|button|Back": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapiKey",
-  "block": "ownapiKey",
+ "nd-strength|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi key|button|Copy": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapiKey",
-  "block": "ownapiKey",
+ "nd-strength|button|Overhead Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi key|button|Done": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapiKey",
-  "block": "ownapiKey",
+ "nd-strength|tab|Back Squat": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi new|button|Back": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapiNew",
-  "block": "ownapiNew",
+ "nd-strength|tab|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
- "ownapi new|switch|Sleep and heart rate too": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapiNew",
-  "block": "ownapiNew",
-  "view": "як є"
- },
- "ownapi new|textbox|My spreadsheet": {
-  "tab": "me",
-  "mode": null,
-  "screen": "ownapiNew",
-  "block": "ownapiNew",
+ "nd-strength|tab|Deadlift": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
  "recap yph|button|Back, # Nov": {
@@ -18481,6 +18467,34 @@
   "block": "stimulus",
   "view": "як є"
  },
+ "sheet:strength: how it is counted|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcInfo",
+  "block": "strength: how it is counted",
+  "view": "як є"
+ },
+ "sheet:strength: more|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength: more",
+  "view": "як є"
+ },
+ "sheet:strength: more|button|How it is counted": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength: more",
+  "view": "як є"
+ },
+ "sheet:strength: more|button|Open the exercise": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength: more",
+  "view": "як є"
+ },
  "sheet:undo import|button|Close": {
   "tab": "me",
   "mode": null,
@@ -20254,6 +20268,13 @@
   "view": "як є"
  },
  "tab-prog|button|Statistics": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "tab-prog|button|My strength": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -22044,6 +22065,608 @@
   "mode": null,
   "screen": "periods",
   "block": "periods",
+  "view": "як є"
+ },
+ "nd-form-home|button|Plan to a start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-in|button|Plan to a start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-off|button|Plan to a start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike|button|Plan to a start": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Plan to a start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Plan to a start": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "sheet:plan to a start: counted again|button|Change the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splAgain",
+  "block": "plan to a start: counted again",
+  "view": "як є"
+ },
+ "sheet:plan to a start: counted again|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splAgain",
+  "block": "plan to a start: counted again",
+  "view": "як є"
+ },
+ "sheet:plan to a start: how it is counted|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splHow",
+  "block": "plan to a start: how it is counted",
+  "view": "як є"
+ },
+ "sheet:plan to a start: menu|button|A new plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splMore",
+  "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "sheet:plan to a start: menu|button|All weeks": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splMore",
+  "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "sheet:plan to a start: menu|button|Change the days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splMore",
+  "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "sheet:plan to a start: menu|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splMore",
+  "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "sheet:plan to a start: menu|button|Count again": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splMore",
+  "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "sheet:plan to a start: menu|button|How it is counted": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splMore",
+  "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "sheet:plan to a start: menu|button|Stop the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splMore",
+  "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "splan asks|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan asks|button|Count again": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan asks|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan asks|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan asks|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike|button|Fri": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike|button|Mon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike|button|Wed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan few|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan none|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan none|button|Make a plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splanDays|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanDays",
+  "block": "splanDays",
+  "view": "як є"
+ },
+ "splanDays|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanDays",
+  "block": "splanDays",
+  "view": "як є"
+ },
+ "splanDays|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanDays",
+  "block": "splanDays",
+  "view": "як є"
+ },
+ "splanDays|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanDays",
+  "block": "splanDays",
+  "view": "як є"
+ },
+ "splanDays|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanDays",
+  "block": "splanDays",
+  "view": "як є"
+ },
+ "splanDays|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanDays",
+  "block": "splanDays",
+  "view": "як є"
+ },
+ "splanDays|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanDays",
+  "block": "splanDays",
+  "view": "як є"
+ },
+ "splanDays|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanDays",
+  "block": "splanDays",
+  "view": "як є"
+ },
+ "splanSet closed|button|Another distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet closed|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet closed|button|Half marathon instead": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet date|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet date|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet date|date|#sp_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet date|textbox|#sp_name": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet days|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|button|# km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|button|Half marathon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|button|Marathon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet pain|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet pain|button|It hurts now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet pain|button|No": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet pain|button|Yes, but not now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet size|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet size|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet size|radio|Calm": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet size|radio|Demanding": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet size|radio|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet size|textbox|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanWeeks|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks|button|Week #, base": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks|button|Week #, build": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks|button|Week #, lighter": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks|button|Week #, peak": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks|button|Week #, taper": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splan|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan|button|Fri": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan|button|Mon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan|button|Wed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
   "view": "як є"
  },
  "post|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
@@ -31186,6 +31809,125 @@
   "mode": "strategy",
   "screen": "yearplan",
   "block": "yearplan",
+  "view": "як є"
+ },
+ "nd-dataio|button|My API": {
+  "tab": "me",
+  "mode": null,
+  "screen": "dataio",
+  "block": "dataio",
+  "view": "як є"
+ },
+ "ownapi first|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi first|button|Create a key": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi full|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi full|button|Delete the key Budget script": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi full|button|Delete the key Home server": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi full|button|Delete the key Моя таблиця": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi keys|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi keys|button|Create a key": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi keys|button|Delete the key Budget script": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi keys|button|Delete the key Моя таблиця": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapi",
+  "block": "ownapi",
+  "view": "як є"
+ },
+ "ownapi key|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiKey",
+  "block": "ownapiKey",
+  "view": "як є"
+ },
+ "ownapi key|button|Copy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiKey",
+  "block": "ownapiKey",
+  "view": "як є"
+ },
+ "ownapi key|button|Done": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiKey",
+  "block": "ownapiKey",
+  "view": "як є"
+ },
+ "ownapi new|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiNew",
+  "block": "ownapiNew",
+  "view": "як є"
+ },
+ "ownapi new|switch|Sleep and heart rate too": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiNew",
+  "block": "ownapiNew",
+  "view": "як є"
+ },
+ "ownapi new|textbox|My spreadsheet": {
+  "tab": "me",
+  "mode": null,
+  "screen": "ownapiNew",
+  "block": "ownapiNew",
   "view": "як є"
  }
 }
