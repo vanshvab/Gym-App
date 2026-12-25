@@ -698,7 +698,8 @@ function syncApply(state){
    wins the settings, and the records are joined. */
 /* The account's copy arrives on a phone it has never been on: at a first sign-in, whichever door it came through. A phone
    that held it and only lost its session (CL().mine, data/api.js authKeep) is not one: what it changed since is news. */
-const syncFirst=()=>!CL().rev&&!CL().mine;
+let SYNCTAB=false;                   // two tabs of one browser are joined (data/tabs.js): neither is new here
+const syncFirst=()=>!SYNCTAB&&!CL().rev&&!CL().mine;
 /* ---------- signing in only fills what is empty ----------
    Ivan, 24 Dec: «Якщо вже дані заповнені, і людина входить іншим методом, вони не мають змінюватись, лише доповнюватись».
    What the account holds stays: a value, a list of ticks, a decision, however late the phone's own is. A field cleared on
@@ -729,6 +730,10 @@ function syncFillIn(server,local){
   if(!sa['profile.goal']&&!(server.food||{}).phase&&p.goal===blank().profile.goal&&(local.profile||{}).goal)out.profile.goal=local.profile.goal;
   out.stamps=Object.assign({},la,sa);
   return out;
+}
+/* Two copies that both have a life: by when each thing was changed, and what was deleted stays deleted. */
+function syncJoin(local,server){
+  return syncSweepGone(syncSettleRecs(syncSettlePicks(syncByTime(syncMerge(local,server,blank()),local,server),local,server),local,server),local,server);
 }
 function syncCombine(server){
   const local=syncSnapshot(), fresh=syncFirst(), d=blank();
@@ -1241,12 +1246,13 @@ saveHook('after',function(){syncSoon()});
    and never the last one's (Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший
    акаунт»), and nobody's photos join the account signed into (data/photos.js). */
 let SYNC_DEVOWN=null;
-saveHook('after',function(){
+function syncOwnerSee(){
   const o=syncOwner(); if(o===SYNC_DEVOWN)return; SYNC_DEVOWN=o;
   if(typeof privOwner==='function')privOwner(o);
   if(typeof gearTakeBack==='function')gearTakeBack(o);
   if(typeof photoJoin==='function')photoJoin();
-});
+}
+saveHook('after',syncOwnerSee);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);
   if(document.visibilityState==='hidden'&&SYNCT){clearTimeout(SYNCT);SYNCT=null;syncNow(false)}
