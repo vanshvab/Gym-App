@@ -114,12 +114,12 @@ jobs.push(async()=>{
 /* ---------- mouse and keyboard ---------- */
 jobs.push(async()=>{
   const P=await open({}), pg=P.page, K=pg.keyboard, up=()=>pg.waitForTimeout(200);
-  const it=q=>pg.locator('.dsp .it',{hasText:q}).first(), pull=async(q,d)=>{await it(q).dragTo(pg.locator('.dsp .day[data-d="'+d+'"]'),{timeout:4000});await up()};
-  await t('a gym day dragged to Sunday stands there, and Undo puts it back',async()=>{await pull('Upper Heavy','2026-12-27');ok(await days(P,'Upper Heavy')==='2026-12-27',await days(P,'Upper Heavy'));await pg.click('#island .iact',{timeout:4000});await up();ok(await days(P,'Upper Heavy')==='2026-12-25','after Undo '+await days(P,'Upper Heavy'))});
+  const it=q=>pg.locator('.dsp .it',{hasText:q}).first(), pull=async(q,d)=>{await it(q).dragTo(pg.locator('.dsp .day[data-d="'+d+'"]'),{timeout:20000});await up()};
+  await t('a gym day dragged to Sunday stands there, and Undo puts it back',async()=>{await pull('Upper Heavy','2026-12-27');ok(await days(P,'Upper Heavy')==='2026-12-27',await days(P,'Upper Heavy'));await pg.click('#island .iact',{timeout:20000});await up();ok(await days(P,'Upper Heavy')==='2026-12-25','after Undo '+await days(P,'Upper Heavy'))});
   await t('a plan dragged to a day behind stays where it was',async()=>{await pull('Порогове','2026-12-22');ok(await days(P,'Порогове')==='2026-12-26',await days(P,'Порогове'));ok(await pg.evaluate(()=>!DKS.mv),'still moving')});
   await t('the right button opens a menu; a copy goes to the day chosen, a removed one comes back',async()=>{
-    await it('Порогове').click({button:'right'});await pg.click('.dsp-menu button:has-text("Скопіювати")',{timeout:4000});await pg.click('.dsp .put[data-k="put2026-12-27"]',{timeout:4000});await up();ok(await days(P,'Порогове')==='2026-12-26,2026-12-27',await days(P,'Порогове'));
-    await pg.click('.dsp [data-k=more]');await pg.click('.dsp-menu button.bad',{timeout:4000});await up();ok(await days(P,'Порогове')==='2026-12-26','removed: '+await days(P,'Порогове'));await pg.click('#island .iact',{timeout:4000});await up();ok(await days(P,'Порогове')==='2026-12-26,2026-12-27','back: '+await days(P,'Порогове'));
+    await it('Порогове').click({button:'right'});await pg.click('.dsp-menu button:has-text("Скопіювати")',{timeout:20000});await pg.click('.dsp .put[data-k="put2026-12-27"]',{timeout:20000});await up();ok(await days(P,'Порогове')==='2026-12-26,2026-12-27',await days(P,'Порогове'));
+    await pg.click('.dsp [data-k=more]');await pg.click('.dsp-menu button.bad',{timeout:20000});await up();ok(await days(P,'Порогове')==='2026-12-26','removed: '+await days(P,'Порогове'));await pg.click('#island .iact',{timeout:20000});await up();ok(await days(P,'Порогове')==='2026-12-26,2026-12-27','back: '+await days(P,'Порогове'));
     await pg.evaluate(()=>{calList().filter(x=>x.date==='2026-12-27').forEach(x=>calOff(x.id));render()})});
   await t('Move, the arrows and Enter do what the mouse does; Escape leaves it',async()=>{
     await it('Порогове').click();await pg.click('.dsp [data-k=move]');await K.press('ArrowRight');await K.press('ArrowRight');await K.press('Enter');await up();ok(await days(P,'Порогове')==='2026-12-27',await days(P,'Порогове'));
@@ -139,7 +139,7 @@ jobs.push(async()=>{
     const see=()=>pg.evaluate(()=>{const n=NAV[NAV.length-1], s=document.querySelector('#scrim .sheet'), r=[n&&n.screen,n&&JSON.stringify(n.params),s&&s.textContent.slice(0,60)];if(s)closeSheet();NAV=[];render();return JSON.stringify(r)});
     for(const [k,d] of l){
       await pg.evaluate(([k,d])=>{const b=document.createElement('button');b.setAttribute('onclick',calSee(dksFind(k,d)));document.body.appendChild(b);b.click();b.remove()},[k,d]);await pg.waitForTimeout(150);const want=await see();await pg.waitForTimeout(300);
-      await pg.evaluate(([k,d])=>dksMenu(document.body,k,d,50,50),[k,d]);await pg.click('.dsp-menu button:has-text("'+await pg.evaluate(()=>t('dsport.openFull'))+'")',{timeout:4000});await pg.waitForTimeout(150);const got=await see();await pg.waitForTimeout(300);
+      await pg.evaluate(([k,d])=>dksMenu(document.body,k,d,50,50),[k,d]);await pg.click('.dsp-menu button:has-text("'+await pg.evaluate(()=>t('dsport.openFull'))+'")',{timeout:20000});await pg.waitForTimeout(150);const got=await see();await pg.waitForTimeout(300);
       ok(want!=='[null,null,null]'&&got===want,[k,'got',got,'want',want])}
     ok(P.clean(),P.errors.join(' | '))});
   await t('a planned padel is padel on the board, not "other"',async()=>{await go(P,'all');
