@@ -11453,6 +11453,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-all|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-all|button|Explanation": {
   "tab": "prog",
   "mode": "all",
@@ -11656,6 +11663,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-bike|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "bike",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-bike|button|Hide the monthly recap": {
   "tab": "prog",
   "mode": "bike",
@@ -11797,6 +11811,13 @@
   "view": "як є"
  },
  "nd-stats-gym|button|Chest #": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-gym|button|Compare two periods": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -12167,6 +12188,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-other|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "other",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-other|button|Hide the monthly recap": {
   "tab": "prog",
   "mode": "other",
@@ -12296,6 +12324,13 @@
  "nd-stats-padel|tab|Ski & snowboard": {
   "tab": "prog",
   "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-swim|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "swim",
   "screen": "viewProg",
   "block": "viewProg",
   "view": "як є"
@@ -17606,6 +17641,34 @@
   "block": "partial days",
   "view": "як є"
  },
+ "sheet:periods: how it is counted|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsHow",
+  "block": "periods: how it is counted",
+  "view": "як є"
+ },
+ "sheet:periods: more|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsMore",
+  "block": "periods: more",
+  "view": "як є"
+ },
+ "sheet:periods: more|button|How it is counted": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsMore",
+  "block": "periods: more",
+  "view": "як є"
+ },
+ "sheet:periods: more|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsMore",
+  "block": "periods: more",
+  "view": "як є"
+ },
  "sheet:plan exercise|button|Close": {
   "tab": "train",
   "mode": "gym",
@@ -19903,6 +19966,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "tab-prog|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "tab-prog|button|Current": {
   "tab": "prog",
   "mode": "gym",
@@ -21400,6 +21470,461 @@
   "mode": "gym",
   "screen": "peak",
   "block": "peak",
+  "view": "як є"
+ },
+ "periodPick own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|date|#pp_from": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|date|#pp_to": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|tab|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|tab|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|tab|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|tab|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second own|button|Automatically": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second own|date|#pp_from": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Automatically": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Autumn #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Winter #/#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Autumn #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Winter #/#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|tab|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|tab|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|tab|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|tab|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periods few|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Change the first period: December #, # Dec – # D": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Change the second period: November #, # Nov – # ": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Change the first period: Dates #, # Oct – # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Change the second period: Dates #, # Oct – # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Change the second period: Autumn #, # Sept – # N": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Change the second period: Summer #, # Jun – # Au": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Change the second period: Autumn #, # Sept – # N": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Change the second period: Autumn #, # Sept – # N": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
   "view": "як є"
  },
  "post|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {

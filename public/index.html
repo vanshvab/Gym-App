@@ -5892,6 +5892,29 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cv-ch .cv-big{font-size:14px}.cv-t{width:100%;border-collapse:collapse;font-size:clamp(12px,3.7vw,14px);font-variant-numeric:tabular-nums}.cv-t th{font-size:12px;font-weight:500;color:var(--fg-2)}
 .cv-t th,.cv-t td{padding:10px 0 10px 4px;text-align:right;white-space:nowrap}.cv-t th{white-space:normal}.cv-t th:first-child,.cv-t td:first-child{text-align:left;padding-left:0}.cv-t tbody tr{background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}
 .zn-offer{margin-bottom:var(--sp-2)}.zn-hist .iconbtn{width:44px;height:44px}.zn-row .k-sub,.zn-row .k-label{white-space:normal;overflow:visible;text-overflow:clip}.zn-row .k-value,.zn-row .k-val{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* comparing two periods (ui/screen-periods.js) */
+.pp{--pp-was:#6A6A72}:root[data-theme="light"] .pp{--pp-was:#A9A9B2}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .pp{--pp-was:#A9A9B2}}
+.pp .k-body{display:flex;flex-direction:column;gap:var(--sp-3)}.pp .card{margin:0}.pp h3{margin:0;font-size:18px;font-weight:600;line-height:1.25}
+.pp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pp-two input[type="date"]{min-width:0;width:100%}
+.pp-per{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:78px;padding-inline:14px;text-align:left}.pp-per small{font-size:14px;color:var(--fg-2)}
+.pp-nm{display:flex;align-items:center;gap:9px;min-width:0}.pp-nm b{min-width:0;font-size:18px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.pp-nm.long{gap:7px}.pp-nm.long b{font-size:15px;letter-spacing:-.01em}
+.pp-nm i{flex:none;width:14px;height:14px;border-radius:5px}.pp-nm .a{background:var(--fg)}.pp-nm .b{background:var(--pp-was)}
+.pp-note{margin:0;padding:0 var(--sp-1);font-size:14px;line-height:1.4;color:var(--fg-2)}
+.pp-tot{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));padding:14px 0;font-variant-numeric:tabular-nums}.pp-tot>div{min-width:0;padding:0 14px}.pp-tot>div+div{box-shadow:inset 1px 0 var(--line)}
+.pp-tot b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.4}.pp-tot small{display:block;font-size:14px;color:var(--fg-2)}
+.pp-ch{display:flex;flex-direction:column}.pp-ch .k-seg{margin-bottom:14px}.pp-ch .k-segrow{grid-auto-columns:minmax(max-content,1fr)}.pp-ch .k-segrow>button{min-width:0}
+.pp-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:var(--sp-2)}.pp-hd h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp-read{flex:none;font-size:14px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.pp-svg{display:block;width:100%;height:auto;touch-action:pan-y}.pp-svg text{font-family:inherit;font-size:12.5px;font-weight:500;fill:var(--fg-2);font-variant-numeric:tabular-nums}
+.pp-svg .pp-l{font-size:13px;paint-order:stroke;stroke:var(--tile);stroke-width:4px;stroke-linejoin:round}.pp-svg .hi{fill:var(--fg);font-size:14px;font-weight:600}
+.pp-lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13.5px;color:var(--fg-2)}.pp-lg span{display:inline-flex;align-items:center;gap:6px}.pp-lg i{width:12px;height:12px;border-radius:4px}
+.pp-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.pp-t th,.pp-t td{padding:0 0 0 8px;font-weight:400;text-align:right;white-space:nowrap}
+.pp-t th:first-child{padding-left:0;text-align:left;white-space:normal;width:99%}.pp-t thead th{padding-bottom:8px;font-size:14px;color:var(--fg-2);vertical-align:baseline}.pp-t thead h3{display:flex;align-items:center;gap:10px;color:var(--fg)}
+.pp-t thead h3::before{content:"";flex:none;width:6px;height:18px;border-radius:3px;background:var(--pp)}
+.pp-t tbody tr{background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}.pp-t tbody th{padding-block:12px}.pp-t tbody th b{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.pp-t tbody th small{display:block;font-size:13.5px;color:var(--fg-2)}
+.pp-t :is(td,thead th+th){box-sizing:border-box;min-width:60px}.pp-t td{font-size:16px;color:var(--fg-2)}.pp-t td b{font-weight:600;color:var(--fg)}.pp-t tr>:last-child{min-width:70px}.pp-t tbody tr:last-child th{padding-bottom:0}
+.pp-no{display:flex;flex-direction:column;gap:var(--sp-2)}.pp-no p,.pp-form p{margin:0;font-size:14px;line-height:1.45;color:var(--fg-2)}.pp-miss{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--sp-2);font-size:14px;line-height:1.45;color:var(--fg-2)}
+@media (max-width:359px){.pp-area{padding-inline:14px}.pp-area h3{font-size:16px}.pp-t thead h3{gap:6px}.pp-t thead h3::before{width:5px}.pp-t :is(th,td){padding-left:6px}.pp-t :is(td,thead th+th),.pp-t tr>:last-child{min-width:0}.pp-t td{font-size:14px}.pp-t thead th{font-size:13px}.pp-t tbody th b{font-size:14px}.pp-t tbody th small{font-size:12px}}
+.pp-form{display:flex;flex-direction:column;gap:var(--sp-3)}.pp-ck{display:grid;place-items:center;flex:none;width:24px;height:24px}
 /* Food › Recipes (ui/screen-recipes.js): the pictures lead, the words stand under them on the card's own tile. */
 .rcp-fs{display:flex;gap:var(--sp-2)}
 .rcp-f{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);padding:var(--sp-2) 10px var(--sp-2) var(--sp-3);
@@ -6507,6 +6530,10 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-swap img{width:100%;height:100%;object-fit:contain}
 .pro-bars{display:flex;align-items:flex-end;gap:7px;padding:0 20px}
 .pro-bars i{flex:1;border-radius:6px 6px 0 0;background:#7650E8}
+.pro-pair{position:absolute;left:7%;top:45px;width:86%;height:auto}
+.pro-pair .was{stroke:color-mix(in srgb,var(--fg) 26%,transparent)}
+.pro-pair .now{stroke:#7650E8}
+.pro-pair rect{fill:var(--fg)}
 .pro-bars i.open{background:color-mix(in srgb,var(--fg) 20%,transparent)}
 .pro-fat{display:flex;justify-content:center;gap:18px;padding-top:16px}
 .pro-fat .bplmap{flex:none;width:auto;height:206px;aspect-ratio:auto}
@@ -7621,6 +7648,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/partnertips.js"></script>
 <script src="js/data/strings/pdays.js"></script>
 <script src="js/data/strings/peak.js"></script>
+<script src="js/data/strings/periods.js"></script>
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/prio.js"></script>
 <script src="js/data/strings/pro.js"></script>
@@ -7757,6 +7785,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/recovery.js"></script>
 <script src="js/domain/recap.js"></script>
 <script src="js/domain/recap-year.js"></script>
+<script src="js/domain/compare-periods.js"></script>
 <script src="js/domain/deload.js"></script>
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/plan-peak.js"></script>
@@ -7939,6 +7968,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>
 <script src="js/ui/screen-curve.js"></script>
+<script src="js/ui/screen-periods.js"></script>
 <script src="js/ui/ride-chart.js"></script>
 <script src="js/ui/screen-act.js"></script>
 <script src="js/ui/screen-build.js"></script>

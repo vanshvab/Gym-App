@@ -105,6 +105,7 @@ const API_VERSION = '2026-12-16.endive';
                locked or removed: only one more asks for Pro (domain/plan-list.js planRoom)
    statsMonths how far back the free plan's statistics look (3), null = all. The view only: recaps, export and
                import always hold everything (domain/stats.js)
+   periods     two periods side by side (Ivan, 25 Dec: «Давай все робити крім чату»); a closed view, the records stay
    integrations how many other services the free plan holds connected at once (2), null = no limit (Ivan, 22 Dec:
                «обмежувати кількість інтеграцій не для про тарифу»). Garmin and the phone's health store never count
                and are never refused («Garmin, Apple Health, окей, без обмежень взагалі»), nor do files, sensors or the
@@ -126,13 +127,14 @@ const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
   { k: 'label', ai: ['label', 'supplabel'] }, { k: 'supp', ai: ['supp'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
   { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
-  { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'integrations', free: 2 },
+  { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'integrations', free: 2 },
 ];
-/* off: the items the owner has made free for everybody. open: each AI item by its name; ai: all of them. */
+/* off: the items the owner has made free for everybody. open: each item a plan either has or has not, by its name (the AI
+   ones, and comparing two periods); ai: all the AI ones. */
 export function proFeatures(pro, off = []) {
   const has = i => !!pro || off.includes(i.k), ai = PRO_ITEMS.filter(i => i.ai);
   return Object.assign({ ai: ai.every(has), api: !!pro, coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
-    open: Object.fromEntries(ai.map(i => [i.k, has(i)])) },
+    open: Object.fromEntries(PRO_ITEMS.filter(i => !i.free).map(i => [i.k, has(i)])) },
     Object.fromEntries(PRO_ITEMS.filter(i => i.free).map(i => [i.k, has(i) ? null : i.free])));
 }
 const proLater = env => String(env.PRO_LATER || '').split(',').map(s => s.trim()).filter(Boolean);

@@ -159,6 +159,8 @@ const SHEETS=[
   ['zones: what a threshold is', 'thrInfo'],
   ['AI: off everywhere', 'accAiOffSheet'],
   ['curve: what the power curve is', 'curveInfo'],
+  ['periods: more', 'periodsMore'],
+  ['periods: how it is counted', 'periodsHow'],
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
@@ -236,6 +238,7 @@ const LANG_SCREENS=[
   ['weekly',        "NAV=[{screen:'weekly',params:{}}]"],
   ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],
   ...require('./recap-seed.js').SCREENS.map(s=>[s.id,s.go]),
+  ...require('./periods-seed.js').SCREENS.map(s=>[s.id,s.go]),   // two periods side by side (Ivan, 25 Dec)
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],

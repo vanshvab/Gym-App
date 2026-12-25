@@ -32,7 +32,7 @@ function proImg(name){
   const one=(cls,th)=>'<img class="'+cls+'" src="/img/pro/'+name+'-'+th+'.webp" alt="" loading="lazy" decoding="async">';
   return one('pic-dk','dark')+one('pic-lt','light');
 }
-const PRO_WHYPIC={programs:'rack',exercises:'rack',gyms:'rack',stats:'steps',meso:'steps',workouts:'steps',integrations:'pair',recipes:'pair'};
+const PRO_WHYPIC={programs:'rack',exercises:'rack',gyms:'rack',stats:'steps',meso:'steps',workouts:'steps',integrations:'pair',recipes:'pair',periods:'steps'};
 function proHero(v){
   /* the day the payment arrives has a picture of its own: the finish line */
   if(proDone(v))return'<div class="pro-hero" data-pic="finish" aria-hidden="true"><img src="/img/signin/elephant2.webp" alt="" decoding="async"></div>';
@@ -111,7 +111,7 @@ function proDoor(why,id){
 /* What was tapped and why it led here; gone as soon as it no longer holds. */
 function proWhyNow(){
   const w=PROUI.back?'':PROUI.why;
-  return(PRO_DOORS[w]?!PRO_DOORS[w]():w==='stats'?statsSince():w==='integrations'?!connRoom():false)?w:'';
+  return(PRO_DOORS[w]?!PRO_DOORS[w]():w==='stats'?statsSince():w==='integrations'?!connRoom():w==='periods'?!proHas('periods'):false)?w:'';
 }
 const PRO_WHY={exercises:'pro.whyExSub',recipes:'pro.whyRecSub',workouts:'pro.whyStwSub',gyms:'pro.whyGymSub'};
 function proWhyBlock(){
@@ -120,6 +120,7 @@ function proWhyBlock(){
   const say=(k,p,sub)=>'<p class="pro-now"><b>'+esc(t(k,p))+'</b></p>'+proP(sub);
   return'<div class="pro-why" id="pro_why" data-why="'+w+'">'+(w==='programs'?big(planOwnCount(),proLimit('programmes'),'pro.whyProgSub'):
     w==='integrations'?big(connHeld().length,proLimit('integrations'),'pro.whyConnSub'):
+    w==='periods'?say('pro.whyPer',{},'pro.whyPerSub'):
     w==='meso'?say('pro.whyMeso',{name:mesoHolder().name},'pro.whyMesoSub'):
     PRO_WHY[w]?big(ownHeld(w),proLimit(w),PRO_WHY[w]):say('pro.whyStats',{n:proLimit('statsMonths')},'pro.whyStatsSub'))+'</div>';
 }
@@ -158,6 +159,8 @@ function proLabelPic(){
 }
 const PRO_YEAR=[26,31,29,38,36,45,24,50,58,55,66,72];   // an example year, month by month; the free plan sees the last three
 const proYearPic=()=>'<div class="pro-bars">'+PRO_YEAR.map((h,i)=>'<i'+(i>8?' class="open"':'')+' style="height:'+h+'%"></i>').join('')+'</div>';
+/* two seasons of one line, this one over the last */
+const proPairPic=()=>'<svg class="pro-pair" viewBox="0 0 260 150" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="was" d="M10 126l40-8 40 4 40-14 40 6 40-12 40-6"/><path class="now" d="M10 104l40-14 40 8 40-34 40 2 40-26 40-16"/><rect x="243" y="17" width="14" height="14" rx="4"/></svg>';
 const proJarPic=()=>'<div class="pro-jar"><svg viewBox="0 0 92 132"><defs><linearGradient id="pro_jg"><stop offset="0" stop-color="#55555B"/><stop offset=".35" stop-color="#9A9AA2"/><stop offset="1" stop-color="#4A4A50"/></linearGradient>'+
   '<linearGradient id="pro_jv"><stop offset="0" stop-color="#5B3BB4"/><stop offset=".35" stop-color="#7650E8"/><stop offset="1" stop-color="#5233A8"/></linearGradient></defs><rect x="22" y="4" width="48" height="22" rx="6" fill="url(#pro_jg)"/>'+
   '<path d="M8 48q0-18 18-18h40q18 0 18 18v84H8z" fill="url(#pro_jg)"/><rect x="8" y="58" width="76" height="48" fill="url(#pro_jv)"/></svg><i'+(t('pro.suppX').length>7?' class="long"':'')+'>'+esc(t('pro.suppX'))+'</i></div>';
@@ -170,15 +173,16 @@ const proWhyPic=()=>'<div class="pro-man"><img src="/img/sport-big/gym.webp" alt
 const proCard=(id,pic,title,text)=>'<li class="pro-item pro-card" data-item="'+id+'"><div class="pro-pic" aria-hidden="true">'+pic+'</div><b>'+esc(title)+'</b><p>'+esc(text)+'</p></li>';
 const PRO_IC={programs:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',meso:'M4 20v-5M9.300 20v-9M14.600 20V7M20 20V4',exercises:'M12 5v14M5 12h14',workouts:'M3 18h3V9h4v9h4V5h4v13h3',
   gyms:'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',recipes:'M5 11h14a7 7 0 0 1-14 0zM9 7V4M13 7V4',integrations:'M10 14a4 4 0 0 0 6 0l3-3a4.200 4.200 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4.200 4.200 0 0 0 6 6l1-1',
-  history:'M4 19h16M5 15l4-5 4 3 6-8',ai:'M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800z'};
+  history:'M4 19h16M5 15l4-5 4 3 6-8',compare:'M4 20V10M8 20V5M16 20v-7M20 20V8',ai:'M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800z'};
 const proLine=(d,cls,box,w)=>'<svg class="'+cls+'" viewBox="'+box+'" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PRO_INF='M14 8c-2.600-3.600-4.700-5.400-7.200-5.400a5.400 5.400 0 0 0 0 10.800C9.300 13.400 11.400 11.600 14 8s4.700-5.400 7.200-5.400a5.400 5.400 0 0 1 0 10.800C18.700 13.400 16.600 11.600 14 8z';
 /* One line of the comparison. free: what the free plan holds; pro: words, or nothing for "no limit". A sign is read out in words. */
 function proRow(id,title,text,free,pro){
+  const yes=free==null;   // a thing the plan has or has not: a tick, not a number
   const said=(cls,see,say)=>'<span class="'+cls+'" role="img" aria-label="'+esc(say)+'"><span aria-hidden="true">'+see+'</span></span>';
   return'<li class="pro-item pro-row" data-item="'+id+'">'+proLine(PRO_IC[id],'pro-ic','0 0 24 24',1.9)+'<div><b>'+esc(title)+'</b><p>'+esc(text)+'</p></div>'+
     said('pro-f',esc(free==null?'–':free),t('pro.sayFree',{x:free==null?t('pro.sayNone'):free}))+
-    said('pro-p',id==='ai'?proLine('M5 12.500l4.500 4.500L19 7.500','pro-has','0 0 24 24',3):pro?esc(pro):proLine(PRO_INF,'pro-inf','0 0 28 16',2.6),t('pro.sayPro',{x:id==='ai'?t('pro.sayIn'):pro||t('pro.sayAll')}))+'</li>';
+    said('pro-p',yes?proLine('M5 12.500l4.500 4.500L19 7.500','pro-has','0 0 24 24',3):pro?esc(pro):proLine(PRO_INF,'pro-inf','0 0 28 16',2.6),t('pro.sayPro',{x:yes?t('pro.sayIn'):pro||t('pro.sayAll')}))+'</li>';
 }
 function proList(){
   const f=proFree()||{}, C=(k,id,pic,a,b)=>proAdds(k)?proCard(id,pic(),t(a),t(b,{n:f[k]})):'', R=(k,id,a,b)=>proAdds(k)?proRow(id,t(a),t(b),f[k]):'';
@@ -190,6 +194,7 @@ function proList(){
     C('label','label',proLabelPic,'pro.labelT','pro.labelD'),
     C(sw?'swap':'draft','swap',()=>'<div class="pro-swap">'+proGym('benchpress')+proGym('dumbbell')+'</div>',sw?'pro.swapT':'pro.draftOne',sw&&dr?'pro.swapD':sw?'pro.swapOneD':'pro.draftOneD'),
     C('statsMonths','stats',proYearPic,'pro.histT','pro.histD'),
+    C('periods','periods',proPairPic,'pro.perT','pro.perD'),
     C('supp','supp',proJarPic,'pro.suppT','pro.suppD'),
     /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
     ageMinorNow()?'':C('bodyfat','bodyfat',()=>'<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD')].join('');
@@ -199,6 +204,7 @@ function proList(){
     ['pro.gFood',R('recipes','recipes','pro.recT','pro.recD')],
     ['pro.gData',R('integrations','integrations','pro.connT','pro.connD')+
       (proAdds('statsMonths')?proRow('history',t('pro.statT'),t('pro.statD'),t('pro.statN',{n:f.statsMonths}),t('pro.statAll')):'')+
+      (proAdds('periods')?proRow('compare',t('pro.perT'),t('pro.perS'),null):'')+
       (why&&sw&&proAdds('label')?proRow('ai',t('pro.aiT'),t('pro.aiD'),null):'')]].filter(g=>g[1]);
   if(!cards&&!G.length)return'';
   const nm=(CL().user&&CL().user.name||ST.profile.name||'').trim();
