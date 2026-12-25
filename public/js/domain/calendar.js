@@ -106,8 +106,12 @@ const calDone=()=>stMemo('calDone',[],function(){
   return r;
 });
 const calFacts=(from,to)=>{const d=calDone().day;return[].concat(...Object.keys(d).filter(k=>k>=from&&k<=to).sort().map(k=>d[k]))};
+/* The Sport section an entry belongs to: an added sport (padel, yoga, …) is `sub` of a plan and the name a workout carries;
+   what no added sport claims stays in Other. */
+const calModeOf=i=>{const x=i.plan;if(x)return x.sport==='other'&&x.sub&&smoAdded(x.sub)?x.sub:x.sport;return i.fact.k==='act'&&i.fact.sport==='other'?smoOfAct(i.fact.rec):i.fact.sport};
 const calFactSize=f=>stMemoOf('calFactSize',f.rec,function(){
-  const a=f.rec; if(f.k==='sess')return{min:a.durationMin>0?+a.durationMin:null,load:loadOfSession(a).load||null,dist:null};
+  const a=f.rec; if(f.k==='mind')return{min:a.dur>0?+a.dur:null,load:null,dist:null};
+  if(f.k==='sess')return{min:a.durationMin>0?+a.durationMin:null,load:loadOfSession(a).load||null,dist:null};
   return{min:a.dur>0?+a.dur:null,load:loadOfAct(a).load,dist:a.dist>0?+a.dist:null};
 });
 /* Load per hour of this sport over the last six weeks, the middle one; null with no history. */
@@ -158,7 +162,7 @@ function calLink(date){
     });
     /* A workout claimed by hand for another day's plan is not free here. */
     facts.forEach(f=>{const d=I.hand[key(f)];if(d&&d!==date)used[key(f)]=1});
-    const open=x=>!by[x.id]&&x.fact==null&&x.src!=='meso'&&!x.skip, fits=(x,f)=>!used[key(f)]&&f.sport===x.sport&&!((calShare(x,f)||1)<CAL.PART);
+    const open=x=>!by[x.id]&&x.fact==null&&x.src!=='meso'&&!x.skip, fits=(x,f)=>!used[key(f)]&&f.sport===x.sport&&(!x.sub||smoNamed(f.rec)===x.sub)&&!((calShare(x,f)||1)<CAL.PART);
     for(;;){
       const pairs=[];
       plans.filter(open).forEach(x=>facts.forEach(f=>{if(fits(x,f))pairs.push({x,f,d:x.t!=null&&f.t!=null?Math.abs(x.t-f.t):1440})}));
