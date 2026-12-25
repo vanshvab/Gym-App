@@ -30,6 +30,7 @@ import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { randomHex } from './lib/crypto.js';
 import { blockBetween, discoverableSql, safetyTables } from './safety.js';
+import { friendsOnly, ageGroup, befriend, YOUNG_LINK_MS } from './social-rules.js';
 
 export const ATTR_NEW_DAYS = 30;              // an account this new can still be attributed
 export const ACCEPTS_PER_DAY = 20;            // per person: more than this is not accepting invites
@@ -94,13 +95,18 @@ async function newLink(env, userId) {
   await env.DB.prepare('INSERT INTO invite_links (token, user_id, created_at) VALUES (?1, ?2, ?3)').bind(token, userId, now()).run();
   return { token: token, created_at: now() };
 }
+/* The link of someone not known to be an adult: once, for a day, and it can be
+   taken back with nothing in its place (worker/social-rules.js). */
+const youngLink = async (env, userId) => friendsOnly(env) && (await ageGroup(env, userId)) !== 'adult';
+const linkOver = async (env, row) => (await youngLink(env, row.id)) && now() - row.link_at > YOUNG_LINK_MS;
+const linkSaid = (l, young) => young ? { token: l ? l.token : null, once: true, until: l ? l.created_at + YOUNG_LINK_MS : null } : { token: l.token };
 /* The inviter behind a usable token for `me`, or null (unknown, revoked, own, blocked). */
 async function inviterOf(env, me, token) {
   if (!TOKEN.test(String(token || ''))) return null;
   const row = await env.DB.prepare(
-    `SELECT u.id, u.handle, u.name FROM invite_links l JOIN users u ON u.id = l.user_id WHERE l.token = ?1 AND l.revoked_at IS NULL`
+    `SELECT u.id, u.handle, u.name, l.created_at AS link_at FROM invite_links l JOIN users u ON u.id = l.user_id WHERE l.token = ?1 AND l.revoked_at IS NULL`
   ).bind(token).first();
-  if (!row || row.id === me.id) return null;
+  if (!row || row.id === me.id || await linkOver(env, row)) return null;
   if (await blockBetween(env, me.id, row.id)) return null;
   return row;
 }
@@ -111,9 +117,9 @@ export async function inviteWho(env, url) {
   if (!TOKEN.test(token)) return fail('invite.token');
   await inviteTables(env);
   const row = await env.DB.prepare(
-    `SELECT u.handle, u.name FROM invite_links l JOIN users u ON u.id = l.user_id WHERE l.token = ?1 AND l.revoked_at IS NULL`
+    `SELECT u.id, u.handle, u.name, l.created_at AS link_at FROM invite_links l JOIN users u ON u.id = l.user_id WHERE l.token = ?1 AND l.revoked_at IS NULL`
   ).bind(token).first();
-  if (!row) return fail('invite.gone', 404);
+  if (!row || await linkOver(env, row)) return fail('invite.gone', 404);
   return json({ handle: row.handle, name: row.name || row.handle });
 }
 
@@ -124,6 +130,16 @@ export async function inviteRoute(env, me, p, method, body, url, dep) {
   await inviteTables(env);
   body = body || {};
 
+  if (p === 'invite/link' && await youngLink(env, me.id)) {
+    /* GET says what there is; POST {revoke} makes a new one, POST {cancel} only ends it. */
+    if (method === 'GET') {
+      const l = await liveLink(env, me.id);
+      return json(linkSaid(l && now() - l.created_at <= YOUNG_LINK_MS ? l : null, true));
+    }
+    if (body.revoke !== true && body.cancel !== true) return fail('invite.what');
+    await env.DB.prepare('UPDATE invite_links SET revoked_at = ?1 WHERE user_id = ?2 AND revoked_at IS NULL').bind(now(), me.id).run();
+    return json(linkSaid(body.cancel === true ? null : await newLink(env, me.id), true));
+  }
   if (p === 'invite/link' && method === 'GET') {
     const l = (await liveLink(env, me.id)) || (await newLink(env, me.id));
     return json({ token: l.token });
@@ -149,8 +165,14 @@ export async function inviteRoute(env, me, p, method, body, url, dep) {
     if (!who) return fail('invite.gone', 404);
     const t = now();
     if (!(await dep.areFriends(env, me.id, who.id))) {
+      /* A link that works once is claimed before anything is written: of two people opening it together one is let in. */
+      if (await youngLink(env, who.id)) {
+        const c = await env.DB.prepare('UPDATE invite_links SET revoked_at = ?1 WHERE token = ?2 AND revoked_at IS NULL').bind(t, token).run();
+        if (!c || !c.meta || !c.meta.changes) return fail('invite.gone', 404);
+      }
+      if (friendsOnly(env)) await env.DB.batch(befriend(env, me.id, who.id, who.id, t));
       /* Whatever stood between them (a pending request either way) becomes the friendship. */
-      await env.DB.batch([
+      else await env.DB.batch([
         env.DB.prepare('DELETE FROM friends WHERE (user_id = ?1 AND friend_id = ?2) OR (user_id = ?2 AND friend_id = ?1)').bind(me.id, who.id),
         env.DB.prepare(`INSERT INTO friends (user_id, friend_id, status, requested_by, created_at) VALUES (?1, ?2, 'accepted', ?3, ?4)`).bind(me.id, who.id, who.id, t),
         env.DB.prepare(`INSERT INTO friends (user_id, friend_id, status, requested_by, created_at) VALUES (?1, ?2, 'accepted', ?3, ?4)`).bind(who.id, me.id, who.id, t),

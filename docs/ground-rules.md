@@ -84,7 +84,8 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    own daily totals for Admin, which would hold nothing about a person.
 6. Ask for the least: no location in a request, no full trace on the server when a summary is enough.
 7. Deleting the account deletes it everywhere: server, connected services, copies. A web page for it is also needed for Google Play.
-8. Friends see only what the person shares. Feed and chat are between friends. Report, block and an answer within 24 hours.
+8. Friends see only what the person shares. Feed and chat are between friends. Report, block and an answer within 24 hours. Who sees
+   what and who writes to whom: 5.1.
 9. **A breach:** the first notice within 24 hours. In order: note the time, close access, change keys, end sessions, keep the
    logs; find out whose data and how much; tell the partners whose data it touches and the data protection authority; tell the
    people affected if the risk is high. Never decide alone that it is too small: tell Ivan at once.
@@ -97,6 +98,30 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
     - A second way in with the same confirmed email opens the same account. With another email no second account is made without
       asking, and a way in is linked only after the person has proved the existing account is theirs.
     - `syncFillIn` (`data/sync.js`), `nameFill` (`worker/oauth.js`); held by `test/signin-fills-only.test.js`, all six orders.
+
+### 5.1 Who sees you, friends, messages (Ivan, 25 Dec; the mockup «Хто бачить», version 2: «Ок. Згоден»)
+
+Built behind switches that are off. They are switched on only after Ivan has seen the finished screens in the app and says so.
+
+1. Every profile is closed at first: others see the photo, name and nickname. After the friendship a friend sees what the person
+   allows, from the start all of the workouts. The person can open the profile and is first shown what everyone will see. A coach's
+   or nutritionist's page is open, only with a confirmed role. Nobody's choice is ever widened for them.
+2. **Never shown to anyone, with no switch:** body weight, measurements, body fat, body photos, age, height, email, food, sleep,
+   cycle, pains and injuries. The city is a choice of its own, off at first.
+3. Anyone may send a friend request, to a closed profile or an open one («Надіслати запит можуть всі»). It becomes a friendship
+   only after a yes. An open profile is followed without asking.
+4. **Messages only between friends**, any age and any role («Писати можна лише після дружби всім»), a coach included: text,
+   reactions, programs, invitations. An older conversation stays readable to both and nothing is deleted. Support and moderation
+   letters are not messages in this sense.
+5. **16–17** («підлітки можуть спокійно дружити між собою. Та знайомі люди які вже не підлітки з підлітками»): among themselves as
+   everyone else. With an adult the younger one makes the first step: their request, their link or QR code, or opening the adult's.
+   Friends in common are not enough. An age nobody knows takes the stricter rule. Their link works once, for a day. Only a closed
+   profile, no link in the bio, nothing about age, city or being nearby told to strangers. Block and Report stand in sight.
+   When a request cannot be sent, one neutral sentence and «My QR code», never a reason.
+6. A no to a request is not told to the one who asked.
+7. Bio: up to 280 characters and one https link, its real domain shown, never fetched by us.
+
+Rules: `worker/social-rules.js` (switch `SOCIAL_FRIENDS`), held by `test/worker-friends-only.test.js`.
 
 ## 6. Stores, partners, accounts
 

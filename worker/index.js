@@ -26,6 +26,7 @@ import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js
 import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
+import { friendsOnly, mayRequest, saidNo, keepNo, befriend, askedMe, chatAsksAsFriends, mutualFriends } from './social-rules.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep } from './mcp.js';
@@ -1660,7 +1661,7 @@ const ROUTES = checkRoutes([
     ).bind(me.id).first();
     await env.DB.prepare('UPDATE users SET last_seen=?1 WHERE id=?2').bind(now(), me.id).run().catch(() => {});
     return json({
-      requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0,
+      requests: (r.requests || 0) + (friendsOnly(env) ? (await chatAsksAsFriends(env, me.id)).length : 0), unread: r.unread || 0, invites: r.invites || 0,
       last: last ? { id: last.id, body: String(last.body).slice(0, 80), at: last.created_at, handle: last.handle, name: last.name || last.handle } : null,
     });
   } },
@@ -2051,20 +2052,24 @@ const ROUTES = checkRoutes([
        FROM friends f JOIN users u ON u.id = f.friend_id
        LEFT JOIN avatars a ON a.user_id = f.friend_id WHERE f.user_id = ?1`
     ).bind(me.id).all();
+    /* Friends only: an old ask to chat is a friend request, and a request says whom we both know. */
+    const only = friendsOnly(env), rows = (results || []).concat(only ? await chatAsksAsFriends(env, me.id) : []);
+    const asks = r => r.status === 'pending' && r.requested_by !== me.id;
+    const mutual = only ? await mutualFriends(env, me.id, rows.filter(asks).map(r => r.friend_id)) : {};
     return json({
       blocked: nb ? nb.n : 0, reports: mod ? mod.n : null,
       /* People asking to follow (worker/social.js), answered on the same tab. */
       follow_requests: await followRequests(env, me),
       /* People asking to write to me: follow, then a yes, then the chat. */
       chat_requests: await chatRequests(env, me),
-      friends: (results || []).map(r => ({
+      friends: rows.map(r => Object.assign({
         handle: r.handle, name: r.name || r.handle, status: r.status,
         incoming: r.status === 'pending' && r.requested_by !== me.id, last_seen: r.last_seen,
         // the photo's version, for friends only: a request does not show it yet
-        ava: r.status === 'accepted' && r.ava != null ? r.ava : null,
+        ava: (r.status === 'accepted' || (only && asks(r))) && r.ava != null ? r.ava : null,
         // since when you are friends (a friend's profile); a request has no such date
         since: r.status === 'accepted' ? r.created_at : null,
-      })),
+      }, only && asks(r) ? { mutual: mutual[r.friend_id] || [] } : {})),
     });
   } },
 
@@ -2079,6 +2084,13 @@ const ROUTES = checkRoutes([
     const blocked = await blockBetween(env, me.id, other.id);
     if (blocked === 'by-them') return bad('Такого нікнейма немає', 404);
     if (blocked === 'by-me') return json({ error: 'block.first' }, 409);
+    const only = friendsOnly(env);
+    if (only && !(await areFriends(env, me.id, other.id)) && await askedMe(env, other.id, me.id)) {
+      /* They asked first, whatever I answered then: asking back is saying yes. */
+      await env.DB.batch(befriend(env, me.id, other.id, other.id, now()));
+      later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
+      return json({ status: 'accepted' });
+    }
     const existing = await env.DB.prepare('SELECT status FROM friends WHERE user_id = ?1 AND friend_id = ?2')
       .bind(me.id, other.id).first();
     if (existing) {
@@ -2094,10 +2106,17 @@ const ROUTES = checkRoutes([
       }
       return json({ status: existing.status });
     }
+    if (only && !(await mayRequest(env, me.id, other.id))) return json({ error: 'request.closed' }, 409);
     const waiting = await env.DB.prepare(
       "SELECT COUNT(*) AS n FROM friends WHERE user_id = ?1 AND status = 'pending' AND requested_by = ?1"
     ).bind(me.id).first();
     if (waiting && waiting.n >= PENDING_OUT_MAX) return tooManyMine();
+    if (only && await saidNo(env, 'friend', me.id, other.id)) {
+      /* They said no before: it waits on this side and does not reach them again. */
+      await env.DB.prepare("INSERT OR IGNORE INTO friends (user_id,friend_id,status,requested_by,created_at) VALUES (?1,?2,'pending',?1,?3)")
+        .bind(me.id, other.id, now()).run();
+      return json({ status: 'pending' });
+    }
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO friends (user_id,friend_id,status,requested_by,created_at)
                       VALUES (?1,?2,'pending',?3,?4)`).bind(me.id, other.id, me.id, now()),
@@ -2117,6 +2136,17 @@ const ROUTES = checkRoutes([
        and messages, so the sender must never be able to grant it to herself. */
     const req0 = await env.DB.prepare('SELECT status, requested_by FROM friends WHERE user_id = ?1 AND friend_id = ?2')
       .bind(me.id, other.id).first();
+    if (!req0 && friendsOnly(env) && (await chatAsksAsFriends(env, me.id)).some(r => r.friend_id === other.id)) {
+      /* An old ask to chat, answered as the friend request it is shown as. */
+      if (body.accept !== true) {
+        await env.DB.batch([keepNo(env, 'friend', other.id, me.id),
+          env.DB.prepare("UPDATE chat_perms SET status = 'no', at = ?3 WHERE asker_id = ?1 AND owner_id = ?2").bind(other.id, me.id, now())]);
+        return json({ status: 'none' });
+      }
+      await env.DB.batch(befriend(env, me.id, other.id, other.id, now()));
+      later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: L('Запит у друзі прийнято', 'Friend request accepted'), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
+      return json({ status: 'accepted' });
+    }
     if (!req0) return bad('Запиту немає', 404);
     if (req0.status !== 'pending') return bad('На цей запит вже відповіли', 409);
     if (body.accept === true) {
@@ -2131,6 +2161,14 @@ const ROUTES = checkRoutes([
       if (!r1 || !r1.meta || !r1.meta.changes) return bad('На цей запит вже відповіли', 409);
       later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: L('Запит у друзі прийнято', 'Friend request accepted'), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
       return json({ status: 'accepted' });
+    }
+    /* A no is not told: the one who asked keeps a request that waits (social-rules.js). */
+    if (friendsOnly(env) && req0.requested_by === other.id) {
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(me.id, other.id),
+        keepNo(env, 'friend', other.id, me.id),
+      ]);
+      return json({ status: 'none' });
     }
     /* Declining, or the sender taking her request back. An accepted
        friendship is ended with DELETE /friends, never by "declining" it. */
@@ -2166,12 +2204,12 @@ const ROUTES = checkRoutes([
                 (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND ${unreadSql('m')}) AS unread
          FROM users u
          WHERE u.id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted'
-                        UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok'
-                        UNION SELECT asker_id FROM chat_perms WHERE owner_id=?1 AND status='ok'
+                        UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok' AND ?2=0
+                        UNION SELECT asker_id FROM chat_perms WHERE owner_id=?1 AND status='ok' AND ?2=0
                         UNION SELECT to_id FROM messages WHERE from_id=?1
                         UNION SELECT from_id FROM messages WHERE to_id=?1)
            AND ${notBlockedSql('u.id', '?1')}`
-      ).bind(me.id).all();
+      ).bind(me.id, friendsOnly(env) ? 1 : 0).all();
       return json({ threads: (results || []).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
     }
     const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
@@ -2197,7 +2235,7 @@ const ROUTES = checkRoutes([
     const ids = (results || []).map(m => m.id), rx = await reactionsFor(env, ids, me, other), cards = await sharesFor(env, ids);
     return json({
       with: { handle: other.handle, name: other.name || other.handle },
-      can_send: can, revoke: !!mine,
+      can_send: can, revoke: !friendsOnly(env) && !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
         rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
     });

@@ -618,6 +618,15 @@ CREATE TABLE IF NOT EXISTS chat_perms (
 );
 CREATE INDEX IF NOT EXISTS idx_chat_perms_owner ON chat_perms(owner_id, status);
 
+-- A no to a request, never told to the one who asked (worker/social-rules.js).
+CREATE TABLE IF NOT EXISTS request_nos (
+  kind    TEXT NOT NULL,          -- 'friend' | 'follow'
+  from_id TEXT NOT NULL,
+  to_id   TEXT NOT NULL,
+  at      INTEGER NOT NULL,
+  PRIMARY KEY (kind, from_id, to_id)
+);
+
 -- Shared corrections of a product's numbers (worker/food-fix.js; rules in
 -- public/js/domain/food-crowd.js). Nothing here names a person: `tok` is an
 -- HMAC of account and product under a Worker secret, deleted when the value is

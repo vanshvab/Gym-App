@@ -1,5 +1,15 @@
 # Body, photos, friends — handoff
 
+## State (25 Dec): messages only between friends, server only, switched off
+
+- Ivan: «Писати можна лише після дружби всім». Decisions: `docs/ground-rules.md` 5.1. Built in `worker/social-rules.js` behind
+  `SOCIAL_FRIENDS` (not set anywhere: every answer is as before). Table `request_nos`: noes that are not told.
+- With it on: `canMessage` is friendship alone; `GET friends` gives old asks to chat as incoming requests, and an incoming request
+  has `ava` and `mutual`; `friends/request` and `follow` may answer 409 `request.closed`; `chat` of a person is `add` when not
+  friends; `GET invite/link` of someone not known to be an adult is `{token|null, once, until}`, `POST {cancel:true}` ends it.
+- Not to be switched on before the screens: the hint with «My QR code», the request card, «Become friends to write» in the chat,
+  the link that ends. Then the levels «Closed / Open» and «One by one». Only on Ivan's word.
+
 ## State (23 Dec): Friends on More is a strip of cards
 
 - Ivan, 23 Dec, of three pictures: «Мені подобається варіант 1. Але його треба покращити… якщо там дівчина, повинен бути

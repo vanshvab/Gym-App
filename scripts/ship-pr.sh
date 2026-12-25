@@ -17,7 +17,8 @@
 #      the pre-flight (scripts/preflight.js): the fast tests that need no browser
 #      (scripts/preflight-tests.txt, about 10 s) on the work merged with the newest
 #      main. One red there pushes nothing — it would be a red CI run 20-40 min later.
-#      There is no switch to skip it. It also warns, without stopping, when main's
+#      There is no switch to skip it. Every commit's author, committer and
+#      Co-authored-by must be an address of ours (scripts/commit-authors.js). It also warns, without stopping, when main's
 #      latest full CI run is red, naming the failing tests: that red is main's.
 #   3. No cache-version bump: the deploy stamps sw.js (scripts/stamp-sw.js).
 #   4. The branch is pushed, a PR opened (gh), and auto-merge asked for. With the
@@ -164,6 +165,8 @@ Claude-Session: $CLAUDE_SESSION_URL"
 $trailer"
 fi
 [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ] || die "nothing to ship: $branch has no change against main"
+# Whose names the commits carry: a foreign address becomes a stranger under Contributors, for good.
+node scripts/commit-authors.js origin/main..HEAD || die "nothing was pushed; your work is committed on $branch"
 
 # ---- 3. pre-flight: the fast tests, on this work merged with the newest main
 # A branch cut above already sits on the newest main; a pr/ branch run again may
@@ -248,6 +251,7 @@ while :; do
       say "main moved and conflicts with PR #$n — merging main into $branch here"
       git fetch -q --depth=50 origin main
       if git merge -q --no-edit origin/main 2>/dev/null && [ -z "$(git diff --name-only --diff-filter=U)" ]; then
+        node scripts/commit-authors.js origin/main..HEAD || die "the merge of main into $branch was not pushed"
         git push -q origin "HEAD:refs/heads/$branch" 2>/dev/null || die "could not push the merge of main into $branch"
         say "merged main in without a conflict (list lines resolve themselves); CI runs again"
         sleep 30; continue
