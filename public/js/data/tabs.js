@@ -45,8 +45,8 @@ function tabSee(owed){
   const seen=syncShown(), who=TABWHO==null?tabWho(ST.cloud):TABWHO, other=tabWho(s.cloud)!==who, line=!owed&&marks.indexOf(TABAT)>=0;
   if(other||line||!owed&&!TABAT){tabTake(s);TABAT=marks[0];if(owed)save()}
   else{tabJoin(s);TABAT=marks[0];save()}
-  if(other){syncOwnerSee();NAV=[];if(typeof SHEET!=='undefined'&&SHEET&&typeof closeSheet==='function')closeSheet();if(typeof render==='function')render();return true}
-  if(syncShown()!==seen&&typeof renderBg==='function')renderBg();
+  if(other)syncOwnerSee();
+  if((other||syncShown()!==seen)&&typeof onTabNews==='function')onTabNews(other);      // the screen's side: ui/shell.js
   return true;
 }
 saveHook('before',function(){
@@ -60,9 +60,9 @@ saveHook('after',function(ok){
   if(owed){TABDUE++;setTimeout(function(){TABDUE--;tabSee(owed)},0)}      // never inside save(): its caller still holds the state it changed
   else if(!TABDUE)tabNote();                                              // until the join, what counts is what changed since before it
 });
-if(typeof window!=='undefined'&&window.addEventListener){
-  window.addEventListener('storage',function(e){if(e.key===TAB_KEY)tabSee()});
-  window.addEventListener('load',function(){if(TABWHO==null)tabNote()});
-  window.addEventListener('focus',function(){tabSee()});
-  window.addEventListener('pageshow',function(){tabSee()});
+if(typeof addEventListener==='function'){
+  addEventListener('storage',function(e){if(e.key===TAB_KEY)tabSee()});
+  addEventListener('load',function(){if(TABWHO==null)tabNote()});
+  addEventListener('focus',function(){tabSee()});
+  addEventListener('pageshow',function(){tabSee()});
 }
