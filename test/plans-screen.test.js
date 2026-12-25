@@ -106,7 +106,7 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   is(await v("[!!document.querySelector('.plfolder'),!!document.getElementById('plloose')]"),[false,true],'a second tap shuts it');
 
   /* The list stands low under the card of the programme that is on: scrolled up from under the tab bar first, as a person does. */
-  const low=async()=>{await v("(scrollTo(0,140),1)");await wait(120)};
+  const low=async()=>{await v("(scrollTo(0,300),1)");await wait(120)};
   /* FINGER */
   await open();await low();
   let seen=await finger(await at(row(P.A)),await at(tile(1)),{see:"[document.querySelector('"+tile(1)+"').classList.contains('pdinto'),getComputedStyle(document.querySelector('"+tile(1)+" .d')).display,!!document.querySelector('.plfly'),!!document.querySelector('.swdel')]"});
@@ -158,6 +158,11 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   await open();await low();await a.tap('#plplus');await wait(400);
   is(await v("[...document.querySelectorAll('#plplusm button')].map(b=>b.id)"),['plready','plblank','plbring','plnewfolder','plempty'],'"+" opens one sheet: ready-made, blank, bring over, folder, empty workout');
   is(await pull(),[false,false],'pulled down with a finger it closes');
+  /* Ivan, 25 Dec: the last workout and the next one on the card, and a workout with no plan under it. */
+  is(await v(`(()=>{const m=ST.mesos.find(x=>x.active), l=ST.sessions.filter(s=>s.mesoId===m.id).map(s=>s.date).sort().pop(), b=[...document.querySelectorAll('.pltwo>span')], n=tscNext();
+    return [b.length,b[b.length-1].querySelector('b').textContent===dayBare(n.day.name),l?b[0].lastChild.textContent===fmtDate(l,{weekday:'short',day:'numeric',month:'short'})||l===today():b.length===1]})()`),
+    [await v("ST.sessions.some(s=>s.mesoId===ST.mesos.find(x=>x.active).id)?2:1"),true,true],'the card names the last workout with its day, and the one the play button starts');
+  is(await v(`(()=>{const d=ST.draft, b=[...document.querySelectorAll('#plgroups .k-row')].find(x=>(x.getAttribute('onclick')||'').startsWith('planEmptyStart'));if(!b||d)return[!!b,!!d];b.click();const r=[!!ST.draft,(ST.draft.entries||[]).length];ST.draft=null;save();NAV=[{screen:'plans',params:{}}];TAB='train';render();return r})()`),[true,0],'Start empty workout starts one with no exercises in it');
   /* Ivan, 25 Dec: the six dots are not in the list; a delete by mistake is taken back, and another device lets it stand. */
   is(await v("document.querySelectorAll('#plgroups .plgrab').length"),0,'no dots stand in the list');
   const undo=await v(`(()=>{const k=()=>ST.mesos.map(m=>m.id).join(), x=ST.mesos.find(m=>!m.active), was=k(), old=JSON.parse(JSON.stringify(ST));

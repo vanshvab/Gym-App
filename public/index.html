@@ -6800,6 +6800,10 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plnowb .k-label{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .plnowb .k-sub{font-size:var(--fs-sm);color:var(--fg-2)}
 .plnowb .plnowt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .plnowt b{font-weight:600;color:var(--acc)}
+/* The last workout and the next one, side by side; a long name is cut, the day never is. */
+.pltwo{flex:0 0 100%;display:flex;gap:var(--sp-4);border-top:1px solid var(--line);padding:var(--sp-3) 2px 0;box-sizing:border-box}
+.pltwo>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:var(--fs-sm);color:var(--fg-2)}
+.pltwo b{font-size:var(--fs-md);font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plnowl{flex:0 0 100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--sp-3);margin:-6px 0 0;padding:0 2px;box-sizing:border-box;font-size:var(--fs-sm);color:var(--fg-2)}
 /* The whole card is the button, the strip of weeks included; Start lies above it. */
 .plnowb::after{content:'';position:absolute;inset:0;border-radius:24px} .plnow .plplay{position:relative;z-index:1}

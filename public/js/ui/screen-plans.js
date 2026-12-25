@@ -52,6 +52,7 @@ function viewPlans(){
   const parts=[];
   if(any&&gymIds().length>1)parts.push(plansFilter(V.gym));
   if(V.now)parts.push(planNowHtml(V.now,D));
+  parts.push(planEmptyRow());
   /* Every place a programme can be dropped is marked data-dropf (plan-drag.js). */
   if(any)parts.push('<div class="plstrip" id="plfolders" role="group" aria-label="'+esc(t('plans.folders'))+'">'+V.folders.map(g=>planTileHtml(g,V.open)).join('')+
     '<button type="button" class="pltnew" id="pltnew" onclick="go(\'planFolder\')"><i aria-hidden="true">'+icon('plus',28)+'</i><b>'+esc(t('plans.newFolder'))+'</b></button></div>');
@@ -95,8 +96,19 @@ function planNowHtml(m,D){
   return'<div class="plnow"><button type="button" class="plrow plnowb" data-plan="'+esc(m.id)+'" data-st="'+st.s+'" onclick="planSheet(\''+m.id+'\')">'+
     '<span class="k-sub plnowt"><b>'+esc(t('plans.stActive'))+'</b>'+(f?' · '+esc(t('plans.inFolder',{name:f.name})):'')+'</span><b class="k-label">'+esc(m.name)+'</b>'+(sub?'<span class="k-sub">'+esc(plansCap(sub))+'</span>':'')+'</button>'+
     (tscTodayOn()?'<button type="button" class="plplay" id="plplay" aria-label="'+esc(t('tabsc.today'))+'" onclick="tscToday()">'+icon('play',24)+'</button>':'')+planWeeksHtml(m,st)+
-    (st.weeks?'<p class="plnowl"><span>'+esc(plansCap(at))+'</span><span>'+esc(left?t('plans.leftWeek',{n:left}):t('plans.weekDone'))+'</span></p>':'')+'</div>';
+    (st.weeks?'<p class="plnowl"><span>'+esc(plansCap(at))+'</span><span>'+esc(left?t('plans.leftWeek',{n:left}):t('plans.weekDone'))+'</span></p>':'')+planTwoHtml(m)+'</div>';
 }
+/* The workout done last and the one the play button starts, with their days; the day of the next one is the calendar's. */
+function planTwoHtml(m){
+  const last=ST.sessions.filter(s=>s.mesoId===m.id).reduce((a,s)=>!a||s.date>a.date||s.date===a.date&&(+s.started||0)>(+a.started||0)?s:a,null), nx=tscNext(), now=today();
+  const x=nx&&nx.m.id===m.id?calItems(now,addDays(now,21)).find(e=>e.src==='meso'&&!e.skip&&e.meso.id===m.id&&e.meso.w===nx.w&&e.meso.d===nx.i):null;
+  const when=d=>d===now?t('plans.today'):fmtDate(d,{weekday:'short',day:'numeric',month:'short'});
+  const box=(k,name,d)=>'<span><span>'+esc(t(k))+'</span><b>'+esc(dayBare(name))+'</b><span>'+esc(d)+'</span></span>';
+  const was=last&&m.days[last.dayIdx], out=(last?box('plans.prev',was?was.name:last.dayName,when(last.date)):'')+(nx&&nx.m.id===m.id?box('plans.next',nx.day.name,x?when(x.date):t('tabsc.exN',{n:(nx.day.slots||[]).length})):'');
+  return out?'<div class="pltwo">'+out+'</div>':'';
+}
+/* A workout with no plan, right under the programme that is on (Ivan, 25 Dec). */
+const planEmptyRow=()=>uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('plans.emptyStart')),sub:esc(t('plans.emptySub')),onclick:'planEmptyStart()',chev:true})]);
 /* A folder's picture: the plain folder until another is chosen (planPic). The
    colour and the icon picked before stay stored and still show in "Move to…". */
 const planPicSrc=p=>'/img/plans/'+(planPicOk(p)||PLAN_PICS[0])+'.webp';
