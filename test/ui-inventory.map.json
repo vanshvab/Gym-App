@@ -27218,5 +27218,82 @@
   "screen": "viewMe",
   "block": "viewMe",
   "view": "як є"
+ },
+ "nd-share-sports|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|button|Next period": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|button|Post #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|button|Previous period": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|button|Save image": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|button|Square #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|button|Story #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|tab|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|tab|Week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-share-sports|tab|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "shareSports",
+  "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-stats-all|button|Share my activity": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
  }
 }
