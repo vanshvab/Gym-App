@@ -6,7 +6,7 @@
    being lost. A programme is in one folder or in none.
 
    HOW IT IS STORED, AND WHY NOT AS A LIST OF FOLDER RECORDS.
-   Four flat maps under ST.plans, every value plain:
+   Flat maps under ST.plans, every value plain:
 
      fname  {<folder id>: 'Cut 2027'}     '' = the folder was deleted
      ford   {<folder id>: 2}              its place among the folders
@@ -16,6 +16,12 @@
      in     {<plan id>:   '<folder id>'}  '' = in no folder
      pcolor, picon, pnote {<plan id>: …}  a programme's colour, icon and the
                                           lifter's own line about it
+     fpic   {<folder id>: 'f-ghost'}      its picture (PLAN_PICS), '' = the plain
+                                          folder
+     pgym   {<plan id>: '<gym id>'}       the gym it is for, '' = any gym
+     lname  {<label id>: 'Strength'}      a label; '' = deleted
+     lcolor, lord {<label id>: …}         its colour and its place
+     plab   {'<plan id>:<label id>': true|false}  the programme wears it
    and one plain value beside them:
      sort   'manual' | 'recent' | 'name'  how programmes are listed
 
@@ -44,7 +50,8 @@ const FOLDER_NAME_MAX=40, PLAN_NOTE_MAX=160;
 const PLAN_COLORS=['','red','orange','amber','green','teal','blue','violet','pink'];
 const PLAN_ICONS=['folder','barbell','flame','flash','heart','star','target','calendar','trendUp','weight','person','timer'];
 const PLAN_SORTS=['manual','recent','name'];
-const PLANS_MAPS=['fname','ford','fshut','fcolor','ficon','in','pcolor','picon','pnote'];
+const PLANS_MAPS=['fname','ford','fshut','fcolor','ficon','in','pcolor','picon','pnote',
+  'fpic','pgym','lname','lcolor','lord','plab'];
 const plansMap=x=>(x&&typeof x==='object'&&!Array.isArray(x))?x:{};
 function plansRead(){
   const p=plansMap(ST.plans), out={sort:PLAN_SORTS.indexOf(p.sort)>=0?p.sort:'manual'};
@@ -59,26 +66,33 @@ function plansEdit(){
 }
 const planColorOk=c=>PLAN_COLORS.indexOf(c)>=0?c:'';
 const planIconOk=i=>PLAN_ICONS.indexOf(i)>=0?i:'';
+/* The pictures a folder can have (img/plans/<id>.webp), in the order they are offered: folders with something inside,
+   then things on their own. The first is what a folder has until another is chosen, and what an unknown id shows. */
+const PLAN_PICS=['f-plain','f-ghost','f-eyes','f-arm','f-cool','f-tired','f-cactus','f-robot','f-flag','f-heart','f-avocado','f-egg','f-brain','f-sleep','f-spring','f-astro','f-rocket','f-ufo','f-knight','f-cup','f-peak','f-volcano','f-storm','f-sun','f-flower','f-gems','f-thumb','f-scope','f-shoe','f-mat','f-plate'];
+/* The calm ones: no faces, no jokes (Ivan, 24 Dec: serious folders for serious people). */
+const PLAN_PICS_CALM=['f-band','f-tabs','f-watch','f-chart','f-lock','f-list','f-month','f-pen','f-chess','f-sand','f-compass','f-key','f-roll','f-medal','f-pulse','f-seal','f-wrist'];
+const PLAN_PICS_ICON=['flame','bolt','target','crown','battery','wink','alarm','coffee','donut','icecream','mushroom','socks','toaster','hat','ring','dice','pad','tape','vinyl','disco','planet','anchor','snow'];
+const planPicOk=p=>p!==PLAN_PICS[0]&&PLAN_PICS.concat(PLAN_PICS_CALM,PLAN_PICS_ICON).indexOf(p)>=0?p:'';
 /* A name as it is kept: one line, no edge spaces, held to a length a row can
    show. '' when there is nothing left of it. */
 function folderNameClean(name){
   return String(name==null?'':name).replace(/\s+/g,' ').trim().slice(0,FOLDER_NAME_MAX);
 }
 
-/* The folders in the lifter's order: [{id, name, shut, color, icon}]. Those never put in
+/* The folders in the lifter's order: [{id, name, shut, color, icon, pic}]. Those never put in
    order by hand follow the ordered ones, by name; a tie is settled by id so
    two devices always draw the same list. */
 function planFolders(){
   const P=plansRead(), num=v=>typeof v==='number'&&isFinite(v);
   return Object.keys(P.fname).filter(id=>typeof P.fname[id]==='string'&&P.fname[id]!=='')
     .map(id=>({id,name:P.fname[id],shut:P.fshut[id]===true,ord:num(P.ford[id])?P.ford[id]:null,
-      color:planColorOk(P.fcolor[id]),icon:planIconOk(P.ficon[id])||'folder'}))
+      color:planColorOk(P.fcolor[id]),icon:planIconOk(P.ficon[id])||'folder',pic:planPicOk(P.fpic[id])}))
     .sort((a,b)=>{
       if((a.ord===null)!==(b.ord===null))return a.ord===null?1:-1;
       if(a.ord!==null&&a.ord!==b.ord)return a.ord-b.ord;
       const n=a.name.localeCompare(b.name);
       return n||(a.id<b.id?-1:a.id>b.id?1:0);
-    }).map(f=>({id:f.id,name:f.name,shut:f.shut,color:f.color,icon:f.icon}));
+    }).map(f=>({id:f.id,name:f.name,shut:f.shut,color:f.color,icon:f.icon,pic:f.pic}));
 }
 function planFolderById(id){return planFolders().find(f=>f.id===id)||null}
 /* The folder a programme is in: its id, or '' for none — also when the folder
@@ -99,7 +113,7 @@ function planFolderNamed(name){
 function planFolderAdd(name,look){
   const n=folderNameClean(name); if(!n)return null;
   const P=plansEdit(), id=uid(), all=planFolders();
-  if(look){P.fcolor[id]=planColorOk(look.color);P.ficon[id]=planIconOk(look.icon)}
+  if(look){P.fcolor[id]=planColorOk(look.color);P.ficon[id]=planIconOk(look.icon);if(planPicOk(look.pic))P.fpic[id]=planPicOk(look.pic)}
   /* The whole list gets numbers, so "at the end" holds whatever order the
      others were in before. */
   all.forEach((f,i)=>{P.ford[f.id]=i});
@@ -113,13 +127,14 @@ function planFolderRename(id,name){
   plansEdit().fname[id]=n;
   return save();
 }
-/* A folder's colour and icon. Each is a value of its own, so only what is
+/* A folder's colour, icon and picture. Each is a value of its own, so only what is
    given changes. */
 function planFolderLook(id,look){
   if(!planFolderById(id)||!look)return false;
   const P=plansEdit(), R=plansRead(); let moved=false;
   if(look.color!==undefined&&planColorOk(look.color)!==planColorOk(R.fcolor[id])){P.fcolor[id]=planColorOk(look.color);moved=true}
   if(look.icon!==undefined&&planIconOk(look.icon)!==planIconOk(R.ficon[id])){P.ficon[id]=planIconOk(look.icon);moved=true}
+  if(look.pic!==undefined&&planPicOk(look.pic)!==planPicOk(R.fpic[id])){P.fpic[id]=planPicOk(look.pic);moved=true}
   return moved?save():false;
 }
 /* A programme's own dress: {color, icon, note}. The icon '' is "none chosen":
@@ -152,6 +167,17 @@ function planFolderDelete(id){
   const P=plansEdit();
   Object.keys(P.in).forEach(k=>{if(P.in[k]===id)P.in[k]=''});
   P.fname[id]='';
+  return save();
+}
+/* What a delete of a folder takes, kept so that Undo can put it back: its name and which programmes lay in it. */
+function planFolderKeep(id){
+  const f=planFolderById(id), P=plansRead();
+  return f?{id:id,name:P.fname[id],ids:Object.keys(P.in).filter(k=>P.in[k]===id)}:null;
+}
+function planFolderBack(k){
+  if(!k||planFolderById(k.id))return false;
+  const P=plansEdit();P.fname[k.id]=k.name;
+  k.ids.forEach(x=>{if(!P.in[x])P.in[x]=k.id});   // one moved elsewhere since stays where it was put
   return save();
 }
 function planFolderShut(id,on){
@@ -244,4 +270,131 @@ function planReorderIn(folderId,from,to){
   let k=0;
   rest.map(m=>planFolderOf(m)===fid?mine[k++]:m).forEach((m,i)=>{m.ord=i});
   return save();
+}
+
+/* ---------- which gym a programme is for ----------
+   The person's own choice when they made one ('' = any gym). Otherwise the gym
+   of the last workout done from it. Otherwise null: nothing is known, and it
+   stands under "All" only. A gym deleted since is no answer. Read, never kept:
+   the choice alone is stored.
+     -> {<plan id>: '<gym id>' | ''}   a plan with no answer has no key
+   One pass over the sessions for the whole list, not one per programme. */
+function planGymMap(){
+  const P=plansRead(), live=gymIds(), out={}, last={};
+  (ST.sessions||[]).forEach(s=>{
+    if(!s||!s.mesoId||!s.gym||live.indexOf(s.gym)<0)return;
+    const l=last[s.mesoId], at=s.date+'|'+String(s.started||0).padStart(15,'0');
+    if(!l||at>l.at)last[s.mesoId]={at:at,gym:s.gym};
+  });
+  (ST.mesos||[]).forEach(m=>{
+    const c=P.pgym[m.id];
+    if(c===''||(typeof c==='string'&&live.indexOf(c)>=0))out[m.id]=c;
+    else if(last[m.id])out[m.id]=last[m.id].gym;
+  });
+  return out;
+}
+function planGymOf(m){const g=m?planGymMap()[m.id]:undefined;return g===undefined?null:g}
+/* gym: an id, or '' for any. */
+function planGymSet(m,gym){
+  const g=gym&&gymIds().indexOf(gym)>=0?gym:'';
+  if(!m||plansRead().pgym[m.id]===g)return false;
+  plansEdit().pgym[m.id]=g;
+  return save();
+}
+
+/* ---------- labels ----------
+   Free words the person puts on programmes: any name, a colour or none, as
+   many as they like, several on one programme (Ivan, 24 Dec:
+   people are not to be limited). A label exists while it has a name, like a folder. */
+const planLabelLive=(P,id)=>typeof P.lname[id]==='string'&&P.lname[id]!=='';
+/* In the person's order: [{id, name, color}]. */
+function planLabels(){
+  const P=plansRead(), ord=id=>typeof P.lord[id]==='number'&&isFinite(P.lord[id])?P.lord[id]:Infinity;
+  return Object.keys(P.lname).filter(id=>planLabelLive(P,id))
+    .map(id=>({id:id,name:P.lname[id],color:planColorOk(P.lcolor[id])}))
+    .sort((a,b)=>{const x=ord(a.id), y=ord(b.id);return x!==y?(x<y?-1:1):a.name.localeCompare(b.name)||(a.id<b.id?-1:1)});
+}
+function planLabelById(id){return planLabels().find(l=>l.id===id)||null}
+function planLabelNamed(name){
+  const n=folderNameClean(name).toLowerCase();
+  return n?(planLabels().find(l=>l.name.toLowerCase()===n)||null):null;
+}
+/* A new label at the end; the one that already has this name when there is one. */
+function planLabelAdd(name,color){
+  const n=folderNameClean(name); if(!n)return null;
+  const same=planLabelNamed(n); if(same)return same.id;
+  const P=plansEdit(), id=uid(), all=planLabels();
+  all.forEach((l,i)=>{P.lord[l.id]=i});
+  P.lname[id]=n;P.lcolor[id]=planColorOk(color);P.lord[id]=all.length;
+  save();
+  return id;
+}
+/* false when nothing changed, or when another label has that name. */
+function planLabelEdit(id,o){
+  const l=planLabelById(id); if(!l||!o)return false;
+  const P=plansEdit(); let moved=false;
+  if(o.name!==undefined){
+    const n=folderNameClean(o.name), same=planLabelNamed(n);
+    if(!n||(same&&same.id!==id))return false;
+    if(n!==l.name){P.lname[id]=n;moved=true}
+  }
+  if(o.color!==undefined&&planColorOk(o.color)!==l.color){P.lcolor[id]=planColorOk(o.color);moved=true}
+  return moved?save():false;
+}
+/* Gone from the list and off every programme; the programmes stay. */
+function planLabelDelete(id){
+  if(!planLabelById(id))return false;
+  const P=plansEdit();
+  Object.keys(P.plab).forEach(k=>{if(k.slice(k.lastIndexOf(':')+1)===id&&P.plab[k])P.plab[k]=false});
+  P.lname[id]='';
+  return save();
+}
+function planLabelReorder(from,to){
+  const all=planLabels();
+  if(from<0||from>=all.length||to<0||to>=all.length||from===to)return false;
+  all.splice(to,0,all.splice(from,1)[0]);
+  const P=plansEdit();
+  all.forEach((l,i)=>{P.lord[l.id]=i});
+  return save();
+}
+/* The labels a programme wears, in the person's order. `all` is planLabels()
+   when a whole list is drawn, so it is worked out once. */
+function planLabelsOf(m,all){
+  if(!m)return[];
+  const on=plansRead().plab;
+  return(all||planLabels()).filter(l=>on[m.id+':'+l.id]===true);
+}
+/* One label on or off one programme or several: one save. Returns how many changed. */
+function planLabelSet(ids,labelId,on){
+  if(!planLabelById(labelId))return 0;
+  const R=plansRead().plab, P=plansEdit(); let n=0;
+  [].concat(ids||[]).forEach(id=>{
+    const k=id+':'+labelId;
+    if((R[k]===true)!==!!on&&ST.mesos.some(m=>m.id===id)){P.plab[k]=!!on;n++}
+  });
+  if(n)save();
+  return n;
+}
+/* The labels some programme of `plans` wears, the most used first (a tie keeps
+   the person's order): [{id, name, color, n}]. */
+function planLabelsUsed(plans){
+  const all=planLabels(), on=plansRead().plab;
+  return all.map((l,i)=>Object.assign({n:plans.filter(m=>on[m.id+':'+l.id]===true).length,i:i},l))
+    .filter(l=>l.n).sort((a,b)=>b.n-a.n||a.i-b.i).map(l=>({id:l.id,name:l.name,color:l.color,n:l.n}));
+}
+/* A copy, or the same days started over, keeps the gym chosen and the labels. */
+function planTagsCopy(from,to){
+  if(!from||!to)return false;
+  const R=plansRead(), P=plansEdit(); let n=0;
+  if(typeof R.pgym[from.id]==='string'){P.pgym[to.id]=R.pgym[from.id];n++}
+  planLabelsOf(from).forEach(l=>{P.plab[to.id+':'+l.id]=true;n++});
+  return n?save():false;
+}
+
+/* ---------- the filter of the list ----------
+   gym '' = every gym; labels [] = any. The gym AND any one of the labels. A
+   programme for any gym answers to each of them. */
+function planFilterOf(gym,labels){
+  const g=gym?planGymMap():null, on=plansRead().plab, ls=labels||[];
+  return m=>(!g||g[m.id]===gym||g[m.id]==='')&&(!ls.length||ls.some(id=>on[m.id+':'+id]===true));
 }

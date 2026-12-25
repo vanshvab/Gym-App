@@ -26,7 +26,7 @@ function viewFor(cur,ob){
   /* …except deleting the account, which that screen offers: its pages must open (ui/screen-erase.js). */
   if(typeof ageBlocked==='function'&&ageBlocked()&&!(cur&&(cur.screen==='eraseStart'||cur.screen==='erase')))return viewAgeUnder();
   /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
-  if(gated())return viewSignin();
+  if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():viewSignin();   // the language comes before it (ui/screen-lang.js)
   if(cur){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();
@@ -50,6 +50,10 @@ function viewFor(cur,ob){
     if(cur.screen==='plans')return viewPlans();
     if(cur.screen==='planFolder')return viewPlanFolder(cur.params);
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
+    if(cur.screen==='planPic')return viewPlanPic(cur.params);
+    if(cur.screen==='planTags')return viewPlanTags(cur.params);
+    if(cur.screen==='planTag')return viewPlanTag(cur.params);
+    if(cur.screen==='planSel')return viewPlanSel();
     if(cur.screen==='shared')return viewShared(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewFoodTab('strategy');
@@ -526,6 +530,7 @@ ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to b
 /* Whatever an earlier version left in the draft, the logger has to be able to
    draw it — otherwise the first screen after a restart is a blank page. */
 ST.draft=normalizeDraft(ST.draft);
+if(typeof langFromSite==='function')langFromSite();   // chosen on the page about the app (ui/screen-lang.js)
 document.documentElement.lang=LANGUAGE();
 try{refreshEstimate()}catch(e){}
 /* From 3 to 4 December a name clash made the Hevy history import write

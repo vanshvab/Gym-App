@@ -42,6 +42,8 @@ const SCREENS=[
   ['my programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans',params:{}}]"],
   ['folder name', "NAV=[{screen:'planFolder',params:{}}]"],
   ['add existing programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"],
+  ['folder picture',"planFolders().length||planFolderAdd('2027');NAV=[{screen:'planPic',params:{id:planFolders()[0].id}}]"],
+  ['labels',"NAV=[{screen:'planTags',params:{id:ST.mesos[0].id}}]"],['label',"NAV=[{screen:'planTag',params:{}}]"],['select programs',"NAV=[{screen:'planSel',params:{}}]"],
   ['program look', "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]"],
   ['exercises',  "NAV=[{screen:'exList',params:{}}]"],
   ['exercise',   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"],
@@ -269,7 +271,7 @@ const LANG_SHEETS=[
   ['plan: approach', "planWaySheet(ST.mesos[0].id)"],
   ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planMoveSheet(ST.mesos[0].id)"],
   ['plan: add',     "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planAddSheet(planFolders()[0].id)"],
-  ['plan: sort',    "planSortSheet()"],
+  ['plan: sort',    "planSortSheet()"], ['plans: plus', "planPlusSheet()"], ['plan: gym', "planGymSheet(ST.mesos[0].id)"], ['plans: to folder', "planSelMoveSheet()"],
   ['plan: folder',  "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planFolderSheet(planFolders()[0].id)"],
   ['plan: switch',  "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"],
   ['plan: one-off', "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}});planOffSheet()"],
@@ -364,7 +366,8 @@ const ND_SCREENS=[
   /* the sports of a month as a picture (ui/share-sports.js) */
   ['nd-share-sports',  nd("viewSet('share.sp.r','m');viewSet('share.sp.fig','');SHSP_OFF=0;NAV=[{screen:'shareSports',params:{}}];TAB='prog'")],
   ['nd-health',        nd("NAV=[];TAB='health'")],
-  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
+  ['nd-sport-gym-month',nd(ndMode('sport.scope','gym')+"viewSet('act.range','m');NAV=[];TAB='train'")],   // the calendar of Gym on its month
+  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"viewSet('act.range','w');NAV=[];TAB='train'")],
   ['nd-sport-bike',    nd(ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
   ['nd-sport-run',     nd(ndMode('sport.scope','run')+"NAV=[];TAB='train'")],
   ['nd-sport-swim',    nd(ndMode('sport.scope','swim')+"NAV=[];TAB='train'")],
