@@ -101,6 +101,19 @@ function clName(p){
   const m=/^([a-z]+)[._-]?[0-9a-f]{6,}$/i.exec(v);
   return m?m[1].charAt(0).toUpperCase()+m[1].slice(1):v;
 }
+/* Whether this person has Pro, for the violet frame around the face and the label beside the name (Ivan, 25 Dec). One's
+   own is the plan itself; anyone else's is the server's yes or no, sent only of people whose profile may be seen
+   (worker/billing.js proAmong). Nothing said is no. It is read off the last answers, so it goes when Pro ends. */
+function proOf(h){
+  if(!h||!proShown()||!signedIn())return false;
+  if(CL().user&&CL().user.handle===h)return proOwn();
+  const f=(((CREWDATA.friends||{}).friends)||[]).find(function(x){return x.handle===h&&x.status==='accepted'});
+  if(f)return f.pro===true;
+  const of=[((CREWDATA.feed||{}).feed),((CREWDATA.chats||{}).threads),CHAT&&CHAT.data?[CHAT.data.with]:null,POST&&POST.data?[POST.data]:null];
+  return of.some(function(l){return(l||[]).some(function(x){return!!x&&x.handle===h&&x.pro===true})});
+}
+/* A name with the label right of it; the name alone where there is no Pro. */
+function proName(h,html){return proOf(h)?'<span class="k-named">'+html+uiPro({in:true})+'</span>':html}
 /* Online now: the server saw them in the last five minutes (users.last_seen). */
 const CL_ONLINE=5*60*1000;
 function clOnline(handle){
@@ -119,7 +132,7 @@ function clMore(p,friend){
    its own box (ellipsis, or two lines for a bio): the actions have a column of
    their own, so nothing can sit over the words. */
 function clWho(p,o){
-  return'<span class="cl-who"><b class="cl-nm">'+usr(clName(p))+'</b>'+
+  return'<span class="cl-who">'+proName(p.handle,'<b class="cl-nm">'+usr(clName(p))+'</b>')+
     '<span class="cl-h">@'+usr(p.handle)+'</span>'+
     (p.bio?'<span class="cl-bio">'+usr(p.bio)+'</span>':'')+
     (o&&o.extra||'')+'</span>';
@@ -184,7 +197,7 @@ function viewFriend(p){
   const status=(on||since)?'<span class="cl-pstat">'+(on?'<span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online')):'')+
     (on&&since?' · ':'')+esc(since)+'</span>':'';
   const hero='<div class="cl-phero">'+avaFor(h,clName(f),f.ava!=null?f.ava:clAvaV(h),'cl-ava cl-pava')+
-    '<b class="cl-pname">'+usr(clName(f))+'</b><span class="cl-h">@'+usr(h)+'</span>'+status+'</div>';
+    proName(h,'<b class="cl-pname">'+usr(clName(f))+'</b>')+'<span class="cl-h">@'+usr(h)+'</span>'+status+'</div>';
   const feed=clFeedList(), mine=feed?feed.filter(function(w){return w.handle===h}):null;
   const works=typeof safMuted==='function'&&safMuted(h)?uiStack('<p class="cl-quiet cl-muted">'+esc(t('crewlook.prof.muted'))+'</p>',uiBtn(t('crewlook.prof.unmute'),"SAF={handle:'"+esc(h)+"',kind:'user'};safMute(false,this)")):
     mine===null?uiSkel(2):mine.length?uiList(mine.slice(0,10).map(clWorkRow)):'<p class="cl-quiet">'+esc(t('crewlook.prof.noWorkouts'))+'</p>';
@@ -291,7 +304,7 @@ function clThreadRow(x){
   const p={handle:x.handle,name:x.name};
   return'<button type="button" class="cl-thrd'+(x.unread?' unread':'')+'" onclick="openChat(\''+esc(x.handle)+'\')">'+
     clFace(p)+
-    '<span class="cl-who"><span class="cl-top"><b class="cl-nm">'+usr(clName(p))+'</b><span class="cl-at">'+esc(clWhenShort(x.last_at))+'</span></span>'+
+    '<span class="cl-who"><span class="cl-top">'+proName(p.handle,'<b class="cl-nm">'+usr(clName(p))+'</b>')+'<span class="cl-at">'+esc(clWhenShort(x.last_at))+'</span></span>'+
     '<span class="cl-last">'+(x.last_body?usr(x.last_body):esc(t('crewlook.noMessage')))+'</span></span>'+
     (x.unread?'<span class="cl-unread">'+(+x.unread)+'</span>':'')+'</button>';
 }
@@ -336,7 +349,7 @@ function clChat(){
   if(d===null)return h+'</div><p class="muted sm center cl-off">'+esc(t('crew.offline'))+'</p></div>';
   const w=d.with;
   h+=clOpenBtn(w,avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava cl-headava')+
-    '<span class="grow chatwho"><b>'+usr(clName(w))+'</b><span>@'+usr(w.handle)+'</span></span>','cl-headbtn grow')+
+    '<span class="grow chatwho">'+proName(w.handle,'<b>'+usr(clName(w))+'</b>')+'<span>@'+usr(w.handle)+'</span></span>','cl-headbtn grow')+
     '<button class="iconbtn plain" aria-label="'+esc(t('crewlook.bg'))+'" onclick="clBgSheet()">'+icon('image',22)+'</button>'+
     '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(w.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
   h+='<div class="thread" id="thread">'+clThread()+'</div>';

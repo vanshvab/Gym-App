@@ -729,6 +729,7 @@ function nxTrackHint(k){return{wr:t('exform.hint_wr'),reps:t('exform.hint_reps')
 const nxSnap=()=>JSON.stringify([NX.name.trim(),NX.track,NX.pri,NX.sec,NX.eq,NX.t,(NX.note||'').trim(),NX.two?(NX.uk||'').trim():null]);
 function newExSheet(o){
   o=o||{};
+  if(!o.id&&proDoor('exercises'))return;
   const e=o.id?exById(o.id):null, cat=!!(e&&!e.custom);
   let name=e?exShown(e):'';
   if(!e&&o.q){const el=$('#sq');if(el)name=cleanName(el.value)}
@@ -850,6 +851,7 @@ function nxReset(){
 }
 function saveNewEx(){
   if(!nxReady())return;
+  if(!NX.id&&!ownRoom('exercises')){nxKeep();proDoor('exercises');return}   // the place was taken meanwhile; what was typed stays
   const r=NX.cat?exOvEdit(NX.id,NX):NX.id?updateCustomEx(NX.id,NX):addCustomEx(NX);
   if(r.err){
     if(r.err==='name')toast('Введи назву');

@@ -1,6 +1,6 @@
-/* OVERHUMAN — breathing with a rhythm: the rhythms, where a breath stands at any moment, the square it is
-   drawn on, and the session that runs (Ivan, 21 Dec: «щоб людина могла орієнтуватися, наскільки їй довго
-   дихати, затримувати дихання»; of the three squares: «Мені подобається, варіант 1. Світлослід»).
+/* OVERHUMAN — breathing with a rhythm: the rhythms, where a breath stands at any moment, the height of
+   its wave, and the session that runs (Ivan, 21 Dec: «щоб людина могла орієнтуватися, наскільки їй довго
+   дихати, затримувати дихання»; of the wave, 25 Dec: «Оо, супер дизайн»).
 
    A rhythm is four lengths in seconds: in, hold, out, hold. A hold of 0 is no hold.
    The session is a Meditation session (ST.mind, domain/sport-modes.js): no load, no calories, no training.
@@ -36,26 +36,13 @@ function brAt(sec,t){
 /* How many whole breaths a session of `min` minutes is, and its length in seconds: it never ends mid-breath. */
 const brTotal=(sec,min)=>{const c=brCycle(sec),n=Math.max(1,Math.ceil(min*60/c-1e-9));return{n:n,sec:n*c}};
 
-/* The square, walked from the middle of its bottom-left corner: up the left side (in), along the top (hold),
-   down the right side (out), back along the bottom (hold). Every change of phase falls on a corner. A hold of
-   0 s gives its side to the two breaths around it. Width to height follows holds to breaths. `size` px. */
-function brShape(sec,size){
-  const ratio=Math.max(.44,Math.min(1.25,Math.max(sec[1],sec[3])/Math.max(sec[0],sec[2])));
-  const H=ratio>1?size/ratio:size, W=H*ratio, r=Math.min(W,H)*(ratio<.6?.36:.22), PI=Math.PI;
-  const x0=-W/2,x1=W/2,y0=-H/2,y1=H/2,q=PI*r/2,ls=H-2*r,lw=W-2*r;
-  const segs=[{c:[x0+r,y1-r],a:.75*PI,b:PI},{l:[x0,y1-r,x0,y0+r]},{c:[x0+r,y0+r],a:PI,b:1.5*PI},{l:[x0+r,y0,x1-r,y0]},
-    {c:[x1-r,y0+r],a:1.5*PI,b:2*PI},{l:[x1,y0+r,x1,y1-r]},{c:[x1-r,y1-r],a:0,b:.5*PI},{l:[x1-r,y1,x0+r,y1]},{c:[x0+r,y1-r],a:.5*PI,b:.75*PI}];
-  let P=0; segs.forEach(function(s){s.s0=P;s.len=s.c?r*(s.b-s.a):Math.hypot(s.l[2]-s.l[0],s.l[3]-s.l[1]);P+=s.len});
-  const c=[0,q+ls,2*q+ls+lw,3*q+2*ls+lw,P], top=(c[1]+c[2])/2, bot=(c[3]+c[4])/2;
-  /* where each phase begins, in px along the path; the fifth is where the breath closes */
-  const bnd=[sec[3]?0:bot-P,sec[1]?c[1]:top,sec[1]?c[2]:top,sec[3]?c[3]:bot]; bnd.push(bnd[0]+P);
-  const pt=function(s){
-    s=((s%P)+P)%P;
-    const g=segs.find(x=>s<=x.s0+x.len)||segs[segs.length-1], u=g.len?(s-g.s0)/g.len:0;
-    if(g.c){const an=g.a+(g.b-g.a)*u;return[g.c[0]+r*Math.cos(an),g.c[1]+r*Math.sin(an)]}
-    return[g.l[0]+(g.l[2]-g.l[0])*u,g.l[1]+(g.l[3]-g.l[1])*u];
-  };
-  return{W:W,H:H,r:r,P:P,bnd:bnd,pt:pt,head:st=>bnd[st.i]+(bnd[st.i+1]-bnd[st.i])*brEase(st.p)};
+/* How full the lungs are (0–1) at any second, one before the start too: the height of the wave. Called for every
+   point of the line in every frame, so it makes nothing. */
+function brLevel(sec,t){
+  const c=sec[0]+sec[1]+sec[2]+sec[3]; t-=Math.floor(t/c)*c;
+  if(t<sec[0])return brEase(t/sec[0]); t-=sec[0];
+  if(t<sec[1])return 1; t-=sec[1];
+  return t<sec[2]?1-brEase(t/sec[2]):0;
 }
 
 /* ---------- the session that runs ---------- */

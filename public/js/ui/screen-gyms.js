@@ -99,7 +99,7 @@ function gyMove(){
   const go=document.getElementById('gygo'); if(go)go.textContent=t(id==='+'?'gyms.add':'gyms.train');
   const now=document.getElementById('gynow'); if(now)now.innerHTML=gyNow(id==='+'?null:gymFace(id));
 }
-function gyNew(){go('gymName',{id:''})}
+function gyNew(){if(!proDoor('gyms'))go('gymName',{id:''})}
 function gyTrain(){
   const ids=gymIds(), at=gyAt(ids); if(at>=ids.length){gyNew();return}
   gymPick(ids[at]);
@@ -152,6 +152,7 @@ function gyNameSave(){
   const e=gyTop(), id=e&&e.params.id||'', n=document.getElementById('gy_n'), name=(n?n.value:'').trim(), val=i=>((document.getElementById(i)||{}).value||'').trim(), desc=val('gy_d'), addr=val('gy_a');
   const keep=k=>{if(!gymAddrSet(k,addr)&&addr)toast(t('gyms.linkFail'),{kind:'warn'})};
   if(!name){if(n)n.focus();return}
+  if(!id&&!ownRoom('gyms')){uiFormKeep();proDoor('gyms');return}
   uiFormDone('gymname:'+id);
   if(id){gymSet(id,{name:name,desc:desc});keep(id);back();return}
   const made=gymAdd(name,desc);keep(made);

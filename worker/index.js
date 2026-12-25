@@ -22,7 +22,7 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
-import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
+import { photoRoute, photoResolve, photoRecheck, heldCount, sexualText } from './moderation.js';
 import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
@@ -39,7 +39,7 @@ import { dispatch, checkRoutes } from './router.js';
 import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEvents, appleSweep } from './apple.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -1383,13 +1383,15 @@ function postEx(x, whole) {
   }
   return o;
 }
-function postRow(r, me, chat, whole) {
+/* pro: the ids that have Pro (worker/billing.js proAmong). A post is served only to who may see its author. */
+function postRow(r, me, chat, whole, pro) {
   let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
   const ex = Array.isArray(p.exercises) ? p.exercises.filter(x => x && typeof x === 'object') : [];
   return {
     /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
     id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
     ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
+    pro: !!pro && pro.has(r.user_id),
     date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
     duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
     likes: r.likes, liked: !!r.liked, comments: r.comments,
@@ -1940,8 +1942,9 @@ const ROUTES = checkRoutes([
     /* Whether I may write to each author not a friend: follow, then a yes, then the chat. */
     const chat = {};
     for (const r of results || []) if (!r.friend && r.user_id !== me.id && !(r.user_id in chat)) chat[r.user_id] = await chatStateOf(env, me, r.user_id);
+    const pro = await proAmong(env, (results || []).map(r => r.user_id));
     /* muted: whose posts I put away, so their profile says so and can undo it */
-    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id])), muted: (await mutedHandles(env, me.id)).map(x => x.handle) });
+    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id], false, pro)), muted: (await mutedHandles(env, me.id)).map(x => x.handle) });
   } },
 
   /* One post, whole: every set as it was done, for the post screen. Served
@@ -1963,7 +1966,7 @@ const ROUTES = checkRoutes([
     ).bind(id, me.id).first();
     if (!r || !(await canSee(env, me.id, r.user_id))) return fail('workout.none', 404);
     const chat = r.user_id === me.id || r.friend ? null : await chatStateOf(env, me, r.user_id);
-    const out = postRow(r, me, chat, true);
+    const out = postRow(r, me, chat, true, await proAmong(env, [r.user_id]));
     /* who liked it, a few, newest first — never anyone blocked either way */
     out.likers = ((await env.DB.prepare(
       `SELECT u.handle, u.name FROM likes l JOIN users u ON u.id = l.user_id
@@ -2051,6 +2054,7 @@ const ROUTES = checkRoutes([
        FROM friends f JOIN users u ON u.id = f.friend_id
        LEFT JOIN avatars a ON a.user_id = f.friend_id WHERE f.user_id = ?1`
     ).bind(me.id).all();
+    const pro = await proAmong(env, (results || []).filter(r => r.status === 'accepted').map(r => r.friend_id));
     return json({
       blocked: nb ? nb.n : 0, reports: mod ? mod.n : null,
       /* People asking to follow (worker/social.js), answered on the same tab. */
@@ -2064,6 +2068,8 @@ const ROUTES = checkRoutes([
         ava: r.status === 'accepted' && r.ava != null ? r.ava : null,
         // since when you are friends (a friend's profile); a request has no such date
         since: r.status === 'accepted' ? r.created_at : null,
+        // the frame and the label beside a friend's name: yes or no and nothing more; a request says nothing
+        pro: r.status === 'accepted' ? pro.has(r.friend_id) : null,
       })),
     });
   } },
@@ -2158,7 +2164,7 @@ const ROUTES = checkRoutes([
     if (!h) {
       await safetyTables(env);      // unreadSql reads the moderation holds
       const { results } = await env.DB.prepare(
-        `SELECT u.handle, u.name,
+        `SELECT u.id, u.handle, u.name,
                 (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
                  ORDER BY m.created_at DESC LIMIT 1) AS last_body,
                 (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
@@ -2172,7 +2178,11 @@ const ROUTES = checkRoutes([
                         UNION SELECT from_id FROM messages WHERE to_id=?1)
            AND ${notBlockedSql('u.id', '?1')}`
       ).bind(me.id).all();
-      return json({ threads: (results || []).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
+      /* Pro is said of those whose profile I may see, not of everyone I once wrote to. */
+      const sees = new Set(((await env.DB.prepare(`SELECT friend_id AS id FROM friends WHERE user_id = ?1 AND status = 'accepted'
+        UNION SELECT followee_id FROM follows WHERE follower_id = ?1 AND status = 'accepted'`).bind(me.id).all()).results || []).map(r => r.id));
+      const pro = await proAmong(env, (results || []).map(r => r.id).filter(id => sees.has(id)));
+      return json({ threads: (results || []).map(({ id, ...r }) => ({ ...r, pro: pro.has(id) })).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
     }
     const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
@@ -2196,7 +2206,8 @@ const ROUTES = checkRoutes([
     /* each message's reactions (worker/reactions.js), only where there are some */
     const ids = (results || []).map(m => m.id), rx = await reactionsFor(env, ids, me, other), cards = await sharesFor(env, ids);
     return json({
-      with: { handle: other.handle, name: other.name || other.handle },
+      with: { handle: other.handle, name: other.name || other.handle,
+        pro: await canSee(env, me.id, other.id) && (await proAmong(env, [other.id])).has(other.id) },
       can_send: can, revoke: !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
         rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
@@ -2361,6 +2372,8 @@ export default {
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
       /* AI reservations nobody settled or released (worker/ai-fault.js) */
       aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
+      /* photos held while Claude could not be asked (worker/moderation.js) */
+      photoRecheck(env, BODY_AI_DEP).catch(e => console.log('photorecheck', e && e.message)),
       /* food correction tokens older than 90 days (worker/food-fix.js) */
       foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
       /* the periods privacy.html states, for every table that has one (worker/retention.js) */

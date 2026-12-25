@@ -97,6 +97,14 @@ main on 14 Dec (palettes #53, radar #59, food #56/#62, water #57, plans #61) and
 - The rule for a lift done twice on the same day is in `trdRecords` and matches `liftNewBests`, but Ivan's export has
   no such day, so no real-data test reaches it.
 
+## 25 Dec 2026: breathing is a wave
+
+- Ivan refused the square and the chips («Що за кнопки? Форма не припустима. Покращи. Роби стильовіше») and approved the
+  wave («Оо, супер дизайн»): a light stands at one place, the rhythm travels left under it. `brPainter` in `ui/breath.js`.
+- Hue `--mode-mind`. All gradients are made once per size and theme; a frame only walks the line.
+- Sound: 'playback' while a breath is heard, so an iPhone on silent plays it (`sndType`, `ui/sounds.js`); it asks for a tap
+  when iOS holds it back. Not tried on a real iPhone yet.
+
 ## 22 Dec 2026: breathing with a rhythm
 
 - Built from Ivan's choice of 21 Dec («Мені подобається, варіант 1. Світлослід»): `domain/breath.js`, `ui/breath.js`,

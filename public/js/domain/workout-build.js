@@ -8,7 +8,8 @@
                tgt:{m, lo, hi} | null,     — percent of the threshold
                cad:{lo, hi}?}              — cadence, optional
      repeat   {id, k:'rep', n:1–99, steps:[node]}   (nests up to 3 deep)
-   Target metrics by sport: bike — power, hr; run — pace, hr; swim — css, hr.
+   Target metrics by sport: bike — power, hr; run — pace, hr; swim — css, hr;
+   other (ski, rowing, hike, walk …) — hr.
    A zone picked in the builder is stored as its range of percent
    (stwZoneTgt), a value as lo = hi. Percent, not watts: when the threshold
    moves, the workout still means what it meant. Watts and paces are worked
@@ -29,7 +30,7 @@
    our own structures, not copied from any platform.                       */
 
 const STW_KINDS=['warm','work','rest','cool'];
-const STW_METRICS={bike:['power','hr'],run:['pace','hr'],swim:['css','hr']};
+const STW_METRICS={bike:['power','hr'],run:['pace','hr'],swim:['css','hr'],other:['hr']};
 const STW_MAX={rounds:99,depth:3,steps:500,sec:24*3600};
 const STW_ZKIND={power:'power',hr:'hr',pace:'pace',css:'pace'};
 const STW_THR={power:['power','bike'],pace:['pace','run'],css:['css','swim']};
@@ -50,6 +51,47 @@ function stwAbs(tgt,sport,date){
   const v=p=>unit==='m/s'?thr*p/100:Math.round(thr*p/100);
   return{lo:v(tgt.lo),hi:v(tgt.hi),unit:unit};
 }
+
+/* The edges a zone has only because a range needs two numbers: below zone 1 and above zone 5 there is no limit. */
+const stwOpenLo=g=>!!g&&g.lo===stwZoneTgt(g.m,1).lo;
+const stwOpenHi=g=>!!g&&g.hi===stwZoneTgt(g.m,5).hi;
+/* The zone a target is, when it is exactly one; 0 otherwise. */
+const stwZoneOf=g=>g?[1,2,3,4,5].find(z=>{const x=stwZoneTgt(g.m,z);return x.lo===g.lo&&x.hi===g.hi})||0:0;
+
+/* ---------- what is typed ----------
+   A person types 4:20, 210 or 150; the step keeps a percent of the threshold, to three decimals, so that what was typed
+   is read back as it was typed. */
+const stwPct=(v,thr)=>Math.round(v/thr*1e5)/1e3;
+const STW_PCT=[20,300];                                               // @source S351: outside it a target is a slip of the finger
+/* Seconds out of a typed time or pace, null when it is neither.
+     3:20 · 1:05:00     as written
+     5 · 45             one or two figures are minutes, up to 59
+     60 … 99            seconds: 90 is 1:30
+     320 · 1030 · 10500 three and more: the last two are seconds, 3:20, 10:30, 1:05:00
+     180 · 190          when the last two cannot be seconds, all of it is seconds: 3:00, 3:10
+     3,5                three and a half minutes                                                */
+function stwClock(text){
+  const s=String(text==null?'':text).replace(/\s+/g,'');
+  if(/^\d+[.,]\d+$/.test(s)){const m=decNum(s);return m>0?Math.round(m*60):null}
+  if(s.indexOf(':')>=0){
+    if(!/^\d{1,4}(:\d{0,2}){1,2}$/.test(s))return null;
+    const p=s.split(':').map(x=>+x||0); if(p.slice(1).some(x=>x>59))return null;
+    return p.reduce((a,x)=>a*60+x,0)||null;
+  }
+  if(!/^\d{1,6}$/.test(s))return null;
+  const n=+s; if(s.length<3)return n<60?n*60||null:n;
+  const sec=n%100, min=Math.floor(n/100)%100, h=Math.floor(n/1e4);
+  if(h)return sec<60&&min<60?h*3600+min*60+sec:null;
+  return sec<60?min*60+sec||null:n;
+}
+/* Metres out of a typed distance. Kilometres, and metres in a swim; 400 on a run is metres, 1,5 in a swim kilometres. */
+function stwMetres(text,sport){
+  const s=String(text==null?'':text).replace(/\s+/g,''), n=/^[\d.,]+$/.test(s)?decNum(s):null; if(!(n>0))return null;
+  const km=sport==='swim'?/[.,]/.test(s):n<=200;
+  return Math.round(km?n*1000:n);
+}
+/* 200 → 3:20, 3900 → 1:05:00 */
+const stwMS=v=>{v=Math.round(v);const p=n=>String(n).padStart(2,'0'),h=Math.floor(v/3600),m=Math.floor(v/60)%60;return(h?h+':'+p(m):m)+':'+p(v%60)};
 
 /* ---------- walking the tree ---------- */
 /* Leaves in the order they are done, repeats expanded; each leaf inside a

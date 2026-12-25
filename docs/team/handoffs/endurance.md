@@ -4,6 +4,18 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 24 Dec: the workout builder (`ui/screen-build.js`, `domain/workout-build.js`, `domain/workout-verdict.js`)
+- Ivan: «Я хочу ще прописувати», «Роби, як це роблять професійні додатки», «всюди треба зробити за однією логікою». Two screens: `calEdit` and
+  `calStep` (its params hold a path, "1.0", which outlives a reload). One draft for both: the hidden `#sb_w`; number fields are `data-nodraft`.
+- Typed numbers: `stwClock`, `stwMetres`; kept as percent to three decimals (`stwPct`), so they read back as typed. The pad has a third kind,
+  `data-pad="clock"` (":" for the separator), `data-bump` names a screen's own − / +, and a field hears `padclose`.
+- `STW_METRICS.other=['hr']`: ski, rowing, hike, walk are built by heart rate. Nothing is sent to a device for them.
+- `stwVerdict(w,date)` says one thing: `hard`, `long`, `much`, `rest`, `mark`, `ok`, all against the person's own history. No limit from a study.
+- Left out, because the paper could not be opened from the session (pmc.ncbi.nlm.nih.gov, bjsm.bmj.com refused; PubMed shows a browser check):
+  +10 % over the longest run of 30 days (Frandsen 2025; specs/preparation-levels.md records an earlier chat reading it in full), critical power and speed,
+  how much fast running fits a week, how long a recovery has to be. "Fast work: at most N min for your week" of the third picture waits for that.
+- The page never moves under a finger: `sbHold` scrolls by what the advice above added, or keeps its room; a typed change redraws nothing but its own parts.
+
 ## 24 Dec: gear (`domain/gear.js`, `ui/screen-gear.js`, `ST.gear`)
 - Things, parts, care, defaults, matching a name in a file, bulk choice, and every distance added up on reading (bike.md 4, 13).
   The phone screens are built and closed: `GEAR_OPEN=false` hides the row, the routes and the row on a workout. It opens only

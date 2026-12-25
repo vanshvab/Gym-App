@@ -156,6 +156,7 @@ training    public/js/domain/warmup.js
 training    public/js/domain/week-*.js
 training    public/js/domain/stations.js
 training    public/js/domain/gyms.js
+training    public/js/domain/own-room.js
 training    public/js/domain/gym-spot.js
 training    public/js/core/gym-place.js
 sport       public/js/core/gear-keep.js
@@ -241,6 +242,7 @@ endurance   public/js/domain/train-load.js
 endurance   public/js/domain/thresholds.js
 endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
+endurance   public/js/domain/workout-verdict.js
 endurance   public/js/domain/workout-file.js
 endurance   public/js/domain/workout-read.js
 endurance   public/js/domain/ble*.js

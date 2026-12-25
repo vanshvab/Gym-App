@@ -4,10 +4,10 @@
 /* shown: the server has a launch date (PRO_LAUNCH). Without one nothing of this is drawn: test/pro-hidden.test.js. */
 const OF=v=>({explain:v,weekly:v,swap:v,draft:v,label:v,supp:v,bodyfat:v});
 const SHUT={shown:true,launched:true,canBuy:true,enforced:true,pro:false,until:null,source:null,status:null,renews:false,plan:null,
-  features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,open:OF(false),programmes:5,statsMonths:3,integrations:2},prices:{month:8900,year:64900,currency:'NOK'},manage:null};
+  features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,open:OF(false),programmes:5,mesocycles:1,workouts:5,exercises:5,gyms:2,recipes:5,statsMonths:3,integrations:2},prices:{month:8900,year:64900,currency:'NOK'},manage:null};
 SHUT.free=SHUT.features;
 const SHIP=Object.assign({},SHUT.features,{integrations:null});   // as deployed: connections wait in PRO_LATER, so nothing limits them
-const OPEN=Object.assign({},SHUT,{pro:true,features:{ai:true,api:true,coach:true,coachSeats:1,cycling:true,open:OF(true),programmes:null,statsMonths:null,integrations:null}});
+const OPEN=Object.assign({},SHUT,{pro:true,features:{ai:true,api:true,coach:true,coachSeats:1,cycling:true,open:OF(true),programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,statsMonths:null,integrations:null}});
 function proAnswers(now){
   const d=n=>new Date(new Date(now).getTime()+n*864e5).getTime();
   const late=Date.parse(new Date(d(15)).toISOString().slice(0,10)+'T00:00:00+01:00');   // midnight in Oslo after the 14th day
