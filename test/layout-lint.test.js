@@ -150,8 +150,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const PDAYS5="(function(){if(!window.PDWAS)window.PDWAS=JSON.stringify({m:ST.mesos,d:ST.draft,p:ST.profile});ST.draft=null;ST.mesos.forEach(function(x){x.active=false});var m=ST.mesos.find(function(x){return x.id==='pdlint'})||programMeso('bro5',null,5);m.id='pdlint';m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);dayEdit().train.days=[0,2,4]})();";
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
-  /* the card that puts the app on the phone (ui/install-card.js), for one drawing */
-  {id:'install-card', go:"window.__due=window.__due||[instDue,instWay];instDue=()=>true;instWay=()=>'steps';setTimeout(()=>{[instDue,instWay]=window.__due},0);NAV=[];TAB='train'"},
+  /* the card that puts the app on the phone (ui/install-card.js), for one drawing; without the history strip, measured on tab-train */
+  {id:'install-card', go:"window.__due=window.__due||[instDue,instWay,historyStrip];instDue=()=>true;instWay=()=>'steps';historyStrip=()=>'';setTimeout(()=>{[instDue,instWay,historyStrip]=window.__due},0);NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
   /* Diary › By hour with the meal windows on: the colour key beside the switch.
      On for this one drawing only (the wrapped render puts the switch back), and only the key is measured: the
