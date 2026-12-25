@@ -18,6 +18,8 @@ const avg=(loads,tau)=>{const k=1-Math.exp(-1/tau);let v=0;loads.forEach(L=>{v+=
     for(let k=n;k>0;k-=s)ST.activities.push({id:'r'+k,type:'bike',date:addDays(today(),-k),dur:60,np:200,dist:30,source:'garmin'});save();viewSet('sport.scope','bike');NAV=[];TAB='train';render()},[days,step]);
   const loads=(days,step)=>Array.from({length:days},(_,i)=>i%step?0:64);
   const show=()=>ev(()=>{NAV=[];go('form',{sc:'bike'})});
+  /* the open week on the sport's page: the figure under each day, by weekday */
+  const week=()=>ev(()=>Object.fromEntries([...document.querySelectorAll('.calb-c')].map(e=>[e.querySelector('small').textContent,(e.querySelector('.calb-n')||{}).firstChild.textContent])));
   try{
     await t('60 days of rides: the tiles and the screen show the Fitness, Fatigue and Form of the formula',async()=>{
       await seed(60,2);const L=loads(60,2),F=avg(L,42),T=avg(L,7),d=Math.round(F-T),sg=d>0?'+'+d:d<0?'−'+-d:'0';
@@ -52,7 +54,7 @@ const avg=(loads,tau)=>{const k=1-Math.exp(-1/tau);let v=0;loads.forEach(L=>{v+=
       await seed(60,2);await ev(()=>{calPut({date:'2026-12-10'},stwFromTpl('threshold','bike'));calPut({date:'2026-12-13',sport:'bike',kind:'long',dur:120});render()});
       must(/Today.*Threshold 2 × 20/.test(await text('.cal-head')),await text('.cal-head'));must(/Next: Sun · /.test(await text('.k-row')),'no next workout');
       /* a ride every second day, the last one two days ago: Tuesday the 8th, 64 */
-      const w=await text('.fm-week');must(/–Mon/.test(w)&&/64Tue/.test(w)&&/–Wed/.test(w)&&!/–Thu/.test(w)&&!/–Sun/.test(w),w);
+      const w=await week();must(w.Mon==='–'&&w.Tue==='64'&&w.Wed==='–'&&w.Thu!=='–'&&w.Sun!=='–',JSON.stringify(w));
     });
     await t('done today: the card says so and opens the ride, and the ride is not shown twice',async()=>{
       await ev(()=>{ST.activities.push({id:'now',type:'bike',date:today(),dur:70,np:225,dist:33,source:'garmin'});save();render()});
@@ -65,7 +67,7 @@ const avg=(loads,tau)=>{const k=1-Math.exp(-1/tau);let v=0;loads.forEach(L=>{v+=
     /* what the review of 23 Dec found */
     await t('a ride is in the week strip while the app still asks which plan it was',async()=>{
       await seed(60,2);await ev(()=>{calPut({date:today()},stwFromTpl('threshold','bike'));['a','b'].forEach(k=>ST.activities.push({id:'q'+k,type:'bike',date:today(),dur:60,np:200,dist:30,source:'garmin',name:k}));save();render()});
-      const own=await ev(()=>calItems(today(),today(),'bike').some(i=>i.ask));must(own,'nothing is asked here');must(/128Thu/.test(await text('.fm-week')),await text('.fm-week'));
+      const own=await ev(()=>calItems(today(),today(),'bike').some(i=>i.ask));must(own,'nothing is asked here');is((await week()).Thu,'128');
     });
     await t('the figures of one day add up: Form is that Fitness minus that Fatigue, and today reads as the header',async()=>{
       await seed(60,2);await ev(()=>{ST.activities.push({id:'t0',type:'bike',date:today(),dur:120,np:220,dist:50,source:'garmin'});calPut({date:addDays(today(),10),sport:'bike',kind:'race',dur:120});save()});await show();
@@ -77,7 +79,7 @@ const avg=(loads,tau)=>{const k=1-Math.exp(-1/tau);let v=0;loads.forEach(L=>{v+=
       await seed(60,2);await ev(()=>calPut({date:addDays(today(),120),sport:'bike',kind:'race',dur:120}));await show();must(/On race day, 9 Apr/.test(await text('.fm-card b')),await text('.fm-card b'));
     });
     await t('a ride without power or pulse is not a rest day',async()=>{
-      await seed(60,2);await ev(()=>{ST.activities.push({id:'u',type:'bike',date:addDays(today(),-1),dur:120,dist:50,source:'manual'});save();render()});must(/\?Wed/.test(await text('.fm-week')),await text('.fm-week'));must(/without power or heart rate/.test(await text('.fm-strip')),'no reason');
+      await seed(60,2);await ev(()=>{ST.activities.push({id:'u',type:'bike',date:addDays(today(),-1),dur:120,dist:50,source:'manual'});save();render()});is((await week()).Wed,'?');must(/without power or heart rate/.test(await text('.calb')),'no reason');
     });
     await t('one ride half a year ago is not a state of today',async()=>{
       await ev(()=>{ST.cal={};ST.activities=[{id:'o',type:'bike',date:addDays(today(),-200),dur:60,np:200,dist:30,source:'garmin'}];save();NAV=[];render()});is(await ev(()=>document.querySelectorAll('[data-metric^=form]').length),0);

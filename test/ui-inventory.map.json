@@ -22739,6 +22739,27 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike|button|Full calendar": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike|button|Next week": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike|button|Previous week": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-edit|button|Calendar": {
   "tab": "train",
   "mode": "gym",
@@ -22774,7 +22795,49 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run|button|Full calendar": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Next week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Previous week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-swim|button|Calendar": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Full calendar": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Next week": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Previous week": {
   "tab": "train",
   "mode": "swim",
   "screen": "viewTrain",
