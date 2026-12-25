@@ -181,7 +181,7 @@ const proWhyPic=()=>'<div class="pro-man"><img src="/img/sport-big/gym.webp" alt
    free plan holds beside Pro, with Pro's column only a shade lighter («Забагато фіолетового»), then what friends see.
    Only what the owner's list has under Pro (proAdds) is drawn; the numbers are the server's own (proFree). */
 const proCard=(id,pic,title,text)=>'<li class="pro-item pro-card" data-item="'+id+'"><div class="pro-pic" aria-hidden="true">'+pic+'</div><b>'+esc(title)+'</b><p>'+esc(text)+'</p></li>';
-const PRO_IC={race:'M6 21V4M6 5h12l-3 4 3 4H6',lift:'M4 17l6-6 4 4 6-8M15 7h5v5',programs:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',meso:'M4 20v-5M9.300 20v-9M14.600 20V7M20 20V4',exercises:'M12 5v14M5 12h14',workouts:'M3 18h3V9h4v9h4V5h4v13h3',
+const PRO_IC={clients:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 4.500a3.500 3.500 0 0 1 0 6M18 14.800c2 .8 3 2.600 3 5.200',api:'M15 3h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM13.500 10.500L4 20M7 17l3 3',race:'M6 21V4M6 5h12l-3 4 3 4H6',lift:'M4 17l6-6 4 4 6-8M15 7h5v5',programs:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',meso:'M4 20v-5M9.300 20v-9M14.600 20V7M20 20V4',exercises:'M12 5v14M5 12h14',workouts:'M3 18h3V9h4v9h4V5h4v13h3',
   gyms:'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',recipes:'M5 11h14a7 7 0 0 1-14 0zM9 7V4M13 7V4',integrations:'M10 14a4 4 0 0 0 6 0l3-3a4.200 4.200 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4.200 4.200 0 0 0 6 6l1-1',
   history:'M4 19h16M5 15l4-5 4 3 6-8',yearplan:'M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4',compare:'M4 20V10M8 20V5M16 20v-7M20 20V8',ai:'M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800z'};
 const proLine=(d,cls,box,w)=>'<svg class="'+cls+'" viewBox="'+box+'" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -220,6 +220,9 @@ function proList(){
       (proAdds('statsMonths')?proRow('history',t('pro.statT'),t('pro.statD'),t('pro.statN',{n:f.statsMonths}),t('pro.statAll')):'')+
       (proAdds('periods')?proRow('compare',t('pro.perT'),t('pro.perS'),null):'')+
       (why&&sw&&proAdds('label')?proRow('ai',t('pro.aiT'),t('pro.aiD'),null):'')]].filter(g=>g[1]);
+  /* Decided for Pro and not working yet: under a heading that says so, never among what is there (Ivan, 25 Dec, of the
+     one client a coach has without Pro: «Це теж треба показати в pro»). A row moves up when its thing works. */
+  if(G.length)G.push(['pro.gSoon',proRow('clients',t('pro.cliT'),t('pro.cliD'),1,t('pro.cliN'))+proRow('api',t('pro.apiT'),t('pro.apiD'),null)]);
   if(!cards&&!G.length)return'';
   const nm=(CL().user&&CL().user.name||ST.profile.name||'').trim();
   return'<section class="pro-gets" id="pro_gets">'+
