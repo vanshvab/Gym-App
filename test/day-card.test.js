@@ -45,7 +45,12 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
 
   /* The cards of Sport stand 12 px apart, across and down, and no button's words touch its edge (Ivan, 22 Dec: «Фікси відступи»). */
   is(await ev(()=>{const R=q=>document.querySelector(q).getBoundingClientRect(), T=[...document.querySelectorAll('.bento.even>.tile')].map(x=>x.getBoundingClientRect());
-    return[R('#overduecard').top-R('#plansentry').bottom,R('.hero.dy').top-R('#overduecard').bottom,T[0].top-R('.hero.dy').bottom,T[1].left-T[0].right].map(Math.round)}),[12,12,12,12],'every card is 12 px from the next');
+    return[R('#overduecard').top-R('#plansentry').bottom,R('.hero.dy').top-R('#overduecard').bottom,T[1].left-T[0].right].map(Math.round)}),[12,12,12],'every card is 12 px from the next');
+  /* The open calendar between the day and the tiles has a heading and no surface of its own: the eye sees the heading's letters and
+     the last line under the days, and those two stand as far from the cards above and below. */
+  const cal=await ev(()=>{const r=document.createRange(), h=document.querySelector('.calb .sectitle');r.selectNodeContents(h);
+    return[r.getBoundingClientRect().top-document.querySelector('.hero.dy').getBoundingClientRect().bottom,document.querySelector('.bento.even>.tile').getBoundingClientRect().top-document.querySelector('.calb').getBoundingClientRect().bottom].map(Math.round)});
+  is(cal[0]>=24&&cal[0]<=40&&Math.abs(cal[0]-cal[1])<=4,true,'the calendar stands evenly between the day and the tiles: '+cal);
   is(await ev(()=>[...document.querySelectorAll('#overduecard .btn')].filter(b=>{const r=document.createRange();r.selectNodeContents(b);const t=r.getBoundingClientRect(),c=b.getBoundingClientRect();return t.left-c.left<12||c.right-t.right<12}).length),0,'the words of the late week\'s buttons keep 12 px from the edge');
 
   /* B. The figure's outline, row by row, from its own silhouette path; the letters from their Range rects. */
