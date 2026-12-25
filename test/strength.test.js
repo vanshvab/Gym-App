@@ -1,17 +1,17 @@
-/* OVERHUMAN — the strength forecast (domain/strength-forecast.js): the line, the likely weight, the range, and when it is silent
+/* OVERHUMAN — my strength (domain/strength.js): the line, the pace, the next round weight, and when it is silent
 
    Worked by hand. Seven sessions every ten days, sets of three at (100 + b·ln((t + 30)/30)) / 1.1 kg, so that Epley
    (w × 1.1, S15) lands on the curve itself; the last one is today, t = 60.
-     b = 15:  today 100 + 15·ln 3 = 116.479.  In 42 days 116.479 + 15·ln(132/90) = 122.224.  A month: 15·ln(120/90) = 4.315.
-              The range on day 42.  x = ln 30 … ln 90, mean 4.0324, Σ(x − mean)² = 0.9222; no scatter, so 2 % of the load:
-              2.3296 / √0.9222 = 2.4258 a unit of x; three of them over ln(132/90) = 2.7873; the drift
-              0.12 · 116.479 · √(42/56) = 12.1048; together √(2.7873² + 12.1048²) = 12.422: from 109.80 to 134.65.
-              The goal: 5 % ahead is 122.30 → 130.  Steps of five from 2 % ahead (118.81): 120, 125, 130;
+     b = 15:  today 100 + 15·ln 3 = 116.479, up 16.479 since the first. In the last 30 days 15·ln(90/60) = 6.082,
+              in the 30 before them 15·ln(60/30) = 10.397.
+              The goal: 5 % over today is 122.30 → 130.  Steps of five from 2 % over (118.81): 120, 125, 130;
               as sets of three 109.09 → 110, 113.64 → 112.5, 118.18 → 117.5 on the bar.
-     b = 3:   the slope is under two of its errors (2 · 2.15 = 4.3): no clear change.   b = −15: lower.
-     node test/strength-forecast.test.js
+     b = 3:   the slope is under two of its errors: x = ln 30 … ln 90, Σ(x − mean)² = 0.9222, no scatter, so 2 % of the
+              load, 103.296: 2.0659 / √0.9222 = 2.151, twice that is 4.3. No clear change, and the goal still stands:
+              108.46 → 110, one step, 110 / 1.1 = 100 on the bar.   b = −15: lower, no goal.
+     node test/strength.test.js
 
-   @reaches public/js/domain/strength-forecast.js public/js/domain/training.js */
+   @reaches public/js/domain/strength.js public/js/domain/training.js */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js');
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
@@ -43,23 +43,21 @@ const one=(d,w,o)=>Object.assign({id:'s'+d,date:day(d),dur:3600,entries:[Object.
 const curve=(b,o)=>[0,1,2,3,4,5,6].map(i=>one(i*10-60,(100+b*Math.log((i*10+30)/30))/1.1,o));
 const F=()=>A.sfLift(ID,T);
 
-t('a lift on the rise: the likely weight in six weeks, its range and the next goal, as worked out on paper',()=>{
+t('a lift on the rise: today, the pace, the gain and the next goal, as worked out on paper',()=>{
   fresh(curve(15));const r=F();
-  is([r.state,r.goal,r.ahead,r.n],['up',130,42,7]);near(r.now,116.479,.001,'now');near(r.at,122.224,.005,'in six weeks');near(r.month,4.315,.005,'a month');
-  near(r.half,12.422,.005,'the range');near(r.lo,109.80,.01,'from');near(r.hi,134.65,.01,'to');
+  is([r.state,r.goal,r.n],['up',130,7]);near(r.now,116.479,.001,'now');near(r.month,6.082,.005,'the last 30 days');near(r.gain,16.479,.005,'since the first');
   is(A.sfSteps(r,T).map(s=>[s.kg,s.reps,s.w]),[[120,3,110],[125,3,112.5],[130,3,117.5]]);
 });
-t('a goal never gets a day, neither the forecast nor a step',()=>{
-  const r=F();is(r.state,'up');must(!Object.keys(r).some(k=>/date|days/i.test(k)),Object.keys(r).join());must(A.sfSteps(r,T).every(s=>!('date' in s)),'a step has a day');
+t('nothing looks ahead: no day and no weight to come, neither on the lift nor on a step',()=>{
+  const r=F();is(r.state,'up');is(Object.keys(r).filter(k=>!['id','state','n','pts','now','nowOn','set','last','fit','load','month','gain','ref','cur','goal'].includes(k)),[]);
+  is(Object.keys(A.sfSteps(r,T)[0]),['kg','reps','w']);
 });
-t('the range starts at today and only opens',()=>{
-  const r=F(), h=[0,1,7,14,24,42].map(k=>{const p=A.sfAt(r,day(k),T);return p.hi-p.v});is(h[0],0);must(h.every((v,i)=>!i||v>h[i-1]),h.join());
+t('the line bends: its first month brought more than the last',()=>{
+  const f=F().fit, v=k=>A.sfAt(f,day(k));near(v(-30)-v(-60),10.397,.005);near(v(0)-v(-30),6.082,.005);
 });
-t('gains slow down: the second month of the line brings less than the first',()=>{
-  const r=F(), v=k=>A.sfAt(r,day(k),T).v;near(v(30)-v(0),4.315,.005);near(v(60)-v(30),15*Math.log(150/120),.005);
-});
-t('a pace under its own error is no pace; a line down is said as one',()=>{
-  fresh(curve(3));is(F().state,'flat');fresh(curve(-15));const r=F();is(r.state,'down');must(r.month<0,'the pace is not negative');
+t('a pace under its own error is no pace, and the goal still stands; a line down has no goal',()=>{
+  fresh(curve(3));let r=F();is([r.state,r.goal],['flat',110]);is(A.sfSteps(r,T).map(s=>[s.kg,s.w]),[[110,100]]);
+  fresh(curve(-15));r=F();is([r.state,r.goal],['down',undefined]);must(r.month<0&&r.gain<0,'the pace is not negative');is(A.sfSteps(r,T),[]);
 });
 t('one wild session does not turn the line',()=>{
   const l=curve(15);l[3]=one(-30,70);fresh(l);const r=F();is(r.state,'up');near(r.fit.b,15,.75,'the slope');
@@ -69,17 +67,17 @@ t('a deload week is not lost strength, and sessions in it are not points',()=>{
   const l=curve(15);fresh(l);const was=F();
   A.ST.mesos=[{id:'m',weeks:3,plain:false,days:[]}];
   A.ST.sessions=A.ST.sessions.concat([one(-3,60,{s:{id:'dl',mesoId:'m',week:4}})]);A.save();must(A.isDeload(A.ST.mesos[0],4),'week 4 is not the deload here');
-  const r=F();is([r.state,r.n,r.goal,r.at],['up',7,was.goal,was.at]);
+  const r=F();is([r.state,r.n,r.goal,r.month],['up',7,was.goal,was.month]);
 });
 t('lighter and recovery entries are not points either',()=>{
   fresh(curve(15).concat([one(-4,60,{en:{lite:true}}),one(-2,50,{en:{rec:true}})]));is([F().state,F().n],['up',7]);
 });
-t('after a break the forecast waits instead of saying the lift fell',()=>{
+t('after a break the screen says so instead of saying the lift fell',()=>{
   /* sessions to 40 days ago, then nothing, then a light one yesterday */
-  fresh([0,1,2,3,4,5,6].map(i=>one(i*10-100,(100+15*Math.log((i*10+30)/30))/1.1)).concat([one(-1,80)]),true);is(F().state,'back');
+  fresh([0,1,2,3,4,5,6].map(i=>one(i*10-100,(100+15*Math.log((i*10+30)/30))/1.1)).concat([one(-1,80)]),true);is([F().state,F().goal],['back',undefined]);
 });
-t('not trained for more than three weeks: no forecast from old sessions',()=>{
-  fresh([0,1,2,3,4,5,6].map(i=>one(i*10-85,(100+15*Math.log((i*10+30)/30))/1.1)));is([F().state,F().at],['late',undefined]);
+t('not trained for more than three weeks: no pace and no goal from old sessions',()=>{
+  fresh([0,1,2,3,4,5,6].map(i=>one(i*10-85,(100+15*Math.log((i*10+30)/30))/1.1)));is([F().state,F().month,F().goal],['late',undefined,undefined]);
 });
 t('too little is said as how much is missing',()=>{
   fresh(curve(15).slice(4));is([F().state,F().need],['few',3]);
@@ -87,9 +85,9 @@ t('too little is said as how much is missing',()=>{
   fresh([0,5,10,15,20,25].map(k=>one(k-25,100+k/5)));is([F().state,F().weeks],['few',3]);
   fresh([0,1,2,3,4,5,6].map(i=>{const s=one(i*10-60,80);s.entries[0].sets.forEach(x=>{x.reps=15});return s}));is([F().state,F().why],['few','reps']);
 });
-t('a sore place this lift loads: no goal and no likely weight',()=>{
+t('a sore place this lift loads: no goal and no pace',()=>{
   fresh(curve(15));is(F().state,'up');A.injuriesEdit().push({area:'back',how:'tear',since:T});A.save();must(A.bodyBlocked(ID),'the mark does not touch the lift');
-  const r=F();is([r.state,r.goal,r.at],['hurt',undefined,undefined]);is(A.sfSteps(r,T),[]);
+  const r=F();is([r.state,r.goal,r.month],['hurt',undefined,undefined]);is(A.sfSteps(r,T),[]);
 });
 t('goals are the round weights of the lift\'s size',()=>{
   is([151,58,97,142].map(v=>A.sfGoal(v,v)),[160,65,110,150]);
@@ -99,20 +97,17 @@ t('the list: compound lifts with weight, the most trained first; help from a mac
   fresh(l);const L=A.sfLifts(T);is([L.main.map(r=>r.id),L.more.map(r=>r.id)],[['s_deadlift'],['s_bench_press']]);
 });
 
-/* The real history, one lifter, 145 workouts. Every Sunday from July 2025 a forecast is made from what was known that
-   day, and six weeks later compared with the estimate the exercise page then shows. The words of sfc.info3 stand on this. */
-t('on the real history the lift stands inside the range 84 times of 100, and one rising forecast in three ended above its start',()=>{
+/* The real history, one lifter, 145 workouts, read as it stood on every Sunday from July 2025. The check is a plainer
+   one than the line itself: the middle of the last third of the sessions against the middle of the first third. */
+t('on the real history a lift called rising has its latest sessions above its first ones, and a goal stands only on a rise or no change',()=>{
   fresh([],true);const FX=path.join(ROOT,'test','fixtures','real');A.hevyImport(fs.readFileSync(path.join(FX,'hevy-ivan-full-anon.csv'),'utf8'));A.measureImport(fs.readFileSync(path.join(FX,'hevy-measures-anon.csv'),'utf8'));
-  const ids=[...new Set([].concat(...A.ST.sessions.map(s=>s.entries.map(e=>e.exId))))].filter(A.sfLiftable), H=A.SF_AHEAD;
-  let n=0,inside=0,err=0,up=0,upIn=0,rose=0;const lifts=new Set();
-  ids.forEach(id=>{for(let o='2025-07-20';A.addDays(o,H)<=T;o=A.addDays(o,7)){
-    const r=A.sfLift(id,o), later=k=>{const e=A.liftBests(id,A.addDays(o,k)).est;return e&&!e.rough&&e.date>o?e.kg:null};if(!r.fit)continue;
-    const real=later(H);
-    if(real!=null){const p=A.sfAt(r,A.addDays(o,H),o), ok=real>=p.lo&&real<=p.hi;n++;inside+=ok;err+=Math.abs(real-p.v)/r.load;lifts.add(id);if(r.state==='up'){up++;upIn+=ok;rose+=real>r.now}}
+  const ids=[...new Set([].concat(...A.ST.sessions.map(s=>s.entries.map(e=>e.exId))))].filter(A.sfLiftable), mid=a=>{const s=a.slice().sort((x,y)=>x-y);return(s[(s.length-1)>>1]+s[s.length>>1])/2}, seen={}, bad=[];
+  ids.forEach(id=>{for(let o='2025-07-20';o<=T;o=A.addDays(o,7)){
+    const r=A.sfLift(id,o), v=r.pts.map(p=>p.v), k=Math.max(2,Math.floor(v.length/3));seen[r.state]=(seen[r.state]||0)+1;
+    if(r.state==='up'&&!(mid(v.slice(-k))>mid(v.slice(0,k))&&r.month>0&&r.gain>r.month))bad.push(id+' '+o);
+    if(!!r.goal!==(r.state==='up'||r.state==='flat'))bad.push('goal '+id+' '+o);if(r.goal&&!(r.goal>=r.now+.05*r.load-1e-6))bad.push('low goal '+id+' '+o);
   }});
-  console.log('     '+n+' forecasts of '+lifts.size+' lifts, 6 weeks ahead: inside '+(100*inside/n).toFixed(0)+' %, mean miss '+(100*err/n).toFixed(1)+' %; rising '+upIn+' of '+up+' inside, '+rose+' ended above the start');
-  must(n>=200&&lifts.size>=10,'too few to say');is(Math.round(100*inside/n),84,'the screen says 84 of 100');must(upIn/up>=.75,'rising: '+upIn+' of '+up);
-  near(rose/up,1/3,.05,'the screen says one in three');
+  console.log('     '+JSON.stringify(seen));must(seen.up>=30&&seen.flat>=100&&seen.down>0,'too few to say');is(bad,[]);
 });
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

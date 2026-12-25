@@ -109,7 +109,7 @@ public/
 | `domain/deload-signal.js` | Сигнал розвантаження: сила нижче двічі поспіль (S) і відновлення гірше (R); тиша й «Не зараз» з `at` (brain-spec.md §3) |
 | `domain/plan-days.js` | План на іншу кількість днів: пропозиція, хвилини, понеділок, скасування (`ui/plan-days.js`) |
 | `domain/plan-peak.js` | Peak for a record: 1–3 lifts, a 3–4 week block laid over the active plan (`m.peak`, the plan's days never rewritten), the gate, the test morning's readiness, the warm-up and three attempts, the result |
-| `domain/strength-forecast.js` | The strength forecast: a robust line over the logarithm of time through the sessions `liftRows` counts, from today's estimate (`liftBests`); the next round weight, its day within six weeks, the range, the steps; or the plain reason why there is no date |
+| `domain/strength.js` | My strength: today's estimate of a lift (`liftBests`), a robust line over the logarithm of time through the sessions `liftRows` counts, what it rose in a month and over the counted weeks, the next round weight and the steps to it; or the plain reason. Nothing looks ahead |
 | `domain/plan-prio.js` | Priority muscles on one's own plan: up to three grow, the rest are held — a pure rebuild of the days (`planPrio`), the choice stored on the plan (`m.prio`), applied to days another device kept (`prioSettle`) |
 | `domain/session.js` | Тренування, що йде: годинник, таймер відпочинку, план проти зробленого |
 | `domain/session-volume.js` | Що одне тренування дає кожному мʼязу проти його тижня |

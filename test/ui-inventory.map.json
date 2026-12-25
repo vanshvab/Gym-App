@@ -1821,7 +1821,7 @@
   "block": "viewTrain",
   "view": "як є"
  },
- "nd-stats-gym|button|Strength forecast": {
+ "nd-stats-gym|button|My strength": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -18467,32 +18467,32 @@
   "block": "stimulus",
   "view": "як є"
  },
- "sheet:strength forecast: how it works|button|Close": {
+ "sheet:strength: how it is counted|button|Close": {
   "tab": "prog",
   "mode": null,
   "screen": "sfcInfo",
-  "block": "strength forecast: how it works",
+  "block": "strength: how it is counted",
   "view": "як є"
  },
- "sheet:strength forecast: more|button|Close": {
+ "sheet:strength: more|button|Close": {
   "tab": "prog",
   "mode": null,
   "screen": "sfcMore",
-  "block": "strength forecast: more",
+  "block": "strength: more",
   "view": "як є"
  },
- "sheet:strength forecast: more|button|How the forecast works": {
+ "sheet:strength: more|button|How it is counted": {
   "tab": "prog",
   "mode": null,
   "screen": "sfcMore",
-  "block": "strength forecast: more",
+  "block": "strength: more",
   "view": "як є"
  },
- "sheet:strength forecast: more|button|Open the exercise": {
+ "sheet:strength: more|button|Open the exercise": {
   "tab": "prog",
   "mode": null,
   "screen": "sfcMore",
-  "block": "strength forecast: more",
+  "block": "strength: more",
   "view": "як є"
  },
  "sheet:undo import|button|Close": {
@@ -20274,7 +20274,7 @@
   "block": "viewProg",
   "view": "як є"
  },
- "tab-prog|button|Strength forecast": {
+ "tab-prog|button|My strength": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",

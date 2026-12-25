@@ -371,7 +371,7 @@ function easyWeek(s){
    first days back after time off, no
    recovery entry, no entry the app made lighter, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
    how many such sessions a movement has when the rule says "too few". `days` asks for a longer stretch than
-   LIFT_DAYS (the strength forecast, domain/strength-forecast.js): each row then carries the exercise chart's
+   LIFT_DAYS (my strength, domain/strength.js): each row then carries the exercise chart's
    estimate too (e1x, exE1). */
 function liftRowsAll(exId,asOf,days){
   const to=asOf||today(), since=addDays(to,-(days||LIFT_DAYS)), rows=[], back=backDates(addDays(since,-BACK.DAYS),to);

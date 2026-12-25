@@ -150,7 +150,7 @@ const GEAR_SEED="GEAR_OPEN=true;if(ST.cloud&&ST.cloud.consent)ST.cloud.consent.g
   "(function(){const N=function(en,uk){return LANGUAGE()==='en'?en:uk},w=addDays(today(),-20)+'T00:00',b=gearAdd({kind:'bike',name:N('Black road bike','Чорний шосейний'),base:{km:1200},from:'2025-03-12'});gearAdd({kind:'bike',name:N('Gravel bike','Гравійний')});const f=gearAdd({kind:'bikeshoes',name:N('Summer cycling shoes','Літні велотуфлі')}),r=gearAdd({kind:'runshoes',name:N('Grey running shoes','Сірі бігові')}),s=gearAdd({kind:'snowboard',name:N('Piste board','Дошка для схилу')});gearRetire(gearAdd({kind:'runshoes',name:N('Old blue ones','Старі сині')}));"+
   "[['bike',b],['bike',f],['snowboard',s]].forEach(function(x){gearDefaultSet(x[0],x[1],w)});const c=gearAddSet(b,['chain','pads','tyre'],true);gearAddCare(c[1],{kind:'check',every:{m:'km',v:900}});const n=gearReplace(c[0],{when:addDays(today(),-5)});gearAddCare(n,{kind:'check',every:{m:'km',v:2000}});"+
   "gearCareDone(gearAddCare(b,{kind:'lube',every:{m:'km',v:300}}),addDays(today(),-4));gearAddCare(r,{kind:'check',every:{m:'km',v:700}});gearAddCare(s,{kind:'edge',every:{m:'days',v:3}})})()}";
-/* The strength forecast (ui/screen-forecast.js): a deadlift on the rise, a squat rising slower, a bench press standing
+/* My strength (ui/screen-strength.js): a deadlift on the rise, a squat rising slower, a bench press standing
    still and a press three sessions short, every five days up to yesterday. n: how many sessions the first three have.
    The lifter's own history is put aside; SFC_END, run by the screen after them, gives it back. */
 const SFC_ASIDE="window.SFCWAS=window.SFCWAS||{s:ST.sessions,d:ST.draft,i:ST.profile.inj,b:ST.profile.injBack};";
@@ -168,8 +168,8 @@ const SHEETS=[
   ['zones: what a threshold is', 'thrInfo'],
   ['AI: off everywhere', 'accAiOffSheet'],
   ['curve: what the power curve is', 'curveInfo'],
-  ['strength forecast: more', 'sfcMore'],
-  ['strength forecast: how it works', 'sfcInfo'],
+  ['strength: more', 'sfcMore'],
+  ['strength: how it is counted', 'sfcInfo'],
   ['periods: more', 'periodsMore'],
   ['periods: how it is counted', 'periodsHow'],
   ['workout: what weighted power is', 'actNpInfo'],

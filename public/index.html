@@ -5888,14 +5888,14 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .fm-card>.actgrid .k-info{justify-items:end;margin-right:0;margin-left:-22px}
 .rd-lg{background:var(--fg)!important;opacity:.22;width:16px!important;height:8px!important}.ac-z.pz{grid-template-columns:max-content 1fr auto}.ac-z.pz>span:first-child{min-width:8.6em;white-space:nowrap}.ac-z small{display:block;font-size:12px;color:var(--fg-2)}.ac-head{margin:0}.fm-card>.actgrid{column-gap:8px}.fm-card>.actgrid b{font-size:clamp(16px,4.4vw,20px);word-spacing:-.16em}.fm-card>.actgrid b i{margin-left:0;font-size:12px;color:var(--fg-2)}.ac-head b{display:block}.ac-z{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 76px;align-items:center;gap:var(--sp-3);font-size:14px}.ac-z b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ac-b i{display:block;height:14px;border-radius:4px;background:var(--sport,var(--acc))}.cv-t .on td:first-child{font-weight:600}
-/* the strength forecast (ui/screen-forecast.js) */
+/* my strength (ui/screen-strength.js) */
 .sf{display:flex;flex-direction:column;gap:var(--sp-3)}.sf h3,.sf p{margin:0}.sf h3{font-size:var(--fs-lg);font-weight:600;line-height:1.25}.sf .muted{color:var(--fg-2)}.sf-one{text-align:center}
 .sf-top{display:flex;flex-direction:column}.sf-hero{position:relative;display:flex;justify-content:space-between;gap:var(--sp-2);height:206px}.sf-say{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:var(--sp-2);font-size:var(--fs-md);line-height:1.4}
 .sf-big{white-space:nowrap;margin-block:6px}.sf-big b{font-size:clamp(52px,17.4vw,68px);line-height:1;font-weight:700;letter-spacing:-.05em}.sf-big span{font-size:26px;font-weight:700}
-.sf-img{flex:none;width:clamp(136px,43vw,168px);height:206px;object-fit:contain;object-position:right bottom}.sf-body{flex:none;width:83px;height:206px;margin-right:var(--sp-5);padding-bottom:var(--sp-2);box-sizing:border-box}.sf-1{white-space:nowrap}/* the words run over the picture's empty corner */.sf-hero>.sf-img,.sf-hero>.sf-body{position:absolute;right:0;top:0}.sf-hero>.sf-say{position:relative;z-index:1}@media (max-width:389px){.sf-1{font-size:var(--fs-sm)}}.sf-ft{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.sf-img{flex:none;width:clamp(136px,43vw,168px);height:206px;object-fit:contain;object-position:right bottom}.sf-body{flex:none;width:83px;height:206px;margin-right:var(--sp-5);padding-bottom:var(--sp-2);box-sizing:border-box}.sf-1{white-space:nowrap}.sf-say>h3{max-width:11em}/* the words run over the picture's empty corner */.sf-hero>.sf-img,.sf-hero>.sf-body{position:absolute;right:0;top:0}.sf-hero>.sf-say{position:relative;z-index:1}@media (max-width:389px){.sf-1{font-size:var(--fs-sm)}}.sf-ft{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
 .sf-three{display:grid;grid-template-columns:repeat(3,auto);justify-content:stretch;padding:var(--sp-3) 0;font-variant-numeric:tabular-nums}.sf-three>div{min-width:0;padding:0 clamp(8px,3.4vw,14px)}.sf-three>div+div{border-left:1px solid var(--line)}
 .sf-three b{display:block;font-size:clamp(17px,5.1vw,20px);line-height:1.35;letter-spacing:-.02em;white-space:nowrap}.sf-three small{display:block;font-size:var(--fs-sm);color:var(--fg-2)}
-.sf-card{display:flex;flex-direction:column;gap:var(--sp-2)}.sf-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}.sf-ch .hi{font-size:14px}.sf-lg{font-size:13px}.sf-lg i{background:var(--acc-train);border-radius:4px}.sf-lg i.rg{opacity:.25}
+.sf-card{display:flex;flex-direction:column;gap:var(--sp-2)}.sf-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}.sf-ch .hi{font-size:14px;paint-order:stroke;stroke:var(--tile);stroke-width:4px;stroke-linejoin:round}.sf-lg{font-size:13px}.sf-lg i{background:var(--acc-train);border-radius:4px}.sf-lg i.pl{background:none}
 .sf-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-3);align-items:center;width:100%;min-height:var(--tap);padding:var(--sp-2) 0;text-align:left;font-size:var(--fs-md);font-variant-numeric:tabular-nums}
 .sf-r+.sf-r{border-top:1px solid var(--line)}.sf-r>b:last-child{text-align:right}.sf-r b{font-weight:600}
 .sf-o{grid-template-columns:minmax(0,1fr) clamp(44px,16vw,64px) 108px;border-radius:0;background:none;color:var(--fg)}.sf-o b,.sf-o small{display:block}.sf-o b{line-height:1.3}.sf-o small{margin-top:2px;font-size:var(--fs-sm);color:var(--fg-2)}
@@ -7802,7 +7802,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/deload.js"></script>
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/plan-peak.js"></script>
-<script src="js/domain/strength-forecast.js"></script>
+<script src="js/domain/strength.js"></script>
 <script src="js/domain/plan-days.js"></script>
 <script src="js/domain/plan-prio.js"></script>
 <script src="js/domain/learn.js"></script>
@@ -7982,7 +7982,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>
 <script src="js/ui/screen-curve.js"></script>
-<script src="js/ui/screen-forecast.js"></script>
+<script src="js/ui/screen-strength.js"></script>
 <script src="js/ui/screen-periods.js"></script>
 <script src="js/ui/ride-chart.js"></script>
 <script src="js/ui/screen-act.js"></script>

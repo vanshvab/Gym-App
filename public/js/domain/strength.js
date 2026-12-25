@@ -1,28 +1,23 @@
-/* OVERHUMAN — the strength forecast: what a lift is likely to be in six weeks, and the next round weight
-   Ivan approved the look on 25 Dec 2026 («Супер», «Дуже кайфово»). The screen: ui/screen-forecast.js.
+/* OVERHUMAN — my strength: what a lift stands at today, how it has moved, and the next round weight
+   The screen: ui/screen-strength.js. Nothing here looks ahead (25 Dec 2026): on a real year of training a guess of the
+   weight weeks later was too often wrong, so the figures say only what the sessions already show.
 
    Nothing here measures strength a second time. "Now" is the estimate the exercise page shows (liftBests, S16); the
    points are the exercise chart's own (exE1, exE1Pick); the sessions that count are liftTrend's (liftRows: no deload
    week, no first days back after a pause, no lighter day, no first week of a block, no change of machine).
 
    Through those points goes a robust line (the median of the slopes between every two of them, Theil–Sen) over the
-   logarithm of time, because strength gains slow down (S371). From today's estimate the forecast goes on with that
-   slope: the same training, the same slowing. Around it stands a range that starts at today's estimate and opens with
-   time: what the scatter leaves unsaid about the slope, and how far a lift drifted by itself on a real history (S372).
-
-   The likely weight SF_AHEAD days on is said only when all of it holds: six sessions over six weeks, the last within
-   three weeks, a rise that is larger than its own error, liftTrend not saying "down", nothing sore. The next round
-   weight never gets a day: on the real history such days came true 3 times of 10 (S373). Otherwise the answer is the plain reason, with numbers where there are some.
+   logarithm of time, because strength gains slow down (S371). The pace is what that line rose in the last SF_MONTH
+   days, the gain what it rose over the counted weeks. A rise or a fall is named only when it is larger than its own
+   error (S377) and liftTrend does not say the opposite; otherwise the answer is the plain reason.
 
    Layer rule: files under domain/ never touch the DOM. Every function reads; none writes. */
 
 const SF_DAYS=112, SF_SPAN=42, SF_RECENT=21;       // @source S370
 const SF_LAG=30;                                   // @source S371
-const SF_WIDE=3, SF_NOISE=0.02, SF_MAD=1.4826;     // @source S372
+const SF_NOISE=0.02, SF_MAD=1.4826;                // @source S372
+const SF_MONTH=30;                                 // @source S373
 const SF_SURE=2;                                   // @source S377
-/* how far a lift drifts whatever its line says: this part of the load in SF_DRIFT_DAYS, with the square root of time */
-const SF_DRIFT=0.12, SF_DRIFT_DAYS=56;             // @source S372
-const SF_AHEAD=42;                                 // @source S373
 /* The next round weight: tens for a lift of 60 kg or more, fives under it, at least 5 % above today's estimate; the
    steps to it are half as big, the first at least 2 % above. */
 const SF_BIG=60, SF_ROUND=10, SF_FAR=0.05, SF_NEAR=0.02;   // @source S374
@@ -34,7 +29,7 @@ const sfDay=d=>Date.parse(d+'T00:00:00Z')/864e5;
 const sfMid=a=>{const s=a.slice().sort((x,y)=>x-y), n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
 
 /* ---------- the line ---------- */
-/* pts: [{t (days), v}] in order -> the robust line v = a + b·x, x = ln(t − first + SF_LAG), with what the range needs. */
+/* pts: [{t (days), v}] in order -> the robust line v = a + b·x, x = ln(t − first + SF_LAG), with what its error needs. */
 function sfFit(pts){
   const t0=pts[0].t, X=t=>Math.log(t-t0+SF_LAG), sl=[];
   for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)if(pts[j].t>pts[i].t)sl.push((pts[j].v-pts[i].v)/(X(pts[j].t)-X(pts[i].t)));
@@ -46,8 +41,8 @@ function sfFit(pts){
 const sfX=(f,t)=>Math.log(t-f.t0+SF_LAG);
 /* The standard error of the slope: the scatter (never under SF_NOISE of the load) over the spread of the days. */
 const sfSlope=(f,load)=>Math.max(f.sd,SF_NOISE*load)/Math.sqrt(f.sxx);
-/* Half the range k days after day t: what the slope's range has opened by then, and the drift. */
-const sfHalf=(f,t,k,load)=>k>0?Math.hypot(SF_WIDE*sfSlope(f,load)*(sfX(f,t+k)-sfX(f,t)),SF_DRIFT*load*Math.sqrt(k/SF_DRIFT_DAYS)):0;
+/* The line on a day, as the chart draws it. */
+const sfAt=(f,date)=>f.a+f.b*sfX(f,sfDay(date));
 
 /* ---------- one lift ---------- */
 /* A one-rep max means something on a compound lift with weight on it: not on help taken off a machine, not on a curl. */
@@ -57,14 +52,15 @@ function sfLiftable(exId){
 }
 /* The next round weight worth aiming at from `now`; load: the whole load, the lifter included. */
 function sfGoal(now,load){const s=load>=SF_BIG?SF_ROUND:SF_ROUND/2;return Math.ceil((now+SF_FAR*load)/s-1e-9)*s}
-/* The forecast of one lift on a day (today by default):
+/* One lift on a day (today by default):
    {id, state, n, need, pts:[{date,v}], now, nowOn, set:{w,reps}, …}
-     up    on the rise: at — the likely weight SF_AHEAD days on, lo and hi — its range, goal — the next round weight
-     flat  no clear change                                              down  the last sessions are lower
+     up    on the rise                                                  flat  no clear change
+     down  the last sessions are lower                                  late  not trained lately
      few   {need} sessions or {weeks} are missing, or sets of ten reps or fewer (why:'reps')
-     late  not trained lately                                           back  just after a pause
-     hurt  a marked place touches it (area)                             mend  the mark came off lately
-   month: kilograms a month at today's pace, signed, wherever there is a line. */
+     back  just after a pause                                           hurt  a marked place touches it (area)
+     mend  the mark came off lately
+   month: what the line rose in the last SF_MONTH days, gain: since the first counted session; both signed, wherever
+   there is a line. goal: the next round weight, while the lift rises or shows no clear change. */
 function sfLift(exId,asOf){return stMemo('sfLift',[exId,asOf||today()],()=>sfLiftCalc(exId,asOf||today()))}
 function sfLiftCalc(exId,day){
   const raw=liftRows(exId,day,SF_DAYS), t=sfDay(day);
@@ -79,27 +75,18 @@ function sfLiftCalc(exId,day){
   if(t-pts[pts.length-1].t>SF_RECENT||!est)return say('late');
   const span=pts[pts.length-1].t-pts[0].t;
   if(span<SF_SPAN)return say('few',{weeks:Math.ceil((SF_SPAN-span)/7)});
-  const f=sfFit(pts), load=out.now+bwPart(exId,day), tr=liftTrend(exId,day), x0=sfX(f,t);
-  const at=k=>out.now+f.b*(sfX(f,t+k)-x0), half=k=>sfHalf(f,t,k,load);
-  Object.assign(out,{fit:f,load,month:at(SF_LAG)-out.now,ref:tr?tr.ref:null,cur:tr?tr.now:null});
+  const f=sfFit(pts), load=out.now+bwPart(exId,day), tr=liftTrend(exId,day), rise=from=>f.b*(sfX(f,t)-sfX(f,from));
+  Object.assign(out,{fit:f,load,month:rise(t-SF_MONTH),gain:rise(f.t0),ref:tr?tr.ref:null,cur:tr?tr.now:null});
   /* a rise (or a fall) under SF_SURE of its own errors may be nothing */
   const sure=SF_SURE*sfSlope(f,load), dir=tr?tr.state:'';
   if(dir==='down'||(f.b<-sure&&dir!=='up'))return say('down');
-  if(!(f.b>sure))return say('flat');
-  const k=SF_AHEAD, v=at(k), h=half(k);
-  return say('up',{ahead:k,at:v,half:h,lo:v-h,hi:v+h,goal:sfGoal(out.now,load)});
-}
-/* The line of a lift with a rise, as the chart draws it: past (the slope laid through today's estimate) and ahead. */
-function sfAt(r,date,day){
-  const f=r.fit, t=sfDay(date), t0=sfDay(day||today()), v=r.now+f.b*(sfX(f,t)-sfX(f,t0)), h=sfHalf(f,t0,t-t0,r.load);
-  return{v,lo:v-h,hi:v+h};
+  return say(f.b>sure?'up':'flat',{goal:sfGoal(out.now,load)});
 }
 
 /* ---------- the steps to the goal ---------- */
-/* The half steps on the way and the goal: the weight for one rep and what it means as a set of three (Epley, S15).
-   No days: on the real history a dated goal came true 3 times of 10 (S373). */
+/* The half steps on the way and the goal: the weight for one rep and what it means as a set of three (Epley, S15). */
 function sfSteps(r,asOf){
-  const day=asOf||today(), s=(r.load>=SF_BIG?SF_ROUND:SF_ROUND/2)/2, out=[]; if(r.state!=='up')return out;
+  const day=asOf||today(), s=(r.load>=SF_BIG?SF_ROUND:SF_ROUND/2)/2, out=[]; if(!r.goal)return out;
   for(let g=r.goal;g>r.now+SF_NEAR*r.load-1e-9&&out.length<SF_STEPS;g-=s)
     out.unshift({kg:g,reps:SF_REPS,w:peakLoad(r.id,g+r.load-r.now,1/(1+SF_REPS/EPLEY_REPS),day).w});
   return out;
