@@ -71,6 +71,7 @@ function viewFor(cur,ob){
     if(cur.screen==='recapNums')return viewRecapNums(cur.params);
     if(cur.screen==='recapPhotos')return viewRecapPhotos(cur.params);
     if(cur.screen==='recapShare')return viewRecapShare(cur.params);
+    if(cur.screen==='shareSports')return viewShareSports();     // the sports of a period as a picture (ui/share-sports.js)
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='planAsk')return viewPlanAsk(cur.params);   // "Build me a plan" outside the first run
     if(cur.screen==='histImport')return lkHist();
@@ -409,9 +410,10 @@ function viewPut(v,html,patch){
     for(let c=w.nextNode();c;c=w.nextNode())if(back[c.data])marks.push(c);
     marks.forEach(function(c){c.parentNode.replaceChild(back[c.data],c)})}
   if(!patch||!prev||prev.childNodes.length!==v.childNodes.length){
-    v.innerHTML=html; v.__prev=tpl.content; return;
+    v.innerHTML=html; v.__prev=tpl.content; barGone(); return;
   }
   viewMorph(v,prev,tpl.content.cloneNode(true));
+  barGone();
   v.__prev=tpl.content;
 }
 /* live: the nodes on screen; was: how they were drawn; now: how they are drawn now. */

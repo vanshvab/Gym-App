@@ -21,6 +21,8 @@
 
 import { randomHex, sha256Raw, sha256Hex, b64url, b64urlDecode, sameHex } from './lib/crypto.js';
 import { once } from './lib/db.js';
+import { sexualText } from './moderation.js';
+import { avatarCheck, avatarB64, AVA_MAX } from './avatar.js';
 
 const OA_FLOW_TTL = 10 * 60 * 1000;   /* long enough to pick an account */
 const OA_CODE_TTL = 60 * 1000;        /* the app redeems it immediately */
@@ -66,7 +68,7 @@ async function oauthMake(env) {
        minted only when the app asks for it over a POST. */
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS oauth_exchange (
       code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL,
-      expires_at INTEGER NOT NULL, used_at INTEGER)`)
+      expires_at INTEGER NOT NULL, used_at INTEGER, via TEXT, photo TEXT)`)
   ]);
 }
 
@@ -137,7 +139,17 @@ function oaReadIdToken(idToken, clientId, P, nowMs) {
      it has to be read rather than assumed. */
   const verified = c.email_verified === true || c.email_verified === 'true';
   if (!c.email || !verified) return { error: 'Google не підтвердив цю адресу пошти' };
-  return { sub: String(c.sub), email: String(c.email).trim().toLowerCase(), name: c.name || null };
+  return { sub: String(c.sub), email: String(c.email).trim().toLowerCase(), name: oaName(c.name), photo: oaPhotoUrl(c.picture) };
+}
+/* Friends read the name: 40 characters like a typed one, and never one the app would refuse (Apple's: worker/apple.js). */
+function oaName(v) {
+  const n = typeof v === 'string' ? v.trim().slice(0, 40).trim() : '';
+  return n && !sexualText(n) ? n : null;
+}
+/* Google's own picture host and nothing else, since the server is what fetches it; 256 px, the size of a profile photo. */
+function oaPhotoUrl(v) {
+  const m = String(v || '').match(/^https:\/\/lh[0-9]\.googleusercontent\.com\/[A-Za-z0-9_\/.-]{1,900}/);
+  return m ? m[0] + '=s256-c' : null;
 }
 
 /* ---------- coming back ---------- */
@@ -206,19 +218,19 @@ async function oauthCallback(env, url, providerKey, deps, cookieState) {
 
   const user = await oauthUser(env, P.id, who, deps);
   /* Home, carrying the one-time code and nothing else. */
-  return { redirect: flow.origin + '/?signin=' + await issueExchange(env, user.id) };
+  return { redirect: flow.origin + '/?signin=' + await issueExchange(env, user.id, { via: P.id, photo: who.photo }) };
 }
 
 /* A one-time code the app trades for a session over a POST (oauthExchange).
    Every door that ends in a browser redirect — Google, the letter's link page —
    hands over this and never the session token, so a token is never in a URL,
    a history entry or a Referer. */
-async function issueExchange(env, userId) {
+async function issueExchange(env, userId, from) {
   await oauthTables(env);
   const once = oaRandom(32);
   await env.DB.prepare(
-    'INSERT INTO oauth_exchange (code_hash, user_id, expires_at) VALUES (?1,?2,?3)'
-  ).bind(await oaSha256Hex(once), userId, oaNow() + OA_CODE_TTL).run();
+    'INSERT INTO oauth_exchange (code_hash, user_id, expires_at, via, photo) VALUES (?1,?2,?3,?4,?5)'
+  ).bind(await oaSha256Hex(once), userId, oaNow() + OA_CODE_TTL, from && from.via || null, from && from.photo || null).run();
   return once;
 }
 
@@ -234,7 +246,7 @@ async function oauthUser(env, provider, who, deps) {
   ).bind(provider, who.sub).first();
   if (link) {
     const u = await deps.userById(env, link.user_id);
-    if (u) return u;
+    if (u) return nameFill(env, u, who.name);
     /* The account was deleted under a live link: drop the link and start
        over rather than hand back nothing. */
     await env.DB.prepare('DELETE FROM identities WHERE provider = ?1 AND subject = ?2')
@@ -246,13 +258,14 @@ async function oauthUser(env, provider, who, deps) {
     `INSERT OR IGNORE INTO identities (provider, subject, user_id, email, created_at)
      VALUES (?1,?2,?3,?4,?5)`
   ).bind(provider, who.sub, u.id, who.email, oaNow()).run();
-  /* A name from Google fills an empty one and never overwrites a chosen
-     one: the person's own name is theirs, not the provider's. */
-  if (who.name && !u.name) {
-    await env.DB.prepare('UPDATE users SET name = ?1 WHERE id = ?2').bind(who.name, u.id).run();
-    u.name = who.name;
-  }
-  return u;
+  return nameFill(env, u, who.name);
+}
+/* A name from Google or Apple fills an empty one and never overwrites a chosen one: the person's own name is theirs, not
+   the provider's. '' is a name taken off on purpose (POST me) and stays. On every sign-in, a known link's too: Google's was dropped for everyone linked before they had a name. */
+async function nameFill(env, u, name) {
+  if (!name || u.name != null) return u;
+  await env.DB.prepare("UPDATE users SET name = ?1 WHERE id = ?2 AND name IS NULL").bind(name, u.id).run();
+  return Object.assign({}, u, { name });
 }
 
 /* ---------- the trade ---------- */
@@ -264,11 +277,29 @@ async function oauthExchange(env, code, deps) {
     'UPDATE oauth_exchange SET used_at = ?1 WHERE code_hash = ?2 AND used_at IS NULL AND expires_at > ?1'
   ).bind(oaNow(), h).run();
   if (!claim.meta || !claim.meta.changes) return { error: 'Код входу вже використано або він застарів', status: 401 };
-  const row = await env.DB.prepare('SELECT user_id FROM oauth_exchange WHERE code_hash = ?1').bind(h).first();
+  const row = await env.DB.prepare('SELECT user_id, via, photo FROM oauth_exchange WHERE code_hash = ?1').bind(h).first();
   if (!row) return { error: 'Код входу вже використано або він застарів', status: 401 };
   const u = await deps.userById(env, row.user_id);
   if (!u) return { error: 'Акаунт не знайдено', status: 401 };
-  return { user: u };
+  return { user: u, via: row.via || '', photo: !!row.photo };
+}
+/* The Google picture of a sign-in that has just happened, for a profile that has none: {data} in base64, or {data: null}
+   (Ivan, 24 Dec: «Профіль має заповнюватись автоматично з входу через еппл та гугл»). Asked for by the phone after the
+   sign-in, so a slow or missing picture never holds one up. Once: the address is forgotten before it is fetched, and the
+   photo then lives where a chosen one does, under the same checks. */
+async function oauthPhoto(env, userId) {
+  await oauthTables(env);
+  const none = { data: null }, t = oaNow();
+  const row = await env.DB.prepare('SELECT photo FROM oauth_exchange WHERE user_id = ?1 AND photo IS NOT NULL AND used_at IS NOT NULL AND expires_at > ?2 ORDER BY expires_at DESC')
+    .bind(userId, t - OA_CODE_TTL).first();
+  await env.DB.prepare('UPDATE oauth_exchange SET photo = NULL WHERE user_id = ?1').bind(userId).run();
+  if (!row) return none;
+  try {
+    const r = await fetch(row.photo, { redirect: 'manual', headers: { accept: 'image/jpeg' }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok || +(r.headers.get('content-length') || 0) > AVA_MAX) return none;
+    const data = avatarB64(new Uint8Array(await r.arrayBuffer()));
+    return avatarCheck(data).error ? none : { data };
+  } catch (e) { return none; }
 }
 
 /* Rows that have done their job. Called from the same sweep as the rest, so
@@ -281,5 +312,5 @@ async function oauthSweep(env) {
   ]);
 }
 
-export { oauthStart, oauthCallback, oauthExchange, issueExchange, OA_STATE_COOKIE, oaStateFromCookie, oauthUser, oauthTables, oauthSweep,
+export { oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, OA_STATE_COOKIE, oaStateFromCookie, oauthUser, oauthTables, oauthSweep,
          oaReadIdToken, oaB64Url, oaB64UrlDecode, PROVIDERS, OA_FLOW_TTL, OA_CODE_TTL };

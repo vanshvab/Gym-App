@@ -565,6 +565,7 @@ let SHEETY=0, SHEETLOCK=false;
 function sheetState(on){
   on=!!on;
   const h=document.documentElement, b=document.body;
+  if(on&&typeof barUndock==='function')barUndock();   // the page is about to be moved by a transform (kit.js)
   if(on&&!SHEETLOCK)SHEETY=(typeof window!=='undefined'&&window.scrollY)||0;
   /* The page behind steps back around the middle of what is on the SCREEN. CSS shrinks an element around its own
      middle, and on a long page that is thousands of px below: the Feed fell out of sight when its "…" opened and

@@ -2082,6 +2082,16 @@ body.search-open nav.tabbar{display:none}
 .tile.act{--off:#2C2C31;--act-t:#26262B;--act-lift:1.35;gap:0;align-items:stretch}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .tile.act{--off:#DDDDE3;--act-t:var(--pic-tile);--act-lift:1}}
 :root[data-theme="light"] .tile.act{--off:#DDDDE3;--act-t:var(--pic-tile);--act-lift:1}
+.acttop{display:flex;align-items:center;gap:var(--sp-2)} .acttop>:first-child{flex:1;min-width:0}.acttop>.iconbtn{width:var(--tap);height:var(--tap);flex:none}
+.spsh-nav{display:flex;align-items:center;justify-content:space-between}
+.spsh-nav b{font-size:var(--fs-md);font-weight:600} .spsh-nav b::first-letter{text-transform:uppercase}
+.spsh-nav button{width:var(--tap);height:var(--tap);display:grid;place-items:center;color:var(--fg)} .spsh-nav button:disabled{opacity:.28}
+.spsh-figs{gap:var(--sp-2)}
+.spsh-fig{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;background:var(--tile);border:2px solid transparent;color:var(--fg-2);font-size:var(--fs-xs);font-weight:600;scroll-snap-align:start}
+.spsh-fig .k-ic{width:60px;height:60px;border-radius:12px;overflow:hidden} .spsh-fig .k-ic img{width:100%;height:100%}
+.spsh-fig span:last-child{max-width:100%;text-align:center;overflow-wrap:anywhere}
+.spsh-fig[aria-pressed="true"]{border-color:var(--sport,var(--fg));color:var(--fg)}
+.spsh-none{padding:var(--sp-5) 0;text-align:center}
 .acthero{position:relative;height:248px;margin-top:var(--sp-3);container-type:inline-size}
 .actfig{position:absolute;right:0;bottom:0;width:min(54cqw,220px);height:200px;pointer-events:none}
 .actfig img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}
@@ -5772,6 +5782,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .calb-c .fm-bar{width:100%;height:44px;margin:6px 0 4px}.calb-c .fm-bar .cal-ic{position:absolute;inset:auto 0 0;justify-content:center}.calb-c>.cal-ic{margin-top:4px}
 .calb-n{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.calb-n i{font-style:normal;font-weight:500;font-size:11px;color:var(--fg-2);margin-left:2px}.calb-n.miss{color:var(--bad)}.calb-c.none .calb-n{color:var(--fg-2);font-weight:500}
 .calb-o{display:flex;gap:2px;height:13px;margin-top:4px;opacity:.75}.calb-u{margin:0}
+:is(.hero,.card,[class*="daycard"],.dc)+.calb{margin-top:var(--sp-5)}.calb+:is(.bento,.tiles,div){margin-top:var(--sp-8)}
 @media(max-width:345px){.calb .fm-week{margin-inline:-14px}}
 /* a phone as low as the SE: today's card gives up its graph (one tap away), so building a workout is still in sight under it */
 @media(max-height:600px){.fm-stack>.cal-head>.cal-g{display:none}}
@@ -6734,6 +6745,8 @@ div.logready:not(.logsub){margin-bottom:var(--sp-4)}
   /* Ivan, 23 Dec, a recipe's page: a step's number showed between the button and the rounded tab bar. The bar's own
      colour goes on down behind the tab bar (two halves: the bar can be lower than --nav-h); no box, no tap. */
   box-shadow:0 calc(var(--nav-h)/2) 0 var(--bg),0 var(--nav-h) 0 var(--bg)}
+/* Held on the screen, not on the page, while a finger scrolls it (kit.js barDock). */
+.k-bar.dock{position:fixed;margin:0;box-sizing:border-box}
 /* A bar whose every control is still .k-idle (its Save waits for a change) keeps
    its place, so nothing jumps when Save appears, but paints nothing and takes
    no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
@@ -7512,6 +7525,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-weekly.js"></script>
 <script src="js/ui/screen-recap.js"></script>
 <script src="js/ui/screen-recap-year.js"></script>
+<script src="js/ui/share-sports.js"></script>
 <script src="js/ui/screen-stats.js"></script>
 <script src="js/ui/screen-bphoto.js"></script>
 <script src="js/ui/screen-bfai.js"></script>

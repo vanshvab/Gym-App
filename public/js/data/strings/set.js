@@ -1,7 +1,6 @@
 /* OVERHUMAN — Settings, laid out the iPhone way (ui/screen-profile.js; Ivan, 21 Dec: «Тема варіант 2… от це
    подобається», «Да, підходить тоді.»). English first, Ukrainian beside it (core/lang.js). */
 strings('set',{
-  noName:     ['No name', 'Без імені'],
   notIn:      ['Not signed in', 'Не увійдено'],
   train:      ['Training', 'Тренування'],
   food:       ['Nutrition', 'Харчування'],

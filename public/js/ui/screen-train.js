@@ -58,7 +58,7 @@ function viewTrainBody(m){
     /* An imported history is shown at once, not only in Progress and Me. */
     (ST.sessions.length?'<div id="nohist" style="margin-top:14px">'+uiList([uiRow({label:t('train.history'),
       sub:t('train.historySub',{n:ST.sessions.length,date:fmtDate(ST.sessions.reduce((a,x)=>x.date>a?x.date:a,''))}),chev:true,onclick:"go('history')"})])+'</div>'+trainTiles():'')+
-    '<div style="margin-top:var(--sp-3)">'+uiList([calRow('all'),gearRow('all')])+'</div>';
+    calBlock('gym')+'<div style="margin-top:var(--sp-3)">'+uiList([gearRow('all')])+'</div>';
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
@@ -119,7 +119,7 @@ function trainAddDay(id){go('mesoEdit',{id:id});peAddDay()}
 function trainManage(m,w){
   const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
   const own=(ST.customEx||[]).length;
-  return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([calRow('gym'),gearRow('gym'),
+  return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([gearRow('gym'),
     uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
     /* Peak for a record (ui/plan-peak-screen.js): its state, the test date the moment it moves. */
@@ -318,7 +318,8 @@ function trainBento(m,w){
       (fin?'<button class="btn block primary" style="margin-top:14px" onclick="go(\'how\')">Наступний блок</button>':'')+
       '</div>';
   }
-  return h+trainTiles();
+  /* the open week under the day's card, as on Bike, Run and Swim (Ivan, 24 Dec: the calendar stands open everywhere in Sport, not hidden) */
+  return h+calBlock('gym')+trainTiles();
 }
 /* The tiles under the hero: body weight, this week's stimulating reps and the
    activity map. Also shown with no plan at all — right after an import from
@@ -2155,7 +2156,8 @@ function activityCard(){
       '<span class="nm"><b>'+esc(actName(k))+'</b><small>'+esc(m?trdHM(m):t('train.actNoTime'))+'</small></span>'+
       '<b class="num">'+fmtNum(N.n[k]||0)+'</b><i class="ln'+(k===lead?' s':'')+'" style="--w:'+((N.n[k]||0)/top*100).toFixed(1)+'%"></i></button>'};
   return'<div class="tile w2 act" role="region" aria-label="'+esc(t('train.actTitle'))+'" style="--sc:'+sportHue(lead)+'">'+
-    uiSeg({id:'actsum',items:[['m',t('train.actM')],['y',t('train.actY')]],cur:r,act:'setActSum({v})',label:t('train.actTitle')})+
+    '<div class="acttop">'+uiSeg({id:'actsum',items:[['m',t('train.actM')],['y',t('train.actY')]],cur:r,act:'setActSum({v})',label:t('train.actTitle')})+
+      '<button type="button" class="iconbtn" aria-label="'+esc(t('share.spTitle'))+'" onclick="shareSports()">'+icon('share',20,1.8)+'</button></div>'+
     '<div class="acthero">'+
       '<div class="actfig'+(SPORT_TILED.indexOf(lead)<0?'':' tl')+'" aria-hidden="true">'+(big?'<img src="'+big+'" alt="" '+(ACT_SEEN[big]?'decoding="sync"':'loading="lazy" decoding="async"')+' onload="actFigSeen(this)" onerror="this.remove()">':
         '<div class="noimg">'+sportPic(lead)+'</div>')+'</div>'+
