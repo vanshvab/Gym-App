@@ -31,6 +31,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await t('Add sits in the bottom bar; the time it logs at (19:30 now) is in the Time row, in sight with the pad up',async()=>{
     eq(await ev(()=>!!document.querySelector('.k-bar #pf_add')),true,'in the bar');
     eq(await ev(()=>document.querySelector('#pf_add').textContent),'Add');
+    await pg.waitForSelector('#kpad',{state:'attached',timeout:5000}).catch(()=>{});   // a busy machine raises the pad later
     eq(await ev(()=>{const r=document.querySelector('#pf_t').getBoundingClientRect(),b=document.querySelector('.k-bar').getBoundingClientRect();
       return[/19:30/.test(document.querySelector('#pf_tv').textContent),!!document.getElementById('kpad'),r.top>=0&&r.bottom<=b.top]}),[true,true,true]);
   });

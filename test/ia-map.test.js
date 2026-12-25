@@ -50,6 +50,7 @@ const SCREEN_OF={
   'recap gym':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap',
   'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare','nd-share-sports':'shareSports',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
+  'install-card':'viewTrain','sheet:install: steps':'viewTrain','sheet:install: a copy first':'viewTrain',   // ui/install-card.js
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'weekAn','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'eraseStart','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
   drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
@@ -76,9 +77,10 @@ const SCREEN_OF={
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
   'friend followed':'friend','sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
   'sheet:friend menu':'friend','sheet:followed menu':'friend',
-  /* For trainers and partners (Ivan, 24 Dec; ui/screen-forwork.js) */
-  'forwork-coach':'forworkKind','forwork-food':'forworkKind','forwork-gym':'forworkKind','forwork-shop':'forworkKind','forwork-club':'forworkKind','forwork-blog':'forworkKind',
-  'forwork-ask':'forworkAsk','forwork-letter':'forworkAsk',
+  /* the partner programme (Ivan, 25 Dec; ui/screen-partner.js) */
+  'partner-page':'partner','partner-gym':'partner','partner-coach':'partner','partner-food':'partner','partner-blog':'partner','partner-club':'partner','partner-work':'partner',
+  'forwork-coach':'partner','forwork-food':'partner','forwork-gym':'partner','forwork-shop':'partner','forwork-club':'partner','forwork-blog':'partner','forwork-ask':'partner','forwork-letter':'partner',forworkAsk:'partner',forwork:'partner',
+  'partner-tip':'partnerTip','partner-order':'partnerTip','partner-home':'partnerHome','partner-amb':'ambassador','partner-mats':'partnerMats','partner-mat':'partnerMat',
   /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
   compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',

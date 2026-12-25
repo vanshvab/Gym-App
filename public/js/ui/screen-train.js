@@ -63,6 +63,7 @@ function viewTrainBody(m){
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
   let h=plansEntry()+planDaysRow()+(backNow?reopenCard(m):'')+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
+  h+=instCard();                     // put the app on the phone, asked once (ui/install-card.js)
   h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
   h+='<div class="weeks">';
   /* A block shows all of its weeks: that is its shape. A plan run without a
