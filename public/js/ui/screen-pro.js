@@ -153,7 +153,10 @@ function proFrom(k){
 /* A row: a picture of the real thing on the tile's own surface, its name and one line. The older pictures are drawn at
    280 x 220 and shown at .4 of that (.pro-th). */
 const proPair=(a,b)=>'<img class="'+a+'" src="'+b+'" alt="" loading="lazy" decoding="async">';
-const proGym=id=>'<span>'+proPair('pic-dk','/img/eq/gym/'+id+'.webp')+proPair('pic-lt','/img/eq/gym/'+id+'-l.webp')+'</span>';
+/* A swap as the app shows it: the busy movement, then the one that trains the same muscle (Ivan, 25 Dec, of the bench and
+   the dumbbell that stood here: they were drawn small and stretched). */
+const proSwapPic=()=>{const l=[['s_machine_chest_press','pro.swapBusy'],['s_dumbbell_bench_press','pro.swapSame']].map(x=>[exById(x[0]),x[1]]).filter(x=>x[0]);
+  return'<div class="pro-swap">'+(l.length?exPic(l[0][0],116,{fig:1}):'')+'<div>'+l.map((x,i)=>'<p'+(i?' class="on"':'')+'><b>'+esc(exNameIn(x[0]))+'</b><span>'+esc(t(x[1]))+'</span></p>').join('')+'</div></div>'};
 /* The label of a packet of oats, with the catalogue's own numbers. */
 function proLabelPic(){
   const o=(FOOD_BASE.find(x=>x.base==='oats-r')||{}).per; if(!o)return'';
@@ -199,7 +202,7 @@ function proList(){
     C('explain','explain',proWhyPic,'pro.whyT','pro.whyD'),
     C('weekly','weekly',proWeekPic,'pro.weekT','pro.weekD'),
     C('label','label',proLabelPic,'pro.labelT','pro.labelD'),
-    C(sw?'swap':'draft','swap',()=>'<div class="pro-swap">'+proGym('benchpress')+proGym('dumbbell')+'</div>',sw?'pro.swapT':'pro.draftOne',sw&&dr?'pro.swapD':sw?'pro.swapOneD':'pro.draftOneD'),
+    C(sw?'swap':'draft','swap',()=>proSwapPic(),sw?'pro.swapT':'pro.draftOne',sw&&dr?'pro.swapD':sw?'pro.swapOneD':'pro.draftOneD'),
     C('statsMonths','stats',proYearPic,'pro.histT','pro.histD'),
     C('strength','strength',proLiftPic,'pro.strT','pro.strD'),
     C('start','start',proStartPic,'pro.startT','pro.startD'),
