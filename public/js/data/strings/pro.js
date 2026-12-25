@@ -130,7 +130,7 @@ strings('pro',{
   recT:       ['Your own recipes', 'Свої рецепти'],
   recD:       ['The app counts the calories of a portion', 'Калорії порції порахує застосунок'],
   supT:       ['You', 'Ти'],
-  supD:       ['Friends see the frame and the word Pro. And you help OVERHUMAN grow.', 'Рамку й слово Pro бачать друзі. А ще ти допомагаєш OVERHUMAN рости.'],
+  supD:       ['Friends see the word Pro by your name. And you help OVERHUMAN grow.', 'Друзі бачать слово Pro біля твого імені. А ще ти допомагаєш OVERHUMAN рости.'],
   /* what was tapped to come here */
   whyCount:   ['{n} of {k}', '{n} із {k}'],
   whyProgSub: ['All your programs stay. A new one needs Pro.', 'Усі твої програми лишаються. Для нової потрібен Pro.'],

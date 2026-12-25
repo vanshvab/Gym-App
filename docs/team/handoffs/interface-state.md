@@ -384,7 +384,7 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   mesocycle; the numbers are `PRO_ITEMS` in `worker/billing.js`. `domain/own-room.js` counts, `proDoor(why)` in `ui/screen-pro.js`
   is the door. Only one more is refused, never what is there; imports, drinks, the sync and a workout under way are never asked.
   Myo-reps, a folder's own photo and the whole Strategy stay free.
-- The frame and the Pro label by a name (Ivan, 25 Dec): `proOf(h)` / `proName()` in `ui/crew-look.js`, class `has-pro`. Another
+- The Pro label by a name (Ivan, 25 Dec; the violet frame came off the same day, «Рамку прибрати всім»): `proOf(h)` / `proName()` in `ui/crew-look.js`. Another
   person's is one yes or no from the server (`proAmong`), and only for a friend or someone who let you follow them.
 - Connections (22 Dec: «обмежувати кількість інтеграцій не для про тарифу»): free holds 2 connected services at once, counted by the name
   of the service (`mcpServices`, `worker/mcp.js`); a third gets 402 `claude.plan` and the request is not spent. Garmin never counts.

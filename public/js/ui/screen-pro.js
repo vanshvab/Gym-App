@@ -194,7 +194,7 @@ function proList(){
     (G.length?'<h3 class="pro-h">'+esc(t('pro.cmpT'))+'</h3><div class="pro-cmp"><div class="pro-cmph" aria-hidden="true"><span>'+esc(t('pro.cmpFree'))+'</span><span>'+uiPro({in:true})+'</span></div>'+
       G.map(g=>'<h4 class="pro-gh">'+esc(t(g[0]))+'</h4><ul class="pro-rowsl">'+g[1]+'</ul>').join('')+'</div>':'')+
     /* what the money is for and what friends see: no item of the plan, so it stands only beside some */
-    '<div class="pro-item pro-seen" data-item="support">'+avaHtml('pro-face',(nm||'?').charAt(0).toUpperCase()).replace('class="pro-face','class="has-pro pro-face')+
+    '<div class="pro-item pro-seen" data-item="support">'+avaHtml('pro-face',(nm||'?').charAt(0).toUpperCase())+
       '<div><p class="pro-seenn"><b>'+esc(nm||t('pro.supT'))+'</b>'+uiPro({in:true})+'</p><p>'+esc(t('pro.supD'))+'</p></div></div></section>';
 }
 

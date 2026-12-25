@@ -6513,7 +6513,7 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-has{width:24px;height:24px}
 /* what friends see */
 .pro-seen{display:grid;grid-template-columns:84px minmax(0,1fr);gap:18px;align-items:center;margin-top:10px;padding:20px;border-radius:26px;background:var(--tile)}
-.pro-face{--fr:4px;display:grid;place-items:center;width:66px;height:66px;margin:8px;border-radius:18px;overflow:hidden;font-size:26px;font-weight:700}
+.pro-face{display:grid;place-items:center;width:66px;height:66px;margin:8px;border-radius:18px;overflow:hidden;font-size:26px;font-weight:700}
 .pro-face img,.pro-face svg{width:100%;height:100%;object-fit:cover}
 .pro-seenn{display:flex;align-items:flex-start;gap:7px;font-size:18px;line-height:1.3}
 .pro-seenn b{min-width:0;overflow-wrap:anywhere}
@@ -6637,19 +6637,8 @@ html:has(#view .pro) nav.tabbar{display:none}
 .k-pro.big{font-size:var(--fs-lg);padding:2px 9px}
 .k-probtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);margin-block:-12px;padding:0;background:none;color:inherit;touch-action:manipulation}
 .k-probtn:active .k-pro{opacity:.7}
-/* A person with Pro (Ivan, 25 Dec: «Ідея з рамкою ок… просто плажку зробити pro на фіолетовому фоні, десь біля імені
-   зверху, справа»): a violet frame around the face, off it by a gap where whatever is behind shows, and the label right of
-   the name, a little raised. Drawn outside the box, so the face keeps its size and nothing around it moves. */
-.has-pro{--fr:3px;outline:var(--fr) solid #7650E8;outline-offset:var(--fr)}
-.fava.has-pro:not(.cl-ava):not(.fa-ava),.idav.has-pro,.fava.cl-headava.has-pro,.cl-runava .has-pro,.fava.cl-rxava.has-pro{--fr:2px}
-.frwho .fava.has-pro,.st-me .idav.has-pro{--fr:3px}
-.cl-pava.has-pro.has-pro,.meava.has-pro{--fr:4px}
-/* the mask that cuts the online mark's notch would cut the frame too: there the frame is the cell's */
-.cl-face:has(>.has-pro){--fr:3px;border-radius:var(--ava-r);outline:var(--fr) solid #7650E8;outline-offset:var(--fr)}
-.cl-face>.has-pro{outline:none}
-.hstrip.cl-strip:has(.has-pro){margin:-6px;padding:6px 6px calc(var(--sp-1) + 6px);scroll-padding:0 6px}
-/* the small faces that lie over one another carry no frame */
-.pd-faces .has-pro{outline:none}
+/* A person with Pro (Ivan, 25 Dec: «Рамку прибрати всім»): only the label right of the name, a little raised. The
+   face is drawn as everybody's. */
 .k-named.k-named{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;overflow:visible}
 .k-named.k-named>b{min-width:0;color:var(--fg)}
 .cl-top .k-named{flex:1 1 auto}
@@ -6657,7 +6646,7 @@ html:has(#view .pro) nav.tabbar{display:none}
 .k-named .k-pro.k-pro{position:relative;top:-2px;margin-block:-3px;padding:2px 7px;font-size:14px;color:#fff}
 .frwho .k-named{gap:6px}
 .frwho .k-named .k-pro.k-pro,.chatwho .k-named .k-pro.k-pro,.pd-com .k-named .k-pro.k-pro{font-size:12px;padding:1px 6px}
-.cl-phero .k-named{align-items:flex-start;justify-content:center;gap:10px;margin-top:var(--sp-4)}
+.cl-phero .k-named{align-items:flex-start;justify-content:center;gap:10px}
 .cl-phero .k-named .k-pro.k-pro{font-size:var(--fs-lg);padding:2px 9px;top:0;margin-block:0}
 .menm{display:flex;align-items:center;gap:var(--sp-1)}
 .menm b{min-width:0}

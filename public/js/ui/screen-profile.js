@@ -1084,7 +1084,7 @@ function avaHtml(cls,ini,edit){
   /* no photo: the same animal friends see (data/avatars.js avaAnimal) */
   const who=signedIn()&&CL().user&&CL().user.handle||ST.profile.name||ini;
   const inner=a?'<img src="'+a+'" alt="">':avaAnimal(who);
-  const c=cls+(a?' hasimg':' '+avaTint(who))+(proShown()&&proOwn()?' has-pro':'');
+  const c=cls+(a?' hasimg':' '+avaTint(who));
   if(!edit)return '<span class="'+c+'">'+inner+'</span>';
   return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }

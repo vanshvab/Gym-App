@@ -1,9 +1,9 @@
-/* OVERHUMAN — the violet frame and the Pro label beside a person's name (Ivan, 25 Dec: «Ідея з рамкою ок…
-   просто плажку зробити pro на фіолетовому фоні, десь біля імені зверху, справа»)
+/* OVERHUMAN — the Pro label beside a person's name, and no frame round the face (Ivan, 25 Dec: «Ідея з рамкою ок…
+   просто плажку зробити pro на фіолетовому фоні, десь біля імені зверху, справа», then «Рамку прибрати всім»)
 
    In the running app: friends, chats, a conversation, the feed, a post, a profile, More, one's own profile. Held here: a person
-   with Pro has both, one without has neither and is drawn as before; the frame moves nothing and shows the surface
-   behind it; everything is gone when Pro ends, when the plan is hidden and when nobody is signed in.
+   with Pro has the label, one without has none and is drawn as before; nobody has a frame, and nothing moves;
+   everything is gone when Pro ends, when the plan is hidden and when nobody is signed in.
 
      node test/pro-people.test.js
 */
@@ -39,17 +39,17 @@ const A=proAnswers(new Date());
     await pg.waitForFunction(b=>!!document.querySelector(b+' .fava,'+b+' .meava,'+b+' .idav'),box,{timeout:20000});await pg.waitForTimeout(350);
     return ev(b=>[...document.querySelectorAll(b)].filter(e=>e.getClientRects().length).slice(0,2).map(e=>{
       const f=e.querySelector('.fava,.meava,.idav'), cell=f.parentElement.classList.contains('cl-face')?f.parentElement:f, s=getComputedStyle(cell), r=f.getBoundingClientRect(), n=e.querySelector('b,.k-label');
-      return{frame:s.outlineStyle==='solid'&&s.outlineColor==='rgb(118, 80, 232)'&&parseFloat(s.outlineWidth)>=2&&parseFloat(s.outlineOffset)>=2,tag:e.querySelectorAll('.k-pro').length,at:[r.x,r.y,r.width,r.height].map(Math.round),h:Math.round(e.getBoundingClientRect().height),name:n&&n.textContent}}),box)};
-  for(const [k,[,,who]] of Object.entries(PLACES))await t(k+': with Pro the frame and the label stand; without it neither, and nothing has moved',async()=>{
+      return{frame:s.outlineStyle!=='none'||s.boxShadow.includes('118, 80, 232')||s.borderColor.includes('118, 80, 232'),tag:e.querySelectorAll('.k-pro').length,at:[r.x,r.y,r.width,r.height].map(Math.round),h:Math.round(e.getBoundingClientRect().height),name:n&&n.textContent}}),box)};
+  for(const [k,[,,who]] of Object.entries(PLACES))await t(k+': with Pro the label stands and the face has no frame; without it no label, and nothing has moved',async()=>{
     HAS=true;ME=A.paid;const a=await see(k);HAS=false;ME=who==='anna'?A.free:A.paid;const b=await see(k);
-    eq([a[0].frame,a[0].tag],[true,1]);eq([b[0].frame,b[0].tag],[false,0],'without Pro');/* the big face of a profile stays put too; its name stands 16 px lower, clear of the frame */
-    eq([b[0].at,b[0].h+(k==='profile'?16:0)],[a[0].at,a[0].h],'moved');
+    eq([a[0].frame,a[0].tag],[false,1]);eq([b[0].frame,b[0].tag],[false,0],'without Pro');
+    eq([b[0].at,b[0].h],[a[0].at,a[0].h],'moved');
     if(a[1]&&who==='marta')eq([a[1].frame,a[1].tag],[false,0],'the friend without Pro')});
   await t('a friend request says nothing, and neither does someone who is no friend',async()=>{
     HAS=true;ME=A.paid;await see('friends');eq(await ev(()=>[proOf('marta'),proOf('oleh'),proOf('bo'),proOf('nobody'),proOf('')]),[true,false,false,false,false])});
   await t('with the plan hidden nobody is marked, whatever was said before, and signed out nobody is',async()=>{
     HAS=true;ME=A.paid;await see('friends');
-    eq(await ev(()=>{PROON=false;render();const r=[document.querySelectorAll('.has-pro,.k-pro').length,proOf('marta'),proOf('anna')];PROON=true;return r}),[0,false,false]);
+    eq(await ev(()=>{PROON=false;render();const r=[document.querySelectorAll('.k-pro').length,proOf('marta'),proOf('anna')];PROON=true;return r}),[0,false,false]);
     eq(await ev(()=>{const c=CL(),k=c.token;c.token=null;const r=proOf('marta');c.token=k;return r}),false)});
   await t('no errors in the page',async()=>eq(P.errors.filter(e=>!/Failed to load resource/.test(e)),[]));
   await P.close();
