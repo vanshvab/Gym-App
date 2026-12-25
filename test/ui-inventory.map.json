@@ -11558,6 +11558,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-all|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-all|button|Explanation": {
   "tab": "prog",
   "mode": "all",
@@ -11761,6 +11768,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-bike|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "bike",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-bike|button|Hide the monthly recap": {
   "tab": "prog",
   "mode": "bike",
@@ -11902,6 +11916,13 @@
   "view": "як є"
  },
  "nd-stats-gym|button|Chest #": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-gym|button|Compare two periods": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -12272,6 +12293,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-other|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "other",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-other|button|Hide the monthly recap": {
   "tab": "prog",
   "mode": "other",
@@ -12401,6 +12429,13 @@
  "nd-stats-padel|tab|Ski & snowboard": {
   "tab": "prog",
   "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-swim|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "swim",
   "screen": "viewProg",
   "block": "viewProg",
   "view": "як є"
@@ -17711,6 +17746,34 @@
   "block": "partial days",
   "view": "як є"
  },
+ "sheet:periods: how it is counted|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsHow",
+  "block": "periods: how it is counted",
+  "view": "як є"
+ },
+ "sheet:periods: more|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsMore",
+  "block": "periods: more",
+  "view": "як є"
+ },
+ "sheet:periods: more|button|How it is counted": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsMore",
+  "block": "periods: more",
+  "view": "як є"
+ },
+ "sheet:periods: more|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsMore",
+  "block": "periods: more",
+  "view": "як є"
+ },
  "sheet:plan exercise|button|Close": {
   "tab": "train",
   "mode": "gym",
@@ -20036,6 +20099,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "tab-prog|button|Compare two periods": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "tab-prog|button|Current": {
   "tab": "prog",
   "mode": "gym",
@@ -21540,6 +21610,461 @@
   "mode": "gym",
   "screen": "peak",
   "block": "peak",
+  "view": "як є"
+ },
+ "periodPick own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|date|#pp_from": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|date|#pp_to": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|tab|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|tab|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|tab|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|tab|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second own|button|Automatically": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second own|date|#pp_from": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Automatically": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Autumn #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Winter #/#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Autumn #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Winter #/#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|tab|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|tab|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|tab|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|tab|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periods few|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Change the first period: December #, # Dec – # D": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Change the second period: November #, # Nov – # ": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Change the first period: Dates #, # Oct – # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Change the second period: Dates #, # Oct – # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Change the second period: Autumn #, # Sept – # N": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Change the second period: Summer #, # Jun – # Au": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Change the second period: Autumn #, # Sept – # N": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Change the second period: Autumn #, # Sept – # N": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
   "view": "як є"
  },
  "post|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
@@ -23831,6 +24356,13 @@
   "block": "builder: a repeat",
   "view": "як є"
  },
+ "sheet:builder: a repeat|button|Make it sets": {
+  "tab": "train",
+  "mode": null,
+  "screen": "sbRepSheet",
+  "block": "builder: a repeat",
+  "view": "як є"
+ },
  "sheet:builder: a step|button|Add a step after it": {
   "tab": "train",
   "mode": null,
@@ -24580,6 +25112,454 @@
   "block": "calStep",
   "view": "як є"
  },
+ "nd-cal-step-typed|button|Cadence": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-typed|checkbox|Gradual change": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-typed|tab|Until Lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|button|Add a step after it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|button|Longer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|button|Move down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|button|Move up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|button|Remove the cadence": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|button|Remove the step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|button|Shorter": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|checkbox|Gradual change": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Cool-down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Recovery": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Until Lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Warm-up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Work": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|tab|Zone": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|textbox|Cadence, From, rpm": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|textbox|Cadence, To, rpm": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|textbox|Ends at, W": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|textbox|Starts at, W": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-more|textbox|Time, min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|button|Add a step after it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|button|Cadence": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|button|Move down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|button|Remove the step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|radio|# · Above threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|radio|# · Easy": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|radio|# · Endurance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|radio|# · Tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|radio|# · Threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|radio|No target, by feel": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Cool-down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Recovery": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Until Lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Warm-up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Work": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step-lap|tab|Zone": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Add to calendar": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Cool-down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Hard": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|More options": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|One repeat fewer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|One repeat more": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Recovery": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Repeat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Sets": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Warm-up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|button|Work": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|textbox|How many sets": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|textbox|How many times": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
+ "nd-cal-edit-more|textbox|Name": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEdit",
+  "block": "calEdit",
+  "view": "як є"
+ },
  "nd-cal-step|button|Add a step after it": {
   "tab": "train",
   "mode": null,
@@ -24735,6 +25715,20 @@
   "view": "як є"
  },
  "nd-cal-step|textbox|Time, min": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step|button|Cadence": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calStep",
+  "block": "calStep",
+  "view": "як є"
+ },
+ "nd-cal-step|tab|Until Lap": {
   "tab": "train",
   "mode": null,
   "screen": "calStep",

@@ -105,10 +105,20 @@ const API_VERSION = '2026-12-16.endive';
                locked or removed: only one more asks for Pro (domain/plan-list.js planRoom)
    statsMonths how far back the free plan's statistics look (3), null = all. The view only: recaps, export and
                import always hold everything (domain/stats.js)
+   periods     two periods side by side (Ivan, 25 Dec: «Давай все робити крім чату»); a closed view, the records stay
    integrations how many other services the free plan holds connected at once (2), null = no limit (Ivan, 22 Dec:
                «обмежувати кількість інтеграцій не для про тарифу»). Garmin and the phone's health store never count
                and are never refused («Garmin, Apple Health, окей, без обмежень взагалі»), nor do files, sensors or the
-               sign-in. What is connected stays connected and working: only one more asks for Pro (integrationsFull) */
+               sign-in. What is connected stays connected and working: only one more asks for Pro (integrationsFull)
+   mesocycles  how many programs may be in a mesocycle at once (1), null = no limit (Ivan, 25 Dec: «1 мезоцикл давати…
+               пивязати до однієї програми»). One that runs always finishes; a program without a mesocycle takes no
+               place (domain/own-room.js)
+   workouts    interval workouts of one's own that are kept (5); the calendar takes any number
+   exercises   exercises of one's own (5); imported ones are not counted
+   gyms        places with their own equipment (2)
+   recipes     recipes of one's own (5); every ready recipe is open to all
+   The last five are the person's own synced data: the door is in the app (ui/screen-pro.js proDoor), and neither
+   the sync nor an import ever asks, so nothing a person has can be refused or lost. */
 /* Every item of Pro that exists in the app, in the order the owner's list shows them (Ivan, 22 Dec: «Я буду бачити весь
    список, що входить в Pro, і якщо щось що не входить, я виключу звідти»). ai: the kinds of AI call it is; free: what
    the free plan holds of it. The owner's switch (admin/pro/switch, table pro_switch) says whether an item needs Pro;
@@ -116,13 +126,15 @@ const API_VERSION = '2026-12-16.endive';
 const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
   { k: 'label', ai: ['label', 'supplabel'] }, { k: 'supp', ai: ['supp'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
-  { k: 'programmes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'integrations', free: 2 },
+  { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
+  { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'integrations', free: 2 },
 ];
-/* off: the items the owner has made free for everybody. open: each AI item by its name; ai: all of them. */
+/* off: the items the owner has made free for everybody. open: each item a plan either has or has not, by its name (the AI
+   ones, and comparing two periods); ai: all the AI ones. */
 export function proFeatures(pro, off = []) {
   const has = i => !!pro || off.includes(i.k), ai = PRO_ITEMS.filter(i => i.ai);
   return Object.assign({ ai: ai.every(has), api: !!pro, coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
-    open: Object.fromEntries(ai.map(i => [i.k, has(i)])) },
+    open: Object.fromEntries(PRO_ITEMS.filter(i => !i.free).map(i => [i.k, has(i)])) },
     Object.fromEntries(PRO_ITEMS.filter(i => i.free).map(i => [i.k, has(i) ? null : i.free])));
 }
 const proLater = env => String(env.PRO_LATER || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -263,19 +275,42 @@ async function seatOf(env, u) {
   return n <= of ? { n, of } : null;
 }
 
+/* Everything that gives this account Pro or once did: its rows, then the free time that comes with the account. */
+function standings(env, u, rows, seat, t) {
+  const all = rows.map(r => Object.assign({ source: SOURCE[r.source] || null, plan: r.source === 'stripe' ? r.plan : null }, rowNow(r, t)));
+  if (!u) return all;
+  const at = launchAt(env), early = u.created_at < at, name = early ? 'early' : 'trial';
+  const free = (name, end) => all.push({ source: name, plan: null, pro: t < end, status: t < end ? name : 'expired', until: end, end, renews: false });
+  free(name, early ? addMonths(at, BILL.earlyMonths) : u.created_at + BILL.trialDays * DAY);
+  if (seat) free('tester', addMonths(Math.max(at, u.created_at), BILL.testerMonths));
+  if (roleOf(env, u) === 'owner') all.push({ source: 'grant', plan: null, pro: true, status: 'active', until: null, end: null, renews: false });
+  return all;
+}
+/* Which of these people have Pro now, for the frame and the label beside a name: a Set of ids. Three questions to the
+   database however long the list is. Only a yes or no leaves the server, and only about someone whose profile the
+   asker may already see: the caller hands in no other id. Nobody before the launch. */
+export async function proAmong(env, ids, now) {
+  const t = now || Date.now(), list = [...new Set((ids || []).filter(Boolean))];
+  if (!list.length || !launched(env, t)) return new Set();
+  await billingTables(env);
+  const own = JSON.stringify(ownerIds(env)), j = JSON.stringify(list);
+  const [us, rs, last] = await env.DB.batch([
+    env.DB.prepare('SELECT id, created_at FROM users WHERE id IN (SELECT value FROM json_each(?1))').bind(j),
+    env.DB.prepare('SELECT * FROM billing_subs WHERE user_id IN (SELECT value FROM json_each(?1))').bind(j),
+    /* the last tester's place: whoever is not after it has one (seatOf) */
+    env.DB.prepare('SELECT created_at, id FROM users WHERE id NOT IN (SELECT value FROM json_each(?1)) ORDER BY created_at, id LIMIT 1 OFFSET ?2').bind(own, BILL.testerSeats - 1),
+  ]);
+  const end = (last.results || [])[0], owners = ownerIds(env);
+  const seat = u => !owners.includes(u.id) && (!end || u.created_at < end.created_at || (u.created_at === end.created_at && u.id <= end.id));
+  return new Set((us.results || []).filter(u => standings(env, u, (rs.results || []).filter(r => r.user_id === u.id && (!r.test || rehearsal(env, u.id))), seat(u), t)
+    .some(x => x.pro)).map(u => u.id));
+}
+
 export async function entitlement(env, userId, now) {
   const t = now || Date.now();
   const u = await env.DB.prepare('SELECT id, created_at FROM users WHERE id = ?1').bind(userId).first(), seat = u ? await seatOf(env, u) : null;
   if (!launched(env, t)) return { pro: true, until: null, source: null, status: 'open', renews: false, plan: null, features: proFeatures(true), seat };
-  const rows = u ? await rowsOf(env, userId) : [];
-  const all = rows.map(r => Object.assign({ source: SOURCE[r.source] || null, plan: r.source === 'stripe' ? r.plan : null }, rowNow(r, t)));
-  if (u) {
-    const at = launchAt(env), early = u.created_at < at, name = early ? 'early' : 'trial';
-    const free = (name, end) => all.push({ source: name, plan: null, pro: t < end, status: t < end ? name : 'expired', until: end, end, renews: false });
-    free(name, early ? addMonths(at, BILL.earlyMonths) : u.created_at + BILL.trialDays * DAY);
-    if (seat) free('tester', addMonths(Math.max(at, u.created_at), BILL.testerMonths));
-    if (roleOf(env, u) === 'owner') all.push({ source: 'grant', plan: null, pro: true, status: 'active', until: null, end: null, renews: false });
-  }
+  const rows = u ? await rowsOf(env, userId) : [], all = standings(env, u, rows, !!seat, t);
   const span = x => x.end == null ? Infinity : x.end;
   /* A subscription that goes on charging, or can still be withdrawn from, is the one named even when free time lasts
      longer: the page shows the way to cancel only for what it names. Over, the longest of the rest is there. */

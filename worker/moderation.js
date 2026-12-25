@@ -28,7 +28,11 @@
        unsure → held for the owner (the reports queue, worker/safety.js), who
                 allows or removes it;
      - no key, the provider down or refusing, an answer that is not the JSON,
-       a ceiling reached → held as well. Nothing is ever published unchecked.
+       a ceiling reached → held as well. Nothing is ever published unchecked;
+     - held only because nobody could check it (no key, the key refused, the
+       provider down) → checked again by the cron (photoRecheck) until there
+       is a verdict; the owner can still decide first. A refused key also
+       sends the owner the letter every other AI call sends (ai-fault.js).
 
    Moderation is a safety function, not an AI feature the person chose, so
    it does not wait for the AI consent and runs for every age. What age.js
@@ -59,6 +63,7 @@ import { AVATAR_READY } from './avatar-ready.js';
 import { MINOR_SYSTEM, minorScreen, minorLog } from './age.js';
 import { jpegSize } from './avatar.js';
 import { ownerAlert } from './ai-guard.js';
+import { aiFaultOf, aiKeyAlarm, aiKeyOk } from './ai-fault.js';
 
 export const MOD = {
   model: 'claude-haiku-5-5',      // the cheapest model in AI_PRICE that reads pictures ($0.10 in, $0.50 out per 1M)
@@ -68,8 +73,12 @@ export const MOD = {
   cacheDays: 30,
   promptV: 1,                     // part of the cache key: a new prompt asks every photo again
   stale: 10 * 60 * 1000,          // a check that never finished (the Worker stopped) is held after this
+  recheck: 5,                     // photos one cron run checks again (each may take `timeout`)
   appeal: 'hello@overhuman.app',
 };
+/* Held for a fault of ours or the provider's, not for what is in the photo:
+   the only reasons that are checked again without a person. */
+export const MOD_OUTAGE = ['key', 'down', 'unset'];
 export const MOD_KINDS = ['avatar', 'workout'];
 export const MOD_VERDICTS = ['allow', 'block', 'unsure'];
 export const MOD_CATS = ['none', 'fitness_skin', 'nudity', 'sexual', 'sexual_minor'];
@@ -153,7 +162,7 @@ const PUBLISH = {
 };
 
 /* One call to Claude with the picture. Throws nothing:
-   {text, stop, tin, tout} or {down:true, refused?}. */
+   {text, stop, tin, tout} or {down:true, refused?, key?}. */
 async function modCall(env, model, b64, system) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), MOD.timeout);
   try {
@@ -164,8 +173,13 @@ async function modCall(env, model, b64, system) {
         { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
         { type: 'text', text: 'Check this photo. Answer with the JSON only.' }] }] }),
     });
-    if (!res.ok) return { down: true, refused: res.status >= 400 && res.status < 500 && res.status !== 429 };
+    if (!res.ok) {
+      const f = await aiFaultOf(res);
+      await aiKeyAlarm(env, 'claude', f, 'photo_mod');
+      return { down: true, key: f.cls === 'key', refused: f.cls === 'request' };
+    }
     const j = await res.json();
+    await aiKeyOk(env, 'claude');
     const u = j.usage || {};
     return { text: ((j.content || []).find(x => x.type === 'text') || {}).text || '', stop: j.stop_reason || '',
       tin: u.input_tokens || 0, tout: u.output_tokens || 0 };
@@ -191,8 +205,8 @@ async function modVerdict(env, me, b64, sha, cls, dep) {
   const r = await modCall(env, model, b64, system);
   if (r.down) {
     if (r.refused) await dep.aiSettle(env, seat.id, { provider: 'claude', model, tin: 0, tout: 0, usd: 0 });
-    else await dep.aiRelease(env, seat.id);            // never reached: costs nothing, counts nothing
-    return { verdict: 'unsure', category: null, why: r.refused ? 'refused' : 'down' };
+    else await dep.aiRelease(env, seat.id);            // never reached, or our key refused: costs nothing, counts nothing
+    return { verdict: 'unsure', category: null, why: r.key ? 'key' : r.refused ? 'refused' : 'down' };
   }
   await dep.aiSettle(env, seat.id, { provider: 'claude', model, tin: r.tin, tout: r.tout, usd: dep.aiCost(model, r.tin, r.tout) });
   if (minor) await minorLog(env, me.id, 'photo_mod', 'call');
@@ -219,13 +233,52 @@ export async function photoModerate(env, me, kind, ref, bytes, dep) {
     ON CONFLICT(kind, ref) DO UPDATE SET user_id = excluded.user_id, sha = excluded.sha, data = excluded.data,
       status = 'pending', category = NULL, why = NULL, at = excluded.at, decided_at = NULL`)
     .bind(kind, ref, me.id, sha, b64, at).run();
+  const { v, cls } = await modAsk(env, me, b64, sha, ready, dep);
+  return settle(env, { kind, ref, user_id: me.id, sha, data: b64, at }, v, cls, me.handle);
+}
+
+/* The verdict with the author's age class, logged for a minor — but not once
+   more for every cron run (`again`) that still found nobody to ask. */
+async function modAsk(env, me, b64, sha, ready, dep, again) {
   let cls = 'unknown';
   try { const a = await dep.ageOf(env, me.id); cls = (a && a.cls) || 'unknown'; } catch (e) { cls = 'unknown'; }
   let v;
   try { v = ready ? { verdict: 'allow', category: null, cached: true } : await modVerdict(env, me, b64, sha, cls, dep); }
   catch (e) { v = { verdict: 'unsure', category: null, why: 'error' }; }
-  if ((cls === 'minor' || cls === 'under') && !v.cached) await minorLog(env, me.id, 'photo_mod', v.verdict);
-  return settle(env, { kind, ref, user_id: me.id, sha, data: b64, at }, v, cls, me.handle);
+  if ((cls === 'minor' || cls === 'under') && !v.cached && !(again && (v.why === 'limit' || MOD_OUTAGE.includes(v.why)))) await minorLog(env, me.id, 'photo_mod', v.verdict);
+  return { v, cls };
+}
+
+/* The cron: photos held only because nobody could check them (MOD_OUTAGE) are
+   asked about again, a few a run in random order, so one that always times
+   out cannot keep the others waiting. While the key is refused or missing
+   the run ends at its first photo. Whatever the owner decided meanwhile
+   stands. Returns how many got a verdict or went to the owner's judgement. */
+export async function photoRecheck(env, dep) {
+  await modTables(env);
+  if (!env.AI_IMPORT_KEY) return 0;
+  const { results } = await env.DB.prepare(
+    `SELECT kind, ref, sha FROM photo_mod WHERE status = 'held' AND data IS NOT NULL AND why IN (${MOD_OUTAGE.map(w => `'${w}'`).join(',')})
+      ORDER BY RANDOM() LIMIT ?1`).bind(MOD.recheck).all();
+  let n = 0;
+  for (const x of results || []) {
+    const row = await env.DB.prepare("SELECT kind, ref, user_id, sha, data, at FROM photo_mod WHERE kind = ?1 AND ref = ?2 AND sha = ?3 AND status = 'held' AND data IS NOT NULL")
+      .bind(x.kind, x.ref, x.sha).first();
+    const me = row && await env.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(row.user_id).first();
+    if (!me) continue;
+    if (row.kind === 'workout' && !(await env.DB.prepare('SELECT 1 FROM workouts WHERE id = ?1').bind(row.ref).first())) {
+      await photoForget(env, row.kind, row.ref); continue;      // its workout is gone, as in photoResolve
+    }
+    const { v, cls } = await modAsk(env, me, row.data, row.sha, false, dep, true);
+    if (v.why === 'key') break;
+    if (v.why === 'down' || v.why === 'limit') continue;        // nobody looked at it: it goes on waiting for a check
+    const now = await env.DB.prepare('SELECT status FROM photo_mod WHERE kind = ?1 AND ref = ?2').bind(row.kind, row.ref).first();
+    if (!now || now.status !== 'held') continue;                // the owner decided while it was being checked
+    await settle(env, row, v, cls, me.handle);
+    n++;
+  }
+  if (n) console.log('photo.recheck ' + n);
+  return n;
 }
 
 /* Acts on a verdict: publish, drop or hold. */

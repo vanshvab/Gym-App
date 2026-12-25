@@ -375,6 +375,7 @@ function viewProg(){
   /* The week in review: one row, a screen of its own behind it. */
   h+=weeklyOpenRow();
   h+=recapEntry();
+  h+=periodsRow('gym');
   h+=statsOpenRow();
   /* The card of every sport (activityCard) is in Overall alone (Ivan, 23 Dec: it makes more sense there). */
   h+='<div class="sectitle">Аналіз</div>'+

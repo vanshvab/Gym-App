@@ -156,6 +156,7 @@ training    public/js/domain/warmup.js
 training    public/js/domain/week-*.js
 training    public/js/domain/stations.js
 training    public/js/domain/gyms.js
+training    public/js/domain/own-room.js
 training    public/js/domain/gym-spot.js
 training    public/js/core/gym-place.js
 sport       public/js/core/gear-keep.js
@@ -278,6 +279,8 @@ ai          public/js/ui/screen-recap.js
 ai          public/js/ui/screen-recap-year.js
 ai          public/js/domain/recap.js
 ai          public/js/domain/recap-year.js
+ai          public/js/ui/screen-periods.js
+ai          public/js/domain/compare-periods.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js

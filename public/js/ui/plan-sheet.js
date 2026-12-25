@@ -78,6 +78,8 @@ function planSheet(id){
 function planDo(what,id){
   const m=ST.mesos.find(x=>x.id===id); if(!m){closeSheet();return}
   if(what==='resume'){
+    /* A mesocycle not begun yet, beside one that runs; one already begun goes on whenever it is wanted. */
+    if(!m.plain&&!mesoFinished(m)&&!ST.sessions.some(s=>s.mesoId===id)&&proDoor('meso',id))return;
     /* Switching this one on switches the one that is on off: asked first
        when that would leave a block unfinished (ui/plan-switch.js). */
     planSwitch({off:planOffOf(m),go:function(){planResumeGo(id)}});

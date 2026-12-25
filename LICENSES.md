@@ -284,7 +284,8 @@ Vendored, cut out on nothing, each for the dark theme (`-dark`) and the light on
 violet plate, 760 px wide), `mine` (the plate in its hands, 800), `pair` (a large plate and a small one, 960), `steps` (climbing,
 800), `fail` (the plate off the bar, 960 and 860), `rack` (five plates on a rack and a sixth beside it, 960 and 860), and `plate`
 (192, both themes). AI illustrations generated on 22 Dec 2026 with Recraft on a paid account, whose output belongs to the account
-holder; then cut out and evened to the page. No real person, brand or text is in them. Each file says what it is in its XMP
+holder; then cut out and evened to the page. For the plan on More, one picture for both themes: `plan-back`, `plan-rings`,
+`plan-ropes`, `plan-pull` (354 to 411 px, 25 Dec 2026, Recraft, model `nano_banana_3`, the same account). No real person, brand or text is in them. Each file says what it is in its XMP
 (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/pro-screen.test.js` holds the folder.
 
 ## Sign-in pictures (`public/img/signin`)
