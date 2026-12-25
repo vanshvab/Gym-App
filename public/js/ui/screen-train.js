@@ -318,7 +318,7 @@ function trainBento(m,w){
       (fin?'<button class="btn block primary" style="margin-top:14px" onclick="go(\'how\')">Наступний блок</button>':'')+
       '</div>';
   }
-  /* the open week under the day's card, as on Bike, Run and Swim (Ivan, 24 Dec: «винести всюди в спорті, щоб він не був схованим») */
+  /* the open week under the day's card, as on Bike, Run and Swim (Ivan, 24 Dec: the calendar stands open everywhere in Sport, not hidden) */
   return h+calBlock('gym')+trainTiles();
 }
 /* The tiles under the hero: body weight, this week's stimulating reps and the
