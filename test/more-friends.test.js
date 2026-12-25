@@ -13,7 +13,7 @@
    - no friends yet: three reasons and one «Bring a friend», which opens the existing invite link;
    - a server that does not answer is quiet, and «Friend requests» stays reachable;
    - the friends arriving never take a weight being typed; another account never sees the last one's friends;
-   - three tiles stand in one row. */
+   - three tiles share a row, four form two rows. */
 const { boot: probe } = require('./probe.js');
 const { boot: worker } = require('./worker-harness.js');
 
@@ -216,13 +216,14 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.g
     is(await pg.evaluate(() => [!!document.querySelector('.signin #au_mail'), document.querySelectorAll('.frcard').length, document.querySelectorAll('[onclick*="bringOpen()"]').length]), [true, 0, 0]);
     await more(me);
   });
-  await t('three tiles stand in one row of equal width, on the narrowest phone too', async () => {
-    for (const w of [375, 390, 430]) {
+  await t('gym and body have separate, equal tiles, on the narrowest phone too', async () => {
+    for (const sex of ['m','f']) for (const w of [320,375,390,430]) {
       await pg.setViewportSize({ width: w, height: 800 });
-      const r = await pg.evaluate(() => { ST.profile.sex = 'f'; TAB = 'me'; NAV = []; render();
-        return [...document.querySelectorAll('.metiles .metile')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width)]; }); });
-      is(r.length, 3, 'tiles');
-      ok(r.every(x => x[0] === r[0][0] && Math.abs(x[1] - r[0][1]) <= 1), w + ': ' + JSON.stringify(r));
+      const r = await pg.evaluate(sex => { ST.profile.sex = sex; TAB = 'me'; NAV = []; render();
+        return [...document.querySelectorAll('.metiles .metile')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width)]; }); },sex);
+      is(r.length, sex==='m'?3:4, 'tiles');
+      if(sex==='f')ok(r[2][0]>r[0][0], 'second row');
+      ok(r.every((x,i) => x[0] === r[sex==='f'&&i>=2?2:0][0] && Math.abs(x[1] - r[0][1]) <= 1), w + ': ' + JSON.stringify(r));
     }
   });
   is(P.errors, [], 'page errors');

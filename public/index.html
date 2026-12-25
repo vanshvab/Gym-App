@@ -2955,28 +2955,6 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .finpr{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:6px;white-space:nowrap;
   background:color-mix(in srgb,var(--ok) 10%,transparent);color:var(--ok);font-size:12px;font-weight:600;line-height:1}
 .pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
-/* The gym sheet's answer pills. One question — is this in your gym — asked
-   the same way for equipment and for machines. On carries a tick so the
-   state does not rest on colour alone; off is struck through, which reads as
-   "not available" in a way grey on its own does not. */
-.pill.gp{gap:6px}
-/* Having the thing is the ordinary case, so it is drawn quietly; the
-   exception is what the eye should find. The tick is still there, because a
-   state carried by colour alone is not a state everybody can read. */
-.pill.gp.on{background:var(--ctl);color:var(--fg)}
-.pill.gp.on>svg{color:var(--ok)}
-.pill.gp.off{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--fg-3)}
-.pill.gp.off>span{text-decoration:line-through;text-decoration-thickness:1.5px}
-/* The machine list: one row each, every answer in the same column. */
-.gymlist{padding:2px 0}
-.gymlist.dimmed{opacity:.45}
-.gymrow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 14px;
-  background:none;border:0;text-align:left;font:inherit;color:var(--fg);cursor:pointer}
-.gymrow+.gymrow{border-top:1px solid var(--line)}
-.gymrow .gymmark{flex:0 0 auto;color:var(--ok);display:flex;align-items:center}
-.gymrow.off{color:var(--fg-3)}
-.gymrow.off .grow{text-decoration:line-through;text-decoration-thickness:1.5px}
-.gymrow.off .gymmark{color:var(--warn);font-size:13px;font-weight:600}
 .pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .pill.cool{background:color-mix(in srgb,var(--cool) 18%,transparent);color:var(--cool)}
 .pill.acc{background:var(--accent);color:var(--accent-ink)}
@@ -6787,7 +6765,7 @@ img.gy-sc{object-fit:contain!important}
 .gy-opt .gy-sq{width:60px;height:60px;border-radius:16px}
 .gy-opt.on .k-sub{color:var(--fg-2)}
 .gy-tick{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:var(--acc);color:var(--accent-ink)}
-.gy-in-sheet{margin-top:var(--sp-3)}
+
 /* the cards */
 .gy-list{position:relative}
 .gy-list>.k-screen{position:relative}
@@ -7166,6 +7144,64 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 .k-row>.dtf{flex:1;min-width:0}
 .daylink.bad>svg:first-child{color:var(--warn)}
 .k-icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--fg-2);border-radius:12px}
+/* My body. Both views and all the detail crops share the body atlas. */
+.bp-grid,.bp-visual,.bp-keep,.bp-pair{display:grid;gap:var(--sp-4);min-width:0}
+.bp-grid{grid-template-columns:minmax(0,1fr);align-items:start}
+.bp-visual{gap:var(--sp-2)}
+.bp-head,.bp-key,.bp-place{display:flex;align-items:center;gap:var(--sp-3)}
+.bp-head{font-size:var(--fs-sm);color:var(--fg-2);justify-content:space-between}
+.bp-head .k-btn{font-size:var(--fs-sm);flex:none;padding-inline:var(--sp-2)}
+.bp-pair{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;color:var(--fg-2);font-size:var(--fs-sm)}
+.bp-pair>div{display:grid;justify-items:center;gap:var(--sp-2)}
+.bp-figure{display:block;margin:0;border:0;background:none;padding:0;width:min(100%,212px);aspect-ratio:0.36;cursor:crosshair}
+:is(.bp-figure,.bp-limb,.bp-mini) .bplmap{width:100%;height:100%;display:block;pointer-events:none}
+.bp-key{justify-content:center;font-size:var(--fs-sm);color:var(--fg-2)}
+.bp-mini{display:block;width:56px;height:56px;overflow:hidden;border-radius:14px;background:var(--ctl)}
+.bp-keep{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:var(--sp-2)}
+.bp-limb{display:grid;grid-template-rows:clamp(112px,31vw,154px) auto 1fr;align-content:start;gap:var(--sp-2);justify-items:center;align-items:center;padding:var(--sp-3) var(--sp-1);border-radius:var(--r);background:var(--tile);color:var(--fg);font-size:var(--fs-sm);line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.bp-limb>span{display:block;width:100%;height:100%;min-height:0}
+.bp-limb:nth-child(-n+2)>span{height:80%}
+.bp-limb>b{font-weight:600;display:grid;place-items:center;min-height:2.6em}
+.bp-limb[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.bp-limb[aria-pressed=true]>span{opacity:.55}
+.bp-limb small{color:var(--fg-2);font-size:var(--fs-xs)}
+.bp-note,.bp-effect,.bp-about,.bp-change{font-size:var(--fs-sm);line-height:1.5;color:var(--fg-2);overflow-wrap:anywhere}
+.bp-change{border-top:1px solid var(--line);padding:var(--sp-3) var(--sp-4)}
+.bp-about:not([open])>.bp-note{display:none}
+.bp-about summary{min-height:var(--tap);padding-block:var(--sp-3);cursor:pointer}
+.bp-about b{color:var(--fg)}
+.bp-grid h3,.bp-place h3,.gy-kit h3{font-size:var(--fs-lg);margin:0}
+.metile .metic:has(>.bpl),.lk-row .fs-wic:has(>.bpl){height:44px;width:44px;overflow:hidden}
+.metile .metic>.bpl,.lk-row .fs-wic>.bpl{width:100%;height:100%}
+.metiles .metile b{overflow-wrap:anywhere;max-width:100%}
+.metiles .metile>span:last-child{white-space:normal;overflow-wrap:anywhere}
+.gy :is(.gy-kit,.gy-classes) :is(.stpic,.stpic img){width:64px;height:64px}
+@media(max-width:359px){
+  .gy-door{font-size:var(--fs-sm);gap:var(--sp-1);padding-inline:var(--sp-1)}
+  .gy :is(.gy-kit,.gy-classes) :is(.stpic,.stpic img){width:48px;height:48px}
+}
+.gy-summary{font-weight:600;color:var(--fg)}
+.gy-kit .gy-nt{margin:var(--sp-1) 0 0;padding:0}
+.gy-kit .gymrow:is([aria-pressed=false],.gymgone) .k-value,.gy-classes .off .k-value{color:var(--warn)}
+.gy-overview{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:var(--sp-5)}
+.gy-overview .gy-car{height:clamp(166px,24vh,310px)}
+.gy-overview .gy-go{width:100%}
+.gy-overview .gy-now{min-height:0}
+.gy-overview .gy-dots{flex-wrap:wrap;height:auto}
+.gy-overview .gy-dots button:last-child b{display:none}
+.gy-overview .gy-dots button{position:relative;width:var(--tap);height:var(--tap);background:none;display:grid;place-items:center}
+/* On a computer both screens take the page: the figure or the gym large on the left, all the rest beside it. */
+@media(min-width:1024px){
+  body:has(#view :is(.bp-grid,.gy-overview)){--col:1180px}
+  .bp-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--sp-6)}
+  .gy-overview{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--sp-6)}
+  .bp-figure{width:min(100%,250px,max(150px,calc((100vh - 290px)*.36)))}   /* whole on the screen, with its names under it */
+  .gy-overview>.k-stack:first-child,.bp-visual{position:sticky;top:var(--sp-4)}
+  .gy-overview .gy-car{margin:0;padding:0 9%;height:clamp(240px,40vh,340px)}
+  .bp-visual{padding:var(--sp-4);background:var(--tile);border-radius:var(--r)}
+  .bp-limb{grid-template-rows:154px auto 1fr}
+}
+@media(min-width:1280px){.gy-kit .k-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} .gy-kit .k-list>.k-row:nth-last-child(2):nth-child(odd){border-bottom:0}}
 </style>
 <style id="desktop">
 /* ============================================================
@@ -7601,6 +7637,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/ai.js"></script>
 <script src="js/data/strings/avoid.js"></script>
 <script src="js/data/strings/body.js"></script>
+<script src="js/data/strings/bodyplace.js"></script>
 <script src="js/data/strings/breath.js"></script>
 <script src="js/data/strings/bring.js"></script>
 <script src="js/data/strings/build.js"></script>
@@ -7938,6 +7975,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-draft.js"></script>
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-gyms.js"></script>
+<script src="js/ui/screen-body-place.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/screen-links.js"></script>
 <script src="js/ui/garmin-send.js"></script>

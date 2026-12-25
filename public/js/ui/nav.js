@@ -29,7 +29,7 @@
    current state and does nothing else. A sheet that leads to a screen should
    be here, or the screen's Back cannot return to it. */
 /* (Settings and its sections left this list on 20 Dec: they are screens, ui/screen-profile.js) */
-const SHEET_RETURN=['avaTap','dataSheet','gymSheet','gyPickSheet',
+const SHEET_RETURN=['avaTap','dataSheet','gyPickSheet',
   'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','actAllSheet','gxAskSheet',
   'pfWhenSheet','wsPlace',    // wsPlace: a workout file that needs a threshold; its screen comes back here
   'gearPartSheet',   // a part on a bike or skis: its care, edit and replacement are screens, whose Back comes back here

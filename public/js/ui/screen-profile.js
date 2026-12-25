@@ -10,7 +10,7 @@
    tiles that open in a sheet — the shape MacroFactor's More tab and Hevy's
    profile both settled on. The old page stacked every card of settings,
    integrations, weight and data one under another, a scroll of forms. */
-/* The three doors under Friends as pictures (Ivan, 23 Dec: «іконки треба переробити… Зал і стан, дуже погана іконка»):
+/* The tiles under Friends as pictures (Ivan, 23 Dec: «іконки треба переробити… Зал і стан, дуже погана іконка»):
    a dumbbell with a plaster, a drop, a weight stack with its pin. public/img/more, one file per theme. */
 const mePic=n=>'<img src="img/more/'+n+'-'+bplTheme()+'.webp" alt="" width="44" height="44">';
 function meSince(first){
@@ -41,7 +41,7 @@ function viewMe(){
   /* signed out: Sign in, first thing under the name; then the partner programme and Friends (ui/more-friends.js) */
   h+=signInTop()+frTop();
   h+=meNeeds();
-  const inj=injuries().length, lp=learnProposals().length;
+  const inj=injuries().length+(ST.profile.limb||[]).length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
@@ -53,7 +53,8 @@ function viewMe(){
        single number of it. A screen with no way in is a screen that is not
        there. */
     /* the list of all activities is Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
-    [mePic('gym'),'Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
+    [mePic('gym'),t('gyms.mine'),gymFace(gymNow()).name||t('gyms.rEq'),"go('gyms')"],
+    [bplPart('all'),t('bodyplace.title'),inj?t('bodyplace.count',{n:inj}):t('bodyplace.places'),"go('myBody')"],
     /* the cycle, one tap to all of it (Ivan, 14 Dec: "Може є сенс додати в more?"); its own icon, the ring */
     (typeof cycleMoreTile==='function'?cycleMoreTile():null),
     [mePic('limits'),'Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
@@ -577,229 +578,13 @@ function wipe(){
   });
 }
 
-/* The one line in the profile that leads to it, saying what it is for in the
-   words the request was made in rather than in the word "exclusions". */
 function gymCard(){
-  const g=gymState(), inj=injuries();
-  const miss=EQ_CLASSES.filter(k=>!hasEq(k[0])).length, no=g.no.length;
-  const bits=[];
-  if(miss)bits.push('немає обладнання: '+miss);
-  if(no)bits.push('тренажерів немає: '+no);
-  if(inj.length)bits.push('травм: '+inj.length);
-  if(limbsOut().length)bits.push('кінцівка не робоча: '+limbsOut().length);
-  return'<div class="sectitle">Зал і стан</div><div class="card">'+
-    '<div class="lrow"><div class="grow"><span class="nm sm">Що обходити</span>'+
-    '<div class="tiny dim">'+(bits.length?esc(bits.join(' · ')):'Чого немає в залі, що болить — програми підлаштуються самі')+'</div></div>'+
-    '<button class="btn sm" onclick="gymSheet()">Налаштувати</button></div></div>';
+  return uiList([
+    uiRow({label:t('gyms.mine'),sub:t('gyms.sheetSub'),onclick:"go('gyms')",chev:true}),
+    uiRow({label:t('bodyplace.title'),onclick:"go('myBody')",chev:true})
+  ]);
 }
 
-/* ---------- the gym, and what hurts ----------
-   One screen for both, because they are one mechanism (domain/avoid.js) and
-   a person thinks of them together: this is the list of what the app has to
-   work around. Reached from the profile and from the step before a program
-   is chosen. */
-/* What these answers cost, in the only unit that means anything here: how
-   many movements the planner may no longer reach for. Without it the screen
-   asks a question and shows no consequence — a person turning off four
-   machines has no idea whether they have narrowed the plan or gutted it. */
-function gymCostLine(){
-  const all=allEx();
-  let gone=0;
-  all.forEach(function(e){
-    const b=exBlocked(e.id);
-    if(b&&(b.why==='gone'||b.why==='eq'))gone++;
-  });
-  if(!gone)return'<p class="tiny muted" style="margin:10px 0 0">'+
-    esc(tr('Усе на місці — нічого не обходжу.'))+'</p>';
-  /* Written as a fraction rather than "N з M": " з " is two letters and a
-     space, and as a dictionary key it would cut into every other sentence
-     that happens to contain it. */
-  return'<p class="tiny" style="margin:10px 0 0;color:var(--warn)">'+
-    esc(tr('Через зал обходжу '))+gone+'/'+all.length+esc(tr(' вправ.'))+'</p>';
-}
-
-function gymSheet(){
-  const g=gymState();
-  const used={}; ST.sessions.forEach(s=>(s.entries||[]).forEach(e=>{used[e.exId]=(used[e.exId]||0)+1}));
-  /* Which machines to offer. Every machine in the catalogue is 58 questions
-     nobody will answer, so the list is the machines this person's programs
-     and history actually use, most-used first, with a search for the rest. */
-  const mach=allEx().filter(e=>e.eq==='machine')
-    .sort((a,b)=>(used[b.id]||0)-(used[a.id]||0)||a.name.localeCompare(b.name));
-  const pick=mach.filter(e=>used[e.id]||PROG_MACHINES.indexOf(e.id)>=0).slice(0,14);
-  const shown=g.no.map(id=>exById(id)).filter(Boolean);
-  shown.forEach(e=>{if(pick.indexOf(e)<0)pick.unshift(e)});
-  /* What is missing goes to the top. It is the whole reason for the list:
-     the answers already given should be visible without reading eleven rows
-     to find the one that is struck through. */
-  pick.sort(function(a,b){return (g.no.indexOf(b.id)>=0)-(g.no.indexOf(a.id)>=0)});
-
-  /* Both lists answer the same question — what is in this gym — so they are
-     asked the same way. They used to be opposites on one screen: the first
-     row lit what the gym HAS, the one under it, headed "Тренажерів немає",
-     lit in red what it does NOT, so the same tap meant "yes" above and "no"
-     below. And the machines were listed in English on a Ukrainian screen,
-     because the row printed the catalogue id's own name instead of the
-     Ukrainian one the app has had all along.
-
-     On is a tick, off is grey and struck through. The tick matters: colour
-     alone is not a state anybody can read at a glance, and this sheet is
-     read at a glance. */
-  const gymPill=function(on,label,fn){
-    return'<button class="pill gp'+(on?' on':' off')+'" onclick="'+fn+'">'+
-      (on?icon('check',14):'')+'<span>'+esc(tr(label))+'</span></button>';
-  };
-  let h='<h3>Зал і стан</h3>'+
-    '<div class="gy gy-in-sheet">'+uiList([uiRow({pic:'<span class="gy-sq">'+gyImg(gymFace(gymNow()))+'</span>',raw:true,label:esc(t('gyms.title')),sub:esc(t('gyms.sheetSub')),chev:true,
-      onclick:"closeSheet();go('gyms')"})])+'</div>'+
-    '<p class="muted sm" style="margin:6px 0 14px">Познач, чого в залі немає — програми підлаштуються самі, ручних замін не треба.</p>'+
-    '<div class="sectitle" style="margin:0 0 8px">Обладнання</div><div class="row wrap">'+
-    EQ_CLASSES.map(function(k){
-      return gymPill(gymClassOn(k[0]),k[1],'gymEq(\''+k[0]+'\')');
-    }).join('')+'</div>';
-
-  /* Machines get rows, not pills. Their names are sentences — "Підйом на
-     носки стоячи в тренажері" — so every pill took a line of its own and
-     eleven of them read as a wall rather than a list. A row has room for the
-     name and puts every answer in the same column, which is what makes a
-     list scannable. */
-  /* Named apart from the equipment pill above it, which is also "Тренажери":
-     one asks whether the gym has machines at all, the other which ones. */
-  h+='<div class="sectitle" style="margin-bottom:8px">Які саме тренажери</div>';
-  /* With machines switched off as a class, every row below is already
-     excluded and answering them changes nothing. Saying so is better than
-     leaving somebody to tick through a list that does not apply. */
-  if(!hasEq('machine'))
-    h+='<p class="tiny muted" style="margin:0 0 4px">Тренажери вимкнені вище, тож обходяться всі. Увімкни їх, щоб обрати окремі.</p>';
-  h+=pick.length?'<div class="card gymlist'+(hasEq('machine')?'':' dimmed')+'">'+pick.map(function(e){
-      const on=g.no.indexOf(e.id)<0;
-      return'<button class="gymrow'+(on?'':' off')+'" onclick="gymNo(\''+e.id+'\')" aria-pressed="'+on+'">'+
-        '<span class="grow">'+esc(exTitle(e))+'</span>'+
-        '<span class="gymmark">'+(on?icon('check',16):esc(tr('немає')))+'</span></button>';
-    }).join('')+'</div>':'<p class="tiny muted">Нічого ще не тренувалось на тренажерах.</p>';
-  h+='<button class="btn block sm ghost" style="margin-top:8px" onclick="gymAddNo()">+ Інший тренажер</button>';
-  h+=gymCostLine();
-
-  /* A limb out of action comes first because it is the bluntest thing a
-     person can say and the one that changes the most. */
-  h+='<div class="sectitle" style="margin-bottom:8px">Кінцівка не робоча</div>';
-  const lo=limbsOut();
-  h+=lo.length?lo.map(function(x,i){
-      return'<div class="lrow"><span class="grow"><span class="nm sm">'+
-        esc((LIMB_OUT[x.limb]||{n:x.limb}).n)+(x.side?' · '+(x.side==='l'?'ліва':'права'):'')+'</span>'+
-        '<span class="tiny dim" style="display:block">з '+esc(x.since||'—')+'</span></span>'+
-        delBtn('Видалити запис?','Обмеження зникне з налаштувань тренувань.',()=>limbDrop(i))+'</div>';
-    }).join(''):'';
-  h+='<div class="row wrap">'+
-    [['arm','l','Ліва рука'],['arm','r','Права рука'],['leg','l','Ліва нога'],['leg','r','Права нога']]
-    .map(function(o){
-      const on=lo.some(x=>x.limb===o[0]&&x.side===o[1]);
-      return on?'':'<button class="pill" onclick="limbAdd(\''+o[0]+'\',\''+o[1]+'\')">+ '+o[2]+'</button>';
-    }).join('')+'</div>';
-  if(lo.length)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Застосунок знає, які мʼязи працюють у русі, але не знає, що рух вимагає: чи треба тримати гриф, стояти на двох ногах, упиратись. Тому він прибирає з запасом. Перевіряй, що лишилось, очима.</p>';
-
-  h+='<div class="sectitle" style="margin-bottom:8px">Травми й біль</div>';
-  const inj=injuries();
-  /* The list says what hurts; the figure says WHERE, and in one look shows
-     how much of the body the planner is working around. The area's own
-     muscles are solid, the ones it sits next to are faint — which is the
-     distinction the planner itself makes. */
-  if(inj.length)
-    h+='<div class="card" style="margin-bottom:10px"><div style="width:76%;margin:0 auto">'+
-      bodyMap(bodyForInjuries(),{sex:SEX(),place:'injuries'})+'</div>'+
-      '<div class="row" style="justify-content:center;gap:14px;margin-top:4px">'+
-      '<span class="tiny dim"><i class="lgd hurt"></i> болить</span>'+
-      '<span class="tiny dim"><i class="lgd near"></i> поруч</span></div></div>';
-  injWide().forEach(i=>{h+=injWideHtml(i,'gym')});
-  h+=inj.length?inj.map(function(x,i){
-      const a=INJURY_AREAS[x.area]||{n:x.area}, how=INJURY_HOW[x.how||'tweak']||{};
-      return'<div class="card flat" style="margin-bottom:8px"><div class="lrow" style="padding:0">'+
-        '<span class="grow"><span class="nm sm">'+esc(a.n)+'</span>'+
-        '<span class="tiny dim" style="display:block">'+esc(how.n||'')+' · з '+esc(x.since||'—')+
-        (x.off&&x.off.length?' · окремих вправ: '+x.off.length:'')+'</span></span>'+
-        delBtn('Видалити травму?','Програма більше не враховуватиме її.',()=>injDrop(i))+'</div>'+
-        '<div class="row wrap tiny" style="margin-top:8px">'+
-          Object.keys(INJURY_HOW).filter(k=>k!=='out'&&(k!=='move'||(x.off||[]).length)).map(function(k){
-            return'<button class="pill '+((x.how||'tweak')===k?'acc':'')+'" onclick="injHow('+i+',\''+k+'\')">'+INJURY_HOW[k].n+'</button>';
-          }).join('')+'</div>'+
-        '<p class="tiny dim" style="margin:6px 0 0">'+esc(INJURY_HOW[x.how||'tweak']?INJURY_HOW[x.how||'tweak'].d(x.area):'')+'</p>'+
-        /* What a clinic said, kept as words and never read by the app. */
-        '<label class="field" style="margin-top:8px"><span>Слова лікаря</span>'+
-        '<input type="text" value="'+esc(x.dx||'')+'" placeholder="діагноз, обмеження, словами лікаря" '+
-        'oninput="injDx('+i+',this.value)"></label>'+
-        (x.dx?'<p class="tiny" style="margin:6px 0 0;color:var(--signal)">Це обмеження від лікаря. Застосунок не зніме його без тебе й не вирішить, коли можна назад.</p>':'')+
-      '</div>';
-    }).join(''):'<p class="tiny muted">Нічого не позначено.</p>';
-  h+='<div class="row wrap" style="margin-top:8px">'+
-    Object.keys(INJURY_AREAS).map(function(k){
-      const on=inj.some(x=>x.area===k);
-      return on?'':'<button class="pill" onclick="injAdd(\''+k+'\')">+ '+INJURY_AREAS[k].n+'</button>';
-    }).join('')+'</div>';
-  /* What changed in the life, which is what the expenditure measurement has
-     to be told about. A limb going out of action files itself; the rest is
-     the person's to add. */
-  h+='<div class="sectitle" style="margin-bottom:8px">Щось змінилось</div>'+
-     '<p class="tiny muted" style="margin:0 0 8px">Рушій міряє витрати з їжі та руху ваги. Коли звичайний режим різко міняється, старі дні більше його не описують — і я рахую заново з цієї дати, а не усереднюю «до» і «після».</p>';
-  const ev=lifeEvents();
-  h+=ev.length?ev.map(function(x,i){
-      return'<div class="lrow"><span class="grow"><span class="nm sm">'+esc(EVENT_KINDS[x.kind]||x.kind)+'</span>'+
-        '<span class="tiny dim" style="display:block">з '+esc(x.date)+(x.note?' · '+esc(x.note):'')+'</span></span>'+
-        delBtn('Видалити подію?','Запис зникне з історії.',()=>evDrop(i))+'</div>';
-    }).join(''):'';
-  h+='<div class="row wrap" style="margin-top:6px">'+
-    Object.keys(EVENT_KINDS).map(function(k){
-      return'<button class="pill" onclick="evAdd(\''+k+'\')">+ '+EVENT_KINDS[k]+'</button>';
-    }).join('')+'</div>';
-
-  /* Said once, plainly, where the decision is made. The app routes around
-     things; it does not know what is wrong and must not pretend to. */
-  h+='<p class="tiny muted" style="margin:12px 0 0">'+esc(t('avoid.about'))+'</p>';
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="closeSheet();render()">Готово</button>';
-  sheet(h);
-}
-/* Machines the library programs use, so the list is useful before there is
-   any history at all. */
-const PROG_MACHINES=['s_leg_press','s_lat_pulldown','s_seated_leg_curl','s_leg_extension',
-  's_chest_supported_row','s_pec_deck','s_machine_chest_press','s_machine_shoulder_press',
-  's_hack_squat','s_seated_calf_raise','s_seated_machine_row','s_assisted_pull_up'];
-
-/* A class is on when it is not switched off and the gym has something of it left (domain/gyms.js marks things one by
-   one). Switched on after everything of it was marked missing, it all comes back. */
-function gymClassOn(k){return hasEq(k)&&!(GYM_CLASS[k]&&(m=>GYM_CLASS[k].every(i=>m.indexOf(i)>=0))(gymMissing(gymState())))}
-function gymEq(k){
-  const on=gymClassOn(k), g=gymEdit();
-  if(!on&&hasEq(k))gymMark('',GYM_CLASS[k],false);else{g.eq[k]=!on;save()}
-  gymSheet();
-}
-function gymNo(id){
-  const g=gymEdit(), i=g.no.indexOf(id);
-  if(i>=0)g.no.splice(i,1); else g.no.push(id);
-  save();gymSheet();
-}
-function gymAddNo(){
-  pickExercise(function(id){const g=gymEdit();if(g.no.indexOf(id)<0)g.no.push(id);save();closeSheet();gymSheet()});
-}
-function injAdd(k){injMark(k);save();hurtSync();gymSheet()}
-function injDrop(i){backNote(injuries()[i]);injuriesEdit().splice(i,1);save();hurtSync();gymSheet()}
-function injHow(i,k){const x=injuriesEdit()[i];if(x){x.how=INJURY_HOW[k]?k:'tweak';save();hurtSync();gymSheet()}}
-/* Written as typed, read by nobody. A clinic's words make the entry clinical,
-   which is the flag that stops anything here expiring it on its own. */
-function injDx(i,v){
-  const x=injuriesEdit()[i]; if(!x)return;
-  x.dx=String(v||'').slice(0,300);
-  x.clinic=!!x.dx;
-  save();
-}
-function evAdd(k){addEvent(k);gymSheet()}
-function evDrop(i){dropEvent(i);gymSheet()}
-/* A limb out of action also files the event, because it IS one and the date
-   is already known — asking twice for the same fact is how a form loses
-   someone. */
-function limbAdd(limb,side){
-  limbsOut().push({limb:limb,side:side,since:today()});
-  save();hurtSync();gymSheet();
-}
-function limbDrop(i){backNote(limbsOut()[i]);limbsOut().splice(i,1);save();hurtSync();gymSheet()}
 /* ── History ───────────────────────────────────────────────────────────
    The profile shows the latest workouts as a strip of small cards that
    swipes sideways, like Apple's Fitness summaries; a tap opens the whole
