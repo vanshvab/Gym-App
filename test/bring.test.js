@@ -52,10 +52,10 @@ async function read(pg,png){
         document.querySelector('.br-acts .k-btn').click();await new Promise(function(r){setTimeout(r,100)});return d&&d.url});
       is(got,new URL(pg.url()).origin+'/?inv='+TOK);
     });
-    await t(w+': no reward is promised, and there is no partner programme to be seen',async function(){
+    await t(w+': no reward is promised for a friend',async function(){
       ok(!/\bpro\b|reward|month|free/i.test(await pg.evaluate(function(){return document.querySelector('#view').innerText})),'a reward is promised');
-      const p=await pg.evaluate(function(){NAV=[];TAB='me';render();const row=!!document.querySelector('[onclick*="partner"]');NAV=[{screen:'partner'}];render();return[row,!!document.querySelector('.pt-lead')]});
-      is(p,[false,false]);
+      const p=await pg.evaluate(function(){NAV=[];TAB='me';render();return INVITE_REWARD});
+      is(p,false);
     });
     await P.close();
   }
@@ -146,10 +146,10 @@ async function read(pg,png){
     const bad=[]; ids.forEach(function(i){['uk','en'].forEach(function(l){const f=path.join(__dirname,'../public/img/partner/'+i+'-'+l+'.webp');if(!fs.existsSync(f)||fs.statSync(f).size>6e4)bad.push(i+'-'+l)})});
     ok(ids.length>30); is(bad,[]);
   });
-  await t('the share follows the people who ever started paying: 25, then 30, 35, 40, 45 at 10, 20, 50, 100',function(){
+  await t('the share follows the people who ever started paying: 20, then 21, 23 and 25, the most, at 10, 20, 50',function(){
     const f=new Function(fs.readFileSync(path.join(__dirname,'../public/js/data/partner-terms.js'),'utf8')+';return partnerLevel')();
-    is([0,9,10,19,20,49,50,99,100,500].map(function(n){return f(n).rate}),[25,25,30,30,35,35,40,40,45,45]);
-    is([f(24).left,f(24).next,f(100).next],[26,40,null]);
+    is([0,9,10,19,20,49,50,99,100,500].map(function(n){return f(n).rate}),[20,20,21,21,23,23,25,25,25,25]);
+    is([f(14).left,f(14).next,f(24).left,f(50).next],[6,23,26,null]);
   });
   console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })();
