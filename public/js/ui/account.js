@@ -34,7 +34,7 @@ function authLeave(way){
   setTimeout(function(){location.href='/api/auth/'+way+'/start'},50);     // drawn first
 }
 function authStay(){clearTimeout(AUTHBACK);if(!SIGN_LEAVE)return;SIGN_LEAVE='';render()}
-addEventListener('pageshow',function(e){if(e.persisted)authStay()});
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('pageshow',function(e){if(e.persisted)authStay()});
 
 /* ---------- Sign in with Apple (Ivan, 24 Dec; worker/apple.js) ----------
    On the website the button stands once the server has its keys (appleWeb) and Apple's logo file is really there; until
