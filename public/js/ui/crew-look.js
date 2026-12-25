@@ -11,7 +11,7 @@
    the other person's face and name in the header and beside each of their runs,
    runs grouped by time with the day named once, the read status under one's
    last message, a reply by swiping a message right, a chat background of our
-   own (CSS only), the field above the keyboard (chatFit / vvSync); Report and
+   own (drawn by CSS, or by scripts/chat-backgrounds.py), the field above the keyboard (chatFit / vvSync); Report and
    Block stay (safMore).
 
    WHAT THE SERVER DOES NOT KEEP YET (spec for 📸 in claude/handoff/design-f.md):
@@ -22,14 +22,47 @@
    sent now shows its quote for this visit only.
 */
 
-const CHATBGS=['plain','dots','lines','plates','dusk'];
-/* background → its name, each key written out whole (test/strings.test.js) */
-const CHATBG_NAME={plain:'crewlook.bg.plain',dots:'crewlook.bg.dots',lines:'crewlook.bg.lines',plates:'crewlook.bg.plates',dusk:'crewlook.bg.dusk'};
+/* The chat's backgrounds, in the picker's order. One more is one line here, its name in data/strings/crewlook.js and its
+   files (scripts/chat-backgrounds.py). `in` is its group, `pic` a picture in public/img/chatbg/ (-d dark, -l light, -w a computer's,
+   -s the picker's small one), `over` a pattern laid on it; without `pic` it is drawn by CSS (.clbg-<id>). A line never
+   leaves the list and an id never changes: people have chosen it (viewSet 'chat.bg'). Names are keys written out whole
+   (test/strings.test.js). */
+const CHATBGS=[
+  {id:'plain',in:'light',name:'crewlook.bg.plain'},
+  {id:'glow-violet',in:'light',name:'crewlook.bg.glowViolet',pic:'glow-violet'},
+  {id:'glow-dawn',in:'light',name:'crewlook.bg.glowDawn',pic:'glow-dawn'},
+  {id:'glow-sunset',in:'light',name:'crewlook.bg.glowSunset',pic:'glow-sunset'},
+  {id:'glow-rose',in:'light',name:'crewlook.bg.glowRose',pic:'glow-rose'},
+  {id:'glow-ocean',in:'light',name:'crewlook.bg.glowOcean',pic:'glow-ocean'},
+  {id:'glow-aurora',in:'light',name:'crewlook.bg.glowAurora',pic:'glow-aurora'},
+  {id:'glow-forest',in:'light',name:'crewlook.bg.glowForest',pic:'glow-forest'},
+  {id:'dusk',in:'light',name:'crewlook.bg.dusk'},
+  {id:'silk-violet',in:'silk',name:'crewlook.bg.silkViolet',pic:'silk-violet'},
+  {id:'silk-deep',in:'silk',name:'crewlook.bg.silkDeep',pic:'silk-deep'},
+  {id:'silk-graphite',in:'silk',name:'crewlook.bg.silkGraphite',pic:'silk-graphite'},
+  {id:'silk-sunset',in:'silk',name:'crewlook.bg.silkSunset',pic:'silk-sunset'},
+  {id:'silk-aurora',in:'silk',name:'crewlook.bg.silkAurora',pic:'silk-aurora'},
+  {id:'silk-rose',in:'silk',name:'crewlook.bg.silkRose',pic:'silk-rose'},
+  {id:'pattern',in:'pattern',name:'crewlook.bg.pattern',pic:'glow-violet',over:'pattern'},
+  {id:'dots',in:'pattern',name:'crewlook.bg.dots'},
+  {id:'lines',in:'pattern',name:'crewlook.bg.lines'},
+  {id:'plates',in:'pattern',name:'crewlook.bg.plates'}];
+const CHATBG_IN=[['light','crewlook.bgIn.light'],['silk','crewlook.bgIn.silk'],['pattern','crewlook.bgIn.pattern']];   // the picker's groups (Ivan, 24 Dec), in order
 const CL_SWIPE=56;                       // px a message travels before it becomes a reply
 
 function chatBg(){
   const v=viewOf('chat.bg','plain');
-  return CHATBGS.indexOf(v)>=0?v:'plain';
+  return chatBgOf(v)?v:'plain';
+}
+const chatBgOf=k=>CHATBGS.find(function(b){return b.id===k});
+/* What the layer wears: its class, and for a picture where its files are. The theme and the width choose among them in
+   index.html (.clbg-pic), so only the one on screen is fetched. */
+const chatBgClass=k=>'clbg-'+(chatBgOf(k).pic?'pic':k);
+function chatBgStyle(k,small){
+  const b=chatBgOf(k), u=function(f){return'url(/img/chatbg/'+f+')'}; if(!b.pic)return'';
+  return(small?['d','l'].map(function(t){return'--cb-'+t+':'+u(b.pic+'-'+t+'-s.webp')})
+    :['d','l'].map(function(t){return'--cb-'+t+':'+u(b.pic+'-'+t+'.webp')+';--cb-'+t+'w:'+u(b.pic+'-'+t+'-w.webp')}))
+    .concat(b.over?['d','l'].map(function(t){return'--cp-'+t+':'+u(b.over+'-'+t+'.svg')}):[]).join(';');
 }
 
 /* ---------- people ---------- */
@@ -297,7 +330,7 @@ function clDay(ts){
 function clTime(ts){return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}
 function clChat(){
   const d=CHAT.data;
-  let h='<div class="chatv cl-chat cl-clean clbg-'+chatBg()+'" id="chatv"><div class="chathead cl-head">'+
+  let h='<div class="chatv cl-chat cl-clean '+chatBgClass(chatBg())+'" style="'+chatBgStyle(chatBg())+'" id="chatv"><div class="chathead cl-head">'+
     '<button class="iconbtn plain chatback" aria-label="'+esc(t('crewlook.back'))+'" onclick="back()">'+icon('back',22)+'</button>';
   if(d===undefined)return h+'</div>'+uiWait(t('crewlook.loading'))+'</div>';
   if(d===null)return h+'</div><p class="muted sm center cl-off">'+esc(t('crew.offline'))+'</p></div>';
@@ -565,22 +598,63 @@ if(typeof document!=='undefined'){
   document.addEventListener('pointercancel',clSwipeEnd,{passive:true});
 }
 
-/* ---------- the background: a short choice, so a sheet ---------- */
-function clBgSheet(){
-  const cur=chatBg();
-  sheet('<div class="cl-bgsheet">'+uiStack('<h3>'+esc(t('crewlook.bg'))+'</h3>',
-    '<div class="cl-bgs">'+CHATBGS.map(function(k){
-      return'<button type="button" class="cl-bgopt'+(k===cur?' on':'')+'" aria-pressed="'+(k===cur)+'" onclick="clBgSet(\''+k+'\')">'+
-        '<span class="cl-sw clbg-'+k+'"></span><span class="cl-bgname">'+esc(t(CHATBG_NAME[k]))+'</span></button>';
-    }).join('')+'</div>',
-    uiBtn(t('crewlook.bgDone'),'closeSheet()','primary'))+'</div>');
+/* ---------- the background: a short choice, so a sheet ----------
+   The sheet leaves the conversation above it clear and in focus (index.html, .cl-bgsheet): a tap changes the
+   background behind it at once, and «Put it back» returns the one it opened with. */
+let CLBG_WAS=null;
+/* Two lines of this very conversation, the last of each side, or an example where there are none yet. */
+function clBgSay(mine){
+  const m=((CHAT&&CHAT.data&&CHAT.data.messages)||[]).filter(function(x){return!!x.mine===mine&&!x.share&&x.body}).pop();
+  return m?usr(String(m.body).slice(0,60)):esc(t(mine?'crewlook.bg.sayMe':'crewlook.bg.sayYou'));
 }
+function clBgHtml(){
+  const cur=chatBg(), say='<span class="cl-bgsay you">'+clBgSay(false)+'</span><span class="cl-bgsay me">'+clBgSay(true)+'</span>';
+  return'<div class="cl-bgsheet">'+uiStack('<h3>'+esc(t('crewlook.bg'))+'</h3>',
+    uiSeg({id:'chatbg',label:t('crewlook.bg'),cur:chatBgOf(cur).in,act:'clBgGo({v})',items:CHATBG_IN.map(function(g){return[g[0],t(g[1])]})}),
+    '<div class="cl-bgs hstrip" onscroll="clBgSeen(this)">'+CHATBGS.map(function(b){
+      const on=b.id===cur;
+      return'<button type="button" class="cl-bgopt'+(on?' on':'')+'" data-bg="'+b.id+'" data-in="'+b.in+'" aria-label="'+esc(t(b.name))+'" aria-pressed="'+on+'" onclick="clBgSet(\''+b.id+'\')">'+
+        '<span class="cl-sw '+chatBgClass(b.id)+'" style="'+chatBgStyle(b.id,true)+'" aria-hidden="true">'+say+'<span class="cl-bgtick">'+icon('check',16)+'</span></span>'+
+        '<span class="cl-bgname" aria-hidden="true">'+esc(t(b.name))+'</span></button>';
+    }).join('')+'</div>',
+    '<div class="cl-bgend">'+uiBtn(t('crewlook.bgBack'),'clBgSet(CLBG_WAS)','',CLBG_WAS===cur?' hidden':'')+uiBtn(t('crewlook.bgDone'),'closeSheet()','primary')+'</div>')+'</div>';
+}
+function clBgSheet(){
+  CLBG_WAS=chatBg();sheet(clBgHtml());
+  const on=document.querySelector('.cl-bgopt.on'), row=on&&on.parentNode;
+  if(row)row.scrollLeft=on.offsetLeft-(row.clientWidth-on.offsetWidth)/2;
+}
+/* The groups stand in one row: a tap on a group's name brings its first one to the edge, and the switch follows the
+   finger that slides the row. */
+let CLBG_GO=0;
+function clBgGo(g){
+  const row=document.querySelector('.cl-bgs'), o=row&&row.querySelector('[data-in="'+g+'"]'); if(!o)return;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  CLBG_GO=Date.now()+(calm?0:600);clBgMark(g);
+  row.scrollTo({left:o.offsetLeft-row.querySelector('.cl-bgopt').offsetLeft,behavior:calm?'auto':'smooth'});
+}
+function clBgSeen(row){
+  if(Date.now()<CLBG_GO)return;                        // on its way to the group that was tapped
+  const mid=row.scrollLeft+row.clientWidth/2, all=Array.from(row.querySelectorAll('.cl-bgopt'));
+  const o=all.filter(function(x){return x.offsetLeft<=mid}).pop()||all[0];
+  if(o)clBgMark(o.dataset.in);
+}
+function clBgMark(g){
+  const r=document.querySelector('#seg-chatbg .k-segrow'); if(!r||r.dataset.cur===g)return;
+  r.dataset.cur=g;
+  r.querySelectorAll('[role=tab]').forEach(function(b){const on=b.dataset.v===g;b.setAttribute('aria-selected',on);if(on)r.querySelector('.k-segpill').style.gridColumn=b.style.gridColumn});
+}
+/* The sheet is not drawn again: the row stays where the finger left it and no picture blinks. */
 function clBgSet(k){
-  if(CHATBGS.indexOf(k)<0)return;
+  const b=chatBgOf(k); if(!b)return;
   viewSet('chat.bg',k);
   const v=document.getElementById('chatv');
-  if(v){CHATBGS.forEach(function(b){v.classList.remove('clbg-'+b)});v.classList.add('clbg-'+k)}
-  clBgSheet();
+  if(v){v.className=v.className.replace(/\bclbg-[a-z]+/,chatBgClass(k));v.style.cssText=v.style.cssText.replace(/--c[bp]-[a-z]+:[^;]*;?/g,'')+';'+chatBgStyle(k)}
+  document.querySelectorAll('.cl-bgopt').forEach(function(o){const on=o.dataset.bg===k;o.classList.toggle('on',on);o.setAttribute('aria-pressed',on)});
+  const back=document.querySelector('.cl-bgend .k-btn'); if(back)back.hidden=k===CLBG_WAS;
+  if(SHEET&&document.querySelector('.cl-bgsheet'))SHEET=clBgHtml();
+  /* the other theme's picture too, so the phone has both when the theme turns with no signal */
+  if(b.pic){const w=matchMedia('(min-width:768px)').matches?'-w':'';['d','l'].forEach(function(t){new Image().src='/img/chatbg/'+b.pic+'-'+t+w+'.webp';if(b.over)new Image().src='/img/chatbg/'+b.over+'-'+t+'.svg'})}
 }
 
 /* ---------- Add a friend: a full-screen page (rule 9/11) ----------
