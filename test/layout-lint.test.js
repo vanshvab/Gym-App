@@ -717,6 +717,9 @@ async function main(part){
   await pg.evaluate(()=>{window.__ST0=JSON.stringify(ST)});
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
+    /* A seed is put back by the screen after it. Where a part ends between the two, the next pass began on the seed's state:
+       25 Dec, one new screen moved the cut behind weekAn and the food tab was measured on another person's week. */
+    await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO);
     await pg.evaluate(()=>{ST=JSON.parse(window.__ST0)});
     for(const S of list){
       const sheet=S.id.startsWith('sheet:');
