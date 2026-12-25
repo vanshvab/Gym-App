@@ -68,7 +68,7 @@ function viewSignin(){
   if(!code&&!away)setTimeout(function(){if(document.querySelector('.signin #au_mail'))uiFormDraft('signin','.signin')},0);
   const field=(id,label,more)=>'<label class="k-field"><input id="'+id+'" aria-label="'+esc(label)+'" '+more+'></label>';
   return'<div class="signin'+(code?' code':'')+'">'+
-    (invShown()?uiBack('signinInvite()'):'')+
+    (invShown()?uiBack('signinInvite()'):langWeb()?'<div class="signin-top"><b class="fs-mark">OVERHUMAN</b><a href="'+langSite()+'">'+esc(t('signin.about'))+'</a></div>':'')+
     '<div class="signin-pic'+(p.wide?' wide':'')+'"><img src="img/signin/'+p.id+'.webp" alt="" draggable="false" decoding="async"></div>'+
     '<h1>'+esc(code?t('signin.codeT'):p.say())+'</h1>'+
     (away?uiWait(SIGN_LAND?t('signin.wait'):SIGN_LEAVE==='apple'?t('signin.toApple'):t('signin.toGoogle')):

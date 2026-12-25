@@ -332,7 +332,7 @@ const SCREENS=[
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
 const PDAYS_OFF="if(window.PDWAS){(function(w){ST.mesos=w.m;ST.draft=w.d;ST.profile=w.p})(JSON.parse(window.PDWAS));window.PDWAS=null}";
-const CREW_OFF=PDAYS_OFF+"PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
+const CREW_OFF=PDAYS_OFF+"if(window.__la)langAsk=window.__la;PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -438,6 +438,7 @@ const SIGN_OUT=(pic,code,msg)=>"window.__crew=true;CL().token=null;CL().user=nul
   ";SIGN_PIC="+JSON.stringify(pic)+";SIGN_MSG="+(msg||"''")+";NAV=[]";
 const CREW_SCREENS=[
   {id:'signin', go:SIGN_OUT('rheli')},
+  {id:'lang-first', go:"window.__la=window.__la||langAsk;langAsk=()=>true;"+SIGN_OUT('rheli')},   // the very first screen, ui/screen-lang.js
   {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
   {id:'signin-code', go:SIGN_OUT('crab',true)},
   {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},

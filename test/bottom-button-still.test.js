@@ -41,7 +41,9 @@ const near=(a,b)=>['x','y','w','h'].every(k=>Math.abs(a[k]-b[k])<0.6);
     ok(near(end0,end)&&end.at===end0.at&&Math.abs(end.gap-end0.gap)<0.6,width+': the end of the page stands above the bar as before',{end0,end});
     await p.evaluate(()=>sbStep(safeId(SB.steps[0].id)));await p.waitForTimeout(600);
     const sh=await p.evaluate(()=>getComputedStyle(document.querySelector('#view .k-bar')).position);
-    await p.evaluate(()=>closeSheet());await p.waitForTimeout(700);const c=await look();
+    await p.evaluate(()=>closeSheet());await p.waitForTimeout(700);
+    /* a busy machine starts the page's own way back (.38 s) late: looked at once it has ended; three seconds later is a fault */
+    await p.evaluate(async()=>{const m=document.querySelector('main');for(let i=0;i<75&&(m.getAnimations().length||getComputedStyle(m).transform!=='none');i++)await new Promise(r=>setTimeout(r,40))});const c=await look();
     ok(sh==='sticky'&&near(a,c)&&c.at===end0.at,width+': a sheet opened and closed leaves it in its place',{sh,c});
     await touch();const id=await p.evaluate(()=>{const i=document.querySelector('#view .k-field input');return'#'+i.id});
     await P.keyboard(300,id);await P.settled();const k=await look();
