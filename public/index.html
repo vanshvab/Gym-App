@@ -6730,6 +6730,8 @@ div.logready:not(.logsub){margin-bottom:var(--sp-4)}
   /* Ivan, 23 Dec, a recipe's page: a step's number showed between the button and the rounded tab bar. The bar's own
      colour goes on down behind the tab bar (two halves: the bar can be lower than --nav-h); no box, no tap. */
   box-shadow:0 calc(var(--nav-h)/2) 0 var(--bg),0 var(--nav-h) 0 var(--bg)}
+/* Held on the screen, not on the page, while a finger scrolls it (kit.js barDock). */
+.k-bar.dock{position:fixed;margin:0;box-sizing:border-box}
 /* A bar whose every control is still .k-idle (its Save waits for a change) keeps
    its place, so nothing jumps when Save appears, but paints nothing and takes
    no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
