@@ -1,5 +1,9 @@
 # Interface and state — handoff
 
+## Мій зал і Моє тіло (Іван, 25 грудня, v2)
+
+Замість спільного вікна в «Інше» дві плитки, `gyms` і `myBody`. Обидві повертають на попередній екран через звичайну навігацію. Збереження, синхронізація, згоди й правила добору вправ без змін. Старі записи читаються напряму. Перевірку обміну зі старою версією додано в `test/gym-body.test.js`.
+
 ## Nothing opens without an account (22 Dec) — branch `pr/sign-in-first-1222`, committed, not shipped
 
 - Ivan, 22 Dec: «щоб ти завжди мав бути залогінений». `ui/screen-signin.js` is the one screen of a phone with no session:

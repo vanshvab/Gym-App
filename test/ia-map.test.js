@@ -57,7 +57,7 @@ const SCREEN_OF={
   drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
-  'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
+  'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'myBody',
   'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet','sheet:plan gym':'planGymSheet','sheet:plans plus':'planPlusSheet','sheet:plans to folder':'planSelMoveSheet','plans-none':'plans',
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
   'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',

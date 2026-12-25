@@ -451,7 +451,7 @@ function obnPlan(){
     '<p>'+esc(f.targets?t('obn.foodReady'):t('obn.foodNeed',{what:need}))+'</p></div>'+
     (f.targets?'':uiRow({raw:true,label:esc(t('obn.foodAdd',{what:need})),onclick:"obnGo('body')",chev:true}))));
   parts.push(obnCard(t('obn.health'),'','<div class="obn-pad"><p>'+esc(t(pl.health.who?'obn.healthWho':'obn.healthDay'))+'</p></div>'));
-  parts.push(uiList([uiRow({raw:true,label:esc(t('obn.injuries')),value:t('obn.injNone'),onclick:'gymSheet()',chev:true})]
+  parts.push(uiList([uiRow({raw:true,label:esc(t('obn.injuries')),value:injuries().length||(ST.profile.limb||[]).length?t('bodyplace.count',{n:injuries().length+(ST.profile.limb||[]).length}):t('obn.injNone'),onclick:"go('myBody')",chev:true})]
     .concat(pr?[uiRow({raw:true,label:esc(t('obn.howRun')),value:t('obn.howMeso'),onclick:"go('run')",chev:true})]:[])));
   if(!wk)parts.push('<p class="obn-note">'+esc(t('obn.noPlan'))+'</p>');
   return obnFrame({title:'obn.plTitle',body:'<div class="k-stack obn-plan">'+parts.join('')+'</div>',nextLabel:'obn.start',nextJs:'obnStart()'});

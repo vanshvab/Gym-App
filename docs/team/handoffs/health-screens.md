@@ -1,5 +1,11 @@
 # Health and More screens — handoff
 
+## Моє тіло (Іван, 25 грудня, v2)
+
+З «Інше» і з налаштування програми відкривається `myBody`. У першому запуску сюди веде рядок про травми.
+`bodyAreas` дублює дотик до фігури для клавіатури й читача екрана. У `bodyPlace` лишилися рівень, слова лікаря, окремі вправи та видалення. У `bodyRoutine` можна додати або видалити подію для розрахунку калорій.
+Сторона є лише в `limb`. На фігурі біль показано з обох боків. Див. `test/gym-body.test.js`.
+
 ## State (22 Dec): Friends and «Bring a friend» on More
 
 Ivan chose variant 2 of the Friends pictures. `ui/more-friends.js` (`frTop()`, called by `viewMe()`):

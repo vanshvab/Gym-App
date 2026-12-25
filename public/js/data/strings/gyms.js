@@ -190,3 +190,15 @@ strings('gyms',{
   'pic.desk': ['Office','Офіс'],
   'pic.beach': ['Beach','Пляж'],
 });
+
+strings('gymkit',{
+  groups:['Equipment groups','Групи обладнання'],
+  machines:['Individual machines','Окремі тренажери'],
+  first:['Missing first, then your programs and history','Спочатку відсутні, далі з програм та історії'],
+  disabled:['Machines are off. Enable the group to choose individual machines.','Тренажери вимкнено. Увімкни групу, щоб обрати окремі.'],
+  another:['+ Another machine','+ Інший тренажер'],
+  here:['Here','Є'], gone:['Missing','Немає'],
+  all:['Everything is here','Усе є'],
+  summary:['Missing: {count}. Unavailable exercises: {n}','Немає: {count}. Недоступних вправ: {n}'],
+  station:['Missing equipment: {name}','Немає обладнання: {name}']
+});

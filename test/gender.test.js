@@ -122,6 +122,7 @@ const CASES=[
   {frag:'лист сам нікого не впускає',word:'сам',why:'subject: лист ("by itself")'},
   {frag:'вікно виміру ще містить сам перехід',word:'сам',why:'"сам" agrees with перехід (the very transition)'},
   {frag:'Тижневий обʼєм кожної групи той самий',word:'змінився',why:'subject: розклад'},
+  {frag:'Змінився режим дня',word:'змінився',why:'subject: режим дня'},
   {frag:'Змінився тільки розклад',word:'змінився',why:'subject: розклад'},
   {frag:'Запас був більший за ціль',word:'був',why:'subject: запас'},
   {frag:'запас був менший',word:'був',why:'subject: запас'},
