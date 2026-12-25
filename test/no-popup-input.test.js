@@ -32,7 +32,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const STILL_TYPING=[
   'actSheet','msSheet','codeSheet','goalsSheet','newFoodSheet',
   'quickAddSheet','scanSheet','peRenameDay','peRenamePlan','peSlot',
-  'bwSheet','gymSheet','importSheet','suppDetail','editNote',
+  'bwSheet','importSheet','suppDetail','editNote',
   /* Not new: they lived in data/ (data/api.js), which this scan did not read
      until audit D1 moved them to ui/account.js and ui/screen-crew.js and the
      scan took in data/ as well (11 Dec). Turning them into screens changes how
@@ -62,8 +62,8 @@ const P=popups();
 
 t('the scan found the popups, so the rest of this file means something',function(){
   ok(Object.keys(P).length>40,'only '+Object.keys(P).length+' popup functions found — the scan is reading the wrong files');
-  /* waterSheet was the canary until it became a screen (14 Dec); gymSheet certainly is one */
-  ok(P.gymSheet,'gymSheet, which certainly is one, was not found');
+  /* waterSheet was the canary until it became a screen (14 Dec); gyPickSheet certainly is one */
+  ok(P.gyPickSheet,'gyPickSheet, which certainly is one, was not found');
 });
 
 t('no popup carries a search',function(){
@@ -97,7 +97,7 @@ const {boot}=require('./probe.js');
   const r=await p.page.evaluate(async function(){
     const wait=()=>new Promise(r=>setTimeout(r,120));
     TAB='me';NAV=[];render();
-    gymSheet(); await wait();                      // (Settings, the first popup here until 20 Dec, is a screen now)
+    gyPickSheet(); await wait();                      // (Settings, the first popup here until 20 Dec, is a screen now)
     const one=document.querySelectorAll('#scrim').length;
     dataSheet(); await wait();                     // a popup asked for from inside a popup
     return{one:one,two:document.querySelectorAll('#scrim').length,

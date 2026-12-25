@@ -57,7 +57,7 @@ const SCREEN_OF={
   drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
-  'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
+  'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'myBody',
   'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet','sheet:plan gym':'planGymSheet','sheet:plans plus':'planPlusSheet','sheet:plans to folder':'planSelMoveSheet','plans-none':'plans',
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
   'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',
@@ -65,7 +65,7 @@ const SCREEN_OF={
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
   'adm-data':'adminData','adm-log':'adminLog','adm-pro':'adminPro','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
-  'adm-push':'adminSec','adm-row':'viewMe','more-friends':'viewMe','more-nofriends':'viewMe','adm-stale':'admin','adm-code':'adminCode',
+  'adm-push':'adminSec','adm-more':'viewMe','adm-row':'settings','more-friends':'viewMe','more-nofriends':'viewMe','adm-stale':'admin','adm-code':'adminCode',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */

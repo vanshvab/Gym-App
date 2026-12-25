@@ -1,4 +1,4 @@
-/* OVERHUMAN — "Зал і стан", drawn.
+/* OVERHUMAN — My gym and equipment groups.
 
    The sheet asked one question twice, in opposite directions, and answered
    it in the wrong language.
@@ -15,55 +15,30 @@
    off four machines could not tell whether they had narrowed the plan or
    gutted it.
 
-   If Playwright is missing it says so and exits 0: a check that cannot run
-   is not a check that failed. */
-const http=require('http'),fs=require('fs'),path=require('path');
-let chromium;
-try{ ({chromium}=require('playwright')) }
-catch(e){ console.log('SKIP: playwright is not installed here'); process.exit(0) }
-
-const ROOT=path.join(__dirname,'..','public');
-const TYPE={'.html':'text/html','.js':'application/javascript','.css':'text/css',
-  '.json':'application/json','.png':'image/png','.svg':'image/svg+xml',
-  '.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-
+*/
+const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 (async function(){
-  const srv=http.createServer(function(q,r){
-    let f=path.join(ROOT,q.url.split('?')[0]);
-    if(f.endsWith(path.sep))f+='index.html';
-    fs.readFile(f,function(e,d){
-      if(e){r.writeHead(404);r.end();return}
-      r.writeHead(200,{'content-type':TYPE[path.extname(f)]||'text/plain'});r.end(d);
-    });
-  });
-  await new Promise(function(r){srv.listen(0,r)});
-  const b=await chromium.launch();
-  const p=await b.newPage({viewport:{width:390,height:900}});
-  const errs=[]; p.on('pageerror',function(e){errs.push(String(e))});
-  await p.goto('http://localhost:'+srv.address().port+'/index.html',{waitUntil:'load'});
-  await p.evaluate(require('./probe.js').SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
-  await p.waitForTimeout(800);
-  await p.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
-
+  const P=await boot({lang:'uk',seed:'lifter'});must(P,'browser');
+  const p=P.page,errs=P.errors;
   const draw=function(js){
     return p.evaluate(function(code){
       ST.onboard={done:true,auth:true,imp:true,you:true};ST.settings.lang='uk';
       if(!ST.mesos||!ST.mesos.length)seedDemo();
       /* eslint-disable no-eval */ eval(code);
-      save(); gymSheet();
-      const sh=document.querySelector('#scrim .sheetc');
+      save(); NAV=[];go('gyms');
+      const sh=document.querySelector('#view');
       const rows=[].map.call(sh.querySelectorAll('.gymrow'),function(x){
-        return{name:x.querySelector('.grow').textContent.trim(),
+        return{name:x.querySelector('.k-label').textContent.trim(),
           on:x.getAttribute('aria-pressed')==='true'}});
-      return{txt:sh.innerText, rows:rows,
-        eqOff:[].filter.call(sh.querySelectorAll('.pill.gp'),function(x){
+      const txt=sh.innerText;go('gymMiss',{id:'main'});return{txt,rows,
+        eqOff:[].filter.call(sh.querySelectorAll('.gp'),function(x){
           return x.classList.contains('off')}).map(function(x){return x.textContent.trim()}),
-        eqOn:[].filter.call(sh.querySelectorAll('.pill.gp'),function(x){
+        eqOn:[].filter.call(sh.querySelectorAll('.gp'),function(x){
           return x.classList.contains('on')}).length};
     },js);
   };
@@ -88,8 +63,8 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     is(a.rows[0].on,false,'the one answer given is buried in the list');
   });
   t('the screen says what the answers cost',function(){
-    ok(/обходжу/.test(a.txt),'nothing on the screen says how many exercises are being avoided: '+a.txt);
-    ok(/1\//.test(a.txt),'the count is wrong or missing: '+a.txt);
+    ok(/Недоступних вправ:/.test(a.txt),'nothing on the screen says how many exercises are being avoided: '+a.txt);
+    ok(/Недоступних вправ: 1\b/.test(a.txt),'the count is wrong or missing: '+a.txt);
   });
 
   /* Switching a whole class off. */
@@ -99,18 +74,18 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
       'machines are off but nothing shows it: '+JSON.stringify(noMach.eqOff));
   });
   t('and the list under it says it no longer applies',function(){
-    ok(/вимкнені вище/.test(noMach.txt),
+    ok(/вимкнено/.test(noMach.txt),
       'the machine list is still offered as a live choice while every machine is already excluded');
   });
   t('switching a class off costs more than one machine',function(){
-    const one=+(a.txt.match(/обходжу (\d+)\//)||[])[1];
-    const many=+(noMach.txt.match(/обходжу (\d+)\//)||[])[1];
+    const one=+(a.txt.match(/Недоступних вправ: (\d+)/)||[])[1];
+    const many=+(noMach.txt.match(/Недоступних вправ: (\d+)/)||[])[1];
     ok(many>one,'turning off every machine avoided no more exercises than one machine did: '+many+' vs '+one);
   });
 
   const all=await draw("gymEdit().no=[];gymEdit().eq={}");
   t('a gym with everything says so plainly',function(){
-    ok(/Усе на місці/.test(all.txt),'a complete gym is reported as avoiding something: '+all.txt);
+    ok(/Усе є/.test(all.txt),'a complete gym is reported as avoiding something: '+all.txt);
   });
 
   /* The line says "через зал", so it counts what the GYM rules out and
@@ -119,15 +94,15 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
      somebody their gym was the problem when their arm was. */
   const hurt=await draw("gymEdit().no=[];gymEdit().eq={};ST.profile.limb=[{limb:'arm',side:'l',since:today()}]");
   t('the cost is the gym\'s doing only, not everything that is ruled out',function(){
-    ok(/Усе на місці/.test(hurt.txt),
+    ok(/Усе є/.test(hurt.txt),
       'an injury was counted against the gym: '+hurt.txt.split('\n').filter(function(l){
-        return /обходжу|на місці/.test(l)}).join(' | '));
+        return /Недоступних вправ:|на місці/.test(l)}).join(' | '));
   });
   await p.evaluate(function(){ST.profile.limb=[];save()});
 
-  t('the sheet draws without errors',function(){ok(!errs.length,errs.join(' ; '))});
+  t('the gym and equipment screens draw without errors',function(){ok(!errs.length,errs.join(' ; '))});
 
-  await b.close(); srv.close();
+  await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
 })();

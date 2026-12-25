@@ -1,5 +1,9 @@
 # Interface and state — handoff
 
+## Мій зал і Моє тіло (Іван, 25 грудня, v2)
+
+Замість спільного вікна в «Інше» дві плитки, `gyms` і `myBody`. Обидві повертають на попередній екран через звичайну навігацію. Збереження, синхронізація, згоди й правила добору вправ без змін. Старі записи читаються напряму. Перевірку обміну зі старою версією додано в `test/gym-body.test.js`.
+
 ## Nothing opens without an account (22 Dec) — branch `pr/sign-in-first-1222`, committed, not shipped
 
 - Ivan, 22 Dec: «щоб ти завжди мав бути залогінений». `ui/screen-signin.js` is the one screen of a phone with no session:
@@ -35,7 +39,7 @@
 - A session past 12 h: the owner gets "Send code" to his own address (`/api/me` email) → `adminCode` screen → the code
   (`auth/verify`) swaps this session for a fresh one of the SAME account (another account's token is logged out unused),
   and the old session is logged out. No sign-out, no sync leave. A non-owner keeps the old answer.
-- The Admin row is at the top of More and only there (Ivan, 22 Dec), with "open for N more h" (`adminItem`, drawn by `frTop`).
+- Ivan, 25 Dec: Admin only in Settings, between Profile and Training. `adminItem` keeps the owner check and hours. Back returns to Settings. Tested in `admin-screens`.
 - Signed out: `signInTop()` (`ui/pulse-ui.js`) — one primary Sign in at the top of More and Settings → `authSheet()`;
   a red `--bad` dot (`.tdot`, "Not signed in") on the More tab (`signDot()` after `renderTabs()`) and the Profile row.
 - Tests: `test/admin-screens.test.js` (the regression «after signing in again the admin panel opens…», the code flow

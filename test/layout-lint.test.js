@@ -392,7 +392,8 @@ const ADM_SCREENS=[
   {id:'adm-push',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'push'}}]"},
   {id:'more-friends', go:CREW_SIGN+MOREFR_DATA+"NAV=[];TAB='me'"},
   {id:'more-nofriends',go:CREW_SIGN+MOREFR+"PULSE={requests:0,unread:0,invites:0,last:null};CREWDATA={friends:{friends:[]},feed:{feed:[]}};NAV=[];TAB='me'"},
-  {id:'adm-row',      go:ADM_SIGN+"NAV=[];TAB='me'"},
+  {id:'adm-more',     go:ADM_SIGN+"NAV=[];TAB='me'"},
+  {id:'adm-row',      go:ADM_SIGN+"NAV=[{screen:'settings'}];TAB='me'"},
   /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},

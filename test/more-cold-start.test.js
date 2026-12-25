@@ -3,7 +3,7 @@
    Ivan, 24 Dec, a video of More: «Все поламано стрибає, миготить». Admin and the friends came one after
    another with the server's answers and pushed everything below them. Now the last answers this account had are drawn at
    once (core/last-seen.js) and then checked. The Plan row is not held here: Pro is put away (Ivan, 24 Dec), so its own
-   height is taken out of the page's. The running app against the real Worker over the real schema.sql. */
+   height is taken out of the page's. Admin lives in Settings since 25 Dec, so its row is held to the same there. The running app against the real Worker over the real schema.sql. */
 const { boot: probe } = require('./probe.js');
 const { boot: worker } = require('./worker-harness.js');
 let pass = 0, fail = 0;
@@ -35,7 +35,13 @@ const dayOf = n => { const d = new Date(Date.now() - n * 864e5); return new Date
   /* Where every block of More stands. */
   const look = () => pg.evaluate(() => ({ h: document.documentElement.scrollHeight - (document.querySelector('#p_plan') || { offsetHeight: 0 }).offsetHeight, admin: !!document.querySelector('[onclick="go(\'admin\')"]'), faces: document.querySelectorAll('.frone').length,
     tops: [...document.querySelectorAll('.mestats,.frsec,.frcard,.metiles')].map(e => e.className.split(' ')[0] + '@' + Math.round(e.getBoundingClientRect().top + scrollY)) }));
-  const settled = async () => { await pg.waitForFunction(() => FRM.at && !FRM.busy && ADM_OWNER !== null && (proState() || proError()), null, { timeout: 20000 }); await pg.waitForTimeout(500); };
+  const settled = async () => { await pg.waitForFunction(() => FRM.at && !FRM.busy && (proState() || proError()), null, { timeout: 20000 }); await pg.waitForTimeout(500); };
+  /* Admin's row and where every group of Settings stands; `answered` waits for the server's word on the owner. */
+  const settings = async answered => {
+    await pg.evaluate(() => { if (!document.querySelector('#p_me')) go('settings'); });
+    if (answered) { await pg.waitForFunction(() => ADM_OWNER !== null, null, { timeout: 20000 }); await pg.waitForTimeout(300); }
+    return pg.evaluate(() => ({ admin: document.querySelectorAll('.st-admin').length, tops: [...document.querySelectorAll('.k-group')].map(e => Math.round(e.getBoundingClientRect().top + scrollY)) }));
+  };
   const start = async () => { await pg.reload(); await pg.waitForFunction(() => typeof FRM !== 'undefined' && document.querySelector('.mestats')); };
   const as = async who => { await pg.evaluate(w => { authKeep({ token: w.token, user: { id: w.id, handle: w.handle, name: w.name } }); NAV = []; TAB = 'me'; render(); }, who); await settled(); await pg.evaluate(() => saveUI()); };
 
@@ -50,8 +56,13 @@ const dayOf = n => { const d = new Date(Date.now() - n * 864e5); return new Date
   await t('the second start is the same from the first frame to the last answer', async () => {
     await as(me); pause(); await start();
     first = await look(); free(); await settled(); const last = await look();
-    ok(last.admin && last.faces === 2, 'premise: the owner with two friends ' + JSON.stringify(last));
+    ok(!last.admin && last.faces === 2, 'premise: two friends, Admin not on More ' + JSON.stringify(last));
     is(first, last);
+  });
+  await t('Admin stands in Settings from the first frame of the second start', async () => {
+    is((await settings(true)).admin, 1, 'premise: the owner'); await pg.evaluate(() => { navBack(); saveUI(); });
+    pause(); await start(); const a = await settings(); is(a.admin, 1, 'before any answer');
+    free(); is(await settings(true), a); await pg.evaluate(() => { navBack(); saveUI(); });
   });
   await t('with no signal the last known stands too, block for block', async () => {
     pause(); await start(); is((await look()).tops, first.tops); free(); await settled();
@@ -60,14 +71,15 @@ const dayOf = n => { const d = new Date(Date.now() - n * 864e5); return new Date
     const s = await pg.evaluate(() => localStorage.getItem('overhuman.seen.v1')); ok(s && s.length > 50, 'premise: kept'); ok(!s.includes(me.token), 'the token is there');
   });
   await t('no longer the owner: the row goes with the server’s answer and is not there at the next start', async () => {
-    const keep = W.env.OWNER_USER_ID; W.env.OWNER_USER_ID = ''; await start(); await settled(); is((await look()).admin, false);
-    pause(); await start(); is((await look()).admin, false); W.env.OWNER_USER_ID = keep; free(); await settled();
+    const keep = W.env.OWNER_USER_ID; W.env.OWNER_USER_ID = ''; await start(); await settled();
+    await pg.evaluate(() => go('settings')); await pg.waitForFunction(() => !document.querySelector('.st-admin'), null, { timeout: 20000 }); await pg.evaluate(() => { navBack(); saveUI(); });
+    pause(); await start(); is((await settings()).admin, 0); await pg.evaluate(() => { navBack(); saveUI(); }); W.env.OWNER_USER_ID = keep; free(); await settled();
   });
   await t('another account signed in sees nothing of the one before, not for one frame', async () => {
     await start(); await settled(); pause();
     await pg.evaluate(w => { authKeep({ token: w.token, user: { id: w.id, handle: w.handle, name: w.name } }); NAV = []; TAB = 'me'; render(); }, other);
-    const l = await look(); is([l.admin, l.faces, await pg.evaluate(() => /Masha|Taras/.test(document.body.innerText))], [false, 0, false]);
-    await pg.evaluate(() => saveUI()); await start(); is([(await look()).admin, (await look()).faces], [false, 0]); free(); await settled();
+    const l = await look(), s = await settings(); await pg.evaluate(() => navBack()); is([s.admin, l.faces, await pg.evaluate(() => /Masha|Taras/.test(document.body.innerText))], [0, 0, false]);
+    await pg.evaluate(() => saveUI()); await start(); is([(await look()).faces, (await settings()).admin], [0, 0]); free(); await settled();
   });
   await t('signed out, nothing is kept on the phone', async () => {
     ok(await pg.evaluate(() => localStorage.getItem('overhuman.seen.v1')), 'premise: something is kept');

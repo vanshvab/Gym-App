@@ -5,7 +5,7 @@
    scratchpad admin-ui/admin-1..4 — overview, people, a person's card, the
    health-data reason screen, the access log.
 
-   Who sees it: the row at the top of More is drawn only after GET /api/me said
+   Who sees it: the row in Settings is drawn only after GET /api/me said
    owner:true in this page's life. The server checks again on every request
    and answers anyone else with the unknown-path 404, so nothing here is a
    lock — only a door that is not drawn for others.
@@ -63,16 +63,14 @@ function admLeft(){
   const u=ADM_OWNER&&ADM_OWNER.until;
   return u&&u>Date.now()?Math.floor((u-Date.now())/36e5):-1;
 }
-/* The Admin row, drawn at the top of More by frTop (ui/more-friends.js) — «дуже заховане» (Ivan, 21 Dec) — and only
-   there: «щоб в якомусь одному місці воно було» (22 Dec). Nothing at all for anyone but the owner. Its second line says
-   whether this sign-in still opens the panel, and for how long. */
+/* Settings only. The subtitle shows how long this session still opens the panel. */
 function adminItem(){
   admAccount();
   if(!ADM_ASKED)setTimeout(admProbe,0);
   if(!ADM_OWNER)return'';
   const h=admLeft();
-  return uiRow({label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
-    pic:uiPic('lock'),chev:1,onclick:"go('admin')"});
+  return uiRow({cls:'st-admin',label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
+    pic:uiPic('shield'),chev:1,onclick:"go('admin')"});
 }
 
 /* One route's answer, fetched when missing or older than a minute. A refusal or

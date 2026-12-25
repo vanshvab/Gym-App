@@ -77,7 +77,7 @@ const SCREENS=[
   "CL().consent.ai={granted:false,at:2,v:'1'};NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]",
 ];
 /* Popups that need nothing set up first. */
-const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
+const POPUPS=['setSheet','appSheet','notifSheet','gyPickSheet','dataSheet',
   'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','planPlusSheet','caffeineInfo','cafGear','cpShareSheet','mealKeySheet'];
 
 (async function(){
