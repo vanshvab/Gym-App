@@ -403,6 +403,7 @@ function uiChips(items,cur,fn){
      o.key    a view key ('sport.scope'): a tap goes through scopeSet → viewSet (kept, synced)
      o.act    or the code a tap runs, {v} standing for the value ("segPick('fu',{v})")
      o.fit    three items stand whole and at most the edge of a fourth, larger (segFit; the sports' switch)
+     o.start  names of many lengths: each as wide as its words, the chosen one at the strip's first edge
      o.id     the strip's id when there is no key (its sideways scroll is kept across redraws by id)
    layout-lint holds it: a switch (role=tablist or .seg with two buttons or more) not drawn here is red,
    and only this component's strip may scroll sideways among the switches. */
@@ -416,7 +417,7 @@ function uiSeg(o){
   const items=o.items||[], ci=items.findIndex(function(it){return it[0]===o.cur});
   const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
   const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
-  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip'+(o.fit?' k-segfit':'')+'" id="'+sid+'">'+
+  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip'+(o.fit?' k-segfit':'')+(o.start?' k-segstart':'')+'" id="'+sid+'">'+
     '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'">'+
     (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
     items.map(function(it,i){const on=i===ci;
@@ -606,7 +607,9 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 },true);
 function segEdges(){                      // the fade on the side that has more (this = the strip)
   const s=this;
-  s.classList.toggle('fl',s.scrollLeft>1);
+  /* a strip that stands on a name's own edge (o.start) has nothing cut there to fade */
+  const whole=s.classList.contains('k-segstart')&&[].some.call(s.querySelectorAll('.k-segrow>button'),function(b){return Math.abs(b.offsetLeft-s.scrollLeft)<2});
+  s.classList.toggle('fl',s.scrollLeft>1&&!whole);
   s.classList.toggle('fr',s.scrollLeft+s.clientWidth<s.scrollWidth-1);
 }
 /* After a switch is drawn (render() calls it; a sheet that redraws one calls it on its root): the live item
@@ -617,13 +620,16 @@ function segSettle(root){
     s.onscroll=segEdges;
     const on=s.querySelector('.k-segrow>button[aria-selected="true"]'), from=SEGFROM&&SEGFROM.id===s.id?SEGFROM:null;
     if(on){
-      const l=on.offsetLeft, r=l+on.offsetWidth, w=s.clientWidth;
+      const l=on.offsetLeft, r=l+on.offsetWidth, w=s.clientWidth, start=s.classList.contains('k-segstart'), row=on.parentElement;
+      /* o.start (names of many lengths): the chosen one stands at the strip's first edge, so no name is cut to its left;
+         the last ones get the room for it. */
+      if(start){row.style.paddingRight='';if(s.scrollWidth>w+1)row.style.paddingRight=Math.max(0,l+w-s.scrollWidth)+'px'}
       /* A strip kept as it was by a background redraw (app.js viewPut) stays
          where the person scrolled it; only a strip drawn anew, or one whose
          choice just changed, brings the chosen one into view (perf, 13 Dec). */
       const kept=s.__segOn===on&&!from; s.__segOn=on;
-      if(!kept&&(l<s.scrollLeft||r>s.scrollLeft+w)){
-        const x=Math.max(0,Math.min(s.scrollWidth-w,Math.round(l-(w-on.offsetWidth)/2)));
+      if(!kept&&(start?l!==s.scrollLeft:l<s.scrollLeft||r>s.scrollLeft+w)){
+        const x=start?Math.min(s.scrollWidth-w,l):Math.max(0,Math.min(s.scrollWidth-w,Math.round(l-(w-on.offsetWidth)/2)));
         if(from&&!calm&&s.scrollTo)s.scrollTo({left:x,behavior:'smooth'});else s.scrollLeft=x;
       }
       const pill=s.querySelector('.k-segpill'), i=+on.getAttribute('data-i');

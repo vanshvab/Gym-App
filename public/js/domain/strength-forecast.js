@@ -1,4 +1,4 @@
-/* OVERHUMAN — the strength forecast: when the next round weight is likely to come
+/* OVERHUMAN — the strength forecast: what a lift is likely to be in six weeks, and the next round weight
    Ivan approved the look on 25 Dec 2026 («Супер», «Дуже кайфово»). The screen: ui/screen-forecast.js.
 
    Nothing here measures strength a second time. "Now" is the estimate the exercise page shows (liftBests, S16); the
@@ -10,9 +10,9 @@
    slope: the same training, the same slowing. Around it stands a range that starts at today's estimate and opens with
    time: what the scatter leaves unsaid about the slope, and how far a lift drifted by itself on a real history (S372).
 
-   A date is said only when all of it holds: six sessions over six weeks, the last within three weeks, a rise that is
-   larger than its own error, liftTrend not saying "down", nothing sore, and the goal no further than
-   SF_AHEAD days. Otherwise the answer is the plain reason, with numbers where there are some.
+   The likely weight SF_AHEAD days on is said only when all of it holds: six sessions over six weeks, the last within
+   three weeks, a rise that is larger than its own error, liftTrend not saying "down", nothing sore. The next round
+   weight never gets a day: on the real history such days came true 3 times of 10 (S373). Otherwise the answer is the plain reason, with numbers where there are some.
 
    Layer rule: files under domain/ never touch the DOM. Every function reads; none writes. */
 
@@ -23,8 +23,8 @@ const SF_SURE=2;                                   // @source S377
 /* how far a lift drifts whatever its line says: this part of the load in SF_DRIFT_DAYS, with the square root of time */
 const SF_DRIFT=0.12, SF_DRIFT_DAYS=56;             // @source S372
 const SF_AHEAD=42;                                 // @source S373
-/* The next round weight: tens for a lift of 60 kg or more, fives under it, at least 5 % above today's estimate; when the
-   forecast does not reach it in time, half that step, at least 2 % above. */
+/* The next round weight: tens for a lift of 60 kg or more, fives under it, at least 5 % above today's estimate; the
+   steps to it are half as big, the first at least 2 % above. */
 const SF_BIG=60, SF_ROUND=10, SF_FAR=0.05, SF_NEAR=0.02;   // @source S374
 const SF_REPS=3, SF_STEPS=3;                       // @source S374
 const SF_WEEKS=4;                                  // @source S375
@@ -55,16 +55,11 @@ function sfLiftable(exId){
   const e=exById(exId);
   return !!e&&e.t==='compound'&&!exAsst(exId)&&trackHasReps(exTrack(e));
 }
-/* The round weights worth aiming at from `now`, the farther first; load: the whole load, the lifter included. */
-function sfGoals(now,load){
-  const step=load>=SF_BIG?SF_ROUND:SF_ROUND/2, up=(s,far)=>Math.ceil((now+far*load)/s-1e-9)*s;
-  const a=up(step,SF_FAR), b=up(step/2,SF_NEAR);
-  return a===b?[a]:[a,b];
-}
+/* The next round weight worth aiming at from `now`; load: the whole load, the lifter included. */
+function sfGoal(now,load){const s=load>=SF_BIG?SF_ROUND:SF_ROUND/2;return Math.ceil((now+SF_FAR*load)/s-1e-9)*s}
 /* The forecast of one lift on a day (today by default):
    {id, state, n, need, pts:[{date,v}], now, nowOn, set:{w,reps}, …}
-     up    goal and its day: {goal, date, days, half, daysOff}; daysOff, half the range in days, is null when it is
-           wider than the wait itself                                   far   goal with no day, and where SF_AHEAD days lead {at, half}
+     up    on the rise: at — the likely weight SF_AHEAD days on, lo and hi — its range, goal — the next round weight
      flat  no clear change                                              down  the last sessions are lower
      few   {need} sessions or {weeks} are missing, or sets of ten reps or fewer (why:'reps')
      late  not trained lately                                           back  just after a pause
@@ -91,12 +86,8 @@ function sfLiftCalc(exId,day){
   const sure=SF_SURE*sfSlope(f,load), dir=tr?tr.state:'';
   if(dir==='down'||(f.b<-sure&&dir!=='up'))return say('down');
   if(!(f.b>sure))return say('flat');
-  /* the day the line reaches a weight: now + b·ln((T+k)/T) = goal, T = the days on the line so far */
-  const T=t-f.t0+SF_LAG, when=g=>Math.ceil(T*(Math.exp((g-out.now)/f.b)-1)-1e-9);
-  const goals=sfGoals(out.now,load), goal=goals.find(g=>when(g)<=SF_AHEAD);
-  if(goal==null)return say('far',{goal:goals[goals.length-1],ahead:SF_AHEAD,at:at(SF_AHEAD),half:half(SF_AHEAD)});
-  const k=when(goal), h=half(k), slow=f.b/(T+k);
-  return say('up',{goal,days:k,date:addDays(day,k),half:h,daysOff:h/slow<=k?Math.max(1,Math.round(h/slow)):null});
+  const k=SF_AHEAD, v=at(k), h=half(k);
+  return say('up',{ahead:k,at:v,half:h,lo:v-h,hi:v+h,goal:sfGoal(out.now,load)});
 }
 /* The line of a lift with a rise, as the chart draws it: past (the slope laid through today's estimate) and ahead. */
 function sfAt(r,date,day){
@@ -105,16 +96,12 @@ function sfAt(r,date,day){
 }
 
 /* ---------- the steps to the goal ---------- */
-/* Every half step on the way, the goal and, when the goal is itself a half step, the round weight after it, which the
-   forecast does not date: the weight for one rep, what it means as a set of three (Epley, S15), its day or null. */
+/* The half steps on the way and the goal: the weight for one rep and what it means as a set of three (Epley, S15).
+   No days: on the real history a dated goal came true 3 times of 10 (S373). */
 function sfSteps(r,asOf){
-  const day=asOf||today(); if(r.state!=='up')return[];
-  const s=(r.load>=SF_BIG?SF_ROUND:SF_ROUND/2)/2, f=r.fit, T=sfDay(day)-f.t0+SF_LAG, out=[], next=sfGoals(r.now,r.load)[0];
-  const set=g=>peakLoad(r.id,g+r.load-r.now,1/(1+SF_REPS/EPLEY_REPS),day).w;
+  const day=asOf||today(), s=(r.load>=SF_BIG?SF_ROUND:SF_ROUND/2)/2, out=[]; if(r.state!=='up')return out;
   for(let g=r.goal;g>r.now+SF_NEAR*r.load-1e-9&&out.length<SF_STEPS;g-=s)
-    out.unshift({kg:g,reps:SF_REPS,w:set(g),
-      date:addDays(day,g===r.goal?r.days:Math.ceil(T*(Math.exp((g-r.now)/f.b)-1)-1e-9)),goal:g===r.goal});
-  if(next>r.goal)out.push({kg:next,reps:SF_REPS,w:set(next),date:null,goal:false});
+    out.unshift({kg:g,reps:SF_REPS,w:peakLoad(r.id,g+r.load-r.now,1/(1+SF_REPS/EPLEY_REPS),day).w});
   return out;
 }
 /* Working sets of the lift a week: the last SF_WEEKS weeks and the SF_WEEKS before. */

@@ -1,9 +1,9 @@
 /* OVERHUMAN — the strength forecast (ui/screen-forecast.js). English first, Ukrainian beside it (core/lang.js).
-   Never a promise: "about", "may", and what the number stands on. */
+   Never a promise and never a day for a goal: "about", "from … to", and what the number stands on. */
 const SFC_PL=(en1,enN,u1,u2,u5)=>({en:{one:en1,other:enN},uk:{one:u1,few:u2,many:u5,other:u2}});
 strings('sfc',{
   title:    ['Strength forecast','Прогноз сили'],
-  openSub:  ['When the next round weight may come','Коли може бути наступна кругла вага'],
+  openSub:  ['What is likely in 6 weeks','Що ймовірно через 6 тижнів'],
   lift:     ['Lift','Вправа'],
   more:     ['More','Ще'],
   openEx:   ['Open the exercise','Відкрити вправу'],
@@ -11,28 +11,28 @@ strings('sfc',{
   kgv:      ['{v} kg','{v} кг'],
   repsKg:   ['{n} × {v} kg','{n} × {v} кг'],
 
-  /* the head: what, when, from where */
-  about:    ['About {date}','Приблизно {date}'],
+  /* the head: what is likely, between what, from where */
+  about:    ['In 6 weeks, about','Через 6 тижнів приблизно'],
+  fromTo:   ['from {a} to {b} kg','від {a} до {b} кг'],
   now:      ['now {v} kg','зараз {v} кг'],
   once:     ['for one rep','на один раз'],
   nowT:     ['Now, for one rep','Зараз, на один раз'],
-  farT:     ['Too early for a date','Дату називати зарано'],
   needN:    SFC_PL('{n} more session to a forecast','{n} more sessions to a forecast','Ще {n} тренування до прогнозу','Ще {n} тренування до прогнозу','Ще {n} тренувань до прогнозу'),
   weeksN:   SFC_PL('{n} more week to a forecast','{n} more weeks to a forecast','Ще {n} тиждень до прогнозу','Ще {n} тижні до прогнозу','Ще {n} тижнів до прогнозу'),
   repsT:    ['No forecast from long sets','Довгі підходи не дають прогнозу'],
 
   /* why there is no date: one title and one line with numbers */
   flatT:    ['No clear change','Чіткої зміни немає'],
-  flat:     ['Over {w} the line moves {v} kg a month. That is too little to tell from the usual difference between sessions, so a date would be a guess.',
-             'За {w} лінія рухається на {v} кг за місяць. Цього замало, щоб відрізнити від звичайної різниці між тренуваннями, тож дата була б здогадом.'],
+  flat:     ['Over {w} the line moves {v} kg a month. That is too little to tell from the usual difference between sessions, so a forecast would be a guess.',
+             'За {w} лінія рухається на {v} кг за місяць. Цього замало, щоб відрізнити від звичайної різниці між тренуваннями, тож це була б не оцінка, а здогад.'],
   still:    ['Over {w} the line has not moved. There is no pace to forecast from.','За {w} лінія не зрушила. Темпу, з якого можна прогнозувати, немає.'],
   downT:    ['Lower than before','Нижче, ніж раніше'],
-  down:     ['The latest sessions average {a} kg, before that it was {b} kg. No date while the line goes down.',
-             'Останні тренування в середньому {a} кг, до того було {b} кг. Поки лінія йде вниз, дати немає.'],
-  downM:    ['The line goes down by about {v} kg a month. No date until it turns.','Лінія йде вниз приблизно на {v} кг за місяць. Дати немає, доки вона не розвернеться.'],
+  down:     ['The latest sessions average {a} kg, before that it was {b} kg. No forecast while the line goes down.',
+             'Останні тренування в середньому {a} кг, до того було {b} кг. Поки лінія йде вниз, прогнозу немає.'],
+  downM:    ['The line goes down by about {v} kg a month. No forecast until it turns.','Лінія йде вниз приблизно на {v} кг за місяць. Прогнозу немає, доки вона не розвернеться.'],
   hurtT:    ['The forecast waits','Прогноз чекає'],
-  hurt:     ['You marked something sore that this lift loads: {area}. No goal and no date until the mark is off.',
-             'Позначено біль у місці, яке навантажує ця вправа: {area}. Без цілі й дати, доки позначка стоїть.'],
+  hurt:     ['You marked something sore that this lift loads: {area}. No goal and no forecast until the mark is off.',
+             'Позначено біль у місці, яке навантажує ця вправа: {area}. Без цілі й прогнозу, доки позначка стоїть.'],
   mendT:    ['The forecast waits','Прогноз чекає'],
   mend:     ['The lift is coming back after a sore spot. The forecast returns once the weights are back to usual.',
              'Вправа повертається після болю. Прогноз з’явиться, коли ваги стануть звичними.'],
@@ -46,35 +46,24 @@ strings('sfc',{
              'Треба 6 тренувань щонайменше за 6 тижнів, з підходами до 10 повторень. Легші тижні й перші дні після перерви не враховано.'],
   reps:     ['A one-rep maximum is estimated from sets of 10 reps or fewer. The recent ones were longer.',
              'Максимум на один раз оцінюють за підходами до 10 повторень. Останні були довші.'],
-  far6:     ['In 6 weeks','За 6 тижнів'],
-  farNote:  ['At today’s pace {g} kg is more than 6 weeks away. In 6 weeks it may be about {v} kg, give or take {h}.',
-             'За теперішнього темпу до {g} кг більше ніж 6 тижнів. За 6 тижнів може бути приблизно {v} кг, плюс-мінус {h}.'],
-
   /* three figures */
   pace:     ['Pace','Темп'],
   month:    ['a month','за місяць'],
-  left:     ['Left','Лишилось'],
-  days:     SFC_PL('{n} day','{n} days','{n} день','{n} дні','{n} днів'),
+  err:      ['Range','Похибка'],
+  in6:      ['in 6 weeks','через 6 тижнів'],
+  goal:     ['Goal','Ціль'],
+  toGo:     ['{v} kg to go','ще {v} кг'],
   weeks:    SFC_PL('{n} week','{n} weeks','{n} тиждень','{n} тижні','{n} тижнів'),
-  over6:    ['over 6 weeks','понад 6 тижнів'],
-  err:      ['Margin','Похибка'],
-  errDay:   ['on that day','на цей день'],
-  err6:     ['in 6 weeks','за 6 тижнів'],
-  orKg:     ['or ±{v} kg','або ±{v} кг'],
 
   /* the chart */
   chart:    ['One-rep maximum','Максимум на один раз'],
   dots:     ['sessions','тренування'],
   range:    ['where it may be','де може бути'],
   aria:     ['One-rep maximum by session, kg: from {a} to {b}.','Максимум на один раз за тренуваннями, кг: від {a} до {b}.'],
-  ariaUp:   ['The forecast: {g} kg about {date}, give or take {h} kg.','Прогноз: {g} кг приблизно {date}, плюс-мінус {h} кг.'],
+  ariaUp:   ['In 6 weeks about {v} kg, from {a} to {b} kg. The next goal is {g} kg.','Через 6 тижнів приблизно {v} кг, від {a} до {b} кг. Наступна ціль: {g} кг.'],
 
   steps:    ['Steps to the goal','Кроки до цілі'],
   stepsSub: ['A set of three at this weight means about the same one-rep maximum.','Підхід на три з такою вагою означає приблизно той самий максимум.'],
-  early:    ['early {m}','початок {m}'],
-  mid:      ['mid-{m}','середина {m}'],
-  end:      ['late {m}','кінець {m}'],
-  later:    ['no date yet','поки без дати'],
 
   basis:    ['What the forecast stands on','На чому тримається прогноз'],
   sess:     ['Sessions counted','Враховано тренувань'],
@@ -101,8 +90,8 @@ strings('sfc',{
   infoT:    ['How the forecast works','Як працює прогноз'],
   info1:    ['The one-rep maximum is estimated from your working sets of 10 reps or fewer: 3 × 140 kg means about 154 kg. It is not a call to try that weight.',
              'Максимум на один раз оцінено за робочими підходами до 10 повторень: 3 × 140 кг означає приблизно 154 кг. Це не заклик пробувати таку вагу.'],
-  info2:    ['The pace comes from your last 16 weeks. Easier weeks, days after a break and lighter days are left out. Strength grows slower with time, so the line bends, and no date is given further than 6 weeks ahead.',
-             'Темп береться з останніх 16 тижнів. Легші тижні, дні після перерви й легші тренування не враховано. З часом сила росте повільніше, тому лінія вигинається, а дати далі ніж на 6 тижнів немає.'],
-  info3:    ['The forecast assumes you keep training the way you do now. Checked on one real year of training: six weeks later the lift stood inside the range in about 8 cases of 10. A dated goal itself came true in only 3 cases of 10, so read the date as the earliest likely day, not as a promise.',
-             'Прогноз виходить із того, що тренування лишаться такими, як зараз. Перевірено на одному справжньому році тренувань: за шість тижнів вправа була в межах приблизно у 8 випадках із 10. Сама ціль із датою збулася лише у 3 випадках із 10, тож дата означає найраніший імовірний день, а не обіцянку.']
+  info2:    ['The pace comes from your last 16 weeks. Easier weeks, days after a break and lighter days are left out. Strength grows slower with time, so the line bends, and the forecast looks no further than 6 weeks ahead.',
+             'Темп береться з останніх 16 тижнів. Легші тижні, дні після перерви й легші тренування не враховано. З часом сила росте повільніше, тому лінія вигинається, а далі ніж на 6 тижнів прогноз не дивиться.'],
+  info3:    ['The forecast assumes you keep training the way you do now. We checked it on one person’s year of training: six weeks later the lift was inside the range 84 times out of 100. The range matters more than the middle figure: of the forecasts made while a lift was rising, only about one in three ended above the starting weight.',
+             'Прогноз виходить із того, що тренування лишаться такими, як зараз. Ми перевірили його на році тренувань однієї людини: через шість тижнів вправа була в межах прогнозу 84 рази зі 100. Межі важливіші за число посередині: коли вправа росла, лише приблизно в кожному третьому прогнозі вага через 6 тижнів була більша за початкову.']
 });
