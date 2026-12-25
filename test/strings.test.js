@@ -159,8 +159,10 @@ const PARTIAL={};
   .forEach(p=>{PARTIAL[p]=catIds});
 ['t.','l.','s1.','s2.','s3.','s4.'].forEach(p=>{FAMILIES['ptip.'+p]=()=>{const c={Object,Array};vm.createContext(c);
   vm.runInContext(fs.readFileSync(path.join(ROOT,'data/partner-tips.js'),'utf8')+';globalThis.IDS=[...new Set([].concat(...Object.values(PT_IDEAS)))]',c);return c.IDS}});
-/* For trainers and partners (ui/screen-forwork.js): a name, a title, a line and what is missing for each kind of person. */
-['k.','t.','s.','no.'].forEach(p=>{FAMILIES['forwork.'+p]=()=>['coach','food','gym','shop','club','blog']});
+/* What is not there yet for each kind of partner (ui/screen-forwork.js), and the short names of an idea's steps. */
+FAMILIES['ptip.h.']=()=>{const c={Object,Array};vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT,'data/partner-tips.js'),'utf8')+';globalThis.IDS=[...new Set([].concat(...Object.values(PT_HEAD)))]',c);return c.IDS};
+['no.'].forEach(p=>{FAMILIES['forwork.'+p]=()=>['coach','food','gym','shop','club','blog']});
 /* Every source file except the string tables and the engine itself. */
 function sources(){
   const out=[];
