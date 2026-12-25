@@ -5626,6 +5626,9 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segrow>button[aria-selected="true"]{color:var(--bg);background:var(--fg)}
 .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none}
 .k-segrow>button[aria-selected="true"] svg{fill:currentColor;fill-opacity:.28}
+.k-segstrip.inked .k-segrow>button[aria-selected="true"]{color:var(--fg)}
+.k-segink{position:absolute;inset:0;color:var(--bg);pointer-events:none}
+.k-segink>span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;white-space:nowrap}
 .k-segrow .k-sic{display:inline-flex;flex:none}
 /* The goal picker of the phase: the third name is two words, on two lines, so all three stay in view at 320 px. */
 #seg-phkind .k-segrow{width:100%;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,.8fr)}

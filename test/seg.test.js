@@ -288,6 +288,33 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
         if(i===n-1)ok(r.last&&!r.fade,'the last item stands under the fade: '+JSON.stringify(r));
       }
     });
+    /* 12. Ivan's recording, 25 Dec, the partner page («Так це не повинно працювати та стрибати»): a switch that stands in
+       the page threw the page up or down on every tap, the strip came back to its start and slid in again, and the
+       chosen name was dark on the dark strip until the pill reached it. Every frame of a tap is read. */
+    await t(lang+': partner page: a tap on the switch moves neither the page nor the switch, the strip starts from where it stood, and the chosen name is never gone',async()=>{
+      await pg.evaluate(function(){NAV=[];TAB='me';render();go('partner');viewSet('partner.kind','shop');render();window.scrollTo(0,110)});
+      await pg.waitForTimeout(500);
+      for(const k of ['gym','shop','gym','coach','food','coach','work','blog']){
+        const r=await pg.evaluate(async function(k){
+          const S=function(){return document.getElementById('seg-partner_kind')}, y0=window.scrollY, s0=S(), top0=s0.getBoundingClientRect().top;
+          const b=s0.querySelector('button[data-v="'+k+'"]');b.scrollIntoView({block:'nearest',inline:'center'});await new Promise(requestAnimationFrame);
+          const old=s0.querySelector('[aria-selected=true]'), L=function(s,v){return s.querySelector('button[data-v="'+v+'"]').getBoundingClientRect().left}, was=old.dataset.v, from=L(s0,was);
+          const o={y:0,top:0,frames:0,jump:0,lost:0};const pics=Array.from(document.querySelectorAll('#view .pt-wide img'));b.click();o.pics=pics.length;o.anew=pics.filter(function(i){return!i.isConnected}).length;const first=L(S(),was);o.jump=Math.abs(first-from);
+          const t0=performance.now();
+          while(performance.now()-t0<700){await new Promise(requestAnimationFrame);const s=S(), on=s.querySelector('[aria-selected=true]'), ink=s.querySelector('.k-segink');
+            o.frames++;o.y=Math.max(o.y,Math.abs(window.scrollY-y0));o.top=Math.max(o.top,Math.abs(s.getBoundingClientRect().top-top0));
+            const c=getComputedStyle(on);
+            /* on its own pill the name is the page's colour; without one under it, it must be the text's */
+            if(c.backgroundColor==='rgba(0, 0, 0, 0)'&&(!ink||c.color!==getComputedStyle(old.isConnected?old:s.querySelector('button:not([aria-selected=true])')).color))o.lost++}
+          o.chosen=viewOf('partner.kind');o.start=y0;return o},k);
+        ok(r.chosen===k&&r.frames>5&&r.start>50,'the tap was not measured: '+JSON.stringify(r));
+        ok(r.y<1&&r.top<1,k+': the page moved by '+r.y+' px, the switch by '+r.top);
+        ok(r.jump<3,k+': the strip jumped by '+r.jump+' px at the tap');
+        ok(r.pics>2&&r.anew===0,k+': '+r.anew+' of '+r.pics+' pictures the choice does not touch were drawn anew');
+        ok(r.lost===0,k+': the chosen name could not be read for '+r.lost+' frames');
+      }
+      ok(await pg.evaluate(function(){return document.querySelectorAll('.k-segink').length})===0,'the dark copy of the names stays after the slide');
+    });
     if(P.errors.length){fail++;console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '))}
     await P.close();
   }
