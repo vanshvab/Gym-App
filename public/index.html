@@ -6969,7 +6969,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 .plft.pdinto .n{display:none}
 .plft.pdinto .d{display:block}
 #plfolders.pdsort .plft{transition:transform .18s ease}
-.plout{position:fixed;z-index:59;left:18px;right:18px;top:calc(env(safe-area-inset-top,0px) + var(--sp-2));display:grid;place-items:center;height:60px;border-radius:20px;
+.plout{position:fixed;z-index:59;left:18px;right:18px;top:max(var(--topfree),var(--sp-2));display:grid;place-items:center;height:60px;border-radius:20px;
   background:var(--tile-2);color:var(--fg);font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1.5px var(--fg-3);pointer-events:none}
 .plout.pdinto{color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 2.5px var(--acc)}
 @media (prefers-reduced-motion:reduce){.plfly{rotate:none}.plfly.in,.plfly.over,#plfolders.pdsort .plft{transition:none}}
