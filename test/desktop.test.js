@@ -43,7 +43,7 @@ const PHONE_SCREENS=TABS.concat([['exercises',"NAV=[{screen:'exList',params:{}}]
   ['logger',"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"],
   /* Settings, the 'profile' sheet until 20 Dec: a screen now */
   ['settings',"NAV=[{screen:'settings',params:{}}]"]]);
-const PHONE_SHEETS=[['goals','goalsSheet()'],['gym','gymSheet()']];
+const PHONE_SHEETS=[['goals','goalsSheet()'],['gym','gyPickSheet()']];
 const SIDE=232;
 
 async function go(P,js){

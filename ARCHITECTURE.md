@@ -109,6 +109,7 @@ public/
 | `domain/deload-signal.js` | Сигнал розвантаження: сила нижче двічі поспіль (S) і відновлення гірше (R); тиша й «Не зараз» з `at` (brain-spec.md §3) |
 | `domain/plan-days.js` | План на іншу кількість днів: пропозиція, хвилини, понеділок, скасування (`ui/plan-days.js`) |
 | `domain/plan-peak.js` | Peak for a record: 1–3 lifts, a 3–4 week block laid over the active plan (`m.peak`, the plan's days never rewritten), the gate, the test morning's readiness, the warm-up and three attempts, the result |
+| `domain/strength.js` | My strength: today's estimate of a lift (`liftBests`), a robust line over the logarithm of time through the sessions `liftRows` counts, what it rose in a month and over the counted weeks, the next round weight and the steps to it; or the plain reason. Nothing looks ahead |
 | `domain/plan-prio.js` | Priority muscles on one's own plan: up to three grow, the rest are held — a pure rebuild of the days (`planPrio`), the choice stored on the plan (`m.prio`), applied to days another device kept (`prioSettle`) |
 | `domain/session.js` | Тренування, що йде: годинник, таймер відпочинку, план проти зробленого |
 | `domain/session-volume.js` | Що одне тренування дає кожному мʼязу проти його тижня |
@@ -143,6 +144,7 @@ public/
 | `domain/weekly.js` | Тижневий звіт за правилами з власних записів |
 | `domain/compare.js` | Одне правило для кожного порівняння (Іван, 15.12): обраний період, середнє кількох завершених тижнів чи місяців, незавершений — лише з тими самими днями, тиша на малих даних, колір лише проти цілі (S23) |
 | `domain/stats.js` | Підсумки періоду, тіло по днях, сети на мʼяз у часі |
+| `domain/year-plan.js` | План на рік: ланцюжок до шести фаз харчування, вага тиждень за тижнем через `diet.js`, що планувати не можна, смуга, збіги з календарем; фазу змінює лише `yearGo()` після згоди |
 | `domain/month.js` | Календарний місяць як звіт: межі й кількість тижнів, підсумки у формі спільних плиток, день за днем, серія тижнів, вправи місяця, рекорди місяця |
 | `domain/recap.js` | Підсумок місяця як історія до шести екранів: що каже кожен екран (лише через спільні селектори), порада в план, картка нового місяця |
 | `domain/recap-year.js` | Підсумок року як історія до десяти екранів: дні, піднята вага, вправа року, рекорди, м’язи, звична година, інший спорт, цифри, особисте; рік із середини чесно рахується з першого місяця |

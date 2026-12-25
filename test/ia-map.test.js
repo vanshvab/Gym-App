@@ -59,7 +59,7 @@ const SCREEN_OF={
   drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
-  'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
+  'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'myBody',
   'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet','sheet:plan gym':'planGymSheet','sheet:plans plus':'planPlusSheet','sheet:plans to folder':'planSelMoveSheet','plans-none':'plans',
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
   'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',
@@ -67,7 +67,7 @@ const SCREEN_OF={
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
   'adm-data':'adminData','adm-log':'adminLog','adm-pro':'adminPro','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
-  'adm-push':'adminSec','adm-row':'viewMe','more-friends':'viewMe','more-nofriends':'viewMe','adm-stale':'admin','adm-code':'adminCode',
+  'adm-push':'adminSec','adm-more':'viewMe','adm-row':'settings','more-friends':'viewMe','more-nofriends':'viewMe','adm-stale':'admin','adm-code':'adminCode',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
@@ -99,6 +99,7 @@ const SCREEN_OF={
      and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
   'nd-health':'body','nd-health-edit':'body','body-recomp':'body','sheet:recomp info':'body','sheet:recomp tips':'body','sheet:recomp period':'rcPerSheet','nd-food-log':'viewFood','nd-food-edit':'viewFood',
   /* Food › Analytics (Ivan, 22 Dec): the strip on the diary, and the screen its tiles open */
+  'yearplan first':'yearplan','yearplan draft':'yearplan','yearplan six':'yearplan','yearplan due':'yearplan','yearplan no weight':'yearplan','yearplan own':'yearplan','yearper weeks':'yearper','yearper new':'yearper','sheet:year plan: more':'yearMore','sheet:year plan: how it is counted':'yearHow',
   'food-an':'viewFood','foodan-exp':'foodAn','foodan-bal':'foodAn','foodan-none':'foodAn','foodan-trend':'foodAn','foodan-goal':'foodAn','sheet:food analytics':'foodAn',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
@@ -112,7 +113,7 @@ const SCREEN_OF={
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
   'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio',
   'nd-history-bike':'endurHist',
-  'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','nd-cal-step':'calStep','nd-cal-step-typed':'calStep','nd-cal-step-more':'calStep','nd-cal-step-lap':'calStep','nd-cal-edit-more':'calEdit','nd-cal-edit-run':'calEdit','sheet:builder: more':'sbMore','sheet:builder: a step':'calStep','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
+  'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','nd-cal-step':'calStep','nd-cal-step-typed':'calStep','nd-cal-step-more':'calStep','nd-cal-step-lap':'calStep','nd-cal-edit-more':'calEdit','nd-cal-edit-run':'calEdit','sheet:builder: more':'sbMore','sheet:builder: a step':'calStep','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-strength':'strength','nd-strength-few':'strength','nd-strength-empty':'strength','sheet:strength: more':'sfcMore','sheet:strength: how it is counted':'sfcInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
   /* gear (ui/screen-gear.js, GEAR_OPEN) */
   'nd-gear':'gear','nd-gear-none':'gear','nd-gear-in':'viewTrain','nd-gear-off':'viewTrain','nd-gear-bike':'gearItem','nd-gear-shoes':'gearItem','nd-gear-board':'gearItem','nd-gear-new':'gearEdit','nd-gear-set':'gearEdit',
   'nd-gear-kit':'gearKit','nd-gear-part':'gearPart','nd-gear-part-set':'gearPart','nd-gear-swap':'gearSwap','nd-gear-rem':'gearRem','nd-gear-rem-set':'gearRem','nd-gear-old':'gearOld','nd-gear-file':'gearFile','nd-gear-out':'gearOut','nd-gear-all':'gearAll',

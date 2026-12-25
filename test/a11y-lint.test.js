@@ -45,6 +45,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'weekly',   go:"NAV=[{screen:'weekly'}]"},
     {id:'learn',    go:"NAV=[{screen:'learn'}]"},
     ...require('./recap-seed.js').SCREENS,
+    ...require('./year-plan-seed.js').SCREENS,
     ...require('./periods-seed.js').SCREENS,
     ...require('./start-plan-seed.js').SCREENS,
     {id:'history',  go:"NAV=[{screen:'history'}]"},

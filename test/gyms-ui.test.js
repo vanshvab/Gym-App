@@ -39,12 +39,12 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       is(await ev(()=>[!!SHEET,!!ST.draft,ST.draft&&ST.draft.gym]),[false,true,id]);
       await reset();
     });
-    await t('«Мої зали» from the choice: Back opens the choice again; from «Зал і стан» it opens that one',async()=>{
+    await t('«Мої зали» from the choice: Back opens the choice again; from More it opens More',async()=>{
       await ev(()=>{gymSet(gymAdd('Дім',''),{pic:'armchair'});render();gyPickSheet()});
       await p.click('#scrim .btn.ghost');await wait(200);is(await cur(),'gyms');
       await ev(()=>navBack());await wait(200);is(await ev(()=>!!document.querySelector('#scrim .gy-opts')),true);
-      await ev(()=>{closeSheet();TAB='me';render();gymSheet()});await p.click('#scrim .gy-in-sheet .k-row');await wait(200);is(await cur(),'gyms');
-      await ev(()=>navBack());await wait(200);is(await ev(()=>!!document.querySelector('#scrim .gy-in-sheet')),true);
+      await ev(()=>{closeSheet();TAB='me';NAV=[];render()});await p.click('.metile[onclick*=gyms]');await wait(200);is(await cur(),'gyms');
+      await ev(()=>navBack());await wait(200);is(await ev(()=>!NAV.length&&!!document.querySelector('.metiles')),true);
       await home();
     });
 
@@ -139,11 +139,11 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await p.mouse.move(box[0],box[1]);await p.mouse.down();await wait(200);
       const w=await ev(()=>document.querySelector('.gy-it').getBoundingClientRect().width);await p.mouse.up();is(w,box[2]);
     });
-    await t('the marks and the class pills of «Зал і стан» agree',async()=>{
+    await t('the marks and the equipment group rows agree',async()=>{
       await reset();await ev(()=>gymMark('main',GYM_CLASS.barbell,true));
-      const pills=()=>ev(()=>{gymSheet();return[...document.querySelectorAll('#scrim .gp.off')].map(x=>x.textContent)});
+      const pills=()=>ev(()=>{NAV=[];go('gymMiss',{id:'main'});return[...document.querySelectorAll('.gp.off .k-label')].map(x=>x.textContent)});
       is(await pills(),['Штанга']);
-      await ev(()=>gymEq('barbell'));is(await pills(),[]);is(await ev(()=>gymMissing(gymState('main'))),[]);await home();
+      await ev(()=>gymEq('barbell','main'));is(await pills(),[]);is(await ev(()=>gymMissing(gymState('main'))),[]);await home();
     });
     await t('a gym, its marks and its name are there after a real reload',async()=>{
       await ev(()=>{const g=gymAdd('Готель','Лише гантелі');gymMark(g,['rack'],true)});await wait(300);
@@ -205,7 +205,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('blocks refused and the plan has none: nothing on the day card, the row opens the workout, the first tick moves no set from under the finger, and it is gone when the workout is opened again',async()=>{const r=await warm(false,'');inside(r);is([r.row,r.after],[true,[true,0,true,false]])});
     await t('never asked about the blocks and the plan has none: the same',async()=>{const r=await warm(null,'');inside(r);is([r.row,r.after],[true,[true,0,true,false]])});
-    await t('«Мої зали» on phones with a notch and a home indicator: Equipment and Settings are whole, above the button, and take the tap; nothing to scroll',async()=>{
+    await t('«Мої зали» on phones with a notch and a home indicator: Equipment and Settings are whole, above the button, and take the tap; no scroll needed to train, machines below',async()=>{
       const c=await P.page.context().newCDPSession(P.page), was=P.page.viewportSize(), got=[];
       try{
         for(const [w,h,top,bottom] of [[390,844,47,34],[402,874,62,34],[430,932,59,34]]){
@@ -213,11 +213,11 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
           await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top,topMax:top,bottom,bottomMax:bottom,left:0,right:0}});
           await ev(()=>{go('gyms',{});scrollTo(0,0)});await P.page.waitForTimeout(400);
           got.push(await ev(()=>{const on=e=>{const b=e.getBoundingClientRect();return[.1,.5,.9].every(y=>e.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height*y)))};
-            const d=[...document.querySelectorAll('.gy-door')], g=document.getElementById('gygo'), m=getComputedStyle(document.querySelector('.k-bar'));
-            return{inset:parseFloat(m.paddingBottom)>40,doors:d.map(on),go:on(g),apart:g.getBoundingClientRect().top-d[1].getBoundingClientRect().bottom>=8,scroll:document.scrollingElement.scrollHeight>innerHeight}}));
+            const d=[...document.querySelectorAll('.gy-door')], g=document.getElementById('gygo'), m=document.createElement('div');m.style.paddingBottom='env(safe-area-inset-bottom)';document.body.appendChild(m);const inset=parseFloat(getComputedStyle(m).paddingBottom);m.remove();
+            return{inset:inset>30&&g.getBoundingClientRect().bottom<=innerHeight-inset,doors:d.map(on),go:on(g),apart:g.getBoundingClientRect().top-d[1].getBoundingClientRect().bottom>=8,below:document.querySelector('.gy-kit').getBoundingClientRect().top>g.getBoundingClientRect().bottom}}));
         }
       }finally{await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});await P.page.setViewportSize(was)}
-      is(got,got.map(()=>({inset:true,doors:[true,true],go:true,apart:true,scroll:false})));
+      is(got,got.map(()=>({inset:true,doors:[true,true],go:true,apart:true,below:true})));
     });
     await t('no error on the page',()=>is(P.errors,[]));
   }finally{await P.close()}

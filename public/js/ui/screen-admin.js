@@ -5,7 +5,7 @@
    scratchpad admin-ui/admin-1..4 — overview, people, a person's card, the
    health-data reason screen, the access log.
 
-   Who sees it: the row at the top of More is drawn only after GET /api/me said
+   Who sees it: the row in Settings is drawn only after GET /api/me said
    owner:true in this page's life. The server checks again on every request
    and answers anyone else with the unknown-path 404, so nothing here is a
    lock — only a door that is not drawn for others.
@@ -63,16 +63,14 @@ function admLeft(){
   const u=ADM_OWNER&&ADM_OWNER.until;
   return u&&u>Date.now()?Math.floor((u-Date.now())/36e5):-1;
 }
-/* The Admin row, drawn at the top of More by frTop (ui/more-friends.js) — «дуже заховане» (Ivan, 21 Dec) — and only
-   there: «щоб в якомусь одному місці воно було» (22 Dec). Nothing at all for anyone but the owner. Its second line says
-   whether this sign-in still opens the panel, and for how long. */
+/* Settings only. The subtitle shows how long this session still opens the panel. */
 function adminItem(){
   admAccount();
   if(!ADM_ASKED)setTimeout(admProbe,0);
   if(!ADM_OWNER)return'';
   const h=admLeft();
-  return uiRow({label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
-    pic:uiPic('lock'),chev:1,onclick:"go('admin')"});
+  return uiRow({cls:'st-admin',label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
+    pic:uiPic('shield'),chev:1,onclick:"go('admin')"});
 }
 
 /* One route's answer, fetched when missing or older than a minute. A refusal or
@@ -373,7 +371,7 @@ function viewAdminLog(p){
    the server's list (worker/billing.js PRO_ITEMS) and nothing else, so an item is never written down twice; here are
    only its words. On: only with Pro. Off: free for everybody, from the next request. */
 const ADM_PRO={explain:()=>t('admin.itExplain'),weekly:()=>t('admin.itWeekly'),swap:()=>t('admin.itSwap'),draft:()=>t('admin.itDraft'),label:()=>t('admin.itLabel'),
-  supp:()=>t('admin.itSupp'),bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),integrations:()=>t('admin.itConn')};
+  supp:()=>t('admin.itSupp'),bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),year:()=>t('admin.itYear'),strength:()=>t('admin.itStr'),integrations:()=>t('admin.itConn')};
 const ADM_PRO_UPTO=n=>t('admin.itProgN',{n:n});
 const ADM_PRO_N={mesocycles:n=>t('admin.itMesoN',{n:n}),workouts:ADM_PRO_UPTO,exercises:ADM_PRO_UPTO,gyms:ADM_PRO_UPTO,recipes:ADM_PRO_UPTO,programmes:n=>t('admin.itProgN',{n:n}),statsMonths:n=>t('admin.itStatsN',{n:n}),integrations:n=>t('admin.itConnN',{n:n})};
 function viewAdminPro(){

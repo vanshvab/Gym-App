@@ -254,6 +254,7 @@ const SCREENS=[
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
   ...require('./recap-seed.js').SCREENS,
+  ...require('./year-plan-seed.js').SCREENS,   // the year plan (Ivan, 25 Dec; ui/screen-year.js)
   ...require('./periods-seed.js').SCREENS,   // two periods side by side (Ivan, 25 Dec; ui/screen-periods.js)
   ...require('./start-plan-seed.js').SCREENS,   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
@@ -392,7 +393,8 @@ const ADM_SCREENS=[
   {id:'adm-push',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'push'}}]"},
   {id:'more-friends', go:CREW_SIGN+MOREFR_DATA+"NAV=[];TAB='me'"},
   {id:'more-nofriends',go:CREW_SIGN+MOREFR+"PULSE={requests:0,unread:0,invites:0,last:null};CREWDATA={friends:{friends:[]},feed:{feed:[]}};NAV=[];TAB='me'"},
-  {id:'adm-row',      go:ADM_SIGN+"NAV=[];TAB='me'"},
+  {id:'adm-more',     go:ADM_SIGN+"NAV=[];TAB='me'"},
+  {id:'adm-row',      go:ADM_SIGN+"NAV=[{screen:'settings'}];TAB='me'"},
   /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
@@ -739,7 +741,7 @@ async function main(part){
     await pg.setViewportSize({width:w,height:h});
     /* A seed is put back by the screen after it. Where a part ends between the two, the next pass began on the seed's state:
        25 Dec, one new screen moved the cut behind weekAn and the food tab was measured on another person's week. */
-    await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO);
+    await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO+require('./sweep.js').SFC_END);
     await pg.evaluate(()=>{ST=JSON.parse(window.__ST0)});
     for(const S of list){
       const sheet=S.id.startsWith('sheet:');

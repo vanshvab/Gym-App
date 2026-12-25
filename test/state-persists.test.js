@@ -40,6 +40,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* the year plan (ui/screen-year.js): a period of 6 weeks added to the suggestion, then the plan made */
+  {name:'the year plan, a period of 6 weeks added and the plan made',
+   do:"TAB='food';NAV=[{screen:'strategy',params:{}}];render();yearPlanOpen();yearPer('');const w=document.querySelector('#yp_weeks');w.value='6';w.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.yp .k-bar .k-btn').click();document.querySelector('.yp .k-bar .k-btn').click()",
+   read:"({st:ST.food.year.st,l:ST.food.year.list.map(p=>[p.kind,p.weeks,p.a]),on:!!yearOn()})",
+   also:x=>{is([x.st,x.on],['on',true]);is(x.l[x.l.length-1][1],6,'the added period:')}},
   {name:'the food reading mode, Professional ticked on Settings › Nutrition › Reading of the days (Ivan, 21 Dec: «Да, підходить тоді.»)',
    do:"setSheet();go('setFood');document.querySelector('#p_fmode').click();document.querySelector('#view .st-ck[onclick*=\"pro\"]').click()",
    read:"({m:ST.settings.foodMode,at:ST.settings.foodModeAt>0,r:foodMode()})",
@@ -617,6 +622,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';go('cal');document.querySelector('#seg-calview button[data-v=m]').click();NAV=[];render()",
    read:"({v:viewOf('cal.view',''),g:calView()})",
    also:x=>is(x.g,'m','the calendar did not read the stored view')},
+  {name:'The lift of the strength screen, tapped in its list of other lifts',
+   do:"NAV=[];TAB='prog';strengthOpen('s_lat_pulldown');document.querySelector('.sf-o[data-id=s_back_squat]').click();NAV=[];render()",
+   read:"({v:viewOf('sfc.lift',''),g:(sfcPick(sfLifts())||{}).id})",
+   also:x=>is(x.g,'s_back_squat','the screen did not read the stored lift')},
   {name:'The power curve over a year, tapped on its switch',
    do:"ST.activities.push({id:'cvp',type:'bike',date:today(),dur:60,dist:30,source:'garmin',best:{5:800,1200:260}});NAV=[];TAB='train';go('curve');[].find.call(document.querySelectorAll('.k-seg [role=tab]'),b=>b.dataset.v==='y').click();ST.activities=ST.activities.filter(a=>a.id!=='cvp');save();NAV=[];render()",
    read:"({v:viewOf('curve.per',''),g:curvePer()})",

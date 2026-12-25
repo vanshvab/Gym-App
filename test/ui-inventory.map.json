@@ -739,8 +739,8 @@
  "adm-row|button|Admin": {
   "tab": "me",
   "mode": null,
-  "screen": "viewMe",
-  "block": "viewMe",
+  "screen": "settings",
+  "block": "settings",
   "view": "як є"
  },
  "adm-row|button|Back": {
@@ -1819,6 +1819,111 @@
   "mode": "swim",
   "screen": "viewTrain",
   "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-stats-gym|button|My strength": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-strength-empty|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-empty|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-few|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-few|button|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-few|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength-few|button|Overhead Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|Back": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|Back Squat": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|More": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|button|Overhead Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|tab|Back Squat": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|tab|Bench Press": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
+  "view": "як є"
+ },
+ "nd-strength|tab|Deadlift": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "strength",
+  "block": "strength",
   "view": "як є"
  },
  "recap yph|button|Back, # Nov": {
@@ -16993,323 +17098,323 @@
  "sheet:gym and body|button|+ A holiday or a trip": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyRoutine",
+  "block": "bodyRoutine",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Abs and groin": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Ankle": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Another machine": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Between the shoulder blades": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Calf and Achilles": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Chest and ribs": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Elbow": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Hamstring": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Hip": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ I move much less, or much more": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyRoutine",
+  "block": "bodyRoutine",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Illness": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyRoutine",
+  "block": "bodyRoutine",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Knee": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Left arm": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "myBody",
+  "block": "myBody",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Left leg": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "myBody",
+  "block": "myBody",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Lower back": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ My work or my commute changed": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyRoutine",
+  "block": "bodyRoutine",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Neck": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Right arm": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "myBody",
+  "block": "myBody",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Right leg": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "myBody",
+  "block": "myBody",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Shoulder": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Something else that changed the ordinary day": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyRoutine",
+  "block": "bodyRoutine",
   "view": "як є"
  },
  "sheet:gym and body|button|+ Wrist and hand": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "bodyAreas",
+  "block": "bodyAreas",
   "view": "як є"
  },
  "sheet:gym and body|button|Assisted Pull Up": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Bands": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Barbell": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Bodyweight": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Cables": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Chest Supported Row": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Close": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "myBody",
+  "block": "myBody",
   "view": "як є"
  },
  "sheet:gym and body|button|Done": {
   "tab": "me",
   "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "screen": "myBody",
+  "block": "myBody",
   "view": "як є"
  },
  "sheet:gym and body|button|Dumbbells": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Hack Squat": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Kettlebells": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Leg Extension": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Leg Press": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Machine Chest Press": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Machine Shoulder Press": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Machines": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Pec Deck": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Plates": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Seated Calf Raise": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Seated Leg Curl": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Seated Machine Row": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:gym and body|button|Smith": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymMiss",
+  "block": "gymMiss",
   "view": "як є"
  },
  "sheet:gym and body|button|Standing Calf Raise": {
-  "tab": "me",
-  "mode": null,
-  "screen": "gymSheet",
-  "block": "gym and body",
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gyms",
+  "block": "gyms",
   "view": "як є"
  },
  "sheet:import files|button|Cancel": {
@@ -18360,6 +18465,34 @@
   "mode": "gym",
   "screen": "stimSheet",
   "block": "stimulus",
+  "view": "як є"
+ },
+ "sheet:strength: how it is counted|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcInfo",
+  "block": "strength: how it is counted",
+  "view": "як є"
+ },
+ "sheet:strength: more|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength: more",
+  "view": "як є"
+ },
+ "sheet:strength: more|button|How it is counted": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength: more",
+  "view": "як є"
+ },
+ "sheet:strength: more|button|Open the exercise": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "sfcMore",
+  "block": "strength: more",
   "view": "як є"
  },
  "sheet:undo import|button|Close": {
@@ -20135,6 +20268,13 @@
   "view": "як є"
  },
  "tab-prog|button|Statistics": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "tab-prog|button|My strength": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -31102,6 +31242,573 @@
   "mode": null,
   "screen": "viewMe",
   "block": "viewMe",
+  "view": "як є"
+ },
+ "nd-food-strategy|button|Year plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "sheet:year plan: how it is counted|button|Close": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearHow",
+  "block": "year plan: how it is counted",
+  "view": "як є"
+ },
+ "sheet:year plan: more|button|Add a period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearMore",
+  "block": "year plan: more",
+  "view": "як є"
+ },
+ "sheet:year plan: more|button|Close": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearMore",
+  "block": "year plan: more",
+  "view": "як є"
+ },
+ "sheet:year plan: more|button|How it is counted": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearMore",
+  "block": "year plan: more",
+  "view": "як є"
+ },
+ "sheet:year plan: more|button|Order and start": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearMore",
+  "block": "year plan: more",
+  "view": "як є"
+ },
+ "strategy|button|Year plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "strategy",
+  "block": "strategy",
+  "view": "як є"
+ },
+ "yearorder|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move down: Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move down: Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move down: Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move up: Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move up: Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|button|Move up: Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|tab|Start of the phase": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearorder|tab|Today": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearorder",
+  "block": "yearorder",
+  "view": "як є"
+ },
+ "yearper new|button|Add": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|tab|Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|tab|Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|tab|Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|tab|Recomposition": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper new|textbox|Weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|button|Delete the period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|tab|Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|tab|Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|tab|Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|tab|Recomposition": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper weeks|textbox|Weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|button|Delete the period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Aggressive": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Bulk": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Conservative": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Cut": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|For weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Maintenance": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Recommended": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|Recomposition": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|tab|To a weight": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearper|textbox|End weight, kg": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearper",
+  "block": "yearper",
+  "view": "як є"
+ },
+ "yearplan draft|button|Add a period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|Make the plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan draft|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Not now": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan due|button|Switch": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Add a period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|Make the plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan first|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan no weight|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan no weight|button|Record weight": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Add a period": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|Make the plan": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan own|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|Change: Recomposition, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan six|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|Change: Bulk, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|Change: Cut, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|Change: Maintenance, # weeks": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
+  "view": "як є"
+ },
+ "yearplan|button|More actions": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "yearplan",
+  "block": "yearplan",
   "view": "як є"
  }
 }

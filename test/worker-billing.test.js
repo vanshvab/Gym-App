@@ -15,7 +15,7 @@ function ok(c, m) { if (!c) throw new Error(m || 'not true') }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m ? m + ':' : '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)) }
 
 /* the seven AI items, all open or all closed */
-const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, bodyfat: v, periods: v });
+const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, bodyfat: v, periods: v, year: v, strength: v });
 const DAY = 864e5, Z = s => Date.parse(s), WH = 'whsec_madeup';
 const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 const LIVE = { STRIPE_SECRET_KEY: 'rk_live_madeup', STRIPE_WEBHOOK_SECRET: WH, STRIPE_PRICE_MONTH: 'price_month', STRIPE_PRICE_YEAR: 'price_year' };
@@ -721,7 +721,7 @@ async function stand(env, o) {
   const EXPLAIN = { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' };
   await t('the owner sees every item of Pro with its number, all on; anyone else gets the 404 of a path that is not there', async () => {
     const { W, a, o } = await panel(), r = await W.call('GET', 'admin/pro/items', undefined, o); is(r.status, 200);
-    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['integrations', true, 2]]);
+    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['year', true, null], ['strength', true, null], ['integrations', true, 2]]);
     for (const who of [a, null]) is([(await W.call('GET', 'admin/pro/items', undefined, who)).status, (await W.call('POST', 'admin/pro/switch', { k: 'label', pro: false }, who)).status], [404, 404]);
     is(W.rows('SELECT * FROM pro_switch').length, 0);
   });

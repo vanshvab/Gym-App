@@ -9,7 +9,7 @@ const FW_KINDS={                         // what works today: [icon, name, line,
   blog:[['camera','forwork.pic','forwork.picS','recap'],['send','forwork.link','forwork.link_blog','plans'],['userPlus','forwork.code','forwork.codeS','code']]
 };
 const FW_GO={plans:"go('plans')",file:"go('progImport')",recipes:"go('recipes')",diary:'addAt(null)',table:'exportTablesSheet()',
-  gear:'gymSheet()',compete:"go('compete')",recap:"go('recapList')",code:'fwCode()'};
+  gear:"go('gyms')",compete:"go('compete')",recap:"go('recapList')",code:'fwCode()'};
 /* The code is the account's own, so it needs one. */
 function fwCode(){if(signedIn())bringOpen();else authSheet()}
 /* Someone the app knows to be under 18 reads the page; the application is for adults. */

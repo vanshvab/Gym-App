@@ -169,6 +169,8 @@ training    public/js/domain/records.js
 training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
+training    public/js/domain/strength.js
+training    public/js/ui/screen-strength.js
 training    public/js/ui/screen-train.js
 training    public/js/ui/desk-log.js
 interface   public/js/ui/desk-pages.js
@@ -224,6 +226,8 @@ nutrition   public/js/domain/meal-windows.js
 nutrition   public/js/domain/supplements.js
 nutrition   public/js/domain/supp-safety.js
 nutrition   public/js/domain/water.js
+nutrition   public/js/domain/year-plan.js
+nutrition   public/js/ui/screen-year.js
 nutrition   public/js/domain/nutrients.js
 nutrition   public/js/domain/day-fill.js
 nutrition   public/js/ui/day-fill.js

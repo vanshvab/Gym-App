@@ -42,6 +42,8 @@ const SCREENS=[
   "NAV=[{screen:'planFolder',params:{}}]", "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]",
   /* Location (ui/screen-location.js): set, as proposed by the monthly check, and its two searches */
   "NAV=[{screen:'loc',params:{}}]", "NAV=[{screen:'cafmore',params:{}}]",
+  /* the year plan (ui/screen-year.js): in force, the suggestion, one period, the order, a period due */
+  ...require('./year-plan-seed.js').SCREENS.map(s=>({set:s.go,go:'0'})),
   /* Food › Analytics: each tile opened (ui/screen-food-an.js) */
   "TAB='food';NAV=[{screen:'foodAn',params:{k:'exp'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'bal'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]",
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",
@@ -77,7 +79,7 @@ const SCREENS=[
   "CL().consent.ai={granted:false,at:2,v:'1'};NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]",
 ];
 /* Popups that need nothing set up first. */
-const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
+const POPUPS=['setSheet','appSheet','notifSheet','gyPickSheet','dataSheet',
   'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','planPlusSheet','caffeineInfo','cafGear','cpShareSheet','mealKeySheet'];
 
 (async function(){

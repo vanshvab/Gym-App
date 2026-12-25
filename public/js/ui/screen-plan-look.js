@@ -1,7 +1,7 @@
 /* OVERHUMAN — the plan screens in the first run's look.
    Import, history, all programs, a program and the plan editor, in the family of ui/screen-onboard-start.js. */
 const lkHead=(back,right)=>'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button><span class="lk-r">'+(right||'')+'</span></div>';
-const lkRow=(ic,label,sub,js)=>'<button type="button" class="fs-row lk-row" onclick="'+js+'"><span class="fs-wic'+({gym:' ic-gym',food:' ic-food'}[ic]||'')+'">'+icon(ic,20)+'</span><span class="fs-wt"><b>'+esc(label)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+icon('fwd',18)+'</button>';
+const lkRow=(ic,label,sub,js)=>'<button type="button" class="fs-row lk-row" onclick="'+js+'"><span class="fs-wic'+({gym:' ic-gym',food:' ic-food'}[ic]||'')+'">'+(ic==='body'?bplPart('all'):icon(ic,20))+'</span><span class="fs-wt"><b>'+esc(label)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+icon('fwd',18)+'</button>';
 /* in the first run the page is the whole screen; elsewhere the app's own bars stand around it */
 const lkPage=(cls,h)=>'<div class="'+(onboardStep()?'obn ':'')+'fs lk '+cls+'">'+h+'</div>';
 /* The mannequin stands only where it answers "which muscle": the zone tiles and the exercise rows (Ivan, 23 Dec: it was on
@@ -218,7 +218,7 @@ function lkExact(){
     '<h2 class="fs-qt">'+esc(t('start.time'))+'</h2>'+seg(DRAFT_MIN.map(n=>[n,n]),s.min,'draftMin',t('start.time'))+
     '<h2 class="fs-qt">'+esc(t('look.exLv'))+'</h2>'+seg([['new',t('draft.lvNew')],['mid',t('draft.lvMid')],['adv',t('draft.lvAdv')]],s.level,'draftLevel',t('look.exLv'))+
     '<h2 class="fs-qt">'+esc(t('look.exPr'))+'</h2><div class="lk-mus">'+Object.keys(MUS).filter(k=>!MUS[k].opt&&draftFocus(k)).map(k=>'<button type="button" aria-pressed="'+(s.prio.indexOf(k)>=0)+'" onclick="draftPrio(\''+k+'\')">'+lkMusFig([k])+'<span>'+esc(tr(mn(k)))+'</span></button>').join('')+'</div>'+
-    '<div class="fs-list">'+lkRow('gym',t('draft.gym'),'','gymSheet()')+'</div>'+
+    '<div class="fs-list">'+lkRow('gym',t('gyms.mine'),t('draft.gym'), "go('gyms')")+lkRow('body',t('bodyplace.title'),'', "go('myBody')")+'</div>'+
     '<div id="dres" class="wk-flat">'+draftResultHTML(true)+'</div>'+
     /* before there is a plan the step fits whole and the button stands after it, on nothing (Ivan, 23 Dec: it lay on the row above) */
     '<div class="fs-foot lk-foot'+(s.res?' fs-stick k-bar':' lk-end')+'">'+(s.res?btn('draftOpen()',t('draft.open'),true)+btn('draftMake()',t('draft.again')):btn('draftMake()',t('look.exGo'),true)+(first?btn("obnGo('tune')",t('start.skip')):''))+'</div>');

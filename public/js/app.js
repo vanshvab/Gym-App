@@ -57,6 +57,9 @@ function viewFor(cur,ob){
     if(cur.screen==='shared')return viewShared(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewFoodTab('strategy');
+    if(cur.screen==='yearplan')return viewYearPlan();            // food periods a year ahead (ui/screen-year.js)
+    if(cur.screen==='yearper')return viewYearPer(cur.params);
+    if(cur.screen==='yearorder')return viewYearOrder();
     if(cur.screen==='recipes')return viewFoodTab('recipes');
     if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
@@ -172,6 +175,7 @@ function viewFor(cur,ob){
       if(cur.screen==='gearAll')return viewGearAll(cur.params);
     }
     if(cur.screen==='curve')return viewCurve();
+    if(cur.screen==='strength')return viewStrength();
     if(cur.screen==='thrEdit')return viewThrEdit(cur.params);
     if(cur.screen==='thrTest')return viewThrTest(cur.params);
     /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */
@@ -201,6 +205,10 @@ function viewFor(cur,ob){
     if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    if(cur.screen==='myBody')return viewMyBody();
+    if(cur.screen==='bodyAreas')return viewBodyAreas();
+    if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
+    if(cur.screen==='bodyRoutine')return viewBodyRoutine();
     /* my gyms (ui/screen-gyms.js) */
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
@@ -362,6 +370,7 @@ function render(){
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
+  try{yearAfterRender(now)}catch(e){}   // a period of the year plan keeps what is typed (ui/screen-year.js)
   try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
   try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
   try{splanAfterRender(now)}catch(e){}   // a new plan keeps what is answered (ui/screen-start.js)
