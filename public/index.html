@@ -3491,15 +3491,40 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .smoclock{font-size:64px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .smorun .k-tiles{width:100%}
 /* ---- breathing with a rhythm (ui/breath.js) ----
-   The square is light on black in every theme: a stage, like a video, so its own two text colours are fixed. */
-.brstage{position:relative;width:100%;max-width:400px;aspect-ratio:1;align-self:center;justify-self:center;border-radius:var(--r);overflow:hidden;background:#000;--br-word:rgba(255,255,255,.94);--br-sec:rgba(255,255,255,.62)}
-.brstage.small{max-width:264px}
-.brstage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-.brtxt{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--sp-1);pointer-events:none}
-.brword{display:grid;place-items:center}
-.brword b{grid-area:1/1;font-family:var(--font-ui);font-size:22px;font-weight:500;line-height:1.15;letter-spacing:0;color:var(--br-word)}
-.brleft{font-family:var(--font-ui);font-size:17px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--br-sec)}
-.brrun{justify-items:center;text-align:center}
+   The wave runs from edge to edge of the screen on the page itself, in the calm sports' hue; the big word and the
+   seconds stand over it at the left, each in a place of its own. While it runs the wave takes all the room there is. */
+.k-screen:has(.brx){--mm:var(--mode-mind)}
+.k-screen:has(.brx)>.k-bar>.k-btn{flex:1 1 0;width:auto;min-width:0;padding-inline:var(--sp-3)}
+.k-screen:has(.brx) .k-headr .iconbtn{border-radius:14px}
+.brx{flex:1 1 auto;gap:var(--sp-4)}
+.brstage{position:relative;flex:1 1 auto;min-height:224px;max-height:300px;color:var(--fg);--br-ty:0px;--br-n:78px;
+  margin-inline:calc(-1 * max(18px,env(safe-area-inset-left,0px))) calc(-1 * max(18px,env(safe-area-inset-right,0px)))}
+.brstage.run{min-height:330px;max-height:none;--br-ty:min(18px,2vh);--br-n:clamp(100px,17.5vh,148px)}
+.brstage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.brtxt{position:absolute;left:max(24px,env(safe-area-inset-left,0px));top:var(--br-ty);display:grid;justify-items:start;pointer-events:none}
+.brword{display:grid;justify-items:start;height:33px}
+.brword b{grid-area:1/1;font-size:26px;font-weight:600;line-height:33px;letter-spacing:-.02em;white-space:nowrap}
+.brleft{margin-left:-6px;height:.98em;font-size:var(--br-n);font-weight:700;line-height:.98;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.brstage:not(.run) .brleft{margin-left:-3px}
+.brtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.brtile{display:grid;align-content:start;gap:3px;min-width:0;padding:13px 12px 12px;border-radius:20px;background:var(--tile);color:var(--fg);text-align:left}
+.brtile svg{display:block;width:100%;height:30px;margin-bottom:var(--sp-2);fill:none;stroke:var(--mm)}
+.brtile path{stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.brtile b{font-size:var(--fs-md);font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.brtile small{font-size:14px;line-height:1.25;color:var(--fg-2)}
+.brtile[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.brtile[aria-pressed="true"] svg{stroke:var(--bg)}
+.brtile[aria-pressed="true"] small{color:var(--bg);opacity:.7}
+@media (max-width:380px){.brtiles{gap:var(--sp-2)}.brtile{padding-inline:10px}.brtile b{font-size:14px}}
+.brsay,.brcare{margin:0;text-wrap:balance;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+.brgrp{display:grid;gap:var(--sp-2)}
+.brgrp>span{font-size:var(--fs-md);font-weight:500;color:var(--fg-2)}
+#seg-br_len .k-segrow{width:100%;grid-auto-columns:minmax(0,1fr)}
+#seg-br_len .k-segrow>button{min-width:0;padding-inline:0}
+#br_prog{flex:none;height:4px;background:color-mix(in srgb,var(--fg) 12%,transparent)}
+#br_prog>i{background:var(--mm)}
+.brline{display:flex;justify-content:space-between;gap:var(--sp-3);margin:0;font-size:var(--fs-lg);line-height:1.3;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.brtap{min-height:18px;margin:0;font-size:var(--fs-sm);line-height:18px;color:var(--fg)}
 .smo-season{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-1)}
 .smo-snav{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center}
 .smo-snav:disabled{opacity:.3}
