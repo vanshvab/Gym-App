@@ -10,7 +10,9 @@
      2. in every frame of a scroll it stands in one place, from the top of the page to its end, the last row above it;
      3. a sheet opened after a scroll, and closed, leaves it in the same place;
      4. a field with the keyboard up has the bar on the keyboard, and back after it;
-     5. a screen left after a scroll and opened again has it in the same place.
+     5. a screen left after a scroll and opened again has it in the same place;
+     6. at the very end of a page a tap on a field gets the field: the page does not move under the finger (it was pulled up
+        by the height of the bar, and a tap on the last set's weight opened the exercise).
 
      node test/bottom-button-still.test.js                                        */
 const {boot,must}=require('./probe.js');
@@ -47,6 +49,14 @@ const near=(a,b)=>['x','y','w','h'].every(k=>Math.abs(a[k]-b[k])<0.6);
     ok(Math.abs(k.y+k.h-(height-300))<=1&&near(a,k2),width+': on the keyboard while it is up, and back after it',{k,k2});
     await touch();await p.evaluate(()=>back());await p.waitForTimeout(700);await open();const d=await look();
     ok(near(a,d),width+': the screen opened again has it in the same place',{a,d});
+    await p.evaluate(()=>{TAB='train';NAV=[{screen:'history'},{screen:'sessEdit',params:{id:ST.sessions[0].id}}];render()});await p.waitForTimeout(700);
+    await p.evaluate(()=>scrollTo(0,99999));await p.waitForTimeout(100);
+    const last=await p.evaluate(()=>{const bar=document.querySelector('#view .k-bar').getBoundingClientRect().top;
+      const f=[...document.querySelectorAll('#view input')].filter(e=>{const r=e.getBoundingClientRect();return e.id&&r.top>0&&r.bottom<bar}).pop();return f&&{id:f.id,y:f.getBoundingClientRect().top,at:scrollY}});
+    must(last&&last.at>0,'a long workout with a field above the bar at its end: '+JSON.stringify(last));
+    await p.tap('#'+last.id);
+    const hit=await p.evaluate(()=>({id:document.activeElement.id,screen:NAV[NAV.length-1].screen}));
+    ok(hit.id===last.id&&hit.screen==='sessEdit',width+': at the end of the page a tap on a field gets that field',{last,hit});
     ok(P.clean(),width+': no page errors',P.errors);
     await P.close();
   }));

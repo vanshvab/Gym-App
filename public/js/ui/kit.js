@@ -737,8 +737,11 @@ function barDock(){
   if(!bar||getComputedStyle(bar).position!=='sticky'||root.scrollHeight<=window.innerHeight+1)return;
   const box=bar.parentNode, r=bar.getBoundingClientRect(), was=box.offsetHeight, pb=parseFloat(getComputedStyle(box).paddingBottom)||0;
   BARDOCK={bar:bar,box:box,pb:box.style.paddingBottom,h:bar.offsetHeight,w:window.innerWidth};
+  /* The room is added before the bar leaves the page, then trimmed to what it left: a page shorter for a moment, near its
+     end, is pulled up by the browser, and the tap lands on something else. */
+  const room=r.height+200;box.style.paddingBottom=(pb+room)+'px';
   bar.style.left=r.left+'px';bar.style.width=r.width+'px';bar.classList.add('dock');
-  const lost=was-box.offsetHeight;if(lost>0)box.style.paddingBottom=(pb+lost)+'px';
+  box.style.paddingBottom=(pb+Math.max(0,room-(box.offsetHeight-was)))+'px';
 }
 if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('touchstart',function(e){if(!(e.target&&e.target.closest&&e.target.closest('#scrim')))barDock()},{passive:true,capture:true});
