@@ -46,9 +46,10 @@ t('the history comes through the real reader',async()=>{
 });
 t('phases of one real cycle, by hand: 17 Mar – 24 Apr 2026',()=>{
   /* first days 17 Mar and 25 Apr (39 days); no logged end (period −6) → her usual period, 6 days;
-     ovulation 25 Apr − 12 = 13 Apr (luteal 12, Bull 2019); fertile 8–13 Apr; follicular 23 Mar – 7 Apr; luteal 14–24 Apr */
-  const want={'2026-03-17':'period','2026-03-22':'period','2026-03-23':'follicular','2026-04-07':'follicular',
-    '2026-04-08':'fertile','2026-04-13':'fertile','2026-04-14':'luteal','2026-04-24':'luteal'};
+     the luteal phase is the 12 days before 25 Apr, 13–24 Apr (12.4 on average, Bull 2019), ovulation the day
+     before it, 12 Apr; fertile 7–12 Apr; follicular 23 Mar – 6 Apr */
+  const want={'2026-03-17':'period','2026-03-22':'period','2026-03-23':'follicular','2026-04-06':'follicular',
+    '2026-04-07':'fertile','2026-04-12':'fertile','2026-04-13':'luteal','2026-04-24':'luteal'};
   Object.keys(want).forEach(d=>is(A.cycPhaseOn(M,null,d),want[d],d));
   /* a pause of 794 days has no phases */
   is(A.cycPhaseOn(M,null,'2018-01-01'),null,'inside the 794-day gap');
@@ -79,10 +80,10 @@ t('every real weigh-in is sorted into water or not, the same as by hand',()=>{
   ok(want.length>0&&want.length<dates.length,'the fixture should hold both kinds: '+want.length+'/'+dates.length);
 });
 t('while she is late, the water window runs to today',()=>{
-  const p=A.cycPredict(M,'2026-06-20');                 // due 5 Jun, range to 17 Jun (±12): late
+  const p=A.cycPredict(M,'2026-06-20');                 // due 5 Jun, range 25 May – 19 Jun (test/cycle-import.test.js): late
   ok(p.late>0,'should be late');
   const sp=A.cycWaterSpans(M,p).filter(s=>s.forecast)[0];
-  is([sp.from,sp.to],['2026-05-19','2026-06-21']);      // range start 24 May − 5; today + 1
+  is([sp.from,sp.to],['2026-05-20','2026-06-21']);      // range start 25 May − 5; today + 1
 });
 /* paired t, worked here */
 const T95=[0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086];
