@@ -58,14 +58,12 @@ function frOk(){
 /* The card already holds every waiting request, so «Needs you» need not repeat it. */
 function frShowsAsks(){return signedIn()&&frAsks().length>0&&frAsks().length>=pulseOf('friends')}
 
-/* The upper area of More: one list — Admin (the owner only), Bring a friend, the partner programme — then Friends. With no
-   friends yet the card itself carries the invitation, so there is one door to it, not two. */
+/* The partner programme is the only list row above Friends. */
 function frTop(){
   frLoad();
-  const admin=typeof adminItem==='function'?adminItem():'', known=!!CREWDATA.friends, in_=signedIn();
-  const bring=in_&&(!known||frOk().length)?uiRow({pic:uiPic('userPlus'),raw:true,label:esc(t('morefr.bring')),sub:esc(t('morefr.bringSub')),onclick:'bringOpen()',chev:true}):'';
+  const known=!!CREWDATA.friends, in_=signedIn();
   const partner=PARTNER_ON?partnerItem():'';
-  return uiBlocks([admin||bring||partner?uiStack(uiList([admin,bring,partner].filter(Boolean))):'',proTesterCard(),frCard(in_,known)]);
+  return uiBlocks([partner?uiStack(uiList([partner])):'',proTesterCard(),frCard(in_,known)]);
 }
 /* One card per friend, whoever trained last first (Ivan, 23 Dec, variant 1: «Мені подобається варіант 1»): the face
    leads to the profile, the workout with the mannequin to the post, «Message» to the chat, the heart likes the workout
