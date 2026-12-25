@@ -13,6 +13,12 @@
 /* The three doors under Friends as pictures (Ivan, 23 Dec: «іконки треба переробити… Зал і стан, дуже погана іконка»):
    a dumbbell with a plaster, a drop, a weight stack with its pin. public/img/more, one file per theme. */
 const mePic=n=>'<img src="img/more/'+n+'-'+bplTheme()+'.webp" alt="" width="44" height="44">';
+function meSince(first){
+  if(LANGUAGE()==='en')return fmtDate(first,{month:'short',year:'numeric'});
+  // Including the day gives the Ukrainian month in the genitive.
+  const parts=fmtDateOf(LOC(),{day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date(first+'T12:00:00'));
+  return parts.filter(p=>p.type==='month'||p.type==='year').map(p=>p.value).join(' ');
+}
 function viewMe(){
   const p=ST.profile,bw=p.bw[0],acc=signedIn()?CL().user:null;
   const name=p.name||(acc&&(acc.name||acc.handle))||tr('Профіль');
@@ -22,15 +28,17 @@ function viewMe(){
      (weekStreak, domain/training.js). */
   const streak=weekStreak();
   let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini)+''+
-    '<div class="grow"><div class="menm"><b>'+esc(name)+'</b>'+(proOwn()?uiPro():'')+'</div><span>'+
-      (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(t('profile.since',{date:fmtDate(first,{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')})):'')+'</span></div>'+
+    '<div class="grow"><div class="menm"><b>'+esc(name)+'</b>'+(proOwn()?uiPro():'')+'</div>'+
+      (acc&&acc.handle?'<span>@'+esc(acc.handle)+'</span>':'')+
+      (first?'<span>'+esc(t('profile.since',{date:meSince(first)}))+'</span>':'')+'</div>'+
+    (signedIn()?'<button class="iconbtn mehbring" aria-label="'+esc(t('morefr.bring'))+'" onclick="event.stopPropagation();bringOpen()">'+icon('userPlus',22)+'</button>':'')+
     '<button class="iconbtn mehgear" aria-label="'+esc(tr('Налаштування'))+'" onclick="event.stopPropagation();setSheet()">'+icon('settings',22)+'</button></div>';
   h+='<div class="mestats">'+
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
-  /* signed out: Sign in, first thing under the name; then Admin (the owner), Bring a friend and Friends (ui/more-friends.js) */
+  /* signed out: Sign in, first thing under the name; then the partner programme and Friends (ui/more-friends.js) */
   h+=signInTop()+frTop();
   h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
@@ -133,6 +141,7 @@ function viewSettings(){
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
   const me=uiRow({cls:'st-me',raw:true,pic:avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase()),label:!nm&&idComing()==='now'?uiWaitIn(t('profile.coming')):meNamed(esc(nm||t('profile.askName'))),
     sub:esc(acc&&acc.email?acc.email:t('set.notIn')),end:acc?'':signDotHtml(),onclick:'idSheet()',chev:true,attr:'id="p_me"'});
+  const admin=typeof adminItem==='function'?adminItem():'';
   const ps=typeof pushState==='function'?pushState():'none';
   const nv=t(ps==='on'?(notifPrefs().quiet.on?'set.nQuietOn':'set.on'):{denied:'set.nBlocked',home:'set.nHomeV',none:'set.nNoneV'}[ps]||'set.off');
   const conn=[stRow({ic:'share',label:t('set.conn'),onclick:'connectOpen()',attr:'id="p_conn"'})];
@@ -141,6 +150,7 @@ function viewSettings(){
   return uiScreen({title:t('profile.settings'),body:setBody([
     signInTop(),
     stGroup('',[me]),
+    admin?stGroup('',[admin]):'',
     stGroup('',[
       stRow({ic:'barbell',hue:'train',label:t('set.train'),onclick:"go('setTrain')",attr:'id="p_train"'}),
       stRow({ic:'food',hue:'food',label:t('set.food'),onclick:"go('setFood')",attr:'id="p_food"'}),

@@ -65,7 +65,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.g
     await pg.waitForTimeout(700); await answered();
   };
   const card = () => pg.evaluate(() => { const c = document.querySelector('.frsec') || document.querySelector('.frcard'); return { text: c.innerText.replace(/\s+/g, ' '), faces: c.querySelectorAll('.frone .frwho .fava').length,
-    bring: document.querySelectorAll('[onclick="bringOpen()"]').length, need: [...document.querySelectorAll('[data-need="friends"]')].map(e => !!e.closest('.frcard')),
+    bring: document.querySelectorAll('.mehead .mehbring[onclick*="bringOpen()"]').length, need: [...document.querySelectorAll('[data-need="friends"]')].map(e => !!e.closest('.frcard')),
     tab: (document.querySelector('[data-tab="me"] .badge') || {}).textContent || '' }; });
 
   await t('the card shows the two friends and the latest workout of a friend, not mine and not of someone only followed', async () => {
@@ -74,8 +74,19 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.g
     is(c.faces, 2, 'faces');
     ok(/ Masha Yesterday Upper body 58 min · 16 sets Message Taras .* Legs 58 min/.test(c.text), c.text);
     ok(!/My own day|Followed only|Stranger/.test(c.text), c.text);
+    is(await pg.locator('.k-row[onclick*="bringOpen()"]').count(), 0, 'old invitation row');
     is(c.bring, 1, 'Bring a friend');
     is(P.errors, []);
+  });
+  await t('the signed-in header opens Bring a friend beside Settings', async () => {
+    const button = pg.locator('.mehead .mehbring');
+    is(await button.getAttribute('aria-label'), 'Bring a friend');
+    const box = await button.boundingBox(), gear = await pg.locator('.mehgear').boundingBox();
+    ok(box.width >= 44 && box.height >= 44, 'invitation tap target');
+    is(gear.x - box.x - box.width, 8, 'gap');
+    await button.click();
+    await pg.waitForSelector('.br-qr', { timeout: 5000 });
+    await more(me);
   });
   await t('a tap on the workout opens that post, and Back returns to More', async () => {
     await pg.evaluate(() => document.querySelector('.frone .frwk').click());
@@ -202,7 +213,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.g
   });
   await t('signed out: the sign-in screen stands there, no friends card and nobody to invite', async () => {
     await more(null);
-    is(await pg.evaluate(() => [!!document.querySelector('.signin #au_mail'), document.querySelectorAll('.frcard').length, document.querySelectorAll('[onclick="bringOpen()"]').length]), [true, 0, 0]);
+    is(await pg.evaluate(() => [!!document.querySelector('.signin #au_mail'), document.querySelectorAll('.frcard').length, document.querySelectorAll('[onclick*="bringOpen()"]').length]), [true, 0, 0]);
     await more(me);
   });
   await t('three tiles stand in one row of equal width, on the narrowest phone too', async () => {

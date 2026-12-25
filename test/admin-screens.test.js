@@ -74,14 +74,16 @@ function realState() {
   const open = async (js) => { await pg.evaluate(new Function(js)); await pg.waitForTimeout(600); await pg.evaluate(() => render()); await pg.waitForTimeout(150); };
   const adminRowThere = () => pg.evaluate(() => !!document.querySelector('.k-row[onclick="go(\'admin\')"]'));
   const adminRows = () => pg.evaluate(() => document.querySelectorAll('[onclick="go(\'admin\')"]').length);
-  /* The server's answer to "is this the owner", however long it takes: More asks for friends and the feed beside it. */
+  /* The server's answer to "is this the owner", however long it takes: Settings starts the probe. */
   const asked = async () => { await pg.waitForFunction(() => ADM_OWNER !== null, null, { timeout: 15000 }); await pg.evaluate(() => render()); };
   const wide = () => pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 0.5);
 
   await t('an ordinary account signed in never sees the Admin row', async () => {
     await signIn(plain);
-    await open("NAV=[];TAB='me'"); await asked();
+    await open("NAV=[];TAB='me';go('settings')"); await asked();
     ok(await pg.evaluate(() => ADM_OWNER === false), 'the server was not asked, or said owner');
+    is(await adminRows(), 0, 'Admin in Settings for an ordinary account');
+    await open("NAV=[];TAB='me'");
     is(await adminRows(), 0, 'Admin on More for an ordinary account');
     await open("NAV=[];TAB='me';go('setId')");
     is(await adminRows(), 0, 'Admin in Settings › Profile for an ordinary account');
@@ -94,10 +96,27 @@ function realState() {
   await pg.reload({ waitUntil: 'load' });
   await pg.waitForFunction(() => typeof render === 'function');
 
-  await t('the owner sees the row; every screen draws on the kit, nothing wider than the phone, no page error', async () => {
+  await t('the owner sees the row in Settings', async () => {
     await signIn(owner);
-    await open("NAV=[];TAB='me'"); await asked();
+    await open("NAV=[];TAB='me';go('settings')"); await asked();
     ok(await adminRowThere(), 'no Admin row for the owner');
+  });
+  await t('only the owner has a separate Admin card between Profile and Training', async () => {
+    const between = () => pg.evaluate(() => {
+      const profile = document.querySelector('#p_me').closest('.k-group');
+      const training = document.querySelector('#p_train').closest('.k-group');
+      const next = profile.nextElementSibling;
+      return [next === training, next.querySelectorAll('.st-admin').length, next.nextElementSibling === training];
+    });
+    is(await between(), [false, 1, true]);
+    await signIn(plain);
+    await open("NAV=[];TAB='me';go('settings')"); await asked();
+    is(await between(), [true, 0, false]);
+    is(await adminRows(), 0);
+    await signIn(owner);
+    await open("NAV=[];TAB='me';go('settings')"); await asked();
+  });
+  await t('every admin screen draws on the kit, nothing wider than the phone, no page error', async () => {
     const screens = [
       ["go('admin')", '.k-tgrid'], ["go('adminPeople')", '.k-chips'], ["go('adminPerson',{id:'" + pia.id + "'})", '.k-tgrid'],
       ["go('adminWhy',{id:'" + pia.id + "',m:'health'})", '#adm_note'], ["go('adminLog')", '.k-list'], ["go('adminPro')", '.swrow'],
@@ -218,24 +237,26 @@ function realState() {
     const me = await W.fetchRaw(new Request('https://overhuman.app/api/me', { headers: { authorization: 'Bearer ' + before.tok } }));
     is(me.status, 401, 'the old session still works');
     /* and the row says how long it opens for */
-    await open("NAV=[];TAB='me'");
+    await open("NAV=[];TAB='me';go('settings')");
     ok(await pg.evaluate(() => /11|12/.test(document.querySelector('.k-row[onclick="go(\'admin\')"] .k-sub').textContent)), 'no hours on the row');
   });
 
   /* Ivan, 22 Dec: «з профайлу тоді його треба прибрати, щоб в якомусь одному місці воно було. Навіщо воно в двох
      місцях?» · «адмін лише в мене повинен бути». */
-  await t('the owner sees Admin once, on More, not in Settings › Profile, and Back from it returns to More', async () => {
+  await t('the owner sees Admin once in Settings and Back from it returns to Settings', async () => {
     await open("NAV=[];TAB='me'");
-    is(await adminRows(), 1, 'Admin rows on More');
+    is(await adminRows(), 0, 'Admin rows on More');
+    await open("go('settings')");
+    is(await adminRows(), 1, 'Admin rows in Settings');
     await open("NAV=[];TAB='me';go('settings');go('setId')");
     ok(await pg.evaluate(() => !!document.querySelector('.setpage #p_n')), 'Settings › Profile was not drawn');
     is(await adminRows(), 0, 'Admin rows in Settings › Profile');
-    await open("NAV=[];TAB='me'");
+    await open("NAV=[];TAB='me';go('settings')");
     await pg.evaluate(() => document.querySelector('[onclick="go(\'admin\')"]').click());
     await pg.waitForTimeout(300);
     is(await pg.evaluate(() => NAV[NAV.length - 1].screen), 'admin', 'the row opens');
     await pg.evaluate(() => navBack()); await pg.waitForTimeout(300);
-    is(await pg.evaluate(() => [NAV.length, TAB, !!document.querySelector('.mehead')]), [0, 'me', true], 'Back from Admin');
+    is(await pg.evaluate(() => [NAV.map(x=>x.screen), TAB, !!document.querySelector('#p_me')]), [['settings'], 'me', true], 'Back from Admin');
   });
 
   /* CI, 22 Dec (account-one-place, after #320): the session ended while the panel was open, the panel was
