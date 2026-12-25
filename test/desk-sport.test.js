@@ -13,8 +13,9 @@ const t=async(n,f)=>{try{await f();pass++;console.log('  ok  '+n)}catch(e){fail+
 const RICH=`const T=today(), ty=['bike','run','bike','swim','run','bike'];for(let i=0;i<70;i++){const k=ty[i%6], dur={bike:75,run:42,swim:35}[k]+(i*7%25);
   ST.activities.push({id:'a'+i,date:addDays(T,-Math.round(i*1.9)-1),t:'18:0'+(i%6),type:k,dur:dur,dist:Math.round(dur*{bike:.5,run:.19,swim:.045}[k]*10)/10,hr:128+(i*5%25),rpe:5+(i%4),source:'manual'})}
   [['threshold','bike',2],['endurance','run',1],['endurance','bike',4]].forEach(x=>calPut({date:addDays(T,x[2])},stwFromTpl(x[0],x[1])));save();`;
-const open=async o=>{const P=await boot({lang:o.lang||'uk',seed:o.empty?'empty':'lifter',clock:'2026-12-24T14:30:00',page:{viewport:{width:o.w||1440,height:o.h||900},colorScheme:o.th||'dark',serviceWorkers:'block',reducedMotion:'reduce'}});
-  await P.page.evaluate(([th,js])=>{DKS_ON=true;ST.settings.theme=th;applyTheme();(0,eval)('(function(){'+js+'})()')},[o.th||'dark',o.empty?'':RICH]);await go(P,o.sc||'all');return P};
+/* strictCsp: the security policy exactly as the live site sends it; what it refuses is a page error. */
+const open=async o=>{const P=await boot({strictCsp:true,lang:o.lang||'uk',seed:o.empty?'empty':'lifter',clock:'2026-12-24T14:30:00',page:{viewport:{width:o.w||1440,height:o.h||900},colorScheme:o.th||'dark',serviceWorkers:'block',reducedMotion:'reduce'}});
+  await P.page.evaluate(([th])=>{DKS_ON=true;ST.settings.theme=th;applyTheme()},[o.th||'dark']);if(!o.empty)await P.page.evaluate('(()=>{'+RICH+'})()');await go(P,o.sc||'all');return P};
 const go=async(P,sc)=>{await P.page.evaluate(sc=>{NAV=[];TAB='train';viewSet('sport.scope',sc==='all'?'gym':sc);viewSet('desk.sport.all',sc==='all'?'y':'n');dksS().sel=null;render();scrollTo(0,0)},sc);await P.page.waitForTimeout(150)};
 const days=(P,q)=>P.page.evaluate(q=>[...document.querySelectorAll('.dsp .day')].filter(d=>d.innerText.includes(q)).map(d=>d.dataset.d).join(),q);
 const jobs=[];
@@ -131,6 +132,16 @@ jobs.push(async()=>{
   await t('the arrows walk the sports, and each sport is the same page',async()=>{await go(P,'all');await pg.focus('.dsp .tab[aria-selected=true]');for(const s of ['gym','bike','run','swim']){await K.press('ArrowRight');await pg.waitForTimeout(80);ok(await pg.evaluate(s=>dksScope()===s&&document.activeElement.dataset.scope===s&&!!document.querySelector('.dsp .board'),s),s)}});
   await t('a redraw nobody asked for keeps the focus, the scroll and what is chosen',async()=>{await go(P,'gym');const r=await pg.evaluate(async()=>{scrollTo(0,200);const b=document.querySelector('.dsp [data-k=more]');b.focus({preventScroll:true});const y=scrollY,s=JSON.stringify(DKS.sel);renderBg();await new Promise(z=>setTimeout(z,150));return[document.activeElement.dataset.k,scrollY-y,JSON.stringify(DKS.sel)===s,document.querySelectorAll('.dsp-tw').length]});ok(r[0]==='more'&&!r[1]&&r[2]&&r[3]===1,r)});
   await t('the edit mode and a sport of its own keep the page they had',async()=>{await pg.evaluate(()=>cedStart('sport'));await up();ok(await pg.evaluate(()=>!document.querySelector('.dsp')&&getComputedStyle(document.querySelector('.appbar')).display!=='none'),'edit');await pg.evaluate(()=>cedDone());await up();ok(await pg.evaluate(()=>!!document.querySelector('.dsp')),'back');await go(P,'other');ok(await pg.evaluate(()=>!document.querySelector('.dsp')),'other')});
+  await t('Open in full opens the page of a workout under the live security policy: a forecast, a plan, a ride done, a gym day done',async()=>{await go(P,'all');
+    const l=await pg.evaluate(()=>{const A=calItems(addDays(today(),-20),addDays(today(),6),'all'), g=f=>A.find(f);
+      return[g(i=>i.plan&&i.plan.est&&!i.fact),g(i=>i.plan&&!i.plan.est&&!i.fact&&i.plan.src==='stw'),g(i=>i.fact&&i.fact.k==='act'&&!i.plan),g(i=>i.fact&&i.fact.k==='sess')].map(i=>i&&[calKey(i),i.date])});
+    ok(l.every(Boolean),['premise',l]);
+    const see=()=>pg.evaluate(()=>{const n=NAV[NAV.length-1], s=document.querySelector('#scrim .sheet'), r=[n&&n.screen,n&&JSON.stringify(n.params),s&&s.textContent.slice(0,60)];if(s)closeSheet();NAV=[];render();return JSON.stringify(r)});
+    for(const [k,d] of l){
+      await pg.evaluate(([k,d])=>{const b=document.createElement('button');b.setAttribute('onclick',calSee(dksFind(k,d)));document.body.appendChild(b);b.click();b.remove()},[k,d]);await pg.waitForTimeout(150);const want=await see();await pg.waitForTimeout(300);
+      await pg.evaluate(([k,d])=>dksMenu(document.body,k,d,50,50),[k,d]);await pg.click('.dsp-menu button:has-text("'+await pg.evaluate(()=>t('dsport.openFull'))+'")',{timeout:4000});await pg.waitForTimeout(150);const got=await see();await pg.waitForTimeout(300);
+      ok(want!=='[null,null,null]'&&got===want,[k,'got',got,'want',want])}
+    ok(P.clean(),P.errors.join(' | '))});
   await t('a planned padel is padel on the board, not "other"',async()=>{await go(P,'all');
     const r=await pg.evaluate(()=>{smoAdd('padel');calBlockNav().ws=weekStart(today());const x=calPut({date:addDays(today(),1),sport:'other',sub:'padel',kind:'easy',dur:60});render();
       const e=[...document.querySelectorAll('.dsp .it')].find(n=>n.dataset.id===calKey(calItems(x.date,x.date,'all').find(i=>i.plan&&i.plan.id===x.id)));

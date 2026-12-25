@@ -344,11 +344,15 @@ function dksUnder(sc){
 function dksGo(sel,ws){const S=dksS();S.sel=sel;S.ex=-1;if(ws)calBlockNav().ws=weekStart(sel.d);dksDraw()}
 function dksPick(k,d){const i=dksFind(k,d);dksGo({k:k,d:d,f:i&&i.fact?i.fact.k+i.fact.id:''})}
 function dksDay(d){const S=dksS(), l=dksOf(calItems(d,d,'all'),dksScope()), i=l[0];dksGo(i?{k:calKey(i),d:d,f:i.fact?i.fact.k+i.fact.id:''}:{k:'',d:d})}
+/* The page of a workout: what calFactOpen() and calSee() (screen-cal.js) write into an onclick, called here. A string is
+   never run as code: the live site's security policy refuses it without a word (test/no-eval.test.js). */
+function dksFactPage(f){const id=safeId(f.id);if(f.k==='mind')go('smhist',{k:'meditate'});else if(f.k==='sess')histOpen(id);else actDetail(id)}
+function dksPage(i){const x=i.plan;if(!x)dksFactPage(i.fact);else go('calItem',x.est?{m:safeId(x.meso.id),w:x.meso.w,d:x.meso.d,date:x.date}:{id:x.id})}
 /* A row of the history: the workout, whichever plan it answers. */
 function dksRowTap(k,id,d){
   const f=calFacts(d,d).find(x=>x.k===k&&String(x.id)===String(id)); if(!f)return;
   const near=calList().filter(x=>x.fact&&x.fact.k===k&&x.fact.id===f.id).map(x=>x.date).concat(d), at=near.find(y=>calItems(y,y,'all').some(i=>i.fact===f)), i=at&&calItems(at,at,'all').find(j=>j.fact===f);
-  if(!i){(new Function(calFactOpen(f)))();return}
+  if(!i){dksFactPage(f);return}
   dksGo({k:calKey(i),d:at,f:k+f.id},1);window.scrollTo({top:0,behavior:ntCalm()?'auto':'smooth'});
 }
 function dksOpen(n){const S=dksS();S.ex=S.ex===n?-1:n;dksDraw()}
@@ -400,9 +404,9 @@ function dksMenuAt(x,y,title,items,by){
   m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';m.querySelector('button').focus({preventScroll:true});
 }
 function dksMenu(el,k,d,x,y){
-  const i=dksFind(k,d); if(!i)return; const p=i.plan, m=dksMeso(p), can=calCanMove(i), out=[], run=js=>(new Function(js))();
+  const i=dksFind(k,d); if(!i)return; const p=i.plan, m=dksMeso(p), can=calCanMove(i), out=[];
   if(m&&can&&!i.fact&&m.active&&mesoWeek(m)===p.meso.w)out.push([t('cal.start'),'play',()=>startDay(m.id,p.meso.d,p.meso.w)]);
-  out.push([t('dsport.openFull'),'fwd',()=>run(calSee(i))]);
+  out.push([t('dsport.openFull'),'fwd',()=>dksPage(i)]);
   if(can&&!i.fact&&(m||p.src==='stw'&&i.date>=today()))out.push([t('dsport.edit'),'edit',()=>m?go('mesoEdit',{id:m.id}):go('calEdit',{cal:p.id})]);
   if(p&&(can||!m))out.push(null);
   if(can)out.push([t(p.est?'cal.pin':'cal.move'),'calendar',()=>dksMove(k,d)]);
@@ -527,16 +531,16 @@ DESK_PLANS.train=v=>dkSport(v)||dkEndur(v);
 
 /* ---------- the sidebar: the pages of Sport under its name ---------- */
 const DKS_SIDE=[
-  {k:'plans',l:()=>t('plans.title'),on:['plans'],go:()=>go('plans')},
-  {k:'exList',l:()=>t('tabsc.exercises'),on:['exList','ex','lib'],go:()=>go('exList')},
-  {k:'meso',l:()=>t('dsport.planVol'),show:()=>!!dksProg(),on:['mesoEdit'],go:()=>go('mesoEdit',{id:dksProg().id})},
-  {k:'gear',l:()=>t('gear.title'),show:()=>GEAR_OPEN,on:['gear'],go:()=>go('gear')}];
+  {k:'plans',l:()=>t('plans.title'),on:/^plans$/,go:()=>go('plans')},
+  {k:'exList',l:()=>t('tabsc.exercises'),on:/^(exList|ex|lib)$/,go:()=>go('exList')},
+  {k:'meso',l:()=>t('dsport.planVol'),show:()=>!!dksProg(),on:/^mesoEdit$/,go:()=>go('mesoEdit',{id:dksProg().id})},
+  {k:'gear',l:()=>t('gear.title'),show:()=>GEAR_OPEN,on:/^gear/,go:()=>go('gear')}];
 function dksSideGo(k){const x=DKS_SIDE.find(i=>i.k===k);NAV=[];x.go()}
 /* Called by renderTabs(): stands after the Sport tab, seen from 1280 px while Sport is open (index.html). */
 function dksSide(bar){
   const b=bar.querySelector&&bar.querySelector('button[data-tab="train"]'); if(!b||!b.insertAdjacentElement)return;
   let e=bar.querySelector('.tsub'); const l=DKS_ON?DKS_SIDE.filter(x=>!x.show||x.show()):[], cur=NAV.length?NAV[NAV.length-1].screen:'';
-  const h=l.map(x=>'<button type="button" data-sub="'+x.k+'"'+(x.on.some(s=>cur===s||s==='gear'&&cur.indexOf('gear')===0)?' aria-current="true"':'')+' onclick="dksSideGo(\''+x.k+'\')">'+esc(x.l())+'</button>').join('');
+  const h=l.map(x=>'<button type="button" data-sub="'+x.k+'"'+(x.on.test(cur)?' aria-current="true"':'')+' onclick="dksSideGo(\''+x.k+'\')">'+esc(x.l())+'</button>').join('');
   if(!h){if(e)e.remove();return}
   if(!e){e=document.createElement('div');e.className='tsub';b.insertAdjacentElement('afterend',e)}
   if(e.__h!==h){e.__h=h;e.innerHTML=h}
