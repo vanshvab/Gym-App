@@ -99,7 +99,7 @@ const SCREEN_OF={
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
   /* the new design's tab pages (test/sweep.js ND_SCREENS): each mode of a tab is that tab's page (OPENED_FROM
      gives the mode), the cycle drawn on Health and More, and the beta's own screens */
-  'nd-sport-gym':'viewTrain','nd-sport-bike':'viewTrain','nd-sport-run':'viewTrain','nd-sport-swim':'viewTrain','nd-sport-other':'viewTrain',
+  'nd-sport-gym':'viewTrain','nd-sport-gym-month':'viewTrain','nd-sport-bike':'viewTrain','nd-sport-run':'viewTrain','nd-sport-swim':'viewTrain','nd-sport-other':'viewTrain',
   'nd-food-strategy':'viewFood','nd-food-recipes':'viewFood',
   'nd-recipe':'rcp','nd-recipe-two':'rcp','nd-recipe-own':'rcp','nd-recipe-mine':'recipe','nd-recipe-kept':'recipe','nd-recipes-mine':'viewFood','nd-recipes-mine0':'viewFood','nd-recipes-meal':'viewFood','nd-recipes-none':'viewFood','nd-recipes-reset':'viewFood',
   'sheet:recipe meal':'viewFood','sheet:recipe level':'viewFood','sheet:recipe labels':'rcp','sheet:recipe swap':'rcp',
@@ -191,7 +191,7 @@ function readIA(text){
 const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
   'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
   /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
-  'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},
+  'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-gym-month':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},
   'nd-sport-swim':{tab:'train',mode:'swim'},'nd-sport-other':{tab:'train',mode:'other'},
   'nd-food-strategy':{tab:'food',mode:'strategy'},'nd-food-recipes':{tab:'food',mode:'recipes'},
   'nd-recipes-mine':{tab:'food',mode:'recipes'},'nd-recipes-mine0':{tab:'food',mode:'recipes'},'nd-recipes-meal':{tab:'food',mode:'recipes'},'nd-recipes-none':{tab:'food',mode:'recipes'},'nd-recipes-reset':{tab:'food',mode:'recipes'},

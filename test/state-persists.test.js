@@ -226,7 +226,7 @@ const CONTROLS=[
    also:x=>is(x,{m:'vol',p:'month',gm:'vol',gp:'month'},'the card came back on another metric or period')},
 
   {name:'the Activity card on Sport: a year',
-   do:"NAV=[];TAB='train';render();document.querySelectorAll('.acb .k-seg button')[3].click()",
+   do:"NAV=[];TAB='train';render();document.querySelectorAll('.traincal .k-seg button')[3].click()",
    read:"({r:viewOf('act.range',''),gr:actRange()})",
    also:x=>is(x,{r:'y',gr:'y'},'the card came back on another period')},
   {name:'the summary by sport in Statistics: a year, and the gym chosen',

@@ -356,7 +356,8 @@ const grAt=(scr,par)=>nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}},{screen:'"+s
 const grId=k=>"{id:gearThings().find(function(x){return x.kind==='"+k+"'}).id}";
 const ND_SCREENS=[
   ['nd-health',        nd("NAV=[];TAB='health'")],
-  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
+  ['nd-sport-gym-month',nd(ndMode('sport.scope','gym')+"viewSet('act.range','m');NAV=[];TAB='train'")],   // the calendar of Gym on its month
+  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"viewSet('act.range','w');NAV=[];TAB='train'")],
   ['nd-sport-bike',    nd(ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
   ['nd-sport-run',     nd(ndMode('sport.scope','run')+"NAV=[];TAB='train'")],
   ['nd-sport-swim',    nd(ndMode('sport.scope','swim')+"NAV=[];TAB='train'")],
