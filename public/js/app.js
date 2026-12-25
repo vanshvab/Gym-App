@@ -149,6 +149,7 @@ function viewFor(cur,ob){
     if(cur.screen==='form')return viewForm(cur.params);
     if(cur.screen==='zones')return viewZones(cur.params);
     if(cur.screen==='calEdit')return viewCalEdit(cur.params);
+    if(cur.screen==='calStep')return viewCalStep(cur.params);
     if(cur.screen==='act')return viewAct(cur.params);
     /* gear, off until GEAR_OPEN (ui/screen-gear.js) */
     if(GEAR_OPEN){

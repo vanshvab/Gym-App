@@ -56,7 +56,7 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 - `domain/food*.js`, `data/food-icons.js`, and the food fixtures under `test/fixtures`
 
 ## 🚴 Endurance
-- `domain/train-load.js`, `thresholds.js`, `workout-build.js`, `ble*.js`, `endur-stats.js`, `cardio-rest.js`, `sport-map.js`
+- `domain/train-load.js`, `thresholds.js`, `workout-build.js`, `workout-verdict.js`, `ble*.js`, `endur-stats.js`, `cardio-rest.js`, `sport-map.js`
 
 ## 🧠 Brains (self-learning, MEV/MRV)
 - `domain/learn*.js`, `recovery.js`, `soreness.js`, `load.js`, `day-ready.js`, `explain.js`

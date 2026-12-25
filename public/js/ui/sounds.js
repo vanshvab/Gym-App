@@ -31,14 +31,23 @@ function sndChoice(ev){
   const s=ST.settings.sounds, v=s&&s[ev];
   return SND_KINDS.indexOf(v)>=0?v:SND_DEFAULT[ev];
 }
-/* The one audio context, made and resumed inside a tap. Mixed with whatever
-   is playing (navigator.audioSession 'ambient', Safari 16.4+). */
+/* What kind of sound the page makes (navigator.audioSession, Safari 16.4+). 'ambient' is the rule: a signal mixes
+   with whatever is playing and is silent with the ring/silent switch on. 'playback' is for a sound the person chose
+   to listen to, the breathing (ui/breath.js): heard with the switch on silent too, and other audio pauses for it.
+   Whoever asks for 'playback' gives it back: sndType('ambient'). */
+let SNDTYPE='ambient';
+function sndType(type){
+  SNDTYPE=type;
+  try{const s=navigator.audioSession; if(s&&s.type!==type)s.type=type}catch(e){}
+}
+/* The one audio context, made and resumed inside a tap. iOS leaves it 'suspended' until a tap and 'interrupted'
+   after a call, Siri or a while in the background: both are woken the same way. */
 function sndCtx(){
   try{
-    if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';
+    sndType(SNDTYPE);
     const C=window.AudioContext||window.webkitAudioContext; if(!C)return null;
     if(!SNDAC)SNDAC=new C();
-    if(SNDAC.state==='suspended'&&SNDAC.resume)SNDAC.resume();
+    if(SNDAC.state!=='running'&&SNDAC.state!=='closed'&&SNDAC.resume){const p=SNDAC.resume();if(p&&p.catch)p.catch(function(){})}
     return SNDAC;
   }catch(e){return null}
 }

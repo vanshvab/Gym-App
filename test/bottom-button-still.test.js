@@ -27,7 +27,9 @@ const near=(a,b)=>['x','y','w','h'].every(k=>Math.abs(a[k]-b[k])<0.6);
     if(!P){ok(false,width+': no browser');return}
     const p=P.page, look=()=>p.evaluate(read);
     const touch=()=>p.evaluate(()=>document.querySelector('#view .k-screen .k-body').dispatchEvent(new Event('touchstart',{bubbles:true})));
-    const open=async()=>{await p.evaluate(()=>go('calEdit',{sport:'run'}));await p.waitForTimeout(700)};
+    const open=async()=>{await p.evaluate(()=>{go('calEdit',{sport:'run'});
+      /* the builder's first workout fits a screen; a long one, as people build, does not */
+      SB.steps=[].concat(...Array(6).fill(SB.steps)).map((s,i)=>Object.assign(JSON.parse(JSON.stringify(s)),{id:'t'+i}));render()});await p.waitForTimeout(700)};
     await p.evaluate(()=>{TAB='train';NAV=[];render()});await open();
     const a=await look();must(a.pos==='sticky'&&a.page>height+40,'the builder, its bar, a page that scrolls: '+JSON.stringify(a));
     await p.evaluate(()=>scrollTo(0,99999));await p.waitForTimeout(100);const end0=await look();
@@ -39,13 +41,13 @@ const near=(a,b)=>['x','y','w','h'].every(k=>Math.abs(a[k]-b[k])<0.6);
     ok(new Set(f).size===1&&f[0]===b.y,width+': one place in every frame of a scroll',f);
     const end=await look();
     ok(near(end0,end)&&end.at===end0.at&&Math.abs(end.gap-end0.gap)<0.6,width+': the end of the page stands above the bar as before',{end0,end});
-    await p.evaluate(()=>sbStep(safeId(SB.steps[0].id)));await p.waitForTimeout(600);
+    await p.evaluate(()=>sbMore());await p.waitForTimeout(600);
     const sh=await p.evaluate(()=>getComputedStyle(document.querySelector('#view .k-bar')).position);
     await p.evaluate(()=>closeSheet());await p.waitForTimeout(700);
     /* a busy machine starts the page's own way back (.38 s) late: looked at once it has ended; three seconds later is a fault */
     await p.evaluate(async()=>{const m=document.querySelector('main');for(let i=0;i<75&&(m.getAnimations().length||getComputedStyle(m).transform!=='none');i++)await new Promise(r=>setTimeout(r,40))});const c=await look();
     ok(sh==='sticky'&&near(a,c)&&c.at===end0.at,width+': a sheet opened and closed leaves it in its place',{sh,c});
-    await touch();const id=await p.evaluate(()=>{const i=document.querySelector('#view .k-field input');return'#'+i.id});
+    await touch();const id=await p.evaluate(()=>{const i=document.querySelector('#view .sb-name');return'#'+i.id});
     await P.keyboard(300,id);await P.settled();const k=await look();
     await p.evaluate(()=>document.activeElement.blur());await P.keyboard(0);await P.settled();await p.waitForTimeout(500);const k2=await look();
     ok(Math.abs(k.y+k.h-(height-300))<=1&&near(a,k2),width+': on the keyboard while it is up, and back after it',{k,k2});
