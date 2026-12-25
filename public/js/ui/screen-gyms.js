@@ -309,8 +309,19 @@ function gymAddNo(id){
   });
   window.__pickeq='=machine';fillPick();
 }
-function gyKitSummary(g,all){
-  const missing=gymMissing(g), count=missing.length+g.no.length+(g.eq.bodyweight===false?1:0);
+/* What is missing and stands behind no machine of the list: a whole group as one row, anything else as itself, so the
+   number on top is the number of rows that say "Missing". covered: the things the machine rows already name. */
+function gyMissRows(id,covered){
+  const g=gymState(id), groups=EQ_CLASSES.filter(([k])=>k!=='machine'&&!gymClassOn(k,id));
+  const inGroup=groups.concat(g.eq.machine===false?[['machine']]:[]).reduce((s,[k])=>s.concat(GYM_CLASS[k]||[]),[]);
+  const row=(label,pic,onclick)=>uiRow({cls:'gymrow gymgone wk-wrap',pic,label,value:t('gymkit.gone'),onclick,chev:true});
+  return groups.map(([k,label])=>row(label,eqFilterPic(k),"go('gymMiss',{id:'"+id+"',groups:true})"))
+    .concat(gymMissing(g).filter(i=>!inGroup.includes(i)&&!covered.has(i)).map(function(i){
+      const c=GYM_CATS.find(x=>x.items.includes(i));
+      return row(gyItem(i),stationPic(i),c?"go('gymCat',{id:'"+id+"',cat:'"+c.id+"'})":"go('gymMiss',{id:'"+id+"'})");
+    }));
+}
+function gyKitSummary(g,all,count){
   if(!count)return t('gymkit.all');
   const gone=all.filter(e=>g.no.includes(e.id)||g.eq[e.eq]===false||gymNeedMiss(e,g).length);
   return t('gymkit.summary',{count,n:gone.length});
@@ -321,9 +332,10 @@ function gyMachineRows(id){
   for(const m of ST.mesos||[])for(const d of m.days||[])for(const slot of d.slots||[])planned.add(slot.exId);
   const picks=all.filter(e=>e.eq==='machine'&&(used.has(e.id)||planned.has(e.id)||GY_DEFAULT_MACHINES.includes(e.id)))
     .sort((a,b)=>Number(planned.has(b.id))-Number(planned.has(a.id))||(used.get(b.id)||0)-(used.get(a.id)||0)||exShown(a).localeCompare(exShown(b)));
-  const ids=[...new Set(g.no.concat(picks.map(e=>e.id)))], off=g.eq.machine===false;
+  const covered=new Set(), ids=[...new Set(g.no.concat(picks.map(e=>e.id)))], off=g.eq.machine===false;
   const rows=ids.map(exById).filter(Boolean).map(e=>{
     const gone=g.no.includes(e.id), miss=gymNeedMiss(e,g), on=!gone&&!miss.length&&g.eq[e.eq]!==false;
+    miss.forEach(i=>covered.add(i));
     const station=stationNeed(e).find(i=>GYM_GEAR.includes(i));
     const cat=GYM_CATS.find(c=>c.items.includes(miss[0]));
     const click=gone||!miss.length?'gymNo('+JSON.stringify(id)+','+JSON.stringify(e.id)+')':
@@ -332,7 +344,8 @@ function gyMachineRows(id){
       label:exShown(e),sub:miss.length?t('gymkit.station',{name:gyItem(miss[0])}):'',value:t(on?'gymkit.here':'gymkit.gone'),
       onclick:click,attr:'aria-pressed="'+on+'"'+(off?' disabled':'')})};
   }).sort((a,b)=>Number(a.on)-Number(b.on));
-  return uiStack('<div class="gy-summary" role="status">'+esc(gyKitSummary(g,all))+'</div>',
+  const other=gyMissRows(id,covered);
+  return uiStack('<div class="gy-summary" role="status">'+esc(gyKitSummary(g,all,other.length+rows.filter(r=>!r.on).length))+'</div>',other.length?uiList(other):'',
     '<div><h3>'+esc(t('gymkit.machines'))+'</h3><p class="gy-nt">'+esc(t(off?'gymkit.disabled':'gymkit.first'))+'</p></div>',
     off?uiBtn(t('gymkit.groups'),"go('gymMiss',{id:'"+id+"',groups:true})"):'',
     uiList(rows.map(r=>r.html)),off?'':uiBtn(t('gymkit.another'),gyJs('gymAddNo',id)));

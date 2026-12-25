@@ -3,7 +3,7 @@
 const {boot,must}=require('./probe.js');
 const assert=require('node:assert/strict');
 (async()=>{
-  const P=await boot({seed:'lifter',lang:'en'});must(P,'browser');
+  const P=await boot({strictCsp:true,seed:'lifter',lang:'en'});must(P,'browser');
   const page=P.page, ev=(f,x)=>page.evaluate(f,x);
   page.setDefaultTimeout(5000);
   let n=0;
@@ -105,6 +105,37 @@ const assert=require('node:assert/strict');
     assert.deepEqual(gyms[1].no,['s_hack_squat']);assert.equal(gyms[1].eq.barbell,false);
     assert.deepEqual(P.errors,[]);
     pass('changing the displayed gym never edits the other one');
+    /* The number on top is what the list says: a group switched off, a rack, a leg curl, two movements marked by hand. */
+    const shows=()=>ev(()=>({say:+/\d+/.exec(document.querySelector('.gy-summary').textContent)?.[0]||0,rows:[...document.querySelectorAll('.gy-kit .k-value')].filter(e=>e.textContent===t('gymkit.gone')).length,
+      other:[...document.querySelectorAll('.gymgone .k-label')].map(e=>e.textContent)}));
+    const kit=g=>ev(g=>{ST.profile.gym=g;ST.profile.gyms={};save();TAB='me';NAV=[];render();go('gyms')},g);
+    await kit({eq:{band:false},no:['s_hack_squat','s_leg_press'],lack:['rack','legcurl'],asked:true});await page.waitForTimeout(280);
+    assert.deepEqual(await shows(),{say:5,rows:5,other:await ev(()=>[EQ_CLASSES.find(k=>k[0]==='band')[1],gyItem('rack')])});
+    await tap('.gymgone:nth-child(2)');await at('gymCat');await back('gyms');await tap('.gymgone');await at('gymMiss');await back('gyms');
+    await kit({eq:{},no:[],lack:['legpress'],asked:true});await page.waitForTimeout(280);
+    const one=await shows();assert.equal(one.say,one.rows);assert.ok(one.rows>=1);assert.deepEqual(one.other,[]);
+    await kit({eq:{machine:false},no:[],asked:true});await page.waitForTimeout(280);
+    const off=await shows();assert.equal(off.say,off.rows);assert.ok(off.rows>10);
+    await kit({eq:{},no:[],asked:true});await page.waitForTimeout(280);assert.deepEqual(await shows(),{say:0,rows:0,other:[]});
+    pass('the number of missing things is the number of rows that say so, whichever way they were marked');
+    await ev(()=>{ST.profile.limb=[{limb:'leg',since:'2026-12-01'},{limb:'arm',side:'r',since:'2026-12-02'}];
+      ST.profile.inj=[{area:'knee',how:'tear',since:'2026-12-01',off:[]},{area:'knee',how:'tweak',since:'2026-12-03',off:[]}];save();TAB='me';NAV=[];render();go('myBody')});await page.waitForTimeout(280);
+    const cards=page.locator('.bp-grid .k-row[onclick*=bodyPlace]');assert.equal(await cards.count(),2);
+    await cards.nth(1).click();await page.waitForTimeout(280);await tap('#view .del');await confirm();
+    assert.deepEqual((await ev(()=>ST.profile.inj)).map(x=>x.how),['tear']);await at('myBody');
+    await tap('.bp-grid .k-row .del');await confirm();
+    assert.deepEqual(await ev(()=>ST.profile.limb.map(x=>x.side)),['r']);
+    pass('an old mark with no side, and two marks of one place, are each seen and removed alone');
+    await page.setViewportSize({width:1440,height:900});
+    for(const s of ['myBody','gyms']){
+      await ev(s=>{TAB='me';NAV=[];render();go(s)},s);await page.waitForTimeout(400);
+      const r=await ev(()=>{const b=e=>e.getBoundingClientRect(),q=s=>[...document.querySelectorAll(s)].map(b),g=b(document.querySelector('.bp-grid,.gy-overview')),L=q('.bp-limb'),R=q('.gy-kit [aria-pressed]');
+        return{w:g.width,side:document.documentElement.scrollWidth-innerWidth,limbs:new Set(L.map(x=>x.top+':'+x.height)).size,cols:new Set(R.map(x=>Math.round(x.left))).size,fig:q('.bp-figure').map(x=>[x.width,x.bottom])}});
+      assert.ok(r.w>=1100&&r.w<=1200&&r.side<=0,JSON.stringify(r));
+      if(s==='myBody'){assert.equal(r.limbs,1);assert.ok(r.fig.every(x=>x[0]>200&&x[1]<900),JSON.stringify(r))}else assert.equal(r.cols,2);
+    }
+    assert.deepEqual(P.errors,[]);
+    pass('on a computer both take 1100 to 1200 px: the figure whole and large, limbs in one even row, machines in two columns');
     console.log(n+' passed, 0 failed');
   }finally{await P.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

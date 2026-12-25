@@ -80,15 +80,18 @@ function viewMyBody(){
   const cards=entries.map((x,i)=>{
     const k=x.area,a=INJURY_AREAS[k], how=INJURY_HOW[x.how||'tweak'];
     const sub=[!x.how||x.how==='tweak'?t('bodyplace.bother'):how&&how.n,bpSince(x),x.dx?t('bodyplace.doctor'):''].filter(Boolean).join(' · ');
-    return uiList([uiRow({cls:'wk-wrap',pic:bpMini(k),label:a?a.n:k,sub,onclick:a?bpAreaOpen(k):"go('bodyPlace',{i:"+i+"})",chev:true})+
+    return uiList([uiRow({cls:'wk-wrap',pic:bpMini(k),label:a?a.n:k,sub,onclick:a&&entries.findIndex(y=>y.area===k)===i?bpAreaOpen(k):"go('bodyPlace',{i:"+i+"})",chev:true})+
       '<div class="bp-change">'+esc(bpChange(x))+'</div>']);
   });
   const keep='<div class="bp-keep">'+BP_LIMBS.map((_,i)=>bpLimb(i)).join('')+'</div>';
+  /* A mark this screen did not make (no side, a limb it does not draw) still holds the plan back: it is shown and can go. */
+  const old=bpLimbs().filter(x=>!BP_LIMBS.some(([l,s])=>x.limb===l&&x.side===s)).map(x=>uiRow({cls:'wk-wrap',label:(LIMB_OUT[x.limb]||{n:x.limb}).n,sub:bpSince(x),
+    end:delBtn(t('bodyplace.remove'),t('bodyplace.removeSub'),()=>limbDrop(x))}));
   const routine=uiList([uiRow({cls:'wk-wrap',pic:'<img src="img/places/suitcase-s.webp" alt="" width="48" height="48">',label:t('bodyplace.routine'),
     sub:t('bodyplace.routineSub'),onclick:"go('bodyRoutine')",chev:true})]);
   return uiScreen({title:t('bodyplace.title'),body:'<div class="bp-grid">'+visual+uiStack(
     cards.length?'<h3>'+esc(t('bodyplace.count',{n:cards.length}))+'</h3>':'',...cards,
-    '<h3>'+esc(t('bodyplace.keep'))+'</h3>',keep,bpLimbs().length?bpNote(t('bodyplace.warn')):'',routine,about)+'</div>'});
+    '<h3>'+esc(t('bodyplace.keep'))+'</h3>',keep,old.length?uiList(old):'',bpLimbs().length?bpNote(t('bodyplace.warn')):'',routine,about)+'</div>'});
 }
 function viewBodyAreas(){
   return uiScreen({title:t('bodyplace.places'),body:uiList(Object.keys(INJURY_AREAS).map(k=>{
