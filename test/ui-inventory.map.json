@@ -13658,6 +13658,55 @@
   "block": "planLook",
   "view": "як є"
  },
+ "install-card|button|Do not offer again": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "новий"
+ },
+ "install-card|button|Show how": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "новий"
+ },
+ "sheet:install: a copy first|button|About the copy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: a copy first",
+  "view": "новий"
+ },
+ "sheet:install: a copy first|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: a copy first",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Cycle and how you feel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
+ "sheet:install: steps|button|Got it": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "install: steps",
+  "view": "новий"
+ },
  "planLook|button|Person": {
   "tab": "train",
   "mode": "gym",

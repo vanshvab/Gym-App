@@ -31,6 +31,7 @@ const SCREENS=[
   ['pro',           "PROON=true;NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
   ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
+  ['training: put it on the phone', "window.__due=window.__due||[instDue,instWay];instDue=()=>true;instWay=()=>'steps';setTimeout(()=>{[instDue,instWay]=window.__due},0);TAB='train';NAV=[]"],
   ['food',       "TAB='food';NAV=[]"],
   ['crew',       "TAB='crew';NAV=[]"],
   ['progress',   "TAB='prog';NAV=[]"],
@@ -147,6 +148,8 @@ const GEAR_SEED="GEAR_OPEN=true;if(ST.cloud&&ST.cloud.consent)ST.cloud.consent.g
   "gearCareDone(gearAddCare(b,{kind:'lube',every:{m:'km',v:300}}),addDays(today(),-4));gearAddCare(r,{kind:'check',every:{m:'km',v:700}});gearAddCare(s,{kind:'edge',every:{m:'days',v:3}})})()}";
 const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(function(a){return!/^gr\\d/.test(a.id)});";
 const SHEETS=[
+  ['install: steps', 'instShow', "{photos:2,cycle:true,rides:true,gyms:true},true"],
+  ['install: a copy first', 'instMsg', "'inst.onlyT','inst.onlyS',uiBtn(t('inst.onlyB'),'closeSheet()','primary')"],
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
   ['zones: what a threshold is', 'thrInfo'],
@@ -295,7 +298,8 @@ const UK_ALLOWED=new Set([
   'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
   'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
-  'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
+  'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)
+  'Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
