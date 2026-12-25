@@ -55,7 +55,7 @@ function viewEndur(sc){
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then logging, form and the profile. */
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
-  if(sc!=='other')parts.push(sportPlan(sc),calBlock(sc),plan.next);
+  parts.push(sc==='other'?'':sportPlan(sc),calBlock(sc),plan.next);
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
@@ -65,7 +65,7 @@ function viewEndur(sc){
   if(sc!=='other')parts.push(formTiles(sc,1));
   parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([sc==='other'?calRow(sc):'',gearRow(sc),
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);

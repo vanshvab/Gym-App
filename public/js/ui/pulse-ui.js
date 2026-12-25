@@ -200,14 +200,7 @@ async function pushOff(silent){
 function pushRedraw(){renderBg()}
 function pushSet(v){v==='1'?pushOn():pushOff()}
 function pushDismiss(){ST.settings.pushAsked=true;save();render()}
-function pushHomeSheet(){
-  sheet('<h3>Сповіщення на iPhone</h3>'+
-    '<p class="sm muted" style="margin:6px 0 14px">iPhone надсилає сповіщення лише застосункам на головному екрані. Один раз:</p>'+
-    '<ol class="hsteps"><li>'+icon('share',18)+'<span>Поділитися в Safari</span></li>'+
-    '<li>'+icon('plus',18)+'<span>«На початковий екран»</span></li>'+
-    '<li>'+icon('bell',18)+'<span>Відкрий OVERHUMAN з екрана й увімкни тут сповіщення</span></li></ol>'+
-    '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Зрозуміло</button>');
-}
+function pushHomeSheet(){instSteps(null,true)}    // the same steps as the install card, records checked first (ui/install-card.js)
 /* The settings row for it, in the voice of whatever state it is in. */
 function pushRow(){
   const st=pushState();

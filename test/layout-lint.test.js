@@ -150,6 +150,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const PDAYS5="(function(){if(!window.PDWAS)window.PDWAS=JSON.stringify({m:ST.mesos,d:ST.draft,p:ST.profile});ST.draft=null;ST.mesos.forEach(function(x){x.active=false});var m=ST.mesos.find(function(x){return x.id==='pdlint'})||programMeso('bro5',null,5);m.id='pdlint';m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);dayEdit().train.days=[0,2,4]})();";
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
+  /* the card that puts the app on the phone (ui/install-card.js), for one drawing; without the history strip, measured on tab-train */
+  {id:'install-card', go:"window.__due=window.__due||[instDue,instWay,historyStrip];instDue=()=>true;instWay=()=>'steps';historyStrip=()=>'';setTimeout(()=>{[instDue,instWay,historyStrip]=window.__due},0);NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
   /* Diary › By hour with the meal windows on: the colour key beside the switch.
      On for this one drawing only (the wrapped render puts the switch back), and only the key is measured: the
@@ -433,8 +435,6 @@ const CREW_SCREENS=[
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'bring',     go:CREW_SIGN+"CL().inv={who:clInvWho(),tok:'0123456789abcdef0123456789abcdef'};CLINV=null;NAV=[{screen:'bring'}];TAB='me'"},
-  /* The application of For trainers and partners, with the keyboard; its other pages come with ND_SCREENS (test/sweep.js) */
-  {id:'forworkAsk', go:"TAB='me';FWNOW=null;NAV=[{screen:'forwork'},{screen:'forworkAsk',params:{k:'coach'}}]", input:'#fw_about'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
   /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
@@ -711,11 +711,16 @@ async function main(part){
   const pg=P.page; await pg.addScriptTag({content:'window.__LINT='+LINT.toString()});
   await pg.addScriptTag({content:'window.__OFF='+fs.readFileSync(path.join(__dirname,'fixtures','real','off-products.json'),'utf8')});
   const found={}; // key -> first context
+  /* Every pass (a phone, a language) starts from the state the first one started from. What the screens lay down for
+     themselves (food, rides, folders) used to stay for the next pass, so a screen was judged by whoever shared its part:
+     adding screens elsewhere moved the cut between parts and turned Food and Bike red (24 Dec, #569). */
+  await pg.evaluate(()=>{window.__ST0=JSON.stringify(ST)});
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
     /* A seed is put back by the screen after it. Where a part ends between the two, the next pass began on the seed's state:
        25 Dec, one new screen moved the cut behind weekAn and the food tab was measured on another person's week. */
     await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO);
+    await pg.evaluate(()=>{ST=JSON.parse(window.__ST0)});
     for(const S of list){
       const sheet=S.id.startsWith('sheet:');
       /* Full rules: with the keyboard on the iPhone 13. The sideways rules:

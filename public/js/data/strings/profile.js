@@ -3,6 +3,14 @@
 strings('profile',{
   /* the ready avatars: what VoiceOver says for each, and when one could not be loaded */
   avaOwn: ['Upload your photo', 'Завантажити своє фото'],
+  cameBoth: ['Name and photo taken from Google.', 'Імʼя й фото взято з Google.'],
+  cameName: ['Name taken from Google.', 'Імʼя взято з Google.'],
+  camePhoto: ['Photo taken from Google.', 'Фото взято з Google.'],
+  cameApple: ['Name taken from Apple.', 'Імʼя взято з Apple.'],
+  cameChange: ['Change', 'Змінити'],
+  askName: ['What’s your name?', 'Як тебе звати?'],
+  coming: ['Loading your profile…', 'Завантажую твій профіль…'],
+  late: ['Your profile has not loaded yet. It will come once you are online.', 'Профілю ще немає на телефоні. Зʼявиться, щойно буде звʼязок.'],
   avaMine: ['Your photos', 'Твої фото'],
   avaMineN: ['Your photo {n}', 'Твоє фото {n}'],
   avaTitle: ['Profile photo', 'Фото профілю'],

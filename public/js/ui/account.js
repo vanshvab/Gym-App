@@ -22,7 +22,19 @@ function googleBtn(){
 const googleMark=()=>'<button type="button" class="k-btn signin-way googlebtn" aria-label="'+esc(t('signin.google'))+'" onclick="authGoogle()"><img src="img/google/g-neutral.png" alt="" width="60" height="60"></button>';
 /* A full page move, not fetch: the provider has to show its own screen, and
    an embedded view is refused by Google anyway. */
-function authGoogle(){ location.href='/api/auth/google/start' }
+function authGoogle(){authLeave('google')}
+/* From the Home Screen iOS puts its browser bars over this very page the moment it leaves for the provider's, and for
+   the seconds that one loads the form under them read as a second sign-in (Ivan, 24 Dec: «Виглядає як браузер по кліку на
+   еппл та гугл»). So the form steps aside for where we are going; Back, or a page that never came, brings it back. */
+let AUTHBACK=null;
+function authLeave(way){
+  uiFormKeep();FORMNOW=null;               // the email being typed waits for a return; the form that goes away does not save itself empty
+  SIGN_LEAVE=way;render();
+  clearTimeout(AUTHBACK);AUTHBACK=setTimeout(authStay,20000);
+  setTimeout(function(){location.href='/api/auth/'+way+'/start'},50);     // drawn first
+}
+function authStay(){clearTimeout(AUTHBACK);if(!SIGN_LEAVE)return;SIGN_LEAVE='';render()}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('pageshow',function(e){if(e.persisted)authStay()});
 
 /* ---------- Sign in with Apple (Ivan, 24 Dec; worker/apple.js) ----------
    On the website the button stands once the server has its keys (appleWeb) and Apple's logo file is really there; until
@@ -62,7 +74,7 @@ function appleBtn(){
 const APPLE_SAY={'apple.mail':'signin.appleMail','apple.down':'signin.appleDown'};
 const appleSay=c=>t(APPLE_SAY[c]||'signin.appleNo');
 async function authApple(){
-  if(storeApp()===''){location.href='/api/auth/apple/start';return}
+  if(storeApp()===''){authLeave('apple');return}
   const say=x=>{const el=$('#au_msg');if(el)el.textContent=x};
   say('');
   try{
@@ -102,6 +114,13 @@ async function authLanding(){
   }catch(e){SIGN_LAND=false;render();toast(tr(e.message)||'Не вдалось завершити вхід');return false}
 }
 /* What happens once a session exists, whichever door it came through. */
+let LANDING=false;      // signed in a moment ago: the account's answers and its copy are on their way
+/* What the sign-in put into an empty profile, said once, with the way to change it. */
+function profileCame(named,photo){
+  const tx=named&&photo?t('profile.cameBoth'):photo?t('profile.camePhoto'):CL().via==='google'?t('profile.cameName'):CL().via==='apple'?t('profile.cameApple'):'';
+  if(typeof renderBg==='function')renderBg();
+  if(tx)toast(tx,{kind:'ok',action:{label:t('profile.cameChange'),fn:function(){idSheet()}}});
+}
 function authLanded(r){
   /* Ivan, 20 Dec 2026: an account's data never goes into another account. This phone
      may still hold another account's state that never reached it (its session ran out
@@ -119,8 +138,9 @@ function authLanded(r){
   if(typeof openFlush==='function')openFlush();
   /* The account's consents decide whether there is a copy to fetch; the two
      questions are asked here, at sign-in, if the account has no answer yet. */
+  LANDING=true;
   (typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)})
-    .then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush();if(typeof aiFeatSync==='function')aiFeatSync()});render();
+    .then(()=>{LANDING=false},e=>{LANDING=false;throw e}).then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush();if(typeof aiFeatSync==='function')aiFeatSync()});render();
 }
 /* The new session is given back to the server unused: its token was never kept. */
 function authRefuse(r,why){

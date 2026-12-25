@@ -34,6 +34,7 @@ const SIGN_CODE_MS=10*60*1000;      // how long a code lives (worker/index.js CO
 let SIGN_PIC='';                    // the picture on screen now
 let SIGN_MSG='';                    // a refusal that outlives a redraw (another account's data is here)
 let SIGN_LAND=false;                // back from Google, the session on its way
+let SIGN_LEAVE='';                  // 'apple' or 'google': on the way to their page (ui/account.js authLeave)
 let SIGN_OWN=0;                     // the one sheet this screen opens itself: 1 asked for, 2 up
 
 const signRows=()=>SIGN_PICS.filter(x=>!x.only||x.only===LANGUAGE());
@@ -60,17 +61,17 @@ const signinStep=()=>CL().email&&Date.now()-(+CL().codeAt||0)<SIGN_CODE_MS?'code
 function signinSent(on){CL().codeAt=on?Date.now():0;SIGN_MSG='';save()}
 
 function viewSignin(){
-  const p=signRow(SIGN_PIC), code=!SIGN_LAND&&signinStep()==='code';
+  const p=signRow(SIGN_PIC), away=SIGN_LAND||!!SIGN_LEAVE, code=!away&&signinStep()==='code';
   const own=!syncEmpty(syncSnapshot()), who=syncOwner()?CL().ownerName:'';
-  const lead=SIGN_LAND?'':code?esc(t('signin.codeS',{email:CL().email})):esc(who?t('signin.again',{handle:who}):own?t('signin.keep'):t('signin.lead'));
+  const lead=away?'':code?esc(t('signin.codeS',{email:CL().email})):esc(who?t('signin.again',{handle:who}):own?t('signin.keep'):t('signin.lead'));
   signOptLoad();
-  if(!code&&!SIGN_LAND)setTimeout(function(){if(document.querySelector('.signin #au_mail'))uiFormDraft('signin','.signin')},0);
+  if(!code&&!away)setTimeout(function(){if(document.querySelector('.signin #au_mail'))uiFormDraft('signin','.signin')},0);
   const field=(id,label,more)=>'<label class="k-field"><input id="'+id+'" aria-label="'+esc(label)+'" '+more+'></label>';
   return'<div class="signin'+(code?' code':'')+'">'+
     (invShown()?uiBack('signinInvite()'):'')+
     '<div class="signin-pic'+(p.wide?' wide':'')+'"><img src="img/signin/'+p.id+'.webp" alt="" draggable="false" decoding="async"></div>'+
     '<h1>'+esc(code?t('signin.codeT'):p.say())+'</h1>'+
-    (SIGN_LAND?uiWait(t('signin.wait')):
+    (away?uiWait(SIGN_LAND?t('signin.wait'):SIGN_LEAVE==='apple'?t('signin.toApple'):t('signin.toGoogle')):
     '<p class="signin-lead">'+lead+'</p>'+
     (code?field('au_code',t('signin.code'),'type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" data-nodraft '+
         'oninput="this.value=this.value.replace(/\\D/g,\'\');if(this.value.length===6)authVerify()"')+

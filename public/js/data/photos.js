@@ -53,6 +53,9 @@ function photoGive(from){
 }
 const photoPut=(id,blob)=>{const k=photoKeyOf(photoOwner(),id);return photoJoin().then(()=>photoTx('readwrite',s=>s.put(blob,k)))};
 const photoGet=id=>{const k=photoKeyOf(photoOwner(),id);return photoJoin().then(()=>photoTx('readonly',s=>s.get(k))).catch(function(){return null})};
+/* The ids of every photo the phone's owner has here. */
+const photoKeys=()=>{const o=photoOwner(), pre=o?'@'+o+'/':'';
+  return photoJoin().then(()=>photoTx('readonly',s=>s.getAllKeys())).then(ks=>(ks||[]).map(String).filter(k=>pre?k.indexOf(pre)===0:k.charAt(0)!=='@').map(k=>k.slice(pre.length)))};
 const photoDel=id=>{const k=photoKeyOf(photoOwner(),id);return photoJoin().then(()=>photoTx('readwrite',s=>s.delete(k))).catch(function(){})};
 /* Every photo of `from` becomes `to`'s, in one transaction — nobody's joining the first
    account signed into, a deleted account's staying on the phone as nobody's. One the new

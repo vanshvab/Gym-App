@@ -285,7 +285,7 @@ function syncGuardPush(snap){
   return snap;
 }
 function syncKeepDecisions(incoming,local){
-  if(!CL().rev)return incoming;          // nothing was ever decided on this device
+  if(syncFirst())return incoming;          // nothing was ever decided on this device
   for(const p0 of SYNC_DECISIONS)for(const p of syncDecPaths(p0,[local,incoming])){
     const mine=syncPath(local,p.slice(0,-1)), theirs=syncPath(incoming,p.slice(0,-1));
     if(!mine||!theirs)continue;
@@ -696,9 +696,43 @@ function syncApply(state){
    this device's records are added to it — a fresh phone's blank profile must
    not overwrite the real one. Synced before and both changed: this device
    wins the settings, and the records are joined. */
+/* The account's copy arrives on a phone it has never been on: at a first sign-in, whichever door it came through. A phone
+   that held it and only lost its session (CL().mine, data/api.js authKeep) is not one: what it changed since is news. */
+const syncFirst=()=>!CL().rev&&!CL().mine;
+/* ---------- signing in only fills what is empty ----------
+   Ivan, 24 Dec: «Якщо вже дані заповнені, і людина входить іншим методом, вони не мають змінюватись, лише доповнюватись».
+   What the account holds stays: a value, a list of ticks, a decision, however late the phone's own is. A field cleared on
+   purpose has its time in `stamps` and is an answer too. The phone gives only what the account does not have, and its
+   records join. A default is an answer in an account somebody lives with: kilograms nobody ever tapped are their unit. */
+function syncGive(a,b,d,lived){
+  if(a===undefined||a===null||(a===''&&typeof b==='string'))return b===undefined?a:b;
+  if(b===undefined||b===null)return a;
+  if(Array.isArray(a)&&Array.isArray(b))return syncMerge(a,b);
+  if(syncAt(a)!==null)return a;
+  if(syncRec(a)&&syncRec(b)){
+    if(!Object.keys(a).length||syncAt(b)!==null&&d&&syncHash(JSON.stringify(a))===syncHash(JSON.stringify(d)))return b;
+    const out=Object.assign({},b), dd=syncRec(d)?d:{};
+    for(const k in a)out[k]=syncGive(a[k],b[k],dd[k],lived);
+    return out;
+  }
+  return a===d&&b!==d&&(!a||!lived)?b:a;
+}
+function syncFillIn(server,local){
+  const sa=syncRec(server.stamps)?server.stamps:{}, p=syncRec(server.profile)?server.profile:{};
+  /* A name a sign-in brought is nobody's life in the account yet, or the order of the doors would decide the units. */
+  const lived=!syncEmpty(Object.assign({},server,{profile:sa['profile.name']?p:Object.assign({},p,{name:''})}));
+  const out=syncTidy(syncGive(server,local,blank(),lived)), la=syncRec(local.stamps)?local.stamps:{};
+  const put=function(path,f){const src=syncPath(server,path), dst=syncPath(out,path);if(src&&dst&&Object.prototype.hasOwnProperty.call(src,f))dst[f]=Array.isArray(src[f])?src[f].slice():src[f]};
+  for(const k in sa)if(sa[k]&&!/^(pick|rec):/.test(k)){const i=k.lastIndexOf('.');put(k.slice(0,i).split('.'),k.slice(i+1))}
+  for(const p of SYNC_PICKS){const f=p[p.length-1], src=syncPath(server,p.slice(0,-1)), l=src&&src[f];if(Array.isArray(l)&&(l.length||sa[syncPickKey(p)]))put(p.slice(0,-1),f)}
+  /* The goal is a copy of the phase (syncApply): with no phase and no answer in the account it is only the default. */
+  if(!sa['profile.goal']&&!(server.food||{}).phase&&p.goal===blank().profile.goal&&(local.profile||{}).goal)out.profile.goal=local.profile.goal;
+  out.stamps=Object.assign({},la,sa);
+  return out;
+}
 function syncCombine(server){
-  const local=syncSnapshot(), fresh=!CL().rev, d=blank();
-  const out=syncTidy(fresh?syncMerge(server,local,d):syncMerge(local,server,d));
+  const local=syncSnapshot(), fresh=syncFirst(), d=blank();
+  const out=fresh?syncFillIn(server,local):syncTidy(syncMerge(local,server,d));
   /* The theme's '' is an answer, "as the system", not a blank: a new phone nobody has set must not darken the account. */
   if(fresh&&syncRec(server.settings)&&!server.settings.theme&&syncRec(local.settings)&&local.settings.theme===d.settings.theme)out.settings.theme='';
   /* A device that has never synced takes the account's answers whole, which
@@ -708,7 +742,7 @@ function syncCombine(server){
   /* A deletion is a decision like any other and travels in both
      directions, including to the device that has never synced: otherwise a
      new phone resurrects everything its owner ever threw away. */
-  return syncSweepGone(syncSettleRecs(syncSettlePicks(fresh?out:syncByTime(out,local,server),local,server),local,server),local,server);
+  return syncSweepGone(fresh?out:syncSettleRecs(syncSettlePicks(syncByTime(out,local,server),local,server),local,server),local,server);
 }
 /* A device with nothing on it yet: no sessions, plans, weights or food — and
    nothing answered about the person either. That last part was missing, and
@@ -854,7 +888,7 @@ async function syncPull(){
   let moved=false;
   const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||syncEmpty(local);
   if(pure){
-    if(!CL().rev&&ST.settings&&ST.settings.lang)       // a fresh device keeps the language just chosen on it
+    if(!CL().rev&&ST.settings&&ST.settings.lang&&!(server.settings||{}).lang)       // only an account with no language takes the phone's
       server.settings=Object.assign({},server.settings||{},{lang:ST.settings.lang});
     /* Taking the account's copy whole is right for everything that merely
        accumulated, and wrong for anything somebody decided: a push does not
@@ -875,12 +909,27 @@ async function syncPull(){
    rebuilds every node, so a photo reloads, a strip loses its place and a
    section that was opened closes. */
 function syncShown(){return syncHash(JSON.stringify(ST,function(k,v){return k==='cloud'||k==='synclog'?undefined:v}))}
+/* The account's name, from Google, Apple or the account card, goes into a profile that has none (Ivan, 24 Dec: «No name»
+   after signing in with either: the name stopped at the server). Only once the account's own copy has been here: a name
+   the person typed on another device is theirs and wins. It arrived, nobody answered it on this phone, so it is stamped
+   neither as an answer (syncBaseReset) nor as the half-yearly change of name (profile.nameAt). */
+function nameArrive(){
+  const c=CL(), p=ST.profile;
+  if(!(c.named||c.photoIn)||!signedIn()||(syncAllowed()&&!c.rev))return false;
+  /* A name cleared on purpose has its time in `stamps`: decided, not empty. */
+  const n=c.named, fill=!!n&&!p.name&&!syncStamps()['profile.name'], pic=c.photoIn;
+  c.named='';c.photoIn=0;if(fill)p.name=n;
+  syncBaseReset();save();
+  if(pic&&typeof avaArrive==='function')avaArrive(fill);else if(fill&&typeof profileCame==='function')profileCame(true,false);
+  return fill;
+}
 /* One at a time; a change made while one runs is sent right after it. */
 function syncNow(pull){
   if(!signedIn())return Promise.resolve();
   if(SYNCING){SYNCAGAIN=true;return SYNCING}
+  const first=!CL().rev&&syncAllowed();        // the profile says it is on its way (ui/screen-profile.js idComing)
   SYNCING=(pull?syncPull():syncPush()).then(()=>{syncRetryClear()},e=>{console.log('sync',e&&e.message);syncRetryLater(e)})
-    .then(()=>{SYNCING=null;if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
+    .then(()=>{SYNCING=null;if((nameArrive()||first)&&typeof renderBg==='function')renderBg();if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
   return SYNCING;
 }
 /* A sync that could not reach the account is tried again (VoC A2, 14 Dec): a workout logged
@@ -1089,7 +1138,7 @@ function syncSettlePicks(out,local,server){
      same rule as syncByTime and syncKeepDecisions. Otherwise a phone where
      somebody ticked one supplement before signing in would wipe the list
      the account already held. */
-  if(!CL().rev)return out;
+  if(syncFirst())return out;
   const la=syncRec(local.stamps)?local.stamps:{}, sa=syncRec(server.stamps)?server.stamps:{};
   for(const p of SYNC_PICKS){
     const key=syncPickKey(p), lt=+la[key]||0, st=+sa[key]||0;

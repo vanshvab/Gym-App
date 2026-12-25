@@ -2013,7 +2013,7 @@ body.search-open nav.tabbar{display:none}
 /* its violet in every palette (Ivan, 22 Dec, of this calendar: «його теж зробити фіолетовим… а не синім») */
 .acb{align-items:stretch;--trday:var(--acc-train);--heat-1:#743ed8;--heat-2:#9364ff;--heat-3:#af98fd;--heat-4:#cfc5fe;--sc:var(--trday);--mk:#C9C9D0}
 .acbhead{margin:0 0 12px}
-.traincal{margin-bottom:var(--sp-3)} .traincal.alone{margin-top:var(--sp-5)}
+.traincal{margin:var(--sp-5) 0 var(--sp-8)}
 .acbhead b{font-size:var(--fs-md);font-weight:600}
 .acbhead b::first-letter{text-transform:uppercase}
 .acbstats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-3);margin-bottom:18px}
@@ -2532,14 +2532,18 @@ a.k-btn{text-decoration:none}
 .pt-wide{position:relative;display:grid;grid-template-columns:42% 1fr 32px;align-items:center;width:100%;padding:0;border:0;border-radius:var(--r-sm);overflow:hidden;background:var(--tile);color:var(--fg);font:inherit;text-align:left;text-decoration:none}
 .pt-wide img{display:block;width:100%;height:100%;min-height:112px;object-fit:cover}
 .pt-hero{display:block;width:100%;height:auto;aspect-ratio:780/558;object-fit:cover;border-radius:var(--r)}
-.pt-pic{display:block;width:100%;height:auto;border-radius:var(--r);background:none}
 .pt-strip{display:flex;gap:var(--sp-3);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(var(--sp-4)*-1);padding:0 var(--sp-4);scroll-padding:0 var(--sp-4);overscroll-behavior-x:contain}
 .pt-strip::-webkit-scrollbar{display:none}
 .pt-strip .pt-tip{flex:0 0 min(78%,300px);scroll-snap-align:start}
 .pt-say{margin:0;font-size:var(--fs-lg);line-height:1.4}
-.pt-how{display:grid;gap:var(--sp-5);list-style:none;margin:0;padding:0}
-.pt-how li{display:grid;grid-template-columns:40px 1fr;align-items:baseline;font-size:var(--fs-lg);line-height:1.35}
-.pt-how b{font-size:var(--fs-3xl);line-height:1;letter-spacing:-.04em}
+.pt-how{list-style:none;margin:0;padding:var(--sp-1) var(--sp-4);border-radius:var(--r);background:var(--tile)}
+.pt-how li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:var(--sp-4);align-items:center;padding:14px 0}
+.pt-how li+li{border-top:1px solid var(--line)}
+.pt-how i{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-sm);background:var(--ctl);font-style:normal;font-size:var(--fs-lg);font-weight:600}
+.pt-how div{display:grid;gap:2px}
+.pt-how b{font-size:var(--fs-lg);line-height:1.3;font-weight:600}
+.pt-how span{font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
+.pt-ex{display:grid;gap:2px;margin:0;font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)} .pt-ex b{font-size:var(--fs-lg);color:var(--fg)}
 .pt-mats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5) var(--sp-3)}
 .pt-mat{display:grid;gap:2px;padding:0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;min-width:0}
 .pt-mat.big{grid-column:1/-1}
@@ -2557,7 +2561,6 @@ a.k-btn{text-decoration:none}
 .pt-designs.two .pt-des:first-child{grid-column:1/-1;width:72%;justify-self:center}
 /* The page for trainers and partners (ui/screen-forwork.js): the letter, a line each, whole. */
 .fw-none{margin:0}
-.fw-letter{display:flex;flex-direction:column;gap:var(--sp-1);line-height:1.5;overflow-wrap:anywhere}
 .pt-note{margin:0;font-size:var(--fs-sm);color:var(--fg-2);text-align:center}
 .pt-money{display:grid;gap:var(--sp-3);padding:var(--sp-5);border-radius:var(--r);background:var(--tile)}
 .pt-money>span{color:var(--fg-2);font-size:var(--fs-md)}
@@ -2574,9 +2577,9 @@ a.k-btn{text-decoration:none}
 .pt-lvtop{display:grid;gap:2px}
 .pt-lvtop b{font-size:56px;line-height:1;letter-spacing:-.045em}
 .pt-lvtop span{font-size:var(--fs-md);color:var(--fg-2)}
-.pt-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;list-style:none;margin:0;padding:0}
+.pt-steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;list-style:none;margin:0;padding:0}
 .pt-steps li{display:grid;gap:var(--sp-2);text-align:center;font-size:var(--fs-sm);color:var(--fg-2)}
-.pt-steps i{display:grid;align-items:start;padding-top:var(--sp-2);height:calc(44px + var(--n)*26px);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2);font-style:normal;font-weight:600;font-size:var(--fs-md)}
+.pt-steps i{display:grid;align-items:start;padding-top:var(--sp-2);height:calc(52px + var(--n)*30px);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2);font-style:normal;font-weight:600;font-size:var(--fs-md)}
 .pt-steps .on i{background:color-mix(in srgb,var(--fg) 26%,var(--tile));color:var(--fg)}
 .pt-steps .now i{background:var(--acc-train);color:var(--accent-ink)}
 .pt-steps .now{color:var(--fg)}
@@ -2645,9 +2648,12 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .pill .badge{margin-left:6px;height:16px;min-width:16px;font-size:var(--fs-xs)}
 .lrow .badge{flex:0 0 auto}
 .pushnudge{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.instsheet p{margin:0}
+#instcard{margin-top:var(--sp-3)}
 .pnrow{display:flex;align-items:flex-start;gap:12px}
 .pnrow .metic{flex:0 0 auto}
 .pnrow .iconbtn{flex:0 0 auto;margin:-6px -6px 0 0}
+#instcard .iconbtn{width:44px;height:44px;margin:-10px -10px 0 0}
 .hsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .hsteps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--tile-2);font-size:var(--fs-sm)}
 .hsteps li svg{flex:0 0 auto;color:var(--fg-2)}
@@ -5781,6 +5787,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .calb-c .fm-bar{width:100%;height:44px;margin:6px 0 4px}.calb-c .fm-bar .cal-ic{position:absolute;inset:auto 0 0;justify-content:center}.calb-c>.cal-ic{margin-top:4px}
 .calb-n{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.calb-n i{font-style:normal;font-weight:500;font-size:11px;color:var(--fg-2);margin-left:2px}.calb-n.miss{color:var(--bad)}.calb-c.none .calb-n{color:var(--fg-2);font-weight:500}
 .calb-o{display:flex;gap:2px;height:13px;margin-top:4px;opacity:.75}.calb-u{margin:0}
+:is(.hero,.card,[class*="daycard"],.dc)+.calb{margin-top:var(--sp-5)}.calb+:is(.bento,.tiles,div){margin-top:var(--sp-8)}
 @media(max-width:345px){.calb .fm-week{margin-inline:-14px}}
 /* a phone as low as the SE: today's card gives up its graph (one tap away), so building a workout is still in sight under it */
 @media(max-height:600px){.fm-stack>.cal-head>.cal-g{display:none}}
@@ -6729,6 +6736,8 @@ div.logready:not(.logsub){margin-bottom:var(--sp-4)}
   /* Ivan, 23 Dec, a recipe's page: a step's number showed between the button and the rounded tab bar. The bar's own
      colour goes on down behind the tab bar (two halves: the bar can be lower than --nav-h); no box, no tap. */
   box-shadow:0 calc(var(--nav-h)/2) 0 var(--bg),0 var(--nav-h) 0 var(--bg)}
+/* Held on the screen, not on the page, while a finger scrolls it (kit.js barDock). */
+.k-bar.dock{position:fixed;margin:0;box-sizing:border-box}
 /* A bar whose every control is still .k-idle (its Save waits for a change) keeps
    its place, so nothing jumps when Save appears, but paints nothing and takes
    no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
@@ -7213,6 +7222,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/gear.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
+<script src="js/data/strings/inst.js"></script>
 <script src="js/data/strings/kit.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
@@ -7400,6 +7410,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-compete.js"></script>
 <script src="js/data/pulse.js"></script>
 <script src="js/ui/pulse-ui.js"></script>
+<script src="js/ui/install-card.js"></script>
 <script src="js/data/research.js"></script>
 <script src="js/data/sync.js"></script>
 <script src="js/data/consent.js"></script>
