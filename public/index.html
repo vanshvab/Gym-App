@@ -5626,6 +5626,9 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segrow>button[aria-selected="true"]{color:var(--bg);background:var(--fg)}
 .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none}
 .k-segrow>button[aria-selected="true"] svg{fill:currentColor;fill-opacity:.28}
+.k-segstrip.inked .k-segrow>button[aria-selected="true"]{color:var(--fg)}
+.k-segink{position:absolute;inset:0;color:var(--bg);pointer-events:none}
+.k-segink>span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;white-space:nowrap}
 .k-segrow .k-sic{display:inline-flex;flex:none}
 /* The goal picker of the phase: the third name is two words, on two lines, so all three stay in view at 320 px. */
 #seg-phkind .k-segrow{width:100%;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,.8fr)}
@@ -6766,10 +6769,15 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-plan img{position:absolute;height:auto;background:none}
 .pro-plan .p-back{width:158px;top:12px;right:6px}
 .pro-plan .p-rings{width:112px;top:-14px;right:22px}
-.pro-plan .p-ropes{width:150px;top:12px;right:0}
 .pro-plan .p-pull{width:166px;top:12px;right:-14px}
-.pro-plan .p-fail img{width:180px;top:18px;right:-22px;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
-@media (max-width:360px){.pro-plan .say{width:150px;left:16px}.pro-plan b{font-size:21px}.pro-plan .p-back,.pro-plan .p-ropes,.pro-plan .p-pull{width:134px;top:auto;bottom:-10px}.pro-plan .p-back{right:0}.pro-plan .p-ropes{width:112px}.pro-plan .p-fail img{width:144px;top:36px}}
+.pro-plan .p-grow{width:156px;top:28px;right:4px}
+.pro-plan .p-card{width:128px;top:10px;right:16px}
+.pro-plan .p-time{width:118px;top:10px;right:18px}
+.pro-plan .p-key{width:140px;top:10px;right:14px}
+.pro-plan .p-start{width:152px;top:5px;right:12px}
+.pro-plan .p-wall{width:172px;top:-14px;right:-14px}
+.pro-plan .p-chess{width:172px;top:10px;right:-6px}
+@media (max-width:360px){.pro-plan .say{width:150px;left:16px}.pro-plan b{font-size:21px}.pro-plan :is(.p-back,.p-pull){width:134px;top:auto;bottom:-10px;right:0}.pro-plan .p-grow{width:122px;top:auto;bottom:0;right:0}.pro-plan :is(.p-card,.p-time,.p-key){width:112px;top:auto;bottom:-12px;right:4px}.pro-plan :is(.p-start,.p-wall,.p-chess){width:118px;top:auto;bottom:10px;right:2px}.pro-plan .p-chess{bottom:0}}
 /* the tester's card on More: words and the hamster, a line, two cells */
 .pro-tester{display:block;width:100%;padding:0;overflow:hidden;text-align:left;color:var(--fg);border-radius:var(--r);background:var(--tile)}
 .pro-tester .top{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-5)}

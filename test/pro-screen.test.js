@@ -26,7 +26,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
 (async()=>{
   await t('the pictures: both themes of each, light enough, marked as made by AI, and in LICENSES.md',async()=>{
     const fs=require('fs'),D=__dirname+'/../public/img/pro/',F=fs.readdirSync(D).sort(),N=['fail','have','mine','pair','rack','steps'];
-    eq(F,[...N.flatMap(n=>[n+'-dark.webp',n+'-light.webp']),'plate.webp',...['back','rings','ropes','pull'].map(n=>'plan-'+n+'.webp')].sort());
+    eq(F,[...N.flatMap(n=>[n+'-dark.webp',n+'-light.webp']),'plate.webp',...['back','rings','pull','start','grow','card','time','key','wall','chess'].map(n=>'plan-'+n+'.webp')].sort());
     const L=fs.readFileSync(__dirname+'/../LICENSES.md','utf8').split('`public/img/pro`')[1]||'';
     for(const f of F){const b=fs.readFileSync(D+f);ok(b.length<=70*1024,f+': '+b.length);ok(b.includes('trainedAlgorithmicMedia'),f+': no AI mark');ok(L.includes('`'+f.replace(/(-dark|-light)?\.webp/,'')+'`'),f+': no licence row')}
     ok(/startsWith\('\/img\/pro\/'\)/.test(fs.readFileSync(__dirname+'/../public/sw.js','utf8')),'the worker does not keep them')});
@@ -264,7 +264,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
         return{name:e.querySelector('b').textContent,h:e.offsetHeight,pic:i.map(x=>x.getAttribute('src').split('/').pop())}},x);
       const h=(await card(proSet(A.free))).h;
       for(const k in L){const c=await card(proSet(A[k]));eq([c.name,c.h,c.pic.length],[L[k],h,1],k);
-        eq(c.pic[0].replace(/-(dark|light)\.webp$/,'').replace('.webp',''),k==='free'?'plan-pull':k==='failing'?'fail':'plan-ropes',k+' picture')}   /* three pictures in turn: December, the twelfth month, has the third */
+        eq(c.pic[0].replace(/-(dark|light)\.webp$/,'').replace('.webp',''),{free:'plan-grow',failing:'plan-card',good:'plan-chess'}[k]||'plan-wall',k+' picture')}   /* five pictures in turn: December, the twelfth month, has the second */
       const z=await card("PRO={tok:String(CL().token),me:null,err:'',busy:new Promise(()=>{}),at:0};");eq([z.h,z.pic.length],[h,0],'no answer yet');});
 
     /* the split before the payments (Ivan, 23 Dec) */
