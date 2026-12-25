@@ -152,7 +152,7 @@ function realState() {
     const items = (await W.call('GET', 'admin/pro/items', undefined, owner)).data.items, v = await view();
     is(v.length, items.length, 'rows'); is(v.filter(x => x[2] !== 'true').length, 0);
     ok(!v.some(x => items.some(i => i.k === x[0])), 'an item is shown by its code: ' + JSON.stringify(v));
-    is(v.filter(x => /\d/.test(x[1])).map(x => x[1].match(/\d/)[0]), ['5', '3', '2'], 'the numbers');
+    is(v.filter(x => /\d/.test(x[1])).map(x => x[1].match(/\d/)[0]), ['1', '5', '5', '5', '2', '5', '3', '2'], 'the numbers');
     const at = items.findIndex(i => i.k === 'label'), tap = () => pg.evaluate(n => document.querySelectorAll('.swrow')[n].click(), at);
     await tap(); await pg.waitForFunction(n => document.querySelectorAll('.swrow')[n].getAttribute('aria-checked') === 'false', at);
     for (let i = 0; i < 100 && !W.DB.db.prepare("SELECT 1 FROM pro_switch WHERE k='label' AND pro=0").get(); i++) await pg.waitForTimeout(50);

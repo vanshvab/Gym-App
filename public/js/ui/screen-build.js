@@ -201,13 +201,21 @@ function sbMore(){
     '<div class="card fm-card"><div class="cal-four">'+c(T.unknown?'—':calHM(T.sec/60),'build.time')+c(T.load==null||T.open||T.unknown?'—':n(T.load),'build.load')+(thr&&pw.length?c(n(stwWeighted(pw)*thr),'build.np'):'')+c(calHM(over/60),'build.over')+'</div></div>',
     uiList([!p.cal&&!p.id?uiRow({raw:true,pic:uiPic('calendar'),label:esc(t('cal.day')),value:calDate(date,1),chev:true,onclick:'calDays(null)'}):'',
       tpl?uiRow({raw:true,pic:uiPic('note'),label:esc(t('build.addTpl')),chev:true,onclick:'sbTplSheet()'}):'',
-      p.id?'':sbCk(SB.keep,mine?'build.keepIn':'build.keep',mine?'build.keepInSub':'build.keepSub',{},'sbSet(null,!SB.keep);sbMore()')].filter(Boolean)),
+      p.id?'':sbCk(sbKeep(mine),mine?'build.keepIn':'build.keep',mine?'build.keepInSub':ownRoom('workouts')?'build.keepSub':'build.keepFull',{n:ownHeld('workouts')},'sbKeepSet()')].filter(Boolean)),
     ms.length>1?'<div class="k-group"><div class="k-sec">'+esc(t('build.aim'))+'</div>'+uiSeg({id:'sbaim',label:t('build.aim'),cur:sbAim(),act:'sbAimSet({v});sbMore()',items:ms.map(k=>[k,t(SB_AIM[k])])})+'</div>':'',
     '<p class="sm muted">'+esc(t('build.holdHint'))+'</p>',
     p.id?uiBtn(t('build.mineDel'),'sbMineDel()','ghost danger'):'',
     uiBtn(t('build.ready'),'closeSheet()','primary'))));
 }
 const sbCk=(on,l,sub,v,go)=>uiRow({raw:true,cls:'zn-row',label:esc(t(l,v)),sub:esc(t(sub,v)),attr:'role="checkbox" aria-checked="'+!!on+'"',end:'<span class="sb-ck'+(on?' on':'')+'">'+(on?icon('check',16):'')+'</span>',onclick:go});
+/* Kept in My workouts: one that is there already always, a new one while there is room (domain/own-room.js). The calendar
+   takes the workout either way. */
+const sbKeep=mine=>SB.keep&&(!!mine||ownRoom('workouts'));
+function sbKeepSet(){
+  const p=sbP(), mine=sbMineOf(p.cal?calGet(p.cal):null), on=sbKeep(mine);
+  if(!on&&!mine&&!ownRoom('workouts')){uiFormKeep();proDoor('workouts');return}
+  sbSet(null,!on);sbMore();
+}
 /* The one of My workouts a planned one came from, if it is still there. */
 const sbMineOf=x=>x&&x.stw?stwList().find(w=>w.id===x.stw)||null:null;
 /* Done, or its day has passed: the ride is measured against these steps, so they stay. */
@@ -404,13 +412,14 @@ function sbTpl(k){const was=SB.steps, m=sbAim();closeSheet();if(sbSet(stwAim(stw
 
 /* ---------- saving ---------- */
 function sbSave(){
-  const p=sbP(), name=String(($('#sb_n')||{}).value||'').trim().slice(0,60)||sbAuto(SB.sport,SB.steps), w={id:p.id||uid(),name:name,sport:SB.sport,tpl:'',steps:SB.steps}, id=sbDraft(p), keep=SB.keep;
+  const p=sbP(), name=String(($('#sb_n')||{}).value||'').trim().slice(0,60)||sbAuto(SB.sport,SB.steps), w={id:p.id||uid(),name:name,sport:SB.sport,tpl:'',steps:SB.steps}, id=sbDraft(p), keep=sbKeep(p.cal?sbMineOf(calGet(p.cal)):null);
   if(stwCheck(w).length){sbNo(SB.steps);return}
+  const kept=stwList().find(y=>y.id===p.id); if(kept&&kept.imp)w.imp=kept.imp;   // one from a file stays one from a file
   if(p.id){uiFormDone(id);stwSave(w);navBack();toast(t('build.saved'),{kind:'ok'});return}
   if(p.cal){
     const x=calGet(p.cal), mine=sbMineOf(x); if(!x){uiFormDone(id);navBack();toast(t('cal.gone'),{kind:'warn'});return}
     if(sbOver(x)||SB.from!==sbSig(sbBase(p))){render();return}
-    if(mine)w.id=mine.id;
+    if(mine){w.id=mine.id;if(mine.imp)w.imp=mine.imp}
     const set={steps:JSON.parse(JSON.stringify(w.steps)),name:name,stw:keep||mine?w.id:''}, all=[x].concat(SB.later?sbLater(x):[]);
     uiFormDone(id);if(keep)stwSave(w);calWrite(all.map(y=>Object.assign({},y,JSON.parse(JSON.stringify(set)))));navBack();toast(t('build.saved'),{kind:'ok'});return;
   }

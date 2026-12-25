@@ -118,6 +118,83 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     eq(await ev(()=>document.querySelectorAll('#c_list button').length),3);
     await ev(()=>{NAV=[];connectOpen()});await ev(()=>garminOpen());eq((await at()).scr,'garmin')});
 
+  /* ---------- one's own things (Ivan, 25 Dec) ---------- */
+  /* k: the item; free: what the free plan holds, by the decision; fill(n): n of them by hand; more: every way to begin one more */
+  const OWN={
+    exercises:{free:5,fill:n=>{ST.customEx=[];for(let i=0;i<n;i++)addCustomEx({name:'Mine '+i,pri:['chest'],eq:'other',t:'isolation',track:'wr'});return ST.customEx.length},
+      more:{'the form':"newExSheet()",'what the watch named':"newExSheet({from:{name:'Odd lift',pri:['chest'],eq:'other',t:'isolation'}})",'from the picker':"newExSheet({cb:()=>{},q:1})"},opens:'newEx'},
+    recipes:{free:5,fill:n=>{ST.food.custom=[];for(let i=0;i<n;i++)saveDish(recipeFood({name:'Dish '+i,items:[rcItem(baseById('oats-r'),80)],servings:1}));return dishList().length},
+      more:{'from nothing':"openRecipe(null)",'an hour of the diary':"dishFromHour('2026-12-22',8)"},opens:'recipe'},
+    gyms:{free:2,fill:n=>{gymIds().slice(1).forEach(gymDrop);while(gymIds().length<n)gymAdd('Gym '+gymIds().length,'');return gymIds().length},more:{'the plus':"gyNew()"},opens:'gymName'}
+  };
+  const why=()=>ev(()=>{const e=document.querySelector('#pro_why');return e?e.innerText:''});
+  for(const [k,o] of Object.entries(OWN)){
+    const fill=n=>ev(([f,n])=>(0,eval)('('+f+')')(n),[o.fill.toString(),n]);
+    await t(k+': '+o.free+' are free; at the limit every way to begin one more leads to the Pro screen that says so, and Back returns; one below, or with Pro, it opens as always',async()=>{
+      await ev(()=>{ST.food.log=[{id:'l1',date:'2026-12-22',t:490,g:80,meal:'Прийом',name:'Oats',per:{kcal:379,p:13,c:68,f:7}},{id:'l2',date:'2026-12-22',t:490,g:100,meal:'Прийом',name:'Milk',per:{kcal:60,p:3,c:5,f:3}}]});
+      for(const [n,js] of Object.entries(o.more)){
+        await as(A.free);eq(await fill(o.free),o.free);await ev(js=>{(0,eval)(js)},js);
+        eq(await at().then(x=>[x.scr,x.why]),['pro',k],n);ok((await why()).startsWith(o.free+' of '+o.free),n+': '+await why());
+        await pg.click('#view .k-back');eq((await at()).scr,null,n+': Back');
+        await as(A.free);await fill(o.free-1);await ev(js=>{(0,eval)(js)},js);eq((await at()).scr,o.opens,n+': one below');
+        for(const m of ['paid','trial','early','off']){await as(A[m]);await fill(o.free+3);await ev(js=>{(0,eval)(js)},js);eq((await at()).scr,o.opens,n+': '+m)}}});
+    await t(k+': nothing is asked while a workout is on',async()=>{
+      await as(A.free);await fill(o.free+1);eq(await ev(k=>{beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));const r=[!!ST.draft,ownRoom(k),proDoor(k)];ST.draft=null;return r},k),[true,true,false])})}
+  await t('exercises: over the limit all stay in the list and in the picker, and are edited, renamed and deleted; the 6th typed before the place was taken is kept through the Pro screen',async()=>{
+    await as(A.free);eq(await ev(()=>{ST.customEx=[];for(let i=0;i<9;i++)addCustomEx({name:'Mine '+i,pri:['chest'],eq:'other',t:'isolation',track:'wr'});return[ownRoom('exercises'),updateCustomEx(ST.customEx[8].id,{name:'Renamed',pri:['back'],eq:'other',t:'isolation',track:'wr'}).err||'',ST.customEx.length]}),[false,'',9]);
+    await ev(()=>newExSheet({id:ST.customEx[8].id}));eq((await at()).scr,'newEx');
+    eq(await ev(()=>ST.customEx.every(e=>exById(e.id))),true);
+    await as(A.free);await ev(()=>{ST.customEx=ST.customEx.slice(0,4);newExSheet()});await pg.fill('#nx_name','Sixth one');
+    await ev(()=>{NX.pri=['chest'];NX.eq='other';NX.t='isolation';NX.track='wr';nxRedraw();addCustomEx({name:'Meanwhile',pri:['chest'],eq:'other',t:'isolation',track:'wr'});saveNewEx()});
+    eq(await at().then(x=>[x.scr,x.why]),['pro','exercises']);eq(await ev(()=>ST.customEx.length),5);
+    await pg.click('#view .k-back');eq(await ev(()=>[NAV[NAV.length-1].screen,document.querySelector('#nx_name').value,NX.pri]),['newEx','Sixth one',['chest']],'the typing was lost');
+    await as(A.paid);await ev(()=>{NX=null})});
+  await t('exercises: an import adds as many as its file has, and they take no place',async()=>{
+    await as(A.free);eq(await ev(()=>{ST.customEx=[];for(let i=0;i<20;i++)ST.customEx.push({id:'h'+i,name:'From Hevy '+i,pri:['chest'],sec:[],eq:'other',t:'isolation',custom:true,imported:true,track:'wr'});return[ownHeld('exercises'),ownRoom('exercises')]}),[0,true])});
+  await t('recipes: drinks take no place and are never refused; over the limit each dish opens, is changed and eaten; a changed recipe can be eaten without being kept',async()=>{
+    await as(A.free);await ev(([f])=>{(0,eval)('('+f+')')(7)},[OWN.recipes.fill.toString()]);
+    await ev(()=>openDrink());eq((await at()).scr,'recipe');
+    eq(await ev(()=>{const l=dishList();l.forEach(d=>{d.drink=true});const r=[ownHeld('recipes'),ownRoom('recipes')];l.forEach(d=>{delete d.drink});return r}),[0,true],'seven drinks');
+    await as(A.free);eq(await ev(()=>{const d=dishList()[6];openRecipe(d);RC.name='Changed';RC.dirty=true;document.querySelector('#rc_n').value='Changed';rcSave();return[dishList().length,dishById(d.id).name,NAV[NAV.length-1].screen]}),[7,'Changed','portion']);
+    await as(A.free);const id=await ev(()=>{const r=RECIPES[0].id;rcpMake(r);const x=RC.items[0];x.g=x.g*2;rcpOwnKeep();render();return r});
+    eq(await ev(()=>document.querySelectorAll('#view .k-bar button').length),2,'no way to eat it without keeping it');
+    await ev(()=>rcpOwnSave());eq(await at().then(x=>[x.scr,x.why]),['pro','recipes'],id);await pg.click('#view .k-back');eq((await at()).scr,'recipe');
+    await ev(()=>rcpOwnAdd());eq([(await at()).scr,await ev(()=>dishList().length)],['portion',7])});
+  await t('interval workouts: with 5 kept a new one still goes to the calendar and is not kept; the box to keep it leads to Pro and the work is there on Back; one from a file takes no place',async()=>{
+    const fill=n=>ev(n=>{ST.stw=[];for(let i=0;i<n;i++)stwSave(Object.assign(stwFromTpl(calTplKeys('bike')[0],'bike'),{id:'w'+i,sport:'bike',tpl:'',name:'W'+i}));return stwList().length},n);
+    const build=()=>ev(()=>{NAV=[{screen:'sport',params:{}}];go('calEdit',{sport:'bike'});return NAV.length});
+    await as(A.free);eq(await fill(5),5);await build();const c=await ev(()=>calList().length);
+    await ev(()=>sbSave());eq([await ev(()=>calList().length),await ev(()=>stwList().length)],[c+1,5],'the calendar refused it, or it was kept');
+    await as(A.free);await build();await ev(()=>sbMore());eq(await ev(()=>document.querySelector('.sheet [role=checkbox]').getAttribute('aria-checked')),'false');
+    await ev(()=>{const e=document.querySelector('#sb_n');e.value='Long one';sbName(e);sbMore()});await pg.click('.sheet [role=checkbox]');eq(await at().then(x=>[x.scr,x.why]),['pro','workouts']);
+    await pg.click('#view .k-back');eq(await ev(()=>[NAV[NAV.length-1].screen,document.querySelector('#sb_n').value]),['calEdit','Long one'],'the work was lost');
+    await as(A.free);await ev(()=>{go('calEdit',{id:'w0'});document.querySelector('#sb_n').value='Renamed';sbSave()});eq(await ev(()=>[stwList().length,stwList().find(w=>w.id==='w0').name]),[5,'Renamed']);
+    await as(A.free);await fill(4);await build();await ev(()=>sbSave());eq(await ev(()=>stwList().length),5,'the 5th was not kept');
+    eq(await ev(()=>{stwList().forEach(w=>{w.imp='b1'});return ownRoom('workouts')}),true);
+    await as(A.free);await ev(()=>{go('calEdit',{id:stwList()[0].id});sbSave()});eq(await ev(()=>stwList().filter(w=>!w.imp).length),0,'edited, one from a file became one by hand')});
+  /* the program that is on, in the second week of eight, and another one beside it */
+  const two=async()=>ev(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.active=true;m.archived=false;m.plain=false;m.weeks=8;ST.mesos=[m];
+    if(!ST.sessions.some(s=>s.mesoId===m.id))ST.sessions.push({id:'mz',mesoId:m.id,week:1,dayIdx:0,day:0,date:'2026-12-14',entries:[]});
+    const o=newMeso({name:'Second',days:weekOneDays(m)});o.active=false;ST.mesos.push(o);save();return[m.id,o.id,planLeaveCheck(m).kind]});
+  await t('a mesocycle: while one runs, beginning another leads to the Pro screen that names the one running; without a mesocycle it begins, and Back is at the choice',async()=>{
+    await as(A.free);const [a,b,kind]=await two();eq(kind,'stop');const name=await ev(a=>ST.mesos.find(m=>m.id===a).name,a);
+    await ev(b=>{runFromPlan(b);runPick('meso');runStart()},b);eq(await at().then(x=>[x.scr,x.why,x.n]),['pro','meso',2]);ok((await why()).includes(name),await why());
+    await pg.click('#view .k-back');eq((await at()).scr,'run');await ev(()=>{runPick('plain');runStart()});eq((await at()).scr,'run');ok(await ev(()=>!!SHEET),'the usual question about leaving a block');
+    await as(A.free);await ev(b=>planDo('resume',b),b);eq((await at()).why,'meso','one never begun, from the list');
+    for(const k of ['paid','trial','off']){await as(A[k]);await ev(b=>{runFromPlan(b);runPick('meso');runStart()},b);eq((await at()).scr,'run',k)}});
+  await t('a mesocycle that runs is trained to its end; the same program again, the next one after the end, one stopped before and one saved for later are never asked about',async()=>{
+    await as(A.free);const [a,b]=await two();
+    eq(await ev(a=>{const m=ST.mesos.find(x=>x.id===a);beginDay(m,0,mesoWeek(m));const ok=!!ST.draft&&ST.draft.mesoId===a;ST.draft=null;return ok},a),true);
+    await ev(a=>{runFromPlan(a);runPick('meso');runStart()},a);eq((await at()).scr,'run','a new round of the same program');
+    await as(A.free);await ev(b=>{ST.sessions.push({id:'mb',mesoId:b,week:1,dayIdx:0,day:0,date:'2026-12-01',entries:[]});planDo('resume',b)},b);eq((await at()).scr,null,'one begun before');
+    await as(A.free);await ev(b=>{ST.sessions=ST.sessions.filter(s=>s.id!=='mb');runFromPlan(b);runPick('meso');runStartNow(true)},b);eq(await at().then(x=>[x.scr,x.n]),['plans',3],'save for later');
+    for(const [n,js] of [['its last week',"m.weeks=mesoWeek(m)"],['without a mesocycle',"m.plain=true"],['switched off',"m.active=false"]]){
+      await as(A.free);const [x]=await two();eq(await ev(([x,js])=>{const m=ST.mesos.find(y=>y.id===x);(0,eval)('(m=>{'+js+'})')(m);return ownRoom('mesocycles')},[x,js]),true,n)}});
+  await t('what another device sends arrives whole, whatever the free plan holds',async()=>{
+    await as(A.free);const n=await ev(()=>{const o=JSON.parse(JSON.stringify(ST));o.customEx=[];for(let i=0;i<12;i++)o.customEx.push({id:'sent_'+i,name:'Z'+i,pri:['chest'],sec:[],eq:'other',t:'isolation',custom:true,track:'wr'});
+      o.stw=[];for(let i=0;i<9;i++)o.stw.push(Object.assign(stwFromTpl(calTplKeys('bike')[0],'bike'),{id:'sent_'+i,sport:'bike',name:'Q'+i,at:Date.now()+i}));
+      const r=syncMerge(o,JSON.parse(JSON.stringify(ST)));return[r.customEx.filter(e=>/^sent_/.test(e.id)).length,r.stw.filter(e=>/^sent_/.test(e.id)).length]});eq(n,[12,9])});
+
   /* Ivan, 22 Dec: «Та взагалі не будемо експорт закривати даних» */
   await t('no plan, state or limit closes the export: every state of the plan, over every limit, gives the whole copy',async()=>{
     await as(A.free);await own(9);HELD=['a','b','c'];let first=null;
