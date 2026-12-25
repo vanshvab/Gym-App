@@ -20,7 +20,8 @@ const GY_SEED="(()=>{if(!ST.profile.gyms){const e=(a,b)=>LANGUAGE()==='en'?a:b;g
   "gymSet(gymAdd(e('Home','Дім'),''),{pic:'armchair'});gymSet(gymAdd(e('Hotel','Готель'),''),{pic:'hotelgym'});gymMark('main',GYM_CATS[1].items.concat('hack'),true)}GYM_HERE='main'})();";
 const GY_OFF="delete ST.profile.gyms;delete ST.profile.gymCur;ST.profile.gym={eq:{},no:[],asked:false};GYM_HERE='';";
 const GY_SHEET='(()=>{'+GY_SEED+'gyPickSheet();'+"})";
-const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],
+const GY_SCREENS=[...['myBody','bodyAreas','bodyPlace','bodyRoutine'].map(k=>[k,"NAV=[{screen:'"+k+"',params:{area:'shoulder'}}]"]),
+  ['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],
   ['gym name',"NAV=[{screen:'gymName',params:{id:'main'}}]"],['gym new',"NAV=[{screen:'gymName',params:{id:''}}]"],['gym photo',"NAV=[{screen:'gymPic',params:{id:'main'}}]"],
   ['gym missing',"NAV=[{screen:'gymMiss',params:{id:'main'}}]"],['gym category',"NAV=[{screen:'gymCat',params:{id:'main',cat:'bars'}}]"],
   ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
@@ -210,7 +211,6 @@ const SHEETS=[
   ['discard draft',  'mbDiscardSheet'],
   ['eating goal',    'mbGoalSheet'],
   ['plan half built',"(()=>{const k=ST.planDraft;ST.planDraft={mb:{name:'',days:[{slots:[{}]}]}};mbQuick();ST.planDraft=k})"],
-  ['gym and body',   'gymSheet'],
   ['gym choice',     GY_SHEET],
   ['workout open',   'planDraftFirst'],
   ['cycle day log',  'cycleLog'],

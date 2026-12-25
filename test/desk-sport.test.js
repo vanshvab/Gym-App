@@ -94,6 +94,8 @@ jobs.push(async()=>{
 jobs.push(async()=>{
   const P=await open({}), pg=P.page;
   await t('the figure of a card lights the muscles of that day and no others',async()=>{
+    /* A card holds a silhouette until the sheet of muscles is here: the figure is read once it stands (a slow machine, CI 25 Dec). */
+    await pg.waitForFunction(()=>{const c=[...document.querySelectorAll('.dsp .it .pic.b')];return c.length&&!c.some(e=>e.matches('[data-bpl]')||e.querySelector('[data-bpl]'))},null,{timeout:20000});
     const r=await pg.evaluate(()=>[...document.querySelectorAll('.dsp .it')].filter(e=>e.querySelector('.pic.b')).map(e=>{const i=calItems(e.dataset.d,e.dataset.d,'all').find(x=>calKey(x)===e.dataset.id);
       const ids=i.fact?i.fact.rec.entries.map(x=>x.exId):ST.mesos.find(m=>m.id===i.plan.meso.id).days[i.plan.meso.d].slots.map(s=>s.exId);
       const want=new Set(ids.flatMap(id=>exById(id).pri)), full=[...e.querySelectorAll('svg[data-k]')].filter(s=>/-m$/.test(s.dataset.k)&&!s.hasAttribute('opacity')).map(s=>s.dataset.k.replace(/^(front|back) |-m$/g,''));

@@ -198,6 +198,10 @@ function viewFor(cur,ob){
     if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    if(cur.screen==='myBody')return viewMyBody();
+    if(cur.screen==='bodyAreas')return viewBodyAreas();
+    if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
+    if(cur.screen==='bodyRoutine')return viewBodyRoutine();
     /* my gyms (ui/screen-gyms.js) */
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);

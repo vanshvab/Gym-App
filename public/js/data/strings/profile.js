@@ -88,7 +88,7 @@ strings('profile',{
   'ava.gull': ['Seagull with an energy bar', 'Чайка з батончиком'],
   'ava.ant': ['Ant in elbow sleeves', 'Мураха в налокітниках'],
   'ava.zebra': ['Zebra in cycling glasses', 'Зебра у велоокулярах'],
-  since: ['Member since {date}', 'З нами з {date}'],
+  since: ['Since {date}', 'З {date}'],
   /* Settings and its sections are screens of their own (Ivan, 20 Dec): their titles */
   settings: ['Settings', 'Налаштування'],
   app: ['Theme, language, units', 'Тема, мова, одиниці'],

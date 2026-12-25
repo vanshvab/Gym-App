@@ -13,7 +13,7 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const SIGN="CL().token='t';CL().user={handle:'demo',name:'Demo'};";
-const ROUTES={plans:['nav','plans'],file:['nav','progImport'],recipes:['nav','recipes'],diary:['nav','search'],table:['sheet'],gear:['sheet'],compete:['nav','compete'],recap:['nav','recapList'],code:['nav','bring']};
+const ROUTES={plans:['nav','plans'],file:['nav','progImport'],recipes:['nav','recipes'],diary:['nav','search'],table:['sheet'],gear:['nav','gyms'],compete:['nav','compete'],recap:['nav','recapList'],code:['nav','bring']};
 const sent=[];
 const wire=p=>p.route('**/api/**',r=>{sent.push(r.request().url()+' '+(r.request().postData()||''));return r.fulfill({status:503,contentType:'application/json',body:'{"error":"server"}'})});
 const show=(pg,nav,k)=>pg.evaluate(([n,k])=>{if(SHEET)closeSheet();if(k)viewSet('partner.kind',k);TAB='me';NAV=n;render()},[nav,k]);
