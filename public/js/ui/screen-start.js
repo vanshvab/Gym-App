@@ -26,7 +26,7 @@ const splWdN=i=>calWd(addDays('2026-01-05',i)), splDaysTx=l=>l.map(splWdN).join(
 const splPhase=w=>t(w.light?'splan.pLight':{base:'splan.pBase',build:'splan.pBuild',peak:'splan.pPeak'}[w.phase]||'splan.pTaper');
 function splLeft(p){
   const n=dayGap(today(),p.to);
-  return n<0?t('splan.past'):n===0?t('splan.today'):n<14?t('splan.daysN',{n}):t('splan.weeksN',{n:Math.ceil(n/7)});
+  return n<0?t('splan.past'):n===0?t('splan.today'):n<14?t('splan.daysN',{n}):t('splan.weeksN',{n:Math.round(n/7)});
 }
 function splanRow(sc){
   if(sc!=='run'&&sc!=='bike')return'';
@@ -79,7 +79,7 @@ function splTiles(p){
   return'<div class="card spl-k3">'+l.map(([k,v,s])=>'<div><small>'+esc(t(k))+'</small><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>').join('')+'</div>'+note;
 }
 function splHero(p){
-  const sp=p.sports[0], n=dayGap(today(),p.to), x=stpRace(p), name=x&&x.name||p.goal.name||'', w=n>=14, v=w?Math.ceil(n/7):n;
+  const sp=p.sports[0], n=dayGap(today(),p.to), x=stpRace(p), name=x&&x.name||p.goal.name||'', w=n>=14, v=w?Math.round(n/7):n;
   return'<div class="spl-hero"><img src="'+sportBigSrc(sp)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splWhat(p.goal.km))+'</h2><p>'+(name?t('splan.place',{date:esc(splDate(p.to)),name:'<span translate="no">'+esc(name)+'</span>'}):esc(splDate(p.to)))+'</p>'+
     (n>0?'<b>'+v+'</b><p>'+esc(t(w?'splan.weeks':'splan.days',{n:v}).replace(/^\d+\s*/,''))+'</p>':'<p class="spl-big">'+esc(t(n?'splan.past':'splan.today'))+'</p>')+'</div>';
 }
