@@ -10,7 +10,7 @@ const RIDE_SPORTS=['bike','run','swim','hike','walk','other'];
 const rideLine=a=>fmtD(a.date)+(a.t?' '+a.t:'')+' · '+tr((ACT[a.type]||ACT.other).n)+' · '+(a.dist?t('acts.km',{v:fmtNum(Math.round(a.dist*10)/10)})+' · ':'')+actTime(a.dur);
 function ridesPreviewCard(f,pf){
   const n=pf.n, p=f.parcel, no=p.no, line=(s,cls)=>s?'<div class="tiny '+(cls||'muted')+'">'+esc(s)+'</div>':'';
-  const types=Object.keys(p.n.byType).sort((a,b)=>p.n.byType[b]-p.n.byType[a]).map(k=>tr((ACT[k]||ACT.other).n)+': '+p.n.byType[k]).join(' · ');
+  const types=Object.keys(p.n.byType).sort(otherLast((a,b)=>p.n.byType[b]-p.n.byType[a])).map(k=>tr((ACT[k]||ACT.other).n)+': '+p.n.byType[k]).join(' · ');
   const parts=['<b class="sm">'+esc(p.n.files>1?t('imp.ridesTitleN'):t('imp.ridesTitle'))+' · '+esc(f.app)+'</b>',
     '<div class="tiny dim" style="overflow-wrap:anywhere">'+esc(f.name)+(p.from?' · '+esc(fmtSpan(p.from,p.to)):'')+'</div>'];
   if(types)parts.push(line(types));

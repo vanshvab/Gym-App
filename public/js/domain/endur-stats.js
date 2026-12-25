@@ -12,6 +12,9 @@
 const SPORT_OF={strength:'gym',run:'run',treadmill:'run',swim:'swim',bike:'bike',spin:'bike'};
 const ENDUR_SPORTS=['bike','run','swim','other'];
 function actSport(type){return Object.prototype.hasOwnProperty.call(SPORT_OF,type)?SPORT_OF[type]:'other'}
+/* «Інша активність» is the last of any list of sports, however much of it there is (Ivan, 25 Dec: «воно завжди нижнє,
+   завжди останнє»): the order the list has otherwise, over sport keys. */
+const otherLast=cmp=>(a,b)=>(a==='other')-(b==='other')||cmp(a,b);
 
 /* Newest first, whatever order the list arrived in: "Recent" took the first
    five of the stored list, which after a merge is not the newest five. */

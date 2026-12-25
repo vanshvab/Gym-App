@@ -170,7 +170,7 @@ function duoOther(P){
   if(!ks.length)return{};
   const late=duoLate(P,'sport'); if(late)return{miss:[Object.assign({x:'other',why:'late'},late)]};
   const wk=y=>y.min/60/P.n*7;
-  return{rows:ks.sort((x,y)=>a[y].min+b[y].min-a[x].min-b[x].min||(x<y?-1:1)).slice(0,DUO_SPORTS).map(k=>duoRow('sport','h',wk(a[k]),wk(b[k]),{id:k}))};
+  return{rows:ks.sort(otherLast((x,y)=>a[y].min+b[y].min-a[x].min-b[x].min||(x<y?-1:1))).slice(0,DUO_SPORTS).map(k=>duoRow('sport','h',wk(a[k]),wk(b[k]),{id:k}))};
 }
 /* The weight's trend through a side, a value a day; null with too few weigh-ins, and never under 18 (recapWeight). */
 const duoWeight=(P,x)=>recapWeight({from:x.from,to:x.end,days:P.n});

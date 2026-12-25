@@ -194,7 +194,7 @@ function splStopCard(sc,s,nearer){
 /* ---------- the menu and what it does ---------- */
 function splMore(sc){
   const p=stpOn(sc); if(!p)return;const on=p.to>=today();
-  sheet('<h3>'+esc(t('splan.title'))+'</h3>'+uiStack(uiBtn(t('splan.all'),"splGo('splanWeeks','"+sc+"')"),on?uiBtn(t('splan.recount'),"splAgain('"+sc+"')"):'',on?uiBtn(t('splan.daysT'),"splGo('splanDays','"+sc+"')"):'',
+  sheet('<h3>'+esc(t('splan.title'))+'</h3>'+uiStack(uiBtn(t('splan.all'),"closeSheet();go('splanWeeks',{sc:'"+sc+"'})"),on?uiBtn(t('splan.recount'),"splAgain('"+sc+"')"):'',on?uiBtn(t('splan.daysT'),"splGo('splanDays','"+sc+"')"):'',
     uiBtn(t('splan.how'),"splHow('"+sc+"')"),uiBtn(t('splan.fresh'),"splNew('"+sc+"')"),uiBtn(t('splan.stop'),"splStop('"+sc+"')",'ghost')));
 }
 function splGo(s,sc){closeSheet();go(s,{sc})}

@@ -45,7 +45,7 @@ const recapYDayPick=R=>{const v=viewOf('recap.day','all');return v==='all'||reca
 /* {sport: on how many days}, the strip's order: the gym, then the most frequent */
 function recapYDayKinds(R){
   const c={}, o={};Object.keys(R.days.on).forEach(d=>{const x=R.days.on[d];if(x.gym)c.gym=(c.gym||0)+1;Object.keys(x.kinds).forEach(k=>{c[k]=(c[k]||0)+1})});
-  Object.keys(c).sort((a,b)=>(b==='gym')-(a==='gym')||c[b]-c[a]).forEach(k=>{o[k]=c[k]});return o;
+  Object.keys(c).sort(otherLast((a,b)=>(b==='gym')-(a==='gym')||c[b]-c[a])).forEach(k=>{o[k]=c[k]});return o;
 }
 const recapYDid=(x,k)=>!!x&&(k==='gym'?x.gym>0:!!x.kinds[k]);
 /* The chosen sport tapped again gives every day back. Only the words and the days are drawn anew: the strip stays

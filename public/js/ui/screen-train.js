@@ -2135,7 +2135,7 @@ function actWhen(r,W){
 function actCount(W,D){
   const n={all:0},m={};
   for(let d=W.from;d<=W.to;d=addDays(d,1)){const x=D.by[d],ks=actKinds(x,'all');if(ks.length)n.all++;ks.forEach(k=>{n[k]=(n[k]||0)+1;m[k]=(m[k]||0)+x[k].m})}
-  return{n:n,ks:Object.keys(m).sort((a,b)=>n[b]-n[a]||m[b]-m[a])};
+  return{n:n,ks:Object.keys(m).sort(otherLast((a,b)=>n[b]-n[a]||m[b]-m[a]))};
 }
 /* The sport the card is about: the chosen one, or the period's most frequent. */
 const actLead=(N,pick)=>pick!=='all'?pick:N.ks[0]||'gym';
@@ -2197,7 +2197,7 @@ function actCalendar(W,D,pick,lead,plan){
 function actTap(e){
   const c=e.target.closest&&e.target.closest('[data-d]'); if(!c)return;
   const d=c.getAttribute('data-d'), now=today(), D=actDays(), x=D.by[d]||{}, ses=ST.sessions.filter(s=>s.date===d);
-  const parts=actKinds(x,'all').sort((a,b)=>(b==='gym')-(a==='gym')).map(k=>k==='gym'&&D.log[d]?histName(ses[0])+' · '+t('train.mapSets',{n:D.sets[d]})+' · '+actMinsTxt(x[k]):actName(k)+' · '+actMinsTxt(x[k]));
+  const parts=actKinds(x,'all').sort(otherLast((a,b)=>(b==='gym')-(a==='gym'))).map(k=>k==='gym'&&D.log[d]?histName(ses[0])+' · '+t('train.mapSets',{n:D.sets[d]})+' · '+actMinsTxt(x[k]):actName(k)+' · '+actMinsTxt(x[k]));
   if(ses.length&&!D.log[d])parts.unshift(histName(ses[0]));
   const sub=parts.length?parts.join(' · '):d>now?t('train.mapLater'):t('train.mapRest');
   toast(fmtDate(d,{weekday:'short',day:'numeric',month:'short'}),{kind:'info',icon:ses.length?'barbell':parts.length?'heart':'info',sub:sub,

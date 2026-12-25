@@ -42,7 +42,7 @@ strings('pro',{
   failMonth:  ['{price} for the next month has not been charged yet.', '{price} за наступний місяць ще не списано.'],
   failYear:   ['{price} for the next year has not been charged yet.', '{price} за наступний рік ще не списано.'],
   failDays:   {en:{one:'{n} more day,\nuntil {date}', other:'{n} more days,\nuntil {date}'},
-    uk:{one:'Працює ще {n} день,\nдо {date}', few:'Працює ще {n} дні,\nдо {date}', many:'Працює ще {n} днів,\nдо {date}', other:'Працює ще {n} дня,\nдо {date}'}},
+    uk:{one:'{n} день ще працює,\nдо {date}', few:'{n} дні ще працює,\nдо {date}', many:'{n} днів ще працює,\nдо {date}', other:'{n} дня ще працює,\nдо {date}'}},
   failWhat:   ['What happened', 'Що сталося'],
   failWhatD:  ['The card could not be charged. Often it is its limit or its expiry date.', 'Списання з картки не вдалося. Часто річ у ліміті або строку дії картки.'],
   failDo:     ['What to do', 'Що зробити'],
