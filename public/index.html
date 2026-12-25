@@ -288,6 +288,9 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
    middle softens. The sheet is a child of the scrim and stays crisp. */
 .scrim{-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
 .scrim .sheet{animation:sheetIn .42s cubic-bezier(.2,.95,.25,1)}
+/* The sheet is its own layer from the first frame to the last. Made one only while it moves, an iPhone could show it half drawn, the page
+   showing through under its first rows (Ivan's screenshot, 24 Dec). */
+.scrim .sheet{will-change:transform}
 @media (prefers-reduced-motion:reduce){
   button,.scrim,.scrim .sheet,main,.appbar,.island,.island.tk-event,.resttimer{transition:none;animation:none}
   body.sheet-open main,body.sheet-open .appbar{transform:none}
@@ -1010,8 +1013,8 @@ button.bpslot{font:inherit;padding:0}
 .setpage .idv.idnum{align-items:center}
 /* The kit's switch (uiSeg) on the Settings screens keeps the look its rows had as .seg: a raised grey pill */
 .setpage .k-seg{padding:3px;border-radius:12px;width:100%}
-.setpage .k-segrow{grid-auto-columns:minmax(0,1fr)}
-.setpage .k-segrow>button{border-radius:9px;padding:0 10px;color:var(--fg-2)}
+.setpage .k-segrow{grid-auto-columns:minmax(max-content,1fr)}
+.setpage .k-segrow>button{min-width:0;border-radius:9px;padding:0 10px;color:var(--fg-2)}
 .setpage .k-segrow>button[aria-selected="true"]{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .setpage .k-segstrip.moving .k-segrow>button[aria-selected="true"]{box-shadow:none}
 .setpage .k-segpill{background:var(--seg-on);border-radius:9px}
@@ -2388,7 +2391,8 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .ancard p.ankey{font-size:var(--fs-sm);color:var(--fg-3)}
 .ancard h3{margin:0;font-size:var(--fs-md);font-weight:600}
 .ancard svg.anch{display:block;width:100%;height:auto}
-.ancard .k-segrow,.acb .k-segrow,.act .k-segrow{grid-auto-columns:minmax(0,1fr)}
+:is(.ancard,.acb,.act,.tndper) .k-segrow{grid-auto-columns:minmax(max-content,1fr)}   /* equal where they fit, a slider where they do not */
+:is(.ancard,.acb,.act,.tndper) .k-segrow>button{min-width:0;padding:0 var(--sp-2)}
 .acb .k-seg{margin-top:var(--sp-3)}
 .anneed{display:flex;flex-direction:column;gap:var(--sp-2)}
 .anneed>span{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--fg-2)}
@@ -2397,7 +2401,6 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .anstack>p{margin:0;line-height:1.45}
 .ancard .eqrow .eq{font-size:var(--fs-lg);color:var(--fg-2)}
 /* the period: four equal segments that fit the narrowest card, so it never slides (Ivan: «не кругами») */
-.tndper .k-segrow{grid-auto-columns:minmax(0,1fr)}
 /* the five metrics under the chart (T1): a tap makes a row the chart's; the chosen one has the area's mark */
 .tndlist{display:flex;flex-direction:column}
 .tndcap{display:flex;justify-content:space-between;gap:var(--sp-3);padding-bottom:var(--sp-1);border-bottom:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-2)}
@@ -5538,7 +5541,8 @@ button.k-tl:active{background:var(--tile-2)}
 .sheet .sheetc{display:flex;flex-direction:column;gap:var(--sp-4)}
 .sheet .sheetc>*{margin-block:0!important}   /* the body's gap is the only space between blocks: an id rule cannot add to it */
 /* ---- the segmented switch (uiSeg, ui/kit.js): one component, one size, for every switch in the app ----
-   Items: one height (--tap) and, in a plain switch, one width — the widest, never under --seg-min; in a pinned one
+   Items: one height (--tap) and, in a plain switch, one width where they all fit, never under --seg-min nor under
+   their own name with its air (24 Dec: «Cool-down» stood on its pill's edge); in a pinned one
    its own content and one padding, so the gap between neighbours is the same everywhere. Nothing
    is squeezed; what does not fit scrolls sideways in the strip (snapping, a fade on the side that has more).
    The live item is the tab bar's pill: --fg with --bg on it, its curve parallel to the bar's (radius − inset).
@@ -5553,7 +5557,7 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segstrip.fr{-webkit-mask-image:linear-gradient(270deg,transparent,#000 var(--fade));mask-image:linear-gradient(270deg,transparent,#000 var(--fade))}
 .k-segstrip.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
   mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)}
-.k-segrow{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--seg-min),1fr);grid-template-rows:var(--tap);
+.k-segrow{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);grid-template-rows:var(--tap);
   gap:2px;min-width:100%;width:max-content}
 /* The pill's spring runs past the last item and back: counted as content it lengthened the strip for that moment, so the
    strip slid too far and the fade stayed on over the last one. */
@@ -5562,8 +5566,8 @@ button.k-tl:active{background:var(--tile-2)}
    while it slides from the old item to the new one, and the live item lets it through for that moment. */
 .k-segpill{grid-row:1;border-radius:var(--r-sm);background:var(--fg);pointer-events:none;opacity:0}
 .k-segstrip.moving .k-segpill{opacity:1}
-.k-segrow>button{grid-row:1;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
-  height:var(--tap);padding:0 var(--sp-2);border-radius:var(--r-sm);background:none;color:var(--fg);
+.k-segrow>button{grid-row:1;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:var(--seg-min);
+  height:var(--tap);padding:0 var(--sp-5);border-radius:var(--r-sm);background:none;color:var(--fg);
   font-size:var(--fs-sm);font-weight:600;white-space:nowrap;scroll-snap-align:center}
 .k-segrow>button[aria-selected="true"]{color:var(--bg);background:var(--fg)}
 .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none}
@@ -5571,7 +5575,7 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segrow .k-sic{display:inline-flex;flex:none}
 /* The goal picker of the phase: the third name is two words, on two lines, so all three stay in view at 320 px. */
 #seg-phkind .k-segrow{width:100%;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,.8fr)}
-#seg-phkind .k-segrow>button{padding:0 var(--sp-1)}
+#seg-phkind .k-segrow>button{min-width:0;padding:0 var(--sp-1)}
 #seg-phkind .k-slb{white-space:normal;text-align:center;line-height:1.15}
 @media (max-width:340px){#seg-phkind .k-slb{font-size:var(--fs-xs)}}
 .phhd{flex-wrap:wrap;row-gap:var(--sp-1)}   /* a long name keeps its line, the badge goes under it */
