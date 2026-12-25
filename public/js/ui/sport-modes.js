@@ -47,18 +47,18 @@ function smoRecord(k,o){
 function smoFoot(){return cedFoot('sport')}
 function smoEditBlock(){
   if(!cedOn('sport'))return'';
-  const rows=smoList().map(function(m){
-    const nm=smoName(m.k);
-    return uiRow({pic:sportPic(m.k),raw:true,cls:'smo-row'+(m.on?'':' smo-off'),attr:'data-sortrow data-k="'+m.k+'"',
+  const row=function(m){
+    const nm=smoName(m.k), last=m.k==='other';   // Other stays last: hidden or shown, never dragged
+    return uiRow({pic:sportPic(m.k),raw:true,cls:'smo-row'+(m.on?'':' smo-off'),attr:(last?'':'data-sortrow ')+'data-k="'+m.k+'"',
       label:esc(nm),
       end:(m.on?'':'<span class="ced-hid">'+esc(t('cards.hidden'))+'</span>')+
         '<button type="button" class="ced-b" data-nosort aria-pressed="'+(!m.on)+'" aria-label="'+esc(t(m.on?'cards.hide':'cards.show',{name:nm}))+'" '+
           'onclick="smoEye(\''+m.k+'\')"><span class="ced-t">'+icon(m.on?'eye':'eyeOff',20)+'</span></button>'+
-        '<span class="smo-drag" aria-hidden="true">'+icon('drag',18)+'</span>'});
-  });
+        (last?'':'<span class="smo-drag" aria-hidden="true">'+icon('drag',18)+'</span>')});
+  }, all=smoList(), rows=all.filter(m=>m.k!=='other').map(row), other=all.filter(m=>m.k==='other').map(row);
   return'<div class="k-stack smoedit" id="smo_edit"><div class="sectitle">'+esc(t('smode.title'))+'</div>'+
     uiList([uiRow({pic:sportPic('gym'),raw:true,label:esc(t('nd.gym')),value:t('smode.always')})])+
-    '<div class="k-list" data-sort="smoMoved" id="smo_list">'+rows.join('')+'</div>'+
+    '<div class="k-list" data-sort="smoMoved" id="smo_list">'+rows.join('')+'</div>'+(other.length?uiList(other):'')+
     '<p class="tiny muted smo-foot">'+esc(t('smode.foot'))+'</p>'+
     uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('smode.add')),onclick:"openSearch('smode')",chev:true,attr:'id="smo_add"'})])+
     '</div>';

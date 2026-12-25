@@ -48,7 +48,13 @@ t('a new person starts with Gym, Run, Swim, Bike — nothing else, nothing writt
 });
 t('someone with data keeps the five modes the app always showed, plus every mode their activities belong to, in the order they first appear',()=>{
   fresh(REAL.acts);
-  is(A.smoShown(),['gym','bike','run','swim','other','hike','walk','snow']);   // hike, walk, snow: the order they first appear in the file (counted in python)
+  is(A.smoShown(),['gym','bike','run','swim','hike','walk','snow','other']);   // hike, walk, snow: the order they first appear in the file (counted in python)
+});
+t('Other is always the last on the right and does not move (25 Dec), also with an order stored before and with a sport added after it',()=>{
+  fresh([]);A.ST.settings.sportModes='run,other,padel';
+  is(A.smoShown(),['gym','run','padel','other']); is(A.ST.settings.sportModes,'run,other,padel','the read wrote');
+  A.smoAdd('yoga'); is(A.smoShown(),['gym','run','padel','yoga','other']);
+  is(A.smoMove(3,0),false); A.smoMove(0,3); is(A.smoShown(),['gym','padel','yoga','run','other']);
 });
 t('Ivan\'s activities land in their modes, counted by hand from the file',()=>{
   fresh(REAL.acts);
