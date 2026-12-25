@@ -47,6 +47,10 @@ const near=(a,b)=>['x','y','w','h'].every(k=>Math.abs(a[k]-b[k])<0.6);
     await P.keyboard(300,id);await P.settled();const k=await look();
     await p.evaluate(()=>document.activeElement.blur());await P.keyboard(0);await P.settled();await p.waitForTimeout(500);const k2=await look();
     ok(Math.abs(k.y+k.h-(height-300))<=1&&near(a,k2),width+': on the keyboard while it is up, and back after it',{k,k2});
+    /* CI, 25 Dec (card-hide): the room of a bar that a new drawing took away stayed until the next touch, which then moved the page */
+    await touch();const gone=await p.evaluate(()=>{const v=document.getElementById('view'),on=!!BARDOCK;NAV=[];TAB='food';render();const a=document.documentElement.scrollHeight;barUndock();return{on,left:v.style.paddingBottom,a,b:document.documentElement.scrollHeight}});
+    ok(gone.on&&gone.a===gone.b&&!gone.left,width+': a drawing without the bar keeps none of its room',gone);
+    await p.evaluate(()=>{TAB='train';NAV=[];render()});await open();
     await touch();await p.evaluate(()=>back());await p.waitForTimeout(700);await open();const d=await look();
     ok(near(a,d),width+': the screen opened again has it in the same place',{a,d});
     await p.evaluate(()=>{TAB='train';NAV=[{screen:'history'},{screen:'sessEdit',params:{id:ST.sessions[0].id}}];render()});await p.waitForTimeout(700);

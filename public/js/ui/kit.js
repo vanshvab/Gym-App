@@ -729,6 +729,9 @@ function barUndock(){
   const d=BARDOCK;BARDOCK=null;if(!d)return;
   d.bar.classList.remove('dock');d.bar.style.left=d.bar.style.width='';d.box.style.paddingBottom=d.pb;
 }
+/* A new drawing took the bar away: the room kept for it goes in the same breath. Left until the next touch, it moved the page
+   under the finger (Food, «Done» and then «Edit screen»: the tap landed beside the button). */
+function barGone(){if(BARDOCK&&!BARDOCK.bar.isConnected)barUndock()}
 function barDock(){
   const root=document.documentElement, v=document.getElementById('view');
   const busy=!v||document.body.classList.contains('sheet-open')||root.classList.contains('kb')||root.classList.contains('pad')||getComputedStyle(v).transform!=='none';
