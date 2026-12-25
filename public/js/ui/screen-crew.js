@@ -219,7 +219,7 @@ function viewPost(){
       stat('crew.stat.volume',t('crew.kg',{n:Math.round(w.volume_kg||0)}))+stat('crew.stat.sets',String(w.sets||0))+
       (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</div>';
   const lk=w.likers||[], others=Math.max(0,(+w.likes||0)-1);
-  const likes=w.likes&&lk.length?'<div class="pd-likes"><span class="fs" aria-hidden="true">'+lk.map(function(p){return avaFor(p.handle,p.name,0)}).join('')+'</span>'+
+  const likes=w.likes&&lk.length?'<div class="pd-likes"><span class="pd-faces" aria-hidden="true">'+lk.map(function(p){return avaFor(p.handle,p.name,0)}).join('')+'</span>'+
       '<span class="grow">'+esc(others?t('crew.post.likedMore',{a:lk[0].name,n:others}):t('crew.post.liked',{a:lk[0].name}))+'</span></div>':'';
   const acts='<div class="pd-acts">'+feedAct(w.liked,'heart',0,t('crew.like'),'postLike('+(w.liked?'false':'true')+')',true)+
       feedAct(false,'comment',0,t('crew.comments'),'postToComments(true)')+feedChat(w)+'</div>';

@@ -434,6 +434,8 @@ const CREW_SCREENS=[
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'bring',     go:CREW_SIGN+"CL().inv={who:clInvWho(),tok:'0123456789abcdef0123456789abcdef'};CLINV=null;NAV=[{screen:'bring'}];TAB='me'"},
+  /* The application of For trainers and partners, with the keyboard; its other pages come with ND_SCREENS (test/sweep.js) */
+  {id:'forworkAsk', go:"TAB='me';FWNOW=null;NAV=[{screen:'forwork'},{screen:'forworkAsk',params:{k:'coach'}}]", input:'#fw_about'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
   /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */

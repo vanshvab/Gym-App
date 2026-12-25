@@ -26819,5 +26819,390 @@
   "screen": "planDays",
   "block": "planDays",
   "view": "новий"
+ },
+ "forwork-ask|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-ask|switch|I am # or over": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-ask|textbox|#fw_about": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-ask|textbox|#fw_name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-ask|textbox|#fw_page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-blog|button|A picture of your month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-blog|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-blog|button|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-blog|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-blog|button|Your code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-club|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-club|button|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-club|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-club|button|Friends’ competition": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-club|button|Your code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-coach|button|A chat with a client": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-coach|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-coach|button|A program from a file": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-coach|button|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-coach|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-food|button|A chat with a client": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-food|button|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-food|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-food|button|Food diary": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-food|button|Recipes with the numbers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-food|button|The diary as a table": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-gym|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-gym|button|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-gym|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-gym|button|Exercises for your equipment": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-gym|button|Friends’ competition": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-letter|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-letter|button|Copy the letter": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-letter|button|Open in mail": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-letter|switch|I am # or over": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-letter|textbox|#fw_about": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-letter|textbox|#fw_name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-letter|textbox|#fw_page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork-shop|button|A program by link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-shop|button|Apply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-shop|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forwork-shop|button|Exercises for your equipment": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkKind",
+  "block": "forworkKind",
+  "view": "як є"
+ },
+ "forworkAsk|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forworkAsk|switch|I am # or over": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forworkAsk|textbox|#fw_about": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forworkAsk|textbox|#fw_name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forworkAsk|textbox|#fw_page": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forworkAsk",
+  "block": "forworkAsk",
+  "view": "як є"
+ },
+ "forwork|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forwork",
+  "block": "forwork",
+  "view": "як є"
+ },
+ "forwork|button|Blogger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forwork",
+  "block": "forwork",
+  "view": "як є"
+ },
+ "forwork|button|Club": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forwork",
+  "block": "forwork",
+  "view": "як є"
+ },
+ "forwork|button|Gym": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forwork",
+  "block": "forwork",
+  "view": "як є"
+ },
+ "forwork|button|Nutritionist": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forwork",
+  "block": "forwork",
+  "view": "як є"
+ },
+ "forwork|button|Shop": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forwork",
+  "block": "forwork",
+  "view": "як є"
+ },
+ "forwork|button|Trainer": {
+  "tab": "me",
+  "mode": null,
+  "screen": "forwork",
+  "block": "forwork",
+  "view": "як є"
+ },
+ "tab-me|button|For trainers and partners": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
  }
 }

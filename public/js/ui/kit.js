@@ -549,7 +549,8 @@ function scopeSet(key,val,was){
    A row pinned under the switch (uiPin — the food diary's strip of days, Ivan 13 Dec) is one more row of the same
    bar, by the same rule: never a sticky layer of its own. Its height is fixed in CSS (--prow), so nothing measured
    can move the bar. Its own sideways scroll is recorded as it happens (PINX), for the screen it was made on, and
-   carried across redraws; a strip carried that way is marked data-kept so its screen does not re-centre it. One
+   carried across redraws, as a share of the strip's length (w): a computer widens the page after this, and the same
+   pixels were then two days further on (24 Dec); a strip carried that way is marked data-kept so its screen does not re-centre it. One
    pinned row per screen. */
 const PINX={};
 const pinWhere=()=>(typeof TAB!=='undefined'?TAB:'')+'/'+(typeof NAV!=='undefined'&&NAV.length?NAV[NAV.length-1].screen:'');
@@ -591,8 +592,8 @@ function segDock(){
   const s=pin&&pin.querySelector('.k-segstrip');segFit(s);if(s&&was&&s.id===was.id)s.scrollLeft=was.x;
   if(row){const here=pinWhere();row.querySelectorAll('[id]').forEach(function(e){
     const k=PINX[e.id];
-    if(k&&k.at===here){e.scrollLeft=k.x;e.dataset.kept='1'}else delete PINX[e.id];
-    if(!e.__pinx){e.__pinx=1;e.addEventListener('scroll',function(){PINX[e.id]={x:e.scrollLeft,at:pinWhere()}},{passive:true})}
+    if(k&&k.at===here){e.scrollLeft=k.w?k.x*e.scrollWidth/k.w:k.x;e.dataset.kept='1'}else delete PINX[e.id];
+    if(!e.__pinx){e.__pinx=1;e.addEventListener('scroll',function(){PINX[e.id]={x:e.scrollLeft,w:e.scrollWidth,at:pinWhere()}},{passive:true})}
   })}
 }
 /* Which item was live before a tap, so the pill can slide from it once the switch is drawn again. Read in the
@@ -792,12 +793,28 @@ function padReveal(el){
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
 }
+/* A computer: a mouse and real keys, on the width the desktop pages begin at (index.html, #desktop). Nothing is
+   drawn over the page there; the cursor stands in the field and the keyboard types into it through the same keys. */
+function padMouse(){return!!window.matchMedia&&window.matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches}
 function padOpen(el){
   if(!el)return;
   /* A field under an open sheet gets no pad: the pad never stands over a sheet it does not type into
      (renderSheet, shell.js). An open deferred to after the drawing (the portion's amount) came up once a sheet
      had opened over the page and lifted that sheet by the pad's height (food when, 15 Dec). */
   if(typeof SHEET!=='undefined'&&SHEET){const sc=document.getElementById('scrim');if(!sc||!sc.contains(el))return}
+  if(padMouse()){
+    /* Clicked again while it is in use: the cursor goes where the mouse put it, the number is not picked whole again. */
+    if(PADEL===el&&document.activeElement===el&&el.classList.contains('padon')){if(Date.now()-SELAT>350){PADFRESH=false;el.classList.remove('fresh')}return}
+    if(document.getElementById('kpad'))padClose();
+    PADEL=el; PADFRESH=true;
+    document.querySelectorAll('[data-pad].padon').forEach(function(x){x.classList.remove('padon')});
+    el.classList.add('padon','fresh');
+    /* A sheet just closed gives the focus back to what opened it (desktop.js): this field takes it instead. */
+    if(typeof DESKFOCUS!=='undefined'&&DESKFOCUS)DESKFOCUS=el;
+    try{el.focus({preventScroll:true});el.setSelectionRange(0,el.value.length)}catch(_){}
+    padReveal(el);
+    return;
+  }
   PADEL=el; PADFRESH=true;
   const kind=padKind(el);
   let p=document.getElementById('kpad');
@@ -1025,7 +1042,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
      already (pointerup, above): the same field is not opened twice. */
   document.addEventListener('focusin',function(e){
     const f=e.target; if(!f||!f.matches)return;
-    if(f.matches('[data-pad]')){if(PADEL!==f||!document.getElementById('kpad'))padOpen(f);return}
+    if(f.matches('[data-pad]')){if(PADEL!==f||(!padMouse()&&!document.getElementById('kpad')))padOpen(f);return}
     if(PADEL&&f.matches('input:not([type=hidden]),textarea,select,[contenteditable]'))padClose();
   });
   /* A hardware keyboard (a laptop, a tablet's keyboard) types into the same
