@@ -6584,6 +6584,14 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-swap p:not(.on) b{color:var(--fg-2)}
 .pro-bars{display:flex;align-items:flex-end;gap:7px;padding:0 20px}
 .pro-bars i{flex:1;border-radius:6px 6px 0 0;background:#7650E8}
+/* My API (ui/screen-own-api.js): plain sentences, and a key or an example that breaks inside its card. */
+.oa-p{margin:0;font-size:var(--fs-md);line-height:1.45;color:var(--fg);overflow-wrap:break-word}
+.oa-p.dim,.oa-tell .oa-p{font-size:var(--fs-sm);color:var(--fg-2)}
+.oa-tell{gap:var(--sp-2)}
+.iconbtn.plain.oa-del{width:44px;height:44px;min-width:44px;min-height:44px}
+.oa-ex{display:grid;gap:var(--sp-2)}
+.oa-ex b{font-size:var(--fs-sm)}
+.oa-code{display:block;padding:var(--sp-3) var(--sp-4);border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:var(--fs-sm);line-height:1.5;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .pro-yp{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 7%}
 .pro-yp svg{display:block;width:100%;height:auto}
 .pro-yp span{display:grid;grid-template-columns:5fr 2fr 6fr;gap:6px;padding:0 4%}
@@ -6611,6 +6619,11 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-pair .was{stroke:color-mix(in srgb,var(--fg) 26%,transparent)}
 .pro-pair .now{stroke:#7650E8}
 .pro-pair rect{fill:var(--fg)}
+.pro-sheet{display:flex;flex-direction:column;justify-content:center;padding:0 14px;box-sizing:border-box}
+.pro-sheet>div{display:grid;grid-template-columns:24px 60px minmax(0,1fr) 44px;align-items:center;margin:0;min-height:46px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.2;color:var(--fg)}
+.pro-sheet>div:first-child{min-height:28px}.pro-sheet>div:last-child{border-bottom:0}
+.pro-sheet i{font-style:normal;font-size:12px;color:var(--fg-2);text-align:center}.pro-sheet>div>i:first-child{text-align:left}
+.pro-sheet span{padding:0 6px}.pro-sheet b{font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
 .pro-bars i.open{background:color-mix(in srgb,var(--fg) 20%,transparent)}
 .pro-fat{display:flex;justify-content:center;gap:18px;padding-top:16px}
 .pro-fat .bplmap{flex:none;width:auto;height:206px;aspect-ratio:auto}
@@ -7883,6 +7896,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/net.js"></script>
 <script src="js/data/strings/night.js"></script>
 <script src="js/data/strings/onboard.js"></script>
+<script src="js/data/strings/own-api.js"></script>
 <script src="js/data/strings/partner.js"></script>
 <script src="js/data/strings/partnertips.js"></script>
 <script src="js/data/strings/pdays.js"></script>
@@ -8188,6 +8202,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/garmin-send.js"></script>
 <script src="js/ui/garmin-ex.js"></script>
 <script src="js/ui/screen-claude.js"></script>
+<script src="js/ui/screen-own-api.js"></script>
 <script src="js/ui/screen-pro.js"></script>
 <script src="js/ui/screen-connect.js"></script>
 <script src="js/ui/export-tables.js"></script>
