@@ -3,8 +3,9 @@
    it are filled in memory in round figures anyone can add up by hand — a week is 5 + 6 + 9 km run and 25 + 45 km ridden,
    this week's up to yesterday on any other day —
    and SPS_UNDO takes them back, so no other screen sees them. */
-const FILL="if(!window.__sps){window.__sps=JSON.stringify({a:ST.activities,t:ST.thr,c:ST.cal,p:ST.prep,f:ST.forms,i:ST.profile.inj,l:ST.profile.limb,e:ST.profile.event,y:ST.profile.events,b:[ST.profile.born,ST.profile.bday]});"+
-  "ST.activities=(ST.activities||[]).filter(a=>a.type!=='run'&&a.type!=='bike'&&a.type!=='treadmill'&&a.type!=='spin');ST.profile.inj=[];ST.profile.limb=[];ST.profile.event=null;ST.profile.events=[];ST.profile.born=1990;ST.profile.bday='1990-05-01';"+
+const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.thr,c:ST.cal,p:ST.prep,f:ST.forms,i:ST.profile.inj,l:ST.profile.limb,e:ST.profile.event,y:ST.profile.events,b:[ST.profile.born,ST.profile.bday]});"+
+  /* asked of the weeks themselves: another place of a sweep may have put its own activities back over them */
+  "if(!(ST.activities||[]).some(a=>/^spr/.test(a.id))){ST.activities=(ST.activities||[]).filter(a=>a.type!=='run'&&a.type!=='bike'&&a.type!=='treadmill'&&a.type!=='spin');ST.profile.inj=[];ST.profile.limb=[];ST.profile.event=null;ST.profile.events=[];ST.profile.born=1990;ST.profile.bday='1990-05-01';"+
   "for(let w=-1;w<14;w++){const add=n=>addDays(weekStart(today()),n-7*(w+1));[[1,5],[3,6],[6,9]].forEach(([d,km],i)=>ST.activities.push({id:'spr'+w+i,type:'run',date:add(d),t:'07:30',dist:km,dur:km*6.4,hr:140,source:'manual'}));"+
   "[[2,25],[5,45]].forEach(([d,km],i)=>ST.activities.push({id:'spb'+w+i,type:'bike',date:add(d),t:'17:30',dist:km,dur:km*2.4,hr:135,source:'manual'}))}"+
   /* one flat ten in 55:00, three weeks back, in place of that week's nine */
