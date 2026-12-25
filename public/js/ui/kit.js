@@ -325,7 +325,7 @@ function uiKeep(el,fn){
   const dk=el&&el.getAttribute?el.getAttribute('data-k'):null, key=el&&el.getAttribute?el.getAttribute('onclick'):null;
   fn();
   if(y0==null)return;
-  let n=el.isConnected?el:null;
+  let n=el.isConnected?el:el.id?document.getElementById(el.id):null;
   if(!n&&dk)n=document.querySelector('[data-k="'+dk.replace(/"/g,'')+'"]');
   if(!n&&key)n=Array.prototype.find.call(document.querySelectorAll('[onclick]'),x=>x.getAttribute('onclick')===key)||null;
   if(!n)return;
@@ -533,10 +533,13 @@ function uiScope(o){return uiSeg(Object.assign({},o,{pin:true}))}
 const SCOPEY={};                          // the scroll of each mode, for this visit: 'key:value' → y
 function scopeSet(key,val,was){
   if(val===was)return;
+  const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
+  /* A switch that stands in the page and not in the header stays under the finger, and only what is below it changes:
+     with a scroll remembered per choice the partner page threw itself up and down on every tap (Ivan, 25 Dec). */
+  if(b&&!b.closest('.k-segbar')){uiKeep(b.closest('.k-segstrip'),function(){viewSet(key,val);renderKeep()});return}
   SCOPEY[key+':'+was]=window.scrollY;
   /* The page slides in from the side the pill moves to, as between two tabs (ui/transition.js ntScope; Ivan,
      21 Dec: «має бути подібна логіка, як і знизу, з подібною анімацією, з між блоками»). */
-  const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
   const on=b&&b.parentNode.querySelector('button[aria-selected="true"]');
   if(on&&typeof ntScope==='function')ntScope(+b.getAttribute('data-i')>+on.getAttribute('data-i')?1:-1);
   const left=typeof tabPageLeave==='function'?tabPageLeave(key,val):null;   // the switch of a tab's page opened from elsewhere (ui/tabs.js)
@@ -612,6 +615,22 @@ function segEdges(){                      // the fade on the side that has more 
   s.classList.toggle('fl',s.scrollLeft>1&&!whole);
   s.classList.toggle('fr',s.scrollLeft+s.clientWidth<s.scrollWidth-1);
 }
+/* The names while the pill travels. A name is dark on the pill and light beside it, at every moment: the dark copy is cut
+   to where the pill is. Before, the chosen name turned dark at the tap, on the dark strip, and was gone until the pill
+   came (Ivan, 25 Dec). Only where the pill turns the name's colour over; a tinted pill needs none of it. */
+function segInk(s,row,old,on){
+  if(getComputedStyle(on).color===getComputedStyle(old).color)return null;
+  s.classList.add('inked');
+  if(getComputedStyle(on).color!==getComputedStyle(old).color){s.classList.remove('inked');return null}
+  const W=row.offsetWidth, cut=function(b){return'inset(0 '+(W-b.offsetLeft-b.offsetWidth)+'px 0 '+b.offsetLeft+'px round 10px)'};
+  const ink=document.createElement('span');ink.className='k-segink';ink.setAttribute('aria-hidden','true');
+  row.querySelectorAll('button').forEach(function(b){
+    const c=document.createElement('span'), st=getComputedStyle(b);c.innerHTML=b.innerHTML;
+    c.style.cssText='left:'+b.offsetLeft+'px;width:'+b.offsetWidth+'px;font-size:'+st.fontSize+';letter-spacing:'+st.letterSpacing;ink.appendChild(c)});
+  row.appendChild(ink);
+  ink.animate([{clipPath:cut(old)},{clipPath:cut(on)}],Object.assign({fill:'forwards'},PILL_SPRING));
+  return ink;
+}
 /* After a switch is drawn (render() calls it; a sheet that redraws one calls it on its root): the live item
    in full view, the edge fades, and the pill's slide from the item that was live. */
 function segSettle(root){
@@ -639,7 +658,8 @@ function segSettle(root){
         const old=s.querySelector('.k-segrow>button[data-i="'+from.i+'"]');
         if(old){s.classList.add('moving');
           const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)',width:old.offsetWidth+'px'},{transform:'none',width:on.offsetWidth+'px'}],PILL_SPRING);   // the tab bar's own spring (ui/tabs.js)
-          const done=function(){s.classList.remove('moving')};a.onfinish=done;a.oncancel=done}
+          const ink=segInk(s,row,old,on);
+          const done=function(){s.classList.remove('moving','inked');if(ink)ink.remove()};a.onfinish=done;a.oncancel=done}
       }
     }
     segEdges.call(s);
