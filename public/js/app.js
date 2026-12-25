@@ -411,9 +411,10 @@ function viewPut(v,html,patch){
     for(let c=w.nextNode();c;c=w.nextNode())if(back[c.data])marks.push(c);
     marks.forEach(function(c){c.parentNode.replaceChild(back[c.data],c)})}
   if(!patch||!prev||prev.childNodes.length!==v.childNodes.length){
-    v.innerHTML=html; v.__prev=tpl.content; return;
+    v.innerHTML=html; v.__prev=tpl.content; barGone(); return;
   }
   viewMorph(v,prev,tpl.content.cloneNode(true));
+  barGone();
   v.__prev=tpl.content;
 }
 /* live: the nodes on screen; was: how they were drawn; now: how they are drawn now. */
