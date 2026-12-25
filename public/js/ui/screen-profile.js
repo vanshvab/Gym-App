@@ -126,9 +126,12 @@ function setOpen(scr){
    section, its value in grey on the right; every switch, choice and explanation is a tap away, on the section. */
 /* Every Settings screen: the shared Settings page (ui/shell.js stPage) inside .setpage, the class its rows are known by. */
 const setBody=g=>'<div class="setpage">'+stPage(g)+'</div>';
+/* Signed in, and the account's copy has not been here yet: 'now' while it is on its way, 'late' when it could not come.
+   An empty profile is not shown as the person's own meanwhile (Ivan, 24 Dec: «No name» right after signing in). */
+function idComing(){return!signedIn()||CL().rev?'':LANDING||(syncAllowed()&&SYNCING)?'now':syncAllowed()?'late':''}
 function viewSettings(){
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
-  const me=uiRow({cls:'st-me',raw:true,pic:avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase()),label:esc(nm||t('set.noName')),
+  const me=uiRow({cls:'st-me',raw:true,pic:avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase()),label:!nm&&idComing()==='now'?uiWaitIn(t('profile.coming')):esc(nm||t('profile.askName')),
     sub:esc(acc&&acc.email?acc.email:t('set.notIn')),end:acc?'':signDotHtml(),onclick:'idSheet()',chev:true,attr:'id="p_me"'});
   const ps=typeof pushState==='function'?pushState():'none';
   const nv=t(ps==='on'?(notifPrefs().quiet.on?'set.nQuietOn':'set.on'):{denied:'set.nBlocked',home:'set.nHomeV',none:'set.nNoneV'}[ps]||'set.off');
@@ -458,16 +461,17 @@ function sexSave(){
 function idSheet(){if(setOpen('setId'))go('setId')}
 /* Typing on it is kept as it is typed and when the page is hidden (ui/form-draft.js). */
 if(typeof uiFormDef==='function')uiFormDef('pid',{get title(){return t('profile.id')},open:function(){idSheet()}});
+function idNameAsk(){const n=$('#p_n');if(n)n.focus()}
 function viewSetId(keep){
   const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   setTimeout(idWire,0);
-  const acc=signedIn()?CL():null;
+  const acc=signedIn()?CL():null, come=idComing();
   return uiScreen({title:t('profile.id'),body:'<div class="setpage">'+
-    '<div class="st-hero"><div class="avaedit">'+avaHtml('meava',ini)+'<b>'+esc(nm||t('set.noName'))+'</b>'+(acc&&acc.email?'<small>'+esc(acc.email)+'</small>':'')+
+    '<div class="st-hero"><div class="avaedit">'+avaHtml('meava',ini)+(nm?'<b>'+esc(nm)+'</b>':come==='now'?uiWaitIn(t('profile.coming')):uiBtn(t('profile.askName'),'idNameAsk()','sm'))+(acc&&acc.email?'<small>'+esc(acc.email)+'</small>':'')+
       '<button class="avalink" onclick="avaTap()">'+icon('camera',18)+esc(t(ST.profile.avatar?'set.photoChange':'set.photoAdd'))+'</button></div></div>'+
     /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
-    meIdentity(keep)+
+    (come==='late'?'<p class="tiny muted">'+esc(t('profile.late'))+'</p>':'')+(come==='now'&&!nm?uiSkel(5):meIdentity(keep))+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(t('set.saveChanges'))+'</button>'+
     /* The account's two ways out live here and only here, as under the iPhone's Apple ID (Ivan, 21 Dec: «sign out і
        delete аккаунт повинен бути лише в одному місці … в кабінеті в профайлі»; test/account-one-place.test.js); deleting

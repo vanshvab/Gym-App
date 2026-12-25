@@ -5782,6 +5782,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .calb-c .fm-bar{width:100%;height:44px;margin:6px 0 4px}.calb-c .fm-bar .cal-ic{position:absolute;inset:auto 0 0;justify-content:center}.calb-c>.cal-ic{margin-top:4px}
 .calb-n{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.calb-n i{font-style:normal;font-weight:500;font-size:11px;color:var(--fg-2);margin-left:2px}.calb-n.miss{color:var(--bad)}.calb-c.none .calb-n{color:var(--fg-2);font-weight:500}
 .calb-o{display:flex;gap:2px;height:13px;margin-top:4px;opacity:.75}.calb-u{margin:0}
+:is(.hero,.card,[class*="daycard"],.dc)+.calb{margin-top:var(--sp-5)}.calb+:is(.bento,.tiles,div){margin-top:var(--sp-8)}
 @media(max-width:345px){.calb .fm-week{margin-inline:-14px}}
 /* a phone as low as the SE: today's card gives up its graph (one tap away), so building a workout is still in sight under it */
 @media(max-height:600px){.fm-stack>.cal-head>.cal-g{display:none}}
@@ -6730,6 +6731,8 @@ div.logready:not(.logsub){margin-bottom:var(--sp-4)}
   /* Ivan, 23 Dec, a recipe's page: a step's number showed between the button and the rounded tab bar. The bar's own
      colour goes on down behind the tab bar (two halves: the bar can be lower than --nav-h); no box, no tap. */
   box-shadow:0 calc(var(--nav-h)/2) 0 var(--bg),0 var(--nav-h) 0 var(--bg)}
+/* Held on the screen, not on the page, while a finger scrolls it (kit.js barDock). */
+.k-bar.dock{position:fixed;margin:0;box-sizing:border-box}
 /* A bar whose every control is still .k-idle (its Save waits for a change) keeps
    its place, so nothing jumps when Save appears, but paints nothing and takes
    no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь

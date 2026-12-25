@@ -25,8 +25,9 @@ const t=(n,c,m)=>{if(c){console.log('PASS '+n);pass++}else{console.log('FAIL '+n
       for(let i=0;i<14;i++){await wait(40);on()}
       const open=getComputedStyle(document.querySelector('main')).transform;
       closeSheet(); for(let i=0;i<14;i++){await wait(40);on()}
-      /* on a slow machine the page is still on its way back after these 14 looks, a pixel short: the place is read once it has stopped */
-      const m=document.querySelector('main'); for(let i=0;i<60&&(m.getAnimations().length||getComputedStyle(m).transform!=='none');i++){await wait(50);on()}
+      /* On a busy machine the page's own way back (.38 s) can start late: the place is read once it has ended, and a
+         page still on its way three seconds later is a fault like any other. */
+      const m=document.querySelector('main'); for(let i=0;i<75&&m.getAnimations().length;i++){await wait(40);on()}
       return{a,far,end:at(),long,open,y:scrollY}},y);
     if(!(r.long>4000&&/matrix/.test(r.open)))throw new Error('ASSUMPTION BROKEN: '+JSON.stringify(r));
     t('a sheet opened and closed '+y+' px down a long list: what is on the screen stays there',r.far<=most,'it moved '+r.far+' px, at most '+most+' expected; the page is '+Math.round(r.long)+' px long');
