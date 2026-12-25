@@ -616,6 +616,13 @@ function LINT(o){
      (HSCROLL) is a list to swipe, not a switch. */
   [...root.querySelectorAll('[role=tablist],.seg')].filter(e=>vis(e)&&!skip(e)&&!e.closest('.k-seg')&&!(o.hscroll&&e.matches(o.hscroll))&&e.querySelectorAll('button').length>=2)
     .forEach(e=>out.push({c:'seg',s:sel(e),d:'uiSeg()'}));
+  /* seg-tight: a name on a switch keeps air to the edge of its pill, and the pill to the end of its row. Ivan, 24 Dec,
+     of «Cool-down» standing on the edge: «якщо є обмеження в розмірах… ти робиш слайдером». What does not fit slides. */
+  [...root.querySelectorAll('.k-segrow>button .k-slb')].filter(vis).forEach(l=>{
+    const g=document.createRange();g.selectNodeContents(l);const x=g.getBoundingClientRect(), b=l.closest('button').getBoundingClientRect(), w=l.closest('.k-segrow').getBoundingClientRect();
+    const air=Math.min(x.left-Math.max(b.left,w.left),Math.min(b.right,w.right)-x.right);
+    if(air<3.5)out.push({c:'seg-tight',s:sel(l.closest('.k-segstrip')),d:air.toFixed(1)+' px'});
+  });
   /* The old blue "‹ Назад" text link: screens use the kit's back (uiBack). */
   [...root.querySelectorAll('.backlink')].filter(vis).forEach(e=>out.push({c:'old-back',s:sel(e),d:'uiBack()'}));
   /* An (i) never lies over the words it explains. Ivan, 7 Dec: on the muscle
