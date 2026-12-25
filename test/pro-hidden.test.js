@@ -1,12 +1,12 @@
-/* OVERHUMAN — Pro is hidden and postponed (Ivan, 24 Dec: «Pro ХОВАЄМО й відкладаємо, нічого не видаляємо … інакше
+/* OVERHUMAN — with no launch date nothing of Pro is seen: the switch that hides it still works. Pro is shown again since
+   25 Dec (Ivan: «Ну тоді включай, вмикай про»; test/pro-on.test.js); it was hidden on 24 Dec (Ivan: «Pro ХОВАЄМО й відкладаємо, нічого не видаляємо … інакше
    1 січня запуск стане сам за датою»; «з годинником на 2 січня 2027 лімітів немає, Pro ніде не видно»)
 
-   The settings are the ones in wrangler.toml, both deploys; the clock, the server's and the page's, stands at 2 January
+   The settings are the ones in wrangler.toml with the date taken out; the clock, the server's and the page's, stands at 2 January
    2027. Held: no limit of the free plan holds; the word Pro, a price, a plan row, a label, a card or a "Soon" about it is on
    no screen and no sheet, in both languages, nor on the public pages; a link to Pro opens the first tab; the phone shows
    nothing while the server has not answered; the first 30 keep their places and their year starts at a launch set later;
-   the AI's own ceilings stand. The page is answered by the real Worker, so a date put back into wrangler.toml turns the
-   walk red.
+   the AI's own ceilings stand. The page is answered by the real Worker.
 
      node test/pro-hidden.test.js
 */
@@ -21,7 +21,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const NOW='2027-01-02T12:00:00+01:00', T0=Date.parse(NOW), DAY=864e5;
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'), TOML=read('wrangler.toml');
 const vals=k=>[...TOML.matchAll(new RegExp('^'+k+'\\s*=\\s*"([^"]*)"','gm'))].map(m=>m[1]);
-const SHIPPED=Object.fromEntries(['PRO_LAUNCH','PRO_SPLIT','PRO_LATER','PRO_YEARLY','STRIPE_PRICE_MONTH','STRIPE_PRICE_YEAR','AI_DAY_USD_MAX','AI_NEW_DAYS'].map(k=>[k,vals(k)[0]]));
+const SHIPPED=Object.fromEntries(['PRO_LAUNCH','PRO_SPLIT','PRO_LATER','PRO_YEARLY','STRIPE_PRICE_MONTH','STRIPE_PRICE_YEAR','AI_DAY_USD_MAX','AI_NEW_DAYS'].map(k=>[k,k==='PRO_LAUNCH'?'':vals(k)[0]]));
 /* "Hevy Pro" is another company's plan, "Like A Pro" a video's name, "Pro Max" a phone. */
 const BAD={pro:/(?<!Hevy |Like A )\bPro\b(?! Max)/, price:/\d[\d\s.,]*(kr|кр)(?![a-zа-яіїєґ])|\bNOK\b/i, stripe:/stripe/i, subscription:/\bsubscription\b|підписк[аиу]\b.*(оплат|скасу)/i};
 const PRO_EL='#p_plan,#p_tester,.k-pro,.pro,.pro-mark,.pro-tester,.pro-plate,[onclick*="proOpen"],[onclick*="proTap"],[onclick*="proFrom"]';
@@ -36,8 +36,8 @@ const SKIP=/partner|ambassador|admin|adm-/i;
   const born=(W,u,at)=>W.DB.db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(at,u.id);
   const explain=(W,u,code)=>W.call('POST','ai/explain',{brief:{code,title:'Volume',line:'Within range'},lang:'en'},u);
 
-  await t('no launch date in either deploy, and nothing keeps a value typed into the Cloudflare dashboard over the file',()=>{
-    eq(vals('PRO_LAUNCH'),['','']);ok(!/^\s*keep_vars/m.test(TOML),'keep_vars');
+  await t('both deploys carry one launch date, and nothing keeps a value typed into the Cloudflare dashboard over the file',()=>{
+    eq([vals('PRO_LAUNCH').length,new Set(vals('PRO_LAUNCH')).size],[2,1]);ok(!/^\s*keep_vars/m.test(TOML),'keep_vars');
     for(const f of fs.readdirSync(path.join(__dirname,'../.github/workflows')))ok(!/keep-vars/.test(read('.github/workflows/'+f)),f)});
   await t('2 January 2027, an old account and a new one: everything open, no limit, nothing sold, and the page is told to show nothing',async()=>{
     const W=await stand(), a=W.user('anna'), b=W.user('ben'); born(W,a,T0-400*DAY); born(W,b,T0-DAY);
