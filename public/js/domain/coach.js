@@ -81,7 +81,7 @@ function coachWeekLength(m){
 }
 
 /* ---------- is a lift moving ----------
-   liftTrend() in domain/training.js: the one rule the weekly report and the
+   liftTrend() in domain/strength.js: the one answer the weekly report and the
    progress list read too (it used to be three rules that disagreed on 58 % of
    the owner's real lifts). Only the lifts of the active plan — or, with no
    plan, the ones trained in the last six weeks — are looked at. */

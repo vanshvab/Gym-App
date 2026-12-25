@@ -406,16 +406,16 @@ const PEXOPEN=()=>viewOf('prog.exOpen',0)===1;
    it can read none, that it is too early and which lifts are closest. Then the lifts it reads, each with the rule
    drawn on its sparkline (the best of the 3 sessions before as a grey step, the best of the last 3 as a dark one),
    the percent and the kilograms, and the date the reading is as of; then the ones nearest a reading; then one row
-   that opens the rest. The rule is domain/training.js liftTrend and is not changed here; the sparkline follows the
-   Trend card's period. A lift done with nothing added to the body says its reps, never «0 kg». */
+   that opens the rest. The reading is domain/strength.js liftTrend, the same as on the strength screen (Ivan, 25 Dec:
+   one system), and the sparkline of a lift with a line is that screen's chart, small: its sessions and its line. A lift
+   without one keeps its own sessions over the Trend card's period. A lift done with nothing added to the body says its reps, never «0 kg». */
 const TRD_DAYS={'4w':28,'12w':84,'6m':182,'1y':365};
 function pxpLift(r,day){
-  const asOf=r.last>=addDays(day,-LIFT_RECENT)?day:r.last, B=liftBests(r.id,asOf);
+  const asOf=r.asOf, B=liftBests(r.id,asOf), tr=r.tr, L=tr&&!tr.step?sfLift(r.id,asOf):null;
   const bw=!!(B.real&&B.real.w===0), win=TRD_DAYS[TRDPER()]||84, since=addDays(asOf,-win);
-  const pts=exTrend(r.id,400).filter(x=>x.e1rm>0&&x.date>=since&&x.date<=asOf);
-  const tr=r.dir!=='new'?liftTrend(r.id,asOf):null;
-  const ev=tr?liftRows(r.id,asOf).sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at)).slice(-6):null;
-  return{r,B,bw,asOf,pts,tr,ev,name:exNameIn(exById(r.id))};
+  const pts=L&&!bw?L.pts.map(p=>({date:p.date,e1rm:p.v})):exTrend(r.id,400).filter(x=>x.e1rm>0&&x.date>=since&&x.date<=asOf);
+  const ev=tr&&tr.step?liftRows(r.id,asOf).sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at)).slice(-6):null;
+  return{r,B,bw,asOf,pts,tr,ev,fit:L&&!bw?L.fit:null,name:exNameIn(exById(r.id))};
 }
 /* the real best, as the exercise page has it (liftBests); reps for a lift with nothing added */
 function pxpBest(x){
@@ -444,34 +444,39 @@ function pxpSpark(x){
     s+='<line class="stepa" x1="'+X(ev[0].date).toFixed(1)+'" x2="'+X(ev[2].date).toFixed(1)+'" y1="'+ya+'" y2="'+ya+'"/>'+
        '<line class="stepb '+x.tr.state+'" x1="'+X(ev[3].date).toFixed(1)+'" x2="'+X(ev[5].date).toFixed(1)+'" y1="'+yb+'" y2="'+yb+'"/>';}
   }
+  if(x.fit){
+    const e=dayGap(p[0].date,x.asOf), at=k=>{const a=addDays(p[0].date,Math.round(e*k/6));return X(a).toFixed(1)+' '+Y(sfAt(x.fit,a)).toFixed(1)};
+    s+='<path class="stepb '+x.tr.state+'" d="M'+[0,1,2,3,4,5,6].map(at).join('L')+'"/>';
+  }
   const d=p.map((q,i)=>(i?'L':'M')+X(q.date).toFixed(1)+' '+Y(v[i]).toFixed(1)).join(' ');
-  return'<svg class="pxpsp'+(x.tr?'':' dim')+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+s+'<path d="'+d+'"/>'+
+  return'<svg class="pxpsp'+(x.fit?' ln':x.tr?'':' dim')+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+s+'<path d="'+d+'"/>'+
     '<rect x="'+(X(p[0].date)-2).toFixed(1)+'" y="'+(Y(v[0])-2).toFixed(1)+'" width="4" height="4" class="first"/><rect x="'+(X(p[p.length-1].date)-3).toFixed(1)+'" y="'+(Y(v[v.length-1])-3).toFixed(1)+'" width="6" height="6" class="last"/></svg>';
 }
-/* first → latest of the sparkline, in its own unit */
+/* first → latest of the sparkline, in its own unit; where the lift has its line, the line's own ends, so that these
+   figures and the change beside them are one reading */
 function pxpEnds(x){
   const p=x.pts;if(!p.length)return t('pexp.notIn');
   const val=q=>x.bw?t('pexp.reps',{n:q.reps}):t('pexp.kgD',{d:fmtNum(Math.round(q.e1rm*10)/10)});
-  const f=p[0],l=p[p.length-1];
+  let f=p[0],l=p[p.length-1];
+  if(x.fit){f={date:f.date,e1rm:sfAt(x.fit,f.date)};l={date:l.date,e1rm:sfAt(x.fit,x.asOf)}}
   return p.length<2?t('pexp.spanOne',{a:val(l),date:fmtD(l.date)}):t('pexp.span',{a:val(f),b:val(l),from:fmtD(f.date),to:fmtD(l.date)});
 }
 function pxpRow(x,first){
   const r=x.r, tr=x.tr;
   let right='', line;
   if(tr){
-    const dk=x.bw?null:tr.now-tr.ref, cls=r.dir==='up'?'ok':r.dir==='down'?'warn':'';
-    right='<span class="pxpv"><span class="tiny dim">'+esc(t('prog.'+r.dir))+'</span><span class="pill '+cls+'">'+esc(fmtSigned(r.d,1))+'%</span>'+
-      (dk!=null?'<span class="tiny dim num">'+esc(t('pexp.kgD',{d:fmtSigned(Math.round(dk*10)/10,1)}))+'</span>':'')+'</span>';
-    line=t('pexp.asOf',{date:fmtD(tr.last)});
+    const dk=x.bw?null:tr.kg, cls=r.dir==='up'?'ok':r.dir==='down'?'warn':'';
+    right='<span class="pxpv"><span class="pill '+cls+'">'+esc(fmtSigned(r.d,1))+'%</span></span>';
+    line=t(tr.step?'pexp.asOfStep':'pexp.asOf',{v:dk!=null?t('pexp.kgD',{d:fmtSigned(Math.round(dk*10)/10,1)}):fmtSigned(r.d,1)+'%'});
   }else{
-    let m='';for(let i=0;i<LIFT_MIN;i++)m+='<i'+(i<r.n?' class="on"':'')+'></i>';
-    right='<span class="pxpv"><span class="pxpmeter" aria-hidden="true">'+m+'</span></span>';
-    line=r.late?t('lift.fewOld',{date:fmtD(r.last)}):t('lift.fewCount',{n:r.n,need:LIFT_MIN});
+    const w=r.why, need=w.state==='few'&&w.need;
+    let m='';if(need)for(let i=0;i<LIFT_MIN;i++)m+='<i'+(i<r.n?' class="on"':'')+'></i>';
+    right=need?'<span class="pxpv"><span class="pxpmeter" aria-hidden="true">'+m+'</span></span>':'';
+    line=r.late?t('lift.fewOld',{date:fmtD(r.last)}):need?t('lift.fewCount',{n:r.n,need:LIFT_MIN}):sfcTitle(w);
   }
   return'<div class="lrow pxprow" data-ex="'+esc(r.id)+'"><button class="grow pxpbtn" onclick="go(\'ex\',{id:\''+esc(r.id)+'\'})">'+
-    '<span class="pxpl"><span class="nm sm">'+usr(x.name)+'</span><span class="tiny dim pxpbest">'+esc(pxpBest(x))+(first?abbrInfo('E1RM'):'')+'</span>'+
-    '<span class="tiny dim num">'+esc(line)+'</span></span>'+
-    '<span class="pxpr">'+right+pxpSpark(x)+'</span><span class="tiny dim pxpends">'+esc(pxpEnds(x))+'</span></button></div>';
+    '<span class="pxpl"><span class="nm sm">'+usr(x.name)+'</span><span class="sm muted num">'+esc(line)+'</span></span>'+
+    '<span class="pxpr">'+right+pxpSpark(x)+'</span><span class="pxpends"><span class="tiny dim pxpbest">'+esc(pxpBest(x))+(first?abbrInfo('E1RM'):'')+'</span><span class="tiny dim">'+esc(pxpEnds(x))+'</span></span></button></div>';
 }
 function progExHTML(){
   const allEx_=!!ST.settings.exProgAll, day=today(), open=PEXOPEN();
@@ -484,14 +489,14 @@ function progExHTML(){
   const rank={up:0,flat:1,down:2,new:3};
   rows.sort((a,b)=>rank[a.dir]-rank[b.dir]||(a.dir==='new'?(b.n-a.n)||(a.last<b.last?1:a.last>b.last?-1:0):0));
   const cnt={up:0,flat:0,down:0,new:0};rows.forEach(r=>{cnt[r.dir]++});
-  const now=rows.filter(r=>r.dir!=='new'&&r.last>=addDays(day,-LIFT_RECENT)), stale=rows.filter(r=>r.dir!=='new').length-now.length;
+  const now=rows.filter(r=>r.dir!=='new'&&r.last>=addDays(day,-SF_RECENT)), stale=rows.filter(r=>r.dir!=='new').length-now.length;
   const cn={up:0,flat:0,down:0};now.forEach(r=>{cn[r.dir]++});
   let ans;
   if(!now.length)ans=t('pexp.ansNone',{n:rows.length});
   else if(cn.up)ans=t('pexp.ansUp',{up:cn.up,n:now.length});
   else if(cn.down)ans=t('pexp.ansDown',{down:cn.down,n:now.length});
   else ans=t('pexp.ansFlat',{n:now.length});
-  const closest=rows.filter(r=>r.dir==='new'&&!r.late&&r.n>0).slice(0,2).map(r=>exNameIn(exById(r.id))+' '+r.n+'/'+LIFT_MIN);
+  const closest=rows.filter(r=>r.dir==='new'&&r.why.need&&r.n>0).slice(0,2).map(r=>exNameIn(exById(r.id))+' '+r.n+'/'+LIFT_MIN);
   const why=t('pexp.rule',{need:LIFT_MIN})+(now.length?' '+t('pexp.fewN',{n:cnt.new}):(closest.length?' '+t('pexp.closest',{list:closest.join(', ')}):''))+
     (stale?' '+t('pexp.staleN',{n:stale}):'');
   const seg=(k,c)=>cnt[k]?'<i class="'+c+'" style="flex:'+cnt[k]+'"></i>':'';
@@ -501,7 +506,7 @@ function progExHTML(){
     '<div class="pxpbar" role="img" aria-label="'+esc(t('pexp.shareLbl',{up:cnt.up,flat:cnt.flat,down:cnt.down,few:cnt.new}))+'">'+seg('up','u')+seg('flat','f')+seg('down','d')+seg('new','n')+'</div>'+
     '<div class="pexsum">'+cell('up',t('prog.up'))+cell('flat',t('prog.flat'))+cell('down',t('prog.down'))+cell('new',t('prog.fewShort'))+'</div></div>';
   const shown=open?rows:rows.slice(0,PEX_TOP);
-  const head={up:t('prog.up'),flat:t('prog.flat'),down:t('prog.down'),new:open?t('prog.few'):t('pexp.near')};
+  const head={up:t('prog.up'),flat:t('prog.flatLong'),down:t('prog.down'),new:open?t('prog.few'):t('pexp.near')};
   let cur='',anyRead=false;
   let firstEst=true;
   shown.forEach(r=>{

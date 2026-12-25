@@ -22,7 +22,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','core/lang.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
-  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
+  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/strength.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/recovery.js',
   'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/coach.js','data/strings/mus.js'];
 const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
@@ -49,42 +49,24 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
 
-/* lift-trend.test.js's independent reading, on the imported sessions. */
-const ep=(w,r)=>w>0?w*(1+r/30):0;
-function mine(SS,exId,asOf){
-  const since=plus(asOf,-56), rows=[];
-  SS.forEach(s=>{
-    if(s.date<since||s.date>asOf)return;
-    const sets=[];
-    s.entries.filter(e=>e.exId===exId&&!e.rec).forEach(e=>e.sets.forEach(x=>{if(x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0))sets.push(x)}));
-    if(!sets.length)return;
-    const rirOf=x=>x.fail?0:(typeof x.rir==='number'&&x.rir>=0?x.rir:null);
-    let full=0,rated=false,bare=0;
-    sets.forEach(x=>{const r=rirOf(x),e=ep(+x.w||0,(x.reps||0)+(r||0));if(e>full){full=e;rated=r!=null}const b=ep(+x.w||0,x.reps||0);if(b>bare)bare=b});
-    if(full>0)rows.push({date:s.date,at:s.started||0,full,bare,rated});
-  });
-  if(rows.length<6)return null;
-  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at-b.at);
-  if(rows[rows.length-1].date<plus(asOf,-42))return null;
-  const use=rows.slice(-6), all=use.every(r=>r.rated), v=use.map(r=>all?r.full:r.bare);
-  const ref=Math.max(...v.slice(0,3)), now=Math.max(...v.slice(3)), d=now/ref-1;
-  let pairs=0; for(const x of v.slice(3))for(const y of v.slice(0,3))pairs+=x>y?1:x===y?0.5:0;
-  return{state:d>=0.025-1e-9&&pairs>=8?'up':d<=-0.025+1e-9&&pairs<=1?'down':'flat',ref,now,d};
-}
+/* worked out by hand: test/lift-hand.js */
+let HAND=null;
+const mine=(SS,A,id,asOf)=>{if(!HAND)HAND=require('./lift-hand.js')(SS,i=>{const e=A.exById(i);return !!e&&e.t==='compound'&&!/Assisted/i.test(e.n||'')});const v=HAND.verdict(id,asOf);return v&&Object.assign({d:v.now/v.ref-1},v)};
 
 const T4='2025-10-30';
 t('"No progress" on 30 Oct 2025 does not list Iso-Lateral Row +7.6 % or Smith Machine Shrug −19 %: only lifts that moved under one rep in ten',()=>{
   ['en','uk'].forEach(lang=>{
     const A=bootAt(T4,lang), SS=A.ST.sessions;
     const ids=new Set(); SS.forEach(s=>{if(s.date>=plus(T4,-42))s.entries.forEach(e=>{if(e.sets.some(x=>x.done&&!x.warm))ids.add(e.exId)})});
-    const want=[...ids].filter(id=>A.exById(id)).map(id=>({id,r:mine(SS,id,T4)}))
+    const want=[...ids].filter(id=>A.exById(id)).map(id=>({id,r:mine(SS,A,id,T4)}))
       .filter(o=>o.r&&o.r.state==='flat'&&Math.abs(o.r.d)<0.025-1e-9).map(o=>A.exNameIn(A.exById(o.id))).sort();
     const card=A.coach().find(x=>x.code==='flat');
     ok(want.length>=2,'the real day has fewer than two still lifts — the check would be thin: '+want);
     ok(card,lang+': no card for '+want);
     is(card.items.map(x=>x.l).sort(),want,lang+' lifts on the card');
-    ['s_iso_lateral_row','s_smith_machine_shrug'].forEach(id=>{
-      const r=mine(SS,id,T4); ok(r&&r.state==='flat'&&Math.abs(r.d)>=0.07,id+' is not the case Ivan saw: '+JSON.stringify(r));
+    const wide=[...ids].filter(id=>{const r=mine(SS,A,id,T4);return r&&r.state==='flat'&&Math.abs(r.d)>=0.025});
+    ok(wide.length>0,'no lift of the day moved by a rep or more without a clear direction: the check would be empty');
+    wide.forEach(id=>{
       ok(!card.items.some(x=>x.l===A.exNameIn(A.exById(id))),lang+': '+id+' still listed');
     });
     ok(lang==='en'?/without a clear gain/.test(card.s):/без помітного приросту/.test(card.s),lang+' line: '+card.s);

@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
-  'domain/cycle.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
+  'domain/cycle.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/strength.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/rcv.js',
@@ -2938,7 +2938,7 @@ t('only the lifts trained now are checked for a plateau, over the last weeks',()
   ok(!note(B,'Без прогресу')&&!note(B,'Сила падає'),'old history is history');
   /* Between the two there were other workouts, so the block does not begin after time off (test/after-break.test.js). */
   [51,58].forEach(d=>B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-d),entries:[]}));
-  /* liftTrend (domain/training.js): the last 3 sessions against the 3
+  /* liftTrend (domain/strength.js): five weeks are too few for a line, so the last 3 sessions against the 3
      before, six at least. The bench stands still for six sessions (weeks 2–7,
      a week apart); the row climbs 2.5 kg a week. Week 1 of the block is
      deliberately easy and is no evidence either way. By hand, 3 sets × 10 at
@@ -2963,7 +2963,7 @@ t('only the lifts trained now are checked for a plateau, over the last weeks',()
   ok(!note(B,'Без прогресу'),'a cut: standing still is not a fault');
   /* …and falling is one on any goal: 100×10 down to 100×7 on the newest
      three, 100 × (1 + 9/30) = 130 against 140, −7.1 %, all 9 pairs down. */
-  B.ST.sessions.filter(s=>s.mesoId===m.id).slice(0,3).forEach(s=>s.entries[0].sets.forEach(x=>{x.reps=7}));
+  B.ST.sessions.filter(s=>s.mesoId===m.id).slice(0,3).forEach(s=>s.entries[0].sets.forEach(x=>{x.reps=7}));B.save();
   const d=note(B,'Сила падає');
   ok(d&&d.items.length===1&&/140 → 130 кг/.test(d.items[0].t),d&&d.items[0].t);
 });

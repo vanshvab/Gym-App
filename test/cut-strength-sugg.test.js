@@ -58,24 +58,26 @@ function handSlope(){
   const mx=p.reduce((s,q)=>s+q.x,0)/p.length, my=p.reduce((s,q)=>s+q.y,0)/p.length;
   return p.reduce((s,q)=>s+(q.x-mx)*(q.y-my),0)/p.reduce((s,q)=>s+(q.x-mx)*(q.x-mx),0);
 }
-/* The first of the 6 sessions liftTrend compares, read off the sessions themselves: the dates the
-   movement was trained on, in the 56 days to 1 Nov, the sixth from the end. */
-function sixthLast(exId){
-  const ds=JSON.parse(SESS).filter(s=>s.date<=ASOF&&s.date>=A.addDays(ASOF,-56)&&(s.entries||[]).some(e=>e.exId===exId)).map(s=>s.date).sort();
-  return ds[ds.length-6];
+/* The main lifts of the day, worked out by hand (test/lift-hand.js, which calls nothing of the app): compound, trained
+   in the 56 days, an answer to give, and the last three sessions that count all inside the cut. */
+const HAND=require('./lift-hand.js')(JSON.parse(SESS),id=>{const e=A.exById(id);return !!e&&e.t==='compound'&&!/Assisted/i.test(e.n||'')});
+function handMain(start){
+  const ids=new Set(JSON.parse(SESS).filter(s=>s.date<=ASOF&&s.date>=A.addDays(ASOF,-56)).flatMap(s=>s.entries.map(e=>e.exId)).filter(id=>(A.exById(id)||{}).t==='compound'));
+  return[...ids].map(id=>{const v=HAND.verdict(id,ASOF),last=HAND.dates(id,ASOF).slice(-3);return v&&last.length===3&&last[0]>=start?{id,state:v.state}:null}).filter(Boolean);
 }
-const DOWN=['s_barbell_row','s_seated_cable_row','s_single_arm_dumbbell_row'];
+const MAIN=handMain('2025-10-01'), DOWN=MAIN.filter(x=>x.state==='down').map(x=>x.id).sort();
 
-t('1 Nov 2025, recommended cut: the card names the 3 of 6 lifts that fell, the weeks, the pace and the step to cautious',()=>{
+t('1 Nov 2025, recommended cut: the card names the lifts that fell, the weeks, the pace and the step to cautious',()=>{
   fresh();
   const o=A.cutSlowOffer();
   ok(o,'nothing offered');
   eq(o.kind,'strength');
-  eq([o.down.length,o.main],[3,6]);
+  eq([o.down.length,o.main],[DOWN.length,MAIN.length]);
   eq(o.down.map(x=>x.exId).sort(),DOWN);
-  o.down.forEach(x=>{ok(x.d<=-2.5,x.exId+' '+x.d);ok(Math.abs(x.d-(x.now/x.ref-1)*100)<1e-9,'d is now/ref')});
-  const first=DOWN.map(sixthLast).sort()[0];
-  eq(o.weeks,Math.round(A.dayGap(first,ASOF)/7),'weeks from '+first);
+  o.down.forEach(x=>{ok(x.d<0,x.exId+' '+x.d);ok(Math.abs(x.d-(x.now/x.ref-1)*100)<1e-9,'d is now/ref')});
+  /* the line speaks of the last 30 days; a comparison of six sessions, of the days they took */
+  const from=DOWN.map(id=>HAND.verdict(id,ASOF).step?HAND.dates(id,ASOF).slice(-6)[0]:A.addDays(ASOF,-30)).sort()[0];
+  eq(o.weeks,Math.round(A.dayGap(from,ASOF)/7),'weeks from '+from);
   ok(Math.abs(o.pace.perWeek-handSlope()*7)<1e-9,'pace');
   ok(Math.abs(o.pace.pct-(-handSlope()*7/o.pace.kg*100))<1e-9,'pct');
   eq([o.from,o.to],[{id:'rec',lo:0.5,hi:0.75},{id:'slow',lo:0.25,hi:0.5}]);
@@ -104,7 +106,7 @@ t('Apply: the same cut at the cautious pace, through startPhase, journalled with
   const who=A.ST.phlog.map(e=>e.who);
   ok(who.indexOf('startPhase')>=0,'startPhase wrote it: '+who);
   const mine=A.ST.phlog.find(e=>/^cutSlowApply/.test(e.who));
-  ok(mine&&mine.preset==='slow'&&/3 of 6 main lifts down/.test(mine.note)&&/rec -> slow/.test(mine.note),JSON.stringify(mine));
+  ok(mine&&mine.preset==='slow'&&mine.note.includes(DOWN.length+' of '+MAIN.length+' main lifts down')&&/rec -> slow/.test(mine.note),JSON.stringify(mine));
   eq(A.ST.food.suggNoStr,ASOF+'|slow');
 });
 t('after Apply nothing more is asked for 21 days: the pace would still be the old rate\'s',()=>{

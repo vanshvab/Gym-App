@@ -35,7 +35,7 @@ function sfcHero(r){
 /* What is seen when it is no clear rise: a line, under its title unless the head has said it. */
 function sfcWhy(r){
   const s=r.state==='few'?t(r.why?'sfc.reps':'sfc.few'):
-    r.state==='down'?(r.cur!=null&&Math.round(r.cur)<Math.round(r.ref)?t('sfc.down',{a:sfcN(r.cur),b:sfcN(r.ref)}):t('sfc.downL')):
+    r.state==='down'?(r.fell&&Math.round(r.cur)<Math.round(r.ref)?t('sfc.down',{a:sfcN(r.cur),b:sfcN(r.ref)}):t('sfc.downL')):
     r.state==='hurt'?t('sfc.hurt',{area:tr(r.area)}):r.state==='late'?t('sfc.late',{date:sfcDate(r.pts.length?r.pts[r.pts.length-1].date:r.last)}):t(SFC_SAY[r.state][1]);
   return'<div class="card sf-card">'+(r.now&&r.state!=='flat'?'<h3>'+esc(sfcTitle(r))+'</h3>':'')+'<p class="muted">'+esc(s)+'</p></div>';
 }
