@@ -220,10 +220,14 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       FAIL='me';await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render();proOpen()});
       await pg.waitForFunction(()=>/The server said no/.test(document.querySelector('.pro-top').innerText),null,{timeout:20000});await noBuy();
       FAIL='';ME=A.paid;await pg.click('.pro-top button');await wait('#pro_now[data-state=paid]')});
-    await t(lang+': the figure fills its place on the first draw too, when its picture arrives after the screen (it stood small in the middle)',async()=>{
-      await open(A.free,'free');const how=()=>ev(()=>{const s=document.querySelector('.pro-chest svg');return[s.classList.contains('bplstill'),s.getAttribute('preserveAspectRatio')]});
-      eq(await ev(()=>{for(const k in BPL_FILE)delete BPL_FILE[k];render();const s=document.querySelector('.pro-chest svg');return[s.classList.contains('bplstill'),s.getAttribute('preserveAspectRatio')]}),[true,'xMidYMin slice'],'the silhouette');
-      await pg.waitForFunction(()=>!document.querySelector('.pro-chest svg').classList.contains('bplstill'),null,{timeout:20000});eq(await how(),[false,'xMidYMin slice'],'the figure')});
+    await t(lang+': the cards are one size and swipe inside their own strip, the page does not move sideways; a sign in the table is also said in words, and the last card carries the own name in the frame',async()=>{
+      await open(A.free,'free');
+      const r=await ev(()=>{const s=document.querySelector('.pro-strip'),c=[...s.children].map(e=>e.getBoundingClientRect()),d=document.scrollingElement;s.scrollLeft=9999;
+        const e=s.lastElementChild.getBoundingClientRect(),x=[[...new Set(c.map(b=>Math.round(b.width)+'x'+Math.round(b.height)))].length,s.scrollLeft>500,e.right<=innerWidth,d.scrollWidth<=innerWidth];s.scrollLeft=0;return x});
+      eq(r,[1,true,true,true],'sizes, swipes, the last one whole, the page');
+      const say=k=>ev(k=>[...document.querySelectorAll('.pro-row[data-item='+k+'] .vh')].map(e=>e.textContent),k);
+      eq(await say('programs'),lang==='uk'?['Без Pro: 5','З Pro: без ліміту']:['Without Pro: 5','With Pro: no limit']);eq(await say('ai'),lang==='uk'?['Без Pro: немає','З Pro: є']:['Without Pro: not included','With Pro: included']);
+      eq(await ev(()=>[document.querySelector('.pro-seenn b').textContent===(CL().user.name||ST.profile.name),document.querySelectorAll('.pro-seen .has-pro').length,document.querySelectorAll('.pro-seen .k-pro').length]),[true,1,1])});
     await t(lang+': each state leads with a picture of its own, drawn from the files of the theme on screen, and never cut at the sides',async()=>{
       const seen={};
       for(const [k,want] of [['early','have'],['paid','mine'],['failing','fail']]){
@@ -235,16 +239,16 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     await t(lang+': only what the owner has under Pro stands on the screen: switched off, a row and its words are gone, and nothing unbuilt is named',async()=>{
       const ids=()=>ev(()=>[...document.querySelectorAll('.pro-item')].map(e=>e.dataset.item));
       const w=over=>{const f=Object.assign({},A.free.features,over);return Object.assign({},A.free,{features:f,free:f})}, open1=o=>Object.assign({},A.free.features.open,o);
-      await open(A.free,'free');eq(await ids(),['explain','weekly','stats','recipes','label','supp','bodyfat','meso','programs','workouts','exercises','gyms','swap','integrations','support']);
-      eq(await ev(()=>[...document.querySelectorAll('.pro-gh')].map(e=>e.textContent)),lang==='uk'?['Аналіз','Їжа й тіло','Тренування','Інше']:['Analysis','Food and body','Training','Other']);
+      await open(A.free,'free');eq(await ids(),['explain','weekly','label','swap','stats','supp','bodyfat','programs','meso','exercises','workouts','gyms','recipes','integrations','history','ai','support']);
+      eq(await ev(()=>[...document.querySelectorAll('.pro-gh')].map(e=>e.textContent)),lang==='uk'?['Тренування','Їжа','Дані та AI']:['Training','Food','Data and AI']);
       /* every number is the server\'s: change the map and the rows say the new one */
-      const m=w({mesocycles:3,workouts:7,exercises:8,gyms:4,recipes:9});await open(m,'free');for(const [k,n] of [['meso',3],['workouts',7],['exercises',8],['gyms',4],['recipes',9]])ok(new RegExp('\\b'+n+'\\b').test(await text('.pro-item[data-item='+k+']')),k+': '+await text('.pro-item[data-item='+k+']'));
+      const m=w({mesocycles:3,workouts:7,exercises:8,gyms:4,recipes:9});await open(m,'free');for(const [k,n] of [['meso',3],['workouts',7],['exercises',8],['gyms',4],['recipes',9]])ok(new RegExp('\\b'+n+'\\b').test(await text('.pro-item[data-item='+k+'] .pro-f')),k+': '+await text('.pro-item[data-item='+k+']'));
       await open(A.free,'free');
       const s=await ev(()=>document.querySelector('#view').innerText);ok(!/\bAPI\b|coach|тренер/i.test(s),'something not built yet is promised');
       const tile=async k=>text('.pro-item[data-item='+k+']');ok(/Garmin/.test(await tile('integrations'))&&/\b2\b/.test(await tile('integrations'))&&/\b5\b/.test(await tile('programs')),'the rows do not name the 2, Garmin and the 5');
       await open(w({open:open1({label:true,swap:true,supp:true}),programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,integrations:null}),'free');
-      eq(await ids(),['explain','weekly','stats','bodyfat','swap','support']);
-      ok(/\b3\b/.test(await tile('stats')),await tile('stats'));
+      eq(await ids(),['explain','weekly','swap','stats','bodyfat','history','support']);
+      ok(/\b3\b/.test(await text('.pro-item[data-item=stats]>p'))&&/\b3\b/.test(await text('.pro-item[data-item=history] .pro-f')),await tile('stats'));
       ok(await ev(()=>!/[{}]|pro\./.test(document.querySelector('#view').innerText)),'a raw text');
       await open(w({open:{explain:true,weekly:true,swap:true,draft:true,label:true,supp:true,bodyfat:true},programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,statsMonths:null,integrations:null}),'free');
       eq(await ev(()=>[document.querySelectorAll('.pro-gets,.pro-item').length,document.querySelectorAll('.pro-hero').length]),[0,1],'an empty list')});

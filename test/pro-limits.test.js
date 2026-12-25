@@ -191,9 +191,9 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     for(const [n,js] of [['its last week',"m.weeks=mesoWeek(m)"],['without a mesocycle',"m.plain=true"],['switched off',"m.active=false"]]){
       await as(A.free);const [x]=await two();eq(await ev(([x,js])=>{const m=ST.mesos.find(y=>y.id===x);(0,eval)('(m=>{'+js+'})')(m);return ownRoom('mesocycles')},[x,js]),true,n)}});
   await t('what another device sends arrives whole, whatever the free plan holds',async()=>{
-    await as(A.free);const n=await ev(()=>{const o=JSON.parse(JSON.stringify(ST));o.customEx=[];for(let i=0;i<12;i++)o.customEx.push({id:'z'+i,name:'Z'+i,pri:['chest'],sec:[],eq:'other',t:'isolation',custom:true,track:'wr'});
-      o.stw=[];for(let i=0;i<9;i++)o.stw.push(Object.assign(stwFromTpl(calTplKeys('bike')[0],'bike'),{id:'q'+i,sport:'bike',name:'Q'+i,at:Date.now()+i}));
-      const r=syncMerge(o,JSON.parse(JSON.stringify(ST)));return[r.customEx.filter(e=>/^z/.test(e.id)).length,r.stw.filter(e=>/^q/.test(e.id)).length]});eq(n,[12,9])});
+    await as(A.free);const n=await ev(()=>{const o=JSON.parse(JSON.stringify(ST));o.customEx=[];for(let i=0;i<12;i++)o.customEx.push({id:'sent_'+i,name:'Z'+i,pri:['chest'],sec:[],eq:'other',t:'isolation',custom:true,track:'wr'});
+      o.stw=[];for(let i=0;i<9;i++)o.stw.push(Object.assign(stwFromTpl(calTplKeys('bike')[0],'bike'),{id:'sent_'+i,sport:'bike',name:'Q'+i,at:Date.now()+i}));
+      const r=syncMerge(o,JSON.parse(JSON.stringify(ST)));return[r.customEx.filter(e=>/^sent_/.test(e.id)).length,r.stw.filter(e=>/^sent_/.test(e.id)).length]});eq(n,[12,9])});
 
   /* Ivan, 22 Dec: «Та взагалі не будемо експорт закривати даних» */
   await t('no plan, state or limit closes the export: every state of the plan, over every limit, gives the whole copy',async()=>{
