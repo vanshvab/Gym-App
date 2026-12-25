@@ -22,7 +22,7 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
-import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
+import { photoRoute, photoResolve, photoRecheck, heldCount, sexualText } from './moderation.js';
 import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
@@ -2361,6 +2361,8 @@ export default {
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
       /* AI reservations nobody settled or released (worker/ai-fault.js) */
       aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
+      /* photos held while Claude could not be asked (worker/moderation.js) */
+      photoRecheck(env, BODY_AI_DEP).catch(e => console.log('photorecheck', e && e.message)),
       /* food correction tokens older than 90 days (worker/food-fix.js) */
       foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
       /* the periods privacy.html states, for every table that has one (worker/retention.js) */

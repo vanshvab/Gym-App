@@ -44,6 +44,7 @@ async function net(url,init){
   if(HOLD)await HOLD();
   const R=typeof REPLY==='function'?REPLY():REPLY;
   if(R==='down')throw new TypeError('fetch failed');
+  if(R==='badkey')return new Response(JSON.stringify({type:'error',error:{type:'authentication_error',message:'invalid x-api-key'}}),{status:401});
   if(typeof R==='number')return new Response(JSON.stringify({type:'error',error:{type:R===529?'overloaded_error':R===429?'rate_limit_error':'invalid_request_error',message:'x'}}),{status:R});
   const text=R==='allow'?V('allow','none'):R;
   const refusal=R==='refusal';
@@ -186,6 +187,42 @@ async function net(url,init){
     is((await W.call('GET','avatar',undefined,u)).data.status,'held');
     const q=await W.call('GET','reports',undefined,boss);
     ok(q.data.photos.some(p=>p.about==='stuck'&&p.why==='stale'),'not in the queue');
+  });
+
+  /* ---------- after an outage (Ivan's key was refused on 24 Dec 2026) ---------- */
+  await t('the key refused: the photo waits, the owner gets a letter, and once the key works the cron checks and publishes it',async function(){
+    const mails=[], W5=await H.boot({net:async(url,init)=>/resend/.test(url)?(mails.push(JSON.parse(init.body)),new Response('{"id":"1"}',{status:200})):net(url,init),
+      env:{AI_IMPORT_KEY:'sk-test',RESEND_API_KEY:'re-test',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
+    const db=W5.DB.db, st=(u)=>{const r=db.prepare("SELECT status,why FROM photo_mod WHERE ref=?").get(u.id);return[r.status,r.why]};
+    const worker=(await import(path.join(__dirname,'..','worker','index.js'))).default;
+    const cron=async()=>{const w=[];await worker.scheduled({},W5.env,{waitUntil:p=>w.push(p)});await Promise.all(w)};
+    const a=W5.user('a'), b=W5.user('b'), c=W5.user('c'), o=W5.owner('boss');
+    await W5.call('POST','friends/request',{handle:'b'},a);await W5.call('POST','friends/respond',{handle:'a',accept:true},b);
+    REPLY='badkey';
+    for(const u of [a,b,c])is((await W5.call('POST','avatar',{data:b64(tagged(J256,'key-'+u.handle))},u)).status,202);
+    is(st(a),['held','key']);
+    is(mails.map(m=>m.subject),['OVERHUMAN · Claude API: key revoked or invalid'],'letters');
+    is(db.prepare("SELECT COUNT(*) n FROM ai_calls").get().n,0,'a refused key was counted');
+    let n=SENT.length; await cron(); is(SENT.length-n,1,'asked again and again with a refused key'); is(st(a),['held','key']);
+    REPLY=V('unsure','sexual'); await W5.call('POST','avatar',{data:b64(tagged(J256,'key-judge'))},c); is(st(c),['held','unsure']);
+    REPLY='allow'; n=SENT.length; await cron();
+    is(SENT.length-n,2,'what is for a person to judge was asked again');
+    is([st(a),st(b),st(c)],[['ok',null],['ok',null],['held','unsure']]);
+    is((await W5.call('GET','avatar/a',undefined,b)).status,200,'allowed but not published');
+  });
+  await t('checked again: a block is a block, and what the owner removed while the check ran stays removed',async function(){
+    const W6=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test'}}), db=W6.DB.db;
+    const worker=(await import(path.join(__dirname,'..','worker','index.js'))).default;
+    const cron=async()=>{const w=[];await worker.scheduled({},W6.env,{waitUntil:p=>w.push(p)});await Promise.all(w)};
+    const a=W6.user('a'), b=W6.user('b'), o=W6.owner('boss');
+    REPLY='down'; await W6.call('POST','avatar',{data:b64(tagged(J256,'re-a'))},a);
+    REPLY=V('block','nudity'); await cron();
+    is(Object.values(db.prepare('SELECT status,data FROM photo_mod WHERE ref=?').get(a.id)),['blocked',null]);
+    REPLY='down'; await W6.call('POST','avatar',{data:b64(tagged(J256,'re-b'))},b);
+    REPLY='allow'; HOLD=async()=>{HOLD=null;await W6.call('POST','reports/photo',{kind:'avatar',ref:b.id,action:'remove'},o)};
+    await cron();
+    is(db.prepare('SELECT status FROM photo_mod WHERE ref=?').get(b.id).status,'blocked');
+    is(db.prepare('SELECT COUNT(*) n FROM avatars').get().n,0,'published after the owner removed it');
   });
 
   /* ---------- the owner ---------- */
