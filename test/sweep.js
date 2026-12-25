@@ -364,7 +364,8 @@ const ND_SCREENS=[
   /* the sports of a month as a picture (ui/share-sports.js) */
   ['nd-share-sports',  nd("viewSet('share.sp.r','m');viewSet('share.sp.fig','');SHSP_OFF=0;NAV=[{screen:'shareSports',params:{}}];TAB='prog'")],
   ['nd-health',        nd("NAV=[];TAB='health'")],
-  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
+  ['nd-sport-gym-month',nd(ndMode('sport.scope','gym')+"viewSet('act.range','m');NAV=[];TAB='train'")],   // the calendar of Gym on its month
+  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"viewSet('act.range','w');NAV=[];TAB='train'")],
   ['nd-sport-bike',    nd(ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
   ['nd-sport-run',     nd(ndMode('sport.scope','run')+"NAV=[];TAB='train'")],
   ['nd-sport-swim',    nd(ndMode('sport.scope','swim')+"NAV=[];TAB='train'")],

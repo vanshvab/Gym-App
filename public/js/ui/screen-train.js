@@ -55,10 +55,11 @@ function viewTrainBody(m){
     '<button class="btn block ghost" style="margin-top:10px" onclick="mbQuick()">Скласти свою</button>'+
     '</div>'+
     '<button class="btn block ghost" style="margin-top:12px" onclick="go(\'progImport\')">Перенести з іншого застосунку</button>'+
+    '<div class="traincal alone">'+(ST.sessions.length?gymCalendar():calBlock('gym'))+'</div>'+
     /* An imported history is shown at once, not only in Progress and Me. */
     (ST.sessions.length?'<div id="nohist" style="margin-top:14px">'+uiList([uiRow({label:t('train.history'),
       sub:t('train.historySub',{n:ST.sessions.length,date:fmtDate(ST.sessions.reduce((a,x)=>x.date>a?x.date:a,''))}),chev:true,onclick:"go('history')"})])+'</div>'+trainTiles():'')+
-    calBlock('gym')+'<div style="margin-top:var(--sp-3)">'+uiList([gearRow('all')])+'</div>';
+    (gearRow('all')?'<div style="margin-top:var(--sp-3)">'+uiList([gearRow('all')])+'</div>':'');
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
@@ -319,11 +320,9 @@ function trainBento(m,w){
       (fin?'<button class="btn block primary" style="margin-top:14px" onclick="go(\'how\')">Наступний блок</button>':'')+
       '</div>';
   }
-  /* the open week under the day's card, as on Bike, Run and Swim (Ivan, 24 Dec: the calendar stands open everywhere in Sport, not hidden) */
-  return h+calBlock('gym')+trainTiles();
+  return h+'<div class="traincal">'+gymCalendar()+'</div>'+trainTiles();
 }
-/* The tiles under the hero: body weight, this week's stimulating reps and the
-   activity map. Also shown with no plan at all — right after an import from
+/* The tiles under the calendar: body weight and this week's stimulating reps. Also shown with no plan at all — right after an import from
    Hevy the history and the weigh-ins are there, and the screen should say so
    rather than look empty. */
 function trainTiles(){
@@ -338,7 +337,6 @@ function trainTiles(){
      blank and the screen read as a layout that had failed. */
   h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · '+t('train.unrated',{n:st.unrated}):''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
-  h+=activityBlock();
   h+='</div>';
   return h;
 }
@@ -2071,7 +2069,7 @@ function fbkInjUndo(o){
 let ACTOFF=0;
 const ACT_RANGES=[['w','train.actW'],['m','train.actM'],['q','train.actQ'],['y','train.actY']];
 /* The period of the card on Sport. It used to be ST.settings.actRange: still read, so nobody's choice is lost. */
-function actRange(){const v=viewOf('act.range',(ST.settings&&ST.settings.actRange)||'m');return ACT_RANGES.some(x=>x[0]===v)?v:'m'}
+function actRange(){const v=viewOf('act.range',(ST.settings&&ST.settings.actRange)||'w');return ACT_RANGES.some(x=>x[0]===v)?v:'w'}
 const actSumRange=()=>viewOf('act.sum','m')==='y'?'y':'m';
 function setActSum(r){ACTOFF=0;viewSet('act.sum',r);actDraw()}
 function actShift(n){ACTOFF=Math.min(0,ACTOFF+n);actDraw()}
@@ -2183,14 +2181,15 @@ function actDetails(){
 }
 const WD7=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
 const actMinsTxt=x=>x.m?t('train.actMin',{n:fmtNum(Math.round(x.m))+(x.u?'+':'')}):t('train.actNoTime');
-function actCalendar(W,D,pick,lead){
+/* plan: the days ahead with a workout planned, a hollow mark. */
+function actCalendar(W,D,pick,lead,plan){
   const now=today(), lead0=(new Date(W.from+'T12:00:00').getDay()+6)%7;
   let c=WD7.map(x=>'<span class="wd">'+tr(x)+'</span>').join('');
   for(let i=0;i<lead0;i++)c+='<span></span>';
   for(let d=W.from;d<=W.to;d=addDays(d,1)){
-    const ks=actKinds(D.by[d],pick), s=ks.indexOf(lead)>=0;
-    c+='<div class="day'+(ks.length?' on':'')+(d===now?' today':'')+(d>now?' fut':'')+'" data-d="'+d+'"'+(ks.length?' role="img" aria-label="'+esc(fmtD(d)+': '+ks.map(actName).join(', '))+'"':'')+'><em>'+(+d.slice(8))+'</em>'+
-      (ks.length?'<span class="m">'+(s?'<i class="s"></i>':'')+(ks.length>(s?1:0)?'<i></i>':'')+'</span>':'')+'</div>';
+    const ks=actKinds(D.by[d],pick), s=ks.indexOf(lead)>=0, ah=!!(plan&&plan[d]);
+    c+='<div class="day'+(ks.length?' on':'')+(d===now?' today':'')+(d>now?' fut':'')+'" data-d="'+d+'"'+(ks.length||ah?' role="img" aria-label="'+esc(fmtD(d)+': '+ks.map(actName).concat(ah?t('train.acbPlanned'):[]).join(', '))+'"':'')+'><em>'+(+d.slice(8))+'</em>'+
+      (ks.length||ah?'<span class="m">'+(s?'<i class="s"></i>':'')+(ks.length>(s?1:0)?'<i></i>':'')+(ah?'<i class="pl"></i>':'')+'</span>':'')+'</div>';
   }
   return'<div class="actcal" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+c+'</div>';
 }
