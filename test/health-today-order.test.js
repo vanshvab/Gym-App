@@ -185,6 +185,27 @@ async function run(o){
     await P.close();
   }
 
+  for(const lang of ['uk','en']){
+    const {P,pg}=await run({lang,page:{viewport:{width:320,height:640}}});
+    await t(lang+' pain shortcut fits every area and exposes its name to assistive technology',async()=>{
+      await pg.evaluate(ALL+HOME);
+      for(const k of await pg.evaluate(()=>Object.keys(INJURY_AREAS))){
+        const label=await pg.evaluate(k=>{
+          ST.profile.inj=[{area:k}];render();
+          return t('nd.htPain')+' '+INJURY_AREAS[k].n;
+        },k);
+        const tile=pg.getByRole('button',{name:label,exact:true});
+        ok(await tile.count()===1,'missing accessible name: '+label);
+        ok(await tile.evaluate(b=>{
+          const sub=b.querySelector('.ht-sub');
+          return sub.scrollWidth<=sub.clientWidth && sub.scrollHeight<=sub.clientHeight &&
+            sub.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom;
+        }),'clipped area: '+label);
+      }
+    });
+    await P.close();
+  }
+
   /* ---------- English, reduce-motion ---------- */
   {
     const {P,pg,box,drag}=await run({lang:'en',page:{reducedMotion:'reduce'}});
