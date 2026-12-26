@@ -18,6 +18,14 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   const reset=()=>ev(()=>{ST.cal={};ST.activities=[];ST.sessions=[];ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};save()});
   try{
     await reset();
+    await t('Full calendar keeps the browsed week and Today returns within the same month',async()=>{
+      await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render();calBlockStep(1)});
+      await tap('.calb-h .k-btn','Full calendar');
+      is(await ev(()=>calAt(calNav())),'2026-12-14');
+      await tap('.cal .k-btn',await ev(()=>t('cal.toToday')));
+      is(await ev(()=>document.querySelector('.cal-c.sel')?.dataset.d),'2026-12-10');
+      await ev(()=>{navBack();calBlockStep(-1)});
+    });
     await t('from Sport to a planned workout in four taps, and it is there after a reload',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
       await tap('.calb-h .k-btn','Full calendar');is(await ev(()=>[NAV[NAV.length-1].screen,calView(),viewOf('cal.view','w')]),['cal','m','w'],'the month, and the kept week is not overwritten');await ev(()=>calViewTo('w'));await wait();
