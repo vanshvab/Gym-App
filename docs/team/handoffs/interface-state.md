@@ -436,3 +436,5 @@ Ivan, 23 Dec: «нічого зайвого бути не має. Дубліка
 ## 26 Dec — All areas
 
 Approved change ba8dece9 makes the All areas action above the body figures prominent. The shared index styles keep the action readable beside the hint. Local gym-body, layout and accessibility tests passed. Verify from the Health pain shortcut after #623 and deployment.
+
+27 Dec — #629 cc5fd041 failed the timed pain Undo touch in both languages in parallel and passed alone. Run it serially and wait for the banner animation and restored record. Local test 14 passed, 0 failed. Verify the live shortcut after merge.
