@@ -313,6 +313,8 @@ function backDates(from,to){
   });
   const out=[], ms=d=>Date.parse(d+'T00:00:00Z');
   Object.keys(ds).sort().forEach(d=>{if(prev&&Math.round((ms(d)-ms(prev))/864e5)>=BACK.GAP)out.push(d);prev=d});
+  /* The first workout after an illness, however short, is a return too (domain/ill.js). */
+  if(typeof illBackDates==='function'){const back=illBackDates(from,to).filter(d=>out.indexOf(d)<0);if(back.length)return out.concat(back).sort()}
   return out;
 }
 /* Is this day one of the first after time off? */

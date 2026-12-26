@@ -44,7 +44,8 @@ function healthCells(){
     cells.push({k:'workout',pic:'timer',lb:t('nd.htResume'),sub:t('nd.htMin',{n:min}),onclick:'openLog()'});
   }else{
     const nx=healthNextDay(), m=ST.mesos.find(x=>x.active);
-    if(nx)cells.push({k:'workout',pic:'train',lb:t('nd.start'),sub:t('nd.htDay',{n:nx.i+1}),due:true,onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
+    if(nx&&illNow())cells.push({k:'workout',pic:'train',lb:t('nd.workout'),sub:t('ill.tile'),onclick:"setTab('train')"});
+    else if(nx)cells.push({k:'workout',pic:'train',lb:t('nd.start'),sub:t('nd.htDay',{n:nx.i+1}),due:true,onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
     else if(m&&!mesoFinished(m)&&viewWeek(m)===mesoWeek(m)){
       const w=mesoWeek(m), i=weekRecDay(m,w).day, done=i!=null&&i>=0&&!!m.days[i]&&dayDone(m,w,i);
       cells.push({k:'workout',pic:'train',lb:t('nd.workout'),sub:t(done?'nd.dayDone':'nd.dayRest'),done:done,onclick:"setTab('train')"});

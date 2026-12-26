@@ -317,11 +317,15 @@ function slotStartW(sl,rec){
    day stands in, as before; `sameDay` says which one was read. */
 /* Made lighter that day on the app's own advice (day-ready.js markLite). */
 const wasLite=(s,exId)=>s.entries.some(e=>e.exId===exId&&e.lite&&!e.rec);
+/* Made lighter as the first after an illness (domain/ill.js): lite 2. */
+const wasIll=(s,exId)=>s.entries.some(e=>e.exId===exId&&e.lite===2&&!e.rec);
 /* What the next load is worked out from. A session the app itself made lighter may raise the target, never lower it:
    when the full session before it (DLS.REF days at most, read the same way) was stronger, that one is read. */
 function loadPerf(exId,beforeId,o){
   const p=lastPerf(exId,beforeId,o); if(!p||!p.lite||!p.top)return p;
   const f=lastPerf(exId,beforeId,Object.assign({},o,{full:true}));
+  /* After an illness the weights go on from before it, however long it was and whichever block it was in. */
+  if(p.ill)return f&&f.top&&f.top.e1rm>p.top.e1rm?f:p;
   return f&&f.top&&f.sameDay===p.sameDay&&f.date>=addDays(p.date,-DLS.REF)&&f.top.e1rm>p.top.e1rm?f:p;
 }
 function lastPerf(exId,beforeId,o){
@@ -334,7 +338,7 @@ function lastPerf(exId,beforeId,o){
   if(!ss.length)return null;
   const day=o&&o.mesoId&&o.dayIdx!=null?ss.find(s=>s.mesoId===o.mesoId&&s.dayIdx===o.dayIdx):null;
   const s=day||ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
-  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date),sameDay:!!day,peak:!!s.peak,lite:wasLite(s,exId)};
+  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date),sameDay:!!day,peak:!!s.peak,lite:wasLite(s,exId),ill:wasIll(s,exId)};
 }
 /* ---------- "last time", set by set ----------
    Ivan, 20 Dec: «було б гарно щоб памʼятало і звичайні сети і warmup і інші
@@ -375,7 +379,7 @@ function setFillFor(en,si,prevEntry){
   return null;
 }
 function firstWeekTop(m,exId){
-  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&s.week<=m.weeks&&
+  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&s.week<=m.weeks&&!wasIll(s,exId)&&
       s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length))
     .sort((a,b)=>(a.week-b.week)||(a.date<b.date?-1:1));
   return ss.length?topSet(exEntryOf(ss[0],exId,e=>!e.rec&&workSets(e).length),ss[0].date):null;   /* every entry (audit T10) */
@@ -566,12 +570,14 @@ const LOADWHY={
   norir:'Запас минулого разу не записаний — та сама вага, на повтор більше',
   bw:'Без обтяження — додавай повтори',
   rec:'Відновлювальна сесія: половина сетів, повторів і ваги',
+  get ill(){return t('ill.hint')},
   dl1:'Розвантаження: вага першого тижня, половина повторів',
   dl2:'Розвантаження, друга половина тижня: половина ваги першого тижня, половина повторів'
 };
 /* What the engine suggests, then what the body allows today (avoid.js bodyLoad). A question about a past session
    (o.beforeId, o.date) is answered as it stood, with no mark of today in it. */
 function suggestLoad(exId,m,w,o){
+  if(m&&!(o&&(o.beforeId||o.date||o.rec))&&typeof illLight==='function'&&illLight(m,w))o=Object.assign({},o,{ill:true});
   const sg=planLoad(exId,m,w,o);
   return sg&&!(o&&(o.beforeId||o.date))&&typeof bodyLoad==='function'?bodyLoad(exId,sg):sg;
 }
@@ -623,6 +629,8 @@ function planLoad(exId,m,w,o){
      bodyweight already is, so W() clamps to no added weight (or to full
      assistance). That is as light as the movement goes — the honest answer
      rather than a number that cannot be loaded. */
+  /* The first workouts after an illness: a tenth less than last time, the same reps (domain/ill.js). */
+  if(o.ill)return R(W(L0*ILL.W),b.reps,null,'ill');
   if(o.rec)return R(W(L0/2),Math.max(1,Math.round(b.reps/2)),null,'rec');
 
   /* [GUIDE] deload: week 1's load for the first half of the week and half of
@@ -773,7 +781,7 @@ function perfOfSet(prev,cur,t,pc,cc){
    day there is nothing to compare, and null says so. */
 function perfBaseline(m,sess,exId){
   const c=ST.sessions.filter(s=>s.id!==sess.id&&s.mesoId===m.id&&s.dayIdx===sess.dayIdx&&s.week>=1&&s.week<sess.week&&
-    !isDeload(m,s.week)&&s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length));
+    !isDeload(m,s.week)&&!wasIll(s,exId)&&s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length));
   if(!c.length)return null;
   /* A session the app made lighter is the baseline only when there is no other: matching it proves little. */
   c.sort((a,b)=>(wasLite(a,exId)-wasLite(b,exId))||(b.week-a.week)||(a.date<b.date?1:-1));
@@ -1001,6 +1009,8 @@ function applyFeedback(m,sess){
      the lifts being peaked: half the sets is not a muscle asking for fewer, and
      heavy triples are not a stimulus to add sets for. It moves no set count. */
   if(sess.peak)return out;
+  /* The first workouts after an illness are light on purpose and say nothing about the sets to come (domain/ill.js). */
+  if((sess.entries||[]).some(e=>e.lite===2))return out;
   const was=fxBefore(m);
   feedbackRows(m,sess,out);
   fxNote(m,sess.id,was);
