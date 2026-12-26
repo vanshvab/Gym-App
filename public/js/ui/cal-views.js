@@ -74,7 +74,7 @@ function calCellTap(d){
   const p=calNav(), key=p.mv; if(!key){calTo(d);return}
   p.mv=null;p.at=d;p.ws=weekStart(d);p.op='';CALDAYS=key;calDayPick(d);
 }
-const calBack=at=>at.slice(0,7)===today().slice(0,7)?'':uiBtn(t('cal.toToday'),"calTo('"+today()+"',true)",'ghost');
+const calBack=at=>at===today()?'':uiBtn(t('cal.toToday'),"calTo('"+today()+"',true)",'primary');
 
 function calMonthView(at,sc,p){
   const ym=at.slice(0,7), first=ym+'-01', gs=weekStart(first), last=addDays(calMonthStep1(first),-1), n=(loadDiff(gs,weekStart(last))/7+1)*7;
@@ -91,7 +91,7 @@ const calMonthStep1=first=>iso(new Date(+first.slice(0,4),+first.slice(5,7),1));
 function calDayView(at,sc,p){
   const ws=weekStart(at), items=calItems(ws,addDays(ws,6),sc), by=calByDay(items), mine=by[at]||[];
   return{any:items.length>0,likely:mine.some(i=>i.st==='forecast'),
-    html:calNavBar(esc(calLong(at)),'cal.prevDay','cal.nextDay')+(at===today()?'':uiBtn(t('cal.toToday'),"calTo('"+today()+"',true)",'ghost'))+
+    html:calNavBar(esc(calLong(at)),'cal.prevDay','cal.nextDay')+calBack(at)+
       '<div class="cal-page">'+calHeads(ws)+'<div class="cal-grid">'+[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k);return calCell(d,by[d]||[],{at:at})}).join('')+'</div></div>'+calPanel(at,mine,p,true)};
 }
 
@@ -140,7 +140,7 @@ function calBlockStep(by){const p=calBlockNav();p.ws=addDays(calDay(p.ws)?p.ws:w
 /* The Monday of the week looked at. */
 function calBlockWeek(){return CALB.on===today()&&calDay(CALB.ws)?CALB.ws:weekStart(today())}
 /* The whole calendar opens on the month: the week is already on the page. */
-function calBlockAll(sc){calOpen(CAL_SCOPES().indexOf(sc)>=0?sc:'all',{v:'m'})}
+function calBlockAll(sc){calOpen(CAL_SCOPES().indexOf(sc)>=0?sc:'all',{v:'m',at:calAt({ws:calBlockWeek()})})}
 const calNew=(sc,d)=>CAL_SPORTS.indexOf(sc)<0?"go('calAdd',{sport:'other',sub:'"+sc+"',date:'"+d+"'})":STW_METRICS[sc]?"go('calEdit',{sport:'"+sc+"',date:'"+d+"'})":"go('calAdd',{sport:'"+sc+"',date:'"+d+"'})";
 /* A day's load: done, planned, and whether something done could not be counted. */
 function calDayLoad(items){
