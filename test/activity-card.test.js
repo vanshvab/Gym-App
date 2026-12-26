@@ -137,6 +137,14 @@ const STREAK=(offs,moveOffs)=>{
         ok(/^Gym 3 2 h 35 min 100\.0%, Run(ning)? 3 1 h 15 min 100\.0%, (Bike|Cycling) 1 1 h 30 min 33\.3%, Swim(ming)? 1 time not recorded 33\.3%$/.test(r.rows),r.rows);
         ok(r.fig==='/img/sport-big/gym.webp',r.fig);
       });
+      await t('Statistics reads each day once for the total and all sport rows',async()=>{
+        const reads=await p.evaluate(()=>{
+          const original=window.actDays;let count=0;
+          window.actDays=()=>{const D=original();D.by=new Proxy(D.by,{get(by,k){count++;return by[k]}});return D};
+          try{activityCard();return count}finally{window.actDays=original}
+        });
+        ok(reads===31,'December day reads: '+reads);
+      });
       await t('a tap on running: its days, its time, its mannequin; a second tap shows all of them again',async()=>{
         const tap=async()=>{await p.evaluate(()=>[...document.querySelectorAll('.acsrow')].find(b=>/Run/.test(b.textContent)).click());await p.waitForTimeout(600);return read()};
         let r=await tap(); ok(r.n==='3'&&r.words==='running days'&&r.time==='1 h 15 min'&&r.fig==='/img/sport-big/run.webp'&&/Run\w* 3 [^,]*\*/.test(r.rows),JSON.stringify(r));
