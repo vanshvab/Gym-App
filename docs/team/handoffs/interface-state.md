@@ -432,3 +432,7 @@ Ivan, 23 Dec: «нічого зайвого бути не має. Дубліка
 - Tests: `test/dup-*.test.js`. Block fixtures of `cycleCard` and `meChart` went with the blocks.
 - Waiting for Ivan, only on the old branch `pr/no-duplicates-1223`: the measuring day (d43034d95), Sport with no plan (fda87ba6e),
   the Body links (3b0737b06).
+
+## 26 Dec — All areas
+
+Approved change ba8dece9 makes the All areas action above the body figures prominent. The shared index styles keep the action readable beside the hint. Local gym-body, layout and accessibility tests passed. Verify from the Health pain shortcut after #623 and deployment.
