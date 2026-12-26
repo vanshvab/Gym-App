@@ -2,6 +2,16 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 27 Dec — The cautious cut at 16–17 (Ivan: «лиши хоча б обережний»)
+
+- **Where:** `teenOver`, `TEEN`, `TEEN_BMI` in `domain/age-policy.js`; `teenCutWhy`, `cutMinor`, `cutPace`, `cutRest` in
+  `domain/nutrition.js`; `teenCutSheet` and the locked paces on the phase screen. S421, S422.
+- **Decisions:** no doctor and no parent's yes in it (Ivan). The check of weight for height and age is the condition it was
+  built on: without it a thin teenager could start a deficit. Unknown height or weight means closed.
+- **Not opened:** the year plan has no cut under 18; the AI still gives a minor no advice on losing weight (`worker/age.js`).
+- **Before it lands:** `public/terms.html` and its translations say that a calorie deficit is closed until 18. Legal text
+  changes only with Ivan's yes.
+
 ## 27 Dec — A cut has a longest length (Ivan: «12 тижнів це максимум по сушці»)
 
 - **Where:** `domain/nutrition.js` from `CUT_REST`: `cutRun` (weeks in a row), `cutWeekRead` (was a week a cut at all),

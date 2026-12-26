@@ -88,6 +88,6 @@ function ageCutKeep(){
   ST.profile.born=+x.v.slice(0,4); ST.profile.bday=x.v; phaseAgeCheck(); save();
   if(typeof ageSync==='function')ageSync();
   closeSheet();
-  if(ageAllowsNow('deficit')){x.then();return}
-  render(); if(!ageBlocked())toast(t('age.noDeficit'));
+  if(phaseKindFor('cut')==='cut'){x.then();return}
+  render(); if(!ageBlocked())teenCutSheet();
 }

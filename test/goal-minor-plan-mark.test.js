@@ -22,8 +22,9 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const FED="ST.food.log=[];for(var i=1;i<=40;i++){var d=addDays(today(),-i);ST.food.log.push({id:'pf'+i,date:d,name:'meal',g:100,per:{kcal:2600,p:180,c:300,f:75}});"+
   "if(i%2===0)addBW(84-i*0.01,d)}save();";
 
+/* 84 kg at 190 cm: a normal weight at 17, where a cut is closed (over it, test/cut-teen.test.js). */
 (async function(){
-  const p=await boot({lang:'en',seed:'lifter',state:"ST.profile.born=2009;ST.profile.bday='2009-06-01';ST.profile.sex='m';ST.profile.height=178;"});
+  const p=await boot({lang:'en',seed:'lifter',state:"ST.profile.born=2009;ST.profile.bday='2009-06-01';ST.profile.sex='m';ST.profile.height=190;"});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const minor=await p.page.evaluate(function(){
     const o={minor:ageMinorNow()};

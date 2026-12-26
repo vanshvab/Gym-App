@@ -59,6 +59,7 @@ function wizReady(s){
 function wizPick(k,v){
   /* A deficit waits for the date of birth (ui/screen-age.js); the wizard then goes on where it was. */
   if(k==='kind'&&ageCutAsk(v,function(){wizPick(k,v)}))return;
+  if(k==='kind'&&dietKind(v)==='cut'&&cutMinor()&&teenCutWhy()){toast(t('food.tcT'));return}
   SW[k]=v;if(k==='kind')SW.preset='';wizDraw();setTimeout(function(){wizGo(1)},160)}
 
 function wizDraw(){
@@ -75,10 +76,10 @@ function wizDraw(){
     '</div>'));
 }
 /* Одна картка вибору — форма, однакова на всіх кроках. */
-function wizCard(k,v,title,sub){
+function wizCard(k,v,title,sub,shut){
   const on=SW[k]===v;
-  return'<button class="choice" role="radio" aria-checked="'+on+'" onclick="wizPick(\''+k+'\',\''+esc(v)+'\')">'+
-    '<span class="dot"></span><span class="grow"><b>'+esc(title)+'</b>'+
+  return'<button class="choice'+(shut?' shut':'')+'" role="radio" aria-checked="'+on+'"'+(shut?' disabled':'')+' onclick="wizPick(\''+k+'\',\''+esc(v)+'\')">'+
+    (shut?'<span class="lock">'+icon('lock',22)+'</span>':'<span class="dot"></span>')+'<span class="grow"><b>'+esc(title)+'</b>'+
     (sub?'<span class="tiny dim" style="display:block;margin-top:3px">'+esc(sub)+'</span>':'')+
     '</span></button>';
 }
@@ -105,7 +106,8 @@ function wizPreset(){
   return'<div class="stack" style="gap:8px">'+
     dietPresets(SW.kind).map(function(p){
       const kg=w?rateKg(SW.kind,p,w):'';
-      return wizCard('preset',p.id,p.n,ratePct(SW.kind,p)+(kg?' · '+kg:''));
+      const shut=SW.kind==='cut'&&cutMinor()&&p.id!=='slow';      // at 16–17 only the cautious pace (domain/age-policy.js)
+      return wizCard('preset',p.id,p.n,ratePct(SW.kind,p)+(kg?' · '+kg:'')+(shut?' · '+t('food.tcFrom18'):''),shut);
     }).join('')+'</div>'+
     '<p class="tiny muted" style="margin:12px 0 0">Темп — частка ваги на тиждень. Кілограми поруч — та сама частка від сьогоднішньої ваги за трендом.</p>';
 }

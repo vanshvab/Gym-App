@@ -12,7 +12,8 @@ let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
-const NOAGE="ST.profile.born=null;ST.profile.bday=null;ST.profile.sex='m';ST.profile.height=178;";
+/* 84 kg at 190 cm is a body mass index of 23.3: normal at 17, so a cut stays closed (test/cut-teen.test.js has the open one). */
+const NOAGE="ST.profile.born=null;ST.profile.bday=null;ST.profile.sex='m';ST.profile.height=190;";
 (async function(){
   const p=await boot({lang:'en',seed:'lifter',clockRun:'2026-12-08T12:00:00',state:NOAGE});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
