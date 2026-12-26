@@ -148,3 +148,11 @@ Question: is this the look you want, and should notes also be longer than 160 ch
   against the 3 before, S13) is a part of it: for a lift with too few weeks for a line, and for a sudden fall. `step: true` says which.
 - A lift not trained for 3 weeks (was 6) has no verdict today; Statistics reads it on its last day.
 - Checked against `test/lift-hand.js`, the same rule written from the document and not from the code. Change the rule in both.
+
+## Мої межі (Іван, 26 грудня)
+
+У «Інше → Мої межі» шкала і журнал читають прямий тижневий обсяг через `volumeOf`. Журнал групує реальні записи за датою. Допоміжна робота розгортається окремо. Перевірка переходів і суми — `test/learn-journal.test.js`.
+
+## 26 Dec — Progress draw, #630
+
+On 48c47867 the English Progress draw exceeded the budget in CI. Reuse the minutes counted per sport and accumulate the total in the same order. The December regression measured 202 day reads before and 31 after. Local perf-budget 24/24, activity-card 22/22, activity-cards-real 6/6. No threshold or display changes. Restore #623 after the recovery PR frees its slot, then check the shortcut with #629 on production.
