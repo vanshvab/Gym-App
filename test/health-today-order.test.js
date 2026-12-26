@@ -27,7 +27,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 
 /* Every tile and the function the app already had for it, with the arguments it must get. */
 const WANT={workout:['startDay'],meals:['addAt',null],weight:['healthToWeight'],checkin:['go','checkin'],
-  cycle:['go','cycle'],sore:['soreSheet',1],pain:['painSheet'],sleep:['feelSheet'],photos:['go','bpCam']};
+  cycle:['go','cycle'],sore:['soreSheet',1],pain:['go','myBody'],sleep:['feelSheet'],photos:['go','bpCam']};
 const FNS=[...new Set(Object.values(WANT).map(a=>a[0]))];
 /* The measurements are due today (the chosen weekday is today's, nothing measured yet, training began weeks ago)
    and she has a cycle, so all nine tiles are on the strip. */
@@ -95,12 +95,15 @@ async function run(o){
       await pg.evaluate(HOME);
     });
 
-    await t('a quick tap with a finger is still the tap: Pain opens "Where does it hurt?"',async()=>{
+    await t('a quick tap with a finger is still the tap: Pain opens My body and Back returns to Health',async()=>{
       await pg.evaluate(HOME);await P.settled();
       await pg.evaluate(()=>{const s=document.getElementById('hdaystrip'),e=s.querySelector('[data-k="pain"]');s.scrollLeft=e.offsetLeft-s.firstElementChild.offsetLeft});
       await pg.waitForTimeout(150);
       const c=await box('pain');await touch('touchStart',c);await pg.waitForTimeout(80);await touch('touchEnd');await pg.waitForTimeout(500);
-      ok(await pg.evaluate(()=>!!document.getElementById('painareas')),'the pain sheet did not open on a tap');
+      is(await pg.evaluate(()=>NAV.at(-1)?.screen),'myBody','pain shortcut destination');
+      is(await pg.locator('.bp-figure').count(),2,'front and back figures');
+      await pg.evaluate(()=>navBack());
+      await pg.waitForSelector('#hdaystrip');
       is(await pg.evaluate(()=>ST.settings.todayOrder),null,'a tap set an order');
       await pg.evaluate(HOME);
     });

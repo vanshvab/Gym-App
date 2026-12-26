@@ -49,3 +49,5 @@ for the order to be his own («можливість налаштовувати �
 
 ## Open
 - Not tried on a real iPhone (Chrome touch emulation only): long-press callout suppression unverified on iOS Safari.
+
+The Pain tile on Health opens My body, the same screen as the profile tile. Back returns to Health.
