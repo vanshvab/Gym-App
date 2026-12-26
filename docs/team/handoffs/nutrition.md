@@ -2,13 +2,24 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 27 Dec — A cut has a longest length (Ivan: «12 тижнів це максимум по сушці»)
+
+- **Where:** `domain/nutrition.js` from `CUT_REST`: `cutRun` (weeks in a row), `cutWeekRead` (was a week a cut at all),
+  `cutCapDue` (the change to maintenance, inside `phaseDue`), `cutWait` (the first day of a new cut), `cutLongest`. Cards:
+  `cutCards()` on Food. S420, S145.
+- **Decisions:** the line of a week is the burn, not the target. Unknown means it counts. The notice (`food.cutSoon`) comes
+  first, always seven days before the change. The made phase takes the cut's own id and stamp, so two phones make the same one.
+- **Reversed:** the review mark of 16 weeks (21 Dec). The year plan refuses a cut over 12 weeks too.
+- **Open:** the year plan counts by the calendar, so a week that was no cut is not given back there; it also keeps its
+  stricter rest of two thirds. The food wizard has no line of its own about the limit, only the shorter length.
+
 ## 25 Dec — The year plan (Ivan, of the picture: «Дуже кайфово»)
 
 - **What:** up to six food periods in a chain (`domain/year-plan.js`, `ui/screen-year.js`, `data/strings/year.js`). Opened
   by `yearPlanOpen()`, one row on Strategy (`yearRow()`). Stored as one decision, `food.year` (`SYNC_DECISIONS`), cleaned in
   `normalizeFood()`; deleting writes `st:'off'`.
 - **No formula of its own:** `dietTarget`, `targetsFor`, `estimateTdee`, `dietNewPhase`, stepped week by week. S390, S391.
-- **Refused, not warned about:** cut over 16 weeks (the running one counts), fast pace over 6, too little time between
+- **Refused, not warned about:** cut over 12 weeks (16 until 27 Dec; the running one counts), fast pace over 6, too little time between
   cuts, under 18 or age unknown, a marked pregnancy, body fat under the low limit, body mass index under 18.5, no height,
   no room above the calorie floor, bulk from the high body-fat limit, over 52 weeks.
 - **A period begins:** `yearDueCard()` on Food asks once; the tap goes through `goalConfirm()`, then `yearGo()` calls

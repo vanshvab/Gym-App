@@ -53,7 +53,7 @@ const DIET_SRC={
 /* Every constant of the model in one place. Nothing below is tuned by feel:
    each line has its paragraph in NUTRITION.md. */
 /* Weeks after which the phase card offers to stop and review (S145). */
-const DIET_REVIEW={cut:16,bulk:26};   // @source S145
+const DIET_REVIEW={cut:12,bulk:26};   // @source S145
 const DIET={  // @source S01
   PROTEIN:{
     lo:1.6, hi:2.2,         // g/kg bodyweight: the plateau and the top of its interval [morton2018]
@@ -162,9 +162,11 @@ const DIET={  // @source S01
     f :{ea:30, bf:{low:18, soft:23, hard:28}, fibre:25},
     '':{ea:30, bf:null,                       fibre:25}
   },
-  /* cutMax 12 → 16 and bulkReview 16 → 26 weeks (Ivan, 21 Dec, «твої
-     рекомендації я всі приймаю»): a gentle offer to stop and review, not a
-     red flag; from week 8 of a cut a diet break is offered (BREAK, S144). */
+  /* cutMax is the most weeks of a cut in a row, 12 for everyone (Ivan, 27 Dec:
+     «12 тижнів це максимум по сушці»; it was a review mark at 16 from 21 Dec):
+     at it the app goes over to maintenance (nutrition.js cutCapDue, S420).
+     bulkReview 26 (Ivan, 21 Dec) stays a gentle offer to stop and review.
+     From week 8 of a cut a diet break is offered (BREAK, S144). */
   LEN:{cutMax:DIET_REVIEW.cut, fastCutMax:6, bulkReview:DIET_REVIEW.bulk, maintAfterCut:2/3},   // weeks [rpLoss][rpMinicut][rpGain][rpMaint]
   MAINT_BAND:0.1,           // per cent of bodyweight a week that still counts as holding
   DEFICIT_HARD:500          // kcal a day past which lean mass stops being safe [murphy2022]

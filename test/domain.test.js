@@ -2099,7 +2099,7 @@ t('body-fat notes are per sex, and say nothing when sex is not stated',()=>{
      on sex are still shown. */
   is(codes('',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(29)}),[],'no sex: no threshold note');
   is(codes('',{kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat'],'but the sex-free notes stay');
-  is(codes('',{kind:'cut',preset:'rec',weeksIn:17,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
+  is(codes('',{kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
   /* And what she is told at low body fat is not the men's sentence. */
   const low=A.dietPhaseFlags({sex:'f',kind:'cut',preset:'rec',weeksIn:3,bf:bf(17)})[0];
   ok(/цикл і кістка/.test(low.p),'the first cost named is the cycle and the bone');
@@ -2153,9 +2153,9 @@ t('the stop fires through the whole engine, and says so',()=>{
 });
 t('a phase says when it has run its course, and where the evidence for that is thin',()=>{
   const codes=o=>A.dietPhaseFlags(Object.assign({sex:'m'},o)).map(f=>f.code), bf=pct=>({pct,ageDays:3});
-  /* Ivan, 21 Dec: a gentle review after 16 weeks of a cut (was 12; S145) */
-  is(codes({kind:'cut',preset:'rec',weeksIn:16,bf:bf(16)}),[]);
-  is(codes({kind:'cut',preset:'rec',weeksIn:17,bf:bf(16)}),['cutLong'],'past sixteen weeks');
+  /* Ivan, 27 Dec: «12 тижнів це максимум по сушці» (16 from 21 Dec until then; S420) */
+  is(codes({kind:'cut',preset:'rec',weeksIn:12,bf:bf(16)}),[]);
+  is(codes({kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'past twelve weeks');
   is(codes({kind:'cut',preset:'fast',weeksIn:7,bf:bf(16)}),['fastCutLong'],'an aggressive cut, past six');
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat']);
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:bf(9.5)}),['bfLow']);

@@ -483,7 +483,26 @@ function feelOff(){setAskWellbeing(false);closeSheet();render()}
    works out itself (auto) have the check-in instead, so nothing shows. */
 function suggCard(d){
   if(d!==today())return'';
-  return yearDueCard()+bridgeCard()+suggCardInner();
+  return yearDueCard()+bridgeCard()+cutCards()+suggCardInner();
+}
+/* The limit of a cut (domain/nutrition.js cutRun): the week that was no cut, the last week before maintenance, and
+   maintenance after it until a new cut may begin. */
+function cutCards(){
+  const day=x=>fmtDate(x,{day:'numeric',month:'long'}), max=cutCap(curPhase().preset);
+  const note=(id,h,p)=>'<div class="card" id="'+id+'" style="margin-top:12px"><b class="sm">'+esc(h)+'</b><p class="tiny muted" style="margin:6px 0 0">'+esc(p)+'</p>';
+  const r=cutRestNow(); if(r)return note('cutrest',t('food.ccRestT'),t('food.ccRestP',{from:day(r.from),best:day(r.advised)}))+'</div>';
+  const o=cutWeekOff(), c=cutCapNow(); let h='';
+  if(o)h+=note('cutweek',t('food.cwT'),t('food.cwP',{intake:fnum(o.intake),tdee:fnum(o.tdee),max:max}))+
+    (o.goal&&o.intake>o.goal?'<p class="tiny muted" style="margin:6px 0 0">'+esc(t('food.cwGoal',{goal:fnum(o.goal),d:fnum(o.intake-o.goal)}))+'</p>':'')+
+    (o.add?'<p class="tiny muted" style="margin:6px 0 0">'+esc(t('food.cwNext'))+'</p>':'')+
+    '<div class="row" style="margin-top:12px"><button class="btn grow sm" onclick="cutWeekDo(false)">'+esc(t(o.add?'food.cwKeep':'food.cwOk'))+'</button>'+
+    (o.add?'<button class="btn grow sm primary" onclick="cutWeekDo(true)">'+esc(t('food.cwAdd'))+'</button>':'')+'</div></div>';
+  if(c&&c.said&&c.left<=1)h+=note('cutsoon',t('food.ccSoonT',{date:day(c.end)}),t('food.ccSoonP',{max:c.max}))+'</div>';
+  return h;
+}
+function cutWeekDo(add){
+  if(!cutWeekAnswer(add))return;
+  render();if(add)toast(t('food.cwAdded',{n:curPhase().weeks}),{kind:'info'});
 }
 /* The maintenance bridge between two goals, every day it runs. */
 function bridgeCard(){
@@ -598,9 +617,24 @@ function goalConfirm(kind,then,preset){
   if(ageCutAsk(kind,function(){goalConfirm(kind,then,preset)}))return;   // no deficit before the age is known
   const v=goalPreview(kind,preset);
   if(v.same){if(then)then();return}
+  const wait=v.to==='cut'?cutWait():null; if(wait)return cutWaitSheet(wait,preset,then);
   const br=bridgeOffer(v.from,v.to);
   GOALCF={kind:kind,then:then||null,preset:preset,bridge:br?br.rec:0};
   goalDraw();
+}
+/* A new cut asked for too soon after one that reached its limit: it can be planned for its first free day. */
+let CUTWAIT=null;
+function cutWaitSheet(from,preset,then){
+  CUTWAIT={from:from,preset:preset,then:!!then};
+  sheet('<h3 id="cutwait">'+esc(t('food.ccWaitT',{from:fmtDate(from,{day:'numeric',month:'long'})}))+'</h3><p class="sm">'+esc(t('food.ccWaitP'))+'</p>'+
+    '<div class="row" style="margin-top:16px"><button class="btn grow" onclick="closeSheet()">'+esc(t('food.gcCancel'))+'</button>'+
+    '<button class="btn grow primary" onclick="cutWaitDo()">'+esc(t('food.ccWaitOk'))+'</button></div>');
+}
+function cutWaitDo(){
+  const c=CUTWAIT; CUTWAIT=null; closeSheet(); if(!c)return;
+  const n=planPhase({kind:'cut',preset:c.preset,start:c.from}); if(!n)return;
+  if(c.then&&typeof back==='function')back();
+  render();toast(t('food.phPlanned',{kind:tr(DIET_KIND_N.cut),date:fmtDate(n.start,{day:'numeric',month:'long'})}),{kind:'info'});
 }
 function goalPick(w){if(!GOALCF)return;GOALCF.bridge=+w||0;goalDraw()}
 function goalDraw(){
