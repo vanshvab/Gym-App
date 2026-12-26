@@ -5299,7 +5299,7 @@ html.kb{--safe-b:0px;--nav-h:0px}
    the field stood 46 pt above the pad, 34 of them empty). */
 html.pad{--nav-h:0px;--safe-b:0px}
 html.pad nav.tabbar{display:none}
-html.pad .k-bar{bottom:var(--padh,0px)}
+html.pad .k-bar{bottom:calc(var(--padh,0px) - var(--tblag,0px))}
 html.pad body{padding-bottom:var(--padh,0px)}
 /* A sheet with a number field stands on the pad the way it stands on the keyboard: lifted by the pad's height and
    never taller than what is left above it; the pad is over the dimmed backdrop (Ivan, 15 Dec: «там, де потрібно
@@ -5329,6 +5329,13 @@ html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - 
 nav.tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease-out,visibility 0s}
 nav.tabbar{translate:0 var(--tblag,0px)}   /* a window iOS left short on return: the bar still stands on the screen's bottom edge (kit.js tabLag);
    the island, the workout bar, the food pick bar and a screen's bottom bar take the same --tblag off their bottom */
+/* While the window is short iOS cuts a fixed layer off at its bottom edge, so the pad and a sheet could not be seen
+   (kit.js lagPlace): until the height is back they are part of the page, which is drawn to the screen's edge. */
+html.vvlag :is(nav.tabbar,.island,.wkbar,.fselbar,.kpad,.scrim,.srch,.chatv,.rcs,.signin,.langs,.tsc-scrim,.tsc-menu){position:absolute;translate:0 var(--lagy,0px)}
+html.vvlag :is(nav.tabbar,.kpad){translate:0 calc(var(--tblag,0px) + var(--lagy,0px))}
+html.vvlag :is(.srch,.rcs,.signin){height:calc(var(--vvh,100dvh) + var(--tblag,0px))}
+html.vvlag :is(.langs,.tsc-scrim){bottom:calc(0px - var(--tblag,0px))}
+html.vvlag body::after{content:"";display:block;height:var(--tblag,0px)}
 html.kb nav.tabbar{transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none;
   transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s ease-in,visibility 0s .25s}
 @media (prefers-reduced-motion:reduce){nav.tabbar,html.kb nav.tabbar{transition:none}}

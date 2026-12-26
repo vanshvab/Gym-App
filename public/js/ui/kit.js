@@ -175,6 +175,23 @@ function kbReveal(){
    bottom edge reads the same --tblag (index.html: the island, the workout bar, the food pick bar, a screen's bottom
    bar), and a screen with a bottom bar fills down to the same bottom (kitFit). */
 let TBLAG=0, TBLAGF=0;
+/* Moving a fixed layer down was not enough (Ivan's recording, 26 Dec: the number pad in the middle of the logger, then the
+   effort sheet asked for and only a blur drawn). iOS cuts every fixed layer off at the short window's bottom edge, while
+   the page itself is drawn down to the screen's. So for as long as the window is short (html.vvlag, index.html) those
+   layers belong to the page: absolute, and moved by --lagy, how far the page is scrolled, so they stand where a fixed
+   one would. Never past the page's own end, which is lengthened by the lag: a layer below it would make the page longer
+   with every scroll. */
+let LAGY=0;
+function lagPlace(r,lag){
+  if(r.classList.contains('vvlag')!==lag>0){r.classList.toggle('vvlag',lag>0);if(lag>0)barUndock()}
+  let y=0;
+  if(lag>0){
+    y=Math.max(0,window.scrollY||0);
+    /* Under a sheet the page is locked, so nothing can be scrolled longer. */
+    if(!r.classList.contains('sheet-open'))y=Math.min(y,Math.max(0,Math.floor(document.body.getBoundingClientRect().bottom+(window.scrollY||0)-window.innerHeight-lag)));
+  }
+  if(y!==LAGY){LAGY=y;r.style.setProperty('--lagy',y+'px')}
+}
 /* The bottom of the screen in the page's coordinates: the window, the visible part, and where only iOS sets
    navigator.standalone, its home-screen app held upright, which fills the whole screen. */
 function vvFloor(){
@@ -193,7 +210,10 @@ function tabLag(){
     const gap=vvFloor()-(shown?bar.offsetTop+bar.offsetHeight:window.innerHeight);
     lag=gap>1?Math.round(gap):0;
   }
-  if(lag!==TBLAG){TBLAG=lag;r.style.setProperty('--tblag',lag+'px');kitFit();
+  const moved=lag!==TBLAG;
+  if(moved){TBLAG=lag;r.style.setProperty('--tblag',lag+'px')}
+  lagPlace(r,lag);
+  if(moved){kitFit();
     const isl=document.getElementById('island');if(isl&&typeof toastFit==='function')toastFit(isl)}
   cancelAnimationFrame(TBLAGF);
   if(lag)TBLAGF=requestAnimationFrame(tabLag);
@@ -274,7 +294,7 @@ function kitFit(){
      which a scroll does not change — the visible height moves with Safari's
      toolbar on every frame of one, and the screen's height went with it. */
   /* Without the keyboard, down to the screen's bottom (vvFloor): a window iOS left short on return is not the page's end. */
-  const vh=(pad?window.innerHeight:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:vvFloor())||0;
+  const vh=(pad?window.innerHeight+TBLAG:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:vvFloor())||0;
   ks.forEach(function(k){
     /* Measured as it stands and written only when it differs: clearing it
        first shortened the page for a moment, and a page scrolled near its end
@@ -762,7 +782,7 @@ function barUndock(){
 function barGone(){if(BARDOCK&&!BARDOCK.bar.isConnected)barUndock()}
 function barDock(){
   const root=document.documentElement, v=document.getElementById('view');
-  const busy=!v||document.body.classList.contains('sheet-open')||root.classList.contains('kb')||root.classList.contains('pad')||getComputedStyle(v).transform!=='none';
+  const busy=!v||TBLAG>0||document.body.classList.contains('sheet-open')||root.classList.contains('kb')||root.classList.contains('pad')||getComputedStyle(v).transform!=='none';
   const d=BARDOCK, bar=busy?null:v.querySelector('.k-bar');
   if(d&&d.bar===bar&&d.h===bar.offsetHeight&&d.w===window.innerWidth)return;
   barUndock();
@@ -846,7 +866,7 @@ function padNextOf(el){
 function padReveal(el){
   if(!el||el.closest('.k-bar'))return;
   const p=document.getElementById('kpad'), row=el.closest('[data-padrow]')||el, r=row.getBoundingClientRect();
-  const vv=window.visualViewport, vh=vv?vv.offsetTop+vv.height:window.innerHeight;
+  const vv=window.visualViewport, vh=TBLAG?vvFloor():vv?vv.offsetTop+vv.height:window.innerHeight;
   const bar=document.querySelector('#view .k-bar'), hd=document.querySelector('.appbar');
   const hb=hd?Math.max(0,hd.getBoundingClientRect().bottom):0;
   const pb=vh-(p?p.offsetHeight:0)-(bar&&bar.offsetHeight?bar.offsetHeight:0);

@@ -42,12 +42,14 @@ const SCREEN=([w,h])=>{Object.defineProperty(screen,'width',{configurable:true,g
 const HIDE=()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
   Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});
   document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('pagehide'))};
-/* The first read is taken inside the pageshow handler's turn, before a frame is drawn. */
+/* Read off the layout, without the bar's slide; while the bar belongs to the page (kit.js lagPlace) its place is the
+   page's, so the scroll comes off.
+   The first read is taken inside the pageshow handler's turn, before a frame is drawn. */
 const SHOW=()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});
   Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});
   window.dispatchEvent(new Event('pageshow'));document.dispatchEvent(new Event('visibilitychange'));
   const b=document.getElementById('tabbar'),cs=getComputedStyle(b);
-  return{shown:cs.display!=='none'&&cs.visibility!=='hidden',bottom:Math.round(b.offsetTop+b.offsetHeight+(parseFloat(cs.translate.split(' ')[1])||0))}};
+  return{shown:cs.display!=='none'&&cs.visibility!=='hidden',bottom:Math.round(b.offsetTop+b.offsetHeight+(parseFloat(cs.translate.split(' ')[1])||0)-(cs.position==='absolute'?scrollY:0))}};
 
 (async()=>{
   for(const [dev,w,h,kbd] of DEVICES){
