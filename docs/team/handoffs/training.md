@@ -148,3 +148,7 @@ Question: is this the look you want, and should notes also be longer than 160 ch
   against the 3 before, S13) is a part of it: for a lift with too few weeks for a line, and for a sudden fall. `step: true` says which.
 - A lift not trained for 3 weeks (was 6) has no verdict today; Statistics reads it on its last day.
 - Checked against `test/lift-hand.js`, the same rule written from the document and not from the code. Change the rule in both.
+
+## Мої межі (Іван, 26 грудня)
+
+У «Інше → Мої межі» шкала і журнал читають прямий тижневий обсяг через `volumeOf`. Журнал групує реальні записи за датою. Допоміжна робота розгортається окремо. Перевірка переходів і суми — `test/learn-journal.test.js`.

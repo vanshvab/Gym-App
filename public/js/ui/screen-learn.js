@@ -24,8 +24,9 @@ function viewLearn(){
       lrnRow(sore?t('learn.soreOver'):t('learn.recOver'),'',t('learn.recOf',{a:g.long.d,b:g.long.n}))]);
   }),'<p class="sm muted">'+esc(t('learn.recNote'))+'</p>');
   if(!props.length&&!acc.length&&!rec.length)parts.push(lrnQuiet(all));
+  parts.push(lrnWeek());
   const others=lrnOthers(); if(others)parts.push(others);
-  parts.push(uiList(Object.keys(MUS).map(lrnLimitRow),t('learn.limits')),'<p class="sm muted">'+esc(t('learn.limitsNote'))+'</p>');
+
   return uiScreen({title:t('learn.title'),body:uiStack.apply(null,parts)});
 }
 const lrnUnit=(r,n)=>r.type==='weeks'?t('learn.weeks',{n}):t('learn.sets',{n});
@@ -35,7 +36,7 @@ const lrnInfo=uiInfoGlyph();
 /* A row that is itself the (i) for an abbreviation: the whole row opens it,
    so the target is a full row tall rather than a 13 px circle inside one. */
 const lrnAbbrRow=(label,sub,value,ab)=>uiRow({raw:true,label:esc(label),sub:esc(sub),value:value,end:lrnInfo,onclick:"abbrSheet('"+ab+"')"});
-function lrnCard(r){
+function lrnCard(r,index){
   const rows=[], change=t('learn.change',{from:r.inForce,to:r.propose});
   if(r.type==='weeks'){
     rows.push(lrnRow(t('learn.weeksTitle'),t('learn.weeksSub'),change));
@@ -58,7 +59,7 @@ function lrnCard(r){
   const step=r.type==='weeks'?LRN.weeksStep:r.type==='start'?LRN.startStep:LRN.mrvStep;
   if(r.propose!==r.med)rows.push(lrnRow(t('learn.step'),t('learn.stepSub',{step,lo:r.bounds.lo,hi:r.bounds.hi}),''));
   return'<div class="lrncard" data-k="'+r.k+'">'+uiStack(uiList(rows),
-    uiBtn(t('learn.accept'),"learnAccept('"+r.k+"')",'primary'),uiBtn(t('learn.decline'),"learnReject('"+r.k+"')"))+'</div>';
+    uiBtn(t('learn.accept'),"learnAccept('"+r.k+"')",index?'':'primary'),uiBtn(t('learn.decline'),"learnReject('"+r.k+"')"))+'</div>';
 }
 function lrnInForceRow(r){
   const label=r.type==='weeks'?t('learn.weeksTitle'):tr(mn(r.mus||r.k))+' · '+(r.type==='start'?t('learn.startShort'):'MRV');
@@ -73,7 +74,7 @@ function lrnQuiet(all){
   const blocks=(ST.mesos||[]).length, nr=Object.keys(noRir).length, rows=[];
   if(blocks)rows.push(lrnRow(t('learn.blocks'),'',blocks));
   if(nr)rows.push(lrnRow(t('learn.noRir'),'',nr));
-  return uiStack('<p class="sm muted">'+esc(t('learn.quiet'))+'</p>',rows.length?uiList(rows):'');
+  return uiStack('<h3>'+esc(t('learn.guide'))+'</h3><details><summary>'+esc(t('learn.example'))+'</summary><p>'+esc(t('learn.exampleText'))+'</p></details><p class="sm muted">'+esc(t('learn.quiet'))+'</p>',rows.length?uiList(rows):'');
 }
 /* What the app already learns elsewhere, so the whole picture is in one place. */
 function lrnOthers(){
@@ -81,15 +82,65 @@ function lrnOthers(){
   if(plan&&plan.tdee>0)rows.push(lrnRow(t('learn.tdee'),t('learn.tdeeSub'),t('learn.kcal',{n:Math.round(plan.tdee)})));
   const ids={};(ST.sessions||[]).forEach(s=>(s.entries||[]).forEach(en=>{ids[en.exId]=1}));
   const own=Object.keys(ids).filter(id=>{const c=liftCap(id);return c.learned&&c.cap!==LIFT.cap0}).length;
-  if(own)rows.push(lrnRow(t('learn.lifts'),t('learn.liftsSub'),own));
+  if(own)rows.push(uiRow({pic:'<img width="44" height="44" alt="" src="img/eq/gym/dumbbell.webp">',label:t('learn.lifts'),sub:t('learn.liftsSub'),value:own}));
   return rows.length?uiList(rows,t('learn.already')):'';
 }
 /* One muscle's three numbers and where they come from. The order of
    precedence is lm()'s own (muscles.js): yours, then learned, then RP. The
    sheet it opens edits them on wheels and holds the reset for numbers you set. */
-function lrnLimitRow(k){
-  const L=lm(k), src=L.set?t('learn.srcHand'):L.learned?t('learn.srcLearned'):L.prov?t('learn.srcPlan'):t('learn.rpTable');
-  return uiRow({raw:true,label:esc(tr(mn(k))),sub:esc(src),value:L.mev+' · '+L.mav+' · '+L.mrv,chev:true,onclick:"vcLmSheet('"+k+"')"});
+const lrnWeekSessions=()=>weekSessions(weekStart(today())).filter(s=>s.date<=today());
+const lrnQuantity=n=>t('learn.sets',{n});
+function lrnStatus(k,n){
+  const L=lm(k);
+  if(n>L.mrv)return t('learn.over',{n:lrnQuantity(volR(n-L.mrv))});
+  if(n<L.mev)return t('learn.under',{n:lrnQuantity(volR(L.mev-n))});
+  return t('learn.within');
+}
+function lrnScale(k,n){
+  const L=lm(k),max=Math.max(n+1,L.mrv+3,1);
+  return '<span aria-hidden="true" class="lrn-scale" style="--lo:'+100*L.mev/max+'%;--hi:'+100*L.mrv/max+'%;--at:'+100*n/max+'%"><i></i></span>';
+}
+function lrnWeek(){
+  const dir=volumeOf(lrnWeekSessions()).dir, groups=[[],[],[]];
+  for(const k of Object.keys(MUS)){
+    const n=dir[k]||0,L=lm(k);
+    const row=uiRow({pic:bplPart('='+k),label:tr(mn(k)),sub:n?lrnStatus(k,n):'',value:lrnQuantity(n),
+      end:lrnScale(k,n),cls:'lrn-mus',onclick:"go('learnMuscle',{k:'"+k+"'})"});
+    groups[n===0?2:n<L.mev||n>L.mrv?0:1].push(row);
+  }
+  return uiStack(groups[0].length?uiList(groups[0],t('learn.attention')):'',
+    groups[1].length?uiList(groups[1],t('learn.week')):'',
+    groups[2].length?'<details><summary>'+esc(t('learn.inactive',{n:groups[2].length}))+'</summary>'+uiList(groups[2])+'</details>':'');
+}
+function lrnMuscle(k){
+  if(!Object.hasOwn(MUS,k))return viewLearn();
+  const n=volumeOf(lrnWeekSessions()).dir[k]||0,L=lm(k);
+  return uiScreen({title:tr(mn(k)),body:uiStack(uiList([uiRow({pic:bplPart('='+k),label:t('learn.week'),value:lrnQuantity(n),sub:n?lrnStatus(k,n):t('learn.noneWeek')})]),lrnScale(k,n),
+    uiBtn(t('learn.counted'),"go('learnJournal',{k:'"+k+"'})"),
+    uiList([lrnRow(t('learn.lower'),'',L.mev),lrnRow(t('learn.best'),'',L.mav),lrnRow(t('learn.ceiling'),'',L.mrv)],t(L.set?'learn.srcHand':L.learned?'learn.srcLearned':L.prov?'learn.srcPlan':'learn.rpTable')),
+    '<details><summary>'+esc(t('learn.limits'))+'</summary><p>'+esc(t('learn.limitsNote'))+'</p></details>',
+    uiBtn(t('learn.edit'),"vcLmSheet('"+k+"')"))});
+}
+function lrnJournal(k){
+  if(!Object.hasOwn(MUS,k))return viewLearn();
+  const sessions=lrnWeekSessions(),direct=new Map(),assist=new Map();
+  for(const s of sessions)for(const entry of s.entries||[]){
+    const v=volumeOf([{...s,entries:[entry]}]);
+    for(const [book,n] of [[direct,v.dir[k]],[assist,v.ind[k]]]){
+      if(!n)continue;
+      if(!book.has(s.date))book.set(s.date,[]);
+      book.get(s.date).push({name:exTitle(entry.exId),n});
+    }
+  }
+  function days(book){
+    return [...book.keys()].sort().map(date=>{
+      const rows=book.get(date),total=volR(rows.reduce((sum,r)=>sum+r.n,0));
+      return '<section class="lrn-day"><h3><span>'+esc(fmtDate(date,{weekday:'long',day:'numeric',month:'short'}))+'</span><span>'+esc(lrnQuantity(total))+'</span></h3>'+
+        rows.map(r=>'<div><span>'+esc(r.name)+'</span><b>'+esc(String(r.n))+'</b></div>').join('')+'</section>';
+    }).join('');
+  }
+  return uiScreen({title:t('learn.journal'),body:uiStack(uiList([uiRow({pic:bplPart('='+k),label:tr(mn(k)),sub:t('learn.direct'),value:lrnQuantity(volumeOf(sessions).dir[k]||0)})]),
+    days(direct)||esc(t('learn.noneWeek')),assist.size?'<details><summary>'+esc(t('learn.assisted'))+'</summary>'+days(assist)+'</details>':'')});
 }
 function learnAccept(k){learnDecide(k,'accept');render()}
 function learnReject(k){learnDecide(k,'reject');render()}

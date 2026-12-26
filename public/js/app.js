@@ -45,6 +45,8 @@ function viewFor(cur,ob){
     if(cur.screen==='cafmore')return viewCafMore();   // every caffeine source (ui/screen-supps.js, Ivan 20 Dec)
     if(cur.screen==='phase')return viewPhase();
     if(cur.screen==='acts')return viewActs();
+    if(cur.screen==='learnMuscle')return lrnMuscle(cur.params.k);
+    if(cur.screen==='learnJournal')return lrnJournal(cur.params.k);
     if(cur.screen==='learn')return viewLearn();
     if(cur.screen==='how')return viewHow();
     if(cur.screen==='plans')return viewPlans();
