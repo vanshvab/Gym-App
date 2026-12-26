@@ -3,6 +3,14 @@
 strings('profile',{
   /* the ready avatars: what VoiceOver says for each, and when one could not be loaded */
   avaOwn: ['Upload your photo', 'Завантажити своє фото'],
+  cameBoth: ['Name and photo taken from Google.', 'Імʼя й фото взято з Google.'],
+  cameName: ['Name taken from Google.', 'Імʼя взято з Google.'],
+  camePhoto: ['Photo taken from Google.', 'Фото взято з Google.'],
+  cameApple: ['Name taken from Apple.', 'Імʼя взято з Apple.'],
+  cameChange: ['Change', 'Змінити'],
+  askName: ['What’s your name?', 'Як тебе звати?'],
+  coming: ['Loading your profile…', 'Завантажую твій профіль…'],
+  late: ['Your profile has not loaded yet. It will come once you are online.', 'Профілю ще немає на телефоні. Зʼявиться, щойно буде звʼязок.'],
   avaMine: ['Your photos', 'Твої фото'],
   avaMineN: ['Your photo {n}', 'Твоє фото {n}'],
   avaTitle: ['Profile photo', 'Фото профілю'],
@@ -80,7 +88,7 @@ strings('profile',{
   'ava.gull': ['Seagull with an energy bar', 'Чайка з батончиком'],
   'ava.ant': ['Ant in elbow sleeves', 'Мураха в налокітниках'],
   'ava.zebra': ['Zebra in cycling glasses', 'Зебра у велоокулярах'],
-  since: ['Member since {date}', 'З нами з {date}'],
+  since: ['Since {date}', 'З {date}'],
   /* Settings and its sections are screens of their own (Ivan, 20 Dec): their titles */
   settings: ['Settings', 'Налаштування'],
   app: ['Theme, language, units', 'Тема, мова, одиниці'],

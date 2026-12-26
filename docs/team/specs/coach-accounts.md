@@ -206,7 +206,10 @@ brukerrettighetsloven § 4-3 puts health autonomy at 16; the GDPR sets no age fo
 opened, and nothing in coaching for 16–17-year-olds launches before a lawyer confirms it. Also before launch: the
 app-store age rating; what the coach terms must say about coaching a minor (A4). Under 16 stays out of scope.
 
-### 1.5 The athlete limit (1 free, for now)
+### 1.5 The athlete limit (1 free, more with Pro)
+
+Ivan, 25 Dec, of coaches and nutritionists alike: «Тобто ти можеш мати лише одного клієнта без про.» One client without Pro,
+more with it. The function below reads the plan (`proOf`), and the item enters the Pro list once coach accounts work.
 
 Ivan, 14 Dec: «Тоді так і робимо. Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.»
 

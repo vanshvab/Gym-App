@@ -106,8 +106,12 @@ const calDone=()=>stMemo('calDone',[],function(){
   return r;
 });
 const calFacts=(from,to)=>{const d=calDone().day;return[].concat(...Object.keys(d).filter(k=>k>=from&&k<=to).sort().map(k=>d[k]))};
+/* The Sport section an entry belongs to: an added sport (padel, yoga, …) is `sub` of a plan and the name a workout carries;
+   what no added sport claims stays in Other. */
+const calModeOf=i=>{const x=i.plan;if(x)return x.sport==='other'&&x.sub&&smoAdded(x.sub)?x.sub:x.sport;return i.fact.k==='act'&&i.fact.sport==='other'?smoOfAct(i.fact.rec):i.fact.sport};
 const calFactSize=f=>stMemoOf('calFactSize',f.rec,function(){
-  const a=f.rec; if(f.k==='sess')return{min:a.durationMin>0?+a.durationMin:null,load:loadOfSession(a).load||null,dist:null};
+  const a=f.rec; if(f.k==='mind')return{min:a.dur>0?+a.dur:null,load:null,dist:null};
+  if(f.k==='sess')return{min:a.durationMin>0?+a.durationMin:null,load:loadOfSession(a).load||null,dist:null};
   return{min:a.dur>0?+a.dur:null,load:loadOfAct(a).load,dist:a.dist>0?+a.dist:null};
 });
 /* Load per hour of this sport over the last six weeks, the middle one; null with no history. */
@@ -116,12 +120,12 @@ const calRate=sport=>stMemo('calRate',[sport,today()],function(){
     .filter(s=>s.min>0&&s.load>0).map(s=>s.load/s.min*60).sort((a,b)=>a-b), n=v.length;
   return n?n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2:null;
 });
-/* {min, load, dist}: null where it cannot be known, never a guess. */
+/* {min, load, dist, from?}: null where it cannot be known, never a guess. */
 function calPlan(x){
   return stMemoOf('calPlan',x,function(){
     if(x.src==='stw'){
       const q=stwTotals({sport:x.sport,steps:x.steps},x.date), min=q.unknown?null:q.sec/60;
-      return{min:min,load:q.open||q.unknown?null:q.load,dist:q.m>0?q.m/1000:null};
+      return{min:min,load:q.open||q.unknown?null:q.load,dist:q.m>0&&!q.laps?q.m/1000:null,from:q.laps&&q.sec>0?q.sec/60:null};   // from: what is known of a workout with a step until Lap
     }
     if(x.src==='meso')return{min:null,load:loadOfPlanDay((ST.mesos||[]).find(m=>m&&m.id===x.meso.id),x.meso.w,x.meso.d),dist:null};
     const m=({bike:'power',run:'pace',swim:'css'})[x.sport], g=x.zone&&m?stwZoneTgt(m,x.zone):null;
@@ -135,6 +139,8 @@ function calHard(x){
   if(x.src==='free'){if(x.kind==='long')return'long';return x.kind==='easy'||x.kind==='rec'?'easy':'hard'}
   if(x.src==='meso')return'hard';
   const p=calPlan(x);
+  /* a step until Lap leaves no time and no load to read it by, so by what the steps ask for */
+  if(p.min==null&&x.src==='stw'&&stwFlat(x.steps).some(s=>s.dur.t==='lap'))return stwFlat(x.steps).some(s=>s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))>=4)?'hard':p.from>=FUEL.END_HARD?'long':'easy';
   if(p.min!=null&&p.load!=null&&p.load/p.min*60>=FUEL.HARD_PER_H)return'hard';
   return p.min>=FUEL.END_HARD?'long':'easy';
 }
@@ -158,7 +164,7 @@ function calLink(date){
     });
     /* A workout claimed by hand for another day's plan is not free here. */
     facts.forEach(f=>{const d=I.hand[key(f)];if(d&&d!==date)used[key(f)]=1});
-    const open=x=>!by[x.id]&&x.fact==null&&x.src!=='meso'&&!x.skip, fits=(x,f)=>!used[key(f)]&&f.sport===x.sport&&!((calShare(x,f)||1)<CAL.PART);
+    const open=x=>!by[x.id]&&x.fact==null&&x.src!=='meso'&&!x.skip, fits=(x,f)=>!used[key(f)]&&f.sport===x.sport&&(!x.sub||smoNamed(f.rec)===x.sub)&&!((calShare(x,f)||1)<CAL.PART);
     for(;;){
       const pairs=[];
       plans.filter(open).forEach(x=>facts.forEach(f=>{if(fits(x,f))pairs.push({x,f,d:x.t!=null&&f.t!=null?Math.abs(x.t-f.t):1440})}));
@@ -275,7 +281,8 @@ function calWeekSummary(ws,scope){
      'shift'  everything not done yet moves n days later.
    A race never moves, nor its week, nor anything after it. Where the days before the race week run out, what no longer
    fits falls out, easy workouts first: a harder one takes the day of the latest easy one. A gym day the person put on a
-   date stays. {move:[{id, from, to}], drop:[ids], race:id|null, next:{id, from, to}|null} */
+   date stays. A workout of a plan to a start never moves either: its later weeks are not entries yet and would come on
+   top of it. The ones in those days are left out, and the plan counts its weeks again (domain/start-plan.js). {move:[{id, from, to}], drop:[ids], race:id|null, next:{id, from, to}|null} */
 function calPause(from,n,how){
   n=Math.round(+n||0);
   const r={from:from,n:n,how:how,move:[],drop:[],race:null,next:null}; if(!calDay(from)||from<today()||!(n>=1))return r;
@@ -284,14 +291,14 @@ function calPause(from,n,how){
   if(race)r.race=race.id;
   if(how==='skip'){r.drop=ahead.filter(x=>x.date<=last&&!isRace(x)).map(x=>x.id)}
   else{
-    const wall=race?addDays(race.date,1-CAL.RACE_WEEK):null, list=ahead.filter(x=>!wall||x.date<wall);
+    const wall=race?addDays(race.date,1-CAL.RACE_WEEK):null, own=ahead.filter(x=>x.prep), list=ahead.filter(x=>!x.prep&&(!wall||x.date<wall));
     const fit=[], over=[];
     list.forEach(x=>{const to=addDays(x.date,n);(wall&&to>=wall?over:fit).push({id:x.id,from:x.date,to:to,x:x})});
     /* The harder ones that ran out of days, in their order, on the days of the latest easy ones. */
     const easy=fit.filter(f=>calHard(f.x)==='easy'), hard=over.filter(o=>calHard(o.x)!=='easy').slice(0,easy.length);
     const give=hard.length?easy.slice(-hard.length):[];
     give.forEach((e,i)=>{fit.splice(fit.indexOf(e),1,Object.assign({},hard[i],{to:e.to}))});
-    r.drop=over.filter(o=>hard.indexOf(o)<0).concat(give).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0).map(o=>o.id);
+    r.drop=over.filter(o=>hard.indexOf(o)<0).concat(give,own.filter(x=>x.date<=last).map(x=>({id:x.id,from:x.date}))).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0).map(o=>o.id);
     r.move=fit.map(f=>({id:f.id,from:f.from,to:f.to}));
   }
   const stay=ahead.filter(x=>r.drop.indexOf(x.id)<0).map(x=>r.move.find(m=>m.id===x.id)||{id:x.id,from:x.date,to:x.date});

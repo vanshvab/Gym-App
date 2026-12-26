@@ -1,60 +1,64 @@
-/* OVERHUMAN — the Activity card on Sport, back on 22 Dec 2026 (Ivan: «Ти повинен повернути той блок»;
-   «Мені подобається реалізація календаря, але не більше»): a period, four numbers, and the days.
-   A week is bars of working sets, a month the dates with a flat mark under a day trained (the calendar he likes, actCalendar
-   in screen-train.js), three months a heat map, a year its months. Week and month page back with the arrows.
-   The mannequins of each sport and their totals are a summary of the month and the year in Statistics (activityCard). */
+/* OVERHUMAN — the calendar of Gym: one block with the period chosen on top (Ivan's calendar on every sport, 24 Dec 2026, and the
+   Activity card that stood under it, back since 22 Dec: «Мені подобається реалізація календаря»). A week is the shared calendar
+   block (calBlock in ui/cal-views.js), what is done and what is planned; a month the dates with a flat mark under a day trained
+   and a hollow one under a day planned (actCalendar in screen-train.js); three months a heat map; a year its months. The
+   figures of the period stand with it. The mannequins of each sport and their totals are in Statistics (activityCard). */
 let ACBOFF=0;
-/* Only the card is drawn again, never the page around it. */
+/* Only the block is drawn again, never the page around it. */
 function acbDraw(){
-  const c=document.querySelector('#view .tile.acb'); if(!c){render();return}
+  const c=document.querySelector('#view .traincal>.calb'); if(!c){render();return}
   const at=[...c.querySelectorAll('button')].indexOf(document.activeElement);
-  const n=document.createElement('div'); n.innerHTML=tr(activityBlock()); const e=n.firstElementChild; c.replaceWith(e);
+  const n=document.createElement('div'); n.innerHTML=tr(gymCalendar()); const e=n.firstElementChild; c.replaceWith(e);
   const b=at>=0&&e.querySelectorAll('button')[at]; if(b)b.focus({preventScroll:true});
 }
 function setActRange(r){ACBOFF=0;viewSet('act.range',r);acbDraw()}
 function acbShift(n){ACBOFF=Math.min(0,ACBOFF+n);acbDraw()}
 /* One counted phrase as a large number with its words beside it: the key holds the whole phrase ('{n} active days'). */
-function acbNum(key,n){
+function acbNum(key,n,info){
   const s=t(key,{n:n}), num=fmtNum(n);
-  return'<div><b class="num">'+esc(num)+'</b><span>'+esc(s.replace(num,'').trim())+'</span></div>';
+  return'<div'+(info?' class="acbstk"':'')+'><b class="num">'+esc(num)+'</b><span>'+esc(s.replace(num,'').trim())+(info||'')+'</span></div>';
 }
 function acbWindow(r){
   const now=today();
   if(r==='q')return{from:addDays(weekStart(now),-7*12),to:addDays(weekStart(now),6)};
   if(r==='y'){const d=new Date(now+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-11);return{from:iso(d),to:now}}
+  if(r==='w'){const ws=calBlockWeek();return{from:ws,to:addDays(ws,6)}}   // the week the block shows
   return actWindow(r,ACBOFF);
+}
+/* The workouts of Gym still ahead in the window, by day. */
+function acbAhead(W){
+  const now=today(), on={}; if(W.to<now)return on;
+  calItems(W.from>now?W.from:now,W.to,'gym').forEach(i=>{if(i.plan&&!i.fact&&['planned','today','forecast'].indexOf(i.st)>=0)on[i.date]=1});
+  return on;
+}
+function gymCalendar(){
+  const r=actRange();
+  return calBlock('gym',{top:uiSeg({id:'acb',items:ACT_RANGES.map(([k,l])=>[k,t(l)]),cur:r,act:'setActRange({v})',label:t('train.acbPeriod')}),
+    body:r==='w'?null:'',end:activityBlock()});
 }
 function activityBlock(){
   const r=actRange(), W=acbWindow(r), D=actDays(), now=today(), end=W.to<now?W.to:now;
-  let lifted=0,active=0;
-  for(let d=W.from;d<=end;d=addDays(d,1)){lifted+=D.log[d]||0;if(D.by[d])active++}
+  let lifted=0,active=0,sets=0;
+  for(let d=W.from;d<=end;d=addDays(d,1)){lifted+=D.log[d]||0;sets+=D.sets[d]||0;if(D.by[d])active++}
   const span=Math.max(1,Math.round((new Date(end)-new Date(W.from))/864e5)+1), open=r==='m'&&W.to>now;
-  const title=r==='w'?fmtD(W.from)+' – '+fmtD(W.to):r==='m'?new Date(W.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'}):t(r==='q'?'train.acbLast3':'train.acbLast12');
-  const nav=r==='w'||r==='m'?'<div class="acbnav"><button class="iconbtn sm" aria-label="'+esc(t('train.actBack'))+'" onclick="acbShift(-1)">'+icon('back',16)+'</button>'+
+  const title=r==='m'?new Date(W.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'}):t(r==='q'?'train.acbLast3':'train.acbLast12');
+  const nav=r==='m'?'<div class="acbnav"><button class="iconbtn sm" aria-label="'+esc(t('train.actBack'))+'" onclick="acbShift(-1)">'+icon('back',16)+'</button>'+
     '<button class="iconbtn sm" aria-label="'+esc(t('train.actFwd'))+'"'+(ACBOFF>=0?' disabled':'')+' onclick="acbShift(1)">'+icon('fwd',16)+'</button></div>':'';
-  const legend=x=>'<div class="acblegend">'+x+'</div>', other='<span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span>', moved=Object.keys(D.by).some(d=>acbMoved(D,d));
-  const body=r==='w'?acbWeek(W,D)+legend('<span>'+esc(t('train.acbSetsDay'))+'</span>'+(moved?other:''))
-    :r==='m'?actCalendar(W,D,'all','gym')+legend('<span><u class="onk"></u>'+esc(t('train.acbWorkout'))+'</span>'+other)
+  const legend=x=>'<div class="acblegend">'+x+'</div>', other='<span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span>', moved=Object.keys(D.by).some(d=>acbMoved(D,d)), plan=r==='m'?acbAhead(W):{};
+  const body=r==='w'?''
+    :r==='m'?actCalendar(W,D,'all','gym',plan)+legend('<span><u class="onk"></u>'+esc(t('train.acbWorkout'))+'</span>'+(Object.keys(plan).length?'<span><u class="plk"></u>'+esc(t('train.acbPlanned'))+'</span>':'')+other)
     :r==='q'?acbHeat(W,D)+legend('<span class="scale">'+esc(t('train.acbLess'))+' <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> '+esc(t('train.acbMore'))+'</span>'+(moved?other:''))
     :acbYear(W,D)+legend('<span>'+esc(t('train.acbPerMonth'))+'</span>');
-  return'<div class="tile w2 acb"><div class="cap" style="margin-top:0">'+esc(t('train.actTitle'))+'</div>'+
-    uiSeg({id:'acb',items:ACT_RANGES.map(([k,l])=>[k,t(l)]),cur:r,act:'setActRange({v})',label:t('train.actTitle')})+
-    '<div class="spread acbhead"><b>'+esc(title)+'</b>'+nav+'</div>'+
-    '<div class="acbstats'+(r==='w'?'':' x4')+'">'+
+  return'<div class="tile acb">'+(r==='w'?'':'<div class="spread acbhead"><b>'+esc(title)+'</b>'+nav+'</div>')+
+    '<div class="acbstats x4">'+
       '<div><b class="num">'+lifted+'</b><span>'+wordSessions(lifted)+'</span></div>'+acbNum('train.acbDays',active)+
-      (r==='w'?'':open?acbNum('train.acbSoFar',span):'<div><b class="num">'+fmtNum(fnum(lifted/(span/7),1))+'</b><span>'+esc(t('train.acbPerWk'))+'</span></div>')+
-      '<div class="acbstk"><b class="num">'+weekStreak()+'</b><span>'+esc(t('train.acbStreak'))+uiInfo({label:t('train.streakTitle'),onclick:'actStreakInfo()'})+'</span></div>'+
+      (r==='w'?acbNum('train.figSets',sets):open?acbNum('train.acbSoFar',span):'<div><b class="num">'+fmtNum(fnum(lifted/(span/7),1))+'</b><span>'+esc(t('train.acbPerWk'))+'</span></div>')+
+      acbNum('train.acbStreak',weekStreak(),uiInfo({label:t('train.streakTitle'),onclick:'actStreakInfo()'}))+
     '</div>'+body+'</div>';
 }
 /* Another kind of movement that day, beside or instead of the gym. */
 const acbMoved=(D,d)=>Object.keys(D.by[d]||{}).some(k=>k!=='gym');
 function acbLevel(n,mx){if(!n)return 0;const k=n/Math.max(mx,1);return k>0.75?4:k>0.5?3:k>0.25?2:1}
-function acbWeek(W,D){
-  const now=today(), ds=[0,1,2,3,4,5,6].map(i=>addDays(W.from,i)), mx=Math.max(12,...ds.map(d=>D.sets[d]||0));
-  return'<div class="acbweek" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+ds.map((d,i)=>{const n=D.sets[d]||0, fut=d>now;
-    return'<div data-d="'+d+'" class="'+(d===now?'today ':'')+(fut?'fut':'')+'"><em class="num">'+(n||'')+'</em>'+
-      '<span class="bar'+(acbMoved(D,d)&&!fut?' mv':'')+'"><i style="height:'+(n?Math.max(10,n/mx*100):0).toFixed(0)+'%"></i></span><small>'+tr(WD7[i])+'</small></div>'}).join('')+'</div>';
-}
 /* One day is a cell: the level is how many sets, a ring is another kind of movement, a short bar is today, a faint dot a day
    to come. A month is named over the column of its first Monday, so two names never collide. */
 function acbHeat(W,D){

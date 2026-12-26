@@ -58,8 +58,8 @@ function diff(a,b){
    still shows a later frame in a screenshot. THAW puts the styles back and
    clears the motion away. */
 const FREEZE=()=>{window.__nt=[];document.getAnimations().filter(a=>a.playState==='running').forEach(a=>{const e=a.effect.target;a.pause();a.currentTime=0;
-  __nt.push([e,e.getAttribute('style')]);try{a.commitStyles()}catch(x){}a.cancel()});
-  return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))};
+  __nt.push([e,e.getAttribute('style')]);try{a.commitStyles()}catch(x){}a.cancel()})};
+const PAINTED=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 const THAW=()=>{(window.__nt||[]).reverse().forEach(([e,s])=>{if(s==null)e.removeAttribute('style');else e.setAttribute('style',s)});ntFinish()};
 /* The motion of the page and of the old copy, as started. */
 const MOTION=()=>{
@@ -76,6 +76,20 @@ const MOTION=()=>{
 /* A control the person taps that runs `js` (the app's rows are such buttons:
    onclick="go('history')"); the click is a real event, as a finger's is. */
 const BYHAND=js=>{const b=document.createElement('button');b.setAttribute('onclick',js);document.body.appendChild(b);b.click();b.remove()};
+/* What a move starts is looked at in the page, in the very event that made the
+   move: `look` runs on the window after the app's own handler, before the next
+   frame. Asked for in a second request instead, the answer depends on the
+   machine: on a busy one the 160 ms fade was over before the question came, and
+   main went red over nothing (#580, 24 Dec). No event is an error, not silence. */
+const during=async(page,ev,look,act)=>{
+  await page.evaluate(([ev,look])=>{window.__seen=undefined;
+    window.addEventListener(ev,()=>{try{__seen={v:(0,eval)('('+look+')')()}}catch(e){__seen={e:e.message}}},{once:true})},[ev,look.toString()]);
+  await act();
+  await page.waitForFunction(()=>window.__seen!==undefined,null,{timeout:5000}).catch(()=>{throw new Error('ASSUMPTION BROKEN: no '+ev+' reached the page')});
+  const r=await page.evaluate(()=>__seen);if(r.e)throw new Error(r.e);return r.v;
+};
+const tapSee=(page,sel,look)=>during(page,'click',look||MOTION,()=>page.tap(sel));
+const handSee=(page,js)=>during(page,'click',MOTION,()=>page.evaluate(BYHAND,js));
 const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
 
 (async()=>{
@@ -93,8 +107,7 @@ const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
       await open(lang,seq[0]);
       for(let i=1;i<seq.length;i++){
         await A.settled();
-        await pg.tap('#tabbar [data-tab="'+seq[i]+'"]');
-        const m=await pg.evaluate(MOTION);
+        const m=await tapSee(pg,'#tabbar [data-tab="'+seq[i]+'"]');
         const from=seq[i-1]+'→'+seq[i];
         ok(m.pill!==0,from+': the pill did not move (no witness)');
         ok(m.view.length===1,from+': the page has '+m.view.length+' animations');
@@ -113,8 +126,8 @@ const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
         await open(lang,a);
         if(scroll){await pg.evaluate(y=>window.scrollTo(0,y),scroll);await pg.waitForTimeout(150)}
         const before=await shotAbove();
-        await pg.tap('#tabbar [data-tab="'+b+'"]');
-        await pg.evaluate(FREEZE);
+        await tapSee(pg,'#tabbar [data-tab="'+b+'"]',FREEZE);
+        await pg.evaluate(PAINTED);
         const first=await shotAbove();
         const d=diff(before,first);
         await pg.evaluate(THAW);
@@ -128,13 +141,11 @@ const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
       await pg.evaluate(()=>window.scrollTo(0,300));await pg.waitForTimeout(200);
       const y0=await pg.evaluate(()=>window.scrollY);
       ok(y0>100,'More does not scroll ('+y0+')');
-      await pg.evaluate(BYHAND,"go('history')");
-      let m=await pg.evaluate(MOTION);
+      let m=await handSee(pg,"go('history')");
       ok(sx(m.view[0].k[0].tr)===100,'opened from '+m.view[0].k[0].tr);
       ok(m.ghost.length&&sx(m.ghost[0].k[1].tr)===-30,'the page under goes to '+(m.ghost[0]&&m.ghost[0].k[1].tr));
       await A.settled();
-      await pg.tap('#view .k-back');
-      m=await pg.evaluate(MOTION);
+      m=await tapSee(pg,'#view .k-back');
       ok(m.gz==='25'&&m.ghost.length&&sx(m.ghost[0].k[1].tr)===100,'the screen leaves to '+(m.ghost[0]&&m.ghost[0].k[1].tr)+', above the page and its header (z '+m.gz+')');
       ok(sx(m.view[0].k[0].tr)===-30&&m.view[0].k[1].tr==='none','the page returns from '+m.view[0].k[0].tr);
       await A.settled();
@@ -143,8 +154,7 @@ const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
       ok(Math.abs(r.y-y0)<=1,'the page came back at '+r.y+', it was left at '+y0);
       /* the browser's back is the same step */
       await pg.evaluate(BYHAND,"go('history')");await A.settled();
-      await pg.evaluate(()=>history.back());await pg.waitForTimeout(60);
-      m=await pg.evaluate(MOTION);
+      m=await during(pg,'popstate',MOTION,()=>pg.evaluate(()=>history.back()));
       ok(m.gz==='25'&&m.ghost.length&&sx(m.ghost[0].k[1].tr)===100,'the browser back: the screen leaves to '+(m.ghost[0]&&m.ghost[0].k[1].tr));
       await A.settled();
       ok(await pg.evaluate(()=>NAV.length===0),'the browser back did not close the screen');
@@ -174,10 +184,11 @@ const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
   /* 6. only the compositor's properties; the bar stands still */
   await t('only transform and opacity animate; the tab bar does not move during a slide',async()=>{
     await open('en','health');
-    await pg.tap('#tabbar [data-tab="prog"]');
-    const props=await pg.evaluate(()=>{const s=new Set();
+    const props=await tapSee(pg,'#tabbar [data-tab="prog"]',()=>{const s=new Set();
+      document.getAnimations().forEach(a=>{if(a.effect.getComputedTiming().endTime!==Infinity)a.pause()});   // held for the reads below
       [document.getElementById('view'),document.querySelector('main.nt-ghost'),document.querySelector('header.appbar')].forEach(e=>{if(e)e.getAnimations().forEach(a=>a.effect.getKeyframes().forEach(f=>Object.keys(f).forEach(k=>s.add(k))))});
       return[...s].filter(k=>!/^(offset|easing|composite|computedOffset)$/.test(k))});
+    ok(props.includes('transform'),'nothing slid');
     ok(props.every(p=>p==='transform'||p==='opacity'),'animates '+props.join());
     const tops=[];
     for(const ms of [0,65,130,195,259]){tops.push(await pg.evaluate(ms=>{document.getAnimations().forEach(a=>{if(!a.effect.target.closest('#tabbar')){a.pause();a.currentTime=ms}});
@@ -205,14 +216,12 @@ const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
   await t('reduce-motion: the new page only fades in; nothing slides, no copy of the old page',async()=>{
     await B.page.evaluate(()=>{ST.settings.newDesign=true;save();NAV=[];TAB='health';render()});await B.settled();
     for(const tab of ['food','health']){
-      await B.page.tap('#tabbar [data-tab="'+tab+'"]');
-      const m=await B.page.evaluate(MOTION);
+      const m=await tapSee(B.page,'#tabbar [data-tab="'+tab+'"]');
       ok(m.ghosts===0,tab+': a copy of the old page');
       ok(m.view.length===1&&m.view[0].k.every(f=>f.tr===null)&&m.view[0].k[0].op===0&&m.view[0].k[1].op===1,tab+': '+JSON.stringify(m.view));
       await B.settled();
     }
-    await B.page.evaluate(BYHAND,"go('history')");
-    const m=await B.page.evaluate(MOTION);
+    const m=await handSee(B.page,"go('history')");
     ok(m.ghosts===0&&m.view[0].k.every(f=>f.tr===null),'a screen opened: '+JSON.stringify(m.view));
   });
   await t('no page errors',async()=>ok(A.clean()&&B.clean(),A.errors.concat(B.errors).slice(0,3).join(' | ')));

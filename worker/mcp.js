@@ -27,6 +27,7 @@ import { randomHex, sha256Raw, sha256Hex, b64url, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { LINK_IDS } from './links.js';
+import { openState, DAY, addD, r1, exName, sessionsOf, sessionOut, foodDays, weighIns, tapeRows, dailyRows, activityRows, activityOut } from './own-data.js';
 /* A set is read by the app's own rules, not a copy of them: what counts as a
    work set, its reps in reserve, the load it put on the body (the lifter's
    weight on a pull-up or a dip) and the estimated 1RM — so the number Claude
@@ -335,19 +336,10 @@ async function answer(env, who, m, deps) {
   }
   return rpcErr(m.id, -32601, 'Method not found');
 }
-async function loadState(env, userId, deps) {
-  const s = await deps.readState(env, userId);
-  if (!s || !s.data) return null;
-  if (s.enc !== 'gzip64') return JSON.parse(s.data);
-  const bin = Uint8Array.from(atob(s.data), c => c.charCodeAt(0));
-  const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  return JSON.parse(txt);
-}
+const loadState = async (env, userId, deps) => openState(await deps.readState(env, userId));
 
 /* ---------- tools: pure reads of the snapshot ---------- */
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const iso = d => d.toISOString().slice(0, 10);
-const addD = (s, n) => iso(new Date(Date.parse(s + 'T00:00:00Z') + n * 86400000));
 /* from/to as given, else the last N days up to the newest date the data has
    (the server's clock is UTC; the person's "today" may differ by a day). */
 function range(a, defDays, maxDays) {
@@ -356,13 +348,6 @@ function range(a, defDays, maxDays) {
   if (from > to) [from, to] = [to, from];
   if (addD(from, maxDays - 1) < to) from = addD(to, -(maxDays - 1));
   return { from, to };
-}
-const inR = (d, r) => typeof d === 'string' && d >= r.from && d <= r.to;
-const r1 = v => Math.round(+v * 10) / 10;
-const gone = st => { const g = st.gone && typeof st.gone === 'object' ? st.gone : {}; return (k, id) => !!g[k + ':' + id]; };
-function exName(st) {
-  const custom = {}; (Array.isArray(st.customEx) ? st.customEx : []).forEach(e => { if (e && e.id) custom[e.id] = e.name || e.en || e.id; });
-  return id => custom[id] || String(id || '').replace(/^s_/, '').replace(/_/g, ' ');
 }
 /* The best work set of one exercise in one session by estimated 1RM, the way
    domain/meso.js topSet() picks it: load with the lifter's weight where the
@@ -382,17 +367,6 @@ function bestSet(st, exId, sets, date) {
 function bells(st, exId) {
   const e = (Array.isArray(st.customEx) ? st.customEx : []).find(x => x && x.id === exId) || CATBW.CAT.find(x => x.id === exId);
   return e ? LOAD.bellsOf(e, LOAD.sideOf(e, e.uk || ''), ((st.settings || {}).wmode || {})[exId], CATBW) : 1;
-}
-function sessionsOf(st) {
-  const isGone = gone(st);
-  return (Array.isArray(st.sessions) ? st.sessions : []).filter(s => s && DAY.test(s.date || '') && !isGone('sess', s.id));
-}
-function sessionOut(st, s) {
-  const nm = exName(st);
-  return { date: s.date, name: s.dayName || null, duration_min: +s.durationMin || null,
-    exercises: (s.entries || []).map(e => ({ exercise: nm(e.exId), id: e.exId,
-      sets: (e.sets || []).filter(x => x && x.done !== false).map(x => Object.assign({ kg: +x.w || 0, reps: +x.reps || 0 }, x.rir != null ? { rir: +x.rir } : {}, x.warm ? { warmup: true } : {})),
-      note: e.note || undefined })) };
 }
 const TOOLS = [
   { name: 'get_overview', title: 'Overview',
@@ -416,8 +390,8 @@ const TOOLS = [
     schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, additionalProperties: false },
     run(st, a) {
       const r = range(a, 28, 180), lim = Math.max(1, Math.min(100, +a.limit || 50));
-      const ss = sessionsOf(st).filter(s => inR(s.date, r)).sort((x, y) => x.date < y.date ? 1 : -1).slice(0, lim);
-      return { range: r, sessions: ss.map(s => sessionOut(st, s)) };
+      const ss = sessionsOf(st, r).sort((x, y) => x.date < y.date ? 1 : -1).slice(0, lim);
+      return { range: r, sessions: ss.map(s => sessionOut(st, s, { notes: true })) };
     } },
   { name: 'get_exercise_history', title: 'One exercise over time',
     description: 'Every session of one exercise (name or part of it, e.g. "bench"): best work set and estimated 1RM per session, newest first. 1RM = Epley with reps in reserve, kg × (1 + (reps + RIR) / 30); on a bodyweight movement load_kg includes the lifter\'s weight that day. For dumbbells and kettlebells kg is the weight of one, and volume_kg counts both of a pair.',
@@ -443,51 +417,22 @@ const TOOLS = [
     description: 'Daily totals of calories, protein, carbs and fat in a date range, with targets; set entries=true for each logged food. Default: last 14 days. Max 120 days.',
     schema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' }, entries: { type: 'boolean' } }, additionalProperties: false },
     run(st, a) {
-      const r = range(a, 14, 120), isGone = gone(st), days = {};
-      (st.food && Array.isArray(st.food.log) ? st.food.log : []).forEach(x => {
-        if (!x || !inR(x.date, r) || isGone('food', x.id) || !x.per) return;
-        const k = (+x.g || 0) / 100, d = days[x.date] || (days[x.date] = { date: x.date, kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, items: 0, entries: a.entries ? [] : undefined });
-        const kc = (+x.per.kcal || 0) * k, p = (+x.per.p || 0) * k, c = (+x.per.c || 0) * k, f = (+x.per.f || 0) * k;
-        d.kcal += kc; d.protein_g += p; d.carbs_g += c; d.fat_g += f; d.items++;
-        if (a.entries) d.entries.push({ name: x.name, g: +x.g, meal: x.meal || null, kcal: Math.round(kc), protein_g: r1(p) });
-      });
-      const out = Object.values(days).sort((x, y) => x.date < y.date ? 1 : -1).map(d => Object.assign(d, { kcal: Math.round(d.kcal), protein_g: r1(d.protein_g), carbs_g: r1(d.carbs_g), fat_g: r1(d.fat_g) }));
+      const r = range(a, 14, 120), out = foodDays(st, r, { entries: a.entries });
       return { range: r, targets: st.food && st.food.goals ? st.food.goals : null, note: 'Days with nothing logged are absent, not zero.', days: out };
     } },
   { name: 'get_body', title: 'Bodyweight and measurements',
     description: 'Bodyweight entries and body measurements (waist, chest, etc., cm) in a date range. Default: last 90 days. Max 730 days.',
     schema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, additionalProperties: false },
     run(st, a) {
-      const r = range(a, 90, 730), p = st.profile || {};
-      return { range: r,
-        bodyweight: (p.bw || []).filter(b => b && inR(b.date, r)).map(b => ({ date: b.date, kg: +b.kg })).sort((x, y) => x.date < y.date ? 1 : -1),
-        measurements: (p.ms || []).filter(m => m && inR(m.date, r)).map(m => ({ date: m.date, what: m.k, value: +m.v })).sort((x, y) => x.date < y.date ? 1 : -1) };
+      const r = range(a, 90, 730);
+      return { range: r, bodyweight: weighIns(st, r), measurements: tapeRows(st, r) };
     } },
   { name: 'get_recovery', title: 'Sleep, HRV, activities',
     description: 'Per-day watch readings (sleep, HRV, resting heart rate, steps, stress, Body Battery) and non-strength activities (runs, rides, walks) in a date range. Default: last 14 days. Max 120 days.',
     schema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, additionalProperties: false },
     run(st, a) {
-      const r = range(a, 14, 120), isGone = gone(st), d = st.daily && typeof st.daily === 'object' ? st.daily : {};
-      const xg = new Set(Array.isArray(st.extGone) ? st.extGone : []);
-      /* What came through Garmin's Starter connection is left out: Garmin's
-         Developer Program Agreement (§5.2(o)) forbids passing it to a third
-         party's product without Garmin's written approval. The phone marks
-         those readings (via 'garmin_starter', gk = which fields). */
-      const GK = ['rhr', 'steps', 'akcal', 'stress', 'im', 'sleep', 'hrv', 'bb'];
-      const strip = o => { const c = Object.assign({}, o);
-        if (c.via === 'garmin_starter' || Array.isArray(c.gk)) { (Array.isArray(c.gk) ? c.gk : GK).forEach(k => { delete c[k]; }); if (c.via === 'garmin_starter') delete c.dev; }
-        delete c.via; delete c.at; delete c.gk; return c; };
-      /* A night the person typed over the watch's (domain/activities.js dayRead): their own words, not Garmin's data. */
-      const fix = st.sleepFix && typeof st.sleepFix === 'object' ? st.sleepFix : {};
-      const night = k => { const f = fix[k]; return f && f.on ? { sleep: { total: ((+f.to - +f.from) % 1440 + 1440) % 1440 || 1440, typed_by_hand: true } } : {}; };
-      /* A connected service's workouts too: Wahoo's agreement forbids passing them to anyone, with consent as well; the
-         others wait for a question of their own (docs/legal/connection-terms.md). What one filled in on another workout is left out. */
-      const own = x => { const c = Object.assign({}, x); (Array.isArray(x.srcs) ? x.srcs : []).forEach(q => { if (q && LINK_IDS.includes(q.via)) (q.keys || []).forEach(k => { delete c[k]; }); }); return c; };
-      return { range: r,
-        days: [...new Set(Object.keys(d).concat(Object.keys(fix).filter(k => fix[k] && fix[k].on)))].filter(k => inR(k, r)).sort().reverse()
-          .map(k => Object.assign({ date: k }, strip(d[k] || {}), night(k))).filter(x => Object.keys(x).length > 1),
-        activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via !== 'garmin_starter' && !LINK_IDS.includes(x.via) && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext)).map(own)
-          .sort((x, y) => x.date < y.date ? 1 : -1).map(x => ({ date: x.date, time: x.t || null, type: x.type || null, name: x.name || null, duration_min: x.dur || null, distance_km: x.dist || null, avg_hr: x.hr || null, kcal: x.kcal || null, source: x.source || null, device: x.dev || null })) };
+      const r = range(a, 14, 120);
+      return { range: r, days: dailyRows(st, r), activities: activityRows(st, r).map(activityOut) };
     } },
 ];
 export const MCP_TOOLS = TOOLS;

@@ -100,12 +100,12 @@ const circles=(pr,root)=>pr.page.evaluate(root=>{const out=[];document.querySele
     is((await circles(pr,'#scrim')).filter(x=>!/^grab /.test(x)),[],'the sheet grabber is the kit\'s');
     await pg2(pr,()=>closeSheet());
   });
-  await test('the ovulation test and morning temperature the (i) promised: a positive test on 9 Jun puts ovulation on 10 Jun and the period 12 days later (C4)',async()=>{
+  await test('the ovulation test and morning temperature the (i) promised: a positive test on 5 Jun puts ovulation on 6 Jun and the period after 12 luteal days (C4)',async()=>{
     await pg2(pr,()=>{cycleLog('2026-06-05');cyLh('pos')});
-    /* 5 Jun + 1 = 6 Jun; next period 6 Jun + 12 = 18 Jun ±3; window 1–6 Jun */
+    /* 5 Jun + 1 = 6 Jun; luteal days 7–18 Jun, next period 19 Jun ±3; window 1–6 Jun */
     is(JSON.parse(await pr.value("JSON.stringify(cycleNow().p.ovulation)")).source,'lh');
     is(await pr.value("[cycleNow().p.ovulation.date,cycleNow().p.next.date,cycleNow().p.next.lo,cycleNow().p.next.hi,cycleNow().p.fertile.from,cycleNow().p.fertile.to]"),
-       ['2026-06-06','2026-06-18','2026-06-15','2026-06-21','2026-06-01','2026-06-06']);
+       ['2026-06-06','2026-06-19','2026-06-16','2026-06-22','2026-06-01','2026-06-06']);
     await pg2(pr,()=>cyLh('pos'));                                              // tapped again: the answer is cleared
     is(await pr.value("[PRIV.days['2026-06-05'].lh,cycleNow().p.ovulation.source]"),[null,'calendar']);
     /* temperatures by the steppers, three-over-six: 36.40 36.45 36.40 36.50 36.45 36.40 then 36.60 36.65 36.75
@@ -128,8 +128,8 @@ const circles=(pr,root)=>pr.page.evaluate(root=>{const out=[];document.querySele
   await pr.close();
 
   /* The hero between the most likely day and the end of the range (C13). */
-  for(const [clock,big,line,sub] of [['2026-06-23','1',/Up to 1 more day/,/Due since 22 Jun · expected by 24 Jun/],
-                                     ['2026-06-24','0',/Expected by today at the latest/,/Due since 22 Jun · expected by 24 Jun/],
+  for(const [clock,big,line,sub] of [['2026-06-23','2',/Up to 2 more days/,/Due since 22 Jun · expected by 25 Jun/],      // the range is 20–25 Jun (test/cycle.test.js)
+                                     ['2026-06-25','0',/Expected by today at the latest/,/Due since 22 Jun · expected by 25 Jun/],
                                      ['2026-06-27','5',/5\s+days past the forecast/,/Expected around 22 Jun/]]){
     pr=await boot({lang:'en',seed:'lifter',clock:clock+'T09:00:00',state:seed()});
     await test('on '+clock+' the hero read "0 days to your period · day 31 of 28": it says '+line,async()=>{
@@ -166,15 +166,15 @@ const circles=(pr,root)=>pr.page.evaluate(root=>{const out=[];document.querySele
   await test('17 Feb 2016 not logged: a 61-day cycle shows as "possibly a missed first day", and she can say it was one cycle (C5)',async()=>{
     await pr.page.evaluate(()=>{PRIV.periods=PRIV.periods.filter(function(d){return d<='2016-03-22'&&d!=='2016-02-17'});PRIV.ends={};psave()});
     await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
-    has(await pr.textOf('.cyhero'),/expected 15\s?–\s?29 Apr/,'the population range from 22 Mar: 24–38 days');
+    has(await pr.textOf('.cyhero'),/expected 16\s?–\s?29 Apr/,'her one cycle of 33 days and the usual 29: 31 days from 22 Mar, 6 early to 7 late (test/cycle.test.js)');
     const row=await pr.textOf('[data-cycle="missed"]');
     has(row,/61-day cycle from 21 Jan/);has(row,/Possibly a missed first day/);
     await pr.page.click('[data-cycle="missed"]');await pr.page.waitForTimeout(250);
     has(await pr.textOf('#scrim'),/From 21 Jan to 22 Mar: 61 days/);
     await pr.page.evaluate(()=>cyMissedSet('2016-01-21',true));
     is(await pr.value('cycleNow().m.used'),[33,61]);
-    /* 33 and 61: 48 ± 75, held to days 15–90 from 22 Mar: 6 Apr … 20 Jun — never before the last period */
-    is(await pr.value('[cycleNow().p.next.lo,cycleNow().p.next.hi]'),['2016-04-06','2016-06-20']);
+    /* 33 and 61: 44 days, 26 early to 62 late (test/cycle.test.js), held to days 15–90 from 22 Mar: 9 Apr … 20 Jun — never before the last period */
+    is(await pr.value('[cycleNow().p.next.lo,cycleNow().p.next.hi]'),['2016-04-09','2016-06-20']);
     await pr.page.reload();await pr.page.waitForTimeout(800);
     is(await pr.value("PRIV.real['2016-01-21']"),true,'after a reload');
   });

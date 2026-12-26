@@ -777,6 +777,7 @@ function fSelMount(){
 }
 function fActEdit(){const e=fSelEntries()[0];FSEL={};if(e)editEntry(safeId(e.id))}
 function fActDish(){
+  if(proDoor('recipes'))return;
   const items=fSelEntries(); FSEL={};
   if(!items.length)return render();
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
@@ -2306,6 +2307,7 @@ function pfMenu(){
 }
 function pfEditDish(){if(PF)openRecipe(PF)}
 function pfDupDish(){
+  if(PF&&!PF.drink&&proDoor('recipes'))return;
   const d=PF&&dupDish(PF.id,t('food.dishCopyName',{name:PF.name}));
   if(d){NAV.pop();openPortion(d);toast(t('food.dishDuped'),{kind:'ok'})}
 }
@@ -2320,7 +2322,7 @@ function pfDelDish(){
    its weights, becomes a new dish to name. */
 function dishFromHour(d,hour,mid){
   const b=(hourBlocks(d).by[hour]||[]).find(function(x){return mid==null||x.mid===mid}), items=b?b.items:[];
-  if(!items.length)return;
+  if(!items.length||proDoor('recipes'))return;
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
     items:items.map(function(e){return rcItem(e,e.g)})};
   if(SHEET)closeSheet();
@@ -2331,7 +2333,7 @@ function dishFromHour(d,hour,mid){
    becomes a new dish to name. */
 function dishFromMeal(d,mid){
   const g=dayMeals(d).find(function(x){return x.id===mid});
-  if(!g||!g.items.length)return;
+  if(!g||!g.items.length||proDoor('recipes'))return;
   RC={key:null,id:null,name:g.name||'',w:'',s:'1',dirty:true,
     items:g.items.map(function(e){return rcItem(e,e.g)})};
   if(SHEET)closeSheet();
@@ -2738,6 +2740,8 @@ function openRecipe(food,drink){
   if(food&&dishById(food.id)&&recipeOfDish(food)){rcpOwnOpen(dishById(food.id));return}
   const key=food&&food.parts?foodKey(food):null, dr=(food?food.drink:drink)?1:0;
   const d=typeof formDraftOf==='function'?formDraftOf('rc'+(key?':'+key:dr?':drink':'')):null;
+  /* a new dish; one already begun is opened as it was left, and asked about when it is saved */
+  if(!food&&!dr&&!d&&proDoor('recipes'))return;
   if(d&&d.f){
     let items=[];try{items=JSON.parse(d.f.rc_items||'[]')}catch(e){}
     RC={key:key,id:food&&food.id||null,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true,ph:food&&food.ph?1:0,drink:dr};
@@ -2884,6 +2888,7 @@ function rcSave(){
   if(RC.saving)return;
   /* A dish saved before dishes had ids is found by its key once, then gets one. */
   const legacy=!RC.id&&RC.key?(ST.food.custom||[]).find(function(x){return foodKey(x)===RC.key&&x.id==null}):null;
+  if(!RC.drink&&!legacy&&!dishById(RC.id)&&!ownRoom('recipes')){rcKeep();proDoor('recipes');return}
   if(legacy)legacy.id=uid();
   const pid=RC.id||(legacy&&legacy.id)||uid(), old=dishById(pid), pic=RC.pic, ph=RC.ph?1:0;
   RC.saving=true;

@@ -23,7 +23,7 @@ const pkce=()=>{const v=b64u(crypto.randomBytes(32));return{v,c:b64u(crypto.crea
 
 /* Anna's synced state, in the app's own shape (core/store.js blank()). */
 const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
-    bw:[{date:'2026-12-08',kg:61.2},{date:'2026-12-01',kg:60.8}],ms:[{date:'2026-12-01',k:'waist',v:70}],lm:{}},
+    bw:[{date:'2026-12-08',kg:61.2},{date:'2026-12-01',kg:60.8}],ms:[{date:'2026-12-01',waist:70}],lm:{}},
   settings:{unit:'kg'},customEx:[{id:'c_hipthrust',name:'Hip thrust machine'}],
   mesos:[{id:'m1',name:'Glutes block',active:true,start:'2026-11-17',weeks:5,goal:'bulk',days:[{name:'Lower A'},{name:'Upper A'}]}],
   sessions:[
@@ -165,6 +165,10 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     is([o.structuredContent.bodyweight_latest,o.structuredContent.data.sessions,o.structuredContent.training_block.name],[{date:'2026-12-08',kg:61.2},2,'Glutes block']);
     const all=JSON.stringify(o)+JSON.stringify(rc)+JSON.stringify(b);
     ok(!/secretfriend|private draft/.test(all),'friends or a draft reached Claude');
+  });
+  await t('the tape reached Claude with no place and no number: each is there, one row a place, in the shape the app stores',async()=>{
+    const b=(await call(T.access_token,'get_body',{from:'2026-11-01',to:'2026-12-08'})).structuredContent.measurements;
+    ok(b.length===1&&b.every(m=>typeof m.what==='string'&&m.value>0),JSON.stringify(b));
   });
   await t('Bo\'s connection sees Bo\'s account — no data yet — and never Anna\'s',async()=>{
     const tb=(await signIn(bo)).data;

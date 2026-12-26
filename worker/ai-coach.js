@@ -113,7 +113,7 @@ const pairOk = (o, a, b, max, min) => o === null || (plainObj(o) && onlyKeys(o, 
 /* The facts exactly as the phone builds them (weeklyRequest), or null. Every
    field is a number, a date, a muscle key or a catalogue id: nothing a person
    typed, no photo — only how many. */
-/* A lift's verdict, as the app's screen shows it (liftTrend, domain/training.js).
+/* A lift's verdict, as the app's screen shows it (liftTrend, domain/strength.js).
    An older cached client sends no state: its lifts are still taken, and the
    prompt tells the AI not to call their direction (weeklyPrompt). */
 const LIFT_STATES = new Set(['up', 'flat', 'down']);
@@ -174,7 +174,7 @@ export function weeklyPrompt(d) {
     'The app\'s rules counted everything below and made the decisions; you never add a number, never estimate, never change a decision.\n' +
     'Facts: sessions done vs planned; weight = trend kg at week end and a week before, pace kg/week over 21 days, target pace of the phase; ' +
     'food = mean kcal and protein g vs targets; volume = direct sets per muscle vs MEV (minimum) and MRV (maximum); ' +
-    'lifts = per catalogue id, "now" is the best estimated 1RM kg of its last three sessions and "prev" the best of the three sessions before, and "state" is the app\'s verdict on it (up, flat or down: up or down only when the change is large enough and nearly every session agrees) — the lifter sees that verdict in the app, so call a lift up, holding or down exactly as its state says and never judge it from the two numbers; a lift with no state: do not say whether it went up, held or went down at all; recovery = sleep hours, HRV ms, resting heart rate vs usual; ' +
+    'lifts = per catalogue id, "now" is its estimated 1RM kg today and "prev" a month before, along the line through its sessions (for a newer lift or a sudden change: the best of the last three sessions and of the three sessions before), and "state" is the app\'s verdict on it (up, flat or down: up or down only when the change stands out from the usual scatter of the sessions) — the lifter sees that verdict in the app, so call a lift up, holding or down exactly as its state says and never judge it from the two numbers; a lift with no state: do not say whether it went up, held or went down at all; recovery = sleep hours, HRV ms, resting heart rate vs usual; ' +
     'photos = how many body photos; decisions = what the app offers to change next week, shown to the lifter in the app\'s own words (setsUp/setsDown: per muscle m, n sets, weekly sets from "was" to "to", from week "from"; kcal: daily target from "was" to "to") — keep your lists consistent with them, do not repeat them. ' +
     (d.facts.volume.some(x => x.hold !== undefined) ? 'A muscle with "hold" is held at maintenance on purpose while the lifter\'s chosen muscles grow, and "hold" is the weekly sets that takes: at or above it all is as planned, so never call it too little and never suggest more sets for it.\n' : '') +
     'A null field means no data: say nothing about it.\n' +

@@ -35,7 +35,7 @@
              number, with its own @source.
      target  {lo, hi}: the latest finished column inside it is ok, outside warn.
      rule    {src:'Snn', judge(c) → 'ok'|'warn'|'bad'|null}: a verdict from a
-             registered rule (liftTrend S13, night proof S17). A rule without a
+             registered rule (liftTrend S13, S377, night proof S17). A rule without a
              register id colours nothing.
 
    Returns null when nothing may be said, otherwise

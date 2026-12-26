@@ -4,6 +4,37 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 25 Dec: the plan to a start, run and bike (branch `pr/start-plan-1225`; Ivan's yes to the look of 25 Dec)
+- `domain/start-plan.js` counts, `domain/prep.js` keeps, the start is the calendar's own race entry (`prep.race = 'c:'+id`). Screens: `ui/screen-start.js`,
+  one way in, `splanOpen(sport)`; rows S400 to S414 in the sources. The coordinator adds the Pro lock.
+- Hard limits, held by 400 random histories: no workout over 1.1 times the longest of 30 days, a week by its size's growth, hard work at most 20 % of
+  the time, every 4th week lighter, 1 to 3 weeks of taper. A week that went differently is a question; nothing changes before the tap.
+- `calPause` no longer moves a plan's workouts: those in the pause are left out, and the plan offers to be counted again.
+- For Ivan: a new plan is refused while a leg place is marked (one that runs only gets a line, his decision of 24 Dec); under 18 or no age given only
+  the calm size up to 10 km run and 50 km ridden; 7 days after an illness is marked; the bike table is our own, no study read.
+- A marked back does not count as a leg place (`sportMarked`); pregnancy is known only from imported marks of the cycle.
+
+## 25 Dec: a ramp, a cadence, sets, a step until the Lap button (branch `pr/workout-builder-more-1225`, waits for Ivan's yes to the look)
+- Ivan: «Додавай звісно. Працюй.» Model: `tgt.ramp:'up'|'down'` beside lo and hi (never lo as the start), `dur:{t:'lap',v:0}`, `cad`, a repeat in a repeat.
+  Chosen so that a phone with the old app keeps the record and reads a range; there a run with a Lap step shows the known time without "from".
+- A ramp is added up second by second (`stwPieces`); a device that has only level steps gets `stwStairs`, and the sheet says so (`stairs`).
+- `stwTotals().laps`: with one the screen says "from 42 min"; `calPlan().from` carries it to the calendar, `min` and `load` stay null.
+- .ZWO: `Ramp`, no "until Lap" (named). .FIT: duration type 5, cadence of a run halved (the unit is turns). Not seen on a real watch.
+- `ble-session.js` follows a ramp and waits for `bleCtlLap`; it still has no screen, so no Lap button and no cadence shown during a ride.
+- Sets are made in the sheet of a repeat; the screen offers two levels, a file with three is read and shown.
+
+## 24 Dec: the workout builder (`ui/screen-build.js`, `domain/workout-build.js`, `domain/workout-verdict.js`)
+- Ivan: «Я хочу ще прописувати», «Роби, як це роблять професійні додатки», «всюди треба зробити за однією логікою». Two screens: `calEdit` and
+  the open step (`open` in `calEdit`'s params holds its path, "1.0", which outlives a reload). One draft for both: the hidden `#sb_w`; number fields are `data-nodraft`.
+- Typed numbers: `stwClock`, `stwMetres`; kept as percent to three decimals (`stwPct`), so they read back as typed. The pad has a third kind,
+  `data-pad="clock"` (":" for the separator), `data-bump` names a screen's own − / +, and a field hears `padclose`.
+- `STW_METRICS.other=['hr']`: ski, rowing, hike, walk are built by heart rate. Nothing is sent to a device for them.
+- `stwVerdict(w,date)` says one thing: `hard`, `long`, `much`, `rest`, `mark`, `ok`, all against the person's own history. No limit from a study.
+- Left out, because the paper could not be opened from the session (pmc.ncbi.nlm.nih.gov, bjsm.bmj.com refused; PubMed shows a browser check):
+  +10 % over the longest run of 30 days (Frandsen 2025; specs/preparation-levels.md records an earlier chat reading it in full), critical power and speed,
+  how much fast running fits a week, how long a recovery has to be. "Fast work: at most N min for your week" of the third picture waits for that.
+- The page never moves under a finger: `sbHold` scrolls by what the advice above added, or keeps its room; a typed change redraws nothing but its own parts.
+
 ## 24 Dec: gear (`domain/gear.js`, `ui/screen-gear.js`, `ST.gear`)
 - Things, parts, care, defaults, matching a name in a file, bulk choice, and every distance added up on reading (bike.md 4, 13).
   The phone screens are built and closed: `GEAR_OPEN=false` hides the row, the routes and the row on a workout. It opens only
@@ -124,3 +155,8 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Every reader of a day goes through `dayRead(date)` (`domain/activities.js`), never `ST.daily[date]`: a corrected night has the length and the times, and no stages or score, because nobody measured them. The formulas did not change. The MCP answer marks it `typed_by_hand`.
 - The way in is Recovery › Sleep (`recInfo('sleep')`): last night, and the watch's newest night when that is another day. The Recovery card keeps its look; only a card with no Sleep row at all gets «Add sleep».
 - Ceiling 16 h: `SLEEP_FIX_MAX`, S276. Test: `test/sleep-fix.test.js`, on the real de-identified Garmin history.
+
+## 26 Dec 2026 — builder test isolation (#624)
+
+- On 40012546 and cef2507e a draft save between fixture reset and opening the next run restored 9:00 before invalid input. Leaving the old editor before reset keeps the new run at 4:15. The test now checks that starting value too. No product code changed.
+- Recovery goes first. Check CI on the fix and then on main before resuming #622 and #623. The trainer row in #621 remains a disabled announcement.

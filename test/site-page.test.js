@@ -149,11 +149,13 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
   /* Ivan, 24 Dec, of the bare «УКР» beside Start: «Нормальну кнопку зроби» */
   await t('the language is a button beside Start, as tall as it, that opens a list of three and leads to the same section',async()=>{
     const CODE={en:'EN',nb:'NO',uk:'УКР'};
-    none(await few(LANGS.flatMap(l=>[[320,568],[390,844],[844,390],[820,1180],[1024,768],[1440,900]].map(z=>[l,...z])),async([l,w,h])=>{const {p,c,bad}=await open(w,h,l),at=l+' '+w+': ',out=[];
+    none(await few(LANGS.flatMap(l=>[[320,568],[360,740],[390,844],[430,932],[844,390],[820,1180],[1024,768],[1440,900]].map(z=>[l,...z])),async([l,w,h])=>{const {p,c,bad}=await open(w,h,l),at=l+' '+w+': ',out=[],phone=w<700||h<500;
       const r=await p.evaluate(()=>{const v=q=>[...document.querySelectorAll(q)].filter(e=>e.checkVisibility()),R=e=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height}},d=v('.lgm')[0],s=d.querySelector('summary');
-        const o={n:v('.lgm').length,code:s.textContent.trim(),b:R(s),go:R(d.nextElementSibling),wm:R(v('.wm')[0]),shut:s.getAttribute('aria-expanded'),bg:getComputedStyle(s).backgroundColor};s.click();return new Promise(k=>setTimeout(()=>{o.open=s.getAttribute('aria-expanded');o.L=R(d.querySelector('.lgl'));
+        const o={n:v('.lgm').length,code:s.innerText.trim(),name:s.getAttribute('aria-label'),b:R(s),go:R(d.nextElementSibling),wm:R(v('.wm')[0]),shut:s.getAttribute('aria-expanded'),bg:getComputedStyle(s).backgroundColor};s.click();return new Promise(k=>setTimeout(()=>{o.open=s.getAttribute('aria-expanded');o.L=R(d.querySelector('.lgl'));
           o.a=v('.lgl a').map(e=>[e.textContent,e.lang,e.getAttribute('aria-current'),R(e).h]);o.over=document.documentElement.scrollWidth-innerWidth;k(o)},250))});
-      if(r.n!==1||r.code!==CODE[l])out.push('the button says '+r.code);if(r.b.w<44||r.b.h<44||Math.abs(r.b.h-r.go.h)>.5||r.b.t!==r.go.t)out.push('size '+JSON.stringify(r.b));
+      if(r.n!==1||r.code!==(phone?'':CODE[l])||!r.name.includes(CODE[l]))out.push('the button says '+r.code+', '+r.name);
+      /* Ivan, 24 Dec: «Мова забирає надто багато місця. Логотип губиться» */
+      if(phone&&(r.b.w!==44||r.b.h!==44))out.push('the globe is '+r.b.w+'×'+r.b.h);if(phone&&(r.wm.w<130||r.wm.w<1.5*r.go.w||r.b.l-r.wm.r<20))out.push('the name is lost: '+Math.round(r.wm.w)+' wide, '+Math.round(r.b.l-r.wm.r)+' to the globe');if(r.b.w<44||r.b.h<44||Math.abs(r.b.h-r.go.h)>.5||r.b.t!==r.go.t)out.push('size '+JSON.stringify(r.b));
       if(r.go.l-r.b.r<8||r.b.l-r.wm.r<8||r.go.r>w)out.push('crowded: '+(r.go.l-r.b.r)+', '+(r.b.l-r.wm.r));if(/, 0\)$/.test(r.bg))out.push('no surface of its own');if(r.shut!=='false'||r.open!=='true')out.push('aria-expanded '+r.shut+' '+r.open);
       if(r.a.map(x=>x[0]).join()!=='English,Українська,Norsk'||r.a.some(x=>x[3]<44||(x[2]==='page')!==(x[1]===l)))out.push('list '+JSON.stringify(r.a));if(r.L.l<0||r.L.r>w||r.L.b>h||r.over>0)out.push('the list leaves the screen');
       await c.close();return out.concat(bad).map(x=>at+x)}));
@@ -219,10 +221,38 @@ const DIR={en:'en',nb:'no',uk:'uk'},LANGS=Object.keys(DIR),HTML=Object.fromEntri
     await k('r2');await k('-r');if(!/80\s*кг × 7/.test(await said()))throw new Error('8, 8, 7: '+await said());
     if(await p.textContent('#g2')!=='23')throw new Error('repetitions '+await p.textContent('#g2'));await c.close();  // 8 + 8 + 7
   });
+  await t('every chart says on itself what is drawn, and no word leaves its chart, on phones and a computer',async()=>{
+    none(await few(LANGS.flatMap(l=>[[l,320,640],[l,390,844],[l,1440,900]]),async([l,w,h])=>{const {p,c}=await open(w,h,l),b=[];
+      const look=at=>p.evaluate(([at,w])=>{const out=[],R=e=>e.getBoundingClientRect(),need=[['#bl0','#bp'],['#bl1','#bp'],['#cbox .lb','#cbox .cp'],['#dots .lb','#dots'],['#gx2','.ggo'],['.pl .note','.pace'],['#sn','#swim'],['#rl','.rfig']].map(([q,k])=>[document.querySelector(q),document.querySelector(k),q]);
+        document.querySelectorAll('#five b').forEach(e=>need.push([e,e.parentNode,'metres']));document.querySelectorAll('.grid small').forEach(e=>{if(w>=360)need.push([e,e.parentNode,'day'])});
+        for(const [e,k,q] of need){if(!e||!e.textContent.trim()||!e.checkVisibility()){out.push(at+' '+q+' says nothing');continue}const g=document.createRange();g.selectNodeContents(e);const r=R(g),o=R(k);if(r.left<o.left-1||r.right>o.right+1||r.top<o.top-4||r.bottom>o.bottom+4)out.push(at+' '+q+' leaves its chart: '+e.textContent)}
+        const d=document.querySelector('#dots'),lb=d.querySelector('.lb'),g=document.createRange();g.selectNodeContents(lb);const a=R(g);[...d.querySelectorAll('i')].forEach(i=>{const r=R(i);if(r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top)out.push(at+' a day under the words')});if(a.right>R(d).left+R(d).width/2)out.push(at+' the words cross into the other half');return out},[at,w]);
+      const set=(q,v)=>p.evaluate(([q,v])=>{const e=document.querySelector(q);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},[q,v]);
+      await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.querySelector('#five').scrollIntoView({block:'center'})});await p.waitForFunction(()=>document.querySelector('#five b').textContent);await p.waitForTimeout(1300);
+      await set('#wks',12);for(const x of [0,1,2])for(const v of [70,150]){await p.evaluate(i=>document.querySelectorAll('#pseg button')[i].click(),x);await set('#css',v);await p.waitForTimeout(750);b.push(...await look(l+' '+w+' pattern '+x+' pace '+v))}
+      await set('#hrs',48);if(await p.evaluate(()=>getComputedStyle(document.querySelector('#rl')).visibility)!=='hidden')b.push(l+' '+w+' rested legs are still called resting');await c.close();return b}))});
+  await t('on a computer one goal is chosen, the tiles are even, both columns end together, and a food card is as tall as its words',async()=>{
+    none(await few(LANGS.flatMap(l=>[[l,1280,720],[l,1440,900],[l,1920,1080],[l,2560,1440]]),async([l,w,h])=>{const {p,c}=await open(w,h,l),b=[],at=l+' '+w+' ';
+      for(const i of [0,1,2]){await p.evaluate(i=>{document.querySelectorAll('#gseg button')[i].click();document.querySelector('#gopt').scrollIntoView({block:'center',behavior:'instant'})},i);await p.locator('#gopt button').nth(1).hover();await p.waitForTimeout(350);
+        b.push(...(await p.evaluate(()=>{const R=e=>e.getBoundingClientRect(),T=[...document.querySelectorAll('#gopt button')],r=T.map(R),out=[],bg=T.map(e=>getComputedStyle(e).backgroundColor);
+          if(Math.max(...r.map(x=>x.height))-Math.min(...r.map(x=>x.height))>1)out.push('tiles of different height '+r.map(x=>Math.round(x.height)));
+          if(r[1].left-r[0].right<8||r[2].top-r[0].bottom<8)out.push('tiles touch');
+          if(Math.abs(Math.max(...r.map(x=>x.right))-r.at(-1).right)>1||Math.abs(r.at(-1).left-r[0].left)>1)out.push('the last tile hangs alone');
+          if(!/^rgb\(/.test(bg[0])||!/^rgba\(255, 255, 255, 0\.(0\d+|1)\)/.test(bg[1]))out.push('the tile under the pointer looks chosen '+bg[0]+' '+bg[1]);
+          const d=R(document.querySelector('#gopt')).bottom-R(document.querySelector('.three')).bottom;if(Math.abs(d)>2)out.push('columns end '+Math.round(d)+' apart');return out})).map(x=>at+'goals '+i+': '+x))}
+      b.push(...(await p.evaluate(()=>{const out=[],rem=parseFloat(getComputedStyle(document.documentElement).fontSize);document.querySelectorAll('.slide').forEach(s=>{const r=s.getBoundingClientRect(),a=s.querySelector('.act'),v=[...a.children].filter(e=>e.checkVisibility()).map(e=>e.getBoundingClientRect()),btn=s.querySelector('.act .btn').getBoundingClientRect();
+          if(r.height>30*rem)out.push(s.dataset.k+' is '+Math.round(r.height)+' tall');if(a.scrollHeight>a.clientHeight+1)out.push(s.dataset.k+' does not fit its card');
+          if(v[0].top-r.top>2*rem||r.bottom-Math.max(...v.map(x=>x.bottom))>2.5*rem)out.push(s.dataset.k+': the words hang in the middle');if(btn.width>a.clientWidth*.8)out.push(s.dataset.k+': a button as wide as the card')});return out})).map(x=>at+x));
+      await c.close();return b}))});
+  await t('the numbers of the ready recipes are the ones the app works out',async()=>{
+    const vm=require('vm'),J=path.join(PUB,'js'),list=[...rd('index.html').matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]).filter(f=>/^(core|domain)\//.test(f)||f==='data/foods.js'||f==='data/recipes.js');
+    const x={console,Intl,setTimeout:()=>0,clearTimeout(){},localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};x.globalThis=x;x.window=x;vm.createContext(x);vm.runInContext(list.map(f=>fs.readFileSync(path.join(J,f),'utf8')).join('\n;\n'),x);
+    const page=eval(/const R=(\[\[.*?\]\])\.map/.exec(rd('site/home.js'))[1]);if(page.length!==5)throw new Error('recipes on the page: '+page.length);
+    none(page.filter(r=>JSON.stringify(r.slice(1))!==vm.runInContext('(r=>{const m=recipeMacros(r);return JSON.stringify([m.kcal,m.p,recipeMin(r),m.c,m.f].map(Math.round))})(recipeById("'+r[0]+'"))',x)).map(r=>r[0]+' '+r.slice(1)))});
   await t('"Start" opens the app and the footer leads to the documents and the support address',async()=>{
     const {p,c}=await open(390,844);const go=await p.locator('a.btn').evaluateAll(a=>a.map(x=>x.getAttribute('href')));none(go.filter(x=>x!=='/'));
     await c.close();for(const l of LANGS){const {p,c}=await open(390,844,l);const f=await p.locator('.fl a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
-      const d=l==='uk'?'uk':'en';none(['/privacy.html#'+d,'/terms.html#'+d,'mailto:hello@overhuman.app'].filter(x=>!f.includes(x)));none(f.filter(x=>/#(uk|en)$/.test(x)&&!x.endsWith('#'+d)));await c.close()}
+      const d=l==='uk'?'/uk':l==='nb'?'/no':'';none([d+'/privacy.html',d+'/terms.html','mailto:hello@overhuman.app'].filter(x=>!f.includes(x)));none(f.filter(x=>/(privacy|terms)/.test(x)&&![d+'/privacy.html',d+'/terms.html'].includes(x)));await c.close()}
   });
   await b.close();srv.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

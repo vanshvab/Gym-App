@@ -173,7 +173,8 @@ function shareWorkout(sess,minutes){
   });
   if(hero){
     const B=liftBests(hero.exId,sess.date,{add:[sess],skip:sess.id});
-    hero.est=B.est?Math.round(B.est.kg):null;
+    /* The estimate is drawn for outside weight only (Ivan, 25 Dec: «Особисті дані по дефолту закриті у всіх»). */
+    hero.est=B.est&&!exBwf(hero.exId)?Math.round(B.est.kg):null;
     const line=[];
     (ST.sessions||[]).filter(s=>s&&s.id!==sess.id&&s.date&&s.date<=sess.date).concat([sess]).forEach(s=>{
       let w=0;(s.entries||[]).forEach(en=>{if(en&&en.exId===hero.exId)(en.sets||[]).forEach(x=>{if(isWork(x)&&x.reps>0&&(x.w||0)>w)w=x.w||0})});

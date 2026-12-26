@@ -1,4 +1,8 @@
-# Pro is hidden and postponed (Ivan, 24 Dec 2026)
+# Pro: hidden 24 Dec, shown again 25 Dec 2026 (Ivan)
+
+**Now:** Ivan, 25 Dec: «Ну тоді включай, вмикай про.» The date is in both blocks, `PRO_SPLIT` stays `"0"`: nothing is limited or sold until
+Stripe is connected; there is no button to buy and the Pro screen says so. The day Pro can be bought the date is set anew, so nobody's free months run
+out before there is anything to buy. Held by `test/pro-on.test.js`; below is how it was hidden and how to hide it again.
 
 Ivan: «Pro ХОВАЄМО й відкладаємо, нічого не видаляємо.» No date. Code, tables, tests, pictures and the places of the first 30 stay.
 

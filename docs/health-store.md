@@ -108,6 +108,17 @@ to be published), for Capacitor 9, both phones. It gives each record's source an
 `@perfood/capacitor-healthkit` is for Capacitor 4, `capacitor-health` 8.4.0 was made for 8. If the chosen one fails on a real phone, we write
 our own small reader for these five kinds.
 
+## Sex, date of birth and height (Ivan, 24 Dec; not built yet)
+
+The profile fills itself where it can. The name and photo come with the sign-in; these three never do: we do not ask Google or Apple's
+sign-in for them. On the iPhone they can come from Apple Health (`biologicalSex`, `dateOfBirth`, `height`), under these rules:
+
+- Its own question, apart from the one for activities: what is read, what for (calorie and heart-rate formulas), and that it can be refused.
+- Only into an empty field, shown before it is saved, since sex cannot be changed in the app afterwards. What a person entered is never replaced.
+- Read once when asked, not watched. Apple does not tell an app that a read was refused, so nothing found just leaves the field to fill by hand.
+- Same guards as the rest of Health data: `via: 'health'` travels with the value, and the privacy page names it before it is switched on.
+- Health Connect on Android has height only; the other two stay by hand there.
+
 ## Order, in small steps
 
 1. The guards first: `via: 'health'` kept out of AI, the connector and the feed. Tests with the guard taken out must turn red.

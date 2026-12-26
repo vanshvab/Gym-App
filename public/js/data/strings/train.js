@@ -18,12 +18,14 @@ strings('train',{
   acbSoFar:     {en:{one:'{n} day of the month so far',other:'{n} days of the month so far'},
                  uk:{one:'{n} день місяця позаду',few:'{n} дні місяця позаду',many:'{n} днів місяця позаду',other:'{n} дня місяця позаду'}},
   acbPerWk:     ['workouts a week','тренувань на тиждень'],
-  acbStreak:    ['week streak','тижнів серії'],
+  acbStreak:    {en:{one:'{n} week streak',other:'{n} week streak'},
+    uk:{one:'{n} тиждень серії',few:'{n} тижні серії',many:'{n} тижнів серії',other:'{n} тижня серії'}},
   acbLast3:     ['Last 3 months','Останні 3 місяці'],
   acbLast12:    ['Last 12 months','Останні 12 місяців'],
-  acbSetsDay:   ['Working sets per day','Робочі сети за день'],
   acbPerMonth:  ['Workouts per month','Тренувань за місяць'],
   acbWorkout:   ['Workout','Тренування'],
+  acbPlanned:   ['Planned','Заплановано'],
+  acbPeriod:    ['Period','Період'],
   acbLess:      ['Less','Менше'],
   acbMore:      ['More','Більше'],
   /* sets logged without a rating of effort */
@@ -144,6 +146,7 @@ strings('train',{
   /* the lifter's plans (ui/plan-sheet.js) */
   planSub:          ['{days} days · {ex} exercises', 'Днів: {days} · вправ: {ex}'],
   planAtWeek:       ['week {w} of {of}', 'тиждень {w} з {of}'],
+  planAtWeekPlain:  ['week {w}', 'тиждень {w}'],
   planFinished:     ['finished', 'завершено'],
   planRunMeso:      ['mesocycle', 'мезоцикл'],
   planRunPlain:     ['no block', 'без блоку'],
@@ -161,6 +164,7 @@ strings('train',{
   dayCopied:    ['Day copied', 'День скопійовано'],
   peGone:       ['Removed: {name}', 'Прибрано: {name}'],
   planDuplicated: ['Copy added', 'Копію додано'],
+  planOrder: ['Reorder', 'Змінити порядок'],
   planArchive:      ['Archive', 'Архівувати'],
   planArchiveSub:   ['Hidden from the list, nothing is deleted', 'Зникне зі списку, нічого не видаляється'],
   planUnarchive:    ['Restore from archive', 'Повернути з архіву'],
@@ -316,7 +320,8 @@ strings('prog',{
   current:     ['Current', 'Поточні'],
   all:         ['All', 'Усі'],
   up:          ['Rising', 'Росте'],
-  flat:        ['Holding', 'Стоїть'],
+  flat:        ['No change', 'Без змін'],
+  flatLong:    ['No clear change', 'Без чіткої зміни'],
   down:        ['Falling', 'Падає'],
   few:         ['Too few sessions to tell', 'Замало сесій, щоб сказати'],
   none:        ['Nothing logged yet.', 'Записів ще немає.'],
@@ -531,10 +536,11 @@ strings('sore',{
 /* pain is not soreness (domain/avoid.js injuries) */
 strings('pain',{
   title:  ['Where does it hurt?', 'Де болить?'],
-  hint:   ['Joint or sharp pain is not soreness. Movements whose main muscles belong to the marked place lose the sets not done yet, and a swap is offered. If you keep one by hand, its weight does not go up. The rest stay, even if they load this place. The mark comes off in Profile.',
-           'Біль у суглобі чи гострий — не кріпатура. У вправах, де основні мʼязи з позначеного місця, незроблені сети прибираються й пропонується заміна. Якщо лишити таку вправу вручну, вага в ній не росте. Решта лишається, навіть якщо вантажить це місце. Позначка знімається у профілі.'],
+  hint:   ['Joint or sharp pain is not soreness. Movements whose main muscles belong to the marked place lose the sets not done yet, and a swap is offered. If you keep one by hand, its weight does not go up. The rest stay, even if they load this place. Tap a marked place again to take the mark off.',
+           'Біль у суглобі чи гострий — не кріпатура. У вправах, де основні мʼязи з позначеного місця, незроблені сети прибираються й пропонується заміна. Якщо лишити таку вправу вручну, вага в ній не росте. Решта лишається, навіть якщо вантажить це місце. Щоб зняти позначку, торкнись місця ще раз.'],
   doctor: ['If the pain stays, see a doctor or a physiotherapist.', 'Якщо біль тримається — до лікаря чи фізіотерапевта.'],
   saved:  ['Marked: {area}', 'Позначено: {area}'],
+  off:    ['Mark removed: {area}', 'Позначку знято: {area}'],
   hold:   ['Loads a painful place ({area}): weight held', 'Навантажує болюче місце ({area}): вага не росте'],
 });
 

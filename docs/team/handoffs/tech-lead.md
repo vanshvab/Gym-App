@@ -202,3 +202,10 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
   waiting for Ivan). A UI button for deleting one published workout waits for Ivan. The Garmin webhook secret
   stays in the URL path (Garmin's push configuration takes a URL only). The "Send to feed" button in
   ui/account.js toasts success even when the post is refused (owner of ui/account.js).
+
+## 25 Dec — My API (Ivan: «унікальний апі ключ теж відкривається з про»)
+- A person's own read-only key to their own records: `worker/own-api.js`, table `api_keys`, screens `ui/screen-own-api.js`,
+  item `api` of Pro (asked on every request), `docs/own-api.md`. On branch `pr/own-api-key-1225`, not published.
+- `worker/own-data.js` is the one reader of a snapshot for the Claude connector and the key. The connector gave body measurements
+  with no place and no number (it expected `{k, v}`, the app stores a field per place); fixed there.
+- Before publishing: the sentence about the key goes into the privacy page in all three languages.

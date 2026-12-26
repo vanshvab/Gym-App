@@ -21,6 +21,11 @@ strings('share',{
   'kind.best': ['Best','Рекорд'],
   'kind.fact': ['Fun fact','Цікавий факт'],
   format:     ['Format','Формат'],
+  /* The sports of a week, a month or a year (ui/share-sports.js) */
+  spTitle:    ['Share my activity','Поділитися активністю'],
+  spPeriod:   ['Period','Період'],
+  spFig:      ['Figure on top','Фігура зверху'],
+  spNone:     ['Nothing recorded in this period yet. Pick another one.','За цей період ще немає записів. Обери інший.'],
   'fmt.story': ['Story 9:16','Сторіс 9:16'],
   'fmt.post':  ['Post 4:5','Допис 4:5'],
   'fmt.square':['Square 1:1','Квадрат 1:1'],

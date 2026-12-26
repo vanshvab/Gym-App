@@ -73,6 +73,7 @@ function shareCanvas(spec){
   if(spec.kind==='compete')return shareCompeteCanvas(spec);   /* the week card, at the end */
   if(spec.kind==='month')return shareMonthCanvas(spec);       /* the month's recap, at the end */
   if(spec.kind==='year')return shareYearCanvas(spec);         /* the year's poster, at the end */
+  if(spec.kind==='sports')return shareSportsCanvas(spec);     /* the sports of a period (ui/share-sports.js) */
   if(spec.kind)return shareWorkoutCanvas(spec);   /* the workout card, below */
   const col=shareColors();
   const cv=document.createElement('canvas');

@@ -60,8 +60,8 @@ revoke it in the same place and make a new one. The workflow has not been run wi
    Apple (4.8) wants an equal private sign-in beside Google's. Needs the Team ID, and an entitlement: then the archive
    itself has to be signed (`native/ios/archive.sh` stops and says so). The return into the app carries a one-time
    code, so it needs PKCE or a universal link: another app can claim a URL scheme.
-2. Pro is hidden and postponed without a date (Ivan, 24 Dec); its code stays. The apps show no Pro marks, prices or
-   checkout. If it ever returns, the stores' purchase rules come first.
+2. Pro is shown on the website again (Ivan, 25 Dec), not sold yet. Before a store app ships, the stores' purchase rules
+   come first: no prices of ours and no checkout of ours inside it.
 3. Saving and sharing files: a web view does not download, so exports need the phone's share sheet.
 4. Connecting Garmin, Wahoo and the others: the approval page opens in the browser and must come back into the app.
 5. Links `overhuman.app/?add=…` opening the app; notifications (APNs, FCM); Apple Health and Health Connect

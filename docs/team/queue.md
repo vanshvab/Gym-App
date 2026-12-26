@@ -26,7 +26,7 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 
 ## Postponed without a date (Ivan, 24 Dec 2026). Nothing is deleted, nothing of it is shown to people
 
-**Pro.** «Pro ХОВАЄМО й відкладаємо, нічого не видаляємо.» How it is hidden and what brings it back: `specs/pro-hidden.md`. Work on selling it is stopped:
+**Selling Pro.** Pro itself is shown again since 25 Dec (Ivan: «Ну тоді включай, вмикай про»; `specs/pro-hidden.md`), nothing limited or sold. What is left before it can be bought:
 - Website, Stripe: ready in code (orders, the customer's page, cancelling, withdrawal, letters, the owner's rehearsal on a test key). Not done: the live keys and the price in Stripe, so nothing could ever be bought.
 - App Store and Google Play: on the branch `pr/store-app-1224` (`handoffs/store-app.md` there): the store apps sell nothing and name no price. Not started: the purchase screen, the native shop, the server's reading of store purchases.
 - The four future functions of Pro stay in the plan, without a date.

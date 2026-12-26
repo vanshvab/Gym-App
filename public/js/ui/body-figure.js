@@ -159,7 +159,7 @@ function bplPiece(file,sex,k,o){
 }
 /* how: 'still' — the silhouette that stands while the pictures load, with the same taps; 'lite' or 'small' — from the
    light sheets (bplBody). */
-function bplFig(side,w,s,how){
+function bplFig(side,w,s,how,frame){
   const still=how==='still', lite=bplLite(side,how), sex=bplSex(s), P=BPL_PATH[sex+(side==='b'?'-back':'-front')], sd=side==='b'?'back ':'front ', kind=bplKind(w).split('+')[0];
   const piece=(file,k,o)=>bplPiece(file,sex,sd+k,o);
   const shape=(g,attr)=>P[g]?'<path transform="scale(.5)" d="'+P[g]+'" '+attr+'/>':'';
@@ -179,7 +179,7 @@ function bplFig(side,w,s,how){
   h+=top;
   if(BODYPICK)Object.keys(P).forEach(g=>{if(MUS[g]&&!(BODY_SHARED[g]))h+=shape(g,'class="bplhit" data-g="'+g+'"')});
   if(SELG)h+=shape(SELG,'class="bplsel'+(w&&w[SELG]?'':' off')+'"');
-  return'<svg class="bplmap'+(still?' bplstill':'')+'" viewBox="322 44 380 944" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+h+'</svg>';
+  return'<svg class="bplmap'+(still?' bplstill':'')+'" viewBox="'+(frame?frame.box:'322 44 380 944')+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+(frame&&frame.wrap?frame.wrap(h):h)+'</svg>';
 }
 const bplLite=(side,how)=>how==='lite'?(side==='b'?'back':'front'):how==='small'?'small':'';
 /* The figure, or its silhouette of the same size until its pictures are here. cls: one more class, for where it stands.

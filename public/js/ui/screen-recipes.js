@@ -313,7 +313,9 @@ function rcpOwnRow(x,i){
 }
 const rcpOwnNumbers=function(){const r=recipeWith(recipeById(RC.rcp),RC.items);return rcpNumbers(recipeMacros(r),rcpN(RC),RC.items.length?recipeTags(r):[],'')};
 const rcpOwnHead=()=>recipeChanged(recipeById(RC.rcp),RC.items)?rcpIngHead('undo',t('recipes.backAll'),'rcpOwnReset()','rcp_back'):rcpIngHead();
-const rcpOwnBar=()=>RC.dirty?uiBtn(t('recipes.saveOwn'),'rcpOwnSave()','primary rcp-add'+(rcpOwnFood(1)?'':' k-idle'),' data-save'):uiBtn(t('recipes.add'),'rcpOwnAdd()','primary rcp-add');
+/* With the free plan's places taken a changed recipe is still eaten: it goes into the diary without being kept. */
+const rcpOwnFits=()=>!!dishById(RC.id)||ownRoom('recipes');
+const rcpOwnBar=()=>RC.dirty?(rcpOwnFits()?'':uiBtn(t('recipes.add'),'rcpOwnAdd()','rcp-add'+(rcpOwnFood(1)?'':' k-idle')))+uiBtn(t('recipes.saveOwn'),'rcpOwnSave()','primary rcp-add'+(rcpOwnFood(1)?'':' k-idle'),' data-save'):uiBtn(t('recipes.add'),'rcpOwnAdd()','primary rcp-add');
 function viewRcpOwn(){
   const r=recipeById(RC.rcp); if(!r)return navDropDead(/^recipe$/);
   if(!SHEET)RC.pick=null;   // the search or the scanner it was for has been left
@@ -366,6 +368,7 @@ function rcpOwnPut(i,f){
 function rcpOwnSave(){
   rcRead();
   const f=rcpOwnFood(1); if(!f){toast(t('food.rcIncomplete'));return}
+  if(!rcpOwnFits()){rcpOwnKeep();proDoor('recipes');return}
   const d=saveDish(f,dishById(RC.id)?RC.id:null);
   uiFormDone(rcDraftId());
   RC.id=d.id;RC.name=d.name;RC.was=rcpSig();RC.dirty=false;

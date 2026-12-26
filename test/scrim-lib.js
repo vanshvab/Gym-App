@@ -27,6 +27,9 @@ async function open(){
       hit:(function(){const e=document.elementFromPoint(195,300);return !!(e&&e.closest('.scrim'))})()};
   });
   const sane=async function(what){
+    /* An open sheet is judged once it has come up: a busy machine draws the slide later than a fixed wait allows. One that
+       never comes up is still off the screen after this. */
+    await pg.waitForFunction(function(){const s=SHEET&&document.querySelector('#scrim .sheet');return !s||s.getBoundingClientRect().top<innerHeight-60},null,{timeout:5000}).catch(function(){});
     const v=await look();
     must(!v.layers.length,what+': a full-screen layer is left over the page: '+v.layers.join(','));
     if(!v.SHEET){

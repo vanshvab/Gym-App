@@ -17,6 +17,7 @@ function viewStrategy(){
   h+=weekAnCard();   // the week's analysis first (Ivan, 22 Dec)
   h+=stratShortcuts();
   h+=stratProgram();
+  h+=yearRow();          // the plan for the year (ui/screen-year.js; Ivan, 25 Dec)
   h+=stratTargets();
   h+=stratGoal();
   h+=stratDesign();
@@ -156,7 +157,7 @@ function stratShortcuts(){
        audit C8, C14; edited by the cycle owner on the coordinator's call). */
     const s=cyState(), on=s.kind==='day'||s.kind==='period';
     tiles.push([t('cycle.title'),on?t('cycle.dayOf',{n:s.day,m:Math.round(s.len)}):t('cycle.rowFirst'),
-      '<span class="vis vcyc">'+(on?cyBadge(s):'<b class="num">—</b>')+'</span>','cycleSheet()']);
+      '<span class="vis vcyc">'+(on?cyBadge(s):'<b class="num">—</b>')+'</span>','cycleSheet()',0,on?cyBadgeKey(s):'']);
   }
   { // goal: the weekly rate, with its direction
     const ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), sign=dietSign(ph.kind);
@@ -173,8 +174,8 @@ function stratShortcuts(){
     tiles.push(['Сьогодні',g.kcal>0?fmtNum(fnum(g.kcal))+' '+tr('ккал'):'Цілей ще немає',
       '<span class="vis vmac"><span class="bar">'+seg+'</span></span>','todaySheet()']);
   }
-  return'<div class="stsc">'+tiles.map(([t,sub,vis,fn,hot])=>'<button class="stsct'+(hot?' hot':'')+'" onclick="'+fn+'">'+vis+
-    '<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+  return'<div class="stsc">'+tiles.map(([t,sub,vis,fn,hot,key])=>'<button class="stsct'+(hot?' hot':'')+'" onclick="'+fn+'">'+vis+
+    '<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span>'+(key||'')+'</button>').join('')+'</div>';
 }
 
 /* ---------- daily targets ----------
@@ -482,7 +483,7 @@ function feelOff(){setAskWellbeing(false);closeSheet();render()}
    works out itself (auto) have the check-in instead, so nothing shows. */
 function suggCard(d){
   if(d!==today())return'';
-  return bridgeCard()+suggCardInner();
+  return yearDueCard()+bridgeCard()+suggCardInner();
 }
 /* The maintenance bridge between two goals, every day it runs. */
 function bridgeCard(){

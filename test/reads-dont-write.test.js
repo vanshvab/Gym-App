@@ -36,10 +36,16 @@ const SCREENS=[
   "TAB='food';NAV=[{screen:'water',params:{}}]",
   "TAB='health';NAV=[{screen:'checkin',params:{}}]", "NAV=[{screen:'checkin',params:{done:1}}]",
   "NAV=[{screen:'body',params:{}}]", "NAV=[{screen:'day',params:{}}]", "NAV=[{screen:'bpCmp',params:{}}]", "NAV=[{screen:'bpCam',params:{}}]", "NAV=[{screen:'bfAi',params:{}}]", "NAV=[{screen:'how',params:{}}]",
-  "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'plan',params:{id:ST.mesos[0].id}}]", "NAV=[{screen:'recipes',params:{}}]", "NAV=[{screen:'forwork',params:{}}]", "NAV=[{screen:'forworkKind',params:{k:'food'}}]", "NAV=[{screen:'forworkAsk',params:{k:'coach'}}]", "NAV=[{screen:'learn',params:{}}]",
-  "NAV=[{screen:'plans',params:{}}]", "NAV=[{screen:'planFolder',params:{}}]", "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]",
+  "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'recipes',params:{}}]", "NAV=[{screen:'partner',params:{}}]", "NAV=[{screen:'partnerTip',params:{id:'msg'}}]", "NAV=[{screen:'partnerHome',params:{}}]", "NAV=[{screen:'ambassador',params:{}}]", "NAV=[{screen:'learn',params:{}}]",
+  "NAV=[{screen:'plans',params:{}}]", "NAV=[{screen:'planSel',params:{}}]", "NAV=[{screen:'planTags',params:{id:ST.mesos[0].id}}]", "NAV=[{screen:'planTag',params:{}}]",
+  {set:"viewSet('plans.open',planFolders().length?planFolders()[0].id:planFolderAdd('2027'))",go:"NAV=[{screen:'plans',params:{}}]"}, {set:"if(!planFolders().length)planFolderAdd('2027')",go:"NAV=[{screen:'planPic',params:{id:planFolders()[0].id}}]"},
+  "NAV=[{screen:'planFolder',params:{}}]", "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]",
   /* Location (ui/screen-location.js): set, as proposed by the monthly check, and its two searches */
   "NAV=[{screen:'loc',params:{}}]", "NAV=[{screen:'cafmore',params:{}}]",
+  /* the year plan (ui/screen-year.js): in force, the suggestion, one period, the order, a period due */
+  ...require('./year-plan-seed.js').SCREENS.map(s=>({set:s.go,go:'0'})),
+  /* My API (ui/screen-own-api.js): the keys, no more room, none yet, a new one, the key shown once */
+  ...require('./own-api-seed.js').SCREENS.map(s=>({set:s.go,go:'0'})),
   /* Food › Analytics: each tile opened (ui/screen-food-an.js) */
   "TAB='food';NAV=[{screen:'foodAn',params:{k:'exp'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'bal'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]",
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",
@@ -50,6 +56,8 @@ const SCREENS=[
   {set:PK_SEED(10),go:"NAV=[{screen:'peakDate',params:{}}]"},
   {set:PK_HARD,go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_DONE,go:"NAV=[{screen:'peakDone',params:{}}]"},
   {set:PK_SEED(25),go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_SEED(10),go:"TAB='train';NAV=[]"},
+  /* the plan to a start: running, cycling, a new one, too little data */
+  ...require('./start-plan-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
   /* Friend competitions (ui/screen-compete.js), signed in, the board's data already arrived: the plan board with the
      consent card, the whole list, growth, the week's result and Compare. Last: they leave a session behind. */
   "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}},"+
@@ -73,8 +81,8 @@ const SCREENS=[
   "CL().consent.ai={granted:false,at:2,v:'1'};NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]",
 ];
 /* Popups that need nothing set up first. */
-const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
-  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','caffeineInfo','cafGear','cpShareSheet','mealKeySheet'];
+const POPUPS=['setSheet','appSheet','notifSheet','gyPickSheet','dataSheet',
+  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','planPlusSheet','caffeineInfo','cafGear','cpShareSheet','mealKeySheet'];
 
 (async function(){
   /* A place set (Location), so its screen draws its whole self: switches, the line under them, Remove. */

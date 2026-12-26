@@ -137,7 +137,7 @@ export async function appleCallback(env, url, raw, cookie, deps) {
   if (f.get('error')) return home(f.get('error') === 'user_cancelled_authorize' ? '' : '?signin_error=apple.token');
   let n = {}; try { n = (JSON.parse(f.get('user') || '{}') || {}).name || {}; } catch (e) { n = {}; }
   const r = await signIn(env, 'web', { id, token: f.get('id_token'), code: f.get('code'), given: n.firstName, family: n.lastName, redirect: back(url) }, deps);
-  return home(r.user ? '?signin=' + await issueExchange(env, r.user.id) : '?signin_error=' + r.code);
+  return home(r.user ? '?signin=' + await issueExchange(env, r.user.id, { via: 'apple' }) : '?signin_error=' + r.code);
 }
 
 /* ---------- both ways ----------

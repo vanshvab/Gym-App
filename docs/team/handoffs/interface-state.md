@@ -1,5 +1,9 @@
 # Interface and state — handoff
 
+## Мій зал і Моє тіло (Іван, 25 грудня, v2)
+
+Замість спільного вікна в «Інше» дві плитки, `gyms` і `myBody`. Обидві повертають на попередній екран через звичайну навігацію. Збереження, синхронізація, згоди й правила добору вправ без змін. Старі записи читаються напряму. Перевірку обміну зі старою версією додано в `test/gym-body.test.js`.
+
 ## Nothing opens without an account (22 Dec) — branch `pr/sign-in-first-1222`, committed, not shipped
 
 - Ivan, 22 Dec: «щоб ти завжди мав бути залогінений». `ui/screen-signin.js` is the one screen of a phone with no session:
@@ -35,7 +39,7 @@
 - A session past 12 h: the owner gets "Send code" to his own address (`/api/me` email) → `adminCode` screen → the code
   (`auth/verify`) swaps this session for a fresh one of the SAME account (another account's token is logged out unused),
   and the old session is logged out. No sign-out, no sync leave. A non-owner keeps the old answer.
-- The Admin row is at the top of More and only there (Ivan, 22 Dec), with "open for N more h" (`adminItem`, drawn by `frTop`).
+- Ivan, 25 Dec: Admin only in Settings, between Profile and Training. `adminItem` keeps the owner check and hours. Back returns to Settings. Tested in `admin-screens`.
 - Signed out: `signInTop()` (`ui/pulse-ui.js`) — one primary Sign in at the top of More and Settings → `authSheet()`;
   a red `--bad` dot (`.tdot`, "Not signed in") on the More tab (`signDot()` after `renderTabs()`) and the Profile row.
 - Tests: `test/admin-screens.test.js` (the regression «after signing in again the admin panel opens…», the code flow
@@ -379,7 +383,13 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
 - Withdrawing is two calls: the first answers what it would be, the second carries `confirm`. Both send the language.
 - The look (Ivan, 22 Dec: «треба всюди покращити візуал, бо поки погано»): the violet weight plate is the sign of Pro. One large
   picture for each state (`proHero`, `data-pic`: have, mine, fail, rack, steps, pair), pictures in `public/img/pro/`, rows in LICENSES.md.
-  The tiles of `proTiles()` are a sideways strip, listed in `HSCROLL`.
+  What Pro adds is a list in groups (`proList()`: Analysis, Food and body, Training, Other; Ivan, 25 Dec), each row only when `proAdds(k)`.
+- One's own things (Ivan, 25 Dec): the free plan holds 5 own exercises, 5 own recipes, 5 own interval workouts, 2 gyms and 1 running
+  mesocycle; the numbers are `PRO_ITEMS` in `worker/billing.js`. `domain/own-room.js` counts, `proDoor(why)` in `ui/screen-pro.js`
+  is the door. Only one more is refused, never what is there; imports, drinks, the sync and a workout under way are never asked.
+  Myo-reps, a folder's own photo and the whole Strategy stay free.
+- The Pro label by a name (Ivan, 25 Dec; the violet frame came off the same day, «Рамку прибрати всім»): `proOf(h)` / `proName()` in `ui/crew-look.js`. Another
+  person's is one yes or no from the server (`proAmong`), and only for a friend or someone who let you follow them.
 - Connections (22 Dec: «обмежувати кількість інтеграцій не для про тарифу»): free holds 2 connected services at once, counted by the name
   of the service (`mcpServices`, `worker/mcp.js`); a third gets 402 `claude.plan` and the request is not spent. Garmin never counts.
   What is connected stays. The export has no gate in any state (`test/pro-limits.test.js`).

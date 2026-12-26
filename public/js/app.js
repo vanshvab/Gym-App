@@ -26,7 +26,7 @@ function viewFor(cur,ob){
   /* …except deleting the account, which that screen offers: its pages must open (ui/screen-erase.js). */
   if(typeof ageBlocked==='function'&&ageBlocked()&&!(cur&&(cur.screen==='eraseStart'||cur.screen==='erase')))return viewAgeUnder();
   /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
-  if(gated())return viewSignin();
+  if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():viewSignin();   // the language comes before it (ui/screen-lang.js)
   if(cur){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();
@@ -45,15 +45,23 @@ function viewFor(cur,ob){
     if(cur.screen==='cafmore')return viewCafMore();   // every caffeine source (ui/screen-supps.js, Ivan 20 Dec)
     if(cur.screen==='phase')return viewPhase();
     if(cur.screen==='acts')return viewActs();
+    if(cur.screen==='learnMuscle')return lrnMuscle(cur.params.k);
+    if(cur.screen==='learnJournal')return lrnJournal(cur.params.k);
     if(cur.screen==='learn')return viewLearn();
     if(cur.screen==='how')return viewHow();
     if(cur.screen==='plans')return viewPlans();
-    if(cur.screen==='plan')return viewPlan(cur.params);   // one programme opened (ui/plan-card.js)
     if(cur.screen==='planFolder')return viewPlanFolder(cur.params);
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
+    if(cur.screen==='planPic')return viewPlanPic(cur.params);
+    if(cur.screen==='planTags')return viewPlanTags(cur.params);
+    if(cur.screen==='planTag')return viewPlanTag(cur.params);
+    if(cur.screen==='planSel')return viewPlanSel();
     if(cur.screen==='shared')return viewShared(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewFoodTab('strategy');
+    if(cur.screen==='yearplan')return viewYearPlan();            // food periods a year ahead (ui/screen-year.js)
+    if(cur.screen==='yearper')return viewYearPer(cur.params);
+    if(cur.screen==='yearorder')return viewYearOrder();
     if(cur.screen==='recipes')return viewFoodTab('recipes');
     if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
@@ -66,12 +74,19 @@ function viewFor(cur,ob){
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
+    if(cur.screen==='periods')return viewPeriods();                    // two periods side by side (ui/screen-periods.js)
+    if(cur.screen==='periodPick')return viewPeriodPick(cur.params);
+    if(cur.screen==='splan')return viewSplan(cur.params);              // the plan to a start (ui/screen-start.js)
+    if(cur.screen==='splanSet')return viewSplanSet(cur.params);
+    if(cur.screen==='splanDays')return viewSplanDays(cur.params);
+    if(cur.screen==='splanWeeks')return viewSplanWeeks(cur.params);
     /* the monthly recap (ui/screen-recap.js) */
     if(cur.screen==='recap')return viewRecap(cur.params);
     if(cur.screen==='recapList')return viewRecapList();
     if(cur.screen==='recapNums')return viewRecapNums(cur.params);
     if(cur.screen==='recapPhotos')return viewRecapPhotos(cur.params);
     if(cur.screen==='recapShare')return viewRecapShare(cur.params);
+    if(cur.screen==='shareSports')return viewShareSports();     // the sports of a period as a picture (ui/share-sports.js)
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='planAsk')return viewPlanAsk(cur.params);   // "Build me a plan" outside the first run
     if(cur.screen==='histImport')return lkHist();
@@ -110,11 +125,8 @@ function viewFor(cur,ob){
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
     /* For trainers and partners, the application by letter (ui/screen-forwork.js) */
-    if(cur.screen==='forwork'&&FORWORK_ON)return viewForwork();
-    if(cur.screen==='forworkKind'&&FORWORK_ON)return viewForworkKind(cur.params);
-    if(cur.screen==='forworkAsk'&&FORWORK_ON)return viewForworkAsk(cur.params);
-    /* the partner programme, off until PARTNER_ON (ui/screen-partner.js) */
-    if(cur.screen==='partner'&&PARTNER_ON)return viewPartner();
+    /* the partner programme (ui/screen-partner.js) */
+    if(cur.screen==='partner'&&PARTNER_ON)return viewPartner(cur.params);
     if(cur.screen==='partnerTip'&&PARTNER_ON)return viewPartnerTip(cur.params);
     if(cur.screen==='ambassador'&&PARTNER_ON)return viewAmbassador();
     if(cur.screen==='partnerHome'&&PARTNER_ON)return viewPartnerHome();
@@ -164,6 +176,7 @@ function viewFor(cur,ob){
       if(cur.screen==='gearAll')return viewGearAll(cur.params);
     }
     if(cur.screen==='curve')return viewCurve();
+    if(cur.screen==='strength')return viewStrength();
     if(cur.screen==='thrEdit')return viewThrEdit(cur.params);
     if(cur.screen==='thrTest')return viewThrTest(cur.params);
     /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */
@@ -193,6 +206,13 @@ function viewFor(cur,ob){
     if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    if(cur.screen==='ownapi')return viewOwnApi();                // the person's own keys (ui/screen-own-api.js)
+    if(cur.screen==='ownapiNew')return viewOwnApiNew();
+    if(cur.screen==='ownapiKey')return viewOwnApiKey();
+    if(cur.screen==='myBody')return viewMyBody();
+    if(cur.screen==='bodyAreas')return viewBodyAreas();
+    if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
+    if(cur.screen==='bodyRoutine')return viewBodyRoutine();
     /* my gyms (ui/screen-gyms.js) */
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
@@ -214,7 +234,7 @@ function viewFor(cur,ob){
   return (tabOf(TAB)||tabOf('me')).root();
 }
 let STRIPX=[];            // the sideways place of each level's strips, by id, while another screen lies over it
-let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
+let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, TAPKEEP=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
@@ -321,7 +341,7 @@ function render(){
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   /* The new page goes in where the old one stood (ui/transition.js). */
   try{ntRelease()}catch(e){}
-  viewPut(V(),tr(html),BGNOW&&now===was&&TAB===SCREENTAB);
+  viewPut(V(),tr(html),(BGNOW||TAPKEEP)&&now===was&&TAB===SCREENTAB);
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
   /* A screen pushed on top opens at its own top. It used to keep the page
@@ -345,17 +365,21 @@ function render(){
   Object.keys(keepX).forEach(id=>{const e=document.getElementById(id);if(e){e.scrollLeft=keepX[id];if(e.onscroll)e.onscroll()}});
   /* The food tab's strip of days opens on the open day, not on five weeks ago. */
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);
+  try{sbSettle()}catch(e){}          // the builder's strip of zones (ui/screen-build.js)
   try{segSettle()}catch(e){}         // the segmented switches: live item in view, the pill's slide (ui/kit.js)
   try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
-  try{fwAfterRender(now)}catch(e){}   // an application keeps what is typed (ui/screen-forwork.js)
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
+  try{yearAfterRender(now)}catch(e){}   // a period of the year plan keeps what is typed (ui/screen-year.js)
+  try{ownApiAfterRender(now)}catch(e){} // the name of a new key, the key itself once its screen is left (ui/screen-own-api.js)
   try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
+  try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
+  try{splanAfterRender(now)}catch(e){}   // a new plan keeps what is answered (ui/screen-start.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
@@ -410,14 +434,34 @@ function viewPut(v,html,patch){
     for(let c=w.nextNode();c;c=w.nextNode())if(back[c.data])marks.push(c);
     marks.forEach(function(c){c.parentNode.replaceChild(back[c.data],c)})}
   if(!patch||!prev||prev.childNodes.length!==v.childNodes.length){
-    v.innerHTML=html; v.__prev=tpl.content; return;
+    v.innerHTML=html; v.__prev=tpl.content; barGone(); return;
   }
   viewMorph(v,prev,tpl.content.cloneNode(true));
+  barGone();
   v.__prev=tpl.content;
 }
+/* A tap on a switch that stands in the page (scopeSet, ui/kit.js): only the parts its choice changes are drawn again.
+   The pictures above and below stay as they are instead of going blank and loading anew (Ivan, 25 Dec). */
+function renderKeep(){TAPKEEP=true;try{render()}finally{TAPKEEP=false}}
 /* live: the nodes on screen; was: how they were drawn; now: how they are drawn now. */
 function viewMorph(live,was,now){
   const L=Array.from(live.childNodes), W=Array.from(was.childNodes), N=Array.from(now.childNodes);
+  if(TAPKEEP&&L.length===W.length&&W.length!==N.length&&W.length*N.length<2500){
+    /* A part came or went with the choice. Every part drawn the same stays where it is (the longest run of them, in
+       order); between two that stay, the first that differs is gone into and the rest is put in its place. */
+    const w=W.length, n=N.length, T=Array.from({length:w+1},function(){return new Array(n+1).fill(0)}), S=W.map(function(x){return N.map(function(y){return viewSame(x,y)})});
+    for(let i=w-1;i>=0;i--)for(let k=n-1;k>=0;k--)T[i][k]=S[i][k]?T[i+1][k+1]+1:Math.max(T[i+1][k],T[i][k+1]);
+    let i=0,k=0;
+    while(i<w||k<n){
+      if(i<w&&k<n&&S[i][k]){i++;k++;continue}
+      const i0=i,k0=k; while((i<w||k<n)&&!(i<w&&k<n&&S[i][k])){if(k>=n||i<w&&T[i+1][k]>=T[i][k+1])i++;else k++}
+      let a=i0,b=k0; const end=L[i]||null;
+      if(a<i&&b<k&&W[a].nodeType===1&&N[b].nodeType===1&&W[a].tagName===N[b].tagName&&viewSameAttrs(W[a],N[b])){viewMorph(L[a],W[a],N[b]);a++;b++}
+      for(;a<i;a++)live.removeChild(L[a]);
+      for(;b<k;b++)live.insertBefore(N[b],end);
+    }
+    return;
+  }
   if(L.length!==W.length||W.length!==N.length){
     while(live.firstChild)live.removeChild(live.firstChild);
     N.forEach(function(n){live.appendChild(n)});
@@ -454,9 +498,8 @@ function renderBg(){
   /* A technique video that is playing is held like a field being typed in:
      the background redraw (every few seconds while signed in) would replace
      the player with its placeholder mid-clip. The redraw stays owed; the next
-     tap (Back, another screen) draws everything fresh. ui/exercise-video.js
-     So is a program being dragged (ui/plan-drag.js). */
-  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())||(typeof pdHolds==='function'&&pdHolds())){BGOWED=true;return false}
+     tap (Back, another screen) draws everything fresh. ui/exercise-video.js */
+  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())){BGOWED=true;return false}
   /* Typed and not saved: differs from what the screen drew (the Save test, uiDirty). */
   const kept=[];
   document.querySelectorAll('#view input[id],#view textarea[id]').forEach(function(e){
@@ -529,6 +572,7 @@ ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to b
 /* Whatever an earlier version left in the draft, the logger has to be able to
    draw it — otherwise the first screen after a restart is a blank page. */
 ST.draft=normalizeDraft(ST.draft);
+if(typeof langFromSite==='function')langFromSite();   // chosen on the page about the app (ui/screen-lang.js)
 document.documentElement.lang=LANGUAGE();
 try{refreshEstimate()}catch(e){}
 /* From 3 to 4 December a name clash made the Hevy history import write

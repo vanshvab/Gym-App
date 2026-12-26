@@ -213,6 +213,12 @@ function islandSwipe(el,hide,restart){
 /* core/store.js calls this when the browser refuses a write. Once a minute at
    most: a full disk fails every save, and the logger saves on every keystroke. */
 let SAVEWARN=0;
+/* Another tab of this browser changed the state (data/tabs.js). `other`: another account, or none, is signed in now, so
+   nothing of the last one stays open. */
+function onTabNews(other){
+  if(!other){renderBg();return}
+  NAV=[];if(SHEET)closeSheet();render();
+}
 function onSaveFailed(){
   if(Date.now()-SAVEWARN<60000)return;
   SAVEWARN=Date.now();toast('Не вдалось зберегти — пам’ять браузера заповнена');
@@ -286,9 +292,16 @@ function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh),had=sheetFocusKey(c);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sheetFocusBack(c,had);sheetPadAside(sh.parentNode);sh.scrollTop=to!=null?to:y;sheetSizeGlide(sh,top0);camGuard();return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh),had=sheetFocusKey(c),segs=sheetSegsAt(c);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sheetFocusBack(c,had);sheetPadAside(sh.parentNode);sh.scrollTop=to!=null?to:y;sheetSegsShow(c,segs);sheetSizeGlide(sh,top0);camGuard();return}
   renderSheet();
   if(to!=null){const sh=$('#scrim .sheet');if(sh)sh.scrollTop=to}
+}
+/* A switch in a sheet, as on a page (app.js render): one drawn again stays where it was slid to, and the chosen name is
+   in full view. Without this a sheet opened with its last name chosen showed it cut by the edge (24 Dec). */
+function sheetSegsAt(c){const o={};c.querySelectorAll('.k-segstrip').forEach(function(s){o[s.id]=s.scrollLeft});return o}
+function sheetSegsShow(root,at){
+  if(at)root.querySelectorAll('.k-segstrip').forEach(function(s){if(at[s.id])s.scrollLeft=at[s.id]});
+  if(typeof segSettle==='function')segSettle(root);
 }
 /* A button of the sheet that had the focus has it again once the sheet is drawn anew: a choice made with a reader or
    a keyboard does not throw the person back to the top of the page. */
@@ -558,6 +571,7 @@ let SHEETY=0, SHEETLOCK=false;
 function sheetState(on){
   on=!!on;
   const h=document.documentElement, b=document.body;
+  if(on&&typeof barUndock==='function')barUndock();   // the page is about to be moved by a transform (kit.js)
   if(on&&!SHEETLOCK)SHEETY=(typeof window!=='undefined'&&window.scrollY)||0;
   /* The page behind steps back around the middle of what is on the SCREEN. CSS shrinks an element around its own
      middle, and on a long page that is thousands of px below: the Feed fell out of sight when its "…" opened and
@@ -608,6 +622,7 @@ function renderSheet(){
   sheetFix(d.querySelector('.sheet'));
   sheetPadAside(d);
   fitScrim();
+  sheetSegsShow(d);
   dragToClose(d);
   sheetDraftWatch(d);
   camGuard();          // new content in the sheet: a camera whose video was replaced is off

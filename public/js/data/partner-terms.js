@@ -1,13 +1,13 @@
 /* OVERHUMAN — the partner programme's terms, one place (Ivan, 21–22 Dec 2026).
 
-   Nothing here is live: the programme needs payments, the signed contract and the accountant first.
+   On since 25 Dec 2026 (Ivan): people see the terms and write to us. Nothing is paid out until Pro is on sale and the
+   contract is signed, and the page says so.
    PARTNER_ON switches the pages on; INVITE_REWARD the month of Pro for both friends. Off means no row,
    no route and no promise anywhere in the app. */
-const PARTNER_ON=false, INVITE_REWARD=false;
+const PARTNER_ON=true, INVITE_REWARD=false;
 const PARTNER_TERMS={
-  first:50,                                          // % of a person's first monthly payment
-  months:11,                                         // then this many more months at the share below
-  levels:[[0,25],[10,30],[20,35],[50,40],[100,45]],  // people who ever started paying → %
+  months:12,                                         // from a person's first payment, a share of each one
+  levels:[[0,20],[10,21],[20,23],[50,25]],           // people who ever started paying → % (Ivan, 25 Dec: «Давай 20-25», «Ступеньками на 4 рівня»)
   payout:500,                                        // kr, the least that is paid out
   hold:60                                            // days a payment waits, for refunds
 };

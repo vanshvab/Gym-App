@@ -48,7 +48,8 @@ t('an .ERG that names no FTP is counted from the person\'s own, and without one 
 });
 t('a ramp in the middle keeps its time and its average',()=>{
   const s='[COURSE HEADER]\nMINUTES PERCENT\n[END COURSE HEADER]\n[COURSE DATA]\n0 60\n5 60\n10 100\n15 100\n[END COURSE DATA]';
-  is(steps(A.wrdErg(s,null)),['work 300s 60','work 60s 64','work 60s 72','work 60s 80','work 60s 88','work 60s 96','work 300s 100']);
+  /* one step that rises (Ivan, 25 Dec), where it used to be five level ones: 60 → 100 % in 5 min */
+  const r=A.wrdErg(s,null); is(steps(r),['work 300s 60','work 300s 60-100','work 300s 100']); is(r.w.steps[1].tgt.ramp,'up'); is(A.stwTotals(r.w,D).sec,900);
 });
 t('the .FIT of the same long ride: the same lengths, watts from the threshold of today',()=>{
   const r=A.wrdFit(bin('long.fit'),thr); if(!r.w)throw new Error(JSON.stringify(r));

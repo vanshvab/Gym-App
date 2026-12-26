@@ -151,7 +151,10 @@ The coach's workspace (5.1) with a "Nutrition" view: clients on the left; the we
 suggestions in the middle; the chosen day with a comment on the right. A grid "Who logs" replaces the compliance grid for this topic. A person with
 both roles switches the view of the same client. Same breakpoints, shortcuts and accessibility rules.
 
-## 9. Pro is put away
+## 9. Pro
+
+**Changed by Ivan on 25 Dec:** Pro is shown again, and a coach or a nutritionist without Pro has **one client**, more with Pro
+(coach-accounts.md 1.5). What follows is the earlier state, kept for the record.
 
 Ivan, 24 Dec: Pro is hidden and postponed with no date. No screen here shows a Pro label, a price or a date. How many
 clients a professional may have is still read from one place on the server (`coachAthleteLimit`); a full list says only

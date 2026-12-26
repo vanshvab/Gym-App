@@ -81,6 +81,8 @@ strings('nd',{
   todayAct:   ['Today · from your log','Сьогодні · з твого журналу'],
   details:    ['Details','Деталі'],
   logAct:     ['Log a finished workout','Записати зроблене тренування'],
+  connectTrainer: ['Connect a smart trainer','Під’єднати велостанок'],
+  trainerSoon: ['Direct connection coming soon','Пряме підключення — скоро'],
   planT:      ['Plan ahead','Скласти на потім'],
   logOther:   ['Skiing, hiking, walking, yoga and the rest: from a watch, a file or by hand.','Лижі, хайк, ходьба, йога та все інше: з годинника, з файла або вручну.'],
   week:       ['This week','Цей тиждень'],

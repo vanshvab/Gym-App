@@ -1,8 +1,6 @@
 /* OVERHUMAN — the training calendar (ui/screen-cal.js). English first, Ukrainian beside it (core/lang.js). */
 strings('cal',{
   title:      ['Calendar','Календар'],
-  rowSub:     ['Gym and every sport in one week','Зал і весь спорт в одному тижні'],
-  rowSubN:    ['Next: {name}, {date}','Далі: {name}, {date}'],
   all:        ['All','Усе'],
   prev:       ['Previous week','Попередній тиждень'],
   next:       ['Next week','Наступний тиждень'],
@@ -109,6 +107,9 @@ strings('cal',{
   weeks:      [{one:'{n} week',other:'{n} weeks'},{one:'{n} тиждень',few:'{n} тижні',many:'{n} тижнів'}],
   ready:      ['Ready workouts','Готові тренування'],
   mine:       ['My workouts','Мої тренування'],
+  full:       ['Full calendar','Увесь календар'],
+  others:     ['other sports','інші види'],
+  also:       ['also {list}','ще {list}'],
   readySub:   ['{n} to choose from','{n} на вибір'],
   mineSub:    ['Saved: {n}','Збережено: {n}'],
   mineNone:   ['Nothing saved yet. Build a workout, and it stays here for other days.','Тут поки порожньо. Склади тренування, і воно лишиться тут для інших днів.'],

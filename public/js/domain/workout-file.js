@@ -2,9 +2,10 @@
    Layer rule: files under domain/ never touch the DOM. Nothing here is stored: a file is a copy, worked out on asking.
 
    .ZWO  Zwift, MyWhoosh, ROUVY, Karoo. Percent of threshold, so it follows the threshold set there. Bike and power
-         only: a step by heart rate or by distance has no equal in it and is never turned into guessed watts.
+         only: a step by heart rate, by distance or until the Lap button has no equal in it and is never turned into guessed watts.
            Warmup, Cooldown   a ramp FROM PowerLow TO PowerHigh, in a cool-down as well (PowerLow="1" PowerHigh="0.25"
                               goes 100 % → 25 %), so a cool-down is written with its range turned round
+           Ramp               the same FROM and TO for a ramp anywhere else, up or down
            SteadyState        one Power: the middle of the step's range, which is what our load counts
            IntervalsT         Repeat × (OnDuration at OnPower, OffDuration at OffPower)
            FreeRide           a step with no target
@@ -24,12 +25,12 @@ function wofName(name,ext){
   n=Array.from(n).slice(0,60).join('').trim();
   return(n||'workout')+'.'+ext;
 }
-/* The steps that a power file cannot say, each once: [{id, why:'hr'|'dist'}]. */
+/* The steps that a power file cannot say, each once: [{id, why:'hr'|'dist'|'lap'}]. */
 function wofUnfit(w){
   const out=[];
   stwEach(w&&w.steps,1,function(s){
     if(s.tgt&&s.tgt.m!=='power')out.push({id:s.id,why:'hr'});
-    else if(s.dur.t!=='time')out.push({id:s.id,why:'dist'});
+    else if(s.dur.t!=='time')out.push({id:s.id,why:s.dur.t});
   });
   return out;
 }
@@ -43,7 +44,11 @@ function wofZwo(w,o){
   const one=function(s){
     const d=' Duration="'+Math.round(s.dur.v)+'"', c=cad('Cadence',s);
     if(!s.tgt)return'<FreeRide'+d+' FlatRoad="1"'+c+'/>';
-    const lo=wofPct(s.tgt.lo), hi=wofPct(s.tgt.hi);
+    const lo=wofPct(s.tgt.lo), hi=wofPct(s.tgt.hi), e=stwEnds(s.tgt).map(wofPct);
+    if(s.tgt.ramp&&lo!==hi){
+      const tag=s.k==='warm'&&s.tgt.ramp==='up'?'Warmup':s.k==='cool'&&s.tgt.ramp==='down'?'Cooldown':'Ramp';
+      return'<'+tag+d+' PowerLow="'+e[0]+'" PowerHigh="'+e[1]+'"'+c+'/>';
+    }
     if(s.k==='warm'&&lo!==hi)return'<Warmup'+d+' PowerLow="'+lo+'" PowerHigh="'+hi+'"'+c+'/>';
     if(s.k==='cool'&&lo!==hi)return'<Cooldown'+d+' PowerLow="'+hi+'" PowerHigh="'+lo+'"'+c+'/>';
     return'<SteadyState'+d+' Power="'+wofPct(wofMid(s.tgt))+'"'+c+'/>';
@@ -53,7 +58,7 @@ function wofZwo(w,o){
     nodes.forEach(function(x){
       if(x.k!=='rep'){lines.push(one(x));return}
       const a=x.steps[0], b=x.steps[1];
-      if(x.steps.length===2&&a.k==='work'&&b.k==='rest'&&a.tgt&&b.tgt)
+      if(x.steps.length===2&&a.k==='work'&&b.k==='rest'&&a.tgt&&b.tgt&&!a.tgt.ramp&&!b.tgt.ramp)
         lines.push('<IntervalsT Repeat="'+x.n+'" OnDuration="'+Math.round(a.dur.v)+'" OffDuration="'+Math.round(b.dur.v)+
           '" OnPower="'+wofPct(wofMid(a.tgt))+'" OffPower="'+wofPct(wofMid(b.tgt))+'"'+cad('Cadence',a)+cad('CadenceResting',b)+'/>');
       else for(let r=0;r<x.n;r++)walk(x.steps);
@@ -85,7 +90,7 @@ const WOF_FILE={type:[0,WOF_ENUM],manufacturer:[1,WOF_U16],product:[2,WOF_U16],s
 const WOF_WORKOUT={sport:[4,WOF_ENUM],numValidSteps:[6,WOF_U16]};
 /* File type "workout"; the maker number kept for software with none of its own. @source S278 */
 const WOF_TYPE_WORKOUT=5, WOF_MAKER_DEV=255;
-/* {bytes, file} or {err, need?} as gwCardio says: 'thr' is a target whose threshold is not set. now: ms. */
+/* {bytes, file, stairs?} or {err, need?} as gwCardio says; stairs: a ramp is in it as level steps: 'thr' is a target whose threshold is not set. now: ms. */
 function wofFit(w,date,o){
   o=o||{};
   const g=gwCardio(w,date); if(!g.model)return g;
@@ -113,5 +118,5 @@ function wofFit(w,date,o){
   u8[0]=14;u8[1]=0x20;v.setUint16(2,2100,true);v.setUint32(4,out.length,true);u8.set([0x2e,0x46,0x49,0x54],8);
   v.setUint16(12,wofCrc(u8,12),true);
   u8.set(out,14);v.setUint16(14+out.length,wofCrc(u8,14+out.length),true);
-  return{file:wofName(name,'fit'),bytes:u8};
+  return Object.assign({file:wofName(name,'fit'),bytes:u8},g.stairs?{stairs:true}:{});
 }

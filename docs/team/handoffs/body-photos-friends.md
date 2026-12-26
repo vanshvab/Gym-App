@@ -159,6 +159,9 @@ Open:
   show the movement headers only; no share button (the message icon stands in its place).
 - 18+ content is stopped (Ivan, 15 Dec: «Контент 18+ має присікатись. Так само і поширені фото користувачами.», then
   «Це ок» to the plan). One PR, `18+ moderation: on-device and server photo checks, text filter, owner review`.
+  - Held only because nobody could check it (`MOD_OUTAGE`: key refused, provider down, no key): `photoRecheck()` on the
+    15-minute cron asks again, 5 a run, until there is a verdict; the owner may decide first. A refused key here also
+    sends the owner's letter (25 Dec; the key was refused on 24 Dec and a photo check would have said nothing).
   - Server, the check nobody skips: `worker/moderation.js` (new, zone body in owners.md). Every photo others can see
     goes through `photoModerate()`: written unpublished to `photo_mod` first, verdict from Claude Haiku 5.5 through the
     shared ledger (`aiReserve` → ai-guard ceilings and breaker; `ai_cache` by SHA-256, 30 days, a separate key for

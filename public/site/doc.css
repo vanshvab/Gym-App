@@ -1,0 +1,49 @@
+/* The documents: terms, privacy, about, for Claude. One language on a page (Ivan, 24 Dec), the site's own type and marks. */
+@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(/fonts/onest-latin-400.woff2) format('woff2')}
+@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(/fonts/onest-cyrillic-400.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(/fonts/onest-latin-600.woff2) format('woff2')}
+@font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(/fonts/onest-cyrillic-600.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Unbounded;font-weight:700;font-display:swap;src:url(/fonts/unbounded-latin-700.woff2) format('woff2')}
+@font-face{font-family:Unbounded;font-weight:700;font-display:swap;src:url(/fonts/unbounded-cyrillic-700.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(/fonts/unbounded-latin-800.woff2) format('woff2')}
+:root{color-scheme:dark light;--bg:#08080A;--ink:#F5F5F7;--tx:#D0D0D8;--mut:#A3A3AF;--line:rgba(255,255,255,.14);--sf:#1C1C22;--acc:#A98BFF;--m:max(20px,calc(50vw - 340px))}
+@media (prefers-color-scheme:light){:root{--bg:#fff;--ink:#0E0E11;--tx:#2E2E36;--mut:#5F5F6B;--line:rgba(0,0,0,.13);--sf:#EDEDF1;--acc:#6B46E0}}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;font:400 17px/1.55 Onest,system-ui,sans-serif;color:var(--tx);background:var(--bg);overflow-wrap:break-word}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px}
+b{font-weight:600;color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 8px) var(--m) 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.wm{font:800 15px/44px Unbounded,sans-serif;letter-spacing:-.02em;text-decoration:none}
+/* the language button: the same as on the page about the app (.lgm in site.css) */
+.lgm{position:relative;border:0!important}
+.lgm summary{gap:7px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--sf);font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;user-select:none;-webkit-user-select:none}
+.lgm summary::after{content:none}
+.lgm svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lgm .ch{width:12px;height:12px;color:var(--mut);transition:transform .2s}.lgm[open] .ch{transform:rotate(180deg)}
+.lgl{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;padding:6px!important;border:1px solid var(--line);border-radius:16px;background:var(--sf);box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.lgl a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:0 14px;border-radius:10px;font-size:17px;text-decoration:none}
+.lgl [aria-current]{font-weight:600}.lgl [aria-current]::after{content:"";flex:none;width:6px;height:11px;margin:-3px 4px 0 0;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){.lgm .ch{transition:none}}
+main{padding:32px var(--m) 24px}
+h1{font:700 28px/1.2 Unbounded,sans-serif;letter-spacing:-.025em;color:var(--ink);margin:0 0 10px;text-wrap:balance}
+h2{font:600 20px/1.3 Onest,sans-serif;color:var(--ink);margin:36px 0 8px;text-wrap:balance}
+h3{font:600 17px/1.35 Onest,sans-serif;color:var(--ink);margin:24px 0 6px}
+p{margin:0 0 14px;text-wrap:pretty}.muted{font-size:15px;color:var(--mut)}h1+.muted{text-wrap:pretty}
+h1+.muted{margin-bottom:24px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 10px}li::marker{color:var(--acc)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:10px 0;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary h2{margin:0;font-size:18px}
+summary::after{content:"";flex:none;width:14px;height:14px;background:linear-gradient(var(--mut),var(--mut)) 50%/14px 2px no-repeat,linear-gradient(var(--mut),var(--mut)) 50%/2px 14px no-repeat}
+details[open]>summary::after{background:linear-gradient(var(--acc),var(--acc)) 50%/14px 2px no-repeat}
+details>:last-child{padding-bottom:10px}
+.tb{overflow-x:auto;margin:0 0 14px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th{color:var(--ink);font-weight:600}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+code{word-break:break-all;color:var(--ink)}
+.shots{display:flex;gap:12px;overflow-x:auto;list-style:none;margin:24px calc(-1*var(--m));padding:0 var(--m) 6px;scrollbar-width:none}.shots li{flex:none;width:200px;margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:18px}.shots span{display:block;margin-top:8px;font-size:15px;line-height:1.35;color:var(--mut)}
+footer{padding:8px var(--m) calc(env(safe-area-inset-bottom,0px) + 40px)}footer nav{display:flex;flex-wrap:wrap;gap:0 20px}
+footer a{line-height:44px;font-size:15px;font-weight:600;color:var(--mut);text-decoration:none}footer a[aria-current]{color:var(--ink)}

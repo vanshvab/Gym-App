@@ -109,6 +109,11 @@ function cyBadge(s){
   const line=segs.map(function(g){return'<i class="cyph-'+g.c+'" style="left:'+pc(g.a)+';width:'+pc(g.b-g.a)+'"></i>'}).join('');
   return'<span class="cyb" aria-hidden="true"><b class="num">'+s.day+'</b><span class="cybl">'+line+'<em style="left:'+pc(f)+'"></em></span></span>';
 }
+/* What the coloured stretch of the badge is, under the tile's own words, with its colour as the key (Ivan, 24 Dec:
+   «просто дай пояснення і навчи користувачів… зручно і очевидно»). Nothing where the line has no such stretch. */
+function cyBadgeKey(s){
+  return cySegs(s).some(function(g){return g.c==='w'})?'<small class="cybk"><i class="cyph-w"></i>'+esc(t('cycle.notContra'))+'</small>':'';
+}
 /* The More tab's tile: [icon html, title, the state, what a tap does]. For
    someone who has said she has no cycle — or not said — it still shows, as the
    way to find the feature: the screen then says how to turn it on. Never for
@@ -257,8 +262,9 @@ function cyHero(s){
   else h+=cyTile('var(--cy-bar)',t('cycle.tileNext'),cyTileRange(p.next.lo,p.next.hi))+
     (mk.fer?cyTile('var(--cy-o)',t('cycle.tileFertile'),cyTileRange(mk.fer.from,mk.fer.to)):'')+lenT;
   h+='</div>';
-  /* The line that the window is not contraception is said once, under the
-     calendar where the marked days are (Ivan, 20 Dec, via the coordinator). */
+  /* The card names the fertile days (the line, the tile, the phase), so it carries the note itself: an estimate,
+     not for contraception (Ivan, 24 Dec: «біля кожного такого показу»). The calendar, a card of its own, has its. */
+  if(mk.fer||mk.ap)h+='<p class="cync">'+esc(t('cycle.notContraS'))+'</p>';
   return'<section class="dashcard cyhero">'+h+'</section>';
 }
 
@@ -373,7 +379,7 @@ function cyCellIn(d,fl,note,ov){
    made. Every number in it is read from CYC (domain/cycle.js), the one the
    forecast uses — test/cycle-no-circles.test.js ties the two. */
 function cycleMarksSheet(){
-  const s=cyState(), n=s.m&&s.m.personal?Math.round(s.m.len):CYC.DEFAULT_LEN;
+  const s=cyState(), n=s.m&&s.m.half!=null?Math.round(s.m.len):CYC.DEFAULT_LEN;
   const cell=function(cls,d,fl,note,ov){return'<span class="cyc '+cls+'" aria-hidden="true">'+cyCellIn(d,fl,note,ov)+'</span>'};
   const row=function(c,key){return'<div class="cymr">'+c+'<p>'+esc(t(key))+'</p></div>'};
   const rows=[row(cell('p',25,3),'cycle.mkPeriod'),row(cell('p st',25,2),'cycle.mkStart'),row(cell('e',20),'cycle.mkExpected'),

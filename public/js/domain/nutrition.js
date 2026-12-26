@@ -316,6 +316,8 @@ function normalizeFood(){
   recentImported(f);
   /* Products put in place of a recipe's ingredients (domain/recipe-rules.js). */
   if(typeof recipeSwapTidy==='function')recipeSwapTidy(f);
+  /* The year plan (domain/year-plan.js). */
+  if(typeof normalizeYear==='function')normalizeYear(f);
   return f;
 }
 

@@ -10,8 +10,7 @@
 
    What a plan carries for the list, each stored as a value (CLAUDE.md, State):
      archived   true | false   out of the list, never deleted
-     ord        number | null  the order set by hand before places were kept per
-                               programme (ST.plans.pord, plan-folders.js): read, never written */
+     ord        number | null  the lifter's own order among the plans not on */
 
 /* The day a plan was last trained, or the day it was made. */
 function planLastUsed(m){
@@ -19,9 +18,6 @@ function planLastUsed(m){
   (ST.sessions||[]).forEach(s=>{if(s.mesoId===m.id&&s.date>d)d=s.date});
   return d;
 }
-
-/* The last day it was trained; '' when it never was. */
-const planLastDone=m=>(ST.sessions||[]).reduce((d,s)=>s.mesoId===m.id&&s.date>d?s.date:d,'');
 
 /* {active, rest, archived}. The plan that is on comes first and apart. The
    rest: those never put in order by hand first, newest use first (a plan just
@@ -99,6 +95,28 @@ function planDelete(m){
   ST.mesos.splice(i,1);dropRec('meso',m.id);
   save();
   return true;
+}
+
+/* Undo of a delete. The tombstone stays (a delete of it would not travel); the
+   programme carries `back`, later than the tombstone, and the merge lets it
+   stand (data/sync.js, SYNC_GONE). Two programmes are never on at once. */
+function planRestore(m,at){
+  if(!m||ST.mesos.some(x=>x.id===m.id))return false;
+  m.back=Math.max(Date.now(),(+goneAll()['meso:'+m.id]||0)+1);
+  if(m.active&&ST.mesos.some(x=>x.active))m.active=false;
+  ST.mesos.splice(at>=0&&at<=ST.mesos.length?at:ST.mesos.length,0,m);
+  save();
+  return true;
+}
+
+/* The lifter's own order of the plans not on: the whole list gets numbers, so
+   the order holds when a new plan arrives above it. */
+function planReorder(from,to){
+  const r=planList().rest;
+  if(from<0||from>=r.length||to<0||to>=r.length)return false;
+  r.splice(to,0,r.splice(from,1)[0]);
+  r.forEach((m,i)=>{m.ord=i});
+  return save();
 }
 
 /* ---------- coming back after a pause ----------

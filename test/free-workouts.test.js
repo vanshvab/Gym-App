@@ -23,7 +23,7 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   for(const lang of ['en','uk']){
     const a=await boot({lang,seed:'lifter',page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}}), at=lang+': ';
     if(!a){console.log('SKIP: playwright is not installed here');process.exit(1)}
-    await a.screen(PLANS,'#plempty');
+    await a.screen(PLANS,'#plgroups');
     is(await a.value("!!document.getElementById('plfree')"),false,at+'with none done there is no section');
     const ids=await a.value("(function(){const p=ST.mesos.find(m=>m.active).days.flatMap(d=>d.slots.map(s=>s.exId));return[...new Set(p)].slice(0,3)})()");
     must(ids.length===3,'three movements in the fixture plan');
@@ -34,16 +34,16 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
       add('fr2','2026-12-05',[{exId:C,sets:set(4)}]);
       add('fr3','2026-12-08',[{exId:A,sets:set(3,true)},{exId:B,sets:set(2)}]);save();return 1})()`);
     await a.screen(PLANS,'#plfree');
-    is(await a.value("[...document.querySelectorAll('#plfree .plfrrow')].map(r=>r.dataset.free)"),['fr3','fr2'],at+'the workouts done stand on My programs, the same movements once');
+    is(await a.value("[...document.querySelectorAll('#plfree .frrow')].map(r=>r.dataset.free)"),['fr3','fr2'],at+'the workouts done stand on My programs, the same movements once');
     is(await a.value("freeWorkouts().map(x=>x.n)"),[2,1],at+'and how many times each');
 
-    await a.tap('[data-free="fr3"] .plgo'); await a.tap('#scrim [data-act="again"]');
+    await a.tap('[data-free="fr3"]'); await a.tap('#scrim [data-act="again"]');
     is(await a.value("[ST.draft.mesoId,ST.draft.entries.map(e=>[e.exId,e.sets.length,e.sets.some(s=>s.done)])]"),[null,[[ids[0],3,false],[ids[1],2,false]]],at+'"Do it again" opens the same movements and sets, nothing ticked');
     await a.page.evaluate(()=>{ST.draft=null;save()});
 
     await a.screen(PLANS,'#plfree');
     const on=await a.value("ST.mesos.find(m=>m.active).id"), n0=await a.value("ST.mesos.length");
-    await a.tap('[data-free="fr3"] .plgo'); await a.tap('#scrim [data-act="save"]');
+    await a.tap('[data-free="fr3"]'); await a.tap('#scrim [data-act="save"]');
     await a.page.evaluate(()=>{runStartNow(true)});
     is(await a.value("(function(){const m=ST.mesos[ST.mesos.length-1];return[ST.mesos.length,m.active,m.days.map(d=>d.slots.map(s=>[s.exId,s.ws[0]]))]})()"),[n0+1,false,[[[ids[0],3],[ids[1],2]]]],at+'"Save as a program" makes a programme of that day');
     is(await a.value("ST.mesos.find(m=>m.active).id"),on,at+'and the one that is on stays on');

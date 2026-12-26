@@ -234,7 +234,7 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
+const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
   ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
@@ -285,7 +285,7 @@ function syncGuardPush(snap){
   return snap;
 }
 function syncKeepDecisions(incoming,local){
-  if(!CL().rev)return incoming;          // nothing was ever decided on this device
+  if(syncFirst())return incoming;          // nothing was ever decided on this device
   for(const p0 of SYNC_DECISIONS)for(const p of syncDecPaths(p0,[local,incoming])){
     const mine=syncPath(local,p.slice(0,-1)), theirs=syncPath(incoming,p.slice(0,-1));
     if(!mine||!theirs)continue;
@@ -309,7 +309,7 @@ const SYNC_GONE=[
   ['ex',         s=>s.customEx,          x=>x.id,  (s,v)=>{s.customEx=v}],
   ['sess',       s=>s.sessions,          x=>x.id,  (s,v)=>{s.sessions=v}],
   ['supp',       s=>(s.supps||{}).custom,x=>x.id,  (s,v)=>{if(s.supps)s.supps.custom=v}],
-  ['meso',       s=>s.mesos,             x=>x.id,  (s,v)=>{s.mesos=v}],
+  ['meso',       s=>s.mesos,             x=>x.id,  (s,v)=>{s.mesos=v}, x=>x.back],   // put back by Undo (planRestore)
   /* An activity typed by hand: an id of ours, so a tombstone like the rest.
      One from a watch keeps its own older list (ST.extGone), because the
      import reads that when deciding what to bring in again. */
@@ -696,9 +696,48 @@ function syncApply(state){
    this device's records are added to it — a fresh phone's blank profile must
    not overwrite the real one. Synced before and both changed: this device
    wins the settings, and the records are joined. */
+/* The account's copy arrives on a phone it has never been on: at a first sign-in, whichever door it came through. A phone
+   that held it and only lost its session (CL().mine, data/api.js authKeep) is not one: what it changed since is news. */
+let SYNCTAB=false;                   // two tabs of one browser are joined (data/tabs.js): neither is new here
+const syncFirst=()=>!SYNCTAB&&!CL().rev&&!CL().mine;
+/* ---------- signing in only fills what is empty ----------
+   Ivan, 24 Dec: «Якщо вже дані заповнені, і людина входить іншим методом, вони не мають змінюватись, лише доповнюватись».
+   What the account holds stays: a value, a list of ticks, a decision, however late the phone's own is. A field cleared on
+   purpose has its time in `stamps` and is an answer too. The phone gives only what the account does not have, and its
+   records join. A default is an answer in an account somebody lives with: kilograms nobody ever tapped are their unit. */
+function syncGive(a,b,d,lived){
+  if(a===undefined||a===null||(a===''&&typeof b==='string'))return b===undefined?a:b;
+  if(b===undefined||b===null)return a;
+  if(Array.isArray(a)&&Array.isArray(b))return syncMerge(a,b);
+  if(syncAt(a)!==null)return a;
+  if(syncRec(a)&&syncRec(b)){
+    if(!Object.keys(a).length||syncAt(b)!==null&&d&&syncHash(JSON.stringify(a))===syncHash(JSON.stringify(d)))return b;
+    const out=Object.assign({},b), dd=syncRec(d)?d:{};
+    for(const k in a)out[k]=syncGive(a[k],b[k],dd[k],lived);
+    return out;
+  }
+  return a===d&&b!==d&&(!a||!lived)?b:a;
+}
+function syncFillIn(server,local){
+  const sa=syncRec(server.stamps)?server.stamps:{}, p=syncRec(server.profile)?server.profile:{};
+  /* A name a sign-in brought is nobody's life in the account yet, or the order of the doors would decide the units. */
+  const lived=!syncEmpty(Object.assign({},server,{profile:sa['profile.name']?p:Object.assign({},p,{name:''})}));
+  const out=syncTidy(syncGive(server,local,blank(),lived)), la=syncRec(local.stamps)?local.stamps:{};
+  const put=function(path,f){const src=syncPath(server,path), dst=syncPath(out,path);if(src&&dst&&Object.prototype.hasOwnProperty.call(src,f))dst[f]=Array.isArray(src[f])?src[f].slice():src[f]};
+  for(const k in sa)if(sa[k]&&!/^(pick|rec):/.test(k)){const i=k.lastIndexOf('.');put(k.slice(0,i).split('.'),k.slice(i+1))}
+  for(const p of SYNC_PICKS){const f=p[p.length-1], src=syncPath(server,p.slice(0,-1)), l=src&&src[f];if(Array.isArray(l)&&(l.length||sa[syncPickKey(p)]))put(p.slice(0,-1),f)}
+  /* The goal is a copy of the phase (syncApply): with no phase and no answer in the account it is only the default. */
+  if(!sa['profile.goal']&&!(server.food||{}).phase&&p.goal===blank().profile.goal&&(local.profile||{}).goal)out.profile.goal=local.profile.goal;
+  out.stamps=Object.assign({},la,sa);
+  return out;
+}
+/* Two copies that both have a life: by when each thing was changed, and what was deleted stays deleted. */
+function syncJoin(local,server){
+  return syncSweepGone(syncSettleRecs(syncSettlePicks(syncByTime(syncMerge(local,server,blank()),local,server),local,server),local,server),local,server);
+}
 function syncCombine(server){
-  const local=syncSnapshot(), fresh=!CL().rev, d=blank();
-  const out=syncTidy(fresh?syncMerge(server,local,d):syncMerge(local,server,d));
+  const local=syncSnapshot(), fresh=syncFirst(), d=blank();
+  const out=fresh?syncFillIn(server,local):syncTidy(syncMerge(local,server,d));
   /* The theme's '' is an answer, "as the system", not a blank: a new phone nobody has set must not darken the account. */
   if(fresh&&syncRec(server.settings)&&!server.settings.theme&&syncRec(local.settings)&&local.settings.theme===d.settings.theme)out.settings.theme='';
   /* A device that has never synced takes the account's answers whole, which
@@ -708,7 +747,7 @@ function syncCombine(server){
   /* A deletion is a decision like any other and travels in both
      directions, including to the device that has never synced: otherwise a
      new phone resurrects everything its owner ever threw away. */
-  return syncSweepGone(syncSettleRecs(syncSettlePicks(fresh?out:syncByTime(out,local,server),local,server),local,server),local,server);
+  return syncSweepGone(fresh?out:syncSettleRecs(syncSettlePicks(syncByTime(out,local,server),local,server),local,server),local,server);
 }
 /* A device with nothing on it yet: no sessions, plans, weights or food — and
    nothing answered about the person either. That last part was missing, and
@@ -854,7 +893,7 @@ async function syncPull(){
   let moved=false;
   const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||syncEmpty(local);
   if(pure){
-    if(!CL().rev&&ST.settings&&ST.settings.lang)       // a fresh device keeps the language just chosen on it
+    if(!CL().rev&&ST.settings&&ST.settings.lang&&!(server.settings||{}).lang)       // only an account with no language takes the phone's
       server.settings=Object.assign({},server.settings||{},{lang:ST.settings.lang});
     /* Taking the account's copy whole is right for everything that merely
        accumulated, and wrong for anything somebody decided: a push does not
@@ -875,12 +914,27 @@ async function syncPull(){
    rebuilds every node, so a photo reloads, a strip loses its place and a
    section that was opened closes. */
 function syncShown(){return syncHash(JSON.stringify(ST,function(k,v){return k==='cloud'||k==='synclog'?undefined:v}))}
+/* The account's name, from Google, Apple or the account card, goes into a profile that has none (Ivan, 24 Dec: «No name»
+   after signing in with either: the name stopped at the server). Only once the account's own copy has been here: a name
+   the person typed on another device is theirs and wins. It arrived, nobody answered it on this phone, so it is stamped
+   neither as an answer (syncBaseReset) nor as the half-yearly change of name (profile.nameAt). */
+function nameArrive(){
+  const c=CL(), p=ST.profile;
+  if(!(c.named||c.photoIn)||!signedIn()||(syncAllowed()&&!c.rev))return false;
+  /* A name cleared on purpose has its time in `stamps`: decided, not empty. */
+  const n=c.named, fill=!!n&&!p.name&&!syncStamps()['profile.name'], pic=c.photoIn;
+  c.named='';c.photoIn=0;if(fill)p.name=n;
+  syncBaseReset();save();
+  if(pic&&typeof avaArrive==='function')avaArrive(fill);else if(fill&&typeof profileCame==='function')profileCame(true,false);
+  return fill;
+}
 /* One at a time; a change made while one runs is sent right after it. */
 function syncNow(pull){
   if(!signedIn())return Promise.resolve();
   if(SYNCING){SYNCAGAIN=true;return SYNCING}
+  const first=!CL().rev&&syncAllowed();        // the profile says it is on its way (ui/screen-profile.js idComing)
   SYNCING=(pull?syncPull():syncPush()).then(()=>{syncRetryClear()},e=>{console.log('sync',e&&e.message);syncRetryLater(e)})
-    .then(()=>{SYNCING=null;if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
+    .then(()=>{SYNCING=null;if((nameArrive()||first)&&typeof renderBg==='function')renderBg();if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
   return SYNCING;
 }
 /* A sync that could not reach the account is tried again (VoC A2, 14 Dec): a workout logged
@@ -1010,10 +1064,11 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   ['settings','cards'],
   /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
   ['food','rfav'],
-  /* The folders of the programmes: four flat maps, every value one answer of
+  /* The folders of the programmes: flat maps, every value one answer of
      its own (domain/plan-folders.js). */
-  ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],['plans','pord'],
-  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],['plans','pgoal'],
+  ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
+  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],
+  ['plans','fpic'],['plans','pgym'],['plans','lname'],['plans','lcolor'],['plans','lord'],['plans','plab'],
   'plans'];                              // and the one plain value beside them: plans.sort
 const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};
 /* The plain values of the tracked sections, flattened to 'water.on' and the
@@ -1089,7 +1144,7 @@ function syncSettlePicks(out,local,server){
      same rule as syncByTime and syncKeepDecisions. Otherwise a phone where
      somebody ticked one supplement before signing in would wipe the list
      the account already held. */
-  if(!CL().rev)return out;
+  if(syncFirst())return out;
   const la=syncRec(local.stamps)?local.stamps:{}, sa=syncRec(server.stamps)?server.stamps:{};
   for(const p of SYNC_PICKS){
     const key=syncPickKey(p), lt=+la[key]||0, st=+sa[key]||0;
@@ -1191,12 +1246,13 @@ saveHook('after',function(){syncSoon()});
    and never the last one's (Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший
    акаунт»), and nobody's photos join the account signed into (data/photos.js). */
 let SYNC_DEVOWN=null;
-saveHook('after',function(){
+function syncOwnerSee(){
   const o=syncOwner(); if(o===SYNC_DEVOWN)return; SYNC_DEVOWN=o;
   if(typeof privOwner==='function')privOwner(o);
   if(typeof gearTakeBack==='function')gearTakeBack(o);
   if(typeof photoJoin==='function')photoJoin();
-});
+}
+saveHook('after',syncOwnerSee);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);
   if(document.visibilityState==='hidden'&&SYNCT){clearTimeout(SYNCT);SYNCT=null;syncNow(false)}

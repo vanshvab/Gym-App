@@ -211,7 +211,7 @@ function exE1(en,date){
 /* Like against like (audit T8): RIR adds 3-10 % to an estimate on its own, so
    a chart that mixes sessions with and without it draws a set at RIR 3 as high
    as the same weight done to failure. When any point in view has no RIR, every
-   point is drawn without it, as liftTrend compares. The chart's value goes in
+   point is drawn without it, as liftStep compares. The chart's value goes in
    `key`: exTrend keeps `e1rm` as the top set's estimate, which the progress
    list and its sparkline read (another screen's question), and puts the
    chart's in `e1c`; exSeries feeds only the exercise chart, so it is `e1rm`. */
@@ -268,7 +268,8 @@ function exTrend(exId,lim){
    so a lifter whose strength stood still read "going down" 58 % of the time
    and the real history got "N lifts going down" in 44 of 45 weeks.
 
-   Now one rule, here:
+   Now one rule, here (liftStep); it is one of the two readings inside the one answer every screen gives,
+   liftTrend in domain/strength.js, where the other is a line through sixteen weeks:
      - the sessions of the last 56 days that are evidence about the lift: a
        deload week, a recovery session, a day the app made lighter (day-ready.js) and the first week of a block (which
        starts well short of failure) are not;
@@ -367,12 +368,14 @@ function easyWeek(s){
   const m=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
   return m?isDeload(m,s.week):!!impDeloads()[s.id];
 }
-/* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
+/* The sessions liftStep reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
    first days back after time off, no
    recovery entry, no entry the app made lighter, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
-   how many such sessions a movement has when the rule says "too few". */
-function liftRowsAll(exId,asOf){
-  const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[], back=backDates(addDays(since,-BACK.DAYS),to);
+   how many such sessions a movement has when the rule says "too few". `days` asks for a longer stretch than
+   LIFT_DAYS (my strength, domain/strength.js): each row then carries the exercise chart's
+   estimate too (e1x, exE1). */
+function liftRowsAll(exId,asOf,days){
+  const to=asOf||today(), since=addDays(to,-(days||LIFT_DAYS)), rows=[], back=backDates(addDays(since,-BACK.DAYS),to);
   ST.sessions.forEach(s=>{
     if(!s||!s.date||s.date<since||s.date>to)return;
     if(back.some(b=>b<=s.date&&addDays(b,BACK.DAYS)>=s.date))return;
@@ -386,13 +389,13 @@ function liftRowsAll(exId,asOf){
       if(top&&top.e1rm>full){full=top.e1rm;rated=setRIR(top)!=null}
       workSets(en).forEach(x=>{const e=e1rm(loadIn(x,ctx),x.reps||0,0);if(e>bare)bare=e});
     });
-    if(full>0)rows.push({date:s.date,at:s.started||0,full:full,bare:bare,rated:rated});
+    if(full>0)rows.push({date:s.date,at:s.started||0,full:full,bare:bare,rated:rated,e1x:!days?null:exE1(exEntryOf(s,exId,e=>!e.rec&&!e.lite),s.date)});
   });
   return rows;
 }
 /* A change of machine, cable or attachment (audit T9). On 28 Jun 2025 the
    overhead cable extension went from 54-64 kg to 23-36 kg for the same reps:
-   a different stack, not a strength loss, yet liftTrend read it "down 41.8 %"
+   a different stack, not a strength loss, yet liftStep read it "down 41.8 %"
    and it led the weekly report and the coach. Strength does not fall by a
    quarter from one session to the next; a load does when the equipment
    changes. So when every session from some point on sits more than
@@ -411,8 +414,8 @@ function liftGearAt(rows){
   return -1;
 }
 const liftSort=rows=>rows.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));
-function liftRows(exId,asOf){
-  const rows=liftSort(liftRowsAll(exId,asOf)), i=liftGearAt(rows);
+function liftRows(exId,asOf,days){
+  const rows=liftSort(liftRowsAll(exId,asOf,days)), i=liftGearAt(rows);
   return i>0?rows.slice(i):rows;
 }
 /* The day a lift's load stepped down as a whole (see LIFT_GEAR), or null. */
@@ -420,7 +423,7 @@ function liftGear(exId,asOf){
   const rows=liftSort(liftRowsAll(exId,asOf)), i=liftGearAt(rows);
   return i>0?rows[i].date:null;
 }
-function liftTrend(exId,asOf){
+function liftStep(exId,asOf){
   const to=asOf||today(), rows=liftRows(exId,to);
   if(rows.length<LIFT_MIN)return null;
   rows.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));

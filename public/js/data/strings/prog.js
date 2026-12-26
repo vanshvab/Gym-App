@@ -98,27 +98,28 @@ strings('trend',{
 });
 
 /* Analytics › Gym › Progress by exercise (Ivan, 14 Dec: option P2 — "where is the progress here?"). The answer
-   first, the lifts the rule can read with the rule drawn, the rest one tap away. The rule itself is
-   domain/training.js liftTrend, unchanged. */
+   first, the lifts that can be read with the line drawn, the rest one tap away. The reading is
+   domain/strength.js liftTrend: the same one as on the strength screen (Ivan, 25 Dec: one system). */
 strings('pexp',{
   ask:       ['Am I getting stronger?','Чи росте моя сила?'],
   scopeLabel:['Which exercises','Які вправи'],
   ansNone:   {en:{one:'Too early to tell for your {n} lift',other:'Too early to tell for any of your {n} lifts'},
               uk:{one:'Поки зарано судити про твою {n} вправу',few:'Поки зарано судити про жодну з {n} вправ',many:'Поки зарано судити про жодну з {n} вправ',other:'Поки зарано судити про жодну з {n} вправ'}},
-  ansUp:     {en:{one:'Stronger on {up} of the {n} lift the rule reads today',other:'Stronger on {up} of the {n} lifts the rule reads today'},
-              uk:{one:'Сила росте в {up} з {n} вправи, які правило читає сьогодні',few:'Сила росте в {up} з {n} вправ, які правило читає сьогодні',many:'Сила росте в {up} з {n} вправ, які правило читає сьогодні',other:'Сила росте в {up} з {n} вправ, які правило читає сьогодні'}},
-  ansFlat:   {en:{one:'No clear change on the {n} lift the rule reads today',other:'No clear change on the {n} lifts the rule reads today'},
-              uk:{one:'Без явних змін у {n} вправі, яку правило читає сьогодні',few:'Без явних змін у {n} вправах, які правило читає сьогодні',many:'Без явних змін у {n} вправах, які правило читає сьогодні',other:'Без явних змін у {n} вправах, які правило читає сьогодні'}},
-  ansDown:   {en:{one:'Lower on {down} of the {n} lift the rule reads today',other:'Lower on {down} of the {n} lifts the rule reads today'},
-              uk:{one:'Нижче в {down} з {n} вправи, які правило читає сьогодні',few:'Нижче в {down} з {n} вправ, які правило читає сьогодні',many:'Нижче в {down} з {n} вправ, які правило читає сьогодні',other:'Нижче в {down} з {n} вправ, які правило читає сьогодні'}},
-  rule:      ['A lift is read once it has {need} sessions in 8 weeks, the newest within 6: the best of the last 3 against the best of the 3 before.',
-              'Висновок про вправу є, коли за 8 тижнів набирається {need} сесій, а остання — не давніше 6 тижнів: найкраща з останніх 3 проти найкращої з 3 перед ними.'],
+  ansUp: {en:{one:'Stronger on {up} of {n} lift',other:'Stronger on {up} of {n} lifts'},
+              uk:{one:'Сила росте в {up} з {n} вправи',few:'Сила росте в {up} з {n} вправ',many:'Сила росте в {up} з {n} вправ',other:'Сила росте в {up} з {n} вправ'}},
+  ansFlat: {en:{one:'No clear change on {n} lift',other:'No clear change on {n} lifts'},
+              uk:{one:'Без чіткої зміни в {n} вправі',few:'Без чіткої зміни в {n} вправах',many:'Без чіткої зміни в {n} вправах',other:'Без чіткої зміни в {n} вправах'}},
+  ansDown: {en:{one:'Lower on {down} of {n} lift',other:'Lower on {down} of {n} lifts'},
+              uk:{one:'Нижче, ніж раніше, в {down} з {n} вправи',few:'Нижче, ніж раніше, в {down} з {n} вправ',many:'Нижче, ніж раніше, в {down} з {n} вправ',other:'Нижче, ніж раніше, в {down} з {n} вправ'}},
+  rule: ['A lift is read from {need} sessions on. The line runs through the last 16 weeks, the numbers are the last month.',
+              'Напрям видно з {need} тренувань. Лінія йде через останні 16 тижнів, цифри показують останній місяць.'],
   closest:   ['Closest: {list}.','Найближче: {list}.'],
-  fewN:      {en:{one:'{n} lift has too few sessions.',other:'{n} lifts have too few sessions.'},
-              uk:{one:'{n} вправі бракує сесій.',few:'{n} вправам бракує сесій.',many:'{n} вправам бракує сесій.',other:'{n} вправи бракує сесій.'}},
-  staleN:    {en:{one:'{n} more was read on its last session, over 6 weeks ago.',other:'{n} more were read on their last session, over 6 weeks ago.'},
-              uk:{one:'Ще {n} — на день останньої сесії, понад 6 тижнів тому.',few:'Ще {n} — на день останньої сесії, понад 6 тижнів тому.',many:'Ще {n} — на день останньої сесії, понад 6 тижнів тому.',other:'Ще {n} — на день останньої сесії, понад 6 тижнів тому.'}},
-  asOf:      ['Last 3 sessions vs the 3 before · to {date}','Останні 3 сесії проти 3 попередніх · до {date}'],
+  fewN: {en:{one:'{n} lift has too few sessions.',other:'{n} lifts have too few sessions.'},
+              uk:{one:'{n} вправі бракує тренувань.',few:'{n} вправам бракує тренувань.',many:'{n} вправам бракує тренувань.',other:'{n} вправи бракує тренувань.'}},
+  staleN: {en:{one:'{n} more was read on its last session, over 3 weeks ago.',other:'{n} more were read on their last session, over 3 weeks ago.'},
+              uk:{one:'Ще {n} на день останнього тренування, понад 3 тижні тому.',few:'Ще {n} на день останнього тренування, понад 3 тижні тому.',many:'Ще {n} на день останнього тренування, понад 3 тижні тому.',other:'Ще {n} на день останнього тренування, понад 3 тижні тому.'}},
+  asOfStep: ['{v}, last 3 sessions vs the 3 before','{v}, останні 3 тренування проти 3 попередніх'],
+  asOf: ['{v} in a month','{v} за місяць'],
   bwBest:    {en:{one:'Best {n} rep · bodyweight',other:'Best {n} reps · bodyweight'},
               uk:{one:'Рекорд {n} повтор · власна вага',few:'Рекорд {n} повтори · власна вага',many:'Рекорд {n} повторів · власна вага',other:'Рекорд {n} повтору · власна вага'}},
   reps:      ['{n} reps','{n} повт.'],
@@ -126,9 +127,9 @@ strings('pexp',{
   spanOne:   ['{a} · {date}','{a} · {date}'],
   notIn:     ['Not trained in this period','У цьому періоді не було'],
   near:      ['Nearly there','Майже готові'],
-  stepNote:  ['Grey step: the best of the 3 sessions before. Dark step: the best of the last 3.','Сіра сходинка — найкраща з 3 попередніх сесій. Темна — найкраща з останніх 3.'],
-  fewSub:    {en:{one:'{n} too few to tell · each needs {need} sessions in 8 weeks',other:'{n} too few to tell · each needs {need} sessions in 8 weeks'},
-              uk:{one:'{n} — замало сесій · треба {need} за 8 тижнів',few:'{n} — замало сесій · треба {need} за 8 тижнів',many:'{n} — замало сесій · треба {need} за 8 тижнів',other:'{n} — замало сесій · треба {need} за 8 тижнів'}},
-  shareLbl:  ['Rising {up}, holding {flat}, falling {down}, too few {few}','Ростуть {up}, стоять {flat}, падають {down}, замало {few}'],
+  stepNote: ['The thick line is where your strength is going, the same one as in My strength.','Товста лінія показує, куди йде сила. Вона та сама, що й у «Моя сила».'],
+  fewSub: {en:{one:'{n} too few to tell · each needs {need} sessions',other:'{n} too few to tell · each needs {need} sessions'},
+              uk:{one:'{n}: замало тренувань, треба {need}',few:'{n}: замало тренувань, треба {need}',many:'{n}: замало тренувань, треба {need}',other:'{n}: замало тренувань, треба {need}'}},
+  shareLbl:  ['Rising {up}, no clear change {flat}, falling {down}, too few {few}','Ростуть {up}, без чіткої зміни {flat}, падають {down}, замало {few}'],
   kgD:       ['{d} kg','{d} кг'],
 });

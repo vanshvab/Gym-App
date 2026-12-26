@@ -123,6 +123,9 @@ async function main(part){
       /* eslint-disable no-eval */ eval(go);
       render();
     },go);
+    // sbArrive restores a draft on a timer and can replace every repeat id.
+    // Enumerate the actual fields only after that first read, before typing.
+    if(await pg.$('#sb_w'))await pg.waitForFunction(()=>SB&&SB.e===NAV.at(-1)&&SB.read);
     await pg.evaluate(()=>document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}}));
   };
   /* The visible fields of what is open: the sheet when there is one, else the page. */

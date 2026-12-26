@@ -54,6 +54,14 @@ const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload
     ok(!/refresh-of/.test(JSON.stringify(W.q('SELECT * FROM apple_tokens'))), 'the refresh token is readable in the database');
   });
 
+  await t('a name taken off on purpose stays off at the next sign-in; one never given is filled', async () => {
+    const W = await stand(), name = () => W.q('SELECT name FROM users')[0].name, sign = () => W.signIn('s9', { email: 's9@example.no' }, { body: { given: 'Marta' } });
+    const me = (await W.signIn('s9', { email: 's9@example.no' })).data; is(name(), null);
+    await W.call('POST', 'me', { name: '', handle: me.user.handle }, me); is(name(), null, 'the card saved with a name never given');
+    await sign(); is(name(), 'Marta');
+    is((await W.call('POST', 'me', { name: '', handle: me.user.handle }, me)).status, 200); const r = await sign(); is([name(), r.data.named], ['', '']);
+  });
+
   await t('the address of an account that exists opens that account, and only when Apple says it is verified', async () => {
     const W = await stand(), u = W.user('ola');
     for (const v of ['false', false, undefined, 'yes']) { const r = await W.signIn('s2', { email: 'ola@example.no', email_verified: v }); is([r.status, r.data], [409, { error: 'apple.mail' }], String(v)); }
@@ -101,9 +109,10 @@ const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload
     await erase('s8'); is(W.A.revoked, ['refresh-of-c1:refresh_token']); is(W.q('SELECT * FROM apple_tokens'), []); is(W.q('SELECT * FROM identities'), []);
     const other = (await W.signIn('s10', { email: 's10@example.no' })).data;
     const was = W.A.net; W.A.down.api = false; let id;
-    { const r = await W.signIn('s9', { email: 's9@example.no' }); id = r.data.user.id; await W.call('POST', 'account/erase/request', {}, r.data); W.A.down.api = true;
+    { const r = await W.signIn('the-ninth-person', { email: 'the-ninth-person@example.no' }); id = r.data.user.id; await W.call('POST', 'account/erase/request', {}, r.data); W.A.down.api = true;
       is((await W.call('POST', 'account/erase', { code: W.A.mail.subject.match(/\d{6}/)[0] }, r.data)).status, 200, 'Apple down does not stop the deletion'); }
-    const left = W.q('SELECT * FROM apple_tokens WHERE gone_at IS NOT NULL'); is(left.length, 1); ok(!JSON.stringify(left).includes(id) && !JSON.stringify(left).includes('s9'), JSON.stringify(left));
+    // a long name: two letters turned up by chance in the sealed token beside it, one run in 61
+    const left = W.q('SELECT * FROM apple_tokens WHERE gone_at IS NOT NULL'); is(left.length, 1); ok(!JSON.stringify(left).includes(id) && !JSON.stringify(left).includes('the-ninth-person'), JSON.stringify(left));
     W.A.down.api = false; const { appleSweep } = await import('../worker/apple.js'); await appleSweep(W.env);
     is(W.A.revoked.length, 2); is(W.q('SELECT user_id FROM apple_tokens').map(x => x.user_id), [other.user.id], 'the others’ tokens stay');
   });

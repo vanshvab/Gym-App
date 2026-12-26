@@ -145,6 +145,9 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
          from the service, held to a cookie; and the service's notice, which
          does nothing until its signature or token is proven. */
       'GET /^links\\/(wahoo|polar|hammerhead)\\/callback$/', 'POST /^links\\/(wahoo|polar|hammerhead)\\/hook$/',
+      /* A program with the person's own key (worker/own-api.js): it has no session; the handler asks for the key before
+         anything else, and counts the requests by key and by account and the wrong keys by network. Reads only. */
+      'GET /^v1(?:\\/(.*))?$/',
       'GET integrations/garmin/oauth/callback', 'POST /^integrations\\/garmin\\/webhooks\\/([A-Za-z0-9_-]{16,128})\\/([A-Za-z_]{2,40})$/',
     ].sort();
     is(TABLE.filter(r => r.auth === 'public').map(r => r.methods + ' ' + r.path).sort(), want, 'public');

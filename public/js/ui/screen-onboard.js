@@ -194,6 +194,8 @@ function runStart(){
      a block unfinished the lifter is asked first (ui/plan-switch.js). A plan
      that replaces itself — a day added to it — is an edit, not a switch. */
   if(P.onto||!(P.days||[]).some(d=>d&&d.slots&&d.slots.length)){runStartNow();return}
+  /* One program at a time in a mesocycle on the free plan; without one, or saved for later, it is never asked. */
+  if(P.run!=='plain'&&proDoor('meso',P.from))return;
   planSwitch({off:planOffOfDays(String(P.name||'').trim()||P.src||'',P.days),go:runStartNow});
 }
 /* later — save it for later: the plan is made and filed, nothing is switched. */
@@ -359,7 +361,7 @@ function editProgram(id){if(proDoor())return;openBuilder(progSeed(id,'library'))
    two ends of the RIR ramp are what the fields open on. */
 function runFromPlan(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,dir:planFolderOf(m),orig:m.orig||''});
+  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,dir:planFolderOf(m),orig:m.orig||'',from:id});
   if(!m.plain){P.startRIR=m.startRIR;P.endRIR=m.endRIR}
   runOpen(P);
 }

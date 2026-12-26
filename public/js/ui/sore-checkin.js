@@ -69,6 +69,12 @@ function painSheet(){
 }
 function painAdd(k){
   if(!INJURY_AREAS[k])return;
-  if(injMark(k)){save();hurtSync();toast(t('pain.saved',{area:tr(INJURY_AREAS[k].n)}))}
-  painSheet();
+  /* A second tap takes the mark off (Ivan, 24 Dec: «Не можу зняти маркери»). The lit place is the answer, so no message
+     lies over the line about a doctor; only a mark that carries a doctor's words says it went and offers it back. */
+  if(!injMark(k)){
+    const was=injUnmark(k);
+    if(was&&was.dx)toast(t('pain.off',{area:tr(INJURY_AREAS[k].n)}),{action:{label:t('avoid.undo'),fn:function(){
+      injUnmark(k);injuriesEdit().push(was);save();hurtSync();if(SHEET)painSheet();else render()}}});
+  }
+  save();hurtSync();painSheet();
 }

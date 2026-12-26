@@ -83,7 +83,7 @@ export function avatarCheck(data) {
   return { bytes: b, w: d.w, h: d.h };
 }
 
-const toB64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+export const avatarB64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 
 /* The table, on first use, for the databases made before it (both Cloudflare
    accounts); schema.sql has it for new ones. */
@@ -139,7 +139,7 @@ export async function avatarRoute(env, me, p, method, body, areFriends, modDep) 
     const a = await env.DB.prepare('SELECT data, v FROM avatars WHERE user_id = ?1').bind(u.id).first();
     if (!a) return no('avatar.none', 404);
     const bytes = a.data instanceof Uint8Array ? a.data : new Uint8Array(a.data);
-    return out({ handle: u.handle, v: a.v, data: toB64(bytes) });
+    return out({ handle: u.handle, v: a.v, data: avatarB64(bytes) });
   }
   return no('avatar.method', 405);
 }

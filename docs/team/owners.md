@@ -75,6 +75,7 @@ tech        public/js/data/consent.js
 tech        public/js/data/research.js
 tech        public/js/ui/screen-consent.js
 tech        public/js/ui/screen-erase.js
+tech        public/js/ui/screen-own-api.js
 tech        public/js/vendor/**
 tech        SECURITY.md
 tech        ARCHITECTURE.md
@@ -156,6 +157,7 @@ training    public/js/domain/warmup.js
 training    public/js/domain/week-*.js
 training    public/js/domain/stations.js
 training    public/js/domain/gyms.js
+training    public/js/domain/own-room.js
 training    public/js/domain/gym-spot.js
 training    public/js/core/gym-place.js
 sport       public/js/core/gear-keep.js
@@ -168,6 +170,8 @@ training    public/js/domain/records.js
 training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
+training    public/js/domain/strength.js
+training    public/js/ui/screen-strength.js
 training    public/js/ui/screen-train.js
 training    public/js/ui/desk-log.js
 interface   public/js/ui/desk-pages.js
@@ -223,6 +227,8 @@ nutrition   public/js/domain/meal-windows.js
 nutrition   public/js/domain/supplements.js
 nutrition   public/js/domain/supp-safety.js
 nutrition   public/js/domain/water.js
+nutrition   public/js/domain/year-plan.js
+nutrition   public/js/ui/screen-year.js
 nutrition   public/js/domain/nutrients.js
 nutrition   public/js/domain/day-fill.js
 nutrition   public/js/ui/day-fill.js
@@ -241,11 +247,14 @@ endurance   public/js/domain/train-load.js
 endurance   public/js/domain/thresholds.js
 endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
+endurance   public/js/domain/workout-verdict.js
 endurance   public/js/domain/workout-file.js
 endurance   public/js/domain/workout-read.js
 endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
 endurance   public/js/domain/prep.js
+endurance   public/js/domain/start-plan.js
+endurance   public/js/ui/screen-start.js
 endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
@@ -275,6 +284,8 @@ ai          public/js/ui/screen-recap.js
 ai          public/js/ui/screen-recap-year.js
 ai          public/js/domain/recap.js
 ai          public/js/domain/recap-year.js
+ai          public/js/ui/screen-periods.js
+ai          public/js/domain/compare-periods.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
@@ -298,10 +309,14 @@ body        public/js/ui/screen-compete.js
 body        public/js/domain/compete.js
 body        worker/compete.js
 body        public/js/ui/share-card.js
+body        public/js/ui/share-sports.js
 body        public/js/ui/share-art.js
 body        public/js/domain/share-things.js
 body        public/img/things/**
 body        public/img/body/**
+body        public/img/chatbg/**
+body        scripts/chat-backgrounds.py
+body        scripts/chat-pattern.js
 body        public/js/ui/body-figure.js
 body        scripts/things-import.js
 body        public/js/ui/camera.js

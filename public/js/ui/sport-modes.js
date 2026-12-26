@@ -47,18 +47,18 @@ function smoRecord(k,o){
 function smoFoot(){return cedFoot('sport')}
 function smoEditBlock(){
   if(!cedOn('sport'))return'';
-  const rows=smoList().map(function(m){
-    const nm=smoName(m.k);
-    return uiRow({pic:sportPic(m.k),raw:true,cls:'smo-row'+(m.on?'':' smo-off'),attr:'data-sortrow data-k="'+m.k+'"',
+  const row=function(m){
+    const nm=smoName(m.k), last=m.k==='other';   // Other stays last: hidden or shown, never dragged
+    return uiRow({pic:sportPic(m.k),raw:true,cls:'smo-row'+(m.on?'':' smo-off'),attr:(last?'':'data-sortrow ')+'data-k="'+m.k+'"',
       label:esc(nm),
       end:(m.on?'':'<span class="ced-hid">'+esc(t('cards.hidden'))+'</span>')+
         '<button type="button" class="ced-b" data-nosort aria-pressed="'+(!m.on)+'" aria-label="'+esc(t(m.on?'cards.hide':'cards.show',{name:nm}))+'" '+
           'onclick="smoEye(\''+m.k+'\')"><span class="ced-t">'+icon(m.on?'eye':'eyeOff',20)+'</span></button>'+
-        '<span class="smo-drag" aria-hidden="true">'+icon('drag',18)+'</span>'});
-  });
+        (last?'':'<span class="smo-drag" aria-hidden="true">'+icon('drag',18)+'</span>')});
+  }, all=smoList(), rows=all.filter(m=>m.k!=='other').map(row), other=all.filter(m=>m.k==='other').map(row);
   return'<div class="k-stack smoedit" id="smo_edit"><div class="sectitle">'+esc(t('smode.title'))+'</div>'+
     uiList([uiRow({pic:sportPic('gym'),raw:true,label:esc(t('nd.gym')),value:t('smode.always')})])+
-    '<div class="k-list" data-sort="smoMoved" id="smo_list">'+rows.join('')+'</div>'+
+    '<div class="k-list" data-sort="smoMoved" id="smo_list">'+rows.join('')+'</div>'+(other.length?uiList(other):'')+
     '<p class="tiny muted smo-foot">'+esc(t('smode.foot'))+'</p>'+
     uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('smode.add')),onclick:"openSearch('smode')",chev:true,attr:'id="smo_add"'})])+
     '</div>';
@@ -148,7 +148,7 @@ function smoPage(k){
   if(!list.length)parts.push(smoEmpty(k));
   else parts.push(smoWeekTiles(list,k));
   if(k==='yoga')parts.push(breathEntry());
-  parts.push(smoActions(k));
+  parts.push(smoActions(k),calBlock(k));
   if(k==='snow'&&list.length)parts.push(smoSeasonBlock(list));
   if(list.length)parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div>'+uiStack(uiList(list.slice(0,5).map(a=>smoActRow(a,k))),
     list.length>5?'<button class="exmore" onclick="go(\'smhist\',{k:\''+k+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':''));
@@ -183,8 +183,9 @@ function viewSmHist(p){
 }
 
 /* ---------- Meditation ---------- */
+const mindName=r=>r.pat&&breathOf(r.pat)?breathName(r.pat):t('smode.n.meditate');
 function mindRow(r){
-  return uiRow({pic:sportPic('meditate'),raw:true,cls:'smo-mind',label:esc(r.pat&&breathOf(r.pat)?breathName(r.pat):t('smode.n.meditate')),
+  return uiRow({pic:sportPic('meditate'),raw:true,cls:'smo-mind',label:esc(mindName(r)),
     /* the note is the person's own words: never translated */
     sub:esc(fmtD(r.date)+(r.t?' '+r.t:'')+' · '+(r.src==='timer'?t('smode.timer'):t('smode.manual')))+(r.note?' · <span translate="no">'+esc(r.note)+'</span>':''),
     end:'<span class="num actmain">'+esc(t('smode.min',{n:fmtNum(r.dur)}))+'</span>'+
@@ -198,7 +199,7 @@ function mindPage(){
     parts.push('<div class="sectitle">'+esc(t('nd.week'))+'</div>'+uiTiles([{label:t('smode.sessions'),value:String(w.n)},{label:t('smode.minutes'),value:fmtNum(Math.round(w.dur))}]));
   }
   parts.push(breathEntry());
-  parts.push(smoActions('meditate'));
+  parts.push(smoActions('meditate'),calBlock('meditate'));
   if(list.length)parts.push('<div class="sectitle">'+esc(t('smode.recentS'))+'</div>'+uiStack(uiList(list.slice(0,5).map(mindRow)),
     list.length>5?'<button class="exmore" onclick="go(\'smhist\',{k:\'meditate\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':''));
   parts.push(smoFoot());

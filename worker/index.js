@@ -7,7 +7,7 @@
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
-import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
+import { oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readRaw, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
 import { appPreflight, appReadable } from './native.js';
@@ -22,13 +22,14 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
-import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
+import { photoRoute, photoResolve, photoRecheck, heldCount, sexualText } from './moderation.js';
 import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
-import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep } from './mcp.js';
+import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep, mcpOrigin } from './mcp.js';
+import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
 import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -39,7 +40,7 @@ import { dispatch, checkRoutes } from './router.js';
 import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEvents, appleSweep } from './apple.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -272,6 +273,7 @@ const RATE = {
   hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
+  ownkey:   { max: 60, win: 15 * 60 * 1000 },             // wrong keys to a person's own API (worker/own-api.js)
   links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
   billing:  { max: 60, win: 15 * 60 * 1000 },             // Pro: checkout, portal, cancel, withdraw (worker/billing.js)
@@ -380,6 +382,9 @@ async function userForEmail(env, email) {
 }
 
 const pub = u => ({ id: u.id, handle: u.handle, name: u.name || u.handle, last_seen: u.last_seen });
+/* What every door answers to the person themselves: the session, and whose account it is. The address is the account's own,
+   not the one typed on this phone; `named` is the account's name, '' when it has none (pub() puts the nickname there). */
+const signedInAs = async (env, u, via, photo) => ({ token: await createSession(env, u.id), user: pub(u), email: u.email, named: u.name || '', via: via || '', photo: !!photo });
 
 /* ---------- friends ---------- */
 async function areFriends(env, a, b) {
@@ -1380,13 +1385,15 @@ function postEx(x, whole) {
   }
   return o;
 }
-function postRow(r, me, chat, whole) {
+/* pro: the ids that have Pro (worker/billing.js proAmong). A post is served only to who may see its author. */
+function postRow(r, me, chat, whole, pro) {
   let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
   const ex = Array.isArray(p.exercises) ? p.exercises.filter(x => x && typeof x === 'object') : [];
   return {
     /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
     id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
     ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
+    pro: !!pro && pro.has(r.user_id),
     date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
     duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
     likes: r.likes, liked: !!r.liked, comments: r.comments,
@@ -1420,6 +1427,10 @@ const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStat
 /* Every /api route, in one table (worker/router.js applies auth, the rate
    limit and the body read in that order, the same for all). The sign-in
    routes are public by nature; everything else that is public says why. */
+/* The person's own API key (worker/own-api.js): the copy it reads, the consent and the age it asks about. */
+const OWN_API_DEP = { ready: authTables, network: (env, req) => rateAllowed(env, req, 'ownkey'), origin: mcpOrigin,
+  readState: async (env, id) => { await stateTables(env); return readState(env, id); }, consent: (env, id) => consentGranted(env, id, 'sync'),
+  under: async (env, id, p) => (await accountAge(env, id, p ? async () => ({ born: +p.born || null, bday: p.bday || null }) : stateProfile)).cls === 'under' };
 /* The other services an account holds connected, one list for the plan's limit: apps that read it (worker/mcp.js) and
    the bike computers and watches (worker/links.js). Garmin never counts (worker/billing.js). */
 const servicesHeld = async (env, id) => [...await mcpServices(env, id), ...await linksHeld(env, id)];
@@ -1493,8 +1504,10 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'auth/exchange', auth: 'public', handler: async ({ env, body }) => {
     const r = await oauthExchange(env, body.code, OA_DEPS);
     if (r.error) return bad(r.error, r.status || 401);
-    return json({ token: await createSession(env, r.user.id), user: pub(r.user) });
+    return json(await signedInAs(env, r.user, r.via, r.photo));
   } },
+  /* Google's picture for an empty profile, once, right after signing in (worker/oauth.js oauthPhoto). */
+  { method: 'POST', path: 'auth/photo', auth: 'user', handler: async ({ env, me }) => json(await oauthPhoto(env, me.id)) },
 
   /* Which ways in this server has besides the code: the App Store app shows Google only beside Apple's own, the website Apple once it is set up. */
   { method: 'GET', path: 'auth/options', auth: 'public', handler: async ({ env }) => json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), apple: appleReady(env, 'app'), appleWeb: appleReady(env, 'web') }) },
@@ -1502,7 +1515,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env }) => appleNonce(env) },
   { method: 'POST', path: 'auth/apple', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
     const r = await appleSignIn(env, body, OA_DEPS);
-    return r.res || json({ token: await createSession(env, r.user.id), user: pub(r.user) });
+    return r.res || json(await signedInAs(env, r.user, 'apple'));
   } },
   { method: 'POST', path: 'auth/apple/events', auth: 'public', rate: 'apple', handler: async ({ env, body }) => appleEvents(env, body) },
 
@@ -1513,7 +1526,7 @@ const ROUTES = checkRoutes([
     const r = await consumeCode(env, email, body.code);
     if (r.error) return bad(r.error, r.status || 401);
     const u = await userForEmail(env, email);
-    return json({ token: await createSession(env, u.id), user: pub(u) });
+    return json(await signedInAs(env, u));
   } },
 
   /* Program import from Hevy: no account needed, nothing stored. */
@@ -1581,6 +1594,12 @@ const ROUTES = checkRoutes([
     return mcpDecide(env, me, body, () => servicesFull(env)(me.id)); } },
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me, await servicesHeld(env, me.id)) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
+  /* --- A person's own key to their own records (worker/own-api.js, docs/own-api.md). GET api/v1/… is public by
+     nature: a program has the key, not a session, and the handler asks for the key first. --- */
+  { method: 'GET', path: 'own-api', auth: 'user', handler: async ({ env, me }) => ownApiList(env, me, OWN_API_DEP) },
+  { method: 'POST', path: 'own-api', auth: 'user', handler: async ({ env, body, me }) => ownApiMake(env, me, body, OWN_API_DEP) },
+  { method: 'POST', path: 'own-api/drop', auth: 'user', handler: async ({ env, body, me }) => ownApiDrop(env, me, body) },
+  { method: 'GET', path: /^v1(?:\/(.*))?$/, auth: 'public', handler: async ({ req, env, url, m }) => ownApiRead({ req, env, url, what: m[1] || '', dep: OWN_API_DEP }) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
   /* Reporting and blocking (worker/safety.js). */
   { method: ['GET', 'POST', 'DELETE'], path: 'blocks', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
@@ -1808,7 +1827,8 @@ const ROUTES = checkRoutes([
   { method: ['GET', 'POST'], path: 'consents', auth: 'user', handler: async ({ env, p, method, body, me }) => { await stateTables(env); return consentRoute(env, me, p, method, body); } },
 
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
-    const name = str(body.name, 40) || null;
+    /* A name taken off is '', an answer no sign-in fills again (worker/oauth.js nameFill); one never given stays NULL. */
+    const name = str(body.name, 40) || (me.name == null ? null : '');
     let handle = str(body.handle, 60).toLowerCase();
     /* Others read both: nothing clearly sexual (worker/moderation.js). */
     if (sexualText(name) || sexualText(handle && handle.replace(/_/g, ' '))) return fail('text.sexual');
@@ -1934,8 +1954,9 @@ const ROUTES = checkRoutes([
     /* Whether I may write to each author not a friend: follow, then a yes, then the chat. */
     const chat = {};
     for (const r of results || []) if (!r.friend && r.user_id !== me.id && !(r.user_id in chat)) chat[r.user_id] = await chatStateOf(env, me, r.user_id);
+    const pro = await proAmong(env, (results || []).map(r => r.user_id));
     /* muted: whose posts I put away, so their profile says so and can undo it */
-    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id])), muted: (await mutedHandles(env, me.id)).map(x => x.handle) });
+    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id], false, pro)), muted: (await mutedHandles(env, me.id)).map(x => x.handle) });
   } },
 
   /* One post, whole: every set as it was done, for the post screen. Served
@@ -1957,7 +1978,7 @@ const ROUTES = checkRoutes([
     ).bind(id, me.id).first();
     if (!r || !(await canSee(env, me.id, r.user_id))) return fail('workout.none', 404);
     const chat = r.user_id === me.id || r.friend ? null : await chatStateOf(env, me, r.user_id);
-    const out = postRow(r, me, chat, true);
+    const out = postRow(r, me, chat, true, await proAmong(env, [r.user_id]));
     /* who liked it, a few, newest first — never anyone blocked either way */
     out.likers = ((await env.DB.prepare(
       `SELECT u.handle, u.name FROM likes l JOIN users u ON u.id = l.user_id
@@ -2045,6 +2066,7 @@ const ROUTES = checkRoutes([
        FROM friends f JOIN users u ON u.id = f.friend_id
        LEFT JOIN avatars a ON a.user_id = f.friend_id WHERE f.user_id = ?1`
     ).bind(me.id).all();
+    const pro = await proAmong(env, (results || []).filter(r => r.status === 'accepted').map(r => r.friend_id));
     return json({
       blocked: nb ? nb.n : 0, reports: mod ? mod.n : null,
       /* People asking to follow (worker/social.js), answered on the same tab. */
@@ -2058,6 +2080,8 @@ const ROUTES = checkRoutes([
         ava: r.status === 'accepted' && r.ava != null ? r.ava : null,
         // since when you are friends (a friend's profile); a request has no such date
         since: r.status === 'accepted' ? r.created_at : null,
+        // the frame and the label beside a friend's name: yes or no and nothing more; a request says nothing
+        pro: r.status === 'accepted' ? pro.has(r.friend_id) : null,
       })),
     });
   } },
@@ -2152,7 +2176,7 @@ const ROUTES = checkRoutes([
     if (!h) {
       await safetyTables(env);      // unreadSql reads the moderation holds
       const { results } = await env.DB.prepare(
-        `SELECT u.handle, u.name,
+        `SELECT u.id, u.handle, u.name,
                 (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
                  ORDER BY m.created_at DESC LIMIT 1) AS last_body,
                 (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
@@ -2166,7 +2190,11 @@ const ROUTES = checkRoutes([
                         UNION SELECT from_id FROM messages WHERE to_id=?1)
            AND ${notBlockedSql('u.id', '?1')}`
       ).bind(me.id).all();
-      return json({ threads: (results || []).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
+      /* Pro is said of those whose profile I may see, not of everyone I once wrote to. */
+      const sees = new Set(((await env.DB.prepare(`SELECT friend_id AS id FROM friends WHERE user_id = ?1 AND status = 'accepted'
+        UNION SELECT followee_id FROM follows WHERE follower_id = ?1 AND status = 'accepted'`).bind(me.id).all()).results || []).map(r => r.id));
+      const pro = await proAmong(env, (results || []).map(r => r.id).filter(id => sees.has(id)));
+      return json({ threads: (results || []).map(({ id, ...r }) => ({ ...r, pro: pro.has(id) })).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
     }
     const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
@@ -2190,7 +2218,8 @@ const ROUTES = checkRoutes([
     /* each message's reactions (worker/reactions.js), only where there are some */
     const ids = (results || []).map(m => m.id), rx = await reactionsFor(env, ids, me, other), cards = await sharesFor(env, ids);
     return json({
-      with: { handle: other.handle, name: other.name || other.handle },
+      with: { handle: other.handle, name: other.name || other.handle,
+        pro: await canSee(env, me.id, other.id) && (await proAmong(env, [other.id])).has(other.id) },
       can_send: can, revoke: !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
         rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
@@ -2355,6 +2384,8 @@ export default {
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
       /* AI reservations nobody settled or released (worker/ai-fault.js) */
       aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
+      /* photos held while Claude could not be asked (worker/moderation.js) */
+      photoRecheck(env, BODY_AI_DEP).catch(e => console.log('photorecheck', e && e.message)),
       /* food correction tokens older than 90 days (worker/food-fix.js) */
       foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
       /* the periods privacy.html states, for every table that has one (worker/retention.js) */

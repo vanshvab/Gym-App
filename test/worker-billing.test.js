@@ -15,7 +15,7 @@ function ok(c, m) { if (!c) throw new Error(m || 'not true') }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m ? m + ':' : '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)) }
 
 /* the seven AI items, all open or all closed */
-const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, bodyfat: v });
+const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, bodyfat: v, periods: v, year: v, strength: v, start: v, api: v });
 const DAY = 864e5, Z = s => Date.parse(s), WH = 'whsec_madeup';
 const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 const LIVE = { STRIPE_SECRET_KEY: 'rk_live_madeup', STRIPE_WEBHOOK_SECRET: WH, STRIPE_PRICE_MONTH: 'price_month', STRIPE_PRICE_YEAR: 'price_year' };
@@ -99,7 +99,7 @@ async function stand(env, o) {
     const e = await ent(W, a, Z('2027-04-14T23:59:59Z'));
     is([e.pro, e.source, e.status, e.until], [true, 'early', 'early', Z('2027-04-15T00:00:00Z')]);
     const x = await ent(W, a, Z('2027-04-15T00:00:00Z'));
-    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: 2 }]);
+    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, integrations: 2 }]);
     is(B.addMonths(Z('2026-11-30T00:00:00Z'), 3), Z('2027-02-28T00:00:00Z'), 'a launch on the 30th of November');
   });
   await t('accounts made at the launch or later have 14 days from their creation, to the second', async () => {
@@ -176,7 +176,7 @@ async function stand(env, o) {
     for (const v of ['', 'soon', '2027-13-45', '2099-01-01']) {
       const W = await stand(Object.assign({}, LIVE, { PRO_LAUNCH: v })), a = W.user('anna'), m = await W.me(a);
       is([m.launched, m.pro, m.enforced, m.canBuy, m.source], [false, true, false, false, null], v);
-      is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), programmes: null, statsMonths: null, integrations: null }, 'nothing is limited before the launch, ' + v);
+      is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), mesocycles: null, programmes: null, workouts: null, exercises: null, gyms: null, recipes: null, statsMonths: null, integrations: null }, 'nothing is limited before the launch, ' + v);
       is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.off', v);
     }
   });
@@ -292,7 +292,7 @@ async function stand(env, o) {
   });
   await t('Pro is 89 kr a month, and the prices are written in one place: no text, screen or page holds a copy', () => {
     is(B.BILL.prices, { month: 8900, year: 64900, currency: 'NOK' });
-    const files = ['worker/billing-mail.js', 'public/js/ui/screen-pro.js', 'public/js/core/pro.js', 'public/terms.html', 'public/privacy.html',
+    const files = ['worker/billing-mail.js', 'public/js/ui/screen-pro.js', 'public/js/core/pro.js', 'public/terms.html', 'public/privacy.html', 'public/uk/terms.html', 'public/uk/privacy.html', 'public/no/terms.html', 'public/no/privacy.html',
       ...fs.readdirSync(path.join(ROOT, 'public/js/data/strings')).map(f => 'public/js/data/strings/' + f)];
     const held = files.filter(f => /(^|[^\d.,])(49|89|649)([.,]\d\d)?(\s|&nbsp;|\\u00a0)*(kr|кр|NOK)\b/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')) || /(^|[^\d.,])(49|89|649)(\s|\\u00a0)*кр/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     is(held, []);
@@ -660,7 +660,7 @@ async function stand(env, o) {
   });
   /* ---------- the split before the payments (Ivan, 23 Dec: «воно вже є, і оплат просто немає. Уже розподілення повинно бути») ----------
      The settings are the ones in wrangler.toml, both environments, with no Stripe secret, and a launch date set: what the
-     first day looks like. No date is shipped now (Ivan, 24 Dec): test/pro-hidden.test.js holds that. */
+     first day looks like. The date that is shipped: test/pro-on.test.js. */
   const TOML = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8');
   const shipped = k => { const v = [...TOML.matchAll(new RegExp('^' + k + ' = "([^"]*)"', 'gm'))].map(m => m[1]); is([v.length, new Set(v).size], [2, 1], k + ' differs between the environments'); return v[0] };
   const DAY1 = () => Object.fromEntries(['PRO_SPLIT', 'PRO_LATER', 'STRIPE_PRICE_MONTH'].map(k => [k, shipped(k)]).concat([['PRO_LAUNCH', '2027-01-01']]));
@@ -669,7 +669,7 @@ async function stand(env, o) {
     const W = await bare(), at = Z(DAY1().PRO_LAUNCH + 'T00:00:00Z'), a = W.user('anna'), b = W.user('ben'); W.born(a, at - DAY); W.born(b, at + DAY);
     is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2027-01-01', '0']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-04-01T00:00:00Z')]);
     e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-16T00:00:00Z')]);
-    e = await ent(W, b, Z('2027-01-16T00:00:00Z')); is([e.pro, e.features], [false, { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: null }]);
+    e = await ent(W, b, Z('2027-01-16T00:00:00Z')); is([e.pro, e.features], [false, { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, integrations: null }]);
   });
   await t('as set but for the date, in the hours before the start (31 Dec, 18:00 UTC): everything is open to everyone, nothing is sold or refused, and an account made then still gets the 3 months', async () => {
     const real = Date.now, now = Z('2026-12-31T18:00:00Z'); Date.now = () => now;
@@ -678,7 +678,7 @@ async function stand(env, o) {
       for (const x of [a, b]) {
         const m = await W.me(x);
         is([m.launched, m.pro, m.status, m.until, m.enforced, m.canBuy, m.shop], [false, true, 'open', null, false, false, false]);
-        is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), programmes: null, statsMonths: null, integrations: null });
+        is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), mesocycles: null, programmes: null, workouts: null, exercises: null, gyms: null, recipes: null, statsMonths: null, integrations: null });
         is([await B.planRefuses(W.env, x, 'explain'), await B.integrationsFull(W.env, x.id, 99)], [false, false]);
         const e = await ent(W, x, Z('2027-01-01T00:00:00Z')); is([e.pro, e.source, e.until], [true, 'early', Z('2027-04-01T00:00:00Z')]);
       }
@@ -712,7 +712,7 @@ async function stand(env, o) {
     is((await W.call('POST', 'admin/pro/switch', { k: 'integrations', pro: true }, o)).status, 400);
   });
   await t('what the free plan holds is told to anyone, signed in or not', async () => {
-    const { W, a } = await free(), want = { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: 2 };
+    const { W, a } = await free(), want = { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, integrations: 2 };
     is((await W.call('GET', 'billing/plan', undefined, null)).data.free, want); gift(W, a); is((await W.me(a)).free, want);
   });
 
@@ -721,7 +721,7 @@ async function stand(env, o) {
   const EXPLAIN = { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' };
   await t('the owner sees every item of Pro with its number, all on; anyone else gets the 404 of a path that is not there', async () => {
     const { W, a, o } = await panel(), r = await W.call('GET', 'admin/pro/items', undefined, o); is(r.status, 200);
-    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['bodyfat', true, null], ['programmes', true, 5], ['statsMonths', true, 3], ['integrations', true, 2]]);
+    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['year', true, null], ['strength', true, null], ['start', true, null], ['integrations', true, 2], ['api', true, null]]);
     for (const who of [a, null]) is([(await W.call('GET', 'admin/pro/items', undefined, who)).status, (await W.call('POST', 'admin/pro/switch', { k: 'label', pro: false }, who)).status], [404, 404]);
     is(W.rows('SELECT * FROM pro_switch').length, 0);
   });
@@ -739,6 +739,15 @@ async function stand(env, o) {
     for (const k of ['programmes', 'statsMonths', 'integrations']) await set(k, false);
     const f = (await W.me(a)).features; is([f.programmes, f.statsMonths, f.integrations], [null, null, null]); is((await connect(W, a, 'C')).status, 200);
   });
+  await t('one\'s own things, 25 Dec: each number is lifted alone by the owner, and the sync takes over the free number whatever it is', async () => {
+    const { W, a, set } = await panel(), num = { mesocycles: 1, workouts: 5, exercises: 5, gyms: 2, recipes: 5 };
+    const has = async () => { const f = (await W.me(a)).features; return Object.fromEntries(Object.keys(num).map(k => [k, f[k]])) };
+    is(await has(), num);
+    for (const k of Object.keys(num)) { await set(k, false); is(await has(), Object.assign({}, num, { [k]: null }), k); await set(k, true) }
+    const ex = Array.from({ length: 9 }, (_, i) => ({ id: 'u_' + i, name: 'Mine ' + i })), blob = { customEx: ex, stw: ex, food: { custom: ex }, mesos: ex };
+    const r = await W.call('POST', 'state', { base: 0, enc: 'json', data: JSON.stringify(blob) }, a); is(r.status, 200, 'the sync refused what the plan does not hold: ' + JSON.stringify(r.data));
+    is(JSON.parse((await W.call('GET', 'state', undefined, a)).data.data), blob);
+  });
   await t('an item moved into Pro is not taken from anyone paying, holding a gift or in the free time', async () => {
     const { W, o, set } = await panel(), paid = W.user('p'), g = W.user('g'), tr = W.user('t'); for (const u of [paid, g]) W.born(u, Date.now() - 100 * DAY); W.born(tr, Date.now() - DAY);
     await set('label', false); await W.buy(paid); gift(W, g);
@@ -750,7 +759,7 @@ async function stand(env, o) {
     await set('label', false); await set('label', false); await set('label', true); await set('swap', true);
     is(W.rows('SELECT k, pro FROM pro_switch_log ORDER BY rowid'), [{ k: 'label', pro: 0 }, { k: 'label', pro: 1 }]);
     is(W.rows('SELECT k, pro FROM pro_switch'), [{ k: 'label', pro: 1 }]);
-    for (const [k, v] of [['coach', false], ['api', false], ['', false], ['label', 'no'], ['label', undefined]]) is((await set(k, v)).status, 400, k + v);
+    for (const [k, v] of [['coach', false], ['chat', false], ['', false], ['label', 'no'], ['label', undefined]]) is((await set(k, v)).status, 400, k + v);
     is(W.rows('SELECT k FROM pro_switch_log').length, 2);
     is(W.rows("SELECT note FROM admin_access WHERE route = 'pro/items' ORDER BY rowid").map(r => r.note), ['label: free', 'label: Pro', 'swap: Pro']);
   });

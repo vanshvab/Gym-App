@@ -52,15 +52,17 @@ best:{name:'Best power',l:['W for 5 seconds','W for 1 minute','W for 5 minutes',
 load:{name:'Load per week',l:D.map(d=>'week of '+d),ax:['28 September','13 December']},
 /* swimming */
 per100:p=>p+' per 100 metres',swim:(a,b,m)=>`Target for each interval: ${a}–${b} per 100${S}m. That is about ${m}${S}m in 5 minutes.`,
+/* words on the charts themselves */
+mt:'m',bl:['target','ride'],kind:{e:'easy',l:'long',h:'fast'},goalR:'meaning you could do 2 more',dot:'Dot: one day',recL:['legs still resting','upper body still resting'],
 /* charts and patterns */
 cseg:['Strength','Weight','Load','Sleep'],sample:' Example data.',
-str:{name:'Strength',l:MO.map(m=>'kg, '+m),ax:['January','June','December'],nt:'Bench press: your estimated one-rep max. The best result of each month.'},
+str:{name:'Strength',on:'Bench press: your estimated one-rep max',l:MO.map(m=>'kg, '+m),ax:['January','June','December'],nt:'The best result of each month.'},
 wt:{name:'Weight',l:Array.from({length:13},(_,i)=>i===12?'kg this week':'kg, '+weeks(12-i)+' ago'),ax:['12 weeks ago','today'],nt:'Daily jumps do not matter. The app works out how your weight changes in a week.'},
 loadN:'How much work the week held: gym, cycling, running and swimming together. One hour as hard as you can go is 100.',
 sleep:{name:'Sleep',l:Array.from({length:16},(_,i)=>i===15?'last night':(15-i)+S+one(15-i,'night','nights')+' earlier'),ax:['15 nights earlier','last night'],nt:'The app compares the night with your own usual and with 7 hours.'},
-pt:[{n:'Sleep',a:'under 6 h of sleep',b:'7 h of sleep or more',t:(a,b)=>`After nights of 7 hours or more, your strength is ${b} against the session before. After nights under 6 hours, ${a}.`},
-{n:'Caffeine',a:'late caffeine',b:'other days',t:(a,b)=>`When your last caffeine is less than 8 hours before bed, you sleep ${a}. On other days, ${b}.`},
-{n:'Stress',a:'a stressful day',b:'a calm day',t:(a,b)=>`After high-stress days you sleep ${a}, after calm ones ${b}.`}],
+pt:[{n:'Sleep',up:'Higher: stronger',a:'under 6 h of sleep',b:'7 h of sleep or more',t:(a,b)=>`After nights of 7 hours or more, your strength is ${b} against the session before. After nights under 6 hours, ${a}.`},
+{n:'Caffeine',up:'Higher: longer sleep',a:'late caffeine',b:'other days',t:(a,b)=>`When your last caffeine is less than 8 hours before bed, you sleep ${a}. On other days, ${b}.`},
+{n:'Stress',up:'Higher: longer sleep',a:'a stressful day',b:'a calm day',t:(a,b)=>`After high-stress days you sleep ${a}, after calm ones ${b}.`}],
 quiet:'Not enough data yet to say anything.',weeksA:n=>weeks(n),
 /* recovery */
 rseg:['Ride 2:08','Long run','Easy ride','Pool'],hoursA:h=>h+' '+one(h,'hour','hours'),

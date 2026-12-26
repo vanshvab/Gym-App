@@ -67,15 +67,15 @@ t('Cycle tile on Today: day 2 is the period; later the next period as a range of
   let {A}=await her('2026-04-26');
   let c=A.cycleTile(); is([c.id,c.value,c.sub],['cycle','Day 2','Period']);
   ({A}=await her('2026-05-10'));
-  /* forecast 5 Jun, range 24 May – 17 Jun (41 ±12, 80 % prediction interval: sample SD 8.404 of the 12 kept cycles × t(0.90, 11) 1.363 × √(13/12) = 11.92 → ±12 (audit F9)); from 10 May: 14 and 38 days; line 16/41 (no ring: Ivan, 14 Dec, no circles in the cycle; audit C8) */
-  c=A.cycleTile(); is([c.value,c.sub],['Day 16','Next period in 14–38 days']);
+  /* forecast 5 Jun, range 25 May – 19 Jun (41 days, 11 early to 14 late, worked by hand in test/cycle-import.test.js); from 10 May: 15 and 40 days; line 16/41 (no ring: Ivan, 14 Dec, no circles in the cycle; audit C8) */
+  c=A.cycleTile(); is([c.value,c.sub],['Day 16','Next period in 15–40 days']);
   ok(Math.abs(c.viz.line-16/41)<1e-12&&c.viz.ring===undefined,'line '+c.viz.line);
   ({A}=await her('2026-05-10','uk'));
-  is(A.cycleTile().sub,'Наступні місячні через 14–38 днів');
+  is(A.cycleTile().sub,'Наступні місячні через 15–40 днів');
   ({A}=await her('2026-05-28'));
-  is(A.cycleTile().sub,'Next period within 20 days');          // range already open (24 May), ends 17 Jun
+  is(A.cycleTile().sub,'Next period within 22 days');          // range already open (25 May), ends 19 Jun
   ({A}=await her('2026-06-20'));
-  is(A.cycleTile().sub,'15 days past the forecast');           // due 5 Jun, range to 17 Jun
+  is(A.cycleTile().sub,'15 days past the forecast');           // due 5 Jun, range to 19 Jun
   /* the figure is the cycle screen's own: the forecast's day */
   is(A.cycleTile().value,'Day '+A.cycPredict(A.cycleModelNow(),'2026-06-20').day);
 });

@@ -83,7 +83,7 @@ function actDelAsk(id){
    days and say so (F15: under "This week" they were the last 7 days with
    today's unfinished count in them). */
 function actWeekCard(){
-  const w=actWeek(1)[0], st=ST.sessions.filter(s=>s.date>=weekStart(today())&&(typeof sessionCounted!=='function'||sessionCounted(s))).length+w.st;
+  const w=actWeek(1)[0], st=ST.sessions.filter(s=>s.date>=w.ws&&(typeof sessionCounted!=='function'||sessionCounted(s))).length+w.st;
   const steps=dailyAvg('steps',7,addDays(today(),-1));
   /* the unit stays small beside the figure, as main drew it (<i>) */
   const c=(l,v,u)=>'<div><span class="tiny dim">'+esc(l)+'</span><b class="num">'+esc(v)+(u?'<i>'+esc(u)+'</i>':'')+'</b></div>';

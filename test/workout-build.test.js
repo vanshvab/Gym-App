@@ -218,5 +218,29 @@ t('an invalid workout is not saved',()=>{
   is(A.stwSave(W('bike',[])),null); is((A.ST.stw||[]).length,0);
 });
 
+/* ---------- what is typed (Ivan, 24 Dec: «Я хочу ще прописувати») ---------- */
+t('a time or a pace is read the way a person types it',()=>{
+  is([['3:20',200],['3:5',185],['1:05:00',3900],['5',300],['45',2700],['59',3540],['60',60],['90',90],['99',99],['300',180],['320',200],['420',260],['1030',630],['10500',3900],['180',180],['190',190],['3,5',210],['3.5',210],[' 4:20 ',260],['0:45',45],[4,240]].map(x=>[x[0],A.stwClock(x[0])]),
+    [['3:20',200],['3:5',185],['1:05:00',3900],['5',300],['45',2700],['59',3540],['60',60],['90',90],['99',99],['300',180],['320',200],['420',260],['1030',630],['10500',3900],['180',180],['190',190],['3,5',210],['3.5',210],[' 4:20 ',260],['0:45',45],[4,240]]);
+  is(['','0','0:00','3:75','abc','::','-5','1:2:3:4',null].map(A.stwClock),[null,null,null,null,null,null,null,null,null],'and what is no time is nothing');
+});
+t('a distance: kilometres on a run or a ride, metres in the pool; the other one is understood',()=>{
+  is([['5','run'],['1,5','run'],['0.4','run'],['400','run'],['42','bike'],['100','swim'],['1,5','swim'],['50','swim']].map(x=>A.stwMetres(x[0],x[1])),[5000,1500,400,400,42000,100,1500,50]);
+  is(['','0','x','1:20'].map(v=>A.stwMetres(v,'run')),[null,null,null,null]);
+});
+t('a typed number is read back as it was typed: every pace, every watt and every beat, whatever the threshold',()=>{
+  const bad=[];
+  for(const thr of [2.71,3.333,4,4.76])for(let p=120;p<=900;p++){const f=A.stwPct(1000/p,thr);if(f<20||f>300)continue;if(A.stwMS(1000/(thr*f/100))!==A.stwMS(p))bad.push(['pace',thr,p])}
+  for(const thr of [0.71,1.05,1.4])for(let p=50;p<=300;p++){if(A.stwMS(100/(thr*A.stwPct(100/p,thr)/100))!==A.stwMS(p))bad.push(['css',thr,p])}
+  for(const thr of [148,163.5,172,233,251,317])for(let v=60;v<=450;v++)if(Math.round(thr*A.stwPct(v,thr)/100)!==v)bad.push([thr,v]);
+  is(bad,[]);
+});
+t('a zone is told from typed numbers, and an edge a zone does not have is no edge',()=>{
+  is(['power','hr','pace','css'].map(m=>[1,2,3,4,5].map(z=>A.stwZoneOf(A.stwZoneTgt(m,z)))),[1,1,1,1].map(()=>[1,2,3,4,5]));
+  is([A.stwZoneOf({m:'pace',lo:78,hi:87.001}),A.stwZoneOf(null)],[0,0]);
+  is([1,3,5].map(z=>[A.stwOpenLo(A.stwZoneTgt('power',z)),A.stwOpenHi(A.stwZoneTgt('power',z))]),[[true,false],[false,false],[false,true]]);
+});
+t('every other sport is built by heart rate',()=>{is(A.STW_METRICS.other,['hr']);is(A.stwCheck(W('other',[step('work',1800,'hr',80,89)])),[]);is(A.stwCheck(W('other',[step('work',1800,'power',80)])).length>0,true)});
+
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

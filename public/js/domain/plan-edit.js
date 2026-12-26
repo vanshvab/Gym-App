@@ -44,6 +44,16 @@ function planRemap(m,map){
   });
 }
 
+/* The sets a week ended by hand held back are kept by day and place in the day (week-flow.js): they follow the movement,
+   or opening that week again would give them to its neighbour. to(d,s): the new [day, place], null when it is gone. */
+function planSlotRemap(m,to){
+  Object.keys(m.skip||{}).forEach(w=>{
+    const S=m.skip[w]; if(!S||!S.prev)return;
+    const p={}; Object.keys(S.prev).forEach(k=>{const a=k.split('.'),n=to(+a[0],+a[1]);if(n)p[n.join('.')]=S.prev[k]});
+    S.prev=p;
+  });
+}
+
 /* The sets a new movement starts with: three, as everywhere else, from the
    week the lifter is in. A block keeps a value per week; earlier weeks get
    none. */
@@ -110,13 +120,24 @@ function planAddSlot(m,di,exId,o){
 }
 function planDropSlot(m,di,si){
   const d=m&&m.days[di]; if(!d||!d.slots[si])return false;
-  d.slots.splice(si,1);return save();
+  d.slots.splice(si,1);planSlotRemap(m,(d,s)=>d!==di||s<si?[d,s]:s===si?null:[d,s-1]);return save();
 }
 function planMoveSlot(m,di,si,to){
   const d=m&&m.days[di]; if(!d)return false;
   const n=d.slots.length; if(si<0||si>=n||to<0||to>=n||si===to)return false;
   d.slots.splice(to,0,d.slots.splice(si,1)[0]);
+  planSlotRemap(m,(d,s)=>d!==di?[d,s]:s===si?[d,to]:[d,s-(s>si?1:0)+(s-(s>si?1:0)>=to?1:0)]);
   return save();
+}
+/* A movement goes to another day whole: its sets of every week, reps, rest and note. The superset it stood in stays
+   behind with its day, and one added for a priority muscle (plan-prio.js) belongs to its own day: here it is an
+   ordinary movement, as in a copied day. */
+function planSlotToDay(m,di,si,to){
+  const a=m&&m.days[di], b=m&&m.days[to]; if(!a||!b||di===to||!a.slots[si])return -1;
+  const sl=a.slots.splice(si,1)[0], at=b.slots.length; delete sl.ss; delete sl.pa;
+  b.slots.push(sl);
+  planSlotRemap(m,(d,s)=>d!==di||s<si?[d,s]:s===si?[to,at]:[d,s-1]);
+  save();return at;
 }
 /* The day's movements put back as they were before one was taken out: `was` is a copy made before (planSlotsCopy). */
 const planSlotsCopy=(m,di)=>JSON.parse(JSON.stringify(m.days[di].slots));

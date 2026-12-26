@@ -1,8 +1,16 @@
 # Handoff — 🏋 Training & programmes (executor, Sonnet), 14 Dec 2026
 
+## Мій зал (Іван, 25 грудня, v2)
+
+З «Інше», форми програми й обладнання партнерів вхід веде в `gyms`. Кожна картка залу показує свої тренажери. «Що тут є» відкриває категорії та групи обладнання. Позначки тренажерів лишилися в `no`, груп — в `eq`. Загальна кількість недоступних вправ враховує тільки зал. Тести — `gym-body`, `gyms-ui`, `screen-gym`.
+
 Older detail (T44, T43, T56, T-GX 2): the project doc `claude/handoff/training.md`.
 
 ## Done (in main)
+- **My programs, the new screen (Ivan, 24 Dec: «Давай цю папку поставимо», «можна додавати всі», «Все підтверджую»; pictures pm-1, pm-2, pq-1, pq-2)**: branch pr/my-programs-1224, shipped by the coordinator. Gyms are a filter (`plans.gym`), folders a sideways row of tiles with one of 71 pictures (`PLAN_PICS`, `img/plans`), the open one stands under it (`plans.open`). A program's gym is optional: chosen in its menu, else the last workout's. «+» = `planPlusSheet`, the plus tile = new folder. Hold and drag: into a folder, out through "No folder", order (`plan-drag.js`); right to left: delete, asked first.
+  - Labels (`lname`, `plab`…): the word and bar of a row are its first labels' colour; `planTags` / `planTag`. Data in `plan-folders.js`, stamped per key.
+  - Kept: a folder's colour and icon are stored and drawn only in "Move to…"; `fshut` is stored and has no control since a folder opens by a tap.
+  - Open: whether the colour and icon pickers of a folder stay beside the picture (removing them needs Ivan's yes); the placeholder "Cut, Bulk, Home gym…" names a gym as a folder.
 - **My gyms and the day card (Ivan, 22 Dec: «Ти обираєш, що там НЕМА, це легше»; «Це окей, все, одобрюю»; the day card: «Да, перший виглядає окей»; the cable handles: «Рукоятки топ»)** — PR of `domain/gyms.js`, `domain/gym-spot.js`, `core/gym-place.js`, `ui/screen-gyms.js`, then this PR (handles). Spec with every decision: `docs/team/specs/my-gyms.md`.
   - The gym is never asked before a workout: hand, place, habit, last (`gymChoice`). Place and own photo stay on the phone. An edit of a gym is stamped `at` and merged by id.
   - The warm-up advice leaves the day card when the workout has a warm-up block (`wadvInside`), and opens from that block; otherwise the row stays.
@@ -131,3 +139,20 @@ Question: is this the look you want, and should notes also be longer than 160 ch
 - One gate, `draftGate` (`domain/avoid.js`), where every workout starts (`beginDay`, `freeAgain`) and when a mark is made or taken off (`hurtSync`). A blocked movement keeps its place, marked, with a swap offered; the plan is never touched. A ready-made programme being created still swaps, and leaves a place out with a note where nothing fits.
 - `how:'move'`: "It hurts" shuts one movement. An older mark still shuts the place until the person answers (`injWide`).
 - Open: "When to see a doctor" is not in the code: its two source pages have not been read.
+
+## 25 Dec, from the coordinator: one strength verdict (Ivan: «Треба одна система. Професійно.»)
+
+- `liftTrend(exId, asOf)` now lives in `domain/strength.js` and is the one answer to "is this lift moving": My strength, Statistics,
+  the exercise list, the weekly report, the coach, the cut and the recomposition all read it. Nobody compares sessions on their own.
+- It is the strength screen's line through 16 weeks; `ref` and `now` are the line 30 days ago and today. `liftStep` (the last 3 sessions
+  against the 3 before, S13) is a part of it: for a lift with too few weeks for a line, and for a sudden fall. `step: true` says which.
+- A lift not trained for 3 weeks (was 6) has no verdict today; Statistics reads it on its last day.
+- Checked against `test/lift-hand.js`, the same rule written from the document and not from the code. Change the rule in both.
+
+## Мої межі (Іван, 26 грудня)
+
+У «Інше → Мої межі» шкала і журнал читають прямий тижневий обсяг через `volumeOf`. Журнал групує реальні записи за датою. Допоміжна робота розгортається окремо. Перевірка переходів і суми — `test/learn-journal.test.js`.
+
+## 26 Dec — Progress draw, #630
+
+On 48c47867 the English Progress draw exceeded the budget in CI. Reuse the minutes counted per sport and accumulate the total in the same order. The December regression measured 202 day reads before and 31 after. Local perf-budget 24/24, activity-card 22/22, activity-cards-real 6/6. No threshold or display changes. Restore #623 after the recovery PR frees its slot, then check the shortcut with #629 on production.
