@@ -2742,6 +2742,7 @@ details.why{margin-top:12px;border-radius:14px;background:var(--ctl);padding:0 1
 details.why[open]{padding-bottom:16px}
 details.why summary{min-height:46px;display:flex;align-items:center;font-size:var(--fs-sm);font-weight:600;cursor:pointer;list-style:none}
 details.why summary::-webkit-details-marker{display:none}
+.learn-inactive:not([open])>.k-list{display:none}
 details.why summary::after{content:"›";flex:none;display:grid;place-items:center;width:1em;height:1em;overflow:hidden;margin-left:auto;color:var(--fg-3);font-size:var(--fs-xl);transform:rotate(90deg)}
 details.why[open] summary::after{transform:rotate(-90deg)}
 details.why p{margin:0 0 14px;font-size:var(--fs-sm);line-height:1.45}

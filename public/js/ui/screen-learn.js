@@ -110,7 +110,7 @@ function lrnWeek(){
   }
   return uiStack(groups[0].length?uiList(groups[0],t('learn.attention')):'',
     groups[1].length?uiList(groups[1],t('learn.week')):'',
-    groups[2].length?'<details><summary>'+esc(t('learn.inactive',{n:groups[2].length}))+'</summary>'+uiList(groups[2])+'</details>':'');
+    groups[2].length?'<details class="learn-inactive"><summary>'+esc(t('learn.inactive',{n:groups[2].length}))+'</summary>'+uiList(groups[2])+'</details>':'');
 }
 function lrnMuscle(k){
   if(!Object.hasOwn(MUS,k))return viewLearn();
