@@ -80,6 +80,20 @@ async function run(o){
       is(await pg.evaluate(()=>document.querySelectorAll('#hdaystrip .ht-dot').length),0,'a dot before any order was set');
     });
 
+    await t('Pain names one place and counts distinct places',async()=>{
+      const labels=await pg.evaluate(()=>{
+        const before=ST.profile.inj;
+        try{
+          return [[],['shoulder'],['shoulder','shoulder'],['shoulder','knee']].map(areas=>{
+            ST.profile.inj=areas.map(area=>({area}));render();
+            return document.querySelector('#hdaystrip [data-k="pain"] .ht-sub').textContent;
+          });
+        }finally{ST.profile.inj=before;render()}
+      });
+      const expected=await pg.evaluate(()=>[t('nd.htPainWhere'),INJURY_AREAS.shoulder.n,INJURY_AREAS.shoulder.n,t('nd.htPainN',{n:2})]);
+      is(labels,expected,'shortcut subtitles');
+    });
+
     await t('every tile is one button and runs what it says, through the function the app already had',async()=>{
       for(const k of Object.keys(WANT)){
         const got=await pg.evaluate(a=>{eval(a.home);window.__calls=[];
