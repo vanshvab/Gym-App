@@ -137,6 +137,14 @@ const STREAK=(offs,moveOffs)=>{
         ok(/^Gym 3 2 h 35 min 100\.0%, Run(ning)? 3 1 h 15 min 100\.0%, (Bike|Cycling) 1 1 h 30 min 33\.3%, Swim(ming)? 1 time not recorded 33\.3%$/.test(r.rows),r.rows);
         ok(r.fig==='/img/sport-big/gym.webp',r.fig);
       });
+      await t('This week finds Monday once for all sessions',async()=>{
+        const reads=await p.evaluate(()=>{
+          const original=window.weekStart;let count=0;
+          window.weekStart=d=>{count++;return original(d)};
+          try{actWeekCard();return count}finally{window.weekStart=original}
+        });
+        ok(reads===1,'week starts: '+reads);
+      });
       await t('Statistics reads each day once for the total and all sport rows',async()=>{
         const reads=await p.evaluate(()=>{
           const original=window.actDays;let count=0;

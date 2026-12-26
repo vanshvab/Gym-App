@@ -6099,6 +6099,8 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ht-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ht-lb{font-size:var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden}
 .ht-sub{font-size:var(--fs-sm);color:var(--fg-3);white-space:nowrap;overflow:hidden}
+.ht-tile[data-k="pain"]{height:auto;min-height:128px}
+.ht-tile[data-k="pain"] .ht-sub{white-space:normal;overflow-wrap:anywhere}
 /* While a tile is lifted the strip makes room for its shadow without moving anything: more padding, the same
    amount of negative margin. */
 .ht-drag{scroll-snap-type:none;padding-top:20px;padding-bottom:24px;margin-top:-18px;margin-bottom:-18px}

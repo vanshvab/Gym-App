@@ -49,3 +49,8 @@ for the order to be his own («можливість налаштовувати �
 
 ## Open
 - Not tried on a real iPhone (Chrome touch emulation only): long-press callout suppression unverified on iOS Safari.
+
+The Pain tile on Health opens My body, the same screen as the profile tile. Back returns to Health.
+
+## 26 Dec — #623, second CI repair
+Run 52012854987 on 72818c57 lost the repeat field before focus while opening the workout editor. The typing sweep now waits for the initial draft read before collecting field ids. All four parts passed locally (117, 113, 112, 112). Verify the Health shortcut and #629 on production after green main.
