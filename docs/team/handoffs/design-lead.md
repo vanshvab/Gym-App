@@ -47,6 +47,13 @@ Ivan, 21 Dec: «Часом коли заходжу в апку меню зави
 - Follow-up: the island, the workout bar (`.wkbar`), the food pick bar (`.fselbar`) and `.k-bar` take `--tblag` off their `bottom`; `kitFit` fills to `vvFloor()` without the keyboard; `toastFit` (shell.js, interface zone, minimal) measures against `vvFloor()` and is refit when the lag changes.
 - Tests: `test/tabbar-resume-short.test.js`, `test/bottom-bars-resume-short.test.js` (each red with the fix taken out). Not verified on a real iPhone; the number pad (`.kpad`) is not corrected. `toastFit` lists `#wbar`, an id nothing has (the workout bar is `#wkbar`) — left as is, not this ticket.
 
+## The pad mid-screen and a sheet that did not show, on return to the app (26 Dec 2026, bug)
+Ivan, 26 Dec, a recording of a live workout: «Є такий баг / лаг, коли сидиш в кількох екранах».
+- The recording is the first look at the short window on a real iPhone: iOS cuts a fixed layer off at the short window's bottom edge, and draws the page down to the screen's. So moving a fixed layer down by `--tblag` (above) took it out of sight; the effort sheet on `vvFloor()` was all below the cut.
+- While the window is short, `lagPlace()` in `kit.js` sets `html.vvlag`: the fixed layers of the bottom edge and the full-height ones become `absolute`, moved by `--lagy` (the page's scroll). The pad takes `--tblag` now. `.k-bar` is not docked (fixed) meanwhile.
+- A new fixed layer that reaches the bottom edge goes into the `html.vvlag` list in `index.html`.
+- Test: `test/pad-resume-short.test.js`. It works the cut out itself, Chromium does not make one. Not verified on a real iPhone.
+
 ## Blank bottom bar over the page (20 Dec 2026, bug)
 Ivan, 20 Dec, screen recording of Add caffeine: «Якийсь чорний блок скролиться який перекриває контент. Треба виправити. Всюди де така фігня повторюється.»
 - Cause: `uiBar` (`.k-bar`) is sticky above the tab bar and paints `var(--bg)` with a top line. On a screen whose only bar control is a Save drawn `.k-idle` (hidden until something changes), the bar kept painting: an empty ~70 px slab the list scrolled under.

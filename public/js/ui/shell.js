@@ -530,7 +530,7 @@ function scrimGuard(){
   if(SHEET&&!live){renderSheet();fixed=true}
   else if(live&&scrimNow()>=SCRIMCLOSING){
     const sh=live.querySelector('.sheet'), r=sh&&sh.getBoundingClientRect();
-    const away=!sh||(r&&r.top>=window.innerHeight-4)||(sh.style.transform&&sh.style.transform!=='none');
+    const away=!sh||(r&&r.top>=(typeof vvFloor==='function'?vvFloor():window.innerHeight)-4)||(sh.style.transform&&sh.style.transform!=='none');
     if(away||live.style.background){sheetAtRest(live);fixed=true}
   }
   const locked=document.documentElement.classList.contains('sheet-open')||document.body.classList.contains('sheet-open');
