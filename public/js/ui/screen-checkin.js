@@ -26,7 +26,7 @@ const ckNext=I=>I.slice().sort((a,b)=>a.next<b.next?-1:a.next>b.next?1:0)[0];
 function ckTile(){
   const I=ckItems(), due=I.filter(x=>x.due);
   if(due.length)return{due:true,done:false,sub:ckUp(ckList(due))};
-  return{due:false,done:I.some(x=>x.done),sub:t('checkin.tNext',{d:fmtDate(ckNext(I).next)})};
+  return{due:false,done:I.every(x=>x.done),sub:t('checkin.tNext',{d:fmtDate(ckNext(I).next)})};
 }
 /* From a notification or the banner: Health, with the check-in over it. */
 function checkinOpen(){if(SHEET)closeSheet();CHAT=null;TAB='health';NAV=[];go('checkin')}

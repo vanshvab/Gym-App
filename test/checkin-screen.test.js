@@ -39,6 +39,16 @@ const DUE="ST.settings.msDay=5;ST.settings.msEvery=1;ST.profile.bw=[{date:'2026-
     ok(/^.*Tape$/m.test((await tile()).text),'the tile names what is due: '+(await tile()).text);
   });
 
+  await t('the shortcut ticks only when every visible check-in item was entered today',async()=>{
+    const badge=()=>pg.locator('#hdaystrip [data-k="checkin"] .ht-ok').count();
+    await pg.evaluate(DUE+"ST.profile.bw[0].date=today();ST.settings.ckSkipM=today();ST.settings.ckSkipP=today();"+HOME);
+    is(await badge(),0,'weight alone with both other items deferred');
+    await pg.evaluate("ST.profile.ms[0].date=today();"+HOME);
+    is(await badge(),0,'weight and tape');
+    await pg.evaluate("ST.profile.bp[0].date=today();"+HOME);
+    is(await badge(),1,'all three logged');
+  });
+
   await t('the tile names what is due, goes quiet when nothing is, and opens the check-in',async()=>{
     await pg.evaluate(DUE+HOME);
     ok(/Weight, tape, pics/.test((await tile()).text),(await tile()).text);
