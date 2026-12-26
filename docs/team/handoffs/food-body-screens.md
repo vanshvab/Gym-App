@@ -339,3 +339,7 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - `render()` now keeps the sideways place of a level's strips while a screen lies over it (`STRIPX`, app.js).
 - Open, for Ivan: the two Habits tiles are not buttons. Weigh-in could open the Weight trend screen, Food logging a list
   of the missed days with a way to fill each.
+
+## 26 Dec — CI issue #627 on 57f102ed
+
+The touch test read a missing drop target before releasing the gesture. Run timing-sensitive touches alone and wait for the 10:00 target before checking its label. All 16 checks pass locally. No diary code changed. Check the full main run after merge.
