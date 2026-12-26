@@ -17,7 +17,7 @@ const assert=require('node:assert/strict');
     limb:[{limb:'leg',side:'l',since:'2026-12-12'}],events:[{kind:'work',date:'2026-12-12',note:'Example'}]};
   try{
     await ev(x=>{Object.assign(ST.profile,x);save();TAB='me';NAV=[];render()},legacy);
-    await page.waitForTimeout(450);await page.reload();
+    await page.waitForTimeout(450);await page.reload({waitUntil:'domcontentloaded',timeout:30000});
     await page.waitForFunction(()=>typeof ST!=='undefined'&&ST.profile.gym?.asked&&document.querySelector('#view')?.children.length);
     await ev(()=>{TAB='me';NAV=[];render()});
     const data=()=>ev(keys=>Object.fromEntries(keys.map(k=>[k,ST.profile[k]])),Object.keys(legacy));
