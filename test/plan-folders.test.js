@@ -25,7 +25,7 @@
       to…"); another into a folder made on the way ("New folder…"), with no
       list to tick after it.
    5. NAME, COLOUR, ICON: the folder renamed and turned green from its menu;
-      a programme given a name, a note, pink and a star from its own sheet.
+      a programme given a name, a note, a shade of its own and a crown from its own sheet.
       Each shows where it is drawn.
    5b. THE GOAL AND THE LENGTH (Ivan, 27 Dec, of the picture «зараз / пропозиція»: «Так»). A programme never begun says
       how many days a week and for how many weeks (4 days; 5 weeks and a deload: 6), one of days in turn only its days.
@@ -188,12 +188,32 @@ async function twoDevices(A,base,a,b,read){
     await openF(F);
     await tap('.plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
     await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');await p.fill('#pl_goal','  Bench <100> kg ');
-    await tap('#pl_colors [data-v="pink"]',80);await tap('#pl_icons [data-v="star"]',80);await tap('#pl_save',300);
-    is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plbar').dataset.c]})()"),
-      ['UL heavy','Four days','pink','star','pink'],lang+': the programme has its new name, note, pink and a star, and its row a pink bar');
+    is(await a.value("[document.querySelector('#pl_show .plthing'),document.querySelector('#pl_nocolor').getAttribute('aria-pressed'),document.querySelector('#pl_noicon').getAttribute('aria-pressed')]"),[null,'true','true'],lang+': before any choice there is no colour and no icon');
+    /* A finger in the field: by hand, 20 % across and 25 % down between the mark's edges is saturation 20, brightness 75;
+       with the hue at 120 (green) that is r = b = .75*(1-.2)*255 = 153, g = .75*255 = 191 — #99bf99. */
+    await a.value("(function(){const h=document.querySelector('#pl_cp_h');h.value=120;h.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.plcpf').scrollIntoView({block:'center'});return 1})()");
+    const fb=await(await p.$('.plcpf')).boundingBox();
+    await p.mouse.move(fb.x+fb.width/2,fb.y+20);await p.mouse.down();await p.mouse.move(fb.x+16+(fb.width-32)*.2,fb.y+16+(fb.height-32)*.25,{steps:5});await p.mouse.up();
+    is(await a.value("[document.querySelector('#pl_color').value,document.querySelector('#pl_show .plbar').style.getPropertyValue('--lb'),document.querySelector('#pl_save').classList.contains('k-idle')]"),['#99bf99','#99bf99',false],lang+': a finger dragged in the field picks the shade under it, the row above wears it and Save shows');
+    await p.mouse.move(fb.x+fb.width*.9,fb.y+30);
+    is(await a.value("document.querySelector('#pl_color').value"),'#99bf99',lang+': once lifted, moving over the field changes nothing');
+    await a.value("(function(){const v=document.querySelector('#pl_cp_v');v.value=0;v.dispatchEvent(new Event('input',{bubbles:true}));return 1})()");
+    is(await a.value("[document.querySelector('#pl_color').value,+document.querySelector('#pl_cp_h').value,+document.querySelector('#pl_cp_s').value]"),['#000000',120,20],lang+': down to black, the hue and the saturation stay where they were');
+    await a.value("(function(){const v=document.querySelector('#pl_cp_v');v.value=75;v.dispatchEvent(new Event('input',{bubbles:true}));return 1})()");
+    await tap('#pl_icons [data-v="crown"]',80);await a.value("uiFormKeep()");
+    is(await a.value("(function(){const f=(formDraftOf('pl:"+UL+"')||{f:{}}).f;return[f.pl_color,f.pl_icon,Object.keys(f).some(k=>/_cp_/.test(k))]})()"),['#99bf99','crown',false],lang+': not saved yet, the colour and the icon are kept as a draft, the hands of the picker are not');
+    await tap('#pl_save',300);
+    is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plbar').style.getPropertyValue('--lb'),document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plthing').getAttribute('src')]})()"),
+      ['UL heavy','Four days','#99bf99','crown','#99bf99','/img/plans/crown.webp'],lang+': the programme has its new name, note, colour and crown, and its row wears both');
     await tap('.plrow[data-plan="'+UL+'"]');
     is(await a.textOf('#plannote'),'Four days',lang+': and its sheet shows the note');
     await a.value("(closeSheet(),1)");
+
+    /* 5a. What was picked before the picker changed (27 Dec), and what a folder is offered. */
+    is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),was=planLook(m),say=(c,i)=>{planLookSet(m,{color:c,icon:i});const d=document.createElement('div');d.innerHTML=planRowBits(m,planRowData()).bar;const g=d.querySelector('img');return[planLook(m).color,planLook(m).icon,d.querySelector('.plbar').dataset.c||'',g?g.getAttribute('src').split('/').pop().replace(/-(light|dark)/,''):!!d.querySelector('svg')]};const out=[say('pink','star'),say('blue','barbell'),say('red\"><b>','nonsense')];planLookSet(m,was);return out})()"),
+      [['pink','star','pink',true],['blue','barbell','blue','gym.webp'],['','','',false]],lang+': a colour and a line icon picked before stay as they were stored, a barbell is drawn as the dumbbell, and what is neither is none');
+    is(await a.value("(function(){const f=planFolderAdd('Old one');planFolderLook(f,{pic:'flame'});const d=document.createElement('div'),see=c=>{d.innerHTML=planPicStrip(c);return[d.querySelectorAll('.plpic').length,(d.querySelector('[aria-pressed=true]')||{dataset:{}}).dataset.v]};const out=[planFolderById(f).pic,see('flame'),see('f-ghost'),PLAN_PICS.concat(PLAN_PICS_CALM).filter(k=>PLAN_THINGS.includes(k)).length];planFolderDelete(f);return out})()"),
+      ['flame',[49,'flame'],[48,'f-ghost'],0],lang+': a folder that has a thing keeps it and shows it; any other is offered the 48 folders, and no icon of a programme');
 
     /* 5b. The goal and the length. */
     const goalOf=s=>a.value("(function(){const e=document.querySelector('"+s+" .plgoal');return e?e.textContent:null})()");
@@ -224,7 +244,7 @@ async function twoDevices(A,base,a,b,read){
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plfolder');
     is(await a.value("({f:planFolders().map(f=>[f.name,f.pic,f.shut]),inF:ST.mesos.filter(m=>planFolderOf(m)==='"+F+"').length,sort:planSort(),look:planLook(ST.mesos.find(x=>x.id==='"+UL+"')),name:ST.mesos.find(x=>x.id==='"+UL+"').name})"),
-      {f:[['Cut spring','f-eyes',false],['Home gym','',true]],inF:3,sort:'name',look:{color:'pink',icon:'star',note:'Four days',goal:'Bench <100> kg'},name:'UL heavy'},
+      {f:[['Cut spring','f-eyes',false],['Home gym','',true]],inF:3,sort:'name',look:{color:'#99bf99',icon:'crown',note:'Four days',goal:'Bench <100> kg'},name:'UL heavy'},
       lang+': names, pictures, the fold, the places and the sorting are all there after a reload');
 
     /* 8. Nothing else moved (the renamed plan is still the one that is on). */

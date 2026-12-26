@@ -402,10 +402,10 @@ const CONTROLS=[
       "go('planFolder');el('#pf_name').value='Cut';planLookPick('pf_pic',el('#pf_pics [data-v=f-ghost]'));planFolderSave();"+
       "const f=planFolders()[0].id;planPickToggle(P.id);planPickDone();"+
       "go('planFolder',{id:f});el('#pf_name').value='Cut 2027';planLookPick('pf_pic',el('#pf_pics [data-v=f-arm]'));planFolderSave();"+
-      "go('planLook',{id:P.id});el('#pl_note').value='Main block';el('#pl_goal').value='Bench 100 kg';planLookPick('pl_color',el('#pl_colors [data-v=pink]'));planLookSave();"+
+      "go('planLook',{id:P.id});el('#pl_note').value='Main block';el('#pl_goal').value='Bench 100 kg';el('#pl_cp_h').value=0;el('#pl_cp_s').value=100;el('#pl_cp_v').value=100;planCpMoved();planLookPick('pl_icon',el('#pl_icons [data-v=plates]'));planLookSave();"+
       "planFolderShut(f,true);planSortDo('recent');NAV=[]})()",
    read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&(planFolderById(planFolderOf(m))||{}).name==='Cut 2027');return[planFolders().filter(f=>f.name==='Cut 2027').map(f=>[f.name,f.pic,f.shut]),P?planLook(P):null,planSort()]})()",
-   also:x=>is(x,[[['Cut 2027','f-arm',true]],{color:'pink',icon:'',note:'Main block',goal:'Bench 100 kg'},'recent'],'the folder, the programme in it with its look, and the sorting')},
+   also:x=>is(x,[[['Cut 2027','f-arm',true]],{color:'#ff0000',icon:'plates',note:'Main block',goal:'Bench 100 kg'},'recent'],'the folder, the programme in it with its look, and the sorting')},
 
   {name:'the gym chosen above My programs and the folder left open on it',
    do:"(function(){const g=gymAdd('Garage'),f=planFolderAdd('Light'),x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);planGymSet(x,g);planMove(x,f);go('plans');plansGymSet(g);plansOpen(f);NAV=[]})()",

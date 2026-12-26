@@ -7166,7 +7166,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plv .k-row{min-height:66px}
 .plbar{display:block;width:4px;height:38px;border-radius:2px;background:var(--lc,transparent)}
 .plrow .k-pic,.plpick .k-pic{min-width:0}
-.plrow .k-pic:has(>.plbar:not([data-c])){display:none}
+.plrow .k-pic{gap:10px} .plrow .plbar:not([data-c]),.plrow .k-pic:has(>.plbar:not([data-c]):last-child){display:none}
+.plthing{display:block;width:44px;height:44px;object-fit:contain} .plbar[data-c="own"]{box-shadow:0 0 0 1px var(--line)}
 .plrow .k-sub>span{margin-right:6px}
 .plgoal{font-size:var(--fs-sm);font-weight:600;color:var(--fg);overflow-wrap:anywhere} .plrow .k-sub>.plgoal{display:block;margin:0} #pl_goalhint{margin:0}
 .pltagw{font-weight:600;color:var(--lc,var(--fg))}
@@ -7218,15 +7219,28 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 /* --pl-ink: how much the tone is darkened where it is drawn as an icon — none on the dark theme, a fifth on the
    light one, so the icon keeps 3:1 against its own tint (measured: 3.8–4.5 light, 3.9–4.7 dark). */
 .k-ic.pltile[data-c]{background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c),#000 var(--pl-ink,0%))}
-/* The pickers on the look screens: swatches and icons, 44 px each, the chosen one ringed. */
+/* The colours of a label: swatches, 44 px each, the chosen one ringed. */
 .plpicks{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.plsw,.plic{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2)}
+.plsw{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2)}
 .plsw i{width:22px;height:22px;border-radius:7px;background:var(--c,transparent);box-shadow:inset 0 0 0 2px var(--line-strong,var(--fg-3))}
 .plsw[data-c=""] i{background:none}
 .plsw:not([data-c=""]) i{box-shadow:none}
-.plsw[aria-pressed="true"],.plic[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
-.plpicks.pltile[data-c] .plic[aria-pressed="true"]{color:color-mix(in srgb,var(--c),#000 var(--pl-ink,0%))}
-.plpicks .plic[aria-pressed="true"]{color:var(--fg)}
+.plsw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+/* A programme's look (ui/plan-look.js): the field, saturation across and brightness up, the strip of hues, the icons. */
+.plpickh{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)} .plpickh .k-btn{flex:none;padding-inline:0;color:var(--fg-2)} .plpickh .k-btn[aria-pressed="true"]{color:var(--fg);font-weight:700}
+.plcp{display:grid;gap:var(--sp-2)}
+.plcpf{position:relative;height:150px;border-radius:16px;touch-action:none;cursor:crosshair;background:linear-gradient(0deg,#000,transparent),linear-gradient(90deg,#fff,hsl(var(--h,0) 100% 50%));box-shadow:inset 0 0 0 1px var(--line)}
+.plcpf input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.plcpf i{position:absolute;left:calc((100% - 32px)*var(--s,0)/100);top:calc((100% - 32px)*(100 - var(--v,0))/100);width:32px;height:32px;border-radius:10px;background:var(--now);border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);pointer-events:none}
+.plcpf:has(:focus-visible){outline:2px solid var(--fg);outline-offset:2px}
+.plcph{-webkit-appearance:none;appearance:none;display:block;width:100%;height:var(--tap);margin:0;background:none;touch-action:pan-y}
+.plcph::-webkit-slider-runnable-track{height:26px;border-radius:9px;background:linear-gradient(90deg,hsl(0 75% 56%),hsl(60 75% 48%),hsl(120 60% 46%),hsl(180 70% 42%),hsl(240 80% 64%),hsl(300 65% 56%),hsl(359 75% 56%))}
+.plcph::-moz-range-track{height:26px;border-radius:9px;background:linear-gradient(90deg,hsl(0 75% 56%),hsl(60 75% 48%),hsl(120 60% 46%),hsl(180 70% 42%),hsl(240 80% 64%),hsl(300 65% 56%),hsl(359 75% 56%))}
+.plcph::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:42px;margin-top:-8px;box-sizing:border-box;border-radius:11px;border:4px solid #fff;background:hsl(var(--h,0) 90% 55%);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.plcph::-moz-range-thumb{width:30px;height:42px;box-sizing:border-box;border-radius:11px;border:4px solid #fff;background:hsl(var(--h,0) 90% 55%);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.plcp.off .plcpf i{background:none}
+#pl_taghint{margin:0}
+.plthings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} .plthings .plpic{height:78px} .plthings .plthing{width:58px;height:58px}
 /* The list to tick (planPick): a ring that fills. */
 .plcheck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:var(--bg)}
 .plpick[aria-pressed="true"] .plcheck{background:var(--fg);box-shadow:none}
@@ -8175,6 +8189,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-onboard-start.js"></script>
 <script src="js/ui/screen-plan-look.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
+<script src="js/ui/plan-look.js"></script>
 <script src="js/ui/program-send.js"></script>
 <script src="js/ui/plan-switch.js"></script>
 <script src="js/ui/plan-days.js"></script>
