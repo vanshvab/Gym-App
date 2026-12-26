@@ -27,7 +27,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 
 /* Every tile and the function the app already had for it, with the arguments it must get. */
 const WANT={workout:['startDay'],meals:['addAt',null],weight:['healthToWeight'],checkin:['go','checkin'],
-  cycle:['go','cycle'],sore:['soreSheet',1],pain:['painSheet'],sleep:['feelSheet'],photos:['go','bpCam']};
+  cycle:['go','cycle'],sore:['soreSheet',1],pain:['go','myBody'],sleep:['feelSheet'],photos:['go','bpCam']};
 const FNS=[...new Set(Object.values(WANT).map(a=>a[0]))];
 /* The measurements are due today (the chosen weekday is today's, nothing measured yet, training began weeks ago)
    and she has a cycle, so all nine tiles are on the strip. */
@@ -80,6 +80,20 @@ async function run(o){
       is(await pg.evaluate(()=>document.querySelectorAll('#hdaystrip .ht-dot').length),0,'a dot before any order was set');
     });
 
+    await t('Pain names one place and counts distinct places',async()=>{
+      const labels=await pg.evaluate(()=>{
+        const before=ST.profile.inj;
+        try{
+          return [[],['shoulder'],['shoulder','shoulder'],['shoulder','knee']].map(areas=>{
+            ST.profile.inj=areas.map(area=>({area}));render();
+            return document.querySelector('#hdaystrip [data-k="pain"] .ht-sub').textContent;
+          });
+        }finally{ST.profile.inj=before;render()}
+      });
+      const expected=await pg.evaluate(()=>[t('nd.htPainWhere'),INJURY_AREAS.shoulder.n,INJURY_AREAS.shoulder.n,t('nd.htPainN',{n:2})]);
+      is(labels,expected,'shortcut subtitles');
+    });
+
     await t('every tile is one button and runs what it says, through the function the app already had',async()=>{
       for(const k of Object.keys(WANT)){
         const got=await pg.evaluate(a=>{eval(a.home);window.__calls=[];
@@ -95,12 +109,15 @@ async function run(o){
       await pg.evaluate(HOME);
     });
 
-    await t('a quick tap with a finger is still the tap: Pain opens "Where does it hurt?"',async()=>{
+    await t('a quick tap with a finger is still the tap: Pain opens My body and Back returns to Health',async()=>{
       await pg.evaluate(HOME);await P.settled();
       await pg.evaluate(()=>{const s=document.getElementById('hdaystrip'),e=s.querySelector('[data-k="pain"]');s.scrollLeft=e.offsetLeft-s.firstElementChild.offsetLeft});
       await pg.waitForTimeout(150);
       const c=await box('pain');await touch('touchStart',c);await pg.waitForTimeout(80);await touch('touchEnd');await pg.waitForTimeout(500);
-      ok(await pg.evaluate(()=>!!document.getElementById('painareas')),'the pain sheet did not open on a tap');
+      is(await pg.evaluate(()=>NAV.at(-1)?.screen),'myBody','pain shortcut destination');
+      is(await pg.locator('.bp-figure').count(),2,'front and back figures');
+      await pg.evaluate(()=>navBack());
+      await pg.waitForSelector('#hdaystrip');
       is(await pg.evaluate(()=>ST.settings.todayOrder),null,'a tap set an order');
       await pg.evaluate(HOME);
     });
@@ -164,6 +181,27 @@ async function run(o){
       ok(mid.x>100,'the strip did not scroll at the edge: scrollLeft '+mid.x);
       const k=await pg.evaluate(ids);
       ok(k.indexOf('workout')>=3,'the tile did not travel past the screen: '+k);
+    });
+    await P.close();
+  }
+
+  for(const lang of ['uk','en']){
+    const {P,pg}=await run({lang,page:{viewport:{width:320,height:640}}});
+    await t(lang+' pain shortcut fits every area and exposes its name to assistive technology',async()=>{
+      await pg.evaluate(ALL+HOME);
+      for(const k of await pg.evaluate(()=>Object.keys(INJURY_AREAS))){
+        const label=await pg.evaluate(k=>{
+          ST.profile.inj=[{area:k}];render();
+          return t('nd.htPain')+' '+INJURY_AREAS[k].n;
+        },k);
+        const tile=pg.getByRole('button',{name:label,exact:true});
+        ok(await tile.count()===1,'missing accessible name: '+label);
+        ok(await tile.evaluate(b=>{
+          const sub=b.querySelector('.ht-sub');
+          return sub.scrollWidth<=sub.clientWidth && sub.scrollHeight<=sub.clientHeight &&
+            sub.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom;
+        }),'clipped area: '+label);
+      }
     });
     await P.close();
   }
