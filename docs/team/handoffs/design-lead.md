@@ -12,6 +12,16 @@ with an iPhone's insets (59 / 34), a real touch, `renderBg()` in the middle of t
 - `test/bottom-bar-inset.test.js` (9 of 18 red with both taken out).
 - Open: Chromium only, no real iPhone; the new-exercise and plan-priority bars were not on screen in the sweep.
 
+## Every control has a place in the map (26 Dec 2026, #579)
+- Baseline 4558 → 6393, every key with its row in `test/ui-inventory.map.json`; `--write` reports none without a place
+  (measured again: 410 controls on 31 screens and sheets had none). No key removed; the app is not touched.
+- `test/ia-map.test.js` `SCREEN_OF`: my gyms, one service (`link`), the states of My programs, sheets that no `…Sheet`
+  function draws (they live on the screen that opens them). `ia.md` § 9: `gyPickSheet`, `mbGoalSheet`, already named in § 8.
+- The Sport pages drawn in Bike (`nd-form-home`, `nd-gear-in`, `nd-gear-off`, `nd-sport-edit`) say Bike, not Gym; the rows
+  of them already committed were corrected.
+- Open: a control that is not in the baseline is still only a NOTE of `ui-inventory`, so the list falls behind again until
+  someone runs `--grow` and `--write`. The person's own Sport modes (padel, yoga …) stand under Gym: ia.md has no mode for them.
+
 ## ui-inventory guards every control again (21 Dec 2026)
 The baseline had fallen ~1,500 keys behind: a control not in it is never checked (CLAUDE.md «Nothing goes»).
 - #265 (merge 402595cd0). `test/ui-inventory.test.js`: `DATA_ROWS` — a row of reference data is keyed as its list, not
