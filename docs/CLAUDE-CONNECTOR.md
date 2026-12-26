@@ -25,10 +25,12 @@ Nothing to configure on the server: no secrets, no keys.
 
 Paths outside `/api` are in `run_worker_first` in wrangler.toml (both blocks).
 
+The app's service worker leaves these addresses to the server (public/sw.js): it once answered `/oauth/authorize` itself and the person got a dark screen (27 Dec). A person who signs in through Google, Apple or the letter on the way is asked after it: the request id waits on the phone for its 10 minutes (ui/screen-claude.js claudeKept).
+
 Tools (all `readOnlyHint`): `get_overview`, `get_workouts`, `get_exercise_history` (Epley e1RM), `get_nutrition`, `get_body`, `get_recovery`. They read the account's synced snapshot (`user_state`), skip tombstoned records, and never return friends, drafts, settings or the private store (not in the snapshot). 300 tool calls per connection per hour.
 
 Tokens are stored only as SHA-256. Tables: `mcp_clients` (not personal), `mcp_requests`, `mcp_grants`, `mcp_tokens` — erased with the account.
 
-Tests: test/worker-mcp.test.js (the whole OAuth flow as Claude's documentation describes it, the tools, isolation between accounts, rotation, erase), test/claude-screen.test.js.
+Tests: test/worker-mcp.test.js (the whole OAuth flow as Claude's documentation describes it, the tools, isolation between accounts, rotation, erase), test/claude-screen.test.js, test/claude-connect-sw.test.js (a browser that already has the app).
 
 Not done yet: CIMD (Claude falls back to DCR, which works); write tools.
