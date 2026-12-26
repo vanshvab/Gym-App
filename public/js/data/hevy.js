@@ -628,7 +628,9 @@ function undoImport(id){
   out.foodDays=Object.keys(gone).length;
   const taken={}, back={};
   ST.food.log.forEach(x=>{if(x.imp)taken[x.date]=1});
-  (was.food||[]).forEach(o=>{if(!taken[o.date]){ST.food.log.push(o);back[o.date]=1}});
+  /* the tombstone stays; `back`, later than it, lets the entry stand in a merge (SYNC_GONE, as planRestore) */
+  (was.food||[]).forEach(o=>{if(!taken[o.date]){
+    ST.food.log.push(Object.assign({},o,{back:Math.max(Date.now(),(+goneAll()['food:'+o.id]||0)+1)}));back[o.date]=1}});
   out.back+=Object.keys(back).length;
 
   /* Kept, marked: see newImportBatch. `at` is when the person decided, so the

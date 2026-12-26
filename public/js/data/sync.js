@@ -304,7 +304,7 @@ function syncKeepDecisions(incoming,local){
    Where each kind lives is written once, here, because the merge is the
    only place that has to know. */
 const SYNC_GONE=[
-  ['food',       s=>(s.food||{}).log,    x=>x.id,  (s,v)=>{if(s.food)s.food.log=v}],
+  ['food',       s=>(s.food||{}).log,    x=>x.id,  (s,v)=>{if(s.food)s.food.log=v}, x=>x.back],   // put back by undoing an import (undoImport)
   ['foodCustom', s=>(s.food||{}).custom, x=>x.id,  (s,v)=>{if(s.food)s.food.custom=v}],
   ['ex',         s=>s.customEx,          x=>x.id,  (s,v)=>{s.customEx=v}],
   ['sess',       s=>s.sessions,          x=>x.id,  (s,v)=>{s.sessions=v}],

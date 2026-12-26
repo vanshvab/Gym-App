@@ -170,6 +170,42 @@ t('a Garmin archive imported on a new phone before signing in keeps its days',as
   is(B.ST.sessions.length,A.ST.sessions.length,'and the account\'s workouts arrived: ');
 });
 
+/* ---------- 26 Dec 2026: food an import had displaced, put back by its undo ---------- */
+t('food put back by undoing an import stays, on this phone and on a new one, after the sync',async()=>{
+  const W=await world(), A=W.dev(), day='2026-12-01', per=k=>({kcal:k,p:100,c:200,f:50});
+  const ids=X=>X.ST.food.log.map(x=>x.id).sort();
+  A.ST.food.log.push({id:'o1',date:day,name:'Oats',g:100,per:per(500),meal:'x',src:'Yazio',t:500},
+                     {id:'o2',date:day,name:'Rice',g:100,per:per(700),meal:'x',src:'Yazio',t:800});
+  A.save(); await A.syncNow(true);
+  const b=A.newImportBatch('food','f.csv',{app:'MacroFactor'});
+  A.importApply({app:'MacroFactor',n:{},acts:{bw:[],ms:[],foodDrop:[day],food:[{date:day,name:'Day',g:100,per:per(2500),t:null}]}},b);
+  A.save(); await A.syncNow(false);
+  is([A.ST.food.log.length,A.ST.food.log[0].name],[1,'Day'],'precondition: the file took the day: ');
+  A.undoImport(b.id); await A.syncNow(false);
+  is(ids(A),['o1','o2'],'this phone: ');
+  const B=W.dev(); await B.syncNow(true);
+  is(ids(B),['o1','o2'],'a new phone: ');
+  await conflict(A,B,X=>{X.ST.settings.unit=X.ST.settings.unit});
+  for(const [n,X] of [['A',A],['B',B]])is(ids(X),['o1','o2'],n+' after a merge: ');
+  /* put back is not for ever: deleting one of them afterwards still travels */
+  A.ST.food.log=A.ST.food.log.filter(x=>x.id!=='o1'); await new Promise(r=>setTimeout(r,5)); A.dropRec('food','o1'); A.save(); await A.syncNow(false);
+  await B.syncNow(true); await conflict(A,B,()=>{});
+  is([ids(A),ids(B)],[['o2'],['o2']],'deleted afterwards: ');
+});
+
+/* ---------- 26 Dec 2026: no deficit under 18, also when the state holds a cut as the goal and no phase ---------- */
+t('at 17 a stored goal of a cut with no phase opens maintenance, not a deficit; an adult keeps the cut',async()=>{
+  const W=await world(), y=new Date().getFullYear();
+  const open=(born)=>{const A=W.dev(), P=A.ST.profile;
+    P.sex='m';P.height=181;P.born=born;P.bday=born+'-01-01';P.goal='cut';
+    for(let i=30;i>=0;i--)A.addBW(85,A.addDays(A.today(),-i));
+    A.ST.food.phase=null; A.phaseAgeCheck(); const ph=A.curPhase(); return{A,kind:ph.kind}};
+  const teen=open(y-17), adult=open(y-30);
+  ok(teen.A.ageMinorNow(),'precondition: known to be under 18');
+  is([teen.kind,teen.A.ST.profile.goal],['maintain','maintain'],'17: ');
+  is([adult.kind,adult.A.ST.profile.goal],['cut','cut'],'30: ');
+});
+
 if(require.main===module)setImmediate(async()=>{
   for(const [n,f] of T){try{await f();pass++;console.log('PASS '+n)}
     catch(e){fail++;console.log('FAIL '+n+': '+(e.stack||e.message).split('\n').slice(0,3).join(' | '))}}
