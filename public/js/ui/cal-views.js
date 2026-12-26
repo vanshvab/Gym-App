@@ -74,7 +74,7 @@ function calCellTap(d){
   const p=calNav(), key=p.mv; if(!key){calTo(d);return}
   p.mv=null;p.at=d;p.ws=weekStart(d);p.op='';CALDAYS=key;calDayPick(d);
 }
-const calBack=at=>at===today()?'':uiBtn(t('cal.toToday'),"calTo('"+today()+"',true)",'ghost');
+const calBack=at=>at===today()?'':uiBtn(t('cal.toToday'),"calTo('"+today()+"',true)",'primary');
 
 function calMonthView(at,sc,p){
   const ym=at.slice(0,7), first=ym+'-01', gs=weekStart(first), last=addDays(calMonthStep1(first),-1), n=(loadDiff(gs,weekStart(last))/7+1)*7;
