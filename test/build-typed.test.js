@@ -13,11 +13,12 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   const P=await boot({lang:'en',seed:'lifter',clockRun:'2026-12-24T09:00:00+01:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}});
   if(!P){console.log('SKIP no browser\n\n0 passed, 1 failed');process.exit(1)}
   const p=P.page, ev=(f,a)=>p.evaluate(f,a), wait=n=>p.waitForTimeout(n||320), text=s=>ev(s=>[...document.querySelectorAll(s)].filter(e=>e.offsetParent!==null).map(e=>e.textContent).join(' | ').replace(/[\u00a0\u202f]/g,' '),s);
-  const seed=()=>ev(()=>{closeSheet();const T=today(),ago=n=>addDays(T,-n);ST.cal={};ST.stw=[];ST.forms={};ST.thr={};ST.activities=[];ST.injuries=[];if(ST.profile)ST.profile.limb=[];
+  // End the previous form before clearing fixtures. Its pending save can otherwise restore 9:00 between seed and open.
+  const seed=()=>ev(()=>{closeSheet();TAB='train';NAV=[];go('cal');const T=today(),ago=n=>addDays(T,-n);ST.cal={};ST.stw=[];ST.forms={};ST.thr={};ST.activities=[];ST.injuries=[];if(ST.profile)ST.profile.limb=[];
     thrSet('pace','run',4,ago(200));thrSet('power','bike',250,ago(200));thrSet('css','swim',1,ago(200));thrSet('hr','all',170,ago(200));thrSet('max','all',190,ago(200));thrSet('rest','all',50,ago(200));
     for(let i=1;i<=20;i++)ST.activities.push({id:'r'+i,type:'run',date:ago(i*3),dur:50,dist:9});ST.activities.push({id:'ri',type:'run',date:ago(12),dur:45,dist:9,laps:[1,2,3,4,5].map(()=>({s:240,km:1}))});save()});
   const R=`r=>stwIds([stwS('warm',10,'pace',70),stwR(4,[stwS('work',3,'pace',95,98),stwS('rest',2,'pace',40,77)]),stwS('cool',10,'pace',70)])`;
-  const open=async(sp,steps)=>{await seed();await ev(([sp,js])=>{TAB='train';NAV=[];go('cal');go('calEdit',{sport:sp,date:today()});if(js)sbSet((0,eval)(js)())},[sp,steps||'']);await wait()};
+  const open=async(sp,steps)=>{await seed();await ev(([sp,js])=>{go('calEdit',{sport:sp,date:today()});if(js)sbSet((0,eval)(js)())},[sp,steps||'']);await wait()};
   const step=async i=>{await p.locator('.sb-st').nth(i).tap();await wait()}, keys=async s=>{for(const k of s)await p.tap('#kpad [data-k="'+k+'"]')}, key=k=>p.tap('#kpad [data-k="'+k+'"]');
   const type=async(id,s)=>{await p.tap('#'+id);await wait(260);await keys(s)}, val=id=>ev(i=>$('#'+i).value,id), leaf=i=>ev(i=>JSON.parse(JSON.stringify(stwFlat(SB.steps)[i],(k,v)=>k==='id'?undefined:v)),i), seg=async w=>{await wait(650);await ev(w=>{const b=[...document.querySelectorAll('.sb button')].find(b=>b.textContent.trim()===w);b.click()},w);await wait()};
   try{
@@ -38,7 +39,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('what is no number is never kept: the last good one comes back on leaving',async()=>{
       await open('run',R);await step(1);const was=await leaf(1), a=await val('sb_a');await type('sb_a','9');is(await ev(()=>$('#sb_a').getAttribute('aria-invalid')),null);await ev(()=>{const c=sbCur();if(c)sbStep(safeId(c.id))});
-      await open('run',R);await step(1);await type('sb_a',['4',':','7','5']);is(await ev(()=>$('#sb_a').getAttribute('aria-invalid')),'true');await key('hide');is(await val('sb_a'),a);is(await leaf(1),was,'nor the 4:07 on the way to 4:75');is(await ev(()=>$('#sb_a').hasAttribute('aria-invalid')),false);
+      await open('run',R);await step(1);is(await val('sb_a'),a,'fresh run before invalid input');await type('sb_a',['4',':','7','5']);is(await ev(()=>$('#sb_a').getAttribute('aria-invalid')),'true');await key('hide');is(await val('sb_a'),a);is(await leaf(1),was,'nor the 4:07 on the way to 4:75');is(await ev(()=>$('#sb_a').hasAttribute('aria-invalid')),false);
     });
     await t('an emptied edge is no limit on that side',async()=>{
       await open('bike');await step(1);await type('sb_b',['del']);await key('hide');is((await leaf(1)).tgt.hi,150);is(await val('sb_b'),'');await ev(()=>{const c=sbCur();if(c)sbStep(safeId(c.id))});await wait();must(/from 163 W/.test(await text('.sb-st')),await text('.sb-st'));
