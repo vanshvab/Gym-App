@@ -72,11 +72,13 @@ export async function socialAllowed(env, me, kind, max, win) {
    - comments: 30 in 10 minutes and 300 a day;
    - friend requests: 60 a day, every call counted (a "no such nickname"
      answer too, so the route cannot stand in for the 60-an-hour lookup), and
-     at most 100 requests of one's own still waiting for an answer. */
+     at most 100 requests of one's own still waiting for an answer;
+   - invitations to train: 30 a day. */
 export const SOCIAL_LIMITS = {
   msg:     [[60, 10 * 60 * 1000], [1000, DAY]],
   comment: [[30, 10 * 60 * 1000], [300, DAY]],
   request: [[60, DAY]],
+  invite:  [[30, DAY]],
 };
 export const PENDING_OUT_MAX = 100;
 export async function socialWithin(env, me, kind) {

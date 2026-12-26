@@ -233,6 +233,35 @@ t('no owner configured: nobody is the owner',async()=>{
   is((await W.call('GET','reports',undefined,a)).status,403);
 });
 
+t('a post and a message held by moderation are hidden wherever they can be read',async()=>{
+  const W=await world(), a=W.user('anna'), b=W.user('bjorn'); await W.friends(a,b);
+  await W.workout(a,'w1','Legs');
+  await W.call('POST','messages',{to:'bjorn',body:'first'},a); await W.call('POST','messages',{to:'bjorn',body:'second'},a);
+  is((await W.call('GET','workout?id=w1',undefined,b)).status,200,'precondition: ');
+  const ids=rows(W,'SELECT id FROM messages WHERE body = ?','second');
+  is(ids.length,1,'precondition: the message is stored');
+  W.DB.db.prepare("INSERT INTO mod_holds VALUES ('workout','w1',?,1)").run(a.id);
+  W.DB.db.prepare("INSERT INTO mod_holds VALUES ('message',?,?,1)").run(ids[0].id,a.id);
+  is((await W.call('GET','workout?id=w1',undefined,b)).status,404,'the post by its address: ');
+  const th=async who=>(await W.call('GET','messages',undefined,who)).data.threads.map(x=>x.last_body);
+  is(await th(b),['first'],'the list of chats: ');
+  /* the author sees their own, as in the feed and the chat */
+  is((await W.call('GET','workout?id=w1',undefined,a)).status,200,'the author: '); is(await th(a),['second'],'the author: ');
+});
+t('an invitation and a friend request follow the rules of a message: a banned person, the words, a count a day',async()=>{
+  const W=await world(), a=W.user('anna'), b=W.user('bjorn'); W.user('carl'); await W.friends(a,b);
+  const inv=(note,place)=>W.call('POST','invites',{starts_at:Date.now()+9e6,guests:['bjorn'],note,place},a);
+  is((await inv('Legs at six','Gym')).status,200,'precondition: ');
+  const {sexualText}=await import('../worker/moderation.js'), bad=['sex tonight','porn','nudes'].find(sexualText);
+  ok(bad,'precondition: a phrase the filter knows');
+  is((await inv(bad)).data.error,'text.sexual','the note: '); is((await inv('ok',bad)).data.error,'text.sexual','the place: ');
+  let n=1; while(n<100&&(await inv('n '+n)).status===200)n++;
+  ok(n<=30,'no more than 30 a day, got '+n);
+  W.DB.db.prepare("INSERT INTO mod_actions (id,user_id,action,reason,created_at) VALUES ('x',?,'ban','spam',1)").run(a.id);
+  is((await inv('hi')).data.error,'mod.banned','an invitation: ');
+  is((await W.call('POST','friends/request',{handle:'carl'},a)).data.error,'mod.banned','a friend request: ');
+});
+
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);
