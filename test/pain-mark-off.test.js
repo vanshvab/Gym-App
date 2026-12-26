@@ -37,10 +37,12 @@ const ok=(c,what,got)=>{if(c){pass++;console.log('PASS '+what)}else{fail++;conso
     const mv=await p.evaluate(()=>{ST.profile.inj=[{area:'knee',how:'move',since:today(),off:['s_leg_press']}];painAdd('knee');const a=injuries()[0].how;painAdd('knee');return{a,x:injuries()}});
     ok(mv.a==='tweak'&&mv.x.length===1&&mv.x[0].how==='move'&&mv.x[0].off.join()==='s_leg_press',lang+': the single movements stay named',mv);
     await p.evaluate(()=>{ST.profile.inj=[{area:'knee',how:'tweak',since:'2026-11-02',off:[],dx:'meniscus, no deep bend',clinic:true}];save();painSheet()});await p.waitForTimeout(400);
+    await P.tapWatch();
     await tap('knee');const gone=await at();
     await p.locator('#island .iact').tap({timeout:4000});await p.waitForTimeout(300);
     const back=await p.evaluate(()=>injuries());
-    ok(!gone.length&&back.length===1&&back[0].dx==='meniscus, no deep bend'&&back[0].since==='2026-11-02',lang+': a mark with a doctor\'s words can be put back whole',{gone,back});
+    const how=back.length?null:await P.tapLog();             // red on CI three times on 26 Dec, never alone: the line says what the page received
+    ok(!gone.length&&back.length===1&&back[0].dx==='meniscus, no deep bend'&&back[0].since==='2026-11-02',lang+': a mark with a doctor\'s words can be put back whole',{gone,back,how});
     ok(P.clean(),lang+': no page errors',P.errors);
     await P.close();
   }));
