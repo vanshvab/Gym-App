@@ -13959,6 +13959,13 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|textbox|Bench press # kg, stronger back…": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|textbox|What this program is for": {
   "tab": "train",
   "mode": "gym",

@@ -27,6 +27,12 @@
    5. NAME, COLOUR, ICON: the folder renamed and turned green from its menu;
       a programme given a name, a note, pink and a star from its own sheet.
       Each shows where it is drawn.
+   5b. THE GOAL AND THE LENGTH (Ivan, 27 Dec, of the picture «зараз / пропозиція»: «Так»). A programme never begun says
+      how many days a week and for how many weeks (4 days; 5 weeks and a deload: 6), one of days in turn only its days.
+      A goal typed in "Change look" stands under the name, in the row and on the card of the one that is on; with none
+      typed there is no line, and cleared it is stored as ''. The goals do not clash (Ivan, 27 Dec: «всі дані повинні
+      дружити»): while a record is prepared for, the record is the one line shown and the words come back after it; the
+      food's own goal is named beside the field, and typing here moves neither it, nor the diet phase, nor the block's.
    6. A fold kept from before and sorted by name; everything above is so after a
       real reload.
    7. DELETE THE FOLDER: asked first; then the folder is gone and all 4
@@ -181,13 +187,34 @@ async function twoDevices(A,base,a,b,read){
     await tap('#pf_save',300);
     await openF(F);
     await tap('.plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
-    await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');
+    await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');await p.fill('#pl_goal','  Bench <100> kg ');
     await tap('#pl_colors [data-v="pink"]',80);await tap('#pl_icons [data-v="star"]',80);await tap('#pl_save',300);
     is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plbar').dataset.c]})()"),
       ['UL heavy','Four days','pink','star','pink'],lang+': the programme has its new name, note, pink and a star, and its row a pink bar');
     await tap('.plrow[data-plan="'+UL+'"]');
     is(await a.textOf('#plannote'),'Four days',lang+': and its sheet shows the note');
     await a.value("(closeSheet(),1)");
+
+    /* 5b. The goal and the length. */
+    const goalOf=s=>a.value("(function(){const e=document.querySelector('"+s+" .plgoal');return e?e.textContent:null})()");
+    const said=(lang==='uk'?'Ціль: ':'Goal: ')+'Bench <100> kg';
+    is([await goalOf('.plnowb'),await a.value("[...document.querySelectorAll('.plgoal')].every(e=>e.closest('[data-plan]').dataset.plan==='"+UL+"')")],[UL===await a.value("ST.mesos.find(m=>m.active).id")?said:null,true],lang+': the goal typed stands on its own programme and on no other');
+    const FOOD="JSON.stringify([ST.profile.goal,ST.food.phase||null,ST.mesos.map(m=>m.goal)])", food0=await a.value(FOOD);
+    const ON="ST.mesos.find(m=>m.active)";
+    await a.value("(planLookSet("+ON+",{goal:'Bench <100> kg'}),render(),1)");
+    is(await goalOf('.plnowb'),said,lang+': on the card of the one that is on');
+    await a.value("(planLookSet("+ON+",{goal:'Build muscle, bulk'}),render(),1)");
+    is(await a.value(FOOD),food0,lang+': a goal typed for a programme moves neither the food goal, nor the phase, nor the block\'s own');
+    await a.value("("+ON+".peak={lifts:['s_bench_press'],weeks:4,start:today(),test:addDays(today(),20),base:{}},render(),1)");
+    is(await a.value("[document.querySelectorAll('.plnowb .plgoal').length,/^(Record|Рекорд): /.test(document.querySelector('.plnowb .plgoal').textContent),document.querySelector('.plnowb .plgoal').textContent.includes('Build muscle')]"),[1,true,false],lang+': while a record is prepared for, one line stands there: the record');
+    await a.value("("+ON+".peak.off=true,render(),1)");
+    is(await goalOf('.plnowb'),(lang==='uk'?'Ціль: ':'Goal: ')+'Build muscle, bulk',lang+': stopped, the person\'s own words are back');
+    await a.value("(delete "+ON+".peak,1)");
+    is(await a.value("(planLookSet("+ON+",{goal:''}),render(),[ST.plans.pgoal["+ON+".id],document.querySelectorAll('.plnowb .plgoal').length])"),['',0],lang+': cleared, it is stored as an empty value and the line is gone');
+    await a.value("(planLookSet(ST.mesos.find(m=>m.id==='"+UL+"'),{goal:'Bench <100> kg'}),render(),1)");
+    is(await a.value("(function(){const say=m=>{const d=document.createElement('div');d.innerHTML=planRowBits(m,planRowData()).sub;return d.textContent};const m=programMeso('ul4',null,4);m.active=false;const x=say(m);m.plain=true;return[x,say(m)]})()"),
+      lang==='uk'?['4 дні на тиждень · 6 тижнів','4 дні']:['4 days a week · 6 weeks','4 days'],lang+': a programme never begun says its days a week and its weeks, one of days in turn its days');
+    is(await a.value("(function(){const was=ST.profile.goal,out=['cut','bulk'].map(k=>{ST.profile.goal=k;const d=document.createElement('div');d.innerHTML=viewPlanLook({id:'"+UL+"'});return d.querySelector('#pl_goalhint').textContent.includes(DIET_KIND_N[k])});ST.profile.goal=was;return out})()"),[true,true],lang+': beside the field stands the food goal of now');
 
     /* 6. Folded, sorted by name, and all of it after a reload. */
     await tap('#plsort',350);await tap('#plsorts [data-sort-by="name"]',260);
@@ -197,7 +224,7 @@ async function twoDevices(A,base,a,b,read){
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plfolder');
     is(await a.value("({f:planFolders().map(f=>[f.name,f.pic,f.shut]),inF:ST.mesos.filter(m=>planFolderOf(m)==='"+F+"').length,sort:planSort(),look:planLook(ST.mesos.find(x=>x.id==='"+UL+"')),name:ST.mesos.find(x=>x.id==='"+UL+"').name})"),
-      {f:[['Cut spring','f-eyes',false],['Home gym','',true]],inF:3,sort:'name',look:{color:'pink',icon:'star',note:'Four days'},name:'UL heavy'},
+      {f:[['Cut spring','f-eyes',false],['Home gym','',true]],inF:3,sort:'name',look:{color:'pink',icon:'star',note:'Four days',goal:'Bench <100> kg'},name:'UL heavy'},
       lang+': names, pictures, the fold, the places and the sorting are all there after a reload');
 
     /* 8. Nothing else moved (the renamed plan is still the one that is on). */
@@ -252,6 +279,8 @@ async function twoDevices(A,base,a,b,read){
     r=await twoDevices(a,base,"(planFolderReorder(1,0),planSortSet('name'))","planMove(ST.mesos.find(m=>m.id==='"+FB+"'),'"+G+"')",READ);
     is(r.onB,{f:[['Bulk',false,''],['Cut',false,'']],fb:G,plans:3,sort:'name'},'two devices: the order and the sorting set on one, and a move made on the other, all arrive');
     is(r.onA,r.onB,'two devices: the same on the first device');
+    r=await twoDevices(a,base,"planLookSet(ST.mesos.find(m=>m.id==='"+FB+"'),{goal:'Squat 140 kg'})","planLookSet(ST.mesos.find(m=>m.id==='"+FB+"'),{note:'Winter'})","(function(){const l=planLook(ST.mesos.find(m=>m.id==='"+FB+"'));return[l.goal,l.note]})()");
+    is([r.onA,r.onB],[['Squat 140 kg','Winter'],['Squat 140 kg','Winter']],'two devices: a goal typed on one and a note on the other both survive, on both');
     ok(a.clean(),'two devices: nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
   }

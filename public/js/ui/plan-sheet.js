@@ -15,14 +15,23 @@ function planTile(ic,color){
    unfinished or finished says that first. D is worked out once for a list
    (planRowData). A row in the search (`found`) is neither dragged nor swiped. */
 const planRowData=()=>({gyms:planGymMap(),labels:planLabels()});
+/* What the programme is for, on a line of its own; nothing without one. One goal at a time (Ivan, 27 Dec: «всі дані
+   повинні дружити»): the record it is preparing for (plan-peak.js) while that is on, else the lifter's own words.
+   The goal of the food (profile.goal, the diet phase) is another thing and is neither read nor changed here. */
+const planPeakAhead=m=>peakOn(m)&&m.peak.test>=today();
+function planGoalText(m){
+  if(planPeakAhead(m))return t('plans.goalPeak',{name:m.peak.lifts.map(x=>exTitle(x)).join(', '),date:fmtDate(m.peak.test,{day:'numeric',month:'long'})});
+  const g=planLook(m).goal; return g?t('plans.goalIs',{goal:g}):'';
+}
+function planGoalHtml(m){const g=planGoalText(m);return g?'<span class="plgoal">'+esc(g)+'</span>':''}
 function planRowBits(m,D){
   const st=planStatus(m), g=D.gyms[m.id], tags=planLabelsOf(m,D.labels), hue=(tags.find(l=>l.color)||{}).color||planLook(m).color;
   const at=st.weeks?t('train.planAtWeek',{w:st.week,of:st.weeks}):t('train.planAtWeekPlain',{w:st.week});
   const word=st.s==='active'?t('plans.stActive')+', '+at:st.s==='stopped'?t('plans.stStopped')+', '+at:st.s==='done'?t('plans.stDone'):'';
   const bits=(word?['<span class="plst">'+esc(word)+'</span>']:[]).concat(tags.map(l=>'<span class="pltagw"'+(l.color?' data-c="'+l.color+'"':'')+'>'+esc(l.name)+'</span>'));
-  if(!bits.length)bits.push('<span>'+esc(t('plans.daysN',{n:m.days.length}))+'</span>');
+  if(!bits.length)bits.push('<span>'+esc(st.weeks?t('plans.perWeek',{n:m.days.length})+' · '+t('plans.weeksN',{n:st.weeks}):t('plans.daysN',{n:m.days.length}))+'</span>');
   if(g)bits.push('<span>'+esc(gyName(gymFace(g)))+'</span>');
-  return{st:st.s,bar:'<i class="plbar"'+(hue?' data-c="'+hue+'"':'')+' aria-hidden="true"></i>',sub:bits.join(' ')};
+  return{st:st.s,bar:'<i class="plbar"'+(hue?' data-c="'+hue+'"':'')+' aria-hidden="true"></i>',sub:planGoalHtml(m)+bits.join(' ')};
 }
 function planRowHtml(m,D,found){
   const x=planRowBits(m,D);

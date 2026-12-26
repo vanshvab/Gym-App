@@ -94,7 +94,7 @@ function planNowHtml(m,D){
   const at=st.weeks?t('train.planAtWeek',{w:st.week,of:st.weeks}):t('train.planAtWeekPlain',{w:st.week});
   const f=planFolderById(planFolderOf(m)), left=Math.max(0,st.days-st.day), sub=[g?gyName(gymFace(g)):'',st.weeks?'':at].filter(Boolean).join(', ');
   return'<div class="plnow"><button type="button" class="plrow plnowb" data-plan="'+esc(m.id)+'" data-st="'+st.s+'" onclick="planSheet(\''+m.id+'\')">'+
-    '<span class="k-sub plnowt"><b>'+esc(t('plans.stActive'))+'</b>'+(f?' · '+esc(t('plans.inFolder',{name:f.name})):'')+'</span><b class="k-label">'+esc(m.name)+'</b>'+(sub?'<span class="k-sub">'+esc(plansCap(sub))+'</span>':'')+'</button>'+
+    '<span class="k-sub plnowt"><b>'+esc(t('plans.stActive'))+'</b>'+(f?' · '+esc(t('plans.inFolder',{name:f.name})):'')+'</span><b class="k-label">'+esc(m.name)+'</b>'+planGoalHtml(m)+(sub?'<span class="k-sub">'+esc(plansCap(sub))+'</span>':'')+'</button>'+
     (tscTodayOn()?'<button type="button" class="plplay" id="plplay" aria-label="'+esc(t('tabsc.today'))+'" onclick="tscToday()">'+icon('play',24)+'</button>':'')+planWeeksHtml(m,st)+
     (st.weeks?'<p class="plnowl"><span>'+esc(plansCap(at))+'</span><span>'+esc(left?t('plans.leftWeek',{n:left}):t('plans.weekDone'))+'</span></p>':'')+planTwoHtml(m)+'</div>';
 }
@@ -472,6 +472,8 @@ function viewPlanLook(p){
   const look=planLook(m);
   const body='<div class="k-body" id="pl_form">'+
     uiField({id:'pl_name',label:t('plans.name'),value:m.name,oninput:'uiDirty(this)'})+
+    uiStack(uiField({id:'pl_goal',label:t('plans.lookGoal'),value:look.goal,place:t('plans.lookGoalPlace'),oninput:'uiDirty(this)'}),
+    '<p class="tiny muted" id="pl_goalhint">'+esc(t(planPeakAhead(m)?'plans.lookGoalPeak':'plans.lookGoalFood',{kind:DIET_KIND_N[dietKind(ST.profile.goal)]}))+'</p>')+
     uiField({id:'pl_note',label:t('plans.lookNote'),value:look.note,place:t('plans.lookNotePlace'),oninput:'uiDirty(this)'})+
     planLookPickers('pl',look.color,look.icon,[''].concat(PLAN_ICONS.filter(i=>i!=='folder')))+
     '<input type="hidden" id="pl_id" value="'+esc(m.id)+'"></div>';
@@ -519,7 +521,7 @@ function planLookSave(){
   if(!m){back();return}
   if(!val('pl_name').trim()){if(n)n.focus();return}
   const draft=planFormId('pl','#pl_id');
-  planLookSet(m,{name:val('pl_name'),note:val('pl_note'),color:val('pl_color'),icon:val('pl_icon')});
+  planLookSet(m,{name:val('pl_name'),goal:val('pl_goal'),note:val('pl_note'),color:val('pl_color'),icon:val('pl_icon')});
   uiFormDone(draft);
   back();
 }

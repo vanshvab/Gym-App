@@ -14,8 +14,8 @@
      fcolor {<folder id>: 'blue'}         its colour, '' = none (PLAN_COLORS)
      ficon  {<folder id>: 'flame'}        its icon, '' = the folder (PLAN_ICONS)
      in     {<plan id>:   '<folder id>'}  '' = in no folder
-     pcolor, picon, pnote {<plan id>: …}  a programme's colour, icon and the
-                                          lifter's own line about it
+     pcolor, picon, pnote, pgoal {<plan id>: …}  a programme's colour, icon, the
+                                          lifter's own line about it, its goal
      fpic   {<folder id>: 'f-ghost'}      its picture (PLAN_PICS), '' = the plain
                                           folder
      pgym   {<plan id>: '<gym id>'}       the gym it is for, '' = any gym
@@ -43,6 +43,7 @@
    attaches the record (plansEdit). */
 
 const FOLDER_NAME_MAX=40, PLAN_NOTE_MAX=160;
+const PLAN_GOAL_MAX=60;   // @source S343
 /* The small set a folder or a programme can be dressed in. Colours are names,
    not values: what 'blue' looks like is the theme's business (index.html,
    .pltile). Icons are the app's own line icons (ui/icons.js) — no emoji: they
@@ -50,7 +51,7 @@ const FOLDER_NAME_MAX=40, PLAN_NOTE_MAX=160;
 const PLAN_COLORS=['','red','orange','amber','green','teal','blue','violet','pink'];
 const PLAN_ICONS=['folder','barbell','flame','flash','heart','star','target','calendar','trendUp','weight','person','timer'];
 const PLAN_SORTS=['manual','recent','name'];
-const PLANS_MAPS=['fname','ford','fshut','fcolor','ficon','in','pcolor','picon','pnote',
+const PLANS_MAPS=['fname','ford','fshut','fcolor','ficon','in','pcolor','picon','pnote','pgoal',
   'fpic','pgym','lname','lcolor','lord','plab'];
 const plansMap=x=>(x&&typeof x==='object'&&!Array.isArray(x))?x:{};
 function plansRead(){
@@ -137,19 +138,21 @@ function planFolderLook(id,look){
   if(look.pic!==undefined&&planPicOk(look.pic)!==planPicOk(R.fpic[id])){P.fpic[id]=planPicOk(look.pic);moved=true}
   return moved?save():false;
 }
-/* A programme's own dress: {color, icon, note}. The icon '' is "none chosen":
-   the screen draws its default. */
+/* A programme's own dress: {color, icon, note, goal}. The icon '' is "none chosen":
+   the screen draws its default. The goal is the lifter's own words and may be
+   none: the app never fills it in. */
 function planLook(m){
   const P=plansRead(), id=m?m.id:'';
-  return{color:planColorOk(P.pcolor[id]),icon:planIconOk(P.picon[id]),note:typeof P.pnote[id]==='string'?P.pnote[id]:''};
+  return{color:planColorOk(P.pcolor[id]),icon:planIconOk(P.picon[id]),note:typeof P.pnote[id]==='string'?P.pnote[id]:'',goal:typeof P.pgoal[id]==='string'?P.pgoal[id]:''};
 }
-const planNoteClean=t=>String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,PLAN_NOTE_MAX);
+const planNoteClean=(t,max)=>String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,max||PLAN_NOTE_MAX);
 function planLookSet(m,look){
   if(!m||!look)return false;
   const P=plansEdit(), was=planLook(m); let moved=false;
   if(look.color!==undefined&&planColorOk(look.color)!==was.color){P.pcolor[m.id]=planColorOk(look.color);moved=true}
   if(look.icon!==undefined&&planIconOk(look.icon)!==was.icon){P.picon[m.id]=planIconOk(look.icon);moved=true}
   if(look.note!==undefined&&planNoteClean(look.note)!==was.note){P.pnote[m.id]=planNoteClean(look.note);moved=true}
+  if(look.goal!==undefined&&planNoteClean(look.goal,PLAN_GOAL_MAX)!==was.goal){P.pgoal[m.id]=planNoteClean(look.goal,PLAN_GOAL_MAX);moved=true}
   if(look.name!==undefined){const n=String(look.name).replace(/\s+/g,' ').trim().slice(0,60);if(n&&n!==m.name){m.name=n;moved=true}}
   return moved?save():false;
 }
