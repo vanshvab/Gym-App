@@ -2133,9 +2133,9 @@ function actWhen(r,W){
 }
 /* How many days of the window each sport was done on, any of them ('all'), and the minutes that settle a tie. */
 function actCount(W,D){
-  const n={all:0},m={};
-  for(let d=W.from;d<=W.to;d=addDays(d,1)){const x=D.by[d],ks=actKinds(x,'all');if(ks.length)n.all++;ks.forEach(k=>{n[k]=(n[k]||0)+1;m[k]=(m[k]||0)+x[k].m})}
-  return{n:n,ks:Object.keys(m).sort(otherLast((a,b)=>n[b]-n[a]||m[b]-m[a]))};
+  const n={all:0},m={};let total=0;
+  for(let d=W.from;d<=W.to;d=addDays(d,1)){const x=D.by[d],ks=actKinds(x,'all');if(ks.length)n.all++;ks.forEach(k=>{n[k]=(n[k]||0)+1;m[k]=(m[k]||0)+x[k].m;total+=x[k].m})}
+  return{n,m,total,ks:Object.keys(m).sort(otherLast((a,b)=>n[b]-n[a]||m[b]-m[a]))};
 }
 /* The sport the card is about: the chosen one, or the period's most frequent. */
 const actLead=(N,pick)=>pick!=='all'?pick:N.ks[0]||'gym';
@@ -2145,12 +2145,12 @@ const actDaysTxt=(k,n)=>ACT_DAYS[k]?t(ACT_DAYS[k],{n:n}):t('train.actDaysOf',{n:
 function actMins(W,D,pick){let m=0;for(let d=W.from;d<=W.to;d=addDays(d,1))actKinds(D.by[d],pick).forEach(k=>{m+=D.by[d][k].m});return m}
 function activityCard(){
   const r=actSumRange(), W=actWindow(r,ACTOFF), D=actDays(), pick=actPick(D), N=actCount(W,D), n=N.n[pick]||0, lead=actLead(N,pick);
-  const days=actDaysTxt(pick,n), num=fmtNum(n), when=actWhen(r,W), big=sportBigSrc(lead), min=actMins(W,D,pick);
+  const days=actDaysTxt(pick,n), num=fmtNum(n), when=actWhen(r,W), big=sportBigSrc(lead), min=pick==='all'?N.total:N.m[pick]||0;
   const ks=N.ks.slice(); if(pick!=='all'&&ks.indexOf(pick)<0)ks.push(pick);
   const title=r==='y'?W.from.slice(0,4):new Date(W.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'}), top=Math.max(1,...ks.map(k=>N.n[k]||0));
   /* the pictures are on the screen already when a sport is tapped: drawn again at once, without a blink */
   const pic=k=>ACT_SEEN.strip?sportPic(k).replace(/loading="lazy" decoding="async"/g,'decoding="sync"'):sportPic(k);
-  const row=k=>{const m=actMins(W,D,k);
+  const row=k=>{const m=N.m[k]||0;
     return'<button type="button" class="acsrow" aria-pressed="'+(k===pick)+'"'+(sportBigSrc(k)?' data-big="'+sportBigSrc(k)+'"':'')+' onclick="setActSport(\''+k+'\')"><span class="p">'+pic(k)+'</span>'+
       '<span class="nm"><b>'+esc(actName(k))+'</b><small>'+esc(m?trdHM(m):t('train.actNoTime'))+'</small></span>'+
       '<b class="num">'+fmtNum(N.n[k]||0)+'</b><i class="ln'+(k===lead?' s':'')+'" style="--w:'+((N.n[k]||0)/top*100).toFixed(1)+'%"></i></button>'};

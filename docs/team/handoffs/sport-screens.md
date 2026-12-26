@@ -116,3 +116,7 @@ main on 14 Dec (palettes #53, radar #59, food #56/#62, water #57, plans #61) and
 ## 26 Dec — Full calendar
 
 Approved changes 9d0bdc42 and 7ce341b1 keep the week selected in Sport and show a primary Back to today button away from today. Regression in cal-screen. Verify the return on the live site after CI.
+
+## Progress performance on #623 (26 Dec)
+
+CI 52010064935 on 1d68aa5c exceeded the Progress draw budget after #631. This week now uses actWeek’s Monday for every session. The regression counted six calls before and one after. Activity and Garmin tests passed, perf-budget 24/24.
