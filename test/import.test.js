@@ -689,6 +689,21 @@ t('signed out, the assistant is not asked at all',async()=>{
   is(A.io.toasts.length,0,'and nothing was said about it: ');
 });
 
+/* 26 Dec 2026: an inch mark in a name opened a quoted cell and swallowed the rows up to the next one, with no error. */
+t('an inch mark inside a name does not swallow the rows after it; a quoted cell still holds its comma and line',()=>{
+  const A=boot();
+  is(A.parseCSV('a,b\nSub 12" roll,1\nRice,2\nPizza 10" thin,3\n').map(r=>r.join('|')),['a|b','Sub 12" roll|1','Rice|2','Pizza 10" thin|3']);
+  is(A.parseCSV('a,b\n"x, ""y""\nz",1\n "p, q",2\n'),[['a','b'],['x, "y"\nz','1'],[' p, q','2']]);
+});
+t('0,125 is an eighth, not a hundred and twenty-five; 2,534 stays two and a half thousand',()=>{
+  const A=boot();
+  is(['0,125','-0,250','0,5','2,534','12,500'].map(A.parseNum),[0.125,-0.25,0.5,2534,12500]);
+});
+t('a day the calendar does not have is no day',()=>{
+  const A=boot();
+  is(['2026-02-31','31.04.2026','2026-02-29','2028-02-29','2026-12-31'].map(x=>A.parseDay(x)),[null,null,null,'2028-02-29','2026-12-31']);
+});
+
 Promise.all(LATER).then(()=>{
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
