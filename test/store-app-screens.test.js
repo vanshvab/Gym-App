@@ -24,6 +24,11 @@ const UA={ios:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKi
   android:'Mozilla/5.0 (Linux; Android 15; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36'};
 /* The partner programme and the owner's own screens are in no store user's way: the first is off (PARTNER_ON), the second is the owner's. */
 const SKIP=/partner|ambassador|admin/i;
+/* Putting the website on the Home Screen: the sweeps force instDue/instWay to draw it, but in a store app instWay() is ''
+   (ui/install-card.js), which the test below asserts instead. */
+const SKIP_STORE=/^(screen training: put it on the phone|sheet install)/;
+/* The key on My API is named by the person; the seed calls it "iPhone" (test/own-api-seed.js). */
+const OWN_NAME=/^screen ownapi/;
 const read=()=>{
   const out=[];
   document.querySelectorAll('body *').forEach(e=>{
@@ -46,9 +51,10 @@ const read=()=>{
     const pg=P.page, N=os+' '+lang+': ', bad=[]; let n=0;
     const run=js=>pg.evaluate(js=>{(0,eval)(js)},js);
     const look=async(what,sheet)=>{
+      if(SKIP_STORE.test(what))return true;
       const r=await pg.evaluate(read); if(sheet&&!r.open)return false;
       n++;if(r.pay)bad.push(what+' [a way to pay] '+r.pay);
-      for(const [k,re] of [...Object.entries(BAD),['other',OTHER[os]]])for(const x of r.x)if(re.test(x))bad.push(what+' ['+k+'] '+x.slice(0,110));
+      for(const [k,re] of [...Object.entries(BAD),['other',OTHER[os]]])for(const x of r.x)if(re.test(x)&&!(k==='other'&&OWN_NAME.test(what)))bad.push(what+' ['+k+'] '+x.slice(0,110));
       return true};
     await run(SIGNBACK+'ST.settings.lang="'+lang+'";'+PRO+'render()');
     const lost=[];
@@ -66,6 +72,7 @@ const read=()=>{
       'the scanner that cannot start':"NAV=[];toast(t(osKind()==='iphone'?'food.scanNoWorker':'food.scanNoWorkerDev'))",'a refused save':"SAVEWARN=0;onSaveFailed()"})){await run(js);await pg.waitForTimeout(120);await look(w)}
     await t(N+n+' screens and sheets: no price, no way to pay, nothing "coming", no other platform, no browser',async()=>ok(!bad.length,bad.length+'\n    '+[...new Set(bad)].slice(0,25).join('\n    ')));
     await t(N+'the walk was a walk: nearly every screen drew and most sheets opened',async()=>ok(lost.length<=3&&n>200&&sheets>40,JSON.stringify({n,sheets,lost})));
+    await t(N+'the store app never offers to put the website on the Home Screen',async()=>eq(await pg.evaluate(()=>instWay()),''));
     await t(N+'an invitation opened in the app is not taken for one opened inside another app',async()=>eq(await pg.evaluate(()=>invInApp()),false));
     if(os==='ios'){
       await pg.goto(pg.url().split('?')[0]+'?web',{waitUntil:'load'});await pg.waitForTimeout(900);

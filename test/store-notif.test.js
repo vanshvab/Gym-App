@@ -18,7 +18,9 @@ const BAD=/safari|chrome|browser|home screen|браузер|головн\S+ ек
     catch(e){console.log('boot failed: '+e.message)}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
     const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), text=()=>ev(()=>[...document.querySelectorAll('#view,#scrim,#island')].map(e=>e.innerText).join(' ')), N=lang+(app?' app: ':' website: ');
-    if(!app)await t(N+'Settings still lead to the home screen steps',async()=>{eq(await ev(()=>pushState()),'home');await ev(()=>{NAV=[];TAB='me';go('setNotif')});ok(BAD.test(await text()));await ev(()=>pushOn());ok(/Safari/.test(await text()))});
+    if(!app)await t(N+'Settings still lead to the home screen steps',async()=>{eq(await ev(()=>pushState()),'home');await ev(()=>{NAV=[];TAB='me';go('setNotif')});ok(BAD.test(await text()));await ev(()=>pushOn());
+      /* the install steps, or first the step before them on a phone whose records are in this browser alone (inst.onlyT) */
+      const x=await text();ok(/Safari/.test(x)||x.includes(await ev(()=>t('inst.onlyT'))),x)});
     else{
       await t(N+'Settings say notifications are not in this version, and nothing there is a dead button',async()=>{
         for(const s of ['settings','setNotif']){await ev(s=>{NAV=[];TAB='me';go(s)},s);const x=await text();ok(!BAD.test(x),x)}
