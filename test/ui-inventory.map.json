@@ -9969,6 +9969,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "install-card|button|I’m ill": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "install-card|button|Monday # November: Lower Heavy, Done; load #": {
   "tab": "train",
   "mode": "gym",
@@ -22156,6 +22163,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-gym-edit|button|I’m ill": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-gym-edit|button|Monday # November: Lower Heavy, Done; load #": {
   "tab": "train",
   "mode": "gym",
@@ -22492,6 +22506,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-gym-month|button|I’m ill": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-gym-month|button|My programs": {
   "tab": "train",
   "mode": "gym",
@@ -22745,6 +22766,13 @@
   "view": "як є"
  },
  "nd-sport-gym|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -23410,6 +23438,13 @@
   "view": "як є"
  },
  "nd-sport-reset|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-reset|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -24361,6 +24396,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-all|button|Recaps": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-all|button|Share my activity": {
   "tab": "prog",
   "mode": "all",
@@ -24537,6 +24579,13 @@
   "view": "як є"
  },
  "nd-stats-bike|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "bike",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-bike|button|Recaps": {
   "tab": "prog",
   "mode": "bike",
   "screen": "viewProg",
@@ -24775,6 +24824,13 @@
   "view": "як є"
  },
  "nd-stats-gym|button|Quads #": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-gym|button|Recaps": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -25075,6 +25131,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-other|button|Recaps": {
+  "tab": "prog",
+  "mode": "other",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-other|button|Weekly report": {
   "tab": "prog",
   "mode": "other",
@@ -25216,6 +25279,13 @@
   "view": "як є"
  },
  "nd-stats-swim|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "swim",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-swim|button|Recaps": {
   "tab": "prog",
   "mode": "swim",
   "screen": "viewProg",
@@ -29611,13 +29681,6 @@
   "block": "planFolder",
   "view": "як є"
  },
- "planLook|button|Amber": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
  "planLook|button|Alarm clock": {
   "tab": "train",
   "mode": "gym",
@@ -29625,7 +29688,42 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Amber": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Anchor": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Barbell": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Blue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Calendar": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29681,6 +29779,13 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Flame": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Game controller": {
   "tab": "train",
   "mode": "gym",
@@ -29688,7 +29793,35 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Green": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Growth": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Heart": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Ice cream": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Lightning": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29709,7 +29842,35 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|No color": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|No icon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Orange": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Person": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Pink": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29723,7 +29884,21 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Red": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29751,6 +29926,34 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Star": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Target": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Teal": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Timer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Toaster": {
   "tab": "train",
   "mode": "gym",
@@ -29759,6 +29962,20 @@
   "view": "як є"
  },
  "planLook|button|Top hat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Violet": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Weight": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29807,161 +30024,14 @@
   "block": "planLook",
   "view": "як є"
  },
- "planLook|textbox|Bench press # kg, stronger back…": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Barbell": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Blue": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Calendar": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Flame": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Green": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Growth": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Heart": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Lightning": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|No color": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Orange": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Person": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Pink": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Program": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Red": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Star": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Target": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Teal": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Timer": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Violet": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Weight": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
  "planLook|textbox|#pl_name": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|textbox|Bench press # kg, stronger back…": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -33363,6 +33433,69 @@
   "block": "recap",
   "view": "як є"
  },
+ "recap weeks|button|# – # November, # sets in the week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Weekly report": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Kcal": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Sets": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
  "recap wt|button|Close": {
   "tab": "prog",
   "mode": null,
@@ -33860,6 +33993,55 @@
   "block": "recap",
   "view": "як є"
  },
+ "recapList years|button|#, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|April #, # workout, # run": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|February #, # workouts": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|tab|#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|#, # days, Still going": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
  "recapList|button|Back": {
   "tab": "prog",
   "mode": null,
@@ -33868,6 +34050,13 @@
   "view": "як є"
  },
  "recapList|button|November": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|November #, # workouts": {
   "tab": "prog",
   "mode": null,
   "screen": "recapList",
@@ -43115,6 +43304,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "tab-prog|button|Recaps": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "tab-prog|button|Romanian Deadlift": {
   "tab": "prog",
   "mode": "gym",
@@ -43516,6 +43712,13 @@
   "view": "як є"
  },
  "tab-train|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "tab-train|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",

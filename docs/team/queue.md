@@ -18,6 +18,13 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 | research | research | competitor voices (Apple RSS), Garmin / Apple watch gaps | — |
 | Body algorithm audit (A4), Today tile grid and Garmin slider (🎨B2), CI gate (🛡3), Archive (📚), Redesign Food screen blocks (🎨D) | — | done; handoff only if not written yet | — |
 
+## Recaps page and its Statistics block (Ivan, 26 Dec 2026)
+«Сторінка дуже дивна, як і сам блок. Назва не відповідає вмісту. Та й 2026 року немає. Треба виправити. А також зробити стильовіше. В стилі сайту. Розподіли задачу між агентами, постав в чергу.»
+- (a) `ai`: the running year in the list, marked as still going; the name covers years and months. Done in the PR that adds this entry.
+- (b) design-lead: restyle of the page (`recapList`) and of its block in Statistics (`recapEntry`). Ivan picked variant A on 27 Dec, with a switch between the years: «Подобається варіант А по підсумкам, але також повинні бути інші роки. Щоб можна було і переключатись між 24-м, 25-м, 26-м та іншими». Built in the same PR.
+- (c) the same PR: the year switch as a slider, the screen of the month by weeks, the running month on the list. Ivan, 27 Dec: «Перемикачі років слайдером», «Додай … тижні. Зроби професійніше. Якісніше. Зручніше».
+- (c) qa-reviewer: checks both (a) and (b); both are built.
+
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).
 - Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right; her calorie target on her phone.
