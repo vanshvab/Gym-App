@@ -109,6 +109,7 @@ async function changes(){
       eq(await ev(()=>location.search),'','the request id left in the address');
       eq(await wide(),false,'wider than 320 px');
       for(const k of ['seeTrainS','seeFoodS','seeBodyS','seeRecS','seeTipsS','never','canFoot']){const w=await ev(k=>window.t('claude.'+k),k);ok(s.indexOf(w)>=0,'not said: '+w)}
+      eq(await ev(()=>[...document.querySelectorAll('.k-screen .k-label,.k-screen .k-sub')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent)),[],'a line of the consent cut short');
       eq(await ev(()=>document.querySelector('.k-screen [role=switch]').getAttribute('aria-checked')),'false','changes allowed before the person said so');
       await pg.click('.k-screen [role=switch]');eq(await ev(()=>document.querySelector('.k-screen [role=switch]').getAttribute('aria-checked')),'true');
       await pg.click('.k-screen button[onclick^="claudeDecide"][onclick$="true)"]');await called(/^POST decide/);

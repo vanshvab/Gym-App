@@ -86,7 +86,7 @@ function claudeMadeName(r){
 }
 function claudeMadeList(){
   const l=claudeRecent(); if(!l.length)return'';
-  return stGroup(t('claude.madeT'),l.map(r=>uiRow({raw:true,label:esc(claudeMadeName(r)),sub:esc(fmtD(r.x.date||iso(new Date(r.at)))),
+  return stGroup(t('claude.madeT'),l.map(r=>uiRow({cls:'clrow',raw:true,label:esc(claudeMadeName(r)),sub:esc(fmtD(r.x.date||iso(new Date(r.at)))),
     end:'<button type="button" class="btn sm ghost" aria-label="'+esc(t('claude.undoOne',{what:claudeMadeName(r)}))+'" onclick="claudeUndoAsk(\''+r.kind+'\',\''+esc(r.id)+'\')">'+esc(t('claude.undo'))+'</button>'})),t('claude.madeFoot'));
 }
 function claudeUndoAsk(kind,id){
@@ -113,7 +113,7 @@ function viewClaudeAsk(id){
   else if(CASK.error)body=uiStack(p(t('claude.expired'),'sm muted'),uiBtn(t('claude.toList'),'claudeOpen()'));
   else body=uiStack('<b>'+esc(t('claude.askT',{name:CASK.client||CLAUDE_NAME}))+'</b>',
     stGroup(t('claude.sees'),[[t('claude.seeTrain'),t('claude.seeTrainS')],[t('claude.seeFood'),t('claude.seeFoodS')],[t('claude.seeBody'),t('claude.seeBodyS')],
-      [t('claude.seeRec'),t('claude.seeRecS')],[t('claude.seeTips'),t('claude.seeTipsS')]].map(r=>uiRow({raw:true,label:esc(r[0]),sub:esc(r[1])})),t('claude.never')),
+      [t('claude.seeRec'),t('claude.seeRecS')],[t('claude.seeTips'),t('claude.seeTipsS')]].map(r=>uiRow({cls:'clrow',raw:true,label:esc(r[0]),sub:esc(r[1])})),t('claude.never')),
     stGroup(t('claude.canT'),[stSwitch(t('claude.write'),CWRITE,'claudeAskWrite')],t('claude.canFoot')),
     p(t('claude.askBack',{host:CASK.host}),'tiny dim'),
     CASK.local?p(t('claude.askLocal'),'sm warn'):'',
