@@ -52,7 +52,10 @@ strings('periods',{
   topName:  ['{area}: {name}','{area}: {name}'],
   vs:       ['{a} against {b}, {u}','{a} проти {b}, {u}'],
   rowAria:  ['{name}. {pa}: {a}. {pb}: {b}. Change: {d}','{name}. {pa}: {a}. {pb}: {b}. Зміна: {d}'],
-  was:      ['was {n}','було {n}'],
+  topMore:  ['Other big changes','Інші помітні зміни'],
+  detail:   ['In detail','Детально'],
+  recWhy:   [{one:'{p}: {n} strength workout',other:'{p}: {n} strength workouts'},{one:'{p}: {n} силове тренування',few:'{p}: {n} силові тренування',many:'{p}: {n} силових тренувань'}],
+  moreIn:   ['more in {p}','більше: {p}'],
 
   /* the areas and their rows */
   gym:      ['Strength','Сила'],
@@ -239,8 +242,8 @@ strings('periods',{
              'Легкий біг — пробіжки із середнім пульсом у зонах 1 і 2. Темп — увесь час, поділений на всю відстань.'],
   how4:     ['Sleep and pulse need records on half of the days. Food is counted by fully logged days only.',
              'Для сну й пульсу треба записи за половину днів. Харчування рахуємо лише за повністю записаними днями.'],
-  how6:     ['“Changed most” names a figure only with at least {n} workouts, or {d} days, behind it in each period, and from a change of {p}%.',
-             '«Найбільше змінилося» називає показник, лише коли за ним щонайменше {n} тренувань або {d} днів у кожному періоді, і зміна від {p}%.'],
+  how6:     ['“Other big changes” names a figure only with at least {n} workouts, or {d} days, behind it in each period, and from a change of {p}%.',
+             '«Інші помітні зміни» називає показник, лише коли за ним щонайменше {n} тренувань або {d} днів у кожному періоді, і зміна від {p}%.'],
   how5:     ['The change is the difference between the two numbers beside it. It does not say whether that is good or bad.',
              'Зміна — це різниця між двома числами поруч. Вона не каже, добре це чи погано.']
 });
