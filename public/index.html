@@ -6783,6 +6783,9 @@ input[inputmode=decimal],input[inputmode=numeric],input[type=number]{color:var(-
 input[inputmode=decimal]::placeholder,input[inputmode=numeric]::placeholder,input[type=number]::placeholder{color:var(--ph);font-weight:400}
 input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
+/* A person's own text of several lines: drawn with its line breaks and indents (a programme's note, an exercise note). */
+.k-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.k-area{resize:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .k-flabel{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
 /* A label that takes two lines keeps its room above and below: the button grows (Ivan, 24 Dec: «Виправити»; test/button-lines.test.js). */
 .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) var(--sp-5);
