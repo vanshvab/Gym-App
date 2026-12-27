@@ -18,7 +18,7 @@ strings('signin',{
   ostrich:   ['Next stop: training', 'Наступна зупинка: тренування'],
   /* The introduction before the first sign-in (ui/screen-intro.js): one line a screen. */
   in1:       ['A program that fits your week', 'Програма під твій тиждень'],
-  in2:       ['Every set remembered', 'Кожен підхід запамʼятовано'],
+  in2:       ['Every set remembered', 'Кожен сет запамʼятовано'],
   in3:       ['Scan your food, see the calories', 'Скануй їжу й бач калорії'],
   in4:       ['Train together with friends', 'Тренуйся разом із друзями'],
   inOf:      ['{n} of {all}', '{n} з {all}'],
