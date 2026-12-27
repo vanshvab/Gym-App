@@ -39,6 +39,13 @@ Changing tools (`destructiveHint`, worker/mcp-write.js): `create_program`, `log_
 
 `get_cycle` works only with `can_cycle`, a third answer on the consent screen, offered to who tracks a cycle and keeps it in the account. Off by default. Wellbeing and the pregnancy mark are never given.
 
+Checked 27 Dec 2026 before the cycle was opened (Ivan: "if it does not go against the stores' rules and the law"); not a lawyer's opinion:
+- App Store Review Guidelines 5.1.2(i): sharing personal data with third-party AI has to be disclosed and explicitly permitted first (https://developer.apple.com/app-store/review/guidelines/). The switch names Anthropic and what goes.
+- The same, 5.1.3: health data goes to a third party only with permission and never for advertising. Anything read through HealthKit has to be looked at again before it reaches the connector.
+- Google Play, User Data: health data is sensitive; disclosure inside the app and an affirmative action first (https://support.google.com/googleplay/android-developer/answer/10144311).
+- Anthropic's Software Directory Policy: no ban on health data; only what the function needs, with a privacy policy (https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy).
+- GDPR Art. 9(2)(a): explicit, separate, informed, as easy to take back as to give. Hence a switch of its own, off at first, that says what the dates can show.
+
 Tokens are stored only as SHA-256. Tables: `mcp_clients` (not personal), `mcp_requests`, `mcp_grants`, `mcp_tokens`, `mcp_changes`, `mcp_advice` — erased with the account.
 
 Tests: test/worker-mcp.test.js (the whole OAuth flow as Claude's documentation describes it, the tools, isolation between accounts, rotation, erase), test/claude-screen.test.js, test/claude-connect-sw.test.js (a browser that already has the app).
