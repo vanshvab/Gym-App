@@ -71,10 +71,45 @@ t('the totals: workouts of every kind once, their hours, the records',()=>{
   const v=k=>X.tot.find(r=>r.k===k);is([v('work').a,v('work').b],[10,7]);near(v('hours').a,6+275/60);near(v('hours').b,3+230/60);is([v('rec').a,v('rec').b],[1,1]);
 });
 t('nobody is told of an area they never logged',()=>{is(X.areas.map(a=>a.k),['gym','run','body','food']);is(X.miss,[])});
+const drawn=(A,P,D)=>[].concat(...D.areas.map(x=>x.rows.map(r=>A.duoRid(x.k,r)))).filter(id=>A.duoLine(P,id));
 t('the chart: thirteen whole weeks a side, a week without a run is a zero',()=>{
-  is(X.charts.map(c=>c.k),['gym','run','weight','sleep']);
-  const r=X.charts.find(c=>c.k==='run');is([r.a.length,r.b.length],[13,13]);
+  is(drawn(W,P,X).filter(id=>id.indexOf('.')<0),['gym','run','weight','sleep']);
+  const r=W.duoLine(P,'run');is([r.a.length,r.b.length,r.sum],[13,13,true]);
   is(r.a,[10,0,0,0,10,0,0,0,0,10,19,0,0]);      // 5 Sep is day 5; 5 Oct day 35; 5 Nov day 66; 12 Nov day 73
+  is(W.duoGrow(r.a),[10,10,10,10,20,20,20,20,20,30,49,49,49]);
+});
+t('any row has its line: the best run of a week, a gap in a week without one; a lift; the food of a week',()=>{
+  const f=W.duoLine(P,'run.far');is(f.a,[10,null,null,null,10,null,null,null,null,10,19,null,null]);is(f.sum,false);
+  /* 2, 16, 30 Sep, 14, 28 Oct, 11 Nov: days 2, 16, 30, 44, 58, 72 → weeks 1, 3, 5, 7, 9, 11 */
+  is(W.duoLine(P,'gym.lift:s_bench_press').a,[116.7,null,116.7,null,116.7,null,116.7,null,116.7,null,116.7,null,null]);
+  is(W.duoLine(P,'food.kcal').a.slice(0,8),[2000,2000,2000,2000,2000,2000,2000 ,null]);   // 46 days = six weeks and four days, then nothing
+  is(W.duoLine(P,'nonsense.x'),null);
+});
+t('a period under two weeks is drawn by day',()=>{
+  const p=W.duoPair('w:2026-11-02','before'), l=W.duoLine(p,'body.rhr');is([p.n,l.step,l.a.length,l.a[0]],[7,1,7,50]);
+});
+t('what changed most: at least six workouts or seven days on both sides, one row an area, the largest first',()=>{
+  /* gym: three workouts in 2025; running: four. Both are out, however large the change. Pulse 50/60 = -17 %, protein 150/120 = +25 % */
+  is(W.duoTop(X.areas).map(x=>[x.k,x.row.k]),[['food','prot'],['body','rhr']]);
+  const A=world();['2025-09-10','2025-09-17','2025-10-08'].forEach((d,i)=>A.ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(A.ST.sessions.find(s=>s.date==='2025-09-03'))),{id:'m'+i,date:d})));A.save();
+  const D=A.duoData(A.duoPair('',''));is(A.duoTop(D.areas).map(x=>[x.k,x.row.k]),[['food','prot'],['body','rhr'],['gym','lift']]);   // 116.7/105 = +11 %; sets are even, six and six
+});
+t('a year ago and the one before it follow the first period, whatever it becomes',()=>{
+  is(['m:2026-10','s:2026-09','y:2026','h:2026-07','w:2026-11-02'].map(a=>[W.duoPair(a,'year').b.id,W.duoPair(a,'before').b.id]),
+    [['m:2025-10','m:2026-09'],['s:2025-09','s:2026-06'],['y:2025','y:2025'],['h:2025-07','h:2026-01'],['w:2025-11-03','w:2026-10-26']]);
+});
+t('weeks begin on Monday and halves on 1 January and 1 July; anything else is no period',()=>{
+  is([W.duoSpan('w:2026-11-02').to,W.duoSpan('h:2026-07').to,W.duoSpan('h:2026-01').to],['2026-11-08','2026-12-31','2026-06-30']);
+  is(['w:2026-11-03','h:2026-02','e:m:gone','e:'].map(W.duoSpan),[null,null,null,null]);
+});
+t('a stage of one\'s own: a programme from its first workout to its last, and a stage shorter than the first cuts both',()=>{
+  const A=world();A.ST.mesos=[{id:'mm',name:'Block',active:false}];A.ST.sessions.filter(s=>s.date>='2026-09-16'&&s.date<='2026-10-14').forEach(s=>{s.mesoId='mm'});
+  A.ST.food.phase={id:'p2',kind:'bulk',start:'2026-11-01',end:null};A.ST.food.phases=[{id:'p1',kind:'cut',start:'2026-09-01',end:'2026-10-31'},{id:'p0',kind:'cut',start:'2026-08-01',end:'2026-08-03'}];A.save();
+  is(A.duoStages().map(e=>[e.id,e.from,e.to]),[['e:p:p2','2026-11-01','2026-12-07'],['e:p:p1','2026-09-01','2026-10-31'],['e:m:mm','2026-09-16','2026-10-14']]);
+  const p=A.duoPair('e:p:p1','e:m:mm');is([p.n,p.cut,p.a.end,p.b.end],[29,true,'2026-09-29','2026-10-14']);
+});
+t('over the whole period: a mean week times its weeks; a level stays',()=>{
+  const r=k=>W.duoAll(P,row(X,'run',k));near(r('dist').a,49);near(r('dist').b,35);near(r('far').a,19);
 });
 t('nights on 45 days of 91 are too few, on 46 they are enough',()=>{
   const A=world();delete A.ST.daily['2026-09-01'].sleep;A.save();
@@ -96,7 +131,7 @@ t('two months of different length are compared over the shorter one',()=>{
   const p=W.duoPair('m:2026-10','m:2026-09');is([p.n,p.going,p.cut,p.a.end,p.b.end],[30,false,true,'2026-10-30','2026-09-30']);
 });
 t('fewer than seven days in: nothing is said',()=>{
-  const A=world();NOW='2026-12-06T12:00:00Z';const p=A.duoPair('m:2026-12','m:2026-11');is(p.n,6);is(A.duoData(p),{tot:[],areas:[],charts:[],miss:[]});NOW='2026-12-07T12:00:00Z';
+  const A=world();NOW='2026-12-06T12:00:00Z';const p=A.duoPair('m:2026-12','m:2026-11');is(p.n,6);is(A.duoData(p),{tot:[],areas:[],miss:[]});NOW='2026-12-07T12:00:00Z';
 });
 t('a log that begins inside a period is not a change: no strength row, no totals, and the date is told',()=>{
   const A=world();A.ST.sessions=A.ST.sessions.filter(s=>s.date>='2025-10-01');
@@ -110,7 +145,7 @@ t('nothing a year back: the period just before is taken',()=>{
 });
 t('no weight for anyone under 18, in the table, the chart or the list of what is missing',()=>{
   const A=world();A.ST.profile.born=2011;A.save();const D=A.duoData(A.duoPair('',''));
-  is([row(D,'body','weight'),missing(D,'weight'),D.charts.some(c=>c.k==='weight')],[null,null,false]);
+  is([row(D,'body','weight'),missing(D,'weight'),A.duoLine(A.duoPair('',''),'weight')!==null],[null,null,false]);
 });
 t('the ids: a season over the new year, own dates, a leap day a year back, and nonsense',()=>{
   is([W.duoSpan('s:2026-12').to,W.duoOf('s','2027-02-10'),W.duoOf('s','2026-12-01')],['2027-02-28','s:2026-12','s:2026-12']);

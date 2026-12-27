@@ -165,10 +165,11 @@ function stpSlot(sp,by,v,d,k,km,min){
 
 /* ---------- the weeks ---------- */
 /* o: {sport, km, date, size, days, base, from: the first Monday, gym:{legs}, by, first: number of the first week, today: days
-   before it are behind (a recount), done: km already in this week, races:[{date, km}] other starts on the way}
+   before it are behind (a recount), done: km already in this week, races:[{date, km}] other starts on the way,
+   peak: {week, long} the biggest week is worked out from, when it is not the base}
    -> {weeks, ok, why:'time'|'days'|null, top:{week, long}, peak} */
 function stpBuild(o){
-  const sp=o.sport, B=o.base, G=stpGoal(sp,o.km), P=stpPeak(sp,G,o.size,B), U=STP_UP[o.size], step=STP_DAY.STEP[sp], v=stpEasy(o.by,B), legs=(o.gym||{}).legs||[], days=o.days.slice().sort((a,b)=>a-b);
+  const sp=o.sport, B=o.base, G=stpGoal(sp,o.km), P=stpPeak(sp,G,o.size,o.peak||B), U=STP_UP[o.size], step=STP_DAY.STEP[sp], v=stpEasy(o.by,B), legs=(o.gym||{}).legs||[], days=o.days.slice().sort((a,b)=>a-b);
   const n=Math.round(dayGap(o.from,weekStart(o.date))/7)+1, first=o.first||1, whole=first-1+n, ld=stpLongDay(days,legs), rd=wdOf(o.date), T=o.today||o.from;
   const log=B.acts.slice(), nTap=Math.min(G.taper,n), nBase=clamp(Math.floor(whole/4),1,STP_LIGHT.EACH), out=[];
   /* nothing done or planned in the thirty days before: the shortest one */
@@ -291,16 +292,33 @@ function stpMake(q){
 }
 
 /* ---------- on the way ---------- */
+/* The last full week of the plan that was held, in km; 0 for none. The mean of the last four weeks is lower than what a
+   growing plan has reached, and the lighter week pulls it down further: counted from it, a plan done to the letter came
+   out smaller (Ivan's yes, 27 Dec). A lighter week and one of the taper are looked past, and so is one week left out, which
+   puts the plan a step back; after a second one the mean stands. Kilometres over the plan add nothing. */
+function stpHeld(p,mon){
+  let miss=0;
+  const l=p.weeks.filter(w=>addDays(w.from,6)<mon).slice(-(STP_TAPER[3].length+1)).reverse();
+  for(const w of l){
+    const plan=stpKm(w), done=stpDone(p.sports[0],w.from,addDays(w.from,6));
+    if(done<plan*STP_TURN.DONE){if(++miss>1)return 0}
+    else if(plan>0&&!w.light&&w.phase!=='taper')return Math.min(done,plan);
+  }
+  return 0;
+}
 /* The coming weeks counted again from what was done: the days ahead of this week, and every week after. What is behind
    stays as it was planned. change: {date, days, size}. null when there is nothing to count from or no way to the date. */
 function stpAgain(p,change){
   const c=Object.assign({date:p.to,days:p.days,size:p.size},change), sp=p.sports[0], T=today(), mon=weekStart(T), begun=T>=p.from; if(c.date<=T)return null;
   const from=begun?mon:p.from, ref=begun?addDays(mon,-1):T, B=stpBase(sp,ref), G=stpGoal(sp,p.goal.km);
+  /* what the plan grows from; how big it gets stays what its own start said */
+  const peak={week:p.base.week.v,long:B.long};
+  if(begun)B.week=Math.max(B.week,stpHeld(p,mon));
   /* this week's own workouts count for the longest too */
   B.acts=B.acts.concat(begun?stpActs(sp,mon,T).map(a=>({date:a.date,km:a.km})):[]);
   if(!G||!(B.week>0)||!B.acts.length||!(B.kmh>0))return null;
   const i=begun?stpWeekOf(p,T):0, by=stpBy(sp,T), race=String(p.race||'').slice(2), done=begun?stpDone(sp,mon,T):0;
-  const o={sport:sp,km:p.goal.km,date:c.date,size:c.size,days:c.days,base:B,from:from,first:p.weeks[i].w,gym:stpGym(),by:by,pain:p.pain,today:begun?(stpActs(sp,T,T).length?addDays(T,1):T):from,done:done,races:stpRaces(sp,c.date,race)};
+  const o={sport:sp,km:p.goal.km,date:c.date,size:c.size,days:c.days,base:B,peak:peak,from:from,first:p.weeks[i].w,gym:stpGym(),by:by,pain:p.pain,today:begun?(stpActs(sp,T,T).length?addDays(T,1):T):from,done:done,races:stpRaces(sp,c.date,race)};
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(past.length)b.weeks[0]=Object.assign({},b.weeks[0],{slots:past.concat(b.weeks[0].slots).sort((x,y)=>x.d-y.d)});
   return{b:b,patch:{to:c.date,days:c.days,size:c.size,by:{[sp]:by},gym:o.gym,weeks:p.weeks.slice(0,i).concat(b.weeks)}};

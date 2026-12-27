@@ -481,8 +481,9 @@ function bodyLoad(exId,sg){
   if(!sg)return sg;
   const b=bodyBlocked(exId);
   if(b){
-    const lp=lastPerf(exId), top=lp&&lp.top;
-    return Object.assign({},sg,{w:top&&top.w>0&&(!(sg.w>0)||sg.w>top.w)?top.w:sg.w,why:t('pain.hold',{area:tr(bodyPlace(b))})});
+    /* On an assisted machine the number is help: less of it is heavier. */
+    const lp=lastPerf(exId), top=lp&&lp.top, heavier=top&&(exAsst(exId)?sg.w<top.w:sg.w>top.w);
+    return Object.assign({},sg,{w:top&&top.w>0&&(!(sg.w>0)||heavier)?top.w:sg.w,why:t('pain.hold',{area:tr(bodyPlace(b))})});
   }
   const a=backAt(exId); if(!a)return sg;
   if(a.first)return Object.assign({},sg,{w:'',reps:null,why:null});

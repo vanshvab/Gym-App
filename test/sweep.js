@@ -4,6 +4,7 @@
    languages are checked over one list. Not a test file: it has no tests of
    its own and the runner skips it. Add a screen or a sheet here and both
    sweeps draw it. */
+const PDS=require('./periods-seed.js');
 /* A peak block for bench press on the active plan, started `ago` days back (25: today is
    the test day); the 1RM is set, the plan's own data has too few sessions to qualify. */
 /* Priority muscles (ui/plan-prio-screen.js): three ticked on the active plan, not applied yet. */
@@ -177,6 +178,7 @@ const SHEETS=[
   ['strength: how it is counted', 'sfcInfo'],
   ['periods: more', 'periodsMore'],
   ['periods: how it is counted', 'periodsHow'],
+  ['periods: what the chart shows', PDS.WHAT],   // the list is of the figures the two periods have, so it brings its own two autumns
   ['plan to a start: menu',  splSheet('splMore'), "'run'"],
   ['plan to a start: how it is counted', splSheet('splHow'), "'run'"],
   ['plan to a start: counted again', splSheet('splAgain'), "'run'"],
