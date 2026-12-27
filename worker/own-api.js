@@ -108,7 +108,7 @@ const ALL = { services: false };
 /* What a program may ask for. Each gives the whole list, newest first; paging is one place, below. */
 const LISTS = {
   workouts: (st, r) => sessionsOf(st, r).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).map(s => Object.assign({ id: String(s.id || '') }, sessionOut(st, s, { more: true }))),
-  activities: (st, r, health) => activityRows(st, r, ALL).map(x => { const o = Object.assign({ id: String(x.id || '') }, activityOut(x)); if (!health) delete o.avg_hr; return o; }),
+  activities: (st, r, health) => activityRows(st, r).map(x => { const o = Object.assign({ id: String(x.id || '') }, activityOut(x)); if (!health) delete o.avg_hr; return o; }),
   weight: (st, r) => weighIns(st, r),
   measurements: (st, r) => tapeRows(st, r).map(m => Object.assign(m, { unit: 'cm' })),
   meals: (st, r) => foodDays(st, r, { entries: true, more: true }),

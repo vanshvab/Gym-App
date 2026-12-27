@@ -565,7 +565,8 @@ function importLeft(b){
 }
 /* The entries the person can still act on: every import standing, and one
    taken back of which something has come back since. */
-const importLive=b=>!!b&&(!b.undone||importLeft(b)>0);
+/* A weight Claude added is undone on the Claude screen (data/claude-changes.js): it is no file. */
+const importLive=b=>!!b&&b.kind!=='claude'&&(!b.undone||importLeft(b)>0);
 const importsLive=()=>(ST.imports||[]).filter(importLive);
 function undoImport(id){
   const b=(ST.imports||[]).find(x=>x.id===id);

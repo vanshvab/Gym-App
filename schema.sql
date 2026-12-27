@@ -565,11 +565,14 @@ CREATE TABLE IF NOT EXISTS garmin_personal (
 -- Claude reads that account's synced data, read only. Tokens are stored only
 -- as SHA-256. Created by the Worker on first use too.
 CREATE TABLE IF NOT EXISTS mcp_clients (client_id TEXT PRIMARY KEY, name TEXT, redirect_uris TEXT NOT NULL, created_at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS mcp_requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, user_id TEXT, code_hash TEXT UNIQUE, code_exp INTEGER, used_at INTEGER);
-CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_id TEXT NOT NULL, client_name TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER);
+CREATE TABLE IF NOT EXISTS mcp_requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, user_id TEXT, code_hash TEXT UNIQUE, code_exp INTEGER, used_at INTEGER, can_write INTEGER, terms INTEGER, can_cycle INTEGER);
+CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_id TEXT NOT NULL, client_name TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER, can_write INTEGER, terms INTEGER, can_cycle INTEGER);
 CREATE INDEX IF NOT EXISTS idx_mcp_grants_user ON mcp_grants(user_id, revoked_at);
 CREATE TABLE IF NOT EXISTS mcp_tokens (hash TEXT PRIMARY KEY, grant_id TEXT NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER);
 CREATE INDEX IF NOT EXISTS idx_mcp_tokens_grant ON mcp_tokens(grant_id);
+CREATE TABLE IF NOT EXISTS mcp_changes (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, grant_id TEXT NOT NULL, kind TEXT NOT NULL, body TEXT, status TEXT NOT NULL, created_at INTEGER NOT NULL, done_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_mcp_changes_user ON mcp_changes(user_id, status);
+CREATE TABLE IF NOT EXISTS mcp_advice (user_id TEXT PRIMARY KEY, body TEXT NOT NULL, at INTEGER NOT NULL);
 
 -- Invite links (worker/invite.js): one live token per person; revoking stamps revoked_at and issues a new one.
 CREATE TABLE IF NOT EXISTS invite_links (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, revoked_at INTEGER);

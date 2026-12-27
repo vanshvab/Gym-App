@@ -28,7 +28,8 @@ import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
-import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep, mcpOrigin } from './mcp.js';
+import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
+import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
 import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
@@ -1590,10 +1591,17 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'claude/request', auth: 'user', handler: async ({ env, url, me }) => mcpRequestInfo(env, url, me) },
   /* Connecting one's own Claude account stays 18+: claude.ai itself is (worker/age.js). */
   { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => {
-    if (body && body.allow === true && /^(minor|under)$/.test((await accountAge(env, me.id, stateProfile)).cls)) return json({ error: 'claude.age' }, 403);
+    const cls = body && body.allow === true ? (await accountAge(env, me.id, stateProfile)).cls : 'adult';
+    if (cls !== 'adult') return json({ error: cls === 'unknown' ? 'claude.born' : 'claude.age' }, 403);
     return mcpDecide(env, me, body, () => servicesFull(env)(me.id)); } },
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me, await servicesHeld(env, me.id)) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
+  { method: 'POST', path: 'claude/write', auth: 'user', handler: async ({ env, body, me }) => mcpGrantWrite(env, me, body) },
+  { method: 'POST', path: 'claude/cycle', auth: 'user', handler: async ({ env, body, me }) => mcpGrantCycle(env, me, body) },
+  /* What Claude asked to add, taken by the person's own app, and the app's advice left for Claude (worker/mcp-write.js). */
+  { method: 'GET', path: 'claude/changes', auth: 'user', handler: async ({ env, me }) => { await mcpTables(env); return mcpChanges(env, me); } },
+  { method: 'POST', path: 'claude/changes', auth: 'user', handler: async ({ env, body, me }) => { await mcpTables(env); return mcpChangesDone(env, me, body); } },
+  { method: 'POST', path: 'claude/advice', auth: 'user', handler: async ({ env, body, me }) => { await mcpTables(env); return mcpAdvicePut(env, me, body); } },
   /* --- A person's own key to their own records (worker/own-api.js, docs/own-api.md). GET api/v1/… is public by
      nature: a program has the key, not a session, and the handler asks for the key first. --- */
   { method: 'GET', path: 'own-api', auth: 'user', handler: async ({ env, me }) => ownApiList(env, me, OWN_API_DEP) },
@@ -1673,7 +1681,10 @@ const ROUTES = checkRoutes([
        ORDER BY m.created_at DESC LIMIT 1`
     ).bind(me.id).first();
     await env.DB.prepare('UPDATE users SET last_seen=?1 WHERE id=?2').bind(now(), me.id).run().catch(() => {});
+    await mcpTables(env);
+    const cl = await claudeWaits(env, me.id);
     return json({
+      claude: cl.changes, advice: cl.advice,
       requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0,
       last: last ? { id: last.id, body: String(last.body).slice(0, 80), at: last.created_at, handle: last.handle, name: last.name || last.handle } : null,
     });
@@ -2456,7 +2467,8 @@ async function serveRequest(req, env, ctx) {
        documents and the OAuth endpoints Claude calls. Outside /api because
        their addresses are fixed by the MCP and OAuth specifications. */
     const cp = url.pathname;
-    if (cp === '/mcp') return mcpHandle(req, env, { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, ready: authTables });
+    if (cp === '/mcp') return mcpHandle(req, env, { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, ready: authTables,
+      adult: async (e, id) => (await accountAge(e, id, stateProfile)).cls === 'adult' });
     if (cp === '/.well-known/oauth-protected-resource' || cp === '/.well-known/oauth-protected-resource/mcp') return mcpProtectedResource(env);
     if (cp === '/.well-known/oauth-authorization-server') return mcpAuthServer(env);
     if (cp === '/oauth/register' || cp === '/oauth/authorize' || cp === '/oauth/token' || cp === '/oauth/revoke') {

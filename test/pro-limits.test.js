@@ -115,7 +115,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     eq(await tap(['claude','polar'],true),'asked:link','dropped before');eq(await tap(['claude','polar'],false,'wahoo'),'asked:link','Wahoo with a full plan');await pg.unroute('**/api/links/**')});
   await t('three connected when Pro ends: all three stay on the list, each with Disconnect, and Garmin opens as ever',async()=>{
     await as(A.free);eq(await conn(['a','b','c']),'pro:integrations');await pg.click('#view .k-back');
-    eq(await ev(()=>document.querySelectorAll('#c_list button').length),3);
+    eq(await ev(()=>document.querySelectorAll('#c_list button[onclick*="claudeRevokeAsk"]').length),3);
     await ev(()=>{NAV=[];connectOpen()});await ev(()=>garminOpen());eq((await at()).scr,'garmin')});
 
   /* ---------- one's own things (Ivan, 25 Dec) ---------- */
