@@ -23,6 +23,7 @@ function calName(x){
     return d?t('cal.gymDay',{n:x.meso.d+1,name:dayBare(d.name)}):t('nd.gym');
   }
   if(x.name)return x.name;
+  if(x.prep&&x.prep.f&&SPL_FNAME[x.prep.f])return SCOPE_LABEL[x.sport]()+' · '+splFName(x.prep.f);      // hills, a fartlek (ui/screen-start-set.js)
   if(x.src==='stw'&&!x.prep)return calTplName(calTpl(x),x.sport);
   return(x.sub&&smoDef(x.sub)?smoName(x.sub):SCOPE_LABEL[x.sport]())+' · '+t(CAL_KIND[x.kind]||CAL_KIND.easy);
 }
