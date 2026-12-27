@@ -53,14 +53,14 @@ const MAIL = { RESEND_API_KEY: 're_test', MAIL_FROM: 'OVERHUMAN <no-reply@overhu
     const row = () => JSON.parse(W.DB.db.prepare('SELECT items FROM supp_plans WHERE user_id = ?').get(me.id).items);
     const said = () => { const m = P._test.suppMsg(row().map(x => ({ x, again: false })), '2026-12-22'); return ['uk', 'en'].map(l => { const o = P._test.localize(m, l); return o.title + ' | ' + o.body }) };
     const post = names => W.call('POST', 'supps', { on: true, names, tz: 'Europe/Oslo', items: [{ ...item, name: 'Sertraline' }] }, me);
-    const quiet = ['Час для твого прийому | Заплановане на зараз уже чекає. Відміть, коли приймеш.', "Time for your planned dose | What's planned for now is ready. Tick it off once taken."];
+    const quiet = ['Твоя доза турботи про себе | Не забудь прийняти й відмітити.', "Your dose of self-care | Don't forget to take it and tick it off."];
     /* a phone still on the old version sends the name and no answer; 'false' and 1 are not a yes either */
     for (const v of [undefined, false, 'false', 1, null]) { await post(v); is(said(), quiet, String(v)); ok(!/Sertraline/.test(JSON.stringify(row())), 'the name is kept: ' + v) }
     await post(true); is(said(), ['Час прийняти | Sertraline', 'Time to take | Sertraline'], 'on');
     await post(false); is(said(), quiet, 'off again'); ok(!/Sertraline/.test(JSON.stringify(row())), 'still kept');
     /* a plan saved before the switch existed: the name is in it, nobody asked for it on the screen */
     is(P._test.localize(P._test.suppMsg([{ x: { ...item, name: 'Sertraline' }, again: true }], 'd'), 'en'),
-      { kind: 'supp', title: 'Not ticked yet', body: "What's planned for now is still waiting for you.", tag: 'supp-d-08:00', url: '/?open=supps' });
+      { kind: 'supp', title: 'Not ticked yet', body: "Don't forget to take it and tick it off.", tag: 'supp-d-08:00', url: '/?open=supps' });
   });
   await t('the phone sends the times only while the reminder is on, and the names only when they are wanted', async () => {
     const src = fs.readFileSync(path.join(H.ROOT, 'public/js/ui/screen-supps.js'), 'utf8');

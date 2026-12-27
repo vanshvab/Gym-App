@@ -35,8 +35,8 @@ strings('supp',{
   'site.thighR':['Thigh, right','Стегно праворуч'], 'site.armL':['Arm, left','Плече ліворуч'], 'site.armR':['Arm, right','Плече праворуч'],
   /* the reminder on a locked phone */
   'names':    ['Names in the reminder','Назви в нагадуванні'],
-  'namesSub': ['Anyone near your locked phone can read the names. Off: just “Time for your planned dose”.',
-               'Назви прочитає кожен, хто поруч із заблокованим телефоном. Вимкнено — без назв: «Час для твого прийому».'],
+  'namesSub': ['Anyone near your locked phone can read the names. Off: just “Your dose of self-care”.',
+               'Назви прочитає кожен, хто поруч із заблокованим телефоном. Вимкнено — без назв: «Твоя доза турботи про себе».'],
   /* the "your own" screen */
   'own.new':['Your own supplement','Своя добавка'], 'own.addBtn':['Your own supplement','Своя добавка'], 'own.edit':['Edit','Змінити'],
   'own.name':['Name','Назва'], 'own.namePh':['e.g. Vitamin K2, or the name on the box','Напр. вітамін K2 або назва з упаковки'],
