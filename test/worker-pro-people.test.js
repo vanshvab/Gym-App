@@ -32,7 +32,7 @@ let n=0;const share=who=>W.DB.db.prepare('INSERT INTO workouts (id,user_id,date,
   await t('one yes or no: no date, plan, price or source goes with it',async()=>{
     const W=await stand(),{anna,marta}=W.u; W.gift(marta,Date.now()+20*DAY);await W.friends(anna,marta);
     const f=(await W.call('GET','friends',undefined,anna)).data.friends[0];
-    is(Object.keys(f).sort(),['ava','handle','incoming','last_seen','name','pro','since','status']);is(f.pro,true)});
+    is(Object.keys(f).sort(),['ava','bio','handle','incoming','last_seen','name','pro','since','status']);is(f.pro,true)});
   await t('the feed, the post, the chats and the conversation say the same; a stranger gets none of them',async()=>{
     const W=await stand(),{anna,marta,oleh,bo}=W.u; W.gift(marta);await W.friends(anna,marta);await W.friends(anna,oleh);await W.share(marta);await W.share(oleh);
     await W.call('POST','messages',{to:'marta',body:'Hi'},anna);

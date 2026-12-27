@@ -206,12 +206,12 @@ function clProfChat(h){
 }
 /* A request to answer: the two answers under the name, never beside it. */
 function clAsk(p){
-  return'<div class="cl-person cl-req">'+clOpenBtn(p,avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p),'cl-popen')+clMore(p,false)+
+  return'<div class="cl-person cl-req">'+clOpenBtn(p,avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p),'cl-pask')+clMore(p,false)+
     '<span class="cl-reqacts">'+uiBtn(t('crewlook.accept'),'respondFriend(\''+esc(p.handle)+'\',true)','primary sm')+
     uiBtn(t('crewlook.decline'),'respondFriend(\''+esc(p.handle)+'\',false)','sm')+'</span></div>';
 }
 function clSent(p){
-  return'<div class="cl-person">'+clOpenBtn(p,avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p),'cl-popen')+
+  return'<div class="cl-person">'+clOpenBtn(p,avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p),'cl-pask')+
     '<span class="pill cl-wait">'+esc(t('crewlook.waiting'))+'</span></div>';
 }
 function clFriends(d){

@@ -1783,7 +1783,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 /* the header's face and name: one button to the friend's profile */
 .cl-headbtn{display:flex;align-items:center;gap:var(--sp-2);min-width:0;min-height:var(--tap);padding:0;background:none;color:inherit;font:inherit;text-align:left}
 /* a friend's row: face and words are one button to the profile, the actions keep their column */
-.cl-popen{grid-column:1/3;display:flex;align-items:center;gap:var(--sp-3);min-width:0;min-height:var(--tap);padding:0;background:none;color:inherit;font:inherit;text-align:left}
+.cl-popen,.cl-pask{grid-column:1/3;display:flex;align-items:center;gap:var(--sp-3);min-width:0;min-height:var(--tap);padding:0;background:none;color:inherit;font:inherit;text-align:left}
 /* a friend's profile */
 .cl-phero{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center}
 .cl-phero .fava.cl-pava{width:96px;height:96px;font-size:var(--fs-xl)}
@@ -2707,7 +2707,9 @@ a.k-btn{text-decoration:none}
 .pv-in .st-foot,.pv-page .st-foot,#paform .st-foot{padding:0}
 .pv-ask{display:flex;flex-direction:column;gap:var(--sp-3)}
 .pv-ask p{margin:0;font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}
-.cl-req>.cl-popen{grid-row:1;grid-column:1/3}
+.cl-req>.cl-pask{grid-row:1;grid-column:1/3}
+/* on a narrow phone a word with no room ends in dots, never under the button beside it */
+.pv-findp small{overflow:hidden;text-overflow:ellipsis}
 .pv-findp{display:flex;align-items:center;gap:var(--sp-3);flex:1;min-width:0;min-height:var(--tap);padding:0;background:none;color:inherit;font:inherit;text-align:left}
 .frpts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-md)}
 .frpts li{display:flex;align-items:center;gap:var(--sp-3)}

@@ -50,8 +50,8 @@ function pvHero(p){
       (on||since?'<span class="cl-pstat">'+(on?'<span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online')):'')+(on&&since?' · ':'')+esc(since)+'</span>':'')+
     '</div>'+(p.bio?'<p class="pv-bio">'+usr(p.bio)+'</p>':'')+'</div>';
 }
-function pvAct(ic,label,full,js,main){
-  return'<button type="button" class="pv-act'+(main?' primary':'')+'" aria-label="'+uiAttr(full)+'" onclick="'+uiAttr(js)+'">'+icon(ic,22)+'<span>'+esc(label)+'</span></button>';
+function pvAct(ic,label,full,js,main,cls){
+  return'<button type="button" class="pv-act'+(main?' primary':'')+(cls?' '+cls:'')+'" aria-label="'+uiAttr(full)+'" onclick="'+uiAttr(js)+'">'+icon(ic,22)+'<span>'+esc(label)+'</span></button>';
 }
 function pvSec(k,body,o){
   o=o||{};
@@ -120,7 +120,7 @@ function pvPage(q){
 }
 /* A friend: write, invite, compare. Anyone else: add as a friend first, and what the follow allows. */
 function pvActs(p){
-  const h=esc(p.handle), cmp=p.compare?pvAct('barbell',t('profvis.vs'),t('compete.vs.open'),"cpVsOpen('"+h+"')"):'';
+  const h=esc(p.handle), cmp=p.compare?pvAct('barbell',t('profvis.vs'),t('compete.vs.open'),"cpVsOpen('"+h+"')",false,'cp-vsentry'):'';
   if(p.rel==='friend')return'<div class="pv-acts">'+pvAct('comment',t('crewlook.message'),t('crewlook.message'),"clProfChat('"+h+"')",true)+
     pvAct('calendar',t('profvis.call'),t('crewlook.prof.call'),"newInvite('"+h+"')")+cmp+'</div>';
   const rel=CL_REL[p.handle]||p.follow||'none', r=p.relation;
