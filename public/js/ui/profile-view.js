@@ -38,16 +38,22 @@ const PV_NAMES={stats:'profvis.stats',program:'profvis.prog',prog:'profvis.prog'
 /* A form chosen from the list travels as its key and is read in the reader's own language; one's own words stay as written. */
 const PV_PRON_NAMES={she:'profvis.pron.she',he:'profvis.pron.he',they:'profvis.pron.they',shethey:'profvis.pron.shethey',hethey:'profvis.pron.hethey'};
 function pvPronText(v){return PV_PRON_NAMES[v]?t(PV_PRON_NAMES[v]):String(v||'').replace(/^~/,'')}
+/* The top of a profile takes the colour of the first sport it shows, with up to three of them standing on it (Ivan,
+   27 Dec: «Додати трошки більше дизайну, кольорів і зробити це цікавішим»). No sport shown: the gym's colour, no figure. */
+function pvCover(sp){
+  return'<div class="pv-cover" aria-hidden="true">'+sp.slice().reverse().map(k=>'<img src="'+sportBigSrc(k)+'" alt="" decoding="async"'+sportAttr(k)+'>').join('')+'</div>';
+}
 function pvHero(p){
   const on=clOnline(p.handle)||(p.last_seen&&Date.now()-p.last_seen<CL_ONLINE);
   const since=p.since?t('crewlook.prof.since',{date:new Date(p.since).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}):'';
   const city=p.city?(p.city.city?t('location.place',{city:locCityLabel(p.city),country:locCountryName(p.city.country)}):locCountryName(p.city.country)):'';
   const name='<b class="cl-pname">'+usr(clName(p))+'</b>';
-  return'<div class="cl-phero pv-hero">'+avaFor(p.handle,clName(p),p.ava!=null?p.ava:p.known?clAvaV(p.handle):0,'cl-ava cl-pava')+
+  const sp=(p.sports||[]).filter(k=>k!=='other'&&sportBigSrc(k)).slice(0,3);
+  return'<div class="cl-phero pv-hero"'+sportAttr(sp[0]||'gym')+'>'+pvCover(sp)+avaFor(p.handle,clName(p),p.ava!=null?p.ava:p.known?clAvaV(p.handle):0,'cl-ava cl-pava')+
     '<div class="pv-who">'+(p.pro?'<span class="k-named">'+name+uiPro({in:true})+'</span>':proName(p.handle,name))+
-      '<span class="cl-h">@'+usr(p.handle)+'</span>'+(p.pron?'<span class="pv-pron">'+usr(pvPronText(p.pron))+'</span>':'')+
-      (city?'<span class="pv-city" translate="no">'+esc(city)+'</span>':'')+
-      (on||since?'<span class="cl-pstat">'+(on?'<span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online')):'')+(on&&since?' · ':'')+esc(since)+'</span>':'')+
+      '<span class="cl-h">@'+usr(p.handle)+'</span>'+
+      (p.pron||city?'<span class="pv-tags">'+(p.pron?'<span class="pv-pron">'+usr(pvPronText(p.pron))+'</span>':'')+(city?'<span class="pv-city" translate="no">'+icon('pin',14)+esc(city)+'</span>':'')+'</span>':'')+
+      (on?'<span class="cl-pstat"><span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online'))+'</span>':'')+(since?'<span class="cl-pstat">'+esc(since)+'</span>':'')+
     '</div>'+(p.bio?'<p class="pv-bio">'+usr(p.bio)+'</p>':'')+'</div>';
 }
 function pvAct(ic,label,full,js,main,cls){
@@ -59,8 +65,8 @@ function pvSec(k,body,o){
     (o.dim?'<div class="pv-dim">'+body+'</div>':body)+'</section>';
 }
 function pvStatsHtml(s){
-  const c=(n,k)=>'<div><b>'+n+'</b><span>'+esc(t(k,{n:n}).replace(String(n),'').trim())+'</span></div>';
-  return'<div class="pv-st">'+c(s.n,'profvis.st.n')+(s.prs!=null?c(s.prs,'profvis.st.prs'):'')+c(s.weeks,'profvis.st.weeks')+'</div>';
+  const c=(n,k,ic,hue)=>'<div class="pv-c-'+hue+'"><i class="pv-ci" aria-hidden="true">'+icon(ic,20)+'</i><b>'+n+'</b><span>'+esc(t(k,{n:n}).replace(String(n),'').trim())+'</span></div>';
+  return'<div class="pv-st">'+c(s.n,'profvis.st.n','barbell','n')+(s.prs!=null?c(s.prs,'profvis.st.prs','star','prs'):'')+c(s.weeks,'profvis.st.weeks','flame','weeks')+'</div>';
 }
 function pvProgHtml(g,btns){
   const w=g.week&&g.week.of?g.week:null; let bar='';
@@ -72,7 +78,7 @@ function pvProgHtml(g,btns){
 }
 function pvSportsHtml(list){
   return'<div class="frstrip pv-strip">'+list.filter(k=>k!=='other'&&(k==='gym'||smoDef(k))).map(k=>
-    '<div class="pv-sp"><img src="'+sportBigSrc(k)+'" alt="" loading="lazy"><b>'+esc(smoName(k))+'</b></div>').join('')+'</div>';
+    '<div class="pv-sp"'+sportAttr(k)+'><img src="'+sportBigSrc(k)+'" alt="" loading="lazy"><b>'+esc(smoName(k))+'</b></div>').join('')+'</div>';
 }
 /* A workout: when, what, which muscles, how much, on its owner's mannequin. A tap opens the post, where it may. */
 function pvWork(w,open){

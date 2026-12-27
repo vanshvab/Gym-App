@@ -79,7 +79,7 @@ const backTap=async p=>{await p.click('#view .k-back');await settle(p)};
     await settle(pg);
     const prof=await pg.evaluate(()=>({name:(document.querySelector('.cl-pname')||{}).textContent,
       h:(document.querySelector('.cl-phero .cl-h')||{}).textContent,
-      stat:(document.querySelector('.cl-pstat')||{}).textContent||'',
+      stat:[...document.querySelectorAll('.cl-pstat')].map(e=>e.textContent).join(' · '),
       rows:[...document.querySelectorAll('.cl-prof .pv-h b')].map(e=>e.textContent)}));
     const sinceTxt=await pg.evaluate(a=>new Date(a).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'}),acc);
     t(`${at}: the profile names him and his nickname`,()=>{is(prof.name,'Dmytro Shevchenko');is(prof.h,'@dmytro')});
