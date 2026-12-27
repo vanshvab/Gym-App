@@ -36,10 +36,10 @@ function cardioOpen(o){
 const cardioTscLabel=()=>t(smoRun()&&smoRun().c?'cardio.running':'cardio.start');
 const cardioTscSub=()=>{const r=smoRun();return r&&r.c?cardioName(r.c.k)+' · '+smoClock(r):t('cardio.startSub')};
 /* Run, Bike and Swim: the start of a session of that sport, at the top of its page. */
+function cardioEntryOf(sc){const r=smoRun();return!CARDIO_MODE_GO[sc]?'':r&&r.c?t('smode.open',{t:smoClock(r)}):t(CARDIO_MODE_GO[sc])}
 function cardioEntry(sc){
-  if(!CARDIO_MODE_GO[sc])return'';
-  const r=smoRun(), on=r&&r.c;
-  return'<div class="k-stack endact">'+uiBtn(on?t('smode.open',{t:smoClock(r)}):t(CARDIO_MODE_GO[sc]),"cardioOpen({mode:'"+sc+"'})",'primary cd-go',
+  const l=cardioEntryOf(sc), r=smoRun(), on=r&&r.c; if(!l)return'';
+  return'<div class="k-stack endact">'+uiBtn(l,"cardioOpen({mode:'"+sc+"'})",'primary cd-go',
     sportAttr(on?cardioDef(r.c.k).fam:sc)+' id="cd_entry"')+'</div>';
 }
 /* Under a treadmill (a bike, a rower) in the gym logger: the clock writes into that very set. */
@@ -86,12 +86,12 @@ function cardioKcalWay(){
 }
 function viewCardioReady(p){
   const d=cardioDef((p||{}).k)||CARDIO[0], k=d.k, src=smoSource(), link=cardioLink(Object.assign({},p,{k:k})), way=cardioKcalWay();
-  const from=(l,v,sub)=>uiRow({raw:true,label:esc(t(l)),sub:sub?esc(sub):'',value:v});
+  const from=(l,v,sub,name)=>uiRow({raw:true,label:esc(t(l)),sub:sub?esc(sub):'',end:v?'<span class="k-value"'+(name?' translate="no"':'')+'>'+esc(v)+'</span>':''});
   return uiScreen({title:t('cardio.before'),body:'<div class="k-stack cd-ready">'+cardioHead(k,t(link.draft?'cardio.into':CARDIO_WHERE[cardioWhere(k,p.mode)]))+
       uiList([src?uiRow({raw:true,pic:uiPic('watch'),label:'<span translate="no">'+esc(src)+'</span>',sub:esc(garminRowSub()),value:t('cardio.afterSync'),onclick:"go('garmin')"}):
         uiRow({raw:true,pic:uiPic('watch'),label:esc(t('cardio.watch')),sub:esc(t('cardio.watchNo')),end:'<span class="cd-connect">'+esc(t('cardio.connect'))+'</span>',onclick:'connectOpen()'})],t('cardio.conn'))+
       uiList([from('cardio.time',t('cardio.phone')),
-        from('cardio.hr',src?t('cardio.hrFrom',{src:src}):t('cardio.atEnd')),
+        from('cardio.hr',src?t('cardio.hrFrom',{src:src}):t('cardio.atEnd'),'',!!src),
         from('cardio.kcal',way==='cardio.noKcal'?'':t(way),way==='cardio.byTime'?t('cardio.needProfile'):way==='cardio.noKcal'?t(way):''),
         d.dist?from('cardio.distance',t(d.disp?'cardio.photoAtEnd':'cardio.atEnd')):''].filter(Boolean),t('cardio.from'))+
       (d.disp?uiList([uiRow({raw:true,pic:uiPic('camera'),label:esc(t('cardio.photo')),sub:esc(t('cardio.photoReady')),chev:true,onclick:"cardioFinished('"+k+"')",attr:'id="cd_after"'})]):'')+'</div>',
@@ -166,7 +166,7 @@ function cardioCalc(){
   box.textContent=x?t('cardio.kcalV',{n:fmtNum(Math.round(x.kcal))}):'—';
   document.getElementById('cd_kcals').textContent=x?t(x.src==='hr'?'cardio.byHr':'cardio.byTime'):kg?'':t('cardio.noKcal');
   const sp=document.getElementById('cd_speed');
-  if(sp){const v=cardioSpeed(f);sp.textContent=v?t('cardio.kmhV',{n:fmtNum(v)}):'';document.getElementById('cd_speedr').hidden=!v}
+  if(sp){const v=cardioSpeed(f);sp.textContent=v?t('cardio.kmhV',{n:fmtNum(v)}):'—'}   // the line is always there: one that came with the first digit pushed the field from under the finger
 }
 function cardioSaveRun(){
   const r=smoRun(); if(!r||!r.c||!r.t1)return;
@@ -219,10 +219,10 @@ function cardioDispDraw(d){
   const box=document.getElementById('cd_disp'), r=smoRun(); if(!box||!d.disp||!r)return;
   const st=CD_READ&&CD_READ.id===r.t0?CD_READ:null, o=cardioDisp();
   if(st&&st.got){const g=st.got;CD_READ=null;return cardioDispFill(g)}
-  /* what already stands in a field is not said twice */
+  /* What the photo put into a field is not said twice. Decided when the figures arrive, not at each key: the list stands still while the person types. */
   const skip=o?[['sec','sr_min',cardioMin(o.sec||0)],['dist','sr_dist',o.dist],['hrAvg','sr_hr',o.hrAvg]].filter(x=>x[2]&&cardioNum(x[1])===x[2]).map(x=>x[0]):[];
   if(o&&o.speedAvg&&o.speedAvg===cardioSpeed(cardioTyped(d)))skip.push('speedAvg');
-  const key=JSON.stringify([skip,st&&st.busy,st&&st.why,o,LANGUAGE()]); if(box.dataset.is===key)return; box.dataset.is=key;
+  const key=JSON.stringify([st&&st.busy,st&&st.why,o,LANGUAGE()]); if(box.dataset.is===key)return; box.dataset.is=key;
   box.innerHTML=uiStack(st&&st.busy?uiWait(t('cardio.reading')):
       uiList([uiRow({raw:true,pic:uiPic('camera'),label:esc(t(o?'cardio.photoAgain':'cardio.photo')),sub:esc(t('cardio.photoSub')),chev:true,onclick:'cardioShoot()',attr:'id="cd_photo"'})]),
     st&&st.why?'<p class="sm" role="alert">'+esc(t(CARDIO_WHY[st.why]||CARDIO_WHY.down))+'</p>':'',

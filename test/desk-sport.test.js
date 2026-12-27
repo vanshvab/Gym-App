@@ -166,6 +166,10 @@ jobs.push(async()=>{
       const has=c=>calls.includes(c)||own.some(e=>{const k=Object.keys(SAME).find(x=>c.startsWith(x));return k&&(e.dataset.k===SAME[k]||SAME[k]==='now')});
       return[...new Set([...document.querySelectorAll('#view .dsp-gone [onclick]')].map(e=>e.getAttribute('onclick')))].filter(c=>!has(c)&&!/^(calDaySheet|histOpen|actDetail|go\('(calItem|calAdd|calEdit)'|actTap)/.test(c))},SAME);
     ok(!r.length,r)});   // a workout of the calendar or the history is a card or a row here
+  await t('Start a run stands on the wide page in the colour of running, and opens the choice of where to run',async()=>{
+    await go(P,'run');const c=await pg.evaluate(()=>{const b=document.querySelector('.dsp [data-k=cardio]');return b&&[getComputedStyle(b).backgroundColor,getComputedStyle(document.querySelector('.dsp [data-k=trun] svg')).color,b.textContent]});
+    await pg.click('.dsp [data-k=cardio]');await pg.waitForTimeout(200);const at=await pg.evaluate(()=>NAV.map(x=>x.screen).join());await pg.evaluate(()=>{NAV=[];render()});
+    ok(c&&c[0]===c[1]&&at==='cstart',[c,at])});
   await t('under 1280 px the page is what it was, and no node of this one stays',async()=>{for(const w of [1279,390]){await pg.setViewportSize({width:w,height:844});await up2(pg);ok(await pg.evaluate(()=>!document.querySelector('.dsp,.dkx,.dsp-tw')&&!!document.querySelector('#view .calb')&&getComputedStyle(document.querySelector('.appbar')).display!=='none'),'at '+w)}});
   await P.close();
 });

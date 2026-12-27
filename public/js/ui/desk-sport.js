@@ -183,7 +183,9 @@ function dksBar(sc){
     if(!Object.keys(calByDay(calItems(ws,addDays(ws,6),'all'))).length)h+='<span class="sp">'+esc(t('dsport.emptyWeek'))+'</span>';
     else if(a||b||c||d)h+='<span class="sp"'+(est?' title="'+esc(t('dsport.likelyIn'))+'"':'')+'>'+esc(b||d?t('dsport.doneOf',{a:a?calHM(a):'0',b:e+calHM(b),c:dksN(c),d:e+dksN(d)}):t('dsport.doneLoad',{a:calHM(a),c:dksN(c)}))+'</span>';
   }
-  return'<div class="bar">'+h+dksBtn(icon('calendar',18),"calOpen('"+sc+"',{v:'m'})",'i q end',' title="'+esc(t('cal.full'))+'" aria-label="'+esc(t('cal.full'))+'"'+dksK('cal'))+'</div>';
+  /* the clock of a run, a ride, a swim starts here too, as on the phone's page (cardioEntry, ui/cardio.js) */
+  const go=cardioEntryOf(sc);
+  return'<div class="bar">'+h+(go?dksBtn(icon('play',14)+esc(go),"cardioOpen({mode:'"+sc+"'})",'start cd end',sportAttr(sc)+dksK('cardio')):'')+dksBtn(icon('calendar',18),"calOpen('"+sc+"',{v:'m'})",'i q'+(go?'':' end'),' title="'+esc(t('cal.full'))+'" aria-label="'+esc(t('cal.full'))+'"'+dksK('cal'))+'</div>';
 }
 
 /* ---------- the chosen workout ---------- */
