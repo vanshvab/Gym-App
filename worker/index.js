@@ -1985,7 +1985,7 @@ const ROUTES = checkRoutes([
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?2) AS liked,
               (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?2')}) AS comments
        FROM workouts w JOIN users u ON u.id = w.user_id LEFT JOIN avatars a ON a.user_id = w.user_id
-       WHERE w.id = ?1`
+       WHERE w.id = ?1 AND ${notHiddenSql('workout', 'w.id', 'w.user_id', '?2')}`
     ).bind(id, me.id).first();
     if (!r || !(await canSee(env, me.id, r.user_id))) return fail('workout.none', 404);
     const chat = r.user_id === me.id || r.friend ? null : await chatStateOf(env, me, r.user_id);
@@ -2100,6 +2100,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'friends/request', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.handle || '').trim().toLowerCase();
     if (h === me.handle) return bad('Це ти');
+    const held = await modRefusal(env, me); if (held) return held;
     if (!(await socialWithin(env, me, 'request'))) return tooManyMine();
     const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Такого нікнейма немає', 404);
@@ -2188,9 +2189,9 @@ const ROUTES = checkRoutes([
       await safetyTables(env);      // unreadSql reads the moderation holds
       const { results } = await env.DB.prepare(
         `SELECT u.id, u.handle, u.name,
-                (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
+                (SELECT body FROM messages m WHERE ((m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)) AND ${notHiddenSql('message', 'm.id', 'm.from_id', '?1')}
                  ORDER BY m.created_at DESC LIMIT 1) AS last_body,
-                (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
+                (SELECT created_at FROM messages m WHERE ((m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)) AND ${notHiddenSql('message', 'm.id', 'm.from_id', '?1')}
                  ORDER BY m.created_at DESC LIMIT 1) AS last_at,
                 (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND ${unreadSql('m')}) AS unread
          FROM users u
@@ -2288,6 +2289,10 @@ const ROUTES = checkRoutes([
     if (!at || at < now() - 3600 * 1000) return bad('Вкажи час у майбутньому');
     const handles = list(body.guests, 20).map(h => str(h, 60).toLowerCase()).filter(Boolean);
     if (!handles.length) return bad('Обери, кого кличеш');
+    /* the same rules as a message (worker/safety.js, moderation.js) */
+    const held = await modRefusal(env, me); if (held) return held;
+    if (sexualText(str(body.place, 80)) || sexualText(str(body.note, 200))) return fail('text.sexual');
+    if (!(await socialWithin(env, me, 'invite'))) return tooManyMine();
     const id = uid();
     const stmts = [env.DB.prepare(
       'INSERT INTO invites (id,host_id,starts_at,place,note,created_at) VALUES (?1,?2,?3,?4,?5,?6)'
