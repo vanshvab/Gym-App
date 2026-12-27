@@ -1,5 +1,18 @@
 # Handoff: ai (AI in the app)
 
+## Short answers came back empty (27 Dec 2026)
+
+- Seen on overhuman.app with a working key: `ai/supp-lookup` and `ai/swap` answered `{off, reason:'shape'}`, `ai/explain`
+  `{off, reason:'empty'}`. The food label and the supplement label were read. Cause: Haiku 5.5 thinks by default and the
+  thinking is paid out of `max_tokens`; the 14 Dec fix covered `import` alone (tech-lead.md, "Open").
+- `worker/ai-think.js` `noThink(model)`: Haiku 5.5 `disabled`, Sonnet 5.5 `between_tools` (`disabled` is a 400 there, so
+  the backup model refused every import it was asked to save). `AI_NO_THINK` holds every kind asked through `aiAsk`.
+- The photo check (`worker/moderation.js`, 60 tokens) has the same switch: without it a photo is held for the owner.
+- Test: `test/worker-ai-think.test.js`; it also fails on a new `aiAsk` kind that is not on the list.
+- Not seen live, fixed by the same cause: `weekly`, `draft`, the photo check. Check them after the deploy.
+- Open: the body-fat estimate (`worker/body-ai.js`, Sonnet and Opus, 1000 tokens) thinks too. It was not changed: there
+  the thinking may be worth its price, and it needs a measurement on real photos first.
+
 ## The account's month (24 Dec 2026)
 
 Ivan: «якщо 2 моделі, це $2, це максимум, тотал по моделях».

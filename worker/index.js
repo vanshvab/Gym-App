@@ -17,6 +17,7 @@ import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentByAge, aiSeat, aiSeatMove, aiMonthOver, aiVendor } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
+import { noThink } from './ai-think.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
@@ -652,11 +653,10 @@ function aiContent(prompt, images) {
    answer exists — Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі»
    (a pasted program came back "the reader's answer made no sense": the
    6000-token budget was spent thinking, the JSON came back empty or cut).
-   The documented switch turns it off: on Claude Haiku 5.5 thinking is on by
-   default, and {type:'disabled'} is accepted at effort high or below (the
-   default effort is medium)
-   https://platform.claude.com/docs/en/build-with-claude/thinking */
-const AI_NO_THINK = ['import'];
+   The same happened to every short answer (27 Dec: "Look it up", the swap and
+   "why" came back empty or shapeless on the live app), so every question asked
+   through aiAsk is on the list. The switch for each model: worker/ai-think.js. */
+const AI_NO_THINK = ['import', 'explain', 'swap', 'supp', 'weekly', 'draft'];
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
    the next provider should be tried instead. opt: {model} to ask a fixed
    model instead of the provider's configured one, {images}, {json} to ask
@@ -676,7 +676,7 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
       body: JSON.stringify(Object.assign(
         { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
         opt.system ? { system: opt.system } : {},
-        opt.think === false ? { thinking: { type: 'disabled' } } : {})),
+        opt.think === false ? noThink(model) : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
        and the next provider would refuse it the same way — except a key,
