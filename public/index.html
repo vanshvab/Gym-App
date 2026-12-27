@@ -5070,6 +5070,7 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .phstops button:first-child{text-align:left}.phstops button:last-child{text-align:right}.phstops [aria-checked=true]{color:var(--fg)}
 .phs>.why:not([open])>p{display:none}
 .phopt .phrec{display:inline-flex;min-height:24px;margin:var(--sp-1) 0;padding:0 9px;font-size:11px}
+@media (max-width:360px){.phstops button{font-size:11px;letter-spacing:-.01em}}
 .phsec{display:flex;align-items:center;gap:var(--sp-2)}
 .phcalc :is(input,select){width:88px;flex:none;height:var(--tap);padding:0 var(--sp-2);text-align:center}
 .k-screen:has(.phs)>.k-bar>.k-btn{flex:1 1 auto;width:100%}
@@ -5675,7 +5676,7 @@ button.k-tl:active{background:var(--tile-2)}
 /* The goal picker of the phase: the third name is two words, on two lines, so all three stay in view at 320 px. */
 #seg-phkind .k-segrow{width:100%;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,.8fr)}
 #seg-phkind .k-segrow>button{min-width:0;padding:0 var(--sp-1)}
-#seg-phkind .k-slb{white-space:normal;text-align:center;line-height:1.15}
+#seg-phkind .k-slb{white-space:normal;text-align:center;line-height:1.05}
 @media (max-width:340px){#seg-phkind .k-slb{font-size:var(--fs-xs)}}
 .phhd{flex-wrap:wrap;row-gap:var(--sp-1)}   /* a long name keeps its line, the badge goes under it */
 /* A screen's MODE switch (pinned, uiScope: Sport, Food, Analytics) is the tab bar's live tab, at the top (Ivan,
