@@ -3753,6 +3753,35 @@ i.bplstill.off,.exthumb i.bplstill.off,.bplstill.off .bplsil{animation:none}i.bp
 /* whole pixels: a row half a pixel tall moves every card under it off the pixel grid, and its text and bars blur */
 .rcrow b{line-height:22px}.rcrow small{line-height:20px}
 .rcopen{padding:0!important;gap:0}
+/* the list of recaps and its row in Statistics (ui/screen-recap.js): a square a day, gym in the area's hue */
+.rl-map{display:block;width:100%;height:auto;overflow:visible}
+.rl-map .on{fill:var(--acc-stats)}.rl-map .oth{fill:color-mix(in srgb,var(--acc-stats) 45%,var(--tile))}.rl-map .off{fill:color-mix(in srgb,var(--fg) 9%,var(--tile))}
+/* The years, a slider in the look of the sports' strip above Statistics (Ivan, 27 Dec: «Перемикачі років слайдером»): a soft
+   fill in the area's hue, no black pill. From three years on it always slides, and the edge cuts the next year, so it is
+   seen that there are more: two whole and a part of the third, with four years or more three and a part. */
+#seg-recap-year .k-segrow{--n:2;grid-auto-columns:minmax(clamp(56px,calc((100vw - 44px)/(var(--n) + .6)),150px),1fr)}
+#seg-recap-year .k-segrow:has(>button:nth-of-type(4)){--n:3}
+#seg-recap-year .k-segrow:not(:has(>button:nth-of-type(3))){grid-auto-columns:minmax(0,1fr)}
+#seg-recap-year .k-segrow>button{min-width:0;padding:0 var(--sp-1);font-size:var(--fs-md)}
+:root:not([data-pal="classic"]) .k-seg:has(>#seg-recap-year){background:var(--tile);box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-pal="classic"]) #seg-recap-year .k-segrow>button{color:var(--fg-2)}
+:root:not([data-pal="classic"]) #seg-recap-year :is(.k-segpill,button[aria-selected="true"]){color:var(--fg);background:color-mix(in srgb,var(--acc-stats) 26%,var(--tile))}
+:root:not([data-pal="classic"]) #seg-recap-year.moving button[aria-selected="true"]{background:none}
+.rl-y{display:flex;flex-direction:column;gap:var(--sp-2)}
+.rl-yc{display:flex;flex-direction:column;gap:var(--sp-3);width:100%;padding:var(--sp-4);text-align:left}
+.rl-yh{display:flex;align-items:center;gap:var(--sp-2);width:100%;color:var(--fg-2)}.rl-yh small{font-size:var(--fs-sm)}.rl-yh>svg{flex:none;color:var(--fg-3)}
+.rl-big{font:800 var(--fs-xl)/28px var(--font-brand);letter-spacing:-.04em;color:var(--fg)}
+.rl-end{margin-left:auto;font-size:var(--fs-md);font-weight:600;color:var(--fg)}
+.rl-ax{position:relative;height:14px;margin-top:calc(-1*var(--sp-1));font-size:11px;line-height:14px;color:var(--fg-2)}.rl-ax span{position:absolute}
+.rl-key{display:flex;gap:var(--sp-4);font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}.rl-key>span{display:flex;align-items:center;gap:6px}
+.rl-key i{width:11px;height:11px;border-radius:3px;background:var(--acc-stats)}.rl-key i.oth{background:color-mix(in srgb,var(--acc-stats) 45%,var(--tile))}
+.rl-go{flex-basis:100%}.rl-m.going{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.rl-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+@media (max-width:350px){.rl-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rl-m{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;padding:var(--sp-3);border-radius:var(--r-sm);text-align:left}
+.rl-m>b{font-size:var(--fs-md);line-height:20px;font-weight:600}
+.rl-ns{display:flex;flex-wrap:wrap;gap:2px var(--sp-2);font-size:var(--fs-sm);line-height:18px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rl-ns>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.rl-ns svg{flex:none;color:var(--fg-3)}
 .rcgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:64px;padding:var(--sp-3) 0 var(--sp-3) var(--sp-5);text-align:left}
 .rchide{flex:none;width:48px;height:64px;display:grid;place-items:center;color:var(--fg-2)}
 /* ---------- the monthly recap (ui/screen-recap.js) ----------
@@ -3815,6 +3844,20 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-body{position:absolute;inset:0;display:flex;justify-content:center;gap:6px}
 .rc-body svg{height:100%;width:auto;max-width:49%;display:block}
 .rc-bot{flex:none}
+/* the month week by week: a column a week, the week tapped told in full under them */
+.rc-stage.weeks{padding-bottom:var(--sp-3);justify-content:flex-end}
+.rc-stage.weeks .rc-plot{max-height:330px}
+.rc-stage.weeks .rc-t{border-radius:min(12px,3px + 4%)}.rc-stage.weeks .rc-t.sm{border-radius:3px}
+#seg-recap-wkm .k-segrow{grid-auto-columns:minmax(0,1fr)}#seg-recap-wkm .k-segrow>button{min-width:0;padding:0 var(--sp-1)}
+.rc-main .rc-wk{overflow:visible;position:absolute;top:0;bottom:0;min-width:44px;color:var(--fg-2);text-align:center}
+.rc-wk b{position:absolute;left:-5px;right:-5px;font:800 17px/24px var(--font-brand);letter-spacing:-.04em;white-space:nowrap}
+.rc-wk span{position:absolute;left:0;right:0;bottom:0;font-size:var(--fs-sm);line-height:20px;font-weight:600;white-space:nowrap}
+.rc-wk.on{color:var(--fg)}
+.rc-wr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--sp-2);margin-bottom:10px}
+.rc-wr>div{min-width:0;background:var(--tile);border-radius:16px;padding:10px 11px}
+.rc-wr span,.rc-wr em:not(.vh){display:block;font-style:normal;font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}
+.rc-wr b{display:block;font-size:17px;line-height:24px;font-weight:700;white-space:nowrap}.rc-wr small{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}.rc-wr i{font-style:normal;color:var(--fg-3)}
+@media (max-width:350px){.rc-wr>div{padding:8px}.rc-wr b,.rc-wk b{font-size:15px}.rc-wr small{display:none}}
 .rc-sw{flex:none;position:relative;z-index:2;margin-top:clamp(8px,1.6vh,16px)}.rc-sw .k-seg{width:100%}
 .rc-stage.radar{padding:var(--sp-2) 0}
 .rc-radar{position:absolute;inset:0 6px;display:grid;place-items:center;background:none;border:0;padding:0;box-shadow:none}

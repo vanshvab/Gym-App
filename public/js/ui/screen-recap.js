@@ -14,7 +14,7 @@
 
      recapEntry()        Statistics: the card for the month just ended
      viewRecap(params)   the story             viewRecapNums(params)   every number of the month
-     viewRecapList()     past months           viewRecapShare(params)  the picture, before it is sent */
+     viewRecapList()     a year, its months     viewRecapShare(params)  the picture, before it is sent */
 
 const recapP2=n=>String(n).padStart(2,'0');
 const recapY=ym=>ym.slice(0,4), recapMi=ym=>+ym.slice(5,7);
@@ -95,6 +95,26 @@ gym(R){
     stage:rcWeek()+'<div class="rc-plot">'+rcCal(R.days,first,rows,d=>({b:d.n,c:d.trained?'on':on[d.date]?(n?'mix':'on'):'off',u:d.trained&&on[d.date]}),6)+'</div>',
     bot:both?rcKey([['on',t('recap.keyGym')],['mix',t('recap.keySport')]]):''};
 },
+/* One figure at a time as columns, a week each; a tap on a week tells the rest of it under them. */
+weeks(R){
+  const W=R.weeks, M=recapWkMets(W), k=recapWkMet(M), m=M.find(x=>x.k===k), v=W.map(m.v), n=W.length;
+  const own=v.map(x=>x==null?0:x), top=Math.max.apply(null,own), cur=recapWkCur(W,v,k), x=W[cur], val=v[cur];
+  /* the weight stands as a mark at its height: a column from zero would show nothing, a cut one would lie */
+  const line=k==='kg', kg=v.filter(z=>z!=null), lo=line?Math.min.apply(null,kg):0, span=line?Math.max(2,top-lo):top||1;
+  const share=z=>line?.12+.88*(z-lo)/span:z/span, X=i=>'calc((100% + 10px)/'+n+'*'+i+')', cw='calc((100% + 10px)/'+n+' - 10px)', H=z=>'(100% - 58px)*'+share(z).toFixed(4);
+  const bars=W.map((w,i)=>v[i]==null?rcTile(rcGhost(i)):rcTile({x:X(i),w:cw,c:(i===cur?'on':'dim')+(line?' sm':''),
+    y:'calc(100% - 28px - max(8px,'+H(v[i])+'))',h:line?'8px':'max(8px,'+H(v[i])+')'})).join('')+R.days.slice(n).map((d,i)=>rcTile(rcGhost(i+n))).join('');
+  const cols=W.map((w,i)=>'<button type="button" class="rc-wk rc-in'+(i===cur?' on':'')+'" aria-pressed="'+(i===cur)+'" aria-label="'+uiAttr(esc(recapSpan(w)+', '+(v[i]==null?t('recap.wkNone'):m.say(v[i]))))+'" style="left:'+X(i)+';width:'+cw+'" onclick="recapWkSet(\'recap.wk\',\''+w.from+'\')">'+
+    '<b style="bottom:calc(30px + '+(v[i]==null?'0px':'max(8px,'+H(v[i])+')')+')">'+(v[i]==null?'–':esc(m.f(v[i])))+'</b><span>'+(+w.from.slice(8))+'–'+(+w.to.slice(8))+'</span></button>').join('');
+  const rest=M.filter(z=>z.k!==k).map(z=>{const y=z.v(x);
+    return'<div><span>'+esc(t(z.l))+'</span><b>'+(y==null?'<i aria-hidden="true">–</i><em class="vh">'+esc(t('recap.wkNone'))+'</em>':esc(z.f(y))+(z.u?' <small>'+esc(z.u)+'</small>':''))+'</b></div>'}).join('');
+  const segs=M.filter(z=>z.k!=='n'||!M.some(y=>y.k==='sets'));
+  return{area:m.a,num:val==null?'–':m.f(val),unit:val==null?'':m.u||'',mid:true,h:val==null?t('recap.wkNoneH'):m.h(val),
+    p:[recapSpan(x),k==='sets'&&val===top&&own.filter(z=>z===top).length===1?t('recap.wkTop'):'',W.some(z=>z.n)&&x.acts?t('recap.wkPlus',{n:x.acts}):''].filter(Boolean).join(' · '),a:'',kind:'weeks',
+    top:segs.length>1?uiSeg({id:'recap-wkm',cur:k,act:"recapWkSet('recap.wkm',{v})",label:t('recap.wkWhat'),items:segs.map(z=>[z.k,t(z.l)])}):'',
+    stage:'<div class="rc-plot">'+bars+cols+'</div>',
+    bot:(rest?'<div class="rc-wr">'+rest+'</div>':'')+uiBtn(t('recap.wkOpen'),"recapWeekOpen('"+x.from+"')",'')};
+},
 rec(R){
   const x=R.rec, N=R.range.days, unit=Math.min(1,x.n*30/200)/x.n;
   const at=R.days.map(d=>({c:x.dates.filter(z=>z<=d.date).length,on:x.dates.indexOf(d.date)>=0}));
@@ -152,6 +172,39 @@ end(R){
     stage:cal,bot:(T.done?'<div class="rc-done"><span>'+icon('check',18)+esc(t('recap.added'))+'</span>'+uiBtn(t('recap.undo'),"recapUndoTap('"+R.ym+"')",'')+'</div>'
       :uiBtn(t('recap.add'),"recapAddTap('"+R.ym+"')",'primary grow'))+acts};
 }};
+/* "7 – 13 December", or "30 November – 6 December". */
+function recapSpan(x){
+  const f=fmtDateOf(LOC(),{day:'numeric',month:'long'}), D=d=>new Date(d+'T12:00:00');
+  return x.from===x.to?f.format(D(x.from)):f.formatRange(D(x.from),D(x.to));
+}
+/* What a week can be read by: only what some week of the month has. {k, l label, v value, f as text, u unit, h under it} */
+function recapWkMets(W){
+  const n0=x=>recapN(x,0), gym=W.some(x=>x.n);
+  return[{k:'n',l:gym?'recap.wkGym':'recap.wkSport',a:'train',v:x=>gym?x.n:x.acts,f:n0,h:n=>recapLab('recap.wkN',{n}),say:n=>t('recap.wkN',{n})},
+    {k:'sets',l:'recap.wkSets',a:'train',v:x=>x.sets,f:n0,h:n=>recapLab('recap.wkNSets',{n}),say:n=>t('recap.wkNSets',{n})},
+    {k:'kcal',l:'recap.wkKcal',a:'food',v:x=>x.kcal,f:n0,h:()=>t('recap.kcal'),say:x=>n0(x)+' '+t('recap.kcal')},
+    {k:'kg',l:'recap.wkKg',a:'food',v:x=>x.kg,f:x=>fmtNum(x,{minimumFractionDigits:1,maximumFractionDigits:1}),u:t('recap.kg'),h:()=>t('recap.wkEnd'),say:x=>t('recap.kgV',{v:recapN(x)})},
+    {k:'sleep',l:'recap.wkSleep',a:'health',v:x=>x.sleep,f:x=>recapHm(Math.round(x)),h:()=>t('recap.sleep'),say:x=>recapHm(Math.round(x))+' '+t('recap.sleep')}]
+    .filter(m=>W.some(x=>m.v(x)));
+}
+/* The figure chosen, while the month has it; else sets, else the first there is. */
+function recapWkMet(M){const v=viewOf('recap.wkm','sets');return M.some(m=>m.k===v&&(v!=='n'||!M.some(z=>z.k==='sets')))?v:(M.find(m=>m.k==='sets')||M[0]).k}
+/* The week tapped, while it is one of this month's; else the one with most sets, for the other figures the last with one. */
+function recapWkCur(W,v,k){
+  const i=W.findIndex(x=>x.from===viewOf('recap.wk',''));if(i>=0)return i;
+  if(k==='sets'||k==='n')return v.indexOf(Math.max.apply(null,v));
+  for(let j=v.length-1;j>=0;j--)if(v[j]!=null)return j;
+  return 0;
+}
+function recapWkSet(key,v){
+  if(recapSwiped())return;
+  viewSet(key,v);
+  const N=RECAP_NOW, root=document.querySelector('#view .rcs');if(!N||!root)return;
+  N.html=[];recapShow(root,N.i,1);recapAhead(N);
+  const b=root.querySelector(key==='recap.wk'?'.rc-wk.on':'.k-seg [aria-selected="true"]');if(b)b.focus({preventScroll:true});
+}
+/* A week opens its weekly report, on the same seven days; Back returns to this screen of the story. */
+function recapWeekOpen(from){if(recapSwiped())return;recapKeep();go('weekly',{from})}
 /* The figures of the closing screen when there is no tip: what the month holds, never a weight. */
 function recapFigs(R){
   const out=[], S=R.sum.cur;
@@ -211,7 +264,7 @@ function recapInner(R,i){
     '<div class="rc-stage '+S.kind+'"'+(S.a?' role="img" aria-label="'+uiAttr(esc(S.a))+'"':'')+'>'+S.stage+'</div>'+
     '<div class="rc-in rc-bot">'+(S.bot||'')+'</div>';
 }
-const recapArea=(R,i)=>({wt:'food',sleep:'health',yme:'food'})[R.screens[i]]||'train';
+const recapArea=(R,i)=>R.screens[i]==='weeks'?(M=>M.find(m=>m.k===recapWkMet(M)).a)(recapWkMets(R.weeks)):({wt:'food',sleep:'health',yme:'food'})[R.screens[i]]||'train';
 const recapSegs=(R,i)=>R.screens.map((x,k)=>'<i class="'+(k<=i?'on':'')+(k===i?' cur':'')+'"></i>').join('');
 /* A story is a month ('2026-12') or a year ('2026', ui/screen-recap-year.js); the shell is one. */
 const recapOf=id=>recapYOk(id)?recapYear(id):recapMonth(id);
@@ -325,15 +378,76 @@ function recapEntry(){
 }
 function recapHide(ym){recapClose(ym);render()}
 
-/* ---------- past months ---------- */
+/* ---------- the list: a year and its finished months ----------
+   Ivan, 27 Dec, of variant A: «Подобається варіант А по підсумкам, але також повинні бути інші роки. Щоб можна було і
+   переключатись між 24-м, 25-м, 26-м та іншими». The switch stands on top, under it only the chosen year: its card with
+   every day of it, then a tile for each finished month. Gym days carry the area's hue, other sports a quieter one.
+   The days are the story's own (recapYDays, domain/recap-year.js). */
+const recapListDays=y=>stMemo('recapListDays',[y,today()],()=>recapYDays(recapYRange(y))||{n:0,on:{}});
+/* Every year with a story or a finished month, newest first: {y, has: it has a story, months: newest first}. The year
+   just begun joins them from its first workout: in January it has neither yet, and would be missing. */
+function recapListYears(){
+  const by={}, Y=recapYears();recapMonths().forEach(ym=>{(by[recapY(ym)]=by[recapY(ym)]||[]).push(ym)});
+  const all=Y.concat(Object.keys(by)), cur=today().slice(0,4);if(all.length&&recapListDays(cur).n)all.push(cur);
+  return Array.from(new Set(all)).sort().reverse().map(y=>({y,months:by[y]||[],has:Y.indexOf(y)>=0}));
+}
+/* The year on screen: the one chosen while it is still there, else the newest. */
+function recapListPick(Y){const v=viewOf('recap.year','');return Y.find(o=>o.y===v)||Y[0]}
+/* The newest year is kept as "no choice", so after New Year the page opens on the new one, not on the one tapped before. */
+function recapListSet(y){viewSet('recap.year',y===recapListYears()[0].y?'':y);render()}
+/* Rounded squares as one drawing with a path for each colour: a year of days is three nodes, not 365. c: {x,y,k}. */
+const recapDayK=x=>!x?'off':x.gym?'on':'oth';
+function recapDaysSvg(w,h,size,r,cells){
+  const by={}, s=size-2*r, a='a'+r+' '+r+' 0 0 1 ', box='h'+s+a+r+' '+r+'v'+s+a+-r+' '+r+'h'+-s+a+-r+' '+-r+'v'+-s+a+r+' '+-r+'z';
+  cells.forEach(c=>{by[c.k]=(by[c.k]||'')+'M'+(c.x+r)+' '+c.y+box});
+  return'<svg class="rl-map" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+Object.keys(by).map(k=>'<path class="'+k+'" d="'+by[k]+'"/>').join('')+'</svg>';
+}
+const recapMonIdx=d=>(new Date(d+'T12:00:00').getDay()+6)%7;
+/* A month as its calendar, always six weeks tall, so what stands under it is level along a row. */
+function recapMonthMap(ym){
+  const on=recapListDays(recapY(ym)).on, r=monthRange(ym), f=recapMonIdx(r.from), c=[];
+  for(let i=0;i<r.days;i++)c.push({x:(i+f)%7*13,y:Math.floor((i+f)/7)*13,k:recapDayK(on[addDays(r.from,i)])});
+  return recapDaysSvg(89,76,11,3,c);
+}
+/* The year as its weeks, Monday on top. */
+function recapYearMap(y){
+  const on=recapListDays(y).on, a=y+'-01-01', f=recapMonIdx(a), n=dayGap(a,y+'-12-31')+1, c=[];
+  for(let i=0;i<n;i++)c.push({x:Math.floor((i+f)/7)*12,y:(i+f)%7*12,k:recapDayK(on[addDays(a,i)])});
+  return recapDaysSvg(Math.ceil((n+f)/7)*12-3,81,9,2,c);
+}
+/* The first letter of each month under the week it begins in. */
+function recapYearAxis(y){
+  const a=y+'-01-01', f=recapMonIdx(a), w=Math.ceil((dayGap(a,y+'-12-31')+1+f)/7);
+  let h='';for(let m=1;m<=12;m++){const d=y+'-'+recapP2(m)+'-01';
+    h+='<span style="left:'+(Math.floor((dayGap(a,d)+f)/7)/w*100).toFixed(2)+'%">'+esc(new Date(d+'T12:00:00').toLocaleDateString(LOC(),{month:'narrow'}))+'</span>'}
+  return'<span class="rl-ax" aria-hidden="true">'+h+'</span>';
+}
+/* A year without a story of its own (one month, say) shows the same card, but there is nothing to open. */
+function recapListYear(o){
+  const n=recapListDays(o.y).n, days=n?t('recap.yDaysRow',{n}):'', going=recapYGoing(o.y)?t('recap.yGoing'):'';
+  const body='<span class="rl-yh"><b class="rl-big">'+esc(o.y)+'</b>'+(going?'<small>'+esc(going)+'</small>':'')+'<span class="rl-end">'+esc(days)+'</span>'+(o.has?icon('fwd',14):'')+'</span>'+recapYearMap(o.y)+recapYearAxis(o.y)+recapListKey(o.y);
+  return o.has?'<button type="button" class="card rl-yc" aria-label="'+uiAttr(esc([recapTitle(o.y),days,going].filter(Boolean).join(', ')))+'" onclick="recapOpen(\''+o.y+'\')">'+body+'</button>':'<div class="card rl-yc">'+body+'</div>';
+}
+/* What the two tones are, only where both are on the page. */
+function recapListKey(y){
+  const on=recapListDays(y).on, v=Object.keys(on).map(d=>recapDayK(on[d]));
+  return v.indexOf('on')<0||v.indexOf('oth')<0?'':'<span class="rl-key"><span><i></i>'+esc(t('recap.keyGym'))+'</span><span><i class="oth"></i>'+esc(t('recap.keySport'))+'</span></span>';
+}
+/* What a month held, as the Sport menu's icons with a number; in words for VoiceOver. */
+function recapListMonth(ym){
+  const going=!recapDone(ym), r=monthRange(ym), n=statsTotals(r.from,r.to).workouts, acts=recapActs(r.from,r.to);
+  const say=[recapTitle(ym),n?t('recap.rowGym',{n}):'',acts.length?recapSportsText(acts):''].filter(Boolean).join(', ');
+  /* the month that is still running has no story yet: its days are here, there is nothing to open */
+  const wrap=h=>going?'<div class="card rl-m going" role="img" aria-label="'+uiAttr(esc(say+', '+t('recap.yGoing')))+'">'+h+'</div>':'<button type="button" class="card rl-m" aria-label="'+uiAttr(esc(say))+'" onclick="recapOpen(\''+ym+'\')">'+h+'</button>';
+  return wrap('<b>'+esc(recapName(ym))+'</b>'+recapMonthMap(ym)+
+    '<span class="rl-ns">'+(going?'<span class="rl-go">'+esc(t('recap.yGoing'))+'</span>':'')+(n?[{k:'gym',n}]:[]).concat(recapSports(acts)).map(x=>'<span>'+icon(smoIc(x.k),14)+recapN(x.n,0)+'</span>').join('')+'</span>');
+}
 function viewRecapList(){
-  const by={};recapMonths().forEach(ym=>{(by[recapY(ym)]=by[recapY(ym)]||[]).push(ym)});
-  const ys=Object.keys(by).sort().reverse();
-  const Y=recapYears();
-  return uiScreen({title:t('recap.all'),body:ys.length||Y.length?uiStack.apply(null,(Y.length?[recapYRows(Y)]:[]).concat(ys.map(y=>uiList(by[y].map(ym=>{
-      const r=monthRange(ym), n=statsTotals(r.from,r.to).workouts, a=recapActs(r.from,r.to);
-      return uiRow({raw:true,label:esc(recapName(ym)),sub:a.length?esc(recapSportsText(a)):'',end:n?'<span class="k-value">'+esc(t('recap.rowGym',{n}))+'</span>':'',onclick:"recapOpen('"+ym+"')",chev:true})}),y))))
-    :'<p class="k-sub">'+esc(t('recap.none'))+'</p>'});
+  const Y=recapListYears();if(!Y.length)return uiScreen({title:t('recap.all'),body:'<p class="k-sub">'+esc(t('recap.none'))+'</p>'});
+  const o=recapListPick(Y), now=ymOf(today()), days=recapListDays(o.y).on;
+  const months=recapY(now)===o.y&&Object.keys(days).some(d=>days[d]&&ymOf(d)===now)?[now].concat(o.months):o.months;
+  return uiScreen({title:t('recap.all'),body:uiStack(Y.length>1?uiSeg({id:'recap-year',cur:o.y,act:'recapListSet({v})',label:t('recap.yYears'),items:Y.map(x=>[x.y,x.y])}):'',
+    '<section class="rl-y">'+recapListYear(o)+(months.length?'<div class="rl-g">'+months.map(recapListMonth).join('')+'</div>':'')+'</section>')});
 }
 
 /* ---------- every number ---------- */

@@ -448,9 +448,9 @@ const CONTROLS=[
 
   {name:'the place in the monthly recap, the card put away, and what goes on its picture',
    /* The story's own step, the card's cross, a switch of the picture. A session last month makes a finished month to tell. */
-   do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle')",
-   read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:recapAt(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook()}})()",
-   also:x=>{is(x.i,1,'the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles')}},
+   do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle');recapOpen(ym);recapWkSet('recap.wkm','sleep');recapWkSet('recap.wk','2026-11-09');viewSet('recap.at',ym+':end')",
+   read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:(R=>R.screens[recapAt(R)])(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook(),wk:[recapWkMet([{k:'sets'},{k:'sleep'}]),recapWkCur([{from:'2026-11-02'},{from:'2026-11-09'}],[1,1],'sets')]}})()",
+   also:x=>{ok(x.i&&x.at.endsWith(':'+x.i)&&x.i!=='gym','the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles');is(x.wk,['sleep',1],'the figure and the week of the weeks')}},
 
   {name:'the yearly recap: Pause, the sport its days light up, its card put away',
    /* The story's own buttons. Two months of last year and a run make a year to tell; the run goes again, since
@@ -459,6 +459,12 @@ const CONTROLS=[
    do:"const y=String(+today().slice(0,4)-1);['02','03'].forEach(m=>ST.sessions.push({id:'rcy'+m,date:y+'-'+m+'-10',started:0,durationMin:50,dayName:'A',entries:[{exId:'s_bench_press',note:'',rest:120,ss:null,sets:[1,2,3].map(()=>({w:60,reps:8,rir:2,done:true,warm:false,fail:false}))}]}));ST.activities=(ST.activities||[]).concat({id:'rcyrun',type:'run',date:y+'-03-03',dur:30,dist:5});const at=viewOf('recap.at','');recapOpen(y);document.querySelector('.rc-play').click();document.querySelector('.rc-chip[data-k=gym]').click();ST.activities=ST.activities.filter(a=>a.id!=='rcyrun');viewSet('recap.at',at);recapHide(y)",
    read:"(function(){const y=String(+today().slice(0,4)-1);return{play:viewOf('recap.play',''),plays:recapYPlays(),day:recapYDayPick(recapYear(y)),closed:recapRec(y).closed}})()",
    also:x=>{is(x.play,'off');is(x.plays,false,'it plays again');is(x.day,'gym','the sport');is(x.closed,true,'the card')}},
+
+  {name:'the year chosen on the Recaps page',
+   /* The switch's own button, not the newest year (that is what an unkept choice falls back to). */
+   do:"const y=String(+today().slice(0,4)-1),nav=NAV;NAV=[{screen:'recapList'}];render();document.querySelector('#seg-recap-year [data-v=\"'+y+'\"]').click();NAV=nav",
+   read:"(function(){const Y=recapListYears();return{y:recapListPick(Y).y,newest:Y[0].y,last:String(+today().slice(0,4)-1)}})()",
+   also:x=>{is(x.y,x.last,'the year');ok(x.newest>x.last,'the newest year is the chosen one, this proves nothing')}},
 
   {name:'the price picked on the Pro screen: the year, not the month',
    /* The screen's own tile, with the server's answer stood in; the account is put back. */

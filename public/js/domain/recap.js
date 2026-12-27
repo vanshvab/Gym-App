@@ -115,6 +115,24 @@ function recapSleep(r){
   return{avg:Math.round(avgM),prev:prev==null?null:Math.round(prev),nights:v,short:v.filter(x=>x.v<READ_SLEEP_SHORT).length};
 }
 
+/* The month week by week, whole weeks from Monday to Sunday (Ivan, 27 Dec: «Додай … тижні»). A week on the edge of two
+   months belongs to the one holding its Thursday, so each week is told once and none is a stump of a day; one that has
+   not ended yet waits. Every figure is the weekly report's of the same seven days: food needs its four counted days,
+   sleep its three nights, weight is the trend on the Sunday, told only where the week has a weigh-in and never under
+   18. Fewer than two weeks with anything is no breakdown. */
+function recapWeeks(r){
+  const out=[], minor=ageMinorNow();
+  for(let a=weekStart(r.from);a<=r.to;a=addDays(a,7)){
+    const from=a, to=addDays(a,6);
+    if(ymOf(addDays(a,3))!==r.ym||to>=today())continue;
+    const T=statsTotals(from,to), f=weeklyFood(from,to);
+    const w=!minor&&(ST.profile.bw||[]).some(x=>x&&x.date>=from&&x.date<=to&&+x.kg>0)?weeklyWeight(from,to):null;
+    out.push({from,to,n:T.workouts,sets:T.sets,acts:recapActs(from,to).length,
+      kcal:f?f.kcal:null,kg:w?w.trend:null,sleep:rcvMean('sleep',from,to,3)});
+  }
+  return out.filter(x=>x.n||x.sets||x.acts||x.kcal!=null||x.kg!=null||x.sleep!=null).length>1?out:null;
+}
+
 /* The one tip: the muscle furthest under its MEV that the running plan can take sets for, by the weekly report's own
    decision. Only for the month just ended (an older one is no advice for now), and not when the plan already gives
    next week enough: those sets were planned and missed, more of them is no answer. */
@@ -155,13 +173,14 @@ function recapMonth(ym){
   const r=monthRange(ym), sum=monthSummary(ym), n=sum.cur.workouts, acts=recapActs(r.from,r.to), whole=recapPrevWhole(r);
   const out={ym,range:r,sum,acts,days:monthDays(ym),screens:[],
     gym:n||acts.length?{n,prev:n&&whole&&sum.prev?sum.prev.workouts:null}:null,
-    rec:n?recapRecords(r,whole):null,mus:n?recapMuscles(r):null,wt:recapWeight(r),food:recapFood(r),sleep:recapSleep(r)};
+    rec:n?recapRecords(r,whole):null,mus:n?recapMuscles(r):null,wt:recapWeight(r),food:recapFood(r),sleep:recapSleep(r),weeks:recapWeeks(r)};
   out.tip=recapTip(r,out.mus,n);
   if(out.gym)out.screens.push('gym');
   if(out.rec)out.screens.push('rec');
   if(out.mus)out.screens.push('mus');
   if(out.wt||out.food)out.screens.push('wt');
   if(out.sleep)out.screens.push('sleep');
+  if(out.screens.length&&out.weeks)out.screens.splice(1,0,'weeks');   // the second one: what the month was, then how it went
   if(out.screens.length)out.screens.push('end');            // the tip, or without one the way to the numbers and the picture
   return out;
 }

@@ -24438,6 +24438,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-all|button|Recaps": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-all|button|Share my activity": {
   "tab": "prog",
   "mode": "all",
@@ -24614,6 +24621,13 @@
   "view": "як є"
  },
  "nd-stats-bike|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "bike",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-bike|button|Recaps": {
   "tab": "prog",
   "mode": "bike",
   "screen": "viewProg",
@@ -24852,6 +24866,13 @@
   "view": "як є"
  },
  "nd-stats-gym|button|Quads #": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-gym|button|Recaps": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -25152,6 +25173,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-other|button|Recaps": {
+  "tab": "prog",
+  "mode": "other",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-other|button|Weekly report": {
   "tab": "prog",
   "mode": "other",
@@ -25293,6 +25321,13 @@
   "view": "як є"
  },
  "nd-stats-swim|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "swim",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-swim|button|Recaps": {
   "tab": "prog",
   "mode": "swim",
   "screen": "viewProg",
@@ -36450,6 +36485,69 @@
   "block": "recap",
   "view": "як є"
  },
+ "recap weeks|button|# – # November, # sets in the week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Weekly report": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Kcal": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Sets": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
  "recap wt|button|Close": {
   "tab": "prog",
   "mode": null,
@@ -36947,6 +37045,55 @@
   "block": "recap",
   "view": "як є"
  },
+ "recapList years|button|#, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|April #, # workout, # run": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|February #, # workouts": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|tab|#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|#, # days, Still going": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
  "recapList|button|Back": {
   "tab": "prog",
   "mode": null,
@@ -36955,6 +37102,13 @@
   "view": "як є"
  },
  "recapList|button|November": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|November #, # workouts": {
   "tab": "prog",
   "mode": null,
   "screen": "recapList",
@@ -46315,6 +46469,13 @@
   "view": "як є"
  },
  "tab-prog|button|Quads #": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "tab-prog|button|Recaps": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",

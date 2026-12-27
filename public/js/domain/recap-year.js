@@ -17,7 +17,8 @@
    weekly averages are over the months there are, never over a year that was not recorded.
 
      recapYear(y)     the story, `screens` naming the ones to draw; y is 'YYYY'
-     recapYears()     the years that have one, newest first
+     recapYears()     the years that have one, newest first, the one still going included (Ivan, 26 Dec: «Та й 2026 року немає»)
+     recapYGoing(y)   that year is not over: its row says so, and it is held against the same days of the year before
      recapYearDue()   the year whose card is up now, or null */
 
 /* The card for the year stands from 28 December to 14 January; a year needs two months of its own to be told
@@ -44,7 +45,7 @@ function recapYRange(y){
   return{y,from,to,part,since:part?+first.slice(5,7):1,days:dayGap(from,to)+1,months};
 }
 /* The same stretch of the year before, only when that year was recorded from its January on: against half a year,
-   "more than in 2025" would be about when the log was begun. The year now ending is held against the same days. */
+   "more than in 2025" would be about when the log was begun. The year still going is held against the same days. */
 function recapYPrev(r,fn){
   const p=String(+r.y-1), first=recapYFirst();
   if(r.nested||!first||first>p+'-01-31'||r.part)return null;
@@ -225,10 +226,11 @@ function recapYHas(y){
 /* Which year's card is up: this one from 28 December, the last one until 14 January. */
 function recapYearNow(){const d=today(), md=d.slice(5), y=+d.slice(0,4);return md>=RECAP_Y_OPEN?String(y):md<=RECAP_Y_SHUT?String(y-1):null}
 function recapYearDue(){const y=recapYearNow();return y&&!recapRec(y).closed&&recapYHas(y)?y:null}
-/* The finished years, and the one now ending once its card may be up. */
+/* A year not over yet. */
+const recapYGoing=y=>y===today().slice(0,4);
+/* Every year with a story, the one still going too: only its card in Statistics waits for 28 December. */
 function recapYears(){
-  const first=recapYFirst()||(((ST.food.log||[]).map(e=>e&&e.date).filter(Boolean).sort())[0]), out=[];if(!first)return out;
-  const cur=+today().slice(0,4), last=today().slice(5)>=RECAP_Y_OPEN?cur:cur-1;
-  for(let y=last;y>=+first.slice(0,4)&&y>=2000;y--)if(recapYHas(String(y)))out.push(String(y));
+  const first=[recapYFirst()].concat((ST.food.log||[]).map(e=>e&&e.date)).filter(Boolean).sort()[0], out=[];if(!first)return out;
+  for(let y=+today().slice(0,4);y>=+first.slice(0,4)&&y>=2000;y--)if(recapYHas(String(y)))out.push(String(y));
   return out;
 }
