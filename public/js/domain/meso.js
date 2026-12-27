@@ -239,7 +239,8 @@ function plannedDirect(m,w){
   return out;
 }
 const dayTotal=(m,d,w)=>m.days[d].slots.reduce((a,_,si)=>a+plannedSets(m,d,si,w),0);
-const muscleSlots=(m,d,k)=>m.days[d].slots.map((sl,si)=>({sl,si,ex:exById(sl.exId)})).filter(o=>o.ex&&exCountsVolume(o.ex)&&o.ex.pri.indexOf(k)>=0);
+/* A day taken out of the plan leaves its workouts at -1 (plan-edit.js): such a day has no slots, and nothing to change. */
+const muscleSlots=(m,d,k)=>((m.days[d]||{}).slots||[]).map((sl,si)=>({sl,si,ex:exById(sl.exId)})).filter(o=>o.ex&&exCountsVolume(o.ex)&&o.ex.pri.indexOf(k)>=0);
 
 /* ---------- which week it is ----------
    Progress, not the calendar. A week is over when every day in it has been
