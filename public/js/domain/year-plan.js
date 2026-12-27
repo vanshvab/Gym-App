@@ -267,7 +267,7 @@ function yrMatch(p){
 /* {i, p, asked} when the plan is at a period the running phase does not answer; asked: the person has said "not now". */
 function yearDue(){
   const y=yearOn(); if(!y)return null;
-  const i=yearIdx(y,today()); if(i<0||yrMatch(y.list[i])||(yrKind(y.list[i])==='cut'&&yrPregnant()))return null;
+  const i=yearIdx(y,today()); if(i<0||yrMatch(y.list[i])||(yrKind(y.list[i])==='cut'&&(yrPregnant()||cutWait())))return null;      // too soon after a cut that ran to its limit
   return{i:i,p:y.list[i],asked:y.list[i].ans==='no'};
 }
 function yearAnswer(i,v){

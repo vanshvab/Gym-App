@@ -105,6 +105,24 @@ t('planning the same cut again from tomorrow does not start the count again',()=
   let A=cut('2025-10-10');A.planPhase({kind:'cut',preset:'rec',start:'2025-10-11'});A=open(A,'2025-10-12');
   is(A.curPhase().start,'2025-10-11');ok(A.cutRun().weeks>10,'still '+A.cutRun().weeks);
 });
+t('the first day moved to today does not start the count again; moved earlier it counts from there',()=>{
+  const A=cut('2025-10-17');A.startPhase({kind:'cut',preset:'rec',start:'2025-10-17'});
+  is([A.curPhase().start,Math.round(A.cutRun().weeks)],['2025-10-17',11]);
+  A.startPhase({kind:'cut',preset:'rec',start:'2025-07-25'});is(Math.round(A.cutRun().weeks),12);
+});
+t('what was said at the aggressive pace is not notice for the longer limit of a slower one',()=>{
+  let A=cut('2025-09-05',{preset:'fast'});A.phaseDue();ok(A.cutCapNow().said,'said at five weeks');
+  A.startPhase({kind:'cut',preset:'rec'});A=open(A,'2025-09-08');is(A.cutCapNow().said,false,'taken back');
+  A=open(A,'2025-10-28');is([A.curPhase().kind,A.cutCapNow().end],['cut','2025-11-04'],'12.6 weeks: seven days from now');
+});
+t('a new cut dated back into the rest begins on the day the rest ended',()=>{
+  let A=cut('2025-10-17');A.phaseDue();A=open(A,'2025-10-24');A=later(A,'2025-11-20');          // the rest was over on 7 Nov
+  A.startPhase({kind:'cut',preset:'rec',start:'2025-10-31'});is([A.curPhase().kind,A.curPhase().start],['cut','2025-11-07']);
+});
+t('two records of cuts over the same days are counted once',()=>{
+  const A=cut('2025-10-10');A.ST.food.phases=[{id:'o',kind:'cut',preset:'rec',start:'2025-07-25',end:'2025-08-29'}].concat(A.ST.food.phases);
+  is(Math.round(A.cutRun().weeks*7),77,'25 July to 10 October');
+});
 t('two phones make the same phase of it, and a later choice of the person is newer',()=>{
   const A=cut('2025-10-17');A.phaseDue();
   const x=open(A,'2025-10-24').curPhase(), y=open(A,'2025-10-24').curPhase();is([x.id,x.at,x.start],[y.id,y.at,y.start]);

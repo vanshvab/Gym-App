@@ -562,8 +562,11 @@ function cutCapNow(){
    and the change waits until seven days after that, so an app opened after a month away does not change the calories unasked.
    Both devices make the same phase of it: its id and stamp come from the cut's own, and anything decided later wins. */
 function cutCapDue(){
-  const f=ST.food, c=cutCapNow(); if(!c||c.left>1)return false;
+  const f=ST.food, c=cutCapNow(); if(!c)return false;
   const ph=f.phase;
+  /* More than a week left again (a slower pace, a week that did not count): what was said is no longer so, and it will be
+     said again in its time. */
+  if(c.left>1){if(!c.said)return false;f.cutSoon='';return true}
   if(!c.said){f.cutSoon=ph.id+';'+today();return true}
   if(c.left>0.001||c.end>today())return false;
   const n=ph.next; rampStart();
@@ -638,8 +641,10 @@ function startPhase(o){
   const f=ST.food, cur=curPhase(), asked=dietKind(o.kind||cur.kind), kind=phaseKindFor(asked);
   if(kind!==asked)o=Object.assign({},o,{preset:undefined});
   if(kind==='cut'){
-    const day=isDay(o.start)?o.start:today(), wait=cur.kind==='cut'?null:cutWait(day);
-    if(wait){const n=planPhase(Object.assign({},o,{kind,start:wait}));return{phase:curPhase(),targets:null,swapped:false,planned:n?n.start:null}}
+    let day=isDay(o.start)?o.start:today();const wait=cur.kind==='cut'?null:cutWait(day);
+    /* A first day in the past that falls inside the rest: the rest is over by now, so the cut begins on the day it ended. */
+    if(wait&&wait<=today())o=Object.assign({},o,{start:day=wait});
+    else if(wait){const n=planPhase(Object.assign({},o,{kind,start:wait}));return{phase:curPhase(),targets:null,swapped:false,planned:n?n.start:null}}
     /* The aggressive pace is for a short cut: past it, the pace stays as it was. */
     if(o.preset==='fast'&&!cutFastOk(day))o=Object.assign({},o,{preset:cur.kind==='cut'?cur.preset:'rec'});
   }
@@ -650,7 +655,11 @@ function startPhase(o){
     const p=dietPreset(kind,o.preset||cur.preset);
     cur.preset=p.id;cur.pct=p.pct;
     if(o.weeks!==undefined)cur.weeks=o.weeks>0?Math.round(o.weeks):null;
-    if(o.start!==undefined&&o.start!==cur.start){cur.start=isDay(o.start)?o.start:null;cur.from=null}
+    if(o.start!==undefined&&o.start!==cur.start){
+      /* The first day moved later is still the same weeks in a row: the earliest day is kept for the count (cutRun). */
+      const was=kind==='cut'?(isDay(cur.from)?cur.from:cur.start):null;
+      cur.start=isDay(o.start)?o.start:was;cur.from=was&&was<cur.start?was:null;
+    }
     if(kind==='cut'&&cur.weeks>0)cur.weeks=Math.min(cur.weeks,cutLongest(cur.preset));
     /* Aimed. Stored as a value, never as a missing field: a deletion cannot
        travel between devices, so `delete` here left the card asking for a

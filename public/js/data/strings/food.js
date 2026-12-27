@@ -812,7 +812,7 @@ strings('food',{
   dbKcal:       ['Calories a day: {a} → {m} kcal for the break, then back to the cut.', 'Калорії на день: {a} → {m} ккал на перерву, потім назад до сушки.'],
   /* How long a cut may be, and a week that was no cut (nutrition.js cutRun, S420) */
   cwT:          ['Last week was not a cut', 'Минулого тижня сушки не вийшло'],
-  cwP:          ['On average you ate {intake} kcal a day and burned about {tdee}. There was no deficit, so that week does not count towards the {max} weeks.', 'У середньому {intake} ккал на день, а витрати близько {tdee}. Дефіциту не було, тому той тиждень не йде в рахунок {max} тижнів.'],
+  cwP:          ['On average you ate {intake} kcal a day and burned about {tdee}. There was almost no deficit, or none, so that week does not count towards the {max} weeks.', 'У середньому {intake} ккал на день, а витрати близько {tdee}. Дефіциту майже або зовсім не було, тому той тиждень не йде в рахунок {max} тижнів.'],
   cwGoal:       ['The target was {goal} kcal: {d} kcal a day over it.', 'Ціль була {goal} ккал: на {d} ккал на день більше.'],
   cwNext:       ['It happens. You can add one more week to the cut and go on.', 'Таке буває. Можна додати до сушки ще тиждень і йти далі.'],
   cwKeep:       ['Leave as is', 'Лишити як є'],
