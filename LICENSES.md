@@ -306,7 +306,7 @@ person is in them. Those scenes say what they are in their XMP (`DigitalSourceTy
 
 ## Pictures of places (`public/img/far`)
 
-The 26 places a distance is told with on the sports share card (`FAR_ART`, `ui/share-sports.js`) are ours: made for OVERHUMAN
+The 21 places a distance is told with on the sports share card (`FAR_ART`, `ui/share-sports.js`) are ours: made for OVERHUMAN
 with Recraft in December 2026 on a paid plan, which gives the maker the rights to use the result commercially, then cut out.
 
 ## Recipe pictures (`public/img/recipes`)

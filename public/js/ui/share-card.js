@@ -74,6 +74,7 @@ function shareCanvas(spec){
   if(spec.kind==='month')return shareMonthCanvas(spec);       /* the month's recap, at the end */
   if(spec.kind==='year')return shareYearCanvas(spec);         /* the year's poster, at the end */
   if(spec.kind==='sports')return shareSportsCanvas(spec);     /* the sports of a period (ui/share-sports.js) */
+  if(spec.kind==='sportsfar')return shareFarCanvas(spec);     /* how far its kilometres reach (ui/share-sports.js) */
   if(spec.kind)return shareWorkoutCanvas(spec);   /* the workout card, below */
   const col=shareColors();
   const cv=document.createElement('canvas');
@@ -295,6 +296,26 @@ const SHARE_WHAT_KEY={
   anchor:'share.what.anchor',tractor:'share.what.tractor',foodtruck:'share.what.foodtruck',groomer:'share.what.groomer',roller:'share.what.roller',tram:'share.what.tram',firetruck:'share.what.firetruck',londoneye:'share.what.londoneye'
 };
 
+/* The true fact under the noun, by the picture drawn (Ivan, 28 Dec): every key written out whole. */
+const SHARE_FACT_KEY={
+  barbell:'share.fact.barbell',plate:'share.fact.plate',labrador:'share.fact.labrador',gorilla:'share.fact.gorilla',grizzly:'share.fact.grizzly',
+  lion:'share.fact.lion',moose:'share.fact.moose',piano:'share.fact.piano',camel:'share.fact.camel',polarbear:'share.fact.polarbear',
+  cow:'share.fact.cow',helicopter:'share.fact.helicopter',cessna:'share.fact.cessna',curiosity:'share.fact.curiosity',libertybell:'share.fact.libertybell',
+  horse:'share.fact.horse',giraffe:'share.fact.giraffe',hippo:'share.fact.hippo',car:'share.fact.car',shark:'share.fact.shark',
+  rhino:'share.fact.rhino',elephant:'share.fact.elephant',trex:'share.fact.trex',orca:'share.fact.orca',hubble:'share.fact.hubble',
+  bus:'share.fact.bus',humpback:'share.fact.humpback',b737:'share.fact.b737',locomotive:'share.fact.locomotive',bluewhale:'share.fact.bluewhale',
+  liberty:'share.fact.liberty',a380:'share.fact.a380',iss:'share.fact.iss',shuttle:'share.fact.shuttle',eiffel:'share.fact.eiffel',
+  pisa:'share.fact.pisa',titanic:'share.fact.titanic',carrier:'share.fact.carrier',raccoonfridge:'share.fact.raccoonfridge',kangaroo:'share.fact.kangaroo',
+  grizzlylog:'share.fact.grizzlylog',grizzlybag:'share.fact.grizzlybag',liondips:'share.fact.liondips',lionpadel:'share.fact.lionpadel',catpiano:'share.fact.catpiano',
+  igloo:'share.fact.igloo',cowmoon:'share.fact.cowmoon',gorillaheli:'share.fact.gorillaheli',raccoonheli:'share.fact.raccoonheli',geese:'share.fact.geese',
+  raccoonrover:'share.fact.raccoonrover',ram:'share.fact.ram',trojan:'share.fact.trojan',giraffecrane:'share.fact.giraffecrane',snail:'share.fact.snail',
+  rhinocar:'share.fact.rhinocar',panda:'share.fact.panda',hippopool:'share.fact.hippopool',frog:'share.fact.frog',walrus:'share.fact.walrus',
+  crab:'share.fact.crab',mole:'share.fact.mole',gulls:'share.fact.gulls',elephantpress:'share.fact.elephantpress',penguins:'share.fact.penguins',
+  trexplank:'share.fact.trexplank',trextennis:'share.fact.trextennis',squirrel:'share.fact.squirrel',octopus:'share.fact.octopus',flamingo:'share.fact.flamingo',
+  ostrich:'share.fact.ostrich',snake:'share.fact.snake',croc:'share.fact.croc',huskies:'share.fact.huskies',sloth:'share.fact.sloth',
+  hamster:'share.fact.hamster',mice:'share.fact.mice',whales:'share.fact.whales'
+};
+
 function shareText(L,c,s,x,y,max,align){
   const s0=String(s==null?'':s);s=shareClip(c,s0,max);
   if(s!==s0)L.cut.push(s);
@@ -497,6 +518,8 @@ function shareThingName(id,n){
 }
 /* Ivan, 22 Dec, of the layouts: the number on top and one whole object under it, as large as the room allows. */
 const SHARE_FACT_PX={story:[80,72,64,56,50],post:[80,72,64,56,50],square:[56,50,44]};
+/* the smallest the object may stand beside its fact, page points (the size the card test holds) */
+const SHARE_FACT_ART_MIN=120;
 function shareCardFact(L,c,col,spec,W,H){
   const d=spec.data, f=spec.fact, p=f.day, fmt=spec.fmt, sq=fmt==='square', max=L.right-L.left;
   const big=px=>{c.font=SHARE_BRAND.replace('{px}',px).replace('700','800')};
@@ -535,10 +558,10 @@ function shareCardFact(L,c,col,spec,W,H){
   /* a long name is set smaller rather than cut */
   let nf=sq?17:21;c.font=shareFont(nf,700);
   while(nf>13&&c.measureText(name).width>max)c.font=shareFont(--nf,700);
-  const nameW=c.measureText(name).width, img=spec.art, zest=p.line||'';
-  c.font=shareFont(sq?13:14.5,500);const zl=zest?shareWrap(c,zest,max,2):[], zw=Math.max(0,...zl.map(x=>c.measureText(x).width)), zh=18;
+  const nameW=c.measureText(name).width, img=spec.art, fk=SHARE_FACT_KEY[p.scene||p.id], zest=p.line!=null?p.line:fk?t(fk):'';
+  c.font=shareFont(sq?13:14.5,500);
+  const zh=18, lay=zl=>{const zw=Math.max(0,...zl.map(x=>c.measureText(x).width));let best=null;
   /* The number steps down only where that lets the object grow by more than the number loses. */
-  let best=null;
   SHARE_FACT_PX[fmt].forEach(function(px){
     big(px);const nw=c.measureText(num).width, ny=y+px*1.02, qy=ny+(sq?25:32);
     if(nw>max)return;
@@ -547,12 +570,15 @@ function shareCardFact(L,c,col,spec,W,H){
       {x:L.left,y:L.top+16,w:max,h:floor-L.top-16},words.concat([{y0:ny-px*.78,y1:ny+px*.2,r:L.left+nw},{y0:qy-18,y1:qy+7,r:L.left+nameW}],
         zl.map((x,i)=>({y0:ly+i*zh-13,y1:ly+i*zh+4,r:L.left+zw}))));
     const score=at?at.h*Math.pow(px/80,.38):0;
-    if(!best||score>best.score)best={score:score,px:px,ny:ny,qy:qy,ly:ly,at:at};
-  });
-  if(!best)best={px:SHARE_FACT_PX[fmt].slice(-1)[0],ny:y+50,qy:y+82,at:null};
+    if(!best||score>best.score)best={score:score,px:px,ny:ny,qy:qy,ly:ly,at:at,zl:zl};
+  });return best};
+  /* The fact stays only where the object keeps its size beside it; on a small square it gives way. */
+  let best=lay(zest?shareWrap(c,zest,max,2):[]);
+  if(best&&best.zl.length&&(!best.at||Math.max(best.at.w,best.at.h)<SHARE_FACT_ART_MIN))best=lay([]);
+  if(!best)best={px:SHARE_FACT_PX[fmt].slice(-1)[0],ny:y+50,qy:y+82,at:null,zl:[]};
   c.fillStyle=col.fg;big(best.px);shareNum(L,c,num,L.left,best.ny,max);
   c.font=shareFont(nf,700);shareText(L,c,name,L.left,best.qy,max);
-  if(zl.length&&best.ly){c.fillStyle=col.fg2;c.font=shareFont(sq?13:14.5,500);zl.forEach((x,i)=>shareText(L,c,x,L.left,best.ly+i*zh,max))}
+  if(best.zl.length&&best.ly){c.fillStyle=col.fg2;c.font=shareFont(sq?13:14.5,500);best.zl.forEach((x,i)=>shareText(L,c,x,L.left,best.ly+i*zh,max))}
   if(!img)L.over.push('art-missing');
   else if(!best.at)L.over.push('art-no-room');
   else sharePaintArt(c,img,best.at);

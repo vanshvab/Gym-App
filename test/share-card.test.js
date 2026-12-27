@@ -199,9 +199,15 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
               const calls=[], texts=[], day={id:x.id,kg:x.kg,fam:x.fam,n:2.5,shown:2.5,exact:false,total:x.kg*2.5};
               proto.drawImage=function(im){if(im===art)calls.push([].slice.call(arguments,1));return draw.apply(this,arguments)};
               proto.fillText=function(s,tx,ty){const m=this.measureText(s);if(this.textAlign!=='right'&&this.textAlign!=='center'&&this.textAlign!=='end')texts.push({s,x0:tx-m.actualBoundingBoxLeft,x1:tx+m.actualBoundingBoxRight,y0:ty-m.actualBoundingBoxAscent,y1:ty+m.actualBoundingBoxDescent});return fill.apply(this,arguments)};
-              try{shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total}),fact:{day,year:null,yearKg:0,lead:2},art})}
+              let cv0=null;
+              try{cv0=shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total,scene:pic}),fact:{day:Object.assign(day,{scene:pic}),year:null,yearKg:0,lead:2},art})}
               finally{proto.drawImage=draw;proto.fillText=fill}
               const at=pic+' '+fmt+': ';
+              /* the true fact under the noun (Ivan, 28 Dec, variant C): there, whole, never cut */
+              const fact=t(SHARE_FACT_KEY[pic]);
+              if(!SHARE_FACT_KEY[pic])out.push(at+'no fact');
+              else if(fmt!=='square'&&!texts.some(q=>fact.indexOf(q.s)===0))out.push(at+'the fact is not drawn');
+              if(cv0&&cv0.shareCut.length)out.push(at+'cut: '+cv0.shareCut.join(' | '));
               if(calls.length!==1||calls[0].length!==4){out.push(at+calls.length+' drawings');continue}
               const [px,py,pw,ph]=calls[0], S=SHARE_FMT[fmt];
               if(Math.abs(pw/ph-art.naturalWidth/art.naturalHeight)>.01)out.push(at+'out of shape');

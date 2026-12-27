@@ -191,6 +191,12 @@ t('with the pictures in the app now, every fact of the real history draws a pict
     ok(f.some(x=>x.day.scene!==x.day.id),'no workout of the real history draws a scene');
   }finally{artOnly(ALL)}
 });
+t('every picture has its true fact in both languages, short enough for two lines on the card (Ivan, 28 Dec: variant C)',function(){
+  const bad=[];
+  Object.keys(SHIPPED).forEach(id=>{const e=A.STR['share.fact.'+id];
+    if(!e||!e.en||!e.uk)bad.push(id+': no fact');else if(e.en.length>70||e.uk.length>70)bad.push(id+': '+Math.max(e.en.length,e.uk.length)+' characters')});
+  is(bad,[]);
+});
 t('the list of pictures and the folder agree: every listed picture is there, every picture there is listed',function(){
   const dir=path.join(__dirname,'..','public','img','things');
   const files=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>!f.startsWith('.')):[];

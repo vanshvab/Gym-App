@@ -11,6 +11,10 @@ let SHSP_OFF=0;
 const SHSP_R=[['w','train.actW'],['m','train.actM'],['y','train.actY']];
 const shspRange=()=>{const v=viewOf('share.sp.r','m');return SHSP_R.some(x=>x[0]===v)?v:'m'};
 const shspFmt=()=>{const v=viewOf('share.sp.fmt','story');return SHARE_FMT[v]?v:'story'};
+/* Which card: the sports of the period, or how far its kilometres reach (Ivan, 28 Dec) — the second only with a distance. */
+const SHSP_KINDS=['sports','far'], SHSP_KIND_KEY={sports:'share.kind.sports',far:'share.kind.far'};
+const shspKind=X=>{const v=viewOf('share.sp.kind','sports');return v==='far'&&X.far?'far':'sports'};
+function shspSetKind(k){viewSet('share.sp.kind',SHSP_KINDS.indexOf(k)>=0?k:'sports');render()}
 /* It opens on what the card shows: its period and its sport. */
 function shareSports(){
   SHSP_OFF=ACTOFF; viewSet('share.sp.r',actSumRange());
@@ -24,7 +28,9 @@ function shspSetFig(k){viewSet('share.sp.fig',k);render()}
 function shspData(){
   const r=shspRange(), W=actWindow(r,SHSP_OFF), D=actDays(), N=actCount(W,D), figs=N.ks.filter(k=>sportBigSrc(k)), want=viewOf('share.sp.fig','');
   const title=r==='y'?W.from.slice(0,4):r==='w'?shareCpDates(W.from,W.to):new Date(W.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'}).replace(/\s*р\.$/,''); /* cyr-ok the date format's own "year" letter, dropped */
-  return{r,W,D,N,figs,title,lead:figs.indexOf(want)>=0?want:figs[0]||'gym'};
+  const own=farOfActs((typeof acts==='function'?acts():[]).filter(a=>a&&a.date>=W.from&&a.date<=W.to),sportOfAct);
+  const far=own&&farPick(own[0],own[1],'far:'+r+':'+W.from,[]);
+  return{r,W,D,N,figs,title,lead:figs.indexOf(want)>=0?want:figs[0]||'gym',far:far?{kind:own[0],km:own[1],f:far}:null};
 }
 function shspSpec(X){
   const num=fmtNum(X.N.n.all), all=t('train.actDays',{n:X.N.n.all}), min=actMins(X.W,X.D,'all'), top=Math.max(1,...X.N.ks.map(k=>X.N.n[k]));
@@ -42,7 +48,10 @@ async function shspLoad(s){
   await Promise.all([shareCpIcon(),shspImg(sportBigSrc(s.lead)).then(i=>{s.img=i})].concat(
     s.rows.filter(r=>sportBigSrc(r.k)).map(r=>shspImg('/img/sport/'+lt+r.k+'.webp').then(i=>{s.pics[r.k]=i}))));
 }
-function shspReady(X){const s=shspSpec(X);s.ready=shspLoad(s);return s}
+function shspReady(X){
+  if(shspKind(X)==='far'){const s=shspFarSpec(X);s.ready=shspFarLoad(s);return s}
+  const s=shspSpec(X);s.ready=shspLoad(s);return s;
+}
 function viewShareSports(){
   const X=shspData(), r=X.r, fmt=shspFmt(), has=X.N.n.all>0;
   if(has)recapShDraw(shspReady(X));
@@ -52,7 +61,8 @@ function viewShareSports(){
     '<div class="k-group">'+uiSeg({id:'shsp',items:SHSP_R.map(([k,l])=>[k,t(l)]),cur:r,act:'shspSetR({v})',label:t('share.spPeriod')})+nav+'</div>',
     has?'<div class="cps-prev '+fmt+(RECAP_PREV?'':' wait')+'"><img id="rcimg" alt="'+uiAttr(t('share.alt'))+'"'+(RECAP_PREV?' src="'+RECAP_PREV+'"':'')+'>'+uiWaitIn(t('share.drawing'))+'</div>'
       :'<p class="k-sub spsh-none">'+esc(t('share.spNone'))+'</p>',
-    has&&X.figs.length>1?'<div class="k-group"><div class="k-sec">'+esc(t('share.spFig'))+'</div><div class="hstrip spsh-figs" role="group" aria-label="'+uiAttr(t('share.spFig'))+'">'+
+    has&&X.far?'<div class="k-group"><div class="k-sec">'+esc(t('share.card'))+'</div>'+uiChips(SHSP_KINDS.map(k=>[k,t(SHSP_KIND_KEY[k])]),shspKind(X),'shspSetKind')+'</div>':'',
+    has&&X.figs.length>1&&shspKind(X)==='sports'?'<div class="k-group"><div class="k-sec">'+esc(t('share.spFig'))+'</div><div class="hstrip spsh-figs" role="group" aria-label="'+uiAttr(t('share.spFig'))+'">'+
       X.figs.map(k=>'<button type="button" class="spsh-fig" aria-pressed="'+(k===X.lead)+'"'+sportAttr(k)+' onclick="shspSetFig(\''+k+'\')">'+sportPic(k)+'<span>'+esc(actName(k))+'</span></button>').join('')+'</div></div>':'',
     has?'<div class="k-group"><div class="k-sec">'+esc(t('share.format'))+'</div>'+uiChips(Object.keys(SHARE_FMT).map(k=>[k,t(SHARE_FMT_KEY[k])]),fmt,'shspSetFmt')+'</div>':'');
   return uiScreen({title:t('share.spTitle'),compact:true,body,
@@ -118,6 +128,73 @@ function shareSportsCanvas(s){
       c.fillStyle=track;shareRound(c,tx,yb,tw,lh,lh/2);c.fill();
       c.fillStyle=me?s.hue:plain;shareRound(c,tx,yb,Math.max(lh,tw*r.w),lh,lh/2);c.fill()}
   });
+  cv.shareOverflow=L.over;cv.shareCut=L.cut;cv.shareBoxes=L.boxes;cv.shareW=W;cv.shareH=H;
+  return cv;
+}
+
+/* ---------- how far: one true distance and the place at its end ---------- */
+/* The place at the end of the way, one picture, from img/far/ or one of the things where it is already. The start
+   and how many times are in the words. */
+const FAR_ART={londonBrighton:'pier',osloLillehammer:'lillehammer',osloBergen:'bergen',londonParis:'eiffel',kyivLviv:'lviv',
+  osloCopenhagen:'copenhagen',parisBerlin:'berlin',osloLondon:'london',kyivBerlin:'berlin',osloKyiv:'kyiv',lindesnesNordkapp:'lighthouse',
+  osloRome:'rome',londonIstanbul:'istanbul',osloAthens:'athens',newYorkLosAngeles:'la',osloNewYork:'liberty',londonTokyo:'tokyo',
+  osloCapeTown:'capetown',londonSydney:'sydney',lap:'stadium',half:'marathon',marathon:'marathon',pool:'pool',gibraltar:'channel',
+  channel:'channel',equator:'earth'};
+const FAR_WAY={londonBrighton:'share.way.londonBrighton',osloLillehammer:'share.way.osloLillehammer',osloBergen:'share.way.osloBergen',
+  londonParis:'share.way.londonParis',kyivLviv:'share.way.kyivLviv',osloCopenhagen:'share.way.osloCopenhagen',parisBerlin:'share.way.parisBerlin',
+  osloLondon:'share.way.osloLondon',kyivBerlin:'share.way.kyivBerlin',osloKyiv:'share.way.osloKyiv',lindesnesNordkapp:'share.way.lindesnesNordkapp',
+  osloRome:'share.way.osloRome',londonIstanbul:'share.way.londonIstanbul',osloAthens:'share.way.osloAthens',newYorkLosAngeles:'share.way.newYorkLosAngeles',
+  osloNewYork:'share.way.osloNewYork',londonTokyo:'share.way.londonTokyo',osloCapeTown:'share.way.osloCapeTown',londonSydney:'share.way.londonSydney',
+  gibraltar:'share.way.gibraltar',channel:'share.way.channel',equator:'share.way.equator',half:'share.way.half',marathon:'share.way.marathon'};
+const FAR_COUNT={half:'share.race.half',marathon:'share.race.marathon'};
+/* The comparison in words. */
+function shspFarSay(f){
+  if(f.how==='pct')return t('share.farEquator',{p:fmtNum(Math.round(f.n*100))});
+  if(f.g==='lap')return t(f.id==='pool'?'share.farPool':'share.farLap',{n:f.n});
+  if(f.g==='round')return t('share.farRound',{n:f.n});
+  if(f.how==='over')return t('share.farOver',{way:t(FAR_WAY[f.id])});
+  if(f.g==='race')return t('share.farRace',{x:f.n===1?t(FAR_WAY[f.id]):t(FAR_COUNT[f.id],{n:f.n})});
+  return f.n===1?t('share.farOnce',{way:t(FAR_WAY[f.id])}):f.n===2?t('share.farBack',{way:t(FAR_WAY[f.id])}):t('share.farTimes',{way:t(FAR_WAY[f.id]),n:f.n});
+}
+/* What one of it measures, under the picture. A lap says nothing more. */
+function shspFarLen(f){
+  if(f.g==='lap')return'';
+  const v=fmtNum(Math.round(f.d*10)/10);
+  return t(f.id==='equator'?'share.lenEquator':f.g==='race'?'share.lenRace':'share.lenLine',{v});
+}
+const shspFarSrc=id=>{const a=FAR_ART[id];return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'};
+function shspFarSpec(X){
+  const F=X.far;
+  return{kind:'sportsfar',fmt:shspFmt(),title:'my-distance',head:X.title,km:fmtNum(F.km<100?Math.round(F.km*10)/10:Math.round(F.km)),
+    say:shspFarSay(F.f),len:shspFarLen(F.f),f:F.f,hue:shareToken('--mode-'+sportFamily(F.kind==='sum'?X.lead:F.kind),'#A78BFA')};
+}
+async function shspFarLoad(s){await Promise.all([shareCpIcon(),shspImg(shspFarSrc(s.f.id)).then(i=>{s.img=i})])}
+/* Head, the lead in the sport's hue, the kilometres large, the comparison, the place standing on the length, the foot. */
+const SHSP_FAR_P={story:{num:72,say:22},post:{num:60,say:19},square:{num:46,say:17}};
+function shareFarCanvas(s){
+  const fmt=SHARE_FMT[s.fmt]?s.fmt:'story', W=SHARE_FMT[fmt][0], H=SHARE_FMT[fmt][1], P=SHSP_FAR_P[fmt], M=SHARE_CP_M, sq=fmt==='square';
+  const cv=document.createElement('canvas');cv.width=W*SHARE_SCALE;cv.height=H*SHARE_SCALE;
+  const c=cv.getContext('2d');c.scale(SHARE_SCALE,SHARE_SCALE);c.textBaseline='alphabetic';c.imageSmoothingQuality='high';
+  const col=shareColors(), L={left:M-12,right:W-M+1,top:M,bottom:H-M+1,over:[],cut:[],boxes:[]}, max=W-2*M;
+  c.fillStyle=col.bg;c.fillRect(0,0,W,H);
+  let y=shareCpHead(L,c,W,24,col.fg,true,s.head,col.fg2,SHARE_CP_ICON)+(sq?18:28);
+  L.blk='lead';c.fillStyle=s.hue;c.font=shareFont(12,700);shareTrack(c,.6);
+  y=shareCpT(L,c,t('share.farLead').toUpperCase(),M,y,max).y;shareTrack(c,0);
+  L.blk='num';c.fillStyle=col.fg;let nz=P.num;const set=()=>{c.font=shareUB(nz);shareTrack(c,-nz*.04)};set();
+  const big=t('share.farKm',{km:s.km});while(nz>30&&c.measureText(big).width>max){nz-=2;set()}
+  y=shareCpN(L,c,big,M-2,y+(sq?10:16),max,'left').y;shareTrack(c,0);
+  L.blk='say';let sz=P.say;c.font=shareFont(sz,700);
+  let lines=shareWrap(c,s.say,max,2);while(sz>13&&lines.join(' ')!==s.say){c.font=shareFont(--sz,700);lines=shareWrap(c,s.say,max,2)}
+  y+=sq?12:18;lines.forEach((x,i)=>{y=shareCpT(L,c,x,M,y+(i?6:0),max).y});
+  const foot=shareCpFoot(L,c,W,H,col.fg2);
+  let b=foot-(sq?14:22);
+  if(s.len){L.blk='len';c.fillStyle=col.fg3;c.font=shareFont(11,500);shareText(L,c,s.len,M,b,max);b-=sq?16:22}
+  if(s.img){
+    const iw=s.img.naturalWidth, ih=s.img.naturalHeight, top=y+(sq?12:24), k=Math.min(max/iw,(b-top)/ih);
+    if(k>0){const w=iw*k, h=ih*k, x=M+(max-w)/2, yy=b-h;
+      c.drawImage(s.img,x,yy,w,h);shareCpBox(L,x,yy,x+w,yy+h)}
+    else L.over.push('art-no-room');
+  }else L.over.push('art-missing');
   cv.shareOverflow=L.over;cv.shareCut=L.cut;cv.shareBoxes=L.boxes;cv.shareW=W;cv.shareH=H;
   return cv;
 }
