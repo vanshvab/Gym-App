@@ -8,7 +8,7 @@
    controls (it plays by itself, held or paused it stands still; a screen can be sent as a picture) and the poster.
    The weight, sleep and food screen has no Share and is in no picture until the person adds it to the poster.
 
-     recapYCard()       Statistics: the year's card while it is up        recapYRows(Y)   the years in the list
+     recapYCard()       Statistics: the year's card while it is up
      recapYTools(R,i)   Share, pause                                      recapYShot(…)   a screen as a picture
      recapYPoster(…)    the poster's spec for ui/share-card.js */
 
@@ -21,7 +21,10 @@ const recapYAt=ym=>t(RECAP_AT[recapMi(ym)-1]);
 /* Held against the year before, when that year was recorded (domain/recap-year.js decides). */
 function recapYVs(n,prev,R,f){
   if(prev==null)return'';
-  const y=String(+R.ym-1);return n>prev?t('recap.yMore',{n:f(n-prev),y}):n<prev?t('recap.yLess',{n:f(prev),y}):t('recap.ySame',{y});
+  const y=String(+R.ym-1);
+  /* a year still going is held against the same days of the year before, and says so: the whole of that year held more */
+  if(recapYGoing(R.ym))return n>prev?t('recap.yMoreNow',{n:f(n-prev),y}):n<prev?t('recap.yLessNow',{n:f(prev),y}):t('recap.ySameNow',{y});
+  return n>prev?t('recap.yMore',{n:f(n-prev),y}):n<prev?t('recap.yLess',{n:f(prev),y}):t('recap.ySame',{y});
 }
 /* a sport's name and hue are its menu's (smoName, sportHue: ui/sport-hue.js holds the one palette) */
 const recapYKName=k=>smoName(k);
@@ -269,9 +272,6 @@ function recapYCard(){
   return'<div class="card wkopen rcrow rcopen"><button type="button" class="rcgo" onclick="recapOpen(\''+y+'\')">'+icon('calendar',20)+
     '<span class="grow"><b>'+esc(t('recap.yCard',{y}))+'</b><small>'+esc(t('recap.yCardSub'))+'</small></span></button>'+
     '<button type="button" class="rchide" aria-label="'+uiAttr(esc(t('recap.yCardClose')))+'" onclick="recapHide(\''+y+'\')">'+icon('close',18)+'</button></div>';
-}
-function recapYRows(Y){
-  return uiList(Y.map(y=>{const R=recapYear(y);return uiRow({raw:true,label:esc(recapTitle(y)),end:R.days?'<span class="k-value">'+esc(t('recap.yDaysRow',{n:R.days.n}))+'</span>':'',onclick:"recapOpen('"+y+"')",chev:true})}),t('recap.yYears'));
 }
 
 /* ---------- a screen as a picture ----------

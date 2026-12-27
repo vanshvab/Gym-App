@@ -57,7 +57,7 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
 
   await t('every figure of the month is the one worked out by hand',async()=>{
     const r=await R();
-    is(r.screens,['gym','rec','mus','wt','sleep','end'],'the screens');
+    is(r.screens,['gym','weeks','rec','mus','wt','sleep','end'],'the screens');
     is([r.gym.n,r.gym.prev,r.acts.length],[4,2,3],'workouts, November, other sport');
     is([r.rec.n,r.rec.prev],[2,0],'exercises with a record');
     is(r.rec.dates,['2026-12-08','2026-12-15'],'the days the records came');
@@ -76,12 +76,76 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
         sleep:[r.sleep.avg,Math.round(rcvMean('sleep','2026-12-01','2026-12-31'))]}});
     Object.keys(x).forEach(k=>x[k].forEach(v=>is(v,x[k][0],k)));
   });
-  await t('the six screens say those figures',async()=>{
+  await t('the screens say those figures',async()=>{
     const want={gym:['4','gym workouts','2 more than in November. Plus 2 runs and 1 swim.'],rec:['2','exercises with a new record','2 more than in November.','60 → 62.5 kg × 10','+2.5 kg'],
       mus:['1 of 2','muscle in the growth zone','2.7 of 10'],wt:['−1 kg','weight over the month','80 kg','79 kg','2,100','160 g','Over 5 days'],sleep:['6:53','of sleep a night','1 night under 6 hours'],end:['+2','biceps in January','It was 2.7 a week in December, and growth starts from 10.','Add to plan','Share','All numbers']};
     for(const k of Object.keys(want)){const s=await show(k);want[k].forEach(w=>ok(s.replace(/\s/g,' ').includes(w)||s.replace(/\s/g,'').includes(w.replace(/\s/g,'')),k+' does not say «'+w+'»: '+s))}
     const c=await ev(()=>{viewSet('recap.at','2026-12:gym');render();return{on:document.querySelectorAll('.rc-t.on').length,mix:document.querySelectorAll('.rc-t.mix').length,bar:document.querySelectorAll('.rc-t.on u').length,all:document.querySelectorAll('.rc-t').length}});
     is(c,{on:4,mix:2,bar:1,all:31},'the calendar: gym days, other sport, both on the 8th');
+  });
+  /* 1 December 2026 is a Tuesday. The weeks whose Thursday is in December: 30 Nov–6 Dec, 7–13, 14–20, 21–27; 28 Dec–3 Jan has
+     not ended on 2 January. A session of 11 sets on the 1st, 8th, 15th and 22nd. Food: five days in the first week, 2100.
+     Weight: 79 + 0.75^6 = 79.18 on the 6th, + 0.75^13 = 79.02 on the 13th, 79.0 after. Sleep: (5·420 + 300)/6 = 400, then 420
+     for 7–13 and for the three nights of 14–16. */
+  const wk=(key,v)=>ev(a=>{viewSet(a[0],a[1])},[key,v]);
+  await t('the month by weeks, each worked out by hand: whole weeks only, one on the edge goes to the month of its Thursday, one not ended waits',async()=>{
+    const w=(await R()).weeks, col=k=>w.map(x=>x[k]);
+    is(w.map(x=>x.from+' '+x.to),['2026-11-30 2026-12-06','2026-12-07 2026-12-13','2026-12-14 2026-12-20','2026-12-21 2026-12-27']);
+    is([col('n'),col('sets'),col('acts')],[[1,1,1,1],[11,11,11,11],[1,2,0,0]]);
+    is([col('kcal'),col('kg'),col('sleep')],[[2100,null,null,null],[79.2,79,79,79],[400,420,420,null]]);
+    /* 26 Oct – 1 Nov has its Thursday in October */
+    is(await ev(()=>recapWeeks(monthRange('2026-11')).map(x=>x.from.slice(5))),['11-02','11-09','11-16','11-23']);
+  });
+  await t('a week says what its weekly report says, and opens it; Back returns to the weeks',async()=>{
+    await wk('recap.wk','');await wk('recap.wkm','sets');
+    const x=await ev(()=>recapMonth('2026-12').weeks.map(w=>{const f=weeklyFacts(w.from);
+      return[[w.to,w.n,w.kcal,w.kg,w.sleep==null?null:weeklyR(w.sleep/60,1)],[f.to,f.sessions.done,f.food&&f.food.kcal,f.weight&&f.weight.trend,f.recovery&&f.recovery.sleep?f.recovery.sleep.now:null]]}));
+    must(x.length===4);x.forEach(p=>is(p[0],p[1]));
+    const s=(await show('weeks')).replace(/[\u00a0\u202f\u2009]/g,' ');['11 sets in the week','30 November – 6 December','+1 other workout','Kcal 2,100','79.2 kg','6:40'].forEach(w=>ok(s.includes(w),'no '+w+' in '+s));
+    ok(!/most this month/.test(s),'four equal weeks have a best one');
+    is(await ev(()=>[document.querySelectorAll('.rcs .rc-t').length,document.querySelectorAll('.rcs .rc-wk').length]),[31,4],'tiles, weeks');
+    await pg.click('.rcs .rc-wk:nth-of-type(2)');await pg.waitForTimeout(700);
+    ok(/7 – 13 December.*\+2 other workouts/.test((await text()).replace(/[\u00a0\u202f\u2009]/g,' ')),'the second week is not told: '+await text());
+    await pg.click('.rcs .rc-bot .k-btn');await pg.waitForSelector('.wk-range');
+    is(await ev(()=>NAV[NAV.length-1].params.from),'2026-12-07');await ev(()=>navBack());await pg.waitForSelector('.rcs');is(await ev(()=>[...document.querySelectorAll('.rcs .rc-wk')].map(b=>b.getAttribute('aria-pressed'))),['false','true','false','false'],'Back, the week chosen');
+  });
+  await t('the switch of the weeks: columns in proportion from zero, the weight as marks, the tone of its area; a week with nothing has no column',async()=>{
+    await with_("ST.sessions=ST.sessions.filter(s=>s.date!=='2026-12-08');ST.sessions.find(s=>s.date==='2026-12-15').entries.pop();ST.profile.bw.forEach(b=>{if(b.date>='2026-12-07')b.kg=77})",async()=>{
+      /* 11, 0, 8 and 11 sets */
+      const bars=()=>ev(()=>[...document.querySelectorAll('.rcs .rc-t:not(.ghost)')].map(e=>e.offsetHeight));
+      await wk('recap.wk','');await wk('recap.wkm','sets');await show('weeks');let h=await bars();is(h.length,4);ok(Math.abs(h[2]/h[0]-8/11)<.02&&h[1]===8&&h[3]===h[0],'sets '+h);
+      const tap=async k=>{await pg.click('#seg-recap-wkm [data-v="'+k+'"]');await pg.waitForTimeout(700);return[await bars(),await ev(()=>document.querySelector('.rcs').dataset.a)]};
+      let r=await tap('kg');is(r,[[8,8,8,8],'food']);
+      const y=await ev(()=>[...document.querySelectorAll('.rcs .rc-t:not(.ghost)')].map(e=>e.offsetTop));ok(y[0]<y[1]&&y[1]<=y[3],'a lower weight stands higher '+y);
+      r=await tap('kcal');is([r[0].length,r[1]],[1,'food']);is(await ev(()=>document.querySelector('.rc-num').textContent),'2,100','the week with food is the one told');
+      r=await tap('sleep');is([r[0].length,r[1]],[3,'health']);ok(Math.abs(r[0][0]/r[0][1]-400/420)<.02,'sleep '+r[0]);
+    });
+    await wk('recap.wkm','sets');
+  });
+  await t('the weeks on the narrowest phone: figures keep inside their place, a weight over 100 kg and five-figure calories included; every tap is 44 px',async()=>{
+    const over=()=>ev(()=>{const w=e=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect().width};
+      const L=[...document.querySelectorAll('.rcs .rc-wr>div')].filter(d=>[...d.querySelectorAll('b')].some(b=>w(b)>d.clientWidth-8)).map(d=>d.textContent);
+      const C=[...document.querySelectorAll('.rcs .rc-wk')].map(b=>{const g=document.createRange();g.selectNodeContents(b.querySelector('b'));return g.getBoundingClientRect()});
+      const clip=[...document.querySelectorAll('.rcs .rc-wk b')].filter(b=>{const c=b.parentNode;return b.scrollWidth>b.clientWidth||getComputedStyle(c).overflow!=='visible'}).map(b=>b.textContent);
+      return{L,clip,C:C.filter((r,i)=>i&&r.left<C[i-1].right+2||r.right>innerWidth-14).length,low:[...document.querySelectorAll('.rcs .rc-main button')].filter(b=>b.offsetHeight<44||b.offsetWidth<44).map(b=>b.textContent),main:(m=>m.scrollHeight-m.clientHeight)(document.querySelector('.rcs .rc-main'))}});
+    try{await pg.setViewportSize({width:320,height:568});await with_("ST.profile.bw.forEach(b=>{b.kg+=63});ST.food.log=ST.food.log.concat(ST.food.log.map(f=>Object.assign({},f,{id:f.id+'b',date:addDays(f.date,7)})));ST.food.log.forEach(f=>{f.per.kcal*=5.1})",async()=>{
+      for(const k of['sets','kcal','kg','sleep']){await wk('recap.wkm',k);await show('weeks');is(await over(),{L:[],clip:[],C:0,low:[],main:0},k)}});
+      /* October 2026 has five Thursdays */
+      await with_("for(let i=1;i<=31;i++){const d='2026-10-'+String(i).padStart(2,'0');ST.daily[d]={sleep:{total:420}};ST.food.log.push({id:'o'+i,date:d,t:720,name:'x',g:100,per:{kcal:3430,p:150,c:100,f:50},nut:{},meal:'x'});if(i%7===2)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'o'+i,date:d}))}",async()=>{for(const [w,h] of[[320,568],[375,667]]){await pg.setViewportSize({width:w,height:h});for(const k of['sets','kcal','sleep']){await wk('recap.wkm',k);
+        await ev(()=>{viewSet('recap.at','2026-10:weeks');NAV=[{screen:'recap',params:{ym:'2026-10'}}];render()});is(await ev(()=>document.querySelectorAll('.rcs .rc-wk').length),5);is(await over(),{L:[],clip:[],C:0,low:[],main:0},'five weeks '+w+' '+k)}}})}
+    finally{await wk('recap.wkm','sets');await pg.setViewportSize({width:390,height:844})}
+  });
+  await t('a weekly report opened from the weeks has no "next week" that does nothing',async()=>{
+    await ev(()=>{NAV=[{screen:'weekly',params:{from:'2026-12-21'}}];render()});
+    is(await ev(()=>[...document.querySelectorAll('.wk-step')].map(b=>b.disabled)),[false,true]);
+    await ev(()=>{NAV=[{screen:'weekly',params:{from:'2026-12-07'}}];render()});is(await ev(()=>[...document.querySelectorAll('.wk-step')].map(b=>b.disabled)),[false,false]);
+  });
+  await t('the weeks keep quiet: no weight under 18, no figure from three days of food or two nights, no screen for one week alone',async()=>{
+    await with_("ST.profile.born=2010",async()=>{is((await R()).weeks.map(x=>x.kg),[null,null,null,null]);await wk('recap.wkm','kg');const s=await show('weeks');ok(!/kg|weight/i.test(s)&&/sets in the week/.test(s),'a weight: '+s);await wk('recap.wkm','sets')});
+    await with_("ST.food.log=ST.food.log.slice(0,3);delete ST.daily['2026-12-16']",async()=>{const w=(await R()).weeks;is([w[0].kcal,w[2].sleep],[null,null]);ok(!/Kcal/.test(await show('weeks')),'a figure no week has')});
+    await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-02');ST.activities=[];ST.daily={};ST.profile.bw=[]",async()=>{const r=await R();is(r.weeks,null);ok(!r.screens.includes('weeks'))});
+    await with_("ST.activities.forEach(a=>{a.date=addDays(a.date,14)})",async()=>{const s=(await ev(()=>viewSet('recap.wk','2026-12-21')),await show('weeks'));must(/21/.test(s));await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-21')",async()=>ok(/\+2 other workouts/.test(await show('weeks')),'a week of other sport without the gym says nothing of it'));await wk('recap.wk','')});
+    await with_("ST.sessions=[];ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{const s=await show('weeks');ok(/2 workouts in the week/.test(s)&&/7/.test(s),'other sport alone: '+s)});
   });
   await t('the radar of the muscles screen is the one of Statistics: the same axes, the same sets, November under it',async()=>{
     /* groups, by hand: chest 7.2 a week, arms the curl's 2.7; November 16 bench sets and 6 curls over 30/7 weeks: 3.7 and 1.4 */
@@ -111,8 +175,8 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     await with_("delete ST.daily['2026-12-16']",async()=>ok(!(await R()).screens.includes('sleep'),'15 nights of 31 made a sleep screen'));
     await with_("ST.profile.bw=ST.profile.bw.filter(b=>b.date==='2026-12-03')",async()=>ok((await R()).wt===null,'one weigh-in made a weight line'));
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-02')",async()=>ok((await R()).mus===null,'one trained week judged the muscles of a month'));
-    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','rec','mus','end']);await open();
-      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),4,'segments')});
+    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','weeks','rec','mus','end']);await open();
+      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),5,'segments')});
   });
   const BARE="ST.sessions=[];ST.activities=[];ST.daily={};ST.profile.bw=[];ST.food.log=[];";
   await t('a month of food alone tells the food; a month of runs alone counts the runs; an empty month offers nothing',async()=>{
@@ -193,10 +257,10 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
 
   await t('a tap on the right goes on, on the left goes back, and a stopped app comes back to the same screen',async()=>{
     await open();const at=()=>ev(()=>[...document.querySelectorAll('.rc-seg i.on')].length);
-    is(await at(),1);await pg.touchscreen.tap(330,500);is(await at(),2);await pg.touchscreen.tap(330,500);is(await at(),3);await pg.touchscreen.tap(40,500);is(await at(),2);
-    await pg.waitForTimeout(800);is(await ev(()=>viewOf('recap.at','')),'2026-12:rec');
+    is(await at(),1);await pg.touchscreen.tap(330,500);is(await at(),2);await pg.touchscreen.tap(330,170);is(await at(),3);await pg.touchscreen.tap(40,500);is(await at(),2);
+    await pg.waitForTimeout(800);is(await ev(()=>viewOf('recap.at','')),'2026-12:weeks');
     await ev(()=>{render()});is(await at(),2,'after a redraw');
-    await ev(()=>recapStep(1));await ev(()=>window.dispatchEvent(new Event('pagehide')));is(await ev(()=>viewOf('recap.at','')),'2026-12:mus','a step just before the app is stopped');
+    await ev(()=>recapStep(1));await ev(()=>window.dispatchEvent(new Event('pagehide')));is(await ev(()=>viewOf('recap.at','')),'2026-12:rec','a step just before the app is stopped');
     await open();is(await at(),1,'opened again from the card it starts over');
   });
   await t('X and a swipe down close the story where one was; a short pull does not; a sideways swipe steps',async()=>{
@@ -211,10 +275,10 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     }
   });
   await t('VoiceOver: every screen has its place, its picture in words and named buttons; the ends do not step past',async()=>{
-    for(const k of['gym','rec','mus','wt','sleep','end']){await show(k);
-      const a=await ev(()=>({step:document.querySelector('.rc-text .vh').textContent,img:(document.querySelector('.rc-stage[role=img]')||{getAttribute:()=>null}).getAttribute('aria-label'),
+    for(const k of['gym','weeks','rec','mus','wt','sleep','end']){await show(k);
+      const a=await ev(()=>({step:document.querySelector('.rc-text .vh').textContent,img:(document.querySelector('.rc-stage[role=img],.rcs .rc-wk')||{getAttribute:()=>null}).getAttribute('aria-label'),
         no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length,l:document.querySelector('.rc-tap.l').disabled,r:document.querySelector('.rc-tap.r').disabled}));
-      ok(/^Screen \d of 6$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
+      ok(/^Screen \d of 7$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
   });
   await t('with reduce-motion the screens change and nothing moves; without it the same 31 tiles travel',async()=>{
     const run=async()=>{await open();await pg.waitForTimeout(500);return ev(()=>{recapStep(1);return[...document.querySelectorAll('.rcs .rc-t')].filter(e=>e.getAnimations().some(a=>a instanceof Animation&&!(a instanceof CSSTransition))).length})};
