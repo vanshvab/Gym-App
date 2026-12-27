@@ -101,6 +101,12 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
     - A second way in with the same confirmed email opens the same account. With another email no second account is made without
       asking, and a way in is linked only after the person has proved the existing account is theirs.
     - `syncFillIn` (`data/sync.js`), `nameFill` (`worker/oauth.js`); held by `test/signin-fills-only.test.js`, all six orders.
+12. What others see in a profile is the person's own choice, block by block, with one switch for all of it (Ivan, 27 Dec: «Детальний
+   вибір і одна кнопка зверху яка приховує або відкриває все»). The label Pro always shows. A hidden thing is not sent by the
+   server, on any route. The training programme goes to friends only. People who are neither friends nor followers see the name, the
+   photo and the description («Бачать. Просто обмежено … Як в іншсті»), also with everything else hidden («Щоб його можна було
+   знайти»), and more only when the person lets them; of someone under 18, or of unknown age, the name and the nickname only.
+   Pronouns are optional and never taken from, or used for, anything else.
 
 ## 6. Stores, partners, accounts
 

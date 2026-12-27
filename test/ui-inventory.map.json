@@ -370,6 +370,13 @@
   "block": "access",
   "view": "новий"
  },
+ "acc-list|button|What others see": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "як є"
+ },
  "acc-list|button|Who sees you": {
   "tab": "me",
   "mode": null,
@@ -616,6 +623,13 @@
   "view": "новий"
  },
  "access|button|Weekly plan for friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "як є"
+ },
+ "access|button|What others see": {
   "tab": "me",
   "mode": null,
   "screen": "access",
@@ -1395,6 +1409,34 @@
   "view": "як є"
  },
  "athletes|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "athletes",
+  "block": "athletes",
+  "view": "як є"
+ },
+ "athletes|button|Open Dmytro Savchenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "athletes",
+  "block": "athletes",
+  "view": "як є"
+ },
+ "athletes|button|Open Iryna Shevchuk’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "athletes",
+  "block": "athletes",
+  "view": "як є"
+ },
+ "athletes|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "athletes",
+  "block": "athletes",
+  "view": "як є"
+ },
+ "athletes|button|Open Taras Melnyk’s profile": {
   "tab": "me",
   "mode": null,
   "screen": "athletes",
@@ -8478,7 +8520,28 @@
   "block": "viewOnboard",
   "view": "як є"
  },
+ "friend followed|button|Add to mine": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|All #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
  "friend followed|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Call a joint session": {
   "tab": "me",
   "mode": null,
   "screen": "friend",
@@ -8492,11 +8555,130 @@
   "block": "friend",
   "view": "як є"
  },
+ "friend followed|button|Message": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
  "friend followed|button|More": {
   "tab": "me",
   "mode": null,
   "screen": "friend",
   "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Open workout: D# · Lower Heavy · W#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Open workout: D# · Upper Heavy · W#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Open workout: Record test": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|View": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend full|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend program|button|Add to mine": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendProg",
+  "block": "friendProg",
+  "view": "як є"
+ },
+ "friend program|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendProg",
+  "block": "friendProg",
+  "view": "як є"
+ },
+ "friend stranger|button|Add friend": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend stranger|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend stranger|button|Follow": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend stranger|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend workouts|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
+  "view": "як є"
+ },
+ "friend workouts|button|Open workout: D# · Lower Heavy · W#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
+  "view": "як є"
+ },
+ "friend workouts|button|Open workout: D# · Upper Heavy · W#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
+  "view": "як є"
+ },
+ "friend workouts|button|Open workout: Record test": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
+  "view": "як є"
+ },
+ "friend workouts|button|Show more": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
   "view": "як є"
  },
  "friend|button|Back": {
@@ -8533,6 +8715,20 @@
   "screen": "friend",
   "block": "friend",
   "view": "новий"
+ },
+ "friend|button|Open workout: Chest and back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend|button|Open workout: Legs · heavy day": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
  },
  "gym category|button|Back": {
   "tab": "train",
@@ -9963,6 +10159,13 @@
   "view": "як є"
  },
  "install-card|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "install-card|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -22156,6 +22359,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-gym-edit|button|I’m ill": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-gym-edit|button|Monday # November: Lower Heavy, Done; load #": {
   "tab": "train",
   "mode": "gym",
@@ -22492,6 +22702,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-gym-month|button|I’m ill": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-gym-month|button|My programs": {
   "tab": "train",
   "mode": "gym",
@@ -22745,6 +22962,13 @@
   "view": "як є"
  },
  "nd-sport-gym|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -23410,6 +23634,13 @@
   "view": "як є"
  },
  "nd-sport-reset|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-reset|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -29611,13 +29842,6 @@
   "block": "planFolder",
   "view": "як є"
  },
- "planLook|button|Amber": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
  "planLook|button|Alarm clock": {
   "tab": "train",
   "mode": "gym",
@@ -29625,7 +29849,42 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Amber": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Anchor": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Barbell": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Blue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Calendar": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29681,6 +29940,13 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Flame": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Game controller": {
   "tab": "train",
   "mode": "gym",
@@ -29688,7 +29954,35 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Green": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Growth": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Heart": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Ice cream": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Lightning": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29709,7 +30003,35 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|No color": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|No icon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Orange": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Person": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Pink": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29723,7 +30045,21 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Red": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29751,6 +30087,34 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Star": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Target": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Teal": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Timer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Toaster": {
   "tab": "train",
   "mode": "gym",
@@ -29759,6 +30123,20 @@
   "view": "як є"
  },
  "planLook|button|Top hat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Violet": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Weight": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29807,161 +30185,14 @@
   "block": "planLook",
   "view": "як є"
  },
- "planLook|textbox|Bench press # kg, stronger back…": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Barbell": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Blue": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Calendar": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Flame": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Green": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Growth": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Heart": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Lightning": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|No color": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Orange": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Person": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Pink": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Program": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Red": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Star": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Target": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Teal": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Timer": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Violet": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Weight": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
  "planLook|textbox|#pl_name": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|textbox|Bench press # kg, stronger back…": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -33067,6 +33298,461 @@
   "mode": null,
   "screen": "proorder",
   "block": "proorder",
+  "view": "як є"
+ },
+ "profile about|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|My own": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|Not shown": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|he/him": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|he/they": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|she/her": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|she/they": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|they/them": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|textbox|My own": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|textbox|What you train for, where, with whom": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile first|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Compare and the friends’ table: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Description": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Description and pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Edit sports": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Figure": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Last # weeks: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Online": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Show it like this": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Shown in a workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Sports: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Training program: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Weekly plan: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Workout history: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|switch|People you don’t know": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|switch|Show my profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Compare and the friends’ table: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Description": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Description and pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Edit sports": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Figure": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Last # weeks: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Online": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Sports: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Training program: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Weekly plan: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Workout history: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|switch|People you don’t know": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|switch|Show my profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Compare and the friends’ table: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Description": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Description and pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Edit sports": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Figure": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Last # weeks: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Online": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Shown in a workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Shown in the program": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Sports: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Training program: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Weekly plan: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Workout history: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|switch|People you don’t know": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|switch|Show my profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
   "view": "як є"
  },
  "profile signed in|button|Add a photo": {
@@ -40391,6 +41077,76 @@
   "block": "share workout",
   "view": "як є"
  },
+ "sheet:shown in a program|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a program",
+  "view": "як є"
+ },
+ "sheet:shown in a program|switch|Days and exercises": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a program",
+  "view": "як є"
+ },
+ "sheet:shown in a program|switch|Friends can add it to theirs": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a program",
+  "view": "як є"
+ },
+ "sheet:shown in a program|switch|Week and progress": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a program",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Exercises": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Program name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Records": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Time and volume": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Weights and reps": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
  "sheet:sign in|button|Close": {
   "tab": "me",
   "mode": null,
@@ -43516,6 +44272,13 @@
   "view": "як є"
  },
  "tab-train|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "tab-train|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",

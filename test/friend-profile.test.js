@@ -75,12 +75,12 @@ const backTap=async p=>{await p.click('#view .k-back');await settle(p)};
     if(hb)await hb.click(); await settle(pg);
     const w1=await where(pg);
     t(`${at}: a tap on the header opens the friend's profile`,()=>{is(w1.nav,['crew','chat','friend']);is(w1.handle,'dmytro')});
-    await pg.waitForFunction(()=>document.querySelector('.cl-prof .k-row')||document.querySelector('.cl-prof .cl-quiet'),null,{timeout:8000}).catch(()=>{});
+    await pg.waitForFunction(()=>document.querySelector('.cl-prof .pv-h')||document.querySelector('.cl-prof .cl-quiet'),null,{timeout:8000}).catch(()=>{});
     await settle(pg);
     const prof=await pg.evaluate(()=>({name:(document.querySelector('.cl-pname')||{}).textContent,
       h:(document.querySelector('.cl-phero .cl-h')||{}).textContent,
       stat:(document.querySelector('.cl-pstat')||{}).textContent||'',
-      rows:[...document.querySelectorAll('.cl-prof .k-list .k-label')].map(e=>e.textContent)}));
+      rows:[...document.querySelectorAll('.cl-prof .pv-h b')].map(e=>e.textContent)}));
     const sinceTxt=await pg.evaluate(a=>new Date(a).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'}),acc);
     t(`${at}: the profile names him and his nickname`,()=>{is(prof.name,'Dmytro Shevchenko');is(prof.h,'@dmytro')});
     t(`${at}: «Friends since» is the day the request was accepted, not the day it was sent`,()=>ok(prof.stat.indexOf(sinceTxt)>=0,'status: '+prof.stat+' want '+sinceTxt));
@@ -105,7 +105,7 @@ const backTap=async p=>{await p.click('#view .k-back');await settle(p)};
     await pg.click('#thread .cl-runava');await settle(pg);
     const w2=await where(pg);
     t(`${at}: the face beside his messages opens his profile`,()=>{is(w2.nav,['crew','chat','friend']);is(w2.handle,'dmytro')});
-    await pg.click('.cl-prof .k-btn.primary');await settle(pg);
+    await pg.click('.cl-prof .pv-act.primary');await settle(pg);
     const w5=await where(pg);
     t(`${at}: Message on a profile opened from the thread goes back to that thread`,()=>{is(w5.nav,['crew','chat']);is(w5.chat,'dmytro')});
 

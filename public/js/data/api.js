@@ -202,6 +202,7 @@ function cloudBells(){
 }
 async function cloudPush(force){
   if(!signedIn())return;
+  pvPush();
   cloudFig();cloudBells();
   const todo=ST.sessions.filter(s=>force||!CL().synced[s.id]).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,40);
   if(!todo.length)return;

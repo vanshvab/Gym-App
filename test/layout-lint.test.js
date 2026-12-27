@@ -440,7 +440,22 @@ const PRO_SCREENS=[
    the tallest and the widest picture, the code step, and an error on each. */
 const SIGN_OUT=(pic,code,msg)=>"window.__crew=true;CL().token=null;CL().user=null;CL().email="+JSON.stringify(code?'marta.kovalenko@example.com':'')+";CL().codeAt="+(code?'Date.now()':'0')+
   ";SIGN_PIC="+JSON.stringify(pic)+";SIGN_MSG="+(msg||"''")+";NAV=[]";
+/* What others see in a profile (Ivan, 27 Dec; ui/profile-view.js, ui/screen-profvis.js): long names and every block; the
+   answers stand in for the server's, and nothing is asked again. */
+const PROF_ME="ST.settings.profVis={on:true,strangers:true,hide:'online',mine:'',at:1};ST.profile.bio={v:'Barbell, mountains and a very patient dog in the northernmost part of the city',at:1};ST.profile.pron={v:'she',at:1};ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};ST.profile.locShare={on:true,at:1};PVBUSY=true;";
+const PROF_DATA=PROF_ME+"(function(){const h='oleksandra.bondarenko_lift',g=pvProgram(),W=ST.sessions.slice(-3).map(function(s,i){const x=toPayload(s);return{id:'pf'+i,date:x.date,title:x.title,meso:x.meso,week:x.week,duration_min:x.duration_min,volume_kg:x.volume_kg,sets:x.sets,prs:3,fig:'f',exercises:x.payload.exercises}});"+
+  "PROFV[h]={at:Date.now()*2,data:{handle:h,name:'Oleksandra Bondarenko-Hrytsenko',rel:'friend',relation:'friends',follow:'none',chat:'friend',pro:true,compare:true,since:Date.now()-9e8,last_seen:Date.now(),bio:'Barbell, mountains and a very patient dog in the northernmost part of the city',pron:'she/her',city:{country:'NO',city:'Oslo',cityUk:'Осло'},sports:['gym','run','xcski','yoga'],stats:{n:12,prs:5,weeks:4},program:g?Object.assign({},g,{goal:'A stronger back and no pain in the shoulder',add:true}):null,history:{rows:W,total:48}}};"+
+  "PVW={h:h,rows:W,total:48,busy:false,err:false}})();";
+const PROF_NAV=s=>"NAV=[{screen:'crew',params:{}},{screen:'"+s+"',params:{handle:'oleksandra.bondarenko_lift'}}]";
 const CREW_SCREENS=[
+  {id:'friend full', go:CREW_SIGN+CREW_DATA+PROF_DATA+PROF_NAV('friend')},
+  {id:'friend program', go:CREW_SIGN+CREW_DATA+PROF_DATA+PROF_NAV('friendProg')},
+  {id:'friend workouts', go:CREW_SIGN+CREW_DATA+PROF_DATA+PROF_NAV('friendWork')},
+  {id:'friend stranger', go:CREW_SIGN+CREW_DATA+"PROFV['someone_new']={at:Date.now()*2,data:{handle:'someone_new',name:'Oleksandra Bondarenko-Hrytsenko',rel:'stranger',relation:'none',follow:'none',chat:'follow',limited:true,bio:'Barbell and mountains'}};NAV=[{screen:'crew',params:{}},{screen:'friend',params:{handle:'someone_new'}}]"},
+  {id:'profile shown', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}]"},
+  {id:'profile first', go:CREW_SIGN+PROF_ME+"ST.settings.profVis=null;NAV=[{screen:'profVis',params:{}}]"},
+  {id:'profile hidden', go:CREW_SIGN+PROF_ME+"ST.settings.profVis.on=false;NAV=[{screen:'profVis',params:{}}]"},
+  {id:'profile about', go:CREW_SIGN+PROF_ME+"ST.profile.pron={v:'~xe/xem',at:1};NAV=[{screen:'profVis',params:{}},{screen:'profAbout',params:{}}]"},
   {id:'signin', go:SIGN_OUT('rheli')},
   {id:'lang-first', go:"window.__la=window.__la||langAsk;langAsk=()=>true;"+SIGN_OUT('rheli')},   // the very first screen, ui/screen-lang.js
   {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
@@ -473,6 +488,8 @@ const CREW_SCREENS=[
 /* The label camera as a free account sees it: with the row of what Pro adds under it. */
 SHEETS.find(x=>x.id==='sheet:label camera').go=PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')";
 const CREW_SHEETS=[
+  {id:'sheet:shown in a program', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('prog')"},
+  {id:'sheet:shown in a workout', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('work')"},
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
   {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();var __u=uiBusy;uiBusy=async function(){return{confirm:'w1',name:'Oleksandra Bondarenko-Hrytsenko',contract:'OVERHUMAN Pro',ordered:Date.now(),to:'oleksandra.bondarenko@example.com',amount:4900,currency:'NOK'}};proWithdrawAsk();uiBusy=__u"},
   {id:'sheet:pro why', go:PRO_SIGN('free')+"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"},

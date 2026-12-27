@@ -309,6 +309,11 @@ body        public/js/ui/screen-checkin.js
 body        public/js/ui/screen-week-an.js
 body        public/js/ui/screen-crew.js
 body        public/js/ui/crew-look.js
+body        public/js/ui/profile-view.js
+body        public/js/ui/screen-profvis.js
+body        public/js/domain/profile-vis.js
+body        public/js/data/profile-push.js
+body        worker/profile.js
 body        public/js/ui/screen-compete.js
 body        public/js/domain/compete.js
 body        worker/compete.js

@@ -2629,6 +2629,65 @@ a.k-btn{text-decoration:none}
 .frone.slim{flex-basis:auto;grid-template-columns:minmax(0,1fr)}
 .frone.slim .frwho{flex-direction:column;align-items:flex-start}
 .frrow{display:flex;align-items:center;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line)}
+/* A person's profile and «What others see» (ui/profile-view.js, ui/screen-profvis.js; Ivan, 27 Dec, of the picture:
+   «Гарно»): 24 px between blocks, 12 from a heading to its cards and between cards. */
+.pv-page{display:flex;flex-direction:column;gap:var(--sp-6)}
+.pv-page .frstrip{--fr-edge:18px}
+.pv-hero.cl-phero{display:grid;grid-template-columns:84px minmax(0,1fr);gap:var(--sp-3) var(--sp-4);align-items:center;text-align:left}
+.pv-hero.cl-phero .fava.cl-pava{width:84px;height:84px}
+.pv-who{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1);min-width:0;font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}
+.pv-who .cl-h,.pv-who .cl-pstat{color:var(--fg-2)}
+.pv-who .cl-pname{color:var(--fg);line-height:30px}
+.pv-who>*{max-width:100%;overflow-wrap:anywhere}
+.pv-who .cl-pstat{flex-wrap:wrap}
+.pv-hero .k-named{justify-content:flex-start}
+.pv-bio{grid-column:1/-1;margin:0;font-size:var(--fs-md);line-height:22px;overflow-wrap:anywhere}
+.pv-acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--sp-2)}
+.pv-acts.one:empty{display:none}
+.pv-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:var(--sp-2) var(--sp-1);border-radius:var(--r);background:var(--tile);color:var(--fg);font-size:13px;font-weight:600}
+.pv-act.primary{background:var(--accent);color:var(--accent-ink)}
+.pv-sec{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.pv-sh{display:flex;align-items:center;min-height:24px}
+.pv-sh h3{flex:1;min-width:0;margin:0;font-size:var(--fs-lg);line-height:24px;font-weight:700}
+.pv-all{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--tap);margin-block:-10px;padding:0;background:none;color:var(--fg-2);font-size:var(--fs-sm)}
+.pv-st{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:var(--sp-4) 0;border-radius:var(--r);background:var(--tile)}
+.pv-st>div{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 var(--sp-3) 0 var(--sp-4);border-left:1px solid var(--line)}
+.pv-st>div:first-child{border-left:0}
+.pv-st b{font-variant-numeric:normal;font-size:24px;line-height:28px;font-weight:700}
+.pv-st span{font-size:12px;line-height:16px;color:var(--fg-2)}
+.pv-prog{display:flex;flex-direction:column;gap:var(--sp-4);padding:var(--sp-4);border-radius:var(--r);background:var(--tile)}
+.pv-ph{display:flex;align-items:center;gap:var(--sp-3)}
+.pv-ph>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pv-ph b{font-size:17px;line-height:22px;font-weight:700;overflow-wrap:anywhere}
+.pv-ph div>span,.pv-pw>span:last-child{font-size:13px;line-height:18px;color:var(--fg-2)}
+.pv-pw{display:flex;flex-direction:column;gap:var(--sp-2)}
+.pv-pw .plwks{flex:none;padding:0}
+.pv-pb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--sp-2)}
+.pv-sp{flex:0 0 136px;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3);border-radius:var(--r);background:var(--tile);scroll-snap-align:start}
+.pv-sp img{width:100%;height:92px;object-fit:contain}
+.pv-sp b{font-size:14px;line-height:18px;font-weight:600;overflow-wrap:anywhere}
+.pv-h{flex:0 0 80%;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:var(--sp-3);padding:var(--sp-4);border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;scroll-snap-align:start}
+.pv-h.plain{grid-template-columns:minmax(0,1fr)}
+.pv-h:only-child{flex-basis:100%}
+.pv-h .frfig{height:148px}
+.pv-hx{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;font-size:13px;line-height:18px}
+.pv-hx>span{color:var(--fg-2)}
+.pv-hx>b{font-size:17px;line-height:22px;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pv-hx>.pv-pr{margin-top:auto;display:flex;align-items:center;gap:6px;color:var(--fg);font-weight:600}
+.pv-list{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pv-dim{opacity:.32}
+.pv-eye{display:grid;place-items:center;flex:none;width:var(--tap);height:var(--tap);margin-block:-10px;padding:0;background:none;color:var(--fg)}
+.pv-sh .pv-eye:last-child,.pv-own .k-row .pv-eye{margin-right:-11px}
+.pv-eye[aria-pressed=false],.pv-tg[aria-pressed=false]{color:var(--fg-3)}
+.pv-tgs{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.pv-tg{display:flex;align-items:center;gap:var(--sp-2);min-height:48px;padding:0 14px;border-radius:var(--r-sm);background:var(--tile);color:var(--fg);font-size:14px;font-weight:600;text-align:left}
+.pv-tg span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pv-in .pv-prog,.pv-in .pv-h{background:var(--ctl)}
+.pv-in .st-foot,.pv-page .st-foot,#paform .st-foot{padding:0}
+.pv-ask{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pv-ask p{margin:0;font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}
+.cl-req>.cl-popen{grid-row:1;grid-column:1/3}
+.pv-findp{display:flex;align-items:center;gap:var(--sp-3);flex:1;min-width:0;min-height:var(--tap);padding:0;background:none;color:inherit;font:inherit;text-align:left}
 .frpts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-md)}
 .frpts li{display:flex;align-items:center;gap:var(--sp-3)}
 .mehead .grow>span:first-of-type{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -7954,6 +8013,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/prio.js"></script>
 <script src="js/data/strings/pro.js"></script>
 <script src="js/data/strings/profile.js"></script>
+<script src="js/data/strings/profvis.js"></script>
 <script src="js/data/strings/prog.js"></script>
 <script src="js/data/strings/progshare.js"></script>
 <script src="js/data/strings/rcv.js"></script>
@@ -8053,6 +8113,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/gear.js"></script>
 <script src="js/domain/endur-stats.js"></script>
 <script src="js/domain/sport-modes.js"></script>
+<script src="js/domain/profile-vis.js"></script>
 <script src="js/domain/breath.js"></script>
 <script src="js/domain/thresholds.js"></script>
 <script src="js/domain/train-load.js"></script>
@@ -8151,6 +8212,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/ex-match.js"></script>
 <script src="js/data/new-exercise.js"></script>
 <script src="js/data/program-take.js"></script>
+<script src="js/data/profile-push.js"></script>
 <script src="js/data/claude-changes.js"></script>
 <script src="js/data/garmin-link.js"></script>
 <script src="js/data/links.js"></script>
@@ -8262,6 +8324,8 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-admin.js"></script>
 <script src="js/ui/screen-consent.js"></script>
 <script src="js/ui/screen-access.js"></script>
+<script src="js/ui/profile-view.js"></script>
+<script src="js/ui/screen-profvis.js"></script>
 <script src="js/ui/screen-age.js"></script>
 <script src="js/ui/screen-signin.js"></script>
 <script src="js/ui/screen-lang.js"></script>

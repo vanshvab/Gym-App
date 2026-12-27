@@ -60,6 +60,7 @@
    Errors are codes: consent.kind, consent.granted, consent.sync (state refused), consent.state (a state that cannot be read). */
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
+import { profileTables } from './profile.js';
 
 export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear'];
 /* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
@@ -232,7 +233,12 @@ export async function consentRoute(env, me, p, method, body) {
   ).bind(me.id, kind, body.granted ? 1 : 0, at, v)];
   /* Withdrawing the sync consent takes the account's copy with it, at once:
      a consent withdrawn while the data stays would be a word, not a choice. */
-  if (kind === 'sync' && !body.granted) stmts.push(...dropCopyStmts(env, me.id));
+  if (kind === 'sync' && !body.granted) {
+    stmts.push(...dropCopyStmts(env, me.id));
+    /* ... and the programme and the sports others saw in the profile; the choice of what is hidden stays (worker/profile.js) */
+    await profileTables(env);
+    stmts.push(env.DB.prepare('UPDATE profile_prefs SET sports = NULL, program = NULL WHERE user_id = ?1').bind(me.id));
+  }
   /* The weekly plan friends saw goes with its consent (worker/compete.js). */
   if (kind === 'plan' && !body.granted) {
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS compete_plan (
