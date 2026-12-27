@@ -288,6 +288,7 @@ ai          public/js/ui/screen-recap-year.js
 ai          public/js/domain/recap.js
 ai          public/js/domain/recap-year.js
 ai          public/js/ui/screen-periods.js
+ai          public/js/ui/progress-strip.js
 ai          public/js/domain/compare-periods.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
