@@ -342,21 +342,25 @@ function sessApart(s,a){
   const a0=new Date(a.date+'T'+a.t+':00').getTime(); if(!isFinite(a0))return false;
   return a0>=+s.started+s.durationMin*60000||a0+a.dur*60000<=+s.started;
 }
-function sessCardio(from,to){
-  if(typeof exTrack!=='function'||typeof exById!=='function')return[];
-  const out=[], watch=stMemo('watchDays',[],function(){                // asked for every month of the history: the same list each time
+/* The distance blocks of one workout, each as an activity of its discipline; `seen` on one that a watch has recorded too. */
+function sessBlocks(s){
+  const out=[]; if(typeof exTrack!=='function'||typeof exById!=='function')return out;
+  const watch=stMemo('watchDays',[],function(){                // asked for every month of the history: the same list each time
     const w={};acts().forEach(a=>{if(a.source&&a.source!=='manual'){const k=a.date+'|'+actGroup(a.type);(w[k]=w[k]||[]).push(a)}});return w});
+  ((s&&s.entries)||[]).forEach((en,i)=>{
+    const ex=exById(en.exId); if(exTrack(ex)!=='dist')return;
+    let km=0,sec=0;
+    (en.sets||[]).forEach(x=>{if(x&&x.done!==false){km+=+x.km>0?+x.km:0;sec+=+x.sec>0?+x.sec:0}});
+    if(!(km>0)&&!(sec>0))return;
+    const type=sessCardioType(ex), seen=(watch[s.date+'|'+actGroup(type)]||[]).some(a=>!sessApart(s,a));
+    out.push({id:'sc:'+s.id+':'+i,date:s.date,type:type,dist:Math.round(km*100)/100,dur:Math.round(sec/6)/10,source:'session',sess:s.id,exId:en.exId,...(seen?{seen:1}:{})});
+  });
+  return out;
+}
+function sessCardio(from,to){
+  const out=[];
   ((typeof ST!=='undefined'&&ST.sessions)||[]).forEach(s=>{
-    if(!s||!s.date||s.date<from||s.date>=to)return;
-    (s.entries||[]).forEach((en,i)=>{
-      const ex=exById(en.exId); if(exTrack(ex)!=='dist')return;
-      let km=0,sec=0;
-      (en.sets||[]).forEach(x=>{if(x&&x.done!==false){km+=+x.km>0?+x.km:0;sec+=+x.sec>0?+x.sec:0}});
-      if(!(km>0)&&!(sec>0))return;
-      const type=sessCardioType(ex);
-      if((watch[s.date+'|'+actGroup(type)]||[]).some(a=>!sessApart(s,a)))return;
-      out.push({id:'sc:'+s.id+':'+i,date:s.date,type:type,dist:Math.round(km*100)/100,dur:Math.round(sec/6)/10,source:'session',sess:s.id,exId:en.exId});
-    });
+    if(s&&s.date&&s.date>=from&&s.date<to)sessBlocks(s).forEach(b=>{if(!b.seen)out.push(b)});
   });
   return out;
 }

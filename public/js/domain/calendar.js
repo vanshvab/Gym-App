@@ -111,7 +111,7 @@ const calFacts=(from,to)=>{const d=calDone().day;return[].concat(...Object.keys(
 const calModeOf=i=>{const x=i.plan;if(x)return x.sport==='other'&&x.sub&&smoAdded(x.sub)?x.sub:x.sport;return i.fact.k==='act'&&i.fact.sport==='other'?smoOfAct(i.fact.rec):i.fact.sport};
 const calFactSize=f=>stMemoOf('calFactSize',f.rec,function(){
   const a=f.rec; if(f.k==='mind')return{min:a.dur>0?+a.dur:null,load:null,dist:null};
-  if(f.k==='sess')return{min:a.durationMin>0?+a.durationMin:null,load:loadOfSession(a).load||null,dist:null};
+  if(f.k==='sess')return{min:a.durationMin>0?+a.durationMin:null,load:loadOfWorkout(a)||null,dist:null};
   return{min:a.dur>0?+a.dur:null,load:loadOfAct(a).load,dist:a.dist>0?+a.dist:null};
 });
 /* Load per hour of this sport over the last six weeks, the middle one; null with no history. */

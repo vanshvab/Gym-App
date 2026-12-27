@@ -68,6 +68,31 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await pg.evaluate(function(){ST.activities=[];addAct({type:'treadmill',dist:1.7,dur:11,source:'garmin',ext:'test:nt'})});
     eq(await sum(),{n:1,dur:11,dist:1.7,week:1},'the watch alone');
   });
+  /* Ivan, 27 Dec: these minutes count as a run, in the load and in the calories, and once.
+     Weight 80 kg. Strength 3.5 MET and running 8.0 MET (Compendium 02054, 12150), above rest:
+     52 min strength = 2.5 x 80 x 52/60 = 173.33; 10 min run = 7 x 80 x 10/60 = 93.33; together 266.67 -> 267.
+     Load: 10 min of 1.6 km is 2.667 m/s; at a threshold pace of 3 m/s that is 10/60 x (2.667/3)^2 x 100 = 13.17. */
+  const calc=function(acts){return pg.evaluate(function(l){
+    ST.activities=l;ST.profile.bw=[{date:addDays(today(),-3),kg:80}];save();
+    const T=today(),L=loadDays(T,T)[T],s=ST.sessions.find(function(x){return x.id==='now'}),real=thrAt,r=bmrEstimate(80)/1440;
+    const k=exerciseKcal(T,[]);
+    thrAt=function(m,sp,d){return m==='pace'?3:real(m,sp,d)};
+    let run;try{run=sessCardioLoad(s)}finally{thrAt=real}
+    return{kcal:k.kcal,rest:r,sets:loadOfSession(s).sets,run:run.map(function(x){return[x[0],Math.round(x[1]*100)/100]}),gym:Math.round(L.bySport.gym*100)/100,strength:Math.round(loadOfSession(s).load*100)/100}},acts)};
+  await t('calories: 52 minutes as strength and 10 as a run, 267 kcal',async function(){
+    const r=await calc([]);eq(r.kcal,267,'kcal');
+  });
+  await t('load: the treadmill is a run of 13.17, not one more set of the gym',async function(){
+    const r=await calc([]);eq([r.sets,r.run,r.gym===r.strength],[1,[['run',13.17]],true],'load');
+  });
+  await t('the watch recorded that treadmill: its 120 kcal and 52 minutes of strength, nothing twice',async function(){
+    const r=await calc([{id:'w',date:'2026-12-15',t:'19:50',type:'treadmill',dist:1.6,dur:10,kcal:120,source:'garmin'}]);
+    eq([r.kcal,r.run],[Math.round(173.3333+120-r.rest*10),[]],'kcal and load');
+  });
+  await t('an elliptical has no rate of its own: its minutes stay as they were counted, the day is not lost',async function(){
+    const k=await pg.evaluate(function(){ST.activities=[];save();return exerciseKcal(addDays(today(),-1),[]).kcal});
+    eq(k,Math.round(2.5*80*62/60),'62 minutes at 3.5 MET');
+  });
   eq(P.errors||[],[],'page errors');
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');
