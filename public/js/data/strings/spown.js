@@ -9,7 +9,7 @@ strings('spown',{
   weeksN:    {en:{one:'{n} week',other:'{n} weeks'},uk:{one:'{n} тиждень',few:'{n} тижні',many:'{n} тижнів',other:'{n} тижня'}},
   daysWk:    {en:{one:'{n} day a week',other:'{n} days a week'},uk:{one:'{n} день на тиждень',few:'{n} дні на тиждень',many:'{n} днів на тиждень',other:'{n} дня на тиждень'}},
   fromTo:    ['From your {a} to {b} km','Від твоїх {a} до {b} км'],
-  ready:     ['Ready','Готово'],
+  ready:     ['Ready','Можна зараз'],
   moreWeek:  ['{v} km a week more','Ще {v} км на тиждень'],
   moreLong:  ['A run of {v} km first','Спершу пробіжка {v} км'],
   own:       ['Your own','Своя'],
