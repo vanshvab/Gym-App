@@ -30,7 +30,8 @@ const TODAY=k=>"{const l=calList().filter(x=>x.prep&&x.prep.w===6),x=l.find(x=>x
 const HOME="NAV=[];TAB='train';viewSet('sport.scope','run');";
 const NONE="calList().filter(x=>x.prep&&x.date===today()).forEach(x=>calSet(x.id,{date:addDays(today(),1)}));";
 const WAS="ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:30',dist:7.5,dur:47,hr:150,source:'manual'});";
-const day=x=>FILL+';'+ZERO+RUN+WEEK6+x+HOME;
+/* the start has no name here: the page prints it inside a sentence, and a typed name is in no language */
+const day=x=>FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+x+HOME;
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},

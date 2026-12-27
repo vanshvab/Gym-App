@@ -621,7 +621,7 @@ const CONTROLS=[
    also:x=>is(x.g,'bike','the screen\'s getter did not read the stored mode')},
   /* the sheet the runner opens from the card of a plan (ui/sport-day-card.js) */
   {name:'Running on the treadmill, tapped on its sheet',
-   do:"NAV=[];TAB='train';render();spdPlaceSheet();document.querySelector('#scrim [onclick*=\"\'treadmill\'\"]').click()",
+   do:"NAV=[];TAB='train';render();spdPlaceSheet();document.querySelector('#scrim [role=radio][aria-checked=false]').click()",
    read:"({v:viewOf('run.place',''),g:spdPlace()})",
    also:x=>is(x.g,'treadmill','the card did not read the stored place')},
   /* gear is behind GEAR_OPEN until its consent text is agreed: the switch is tapped on the bike's own screen drawn by hand */
