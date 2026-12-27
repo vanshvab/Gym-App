@@ -19,7 +19,9 @@ const ok=(c,what,got)=>{if(c){pass++;console.log('PASS '+what)}else{fail++;conso
     const p=P.page, at=()=>p.evaluate(()=>injuries().map(x=>x.area+':'+x.how));
     const lit=()=>p.evaluate(()=>[...document.querySelectorAll('#painareas .k-chip')].filter(b=>b.getAttribute('aria-pressed')==='true'||b.classList.contains('on')).length);
     const tap=async k=>{const b=p.locator('#painareas button[onclick*="\''+k+'\'"]');await b.tap({timeout:4000});await p.waitForTimeout(250)};
-    await p.evaluate(()=>{ST.profile.inj=[];save();painSheet()});await p.waitForTimeout(500);
+    /* "Time to measure" comes by itself 1.2 s after the start on a day measurements are due (remindBanner), with a button
+       of its own. After the reload below it took the place of Undo, and the tap landed on "Start". It has had its say today. */
+    await p.evaluate(()=>{ST.settings.msNagged=today();ST.profile.inj=[];save();painSheet()});await p.waitForTimeout(500);
     await tap('neckA');const one=[await at(),await lit()];
     const over=await p.evaluate(()=>{const w=document.querySelector('#scrim .warnline').getBoundingClientRect();return[...document.querySelectorAll('#island')].filter(e=>{const r=e.getBoundingClientRect();return r.height&&r.top<w.bottom&&r.bottom>w.top}).length});
     ok(over===0,lang+': nothing lies over the line about a doctor',over);
