@@ -760,12 +760,22 @@ function phaseDue(){
   const began=phasePlanDue();
   return cutCapDue()||began;      // and a cut that has reached its limit ends (cutCapDue)
 }
+/* A weight was logged today: at 16–17 a planned cut that waited for it begins, or a running one ends (phaseAgeCheck). */
+function cutWeighed(){
+  const ph=ST.food&&ST.food.phase; if(!isRec(ph)||!cutMinor())return;
+  if(ph.kind==='cut'||isRec(ph.next)&&isDay(ph.next.start)&&ph.next.start<=today()){phaseAgeCheck();phasePlanDue()}
+}
 function phasePlanDue(){
   const f=ST.food; if(!f||!isRec(f.phase))return false;
   const cur=f.phase, n=cur.next;
   if(!isRec(n)||!isDay(n.start)||n.start>today())return false;
-  /* At 16–17 a planned cut begins on a fresh weight: without one it waits, and then begins on the day it came. */
-  if(dietKind(n.kind)==='cut'&&cutMinor()){if(teenCutWhy()==='weight')return false;n.start=today()}
+  /* At 16–17 a planned cut begins on a fresh weight: without one it waits, and then begins on the day of the first weigh-in.
+     The day is read off the weigh-ins, never off the clock, so a phone opened later comes to the same one. */
+  if(dietKind(n.kind)==='cut'&&cutMinor()){
+    if(teenCutWhy()==='weight')return false;
+    const days=(ST.profile.bw||[]).filter(b=>+b.kg>0&&isDay(b.date)&&b.date<=today()).map(b=>b.date).sort(), since=addDays(n.start,-TEEN.fresh);
+    if(!days.some(d=>d>=since&&d<=n.start))n.start=days.find(d=>d>n.start)||n.start;
+  }
   /* A cut planned before the limit was known, and too soon after the last one: it waits for its day. */
   const wait=dietKind(n.kind)==='cut'?cutWait(n.start):null;
   if(wait&&wait>n.start){n.start=wait;if(wait>today())return true}
