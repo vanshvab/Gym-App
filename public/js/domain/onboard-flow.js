@@ -179,7 +179,7 @@ function obPlan(a,today){
   const E=obEndur(a), lead=a.goal==='perform'&&E.length?E[0]:(sdays?'gym':(E[0]||'other'));
   const prog=obProgram(a,sdays); if(prog&&swapped)prog.hold=false;      // a recomposition grows its volume
   return{cfg:cfg,week:wk,program:prog,
-    food:{phase,recomp:a.goal==='recomp'||swapped,swapped:swapped,targets:need.length?null:'ready',need,minor},
+    food:{phase,recomp:a.goal==='recomp'||swapped,swapped:swapped,why:swapped&&!(+a.weight>0&&+a.height>0)?'unknown':'',targets:need.length?null:'ready',need,minor},
     health:{who:a.goal==='health'},mobility:prog?obMobilityOf(a.mobility,prog.per):null,lead:lead};
 }
 

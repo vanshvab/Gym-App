@@ -39,8 +39,8 @@ const AGE_ADULT_ONLY=['bodyPhotoAI','deficit','offers','paid','coach','coachPhot
 /* The body mass index that at each age and sex stands for 25 in an adult: from here a weight is over the normal range. */
 const TEEN_BMI={m:[[16,23.90],[16.5,24.19],[17,24.46],[17.5,24.73],[18,25]],f:[[16,24.37],[16.5,24.54],[17,24.70],[17.5,24.85],[18,25]]};  // @source S421
 /* What a cut at 16–17 is held to: kilograms a week at most, the deepest deficit as a share of what is burned, and the
-   days without a cut before the next one (two thirds of 12 weeks). */
-const TEEN={rate:0.45,share:0.2,rest:56};  // @source S422
+   days without a cut before the next one (two thirds of 12 weeks); `fresh`: a cut begins on a weight no older than this. */
+const TEEN={rate:0.45,share:0.2,rest:56,fresh:14};  // @source S422
 /* Exact age in years; with only the year of birth known, the end of that year of life, which asks for more weight. */
 function teenYears(bday,age,today){
   if(!bday)return age==null?null:age+1;

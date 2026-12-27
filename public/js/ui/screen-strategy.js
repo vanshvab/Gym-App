@@ -619,7 +619,7 @@ function goalConfirm(kind,then,preset){
   const v=goalPreview(kind,preset);
   if(v.minor&&v.same&&!then)return teenCutSheet();
   if(v.same){if(then)then();return}
-  const wait=v.to==='cut'?cutWait():null; if(wait)return cutWaitSheet(wait,preset,then);
+  const wait=v.to==='cut'?cutWait():null; if(wait)return cutWaitSheet(wait,preset);
   const br=bridgeOffer(v.from,v.to);
   GOALCF={kind:kind,then:then||null,preset:preset,bridge:br?br.rec:0};
   goalDraw();
@@ -632,8 +632,8 @@ function teenCutSheet(){
 }
 /* A new cut asked for too soon after one that reached its limit: it can be planned for its first free day. */
 let CUTWAIT=null;
-function cutWaitSheet(from,preset,then){
-  CUTWAIT={from:from,preset:preset,then:!!then};
+function cutWaitSheet(from,preset){
+  CUTWAIT={from:from,preset:preset};
   sheet('<h3 id="cutwait">'+esc(t('food.ccWaitT',{from:fmtDate(from,{day:'numeric',month:'long'})}))+'</h3><p class="sm">'+esc(t('food.ccWaitP',{n:Math.round(cutRest()/7)}))+'</p>'+
     '<div class="row" style="margin-top:16px"><button class="btn grow" onclick="closeSheet()">'+esc(t('food.gcCancel'))+'</button>'+
     '<button class="btn grow primary" onclick="cutWaitDo()">'+esc(t('food.ccWaitOk'))+'</button></div>');
@@ -641,7 +641,7 @@ function cutWaitSheet(from,preset,then){
 function cutWaitDo(){
   const c=CUTWAIT; CUTWAIT=null; closeSheet(); if(!c)return;
   const n=planPhase({kind:'cut',preset:c.preset,start:c.from}); if(!n)return;
-  if(c.then&&typeof back==='function')back();
+  if(NAV.length&&NAV[NAV.length-1].screen==='phase')back();      // the phase editor asked: it closes as its Save would
   render();toast(t('food.phPlanned',{kind:tr(DIET_KIND_N.cut),date:fmtDate(n.start,{day:'numeric',month:'long'})}),{kind:'info'});
 }
 function goalPick(w){if(!GOALCF)return;GOALCF.bridge=+w||0;goalDraw()}

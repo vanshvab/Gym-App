@@ -486,12 +486,14 @@ const CUT_WEEK_FOOD=5;        // days of food a week is read from, the least mea
 const cutMinor=()=>typeof ageMinorNow==='function'&&ageMinorNow();
 const cutRest=()=>cutMinor()?TEEN.rest:CUT_REST;
 const cutPace=(kind,id)=>dietKind(kind)==='cut'&&cutMinor()?'slow':id;
-/* Why someone known to be 16 or 17 may not begin a cut: 'height' or 'weight' not known, 'normal' weight, 'age' under 16;
-   null when they may. */
+/* Why someone known to be 16 or 17 may not begin a cut: 'height' not known, no 'weight' in the last TEEN.fresh days (the
+   trend carries an old one on to today), a weight that is not over the 'normal', 'age' under 16; null when they may. */
 function teenCutWhy(){
   if(ageClassNow()!=='minor')return'age';
   const cm=HEIGHT(), kg=trendAt(trendSeries(30),today());
-  if(!cm)return'height'; if(!kg)return'weight';
+  if(!cm)return'height';
+  const since=addDays(today(),-TEEN.fresh);
+  if(!kg||!(ST.profile.bw||[]).some(b=>+b.kg>0&&isDay(b.date)&&b.date>=since&&b.date<=today()))return'weight';
   return teenOver({kg,cm,sex:SEX(),years:teenYears(BDAY(),ageNow(),today())})?null:'normal';
 }
 const cutCap=preset=>preset==='fast'?DIET.LEN.fastCutMax:DIET.LEN.cutMax;
@@ -576,8 +578,11 @@ function cutCapNow(){
    and the change waits until seven days after that, so an app opened after a month away does not change the calories unasked.
    Both devices make the same phase of it: its id and stamp come from the cut's own, and anything decided later wins. */
 function cutCapDue(){
-  const f=ST.food, c=cutCapNow(); if(!c||c.left>1)return false;
+  const f=ST.food, c=cutCapNow(); if(!c)return false;
   const ph=f.phase;
+  /* More than a week left again (a slower pace, a week that did not count): what was said is no longer so, and it will be
+     said again in its time. */
+  if(c.left>1){if(!c.said)return false;f.cutSoon='';return true}
   if(!c.said){f.cutSoon=ph.id+';'+today();return true}
   if(c.left>0.001||c.end>today())return false;
   const n=ph.next; rampStart();
@@ -634,8 +639,11 @@ function cutWeekAnswer(add){
 function phaseKindFor(k){
   const kind=dietKind(k);
   if(kind!=='cut'||typeof ageAllowsNow!=='function'||ageAllowsNow('deficit'))return kind;
-  if(ageMinorNow())return teenCutWhy()?'maintain':kind;
   const cur=ST.food&&ST.food.phase;
+  if(ageMinorNow()){
+    const why=teenCutWhy(), runs=isRec(cur)&&cur.kind==='cut'&&cur.preset==='slow';
+    return !why||(runs&&(why==='weight'||why==='height'))?kind:'maintain';      // one that runs goes on until something new is known
+  }
   return isRec(cur)&&cur.kind==='cut'?kind:'maintain';
 }
 /* A cut that began before the age was known, or a cut planned for later, ends
@@ -655,7 +663,9 @@ function phaseAgeCheck(){
     rampStart();startPhase({kind:'maintain'});if(why==='normal')ST.food.phase.normal=true;
     return true;
   }
-  if(why&&isRec(ph.next)&&dietKind(ph.next.kind)==='cut'){ph.next=null;ph.at=stampAt();phaseNote('phaseAgeCheck: no cut under 18',ph);return true}
+  /* A planned one waits with an old weight: a new one may still come before its day. */
+  if(why&&isRec(ph.next)&&dietKind(ph.next.kind)==='cut'&&!(why==='weight'&&ph.next.start>today())){
+    ph.next=null;ph.at=stampAt();phaseNote('phaseAgeCheck: no cut under 18',ph);return true}
   return false;
 }
 function startPhase(o){
@@ -664,8 +674,10 @@ function startPhase(o){
   if(kind!==asked)o=Object.assign({},o,{preset:undefined});
   else if(kind==='cut'&&cutMinor())o=Object.assign({},o,{preset:'slow'});
   if(kind==='cut'){
-    const day=isDay(o.start)?o.start:today(), wait=cur.kind==='cut'?null:cutWait(day);
-    if(wait){const n=planPhase(Object.assign({},o,{kind,start:wait}));return{phase:curPhase(),targets:null,swapped:false,planned:n?n.start:null}}
+    let day=isDay(o.start)?o.start:today();const wait=cur.kind==='cut'?null:cutWait(day);
+    /* A first day in the past that falls inside the rest: the rest is over by now, so the cut begins on the day it ended. */
+    if(wait&&wait<=today())o=Object.assign({},o,{start:day=wait});
+    else if(wait){const n=planPhase(Object.assign({},o,{kind,start:wait}));return{phase:curPhase(),targets:null,swapped:false,planned:n?n.start:null}}
     /* The aggressive pace is for a short cut: past it, the pace stays as it was. */
     if(o.preset==='fast'&&!cutFastOk(day))o=Object.assign({},o,{preset:cur.kind==='cut'?cur.preset:'rec'});
   }
@@ -677,8 +689,8 @@ function startPhase(o){
     cur.preset=p.id;cur.pct=p.pct;
     if(o.weeks!==undefined)cur.weeks=o.weeks>0?Math.round(o.weeks):null;
     if(o.start!==undefined&&o.start!==cur.start){
-      /* Moving the first day is a correction, and the count of weeks moves with it; at 16–17 the earliest day stays. */
-      const was=kind==='cut'&&cutMinor()?(isDay(cur.from)?cur.from:cur.start):null;
+      /* The first day moved later is still the same weeks in a row: the earliest day is kept for the count (cutRun). */
+      const was=kind==='cut'?(isDay(cur.from)?cur.from:cur.start):null;
       cur.start=isDay(o.start)?o.start:was;cur.from=was&&was<cur.start?was:null;
     }
     if(kind==='cut'&&cur.weeks>0)cur.weeks=Math.min(cur.weeks,cutLongest(cur.preset));
@@ -729,7 +741,7 @@ function planPhase(o){
   o=o||{};
   /* `resume`: the same cut after a diet break — it was running already. */
   const cur=curPhase(), asked=dietKind(o.kind||cur.kind);
-  const kind=o.resume===true&&!cutMinor()?asked:phaseKindFor(asked), r=phaseStartRange(kind);
+  const kind=o.resume===true&&(!cutMinor()||teenCutWhy()==='weight')?asked:phaseKindFor(asked), r=phaseStartRange(kind);
   if(!isDay(o.start)||o.start<=today()||o.start>r.max)return null;
   const start=kind==='cut'&&cutWait(o.start)||o.start;
   const p=dietPreset(kind,cutPace(kind,kind!==asked?undefined:kind==='cut'&&o.preset==='fast'&&!cutFastOk(start)?'rec':o.preset)), at=Date.now();

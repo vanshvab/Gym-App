@@ -37,6 +37,11 @@ const OVER="ST.food.plan={tdee:2600,n:3,date:addDays(today(),-10),held:0,kcal:21
   await home();await run("goalConfirm('cut')");await wait();
   await p.page.click('#scrim .btn.primary');await wait();
   const planned=await run(()=>({kind:curPhase().kind,next:curPhase().next&&[curPhase().next.kind,curPhase().next.start]}));
+  /* the food wizard run through again, eleven weeks into a cut */
+  await run(MAN+phase(77,12)+"ST.food.plan=null;ST.food.checkins=[];ST.food.cutSoon='';wizStart();wizApply()");await p.page.waitForTimeout(1200);
+  const wiz=await run(()=>({kind:curPhase().kind,days:dayGap(curPhase().start,today()),weeks:Math.round(cutRun().weeks)}));
+  /* a year plan made before the limit asks for a cut in the rest: it is not asked while the rest lasts */
+  const year=await run(MAN+phase(90,12)+"ST.food.cutSoon='c1;'+addDays(today(),-8);phaseDue();ST.food.year={at:1,st:'on',from:addDays(today(),-90),w:84,list:[{id:'a',kind:'cut',by:'n',goal:null,weeks:16,preset:'rec',a:addDays(today(),-90),b:addDays(today(),22),w0:84,w1:77,mid:null,lim:false,ans:''}]};[curPhase().kind,yearDue()]");
   const clean=p.clean(), errs=p.errors;await p.close();
 
   t('last week was no cut: the card says so with the numbers',()=>{ok(/2,900 kcal/.test(card)&&/2,600/.test(card)&&/750 kcal/.test(card),card)});
@@ -46,6 +51,8 @@ const OVER="ST.food.plan={tdee:2600,n:3,date:addDays(today(),-10),held:0,kcal:21
   t('at the limit it is maintenance, and the card names the day of the next cut',()=>{is(rest.kind,'maintain');ok(/9 January/.test(rest.card)||/January 9/.test(rest.card),rest.card)});
   t('the phase screen starts the next cut two weeks on and says why',()=>is(again,{start:'2027-01-09',min:'2027-01-09',said:true}));
   t('a change of goal to a cut is planned for that day, and nothing changes today',()=>is(planned,{kind:'maintain',next:['cut','2027-01-09']}));
+  t('the food wizard run again with the same answers does not start the 12 weeks over',()=>is(wiz,{kind:'cut',days:77,weeks:11}));
+  t('a 16-week cut in an old year plan is not asked for during the rest',()=>is(year,['maintain',null]));
   t('no page errors',()=>ok(clean,errs.join(' | ')));
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);

@@ -175,6 +175,7 @@ strings('obn',{
   food:       ['Food','Харчування'],
   
   foodMinor:  ['Your weight is not above the normal range, so instead of a calorie deficit — a recomposition: maintenance calories, plenty of protein and strength. The same aim, and the body has enough to grow.','Вага не вища за норму, тому замість дефіциту калорій — рекомпозиція: калорії на рівні підтримки, багато білка й силові. Мета та сама, а організму вистачає на ріст.'],
+  foodMinorAsk:['Until 18 a calorie deficit depends on height and weight, and they are not filled in yet. For now — a recomposition: maintenance calories, plenty of protein and strength.','До 18 років дефіцит калорій залежить від зросту й ваги, а їх ще не вказано. Поки що — рекомпозиція: калорії на рівні підтримки, багато білка й силові.'],
   foodRecomp: ['Calories at maintenance, plenty of protein: weight holds while the body changes. Measurements, photos and working weights show it.','Калорії на рівні підтримки, білка багато: вага стоїть, а склад тіла міняється. Успіх видно по замірах, фото й робочих вагах.'],
   foodReady:  ['Calories and protein are counted from your height, weight and age.','Калорії й білок рахуються з твого зросту, ваги й віку.'],
   foodNeed:   ['I’ll count calories and protein once I have: {what}.','Калорії й білок порахую, щойно буде: {what}.'],

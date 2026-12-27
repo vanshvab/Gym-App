@@ -59,7 +59,9 @@ function wizReady(s){
 function wizPick(k,v){
   /* A deficit waits for the date of birth (ui/screen-age.js); the wizard then goes on where it was. */
   if(k==='kind'&&ageCutAsk(v,function(){wizPick(k,v)}))return;
-  if(k==='kind'&&dietKind(v)==='cut'&&cutMinor()&&teenCutWhy()){toast(t('food.tcT'));return}
+  if(k==='kind'&&dietKind(v)==='cut'&&cutMinor()){
+    const why=teenCutWhy();if(why){toast(t(why==='height'?'food.tcHeight':why==='weight'?'food.tcWeight':'food.tcT'));return}
+  }
   SW[k]=v;if(k==='kind')SW.preset='';wizDraw();setTimeout(function(){wizGo(1)},160)}
 
 function wizDraw(){
@@ -162,7 +164,8 @@ function wizApply(){
     ST.profile.goalW=SW.goalW>0?SW.goalW:null;
     ST.profile.goal=SW.kind;
     const r=startPhase({kind:SW.kind,preset:SW.preset,
-      weeks:SW.weeks>0?Math.min(SW.weeks,104):null,start:today()});
+      weeks:SW.weeks>0?Math.min(SW.weeks,104):null,
+      start:curPhase().kind===dietKind(SW.kind)&&curPhase().start?undefined:today()});      // the same phase goes on from its own first day
     /* too soon after the last cut: planned for its first free day (domain/nutrition.js cutWait) */
     if(r.planned)toast(t('food.phPlanned',{kind:tr(DIET_KIND_N.cut),date:fmtDate(r.planned,{day:'numeric',month:'long'})}),{kind:'info'});
     save();
