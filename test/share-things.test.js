@@ -60,12 +60,13 @@ const ALL=A.SHARE_THINGS.map(x=>x.id);
 artOnly(ALL);
 
 /* The published masses, typed again here from the register (kg). */
-const MASS={barbell:20,plate:25,labrador:33,gorilla:180,grizzly:187,lion:190,moose:480,
-  piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
-  libertybell:940,horse:950,giraffe:1192,hippo:1546,car:1540,shark:2000,rhino:2300,
-  elephant:6000,trex:8200,orca:10000,hubble:12200,bus:14000,humpback:36000,b737:41000,
+const MASS={carrot:10.17,pouch:10.9,barbell:20,plate:25,labrador:33,fridge:69,washer:74,gorilla:180,grizzly:187,lion:190,
+  motorbike:201,moose:480,piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
+  libertybell:940,horse:950,giraffe:1192,caravan:1429,hippo:1546,car:1540,shark:2000,van:2155,rhino:2300,
+  yacht:3515,anchor:4000,tractor:4057,foodtruck:5670,elephant:6000,groomer:6030,trex:8200,orca:10000,roller:11555,
+  hubble:12200,bus:14000,tram:17000,firetruck:29257,humpback:36000,b737:41000,
   locomotive:85000,bluewhale:150000,b747:223850,liberty:254000,a380:277000,iss:420000,mriya:640000,
-  shuttle:2041166,saturnv:2800000,eiffel:10100000,pisa:14500000,titanic:53150000,carrier:101605000};
+  shuttle:2041166,londoneye:2100000,saturnv:2800000,eiffel:10100000,pisa:14500000,titanic:53150000,carrier:101605000};
 
 t('the masses are the published ones, one for one',function(){
   is(A.SHARE_THINGS.map(x=>[x.id,x.kg]),Object.keys(MASS).map(k=>[k,MASS[k]]));
@@ -91,9 +92,11 @@ t('below ten the count is in halves, from ten up in whole numbers',function(){
   is(A.shareCount(3),{v:3,exact:true});
 });
 t('nothing is said of a total smaller than the lightest object, or larger than twenty of the heaviest',function(){
-  is(A.shareFits(19).length,0);
+  /* the lightest is the record carrot, 10.17 kg */
+  is(A.shareFits(10).length,0);
   is(A.shareFits(0).length,0);
-  is(A.sharePick(19,'x',null),null);
+  is(A.sharePick(10,'x',null),null);
+  is(A.shareFits(11).map(x=>x.id),['carrot','pouch']);
   is(A.shareFits(20*101605000+1).length,0);
 });
 t('every count fits 1 to 20 times: an object 21 times over is not offered',function(){
@@ -157,11 +160,34 @@ t('an object without its picture is never offered (Ivan will upload them; until 
     ok(facts.every(x=>x===null),'with no picture a fact was still told');
   }finally{artOnly(ALL)}
 });
-t('with the pictures in the app now, every fact of the real history names an object that has one',function(){
+t('the drawn scenes (22 Dec): a scene is drawn only when its picture is in the app, three times as often as the plain one, and the words stay the object\'s',function(){
+  artOnly(['elephant','elephantpress']);
+  try{
+    let press=0;const N=400;
+    for(let i=0;i<N;i++){
+      const p=A.sharePick(12450,'w'+i,null);
+      is(p.id,'elephant');
+      ok(p.scene==='elephant'||p.scene==='elephantpress','scene '+p.scene);
+      if(p.scene==='elephantpress')press++;
+    }
+    /* one plain slot and three of the scene: 3/4 of 400 = 300 */
+    ok(press>260&&press<340,'the bench scene came '+press+' times of '+N);
+    is(A.sharePick(12450,'w1',null),A.sharePick(12450,'w1',null),'the same workout draws the same scene');
+    artOnly(['elephant']);
+    for(let i=0;i<50;i++)is(A.sharePick(12450,'w'+i,null).scene,'elephant');
+    /* the record carrot has no plain picture: it is told only through the rabbit */
+    artOnly(['rabbit']);
+    const c=A.sharePick(11,'s',null);
+    is([c.id,c.scene],['carrot','rabbit']);
+  }finally{artOnly(ALL)}
+});
+t('with the pictures in the app now, every fact of the real history draws a picture that is there',function(){
   artOnly(Object.keys(SHIPPED));
   try{
-    const bad=SS.map(x=>A.shareFact(x)).filter(f=>f&&(!SHIPPED[f.day.id]||(f.year&&!SHIPPED[f.year.id])));
-    is(bad.length,0,'facts naming an object without a picture');
+    const f=SS.map(x=>A.shareFact(x)).filter(Boolean);
+    ok(f.length>=30,'only '+f.length+' facts');
+    is(f.filter(x=>!SHIPPED[x.day.scene]||(x.year&&!SHIPPED[x.year.scene])).length,0);
+    ok(f.some(x=>x.day.scene!==x.day.id),'no workout of the real history draws a scene');
   }finally{artOnly(ALL)}
 });
 t('the list of pictures and the folder agree: every listed picture is there, every picture there is listed',function(){
@@ -169,7 +195,8 @@ t('the list of pictures and the folder agree: every listed picture is there, eve
   const files=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>!f.startsWith('.')):[];
   const listed=Object.keys(SHIPPED).map(id=>id+'.'+SHIPPED[id]).sort();
   is(files.sort(),listed,'public/img/things against data/body-things-art.js');
-  Object.keys(SHIPPED).forEach(id=>ok(ALL.indexOf(id)>=0,id+' is not an object of the card'));
+  const scenes=[].concat(...Object.values(A.SHARE_SCENES));
+  Object.keys(SHIPPED).forEach(id=>ok(ALL.indexOf(id)>=0||scenes.indexOf(id)>=0,id+' is neither an object of the card nor a scene of one'));
 });
 
 t('every object has both languages and a source row',function(){
@@ -189,7 +216,7 @@ t('every object has both languages and a source row',function(){
         if(!(e.uk.one&&e.uk.few&&e.uk.many&&e.uk.other))miss.push(x.id+': Ukrainian noun lacks a form');
       }
     });
-    const c='THING_'+x.id.toUpperCase(), tag=(new RegExp('const '+c+'=\\d+;\\s*// @source (S\\d+)').exec(dom)||[])[1];
+    const c='THING_'+x.id.toUpperCase(), tag=(new RegExp('const '+c+'=[\\d.]+;\\s*// @source (S\\d+)').exec(dom)||[])[1];
     if(!tag)miss.push(x.id+': no tagged constant');
     else if(!new RegExp('\\| '+tag+' \\| `'+c+'`').test(reg))miss.push(x.id+': no row '+tag+' naming '+c);
   });

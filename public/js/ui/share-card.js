@@ -272,7 +272,9 @@ const SHARE_THING_KEY={
   b747:'share.thing.b747',liberty:'share.thing.liberty',a380:'share.thing.a380',
   iss:'share.thing.iss',mriya:'share.thing.mriya',shuttle:'share.thing.shuttle',
   saturnv:'share.thing.saturnv',eiffel:'share.thing.eiffel',pisa:'share.thing.pisa',
-  titanic:'share.thing.titanic',carrier:'share.thing.carrier'
+  titanic:'share.thing.titanic',carrier:'share.thing.carrier',
+  carrot:'share.thing.carrot',pouch:'share.thing.pouch',fridge:'share.thing.fridge',washer:'share.thing.washer',motorbike:'share.thing.motorbike',caravan:'share.thing.caravan',van:'share.thing.van',yacht:'share.thing.yacht',
+  anchor:'share.thing.anchor',tractor:'share.thing.tractor',foodtruck:'share.thing.foodtruck',groomer:'share.thing.groomer',roller:'share.thing.roller',tram:'share.thing.tram',firetruck:'share.thing.firetruck',londoneye:'share.thing.londoneye'
 };
 const SHARE_WHAT_KEY={
   barbell:'share.what.barbell',plate:'share.what.plate',labrador:'share.what.labrador',
@@ -288,7 +290,9 @@ const SHARE_WHAT_KEY={
   b747:'share.what.b747',liberty:'share.what.liberty',a380:'share.what.a380',
   iss:'share.what.iss',mriya:'share.what.mriya',shuttle:'share.what.shuttle',
   saturnv:'share.what.saturnv',eiffel:'share.what.eiffel',pisa:'share.what.pisa',
-  titanic:'share.what.titanic',carrier:'share.what.carrier'
+  titanic:'share.what.titanic',carrier:'share.what.carrier',
+  carrot:'share.what.carrot',pouch:'share.what.pouch',fridge:'share.what.fridge',washer:'share.what.washer',motorbike:'share.what.motorbike',caravan:'share.what.caravan',van:'share.what.van',yacht:'share.what.yacht',
+  anchor:'share.what.anchor',tractor:'share.what.tractor',foodtruck:'share.what.foodtruck',groomer:'share.what.groomer',roller:'share.what.roller',tram:'share.what.tram',firetruck:'share.what.firetruck',londoneye:'share.what.londoneye'
 };
 
 function shareText(L,c,s,x,y,max,align){
@@ -633,7 +637,7 @@ async function shareFinImg(spec){
    cannot be read (it is in the app, so only a broken file), the photo card is drawn. */
 async function shareFinLoad(spec){
   if(spec.kind==='fact'){
-    const yr=spec.fact.year, got=await Promise.all([shareArtLoad(spec.fact.day.id),yr&&spec.fmt==='story'?shareArtLoad(yr.id):null]);
+    const yr=spec.fact.year, got=await Promise.all([shareArtLoad(spec.fact.day.scene||spec.fact.day.id),yr&&spec.fmt==='story'?shareArtLoad(yr.scene||yr.id):null]);
     spec.art=got[0];spec.artYear=got[1];if(!spec.art)spec.kind='photo';
   }
   spec.img=await shareFinImg(spec);

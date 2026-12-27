@@ -186,10 +186,14 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
           Object.keys(SHARE_ART_IMG).forEach(k=>delete SHARE_ART_IMG[k]);
           const w=shareWorkout(ST.sessions[0],60), out=[], proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage, fill=proto.fillText;
           for(const x of SHARE_THINGS){
-            const art=await shareArtLoad(x.id);
             /* Ivan, 22 Dec, of these three pictures: «це не подоб, просто видали». They stay out until he takes new ones. */
-            if(['b747','saturnv','mriya'].indexOf(x.id)>=0){if(art||shareHasArt(x.id))out.push(x.id+': the picture Ivan removed is back');continue}
-            if(!art){out.push(x.id+': no picture');continue}
+            if(['b747','saturnv','mriya'].indexOf(x.id)>=0){if(shareScenes(x.id).length)out.push(x.id+': the picture Ivan removed is back');continue}
+            /* every picture the object can be drawn with: its own and its drawn scenes (22 Dec) */
+            const pics=shareScenes(x.id);
+            if(!pics.length){out.push(x.id+': no picture');continue}
+            for(const pic of pics){
+            const art=await shareArtLoad(pic);
+            if(!art){out.push(pic+': the picture does not load');continue}
             shareArtLeft(art);
             for(const fmt of['story','post','square']){
               const calls=[], texts=[], day={id:x.id,kg:x.kg,fam:x.fam,n:2.5,shown:2.5,exact:false,total:x.kg*2.5};
@@ -197,7 +201,7 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
               proto.fillText=function(s,tx,ty){const m=this.measureText(s);if(this.textAlign!=='right'&&this.textAlign!=='center'&&this.textAlign!=='end')texts.push({s,x0:tx-m.actualBoundingBoxLeft,x1:tx+m.actualBoundingBoxRight,y0:ty-m.actualBoundingBoxAscent,y1:ty+m.actualBoundingBoxDescent});return fill.apply(this,arguments)};
               try{shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total}),fact:{day,year:null,yearKg:0,lead:2},art})}
               finally{proto.drawImage=draw;proto.fillText=fill}
-              const at=x.id+' '+fmt+': ';
+              const at=pic+' '+fmt+': ';
               if(calls.length!==1||calls[0].length!==4){out.push(at+calls.length+' drawings');continue}
               const [px,py,pw,ph]=calls[0], S=SHARE_FMT[fmt];
               if(Math.abs(pw/ph-art.naturalWidth/art.naturalHeight)>.01)out.push(at+'out of shape');
@@ -207,6 +211,7 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
               const cv=document.createElement('canvas');cv.width=S[0];cv.height=S[1];const c=cv.getContext('2d');c.drawImage(art,px,py,pw,ph);
               texts.forEach(q=>{const x0=Math.max(0,Math.floor(q.x0)),y0=Math.max(0,Math.floor(q.y0)),dw=Math.ceil(q.x1)-x0,dh=Math.ceil(q.y1)-y0;if(dw<1||dh<1)return;
                 const d=c.getImageData(x0,y0,dw,dh).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>60)n++;if(n)out.push(at+'stands on "'+q.s+'"')});
+            }
             }
           }
           Object.keys(THINGS_ART).forEach(k=>delete THINGS_ART[k]);Object.assign(THINGS_ART,was);Object.keys(SHARE_ART_IMG).forEach(k=>delete SHARE_ART_IMG[k]);
