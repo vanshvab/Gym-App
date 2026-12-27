@@ -37,7 +37,7 @@ const CASES=[
       whatever height it is given, so the box that can cut it is the row's text column */
    theme:'dark', go:ON+"TAB='me';NAV=[];setSheet()", find:"#view #p_look .k-main", fault:'clip', sheet:true},
   {n:'«Тижневий звіт» (Analytics, light): a card of fixed height cuts its last line',
-   theme:'light', go:ON+"viewSet('stats.scope','all');TAB='prog'", find:"#view .wkopen", fault:'clip'},
+   theme:'light', go:ON+"viewSet('stats.scope','all');TAB='prog'", find:"#view .pgtile", fault:'clip'},
   {n:'«Присідання зі штангою» (lifts, light): a list card of fixed height cuts its last row',
    theme:'light', go:ON+"viewSet('stats.scope','gym');TAB='prog'", find:"#view .card[data-dir]", fault:'clip'},
   /* Ivan's iPhone, 11 Dec: the blocks of Health glued together where one was moved from another screen */

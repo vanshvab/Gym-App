@@ -179,7 +179,7 @@ const STREAK=(offs,moveOffs)=>{
       });
       await t('the summary of every sport is in Statistics · Overall alone: not in Gym, not on Sport',async()=>{
         await p.evaluate(()=>{viewSet('stats.scope','all');render()}); ok(await p.evaluate(()=>!!document.querySelector('.tile.act')),'not in Overall');
-        await p.evaluate(()=>{viewSet('stats.scope','gym');render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')&&!!document.querySelector('.wkopen')),'still in Gym');
+        await p.evaluate(()=>{viewSet('stats.scope','gym');render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')&&!!document.querySelector('.pgstrip')),'still in Gym');
         await p.evaluate(()=>{TAB='train';render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')&&!!document.querySelector('.tile.acb')),'still on Sport');
         await p.evaluate(()=>{viewSet('stats.scope','all');TAB='prog';render()});
       });

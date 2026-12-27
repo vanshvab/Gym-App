@@ -10,7 +10,8 @@
    is never stored, so the plan cannot get stuck on a week someone peeked at. */
 let VW=null;
 const viewWeek=m=>(VW&&VW.id===m.id)?VW.w:mesoWeek(m);
-const rirLabel=(m,w)=>isDeload(m,w)?'5+':String(rirFor(m,w));
+const illWeek=(m,w)=>{const L=illLight(m,w);return !!(L&&L.span==='week')};   // an easier week after an illness is as far from failure
+const rirLabel=(m,w)=>isDeload(m,w)||illWeek(m,w)?'5+':String(rirFor(m,w));
 
 function viewTrain(){
   const m=ST.mesos.find(x=>x.active);
@@ -296,7 +297,7 @@ const dlNow=(m,w)=>!!(m&&isDeload(m,w));
 /* The day in three figures. Its minutes are the model's (domain/session-time.js), on the person's own scale and to five
    minutes, as the draft and the program screen say them; with nothing to count them from, there are two figures. */
 function dayFigures(m,di,w,ex,sets){
-  const day={slots:m.days[di].slots.map((x,si)=>Object.assign({},x,{sets:plannedSets(m,di,si,w)}))};
+  const day={slots:m.days[di].slots.map((x,si)=>Object.assign({},x,{sets:illPlanned(m,di,si,w)}))};
   const min=sets>0?timeRange([day],timeScale(ST.sessions).scale):'';
   return'<div class="dc-fig">'+[t('train.figEx',{n:ex}),t('train.figSets',{n:sets})].concat(min?[t('train.figMin',{n:min})]:[])
     .map(x=>'<div>'+esc(x).replace(/\d+/,n=>'<b>'+n+'</b>')+'</div>').join('')+'</div>';
@@ -312,7 +313,7 @@ function trainBento(m,w){
   /* The next session is the thing the screen is for: one block, one button (ui/day-card.js). */
   let h='';
   if(next){
-    h+=gymDayCard(m,w,nextIdx);
+    h+=illNow()?illCard(m,w,nextIdx):gymDayCard(m,w,nextIdx)+illRow();
   }else{
     h+='<div class="hero">'+
       '<h3 style="margin:0;font-size:22px">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
@@ -354,6 +355,8 @@ function startDay(mesoId,dayIdx,week){
   if(ST.draft){toast('Спочатку заверши поточне тренування');openLog();return}
   /* The new number of days begins today and the app has been open since yesterday (domain/plan-days.js). */
   if(planDaysDue()){save();render();toast(t('pdays.takenNow'),{kind:'ok'});return}
+  /* Marked ill: better, or train all the same (ui/ill-card.js). */
+  if(illAsk(mesoId,dayIdx,week))return;
   /* After a long break: how to come back to the block (ui/plan-sheet.js). */
   if(planBackAsk(mesoId,dayIdx,week))return;
   /* Legs still recovering from cardio: a short choice first (🧠 ui/ready-hint.js). */
@@ -394,14 +397,15 @@ function beginDay(m,dayIdx,week,off){
   /* A peak for a record is on (domain/plan-peak.js): the chosen lifts take their
      week of the peak, every other slot half its sets. Never on a workout off plan. */
   const pk=off?null:peakOf(m), pkK=pk?peakWeekOf(pk,today()):0, pkDay=pkK?peakDay(m,pk,dayIdx,pkK,today()):null;
+  const easy=off?null:illLight(m,week);                            // the first workouts after an illness (domain/ill.js)
   const entries=day.slots.map((sl0,si)=>{
     const pd=pkDay&&pkDay[si];
     if(pd&&pd.peak&&!backAt(pd.exId))return peakEntry(pd,si,groups);
     const sl=sl0, ex=exById(sl.exId), ks=ex?ex.pri:[];
-    const rec=!dl&&ks.some(k=>st[k]&&st[k].rec==='due');            // RP recovery session for this muscle
+    const rec=!dl&&!easy&&ks.some(k=>st[k]&&st[k].rec==='due');            // RP recovery session for this muscle
     const back=!dl&&ks.some(k=>st[k]&&st[k].resume&&st[k].resume.week===week&&st[k].resume.day===dayIdx);
     const tk=exTrack(ex), timed=!trackHasReps(tk), ts=trackSlot(tk);
-    let n=plannedSets(m,dayIdx,si,week); if(rec)n=Math.max(1,Math.ceil(n/2));
+    let n=easy?illPlanned(m,dayIdx,si,week):plannedSets(m,dayIdx,si,week); if(rec)n=Math.max(1,Math.ceil(n/2));
     if(pd&&!dl&&!pd.peak)n=pd.sets;                                              // the rest of a peak week: half the sets
     /* One block, whatever the plan says: a warm-up done three times with a
        rest between is not a warm-up. */
@@ -409,11 +413,11 @@ function beginDay(m,dayIdx,week,off){
     let sg=timed?null:suggestLoad(sl.exId,m,week,{dayIdx,lo:sl.repLow,hi:sl.repHigh,rec,minRIR:back?2:0});
     /* Nothing logged here yet: the starting weight the program came with
        (domain/meso.js slotStartW), until the first set of it is logged. */
-    if(!sg&&!timed&&slotStartW(sl,rec))sg={w:slotStartW(sl,rec),reps:null,why:t('imp.startHint')};
-    const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
+    if(!sg&&!timed&&slotStartW(sl,rec))sg={w:easy?roundLoad(slotStartW(sl,rec)*ILL.W):slotStartW(sl,rec),reps:null,why:t('imp.startHint')};
+    const rir=rec||dl||timed||easy?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
-    const mk=slotFinisher(m,week,sl,rec);
+    const mk=slotFinisher(m,week,sl,rec||!!easy);
     return{exId:sl.exId,src:si,sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
@@ -426,6 +430,7 @@ function beginDay(m,dayIdx,week,off){
   /* The plan's side first, then the body as it is today: a movement that loads a marked place gets a stand-in or leaves
      its place empty (domain/avoid.js draftGate). The plan itself is not touched. */
   const snap=planSnapshot(entries);
+  if(easy)snap.forEach(p=>{p.rec=true});                            // fewer sets for these days only: never written into the plan
   draftGate({entries,mesoId:off?null:m.id,week,dayIdx});
   /* Two or three ramping sets before the first heavy lift of each muscle,
      marked warm-up so they count towards nothing (domain/warmup.js). Added
@@ -441,7 +446,7 @@ function beginDay(m,dayIdx,week,off){
     {id:uid(),date:today(),started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:soreFb,
       off:{from:m.name||'',day:dayBare(day.name)},dayName:dayBare(day.name),title:{off:true,name:dayBare(day.name)},
       entries,plan:snap,rest:null,restOwn:true,fin:{}}:
-    {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,peak:pkK||undefined,peakOf:pkK?pk.start:undefined,
+    {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,peak:pkK||undefined,peakOf:pkK?pk.start:undefined,easy:easy?1:undefined,
     dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:snap,rest:null,restOwn:true,fin:{}};
   /* The day's answers from the day card — lighter legs, today's budget
      (🧠 domain/day-ready.js) — after the snapshot, so a set taken off today
@@ -601,7 +606,7 @@ function viewLog(){
 
   /* Leaving this screen ends nothing: the workout carries on in the bar above
      the tabs, and the same bar brings the lifter back here. */
-  const tgt=m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):d.off?t('plans.offLogSub'):'Без блоку';
+  const tgt=m?(d.easy?t('ill.logSub'):isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):d.off?t('plans.offLogSub'):'Без блоку';
   let h='<div class="logsub"><span>'+abbrMark(tgt)+'</span><button class="link tiny" onclick="showMuscles()">'+esc(t('train.musTitle'))+'</button></div>';
   /* A hard cut stops set additions (dietSetsRule): the logger says so, and why, behind a tap. */
   const dh=m&&typeof dietSetsRule==='function'?dietSetsRule():null;

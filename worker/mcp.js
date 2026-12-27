@@ -12,11 +12,12 @@
    trades it at /oauth/token for an access token (1 hour) and a refresh token
    (60 days, rotated on every use; a reused one revokes the whole grant).
 
-   READ ONLY. The tools read the account's synced snapshot (user_state) and
+   The reading tools read the account's synced snapshot (user_state) and
    return training, food, body and recovery data of the person who signed in
    — never anyone else's, never the private store (core/private.js is not in
    the snapshot), never friends, drafts or settings. Nothing here writes the
-   state. A grant is withdrawn in the app (Settings > Integrations > Claude),
+   state: a change waits for the person's own app to put it in, and only from
+   a connection that was given "Allow changes" (worker/mcp-write.js). A grant is withdrawn in the app (Settings > Integrations > Claude),
    in Claude, or by deleting the account.
 
    Tokens are random and stored only as SHA-256. Claude's requests all come
@@ -25,9 +26,9 @@
 
 import { randomHex, sha256Raw, sha256Hex, b64url, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
+import { MCP_WRITE_TABLES, WRITE_TOOLS, CHANGES_TOOL, changesOf, makeChange, dropWaiting, adviceOf, writeForget, writeSweep, realDay, programsOut, waterOut, findExercises } from './mcp-write.js';
 import { once } from './lib/db.js';
-import { LINK_IDS } from './links.js';
-import { openState, DAY, addD, r1, exName, sessionsOf, sessionOut, foodDays, weighIns, tapeRows, dailyRows, activityRows, activityOut } from './own-data.js';
+import { openState, DAY, addD, inR, r1, exName, sessionsOf, sessionOut, foodDays, weighIns, tapeRows, dailyRows, cycleOut, activityRows, activityOut } from './own-data.js';
 /* A set is read by the app's own rules, not a copy of them: what counts as a
    work set, its reps in reserve, the load it put on the body (the lifter's
    weight on a pull-up or a dip) and the estimated 1RM — so the number Claude
@@ -41,7 +42,12 @@ const now = () => Date.now();
 const MCP_REQ_TTL = 10 * 60 * 1000, MCP_CODE_TTL = 60 * 1000;
 const MCP_ACCESS_TTL = 3600 * 1000, MCP_REFRESH_TTL = 60 * 86400 * 1000;
 const MCP_CALLS_PER_HOUR = 300;
-const SCOPE = 'read';
+const SCOPE = 'read', SCOPE_WRITE = 'write';
+const scopeOf = w => w ? SCOPE + ' ' + SCOPE_WRITE : SCOPE;
+/* Which wording of the consent a connection was given under. 2 (27 Dec 2026) names sex, birth year, height, goal, notes
+   on exercises, whole programs, water and the app's advice; a connection from before it gets none of those until the
+   person connects again. */
+const TERMS = 2;
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 
 export const mcpOrigin = env => String(env.APP_ORIGIN || 'https://overhuman.app').replace(/\/+$/, '');
@@ -53,19 +59,23 @@ async function mcpMake(env) {
   /* The same statements as schema.sql, for a database made before them. */
   await env.DB.batch([
     'CREATE TABLE IF NOT EXISTS mcp_clients (client_id TEXT PRIMARY KEY, name TEXT, redirect_uris TEXT NOT NULL, created_at INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS mcp_requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, user_id TEXT, code_hash TEXT UNIQUE, code_exp INTEGER, used_at INTEGER)',
-    'CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_id TEXT NOT NULL, client_name TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER)',
+    'CREATE TABLE IF NOT EXISTS mcp_requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, user_id TEXT, code_hash TEXT UNIQUE, code_exp INTEGER, used_at INTEGER, can_write INTEGER, terms INTEGER, can_cycle INTEGER)',
+    'CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_id TEXT NOT NULL, client_name TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER, can_write INTEGER, terms INTEGER, can_cycle INTEGER)',
     'CREATE INDEX IF NOT EXISTS idx_mcp_grants_user ON mcp_grants(user_id, revoked_at)',
     'CREATE TABLE IF NOT EXISTS mcp_tokens (hash TEXT PRIMARY KEY, grant_id TEXT NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER)',
     'CREATE INDEX IF NOT EXISTS idx_mcp_tokens_grant ON mcp_tokens(grant_id)',
-  ].map(s => env.DB.prepare(s)));
+  ].concat(MCP_WRITE_TABLES).map(s => env.DB.prepare(s)));
+  for (const q of ['ALTER TABLE mcp_requests ADD COLUMN can_write INTEGER', 'ALTER TABLE mcp_requests ADD COLUMN terms INTEGER',
+    'ALTER TABLE mcp_grants ADD COLUMN can_write INTEGER', 'ALTER TABLE mcp_grants ADD COLUMN terms INTEGER',
+    'ALTER TABLE mcp_requests ADD COLUMN can_cycle INTEGER', 'ALTER TABLE mcp_grants ADD COLUMN can_cycle INTEGER'])
+    await env.DB.prepare(q).run().catch(() => {});
 }
 
 /* ---------- discovery ---------- */
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, mcp-protocol-version, mcp-session-id', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const pub = (d, s = 200) => json(d, s, CORS);
 export function mcpProtectedResource(env) {
-  return pub({ resource: mcpUrl(env), authorization_servers: [mcpOrigin(env)], scopes_supported: [SCOPE, 'offline_access'],
+  return pub({ resource: mcpUrl(env), authorization_servers: [mcpOrigin(env)], scopes_supported: [SCOPE, SCOPE_WRITE, 'offline_access'],
     bearer_methods_supported: ['header'], resource_name: 'OVERHUMAN' });
 }
 export function mcpAuthServer(env) {
@@ -74,7 +84,7 @@ export function mcpAuthServer(env) {
     registration_endpoint: o + '/oauth/register', revocation_endpoint: o + '/oauth/revoke',
     response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'],
     code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'],
-    revocation_endpoint_auth_methods_supported: ['none'], scopes_supported: [SCOPE, 'offline_access'] });
+    revocation_endpoint_auth_methods_supported: ['none'], scopes_supported: [SCOPE, SCOPE_WRITE, 'offline_access'] });
 }
 
 /* ---------- registration (RFC 7591) ----------
@@ -162,26 +172,27 @@ export async function mcpDecide(env, me, body, full) {
   const held = full ? await mcpServices(env, me.id) : [];
   if (full && !held.includes(serviceKey(r.name, r.client_id)) && await full(held.length)) return json({ error: 'claude.plan' }, 402);
   const code = randomHex(32);
-  const done = await env.DB.prepare('UPDATE mcp_requests SET user_id = ?1, code_hash = ?2, code_exp = ?3 WHERE id = ?4 AND user_id IS NULL AND used_at IS NULL')
-    .bind(me.id, await sha256Hex(code), now() + MCP_CODE_TTL, id).run();
+  const done = await env.DB.prepare('UPDATE mcp_requests SET user_id = ?1, code_hash = ?2, code_exp = ?3, can_write = ?5, terms = ?6, can_cycle = ?7 WHERE id = ?4 AND user_id IS NULL AND used_at IS NULL')
+    .bind(me.id, await sha256Hex(code), now() + MCP_CODE_TTL, id, body.terms === TERMS && body.write === true ? 1 : 0, body.terms === TERMS ? TERMS : 1, body.terms === TERMS && body.cycle === true ? 1 : 0).run();
   if (!done.meta || !done.meta.changes) return json({ error: 'claude.expired' }, 410);
   return json({ redirect: back(r.redirect_uri, { code, state: r.state, iss: mcpOrigin(env) }) });
 }
 
 /* ---------- token ---------- */
 const tokErr = (error, d, s = 400) => pub({ error, error_description: d }, s);
-async function issue(env, grantId, userId) {
+async function issue(env, grantId, userId, write) {
   const access = 'oha_' + randomHex(32), refresh = 'ohr_' + randomHex(32), t = now();
   await env.DB.batch([
     env.DB.prepare('INSERT INTO mcp_tokens (hash, grant_id, user_id, kind, expires_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(await sha256Hex(access), grantId, userId, 'access', t + MCP_ACCESS_TTL),
     env.DB.prepare('INSERT INTO mcp_tokens (hash, grant_id, user_id, kind, expires_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(await sha256Hex(refresh), grantId, userId, 'refresh', t + MCP_REFRESH_TTL),
   ]);
-  return { access_token: access, token_type: 'Bearer', expires_in: MCP_ACCESS_TTL / 1000, refresh_token: refresh, scope: SCOPE };
+  return { access_token: access, token_type: 'Bearer', expires_in: MCP_ACCESS_TTL / 1000, refresh_token: refresh, scope: scopeOf(write) };
 }
 async function revokeGrant(env, grantId) {
   await env.DB.batch([
     env.DB.prepare('UPDATE mcp_grants SET revoked_at = ?1 WHERE id = ?2 AND revoked_at IS NULL').bind(now(), grantId),
     env.DB.prepare('DELETE FROM mcp_tokens WHERE grant_id = ?1').bind(grantId),
+    dropWaiting(env, grantId),
   ]);
 }
 export async function mcpToken(env, form) {
@@ -203,12 +214,12 @@ export async function mcpToken(env, form) {
     const user = await env.DB.prepare('SELECT id FROM users WHERE id = ?1').bind(r.user_id).first();
     if (!user) return tokErr('invalid_grant', 'account gone');
     const gid = uid();
-    await env.DB.prepare('INSERT INTO mcp_grants (id, user_id, client_id, client_name, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(gid, r.user_id, c.client_id, c.name, now()).run();
-    return pub(await issue(env, gid, r.user_id));
+    await env.DB.prepare('INSERT INTO mcp_grants (id, user_id, client_id, client_name, created_at, can_write, terms, can_cycle) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)').bind(gid, r.user_id, c.client_id, c.name, now(), r.can_write ? 1 : 0, r.terms || 1, r.can_cycle ? 1 : 0).run();
+    return pub(await issue(env, gid, r.user_id, r.can_write));
   }
   if (f('grant_type') === 'refresh_token') {
     const h = await sha256Hex(f('refresh_token'));
-    const tk = await env.DB.prepare("SELECT t.*, g.client_id, g.revoked_at FROM mcp_tokens t JOIN mcp_grants g ON g.id = t.grant_id WHERE t.hash = ?1 AND t.kind = 'refresh'").bind(h).first();
+    const tk = await env.DB.prepare("SELECT t.*, g.client_id, g.revoked_at, g.can_write FROM mcp_tokens t JOIN mcp_grants g ON g.id = t.grant_id WHERE t.hash = ?1 AND t.kind = 'refresh'").bind(h).first();
     if (!tk || tk.revoked_at || tk.client_id !== c.client_id || tk.expires_at < now()) return tokErr('invalid_grant', 'refresh token unknown or expired');
     /* Rotation: a refresh token works once. Shown a second time, it was
        copied — the whole grant goes. */
@@ -216,7 +227,7 @@ export async function mcpToken(env, form) {
     const spent = await env.DB.prepare('UPDATE mcp_tokens SET used_at = ?1 WHERE hash = ?2 AND used_at IS NULL').bind(now(), h).run();
     if (!spent.meta || !spent.meta.changes) { await revokeGrant(env, tk.grant_id); return tokErr('invalid_grant', 'refresh token reused; access revoked'); }
     await env.DB.prepare("DELETE FROM mcp_tokens WHERE grant_id = ?1 AND kind = 'access'").bind(tk.grant_id).run();
-    return pub(await issue(env, tk.grant_id, tk.user_id));
+    return pub(await issue(env, tk.grant_id, tk.user_id, tk.can_write));
   }
   return tokErr('unsupported_grant_type', 'authorization_code or refresh_token');
 }
@@ -231,8 +242,8 @@ export async function mcpRevoke(env, form) {
 /* ---------- the app's list of connections ---------- */
 export async function mcpGrants(env, me, services) {
   await mcpTables(env);
-  const { results } = await env.DB.prepare('SELECT id, client_name, created_at, last_used_at FROM mcp_grants WHERE user_id = ?1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 50').bind(me.id).all();
-  return json({ url: mcpUrl(env), services: services || await mcpServices(env, me.id), grants: (results || []).map(g => ({ id: g.id, name: g.client_name || null, since: g.created_at, used: g.last_used_at || null })) });
+  const { results } = await env.DB.prepare('SELECT id, client_name, created_at, last_used_at, can_write, can_cycle, terms FROM mcp_grants WHERE user_id = ?1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 50').bind(me.id).all();
+  return json({ url: mcpUrl(env), services: services || await mcpServices(env, me.id), grants: (results || []).map(g => ({ id: g.id, name: g.client_name || null, since: g.created_at, used: g.last_used_at || null, write: !!g.can_write, cycle: !!g.can_cycle, old: !(g.terms >= TERMS) })) });
 }
 export async function mcpGrantRevoke(env, me, body) {
   await mcpTables(env);
@@ -241,6 +252,28 @@ export async function mcpGrantRevoke(env, me, body) {
   await revokeGrant(env, g.id);
   return json({ ok: true });
 }
+/* "Allow changes" of one connection, turned in the app. A connection from before the changes existed has to be made
+   again: its person never read what it may do. */
+export async function mcpGrantWrite(env, me, body) {
+  await mcpTables(env);
+  const id = String(body.id || '').slice(0, 40), on = body.on === true;
+  const g = await env.DB.prepare('SELECT id, terms FROM mcp_grants WHERE id = ?1 AND user_id = ?2 AND revoked_at IS NULL').bind(id, me.id).first();
+  if (!g) return json({ error: 'claude.noGrant' }, 404);
+  if (on && !(g.terms >= TERMS)) return json({ error: 'claude.again' }, 409);
+  await env.DB.batch([env.DB.prepare('UPDATE mcp_grants SET can_write = ?1 WHERE id = ?2').bind(on ? 1 : 0, id)].concat(on ? [] : [dropWaiting(env, id)]));
+  return json({ ok: true, write: on });
+}
+/* "Let it see the cycle" of one connection: its own answer, beside the cycle's yes to the account (Ivan, 27 Dec: «Людина
+   має сама вирішувати»). */
+export async function mcpGrantCycle(env, me, body) {
+  await mcpTables(env);
+  const on = body.on === true;
+  const g = await env.DB.prepare('SELECT id, terms FROM mcp_grants WHERE id = ?1 AND user_id = ?2 AND revoked_at IS NULL').bind(String(body.id || '').slice(0, 40), me.id).first();
+  if (!g) return json({ error: 'claude.noGrant' }, 404);
+  if (on && !(g.terms >= TERMS)) return json({ error: 'claude.again' }, 409);
+  await env.DB.prepare('UPDATE mcp_grants SET can_cycle = ?1 WHERE id = ?2').bind(on ? 1 : 0, g.id).run();
+  return json({ ok: true, cycle: on });
+}
 /* Account deletion: everything this file holds about the person. */
 export async function mcpForget(env, userId) {
   await mcpTables(env);
@@ -248,7 +281,7 @@ export async function mcpForget(env, userId) {
     env.DB.prepare('DELETE FROM mcp_tokens WHERE user_id = ?1').bind(userId),
     env.DB.prepare('DELETE FROM mcp_grants WHERE user_id = ?1').bind(userId),
     env.DB.prepare('DELETE FROM mcp_requests WHERE user_id = ?1').bind(userId),
-  ]);
+  ].concat(writeForget(env, userId)));
 }
 export async function mcpSweep(env) {
   await mcpTables(env);
@@ -258,7 +291,7 @@ export async function mcpSweep(env) {
     env.DB.prepare('DELETE FROM mcp_tokens WHERE expires_at < ?1').bind(t),
     /* A client registered and never used: Claude registers one per new connection. */
     env.DB.prepare('DELETE FROM mcp_clients WHERE created_at < ?1 AND client_id NOT IN (SELECT client_id FROM mcp_grants WHERE revoked_at IS NULL) AND client_id NOT IN (SELECT client_id FROM mcp_requests)').bind(t - 7 * 86400000),
-  ]);
+  ].concat(writeSweep(env)));
 }
 
 /* ---------- the MCP endpoint (streamable HTTP, JSON answers) ---------- */
@@ -269,7 +302,7 @@ async function bearer(env, req) {
   const m = (req.headers.get('authorization') || '').match(/^Bearer\s+(\S+)$/i);
   if (!m) return null;
   await mcpTables(env);
-  const tk = await env.DB.prepare("SELECT t.user_id, t.grant_id, t.expires_at, g.revoked_at FROM mcp_tokens t JOIN mcp_grants g ON g.id = t.grant_id WHERE t.hash = ?1 AND t.kind = 'access'").bind(await sha256Hex(m[1])).first();
+  const tk = await env.DB.prepare("SELECT t.user_id, t.grant_id, t.expires_at, g.revoked_at, g.can_write, g.can_cycle, g.terms FROM mcp_tokens t JOIN mcp_grants g ON g.id = t.grant_id WHERE t.hash = ?1 AND t.kind = 'access'").bind(await sha256Hex(m[1])).first();
   if (!tk || tk.revoked_at || tk.expires_at < now()) return false;
   return tk;
 }
@@ -286,7 +319,7 @@ async function overLimit(env, grantId) {
 const rpcOk = (id, result) => ({ jsonrpc: '2.0', id, result });
 const rpcErr = (id, code, message) => ({ jsonrpc: '2.0', id: id === undefined ? null : id, error: { code, message } });
 
-/* deps: { readState(env, userId) → { enc, data }, ensureRate(env) } from worker/index.js */
+/* deps: { readState(env, userId) → { enc, data }, ready(env), adult(env, userId) → true for 18 and over } from worker/index.js */
 export async function mcpHandle(req, env, deps) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: Object.assign({ allow: 'POST, OPTIONS' }, CORS) });
@@ -314,24 +347,32 @@ async function answer(env, who, m, deps) {
     const v = VERSIONS.indexOf(p.protocolVersion) >= 0 ? p.protocolVersion : VERSIONS[0];
     return rpcOk(m.id, { protocolVersion: v, capabilities: { tools: { listChanged: false } },
       serverInfo: { name: 'overhuman', title: 'OVERHUMAN', version: '1.0.0' },
-      instructions: 'Read-only access to one OVERHUMAN account: strength sessions, food log, bodyweight and measurements, sleep/HRV/activities. Dates are YYYY-MM-DD in the person\'s own calendar. Weights in kg. Only what the person has synced to their account is visible. Start with get_overview.' });
+      instructions: 'One person\'s OVERHUMAN account: strength sessions and programs, food and water, bodyweight and measurements, sleep/HRV/activities, the app\'s advice. If the person allowed changes, create_program and the log_ tools add records; confirm the content with the person first. A change is put in by the app, so it shows in the data only after the app has been open. Dates are YYYY-MM-DD in the person\'s own calendar. Weights in kg. Only what the person has synced to their account is visible. Start with get_overview.' });
   }
   if (m.method === 'ping') return rpcOk(m.id, {});
-  if (m.method === 'tools/list') return rpcOk(m.id, { tools: TOOLS.map(t => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.schema, annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, title: t.title } })) });
+  if (m.method === 'tools/list') return rpcOk(m.id, { tools: TOOLS.concat(WRITE_TOOLS).map(t => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.schema,
+    annotations: { readOnlyHint: !t.check, destructiveHint: !!t.check, idempotentHint: !t.check, openWorldHint: false, title: t.title } })) });
   if (m.method === 'resources/list') return rpcOk(m.id, { resources: [] });
   if (m.method === 'prompts/list') return rpcOk(m.id, { prompts: [] });
   if (m.method === 'tools/call') {
-    const tool = TOOLS.find(t => t.name === p.name);
+    const tool = TOOLS.concat(WRITE_TOOLS).find(t => t.name === p.name);
     if (!tool) return rpcErr(m.id, -32602, 'Unknown tool: ' + String(p.name).slice(0, 60));
-    if (await overLimit(env, who.grant_id)) return rpcOk(m.id, { isError: true, content: [{ type: 'text', text: 'Too many calls this hour (limit ' + MCP_CALLS_PER_HOUR + '). Try again later.' }] });
+    const fail = text => rpcOk(m.id, { isError: true, content: [{ type: 'text', text }] });
+    if (await overLimit(env, who.grant_id)) return fail('Too many calls this hour (limit ' + MCP_CALLS_PER_HOUR + '). Try again later.');
+    /* Asked every time, not only when connecting: a date of birth corrected later closes the connection's answers. */
+    if (deps.adult && !await deps.adult(env, who.user_id)) return fail('This connection is for people 18 and over. The person needs to set their date of birth in the OVERHUMAN app: Profile.');
+    if (tool.terms && !(who.terms >= tool.terms)) return fail('This needs a newer permission. The person can disconnect Claude in the OVERHUMAN app (Settings, Integrations, Claude) and connect again.');
+    if (tool.cycle && !who.can_cycle) return fail('The person has not let this connection see the cycle. If they want to, it is their switch in the OVERHUMAN app: Settings, Integrations, Claude. Do not press them.');
+    if (tool.check && !who.can_write) return fail('Changes are not allowed for this connection. The person can turn on "Allow changes" in the OVERHUMAN app: Settings, Integrations, Claude.');
     let st;
-    try { st = await loadState(env, who.user_id, deps); } catch (e) { return rpcOk(m.id, { isError: true, content: [{ type: 'text', text: 'Could not read the account data.' }] }); }
+    try { st = await loadState(env, who.user_id, deps); } catch (e) { return fail('Could not read the account data.'); }
     if (!st) return rpcOk(m.id, { content: [{ type: 'text', text: JSON.stringify({ note: 'This account has no synced data yet. The person needs to sign in to the OVERHUMAN app with sync on.' }) }] });
+    const args = p.arguments && typeof p.arguments === 'object' ? p.arguments : {};
     let res;
-    try { res = tool.run(st, p.arguments && typeof p.arguments === 'object' ? p.arguments : {}); }
-    catch (e) { return rpcOk(m.id, { isError: true, content: [{ type: 'text', text: String(e && e.message || e).slice(0, 300) }] }); }
-    let text = JSON.stringify(res);
-    if (text.length > 200000) text = JSON.stringify({ note: 'Result too large; ask for a shorter date range.', size: text.length });
+    try { res = tool.check ? await makeChange(env, who, tool, st, args) : await tool.run(st, args, { env, who, full: who.terms >= TERMS }); }
+    catch (e) { return fail(String(e && e.message || e).slice(0, 300)); }
+    const text = JSON.stringify(res);
+    if (text.length > 200000) return fail('The result is too large (' + text.length + ' characters). Ask for a shorter date range.');
     return rpcOk(m.id, { content: [{ type: 'text', text }], structuredContent: res });
   }
   return rpcErr(m.id, -32601, 'Method not found');
@@ -343,6 +384,7 @@ const iso = d => d.toISOString().slice(0, 10);
 /* from/to as given, else the last N days up to the newest date the data has
    (the server's clock is UTC; the person's "today" may differ by a day). */
 function range(a, defDays, maxDays) {
+  ['from', 'to'].forEach(k => { if (a[k] != null && a[k] !== '' && !realDay(a[k])) throw new Error(k + ' must be a real day as YYYY-MM-DD'); });
   let to = DAY.test(a.to || '') ? a.to : iso(new Date(now() + 14 * 3600000));
   let from = DAY.test(a.from || '') ? a.from : addD(to, -(defDays - 1));
   if (from > to) [from, to] = [to, from];
@@ -368,30 +410,34 @@ function bells(st, exId) {
   const e = (Array.isArray(st.customEx) ? st.customEx : []).find(x => x && x.id === exId) || CATBW.CAT.find(x => x.id === exId);
   return e ? LOAD.bellsOf(e, LOAD.sideOf(e, e.uk || ''), ((st.settings || {}).wmode || {})[exId], CATBW) : 1;
 }
+/* What a day's readings may carry (domain/garmin.js), by name: a field added to the state later stays home until it is
+   named here and in the consent. */
+const DAILY = ['date', 'rhr', 'steps', 'akcal', 'spo2', 'im', 'stress', 'bb', 'resp', 'sleep', 'hrv', 'ready', 'status', 'acute', 'chronic', 'acwr', 'vo2r', 'vo2c'];
+const dailyOut = d => { const o = {}; DAILY.forEach(k => { if (d[k] !== undefined) o[k] = d[k]; }); return o; };
 const TOOLS = [
   { name: 'get_overview', title: 'Overview',
     description: 'Profile, goal, latest bodyweight, current training block, food targets, and how much data exists. Call first.',
     schema: { type: 'object', properties: {}, additionalProperties: false },
-    run(st) {
+    run(st, a, x) {
       const p = st.profile || {}, ss = sessionsOf(st), bw = (p.bw || []).filter(b => b && DAY.test(b.date || '')).sort((a, b) => a.date < b.date ? 1 : -1);
       const meso = (st.mesos || []).find(m => m && m.active) || null;
       const food = (st.food && Array.isArray(st.food.log) ? st.food.log : []);
-      const days = Object.keys(st.daily || {}).filter(d => DAY.test(d)).sort();
-      return { profile: { goal: p.goal || null, sex: p.sex || null, born_year: p.born || null, height_cm: p.height || null, unit: (st.settings || {}).unit || 'kg' },
+      const days = dailyRows(st, {});
+      return { profile: Object.assign(x.full ? { goal: p.goal || null, sex: p.sex || null, born_year: p.born || null, height_cm: p.height || null } : {}, { unit: (st.settings || {}).unit || 'kg' }),
         bodyweight_latest: bw[0] ? { date: bw[0].date, kg: bw[0].kg } : null,
-        training_block: meso ? { name: meso.name || null, start: meso.start || null, weeks: meso.weeks || null, goal: meso.goal || null, days: (meso.days || []).map(d => d && d.name) } : null,
+        training_block: meso ? { name: meso.name || null, start: meso.start || null, weeks: meso.weeks || null, goal: x.full ? meso.goal || null : undefined, days: (meso.days || []).map(d => d && d.name) } : null,
         food_targets: st.food && st.food.goals ? st.food.goals : null,
         data: { sessions: ss.length, first_session: ss.length ? ss.map(s => s.date).sort()[0] : null, last_session: ss.length ? ss.map(s => s.date).sort().pop() : null,
           food_entries: food.length, bodyweight_entries: bw.length, measurement_entries: (p.ms || []).length,
-          recovery_days: days.length, activities: (st.activities || []).filter(x => x && !LINK_IDS.includes(x.via)).length } };
+          recovery_days: days.length, activities: activityRows(st, {}).length } };
     } },
   { name: 'get_workouts', title: 'Strength sessions',
     description: 'Strength sessions in a date range with every exercise and working set (kg, reps, RIR). For dumbbells and kettlebells kg is the weight of one. Default: last 28 days. Max 180 days.',
     schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, additionalProperties: false },
-    run(st, a) {
+    run(st, a, x) {
       const r = range(a, 28, 180), lim = Math.max(1, Math.min(100, +a.limit || 50));
-      const ss = sessionsOf(st, r).sort((x, y) => x.date < y.date ? 1 : -1).slice(0, lim);
-      return { range: r, sessions: ss.map(s => sessionOut(st, s, { notes: true })) };
+      const ss = sessionsOf(st, r).sort((p, q) => p.date < q.date ? 1 : -1).slice(0, lim);
+      return { range: r, sessions: ss.map(s => sessionOut(st, s, { notes: x.full })) };
     } },
   { name: 'get_exercise_history', title: 'One exercise over time',
     description: 'Every session of one exercise (name or part of it, e.g. "bench"): best work set and estimated 1RM per session, newest first. 1RM = Epley with reps in reserve, kg × (1 + (reps + RIR) / 30); on a bodyweight movement load_kg includes the lifter\'s weight that day. For dumbbells and kettlebells kg is the weight of one, and volume_kg counts both of a pair.',
@@ -432,7 +478,25 @@ const TOOLS = [
     schema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, additionalProperties: false },
     run(st, a) {
       const r = range(a, 14, 120);
-      return { range: r, days: dailyRows(st, r), activities: activityRows(st, r).map(activityOut) };
+      return { range: r, days: dailyRows(st, r).map(dailyOut).filter(d => Object.keys(d).length > 1), activities: activityRows(st, r).map(activityOut) };
     } },
+  { name: 'get_programs', title: 'Training programs', terms: 2,
+    description: 'Every training program the person has, with its days, exercises, sets for each week, rep ranges and rest; "on" marks the one in use.',
+    schema: { type: 'object', properties: {}, additionalProperties: false }, run: st => programsOut(st) },
+  { name: 'get_water', title: 'Water by day', terms: 2,
+    description: 'Water logged each day in millilitres. Default: last 14 days. Max 120 days.',
+    schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' } }, additionalProperties: false },
+    run(st, a) { const r = range(a, 14, 120); return Object.assign({ range: r }, waterOut(st, r, inR)); } },
+  { name: 'get_advice', title: 'The app\'s advice', terms: 2,
+    description: 'The advice OVERHUMAN itself shows the person now about training volume, effort, weight pace and protein, worked out by the app\'s own rules, with when it was worked out.',
+    schema: { type: 'object', properties: {}, additionalProperties: false }, run: (st, a, x) => adviceOf(x.env, x.who.user_id) },
+  { name: 'get_cycle', title: 'Menstrual cycle', terms: 2, cycle: true,
+    description: 'Period days the person logged (first and last day), flow, ovulation tests and morning temperature. Only when the person let this connection see the cycle. Not for contraception. Default: last 365 days. Max 1100 days.',
+    schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' } }, additionalProperties: false },
+    run(st, a) { const r = range(a, 365, 1100); return Object.assign({ range: r }, cycleOut(st, r)); } },
+  { name: 'find_exercises', title: 'Find exercises', terms: 2,
+    description: 'Searches the app\'s exercise catalogue and the person\'s own exercises by words of the name, main muscle or equipment. Returns the ids that create_program and log_workout take. When nothing is found it lists the muscle and equipment words to use.',
+    schema: { type: 'object', properties: { query: { type: 'string' }, muscle: { type: 'string' }, equipment: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 60 } }, additionalProperties: false }, run: (st, a) => findExercises(st, a) },
+  Object.assign({ run: (st, a, x) => changesOf(x.env, x.who.grant_id) }, CHANGES_TOOL),
 ];
-export const MCP_TOOLS = TOOLS;
+export const MCP_TOOLS = TOOLS.concat(WRITE_TOOLS);

@@ -8,9 +8,11 @@ const assert=require('node:assert/strict');
   page.setDefaultTimeout(5000);
   let n=0;
   const pass=s=>console.log('PASS '+(++n)+' '+s);
-  const tap=async s=>{await page.locator(s).first().click();await page.waitForTimeout(280)};
+  /* A page slides over the old one, which stays in the document until the slide ends: a count read after a fixed 280 ms took
+     both pages in on a loaded machine (15 areas for 13, CI, 27 Dec). settled() waits for the slide's own end. */
+  const tap=async s=>{await page.locator(s).first().click();await page.waitForTimeout(280);await P.settled()};
   const at=async k=>assert.equal(await ev(()=>gyTop()?.screen||TAB),k);
-  const back=async k=>{await ev(()=>navBack());await page.waitForTimeout(280);await at(k)};
+  const back=async k=>{await ev(()=>navBack());await page.waitForTimeout(280);await P.settled();await at(k)};
   const confirm=()=>tap('#scrim .danger');
   const legacy={gym:{eq:{band:false},no:['s_hack_squat'],lack:['rack'],asked:true},
     inj:[{area:'shoulder',since:'2026-12-12',off:['s_machine_shoulder_press'],dx:'Example',clinic:true},{area:'elbow',since:'2026-12-10',off:['s_leg_press']}],

@@ -218,7 +218,7 @@ function dksDetail(sc,own){
     dksBtn(icon('more',18),'dksMenu(this,'+K+",'"+i.date+"')",'i q',' aria-haspopup="menu" aria-label="'+esc(t('dsport.moreActs'))+'"'+dksK('more'));
   /* What stands on the phone's day card: how the muscles are, the legs after cardio, today's budget, another day, the gym. */
   const w=m?x.meso.w:0, day=m&&go&&weekRecDay(m,w).day===x.meso.d;
-  const own2=go?'<div class="dc-in">'+(m.days[x.meso.d].slots.length?gyDayPin():'')+(openDays(m,w).length>1?dyOther(m):'')+'</div>':'', brain=day?brainDayRows(m,w,x.meso.d):'';
+  const own2=go?'<div class="dc-in">'+(m.days[x.meso.d].slots.length?gyDayPin():'')+(openDays(m,w).length>1?dyOther(m):'')+(day?'<button type="button" class="btn dc-other" id="illdesk" onclick="'+(illNow()?'illBetter()':'illMark()')+'">'+esc(t(illNow()?'ill.better':'ill.row'))+'</button>':'')+'</div>':'', brain=day?brainDayRows(m,w,x.meso.d):'';
   /* How the muscles are and that the day is a likely one: one quiet line. */
   const likely=i.st==='forecast'?'<span class="est">'+esc(t('dsport.likely'))+uiInfo({label:t('dsport.likely'),onclick:'dksLikely()'})+'</span>':'';
   const quiet=day||likely?'<div class="qr">'+(day?dyCondRow(m,w,x.meso.d):'')+likely+'</div>':'';
@@ -314,7 +314,10 @@ const DKS_COLS=[['date','dsport.cDate'],['name','dsport.cName'],['min','dsport.c
 const dksSort=()=>{const v=String(viewOf('desk.sport.sort','date-')), k=v.slice(0,-1);return DKS_COLS.some(c=>c[0]===k)?[k,v.slice(-1)==='+'?1:-1]:['date',-1]};
 function dksRows(sc){
   return calFacts('0000-00-00',today()).filter(f=>sc==='all'||f.sport===sc).map(f=>{const z=calFactSize(f);
-    return{f:f,date:f.date,name:calFactName(f),min:z.min||0,dist:z.dist||0,load:z.load||0,vol:f.k==='sess'?sessionStats(f.rec).vol:0,hr:+f.rec.hr||0}});
+    return{f:f,date:f.date,name:calFactName(f),min:z.min||0,dist:z.dist||0,load:z.load||0,vol:f.k==='sess'?sessionStats(f.rec).vol:0,hr:+f.rec.hr||0}})
+    /* A sport's own table has the cardio done inside gym workouts too, opening that workout; in "All" the workout itself is the row. */
+    .concat(sc==='all'?[]:actsAll().filter(a=>a.source==='session'&&actSport(a.type)===sc).map(a=>({f:{k:'sess',id:a.sess,date:a.date,sport:sc,rec:(ST.sessions||[]).find(s=>s.id===a.sess)},
+      date:a.date,name:actCalled(a)+' · '+t('nd.inGym'),min:a.dur,dist:a.dist,load:0,vol:0,hr:0})));
 }
 function dksHist(sc){
   const S=dksS(), all=dksRows(sc), q=S.q.trim().toLowerCase(), so=dksSort(), cols=DKS_COLS.filter(c=>c[0]==='date'||c[0]==='name'||all.some(r=>r[c[0]]));

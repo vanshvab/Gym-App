@@ -155,11 +155,13 @@ function loadOfPlanDay(m,w,d){
   },0);
 }
 /* {load, sets, rated}. An unrated set takes the plan week's target RIR;
-   outside a plan it counts as RIR 2 (×1.00). */
+   outside a plan it counts as RIR 2 (×1.00). The treadmill of the workout is
+   no set: it is counted as the run it is, by sessCardioLoad (Ivan, 27 Dec). */
 function loadOfSession(sess){
   const m=sess&&sess.mesoId&&Array.isArray(ST.mesos)?ST.mesos.find(x=>x&&x.id===sess.mesoId):null;
   let load=0,sets=0,rated=0;
   ((sess&&sess.entries)||[]).forEach(function(en){
+    if(exTrack(exById(en.exId))==='dist')return;
     const kind=loadKindOf(exById(en.exId));
     workSets(en).forEach(function(s){
       let r=setRIR(s);
@@ -170,6 +172,12 @@ function loadOfSession(sess){
   });
   return{load:load,sets:sets,rated:rated};
 }
+
+/* The cardio blocks of a workout, by sport, as any run or ride is counted: [[sport, load]]. A block the watch
+   recorded too is that record's; one nothing measured has no load, like any other run. */
+const sessCardioLoad=sess=>sessBlocks(sess).filter(b=>!b.seen).map(b=>[actSport(b.type),loadOfAct(b).load]).filter(x=>x[1]!=null&&isFinite(x[1]));
+/* The whole workout: its sets and its cardio. */
+const loadOfWorkout=sess=>loadOfSession(sess).load+sessCardioLoad(sess).reduce((n,x)=>n+x[1],0);
 
 /* ---------- days ---------- */
 const loadDiff=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
@@ -188,6 +196,7 @@ function loadDays(from,to){
     keys.forEach(k=>{seen[k]=1});
     gymDay[s.date]=1;
     put(s.date,'gym',stMemoOf('loadOfSession',s,function(){return loadOfSession(s)}).load);   // once per record per state (core/store.js)
+    stMemoOf('sessCardioLoad',s,function(){return sessCardioLoad(s)}).forEach(x=>put(s.date,x[0],x[1]));
   });
   const seenA={};
   (Array.isArray(ST.activities)?ST.activities:[]).forEach(function(a){

@@ -4,6 +4,7 @@
    languages are checked over one list. Not a test file: it has no tests of
    its own and the runner skips it. Add a screen or a sheet here and both
    sweeps draw it. */
+const PDS=require('./periods-seed.js');
 /* A peak block for bench press on the active plan, started `ago` days back (25: today is
    the test day); the 1RM is set, the plan's own data has too few sessions to qualify. */
 /* Priority muscles (ui/plan-prio-screen.js): three ticked on the active plan, not applied yet. */
@@ -177,6 +178,7 @@ const SHEETS=[
   ['strength: how it is counted', 'sfcInfo'],
   ['periods: more', 'periodsMore'],
   ['periods: how it is counted', 'periodsHow'],
+  ['periods: what the chart shows', PDS.WHAT],   // the list is of the figures the two periods have, so it brings its own two autumns
   ['plan to a start: menu',  splSheet('splMore'), "'run'"],
   ['plan to a start: how it is counted', splSheet('splHow'), "'run'"],
   ['plan to a start: counted again', splSheet('splAgain'), "'run'"],
@@ -298,6 +300,8 @@ const LANG_SHEETS=[
   ['plan: folder',  "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planFolderSheet(planFolders()[0].id)"],
   ['plan: switch',  "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"],
   ['plan: one-off', "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}});planOffSheet()"],
+  ['ill: easier week', "ST.draft=null;ST.profile.events=[{kind:'ill',date:addDays(today(),-5),end:null}];illBetter()"],
+  ['ill: start asked', "ST.draft=null;ST.profile.events=[{kind:'ill',date:addDays(today(),-1),end:null}];const m=ST.mesos.find(x=>x.active);startDay(m.id,0,mesoWeek(m))"],
   ['plan: return',  "planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"],
   ['account',  "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};editAccount()"],
   ['location: still here', "ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};locAsk('SE')"],

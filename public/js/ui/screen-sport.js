@@ -22,7 +22,7 @@ const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k)
    Gym first, then the ones they keep on. A hidden mode leaves the switch here and in Analytics; its workouts stay. */
 const sportScopes=()=>smoShown(), statsScopes=()=>['all'].concat(smoShown());
 /* A built-in sport's workouts; «Other» keeps only what no added mode claims. */
-const sportList=sc=>sc==='other'?smoActs('other'):sportActs(acts(),sc);
+const sportList=sc=>sc==='other'?smoActs('other'):sportActs(actsAll(),sc);
 /* What a switch shows: the stored choice, or the default — never written while drawing. */
 function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0?v:def}
 
@@ -50,7 +50,7 @@ function viewEndur(sc){
   const list=sportList(sc), T=today(), parts=[], plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc);
   const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
   const hero=!td?'':'<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
-    '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
+    '<h3 class="endname">'+esc(actCalled(td))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then logging, form and the profile. */
@@ -143,7 +143,7 @@ function viewAnalytics(){
   let h='';
   if(sc==='gym')h=viewProg();
   /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
-  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),recapEntry(),periodsRow('all'),activityCard(),actWeekCard(),formTiles('all'),triCard(),
+  else if(sc==='all')h=uiBlocks([progVolBlock(),recapEntry(),progStrip('all'),activityCard(),actWeekCard(),formTiles('all'),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
   else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
   return bar+h;
@@ -178,7 +178,7 @@ function sportWkPick(el){
 }
 /* One sport: the last four weeks, and its time by week over twelve. */
 function statsSport(sc){
-  const list=sportList(sc), T=today(), parts=[weeklyOpenRow(),recapEntry(),periodsRow(sc)].filter(Boolean);
+  const list=sportList(sc), T=today(), parts=[recapEntry(),progStrip(sc)].filter(Boolean);
   if(!list.length)return parts.concat('<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.empty'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div></div>');
   /* The last 28 days, today included, under a title that says so (audit F14:
      "Last 4 weeks" were three weeks and the days of this one). */

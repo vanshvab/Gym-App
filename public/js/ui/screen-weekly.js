@@ -66,7 +66,7 @@ function weeklyNavHTML(f,isNow){
   const btn=(dir,lbl,ic,off)=>'<button type="button" class="k-icon wk-step" data-k="wk-step'+dir+'"'+(off?' disabled':'')+' aria-label="'+esc(t(lbl))+'"'+
     (off?'':' onclick="weeklyStep('+dir+',this)"')+'>'+icon(ic,20)+'</button>';
   return'<div class="wk-nav">'+btn(-1,'weekly.weekPrev','back',false)+'<span class="wk-range">'+esc(wkRangeDays(f))+'</span>'+
-    btn(1,'weekly.weekNext','fwd',isNow)+'</div>';
+    btn(1,'weekly.weekNext','fwd',isNow||addDays(f.week,7)>weeklyWindow(new Date()).from)+'</div>';
 }
 function weeklyStep(dir,el){
   const top=NAV[NAV.length-1]; if(!top||top.screen!=='weekly')return;
@@ -284,12 +284,6 @@ function weeklyLoad(f,decs){
     if(b)b.innerHTML=tr(weeklyAiHTML(true));
     if(src)src.innerHTML=tr(weeklySrcHtml(true));
   });
-}
-
-/* The row on the progress tab that opens the report. */
-function weeklyOpenRow(){
-  return'<button class="card wkopen" onclick="go(\'weekly\')">'+icon('note',20)+'<span class="grow"><b>'+esc(t('weekly.title'))+'</b>'+
-    '<small>'+esc(t('weekly.openSub'))+'</small></span>'+icon('fwd',16)+'</button>';
 }
 
 /* ---------- the archive ---------- */

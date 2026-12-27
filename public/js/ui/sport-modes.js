@@ -117,13 +117,13 @@ function smoEmpty(k){
     (src?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','',' id="smo_conn"')+'</div>')+'</div>';
 }
 function smoActRow(a,k){
-  const src=a.source==='garmin'?garminSrc(a.dev):a.source==='manual'?t('smode.manual'):a.source==='file'?actFileSrc(a):a.source||'';
+  const src=a.source==='garmin'?garminSrc(a.dev):a.source==='manual'?t('smode.manual'):a.source==='file'?actFileSrc(a):a.source==='session'?t('nd.inGym'):a.source||'';
   const bits=[fmtD(a.date)+(a.t?' '+a.t:''),actTime(a.dur)];
   if(src)bits.push(src); if(a.rpe&&a.source==='manual')bits.push(t('smode.rpeOf',{n:a.rpe}));
   const m=smoDef(k)||{};
   const main=m.dist&&a.dist?t('acts.km',{v:fmtNum(Math.round(a.dist*10)/10)}):m.elev&&a.elev?fmtNum(Math.round(a.elev))+' '+t('nd.m'):
     (function(){const L=Math.round(loadOfAct(a).load||0);return L?String(L):''})();
-  return uiRow({pic:sportPic(k),raw:true,label:esc(smoName(k)),sub:esc(bits.join(' · ')),
+  return uiRow({pic:sportPic(k),raw:true,label:esc(a.source==='session'?actCalled(a):smoName(k)),sub:esc(bits.join(' · ')),
     end:main?'<span class="num actmain">'+esc(main)+'</span>':'',onclick:"actDetail('"+safeId(a.id)+"')"});
 }
 function smoWeekTiles(list,k){
