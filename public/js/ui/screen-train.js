@@ -13,6 +13,12 @@ const viewWeek=m=>(VW&&VW.id===m.id)?VW.w:mesoWeek(m);
 const illWeek=(m,w)=>{const L=illLight(m,w);return !!(L&&L.span==='week')};   // an easier week after an illness is as far from failure
 const rirLabel=(m,w)=>isDeload(m,w)||illWeek(m,w)?'5+':String(rirFor(m,w));
 
+/* One quiet line on a plan day that loads a muscle past MUSCLE_DAY_MAX in one workout: the muscle loaded most, its sets
+   (assisting sets at half) and the ceiling (oddity 8, 27 Dec; «так» to the line and the coach note). */
+function dayHeavyLine(m,di,w){
+  const o=dayOverload(m,di,w)[0];
+  return o?'<div class="tiny warnline">'+esc(t('train.dayHeavy',{muscle:mnIn(o.k),n:o.v,max:MUSCLE_DAY_MAX}))+'</div>':'';
+}
 function viewTrain(){
   const m=ST.mesos.find(x=>x.active);
   return viewTrainBody(m);
@@ -98,7 +104,7 @@ function viewTrainBody(m){
     const empty=!d.slots.length;
     h+='<button class="daycard '+(done?'done':'')+(i===recIdx?' next':'')+'" data-day="'+i+'" onclick="'+(empty&&!done?'emptyDay(\''+m.id+'\','+i+','+w+')':'startDay(\''+m.id+'\','+i+','+w+')')+'">'+
       '<span class="idx">D'+(i+1)+'</span><span class="grow"><span class="nm">'+esc(dayBare(d.name))+'</span>'+
-      '<div class="tiny muted">'+(empty?esc(tr('порожній — заповни або почни й додавай по ходу')):d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets))+'</div></span>'+
+      '<div class="tiny muted">'+(empty?esc(tr('порожній — заповни або почни й додавай по ходу')):d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets))+'</div>'+dayHeavyLine(m,i,w)+'</span>'+
       (done?'<span class="pill ok">Готово</span>':i===recIdx?'<span class="pill">'+esc(t('train.nextDay'))+'</span>':'<span class="dim">›</span>')+'</button>';
   });
   h+='</div>';

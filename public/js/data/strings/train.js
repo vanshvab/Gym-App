@@ -111,6 +111,9 @@ strings('train',{
   dropSet:          ['− Set', '− Сет'],
   dropSetA:         ['Remove the last set', 'Прибрати останній сет'],
   nextDay:          ['Next', 'Далі'],
+  /* A planned day that loads one muscle past MUSCLE_DAY_MAX (meso.js dayOverload), under the day's sets. */
+  dayHeavy:         {en:{one:'{muscle}: {n} set in one workout, over {max}', other:'{muscle}: {n} sets in one workout, over {max}'},
+                     uk:{one:'{muscle}: {n} сет за тренування, більше за {max}', few:'{muscle}: {n} сети за тренування, більше за {max}', many:'{muscle}: {n} сетів за тренування, більше за {max}', other:'{muscle}: {n} сета за тренування, більше за {max}'}},
   dayOrder:         ['Order of the days', 'Порядок днів'],
   history:          ['Workout history', 'Історія тренувань'],
   historySub:       {en:{one:'{n} workout · last {date}', other:'{n} workouts · last {date}'},

@@ -113,6 +113,8 @@ const EXPLAIN_RULES={
      cut). Written as keys of data/strings/coach.js, read when drawn. */
   bulkdown:{key:1,why:'coach.bulkdownWhy',do:['coach.bulkdownDo1','coach.paceLogDo','coach.paceNextDo']},
   cutup:{key:1,why:'coach.cutupWhy',do:['coach.cutupDo1','coach.paceLogDo','coach.paceNextDo']},
+  /* Rising on a cut by less than the scale's noise: not yet a verdict (oddity 15). */
+  cutnoise:{key:1,why:'coach.cutnoiseWhy',do:['coach.weighInDo','coach.paceLogDo','coach.paceNextDo']},
   /* The right way but slower than the target pace (U4). */
   bulkunder:{key:1,why:'coach.bulkunderWhy',do:['coach.bulkdownDo1','coach.paceNextDo']},
   cutunder:{key:1,why:'coach.cutunderWhy',do:['coach.cutupDo1','coach.paceLogDo','coach.paceNextDo']},

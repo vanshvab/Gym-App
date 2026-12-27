@@ -203,6 +203,11 @@ function runLeft(m,now){
 }
 function activateMeso(m){
   const at=Date.now();
+  /* A plan made and left for later (startPlan o.idle, a program Claude sent) kept the day it was made as its start.
+     Started a week or more after, the block's period in the statistics (charts.js dzWindow) and the start Claude reads
+     (worker/mcp-write.js) began on a day nobody trained (27 Dec: «так» to the fix). A plan
+     with no workout yet starts the day it is switched on; one already trained keeps its start. */
+  if(!ST.sessions.some(s=>s.mesoId===m.id)&&!(m.start>=today()))m.start=today();
   ST.mesos.forEach(x=>{if(x!==m&&x.active){x.active=false;x.run=runLeft(x,at)}});
   m.active=true;m.run={s:'on',at};
   if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);
@@ -237,6 +242,24 @@ function plannedDirect(m,w){
     ex.pri.forEach(k=>out[k]=(out[k]||0)+n);
   }));
   return out;
+}
+/* A muscle's sets in one planned day, counted the way the per-session research counts them: a set where the muscle is
+   the target 1, where it assists IND_SET (Remmert et al. 2025, "fractional" sets). {k: sets}. */
+function dayMuscleLoad(m,di,w){
+  const out={};
+  ((m.days[di]||{}).slots||[]).forEach((sl,si)=>{
+    const ex=exById(sl.exId);if(!ex||!exCountsVolume(ex))return;
+    const n=plannedSets(m,di,si,w);
+    ex.pri.forEach(k=>out[k]=volR((out[k]||0)+n));
+    (ex.sec||[]).forEach(k=>{if(ex.pri.indexOf(k)<0)out[k]=volR((out[k]||0)+n*slotWorth(sl)*IND_SET)});
+  });
+  return out;
+}
+/* The muscles one planned day loads past MUSCLE_DAY_MAX, most first: [{k, v}]. More sets than that for one muscle in one
+   workout add little growth and the later ones are done tired (oddity 8, 27 Dec: «Upper Heavy» held 45 sets). */
+function dayOverload(m,di,w){
+  const v=dayMuscleLoad(m,di,w);
+  return Object.keys(v).filter(k=>v[k]>MUSCLE_DAY_MAX).sort((a,b)=>v[b]-v[a]).map(k=>({k,v:v[k]}));
 }
 const dayTotal=(m,d,w)=>m.days[d].slots.reduce((a,_,si)=>a+plannedSets(m,d,si,w),0);
 /* A day taken out of the plan leaves its workouts at -1 (plan-edit.js): such a day has no slots, and nothing to change. */

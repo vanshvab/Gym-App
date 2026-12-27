@@ -167,4 +167,34 @@ t('a bulk gaining slower than the target pace is "rising slower", not "not risin
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');
+/* Oddity 15 (27 Dec): «There is no deficit right now» was said of a rise the scale's own noise could make. Worked out by
+   hand from the real weigh-ins (least squares over the 21 days to the day, se of the slope as in weightPace):
+     to 31 Oct 2025, 10 weigh-ins: +0.13 kg/week, se 0.15 — within the noise;
+     to 16 Nov 2025,  6 weigh-ins: +0.71 kg/week, se 0.57 — beyond it.
+   MacroFactor and the RP Diet app judge the trend, not one slope the swings could make. */
+const upTo=end=>MEAS.filter(w=>w.t<=end).map(w=>({daysAgo:Math.round((end-w.t)/864e5),kg:w.kg}));
+t('a cut whose weight rises by less than the scale\'s noise is "not clear yet", not "no deficit"',()=>{
+  ['en','uk'].forEach(lang=>{
+    const r=run(lang,'cut',upTo(Date.UTC(2025,9,31)));
+    is(+r.p.perWeek.toFixed(2),0.13,lang+' pace'); is(+r.p.se.toFixed(2),0.15,lang+' se');
+    is(r.notes.length,1,lang+' pace notes: '+r.notes.map(x=>x.code).join());
+    const n=r.notes[0];
+    is(n.code,'cutnoise',lang); is(n.k,'warn',lang+' severity');
+    ok(!/no deficit|дефіциту зараз немає|дефіциту немає/i.test(n.t+' '+n.p),lang+' still says no deficit: '+n.p);
+    ok(n.s.indexOf(lang==='en'?'±0.15 kg/week':'±0,15 кг/тиждень')>=0,lang+' line: '+n.s);
+    ok(n.p.indexOf(lang==='en'?'+0.13 kg':'+0,13 кг')>=0&&/3–4/.test(n.p),lang+' sheet: '+n.p);
+    const x=r.B.explainTemplate(n);
+    ok(x&&x.why&&x.do.length===3&&x.do.every(d=>!/^coach\./.test(d)),lang+' explain: '+JSON.stringify(x));
+  });
+});
+t('a cut whose weight rises beyond the scale\'s noise still says there is no deficit, with the noise on its line',()=>{
+  ['en','uk'].forEach(lang=>{
+    const r=run(lang,'cut',upTo(Date.UTC(2025,10,16)));
+    is(+r.p.perWeek.toFixed(2),0.71,lang+' pace'); is(+r.p.se.toFixed(2),0.57,lang+' se');
+    const n=r.notes[0];
+    is(n&&n.code,'cutup',lang);
+    ok(n.s.indexOf(lang==='en'?'±0.57 kg/week':'±0,57 кг/тиждень')>=0,lang+' line: '+n.s);
+  });
+});
+
 process.exit(fail?1:0);
