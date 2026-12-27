@@ -119,14 +119,14 @@ function splTap(e,n){
 }
 function splRow(o){
   const tag=o.go?'button type="button"':'div';
-  return'<'+tag+' class="spl-r"'+(o.sport?sportAttr(o.sport):'')+(o.go?' onclick="'+uiAttr(o.go)+'"':'')+'><b class="d">'+esc(calWd(o.date))+'</b>'+o.pic+'<span class="n"><b>'+esc(o.name)+'</b><small>'+esc(o.sub)+'</small></span><span class="v"><b>'+esc(o.v)+'</b><small>'+(o.ok?'<span class="spl-ok">'+icon('check',13)+esc(t('splan.done'))+'</span>':esc(o.v2||''))+'</small></span></'+(o.go?'button':'div')+'>';
+  return'<'+tag+' class="spl-r"'+(o.sport?sportAttr(o.sport):'')+(o.go?' onclick="'+uiAttr(o.go)+'"':'')+'><b class="d">'+esc(calWd(o.date))+(o.num?'<br>'+(+o.date.slice(8)):'')+'</b>'+o.pic+'<span class="n"><b>'+esc(o.name)+'</b><small>'+esc(o.sub)+'</small></span><span class="v"><b>'+esc(o.v)+'</b><small>'+(o.ok?'<span class="spl-ok">'+icon('check',13)+esc(t('splan.done'))+'</span>':esc(o.v2||''))+'</small></span></'+(o.go?'button':'div')+'>';
 }
 /* Strength days of the same week, as the calendar has them or finds likely. */
-function splGym(w){
+function splGym(w,num){
   return calItems(w.from,addDays(w.from,6),'gym').filter(i=>i.plan&&i.plan.meso&&!i.plan.skip).map(i=>{
     const x=i.plan, m=(ST.mesos||[]).find(y=>y.id===x.meso.id), d=m&&m.days[x.meso.d]; if(!d)return null;
     const l=(d.slots||[]).length, min=calPlan(x).min;
-    return{date:x.date,html:splRow({date:x.date,sport:'gym',pic:splBars(d.slots.slice(0,9).map((s,_,a)=>[1,Math.round(28*Math.max(.5,(+s.sets||1)/Math.max(...a.map(z=>+z.sets||1))))]),'var(--sport)'),name:t('splan.gym'),sub:dayBare(d.name),v:min?splHM(min):t('splan.exN',{n:l}),v2:min?t('splan.exN',{n:l}):'',go:calSee(i)})};
+    return{date:x.date,html:splRow({date:x.date,num:num,sport:'gym',pic:splBars(d.slots.slice(0,9).map((s,_,a)=>[1,Math.round(28*Math.max(.5,(+s.sets||1)/Math.max(...a.map(z=>+z.sets||1))))]),'var(--sport)'),name:t('splan.gym'),sub:dayBare(d.name),v:min?splHM(min):t('splan.exN',{n:l}),v2:min?t('splan.exN',{n:l}):'',go:calSee(i)})};
   }).filter(Boolean);
 }
 function splWeek(p){

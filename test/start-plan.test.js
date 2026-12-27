@@ -4,7 +4,7 @@
      node test/start-plan.test.js [histories, 400] */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,thrSet,calList,calGet,calPut,calSet,calOff,calSkip,calPause,calPauseDo,calUndo,calWeekSummary,prepGet,prepList,prepStop,prepOff,prepRebuild,normalizePrep,ageClassNow,'+
-  'stpBase,stpStop,stpSizes,stpMake,stpOn,stpAsk,stpAgain,stpNow,stpSplit,stpKm,stpGoal,stpPick,stpDone,stpOver,stpHeld';
+  'stpBase,stpStop,stpSizes,stpMake,stpOn,stpAsk,stpAgain,stpNow,stpSplit,stpKm,stpGoal,stpPick,stpDone,stpOver,stpHeld,stpSwaps,stpSwap,calUndo';
 const T='2026-12-14';      // a Monday
 let X=boot(NAMES);
 let pass=0,fail=0;
@@ -210,6 +210,15 @@ t('the next longest one is asked about when what was done no longer holds it up'
 t('a pause for illness leaves the days out and piles nothing onto the weeks after',()=>{
   const p=made(), before=X.calList().filter(x=>x.prep).map(x=>x.date), u=X.calPause(T,5,'shift');is(u.move,[]);is(u.drop.length,before.filter(d=>d<=day(4)).length);
   X.calPauseDo(u);is(X.calList().filter(x=>x.prep).map(x=>x.date),before);const n={};X.calList().filter(x=>x.prep).forEach(x=>{n[x.date]=(n[x.date]||0)+1});ok(Object.keys(n).every(d=>n[d]===1),'two on one day')});
+t('two runs of a week change days in one step and back; a swap that puts hard work before the long one is told apart',()=>{
+  const p=made({days:[1,3,4,6]}), l=X.calList().filter(x=>x.prep&&x.prep.w===3), hard=l.find(x=>x.kind==='int'||x.kind==='tempo'), long=l.find(x=>x.kind==='long');X.at(p.weeks[2].from);
+  ok(hard&&long&&l.length>=3,'ASSUMPTION BROKEN: '+J(l.map(x=>[x.kind,x.date])));
+  const s=X.stpSwaps(p,hard);is(s.map(r=>r.x.id).sort(),l.filter(x=>x!==hard).map(x=>x.id).sort());
+  /* worked out here from the dates alone */
+  s.forEach(r=>{const at=l.map(x=>[x.kind,x===hard?r.x.date:x.id===r.x.id?hard.date:x.date]), h=k=>k==='int'||k==='tempo';
+    is(r.clash,at.some(a=>h(a[0])&&at.some(b=>(h(b[0])||b[0]==='long')&&b[1]===day(1,a[1]))),r.x.kind+' '+r.x.date)});
+  const d=[hard.date,long.date], u=X.stpSwap(hard.id,long.id);is([X.calGet(hard.id).date,X.calGet(long.id).date],[d[1],d[0]]);X.calUndo(u);is([X.calGet(hard.id).date,X.calGet(long.id).date],d);
+  X.calSet(long.id,{skip:true});ok(!X.stpSwaps(p,hard).some(r=>r.x.id===long.id),'a run left out is offered');X.at(day(1,hard.date));is(X.stpSwaps(p,hard),[]);is(X.stpSwap(hard.id,long.id),[])});
 t('the start moved, taken off, or the plan broken on the way here: said, and nothing falls over',()=>{
   const p=made();X.calSet(p.race.slice(2),{date:'2027-04-11'});is(X.stpAsk(p),{k:'moved',date:'2027-04-11'});const a=X.stpAgain(p,{date:'2027-04-11'});is(a.patch.weeks.length,17);
   X.calOff(p.race.slice(2));is(X.stpAsk(p),{k:'gone'});
