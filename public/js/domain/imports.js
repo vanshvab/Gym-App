@@ -29,7 +29,7 @@ function parseCSV(text,delim){
     if(q){
       if(ch==='"'){ if(text[i+1]==='"'){cell+='"';i++} else q=false }
       else cell+=ch;
-    } else if(ch==='"') q=true;
+    } else if(ch==='"'&&!cell.trim()) q=true;   // a quote opens a cell only at its start: 12" is an inch mark
     else if(ch===delim){ row.push(cell); cell='' }
     else if(ch==='\n'){ row.push(cell); rows.push(row); row=[]; cell='' }
     else if(ch!=='\r') cell+=ch;
@@ -254,7 +254,7 @@ function colSamples(tbl,name,n){
    2. Values
    ============================================================ */
 function mkDay(y,m,d){
-  if(!(y>=1990&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31))return null;
+  if(!(y>=1990&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=new Date(y,m,0).getDate()))return null;
   return y+'-'+pad2(m)+'-'+pad2(d);
 }
 /* A day out of whatever the file wrote. The string is taken as the wall
@@ -302,7 +302,7 @@ function parseNum(v){
   let t=m[0].replace(/[.,]+$/,'');
   const c=t.lastIndexOf(','), d=t.lastIndexOf('.');
   if(c>=0&&d>=0)t=c>d?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');
-  else if(c>=0)t=(t.indexOf(',')!==c||/^-?\d{1,3},\d{3}$/.test(t))?t.replace(/,/g,''):t.replace(',','.');
+  else if(c>=0)t=(t.indexOf(',')!==c||/^-?[1-9]\d{0,2},\d{3}$/.test(t))?t.replace(/,/g,''):t.replace(',','.');
   else if(d>=0&&t.indexOf('.')!==d)t=t.replace(/\./g,'');
   const n=parseFloat(t);
   return isFinite(n)?n:null;
