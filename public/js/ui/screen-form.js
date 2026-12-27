@@ -107,14 +107,15 @@ function formTwo(x,f){
   const p=calPlan(x), d=calFactSize(f), m=(l,a,b,q)=>a>0?'<div class="cal-m"><span>'+esc(l)+'</span><b>'+esc(q(a))+(b>0?'<i>'+esc(t('cal.of',{v:q(b)}))+'</i>':'')+'</b></div>':'';
   return'<div class="cal-two">'+m(t('cal.time'),d.min,p.min,calHM)+m(t('cal.loadT'),d.load,p.load,formN)+'</div>';
 }
-/* Today's planned workouts of the sport and the next one after today. A plan nobody made is silence. */
-function formToday(sc){
+/* Today's planned workouts of the sport and the next one after today. A plan nobody made is silence.
+   own: what sportDay() already draws (ui/sport-day-card.js); its workout and the next one are not said twice. */
+function formToday(sc,own){
   const T=today(), items=calItems(T,addDays(T,13),sc).filter(i=>i.plan&&i.st!=='skipped'), out=[];
-  items.filter(i=>i.date===T).forEach(i=>{
+  items.filter(i=>i.date===T&&!(own&&i.plan.id===own.id)).forEach(i=>{
     const x=i.plan, go="go('calItem',{id:"+calArg(x.id)+"})";
     out.push('<div class="card cal-head"><div class="cal-t"><span class="fm-day">'+esc(t('cal.today'))+'</span>'+(i.st==='today'?'':calChip(i.st))+'</div><h3 class="endname">'+esc(calName(x))+'</h3>'+(x.src==='stw'?calGraph(x,44):'')+
       (i.fact?formTwo(x,i.fact):calLine(x)?'<p class="sm muted">'+esc(calLine(x))+'</p>':'')+(i.fact?uiBtn(t('form.open'),calFactOpen(i.fact),''):uiBtn(t('form.openPlan'),go,''))+'</div>');
   });
-  const now=out.join(''), n=items.find(i=>i.date>T), next=n?uiList([uiRow({pic:uiPic('calendar'),raw:true,label:esc(t('form.nextUp',{day:calWd(n.date),name:calName(n.plan)})),sub:esc(calLine(n.plan)),chev:true,onclick:"go('calItem',{id:"+calArg(n.plan.id)+"})"})]):'';
+  const now=out.join(''), n=own?null:items.find(i=>i.date>T), next=n?uiList([uiRow({pic:uiPic('calendar'),raw:true,label:esc(t('form.nextUp',{day:calWd(n.date),name:calName(n.plan)})),sub:esc(calLine(n.plan)),chev:true,onclick:"go('calItem',{id:"+calArg(n.plan.id)+"})"})]):'';
   return{now:now,next:next,facts:items.filter(i=>i.date===T&&i.fact).map(i=>i.fact.id)};
 }
