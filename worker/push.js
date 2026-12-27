@@ -377,8 +377,13 @@ function suppDueNow(items, sent, L) {
 function suppMsg(due, date) {
   const seen = {}, names = [];
   if (due.every(d => d.x.show === true)) due.forEach(d => { if (!seen[d.x.id]) { seen[d.x.id] = 1; names.push(d.x.name); } });
-  return { kind: 'supp', title: due.every(d => d.again) ? L('Ще не відмічено', 'Not ticked yet') : L('Час прийняти', 'Time to take'),
-    body: names.length ? namesL(names) : L('Відкрий застосунок, щоб побачити, що саме.', 'Open the app to see what.'), tag: 'supp-' + date + '-' + due[0].x.time, url: '/?open=supps' };
+  /* Without names it says what kind of moment this is, for a supplement and a medicine alike, and what to do (Ivan, 27 Dec:
+     «Відкрий застосунок, щоб побачити, що саме» was odd; neutral, a little playful, professional). */
+  const again = due.every(d => d.again), quiet = !names.length;
+  return { kind: 'supp',
+    title: again ? L('Ще не відмічено', 'Not ticked yet') : quiet ? L('Час для твого прийому', 'Time for your planned dose') : L('Час прийняти', 'Time to take'),
+    body: !quiet ? namesL(names) : again ? L('Заплановане на зараз ще чекає на тебе.', "What's planned for now is still waiting for you.")
+      : L('Заплановане на зараз уже чекає. Відміть, коли приймеш.', "What's planned for now is ready. Tick it off once taken."), tag: 'supp-' + date + '-' + due[0].x.time, url: '/?open=supps' };
 }
 export async function runSupps(env, origin) {
   await suppTables(env);
