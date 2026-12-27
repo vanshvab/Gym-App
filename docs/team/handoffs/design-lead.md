@@ -61,7 +61,7 @@ Ivan, 21 Dec: «Часом коли заходжу в апку меню зави
 Ivan, 26 Dec, a recording of a live workout: «Є такий баг / лаг, коли сидиш в кількох екранах».
 - The recording is the first look at the short window on a real iPhone: iOS cuts a fixed layer off at the short window's bottom edge, and draws the page down to the screen's. So moving a fixed layer down by `--tblag` (above) took it out of sight; the effort sheet on `vvFloor()` was all below the cut.
 - While the window is short, `lagPlace()` in `kit.js` sets `html.vvlag`: the fixed layers of the bottom edge and the full-height ones become `absolute`, moved by `--lagy` (the page's scroll). The pad takes `--tblag` now. `.k-bar` is not docked (fixed) meanwhile.
-- A new fixed layer that reaches the bottom edge goes into the `html.vvlag` list in `index.html`.
+- 27 Dec, Ivan's recording («Меню зараз тріпає як незрозуміло що»): the tab bar, moved after the scroll by script, shook in every scroll. `html.vvlag` is now on only while the pad or a sheet is open, and holds only those two: the page does not scroll under them. Everything else is `position:fixed` again, as before #636. Never put into that list a layer that stands over a scrolling page.
 - Test: `test/pad-resume-short.test.js`. It works the cut out itself, Chromium does not make one. Not verified on a real iPhone.
 
 ## Blank bottom bar over the page (20 Dec 2026, bug)
