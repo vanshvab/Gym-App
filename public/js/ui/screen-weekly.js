@@ -286,12 +286,6 @@ function weeklyLoad(f,decs){
   });
 }
 
-/* The row on the progress tab that opens the report. */
-function weeklyOpenRow(){
-  return'<button class="card wkopen" onclick="go(\'weekly\')">'+icon('note',20)+'<span class="grow"><b>'+esc(t('weekly.title'))+'</b>'+
-    '<small>'+esc(t('weekly.openSub'))+'</small></span>'+icon('fwd',16)+'</button>';
-}
-
 /* ---------- the archive ---------- */
 function viewWeeklyArchive(){
   const cur=weeklyWindow(new Date()).from, rows=[];

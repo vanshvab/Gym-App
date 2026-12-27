@@ -76,8 +76,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     const s=await ev(()=>document.querySelector('.pp-no').textContent);await run(S.CLEAR);
     ok(/at least 7 days\. It appears on 8 December/.test(s),s);
   });
-  await t('a person with no records has no row for it',async()=>{
-    is(await ev(()=>{const w=JSON.stringify(ST);ST.sessions=[];ST.activities=[];ST.profile.bw=[];ST.food.log=[];ST.daily={};save();const h=periodsRow('gym');ST=JSON.parse(w);save();return h}),'');
+  await t('a person with no records has no tile for it',async()=>{
+    is(await ev(()=>{const w=JSON.stringify(ST);ST.sessions=[];ST.activities=[];ST.profile.bw=[];ST.food.log=[];ST.daily={};save();const h=[progStrip('gym'),progStrip('all')].map(x=>/data-pg="duo"/.test(x)).join();ST=JSON.parse(w);save();return h}),'false,false');
   });
   await t('nothing broke on the page',async()=>is(P.errors,[]));
   await P.close();console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

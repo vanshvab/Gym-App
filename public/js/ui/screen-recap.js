@@ -12,7 +12,7 @@
    What it says is domain/recap.js; nothing here counts anything. The place in the story is a view choice
    (recap.at = 'YYYY-MM:screen'), so an app stopped in the background comes back to the same screen.
 
-     recapEntry()        Statistics: the card for the month just ended, and the row to past months
+     recapEntry()        Statistics: the card for the month just ended
      viewRecap(params)   the story             viewRecapNums(params)   every number of the month
      viewRecapList()     past months           viewRecapShare(params)  the picture, before it is sent */
 
@@ -316,13 +316,12 @@ function recapUndoTap(ym){
   toast(t(recapTipUndo(ym)?'recap.undone':'recap.undoFail'),{kind:recapRec(ym).undone?'ok':'warn'});render();
 }
 
-/* ---------- Statistics: the card and the row ---------- */
+/* ---------- Statistics: the card (the tile is in ui/progress-strip.js) ---------- */
 function recapEntry(){
-  const ym=recapDue(), any=recapMonths().length>0;
+  const ym=recapDue();
   return recapYCard()+(ym?'<div class="card wkopen rcrow rcopen"><button type="button" class="rcgo" onclick="recapOpen(\''+ym+'\')">'+icon('calendar',20)+
       '<span class="grow"><b>'+esc(t('recap.card',{m:recapLow(ym)}))+'</b><small>'+esc(t('recap.cardSub'))+'</small></span></button>'+
-      '<button type="button" class="rchide" aria-label="'+uiAttr(esc(t('recap.cardClose')))+'" onclick="recapHide(\''+ym+'\')">'+icon('close',18)+'</button></div>':'')+
-    (any?'<button type="button" class="card wkopen rcrow" onclick="go(\'recapList\')">'+icon('calendar',20)+'<span class="grow"><b>'+esc(t('recap.all'))+'</b><small>'+esc(t('recap.allSub'))+'</small></span>'+icon('fwd',16)+'</button>':'');
+      '<button type="button" class="rchide" aria-label="'+uiAttr(esc(t('recap.cardClose')))+'" onclick="recapHide(\''+ym+'\')">'+icon('close',18)+'</button></div>':'');
 }
 function recapHide(ym){recapClose(ym);render()}
 

@@ -372,11 +372,8 @@ function viewProg(){
   let h=uiTitle(esc(tr('Прогрес')));
 
   const c=coach();
-  /* The week in review: one row, a screen of its own behind it. */
-  h+=weeklyOpenRow();
-  h+=recapEntry();
-  h+=periodsRow('gym');
-  h+=statsOpenRow();
+  /* A recap just ready says so in a card of its own; then the ways in, side by side (ui/progress-strip.js). */
+  h+=recapEntry()+progStrip('gym');
   /* The card of every sport (activityCard) is in Overall alone (Ivan, 23 Dec: it makes more sense there). */
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});

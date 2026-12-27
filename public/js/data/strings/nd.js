@@ -98,6 +98,7 @@ strings('nd',{
   km:         ['km','км'],
   m:          ['m','м'],
   vsLast:     ['{d} {u} vs last week','{d} {u} до минулого'],
+  inGym:      ['part of a gym workout','із силового'],
   recent:     ['Recent workouts','Останні тренування'],
   allHist:    ['All history · {n}','Уся історія · {n}'],
   history:    ['History','Історія'],

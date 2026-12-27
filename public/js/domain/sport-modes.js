@@ -120,7 +120,7 @@ function smoOfAct(a,st){
 /* A mode's activities, newest first. */
 function smoActs(k,st){
   st=st||ST;
-  const list=Array.isArray(st&&st.activities)?st.activities:[];
+  const list=st===ST?actsAll():Array.isArray(st&&st.activities)?st.activities:[];   // with the cardio done inside gym workouts
   return list.filter(function(a){return a&&smoOfAct(a,st)===k}).sort(function(x,y){return(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1});
 }
 /* What a list adds up to in [from, to). */

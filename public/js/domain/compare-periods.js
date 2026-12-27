@@ -70,6 +70,9 @@ const duoDays=()=>stMemo('duoDays',[today()],function(){
   dailyDates().forEach(see);
   return Object.keys(on).sort();
 });
+/* Is there any such day: duoDays().length>0, without listing them all. */
+const duoSome=()=>{const ok=d=>calDay(d)&&d<=today();
+  return Object.keys(calDone().day).some(ok)||(ST.profile.bw||[]).some(b=>b&&ok(b.date))||((ST.food||{}).log||[]).some(e=>e&&ok(e.date))||dailyDates().some(ok)};
 const duoAny=x=>duoDays().some(d=>d>=x.from&&d<=x.to);
 function duoList(k){
   const seen={};duoDays().forEach(d=>{seen[duoOf(k,d)]=1});
@@ -85,14 +88,14 @@ function duoJoin(a,b,auto){
 /* The one to compare with when nobody chose it: a year earlier, or the one before when that says nothing. */
 function duoAuto(a){
   const y=duoSpan(duoYearBack(a)), p=duoSpan(duoBefore(a));
-  if(duoData(duoJoin(a,y)).areas.length||a.k==='y')return duoJoin(a,y,'year');
-  return duoData(duoJoin(a,p)).areas.length||!duoAny(y)?duoJoin(a,p,'before'):duoJoin(a,y,'year');
+  if(duoHas(duoJoin(a,y))||a.k==='y')return duoJoin(a,y,'year');
+  return duoHas(duoJoin(a,p))||!duoAny(y)?duoJoin(a,p,'before'):duoJoin(a,y,'year');
 }
 /* The first period when nobody chose it: the last finished season, else month, else the month now, the first that has
    something to be compared with. */
 const duoStart=()=>stMemo('duoStart',[today()],function(){
   const T=today(), ids=[duoOf('s',addDays(duoSpan(duoOf('s',T)).from,-1)),duoOf('m',addDays(T.slice(0,8)+'01',-1)),duoOf('m',T)];
-  return ids.find(id=>duoData(duoAuto(duoSpan(id))).areas.length)||ids.find(id=>duoAny(duoSpan(id)))||ids[0];
+  return ids.find(id=>duoHas(duoAuto(duoSpan(id))))||ids.find(id=>duoAny(duoSpan(id)))||ids[0];
 });
 function duoPair(aId,bId){
   const T=today(), open=id=>{const x=duoSpan(id);return x&&x.from<=T?x:null};
@@ -134,10 +137,14 @@ function duoLifts(P){
     return{id,n:Math.min(a.length,b.length),main:exById(id).t==='compound',a:Math.max(0,...a),b:Math.max(0,...b)};
   }).filter(x=>x.n>=DUO_N).sort((x,y)=>y.main-x.main||y.n-x.n||(x.id<y.id?-1:1)).slice(0,DUO_LIFTS);
 }
-function duoGym(P){
+/* Why the gym is not compared, or null when it is. */
+function duoGymMiss(P){
   const n=x=>duoFacts(x,'gym').length, a=n(P.a), b=n(P.b), late=duoLate(P,'gym');
-  if(a&&b&&late)return{miss:[Object.assign({x:'gym',why:'late'},late)]};
-  if(a<DUO_N||b<DUO_N)return{miss:duoFew('gym','work',a,b,DUO_N)};
+  if(a&&b&&late)return[Object.assign({x:'gym',why:'late'},late)];
+  return a<DUO_N||b<DUO_N?duoFew('gym','work',a,b,DUO_N):null;
+}
+function duoGym(P){
+  const miss=duoGymMiss(P); if(miss)return{miss};
   const sets=x=>statsTotals(x.from,x.end).sets/P.n*7;
   return{rows:duoLifts(P).map(l=>duoRow('lift','kg',l.a,l.b,{id:l.id})).concat(duoRow('sets','n',sets(P.a),sets(P.b)))};
 }
@@ -195,12 +202,17 @@ function duoFood(P){
   const n=x=>weeklyFoodLog(x.from,x.end).counted;
   return{miss:duoFew('food','food',n(P.a),n(P.b),need)};
 }
+/* The workouts of both sides, or null where they cannot be compared: also the tile's figure (ui/progress-strip.js). */
+function duoWork(P){
+  const a=duoFacts(P.a), b=duoFacts(P.b); if(P.n<DUO_DAYS||!a.length||!b.length)return null;
+  /* a kind whose log begins inside a side would be counted as a change of all of them */
+  if(['gym','sport'].some(k=>duoLate(P,k)&&a.concat(b).some(f=>(f.sport==='gym')===(k==='gym'))))return null;
+  return duoRow('work','n',a.length,b.length);
+}
 /* Workouts, hours, and records (or, with no gym on both sides, kilometres). Each stands on its own. */
 function duoTotals(P,gym){
-  const a=duoFacts(P.a), b=duoFacts(P.b), out=[]; if(!a.length||!b.length)return out;
-  /* a kind whose log begins inside a side would be counted as a change of all of them */
-  if(['gym','sport'].some(k=>duoLate(P,k)&&a.concat(b).some(f=>(f.sport==='gym')===(k==='gym'))))return out;
-  out.push(duoRow('work','n',a.length,b.length));
+  const work=duoWork(P), out=[]; if(!work)return out;
+  const a=duoFacts(P.a), b=duoFacts(P.b); out.push(work);
   /* an hour nobody recorded is not made up, so hours are said only where most workouts have a time */
   const mins=l=>l.map(f=>calFactSize(f).min||0), timed=l=>mins(l).filter(m=>m>0).length>=l.length*CMP_MEAN_COVER;
   if(timed(a)&&timed(b))out.push(duoRow('hours','h0',sum(mins(a))/60,sum(mins(b))/60));
@@ -230,11 +242,15 @@ function duoLine(P,k){
   return two(a)&&two(b)?{k,a,b}:null;
 }
 
+const DUO_AREAS=[['gym',duoGym],['run',p=>duoMove(p,'run')],['bike',p=>duoMove(p,'bike')],['other',duoOther],['body',duoBody],['food',duoFood]];
+/* Is there any area to compare: duoData(P).areas.length>0, asked without working all of them out. The strip in
+   Statistics asks on every draw (test/perf-budget.test.js: it drew in 3.2 copies of the state, over the budget of 3). */
+const duoHas=P=>stMemo('duoHas',[P.a.from,P.b.from,P.n],()=>P.n>=DUO_DAYS&&(!duoGymMiss(P)||DUO_AREAS.slice(1).some(x=>((x[1](P)||{}).rows||[]).length>0)));
 function duoData(P){
   return stMemo('duoData',[P.a.from,P.b.from,P.n],function(){
     const out={tot:[],areas:[],charts:[],miss:[]}; if(P.n<DUO_DAYS)return out;
     const has={};
-    [['gym',duoGym],['run',p=>duoMove(p,'run')],['bike',p=>duoMove(p,'bike')],['other',duoOther],['body',duoBody],['food',duoFood]].forEach(function(x){
+    DUO_AREAS.forEach(function(x){
       const r=x[1](P); if(r.rows&&r.rows.length){out.areas.push({k:x[0],rows:r.rows});r.rows.forEach(o=>{has[x[0]+' '+o.k]=1})}
       out.miss.push(...(r.miss||[]));
     });

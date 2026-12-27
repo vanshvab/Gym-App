@@ -630,6 +630,8 @@ function viewHistory(){
   if(all.length>HISTN)h+='<button class="btn block" style="margin-top:16px" onclick="HISTN+=30;render()">Показати ще</button>';
   return h;
 }
+/* A set measured by distance or time, in words: "1.6 km · 10 min", "0:45". */
+const histSpan=(x,tk)=>[x.km>0?t('acts.km',{v:fmtNum(x.km)}):'',x.sec>0?(tk==='time'?fmtDur(x.sec):actTime(x.sec/60)):''].filter(Boolean).join(' · ');
 function histOpen(id){
   const s=ST.sessions.find(x=>x.id===id);if(!s)return;
   const st=sessionStats(s);
@@ -647,7 +649,8 @@ function histOpen(id){
      D for drops, F for failure. Real sets differ — 12, 11, 9 — and the list
      shows exactly that; RIR on the right when it was rated. */
   s.entries.forEach(e=>{
-    const done=(e.sets||[]).filter(x=>x.done!==false&&(x.reps||x.w));
+    /* A treadmill's set is kilometres and minutes, a hold's is seconds: they were left out of this sheet. */
+    const tk=exTrack(exById(e.exId)), done=(e.sets||[]).filter(x=>x.done!==false&&(x.reps||x.w||x.km>0||x.sec>0));
     if(!done.length)return;
     h+='<div class="hexd">'+exLink(e.exId,'hexn')+
       (e.was&&exById(e.was)?'<div class="tiny dim">'+esc(tr('замість'))+' '+esc(exTitle(e.was))+'</div>':'')+'<div class="hsl">';
@@ -655,7 +658,7 @@ function histOpen(id){
       const si=e.sets.indexOf(x), mk=setMark(x,e,si), kind=x.warm?'w':(x.fail||x.rir===0||x.rir==='0')?'f':x.drop?'d':'';
       const rir=x.warm||kind==='f'||x.rir===''||x.rir==null?'':'RIR '+x.rir;
       h+='<div class="hsr'+(kind?' '+kind:'')+'"><span class="hsm">'+mk+'</span>'+
-        '<span class="num grow">'+(x.w?(+x.w).toLocaleString(LOC())+' кг × ':'')+(x.reps||0)+'</span>'+
+        '<span class="num grow">'+(!x.reps&&(x.km>0||x.sec>0)?esc(histSpan(x,tk)):(x.w?(+x.w).toLocaleString(LOC())+' кг × ':'')+(x.reps||0))+'</span>'+
         (rir?'<span class="hsrir num">'+rir+'</span>':'')+'</div>';
     });
     h+='</div></div>';
