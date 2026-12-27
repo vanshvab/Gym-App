@@ -42,7 +42,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const m=ST.mesos[0];m.orig='own';m.days[0].slots[0].startW=77.5;m.days[0].slots[0].note='secret cue';
     ST.customEx.push({id:'u_mine',name:'Ivan press',uk:'',en:'Ivan press',pri:['chest'],sec:[],eq:'machine',t:'compound',uni:false,custom:true});
     m.days[0].slots[1].exId='u_mine';
-    const x=planDuplicate(m,'Second');x.orig='file';const f=planFolderAdd('Mass',{color:'blue',icon:'flame'});planMove(m,f);planMove(x,f);window.F=f;save();
+    const x=planDuplicate(m,'Second');x.orig='file';const f=planFolderAdd('Mass',{color:'blue',icon:'flame'});planMove(m,f);planMove(x,f);planLookSet(x,{color:'#99bf99',icon:'crown'});window.F=f;save();
     TAB='train';NAV=[];go('plans');planSheet(m.id);
   });
   await a.click('#scrim [data-act="send"]');await a.waitForSelector('#scrim [data-to="masha"]',{timeout:8000});
@@ -84,11 +84,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await b.evaluate(()=>document.querySelectorAll('.sharecard')[1].querySelector('[data-share="view"]').click());
     await b.waitForSelector('[data-prog="1"]',{timeout:8000});await b.click('[data-prog="1"]');await b.waitForTimeout(300);
     await b.click('.k-bar [data-share="add"]');await b.waitForTimeout(400);
-    const one=await b.evaluate(()=>({n:ST.mesos.length,last:ST.mesos[ST.mesos.length-1].name,f:planFolders().length}));
+    const one=await b.evaluate(()=>({n:ST.mesos.length,last:ST.mesos[ST.mesos.length-1].name,look:[planLook(ST.mesos[ST.mesos.length-1]).color,planLook(ST.mesos[ST.mesos.length-1]).icon],f:planFolders().length}));
     await b.evaluate(()=>navBack());await b.waitForSelector('[data-prog="1"]');await b.click('.k-bar [data-share="add"]');await b.waitForTimeout(400);
     const all=await b.evaluate(()=>({n:ST.mesos.length,f:planFolders().map(f=>[f.name,f.color,f.icon]),ex:ST.customEx.filter(e=>e.name==='Ivan press').length}));
     t(lang+': one program of a folder can be added alone, and the whole folder after it brings only the rest',()=>{
-      is(one,{n:was.n+2,last:'Second',f:0});is(all,{n:was.n+3,f:[['Mass','blue','flame']],ex:1})});
+      is(one,{n:was.n+2,last:'Second',look:['#99bf99','crown'],f:0});is(all,{n:was.n+3,f:[['Mass','blue','flame']],ex:1})});
     await b.reload();await b.waitForTimeout(800);
     const re=await b.evaluate(()=>ST.mesos.filter(m=>m.got).length);t(lang+': after a reload the three copies are there',()=>is(re,3));
     is(B.errors,[],'errors');await B.close();

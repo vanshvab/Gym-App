@@ -520,7 +520,9 @@ const EVENT_KINDS={
 };
 function lifeEvents(){const p=ST.profile;if(!p.events)p.events=[];return p.events}
 function addEvent(kind,date,note){
-  lifeEvents().unshift({kind:EVENT_KINDS[kind]?kind:'other',date:date||today(),note:(note||'').slice(0,160)});
+  /* An illness lasts until the person says it is over (domain/ill.js): one at a time. */
+  const ill=kind==='ill'; if(ill&&illNow())return;
+  lifeEvents().unshift({kind:EVENT_KINDS[kind]?kind:'other',date:date||today(),note:(note||'').slice(0,160),...(ill?{end:null}:{})});
   lifeEvents().splice(12);
   save();
 }

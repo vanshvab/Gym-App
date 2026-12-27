@@ -7,9 +7,18 @@
 
 /* Which half and which side of the body: a leg day shows the legs, what hurts is turned to the front. */
 function dyLook(m,i){
-  const legs=MUS_GROUPS.find(G=>G.k==='legs').mus, w={};
+  const w={};
   dayMuscles(m,i).forEach(k=>{const s=soreNow(k), l=s?s.level:0;w[k]=l===2?'hurt':l===1?'near':1});
-  const ks=Object.keys(w), sore=ks.filter(k=>w[k]!==1), look=sore.length?sore:ks;
+  return dyTurn(w);
+}
+/* The workout done today: what it really trained, not what its day in the plan holds. */
+function dyDid(m){
+  const w={}, d=today();
+  (ST.sessions||[]).forEach(s=>{if(s.mesoId===m.id&&s.date===d)Object.keys(sessMuscles(s)).forEach(k=>{w[k]=1})});
+  return dyTurn(w);
+}
+function dyTurn(w){
+  const legs=MUS_GROUPS.find(G=>G.k==='legs').mus, ks=Object.keys(w), sore=ks.filter(k=>w[k]!==1), look=sore.length?sore:ks;
   const seen=side=>look.filter(k=>BPL_PATH[bplSex()+(side==='b'?'-back':'-front')][k]).length;
   return{w:w,side:seen('b')>seen('f')?'b':'f',low:ks.length>0&&ks.filter(k=>legs.indexOf(k)>=0).length*2>ks.length};
 }
@@ -72,22 +81,33 @@ function dyCondRow(m,w,i){
 }
 const dyOther=(m,wide)=>'<button class="btn '+(wide?'block ':'')+'dc-other" id="otherday" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>';
 
+/* The next workout under the figure, on one line there: 22 px down to 16. The card's own padding takes 76 px of the width. */
+function dyNextFs(name){
+  const col=Math.min(window.innerWidth,430)-76;
+  for(let fs=22;fs>16;fs--)if(dyLines(name,fs,col)===1)return fs;
+  return 16;
+}
+const dyFigure=L=>'<div class="dy-pic" aria-hidden="true">'+bplBody(L.side,L.w,undefined,undefined,dyHow(L))+'</div>';
+
 /* i: the recommended day, -1 when the week has nothing open. */
 function gymDayCard(m,w,i){
   const d=m.days[i], P=planToday(m,w), name=dayBare(d.name);
   if(P.rest){
-    const n=weekRecDay(m,w,Date.now()+P.left*864e5).day;
-    return'<div class="hero dc dy rest" data-next="'+(n<0?i:n)+','+w+'"><div class="dy-pic" aria-hidden="true"><img class="gy-sc" src="/img/places/armchair.webp" alt=""></div><div class="dy-in">'+
-      dyDay(P.day)+dyName(t(P.done?'train.restDone':'train.rest'))+
-      '<div class="dy-next"><span>'+esc(P.left===1?t('train.restNext1'):t('train.restNextN',{n:P.left}))+'</span><b>'+esc(dayBare(m.days[n<0?i:n].name))+'</b></div></div>'+
+    /* The armchair is for a day of rest; the day of a workout keeps the mannequin, with what was trained (Ivan, 26 Dec:
+       «Тут фото не відповідає тренуванню»). */
+    const n=weekRecDay(m,w,Date.now()+P.left*864e5).day, D=P.done?dyDid(m):null, next=dayBare(m.days[n<0?i:n].name);
+    return'<div class="hero dc dy '+(D?'done'+(D.low?' low':''):'rest')+'" data-next="'+(n<0?i:n)+','+w+'">'+
+      (D?dyFigure(D):'<div class="dy-pic" aria-hidden="true"><img class="gy-sc" src="/img/places/armchair.webp" alt=""></div>')+'<div class="dy-in">'+
+      dyDay(P.day)+(D?dyName(t('train.restDone'),D.low):dyName(t('train.rest')))+
+      '<div class="dy-next"><span>'+esc(P.left===1?t('train.restNext1'):t('train.restNextN',{n:P.left}))+'</span><b'+(D?' style="font-size:'+dyNextFs(next)+'px"':'')+'>'+esc(next)+'</b></div></div>'+
       '<div class="dy-act one">'+dyOther(m,true)+'</div></div>';
   }
   const ex=(d.slots||[]).length, start=label=>'<button class="btn primary wkstart" onclick="startDay(\''+m.id+'\','+i+','+w+')">'+esc(label)+'</button>';
   if(!ex)return'<div class="hero dc dy empty" data-next="'+i+','+w+'"><div class="dy-in">'+dyDay(P.day)+dyName(name)+gyDayPin()+'<div class="tiny muted">'+esc(t('train.emptyHint'))+'</div></div>'+
     '<div class="dy-act one">'+start(t('train.emptyStart'))+'<button class="btn" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">'+esc(t('train.emptyFill'))+'</button></div></div>';
   /* A slot in a block carries no set count: this week's number comes from its ramp (plannedSets). */
-  const sets=d.slots.reduce((a,x,si)=>a+(plannedSets(m,i,si,w)||0),0), L=dyLook(m,i), more=openDays(m,w).length>1;
-  return'<div class="hero dc dy'+(L.low?' low':'')+'" data-next="'+i+','+w+'"><div class="dy-pic" aria-hidden="true">'+bplBody(L.side,L.w,undefined,undefined,dyHow(L))+'</div><div class="dy-in">'+
+  const sets=d.slots.reduce((a,x,si)=>a+(illPlanned(m,i,si,w)||0),0), L=dyLook(m,i), more=openDays(m,w).length>1;
+  return'<div class="hero dc dy'+(L.low?' low':'')+'" data-next="'+i+','+w+'">'+dyFigure(L)+'<div class="dy-in">'+
     dyDay(P.day)+dyName(name,L.low)+gyDayPin()+dayFigures(m,i,w,ex,sets)+'</div>'+dyCondRow(m,w,i)+
     /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */
     (typeof brainDayRows==='function'?brainDayRows(m,w,i):'')+

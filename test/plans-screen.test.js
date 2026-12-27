@@ -8,7 +8,7 @@
    (on, week 4 of 5) and four library programmes A B C D; two gyms, "My gym" (main) and "Home"; folders One, Two, Three.
    Written down by hand before the first run:
      PICTURES  71 files, one per id and none spare, each says inside that it is AI-generated; nothing is fetched at
-               install; an unknown id shows the plain folder; the chooser has 31 + 23, one marked, each named; a pick
+               install; an unknown id shows the plain folder; the chooser has 31 + 17 (the 23 things are for programmes), one marked, each named; a pick
                holds after a reload.
      FILTER    one row of chips only with two gyms. A and C are for Home, the block and B for My gym, D for none.
                C stands in Two. "Home": folder Two alone, saying 1 program, A in the list, no "Now" card. A gym deleted
@@ -74,7 +74,7 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   is(await v("planPicSrc('nonsense')+planPicSrc('')"),'/img/plans/f-plain.webp/img/plans/f-plain.webp','an unknown picture shows the plain folder');
   await v("(go('planPic',{id:'"+fol[0]+"'}),1)");await wait(250);
   is(await v("(function(){const b=[...document.querySelectorAll('#plpics .plpic')];return[b.length,b.filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.dataset.pic),b.every(x=>x.getAttribute('aria-label')),b.every(x=>x.querySelector('img').loading==='lazy'),new Set(b.map(x=>x.getAttribute('aria-label'))).size>40]})()"),
-    [71,['f-plain'],true,true,true],'the chooser: 71, the plain one marked, each with a name, loaded as they come into view');
+    [48,['f-plain'],true,true,true],'the chooser: 48, folders only (Ivan, 27 Dec), the plain one marked, each with a name, loaded as they come into view');
   await a.tap('[data-pic="f-ghost"]');await wait(300);
   is(await v("[NAV[NAV.length-1].screen,document.querySelector('"+tile(0)+" img').getAttribute('src')]"),['plans','/img/plans/f-ghost.webp'],'a tap keeps it: the tile wears the ghost');
   await p.reload({waitUntil:'load'});await wait(700);await v("(window.PT="+JSON.stringify(P)+",1)");
@@ -149,7 +149,7 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   seen=await finger(await at(row(P.A)),await at('#pltnew'),{see:"[document.querySelectorAll('.pdinto').length,!!document.querySelector('.plfly')]"});
   is([seen,await v("planFolderOf(ST.mesos.find(m=>m.id==='"+P.A+"'))"),await v("planFolders().length"),await v("NAV[NAV.length-1].screen")],[[0,true],'',3,'plans'],'a programme held over it lights nothing and is filed nowhere');
   await a.tap('#pltnew');await wait(300);
-  is(await v("[NAV[NAV.length-1].screen,document.querySelectorAll('#pf_pics .plpic').length]"),['planFolder',71],'a tap opens the form of a new folder, with the pictures');
+  is(await v("[NAV[NAV.length-1].screen,document.querySelectorAll('#pf_pics .plpic').length]"),['planFolder',48],'a tap opens the form of a new folder, with the pictures');
   await p.fill('#pf_name','Four');await a.tap('#pf_pics [data-v="f-eyes"]');await a.tap('#pf_save');await wait(350);
   is(await v("planFolders().map(f=>[f.name,f.pic]).pop()"),['Four','f-eyes'],'made with its name and its picture');
   await v("(planFolderDelete(planFolders().pop().id),1)");

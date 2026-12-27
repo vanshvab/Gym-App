@@ -177,20 +177,127 @@ let PH=null;
 /* Choosing the phase and its rate is a screen, not a popup: it has fields and
    a keyboard. A phase already planned for a later day (planPhase) is what the
    screen opens on, so it can be seen and changed. */
-function phaseSheet(){
+function phaseSheet(stay){
   const ph=curPhase(), lean=leanMass(), n=ph.next;
   const src=n&&n.start>today()?n:ph;
   PH={kind:src.kind,was:ph.kind,preset:src.preset,weeks:src.weeks||'',start:src.start||'',bf:lean?lean.pct:'',meals:mealsPerDay()};
-  go('phase',{});
+  PH.o=phaseKey();
+  if(!stay)go('phase',{});
 }
+/* The goal was changed on this screen: it stays, and its top now shows the new goal with its first week. */
+function phaseStay(){
+  if(!(NAV.length&&NAV[NAV.length-1].screen==='phase'))return false;
+  phaseSheet(true);render();window.scrollTo(0,0);
+  return true;
+}
+/* What the screen opened with against what it holds now: Save shows only when they differ, or no pace was chosen yet. */
+function phaseKey(){return JSON.stringify([PH.kind,PH.preset,+PH.weeks||0,PH.start||'',String(PH.bf==null?'':PH.bf),+PH.meals])}
+const phaseDirty=()=>!PH.o||curPhase().fresh===true||PH.o!==phaseKey();
+/* Typing the body fat: Save comes with the next drawing, which waits until the typing ends (renderBg). */
+function phaseTyped(){const was=phaseDirty();phaseRead();if(phaseDirty()!==was)renderBg()}
 /* A pill was tapped: redraw in place, keeping what was typed. */
 function phaseDraw(){
   if(NAV.length&&NAV[NAV.length-1].screen==='phase'){render();return}
   phaseSheet();
 }
+/* One switch, one card under it, the pace, the dates. The switch stands above everything it changes, so it never moves
+   under the finger. What is tapped is saved by the one button at the bottom, which is there only when something differs. */
 function viewPhase(){
   if(!PH)phaseSheet();
-  return uiScreen({title:t('food.phTitle'),body:phaseBody()});
+  const other=PH.kind!==PH.was, later=isDay(PH.start)&&PH.start>today();
+  return uiScreen({title:t('food.phTitle'),body:'<div class="phs" data-act="'+PH.was+'">'+phaseBody()+'</div>',
+    bar:phaseDirty()?uiBtn(other?t(later?'food.phPlanBtn':'food.phSwitch',{to:gkName(PH.kind)}):t('food.phSave'),'phaseSave()','primary'):''});
+}
+/* ---------- the way to the goal, drawn ----------
+   The corridor is the chosen pace, from its slow edge to its fast one (dietPresets lo/hi, % of the first weight a week);
+   the line is the weight trend (trendSeries). Inside the corridor is on plan. o: kind, pre, w0 the weight it starts from,
+   d0 its day, weeks, line [{date,trend}] or none. '' when there is no weight to start from. */
+function phasePath(o){
+  if(!(o.w0>0)||!isDay(o.d0))return'';
+  const W=320,H=132,T=20,B=108,L=2,R=318, days=Math.max(1,o.weeks*7), sg=dietSign(o.kind), wk=o.weeks;
+  const at=pct=>o.w0*(1+pct/100*wk), e1=at(sg?sg*o.pre.lo:DIET.MAINT_BAND), e2=at(sg?sg*o.pre.hi:-DIET.MAINT_BAND), aim=at(sg*o.pre.pct); let about=sg!==0;
+  const line=(o.line||[]).filter(x=>x.trend!=null&&x.date>=o.d0), all=[o.w0,e1,e2].concat(line.map(x=>x.trend));
+  const mn=Math.min.apply(null,all), mx=Math.max.apply(null,all), sp=(mx-mn)||1;
+  const x=d=>L+(R-L)*Math.min(1,Math.max(0,d/days)), y=v=>B-(v-mn)/sp*(B-T), f=n=>n.toFixed(1);
+  let g='<path class="phband" d="M'+f(x(0))+' '+f(y(o.w0))+' L'+f(R)+' '+f(y(e1))+' L'+f(R)+' '+f(y(e2))+' Z"/>'+
+    '<path class="phaim" d="M'+f(x(0))+' '+f(y(o.w0))+' L'+f(R)+' '+f(y(aim))+'"/>', now='';
+  if(line.length>1){
+    const last=line[line.length-1], lx=x(dayGap(o.d0,last.date)), ly=y(last.trend);
+    g+='<path class="phline" d="M'+line.map(q=>f(x(dayGap(o.d0,q.date)))+' '+f(y(q.trend))).join(' L')+'"/><circle class="phdot" cx="'+f(lx)+'" cy="'+f(ly)+'" r="5"/>';
+    const up=sg<0||ly>(T+B)/2, tx=Math.min(R-34,Math.max(L+46,lx+(sg<0?16:0)));
+    if(lx>W*0.6)about=false;   // two figures side by side would run into each other
+    now='<text class="phnowt" x="'+f(tx)+'" y="'+f(up?Math.max(14,ly-12):Math.min(B,ly+22))+'" text-anchor="middle">'+esc(t('food.phKg',{v:fmtFix(last.trend,1)}))+'</text>';
+  }
+  const day=d=>esc(fmtDate(d,{day:'numeric',month:'short'}));
+  return'<svg class="phpath" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(t('food.phPathA11y',{a:fmtFix(o.w0,1),b:fmtFix(aim,1),n:wk}))+'">'+g+now+
+    '<text x="'+L+'" y="'+(H-4)+'">'+day(o.d0)+'</text><text x="'+R+'" y="'+(H-4)+'" text-anchor="end">'+day(addDays(o.d0,days))+'</text>'+
+    (about?'<text x="'+R+'" y="'+f(sg<0?Math.max(14,y(o.w0)+(y(e1)-y(o.w0))*0.7-8):T-8)+'" text-anchor="end">'+esc(t('food.phAbout',{v:fmtFix(aim,1)}))+'</text>':'')+'</svg>';
+}
+/* A figure of the card: what, the number, what it is held against. With `go` it opens the screen that explains it. */
+function phaseTile(o){
+  const tag=o.go?'button type="button" onclick="'+uiAttr(o.go)+'"':'div';
+  return'<'+tag+' class="phtile"><span class="phtile-l">'+(o.k?'<i class="'+o.k+'" aria-hidden="true"></i>':'')+esc(o.l)+'</span>'+
+    '<b class="num">'+esc(o.v)+'</b><span class="phtile-s num">'+esc(o.s||'')+'</span></'+(o.go?'button':'div')+'>';
+}
+/* The goal in force (Ivan, 27 Dec: «не зрозуміло, що в мене зараз активовано», «воно показує, скільки тобі лишилося, на
+   якому ти етапі, як ти гарно чи погано слідуєш цьому плану»). Every figure is the engine's own: phaseWeek, paceNow,
+   realVsPlan, goalWeeks. */
+function phaseNowCard(){
+  const ph=curPhase(), wk=phaseWeek(ph), pre=dietPreset(ph.kind,ph.preset), s=trendSeries(Math.max(30,phaseDays(ph)||0)), w=trendAt(s,today());
+  const end=isDay(ph.start)&&ph.weeks>0?addDays(ph.start,ph.weeks*7):'', left=end?dayGap(today(),end):0;
+  const pc=ph.fresh?null:paceNow(), pl=dietPaceLine(pc), days=phaseDays(ph), g=foodState().goals||{};
+  /* only the days of this goal are judged by it: three at least, as realVsPlan asks */
+  const rv=days!=null&&days<3?null:realVsPlan(Math.min(REAL_DAYS,days==null?REAL_DAYS:days));
+  const gw=+ST.profile.goalW||0, gwk=w?goalWeeks(dietSign(ph.kind)*pre.pct/100*w):0;
+  const week=wk?(ph.weeks>0&&left>0?t('food.phWeekOf',{n:wk,of:ph.weeks}):t('food.phWeekN',{n:wk})):t('food.phNoStart');
+  const path=wk&&!ph.fresh?phasePath({kind:ph.kind,pre,w0:ph.startW>0?+ph.startW:trendAt(s,ph.start),d0:ph.start,weeks:Math.max(ph.weeks||0,wk+(ph.weeks>0?0:1)),line:s}):'';
+  const judged=!!pl&&pl.code!=='early', ok=rv&&Math.abs(rv.kcalOff)<=REAL_KCAL;
+  const v=ph.fresh?{k:'warn',t:t('food.phFresh')}:judged?pl:{k:'',t:t(pl?'food.phEarly':'food.phPaceNone')};
+  return'<div class="card phcard"><div class="phhead"><div><span class="tiny dim phnow-e">'+esc(t('food.phNow'))+'</span><b class="phname">'+esc(DIET_KIND_N[ph.kind])+'</b></div>'+
+      '<span class="phweek num">'+esc(week)+'</span></div>'+
+    '<p class="phsay"><i class="'+v.k+'" aria-hidden="true"></i>'+esc(v.t)+'</p>'+path+
+    '<div class="phtiles">'+
+      phaseTile({l:t('food.phTLeft'),v:end?t('food.phDays',{n:Math.max(0,left)}):'—',s:end?t('food.phTill',{date:fmtDate(end,{day:'numeric',month:'short'})}):t('food.phNoEnd')})+
+      phaseTile({l:t('food.phPace'),k:judged?pl.k:'',v:judged?t('food.phKg',{v:fmtSigned(pc.got,2)}):'—',s:pc?t('food.phTAim',{v:fmtSigned(pc.aim,2)}):t('food.phTWeigh'),go:"go('foodAn',{k:'goal'})"})+
+      phaseTile({l:t('food.phTFood'),k:rv?(ok?'ok':'warn'):'',v:fmtNum(rv?rv.kcal:+g.kcal||0),s:rv?t('food.phTOf',{v:fmtNum(rv.goalKcal)}):t('food.kcalDay'),go:"go('foodAn',{k:'bal'})"})+
+    '</div>'+(gwk?'<p class="tiny muted num phgoal">'+esc(t('food.phToGoal',{gw:fmtFix(gw,1),n:gwk}))+'</p>':'')+phaseNextLine(ph)+'</div>';
+}
+/* Another goal, only being looked at: the same card, its path from today and what it changes. Nothing is written until the
+   button under the screen is tapped and the change is confirmed (goalAsk). */
+function phaseLookCard(){
+  const v=goalPreview(PH.kind,PH.preset), pre=dietPreset(PH.kind,PH.preset), cur=curPhase(), cp=dietPreset(cur.kind,cur.preset), n=cur.next;
+  const planned=n&&n.start>today()&&!phaseDirty(), w=trendAt(trendSeries(30),today()), wk=Math.round(+PH.weeks)||0;
+  const d0=isDay(PH.start)&&PH.start>today()?PH.start:today(), rate=(k,p)=>w?(dietSign(k)?fmtSigned(dietSign(k)*p.pct/100*w,2):'±0'):'—';
+  return'<div class="card phcard look"><div class="phhead"><div><span class="tiny dim">'+esc(t(planned?'food.phLookPlan':'food.phLook'))+'</span><b class="phname">'+esc(DIET_KIND_N[PH.kind])+'</b></div>'+
+      '</div>'+
+    '<div class="phhead phstay"><p class="phsay"><i class="acc" aria-hidden="true"></i>'+esc(t('food.phLookS',{from:gkName(PH.was)}))+'</p>'+
+      '<button type="button" class="k-btn phback" onclick="phaseBackTo()">'+esc(t('food.phLookBack'))+'</button></div>'+
+    phasePath({kind:PH.kind,pre,w0:w,d0,weeks:wk||4})+
+    '<div class="phtiles">'+
+      phaseTile({l:t('food.phTKcal'),v:v.kcalTo?fmtNum(v.kcalTo):'—',s:v.kcalFrom?t('food.phTNow',{v:fmtNum(v.kcalFrom)}):''})+
+      phaseTile({l:t('food.phPace'),v:w?t('food.phKg',{v:rate(PH.kind,pre)}):'—',s:t('food.phTNow',{v:rate(PH.was,cp)})})+
+      phaseTile({l:t('food.phDuration'),v:wk?t('food.phWk',{n:wk}):'—',s:wk?t('food.phTill',{date:fmtDate(addDays(d0,wk*7),{day:'numeric',month:'short'})}):t('food.phNoEnd')})+
+    '</div></div>';
+}
+function phaseBackTo(){
+  phaseRead();
+  const ph=curPhase(), bf=PH.bf, meals=PH.meals;
+  PH=Object.assign(PH,{kind:ph.kind,preset:ph.preset,weeks:ph.weeks||'',start:ph.start||'',bf,meals});
+  PH.o=phaseKey();
+  phaseDraw();
+}
+/* The pace: one slider with a stop per preset and its name under it; what the chosen one means stands above. The texts of all
+   stops share one cell, so the screen keeps its height while the handle moves. */
+function phaseStep(i){const p=dietPresets(PH.kind)[i];if(p)phasePick(p.id)}
+function phasePaceCard(w){
+  const ps=dietPresets(PH.kind), at=Math.max(0,ps.findIndex(p=>p.id===PH.preset));
+  return'<div class="card phpace"><div class="phopts">'+ps.map((p,i)=>'<div class="phopt'+(i===at?' on':'')+'"'+(i===at?'':' aria-hidden="true"')+'>'+
+      '<b class="phkg num">'+esc(w?rateKg(PH.kind,p,w):ratePct(PH.kind,p))+'</b>'+
+      /* The preset named "recommended" already says so; only another one gets the badge. */
+      (p.rec&&p.id!=='rec'?'<span class="pill ok phrec">'+esc(t('food.phRec'))+'</span>':'')+(w?'<span class="tiny muted num">'+esc(ratePct(PH.kind,p))+'</span>':'')+
+      '<p class="tiny muted">'+esc(p.cost)+'</p></div>').join('')+'</div>'+
+    (ps.length>1?'<div>'+uiStep({steps:ps.map(p=>tr(p.n)),cur:at,fn:'phaseStep',id:'phpace',label:t('food.phPace')})+
+      '<div class="phstops" role="radiogroup" aria-label="'+esc(t('food.phPace'))+'">'+ps.map((p,i)=>'<button type="button" role="radio" aria-checked="'+(i===at)+'" onclick="phasePick(\''+p.id+'\')">'+esc(p.n)+'</button>').join('')+'</div></div>':'')+'</div>';
 }
 /* What was typed is kept across a redraw. Weeks and start are not typed: the
    stepper and the start choices write PH themselves. */
@@ -233,39 +340,27 @@ function phaseDuration(){
   const rows=[dur,start];
   if(end)rows.push(uiRow({label:t('food.phEnd'),raw:true,value:phaseDay(end)}));
   const later=st&&st>today()?'<p class="tiny muted phnote"><b class="phwhen">'+esc(t('food.phStartsOn',{date:phaseDay(st),when:t('food.phInDays',{n:dayGap(today(),st)})}))+'</b><br>'+esc(t('food.phUntil'))+'</p>':'';
-  return'<div class="sectitle">'+esc(t('food.phWhen'))+'</div>'+uiStack(uiList(rows),later,'<p class="tiny muted phnote">'+esc(PHASE_LEN[PH.kind])+'</p>');
+  return phaseHead('food.phWhen','len')+uiStack(uiList(rows),later);
+}
+/* A title with its explanation behind the (i), not a caption that stands there for good. */
+function phaseHead(key,info){return'<div class="sectitle phsec">'+esc(t(key))+uiInfo({label:t('food.phInfo',{what:t(key)}),onclick:"phaseInfo('"+info+"')"})+'</div>'}
+function phaseInfo(k){
+  sheet('<h3>'+esc(t(k==='len'?'food.phWhen':'food.phCalc'))+'</h3><p class="sm muted">'+esc(k==='len'?PHASE_LEN[PH.kind]:t('food.phBfNote'))+'</p>');
 }
 function phaseBody(){
-  const w=trendAt(trendSeries(30),today());
-  /* Three questions, three blocks: which phase (a segmented control), how
-     fast (one radio card per pace: the kg/week figure is the headline, the %
-     and the trade-off under it, sources folded away), and the details. */
+  const w=trendAt(trendSeries(30),today()), cur=dietPresets(PH.kind).find(p=>p.id===PH.preset);
   /* The kit's one switch (uiSeg): a value picker inside the screen, not pinned. */
   let h=uiSeg({items:DIET_KINDS.map(k=>[k,tr(DIET_KIND_N[k])]),cur:PH.kind,label:t('food.phTitle'),act:'phaseKind({v})',id:'phkind'})+
-    '<div class="sectitle">'+esc(t('food.phPace'))+'</div><div class="stack" style="gap:8px">';
-  dietPresets(PH.kind).forEach(p=>{
-    const on=p.id===PH.preset, kg=w?rateKg(PH.kind,p,w):'';
-    /* The preset named "recommended" already says so; only the others get the badge. */
-    const badge=p.rec&&p.id!=='rec'?'<span class="pill ok" style="min-height:24px;padding:0 9px;font-size:11px">'+esc(t('food.phRec'))+'</span>':'';
-    h+='<button class="choice" role="radio" aria-checked="'+on+'" onclick="phasePick(\''+p.id+'\')">'+
-      '<span class="dot"></span><span class="grow">'+
-      '<span class="spread phhd"><b>'+esc(p.n)+'</b>'+badge+'</span>'+
-      (kg?'<span class="num" style="display:block;font-weight:600;margin-top:4px">'+kg+'</span>':'')+
-      '<span class="tiny dim num" style="display:block;margin-top:2px">'+ratePct(PH.kind,p)+'</span>'+
-      (on?'<span class="tiny muted" style="display:block;margin-top:8px">'+esc(p.cost)+'</span>':'')+
-      '</span></button>';
-  });
-  h+='</div>';
-  const cur=dietPresets(PH.kind).find(p=>p.id===PH.preset);
+    (PH.kind===PH.was?phaseNowCard():phaseLookCard())+
+    '<div class="sectitle">'+esc(t('food.phPace'))+'</div>'+phasePaceCard(w);
   if(cur&&cur.why&&cur.why.length)
     h+='<details class="why"><summary>'+esc(t('food.phWhy'))+'</summary>'+cur.why.map(y=>'<p>'+esc(y.t)+
       '<span>'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</span></p>').join('')+'</details>';
   h+=phaseDuration()+
-    '<div class="sectitle">'+esc(t('food.phCalc'))+'</div>'+
-    '<div class="row"><label class="field grow"><span>'+esc(t('food.phBf'))+'</span>'+uiPadField({id:'ph_bf',value:PH.bf,label:'',max:5,attrs:' data-selall placeholder="—"'})+'</label>'+
-    '<label class="field grow"><span>'+esc(t('food.phMeals'))+'</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
-    '<p class="tiny muted" style="margin:8px 0 0">'+esc(t('food.phBfNote'))+'</p>'+
-    '<button class="btn block primary" style="margin-top:16px" onclick="phaseSave()">'+esc(t('food.phSave'))+'</button>';
+    phaseHead('food.phCalc','calc')+
+    '<div class="k-list phcalc"><label class="k-row"><span class="k-main"><span class="k-label">'+esc(t('food.phBf'))+'</span></span>'+
+      uiPadField({id:'ph_bf',value:PH.bf,label:'',max:5,oninput:'phaseTyped()',attrs:' data-selall placeholder="—"'})+'</label>'+
+    '<label class="k-row"><span class="k-main"><span class="k-label">'+esc(t('food.phMeals'))+'</span></span><select id="ph_m" onchange="phaseRead();phaseDraw()">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>';
   return h;
 }
 function phaseSave(){
@@ -287,8 +382,10 @@ function phaseSave(){
     return;
   }
   if(goalAsk(PH.kind,phaseSave,PH.preset))return;   // another goal: named and confirmed first (ui/screen-strategy.js)
+  const turned=PH.kind!==PH.was;
+  if(turned)rampStart();   // the question promised the calories step by step (goalPreview), as goalChange does
   const res=startPhase({kind:PH.kind,preset:PH.preset,weeks,start});
-  back();
+  if(!(turned&&phaseStay()))back();
   if(res.targets)toast(t('food.phSaved'));
   else if(checkIn())weekAnOpen();
   else toast(t('food.phSavedLater'));

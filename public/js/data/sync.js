@@ -1062,12 +1062,14 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   ['settings','ibeep'],
   /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */
   ['settings','cards'],
+  /* What the comparison of two periods shows (domain/compare-sets.js): each set one answer, deleted (false) included. */
+  ['settings','duo'],
   /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
   ['food','rfav'],
   /* The folders of the programmes: flat maps, every value one answer of
      its own (domain/plan-folders.js). */
   ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
-  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],
+  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],['plans','pgoal'],
   ['plans','fpic'],['plans','pgym'],['plans','lname'],['plans','lcolor'],['plans','lord'],['plans','plab'],
   'plans'];                              // and the one plain value beside them: plans.sort
 const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};

@@ -7,22 +7,38 @@
 
 /* The tile a folder or a programme is known by: its icon, in its colour. */
 function planTile(ic,color){
-  return'<span class="k-ic pltile"'+(color?' data-c="'+color+'"':'')+' aria-hidden="true">'+icon(ic,20)+'</span>';
+  return'<span class="k-ic pltile"'+planHue(color)+' aria-hidden="true">'+icon(ic,20)+'</span>';
 }
+/* A programme's colour on what wears it: a name is drawn by index.html, the person's own is handed to the same rules. */
+const planHue=c=>!c?'':c[0]==='#'?' data-c="own" style="--c:'+c+';--lb:'+c+'"':' data-c="'+c+'"';
+/* A programme's icon: the thing in 3D, one of the old line icons picked before, or what every programme has. */
+const PLAN_THING_AT={dumbbell:'more/gym',plates:'pro/pair',stack:'more/limits'};
+const planThingSrc=k=>'/img/'+(PLAN_THING_AT[k]?PLAN_THING_AT[k]+'-'+bplTheme():'plans/'+k)+'.webp';
+const planThingImg=k=>'<img class="plthing" src="'+planThingSrc(k)+'" alt="" width="44" height="44" loading="lazy" decoding="async" draggable="false">';
+function planThingTile(ic,color){const k=planThing(ic);return k?planThingImg(k):planTile(ic||'meso',color)}
 /* One programme as a row: its name, and under it what it is and where it stands.
-   A bar in its label's colour, the labels as words, then the gym when one is
+   A bar in its label's colour, its icon when one is chosen, the labels as words, then the gym when one is
    known; with no label, how many days it has. A block that is on, left
    unfinished or finished says that first. D is worked out once for a list
    (planRowData). A row in the search (`found`) is neither dragged nor swiped. */
 const planRowData=()=>({gyms:planGymMap(),labels:planLabels()});
-function planRowBits(m,D){
-  const st=planStatus(m), g=D.gyms[m.id], tags=planLabelsOf(m,D.labels), hue=(tags.find(l=>l.color)||{}).color||planLook(m).color;
+/* What the programme is for, on a line of its own; nothing without one. One goal at a time (Ivan, 27 Dec: «всі дані
+   повинні дружити»): the record it is preparing for (plan-peak.js) while that is on, else the lifter's own words.
+   The goal of the food (profile.goal, the diet phase) is another thing and is neither read nor changed here. */
+const planPeakAhead=m=>peakOn(m)&&m.peak.test>=today();
+function planGoalText(m,look){
+  if(planPeakAhead(m))return t('plans.goalPeak',{name:m.peak.lifts.map(x=>exTitle(x)).join(', '),date:fmtDate(m.peak.test,{day:'numeric',month:'long'})});
+  const g=(look||planLook(m)).goal; return g?t('plans.goalIs',{goal:g}):'';
+}
+function planGoalHtml(m,look){const g=planGoalText(m,look);return g?'<span class="plgoal">'+esc(g)+'</span>':''}
+function planRowBits(m,D,as){
+  const look=as||planLook(m), st=planStatus(m), g=D.gyms[m.id], tags=planLabelsOf(m,D.labels), hue=(tags.find(l=>l.color)||{}).color||look.color;
   const at=st.weeks?t('train.planAtWeek',{w:st.week,of:st.weeks}):t('train.planAtWeekPlain',{w:st.week});
   const word=st.s==='active'?t('plans.stActive')+', '+at:st.s==='stopped'?t('plans.stStopped')+', '+at:st.s==='done'?t('plans.stDone'):'';
   const bits=(word?['<span class="plst">'+esc(word)+'</span>']:[]).concat(tags.map(l=>'<span class="pltagw"'+(l.color?' data-c="'+l.color+'"':'')+'>'+esc(l.name)+'</span>'));
-  if(!bits.length)bits.push('<span>'+esc(t('plans.daysN',{n:m.days.length}))+'</span>');
+  if(!bits.length)bits.push('<span>'+esc(st.weeks?t('plans.perWeek',{n:m.days.length})+' · '+t('plans.weeksN',{n:st.weeks}):t('plans.daysN',{n:m.days.length}))+'</span>');
   if(g)bits.push('<span>'+esc(gyName(gymFace(g)))+'</span>');
-  return{st:st.s,bar:'<i class="plbar"'+(hue?' data-c="'+hue+'"':'')+' aria-hidden="true"></i>',sub:bits.join(' ')};
+  return{st:st.s,bar:'<i class="plbar"'+planHue(hue)+' aria-hidden="true"></i>'+(look.icon?planThingTile(look.icon,look.color):''),sub:planGoalHtml(m,look)+bits.join(' ')};
 }
 function planRowHtml(m,D,found){
   const x=planRowBits(m,D);

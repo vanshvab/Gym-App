@@ -17,7 +17,9 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), wait=()=>P.settled();
   const run=async js=>{await ev(j=>{(0,eval)(j);render()},js);await wait()};
   const tap=async sel=>{must(await pg.$(sel),'nothing at '+sel);await P.tap(sel)};
-  const cell=(a,r)=>ev(([a,r])=>{const x=document.querySelector('.pp-area[data-a="'+a+'"] tr[data-r="'+r+'"]');return x?[...x.querySelectorAll('td')].map(c=>c.textContent):null},[a,r]);
+  /* now, then, the change, as they stand on the row in the look that is on */
+  const cell=(a,r)=>ev(([a,r])=>{const x=document.querySelector('.pp-area[data-a="'+a+'"] [data-r="'+r+'"]');if(!x)return null;if(x.tagName==='TR')return[...x.querySelectorAll('td')].map(c=>c.textContent);
+    const hi=x.querySelector('.hi');return[hi.textContent,[...hi.parentNode.children].find(c=>c!==hi&&c.textContent).textContent,x.querySelector('.pp-d').textContent]},[a,r]);
   const nav=()=>ev(()=>NAV.map(x=>x.screen)), pair=()=>ev(()=>{const p=ppPair();return[p.a.id,p.b.id]});
   await run(S.FILL+';'+S.CLEAR);
 
@@ -31,31 +33,58 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await run("NAV=[{screen:'periods',params:{}}]");
     is(await cell('food','kcal'),['2,480','2,610','−5%']);is(await cell('food','prot'),['148','112','+32%']);is(await cell('body','rhr'),['54','59','−5']);
   });
-  await t('no change is coloured: less weight and fewer calories read as every other figure',async()=>{
-    const c=await ev(()=>[...new Set([...document.querySelectorAll('.pp-t td:last-child b')].map(b=>getComputedStyle(b).color))]);is(c.length,1,c.join(' '));
-    is(c[0],await ev(()=>getComputedStyle(document.querySelector('.pp-t tbody th b')).color));
+  await t('bars, lines and the table say the same figures; the table is the look the screen always had',async()=>{
+    for(const l of ['lines','table','bars']){await run("viewSet('periods.look','"+l+"')");is(await cell('food','kcal'),['2,480','2,610','−5%'],l);is(await cell('body','rhr'),['54','59','−5'],l)}
   });
-  await t('the switch changes the line and nothing else moves; a finger reads a week in the place of the unit',async()=>{
-    const y=()=>ev(()=>[document.querySelector('.pp-ch').offsetHeight,document.querySelector('.pp-area').offsetTop]), y0=await y();
-    await tap('#seg-periods button[data-v="run"]');is(await ev(()=>document.querySelector('.pp-hd h3').textContent),'Running by week');is(await y(),y0);
-    const b=await (await pg.$('.pp-svg')).boundingBox();await pg.touchscreen.tap(b.x+b.width-6,b.y+80);
-    const l=await ev(()=>duoData(ppPair()).charts.find(c=>c.k==='run')), f=v=>String(Math.round(v*10)/10);
-    is(await ev(()=>document.querySelector('.pp-read').textContent),'wk 13: '+f(l.a[12])+' and '+f(l.b[12]));is(await y(),y0,'reading moved the page');
+  await t('the change in both ways, and the kilometres of the whole period',async()=>{
+    await run("viewSet('periods.diff','b');viewSet('periods.vol','a')");is(await cell('food','kcal'),['2,480','2,610','−5%−130']);is(await cell('body','rhr'),['54','59','−5−8%']);
+    const km=await ev(()=>sum(ST.activities.filter(a=>a.type==='run'&&a.date>='2026-09-01'&&a.date<='2026-11-30').map(a=>a.dist)));is((await cell('run','dist'))[0],String(Math.round(km*10)/10));
+    await run("viewSet('periods.diff','p');viewSet('periods.vol','w')");
+  });
+  await t('no change is coloured: less weight and fewer calories read as every other figure',async()=>{
+    const c=await ev(()=>[...new Set([...document.querySelectorAll('.pp-area .pp-d b')].map(b=>getComputedStyle(b).color))]);is(c.length,1,c.join(' '));
+    is(c[0],await ev(()=>getComputedStyle(document.querySelector('.pp-area .pp-rl b')).color));
+  });
+  await t('the way the chart counts changes the line and nothing else moves; a finger reads a week in the numbers over it',async()=>{
+    await run("viewSet('periods.chart','run')");
+    const y=()=>ev(()=>[document.querySelector('.pp-ch').offsetHeight,document.querySelector('.pp-area').offsetTop]), y0=await y(), nums=()=>ev(()=>[...document.querySelectorAll('.pp-read b')].slice(0,2).map(b=>b.textContent));
+    const l=await ev(()=>duoLine(ppPair(),'run')), f=v=>String(Math.round(v*10)/10), add=x=>x.reduce((a,b)=>a+b,0);
+    const svg=await pg.$('.pp-svg');await svg.scrollIntoViewIfNeeded();const b=await svg.boundingBox();await pg.touchscreen.tap(b.x+await ev(()=>PPNOW.x0/PPNOW.W)*b.width+2,b.y+80);is(await nums(),[f(l.a[0]),f(l.b[0])]);is(await y(),y0,'reading moved the page');
+    await tap('#seg-periodmode button[data-v="c"]');is(await nums(),[f(add(l.a)),f(add(l.b))]);is(await y(),y0);
+    await tap('#seg-periodmode button[data-v="d"]');is(await ev(()=>document.querySelectorAll('.pp-svg .pp-dot').length),13);is(await y(),y0);
+    await tap('#seg-periodmode button[data-v="w"]');
+  });
+  await t('a row opens its chart on the whole screen, with every week in a table; Back returns; another figure is chosen from a list',async()=>{
+    await tap('.pp-area[data-a="run"] [data-r="far"]');is(await nav(),['periods','periodChart']);
+    is(await ev(()=>[document.querySelectorAll('.pp-wk tbody tr').length,document.querySelectorAll('#seg-periodmode button').length]),[13,2],'a longest run does not add up');
+    await tap('.k-back');is(await nav(),['periods']);await tap('.pp-what');await tap('.sheet [onclick*="\'weight\'"]');is(await ev(()=>[!!SHEET,viewOf('periods.chart','')]),[false,'weight']);
+  });
+  await t('previous and a year ago at one tap; the button between the two swaps them',async()=>{
+    await tap('.pp-vs button:nth-child(2)');is(await pair(),['s:2026-09','s:2026-06']);await tap('.pp-vs button:nth-child(1)');is(await pair(),['s:2026-09','s:2025-09']);
+    await tap('.pp-swap');is(await pair(),['s:2025-09','s:2026-09']);await tap('.pp-swap');is(await pair(),['s:2026-09','s:2025-09']);
+  });
+  await t('a set of my own: named, food off, body first; the ready-made one stays; deleting asks and leaves the records',async()=>{
+    await tap('.pp-sets .add');await pg.fill('#ps_name','Mine');await tap('[data-save]');is(await nav(),['periods','periodTune']);
+    await tap('[data-k="food"] .pp-sw');await run("periodsAreaMove('0',4,0)");await tap('.k-back');
+    const areas=()=>ev(()=>[...document.querySelectorAll('.pp-area')].map(x=>x.dataset.a));is(await areas(),['body','gym','run','bike','other']);
+    await tap('.pp-sets button:nth-child(1)');is(await areas(),['gym','run','bike','other','body','food']);
+    await tap('.pp-sets button:nth-child(4)');await run("go('periodTune')");const n=await ev(()=>ST.sessions.length);await tap('.k-btn.danger');await tap('.sheet .btn.danger');
+    is(await ev(()=>[duoSetNow().id,duoSets().length,ST.sessions.length]),['all',3,n]);await tap('.k-back');
   });
   await t('October chosen on the first card: the second becomes October a year earlier, on 31 days each',async()=>{
-    await tap('#pp_a');await tap('#seg-periodkind button[data-v="m"]');await tap('.k-row[onclick*="m:2026-10"]');
+    await tap('#pp_a');await tap('.pp-kinds button[data-v="m"]');await tap('.pp-pk [onclick*="m:2026-10"]');
     is(await nav(),['periods']);is(await pair(),['m:2026-10','m:2025-10']);
   });
   await t('September chosen on the second: both are the first 30 days, and the page says so',async()=>{
-    await tap('#pp_b');await tap('.k-row[onclick*="m:2026-09"]');is(await pair(),['m:2026-10','m:2026-09']);
+    await tap('#pp_b');await tap('.pp-pk [onclick*="m:2026-09"]');is(await pair(),['m:2026-10','m:2026-09']);
     is(await ev(()=>document.querySelector('.pp-note').textContent),'The periods differ in length, so only the start of each is compared: 30 days.');
     ok(/1 Oct – 30 Oct/.test(await ev(()=>document.querySelector('#pp_a').textContent)),'the card names days that were not compared');
   });
   await t('the dots swap the two',async()=>{
-    await tap('.k-headr .iconbtn');await tap('#scrim [onclick="periodsSwap()"]');is(await pair(),['m:2026-09','m:2026-10']);is(await ev(()=>!!SHEET),false);
+    await tap('.k-headr .iconbtn:last-child');await tap('#scrim [onclick="periodsSwap()"]');is(await pair(),['m:2026-09','m:2026-10']);is(await ev(()=>!!SHEET),false);
   });
   await t('own dates: Compare shows after a change, fewer than seven days are not taken, seven are',async()=>{
-    await tap('#pp_a');await tap('#seg-periodkind button[data-v="d"]');
+    await tap('#pp_a');await tap('.pp-kinds button[data-v="d"]');
     const save='[onclick^="periodsSave"]', shown=()=>ev(s=>getComputedStyle(document.querySelector(s)).display!=='none'&&!document.querySelector(s).classList.contains('k-idle'),save);
     is(await shown(),false,'before a change');
     await pg.fill('#pp_from','2026-10-05');await pg.fill('#pp_to','2026-10-10');is(await shown(),true,'after a change');
@@ -76,8 +105,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     const s=await ev(()=>document.querySelector('.pp-no').textContent);await run(S.CLEAR);
     ok(/at least 7 days\. It appears on 8 December/.test(s),s);
   });
-  await t('a person with no records has no row for it',async()=>{
-    is(await ev(()=>{const w=JSON.stringify(ST);ST.sessions=[];ST.activities=[];ST.profile.bw=[];ST.food.log=[];ST.daily={};save();const h=periodsRow('gym');ST=JSON.parse(w);save();return h}),'');
+  await t('a person with no records has no tile for it',async()=>{
+    is(await ev(()=>{const w=JSON.stringify(ST);ST.sessions=[];ST.activities=[];ST.profile.bw=[];ST.food.log=[];ST.daily={};save();const h=[progStrip('gym'),progStrip('all')].map(x=>/data-pg="duo"/.test(x)).join();ST=JSON.parse(w);save();return h}),'false,false');
   });
   await t('nothing broke on the page',async()=>is(P.errors,[]));
   await P.close();console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

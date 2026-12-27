@@ -43,7 +43,9 @@ async function tapPlanMaintFromMonday(p){
   /* Monday 14 Dec on the wheels: tap the Start row, turn the day wheel one step on, Done */
   await p.page.click('#dtb_ph_s');
   await p.page.waitForTimeout(150);
-  await p.page.evaluate("document.getElementById('dtd_ph_s').scrollTop=13*WH_ROW");
+  /* Done is tapped once the wheel rests on the 14th, as a person does, not 0 ms after it was pushed: a wheel that slid
+     back to the 13th is today, and Save then asks about another goal instead of planning (27 Dec, seen once on CI) */
+  await p.page.waitForFunction("(function(){const w=document.getElementById('dtd_ph_s');if(Math.round(w.scrollTop/WH_ROW)!==13)w.scrollTop=13*WH_ROW;return document.getElementById('ph_s').value==='2026-12-14'})()",null,{polling:200,timeout:10000});
   await p.page.click('#dtw_ph_s .btn');
   await p.page.waitForTimeout(150);
   await p.page.click('button[onclick="phaseSave()"]');

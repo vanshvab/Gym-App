@@ -49,7 +49,15 @@ const DAY="NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.
       ok(await pg.evaluate(()=>window.scrollY)<y0-20,'the page did not scroll');
       same([r.fb,r.word,r.knob,r.n,r.h],[null,'Без відповіді',false,n0,0],'after the scroll');
     });
-    const WORDS=['Не було','Пройшла раніше','Щойно пройшла','Ще болить'];
+    const WORDS=['Немає й не було','Давно немає','Сьогодні вже немає','Ще болить'];
+    /* Ivan, 26 Dec, of «кріпатура зараз» answered «Не було»: «у нас теперішній час, відповідно, все повинно бути в
+       теперішньому часі». Each answer opens on how it is now; the first one alone also says it never was, because the
+       rule adds more sets for "never sore" than for "healed early". */
+    await t('"soreness now" is answered in the present: no answer only says how it was',async()=>{
+      const r=await pg.evaluate(s=>({q:document.querySelector('.sorerow .soremus .dim').textContent,a:JSON.parse(document.querySelector(s).dataset.steps)}),S);
+      same([r.q,r.a],['кріпатура зараз',WORDS],'the question and its answers');
+      r.a.forEach(w=>ok(/(немає|болить)/i.test(w)&&!/^не було|пройшла|минула/i.test(w),w+' is about the past'));
+    });
     /* worked out from the rule above: only "still sore" names the muscle, at 1 */
     await t('a tap near each point stores the same four values as before, one haptic each',async()=>{
       for(const [i,f] of [[3,.93],[1,.27],[0,.04],[2,.72]]){

@@ -7,7 +7,7 @@ function nightOfferHTML(d,m){
   if(!d)return'';
   if(d.night&&d.night.k==='light')return'<div class="logsub lognight" data-k="night-on"><span class="tiny">'+esc(t('night.on'))+'</span>'+
     '<button class="link tiny" onclick="nightUndo()">'+esc(t('night.undo'))+'</button></div>';
-  if(d.night)return'';
+  if(d.night||d.easy)return'';
   if(d.entries.some(en=>en.sets.some(s=>s.done&&!s.warm)))return'';
   const o=nightOffer(d.date,Date.now(),!!(m&&isDeload(m,d.week)));
   if(!o)return'';

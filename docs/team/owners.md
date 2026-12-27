@@ -182,6 +182,8 @@ training    public/js/ui/screen-exercise.js
 training    public/js/ui/screen-swap.js
 training    public/js/ui/screen-hurt.js
 training    public/js/domain/avoid.js
+training    public/js/domain/ill.js
+training    public/js/ui/ill-card.js
 training    public/js/ui/screen-draft.js
 training    public/js/ui/plan-*.js
 training    public/js/ui/workout-bar.js
@@ -278,6 +280,7 @@ languages   scripts/cyr-migrate.js
 
 ai          public/js/data/ai-coach.js
 ai          public/js/data/ai-limit.js
+ai          public/js/data/claude-changes.js
 ai          public/js/ui/screen-claude.js
 ai          public/js/ui/screen-weekly.js
 ai          public/js/ui/screen-recap.js
@@ -285,13 +288,17 @@ ai          public/js/ui/screen-recap-year.js
 ai          public/js/domain/recap.js
 ai          public/js/domain/recap-year.js
 ai          public/js/ui/screen-periods.js
+ai          public/js/ui/progress-strip.js
 ai          public/js/domain/compare-periods.js
+ai          public/js/ui/screen-periods-set.js
+ai          public/js/domain/compare-sets.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
 ai          worker/body-ai.js
 ai          worker/ai-fault.js
 ai          worker/mcp.js
+ai          worker/mcp-write.js
 
 body        public/js/domain/bodyfat.js
 body        public/js/domain/photofat.js

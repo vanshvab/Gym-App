@@ -175,6 +175,27 @@ function kbReveal(){
    bottom edge reads the same --tblag (index.html: the island, the workout bar, the food pick bar, a screen's bottom
    bar), and a screen with a bottom bar fills down to the same bottom (kitFit). */
 let TBLAG=0, TBLAGF=0;
+/* Moving a fixed layer down was not enough (Ivan's recording, 26 Dec: the number pad in the middle of the logger, then the
+   effort sheet asked for and only a blur drawn). iOS cuts every fixed layer off at the short window's bottom edge, while
+   the page itself is drawn down to the screen's. So while the window is short, the pad and a sheet (html.vvlag, index.html)
+   belong to the page: absolute, and moved by --lagy, how far the page is scrolled, so they stand where a fixed one would.
+   Never past the page's own end, which is lengthened by the lag under the pad: a layer below it would make the page
+   longer with every scroll.
+   ONLY those two, and only while they are open: the page does not scroll under them (a sheet locks it, a drag puts the pad
+   away). iOS scrolls the page ahead of any script, so a layer that follows the scroll by script shakes: the tab bar did
+   in every scroll (Ivan's recording, 27 Dec). What stands over a scrolling page stays position:fixed. */
+let LAGY=0;
+function lagPlace(r,lag){
+  const on=lag>0&&(r.classList.contains('pad')||r.classList.contains('sheet-open'));
+  if(r.classList.contains('vvlag')!==on)r.classList.toggle('vvlag',on);
+  let y=0;
+  if(on){
+    y=Math.max(0,window.scrollY||0);
+    /* Under a sheet the page is locked, so nothing can be scrolled longer. */
+    if(!r.classList.contains('sheet-open'))y=Math.min(y,Math.max(0,Math.floor(document.body.getBoundingClientRect().bottom+(window.scrollY||0)-window.innerHeight-lag)));
+  }
+  if(y!==LAGY){LAGY=y;r.style.setProperty('--lagy',y+'px')}
+}
 /* The bottom of the screen in the page's coordinates: the window, the visible part, and where only iOS sets
    navigator.standalone, its home-screen app held upright, which fills the whole screen. */
 function vvFloor(){
@@ -193,7 +214,10 @@ function tabLag(){
     const gap=vvFloor()-(shown?bar.offsetTop+bar.offsetHeight:window.innerHeight);
     lag=gap>1?Math.round(gap):0;
   }
-  if(lag!==TBLAG){TBLAG=lag;r.style.setProperty('--tblag',lag+'px');kitFit();
+  const moved=lag!==TBLAG;
+  if(moved){TBLAG=lag;r.style.setProperty('--tblag',lag+'px')}
+  lagPlace(r,lag);
+  if(moved){kitFit();
     const isl=document.getElementById('island');if(isl&&typeof toastFit==='function')toastFit(isl)}
   cancelAnimationFrame(TBLAGF);
   if(lag)TBLAGF=requestAnimationFrame(tabLag);
@@ -274,7 +298,7 @@ function kitFit(){
      which a scroll does not change — the visible height moves with Safari's
      toolbar on every frame of one, and the screen's height went with it. */
   /* Without the keyboard, down to the screen's bottom (vvFloor): a window iOS left short on return is not the page's end. */
-  const vh=(pad?window.innerHeight:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:vvFloor())||0;
+  const vh=(pad?window.innerHeight+TBLAG:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:vvFloor())||0;
   ks.forEach(function(k){
     /* Measured as it stands and written only when it differs: clearing it
        first shortened the page for a moment, and a page scrolled near its end
@@ -846,7 +870,7 @@ function padNextOf(el){
 function padReveal(el){
   if(!el||el.closest('.k-bar'))return;
   const p=document.getElementById('kpad'), row=el.closest('[data-padrow]')||el, r=row.getBoundingClientRect();
-  const vv=window.visualViewport, vh=vv?vv.offsetTop+vv.height:window.innerHeight;
+  const vv=window.visualViewport, vh=TBLAG?vvFloor():vv?vv.offsetTop+vv.height:window.innerHeight;
   const bar=document.querySelector('#view .k-bar'), hd=document.querySelector('.appbar');
   const hb=hd?Math.max(0,hd.getBoundingClientRect().bottom):0;
   const pb=vh-(p?p.offsetHeight:0)-(bar&&bar.offsetHeight?bar.offsetHeight:0);
@@ -856,7 +880,7 @@ function padReveal(el){
   else if(r.bottom>pb)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
   if(Math.abs(d)<1)return;
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
+  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm||TBLAG?'auto':'smooth'});   // a short window: at once, the pad is part of the page
 }
 /* A computer: a mouse and real keys, on the width the desktop pages begin at (index.html, #desktop). Nothing is
    drawn over the page there; the cursor stands in the field and the keyboard types into it through the same keys. */
@@ -910,6 +934,7 @@ function padOpen(el){
      clamped up by that much — the field jumped 64 px (food phase, 15 Dec). */
   r.style.setProperty('--padh',p.offsetHeight+'px');
   r.classList.add('pad');
+  if(TBLAG)tabLag();
   kitFit();
   /* A pad that comes in slides up from below (kpadin, 180 ms ease-out); the
      bar rides on it the same way instead of jumping to its final place and
@@ -948,6 +973,8 @@ function padDragBind(){
     const dy=e.touches[0].clientY-d.y, dx=e.touches[0].clientX-d.x;
     /* a drag, not a tap; up or down, not sideways (a swipe row, a strip) */
     if(!d.on){if(Math.abs(dy)<8||Math.abs(dx)>Math.abs(dy))return;d.on=true}
+    /* In a short window the pad is part of the page and would shake with it: it goes at once (lagPlace). */
+    if(TBLAG){d.y=null;d.on=false;padClose();return}
     const m=Math.max(0,Math.min(d.h,dy));
     p.style.transition='none';p.style.transform='translateY('+m+'px)';
     root.style.setProperty('--padh',(d.h-m)+'px');
@@ -986,7 +1013,7 @@ function padClose(){
   const p=document.getElementById('kpad'); if(p)p.remove();
   if(PADEL)PADEL.classList.remove('padon');
   PADEL=null;
-  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');kitFit()}
+  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');if(TBLAG)tabLag();kitFit()}
   if(was&&was.isConnected&&typeof CustomEvent==='function')was.dispatchEvent(new CustomEvent('padclose',{bubbles:true}));
 }
 /* Where a key lands: [start, end] of what it replaces. The whole value just

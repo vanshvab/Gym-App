@@ -580,7 +580,7 @@ const SECTIONS = {
 const WITHHELD = [
   [/^(avatars|workout_photos|photo_mod)\.data$/, 'photo'],
   [/^messages\.body$/, 'message'],
-  [/^user_state_parts\.data$/, 'synced-copy'],
+  [/^(user_state_parts\.data|mcp_changes\.body|mcp_advice\.body)$/, 'synced-copy'],
   [/^garmin_(records\.data|events\.payload|capture\.payload)$/, 'garmin'],
   [/(hash|_enc|verifier)$|^login_codes\.code$|^push_subs\.(p256dh|auth|endpoint)$|^mcp_requests\.challenge$/, 'secret'],
 ];

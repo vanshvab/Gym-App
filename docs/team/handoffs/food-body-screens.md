@@ -343,3 +343,13 @@ The history of this area before Claude Code is in `food-design-d.md`.
 ## 26 Dec — CI issue #627 on 57f102ed
 
 The touch test read a missing drop target before releasing the gesture. Run timing-sensitive touches alone and wait for the 10:00 target before checking its label. All 16 checks pass locally. No diary code changed. Check the full main run after merge.
+
+## 27 Dec — the phase screen (Food → Strategy → Goal)
+- Ivan: «взагалі не зрозуміло, що в мене зараз активовано… воно показує, скільки тобі лишилося, на якому ти етапі, як ти гарно
+  чи погано слідуєш цьому плану… програма запитує, чи ти хочеш дійсно змінити ціль». He said yes to the picture on 27 Dec.
+- The switch stands on top; under it one card: the goal in force (`phaseNowCard`) or another one only looked at
+  (`phaseLookCard`). `phasePath` draws the chosen pace as a corridor and the weight trend in it. Every figure is the engine's.
+- The pace is the kit's step slider with the names under it; long notes are behind the (i); the one button at the bottom is there
+  only when something differs. Back is pinned (`.k-screen:has(.phs)>.k-head`): scrolled by 23 px, half the arrow was cut off.
+- A goal changed here now takes the calories step by step (`rampStart`), as its question always promised. Before, the whole jump
+  came at once. Test: `phase-screen.test.js`. Not tried on a real iPhone.
