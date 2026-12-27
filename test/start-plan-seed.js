@@ -13,7 +13,9 @@ const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.t
   /* one flat ten in 55:00, three weeks back, in place of that week's nine */
   "const r=ST.activities.find(a=>a.id==='spr22');r.dist=10;r.dur=55;ST.activities=ST.activities.filter(a=>a.date<today()||!/^sp[rb]/.test(a.id));ST.activities.sort((a,b)=>a.date<b.date?1:-1);"+
   "ST.thr={x1:{id:'x1',kind:'pace',sport:'run',v:3.2,from:addDays(today(),-60),at:1,src:'typed',off:false},x2:{id:'x2',kind:'power',sport:'bike',v:220,from:addDays(today(),-60),at:1,src:'typed',off:false}};ST.cal={};ST.prep={};ST.forms={};save()}";
-const SPS_UNDO="if(window.__sps){const o=JSON.parse(window.__sps);delete window.__sps;ST.activities=o.a;ST.thr=o.t;ST.cal=o.c;ST.prep=o.p;ST.forms=o.f;const P=ST.profile;P.inj=o.i;P.limb=o.l;P.event=o.e;P.events=o.y;P.born=o.b[0];P.bday=o.b[1];save()}";
+const SPS_UNDO="if(window.__sps){const o=JSON.parse(window.__sps);delete window.__sps;ST.activities=o.a;ST.thr=o.t;ST.cal=o.c;ST.prep=o.p;ST.forms=o.f;const P=ST.profile;P.inj=o.i;P.limb=o.l;P.event=o.e;P.events=o.y;P.born=o.b[0];P.bday=o.b[1];save();"+
+  /* gone the way the app takes things out, with a mark: the sweeps are signed in, and the account would bring every one back */
+  "const d=CL().dec||{};Object.keys(d).forEach(k=>{const m=/^(prep|cal)\\.(.+)$/.exec(k);if(!m||(ST[m[1]]||{})[m[2]])return;if(m[1]==='prep'||d[k].prep)(ST[m[1]]=ST[m[1]]||{})[m[2]]=Object.assign({},d[k],{off:true,at:stampAt()})});save()}";
 const ZERO="ST.cal={};ST.prep={};ST.forms={};ST.profile.events=[];";
 const RUN="stpMake({sport:'run',km:21.1,date:addDays(weekStart(today()),111),days:[1,3,6],size:'mid',sec:6900,name:'Oslo'});";
 /* on a day when this week's long ride is still ahead (the lints' Saturday) sixteen weeks are too few: four more */
