@@ -81,7 +81,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   професійно»); the colour says which period, never which is better. No other surface takes a hue.
 - The button that starts the workout (`.wkstart`) is the only primary button with a hue: `--acc-train` for the gym (Ivan, 22 Dec:
   «кнопку Start можна було б зробити фіолетовою … бо вона біла, вона зливається»), and on another sport's card (`.spt`) that sport's
-  own `--sport` (Ivan, 27 Dec: «У кожного спорту свій колір!»).
+  own `--sport`; cardio's start buttons (`.cd-go`, `ui/cardio.js`) take the sport's hue in the same way (Ivan, 27 Dec: «У кожного
+  спорту свій колір!»).
 - One control height: 40px rows in tables, 44px tap targets. One corner radius per control family.
 - No ovals and no circles (Ivan, 23 Dec: «ми не використовуємо овали та кола, лише прямокутиники з заокругленими кутами»): buttons, chips,
   badges, bars, dots, switches and pictures are rectangles with rounded corners, a corner under 45 % of the short side. Only the

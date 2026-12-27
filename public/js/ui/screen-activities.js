@@ -43,7 +43,7 @@ function viewActs(){
 }
 /* What an activity is called: its kind, or its own name where the kind is only «other» — for a block of a gym
    workout (elliptical, rower) the name of its movement. */
-const actCalled=a=>a.type==='other'&&a.source==='session'?exTitle(a.exId):a.type==='other'&&a.name?a.name:tr((ACT[a.type]||ACT.other).n);
+const actCalled=a=>a.mach&&cardioDef(a.mach)?cardioName(a.mach):a.type==='other'&&a.source==='session'?exTitle(a.exId):a.type==='other'&&a.name?a.name:tr((ACT[a.type]||ACT.other).n);
 function actRowHtml(a){
   const main=a.dist?t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*10)/10,1))}):actTime(a.dur);
   return'<button class="actrow" onclick="actDetail(\''+safeId(a.id)+'\')"><span class="actic"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span>'+

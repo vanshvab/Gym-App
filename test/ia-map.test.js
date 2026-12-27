@@ -148,6 +148,7 @@ const SCREEN_OF={
   'nd-sport-edit':'viewTrain','nd-sport-gym-edit':'viewTrain','nd-sport-padel':'viewTrain','nd-sport-meditate':'viewTrain',
   'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun',
   'nd-sport-reset':'viewTrain',   // the walk's step back to Gym after the modes
+  'nd-cstart':'cstart','nd-cready':'cready','nd-cardio-run':'srun','nd-cardio-done':'srun','nd-cardio-disp':'srun',   // cardio started in the app (ui/cardio.js)
   'nd-breath':'breath','nd-breath-run':'srun','nd-sport-yoga':'viewTrain',   // breathing with a rhythm (ui/breath.js)
   'nd-runbar-fold':'viewFood','nd-runbar-two':'viewFood','nd-runbar':'viewFood',   // the bar back to a running session, over Food
   'nd-slog':'slog',

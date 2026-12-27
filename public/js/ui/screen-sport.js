@@ -56,6 +56,7 @@ function viewEndur(sc){
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then logging, form and the profile. */
   if(day)parts.push(day.html);
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
+  parts.push(cardioEntry(sc));                         // start one now, with a clock (ui/cardio.js)
   if(day)parts.push(...day.more);
   parts.push(sc==='other'?'':sportPlan(sc,day),calBlock(sc),plan.next);
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */

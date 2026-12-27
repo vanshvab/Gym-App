@@ -3493,6 +3493,39 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .smorun{text-align:center;justify-items:center}
 .smoclock{font-size:64px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .smorun .k-tiles{width:100%}
+/* ---- cardio started in the app (ui/cardio.js, Ivan 27 Dec: «у кожного спорту свій колір»). The machines are drawn with
+   violet muscles; the hue turns to the sport's own. */
+.cd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
+.cd-tile{display:grid;justify-items:center;gap:var(--sp-2);min-width:0;padding:var(--sp-3);border:1.5px solid transparent;border-radius:var(--r);background:var(--tile);color:var(--fg);font-size:var(--fs-sm)}
+.cd-tile[aria-pressed="true"]{border-color:var(--sport)}
+.cd-fig{position:relative;flex:none;display:block;width:80px;height:80px;border-radius:var(--r-sm);overflow:hidden;background:var(--pic-tile,var(--tile-2))}
+.cd-tile .cd-fig{width:64px;height:64px}
+/* the result of a cardio session: one card, the time large, the counted figures in lines under it */
+.k-stack.cd-done{gap:var(--sp-4)}
+.cd-sum{display:grid;gap:var(--sp-3);padding:var(--sp-4)}
+.cd-big{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.cd-big .smoclock{font-size:52px}
+.cd-big .iconbtn{flex:none;width:var(--tap);height:var(--tap)}
+.cd-line{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.cd-line[hidden],.cd-big [hidden]{display:none}
+.cd-what{display:grid;gap:var(--sp-1);min-width:0}
+.cd-line b{flex:none;font-size:var(--fs-lg);font-variant-numeric:tabular-nums}
+.cd-fig .pic-lt{background:none}   /* the tile's ground is the span's, so the hue turns the figure alone */
+.cd-fig .cd-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+[data-sport="run"] .cd-hue{filter:hue-rotate(84deg)}
+[data-sport="bike"] .cd-hue{filter:hue-rotate(-148deg)}
+[data-sport="foot"] .cd-hue{filter:hue-rotate(130deg)}
+[data-sport="water"] .cd-hue{filter:hue-rotate(-76deg)}
+[data-sport="snow"] .cd-hue{filter:hue-rotate(-64deg)}
+[data-sport="other"] .cd-hue{filter:grayscale(1)}
+.k-stack.cd-ready{gap:var(--sp-6)}   /* a heading stands nearer to its own card than to the one above it (Ivan, 27 Dec) */
+#cd_disp .k-group{padding-top:var(--sp-2)}
+.cd-connect{flex:none;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-sm);background:var(--tile-2);color:var(--fg);font-size:var(--fs-sm);font-weight:600}
+.cd-head{display:flex;align-items:center;gap:var(--sp-3)}
+.cd-head>div{display:grid;gap:var(--sp-1);min-width:0}
+.cd-head b{font-size:var(--fs-lg)}
+.k-btn.primary.cd-go,.k-btn.primary.cd-go:active{background:var(--sport);color:var(--accent-ink)}
+.cd-log{margin-top:var(--sp-2)}
 /* ---- breathing with a rhythm (ui/breath.js) ----
    The wave runs from edge to edge of the screen on the page itself, in the calm sports' hue; the big word and the
    seconds stand over it at the left, each in a place of its own. While it runs the wave takes all the room there is. */
@@ -8038,6 +8071,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/bring.js"></script>
 <script src="js/data/strings/build.js"></script>
 <script src="js/data/strings/cal.js"></script>
+<script src="js/data/strings/cardio.js"></script>
 <script src="js/data/strings/cards.js"></script>
 <script src="js/data/strings/checkin.js"></script>
 <script src="js/data/strings/claude.js"></script>
@@ -8194,6 +8228,8 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/endur-stats.js"></script>
 <script src="js/domain/sport-modes.js"></script>
 <script src="js/domain/breath.js"></script>
+<script src="js/domain/cardio-display.js"></script>
+<script src="js/domain/cardio.js"></script>
 <script src="js/domain/thresholds.js"></script>
 <script src="js/domain/train-load.js"></script>
 <script src="js/domain/endur-records.js"></script>
@@ -8438,6 +8474,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/workout-send.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>
+<script src="js/ui/cardio.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

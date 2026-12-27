@@ -102,7 +102,7 @@ function smoSource(){
 }
 function smoActions(k){
   const r=smoRun();
-  if(r&&r.k===k)return'<div class="k-stack endact">'+uiBtn(t('smode.open',{t:smoClock(r)}),"go('srun')",'primary',' id="smo_open"')+'</div>';
+  if(r&&!r.c&&r.k===k)return'<div class="k-stack endact">'+uiBtn(t('smode.open',{t:smoClock(r)}),"go('srun')",'primary',' id="smo_open"')+'</div>';
   return'<div class="k-stack endact">'+uiBtn(t('smode.start'),"smoGo('"+k+"')",'primary',' id="smo_start"')+
     uiBtn(t('smode.past'),"go('slog',{k:'"+k+"'})",'',' id="smo_past"')+'</div>';
 }
@@ -123,7 +123,7 @@ function smoActRow(a,k){
   const m=smoDef(k)||{};
   const main=m.dist&&a.dist?t('acts.km',{v:fmtNum(Math.round(a.dist*10)/10)}):m.elev&&a.elev?fmtNum(Math.round(a.elev))+' '+t('nd.m'):
     (function(){const L=Math.round(loadOfAct(a).load||0);return L?String(L):''})();
-  return uiRow({pic:sportPic(k),raw:true,label:esc(a.source==='session'?actCalled(a):smoName(k)),sub:esc(bits.join(' · ')),
+  return uiRow({pic:sportPic(k),raw:true,label:esc(a.source==='session'||a.mach?actCalled(a):smoName(k)),sub:esc(bits.join(' · ')),
     end:main?'<span class="num actmain">'+esc(main)+'</span>':'',onclick:"actDetail('"+safeId(a.id)+"')"});
 }
 function smoWeekTiles(list,k){
@@ -211,7 +211,7 @@ function smoClock(r){
   const s=Math.max(0,Math.floor(((r.t1||r.tp||Date.now())-r.t0)/1000)), h=Math.floor(s/3600), m=Math.floor(s/60)%60;
   return(h?h+':'+pad2(m):String(m))+':'+pad2(s%60);
 }
-function smoGo(k){smoStart(k);go('srun')}
+function smoGo(k){if(cardioOf(k).length)return cardioOpen({mode:k});smoStart(k);go('srun')}
 function smoStopNow(){smoStop();haptic('success');render()}
 /* The clock on the running screen moves by itself; nothing is redrawn for it. */
 if(typeof setInterval==='function')setInterval(function(){
@@ -222,6 +222,7 @@ if(typeof setInterval==='function')setInterval(function(){
 function viewSrun(){
   const r=smoRun();
   if(!r)return uiScreen({title:t('nd.scSport'),body:'<p class="sm muted">'+esc(t('smode.nothing'))+'</p>'});
+  if(r.c)return viewCardioRun(r);                   // cardio on a machine or outdoors (ui/cardio.js)
   if(r.br&&!r.t1)return viewBreathRun(r);            // breathing with a rhythm (ui/breath.js)
   const nm=r.br?breathName(r.br.k):smoName(r.k), a=smoHM(r.t0);
   if(!r.t1)return uiScreen({title:nm,body:sportIn(r.k,'<div class="k-stack smorun">'+
@@ -299,14 +300,14 @@ function smoSaveLog(k){
   else addAct(smoRecord(k,{date:date,dur:dur,note:note,rpe:+(($('#sl_rpe')||{}).value||0)}));
   uiFormDone('slog:'+k); toast(t('smode.saved'),{kind:'ok'}); navBack();
 }
-uiFormDef('slog',{title:function(){return t('smode.pastT')},open:function(f,id){go('slog',{k:String(id||'').split(':')[1]||'other'})}});
-uiFormDef('srun',{title:function(){return t('smode.timer')},open:function(){go('srun')}});
+uiFormDef('slog',{get title(){return t('smode.pastT')},open:function(f,id){go('slog',{k:String(id||'').split(':')[1]||'other'})}});
+uiFormDef('srun',{get title(){const r=smoRun();return r&&r.c?cardioName(r.c.k):t('smode.timer')},open:function(){go('srun')}});
 /* After a draw: the forms keep what is typed (ui/form-draft.js). */
 function smoAfterRender(now){
   brMount();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   if(now==='slog'&&cur)uiFormDraft('slog:'+((cur.params||{}).k||'other'),'.k-screen');
-  if(now==='srun'){const r=smoRun();if(r&&r.t1&&document.getElementById('sr_note'))uiFormDraft('srun:'+r.t0,'.k-screen')}
+  if(now==='srun'){const r=smoRun();if(r&&r.t1&&document.getElementById('sr_note'))uiFormDraft('srun:'+r.t0,'.k-screen');cardioCalc()}
   /* a draft's effort comes back as a value; the chip shows it */
   ['sr','sl'].forEach(function(pre){
     const inp=document.getElementById(pre+'_rpe'); if(!inp||!inp.value)return;

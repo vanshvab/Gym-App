@@ -329,7 +329,9 @@ const near=(a,b)=>Math.abs(a-b)<=4;
     await t('a deep link with no history behind it goes back to its parent, not out of the app',async function(){
       const base=pg.url().split('?')[0].split('#')[0];
       /* the app opened afresh at the link: its first page has no step of the app's own behind it */
-      await pg.evaluate(function(){if(SHEET)closeSheet();NAV=[];TAB='train';render()});
+      /* a form the walk above left unsaved (the photo of a display) would be offered in a sheet over the link, and Back
+         then closes that sheet first, as it should: not what is measured here */
+      await pg.evaluate(function(){formDraftList().forEach(function(d){formDraftDrop(d.id)});if(SHEET)closeSheet();NAV=[];TAB='train';render()});
       await pg.goto(base+'?open=body',{waitUntil:'load'});
       await pg.waitForFunction(function(){return typeof render==='function'&&document.getElementById('view').children.length>0});
       await pg.waitForTimeout(900);

@@ -755,6 +755,13 @@ const CONTROLS=[
   {name:'the breathing sound, the bowl tapped, then silenced in the session',
    do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('#seg-br_kind button')[1].click();brStart();document.querySelector('#br_snd').click();ST.settings.sportRun='';save();NAV=[];render()",
    read:"({v:viewOf('breath.snd',''),m:viewOf('breath.mute',0),g:brSnd()})",also:x=>is(x,{v:'bowls',m:1,g:'off'},'the sound was not kept')},
+  /* cardio started in the app (ui/cardio.js; Ivan, 27 Dec) */
+  {name:'where the cardio is done, and the machine chosen there',
+   do:"ST.settings.sportRun='';NAV=[{screen:'cstart',params:{}}];render();document.querySelectorAll('#seg-cd_place button')[1].click();document.querySelector('.cd-tile[data-k=\"row\"]').click();NAV=[];render()",
+   read:"({p:cardioPlaceNow(),k:cardioPicked('').k})",also:x=>is(x,{p:'home',k:'row'},'the choice was not kept')},
+  {name:'the kind of run chosen from the Run page',
+   do:"ST.settings.sportRun='';NAV=[{screen:'cstart',params:{mode:'run'}}];render();document.querySelector('.cd-tile[data-k=\"trail\"]').click();NAV=[];render()",
+   read:"({k:cardioPicked('run').k})",also:x=>is(x,{k:'trail'},'the choice was not kept')},
   /* the bar back to a running session (ui/workout-bar.js; Ivan, 22 Dec): folded to the side with its own key */
   {name:'the bar of a running session, folded to the side',
    do:"ST.settings.sportRun='yoga@'+(Date.now()-60000);NAV=[];TAB='food';render();document.querySelector('.wkfoldb').click();ST.settings.sportRun='';save();render()",

@@ -1,0 +1,97 @@
+/* Cardio is started in the app (Ivan, 27 Dec): «Треба якась можливість запускати біг на біговій доріжці або інший
+   спорт на іншому тренажері», «з будь якого меню», «навіть якщо доріжка це кінець силового треневання», «можна з
+   окремого екрану. В розділах по спортам», «у кожного спорту свій колір!».
+
+   Through the running app with real taps, and a real reload in the middle.
+
+     node test/cardio-start.test.js                                                           */
+const {boot}=require('./probe.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
+(async()=>{
+  const P=await boot({lang:'en',seed:'lifter',clock:'2026-12-27T18:42:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}});
+  if(!P){console.log('SKIP: playwright is not installed here');console.log('\n0 passed, 1 failed');process.exit(1)}
+  const pg=P.page, E=(f,a)=>pg.evaluate(f,a), tap=s=>pg.click(s);
+  /* minutes go by: every stored moment of the session moves back */
+  const later=min=>E(m=>{const r=smoRun(),d=m*60000;r.t0-=d;r.c.s0-=d;if(r.tp)r.tp-=d;cardioWrite(r);render()},min);
+  const clean=()=>E(()=>{ST.settings.sportRun='';ST.draft=null;ST.activities=[];ST.sessions=[];ST.profile.sex='m';ST.profile.born=1990;delete ST.profile.bday;
+    ST.profile.bw=[{date:today(),kg:84}];save();NAV=[];setTab('food')});
+  const top=()=>E(()=>NAV.length?NAV[NAV.length-1].screen:TAB);
+
+  await t('from the Food menu: treadmill, 10 minutes, a pause that is not counted, 1.6 km at 140, and it is a run in Sport',async()=>{
+    await clean(); await E(()=>tscRun('food','cardio'));
+    eq(await top(),'cstart'); await tap('.cd-tile[data-k="treadmill"]'); await tap('#cd_next'); await tap('#cd_start');
+    eq(await top(),'srun'); await later(6); await tap('#cd_pause');
+    await E(()=>{const r=smoRun();r.tp-=300000;r.t0-=300000;r.c.s0-=300000;cardioWrite(r);render()});   // five minutes stood still
+    eq(await pg.textContent('#sr_clock'),'6:00','on pause'); await tap('#cd_pause'); await later(4); await tap('#sr_stop');
+    await pg.fill('#sr_dist','1.6'); await pg.fill('#sr_hr','140');
+    const kcal=await pg.textContent('#cd_kcal'), sp=await pg.textContent('#cd_speed');
+    if(!/9\.6 km\/h/.test(sp))throw new Error('speed: '+sp); if(!/^\d+ kcal$/.test(kcal))throw new Error('kcal: '+kcal);
+    await tap('#sr_save');
+    eq(await top(),'food','back where it was started');
+    eq(await E(()=>acts().map(a=>[a.type,a.mach,a.place,Math.round(a.dur),a.dist,a.hr,a.source])),[['treadmill','treadmill','gym',10,1.6,140,'manual']]);
+    eq(await E(()=>[sportList('run').length,actCalled(acts()[0]),smoRun()]),[1,'Treadmill',null]);
+  });
+  await t('the result says the time once: its field comes with the pencil, and calories and time follow what is typed',async()=>{
+    await clean(); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(33); await tap('#sr_stop');
+    const seen=async()=>[await pg.isVisible('#sr_min'),await pg.isVisible('#cd_minedit'),await pg.isVisible('#cd_speedr'),await pg.textContent('#cd_time')], was=await pg.textContent('#cd_kcal');
+    eq(await seen(),[false,true,false,'33:00']); if(/33 min/.test(await pg.textContent('.cd-sum')))throw new Error('the time is said twice');
+    await tap('#cd_minedit'); eq(await E(()=>document.activeElement.id),'sr_min'); await pg.fill('#sr_min','30'); await pg.fill('#sr_dist','5');
+    eq(await seen(),[true,false,true,'30:00']); if(await pg.textContent('#cd_kcal')===was)throw new Error('the calories did not follow the time');
+    await E(()=>{smoRunClear();NAV=[];render()});
+  });
+  await t('before the start: Connect opens Connections, and Back returns; a heading stands nearer to its own card',async()=>{
+    await clean(); await E(()=>cardioOpen({k:'treadmill'}));
+    const gaps=await E(()=>[...document.querySelectorAll('.cd-ready>.k-group')].map(g=>{const h=g.querySelector('.k-sec').getBoundingClientRect(),up=g.previousElementSibling.getBoundingClientRect(),own=g.querySelector('.k-list').getBoundingClientRect();return[h.top-up.bottom,own.top-h.bottom]}));
+    if(gaps.length!==2||gaps.some(x=>x[0]<2*x[1]))throw new Error('gaps above and below the headings: '+JSON.stringify(gaps));
+    await tap('.k-row:has(.cd-connect)'); eq(await top(),'connect'); await E(()=>navBack()); eq(await top(),'cready');
+  });
+  await t('at the end of a gym workout: the button under the treadmill writes into that set, and it is one record',async()=>{
+    await clean();
+    await E(()=>{ST.draft={id:'d1',date:today(),started:Date.now()-3000000,mesoId:null,week:0,entries:[{exId:'s_bench_press',sets:[{w:70,reps:8,rir:2,done:true}]},
+      {exId:'s_treadmill',sets:[{km:'',sec:'',done:false}]}]};save();openLog()});
+    await tap('#cd_log_1'); await tap('#cd_start'); await later(10); await tap('#sr_stop');
+    await pg.fill('#sr_dist','1.6'); await pg.fill('#sr_hr','140'); await tap('#sr_save');
+    eq(await top(),'log','back in the workout');
+    eq(await E(()=>{const s=ST.draft.entries[1].sets[0];return[s.km,Math.round(s.sec/60),s.hr,s.done,acts().length]}),[1.6,10,140,true,0]);
+    await E(()=>{commitSession(ST.draft,{});NAV=[];render()});
+    eq(await E(()=>sportList('run').map(a=>[a.dist,Math.round(a.dur),a.hr])),[[1.6,10,140]],'Run');
+  });
+  await t('the workout is thrown away meanwhile: the treadmill is not lost, it is a run of its own',async()=>{
+    await clean();
+    await E(()=>{ST.draft={id:'d2',date:today(),started:Date.now(),mesoId:null,week:0,entries:[{exId:'s_treadmill',sets:[{km:'',sec:'',done:false}]}]};save();openLog()});
+    await tap('#cd_log_0'); await tap('#cd_start'); await later(5); await E(()=>{ST.draft=null;save()}); await tap('#sr_stop'); await tap('#sr_save');
+    eq(await E(()=>acts().map(a=>[a.type,Math.round(a.dur)])),[['treadmill',5]]);
+  });
+  await t('the app is closed on a pause: it is still paused at 3 minutes, and a second start opens it instead of starting over',async()=>{
+    await clean(); await E(()=>cardioOpen({k:'row'})); await tap('#cd_start'); await later(3); await tap('#cd_pause');
+    const was=await E(()=>ST.settings.sportRun);
+    await pg.reload({waitUntil:'load'}); await pg.waitForTimeout(600);
+    eq(await E(()=>ST.settings.sportRun),was);
+    await E(()=>{NAV=[];setTab('me');cardioOpen({mode:'run'})});
+    eq([await top(),await E(()=>smoRun().c.k),await pg.textContent('#sr_clock')],['srun','row','3:00']); await E(()=>{smoRunClear();NAV=[];render()});
+  });
+  await t('from Run, Bike and Swim the sport is chosen already, each start in its own colour',async()=>{
+    await clean(); const seen=[];
+    for(const sc of ['run','bike','swim']){
+      await E(s=>{NAV=[];viewSet('sport.scope',s);setTab('train')},sc); const hue=await E(()=>getComputedStyle(document.getElementById('cd_entry')).backgroundColor);
+      const want=await E(s=>{const e=document.createElement('i');e.style.color=sportHue(s);document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c},sc);
+      eq(hue,want,sc); await tap('#cd_entry'); seen.push(await E(()=>[...document.querySelectorAll('.cd-tile')].map(x=>x.dataset.k)));
+    }
+    eq(seen,[['treadmill','run','trail'],['bike','airbike','ride'],['pool','openwater']]);
+  });
+  await t('the pool is typed in metres and kept in kilometres; a distance too long for the time is asked about, not saved',async()=>{
+    await clean(); await E(()=>cardioOpen({k:'pool',mode:'swim'})); await tap('#cd_start'); await later(30); await tap('#sr_stop');
+    await pg.fill('#sr_dist','99000'); await tap('#sr_save'); eq(await E(()=>acts().length),0,'saved 99 km');
+    await pg.fill('#sr_dist','1500'); await tap('#sr_save'); eq(await E(()=>acts().map(a=>[a.type,a.dist,a.place])),[['swim',1.5,'pool']]);
+  });
+  await t('the watch has recorded the same run: its record stays, nothing is added; its gym recording is not this run',async()=>{
+    await clean(); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(20); await tap('#sr_stop');
+    await E(()=>{const d=new Date(smoRun().t0);ST.activities=[{id:'w',type:'strength',date:iso(d),t:pad2(d.getHours())+':'+pad2(d.getMinutes()),dur:20,source:'garmin'}];save();render()});
+    eq(await E(()=>!!document.getElementById('sr_save')),true,'the gym recording took it');
+    await E(()=>{ST.activities[0].type='treadmill';save();render()}); await tap('#sr_done');
+    eq(await E(()=>acts().map(a=>a.id)),['w']);
+  });
+  console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
+})().catch(e=>{console.log('FAIL '+e.message);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

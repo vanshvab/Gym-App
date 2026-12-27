@@ -89,9 +89,9 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     const r=await calc([{id:'w',date:'2026-12-15',t:'19:50',type:'treadmill',dist:1.6,dur:10,kcal:120,source:'garmin'}]);
     eq([r.kcal,r.run],[Math.round(173.3333+120-r.rest*10),[]],'kcal and load');
   });
-  await t('an elliptical has no rate of its own: its minutes stay as they were counted, the day is not lost',async function(){
+  await t('an elliptical has a rate of its own since cardio starts in the app (27 Dec): its 15 minutes at 5 MET, the other 47 as strength',async function(){
     const k=await pg.evaluate(function(){ST.activities=[];save();return exerciseKcal(addDays(today(),-1),[]).kcal});
-    eq(k,Math.round(2.5*80*62/60),'62 minutes at 3.5 MET');
+    eq(k,Math.round(2.5*80*47/60+4*80*15/60),'47 minutes at 3.5 MET and 15 at 5');
   });
   eq(P.errors||[],[],'page errors');
   await P.close();
