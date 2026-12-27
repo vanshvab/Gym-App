@@ -673,8 +673,9 @@ const CONTROLS=[
    do:"for(let w=0;w<14;w++)[[1,5],[3,6],[6,9]].forEach(([d,km],i)=>ST.activities.push({id:'sp'+w+i,type:'run',date:addDays(weekStart(today()),d-7*(w+1)),dist:km,dur:km*6.4,source:'manual'}));formDraftPut('splan:run',{sp_km:'21.1',sp_date:addDays(today(),110),sp_days:'1,3,6',sp_pain:'no',sp_goal:'1:55'});NAV=[{screen:'splanSet',params:{sc:'run',step:'size'}}];render();document.querySelector('#view .k-bar .k-btn').click()",
    read:"(function(){const p=stpOn('run');return p&&{km:p.goal.km,sec:p.goal.sec,days:p.days,size:p.size,left:dayGap(today(),p.to),on:prepEntries(p).length>0}})()",
    also:x=>is([x.km,x.sec,x.days,x.left,x.on],[21.1,6900,[1,3,6],110,true],'the plan was lost')},
+  /* the plan of the row above, set up; it must stay as that row left it */
   {name:'a plan set up and not saved: no fast workouts, the long run on Tuesday, 1:50',
-   do:"for(let w=0;w<14;w++)[[1,5],[3,6],[6,9]].forEach(([d,km],i)=>ST.activities.push({id:'st'+w+i,type:'run',date:addDays(weekStart(today()),d-7*(w+1)),dist:km,dur:km*6.4,source:'manual'}));stpMake({sport:'run',km:21.1,date:addDays(today(),110),days:[1,3,6],size:'mid',sec:6900,name:''});TAB='train';NAV=[{screen:'splanTune',params:{sc:'run'}}];render();splTuneFast('run');document.querySelectorAll('#scrim [role=radio]')[1].click();splTuneLong('run');document.querySelectorAll('#scrim [role=radio]')[1].click();const g=document.getElementById('st_goal');g.value='1:50';g.dispatchEvent(new Event('input',{bubbles:true}));uiFormKeep()",
+   do:"TAB='train';NAV=[{screen:'splanTune',params:{sc:'run'}}];render();splTuneFast('run');document.querySelectorAll('#scrim [role=radio]')[1].click();splTuneLong('run');document.querySelectorAll('#scrim [role=radio]')[1].click();const g=document.getElementById('st_goal');g.value='1:50';g.dispatchEvent(new Event('input',{bubbles:true}));uiFormKeep()",
    read:"(function(){const p=stpOn('run'),N=splTuneNow(p);return{fast:N.c.fast,long:N.c.longOn,goal:N.goal,plan:[p.fast==null,p.goal.sec]}})()",
    also:x=>is([x.fast,x.long,x.goal,x.plan],[0,1,'1:50',[true,6900]],'the choices were lost, or taken before Save')},
   {name:'where a workout file went last',
