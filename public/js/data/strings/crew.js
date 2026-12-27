@@ -244,6 +244,7 @@ strings('crew',{
   'post.set':   ['Set', 'Сет'],
   'post.wr':    ['Weight × reps', 'Вага × повтори'],
   'post.pr':    ['Record', 'Рекорд'],
+  'post.best':  ['best {v}', 'найкращий {v}'],
   'post.liked': ['Liked by {a}', 'Подобається {a}'],
   'post.likedMore':{en:{one:'Liked by {a} and {n} other', other:'Liked by {a} and {n} others'}, uk:{one:'Подобається {a} та ще {n}', few:'Подобається {a} та ще {n}', many:'Подобається {a} та ще {n}', other:'Подобається {a} та ще {n}'}},
   'post.gone':  ['This workout is not available', 'Це тренування недоступне'],

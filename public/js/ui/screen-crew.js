@@ -156,7 +156,7 @@ function feedCard(w){
 }
 /* ---------- the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy. Моя порада - ок») ----------
    The whole workout as it was done: who, when, the programme on its own line,
-   Time / Volume / Sets / Stim. reps, every movement as a card with its sets
+   Time / Volume / Sets / Stim. reps, every movement as a short row that opens its sets
    (W D F in the logger's colours, a record marked), then who liked it and the
    comments. Each action stands by what it is for (Ivan, 27 Dec, of the row of
    three between the figures and the sets: «неправильна локація. Не логічно»):
@@ -180,23 +180,88 @@ async function postLoad(id){
   renderBg();
 }
 function postKind(k){return k==='w'?'W':k==='d'?'D':k==='f'?'F':''}
+function postSetText(x,r){
+  return(x.bw&&r.w?'+':x.asst&&r.w?'−':'')+(r.w?t('crew.kg',{n:(+r.w).toLocaleString(LOC())})+' × ':'')+(+r.r||0);
+}
 function postSetRows(x){
   let n=0;
   return(x.rows||[]).map(function(r){
     const k=r.k||'', mk=postKind(k)||String(++n);
     if(k==='d'||k==='f')n++;
-    const kg=(x.bw&&r.w?'+':x.asst&&r.w?'−':'')+(r.w?t('crew.kg',{n:(+r.w).toLocaleString(LOC())})+' × ':'')+(+r.r||0);
-    return'<div class="hsr'+(k?' '+k:'')+'"><span class="hsm">'+mk+'</span><span class="num grow">'+esc(kg)+'</span>'+
+    return'<div class="hsr'+(k?' '+k:'')+'"><span class="hsm">'+mk+'</span><span class="num grow">'+esc(postSetText(x,r))+'</span>'+
       (r.pr?'<span class="pd-pr">'+icon('star',11)+esc(t('crew.post.pr'))+'</span>':'')+'</div>';
   }).join('');
 }
-function postExCard(x){
-  const r=feedEx(x), rows=postSetRows(x);
-  return'<section class="pd-ex"><div class="pd-exh">'+exPic(r.e||{name:x.name},40,{fig:1,place:'feed'})+
-    '<span class="grow"><b>'+r.name+'</b><small>'+esc(t('crew.nSets',{n:+x.sets||0}))+'</small></span></div>'+
-    (rows?'<div class="pd-cols" aria-hidden="true"><span>'+esc(t('crew.post.set'))+'</span><span>'+esc(t('crew.post.wr'))+'</span></div><div class="hsl">'+rows+'</div>':'')+
+/* The best set of a movement, for its short row: the heaviest (the least help on an assisted machine), then the most
+   reps; warm-ups never. */
+function postBest(x){
+  const load=function(r){return(x.asst?-1:1)*(+r.w||0)};
+  const r=(x.rows||[]).filter(function(r){return r.k!=='w'&&+r.r}).sort(function(a,b){return load(b)-load(a)||b.r-a.r})[0];
+  return r?postSetText(x,r):'';
+}
+/* A movement is one short row and its sets open under it at a tap (Ivan, 27 Dec: «їх треба показувати коротшими, не
+   повністю, як це робить Heavy»); the first FEED_EX of them, as in the feed, and the rest behind «N more». A workout of
+   one movement is short already and comes open. POST.open: what was tapped, by its place; POST.all: the rest shown. */
+function postExOpen(i,n){const o=(POST&&POST.open)||{};return i in o?!!o[i]:n===1}
+function postExFlip(i){
+  if(!POST||!POST.data)return;
+  const n=(POST.data.exercises||[]).length;
+  POST.open=Object.assign({},POST.open,{[i]:!postExOpen(i,n)});render();
+}
+function postExAll(){if(POST){POST.all=true;render()}}
+function postExCard(x,i,all){
+  const r=feedEx(x), rows=postSetRows(x), open=!!rows&&postExOpen(i,all.length), best=postBest(x), pr=(x.rows||[]).some(function(s){return s.pr});
+  const head=exPic(r.e||{name:x.name},40,{fig:1,place:'feed'})+
+    '<span class="grow"><b>'+r.name+'</b><small>'+esc([t('crew.nSets',{n:+x.sets||0}),best&&!open?t('crew.post.best',{v:best}):''].filter(Boolean).join(' · '))+'</small></span>'+
+    (pr&&!open?'<span class="pd-pr" role="img" aria-label="'+esc(t('crew.post.pr'))+'">'+icon('star',12)+'</span>':'');
+  return'<section class="pd-ex">'+(rows?'<button type="button" class="pd-exh" aria-expanded="'+open+'" onclick="postExTap(event,'+i+')">'+head+'<span class="pd-chev" aria-hidden="true">'+icon('down',16)+'</span></button>':'<div class="pd-exh">'+head+'</div>')+
+    (open?'<div class="pd-cols" aria-hidden="true"><span>'+esc(t('crew.post.set'))+'</span><span>'+esc(t('crew.post.wr'))+'</span></div><div class="hsl">'+rows+'</div>':'')+
   '</section>';
 }
+function postExs(ex){
+  const show=POST&&POST.all?ex:ex.slice(0,FEED_EX), more=ex.length-show.length;
+  return'<div class="pd-exs">'+show.map(function(x,i){return postExCard(x,i,ex)}).join('')+
+    (more>0?'<button type="button" class="pd-more" onclick="postExAll()">'+esc(t('crew.moreEx',{n:more}))+'</button>':'')+'</div>';
+}
+/* Double tap anywhere on the workout likes it, all of it, so nobody reaches for the heart at the top (Ivan, 27 Dec). It
+   only ever likes, as in the feed. The buttons, the comments and the field keep their own taps; a movement's row waits
+   FEED_DBL_MS for a second tap before it opens. The heart may be scrolled away, so one shows under the finger too. */
+/* Read off the pointer, not the click: on a touch screen the second tap of a pair on plain text sends no click at all.
+   A drag, a pinch and a long press are not taps; a scroll ends in pointercancel. */
+const POST_TAP={down:null,last:0,liked:0,flip:null};
+const POST_TAP_MOVE=12, POST_TAP_HOLD=400;  // px and ms, the feel of a tap
+function postDown(ev){POST_TAP.down=ev.isPrimary&&!ev.button?{x:ev.clientX,y:ev.clientY,at:ev.timeStamp}:null}
+function postUp(ev){
+  const d=POST_TAP.down; POST_TAP.down=null;
+  if(!d||ev.timeStamp-d.at>POST_TAP_HOLD||Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>POST_TAP_MOVE)return;
+  const c=ev.target.closest('button,a,input,textarea,[role="button"],.k-head,.k-bar,#pdcomms');
+  if(c&&!c.classList.contains('pd-exh')){POST_TAP.last=0;return}
+  if(POST_TAP.last&&d.at-POST_TAP.last<=FEED_DBL_MS){
+    clearTimeout(POST_TAP.flip);POST_TAP.last=0;POST_TAP.liked=ev.timeStamp;postDblLike(ev);return;
+  }
+  POST_TAP.last=ev.timeStamp;
+}
+function postExTap(ev,i){
+  const id=postId();
+  if(!ev||!ev.detail){postExFlip(i);return}      // the keyboard, a switch: at once
+  if(POST_TAP.liked&&ev.timeStamp-POST_TAP.liked<POST_TAP_HOLD)return;   // the click of the second tap
+  clearTimeout(POST_TAP.flip);
+  POST_TAP.flip=setTimeout(function(){if(postId()===id)postExFlip(i)},FEED_DBL_MS);
+}
+function postDblLike(ev){
+  const w=POST&&POST.data; if(!w)return;
+  haptic('ok');postHeartAt(ev.clientX,ev.clientY);
+  if(w.liked||FEED_LIKING[w.id]){feedPop(w.id,true,document.querySelector('.pd .k-titler .fact'));return}
+  postLike();
+}
+function postHeartAt(x,y){
+  const h=document.createElement('span');
+  h.className='pd-pop';h.setAttribute('aria-hidden','true');h.innerHTML=icon('heart',72);
+  h.style.left=x+'px';h.style.top=y+'px';
+  document.body.appendChild(h);
+  setTimeout(function(){h.remove()},POST_POP_MS);
+}
+const POST_POP_MS=700;                    // as long as .pd-pop plays (index.html)
 function postComms(list){
   if(!list.length)return'<p class="muted sm">'+esc(t('crew.noComments'))+'</p>';
   return'<div class="pd-card pdcomms">'+list.map(function(m){
@@ -234,7 +299,7 @@ function viewPost(){
   return'<div class="pd">'+uiScreen({
     title:w.title||t('crew.workout'), right:menu, beside:feedAct(w.liked,'heart',0,t('crew.like'),'postLike()',true),
     body:'<div class="pd-sum">'+who+cols+jump+'</div>'+
-      ((w.exercises||[]).length?'<div class="k-group"><div class="k-sec">'+esc(t('crew.workout'))+'</div>'+(w.exercises||[]).map(postExCard).join('')+'</div>':'')+likes+
+      ((w.exercises||[]).length?'<div class="k-group"><div class="k-sec">'+esc(t('crew.workout'))+'</div>'+postExs(w.exercises)+'</div>':'')+likes+
       '<div class="k-group" id="pdcomms"><div class="k-sec">'+esc(t('crew.comments'))+(list.length?' · '+list.length:'')+'</div>'+postComms(list)+'</div>',
     bar:'<div class="pd-in"><input type="text" id="pd_comm" maxlength="500" aria-label="'+esc(t('crew.writeComment'))+'" placeholder="'+esc(t('crew.writeComment'))+'" '+
       'onkeydown="if(event.key===\'Enter\')postSend()">'+
@@ -254,6 +319,7 @@ function postDraftId(){return'cm:'+postId()}
 function postAfterRender(){
   if(!postId()||!$('#pd_comm'))return;
   uiFormDraft(postDraftId(),'.k-bar');
+  const pd=$('.pd'); if(pd&&!pd.__dbl){pd.__dbl=true;pd.addEventListener('pointerdown',postDown);pd.addEventListener('pointerup',postUp)}
   if(POST&&POST.toComms&&POST.data){POST.toComms=false;postToComms(false)}
 }
 function postToComms(focus){
@@ -518,10 +584,9 @@ async function followRespond(h,yes,el){
    action, and a heart needs no label in any language. The count sits beside
    the glyph and is absent at zero, so an untouched card stays quiet.
 
-   The liked heart is not filled. Nothing in this icon set is (see ui/icons.js):
-   a filled glyph beside outlined ones reads as another family, so the pressed
-   state is carried the same way the live tab carries it — full colour and a
-   heavier stroke. */
+   The liked heart is filled, in the liked colour, wherever a like stands (Ivan,
+   27 Dec: «І сердечко лайк має заливатися повністю», which replaces the outline
+   of 21 Dec): .fact.on.warm in index.html, the only filled glyph of the set. */
 function feedAct(on,name,n,label,call,warm){
   return'<button class="fact'+(on?' on':'')+(on&&warm?' warm':'')+'" aria-pressed="'+(on?'true':'false')+'" '+
     'aria-label="'+esc(label)+'" onclick="'+call+'">'+
@@ -610,9 +675,9 @@ function feedDblLike(id){
 }
 function feedHeartBtn(id){const w='[data-w="'+String(id).replace(/["\\]/g,'')+'"]';return document.querySelector('.fcard'+w+' .ffoot .fact,.frone'+w+' .fact')}
 /* The like's motion (Ivan, 21 Dec, of the variants: «Давай лайк першим
-   варіантом поки зробимо» — v2 «Pop»; and «Взагалі не зафарбовуй»). Only the
+   варіантом поки зробимо» — v2 «Pop»). Only the
    heart's own drawing moves, around its middle, and nothing is drawn around
-   it; the liked heart stays an outline in the liked colour. A like: the colour
+   it; the liked heart is filled with the liked colour (27 Dec). A like: the colour
    turns at once, the heart grows to 1.25, dips to 0.95 and settles, 420 ms. An
    unlike: grey at once, a small press to 0.86 and back, 200 ms. With
    reduce-motion only the state changes. The colour and the pressed state are
