@@ -1,7 +1,7 @@
 /* OVERHUMAN — preparation for a start: how a plan is kept and laid on the calendar
-   Layer rule: files under domain/ never touch the DOM. Nothing on a screen uses this yet.
+   Layer rule: files under domain/ never touch the DOM.
 
-   Spec: docs/team/specs/preparation-model.md (1, 2). What counts the weeks (levels, three sizes of plan) is not here:
+   Spec: docs/team/specs/preparation-model.md (1, 2). What counts the weeks (levels, three sizes of plan) is domain/start-plan.js:
    a plan arrives with its weeks ready, and laying it out only copies them.
 
      ST.prep[id] = {id, at, off, made, rev, v, rules, by:{run, bike, swim}, st:'on'|'done'|'stopped', goal, race, sports,
@@ -45,7 +45,7 @@ function prepEntry(p,w,s){
   const id='p:'+p.id+':'+w.w+':'+s.s, aim=PREP_AIM[(p.by||{})[s.sp]]||null;
   return{id:id,at:p.made+p.rev,off:false,date:addDays(w.from,s.d),t:null,sport:s.sp,sub:'',src:s.st?'stw':'free',kind:s.k,
     dur:s.min||null,dist:s.km||null,zone:s.zone||null,name:'',stw:'',steps:s.st?prepSteps(s.st,aim,id):null,meso:null,
-    note:'',ser:'',skip:false,fact:null,by:null,prep:{id:p.id,w:w.w,s:s.s,rev:p.rev,v:p.v}};
+    note:'',ser:'',skip:false,fact:null,by:null,prep:Object.assign({id:p.id,w:w.w,s:s.s,rev:p.rev,v:p.v},s.f?{f:s.f}:{})};      // f: which kind of fast work, for its name
 }
 /* What the plan wants from today on, by id. Nothing when it is stopped, finished or switched off. */
 function prepWant(p){

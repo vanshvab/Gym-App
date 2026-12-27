@@ -332,7 +332,7 @@ function draftSwap(d,ei,id,how){
   const lo=en.tgt&&en.tgt.lo, hi=en.tgt&&en.tgt.hi, rr=entryRange(en);   // a range nobody set is not stored; the logic reads it
   const sg=suggestLoad(id,m,d.week,{dayIdx:d.dayIdx,lo:rr[0],hi:rr[1],rec:en.rec});
   const tgt={w:sg?sg.w:null,reps:sg?sg.reps:null,
-    rir:(m&&!en.rec&&!isDeload(m,d.week))?targetRIR(m,d.week,id):(en.tgt?en.tgt.rir:null),
+    rir:(m&&!en.rec&&!d.easy&&!isDeload(m,d.week))?targetRIR(m,d.week,id):(en.tgt?en.tgt.rir:null),
     lo:lo||null,hi:hi||null};
   if(en.tgt&&en.tgt.free===true)tgt.free=true;   // still nobody's target: the new movement gets none either
   if(en.tgt&&en.tgt.sec!=null)tgt.sec=en.tgt.sec;

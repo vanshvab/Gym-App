@@ -77,7 +77,7 @@ function rmAct(id){
 /* Pace reads differently per sport; show the one that sport is judged by. */
 /* Newest first, as a copy: the stored list is in whatever order the last
    merge left it, and a read may not sort the state it draws (CLAUDE.md). */
-function actsSorted(){return acts().slice().sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0)}
+function actsSorted(){return actsAll().sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0)}
 /* A pace is time per distance (running, swimming); km/h is a speed. Ski and
    snowboard get neither: the watch's distance takes in the lifts, so 42.5 km
    in 2 h 47 min is not how fast anyone rode (audit F16). */
@@ -95,6 +95,9 @@ function paceOf(a){
    the logger has one that day: counted once, by the logger. */
 const actsIn=(from,to)=>acts().concat(sessCardio(from,to)).filter(a=>a.date>=from&&a.date<to&&
   !(a.type==='strength'&&ST.sessions.some(s=>s.date===a.date)));
+
+/* Every activity a sport's own pages list: the records, and the cardio done inside gym workouts (sessCardio below). */
+const actsAll=()=>acts().concat(stMemo('sessCardioAll',[],function(){return sessCardio('0000-00-00','9999-99-99')}));
 
 /* n, dur, dist: the cardio of the week. A strength session the watch
    recorded on a day the logger has none is strength, not cardio: `st` counts
@@ -312,9 +315,12 @@ function recoveryRead(at){
    week (Activities, Analytics, Triathlon, the recovery days). It is built on
    each read and never stored: the session is the record (rule E: one store,
    modules read each other through selectors, never copies).
-   A watch that recorded the same block is not counted twice: on a day that
-   has a recorded (not typed) activity of the same discipline, the block is
-   left out — the watch's reading is the measured one.
+   A watch that recorded the same block is not counted twice: when a recorded
+   (not typed) activity of the same discipline that day may be this block, the
+   block is left out — the watch's reading is the measured one. A record whose
+   own hours stand clear of the workout's is another run (the morning's, with
+   the treadmill in the evening), and both stay. With no hours to compare, the
+   record of that day is taken for the block, as before.
    ============================================================ */
 const SESS_CARDIO={s_treadmill:'treadmill',s_running:'run',s_stationary_bike:'spin',s_assault_bike:'spin',
   s_swimming:'swim',s_walk:'walk'};
@@ -330,21 +336,35 @@ function sessCardioType(ex){
   if(/\b(walk|walking)\b|ходьб/i.test(n))return'walk';       // cyr-ok: as above
   return'other';
 }
+/* Whether a recorded activity stands clear of this workout: both have their hours, and the hours do not meet. */
+function sessApart(s,a){
+  if(!(+s.started>0&&+s.durationMin>0&&a.t&&+a.dur>0))return false;
+  const a0=new Date(a.date+'T'+a.t+':00').getTime(); if(!isFinite(a0))return false;
+  return a0>=+s.started+s.durationMin*60000||a0+a.dur*60000<=+s.started;
+}
+/* The watch's word for a machine whose kind is only «other» (elliptical, rower): its mode and its energy go by it. */
+const sessCardioWord=ex=>{const c=typeof CARDIO!=='undefined'&&CARDIO.find(x=>x.ex&&x.ex===ex.id&&x.type==='other');return c?{gtype:c.g}:{}};
+/* The distance blocks of one workout, each as an activity of its discipline; `seen` on one that a watch has recorded too. */
+function sessBlocks(s){
+  const out=[]; if(typeof exTrack!=='function'||typeof exById!=='function')return out;
+  const watch=stMemo('watchDays',[],function(){                // asked for every month of the history: the same list each time
+    const w={};acts().forEach(a=>{if(a.source&&a.source!=='manual'){const k=a.date+'|'+actGroup(a.type);(w[k]=w[k]||[]).push(a)}});return w});
+  ((s&&s.entries)||[]).forEach((en,i)=>{
+    const ex=exById(en.exId); if(exTrack(ex)!=='dist')return;
+    let km=0,sec=0,hr=0,hs=0,rpe=0;
+    (en.sets||[]).forEach(x=>{if(x&&x.done!==false){const n=+x.sec>0?+x.sec:0;km+=+x.km>0?+x.km:0;sec+=n;
+      if(+x.hr>0&&n){hr+=+x.hr*n;hs+=n} if(+x.rpe>rpe)rpe=+x.rpe}});
+    if(!(km>0)&&!(sec>0))return;
+    const type=sessCardioType(ex), seen=(watch[s.date+'|'+actGroup(type)]||[]).some(a=>!sessApart(s,a));
+    out.push({id:'sc:'+s.id+':'+i,date:s.date,type:type,dist:Math.round(km*100)/100,dur:Math.round(sec/6)/10,source:'session',sess:s.id,exId:en.exId,...(sessCardioWord(ex)),
+      ...(hs&&hs===sec?{hr:Math.round(hr/hs)}:{}),...(rpe?{rpe:rpe}:{}),...(seen?{seen:1}:{})});
+  });
+  return out;
+}
 function sessCardio(from,to){
-  if(typeof exTrack!=='function'||typeof exById!=='function')return[];
-  const out=[], watch=stMemo('watchDays',[],function(){                // asked for every month of the history: the same list each time
-    const w={};acts().forEach(a=>{if(a.source&&a.source!=='manual')w[a.date+'|'+actGroup(a.type)]=1});return w});
+  const out=[];
   ((typeof ST!=='undefined'&&ST.sessions)||[]).forEach(s=>{
-    if(!s||!s.date||s.date<from||s.date>=to)return;
-    (s.entries||[]).forEach((en,i)=>{
-      const ex=exById(en.exId); if(exTrack(ex)!=='dist')return;
-      let km=0,sec=0;
-      (en.sets||[]).forEach(x=>{if(x&&x.done!==false){km+=+x.km>0?+x.km:0;sec+=+x.sec>0?+x.sec:0}});
-      if(!(km>0)&&!(sec>0))return;
-      const type=sessCardioType(ex);
-      if(watch[s.date+'|'+actGroup(type)])return;
-      out.push({id:'sc:'+s.id+':'+i,date:s.date,type:type,dist:Math.round(km*100)/100,dur:Math.round(sec/6)/10,source:'session',sess:s.id});
-    });
+    if(s&&s.date&&s.date>=from&&s.date<to)sessBlocks(s).forEach(b=>{if(!b.seen)out.push(b)});
   });
   return out;
 }

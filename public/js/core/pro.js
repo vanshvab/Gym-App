@@ -14,7 +14,7 @@
      proHas(f)     for display only: whether feature f ('api', or an AI item by its name) is open.
                    Not known yet, not launched or not enforced = open: nothing
                    is ever marked as closed on a guess
-     proLimit(k)   the free plan's number for k ('programmes', 'statsMonths', 'integrations'), or null: no limit
+     proLimit(k)   the free plan's number for k ('programmes', 'mesocycles', 'exercises'… worker/billing.js), or null: no limit
      proOwn()      whether this account has Pro, for the label beside its name
      proFree()     the free plan's own map (worker/billing.js proFeatures(false)), whoever is asking, or null: not here yet
      proAdds(k)    whether item k is part of Pro, as the owner's list has it (admin/pro/items)

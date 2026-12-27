@@ -17,6 +17,7 @@ function viewStrategy(){
   h+=weekAnCard();   // the week's analysis first (Ivan, 22 Dec)
   h+=stratShortcuts();
   h+=stratProgram();
+  h+=yearRow();          // the plan for the year (ui/screen-year.js; Ivan, 25 Dec)
   h+=stratTargets();
   h+=stratGoal();
   h+=stratDesign();
@@ -482,7 +483,7 @@ function feelOff(){setAskWellbeing(false);closeSheet();render()}
    works out itself (auto) have the check-in instead, so nothing shows. */
 function suggCard(d){
   if(d!==today())return'';
-  return bridgeCard()+suggCardInner();
+  return yearDueCard()+bridgeCard()+suggCardInner();
 }
 /* The maintenance bridge between two goals, every day it runs. */
 function bridgeCard(){
@@ -646,7 +647,7 @@ function goalDo(){
      screen that asked saves a phase itself; without one that screen saves. */
   if(c.then&&!(c.bridge&&bridgeOffer(curPhase().kind,phaseKindFor(c.kind)))){GOALOK=phaseKindFor(c.kind);c.then();GOALOK=null;return}
   const ph=goalChange(c.kind,c.bridge,c.preset);
-  if(c.then&&typeof back==='function')back();         // the phase editor asked: it closes as its Save would
+  if(c.then&&!phaseStay()&&typeof back==='function')back();   // the phase editor asked: it stays and shows the goal now in force
   const b=bridgeNow();
   render();toast(b?t('food.gcDoneBr',{n:b.weeks,next:gkName(b.next)}):t('food.gcDone',{to:gkName(ph.kind)}),{kind:'info'});
 }

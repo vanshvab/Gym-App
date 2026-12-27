@@ -53,12 +53,22 @@ function handSlope(){
   return p.reduce((s,q)=>s+(q.x-mx)*(q.y-my),0)/p.reduce((s,q)=>s+(q.x-mx)*(q.x-mx),0);
 }
 
-t('1 Nov 2025, 31 days into a cut: 3 of 6 main lifts down and none up, losing 1.39 kg a week — one step slower, rec → slow',()=>{
+/* The main lifts of the day, worked out by hand (test/lift-hand.js, which calls nothing of the app): compound, trained
+   in the 56 days, an answer to give, and the last three sessions that count all inside the cut. */
+const HAND=require('./lift-hand.js')(JSON.parse(SESS),id=>{const e=A.exById(id);return !!e&&e.t==='compound'&&!/Assisted/i.test(e.n||'')});
+function handMain(start){
+  const ids=new Set(JSON.parse(SESS).filter(s=>s.date<=ASOF&&s.date>=A.addDays(ASOF,-56)).flatMap(s=>s.entries.map(e=>e.exId)).filter(id=>(A.exById(id)||{}).t==='compound'));
+  return[...ids].map(id=>{const v=HAND.verdict(id,ASOF),last=HAND.dates(id,ASOF).slice(-3);return v&&last.length===3&&last[0]>=start?{id,state:v.state}:null}).filter(Boolean);
+}
+const MAIN=handMain('2025-10-01'), DOWN=MAIN.filter(x=>x.state==='down').map(x=>x.id).sort();
+
+t('1 Nov 2025, 31 days into a cut: half the main lifts down and few up, losing 1.39 kg a week — one step slower, rec → slow',()=>{
   fresh();
   const c=A.cutStrength(ASOF);
   ok(c,'nothing offered');
-  eq([c.main,c.down,c.up,c.quiet,c.next],[6,3,0,null,{preset:'slow'}]);
-  eq(c.lifts.filter(x=>x.state==='down').map(x=>x.exId).sort(),['s_barbell_row','s_seated_cable_row','s_single_arm_dumbbell_row']);
+  eq([c.main,c.down,c.up,c.quiet,c.next],[MAIN.length,DOWN.length,MAIN.filter(x=>x.state==='up').length,null,{preset:'slow'}]);
+  ok(MAIN.length>=6&&DOWN.length>=MAIN.length/2,'the real day is a broad fall: '+DOWN.length+' of '+MAIN.length);
+  eq(c.lifts.filter(x=>x.state==='down').map(x=>x.exId).sort(),DOWN);
   ok(Math.abs(c.pace.perWeek-handSlope()*7)<1e-9,c.pace.perWeek+' vs '+handSlope()*7);
   ok(Math.abs(handSlope()*7-(-1.39))<0.01,'hand slope '+handSlope()*7);
   eq(c.days,31);
@@ -87,22 +97,25 @@ t('too few weigh-ins for a pace: nothing',()=>{
 });
 /* Breadth, on the same real day, with liftTrend's answers stood in for by its own shape. */
 function withStates(states,fn){
-  const real=ctx.liftTrend;let i=0;
-  ctx.liftTrend=(id,asOf)=>{const r=real(id,asOf);if(!r)return r;const st=states[i++%states.length];return st==='none'?null:Object.assign({},r,{state:st})};
+  const real=ctx.liftTrend;
+  ctx.liftTrend=(id,asOf)=>{const r=real(id,asOf);if(!r)return r;const k=MAIN.findIndex(x=>x.id===id), st=typeof states==='function'?states(id):k<0?r.state:states[k];return st==='none'?null:Object.assign({},r,{state:st})};
   try{fresh();return fn()}finally{ctx.liftTrend=real}
 }
-t('one lift down is not broad: 1 of 6',()=>{
-  ok(withStates(['down','flat','flat','flat','flat','flat'],()=>A.cutStrength(ASOF))===null);
+t('one lift down is not broad: 1 of 8',()=>{
+  eq(MAIN.length,8,'the patterns below are eight long');
+  ok(withStates(['down','flat','flat','flat','flat','flat','flat','flat'],()=>A.cutStrength(ASOF))===null);
 });
-t('two down of six is under half: nothing',()=>{
-  ok(withStates(['down','down','flat','flat','flat','flat'],()=>A.cutStrength(ASOF))===null);
+t('three down of eight is under half: nothing',()=>{
+  ok(withStates(['down','down','down','flat','flat','flat','flat','flat'],()=>A.cutStrength(ASOF))===null);
 });
-t('three down and three up: not more down than up — nothing',()=>{
-  ok(withStates(['down','up','down','up','down','up'],()=>A.cutStrength(ASOF))===null);
+t('four down and four up: not more down than up — nothing',()=>{
+  ok(withStates(['down','up','down','up','down','up','down','up'],()=>A.cutStrength(ASOF))===null);
 });
+/* two of the day's main lifts answer, every other lift says nothing (a lift that is not a main one is asked too) */
+const PAIR=(a,b)=>ID=>ID===MAIN[0].id?a:ID===MAIN[1].id?b:'none';
 t('one lift down of two main lifts: half, more down than up, but under the 2 lifts needed — nothing',()=>{
-  ok(withStates(['down','flat','none','none','none','none'],()=>A.cutStrength(ASOF))===null);
-  ok(withStates(['down','down','none','none','none','none'],()=>A.cutStrength(ASOF))!==null,'2 of 2 down should speak');
+  ok(withStates(PAIR('down','flat'),()=>A.cutStrength(ASOF))===null);
+  ok(withStates(PAIR('down','down'),()=>A.cutStrength(ASOF))!==null,'2 of 2 down should speak');
 });
 t('13 days in with every lift\'s last 3 sessions inside: still too early',()=>{
   /* liftRows stood in for by its own rows, each moved to the cut's second week. */

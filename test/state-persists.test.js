@@ -40,6 +40,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* the year plan (ui/screen-year.js): a period of 6 weeks added to the suggestion, then the plan made */
+  {name:'the year plan, a period of 6 weeks added and the plan made',
+   do:"TAB='food';NAV=[{screen:'strategy',params:{}}];render();yearPlanOpen();yearPer('');const w=document.querySelector('#yp_weeks');w.value='6';w.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.yp .k-bar .k-btn').click();document.querySelector('.yp .k-bar .k-btn').click()",
+   read:"({st:ST.food.year.st,l:ST.food.year.list.map(p=>[p.kind,p.weeks,p.a]),on:!!yearOn()})",
+   also:x=>{is([x.st,x.on],['on',true]);is(x.l[x.l.length-1][1],6,'the added period:')}},
   {name:'the food reading mode, Professional ticked on Settings › Nutrition › Reading of the days (Ivan, 21 Dec: «Да, підходить тоді.»)',
    do:"setSheet();go('setFood');document.querySelector('#p_fmode').click();document.querySelector('#view .st-ck[onclick*=\"pro\"]').click()",
    read:"({m:ST.settings.foodMode,at:ST.settings.foodModeAt>0,r:foodMode()})",
@@ -106,6 +111,14 @@ const CONTROLS=[
    do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet();go('access');document.querySelector('#view [onclick=\"visSheet(false)\"]').click();document.querySelectorAll('#scrim .visopt')[1].click();"+SIGNBACK+"closeSheet()",
    read:"({v:visOf(),at:ST.settings.feedVis.at>0})",
    also:x=>is(x,{v:'approve',at:true},'the getter did not read the stored choice')},
+  {name:'what others see (Ivan, 27 Dec): the online eye closed and strangers let in, tapped on the screen',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};go('profVis');document.querySelector('#view .pv-tg[data-eye=online]').click();document.querySelector('#pv_str').click();"+SIGNBACK,
+   read:"({eye:pvEye('online'),other:pvEye('photo'),str:pvStrangers(),on:pvOn(),at:pvRec().at>0})",
+   also:x=>is(x,{eye:false,other:true,str:true,on:true,at:true})},
+  {name:'the description and the pronouns, typed and saved',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};go('profVis');go('profAbout');$('#pa_bio').value='Barbell and dogs';paPick('own');$('#pa_own').value='xe/xem';paSave();"+SIGNBACK,
+   read:"({b:pvWords('bio'),p:pvWords('pron')})",
+   also:x=>is(x,{b:'Barbell and dogs',p:'~xe/xem'})},
   {name:'one AI feature, Exercise swap, switched off on its own in Settings > Access and privacy > AI (Ivan, 20 Dec: «доступи до AI мають бути… категорії, підкатегорії»)',
    do:"go('accDet',{k:'swap'});document.querySelector('.swrow[onclick^=\"accFeatS\"]').click()",
    read:"({on:aiFeatOn('swap'),rec:ST.settings.aiFeat.swap.on,at:ST.settings.aiFeat.swap.at>0,other:aiFeatOn('explain')})",
@@ -226,9 +239,17 @@ const CONTROLS=[
    also:x=>is(x,{m:'vol',p:'month',gm:'vol',gp:'month'},'the card came back on another metric or period')},
 
   {name:'the Activity card on Sport: a year',
-   do:"NAV=[];TAB='train';render();document.querySelectorAll('.acb .k-seg button')[3].click()",
+   do:"NAV=[];TAB='train';render();document.querySelectorAll('.traincal .k-seg button')[3].click()",
    read:"({r:viewOf('act.range',''),gr:actRange()})",
    also:x=>is(x,{r:'y',gr:'y'},'the card came back on another period')},
+  {name:'Sport on a computer: every sport at once, the sets of a muscle under it, the history by load',
+   do:"DKS_ON=true;NAV=[];TAB='train';render();dksTab('all');dksTab2('vol');dksSortBy('load')",
+   read:"({a:viewOf('desk.sport.all',''),t:viewOf('desk.sport.tab',''),s:viewOf('desk.sport.sort',''),so:dksSort().join()})",
+   also:x=>is(x,{a:'y',t:'vol',s:'load-',so:'load,-1'},'the page came back on another view, list or order')},
+  {name:'the program editor on a computer: the third day, every muscle, the pace open',
+   do:"window.matchMedia=(f=>q=>q===DPE_MQ?{matches:true,media:q,addEventListener(){}}:f(q))(window.matchMedia.bind(window));NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];TAB='train';render();document.querySelector('.dpe [data-k=d2]').click();document.querySelector('.dpe [data-k=vall]').click();document.querySelector('.dpe [data-k=pace]').click()",
+   read:"(()=>{const m=ST.mesos.find(m=>m.active);DPE={};return{d:dpeS(m).d,a:viewOf('desk.prog.all',''),p:viewOf('desk.prog.pace','')}})()",
+   also:x=>is(x,{d:2,a:'y',p:'y'},'the editor came back on another day or folded')},
   {name:'the summary by sport in Statistics: a year, and the gym chosen',
    do:"viewSet('stats.scope','all');NAV=[];TAB='prog';render();document.querySelectorAll('.act .k-seg button')[1].click();[].find.call(document.querySelectorAll('.acsrow'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click();viewSet('stats.scope','gym')",
    read:"({r:viewOf('act.sum',''),k:viewOf('act.sport',''),gr:actSumRange(),gk:actPick()})",
@@ -383,16 +404,27 @@ const CONTROLS=[
    do:"newExSheet({id:'s_bench_press'});NX.name='Мій жим';NX.sec=['sdelt'];saveNewEx()",
    read:"({t:exTitle('s_bench_press'),sec:exById('s_bench_press').sec})"},
 
-  {name:'a folder made with a colour, programmes ticked into it, renamed, folded; a programme\'s look; the sorting',
+  {name:'a folder made with a picture, programmes ticked into it, renamed, folded; a programme\'s look; the sorting',
    do:"(function(){const el=s=>document.querySelector(s),P=ST.mesos.find(m=>m.name!=='Block length probe');"+
       "const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);save();"+
-      "go('planFolder');el('#pf_name').value='Cut';planLookPick('pf_color',el('#pf_colors [data-v=blue]'));planFolderSave();"+
+      "go('planFolder');el('#pf_name').value='Cut';planLookPick('pf_pic',el('#pf_pics [data-v=f-ghost]'));planFolderSave();"+
       "const f=planFolders()[0].id;planPickToggle(P.id);planPickDone();"+
-      "go('planFolder',{id:f});el('#pf_name').value='Cut 2027';planLookPick('pf_icon',el('#pf_icons [data-v=flame]'));planFolderSave();"+
-      "go('planLook',{id:P.id});el('#pl_note').value='Main block';planLookPick('pl_color',el('#pl_colors [data-v=pink]'));planLookSave();"+
-      "planFolderToggle(f);planSortDo('recent');NAV=[]})()",
-   read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&planFolderOf(m));return[planFolders().map(f=>[f.name,f.color,f.icon,f.shut]),P?planLook(P):null,planSort()]})()",
-   also:x=>is(x,[[['Cut 2027','blue','flame',true]],{color:'pink',icon:'',note:'Main block'},'recent'],'the folder, the programme in it with its look, and the sorting')},
+      "go('planFolder',{id:f});el('#pf_name').value='Cut 2027';planLookPick('pf_pic',el('#pf_pics [data-v=f-arm]'));planFolderSave();"+
+      "go('planLook',{id:P.id});el('#pl_note').value='Main block';el('#pl_goal').value='Bench 100 kg';el('#pl_cp_h').value=0;el('#pl_cp_s').value=100;el('#pl_cp_v').value=100;planCpMoved();planLookPick('pl_icon',el('#pl_icons [data-v=plates]'));planLookSave();"+
+      "planFolderShut(f,true);planSortDo('recent');NAV=[]})()",
+   read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&(planFolderById(planFolderOf(m))||{}).name==='Cut 2027');return[planFolders().filter(f=>f.name==='Cut 2027').map(f=>[f.name,f.pic,f.shut]),P?planLook(P):null,planSort()]})()",
+   also:x=>is(x,[[['Cut 2027','f-arm',true]],{color:'#ff0000',icon:'plates',note:'Main block',goal:'Bench 100 kg'},'recent'],'the folder, the programme in it with its look, and the sorting')},
+
+  {name:'the gym chosen above My programs and the folder left open on it',
+   do:"(function(){const g=gymAdd('Garage'),f=planFolderAdd('Light'),x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);planGymSet(x,g);planMove(x,f);go('plans');plansGymSet(g);plansOpen(f);NAV=[]})()",
+   read:"[gymFace(plansGym()).name,(plansShown().open||{folder:{}}).folder.name]",
+   also:x=>is(x,['Garage','Light'],'the gym and the open folder')},
+
+  {name:'a folder\'s picture, a programme\'s gym and its label',
+   do:"(function(){const f=planFolderAdd('Look'),m=programMeso('ul4',null,4);m.active=false;m.name='Labelled';ST.mesos.push(m);planMove(m,f);go('plans');go('planPic',{id:f});planPicSet(f,'f-ghost');planGymDo(m.id,'');"+
+      "go('planTags',{id:m.id});go('planTag',{on:m.id});document.querySelector('#pt_name').value='Holiday';planLookPick('pt_color',document.querySelector('#pt_colors [data-v=teal]'));planTagSave();NAV=[]})()",
+   read:"[(planFolders().find(f=>f.name==='Look')||{}).pic,planGymOf(ST.mesos.find(m=>m.name==='Labelled')),planLabelsOf(ST.mesos.find(m=>m.name==='Labelled')).map(l=>[l.name,l.color])]",
+   also:x=>is(x,['f-ghost','',[['Holiday','teal']]],'the picture, any gym, the label')},
 
   {name:'a plan archived, and the order of the plans',
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
@@ -424,9 +456,9 @@ const CONTROLS=[
 
   {name:'the place in the monthly recap, the card put away, and what goes on its picture',
    /* The story's own step, the card's cross, a switch of the picture. A session last month makes a finished month to tell. */
-   do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle')",
-   read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:recapAt(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook()}})()",
-   also:x=>{is(x.i,1,'the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles')}},
+   do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle');recapOpen(ym);recapWkSet('recap.wkm','sleep');recapWkSet('recap.wk','2026-11-09');viewSet('recap.at',ym+':end')",
+   read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:(R=>R.screens[recapAt(R)])(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook(),wk:[recapWkMet([{k:'sets'},{k:'sleep'}]),recapWkCur([{from:'2026-11-02'},{from:'2026-11-09'}],[1,1],'sets')]}})()",
+   also:x=>{ok(x.i&&x.at.endsWith(':'+x.i)&&x.i!=='gym','the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles');is(x.wk,['sleep',1],'the figure and the week of the weeks')}},
 
   {name:'the yearly recap: Pause, the sport its days light up, its card put away',
    /* The story's own buttons. Two months of last year and a run make a year to tell; the run goes again, since
@@ -435,6 +467,12 @@ const CONTROLS=[
    do:"const y=String(+today().slice(0,4)-1);['02','03'].forEach(m=>ST.sessions.push({id:'rcy'+m,date:y+'-'+m+'-10',started:0,durationMin:50,dayName:'A',entries:[{exId:'s_bench_press',note:'',rest:120,ss:null,sets:[1,2,3].map(()=>({w:60,reps:8,rir:2,done:true,warm:false,fail:false}))}]}));ST.activities=(ST.activities||[]).concat({id:'rcyrun',type:'run',date:y+'-03-03',dur:30,dist:5});const at=viewOf('recap.at','');recapOpen(y);document.querySelector('.rc-play').click();document.querySelector('.rc-chip[data-k=gym]').click();ST.activities=ST.activities.filter(a=>a.id!=='rcyrun');viewSet('recap.at',at);recapHide(y)",
    read:"(function(){const y=String(+today().slice(0,4)-1);return{play:viewOf('recap.play',''),plays:recapYPlays(),day:recapYDayPick(recapYear(y)),closed:recapRec(y).closed}})()",
    also:x=>{is(x.play,'off');is(x.plays,false,'it plays again');is(x.day,'gym','the sport');is(x.closed,true,'the card')}},
+
+  {name:'the year chosen on the Recaps page',
+   /* The switch's own button, not the newest year (that is what an unkept choice falls back to). */
+   do:"const y=String(+today().slice(0,4)-1),nav=NAV;NAV=[{screen:'recapList'}];render();document.querySelector('#seg-recap-year [data-v=\"'+y+'\"]').click();NAV=nav",
+   read:"(function(){const Y=recapListYears();return{y:recapListPick(Y).y,newest:Y[0].y,last:String(+today().slice(0,4)-1)}})()",
+   also:x=>{is(x.y,x.last,'the year');ok(x.newest>x.last,'the newest year is the chosen one, this proves nothing')}},
 
   {name:'the price picked on the Pro screen: the year, not the month',
    /* The screen's own tile, with the server's answer stood in; the account is put back. */
@@ -576,7 +614,7 @@ const CONTROLS=[
    do:"NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
    read:"({v:ST.settings.cards.supp,drawn:/spcard|spempty/.test(viewFood())})",
    also:x=>is(x,{v:false,drawn:false},'the hidden card came back after a reload')},
-  /* the partner programme is off (PARTNER_ON), so its switches are tapped on the screens drawn by hand */
+  /* the partner programme's switches */
   {name:'The partner programme on Gym, tapped on its switch',
    do:"NAV=[];document.getElementById('view').innerHTML=viewPartner();document.querySelector('#view [role=tab][data-v=gym]').click()",
    read:"scopeOf('partner.kind',PT_KINDS,'shop')",
@@ -589,6 +627,11 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';render();document.querySelectorAll('.k-seg [role=tab]')[1].click()",
    read:"({v:viewOf('sport.scope',''),g:scopeOf('sport.scope',SPORT_SCOPES,'gym')})",
    also:x=>is(x.g,'bike','the screen\'s getter did not read the stored mode')},
+  /* the sheet the runner opens from the card of a plan (ui/sport-day-card.js) */
+  {name:'Running on the treadmill, tapped on its sheet',
+   do:"NAV=[];TAB='train';render();spdPlaceSheet();document.querySelector('#scrim [role=radio][aria-checked=false]').click()",
+   read:"({v:viewOf('run.place',''),g:spdPlace()})",
+   also:x=>is(x.g,'treadmill','the card did not read the stored place')},
   /* gear is behind GEAR_OPEN until its consent text is agreed: the switch is tapped on the bike's own screen drawn by hand */
   {name:'A bike\'s default for rides, switched on on its screen',
    do:"GEAR_OPEN=true;NAV=[];TAB='train';const id=gearAdd({kind:'bike',name:'Gravel'});go('gearItem',{id});document.querySelector('#view .swrow').click();NAV=[];render()",
@@ -602,12 +645,44 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';go('cal');document.querySelector('#seg-calview button[data-v=m]').click();NAV=[];render()",
    read:"({v:viewOf('cal.view',''),g:calView()})",
    also:x=>is(x.g,'m','the calendar did not read the stored view')},
+  {name:'The lift of the strength screen, tapped in its list of other lifts',
+   do:"NAV=[];TAB='prog';strengthOpen('s_lat_pulldown');document.querySelector('.sf-o[data-id=s_back_squat]').click();NAV=[];render()",
+   read:"({v:viewOf('sfc.lift',''),g:(sfcPick(sfLifts())||{}).id})",
+   also:x=>is(x.g,'s_back_squat','the screen did not read the stored lift')},
   {name:'The power curve over a year, tapped on its switch',
    do:"ST.activities.push({id:'cvp',type:'bike',date:today(),dur:60,dist:30,source:'garmin',best:{5:800,1200:260}});NAV=[];TAB='train';go('curve');[].find.call(document.querySelectorAll('.k-seg [role=tab]'),b=>b.dataset.v==='y').click();ST.activities=ST.activities.filter(a=>a.id!=='cvp');save();NAV=[];render()",
    read:"({v:viewOf('curve.per',''),g:curvePer()})",
    also:x=>is(x.g,'y','the curve did not read the stored period')},
+  {name:'comparing two periods: October chosen on the first card, September on the second, the line of weight',
+   do:"ST.profile.bw=[];for(let i=0;i<75;i++)ST.profile.bw.push({date:addDays('2026-08-31',i),kg:80});save();TAB='prog';NAV=[];render();periodsOpen('weight');document.querySelector('#pp_a').click();document.querySelector('.pp-kinds button[data-v=m]').click();document.querySelector('.pp-pk [onclick*=\"m:2026-10\"]').click();document.querySelector('#pp_b').click();document.querySelector('.pp-pk [onclick*=\"m:2026-09\"]').click()",
+   read:"({a:viewOf('periods.a',''),b:viewOf('periods.b',''),c:viewOf('periods.chart',''),k:viewOf('periods.kind',''),p:[ppPair().a.id,ppPair().b.id]})",
+   also:x=>is(x,{a:'m:2026-10',b:'m:2026-09',c:'weight',k:'m',p:['m:2026-10','m:2026-09']},'the screen did not read the chosen periods')},
+  {name:'comparing two periods, its settings: the table, both kinds of change, the whole period, no "changed most", the chart adding up, strength folded',
+   do:"NAV=[{screen:'periods',params:{}},{screen:'periodTune',params:{}}];render();const q=s=>document.querySelector(s);q('.pp-looks button:nth-child(2)').click();q('#seg-periods_diff button[data-v=b]').click();q('#seg-periods_vol button[data-v=a]').click();q('.pp-sw[onclick*=\\'periods.top\\']').click();viewSet('periods.mode','c');NAV.pop();render();periodsFold('gym')",
+   read:"({l:ppLook(),d:ppDiffAs(),w:ppWhole(),t:viewOf('periods.top',1),m:viewOf('periods.mode','w'),f:ppFolds()})",
+   also:x=>is(x,{l:'table',d:'b',w:true,t:0,m:'c',f:['gym']},'the settings of the comparison were not read back')},
+  {name:'a set of the comparison: one of my own, food off, volume of a lift on',
+   do:"NAV=[{screen:'periods',params:{}},{screen:'periodSet',params:{}}];render();document.querySelector('#ps_name').value='Mine';periodsSetSave('');document.querySelector('[data-k=food] .pp-sw').click();go('periodArea',{k:'gym'});document.querySelector('.pp-sw[onclick*=lvol]').click()",
+   read:"(function(){const s=duoSetNow();return{n:s.n,food:duoAreaOn(s,'food'),vol:duoFigOn(s,'gym','lvol'),far:duoFigOn(s,'run','far')}})()",
+   also:x=>is(x,{n:'Mine',food:false,vol:true,far:true},'the set was not read back')},
+  {name:'a new plan to a start left on the days: 100 km by bike, the date and Tuesday taken off',
+   do:"for(let w=0;w<14;w++)[[1,30],[3,30],[6,45]].forEach(([d,km],i)=>ST.activities.push({id:'sq'+w+i,type:'bike',date:addDays(weekStart(today()),d-7*(w+1)),dist:km,dur:km*2.4,source:'manual'}));save();TAB='train';NAV=[];render();splNew('bike');document.querySelector('#view .k-row[onclick*=\"100)\"]').click();document.getElementById('sp_date').value=addDays(today(),110);document.querySelector('#view .k-bar .k-btn').click();document.querySelectorAll('.spl-days button')[1].click()",
+   read:"(function(){const D=splDraft('bike');return{km:D.km,left:dayGap(today(),D.date),days:D.days}})()",
+   also:x=>is([x.km,x.left,x.days],[100,110,[3,6]],'the answers were not kept')},
+  {name:'a plan to a start, made with its last button, with a goal of 1:55',
+   do:"for(let w=0;w<14;w++)[[1,5],[3,6],[6,9]].forEach(([d,km],i)=>ST.activities.push({id:'sp'+w+i,type:'run',date:addDays(weekStart(today()),d-7*(w+1)),dist:km,dur:km*6.4,source:'manual'}));formDraftPut('splan:run',{sp_km:'21.1',sp_date:addDays(today(),110),sp_days:'1,3,6',sp_pain:'no',sp_goal:'1:55'});NAV=[{screen:'splanSet',params:{sc:'run',step:'size'}}];render();document.querySelector('#view .k-bar .k-btn').click()",
+   read:"(function(){const p=stpOn('run');return p&&{km:p.goal.km,sec:p.goal.sec,days:p.days,size:p.size,left:dayGap(today(),p.to),on:prepEntries(p).length>0}})()",
+   also:x=>is([x.km,x.sec,x.days,x.left,x.on],[21.1,6900,[1,3,6],110,true],'the plan was lost')},
+  /* the plan of the row above, set up; it must stay as that row left it */
+  {name:'a plan set up and not saved: no fast workouts, the long run on Tuesday, 1:50',
+   do:"TAB='train';NAV=[{screen:'splanTune',params:{sc:'run'}}];render();splProGo('run','fast');document.querySelectorAll('#seg-splfast button')[1].click();document.querySelector('#view [onclick*=\"splKindTap\"][onclick*=\"hill\"]').click();NAV=[{screen:'splanTune',params:{sc:'run'}},{screen:'splanWeek',params:{sc:'run'}}];render();splWeekTap('run',1);document.querySelector('#scrim [onclick*=long]').click();NAV=[{screen:'splanTune',params:{sc:'run'}}];render();document.querySelectorAll('#seg-spldiff button')[1].click();const g=document.getElementById('st_goal');g.value='1:50';g.dispatchEvent(new Event('input',{bubbles:true}));uiFormKeep()",
+   read:"(function(){const p=stpOn('run'),N=splTuneNow(p);return{fast:N.c.fast,long:N.c.longOn,goal:N.goal,own:[N.c.own.kinds,N.c.own.diff],tab:scopeOf('splan.pro',['len','fast','ev'],'len'),plan:[p.fast==null,p.goal.sec]}})()",
+   also:x=>is([x.fast,x.long,x.goal,x.own,x.tab,x.plan],[0,1,'1:50',[['hill'],'mid'],'fast',[true,6900]],'the choices were lost, or taken before Save')},
+  {name:'how a run of the plan felt, and the other list of programs',
+   do:"const e=prepEntries(stpOn('run'))[0];TAB='train';NAV=[{screen:'splanFeel',params:{id:e.id}}];render();document.querySelector('#view [onclick*=\"splFeel\"][onclick*=\"hard\"]').click();go('splanSet',{sc:'run',step:'dist'});document.querySelectorAll('#seg-splprog button')[1].click()",
+   read:"[prepEntries(stpOn('run')).map(x=>x.feel).filter(Boolean).join(),splProgTab()]",also:x=>is(x,['hard','mine'],'the answer was lost')},
   {name:'where a workout file went last',
-   do:"ST.cal={wsp:{id:'wsp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}};wsGo('wsp','karoo')",
+   do:"ST.cal=Object.assign({},ST.cal,{wsp:{id:'wsp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}});wsGo('wsp','karoo')",
    read:"({v:viewOf('send.to','')})",
    also:x=>is(x.v,'karoo','the place was not kept')},
   {name:'Food on Recipes, tapped on its switch',
@@ -688,14 +763,21 @@ const CONTROLS=[
    also:x=>is(x,{v:'health',g:true,eyes:true},'edit mode was dropped by a reload')},
   /* breathing with a rhythm (ui/breath.js): the rhythm, the minutes, the sound, and the sound silenced in a session */
   {name:'the breathing rhythm, 4-7-8 tapped',
-   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[0].children[2].click()",
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelector('#br_pat').children[2].click()",
    read:"({v:viewOf('breath.pat',''),g:brPat()})",also:x=>is(x,{v:'478',g:'478'},'the rhythm was not kept')},
   {name:'the breathing length, 10 minutes tapped',
-   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[1].children[2].click()",
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('#seg-br_len button')[2].click()",
    read:"({v:viewOf('breath.min',0),g:brMin()})",also:x=>is(x,{v:10,g:10},'the length was not kept')},
   {name:'the breathing sound, the bowl tapped, then silenced in the session',
-   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[2].children[1].click();brStart();document.querySelector('#br_snd').click();ST.settings.sportRun='';save();NAV=[];render()",
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('#seg-br_kind button')[1].click();brStart();document.querySelector('#br_snd').click();ST.settings.sportRun='';save();NAV=[];render()",
    read:"({v:viewOf('breath.snd',''),m:viewOf('breath.mute',0),g:brSnd()})",also:x=>is(x,{v:'bowls',m:1,g:'off'},'the sound was not kept')},
+  /* cardio started in the app (ui/cardio.js; Ivan, 27 Dec) */
+  {name:'where the cardio is done, and the machine chosen there',
+   do:"ST.settings.sportRun='';NAV=[{screen:'cstart',params:{}}];render();document.querySelectorAll('#seg-cd_place button')[1].click();document.querySelector('.cd-tile[data-k=\"row\"]').click();NAV=[];render()",
+   read:"({p:cardioPlaceNow(),k:cardioPicked('').k})",also:x=>is(x,{p:'home',k:'row'},'the choice was not kept')},
+  {name:'the kind of run chosen from the Run page',
+   do:"ST.settings.sportRun='';NAV=[{screen:'cstart',params:{mode:'run'}}];render();document.querySelector('.cd-tile[data-k=\"trail\"]').click();NAV=[];render()",
+   read:"({k:cardioPicked('run').k})",also:x=>is(x,{k:'trail'},'the choice was not kept')},
   /* the bar back to a running session (ui/workout-bar.js; Ivan, 22 Dec): folded to the side with its own key */
   {name:'the bar of a running session, folded to the side',
    do:"ST.settings.sportRun='yoga@'+(Date.now()-60000);NAV=[];TAB='food';render();document.querySelector('.wkfoldb').click();ST.settings.sportRun='';save();render()",

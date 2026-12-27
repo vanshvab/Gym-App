@@ -1,8 +1,6 @@
 /* OVERHUMAN — the training calendar (ui/screen-cal.js). English first, Ukrainian beside it (core/lang.js). */
 strings('cal',{
   title:      ['Calendar','Календар'],
-  rowSub:     ['Gym and every sport in one week','Зал і весь спорт в одному тижні'],
-  rowSubN:    ['Next: {name}, {date}','Далі: {name}, {date}'],
   all:        ['All','Усе'],
   prev:       ['Previous week','Попередній тиждень'],
   next:       ['Next week','Наступний тиждень'],

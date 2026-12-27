@@ -39,7 +39,6 @@ const CASES=[
      must bring it above the keyboard and typing must not move it. */
   {id:'finish note', go:"NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]", input:'#fin_note'},
   {id:'program note', go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
-  {id:'application', go:"FWNOW=null;TAB='me';NAV=[{screen:'forworkAsk',params:{k:'coach'}}]", input:'#fw_about'},
   /* The city search: 172 000 towns since 15 Dec (cities1000), the results redrawn on every letter. */
   {id:'city search', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]", input:'#sq'},
 ];
@@ -59,7 +58,9 @@ const FIELD='input[type=text]:not([readonly]),input[type=number],input[type=sear
     await t(C.id+' · '+dev+' · '+lang,async()=>{
       await P.keyboard(0);
       await pg.setViewportSize({width:w,height:h});
-      await pg.evaluate(function(a){if(SHEET)closeSheet();ST.settings.lang=a.lang;eval(a.go);render()},{lang,go:C.go});
+      /* Opened at its top, as go() opens it: NAV is written here by hand, so the page kept the scroll of the case before
+         it, and a long screen stood with its field above the window where no finger could have tapped it. */
+      await pg.evaluate(function(a){if(SHEET)closeSheet();ST.settings.lang=a.lang;eval(a.go);render();window.scrollTo(0,0)},{lang,go:C.go});
       await pg.waitForTimeout(250);
       /* The sheet's entrance and the keyboard's settling are finished before
          anything is measured: a sheet still sliding in read 1.5 px off in

@@ -116,6 +116,8 @@ function workoutBarShown(){
    session whose last breath has closed reads as finished; its own screen is what ends it (ui/breath.js). */
 function wkbRun(now){
   const r=smoRun(); if(!r)return null;
+  if(r.c)return{title:cardioName(r.c.k),calm:!!r.t1||!!r.tp,clock:fmtClock(breathSec(r,now)),note:'',
+    sub:r.t1?t('wkb.toSave'):r.tp?t('cardio.paused'):t('smode.since',{t:smoHM(r.c.s0||r.t0)})};
   const br=r.br, T=br?brTotal(br.sec,br.min).sec:0, over=!!r.t1||breathDue(r,now), s=breathSec(r,now);
   return{title:br?breathName(br.k):smoName(r.k),calm:over||!!r.tp,
     clock:over?fmtClock(br?Math.min(T,s):s):fmtClock(br?Math.ceil(T-s):s),note:br&&!over?t('wkb.left'):'',

@@ -97,6 +97,18 @@ function planDelete(m){
   return true;
 }
 
+/* Undo of a delete. The tombstone stays (a delete of it would not travel); the
+   programme carries `back`, later than the tombstone, and the merge lets it
+   stand (data/sync.js, SYNC_GONE). Two programmes are never on at once. */
+function planRestore(m,at){
+  if(!m||ST.mesos.some(x=>x.id===m.id))return false;
+  m.back=Math.max(Date.now(),(+goneAll()['meso:'+m.id]||0)+1);
+  if(m.active&&ST.mesos.some(x=>x.active))m.active=false;
+  ST.mesos.splice(at>=0&&at<=ST.mesos.length?at:ST.mesos.length,0,m);
+  save();
+  return true;
+}
+
 /* The lifter's own order of the plans not on: the whole list gets numbers, so
    the order holds when a new plan arrives above it. */
 function planReorder(from,to){
@@ -133,21 +145,28 @@ function planRepeatWeek(m){
   if(!planCanRepeatWeek(m))return false;
   const w=mesoWeek(m);
   plainExtend(m,w);
+  planInsertWeek(m,w,w-1);
+  return save();
+}
+/* A copy of week `from` put in as week w; week w and all after it move one week later. */
+function planInsertWeek(m,w,from){
   if(!m.rirs||m.rirs.length<m.weeks)m.rirs=rirSchedule(m.weeks,m.startRIR,m.endRIR);
   m.days.forEach(d=>d.slots.forEach(sl=>{
     if(sl.dl===undefined)sl.dl=sl.ws.length>m.weeks?sl.ws[sl.ws.length-1]:sl.ws[m.weeks-1];
-    sl.ws.splice(w-1,0,sl.ws[w-2]);
+    sl.ws.splice(w-1,0,sl.ws[from-1]);
     sl.ws.length=m.weeks+1;
   }));
-  m.rirs.splice(w-1,0,m.rirs[w-2]);
+  m.rirs.splice(w-1,0,m.rirs[from-1]);
   m.rirs.length=m.weeks+1;
   Object.keys(m.mus||{}).forEach(k=>{const r=m.mus[k]&&m.mus[k].resume;if(r&&r.week>=w)r.week++});
   if(m.prio&&m.prio.w>=w)m.prio.w++;                 // the week the priority muscles were given in moved too (plan-prio.js)
+  /* What each workout changed in the plan is kept by week (meso.js fxNote): it moves with its week, or deleting that
+     workout later would find nothing to take back. */
+  Object.keys(m.fx||{}).forEach(k=>{const r=m.fx[k];if(r&&r.cells)r.cells.forEach(c=>{if(c[2]>=w-1)c[2]++})});
   /* The self-learning reads a block lengthened by a pause as such, not as a
      block that climbed a week longer (learn-obs.js, lrnPauseWeeks). */
   m.pauseWeeks=(Array.isArray(m.pauseWeeks)?m.pauseWeeks:[]).concat([w]);
   m.weeks++;
-  return save();
 }
 
 /* ---------- the length of a block ----------

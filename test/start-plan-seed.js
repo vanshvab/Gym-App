@@ -1,0 +1,68 @@
+/* A runner and a rider for the plan to a start, for the sweeps (layout-lint, a11y-lint, the inventory), its own test and
+   the pictures. Not a test. The pictures and its own test live on 7 December 2026, a Monday, the lints on Saturday the 5th: fourteen weeks of runs and rides before
+   it are filled in memory in round figures anyone can add up by hand — a week is 5 + 6 + 9 km run and 25 + 45 km ridden,
+   this week's up to yesterday on any other day —
+   and SPS_UNDO takes them back, so no other screen sees them. */
+const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.thr,c:ST.cal,p:ST.prep,f:ST.forms,i:ST.profile.inj,l:ST.profile.limb,e:ST.profile.event,y:ST.profile.events,b:[ST.profile.born,ST.profile.bday]});"+
+  /* the weeks run for Sport > Run (WEEK6) go first, or the next plan would start from them */
+  "if((ST.activities||[]).some(a=>/^spr[dn]/.test(a.id)))ST.activities=ST.activities.filter(a=>!/^spr/.test(a.id));"+
+  /* asked of the weeks themselves: another place of a sweep may have put its own activities back over them */
+  "if(!(ST.activities||[]).some(a=>/^spr/.test(a.id))){ST.activities=(ST.activities||[]).filter(a=>a.type!=='run'&&a.type!=='bike'&&a.type!=='treadmill'&&a.type!=='spin');ST.profile.inj=[];ST.profile.limb=[];ST.profile.event=null;ST.profile.events=[];ST.profile.born=1990;ST.profile.bday='1990-05-01';"+
+  "for(let w=-1;w<14;w++){const add=n=>addDays(weekStart(today()),n-7*(w+1));[[1,5],[3,6],[6,9]].forEach(([d,km],i)=>ST.activities.push({id:'spr'+w+i,type:'run',date:add(d),t:'07:30',dist:km,dur:km*6.4,hr:140,source:'manual'}));"+
+  "[[2,25],[5,45]].forEach(([d,km],i)=>ST.activities.push({id:'spb'+w+i,type:'bike',date:add(d),t:'17:30',dist:km,dur:km*2.4,hr:135,source:'manual'}))}"+
+  /* one flat ten in 55:00, three weeks back, in place of that week's nine */
+  "const r=ST.activities.find(a=>a.id==='spr22');r.dist=10;r.dur=55;ST.activities=ST.activities.filter(a=>a.date<today()||!/^sp[rb]/.test(a.id));ST.activities.sort((a,b)=>a.date<b.date?1:-1);"+
+  "ST.thr={x1:{id:'x1',kind:'pace',sport:'run',v:3.2,from:addDays(today(),-60),at:1,src:'typed',off:false},x2:{id:'x2',kind:'power',sport:'bike',v:220,from:addDays(today(),-60),at:1,src:'typed',off:false}};ST.cal={};ST.prep={};ST.forms={};save()}";
+const SPS_UNDO="if(window.__sps){const o=JSON.parse(window.__sps);delete window.__sps;ST.activities=o.a;ST.thr=o.t;ST.cal=o.c;ST.prep=o.p;ST.forms=o.f;const P=ST.profile;P.inj=o.i;P.limb=o.l;P.event=o.e;P.events=o.y;P.born=o.b[0];P.bday=o.b[1];save();"+
+  /* gone the way the app takes things out, with a mark: the sweeps are signed in, and the account would bring every one back */
+  "const d=CL().dec||{};Object.keys(d).forEach(k=>{const m=/^(prep|cal)\\.(.+)$/.exec(k);if(!m||(ST[m[1]]||{})[m[2]])return;if(m[1]==='prep'||d[k].prep)(ST[m[1]]=ST[m[1]]||{})[m[2]]=Object.assign({},d[k],{off:true,at:stampAt()})});save()}";
+const ZERO="ST.cal={};ST.prep={};ST.forms={};ST.profile.events=[];";
+const RUN="stpMake({sport:'run',km:21.1,date:addDays(weekStart(today()),111),days:[1,3,6],size:'mid',sec:6900,name:'Oslo'});";
+/* on a day when this week's long ride is still ahead (the lints' Saturday) sixteen weeks are too few: four more */
+const BIKE="[111,139].some(n=>stpMake({sport:'bike',km:100,date:addDays(weekStart(today()),n),days:[2,5,6],size:'easy',name:''}));";
+/* the Sunday of the sixteenth week, 28 March 2027 from the fixture's day */
+const at=(s,p)=>"NAV=[{screen:'"+s+"',params:"+JSON.stringify(p)+'}]';
+const set=(step,f,sc)=>FILL+';'+ZERO+"formDraftPut('splan:"+(sc||'run')+"',"+JSON.stringify(f||{}).replace(/"2027-03-28"/g,'addDays(weekStart(today()),111)')+');'+at('splanSet',{sc:sc||'run',step});
+const HALF={sp_km:'21.1',sp_date:'2027-03-28',sp_days:'1,3,6',sp_pain:'no'};
+/* Sport > Run in the sixth week of the plan, every run of the first five done to the letter (Ivan, 27 Dec, ui/sport-day-card.js) */
+const WEEK6="{const p=prepList()[0],r=ST.cal[p.race.slice(2)];p.v-=35*864e5;p.made-=1;p.weeks.forEach(w=>{w.from=addDays(w.from,-35)});p.from=p.weeks[0].from;r.date=p.to=addDays(p.to,-35);ST.cal={[r.id]:r};"+
+  "p.weeks.forEach(w=>w.slots.forEach(s=>{const d=addDays(w.from,s.d);if(d<weekStart(today())){ST.activities=ST.activities.filter(a=>!(a.date===d&&a.type==='run'));ST.activities.push({id:'sprd'+d,type:'run',date:d,t:'07:30',dist:s.km,dur:s.min,hr:140,source:'manual'})}}));normalizePrep()};";
+/* the week's workout of this kind on today; what stood there goes to its day */
+const TODAY=k=>"{const l=calList().filter(x=>x.prep&&x.prep.w===6),x=l.find(x=>x.kind==='"+k+"'),o=l.find(y=>y.date===today()&&y!==x);if(o)calSet(o.id,{date:x.date});calSet(x.id,{date:today()})};";
+const HOME="NAV=[];TAB='train';viewSet('sport.scope','run');";
+const NONE="calList().filter(x=>x.prep&&x.date===today()).forEach(x=>calSet(x.id,{date:addDays(today(),1)}));";
+const WAS="ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:30',dist:7.5,dur:47,hr:150,source:'manual'});";
+/* the start has no name here: the page prints it inside a sentence, and a typed name is in no language */
+const day=x=>FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+x+HOME;
+const OWN=FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6;
+const FELT="{const p=stpOn('run');p.weeks.forEach(w=>w.slots.forEach(s=>{const e=prepEntry(p,w,s);if(e.date<today())ST.cal[e.id]=e}));const l=calList().filter(x=>x.prep&&x.date<today()).slice(-2);l.forEach(x=>calSet(x.id,{feel:'hard'}));TAB='train';NAV=[{screen:'splanFeel',params:{id:l[1].id}}]};";
+const SCREENS=[
+  {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
+  {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
+  /* the plan begun two weeks ago and done in part: the state asks */
+  {id:'splan asks',go:FILL+';'+ZERO+RUN+"{const p=prepList()[0];p.v-=20*864e5;p.weeks.forEach(w=>{w.from=addDays(w.from,-14)});p.from=p.weeks[0].from;ST.cal={['r1']:ST.cal[p.race.slice(2)]};ST.cal.r1.id='r1';p.race='c:r1';normalizePrep()};"+at('splan',{sc:'run'})},
+  {id:'splan bike',go:FILL+';'+ZERO+BIKE+at('splan',{sc:'bike'})},
+  {id:'splan none',go:FILL+';'+ZERO+at('splan',{sc:'run'})},
+  {id:'splanWeeks',go:FILL+';'+ZERO+RUN+at('splanWeeks',{sc:'run'})},
+  {id:'splanDays',go:FILL+';'+ZERO+RUN+at('splanDays',{sc:'run'})},
+  /* set up in its sixth week, one choice changed: Save is there */
+  {id:'splanTune',go:FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+at('splanTune',{sc:'run'})+";splTunePut('run',{st_fast:'0'});"},
+  /* its parts, each with a choice of its own in the draft */
+  {id:'splanWeek',go:OWN+at('splanWeek',{sc:'run'})+";splOwnPut('run',{tWk:60});"},
+  {id:'splanPro len',go:OWN+"viewSet('splan.pro','len');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{longMax:17});"},
+  {id:'splanPro fast',go:OWN+"viewSet('splan.pro','fast');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{kinds:['tempo','hill'],longKind:'finish'});"},
+  {id:'splanPro events',go:OWN+"viewSet('splan.pro','ev');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{add:[{date:'2027-01-17',km:10}],away:[{from:'2027-01-25',to:'2027-01-31',run:1}]});"},
+  {id:'splanEvent race',go:OWN+at('splanEvent',{sc:'run',k:'race'})},
+  {id:'splanEvent away',go:OWN+at('splanEvent',{sc:'run',k:'away'})},
+  /* two runs done and both felt hard: the next fast one is offered softer */
+  {id:'splanFeel',go:OWN+FELT},
+  {id:'splanTune bike',go:FILL+';'+ZERO+BIKE+at('splanTune',{sc:'bike'})},
+  {id:'splanSet dist',go:set('dist')+";viewSet('splan.prog','race')"},
+  {id:'splanSet mine',go:set('dist')+";viewSet('splan.prog','mine')"},
+  {id:'splanSet date',go:set('date',{sp_km:'21.1'})},
+  {id:'splanSet days',go:set('days',{sp_km:'21.1',sp_date:'2027-03-28'})},
+  {id:'splanSet pain',go:set('pain',{sp_km:'21.1',sp_date:'2027-03-28',sp_days:'1,3,6',sp_pain:'now'})},
+  {id:'splanSet size',go:set('size',HALF)},
+  {id:'splanSet closed',go:set('size',Object.assign({},HALF,{sp_km:'42.2'}))},
+  {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
+module.exports={WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

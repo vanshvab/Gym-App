@@ -88,7 +88,7 @@ function viewAccess(){
   g.push(stGroup(t('access.g.data'),data,t('access.f.data')));
   g.push(stGroup(t('access.g.ai'),[accAiSettingsRow()]));
   if(s){
-    const fr=[];
+    const fr=[stRow({ic:'eye',label:t('profvis.title'),value:pvRowValue(),onclick:"go('profVis')",attr:'id="acc_profvis"'})];
     if(typeof visOf==='function')fr.push(stRow({ic:'person',label:t('access.vis'),
       value:typeof visAnswered==='function'&&!visAnswered()?t('access.v.undecided'):t(visOf()==='approve'?'access.v.approve':'access.v.everyone'),
       ask:typeof visAnswered==='function'&&!visAnswered(),onclick:'visSheet(false)',attr:'id="acc_vis"'}));

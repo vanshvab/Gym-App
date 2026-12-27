@@ -38,8 +38,8 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 - `test/state-persists*`, `test/reads-dont-write*`, `test/typing-survives*`, `test/nav-back*`
 
 ## 🏋 Training and catalogue
-- `domain/catalog.js` (in queue order), `exercise-*.js`, `training.js`, `meso.js`, `session*.js`, `plan-*.js`, `programs.js`, `swap.js`, `warmup.js`, `week-*.js`, `stations.js`, `draft.js`, `deload*.js`, `stimulus.js`, `muscle*.js`, `records.js`
-- `ui/screen-train.js`, `screen-finish.js`, `screen-meso.js`, `screen-plans.js`, `screen-exercise.js`, `screen-swap.js`, `screen-draft.js`, `plan-*.js`, `workout-bar.js`
+- `domain/catalog.js` (in queue order), `exercise-*.js`, `training.js`, `meso.js`, `session*.js`, `plan-*.js`, `programs.js`, `swap.js`, `warmup.js`, `week-*.js`, `stations.js`, `draft.js`, `deload*.js`, `stimulus.js`, `muscle*.js`, `records.js`, `strength.js`
+- `ui/screen-train.js`, `screen-strength.js`, `screen-finish.js`, `screen-meso.js`, `screen-plans.js`, `screen-exercise.js`, `screen-swap.js`, `screen-draft.js`, `plan-*.js`, `workout-bar.js`
 - `data/ex-images.js` (in queue order)
 
 ## ⌚ Import (Garmin, Hevy, PDF programs)
@@ -51,12 +51,13 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 ## 💊 Nutrition, phases, supplements
 - `domain/nutrition.js`, `diet.js`, `energy.js`, `fuel.js`, `meal-windows.js`, `supplements.js`, `supp-safety.js`, `water.js`, `nutrients.js`
 - `ui/screen-supps.js`, `screen-strategy.js`
+- the year plan: `ui/screen-year.js`, `domain/year-plan.js`, `data/strings/year.js`
 
 ## 🍽 Food base
 - `domain/food*.js`, `data/food-icons.js`, and the food fixtures under `test/fixtures`
 
 ## 🚴 Endurance
-- `domain/train-load.js`, `thresholds.js`, `workout-build.js`, `ble*.js`, `endur-stats.js`, `cardio-rest.js`, `sport-map.js`
+- `domain/train-load.js`, `thresholds.js`, `workout-build.js`, `workout-verdict.js`, `ble*.js`, `endur-stats.js`, `cardio-rest.js`, `sport-map.js`
 
 ## 🧠 Brains (self-learning, MEV/MRV)
 - `domain/learn*.js`, `recovery.js`, `soreness.js`, `load.js`, `day-ready.js`, `explain.js`
@@ -68,6 +69,8 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 
 ## 🤖 AI in the app
 - `data/ai-coach.js`, `data/ai-limit.js`, `ui/screen-claude.js`, `ui/screen-weekly.js`, `domain/coach.js`, `domain/weekly.js`
+- comparing two periods: `ui/screen-periods.js`, `ui/screen-periods-set.js`, `domain/compare-periods.js`, `domain/compare-sets.js`
+- the plan to a start (run, bike): `ui/screen-start.js`, `ui/screen-start-set.js`, `domain/start-plan.js`, `domain/start-own.js`, on `domain/prep.js`
 - `worker/ai-coach.js`, `worker/body-ai.js`, `worker/mcp.js`; 🛡 owns `worker/ai-guard.js`
 
 ## 📸 Body, photos, friends

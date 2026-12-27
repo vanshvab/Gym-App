@@ -97,6 +97,14 @@ main on 14 Dec (palettes #53, radar #59, food #56/#62, water #57, plans #61) and
 - The rule for a lift done twice on the same day is in `trdRecords` and matches `liftNewBests`, but Ivan's export has
   no such day, so no real-data test reaches it.
 
+## 25 Dec 2026: breathing is a wave
+
+- Ivan refused the square and the chips («Що за кнопки? Форма не припустима. Покращи. Роби стильовіше») and approved the
+  wave («Оо, супер дизайн»): a light stands at one place, the rhythm travels left under it. `brPainter` in `ui/breath.js`.
+- Hue `--mode-mind`. All gradients are made once per size and theme; a frame only walks the line.
+- Sound: 'playback' while a breath is heard, so an iPhone on silent plays it (`sndType`, `ui/sounds.js`); it asks for a tap
+  when iOS holds it back. Not tried on a real iPhone yet.
+
 ## 22 Dec 2026: breathing with a rhythm
 
 - Built from Ivan's choice of 21 Dec («Мені подобається, варіант 1. Світлослід»): `domain/breath.js`, `ui/breath.js`,
@@ -104,3 +112,11 @@ main on 14 Dec (palettes #53, radar #59, food #56/#62, water #57, plans #61) and
 - The session is one value, `settings.sportRun` = `meditate@start@stop@box-5[@pausedAt]`; the record in `ST.mind` carries `pat`.
 - Sound is synthesised (air + singing bowl), started by the tap on Start. A locked iPhone stops it, so the screen is kept on.
 - Open: the timer with bells, body scan, before sleep, before / after (docs of 21 Dec); studies in S205 are not checked.
+
+## 26 Dec — Full calendar
+
+Approved changes 9d0bdc42 and 7ce341b1 keep the week selected in Sport and show a primary Back to today button away from today. Regression in cal-screen. Verify the return on the live site after CI.
+
+## Progress performance on #623 (26 Dec)
+
+CI 52010064935 on 1d68aa5c exceeded the Progress draw budget after #631. This week now uses actWeek’s Monday for every session. The regression counted six calls before and one after. Activity and Garmin tests passed, perf-budget 24/24.

@@ -26,6 +26,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { notBlockedSql, notHiddenSql, safetyTables } from './safety.js';
 import { consentGranted, consentTables } from './consent.js';
+import { profPrefs, profOpen, profCompare } from './profile.js';
 
 export const COMPETE_BACK_DAYS = 100;          // the furthest back a board asks (12 weeks of the phone's window, with room)
 export const PLAN_WEEKS_MAX = 4;               // weeks one POST may carry
@@ -42,11 +43,11 @@ export async function competeTables(env) {
 /* One shared workout's payload, reduced to what the board reads: per movement
    its working sets (warm-ups out) as [weight, reps, record], and whether it is
    an assisted movement (its weight is help, not load). */
-function reduce(payload) {
+function reduce(payload, noPr) {
   let p; try { p = JSON.parse(payload || '{}'); } catch (e) { return []; }
   return (Array.isArray(p.exercises) ? p.exercises : []).filter(x => x && x.id).map(x => [
     String(x.id).slice(0, 80),
-    (Array.isArray(x.rows) ? x.rows : []).filter(r => r && r.k !== 'w' && (+r.r > 0 || +r.w)).map(r => [+r.w || 0, +r.r || 0, r.pr ? 1 : 0]),
+    (Array.isArray(x.rows) ? x.rows : []).filter(r => r && r.k !== 'w' && (+r.r > 0 || +r.w)).map(r => [+r.w || 0, +r.r || 0, r.pr && !noPr ? 1 : 0]),
     x.asst ? 1 : 0,
   ]);
 }
@@ -78,6 +79,9 @@ export async function competeRoute(env, me, p, method, body, url, dep) {
     ).bind(h).first();
     /* the feed's rule (canSee): oneself, a friend, an accepted follower; never anyone blocked */
     if (!u || u.id === me.id || !(await dep.canSee(env, me.id, u.id))) return fail('compete.none', 404);
+    /* ... while they let themselves be compared (worker/profile.js) */
+    const pref = (await profPrefs(env, [u.id]))[u.id];
+    if (!profCompare(pref)) return fail('compete.none', 404);
     const friend = await dep.areFriends(env, me.id, u.id);
     const { results } = await env.DB.prepare(
       `SELECT w.payload FROM workouts w WHERE w.user_id = ?1 AND ${notHiddenSql('workout', 'w.id', 'w.user_id', '?2')}`
@@ -87,7 +91,7 @@ export async function competeRoute(env, me, p, method, body, url, dep) {
       if (asst) continue;
       for (const [w, reps] of rows) if (reps > 0 && w > 0 && !(best[id] >= w)) best[id] = w;
     }
-    return json({ them: { handle: u.handle, name: u.name || u.handle, ava: friend && u.ava != null ? u.ava : null }, best: Object.entries(best) });
+    return json({ them: { handle: u.handle, name: u.name || u.handle, ava: friend && u.ava != null && profOpen(pref, 'photo') ? u.ava : null }, best: Object.entries(best) });
   }
 
   /* the board: me and my accepted friends */
@@ -109,9 +113,9 @@ export async function competeRoute(env, me, p, method, body, url, dep) {
       JOIN consents c ON c.user_id = cp.user_id AND c.kind = 'plan' AND c.granted = 1
       WHERE cp.week >= ?2 AND (cp.user_id = ?1 OR (cp.user_id IN (SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted') AND ${notBlockedSql('cp.user_id', '?1')}))`
   ).bind(me.id, since).all();
-  const by = {};
-  for (const u of ppl || []) by[u.id] = { handle: u.handle, name: u.name || u.handle, ava: u.ava != null ? u.ava : null, me: u.id === me.id, w: [], plan: {} };
-  for (const r of wks || []) if (by[r.user_id]) by[r.user_id].w.push({ d: r.date, x: reduce(r.payload) });
+  const by = {}, pref = await profPrefs(env, (ppl || []).map(u => u.id)), mine = id => id === me.id;
+  for (const u of ppl || []) if (mine(u.id) || profCompare(pref[u.id])) by[u.id] = { handle: u.handle, name: u.name || u.handle, ava: u.ava != null && (mine(u.id) || profOpen(pref[u.id], 'photo')) ? u.ava : null, me: u.id === me.id, w: [], plan: {} };
+  for (const r of wks || []) if (by[r.user_id]) by[r.user_id].w.push({ d: r.date, x: reduce(r.payload, !mine(r.user_id) && !profOpen(pref[r.user_id], 'wpr')) });
   for (const r of plans || []) if (by[r.user_id]) by[r.user_id].plan[r.week] = { s: r.sets, n: r.sessions };
   return json({ people: Object.values(by) });
 }

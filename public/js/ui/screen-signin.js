@@ -81,7 +81,7 @@ function viewSignin(){
     (code?uiBtn(t('signin.other'),'signinOther()'):(ap||go?'<div class="signin-or">'+esc(t('signin.or'))+'</div><div class="signin-ways">'+(ap?appleBtn():'')+(go?googleMark():'')+'</div>':'')+
       (have?uiBtn(t('signin.haveBack'),"freshStep('ask')"):''));
   return'<div class="signin'+(code?' code':'')+'">'+
-    (invShown()?uiBack('signinInvite()'):'')+
+    (invShown()?uiBack('signinInvite()'):langWeb()?'<div class="signin-top"><b class="fs-mark">OVERHUMAN</b><a href="'+langSite()+'">'+esc(t('signin.about'))+'</a></div>':'')+
     '<div class="signin-pic'+(p.wide?' wide':'')+'"><img src="img/signin/'+p.id+'.webp" alt="" draggable="false" decoding="async"></div>'+
     '<h1>'+esc(code?t('signin.codeT'):ask?t('signin.haveT'):have?t('signin.haveInT'):p.say())+'</h1>'+
     (away?uiWait(SIGN_LAND?t('signin.wait'):SIGN_LEAVE==='apple'?t('signin.toApple'):t('signin.toGoogle')):

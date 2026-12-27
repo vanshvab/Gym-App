@@ -47,7 +47,7 @@ const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
     must(await a.value("muscleRestH('chest')")===48,'a fresh state should give chest the 48 h fallback window');
     await a.value(TRAIN(0));
     await at(p,'2026-12-07T20:00:00');
-    await a.screen("TAB='train';NAV=[]",'.hero.rest');
+    await a.screen("TAB='train';NAV=[]",'.hero.done');
     await a.value("(soreSheet(1),1)");
     is(await a.value("muscleTiredness().chest"),'hours',lang+': 12 h after, with no answer, chest is not recovered');
     await p.click('#sore_ok');await p.waitForTimeout(150);

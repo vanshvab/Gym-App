@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
-  'domain/cycle.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
+  'domain/cycle.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/strength.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/rcv.js',
@@ -2938,7 +2938,7 @@ t('only the lifts trained now are checked for a plateau, over the last weeks',()
   ok(!note(B,'Без прогресу')&&!note(B,'Сила падає'),'old history is history');
   /* Between the two there were other workouts, so the block does not begin after time off (test/after-break.test.js). */
   [51,58].forEach(d=>B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-d),entries:[]}));
-  /* liftTrend (domain/training.js): the last 3 sessions against the 3
+  /* liftTrend (domain/strength.js): five weeks are too few for a line, so the last 3 sessions against the 3
      before, six at least. The bench stands still for six sessions (weeks 2–7,
      a week apart); the row climbs 2.5 kg a week. Week 1 of the block is
      deliberately easy and is no evidence either way. By hand, 3 sets × 10 at
@@ -2963,7 +2963,7 @@ t('only the lifts trained now are checked for a plateau, over the last weeks',()
   ok(!note(B,'Без прогресу'),'a cut: standing still is not a fault');
   /* …and falling is one on any goal: 100×10 down to 100×7 on the newest
      three, 100 × (1 + 9/30) = 130 against 140, −7.1 %, all 9 pairs down. */
-  B.ST.sessions.filter(s=>s.mesoId===m.id).slice(0,3).forEach(s=>s.entries[0].sets.forEach(x=>{x.reps=7}));
+  B.ST.sessions.filter(s=>s.mesoId===m.id).slice(0,3).forEach(s=>s.entries[0].sets.forEach(x=>{x.reps=7}));B.save();
   const d=note(B,'Сила падає');
   ok(d&&d.items.length===1&&/140 → 130 кг/.test(d.items[0].t),d&&d.items[0].t);
 });
@@ -3162,6 +3162,46 @@ t('the weakest metric comes first in the advice',()=>{
   is(B.recoveryFocus()[0].k,'sleep');
   watch(B,90,i=>i<=14?night(440,38,56):night(440,45,56));
   is(B.recoveryFocus().slice(0,1).map(x=>[x.k,x.score]),[['hrv',3]]);
+});
+
+/* 26 Dec 2026: the day a workout belongs to was taken out of the plan while the workout ran. Finishing threw after the
+   session was already in the list, the draft stayed, and every further tap added the same session again. */
+const twoBench=()=>{
+  const {api:A}=boot(); A.ST=A.blank();
+  const bench=A.CAT.find(e=>e.name==='Bench Press').id, slot=()=>({slots:[{exId:bench,sets:3}]});
+  const m=A.newMeso({name:'t',weeks:4,days:[Object.assign({name:'a'},slot()),Object.assign({name:'b'},slot())]});
+  A.activateMeso(m);
+  const draft=(id,w,d,ago,fb)=>({id,date:A.addDays(A.today(),-ago),started:1,mesoId:m.id,week:w,dayIdx:d,fb,fin:{},
+    entries:[{exId:bench,sets:[{w:100,reps:10,rir:2,done:true,warm:false,fail:false}]}]});
+  return{A,m,draft,log:d=>{A.ST.draft=d;A.commitSession(d)}};
+};
+t('a workout whose day was taken out of the plan while it ran is saved once and closes',()=>{
+  const {A,m,draft,log}=twoBench();
+  log(draft('one',1,0,7,{chest:{sore:0,pump:0}}));
+  A.ST.draft=draft('two',1,1,4,{chest:{sore:1,pump:0}});
+  A.planDropDay(m,1);
+  A.commitSession(A.ST.draft);
+  const ids=A.ST.sessions.map(s=>s.id).sort();
+  if(JSON.stringify(ids)!=='["one","two"]')throw new Error('sessions '+JSON.stringify(ids));
+  if(A.ST.draft)throw new Error('the draft is still open');
+});
+t('an old workout can be deleted after another day was taken out of the plan',()=>{
+  const {A,m,draft,log}=twoBench(), fb=()=>({chest:{sore:1,pump:0}});
+  log(draft('one',1,0,10,fb())); log(draft('two',1,1,8,fb())); log(draft('three',2,0,5,fb())); log(draft('four',2,1,3,fb()));
+  A.planDropDay(m,1);
+  A.ST.sessions=A.ST.sessions.filter(s=>s.id!=='one');
+  A.feedbackForget('one');
+});
+t('a marked place never gets less help from an assisted machine than last time, and may get more',()=>{
+  const {api:A}=boot({tr:s=>s}); A.ST=A.blank();
+  const ex='s_assisted_pull_up', day=n=>A.addDays(A.today(),-n);
+  A.ST.profile.bw=[{date:A.today(),kg:80}];
+  A.ST.sessions=[{id:'a',date:day(5),started:1,mesoId:null,entries:[{exId:ex,sets:[{w:30,reps:10,rir:4,done:true,warm:false,fail:false}]}]}];
+  A.ST.profile.inj=[{area:'shoulder',how:'move',off:[ex],since:day(1)}];
+  if(!A.bodyBlocked(ex))throw new Error('the premise is wrong: the movement is not marked');
+  const w=n=>A.bodyLoad(ex,{w:n,reps:8}).w;
+  if(w(27.5)!==30)throw new Error('30 kg of help last time, now '+w(27.5)+': heavier on a sore shoulder');
+  if(w(32.5)!==32.5)throw new Error('the engine gave 32.5 kg of help and it became '+w(32.5));
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

@@ -1,5 +1,13 @@
 # Body, photos, friends — handoff
 
+## State (27 Dec): what others see in one's profile
+
+- Ivan's words and the rules are in `docs/ground-rules.md` §5. Screen: `ui/screen-profvis.js`; the profile a friend, a follower
+  or a stranger opens: `ui/profile-view.js`; choice and what is sent: `domain/profile-vis.js`, `data/profile-push.js`; the server
+  cuts what is hidden on every route: `worker/profile.js`. Tests: `test/worker-profile.test.js`, `test/profile-vis.test.js`.
+- A new thing shown to others takes a key in `PV_KEYS`, an eye on the screen and a row in both tests.
+- Open: the coach's tab comes with coach accounts (`docs/team/specs/coach-accounts.md`); the app asks at the first contact.
+
 ## State (23 Dec): Friends on More is a strip of cards
 
 - Ivan, 23 Dec, of three pictures: «Мені подобається варіант 1. Але його треба покращити… якщо там дівчина, повинен бути
@@ -159,6 +167,9 @@ Open:
   show the movement headers only; no share button (the message icon stands in its place).
 - 18+ content is stopped (Ivan, 15 Dec: «Контент 18+ має присікатись. Так само і поширені фото користувачами.», then
   «Це ок» to the plan). One PR, `18+ moderation: on-device and server photo checks, text filter, owner review`.
+  - Held only because nobody could check it (`MOD_OUTAGE`: key refused, provider down, no key): `photoRecheck()` on the
+    15-minute cron asks again, 5 a run, until there is a verdict; the owner may decide first. A refused key here also
+    sends the owner's letter (25 Dec; the key was refused on 24 Dec and a photo check would have said nothing).
   - Server, the check nobody skips: `worker/moderation.js` (new, zone body in owners.md). Every photo others can see
     goes through `photoModerate()`: written unpublished to `photo_mod` first, verdict from Claude Haiku 5.5 through the
     shared ledger (`aiReserve` → ai-guard ceilings and breaker; `ai_cache` by SHA-256, 30 days, a separate key for
@@ -294,3 +305,16 @@ Open:
   Test: `test/avatar-set.test.js`.
 - 22 Dec, fun fact card: `img/things/eiffel.webp` is redrawn. The gorilla on the tower is now carved smooth like the
   lion and the other animals (Ivan, of the second version: «мені подобається… ми її лишаємо»). Same file name, size and mass.
+
+## 27 Dec — the heart on a workout no longer moves the screen
+
+- Ivan sent a recording («Що за хрінь? Нафіга?»): each tap of the heart on a friend's workout put a line with his own name
+  above the buttons and pushed the workout down. The line names other people only now (`GET workout` leaves the reader out
+  of `likers`); the reader's own like is the heart in `--bad`, an outline as he decided on 21 Dec, at the tap with the feed's Pop.
+- `.pd-acts .fact` had been overriding the liked colour. A like the server refuses goes back on the workout and in the feed
+  (the redraw skips markup that did not change, so `feedPop(id, !on)` does it by hand). Test: `test/post-like-steady.test.js`.
+- The same day, «неправильна локація. Не логічно… зроби зручнішим, стильовішим»: the card of three buttons is gone from the
+  workout screen and each action stands by what it is for: «Message» beside the name (`postSay`), who else
+  liked it after the sets, the comment in the field at the bottom, «N comments» under the figures jumps down. The heart on the
+  «Workout» heading he turned down («не в тому місці»); of three places (the bottom bar, after the sets, beside the title) he
+  picked the title («3 краще все таки»): `uiScreen({beside})`, one control on the title's line.

@@ -44,9 +44,9 @@ const ME={en:/\bI\b|\bI'll\b|\bmy\b/,uk:/(^|[^а-яіїєґ])(я|обійду|о
       ok(await ev(()=>document.documentElement.scrollWidth<=innerWidth),'wider than 320 px')});
     await t(lang+': Profile says it for every answer, and under the list',async()=>{
       for(const how of ['tweak','tear','dx'])for(const area of ['shoulder','elbow','knee']){
-        const s=await ev(([how,area])=>{ST.profile.inj=[{area,how,since:today(),off:[]}];gymSheet();const e=[...document.querySelectorAll('#scrim .card.flat')].pop();const s=e.querySelector('p.dim').innerText;closeSheet();return s},[how,area]);
+        const s=await ev(([how,area])=>{ST.profile.inj=[{area,how,since:today(),off:[]}];go('bodyPlace',{area});const s=document.querySelector('.bp-effect').innerText;navBack();return s},[how,area]);
         said(how+' '+area,s,area)}
-      said('the last lines',await ev(()=>{gymSheet();const s=[...document.querySelectorAll('#scrim .sheet>p, #scrim p')].pop().innerText;closeSheet();return s}))});
+      said('the last lines',await ev(()=>{go('myBody');const s=document.querySelector('.bp-grid .bp-note').innerText;navBack();return s}))});
     await t(lang+': «Where does it hurt?» and the old mark made by one movement say the same',async()=>{
       said('the hint',await ev(()=>{painSheet();const s=document.querySelector('#scrim p').innerText;closeSheet();return s}));
       const w=await ev(()=>{ST.profile.inj=[{area:'elbow',since:today(),off:['s_barbell_curl']}];const d=document.createElement('div');d.innerHTML=injWideHtml(0,'gym');ST.profile.inj=[];return d.querySelector('p').textContent});

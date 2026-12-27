@@ -81,7 +81,7 @@ const job={
   order:'the checklist in this file, in its order; then one Opus judgement over the answers',
   items(root){
     const r=root||ROOT, rd=f=>fs.existsSync(path.join(r,f))?strip(fs.readFileSync(path.join(r,f),'utf8')):'(missing)';
-    const privacy=rd('public/privacy.html'), terms=rd('public/terms.html');
+    const all=n=>['','uk/','no/'].map(d=>rd('public/'+d+n)).join('\n\n'), privacy=all('privacy.html'), terms=all('terms.html');   // one page per language
     return CHECKS.map(([id,question,re])=>({id,question,privacy,terms,lines:evidence(r,re)}));
   },
   buildRequest(it){

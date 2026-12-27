@@ -60,6 +60,10 @@ bottom once the first button has scrolled away. The page keeps room for the bar,
   a reload, a bare "/" after the button, an invitation, a failed sign-in, a feature link, data on the device, the Home
   Screen, forbidden storage. No loop. Without the mark the invitation case does return to the site, so the test can fail.
   It becomes `test/site-gate.test.js`.
+- **Built another way, 24 Dec** (Ivan: «перший раз сайт повинен запитувати мову», «Перший раз має бути промо сторінка, якщо це веб
+  і я не зареєстрований»). There is no redirect script on "/": a phone that holds nothing gets the app's own first screen, which
+  asks the language and leads to `/en/`, `/uk/` or `/no/` (`ui/screen-lang.js`, `test/first-visit.test.js`). Asked once; the
+  sign-in keeps a link back to the site. Do not build a second gate.
 
 ## Getting the app onto the phone
 
@@ -135,8 +139,10 @@ There is no install card today. Near it: the steps behind "Notifications" (`push
 
 English at the root, Ukrainian under `/uk/`, each pair linked with `hreflang` and a language switch.
 `/about` (home; partners already have this address), `/strength`, `/endurance`, `/food`, `/recovery`, `/connections`,
-`/support`, `/delete-account`. `/privacy`, `/terms` and `/claude` keep their addresses, anchors, both languages in one
-file and every word; they get the shared header and footer, contents, a search over sections and a language switch.
+`/support`, `/delete-account`. `/privacy`, `/terms`, `/about` and `/claude` keep their addresses, anchors and every word. Since
+24 Dec (Ivan: «Повинно бути окремо англ і окремо укр. І підлаштовуватись під мову браузеру», «Також треба норвезьку») each is one
+page per language: English there, Ukrainian in `/uk/`, Norwegian in `/no/`, with the home page's language button
+(`site/doc.css`, `site/doc.js`).
 Also `404.html`, `robots.txt`, `sitemap.xml`, one picture for shared links per language.
 
 Unknown addresses answer 200 with the app today, `robots.txt` and `sitemap.xml` included. `wrangler.toml` moves

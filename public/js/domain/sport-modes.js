@@ -77,17 +77,19 @@ function smoNamed(a){
   return a.type==='ski'?(/cross_country|skate/.test(g)?'xcski':'snow'):null;
 }
 
+/* Other is always the last one and does not move (Ivan, 25 Dec), whatever order was stored. */
+const smoOtherLast=l=>l.filter(m=>m.k!=='other').concat(l.filter(m=>m.k==='other'));
 /* The person's list: [{k, on}] in order, Gym not included. Read only — never written here. */
 function smoList(st){
   st=st||ST;
   const v=st&&st.settings&&st.settings.sportModes;
-  if(typeof v==='string'&&v)return smoParse(v);
+  if(typeof v==='string'&&v)return smoOtherLast(smoParse(v));
   const acts=(st&&Array.isArray(st.activities))?st.activities:[];
   const old=acts.length>0||(st&&Array.isArray(st.sessions)&&st.sessions.length>0)||(st&&Array.isArray(st.mind)&&st.mind.length>0);
   const keys=(old?SMO_OLD:SMO_NEW).slice();
   acts.forEach(function(a){const k=smoNamed(a);if(k&&keys.indexOf(k)<0)keys.push(k)});
   if(st&&Array.isArray(st.mind)&&st.mind.length&&keys.indexOf('meditate')<0)keys.push('meditate');
-  return keys.map(function(k){return{k:k,on:true}});
+  return smoOtherLast(keys.map(function(k){return{k:k,on:true}}));
 }
 function smoParse(v){
   const out=[], seen={};
@@ -103,10 +105,10 @@ function smoShown(st){return['gym'].concat(smoList(st).filter(function(m){return
 const smoAdded=(k,st)=>k==='gym'||smoList(st).some(function(m){return m.k===k});
 
 /* The writers: each builds the whole new value from the current list and stores it once. */
-function smoWrite(list){ST.settings.sportModes=smoStr(list)||',';return save()}
+function smoWrite(list){ST.settings.sportModes=smoStr(smoOtherLast(list))||',';return save()}
 function smoFlip(k){const l=smoList();const m=l.find(x=>x.k===k);if(!m)return false;m.on=!m.on;return smoWrite(l)}
 function smoAdd(k){const l=smoList();if(k==='gym'||!smoDef(k))return false;const m=l.find(x=>x.k===k);if(m)m.on=true;else l.push({k:k,on:true});return smoWrite(l)}
-function smoMove(from,to){const l=smoList();if(from<0||from>=l.length||to<0||to>=l.length)return false;l.splice(to,0,l.splice(from,1)[0]);return smoWrite(l)}
+function smoMove(from,to){const l=smoList();if(from<0||from>=l.length||to<0||to>=l.length||l[from].k==='other')return false;l.splice(to,0,l.splice(from,1)[0]);return smoWrite(l)}
 
 /* Which mode an activity is shown under, for this person's list. */
 function smoOfAct(a,st){
@@ -118,7 +120,7 @@ function smoOfAct(a,st){
 /* A mode's activities, newest first. */
 function smoActs(k,st){
   st=st||ST;
-  const list=Array.isArray(st&&st.activities)?st.activities:[];
+  const list=st===ST?actsAll():Array.isArray(st&&st.activities)?st.activities:[];   // with the cardio done inside gym workouts
   return list.filter(function(a){return a&&smoOfAct(a,st)===k}).sort(function(x,y){return(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1});
 }
 /* What a list adds up to in [from, to). */
@@ -198,10 +200,12 @@ function smoRun(st){
   const p=v.split('@'); if(p.length<2||!smoDef(p[0])||!(+p[1]>0))return null;
   const o={k:p[0],t0:+p[1],t1:+p[2]>0?+p[2]:0}, br=p[3]&&typeof brPlan==='function'?brPlan(p[3]):null;
   if(br){o.br=br;if(!o.t1&&+p[4]>0)o.tp=+p[4]}      // breathing with a rhythm (domain/breath.js)
+  const c=p[3]&&typeof cardioRead==='function'?cardioRead(p[3]):null;
+  if(c){o.c=c;if(!o.t1&&+p[4]>0)o.tp=+p[4]}         // cardio started in the app (domain/cardio.js)
   return o;
 }
 function smoStart(k,now){ST.settings.sportRun=k+'@'+(now||Date.now());return save()}
-function smoStop(now){const r=smoRun();if(!r||r.t1)return false;ST.settings.sportRun=r.k+'@'+r.t0+'@'+(now||Date.now())+(r.br?'@'+r.br.k+'-'+r.br.min:'');return save()}
+function smoStop(now){const r=smoRun();if(!r||r.t1)return false;if(r.c)return cardioStop(now);ST.settings.sportRun=r.k+'@'+r.t0+'@'+(now||Date.now())+(r.br?'@'+r.br.k+'-'+r.br.min:'');return save()}
 function smoRunClear(){ST.settings.sportRun='';return save()}
 /* A watch activity that overlaps [t0, t1] by at least half of the shorter of the two: the
    session is then that activity, and nothing new is stored. Activities carry their local

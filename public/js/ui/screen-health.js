@@ -44,7 +44,8 @@ function healthCells(){
     cells.push({k:'workout',pic:'timer',lb:t('nd.htResume'),sub:t('nd.htMin',{n:min}),onclick:'openLog()'});
   }else{
     const nx=healthNextDay(), m=ST.mesos.find(x=>x.active);
-    if(nx)cells.push({k:'workout',pic:'train',lb:t('nd.start'),sub:t('nd.htDay',{n:nx.i+1}),due:true,onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
+    if(nx&&illNow())cells.push({k:'workout',pic:'train',lb:t('nd.workout'),sub:t('ill.tile'),onclick:"setTab('train')"});
+    else if(nx)cells.push({k:'workout',pic:'train',lb:t('nd.start'),sub:t('nd.htDay',{n:nx.i+1}),due:true,onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
     else if(m&&!mesoFinished(m)&&viewWeek(m)===mesoWeek(m)){
       const w=mesoWeek(m), i=weekRecDay(m,w).day, done=i!=null&&i>=0&&!!m.days[i]&&dayDone(m,w,i);
       cells.push({k:'workout',pic:'train',lb:t('nd.workout'),sub:t(done?'nd.dayDone':'nd.dayRest'),done:done,onclick:"setTab('train')"});
@@ -76,8 +77,11 @@ function healthCells(){
   /* soreness and pain: how many places are marked now */
   const sore=typeof MUS_GROUPS!=='undefined'?[].concat.apply([],MUS_GROUPS.map(G=>G.mus)).filter(k=>{const s=soreNow(k);return s&&s.level>0}).length:0;
   cells.push({k:'sore',pic:'effort',lb:t('nd.htSore'),sub:sore?t('nd.htSoreN',{n:sore}):t('nd.htSoreMark'),onclick:'soreSheet(1)'});
-  const inj=injuries().length;
-  cells.push({k:'pain',pic:'warn',lb:t('nd.htPain'),sub:inj?t('nd.htPainN',{n:inj}):t('nd.htPainWhere'),onclick:'painSheet()'});
+  const areas=[...new Set(injuries().map(x=>x.area).filter(Boolean))];
+  let painSub=t('nd.htPainWhere');
+  if(areas.length===1)painSub=INJURY_AREAS[areas[0]]?.n||t('nd.htPainN',{n:1});
+  if(areas.length>1)painSub=t('nd.htPainN',{n:areas.length});
+  cells.push({k:'pain',pic:'warn',lb:t('nd.htPain'),sub:painSub,onclick:"go('myBody')"});
   /* how the night and the day were - the four questions, for whoever has not said "don't ask" */
   if(typeof asksWellbeing==='function'&&asksWellbeing()){
     const r=privDay(T), slept=!!(r&&r.sleep!=null);

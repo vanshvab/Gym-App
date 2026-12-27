@@ -18,6 +18,14 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   const reset=()=>ev(()=>{ST.cal={};ST.activities=[];ST.sessions=[];ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};save()});
   try{
     await reset();
+    await t('Full calendar keeps the browsed week and Today returns within the same month',async()=>{
+      await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render();calBlockStep(1)});
+      await tap('.calb-h .k-btn','Full calendar');
+      is(await ev(()=>calAt(calNav())),'2026-12-14');
+      await tap('.cal .k-btn',await ev(()=>t('cal.toToday')));
+      is(await ev(()=>document.querySelector('.cal-c.sel')?.dataset.d),'2026-12-10');
+      await ev(()=>{navBack();calBlockStep(-1)});
+    });
     await t('from Sport to a planned workout in four taps, and it is there after a reload',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
       await tap('.calb-h .k-btn','Full calendar');is(await ev(()=>[NAV[NAV.length-1].screen,calView(),viewOf('cal.view','w')]),['cal','m','w'],'the month, and the kept week is not overwritten');await ev(()=>calViewTo('w'));await wait();
@@ -147,7 +155,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       is(await ev(()=>window.HIT),0);
     });
     await t('no program: the calendar is on the gym page, and an empty one says what to do',async()=>{
-      await reset();await ev(()=>{window.M=ST.mesos;ST.mesos=[];NAV=[];TAB='train';viewSet('sport.scope','gym');render()});await tap('.k-row','Calendar');must(/Nothing is planned yet/.test(await text('.cal .card')),'silent');
+      await reset();await ev(()=>{window.M=ST.mesos;ST.mesos=[];NAV=[];TAB='train';viewSet('sport.scope','gym');render()});is(await ev(()=>document.querySelectorAll('.calb-c').length),7,'the open week');await tap('.traincal .k-btn','Full calendar');must(/Nothing is planned yet/.test(await text('.cal .card')),'silent');
       await ev(()=>{go('calAdd',{sport:'gym'})});await wait();must(/Choose a program/.test(await text('.k-btn')),'a dead end');await ev(()=>{ST.mesos=window.M;save()});
     });
     await t('no errors on the page',()=>is(P.errors,[]));

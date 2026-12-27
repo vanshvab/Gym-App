@@ -1,4 +1,5 @@
 /* OVERHUMAN — a whole block of the diary is held and moved together
+   @serial: real touch timing distinguishes a swipe from a hold and measures frame-driven edge scrolling.
 
    Ivan, 22 Dec: «весь блок… breakfast, чи… просто якийсь рандомний блок в іншу якусь годину. Ти додав там умовно
    5 продуктів, було б прикольно весь блок теж затиснути і мати б змогу перенести.»
@@ -65,6 +66,8 @@ const PAGE={viewport:{width:390,height:844},hasTouch:true,isMobile:true};
     /* the folded run 09:00 - 13:00 opened under the finger */
     must(await pg.$('.tl .tlr[data-h="10"]'),'the folded run did not open under the finger');
     const h=await at('.tl .tlr[data-h="10"]');await go(g,h);
+    /* CDP can acknowledge the last move before Chromium delivers the coalesced pointer event. */
+    await pg.waitForFunction(()=>document.querySelector('.tl .tlr.drop')?.dataset.h==='10',null,{timeout:1500});
     eq(await ev(()=>[document.querySelector('.tl .tlr.drop').dataset.h,document.querySelector('.blktag small').textContent]),['10','10:00'],'target');
     await up();
     eq(await log(),[['Philadelphia Light',600,30],['Egg, boiled',615,100],['Egg white',615,60],['Lunch egg',790,50]]);

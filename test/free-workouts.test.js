@@ -23,7 +23,7 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   for(const lang of ['en','uk']){
     const a=await boot({lang,seed:'lifter',page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}}), at=lang+': ';
     if(!a){console.log('SKIP: playwright is not installed here');process.exit(1)}
-    await a.screen(PLANS,'#plempty');
+    await a.screen(PLANS,'#plgroups');
     is(await a.value("!!document.getElementById('plfree')"),false,at+'with none done there is no section');
     const ids=await a.value("(function(){const p=ST.mesos.find(m=>m.active).days.flatMap(d=>d.slots.map(s=>s.exId));return[...new Set(p)].slice(0,3)})()");
     must(ids.length===3,'three movements in the fixture plan');

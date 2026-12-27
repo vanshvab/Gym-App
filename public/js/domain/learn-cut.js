@@ -13,9 +13,9 @@
    disagree. It reads shared selectors only and stores nothing:
 
      1  a cut, at least 14 days in (the check-in's own settling floor, DIET.LOOP);
-     2  main lifts: compound movements whose liftTrend is not null (S13);
+     2  main lifts: compound movements whose liftTrend is not null (S370–S377);
      3  each lift's last 3 sessions fall inside the cut;
-     4  a lift is down when liftTrend says so (2.5 %, 8 of 9 pairs: S13);
+     4  a lift is down when liftTrend says so (S377, S13);
      5  broad: at least 2 main lifts down, at least half of them, more down than up (S146);
      6  the weight is really falling: weightPace over 21 days losing by more than
         its own noise, and dietPace not 'edge' (S141);

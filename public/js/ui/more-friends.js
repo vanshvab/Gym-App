@@ -58,14 +58,12 @@ function frOk(){
 /* The card already holds every waiting request, so «Needs you» need not repeat it. */
 function frShowsAsks(){return signedIn()&&frAsks().length>0&&frAsks().length>=pulseOf('friends')}
 
-/* The upper area of More: one list — Admin (the owner only), Bring a friend, For trainers and partners — then Friends. With no
-   friends yet the card itself carries the invitation, so there is one door to it, not two. */
+/* The partner programme is the only list row above Friends. */
 function frTop(){
   frLoad();
-  const admin=typeof adminItem==='function'?adminItem():'', known=!!CREWDATA.friends, in_=signedIn();
-  const bring=in_&&(!known||frOk().length)?uiRow({pic:uiPic('userPlus'),raw:true,label:esc(t('morefr.bring')),sub:esc(t('morefr.bringSub')),onclick:'bringOpen()',chev:true}):'';
-  const forwork=fwItem(), partner=PARTNER_ON&&in_?partnerItem():'';
-  return uiBlocks([admin||bring||forwork||partner?uiStack(uiList([admin,bring,forwork,partner].filter(Boolean))):'',proTesterCard(),frCard(in_,known)]);
+  const known=!!CREWDATA.friends, in_=signedIn();
+  const partner=PARTNER_ON?partnerItem():'';
+  return uiBlocks([partner?uiStack(uiList([partner])):'',proTesterCard(),frCard(in_,known)]);
 }
 /* One card per friend, whoever trained last first (Ivan, 23 Dec, variant 1: «Мені подобається варіант 1»): the face
    leads to the profile, the workout with the mannequin to the post, «Message» to the chat, the heart likes the workout
@@ -77,7 +75,7 @@ function frStrip(ok){
   return'<div class="frstrip" id="frstrip">'+ok.slice(0,FR_CARDS).map(function(f){return frOne(f,last[f.handle])}).join('')+'</div>';
 }
 function frOne(f,w){
-  const who=clOpenBtn(f,avaFor(f.handle,clName(f),f.ava)+'<span class="frt"><b>'+usr(clName(f))+'</b>'+(w?'<span>'+esc(feedWhen(w))+'</span>':'')+'</span>','frwho');
+  const who=clOpenBtn(f,avaFor(f.handle,clName(f),f.ava)+'<span class="frt">'+proName(f.handle,'<b>'+usr(clName(f))+'</b>')+(w?'<span>'+esc(feedWhen(w))+'</span>':'')+'</span>','frwho');
   const say='<button type="button" class="frsay" aria-label="'+esc(t('crewlook.messageTo',{name:clName(f)}))+'" onclick="clProfChat(\''+uiAttr(f.handle)+'\')">'+icon('comment',18)+'<span>'+esc(t('morefr.say'))+'</span></button>';
   const more='<button type="button" class="fact frmore" aria-label="'+esc(t('morefr.more',{name:clName(f)}))+'" onclick="frMore(\''+uiAttr(f.handle)+'\')">'+icon('more',20)+'</button>';
   const acts=function(like){return'<div class="fracts">'+say+like+more+'</div>'};
@@ -118,7 +116,7 @@ function frCard(in_,known){
   if(ok.length)return'<section class="frsec">'+head+(asks.length?'<div class="frcard">'+frAskRows(asks)+'</div>':'')+frStrip(ok)+'</section>';
   /* the first start of an account on this phone: nothing is known yet, so the place of the cards is held */
   const wait=in_&&!known&&!FRM.none;
-  let h='<div class="frcard'+(wait?' frhold':'')+'">'+head+(asks.length?frAskRows(asks):'');
+  let h='<div class="frcard'+(wait?' frhold':'')+'">'+head+(asks.length?frAskRows(asks):'')+(wait?uiSkel(2):'');
   if(none){
     h+='<ul class="frpts">'+[['train',t('morefr.get1')],['target',t('morefr.get2')],['comment',t('morefr.get3')]].map(function(p){
       return'<li><span class="fric" aria-hidden="true">'+icon(p[0],18)+'</span>'+esc(p[1])+'</li>'}).join('')+'</ul>';

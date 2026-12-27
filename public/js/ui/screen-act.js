@@ -95,12 +95,13 @@ function actAfter(a){
 }
 function viewAct(p){
   const id=String((p||{}).id||''), a=actGet(id); if(!a)return uiScreen({title:t('nd.details'),body:'<div class="card"><p class="sm muted">'+esc(t('act.gone'))+'</p></div>'});
-  const T=ACT[a.type]||ACT.other, kind=a.type==='other'&&a.name?a.name:tr(T.n), x=calOfAct(a), L=loadOfAct(a), src=a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):'', out=[];
+  const T=ACT[a.type]||ACT.other, kind=actCalled(a), x=calOfAct(a), L=loadOfAct(a), src=a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):'', out=[];
   out.push('<div class="emhead ac-head"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div>'+(x?'<b>'+esc(kind)+'</b>':'')+'<span class="tiny dim">'+esc([calDate(a.date,1).replace(/,? *$/,'')+(a.date.slice(0,4)===today().slice(0,4)?'':' '+a.date.slice(0,4)),a.t].filter(Boolean).join(' · '))+(src?' · <span translate="no">'+esc(src)+'</span>':'')+'</span></div></div>');
   out.push('<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
   if(x)out.push(actPlanCard(a,x));
   out.push(rideChart(a,x));
   if(L.load>0&&ACT_BY[L.src])out.push(uiList([uiRow({pic:uiPic('trendUp'),raw:true,cls:'zn-row',label:esc(t('act.load')),sub:esc(t(ACT_BY[L.src])+(L.est?'. '+t(thrRec('hr',sportOfAct(a),a.date)?'act.byEst2':'act.byEst'):'')),value:L.load<.5?t('act.loadLow'):(L.est?'≈ ':'')+fmtNum(Math.round(L.load)),end:uiInfo({label:t('act.loadT'),onclick:'actLoadWhat()'})})]));
+  out.push(cardioDispCard(a));                          // what the machine's display said (ui/cardio.js)
   out.push(gearActRows(a));                            // what it was done on (ui/screen-gear.js)
   out.push(actLaps(a,x),ridePowerZones(a),actZones(a),actBests(a),actAfter(a));
   out.push(rideMissing(a));

@@ -147,8 +147,8 @@ t('a weighted back extension at 0 kg still carries the lifter, and 10 -> 20 kg i
 });
 
 t('the gym list names only machines the catalogue holds',()=>{
-  const src=fs.readFileSync(path.join(ROOT,'ui','screen-profile.js'),'utf8');
-  const m=/const PROG_MACHINES=\[([\s\S]*?)\];/.exec(src); ok(m,'ASSUMPTION BROKEN: PROG_MACHINES not found');
+  const src=fs.readFileSync(path.join(ROOT,'ui','screen-gyms.js'),'utf8');
+  const m=/const GY_DEFAULT_MACHINES=\[([\s\S]*?)\];/.exec(src); ok(m,'ASSUMPTION BROKEN: GY_DEFAULT_MACHINES not found');
   const ids=[...m[1].matchAll(/'(s_[a-z0-9_]+)'/g)].map(x=>x[1]);
   is(ids.length,12,'ASSUMPTION BROKEN: twelve machines: ');
   is(ids.filter(id=>!A.CAT.some(e=>e.id===id)),[],'not in the catalogue: ');

@@ -213,6 +213,12 @@ function islandSwipe(el,hide,restart){
 /* core/store.js calls this when the browser refuses a write. Once a minute at
    most: a full disk fails every save, and the logger saves on every keystroke. */
 let SAVEWARN=0;
+/* Another tab of this browser changed the state (data/tabs.js). `other`: another account, or none, is signed in now, so
+   nothing of the last one stays open. */
+function onTabNews(other){
+  if(!other){renderBg();return}
+  NAV=[];if(SHEET)closeSheet();render();
+}
 function onSaveFailed(){
   if(Date.now()-SAVEWARN<60000)return;
   SAVEWARN=Date.now();toast('Не вдалось зберегти — пам’ять браузера заповнена');
@@ -524,7 +530,7 @@ function scrimGuard(){
   if(SHEET&&!live){renderSheet();fixed=true}
   else if(live&&scrimNow()>=SCRIMCLOSING){
     const sh=live.querySelector('.sheet'), r=sh&&sh.getBoundingClientRect();
-    const away=!sh||(r&&r.top>=window.innerHeight-4)||(sh.style.transform&&sh.style.transform!=='none');
+    const away=!sh||(r&&r.top>=(typeof vvFloor==='function'?vvFloor():window.innerHeight)-4)||(sh.style.transform&&sh.style.transform!=='none');
     if(away||live.style.background){sheetAtRest(live);fixed=true}
   }
   const locked=document.documentElement.classList.contains('sheet-open')||document.body.classList.contains('sheet-open');
@@ -565,6 +571,7 @@ let SHEETY=0, SHEETLOCK=false;
 function sheetState(on){
   on=!!on;
   const h=document.documentElement, b=document.body;
+  if(on&&typeof barUndock==='function')barUndock();   // the page is about to be moved by a transform (kit.js)
   if(on&&!SHEETLOCK)SHEETY=(typeof window!=='undefined'&&window.scrollY)||0;
   /* The page behind steps back around the middle of what is on the SCREEN. CSS shrinks an element around its own
      middle, and on a long page that is thousands of px below: the Feed fell out of sight when its "…" opened and
@@ -575,6 +582,7 @@ function sheetState(on){
   if(!on&&SHEETLOCK&&typeof window!=='undefined'&&typeof window.scrollTo==='function'&&
      Math.abs((window.scrollY||0)-SHEETY)>1)window.scrollTo(0,SHEETY);
   SHEETLOCK=on;
+  if(typeof tabLag==='function'&&TBLAG)tabLag();   // a short window: the sheet is placed in the page before it is drawn (kit.js)
   if(!on)SHEETGONE=scrimNow();
   scrimGuardLater();
 }

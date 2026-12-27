@@ -237,25 +237,26 @@ function claims(doc) {
   /* ---------- 7. the public legal pages ---------- */
   /* public/privacy.html and public/terms.html tell people what happens to their
      data. Every promise below is read back off the code it describes. */
-  const PAGE = { privacy: rd('public/privacy.html'), terms: rd('public/terms.html') };
+  /* One language on a page since 24 Dec: English, Ukrainian (uk/) and Norwegian (no/). */
+  const LEGAL = { en: '', uk: 'uk/', nb: 'no/' }, PAGE = {};
+  ['privacy', 'terms'].forEach(p => Object.keys(LEGAL).forEach(l => PAGE[p + '.' + l] = rd('public/' + LEGAL[l] + p + '.html')));
   const text = h => h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
-  const part = (h, lang) => {
-    const m = h.match(new RegExp('<section id="' + lang + '" lang="' + lang + '">([\\s\\S]*?)</section>'));
-    return m ? text(m[1]) : '';
-  };
   const SECT = {};
-  Object.keys(PAGE).forEach(p => ['en', 'uk'].forEach(l => SECT[p + '.' + l] = part(PAGE[p], l)));
+  Object.keys(PAGE).forEach(k => {
+    const m = PAGE[k].match(new RegExp('<html lang="' + k.split('.')[1] + '">[\\s\\S]*<main[^>]*>([\\s\\S]*?)</main>'));
+    SECT[k] = m ? text(m[1]) : '';
+  });
 
-  await t('both legal pages have an English and a Ukrainian section, and link to each other', () => {
-    is(Object.keys(SECT).filter(k => SECT[k].length < 500), [], 'missing or empty sections:');
-    ok(/href="terms\.html"/.test(PAGE.privacy) && /href="privacy\.html"/.test(PAGE.terms), 'the pages do not link to each other');
+  await t('both legal pages are there in English, Ukrainian and Norwegian, and link to each other', () => {
+    is(Object.keys(SECT).filter(k => SECT[k].length < 500), [], 'missing or empty pages:');
+    Object.keys(LEGAL).forEach(l => ok(/href="terms\.html"/.test(PAGE['privacy.' + l]) && /href="privacy\.html"/.test(PAGE['terms.' + l]), l + ': the pages do not link to each other'));
   });
   await t('the "draft, not reviewed by a lawyer" marker lives only in the repository', () => {
-    const leak = Object.keys(PAGE).filter(p => /draft|чернетк|lawyer|юрист|не перевірено/i.test(PAGE[p]));
+    const leak = Object.keys(PAGE).filter(p => /draft|чернетк|lawyer|юрист|не перевірено|utkast|jurist|advokat/i.test(PAGE[p]));
     is(leak, [], 'the public page carries the draft marker:');
     ok(/NOT REVIEWED BY A LAWYER/.test(rd('docs/legal-questions.md')), 'docs/legal-questions.md lost its status line');
   });
-  await t('every section gives the contact address', () => {
+  await t('every page gives the contact address', () => {
     is(Object.keys(SECT).filter(k => SECT[k].indexOf('hello@overhuman.app') < 0), [], 'no contact in:');
   });
 
@@ -282,7 +283,7 @@ function claims(doc) {
     'localhost': 'the origin of the Android app itself, let in to read our answers (worker/native.js)',
     'rest': 'the RestTimer Durable Object stub URL (worker/push.js)',
   };
-  await t('the privacy page names every outside service the code sends data to, in both languages', () => {
+  await t('the privacy page names every outside service the code sends data to, in every language', () => {
     const hosts = new Set();
     WORKER.forEach(({ src }) => (noComments(src).match(/https?:\/\/[a-z0-9.*-]+/g) || []).forEach(u => hosts.add(u.replace(/^https?:\/\//, ""))));
     CSP.split('; ').filter(d => /^(connect|img|frame)-src /.test(d)).forEach(d =>
@@ -296,7 +297,7 @@ function claims(doc) {
     ok(dates.length === 2, 'PRO_LAUNCH is not in both blocks of wrangler.toml');
     const sold = dates.some(Boolean);
     if (!sold) is(Object.keys(SECT).filter(k => /Stripe|\bPro\b/.test(SECT[k])), [], 'a page names Pro or Stripe while Pro is hidden:');
-    [...hosts].filter(h => PROVIDER[h] && (sold || PROVIDER[h] !== 'Stripe')).forEach(h => ['en', 'uk'].forEach(l => {
+    [...hosts].filter(h => PROVIDER[h] && (sold || PROVIDER[h] !== 'Stripe')).forEach(h => Object.keys(LEGAL).forEach(l => {
       if (SECT['privacy.' + l].indexOf(PROVIDER[h]) < 0) missing.push(PROVIDER[h] + ' (' + l + ')');
     }));
     is([...new Set(missing)], [], 'not named on the privacy page:');
@@ -318,6 +319,8 @@ function claims(doc) {
       'privacy.uk': [days + ' днів', mins + ' хвилин', 'щонайменше ' + K + ' людей', 'від ' + min + ' років', 'з ' + born + ' років'],
       'terms.en': [min + ' or over', 'until you are ' + born],
       'terms.uk': ['з ' + min + ' років', 'до ' + born],
+      'privacy.nb': [days + ' dager', mins + ' minutter', 'minst ' + K + ' personer', 'fylt ' + min + ' år', 'over ' + born + ' år'],
+      'terms.nb': ['fylt ' + min + ' år', 'til du fyller ' + born],
     };
     const bad = [];
     Object.keys(want).forEach(k => want[k].forEach(s => { if (SECT[k].indexOf(s) < 0) bad.push(k + ': "' + s + '"') }));
@@ -326,13 +329,13 @@ function claims(doc) {
 
   await t('the privacy page describes account deletion the way the code offers it', () => {
     const inApp = WORKER.some(w => /DELETE FROM users\b/.test(w.src));
-    ['en', 'uk'].forEach(l => {
-      const s = PAGE.privacy.match(new RegExp('<section id="' + l + '"[\\s\\S]*?</section>'))[0];
+    Object.keys(LEGAL).forEach(l => {
+      const s = PAGE['privacy.' + l];
       if (inApp) {
         ok(!/subject=Delete%20my%20account/.test(s), l + ': the Worker deletes accounts now; the page still sends people to email');
         /* Since 21 Dec the one Delete account is on the Profile screen Settings opens with (Ivan: «лише в
            кабінеті в профайлі»): the page names that path, and that screen (viewSetId) holds the button. */
-        ok(s.indexOf(l === 'en' ? 'Settings → Profile → Delete account' : 'Налаштування → Профіль → Видалити акаунт') >= 0, l + ': the page does not say where in the app to delete');
+        ok(s.indexOf(l === 'uk' ? 'Налаштування → Профіль → Видалити акаунт' : 'Settings → Profile → Delete account') >= 0, l + ': the page does not say where in the app to delete');
         const setId = (rd('public/js/ui/screen-profile.js').match(/function viewSetId\([\s\S]*?\n\}/) || [''])[0];
         ok(/onclick="eraseAsk\(\)"|'eraseAsk\(\)'/.test(setId), 'the page points to Settings → Profile → Delete account, and the Profile screen has no such button');
       }
@@ -348,36 +351,38 @@ function claims(doc) {
     const keys = (ctx.match(/\b(\w+):\s*num\(/g) || []).map(k => k.replace(/:.*/, ''));
     ok(keys.length >= 5, 'the context reader no longer sees body-ai.js\'s ctx (self-check): ' + keys);
     const SAY = {
-      kg: ['weight', 'вага'], kgWeek: ['changed over the week', 'зміна за тиждень'],
-      waist: ['waist', 'талії'], neck: ['neck', 'шиї'], abdomen: ['abdomen', 'живота'], hips: ['hip', 'стегон'],
+      kg: ['weight', 'вага', 'vekten'], kgWeek: ['changed over the week', 'зміна за тиждень', 'endret seg i løpet av uken'],
+      waist: ['waist', 'талії', 'midje'], neck: ['neck', 'шиї', 'hals'], abdomen: ['abdomen', 'живота', 'mage'], hips: ['hip', 'стегон', 'hofter'],
     };
     const bad = [];
     keys.forEach(k => {
       if (!SAY[k]) { bad.push(k + ': sent to the model, not described (add it to the page and to SAY)'); return; }
       if (SECT['privacy.en'].indexOf(SAY[k][0]) < 0) bad.push(k + ' (en)');
       if (SECT['privacy.uk'].indexOf(SAY[k][1]) < 0) bad.push(k + ' (uk)');
+      if (SECT['privacy.nb'].indexOf(SAY[k][2]) < 0) bad.push(k + ' (nb)');
     });
     const models = [/model:\s*'([^']+)'/, /escalate:\s*'([^']+)'/].map(r => (src.match(r) || [])[1]);
     models.forEach(m => {
       const fam = /opus/.test(m) ? 'Claude Opus' : /sonnet/.test(m) ? 'Claude Sonnet' : /haiku/.test(m) ? 'Claude Haiku' : m;
       /* In the body-fat row itself: Haiku is named elsewhere on the page. */
-      [['en', /<tr><td>Body-fat[\s\S]*?<\/tr>/], ['uk', /<tr><td>Оцінка жиру[\s\S]*?<\/tr>/]].forEach(([l, re]) => {
-        const row = (PAGE.privacy.match(re) || [''])[0];
+      [['en', /<tr><td>Body-fat[\s\S]*?<\/tr>/], ['uk', /<tr><td>Оцінка жиру[\s\S]*?<\/tr>/], ['nb', /<tr><td>Anslag av fettprosent[\s\S]*?<\/tr>/]].forEach(([l, re]) => {
+        const row = (PAGE['privacy.' + l].match(re) || [''])[0];
         if (row.indexOf(fam) < 0) bad.push('model ' + m + ' (' + l + ' body-fat row)');
       });
     });
     is(bad, [], 'the body-fat route sends what the page does not say:');
   });
 
-  await t('the privacy page gives a legal basis for each use, in both languages', () => {
+  await t('the privacy page gives a legal basis for each use, in every language', () => {
     ['6(1)(b)', '6(1)(f)', '9(2)(a)'].forEach(b => ['en', 'uk'].forEach(l =>
       ok(SECT['privacy.' + l].indexOf(b) >= 0, l + ': no ' + b)));
+    ['art. 6 nr. 1 bokstav b', 'art. 6 nr. 1 bokstav f', 'art. 9 nr. 2 bokstav a'].forEach(b => ok(SECT['privacy.nb'].indexOf(b) >= 0, 'nb: no ' + b));
   });
 
   await t('body-fat photos: the page promises they are not stored, and the code stores nothing of them', () => {
     const src = noComments(WORKER.find(w => w.f === 'body-ai.js').src);
     ok(!/INSERT INTO (?!ai_calls)/.test(src) && !/ai_cache/.test(src), 'worker/body-ai.js writes something other than the cost ledger');
-    ok(/not stored, cached or logged/.test(SECT['privacy.en']) && /не зберігаються, не кешуються/.test(SECT['privacy.uk']), 'the promise is gone from the page');
+    ok(/not stored, cached or logged/.test(SECT['privacy.en']) && /не зберігаються, не кешуються/.test(SECT['privacy.uk']) && /lagres, mellomlagres eller loggføres ikke/.test(SECT['privacy.nb']), 'the promise is gone from the page');
   });
 
   console.log('');

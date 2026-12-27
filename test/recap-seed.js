@@ -12,7 +12,7 @@ const FILL="if(!ST.sessions.some(s=>s.id==='rcp0')){window.__rcp=JSON.stringify(
 const RCP_UNDO="if(window.__rcp){const o=JSON.parse(window.__rcp);ST.sessions=o.s;ST.daily=o.d;ST.profile.bw=o.b;ST.food.log=o.f;ST.activities=o.a;ST.profile.bp=o.ph||[];ST.profile.born=o.bo;if(o.r)ST.recap=o.r;else delete ST.recap;delete window.__rcp;save()}";
 const at=k=>FILL+";viewSet('recap.look','body');viewSet('recap.at','2026-11:"+k+"');NAV=[{screen:'recapList'},{screen:'recap',params:{ym:'2026-11'}}]";
 const LOOK=(k,v)=>at(k)+";viewSet('recap.look','"+v+"')";
-const SCREENS=['gym','rec','mus','wt','sleep','end'].map(k=>({id:'recap '+k,root:'.rcs',go:at(k)})).concat([
+const SCREENS=['gym','weeks','rec','mus','wt','sleep','end'].map(k=>({id:'recap '+k,root:'.rcs',go:at(k)})).concat([
   {id:'recap radar',root:'.rcs',go:LOOK('mus','group')},{id:'recap radar detail',root:'.rcs',go:LOOK('mus','muscle')},
   {id:'recapNums', go:FILL+";NAV=[{screen:'recap',params:{ym:'2026-11'}},{screen:'recapNums',params:{ym:'2026-11'}}]"},
   {id:'recapShare',go:FILL+";NAV=[{screen:'recap',params:{ym:'2026-11'}},{screen:'recapShare',params:{ym:'2026-11'}}]"},
@@ -29,4 +29,6 @@ SCREENS.splice(SCREENS.length-1,0,...['ydays','yvol','ylift','yrec','ymus','yhou
   {id:'recap yph',root:'.rcs',go:PH+";viewSet('recap.at','2026:yph');NAV=[{screen:'recapList'},{screen:'recap',params:{ym:'2026'}}]"},
   {id:'recapPhotos',go:PH+";NAV=[{screen:'recap',params:{ym:'2026'}},{screen:'recapPhotos',params:{ym:'2026'}}]"},
   {id:'recapShare year',go:YFILL+";NAV=[{screen:'recap',params:{ym:'2026'}},{screen:'recapShare',params:{ym:'2026'}}]"});
+/* The Recaps page with eight years on its switch, one in the middle chosen; the last entry takes them back. */
+SCREENS.splice(SCREENS.length-1,0,{id:'recapList years',go:YFILL+";if(!ST.sessions.some(s=>s.id==='rco20190207')){const a=JSON.stringify(ST.sessions.find(s=>s.id==='rcp0'));for(let y=2019;y<=2025;y++)['02-07','02-21','04-09'].forEach(d=>ST.sessions.push(Object.assign(JSON.parse(a),{id:'rco'+y+d.replace('-',''),date:y+'-'+d,started:0})));ST.activities.push({id:'rcor',type:'run',date:'2022-04-10',dist:8,dur:48});save()}viewSet('recap.year','2022');NAV=[{screen:'recapList'}]"});
 module.exports={SCREENS,FILL,RCP_UNDO};

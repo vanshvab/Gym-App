@@ -234,9 +234,9 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
-  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
-  ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
+const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
+  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','profVis'],['profile','bio'],['profile','pron'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
+  ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); what others see in my profile, its description and pronouns (domain/profile-vis.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
      // a product of one's own in place of a recipe's ingredient (domain/recipe-rules.js)
 /* A path ending in '*' stands for every key of that object: each answer to
@@ -309,7 +309,7 @@ const SYNC_GONE=[
   ['ex',         s=>s.customEx,          x=>x.id,  (s,v)=>{s.customEx=v}],
   ['sess',       s=>s.sessions,          x=>x.id,  (s,v)=>{s.sessions=v}],
   ['supp',       s=>(s.supps||{}).custom,x=>x.id,  (s,v)=>{if(s.supps)s.supps.custom=v}],
-  ['meso',       s=>s.mesos,             x=>x.id,  (s,v)=>{s.mesos=v}],
+  ['meso',       s=>s.mesos,             x=>x.id,  (s,v)=>{s.mesos=v}, x=>x.back],   // put back by Undo (planRestore)
   /* An activity typed by hand: an id of ours, so a tombstone like the rest.
      One from a watch keeps its own older list (ST.extGone), because the
      import reads that when deciding what to bring in again. */
@@ -698,7 +698,8 @@ function syncApply(state){
    wins the settings, and the records are joined. */
 /* The account's copy arrives on a phone it has never been on: at a first sign-in, whichever door it came through. A phone
    that held it and only lost its session (CL().mine, data/api.js authKeep) is not one: what it changed since is news. */
-const syncFirst=()=>!CL().rev&&!CL().mine;
+let SYNCTAB=false;                   // two tabs of one browser are joined (data/tabs.js): neither is new here
+const syncFirst=()=>!SYNCTAB&&!CL().rev&&!CL().mine;
 /* ---------- signing in only fills what is empty ----------
    Ivan, 24 Dec: «Якщо вже дані заповнені, і людина входить іншим методом, вони не мають змінюватись, лише доповнюватись».
    What the account holds stays: a value, a list of ticks, a decision, however late the phone's own is. A field cleared on
@@ -729,6 +730,10 @@ function syncFillIn(server,local){
   if(!sa['profile.goal']&&!(server.food||{}).phase&&p.goal===blank().profile.goal&&(local.profile||{}).goal)out.profile.goal=local.profile.goal;
   out.stamps=Object.assign({},la,sa);
   return out;
+}
+/* Two copies that both have a life: by when each thing was changed, and what was deleted stays deleted. */
+function syncJoin(local,server){
+  return syncSweepGone(syncSettleRecs(syncSettlePicks(syncByTime(syncMerge(local,server,blank()),local,server),local,server),local,server),local,server);
 }
 function syncCombine(server){
   const local=syncSnapshot(), fresh=syncFirst(), d=blank();
@@ -1057,12 +1062,15 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   ['settings','ibeep'],
   /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */
   ['settings','cards'],
+  /* What the comparison of two periods shows (domain/compare-sets.js): each set one answer, deleted (false) included. */
+  ['settings','duo'],
   /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
   ['food','rfav'],
-  /* The folders of the programmes: four flat maps, every value one answer of
+  /* The folders of the programmes: flat maps, every value one answer of
      its own (domain/plan-folders.js). */
   ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
-  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],
+  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],['plans','pgoal'],
+  ['plans','fpic'],['plans','pgym'],['plans','lname'],['plans','lcolor'],['plans','lord'],['plans','plab'],
   'plans'];                              // and the one plain value beside them: plans.sort
 const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};
 /* The plain values of the tracked sections, flattened to 'water.on' and the
@@ -1240,12 +1248,13 @@ saveHook('after',function(){syncSoon()});
    and never the last one's (Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший
    акаунт»), and nobody's photos join the account signed into (data/photos.js). */
 let SYNC_DEVOWN=null;
-saveHook('after',function(){
+function syncOwnerSee(){
   const o=syncOwner(); if(o===SYNC_DEVOWN)return; SYNC_DEVOWN=o;
   if(typeof privOwner==='function')privOwner(o);
   if(typeof gearTakeBack==='function')gearTakeBack(o);
   if(typeof photoJoin==='function')photoJoin();
-});
+}
+saveHook('after',syncOwnerSee);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);
   if(document.visibilityState==='hidden'&&SYNCT){clearTimeout(SYNCT);SYNCT=null;syncNow(false)}

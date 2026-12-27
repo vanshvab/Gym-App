@@ -83,6 +83,16 @@ const t=(n,f)=>T.push([n,f]);
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
+/* ---------- 26 Dec 2026: thousands of records deleted at once ---------- */
+t('5000 records deleted in one go all stay deleted; only long-past marks are let go',async()=>{
+  const W=await world(), A=W.dev(), n=5000, year=Date.now()-400*864e5;
+  for(let i=0;i<4000;i++)A.goneAll()['food:old'+i]=year;
+  for(let i=0;i<n;i++)A.dropRec('food','f'+i);
+  const g=A.goneAll();
+  is(Object.keys(g).filter(k=>/^food:f/.test(k)).length,n,'fresh marks kept: ');
+  ok(Object.keys(g).length<n+4000,'the year-old ones were let go');
+});
+
 /* ---------- P0: a merge never doubles what is inside a record ---------- */
 const slotsPerDay=m=>m.days.map(d=>d.slots.length);
 t('a plan changed on one device keeps its movements once after a merge (no bench press planned twice)',async()=>{

@@ -1,5 +1,5 @@
-/* Lifts: is a lift going up, holding or going down — one rule (liftTrend,
-   domain/training.js) for the weekly report, the Analysis card and the
+/* Lifts: is a lift going up, holding or going down — one answer (liftTrend,
+   domain/strength.js; Ivan, 25 Dec: one system) for My strength, the weekly report, the Analysis card and the
    progress list.
 
    What the owner saw (audit A4, 11 Dec): the weekly report said "N lifts
@@ -9,7 +9,8 @@
    four weeks before; a single sample against the highest of several reads
    lower even when nothing changed.
 
-   Expected values are computed here, independently of the app:
+   Expected values are worked out by hand in test/lift-hand.js, which calls nothing of the app: the line through 16 weeks,
+   and the comparison of the last three sessions with the three before where a line cannot be laid. The comparison:
      - Epley as published, w × (1 + reps / 30), on every working set of the
        real export (no weigh-ins in it, so the load is the bar weight; no
        block, so no deload week is skipped);
@@ -36,7 +37,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','core/lang.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
-  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
+  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/strength.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/recovery.js',
   'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/weekly.js','domain/ex-progress.js'];
 function boot(D){
@@ -67,43 +68,9 @@ const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
 ok(A.importCommit([A.importInspect('workout_data.csv',csv)],{}),'the verified Hevy adapter refused the real export');
 const SS=A.ST.sessions;
 
-/* ---------- the independent reading ---------- */
-const ep=(w,r)=>w>0?w*(1+r/30):0;
-/* Back after time off (Ivan, 23 Dec): the first session after 10 days or more without any, and all of the 14 days
-   after it, are no evidence. Counted in whole days from every date of the export. */
-const dayNo=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5), ALL=[...new Set(SS.map(s=>dayNo(s.date)))].sort((a,b)=>a-b);
-const RETURNS=ALL.filter((n,i)=>i&&n-ALL[i-1]>=10), back=d=>RETURNS.some(r=>dayNo(d)>=r&&dayNo(d)-r<=14);
-function mine(exId,asOf){
-  const since=plus(asOf,-56), rows=[];
-  SS.forEach(s=>{
-    if(s.date<since||s.date>asOf||back(s.date))return;
-    const sets=[];
-    s.entries.filter(e=>e.exId===exId&&!e.rec).forEach(e=>e.sets.forEach(x=>{
-      if(x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0))sets.push(x)}));
-    if(!sets.length)return;
-    const rirOf=x=>x.fail?0:(typeof x.rir==='number'&&x.rir>=0?x.rir:null);
-    let full=0,rated=false,bare=0;
-    sets.forEach(x=>{const r=rirOf(x),e=ep(+x.w||0,(x.reps||0)+(r||0));if(e>full){full=e;rated=r!=null}
-      const b=ep(+x.w||0,x.reps||0);if(b>bare)bare=b});
-    if(full>0)rows.push({date:s.date,at:s.started||0,full,bare,rated});
-  });
-  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at-b.at);
-  /* another stack or attachment (audit T9): from the first session where it and every one
-     after it are under three quarters of the median of all before it (two at least,
-     estimate without reserve), the lift is a new start */
-  for(let i=2;i<rows.length;i++){
-    const b=rows.slice(0,i).map(r=>r.bare).sort((x,y)=>x-y), m=b.length;
-    const med=m%2?b[(m-1)/2]:(b[m/2-1]+b[m/2])/2;
-    if(rows.slice(i).every(r=>r.bare<0.75*med)){rows.splice(0,i);break}
-  }
-  if(rows.length<6)return null;
-  if(rows[rows.length-1].date<plus(asOf,-42))return null;
-  const use=rows.slice(-6), all=use.every(r=>r.rated);
-  const v=use.map(r=>all?r.full:r.bare), a=v.slice(0,3), b=v.slice(3);
-  const ref=Math.max(...a), now=Math.max(...b), d=now/ref-1;
-  let pairs=0; for(const x of b)for(const y of a)pairs+=x>y?1:x===y?0.5:0;
-  return{state:d>=0.025-1e-9&&pairs>=8?'up':d<=-0.025+1e-9&&pairs<=1?'down':'flat',ref,now};
-}
+/* ---------- the independent reading (test/lift-hand.js) ---------- */
+const HAND=require('./lift-hand.js')(SS,id=>{const e=A.exById(id);return !!e&&e.t==='compound'&&!/Assisted/i.test(e.n||'')});
+const mine=HAND.verdict;
 const DATES=SS.map(s=>s.date).sort(), FIRST=DATES[0], LAST=DATES[DATES.length-1];
 const weeks=[];for(let d=plus(FIRST,35);d<=LAST;d=plus(d,7))weeks.push(d);
 
@@ -122,23 +89,46 @@ t('every lift on every week of the real export: liftTrend equals the rule worked
   ok(n>300,'the real export gave only '+n+' readings — the check would be thin');
 });
 
+t('the comparison of the last three sessions with the three before, on the same weeks, equals the one worked out by hand',()=>{
+  let n=0;
+  weeks.forEach(to=>new Set(SS.filter(s=>s.date>plus(to,-56)&&s.date<=to).flatMap(s=>s.entries.map(e=>e.exId))).forEach(id=>{
+    const a=A.liftStep(id,to), b=HAND.step(id,to); ok(!a===!b,id+' '+to); if(!a)return; n++;
+    ok(a.state===b.state&&Math.abs(a.ref-b.ref)<1e-9&&Math.abs(a.now-b.now)<1e-9,id+' '+to+': '+a.state+' vs '+b.state);
+  }));
+  ok(n>250,'only '+n);
+});
+
+t('the strength screen and every other screen say the same of a lift on every week of the real export',()=>{
+  let n=0;
+  weeks.forEach(to=>A.sfLifts(to).main.forEach(r=>{
+    const x=A.liftTrend(r.id,to); if(!r.fit)return; n++;
+    ok(x&&x.state===r.state,r.id+' '+to+': screen '+r.state+', elsewhere '+(x&&x.state));
+    if(!x.step)ok(Math.abs(x.kg-r.month)<1e-9,r.id+' '+to+': '+x.kg+' kg vs '+r.month);
+  }));
+  ok(n>100,'only '+n+' lift-weeks');
+});
+
 t('the weekly report on the real export: each lift row is the rule\'s reading of the week, not "this week against the four before"',()=>{
-  let rows=0,down=0,weeksDown=0,weeksWith=0;
+  let rows=0,down=0,up=0,weeksDown=0,weeksWith=0;
   weeks.forEach(to=>{
     const from=plus(to,-6), l=A.weeklyLifts(from,to);
     if(!l.length)return; weeksWith++;
-    let any=false;
+    let fell=0,rose=0;
     l.forEach(x=>{
       const b=mine(x.ex,to); ok(b,x.ex+' '+to+' is in the report with no reading');
       ok(A.weeklyLiftState(x)===b.state,x.ex+' '+to+': report '+A.weeklyLiftState(x)+', rule '+b.state);
-      rows++; if(b.state==='down'){down++;any=true}
+      rows++; if(b.state==='down'){down++;fell++}if(b.state==='up'){up++;rose++}
     });
-    if(any)weeksDown++;
+    if(fell>rose)weeksDown++;
   });
   ok(weeksWith>=30,'weeks with lifts: '+weeksWith);
   /* The old report: "going down" in 44 of 45 weeks, on 63 % of the rows. */
-  ok(down<rows*0.3,'"going down" on '+down+' of '+rows+' rows');
-  ok(weeksDown<weeksWith*0.6,'"lifts going down" in '+weeksDown+' of '+weeksWith+' weeks');
+  ok(down<rows*0.2,'"going down" on '+down+' of '+rows+' rows');
+  /* The line reads twice the lifts the comparison of three with three could (a lift trained once a week or so is no
+     longer left out), so one falling lift among seven is ordinary; what was wrong was a report where falls led the
+     week. Over this year he grew stronger: rises outnumber falls, and falls lead in fewer than two weeks of five. */
+  ok(up>down,up+' rises, '+down+' falls');
+  ok(weeksDown<weeksWith*0.4,'falls lead in '+weeksDown+' of '+weeksWith+' weeks');
 });
 
 t('a lifter whose strength never changes: "down" as often as "up", through weeklyLifts itself',()=>{
@@ -192,9 +182,10 @@ t('the Analysis card and the progress list read every real lift the same, every 
     const list={}; B.exProgressList(false).forEach(r=>list[r.id]=r);
     B.coachLiftIds(null).forEach(id=>{
       const c=B.coachLiftTrend(id), l=list[id]; if(!l)return;
+      if(l.asOf!==day){ok(!c,id+' '+day+': not trained for three weeks, yet the card speaks');return}   // the list then reads its last day
       const b=mine(id,day);
       ok((c?c.state:'new')===l.dir,id+' '+day+': card '+(c?c.state:'none')+', list '+l.dir);
-      ok((b?b.state:'new')===l.dir,id+' '+day+': list '+l.dir+', rule by hand '+(b?b.state:'none'));
+      ok((b?b.state:'new')===l.dir,id+' '+day+': list '+l.dir+', by hand '+(b?b.state:'none'));
       n++;
     });
   });

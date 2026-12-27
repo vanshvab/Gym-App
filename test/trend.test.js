@@ -368,7 +368,7 @@ function csvWeek(a){
   await P.screen("ST.settings.exProgAll=true;viewSet('prog.exOpen',1);TAB='prog';NAV=[]",'#progex .pxprow');
   const ROWS=await pg.evaluate(()=>[...document.querySelectorAll('#progex .pxprow')].map(e=>{const id=e.dataset.ex,B=liftBests(id);
     let last='';ST.sessions.forEach(s=>{if((s.entries||[]).some(en=>en.exId===id&&(en.sets||[]).some(isWork))&&s.date>last)last=s.date});
-    return{id,name:e.querySelector('.nm').textContent,dir:e.closest('[data-dir]').dataset.dir,bw:!!(B.real&&B.real.w===0),text:e.textContent,line:e.querySelector('.pxpl .num').textContent,last,lastD:fmtD(last)}}));
+    return{id,name:e.querySelector('.nm').textContent,dir:e.closest('[data-dir]').dataset.dir,bw:!!(B.real&&B.real.w===0),text:e.textContent,line:e.querySelector('.pxpends').textContent,last,lastD:fmtD(last)}}));
 
   await t('a bodyweight lift never says "0 kg" (Ivan saw "Dip · 0 kg × 15")',async()=>{
     const bw=ROWS.filter(r=>r.bw);

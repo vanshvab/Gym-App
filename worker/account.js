@@ -50,6 +50,7 @@ export const ERASE = [
   ['friends',          'DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1'],
   ['follows',          'DELETE FROM follows WHERE follower_id = ?1 OR followee_id = ?1'],
   ['social_prefs',     'DELETE FROM social_prefs WHERE user_id = ?1'],
+  ['profile_prefs',    'DELETE FROM profile_prefs WHERE user_id = ?1'],
   ['chat_perms',       'DELETE FROM chat_perms WHERE asker_id = ?1 OR owner_id = ?1'],
   ['reactions',        'DELETE FROM reactions WHERE user_id = ?1 OR message_id IN (SELECT id FROM messages WHERE from_id = ?1 OR to_id = ?1)'],
   ['program_shares',   'DELETE FROM program_shares WHERE user_id = ?1 OR message_id IN (SELECT id FROM messages WHERE from_id = ?1 OR to_id = ?1)'],
@@ -114,7 +115,10 @@ export const ERASE = [
   ['link_accounts',    'DELETE FROM link_accounts WHERE user_id = ?1'],
   ['mcp_tokens',       'DELETE FROM mcp_tokens WHERE user_id = ?1'],
   ['mcp_grants',       'DELETE FROM mcp_grants WHERE user_id = ?1'],
+  ['mcp_changes',      'DELETE FROM mcp_changes WHERE user_id = ?1'],
+  ['mcp_advice',       'DELETE FROM mcp_advice WHERE user_id = ?1'],
   ['mcp_requests',     'DELETE FROM mcp_requests WHERE user_id = ?1'],
+  ['api_keys',         'DELETE FROM api_keys WHERE user_id = ?1'],
   ['sessions',         'DELETE FROM sessions WHERE user_id = ?1'],
   ['users',            'DELETE FROM users WHERE id = ?1'],
 ];

@@ -107,8 +107,9 @@ async function avatarAllowed(env, userId, t) {
   return true;
 }
 
-/* The route, once the session is known. `areFriends(a, b)` comes from the
-   Worker so there is one definition of who may see whom; `modDep` is what
+/* The route, once the session is known. `areFriends(env, a, b)` comes from the
+   Worker (worker/profile.js profFace: a friend, or anyone once its owner showed
+   it to strangers) so there is one definition of who may see whom; `modDep` is what
    worker/moderation.js needs from the AI layer. Returns null for a path that
    is not ours. */
 export async function avatarRoute(env, me, p, method, body, areFriends, modDep) {
@@ -133,7 +134,7 @@ export async function avatarRoute(env, me, p, method, body, areFriends, modDep) 
     try { h = decodeURIComponent(p.slice(7)).trim().toLowerCase(); } catch (e) { return no('avatar.none', 404); }
     if (!/^[a-z0-9_.]{1,32}$/.test(h)) return no('avatar.none', 404);
     const u = await env.DB.prepare('SELECT id, handle FROM users WHERE handle = ?1').bind(h).first();
-    /* Someone who is not a friend gets the same answer as someone with no
+    /* Someone who may not see it gets the same answer as someone with no
        photo, so the route cannot be used to learn who has one. */
     if (!u || (u.id !== me.id && !(await areFriends(env, me.id, u.id)))) return no('avatar.none', 404);
     const a = await env.DB.prepare('SELECT data, v FROM avatars WHERE user_id = ?1').bind(u.id).first();

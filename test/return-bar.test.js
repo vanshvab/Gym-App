@@ -45,7 +45,7 @@ const CLEAN="ST.draft=null;ST.settings.sportRun='';viewSet('bar.fold',0);";
   });
   await t('one tap goes back to the session, and its Back returns to Food',async()=>{
     await p.tap('#wkbar .wkmain'); ok(await top()==='srun','on '+await top());
-    ok(await E("!!document.querySelector('#brstage')"),'not the breathing square');
+    ok(await E("!!document.querySelector('#brstage')"),'not the breathing wave');
     await E('navBack()'); await wait(300); ok(await top()==='food'&&await bar(),'Back went to '+await top());
   });
   await t('a paused one says so and stands still',async()=>{

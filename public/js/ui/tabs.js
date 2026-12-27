@@ -109,6 +109,7 @@ function renderTabs(){
       icon(ic,cap?24:26,0,false)+'<span class="tlbl" aria-hidden="true">'+esc(tabLabel(l))+'</span></button>').join('');
     tabsMark(bar,t,cap,true);
   }else tabsMark(bar,t,cap,false);
+  if(typeof dksSide==='function')dksSide(bar);      // the pages of Sport under its tab on a computer (ui/desk-sport.js)
   if(!bar.tscWired&&typeof bar.addEventListener==='function'){bar.tscWired=1;tscWire(bar)}
 }
 /* The area of the live tab on <html>: index.html reads data-area to set --acc, the one hue every
@@ -212,28 +213,33 @@ function tscFriends(){return typeof signedIn==='function'&&signedIn()&&typeof PU
    second line, show whether it is offered now, end what sits before the icon (a count). */
 const TSC={
   health:[
+    {k:'cardio',  ic:'run',    l:()=>cardioTscLabel(), sub:()=>cardioTscSub(), run:()=>cardioOpen({})},
     {k:'weight',  ic:'weight', l:()=>t('tabsc.logWeight'), sub:tscWeightSub, run:()=>bwSheet()},
     {k:'measure', ic:'ruler',  l:()=>t('tabsc.measure'),
      sub:()=>typeof msIsDue==='function'&&msSet().on&&msIsDue()?t('tabsc.measureDue'):'', run:()=>msSheet()},
     {k:'photos',  ic:'camera', l:()=>t('tabsc.photos'),    run:()=>go('bpCam')},
     {k:'sore',    ic:'effort', l:()=>t('sore.whereTitle'), run:()=>soreSheet(1)}],
   train:[
+    {k:'cardio',  ic:'run',    l:()=>cardioTscLabel(), sub:()=>cardioTscSub(), run:()=>cardioOpen({})},
     {k:'today',   ic:'play',    l:()=>t('tabsc.today'), sub:tscTodaySub, show:tscTodayOn, run:tscToday},
     {k:'empty',   ic:'plus',    l:()=>t('plans.emptyStart'), run:()=>planEmptyStart()},
     {k:'act',     ic:'run',     l:()=>t('tabsc.act'),        run:()=>actSheet()},
     {k:'exercises',ic:'barbell',l:()=>t('tabsc.exercises'),  run:()=>go('exList')}],
   food:[
+    {k:'cardio',  ic:'run',    l:()=>cardioTscLabel(), sub:()=>cardioTscSub(), run:()=>cardioOpen({})},
     {k:'add',     ic:'search', l:()=>t('tabsc.addFood'),  run:()=>openSearch('food')},
     {k:'scan',    ic:'scan',   l:()=>t('tabsc.scan'),     run:()=>scanSheet('barcode')},
     {k:'water',   ic:'drop',   l:()=>t('tabsc.water',{v:fmtNum(waterFrom(tscServe())),u:waterUnitName()}), show:tscWaterOn,
      run:()=>waterTap(tscServe(),today())},
     {k:'kcal',    ic:'flame',  l:()=>t('tabsc.quickKcal'), run:()=>quickAddSheet()}],
   prog:[
+    {k:'cardio',  ic:'run',    l:()=>cardioTscLabel(), sub:()=>cardioTscSub(), run:()=>cardioOpen({})},
     {k:'weekly',  ic:'note',   l:()=>t('weekly.title'),    run:()=>go('weekly')},
     {k:'stats',   ic:'prog',   l:()=>t('stats.title'),     run:()=>go('stats')},
     {k:'cmp',     ic:'image',  l:()=>t('tabsc.cmpPhotos'), run:()=>go('bpCmp')},
     {k:'history', ic:'diary',  l:()=>t('tabsc.history'),   run:()=>go('history')}],
   me:[
+    {k:'cardio',  ic:'run',    l:()=>cardioTscLabel(), sub:()=>cardioTscSub(), run:()=>cardioOpen({})},
     {k:'friends', ic:'crew',     l:()=>t('tabsc.friends'),  end:()=>badge(tscFriends()), run:()=>go('crew')},
     {k:'settings',ic:'settings', l:()=>t('tabsc.settings'), run:()=>setSheet()},
     {k:'io',      ic:'archive',  l:()=>t('nd.io'),          run:()=>go('dataio')},

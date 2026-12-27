@@ -579,11 +579,14 @@ CREATE TABLE IF NOT EXISTS garmin_personal (
 -- Claude reads that account's synced data, read only. Tokens are stored only
 -- as SHA-256. Created by the Worker on first use too.
 CREATE TABLE IF NOT EXISTS mcp_clients (client_id TEXT PRIMARY KEY, name TEXT, redirect_uris TEXT NOT NULL, created_at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS mcp_requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, user_id TEXT, code_hash TEXT UNIQUE, code_exp INTEGER, used_at INTEGER);
-CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_id TEXT NOT NULL, client_name TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER);
+CREATE TABLE IF NOT EXISTS mcp_requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, user_id TEXT, code_hash TEXT UNIQUE, code_exp INTEGER, used_at INTEGER, can_write INTEGER, terms INTEGER, can_cycle INTEGER);
+CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_id TEXT NOT NULL, client_name TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER, can_write INTEGER, terms INTEGER, can_cycle INTEGER);
 CREATE INDEX IF NOT EXISTS idx_mcp_grants_user ON mcp_grants(user_id, revoked_at);
 CREATE TABLE IF NOT EXISTS mcp_tokens (hash TEXT PRIMARY KEY, grant_id TEXT NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER);
 CREATE INDEX IF NOT EXISTS idx_mcp_tokens_grant ON mcp_tokens(grant_id);
+CREATE TABLE IF NOT EXISTS mcp_changes (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, grant_id TEXT NOT NULL, kind TEXT NOT NULL, body TEXT, status TEXT NOT NULL, created_at INTEGER NOT NULL, done_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_mcp_changes_user ON mcp_changes(user_id, status);
+CREATE TABLE IF NOT EXISTS mcp_advice (user_id TEXT PRIMARY KEY, body TEXT NOT NULL, at INTEGER NOT NULL);
 
 -- Invite links (worker/invite.js): one live token per person; revoking stamps revoked_at and issues a new one.
 CREATE TABLE IF NOT EXISTS invite_links (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, revoked_at INTEGER);
@@ -788,6 +791,19 @@ CREATE TABLE IF NOT EXISTS pro_switch_log (
   at   INTEGER NOT NULL
 );
 
+-- A person's own keys to their own records (worker/own-api.js): the key itself is shown once and never kept, only its
+-- SHA-256. health 1 = sleep and heart rate go with it; used_day is the last day it was used, not the time.
+CREATE TABLE IF NOT EXISTS api_keys (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  hash        TEXT NOT NULL UNIQUE,
+  health      INTEGER NOT NULL DEFAULT 0,
+  created_at  INTEGER NOT NULL,
+  used_day    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id);
+
 -- Wahoo, Polar, Hammerhead (worker/links.js): the link with its tokens sealed, a sign-in under way,
 -- and the ids of workouts waiting for the person's phone. No workout is stored here.
 CREATE TABLE IF NOT EXISTS link_accounts (
@@ -833,3 +849,9 @@ CREATE TABLE IF NOT EXISTS program_shares (
 CREATE INDEX IF NOT EXISTS idx_program_shares_msg ON program_shares(message_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_token ON program_shares(token);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_ref ON program_shares(user_id, ref);
+
+-- What a person lets others see in their profile, and the parts of it kept only for that (worker/profile.js):
+-- hide is ',online,wtime,'; city, program are JSON. A hidden thing is not kept.
+CREATE TABLE IF NOT EXISTS profile_prefs (
+  user_id TEXT PRIMARY KEY, at INTEGER NOT NULL, shown INTEGER NOT NULL, strangers INTEGER NOT NULL, hide TEXT NOT NULL,
+  bio TEXT, pron TEXT, city TEXT, sports TEXT, program TEXT);

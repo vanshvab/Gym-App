@@ -22,7 +22,7 @@ const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k)
    Gym first, then the ones they keep on. A hidden mode leaves the switch here and in Analytics; its workouts stay. */
 const sportScopes=()=>smoShown(), statsScopes=()=>['all'].concat(smoShown());
 /* A built-in sport's workouts; «Other» keeps only what no added mode claims. */
-const sportList=sc=>sc==='other'?smoActs('other'):sportActs(acts(),sc);
+const sportList=sc=>sc==='other'?smoActs('other'):sportActs(actsAll(),sc);
 /* What a switch shows: the stored choice, or the default — never written while drawing. */
 function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0?v:def}
 
@@ -47,15 +47,17 @@ function sportBarSub(){
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
-  const list=sportList(sc), T=today(), parts=[], plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc);
+  const list=sportList(sc), T=today(), parts=[], day=sportDay(sc), plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc,day);
   const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
   const hero=!td?'':'<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
-    '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
+    '<h3 class="endname">'+esc(actCalled(td))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then logging, form and the profile. */
+  if(day)parts.push(day.html);
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
-  if(sc!=='other')parts.push(sportPlan(sc),calBlock(sc),plan.next);
+  if(day)parts.push(...day.more);
+  parts.push(sc==='other'?'':sportPlan(sc,day),day&&day.start?'':cardioEntry(sc),calBlock(sc),plan.next);   // cardioEntry: start one now, with a clock (ui/cardio.js); under building, which must be in sight on the smallest phone; today's card of a plan has its own Start
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
@@ -65,20 +67,21 @@ function viewEndur(sc){
   if(sc!=='other')parts.push(formTiles(sc,1));
   parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([sc==='other'?calRow(sc):'',gearRow(sc),
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
 /* Planning ahead, on Bike, Run and Swim, with workouts or without, under today's card alone (Ivan, 24 Dec: «Скласти одне тренування вже можна,
    але воно заховане: зроби видимим і очевидним»). The main button builds one of this sport; under it what is ready and what the person
-   has saved; the open week follows (calBlock). */
-function sportPlan(sc){
+   has saved; the open week follows (calBlock). day: today's card is up and leads to the plan itself. */
+function sportPlan(sc,day){
   const mine=stwList().filter(w=>w.sport===sc).length, ready=calTplKeys(sc).length;
   const row=(ic,l,sub,go)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go});
   return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+uiStack(uiBtn(t('build.title'),"go('calEdit',{sport:'"+sc+"'})",'primary'),
     uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
-      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'']))+'</div>';
+      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',day?'':splanRow(sc),
+      sc==='bike'?uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean)))+'</div>';
 }
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
    what is done; where a workout can also be built for later (sportPlan) the white button is that one, and this one is quiet.
@@ -142,7 +145,7 @@ function viewAnalytics(){
   let h='';
   if(sc==='gym')h=viewProg();
   /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
-  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),recapEntry(),activityCard(),actWeekCard(),formTiles('all'),triCard(),
+  else if(sc==='all')h=uiBlocks([progVolBlock(),recapEntry(),progStrip('all'),activityCard(),actWeekCard(),formTiles('all'),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
   else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
   return bar+h;
@@ -177,7 +180,7 @@ function sportWkPick(el){
 }
 /* One sport: the last four weeks, and its time by week over twelve. */
 function statsSport(sc){
-  const list=sportList(sc), T=today(), parts=[weeklyOpenRow(),recapEntry()].filter(Boolean);
+  const list=sportList(sc), T=today(), parts=[recapEntry(),progStrip(sc)].filter(Boolean);
   if(!list.length)return parts.concat('<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.empty'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div></div>');
   /* The last 28 days, today included, under a title that says so (audit F14:
      "Last 4 weeks" were three weeks and the days of this one). */

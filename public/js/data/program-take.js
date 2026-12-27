@@ -12,7 +12,7 @@ function sharePackOf(kind,id,notes){
   const list=(ST.mesos||[]).filter(m=>f?planFolderOf(m)===f.id&&!m.archived:kind!=='folder'&&m.id===id);
   const order=f?planGroups(m=>m.name).find(g=>g.folder&&g.folder.id===f.id):null;
   const ms=order?order.plans.filter(m=>list.indexOf(m)>=0):list;
-  return shareClean({folder:f?{name:f.name,color:f.color,icon:f.icon}:null,
+  return shareClean({folder:f?{name:f.name,color:f.color,icon:f.icon,pic:f.pic}:null,
     programs:ms.map(m=>sharePlan(m,{days:weekOneDays(m),exOf:exById,look:planLook(m),notes:!!notes}))});
 }
 function shareHasNotes(kind,id){

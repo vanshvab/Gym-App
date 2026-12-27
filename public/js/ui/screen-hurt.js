@@ -65,4 +65,4 @@ function injWideHtml(i,from){
     '<button class="btn grow" onclick="injWideDo('+i+',1,\''+from+'\')">'+esc(t('avoid.wideOne'))+'</button>'+
     '<button class="btn grow" onclick="injWideDo('+i+',0,\''+from+'\')">'+esc(t('avoid.wideAll'))+'</button></div></div>';
 }
-function injWideDo(i,yes,from){injNarrow(i,!!yes);hurtSync();save();if(from==='gym')gymSheet();else render()}
+function injWideDo(i,yes,from){injNarrow(i,!!yes);hurtSync();save();render()}

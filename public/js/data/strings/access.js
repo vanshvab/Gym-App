@@ -102,7 +102,7 @@ strings('access',{
   'label.sent':   ['The photo of the label', 'Фото етикетки'],
   'supp.foot':    ['Says what a supplement or medicine of your own is, from its name. Off: you fill it in yourself.', 'Каже, що це за твоя добавка чи ліки, за назвою. Вимкнено: заповнюєш власноруч.'],
   'supp.sent':    ['Only the name in the Name field', 'Лише назва з поля «Назва»'],
-  'import.foot':  ['Lays out a program or a file you import: exercises, sets, reps. Off: you match the columns yourself.', 'Розкладає програму чи файл, які імпортуєш: вправи, сети, повтори. Вимкнено: стовпці зіставляєш власноруч.'],
+  'import.foot':  ['Lays out a program or a file you import: exercises, sets, reps. Reads the display of a cardio machine off your photo. Off: you match the columns and type the figures yourself.', 'Розкладає програму чи файл, які імпортуєш: вправи, сети, повтори. Читає цифри дисплея кардіотренажера з твого фото. Вимкнено: цифри вписуєш і стовпці зіставляєш власноруч.'],
   'import.sent':  ['The file or photo you choose to import; for a table, column names and three rows of numbers', 'Файл чи фото, обрані для імпорту; для таблиці — назви стовпців і три рядки чисел'],
   'ai.kept':      ['Nothing: the answer comes back to this phone', 'Нічого: відповідь повертається на телефон'],
   'ai.to':        ['Anthropic (Claude), USA, only to answer', 'Anthropic (Claude), США, лише щоб відповісти'],

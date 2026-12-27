@@ -79,37 +79,48 @@ function bleSessAct(s,P){
 
 /* ---------- the trainer, step by step ---------- */
 /* [{k, sec, w}] for the date: w is the step's mid-point in watts, null for
-   a step with no power target (ridden free, resistance 0) or no threshold. */
+   a step with no power target (ridden free, resistance 0) or no threshold.
+   A ramp has w where it starts and `to` where it ends; a step until the Lap
+   button has lap and no sec. Cadence is the rider's own, no trainer holds it. */
 function bleCtlPlan(w,date){
   const ftp=thrAt('power','bike',date||today());
   return stwFlat(w&&w.steps).map(function(x){
     const sec=x.dur.t==='time'?x.dur.v:null;
-    const watts=x.tgt&&x.tgt.m==='power'&&ftp>0?Math.round(ftp*(x.tgt.lo+x.tgt.hi)/200):null;
-    return{k:x.k,sec:sec,w:watts};
+    const e=x.tgt&&x.tgt.m==='power'&&ftp>0?stwEnds(x.tgt).map(p=>Math.round(ftp*p/100)):null;
+    return Object.assign({k:x.k,sec:sec,w:e?e[0]:null},e&&e[1]!==e[0]?{to:e[1]}:{},x.dur.t==='lap'?{lap:true}:{});
   });
 }
 /* {i, left, w} at `el` seconds of riding, null once the plan is over.
    A step without a time (a distance on the bike) cannot be timed here and
-   is passed over. */
-function bleCtlAt(plan,el){
+   is passed over; one until the Lap button is held (left: null) until
+   ends[i] says how long it took (bleCtlLap). */
+function bleCtlAt(plan,el,ends){
   let cum=0;
   for(let i=0;i<plan.length;i++){
-    const p=plan[i]; if(!(p.sec>0))continue;
-    if(el<cum+p.sec)return{i:i,left:cum+p.sec-el,w:p.w};
-    cum+=p.sec;
+    const p=plan[i], sec=p.lap?(ends||{})[i]:p.sec;
+    if(p.lap&&sec==null)return{i:i,left:null,w:p.w};
+    if(!(sec>0))continue;
+    if(el<cum+sec)return{i:i,left:cum+sec-el,w:p.to!=null&&p.w!=null?Math.round(p.w+(p.to-p.w)*(el-cum)/sec):p.w};
+    cum+=sec;
   }
   return null;
 }
-function bleCtlNew(plan,t0){return{plan:plan,t0:t0,pausedMs:0,pauseAt:null,sent:-1,lost:false,done:false}}
+function bleCtlNew(plan,t0){return{plan:plan,t0:t0,ends:{},pausedMs:0,pauseAt:null,sent:-1,lost:false,done:false}}
 function bleCtlPause(c,t){if(c.pauseAt==null)c.pauseAt=t;return c}
 function bleCtlResume(c,t){if(c.pauseAt!=null){c.pausedMs+=Math.max(0,t-c.pauseAt);c.pauseAt=null}return c}
 function bleCtlLost(c){c.lost=true;return c}
+/* The Lap button: a step that waits for it ends now. */
+function bleCtlLap(c,t){
+  const el=((c.pauseAt!=null?c.pauseAt:t)-c.t0-c.pausedMs)/1000, at=bleCtlAt(c.plan,el,c.ends);
+  if(at&&c.plan[at.i].lap){let cum=0;for(let i=0;i<at.i;i++)cum+=(c.plan[i].lap?c.ends[i]:c.plan[i].sec)||0;c.ends[at.i]=Math.max(0,el-cum)}
+  return c;
+}
 /* The bytes to write to the control point now, or null when nothing changed. */
 function bleCtlTick(c,t){
   if(c.done||c.pauseAt!=null)return null;
-  const at=bleCtlAt(c.plan,(t-c.t0-c.pausedMs)/1000);
+  const at=bleCtlAt(c.plan,(t-c.t0-c.pausedMs)/1000,c.ends);
   if(!at){c.done=true;return null}
-  if(at.i===c.sent&&!c.lost)return null;
-  c.sent=at.i; c.lost=false;
+  if(at.i===c.sent&&at.w===c.w&&!c.lost)return null;
+  c.sent=at.i; c.w=at.w; c.lost=false;
   return at.w!=null?bleCmd('power',at.w):bleCmd('resistance',0);
 }

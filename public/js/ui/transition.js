@@ -91,6 +91,7 @@ function ntBegin(wasScreen,wasTab,depth,nowScreen){
   if(!k)return null;
   /* Somewhere else: a slide still running ends here, whoever moved. */
   ntFinish();
+  if(typeof barUndock==='function')barUndock();
   const v=V();
   if(!ntByHand()||!v||typeof v.animate!=='function')return null;
   if(ntCalm())return {kind:'fade',d:0,ghost:null,scope:!!k.scope};

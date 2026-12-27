@@ -41,16 +41,19 @@ function viewActs(){
   }
   return h;
 }
+/* What an activity is called: its kind, or its own name where the kind is only «other» — for a block of a gym
+   workout (elliptical, rower) the name of its movement. */
+const actCalled=a=>a.mach&&cardioDef(a.mach)?cardioName(a.mach):a.type==='other'&&a.source==='session'?exTitle(a.exId):a.type==='other'&&a.name?a.name:tr((ACT[a.type]||ACT.other).n);
 function actRowHtml(a){
-  const T=ACT[a.type]||ACT.other, main=a.dist?t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*10)/10,1))}):actTime(a.dur);
+  const main=a.dist?t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*10)/10,1))}):actTime(a.dur);
   return'<button class="actrow" onclick="actDetail(\''+safeId(a.id)+'\')"><span class="actic"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span>'+
-    '<span class="grow"><b>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</b><small>'+fmtD(a.date)+(a.dist?' · '+actTime(a.dur):'')+(a.source&&a.source!=='manual'?' · '+esc(a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):a.source):'')+'</small></span>'+
+    '<span class="grow"><b>'+esc(actCalled(a))+'</b><small>'+fmtD(a.date)+(a.dist?' · '+actTime(a.dur):'')+(a.source&&a.source!=='manual'?' · '+esc(a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):a.source==='session'?t('nd.inGym'):a.source):'')+'</small></span>'+
     '<span class="num actmain">'+esc(main)+'</span></button>';
 }
 function actAllSheet(){
   let h='<h3>'+esc(tr('Історія'))+'</h3>',mo='',body='';
   /* Nothing logged yet: say why the list is empty and what to do, in the same sheet. */
-  if(!acts().length){sheet(h+'<p class="muted sm" id="actnone">'+esc(t('acts.none'))+'</p>'+
+  if(!actsAll().length){sheet(h+'<p class="muted sm" id="actnone">'+esc(t('acts.none'))+'</p>'+
     '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('acts.add'),'actSheet()','primary',' id="actnoneadd"')+'</div>');return}
   actsSorted().forEach(a=>{
     const m=a.date.slice(0,7);
@@ -62,6 +65,8 @@ function actAllSheet(){
 }
 /* One activity in full, and deleting it: a screen (ui/screen-act.js), a sheet for a strength record of a watch. */
 function actDetail(id){
+  /* Cardio from a gym workout has no record of its own: it opens the workout it is part of. */
+  const g=actsAll().find(x=>x.source==='session'&&safeId(x.id)===id); if(g){histOpen(g.sess);return}
   const a=acts().find(x=>safeId(x.id)===id); if(!a)return;
   if(a.type!=='strength'){if(SHEET)closeSheet();go('act',{id:id});return}
   const T=ACT[a.type]||ACT.other;
@@ -83,7 +88,7 @@ function actDelAsk(id){
    days and say so (F15: under "This week" they were the last 7 days with
    today's unfinished count in them). */
 function actWeekCard(){
-  const w=actWeek(1)[0], st=ST.sessions.filter(s=>s.date>=weekStart(today())&&(typeof sessionCounted!=='function'||sessionCounted(s))).length+w.st;
+  const w=actWeek(1)[0], st=ST.sessions.filter(s=>s.date>=w.ws&&(typeof sessionCounted!=='function'||sessionCounted(s))).length+w.st;
   const steps=dailyAvg('steps',7,addDays(today(),-1));
   /* the unit stays small beside the figure, as main drew it (<i>) */
   const c=(l,v,u)=>'<div><span class="tiny dim">'+esc(l)+'</span><b class="num">'+esc(v)+(u?'<i>'+esc(u)+'</i>':'')+'</b></div>';

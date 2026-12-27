@@ -175,6 +175,27 @@ function kbReveal(){
    bottom edge reads the same --tblag (index.html: the island, the workout bar, the food pick bar, a screen's bottom
    bar), and a screen with a bottom bar fills down to the same bottom (kitFit). */
 let TBLAG=0, TBLAGF=0;
+/* Moving a fixed layer down was not enough (Ivan's recording, 26 Dec: the number pad in the middle of the logger, then the
+   effort sheet asked for and only a blur drawn). iOS cuts every fixed layer off at the short window's bottom edge, while
+   the page itself is drawn down to the screen's. So while the window is short, the pad and a sheet (html.vvlag, index.html)
+   belong to the page: absolute, and moved by --lagy, how far the page is scrolled, so they stand where a fixed one would.
+   Never past the page's own end, which is lengthened by the lag under the pad: a layer below it would make the page
+   longer with every scroll.
+   ONLY those two, and only while they are open: the page does not scroll under them (a sheet locks it, a drag puts the pad
+   away). iOS scrolls the page ahead of any script, so a layer that follows the scroll by script shakes: the tab bar did
+   in every scroll (Ivan's recording, 27 Dec). What stands over a scrolling page stays position:fixed. */
+let LAGY=0;
+function lagPlace(r,lag){
+  const on=lag>0&&(r.classList.contains('pad')||r.classList.contains('sheet-open'));
+  if(r.classList.contains('vvlag')!==on)r.classList.toggle('vvlag',on);
+  let y=0;
+  if(on){
+    y=Math.max(0,window.scrollY||0);
+    /* Under a sheet the page is locked, so nothing can be scrolled longer. */
+    if(!r.classList.contains('sheet-open'))y=Math.min(y,Math.max(0,Math.floor(document.body.getBoundingClientRect().bottom+(window.scrollY||0)-window.innerHeight-lag)));
+  }
+  if(y!==LAGY){LAGY=y;r.style.setProperty('--lagy',y+'px')}
+}
 /* The bottom of the screen in the page's coordinates: the window, the visible part, and where only iOS sets
    navigator.standalone, its home-screen app held upright, which fills the whole screen. */
 function vvFloor(){
@@ -193,7 +214,10 @@ function tabLag(){
     const gap=vvFloor()-(shown?bar.offsetTop+bar.offsetHeight:window.innerHeight);
     lag=gap>1?Math.round(gap):0;
   }
-  if(lag!==TBLAG){TBLAG=lag;r.style.setProperty('--tblag',lag+'px');kitFit();
+  const moved=lag!==TBLAG;
+  if(moved){TBLAG=lag;r.style.setProperty('--tblag',lag+'px')}
+  lagPlace(r,lag);
+  if(moved){kitFit();
     const isl=document.getElementById('island');if(isl&&typeof toastFit==='function')toastFit(isl)}
   cancelAnimationFrame(TBLAGF);
   if(lag)TBLAGF=requestAnimationFrame(tabLag);
@@ -274,7 +298,7 @@ function kitFit(){
      which a scroll does not change — the visible height moves with Safari's
      toolbar on every frame of one, and the screen's height went with it. */
   /* Without the keyboard, down to the screen's bottom (vvFloor): a window iOS left short on return is not the page's end. */
-  const vh=(pad?window.innerHeight:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:vvFloor())||0;
+  const vh=(pad?window.innerHeight+TBLAG:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:vvFloor())||0;
   ks.forEach(function(k){
     /* Measured as it stands and written only when it differs: clearing it
        first shortened the page for a moment, and a page scrolled near its end
@@ -325,7 +349,7 @@ function uiKeep(el,fn){
   const dk=el&&el.getAttribute?el.getAttribute('data-k'):null, key=el&&el.getAttribute?el.getAttribute('onclick'):null;
   fn();
   if(y0==null)return;
-  let n=el.isConnected?el:null;
+  let n=el.isConnected?el:el.id?document.getElementById(el.id):null;
   if(!n&&dk)n=document.querySelector('[data-k="'+dk.replace(/"/g,'')+'"]');
   if(!n&&key)n=Array.prototype.find.call(document.querySelectorAll('[onclick]'),x=>x.getAttribute('onclick')===key)||null;
   if(!n)return;
@@ -403,6 +427,7 @@ function uiChips(items,cur,fn){
      o.key    a view key ('sport.scope'): a tap goes through scopeSet → viewSet (kept, synced)
      o.act    or the code a tap runs, {v} standing for the value ("segPick('fu',{v})")
      o.fit    three items stand whole and at most the edge of a fourth, larger (segFit; the sports' switch)
+     o.start  names of many lengths: each as wide as its words, the chosen one at the strip's first edge
      o.id     the strip's id when there is no key (its sideways scroll is kept across redraws by id)
    layout-lint holds it: a switch (role=tablist or .seg with two buttons or more) not drawn here is red,
    and only this component's strip may scroll sideways among the switches. */
@@ -416,7 +441,7 @@ function uiSeg(o){
   const items=o.items||[], ci=items.findIndex(function(it){return it[0]===o.cur});
   const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
   const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
-  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip'+(o.fit?' k-segfit':'')+'" id="'+sid+'">'+
+  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip'+(o.fit?' k-segfit':'')+(o.start?' k-segstart':'')+'" id="'+sid+'">'+
     '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'">'+
     (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
     items.map(function(it,i){const on=i===ci;
@@ -532,10 +557,13 @@ function uiScope(o){return uiSeg(Object.assign({},o,{pin:true}))}
 const SCOPEY={};                          // the scroll of each mode, for this visit: 'key:value' → y
 function scopeSet(key,val,was){
   if(val===was)return;
+  const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
+  /* A switch that stands in the page and not in the header stays under the finger, and only what is below it changes:
+     with a scroll remembered per choice the partner page threw itself up and down on every tap (Ivan, 25 Dec). */
+  if(b&&!b.closest('.k-segbar')){uiKeep(b.closest('.k-segstrip'),function(){viewSet(key,val);renderKeep()});return}
   SCOPEY[key+':'+was]=window.scrollY;
   /* The page slides in from the side the pill moves to, as between two tabs (ui/transition.js ntScope; Ivan,
      21 Dec: «має бути подібна логіка, як і знизу, з подібною анімацією, з між блоками»). */
-  const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
   const on=b&&b.parentNode.querySelector('button[aria-selected="true"]');
   if(on&&typeof ntScope==='function')ntScope(+b.getAttribute('data-i')>+on.getAttribute('data-i')?1:-1);
   const left=typeof tabPageLeave==='function'?tabPageLeave(key,val):null;   // the switch of a tab's page opened from elsewhere (ui/tabs.js)
@@ -606,8 +634,26 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 },true);
 function segEdges(){                      // the fade on the side that has more (this = the strip)
   const s=this;
-  s.classList.toggle('fl',s.scrollLeft>1);
+  /* a strip that stands on a name's own edge (o.start) has nothing cut there to fade */
+  const whole=s.classList.contains('k-segstart')&&[].some.call(s.querySelectorAll('.k-segrow>button'),function(b){return Math.abs(b.offsetLeft-s.scrollLeft)<2});
+  s.classList.toggle('fl',s.scrollLeft>1&&!whole);
   s.classList.toggle('fr',s.scrollLeft+s.clientWidth<s.scrollWidth-1);
+}
+/* The names while the pill travels. A name is dark on the pill and light beside it, at every moment: the dark copy is cut
+   to where the pill is. Before, the chosen name turned dark at the tap, on the dark strip, and was gone until the pill
+   came (Ivan, 25 Dec). Only where the pill turns the name's colour over; a tinted pill needs none of it. */
+function segInk(s,row,old,on){
+  if(getComputedStyle(on).color===getComputedStyle(old).color)return null;
+  s.classList.add('inked');
+  if(getComputedStyle(on).color!==getComputedStyle(old).color){s.classList.remove('inked');return null}
+  const W=row.offsetWidth, cut=function(b){return'inset(0 '+(W-b.offsetLeft-b.offsetWidth)+'px 0 '+b.offsetLeft+'px round 10px)'};
+  const ink=document.createElement('span');ink.className='k-segink';ink.setAttribute('aria-hidden','true');
+  row.querySelectorAll('button').forEach(function(b){
+    const c=document.createElement('span'), st=getComputedStyle(b);c.innerHTML=b.innerHTML;
+    c.style.cssText='left:'+b.offsetLeft+'px;width:'+b.offsetWidth+'px;font-size:'+st.fontSize+';letter-spacing:'+st.letterSpacing;ink.appendChild(c)});
+  row.appendChild(ink);
+  ink.animate([{clipPath:cut(old)},{clipPath:cut(on)}],Object.assign({fill:'forwards'},PILL_SPRING));
+  return ink;
 }
 /* After a switch is drawn (render() calls it; a sheet that redraws one calls it on its root): the live item
    in full view, the edge fades, and the pill's slide from the item that was live. */
@@ -617,13 +663,18 @@ function segSettle(root){
     s.onscroll=segEdges;
     const on=s.querySelector('.k-segrow>button[aria-selected="true"]'), from=SEGFROM&&SEGFROM.id===s.id?SEGFROM:null;
     if(on){
-      const l=on.offsetLeft, r=l+on.offsetWidth, w=s.clientWidth;
+      const l=on.offsetLeft, r=l+on.offsetWidth, w=s.clientWidth, start=s.classList.contains('k-segstart'), row=on.parentElement;
+      /* o.start (names of many lengths): the chosen one stands at the strip's first edge, so no name is cut to its left;
+         the last ones get the room for it. */
+      if(start){row.style.paddingRight='';if(s.scrollWidth>w+1)row.style.paddingRight=Math.max(0,l+w-s.scrollWidth)+'px'}
       /* A strip kept as it was by a background redraw (app.js viewPut) stays
          where the person scrolled it; only a strip drawn anew, or one whose
          choice just changed, brings the chosen one into view (perf, 13 Dec). */
       const kept=s.__segOn===on&&!from; s.__segOn=on;
-      if(!kept&&(l<s.scrollLeft||r>s.scrollLeft+w)){
-        const x=Math.max(0,Math.min(s.scrollWidth-w,Math.round(l-(w-on.offsetWidth)/2)));
+      /* in view is not enough while the edge fade lies over it: the chosen pill then looks cut */
+      const fd=24, x0=s.scrollLeft, dim=x0>1&&l<x0+fd||x0+w<s.scrollWidth-1&&r>x0+w-fd;
+      if(!kept&&(start?l!==x0:l<x0||r>x0+w||dim)){
+        const x=start?Math.min(s.scrollWidth-w,l):Math.max(0,Math.min(s.scrollWidth-w,Math.round(l-(w-on.offsetWidth)/2)));
         if(from&&!calm&&s.scrollTo)s.scrollTo({left:x,behavior:'smooth'});else s.scrollLeft=x;
       }
       const pill=s.querySelector('.k-segpill'), i=+on.getAttribute('data-i');
@@ -631,7 +682,8 @@ function segSettle(root){
         const old=s.querySelector('.k-segrow>button[data-i="'+from.i+'"]');
         if(old){s.classList.add('moving');
           const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)',width:old.offsetWidth+'px'},{transform:'none',width:on.offsetWidth+'px'}],PILL_SPRING);   // the tab bar's own spring (ui/tabs.js)
-          const done=function(){s.classList.remove('moving')};a.onfinish=done;a.oncancel=done}
+          const ink=segInk(s,row,old,on);
+          const done=function(){s.classList.remove('moving','inked');if(ink)ink.remove()};a.onfinish=done;a.oncancel=done}
       }
     }
     segEdges.call(s);
@@ -718,6 +770,40 @@ function uiExBtn(o){
     exPic(e,o.size||34,{place:o.place})+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
+/* The bar stands still while the page moves (Ivan, 24 Dec, a recording: the button of a workout shook by up to 2 px in
+   every frame of a scroll, the tab bar under it did not: «Нічого не повинно стрибати чи дрижати»). A sticky bar belongs to
+   the page, so an iPhone works its place out anew on every frame; a fixed one belongs to the screen, like the tab bar.
+   So from the touch that may start a scroll the bar is fixed exactly where it stands, and the page keeps its room.
+   It is sticky again whenever the page itself is moved by a transform (a slide between screens, a sheet pushing the page
+   back), which would carry a fixed bar away, and while the keyboard or the number pad holds it. */
+let BARDOCK=null;
+function barUndock(){
+  const d=BARDOCK;BARDOCK=null;if(!d)return;
+  d.bar.classList.remove('dock');d.bar.style.left=d.bar.style.width='';d.box.style.paddingBottom=d.pb;
+}
+/* A new drawing took the bar away: the room kept for it goes in the same breath. Left until the next touch, it moved the page
+   under the finger (Food, «Done» and then «Edit screen»: the tap landed beside the button). */
+function barGone(){if(BARDOCK&&!BARDOCK.bar.isConnected)barUndock()}
+function barDock(){
+  const root=document.documentElement, v=document.getElementById('view');
+  const busy=!v||document.body.classList.contains('sheet-open')||root.classList.contains('kb')||root.classList.contains('pad')||getComputedStyle(v).transform!=='none';
+  const d=BARDOCK, bar=busy?null:v.querySelector('.k-bar');
+  if(d&&d.bar===bar&&d.h===bar.offsetHeight&&d.w===window.innerWidth)return;
+  barUndock();
+  if(!bar||getComputedStyle(bar).position!=='sticky'||root.scrollHeight<=window.innerHeight+1)return;
+  const box=bar.parentNode, r=bar.getBoundingClientRect(), was=box.offsetHeight, pb=parseFloat(getComputedStyle(box).paddingBottom)||0;
+  BARDOCK={bar:bar,box:box,pb:box.style.paddingBottom,h:bar.offsetHeight,w:window.innerWidth};
+  /* The room is added before the bar leaves the page, then trimmed to what it left: a page shorter for a moment, near its
+     end, is pulled up by the browser, and the tap lands on something else. */
+  const room=r.height+200;box.style.paddingBottom=(pb+room)+'px';
+  bar.style.left=r.left+'px';bar.style.width=r.width+'px';bar.classList.add('dock');
+  box.style.paddingBottom=(pb+Math.max(0,room-(box.offsetHeight-was)))+'px';
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('touchstart',function(e){if(!(e.target&&e.target.closest&&e.target.closest('#scrim')))barDock()},{passive:true,capture:true});
+  document.addEventListener('focusin',function(e){if(BARDOCK&&e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))barUndock()});
+  if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){if(BARDOCK&&BARDOCK.w!==window.innerWidth)barUndock()});
+}
 
 /* ---------- the app's own number pad ----------
    Ivan, 7 Dec (MacroFactor's portion screen): the system keyboard brings the
@@ -731,7 +817,7 @@ function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
    the tab bar and --padh lifts the screen's bottom bar onto the pad (the
    same rule as the keyboard's --kbh), and the page keeps room for it. Any
    screen can use it: the set logger may move onto it later.
-     uiPadField(o)   the field: {id, value, label, oninput, sug, attrs}
+     uiPadField(o)   the field: {id, value, label, oninput, sug, attrs, pad: 'set' | 'clock'}
      padOpen(el)     open on a field (a tap on the field does this)
      padClose()      put it away (Done, hide, Back, a redraw without it)  */
 const PAD_KEYS=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['sp'],['7'],['8'],['9'],['/'],['.'],['0'],['hide'],['done']];
@@ -747,17 +833,20 @@ const PAD_KEYS=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['sp'],['7'],['8'],[
    20 Dec: «Замінити місцями», «Нуль має бути по центру»); the food pad has
    its 0 there already. */
 const PAD_SET=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['dn'],['7'],['8'],['9'],['up'],['hide'],['0'],['.'],['next']];
+/* The same pad for a time or a pace (data-pad="clock"; Ivan, 24 Dec: «Я хочу ще прописувати»): ":" where the separator
+   stands. */
+const PAD_CLOCK=PAD_SET.map(x=>x[0]==='.'?[':']:x);
 function uiPadField(o){
-  return'<input type="text" inputmode="none" autocomplete="off" data-pad id="'+o.id+'" maxlength="'+(o.max||10)+'"'+
+  return'<input type="text" inputmode="none" autocomplete="off" data-pad'+(o.pad?'="'+o.pad+'"':'')+' id="'+o.id+'" maxlength="'+(o.max||10)+'"'+
     (o.sug?' data-sug':'')+' value="'+esc(o.value==null?'':String(o.value))+'" aria-label="'+esc(o.label||'')+'"'+
     (o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+(o.attrs||'')+'>';
 }
 function padSep(){return(typeof LOC==='function'&&/^(uk|ru|nb|no|de|fr|es|it|pl)/.test(LOC()))?',':'.'}
-function padKind(el){return el&&el.getAttribute('data-pad')==='set'?'set':''}
+function padKind(el){const k=el&&el.getAttribute('data-pad');return k==='set'||k==='clock'?k:''}
 function padHtml(kind){
   const L=function(k){return k==='del'?t('a11y.padDel'):k==='sp'?t('a11y.padSpace'):k==='hide'?t('a11y.padHide'):k==='done'?t('a11y.padDone'):
     k==='next'?t('a11y.padNext'):k==='dn'?t('a11y.padLess'):k==='up'?t('a11y.padMore'):k==='.'?padSep():k};
-  const keys=kind==='set'?PAD_SET:PAD_KEYS;
+  const keys=kind==='set'?PAD_SET:kind==='clock'?PAD_CLOCK:PAD_KEYS;
   return'<div class="kpad'+(kind?' k-'+kind:'')+'" id="kpad" data-kind="'+kind+'" role="group" aria-label="'+esc(t('a11y.pad'))+'">'+keys.map(function(x){
     const k=x[0], face=k==='del'?'⌫':k==='sp'?'␣':k==='hide'?icon('down',22):k==='done'||k==='next'?'<span>'+esc(L(k))+'</span>':
       k==='dn'?'−':k==='up'?'+':esc(L(k));
@@ -781,7 +870,7 @@ function padNextOf(el){
 function padReveal(el){
   if(!el||el.closest('.k-bar'))return;
   const p=document.getElementById('kpad'), row=el.closest('[data-padrow]')||el, r=row.getBoundingClientRect();
-  const vv=window.visualViewport, vh=vv?vv.offsetTop+vv.height:window.innerHeight;
+  const vv=window.visualViewport, vh=TBLAG?vvFloor():vv?vv.offsetTop+vv.height:window.innerHeight;
   const bar=document.querySelector('#view .k-bar'), hd=document.querySelector('.appbar');
   const hb=hd?Math.max(0,hd.getBoundingClientRect().bottom):0;
   const pb=vh-(p?p.offsetHeight:0)-(bar&&bar.offsetHeight?bar.offsetHeight:0);
@@ -791,7 +880,7 @@ function padReveal(el){
   else if(r.bottom>pb)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
   if(Math.abs(d)<1)return;
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
+  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm||TBLAG?'auto':'smooth'});   // a short window: at once, the pad is part of the page
 }
 /* A computer: a mouse and real keys, on the width the desktop pages begin at (index.html, #desktop). Nothing is
    drawn over the page there; the cursor stands in the field and the keyboard types into it through the same keys. */
@@ -845,6 +934,7 @@ function padOpen(el){
      clamped up by that much — the field jumped 64 px (food phase, 15 Dec). */
   r.style.setProperty('--padh',p.offsetHeight+'px');
   r.classList.add('pad');
+  if(TBLAG)tabLag();
   kitFit();
   /* A pad that comes in slides up from below (kpadin, 180 ms ease-out); the
      bar rides on it the same way instead of jumping to its final place and
@@ -883,6 +973,8 @@ function padDragBind(){
     const dy=e.touches[0].clientY-d.y, dx=e.touches[0].clientX-d.x;
     /* a drag, not a tap; up or down, not sideways (a swipe row, a strip) */
     if(!d.on){if(Math.abs(dy)<8||Math.abs(dx)>Math.abs(dy))return;d.on=true}
+    /* In a short window the pad is part of the page and would shake with it: it goes at once (lagPlace). */
+    if(TBLAG){d.y=null;d.on=false;padClose();return}
     const m=Math.max(0,Math.min(d.h,dy));
     p.style.transition='none';p.style.transform='translateY('+m+'px)';
     root.style.setProperty('--padh',(d.h-m)+'px');
@@ -915,12 +1007,14 @@ function padBarMove(from,to,ms){
     if(!to)a.onfinish=function(){a.cancel()};
   });
 }
+/* The field that was typed into hears "padclose" (it bubbles): the moment to write 320 as 3:20. */
 function padClose(){
-  padBarMove(0,0,0);
+  padBarMove(0,0,0); const was=PADEL;
   const p=document.getElementById('kpad'); if(p)p.remove();
   if(PADEL)PADEL.classList.remove('padon');
   PADEL=null;
-  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');kitFit()}
+  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');if(TBLAG)tabLag();kitFit()}
+  if(was&&was.isConnected&&typeof CustomEvent==='function')was.dispatchEvent(new CustomEvent('padclose',{bubbles:true}));
 }
 /* Where a key lands: [start, end] of what it replaces. The whole value just
    after the pad opened on it; the field's own selection while it has the
@@ -951,7 +1045,9 @@ function padKey(k){
     const n=Math.max(0,Math.round(((cur==null||isNaN(cur)?0:cur)+(k==='up'?st:-st))*100)/100);
     PADFRESH=false;el.classList.remove('fresh');
     if(SELFRESH===el)SELFRESH=null;
-    el.value=String(n).replace('.',padSep());
+    /* data-bump names the screen's own step, for a number that is not a plain one (4:20 → 4:15): (field, ±1) → text. */
+    const own=window[el.getAttribute('data-bump')||''], o=typeof own==='function'?own(el,k==='up'?1:-1):null;
+    el.value=o!=null?o:String(n).replace('.',padSep());
     try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}
     el.dispatchEvent(new Event('input',{bubbles:true}));
     if(typeof haptic==='function')haptic('tap');
@@ -975,6 +1071,7 @@ function padKey(k){
     const ch=k==='sp'?' ':k==='.'?padSep():k, rest=pre+post;
     /* One separator per number, one "/", no leading space. */
     const nv=pre+ch+post, num=(pre.split(/[ /]/).pop()+ch+post.split(/[ /]/)[0]);
+    if(ch===':'&&((rest.match(/:/g)||[]).length>1||!/\d$/.test(pre)))return;
     if((ch===','||ch==='.')&&(num.match(/[.,]/g)||[]).length>1)return;
     if(ch==='/'&&(/\//.test(rest)||!/\d$/.test(pre)))return;
     if(ch===' '&&(!/\d$/.test(pre)||/[ /]/.test(rest)))return;
@@ -1050,7 +1147,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('keydown',function(e){
     if(!PADEL||e.target!==PADEL||e.metaKey||e.ctrlKey||e.altKey)return;
     const k=e.key;
-    const m=/^\d$/.test(k)?k:k===','||k==='.'?'.':k==='/'?'/':k===' '?'sp':k==='Backspace'?'del':k==='Enter'?(padKind(PADEL)==='set'?'next':'done'):k==='Escape'?'hide':null;
+    const clock=padKind(PADEL)==='clock', m=/^\d$/.test(k)?k:clock&&/^[:.,]$/.test(k)?':':k===','||k==='.'?'.':k==='/'?'/':k===' '?'sp':k==='Backspace'?'del':k==='Enter'?(padKind(PADEL)?'next':'done'):k==='Escape'?'hide':null;
     if(!m)return;
     e.preventDefault();padKey(m);
   });
@@ -1164,7 +1261,8 @@ function uiScreen(o){
     /* o.compact: the title sits in the bar beside Back, the iOS way for an edit screen, instead of a big title under it. */
     '<div class="k-head'+(o.compact?' k-headc':'')+'">'+back+(o.compact&&o.title?'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>':'')+
       (o.right?'<span class="k-headr">'+o.right+'</span>':(o.compact?'<span class="k-hsp" aria-hidden="true"></span>':''))+'</div>'+
-    (o.title&&!o.compact?'<h2 class="k-title">'+esc(tr(o.title))+'</h2>':'')+
+    /* o.beside: one control on the title's line, for what the title names (the heart on a friend's workout). */
+    (o.title&&!o.compact?(o.beside?'<div class="k-titler">':'')+'<h2 class="k-title">'+esc(tr(o.title))+'</h2>'+(o.beside?o.beside+'</div>':''):'')+
     '<div class="k-body">'+(o.body||'')+'</div>'+
     (o.bar?uiBar(o.bar):'')+'</div>';
 }

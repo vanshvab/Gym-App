@@ -236,11 +236,141 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
   await t('the card stands from 28 December to 14 January, and is put away for good',async()=>{
     const due=async d=>{await pg.clock.setSystemTime(new Date(d+'T09:00:00Z'));return ev(()=>recapYearDue())};
     is([await due('2026-12-27'),await due('2026-12-28'),await due('2026-12-31'),await due('2027-01-14'),await due('2027-01-15')],[null,'2026','2026','2026',null]);
-    await due('2026-12-27');is(await ev(()=>recapYears()),['2025'],'the year not over is in the list');
+    /* until 26 Dec 2026 the list left the running year out before 28 December; Ivan, 26 Dec: «Та й 2026 року немає» */
+    await due('2026-12-27');is(await ev(()=>[recapYears(),recapYearNow()]),[['2026','2025'],null],'the running year is in the list, its card is not up');
     await due('2027-01-02');is(await ev(()=>recapYears()),['2026','2025']);
     await ev(()=>{TAB='prog';NAV=[];viewSet('stats.scope','all');render()});const n=await ev(()=>document.querySelectorAll('.rcopen').length);
     await pg.click('.rchide[aria-label="Hide the yearly recap"]');is(await ev(()=>[document.querySelectorAll('.rcopen').length,ST.recap['2026'].closed,typeof ST.recap['2026'].at]),[n-1,true,'number']);
     await ev(()=>{delete ST.recap;save()});
+  });
+
+  const day=d=>pg.clock.setSystemTime(new Date(d+'T09:00:00Z'));
+  /* The page as a person reads it: the years of the switch, the one lit, the year's card (big number, mark, days, its
+     name for VoiceOver, null when there is nothing to open) and the names of the months' tiles. */
+  const read=()=>ev(()=>{const q=(e,s)=>{const x=e&&e.querySelector(s);return x?x.textContent.trim():''},v=document.querySelector('#view'),c=v.querySelector('.rl-yc');
+    return{years:[...v.querySelectorAll('#seg-recap-year [role=tab]')].map(b=>b.textContent.trim()),lit:q(v,'#seg-recap-year [aria-selected=true]'),
+      card:c&&[q(c,'.rl-big'),q(c,'small'),q(c,'.rl-end')],say:c&&c.getAttribute('aria-label'),going:(v.querySelector('.rl-m.going')||v).getAttribute('aria-label'),months:[...v.querySelectorAll('button.rl-m')].map(b=>b.getAttribute('aria-label').replace(/\u00a0/g,' '))}});
+  const list=async()=>{await ev(()=>{TAB='prog';NAV=[{screen:'recapList'}];render()});return read()};
+  const year=async y=>{await pg.click('#seg-recap-year [data-v="'+y+'"]');return read()};
+  const YEAR0=()=>ev(()=>{viewSet('recap.year','');NAV=[];render()});
+  for(const [lang,y26,y25,going] of[['en','2026','2025','Still going'],['uk','2026 рік','2025 рік','Ще триває']])
+    await t(lang+': the year now running was missing from the list: it stands first, is the one shown, says it is still going, and a tap opens its story',async()=>{
+      await ev(l=>setLang(l),lang);
+      try{
+        /* 28 and 2 days by hand (the note at the top). 10 September: 2 gym days × 8 months + the 5th of
+           September + 1 Feb, 1 Mar, 4 Jul, 8 Aug = 21 */
+        const d=n=>lang==='en'?n+' days':n+(n===21?' день':n<5?' дні':' днів');
+        await day('2026-12-27');let L=await list();
+        is([L.years,L.lit,L.card,L.say],[['2026','2025'],'2026',['2026',going,d(28)],[y26,d(28),going].join(', ')],'27 December');
+        L=await year('2025');is([L.lit,L.card,L.say],['2025',['2025','',d(2)],[y25,d(2)].join(', ')],'a finished year carries no mark');await YEAR0();
+        is(await ev(()=>[recapYearDue(),document.querySelectorAll('.rcopen').length]),[null,0],'the card waits for 28 December');
+        await ev(()=>{NAV=[];viewSet('stats.scope','all');render()});ok(!await pg.$('.rchide[aria-label="Hide the yearly recap"],.rchide[aria-label="Прибрати підсумок року"]'),'the card of the year is up on 27 December');
+        await day('2026-09-10');is((await list()).card,['2026',going,d(21)],'10 September');
+        await pg.click('#view .rl-yc');await pg.waitForSelector('.rcs');
+        is(await ev(()=>[RECAP_NOW.ym,RECAP_NOW.R.screens[RECAP_NOW.i],document.querySelector('.rc-num').textContent,document.querySelectorAll('.rc-mon span').length]),['2026','ydays','21',9],'the story of the year so far');
+        await day('2027-01-02');is((await list()).card,['2026','',d(28)],'2026 is over');
+      }finally{await ev(()=>{setLang('en');viewSet('recap.play','off');NAV=[];render()});await day('2027-01-02')}
+    });
+  await t('a year still going is held against the same days of the year before and says so, not against the whole of it',async()=>{
+    /* two workouts at the end of December 2025: 28 against 4 when 2026 is over, against 2 on 27 December */
+    await with_("['2025-12-29','2025-12-30'].forEach((d,i)=>ST.sessions.push(Object.assign(ryS(d,50),{id:'late'+i})))",async()=>{
+      const both=async()=>{const a=await show('ydays');await ev(()=>setLang('uk'));try{return[a,await show('ydays')]}finally{await ev(()=>setLang('en'))}};
+      let s=await both();ok(s[0].includes('24 more than in 2025.')&&s[1].includes('На 24 більше, ніж у 2025.'),'over: '+s);
+      await day('2026-12-27');s=await both();ok(s[0].includes('26 more than by this day in 2025.')&&s[1].includes('На 26 більше, ніж на цей день у 2025.'),'going: '+s);
+      is(await ev(()=>[recapYVs(3,5,{ym:'2026'},String),recapYVs(3,3,{ym:'2026'},String),recapYVs(3,5,{ym:'2025'},String)]),['It was 5 by this day in 2025.','The same as by this day in 2025.','It was 5 in 2024.']);
+      await day('2027-01-02')});
+  });
+  /* Ivan, 27 Dec: «проблема в тому, що я не бачу, як можна переключити на 25-й чи 24-й рік». By hand, on 27 December: of 2026 the
+     eleven months to November, two gym days each; 2025 is a workout on 15 January and a run on 10 March. Beside them, in each
+     year from 2019 to 2024, gym on 7 and 21 February and 9 April: 3 days, two months, the February one with two workouts. */
+  const OLD="for(let y=2019;y<=2024;y++)['02-07','02-21','04-09'].forEach(d=>ST.sessions.push(Object.assign(ryS(y+'-'+d,50),{id:'o'+y+d})))";
+  await t('the years before could not be reached: each is a tap away on the switch, with its own card and its own months',async()=>{
+    await day('2026-12-27');await YEAR0();
+    await with_(OLD,async()=>{
+      const M=['November','October','September','August','July','June','May','April','March','February','January'];
+      let L=await list();is([L.years,L.lit,L.card],[['2026','2025','2024','2023','2022','2021','2020','2019'],'2026',['2026','Still going','28 days']]);
+      const also={August:', 1 other activity',July:', 1 swim and 1 ride',March:', 1 run',February:', 1 run',January:', 1 run'};
+      is(L.months.map(x=>x.replace('1 ride and 1 swim','1 swim and 1 ride')),M.map(m=>m+' 2026, 2 workouts'+(also[m]||'')),'2026');
+      L=await year('2025');is([L.lit,L.card,L.months],['2025',['2025','','2 days'],['March 2025, 1 run','January 2025, 1 workout']]);
+      for(const y of ['2024','2023','2022','2021','2020','2019']){L=await year(y);is([L.lit,L.card,L.months],[y,[y,'','3 days'],['April '+y+', 1 workout','February '+y+', 2 workouts']])}
+    });
+    await YEAR0();
+  });
+  await t('with eight years the switch scrolls inside itself, 44 px a year, whole names, and the chosen year stands in view',async()=>{
+    await with_(OLD,async()=>{
+      for(const y of ['2019','2022','2026']){
+        await ev(y=>{viewSet('recap.year',y);NAV=[];render()},y);await list();await pg.waitForTimeout(500);
+        const m=await ev(()=>{const s=document.querySelector('#seg-recap-year'),r=s.getBoundingClientRect(),b=s.querySelector('[aria-selected=true]'),x=b.getBoundingClientRect();
+          return{y:b.textContent,inside:x.left>=r.left-1&&x.right<=r.right+1,small:[...s.querySelectorAll('button')].filter(e=>{const q=e.getBoundingClientRect(),l=e.querySelector('.k-slb').getBoundingClientRect();return q.height<44||q.width<44||l.width>q.width}).length,own:s.scrollWidth>s.clientWidth,page:document.documentElement.scrollWidth<=innerWidth}});
+        is(m,{y,inside:true,small:0,own:true,page:true});
+      }});
+    await YEAR0();
+  });
+  await t('with more years than fit, the edge of the switch cuts a year, so it is seen that the strip slides; two stand whole',async()=>{
+    /* cut: the names of the years that cross the strip's right edge, at least a third of a name still showing */
+    const cut=()=>ev(()=>{const s=document.querySelector('#seg-recap-year'),r=s.getBoundingClientRect().right;return{more:s.scrollWidth>s.clientWidth+1,cut:[...s.querySelectorAll('button')].map(b=>b.querySelector('.k-slb')).filter(e=>{const x=e.getBoundingClientRect();return x.left+x.width/3<r&&x.right>r}).map(e=>e.textContent),small:[...s.querySelectorAll('button')].filter(b=>b.offsetWidth<44).length}});
+    try{for(const w of [320,375,390,430]){await pg.setViewportSize({width:w,height:844});
+      await with_(OLD,async()=>{await YEAR0();await list();is(await cut(),{more:true,cut:['2023'],small:0},w+' px, eight years')});
+      await with_(OLD.replace('2019','2024'),async()=>{await list();is(await cut(),{more:true,cut:['2024'],small:0},w+' px, three years')});
+      await with_(OLD.replace('2019','2025'),async()=>{await list();is(await cut(),{more:false,cut:[],small:0},w+' px, two years')})}
+    }finally{await pg.setViewportSize({width:390,height:844});await YEAR0()}
+  });
+  await t('a look at an old year and back does not hold the page on last year after New Year; the year just begun is there from its first workout',async()=>{
+    await day('2026-12-27');await list();await year('2025');await year('2026');
+    await day('2027-01-20');is([(await list()).years,(await read()).lit],[['2026','2025'],'2026'],'nothing trained in 2027 yet');
+    await with_("ST.sessions.push(Object.assign(ryS('2027-01-04',50),{id:'ny'}))",async()=>{
+      const L=await list();is([L.years,L.lit,L.card,L.say,L.months],[['2027','2026','2025'],'2027',['2027','Still going','1 day'],null,[]]);
+      is((await year('2026')).card,['2026','','28 days'])});
+    await YEAR0();await day('2026-12-27');
+  });
+  await t('the month now running was missing from its year: it stands first with its own days, says it is still going and opens nothing; other years have none',async()=>{
+    await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-01');ST.activities=ST.activities.filter(a=>a.date<'2026-12-01');['2026-12-04','2026-12-11'].forEach((d,i)=>ST.sessions.push(Object.assign(ryS(d,50),{id:'go'+i})))",async()=>{
+      const L=await list();ok(/^December 2026, .*2.*, Still going$/.test(L.going),L.going);
+      is(await ev(()=>{const c=document.querySelector('.rl-g').firstElementChild;return[c.className,c.tagName,c.querySelector('.on').getAttribute('d').split('M').length-1]}),['card rl-m going','DIV',2]);
+      await year('2025');ok(!await pg.$('.rl-m.going'),'last year has a month still going')});
+    await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-01');ST.activities=ST.activities.filter(a=>a.date<'2026-12-01')",async()=>{await list();ok(!await pg.$('.rl-m.going'),'a running month with nothing in it')});
+    await YEAR0();
+  });
+  await t('Back from a story, the year\'s or a month\'s, returns to the year that was chosen',async()=>{
+    await list();await year('2025');
+    for(const s of ['.rl-yc','button.rl-m']){await pg.click('#view '+s);await pg.waitForSelector('.rcs');ok(/2025/.test(await text()),'another year opened');
+      await ev(()=>navBack());await pg.waitForSelector('#view .rl-y');const L=await read();is([L.lit,L.card[0]],['2025','2025'],s)}
+    await YEAR0();
+  });
+  await t('one year has no switch, and a chosen year that is gone gives way to the newest',async()=>{
+    await list();await year('2025');
+    await with_("ST.sessions=ST.sessions.filter(s=>s.date>='2026');ST.activities=ST.activities.filter(a=>a.date>='2026')",async()=>{const L=await list();is([L.years,L.card[0],L.months.length],[[],'2026',11])});
+    await YEAR0();
+  });
+  await t('the squares of a month and of the year are its days: gym full, other sport quieter, the rest empty',async()=>{
+    /* March 2026: gym on 5 and 19, a run on 1 March, 28 days of nothing. The year: 24 gym days; other sport alone on
+       1 Feb, 1 Mar, 4 Jul and 8 Aug; 365 − 28 = 337 empty */
+    await list();const n=s=>ev(s=>Object.fromEntries([...document.querySelector(s).querySelectorAll('.rl-map path')].map(p=>[p.getAttribute('class'),p.getAttribute('d').split('M').length-1]).sort()),s);
+    is(await n('#view .rl-m[aria-label^="March 2026"]'),{off:28,on:2,oth:1});is(await n('#view .rl-yc'),{off:337,on:24,oth:4});
+  });
+  await t('a year of food alone, and one with a single month, say no number that is not there',async()=>{
+    const food=(ym,n)=>"for(let i=1;i<="+n+";i++)ST.food.log.push(Object.assign({},ST.food.log[0],{id:'z"+ym+"'+i,date:'"+ym+"-'+String(i).padStart(2,'0')}))";
+    const at24=async()=>{await list();const L=await year('2024');return[L.card,L.say,L.months,await ev(()=>[document.querySelector('#view .rl-yc').tagName,document.querySelector('#view .rl-ns').textContent,[...document.querySelectorAll('#view .rl-map path')].every(p=>p.getAttribute('class')==='off')])]};
+    await with_('ST.sessions=[];ST.activities=[];'+food('2024-03',20)+';'+food('2024-05',20),async()=>is(await at24(),[['2024','',''],'2024',['May 2024','March 2024'],['BUTTON','',true]],'two months of food'));
+    /* and with training only from 2025 on, which is where the years used to begin */
+    await with_(food('2024-03',20)+';'+food('2024-05',20),async()=>is(await at24(),[['2024','',''],'2024',['May 2024','March 2024'],['BUTTON','',true]],'food before the first workout'));
+    /* one month is a month's story and not a year's: the same card, with nothing to open */
+    await with_(food('2024-03',20),async()=>is(await at24(),[['2024','',''],null,['March 2024'],['DIV','',true]],'one month'));
+    await YEAR0();
+  });
+  await t('the name of the block and of its page covers the years too, not months alone',async()=>{
+    const names=()=>ev(()=>{TAB='prog';NAV=[];viewSet('stats.scope','all');render();const b=document.querySelector('[onclick="go(\'recapList\')"]');const r=[b.querySelector('.anth>span').textContent,b.querySelector('.ants').textContent];b.click();return r.concat(document.querySelector('#view .k-title').textContent.trim())});
+    is(await names(),['Recaps','Months and years as short stories','Recaps']);
+    await ev(()=>setLang('uk'));try{is(await names(),['Підсумки','Місяці й роки короткими історіями','Підсумки'])}finally{await ev(()=>{setLang('en');NAV=[];render()})}
+  });
+  await t('a year with a story is reachable even when no finished month has one',async()=>{
+    /* one day of food in November is too little for a month's recap; with December's workouts it is a year of two months */
+    await day('2026-12-27');
+    await with_("ST.sessions=ST.sessions.filter(s=>s.date>='2026-12-01');ST.activities=[];ST.profile.bw=[];ST.daily={};ST.food.log=[Object.assign({},ST.food.log[0],{date:'2026-11-20'})]",async()=>{
+      is(await ev(()=>[recapMonths(),recapYears()]),[[],['2026']]);
+      ok(await ev(()=>{TAB='prog';NAV=[];viewSet('stats.scope','all');render();const b=document.querySelector('[onclick="go(\'recapList\')"]');return!!b&&!b.querySelector('.pgmon')&&!!b.querySelector('svg')}),'no way to the list, or no icon on it');
+      const L=await list();is([L.years,L.card,L.months],[[],['2026','Still going','2 days'],[]])});
+    await day('2027-01-02');
   });
 
   const at=()=>ev(()=>RECAP_NOW.i), touch=(n)=>ev(n=>{const r=document.querySelector('.rcs'),T=new Touch({identifier:1,target:r,clientX:200,clientY:400}),l=n==='touchstart'?[T]:[];r.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:l,changedTouches:l}))},n);

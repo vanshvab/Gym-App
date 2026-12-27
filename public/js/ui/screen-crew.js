@@ -135,7 +135,7 @@ function feedCard(w){
   const counts=[w.likes?t('crew.nLikes',{n:w.likes}):'',w.comments?t('crew.nComments',{n:w.comments}):''].filter(Boolean).join(' · ');
   const menu=w.mine?'':safMenu({handle:w.handle,name:clName(w),kind:'workout',id:w.id,friend:w.friend!==false},{cls:'fact fmenu'});
   return'<article class="card fcard" data-w="'+esc(w.id)+'">'+
-    '<div class="fhead">'+feedWho(w,avaFor(w.handle,w.name,w.ava)+'<span class="grow"><b class="fname">'+usr(clName(w))+'</b>'+
+    '<div class="fhead">'+feedWho(w,avaFor(w.handle,w.name,w.ava)+'<span class="grow">'+proName(w.handle,'<b class="fname">'+usr(clName(w))+'</b>')+
       '<span class="fwhen">'+esc(feedWhen(w))+'</span></span>')+menu+'</div>'+
     /* The body of the card is one button: it opens the post (Ivan, 15 Dec:
        «Екран 1, як у Hevy»). Spans only inside, so it stays valid in a button. */
@@ -156,9 +156,13 @@ function feedCard(w){
 }
 /* ---------- the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy. Моя порада - ок») ----------
    The whole workout as it was done: who, when, the programme on its own line,
-   Time / Volume / Sets / Stim. reps, who liked it, like / comment / message, every
-   movement as a card with its sets (W D F in the logger's colours, a record
-   marked), then the comments with the field pinned at the bottom. The server
+   Time / Volume / Sets / Stim. reps, every movement as a card with its sets
+   (W D F in the logger's colours, a record marked), then who liked it and the
+   comments. Each action stands by what it is for (Ivan, 27 Dec, of the row of
+   three between the figures and the sets: «неправильна локація. Не логічно»):
+   writing to the person beside their name, the heart beside the title of the
+   workout it likes (his pick of three places the same evening: «3 краще все
+   таки»), the comment in the field at the bottom. The server
    serves it only to whoever may see the workout (worker/index.js GET workout).
    The comments used to be a popup with a field; typing is a screen's now. */
 let POST=null;                           // {id, data, comms, err, toComms}
@@ -196,7 +200,7 @@ function postExCard(x){
 function postComms(list){
   if(!list.length)return'<p class="muted sm">'+esc(t('crew.noComments'))+'</p>';
   return'<div class="pd-card pdcomms">'+list.map(function(m){
-    return'<div class="pd-com">'+avaFor(m.handle,m.name,0)+'<div class="grow"><div class="nm"><b>'+usr(clName(m))+'</b><small>'+esc(commWhen(m.at))+'</small></div>'+
+    return'<div class="pd-com">'+avaFor(m.handle,m.name,0)+'<div class="grow"><div class="nm">'+proName(m.handle,'<b>'+usr(clName(m))+'</b>')+'<small>'+esc(commWhen(m.at))+'</small></div>'+
       '<p>'+usr(m.body)+'</p></div>'+
       (m.mine?'<button class="fact" aria-label="'+esc(t('crew.delete'))+'" onclick="postDelComment(\''+m.id+'\')">'+icon('trash',17)+'</button>'
         :safMenu({handle:m.handle,kind:'comment',id:m.id},{cls:'fact',size:17}))+
@@ -211,30 +215,38 @@ function viewPost(){
   if(w===undefined)return uiScreen({title:t('crew.workout'),body:uiWait(t('crew.loading'))});
   if(w===null)return uiScreen({title:t('crew.workout'),body:'<div class="empty"><p class="sm">'+esc(POST.err&&POST.err.status===404?t('crew.post.gone'):t('crew.noNet'))+'</p></div>'});
   const stat=function(k,v){return'<span class="fcol"><span>'+esc(t(k))+'</span><b class="num">'+esc(v)+'</b></span>'};
-  const who='<div class="pd-who">'+feedWho(w,avaFor(w.handle,w.name,w.ava)+'<span class="grow"><b class="fname">'+usr(clName(w))+
-      (w.mine?'<span class="pd-you"> · '+esc(t('crew.you'))+'</span>':'')+'</b>'+
+  const who='<div class="pd-who">'+feedWho(w,avaFor(w.handle,w.name,w.ava)+'<span class="grow">'+proName(w.handle,'<b class="fname">'+usr(clName(w))+
+      (w.mine?'<span class="pd-you"> · '+esc(t('crew.you'))+'</span>':'')+'</b>')+
       '<span class="fwhen">'+esc(feedWhen(w))+'</span>'+
-      (w.meso?'<span class="fwhen pd-meso">'+usr(w.meso)+(w.week?' · '+esc(t('crew.post.week',{n:+w.week})):'')+'</span>':'')+'</span>')+'</div>';
+      (w.meso?'<span class="fwhen pd-meso">'+usr(w.meso)+(w.week?' · '+esc(t('crew.post.week',{n:+w.week})):'')+'</span>':'')+'</span>')+postSay(w)+'</div>';
   const cols='<div class="fcols">'+stat('crew.stat.time',feedDur(w.duration_min))+
       stat('crew.stat.volume',t('crew.kg',{n:Math.round(w.volume_kg||0)}))+stat('crew.stat.sets',String(w.sets||0))+
       (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</div>';
-  const lk=w.likers||[], others=Math.max(0,(+w.likes||0)-1);
-  const likes=w.likes&&lk.length?'<div class="pd-likes"><span class="pd-faces" aria-hidden="true">'+lk.map(function(p){return avaFor(p.handle,p.name,0)}).join('')+'</span>'+
+  /* The words name other people only. The reader's own like is the heart in its colour: a line that came and went
+     with it pushed the whole workout down and up under the finger (Ivan's recording, 27 Dec). */
+  const lk=w.likers||[], others=Math.max(0,(+w.likes||0)-(w.liked?1:0)-1);
+  const likes=lk.length?'<div class="pd-card pd-likes"><span class="pd-faces" aria-hidden="true">'+lk.map(function(p){return avaFor(p.handle,p.name,0)}).join('')+'</span>'+
       '<span class="grow">'+esc(others?t('crew.post.likedMore',{a:lk[0].name,n:others}):t('crew.post.liked',{a:lk[0].name}))+'</span></div>':'';
-  const acts='<div class="pd-acts">'+feedAct(w.liked,'heart',0,t('crew.like'),'postLike('+(w.liked?'false':'true')+')',true)+
-      feedAct(false,'comment',0,t('crew.comments'),'postToComments(true)')+feedChat(w)+'</div>';
   const menu=w.mine?'':safMenu({handle:w.handle,name:clName(w),kind:'workout',id:w.id,friend:w.friend!==false},{size:22});
   const list=POST.comms||[];
+  /* a long workout: straight down to what was written under it */
+  const jump=list.length?'<button type="button" class="pd-jump" onclick="postToComments(false)">'+icon('comment',16)+'<span>'+esc(t('crew.nComments',{n:list.length}))+'</span></button>':'';
   return'<div class="pd">'+uiScreen({
-    title:w.title||t('crew.workout'), right:menu,
-    body:'<div class="pd-sum">'+who+cols+'</div>'+
-      '<div class="pd-card pd-sum">'+likes+acts+'</div>'+
-      ((w.exercises||[]).length?'<div class="k-group"><div class="k-sec">'+esc(t('crew.workout'))+'</div>'+(w.exercises||[]).map(postExCard).join('')+'</div>':'')+
+    title:w.title||t('crew.workout'), right:menu, beside:feedAct(w.liked,'heart',0,t('crew.like'),'postLike()',true),
+    body:'<div class="pd-sum">'+who+cols+jump+'</div>'+
+      ((w.exercises||[]).length?'<div class="k-group"><div class="k-sec">'+esc(t('crew.workout'))+'</div>'+(w.exercises||[]).map(postExCard).join('')+'</div>':'')+likes+
       '<div class="k-group" id="pdcomms"><div class="k-sec">'+esc(t('crew.comments'))+(list.length?' · '+list.length:'')+'</div>'+postComms(list)+'</div>',
     bar:'<div class="pd-in"><input type="text" id="pd_comm" maxlength="500" aria-label="'+esc(t('crew.writeComment'))+'" placeholder="'+esc(t('crew.writeComment'))+'" '+
       'onkeydown="if(event.key===\'Enter\')postSend()">'+
       '<button type="button" class="k-btn primary" aria-label="'+esc(t('crew.send'))+'" onclick="postSend(this)">'+icon('send',18)+'</button></div>'
   })+'</div>';
+}
+/* Writing to the person, beside their name: the same button as on a friend's card (ui/more-friends.js). Someone not
+   asked yet gets the icon that asks, and a request on its way says so, as in the feed (feedChat). */
+function postSay(w){
+  const c=w.mine?'':w.chat||(w.friend===false?'':'friend');
+  if(c!=='friend'&&c!=='ok')return feedChat(w);
+  return'<button type="button" class="frsay" aria-label="'+esc(t('crewlook.messageTo',{name:clName(w)}))+'" onclick="openChat(\''+uiAttr(w.handle)+'\')">'+icon('comment',18)+'<span>'+esc(t('morefr.say'))+'</span></button>';
 }
 /* After each drawing: the field keeps what is typed (ui/form-draft.js), and a
    post opened from the comment icon scrolls to its comments once. */
@@ -248,16 +260,23 @@ function postToComms(focus){
   const g=$('#pdcomms'); if(g)g.scrollIntoView({block:'start'});
   if(focus){const f=$('#pd_comm');if(f)f.focus()}
 }
-async function postLike(on){
-  const w=POST&&POST.data; if(!w)return;
+/* The heart answers the tap itself, with the feed's motion; the server's answer redraws once that is over, and a like
+   that did not go through goes back. The same guard as the feed's: one call at a time for a workout. */
+async function postLike(){
+  const w=POST&&POST.data; if(!w||FEED_LIKING[w.id])return;
+  const on=!w.liked;
+  FEED_LIKING[w.id]=1;
+  const heart=function(v){return postId()===w.id?feedPop(w.id,v,document.querySelector('.pd .k-titler .fact')):null};
+  let motion=heart(on);
   try{
     const r=await api('likes',{method:on?'POST':'DELETE',body:{workout_id:w.id}});
     const f=((CREWDATA.feed||{}).feed||[]).find(function(x){return x.id===w.id});
     if(f){f.liked=on;f.likes=r.likes}
-    const x=await api('workout?id='+encodeURIComponent(w.id));
-    if(POST&&POST.id===w.id)POST.data=x.workout;
-    renderBg();
-  }catch(e){toast(e.message)}
+    w.liked=on;w.likes=r.likes;
+  }catch(e){motion=heart(!on);toast(e.message)}
+  if(motion)await motion.finished.catch(function(){});
+  delete FEED_LIKING[w.id];
+  renderBg();
 }
 async function postSend(el){
   const w=POST&&POST.data; if(!w)return;
@@ -326,12 +345,12 @@ function findStrip(){
   return'<section class="fa-grp"><div class="fa-sech"><h3>'+esc(t('crew.find.title'))+'</h3>'+
     '<button type="button" class="fa-all" onclick="findOpen()">'+esc(t('crew.find.all'))+'</button></div>'+
     '<div class="hstrip fa-strip">'+ps.map(function(p){
-      return'<div class="fa-pcard">'+avaFor(p.handle,p.name,0,'fa-ava')+'<b>'+usr(p.name)+'</b><small>'+esc(findWhy(p))+'</small>'+findBtn(p)+'</div>';
+      return'<div class="fa-pcard">'+avaFor(p.handle,p.name,p.ava||0,'fa-ava')+'<b>'+usr(p.name)+'</b><small>'+esc(findWhy(p))+'</small>'+findBtn(p)+'</div>';
     }).join('')+'</div></section>';
 }
 function findOpen(){go('athletes')}
 function findRow(p){
-  return'<div class="fa-row">'+avaFor(p.handle,p.name,0,'fa-ava')+'<span class="grow"><b>'+usr(p.name)+'</b><small>'+esc(findWhy(p)||'@'+p.handle)+'</small></span>'+findBtn(p)+
+  return'<div class="fa-row">'+clOpenBtn(p,avaFor(p.handle,p.name,p.ava||0,'fa-ava')+'<span class="grow"><b>'+usr(p.name)+'</b><small>'+esc(findWhy(p)||'@'+p.handle)+'</small>'+(p.bio?'<small class="cl-bio">'+usr(p.bio)+'</small>':'')+'</span>','pv-findp')+findBtn(p)+
     safMenu({handle:p.handle,name:p.name,kind:'user'},{cls:'fa-more'})+'</div>';
 }
 function findList(title,ps){return ps.length?'<div class="k-group"><div class="k-sec">'+esc(title)+'</div><div class="k-list fa-list">'+ps.map(findRow).join('')+'</div></div>':''}
@@ -393,6 +412,7 @@ function visSet(v,teen){
    it, and the city follows the Location screen's "Visible" switch). */
 let VISSENT=false, VISASKED=false, VISPICK='all', VISTEEN=false;
 function visPush(){
+  pvPush();                              // the profile others see goes the same way (data/profile-push.js)
   if(VISSENT||!signedIn()||!visAnswered())return;
   VISSENT=true;
   const r=visRec(), sh=typeof locShared==='function'?locShared():null, pl=typeof locPlace==='function'?locPlace():null;
@@ -607,8 +627,8 @@ const FEED_UNPOP={dur:200,kf:[
   {transform:'scale(1)',easing:'cubic-bezier(.4,0,.6,1)'},
   {transform:'scale(.86)',offset:.45,easing:'cubic-bezier(.3,0,.3,1)'},
   {transform:'scale(1)'}]};
-function feedPop(id,on){
-  const b=feedHeartBtn(id); if(!b)return null;
+function feedPop(id,on,btn){
+  const b=btn||feedHeartBtn(id); if(!b)return null;
   b.classList.toggle('on',on);b.classList.toggle('warm',on);b.setAttribute('aria-pressed',on?'true':'false');
   const svg=b.querySelector('svg');
   svg.setAttribute('stroke-width',on?'2.25':'2');
@@ -620,12 +640,12 @@ function feedPop(id,on){
 async function toggleLike(id,on){
   if(FEED_LIKING[id])return;
   FEED_LIKING[id]=1;
-  const motion=feedPop(id,on);
+  let motion=feedPop(id,on);
   try{
     await api('likes',{method:on?'POST':'DELETE',body:{workout_id:id}});
     const w=(CREWDATA.feed.feed||[]).find(x=>x.id===id);
     if(w){w.liked=on;w.likes=(w.likes||0)+(on?1:-1);if(w.likes<0)w.likes=0}
-  }catch(e){toast(e.message)}
+  }catch(e){motion=feedPop(id,!on);toast(e.message)}  // by hand: the redraw leaves a card whose markup did not change
   if(motion)await motion.finished.catch(function(){});
   delete FEED_LIKING[id];
   renderBg();                             // after an await: a redraw nobody tapped for (CLAUDE.md)

@@ -101,6 +101,19 @@ function clName(p){
   const m=/^([a-z]+)[._-]?[0-9a-f]{6,}$/i.exec(v);
   return m?m[1].charAt(0).toUpperCase()+m[1].slice(1):v;
 }
+/* Whether this person has Pro, for the violet frame around the face and the label beside the name (Ivan, 25 Dec). One's
+   own is the plan itself; anyone else's is the server's yes or no, sent only of people whose profile may be seen
+   (worker/billing.js proAmong). Nothing said is no. It is read off the last answers, so it goes when Pro ends. */
+function proOf(h){
+  if(!h||!proShown()||!signedIn())return false;
+  if(CL().user&&CL().user.handle===h)return proOwn();
+  const f=(((CREWDATA.friends||{}).friends)||[]).find(function(x){return x.handle===h&&x.status==='accepted'});
+  if(f)return f.pro===true;
+  const of=[((CREWDATA.feed||{}).feed),((CREWDATA.chats||{}).threads),CHAT&&CHAT.data?[CHAT.data.with]:null,POST&&POST.data?[POST.data]:null];
+  return of.some(function(l){return(l||[]).some(function(x){return!!x&&x.handle===h&&x.pro===true})});
+}
+/* A name with the label right of it; the name alone where there is no Pro. */
+function proName(h,html){return proOf(h)?'<span class="k-named">'+html+uiPro({in:true})+'</span>':html}
 /* Online now: the server saw them in the last five minutes (users.last_seen). */
 const CL_ONLINE=5*60*1000;
 function clOnline(handle){
@@ -119,7 +132,7 @@ function clMore(p,friend){
    its own box (ellipsis, or two lines for a bio): the actions have a column of
    their own, so nothing can sit over the words. */
 function clWho(p,o){
-  return'<span class="cl-who"><b class="cl-nm">'+usr(clName(p))+'</b>'+
+  return'<span class="cl-who">'+proName(p.handle,'<b class="cl-nm">'+usr(clName(p))+'</b>')+
     '<span class="cl-h">@'+usr(p.handle)+'</span>'+
     (p.bio?'<span class="cl-bio">'+usr(p.bio)+'</span>':'')+
     (o&&o.extra||'')+'</span>';
@@ -141,7 +154,7 @@ function clOpenBtn(p,inner,cls){
     'onclick="clProfOpen(\''+esc(p.handle)+'\')">'+inner+'</button>';
 }
 /* o: what the post it was opened from says of a person who is not a friend — {name, follow, chat}. */
-function clProfOpen(h,o){if(SHEET)closeSheet();go('friend',Object.assign({handle:String(h)},o&&o.follow?{name:String(o.name||h),follow:true,chat:String(o.chat||'')}:{}))}
+function clProfOpen(h,o){if(SHEET)closeSheet();go('friend',Object.assign({handle:String(h)},o&&o.follow?{name:String(o.name||h),follow:true,chat:String(o.chat||'')}:o&&o.name?{name:String(o.name)}:{}))}
 const CL_REL={};                         // nickname → my follow, changed on a profile this visit
 
 /* ---------- a friend's profile ----------
@@ -169,32 +182,8 @@ function clProfWho(h,name){
   const w=CHAT&&CHAT.handle===h&&CHAT.data&&CHAT.data.with;
   return w?{handle:w.handle,name:w.name}:{handle:h,name:name||h};
 }
-function clWorkRow(w){
-  const bits=[fmtD(w.date),t('crew.min',{n:w.duration_min||0}),t('crewlook.prof.sets',{n:w.sets||0})];
-  if(w.volume_kg)bits.push(t('crew.kg',{n:Math.round(w.volume_kg)}));
-  return uiRow({label:w.title?usr(w.title):esc(t('crew.workout')),raw:true,sub:esc(bits.join(' · ')),pic:uiPic('train')});
-}
-function viewFriend(p){
-  const h=String((p||{}).handle||''), f=clProfWho(h,(p||{}).name);
-  /* Someone I follow and am not friends with (opened from their post): their workouts, Compare, and a message only as
-     far as they allowed it (worker/social.js); a joint session is between friends. */
-  const only=!!(p||{}).follow&&f.status!=='accepted', rel=only?(CL_REL[h]||'accepted'):'';
-  const since=f.since?t('crewlook.prof.since',{date:new Date(f.since).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}):'';
-  const on=clOnline(h);
-  const status=(on||since)?'<span class="cl-pstat">'+(on?'<span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online')):'')+
-    (on&&since?' · ':'')+esc(since)+'</span>':'';
-  const hero='<div class="cl-phero">'+avaFor(h,clName(f),f.ava!=null?f.ava:clAvaV(h),'cl-ava cl-pava')+
-    '<b class="cl-pname">'+usr(clName(f))+'</b><span class="cl-h">@'+usr(h)+'</span>'+status+'</div>';
-  const feed=clFeedList(), mine=feed?feed.filter(function(w){return w.handle===h}):null;
-  const works=typeof safMuted==='function'&&safMuted(h)?uiStack('<p class="cl-quiet cl-muted">'+esc(t('crewlook.prof.muted'))+'</p>',uiBtn(t('crewlook.prof.unmute'),"SAF={handle:'"+esc(h)+"',kind:'user'};safMute(false,this)")):
-    mine===null?uiSkel(2):mine.length?uiList(mine.slice(0,10).map(clWorkRow)):'<p class="cl-quiet">'+esc(t('crewlook.prof.noWorkouts'))+'</p>';
-  const body=uiStack(hero,only?clFollowActs(h,rel,mine&&mine[0]?mine[0].chat:p.chat):uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary'),
-    '<div class="k-group"><div class="k-sec">'+esc(t('crewlook.prof.workouts'))+'</div>'+works+'</div>',
-    only&&rel!=='accepted'?'':uiList((only?[]:[uiRow({label:esc(t('crewlook.prof.call')),raw:true,pic:uiPic('calendar'),onclick:"newInvite('"+esc(h)+"')",chev:true})]).concat([
-      /* the 1-on-1 Compare (ui/screen-compete.js; Ivan, 20 Dec: variant A) */
-      uiRow({label:esc(t('compete.vs.open')),raw:true,pic:uiPic('barbell'),onclick:"cpVsOpen('"+esc(h)+"')",chev:true,cls:'cp-vsentry'})]),t('crewlook.prof.together')));
-  return'<div class="cl-root cl-clean cl-prof">'+uiScreen({right:only?safMenu({handle:h,name:clName(f),kind:'user',follow:rel!=='none'},{cls:'cl-more'}):clMore(f,f.status==='accepted'),body:body})+'</div>';
-}
+/* Drawn from the blocks one's own preview has (ui/profile-view.js; Ivan, 27 Dec: «Гарно»). */
+function viewFriend(p){return pvPage(p)}
 /* Under the name of someone I follow: write (they said yes), ask to write, or follow again after unfollowing here. */
 function clFollowActs(h,rel,chat){
   if(rel==='none')return uiBtn(t('crew.find.follow'),"clFollow('"+esc(h)+"',this)",'primary');
@@ -206,7 +195,7 @@ function clFollowActs(h,rel,chat){
 async function clFollow(h,el){
   try{
     const r=await uiBusy(el,function(){return api('follow',{method:'POST',body:{handle:h}})});
-    CL_REL[h]=r.status; await safFeedAgain();
+    CL_REL[h]=r.status; pvAgain(h); await safFeedAgain();
   }catch(e){toast(e.status===429?t('crew.find.many'):t('crew.err.other'),{kind:'warn'})}
 }
 /* Message: back to the thread when the profile was opened from it, otherwise the thread opens over the profile. */
@@ -217,12 +206,12 @@ function clProfChat(h){
 }
 /* A request to answer: the two answers under the name, never beside it. */
 function clAsk(p){
-  return'<div class="cl-person cl-req">'+avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p)+clMore(p,false)+
+  return'<div class="cl-person cl-req">'+clOpenBtn(p,avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p),'cl-pask')+clMore(p,false)+
     '<span class="cl-reqacts">'+uiBtn(t('crewlook.accept'),'respondFriend(\''+esc(p.handle)+'\',true)','primary sm')+
     uiBtn(t('crewlook.decline'),'respondFriend(\''+esc(p.handle)+'\',false)','sm')+'</span></div>';
 }
 function clSent(p){
-  return'<div class="cl-person">'+avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p)+
+  return'<div class="cl-person">'+clOpenBtn(p,avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p),'cl-pask')+
     '<span class="pill cl-wait">'+esc(t('crewlook.waiting'))+'</span></div>';
 }
 function clFriends(d){
@@ -235,6 +224,7 @@ function clFriends(d){
   const blocks=[];
   blocks.push('<div class="k-group">'+uiList([
     uiRow({label:esc(t('crewlook.yourHandle')),raw:true,end:'<span class="cl-mine">@'+usr(me)+'</span>'}),
+    uiRow({label:esc(t('profvis.title')),raw:true,pic:uiPic('eye'),onclick:"go('profVis')",chev:true,attr:'id="cl_profvis"'}),
     uiRow({label:esc(t('crewlook.add')),raw:true,pic:uiPic('plus'),onclick:'clAddOpen()',chev:true}),
     uiRow({label:esc(t('crewlook.share')),raw:true,pic:uiPic('share'),onclick:'shareInvite()',chev:true})])+
     '<p class="cl-note">'+esc(t('crewlook.shareWhy'))+'</p></div>');
@@ -291,7 +281,7 @@ function clThreadRow(x){
   const p={handle:x.handle,name:x.name};
   return'<button type="button" class="cl-thrd'+(x.unread?' unread':'')+'" onclick="openChat(\''+esc(x.handle)+'\')">'+
     clFace(p)+
-    '<span class="cl-who"><span class="cl-top"><b class="cl-nm">'+usr(clName(p))+'</b><span class="cl-at">'+esc(clWhenShort(x.last_at))+'</span></span>'+
+    '<span class="cl-who"><span class="cl-top">'+proName(p.handle,'<b class="cl-nm">'+usr(clName(p))+'</b>')+'<span class="cl-at">'+esc(clWhenShort(x.last_at))+'</span></span>'+
     '<span class="cl-last">'+(x.last_body?usr(x.last_body):esc(t('crewlook.noMessage')))+'</span></span>'+
     (x.unread?'<span class="cl-unread">'+(+x.unread)+'</span>':'')+'</button>';
 }
@@ -336,7 +326,7 @@ function clChat(){
   if(d===null)return h+'</div><p class="muted sm center cl-off">'+esc(t('crew.offline'))+'</p></div>';
   const w=d.with;
   h+=clOpenBtn(w,avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava cl-headava')+
-    '<span class="grow chatwho"><b>'+usr(clName(w))+'</b><span>@'+usr(w.handle)+'</span></span>','cl-headbtn grow')+
+    '<span class="grow chatwho">'+proName(w.handle,'<b>'+usr(clName(w))+'</b>')+'<span>@'+usr(w.handle)+'</span></span>','cl-headbtn grow')+
     '<button class="iconbtn plain" aria-label="'+esc(t('crewlook.bg'))+'" onclick="clBgSheet()">'+icon('image',22)+'</button>'+
     '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(w.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
   h+='<div class="thread" id="thread">'+clThread()+'</div>';
@@ -671,7 +661,7 @@ function clRelBtn(u){
   return uiBtn(t('crewlook.addShort'),"clAddAct('"+h+"','request',this)",'primary sm');
 }
 function clFoundRow(u){
-  return'<div class="k-list"><div class="cl-person">'+avaFor(u.handle,clName(u),0,'cl-ava')+clWho(u)+
+  return'<div class="k-list"><div class="cl-person">'+clOpenBtn(u,avaFor(u.handle,clName(u),u.ava||0,'cl-ava')+clWho(u),'cl-popen')+
     '<span class="cl-acts">'+clRelBtn(u)+safMenu({handle:u.handle,name:clName(u),kind:'user',friend:u.relation==='friends'},{cls:'cl-more'})+'</span></div></div>';
 }
 async function clAddAct(h,what,el){

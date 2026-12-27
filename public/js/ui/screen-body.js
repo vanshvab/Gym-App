@@ -512,6 +512,9 @@ function remindBanner(){
   if(!msIsDue()||!msSet().on)return;
   if(ST.settings.msNagged===today())return;
   ST.settings.msNagged=today();save();
-  setTimeout(function(){toast(tr('Час замірів'),{kind:'info',sub:tr('Сантиметр і три фото'),action:{label:tr('Почати'),fn:function(){checkinOpen()}}})},1200);
+  /* An Undo on screen is the only way back to what was just taken off, so the banner waits until it is gone. */
+  setTimeout(function say(){
+    if(document.querySelector('#island .iact')){setTimeout(say,500);return}
+    toast(tr('Час замірів'),{kind:'info',sub:tr('Сантиметр і три фото'),action:{label:tr('Почати'),fn:function(){checkinOpen()}}})},1200);
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{remindBanner();remindSync()}catch(e){}},0)});

@@ -97,8 +97,10 @@ function legsWhy(m,w,now){
 /* The lighter-legs offer for one plan day: the leg compound slots with a
    known target, each with the plan's sets, weight and reps and the lighter
    reps; null on a deload week, with the legs free, or with nothing to lighten. */
+/* The workout is lighter already, after an illness (domain/ill.js): nothing is taken off twice. */
+const illEased=(m,w)=>typeof illLight==='function'&&!!illLight(m,w);
 function legsLighter(m,dayIdx,w,now){
-  if(!m||!m.days||!m.days[dayIdx]||isDeload(m,w))return null;
+  if(!m||!m.days||!m.days[dayIdx]||isDeload(m,w)||illEased(m,w))return null;
   const L=legsCardio(now); if(!L)return null;
   const rows=[];
   m.days[dayIdx].slots.forEach((sl,si)=>{
@@ -189,7 +191,7 @@ function budgetCuts(m,dayIdx,w,pts){
 /* Today's budget for one plan day, or null when nothing may be said. */
 function dayBudget(m,dayIdx,w,now){
   const t=now||Date.now(), date=iso(t);
-  if(!m||!m.days||!m.days[dayIdx]||isDeload(m,w))return null;
+  if(!m||!m.days||!m.days[dayIdx]||isDeload(m,w)||illEased(m,w))return null;
   if(typeof deloadSignal==='function'&&deloadSignal(m,t))return null;
   const inputs=budgetInputs(date,BUDGET.MIN_IN); if(inputs.length<BUDGET.MIN_IN)return null;
   const low=inputs.filter(x=>x.low), pts=low.length;
@@ -257,7 +259,7 @@ const budgetEases=(tgt,pts)=>legsTarget(tgt)!==tgt&&!(pts>=BUDGET.MAIN&&+tgt.lo>
    them for lost strength (trend, deload signal, volume verdict, night proof) or for a reason to lower the weight
    (planLoad). Workouts saved before 24 Dec carry no mark and are read as they always were. */
 function markLite(d){
-  ((d&&d.entries)||[]).forEach(en=>{if(en.tgtPlan&&!en.wc)en.lite=true});
+  ((d&&d.entries)||[]).forEach(en=>{if(d.easy&&!en.wc)en.lite=2;else if(en.tgtPlan&&!en.wc)en.lite=true});
 }
 /* One rep fewer, one more in reserve; the plan's target stays on the entry. True when it changed. */
 function budgetEase(en){

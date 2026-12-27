@@ -1,15 +1,21 @@
 # Health and More screens — handoff
 
+## Моє тіло (Іван, 25 грудня, v2)
+
+З «Інше» і з налаштування програми відкривається `myBody`. У першому запуску сюди веде рядок про травми.
+`bodyAreas` дублює дотик до фігури для клавіатури й читача екрана. У `bodyPlace` лишилися рівень, слова лікаря, окремі вправи та видалення. У `bodyRoutine` можна додати або видалити подію для розрахунку калорій.
+Сторона є лише в `limb`. На фігурі біль показано з обох боків. Див. `test/gym-body.test.js`.
+
 ## State (22 Dec): Friends and «Bring a friend» on More
 
 Ivan chose variant 2 of the Friends pictures. `ui/more-friends.js` (`frTop()`, called by `viewMe()`):
-- one list on top: Admin (owner only, `adminItem`), «Bring a friend» → `clInviteSheet()` (signed in); then the Friends
+- Ivan, 25 Dec: «Bring a friend» → `bringOpen()` in the signed-in header. Admin moved to Settings. Only «Partner programme» above the Friends
   card: up to four faces, the latest friend's workout (`postOpen`), the first request with Accept (`frAccept`), «Friend
   requests» with the count when there are more. No friends: three reasons and the invitation on the card itself.
 - Data: GET friends and GET feed, the routes Friends already reads, kept in `CREWDATA`, at most once a minute; a failure
   is silent and «Needs you» then keeps the requests row (`frShowsAsks`). `CREWDATA` is dropped when the account changes.
 - `--friends` is pink; three tiles stand in one row (`.metiles.three`).
-- Open, only on Ivan's word: the partner programme row. No reward is promised anywhere until then.
+- The partner row still opens the partner programme.
 - Tests: `test/more-friends.test.js`; lint screens `more-friends`, `more-nofriends`.
 
 ## State (20 Dec): the Today strip is variant C, ordered by the person
@@ -43,3 +49,8 @@ for the order to be his own («можливість налаштовувати �
 
 ## Open
 - Not tried on a real iPhone (Chrome touch emulation only): long-press callout suppression unverified on iOS Safari.
+
+The Pain tile on Health opens My body, the same screen as the profile tile. Back returns to Health.
+
+## 26 Dec — #623, second CI repair
+Run 52012854987 on 72818c57 lost the repeat field before focus while opening the workout editor. The typing sweep now waits for the initial draft read before collecting field ids. All four parts passed locally (117, 113, 112, 112). Verify the Health shortcut and #629 on production after green main.

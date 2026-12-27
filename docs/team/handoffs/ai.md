@@ -1,5 +1,19 @@
 # Handoff: ai (AI in the app)
 
+## Comparing two periods, redrawn (27 Dec 2026)
+
+Ivan: «зручнішою, стильовішою і професійнішою. З детальною кастомізацією та налаштуваннями»; of the pictures: «Виглядає
+гарно і професійно… публікуй».
+
+- `ui/screen-periods.js` draws, `ui/screen-periods-set.js` is its settings, `domain/compare-periods.js` counts,
+  `domain/compare-sets.js` keeps the sets in `ST.settings.duo` (id → text, `''` as it came, `false` deleted; synced per set).
+- Kept: equal length of both sides, silence on thin data, no change coloured, the table (now one of three looks).
+- New: a year ago / previous at one tap, weeks, half years and the person's own phases and mesocycles as periods, any figure
+  on the chart by week, adding up or as a difference, «changed most» (S384), one's own exercises (up to 8, S386).
+- The tile in Statistics (`ui/progress-strip.js`) reads `duoWork`, `duoHas`, `ppPair`, `ppHeads`, `ppChange`: it counts every
+  workout, whatever set is chosen on the screen.
+- Open: dragging rows was not tried on a real iPhone.
+
 ## The account's month (24 Dec 2026)
 
 Ivan: «якщо 2 моделі, це $2, це максимум, тотал по моделях».

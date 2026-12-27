@@ -79,7 +79,7 @@ const psUrl=l=>location.origin+'/?prog='+l.token;
 const psLinkOf=id=>PSEND.links.find(x=>x.id===id);
 function psLinks(){
   PSEND.step='links';
-  psShow(t('progshare.links'),[uiList(PSEND.links.map(l=>uiRow({raw:true,pic:planTile(planIconOk(l.meta.icon)||(l.meta.folder?'folder':'meso'),planColorOk(l.meta.color)),
+  psShow(t('progshare.links'),[uiList(PSEND.links.map(l=>uiRow({raw:true,pic:shareTile(l.meta),
     label:usr(shareNm(l.meta)),sub:esc(shareSub(l.meta)),chev:true,onclick:"psLink('"+l.id+"')"}))),uiBtn(t('progshare.back'),'psDraw()')]);
 }
 function psLink(id){
@@ -116,7 +116,7 @@ async function psOff(id,el){
    name was typed by somebody and stays. */
 const shareNm=m=>m.folder?m.name:tr(m.name);
 const shareSub=m=>m.folder?t('progshare.folderSub',{n:t('plans.entryN',{n:m.n})}):t('train.planSub',{days:m.days,ex:m.ex});
-const shareTile=m=>planTile(planIconOk(m.icon)||(m.folder?'folder':'meso'),planColorOk(m.color));
+const shareTile=m=>m.folder?planTile(planFolderIconOk(m.icon)||'folder',planColorOk(m.color)):planThingTile(planIconOk(m.icon),planHueOk(m.color));
 /* Add is for the one who received it; the sender has the program already. */
 function shareAddBtn(id,n,only,label,cls){
   const got=only==null?shareGotAll(id,n):shareGot(id,only);

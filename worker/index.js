@@ -22,13 +22,16 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
-import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
+import { photoRoute, photoResolve, photoRecheck, heldCount, sexualText } from './moderation.js';
 import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
+import { profileRoute, profileTables, profPrefs, profOpen, profCutPost, profShownSql, profFace, profFaces } from './profile.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
-import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep } from './mcp.js';
+import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
+import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
+import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
 import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -39,7 +42,7 @@ import { dispatch, checkRoutes } from './router.js';
 import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEvents, appleSweep } from './apple.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -272,6 +275,7 @@ const RATE = {
   hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
+  ownkey:   { max: 60, win: 15 * 60 * 1000 },             // wrong keys to a person's own API (worker/own-api.js)
   links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
   billing:  { max: 60, win: 15 * 60 * 1000 },             // Pro: checkout, portal, cancel, withdraw (worker/billing.js)
@@ -1383,13 +1387,15 @@ function postEx(x, whole) {
   }
   return o;
 }
-function postRow(r, me, chat, whole) {
+/* pro: the ids that have Pro (worker/billing.js proAmong). A post is served only to who may see its author. */
+function postRow(r, me, chat, whole, pro) {
   let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
   const ex = Array.isArray(p.exercises) ? p.exercises.filter(x => x && typeof x === 'object') : [];
   return {
     /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
     id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
     ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
+    pro: !!pro && pro.has(r.user_id),
     date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
     duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
     likes: r.likes, liked: !!r.liked, comments: r.comments,
@@ -1407,6 +1413,25 @@ function postRow(r, me, chat, whole) {
 
 /* Who may see a workout: oneself, a friend, an accepted follower (worker/social.js). */
 const canSee = (env, a, b) => canSeeWorkouts(env, a, b, areFriends);
+/* ... and the workout itself: the same people, while its owner keeps their workouts open (worker/profile.js). */
+const canSeeWork = async (env, a, b) => await canSee(env, a, b) && (a === b || profOpen((await profPrefs(env, [b]))[b], 'history'));
+const profSees = (env, me) => (_e, _me, id) => profFace(env, me, id, areFriends);
+/* A page of one person's workouts, the feed's rows (worker/profile.js cuts them). `where` binds ?1 the owner, ?2 the viewer. */
+async function profPosts(env, me, where, args, from, n) {
+  await avatarTables(env); await socialTables(env);
+  const { results } = await env.DB.prepare(
+    `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
+            w.payload, w.created_at, u.handle, u.name, a.v AS ava,
+            EXISTS (SELECT 1 FROM friends fr WHERE fr.user_id = ?2 AND fr.friend_id = w.user_id AND fr.status = 'accepted') AS friend,
+            (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
+            (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?2) AS liked,
+            (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?2')}) AS comments
+     FROM workouts w JOIN users u ON u.id = w.user_id LEFT JOIN avatars a ON a.user_id = w.user_id
+     WHERE ${where} ORDER BY w.date DESC, w.created_at DESC LIMIT ?3 OFFSET ?4`
+  ).bind(...args, n, from).all();
+  return (results || []).map(r => postRow(r, me, null, false, null));
+}
+const PROFILE_DEP = { areFriends, canSee, posts: profPosts, proAmong, chatState: chatStateOf, followState: followStateOf };
 /* a program sent is announced as the message it is (worker/shares.js) */
 const shareSent = (env, url, later, me) => ({ sent: (to, line) => later(notify(env, to, { kind: 'msg', title: me.name || me.handle, body: line.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin)) });
 const SAFETY_DEP = { areFriends, canSee, ownerAlert, programWords: shareReportText };
@@ -1416,13 +1441,17 @@ const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env,
 const BILL_DEP = { ageOf: (env, id) => accountAge(env, id, stateProfile), ownerAlert,
   mail: (env, to, l) => sendLetter(env, to, l.subject, letter(l), 'hello@overhuman.app') };
 /* Invite links and the exact-nickname lookup (worker/invite.js, 🎨F; for 🛡 review). */
-const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStateOf, notifyFriend: async (env, uid, me, origin) => {
+const INVITE_DEP = { areFriends, faces: profFaces, followState: followStateOf, chatState: chatStateOf, notifyFriend: async (env, uid, me, origin) => {
   try { await notify(env, uid, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, origin); } catch (e) {}
 } };
 
 /* Every /api route, in one table (worker/router.js applies auth, the rate
    limit and the body read in that order, the same for all). The sign-in
    routes are public by nature; everything else that is public says why. */
+/* The person's own API key (worker/own-api.js): the copy it reads, the consent and the age it asks about. */
+const OWN_API_DEP = { ready: authTables, network: (env, req) => rateAllowed(env, req, 'ownkey'), origin: mcpOrigin,
+  readState: async (env, id) => { await stateTables(env); return readState(env, id); }, consent: (env, id) => consentGranted(env, id, 'sync'),
+  under: async (env, id, p) => (await accountAge(env, id, p ? async () => ({ born: +p.born || null, bday: p.bday || null }) : stateProfile)).cls === 'under' };
 /* The other services an account holds connected, one list for the plan's limit: apps that read it (worker/mcp.js) and
    the bike computers and watches (worker/links.js). Garmin never counts (worker/billing.js). */
 const servicesHeld = async (env, id) => [...await mcpServices(env, id), ...await linksHeld(env, id)];
@@ -1567,8 +1596,8 @@ const ROUTES = checkRoutes([
   /* --- the profile photo friends see (worker/avatar.js) --- */
   /* A suspended or banned person uploads no photo, as they post nothing else
      (worker/safety.js modRefusal); reading and deleting their own stay open. */
-  { method: ['GET', 'POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => (method === 'POST' && await modRefusal(env, me)) || avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
-  { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
+  { method: ['GET', 'POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => (method === 'POST' && await modRefusal(env, me)) || avatarRoute(env, me, p, method, body, profSees(env, me), MOD_DEP) },
+  { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, profSees(env, me), MOD_DEP) },
   /* --- a workout's photo, through the 18+ check (worker/moderation.js) --- */
   { method: ['GET', 'POST'], path: 'photo', auth: 'user', handler: async ({ env, url, method, body, me }) => (method === 'POST' && await modRefusal(env, me)) || photoRoute(env, me, method, body, url, MOD_DEP) },
 
@@ -1597,10 +1626,23 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'claude/request', auth: 'user', handler: async ({ env, url, me }) => mcpRequestInfo(env, url, me) },
   /* Connecting one's own Claude account stays 18+: claude.ai itself is (worker/age.js). */
   { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => {
-    if (body && body.allow === true && /^(minor|under)$/.test((await accountAge(env, me.id, stateProfile)).cls)) return json({ error: 'claude.age' }, 403);
+    const cls = body && body.allow === true ? (await accountAge(env, me.id, stateProfile)).cls : 'adult';
+    if (cls !== 'adult') return json({ error: cls === 'unknown' ? 'claude.born' : 'claude.age' }, 403);
     return mcpDecide(env, me, body, () => servicesFull(env)(me.id)); } },
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me, await servicesHeld(env, me.id)) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
+  { method: 'POST', path: 'claude/write', auth: 'user', handler: async ({ env, body, me }) => mcpGrantWrite(env, me, body) },
+  { method: 'POST', path: 'claude/cycle', auth: 'user', handler: async ({ env, body, me }) => mcpGrantCycle(env, me, body) },
+  /* What Claude asked to add, taken by the person's own app, and the app's advice left for Claude (worker/mcp-write.js). */
+  { method: 'GET', path: 'claude/changes', auth: 'user', handler: async ({ env, me }) => { await mcpTables(env); return mcpChanges(env, me); } },
+  { method: 'POST', path: 'claude/changes', auth: 'user', handler: async ({ env, body, me }) => { await mcpTables(env); return mcpChangesDone(env, me, body); } },
+  { method: 'POST', path: 'claude/advice', auth: 'user', handler: async ({ env, body, me }) => { await mcpTables(env); return mcpAdvicePut(env, me, body); } },
+  /* --- A person's own key to their own records (worker/own-api.js, docs/own-api.md). GET api/v1/… is public by
+     nature: a program has the key, not a session, and the handler asks for the key first. --- */
+  { method: 'GET', path: 'own-api', auth: 'user', handler: async ({ env, me }) => ownApiList(env, me, OWN_API_DEP) },
+  { method: 'POST', path: 'own-api', auth: 'user', handler: async ({ env, body, me }) => ownApiMake(env, me, body, OWN_API_DEP) },
+  { method: 'POST', path: 'own-api/drop', auth: 'user', handler: async ({ env, body, me }) => ownApiDrop(env, me, body) },
+  { method: 'GET', path: /^v1(?:\/(.*))?$/, auth: 'public', handler: async ({ req, env, url, m }) => ownApiRead({ req, env, url, what: m[1] || '', dep: OWN_API_DEP }) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
   /* Reporting and blocking (worker/safety.js). */
   { method: ['GET', 'POST', 'DELETE'], path: 'blocks', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
@@ -1623,7 +1665,7 @@ const ROUTES = checkRoutes([
   { method: ['GET', 'POST'], path: 'social/me', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: ['POST', 'DELETE'], path: 'follow', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: 'follow/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
-  { method: 'GET', path: 'discover', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  { method: 'GET', path: 'discover', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url, { faces: profFaces }) },
   /* a program or a folder sent in a chat or behind a link (worker/shares.js, Ivan 23 Dec) */
   { method: 'POST', path: 'share/send', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => shareRoute(env, me, p, method, body, url, shareSent(env, url, later, me)) },
   { method: 'GET', path: 'share/get', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => shareRoute(env, me, p, method, body, url, shareSent(env, url, later, me)) },
@@ -1636,6 +1678,10 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'compete', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
   { method: 'GET', path: 'compete/vs', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
   { method: 'POST', path: 'compete/plan', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
+  /* the profile as others see it, and what its owner shows (worker/profile.js, Ivan 27 Dec) */
+  { method: 'POST', path: 'profile/me', auth: 'user', handler: async ({ env, url, p, method, body, me }) => profileRoute(env, me, p, method, body, url, PROFILE_DEP) },
+  { method: 'GET', path: 'profile', auth: 'user', handler: async ({ env, url, p, method, body, me }) => profileRoute(env, me, p, method, body, url, PROFILE_DEP) },
+  { method: 'GET', path: 'profile/history', auth: 'user', handler: async ({ env, url, p, method, body, me }) => profileRoute(env, me, p, method, body, url, PROFILE_DEP) },
   { method: 'DELETE', path: 'chat', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
@@ -1674,7 +1720,10 @@ const ROUTES = checkRoutes([
        ORDER BY m.created_at DESC LIMIT 1`
     ).bind(me.id).first();
     await env.DB.prepare('UPDATE users SET last_seen=?1 WHERE id=?2').bind(now(), me.id).run().catch(() => {});
+    await mcpTables(env);
+    const cl = await claudeWaits(env, me.id);
     return json({
+      claude: cl.changes, advice: cl.advice,
       requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0,
       last: last ? { id: last.id, body: String(last.body).slice(0, 80), at: last.created_at, handle: last.handle, name: last.name || last.handle } : null,
     });
@@ -1931,7 +1980,7 @@ const ROUTES = checkRoutes([
   } },
 
   { method: 'GET', path: 'feed', auth: 'user', handler: async ({ env, p, me }) => {
-    await avatarTables(env); await safetyTables(env); await socialTables(env);
+    await avatarTables(env); await safetyTables(env); await socialTables(env); await profileTables(env);
     /* Friends are joined in SQL, not bound one parameter each: D1 allows 100
        bound parameters, so a person with 99 friends got a 500 for a feed.
        People followed with an ACCEPTED follow are in it too (worker/social.js):
@@ -1950,13 +1999,15 @@ const ROUTES = checkRoutes([
          AND ${notBlockedSql('w.user_id', '?1')}
          AND ${notHiddenSql('workout', 'w.id', 'w.user_id', '?1')}
          AND ${feedShownSql('w.id', 'w.user_id', '?1')}
+         AND ${profShownSql('w.user_id', '?1', 'history')}
        ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
     ).bind(me.id).all();
     /* Whether I may write to each author not a friend: follow, then a yes, then the chat. */
     const chat = {};
     for (const r of results || []) if (!r.friend && r.user_id !== me.id && !(r.user_id in chat)) chat[r.user_id] = await chatStateOf(env, me, r.user_id);
+    const pro = await proAmong(env, (results || []).map(r => r.user_id)), pref = await profPrefs(env, (results || []).map(r => r.user_id));
     /* muted: whose posts I put away, so their profile says so and can undo it */
-    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id])), muted: (await mutedHandles(env, me.id)).map(x => x.handle) });
+    return json({ feed: (results || []).map(r => profCutPost(postRow(r, me, chat[r.user_id], false, pro), pref[r.user_id])), muted: (await mutedHandles(env, me.id)).map(x => x.handle) });
   } },
 
   /* One post, whole: every set as it was done, for the post screen. Served
@@ -1976,13 +2027,13 @@ const ROUTES = checkRoutes([
        FROM workouts w JOIN users u ON u.id = w.user_id LEFT JOIN avatars a ON a.user_id = w.user_id
        WHERE w.id = ?1`
     ).bind(id, me.id).first();
-    if (!r || !(await canSee(env, me.id, r.user_id))) return fail('workout.none', 404);
+    if (!r || !(await canSeeWork(env, me.id, r.user_id))) return fail('workout.none', 404);
     const chat = r.user_id === me.id || r.friend ? null : await chatStateOf(env, me, r.user_id);
-    const out = postRow(r, me, chat, true);
-    /* who liked it, a few, newest first — never anyone blocked either way */
+    const out = profCutPost(postRow(r, me, chat, true, await proAmong(env, [r.user_id])), (await profPrefs(env, [r.user_id]))[r.user_id]);
+    /* who else liked it, a few, newest first — never the reader (their own like is `liked`), never anyone blocked either way */
     out.likers = ((await env.DB.prepare(
       `SELECT u.handle, u.name FROM likes l JOIN users u ON u.id = l.user_id
-        WHERE l.workout_id = ?1 AND ${notBlockedSql('l.user_id', '?2')} ORDER BY l.created_at DESC LIMIT 3`
+        WHERE l.workout_id = ?1 AND l.user_id <> ?2 AND ${notBlockedSql('l.user_id', '?2')} ORDER BY l.created_at DESC LIMIT 3`
     ).bind(id, me.id).all()).results || []).map(x => ({ handle: x.handle, name: x.name || x.handle }));
     return json({ workout: out });
   } },
@@ -1994,7 +2045,8 @@ const ROUTES = checkRoutes([
     const wid = String((method === 'GET' ? url.searchParams.get('workout_id') : body.workout_id) || '');
     const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
     if (!w) return bad('Тренування не знайдено', 404);
-    if (!(await canSee(env, me.id, w.user_id)))
+    /* One's own word under a workout its owner has hidden since can still be taken back. */
+    if (!(await (method === 'DELETE' ? canSee : canSeeWork)(env, me.id, w.user_id)))
       return bad('Це тренування тобі не видно', 403);
 
     if (method === 'GET') {
@@ -2042,7 +2094,7 @@ const ROUTES = checkRoutes([
     const wid = String(body.workout_id || '');
     const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
     if (!w) return bad('Тренування не знайдено', 404);
-    if (!(await canSee(env, me.id, w.user_id)))
+    if (!(await (method === 'DELETE' ? canSee : canSeeWork)(env, me.id, w.user_id)))
       return bad('Це тренування тобі не видно', 403);
     if (method === 'POST')
       await env.DB.prepare('INSERT OR IGNORE INTO likes (workout_id,user_id,created_at) VALUES (?1,?2,?3)')
@@ -2066,6 +2118,10 @@ const ROUTES = checkRoutes([
        FROM friends f JOIN users u ON u.id = f.friend_id
        LEFT JOIN avatars a ON a.user_id = f.friend_id WHERE f.user_id = ?1`
     ).bind(me.id).all();
+    const pro = await proAmong(env, (results || []).filter(r => r.status === 'accepted').map(r => r.friend_id));
+    /* what each friend shows of themselves (worker/profile.js); a request says only who is asking */
+    const pref = await profPrefs(env, (results || []).map(r => r.friend_id));
+    const shows = (r, k) => r.status === 'accepted' && profOpen(pref[r.friend_id], k);
     return json({
       blocked: nb ? nb.n : 0, reports: mod ? mod.n : null,
       /* People asking to follow (worker/social.js), answered on the same tab. */
@@ -2074,11 +2130,14 @@ const ROUTES = checkRoutes([
       chat_requests: await chatRequests(env, me),
       friends: (results || []).map(r => ({
         handle: r.handle, name: r.name || r.handle, status: r.status,
-        incoming: r.status === 'pending' && r.requested_by !== me.id, last_seen: r.last_seen,
+        incoming: r.status === 'pending' && r.requested_by !== me.id, last_seen: shows(r, 'online') ? r.last_seen : null,
         // the photo's version, for friends only: a request does not show it yet
-        ava: r.status === 'accepted' && r.ava != null ? r.ava : null,
+        ava: shows(r, 'photo') && r.ava != null ? r.ava : null,
+        bio: shows(r, 'bio') && pref[r.friend_id] ? pref[r.friend_id].bio : null,
         // since when you are friends (a friend's profile); a request has no such date
         since: r.status === 'accepted' ? r.created_at : null,
+        // the frame and the label beside a friend's name: yes or no and nothing more; a request says nothing
+        pro: r.status === 'accepted' ? pro.has(r.friend_id) : null,
       })),
     });
   } },
@@ -2173,7 +2232,7 @@ const ROUTES = checkRoutes([
     if (!h) {
       await safetyTables(env);      // unreadSql reads the moderation holds
       const { results } = await env.DB.prepare(
-        `SELECT u.handle, u.name,
+        `SELECT u.id, u.handle, u.name,
                 (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
                  ORDER BY m.created_at DESC LIMIT 1) AS last_body,
                 (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
@@ -2187,7 +2246,11 @@ const ROUTES = checkRoutes([
                         UNION SELECT from_id FROM messages WHERE to_id=?1)
            AND ${notBlockedSql('u.id', '?1')}`
       ).bind(me.id).all();
-      return json({ threads: (results || []).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
+      /* Pro is said of those whose profile I may see, not of everyone I once wrote to. */
+      const sees = new Set(((await env.DB.prepare(`SELECT friend_id AS id FROM friends WHERE user_id = ?1 AND status = 'accepted'
+        UNION SELECT followee_id FROM follows WHERE follower_id = ?1 AND status = 'accepted'`).bind(me.id).all()).results || []).map(r => r.id));
+      const pro = await proAmong(env, (results || []).map(r => r.id).filter(id => sees.has(id)));
+      return json({ threads: (results || []).map(({ id, ...r }) => ({ ...r, pro: pro.has(id) })).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
     }
     const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
@@ -2211,7 +2274,8 @@ const ROUTES = checkRoutes([
     /* each message's reactions (worker/reactions.js), only where there are some */
     const ids = (results || []).map(m => m.id), rx = await reactionsFor(env, ids, me, other), cards = await sharesFor(env, ids);
     return json({
-      with: { handle: other.handle, name: other.name || other.handle },
+      with: { handle: other.handle, name: other.name || other.handle,
+        pro: await canSee(env, me.id, other.id) && (await proAmong(env, [other.id])).has(other.id) },
       can_send: can, revoke: !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
         rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
@@ -2376,6 +2440,8 @@ export default {
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
       /* AI reservations nobody settled or released (worker/ai-fault.js) */
       aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
+      /* photos held while Claude could not be asked (worker/moderation.js) */
+      photoRecheck(env, BODY_AI_DEP).catch(e => console.log('photorecheck', e && e.message)),
       /* food correction tokens older than 90 days (worker/food-fix.js) */
       foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
       /* the periods privacy.html states, for every table that has one (worker/retention.js) */
@@ -2446,7 +2512,8 @@ async function serveRequest(req, env, ctx) {
        documents and the OAuth endpoints Claude calls. Outside /api because
        their addresses are fixed by the MCP and OAuth specifications. */
     const cp = url.pathname;
-    if (cp === '/mcp') return mcpHandle(req, env, { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, ready: authTables });
+    if (cp === '/mcp') return mcpHandle(req, env, { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, ready: authTables,
+      adult: async (e, id) => (await accountAge(e, id, stateProfile)).cls === 'adult' });
     if (cp === '/.well-known/oauth-protected-resource' || cp === '/.well-known/oauth-protected-resource/mcp') return mcpProtectedResource(env);
     if (cp === '/.well-known/oauth-authorization-server') return mcpAuthServer(env);
     if (cp === '/oauth/register' || cp === '/oauth/authorize' || cp === '/oauth/token' || cp === '/oauth/revoke') {
