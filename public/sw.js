@@ -292,6 +292,10 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
   // Neither does anything that depends on who is signed in.
   if (url.pathname.startsWith('/api/') || url.pathname === '/login') return;
+  /* The connector's addresses (worker/mcp.js) are the Worker's, never the app's page: the browser goes to them itself.
+     /oauth/authorize answers with a redirect to /?claude=<id>; followed in here, the app came back under /oauth/,
+     found none of its scripts and stayed a dark screen, and Claude never connected (Ivan, 27 Dec). */
+  if (/^\/(mcp|oauth|\.well-known)(\/|$)/.test(url.pathname)) return;
 
   /* Equipment icons, the sports' and the gyms' pictures and the body figures never change
      under the same name: cache first, so a list of thirty thumbnails costs

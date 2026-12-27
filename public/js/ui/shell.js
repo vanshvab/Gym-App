@@ -530,7 +530,7 @@ function scrimGuard(){
   if(SHEET&&!live){renderSheet();fixed=true}
   else if(live&&scrimNow()>=SCRIMCLOSING){
     const sh=live.querySelector('.sheet'), r=sh&&sh.getBoundingClientRect();
-    const away=!sh||(r&&r.top>=window.innerHeight-4)||(sh.style.transform&&sh.style.transform!=='none');
+    const away=!sh||(r&&r.top>=(typeof vvFloor==='function'?vvFloor():window.innerHeight)-4)||(sh.style.transform&&sh.style.transform!=='none');
     if(away||live.style.background){sheetAtRest(live);fixed=true}
   }
   const locked=document.documentElement.classList.contains('sheet-open')||document.body.classList.contains('sheet-open');
@@ -582,6 +582,7 @@ function sheetState(on){
   if(!on&&SHEETLOCK&&typeof window!=='undefined'&&typeof window.scrollTo==='function'&&
      Math.abs((window.scrollY||0)-SHEETY)>1)window.scrollTo(0,SHEETY);
   SHEETLOCK=on;
+  if(typeof tabLag==='function'&&TBLAG)tabLag();   // a short window: the sheet is placed in the page before it is drawn (kit.js)
   if(!on)SHEETGONE=scrimNow();
   scrimGuardLater();
 }

@@ -5299,7 +5299,7 @@ html.kb{--safe-b:0px;--nav-h:0px}
    the field stood 46 pt above the pad, 34 of them empty). */
 html.pad{--nav-h:0px;--safe-b:0px}
 html.pad nav.tabbar{display:none}
-html.pad .k-bar{bottom:var(--padh,0px)}
+html.pad .k-bar{bottom:calc(var(--padh,0px) - var(--tblag,0px))}
 html.pad body{padding-bottom:var(--padh,0px)}
 /* A sheet with a number field stands on the pad the way it stands on the keyboard: lifted by the pad's height and
    never taller than what is left above it; the pad is over the dimmed backdrop (Ivan, 15 Dec: «там, де потрібно
@@ -5329,6 +5329,13 @@ html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - 
 nav.tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease-out,visibility 0s}
 nav.tabbar{translate:0 var(--tblag,0px)}   /* a window iOS left short on return: the bar still stands on the screen's bottom edge (kit.js tabLag);
    the island, the workout bar, the food pick bar and a screen's bottom bar take the same --tblag off their bottom */
+/* While the window is short iOS cuts a fixed layer off at its bottom edge, so the pad and a sheet could not be seen
+   (kit.js lagPlace): while one of them is open it is part of the page, which is drawn to the screen's edge. Nothing that
+   stands over a scrolling page goes in here: moved by script it shakes (Ivan, 27 Dec, the tab bar). */
+.kpad{translate:0 var(--tblag,0px)}
+html.vvlag :is(.kpad,.scrim){position:absolute;translate:0 var(--lagy,0px)}
+html.vvlag .kpad{translate:0 calc(var(--tblag,0px) + var(--lagy,0px))}
+html.vvlag.pad body::after{content:"";display:block;height:var(--tblag,0px)}
 html.kb nav.tabbar{transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none;
   transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s ease-in,visibility 0s .25s}
 @media (prefers-reduced-motion:reduce){nav.tabbar,html.kb nav.tabbar{transition:none}}
@@ -7298,7 +7305,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 .bp-visual{gap:var(--sp-2)}
 .bp-head,.bp-key,.bp-place{display:flex;align-items:center;gap:var(--sp-3)}
 .bp-head{font-size:var(--fs-sm);color:var(--fg-2);justify-content:space-between}
-.bp-head .k-btn{font-size:var(--fs-sm);flex:none;padding-inline:var(--sp-2)}
+.bp-head .k-btn{font-size:var(--fs-sm);flex:none;min-height:var(--tap);padding-inline:var(--sp-4)}
 .bp-pair{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;color:var(--fg-2);font-size:var(--fs-sm)}
 .bp-pair>div{display:grid;justify-items:center;gap:var(--sp-2)}
 .bp-figure{display:block;margin:0;border:0;background:none;padding:0;width:min(100%,212px);aspect-ratio:0.36;cursor:crosshair}
