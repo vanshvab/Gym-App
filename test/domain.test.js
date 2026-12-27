@@ -2159,7 +2159,7 @@ t('a phase says when it has run its course, and where the evidence for that is t
   is(codes({kind:'cut',preset:'fast',weeksIn:7,bf:bf(16)}),['fastCutLong'],'an aggressive cut, past six');
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat']);
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:bf(9.5)}),['bfLow']);
-  is([20,50].map(daysAgo=>codes({kind:'cut',preset:'rec',weeksIn:1,bf:bf(16),lastCut:{weeks:9,daysAgo}})),[['maintShort'],[]],'maintenance for two thirds of the last cut');
+  is([13,14].map(daysAgo=>codes({kind:'cut',preset:'rec',weeksIn:1,bf:bf(16),lastCut:{weeks:9,daysAgo}})),[['maintShort'],[]],'two weeks of maintenance first (Ivan, 27 Dec; two thirds of the last cut before)');
   is([14,16].map(p=>codes({kind:'bulk',preset:'rec',weeksIn:10,bf:bf(p)})),[[],['bfHigh']]);
   /* and after 26 weeks of a bulk (was 16; S145) */
   is(codes({kind:'bulk',preset:'rec',weeksIn:26,bf:{pct:21,ageDays:60}}),['bfCeiling','bfStale']);
@@ -2167,7 +2167,7 @@ t('a phase says when it has run its course, and where the evidence for that is t
   is(codes({kind:'bulk',preset:'rec',weeksIn:null,bf:null}),[],'no start date and no estimate: nothing is claimed');
   const top=A.dietPhaseFlags({sex:'m',kind:'bulk',preset:'rec',weeksIn:4,bf:bf(21)})[0];
   ok(top.k==='bad'&&/Доказів.*немає/.test(top.p),'the ceiling is called what it is: practical, not physiological');
-  ok(/\b11\b/.test(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:17,bf:bf(16),sex:'m'})[0].p),'seventeen weeks of cut: about eleven of maintenance (17 × 2/3 = 11.3)');
+  ok(/ 2 (тижні|weeks)/.test(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:17,bf:bf(16),sex:'m'})[0].p),'after a long cut two weeks of maintenance, however long it was (Ivan, 27 Dec)');
 });
 
 /* ---------- phases ---------- */
@@ -2212,9 +2212,9 @@ t('phases: the goal names one, the phase carries since when, how fast and for ho
   ph.start=B.addDays(B.today(),-55);                      // the cut is in its eighth week
   B.startPhase({kind:'maintain'});
   ph=B.curPhase();
-  is([ph.kind,ph.weeks,ph.start,B.ST.profile.goal,B.ST.food.phases.length,B.goalRate()],['maintain',5,B.today(),'maintain',2,0],'maintenance for two thirds of the cut');
+  is([ph.kind,ph.weeks,ph.start,B.ST.profile.goal,B.ST.food.phases.length,B.goalRate()],['maintain',2,B.today(),'maintain',2,0],'two weeks of maintenance after a cut (Ivan, 27 Dec)');
   is(B.ST.food.phases.map(p=>p.kind),['cut','bulk'],'newest first');
-  is([9,1.5,0].map(w=>A.dietNewPhase('maintain',{afterCutWeeks:w}).weeks),[6,null,null],'a cut of days, or of unknown length, sets no term');
+  is([9,1.5,0].map(w=>A.dietNewPhase('maintain',{afterCutWeeks:w}).weeks),[2,null,null],'a cut of days, or of unknown length, sets no term');
   ok(B.nutritionStatus().every(x=>x.code!=='fresh'),'a phase begun on purpose is not asked about again');
 });
 t('a change of phase re-aims the targets at once, on the same measured expenditure',()=>{

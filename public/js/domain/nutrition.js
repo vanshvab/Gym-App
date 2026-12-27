@@ -588,7 +588,7 @@ function cutCapDue(){
   const n=ph.next; rampStart();
   ph.end=today();ph.next=null;ph.capped=true;
   f.phases=[ph].concat((f.phases||[]).filter(x=>!(x&&x.id&&x.id===ph.id))).slice(0,40);
-  f.phase=Object.assign(dietNewPhase('maintain',{id:ph.id+'-m',start:today(),startW:trendAt(trendSeries(30),today()),afterCutWeeks:c.weeks}),
+  f.phase=Object.assign(dietNewPhase('maintain',{id:ph.id+'-m',start:today(),startW:trendAt(trendSeries(30),today()),afterCutWeeks:c.weeks,weeks:cutMinor()?TEEN.rest/7:undefined}),
     {fresh:false,cap:true,at:ph.at?ph.at+1:Date.now()});
   if(isRec(n)&&isDay(n.start)){
     const from=addDays(today(),cutRest());
@@ -599,12 +599,10 @@ function cutCapDue(){
   retarget();
   return true;
 }
-/* After a cut that reached its limit: {from: the first day a new one may begin, advised: the day the rest of two thirds
-   is over}, until the first of the two has come. */
+/* After a cut that reached its limit: {from: the first day a new one may begin}, until that day has come. */
 function cutRestNow(){
   const ph=ST.food&&ST.food.phase; if(!isRec(ph)||ph.kind!=='maintain'||ph.cap!==true||!isDay(ph.start))return null;
-  const from=addDays(ph.start,cutRest()); if(from<=today())return null;
-  return{from,advised:ph.weeks>0?addDays(ph.start,ph.weeks*7):from};
+  const from=addDays(ph.start,cutRest());return from<=today()?null:{from};
 }
 /* The week that has just finished, when it was no cut and nobody has answered yet: cutWeekRead's figures, `goal` (the
    target then) and `add` (one more week fits the planned length). */
