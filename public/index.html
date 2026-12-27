@@ -7397,6 +7397,25 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plft small{margin-top:3px;font-size:var(--fs-sm);color:var(--fg-2)}
 .plft .d{display:none;color:var(--acc);font-weight:600}
 .plft.on{box-shadow:inset 0 0 0 2px var(--fg)}
+/* An open folder (screen-plans.js, plansOpen; Vanshvab, 27 Dec): the page blurs under a veil, tab bar included, and the
+   folder is a card in the middle, grown out of its tile. Its list scrolls inside it; the page behind stays still. */
+html:has(#plfo){overflow:hidden}
+body:has(#plfo) nav.tabbar{z-index:0}
+/* A sideways strip scrolls on a layer of its own, which a backdrop blur does not reach in Chromium: it is blurred itself. */
+.plv:has(#plfo) .plstrip{filter:blur(18px)}
+.plfo{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + var(--sp-5,24px)) var(--sp-4,16px) calc(var(--safe-b,0px) + var(--sp-5,24px))}
+.plfo-veil{position:absolute;inset:0;margin:0;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--bg) 50%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);touch-action:none;cursor:default}
+.plfo-card{position:relative;width:min(100%,440px);max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - var(--safe-b,0px) - 48px);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:28px;background:var(--tile-2);
+  box-shadow:0 0 0 .5px var(--line-strong),0 24px 60px rgba(0,0,0,calc(var(--isl-shadow,.3) + .1));transform-origin:50% 50%}
+.plfo-in{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4)}
+.plfo-in .k-list{background:var(--tile)}
+.plfo-head{margin:0;gap:var(--sp-2)}
+.plfo-head .plsec{flex:1;min-width:0;margin:0;font-size:var(--fs-lg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plfo-pic{flex:none;display:grid;place-items:center;width:56px;height:56px}
+.plfo-pic img{width:56px;height:56px;object-fit:contain}
+.plfo-x{flex:none}
 .plpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .plpic{display:grid;place-items:center;height:106px;padding:0;border:0;border-radius:20px;background:var(--tile)}
 .plstrip .plpic{flex:none;width:106px}

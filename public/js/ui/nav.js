@@ -147,6 +147,7 @@ function navHistoryNow(){
 /* One step back, the way the app's own controls take it. */
 function navStepBack(){
   if(SHEET){sheetSoftClose();return true}
+  if(typeof plansFolderShut==='function'&&plansFolderShut())return true;   // an open folder over My programs shuts first
   if(NAV.length){navBack();return true}
   return false;
 }

@@ -34602,6 +34602,13 @@
   "block": "plans",
   "view": "як є"
  },
+ "plans-empty-folder|button|Close folder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
  "plans-empty-folder|button|Folder actions: #": {
   "tab": "train",
   "mode": "gym",
@@ -34841,6 +34848,13 @@
   "view": "як є"
  },
  "plans-open|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans-open|button|Close folder": {
   "tab": "train",
   "mode": "gym",
   "screen": "plans",
