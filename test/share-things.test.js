@@ -60,8 +60,8 @@ const ALL=A.SHARE_THINGS.map(x=>x.id);
 artOnly(ALL);
 
 /* The published masses, typed again here from the register (kg). */
-const MASS={carrot:10.17,pouch:10.9,barbell:20,plate:25,labrador:33,fridge:69,washer:74,gorilla:180,grizzly:187,lion:190,
-  motorbike:201,moose:480,piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
+const MASS={barbell:20,plate:25,labrador:33,fridge:69,washer:74,gorilla:180,grizzly:187,lion:190,
+  moose:480,piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
   libertybell:940,horse:950,giraffe:1192,caravan:1429,hippo:1546,car:1540,shark:2000,van:2155,rhino:2300,
   yacht:3515,anchor:4000,tractor:4057,foodtruck:5670,elephant:6000,groomer:6030,trex:8200,orca:10000,roller:11555,
   hubble:12200,bus:14000,tram:17000,firetruck:29257,humpback:36000,b737:41000,
@@ -92,11 +92,9 @@ t('below ten the count is in halves, from ten up in whole numbers',function(){
   is(A.shareCount(3),{v:3,exact:true});
 });
 t('nothing is said of a total smaller than the lightest object, or larger than twenty of the heaviest',function(){
-  /* the lightest is the record carrot, 10.17 kg */
-  is(A.shareFits(10).length,0);
+  is(A.shareFits(19).length,0);
   is(A.shareFits(0).length,0);
-  is(A.sharePick(10,'x',null),null);
-  is(A.shareFits(11).map(x=>x.id),['carrot','pouch']);
+  is(A.sharePick(19,'x',null),null);
   is(A.shareFits(20*101605000+1).length,0);
 });
 t('every count fits 1 to 20 times: an object 21 times over is not offered',function(){
@@ -175,10 +173,13 @@ t('the drawn scenes (22 Dec): a scene is drawn only when its picture is in the a
     is(A.sharePick(12450,'w1',null),A.sharePick(12450,'w1',null),'the same workout draws the same scene');
     artOnly(['elephant']);
     for(let i=0;i<50;i++)is(A.sharePick(12450,'w'+i,null).scene,'elephant');
-    /* the record carrot has no plain picture: it is told only through the rabbit */
-    artOnly(['rabbit']);
-    const c=A.sharePick(11,'s',null);
-    is([c.id,c.scene],['carrot','rabbit']);
+    /* the fridge has no plain picture: it is told only through the raccoons; 480 kg is 7 fridges (69 kg) */
+    artOnly(['raccoonfridge']);
+    const c=A.sharePick(480,'s',null);
+    is([c.id,c.scene],['fridge','raccoonfridge']);
+    /* the scenes in motion are kept for distance and speed (Ivan, 28 Dec) */
+    const all=[].concat(...Object.values(A.SHARE_SCENES));
+    ['tortoise','giraffebike','elephantrun','rabbit','pelican'].forEach(x=>ok(all.indexOf(x)<0,x+' is a scene of the lifted weight'));
   }finally{artOnly(ALL)}
 });
 t('with the pictures in the app now, every fact of the real history draws a picture that is there',function(){

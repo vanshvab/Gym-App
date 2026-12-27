@@ -18,8 +18,6 @@
    Layer: domain. Numbers and ids; the words and drawings are the UI's.      */
 
 /* The masses, kg. One constant per object so each carries its own source. */
-const THING_CARROT=10.17;      // @source S428
-const THING_POUCH=10.9;        // @source S429
 const THING_BARBELL=20;        // @source S77
 const THING_PLATE=25;          // @source S78
 const THING_LABRADOR=33;       // @source S79
@@ -28,7 +26,6 @@ const THING_WASHER=74;         // @source S431
 const THING_GORILLA=180;       // @source S260
 const THING_GRIZZLY=187;       // @source S80
 const THING_LION=190;          // @source S261
-const THING_MOTORBIKE=201;     // @source S432
 const THING_MOOSE=480;         // @source S262
 const THING_PIANO=483;         // @source S81
 const THING_CAMEL=500;         // @source S263
@@ -78,12 +75,10 @@ const THING_CARRIER=101605000; // @source S108
 
 /* id, mass, family (the family picks the sentence the card leads with). */
 const SHARE_THINGS=[
-  ['carrot',THING_CARROT,'thing'],['pouch',THING_POUCH,'animal'],
   ['barbell',THING_BARBELL,'gym'],['plate',THING_PLATE,'gym'],
   ['labrador',THING_LABRADOR,'animal'],['fridge',THING_FRIDGE,'thing'],
   ['washer',THING_WASHER,'thing'],['gorilla',THING_GORILLA,'animal'],
   ['grizzly',THING_GRIZZLY,'animal'],['lion',THING_LION,'animal'],
-  ['motorbike',THING_MOTORBIKE,'machine'],
   ['moose',THING_MOOSE,'animal'],['piano',THING_PIANO,'thing'],
   ['camel',THING_CAMEL,'animal'],['polarbear',THING_POLARBEAR,'animal'],
   ['cow',THING_COW,'animal'],['helicopter',THING_HELICOPTER,'machine'],
@@ -113,14 +108,15 @@ const SHARE_THINGS=[
 /* The drawn scenes of an object besides its plain picture (Ivan, 27 Dec: «має бути все одно якась ізюминка з оцими
    персонажами», of the 22 Dec drawings): the elephant on the bench, the lion on the dip belt. The words stay the
    object's — "2.5 African elephants" — and the scene is only the picture. An object with no plain picture
-   (a record carrot) is drawn by its scene alone. Names of pictures in public/img/things/. */
-const SHARE_SCENES={carrot:['rabbit'],pouch:['pelican'],fridge:['raccoonfridge'],washer:['kangaroo'],
-  grizzly:['grizzlylog','grizzlybag'],lion:['liondips','lionpadel'],motorbike:['tortoise'],
+   (a fridge) is drawn by its scene alone. The scenes in motion (the tortoise on a motorbike, the giraffe on a
+   bike) are kept for distance and speed, not for lifted weight (Ivan, 28 Dec). Names of pictures in public/img/things/. */
+const SHARE_SCENES={fridge:['raccoonfridge'],washer:['kangaroo'],
+  grizzly:['grizzlylog','grizzlybag'],lion:['liondips','lionpadel'],
   piano:['catpiano'],polarbear:['igloo'],cow:['cowmoon'],helicopter:['gorillaheli','raccoonheli'],
   cessna:['geese'],curiosity:['raccoonrover'],libertybell:['ram'],horse:['trojan'],
-  giraffe:['giraffecrane','giraffebike'],caravan:['snail'],car:['rhinocar','panda'],hippo:['hippopool'],
+  giraffe:['giraffecrane'],caravan:['snail'],car:['rhinocar','panda'],hippo:['hippopool'],
   van:['frog'],yacht:['walrus'],anchor:['crab'],tractor:['mole'],foodtruck:['gulls'],
-  elephant:['elephantpress','elephantrun'],groomer:['penguins'],trex:['trexplank','trextennis'],
+  elephant:['elephantpress'],groomer:['penguins'],trex:['trexplank','trextennis'],
   roller:['squirrel'],hubble:['octopus'],bus:['flamingo'],tram:['ostrich'],firetruck:['snake'],
   b737:['croc'],a380:['huskies'],iss:['sloth'],londoneye:['hamster'],titanic:['mice'],carrier:['whales']};
 /* A scene is drawn three times as often as the plain picture. An app convention. @source S444 */

@@ -70,9 +70,9 @@ t('the list the card reads names exactly the pictures that went in, each file th
 });
 t('what is still missing is said, by name',function(){
   const last=lines.filter(Boolean).pop();
-  /* 57 objects and 45 drawn scenes of them (SHARE_SCENES) */
-  ok(/^2 of 102 pictures \(objects and their scenes\) are in\. Still missing: carrot, pouch, barbell, plate, labrador/.test(last),last);
-  ok(/ rabbit, pelican, /.test(last),'the scenes are not reported');
+  /* 54 objects and 40 drawn scenes of them (SHARE_SCENES) */
+  ok(/^2 of 94 pictures \(objects and their scenes\) are in\. Still missing: barbell, plate, labrador, fridge/.test(last),last);
+  ok(/ raccoonfridge, kangaroo, /.test(last),'the scenes are not reported');
   ok(!/[ ,]elephant[,.]/.test(last),'elephant reported missing');
 });
 t('with ImageMagick the picture is cut to the object, 800 px at most, under 60 kB; without it the PNG is kept as it came',function(){

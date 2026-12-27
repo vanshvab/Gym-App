@@ -273,7 +273,7 @@ const SHARE_THING_KEY={
   iss:'share.thing.iss',mriya:'share.thing.mriya',shuttle:'share.thing.shuttle',
   saturnv:'share.thing.saturnv',eiffel:'share.thing.eiffel',pisa:'share.thing.pisa',
   titanic:'share.thing.titanic',carrier:'share.thing.carrier',
-  carrot:'share.thing.carrot',pouch:'share.thing.pouch',fridge:'share.thing.fridge',washer:'share.thing.washer',motorbike:'share.thing.motorbike',caravan:'share.thing.caravan',van:'share.thing.van',yacht:'share.thing.yacht',
+  fridge:'share.thing.fridge',washer:'share.thing.washer',caravan:'share.thing.caravan',van:'share.thing.van',yacht:'share.thing.yacht',
   anchor:'share.thing.anchor',tractor:'share.thing.tractor',foodtruck:'share.thing.foodtruck',groomer:'share.thing.groomer',roller:'share.thing.roller',tram:'share.thing.tram',firetruck:'share.thing.firetruck',londoneye:'share.thing.londoneye'
 };
 const SHARE_WHAT_KEY={
@@ -291,7 +291,7 @@ const SHARE_WHAT_KEY={
   iss:'share.what.iss',mriya:'share.what.mriya',shuttle:'share.what.shuttle',
   saturnv:'share.what.saturnv',eiffel:'share.what.eiffel',pisa:'share.what.pisa',
   titanic:'share.what.titanic',carrier:'share.what.carrier',
-  carrot:'share.what.carrot',pouch:'share.what.pouch',fridge:'share.what.fridge',washer:'share.what.washer',motorbike:'share.what.motorbike',caravan:'share.what.caravan',van:'share.what.van',yacht:'share.what.yacht',
+  fridge:'share.what.fridge',washer:'share.what.washer',caravan:'share.what.caravan',van:'share.what.van',yacht:'share.what.yacht',
   anchor:'share.what.anchor',tractor:'share.what.tractor',foodtruck:'share.what.foodtruck',groomer:'share.what.groomer',roller:'share.what.roller',tram:'share.what.tram',firetruck:'share.what.firetruck',londoneye:'share.what.londoneye'
 };
 
@@ -535,20 +535,24 @@ function shareCardFact(L,c,col,spec,W,H){
   /* a long name is set smaller rather than cut */
   let nf=sq?17:21;c.font=shareFont(nf,700);
   while(nf>13&&c.measureText(name).width>max)c.font=shareFont(--nf,700);
-  const nameW=c.measureText(name).width, img=spec.art;
+  const nameW=c.measureText(name).width, img=spec.art, zest=p.line||'';
+  c.font=shareFont(sq?13:14.5,500);const zl=zest?shareWrap(c,zest,max,2):[], zw=Math.max(0,...zl.map(x=>c.measureText(x).width)), zh=18;
   /* The number steps down only where that lets the object grow by more than the number loses. */
   let best=null;
   SHARE_FACT_PX[fmt].forEach(function(px){
     big(px);const nw=c.measureText(num).width, ny=y+px*1.02, qy=ny+(sq?25:32);
     if(nw>max)return;
+    const ly=qy+(sq?18:22);
     const at=img&&shareArtFit((img.naturalWidth||img.width)/(img.naturalHeight||img.height),shareArtLeft(img),
-      {x:L.left,y:L.top+16,w:max,h:floor-L.top-16},words.concat([{y0:ny-px*.78,y1:ny+px*.2,r:L.left+nw},{y0:qy-18,y1:qy+7,r:L.left+nameW}]));
+      {x:L.left,y:L.top+16,w:max,h:floor-L.top-16},words.concat([{y0:ny-px*.78,y1:ny+px*.2,r:L.left+nw},{y0:qy-18,y1:qy+7,r:L.left+nameW}],
+        zl.map((x,i)=>({y0:ly+i*zh-13,y1:ly+i*zh+4,r:L.left+zw}))));
     const score=at?at.h*Math.pow(px/80,.38):0;
-    if(!best||score>best.score)best={score:score,px:px,ny:ny,qy:qy,at:at};
+    if(!best||score>best.score)best={score:score,px:px,ny:ny,qy:qy,ly:ly,at:at};
   });
   if(!best)best={px:SHARE_FACT_PX[fmt].slice(-1)[0],ny:y+50,qy:y+82,at:null};
   c.fillStyle=col.fg;big(best.px);shareNum(L,c,num,L.left,best.ny,max);
   c.font=shareFont(nf,700);shareText(L,c,name,L.left,best.qy,max);
+  if(zl.length&&best.ly){c.fillStyle=col.fg2;c.font=shareFont(sq?13:14.5,500);zl.forEach((x,i)=>shareText(L,c,x,L.left,best.ly+i*zh,max))}
   if(!img)L.over.push('art-missing');
   else if(!best.at)L.over.push('art-no-room');
   else sharePaintArt(c,img,best.at);
