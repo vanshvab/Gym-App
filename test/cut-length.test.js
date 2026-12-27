@@ -26,8 +26,8 @@ t('opened every week: 11 weeks say when it ends, on the day of 12 it is maintena
   A=open(A,'2025-10-17');is([A.curPhase().kind,A.cutCapNow().end],['cut','2025-10-24'],'11 weeks');
   A=open(A,'2025-10-23');is(A.curPhase().kind,'cut','the day before');
   A=open(A,'2025-10-24');is([A.curPhase().kind,A.curPhase().start,A.ST.profile.goal],['maintain','2025-10-24','maintain']);
-  is(A.curPhase().weeks,2,'two weeks');is(A.ST.food.phases[0].end,'2025-10-24','the cut is closed');
-  is(A.cutRestNow(),{from:'2025-11-07'},'two weeks');
+  is(A.curPhase().weeks,4,'two thirds of 12 is 8, a month at most');is(A.ST.food.phases[0].end,'2025-10-24','the cut is closed');
+  is(A.cutRestNow(),{from:'2025-11-07',best:'2025-11-21'},'two weeks, better four');
 });
 t('a cut already 13 weeks long is not changed unasked: a week of notice first',()=>{
   let A=cut('2025-10-31');const k=A.ST.food.goals.kcal;
