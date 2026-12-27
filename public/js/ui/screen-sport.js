@@ -22,7 +22,7 @@ const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k)
    Gym first, then the ones they keep on. A hidden mode leaves the switch here and in Analytics; its workouts stay. */
 const sportScopes=()=>smoShown(), statsScopes=()=>['all'].concat(smoShown());
 /* A built-in sport's workouts; «Other» keeps only what no added mode claims. */
-const sportList=sc=>sc==='other'?smoActs('other'):sportActs(acts(),sc);
+const sportList=sc=>sc==='other'?smoActs('other'):sportActs(actsAll(),sc);
 /* What a switch shows: the stored choice, or the default — never written while drawing. */
 function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0?v:def}
 
@@ -50,7 +50,7 @@ function viewEndur(sc){
   const list=sportList(sc), T=today(), parts=[], plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc);
   const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
   const hero=!td?'':'<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
-    '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
+    '<h3 class="endname">'+esc(actCalled(td))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then logging, form and the profile. */
