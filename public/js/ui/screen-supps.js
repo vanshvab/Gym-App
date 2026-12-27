@@ -106,13 +106,25 @@ function suppPick(){
 }
 function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()}
 function suppAnchor(k,v){if(hm(v)==null)return;suppState()[k]=v;suppReanchor();save();suppPick();render();suppSync()}
-function suppRemindS(v){suppRemindSet(v==='1');save();suppPick();suppSync()}
+function suppRemindS(v){suppRemindSet(v==='1');save();suppSync();if(v==='1'&&!suppNamesAsked())suppNamesAsk('suppPick()');else suppPick()}
 function suppDropAsk(id){const d=suppDef(id);confirmSheet(t('supp.drop.title',{name:d?d.n:''}),t('supp.drop.body'),t('supp.pick.delete'),function(){suppDropCustom(id);save();suppPick();render();suppSync()})}
 /* The names of what is taken, on a locked phone: only on the person's own yes (Ivan, 24 Dec: «теж виправляй»). The
    server is told and builds the notification without them otherwise (worker/push.js suppMsg). */
 function suppNamesOn(){return ST.settings.suppNames===true}
 function suppNamesSet(v){ST.settings.suppNames=v==='1';save();suppSync()}
 function suppNamesS(v){suppNamesSet(v);suppPick()}
+/* The first time reminders are turned on the person chooses what a locked phone shows (Ivan, 27 Dec: «зроби за варіантом»):
+   their own names, or the line without them. Until they answer nothing is named (App Store guideline 4.5.4: no sensitive
+   personal information in a push). The answer is the switch below, changed there whenever they like. `back`: the call that
+   draws the place they came from. */
+const suppNamesAsked=()=>typeof ST.settings.suppNames==='boolean';
+function suppNamesAsk(back){
+  const names=suppMine().slice(0,2).map(x=>{const d=suppDef(x.id);return d?tr(d.n):''}).filter(Boolean).join(', ')||t('supp.namesEg');
+  const opt=(on,label,title,line)=>uiRow({raw:true,label:esc(label),sub:esc(title+' · '+line),chev:true,cls:'wk-wrap',attr:'id="supp_names_'+on+'"',
+    onclick:"suppNamesSet('"+on+"');"+back});
+  sheet('<div id="supp_names_ask">'+uiStack('<h3>'+esc(t('supp.namesAskT'))+'</h3>','<p class="sm muted">'+esc(t('supp.namesAskS'))+'</p>',
+    uiList([opt('0',t('supp.namesNo'),t('supp.quietT'),t('supp.quietB')),opt('1',t('supp.namesYes'),t('supp.namesTitle'),names)]))+'</div>');
+}
 
 /* What it is, before choosing it. */
 function suppAbout(id){

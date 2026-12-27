@@ -286,7 +286,7 @@ function notifSetRest(v){notifFlip('rest',v)}
 function notifSetMsg(v){notifFlip('msg',v)}
 function notifSetFriends(v){notifFlip('friends',v)}
 function notifSetInvite(v){notifFlip('invite',v)}
-function notifSetSupp(v){suppRemindSet(v==='1');save();suppSync();notifSheet()}
+function notifSetSupp(v){suppRemindSet(v==='1');save();suppSync();if(v==='1'&&!suppNamesAsked())suppNamesAsk('closeSheet();render()');else notifSheet()}
 function notifSetNames(v){suppNamesSet(v);notifSheet()}
 function notifSetMeasure(v){ST.settings.msRemind=v==='1';save();remindSync();notifSheet()}
 function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();render()}
