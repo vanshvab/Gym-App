@@ -113,7 +113,7 @@ async function changes(){
       eq(await ev(()=>document.querySelector('.k-screen [role=switch]').getAttribute('aria-checked')),'false','changes allowed before the person said so');
       await pg.click('.k-screen [role=switch]');eq(await ev(()=>document.querySelector('.k-screen [role=switch]').getAttribute('aria-checked')),'true');
       await pg.click('.k-screen button[onclick^="claudeDecide"][onclick$="true)"]');await called(/^POST decide/);
-      ok(calls.some(c=>/^POST decide .*"write":true,"terms":2/.test(c)),calls.join('|'));
+      ok(calls.some(c=>/^POST decide .*"write":true,"cycle":false,"terms":2/.test(c)),calls.join('|'));
       ok(calls.some(c=>/^POST decide .*"allow":true/.test(c)),calls.join('|'));
       await pg.waitForURL(/claude\.ai\/api\/mcp\/auth_callback\?code=c0de/,{timeout:15000});
       await pg.goto(BASE,{waitUntil:'load'});await pg.waitForFunction(()=>typeof render==='function',null,{timeout:15000});
@@ -144,6 +144,17 @@ async function changes(){
       eq(await see(),was,'after undoing all');
       await ev(()=>claudeTake({claude:5}));eq(await see(),was,'an undone change came back');
       WAIT=[];
+    });
+    /* Ivan, 27 Dec, of the cycle: the person decides. */
+    await t(lang+': the cycle is asked only of who tracks one, off at first; kept on the phone alone it cannot be allowed',async()=>{
+      const open=()=>ev(()=>{NAV=[{screen:'claude',params:{ask:'abcdef0123456789'}}];TAB='me';CASK=null;render()}).then(()=>loaded('CASK'));
+      const sw=()=>ev(()=>[...document.querySelectorAll('.k-screen [role=switch]')].map(x=>x.getAttribute('aria-checked')));
+      await open();eq(await sw(),['false'],'no cycle tracked');
+      await ev(()=>{CL().consent=Object.assign({},CL().consent,{sync:{granted:true},cycle:{granted:false}});PRIV=Object.assign(pblank(),{cycle:{has:true,asked:'2026-12-01'}})});
+      await open();eq(await sw(),['false'],'on this phone only');ok(await ev(()=>document.querySelector('.k-screen').innerText.indexOf(t('claude.cyclePhone'))>=0),'why not is not said');
+      await ev(()=>{CL().consent.cycle={granted:true};ST.cycle={has:{has:true,at:1},ask:null,periods:[],days:[]}});
+      await open();eq(await sw(),['false','false']);ok(await ev(()=>document.querySelector('.k-screen').innerText.indexOf(t('claude.cycleFoot'))>=0),'what the dates can show');
+      await pg.click('.k-screen [role=switch][onclick^="claudeAskCycle"]');eq(await sw(),['false','true']);eq(await wide(),false,'wider than 320 px');
     });
     await t(lang+': every /api/claude call was answered by the stand-in, none reached the file server',async()=>{
       eq(await ev(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller)),false,'a service worker controls the page');

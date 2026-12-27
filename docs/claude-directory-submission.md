@@ -11,8 +11,8 @@ Everything the developer portal (claude.ai/directory/manage → Submit new → M
 - URL: `https://overhuman.app/mcp` — universal URL.
 
 ## 2. Tools
-Sixteen, synced automatically; every one has a title.
-- `readOnlyHint: true`: get_overview, get_workouts, get_exercise_history, get_nutrition, get_body, get_recovery, get_programs, get_water, get_advice, find_exercises, get_changes.
+Seventeen, synced automatically; every one has a title.
+- `readOnlyHint: true`: get_overview, get_workouts, get_exercise_history, get_nutrition, get_body, get_recovery, get_programs, get_water, get_advice, get_cycle, find_exercises, get_changes.
 - `destructiveHint: true`: create_program, log_food, log_water, log_weight, log_workout. They only add (a weight replaces the one of the same day) and work only when the person turned on "Allow changes".
 
 ## 3. Listing
@@ -48,7 +48,7 @@ Sixteen, synced automatically; every one has a title.
 
 ## 7. Data handling
 - API: our own.
-- Personal health data: **Yes** — training, nutrition, bodyweight, sleep, HRV. Consent is explicit (the Allow step in the app, with a separate switch for changes); 18 and over; data from a connected Garmin or another connected service is never given; tokens stored as one-way hashes; disconnect/erase end access at once. Privacy policy section "Claude (by Anthropic)".
+- Personal health data: **Yes** — training, nutrition, bodyweight, sleep, HRV; menstrual cycle only with a switch of its own, off by default. Consent is explicit (the Allow step in the app, with a separate switch for changes); 18 and over; data from a connected Garmin or another connected service is never given; tokens stored as one-way hashes; disconnect/erase end access at once. Privacy policy section "Claude (by Anthropic)".
 - Sponsored content: No.
 
 ## 8. Test & launch — reviewer access

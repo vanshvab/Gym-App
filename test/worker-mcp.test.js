@@ -74,7 +74,7 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     const q=new URLSearchParams({response_type:'code',client_id:client,redirect_uri:CB,code_challenge:k.c,code_challenge_method:'S256',state:st,scope:'read',resource:O+'/mcp'});
     const a=await raw('/oauth/authorize?'+q,{redirect:'manual'});
     is(a.status,302,'authorize'); const id=/\?claude=([0-9a-f]+)$/.exec(a.headers.get('location'))[1];
-    const d=await W.call('POST','claude/decide',{id,allow:!(opt&&opt.deny),terms:opt&&opt.old?undefined:2,write:!!(opt&&opt.write)},who);
+    const d=await W.call('POST','claude/decide',{id,allow:!(opt&&opt.deny),terms:opt&&opt.old?undefined:2,write:!!(opt&&opt.write),cycle:!!(opt&&opt.cycle)},who);
     const u=new URL(d.data.redirect);
     if(opt&&opt.deny)return u;
     is([u.origin+u.pathname,u.searchParams.get('state'),u.searchParams.get('iss')],[CB,st,O],'back to Claude');
@@ -133,7 +133,7 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     is([r.status,r.data.result.protocolVersion,r.data.result.serverInfo.name],[200,'2025-06-18','overhuman']);
     is((await rpc(T.access_token,{jsonrpc:'2.0',method:'notifications/initialized'})).status,202);
     const l=await rpc(T.access_token,{jsonrpc:'2.0',id:2,method:'tools/list'});
-    is(l.data.result.tools.map(x=>x.name),['get_overview','get_workouts','get_exercise_history','get_nutrition','get_body','get_recovery','get_programs','get_water','get_advice','find_exercises','get_changes','create_program','log_food','log_water','log_weight','log_workout']);
+    is(l.data.result.tools.map(x=>x.name),['get_overview','get_workouts','get_exercise_history','get_nutrition','get_body','get_recovery','get_programs','get_water','get_advice','get_cycle','find_exercises','get_changes','create_program','log_food','log_water','log_weight','log_workout']);
     is(l.data.result.tools.filter(x=>x.annotations.readOnlyHint!==true).map(x=>x.name),WRITES,'marked as changing');
     ok(l.data.result.tools.every(x=>x.annotations.destructiveHint===!x.annotations.readOnlyHint&&x.inputSchema.type==='object'),'the two marks differ');
     is((await rpc(T.access_token,{jsonrpc:'2.0',id:3,method:'nope'})).data.error.code,-32601);
@@ -271,6 +271,19 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     await W.call('POST','age',{decl:true,born:1990},dee); const tk=(await signIn(dee)).data.access_token;
     ok(!(await call(tk,'get_overview')).isError); W.DB.db.prepare('UPDATE account_age SET born=? WHERE user_id=?').run(new Date().getUTCFullYear()-16,dee.id);
     ok(/18 and over/.test(await err(tk,'get_overview')));
+  });
+  await t('the cycle: only with its own switch, only days, flow, tests and temperature, and nothing once its yes to the account is gone',async()=>{
+    const eve=W.user('eve'); is((await W.call('POST','consents',{kind:'cycle',granted:true,v:'1'},eve)).status,200);
+    is((await W.call('POST','state',{base:0,enc:'json',data:JSON.stringify({v:2,profile:{name:'Eve'},gone:{'cyc:2026-09-01':1},cycle:{has:{has:true,at:1},periods:[{id:'2026-11-20',date:'2026-11-20',end:'2026-11-24',preg:true,at:1},{id:'2026-09-01',date:'2026-09-01',at:1}],
+      days:[{id:'2026-11-20',date:'2026-11-20',flow:2,mood:1,pain:3,sym:['cramps'],note:'private words',at:1},{id:'2026-12-03',date:'2026-12-03',lh:'pos',temp:36.7,at:1},{id:'2026-12-04',date:'2026-12-04',energy:2,at:1}]}})},eve)).status,200);
+    const a={from:'2026-08-01',to:'2026-12-08'}, off=(await signIn(eve)).data.access_token; ok(/has not let/.test(await err(off,'get_cycle',a)));
+    ok(!/2026-11-20|private words/.test(JSON.stringify(await call(off,'get_overview'))));
+    const on=(await signIn(eve,{cycle:true})).data.access_token, want={range:a,note:'Not for contraception.',periods:[{first_day:'2026-11-20',last_day:'2026-11-24'}],days:[{date:'2026-12-03',ovulation_test:'positive',temperature_c:36.7},{date:'2026-11-20',flow:2}]};
+    is((await call(on,'get_cycle',a)).structuredContent,want);
+    const g=(await W.call('GET','claude/grants',undefined,eve)).data.grants.find(x=>x.cycle); is((await W.call('POST','claude/cycle',{id:g.id,on:false},anna)).status,404);
+    await W.call('POST','claude/cycle',{id:g.id,on:false},eve); await err(on,'get_cycle',a);
+    await W.call('POST','claude/cycle',{id:g.id,on:true},eve); is((await call(on,'get_cycle',a)).structuredContent,want);
+    await W.call('POST','consents',{kind:'cycle',granted:false,v:'1'},eve); is((await call(on,'get_cycle',a)).structuredContent.periods,[],'still read after the yes was taken back');
   });
   await t('an answer too long for Claude is refused whole, not sent beside the refusal',async()=>{
     const s=JSON.parse(JSON.stringify(ANNA)); s.food.log=Array.from({length:3000},(_,i)=>({id:'b'+i,date:'2026-12-08',name:'Food '.repeat(12)+i,g:100,per:{kcal:1,p:0,c:0,f:0}}));

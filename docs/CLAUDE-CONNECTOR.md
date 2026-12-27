@@ -23,6 +23,7 @@ Nothing to configure on the server: no secrets, no keys.
 | Revocation (RFC 7009) | `POST /oauth/revoke` |
 | The app's list and Disconnect | `GET /api/claude/grants`, `POST /api/claude/revoke` |
 | "Allow changes" of one connection, turned in the app | `POST /api/claude/write` |
+| "Let it see my cycle", turned in the app | `POST /api/claude/cycle` |
 | Changes that wait for the app, and its answer | `GET /api/claude/changes`, `POST /api/claude/changes` |
 | The app's advice, left for Claude | `POST /api/claude/advice` |
 
@@ -35,6 +36,8 @@ Reading tools (`readOnlyHint`): `get_overview`, `get_workouts`, `get_exercise_hi
 Changing tools (`destructiveHint`, worker/mcp-write.js): `create_program`, `log_food`, `log_water`, `log_weight`, `log_workout`. The server checks what Claude sent and never writes the state: the change waits in `mcp_changes` (30 at most, 30 days), `GET /api/pulse` tells the app, and public/js/data/claude-changes.js puts it in with the app's own functions. Record ids come from the change's id, so two phones cannot double it. The content is wiped when the app answers. The Claude screen lists the last 30 days with Undo. A program arrives switched off.
 
 `terms` on a connection is the wording of the consent it was given under. 2 names sex, birth year, height, goal, exercise notes, programs, water, advice and changes; an older connection gets none of those until the person connects again. Raise it with every new kind of data. Only an account of 18 and over, by its date of birth, may connect, and it is asked again on every call.
+
+`get_cycle` works only with `can_cycle`, a third answer on the consent screen, offered to who tracks a cycle and keeps it in the account. Off by default. Wellbeing and the pregnancy mark are never given.
 
 Tokens are stored only as SHA-256. Tables: `mcp_clients` (not personal), `mcp_requests`, `mcp_grants`, `mcp_tokens`, `mcp_changes`, `mcp_advice` — erased with the account.
 

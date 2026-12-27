@@ -28,7 +28,7 @@ import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
-import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
+import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
 import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
@@ -1597,6 +1597,7 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me, await servicesHeld(env, me.id)) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
   { method: 'POST', path: 'claude/write', auth: 'user', handler: async ({ env, body, me }) => mcpGrantWrite(env, me, body) },
+  { method: 'POST', path: 'claude/cycle', auth: 'user', handler: async ({ env, body, me }) => mcpGrantCycle(env, me, body) },
   /* What Claude asked to add, taken by the person's own app, and the app's advice left for Claude (worker/mcp-write.js). */
   { method: 'GET', path: 'claude/changes', auth: 'user', handler: async ({ env, me }) => { await mcpTables(env); return mcpChanges(env, me); } },
   { method: 'POST', path: 'claude/changes', auth: 'user', handler: async ({ env, body, me }) => { await mcpTables(env); return mcpChangesDone(env, me, body); } },

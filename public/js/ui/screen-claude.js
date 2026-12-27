@@ -46,7 +46,8 @@ function viewClaude(params){
       s.grants.length?'<div class="card" id="c_list">'+uiStack('<b class="sm">'+esc(t('claude.listT'))+'</b>',
         s.grants.map(g=>'<div class="k-stack">'+p((g.name||CLAUDE_NAME)+' · '+t('claude.since',{when:cWhen(g.since)}))+
           p(g.used?t('claude.used',{when:cWhen(g.used)}):t('claude.notUsed'),'tiny dim')+
-          (g.old?p(t('claude.old'),'tiny dim'):stSwitch(t('claude.write'),g.write,"claudeWrite.bind(null,'"+esc(g.id)+"')"))+
+          (g.old?p(t('claude.old'),'tiny dim'):stSwitch(t('claude.write'),g.write,"claudeWrite.bind(null,'"+esc(g.id)+"')")+
+            (g.cycle||claudeCycle()?stSwitch(t('claude.cycle'),g.cycle,"claudeCycleSet.bind(null,'"+esc(g.id)+"')")+p(t('claude.cycleFoot'),'tiny dim'):''))+
           uiBtn(t('claude.disconnect'),"claudeRevokeAsk('"+esc(g.id)+"')",'ghost')+'</div>').join(''))+'</div>'
         :p(t('claude.none'),'sm muted'),
       claudeMadeList());
@@ -72,8 +73,11 @@ function claudeRevokeAsk(id){
   });
 }
 
-async function claudeWrite(id,v){
-  try{await api('claude/write',{method:'POST',body:{id:id,on:v==='1'}})}catch(e){toast(t(e&&e.code==='claude.again'?'claude.old':'claude.failed'),{kind:'bad'})}
+/* Offered only to who tracks a cycle and keeps it in the account: Claude reads the account's copy, nothing else. */
+const claudeCycle=()=>hasCycle()&&!privLocal();
+const claudeCycleSet=(id,v)=>claudeWrite(id,v,'claude/cycle');
+async function claudeWrite(id,v,path){
+  try{await api(path||'claude/write',{method:'POST',body:{id:id,on:v==='1'}})}catch(e){toast(t(e&&e.code==='claude.again'?'claude.old':'claude.failed'),{kind:'bad'})}
   await claudeLoad();render();
 }
 /* What Claude added in the last month, each with Undo. */
@@ -115,6 +119,7 @@ function viewClaudeAsk(id){
     stGroup(t('claude.sees'),[[t('claude.seeTrain'),t('claude.seeTrainS')],[t('claude.seeFood'),t('claude.seeFoodS')],[t('claude.seeBody'),t('claude.seeBodyS')],
       [t('claude.seeRec'),t('claude.seeRecS')],[t('claude.seeTips'),t('claude.seeTipsS')]].map(r=>uiRow({cls:'clrow',raw:true,label:esc(r[0]),sub:esc(r[1])})),t('claude.never')),
     stGroup(t('claude.canT'),[stSwitch(t('claude.write'),CWRITE,'claudeAskWrite')],t('claude.canFoot')),
+    hasCycle()?stGroup(t('claude.cycleT'),[claudeCycle()?stSwitch(t('claude.cycle'),CCYCLE,'claudeAskCycle'):uiRow({cls:'clrow',raw:true,label:esc(t('claude.cyclePhone'))})],claudeCycle()?t('claude.cycleFoot'):''):'',
     p(t('claude.askBack',{host:CASK.host}),'tiny dim'),
     CASK.local?p(t('claude.askLocal'),'sm warn'):'',
     uiBtn(t('claude.allow'),"claudeDecide(this,'"+esc(id)+"',true)",'primary'),
@@ -122,18 +127,19 @@ function viewClaudeAsk(id){
   return uiScreen({title:CLAUDE_NAME,body:body});
 }
 /* Off until the person turns it on for this very request. */
-let CWRITE=false;
+let CWRITE=false, CCYCLE=false;
+function claudeAskCycle(v){CCYCLE=v==='1';render()}
 function claudeAskWrite(v){CWRITE=v==='1';render()}
 let CASKING=false;
 async function claudeAskLoad(id){
-  if(CASKING)return; CASKING=true; CWRITE=false;
+  if(CASKING)return; CASKING=true; CWRITE=false;CCYCLE=false;
   try{const r=await api('claude/request?id='+encodeURIComponent(id));CASK=Object.assign({id:id},r)}
   catch(e){CASK={id:id,error:true}}
   finally{CASKING=false}
   render();
 }
 async function claudeDecide(btn,id,allow){
-  try{const r=await uiBusy(btn,()=>api('claude/decide',{method:'POST',body:{id:id,allow:allow,write:allow&&CWRITE,terms:2}}));
+  try{const r=await uiBusy(btn,()=>api('claude/decide',{method:'POST',body:{id:id,allow:allow,write:allow&&CWRITE,cycle:allow&&CCYCLE&&claudeCycle(),terms:2}}));
     if(allow)haptic('success');
     location.href=r.redirect}
   catch(e){

@@ -28,7 +28,7 @@ import { randomHex, sha256Raw, sha256Hex, b64url, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { MCP_WRITE_TABLES, WRITE_TOOLS, CHANGES_TOOL, changesOf, makeChange, dropWaiting, adviceOf, writeForget, writeSweep, realDay, programsOut, waterOut, findExercises } from './mcp-write.js';
 import { once } from './lib/db.js';
-import { openState, DAY, addD, inR, r1, exName, sessionsOf, sessionOut, foodDays, weighIns, tapeRows, dailyRows, activityRows, activityOut } from './own-data.js';
+import { openState, DAY, addD, inR, r1, exName, sessionsOf, sessionOut, foodDays, weighIns, tapeRows, dailyRows, cycleOut, activityRows, activityOut } from './own-data.js';
 /* A set is read by the app's own rules, not a copy of them: what counts as a
    work set, its reps in reserve, the load it put on the body (the lifter's
    weight on a pull-up or a dip) and the estimated 1RM — so the number Claude
@@ -59,14 +59,15 @@ async function mcpMake(env) {
   /* The same statements as schema.sql, for a database made before them. */
   await env.DB.batch([
     'CREATE TABLE IF NOT EXISTS mcp_clients (client_id TEXT PRIMARY KEY, name TEXT, redirect_uris TEXT NOT NULL, created_at INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS mcp_requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, user_id TEXT, code_hash TEXT UNIQUE, code_exp INTEGER, used_at INTEGER, can_write INTEGER, terms INTEGER)',
-    'CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_id TEXT NOT NULL, client_name TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER, can_write INTEGER, terms INTEGER)',
+    'CREATE TABLE IF NOT EXISTS mcp_requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, user_id TEXT, code_hash TEXT UNIQUE, code_exp INTEGER, used_at INTEGER, can_write INTEGER, terms INTEGER, can_cycle INTEGER)',
+    'CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_id TEXT NOT NULL, client_name TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER, can_write INTEGER, terms INTEGER, can_cycle INTEGER)',
     'CREATE INDEX IF NOT EXISTS idx_mcp_grants_user ON mcp_grants(user_id, revoked_at)',
     'CREATE TABLE IF NOT EXISTS mcp_tokens (hash TEXT PRIMARY KEY, grant_id TEXT NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER)',
     'CREATE INDEX IF NOT EXISTS idx_mcp_tokens_grant ON mcp_tokens(grant_id)',
   ].concat(MCP_WRITE_TABLES).map(s => env.DB.prepare(s)));
   for (const q of ['ALTER TABLE mcp_requests ADD COLUMN can_write INTEGER', 'ALTER TABLE mcp_requests ADD COLUMN terms INTEGER',
-    'ALTER TABLE mcp_grants ADD COLUMN can_write INTEGER', 'ALTER TABLE mcp_grants ADD COLUMN terms INTEGER'])
+    'ALTER TABLE mcp_grants ADD COLUMN can_write INTEGER', 'ALTER TABLE mcp_grants ADD COLUMN terms INTEGER',
+    'ALTER TABLE mcp_requests ADD COLUMN can_cycle INTEGER', 'ALTER TABLE mcp_grants ADD COLUMN can_cycle INTEGER'])
     await env.DB.prepare(q).run().catch(() => {});
 }
 
@@ -171,8 +172,8 @@ export async function mcpDecide(env, me, body, full) {
   const held = full ? await mcpServices(env, me.id) : [];
   if (full && !held.includes(serviceKey(r.name, r.client_id)) && await full(held.length)) return json({ error: 'claude.plan' }, 402);
   const code = randomHex(32);
-  const done = await env.DB.prepare('UPDATE mcp_requests SET user_id = ?1, code_hash = ?2, code_exp = ?3, can_write = ?5, terms = ?6 WHERE id = ?4 AND user_id IS NULL AND used_at IS NULL')
-    .bind(me.id, await sha256Hex(code), now() + MCP_CODE_TTL, id, body.terms === TERMS && body.write === true ? 1 : 0, body.terms === TERMS ? TERMS : 1).run();
+  const done = await env.DB.prepare('UPDATE mcp_requests SET user_id = ?1, code_hash = ?2, code_exp = ?3, can_write = ?5, terms = ?6, can_cycle = ?7 WHERE id = ?4 AND user_id IS NULL AND used_at IS NULL')
+    .bind(me.id, await sha256Hex(code), now() + MCP_CODE_TTL, id, body.terms === TERMS && body.write === true ? 1 : 0, body.terms === TERMS ? TERMS : 1, body.terms === TERMS && body.cycle === true ? 1 : 0).run();
   if (!done.meta || !done.meta.changes) return json({ error: 'claude.expired' }, 410);
   return json({ redirect: back(r.redirect_uri, { code, state: r.state, iss: mcpOrigin(env) }) });
 }
@@ -213,7 +214,7 @@ export async function mcpToken(env, form) {
     const user = await env.DB.prepare('SELECT id FROM users WHERE id = ?1').bind(r.user_id).first();
     if (!user) return tokErr('invalid_grant', 'account gone');
     const gid = uid();
-    await env.DB.prepare('INSERT INTO mcp_grants (id, user_id, client_id, client_name, created_at, can_write, terms) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)').bind(gid, r.user_id, c.client_id, c.name, now(), r.can_write ? 1 : 0, r.terms || 1).run();
+    await env.DB.prepare('INSERT INTO mcp_grants (id, user_id, client_id, client_name, created_at, can_write, terms, can_cycle) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)').bind(gid, r.user_id, c.client_id, c.name, now(), r.can_write ? 1 : 0, r.terms || 1, r.can_cycle ? 1 : 0).run();
     return pub(await issue(env, gid, r.user_id, r.can_write));
   }
   if (f('grant_type') === 'refresh_token') {
@@ -241,8 +242,8 @@ export async function mcpRevoke(env, form) {
 /* ---------- the app's list of connections ---------- */
 export async function mcpGrants(env, me, services) {
   await mcpTables(env);
-  const { results } = await env.DB.prepare('SELECT id, client_name, created_at, last_used_at, can_write, terms FROM mcp_grants WHERE user_id = ?1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 50').bind(me.id).all();
-  return json({ url: mcpUrl(env), services: services || await mcpServices(env, me.id), grants: (results || []).map(g => ({ id: g.id, name: g.client_name || null, since: g.created_at, used: g.last_used_at || null, write: !!g.can_write, old: !(g.terms >= TERMS) })) });
+  const { results } = await env.DB.prepare('SELECT id, client_name, created_at, last_used_at, can_write, can_cycle, terms FROM mcp_grants WHERE user_id = ?1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 50').bind(me.id).all();
+  return json({ url: mcpUrl(env), services: services || await mcpServices(env, me.id), grants: (results || []).map(g => ({ id: g.id, name: g.client_name || null, since: g.created_at, used: g.last_used_at || null, write: !!g.can_write, cycle: !!g.can_cycle, old: !(g.terms >= TERMS) })) });
 }
 export async function mcpGrantRevoke(env, me, body) {
   await mcpTables(env);
@@ -261,6 +262,17 @@ export async function mcpGrantWrite(env, me, body) {
   if (on && !(g.terms >= TERMS)) return json({ error: 'claude.again' }, 409);
   await env.DB.batch([env.DB.prepare('UPDATE mcp_grants SET can_write = ?1 WHERE id = ?2').bind(on ? 1 : 0, id)].concat(on ? [] : [dropWaiting(env, id)]));
   return json({ ok: true, write: on });
+}
+/* "Let it see the cycle" of one connection: its own answer, beside the cycle's yes to the account (Ivan, 27 Dec: «Людина
+   має сама вирішувати»). */
+export async function mcpGrantCycle(env, me, body) {
+  await mcpTables(env);
+  const on = body.on === true;
+  const g = await env.DB.prepare('SELECT id, terms FROM mcp_grants WHERE id = ?1 AND user_id = ?2 AND revoked_at IS NULL').bind(String(body.id || '').slice(0, 40), me.id).first();
+  if (!g) return json({ error: 'claude.noGrant' }, 404);
+  if (on && !(g.terms >= TERMS)) return json({ error: 'claude.again' }, 409);
+  await env.DB.prepare('UPDATE mcp_grants SET can_cycle = ?1 WHERE id = ?2').bind(on ? 1 : 0, g.id).run();
+  return json({ ok: true, cycle: on });
 }
 /* Account deletion: everything this file holds about the person. */
 export async function mcpForget(env, userId) {
@@ -290,7 +302,7 @@ async function bearer(env, req) {
   const m = (req.headers.get('authorization') || '').match(/^Bearer\s+(\S+)$/i);
   if (!m) return null;
   await mcpTables(env);
-  const tk = await env.DB.prepare("SELECT t.user_id, t.grant_id, t.expires_at, g.revoked_at, g.can_write, g.terms FROM mcp_tokens t JOIN mcp_grants g ON g.id = t.grant_id WHERE t.hash = ?1 AND t.kind = 'access'").bind(await sha256Hex(m[1])).first();
+  const tk = await env.DB.prepare("SELECT t.user_id, t.grant_id, t.expires_at, g.revoked_at, g.can_write, g.can_cycle, g.terms FROM mcp_tokens t JOIN mcp_grants g ON g.id = t.grant_id WHERE t.hash = ?1 AND t.kind = 'access'").bind(await sha256Hex(m[1])).first();
   if (!tk || tk.revoked_at || tk.expires_at < now()) return false;
   return tk;
 }
@@ -350,6 +362,7 @@ async function answer(env, who, m, deps) {
     /* Asked every time, not only when connecting: a date of birth corrected later closes the connection's answers. */
     if (deps.adult && !await deps.adult(env, who.user_id)) return fail('This connection is for people 18 and over. The person needs to set their date of birth in the OVERHUMAN app: Profile.');
     if (tool.terms && !(who.terms >= tool.terms)) return fail('This needs a newer permission. The person can disconnect Claude in the OVERHUMAN app (Settings, Integrations, Claude) and connect again.');
+    if (tool.cycle && !who.can_cycle) return fail('The person has not let this connection see the cycle. If they want to, it is their switch in the OVERHUMAN app: Settings, Integrations, Claude. Do not press them.');
     if (tool.check && !who.can_write) return fail('Changes are not allowed for this connection. The person can turn on "Allow changes" in the OVERHUMAN app: Settings, Integrations, Claude.');
     let st;
     try { st = await loadState(env, who.user_id, deps); } catch (e) { return fail('Could not read the account data.'); }
@@ -477,6 +490,10 @@ const TOOLS = [
   { name: 'get_advice', title: 'The app\'s advice', terms: 2,
     description: 'The advice OVERHUMAN itself shows the person now about training volume, effort, weight pace and protein, worked out by the app\'s own rules, with when it was worked out.',
     schema: { type: 'object', properties: {}, additionalProperties: false }, run: (st, a, x) => adviceOf(x.env, x.who.user_id) },
+  { name: 'get_cycle', title: 'Menstrual cycle', terms: 2, cycle: true,
+    description: 'Period days the person logged (first and last day), flow, ovulation tests and morning temperature. Only when the person let this connection see the cycle. Not for contraception. Default: last 365 days. Max 1100 days.',
+    schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' } }, additionalProperties: false },
+    run(st, a) { const r = range(a, 365, 1100); return Object.assign({ range: r }, cycleOut(st, r)); } },
   { name: 'find_exercises', title: 'Find exercises', terms: 2,
     description: 'Searches the app\'s exercise catalogue and the person\'s own exercises by words of the name, main muscle or equipment. Returns the ids that create_program and log_workout take. When nothing is found it lists the muscle and equipment words to use.',
     schema: { type: 'object', properties: { query: { type: 'string' }, muscle: { type: 'string' }, equipment: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 60 } }, additionalProperties: false }, run: (st, a) => findExercises(st, a) },

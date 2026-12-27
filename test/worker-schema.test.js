@@ -210,7 +210,7 @@ const PIECES=[
   /* the in-code migrations that predate worker/schema.js: a column added by name */
   /^worker\/index\.js:\d+ duplicate column name: code_hash \| ALTER TABLE login_codes ADD COLUMN code_hash/,
   /^worker\/index\.js:\d+ incomplete input \| ALTER TABLE ai_calls ADD COLUMN/,
-  /^worker\/mcp\.js:\d+ duplicate column name: (can_write|terms) \| ALTER TABLE mcp_(requests|grants) ADD COLUMN \1 INTEGER$/,   // for a database made before them
+  /^worker\/mcp\.js:\d+ duplicate column name: (can_write|terms|can_cycle) \| ALTER TABLE mcp_(requests|grants) ADD COLUMN \1 INTEGER$/,   // for a database made before them
   /* worker/schema.js itself: the column and its table come from schema.sql */
   /^worker\/schema\.js:\d+ unrecognized token: "\"" \| ALTER TABLE "$/,
   /* the Art. 15 export (worker/admin.js exportSelect) turns each account.js ERASE

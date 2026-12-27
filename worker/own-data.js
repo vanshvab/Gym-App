@@ -88,6 +88,15 @@ export function dailyRows(st, r, o) {
     .map(k => Object.assign({ date: k }, strip(d[k] || {}, services), typedNight(fix[k]))).filter(x => Object.keys(x).length > 1);
 }
 
+/* The cycle, for whoever the person let see it: the days of a period, flow, tests and temperature. How she felt, symptoms
+   and a mark of pregnancy are not here. The state arrives without a cycle at all unless its own consent stands
+   (worker/index.js readState). */
+export function cycleOut(st, r) {
+  const c = st.cycle && typeof st.cycle === 'object' ? st.cycle : {}, isGone = goneOf(st), live = (l, k) => list(l).filter(x => !isGone(k, x.id) && inR(x.date || x.id, r));
+  return { note: 'Not for contraception.', periods: live(c.periods, 'cyc').map(p => ({ first_day: p.date || p.id, last_day: DAY.test(p.end || '') ? p.end : null })).sort((x, y) => x.first_day < y.first_day ? 1 : -1),
+    days: live(c.days, 'cycday').map(d => Object.assign({ date: d.date || d.id }, d.flow > 0 ? { flow: Math.min(3, +d.flow) } : {}, d.lh === 'pos' || d.lh === 'neg' ? { ovulation_test: d.lh === 'pos' ? 'positive' : 'negative' } : {}, d.temp > 30 && d.temp < 45 ? { temperature_c: +d.temp } : {}))
+      .filter(d => Object.keys(d).length > 1).sort(newest) };
+}
 /* A connected service's workouts too: Wahoo's agreement forbids passing them to anyone, with consent as well; the
    others wait for a question of their own (docs/legal/connection-terms.md). What one filled in on another workout is
    left out of that workout. */
