@@ -631,7 +631,7 @@ function viewHistory(){
   return h;
 }
 /* A set measured by distance or time, in words: "1.6 km · 10 min", "0:45". */
-const histSpan=(x,tk)=>[x.km>0?t('acts.km',{v:fmtNum(x.km)}):'',x.sec>0?(tk==='time'?fmtDur(x.sec):actTime(x.sec/60)):''].filter(Boolean).join(' · ');
+const histSpan=(x,tk)=>[x.km>0?t('acts.km',{v:fmtNum(x.km)}):'',x.sec>0?(tk==='time'?fmtDur(x.sec):actTime(x.sec/60)):'',x.hr>0?t('cardio.hrV',{n:x.hr}):''].filter(Boolean).join(' · ');
 function histOpen(id){
   const s=ST.sessions.find(x=>x.id===id);if(!s)return;
   const st=sessionStats(s);
@@ -659,7 +659,7 @@ function histOpen(id){
       const rir=x.warm||kind==='f'||x.rir===''||x.rir==null?'':'RIR '+x.rir;
       h+='<div class="hsr'+(kind?' '+kind:'')+'"><span class="hsm">'+mk+'</span>'+
         '<span class="num grow">'+(!x.reps&&(x.km>0||x.sec>0)?esc(histSpan(x,tk)):(x.w?(+x.w).toLocaleString(LOC())+' кг × ':'')+(x.reps||0))+'</span>'+
-        (rir?'<span class="hsrir num">'+rir+'</span>':'')+'</div>';
+        (rir?'<span class="hsrir num">'+rir+'</span>':'')+'</div>'+cardioDispLine(x);
     });
     h+='</div></div>';
   });

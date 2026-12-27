@@ -81,7 +81,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   професійно»); the colour says which period, never which is better. No other surface takes a hue.
 - The button that starts the workout (`.wkstart`) has a hue: `--acc-train` for the gym (Ivan, 22 Dec: «кнопку Start можна було б
   зробити фіолетовою … бо вона біла, вона зливається»), and on another sport's card (`.spt`) that sport's own `--sport` (Ivan,
-  27 Dec: «У кожного спорту свій колір!»). So does the first button of somebody's profile, Message or Add friend: `--acc-train`,
+  27 Dec: «У кожного спорту свій колір!»); cardio's start buttons (`.cd-go`, `ui/cardio.js`) take the sport's hue in the same way.
+  So does the first button of somebody's profile, Message or Add friend: `--acc-train`,
   with that violet on the icons beside it and on the program's progress (Ivan, 27 Dec: «Ці написати непримітно», then «3 варіант
   ок»). No other primary button has a hue. On the profile a cover and a card in every sport's colour were refused: «Ти надто
   вдарився в крайність».

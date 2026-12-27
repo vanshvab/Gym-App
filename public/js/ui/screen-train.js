@@ -732,6 +732,7 @@ function viewLog(){
     if(trackHasSets(tk)&&!en.pain)
       h+='<div class="row" style="margin-top:8px"><button class="btn sm grow" onclick="addSet('+ei+')">'+icon('plus',16)+'Додати сет</button>'+
          (en.sets.length>1?'<button class="btn sm" style="flex:0 0 auto" onclick="dropSet('+ei+')" aria-label="'+esc(t('train.dropSetA'))+'">'+esc(t('train.dropSet'))+'</button>':'')+'</div>';
+    if(tk==='dist')h+=cardioLogBtn(en,ei);              // the machine's own clock (ui/cardio.js)
     h+='</section>';
   });
   h+='<button class="btn block" style="margin-top:18px" onclick="pickExercise(function(id){addEntry(id)})">'+icon('plus',18)+'Додати вправу</button>';

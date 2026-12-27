@@ -200,10 +200,12 @@ function smoRun(st){
   const p=v.split('@'); if(p.length<2||!smoDef(p[0])||!(+p[1]>0))return null;
   const o={k:p[0],t0:+p[1],t1:+p[2]>0?+p[2]:0}, br=p[3]&&typeof brPlan==='function'?brPlan(p[3]):null;
   if(br){o.br=br;if(!o.t1&&+p[4]>0)o.tp=+p[4]}      // breathing with a rhythm (domain/breath.js)
+  const c=p[3]&&typeof cardioRead==='function'?cardioRead(p[3]):null;
+  if(c){o.c=c;if(!o.t1&&+p[4]>0)o.tp=+p[4]}         // cardio started in the app (domain/cardio.js)
   return o;
 }
 function smoStart(k,now){ST.settings.sportRun=k+'@'+(now||Date.now());return save()}
-function smoStop(now){const r=smoRun();if(!r||r.t1)return false;ST.settings.sportRun=r.k+'@'+r.t0+'@'+(now||Date.now())+(r.br?'@'+r.br.k+'-'+r.br.min:'');return save()}
+function smoStop(now){const r=smoRun();if(!r||r.t1)return false;if(r.c)return cardioStop(now);ST.settings.sportRun=r.k+'@'+r.t0+'@'+(now||Date.now())+(r.br?'@'+r.br.k+'-'+r.br.min:'');return save()}
 function smoRunClear(){ST.settings.sportRun='';return save()}
 /* A watch activity that overlaps [t0, t1] by at least half of the shorter of the two: the
    session is then that activity, and nothing new is stored. Activities carry their local

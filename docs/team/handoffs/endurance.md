@@ -4,6 +4,13 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 27 Dec: cardio is started in the app (Ivan's yes to the look of 27 Dec)
+- One way in for every screen: `cardioOpen({mode})` from a sport, `cardioOpen({k, plan})` for a planned entry (`plan` = the calendar entry's id, tied to the
+  result by `calFact`), `cardioOpen({k, draft, ex})` for a set of the open workout. `domain/cardio.js` has the machines (`CARDIO`), `ui/cardio.js` the screens.
+- One session at a time, in `settings.sportRun`. Calories: power, watch, pulse (S421), then time and weight. A machine's calories are shown, never counted.
+- The photo of a display: `kind:"display"` in `worker/import-ai.js`, checked by `domain/cardio-display.js`. Never yet tried on a real display.
+- Next: own machines with names; live pulse, Bluetooth and motion in the native app; the start of the plan's day card opening `cardioOpen`.
+
 ## 27 Dec: today of the plan on Sport > Run (Ivan's yes to the look of 27 Dec)
 - `ui/sport-day-card.js`: `sportDay(sc)` draws today's card, the days ahead and six weeks; `SPD_ON` lists the sports with his yes (run only). An entry
   changed by hand is shown as left (`spdSlot` is null then). `formToday(sc, day)` leaves out what the card already says.

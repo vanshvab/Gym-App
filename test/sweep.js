@@ -528,6 +528,15 @@ const ND_SCREENS=[
   ['nd-stats-padel',   nd(ndMode('stats.scope','padel')+"NAV=[];TAB='prog'")],
   ['nd-srun',          nd("ST.settings.sportRun='meditate@'+(Date.now()-683000);NAV=[{screen:'srun'}]")],
   ['nd-srun-done',     nd("ST.settings.sportRun='padel@'+(Date.now()-3600000)+'@'+Date.now();NAV=[{screen:'srun'}]")],
+  /* Cardio started in the app (ui/cardio.js, Ivan 27 Dec): what to start, before the start, the clock (paused, so it
+     stands still) and the result. */
+  ['nd-cstart',        nd("ST.settings.sportRun='';"+ndMode('cardio.place','gym')+"NAV=[{screen:'cstart',params:{}}]")],
+  ['nd-cready',        nd("NAV=[{screen:'cready',params:{k:'treadmill'}}]")],
+  ['nd-cardio-run',    nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@0@c:treadmill:gym:'+(Date.now()-1104000)+':::@'+Date.now();NAV=[{screen:'srun'}]")],
+  ['nd-cardio-done',   nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@'+Date.now()+'@c:trail:out:'+(Date.now()-1104000)+':::';NAV=[{screen:'srun'}]")],
+  /* the figures of a photo of the machine's display in the result (ui/cardio.js, Ivan 27 Dec) */
+  ['nd-cardio-disp',   nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@'+Date.now()+'@c:treadmill:gym:'+(Date.now()-1104000)+':::';CD_READ={id:smoRun().t0,"+
+                          "got:{sec:1110,dist:2.97,speedAvg:9.6,incline:1.5,hrAvg:144,steps:2900,kcal:260,other:[{label:'Fat',value:'31 g'}]}};NAV=[{screen:'srun'}]")],
   /* Breathing with a rhythm (ui/breath.js): the screen that starts it, a session paused five breaths in (it stands
      still, so every pass measures the same picture), and Yoga with its way in. */
   ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],

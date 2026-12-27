@@ -263,6 +263,9 @@ endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
 endurance   public/js/domain/activities.js
+endurance   public/js/domain/cardio.js
+endurance   public/js/domain/cardio-display.js
+endurance   public/js/ui/cardio.js
 
 brains      public/js/domain/learn*.js
 brains      public/js/domain/muscle-rest.js

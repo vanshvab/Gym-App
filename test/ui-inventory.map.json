@@ -16101,6 +16101,125 @@
   "block": "cal",
   "view": "як є"
  },
+ "nd-cardio-disp|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Change the time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Do not save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Photograph it again": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Remove the photo’s figures": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|textbox|Optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|Change the time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|Do not save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|Save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|textbox|Optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-run|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-run|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-run|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
  "nd-connect|button|Back": {
   "tab": "me",
   "mode": null,
@@ -16155,6 +16274,125 @@
   "mode": null,
   "screen": "connect",
   "block": "connect",
+  "view": "як є"
+ },
+ "nd-cready|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready|button|Garmin Connect": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready|button|Photograph the display": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cstart|button|Air bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Elliptical": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Exercise bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Jump rope": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Rower": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Ski machine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Stair climber": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Treadmill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|tab|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|tab|Home": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|tab|Outdoors": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
   "view": "як є"
  },
  "nd-curve-empty|button|Back": {
@@ -17865,6 +18103,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-form-home|button|Start a ride": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-form-home|button|Sunday # December: Nothing planned; also Run. Bu": {
   "tab": "train",
   "mode": "bike",
@@ -18307,6 +18552,13 @@
   "view": "як є"
  },
  "nd-gear-in|button|Set # W": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-in|button|Start a ride": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -18762,6 +19014,13 @@
   "view": "як є"
  },
  "nd-gear-off|button|Set # W": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-off|button|Start a ride": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -21918,6 +22177,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike|button|Start a ride": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike|button|Sunday # December: Nothing planned. Build a work": {
   "tab": "train",
   "mode": "bike",
@@ -22136,6 +22402,13 @@
   "view": "як є"
  },
  "nd-sport-edit|button|Show Swim": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Start a ride": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -24039,6 +24312,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run|button|Start a run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run|button|Sunday # December: Nothing planned. Build a work": {
   "tab": "train",
   "mode": "run",
@@ -24327,6 +24607,13 @@
   "view": "як є"
  },
  "nd-sport-swim|button|Ready workouts": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Start a swim": {
   "tab": "train",
   "mode": "swim",
   "screen": "viewTrain",
@@ -25901,6 +26188,13 @@
   "block": "tabsc",
   "view": "новий",
   "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Start cardio": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "як є"
  },
  "nd-tabsc|button|Start empty workout": {
   "tab": "me",

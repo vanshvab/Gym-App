@@ -23,11 +23,11 @@ const DEVICES=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
 const TABS=['health','train','food','prog','me'];
 /* Every shortcut and the function the app already had for it, with the arguments it must get. */
 const WANT={
-  health:{weight:['bwSheet'],measure:['msSheet'],photos:['go','bpCam'],sore:['soreSheet',1]},
-  train:{today:['startDay'],empty:['planEmptyStart'],act:['actSheet'],exercises:['go','exList']},
-  food:{add:['openSearch','food'],scan:['scanSheet','barcode'],water:['waterTap',250],kcal:['quickAddSheet']},
-  prog:{weekly:['go','weekly'],stats:['go','stats'],cmp:['go','bpCmp'],history:['go','history']},
-  me:{friends:['go','crew'],settings:['setSheet'],io:['go','dataio'],conn:['connectOpen']}
+  health:{cardio:['cardioOpen'],weight:['bwSheet'],measure:['msSheet'],photos:['go','bpCam'],sore:['soreSheet',1]},
+  train:{cardio:['cardioOpen'],today:['startDay'],empty:['planEmptyStart'],act:['actSheet'],exercises:['go','exList']},
+  food:{cardio:['cardioOpen'],add:['openSearch','food'],scan:['scanSheet','barcode'],water:['waterTap',250],kcal:['quickAddSheet']},
+  prog:{cardio:['cardioOpen'],weekly:['go','weekly'],stats:['go','stats'],cmp:['go','bpCmp'],history:['go','history']},
+  me:{cardio:['cardioOpen'],friends:['go','crew'],settings:['setSheet'],io:['go','dataio'],conn:['connectOpen']}
 };
 const FNS=[...new Set([].concat(...Object.values(WANT).map(x=>Object.values(x).map(a=>a[0]))))];
 const RESET="if(typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){};if(SHEET)closeSheet();if(typeof tscClose==='function')tscClose(false);"+
@@ -70,7 +70,7 @@ const RESET="if(typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catc
         blur:getComputedStyle(document.querySelector('.tsc-scrim')).backdropFilter,tab:TAB,hap:window.__hap.slice()}});
     touch('touchEnd');await pg.waitForTimeout(100);
     ok(r.role==='menu','the menu is not role=menu');
-    ok(r.items.join()==='add,scan,water,kcal','Food\'s items: '+r.items.join());
+    ok(r.items.join()==='cardio,add,scan,water,kcal','Food\'s items: '+r.items.join());
     ok(r.below&&r.over,'the menu is not above the held tab');
     ok(r.held&&r.exp==='true','the held tab is not lifted / expanded');
     ok(+r.dim<0.5,'the other tabs are not dimmed ('+r.dim+')');
@@ -199,7 +199,7 @@ const RESET="if(typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catc
     await pg.keyboard.press('ArrowUp');await pg.keyboard.press('ArrowUp');const f2=await pg.evaluate(()=>document.activeElement.dataset.k);
     await pg.keyboard.press('Escape');
     const r=await pg.evaluate(()=>({open:!!document.getElementById('tscmenu'),f:document.activeElement.dataset.tab}));
-    ok(f0==='weekly','the focus opened on '+f0);ok(f1==='stats','ArrowDown went to '+f1);ok(f2==='history','ArrowUp from the top went to '+f2);
+    ok(f0==='cardio','the focus opened on '+f0);ok(f1==='weekly','ArrowDown went to '+f1);ok(f2==='history','ArrowUp from the top went to '+f2);
     ok(!r.open,'Escape left it open');ok(r.f==='prog','the focus went to '+r.f);
   });
   await t('each tab says it holds a menu (aria-haspopup, a hint for VoiceOver)',async()=>{
