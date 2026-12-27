@@ -676,7 +676,7 @@ const CONTROLS=[
    read:"({own:(recipeSwap('yogurt-berries','gy-0')||{}).base,back:recipeSwap('yogurt-berries','strawb'),kept:ST.food.rswap['yogurt-berries/strawb'].f,at:ST.food.rswap['yogurt-berries/strawb'].at>0})",
    also:x=>is(x,{own:'yog-lf',back:null,kept:null,at:true},'taken back is a value with its time')},
   {name:'A recipe of ours made one\'s own: grams on the pad, one ingredient out, saved to my recipes',
-   do:"NAV=[];TAB='food';rcpOpen('yogurt-berries');document.getElementById('rcp_make').click();const g=document.getElementById('rcpo_g0');g.value='300';g.dispatchEvent(new Event('input',{bubbles:true}));document.querySelectorAll('.rcp-del')[2].click();document.querySelector('#view .k-bar #pa_go').click()",
+   do:"NAV=[];TAB='food';rcpOpen('yogurt-berries');document.getElementById('rcp_make').click();const g=document.getElementById('rcpo_g0');g.value='300';g.dispatchEvent(new Event('input',{bubbles:true}));document.querySelectorAll('.rcp-del')[2].click();document.querySelector('#view .k-bar [data-save]').click()",
    read:"dishList().filter(d=>d.rcp).map(d=>[d.rcp,d.parts.map(x=>[x.of,x.g])])",
    also:x=>is(x,[['yogurt-berries',[['gy-0',300],['strawb',100]]]],'the origin and the parts are kept')},
   {name:'Analytics on Run, tapped on its switch',

@@ -94,7 +94,7 @@ function viewProfAbout(){
       chip('',t('profvis.pron.none'))+PV_PRON.map(k=>chip(k,PV_PRON_FORMS[k])).join('')+chip('own',t('profvis.pron.own'))+'</div></div>'+uiHidden('pa_k',key)+
     '<div id="pa_ownw"'+(own?'':' hidden')+'><label class="k-field"><input type="text" id="pa_own" maxlength="'+PV_PRON_MAX+'" autocomplete="off" autocapitalize="off" aria-label="'+esc(t('profvis.pron.own'))+'" placeholder="'+esc(t('profvis.pron.ownPh'))+'" value="'+esc(own?pr.slice(1):'')+'" oninput="uiDirty(this)"></label></div>'+
     '<p class="st-foot">'+esc(t('profvis.pronWho'))+'</p></div>',
-    bar:uiBtn(t('profvis.save'),'paSave()','primary',' id="pa_go"')});
+    bar:uiBtn(t('profvis.save'),'paSave()','primary k-idle',' data-save')});
 }
 function paPaint(){
   const k=$('#pa_k').value;
