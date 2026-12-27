@@ -205,8 +205,9 @@ t('a reload mid-bridge keeps the week',()=>{
   is(JSON.stringify(B.bridgeNow()),JSON.stringify({week:4,weeks:4,next:'bulk',start:'2025-11-28',last:'2025-11-27'}));
 });
 t('a diet break from week 8 of a cut: 1 or 2 weeks, then the same cut at the same rate',()=>{
-  const A=setup(); const o=A.breakOffer();
-  is(o.weeksIn,13);is(JSON.stringify(o.weeks),'[1,2]');is(o.rec,2,'13 weeks: 2 marked');
+  is(setup().breakOffer(),null,'13 weeks, over the limit of 12 (Ivan, 27 Dec): the cut is ending anyway');
+  const A=setup(); A.curPhase().start='2025-08-22'; const o=A.breakOffer();
+  is(o.weeksIn,10);is(JSON.stringify(o.weeks),'[1,2]');is(o.rec,1,'10 weeks: 1 marked');
   const pre=A.curPhase().preset;
   A.dietBreak(1);
   const ph=A.curPhase(); is([ph.kind,ph.next.kind,ph.next.start,ph.next.preset],['maintain','cut','2025-11-07',pre]);

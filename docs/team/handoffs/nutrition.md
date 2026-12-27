@@ -2,13 +2,36 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 27 Dec — The cautious cut at 16–17 (Ivan: «лиши хоча б обережний»)
+
+- **Where:** `teenOver`, `TEEN`, `TEEN_BMI` in `domain/age-policy.js`; `teenCutWhy`, `cutMinor`, `cutPace`, `cutRest` in
+  `domain/nutrition.js`; `teenCutSheet` and the locked paces on the phase screen. S421, S422.
+- **Decisions:** no doctor and no parent's yes in it (Ivan). The check of weight for height and age is the condition it was
+  built on: without it a thin teenager could start a deficit. Unknown height or weight means closed.
+- **Not opened:** the year plan has no cut under 18; the AI still gives a minor no advice on losing weight (`worker/age.js`).
+- **Before it lands:** `public/terms.html` and its translations say that a calorie deficit is closed until 18. Legal text
+  changes only with Ivan's yes.
+
+## 27 Dec — A cut has a longest length (Ivan: «12 тижнів це максимум по сушці»)
+
+- **Where:** `domain/nutrition.js` from `CUT_REST`: `cutRun` (weeks in a row), `cutWeekRead` (was a week a cut at all),
+  `cutCapDue` (the change to maintenance, inside `phaseDue`), `cutWait` (the first day of a new cut), `cutLongest`. Cards:
+  `cutCards()` on Food. S420, S145.
+- **Decisions:** the line of a week is the burn, not the target. Unknown means it counts. The notice (`food.cutSoon`) comes
+  first, always seven days before the change. The made phase takes the cut's own id and stamp, so two phones make the same one.
+- **After a cut:** maintenance of two thirds of it, held to 2–4 weeks (`maintWeeks`; Ivan, 27 Dec, of eight: «Дофіга», «До місяця
+  макс»). A new cut may begin after two.
+- **Reversed:** the review mark of 16 weeks (21 Dec). The year plan refuses a cut over 12 weeks too.
+- **Open:** the year plan counts by the calendar, so a week that was no cut is not given back there.
+  The food wizard has no line of its own about the limit, only the shorter length.
+
 ## 25 Dec — The year plan (Ivan, of the picture: «Дуже кайфово»)
 
 - **What:** up to six food periods in a chain (`domain/year-plan.js`, `ui/screen-year.js`, `data/strings/year.js`). Opened
   by `yearPlanOpen()`, one row on Strategy (`yearRow()`). Stored as one decision, `food.year` (`SYNC_DECISIONS`), cleaned in
   `normalizeFood()`; deleting writes `st:'off'`.
 - **No formula of its own:** `dietTarget`, `targetsFor`, `estimateTdee`, `dietNewPhase`, stepped week by week. S390, S391.
-- **Refused, not warned about:** cut over 16 weeks (the running one counts), fast pace over 6, too little time between
+- **Refused, not warned about:** cut over 12 weeks (16 until 27 Dec; the running one counts), fast pace over 6, too little time between
   cuts, under 18 or age unknown, a marked pregnancy, body fat under the low limit, body mass index under 18.5, no height,
   no room above the calorie floor, bulk from the high body-fat limit, over 52 weeks.
 - **A period begins:** `yearDueCard()` on Food asks once; the tap goes through `goalConfirm()`, then `yearGo()` calls

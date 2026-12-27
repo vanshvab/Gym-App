@@ -233,7 +233,9 @@ function setFoodModeS(v){
 function setCCS(v){ST.settings.cycleCarbs=v==='on';save();setSheet();render()}
 function setWellS(v){setAskWellbeing(v==='1');setSheet();render()}
 function profileSheet(){setSheet()}
-function setGoalS(g){if(ageCutAsk(g,function(){setGoalS(g)}))return;setGoal(g);setSheet()}
+/* A cut at 16–17 where it is not open: why, instead of a goal that quietly stays as it was. */
+const goalShut=g=>dietKind(g)==='cut'&&cutMinor()&&!!teenCutWhy();
+function setGoalS(g){if(ageCutAsk(g,function(){setGoalS(g)}))return;if(goalShut(g)){teenCutSheet();return}setGoal(g);setSheet()}
 function setThemeS(t){setTheme(t);appSheet()}
 function setLangS(l){setLang(l);appSheet()}
 /* Notifications, laid out the way iOS lays out an app's own: one switch that
@@ -339,7 +341,7 @@ function settingsCard(){
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
     '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
 }
-function setGoal(g){if(ageCutAsk(g,function(){setGoal(g)}))return;switchGoal(g);render()}
+function setGoal(g){if(ageCutAsk(g,function(){setGoal(g)}))return;if(goalShut(g)){teenCutSheet();return}switchGoal(g);render()}
 function setWaterS(v){setWaterOn(v==='1');setSheet();render()}
 function setCycleS(v){setCycle(v==='1');setSheet();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}

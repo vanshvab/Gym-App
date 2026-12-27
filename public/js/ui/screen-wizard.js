@@ -59,6 +59,9 @@ function wizReady(s){
 function wizPick(k,v){
   /* A deficit waits for the date of birth (ui/screen-age.js); the wizard then goes on where it was. */
   if(k==='kind'&&ageCutAsk(v,function(){wizPick(k,v)}))return;
+  if(k==='kind'&&dietKind(v)==='cut'&&cutMinor()){
+    const why=teenCutWhy();if(why){toast(t(why==='height'?'food.tcHeight':why==='weight'?'food.tcWeight':'food.tcT'));return}
+  }
   SW[k]=v;if(k==='kind')SW.preset='';wizDraw();setTimeout(function(){wizGo(1)},160)}
 
 function wizDraw(){
@@ -75,10 +78,10 @@ function wizDraw(){
     '</div>'));
 }
 /* Одна картка вибору — форма, однакова на всіх кроках. */
-function wizCard(k,v,title,sub){
+function wizCard(k,v,title,sub,shut){
   const on=SW[k]===v;
-  return'<button class="choice" role="radio" aria-checked="'+on+'" onclick="wizPick(\''+k+'\',\''+esc(v)+'\')">'+
-    '<span class="dot"></span><span class="grow"><b>'+esc(title)+'</b>'+
+  return'<button class="choice'+(shut?' shut':'')+'" role="radio" aria-checked="'+on+'"'+(shut?' disabled':'')+' onclick="wizPick(\''+k+'\',\''+esc(v)+'\')">'+
+    (shut?'<span class="lock">'+icon('lock',22)+'</span>':'<span class="dot"></span>')+'<span class="grow"><b>'+esc(title)+'</b>'+
     (sub?'<span class="tiny dim" style="display:block;margin-top:3px">'+esc(sub)+'</span>':'')+
     '</span></button>';
 }
@@ -105,7 +108,8 @@ function wizPreset(){
   return'<div class="stack" style="gap:8px">'+
     dietPresets(SW.kind).map(function(p){
       const kg=w?rateKg(SW.kind,p,w):'';
-      return wizCard('preset',p.id,p.n,ratePct(SW.kind,p)+(kg?' · '+kg:''));
+      const shut=SW.kind==='cut'&&cutMinor()&&p.id!=='slow';      // at 16–17 only the cautious pace (domain/age-policy.js)
+      return wizCard('preset',p.id,p.n,ratePct(SW.kind,p)+(kg?' · '+kg:'')+(shut?' · '+t('food.tcFrom18'):''),shut);
     }).join('')+'</div>'+
     '<p class="tiny muted" style="margin:12px 0 0">Темп — частка ваги на тиждень. Кілограми поруч — та сама частка від сьогоднішньої ваги за трендом.</p>';
 }
@@ -127,7 +131,7 @@ function wizGoal(){
       '<input type="text" inputmode="decimal" autocomplete="off" step="0.1"  value="'+esc(SW.goalW||'')+
       '" placeholder="'+(w?fmtNum(fnum(w,1)):'—')+'" oninput="SW.goalW=decNum(this.value)||null"></label>'+
     '<label class="field grow"><span>Тижнів</span>'+
-      '<input type="number" inputmode="numeric" min="1" max="104" value="'+esc(SW.weeks||'')+
+      '<input type="number" inputmode="numeric" min="1" max="'+(SW.kind==='cut'?cutLongest(SW.preset):104)+'" value="'+esc(SW.weeks||'')+
       '" placeholder="8" oninput="SW.weeks=+this.value||null"></label></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">'+esc(PHASE_LEN[SW.kind]||'')+'</p>'+
     (hint?'<p class="tiny dim" style="margin:8px 0 0">'+esc(hint)+'</p>':'')+
@@ -159,8 +163,11 @@ function wizApply(){
     ST.settings.meals=clamp(Math.round(+SW.meals)||4,2,8);
     ST.profile.goalW=SW.goalW>0?SW.goalW:null;
     ST.profile.goal=SW.kind;
-    startPhase({kind:SW.kind,preset:SW.preset,
-      weeks:SW.weeks>0?Math.min(SW.weeks,104):null,start:today()});
+    const r=startPhase({kind:SW.kind,preset:SW.preset,
+      weeks:SW.weeks>0?Math.min(SW.weeks,104):null,
+      start:SW.kind==='cut'&&curPhase().kind==='cut'&&curPhase().start?undefined:today()});      // a cut goes on from its own first day
+    /* too soon after the last cut: planned for its first free day (domain/nutrition.js cutWait) */
+    if(r.planned)toast(t('food.phPlanned',{kind:tr(DIET_KIND_N.cut),date:fmtDate(r.planned,{day:'numeric',month:'long'})}),{kind:'info'});
     save();
     SW.i=wizSteps().length-1;
     wizDraw();

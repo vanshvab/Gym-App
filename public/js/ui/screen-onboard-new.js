@@ -447,7 +447,7 @@ function obnPlan(){
   }
   const f=pl.food, need=f.need.map(k=>obnT('obn.nd_'+k)).join(', ');
   parts.push(obnCard(t('obn.food'),DIET_KIND_N[f.phase],
-    '<div class="obn-pad k-stack">'+(f.swapped?'<p>'+esc(t('obn.foodMinor'))+'</p>':f.recomp?'<p>'+esc(t('obn.foodRecomp'))+'</p>':'')+
+    '<div class="obn-pad k-stack">'+(f.swapped?'<p>'+esc(t(f.why==='unknown'?'obn.foodMinorAsk':'obn.foodMinor'))+'</p>':f.recomp?'<p>'+esc(t('obn.foodRecomp'))+'</p>':'')+
     '<p>'+esc(f.targets?t('obn.foodReady'):t('obn.foodNeed',{what:need}))+'</p></div>'+
     (f.targets?'':uiRow({raw:true,label:esc(t('obn.foodAdd',{what:need})),onclick:"obnGo('body')",chev:true}))));
   parts.push(obnCard(t('obn.health'),'','<div class="obn-pad"><p>'+esc(t(pl.health.who?'obn.healthWho':'obn.healthDay'))+'</p></div>'));

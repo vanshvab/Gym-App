@@ -528,7 +528,9 @@ function failAudit(days){
 function addBW(kg,d){
   const bw=ST.profile.bw.filter(b=>b.date!==(d||today()));
   bw.push({date:d||today(),kg});bw.sort((a,b)=>a.date<b.date?1:-1);
-  ST.profile.bw=bw;save();
+  ST.profile.bw=bw;
+  if((d||today())===today()&&typeof cutWeighed==='function')cutWeighed();      // a cut may be waiting for it (nutrition.js)
+  save();
 }
 /* ---------- measurements ----------
    Kept apart from bodyweight on purpose. Weight is one number a day and drives

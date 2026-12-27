@@ -931,8 +931,6 @@ Object.assign(DICT,{
   "Відсоток жиру, %": "Body fat, %",
   "%: далі сушка дорожчає": "%: from here the cut costs more",
   "Що менше жиру лишається, то більша частка втрати припадає на мʼязи. Сповільнюй темп або переходь на підтримку.": "The less fat is left, the larger the share of the loss that comes from muscle. Slow the rate or move to maintenance.",
-  "Нова сушка надто скоро після попередньої": "A new cut too soon after the last",
-  "RP радить підтримку приблизно на дві третини тривалості сушки, перш ніж різати знову.": "RP advises maintenance for about two thirds of the cut's length before cutting again.",
   "%: верх розумного діапазону": "%: the top of the sensible range",
   "%: нижній край практичного діапазону": "%: the bottom of the practical range",
   "На такому жирі в дефіциті першими платять цикл і кістка, а не мʼязи: утворення кісткової тканини пригнічується вже на доступності енергії 30 ккал на кг безжирової маси. Сповільни темп або перейди на підтримку. Якщо ведеш цикл — довший за 35 днів або три пропущені поспіль це той самий сигнал, тільки виміряний.": "At this body fat in a deficit the cycle and the bone pay before the muscle does: bone formation is already suppressed at an energy availability of 30 kcal per kg of fat-free mass. Slow the rate down or move to maintenance. If you are tracking your cycle, one longer than 35 days or three missed in a row is the same signal, only measured.",

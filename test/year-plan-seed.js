@@ -1,5 +1,5 @@
 /* The year plan as its screens are measured (test/layout-lint, a11y-lint, sweep, year-plan-screen): an adult of 181 cm who
-   went from 84.0 to 83.2 kg in the 11 days since the cut began, ran up to a half marathon, and planned a cut to 78 kg,
+   went from 84.0 to 83.2 kg in the 11 days since the cut began, ran up to a half marathon, and planned a cut to 79 kg,
    nine weeks of maintenance and a bulk. The figures are typed here; the app counts everything else. Not a test file. */
 /* Filled again when a test has put its own state back in between: the mark alone would say it is still there. */
 const FILL="if(!(window.__yp&&ST.profile.height===181&&ST.food.phase&&ST.food.phase.startW===84)){window.__yp=JSON.stringify({p:ST.profile,f:ST.food,c:ST.cal||{}});const T=today(),P=ST.profile;P.sex='m';P.height=181;P.born=1990;P.bday=null;P.bf=[];P.ms=[];P.bfAi=[];P.goalW=0;P.goal='cut';"+
@@ -7,9 +7,9 @@ const FILL="if(!(window.__yp&&ST.profile.height===181&&ST.food.phase&&ST.food.ph
   "startPhase({kind:'cut',preset:'rec',weeks:8,start:addDays(T,-11)});ST.food.phase.startW=84;"+
   "calPut({date:addDays(T,114),sport:'run',kind:'race',dist:21.1,name:LANGUAGE()==='en'?'Half marathon':'Півмарафон'});calPut({date:addDays(T,96),sport:'run',kind:'long',dist:26});calPut({date:addDays(T,89),sport:'run',kind:'long',dist:22});save()}";
 const UNDO="if(window.__yp){const o=JSON.parse(window.__yp);ST.profile=o.p;ST.food=o.f;ST.cal=o.c;delete window.__yp;save()}";
-const L=[{id:'a',kind:'cut',by:'w',goal:78,weeks:null,preset:'rec'},{id:'b',kind:'maintain',by:'n',goal:null,weeks:9,preset:'hold'},{id:'c',kind:'bulk',by:'w',goal:81,weeks:null,preset:'rec'}];
+const L=[{id:'a',kind:'cut',by:'w',goal:79,weeks:null,preset:'rec'},{id:'b',kind:'maintain',by:'n',goal:null,weeks:9,preset:'hold'},{id:'c',kind:'bulk',by:'w',goal:81,weeks:null,preset:'rec'}];
 /* A sync in between brings the lifter's own check-ins back from the account (a record goes only by a tombstone), and their
-   body fat rightly refuses a cut to 78 kg: they are taken off again before each plan. */
+   body fat rightly refuses a cut to 79 kg: they are taken off again before each plan. */
 const BARE=";ST.profile.ms=[];ST.profile.bf=[];ST.profile.bfAi=[]";
 const PLAN=(l,st)=>FILL+BARE+";yearDrop();{const r=yearSave({from:'phase',list:"+JSON.stringify(l||L)+"},'"+(st||'on')+"');if(!r||r.bad.length)throw new Error('ASSUMPTION BROKEN: '+JSON.stringify(r&&r.bad)+' the plan of the seed was refused')}";
 const at=(js,nav)=>js+";TAB='food';NAV=[{screen:'strategy',params:{}},{screen:'yearplan',params:{}}"+(nav?","+nav:'')+"]";

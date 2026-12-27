@@ -2,7 +2,8 @@
    The man of test/year-plan-boot.js: 181 cm, 84 kg on every one of the last 30 days, 2 700 kcal a day. By hand, from the
    published rates (S141) and 7 700 kcal a kilogram:
      a cut at 0.6 % of bodyweight a week from 84 kg is 0.504 kg a week, 554 kcal a day: 2 146, to ten 2 150;
-     four weeks of it: 84 × 0.994⁴ = 82.0; down to 78 kg: ln(78/84)/ln(0.994) = 12.3, so 13 whole weeks;
+     four weeks of it: 84 × 0.994⁴ = 82.0; down to 79 kg: ln(79/84)/ln(0.994) = 10.2, so 11 whole weeks
+     (78 kg takes 13, over the limit of 12 since 27 Dec);
      resting energy moves by 10 kcal a kilogram (Mifflin–St Jeor), so 6 kg lighter burns 60 × the activity factor less;
      body mass index 18.5 at 181 cm: 18.5 × 1.81² = 60.6, so nothing under 60.7 kg.
      node test/year-plan.test.js */
@@ -15,10 +16,11 @@ const D='2026-12-14';
 const W=(id,kind,goal,preset)=>({id,kind,by:'w',goal,weeks:null,preset:preset||'rec'}), N=(id,kind,weeks,preset)=>({id,kind,by:'n',goal:null,weeks,preset:preset||'rec'});
 const codes=(A,list,from)=>{const r=A.yearBuild({from:from||'today',list},null);return r.bad.map(b=>b.i+' '+b.code).join(',')};
 
-t('84 to 78 kg takes 13 weeks at 0.6 % a week; four weeks of the same end at 82 kg',()=>{
-  const A=person(D), r=A.yearBuild({from:'today',list:[W('a','cut',78),N('b','maintain',9)]},null);
-  is(r.bad,[]);is([r.list[0].weeks,r.list[0].w1,r.list[0].b],[13,78,'2027-03-15']);is([r.list[1].a,r.list[1].b,r.list[1].w1],['2027-03-15','2027-05-17',78]);
+t('84 to 79 kg takes 11 weeks at 0.6 % a week; four weeks of the same end at 82 kg',()=>{
+  const A=person(D), r=A.yearBuild({from:'today',list:[W('a','cut',79),N('b','maintain',9)]},null);
+  is(r.bad,[]);is([r.list[0].weeks,r.list[0].w1,r.list[0].b],[11,79,'2027-03-01']);is([r.list[1].a,r.list[1].b,r.list[1].w1],['2027-03-01','2027-05-03',79]);
   is(A.yearBuild({from:'today',list:[N('a','cut',4)]},null).list[0].w1,82);
+  is(codes(A,[W('a','cut',78)]),'0 long','13 weeks');
 });
 t('calories and protein are what the app itself sets for that phase at that weight',()=>{
   const A=person(D);is(A.yearSave({from:'today',list:[N('m','maintain',4),W('a','cut',80)]},'on').bad,[]);
@@ -27,7 +29,7 @@ t('calories and protein are what the app itself sets for that phase at that weig
   const g=A.targetsFor(2700,{kind:'cut',pct:.6},84,null).m;is([f.kcal,f.p],[g.kcal,g.p],'the same as targetsFor');
 });
 t('a period that runs shows the targets in force, not a second figure',()=>{
-  const A=person(D);A.yearSave({from:'today',list:[W('a','cut',78)]},'on');
+  const A=person(D);A.yearSave({from:'today',list:[W('a','cut',80)]},'on');
   is(A.yearFood(A.yearOn(),0),{kcal:A.ST.food.goals.kcal,p:A.ST.food.goals.p,now:true});
 });
 t('the calorie floor makes a cut slower than its pace, never the calories lower',()=>{
@@ -62,13 +64,13 @@ t('no cut while a pregnancy is marked in the cycle records',()=>{
   ok(A.hasCycle(),'ASSUMPTION BROKEN: no cycle');
   is(codes(A,[N('a','cut',4)]),'0 preg');is(codes(A,[N('a','maintain',4)]),'');
 });
-t('16 weeks is the longest cut: the one that already runs counts, a short pause does not reset it, two thirds of it does',()=>{
-  const A=person(D);is(codes(A,[N('a','cut',17,'slow')]),'0 long');is(codes(A,[N('a','cut',16,'slow')]),'');
-  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',2),N('c','cut',7,'slow')]),'2 soon');       // 10 + 7 with 2 of 7 weeks between
-  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',2),N('c','cut',6,'slow')]),'');              // a diet break inside 16
-  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',7),N('c','cut',10,'slow')]),'');
+t('12 weeks is the longest cut (Ivan, 27 Dec): the one that already runs counts, a week off does not reset it, two weeks do',()=>{
+  const A=person(D);is(codes(A,[N('a','cut',13,'slow')]),'0 long');is(codes(A,[N('a','cut',12,'slow')]),'');
+  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',1),N('c','cut',3,'slow')]),'2 soon');       // 10 + 3 with 1 of 2 weeks between
+  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',1),N('c','cut',2,'slow')]),'');              // a diet break inside 12
+  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',2),N('c','cut',12,'slow')]),'');
   const B=person(D,{start:'2026-10-05'});                                                         // ten weeks already
-  is(codes(B,[N('a','cut',7,'slow')]),'0 long','from today');is(codes(B,[N('a','cut',17,'slow')],'phase'),'0 long','with the phase');is(codes(B,[N('a','cut',16,'slow')],'phase'),'');
+  is(codes(B,[N('a','cut',3,'slow')]),'0 long','from today');is(codes(B,[N('a','cut',13,'slow')],'phase'),'0 long','with the phase');is(codes(B,[N('a','cut',12,'slow')],'phase'),'');
 });
 t('the fast pace is for six weeks',()=>{const A=person(D);is(codes(A,[N('a','cut',7,'fast')]),'0 fast');is(codes(A,[N('a','cut',6,'fast')]),'')});
 t('six periods and 52 weeks at most',()=>{
@@ -87,7 +89,7 @@ t('the band starts at today’s weight and only widens, by the slowest and the f
 });
 t('the suggestion follows the running phase and passes every guard',()=>{
   const A=person(D,{start:'2026-11-30'}), s=A.yearSuggest();
-  is([s.src,s.list.map(p=>p.kind+' '+p.weeks)],['phase',['cut 8','maintain 5','bulk 16']]);is(s.bad,[]);
+  is([s.src,s.list.map(p=>p.kind+' '+p.weeks)],['phase',['cut 8','maintain 4','bulk 16']]);is(s.bad,[]);
   is(person(D,{kind:'bulk'}).yearSuggest().list.map(p=>p.kind),['bulk','maintain','cut']);
   const M=person(D,{born:2010,kind:'maintain'}).yearSuggest();ok(M.list.every(p=>p.kind!=='cut'),'a cut suggested under 18');
   const H=person(D,{height:0}).yearSuggest();ok(H.list.every(p=>p.kind!=='cut'));is(H.note.bad[0].code,'height','why the cut that runs is not there');

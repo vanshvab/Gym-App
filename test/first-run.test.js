@@ -180,7 +180,7 @@ async function signIn(p,mail,known){
   await tap(c,'#fsgo');await tap(c,'#fsnext');await tap(c,'.fs-goal.g-lose');
   await c.evaluate(()=>{ST.profile.sex='m';onboard().sexAns=true;save();render()});
   await c.evaluate(d=>obnBday(d),y+'-01-01');await c.waitForTimeout(250);
-  await c.fill('#obn_h','178');await c.fill('#obn_w','80');await tap(c,'#fscount');
+  await c.fill('#obn_h','178');await c.fill('#obn_w','70');await tap(c,'#fscount');      // a normal weight at 17; over it, test/cut-teen.test.js
   const young=await c.evaluate(()=>({draft:!!ST.draft,kind:(curPhase()||{}).kind}));
   t('at 17, «Сушка» starts the workout and no deficit: his phase is maintenance',()=>is(young,{draft:true,kind:'maintain'}));
   await C.close();
