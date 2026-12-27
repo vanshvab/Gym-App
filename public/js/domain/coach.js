@@ -53,8 +53,11 @@ function dayHeavyNote(m,di,w){
   if(!heavy.length)return null;
   heavy.sort((a,b)=>b.v-a.v);
   const top=heavy[0];
+  const q={muscle:top.l,n:fmtNum(top.v),over:fmtNum(volR(top.v-MUSCLE_DAY_MAX)),max:MUSCLE_DAY_MAX};
   return{k:'warn',code:'dayheavy',t:t('coach.dayheavyT'),s:t('coach.dayheavyS',{n:heavy.length,max:MUSCLE_DAY_MAX}),items:heavy,unit:'',
-    p:t('coach.dayheavyP',{muscle:top.l,n:fmtNum(top.v),over:fmtNum(volR(top.v-MUSCLE_DAY_MAX)),max:MUSCLE_DAY_MAX})};
+    p:t('coach.dayheavyP',q),
+    blocks:[{h:t('coach.dhvLimitH'),t:t('coach.dhvLimit',q)},{h:t('coach.dhvPlanH'),t:[t('coach.dhvPlan',q),t('coach.dhvHalf')]},
+      {h:t('coach.dhvWhyH',q),t:[t('coach.dhvRP'),t('coach.dhvStudy'),t('coach.dhvNippard'),t('coach.dhvPast')]},{h:t('coach.dhvDoH'),t:t('coach.dhvDo')}]};
 }
 
 /* ---------- the week as it will be ----------
@@ -204,7 +207,9 @@ function coach(){
     if(pf>25)say({k:'bad',code:'failtoomuch',t:t('coach.failT'),s:t('coach.failS',{n:fa.failOff,tot:fa.tot,pct:pf}),p:t(k('coach.failP','coach.failPNo'))});
     else if(po>45)say({k:'warn',code:'rirlow',t:t(k('coach.rirlowT','coach.rirlowTNo')),s:t('coach.failS',{n:fa.over,tot:fa.tot,pct:po}),p:t(k('coach.rirlowP','coach.rirlowPNo'))});
     else if(po>=RIR_OVER_OK)say({k:'cool',code:'rirmix',t:t(k('coach.rirmixT','coach.rirmixTNo')),
-      s:t(k('coach.rirmixS','coach.rirmixSNo'),{n:fa.over,tot:fa.tot,pct:po,fail:fa.failOff}),p:t(k('coach.rirmixP','coach.rirmixPNo'),{pct:po})});
+      s:t(k('coach.rirmixS','coach.rirmixSNo'),{n:fa.over,tot:fa.tot,pct:po,fail:fa.failOff}),p:t(k('coach.rirmixP','coach.rirmixPNo'),{pct:po}),
+      blocks:[{h:t('coach.rmxSeenH'),t:t(k('coach.rmxSeen','coach.rmxSeenNo'),{pct:po,fail:fa.failOff})},{h:t('coach.rmxMeanH'),t:t('coach.rmxMean')},
+        {h:t('coach.dhvDoH'),t:t('coach.rmxDo')}]});
     else say({k:'ok',code:'rirok',t:t(k('coach.rirokT','coach.rirokTNo')),s:t(k('coach.rirokS','coach.rirokSNo'),{n:fa.failOff,tot:fa.tot}),p:t(k('coach.rirokP','coach.rirokPNo'))});
   }
 
@@ -279,8 +284,12 @@ function coach(){
          week decides, not a slope the day-to-day swings could make (oddity 15, 27 Dec). */
       const noise=t('coach.paceNoise',{se:fmtNum(pc.se,2)});
       if(!ok&&pc.status==='wrong')say({k:'bad',code:'cutup',t:t('coach.cutupT'),s:line+' · '+noise,p:t('coach.cutupP',band)});
-      else if(!ok&&pc.status!=='fast'&&dir>0)say({k:'warn',code:'cutnoise',t:t('coach.cutnoiseT'),s:line+' · '+noise,
-        p:t('coach.cutnoiseP',Object.assign({got:fmtSigned(pc.got,2),se:fmtNum(pc.se,2)},band))});
+      else if(!ok&&pc.status!=='fast'&&dir>0){
+        const q=Object.assign({got:fmtSigned(pc.got,2),se:fmtNum(pc.se,2)},band);
+        say({k:'warn',code:'cutnoise',t:t('coach.cutnoiseT'),s:line+' · '+noise,p:t('coach.cutnoiseP',q),
+          blocks:[{h:t('coach.cnzTrendH'),t:t('coach.cnzTrend',q)},{h:t('coach.rmxMeanH'),t:t('coach.cnzNoise',q)},
+            {h:t('coach.dhvDoH'),t:[t('coach.cnzDo1'),t('coach.cnzDo2')]}]});
+      }
       /* Falling, but slower than the band: not "barely moving", not flat. */
       else if(!ok&&pc.status!=='fast'&&dir<0)say({k:'warn',code:'cutunder',t:t('coach.cutunderT'),s:line,p:t('coach.cutunderP',band)});
       else{

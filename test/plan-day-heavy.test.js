@@ -82,6 +82,9 @@ t('the coach says it in both languages, with the day, the muscle, its sets and t
     ok(n.p.indexOf(String(A.volR(top.v-12)).replace('.',lang==='uk'?',':'.'))>=0,lang+' how many over: '+n.p);
     ok(/RP Strength/.test(n.p)&&/(Nippard|Ніппард)/.test(n.p)&&/2025/.test(n.p),lang+' sources: '+n.p);
     const x=A.explainTemplate(n); ok(A.explainable(n)&&x&&x.do.length===2&&x.do.every(d=>!/^coach\./.test(d)),lang+' why/what: '+JSON.stringify(x));
+    /* 27 Dec, Ivan: «щоб його було легше сканувати… розділений на блоки» — limit, plan, why, what to do, each its own block */
+    is(n.blocks.map(b=>b.h),lang==='en'?['Recommended','In your plan','Why 12','What to do']:['Рекомендовано','У твоєму плані','Чому 12','Що робити'],lang+' blocks');
+    ok(n.blocks[1].t[0].indexOf(String(top.v).replace('.',lang==='uk'?',':'.'))>=0&&n.blocks[2].t.length===4,lang+' plan/why: '+JSON.stringify(n.blocks));
     is(A.dayHeavyNote(P.m,0,1).items.length,A.dayOverload(P.m,0,1).length,lang+' one-day note');
   });
 });
