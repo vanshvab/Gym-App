@@ -20,19 +20,19 @@
 <header><a class="wm" href="/en/">OVERHUMAN</a><details class="lgm"><summary aria-label="Language: EN, English"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c4.4 4.3 4.4 10.7 0 15M10 2.5c-4.4 4.3-4.4 10.7 0 15"/></svg><span>EN</span><svg class="ch" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary><div class="lgl"><a href="/claude.html" hreflang="en" lang="en" data-l="en" aria-current="page">English</a><a href="/uk/claude.html" hreflang="uk" lang="uk" data-l="uk">Українська</a><a href="/no/claude.html" hreflang="nb" lang="nb" data-l="nb">Norsk</a></div></details></header>
 <main id="en" lang="en">
 <h1>OVERHUMAN for Claude</h1>
-<p class="muted">Connector documentation · read only</p>
-<p>OVERHUMAN is a strength-training, nutrition and recovery tracker. The connector lets Claude read your own OVERHUMAN data — workouts, food, bodyweight, measurements, sleep, HRV and activities — so you can ask about your progress in plain language. Claude cannot change anything in your account.</p>
+<p class="muted">Connector documentation</p>
+<p>OVERHUMAN is a strength-training, nutrition and recovery tracker. The connector lets Claude read your own OVERHUMAN data — workouts, programs, food, water, bodyweight, measurements, sleep, HRV, activities and the app's advice — so you can ask about your progress in plain language. If you allow changes, Claude can also add a program, food, water, weight or a finished workout: only what you can add in the app yourself.</p>
 
 <h2>What you need</h2>
 <ul>
   <li>An OVERHUMAN account (free, at <a href="https://overhuman.app">overhuman.app</a>) with your data synced to it.</li>
-  <li>A Claude account.</li>
+  <li>A Claude account. You must be 18 or over, with your date of birth set in OVERHUMAN.</li>
 </ul>
 
 <h2>Connect</h2>
 <ol>
   <li>In the OVERHUMAN app: Settings → Integrations → Claude → <b>Connect Claude</b>. Claude opens with the connector filled in; confirm it. (Or in Claude: Settings → Connectors → Add custom connector, URL <code>https://overhuman.app/mcp</code>.)</li>
-  <li>Claude sends you to OVERHUMAN. Sign in if asked, check what is requested, and press <b>Allow</b>.</li>
+  <li>Claude sends you to OVERHUMAN. Sign in if asked, check what is requested, turn on <b>Allow changes</b> if you want Claude to add things (it is off by default), and press <b>Allow</b>.</li>
   <li>You are back in Claude. Ask away.</li>
 </ol>
 
@@ -48,8 +48,16 @@
 <tr><td><code>get_nutrition</code></td><td>Calories, protein, carbs and fat by day, with targets; optionally each food.</td></tr>
 <tr><td><code>get_body</code></td><td>Bodyweight and body measurements.</td></tr>
 <tr><td><code>get_recovery</code></td><td>Sleep, HRV, resting heart rate, steps and activities such as runs.</td></tr>
+<tr><td><code>get_programs</code></td><td>Your training programs with days, exercises, sets, rep ranges and rest.</td></tr>
+<tr><td><code>get_water</code></td><td>Water by day.</td></tr>
+<tr><td><code>get_advice</code></td><td>The advice OVERHUMAN shows you now.</td></tr>
+<tr><td><code>find_exercises</code></td><td>Exercises from the catalogue and your own, by name, muscle or equipment.</td></tr>
+<tr><td><code>get_changes</code></td><td>What Claude sent and whether the app has put it in.</td></tr>
+<tr><td><code>create_program</code></td><td>Adds a program, switched off until you start it. Needs Allow changes.</td></tr>
+<tr><td><code>log_food</code>, <code>log_water</code>, <code>log_weight</code></td><td>Add a food, a drink or a weigh-in. Need Allow changes.</td></tr>
+<tr><td><code>log_workout</code></td><td>Adds a workout you have already done. Needs Allow changes.</td></tr>
 </table></div>
-<p>All tools are read-only. 300 calls per connection per hour.</p>
+<p>300 calls per connection per hour. Claude cannot edit or delete what is already in your account; a new weight replaces the one of the same day. What it adds is put in by the app, within about 20 seconds when it is open or the next time you open it, and stands in Settings → Integrations → Claude with Undo for 30 days.</p>
 
 <h2>Examples</h2>
 <ul>
@@ -57,10 +65,12 @@
   <li>“Did I hit my protein target this week? Which days were short?”</li>
   <li>“Compare my sleep on training days and rest days.”</li>
   <li>“Summarise my last four weeks of training and suggest what to change next block.”</li>
+  <li>“Make me a three-day program with barbells and add it to OVERHUMAN.”</li>
+  <li>“Log 250 g of omelette for breakfast.”</li>
 </ul>
 
 <h2>Data and privacy</h2>
-<p>Claude reads only the account of the person who allowed it, and only when asked. What it reads goes to Anthropic under your Claude account and Anthropic's terms. OVERHUMAN keeps only the connection (which app, when it was made and last used) and its access tokens as one-way hashes. Friends, drafts, settings, photos, cycle data and the day check-ins are never returned. See the <a href="privacy.html">privacy policy</a>.</p>
+<p>Claude reads only the account of the person who allowed it, and only when asked. What it reads goes to Anthropic under your Claude account and Anthropic's terms. OVERHUMAN keeps the connection, its access tokens as one-way hashes, a change until your app puts it in, and the app's latest advice. Friends, drafts, settings, photos, messages, medicines, cycle data, the day check-ins and anything from a connected Garmin or another connected service are never returned. A Garmin file you imported yourself is. See the <a href="privacy.html">privacy policy</a>.</p>
 
 <h2>Support</h2>
 <p><a href="mailto:hello@overhuman.app">hello@overhuman.app</a></p>

@@ -15,6 +15,17 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
+/* What the server leaves for the app, made by the server's own check (worker/mcp-write.js), so the two sides cannot
+   drift apart. at: 9 Dec 08:30 on the phone's clock. */
+const AT="new Date('2026-12-09T08:30:00').getTime()";
+async function changes(){
+  const {WRITE_TOOLS}=await import('../worker/mcp-write.js'), st={water:{on:true},customEx:[]};
+  const mk=(n,i,a)=>{const x=WRITE_TOOLS.find(q=>q.name===n);return{id:String(i).repeat(24),kind:x.kind,body:JSON.parse(JSON.stringify(x.check(st,a)))}};
+  return[mk('log_food',1,{date:'2026-12-09',name:'Omelette',grams:250,kcal:400,protein_g:30,fat_g:28}),
+    mk('log_water',2,{date:'2026-12-08',ml:330}),mk('log_weight',3,{date:'2026-12-08',kg:81.24}),
+    mk('log_workout',4,{date:'2026-12-08',time:'18:15',name:'Push',duration_min:50,exercises:[{exercise_id:'s_bench_press',sets:[{kg:60,reps:10,warmup:true},{kg:100,reps:5,rir:1}]}]}),
+    mk('create_program',5,{name:'Two days',weeks:5,start_rir:3,end_rir:1,days:[{name:'A',exercises:[{exercise_id:'s_bench_press',sets:3,rep_low:6,rep_high:8,rest_seconds:150}]},{name:'B',exercises:[{exercise_id:'s_barbell_row',sets:4,rep_low:8,rep_high:10}]}]})];
+}
 (async()=>{
   for(const lang of ['en','uk']){
     let P;
@@ -31,7 +42,7 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
     catch(e){console.log('boot failed: '+e.message);P=null}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
     const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), w=ms=>pg.waitForTimeout(ms);
-    let GRANTS=[]; const calls=[], BASE=pg.url();
+    let GRANTS=[], WAIT=[]; const calls=[], BASE=pg.url();
     /* What reached the file server instead of the stand-in: whatever the cause,
        the last case names it rather than leaving a 404 to be guessed at. */
     const leaked=[]; P.srv.on('request',q=>{if(/^\/api\/claude\//.test(q.url))leaked.push(q.method+' '+q.url)});
@@ -41,6 +52,7 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
       if(p==='grants')return J({url:'https://overhuman.app/mcp',grants:GRANTS});
       if(p==='request')return u.searchParams.get('id')==='dead'?J({error:'claude.expired'},410):J({client:'Claude',host:'claude.ai',local:false});
       if(p==='decide')return J({redirect:'https://claude.ai/api/mcp/auth_callback?code=c0de&state=s1'});
+      if(p==='changes'&&route.request().method()==='GET')return J({changes:WAIT});
       return J({ok:true});
     });
     await pg.route('https://claude.ai/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<p id="back">Claude</p>'}));
@@ -61,7 +73,7 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
       const s=await ev(()=>document.querySelector('.k-screen').innerText);
       ok(s.indexOf('https://overhuman.app/mcp')>=0,s);
       const opened=await ev(()=>{let u=null;const o=window.open;window.open=x=>{u=x;return null};claudeConnect();window.open=o;return u});
-      eq(opened,'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=OVERHUMAN&connectorUrl=https%3A%2F%2Foverhuman.app%2Fmcp','Claude\'s install link');ok(/Read only|Лише читання/.test(s),'read-only');ok(/Nothing connected|нічого не підключено/.test(s),'empty list');
+      eq(opened,'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=OVERHUMAN&connectorUrl=https%3A%2F%2Foverhuman.app%2Fmcp','Claude\'s install link');ok(/only if you allow changes|лише якщо дозволити зміни/.test(s),'read-only');ok(/Nothing connected|нічого не підключено/.test(s),'empty list');
       eq(await wide(),false,'wider than 320 px');
     });
     /* CI, 23 Dec (main, c5849ce): "no list". The screen was drawn before the old answer was cleared, so while the
@@ -93,10 +105,14 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
     await t(lang+': Claude\'s sign-in opens the request: who asks, where it goes back, Allow sends the browser there',async()=>{
       await ev(()=>{history.replaceState(null,'','/?claude=abcdef0123456789');claudeBack()});await loaded('CASK');
       const s=await ev(()=>document.querySelector('.k-screen').innerText);
-      ok(/Claude asks to read|Claude просить доступ/.test(s),s);ok(s.indexOf('claude.ai')>=0,'the host');
+      ok(/Claude asks for access|Claude просить доступ/.test(s),s);ok(s.indexOf('claude.ai')>=0,'the host');
       eq(await ev(()=>location.search),'','the request id left in the address');
       eq(await wide(),false,'wider than 320 px');
+      for(const k of ['seeTrainS','seeFoodS','seeBodyS','seeRecS','seeTipsS','never','canFoot']){const w=await ev(k=>window.t('claude.'+k),k);ok(s.indexOf(w)>=0,'not said: '+w)}
+      eq(await ev(()=>document.querySelector('.k-screen [role=switch]').getAttribute('aria-checked')),'false','changes allowed before the person said so');
+      await pg.click('.k-screen [role=switch]');eq(await ev(()=>document.querySelector('.k-screen [role=switch]').getAttribute('aria-checked')),'true');
       await pg.click('.k-screen button[onclick^="claudeDecide"][onclick$="true)"]');await called(/^POST decide/);
+      ok(calls.some(c=>/^POST decide .*"write":true,"terms":2/.test(c)),calls.join('|'));
       ok(calls.some(c=>/^POST decide .*"allow":true/.test(c)),calls.join('|'));
       await pg.waitForURL(/claude\.ai\/api\/mcp\/auth_callback\?code=c0de/,{timeout:15000});
       await pg.goto(BASE,{waitUntil:'load'});await pg.waitForFunction(()=>typeof render==='function',null,{timeout:15000});
@@ -104,6 +120,29 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
     await t(lang+': an expired request says so instead of asking',async()=>{
       await ev(()=>{NAV=[{screen:'claude',params:{ask:'dead'}}];TAB='me';CASK=null;render()});await loaded('CASK');
       ok(/expired|застарів/.test(await ev(()=>document.querySelector('.k-screen').innerText)));
+    });
+    /* 27 Dec: what Claude sent goes in through the app's own functions, once, and each can be taken back. */
+    await t(lang+': the changes that wait are put in once, listed, and Undo takes each back',async()=>{
+      WAIT=(await changes()).map(c=>Object.assign(c,{at:0}));const at=await ev(a=>eval(a),AT);WAIT.forEach(c=>{c.at=at});
+      const see=()=>ev(()=>({food:ST.food.log.filter(f=>f.name==='Omelette').map(f=>[f.date,f.t,f.g,f.per.kcal,f.per.p,f.per.c]),water:waterOf('2026-12-08'),bw:(ST.profile.bw.find(b=>b.date==='2026-12-08')||{}).kg||null,
+        sess:ST.sessions.filter(s=>s.dayName==='Push').map(s=>[s.date,new Date(s.started).getHours()*60+new Date(s.started).getMinutes(),s.durationMin,s.entries[0].sets.map(x=>[x.w,x.reps,x.rir,x.warm])]),
+        prog:ST.mesos.filter(m=>m.name==='Two days').map(m=>[m.active,m.weeks,m.startRIR,m.endRIR,m.days.map(d=>[d.name,d.slots[0].exId,d.slots[0].ws[0],d.slots[0].repLow,d.slots[0].repHigh,d.slots[0].rest])]),on:(ST.mesos.find(m=>m.active)||{}).id}));
+      await ev(()=>{setWaterOn(true);CL().rev=1;addBW(80.5,'2026-12-08')});
+      const was=await see();
+      calls.length=0;await ev(()=>claudeTake({claude:5,advice:true}));
+      const now=await see();
+      eq(now.food,[['2026-12-09',510,250,160,12,null]]);eq(now.water-was.water,330);eq([was.bw,now.bw],[80.5,81.2]);
+      eq(now.sess,[['2026-12-08',18*60+15,50,[[60,10,'',true],[100,5,1,false]]]]);
+      eq(now.prog,[[false,5,3,1,[['A','s_bench_press',3,6,8,150],['B','s_barbell_row',4,8,10,null]]]]);eq(now.on,was.on,'the program that is on');
+      const said=calls.find(c=>/^POST changes/.test(c));eq(JSON.parse(said.slice(said.indexOf('{'))),{done:WAIT.map(c=>c.id),no:[]});
+      ok(calls.some(c=>/^POST advice \{"notes":\[\{"k":/.test(c)),'no advice sent: '+calls.join('|').slice(0,300));
+      await ev(()=>claudeTake({claude:5}));eq(await see(),now,'put in twice');
+      await ev(()=>claudeOpen());await loaded('CSTAT');
+      eq(await ev(()=>document.querySelectorAll('.k-screen [onclick^="claudeUndoAsk"]').length),5);eq(await wide(),false,'wider than 320 px');
+      for(let i=5;i>0;i--){await pg.click('.k-screen [onclick^="claudeUndoAsk"]');await pg.click('#scrim .btn.danger');await pg.waitForFunction(n=>document.querySelectorAll('.k-screen [onclick^="claudeUndoAsk"]').length===n,i-1)}
+      eq(await see(),was,'after undoing all');
+      await ev(()=>claudeTake({claude:5}));eq(await see(),was,'an undone change came back');
+      WAIT=[];
     });
     await t(lang+': every /api/claude call was answered by the stand-in, none reached the file server',async()=>{
       eq(await ev(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller)),false,'a service worker controls the page');

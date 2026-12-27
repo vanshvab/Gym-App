@@ -32,6 +32,7 @@ async function pulse(){
   let d=null; try{d=await api('pulse')}catch(e){}
   PULSEBUSY=false;
   if(!d)return;
+  if(d.claude||d.advice)claudeTake(d);   // what Claude asked to add waits (data/claude-changes.js)
   const was=PULSE;
   PULSE={requests:d.requests|0,unread:d.unread|0,invites:d.invites|0,last:d.last||null};
   seenSet('pulse',{requests:PULSE.requests,unread:PULSE.unread,invites:PULSE.invites});

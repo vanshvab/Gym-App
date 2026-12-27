@@ -278,6 +278,7 @@ languages   scripts/cyr-migrate.js
 
 ai          public/js/data/ai-coach.js
 ai          public/js/data/ai-limit.js
+ai          public/js/data/claude-changes.js
 ai          public/js/ui/screen-claude.js
 ai          public/js/ui/screen-weekly.js
 ai          public/js/ui/screen-recap.js
@@ -292,6 +293,7 @@ ai          worker/ai-coach.js
 ai          worker/body-ai.js
 ai          worker/ai-fault.js
 ai          worker/mcp.js
+ai          worker/mcp-write.js
 
 body        public/js/domain/bodyfat.js
 body        public/js/domain/photofat.js
