@@ -4,7 +4,7 @@
      node test/start-plan.test.js [histories, 400] */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,thrSet,calList,calGet,calPut,calSet,calOff,calSkip,calPause,calPauseDo,calUndo,calWeekSummary,prepGet,prepList,prepStop,prepOff,prepRebuild,normalizePrep,ageClassNow,'+
-  'stpBase,stpStop,stpSizes,stpMake,stpOn,stpAsk,stpAgain,stpNow,stpSplit,stpKm,stpGoal,stpPick,stpDone,stpOver';
+  'stpBase,stpStop,stpSizes,stpMake,stpOn,stpAsk,stpAgain,stpNow,stpSplit,stpKm,stpGoal,stpPick,stpDone,stpOver,stpHeld';
 const T='2026-12-14';      // a Monday
 let X=boot(NAMES);
 let pass=0,fail=0;
@@ -102,6 +102,11 @@ t('nor does a plan counted again after weeks done in part, not at all, or over t
     is(a.patch.weeks.slice(0,i),p.weeks.slice(0,i),'weeks behind changed, history '+k);
     is(a.patch.weeks[i].slots.filter(s=>day(s.d,mon)<now),p.weeks[i].slots.filter(s=>day(s.d,mon)<now),'days behind changed, history '+k);
     const ahead=a.patch.weeks.slice(i).map((w,j)=>j?w:Object.assign({},w,{slots:w.slots.filter(s=>day(s.d,mon)>=now)}));
+    /* the week it grows from, worked out here: the mean of four, or the last full week done to 70 % with at most one missed after it */
+    let miss=0, held=0;
+    for(let j=i-1;j>=Math.max(0,i-4);j--){const w=p.weeks[j], km=w.slots.reduce((s,x)=>s+x.km,0), d=X.stpDone(h.q.sport,w.from,day(6,w.from));
+      if(d<km*.7){if(++miss>1)break}else if(km&&!w.light&&w.phase!=='taper'){held=Math.min(d,km);break}}
+    B.week=Math.max(B.week,held);
     /* this week: what is done in it and what is ahead together */
     const done=X.stpDone(h.q.sport,mon,now), U=UP[h.q.sport][r.size], w0=ahead[0].slots.reduce((s,x)=>s+x.km,0);
     ok(!w0||w0+done<=Math.max(B.week*(1+U[0]),B.week+U[1])+1e-6,'history '+k+': this week '+w0+' and '+done+' done, from '+B.week);
@@ -172,6 +177,8 @@ t('two hard days never touch, over the end of a week too',()=>{
 
 /* ---------- the plan on the calendar and what comes after ---------- */
 function made(o){X.fresh(T);past(RUN40,14);const p=X.stpMake(ask(Object.assign({size:'mid'},o)));ok(p,'no plan');return p}
+/* the first n weeks run as planned, or only what `f` keeps, each times k */
+const doThe=(p,n,f,k)=>p.weeks.slice(0,n).forEach(w=>w.slots.forEach(s=>{if(!f||f(w,s))X.ST.activities.push({id:'d'+w.w+s.s,type:'run',date:day(s.d,w.from),dist:s.km*(k||1),dur:s.min,source:'garmin'})}));
 t('one start, in the calendar where starts already live; one in the calendar already is used, not doubled',()=>{
   const p=made(), r=X.calList().filter(x=>x.kind==='race');is(r.length,1);is(p.race,'c:'+r[0].id);is([r[0].date,r[0].dist],['2027-04-04',42.2]);
   X.fresh(T);past(RUN40,14);const x=X.calPut({date:'2027-04-04',sport:'run',kind:'race',dist:42.2,name:'Oslo'});X.stpMake(ask({size:'mid',race:x.id}));is(X.calList().filter(y=>y.kind==='race').length,1)});
@@ -187,6 +194,17 @@ t('two weeks with nothing done: the plan counted again grows from what is left, 
   /* four weeks behind: none, none, 40, 40 -> 20 km a week; twelve: 400 / 12 = 33.3 */
   ok(X.stpKm(a.b.weeks[0])<=22,'the week after: '+X.stpKm(a.b.weeks[0]));ok(X.stpKm(p.weeks[2])===48,'ASSUMPTION BROKEN');is(a.b.weeks[0].w,3);is(a.patch.weeks.length,16);
   X.prepRebuild(p.id,a.patch);is(X.stpAsk(X.prepGet(p.id)),null)});
+t('a plan done to the letter and counted again stays what it was, on the way up, after a lighter week and in the taper',()=>{
+  for(const u of [2,3,4,5,6,8,10,13,14]){
+    const p=made();doThe(p,u);X.at(day(7*u));is(X.stpAsk(p),null,'asks in week '+(u+1));const a=X.stpAgain(p);
+    is(a.b.weeks.slice(0,3).map(X.stpKm).map(Math.round),p.weeks.slice(u,u+3).map(X.stpKm).map(Math.round),'from week '+(u+1))}});
+t('one long run missed in week 5 puts the plan a step back, not under the week done before it; two empty weeks do not jump back up',()=>{
+  /* weeks 1 to 5 are 42.5, 45, 48, 36 light, then 48 × 1.07 = 51: with the long one missed under 70 % is done, so week 6 grows from the 48 of week 3 */
+  const p=made();doThe(p,5,(w,s)=>!(w.w===5&&s.k==='long'));X.at(day(35));ok(X.stpAsk(p),'nothing asked');is(X.stpHeld(p,day(35)),48);
+  const n=X.stpKm(X.stpAgain(p).b.weeks[0]);ok(n>=48&&n<=48*1.07+.5,'week 6 is '+n);
+  const q=made();doThe(q,3);X.at(day(35));is(X.stpHeld(q,day(35)),0);/* four weeks behind: 45, 48, 0, 0 = 23.25 a week */
+  const m=X.stpKm(X.stpAgain(q).b.weeks[0]);ok(m<=23.25*1.09+.5,'after two empty weeks '+m)});
+t('kilometres over the plan do not make it grow faster',()=>{const p=made();doThe(p,3,null,1.3);X.at(day(21));is(X.stpHeld(p,day(21)),48)});
 t('the next longest one is asked about when what was done no longer holds it up',()=>{
   const p=made();X.at(day(28));/* last run 13 December, the longest 16 */const o=X.stpOver(p);ok(o&&o.max<=17.6+1e-6&&o.km>o.max,J(o))});
 t('a pause for illness leaves the days out and piles nothing onto the weeks after',()=>{
