@@ -450,6 +450,9 @@ function switchGoal(kind){
   kind=phaseKindFor(kind);
   const f=ST.food, cur=curPhase();
   if(kind===cur.kind)return cur;
+  /* Too soon after a cut of full length: it is planned for its first free day (cutWait). */
+  const wait=kind==='cut'?cutWait():null;
+  if(wait){planPhase({kind,start:wait});return cur}
   cur.end=today(); f.phases=[cur].concat(f.phases||[]).slice(0,40);
   f.phase=dietNewPhase(kind,{id:uid(),start:today(),
     startW:trendAt(trendSeries(30),today()),afterCutWeeks:cutWeeks(cur)});
@@ -463,6 +466,147 @@ function switchGoal(kind){
 /* How long a cut really ran, in weeks — 0 when it was not a cut or nobody
    knows when it began: a length that was only planned is not a length. */
 const cutWeeks=ph=>ph&&ph.kind==='cut'&&phaseDays(ph)!=null?Math.max(0,phaseDays(ph))/7:0;
+
+/* ---------- how long a cut may be ----------
+   Ivan, 27 Dec: «12 тижнів це максимум по сушці… для дорослих, я думаю, так само», then maintenance, then on again;
+   and of a week eaten over: «це не вважається сушкою», name it honestly and offer one more week.
+
+     the most in a row   DIET.LEN.cutMax weeks, fastCutMax at the aggressive pace
+     a rest              CUT_REST days or more without a cut start the count again; a shorter break does not
+     a week that was no cut   is not counted (cutWeekRead)
+     at the limit        maintenance by itself (cutCapDue), a week after the app first said so and never sooner
+     a new cut           not before the rest is over (cutWait): asked for earlier, it is planned for that day
+
+   A cut with no known start is not counted: nobody said when it began. */
+const CUT_REST=14;            // days  @source S420
+const CUT_WEEK_FOOD=5;        // days of food a week is read from, the least measureNeeds asks of any window  @source S420
+const cutCap=preset=>preset==='fast'?DIET.LEN.fastCutMax:DIET.LEN.cutMax;
+/* What the person burned at the end of a day, as the app knew it then: {tdee, measured}. */
+function cutBurn(d,w){
+  const f=ST.food, c=(f.checkins||[]).find(x=>x.date<=d&&x.tdee>0&&x.why!=='estimate'), pl=f.plan;
+  if(c&&pl&&pl.tdee>0)return{tdee:c.tdee,measured:true};
+  if(pl&&pl.tdee>0)return{tdee:Math.round(pl.tdee),measured:true};
+  const e=w?estimateTdee(w):null;return e?{tdee:e,measured:false}:null;
+}
+/* One finished week of a cut, from its first day: was there a deficit at all?
+   It was no cut when the food logged came to what the person burns, or more. The line is burn less the deficit that would
+   move the weight by DIET.MAINT_BAND, which the app calls holding everywhere else. The target is not the line: 200 kcal
+   over it and still under the burn is a slower cut, and it counts. Fat or carbohydrate over their targets do not decide.
+   A burn that is only the first estimate is not enough by itself: the weight must not be falling either.
+   Too few days of food, or no burn known: nothing can be said, and the week counts.
+   `s` is a trend series that reaches back to the week. */
+function cutWeekRead(from,s){
+  const fed=[];
+  for(let i=0;i<7;i++){const d=addDays(from,i), k=dayTotals(d).kcal;if(k>0&&dayCounted(d,k))fed.push(k)}
+  const to=addDays(from,6), w=trendAt(s,to), out={from,to,days:fed.length,off:false};
+  if(fed.length<CUT_WEEK_FOOD||!w)return out;
+  const b=cutBurn(to,w); if(!b)return out;
+  const intake=avg(fed), hold=DIET.MAINT_BAND/100*w, w0=trendAt(s,from);
+  out.intake=Math.round(intake);out.tdee=b.tdee;
+  out.off=intake>b.tdee-hold*KCAL_PER_KG/7&&(b.measured||(w0!=null&&w-w0>-hold));
+  return out;
+}
+/* The cut in a row up to `day` (not in it): {weeks: counted, off: not counted, end, capped}. Breaks shorter than a rest
+   are inside it, their days are not. */
+function cutRun(day){
+  day=day||today();
+  const f=ST.food||{}, out={weeks:0,off:0,end:null,capped:false};
+  const list=(f.phases||[]).concat(isRec(f.phase)?[f.phase]:[]).filter(x=>isRec(x)&&x.kind==='cut'&&isDay(x.start))
+    .map(x=>({a:isDay(x.from)&&x.from<x.start?x.from:x.start,b:isDay(x.end)&&x.end<day?x.end:day,capped:x.capped===true}))
+    .filter(x=>x.b>x.a).sort((x,y)=>x.b<y.b?1:x.b>y.b?-1:0);
+  let next=day; const segs=[];
+  for(const c of list){
+    if(dayGap(c.b,next)>=CUT_REST)break;
+    const b=c.b<next?c.b:next; if(b<=c.a)continue;
+    if(!out.end){out.end=b;out.capped=c.capped}
+    segs.push([c.a,b]);next=c.a;
+  }
+  if(!segs.length)return out;
+  const s=trendSeries(dayGap(next,today())+7);
+  segs.forEach(g=>{
+    const n=dayGap(g[0],g[1]);out.weeks+=n/7;
+    for(let i=0;i+7<=n;i+=7)if(addDays(g[0],i+7)<=today()&&cutWeekRead(addDays(g[0],i),s).off){out.weeks--;out.off++}
+  });
+  return out;
+}
+/* The first day a new cut may begin on, when `day` is too soon; null when it may begin then. */
+function cutWait(day){
+  day=day||today();
+  const cur=ST.food&&ST.food.phase; if(isRec(cur)&&cur.kind==='cut')return null;
+  const r=cutRun(day); if(!r.end||!(r.capped||DIET.LEN.cutMax-r.weeks<1))return null;
+  return addDays(r.end,CUT_REST);
+}
+/* The longest a cut may be set to, in whole weeks from its start: the one that runs, or one that starts on `day`. */
+function cutLongest(preset,day){
+  const cur=ST.food&&ST.food.phase, on=isRec(cur)&&cur.kind==='cut'&&isDay(cur.start)&&cur.start<=today();
+  const cap=cutCap(preset), n=on?dayGap(cur.start,today())/7+cap-cutRun().weeks:cap-cutRun(isDay(day)?day:today()).weeks;
+  return Math.max(1,Math.floor(n+0.001));
+}
+/* Whether the aggressive pace still fits: it is for a cut of up to fastCutMax weeks, those already done included. */
+function cutFastOk(day){
+  const cur=ST.food&&ST.food.phase;
+  if(isRec(cur)&&cur.kind==='cut'&&cur.preset==='fast')return true;
+  return DIET.LEN.fastCutMax-cutRun(day).weeks>=1;
+}
+/* Where the running cut stands against its limit: {left: weeks, last: the last day of it, max, off}, or null. */
+function cutCapNow(){
+  const ph=ST.food&&ST.food.phase; if(!isRec(ph)||ph.kind!=='cut'||!isDay(ph.start)||ph.start>today())return null;
+  const r=cutRun(), max=cutCap(ph.preset), left=max-r.weeks, seen=String(ST.food.cutSoon||'').split(';');
+  let end=addDays(today(),Math.max(0,Math.ceil(left*7-0.001)));
+  const said=seen[0]===String(ph.id)&&isDay(seen[1])?addDays(seen[1],7):null;
+  if(said&&said>end)end=said;
+  return{left,max,off:r.off,weeks:r.weeks,end,said:!!said};
+}
+/* The limit reached: maintenance from today. Called with phaseDue, where state arrives, never while drawing.
+   The person hears of it first: in the last week the day is written down (food.cutSoon 'phase;day', the card shows it),
+   and the change waits until seven days after that, so an app opened after a month away does not change the calories unasked.
+   Both devices make the same phase of it: its id and stamp come from the cut's own, and anything decided later wins. */
+function cutCapDue(){
+  const f=ST.food, c=cutCapNow(); if(!c)return false;
+  const ph=f.phase;
+  /* More than a week left again (a slower pace, a week that did not count): what was said is no longer so, and it will be
+     said again in its time. */
+  if(c.left>1){if(!c.said)return false;f.cutSoon='';return true}
+  if(!c.said){f.cutSoon=ph.id+';'+today();return true}
+  if(c.left>0.001||c.end>today())return false;
+  const n=ph.next; rampStart();
+  ph.end=today();ph.next=null;ph.capped=true;
+  f.phases=[ph].concat((f.phases||[]).filter(x=>!(x&&x.id&&x.id===ph.id))).slice(0,40);
+  f.phase=Object.assign(dietNewPhase('maintain',{id:ph.id+'-m',start:today(),startW:trendAt(trendSeries(30),today()),afterCutWeeks:c.weeks}),
+    {fresh:false,cap:true,at:ph.at?ph.at+1:Date.now()});
+  if(isRec(n)&&isDay(n.start)){
+    const from=addDays(today(),CUT_REST);
+    f.phase.next=n.kind==='cut'&&n.start<from?Object.assign({},n,{start:from}):n;
+  }
+  if(ST.profile)ST.profile.goal='maintain';
+  phaseNote('cutCapDue: the cut reached its limit',f.phase,{note:Math.round(c.weeks*10)/10+' weeks, '+c.off+' not counted'});
+  retarget();
+  return true;
+}
+/* After a cut that reached its limit: {from: the first day a new one may begin, best: the day the advised maintenance is
+   over}, until the first of them has come. */
+function cutRestNow(){
+  const ph=ST.food&&ST.food.phase; if(!isRec(ph)||ph.kind!=='maintain'||ph.cap!==true||!isDay(ph.start))return null;
+  const from=addDays(ph.start,CUT_REST);if(from<=today())return null;
+  const best=ph.weeks>0?addDays(ph.start,ph.weeks*7):from;return{from,best:best>from?best:from};
+}
+/* The week that has just finished, when it was no cut and nobody has answered yet: cutWeekRead's figures, `goal` (the
+   target then) and `add` (one more week fits the planned length). */
+function cutWeekOff(){
+  const f=ST.food, ph=f&&f.phase; if(!isRec(ph)||ph.kind!=='cut'||!isDay(ph.start))return null;
+  const n=Math.floor(dayGap(ph.start,today())/7); if(n<1)return null;
+  const from=addDays(ph.start,7*(n-1)); if(f.cutWkSeen===from)return null;
+  const r=cutWeekRead(from,trendSeries(28)); if(!r.off)return null;
+  const g=targetOver(from,addDays(from,7));
+  return Object.assign(r,{n,goal:g?Math.round(g):null,add:ph.weeks>0&&ph.weeks<cutLongest(ph.preset)});
+}
+function cutWeekAnswer(add){
+  const o=cutWeekOff(); if(!o)return false;
+  const ph=ST.food.phase;
+  if(add&&o.add){ph.weeks+=1;ph.at=stampAt();phaseNote('cutWeekAnswer: a week that was no cut, one more added',ph)}
+  ST.food.cutWkSeen=o.from;
+  return save();
+}
 /* Begin a phase, or re-aim the one that is running. Changing only the rate or
    the length of the same phase archives nothing; a different kind closes the
    old phase and opens a new one. The measured expenditure carries across —
@@ -496,6 +640,14 @@ function startPhase(o){
   o=o||{};
   const f=ST.food, cur=curPhase(), asked=dietKind(o.kind||cur.kind), kind=phaseKindFor(asked);
   if(kind!==asked)o=Object.assign({},o,{preset:undefined});
+  if(kind==='cut'){
+    let day=isDay(o.start)?o.start:today(), wait=cur.kind==='cut'?null:cutWait(day);
+    /* A first day in the past, inside the last cut or its rest: the cut begins on the day that rest ended. */
+    while(wait&&wait>day&&wait<=today()){day=wait;wait=cutWait(day);o=Object.assign({},o,{start:day})}
+    if(wait){const n=planPhase(Object.assign({},o,{kind,start:wait}));return{phase:curPhase(),targets:null,swapped:false,planned:n?n.start:null}}
+    /* The aggressive pace is for a short cut: past it, the pace stays as it was. */
+    if(o.preset==='fast'&&!cutFastOk(day))o=Object.assign({},o,{preset:cur.kind==='cut'?cur.preset:'rec'});
+  }
   /* Starting now answers any phase that was planned for later: it is dropped
      as a value (null), so the drop travels to the other device. */
   cur.next=null;
@@ -503,7 +655,13 @@ function startPhase(o){
     const p=dietPreset(kind,o.preset||cur.preset);
     cur.preset=p.id;cur.pct=p.pct;
     if(o.weeks!==undefined)cur.weeks=o.weeks>0?Math.round(o.weeks):null;
-    if(o.start!==undefined)cur.start=isDay(o.start)?o.start:null;
+    if(o.start!==undefined&&o.start!==cur.start){
+      /* A cut moved to a later first day is still the same weeks in a row: they count from the day it was really begun
+         (`first`). A day typed further back by mistake is not that day, so putting it right gives the weeks back. */
+      const first=kind==='cut'?(isDay(cur.first)?cur.first:cur.start):null;
+      cur.start=isDay(o.start)?o.start:first;cur.first=first;cur.from=first&&first<cur.start?first:null;
+    }
+    if(kind==='cut'&&cur.weeks>0)cur.weeks=Math.min(o.weeks>0?Math.max(cur.weeks,phaseWeek(cur)||1):cur.weeks,cutLongest(cur.preset));      // never shorter than it already is
     /* Aimed. Stored as a value, never as a missing field: a deletion cannot
        travel between devices, so `delete` here left the card asking for a
        rate that had already been chosen — see the stamp rule in sync.js. */
@@ -512,6 +670,7 @@ function startPhase(o){
     cur.end=today(); f.phases=[cur].concat(f.phases||[]).slice(0,40);
     f.phase=dietNewPhase(kind,{id:uid(),preset:o.preset,weeks:o.weeks,start:isDay(o.start)?o.start:today(),
       startW:trendAt(trendSeries(30),today()),afterCutWeeks:cutWeeks(cur)});
+    if(kind==='cut'){cutFit(f.phase);if(f.phase.start<today())f.phase.first=today()}
     ST.profile.goal=kind;
     f.phase.fresh=false;
   }
@@ -537,8 +696,14 @@ const PHASE_PLAN_AHEAD=84, PHASE_PLAN_BACK=56;      // days: 12 weeks ahead, 8 b
    correction (further only to keep the start it already has), 12 ahead. */
 function phaseStartRange(kind){
   const cur=curPhase(), back=addDays(today(),-PHASE_PLAN_BACK);
-  const min=dietKind(kind||cur.kind)===cur.kind&&isDay(cur.start)&&cur.start<back?cur.start:back;
+  const same=dietKind(kind||cur.kind)===cur.kind, wait=!same&&dietKind(kind)==='cut'?cutWait():null;      // not before the rest is over
+  const min=wait||(same&&isDay(cur.start)&&cur.start<back?cur.start:back);
   return{min,max:addDays(today(),PHASE_PLAN_AHEAD)};
+}
+/* A new cut is no longer than what is left of the limit. */
+function cutFit(ph){
+  const m=isDay(ph.start)&&ph.start<=today()?cutLongest(ph.preset):cutLongest(ph.preset,ph.start);
+  ph.weeks=ph.weeks>0?Math.min(ph.weeks,m):m;
 }
 function planPhase(o){
   o=o||{};
@@ -546,10 +711,11 @@ function planPhase(o){
   const cur=curPhase(), asked=dietKind(o.kind||cur.kind);
   const kind=o.resume===true&&!(typeof ageMinorNow==='function'&&ageMinorNow())?asked:phaseKindFor(asked), r=phaseStartRange(kind);
   if(!isDay(o.start)||o.start<=today()||o.start>r.max)return null;
-  const p=dietPreset(kind,kind===asked?o.preset:undefined), at=Date.now();
-  cur.next={id:uid(),kind,preset:p.id,weeks:o.weeks>0?Math.round(o.weeks):null,start:o.start,at,bridge:!!o.bridge};
+  const start=kind==='cut'&&cutWait(o.start)||o.start;
+  const p=dietPreset(kind,kind!==asked?undefined:kind==='cut'&&o.preset==='fast'&&!cutFastOk(start)?'rec':o.preset), at=Date.now();
+  cur.next={id:uid(),kind,preset:p.id,weeks:o.weeks>0?Math.round(o.weeks):null,start,at,bridge:!!o.bridge};
   cur.at=at;                           // planning is a decision about the running phase
-  phaseNote('planPhase',cur,{note:kind+'/'+p.id+' from '+o.start});
+  phaseNote('planPhase',cur,{note:kind+'/'+p.id+' from '+start});
   save();
   return cur.next;
 }
@@ -558,20 +724,30 @@ function planPhase(o){
    Called where state arrives and when the app comes back to the screen —
    never while drawing. */
 function phaseDue(){
+  const began=phasePlanDue();
+  return cutCapDue()||began;      // and a cut that has reached its limit ends (cutCapDue)
+}
+function phasePlanDue(){
   const f=ST.food; if(!f||!isRec(f.phase))return false;
   const cur=f.phase, n=cur.next;
   if(!isRec(n)||!isDay(n.start)||n.start>today())return false;
+  /* A cut planned before the limit was known, and too soon after the last one: it waits for its day. */
+  const wait=dietKind(n.kind)==='cut'?cutWait(n.start):null;
+  if(wait&&wait>n.start){n.start=wait;if(wait>today())return true}
   const kind=dietKind(n.kind), p=dietPreset(kind,n.preset), at=n.at||cur.at||Date.now();
   if(n.bridge===true)rampStart(n.start);   // from maintenance to the new goal, step by step too
   cur.next=null;
   if(kind===cur.kind){
+    if(kind==='cut'&&isDay(cur.start)){cur.from=isDay(cur.from)?cur.from:cur.start;cur.first=isDay(cur.first)?cur.first:cur.start}   // still the same weeks in a row (cutRun)
     cur.preset=p.id;cur.pct=p.pct;cur.weeks=n.weeks>0?n.weeks:null;cur.start=n.start;cur.fresh=false;
+    if(kind==='cut')cutFit(cur);
     cur.startW=trendAt(trendSeries(30),n.start)||cur.startW;
   }else{
     cur.end=n.start;
     f.phases=[cur].concat((f.phases||[]).filter(x=>!(x&&x.id&&x.id===cur.id))).slice(0,40);
     f.phase=dietNewPhase(kind,{id:n.id,preset:p.id,weeks:n.weeks>0?n.weeks:undefined,start:n.start,
       startW:trendAt(trendSeries(30),n.start),afterCutWeeks:cutWeeks(cur)});
+    if(kind==='cut')cutFit(f.phase);
     f.phase.fresh=false;
   }
   f.phase.at=at;
@@ -843,7 +1019,8 @@ function stopNote(st){
 /* Length and body fat, for the phase that is running. */
 function phaseNotes(ph,lean){
   const last=foodState().phases.find(p=>p.kind==='cut'&&isDay(p.end));
-  return dietPhaseFlags({kind:ph.kind,preset:ph.preset,weeksIn:phaseWeek(ph),sex:SEX(),
+  const wk=phaseWeek(ph), off=ph.kind==='cut'&&wk!=null?cutRun().off:0;      // a week that was no cut is not a week of it
+  return dietPhaseFlags({kind:ph.kind,preset:ph.preset,weeksIn:wk==null?null:Math.max(1,wk-off),sex:SEX(),
     bf:lean?{pct:lean.pct,date:lean.date,ageDays:lean.ageDays}:null,
     lastCut:last&&ph.kind==='cut'&&ph.start?{weeks:cutWeeks(last),daysAgo:dayGap(last.end,ph.start)}:null});
 }
@@ -1305,6 +1482,8 @@ function breakOffer(){
   const ph=curPhase(); if(ph.kind!=='cut'||!isDay(ph.start)||isRec(ph.next))return null;
   const done=Math.floor(Math.max(0,phaseDays(ph))/7);
   if(done<BREAK.after)return null;
+  /* In its last week the cut ends in maintenance anyway (cutCapDue): there is nothing to go back to after a break. */
+  if(cutCap(ph.preset)-cutRun().weeks<=1)return null;
   return{weeksIn:done,weeks:BREAK.weeks.slice(),rec:done>=BREAK.twoFrom?2:1};
 }
 function dietBreak(weeks){

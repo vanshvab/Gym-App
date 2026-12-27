@@ -38,6 +38,9 @@ free Cloudflare plan is redesigned. Read the current limits in Cloudflare's docu
 4. Severe pain, chest pain, dizziness or unusual breathlessness means stop: said on the safety screen, on "It hurts" and on
    "When to see a doctor". The safety screen comes before the first workout, and its version and date are recorded.
 5. Calories: the floor and the limits on the pace of loss are never weakened. No deficit under 18.
+   A cut runs at most 12 weeks in a row (6 at the aggressive pace), then the app goes over to maintenance, after a week's
+   notice; a new cut waits two weeks, better up to a month (Ivan, 27 Dec: «До місяця макс»). A week the food log shows was no deficit is
+   named as such and does not count (Ivan, 27 Dec: «12 тижнів це максимум по сушці», «це не вважається сушкою»).
 6. Too little data is silence. Advice shows the numbers it comes from.
 
 **Words the app, the store pages and the AI do not use about a person:** treats, cures, rehabilitation, safe for you, healed,

@@ -53,7 +53,7 @@ const DIET_SRC={
 /* Every constant of the model in one place. Nothing below is tuned by feel:
    each line has its paragraph in NUTRITION.md. */
 /* Weeks after which the phase card offers to stop and review (S145). */
-const DIET_REVIEW={cut:16,bulk:26};   // @source S145
+const DIET_REVIEW={cut:12,bulk:26};   // @source S145
 const DIET={  // @source S01
   PROTEIN:{
     lo:1.6, hi:2.2,         // g/kg bodyweight: the plateau and the top of its interval [morton2018]
@@ -162,10 +162,12 @@ const DIET={  // @source S01
     f :{ea:30, bf:{low:18, soft:23, hard:28}, fibre:25},
     '':{ea:30, bf:null,                       fibre:25}
   },
-  /* cutMax 12 → 16 and bulkReview 16 → 26 weeks (Ivan, 21 Dec, «твої
-     рекомендації я всі приймаю»): a gentle offer to stop and review, not a
-     red flag; from week 8 of a cut a diet break is offered (BREAK, S144). */
-  LEN:{cutMax:DIET_REVIEW.cut, fastCutMax:6, bulkReview:DIET_REVIEW.bulk, maintAfterCut:2/3},   // weeks [rpLoss][rpMinicut][rpGain][rpMaint]
+  /* cutMax is the most weeks of a cut in a row, 12 for everyone (Ivan, 27 Dec:
+     «12 тижнів це максимум по сушці»; it was a review mark at 16 from 21 Dec):
+     at it the app goes over to maintenance (nutrition.js cutCapDue, S420).
+     bulkReview 26 (Ivan, 21 Dec) stays a gentle offer to stop and review.
+     From week 8 of a cut a diet break is offered (BREAK, S144). */
+  LEN:{cutMax:DIET_REVIEW.cut, fastCutMax:6, bulkReview:DIET_REVIEW.bulk, maintAfterCut:2/3, maintMin:2, maintMax:4},   // weeks [rpLoss][rpMinicut][rpGain][rpMaint]; 2 to 4: S420
   MAINT_BAND:0.1,           // per cent of bodyweight a week that still counts as holding
   DEFICIT_HARD:500          // kcal a day past which lean mass stops being safe [murphy2022]
 };
@@ -240,14 +242,16 @@ const dietFix=(n,d)=>{const k=Math.pow(10,d==null?1:d);return Math.round(n*k)/k}
 /* A phase: what is being done, since when, how fast and for how long.
    `start` is null when nobody said when it began — a phase carried over from
    before the app knew about phases is not given an invented first day.     */
+const maintWeeks=n=>Math.max(DIET.LEN.maintMin,Math.min(DIET.LEN.maintMax,Math.round(n*DIET.LEN.maintAfterCut)));
 function dietNewPhase(kind,o){
   o=o||{}; kind=dietKind(kind);
   const p=dietPreset(kind,o.preset);
   let weeks=o.weeks===undefined?p.weeks:o.weeks;
-  /* RP: maintenance after a cut runs about two thirds of the cut's length.
-     A cut of under two weeks is not a diet there is anything to recover from. */
+  /* Maintenance after a cut: RP's two thirds of its length, held between two weeks (Nippard's break) and a month
+     (Ivan, 27 Dec: of eight weeks «Дофіга», then «До місяця макс. Орієнтуйся на RP strength and Jeff Nippard»; S420).
+     It is a suggestion: staying longer is always open. A cut of under two weeks is not a diet there is anything to recover from. */
   if(kind==='maintain'&&o.weeks===undefined&&o.afterCutWeeks>=2)
-    weeks=Math.max(1,Math.round(o.afterCutWeeks*DIET.LEN.maintAfterCut));
+    weeks=maintWeeks(o.afterCutWeeks);
   return{id:o.id||null,kind,preset:p.id,pct:p.pct,start:o.start||null,
     weeks:weeks>0?Math.round(weeks):null,startW:o.startW>0?o.startW:null};
 }
@@ -527,7 +531,7 @@ function dietPhaseFlags(o){
     wk=o.weeksIn, bf=o.bf&&o.bf.pct>0?o.bf:null;
   if(kind==='cut'){
     if(wk!=null&&wk>L.cutMax)out.push({k:'cool',code:'cutLong',t:t('food.flagCutLongT',{wk:wk}),
-      p:t('food.flagCutLongP',{max:L.cutMax,n:Math.max(1,Math.round(wk*L.maintAfterCut))})});
+      p:t('food.flagCutLongP',{max:L.cutMax,min:L.maintMin,n:L.maintMax})});
     else if(wk!=null&&o.preset==='fast'&&wk>L.fastCutMax)out.push({k:'warn',code:'fastCutLong',t:'Агресивний темп довше шести тижнів',
       p:'Темп 0,75–1% на тиждень розрахований на короткий відрізок: у RP це мінікат на 2–6 тижнів. Далі — або повільніше, або підтримка.'});
     /* What the floor really stands on without an estimate: a lean build for
@@ -545,9 +549,9 @@ function dietPhaseFlags(o){
         p:'На такому жирі в дефіциті першими платять цикл і кістка, а не мʼязи: утворення кісткової тканини пригнічується вже на доступності енергії 30 ккал на кг безжирової маси. Сповільни темп або перейди на підтримку. Якщо ведеш цикл — довший за 35 днів або три пропущені поспіль це той самий сигнал, тільки виміряний.'}
       :{k:'warn',code:'bfLow',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: далі сушка дорожчає',
         p:'Що менше жиру лишається, то більша частка втрати припадає на мʼязи. Сповільнюй темп або переходь на підтримку.'});
-    if(o.lastCut&&o.lastCut.weeks>0&&o.lastCut.daysAgo!=null&&o.lastCut.daysAgo<o.lastCut.weeks*7*L.maintAfterCut)
-      out.push({k:'warn',code:'maintShort',t:'Нова сушка надто скоро після попередньої',
-        p:'RP радить підтримку приблизно на дві третини тривалості сушки, перш ніж різати знову.'});
+    if(o.lastCut&&o.lastCut.weeks>0&&o.lastCut.daysAgo!=null&&o.lastCut.daysAgo<7*L.maintMin)
+      out.push({k:'warn',code:'maintShort',t:t('food.flagMaintShortT'),
+        p:t('food.flagMaintShortP',{n:L.maintMin})});
   }
   if(kind==='bulk'){
     if(B&&bf&&bf.pct>=B.hard)out.push({k:'bad',code:'bfCeiling',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: верх розумного діапазону',

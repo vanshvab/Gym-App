@@ -127,7 +127,7 @@ function wizGoal(){
       '<input type="text" inputmode="decimal" autocomplete="off" step="0.1"  value="'+esc(SW.goalW||'')+
       '" placeholder="'+(w?fmtNum(fnum(w,1)):'—')+'" oninput="SW.goalW=decNum(this.value)||null"></label>'+
     '<label class="field grow"><span>Тижнів</span>'+
-      '<input type="number" inputmode="numeric" min="1" max="104" value="'+esc(SW.weeks||'')+
+      '<input type="number" inputmode="numeric" min="1" max="'+(SW.kind==='cut'?cutLongest(SW.preset):104)+'" value="'+esc(SW.weeks||'')+
       '" placeholder="8" oninput="SW.weeks=+this.value||null"></label></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">'+esc(PHASE_LEN[SW.kind]||'')+'</p>'+
     (hint?'<p class="tiny dim" style="margin:8px 0 0">'+esc(hint)+'</p>':'')+
@@ -159,8 +159,11 @@ function wizApply(){
     ST.settings.meals=clamp(Math.round(+SW.meals)||4,2,8);
     ST.profile.goalW=SW.goalW>0?SW.goalW:null;
     ST.profile.goal=SW.kind;
-    startPhase({kind:SW.kind,preset:SW.preset,
-      weeks:SW.weeks>0?Math.min(SW.weeks,104):null,start:today()});
+    const r=startPhase({kind:SW.kind,preset:SW.preset,
+      weeks:SW.weeks>0?Math.min(SW.weeks,104):null,
+      start:SW.kind==='cut'&&curPhase().kind==='cut'&&curPhase().start?undefined:today()});      // a cut goes on from its own first day
+    /* too soon after the last cut: planned for its first free day (domain/nutrition.js cutWait) */
+    if(r.planned)toast(t('food.phPlanned',{kind:tr(DIET_KIND_N.cut),date:fmtDate(r.planned,{day:'numeric',month:'long'})}),{kind:'info'});
     save();
     SW.i=wizSteps().length-1;
     wizDraw();

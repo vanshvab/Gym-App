@@ -181,6 +181,7 @@ function phaseSheet(){
   const ph=curPhase(), lean=leanMass(), n=ph.next;
   const src=n&&n.start>today()?n:ph;
   PH={kind:src.kind,was:ph.kind,preset:src.preset,weeks:src.weeks||'',start:src.start||'',bf:lean?lean.pct:'',meals:mealsPerDay()};
+  phaseFit();
   go('phase',{});
 }
 /* A pill was tapped: redraw in place, keeping what was typed. */
@@ -203,10 +204,18 @@ function phaseKind(k){
   if(ageCutAsk(k,function(){phaseKind(k)}))return;   // no deficit before the age is known
   phaseRead();PH.kind=dietKind(k);
   const p=dietPreset(PH.kind);PH.preset=p.id;PH.weeks=p.weeks||'';
-  if(PH.kind!==PH.was)PH.start=today();
+  if(PH.kind!==PH.was)PH.start=PH.kind==='cut'&&cutWait()||today();
+  phaseFit();
   phaseDraw();
 }
-function phasePick(id){phaseRead();const p=dietPreset(PH.kind,id);PH.preset=p.id;if(p.weeks)PH.weeks=p.weeks;phaseDraw()}
+function phasePick(id){
+  if(PH.kind==='cut'&&id==='fast'&&!cutFastOk(phaseFrom())){toast(t('food.ccFast',{n:DIET.LEN.fastCutMax}));return}
+  phaseRead();const p=dietPreset(PH.kind,id);PH.preset=p.id;if(p.weeks)PH.weeks=p.weeks;phaseFit();phaseDraw();
+}
+/* A cut has a longest length (domain/nutrition.js cutLongest); the other phases do not. */
+const phaseFrom=()=>isDay(PH.start)&&PH.start>today()?PH.start:today();
+const phaseMost=()=>PH.kind==='cut'?cutLongest(PH.preset,phaseFrom()):104;
+function phaseFit(){if(PH.kind==='cut')PH.weeks=Math.min(Math.round(+PH.weeks)||104,phaseMost())}
 /* The RP length note per kind. Read through getters so the wizard, which
    looks it up by kind, gets the current language too. */
 const PHASE_LEN={get bulk(){return t('food.phLenBulk')},get cut(){return t('food.phLenCut')},get maintain(){return t('food.phLenMaint')}};
@@ -214,26 +223,27 @@ const PHASE_LEN={get bulk(){return t('food.phLenBulk')},get cut(){return t('food
 function phaseWeeks(d){
   phaseRead();
   const w=Math.round(+PH.weeks)||0, n=w+d;
-  PH.weeks=n<1?'':Math.min(n,104);
+  PH.weeks=n<1?(PH.kind==='cut'?1:''):Math.min(n,phaseMost());
   phaseDraw();
 }
-function phaseStartSet(v){phaseRead();if(isDay(v))PH.start=v;phaseDraw()}
+function phaseStartSet(v){phaseRead();if(isDay(v))PH.start=v;phaseFit();phaseDraw()}
 const phaseDay=d=>fmtDate(d,{weekday:'short',day:'numeric',month:'short'});
 function phaseDuration(){
   const r=phaseStartRange(PH.kind), st=isDay(PH.start)?PH.start:'', wk=Math.round(+PH.weeks)||0;
   const end=st&&wk?addDays(st,wk*7):'';
   const stepBtn=(d,ic,lbl,off)=>'<button type="button" class="k-icon" aria-label="'+esc(t(lbl))+'"'+(off?' disabled':'')+' onclick="phaseWeeks('+d+')">'+icon(ic,18)+'</button>';
   const dur='<div class="k-row phdur" id="ph_dur"><span class="k-main"><span class="k-label">'+esc(t('food.phDuration'))+'</span></span>'+
-    '<span class="phstep">'+stepBtn(-1,'minus','food.phLess',!wk)+
+    '<span class="phstep">'+stepBtn(-1,'minus','food.phLess',PH.kind==='cut'?wk<=1:!wk)+
       '<output class="num" id="ph_w" aria-live="polite">'+esc(wk?t('food.phWeeks',{n:wk}):t('food.phNoEnd'))+'</output>'+
-      stepBtn(1,'plus','food.phMore',wk>=104)+'</span></div>';
+      stepBtn(1,'plus','food.phMore',wk>=phaseMost())+'</span></div>';
   /* The start: the row shows the date; a tap opens the wheels under it across the whole card (Ivan, 13 Dec 19:39:
      the wheels were fine, they did not fit and did not go into the future). 8 weeks back to 12 ahead. */
   const start='<div class="k-row phstart">'+dtField('ph_s',{kind:'date',value:st,start:today(),min:r.min,max:r.max,label:t('food.phStart'),empty:'—',onpick:phaseStartSet})+'</div>';
   const rows=[dur,start];
   if(end)rows.push(uiRow({label:t('food.phEnd'),raw:true,value:phaseDay(end)}));
   const later=st&&st>today()?'<p class="tiny muted phnote"><b class="phwhen">'+esc(t('food.phStartsOn',{date:phaseDay(st),when:t('food.phInDays',{n:dayGap(today(),st)})}))+'</b><br>'+esc(t('food.phUntil'))+'</p>':'';
-  return'<div class="sectitle">'+esc(t('food.phWhen'))+'</div>'+uiStack(uiList(rows),later,'<p class="tiny muted phnote">'+esc(PHASE_LEN[PH.kind])+'</p>');
+  const wait=PH.kind==='cut'&&cutWait()?'<p class="tiny muted phnote" id="ph_wait">'+esc(t('food.ccWaitP'))+'</p>':'';
+  return'<div class="sectitle">'+esc(t('food.phWhen'))+'</div>'+uiStack(uiList(rows),later,wait,'<p class="tiny muted phnote">'+esc(PHASE_LEN[PH.kind])+'</p>');
 }
 function phaseBody(){
   const w=trendAt(trendSeries(30),today());
@@ -275,7 +285,7 @@ function phaseSave(){
     if(!(bf>=3&&bf<=60)){toast(t('food.phBfRange'));return}
     if(!lean||lean.pct!==bf)setBodyFat(bf);
   }
-  const wk=Math.round(+PH.weeks), weeks=wk>0?Math.min(wk,104):null;
+  const wk=Math.round(+PH.weeks), weeks=wk>0?Math.min(wk,phaseMost()):null;
   const start=isDay(PH.start)?PH.start:null, r=phaseStartRange(PH.kind);
   if(start&&(start<r.min||start>r.max)){toast(t('food.phOutOfRange',{min:phaseDay(r.min),max:phaseDay(r.max)}));return}
   ST.settings.meals=clamp(Math.round(+PH.meals)||4,2,8);

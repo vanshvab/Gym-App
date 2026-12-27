@@ -27,30 +27,30 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     is(await ev(()=>!!document.querySelector('.yp-ch')),false,'a chart before the plan is made');
   });
   await t('"Make the plan" starts it, and the phase and the calories stay as they were',async()=>{
-    const b=await body();await press('.yp .k-bar','Make the plan');is(await list(),['cut 8','maintain 5','bulk 16']);is(await body(),b);
+    const b=await body();await press('.yp .k-bar','Make the plan');is(await list(),['cut 8','maintain 4','bulk 16']);is(await body(),b);
     ok(await ev(()=>!!yearOn()&&!!document.querySelector('.yp-ch')));is(await text('.yp-3 div:nth-child(1) small:last-child'),'week 2');
   });
-  await t('a period opens on its own screen; Save shows after a change; 78 kg makes the cut 13 weeks',async()=>{
+  await t('a period opens on its own screen; Save shows after a change; 79 kg makes the cut 11 weeks',async()=>{
     await tap('.yp-p');is((await nav()).pop(),'yearper');const idle=()=>ev(()=>document.querySelector('.yp .k-bar .k-btn').classList.contains('k-idle'));is(await idle(),true);
-    await press('#yps_by','To a weight');await type('#yp_goal','78');is(await idle(),false);
-    ok(/84 → 78 kg by the plan/.test(await text('#ypres')),await text('#ypres'));await press('.yp .k-bar','Save');
-    is(await nav(),['strategy','yearplan']);is(await list(),['cut 13','maintain 5','bulk 16']);is(await text('.yp-top h2').then(s=>s.slice(0,7)),'84 → 78');
+    await press('#yps_by','To a weight');await type('#yp_goal','79');is(await idle(),false);
+    ok(/84 → 79 kg by the plan/.test(await text('#ypres')),await text('#ypres'));await press('.yp .k-bar','Save');
+    is(await nav(),['strategy','yearplan']);is(await list(),['cut 11','maintain 4','bulk 16']);is(await text('.yp-top h2').then(s=>s.slice(0,7)),'84 → 79');
   });
   await t('what is refused says why in one line and cannot be saved',async()=>{
     await tap('.yp-p');await type('#yp_goal','59');
     is(await text('#ypres'),'For your height a weight under 60.7 kg is already too low. End the cut at 60.7 kg or higher.');
-    is(await ev(()=>document.querySelector('.yp .k-bar .k-btn').disabled),true);is((await list())[0],'cut 13');
+    is(await ev(()=>document.querySelector('.yp .k-bar .k-btn').disabled),true);is((await list())[0],'cut 11');
     await type('#yp_goal','86');ok(/must be under 83\.\d kg/.test(await text('#ypres')),await text('#ypres'));
   });
   await t('what was typed is there after the page was hidden and opened again',async()=>{
-    await type('#yp_goal','79');await ev(()=>window.dispatchEvent(new Event('pagehide')));await run("NAV=[{screen:'strategy',params:{}},{screen:'yearplan',params:{}}]");await tap('.yp-p');
-    is(await ev(()=>document.querySelector('#yp_goal').value),'79');ok(/→ 79 kg/.test(await text('#ypres')),'the result is of the old number: '+await text('#ypres'));await tap('.k-back');
+    await type('#yp_goal','80');await ev(()=>window.dispatchEvent(new Event('pagehide')));await run("NAV=[{screen:'strategy',params:{}},{screen:'yearplan',params:{}}]");await tap('.yp-p');
+    is(await ev(()=>document.querySelector('#yp_goal').value),'80');ok(/→ 80 kg/.test(await text('#ypres')),'the result is of the old number: '+await text('#ypres'));await tap('.k-back');
   });
   await t('the running period keeps its place in the order; maintenance and the bulk change places',async()=>{
     await tap('[onclick="yearMore()"]');await press('.sheet','Order and start');is((await nav()).pop(),'yearorder');
     is(await ev(()=>document.querySelectorAll('.yp-o:first-child button').length),0,'the running one can be moved');
     await tap('.yp-o:nth-child(3) button');is(await ev(()=>[...document.querySelectorAll('.yp-o b')].map(b=>b.textContent)),['Cut','Bulk','Maintenance']);
-    await press('.yp .k-bar','Save');is(await list(),['cut 13','bulk 16','maintain 5']);
+    await press('.yp .k-bar','Save');is(await list(),['cut 11','bulk 16','maintain 4']);
   });
   await t('the light gym week right before a start is a row of its own; without a start there is none',async()=>{
     const light=await ev(()=>{const c=yearCycles(yearOn()).find(m=>m.on&&m.light);return c&&c.light});
