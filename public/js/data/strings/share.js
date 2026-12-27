@@ -54,6 +54,7 @@ strings('share',{
   perMin:     ['kg every minute','кг щохвилини'],
   perMinSub:  ['{kg} kg in {min} min','{kg} кг за {min} хв'],
   year:       ['This year so far','Цього року загалом'],
+  factToday:  ['{kg} kg lifted today','Сьогодні піднято {kg} кг'],
   /* The objects of domain/share-things.js: the count with its noun (the card
      draws the number large and the noun under it) and what exactly was weighed. */
   'thing.barbell': [{one:"{n} Olympic barbell",other:"{n} Olympic barbells"},

@@ -385,7 +385,8 @@ function shareCardPhoto(L,c,col,spec,W,H,dark){
   }
   let top=L.top;
   if(img&&!dark){
-    const ph=Math.round(H*(fmt==='square'?.4:fmt==='post'?.48:.56));
+    /* the fun fact's tile (always there when a fact is) takes its room off the photo's height */
+    const ph=Math.round(H*(fmt==='square'?.4:fmt==='post'?.48:.56))-(shareFactOf(spec)&&fmt==='story'?60:0);
     sharePhoto(c,img,0,0,W,ph);
     const g=c.createLinearGradient(0,0,0,70);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');
     c.fillStyle=g;c.fillRect(0,0,W,70);
@@ -397,12 +398,16 @@ function shareCardPhoto(L,c,col,spec,W,H,dark){
   const onDark=!!(img&&dark);
   /* The place and minutes are said under the title, so the foot carries only the address. */
   if(fmt==='story'||!img){shareFoot(L,c,col,{},y);y-=24}
-  const rows=Math.min(d.bests.length,fmt==='story'?2:1);
+  const fh=shareFactRow(L,c,col,spec,y-(fmt==='story'||!img?6:0),onDark);
+  if(fh)y-=fh+(fmt==='story'||!img?6:0)+14;
+  /* The fact takes the room of a best: on a post or a square the bests go, a story keeps one. */
+  const rows=Math.min(d.bests.length,fmt==='story'?(fh?1:2):fh?0:1);
   y-=rows*32;
   shareBestRows(L,c,col,d,y,rows,onDark);
   /* With no photo, the workout's big numbers fill the top of the card, so the
      tiles would say them twice and the minutes are not repeated under the name. */
-  if(img){y-=8+58;shareTiles(L,c,col,d,y,onDark);y-=14}
+  /* Under a photo in light, a post or a square has room for the fact or the tiles: the fact says the volume, so the tiles go. */
+  if(img&&!(fh&&!dark&&fmt!=='story')){y-=8+58;shareTiles(L,c,col,d,y,onDark);y-=14}
   else y-=rows?16:0;
   c.fillStyle=onDark?'#B4B4BC':col.fg3;c.font=shareFont(13,500);
   const sub=[d.place,img&&d.min?t('share.min',{n:d.min}):''].filter(Boolean).join(' · ');
@@ -467,9 +472,11 @@ function shareCardBest(L,c,col,spec,W,H){
   shareFoot(L,c,col,d,y);y-=24;
   if(fmt!=='square'&&h.est){c.fillStyle=col.fg2;c.font=shareFont(13,500);
     shareText(L,c,t('share.est',{kg:h.est}),L.left,y,L.right-L.left);y-=22}
-  const lh=fmt==='story'?150:fmt==='post'?92:56;
-  shareLine(c,col,h.line||[],L.left,y-lh,L.right-L.left,lh);
-  y-=lh+18;
+  const fh=shareFactRow(L,c,col,spec,y-6,false);
+  if(fh)y-=fh+6+16;
+  const lh=fh?(fmt==='story'?110:fmt==='post'?40:0):(fmt==='story'?150:fmt==='post'?92:56);
+  if(lh){shareLine(c,col,h.line||[],L.left,y-lh,L.right-L.left,lh);y-=lh+18}
+  else y-=4;
   c.fillStyle=col.ok;c.font=shareFont(15,700);
   shareText(L,c,t('share.gain',{kg:fmtNum(h.gain),date:fmtD(h.was.date)}),L.left,y,L.right-L.left);
   y-=16;
@@ -548,6 +555,34 @@ function shareCardFact(L,c,col,spec,W,H){
   else sharePaintArt(c,img,best.at);
   L.art=best.at;
 }
+/* The fun fact as one tile on the photo and the record cards (Ivan, 27 Dec: «Якщо ділитися тренуванням, то завжди
+   повинен бути цікавий факт»): the count large, the object's name, what it counts, and the object itself at the end.
+   Today's total when it fits an object, otherwise the year's. Returns the tile's height, 0 when there is no fact. */
+const SHARE_ROW_H={story:66,post:58,square:52};
+function shareFactOf(spec){
+  const f=spec.fact; if(!f)return null;
+  if(f.day&&spec.art)return{p:f.day,art:spec.art,sub:t('share.factToday',{kg:shareKgText(f.day.total)})};
+  if(f.year&&spec.artYear)return{p:f.year,art:spec.artYear,sub:t('share.year')+' · '+shareKgText(f.yearKg)+' '+t('share.kg')};
+  return null;
+}
+function shareFactRow(L,c,col,spec,bottom,dark){
+  const x=shareFactOf(spec); if(!x)return 0;
+  const fmt=spec.fmt, h=SHARE_ROW_H[fmt], max=L.right-L.left, y=bottom-h;
+  c.fillStyle=dark?'rgba(29,29,33,.78)':col.tile;shareRound(c,L.left,y,max,h,14);c.fill();
+  const num=(x.p.exact?'':'≈ ')+fmtNum(x.p.shown), name=shareThingName(x.p.id,x.p.shown);
+  const mid=y+h/2, pic=Math.min(h-12,fmt==='story'?54:46);
+  c.fillStyle=dark?'#F5F5F7':col.fg;c.font=SHARE_BRAND.replace('{px}',fmt==='square'?20:24).replace('700','800');
+  const nw=Math.max(48,shareNum(L,c,num,L.left+14,mid+(fmt==='square'?7:9),110)+12), room=max-28-nw-pic-6;
+  c.fillStyle=dark?'#F5F5F7':col.fg;c.font=shareFont(fmt==='square'?13:14,700);
+  shareText(L,c,name,L.left+14+nw,mid-2,room);
+  c.fillStyle=dark?'#B4B4BC':col.fg3;c.font=shareFont(10.5,500);
+  shareText(L,c,x.sub,L.left+14+nw,mid+13,room);
+  const iw=x.art.naturalWidth||x.art.width, ih=x.art.naturalHeight||x.art.height, k=Math.min(pic/iw,pic/ih);
+  c.imageSmoothingQuality='high';
+  c.drawImage(x.art,L.right-10-iw*k,mid-ih*k/2,iw*k,ih*k);
+  L.fact=x.p.id;
+  return h;
+}
 /* The year's own object, small at the end of its row, in the room its words leave. */
 function shareRowArt(c,img,room,right,mid){
   const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, k=Math.min((room-10)/iw,42/ih);
@@ -579,9 +614,9 @@ function shareWorkoutCanvas(spec){
   const pad=fmt==='square'?22:26;
   const L={left:pad,right:W-pad,top:fmt==='story'?46:pad+14,bottom:H-(fmt==='story'?30:20),over:[],cut:[]};
   if(spec.kind==='best'&&spec.data.hero)shareCardBest(L,c,col,spec,W,H);
-  else if(spec.kind==='fact'&&spec.fact)shareCardFact(L,c,col,spec,W,H);
+  else if(spec.kind==='fact'&&spec.fact&&spec.fact.day)shareCardFact(L,c,col,spec,W,H);
   else shareCardPhoto(L,c,col,spec,W,H,dark);
-  cv.shareOverflow=L.over;cv.shareCut=L.cut;cv.shareArtAt=L.art||null;
+  cv.shareOverflow=L.over;cv.shareCut=L.cut;cv.shareArtAt=L.art||null;cv.shareFact=L.fact||(L.art?spec.fact.day.id:null);
   cv.shareW=W;cv.shareH=H;
   return cv;
 }
@@ -611,7 +646,7 @@ function shareFinSpec(){
   const d=ST.draft, sess=shareDraftSess(); if(!d||!sess)return null;
   const data=shareWorkout(sess,sessionMinutes(d,Date.now()));
   const fact=shareFact(sess);
-  const can={photo:true,best:!!data.hero,fact:!!fact};
+  const can={photo:true,best:!!data.hero,fact:!!(fact&&fact.day)};
   let kind=viewOf('share.kind','photo'); if(!can[kind])kind='photo';
   const fmt=SHARE_FMT[viewOf('share.fmt','story')]?viewOf('share.fmt','story'):'story';
   const pid=(d.fin&&d.fin.photo)||null, usePhoto=!!pid&&viewOf('share.photo','on')!=='off';
@@ -629,9 +664,11 @@ async function shareFinImg(spec){
    button both wait for this one load, so a card tapped away early is not sent without its picture. If the object
    cannot be read (it is in the app, so only a broken file), the photo card is drawn. */
 async function shareFinLoad(spec){
-  if(spec.kind==='fact'){
-    const yr=spec.fact.year, got=await Promise.all([shareArtLoad(spec.fact.day.id),yr&&spec.fmt==='story'?shareArtLoad(yr.id):null]);
-    spec.art=got[0];spec.artYear=got[1];if(!spec.art)spec.kind='photo';
+  /* Every card carries the fun fact (Ivan, 27 Dec), so its objects are loaded whatever card is chosen. */
+  if(spec.fact){
+    const f=spec.fact, got=await Promise.all([f.day?shareArtLoad(f.day.id):null,f.year?shareArtLoad(f.year.id):null]);
+    spec.art=got[0];spec.artYear=got[1];
+    if(spec.kind==='fact'&&!spec.art)spec.kind='photo';
   }
   spec.img=await shareFinImg(spec);
 }

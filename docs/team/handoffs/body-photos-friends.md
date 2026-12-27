@@ -243,6 +243,11 @@ Open:
   - New on 22 Dec: giraffe, gorilla, lion, moose, camel, great white shark, T. rex, orca. Left out because no source
     page could be opened: motorcycle, tractor, vending machine, bicycle.
   - The photo card with no photo shows the workout's big numbers (volume, time, sets) at the top.
+  - 27 Dec, Ivan: «Якщо ділитися тренуванням, то завжди повинен бути цікавий факт». The Photo and Best cards carry the
+    fact as one tile (`shareFactRow`: count, object, «N kg lifted today», the object's picture), in every shape; on a
+    post or a square it takes the place of a best (and of the tiles under a light photo, of the chart on a Best square).
+    A day with nothing on the bar fits no object: `shareFact` then gives the year so far (`day:null`), and Fun fact is
+    not offered as its own card. Branch `claude/project-thread-yluhqn`, waits for Ivan's yes to the pictures.
   - Body weight is on no card, so there is no switch for it. The feed post is left out: the workout already
     posts itself (cloudPush), and photos cannot go to the feed yet.
   - Tests: `test/share-things.test.js`, `test/share-card.test.js`; rows in state-persists, ia-map, the lint sweep

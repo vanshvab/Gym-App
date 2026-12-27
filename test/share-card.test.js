@@ -93,7 +93,7 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
         const ref=document.createElement('canvas').getContext('2d');ref.fillStyle=shareColors().bg;ref.fillRect(0,0,1,1);
         const bg=ref.getImageData(0,0,1,1).data;
         out.push({kind,fmt,img:!!img,w:cv.width,h:cv.height,want:SIZE[fmt].map(v=>v*SHARE_SCALE),over:(cv.shareOverflow||[]).concat((cv.shareCut||[]).filter(x=>/\d[\s,.]?…$/.test(x)).map(x=>'number cut: '+x)),
-          edge:[px[0],px[1],px[2]].join(','),bg:[bg[0],bg[1],bg[2]].join(',')});
+          edge:[px[0],px[1],px[2]].join(','),bg:[bg[0],bg[1],bg[2]].join(','),fact:cv.shareFact||null});
       }
       return{date:s.date,out};
     },ART_ON);
@@ -104,6 +104,11 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       const bad=cards.out.filter(x=>x.w!==x.want[0]||x.h!==x.want[1]||x.over.length)
         .map(x=>x.kind+'/'+x.fmt+(x.img?'+photo':'')+' '+x.w+'×'+x.h+' '+JSON.stringify(x.over));
       ok(!bad.length,bad.join('; '));
+    });
+    /* Ivan, 27 Dec: «Якщо ділитися тренуванням, то завжди повинен бути цікавий факт». */
+    await t(tag+': every workout card carries the fun fact with its object, whatever card and shape',async()=>{
+      const bad=cards.out.filter(x=>!x.fact).map(x=>x.kind+'/'+x.fmt+(x.img?'+photo':''));
+      ok(!bad.length,'no fun fact on: '+bad.join(', '));
     });
     await t(tag+': a card without a photo has the page colour at its edge',async()=>{
       const bad=cards.out.filter(x=>!x.img&&x.edge!==x.bg).map(x=>x.kind+'/'+x.fmt+' '+x.edge+' vs '+x.bg);
