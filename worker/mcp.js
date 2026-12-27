@@ -26,7 +26,6 @@
 import { randomHex, sha256Raw, sha256Hex, b64url, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
-import { LINK_IDS } from './links.js';
 import { openState, DAY, addD, r1, exName, sessionsOf, sessionOut, foodDays, weighIns, tapeRows, dailyRows, activityRows, activityOut } from './own-data.js';
 /* A set is read by the app's own rules, not a copy of them: what counts as a
    work set, its reps in reserve, the load it put on the body (the lifter's
@@ -376,14 +375,14 @@ const TOOLS = [
       const p = st.profile || {}, ss = sessionsOf(st), bw = (p.bw || []).filter(b => b && DAY.test(b.date || '')).sort((a, b) => a.date < b.date ? 1 : -1);
       const meso = (st.mesos || []).find(m => m && m.active) || null;
       const food = (st.food && Array.isArray(st.food.log) ? st.food.log : []);
-      const days = Object.keys(st.daily || {}).filter(d => DAY.test(d)).sort();
+      const days = dailyRows(st, {});
       return { profile: { goal: p.goal || null, sex: p.sex || null, born_year: p.born || null, height_cm: p.height || null, unit: (st.settings || {}).unit || 'kg' },
         bodyweight_latest: bw[0] ? { date: bw[0].date, kg: bw[0].kg } : null,
         training_block: meso ? { name: meso.name || null, start: meso.start || null, weeks: meso.weeks || null, goal: meso.goal || null, days: (meso.days || []).map(d => d && d.name) } : null,
         food_targets: st.food && st.food.goals ? st.food.goals : null,
         data: { sessions: ss.length, first_session: ss.length ? ss.map(s => s.date).sort()[0] : null, last_session: ss.length ? ss.map(s => s.date).sort().pop() : null,
           food_entries: food.length, bodyweight_entries: bw.length, measurement_entries: (p.ms || []).length,
-          recovery_days: days.length, activities: (st.activities || []).filter(x => x && !LINK_IDS.includes(x.via)).length } };
+          recovery_days: days.length, activities: activityRows(st, {}).length } };
     } },
   { name: 'get_workouts', title: 'Strength sessions',
     description: 'Strength sessions in a date range with every exercise and working set (kg, reps, RIR). For dumbbells and kettlebells kg is the weight of one. Default: last 28 days. Max 180 days.',
