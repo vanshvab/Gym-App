@@ -26,9 +26,16 @@ strings('profvis',{
   'loadErr':     ['The profile did not load.', 'Не вдалося завантажити профіль.'],
   'retry':       ['Try again', 'Спробувати ще'],
 
+  /* pronouns, in the reader's language (Ivan, 27 Dec: «використовуй їх українською … а не просто перепиши англійською»).
+     Ukrainian names the subject and the object form, as she/her does: вона/її, він/його, вони/їх. */
+  'pron.she':    ['she/her', 'вона/її'],
+  'pron.he':     ['he/him', 'він/його'],
+  'pron.they':   ['they/them', 'вони/їх'],
+  'pron.shethey':['she/they', 'вона/вони'],
+  'pron.hethey': ['he/they', 'він/вони'],
   'pron.none':   ['Not shown', 'Не вказувати'],
   'pron.own':    ['My own', 'Свій варіант'],
-  'pron.ownPh':  ['In any language', 'Будь-якою мовою'],
+  'pron.ownPh':  ['In your own words', 'Своїми словами'],
 
   /* what others see */
   'title':       ['What others see', 'Що бачать інші'],

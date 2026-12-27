@@ -19,10 +19,7 @@ const PV_KEYS=['photo','bio','pron','online','fig','stats','program','pdays','pw
 const PV_CLOSED=['program','sports'];        // new to others: closed until the person opens them
 const PV_FOUND=['photo','bio'];              // what a person is found by: the top switch leaves it
 const PV_BIO=160, PV_PRON_MAX=24;             // @source S384 — our own limits
-/* The same international forms in every language, so they are values and not texts to translate (Ivan, 27 Dec, of the
-   translated ones: «Не правильні займенники», «Укр були проблеми»). */
-const PV_PRON_FORMS={she:'she/her',he:'he/him',they:'they/them',shethey:'she/they',hethey:'he/they'};
-const PV_PRON=Object.keys(PV_PRON_FORMS);
+const PV_PRON=['she','he','they','shethey','hethey'];
 const PV_DAYS=28;                            // @source S384 — "the last 4 weeks"
 
 function pvRec(st){const r=((st||ST).settings||{}).profVis;return r&&typeof r==='object'&&typeof r.on==='boolean'?r:null}

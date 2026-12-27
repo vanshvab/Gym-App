@@ -91,7 +91,7 @@ function viewProfAbout(){
     '<label class="k-field"><span class="k-flabel">'+esc(t('profvis.bioL'))+'</span><textarea id="pa_bio" rows="3" maxlength="'+PV_BIO+'" placeholder="'+esc(t('profvis.bioPh'))+'" oninput="uiDirty(this)">'+esc(bio)+'</textarea></label>'+
     '<p class="st-foot">'+esc(t('profvis.bioWho'))+'</p>'+
     '<div class="k-group"><div class="k-sec">'+esc(t('profvis.k.pron'))+'</div><div class="k-chips" role="group" aria-label="'+esc(t('profvis.k.pron'))+'">'+
-      chip('',t('profvis.pron.none'))+PV_PRON.map(k=>chip(k,PV_PRON_FORMS[k])).join('')+chip('own',t('profvis.pron.own'))+'</div></div>'+uiHidden('pa_k',key)+
+      chip('',t('profvis.pron.none'))+PV_PRON.map(k=>chip(k,t(PV_PRON_NAMES[k]))).join('')+chip('own',t('profvis.pron.own'))+'</div></div>'+uiHidden('pa_k',key)+
     '<div id="pa_ownw"'+(own?'':' hidden')+'><label class="k-field"><input type="text" id="pa_own" maxlength="'+PV_PRON_MAX+'" autocomplete="off" autocapitalize="off" aria-label="'+esc(t('profvis.pron.own'))+'" placeholder="'+esc(t('profvis.pron.ownPh'))+'" value="'+esc(own?pr.slice(1):'')+'" oninput="uiDirty(this)"></label></div>'+
     '<p class="st-foot">'+esc(t('profvis.pronWho'))+'</p></div>',
     bar:uiBtn(t('profvis.save'),'paSave()','primary k-idle',' data-save')});
