@@ -40,6 +40,22 @@ const COACH_ORDER={bad:0,warn:1,cool:2,ok:3};
    Above it, up to the 45 % warning, the card says how many were heavier instead (oddity 14, 27 Dec: «RIR within the
    plan» was said with 8 failures of 137 and up to 45 % of sets heavier). */
 const RIR_OVER_OK=20;  // @source S428
+/* The note for planned days that load one muscle past MUSCLE_DAY_MAX in one workout: every day of week w not done yet
+   (di null; the coach), or one day (its day card, ui/screen-train.js). RP puts 8–12 sets per muscle per session as the
+   most; Remmert et al. 2025 found growth per session levels off near 11 sets counted with the assisting ones at half;
+   Nippard writes 6–8, up to 10–12 for back and legs (S09). The sheet says the recommended limit, the plan's figure, how
+   many over, and where the limit comes from (27 Dec, Ivan: «не зрозуміло, що є 12… немає де почитати»). */
+function dayHeavyNote(m,di,w){
+  if(!m)return null;
+  const heavy=[];
+  m.days.forEach((d,i)=>{if(di!=null?i!==di:dayDone(m,w,i))return;
+    dayOverload(m,i,w).forEach(o=>heavy.push({k:o.k,l:dayBare(d.name)+' · '+mnIn(o.k),v:o.v,of:MUSCLE_DAY_MAX}))});
+  if(!heavy.length)return null;
+  heavy.sort((a,b)=>b.v-a.v);
+  const top=heavy[0];
+  return{k:'warn',code:'dayheavy',t:t('coach.dayheavyT'),s:t('coach.dayheavyS',{n:heavy.length,max:MUSCLE_DAY_MAX}),items:heavy,unit:'',
+    p:t('coach.dayheavyP',{muscle:top.l,n:fmtNum(top.v),over:fmtNum(volR(top.v-MUSCLE_DAY_MAX)),max:MUSCLE_DAY_MAX})};
+}
 
 /* ---------- the week as it will be ----------
    The block counts weeks by progress (mesoWeek), so its week is one pass
@@ -170,18 +186,8 @@ function coach(){
       p:t(running?'coach.overmrvPRun':'coach.overmrvP')});
   }
 
-  /* A planned day that loads one muscle past MUSCLE_DAY_MAX in a workout (oddity 8, 27 Dec). RP puts 8–12 sets per muscle
-     per session as the most; Remmert et al. 2025 found growth per session levels off near 11 sets counted with the
-     assisting ones at half; Nippard writes 6–8, up to 10–12 for back and legs. The days and muscles, most first. */
-  if(running){
-    const wk1=mesoWeek(m), heavy=[];
-    m.days.forEach((d,di)=>{if(dayDone(m,wk1,di))return;dayOverload(m,di,wk1).forEach(o=>heavy.push({k:o.k,l:dayBare(d.name)+' · '+mnIn(o.k),v:o.v,of:MUSCLE_DAY_MAX}))});
-    if(heavy.length){
-      heavy.sort((a,b)=>b.v-a.v);
-      say({k:'warn',code:'dayheavy',t:t('coach.dayheavyT'),s:t('coach.dayheavyS',{n:heavy.length,max:MUSCLE_DAY_MAX}),items:heavy,unit:'',
-        p:t('coach.dayheavyP',{muscle:heavy[0].l,n:heavy[0].v,max:MUSCLE_DAY_MAX})});
-    }
-  }
+  /* A planned day that loads one muscle past MUSCLE_DAY_MAX in a workout (oddity 8, 27 Dec): dayHeavyNote, below. */
+  if(running){const n=dayHeavyNote(m,null,mesoWeek(m));if(n)say(n)}
 
   // 3. how close to failure the sets are
   const fa=failAudit(28);

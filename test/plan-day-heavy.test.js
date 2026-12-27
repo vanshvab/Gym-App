@@ -77,6 +77,12 @@ t('the coach says it in both languages, with the day, the muscle, its sets and t
     is(n.items[0].v,top.v,lang+' first item');
     is(n.items[0].l,'Upper Heavy · '+A.mnIn(top.k,lang),lang+' label');
     ok(n.p.indexOf(String(top.v).replace('.',lang==='uk'?',':'.'))>=0&&n.p.indexOf('12')>=0,lang+': '+n.p);
+    /* 27 Dec, Ivan: «не зрозуміло, що є 12… звідки воно бере» — the sheet names the limit as recommended, how many over, and its sources */
+    ok((lang==='en'?/^Recommended: up to 12 sets/:/^Рекомендовано: до 12 сетів/).test(n.p),lang+' limit first: '+n.p);
+    ok(n.p.indexOf(String(A.volR(top.v-12)).replace('.',lang==='uk'?',':'.'))>=0,lang+' how many over: '+n.p);
+    ok(/RP Strength/.test(n.p)&&/(Nippard|Ніппард)/.test(n.p)&&/2025/.test(n.p),lang+' sources: '+n.p);
+    const x=A.explainTemplate(n); ok(A.explainable(n)&&x&&x.do.length===2&&x.do.every(d=>!/^coach\./.test(d)),lang+' why/what: '+JSON.stringify(x));
+    is(A.dayHeavyNote(P.m,0,1).items.length,A.dayOverload(P.m,0,1).length,lang+' one-day note');
   });
 });
 console.log('\n'+pass+' passed, '+fail+' failed');

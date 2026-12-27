@@ -114,6 +114,8 @@ const EXPLAIN_RULES={
   bulkdown:{key:1,why:'coach.bulkdownWhy',do:['coach.bulkdownDo1','coach.paceLogDo','coach.paceNextDo']},
   cutup:{key:1,why:'coach.cutupWhy',do:['coach.cutupDo1','coach.paceLogDo','coach.paceNextDo']},
   /* Rising on a cut by less than the scale's noise: not yet a verdict (oddity 15). */
+  /* Too many sets for one muscle in one planned workout (oddity 8). */
+  dayheavy:{key:1,why:'coach.dayheavyWhy',do:['coach.dayheavyDo1','coach.dayheavyDo2']},
   cutnoise:{key:1,why:'coach.cutnoiseWhy',do:['coach.weighInDo','coach.paceLogDo','coach.paceNextDo']},
   /* The right way but slower than the target pace (U4). */
   bulkunder:{key:1,why:'coach.bulkunderWhy',do:['coach.bulkdownDo1','coach.paceNextDo']},

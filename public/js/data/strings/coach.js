@@ -42,11 +42,17 @@ strings('coach',{
                 'MRV — стеля: більше сетів на тиждень м’яз уже не встигає відновити, і результати падають замість росту. Тут пораховано зроблені сети разом із тими, що ще стоять у плані на цей тиждень. Забери в цих груп по 2–4 сети на тиждень. Якщо втома вже відчувається в усьому тілі — зроби легкий тиждень.'],
 
   /* A planned day past MUSCLE_DAY_MAX sets for one muscle (meso.js dayOverload). */
-  dayheavyT:   ['Too many sets for one muscle in a workout', 'Забагато сетів на мʼяз за тренування'],
-  dayheavyS:   {en:{one:'{n} muscle over {max} sets in one workout', other:'{n} muscles over {max} sets in one workout'},
-                uk:{one:'{n} мʼяз понад {max} сетів за тренування', few:'{n} мʼязи понад {max} сетів за тренування', many:'{n} мʼязів понад {max} сетів за тренування', other:'{n} мʼяза понад {max} сетів за тренування'}},
-  dayheavyP:   ['{muscle}: {n} sets in one workout, counting a set where the muscle only assists as half. Past about {max} sets for one muscle in one workout, more sets add little growth and the last ones fall when you are already tired. Move a few to another day of the week or take them off; the week’s total can stay the same.',
-                '{muscle}: {n} сетів за тренування, де сет, у якому мʼяз лише допомагає, рахується як половина. Понад приблизно {max} сетів на один мʼяз за тренування нові сети майже не додають росту, а на останні вже бракує сил. Перенеси кілька на інший день тижня або прибери; тижневий обсяг може лишитися тим самим.'],
+  dayheavyT:   ['Too many sets for one muscle in one workout', 'Забагато сетів на мʼяз за одне тренування'],
+  dayheavyS:   {en:{one:'{n} muscle over the recommended {max} sets per workout', other:'{n} muscles over the recommended {max} sets per workout'},
+                uk:{one:'{n} мʼяз понад рекомендовані {max} сетів за тренування', few:'{n} мʼязи понад рекомендовані {max} сетів за тренування', many:'{n} мʼязів понад рекомендовані {max} сетів за тренування', other:'{n} мʼяза понад рекомендовані {max} сетів за тренування'}},
+  dayheavyP:   ['Recommended: up to {max} sets for one muscle in one workout. {muscle} has {n} in the plan, {over} more than that. A set where the muscle only assists, say the triceps in a bench press, counts as half. Where {max} comes from: RP Strength (Dr Mike Israetel) puts 8–12 sets per muscle per workout as the most that still pays off; a 2025 review of the studies (Remmert and colleagues) found that growth from one workout stops rising at about 11 such sets; Jeff Nippard advises 6–8, and 10–12 for back and legs. Past that, new sets add almost no growth and the last ones are done when you are already tired. Move the extra sets to another day of the week, or drop them: the week’s total can stay the same.',
+                'Рекомендовано: до {max} сетів на один мʼяз за одне тренування. {muscle}: у плані {n}, це на {over} більше. Сет, у якому мʼяз лише допомагає, як-от трицепс у жимі лежачи, рахується як половина. Звідки {max}: RP Strength (доктор Майк Ісраетель) називає 8–12 сетів на мʼяз за тренування найбільшою кількістю, яка ще окупається; за оглядом досліджень 2025 року (Реммерт і колеги), ріст від одного тренування перестає збільшуватися приблизно на 11 таких сетах; Джефф Ніппард радить 6–8, а для спини й ніг 10–12. Понад це нові сети майже не додають росту, а на останні вже бракує сил. Перенеси зайві сети на інший день тижня або прибери їх: тижневий обсяг може лишитися тим самим.'],
+  dayheavyWhy: ['Past about 12 sets for one muscle in one workout, more sets add almost no growth, but they still tire you.',
+                'Понад приблизно 12 сетів на один мʼяз за тренування нові сети майже не додають росту, але втомлюють так само.'],
+  dayheavyDo1: ['Move the extra sets to another day of the week that trains the same muscle.',
+                'Перенеси зайві сети на інший день тижня, де тренується цей самий мʼяз.'],
+  dayheavyDo2: ['Or drop them: past the limit they add almost nothing.',
+                'Або прибери їх: понад межу вони майже нічого не додають.'],
 
   /* {tot} counts the sets that carry a RIR, and the line says so (audit T16). */
   failS:       ['{n} of {tot} sets with RIR in 28 days · {pct}%', '{n} із {tot} сетів із RIR за 28 днів · {pct}%'],
