@@ -40,9 +40,9 @@ free Cloudflare plan is redesigned. Read the current limits in Cloudflare's docu
 5. Calories: the floor and the limits on the pace of loss are never weakened. No deficit under 18, with one narrow
    way at 16–17 (Ivan, 27 Dec: «лиши хоча б обережний»): only while the weight is over the normal range for the height and
    age (IOTF, S421), only the cautious pace, at most 0.45 kg a week and 20 % of what is burned, 12 weeks by the calendar, then
-   8 weeks without one. The app checks it by itself; back in the normal range the cut ends.
+   4 weeks without one. The app checks it by itself; back in the normal range the cut ends.
    A cut runs at most 12 weeks in a row (6 at the aggressive pace), then the app goes over to maintenance, after a week's
-   notice; a new cut waits two weeks. A week the food log shows was no deficit is
+   notice; a new cut waits two weeks, better up to a month (Ivan, 27 Dec: «До місяця макс»). A week the food log shows was no deficit is
    named as such and does not count (Ivan, 27 Dec: «12 тижнів це максимум по сушці», «це не вважається сушкою»).
 6. Too little data is silence. Advice shows the numbers it comes from.
 

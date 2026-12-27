@@ -1,5 +1,5 @@
 /* OVERHUMAN — a cut at 16 and 17 (Ivan, 27 Dec: «лиши хоча б обережний»). Open only over the normal weight for the
-   height and age, only at the cautious pace, up to 12 weeks by the calendar, then eight weeks without one.
+   height and age, only at the cautious pace, up to 12 weeks by the calendar, then four weeks without one.
 
    By hand, from the published IOTF table (Cole 2000; S421): a boy of exactly 17 is over from a body mass index of 24.46,
    which at 178 cm is 24.46 × 1.78² = 77.5 kg; a girl from 24.70, 78.3 kg. At 17.25 a boy's line is 24.595, 77.93 kg.
@@ -76,7 +76,7 @@ const teen=(kg,cm)=>"ST.profile.born=2009;ST.profile.bday='2009-09-26';ST.profil
   /* weeks of eating over do not make it longer, and nobody is told that a week failed */
   const cut84="ST.food.phase=Object.assign(dietNewPhase('cut',{id:'c1',preset:'slow',start:addDays(today(),-84)}),{fresh:false,at:6});ST.profile.goal='cut';ST.food.plan={tdee:2600,n:3,date:addDays(today(),-90),held:0,kcal:2200,floor:null};for(let i=1;i<=28;i++)ST.food.log.push({id:'l'+i,date:addDays(today(),-i),name:'meal',g:100,per:{kcal:3200,p:120,c:400,f:120}});";
   o.over=await run(teen(90)+cut84+"[cutWeekOff(),cutRun().weeks,cutRun().off]");
-  /* the limit, then eight weeks */
+  /* the limit, then four weeks */
   await run("ST.food.cutSoon='c1;'+addDays(today(),-8);phaseDue()");
   o.rest=await run(()=>{const w=cutWait();startPhase({kind:'cut'});return[curPhase().kind,dayGap(today(),w),curPhase().next.start===w,curPhase().next.preset]});
   /* the first day moved forward does not give new weeks */
@@ -102,7 +102,7 @@ const teen=(kg,cm)=>"ST.profile.born=2009;ST.profile.bday='2009-09-26';ST.profil
   t('the first run: a cut only over the range, and "not filled in" when it is not',()=>is(o.first,[['maintain',true,'unknown'],['maintain',true,''],['cut',false,'']]));
   t('a faster cut found at 17 goes over to the cautious pace, once',()=>is(o.found,['cut','slow',false]));
   t('four weeks eaten over: still 12 weeks, and no card about them',()=>is(o.over,[null,12,0]));
-  t('after the limit, eight weeks before the next one',()=>is(o.rest,['maintain',56,true,'slow']));
+  t('after the limit, four weeks before the next one',()=>is(o.rest,['maintain',28,true,'slow']));
   t('moving the first day does not give new weeks',()=>is(o.moved,10));
   t('18: the recommended pace, at any weight, as before',()=>is(o.adult,['cut','rec']));
   t('no page errors',()=>ok(clean,errs.join(' | ')));

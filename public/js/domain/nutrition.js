@@ -599,10 +599,12 @@ function cutCapDue(){
   retarget();
   return true;
 }
-/* After a cut that reached its limit: {from: the first day a new one may begin}, until that day has come. */
+/* After a cut that reached its limit: {from: the first day a new one may begin, best: the day the advised maintenance is
+   over}, until the first of them has come. */
 function cutRestNow(){
   const ph=ST.food&&ST.food.phase; if(!isRec(ph)||ph.kind!=='maintain'||ph.cap!==true||!isDay(ph.start))return null;
-  const from=addDays(ph.start,cutRest());return from<=today()?null:{from};
+  const from=addDays(ph.start,cutRest());if(from<=today())return null;
+  const best=ph.weeks>0?addDays(ph.start,ph.weeks*7):from;return{from,best:best>from?best:from};
 }
 /* The week that has just finished, when it was no cut and nobody has answered yet: cutWeekRead's figures, `goal` (the
    target then) and `add` (one more week fits the planned length). */

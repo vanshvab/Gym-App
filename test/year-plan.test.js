@@ -89,7 +89,7 @@ t('the band starts at today’s weight and only widens, by the slowest and the f
 });
 t('the suggestion follows the running phase and passes every guard',()=>{
   const A=person(D,{start:'2026-11-30'}), s=A.yearSuggest();
-  is([s.src,s.list.map(p=>p.kind+' '+p.weeks)],['phase',['cut 8','maintain 2','bulk 16']]);is(s.bad,[]);
+  is([s.src,s.list.map(p=>p.kind+' '+p.weeks)],['phase',['cut 8','maintain 4','bulk 16']]);is(s.bad,[]);
   is(person(D,{kind:'bulk'}).yearSuggest().list.map(p=>p.kind),['bulk','maintain','cut']);
   const M=person(D,{born:2010,kind:'maintain'}).yearSuggest();ok(M.list.every(p=>p.kind!=='cut'),'a cut suggested under 18');
   const H=person(D,{height:0}).yearSuggest();ok(H.list.every(p=>p.kind!=='cut'));is(H.note.bad[0].code,'height','why the cut that runs is not there');

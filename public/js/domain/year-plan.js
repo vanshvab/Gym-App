@@ -131,7 +131,7 @@ function yrGuards(o){
   o.list.forEach((p,i)=>{if(p.kind==='cut'&&p.b>p.a)cuts.push({a:p.a,b:p.b,i:i})});
   let run=null;
   cuts.forEach(function(c){
-    const wk=dayGap(c.a,c.b)/7, gap=run?dayGap(run.b,c.a)/7:0, need=run?L.maintAfterCut:0;
+    const wk=dayGap(c.a,c.b)/7, gap=run?dayGap(run.b,c.a)/7:0, need=run?L.maintMin:0;
     const more=run&&gap<need, sum=more?run.wk+wk:wk;
     if(c.i!=null&&c.b>T&&sum>L.cutMax)add(c.i,more&&gap>0?'soon':'long',{n:Math.ceil(sum),max:L.cutMax,need:need});
     run={b:c.b,wk:sum};
@@ -183,7 +183,7 @@ function yearAgain(){
 
 /* ---------- a first suggestion ----------
    From the running phase, by the app's own lengths: the phase to its goal weight or its weeks, then maintenance (after a
-   cut two weeks, dietNewPhase; after a gain the longer bridge), then the other direction. What a guard refuses is
+   cut two weeks to a month, dietNewPhase; after a gain the longer bridge), then the other direction. What a guard refuses is
    not suggested; when that is the running phase itself, `note` says why. */
 function yearSuggest(){
   const now=yearNow(), ph=ST.food&&ST.food.phase; if(!now)return null;
