@@ -11,6 +11,13 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - The photo of a display: `kind:"display"` in `worker/import-ai.js`, checked by `domain/cardio-display.js`. Never yet tried on a real display.
 - Next: own machines with names; live pulse, Bluetooth and motion in the native app.
 
+## 27 Dec: a plan set up, and the list of running programs (the look of 27 Dec, screens 5 and 6)
+- `splanTune` (`ui/screen-start.js`): choices are a draft (`splTuneId`), Save shows the coming weeks, its button applies them. New fields of a plan: `longOn`
+  (weekday or null), `fast` (0 to 2 or null); null is the plan's own choice, so older plans count as before.
+- `stpFastMax`: two fast ones need four days, no pain and not a beginner; they share the minutes of one. A changed long day keeps 5 days from the last long
+  one (`STP_DAY.APART`, S414); no hard work the morning after hard work already done.
+- The next part, a start from nothing: NHS Couch to 5K (9 weeks, 3 runs a week) and PMC1821023 (GRONORUN, minutes a week) were opened and can be cited.
+
 ## 27 Dec: today of the plan on Sport > Run (Ivan's yes to the look of 27 Dec)
 - `ui/sport-day-card.js`: `sportDay(sc)` draws today's card, the days ahead and six weeks; `SPD_ON` lists the sports with his yes (run only). An entry
   changed by hand is shown as left (`spdSlot` is null then). `formToday(sc, day)` leaves out what the card already says.
