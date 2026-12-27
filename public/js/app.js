@@ -76,6 +76,10 @@ function viewFor(cur,ob){
     if(cur.screen==='stats')return viewStats(cur.params);
     if(cur.screen==='periods')return viewPeriods();                    // two periods side by side (ui/screen-periods.js)
     if(cur.screen==='periodPick')return viewPeriodPick(cur.params);
+    if(cur.screen==='periodChart')return viewPeriodChart();
+    if(cur.screen==='periodTune')return viewPeriodTune();              // what the comparison shows (ui/screen-periods-set.js)
+    if(cur.screen==='periodArea')return viewPeriodArea(cur.params);
+    if(cur.screen==='periodSet')return viewPeriodSet(cur.params);
     if(cur.screen==='splan')return viewSplan(cur.params);              // the plan to a start (ui/screen-start.js)
     if(cur.screen==='splanSet')return viewSplanSet(cur.params);
     if(cur.screen==='splanDays')return viewSplanDays(cur.params);
