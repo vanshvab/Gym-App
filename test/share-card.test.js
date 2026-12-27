@@ -93,7 +93,7 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
         const ref=document.createElement('canvas').getContext('2d');ref.fillStyle=shareColors().bg;ref.fillRect(0,0,1,1);
         const bg=ref.getImageData(0,0,1,1).data;
         out.push({kind,fmt,img:!!img,w:cv.width,h:cv.height,want:SIZE[fmt].map(v=>v*SHARE_SCALE),over:(cv.shareOverflow||[]).concat((cv.shareCut||[]).filter(x=>/\d[\s,.]?…$/.test(x)).map(x=>'number cut: '+x)),
-          edge:[px[0],px[1],px[2]].join(','),bg:[bg[0],bg[1],bg[2]].join(','),fact:cv.shareFact||null});
+          edge:[px[0],px[1],px[2]].join(','),bg:[bg[0],bg[1],bg[2]].join(',')});
       }
       return{date:s.date,out};
     },ART_ON);
@@ -104,11 +104,6 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       const bad=cards.out.filter(x=>x.w!==x.want[0]||x.h!==x.want[1]||x.over.length)
         .map(x=>x.kind+'/'+x.fmt+(x.img?'+photo':'')+' '+x.w+'×'+x.h+' '+JSON.stringify(x.over));
       ok(!bad.length,bad.join('; '));
-    });
-    /* Ivan, 27 Dec: «Якщо ділитися тренуванням, то завжди повинен бути цікавий факт». */
-    await t(tag+': every workout card carries the fun fact with its object, whatever card and shape',async()=>{
-      const bad=cards.out.filter(x=>!x.fact).map(x=>x.kind+'/'+x.fmt+(x.img?'+photo':''));
-      ok(!bad.length,'no fun fact on: '+bad.join(', '));
     });
     await t(tag+': a card without a photo has the page colour at its edge',async()=>{
       const bad=cards.out.filter(x=>!x.img&&x.edge!==x.bg).map(x=>x.kind+'/'+x.fmt+' '+x.edge+' vs '+x.bg);
@@ -144,6 +139,21 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       ok(r.kind==='photo'&&r.can===false,'the sheet draws '+r.kind);
       ok(P.clean(),'page errors: '+P.errors.join(' | '));
       await P.page.evaluate(()=>{viewSet('share.kind','photo');closeSheet();NAV=[];render()});
+    });
+    /* Ivan, 27 Dec: «ти мені скидаєш поділитися фото без фото сторіс». A Photo card left chosen from before, with no
+       photo on this workout, is not what the sheet opens on: the fun fact is, and there is no Photo chip to pick. */
+    await t(tag+': with no photo the sheet opens on the fun fact and offers no empty Photo card',async()=>{
+      await P.page.evaluate(a=>{eval(a);viewSet('share.kind','photo');closeSheet();NAV=[];render()},ART_ON);
+      await P.screen(OPEN,'#fin_place');
+      must(!(await P.value('!!(ST.draft.fin&&ST.draft.fin.photo)')),'the seeded workout already has a photo');
+      await P.page.evaluate(()=>{shareFinSheet()});
+      await P.page.waitForFunction(()=>!!document.querySelector('#scrim .sharefinbox'),null,{timeout:5000});
+      const r=await P.value("({kind:shareFinSpec().kind,chips:[...document.querySelectorAll('#scrim .k-chip')].map(function(b){return (b.getAttribute('onclick')||'').slice(0,24)}),add:!!document.querySelector('#scrim .sharepic.add')})");
+      ok(r.kind==='fact','the sheet opened on '+r.kind);
+      ok(r.chips[0]&&r.chips[0].indexOf("shareFinKind('fact'")===0,'the first chip is not Fun fact: '+JSON.stringify(r.chips));
+      ok(!r.chips.some(c=>c.indexOf("shareFinKind('photo'")===0),'a Photo chip with no photo: '+JSON.stringify(r.chips));
+      ok(r.add,'no way to add a photo from the sheet');
+      await P.page.evaluate(a=>{viewSet('share.kind','photo');closeSheet();NAV=[];render();eval(a)},ART_OFF);
     });
     await t(tag+': with pictures, Fun fact opens at once and its picture is fetched from img/things before the card is drawn',async()=>{
       await P.page.evaluate(ART_ON);

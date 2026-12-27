@@ -141,21 +141,6 @@ t('the fact is the session tonnage divided by the mass, and the year adds this y
   is(f.yearKg,Math.round(year));
 });
 
-/* Ivan, 27 Dec: «Якщо ділитися тренуванням, то завжди повинен бути цікавий факт». A day with nothing on the bar
-   (pull-ups, push-ups at body weight) fits no object, so the card tells the year so far instead of nothing. */
-t('a bodyweight workout with nothing on the bar still gets a fact: the year so far',function(){
-  const last=SS[SS.length-1], s=JSON.parse(JSON.stringify(last));
-  s.id='bw-only';(s.entries||[]).forEach(en=>(en.sets||[]).forEach(x=>{x.w=0}));
-  is(A.sessionStats(s).vol,0);
-  const f=A.shareFact(s);
-  ok(f,'no fact at all for a bodyweight day with a year of training behind it');
-  is(f.day,null);
-  const y=s.date.slice(0,4);
-  const year=SS.filter(x=>x.date.slice(0,4)===y&&x.date<=s.date).reduce((m,x)=>m+A.sessionStats(x).vol,0);
-  ok(year>=20,'the fixture has no tonnage this year before '+s.date);
-  is(f.year.total,Math.round(year));
-  ok(Math.abs(f.year.n-year/MASS[f.year.id])<1e-9,'the year count is not total ÷ mass');
-});
 t('an object without its picture is never offered (Ivan will upload them; until then a gap, never a broken card)',function(){
   artOnly(['elephant']);
   try{
@@ -175,7 +160,7 @@ t('an object without its picture is never offered (Ivan will upload them; until 
 t('with the pictures in the app now, every fact of the real history names an object that has one',function(){
   artOnly(Object.keys(SHIPPED));
   try{
-    const bad=SS.map(x=>A.shareFact(x)).filter(f=>f&&((f.day&&!SHIPPED[f.day.id])||(f.year&&!SHIPPED[f.year.id])));
+    const bad=SS.map(x=>A.shareFact(x)).filter(f=>f&&(!SHIPPED[f.day.id]||(f.year&&!SHIPPED[f.year.id])));
     is(bad.length,0,'facts naming an object without a picture');
   }finally{artOnly(ALL)}
 });

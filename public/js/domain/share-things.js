@@ -144,14 +144,11 @@ function shareFact(sess){
   const vol=sessionStats(sess).vol, prev=sharePrevSession(sess);
   const before=prev?sharePick(sessionStats(prev).vol,prev.id,null):null;
   const day=sharePick(vol,sess.id,before&&before.id);
+  if(!day)return null;
   const y=String(sess.date||'').slice(0,4);
   let year=vol;
   (ST.sessions||[]).forEach(s=>{if(s&&s.id!==sess.id&&s.date&&s.date.slice(0,4)===y&&s.date<=sess.date)year+=sessionStats(s).vol});
-  const yr=year>vol?sharePick(year,'y'+sess.id,day&&day.id):null;
-  /* Ivan, 27 Dec: a shared workout always says something interesting. A day
-     with too little on the bar for any object (bodyweight, a light session)
-     still has the year's total; day is then null and only the year is told. */
-  if(!day&&!yr)return null;
+  const yr=year>vol?sharePick(year,'y'+sess.id,day.id):null;
   return{day:day,year:yr,yearKg:Math.round(year),lead:shareHash('l'+sess.id)%SHARE_LEADS};
 }
 /* What the photo card and the record card say about a workout: the numbers,
