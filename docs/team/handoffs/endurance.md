@@ -9,13 +9,15 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   result by `calFact`), `cardioOpen({k, draft, ex})` for a set of the open workout. `domain/cardio.js` has the machines (`CARDIO`), `ui/cardio.js` the screens.
 - One session at a time, in `settings.sportRun`. Calories: power, watch, pulse (S421), then time and weight. A machine's calories are shown, never counted.
 - The photo of a display: `kind:"display"` in `worker/import-ai.js`, checked by `domain/cardio-display.js`. Never yet tried on a real display.
-- Next: own machines with names; live pulse, Bluetooth and motion in the native app; the start of the plan's day card opening `cardioOpen`.
+- Next: own machines with names; live pulse, Bluetooth and motion in the native app.
 
 ## 27 Dec: today of the plan on Sport > Run (Ivan's yes to the look of 27 Dec)
 - `ui/sport-day-card.js`: `sportDay(sc)` draws today's card, the days ahead and six weeks; `SPD_ON` lists the sports with his yes (run only). An entry
   changed by hand is shown as left (`spdSlot` is null then). `formToday(sc, day)` leaves out what the card already says.
 - Where the person runs is `viewOf('run.place')`; on the treadmill a pace is shown as km/h, one to one (no incline is assumed).
-- The main button opens the workout until the cardio start screen exists; then it is Start and carries the calendar entry's id.
+- The main button is Start: `cardioOpen({k, plan})`, k from `run.place`, plan the calendar entry, so the saved run is that workout done. The goal box
+  opens the workout itself. On such a day the page's own "Start a run" (`cardioEntry`) stands back: one Start on the page. The clock does not yet
+  lead through the steps.
 - A recount starts from the last full week held (`stpHeld`), and the biggest week stays what the plan's own start said (`peak`). Swaps: `stpSwaps`, `stpSwap`.
 - Not yet: the list of programs, trail, programs with no start, the same card for the bike, all of swimming.
 

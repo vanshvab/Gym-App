@@ -26,7 +26,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     is(await ev(()=>document.querySelectorAll('.spl-ask').length),0,'a plan done to the letter is asked about');
   });
   await t('the button is the colour of running, not the violet of the gym',async()=>{
-    const c=await ev(()=>{const g=(e,p)=>getComputedStyle(e)[p],b=document.createElement('i');b.style.background='var(--mode-run)';document.body.append(b);const r=[g(document.getElementById('spdopen'),'backgroundColor'),g(b,'backgroundColor')];b.style.background='var(--acc-train)';r.push(g(b,'backgroundColor'));b.remove();return r});
+    const c=await ev(()=>{const g=(e,p)=>getComputedStyle(e)[p],b=document.createElement('i');b.style.background='var(--mode-run)';document.body.append(b);const r=[g(document.getElementById('spdstart'),'backgroundColor'),g(b,'backgroundColor')];b.style.background='var(--acc-train)';r.push(g(b,'backgroundColor'));b.remove();return r});
     is(c[0],c[1]);ok(c[0]!==c[2],'still violet');
   });
   await t('next: three days ahead in order with strength among them, none of them today; the plan is named once',async()=>{
@@ -45,6 +45,19 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await has('#spdcard',/Treadmill .*Goal: 4 × 600 m at 11\.9–12\.4 km\/h/);await has('#spdahead',/km\/h/);is(await ev(()=>JSON.parse(JSON.stringify(ST.settings.view))['run.place']),'treadmill');
     await tap('#spdplace');await tap('#scrim [onclick*="\'out\'"]');await has('#spdcard',/4:49–5:03 \/km/);
   });
+  await t('Start opens the clock on the chosen place, once on the page, and the run saved is this very workout done',async()=>{
+    await day(S.TODAY('int'));is(await ev(()=>document.querySelectorAll('#view .cd-go,#view #spdstart').length),1,'two Starts');
+    await tap('#spdgoal');is(await nav(),['calItem']);await ev(()=>{NAV=[];render()});await wait();
+    const id=await ev(()=>calList().find(x=>x.kind==='int'&&x.date===today()).id);
+    for(const [v,k] of [['treadmill','treadmill'],['out','run']]){
+      await run("viewSet('run.place','"+v+"')");await tap('#spdstart');is(await ev(()=>{const n=NAV[NAV.length-1];return[n.screen,n.params.k,n.params.plan]}),['cready',k,id]);await ev(()=>{NAV=[];render()});await wait();
+    }
+    await tap('#spdstart');await tap('#cd_start');is(await ev(()=>smoRun().c.plan),id);
+    await ev(()=>{NAV=[];render()});await wait();ok(!/^Start$/.test(await text('#spdstart')),'a running session is offered as new');
+    const n=await ev(()=>smoRun().t0);await tap('#spdstart');is(await ev(()=>smoRun().t0),n,'started over');
+    await ev(()=>{const r=smoRun();r.t0-=47*60000;r.c.s0-=47*60000;cardioWrite(r);render()});await wait();await tap('#sr_stop');await pg.fill('#sr_dist','7.5');await tap('#sr_save');
+    is(await ev(i=>{const f=calGet(i).fact,a=f&&acts().find(x=>x.id===f.id);return a?[a.source,a.date===today(),a.dist]:f||null},id),['manual',true,7.5]);is(await nav(),[]);await has('#spdcard',/Done/);await day(S.TODAY('int'));
+  });
   await t('a swap changes the two days, Undo brings them back',async()=>{
     const d=()=>ev(()=>calList().filter(x=>x.prep&&x.prep.w===6).map(x=>x.kind+x.date).sort()), was=await d();
     await tap('#spdchange');await tap('#scrim [onclick^="spdSwapSheet"]');const n=await ev(()=>document.querySelectorAll('#scrim .k-row').length);is(n,2);await tap('#scrim .k-row');
@@ -61,7 +74,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   });
   await t('a treadmill run of today is the done plan: done against planned, no Start, and not told twice',async()=>{
     await day(S.TODAY('int')+"ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:30',dist:7.5,dur:47,hr:150,source:'manual'});");
-    await has('#spdcard',/Done/);is(await pg.$('#spdopen'),null);is(await ev(()=>document.querySelectorAll('#view .endname').length),0);await tap('#spdcard .dy-act button');is(await nav(),['act']);
+    await has('#spdcard',/Done/);is(await pg.$('#spdstart'),null);is(await ev(()=>document.querySelectorAll('#view .endname').length),0);await tap('#spdcard .dy-act button');is(await nav(),['act']);
   });
   await t('a day with no run names the next one; a run of the person\'s own on it keeps its card',async()=>{
     await day(S.NONE);await has('#spdcard',/(No run|Strength day) Next run: tomorrow /);

@@ -1,7 +1,8 @@
 /* OVERHUMAN — today of a plan to a start, on the sport's own page: one card, what comes next, how the weeks grow
    (Ivan, 27 Dec, of the picture bih.png: «все виглядає гарно, мені подобається»; the same place the gym has its day card)
 
-     sportDay(sc)    {html, id}: the card with the days ahead and the weeks; id: the calendar entry the card is about.
+     sportDay(sc)    {html, id, start}: the card with the days ahead and the weeks; id: the calendar entry the card is about;
+                     start: the card itself starts the run.
                      null with no plan in force, and the page is as it was
      spdChange(id)   another way today: on the treadmill, another day, a swap, left out, several days out
 
@@ -66,13 +67,17 @@ function spdPin(){
   const tr=spdPlace()==='treadmill';
   return'<button type="button" class="gy-at" id="spdplace" onclick="spdPlaceSheet()"><span class="gy-pin" aria-hidden="true">'+icon('pin',18)+'</span><b>'+esc(t(tr?'spd.tread':'spd.out'))+'</b>'+icon('fwd',14)+'</button>';
 }
+/* Today's run is started here: the clock opens on the place chosen above and the result is tied to this very entry (cardioOpen,
+   ui/cardio.js). A session that is running is opened, never started over. */
+const spdStart=x=>"cardioOpen({k:'"+(spdPlace()==='treadmill'?'treadmill':'run')+"',plan:"+calArg(x.id)+"})";
 function spdRun(p,i){
   const x=i.plan, o=spdOf(p,x), done=!!i.fact, steps=x.src==='stw'&&stwFlat(x.steps).length>1;
   const figs=(o.km>0?spdFig(t('spd.km',{v:splN(o.km)}),splN(o.km)):'')+(o.min>0?spdTime(o.min):'')+(o.n>1?spdFig(t(o.slot.k==='int'?'spd.fast':'spd.firm',{n:o.n,len:o.len}),o.n):'');
   const box=done?formTwo(x,i.fact):(o.what?'<b>'+esc(o.race?o.what:t('spd.goal',{what:o.what}))+'</b>':'')+(steps?calGraph(x,40):'')+(o.note?'<small>'+esc(o.note)+'</small>':'');
-  const act=done?spdBtn(t('form.open'),calFactOpen(i.fact)):spdBtn(t('spd.open'),spdGo(x),'primary wkstart','spdopen')+(o.race?'':spdBtn(t('spd.change'),'spdChange('+calArg(x.id)+')','','spdchange'));
+  const act=done?spdBtn(t('form.open'),calFactOpen(i.fact)):(o.race?spdBtn(t('spd.open'),spdGo(x),'primary wkstart','spdopen'):spdBtn(smoRun()&&smoRun().c?cardioEntryOf(x.sport):t('cardio.begin'),spdStart(x),'primary wkstart','spdstart')+spdBtn(t('spd.change'),'spdChange('+calArg(x.id)+')','','spdchange'));
   return spdHero(p,done?'done':'',spdDayN(p),o.name,(i.st==='today'?'':'<div class="spd-st">'+calChip(i.st)+'</div>')+(o.race||done?'':spdPin())+'<div class="dc-fig">'+figs+'</div>',
-    (box?'<div class="spd-goal">'+box+'</div>':'')+'<div class="dy-act'+(done||o.race?' one':'')+'">'+act+'</div>');
+    (done||o.race?box?'<div class="spd-goal">'+box+'</div>':'':
+      '<button type="button" class="spd-goal" id="spdgoal" onclick="'+uiAttr(spdGo(x))+'">'+(box||'<b>'+esc(o.line||t('spd.open'))+'</b>')+icon('fwd',16)+'</button>')+'<div class="dy-act'+(done||o.race?' one':'')+'">'+act+'</div>');
 }
 /* A day with no run in it: strength, a run left out, or nothing; and the run that comes. */
 function spdRest(p,out,next){
@@ -108,7 +113,7 @@ function sportDay(sc){
   const all=calItems(T,p.to,sc).filter(own), day=all.filter(i=>i.date===T), ahead=all.filter(i=>i.date>T&&i.st!=='skipped');
   /* the run still to be done stands before one already done, and a run left out is the last to speak */
   const cur=day.find(i=>i.st==='today'||i.st==='ask')||day.find(i=>i.st!=='skipped'), out=cur?null:(day[0]||{}).plan||null, ask=splAskCard(p);
-  return{id:cur?cur.plan.id:'',html:'<div class="k-stack spd">'+(ask?'<div class="spl">'+ask+'</div>':'')+(cur?spdRun(p,cur):spdRest(p,out,ahead[0]))+'</div>',
+  return{id:cur?cur.plan.id:'',start:!!cur&&!cur.fact&&cur.plan.kind!=='race',html:'<div class="k-stack spd">'+(ask?'<div class="spl">'+ask+'</div>':'')+(cur?spdRun(p,cur):spdRest(p,out,ahead[0]))+'</div>',
     more:[spdAhead(p,ahead),spdWeeks(p)]};
 }
 
