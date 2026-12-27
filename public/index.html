@@ -161,7 +161,7 @@
    html[data-area] (ui/tabs.js, the tab's `area`), and is the only token a rule reads.
    Where it is used, and nowhere else: the live tab, the area's icons, its primary chart series and its key ring or
    progress (--hi inside the four areas), water (--wdf), the volume band (--zone-1/2) and the rest timer (--rest-fg).
-   Never on body text, a surface, the primary button (but the one that starts a workout: .wkstart) or a state. More and Strategy have none. */
+   Never on body text, a surface, the primary button (but the one that starts a workout: .wkstart, in its sport's hue) or a state. More and Strategy have none. */
 :root,:root[data-pal="slate"]{--acc-health:#E46E8C; --acc-train:#A98BFF; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
   --acc-pill:20%}
 @media (prefers-color-scheme:light){
@@ -1375,6 +1375,8 @@ button.bpslot{font:inherit;padding:0}
    Start можна було б зробити там фіолетовою… бо вона біла, вона зливається»). Its text is --accent-ink, dark on the dark
    theme's violet (7.46) and white on the light theme's (6.06); Sport 7.19 / 7.73. In Classic the hue is --fg: as before. */
 .btn.primary.wkstart,.btn.primary.wkstart:active{background:var(--acc-train);color:var(--accent-ink)}
+/* On another sport's card it is that sport's own hue (Ivan, 27 Dec: «У кожного спорту свій колір!»). */
+.spt .btn.primary.wkstart,.spt .btn.primary.wkstart:active{background:var(--sport)}
 .btn.primary.block{min-height:54px;border-radius:16px;font-size:var(--fs-lg)}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .btn.danger{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
@@ -6111,6 +6113,16 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .spl-size em{font-style:normal;font-size:14px;color:var(--fg-2)}.spl-size small{font-size:14.5px;line-height:1.4;color:var(--fg-2)}.spl-size[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--fg)}.spl-size.shut b{color:var(--fg-2)}
 @media (max-width:389px){.spl-r{grid-template-columns:31px 50px minmax(0,1fr) auto;gap:8px}.spl-g{width:50px;height:27px}}
 @media (max-width:359px){.spl-hero{padding-right:140px}.spl-hero img{width:134px}.spl-hero h2{font-size:25px}.spl-r{grid-template-columns:28px 44px minmax(0,1fr) auto;gap:8px}.spl-g{width:44px;height:24px}.spl-k3>div{padding:0 9px}.spl-k3 b{font-size:17px}.spl-k3 small{font-size:13px}.spl-days button{font-size:14px}}
+/* today of a plan on a sport's page (ui/sport-day-card.js) */
+.hero.dy.spt{min-height:0}.hero.dy.spt::before{background:radial-gradient(120% 74% at 86% 30%,color-mix(in srgb,var(--sport) 46%,var(--tile)),var(--tile) 78%)}
+.spt .dy-pic{right:6px;top:14px;width:min(170px,44vw);height:min(262px,68vw);-webkit-mask-image:none;mask-image:none}.spt .dy-pic img{width:100%;height:100%;object-fit:contain;object-position:right top}
+.spt :is(.dy-n,.gy-at .gy-pin){color:var(--sport)}.spt.off .dy-pic{width:130px;height:200px}.spt.off .dy-next{padding-top:104px}.spd-st{margin-top:var(--sp-2)}
+.spd-goal{padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--tile) 82%,var(--fg) 9%)}.spd-goal>b{display:block;font-size:var(--fs-md);font-weight:600;line-height:1.35}.spd-goal>.cal-g{display:block;width:100%;margin-top:10px}.spd-goal>small{display:block;margin-top:8px;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+.spd-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);padding:0 var(--sp-1);margin-bottom:var(--sp-2)}.spd-h h3{margin:0;font-size:20px;font-weight:700}.spd-h span{font-size:14px;color:var(--fg-2)}
+#spdahead .card{margin:0;padding-block:var(--sp-1)}#spdahead .spl-r{margin:0;padding-block:12px}#spdahead .spl-r:first-child{background:none}
+.spd-ws{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:var(--sp-2)}.spd-w{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 2px;border-radius:14px;color:var(--fg);background:var(--tile);font-variant-numeric:tabular-nums}
+.spd-w small{font-size:13px;color:var(--fg-2)}.spd-w>b{font-size:15px;font-weight:700}.spd-w .b{display:flex;align-items:flex-end;height:44px;width:20px}.spd-w .b i{width:100%;border-radius:5px;background:var(--sport)}.spd-w.past .b i{opacity:.45}
+.spd-w[aria-current]{background:var(--fg);color:var(--bg)}.spd-w[aria-current] small{color:inherit}#spdprog .spl-note{margin:0 0 var(--sp-3)}
 /* Food › Recipes (ui/screen-recipes.js): the pictures lead, the words stand under them on the card's own tile. */
 .rcp-fs{display:flex;gap:var(--sp-2)}
 .rcp-f{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);padding:var(--sp-2) 10px var(--sp-2) var(--sp-3);
@@ -8095,6 +8107,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/sleep-fix.js"></script>
 <script src="js/data/strings/smode.js"></script>
 <script src="js/data/strings/splan.js"></script>
+<script src="js/data/strings/sportday.js"></script>
 <script src="js/data/strings/start.js"></script>
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>
@@ -8406,6 +8419,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-recipes.js"></script>
 <script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/screen-start.js"></script>
+<script src="js/ui/sport-day-card.js"></script>
 <script src="js/ui/screen-year.js"></script>
 <script src="js/ui/screen-gear.js"></script>
 <script src="js/ui/cal-views.js"></script>

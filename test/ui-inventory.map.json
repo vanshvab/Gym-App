@@ -23654,6 +23654,104 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-day|button|Change": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Half marathon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Open": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Outside": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Week #: # km done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Half marathon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Open the workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Week #: # km done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Half marathon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Open the next run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Week #: # km done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run|button|Build a workout": {
   "tab": "train",
   "mode": "run",
@@ -41677,6 +41775,90 @@
   "mode": null,
   "screen": "splMore",
   "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Ill or something hurts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Leave it out": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Move to another day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Run on the treadmill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Swap with another run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: swap|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdSwapSheet",
+  "block": "plan today: swap",
+  "view": "як є"
+ },
+ "sheet:plan today: swap|button|Sun # Dec · Long run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdSwapSheet",
+  "block": "plan today: swap",
+  "view": "як є"
+ },
+ "sheet:plan today: swap|button|Thu # Dec · Easy run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdSwapSheet",
+  "block": "plan today: swap",
+  "view": "як є"
+ },
+ "sheet:plan today: where|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdPlaceSheet",
+  "block": "plan today: where",
+  "view": "як є"
+ },
+ "sheet:plan today: where|radio|Outside": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdPlaceSheet",
+  "block": "plan today: where",
+  "view": "як є"
+ },
+ "sheet:plan today: where|radio|Treadmill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdPlaceSheet",
+  "block": "plan today: where",
   "view": "як є"
  },
  "sheet:plans plus|button|Blank": {

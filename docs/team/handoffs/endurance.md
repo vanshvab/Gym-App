@@ -4,6 +4,14 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 27 Dec: today of the plan on Sport > Run (Ivan's yes to the look of 27 Dec)
+- `ui/sport-day-card.js`: `sportDay(sc)` draws today's card, the days ahead and six weeks; `SPD_ON` lists the sports with his yes (run only). An entry
+  changed by hand is shown as left (`spdSlot` is null then). `formToday(sc, day)` leaves out what the card already says.
+- Where the person runs is `viewOf('run.place')`; on the treadmill a pace is shown as km/h, one to one (no incline is assumed).
+- The main button opens the workout until the cardio start screen exists; then it is Start and carries the calendar entry's id.
+- A recount starts from the last full week held (`stpHeld`), and the biggest week stays what the plan's own start said (`peak`). Swaps: `stpSwaps`, `stpSwap`.
+- Not yet: the list of programs, trail, programs with no start, the same card for the bike, all of swimming.
+
 ## 25 Dec: the plan to a start, run and bike (branch `pr/start-plan-1225`; Ivan's yes to the look of 25 Dec)
 - `domain/start-plan.js` counts, `domain/prep.js` keeps, the start is the calendar's own race entry (`prep.race = 'c:'+id`). Screens: `ui/screen-start.js`,
   one way in, `splanOpen(sport)`; rows S400 to S414 in the sources. The coordinator adds the Pro lock.

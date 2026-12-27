@@ -363,6 +363,21 @@ function stpWeek(p,w){
   const own=prepEntries(p).filter(x=>x.prep.w===w.w), by={}; own.forEach(x=>{by[x.prep.s]=x});
   return(w.slots||[]).map(s=>{const x=by[s.s], live=x&&!x.off;return x&&!live?null:{date:live?x.date:addDays(w.from,s.d),slot:s,x:live?x:null}}).filter(Boolean).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 }
+/* The runs of the same week an entry can change days with: [{x, clash}], none of them done, behind or the start itself.
+   clash: hard work would then stand the day before other hard work or the longest one, which no plan is made with. */
+function stpSwaps(p,x){
+  const T=today(), ahead=y=>y.date>=T&&!y.off&&!y.skip&&['today','planned'].indexOf(calStatus(y))>=0, all=prepEntries(p).filter(ahead), hard=y=>y.kind==='tempo'||y.kind==='int'; if(!x.prep||!ahead(x))return[];
+  return all.filter(y=>y.prep.w===x.prep.w&&y.id!==x.id&&y.date!==x.date).sort(calOrder).map(y=>{
+    const at=z=>z.id===x.id?y.date:z.id===y.id?x.date:z.date;
+    return{x:y,clash:[x,y].some(m=>all.some(z=>z.id!==m.id&&(hard(m)&&(hard(z)||z.kind==='long')&&dayGap(at(m),at(z))===1||hard(z)&&(hard(m)||m.kind==='long')&&dayGap(at(z),at(m))===1)))};
+  });
+}
+/* Two entries on each other's days, in one write. Returns what calUndo needs. */
+function stpSwap(a,b){
+  const x=calGet(a), y=calGet(b); if(!x||!y||x.date===y.date||x.date<today()||y.date<today())return[];
+  const w=calWrite([Object.assign({},x,{date:y.date}),Object.assign({},y,{date:x.date})]);
+  return[x,y].map((o,i)=>({date:o.date,skip:o.skip,id:o.id,at:w[i].at}));
+}
 /* Seconds of easy, tempo and fast work in a list of weeks. */
 function stpSplit(weeks){
   const r={easy:0,tempo:0,int:0};

@@ -49,6 +49,8 @@ const SCREEN_OF={
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
   'splan asks':'splan','splan bike':'splan','splan none':'splan','splan few':'splan','splanSet dist':'splanSet','splanSet date':'splanSet','splanSet days':'splanSet','splanSet pain':'splanSet','splanSet size':'splanSet','splanSet closed':'splanSet',
   'sheet:plan to a start: menu':'splMore','sheet:plan to a start: how it is counted':'splHow','sheet:plan to a start: counted again':'splAgain',
+  /* today of a plan on Sport › Run (Ivan, 27 Dec; ui/sport-day-card.js) */
+  'nd-sport-run-day':'viewTrain','nd-sport-run-off':'viewTrain','nd-sport-run-done':'viewTrain','sheet:plan today: another way':'spdChange','sheet:plan today: swap':'spdSwapSheet','sheet:plan today: where':'spdPlaceSheet',
   'periods table':'periods','periods lines':'periods','periods week':'periods','periodTune own':'periodTune','periodArea own':'periodArea','periodArea body':'periodArea','periodPick month':'periodPick','periodPick half':'periodPick','periodPick week':'periodPick','periodPick year':'periodPick','sheet:periods: what the chart shows':'periodsWhat','periods run':'periods','periods weight':'periods','periods own':'periods','periods few':'periods','periods short':'periods','periodPick own':'periodPick','periodPick second':'periodPick','periodPick second own':'periodPick','sheet:periods: more':'periodsMore','sheet:periods: how it is counted':'periodsHow',
   'recap gym':'recap','recap weeks':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap','recapList years':'recapList',
   'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare','nd-share-sports':'shareSports',
@@ -211,7 +213,7 @@ function readIA(text){
 const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
   'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
   /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
-  'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-gym-month':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},
+  'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-gym-month':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},'nd-sport-run-day':{tab:'train',mode:'run'},'nd-sport-run-off':{tab:'train',mode:'run'},'nd-sport-run-done':{tab:'train',mode:'run'},
   'nd-sport-edit':{tab:'train',mode:'bike'},'nd-form-home':{tab:'train',mode:'bike'},'nd-gear-in':{tab:'train',mode:'bike'},'nd-gear-off':{tab:'train',mode:'bike'},
   'nd-sport-swim':{tab:'train',mode:'swim'},'nd-sport-other':{tab:'train',mode:'other'},
   'nd-food-strategy':{tab:'food',mode:'strategy'},'nd-food-recipes':{tab:'food',mode:'recipes'},

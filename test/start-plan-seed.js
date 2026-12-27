@@ -4,6 +4,8 @@
    this week's up to yesterday on any other day —
    and SPS_UNDO takes them back, so no other screen sees them. */
 const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.thr,c:ST.cal,p:ST.prep,f:ST.forms,i:ST.profile.inj,l:ST.profile.limb,e:ST.profile.event,y:ST.profile.events,b:[ST.profile.born,ST.profile.bday]});"+
+  /* the weeks run for Sport > Run (WEEK6) go first, or the next plan would start from them */
+  "if((ST.activities||[]).some(a=>/^spr[dn]/.test(a.id)))ST.activities=ST.activities.filter(a=>!/^spr/.test(a.id));"+
   /* asked of the weeks themselves: another place of a sweep may have put its own activities back over them */
   "if(!(ST.activities||[]).some(a=>/^spr/.test(a.id))){ST.activities=(ST.activities||[]).filter(a=>a.type!=='run'&&a.type!=='bike'&&a.type!=='treadmill'&&a.type!=='spin');ST.profile.inj=[];ST.profile.limb=[];ST.profile.event=null;ST.profile.events=[];ST.profile.born=1990;ST.profile.bday='1990-05-01';"+
   "for(let w=-1;w<14;w++){const add=n=>addDays(weekStart(today()),n-7*(w+1));[[1,5],[3,6],[6,9]].forEach(([d,km],i)=>ST.activities.push({id:'spr'+w+i,type:'run',date:add(d),t:'07:30',dist:km,dur:km*6.4,hr:140,source:'manual'}));"+
@@ -20,7 +22,18 @@ const BIKE="[111,139].some(n=>stpMake({sport:'bike',km:100,date:addDays(weekStar
 const at=(s,p)=>"NAV=[{screen:'"+s+"',params:"+JSON.stringify(p)+'}]';
 const set=(step,f,sc)=>FILL+';'+ZERO+"formDraftPut('splan:"+(sc||'run')+"',"+JSON.stringify(f||{}).replace(/"2027-03-28"/g,'addDays(weekStart(today()),111)')+');'+at('splanSet',{sc:sc||'run',step});
 const HALF={sp_km:'21.1',sp_date:'2027-03-28',sp_days:'1,3,6',sp_pain:'no'};
+/* Sport > Run in the sixth week of the plan, every run of the first five done to the letter (Ivan, 27 Dec, ui/sport-day-card.js) */
+const WEEK6="{const p=prepList()[0],r=ST.cal[p.race.slice(2)];p.v-=35*864e5;p.made-=1;p.weeks.forEach(w=>{w.from=addDays(w.from,-35)});p.from=p.weeks[0].from;r.date=p.to=addDays(p.to,-35);ST.cal={[r.id]:r};"+
+  "p.weeks.forEach(w=>w.slots.forEach(s=>{const d=addDays(w.from,s.d);if(d<weekStart(today())){ST.activities=ST.activities.filter(a=>!(a.date===d&&a.type==='run'));ST.activities.push({id:'sprd'+d,type:'run',date:d,t:'07:30',dist:s.km,dur:s.min,hr:140,source:'manual'})}}));normalizePrep()};";
+/* the week's workout of this kind on today; what stood there goes to its day */
+const TODAY=k=>"{const l=calList().filter(x=>x.prep&&x.prep.w===6),x=l.find(x=>x.kind==='"+k+"'),o=l.find(y=>y.date===today()&&y!==x);if(o)calSet(o.id,{date:x.date});calSet(x.id,{date:today()})};";
+const HOME="NAV=[];TAB='train';viewSet('sport.scope','run');";
+const NONE="calList().filter(x=>x.prep&&x.date===today()).forEach(x=>calSet(x.id,{date:addDays(today(),1)}));";
+const WAS="ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:30',dist:7.5,dur:47,hr:150,source:'manual'});";
+/* the start has no name here: the page prints it inside a sentence, and a typed name is in no language */
+const day=x=>FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+x+HOME;
 const SCREENS=[
+  {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
   /* the plan begun two weeks ago and done in part: the state asks */
   {id:'splan asks',go:FILL+';'+ZERO+RUN+"{const p=prepList()[0];p.v-=20*864e5;p.weeks.forEach(w=>{w.from=addDays(w.from,-14)});p.from=p.weeks[0].from;ST.cal={['r1']:ST.cal[p.race.slice(2)]};ST.cal.r1.id='r1';p.race='c:r1';normalizePrep()};"+at('splan',{sc:'run'})},
@@ -35,4 +48,4 @@ const SCREENS=[
   {id:'splanSet size',go:set('size',HALF)},
   {id:'splanSet closed',go:set('size',Object.assign({},HALF,{sp_km:'42.2'}))},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={SCREENS,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={WEEK6,TODAY,NONE,HOME,day,SCREENS,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

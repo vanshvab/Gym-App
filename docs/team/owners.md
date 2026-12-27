@@ -257,6 +257,7 @@ endurance   public/js/domain/calendar.js
 endurance   public/js/domain/prep.js
 endurance   public/js/domain/start-plan.js
 endurance   public/js/ui/screen-start.js
+endurance   public/js/ui/sport-day-card.js
 endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
