@@ -37,16 +37,16 @@ function pgsMonth(ym){
   return{n,svg:'<svg viewBox="0 0 89 76" aria-hidden="true">'+h+'</svg>'};
 }
 function pgsRecap(){
-  const ym=recapMonths()[0];if(!ym)return null;
+  const ym=recapLast();if(!ym)return null;
   const m=pgsMonth(ym), o={k:'recap',title:t('recap.all'),sub:t('recap.allSub'),js:"go('recapList')",pic:'<span class="pgmon">'+m.svg+'</span>'};
   return m.n?pgsSay(o,t('pgs.days',{n:m.n,m:recapName(ym)})):o;
 }
 /* Workouts of the two periods the screen opens with, as two bars; the figure is the change that screen shows. */
 function pgsDuo(sc){
-  if(!duoDays().length)return null;
+  if(!duoSome())return null;
   const o={k:'duo',title:t('periods.row'),sub:t('periods.rowSub'),js:'periodsOpen('+(sc==='run'||sc==='bike'?"'"+sc+"'":'')+')',pro:!proHas('periods')};
   if(o.pro)return o;
-  const P=ppPair(), r=duoData(P).tot.find(x=>x.k==='work'); if(!r||!(r.a>0||r.b>0))return o;
+  const P=ppPair(), r=duoWork(P); if(!r||!(r.a>0||r.b>0))return o;
   const H=ppHeads(P), top=Math.max(r.a,r.b), f=PP_FMT[r.f], a=f(r.a), b=f(r.b);
   const bar=(k,name,v,s)=>'<span><small>'+esc(name)+'</small><span class="pgdbar"><i class="'+k+'" style="width:'+Math.max(2,v/top*100).toFixed(1)+'%"></i></span><b>'+esc(s)+'</b></span>';
   o.pic='<span class="pgduo">'+bar('a',H[0],r.a,a[1])+bar('b',H[1],r.b,b[1])+'</span>';
@@ -58,7 +58,8 @@ function pgsStats(){
   const per=statsPref().per, o={k:'stats',title:t('stats.title'),sub:t('stats.openSub'),js:"go('stats')"};
   const d=stMemo('pgsStats',[per,today()],function(){
     const r=statsBuckets(per,per==='y1'||per==='all'?'m':'w'), from=r.range.from, to=r.range.to;
-    return{n:statsTotals(from,to).sets,v:r.buckets.map(b=>countSets(statsSessions(b.from<from?from:b.from,b.to>to?to:b.to)))};
+    const v=r.buckets.map(b=>countSets(statsSessions(b.from<from?from:b.from,b.to>to?to:b.to)));
+    return{n:sum(v),v};
   });
   if(!(d.n>0))return o;
   const W=200,H=56,st=W/d.v.length,w=Math.min(st*.7,22),top=Math.max.apply(null,d.v);

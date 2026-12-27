@@ -40,6 +40,7 @@ const STATE="const one=JSON.parse(JSON.stringify(ST.sessions.find(s=>s.entries.s
     is(await fig('recap'),['4','active days · November']);
     await ev(()=>{ST.settings.stats=Object.assign({},ST.settings.stats,{per:'d30'});save();render()});await wait();
     is([await ev(()=>statsPref().per),await fig('stats')],['d30',['12','sets · 30 days']]);
+    for(const per of ['d30','m3','y1','all'])is(await ev(per=>{ST.settings.stats.per=per;save();return pgsStats().v===fmtNum(statsSummary(per).cur.sets)},per),true,per);await ev(()=>{ST.settings.stats.per='d30';save();render()});
   });
   await t('two periods: the bars and the change are the ones the screen says',async()=>{
     /* November against December, the first 27 days of each: 3 gym and 1 run; 3 gym and 1 run */
@@ -49,6 +50,16 @@ const STATE="const one=JSON.parse(JSON.stringify(ST.sessions.find(s=>s.entries.s
     await ev(()=>{window.__s=ST.sessions;ST.sessions=ST.sessions.filter(s=>s.date!=='2026-11-17');save();render()});await wait();
     is([await ev(()=>[...document.querySelectorAll('.pgduo b')].map(b=>b.textContent)),await fig('duo')],[['4','3'],['+33%','workouts']]);
     await ev(()=>{ST.sessions=window.__s;save()});
+  });
+  await t('the short questions of the strip answer what the whole ones do, on every kind of pair and with little data',async()=>{
+    const r=await ev(()=>{const bad=[];let yes=0,no=0;
+      const all=when=>{if(recapLast()!==(recapMonths()[0]||null))bad.push(when+' last month');if(duoSome()!==duoDays().length>0)bad.push(when+' any day');
+        for(const a of ['m:2026-12','m:2026-11','s:2026-09','s:2026-12','y:2026','d:2026-12-01:2026-12-20'])for(const back of [duoYearBack,duoBefore]){
+          const P=duoJoin(duoSpan(a),duoSpan(back(duoSpan(a)))), D=duoData(P), w=D.tot.find(x=>x.k==='work')||null;
+          if(duoHas(P)!==D.areas.length>0)bad.push(when+' areas '+a);if(JSON.stringify(P.n<DUO_DAYS?null:duoWork(P))!==JSON.stringify(w))bad.push(when+' work '+a);D.areas.length?yes++:no++}};
+      const keep=JSON.stringify(ST);all('full');ST.sessions=[];save();all('no gym');ST.activities=[];save();all('body');ST.profile.bw=[];ST.daily={};ST.food.log=[];save();all('empty');
+      ST=JSON.parse(keep);save();return{bad,both:yes>0&&no>0}});
+    is(r,{bad:[],both:true});
   });
   await t('the other scopes have the same strip without Statistics; a recap just ready keeps its own card and its close button',async()=>{
     for(const sc of ['all','bike','run']){await home(sc);is(await kinds(),['week','recap','duo'],sc)}
