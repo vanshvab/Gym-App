@@ -29,7 +29,11 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       must(Array.isArray(at),sel+' '+(txt||'')+': '+at);await p.mouse.click(at[0],at[1]);await wait();
     };
     const toSport=async sc=>{
-      await tap(await ev(()=>innerWidth>=1024)?'nav button, .tabbar button':'.tabbar button',lang==='en'?'Sport':'Спорт');
+      /* A loaded machine can hold the press past 450 ms (TSC_HOLD), and the tab then opens its hold menu, as it should:
+         this is a tap, so the menu is closed and the tab tapped again. */
+      const tab=async()=>tap(await ev(()=>innerWidth>=1024)?'nav button, .tabbar button':'.tabbar button',lang==='en'?'Sport':'Спорт');
+      await tab();
+      for(let i=0;i<3&&await ev(()=>{const held=!!TSC_OPEN;tscClose(false);return held});i++){await wait();await tab()}
       const seg=await ev(sc=>{const b=[...document.querySelectorAll('.seg button,.segslot button,[role=tab],[role=radio]')].find(e=>e.getClientRects().length&&((e.getAttribute('onclick')||'').includes("'"+sc+"'")||e.dataset.k===sc||e.dataset.v===sc));if(!b)return null;b.scrollIntoView({inline:'center',block:'nearest'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sc);
       must(seg,'no mode '+sc+' in the switch');await wait(200);await p.mouse.click(seg[0],seg[1]);
       await p.waitForFunction(x=>TAB==='train'&&scopeOf('sport.scope',sportScopes(),'gym')===x&&(!STW_METRICS[x]||document.querySelector('#sportplan')),sc,{timeout:15000});await wait(500);   // the screen itself, then its slide
