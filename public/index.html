@@ -7240,6 +7240,8 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 .plcph::-moz-range-thumb{width:30px;height:42px;box-sizing:border-box;border-radius:11px;border:4px solid #fff;background:hsl(var(--h,0) 90% 55%);box-shadow:0 1px 6px rgba(0,0,0,.35)}
 .plcp.off .plcpf i{background:none}
 #pl_taghint{margin:0}
+/* The row above the form keeps one height while the name and the goal are typed: three lines have their place, none wraps. */
+#pl_show .k-row{min-height:84px} #pl_show :is(.k-label,.k-sub,.plgoal){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plthings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} .plthings .plpic{height:78px} .plthings .plthing{width:58px;height:58px}
 /* The list to tick (planPick): a ring that fills. */
 .plcheck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:var(--bg)}
