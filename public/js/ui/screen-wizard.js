@@ -165,7 +165,7 @@ function wizApply(){
     ST.profile.goal=SW.kind;
     const r=startPhase({kind:SW.kind,preset:SW.preset,
       weeks:SW.weeks>0?Math.min(SW.weeks,104):null,
-      start:curPhase().kind===dietKind(SW.kind)&&curPhase().start?undefined:today()});      // the same phase goes on from its own first day
+      start:SW.kind==='cut'&&curPhase().kind==='cut'&&curPhase().start?undefined:today()});      // a cut goes on from its own first day
     /* too soon after the last cut: planned for its first free day (domain/nutrition.js cutWait) */
     if(r.planned)toast(t('food.phPlanned',{kind:tr(DIET_KIND_N.cut),date:fmtDate(r.planned,{day:'numeric',month:'long'})}),{kind:'info'});
     save();

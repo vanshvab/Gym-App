@@ -119,6 +119,17 @@ t('a new cut dated back into the rest begins on the day the rest ended',()=>{
   let A=cut('2025-10-17');A.phaseDue();A=open(A,'2025-10-24');A=later(A,'2025-11-20');          // the rest was over on 7 Nov
   A.startPhase({kind:'cut',preset:'rec',start:'2025-10-31'});is([A.curPhase().kind,A.curPhase().start],['cut','2025-11-07']);
 });
+t('... and dated back into the last cut itself, too',()=>{
+  let A=cut('2025-10-17');A.phaseDue();A=open(A,'2025-10-24');A=later(A,'2025-11-20');
+  A.startPhase({kind:'cut',preset:'rec',start:'2025-10-02'});is([A.curPhase().kind,A.curPhase().start,Math.round(A.cutRun().weeks*7)],['cut','2025-11-07',13]);
+});
+t('a first day set eight weeks back by mistake and put right gives the weeks back',()=>{
+  const A=R.lifter('2025-10-17',{goal:'bulk'});A.startPhase({kind:'cut',preset:'rec'});
+  A.startPhase({kind:'cut',preset:'rec',start:'2025-08-22'});is(Math.round(A.cutRun().weeks),8);
+  A.startPhase({kind:'cut',preset:'rec',start:'2025-10-17'});is([A.cutRun().weeks,A.cutLongest('rec')],[0,12]);
+  const B=R.lifter('2025-10-17',{goal:'bulk'});B.startPhase({kind:'cut',preset:'rec',start:'2025-08-22'});B.startPhase({kind:'cut',preset:'rec',start:'2025-10-17'});is(B.cutRun().weeks,0,'begun with the wrong day');
+});
+t('a length shorter than the weeks already done is not kept',()=>{const A=cut('2025-10-10');A.startPhase({kind:'cut',weeks:8});is(A.curPhase().weeks,11,'the eleventh week')});
 t('two records of cuts over the same days are counted once',()=>{
   const A=cut('2025-10-10');A.ST.food.phases=[{id:'o',kind:'cut',preset:'rec',start:'2025-07-25',end:'2025-08-29'}].concat(A.ST.food.phases);
   is(Math.round(A.cutRun().weeks*7),77,'25 July to 10 October');
