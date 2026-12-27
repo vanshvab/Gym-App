@@ -273,27 +273,6 @@ class Probe{
      to its top (food-card-steady.test.js: "-205@283" became "78@0", 6 runs
      of 60 under load, every one on such a retry; 0 of 60 with this). */
   async tap(sel){ await this.settled(); await this.page.tap(sel); await this.settled(); return this }
-  /* What the page received and did from here on, for a red line that says only what is missing: every touch, press and
-     click with its target, every message shown, every save and redraw, in ms since the page opened. tapLog() reads it
-     with what stands on screen now. A reload ends it. */
-  async tapWatch(){
-    await this.page.evaluate(function(){
-      const log=window.__tapLog=[], at=()=>Math.round(performance.now());
-      const name=e=>String(e&&(e.id||(e.getAttribute&&(e.getAttribute('onclick')||e.className))||e.tagName)||'').slice(0,40);
-      ['touchstart','touchend','touchcancel','pointerdown','pointerup','pointercancel','contextmenu','click'].forEach(k=>
-        window.addEventListener(k,e=>{const p=(e.changedTouches&&e.changedTouches[0])||e;
-          log.push([at(),k,name(e.target),Math.round(p.clientX),Math.round(p.clientY)])},true));
-      ['toast','save','render','closeSheet'].forEach(k=>{const was=window[k];
-        window[k]=function(){log.push([at(),k,k==='toast'?String(arguments[0]).slice(0,60):'']);return was.apply(this,arguments)}});
-    });
-    return this;
-  }
-  async tapLog(){
-    return this.page.evaluate(function(){
-      const i=document.querySelector('#island'), b=i&&i.querySelector('.iact'), r=b&&b.getBoundingClientRect();
-      return{now:Math.round(performance.now()),log:window.__tapLog||null,island:i?i.className+' '+i.innerText:null,
-        button:r?[r.x,r.y,r.width,r.height].map(Math.round):null,sheet:!!document.querySelector('#scrim .sheet')}});
-  }
   async shot(file){ await this.page.screenshot({path:file,fullPage:false}); return this }
   async close(){ await this.browser.close(); this.srv.close() }
 }
