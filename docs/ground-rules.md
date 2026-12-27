@@ -24,6 +24,7 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
 | Gear with wear and an odometer for every sport, parts included | 24 Dec |
 | Files a person exports from TrainingPeaks can be imported. We do not apply for its API | 24 Dec |
+| Cardio done inside a gym workout (a treadmill at the end) is one record seen in both places: in the workout and in its sport, Run included. Its minutes count as that cardio, in load and in calories, once: not as strength, and not beside the watch's own record of them (Ivan: «Воно все повинно відображатись») | 27 Dec |
 | Every page is laid out for a computer too, not two stretched phone columns | 24 Dec |
 
 **Free only.** Workers Paid stays off, and no partner or service that costs money is connected. A design that does not fit the
