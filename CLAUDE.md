@@ -76,7 +76,9 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   dose bars in `--caffeine` (Ivan, 20 Dec, of variant C: «Мені подобається найбільший варіант… Оцей найбільше мені
   подобається візуально, дуже гарно»); and the due «Time to measure» card on Health
   carries a faint `--acc-health` tint on its surface while measurements are due (Ivan, 20 Dec, of variant A2: «Окей, A2,
-  тоді лишаємо A2»). No other surface takes a hue.
+  тоді лишаємо A2»). In the comparison of two periods the first period is `--acc-stats` everywhere it stands — its bars, its
+  line, its months and its button on the year map — and the second is grey (Ivan, 27 Dec, of the mock-up: «Виглядає гарно і
+  професійно»); the colour says which period, never which is better. No other surface takes a hue.
 - The button that starts the workout (`.wkstart`) is filled with `--acc-train`, the only primary button with a hue (Ivan, 22 Dec:
   «кнопку Start можна було б зробити фіолетовою … бо вона біла, вона зливається»).
 - One control height: 40px rows in tables, 44px tap targets. One corner radius per control family.
