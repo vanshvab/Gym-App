@@ -582,6 +582,7 @@ function sheetState(on){
   if(!on&&SHEETLOCK&&typeof window!=='undefined'&&typeof window.scrollTo==='function'&&
      Math.abs((window.scrollY||0)-SHEETY)>1)window.scrollTo(0,SHEETY);
   SHEETLOCK=on;
+  if(typeof tabLag==='function'&&TBLAG)tabLag();   // a short window: the sheet is placed in the page before it is drawn (kit.js)
   if(!on)SHEETGONE=scrimNow();
   scrimGuardLater();
 }

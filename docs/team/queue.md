@@ -233,10 +233,8 @@ Each is P1: the app claims it, so a gap here is a bug, not a feature. Check what
 3. **Personal exercise ranking.** `domain/ex-progress.js` already reads which movements move. Rank them by the person's own progress rate per muscle, and offer a swap for a stalled one (`domain/swap.js`).
 4. **"It hurts" and "I'm ill" (Ivan, 15 Dec: «воно має бути або захворів, або болить»).**
    - **Pain: built.** Soreness check-in → «Біль у суглобі чи гострий біль» → `domain/avoid.js` injuries: the exercise is marked, a swap is offered and its weight stops climbing. Check that it also works from inside the logger, on the exercise itself.
-   - **Illness: missing for training.** Today `EVENT_KINDS.ill` only stops the expenditure measurement. An "I'm ill" mark must also:
-     - pause progression, so missed sessions do not count as failures;
-     - propose rest;
-     - on return, propose an easier first week (reduced load and sets, by evidence).
+   - **Illness: built (26 Dec, `domain/ill.js`, `ui/ill-card.js`, `test/ill.test.js`).** An "I'm ill" mark pauses the plan and progression, and offers an
+     easier first workout (1-3 days ill) or an added easier week (4+ days) on return. State: `handoffs/training.md`.
      All of this is a proposal the person accepts, per the rule below.
 Each needs a test on combined data (rule E).
 

@@ -6,11 +6,12 @@
    photos, messages, drafts, settings, the cycle, supplements or location: no reader here looks at them.
 
    What came through a connected service is marked `via` (docs/legal/connection-terms.md):
-     default          the connector's rule: nothing from Garmin's Starter connection nor from Wahoo, Polar, Hammerhead
-     {services:false} the personal key's rule: nothing from ANY connection, the owner's own Garmin key included. Every
-                      `via`, not a list of names, so a service added later is out by itself.
+     both rules       nothing from ANY connection, the owner's own Garmin key included. Every `via`, not a list of
+                      names, so a service added later is out by itself.
+     default          the connector's rule: of a day the Starter connection touched, what it did not bring stays (gk says
+                      which readings it brought)
+     {services:false} the personal key's rule: a day a connection has touched is left out whole
    A file the person exported from a service and imported here is their own file and carries no `via`. */
-import { LINK_IDS } from './links.js';
 
 export const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const iso = d => d.toISOString().slice(0, 10);
@@ -71,11 +72,12 @@ export const tapeRows = (st, r) => list((st.profile || {}).ms).filter(m => inR(m
 const typedNight = f => f && f.on ? { sleep: { total: ((+f.to - +f.from) % 1440 + 1440) % 1440 || 1440, typed_by_hand: true } } : {};
 /* What came through Garmin's Starter connection is left out: Garmin's Developer Program Agreement (§5.2(o)) forbids
    passing it to a third party's product without Garmin's written approval. The phone marks those readings (via
-   'garmin_starter', gk = which fields). With services:false a day a connection has touched is left out whole: a file
+   'garmin_starter', gk = which fields). A day another connection wrote names no fields, so none of it is given. With
+   services:false a day a connection has touched is left out whole: a file
    imported over it later cannot be told apart field by field. */
 const GK = ['rhr', 'steps', 'akcal', 'stress', 'im', 'sleep', 'hrv', 'bb'];
 function strip(o, services) {
-  if (!services && (o.via || Array.isArray(o.gk))) return {};
+  if (o.via && o.via !== 'garmin_starter' || !services && (o.via || Array.isArray(o.gk))) return {};
   const c = Object.assign({}, o);
   if (c.via === 'garmin_starter' || Array.isArray(c.gk)) { (Array.isArray(c.gk) ? c.gk : GK).forEach(k => { delete c[k]; }); if (c.via === 'garmin_starter') delete c.dev; }
   delete c.via; delete c.at; delete c.gk; return c;
@@ -86,13 +88,21 @@ export function dailyRows(st, r, o) {
     .map(k => Object.assign({ date: k }, strip(d[k] || {}, services), typedNight(fix[k]))).filter(x => Object.keys(x).length > 1);
 }
 
+/* The cycle, for whoever the person let see it: the days of a period, flow, tests and temperature. How she felt, symptoms
+   and a mark of pregnancy are not here. The state arrives without a cycle at all unless its own consent stands
+   (worker/index.js readState). */
+export function cycleOut(st, r) {
+  const c = st.cycle && typeof st.cycle === 'object' ? st.cycle : {}, isGone = goneOf(st), live = (l, k) => list(l).filter(x => !isGone(k, x.id) && inR(x.date || x.id, r));
+  return { note: 'Not for contraception.', periods: live(c.periods, 'cyc').map(p => ({ first_day: p.date || p.id, last_day: DAY.test(p.end || '') ? p.end : null })).sort((x, y) => x.first_day < y.first_day ? 1 : -1),
+    days: live(c.days, 'cycday').map(d => Object.assign({ date: d.date || d.id }, d.flow > 0 ? { flow: Math.min(3, +d.flow) } : {}, d.lh === 'pos' || d.lh === 'neg' ? { ovulation_test: d.lh === 'pos' ? 'positive' : 'negative' } : {}, d.temp > 30 && d.temp < 45 ? { temperature_c: +d.temp } : {}))
+      .filter(d => Object.keys(d).length > 1).sort(newest) };
+}
 /* A connected service's workouts too: Wahoo's agreement forbids passing them to anyone, with consent as well; the
    others wait for a question of their own (docs/legal/connection-terms.md). What one filled in on another workout is
    left out of that workout. */
-export function activityRows(st, r, o) {
-  const services = !o || o.services !== false, isGone = goneOf(st), xg = new Set(Array.isArray(st.extGone) ? st.extGone : []);
-  const out = via => services ? via === 'garmin_starter' || LINK_IDS.includes(via) : !!via;
-  const own = x => { const c = Object.assign({}, x); list(x.srcs).forEach(q => { if (out(q.via)) (q.keys || []).forEach(k => { delete c[k]; }); }); return c; };
-  return list(st.activities).filter(x => !out(x.via) && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext)).map(own).sort(newest);
+export function activityRows(st, r) {
+  const isGone = goneOf(st), xg = new Set(Array.isArray(st.extGone) ? st.extGone : []);
+  const own = x => { const c = Object.assign({}, x); list(x.srcs).forEach(q => { if (q.via) (q.keys || []).forEach(k => { delete c[k]; }); }); return c; };
+  return list(st.activities).filter(x => !x.via && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext)).map(own).sort(newest);
 }
 export const activityOut = x => ({ date: x.date, time: x.t || null, type: x.type || null, name: x.name || null, duration_min: x.dur || null, distance_km: x.dist || null, avg_hr: x.hr || null, kcal: x.kcal || null, source: x.source || null, device: x.dev || null });

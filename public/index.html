@@ -954,7 +954,7 @@ button.bpslot{font:inherit;padding:0}
 .safnote{padding:var(--sp-3)}
 .safnote .k-stack>h3,.safnote p{margin:0}
 .safsheet p{margin:0}
-.safwhy .k-label,.safwhy .k-sub,.safmsg .k-label{white-space:normal;overflow:visible;text-overflow:clip}
+.clrow .k-label,.clrow .k-sub,.safwhy .k-label,.safwhy .k-sub,.safmsg .k-label{white-space:normal;overflow:visible;text-overflow:clip}
 .safmail{text-decoration:none}
 .safpic{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:var(--r-sm);background:var(--ctl)}
 .cnsheet .k-stack>h3,.cnsheet .k-stack>p{margin:0}
@@ -2426,6 +2426,25 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .antrack.big em{height:26px}
 .anlab{display:grid;grid-template-columns:1fr 2fr 1fr;font-size:var(--fs-xs);color:var(--fg-3);text-align:center}
 .anlab>:first-child{text-align:left}.anlab>:last-child{text-align:right}
+/* Statistics: the ways in (ui/progress-strip.js; Ivan, 27 Dec: «Прогрес певно слайдером»), the same strip; every
+   picture stands on one line across the tiles, whatever the length of the text over it. */
+.pgtile .anth>:first-child{flex:1;min-width:0}
+.pgtile .ants{line-height:20px;min-height:40px}
+.pgtile .antb{height:112px;flex:none;padding:var(--sp-3) 0}
+.pgtile .antv{margin-top:auto;min-height:32px}
+@media (max-width:360px){.pgtile{flex-basis:82%}}
+.pgstrip>:only-child{flex-basis:100%;max-width:none}
+.pgic{color:var(--fg-3)}.pgic svg{display:block;width:28px;height:28px}
+.pgwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:var(--fs-xs);text-align:center}
+.pgwk>span{display:grid;gap:6px;justify-items:center}
+.pgwk i{width:100%;max-width:26px;aspect-ratio:1;border-radius:7px;background:color-mix(in srgb,var(--fg) 9%,var(--tile))}
+.pgwk .on{background:var(--acc-stats)}.pgwk .oth{background:color-mix(in srgb,var(--acc-stats) 45%,var(--tile))}
+.pgmon{display:block;width:103px}.antb .pgmon svg{height:88px}.pgmon .on{fill:var(--acc-stats)}.pgmon .oth{fill:color-mix(in srgb,var(--acc-stats) 45%,var(--tile))}.pgmon .off{fill:color-mix(in srgb,var(--fg) 9%,var(--tile))}
+.pgduo{display:grid;gap:var(--sp-3);--pp-was:#6A6A72}:root[data-theme="light"] .pgduo{--pp-was:#A9A9B2}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .pgduo{--pp-was:#A9A9B2}}
+.pgduo>span{display:grid;grid-template-columns:minmax(40px,auto) 1fr minmax(28px,auto);align-items:center;gap:var(--sp-2)}
+.pgduo small{font-size:var(--fs-sm)}.pgduo b{color:var(--fg);font-weight:600;text-align:right}
+.pgdbar i{display:block;height:14px;border-radius:4px;background:var(--fg)}.pgdbar i.b{background:var(--pp-was)}
+.antb svg.pgcols{height:88px;fill:color-mix(in srgb,var(--acc-stats) 55%,var(--tile))}.pgcols .now{fill:var(--acc-stats)}.pgcols .off{fill:color-mix(in srgb,var(--fg) 14%,var(--tile))}
 .ancard{display:flex;flex-direction:column;gap:var(--sp-3);background:var(--tile);border-radius:var(--r);padding:var(--sp-5)}
 .ancard .antv b{font-size:40px}
 .ancard .antv span{font-size:var(--fs-md)}
@@ -5330,12 +5349,12 @@ nav.tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease-
 nav.tabbar{translate:0 var(--tblag,0px)}   /* a window iOS left short on return: the bar still stands on the screen's bottom edge (kit.js tabLag);
    the island, the workout bar, the food pick bar and a screen's bottom bar take the same --tblag off their bottom */
 /* While the window is short iOS cuts a fixed layer off at its bottom edge, so the pad and a sheet could not be seen
-   (kit.js lagPlace): until the height is back they are part of the page, which is drawn to the screen's edge. */
-html.vvlag :is(nav.tabbar,.island,.wkbar,.fselbar,.kpad,.scrim,.srch,.chatv,.rcs,.signin,.langs,.tsc-scrim,.tsc-menu){position:absolute;translate:0 var(--lagy,0px)}
-html.vvlag :is(nav.tabbar,.kpad){translate:0 calc(var(--tblag,0px) + var(--lagy,0px))}
-html.vvlag :is(.srch,.rcs,.signin){height:calc(var(--vvh,100dvh) + var(--tblag,0px))}
-html.vvlag :is(.langs,.tsc-scrim){bottom:calc(0px - var(--tblag,0px))}
-html.vvlag body::after{content:"";display:block;height:var(--tblag,0px)}
+   (kit.js lagPlace): while one of them is open it is part of the page, which is drawn to the screen's edge. Nothing that
+   stands over a scrolling page goes in here: moved by script it shakes (Ivan, 27 Dec, the tab bar). */
+.kpad{translate:0 var(--tblag,0px)}
+html.vvlag :is(.kpad,.scrim){position:absolute;translate:0 var(--lagy,0px)}
+html.vvlag .kpad{translate:0 calc(var(--tblag,0px) + var(--lagy,0px))}
+html.vvlag.pad body::after{content:"";display:block;height:var(--tblag,0px)}
 html.kb nav.tabbar{transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none;
   transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s ease-in,visibility 0s .25s}
 @media (prefers-reduced-motion:reduce){nav.tabbar,html.kb nav.tabbar{transition:none}}
@@ -6868,6 +6887,7 @@ img.gy-sc{object-fit:contain!important}
 #overduecard .btn{flex:1 0 auto;padding-inline:var(--sp-3)}
 .dy.rest .dy-pic{right:8px;top:auto;bottom:112px;width:min(258px,62vw);height:min(258px,62vw);-webkit-mask-image:none;mask-image:none}
 .dy.rest .dy-pic img{width:100%;height:100%}
+.dy.rest.ill .dy-pic{top:76px;bottom:auto;width:min(190px,48vw);height:min(190px,48vw)}
 .dy-in{display:flex;flex-direction:column;align-items:flex-start;flex:1}
 .dy-n{font-size:var(--fs-md);font-weight:700;color:var(--acc)}
 .dc-name{margin:var(--sp-2) 0 -.12em;padding-bottom:.12em;max-width:calc(100% - var(--fw)*.72);line-height:1.08;letter-spacing:-.8px;font-weight:800;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
@@ -7173,8 +7193,10 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plv .k-row{min-height:66px}
 .plbar{display:block;width:4px;height:38px;border-radius:2px;background:var(--lc,transparent)}
 .plrow .k-pic,.plpick .k-pic{min-width:0}
-.plrow .k-pic:has(>.plbar:not([data-c])){display:none}
+.plrow .k-pic{gap:10px} .plrow .plbar:not([data-c]),.plrow .k-pic:has(>.plbar:not([data-c]):last-child){display:none}
+.plthing{display:block;width:44px;height:44px;object-fit:contain} .plbar[data-c="own"]{box-shadow:0 0 0 1px var(--line)}
 .plrow .k-sub>span{margin-right:6px}
+.plgoal{font-size:var(--fs-sm);font-weight:600;color:var(--fg);overflow-wrap:anywhere} .plrow .k-sub>.plgoal{display:block;margin:0} #pl_goalhint{margin:0}
 .pltagw{font-weight:600;color:var(--lc,var(--fg))}
 .plst{font-weight:600;color:var(--fg-2)}
 .pltag{display:block;width:16px;height:16px;border-radius:5px;background:var(--lc,transparent)}
@@ -7224,15 +7246,30 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 /* --pl-ink: how much the tone is darkened where it is drawn as an icon — none on the dark theme, a fifth on the
    light one, so the icon keeps 3:1 against its own tint (measured: 3.8–4.5 light, 3.9–4.7 dark). */
 .k-ic.pltile[data-c]{background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c),#000 var(--pl-ink,0%))}
-/* The pickers on the look screens: swatches and icons, 44 px each, the chosen one ringed. */
+/* The colours of a label: swatches, 44 px each, the chosen one ringed. */
 .plpicks{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.plsw,.plic{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2)}
+.plsw{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2)}
 .plsw i{width:22px;height:22px;border-radius:7px;background:var(--c,transparent);box-shadow:inset 0 0 0 2px var(--line-strong,var(--fg-3))}
 .plsw[data-c=""] i{background:none}
 .plsw:not([data-c=""]) i{box-shadow:none}
-.plsw[aria-pressed="true"],.plic[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
-.plpicks.pltile[data-c] .plic[aria-pressed="true"]{color:color-mix(in srgb,var(--c),#000 var(--pl-ink,0%))}
-.plpicks .plic[aria-pressed="true"]{color:var(--fg)}
+.plsw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+/* A programme's look (ui/plan-look.js): the field, saturation across and brightness up, the strip of hues, the icons. */
+.plpickh{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)} .plpickh .k-btn{flex:none;padding-inline:0;color:var(--fg-2)} .plpickh .k-btn[aria-pressed="true"]{color:var(--fg);font-weight:700}
+.plcp{display:grid;gap:var(--sp-2)}
+.plcpf{position:relative;height:150px;border-radius:16px;touch-action:none;cursor:crosshair;background:linear-gradient(0deg,#000,transparent),linear-gradient(90deg,#fff,hsl(var(--h,0) 100% 50%));box-shadow:inset 0 0 0 1px var(--line)}
+.plcpf input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.plcpf i{position:absolute;left:calc((100% - 32px)*var(--s,0)/100);top:calc((100% - 32px)*(100 - var(--v,0))/100);width:32px;height:32px;border-radius:10px;background:var(--now);border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);pointer-events:none}
+.plcpf:has(:focus-visible){outline:2px solid var(--fg);outline-offset:2px}
+.plcph{-webkit-appearance:none;appearance:none;display:block;width:100%;height:var(--tap);margin:0;background:none;touch-action:pan-y}
+.plcph::-webkit-slider-runnable-track{height:26px;border-radius:9px;background:linear-gradient(90deg,hsl(0 75% 56%),hsl(60 75% 48%),hsl(120 60% 46%),hsl(180 70% 42%),hsl(240 80% 64%),hsl(300 65% 56%),hsl(359 75% 56%))}
+.plcph::-moz-range-track{height:26px;border-radius:9px;background:linear-gradient(90deg,hsl(0 75% 56%),hsl(60 75% 48%),hsl(120 60% 46%),hsl(180 70% 42%),hsl(240 80% 64%),hsl(300 65% 56%),hsl(359 75% 56%))}
+.plcph::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:42px;margin-top:-8px;box-sizing:border-box;border-radius:11px;border:4px solid #fff;background:hsl(var(--h,0) 90% 55%);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.plcph::-moz-range-thumb{width:30px;height:42px;box-sizing:border-box;border-radius:11px;border:4px solid #fff;background:hsl(var(--h,0) 90% 55%);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.plcp.off .plcpf i{background:none}
+#pl_taghint{margin:0}
+/* The row above the form keeps one height while the name and the goal are typed: three lines have their place, none wraps. */
+#pl_show .k-row{min-height:84px} #pl_show :is(.k-label,.k-sub,.plgoal){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plthings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} .plthings .plpic{height:78px} .plthings .plthing{width:58px;height:58px}
 /* The list to tick (planPick): a ring that fills. */
 .plcheck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:var(--bg)}
 .plpick[aria-pressed="true"] .plcheck{background:var(--fg);box-shadow:none}
@@ -7288,7 +7325,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 .bp-visual{gap:var(--sp-2)}
 .bp-head,.bp-key,.bp-place{display:flex;align-items:center;gap:var(--sp-3)}
 .bp-head{font-size:var(--fs-sm);color:var(--fg-2);justify-content:space-between}
-.bp-head .k-btn{font-size:var(--fs-sm);flex:none;padding-inline:var(--sp-2)}
+.bp-head .k-btn{font-size:var(--fs-sm);flex:none;min-height:var(--tap);padding-inline:var(--sp-4)}
 .bp-pair{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;color:var(--fg-2);font-size:var(--fs-sm)}
 .bp-pair>div{display:grid;justify-items:center;gap:var(--sp-2)}
 .bp-figure{display:block;margin:0;border:0;background:none;padding:0;width:min(100%,212px);aspect-ratio:0.36;cursor:crosshair}
@@ -7561,6 +7598,9 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   /* A strip that a finger swipes stands open: a mouse has no swipe. */
   .dkopen>.hstrip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;overflow:visible}
   .dkopen>.hstrip>*{width:auto;min-width:0;margin:0}
+  .pgstrip{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:0;overflow:visible}
+  .pgstrip>*{max-width:none}
+  .pgstrip>:last-child:nth-child(odd){grid-column:span 2}
   /* The quick drinks one under another, each a whole line: the name, what goes in, the plus. */
   .dks .hstrip.cafbtns{display:grid;gap:var(--sp-2);margin:0;padding:0;overflow:visible}
   .dks .cafq{min-height:48px;padding:0 var(--sp-3)}
@@ -7908,6 +7948,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gear.js"></script>
 <script src="js/data/strings/gyms.js"></script>
+<script src="js/data/strings/ill.js"></script>
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/inst.js"></script>
 <script src="js/data/strings/kit.js"></script>
@@ -7936,6 +7977,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/pro.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
+<script src="js/data/strings/progress-strip.js"></script>
 <script src="js/data/strings/progshare.js"></script>
 <script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
@@ -8057,6 +8099,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/own-room.js"></script>
 <script src="js/domain/gym-spot.js"></script>
 <script src="js/domain/avoid.js"></script>
+<script src="js/domain/ill.js"></script>
 <script src="js/domain/programs.js"></script>
 <script src="js/domain/week-build.js"></script>
 <script src="js/domain/onboard-flow.js"></script>
@@ -8131,6 +8174,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/ex-match.js"></script>
 <script src="js/data/new-exercise.js"></script>
 <script src="js/data/program-take.js"></script>
+<script src="js/data/claude-changes.js"></script>
 <script src="js/data/garmin-link.js"></script>
 <script src="js/data/links.js"></script>
 <script src="js/data/workout-import.js"></script>
@@ -8161,6 +8205,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/form-draft.js"></script>
 <script src="js/ui/workout-bar.js"></script>
 <script src="js/ui/day-card.js"></script>
+<script src="js/ui/ill-card.js"></script>
 <script src="js/ui/screen-train.js"></script>
 <script src="js/ui/activity-block.js"></script>
 <script src="js/ui/screen-finish.js"></script>
@@ -8181,6 +8226,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-onboard-start.js"></script>
 <script src="js/ui/screen-plan-look.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
+<script src="js/ui/plan-look.js"></script>
 <script src="js/ui/program-send.js"></script>
 <script src="js/ui/plan-switch.js"></script>
 <script src="js/ui/plan-days.js"></script>
@@ -8265,6 +8311,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-curve.js"></script>
 <script src="js/ui/screen-strength.js"></script>
 <script src="js/ui/screen-periods.js"></script>
+<script src="js/ui/progress-strip.js"></script>
 <script src="js/ui/ride-chart.js"></script>
 <script src="js/ui/screen-act.js"></script>
 <script src="js/ui/screen-build.js"></script>

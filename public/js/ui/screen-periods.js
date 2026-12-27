@@ -1,7 +1,7 @@
 /* OVERHUMAN — comparing two periods (Ivan, 25 Dec, of the picture: «Супер», «Дуже кайфово»)
 
      periodsOpen(k)   opens the screen; k, when given, is the line of the chart to open on: gym, run, bike, weight, sleep
-     periodsRow(sc)   the way in: one row in Statistics
+     the way in: a tile of the strip in Statistics (ui/progress-strip.js)
 
    What may be said is domain/compare-periods.js; here it is only drawn. Two cards on top name the periods and each opens
    its own choice; below them the totals, one chart, and a table an area. A change is a number in the text's own colour:
@@ -14,11 +14,6 @@ const ppPair=()=>duoPair(viewOf('periods.a',''),viewOf('periods.b',''));
 function periodsOpen(k){if(!proHas('periods')){proOpen('periods');return}if(k)viewSet('periods.chart',k);go('periods')}
 /* The screen reached another way (the app opened again on it, a draft of dates) while the plan has it closed. */
 const ppShut=()=>uiScreen({title:t('periods.title'),compact:true,body:uiList([uiRow({label:esc(t('pro.whyPer')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('periods')"})])});
-function periodsRow(sc){
-  if(!duoDays().length)return'';
-  return'<button type="button" class="card wkopen" onclick="periodsOpen('+(sc==='run'||sc==='bike'?"'"+sc+"'":'')+')">'+icon('lookCols',20)+
-    '<span class="grow"><b>'+esc(t('periods.row'))+'</b><small>'+esc(t('periods.rowSub'))+'</small></span>'+(proHas('periods')?'':uiPro({in:true}))+icon('fwd',16)+'</button>';
-}
 
 /* ---------- the names of the periods ---------- */
 /* The season of a month by the calendar, the other way round south of the equator. */

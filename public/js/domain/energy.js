@@ -18,7 +18,10 @@
    The resting share is the resting rate the app already uses
    (Mifflin–St Jeor, bmrEstimate in nutrition.js) ÷ 1 440 × minutes.
    A gym session counts once: by the watch when the watch has it that day,
-   otherwise by MET over its minutes (typed, or the model's estimate).
+   otherwise by MET over its minutes (typed, or the model's estimate). The
+   treadmill inside it is a run: its minutes leave the strength minutes and
+   count by the run's own MET, or by the watch that recorded them, once
+   (Ivan, 27 Dec). One whose sport has no MET here stays in the strength minutes.
    An activity with neither calories nor minutes cannot be counted, so its
    day is not complete.
    FAT-FREE MASS — leanMass(); without a body-fat figure the same assumption
@@ -101,8 +104,15 @@ function exerciseKcal(d,s){
     const ss=(ST.sessions||[]).filter(function(s){return s&&s.date===d});
     for(let i=0;i<ss.length;i++){
       const s=ss[i];
-      let min=+s.durationMin>0?+s.durationMin:(typeof sessionModelMinutes==='function'?sessionModelMinutes(s):0);
+      const all=typeof sessBlocks==='function'?sessBlocks(s):[], run=[];
+      all.forEach(function(b){const r=b.seen?null:eaActKcal(b,kg,rpm);if(b.dur>0&&(r||b.seen))run.push({id:b.id,dur:b.dur,r:r})});
+      const typed=+s.durationMin>0, off=run.reduce(function(n,x){return n+x.dur},0);
+      /* With no typed length the model reads the workout without those blocks. */
+      const rest={entries:(s.entries||[]).filter(function(e,i){return!run.some(function(x){return x.id==='sc:'+s.id+':'+i})})};
+      let min=typed?+s.durationMin:(typeof sessionModelMinutes==='function'?sessionModelMinutes(rest):0);
       if(!(min>0))return null;
+      if(typed)min=Math.max(0,min-off);
+      run.forEach(function(x){if(x.r)add(x.r)});
       add({kcal:(MET.strength.met-1)*kg*min/60,src:'met'});
     }
   }

@@ -14,8 +14,9 @@
      fcolor {<folder id>: 'blue'}         its colour, '' = none (PLAN_COLORS)
      ficon  {<folder id>: 'flame'}        its icon, '' = the folder (PLAN_ICONS)
      in     {<plan id>:   '<folder id>'}  '' = in no folder
-     pcolor, picon, pnote {<plan id>: …}  a programme's colour, icon and the
-                                          lifter's own line about it
+     pcolor, picon, pnote, pgoal {<plan id>: …}  a programme's colour (a name or
+                                          the person's own '#db4f95'), icon, the
+                                          lifter's own line about it, its goal
      fpic   {<folder id>: 'f-ghost'}      its picture (PLAN_PICS), '' = the plain
                                           folder
      pgym   {<plan id>: '<gym id>'}       the gym it is for, '' = any gym
@@ -43,6 +44,7 @@
    attaches the record (plansEdit). */
 
 const FOLDER_NAME_MAX=40, PLAN_NOTE_MAX=160;
+const PLAN_GOAL_MAX=60;   // @source S343
 /* The small set a folder or a programme can be dressed in. Colours are names,
    not values: what 'blue' looks like is the theme's business (index.html,
    .pltile). Icons are the app's own line icons (ui/icons.js) — no emoji: they
@@ -50,7 +52,7 @@ const FOLDER_NAME_MAX=40, PLAN_NOTE_MAX=160;
 const PLAN_COLORS=['','red','orange','amber','green','teal','blue','violet','pink'];
 const PLAN_ICONS=['folder','barbell','flame','flash','heart','star','target','calendar','trendUp','weight','person','timer'];
 const PLAN_SORTS=['manual','recent','name'];
-const PLANS_MAPS=['fname','ford','fshut','fcolor','ficon','in','pcolor','picon','pnote',
+const PLANS_MAPS=['fname','ford','fshut','fcolor','ficon','in','pcolor','picon','pnote','pgoal',
   'fpic','pgym','lname','lcolor','lord','plab'];
 const plansMap=x=>(x&&typeof x==='object'&&!Array.isArray(x))?x:{};
 function plansRead(){
@@ -65,13 +67,24 @@ function plansEdit(){
   return p;
 }
 const planColorOk=c=>PLAN_COLORS.indexOf(c)>=0?c:'';
-const planIconOk=i=>PLAN_ICONS.indexOf(i)>=0?i:'';
+/* A programme's colour: one of the names picked before 27 Dec, or any colour of the person's own (Ivan: «людина може
+   тиснути будь-яку частину і брати свій колір»), kept as '#rrggbb' in small letters. Folders and labels keep to the names. */
+const planHueOk=c=>/^#[0-9a-f]{6}$/.test(c)?c:planColorOk(c);
 /* The pictures a folder can have (img/plans/<id>.webp), in the order they are offered: folders with something inside,
    then things on their own. The first is what a folder has until another is chosen, and what an unknown id shows. */
 const PLAN_PICS=['f-plain','f-ghost','f-eyes','f-arm','f-cool','f-tired','f-cactus','f-robot','f-flag','f-heart','f-avocado','f-egg','f-brain','f-sleep','f-spring','f-astro','f-rocket','f-ufo','f-knight','f-cup','f-peak','f-volcano','f-storm','f-sun','f-flower','f-gems','f-thumb','f-scope','f-shoe','f-mat','f-plate'];
 /* The calm ones: no faces, no jokes (Ivan, 24 Dec: serious folders for serious people). */
 const PLAN_PICS_CALM=['f-band','f-tabs','f-watch','f-chart','f-lock','f-list','f-month','f-pen','f-chess','f-sand','f-compass','f-key','f-roll','f-medal','f-pulse','f-seal','f-wrist'];
 const PLAN_PICS_ICON=['flame','bolt','target','crown','battery','wink','alarm','coffee','donut','icecream','mushroom','socks','toaster','hat','ring','dice','pad','tape','vinyl','disco','planet','anchor','snow'];
+/* The things a programme can wear, and only a programme: a folder is offered folders (Ivan, 27 Dec: «вони не повинні бути
+   доступні тоді на папки»). A folder that already had a thing keeps it. The first three are drawn elsewhere in img/. */
+const PLAN_THINGS=['dumbbell','plates','stack'].concat(PLAN_PICS_ICON);
+/* What was picked from the old line icons stays stored as it was: these have a thing of the same meaning and are drawn
+   as it, the rest are still drawn as the line icon. */
+const PLAN_ICON_NOW={barbell:'dumbbell',flash:'bolt',weight:'plates',timer:'alarm'};
+const planIconOk=i=>PLAN_ICONS.indexOf(i)>=0||PLAN_THINGS.indexOf(i)>=0?i:'';
+const planFolderIconOk=i=>PLAN_ICONS.indexOf(i)>=0?i:'';
+const planThing=i=>PLAN_THINGS.indexOf(i)>=0?i:Object.prototype.hasOwnProperty.call(PLAN_ICON_NOW,i)?PLAN_ICON_NOW[i]:'';
 const planPicOk=p=>p!==PLAN_PICS[0]&&PLAN_PICS.concat(PLAN_PICS_CALM,PLAN_PICS_ICON).indexOf(p)>=0?p:'';
 /* A name as it is kept: one line, no edge spaces, held to a length a row can
    show. '' when there is nothing left of it. */
@@ -86,7 +99,7 @@ function planFolders(){
   const P=plansRead(), num=v=>typeof v==='number'&&isFinite(v);
   return Object.keys(P.fname).filter(id=>typeof P.fname[id]==='string'&&P.fname[id]!=='')
     .map(id=>({id,name:P.fname[id],shut:P.fshut[id]===true,ord:num(P.ford[id])?P.ford[id]:null,
-      color:planColorOk(P.fcolor[id]),icon:planIconOk(P.ficon[id])||'folder',pic:planPicOk(P.fpic[id])}))
+      color:planColorOk(P.fcolor[id]),icon:planFolderIconOk(P.ficon[id])||'folder',pic:planPicOk(P.fpic[id])}))
     .sort((a,b)=>{
       if((a.ord===null)!==(b.ord===null))return a.ord===null?1:-1;
       if(a.ord!==null&&a.ord!==b.ord)return a.ord-b.ord;
@@ -113,7 +126,7 @@ function planFolderNamed(name){
 function planFolderAdd(name,look){
   const n=folderNameClean(name); if(!n)return null;
   const P=plansEdit(), id=uid(), all=planFolders();
-  if(look){P.fcolor[id]=planColorOk(look.color);P.ficon[id]=planIconOk(look.icon);if(planPicOk(look.pic))P.fpic[id]=planPicOk(look.pic)}
+  if(look){P.fcolor[id]=planColorOk(look.color);P.ficon[id]=planFolderIconOk(look.icon);if(planPicOk(look.pic))P.fpic[id]=planPicOk(look.pic)}
   /* The whole list gets numbers, so "at the end" holds whatever order the
      others were in before. */
   all.forEach((f,i)=>{P.ford[f.id]=i});
@@ -133,23 +146,25 @@ function planFolderLook(id,look){
   if(!planFolderById(id)||!look)return false;
   const P=plansEdit(), R=plansRead(); let moved=false;
   if(look.color!==undefined&&planColorOk(look.color)!==planColorOk(R.fcolor[id])){P.fcolor[id]=planColorOk(look.color);moved=true}
-  if(look.icon!==undefined&&planIconOk(look.icon)!==planIconOk(R.ficon[id])){P.ficon[id]=planIconOk(look.icon);moved=true}
+  if(look.icon!==undefined&&planFolderIconOk(look.icon)!==planFolderIconOk(R.ficon[id])){P.ficon[id]=planFolderIconOk(look.icon);moved=true}
   if(look.pic!==undefined&&planPicOk(look.pic)!==planPicOk(R.fpic[id])){P.fpic[id]=planPicOk(look.pic);moved=true}
   return moved?save():false;
 }
-/* A programme's own dress: {color, icon, note}. The icon '' is "none chosen":
-   the screen draws its default. */
+/* A programme's own dress: {color, icon, note, goal}. The icon '' is "none chosen":
+   the screen draws its default. The goal is the lifter's own words and may be
+   none: the app never fills it in. */
 function planLook(m){
   const P=plansRead(), id=m?m.id:'';
-  return{color:planColorOk(P.pcolor[id]),icon:planIconOk(P.picon[id]),note:typeof P.pnote[id]==='string'?P.pnote[id]:''};
+  return{color:planHueOk(P.pcolor[id]),icon:planIconOk(P.picon[id]),note:typeof P.pnote[id]==='string'?P.pnote[id]:'',goal:typeof P.pgoal[id]==='string'?P.pgoal[id]:''};
 }
-const planNoteClean=t=>String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,PLAN_NOTE_MAX);
+const planNoteClean=(t,max)=>String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,max||PLAN_NOTE_MAX);
 function planLookSet(m,look){
   if(!m||!look)return false;
   const P=plansEdit(), was=planLook(m); let moved=false;
-  if(look.color!==undefined&&planColorOk(look.color)!==was.color){P.pcolor[m.id]=planColorOk(look.color);moved=true}
+  if(look.color!==undefined&&planHueOk(look.color)!==was.color){P.pcolor[m.id]=planHueOk(look.color);moved=true}
   if(look.icon!==undefined&&planIconOk(look.icon)!==was.icon){P.picon[m.id]=planIconOk(look.icon);moved=true}
   if(look.note!==undefined&&planNoteClean(look.note)!==was.note){P.pnote[m.id]=planNoteClean(look.note);moved=true}
+  if(look.goal!==undefined&&planNoteClean(look.goal,PLAN_GOAL_MAX)!==was.goal){P.pgoal[m.id]=planNoteClean(look.goal,PLAN_GOAL_MAX);moved=true}
   if(look.name!==undefined){const n=String(look.name).replace(/\s+/g,' ').trim().slice(0,60);if(n&&n!==m.name){m.name=n;moved=true}}
   return moved?save():false;
 }

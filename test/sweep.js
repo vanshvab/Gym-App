@@ -298,6 +298,8 @@ const LANG_SHEETS=[
   ['plan: folder',  "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planFolderSheet(planFolders()[0].id)"],
   ['plan: switch',  "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"],
   ['plan: one-off', "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}});planOffSheet()"],
+  ['ill: easier week', "ST.draft=null;ST.profile.events=[{kind:'ill',date:addDays(today(),-5),end:null}];illBetter()"],
+  ['ill: start asked', "ST.draft=null;ST.profile.events=[{kind:'ill',date:addDays(today(),-1),end:null}];const m=ST.mesos.find(x=>x.active);startDay(m.id,0,mesoWeek(m))"],
   ['plan: return',  "planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"],
   ['account',  "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};editAccount()"],
   ['location: still here', "ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};locAsk('SE')"],

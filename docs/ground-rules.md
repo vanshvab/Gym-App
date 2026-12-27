@@ -24,6 +24,7 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
 | Gear with wear and an odometer for every sport, parts included | 24 Dec |
 | Files a person exports from TrainingPeaks can be imported. We do not apply for its API | 24 Dec |
+| Cardio done inside a gym workout (a treadmill at the end) is one record seen in both places: in the workout and in its sport, Run included. Its minutes count as that cardio, in load and in calories, once: not as strength, and not beside the watch's own record of them (Ivan: «Воно все повинно відображатись») | 27 Dec |
 | Every page is laid out for a computer too, not two stretched phone columns | 24 Dec |
 
 **Free only.** Workers Paid stays off, and no partner or service that costs money is connected. A design that does not fit the
@@ -55,7 +56,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 5. Ashwagandha and TUDCA leave the ready-made list. What people already recorded stays.
 6. Reminders must not depend on the app having been opened lately, and "off" and "deleted" must reach the server (#520).
 7. Fertile days and ovulation stay as an estimate, marked «Not for contraception» / «Не для контрацепції».
-8. Cycle and wellbeing are never sent to an AI. They reach the account only after their own question.
+8. Cycle and wellbeing are never sent to an AI by the app. One exception (Ivan, 27 Dec: «Людина має сама вирішувати»): a person
+   who connects their own Claude may let it see the cycle, by a switch of its own, off by default, which says what these dates
+   can show. Wellbeing stays closed. Both reach the account only after their own question.
    **Effort is not wellbeing** (Ivan, 24 Dec): how hard a workout was, 1 to 10, is part of that workout's record. It needs no
    consent of its own, and the privacy page names it at its next text change. How a person feels is asked separately, later,
    with its own consent.

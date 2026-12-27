@@ -1067,7 +1067,7 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   /* The folders of the programmes: flat maps, every value one answer of
      its own (domain/plan-folders.js). */
   ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
-  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],
+  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],['plans','pgoal'],
   ['plans','fpic'],['plans','pgym'],['plans','lname'],['plans','lcolor'],['plans','lord'],['plans','plab'],
   'plans'];                              // and the one plain value beside them: plans.sort
 const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};

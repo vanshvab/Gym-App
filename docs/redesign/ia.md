@@ -338,8 +338,7 @@
 
 | № | Блок | Функція | Вигляд | Місце |
 |---|---|---|---|---|
-| 1 | «Тижневий звіт» (рядок-вхід) | `weeklyOpenRow()` → `weekly`, `weeklyArchive` | як є | на місці |
-| 2 | «Статистика» (рядок-вхід) | `statsOpenRow()` → `stats` (`viewStats()`) | як є | на місці |
+| 1–2 | Слайдер входів: «Тижневий звіт» → `weekly`, `weeklyArchive`; «Підсумки» → `recapList`; «Порівняти два періоди» → `periods`; «Статистика» → `stats` | `progStrip('gym')` (`ui/progress-strip.js`) | плитки з малюнком і числом (Іван, 27 Dec: «Прогрес певно слайдером… без втрати функцій») | на місці |
 | 3 | Аналіз (поради правил) | `coachNotes()`, `coachSheet()` | як є | на місці |
 | 4 | Обʼєм мʼязів за тиждень: MEV / MAV / MRV, тіло, ‹ › | `progVolHTML()`, `vcLmSheet()` | як є | на місці |
 | 4а | **Радар розподілу — другий вигляд малюнка в цій самій картці** (Іван 10.12: «як інший стиль візуалізації, по кліку до наявного»). Над малюнком перемикач «Тіло · Радар» (`prog.volView`); у вигляді «Радар» — період «Тиждень · Місяць · 3 місяці · Рік» (`prog.volPeriod`), поточний період залитий, попередній такий самий — сірою фігурою, підсвічена зона росту MEV–MRV, біля кожної групи сети за тиждень і зміна, над радаром один висновок словами, під ним чотири числа зі зміною: тренувань, тривалість, тоннаж, робочі сети. Стовпчики, деталі мʼяза й тіло — без змін | `radarCard()` / `radarSvg()` з `ui/radar.js`, `distSets()` / `distShape()` з `domain/distribution.js` — той самий компонент, що в «Тижневому звіті» | вдосконалити (дозвіл Івана 10.12: «дизайн дистрибуції треба покращувати»); ТЗ — `improve.md` §8 | у картці «Обʼєм», `.vcbody`; задача T35 |
@@ -353,7 +352,7 @@
 | № | Блок | Функція або зразок | Вигляд | Місце / етап |
 |---|---|---|---|---|
 | 0 | Обʼєм за тиждень: манекен, радар, сети відносно MEV / MRV і тиждень мезоциклу — зверху | `progVolBlock()` (`progVolHTML()`) | як є | та сама функція, що в режимі «Зал», стан спільний (рішення Івана 11.12: «Загальна» — справді загальна) |
-| 1 | «Тижневий звіт» (рядок-вхід) | `weeklyOpenRow()` | як є | той самий рядок, що в режимі «Зал» |
+| 1 | Слайдер входів без «Статистики» | `progStrip('all')` | як у «Залі» | на місці |
 | 2 | Цей тиждень: силових, кардіо, час кардіо, дистанція, кроків на день — і розбивка кардіо на вело / біг / плавання | `actWeekCard()` | вдосконалити (дозвіл Івана 10.12) — `improve.md`, § 4 | переїхав з `acts` |
 | 3 | Навантаження · Фітнес · Втома · Форма: усі види спорту разом, зал включно; вибір періоду 6 тиж · 3 міс · рік | зразок — картка «Динаміка» (`progTrendHTML()`: вибір періоду + `barChart()` / `lineChart()` + примітка) | новий | етап 6 |
 | 4 | Висновки правил про навантаження (різке зростання, довга втома, «форма до старту») | зразок — «Аналіз» (`coachNotes()`) | новий | етап 6 |
@@ -381,7 +380,7 @@
 
 | № | Блок | Картка-зразок | Вигляд | Етап |
 |---|---|---|---|---|
-| 1 | «Тижневий звіт» (рядок-вхід) | `weeklyOpenRow()` | як є | 4 |
+| 1 | Слайдер входів без «Статистики» | `progStrip(sc)` | як у «Залі» | 4 |
 | 2 | Період: 6 тиж · 3 міс · рік (`stats.per`) | вибір періоду «Статистики» (`statsPeriodChips()`) | новий | 4 |
 | 3 | Підсумок періоду: тренувань, час, дистанція, набір висоти; проти попереднього періоду | плитки підсумку «Статистики» (`statsSummaryTiles()`) | новий | 4 |
 | 4 | Обсяг по тижнях: дистанція і час | картка «Динаміка» (`barChart()`) | новий | 4 |
@@ -474,8 +473,8 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `recipes` | рецепти | Їжа · Рецепти (псевдонім; з «Для тренерів і партнерів») | та сама сторінка, Назад веде, звідки прийшли |
 | `weekly`, `weeklyArchive` | тижневий звіт, архів | Аналітика | на місці |
 | `stats` | статистика | Аналітика · Зал | на місці |
-| `recap`, `recapNums`, `recapList`, `recapShare`, `recapPhotos` | підсумок місяця: історія до шести екранів, усі цифри, минулі місяці, картинка (Іван, 22 Dec: «Дуже красиво»); картка перші 7 днів місяця й рядок «Підсумки місяців» під тижневим звітом, `recapEntry()`. Рік живе там само: `recap` і `recapShare` з `ym` = рік, історія до десяти екранів, картка з 28 грудня до 14 січня (Іван, 22 Dec: «прям капець як подобається»). Фото року (варіант Б): `recapPhotos` — людина сама обирає одне на місяць; лише для неї, у картинки не йде, до 18 немає | Аналітика | новий |
-| `periods`, `periodPick` | порівняння двох періодів: дві картки-періоди вгорі, підсумки, один графік, таблиці за видами (`ui/screen-periods.js`, вигляд — «Супер», «Дуже кайфово» Івана 25.12); вибір періоду: місяць, 3 місяці, рік, свої дати. Рядок «Порівняти два періоди» під підсумками місяців, `periodsRow()` | Аналітика | новий |
+| `recap`, `recapNums`, `recapList`, `recapShare`, `recapPhotos` | підсумок місяця: історія до шести екранів, усі цифри, минулі місяці, картинка (Іван, 22 Dec: «Дуже красиво»); картка перші 7 днів місяця (`recapEntry()`) і плитка «Підсумки місяців» у слайдері входів. Рік живе там само: `recap` і `recapShare` з `ym` = рік, історія до десяти екранів, картка з 28 грудня до 14 січня (Іван, 22 Dec: «прям капець як подобається»). Фото року (варіант Б): `recapPhotos` — людина сама обирає одне на місяць; лише для неї, у картинки не йде, до 18 немає | Аналітика | новий |
+| `periods`, `periodPick` | порівняння двох періодів: дві картки-періоди вгорі, підсумки, один графік, таблиці за видами (`ui/screen-periods.js`, вигляд — «Супер», «Дуже кайфово» Івана 25.12); вибір періоду: місяць, 3 місяці, рік, свої дати. Рядок «Порівняти два періоди» під підсумками місяців, `progStrip()` | Аналітика | новий |
 | `shareSports` | картинка з активностями за тиждень, місяць або рік: усі види спорту з днями й часом, фігуру зверху людина обирає сама; кнопка на картці «Активність» (Іван, 24 Dec: «туди треба кнопку поділитися поставити») | Аналітика | новий |
 | `learn`, `learnMuscle`, `learnJournal` | мої межі, м’яз і журнал прямих сетів | Інше | на місці |
 | `body` | тіло | Здоровʼя (псевдонім) | став вкладкою |
@@ -535,9 +534,9 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Спорт | `splMore`, `splHow`, `splAgain` — план до старту: що з ним можна зробити, як він порахований, наступні тижні до і після перерахунку |
 | Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії»), `rcPerSheet` (картка «Склад тіла»: період — фаза, 4, 6 чи 12 тижнів; Іван, 21.12, версія 3) |
 | Здоровʼя · `cycle` | `cycleLog` (запис дня), `cycleDocSheet`, `cycleHowSheet`, `cycleAllSheet`, `cycleHiddenSheet`, `cycleMarksSheet` (як читати календар) |
-| Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planDaysBackSheet` (the old plan back after the days changed), `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings), `budgetSheet`, `budgetHowSheet` (its (i): how today's budget is counted) (today's resource: the row in the day card opens it, Ivan 21 Dec), `legsInfoSheet` (why the legs are tired after cardio: the (i) in the day card) |
+| Спорт · Зал: корінь | `gyPickSheet` («Де тренуєшся?», верх картки дня), `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planDaysBackSheet` (the old plan back after the days changed), `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings), `budgetSheet`, `budgetHowSheet` (its (i): how today's budget is counted) (today's resource: the row in the day card opens it, Ivan 21 Dec), `legsInfoSheet` (why the legs are tired after cardio: the (i) in the day card) |
 | Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet`, `dietHoldSheet`, `stimBeepSheet` (сигнал через проміжок у таймері сету), `finProgSheet` («Що робити з програмою далі?» після «Зберегти», коли день змінено у залі), `jpSheet` (суглоби після «Зберегти» на завершенні), `fbkResSheet` (що зміниться наступного тижня і заміна руху, що болів) |
-| Спорт · Зал: програми | `planSheet`, `planPlusSheet` (behind «+»), `dpeKeysSheet` (the editor on a computer: its keys), `planGymSheet` (a program's gym), `planSelMoveSheet`, `progSendSheet` (send a program or a folder: friends, a link, my links), `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planWaySheet` (cancel a mesocycle or change approach), `freeSheet` (a workout done without a plan), `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
+| Спорт · Зал: програми | `mbGoalSheet` (ціль харчування в редакторі свого плану), `planSheet`, `planPlusSheet` (behind «+»), `dpeKeysSheet` (the editor on a computer: its keys), `planGymSheet` (a program's gym), `planSelMoveSheet`, `progSendSheet` (send a program or a folder: friends, a link, my links), `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planWaySheet` (cancel a mesocycle or change approach), `freeSheet` (a workout done without a plan), `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet`, `liftSignSheet` (the (i) of the signed scale: help minus, bodyweight 0, added weight plus) |
 | Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |
 | Їжа · Рецепти | `rcpMealSheet` (прийом їжі), `rcpLevelSheet` (рівень і склад) — вибір фільтрів каталогу; `rcpWhy` (що означають рівень і мітки рецепта, 23.12); `rcpSwapSheet` (свій продукт замість складника: сканер, етикетка, пошук, нещодавні, повернути як у рецепті, 23.12) |

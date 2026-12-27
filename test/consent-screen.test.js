@@ -309,10 +309,10 @@ async function runCard(lang){
       t(L+'the day log says where the cycle is kept: only on the phone before the yes, in the account after, on the phone again when it is off',function(){
         is([n.footerBefore,n.footerAfter,n.footerOff],lang==='uk'?
           ['Зберігається лише на цьому телефоні, поза резервною копією, поки ти не погодишся зберігати це в акаунті. До ШІ не йде ніколи.',
-           'Зберігається в акаунті й у резервній копії, як інші дані про здоровʼя. До ШІ не йде ніколи.',
+           'Зберігається в акаунті й у резервній копії, як інші дані про здоровʼя. До ШІ не йде, якщо ти не дозволиш своєму Claude його бачити.',
            'Зберігається лише на цьому телефоні, поза резервною копією, поки ти не погодишся зберігати це в акаунті. До ШІ не йде ніколи.']:
           ['Kept only on this phone, outside the backup file, until you agree to keep it in your account. Never sent to an AI.',
-           'Kept in your account and in the backup file, like your other health data. Never sent to an AI.',
+           'Kept in your account and in the backup file, like your other health data. No AI gets it unless you let your own Claude see it.',
            'Kept only on this phone, outside the backup file, until you agree to keep it in your account. Never sent to an AI.']);
       });
       t(L+'Settings: the cycle\'s own switch is on; off asks first, takes the cycle out of the account, and the phone keeps it',function(){

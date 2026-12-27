@@ -94,7 +94,7 @@ function planNowHtml(m,D){
   const at=st.weeks?t('train.planAtWeek',{w:st.week,of:st.weeks}):t('train.planAtWeekPlain',{w:st.week});
   const f=planFolderById(planFolderOf(m)), left=Math.max(0,st.days-st.day), sub=[g?gyName(gymFace(g)):'',st.weeks?'':at].filter(Boolean).join(', ');
   return'<div class="plnow"><button type="button" class="plrow plnowb" data-plan="'+esc(m.id)+'" data-st="'+st.s+'" onclick="planSheet(\''+m.id+'\')">'+
-    '<span class="k-sub plnowt"><b>'+esc(t('plans.stActive'))+'</b>'+(f?' · '+esc(t('plans.inFolder',{name:f.name})):'')+'</span><b class="k-label">'+esc(m.name)+'</b>'+(sub?'<span class="k-sub">'+esc(plansCap(sub))+'</span>':'')+'</button>'+
+    '<span class="k-sub plnowt"><b>'+esc(t('plans.stActive'))+'</b>'+(f?' · '+esc(t('plans.inFolder',{name:f.name})):'')+'</span><b class="k-label">'+esc(m.name)+'</b>'+planGoalHtml(m)+(sub?'<span class="k-sub">'+esc(plansCap(sub))+'</span>':'')+'</button>'+
     (tscTodayOn()?'<button type="button" class="plplay" id="plplay" aria-label="'+esc(t('tabsc.today'))+'" onclick="tscToday()">'+icon('play',24)+'</button>':'')+planWeeksHtml(m,st)+
     (st.weeks?'<p class="plnowl"><span>'+esc(plansCap(at))+'</span><span>'+esc(left?t('plans.leftWeek',{n:left}):t('plans.weekDone'))+'</span></p>':'')+planTwoHtml(m)+'</div>';
 }
@@ -234,7 +234,7 @@ function viewPlanPick(p){
   const all=planPickList(f.id), n=all.filter(m=>PPK.sel[m.id]).length;
   const rows=all.map(m=>{
     const on=!!PPK.sel[m.id], look=planLook(m), cur=planFolderOf(m);
-    return uiRow({cls:'plpick',attr:'data-pick="'+esc(m.id)+'" aria-pressed="'+on+'"',pic:planTile(look.icon||'meso',look.color),raw:true,
+    return uiRow({cls:'plpick',attr:'data-pick="'+esc(m.id)+'" aria-pressed="'+on+'"',pic:planThingTile(look.icon,look.color),raw:true,
       label:esc(m.name),sub:esc(cur?t('plans.pickIn',{name:planFolderById(cur).name}):t('plans.noFolder')),
       end:'<span class="plcheck" aria-hidden="true">'+(on?icon('check',16):'')+'</span>',onclick:"planPickToggle('"+m.id+"')"});
   });
@@ -258,14 +258,16 @@ function planPickDone(){
 /* ============================================================
    SCREEN: a folder's look
    ============================================================
-   Folders with something inside, the calm ones, then things on their own (Ivan, 24 Dec: «можна додавати всі»). A tap keeps it. */
+   Folders with something inside, then the calm ones. The things on their own are a programme's icons (Ivan, 27 Dec: «вони не
+   повинні бути доступні тоді на папки»): a folder that already had one shows it, last, until another is picked. */
+const planPicKept=(cur,draw)=>PLAN_PICS_ICON.indexOf(cur)>=0?draw(cur):'';
 const planPicName=key=>t(key);        // a key made from an id: plans.pic.<id> (FAMILIES, test/strings.test.js)
 function viewPlanPic(p){
   const f=planFolderById(p&&p.id); if(!f)return uiScreen({title:t('plans.folderPic'),body:''});
   const cur=f.pic||PLAN_PICS[0];
   const part=(title,a)=>'<div class="plgroup"><h3 class="plsec">'+esc(title)+'</h3><div class="plpics">'+a.map(k=>'<button type="button" class="plpic" data-pic="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+
     uiAttr(planPicName('plans.pic.'+k))+'" onclick="planPicSet(\''+f.id+'\',\''+k+'\')"><img src="'+planPicSrc(k)+'" alt="" width="82" height="82" loading="lazy" decoding="async"></button>').join('')+'</div></div>';
-  return'<div class="plv">'+uiScreen({title:t('plans.folderPic'),compact:true,body:'<div class="plbody" id="plpics">'+part(t('plans.folders'),PLAN_PICS)+part(t('plans.picCalm'),PLAN_PICS_CALM)+part(t('plans.picIcons'),PLAN_PICS_ICON)+'</div>'})+'</div>';
+  return'<div class="plv">'+uiScreen({title:t('plans.folderPic'),compact:true,body:'<div class="plbody" id="plpics">'+part(t('plans.folders'),PLAN_PICS)+part(t('plans.picCalm'),PLAN_PICS_CALM)+planPicKept(cur,k=>part(t('plans.picIcons'),[k]))+'</div>'})+'</div>';
 }
 function planPicSet(id,k){planFolderLook(id,{pic:k});haptic('tap');back()}
 
@@ -413,21 +415,6 @@ if(typeof searchDef==='function')searchDef('plans',{title:()=>t('plans.search'),
      planLook    {id} */
 const PLAN_COLOR_NAME={'':()=>t('plans.cNone'),red:()=>t('plans.cRed'),orange:()=>t('plans.cOrange'),amber:()=>t('plans.cAmber'),
   green:()=>t('plans.cGreen'),teal:()=>t('plans.cTeal'),blue:()=>t('plans.cBlue'),violet:()=>t('plans.cViolet'),pink:()=>t('plans.cPink')};
-const PLAN_ICON_NAME={'':()=>t('plans.iProgram'),folder:()=>t('plans.iFolder'),barbell:()=>t('plans.iBarbell'),flame:()=>t('plans.iFlame'),
-  flash:()=>t('plans.iFlash'),heart:()=>t('plans.iHeart'),star:()=>t('plans.iStar'),target:()=>t('plans.iTarget'),calendar:()=>t('plans.iCalendar'),
-  trendUp:()=>t('plans.iTrendUp'),weight:()=>t('plans.iWeight'),person:()=>t('plans.iPerson'),timer:()=>t('plans.iTimer')};
-/* The colour swatches and the icons, as two rows of buttons over two hidden
-   fields (#<pre>_color, #<pre>_icon). `icons` is the set on offer; '' is the
-   programme's own default drawing. */
-function planLookPickers(pre,color,ic,icons){
-  const sw=PLAN_COLORS.map(c=>'<button type="button" class="plsw" data-c="'+c+'" data-v="'+c+'" aria-pressed="'+(c===color)+'" aria-label="'+esc(PLAN_COLOR_NAME[c]())+'" '+
-    'onclick="planLookPick(\''+pre+'_color\',this)"><i></i></button>').join('');
-  const ics=icons.map(i=>'<button type="button" class="plic" data-v="'+i+'" aria-pressed="'+(i===ic)+'" aria-label="'+esc(PLAN_ICON_NAME[i]())+'" '+
-    'onclick="planLookPick(\''+pre+'_icon\',this)">'+icon(i||'meso',20)+'</button>').join('');
-  return'<div class="k-stack"><div class="k-sec">'+esc(t('plans.lookColor'))+'</div><div class="plpicks" id="'+pre+'_colors">'+sw+'</div></div>'+
-    '<div class="k-stack"><div class="k-sec">'+esc(t('plans.lookIcon'))+'</div><div class="plpicks pltile" id="'+pre+'_icons"'+(color?' data-c="'+color+'"':'')+'>'+ics+'</div></div>'+
-    uiHidden(pre+'_color',color)+uiHidden(pre+'_icon',ic);
-}
 function planLookPick(inputId,btn){
   const inp=document.getElementById(inputId); if(!inp)return;
   inp.value=btn.getAttribute('data-v');
@@ -438,15 +425,14 @@ function planLookPick(inputId,btn){
   uiDirty(inp);
 }
 /* The pressed swatch and icon follow the two hidden fields — after a tap, and
-   after the form draft has filled them in. The icons wear the chosen colour. */
+   after the form draft has filled them in. */
 function planLookSync(pre){
   const c=document.getElementById(pre+'_color'), i=document.getElementById(pre+'_icon');
-  [[pre+'_colors',c?c.value:''],[pre+'_icons',i?i.value:''],[pre+'_pics',(document.getElementById(pre+'_pic')||{}).value||'']].forEach(function(x){
+  [[pre+'_colors',c?c.value:''],[pre+'_icons',i?planThing(i.value):''],[pre+'_pics',(document.getElementById(pre+'_pic')||{}).value||'']].forEach(function(x){
     const box=document.getElementById(x[0]); if(!box)return;
     [].forEach.call(box.children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===x[1]))});
   });
-  const box=document.getElementById(pre+'_icons');
-  if(box&&c){if(c.value)box.setAttribute('data-c',c.value); else box.removeAttribute('data-c')}
+  if(pre==='pl')planLookShow();
 }
 
 function viewPlanFolder(p){
@@ -463,17 +449,19 @@ function viewPlanFolder(p){
 }
 /* The pictures on the form of a folder: the same set as the chooser's, in one sideways row. */
 function planPicStrip(cur){
-  return'<div class="k-stack plv"><div class="k-sec">'+esc(t('plans.pics'))+'</div><div class="plstrip" id="pf_pics">'+PLAN_PICS.concat(PLAN_PICS_CALM,PLAN_PICS_ICON).map(k=>{const v=planPicOk(k);
+  return'<div class="k-stack plv"><div class="k-sec">'+esc(t('plans.pics'))+'</div><div class="plstrip" id="pf_pics">'+(planPicKept(cur,k=>k)?[cur]:[]).concat(PLAN_PICS,PLAN_PICS_CALM).map(k=>{const v=planPicOk(k);
     return'<button type="button" class="plpic" data-v="'+v+'" aria-pressed="'+(v===cur)+'" aria-label="'+uiAttr(planPicName('plans.pic.'+k))+'" onclick="planLookPick(\'pf_pic\',this)"><img src="'+planPicSrc(k)+'" alt="" width="82" height="82" loading="lazy" decoding="async"></button>'}).join('')+'</div></div>'+uiHidden('pf_pic',cur);
 }
 function viewPlanLook(p){
   const m=ST.mesos.find(x=>x.id===(p&&p.id));
   if(!m)return uiScreen({title:t('plans.lookTitle'),body:''});
   const look=planLook(m);
-  const body='<div class="k-body" id="pl_form">'+
-    uiField({id:'pl_name',label:t('plans.name'),value:m.name,oninput:'uiDirty(this)'})+
+  const body='<div class="k-body" id="pl_form"><div class="plv" id="pl_show" aria-hidden="true">'+planLookRow(m,m.name,look)+'</div>'+
+    uiField({id:'pl_name',label:t('plans.name'),value:m.name,oninput:'planLookShow();uiDirty(this)'})+
+    uiStack(uiField({id:'pl_goal',label:t('plans.lookGoal'),value:look.goal,place:t('plans.lookGoalPlace'),oninput:'planLookShow();uiDirty(this)'}),
+    '<p class="tiny muted" id="pl_goalhint">'+esc(t(planPeakAhead(m)?'plans.lookGoalPeak':'plans.lookGoalFood',{kind:DIET_KIND_N[dietKind(ST.profile.goal)]}))+'</p>')+
     uiField({id:'pl_note',label:t('plans.lookNote'),value:look.note,place:t('plans.lookNotePlace'),oninput:'uiDirty(this)'})+
-    planLookPickers('pl',look.color,look.icon,[''].concat(PLAN_ICONS.filter(i=>i!=='folder')))+
+    planLookPickers(m,look)+
     '<input type="hidden" id="pl_id" value="'+esc(m.id)+'"></div>';
   return uiScreen({title:t('plans.lookTitle'),body:body,
     bar:uiBtn(t('plans.save'),'planLookSave()','primary grow k-idle',' data-save id="pl_save"')});
@@ -519,7 +507,7 @@ function planLookSave(){
   if(!m){back();return}
   if(!val('pl_name').trim()){if(n)n.focus();return}
   const draft=planFormId('pl','#pl_id');
-  planLookSet(m,{name:val('pl_name'),note:val('pl_note'),color:val('pl_color'),icon:val('pl_icon')});
+  planLookSet(m,{name:val('pl_name'),goal:val('pl_goal'),note:val('pl_note'),color:val('pl_color'),icon:val('pl_icon')});
   uiFormDone(draft);
   back();
 }

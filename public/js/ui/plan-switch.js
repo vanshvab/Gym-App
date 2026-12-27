@@ -135,7 +135,7 @@ function planWayPlain(id){
   const r=startPlan({name:m.name,days:planDaysNow(m),run:'plain',kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,orig:m.orig});
   if(!r.ok){closeSheet();return}
   planMove(r.meso,planFolderOf(m));planTagsCopy(m,r.meso);
-  const look=planLook(m); if(look.color||look.icon||look.note)planLookSet(r.meso,look);
+  const look=planLook(m); if(look.color||look.icon||look.note||look.goal)planLookSet(r.meso,look);
   closeSheet();planGoTrain();
   toast(t('plans.wayDone'),{kind:'ok',sub:t('plans.wayDoneSub')});
 }

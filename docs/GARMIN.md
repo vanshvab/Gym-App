@@ -81,7 +81,8 @@ one month or more), so no `/backfill` call is made. The application pack is `doc
 
 The Developer Program Agreement forbids passing End User Data to a third party's product without written approval
 (§5.2(o)), and asks for a separate AI consent before AI processing (§15.10). So Starter data (`via:'garmin_starter'`):
-- is left out of the Claude connector (`worker/mcp.js` `get_recovery`);
+- never reaches the Claude connector (`worker/own-data.js`), and neither does anything pulled with a personal key (`via:'garmin_personal'`;
+  Ivan, 27 Dec: «чи можна просто не давати Garmin до нього»). A file the person exported and imported is their own and is given;
 - is left out of what the weekly AI is shown (`weeklyRequest`: recovery is null when the week, or the 30 days
   its usual is taken from, holds readings from Garmin's API, Starter or Personal). The rule-based summary still uses them.
 

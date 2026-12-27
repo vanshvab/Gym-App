@@ -75,7 +75,7 @@ function viewMyBody(){
     const l=t(b?'bodyplace.back':'bodyplace.front');
     return '<div><button class="bp-figure" aria-label="'+esc(l+' · '+t('bodyplace.places'))+'" onclick="bpHit(event,'+b+')">'+bpFigure(b)+'</button><span>'+esc(l)+'</span></div>';
   }).join('');
-  const visual='<div class="bp-visual"><div class="bp-head"><span>'+esc(t('bodyplace.tap'))+'</span>'+uiBtn(t('bodyplace.places'),"go('bodyAreas')",'ghost')+'</div>'+
+  const visual='<div class="bp-visual"><div class="bp-head"><span>'+esc(t('bodyplace.tap'))+'</span>'+uiBtn(t('bodyplace.places'),"go('bodyAreas')",'primary')+'</div>'+
     '<div class="bp-pair">'+figures+'</div>'+(entries.length?'<div class="bp-key"><span><i class="lgd hurt"></i> '+esc(t('bodyplace.pain'))+'</span><span><i class="lgd near"></i> '+esc(t('bodyplace.near'))+'</span></div>':'')+'</div>';
   const cards=entries.map((x,i)=>{
     const k=x.area,a=INJURY_AREAS[k], how=INJURY_HOW[x.how||'tweak'];
@@ -146,8 +146,8 @@ function limbDrop(x){
   backNote(x);limbsOut().splice(i,1);save();hurtSync();render();
 }
 function viewBodyRoutine(){
-  const items=(ST.profile.events||[]).map(x=>uiRow({cls:'wk-wrap',label:EVENT_KINDS[x.kind]||x.kind,sub:[x.date,x.note].filter(Boolean).join(' · '),
+  const items=(ST.profile.events||[]).map(x=>uiRow({cls:'wk-wrap',label:EVENT_KINDS[x.kind]||x.kind,sub:[x.end?x.date+' – '+x.end:x.date,x.end===null?t('ill.still'):'',x.note].filter(Boolean).join(' · '),
     end:delBtn(t('bodyplace.removeEvent'),t('bodyplace.removeEventSub'),()=>{const i=lifeEvents().indexOf(x);if(i>=0)dropEvent(i);render()})}));
-  return uiScreen({title:t('bodyplace.routine'),body:uiStack(bpNote(t('bodyplace.measure')),items.length?uiList(items):'',
+  return uiScreen({title:t('bodyplace.routine'),body:uiStack(bpNote(t('bodyplace.measure')),items.length?uiList(items):'',illNow()?uiBtn(t('ill.better'),'illBetter()'):'',
     uiList(Object.keys(EVENT_KINDS).map(k=>uiRow({cls:'wk-wrap',label:'+ '+EVENT_KINDS[k],onclick:"addEvent('"+k+"');render()"}))))});
 }

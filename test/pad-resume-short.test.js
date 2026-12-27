@@ -14,7 +14,9 @@
      2. the effort sheet is seen whole, on the bottom edge;
      3. the page does not grow as it is scrolled to its end with them in it;
      4. the height given back: they are fixed layers again, on the same edge;
-     5. the tab bar and the workout bar on another tab are seen whole.
+     5. the tab bar and the workout bar stand still while the page scrolls (Ivan, 27 Dec, a recording: «Меню зараз тріпає»:
+        moved after the scroll by script, they shook);
+     6. a drag of the page puts the pad away at once, so it never shakes with the page.
 
      node test/pad-resume-short.test.js
 */
@@ -67,6 +69,10 @@ async function shortReturn(pg,w,h,kbd){
     const grown=await pg.evaluate(async()=>{const a=[];for(let i=0;i<6;i++){window.scrollTo(0,1e6);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));a.push(document.documentElement.scrollHeight)}return a});
     await t(dev+': the page scrolled to its end does not grow',async()=>ok(new Set(grown).size===1,grown.join(', ')));
 
+    const drag=await pg.evaluate(()=>{window.scrollTo(0,300);const m=document.querySelector('.setrow'),T=y=>new Touch({identifier:1,target:m,clientX:100,clientY:y});
+      m.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[T(200)]}));m.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[T(180)]}));
+      return!!document.getElementById('kpad')});
+    await t(dev+': the window still short, a drag of the page puts the pad away at once',async()=>ok(!drag,'the pad is still there'));
     await pg.evaluate(()=>{window.scrollTo(0,300);padClose();rirSet(0,0)});await pg.waitForTimeout(600);
     const sh=await pg.evaluate(SEEN,'#scrim .sheet');
     await t(dev+': the window still short, the effort sheet is seen whole on the bottom edge of the screen',async()=>ok(whole(sh,h),JSON.stringify(sh)));
@@ -76,12 +82,13 @@ async function shortReturn(pg,w,h,kbd){
 
     await pg.evaluate(()=>{closeSheet();NAV=[];TAB='me';render()});await pg.waitForTimeout(200);
     await shortReturn(pg,w,h,kbd);
-    for(const y of [0,300]){
-      await pg.evaluate(y=>window.scrollTo(0,y),y);await pg.waitForTimeout(100);
-      const bar=await pg.evaluate(SEEN,'#tabbar'),wk=await pg.evaluate(SEEN,'#wkbar');
-      await t(dev+': the window still short, page at '+y+': the tab bar and the workout bar are seen whole',async()=>
-        ok(whole(bar,h)&&wk&&wk.seen===wk.h&&wk.bottom<=bar.top,JSON.stringify({bar,wk})));
-    }
+    /* iOS draws the scrolled page before any script runs. What a person sees in between is the layout right after the
+       scroll, read here in the same turn: a bar that waits for a script to follow has gone with the page. */
+    await pg.evaluate(()=>window.scrollTo(0,0));await pg.waitForTimeout(100);
+    const shake=await pg.evaluate(()=>['#tabbar','#wkbar'].map(s=>{const e=document.querySelector(s),a=e.getBoundingClientRect().top;
+      window.scrollBy(0,120);const b=e.getBoundingClientRect().top;window.scrollTo(0,0);return{s,moved:Math.round(b-a),scrolled:document.documentElement.scrollHeight>innerHeight+120}}));
+    await t(dev+': the window still short, the tab bar and the workout bar do not move with a scroll',async()=>
+      ok(shake.every(x=>x.scrolled&&x.moved===0),JSON.stringify(shake)));
     await pg.setViewportSize({width:w,height:h});await pg.waitForTimeout(200);
     const end=await pg.evaluate(SEEN,'#tabbar');
     await t(dev+': the height given back, the tab bar is a fixed layer on the edge',async()=>ok(whole(end,h)&&end.fixed,JSON.stringify(end)));

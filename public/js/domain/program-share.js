@@ -33,6 +33,7 @@ const SHARE_ORIG=['own','file','hevy','friend','lib'];
 const shareStr=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n):'';
 const shareInt=(v,lo,hi)=>typeof v==='number'&&isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):null;
 const shareWord=v=>typeof v==='string'&&/^[A-Za-z][A-Za-z0-9]{0,19}$/.test(v)?v:'';
+const shareHue=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/.test(v)?v:shareWord(v);   // a programme's colour: blue, or #db4f95
 const sharePic=v=>typeof v==='string'&&/^[a-z][a-z-]{0,19}$/.test(v)?v:'';       // a folder's picture: f-ghost
 const shareId=v=>typeof v==='string'&&/^[A-Za-z0-9_.:-]{1,64}$/.test(v)?v:'';
 const shareList=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
@@ -65,7 +66,7 @@ function shareProgram(p){
   const name=shareStr(p.name,60);
   if(!days.length||!name)return null;
   const rir=v=>shareInt(v,0,5);
-  return{name:name,note:shareStr(p.note,160),color:shareWord(p.color),icon:shareWord(p.icon),plain:p.plain===true,
+  return{name:name,note:shareStr(p.note,160),color:shareHue(p.color),icon:shareWord(p.icon),plain:p.plain===true,
     weeks:shareInt(p.weeks,1,12)||4,startRIR:rir(p.startRIR),endRIR:rir(p.endRIR),
     orig:SHARE_ORIG.indexOf(p.orig)>=0?p.orig:'',days:days,own:shareList(p.own,SHARE_MAX.own).map(shareOwn).filter(Boolean)};
 }
