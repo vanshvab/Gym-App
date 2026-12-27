@@ -222,7 +222,7 @@ const OPEN = `sp.vis = 'all' AND u.id <> ?1
   AND NOT EXISTS (SELECT 1 FROM friends fr WHERE fr.user_id = ?1 AND fr.friend_id = u.id AND fr.status = 'accepted')
   AND ${notBlockedSql('u.id', '?1')} AND ${discoverableSql('u.id')}`;
 
-async function discover(env, me, url) {
+async function discover(env, me, url, dep) {
   const at = Date.now();
   /* friends of friends, with how many friends in common and one of their names */
   const know = (await env.DB.prepare(
@@ -248,15 +248,20 @@ async function discover(env, me, url) {
     `SELECT u.id, u.handle, u.name FROM social_prefs sp JOIN users u ON u.id = sp.user_id
       WHERE sp.city_id = ?2 AND ${OPEN} ORDER BY u.last_seen DESC LIMIT 60`
   ).bind(me.id, city).all()).results.map(r => Object.assign(r, { why: { k: 'city' } })) : [];
-  return json({
+  const out = {
     know: await listed(env, me, know, at, 'any'),
     active: await listed(env, me, active, at, 'teen'),
     near: await listed(env, me, near, at, 'adult'),
-  });
+  };
+  /* the photo and the description a person is found by (worker/profile.js) */
+  const id = {}; know.concat(active, near).forEach(r => { id[r.handle] = r.id; });
+  const all = out.know.concat(out.active, out.near), faces = dep && dep.faces ? await dep.faces(env, all.map(p => id[p.handle])) : {};
+  all.forEach(p => { const f = faces[id[p.handle]]; if (f) { p.ava = f.ava; p.bio = f.bio; } });
+  return json(out);
 }
 
 /* The route, or null when the path is not this module's.
-   dep.areFriends(env, a, b) */
+   dep.faces(env, ids) (worker/profile.js), for Find athletes */
 export async function socialRoute(env, me, p, method, body, url, dep) {
   if (p !== 'social/me' && p !== 'follow' && p !== 'follow/respond' && p !== 'discover'
     && p !== 'chat/ask' && p !== 'chat/respond' && p !== 'chat') return null;
@@ -284,7 +289,7 @@ export async function socialRoute(env, me, p, method, body, url, dep) {
   }
   if (p === 'discover') {
     if (!(await socialAllowed(env, me, 'discover', DISCOVER_PER_HOUR, 3600 * 1000))) return fail('social.many', 429);
-    return discover(env, me, url);
+    return discover(env, me, url, dep);
   }
 
   const h = handleOf(body.handle);

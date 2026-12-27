@@ -79,9 +79,12 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   тоді лишаємо A2»). In the comparison of two periods the first period is `--acc-stats` everywhere it stands — its bars, its
   line, its months and its button on the year map — and the second is grey (Ivan, 27 Dec, of the mock-up: «Виглядає гарно і
   професійно»); the colour says which period, never which is better. No other surface takes a hue.
-- The button that starts the workout (`.wkstart`) is the only primary button with a hue: `--acc-train` for the gym (Ivan, 22 Dec:
-  «кнопку Start можна було б зробити фіолетовою … бо вона біла, вона зливається»), and on another sport's card (`.spt`) that sport's
-  own `--sport` (Ivan, 27 Dec: «У кожного спорту свій колір!»).
+- The button that starts the workout (`.wkstart`) has a hue: `--acc-train` for the gym (Ivan, 22 Dec: «кнопку Start можна було б
+  зробити фіолетовою … бо вона біла, вона зливається»), and on another sport's card (`.spt`) that sport's own `--sport` (Ivan,
+  27 Dec: «У кожного спорту свій колір!»). So does the first button of somebody's profile, Message or Add friend: `--acc-train`,
+  with that violet on the icons beside it and on the program's progress (Ivan, 27 Dec: «Ці написати непримітно», then «3 варіант
+  ок»). No other primary button has a hue. On the profile a cover and a card in every sport's colour were refused: «Ти надто
+  вдарився в крайність».
 - One control height: 40px rows in tables, 44px tap targets. One corner radius per control family.
 - No ovals and no circles (Ivan, 23 Dec: «ми не використовуємо овали та кола, лише прямокутиники з заокругленими кутами»): buttons, chips,
   badges, bars, dots, switches and pictures are rectangles with rounded corners, a corner under 45 % of the short side. Only the

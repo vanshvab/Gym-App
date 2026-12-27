@@ -326,12 +326,12 @@ function findStrip(){
   return'<section class="fa-grp"><div class="fa-sech"><h3>'+esc(t('crew.find.title'))+'</h3>'+
     '<button type="button" class="fa-all" onclick="findOpen()">'+esc(t('crew.find.all'))+'</button></div>'+
     '<div class="hstrip fa-strip">'+ps.map(function(p){
-      return'<div class="fa-pcard">'+avaFor(p.handle,p.name,0,'fa-ava')+'<b>'+usr(p.name)+'</b><small>'+esc(findWhy(p))+'</small>'+findBtn(p)+'</div>';
+      return'<div class="fa-pcard">'+avaFor(p.handle,p.name,p.ava||0,'fa-ava')+'<b>'+usr(p.name)+'</b><small>'+esc(findWhy(p))+'</small>'+findBtn(p)+'</div>';
     }).join('')+'</div></section>';
 }
 function findOpen(){go('athletes')}
 function findRow(p){
-  return'<div class="fa-row">'+avaFor(p.handle,p.name,0,'fa-ava')+'<span class="grow"><b>'+usr(p.name)+'</b><small>'+esc(findWhy(p)||'@'+p.handle)+'</small></span>'+findBtn(p)+
+  return'<div class="fa-row">'+clOpenBtn(p,avaFor(p.handle,p.name,p.ava||0,'fa-ava')+'<span class="grow"><b>'+usr(p.name)+'</b><small>'+esc(findWhy(p)||'@'+p.handle)+'</small>'+(p.bio?'<small class="cl-bio">'+usr(p.bio)+'</small>':'')+'</span>','pv-findp')+findBtn(p)+
     safMenu({handle:p.handle,name:p.name,kind:'user'},{cls:'fa-more'})+'</div>';
 }
 function findList(title,ps){return ps.length?'<div class="k-group"><div class="k-sec">'+esc(title)+'</div><div class="k-list fa-list">'+ps.map(findRow).join('')+'</div></div>':''}
@@ -393,6 +393,7 @@ function visSet(v,teen){
    it, and the city follows the Location screen's "Visible" switch). */
 let VISSENT=false, VISASKED=false, VISPICK='all', VISTEEN=false;
 function visPush(){
+  pvPush();                              // the profile others see goes the same way (data/profile-push.js)
   if(VISSENT||!signedIn()||!visAnswered())return;
   VISSENT=true;
   const r=visRec(), sh=typeof locShared==='function'?locShared():null, pl=typeof locPlace==='function'?locPlace():null;
