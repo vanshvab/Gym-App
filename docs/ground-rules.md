@@ -106,7 +106,8 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    server, on any route. The training programme goes to friends only. People who are neither friends nor followers see the name, the
    photo and the description («Бачать. Просто обмежено … Як в іншсті»), also with everything else hidden («Щоб його можна було
    знайти»), and more only when the person lets them; of someone under 18, or of unknown age, the name and the nickname only.
-   Pronouns are optional and never taken from, or used for, anything else.
+   Pronouns are optional and never taken from, or used for, anything else; she/her, he/him, they/them, she/they and he/they are
+   written the same in every language («Укр були проблеми»), beside the person's own words.
 
 ## 6. Stores, partners, accounts
 

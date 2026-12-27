@@ -35,8 +35,7 @@ function pvAgain(h){if(PROFV[h])PROFV[h].at=0}
 const PV_NAMES={stats:'profvis.stats',program:'profvis.prog',prog:'profvis.prog',sports:'profvis.sports',history:'profvis.hist',hist:'profvis.hist',photo:'profvis.k.photo',bio:'profvis.k.bio',
   pron:'profvis.k.pron',online:'profvis.k.online',city:'profvis.k.city',fig:'profvis.k.fig',compare:'profvis.k.compare',plan:'profvis.k.plan',pdays:'profvis.k.pdays',pweek:'profvis.k.pweek',
   padd:'profvis.k.padd',wex:'profvis.k.wex',wsets:'profvis.k.wsets',wpr:'profvis.k.wpr',wtime:'profvis.k.wtime',wprog:'profvis.k.wprog'};
-const PV_PRON_NAMES={she:'profvis.pron.she',he:'profvis.pron.he',they:'profvis.pron.they',shethey:'profvis.pron.shethey',hethey:'profvis.pron.hethey'};
-function pvPronText(v){const k=PV_PRON.find(x=>v===x||v===STR[PV_PRON_NAMES[x]].en);return k?t(PV_PRON_NAMES[k]):String(v||'').replace(/^~/,'')}
+function pvPronText(v){return PV_PRON_FORMS[v]||String(v||'').replace(/^~/,'')}
 function pvHero(p){
   const on=clOnline(p.handle)||(p.last_seen&&Date.now()-p.last_seen<CL_ONLINE);
   const since=p.since?t('crewlook.prof.since',{date:new Date(p.since).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}):'';

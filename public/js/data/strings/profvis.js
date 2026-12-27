@@ -26,15 +26,9 @@ strings('profvis',{
   'loadErr':     ['The profile did not load.', 'Не вдалося завантажити профіль.'],
   'retry':       ['Try again', 'Спробувати ще'],
 
-  /* pronouns, in the reader's language */
-  'pron.she':    ['she/her', 'вона/її'],
-  'pron.he':     ['he/him', 'він/його'],
-  'pron.they':   ['they/them', 'вони/їх'],
-  'pron.shethey':['she/they', 'вона/вони'],
-  'pron.hethey': ['he/they', 'він/вони'],
   'pron.none':   ['Not shown', 'Не вказувати'],
   'pron.own':    ['My own', 'Свій варіант'],
-  'pron.ownPh':  ['For example, xe/xem', 'Наприклад, xe/xem'],
+  'pron.ownPh':  ['In any language', 'Будь-якою мовою'],
 
   /* what others see */
   'title':       ['What others see', 'Що бачать інші'],

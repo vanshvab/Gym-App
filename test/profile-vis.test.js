@@ -10,7 +10,8 @@
      3. the top switch: the friend has the name, the photo and the description; on again opens all, Undo puts back what was closed;
      4. a switch inside a workout changes the card in the sheet and on the friend's phone;
      5. a programme that may be somebody else's: its name only, until «It is mine»; then the friend adds it once;
-     6. the description and the pronouns: typed, kept over a reload, saved, read by the friend in the friend's language;
+     6. the description and the pronouns: typed, kept over a reload, saved, read by the friend; she/her, he/him, they/them are the same
+        in every language (Ivan, 27 Dec, of the translated ones: «Укр були проблеми»);
      7. a stranger finds her by nickname with the description, opens the profile, and asks to be friends from there. */
 const {boot}=require('./probe.js');
 const H=require('./worker-harness.js');
@@ -80,7 +81,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const w=(await look(b)).work;ok(!/\d (хв|год|кг)/.test(w)&&/сет/.test(w),w);
     await a.evaluate(()=>closeSheet());
   });
-  await t('6. the description and the pronouns: kept over a reload while typed, then read in the friend\'s language',async()=>{
+  await t('6. the description and the pronouns: kept over a reload while typed, then read by a friend whose app is in Ukrainian',async()=>{
     await tap('#pv_about');await a.waitForTimeout(150);
     await a.fill('#pa_bio','Barbell and dogs');await a.click('[data-pron=they]');await a.waitForTimeout(400);
     await a.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
@@ -89,7 +90,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await a.evaluate(()=>{if(SHEET)closeSheet();NAV=[];go('profVis');go('profAbout')});await a.waitForTimeout(400);
     is(await a.evaluate(()=>[$('#pa_bio').value,document.querySelector('[data-pron=they]').getAttribute('aria-pressed')]),['Barbell and dogs','true']);
     await a.click('#view [data-save]');await sent();
-    const s=await look(b);is([s.bio,s.pron],['Barbell and dogs','вони/їх']);
+    is(await b.evaluate(()=>PV_PRON.map(pvPronText)),['she/her','he/him','they/them','she/they','he/they']);
+    const s=await look(b);is([s.bio,s.pron],['Barbell and dogs','they/them']);
   });
   await t('3. the top switch: the friend has the name and the description, and nothing else',async()=>{
     await a.evaluate(()=>{NAV=[];go('profVis')});await a.waitForTimeout(150);
