@@ -178,6 +178,8 @@ const SCREENS=[
   {id:'food-fill-pack', root:'#dfcard', go:DFILL.dfillOnce('',DFILL.DFILL_PACK)},
   /* Food → Strategy → Phase: the When card (13 Dec, Ivan's screenshot: half columns, the wheel squeezed). */
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
+  {id:'phase-edit',go:"NAV=[];phaseSheet();phaseWeeks(1)"},                                  // changed: Save is there
+  {id:'phase-look',go:"NAV=[];phaseSheet();phaseKind(PH.was==='bulk'?'maintain':'bulk')"},   // another goal, only looked at
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
   ...require('./sweep.js').GY_SCREENS.map(([id,go])=>({id,go})),
