@@ -105,5 +105,7 @@ async function claudeTake(d){
   }catch(e){}   // asked again with the next pulse
   finally{CLAUDEBUSY=false}
 }
-/* The notes as the app shows them, words only. */
-const claudeAdvice=()=>coach().map(n=>({k:n.k,t:n.t,s:n.s||(n.items||[]).map(i=>i&&i.l).filter(Boolean).join(', '),p:n.p||''}));
+/* The notes as the app shows them, words only, with the rows of their sheet: which muscle, its sets and the landmark
+   they are measured against (u: MEV, MRV). */
+const claudeAdvice=()=>coach().map(n=>({k:n.k,t:n.t,s:n.s||(n.items||[]).map(i=>i&&i.l).filter(Boolean).join(', '),p:n.p||'',
+  u:n.unit||'',i:(n.items||[]).filter(i=>i&&i.l).map(i=>({l:String(i.l),v:typeof i.v==='number'?i.v:null,of:typeof i.of==='number'?i.of:null,t:i.t?String(i.t):''}))}));

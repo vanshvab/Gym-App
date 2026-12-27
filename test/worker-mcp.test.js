@@ -142,7 +142,7 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
   await t('workouts: Anna\'s sessions with their sets, the deleted one left out',async()=>{
     const r=(await call(T.access_token,'get_workouts',{from:'2026-11-01',to:'2026-12-08'})).structuredContent;
     is(r.sessions.map(s=>s.date),['2026-12-07','2026-11-30']);
-    is(r.sessions[0].exercises.map(e=>e.exercise),['bench press','Hip thrust machine']);
+    is(r.sessions[0].exercises.map(e=>e.exercise),['Bench Press','Hip thrust machine'],'the catalogue\'s name, as the program gives it');
     is(r.sessions[0].exercises[0].sets[0],{kg:40,reps:10,warmup:true});
   });
   await t('one exercise over time: best set by Epley with RIR, warm-ups out — 100 kg x 5 at RIR 1 is 120, 90 x 6 at RIR 2 is 114',async()=>{
@@ -150,8 +150,8 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     /* The app's rule (domain/stimulus.js e1rm): reps in reserve count as reps.
        100*(1+(5+1)/30)=120; 95*(1+(6+1)/30)=117.17: the 100 x 5 is the best set.
        90*(1+(6+2)/30)=114. Volume 100*5+95*6=1070. Bench carries no bodyweight: no load_kg. */
-    is(r.history,[{date:'2026-12-07',exercise:'bench press',sets:2,best_set:{kg:100,reps:5,rir:1},e1rm_kg:120,volume_kg:1070},
-      {date:'2026-11-30',exercise:'bench press',sets:1,best_set:{kg:90,reps:6,rir:2},e1rm_kg:114,volume_kg:540}]);
+    is(r.history,[{date:'2026-12-07',exercise:'Bench Press',sets:2,best_set:{kg:100,reps:5,rir:1},e1rm_kg:120,volume_kg:1070},
+      {date:'2026-11-30',exercise:'Bench Press',sets:1,best_set:{kg:90,reps:6,rir:2},e1rm_kg:114,volume_kg:540}]);
   });
   await t('food: 200 g yogurt at 150/100 g plus 100 g rice at 130 is 430 kcal and 22.7 g protein; the deleted cake does not count',async()=>{
     const r=(await call(T.access_token,'get_nutrition',{from:'2026-12-08',to:'2026-12-08'})).structuredContent;
@@ -209,7 +209,7 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     is((await W.call('POST','state',{base:1,enc:'json',data:JSON.stringify(s)},anna)).status,200);
     const tk=(await signIn(anna)).data.access_token;
     const p=(await call(tk,'get_programs')).structuredContent.programs;
-    is(p.map(x=>[x.name,x.on]),[['Glutes block',true]]);is(p[0].days[0].exercises,[{exercise:'Hip thrust machine',id:'c_hipthrust',sets_by_week:[3,4],rep_low:8,rep_high:12,rest_seconds:120}]);
+    is(p.map(x=>[x.name,x.on]),[['Glutes block',true]]);is(p[0].days[0].exercises,[{exercise:'Hip thrust machine',id:'c_hipthrust',sets_by_week:[3,4],rep_low:8,rep_high:12,rest_seconds:120,rest_from:'exercise'}]);
     is((await call(tk,'get_water',{from:'2026-12-01',to:'2026-12-08'})).structuredContent.days,[{date:'2026-12-07',ml:750}],'500 + 250, the deleted glass out');
     is((await call(tk,'find_exercises',{query:'hip thrust machine'})).structuredContent.exercises[0].id,'c_hipthrust');
     ok((await call(tk,'find_exercises',{query:'bench press'})).structuredContent.exercises.some(e=>e.id==='s_bench_press'),'the catalogue');
