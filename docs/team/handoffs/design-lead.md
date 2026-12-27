@@ -12,6 +12,16 @@ with an iPhone's insets (59 / 34), a real touch, `renderBg()` in the middle of t
 - `test/bottom-bar-inset.test.js` (9 of 18 red with both taken out).
 - Open: Chromium only, no real iPhone; the new-exercise and plan-priority bars were not on screen in the sweep.
 
+## Every control has a place in the map (26 Dec 2026, #579)
+- Baseline 4558 → 6393, every key with its row in `test/ui-inventory.map.json`; `--write` reports none without a place
+  (measured again: 410 controls on 31 screens and sheets had none). No key removed; the app is not touched.
+- `test/ia-map.test.js` `SCREEN_OF`: my gyms, one service (`link`), the states of My programs, sheets that no `…Sheet`
+  function draws (they live on the screen that opens them). `ia.md` § 9: `gyPickSheet`, `mbGoalSheet`, already named in § 8.
+- The Sport pages drawn in Bike (`nd-form-home`, `nd-gear-in`, `nd-gear-off`, `nd-sport-edit`) say Bike, not Gym; the rows
+  of them already committed were corrected.
+- Open: a control that is not in the baseline is still only a NOTE of `ui-inventory`, so the list falls behind again until
+  someone runs `--grow` and `--write`. The person's own Sport modes (padel, yoga …) stand under Gym: ia.md has no mode for them.
+
 ## ui-inventory guards every control again (21 Dec 2026)
 The baseline had fallen ~1,500 keys behind: a control not in it is never checked (CLAUDE.md «Nothing goes»).
 - #265 (merge 402595cd0). `test/ui-inventory.test.js`: `DATA_ROWS` — a row of reference data is keyed as its list, not
@@ -51,7 +61,7 @@ Ivan, 21 Dec: «Часом коли заходжу в апку меню зави
 Ivan, 26 Dec, a recording of a live workout: «Є такий баг / лаг, коли сидиш в кількох екранах».
 - The recording is the first look at the short window on a real iPhone: iOS cuts a fixed layer off at the short window's bottom edge, and draws the page down to the screen's. So moving a fixed layer down by `--tblag` (above) took it out of sight; the effort sheet on `vvFloor()` was all below the cut.
 - While the window is short, `lagPlace()` in `kit.js` sets `html.vvlag`: the fixed layers of the bottom edge and the full-height ones become `absolute`, moved by `--lagy` (the page's scroll). The pad takes `--tblag` now. `.k-bar` is not docked (fixed) meanwhile.
-- A new fixed layer that reaches the bottom edge goes into the `html.vvlag` list in `index.html`.
+- 27 Dec, Ivan's recording («Меню зараз тріпає як незрозуміло що»): the tab bar, moved after the scroll by script, shook in every scroll. `html.vvlag` is now on only while the pad or a sheet is open, and holds only those two: the page does not scroll under them. Everything else is `position:fixed` again, as before #636. Never put into that list a layer that stands over a scrolling page.
 - Test: `test/pad-resume-short.test.js`. It works the cut out itself, Chromium does not make one. Not verified on a real iPhone.
 
 ## Blank bottom bar over the page (20 Dec 2026, bug)

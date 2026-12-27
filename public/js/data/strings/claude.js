@@ -26,7 +26,7 @@ strings('claude',{
   askT:       ['{name} asks for access to your account', '{name} просить доступ до твого акаунта'],
   sees:       ['It will see', 'Бачитиме'],
   seeTrain:   ['Workouts and programs', 'Тренування і програми'],
-  seeTrainS:  ['Exercises, sets, weights, reps, your exercise notes', 'Вправи, підходи, ваги, повтори, твої нотатки до вправ'],
+  seeTrainS:  ['Exercises, sets, weights, reps, your exercise notes', 'Вправи, сети, ваги, повтори, твої нотатки до вправ'],
   seeFood:    ['Food and water', 'Їжа й вода'],
   seeFoodS:   ['What you logged each day, calories, macros, targets', 'Що записано за день, калорії, БЖВ, цілі'],
   seeBody:    ['Body', 'Тіло'],

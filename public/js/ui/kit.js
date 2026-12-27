@@ -177,15 +177,19 @@ function kbReveal(){
 let TBLAG=0, TBLAGF=0;
 /* Moving a fixed layer down was not enough (Ivan's recording, 26 Dec: the number pad in the middle of the logger, then the
    effort sheet asked for and only a blur drawn). iOS cuts every fixed layer off at the short window's bottom edge, while
-   the page itself is drawn down to the screen's. So for as long as the window is short (html.vvlag, index.html) those
-   layers belong to the page: absolute, and moved by --lagy, how far the page is scrolled, so they stand where a fixed
-   one would. Never past the page's own end, which is lengthened by the lag: a layer below it would make the page longer
-   with every scroll. */
+   the page itself is drawn down to the screen's. So while the window is short, the pad and a sheet (html.vvlag, index.html)
+   belong to the page: absolute, and moved by --lagy, how far the page is scrolled, so they stand where a fixed one would.
+   Never past the page's own end, which is lengthened by the lag under the pad: a layer below it would make the page
+   longer with every scroll.
+   ONLY those two, and only while they are open: the page does not scroll under them (a sheet locks it, a drag puts the pad
+   away). iOS scrolls the page ahead of any script, so a layer that follows the scroll by script shakes: the tab bar did
+   in every scroll (Ivan's recording, 27 Dec). What stands over a scrolling page stays position:fixed. */
 let LAGY=0;
 function lagPlace(r,lag){
-  if(r.classList.contains('vvlag')!==lag>0){r.classList.toggle('vvlag',lag>0);if(lag>0)barUndock()}
+  const on=lag>0&&(r.classList.contains('pad')||r.classList.contains('sheet-open'));
+  if(r.classList.contains('vvlag')!==on)r.classList.toggle('vvlag',on);
   let y=0;
-  if(lag>0){
+  if(on){
     y=Math.max(0,window.scrollY||0);
     /* Under a sheet the page is locked, so nothing can be scrolled longer. */
     if(!r.classList.contains('sheet-open'))y=Math.min(y,Math.max(0,Math.floor(document.body.getBoundingClientRect().bottom+(window.scrollY||0)-window.innerHeight-lag)));
@@ -782,7 +786,7 @@ function barUndock(){
 function barGone(){if(BARDOCK&&!BARDOCK.bar.isConnected)barUndock()}
 function barDock(){
   const root=document.documentElement, v=document.getElementById('view');
-  const busy=!v||TBLAG>0||document.body.classList.contains('sheet-open')||root.classList.contains('kb')||root.classList.contains('pad')||getComputedStyle(v).transform!=='none';
+  const busy=!v||document.body.classList.contains('sheet-open')||root.classList.contains('kb')||root.classList.contains('pad')||getComputedStyle(v).transform!=='none';
   const d=BARDOCK, bar=busy?null:v.querySelector('.k-bar');
   if(d&&d.bar===bar&&d.h===bar.offsetHeight&&d.w===window.innerWidth)return;
   barUndock();
@@ -876,7 +880,7 @@ function padReveal(el){
   else if(r.bottom>pb)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
   if(Math.abs(d)<1)return;
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
+  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm||TBLAG?'auto':'smooth'});   // a short window: at once, the pad is part of the page
 }
 /* A computer: a mouse and real keys, on the width the desktop pages begin at (index.html, #desktop). Nothing is
    drawn over the page there; the cursor stands in the field and the keyboard types into it through the same keys. */
@@ -930,6 +934,7 @@ function padOpen(el){
      clamped up by that much — the field jumped 64 px (food phase, 15 Dec). */
   r.style.setProperty('--padh',p.offsetHeight+'px');
   r.classList.add('pad');
+  if(TBLAG)tabLag();
   kitFit();
   /* A pad that comes in slides up from below (kpadin, 180 ms ease-out); the
      bar rides on it the same way instead of jumping to its final place and
@@ -968,6 +973,8 @@ function padDragBind(){
     const dy=e.touches[0].clientY-d.y, dx=e.touches[0].clientX-d.x;
     /* a drag, not a tap; up or down, not sideways (a swipe row, a strip) */
     if(!d.on){if(Math.abs(dy)<8||Math.abs(dx)>Math.abs(dy))return;d.on=true}
+    /* In a short window the pad is part of the page and would shake with it: it goes at once (lagPlace). */
+    if(TBLAG){d.y=null;d.on=false;padClose();return}
     const m=Math.max(0,Math.min(d.h,dy));
     p.style.transition='none';p.style.transform='translateY('+m+'px)';
     root.style.setProperty('--padh',(d.h-m)+'px');
@@ -1006,7 +1013,7 @@ function padClose(){
   const p=document.getElementById('kpad'); if(p)p.remove();
   if(PADEL)PADEL.classList.remove('padon');
   PADEL=null;
-  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');kitFit()}
+  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');if(TBLAG)tabLag();kitFit()}
   if(was&&was.isConnected&&typeof CustomEvent==='function')was.dispatchEvent(new CustomEvent('padclose',{bubbles:true}));
 }
 /* Where a key lands: [start, end] of what it replaces. The whole value just

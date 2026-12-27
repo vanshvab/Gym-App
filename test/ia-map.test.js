@@ -60,7 +60,7 @@ const SCREEN_OF={
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
   'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'myBody',
-  'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet','sheet:plan gym':'planGymSheet','sheet:plans plus':'planPlusSheet','sheet:plans to folder':'planSelMoveSheet','plans-none':'plans',
+  'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet','sheet:plan gym':'planGymSheet','sheet:plans plus':'planPlusSheet','sheet:plans to folder':'planSelMoveSheet','plans-none':'plans','plans-open':'plans','plans-gym':'plans','plans-empty-folder':'plans',
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
   'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
@@ -92,7 +92,7 @@ const SCREEN_OF={
   /* How it went (Ivan, 21 Dec, variant B): the cards on the finish screen, then the joints and what changes next week */
   'finish fb':'finish','finish fb skipped':'finish','sheet:joints':'jpSheet','sheet:next week':'fbkResSheet',
   /* Settings › Access and privacy signed in (Ivan, 20 Dec, variant B; ui/screen-access.js) */
-  'acc-list':'access','acc-ai':'accAi','acc-ai-off':'accAi','acc-bodyfat':'accDet','acc-sync':'accDet',
+  'acc-import':'accDet','acc-list':'access','acc-ai':'accAi','acc-ai-off':'accAi','acc-bodyfat':'accDet','acc-sync':'accDet',
   /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */
   'nd-tabsc':'tabsc',
   /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
@@ -112,6 +112,7 @@ const SCREEN_OF={
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
   'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio','ownapi keys':'ownapi','ownapi full':'ownapi','ownapi first':'ownapi','ownapi new':'ownapiNew','ownapi key':'ownapiKey',
+  'nd-links':'connect','nd-link':'link','nd-link-on':'link','nd-link-lost':'link',   // one service: ready, connected, its access lost
   'nd-history-bike':'endurHist',
   'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','nd-cal-step':'calEdit','nd-cal-step-typed':'calEdit','nd-cal-step-more':'calEdit','nd-cal-step-lap':'calEdit','nd-cal-edit-more':'calEdit','nd-cal-edit-run':'calEdit','sheet:builder: more':'sbMore','sheet:builder: a step':'calEdit','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-strength':'strength','nd-strength-few':'strength','nd-strength-empty':'strength','sheet:strength: more':'sfcMore','sheet:strength: how it is counted':'sfcInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
   /* gear (ui/screen-gear.js, GEAR_OPEN) */
@@ -121,6 +122,16 @@ const SCREEN_OF={
   'nd-form':'form','nd-form-short':'form','nd-form-all':'form','nd-form-home':'viewTrain','sheet:form: how to read':'formInfo','sheet:AI: off everywhere':'accAiOffSheet',
   'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-month':'cal','nd-cal-moving':'cal','nd-cal-day':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-ready':'calAdd','nd-cal-mine':'calAdd','nd-cal-mine-none':'calAdd','nd-cal-add-gym':'calAdd',
   'sheet:calendar: pause':'calPauseSheet','sheet:calendar: another day':'calDays','sheet:calendar: why likely':'calEstInfo',
+  /* my gyms (Ivan, 22 Dec; ui/screen-gyms.js), "Where are you training?" and what an own plan is eaten for */
+  'gyms off':'gyms','gym settings':'gymSet','gym name':'gymName','gym new':'gymName','gym photo':'gymPic','gym missing':'gymMiss',
+  'gym category':'gymCat','gym grips':'gymCat','gym household':'gymCat','sheet:gym choice':'gyPickSheet','sheet:eating goal':'mbGoalSheet',
+  /* a sheet with no function named …Sheet lives on the screen that opens it: a plan half built stands before the
+     editor, where a file comes from is a row of the history from files, "⋯" of a friend's card is on More,
+     the profile photo is the Profile's, the data on this phone is under the sign-in */
+  'sheet:plan half built':'mesoNew','sheet:save changed day':'finProgSheet',
+  'sheet:file from Hevy':'histImport','sheet:file from Garmin':'histImport','sheet:file from another app':'histImport',
+  'sheet:friend card menu':'viewMe','sheet:data on this phone':'viewSignin',
+  'sheet:profile photo':'setId','sheet:profile photo: own photos':'setId','sheet:profile photo: own photo large':'setId','sheet:profile photo: an animal large':'setId',
   'nd-patterns':'recPat','nd-improve':'recHow',
   /* the chat with reactions, the exercise search, the coach's sheets, the cycle's sheets, the swap's list */
   shared:'shared','shared-folder':'shared','shared-gone':'shared','chat-program':'chat',   // a program that was sent (ui/program-send.js)
@@ -134,6 +145,7 @@ const SCREEN_OF={
      Sport's own page; a mode in Analytics is Analytics'; Start / Stop, a past session and a mode's history are routes */
   'nd-sport-edit':'viewTrain','nd-sport-gym-edit':'viewTrain','nd-sport-padel':'viewTrain','nd-sport-meditate':'viewTrain',
   'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun',
+  'nd-sport-reset':'viewTrain',   // the walk's step back to Gym after the modes
   'nd-breath':'breath','nd-breath-run':'srun','nd-sport-yoga':'viewTrain',   // breathing with a rhythm (ui/breath.js)
   'nd-runbar-fold':'viewFood','nd-runbar-two':'viewFood','nd-runbar':'viewFood',   // the bar back to a running session, over Food
   'nd-slog':'slog',
@@ -200,6 +212,7 @@ const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mod
   'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
   /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
   'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-gym-month':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},
+  'nd-sport-edit':{tab:'train',mode:'bike'},'nd-form-home':{tab:'train',mode:'bike'},'nd-gear-in':{tab:'train',mode:'bike'},'nd-gear-off':{tab:'train',mode:'bike'},
   'nd-sport-swim':{tab:'train',mode:'swim'},'nd-sport-other':{tab:'train',mode:'other'},
   'nd-food-strategy':{tab:'food',mode:'strategy'},'nd-food-recipes':{tab:'food',mode:'recipes'},
   'nd-recipes-mine':{tab:'food',mode:'recipes'},'nd-recipes-mine0':{tab:'food',mode:'recipes'},'nd-recipes-meal':{tab:'food',mode:'recipes'},'nd-recipes-none':{tab:'food',mode:'recipes'},'nd-recipes-reset':{tab:'food',mode:'recipes'},
