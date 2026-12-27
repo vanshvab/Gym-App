@@ -104,6 +104,7 @@ t('no length over the limit is kept, whatever was asked',()=>{
 t('planning the same cut again from tomorrow does not start the count again',()=>{
   let A=cut('2025-10-10');A.planPhase({kind:'cut',preset:'rec',start:'2025-10-11'});A=open(A,'2025-10-12');
   is(A.curPhase().start,'2025-10-11');ok(A.cutRun().weeks>10,'still '+A.cutRun().weeks);
+  A.startPhase({kind:'cut',preset:'rec',start:'2025-10-12'});ok(A.cutRun().weeks>10,'and after its first day is moved: '+A.cutRun().weeks);
 });
 t('the first day moved to today does not start the count again; moved earlier it counts from there',()=>{
   const A=cut('2025-10-17');A.startPhase({kind:'cut',preset:'rec',start:'2025-10-17'});
