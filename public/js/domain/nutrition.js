@@ -773,7 +773,7 @@ function phasePlanDue(){
   if(n.bridge===true)rampStart(n.start);   // from maintenance to the new goal, step by step too
   cur.next=null;
   if(kind===cur.kind){
-    if(kind==='cut'&&isDay(cur.start))cur.from=isDay(cur.from)?cur.from:cur.start;   // still the same weeks in a row (cutRun)
+    if(kind==='cut'&&isDay(cur.start)){cur.from=isDay(cur.from)?cur.from:cur.start;cur.first=isDay(cur.first)?cur.first:cur.start}   // still the same weeks in a row (cutRun)
     cur.preset=p.id;cur.pct=p.pct;cur.weeks=n.weeks>0?n.weeks:null;cur.start=n.start;cur.fresh=false;
     if(kind==='cut')cutFit(cur);
     cur.startW=trendAt(trendSeries(30),n.start)||cur.startW;
