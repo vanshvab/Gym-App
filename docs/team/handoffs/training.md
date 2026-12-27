@@ -156,3 +156,12 @@ Question: is this the look you want, and should notes also be longer than 160 ch
 ## 26 Dec — Progress draw, #630
 
 On 48c47867 the English Progress draw exceeded the budget in CI. Reuse the minutes counted per sport and accumulate the total in the same order. The December regression measured 202 day reads before and 31 after. Local perf-budget 24/24, activity-card 22/22, activity-cards-real 6/6. No threshold or display changes. Restore #623 after the recovery PR frees its slot, then check the shortcut with #629 on production.
+
+## 26 Dec — "I'm ill" for the gym
+
+- `domain/ill.js` (S415) and `ui/ill-card.js`; Ivan agreed the look and numbers. An illness is an event `{kind:'ill', date, end}`; a mark made before this,
+  with no `end` field, pauses nothing. The answer on return is `ST.learn.dec['ill:<date>']`.
+- 1-3 days ill: the first workout is easier. 4+ days, or over 10 days without training: an added easier week, then the interrupted week whole.
+  Easier is weight -10 %, two thirds of the sets, the same reps. Over 14 days without training: a new block is advised, its week 1 at -10 %.
+- `lite: 2` marks a workout after illness (`true` is the app's other easier days). For 14 days a weaker result is no failure and no MRV.
+- Known: with a record peak on, weights are not eased (the peak plan is offered); calendar pins do not move with the added week.

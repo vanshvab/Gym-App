@@ -106,7 +106,7 @@ function gymDayCard(m,w,i){
   if(!ex)return'<div class="hero dc dy empty" data-next="'+i+','+w+'"><div class="dy-in">'+dyDay(P.day)+dyName(name)+gyDayPin()+'<div class="tiny muted">'+esc(t('train.emptyHint'))+'</div></div>'+
     '<div class="dy-act one">'+start(t('train.emptyStart'))+'<button class="btn" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">'+esc(t('train.emptyFill'))+'</button></div></div>';
   /* A slot in a block carries no set count: this week's number comes from its ramp (plannedSets). */
-  const sets=d.slots.reduce((a,x,si)=>a+(plannedSets(m,i,si,w)||0),0), L=dyLook(m,i), more=openDays(m,w).length>1;
+  const sets=d.slots.reduce((a,x,si)=>a+(illPlanned(m,i,si,w)||0),0), L=dyLook(m,i), more=openDays(m,w).length>1;
   return'<div class="hero dc dy'+(L.low?' low':'')+'" data-next="'+i+','+w+'">'+dyFigure(L)+'<div class="dy-in">'+
     dyDay(P.day)+dyName(name,L.low)+gyDayPin()+dayFigures(m,i,w,ex,sets)+'</div>'+dyCondRow(m,w,i)+
     /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */

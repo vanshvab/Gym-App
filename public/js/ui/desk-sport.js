@@ -218,7 +218,7 @@ function dksDetail(sc,own){
     dksBtn(icon('more',18),'dksMenu(this,'+K+",'"+i.date+"')",'i q',' aria-haspopup="menu" aria-label="'+esc(t('dsport.moreActs'))+'"'+dksK('more'));
   /* What stands on the phone's day card: how the muscles are, the legs after cardio, today's budget, another day, the gym. */
   const w=m?x.meso.w:0, day=m&&go&&weekRecDay(m,w).day===x.meso.d;
-  const own2=go?'<div class="dc-in">'+(m.days[x.meso.d].slots.length?gyDayPin():'')+(openDays(m,w).length>1?dyOther(m):'')+'</div>':'', brain=day?brainDayRows(m,w,x.meso.d):'';
+  const own2=go?'<div class="dc-in">'+(m.days[x.meso.d].slots.length?gyDayPin():'')+(openDays(m,w).length>1?dyOther(m):'')+(day?'<button type="button" class="btn dc-other" id="illdesk" onclick="'+(illNow()?'illBetter()':'illMark()')+'">'+esc(t(illNow()?'ill.better':'ill.row'))+'</button>':'')+'</div>':'', brain=day?brainDayRows(m,w,x.meso.d):'';
   /* How the muscles are and that the day is a likely one: one quiet line. */
   const likely=i.st==='forecast'?'<span class="est">'+esc(t('dsport.likely'))+uiInfo({label:t('dsport.likely'),onclick:'dksLikely()'})+'</span>':'';
   const quiet=day||likely?'<div class="qr">'+(day?dyCondRow(m,w,x.meso.d):'')+likely+'</div>':'';

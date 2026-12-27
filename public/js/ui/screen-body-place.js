@@ -146,8 +146,8 @@ function limbDrop(x){
   backNote(x);limbsOut().splice(i,1);save();hurtSync();render();
 }
 function viewBodyRoutine(){
-  const items=(ST.profile.events||[]).map(x=>uiRow({cls:'wk-wrap',label:EVENT_KINDS[x.kind]||x.kind,sub:[x.date,x.note].filter(Boolean).join(' · '),
+  const items=(ST.profile.events||[]).map(x=>uiRow({cls:'wk-wrap',label:EVENT_KINDS[x.kind]||x.kind,sub:[x.end?x.date+' – '+x.end:x.date,x.end===null?t('ill.still'):'',x.note].filter(Boolean).join(' · '),
     end:delBtn(t('bodyplace.removeEvent'),t('bodyplace.removeEventSub'),()=>{const i=lifeEvents().indexOf(x);if(i>=0)dropEvent(i);render()})}));
-  return uiScreen({title:t('bodyplace.routine'),body:uiStack(bpNote(t('bodyplace.measure')),items.length?uiList(items):'',
+  return uiScreen({title:t('bodyplace.routine'),body:uiStack(bpNote(t('bodyplace.measure')),items.length?uiList(items):'',illNow()?uiBtn(t('ill.better'),'illBetter()'):'',
     uiList(Object.keys(EVENT_KINDS).map(k=>uiRow({cls:'wk-wrap',label:'+ '+EVENT_KINDS[k],onclick:"addEvent('"+k+"');render()"}))))});
 }

@@ -184,7 +184,10 @@ function weekStartMs(m,w){
 function weekOverdue(m,w,now){
   if(!m||mesoFinished(m)||!openDays(m,w).length)return 0;
   if(!ST.sessions.some(s=>s.mesoId===m.id))return 0;           // nothing trained in this plan yet: nothing is late
-  const d=Math.floor(((now||Date.now())-weekStartMs(m,w))/864e5);
+  /* An illness stops the count, and it begins again the day it ends (domain/ill.js). */
+  if(typeof illNow==='function'&&illNow())return 0;
+  const end=typeof illLastEnd==='function'?illLastEnd():'';
+  const d=Math.floor(((now||Date.now())-Math.max(weekStartMs(m,w),end?sessMs({date:end}):0))/864e5);
   return d>=WEEK_STALE_DAYS?d:0;
 }
 
