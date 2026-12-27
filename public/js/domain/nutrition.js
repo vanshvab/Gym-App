@@ -583,12 +583,10 @@ function cutCapDue(){
   retarget();
   return true;
 }
-/* After a cut that reached its limit: {from: the first day a new one may begin, advised: the day the rest of two thirds
-   is over}, until the first of the two has come. */
+/* After a cut that reached its limit: {from: the first day a new one may begin}, until that day has come. */
 function cutRestNow(){
   const ph=ST.food&&ST.food.phase; if(!isRec(ph)||ph.kind!=='maintain'||ph.cap!==true||!isDay(ph.start))return null;
-  const from=addDays(ph.start,CUT_REST); if(from<=today())return null;
-  return{from,advised:ph.weeks>0?addDays(ph.start,ph.weeks*7):from};
+  const from=addDays(ph.start,CUT_REST);return from<=today()?null:{from};
 }
 /* The week that has just finished, when it was no cut and nobody has answered yet: cutWeekRead's figures, `goal` (the
    target then) and `add` (one more week fits the planned length). */

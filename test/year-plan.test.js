@@ -64,11 +64,11 @@ t('no cut while a pregnancy is marked in the cycle records',()=>{
   ok(A.hasCycle(),'ASSUMPTION BROKEN: no cycle');
   is(codes(A,[N('a','cut',4)]),'0 preg');is(codes(A,[N('a','maintain',4)]),'');
 });
-t('12 weeks is the longest cut (Ivan, 27 Dec): the one that already runs counts, a short pause does not reset it, two thirds of it does',()=>{
+t('12 weeks is the longest cut (Ivan, 27 Dec): the one that already runs counts, a week off does not reset it, two weeks do',()=>{
   const A=person(D);is(codes(A,[N('a','cut',13,'slow')]),'0 long');is(codes(A,[N('a','cut',12,'slow')]),'');
-  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',2),N('c','cut',3,'slow')]),'2 soon');       // 10 + 3 with 2 of 7 weeks between
-  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',2),N('c','cut',2,'slow')]),'');              // a diet break inside 12
-  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',7),N('c','cut',10,'slow')]),'');
+  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',1),N('c','cut',3,'slow')]),'2 soon');       // 10 + 3 with 1 of 2 weeks between
+  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',1),N('c','cut',2,'slow')]),'');              // a diet break inside 12
+  is(codes(A,[N('a','cut',10,'slow'),N('b','maintain',2),N('c','cut',12,'slow')]),'');
   const B=person(D,{start:'2026-10-05'});                                                         // ten weeks already
   is(codes(B,[N('a','cut',3,'slow')]),'0 long','from today');is(codes(B,[N('a','cut',13,'slow')],'phase'),'0 long','with the phase');is(codes(B,[N('a','cut',12,'slow')],'phase'),'');
 });
@@ -89,7 +89,7 @@ t('the band starts at today’s weight and only widens, by the slowest and the f
 });
 t('the suggestion follows the running phase and passes every guard',()=>{
   const A=person(D,{start:'2026-11-30'}), s=A.yearSuggest();
-  is([s.src,s.list.map(p=>p.kind+' '+p.weeks)],['phase',['cut 8','maintain 5','bulk 16']]);is(s.bad,[]);
+  is([s.src,s.list.map(p=>p.kind+' '+p.weeks)],['phase',['cut 8','maintain 2','bulk 16']]);is(s.bad,[]);
   is(person(D,{kind:'bulk'}).yearSuggest().list.map(p=>p.kind),['bulk','maintain','cut']);
   const M=person(D,{born:2010,kind:'maintain'}).yearSuggest();ok(M.list.every(p=>p.kind!=='cut'),'a cut suggested under 18');
   const H=person(D,{height:0}).yearSuggest();ok(H.list.every(p=>p.kind!=='cut'));is(H.note.bad[0].code,'height','why the cut that runs is not there');

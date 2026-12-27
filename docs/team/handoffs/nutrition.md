@@ -9,9 +9,10 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   `cutCards()` on Food. S420, S145.
 - **Decisions:** the line of a week is the burn, not the target. Unknown means it counts. The notice (`food.cutSoon`) comes
   first, always seven days before the change. The made phase takes the cut's own id and stamp, so two phones make the same one.
+- **After a cut:** two weeks of maintenance everywhere, the year plan included (Ivan, 27 Dec, of eight advised: «Дофіга»).
 - **Reversed:** the review mark of 16 weeks (21 Dec). The year plan refuses a cut over 12 weeks too.
-- **Open:** the year plan counts by the calendar, so a week that was no cut is not given back there; it also keeps its
-  stricter rest of two thirds. The food wizard has no line of its own about the limit, only the shorter length.
+- **Open:** the year plan counts by the calendar, so a week that was no cut is not given back there.
+  The food wizard has no line of its own about the limit, only the shorter length.
 
 ## 25 Dec — The year plan (Ivan, of the picture: «Дуже кайфово»)
 
