@@ -73,7 +73,30 @@ function eaFfm(d,s){
   const w=eaWeight(d,s), a=FFM_ASSUME[SEX()];
   return w?{kg:Math.round(w*(a||1)*10)/10,assumed:true}:null;
 }
-const eaMetOf=a=>a.type==='ski'&&/cross_country|backcountry|skate/.test(String(a.gtype||''))?MET.skiXC:MET[a.type];
+const eaMetOf=a=>a.type==='ski'&&/cross_country|backcountry|skate/.test(String(a.gtype||''))?MET.skiXC:
+  a.type==='other'?(MET_WORD.find(x=>x.re.test(String(a.gtype||'')))||null):MET[a.type];
+/* The machines the app keeps as «other»: the watch's word names them (domain/cardio.js). */
+const MET_WORD=[  // @source S420
+  {re:/^elliptical/,          met:5.0,  code:'02048'},   // elliptical trainer, moderate effort
+  {re:/^stair_|^floor_climb/, met:9.3,  code:'02065'},   // stair-treadmill ergometer, general
+  {re:/^indoor_rowing/,       met:5.0,  code:'02071'},   // rowing, stationary, under 100 W, moderate effort
+  {re:/^ski_machine/,         met:6.8,  code:'02080'},   // ski machine, general
+  {re:/^jump_rope/,           met:11.0, code:'02068'}    // rope skipping, general
+];
+/* Energy from the average pulse, sex, age and weight (Keytel 2005), above rest; null where the formula does not hold:
+   steady foot, bike and machine cardio only, never strength, a stop-and-go game or the water, a grown person, and a
+   pulse from LOW of the age's maximum (208 − 0.7 × age) up. Over HIGH, where its people were not measured, it counts HIGH.
+   Ivan, 27 Dec: calories from the pulse when nothing more exact is there; a machine's own figure is never taken. */
+const EA_HR={LOW:.57,HIGH:.9,m:[-55.0969,.6309,.1988,.2017],f:[-20.4022,.4472,-.1263,.074],KJ:4.184,ADULT:18};  // @source S421
+const EA_HR_TYPES={run:1,treadmill:1,bike:1,spin:1,walk:1,hike:1};
+function eaHrKcal(a,kg){
+  const k=EA_HR[SEX()], age=ageNow(), min=+a.dur, hr=+a.hr;
+  if(!k||!(age>=EA_HR.ADULT)||!(kg>0)||!(min>0)||!(hr>0))return null;
+  if(!EA_HR_TYPES[a.type]&&!(a.type==='other'&&eaMetOf(a)))return null;
+  const top=208-.7*age; if(hr<EA_HR.LOW*top)return null;
+  const v=(k[0]+k[1]*Math.min(hr,EA_HR.HIGH*top)+k[2]*kg+k[3]*age)/EA_HR.KJ*min;
+  return v>0?v:null;
+}
 
 /* One activity above rest: {kcal, src} or null when it cannot be counted. */
 function eaActKcal(a,kg,restPerMin){
@@ -83,11 +106,13 @@ function eaActKcal(a,kg,restPerMin){
   if(+a.kcal>0&&min)return{kcal:Math.max(0,+a.kcal-rest),src:'watch'};
   /* Active energy from Garmin's push is already above rest (audit F4): nothing is taken off it. */
   if(+a.akcal>0&&min)return{kcal:+a.akcal,src:'watch'};
+  const byHr=eaHrKcal(a,kg);
+  if(byHr)return{kcal:Math.max(0,byHr-rest),src:'hr'};
   const m=eaMetOf(a);
   if(m&&min&&kg>0)return{kcal:(m.met-1)*kg*min/60,src:'met'};
   return null;
 }
-const EA_RANK={power:3,watch:2,met:1};
+const EA_RANK={power:4,watch:3,hr:2,met:1};
 /* Training above rest on a date: {kcal, src} — src the best source used,
    null for a day with no training (kcal 0). null when something done that day
    cannot be counted. */

@@ -76,9 +76,18 @@ function viewFor(cur,ob){
     if(cur.screen==='stats')return viewStats(cur.params);
     if(cur.screen==='periods')return viewPeriods();                    // two periods side by side (ui/screen-periods.js)
     if(cur.screen==='periodPick')return viewPeriodPick(cur.params);
+    if(cur.screen==='periodChart')return viewPeriodChart();
+    if(cur.screen==='periodTune')return viewPeriodTune();              // what the comparison shows (ui/screen-periods-set.js)
+    if(cur.screen==='periodArea')return viewPeriodArea(cur.params);
+    if(cur.screen==='periodSet')return viewPeriodSet(cur.params);
     if(cur.screen==='splan')return viewSplan(cur.params);              // the plan to a start (ui/screen-start.js)
     if(cur.screen==='splanSet')return viewSplanSet(cur.params);
     if(cur.screen==='splanDays')return viewSplanDays(cur.params);
+    if(cur.screen==='splanTune')return viewSplanTune(cur.params);      // the plan set up (ui/screen-start-set.js)
+    if(cur.screen==='splanWeek')return viewSplanWeek(cur.params);
+    if(cur.screen==='splanPro')return viewSplanPro(cur.params);
+    if(cur.screen==='splanEvent')return viewSplanEvent(cur.params);
+    if(cur.screen==='splanFeel')return viewSplanFeel(cur.params);
     if(cur.screen==='splanWeeks')return viewSplanWeeks(cur.params);
     /* the monthly recap (ui/screen-recap.js) */
     if(cur.screen==='recap')return viewRecap(cur.params);
@@ -120,6 +129,10 @@ function viewFor(cur,ob){
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='friend')return viewFriend(cur.params);   // a friend's profile (ui/crew-look.js)
+    if(cur.screen==='friendProg')return viewFriendProg(cur.params);   // their programme, every workout, and what others see in mine (ui/profile-view.js, ui/screen-profvis.js)
+    if(cur.screen==='friendWork')return viewFriendWork(cur.params);
+    if(cur.screen==='profVis')return viewProfVis();
+    if(cur.screen==='profAbout')return viewProfAbout();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
@@ -181,6 +194,8 @@ function viewFor(cur,ob){
     if(cur.screen==='thrTest')return viewThrTest(cur.params);
     /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */
     if(cur.screen==='srun')return viewSrun();
+    if(cur.screen==='cstart')return viewCardioStart(cur.params);
+    if(cur.screen==='cready')return viewCardioReady(cur.params);
     if(cur.screen==='breath')return viewBreath();
     if(cur.screen==='slog')return viewSlog(cur.params);
     if(cur.screen==='smhist')return viewSmHist(cur.params);
@@ -379,6 +394,7 @@ function render(){
   try{ownApiAfterRender(now)}catch(e){} // the name of a new key, the key itself once its screen is left (ui/screen-own-api.js)
   try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
   try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
+  try{profVisAfterRender(now)}catch(e){}   // the description and the pronouns keep what is typed (ui/screen-profvis.js)
   try{splanAfterRender(now)}catch(e){}   // a new plan keeps what is answered (ui/screen-start.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)

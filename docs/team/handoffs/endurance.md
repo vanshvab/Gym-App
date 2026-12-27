@@ -4,6 +4,30 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 27 Dec: cardio is started in the app (Ivan's yes to the look of 27 Dec)
+- One way in for every screen: `cardioOpen({mode})` from a sport, `cardioOpen({k, plan})` for a planned entry (`plan` = the calendar entry's id, tied to the
+  result by `calFact`), `cardioOpen({k, draft, ex})` for a set of the open workout. `domain/cardio.js` has the machines (`CARDIO`), `ui/cardio.js` the screens.
+- One session at a time, in `settings.sportRun`. Calories: power, watch, pulse (S421), then time and weight. A machine's calories are shown, never counted.
+- The photo of a display: `kind:"display"` in `worker/import-ai.js`, checked by `domain/cardio-display.js`. Never yet tried on a real display.
+- Next: own machines with names; live pulse, Bluetooth and motion in the native app.
+
+## 27 Dec: a plan set up, and the list of running programs (the look of 27 Dec, screens 5 and 6)
+- `splanTune` (`ui/screen-start.js`): choices are a draft (`splTuneId`), Save shows the coming weeks, its button applies them. New fields of a plan: `longOn`
+  (weekday or null), `fast` (0 to 2 or null); null is the plan's own choice, so older plans count as before.
+- `stpFastMax`: two fast ones need four days, no pain and not a beginner; they share the minutes of one. A changed long day keeps 5 days from the last long
+  one (`STP_DAY.APART`, S414); no hard work the morning after hard work already done.
+- The next part, a start from nothing: NHS Couch to 5K (9 weeks, 3 runs a week) and PMC1821023 (GRONORUN, minutes a week) were opened and can be cited.
+
+## 27 Dec: today of the plan on Sport > Run (Ivan's yes to the look of 27 Dec)
+- `ui/sport-day-card.js`: `sportDay(sc)` draws today's card, the days ahead and six weeks; `SPD_ON` lists the sports with his yes (run only). An entry
+  changed by hand is shown as left (`spdSlot` is null then). `formToday(sc, day)` leaves out what the card already says.
+- Where the person runs is `viewOf('run.place')`; on the treadmill a pace is shown as km/h, one to one (no incline is assumed).
+- The main button is Start: `cardioOpen({k, plan})`, k from `run.place`, plan the calendar entry, so the saved run is that workout done. The goal box
+  opens the workout itself. On such a day the page's own "Start a run" (`cardioEntry`) stands back: one Start on the page. The clock does not yet
+  lead through the steps.
+- A recount starts from the last full week held (`stpHeld`), and the biggest week stays what the plan's own start said (`peak`). Swaps: `stpSwaps`, `stpSwap`.
+- Not yet: the list of programs, trail, programs with no start, the same card for the bike, all of swimming.
+
 ## 25 Dec: the plan to a start, run and bike (branch `pr/start-plan-1225`; Ivan's yes to the look of 25 Dec)
 - `domain/start-plan.js` counts, `domain/prep.js` keeps, the start is the calendar's own race entry (`prep.race = 'c:'+id`). Screens: `ui/screen-start.js`,
   one way in, `splanOpen(sport)`; rows S400 to S414 in the sources. The coordinator adds the Pro lock.

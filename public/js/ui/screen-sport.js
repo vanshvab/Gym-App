@@ -47,15 +47,17 @@ function sportBarSub(){
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
-  const list=sportList(sc), T=today(), parts=[], plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc);
+  const list=sportList(sc), T=today(), parts=[], day=sportDay(sc), plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc,day);
   const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
   const hero=!td?'':'<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
     '<h3 class="endname">'+esc(actCalled(td))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then logging, form and the profile. */
+  if(day)parts.push(day.html);
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
-  parts.push(sc==='other'?'':sportPlan(sc),calBlock(sc),plan.next);
+  if(day)parts.push(...day.more);
+  parts.push(sc==='other'?'':sportPlan(sc,day),day&&day.start?'':cardioEntry(sc),calBlock(sc),plan.next);   // cardioEntry: start one now, with a clock (ui/cardio.js); under building, which must be in sight on the smallest phone; today's card of a plan has its own Start
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
@@ -72,13 +74,13 @@ function viewEndur(sc){
 }
 /* Planning ahead, on Bike, Run and Swim, with workouts or without, under today's card alone (Ivan, 24 Dec: «Скласти одне тренування вже можна,
    але воно заховане: зроби видимим і очевидним»). The main button builds one of this sport; under it what is ready and what the person
-   has saved; the open week follows (calBlock). */
-function sportPlan(sc){
+   has saved; the open week follows (calBlock). day: today's card is up and leads to the plan itself. */
+function sportPlan(sc,day){
   const mine=stwList().filter(w=>w.sport===sc).length, ready=calTplKeys(sc).length;
   const row=(ic,l,sub,go)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go});
   return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+uiStack(uiBtn(t('build.title'),"go('calEdit',{sport:'"+sc+"'})",'primary'),
     uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
-      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',splanRow(sc),
+      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',day?'':splanRow(sc),
       sc==='bike'?uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean)))+'</div>';
 }
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down

@@ -69,7 +69,7 @@ strings('consent',{
   'row.ai':     ['Explanations from AI', 'Пояснення від AI'],
   'row.aiSub':  ['Anthropic (Claude). Off: templates.', 'Anthropic (Claude). Вимкнено: шаблони.'],
   'row.aiImport':   ['Read programs with AI', 'Читати програми за допомогою AI'],
-  'row.aiImportSub':['A program photo or text you import is read by AI. Off: it asks you first each time.', 'Фото чи текст програми, яку імпортуєш, читає AI. Вимкнено: щоразу спершу запитує.'],
+  'row.aiImportSub':['A program photo or text you import, or a photo of a machine’s display, is read by AI. Off: it asks you first each time.', 'Фото чи текст програми, яку імпортуєш, або фото дисплея тренажера читає AI. Вимкнено: щоразу спершу запитує.'],
   'off.q':      ['Delete the copy in the account?', 'Видалити копію в акаунті?'],
   'off.body':   ['The copy on the server is deleted now. Everything on this phone stays, and other devices stop updating.', 'Копію на сервері буде видалено зараз. Усе на цьому телефоні лишиться, а інші пристрої перестануть оновлюватися.'],
   'off.ok':     ['Delete the copy', 'Видалити копію'],

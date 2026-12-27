@@ -164,7 +164,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=progStrip('all');const b=d.querySelector('[data-pg=duo]');return[!!b,!!b&&!!b.querySelector('.k-pro')]});
     await as(A.free);await ev(()=>{const d=today();ST.bw=[{d:addDays(d,-1),kg:80},{d:addDays(d,-40),kg:81}]});eq(await row(),[true,true]);
     await ev(()=>periodsOpen());eq(await at().then(x=>[x.scr,x.why]),['pro','periods']);
-    for(const s of ['periods','periodPick']){eq(await ev(s=>{NAV=[];go(s,{w:'a'});return[document.querySelectorAll('.pp-two,#ppform').length,!!document.querySelector('.pro-mark')]},s),[0,true],s);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','periods'],s)}
+    for(const s of ['periods','periodPick','periodChart','periodTune','periodArea','periodSet']){eq(await ev(s=>{NAV=[];go(s,{w:'a'});return[document.querySelectorAll('.pp-two,#ppform,#psform,.pp-r,.pp-ar').length,!!document.querySelector('.pro-mark')]},s),[0,true],s);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','periods'],s)}
     await as(A.paid);eq(await row(),[true,false]);await ev(()=>{NAV=[];periodsOpen()});eq([(await at()).scr,await ev(()=>document.querySelectorAll('.pp-two').length)],['periods',1]);
     await ev(()=>{NAV=[];PRO={tok:PRO.tok,me:null,err:'',busy:null,at:0};go('periods')});eq(await ev(()=>document.querySelectorAll('.pp-two').length),1,'closed on a guess')});
   await t('my strength: closed by the plan the row says Pro and leads there, the screen opened again shows no figure, and with Pro it opens',async()=>{

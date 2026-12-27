@@ -37,7 +37,8 @@ function pgsMonth(ym){
   return{n,svg:'<svg viewBox="0 0 89 76" aria-hidden="true">'+h+'</svg>'};
 }
 function pgsRecap(){
-  const ym=recapLast();if(!ym)return null;
+  const ym=recapLast();
+  if(!ym)return recapYears().length?{k:'recap',title:t('recap.all'),sub:t('recap.allSub'),js:"go('recapList')"}:null;   // a year may have a story while no finished month has one
   const m=pgsMonth(ym), o={k:'recap',title:t('recap.all'),sub:t('recap.allSub'),js:"go('recapList')",pic:'<span class="pgmon">'+m.svg+'</span>'};
   return m.n?pgsSay(o,t('pgs.days',{n:m.n,m:recapName(ym)})):o;
 }

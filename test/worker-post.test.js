@@ -11,7 +11,7 @@
        weight, a note) is not served; a body-weight movement is marked `bw` and
        its weight is the added kilos as sent;
      - the feed carries the movements' names and set counts, never the sets;
-     - who liked it: up to three, never anyone blocked. */
+     - who else liked it: up to three, never the reader, never anyone blocked. */
 const H=require('./worker-harness.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -64,7 +64,9 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
   await t('who liked it: up to three, never anyone blocked',async()=>{
     for(const who of [fan,friend,rude,owner])await W.call('POST','likes',{workout_id:'wp'},who);
-    is((await get(fan)).data.workout.likers.length,3);
+    const f=(await get(fan)).data.workout;
+    is(f.likers.map(x=>x.handle).sort(),['friend','owner','rude'],'the reader is told of the others, not of themselves');
+    is([f.likes,f.liked],[4,true]);
     await W.call('POST','blocks',{handle:'rude'},fan);
     const w=(await get(fan)).data.workout;
     ok(w.likers.every(x=>x.handle!=='rude'),'a blocked person among those who liked it');

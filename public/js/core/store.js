@@ -275,7 +275,7 @@ const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1,bfai:1,
   water:1,
   /* a period's first day and one day's cycle or wellbeing record (core/private.js, ST.cycle) */
   cyc:1,cycday:1};
-const GONE_MAX=4000;
+const GONE_MAX=4000, GONE_KEEP_MS=90*864e5;   // over the count, only marks older than this go
 function goneAll(){
   if(!ST.gone||typeof ST.gone!=='object'||Array.isArray(ST.gone))ST.gone={};
   return ST.gone;
@@ -284,9 +284,12 @@ function dropRec(kind,id){
   if(!GONE_KINDS[kind]||id==null||id==='')return false;
   const g=goneAll(), keys=Object.keys(g);
   /* Bounded: the oldest go first, and a record deleted long enough ago is
-     one the other device has long since stopped carrying. */
+     one the other device has long since stopped carrying. A fresh one never
+     goes: 4500 entries deleted at once pushed out their own marks and came
+     back with the next sync (26 Dec). */
   if(keys.length>=GONE_MAX){
-    keys.sort((a,b)=>g[a]-g[b]).slice(0,Math.ceil(GONE_MAX/4)).forEach(k=>{delete g[k]});
+    const old=Date.now()-GONE_KEEP_MS;
+    keys.filter(k=>g[k]<old).sort((a,b)=>g[a]-g[b]).slice(0,Math.ceil(GONE_MAX/4)).forEach(k=>{delete g[k]});
   }
   g[kind+':'+String(id)]=Date.now();
   return true;

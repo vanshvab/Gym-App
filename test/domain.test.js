@@ -3164,5 +3164,45 @@ t('the weakest metric comes first in the advice',()=>{
   is(B.recoveryFocus().slice(0,1).map(x=>[x.k,x.score]),[['hrv',3]]);
 });
 
+/* 26 Dec 2026: the day a workout belongs to was taken out of the plan while the workout ran. Finishing threw after the
+   session was already in the list, the draft stayed, and every further tap added the same session again. */
+const twoBench=()=>{
+  const {api:A}=boot(); A.ST=A.blank();
+  const bench=A.CAT.find(e=>e.name==='Bench Press').id, slot=()=>({slots:[{exId:bench,sets:3}]});
+  const m=A.newMeso({name:'t',weeks:4,days:[Object.assign({name:'a'},slot()),Object.assign({name:'b'},slot())]});
+  A.activateMeso(m);
+  const draft=(id,w,d,ago,fb)=>({id,date:A.addDays(A.today(),-ago),started:1,mesoId:m.id,week:w,dayIdx:d,fb,fin:{},
+    entries:[{exId:bench,sets:[{w:100,reps:10,rir:2,done:true,warm:false,fail:false}]}]});
+  return{A,m,draft,log:d=>{A.ST.draft=d;A.commitSession(d)}};
+};
+t('a workout whose day was taken out of the plan while it ran is saved once and closes',()=>{
+  const {A,m,draft,log}=twoBench();
+  log(draft('one',1,0,7,{chest:{sore:0,pump:0}}));
+  A.ST.draft=draft('two',1,1,4,{chest:{sore:1,pump:0}});
+  A.planDropDay(m,1);
+  A.commitSession(A.ST.draft);
+  const ids=A.ST.sessions.map(s=>s.id).sort();
+  if(JSON.stringify(ids)!=='["one","two"]')throw new Error('sessions '+JSON.stringify(ids));
+  if(A.ST.draft)throw new Error('the draft is still open');
+});
+t('an old workout can be deleted after another day was taken out of the plan',()=>{
+  const {A,m,draft,log}=twoBench(), fb=()=>({chest:{sore:1,pump:0}});
+  log(draft('one',1,0,10,fb())); log(draft('two',1,1,8,fb())); log(draft('three',2,0,5,fb())); log(draft('four',2,1,3,fb()));
+  A.planDropDay(m,1);
+  A.ST.sessions=A.ST.sessions.filter(s=>s.id!=='one');
+  A.feedbackForget('one');
+});
+t('a marked place never gets less help from an assisted machine than last time, and may get more',()=>{
+  const {api:A}=boot({tr:s=>s}); A.ST=A.blank();
+  const ex='s_assisted_pull_up', day=n=>A.addDays(A.today(),-n);
+  A.ST.profile.bw=[{date:A.today(),kg:80}];
+  A.ST.sessions=[{id:'a',date:day(5),started:1,mesoId:null,entries:[{exId:ex,sets:[{w:30,reps:10,rir:4,done:true,warm:false,fail:false}]}]}];
+  A.ST.profile.inj=[{area:'shoulder',how:'move',off:[ex],since:day(1)}];
+  if(!A.bodyBlocked(ex))throw new Error('the premise is wrong: the movement is not marked');
+  const w=n=>A.bodyLoad(ex,{w:n,reps:8}).w;
+  if(w(27.5)!==30)throw new Error('30 kg of help last time, now '+w(27.5)+': heavier on a sore shoulder');
+  if(w(32.5)!==32.5)throw new Error('the engine gave 32.5 kg of help and it became '+w(32.5));
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

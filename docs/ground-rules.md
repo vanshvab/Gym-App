@@ -25,6 +25,9 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | Gear with wear and an odometer for every sport, parts included | 24 Dec |
 | Files a person exports from TrainingPeaks can be imported. We do not apply for its API | 24 Dec |
 | Cardio done inside a gym workout (a treadmill at the end) is one record seen in both places: in the workout and in its sport, Run included. Its minutes count as that cardio, in load and in calories, once: not as strength, and not beside the watch's own record of them (Ivan: «Воно все повинно відображатись») | 27 Dec |
+| Cardio is started in the app, from any menu, from a sport's page and from a set of the open workout. The best source wins: calories come from power, then the watch, then the pulse, then time and weight; a machine's own calories are not taken (Ivan: «Калорії не брати, або не дуже враховувати з тренажерів. Завжди пріоритет за надійнішим і якіснішим джерелом») | 27 Dec |
+| The display of a cardio machine can be photographed at the end, or when nothing was started here, only where the machine has a display: never outdoors, in a pool or for a trainer on a bike's wheel. AI copies every figure, the person checks them, the photo is not kept (Ivan: «сфотографувати і відправити екран, якщо немає прямого конекту») | 27 Dec |
+| Every button and picture of a sport wears that sport's colour (`ui/sport-hue.js`), a machine that of its sport; violet is strength's alone (Ivan: «У кожного спорту свій колір!») | 27 Dec |
 | Every page is laid out for a computer too, not two stretched phone columns | 24 Dec |
 
 **Free only.** Workers Paid stays off, and no partner or service that costs money is connected. A design that does not fit the
@@ -102,6 +105,13 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
     - A second way in with the same confirmed email opens the same account. With another email no second account is made without
       asking, and a way in is linked only after the person has proved the existing account is theirs.
     - `syncFillIn` (`data/sync.js`), `nameFill` (`worker/oauth.js`); held by `test/signin-fills-only.test.js`, all six orders.
+12. What others see in a profile is the person's own choice, block by block, with one switch for all of it (Ivan, 27 Dec: «Детальний
+   вибір і одна кнопка зверху яка приховує або відкриває все»). The label Pro always shows. A hidden thing is not sent by the
+   server, on any route. The training programme goes to friends only. People who are neither friends nor followers see the name, the
+   photo and the description («Бачать. Просто обмежено … Як в іншсті»), also with everything else hidden («Щоб його можна було
+   знайти»), and more only when the person lets them; of someone under 18, or of unknown age, the name and the nickname only.
+   Pronouns are optional and never taken from, or used for, anything else; she/her, he/him, they/them, she/they and he/they are
+   read in the reader's language (вона/її, він/його, вони/їх, вона/вони, він/вони), beside the person's own words.
 
 ## 6. Stores, partners, accounts
 

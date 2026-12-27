@@ -370,6 +370,13 @@
   "block": "access",
   "view": "новий"
  },
+ "acc-list|button|What others see": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "як є"
+ },
  "acc-list|button|Who sees you": {
   "tab": "me",
   "mode": null,
@@ -622,6 +629,13 @@
   "block": "access",
   "view": "як є"
  },
+ "access|button|What others see": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "як є"
+ },
  "access|button|Who sees you": {
   "tab": "me",
   "mode": null,
@@ -730,6 +744,13 @@
   "view": "як є"
  },
  "adm-more|button|Connections": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "adm-more|button|Cycle": {
   "tab": "me",
   "mode": null,
   "screen": "viewMe",
@@ -1205,6 +1226,13 @@
   "block": "setId",
   "view": "як є"
  },
+ "adm-row|button|Health & cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "adm-row|button|Location": {
   "tab": "me",
   "mode": null,
@@ -1395,6 +1423,34 @@
   "view": "як є"
  },
  "athletes|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "athletes",
+  "block": "athletes",
+  "view": "як є"
+ },
+ "athletes|button|Open Dmytro Savchenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "athletes",
+  "block": "athletes",
+  "view": "як є"
+ },
+ "athletes|button|Open Iryna Shevchuk’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "athletes",
+  "block": "athletes",
+  "view": "як є"
+ },
+ "athletes|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "athletes",
+  "block": "athletes",
+  "view": "як є"
+ },
+ "athletes|button|Open Taras Melnyk’s profile": {
   "tab": "me",
   "mode": null,
   "screen": "athletes",
@@ -8478,7 +8534,28 @@
   "block": "viewOnboard",
   "view": "як є"
  },
+ "friend followed|button|Add to mine": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|All #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
  "friend followed|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Call a joint session": {
   "tab": "me",
   "mode": null,
   "screen": "friend",
@@ -8492,11 +8569,130 @@
   "block": "friend",
   "view": "як є"
  },
+ "friend followed|button|Message": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
  "friend followed|button|More": {
   "tab": "me",
   "mode": null,
   "screen": "friend",
   "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Open workout: D# · Lower Heavy · W#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Open workout: D# · Upper Heavy · W#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Open workout: Record test": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|View": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend full|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend program|button|Add to mine": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendProg",
+  "block": "friendProg",
+  "view": "як є"
+ },
+ "friend program|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendProg",
+  "block": "friendProg",
+  "view": "як є"
+ },
+ "friend stranger|button|Add friend": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend stranger|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend stranger|button|Follow": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend stranger|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend workouts|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
+  "view": "як є"
+ },
+ "friend workouts|button|Open workout: D# · Lower Heavy · W#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
+  "view": "як є"
+ },
+ "friend workouts|button|Open workout: D# · Upper Heavy · W#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
+  "view": "як є"
+ },
+ "friend workouts|button|Open workout: Record test": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
+  "view": "як є"
+ },
+ "friend workouts|button|Show more": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friendWork",
+  "block": "friendWork",
   "view": "як є"
  },
  "friend|button|Back": {
@@ -8533,6 +8729,20 @@
   "screen": "friend",
   "block": "friend",
   "view": "новий"
+ },
+ "friend|button|Open workout: Chest and back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend|button|Open workout: Legs · heavy day": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
  },
  "gym category|button|Back": {
   "tab": "train",
@@ -9969,6 +10179,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "install-card|button|I’m ill": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "install-card|button|Monday # November: Lower Heavy, Done; load #": {
   "tab": "train",
   "mode": "gym",
@@ -11012,6 +11229,13 @@
   "block": "viewMe",
   "view": "як є"
  },
+ "me-pro|button|Cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "me-pro|button|Friends": {
   "tab": "me",
   "mode": null,
@@ -11090,6 +11314,13 @@
   "view": "як є"
  },
  "me-tester|button|Connections": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "me-tester|button|Cycle": {
   "tab": "me",
   "mode": null,
   "screen": "viewMe",
@@ -11789,6 +12020,13 @@
   "block": "viewMe",
   "view": "як є"
  },
+ "more-friends|button|Cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "more-friends|button|Friend requests": {
   "tab": "me",
   "mode": null,
@@ -12007,6 +12245,13 @@
   "view": "новий"
  },
  "more-nofriends|button|Connections": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "more-nofriends|button|Cycle": {
   "tab": "me",
   "mode": null,
   "screen": "viewMe",
@@ -15856,6 +16101,125 @@
   "block": "cal",
   "view": "як є"
  },
+ "nd-cardio-disp|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Change the time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Do not save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Photograph it again": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Remove the photo’s figures": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|button|Save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-disp|textbox|Optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|Change the time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|Do not save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|button|Save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-done|textbox|Optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-run|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-run|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-run|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
  "nd-connect|button|Back": {
   "tab": "me",
   "mode": null,
@@ -15910,6 +16274,125 @@
   "mode": null,
   "screen": "connect",
   "block": "connect",
+  "view": "як є"
+ },
+ "nd-cready|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready|button|Garmin Connect": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready|button|Photograph the display": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cstart|button|Air bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Elliptical": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Exercise bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Jump rope": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Rower": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Ski machine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Stair climber": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|button|Treadmill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|tab|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|tab|Home": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart|tab|Outdoors": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
   "view": "як є"
  },
  "nd-curve-empty|button|Back": {
@@ -17620,6 +18103,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-form-home|button|Start a ride": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-form-home|button|Sunday # December: Nothing planned; also Run. Bu": {
   "tab": "train",
   "mode": "bike",
@@ -18062,6 +18552,13 @@
   "view": "як є"
  },
  "nd-gear-in|button|Set # W": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-in|button|Start a ride": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -18517,6 +19014,13 @@
   "view": "як є"
  },
  "nd-gear-off|button|Set # W": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-off|button|Start a ride": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -21673,6 +22177,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike|button|Start a ride": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike|button|Sunday # December: Nothing planned. Build a work": {
   "tab": "train",
   "mode": "bike",
@@ -21891,6 +22402,13 @@
   "view": "як є"
  },
  "nd-sport-edit|button|Show Swim": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Start a ride": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -22150,6 +22668,13 @@
   "view": "як є"
  },
  "nd-sport-gym-edit|button|Hide Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -22492,6 +23017,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-gym-month|button|I’m ill": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-gym-month|button|My programs": {
   "tab": "train",
   "mode": "gym",
@@ -22745,6 +23277,13 @@
   "view": "як є"
  },
  "nd-sport-gym|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -23416,6 +23955,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-reset|button|I’m ill": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-reset|button|Monday # November: Lower Heavy, Done; load #": {
   "tab": "train",
   "mode": "gym",
@@ -23577,6 +24123,104 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-day|button|Change": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Half marathon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Open": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Outside": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Week #: # km done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Half marathon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Open the workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Week #: # km done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Half marathon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Open the next run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Week #: # km done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run|button|Build a workout": {
   "tab": "train",
   "mode": "run",
@@ -23662,6 +24306,13 @@
   "view": "як є"
  },
  "nd-sport-run|button|Ready workouts": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Start a run": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -23956,6 +24607,13 @@
   "view": "як є"
  },
  "nd-sport-swim|button|Ready workouts": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Start a swim": {
   "tab": "train",
   "mode": "swim",
   "screen": "viewTrain",
@@ -24361,6 +25019,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-all|button|Recaps": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-all|button|Share my activity": {
   "tab": "prog",
   "mode": "all",
@@ -24537,6 +25202,13 @@
   "view": "як є"
  },
  "nd-stats-bike|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "bike",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-bike|button|Recaps": {
   "tab": "prog",
   "mode": "bike",
   "screen": "viewProg",
@@ -24775,6 +25447,13 @@
   "view": "як є"
  },
  "nd-stats-gym|button|Quads #": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-gym|button|Recaps": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -25075,6 +25754,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-other|button|Recaps": {
+  "tab": "prog",
+  "mode": "other",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-other|button|Weekly report": {
   "tab": "prog",
   "mode": "other",
@@ -25216,6 +25902,13 @@
   "view": "як є"
  },
  "nd-stats-swim|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "swim",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-swim|button|Recaps": {
   "tab": "prog",
   "mode": "swim",
   "screen": "viewProg",
@@ -25495,6 +26188,13 @@
   "block": "tabsc",
   "view": "новий",
   "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Start cardio": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "як є"
  },
  "nd-tabsc|button|Start empty workout": {
   "tab": "me",
@@ -27833,7 +28533,532 @@
   "block": "peak",
   "view": "як є"
  },
+ "periodArea body|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea body|switch|HRV": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea body|switch|Resting pulse": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea body|switch|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea body|switch|Steps": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea body|switch|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|button|Add an exercise": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|button|Let the app pick again": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|switch|Bench Press": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|switch|Deadlift": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|switch|Heaviest set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|switch|Max for one rep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|switch|Records": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|switch|Sets": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|switch|Sets by muscle": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea own|switch|Volume": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|button|Add an exercise": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Back Squat": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Barbell Row": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Bench Press": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Heaviest set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Max for one rep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Records": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Romanian Deadlift": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Sets": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Sets by muscle": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodArea|switch|Volume": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodArea",
+  "block": "periodArea",
+  "view": "як є"
+ },
+ "periodChart|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodChart",
+  "block": "periodChart",
+  "view": "як є"
+ },
+ "periodChart|tab|By week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodChart",
+  "block": "periodChart",
+  "view": "як є"
+ },
+ "periodChart|tab|Difference": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodChart",
+  "block": "periodChart",
+  "view": "як є"
+ },
+ "periodPick half|button|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|First": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|First half of #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Half a year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Second": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Second half of #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Upper/Lower": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick half|button|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|April #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|August #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|December #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|February #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|First": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|Half a year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|January #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|July #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|June #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|March #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|May #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|November #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|October #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|Second": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|September #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|Upper/Lower": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|Week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick month|button|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
  "periodPick own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|First": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|Half a year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|Second": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|Upper/Lower": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|Week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick own|button|Year": {
   "tab": "prog",
   "mode": null,
   "screen": "periodPick",
@@ -27896,6 +29121,27 @@
   "block": "periodPick",
   "view": "як є"
  },
+ "periodPick second own|button|First": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second own|button|Second": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second own|button|Upper/Lower": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
  "periodPick second own|date|#pp_from": {
   "tab": "prog",
   "mode": null,
@@ -27924,7 +29170,231 @@
   "block": "periodPick",
   "view": "як є"
  },
+ "periodPick second|button|First": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Second": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Spring #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick second|button|Summer #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
  "periodPick second|button|Winter #/#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Earlier year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|First": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Half a year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Later year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Second": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Upper/Lower": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Week of # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Week of # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Week of # Oct": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Week of # Sept": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick week|button|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|# months": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|First": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|Half a year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|Second": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|Upper/Lower": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|Week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick year|button|Year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|# months": {
   "tab": "prog",
   "mode": null,
   "screen": "periodPick",
@@ -27945,7 +29415,77 @@
   "block": "periodPick",
   "view": "як є"
  },
+ "periodPick|button|Dates": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|First": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Half a year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Month": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Second": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Spring #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Summer #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Upper/Lower": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
  "periodPick|button|Winter #/#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodPick",
+  "block": "periodPick",
+  "view": "як є"
+ },
+ "periodPick|button|Year": {
   "tab": "prog",
   "mode": null,
   "screen": "periodPick",
@@ -27980,6 +29520,384 @@
   "block": "periodPick",
   "view": "як є"
  },
+ "periodSet|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodSet",
+  "block": "periodSet",
+  "view": "як є"
+ },
+ "periodSet|textbox|For example, My cut": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodSet",
+  "block": "periodSet",
+  "view": "як є"
+ },
+ "periodTune own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Bars": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Delete the set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Lines": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Mine": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Name of the set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|button|Table": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|switch|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|switch|Changed most": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|switch|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|switch|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|switch|Other sport": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|switch|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|switch|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|tab|%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|tab|A week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|tab|Both": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|tab|In total": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune own|tab|Number": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Bars": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Lines": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|button|Table": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|switch|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|switch|Changed most": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|switch|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|switch|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|switch|Other sport": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|switch|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|switch|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|tab|%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|tab|A week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|tab|Both": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|tab|In total": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|tab|Number": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periods few|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods few|button|Back": {
   "tab": "prog",
   "mode": null,
@@ -28001,6 +29919,27 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods few|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods few|button|More about the comparison": {
   "tab": "prog",
   "mode": null,
@@ -28008,7 +29947,238 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods few|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods few|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Change the first period: Second half of #, # Jul": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Change the second period: Second half of #, # Ju": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|My own long set name #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|On the chart: Sleep, h:min. Choose another": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Open the chart on the whole screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Resting pulse": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Resting pulse, beats a minute. #: #. #: #. Chang": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Sleep, a night. #: #. #: #. Change: +# min": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|button|Weight, average, kg. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|tab|By week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods lines|tab|Difference": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods own|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Back Squat, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Barbell Row, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Calories, a day. #: #. #: #. Change: −#%": {
   "tab": "prog",
   "mode": null,
   "screen": "periods",
@@ -28029,6 +30199,69 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods own|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Distance, km a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Incline Dumbbell Press, max, kg. #: #. #: #. Cha": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Lat Pulldown, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Longest, km. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods own|button|More about the comparison": {
   "tab": "prog",
   "mode": null,
@@ -28036,7 +30269,147 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods own|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|On the chart: Sleep, h:min. Choose another": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Open the chart on the whole screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Pace, all runs, min⁠/⁠km. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Power, best # min, W. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Protein": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Protein, a day, g. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Resting pulse, beats a minute. #: #. #: #. Chang": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Running: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Sets": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Sets, a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Sleep, a night. #: #. #: #. Change: +# min": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|button|Weight, average, kg. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|By week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods own|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods own|tab|Difference": {
   "tab": "prog",
   "mode": null,
   "screen": "periods",
@@ -28071,7 +30444,49 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods run|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods run|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Back Squat, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Barbell Row, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Bench Press, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Calories, a day. #: #. #: #. Change: −#%": {
   "tab": "prog",
   "mode": null,
   "screen": "periods",
@@ -28092,6 +30507,62 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods run|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Cycling: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Distance, km a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Longest, km. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods run|button|More about the comparison": {
   "tab": "prog",
   "mode": null,
@@ -28099,7 +30570,168 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods run|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|On the chart: Running, km. Choose another": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Open the chart on the whole screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Other sport": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Pace, all runs, min⁠/⁠km. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Power, best # min, W. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Protein": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Protein, a day, g. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Resting pulse, beats a minute. #: #. #: #. Chang": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Romanian Deadlift, max, kg. #: #. #: #. Change: ": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Running: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Sets, a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Sleep, a night. #: #. #: #. Change: +# min": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Swim, hours a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|button|Weight, average, kg. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Adding up": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|By week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods run|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods run|tab|Difference": {
   "tab": "prog",
   "mode": null,
   "screen": "periods",
@@ -28134,6 +30766,13 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods short|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods short|button|Back": {
   "tab": "prog",
   "mode": null,
@@ -28155,6 +30794,27 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods short|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods short|button|More about the comparison": {
   "tab": "prog",
   "mode": null,
@@ -28162,7 +30822,567 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods short|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods short|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Back Squat": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Barbell Row": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Bench Press": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Calories": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Change the first period: Autumn #, # Sept – # No": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Change the second period: Autumn #, # Sept – # N": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Cycling: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Longest": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|On the chart: Cycling, km. Choose another": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Open the chart on the whole screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Other sport": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Pace": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Power": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Protein": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Resting pulse": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Romanian Deadlift": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Running: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Sets": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Swim": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|button|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|tab|Adding up": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|tab|By week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods table|tab|Difference": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Calories, a day. # Nov: #. # Oct: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Change the first period: Week of # Nov, # Nov – ": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Change the second period: Week of # Oct, # Oct –": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Distance, km a week. # Nov: #. # Oct: #. Change:": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Longest, km. # Nov: #. # Oct: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|More about the comparison": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|On the chart: Strength, sets. Choose another": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Open the chart on the whole screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Pace, all runs, min⁠/⁠km. # Nov: #. # Oct: #. Ch": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Protein, a day, g. # Nov: #. # Oct: #. Change: +": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Resting pulse, beats a minute. # Nov: #. # Oct: ": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Sets, a week. # Nov: #. # Oct: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Sleep, a night. # Nov: #. # Oct: #. Change: +# m": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|tab|Adding up": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|tab|By day": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods week|tab|Difference": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods weight|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Back Squat, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Barbell Row, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Bench Press, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Calories, a day. #: #. #: #. Change: −#%": {
   "tab": "prog",
   "mode": null,
   "screen": "periods",
@@ -28183,6 +31403,62 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods weight|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Cycling: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Distance, km a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Longest, km. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods weight|button|More about the comparison": {
   "tab": "prog",
   "mode": null,
@@ -28190,7 +31466,161 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods weight|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|On the chart: Weight, kg. Choose another": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Open the chart on the whole screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Other sport": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Pace, all runs, min⁠/⁠km. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Power, best # min, W. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Protein": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Protein, a day, g. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Resting pulse, beats a minute. #: #. #: #. Chang": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Romanian Deadlift, max, kg. #: #. #: #. Change: ": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Running: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Sets, a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Sleep, a night. #: #. #: #. Change: +# min": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Swim, hours a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|button|Weight, average, kg. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|By week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods weight|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods weight|tab|Difference": {
   "tab": "prog",
   "mode": null,
   "screen": "periods",
@@ -28225,7 +31655,49 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods|button|A year ago": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Back Squat, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Barbell Row, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Bench Press, max, kg. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Body and sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Calories, a day. #: #. #: #. Change: −#%": {
   "tab": "prog",
   "mode": null,
   "screen": "periods",
@@ -28246,6 +31718,62 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods|button|Customize": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Cycling: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Distance, km a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Endurance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Everything": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Longest, km. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods|button|More about the comparison": {
   "tab": "prog",
   "mode": null,
@@ -28253,7 +31781,161 @@
   "block": "periods",
   "view": "як є"
  },
+ "periods|button|New set": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|On the chart: Back Squat, max, kg. Choose anothe": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Open the chart on the whole screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Other": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Other sport": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Pace, all runs, min⁠/⁠km. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Power, best # min, W. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Previous": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Protein": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Protein, a day, g. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Resting pulse, beats a minute. #: #. #: #. Chang": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Romanian Deadlift, max, kg. #: #. #: #. Change: ": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Running": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Running: distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Sets, a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Sleep, a night. #: #. #: #. Change: +# min": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Strength": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Swap the periods": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Swim, hours a week. #: #. #: #. Change: +#%": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|button|Weight, average, kg. #: #. #: #. Change: −#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|By week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
  "periods|tab|Cycling": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periods",
+  "block": "periods",
+  "view": "як є"
+ },
+ "periods|tab|Difference": {
   "tab": "prog",
   "mode": null,
   "screen": "periods",
@@ -29611,13 +33293,6 @@
   "block": "planFolder",
   "view": "як є"
  },
- "planLook|button|Amber": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
  "planLook|button|Alarm clock": {
   "tab": "train",
   "mode": "gym",
@@ -29625,7 +33300,42 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Amber": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Anchor": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Barbell": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Blue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Calendar": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29681,6 +33391,13 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Flame": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Game controller": {
   "tab": "train",
   "mode": "gym",
@@ -29688,7 +33405,35 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Green": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Growth": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Heart": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Ice cream": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Lightning": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29709,7 +33454,35 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|No color": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|No icon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Orange": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Person": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Pink": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29723,7 +33496,21 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Red": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29751,6 +33538,34 @@
   "block": "planLook",
   "view": "як є"
  },
+ "planLook|button|Star": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Target": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Teal": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Timer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
  "planLook|button|Toaster": {
   "tab": "train",
   "mode": "gym",
@@ -29759,6 +33574,20 @@
   "view": "як є"
  },
  "planLook|button|Top hat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Violet": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|button|Weight": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -29807,161 +33636,14 @@
   "block": "planLook",
   "view": "як є"
  },
- "planLook|textbox|Bench press # kg, stronger back…": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Barbell": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Blue": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Calendar": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Flame": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Green": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Growth": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Heart": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Lightning": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|No color": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Orange": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Person": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Pink": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Program": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Red": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Star": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Target": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Teal": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Timer": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Violet": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
- "planLook|button|Weight": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "planLook",
-  "block": "planLook",
-  "view": "як є"
- },
  "planLook|textbox|#pl_name": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planLook",
+  "block": "planLook",
+  "view": "як є"
+ },
+ "planLook|textbox|Bench press # kg, stronger back…": {
   "tab": "train",
   "mode": "gym",
   "screen": "planLook",
@@ -32201,6 +35883,13 @@
   "block": "viewMe",
   "view": "як є"
  },
+ "pro-row|button|Cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "pro-row|button|Friends": {
   "tab": "me",
   "mode": null,
@@ -32747,6 +36436,13 @@
   "block": "pro",
   "view": "як є"
  },
+ "pro-swap|button|Decline Bench Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "swap",
+  "block": "swap",
+  "view": "як є"
+ },
  "pro-swap|button|Decline Dumbbell Press": {
   "tab": "me",
   "mode": null,
@@ -32766,6 +36462,13 @@
   "mode": null,
   "screen": "pro",
   "block": "pro",
+  "view": "як є"
+ },
+ "pro-swap|button|Incline Barbell Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "swap",
+  "block": "swap",
   "view": "як є"
  },
  "pro-swap|button|Incline Dumbbell Press": {
@@ -33069,6 +36772,461 @@
   "block": "proorder",
   "view": "як є"
  },
+ "profile about|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|My own": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|Not shown": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|he/him": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|he/they": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|she/her": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|she/they": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|button|they/them": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|textbox|My own": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile about|textbox|What you train for, where, with whom": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profAbout",
+  "block": "profAbout",
+  "view": "як є"
+ },
+ "profile first|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Compare and the friends’ table: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Description": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Description and pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Edit sports": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Figure": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Last # weeks: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Online": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Show it like this": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Shown in a workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Sports: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Training program: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Weekly plan: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|button|Workout history: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|switch|People you don’t know": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile first|switch|Show my profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Compare and the friends’ table: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Description": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Description and pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Edit sports": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Figure": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Last # weeks: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Online": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Sports: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Training program: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Weekly plan: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|button|Workout history: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|switch|People you don’t know": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile hidden|switch|Show my profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Compare and the friends’ table: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Description": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Description and pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Edit sports": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Figure": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Last # weeks: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Online": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Pronouns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Shown in a workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Shown in the program": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Sports: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Training program: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Weekly plan: hidden. Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|button|Workout history: visible. Hide": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|switch|People you don’t know": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
+ "profile shown|switch|Show my profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "profVis",
+  "view": "як є"
+ },
  "profile signed in|button|Add a photo": {
   "tab": "me",
   "mode": null,
@@ -33091,6 +37249,13 @@
   "view": "як є"
  },
  "profile signed in|button|Location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|button|Set date": {
   "tab": "me",
   "mode": null,
   "screen": "setId",
@@ -33357,6 +37522,69 @@
   "view": "як є"
  },
  "recap sleep|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|# – # November, # sets in the week": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|button|Weekly report": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Kcal": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Sets": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap weeks|tab|Weight": {
   "tab": "prog",
   "mode": null,
   "screen": "recap",
@@ -33860,6 +38088,55 @@
   "block": "recap",
   "view": "як є"
  },
+ "recapList years|button|#, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|April #, # workout, # run": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|button|February #, # workouts": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList years|tab|#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|#": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|#, # days, Still going": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
  "recapList|button|Back": {
   "tab": "prog",
   "mode": null,
@@ -33868,6 +38145,13 @@
   "view": "як є"
  },
  "recapList|button|November": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|November #, # workouts": {
   "tab": "prog",
   "mode": null,
   "screen": "recapList",
@@ -34876,6 +39160,13 @@
   "view": "як є"
  },
  "settings signed in|button|Garmin Connect": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Health & cycle": {
   "tab": "me",
   "mode": null,
   "screen": "settings",
@@ -38032,6 +42323,118 @@
   "block": "periods: more",
   "view": "як є"
  },
+ "sheet:periods: what the chart shows|button|Back Squat": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Barbell Row": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Bench Press": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Calories": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Distance": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Longest": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Pace": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Power": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Protein": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Resting pulse": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Romanian Deadlift": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Sets": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Swim": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
+ "sheet:periods: what the chart shows|button|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodsWhat",
+  "block": "periods: what the chart shows",
+  "view": "як є"
+ },
  "sheet:plan exercise|button|Close": {
   "tab": "train",
   "mode": "gym",
@@ -38249,6 +42652,97 @@
   "block": "plan switch",
   "view": "як є"
  },
+ "sheet:plan to a start: a day of the week|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Make it the fast one": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Make it the long one": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|No run on this day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a free day|button|Add a run on this day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a free day",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a free day|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a free day",
+  "view": "як є"
+ },
  "sheet:plan to a start: counted again|button|Change the plan": {
   "tab": "train",
   "mode": null,
@@ -38263,11 +42757,67 @@
   "block": "plan to a start: counted again",
   "view": "як є"
  },
+ "sheet:plan to a start: fast workouts|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "plan to a start: fast workouts",
+  "view": "як є"
+ },
+ "sheet:plan to a start: fast workouts|radio|# a week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "plan to a start: fast workouts",
+  "view": "як є"
+ },
+ "sheet:plan to a start: fast workouts|radio|As the app suggests": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "plan to a start: fast workouts",
+  "view": "як є"
+ },
+ "sheet:plan to a start: fast workouts|radio|None": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "plan to a start: fast workouts",
+  "view": "як є"
+ },
  "sheet:plan to a start: how it is counted|button|Close": {
   "tab": "train",
   "mode": null,
   "screen": "splHow",
   "block": "plan to a start: how it is counted",
+  "view": "як є"
+ },
+ "sheet:plan to a start: its size|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "plan to a start: its size",
+  "view": "як є"
+ },
+ "sheet:plan to a start: its size|radio|Calm": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "plan to a start: its size",
+  "view": "як є"
+ },
+ "sheet:plan to a start: its size|radio|Demanding": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "plan to a start: its size",
+  "view": "як є"
+ },
+ "sheet:plan to a start: its size|radio|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "plan to a start: its size",
   "view": "як є"
  },
  "sheet:plan to a start: menu|button|A new plan": {
@@ -38312,11 +42862,137 @@
   "block": "plan to a start: menu",
   "view": "як є"
  },
+ "sheet:plan to a start: menu|button|Set up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splMore",
+  "block": "plan to a start: menu",
+  "view": "як є"
+ },
  "sheet:plan to a start: menu|button|Stop the plan": {
   "tab": "train",
   "mode": null,
   "screen": "splMore",
   "block": "plan to a start: menu",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long day|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "plan to a start: the long day",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long day|radio|As the app suggests": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "plan to a start: the long day",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long day|radio|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "plan to a start: the long day",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long day|radio|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "plan to a start: the long day",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long day|radio|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "plan to a start: the long day",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Ill or something hurts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Leave it out": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Move to another day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Run on the treadmill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: another way|button|Swap with another run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdChange",
+  "block": "plan today: another way",
+  "view": "як є"
+ },
+ "sheet:plan today: swap|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdSwapSheet",
+  "block": "plan today: swap",
+  "view": "як є"
+ },
+ "sheet:plan today: swap|button|Sun # Dec · Long run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdSwapSheet",
+  "block": "plan today: swap",
+  "view": "як є"
+ },
+ "sheet:plan today: swap|button|Thu # Dec · Easy run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdSwapSheet",
+  "block": "plan today: swap",
+  "view": "як є"
+ },
+ "sheet:plan today: where|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdPlaceSheet",
+  "block": "plan today: where",
+  "view": "як є"
+ },
+ "sheet:plan today: where|radio|Outside": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdPlaceSheet",
+  "block": "plan today: where",
+  "view": "як є"
+ },
+ "sheet:plan today: where|radio|Treadmill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "spdPlaceSheet",
+  "block": "plan today: where",
   "view": "як є"
  },
  "sheet:plans plus|button|Blank": {
@@ -40391,6 +45067,76 @@
   "block": "share workout",
   "view": "як є"
  },
+ "sheet:shown in a program|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a program",
+  "view": "як є"
+ },
+ "sheet:shown in a program|switch|Days and exercises": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a program",
+  "view": "як є"
+ },
+ "sheet:shown in a program|switch|Friends can add it to theirs": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a program",
+  "view": "як є"
+ },
+ "sheet:shown in a program|switch|Week and progress": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a program",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Exercises": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Program name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Records": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Time and volume": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
+ "sheet:shown in a workout|switch|Weights and reps": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profVis",
+  "block": "shown in a workout",
+  "view": "як є"
+ },
  "sheet:sign in|button|Close": {
   "tab": "me",
   "mode": null,
@@ -41056,6 +45802,363 @@
   "block": "splanDays",
   "view": "як є"
  },
+ "splanEvent away|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent away|date|#se_from": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent away|date|#se_to": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent away|tab|Nothing": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent away|tab|Two short a week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent race|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent race|date|#se_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent race|textbox|#se_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanFeel|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|button|Leave": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|button|Make it softer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|radio|Easy": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|radio|Hard": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|radio|Just right": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanPro events|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|button|Days away": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|button|Take off": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|range|Cool-down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|range|Warm-up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|tab|Events": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|tab|Fast": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|tab|Length": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Fartlek": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Hills": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Race pace": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Feeling": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Pace": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|With tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|Auto": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|Events": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|Fast": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|Length": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|radio|Every #rd": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|radio|Every #th": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|range|Longest run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|range|Ordinary run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|tab|Events": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|tab|Fast": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|tab|Length": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
  "splanSet closed|button|Another distance": {
   "tab": "train",
   "mode": null,
@@ -41182,6 +46285,13 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet dist|button|Fits you now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet dist|button|Half marathon": {
   "tab": "train",
   "mode": null,
@@ -41203,7 +46313,49 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet dist|button|Your own": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|tab|To a race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet dist|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet mine|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet mine|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet mine|tab|To a race": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -41280,6 +46432,335 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanTune bike|button|# rides": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Fast workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Led by": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Long ride": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Plan size": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|date|#st_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Less": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|More": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|# runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Fast workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Led by": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Long run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Plan size": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Where I usually run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|date|#st_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Less": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|More": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|textbox|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
  "splanWeeks|button|Back": {
   "tab": "train",
   "mode": null,
@@ -41320,6 +46801,62 @@
   "mode": null,
   "screen": "splanWeeks",
   "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeek|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Easy run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Long run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Rest": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|range|Time on a weekday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|range|Time on a weekend day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
   "view": "як є"
  },
  "splan|button|Back": {
@@ -43115,6 +48652,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "tab-prog|button|Recaps": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "tab-prog|button|Romanian Deadlift": {
   "tab": "prog",
   "mode": "gym",
@@ -43516,6 +49060,13 @@
   "view": "як є"
  },
  "tab-train|button|Gym: My gym. Choose another": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "tab-train|button|I’m ill": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",

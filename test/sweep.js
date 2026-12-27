@@ -4,6 +4,7 @@
    languages are checked over one list. Not a test file: it has no tests of
    its own and the runner skips it. Add a screen or a sheet here and both
    sweeps draw it. */
+const PDS=require('./periods-seed.js');
 /* A peak block for bench press on the active plan, started `ago` days back (25: today is
    the test day); the 1RM is set, the plan's own data has too few sessions to qualify. */
 /* Priority muscles (ui/plan-prio-screen.js): three ticked on the active plan, not applied yet. */
@@ -141,6 +142,8 @@ const SCREENS=[
    second pass draws the same. */
 /* a sheet over the plan to a start, the fixture's own runs back once it is drawn */
 const SPS=require('./start-plan-seed.js'), splSheet=f=>SPS.FILL+';'+SPS.ZERO+SPS.RUN+'(x=>{'+f+'(x);'+SPS.SPS_UNDO+'})';
+/* the same over Sport › Run on a day of intervals (ui/sport-day-card.js) */
+const spdSheet=f=>SPS.day(SPS.TODAY('int'))+'(()=>{'+f+"(calList().find(x=>x.prep&&x.date===today()).id);"+SPS.SPS_UNDO+'})';
 const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=Object.assign({id:id,at:1,off:false,date:addDays(T,n),t:null,sport:'bike',sub:'',src:'free',kind:'easy',dur:60,dist:null,zone:null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null},x)},"+
   "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
 /* a runner who has run hard: threshold 4 m/s, five laps of 1 km in 4:00 */
@@ -177,9 +180,16 @@ const SHEETS=[
   ['strength: how it is counted', 'sfcInfo'],
   ['periods: more', 'periodsMore'],
   ['periods: how it is counted', 'periodsHow'],
+  ['periods: what the chart shows', PDS.WHAT],   // the list is of the figures the two periods have, so it brings its own two autumns
   ['plan to a start: menu',  splSheet('splMore'), "'run'"],
+  ['plan to a start: a day of the week', splSheet('(y=>splWeekTap(y,3))'), "'run'"],
+  ['plan to a start: the long one by hand', splSheet("(y=>{splTunePut(y,{st_long:'6'});splWeekTap(y,6)})"), "'run'"],
+  ['plan to a start: a free day', splSheet('(y=>splWeekTap(y,0))'), "'run'"],
   ['plan to a start: how it is counted', splSheet('splHow'), "'run'"],
   ['plan to a start: counted again', splSheet('splAgain'), "'run'"],
+  ['plan today: another way', spdSheet('spdChange'), ''],
+  ['plan today: swap', spdSheet('spdSwapSheet'), ''],
+  ['plan today: where', spdSheet('spdPlaceSheet'), ''],
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
@@ -521,6 +531,15 @@ const ND_SCREENS=[
   ['nd-stats-padel',   nd(ndMode('stats.scope','padel')+"NAV=[];TAB='prog'")],
   ['nd-srun',          nd("ST.settings.sportRun='meditate@'+(Date.now()-683000);NAV=[{screen:'srun'}]")],
   ['nd-srun-done',     nd("ST.settings.sportRun='padel@'+(Date.now()-3600000)+'@'+Date.now();NAV=[{screen:'srun'}]")],
+  /* Cardio started in the app (ui/cardio.js, Ivan 27 Dec): what to start, before the start, the clock (paused, so it
+     stands still) and the result. */
+  ['nd-cstart',        nd("ST.settings.sportRun='';"+ndMode('cardio.place','gym')+"NAV=[{screen:'cstart',params:{}}]")],
+  ['nd-cready',        nd("NAV=[{screen:'cready',params:{k:'treadmill'}}]")],
+  ['nd-cardio-run',    nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@0@c:treadmill:gym:'+(Date.now()-1104000)+':::@'+Date.now();NAV=[{screen:'srun'}]")],
+  ['nd-cardio-done',   nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@'+Date.now()+'@c:trail:out:'+(Date.now()-1104000)+':::';NAV=[{screen:'srun'}]")],
+  /* the figures of a photo of the machine's display in the result (ui/cardio.js, Ivan 27 Dec) */
+  ['nd-cardio-disp',   nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@'+Date.now()+'@c:treadmill:gym:'+(Date.now()-1104000)+':::';CD_READ={id:smoRun().t0,"+
+                          "got:{sec:1110,dist:2.97,speedAvg:9.6,incline:1.5,hrAvg:144,steps:2900,kcal:260,other:[{label:'Fat',value:'31 g'}]}};NAV=[{screen:'srun'}]")],
   /* Breathing with a rhythm (ui/breath.js): the screen that starts it, a session paused five breaths in (it stands
      still, so every pass measures the same picture), and Yoga with its way in. */
   ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],

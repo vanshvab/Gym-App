@@ -256,12 +256,18 @@ endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
 endurance   public/js/domain/prep.js
 endurance   public/js/domain/start-plan.js
+endurance   public/js/domain/start-own.js
 endurance   public/js/ui/screen-start.js
+endurance   public/js/ui/screen-start-set.js
+endurance   public/js/ui/sport-day-card.js
 endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
 endurance   public/js/domain/activities.js
+endurance   public/js/domain/cardio.js
+endurance   public/js/domain/cardio-display.js
+endurance   public/js/ui/cardio.js
 
 brains      public/js/domain/learn*.js
 brains      public/js/domain/muscle-rest.js
@@ -290,6 +296,8 @@ ai          public/js/domain/recap-year.js
 ai          public/js/ui/screen-periods.js
 ai          public/js/ui/progress-strip.js
 ai          public/js/domain/compare-periods.js
+ai          public/js/ui/screen-periods-set.js
+ai          public/js/domain/compare-sets.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
@@ -311,6 +319,11 @@ body        public/js/ui/screen-checkin.js
 body        public/js/ui/screen-week-an.js
 body        public/js/ui/screen-crew.js
 body        public/js/ui/crew-look.js
+body        public/js/ui/profile-view.js
+body        public/js/ui/screen-profvis.js
+body        public/js/domain/profile-vis.js
+body        public/js/data/profile-push.js
+body        worker/profile.js
 body        public/js/ui/screen-compete.js
 body        public/js/domain/compete.js
 body        worker/compete.js

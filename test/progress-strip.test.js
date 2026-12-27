@@ -26,7 +26,7 @@ const STATE="const one=JSON.parse(JSON.stringify(ST.sessions.find(s=>s.entries.s
     is(await kinds(),['week','recap','duo','stats']);is(r,{rows:1,hs:1,peek:true,pics:1,page:true});
   });
   await t('nothing is lost: each tile keeps its name and its line and opens its screen, and Back returns to the same place in the strip',async()=>{
-    for(const [k,name,scr] of [['week','Weekly report','weekly'],['recap','Monthly recaps','recapList'],['duo','Compare two periods','periods'],['stats','Statistics','stats']]){
+    for(const [k,name,scr] of [['week','Weekly report','weekly'],['recap','Recaps','recapList'],['duo','Compare two periods','periods'],['stats','Statistics','stats']]){
       await home();const w=await ev(k=>{const s=document.querySelector('#pgstrip'),b=s.querySelector('[data-pg='+k+']');s.scrollLeft=b.offsetLeft-s.offsetLeft-18;return[b.innerText.split('\n')[0].trim(),b.querySelector('.ants').textContent.length>15]},k);
       is(w,[name,true]);await wait();const x=await ev(()=>Math.round(document.querySelector('#pgstrip').scrollLeft));if(k!=='week')ok(x>100,'precondition: the strip was swiped');
       await pg.tap('[data-pg='+k+']');await wait();is(await ev(()=>NAV.map(n=>n.screen)),[scr]);

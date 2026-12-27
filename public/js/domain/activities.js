@@ -342,6 +342,8 @@ function sessApart(s,a){
   const a0=new Date(a.date+'T'+a.t+':00').getTime(); if(!isFinite(a0))return false;
   return a0>=+s.started+s.durationMin*60000||a0+a.dur*60000<=+s.started;
 }
+/* The watch's word for a machine whose kind is only «other» (elliptical, rower): its mode and its energy go by it. */
+const sessCardioWord=ex=>{const c=typeof CARDIO!=='undefined'&&CARDIO.find(x=>x.ex&&x.ex===ex.id&&x.type==='other');return c?{gtype:c.g}:{}};
 /* The distance blocks of one workout, each as an activity of its discipline; `seen` on one that a watch has recorded too. */
 function sessBlocks(s){
   const out=[]; if(typeof exTrack!=='function'||typeof exById!=='function')return out;
@@ -349,11 +351,13 @@ function sessBlocks(s){
     const w={};acts().forEach(a=>{if(a.source&&a.source!=='manual'){const k=a.date+'|'+actGroup(a.type);(w[k]=w[k]||[]).push(a)}});return w});
   ((s&&s.entries)||[]).forEach((en,i)=>{
     const ex=exById(en.exId); if(exTrack(ex)!=='dist')return;
-    let km=0,sec=0;
-    (en.sets||[]).forEach(x=>{if(x&&x.done!==false){km+=+x.km>0?+x.km:0;sec+=+x.sec>0?+x.sec:0}});
+    let km=0,sec=0,hr=0,hs=0,rpe=0;
+    (en.sets||[]).forEach(x=>{if(x&&x.done!==false){const n=+x.sec>0?+x.sec:0;km+=+x.km>0?+x.km:0;sec+=n;
+      if(+x.hr>0&&n){hr+=+x.hr*n;hs+=n} if(+x.rpe>rpe)rpe=+x.rpe}});
     if(!(km>0)&&!(sec>0))return;
     const type=sessCardioType(ex), seen=(watch[s.date+'|'+actGroup(type)]||[]).some(a=>!sessApart(s,a));
-    out.push({id:'sc:'+s.id+':'+i,date:s.date,type:type,dist:Math.round(km*100)/100,dur:Math.round(sec/6)/10,source:'session',sess:s.id,exId:en.exId,...(seen?{seen:1}:{})});
+    out.push({id:'sc:'+s.id+':'+i,date:s.date,type:type,dist:Math.round(km*100)/100,dur:Math.round(sec/6)/10,source:'session',sess:s.id,exId:en.exId,...(sessCardioWord(ex)),
+      ...(hs&&hs===sec?{hr:Math.round(hr/hs)}:{}),...(rpe?{rpe:rpe}:{}),...(seen?{seen:1}:{})});
   });
   return out;
 }
