@@ -641,10 +641,10 @@ function startPhase(o){
   const f=ST.food, cur=curPhase(), asked=dietKind(o.kind||cur.kind), kind=phaseKindFor(asked);
   if(kind!==asked)o=Object.assign({},o,{preset:undefined});
   if(kind==='cut'){
-    let day=isDay(o.start)?o.start:today();const wait=cur.kind==='cut'?null:cutWait(day);
-    /* A first day in the past that falls inside the rest: the rest is over by now, so the cut begins on the day it ended. */
-    if(wait&&wait<=today())o=Object.assign({},o,{start:day=wait});
-    else if(wait){const n=planPhase(Object.assign({},o,{kind,start:wait}));return{phase:curPhase(),targets:null,swapped:false,planned:n?n.start:null}}
+    let day=isDay(o.start)?o.start:today(), wait=cur.kind==='cut'?null:cutWait(day);
+    /* A first day in the past, inside the last cut or its rest: the cut begins on the day that rest ended. */
+    while(wait&&wait>day&&wait<=today()){day=wait;wait=cutWait(day);o=Object.assign({},o,{start:day})}
+    if(wait){const n=planPhase(Object.assign({},o,{kind,start:wait}));return{phase:curPhase(),targets:null,swapped:false,planned:n?n.start:null}}
     /* The aggressive pace is for a short cut: past it, the pace stays as it was. */
     if(o.preset==='fast'&&!cutFastOk(day))o=Object.assign({},o,{preset:cur.kind==='cut'?cur.preset:'rec'});
   }
@@ -656,11 +656,12 @@ function startPhase(o){
     cur.preset=p.id;cur.pct=p.pct;
     if(o.weeks!==undefined)cur.weeks=o.weeks>0?Math.round(o.weeks):null;
     if(o.start!==undefined&&o.start!==cur.start){
-      /* The first day moved later is still the same weeks in a row: the earliest day is kept for the count (cutRun). */
-      const was=kind==='cut'?(isDay(cur.from)?cur.from:cur.start):null;
-      cur.start=isDay(o.start)?o.start:was;cur.from=was&&was<cur.start?was:null;
+      /* A cut moved to a later first day is still the same weeks in a row: they count from the day it was really begun
+         (`first`). A day typed further back by mistake is not that day, so putting it right gives the weeks back. */
+      const first=kind==='cut'?(isDay(cur.first)?cur.first:cur.start):null;
+      cur.start=isDay(o.start)?o.start:first;cur.first=first;cur.from=first&&first<cur.start?first:null;
     }
-    if(kind==='cut'&&cur.weeks>0)cur.weeks=Math.min(cur.weeks,cutLongest(cur.preset));
+    if(kind==='cut'&&cur.weeks>0)cur.weeks=Math.min(o.weeks>0?Math.max(cur.weeks,phaseWeek(cur)||1):cur.weeks,cutLongest(cur.preset));      // never shorter than it already is
     /* Aimed. Stored as a value, never as a missing field: a deletion cannot
        travel between devices, so `delete` here left the card asking for a
        rate that had already been chosen — see the stamp rule in sync.js. */
@@ -669,7 +670,7 @@ function startPhase(o){
     cur.end=today(); f.phases=[cur].concat(f.phases||[]).slice(0,40);
     f.phase=dietNewPhase(kind,{id:uid(),preset:o.preset,weeks:o.weeks,start:isDay(o.start)?o.start:today(),
       startW:trendAt(trendSeries(30),today()),afterCutWeeks:cutWeeks(cur)});
-    if(kind==='cut')cutFit(f.phase);
+    if(kind==='cut'){cutFit(f.phase);if(f.phase.start<today())f.phase.first=today()}
     ST.profile.goal=kind;
     f.phase.fresh=false;
   }
