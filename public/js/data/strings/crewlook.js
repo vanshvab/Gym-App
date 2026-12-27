@@ -65,7 +65,7 @@ strings('crewlook',{
   'msg.editCancel':['Cancel editing', 'Скасувати редагування'],
   'msg.save':     ['Save changes', 'Зберегти зміни'],
   'msg.edited':   ['edited', 'змінено'],
-  'msg.late':     ['A message can be edited for 15 minutes after it is sent.', 'Повідомлення можна редагувати 15 хвилин після надсилання.'],
+  'msg.late':     ['A message can be edited or deleted for an hour after it is sent.', 'Повідомлення можна змінити або видалити протягом години після надсилання.'],
   'msg.editNo':   ['The change did not go through. Try again.', 'Зміну не збережено. Спробуй ще раз.'],
   'msg.del':      ['Delete', 'Видалити'],
   'msg.delQ':     ['Delete this message?', 'Видалити повідомлення?'],

@@ -7,9 +7,9 @@
      - no session: 401 on every route; a bad body is 400, never 500;
      - a reply points into the same thread only, and the thread returns the
        quote with it, on both sides (mine flips), null words once it is deleted;
-     - only the author edits, only within 15 minutes; the thread says when;
+     - only the author edits, only within an hour; the thread says when;
        a program pack is not words to edit; the word check runs on an edit;
-     - only the author deletes; both sides lose it, the list of chats, the
+     - only the author deletes, only within an hour; both sides lose it, the list of chats, the
        unread count and the More badge skip it, the words leave the database,
        its reactions go with it, and it cannot be reported or reacted to;
      - an old database without the three columns gets them (worker/schema.js).
@@ -78,7 +78,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     is((await edit(ivan,'0'.repeat(32),'x')).status,404);
     is(row(a.id).body,'Are you training tomorrow?');
   });
-  await t('the author edits within 15 minutes; both sides see the new words and when',async()=>{
+  await t('the author edits within the hour (at 59 minutes); both sides see the new words and when',async()=>{
+    W.DB.db.prepare('UPDATE messages SET created_at=? WHERE id=?').run(Date.now()-59*60*1000,b.id);
     const r=await edit(ivan,b.id,'  Yes, legs at 7:30 ');
     is(r.status,200);ok(r.data.edited_at>0);
     for(const [who,h] of [[ivan,'masha'],[masha,'ivan']]){
@@ -96,8 +97,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     is([r.status,r.data.error],[400,'text.sexual']);
     is(row(b.id).body,'Yes, legs at 7:30');
   });
-  await t('after 15 minutes the words stay: 409, and nothing changes',async()=>{
-    W.DB.db.prepare('UPDATE messages SET created_at=? WHERE id=?').run(Date.now()-15*60*1000-1000,b.id);
+  await t('after an hour the words stay: 409, and nothing changes',async()=>{
+    W.DB.db.prepare('UPDATE messages SET created_at=? WHERE id=?').run(Date.now()-60*60*1000-1000,b.id);
     const r=await edit(ivan,b.id,'late');
     is([r.status,r.data.error],[409,'msg.late']);
     is(row(b.id).body,'Yes, legs at 7:30');
@@ -111,6 +112,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     is(W.DB.db.prepare("SELECT COUNT(*) n FROM program_shares WHERE id='ps1'").get().n,0,'its pack goes with it');
   });
 
+  await t('after an hour one\'s own message cannot be deleted either: 409, and it stays',async()=>{
+    const r=await del(ivan,b.id);
+    is([r.status,r.data.error],[409,'msg.late']);
+    ok(!row(b.id).deleted_at);is(row(b.id).body,'Yes, legs at 7:30');
+  });
   await t('only the author deletes; someone else\'s message is a 404',async()=>{
     is((await del(ivan,a.id)).status,404);
     ok(!row(a.id).deleted_at);

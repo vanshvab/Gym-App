@@ -557,12 +557,13 @@ async function clReact(id,e){
 }
 /* ---------- what can be done with a message (Ivan, 27 Dec: «Виправляй все, що
    виглядає на ок, а працює на ок», of reply, edit and delete) ----------
-   Under the held message, like iOS: Reply and Copy for any message; Edit for
-   one's own words within CL_EDIT of sending, Delete for one's own, for both
-   sides, after a question. The server holds the same rules (worker/messages.js). */
-const CL_EDIT=15*60*1000;                // one's own words can be changed this long (worker/messages.js EDIT_WINDOW)
+   Under the held message, like iOS: Reply and Copy for any message; Edit and
+   Delete for one's own within CL_EDIT of sending (Ivan, 27 Dec: an hour, then
+   it stays), Delete for both sides only, after a question. The server holds the same rules (worker/messages.js). */
+const CL_EDIT=60*60*1000;                // one's own message can be changed or deleted this long (worker/messages.js EDIT_WINDOW)
 const CL_BARH=60, CL_ACTH=44;            // px: the emoji bar with its gap, one row of the menu
-function clCanEdit(m){return!!(m&&m.mine&&!m.share&&!m.pending&&Date.now()-m.at<CL_EDIT)}
+function clCanDel(m){return!!(m&&m.mine&&!m.pending&&Date.now()-m.at<CL_EDIT)}
+function clCanEdit(m){return clCanDel(m)&&!m.share}
 function clActs(m){
   const id=esc(String(m.id)), rows=[];
   const row=function(ic,label,fn,cls){rows.push('<button type="button" role="menuitem" class="cl-mi'+(cls?' '+cls:'')+'" onclick="'+fn+'">'+
@@ -570,7 +571,7 @@ function clActs(m){
   if(typeof chatClosed!=='function'||!chatClosed())row('undo','crewlook.msg.reply',"clRxClose();clReplyTo('"+id+"')");
   if(!m.share&&m.body)row('copy','crewlook.msg.copy',"clCopy('"+id+"')");
   if(clCanEdit(m)&&(typeof chatClosed!=='function'||!chatClosed()))row('edit','crewlook.msg.edit',"clEditStart('"+id+"')");
-  if(m.mine)row('trash','crewlook.msg.del',"clDelAsk('"+id+"')",'bad');
+  if(clCanDel(m))row('trash','crewlook.msg.del',"clDelAsk('"+id+"')",'bad');
   return{n:rows.length,html:rows.join('')};
 }
 async function clCopy(id){
@@ -634,7 +635,7 @@ async function clEditSave(){
 }
 /* Delete asks first (CLAUDE.md: always), and says it goes for both. */
 function clDelAsk(id){
-  const m=clMsg(id); clRxClose(); if(!m||!m.mine)return;
+  const m=clMsg(id); clRxClose(); if(!clCanDel(m))return;
   const w=((CHAT||{}).data||{}).with||{};
   confirmSheet(t('crewlook.msg.delQ'),t('crewlook.msg.delWhat',{name:clName(w)}),t('crewlook.msg.del'),function(){clDelete(id)});
 }
@@ -652,7 +653,7 @@ async function clDelete(id){
     if(CHAT&&CHAT.handle===h){CHAT.data=fresh;clRxDraw()}
   }catch(err){
     if(CHAT&&CHAT.handle===h&&CHAT.data===d&&err&&err.code!=='msg.gone'){d.messages.splice(Math.max(0,at),0,m);clRxDraw()}
-    if(!err||err.code!=='msg.gone')toast(t('crewlook.msg.delNo'),{kind:'warn'});
+    if(!err||err.code!=='msg.gone')toast(t(err&&err.code==='msg.late'?'crewlook.msg.late':'crewlook.msg.delNo'),{kind:'warn'});
   }
 }
 function clRxDraw(){const th=document.getElementById('thread'),y=th?th.scrollTop:0;chatRedraw();if(th)th.scrollTop=y}

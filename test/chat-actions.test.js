@@ -13,7 +13,7 @@
      4. one's own fresh message: Reply, Copy, Edit, Delete; Edit puts the words
         in the field with an Editing bar and a tick; the change is on the
         server and the bubble says edited; Cancel puts back what was typed;
-     5. one's own message from 40 minutes ago: no Edit, Delete still there;
+     5. one's own message from 70 minutes ago: no Edit and no Delete, it stays;
      6. Delete asks first; Cancel keeps it; yes takes it off the screen and
         the server wipes its words; the reply to it says it was deleted;
      7. Dmytro deletes his message on his phone: it leaves Ivan's open thread
@@ -73,7 +73,7 @@ const click=async(pg,label)=>{await pg.evaluate(l=>{const b=[...document.querySe
     const tx=lang==='en'?['Are you at the gym today?','Yes, in an hour','New record today: 140 for 3','Can I start an empty workout?']
       :['Ти сьогодні в залі?','Так, через годину','Сьогодні новий рекорд: 140 на 3','А можна почати пусте тренування?'];
     const now=Date.now();
-    [['d1',dm,ivan,tx[0],now-50*60000],['i1',ivan,dm,tx[1],now-40*60000],['i2',ivan,dm,tx[2],now-5*60000],['d2',dm,ivan,tx[3],now-2*60000]]
+    [['d1',dm,ivan,tx[0],now-50*60000],['i1',ivan,dm,tx[1],now-70*60000],['i2',ivan,dm,tx[2],now-5*60000],['d2',dm,ivan,tx[3],now-2*60000]]
       .forEach(r=>W.DB.db.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)').run(r[0],r[1].id,r[2].id,r[3],r[4]));
     const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};ST.settings.theme=${JSON.stringify(theme)};`;
     const P=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN,page:{deviceScaleFactor:2}});
@@ -141,7 +141,11 @@ const click=async(pg,label)=>{await pg.evaluate(l=>{const b=[...document.querySe
     /* 5. old own message */
     await hold(pg,'i1');
     const l5=await layer(pg);
-    t(`${at}: one's own message from 40 minutes ago: no Edit, Delete still there`,()=>{ok(l5);is(l5.rows,[L.reply,L.copy,L.del])});
+    t(`${at}: one's own message from 70 minutes ago: no Edit and no Delete`,()=>{ok(l5);is(l5.rows,[L.reply,L.copy])});
+    await pg.evaluate(()=>clRxClose());await settle(pg);
+    W.DB.db.prepare('UPDATE messages SET created_at=? WHERE id=?').run(Date.now()-50*60000,'i1');   // inside the hour again, for the delete below
+    await pg.evaluate(()=>{CHAT.data.messages.find(m=>m.id==='i1').at=Date.now()-50*60000});
+    await hold(pg,'i1');
 
     /* 6. delete */
     await click(pg,L.del);

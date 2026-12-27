@@ -5,13 +5,14 @@
 
      POST messages          {to, body, reply_to?}   reply_to: a message of the same thread
      POST messages/edit     {id, body}   one's own words, within EDIT_WINDOW → {ok, edited_at}
-     POST messages/delete   {id}         one's own message, for both sides    → {ok}
+     POST messages/delete   {id}         one's own message, within EDIT_WINDOW, for both sides → {ok}
 
    index.js keeps the routes (the same permission, limits and word check as a
    message being sent); this file holds the rules they share.
 
-   Delete is for both sides, as in Telegram and iMessage's "Undo Send" minus the
-   time limit: the words are wiped on the server (body '' and deleted_at), the
+   Delete is for both sides only, and like an edit only within the first hour
+   (Ivan, 27 Dec: «видалятися лише для всіх … одну годину … Після однієї години
+   все лишається»); after it, what was said stays. The words are wiped on the server (body '' and deleted_at), the
    row stays so a reply to it can say it was deleted, and it is left out of every
    list. A report already filed keeps its own copy of the words (reports.content),
    so taking a message back never takes it out of the owner's hands. Its program
@@ -25,7 +26,7 @@
 import { json, fail } from './lib/http.js';
 import { shareTables } from './shares.js';
 
-export const EDIT_WINDOW = 15 * 60 * 1000;   // one's own words can be changed this long (Ivan, 14 Dec: «наприклад протягом 15 хв»)
+export const EDIT_WINDOW = 60 * 60 * 1000;   // one's own message can be changed or deleted this long (Ivan, 27 Dec: «одну годину … Після однієї години все лишається»)
 export const MSG_MAX = 2000;                 // characters in one message, as the field's maxlength
 export const QUOTE = 140;                    // characters of the answered message carried with a reply
 
@@ -68,10 +69,11 @@ export async function msgEdit(env, me, body, text, dep) {
   return json({ ok: true, edited_at: t });
 }
 
-/* Taking one's own message back is always allowed, even after a yes was taken back or a block. */
+/* Taking one's own message back within the hour is allowed even after a yes was taken back or a block. */
 export async function msgDelete(env, me, body) {
   const m = await ownMsg(env, me.id, body && body.id);
   if (!m) return fail('msg.gone', 404);
+  if (Date.now() - m.created_at > EDIT_WINDOW) return fail('msg.late', 409);
   await shareTables(env);
   await env.DB.batch([
     env.DB.prepare(`UPDATE messages SET body = '', deleted_at = ?1 WHERE id = ?2 AND from_id = ?3`).bind(Date.now(), m.id, me.id),
