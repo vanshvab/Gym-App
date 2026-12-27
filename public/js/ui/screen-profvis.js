@@ -56,7 +56,7 @@ function viewProfVis(){
   const B=[stGroup('',[switchRow(t('profvis.all'),on,'pvAllTap',{sub:on?(c.n?t('profvis.hidden',c):t('profvis.allOn')):t('profvis.allOff')})]),
     /* Not answered yet: others have only what they had before this screen, and it says so. */
     pvRec()?'':'<div class="pv-ask"><p>'+esc(t(teen?'profvis.startTeen':'profvis.start'))+'</p>'+uiBtn(t('profvis.startYes'),'pvConfirm()','primary',' id="pv_yes"')+'</div>',
-    '<div class="pv-sec">'+pvHero(Object.assign({},p,{pron:pvOpen('pron')?p.pron:'',bio:pvOpen('bio')?p.bio:'',city:on?p.city:null,sports:pvOpen('sports')?p.sports:[]}))+
+    '<div class="pv-sec">'+pvHero(Object.assign({},p,{pron:pvOpen('pron')?p.pron:'',bio:pvOpen('bio')?p.bio:'',city:on?p.city:null}))+
       uiList([uiRow({pic:uiPic('edit'),raw:true,label:esc(t('profvis.edit')),chev:true,onclick:"go('profAbout')",attr:'id="pv_about"'})])+
       '<div class="pv-tgs">'+tile('photo',pvOpen('photo'))+tile('bio',pvOpen('bio'))+tile('pron',pvOpen('pron'),!on)+tile('city',pvCityOn(),!on)+tile('online',pvOpen('online'),!on)+tile('fig',pvOpen('fig'),!on)+'</div></div>',
     stGroup('',[teen?uiRow({raw:true,cls:'wk-wrap',pic:uiPic('globe'),label:esc(t('profvis.strangers')),sub:esc(t('profvis.strTeen'))}):

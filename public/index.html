@@ -2652,12 +2652,9 @@ a.k-btn{text-decoration:none}
    «Гарно»): 24 px between blocks, 12 from a heading to its cards and between cards. */
 .pv-page{display:flex;flex-direction:column;gap:var(--sp-6)}
 .pv-page .frstrip{--fr-edge:18px}
-.pv-hero.cl-phero{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 var(--sp-3);align-items:end;text-align:left;padding:0 var(--sp-4) var(--sp-4);border-radius:var(--r);background:var(--tile);overflow:hidden}
-.pv-cover{grid-column:1/-1;position:relative;display:flex;justify-content:flex-end;align-items:flex-end;gap:var(--sp-1);height:132px;margin:0 calc(-1*var(--sp-4));padding:var(--sp-2) var(--sp-3) 0;
-  background:linear-gradient(120deg,color-mix(in srgb,var(--sport) 78%,var(--tile)),color-mix(in srgb,var(--sport) 20%,var(--tile)))}
-.pv-cover img{height:112px;width:auto;max-width:36%;object-fit:contain;object-position:bottom}
-.pv-hero.cl-phero .fava.cl-pava{width:96px;height:96px;margin-top:-52px;align-self:start;position:relative;box-shadow:0 0 0 4px var(--tile)}
-.pv-who{padding-top:var(--sp-3);display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1);min-width:0;font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}
+.pv-hero.cl-phero{display:grid;grid-template-columns:92px minmax(0,1fr);gap:var(--sp-3) var(--sp-4);align-items:center;text-align:left}
+.pv-hero.cl-phero .fava.cl-pava{width:92px;height:92px}
+.pv-who{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1);min-width:0;font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}
 .pv-who .cl-h,.pv-who .cl-pstat{color:var(--fg-2)}
 .pv-who .cl-pname{color:var(--fg);line-height:30px}
 .pv-who>*{max-width:100%;overflow-wrap:anywhere}
@@ -2665,16 +2662,16 @@ a.k-btn{text-decoration:none}
 .pv-who .cl-pdot{flex:none}
 .pv-hero .k-named{justify-content:flex-start}
 .pv-tags{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.pv-tags>span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:7px;background:color-mix(in srgb,var(--sport) 18%,var(--tile));color:var(--fg)}
-.pv-tags svg{color:var(--sport)}
-.pv-bio{grid-column:1/-1;margin:var(--sp-3) 0 0;font-size:var(--fs-md);line-height:22px;overflow-wrap:anywhere}
-/* write first and widest, in the colour of training; the other two in a colour of their own */
+.pv-tags>span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:7px;background:var(--tile);color:var(--fg)}
+.pv-tags svg{color:var(--fg-2)}
+.pv-bio{grid-column:1/-1;margin:0;font-size:var(--fs-md);line-height:22px;overflow-wrap:anywhere}
+/* one accent, the violet of training: Message is filled with it, the other two carry it on the icon (Ivan, 27 Dec: «Ці
+   написати непримітно», then of a card in every colour: «Ти надто вдарився в крайність») */
 .pv-acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .pv-acts.one:empty{display:none}
 .pv-acts.one{grid-template-columns:1fr}
-.pv-act{--c:var(--mode-swim);display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:52px;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-sm);background:color-mix(in srgb,var(--c) 22%,var(--tile));color:var(--fg);font-size:var(--fs-md);font-weight:700}
-.pv-act svg{flex:none;color:var(--c)}
-.pv-act.cp-vsentry{--c:var(--mode-water)}
+.pv-act{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:52px;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font-size:var(--fs-md);font-weight:700}
+.pv-act svg{flex:none;color:var(--acc-train)}
 .pv-act.primary{grid-column:1/-1;background:var(--acc-train);color:var(--accent-ink)}
 .pv-act.primary svg{color:inherit}
 .pv-page .k-stack>.k-btn.primary{background:var(--acc-train);color:var(--accent-ink)}
@@ -2682,14 +2679,13 @@ a.k-btn{text-decoration:none}
 .pv-sh{display:flex;align-items:center;min-height:24px}
 .pv-sh h3{flex:1;min-width:0;margin:0;font-size:var(--fs-lg);line-height:24px;font-weight:700}
 .pv-all{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--tap);margin-block:-10px;padding:0;background:none;color:var(--fg-2);font-size:var(--fs-sm)}
-.pv-st{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--sp-2)}
-.pv-st>div{--c:var(--mode-gym);display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--sp-3);border-radius:var(--r);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 24%,var(--tile)),var(--tile) 75%)}
-.pv-st>.pv-c-prs{--c:var(--mode-ball)}
-.pv-st>.pv-c-weeks{--c:var(--mode-water)}
-.pv-ci{display:grid;place-items:center;width:36px;height:36px;margin-bottom:var(--sp-2);border-radius:10px;background:color-mix(in srgb,var(--c) 26%,var(--tile));color:var(--c)}
+.pv-st{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:var(--sp-4) 0;border-radius:var(--r);background:var(--tile)}
+.pv-st>div{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 var(--sp-3) 0 var(--sp-4);border-left:1px solid var(--line)}
+.pv-st>div:first-child{border-left:0}
+.pv-ci{display:block;height:20px;margin-bottom:var(--sp-2);color:var(--acc-train)}
 .pv-st b{font-variant-numeric:normal;font-size:28px;line-height:32px;font-weight:700}
 .pv-st span{font-size:12px;line-height:16px;color:var(--fg-2)}
-.pv-prog{display:flex;flex-direction:column;gap:var(--sp-4);padding:var(--sp-4);border-radius:var(--r);background:linear-gradient(135deg,color-mix(in srgb,var(--acc-train) 20%,var(--tile)),var(--tile) 70%)}
+.pv-prog{display:flex;flex-direction:column;gap:var(--sp-4);padding:var(--sp-4);border-radius:var(--r);background:var(--tile)}
 .pv-prog .plwks b{background:var(--acc-train)}
 .pv-ph{display:flex;align-items:center;gap:var(--sp-3)}
 .pv-ph>div{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -2698,10 +2694,10 @@ a.k-btn{text-decoration:none}
 .pv-pw{display:flex;flex-direction:column;gap:var(--sp-2)}
 .pv-pw .plwks{flex:none;padding:0}
 .pv-pb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--sp-2)}
-.pv-sp{flex:0 0 136px;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3);border-radius:var(--r);background:linear-gradient(180deg,color-mix(in srgb,var(--sport) 34%,var(--tile)),color-mix(in srgb,var(--sport) 8%,var(--tile)));scroll-snap-align:start}
+.pv-sp{flex:0 0 136px;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3);border-radius:var(--r);background:var(--tile);scroll-snap-align:start}
 .pv-sp img{width:100%;height:104px;object-fit:contain}
 .pv-sp b{font-size:14px;line-height:18px;font-weight:600;overflow-wrap:anywhere}
-.pv-h{flex:0 0 80%;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:var(--sp-3);padding:var(--sp-4);border-radius:var(--r);background:linear-gradient(270deg,color-mix(in srgb,var(--mode-gym) 26%,var(--tile)),var(--tile) 62%);color:var(--fg);text-align:left;scroll-snap-align:start}
+.pv-h{flex:0 0 80%;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:var(--sp-3);padding:var(--sp-4);border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;scroll-snap-align:start}
 .pv-h.plain{grid-template-columns:minmax(0,1fr)}
 .pv-h:only-child{flex-basis:100%}
 .pv-h .frfig{height:148px}
@@ -2709,7 +2705,7 @@ a.k-btn{text-decoration:none}
 .pv-hx>span{color:var(--fg-2)}
 .pv-hx>b{font-size:17px;line-height:22px;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pv-hx>.pv-pr{margin-top:auto;display:flex;align-items:center;gap:6px;color:var(--fg);font-weight:600}
-.pv-pr svg{color:var(--mode-ball)}
+.pv-pr svg{color:var(--acc-train)}
 .pv-list{display:flex;flex-direction:column;gap:var(--sp-3)}
 /* hidden from others: pictures go pale, words go quiet but stay readable (AA) */
 .pv-page .pv-dim :is(b,span,i,div){color:var(--fg-3)}
