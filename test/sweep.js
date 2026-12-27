@@ -182,6 +182,9 @@ const SHEETS=[
   ['periods: how it is counted', 'periodsHow'],
   ['periods: what the chart shows', PDS.WHAT],   // the list is of the figures the two periods have, so it brings its own two autumns
   ['plan to a start: menu',  splSheet('splMore'), "'run'"],
+  ['plan to a start: the long day', splSheet('splTuneLong'), "'run'"],
+  ['plan to a start: fast workouts', splSheet('splTuneFast'), "'run'"],
+  ['plan to a start: its size', splSheet('splTuneSize'), "'run'"],
   ['plan to a start: how it is counted', splSheet('splHow'), "'run'"],
   ['plan to a start: counted again', splSheet('splAgain'), "'run'"],
   ['plan today: another way', spdSheet('spdChange'), ''],

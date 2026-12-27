@@ -7,6 +7,7 @@
      splan {sc}              the plan, or why there is none
      splanSet {sc, step}     a new plan, one question a screen: dist, date, days, pain, size. What is answered is a draft
      splanDays {sc}          other days for the plan in force
+     splanTune {sc}          the plan in force set up: days, the long one's day, hard workouts, size, date, goal time
      splanWeeks {sc}         all its weeks
 
    Every number is domain/start-plan.js; here it is only drawn. The sport's colour marks the sport, never a verdict. */
@@ -194,7 +195,7 @@ function splStopCard(sc,s,nearer){
 /* ---------- the menu and what it does ---------- */
 function splMore(sc){
   const p=stpOn(sc); if(!p)return;const on=p.to>=today();
-  sheet('<h3>'+esc(t('splan.title'))+'</h3>'+uiStack(uiBtn(t('splan.all'),"closeSheet();go('splanWeeks',{sc:'"+sc+"'})"),on?uiBtn(t('splan.recount'),"splAgain('"+sc+"')"):'',on?uiBtn(t('splan.daysT'),"splGo('splanDays','"+sc+"')"):'',
+  sheet('<h3>'+esc(t('splan.title'))+'</h3>'+uiStack(on?uiBtn(t('splan.tune'),"splGo('splanTune','"+sc+"')"):'',uiBtn(t('splan.all'),"closeSheet();go('splanWeeks',{sc:'"+sc+"'})"),on?uiBtn(t('splan.recount'),"splAgain('"+sc+"')"):'',on?uiBtn(t('splan.daysT'),"splGo('splanDays','"+sc+"')"):'',
     uiBtn(t('splan.how'),"splHow('"+sc+"')"),uiBtn(t('splan.fresh'),"splNew('"+sc+"')"),uiBtn(t('splan.stop'),"splStop('"+sc+"')",'ghost')));
 }
 function splGo(s,sc){closeSheet();go(s,{sc})}
@@ -213,9 +214,13 @@ const splPatch=p=>{const x=stpRace(p);return stpAgain(p,x&&x.date>today()&&x.kin
 function splAgain(sc){
   const p=stpOn(sc); if(!p)return; const a=splPatch(p);
   if(!a){sheet('<h3>'+esc(t('splan.recount'))+'</h3><p class="anp">'+esc(t('splan.againNone'))+'</p>'+uiStack(uiBtn(t('splan.stop'),"splStop('"+sc+"')")));return}
-  const i=splNow(p), W=a.patch.weeks, far=w=>Math.max(0,...((w||{}).slots||[]).map(s=>s.km||0)), l=W.slice(i,i+4).map((w,k)=>{const o=p.weeks[i+k];
-    return'<div class="spl-f"><span>'+esc(t('splan.weekN',{n:w.w}))+'<small>'+esc(t('splan.longWas',{a:o?splN(far(o)):'0',b:splN(far(w))}))+'</small></span><b>'+esc(t('splan.wasNow',{a:o?splN(stpKm(o)):'0',b:splN(stpKm(w))}))+'</b></div>'}).join('');
-  sheet('<h3>'+esc(t('splan.againT'))+'</h3><p class="anp">'+esc(t('splan.againP'))+'</p><div class="spl-md">'+l+'</div>'+(a.b.ok?'':'<p class="anp">'+esc(t('splan.againNo',{date:splDay(a.patch.to)}))+'</p>')+uiStack(uiBtn(t('splan.apply'),"splApply('"+sc+"')",'primary')));
+  splCompare(p,a,t('splan.againT'),uiBtn(t('splan.apply'),"splApply('"+sc+"')",'primary'));
+}
+/* days: beside the kilometres, the workouts of each week by name; a figure that stays is written once. */
+function splCompare(p,a,title,btn,days){
+  const i=splNow(p), W=a.patch.weeks, far=w=>Math.max(0,...((w||{}).slots||[]).map(s=>s.km||0)), same=(o,w,f)=>days&&o&&splN(f(o))===splN(f(w)), l=W.slice(i,i+4).map((w,k)=>{const o=p.weeks[i+k];
+    return'<div class="spl-f"><span>'+esc(t('splan.weekN',{n:w.w}))+'<small>'+esc(same(o,w,far)?t('splan.longSame',{v:splN(far(w))}):t('splan.longWas',{a:o?splN(far(o)):'0',b:splN(far(w))}))+(days?'<br>'+w.slots.map(s=>esc(t('splan.dayName',{day:splWdN(s.d),name:splName(s.k,p.sports[0])}))).join('<br>'):'')+'</small></span><b>'+esc(same(o,w,stpKm)?splKm(stpKm(w)):t('splan.wasNow',{a:o?splN(stpKm(o)):'0',b:splN(stpKm(w))}))+'</b></div>'}).join('');
+  sheet('<h3>'+esc(title)+'</h3><p class="anp">'+esc(t('splan.againP'))+'</p><div class="spl-md">'+l+'</div>'+(a.b.ok?'':'<p class="anp">'+esc(t('splan.againNo',{date:splDay(a.patch.to)}))+'</p>')+uiStack(btn));
 }
 function splApply(sc){
   const p=stpOn(sc), a=p&&splPatch(p);closeSheet(); if(!a)return;
@@ -275,7 +280,7 @@ function splDayTap(d,b){
 function splPain(sc,v){splPut(sc,{pain:v});haptic('tap');if(v==='now')render();else splStep(sc,'size')}
 function splSize(sc,k){splPut(sc,{size:k});haptic('tap');render()}
 function splTake(sc,k,v){splPut(sc,k==='km'?{km:v,race:''}:{date:v,race:''});haptic('tap');render()}
-const splDaysBox=days=>'<div class="spl-days" role="group" aria-label="'+esc(t('splan.daysT'))+'">'+[0,1,2,3,4,5,6].map(d=>'<button type="button" aria-label="'+esc(fmtDate(addDays('2026-01-05',d),{weekday:'long'}))+'" aria-pressed="'+(days.indexOf(d)>=0)+'" onclick="splDayTap('+d+',this)">'+esc(splWdN(d))+'</button>').join('')+'</div>';
+const splDaysBox=(days,go)=>'<div class="spl-days" role="group" aria-label="'+esc(t('splan.daysT'))+'">'+[0,1,2,3,4,5,6].map(d=>'<button type="button" aria-label="'+esc(fmtDate(addDays('2026-01-05',d),{weekday:'long'}))+'" aria-pressed="'+(days.indexOf(d)>=0)+'" onclick="'+(go?go+'('+d+')':'splDayTap('+d+',this)')+'">'+esc(splWdN(d))+'</button>').join('')+'</div>';
 function splDaysBody(sc,days){
   const legs=stpGym().legs;
   return'<p class="spl-p">'+esc(t('splan.daysSub'))+'</p>'+splDaysBox(days)+(legs.length?'<p class="spl-p">'+esc(t('splan.legDays',{days:splDaysTx(legs)}))+'</p>':'');
@@ -292,6 +297,11 @@ function splEvent(sc,l){
   return uiRow({raw:true,pic:uiPic('target'),label:esc(splWhat(SPL_EV[e.kind])),sub:esc(splDate(e.date)+' · '+t('splan.fromYou')),chev:true,onclick:"splEv('"+sc+"')"});
 }
 function splEv(sc){const e=ST.profile.event;splPut(sc,{km:SPL_EV[e.kind],date:e.date,race:''});haptic('tap');splStep(sc,'days')}
+/* What a distance asks for now, beside what the person has: the same least the plan itself is closed by. */
+function splNeed(km,B){
+  const G=stpGoal('run',km), far=splWhat(km)===splKm(km)?'':' · '+splKm(km);
+  return esc((B.week<G.week?t('splan.needWeek',{w:splN(G.week),has:splN(B.week)}):B.long<G.long?t('splan.needLong',{l:splN(G.long),has:splN(B.long)}):t('splan.needOk',{w:splN(G.week)}))+far);
+}
 const splQ=D=>({km:D.km,date:D.date,days:D.days,pain:D.pain==='yes',race:D.race});
 function viewSplanSet(q){
   const sc=splSc(q), b=sc==='bike'; if(!proHas('start'))return splShutView(sc);
@@ -301,10 +311,10 @@ function viewSplanSet(q){
   if(step!=='dist'&&!(D.km>0))step='dist';else if(['days','pain','size'].indexOf(step)>=0&&!D.date)step='date';else if(step==='size'&&!D.pain)step='pain';
   let h='', body='', bar='', shown=[];
   if(step==='dist'){
-    h=t(b?'splan.qDist_bike':'splan.qDist_run');shown=['km'];
+    h=t(b?'splan.qDist_bike':'splan.progsT');shown=['km'];const B=stpBase(sc);
     const T=today(), l=calList().filter(x=>x.kind==='race'&&!x.skip&&x.sport===sc&&x.date>T&&x.dist>0), std=stpGoals(sc).map(r=>r[0]), own=D.km&&std.indexOf(D.km)<0?D.km:'', ev=splEvent(sc,l);
     body=(l.length?uiList(l.map(x=>uiRow({raw:true,pic:uiPic('target'),label:x.name?'<span translate="no">'+esc(x.name)+'</span>':esc(splWhat(x.dist)),sub:esc((x.name?splWhat(x.dist)+', ':'')+splDate(x.date)),chev:true,onclick:"splRace('"+sc+"',"+calArg(x.id)+')'})),t('splan.inCal')):'')+(ev?uiList([ev]):'')+
-      uiList(std.map(km=>uiRow({raw:true,label:esc(splWhat(km)),sub:splWhat(km)===splKm(km)?'':esc(splKm(km)),end:D.km===km?icon('check',18):'',chev:true,onclick:"splDist('"+sc+"',"+km+')'})))+
+      uiList(std.map(km=>uiRow({raw:true,label:esc(splWhat(km)),sub:b?splWhat(km)===splKm(km)?'':esc(splKm(km)):splNeed(km,B),end:D.km===km?icon('check',18):'',chev:true,onclick:"splDist('"+sc+"',"+km+')'})),b?'':t('splan.toStart'))+
       '<div class="card spl-own">'+uiField({id:'sp_km',label:t('splan.other'),mode:'decimal',value:own||''})+uiBtn(t('splan.next'),"splDistOwn('"+sc+"')")+'</div>';
   }else if(step==='date'){
     h=t('splan.qDate');shown=['date','name'];
@@ -367,13 +377,106 @@ function splDaysSave(sc){
   uiFormDone('splanDays:'+sc);prepRebuild(p.id,a.patch);haptic('ok');navBack();
   toast(t(a.b.ok?'splan.changed':'splan.againNo',{date:splDay(p.to)}),{kind:a.b.ok?'ok':'warn'});
 }
+/* ---------- the plan in force, set up ---------- */
+/* The plan's own answers with the draft over them. 'auto' is the plan's own choice. A change is a draft until Save, and
+   Save shows the coming weeks first. */
+const splTuneId=p=>'splanTune:'+p.sports[0]+':'+p.id+'-'+p.rev;
+const splTuneWas=p=>({st_days:p.days.join(','),st_long:p.longOn==null?'auto':String(p.longOn),st_fast:p.fast==null?'auto':String(p.fast),st_size:p.size,st_date:p.to,st_goal:p.goal.sec?splClock(p.goal.sec):''});
+function splTuneNow(p){
+  const w=splTuneWas(p), d=(formDraftOf(splTuneId(p))||{}).f, f=d?Object.assign({},w,{st_goal:''},d):w, days=String(f.st_days).split(',').filter(x=>/^[0-6]$/.test(x)).map(Number);
+  const longOn=/^[0-6]$/.test(f.st_long)&&days.indexOf(+f.st_long)>=0?+f.st_long:null, fast=/^[0-2]$/.test(f.st_fast)?+f.st_fast:null, size=STP_SIZES.indexOf(f.st_size)>=0?f.st_size:p.size;
+  return{days,goal:f.st_goal,date:calDay(f.st_date)?f.st_date:'',c:{days,longOn,fast,size}};
+}
+/* A choice goes into the draft with whatever is typed beside it; back to what the plan has, there is nothing to keep. */
+function splTunePut(sc,o){
+  const p=stpOn(sc); if(!p)return;
+  const f=Object.assign({},(uiFormFields('#splform')||{}).f||(formDraftOf(splTuneId(p))||{}).f||splTuneWas(p),o), w=splTuneWas(p);
+  if(Object.keys(w).every(k=>String(f[k]||'')===w[k]))uiFormDone(splTuneId(p));else formDraftPut(splTuneId(p),f);
+  haptic('tap');closeSheet();render();
+}
+function splTuneDay(d){
+  const sc=splSc(splTop()), p=stpOn(sc); if(!p)return;
+  const l=splTuneNow(p).days, i=l.indexOf(d);if(i>=0){if(l.length<3){toast(t('splan.twoDays'),{kind:'warn'});return}l.splice(i,1)}else l.push(d);
+  splTunePut(sc,{st_days:l.sort((a,b)=>a-b).join(',')});
+}
+const splWdLong=i=>{const s=fmtDate(addDays('2026-01-05',i),{weekday:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
+/* What the plan does by itself, said beside "as the app suggests". */
+const splAutoLong=(p,c)=>stpLongDay(c.days,stpGym().legs);
+const splFastOf=weeks=>Math.max(0,...weeks.filter(w=>addDays(w.from,6)>=today()).map(w=>(w.slots||[]).filter(s=>s.k==='tempo'||s.k==='int').length));
+const splFastTx=n=>n?t('splan.fastN',{n}):t('splan.fast0');
+const splTuneDate=(p,N)=>N.date>today()&&N.date<=stpLast()?N.date:p.to;
+function viewSplanTune(q){
+  const sc=splSc(q), p=stpOn(sc), b=sc==='bike'; if(!p||p.to<today())return splEmpty(sc);
+  const N=splTuneNow(p), W=splTuneWas(p), c=N.c, x=stpRace(p), a=stpAgain(p,Object.assign({},c,{date:splTuneDate(p,N)}));
+  const hid=(k,v)=>uiHidden(k,W[k]).replace(' value="'+esc(W[k])+'"',' value="'+esc(v)+'"'), row=(l,s,v,go)=>uiRow({raw:true,cls:'wk-wrap',label:esc(t(l)),sub:s?esc(s):'',end:'<span class="k-value">'+esc(v)+'</span>',chev:true,onclick:go});
+  const field=(l,h)=>'<label class="k-field spl-line"><span class="k-flabel">'+esc(t(l))+'</span>'+h+'</label>', weeks=a?a.patch.weeks:p.weeks;
+  return splWrap(sc,{title:t('splan.tune'),body:'<div id="splform" class="spl-set">'+hid('st_days',c.days.join(','))+hid('st_long',c.longOn==null?'auto':String(c.longOn))+hid('st_fast',c.fast==null?'auto':String(c.fast))+hid('st_size',c.size)+
+    '<div class="k-group"><div class="k-sec">'+esc(t(b?'splan.daysOf_bike':'splan.daysOf_run'))+'</div>'+splDaysBox(c.days,'splTuneDay')+'</div>'+
+    uiList([row(b?'splan.longOn_bike':'splan.longOn_run',t('splan.longOnSub'),splWdLong(c.longOn==null?splAutoLong(p,c):c.longOn),"splTuneLong('"+sc+"')"),
+      row('splan.fastT',t('splan.fastSub'),String(c.fast==null?splFastOf(weeks):Math.min(c.fast,stpFastMax(p.level,p.pain,c.days))),"splTuneFast('"+sc+"')"),
+      b?'':row('splan.whereT',t('splan.whereSub'),t(spdPlace()==='treadmill'?'spd.tread':'spd.out'),'spdPlaceSheet()'),
+      row('splan.sizeT',t('splan.upTo',{km:splN(Math.max(...weeks.map(stpKm)))}),t(SPL_SIZE[c.size]),"splTuneSize('"+sc+"')")].filter(Boolean),t('splan.progT'))+
+    uiList([uiRow({raw:true,cls:'wk-wrap',label:esc(t('splan.distT')),sub:esc(t('splan.distSub')),end:'<span class="k-value">'+esc(splWhat(p.goal.km))+'</span>',chev:true,onclick:"splNew('"+sc+"')"}),
+      x?field('splan.date','<input type="date" id="st_date" oninput="uiDirty(this)" onchange="uiDirty(this)" min="'+addDays(today(),1)+'" max="'+stpLast()+'" value="'+esc(W.st_date)+'">'):'',
+      b?'':field('splan.wish','<input type="text" id="st_goal" oninput="uiDirty(this)" inputmode="none" data-pad="clock" maxlength="7" autocomplete="off" placeholder="1:55" value="'+esc(W.st_goal)+'">')].filter(Boolean),t('splan.race'))+
+    '<p class="spl-p">'+esc(t('splan.tuneP'))+'</p></div>',
+    bar:uiBtn(t('splan.save'),"splTuneSave('"+sc+"')",'primary grow k-idle',' data-save id="st_go"')});
+}
+/* A choice between a few, in a sheet: [[value, name, line, closed]], `cur` the one in force. */
+function splPickSheet(sc,k,title,sub,l,cur){
+  sheet('<h3>'+esc(title)+'</h3>'+(sub?'<p class="muted sm">'+esc(sub)+'</p>':'')+'<div role="radiogroup" aria-label="'+esc(title)+'">'+uiList(l.map(([v,name,line,shut])=>uiRow({raw:true,cls:'wk-wrap'+(shut?' spl-shut':''),label:esc(name),sub:line?esc(line):'',
+    attr:'role="radio" aria-checked="'+(v===cur)+'"'+(shut?' aria-disabled="true"':''),end:v===cur?icon('check',18):'',onclick:shut?'':"splTunePut('"+sc+"',{"+k+":'"+v+"'})"})))+'</div>');
+}
+function splTuneLong(sc){
+  const p=stpOn(sc); if(!p)return; const c=splTuneNow(p).c;
+  splPickSheet(sc,'st_long',t(sc==='bike'?'splan.longOn_bike':'splan.longOn_run'),t('splan.longOnP'),[['auto',t('splan.auto'),splWdLong(splAutoLong(p,c))]].concat(c.days.map(d=>[String(d),splWdLong(d),stpLeg(d,stpGym().legs)?t('splan.nearLegs'):''])),c.longOn==null?'auto':String(c.longOn));
+}
+function splTuneFast(sc){
+  const p=stpOn(sc); if(!p)return; const N=splTuneNow(p), c=N.c, max=stpFastMax(p.level,p.pain,c.days), a=stpAgain(p,Object.assign({},c,{fast:null,date:splTuneDate(p,N)}));
+  splPickSheet(sc,'st_fast',t('splan.fastT'),t('splan.fastP'),[['auto',t('splan.auto'),splFastTx(splFastOf(a?a.patch.weeks:p.weeks))],['0',splFastTx(0),t('splan.fast0Sub')],['1',splFastTx(1),''],
+    ['2',splFastTx(2),max<2?t(p.level==='new'?'splan.fastNew':p.pain?'splan.fastPain':'splan.fastDays'):t('splan.fast2Sub'),max<2]],c.fast==null?'auto':String(Math.min(c.fast,max)));
+}
+const splShutWhy=s=>s.code==='level'?t('splan.sLevel'):s.code==='half'?t('splan.sHalf',{a:splN(s.week),b:splN(s.hasW)}):s.code==='young'?t('splan.sYoung'):t('splan.againNone');
+function splTuneSize(sc){
+  const p=stpOn(sc); if(!p)return; const N=splTuneNow(p), date=splTuneDate(p,N);
+  splPickSheet(sc,'st_size',t('splan.sizeT'),'',stpTune(p,Object.assign({},N.c,{date})).map(r=>[r.size,t(SPL_SIZE[r.size]),r.shut?splShutWhy(r.shut):t('splan.sizeSub',{km:splN(r.a.b.top.week),l:splN(r.a.b.top.long)})+(r.a.b.ok?'':'. '+t('splan.sizeNo',{date:splDay(date)})),!!r.shut]),N.c.size);
+}
+/* Save: the goal time alone is kept at once; what moves the weeks is shown before and after first. */
+function splTuneAsk(sc){
+  const p=stpOn(sc); if(!p)return null;
+  uiFormKeep();const N=splTuneNow(p), sec=sc==='run'?splGoalSec(N.goal):0;
+  if(sec<0){toast(t('splan.goalBad'),{kind:'warn'});return null}
+  if(N.date<=today()){toast(t('splan.qDate'),{kind:'warn'});return null}
+  if(N.date>stpLast()){toast(t('splan.dateFar',{date:splDay(stpLast())}),{kind:'warn'});return null}
+  const was=splTuneNow(Object.assign({},p,{rev:-1})), moves=N.date!==p.to||JSON.stringify(was.c)!==JSON.stringify(N.c), a=moves?stpAgain(p,Object.assign({},N.c,{date:N.date})):null;
+  if(moves&&!a){toast(t('splan.againNone'),{kind:'warn'});return null}
+  return{p,a,moves,goal:sc==='run'?Object.assign({},p.goal,{sec:sec||null}):p.goal};
+}
+function splTuneSave(sc){
+  const r=splTuneAsk(sc); if(!r)return;
+  if(!r.moves){splTuneDo(sc);return}
+  splCompare(r.p,r.a,t('splan.againT'),uiBtn(t('splan.apply'),"splTuneDo('"+sc+"')",'primary'),1);
+}
+function splTuneDo(sc){
+  const r=splTuneAsk(sc);closeSheet(); if(!r)return; const p=r.p, x=stpRace(p);
+  uiFormDone(splTuneId(p));
+  if(r.a&&x&&x.date!==r.a.patch.to)calSet(x.id,{date:r.a.patch.to});
+  prepRebuild(p.id,Object.assign({goal:r.goal},r.a?r.a.patch:{}));haptic('ok');navBack();toast(t('splan.changed'),{kind:'ok'});
+}
 /* Called after every draw (app.js): what is answered survives the page going to the background (ui/form-draft.js). */
 function splanAfterRender(now){
-  if((now!=='splanSet'&&now!=='splanDays')||!document.getElementById('splform'))return;
+  if((now!=='splanSet'&&now!=='splanDays'&&now!=='splanTune')||!document.getElementById('splform'))return;
+  if(now==='splanTune'){
+    const p=stpOn(splSc(splTop())), d=p&&formDraftOf(splTuneId(p)), g=document.getElementById('st_goal'); if(!p)return;
+    /* a draft does not hold an empty field: a goal time taken out is one that is not in it */
+    if(d&&g&&!d.f.st_goal)g.value='';
+    uiFormDraft(splTuneId(p),'#splform');uiDirty(document.getElementById('st_days'));return;
+  }
   const sc=splSc(splTop()), days=now==='splanDays';uiFormDraft(days?'splanDays:'+sc:splId(sc),'#splform');
   if(days){const v=document.getElementById('sp_days').value.split(',');document.querySelectorAll('.spl-days button').forEach((b,i)=>b.setAttribute('aria-pressed',String(v.indexOf(String(i))>=0)))}
 }
 if(typeof uiFormDef==='function'){
   uiFormDef('splan',{get title(){return t('splan.setT')},open:function(f,id){const sc=splSc({sc:String(id).split(':')[1]});go('splan',{sc});go('splanSet',{sc,step:!f.sp_km?'dist':!f.sp_date?'date':!f.sp_pain?'days':'size'})}});
+  uiFormDef('splanTune',{get title(){return t('splan.tune')},open:function(f,id){const sc=splSc({sc:String(id).split(':')[1]});go('splan',{sc});go('splanTune',{sc})}});
   uiFormDef('splanDays',{get title(){return t('splan.daysT')},open:function(f,id){const sc=splSc({sc:String(id).split(':')[1]});go('splan',{sc});go('splanDays',{sc})}});
 }

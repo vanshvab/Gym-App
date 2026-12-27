@@ -41,6 +41,9 @@ const SCREENS=[
   {id:'splan none',go:FILL+';'+ZERO+at('splan',{sc:'run'})},
   {id:'splanWeeks',go:FILL+';'+ZERO+RUN+at('splanWeeks',{sc:'run'})},
   {id:'splanDays',go:FILL+';'+ZERO+RUN+at('splanDays',{sc:'run'})},
+  /* set up in its sixth week, one choice changed: Save is there */
+  {id:'splanTune',go:FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+at('splanTune',{sc:'run'})+";splTunePut('run',{st_fast:'0'});"},
+  {id:'splanTune bike',go:FILL+';'+ZERO+BIKE+at('splanTune',{sc:'bike'})},
   {id:'splanSet dist',go:set('dist')},
   {id:'splanSet date',go:set('date',{sp_km:'21.1'})},
   {id:'splanSet days',go:set('days',{sp_km:'21.1',sp_date:'2027-03-28'})},

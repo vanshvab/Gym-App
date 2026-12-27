@@ -59,6 +59,29 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await tap('.spl-days button:nth-child(5)');ok(!await ev(()=>document.querySelector('[data-save]').classList.contains('k-idle')),'no Save after it');await tap('[data-save]');
     is(await ev(()=>stpOn('run').days),[1,3,4,6]);is(await nav(),['splan']);
   });
+  await t('the list of programs says what each distance asks for beside what the person has',async()=>{
+    await show('splanSet dist');/* the usual week is 20.25 km, the marathon asks for 22 */
+    is(await ev(()=>[...document.querySelectorAll('.k-row[onclick^="splDist"] .k-sub')].map(e=>e.textContent)),['From 6 km a week','From 8 km a week','From 14 km a week · 21.1 km','From 22 km a week, yours is 20.3 · 42.2 km']);
+  });
+  await t('set up: a choice is a draft, Save shows the weeks first, and only its button changes the plan',async()=>{
+    const TUNE=S.FILL+';'+S.ZERO+S.RUN+S.WEEK6+S.at('splan',{sc:'run'})+";go('splanTune',{sc:'run'})", idle=()=>ev(()=>document.querySelector('[data-save]').classList.contains('k-idle'));
+    await run(TUNE);ok(await idle(),'Save before a change');const was=await ev(()=>JSON.stringify([ST.prep,ST.cal]));
+    await tap('.k-row[onclick^="splTuneFast"]');is(await ev(()=>[...document.querySelectorAll('.sheet [role=radio]')].map(e=>[e.getAttribute('aria-checked'),e.tagName])),[['true','BUTTON'],['false','BUTTON'],['false','BUTTON'],['false','DIV']]);
+    await tap('.sheet [role=radio]:nth-child(2)');ok(!await idle(),'no Save after it');
+    await tap('.k-row[onclick^="splTuneFast"]');await tap('.sheet [role=radio]:nth-child(1)');ok(await idle(),'Save with nothing changed');is(await ev(()=>Object.keys(ST.forms||{}).filter(k=>/^splanTune/.test(k))),[]);
+    await tap('.k-row[onclick^="splTuneFast"]');await tap('.sheet [role=radio]:nth-child(2)');await tap('.spl-days button:nth-child(6)');
+    await tap('.k-row[onclick^="splTuneLong"]');await tap('.sheet [role=radio]:nth-child(4)');is(await ev(()=>[...document.querySelectorAll('.k-row .k-value')].slice(0,2).map(e=>e.textContent)),['Saturday','0']);
+    is(await ev(()=>JSON.stringify([ST.prep,ST.cal])),was,'the plan moved before Save');await tap('[data-save]');ok(/Sat: Long run/.test(await text('.sheet')),await text('.sheet'));is(await ev(()=>JSON.stringify([ST.prep,ST.cal])),was);
+    await tap('.sheet .k-btn.primary');is(await nav(),['splan']);is(await ev(()=>{const p=stpOn('run');return[p.days,p.longOn,p.fast,p.goal.sec]}),[[1,3,5,6],5,0,6900]);
+    ok(await ev(()=>calList().filter(x=>x.prep&&x.date>=today()).every(x=>x.kind==='easy'||x.kind==='long'&&wdOf(x.date)===5)),'the calendar has another plan');
+  });
+  await t('set up: the goal time taken out alone is kept at once; a wrong one is refused; another date moves the start in the calendar',async()=>{
+    const put=(id,v)=>ev(([i,v])=>{const e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},[id,v]), open=()=>run("go('splanTune',{sc:'run'})");
+    await open();await put('st_goal','155');await tap('[data-save]');is(await nav(),['splan','splanTune']);is(await ev(()=>stpOn('run').goal.sec),6900);
+    const weeks=await ev(()=>JSON.stringify(stpOn('run').weeks));await put('st_goal','');await tap('[data-save]');is(await nav(),['splan']);is(await ev(()=>[stpOn('run').goal.sec,JSON.stringify(stpOn('run').weeks)]),[null,weeks]);
+    await open();const to=await ev(()=>addDays(stpOn('run').to,14));await put('st_date',to);await tap('[data-save]');await tap('.sheet .k-btn.primary');
+    is(await ev(()=>[stpOn('run').to,calList().filter(x=>x.kind==='race').map(x=>x.date),stpAsk(stpOn('run'))]),[to,[to],null]);
+  });
   await t('two lighter weeks: the plan says so, shows before and after, and changes only on the button',async()=>{
     await show('splan asks');ok(/too long/.test(await text('.spl-ask')),await text('.spl-ask'));const was=await ev(()=>JSON.stringify(ST.prep));
     await tap('.spl-ask .k-btn');ok(/Week 3/.test(await text('.sheet'))&&/→/.test(await text('.sheet')),await text('.sheet'));is(await ev(()=>JSON.stringify(ST.prep)),was);
