@@ -22,7 +22,13 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-/* Two sessions, three weeks apart, so paging back has to reach them. */
+/* Two sessions, three weeks apart, so paging back has to reach them. Their days are counted back from today, in the
+   export's own way of writing a date: written as 10 November and 20 October 2026, the older one left the ten weeks
+   this test pages through on Monday 28 December, and the test went red on every branch that day. */
+const hevyDay=function(back){
+  const d=new Date();d.setDate(d.getDate()-back);
+  return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+', 17:00';
+};
 const CSV=(function(){
   const head='"title","start_time","end_time","description","exercise_title","superset_id",'+
     '"exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"\n';
@@ -31,10 +37,10 @@ const CSV=(function(){
   };
   const out=[];
   ['Lat Pulldown','Seated Cable Row','Lateral Raise'].forEach(function(ex){
-    for(let i=0;i<3;i++)out.push(row('Upper','10 Nov 2026, 17:00',ex,i,20,10));
+    for(let i=0;i<3;i++)out.push(row('Upper',hevyDay(14),ex,i,20,10));
   });
   ['Romanian Deadlift','Seated Leg Curl'].forEach(function(ex){
-    for(let i=0;i<3;i++)out.push(row('Lower','20 Oct 2026, 17:00',ex,i,40,10));
+    for(let i=0;i<3;i++)out.push(row('Lower',hevyDay(35),ex,i,40,10));
   });
   return head+out.join('\n');
 })();
@@ -72,7 +78,7 @@ const CSV=(function(){
   t('the weeks that hold training report their sets',function(){
     const live=r.weeks.filter(function(x){return x.sets>0});
     is(live.length,2,'expected two weeks with sets, got: '+JSON.stringify(live));
-    /* Three exercises of three sets in November, two of three in October.
+    /* Three exercises of three sets in the later week, two of three in the earlier.
        The first version of this test asked for nine in both and the harness
        stopped it — which is the whole point of the harness: an expectation
        I had not thought through failed loudly instead of printing a number
@@ -90,8 +96,8 @@ const CSV=(function(){
       state:"ST.sessions=[];ST.customEx=[];ST.imports=[];"});
     await q.page.evaluate(function(text){
       const f=importInspect('workout_data.csv',text); importCommit([f],{});
-      /* page back to the week that holds the November session */
-      const want=weekStart('2026-11-10');
+      /* page back to the week that holds the later session, fourteen days ago */
+      const want=weekStart(addDays(today(),-14));
       VWK=0; for(let i=0;i<20;i++){ if(addDays(weekStart(today()),-7*VWK)===want)break; VWK++ }
       TAB='prog';NAV=[];render();
     },CSV);
