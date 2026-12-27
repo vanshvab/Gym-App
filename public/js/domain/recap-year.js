@@ -220,8 +220,16 @@ function recapYHas(y){
   return stMemo('recapYHas',[y,today()],()=>{
     const on={};Object.keys(trainedDays()).forEach(d=>{if(d.slice(0,4)===y&&d<=today())on[d.slice(0,7)]=1});
     (ST.food.log||[]).forEach(e=>{if(e&&e.date&&e.date.slice(0,4)===y&&e.date<=today())on[e.date.slice(0,7)]=1});
-    return Object.keys(on).length>=RECAP_Y_MONTHS&&!!recapYear(y).screens.length;
+    return Object.keys(on).length>=RECAP_Y_MONTHS&&recapYAny(y);
   });
+}
+/* Whether the year's story has a screen at all, which is all its card asks. The same parts as recapYear, in its order, up
+   to the first that has something: the whole story was worked out on every draw of Statistics after a save while the card
+   is up, from 28 December, and that draw left its budget that day (perf-budget: 2.9 copies of the state became 4). */
+function recapYAny(y){
+  const r=recapYRange(y);let rec,num;
+  return !!(recapYDays(r)||recapYLifted(r)||recapYLift(r)||(rec=recapYRecords(r))||recapYMuscles(r)||recapYHour(r)||recapYSport(r)||
+    ((num=recapYNumbers(r,rec))&&num.workouts>1)||recapYPrivate(r)||recapYPicks(r).length);
 }
 /* Which year's card is up: this one from 28 December, the last one until 14 January. */
 function recapYearNow(){const d=today(), md=d.slice(5), y=+d.slice(0,4);return md>=RECAP_Y_OPEN?String(y):md<=RECAP_Y_SHUT?String(y-1):null}
