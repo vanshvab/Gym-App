@@ -42,6 +42,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'logger',   go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
     {id:'strategy', go:"NAV=[{screen:'strategy'}]"},
     {id:'phase',    go:"NAV=[];phaseSheet()"},
+    {id:'phase-look',go:"NAV=[];phaseSheet();phaseKind(PH.was==='bulk'?'maintain':'bulk')"},
     {id:'weekly',   go:"NAV=[{screen:'weekly'}]"},
     {id:'learn',    go:"NAV=[{screen:'learn'}]"},
     ...require('./recap-seed.js').SCREENS,

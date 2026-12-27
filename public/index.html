@@ -5061,6 +5061,40 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .phstart .dtbtn{background:none;border:0;border-radius:0;padding:0;min-height:var(--tap)}
 .phstart .dtw{padding:var(--sp-2) 0 var(--sp-1)}
 .phnote{margin:0}
+/* The phase screen: the goal in force first, one gap between a title and its block, and Back pinned under the clock
+   (Ivan's screenshot, 27 Dec: scrolled by 23 px, half the arrow was cut off by the strip under the status bar). */
+.phs{display:flex;flex-direction:column;gap:var(--sp-3)}.phs>*{margin-block:0!important}.phs>.sectitle{margin-top:var(--sp-4)!important}
+.k-screen:has(.phs)>.k-head{position:sticky;top:var(--topfree);z-index:18}
+.k-screen:has(.phs)>.k-head::before{content:"";position:absolute;inset:0 -16px;z-index:-1;background:var(--bg)}
+.phcard{display:flex;flex-direction:column;gap:var(--sp-3)}
+.phhead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3)}.phhead>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.phnow-e{display:flex;align-items:center;gap:6px}.phnow-e::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--acc)}
+.phname{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.phweek{flex:none;font-size:var(--fs-sm);color:var(--fg-2);line-height:18px}.phback{flex:none;width:auto;padding-inline:var(--sp-3)}
+.phsay{display:flex;align-items:baseline;gap:var(--sp-2);margin:0;font-size:var(--fs-sm);font-weight:600;line-height:1.35}
+.phsay i,.phtile i{flex:none;width:9px;height:9px;border-radius:3px;background:var(--fg-3)}
+:is(.phsay,.phtile) i.ok{background:var(--ok)}:is(.phsay,.phtile) i.warn{background:var(--warn)}:is(.phsay,.phtile) i.bad{background:var(--bad)}.phsay i.acc{background:var(--acc)}
+.phpath{display:block;width:100%;height:auto;overflow:visible}.phpath text{text-rendering:geometricPrecision;fill:var(--fg-2);font-size:12px;font-family:var(--font-ui)}
+.phstay{align-items:center}
+.phpath .phnowt{fill:var(--fg);paint-order:stroke;stroke:var(--tile);stroke-width:4;stroke-linejoin:round;font-size:15px;font-weight:700}
+.phband{fill:color-mix(in srgb,var(--acc) 20%,transparent)}.phaim{fill:none;stroke:color-mix(in srgb,var(--acc) 60%,transparent);stroke-width:1.5;stroke-dasharray:4 5;stroke-linecap:round}
+.phline{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.phdot{fill:var(--fg);stroke:var(--tile);stroke-width:3}
+.phtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+.phtile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:var(--sp-3) 10px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);text-align:left}
+.phtile-l{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--fg-2);white-space:nowrap}.phtile b{font-size:16px;letter-spacing:-.01em;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.phtile-s{font-size:12px;line-height:1.3;color:var(--fg-2)}
+.phgoal{margin:0}
+.phpace{display:flex;flex-direction:column;gap:var(--sp-2)}.phopts{display:grid}.phopt{grid-area:1/1;visibility:hidden}.phopt.on{visibility:visible}
+.phopt b,.phopt span{display:block}.phopt p{margin:var(--sp-2) 0 0}.phkg{font-size:var(--fs-xl);font-weight:700;line-height:1.2}
+.phstops{display:flex;justify-content:space-between}.phstops button{flex:0 1 auto;padding:0;min-width:0;min-height:var(--tap);background:none;color:var(--fg-2);font-size:13px;font-weight:600;text-align:center}
+.phstops button:first-child{text-align:left}.phstops button:last-child{text-align:right}.phstops [aria-checked=true]{color:var(--fg)}
+.phs>.why:not([open])>p{display:none}
+.phopt .phrec{display:inline-flex;min-height:24px;margin:var(--sp-1) 0;padding:0 9px;font-size:11px}
+@media (max-width:360px){.phstops button{font-size:11px;letter-spacing:-.01em}}
+.phsec{display:flex;align-items:center;gap:var(--sp-2)}
+.phcalc :is(input,select){width:88px;flex:none;height:var(--tap);padding:0 var(--sp-2);text-align:center}
+.k-screen:has(.phs)>.k-bar>.k-btn{flex:1 1 auto;width:100%}
+#seg-phkind button{position:relative}
+:is([data-act=bulk] [data-v=bulk],[data-act=maintain] [data-v=maintain],[data-act=cut] [data-v=cut]):is(#seg-phkind button)::after{content:"";position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:2px;background:var(--acc)}
 .phwhen{color:var(--fg);font-weight:600}
 .phnext{margin-top:var(--sp-2);color:var(--fg-2)}
 .setcard .dtf{border-bottom:1px solid var(--line)}
@@ -5661,7 +5695,7 @@ button.k-tl:active{background:var(--tile-2)}
 /* The goal picker of the phase: the third name is two words, on two lines, so all three stay in view at 320 px. */
 #seg-phkind .k-segrow{width:100%;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,.8fr)}
 #seg-phkind .k-segrow>button{min-width:0;padding:0 var(--sp-1)}
-#seg-phkind .k-slb{white-space:normal;text-align:center;line-height:1.15}
+#seg-phkind .k-slb{white-space:normal;text-align:center;line-height:1.05}
 @media (max-width:340px){#seg-phkind .k-slb{font-size:var(--fs-xs)}}
 .phhd{flex-wrap:wrap;row-gap:var(--sp-1)}   /* a long name keeps its line, the badge goes under it */
 /* A screen's MODE switch (pinned, uiScope: Sport, Food, Analytics) is the tab bar's live tab, at the top (Ivan,

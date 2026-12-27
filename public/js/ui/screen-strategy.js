@@ -647,7 +647,7 @@ function goalDo(){
      screen that asked saves a phase itself; without one that screen saves. */
   if(c.then&&!(c.bridge&&bridgeOffer(curPhase().kind,phaseKindFor(c.kind)))){GOALOK=phaseKindFor(c.kind);c.then();GOALOK=null;return}
   const ph=goalChange(c.kind,c.bridge,c.preset);
-  if(c.then&&typeof back==='function')back();         // the phase editor asked: it closes as its Save would
+  if(c.then&&!phaseStay()&&typeof back==='function')back();   // the phase editor asked: it stays and shows the goal now in force
   const b=bridgeNow();
   render();toast(b?t('food.gcDoneBr',{n:b.weeks,next:gkName(b.next)}):t('food.gcDone',{to:gkName(ph.kind)}),{kind:'info'});
 }
