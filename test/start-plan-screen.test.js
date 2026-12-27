@@ -25,7 +25,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await tap('#view [onclick^="splanOpen"]');is(await nav(),['splan']);await tap('.k-back');is(await nav(),[]);
   });
   await t('a new plan: distance, date, days, pain, size; each Back is one question, and the answers are still there',async()=>{
-    await run("NAV=[];splanOpen('run')");await tap('.k-bar .k-btn');await tap('.k-row[onclick*="21.1"]');
+    await run("NAV=[];splanOpen('run')");await tap('.k-bar .k-btn');await tap('#view [onclick*="splDist"][onclick*="21.1"]');
     await pg.fill('#sp_date','2027-03-28');await pg.fill('#sp_name','Oslo');await tap('.k-bar .k-btn');
     is(await ev(()=>[...document.querySelectorAll('.spl-days [aria-pressed="true"]')].map(b=>b.textContent)),['Tue','Thu','Sun'],'the days used so far');
     await tap('.k-bar .k-btn');await tap('.k-row[onclick*="\'no\'"]');is(await nav(),['splan','splanSet:dist','splanSet:date','splanSet:days','splanSet:pain','splanSet:size']);
@@ -61,16 +61,19 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   });
   await t('the list of programs says what each distance asks for beside what the person has',async()=>{
     await show('splanSet dist');/* the usual week is 20.25 km, the marathon asks for 22 */
-    is(await ev(()=>[...document.querySelectorAll('.k-row[onclick^="splDist"] .k-sub')].map(e=>e.textContent)),['From 6 km a week','From 8 km a week','From 14 km a week · 21.1 km','From 22 km a week, yours is 20.3 · 42.2 km']);
+    const said=await ev(()=>[...document.querySelectorAll('#view [onclick*="splDist("]')].map(e=>e.innerText.replace(/\s+/g,' ')));is(said.length,4,said.join('|'));
+    ok(/^Fits you now Half marathon/.test(said[0]),said[0]);ok(/^5 km From 6 km a week Ready/.test(said[1]),said[1]);ok(/^10 km From 8 km a week Ready/.test(said[2]),said[2]);ok(/^Marathon From 22 km a week 1.8 km a week more/.test(said[3]),said[3]);
+    await tap('#seg-splprog button:nth-of-type(2)');is(await ev(()=>document.querySelectorAll('#view [onclick*="splDist("]').length),0);await ev(()=>viewSet('splan.prog','race'));
   });
   await t('set up: a choice is a draft, Save shows the weeks first, and only its button changes the plan',async()=>{
     const TUNE=S.FILL+';'+S.ZERO+S.RUN+S.WEEK6+S.at('splan',{sc:'run'})+";go('splanTune',{sc:'run'})", idle=()=>ev(()=>document.querySelector('[data-save]').classList.contains('k-idle'));
     await run(TUNE);ok(await idle(),'Save before a change');const was=await ev(()=>JSON.stringify([ST.prep,ST.cal]));
-    await tap('.k-row[onclick^="splTuneFast"]');is(await ev(()=>[...document.querySelectorAll('.sheet [role=radio]')].map(e=>[e.getAttribute('aria-checked'),e.tagName])),[['true','BUTTON'],['false','BUTTON'],['false','BUTTON'],['false','DIV']]);
-    await tap('.sheet [role=radio]:nth-child(2)');ok(!await idle(),'no Save after it');
-    await tap('.k-row[onclick^="splTuneFast"]');await tap('.sheet [role=radio]:nth-child(1)');ok(await idle(),'Save with nothing changed');is(await ev(()=>Object.keys(ST.forms||{}).filter(k=>/^splanTune/.test(k))),[]);
-    await tap('.k-row[onclick^="splTuneFast"]');await tap('.sheet [role=radio]:nth-child(2)');await tap('.spl-days button:nth-child(6)');
-    await tap('.k-row[onclick^="splTuneLong"]');await tap('.sheet [role=radio]:nth-child(4)');is(await ev(()=>[...document.querySelectorAll('.k-row .k-value')].slice(0,2).map(e=>e.textContent)),['Saturday','0']);
+    const seg=(id,n)=>tap('#seg-'+id+' .k-segrow button:nth-of-type('+n+')'), back=()=>tap('.k-back');
+    await tap('.k-row[onclick*="splProGo"][onclick*="fast"]');is(await nav(),['splan','splanTune','splanPro']);await seg('splfast',2);await back();ok(!await idle(),'no Save after it');
+    await tap('.k-row[onclick*="splProGo"][onclick*="fast"]');await seg('splfast',1);await back();ok(await idle(),'Save with nothing changed');is(await ev(()=>Object.keys(ST.forms||{}).filter(k=>/^splanTune/.test(k))),[]);
+    await tap('.k-row[onclick*="splProGo"][onclick*="fast"]');await seg('splfast',2);await back();await tap('.k-row[onclick*="splanWeek"]');
+    await tap('.spw-w > div:nth-child(6) button');await tap('.sheet [onclick*="splWeekSet"]');await tap('.spw-w > div:nth-child(6) button');await tap('.sheet [onclick*="\'long\'"]');await back();
+    is(await ev(()=>{const c=splTuneNow(stpOn('run')).c;return[c.days,c.longOn,c.fast]}),[[1,3,5,6],5,0]);
     is(await ev(()=>JSON.stringify([ST.prep,ST.cal])),was,'the plan moved before Save');await tap('[data-save]');ok(/Sat: Long run/.test(await text('.sheet')),await text('.sheet'));is(await ev(()=>JSON.stringify([ST.prep,ST.cal])),was);
     await tap('.sheet .k-btn.primary');is(await nav(),['splan']);is(await ev(()=>{const p=stpOn('run');return[p.days,p.longOn,p.fast,p.goal.sec]}),[[1,3,5,6],5,0,6900]);
     ok(await ev(()=>calList().filter(x=>x.prep&&x.date>=today()).every(x=>x.kind==='easy'||x.kind==='long'&&wdOf(x.date)===5)),'the calendar has another plan');
@@ -81,6 +84,23 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     const weeks=await ev(()=>JSON.stringify(stpOn('run').weeks));await put('st_goal','');await tap('[data-save]');is(await nav(),['splan']);is(await ev(()=>[stpOn('run').goal.sec,JSON.stringify(stpOn('run').weeks)]),[null,weeks]);
     await open();const to=await ev(()=>addDays(stpOn('run').to,14));await put('st_date',to);await tap('[data-save]');await tap('.sheet .k-btn.primary');
     is(await ev(()=>[stpOn('run').to,calList().filter(x=>x.kind==='race').map(x=>x.date),stpAsk(stpOn('run'))]),[to,[to],null]);
+  });
+  await t('the week by hand: a run dragged to another day goes there; a fast one is not let stand before the long one',async()=>{
+    await show('splanWeek');const days=()=>ev(()=>splTuneNow(stpOn('run')).c.days), drag=async(a,b)=>{const p=await ev(([a,b])=>[a,b].map(n=>{const r=document.querySelector('.spw-w > div:nth-child('+n+')').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}),[a+1,b+1]);
+      await pg.mouse.move(...p[0]);await pg.mouse.down();await pg.waitForTimeout(650);await pg.mouse.move(p[0][0],(p[0][1]+p[1][1])/2,{steps:5});await pg.mouse.move(p[1][0],p[1][1]+(b>a?12:-12),{steps:5});await pg.mouse.up();await pg.waitForTimeout(400);await wait()};
+    is(await days(),[1,3,6]);await drag(3,4);is(await days(),[1,4,6]);await drag(1,5);is(await days(),[1,4,6],'fast work the day before the long one');
+  });
+  await t('for the experienced: the longest run by its slider and a start on the way go in only with Save, and the start is then in the calendar',async()=>{
+    await show('splanTune');await run("ST.forms={};splProGo('run','len')");const slide=(id,v)=>ev(([id,v])=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},[id,v]);
+    await slide('spw_long',17);await wait();ok(/^17 km/.test(await text('#spw_long_o')),await text('#spw_long_o'));is(await ev(()=>Math.max(...splTuned(stpOn('run')).weeks.map(w=>Math.max(...w.slots.map(s=>s.km))))),17);
+    await run("viewSet('splan.pro','ev')");await tap('[onclick*="splanEvent"][onclick*="race"]');await pg.fill('#se_km','10');await pg.fill('#se_date','2027-01-17');await tap('[data-save]');is(await ev(()=>document.querySelectorAll('.spw-ev .spw-b').length),1);
+    is(await ev(()=>calList().filter(x=>x.kind==='race').length),1,'in the calendar before Save');await run("NAV=[{screen:'splan',params:{sc:'run'}},{screen:'splanTune',params:{sc:'run'}}]");await tap('[data-save]');await tap('.sheet .k-btn.primary');
+    is(await ev(()=>calList().filter(x=>x.kind==='race').map(x=>[x.date,x.dist]).sort()),[['2027-01-17',10],['2027-02-21',21.1]]);is(await ev(()=>{const p=stpOn('run');return[p.own.longMax,p.own.add]}),[17,[]]);
+  });
+  await t('two hard ones in a row: the next fast one is offered softer, changes on the button and is not offered again',async()=>{
+    await show('splanFeel');ok(/4 × 600 m/.test(await text('.spl-ask'))&&/3 × 600 m/.test(await text('.spl-ask')),await text('.spl-ask'));const was=await ev(()=>JSON.stringify(stpOn('run').weeks));
+    await tap('[onclick*="splFeel"][onclick*="\'ok\'"]');is(await text('.spl-ask'),null);await tap('[onclick*="splFeel"][onclick*="\'hard\'"]');is(await ev(()=>JSON.stringify(stpOn('run').weeks)),was);
+    await tap('.k-bar .primary');is(await ev(()=>[].concat(...stpOn('run').weeks.map(w=>w.slots)).filter(s=>s.soft).length),1);await run(S.FELT.replace(/^[\s\S]*TAB=/,"{const l=calList().filter(x=>x.feel);TAB="));is(await text('.spl-ask'),null);
   });
   await t('two lighter weeks: the plan says so, shows before and after, and changes only on the button',async()=>{
     await show('splan asks');ok(/too long/.test(await text('.spl-ask')),await text('.spl-ask'));const was=await ev(()=>JSON.stringify(ST.prep));

@@ -83,7 +83,11 @@ function viewFor(cur,ob){
     if(cur.screen==='splan')return viewSplan(cur.params);              // the plan to a start (ui/screen-start.js)
     if(cur.screen==='splanSet')return viewSplanSet(cur.params);
     if(cur.screen==='splanDays')return viewSplanDays(cur.params);
-    if(cur.screen==='splanTune')return viewSplanTune(cur.params);
+    if(cur.screen==='splanTune')return viewSplanTune(cur.params);      // the plan set up (ui/screen-start-set.js)
+    if(cur.screen==='splanWeek')return viewSplanWeek(cur.params);
+    if(cur.screen==='splanPro')return viewSplanPro(cur.params);
+    if(cur.screen==='splanEvent')return viewSplanEvent(cur.params);
+    if(cur.screen==='splanFeel')return viewSplanFeel(cur.params);
     if(cur.screen==='splanWeeks')return viewSplanWeeks(cur.params);
     /* the monthly recap (ui/screen-recap.js) */
     if(cur.screen==='recap')return viewRecap(cur.params);

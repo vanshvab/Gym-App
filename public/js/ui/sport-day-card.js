@@ -33,8 +33,8 @@ function spdAim(by,a,sp,date,at){
 /* {n, work, rest, warm, cool} of a tempo or interval workout, null for an easy one. */
 function spdParts(s){
   if(!s.st||s.k==='easy'||s.k==='long')return null;
-  const w=s.st[1], rep=Array.isArray(w[1]);
-  return{n:rep?w[0]:1,work:rep?w[1][0]:w,rest:rep?w[1][1]:null,warm:s.st[0],cool:s.st[2]};
+  const w=s.st[s.st.length-2], rep=Array.isArray(w[1])&&s.f!=='fart';
+  return{n:rep?w[0]:1,work:rep?w[1][0]:s.f==='fart'?null:w,rest:rep?w[1][1]:null,warm:s.st[0],cool:s.st[s.st.length-1]};
 }
 /* {name, km, min, what: the goal in words, note, n, len}: what the card and the rows say of an entry. */
 function spdOf(p,x,at){
@@ -42,11 +42,12 @@ function spdOf(p,x,at){
   if(x.kind==='race')return{name:t('splan.race'),km:x.dist||p.goal.km,min:null,what:p.goal.sec?t('spd.raceIn',{v:splClock(p.goal.sec)}):splWhat(p.goal.km),race:true};
   const s=spdSlot(p,x);
   if(!s){const c=calPlan(x);return{name:x.kind&&!x.name?splName(x.kind,sp):calName(x),km:c.dist,min:c.min,what:'',line:calLine(x)}}
-  const by=(p.by||{})[sp], q=spdParts(s), o={name:splName(s.k,sp),km:s.km,min:s.min,note:'',slot:s};
+  const by=(p.by||{})[sp], q=spdParts(s), o={name:splSlotName(s,sp),km:s.km,min:s.min,note:'',slot:s};
   if(!q){
     const a=s.st&&by&&by!=='min'?spdAim(by,[s.st[0][2],s.st[0][3]],sp,x.date,at):'';
-    return Object.assign(o,{what:a||t('splan.feelEasy'),note:a?t('spd.talk'):''});
+    return Object.assign(o,{what:s.k==='long'&&s.st&&s.st.length>1?splSub(p,s,x.date):a||t('splan.feelEasy'),note:a?t('spd.talk'):''});
   }
+  if(!q.work)return Object.assign(o,{what:splSub(p,s,x.date),note:t('spd.parts1',{warm:splLen(q.warm),cool:splLen(q.cool)})});
   const len=splLen(q.work), a=q.work[2]==null?'':spdAim(by,[q.work[2],q.work[3]],sp,x.date,at);
   return Object.assign(o,{n:q.n,len:len,what:!a?splSub(p,s,x.date):q.n>1?t('splan.parts',{n:q.n,len:len,aim:a}):t('splan.part',{len:len,aim:a}),
     note:q.rest?t('spd.partsN',{warm:splLen(q.warm),rest:splLen(q.rest),cool:splLen(q.cool)}):t('spd.parts1',{warm:splLen(q.warm),cool:splLen(q.cool)})});
@@ -74,10 +75,10 @@ function spdRun(p,i){
   const x=i.plan, o=spdOf(p,x), done=!!i.fact, steps=x.src==='stw'&&stwFlat(x.steps).length>1;
   const figs=(o.km>0?spdFig(t('spd.km',{v:splN(o.km)}),splN(o.km)):'')+(o.min>0?spdTime(o.min):'')+(o.n>1?spdFig(t(o.slot.k==='int'?'spd.fast':'spd.firm',{n:o.n,len:o.len}),o.n):'');
   const box=done?formTwo(x,i.fact):(o.what?'<b>'+esc(o.race?o.what:t('spd.goal',{what:o.what}))+'</b>':'')+(steps?calGraph(x,40):'')+(o.note?'<small>'+esc(o.note)+'</small>':'');
-  const act=done?spdBtn(t('form.open'),calFactOpen(i.fact)):(o.race?spdBtn(t('spd.open'),spdGo(x),'primary wkstart','spdopen'):spdBtn(smoRun()&&smoRun().c?cardioEntryOf(x.sport):t('cardio.begin'),spdStart(x),'primary wkstart','spdstart')+spdBtn(t('spd.change'),'spdChange('+calArg(x.id)+')','','spdchange'));
+  const act=done?spdBtn(t('form.open'),calFactOpen(i.fact))+(o.race?'':spdBtn(x.feel?t(SPL_FEEL[x.feel]):t('spown.feelQ'),"go('splanFeel',{id:"+calArg(x.id)+'})','','spdfeel')):(o.race?spdBtn(t('spd.open'),spdGo(x),'primary wkstart','spdopen'):spdBtn(smoRun()&&smoRun().c?cardioEntryOf(x.sport):t('cardio.begin'),spdStart(x),'primary wkstart','spdstart')+spdBtn(t('spd.change'),'spdChange('+calArg(x.id)+')','','spdchange'));
   return spdHero(p,done?'done':'',spdDayN(p),o.name,(i.st==='today'?'':'<div class="spd-st">'+calChip(i.st)+'</div>')+(o.race||done?'':spdPin())+'<div class="dc-fig">'+figs+'</div>',
     (done||o.race?box?'<div class="spd-goal">'+box+'</div>':'':
-      '<button type="button" class="spd-goal" id="spdgoal" onclick="'+uiAttr(spdGo(x))+'">'+(box||'<b>'+esc(o.line||t('spd.open'))+'</b>')+icon('fwd',16)+'</button>')+'<div class="dy-act'+(done||o.race?' one':'')+'">'+act+'</div>');
+      '<button type="button" class="spd-goal" id="spdgoal" onclick="'+uiAttr(spdGo(x))+'">'+(box||'<b>'+esc(o.line||t('spd.open'))+'</b>')+icon('fwd',16)+'</button>')+'<div class="dy-act'+(o.race?' one':done?' two':'')+'">'+act+'</div>');
 }
 /* A day with no run in it: strength, a run left out, or nothing; and the run that comes. */
 function spdRest(p,out,next){

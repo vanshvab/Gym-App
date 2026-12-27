@@ -42652,6 +42652,97 @@
   "block": "plan switch",
   "view": "як є"
  },
+ "sheet:plan to a start: a day of the week|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Make it the fast one": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Make it the long one": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|No run on this day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a day of the week|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a day of the week",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a free day|button|Add a run on this day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a free day",
+  "view": "як є"
+ },
+ "sheet:plan to a start: a free day|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: a free day",
+  "view": "як є"
+ },
  "sheet:plan to a start: counted again|button|Change the plan": {
   "tab": "train",
   "mode": null,
@@ -42669,28 +42760,28 @@
  "sheet:plan to a start: fast workouts|button|Close": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneFast",
+  "screen": "splanPro",
   "block": "plan to a start: fast workouts",
   "view": "як є"
  },
  "sheet:plan to a start: fast workouts|radio|# a week": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneFast",
+  "screen": "splanPro",
   "block": "plan to a start: fast workouts",
   "view": "як є"
  },
  "sheet:plan to a start: fast workouts|radio|As the app suggests": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneFast",
+  "screen": "splanPro",
   "block": "plan to a start: fast workouts",
   "view": "як є"
  },
  "sheet:plan to a start: fast workouts|radio|None": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneFast",
+  "screen": "splanPro",
   "block": "plan to a start: fast workouts",
   "view": "як є"
  },
@@ -42704,28 +42795,28 @@
  "sheet:plan to a start: its size|button|Close": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneSize",
+  "screen": "splanTune",
   "block": "plan to a start: its size",
   "view": "як є"
  },
  "sheet:plan to a start: its size|radio|Calm": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneSize",
+  "screen": "splanTune",
   "block": "plan to a start: its size",
   "view": "як є"
  },
  "sheet:plan to a start: its size|radio|Demanding": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneSize",
+  "screen": "splanTune",
   "block": "plan to a start: its size",
   "view": "як є"
  },
  "sheet:plan to a start: its size|radio|Medium": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneSize",
+  "screen": "splanTune",
   "block": "plan to a start: its size",
   "view": "як є"
  },
@@ -42788,35 +42879,35 @@
  "sheet:plan to a start: the long day|button|Close": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneLong",
+  "screen": "splanWeek",
   "block": "plan to a start: the long day",
   "view": "як є"
  },
  "sheet:plan to a start: the long day|radio|As the app suggests": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneLong",
+  "screen": "splanWeek",
   "block": "plan to a start: the long day",
   "view": "як є"
  },
  "sheet:plan to a start: the long day|radio|Sunday": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneLong",
+  "screen": "splanWeek",
   "block": "plan to a start: the long day",
   "view": "як є"
  },
  "sheet:plan to a start: the long day|radio|Thursday": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneLong",
+  "screen": "splanWeek",
   "block": "plan to a start: the long day",
   "view": "як є"
  },
  "sheet:plan to a start: the long day|radio|Tuesday": {
   "tab": "train",
   "mode": null,
-  "screen": "splTuneLong",
+  "screen": "splanWeek",
   "block": "plan to a start: the long day",
   "view": "як є"
  },
@@ -45711,6 +45802,363 @@
   "block": "splanDays",
   "view": "як є"
  },
+ "splanEvent away|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent away|date|#se_from": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent away|date|#se_to": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent away|tab|Nothing": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent away|tab|Two short a week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent race|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent race|date|#se_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanEvent race|textbox|#se_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanEvent",
+  "block": "splanEvent",
+  "view": "як є"
+ },
+ "splanFeel|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|button|Leave": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|button|Make it softer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|radio|Easy": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|radio|Hard": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanFeel|radio|Just right": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanFeel",
+  "block": "splanFeel",
+  "view": "як є"
+ },
+ "splanPro events|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|button|Days away": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|button|Take off": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|range|Cool-down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|range|Warm-up": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|tab|Events": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|tab|Fast": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro events|tab|Length": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Fartlek": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Hills": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Race pace": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|button|Tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Feeling": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|Pace": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|radio|With tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|Auto": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|Events": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|Fast": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro fast|tab|Length": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|radio|Every #rd": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|radio|Every #th": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|range|Longest run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|range|Ordinary run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|tab|Events": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|tab|Fast": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
+ "splanPro len|tab|Length": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanPro",
+  "block": "splanPro",
+  "view": "як є"
+ },
  "splanSet closed|button|Another distance": {
   "tab": "train",
   "mode": null,
@@ -45837,6 +46285,13 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet dist|button|Fits you now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet dist|button|Half marathon": {
   "tab": "train",
   "mode": null,
@@ -45858,7 +46313,49 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet dist|button|Your own": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|tab|To a race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet dist|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet mine|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet mine|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet mine|tab|To a race": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -45935,6 +46432,13 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanTune bike|button|# rides": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
  "splanTune bike|button|Back": {
   "tab": "train",
   "mode": null,
@@ -45956,7 +46460,21 @@
   "block": "splanTune",
   "view": "як є"
  },
+ "splanTune bike|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
  "splanTune bike|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|button|Led by": {
   "tab": "train",
   "mode": null,
   "screen": "splanTune",
@@ -46026,6 +46544,55 @@
   "block": "splanTune",
   "view": "як є"
  },
+ "splanTune bike|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Less": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|More": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|# runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
  "splanTune|button|Back": {
   "tab": "train",
   "mode": null,
@@ -46047,7 +46614,21 @@
   "block": "splanTune",
   "view": "як є"
  },
+ "splanTune|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
  "splanTune|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|button|Led by": {
   "tab": "train",
   "mode": null,
   "screen": "splanTune",
@@ -46131,6 +46712,48 @@
   "block": "splanTune",
   "view": "як є"
  },
+ "splanTune|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Less": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|More": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
  "splanTune|textbox|#": {
   "tab": "train",
   "mode": null,
@@ -46178,6 +46801,62 @@
   "mode": null,
   "screen": "splanWeeks",
   "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeek|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Easy run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Long run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|button|Rest": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|range|Time on a weekday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
+  "view": "як є"
+ },
+ "splanWeek|range|Time on a weekend day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeek",
+  "block": "splanWeek",
   "view": "як є"
  },
  "splan|button|Back": {

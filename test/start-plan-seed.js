@@ -32,6 +32,8 @@ const NONE="calList().filter(x=>x.prep&&x.date===today()).forEach(x=>calSet(x.id
 const WAS="ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:30',dist:7.5,dur:47,hr:150,source:'manual'});";
 /* the start has no name here: the page prints it inside a sentence, and a typed name is in no language */
 const day=x=>FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+x+HOME;
+const OWN=FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6;
+const FELT="{const p=stpOn('run');p.weeks.forEach(w=>w.slots.forEach(s=>{const e=prepEntry(p,w,s);if(e.date<today())ST.cal[e.id]=e}));const l=calList().filter(x=>x.prep&&x.date<today()).slice(-2);l.forEach(x=>calSet(x.id,{feel:'hard'}));TAB='train';NAV=[{screen:'splanFeel',params:{id:l[1].id}}]};";
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -43,12 +45,22 @@ const SCREENS=[
   {id:'splanDays',go:FILL+';'+ZERO+RUN+at('splanDays',{sc:'run'})},
   /* set up in its sixth week, one choice changed: Save is there */
   {id:'splanTune',go:FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+at('splanTune',{sc:'run'})+";splTunePut('run',{st_fast:'0'});"},
+  /* its parts, each with a choice of its own in the draft */
+  {id:'splanWeek',go:OWN+at('splanWeek',{sc:'run'})+";splOwnPut('run',{tWk:60});"},
+  {id:'splanPro len',go:OWN+"viewSet('splan.pro','len');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{longMax:17});"},
+  {id:'splanPro fast',go:OWN+"viewSet('splan.pro','fast');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{kinds:['tempo','hill'],longKind:'finish'});"},
+  {id:'splanPro events',go:OWN+"viewSet('splan.pro','ev');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{add:[{date:'2027-01-17',km:10}],away:[{from:'2027-01-25',to:'2027-01-31',run:1}]});"},
+  {id:'splanEvent race',go:OWN+at('splanEvent',{sc:'run',k:'race'})},
+  {id:'splanEvent away',go:OWN+at('splanEvent',{sc:'run',k:'away'})},
+  /* two runs done and both felt hard: the next fast one is offered softer */
+  {id:'splanFeel',go:OWN+FELT},
   {id:'splanTune bike',go:FILL+';'+ZERO+BIKE+at('splanTune',{sc:'bike'})},
-  {id:'splanSet dist',go:set('dist')},
+  {id:'splanSet dist',go:set('dist')+";viewSet('splan.prog','race')"},
+  {id:'splanSet mine',go:set('dist')+";viewSet('splan.prog','mine')"},
   {id:'splanSet date',go:set('date',{sp_km:'21.1'})},
   {id:'splanSet days',go:set('days',{sp_km:'21.1',sp_date:'2027-03-28'})},
   {id:'splanSet pain',go:set('pain',{sp_km:'21.1',sp_date:'2027-03-28',sp_days:'1,3,6',sp_pain:'now'})},
   {id:'splanSet size',go:set('size',HALF)},
   {id:'splanSet closed',go:set('size',Object.assign({},HALF,{sp_km:'42.2'}))},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={WEEK6,TODAY,NONE,HOME,day,SCREENS,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
