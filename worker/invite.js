@@ -182,7 +182,9 @@ export async function inviteRoute(env, me, p, method, body, url, dep) {
     const follow = dep.followState ? await dep.followState(env, me, u.id) : 'none';
     /* Messages (worker/social.js): 'friend' | 'ok' | 'pending' | 'ask' | 'follow'. */
     const chat = dep.chatState ? await dep.chatState(env, me, u.id) : 'follow';
-    return json({ user: { handle: u.handle, name: u.name || u.handle, relation: rel, follow: follow, chat: chat } });
+    /* The photo and the description a person is found by (worker/profile.js). */
+    const face = dep.faces ? (await dep.faces(env, [u.id]))[u.id] : null;
+    return json({ user: Object.assign({ handle: u.handle, name: u.name || u.handle, relation: rel, follow: follow, chat: chat }, face || {}) });
   }
   return null;
 }

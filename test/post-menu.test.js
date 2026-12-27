@@ -188,7 +188,7 @@ async function client(lang,theme){
 
   /* from a post to the profile: one tap; Block is there. Someone only followed first. */
   await pg.click(`.fcard[data-w="${D1}"] .fwho`);await pg.waitForSelector('.cl-prof .cl-pname',{timeout:6000});await wait(500);
-  const prof=await pg.evaluate(()=>({name:document.querySelector('.cl-pname').textContent,rows:document.querySelectorAll('.cl-prof .k-group .k-row').length,invite:/newInvite/.test(document.querySelector('.cl-prof').innerHTML)}));
+  const prof=await pg.evaluate(()=>({name:document.querySelector('.cl-pname').textContent,rows:document.querySelectorAll('.cl-prof .pv-h').length,invite:/newInvite/.test(document.querySelector('.cl-prof').innerHTML)}));
   await shot('profile');
   await t(L+'a tap on the face of someone I follow opens their profile with their name and workouts; no joint session, that is for friends',()=>{is(prof.name,'Dina Berg');ok(prof.rows>=2,JSON.stringify(prof));is(prof.invite,false)});
   await pg.click('.cl-prof .k-head .cl-more');await pg.waitForSelector('#scrim .safblock',{timeout:4000});await wait(350);

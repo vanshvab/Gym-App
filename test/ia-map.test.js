@@ -80,7 +80,10 @@ const SCREEN_OF={
   'pro-conn':'pro','pro-prog':'pro','pro-why':'pro','pro-stats':'stats','pro-row':'viewMe','pro-weekly':'weekly','pro-swap':'swap','pro-supp':'suppOwn','sheet:pro cancel':'pro','sheet:pro withdraw':'pro','sheet:pro why':'coachSheet',
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
-  'friend followed':'friend','sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
+  'friend followed':'friend','friend full':'friend','friend stranger':'friend','friend program':'friendProg','friend workouts':'friendWork',
+  /* what others see in one's profile (Ivan, 27 Dec; ui/screen-profvis.js) */
+  'profile shown':'profVis','profile first':'profVis','profile hidden':'profVis','profile about':'profAbout','sheet:shown in a program':'profVis','sheet:shown in a workout':'profVis',
+'sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
   'sheet:friend menu':'friend','sheet:followed menu':'friend',
   /* the partner programme (Ivan, 25 Dec; ui/screen-partner.js) */
   'partner-page':'partner','partner-gym':'partner','partner-coach':'partner','partner-food':'partner','partner-blog':'partner','partner-club':'partner','partner-work':'partner',

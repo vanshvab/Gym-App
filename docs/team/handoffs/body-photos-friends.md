@@ -1,5 +1,13 @@
 # Body, photos, friends — handoff
 
+## State (27 Dec): what others see in one's profile
+
+- Ivan's words and the rules are in `docs/ground-rules.md` §5. Screen: `ui/screen-profvis.js`; the profile a friend, a follower
+  or a stranger opens: `ui/profile-view.js`; choice and what is sent: `domain/profile-vis.js`, `data/profile-push.js`; the server
+  cuts what is hidden on every route: `worker/profile.js`. Tests: `test/worker-profile.test.js`, `test/profile-vis.test.js`.
+- A new thing shown to others takes a key in `PV_KEYS`, an eye on the screen and a row in both tests.
+- Open: the coach's tab comes with coach accounts (`docs/team/specs/coach-accounts.md`); the app asks at the first contact.
+
 ## State (23 Dec): Friends on More is a strip of cards
 
 - Ivan, 23 Dec, of three pictures: «Мені подобається варіант 1. Але його треба покращити… якщо там дівчина, повинен бути

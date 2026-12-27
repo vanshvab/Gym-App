@@ -835,3 +835,9 @@ CREATE TABLE IF NOT EXISTS program_shares (
 CREATE INDEX IF NOT EXISTS idx_program_shares_msg ON program_shares(message_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_token ON program_shares(token);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_ref ON program_shares(user_id, ref);
+
+-- What a person lets others see in their profile, and the parts of it kept only for that (worker/profile.js):
+-- hide is ',online,wtime,'; city, program are JSON. A hidden thing is not kept.
+CREATE TABLE IF NOT EXISTS profile_prefs (
+  user_id TEXT PRIMARY KEY, at INTEGER NOT NULL, shown INTEGER NOT NULL, strangers INTEGER NOT NULL, hide TEXT NOT NULL,
+  bio TEXT, pron TEXT, city TEXT, sports TEXT, program TEXT);
