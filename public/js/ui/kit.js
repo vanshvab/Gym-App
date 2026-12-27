@@ -1253,7 +1253,7 @@ function uiHidden(id,value){const v=esc(value==null?'':value);return'<input type
 function uiDirty(el){
   const box=el&&el.closest?el.closest('#scrim,.k-screen,#view'):null; if(!box)return;
   const changed=[].some.call(box.querySelectorAll('input,select,textarea'),uiFieldMoved);
-  [].forEach.call(box.querySelectorAll('[data-save]'),function(b){b.classList.toggle('k-idle',!changed)});
+  [].forEach.call(box.querySelectorAll('#pa_go'),function(b){b.classList.toggle('k-idle',!changed)});
 }
 function uiScreen(o){
   const back=o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);

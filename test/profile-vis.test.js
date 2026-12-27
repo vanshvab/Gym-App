@@ -89,7 +89,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await a.reload();await a.waitForFunction(()=>typeof go==='function'&&document.querySelector('#view').children.length);await a.waitForTimeout(500);
     await a.evaluate(()=>{if(SHEET)closeSheet();NAV=[];go('profVis');go('profAbout')});await a.waitForTimeout(400);
     is(await a.evaluate(()=>[$('#pa_bio').value,document.querySelector('[data-pron=they]').getAttribute('aria-pressed')]),['Barbell and dogs','true']);
-    await a.click('#view [data-save]');await sent();
+    await a.click('#view #pa_go');await sent();
     is(await b.evaluate(()=>PV_PRON.map(pvPronText)),['she/her','he/him','they/them','she/they','he/they']);
     const s=await look(b);is([s.bio,s.pron],['Barbell and dogs','they/them']);
   });

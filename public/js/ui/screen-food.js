@@ -918,7 +918,7 @@ function viewMealEdit(){
   return uiScreen({title:ME.id?t('food.mealRename'):t('food.mealNew'),body:body,
     bar:uiBtn(t('food.mealSave'),'meSave()','primary k-idle',' data-save')});
 }
-function meDirty(){const b=document.querySelector('[data-save]');if(b)b.classList.toggle('k-idle',!String(($('#me_n')||{}).value||'').trim())}
+function meDirty(){const b=document.querySelector('#pa_go');if(b)b.classList.toggle('k-idle',!String(($('#me_n')||{}).value||'').trim())}
 function meSave(){
   const n=String(($('#me_n')||{}).value||'').trim(); if(!n)return;
   const tm=minOf(($('#me_t')||{}).value);
@@ -2795,7 +2795,7 @@ function rcDraw(){
   if(RC.rcp){rcpOwnDraw();return}
   const l=$('#rc_list'); if(l)l.innerHTML=tr(rcList());
   const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
-  const b=document.querySelector('.k-bar [data-save]');
+  const b=document.querySelector('.k-bar #pa_go');
   if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
 function rcEdited(){rcRead();rcKeep();rcDraw()}
@@ -2805,7 +2805,7 @@ function rcGrams(i,el){
   if(g>0&&g<=FOOD_MAX_G)RC.items[i].g=Math.round(g*10)/10;
   rcKeep();
   const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
-  const b=document.querySelector('.k-bar [data-save]'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
+  const b=document.querySelector('.k-bar #pa_go'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
 function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
 function rcAdd(){rcRead();rcKeep();FRECO=null;openSearch('food')}
