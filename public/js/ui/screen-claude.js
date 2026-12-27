@@ -101,10 +101,21 @@ async function claudeDecide(btn,id,allow){
     if(e&&e.code==='claude.plan'){await Promise.all([claudeLoad(),proLoad()]);proOpen('integrations');return}
     CASK={id:id,error:true};render()}
 }
-/* Claude's sign-in hands over as /?claude=<id>. */
+/* Claude's sign-in hands over as /?claude=<id>. A person not signed in yet may leave for Google's or Apple's page, or
+   open the link in the letter: the app then starts anew as /?signin=…, so the id waits on this phone for as long as the
+   server keeps the request (worker/mcp.js MCP_REQ_TTL) and is asked after that sign-in, once. */
+const CLAUDE_KEY='overhuman.claudeask', CLAUDE_ASK_MS=10*60*1000;
+const CLAUDE_SIGNED=typeof location==='object'&&/[?&]signin=/.test(location.search||'');   // read before authLanding() cleans the address
+function claudeKeep(id){try{if(id)localStorage.setItem(CLAUDE_KEY,JSON.stringify({id:id,at:Date.now()}));else localStorage.removeItem(CLAUDE_KEY)}catch(e){}}
+function claudeKept(){
+  let o=null;try{o=JSON.parse(localStorage.getItem(CLAUDE_KEY))}catch(e){}
+  claudeKeep('');
+  const age=o?Date.now()-o.at:-1;
+  return o&&/^[0-9a-f]{8,64}$/.test(o.id)&&age>=0&&age<CLAUDE_ASK_MS?o.id:'';
+}
 function claudeBack(){
-  const m=/[?&]claude=([0-9a-f]{8,64})/.exec(location.search||''); if(!m)return;
-  history.replaceState(null,'',location.pathname+location.hash);
-  TAB='me';NAV=[{screen:'claude',params:{ask:m[1]}}];CASK=null;render();
+  const m=/[?&]claude=([0-9a-f]{8,64})/.exec(location.search||''), id=m?m[1]:CLAUDE_SIGNED?claudeKept():''; if(!id)return;
+  if(m){history.replaceState(null,'',location.pathname+location.hash);claudeKeep(signedIn()?'':id)}
+  TAB='me';NAV=[{screen:'claude',params:{ask:id}}];CASK=null;render();
 }
 if(typeof window!=='undefined')window.addEventListener('load',function(){setTimeout(function(){try{claudeBack()}catch(e){}},300)});

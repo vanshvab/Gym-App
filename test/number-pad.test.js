@@ -25,10 +25,10 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), settle=()=>pg.waitForTimeout(200);
   const key=async k=>{await pg.tap('#kpad [data-k="'+k+'"]');await pg.waitForTimeout(40)};
   const val=()=>ev(()=>document.querySelector('#pf_q').value);
+  /* The pad opens in a timer after the page is drawn: waited for by what it does, not by a guess of 300 ms (a busy CI
+     machine took longer, 26 Dec). One that never comes is still red: the wait ends and the first check reads no pad. */
   const open=async()=>{await ev(r=>{ST.food.log=[];NAV=[];setTab('food');render();openPortion(offFood(r))},OFF['4260686521343']);
-    /* The pad opens in its own task after the page is drawn: on a loaded machine that is later than any fixed 300 ms
-       (CI, 27 Dec). Wait for the pad itself; one that never comes is still red in the check below. */
-    await pg.waitForSelector('#kpad',{timeout:5000}).catch(()=>{});await pg.waitForTimeout(300)};
+    await pg.waitForFunction(()=>!!document.getElementById('kpad'),null,{timeout:10000}).catch(()=>{});await pg.waitForTimeout(300)};
 
   await t('decNum reads a fraction: 1/2 = 0.5, 1 1/2 = 1.5, 0,5/2 = 0.25; nonsense stays null',async()=>{
     eq(await ev(()=>[decNum('1/2'),decNum('1 1/2'),decNum('0,5/2'),decNum('1/0'),decNum('1//2'),decNum('2,5')]),[0.5,1.5,0.25,null,null,2.5]);

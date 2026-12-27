@@ -13,6 +13,10 @@
         check, and the answer comes back on the card and turns the muscle red.
      D. A rest day names what comes next and still lets the person train.
 
+     E. After the workout the card keeps the mannequin with what was trained;
+        the armchair is for a day of rest only (Ivan, 26 Dec: «Тут фото не
+        відповідає тренуванню»: an armchair and slippers over "Workout done").
+
      node test/day-card.test.js                                            */
 const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
@@ -113,6 +117,25 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
   is(await ev(()=>['.dy-n','.dc-name','.dy-next span','.dy-next b'].map(q=>document.querySelector('.hero.rest '+q).textContent)),['День 2','Відпочинок','Завтра','Lower Heavy'],'a rest day says so, and what is tomorrow');
   await p.click('#otherday');await wait(250);await p.click('#scrim [data-day="1"]');await wait(300);
   is(await ev(()=>ST.draft&&ST.draft.dayIdx),1,'whoever wants to train on it still can');
+
+  /* E. Chest and arms by hand from the movements logged, then a leg session: bench press is chest; squat is legs. */
+  await ev(()=>{ST.draft=null;NAV=[];TAB='train';closeSheet();window.weekRecDay=()=>({day:2,tired:[],passed:-1,because:[],sore:false})});
+  const did=async(W,ids)=>{await p.setViewportSize({width:W,height:844});
+    await ev(ids=>{const s=ST.sessions.find(x=>x.id==='yy');s.date=today();delete s.ended;s.entries=ids.map(id=>({exId:id,sets:[{w:60,reps:8,rir:2,done:true}]}));render()},ids);
+    await p.waitForFunction(()=>document.querySelector('.hero.dy .dy-pic svg[data-k$=" base"]'),null,{timeout:15000});await wait(120);
+    return ev(()=>({name:document.querySelector('.hero.dy .dc-name').textContent,chair:!!document.querySelector('.hero.dy img[src*="armchair"]'),low:!!document.querySelector('.hero.dy.low'),lit:Object.keys(dyDid(ST.mesos.find(x=>x.active)).w).sort()}))};
+  for(const W of [320,390]){
+    let r=await did(W,['s_bench_press']);
+    is([r.name,r.chair,r.low,r.lit],['Тренування зроблено',false,false,['chest']],W+': chest trained today: the mannequin with the chest lit, no armchair');
+    is((await touch()).bad,[],W+': its words stand clear of the figure');
+    r=await did(W,['s_back_squat','s_standing_calf_raise']);
+    is([r.name,r.chair,r.low,r.lit.indexOf('quads')>=0&&r.lit.indexOf('chest')<0],['Тренування зроблено',false,true,true],W+': legs trained in place of the planned upper day: the legs are shown');
+    is((await touch()).bad,[],W+': and the words stand clear of them');
+    await ev(()=>{const m=ST.mesos.find(x=>x.active);m.days[2].name='Верх тіла з акцентом на плечі';render()});await wait(120);
+    is(await ev(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('.hero.dy .dy-next b'));return r.getClientRects().length}),1,W+': a long name of the next workout keeps one line under the figure');
+  }
+  await ev(()=>{ST.sessions.find(x=>x.id==='yy').date=addDays(today(),-1);render()});
+  is(await ev(()=>!!document.querySelector('.hero.rest img[src*="armchair"]')),true,'the day after is a rest day, and the armchair is there');
   is(P.errors,[],'no error on the page');
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
