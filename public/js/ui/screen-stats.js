@@ -102,12 +102,6 @@ function statsSumHTML(){
   const s=statsSummary(statsPref().per);
   return'<div class="k-sec">'+esc(t('stats.secSummary'))+'</div>'+statsSummaryTiles(s)+statsTail(statsSummaryNote(s),'summary');
 }
-/* The way in, on the Progress screen: the same card as the weekly report's. */
-function statsOpenRow(){
-  return'<button class="card wkopen" onclick="go(\'stats\')">'+icon('prog',20)+'<span class="grow"><b>'+esc(t('stats.title'))+'</b>'+
-    '<small>'+esc(t('stats.openSub'))+'</small></span>'+icon('fwd',16)+'</button>';
-}
-
 /* ---------- 2. muscles by day ---------- */
 const STATS_ST_KEY={none:'stats.stNone',low:'dist.st.low',slow:'dist.st.slow',below:'stats.stBelow',prod:'stats.stIn',over:'stats.stTop',above:'stats.stAbove'};
 function statsBodyHTML(){

@@ -417,9 +417,9 @@ else{
      next week a hard one. */
   await P.page.evaluate(()=>{const m=ST.mesos.find(x=>x.active);m.weeks=6;
     m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}));save()});
-  await P.screen("TAB='prog';NAV=[]",'.wkopen');
+  await P.screen("TAB='prog';NAV=[]",'[data-pg=week]');
   await e2e('the progress tab opens the report as a screen of its own, every part present',async()=>{
-    await P.page.click('.wkopen'); await P.page.waitForTimeout(200);
+    await P.page.click('[data-pg=week]'); await P.page.waitForTimeout(200);
     is(await P.value("NAV[NAV.length-1].screen"),'weekly');
     ok(await P.page.$$eval('.k-screen .k-sec',els=>els.length)>=7,'fewer sections than the report has');
     ok(await P.says('.k-screen','Немає даних','No data'),'a part with no records does not say so');

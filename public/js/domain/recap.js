@@ -170,14 +170,27 @@ function recapHas(ym){
   const r=monthRange(ym);
   return statsTotals(r.from,r.to).workouts>0||recapActs(r.from,r.to).length>0||!!weeklyFood(r.from,r.to)||!!recapSleep(r)||!!recapWeight(r);
 }
-function recapMonths(){
-  return stMemo('recapMonths',[today()],()=>{
+/* The month anything was first recorded in, or null. */
+function recapFirst(){
+  return stMemo('recapFirst',[today()],()=>{
     let first=null;const see=d=>{if(d&&(!first||d<first)&&/^\d{4}-\d\d-\d\d$/.test(d))first=d};
     (ST.sessions||[]).forEach(s=>see(s&&s.date));acts().forEach(a=>see(a&&a.date));(ST.food.log||[]).forEach(e=>see(e&&e.date));
     (ST.profile.bw||[]).forEach(b=>see(b&&b.date));see(dailyDates()[0]);
-    const out=[];if(!first)return out;
-    for(let ym=ymPrev(ymOf(today()));ym>=ymOf(first);ym=ymPrev(ym))if(recapHas(ym))out.push(ym);
+    return first?ymOf(first):null;
+  });
+}
+function recapMonths(){
+  return stMemo('recapMonths',[today()],()=>{
+    const first=recapFirst(), out=[];if(!first)return out;
+    for(let ym=ymPrev(ymOf(today()));ym>=first;ym=ymPrev(ym))if(recapHas(ym))out.push(ym);
     return out;
+  });
+}
+/* The newest of recapMonths(), or null: the tile in Statistics needs no more, and asks on every draw. */
+function recapLast(){
+  return stMemo('recapLast',[today()],()=>{
+    const first=recapFirst();if(first)for(let ym=ymPrev(ymOf(today()));ym>=first;ym=ymPrev(ym))if(recapHas(ym))return ym;
+    return null;
   });
 }
 function recapDue(){

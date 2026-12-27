@@ -161,7 +161,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await ev(()=>rcpOwnSave());eq(await at().then(x=>[x.scr,x.why]),['pro','recipes'],id);await pg.click('#view .k-back');eq((await at()).scr,'recipe');
     await ev(()=>rcpOwnAdd());eq([(await at()).scr,await ev(()=>dishList().length)],['portion',7])});
   await t('two periods: closed by the plan the row says Pro and leads there, a screen opened again shows no figures; open, it opens; nothing is asked before the plan is known',async()=>{
-    const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=periodsRow('all');return[!!d.querySelector('button'),!!d.querySelector('.k-pro')]});
+    const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=progStrip('all');const b=d.querySelector('[data-pg=duo]');return[!!b,!!b&&!!b.querySelector('.k-pro')]});
     await as(A.free);await ev(()=>{const d=today();ST.bw=[{d:addDays(d,-1),kg:80},{d:addDays(d,-40),kg:81}]});eq(await row(),[true,true]);
     await ev(()=>periodsOpen());eq(await at().then(x=>[x.scr,x.why]),['pro','periods']);
     for(const s of ['periods','periodPick']){eq(await ev(s=>{NAV=[];go(s,{w:'a'});return[document.querySelectorAll('.pp-two,#ppform').length,!!document.querySelector('.pro-mark')]},s),[0,true],s);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','periods'],s)}
