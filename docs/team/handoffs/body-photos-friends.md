@@ -305,3 +305,16 @@ Open:
   Test: `test/avatar-set.test.js`.
 - 22 Dec, fun fact card: `img/things/eiffel.webp` is redrawn. The gorilla on the tower is now carved smooth like the
   lion and the other animals (Ivan, of the second version: «мені подобається… ми її лишаємо»). Same file name, size and mass.
+
+## 27 Dec — the heart on a workout no longer moves the screen
+
+- Ivan sent a recording («Що за хрінь? Нафіга?»): each tap of the heart on a friend's workout put a line with his own name
+  above the buttons and pushed the workout down. The line names other people only now (`GET workout` leaves the reader out
+  of `likers`); the reader's own like is the heart in `--bad`, an outline as he decided on 21 Dec, at the tap with the feed's Pop.
+- `.pd-acts .fact` had been overriding the liked colour. A like the server refuses goes back on the workout and in the feed
+  (the redraw skips markup that did not change, so `feedPop(id, !on)` does it by hand). Test: `test/post-like-steady.test.js`.
+- The same day, «неправильна локація. Не логічно… зроби зручнішим, стильовішим»: the card of three buttons is gone from the
+  workout screen and each action stands by what it is for: «Message» beside the name (`postSay`), who else
+  liked it after the sets, the comment in the field at the bottom, «N comments» under the figures jumps down. The heart on the
+  «Workout» heading he turned down («не в тому місці»); of three places (the bottom bar, after the sets, beside the title) he
+  picked the title («3 краще все таки»): `uiScreen({beside})`, one control on the title's line.

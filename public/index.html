@@ -1639,6 +1639,12 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .pd-sum{display:flex;flex-direction:column;gap:var(--sp-3)}
 .pd-who{display:flex;align-items:center;gap:var(--sp-3)}
 .pd-who .fava{width:40px;height:40px}
+.pd-who .frsay,.pd-who .fact,.pd-who .fsent{flex:none}
+.pd-who .fact{min-width:var(--tap);justify-content:center;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+.pd-who .fsent{color:var(--fg-3);max-width:40%}
+.pd .k-titler .fact{flex:none;width:var(--tap);padding:0;justify-content:center;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+.pd .k-titler .fact.on.warm{color:var(--bad)}
+.pd-jump{margin:calc(-1 * var(--sp-2)) 0;align-self:flex-start;display:inline-flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0;color:var(--fg-2);font-size:var(--fs-sm)}
 .pd-who .grow{min-width:0;display:flex;flex-direction:column;gap:1px}
 .pd-who .fname{font-size:var(--fs-md);overflow-wrap:anywhere}
 .pd-who .fwhen{color:var(--fg-3);font-size:var(--fs-sm);overflow-wrap:anywhere}
@@ -1649,10 +1655,6 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .pd-likes .fava{width:28px;height:28px;font-size:var(--fs-xs);border:2px solid var(--tile);margin-right:-10px}
 .pd-likes .fava:last-child{margin-right:0}
 .pd-likes .grow{min-width:0;overflow-wrap:anywhere}
-.pd-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);margin:0 calc(-1 * var(--sp-4)) calc(-1 * var(--sp-3))}
-.pd-card .pd-acts:first-child{border-top:0;margin-top:calc(-1 * var(--sp-3))}
-.pd-acts .fact,.pd-acts .fsent{justify-content:center;border-radius:0;color:var(--fg-2);min-height:var(--tap)}
-.pd-acts>*+*{border-left:1px solid var(--line)}
 .pd-ex{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
 .pd-exh{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap)}
 .pd-exh .grow{min-width:0;display:flex;flex-direction:column}
@@ -5559,6 +5561,8 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
 .k-back{display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);margin-left:-12px;color:var(--fg);background:none}
+.k-titler{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.k-titler>.k-title{min-width:0}
 .k-title{margin:0;overflow-wrap:anywhere;font-size:var(--fs-2xl);font-weight:700;line-height:1.15}
 .k-htitle{flex:1 1 auto;min-width:0;margin:0;font-size:var(--fs-md);font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .k-hsp{flex:0 0 var(--tap)}
