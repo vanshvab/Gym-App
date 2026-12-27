@@ -1,5 +1,18 @@
 # Body, photos, friends — handoff
 
+## State (27 Dec): reply, edit and delete a message
+
+- Ivan, 27 Dec, of «на повідомлення можна лише поставити реакцію. Додати відповідь, редагування й видалення?»: «Виправляй все,
+  що виглядає на ок, а працює на ок». Old draft #26 (14 Dec) was not reused as such: its look predates the no-ovals rule.
+- Hold a message (or tap twice): the emoji bar over it, as before, and now a menu under it (`clActs`, `ui/crew-look.js`):
+  Reply, Copy; one's own words also Edit (15 min, `CL_EDIT` = `EDIT_WINDOW`) and Delete (always, asks first, for both sides).
+  Edit puts the words in the field with an «Editing» bar and a tick; Cancel puts back what was being typed.
+- Server: `worker/messages.js` (rules) + routes in `worker/index.js` (`messages/edit`, `messages/delete`, `reply_to` on POST).
+  Deleted = `body ''` + `deleted_at`, left out of the thread, the list, unread, the badge, reports and reactions; its pack
+  and reactions go with it; a report filed before keeps its copy. Tests: `test/worker-messages.test.js`, `test/chat-actions.test.js`.
+- Decided without Ivan's word: delete has no time limit; a deleted message leaves no "deleted" stub in the thread (only a
+  quote of it says so); the words are wiped on the server (no copy kept for moderation unless already reported).
+
 ## State (27 Dec): what others see in one's profile
 
 - Ivan's words and the rules are in `docs/ground-rules.md` §5. Screen: `ui/screen-profvis.js`; the profile a friend, a follower

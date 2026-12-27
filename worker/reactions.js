@@ -57,7 +57,7 @@ export async function reactRoute(env, me, body, dep) {
      one held for review, is out of my sight and out of my reach. */
   const m = await env.DB.prepare(
     `SELECT id, from_id, to_id FROM messages
-     WHERE id = ?1 AND (from_id = ?2 OR to_id = ?2) AND ${notHiddenSql('message', 'messages.id', 'from_id', '?2')}`
+     WHERE id = ?1 AND (from_id = ?2 OR to_id = ?2) AND deleted_at IS NULL AND ${notHiddenSql('message', 'messages.id', 'from_id', '?2')}`
   ).bind(id, me.id).first();
   if (!m) return fail('react.gone', 404);
   const other = m.from_id === me.id ? m.to_id : m.from_id;

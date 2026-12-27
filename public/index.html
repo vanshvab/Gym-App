@@ -1825,6 +1825,16 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-rxlift.me{align-items:flex-end}
 .cl-rxlift .clb{transition:none}
 .cl-rxbar{position:absolute;display:flex;gap:2px;padding:4px 6px;border-radius:16px;background:var(--tile);box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.cl-rxlift{overflow:hidden}
+/* what can be done with a held message: a short list under it, like iOS */
+.cl-menu{position:absolute;display:flex;flex-direction:column;width:232px;padding:4px 0;border-radius:var(--r-sm);background:var(--tile);box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.cl-mi{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);width:100%;height:var(--tap);padding:0 14px;border-radius:0;background:none;color:var(--fg);font:inherit;font-size:16px;text-align:left}
+.cl-mi+.cl-mi{border-top:1px solid var(--line)}
+.cl-mi span{flex:1 1 auto;min-width:0;text-align:left}
+.cl-mi svg{flex:none;color:var(--fg-2)}
+.cl-mi.bad,.cl-mi.bad svg{color:var(--bad)}
+.cl-ed{margin-left:6px;font-size:12px;opacity:.7;white-space:nowrap}
+.cl-quote .cl-gone{padding-right:2px;font-style:italic;opacity:.8}
 .cl-rxe{display:grid;place-items:center;width:var(--tap);height:var(--tap);padding:0;border-radius:var(--r-sm);background:none;color:var(--fg-2);font-size:24px;line-height:1}
 .cl-rxe.on{background:color-mix(in srgb,var(--fg) 14%,transparent)}
 .cl-rxmore{background:color-mix(in srgb,var(--fg) 8%,transparent)}
