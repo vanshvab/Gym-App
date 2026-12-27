@@ -491,7 +491,9 @@ function cutCards(){
   const day=x=>fmtDate(x,{day:'numeric',month:'long'}), max=cutCap(curPhase().preset);
   const note=(id,h,p)=>'<div class="card" id="'+id+'" style="margin-top:12px"><b class="sm">'+esc(h)+'</b><p class="tiny muted" style="margin:6px 0 0">'+esc(p)+'</p>';
   const r=cutRestNow(); if(r)return note('cutrest',t('food.ccRestT'),r.advised>r.from?t('food.ccRestP',{from:day(r.from),best:day(r.advised)}):t('food.ccRestTeen',{from:day(r.from)}))+'</div>';
-  const ph=curPhase(); if(ph.kind==='maintain'&&ph.normal===true&&isDay(ph.start)&&dayGap(ph.start,today())<14)return note('cutnormal',t('food.tcDoneT'),t('food.tcDoneP'))+'</div>';
+  const ph=curPhase();
+  if(cutMinor()&&ph.next&&dietKind(ph.next.kind)==='cut'&&ph.next.start<=today()&&teenCutWhy()==='weight')return note('cutweigh',t('food.tcWaitT'),t('food.tcWeight'))+'</div>';
+  if(ph.kind==='maintain'&&ph.normal===true&&isDay(ph.start)&&dayGap(ph.start,today())<14)return note('cutnormal',t('food.tcDoneT'),t('food.tcDoneP'))+'</div>';
   const o=cutWeekOff(), c=cutCapNow(); let h='';
   if(o)h+=note('cutweek',t('food.cwT'),t('food.cwP',{intake:fnum(o.intake),tdee:fnum(o.tdee),max:max}))+
     (o.goal&&o.intake>o.goal?'<p class="tiny muted" style="margin:6px 0 0">'+esc(t('food.cwGoal',{goal:fnum(o.goal),d:fnum(o.intake-o.goal)}))+'</p>':'')+

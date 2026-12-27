@@ -55,6 +55,11 @@ const teen=(kg,cm)=>"ST.profile.born=2009;ST.profile.bday='2009-09-26';ST.profil
   o.old=await run(teen(85)+OLD+"[teenCutWhy(),startPhase({kind:'cut'}).phase.kind]");
   o.oldRuns=await run(teen(85)+"ST.food.phase=Object.assign(dietNewPhase('cut',{id:'c1',preset:'slow',start:addDays(today(),-60)}),{fresh:false,at:6});ST.profile.goal='cut';"+OLD+
     "const a=[phaseAgeCheck(),curPhase().kind,startPhase({kind:'cut',weeks:10}).phase.kind];dietBreak(1);a.concat([curPhase().next.kind,curPhase().next.preset])");
+  /* a normal weight 20 days ago ends a running cut; a break that ends on an old weight waits for a new one, and says so */
+  o.oldNormal=await run(teen(85)+"ST.food.phase=Object.assign(dietNewPhase('cut',{id:'c1',preset:'slow',start:addDays(today(),-60)}),{fresh:false,at:6});ST.profile.goal='cut';ST.profile.bw=[{date:addDays(today(),-20),kg:74}];phaseAgeCheck();curPhase().kind");
+  await run(teen(85)+"ST.food.phase=Object.assign(dietNewPhase('maintain',{id:'m2',start:addDays(today(),-7)}),{fresh:false,at:7,next:{id:'n1',kind:'cut',preset:'slow',weeks:null,start:today(),at:7,bridge:true}});ST.profile.bw=[{date:addDays(today(),-16),kg:85}];closeSheet();NAV=[];TAB='food';resumeDay();render()");await wait();
+  o.waits=await run(()=>[curPhase().kind,!!curPhase().next,!!document.querySelector('#cutweigh'),!!document.querySelector('#suggbridge')]);
+  await run("addBW(85,today());resumeDay();render()");await wait();o.goes=await run(()=>[curPhase().kind,curPhase().preset,curPhase().start===today(),!!document.querySelector('#cutweigh')]);
   /* a weight far under the range */
   await run(teen(48)+"closeSheet();NAV=[];PH=null;phaseSheet();phaseKind('cut')");await wait();o.thin=await run(()=>[teenCutWhy(),(document.querySelector('#scrim')||{}).innerText||'']);
   o.first=await run(()=>[['',''],[178,75],[178,85]].map(x=>{const f=obPlan({goal:'lose',bday:'2009-09-26',sex:'m',height:x[0],weight:x[1],sports:['strength']},today()).food;return[f.phase,f.swapped,f.why]}));
@@ -87,6 +92,8 @@ const teen=(kg,cm)=>"ST.profile.born=2009;ST.profile.bday='2009-09-26';ST.profil
   t('back in the normal range the cut ends by itself, with the reason on Food',()=>is(o.back,['maintain',true]));
   t('... and the calories go up by a step of at most 250, not at once',()=>ok(o.up[1]>o.up[0]&&o.up[1]-o.up[0]<=250,o.up.join(' → ')));
   t('the last weigh-in 20 days old: no new cut; one that runs goes on, a break leads back to it',()=>{is(o.old,['weight','maintain']);is(o.oldRuns,[false,'cut','cut','cut','slow'])});
+  t('a normal weight 20 days ago ends the running cut',()=>is(o.oldNormal,'maintain'));
+  t('a break that ends on a 16-day-old weight: the cut waits and Food asks for a weight; with one it begins that day',()=>{is(o.waits,['maintain',true,true,false]);is(o.goes,['cut','slow',true,false])});
   t('48 kg at 178 cm: closed, and nobody is told that this is a normal weight',()=>{is(o.thin[0],'normal');ok(/not above the normal range/.test(o.thin[1])&&!/within the normal/.test(o.thin[1]),o.thin[1])});
   t('the first run: a cut only over the range, and "not filled in" when it is not',()=>is(o.first,[['maintain',true,'unknown'],['maintain',true,''],['cut',false,'']]));
   t('a faster cut found at 17 goes over to the cautious pace, once',()=>is(o.found,['cut','slow',false]));

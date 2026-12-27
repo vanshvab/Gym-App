@@ -787,6 +787,7 @@ strings('food',{
   tcNeedT:      ['One thing is missing', 'Бракує одного числа'],
   tcHeight:     ['Until 18 a cut depends on height and weight. Add your height in the profile.', 'До 18 років сушка залежить від зросту й ваги. Вкажи зріст у профілі.'],
   tcWeight:     ['Until 18 a cut depends on height and weight. Log a weight from the last two weeks.', 'До 18 років сушка залежить від зросту й ваги. Запиши вагу за останні два тижні.'],
+  tcWaitT:      ['The cut is waiting for a fresh weight', 'Сушка чекає на свіжу вагу'],
   tcFrom18:     ['From 18', 'З 18 років'],
   tcDoneT:      ['The cut is over: your weight is in the normal range', 'Сушку завершено: вага в межах норми'],
   tcDoneP:      ['It is now normal for your height and age, so the app went over to maintenance. Calories go up step by step.', 'Вага тепер у нормі для твого зросту й віку, тому зараз підтримка. Калорії ростимуть крок за кроком.'],

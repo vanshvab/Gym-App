@@ -493,8 +493,8 @@ function teenCutWhy(){
   const cm=HEIGHT(), kg=trendAt(trendSeries(30),today());
   if(!cm)return'height';
   const since=addDays(today(),-TEEN.fresh);
-  if(!kg||!(ST.profile.bw||[]).some(b=>+b.kg>0&&isDay(b.date)&&b.date>=since&&b.date<=today()))return'weight';
-  return teenOver({kg,cm,sex:SEX(),years:teenYears(BDAY(),ageNow(),today())})?null:'normal';
+  if(kg&&!teenOver({kg,cm,sex:SEX(),years:teenYears(BDAY(),ageNow(),today())}))return'normal';      // however old: nothing newer says otherwise
+  return kg&&(ST.profile.bw||[]).some(b=>+b.kg>0&&isDay(b.date)&&b.date>=since&&b.date<=today())?null:'weight';
 }
 const cutCap=preset=>preset==='fast'?DIET.LEN.fastCutMax:DIET.LEN.cutMax;
 /* What the person burned at the end of a day, as the app knew it then: {tdee, measured}. */
@@ -663,8 +663,8 @@ function phaseAgeCheck(){
     rampStart();startPhase({kind:'maintain'});if(why==='normal')ST.food.phase.normal=true;
     return true;
   }
-  /* A planned one waits with an old weight: a new one may still come before its day. */
-  if(why&&isRec(ph.next)&&dietKind(ph.next.kind)==='cut'&&!(why==='weight'&&ph.next.start>today())){
+  /* A planned one waits for a fresh weight, past its day too (phasePlanDue); Food asks for it. */
+  if(why&&isRec(ph.next)&&dietKind(ph.next.kind)==='cut'&&why!=='weight'){
     ph.next=null;ph.at=stampAt();phaseNote('phaseAgeCheck: no cut under 18',ph);return true}
   return false;
 }
@@ -764,6 +764,8 @@ function phasePlanDue(){
   const f=ST.food; if(!f||!isRec(f.phase))return false;
   const cur=f.phase, n=cur.next;
   if(!isRec(n)||!isDay(n.start)||n.start>today())return false;
+  /* At 16–17 a planned cut begins on a fresh weight: without one it waits, and then begins on the day it came. */
+  if(dietKind(n.kind)==='cut'&&cutMinor()){if(teenCutWhy()==='weight')return false;n.start=today()}
   /* A cut planned before the limit was known, and too soon after the last one: it waits for its day. */
   const wait=dietKind(n.kind)==='cut'?cutWait(n.start):null;
   if(wait&&wait>n.start){n.start=wait;if(wait>today())return true}
@@ -1533,7 +1535,7 @@ function dietBreak(weeks){
 /* The bridge in force: which week of how many, the next goal and its day. */
 function bridgeNow(){
   const ph=curPhase(), n=ph.next;
-  if(ph.kind!=='maintain'||!isRec(n)||n.bridge!==true||!isDay(n.start)||!isDay(ph.start))return null;
+  if(ph.kind!=='maintain'||!isRec(n)||n.bridge!==true||!isDay(n.start)||n.start<=today()||!isDay(ph.start))return null;
   const weeks=Math.max(1,Math.round(dayGap(ph.start,n.start)/7));
   const week=Math.min(weeks,Math.floor(dayGap(ph.start,today())/7)+1);
   return{week,weeks,next:n.kind,start:n.start,last:addDays(n.start,-1)};
