@@ -467,8 +467,8 @@ function suppAmt(id,k){
 /* A dose typed as text before 28 Dec, when it is one figure and a unit; nothing is guessed from anything else. */
 function suppAmtRead(s){
   const m=/^\s*(\d+(?:[.,]\d+)?)\s*(мг|mg|мкг|mcg|µg|г|g|мо|iu|мл|ml)\s*$/i.exec(String(s||'')); if(!m)return null;   // cyr-ok the units as people typed them
-  const u={'мг':'mg','мкг':'mcg','µg':'mcg','г':'g','мо':'iu','мл':'ml'}[m[2].toLowerCase()]||m[2].toLowerCase();   // cyr-ok the units as people typed them
-  return{amount:+m[1].replace(',','.'),unit:u,uo:''};
+  const u=[[/^(мг|mg)$/i,'mg'],[/^(мкг|mcg|µg)$/i,'mcg'],[/^(г|g)$/i,'g'],[/^(мо|iu)$/i,'iu'],[/^(мл|ml)$/i,'ml']].find(x=>x[0].test(m[2]));
+  return{amount:+m[1].replace(',','.'),unit:u[1],uo:''};
 }
 /* An amount as typed: 2, 2.5, 2,5, 1/2, ½, 1½. null for empty, NaN for what is not a number. */
 function suppNum(v){

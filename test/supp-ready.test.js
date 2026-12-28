@@ -79,6 +79,11 @@ t('"Set it back": the values of the list, the note kept',()=>{
   A.suppReadyReset('magnesium');const x=A.suppEntryOf('magnesium');
   is([A.suppChanged('magnesium'),A.suppDoseText('magnesium'),x.days,x.times,x.time===A.suppIdeal('magnesium'),x.note],[false,'200–250 mg','all',[x.time],true,'after breakfast']);
 });
+t('a dose typed as text before is read as a figure only when it is one figure and a unit',()=>{
+  const A=boot('uk');
+  is(['5 г','200 mg','2000 МО','2,5 мл','50 мкг','3 µg'].map(x=>{const a=A.suppAmtRead(x);return[a.amount,a.unit]}),[[5,'g'],[200,'mg'],[2000,'iu'],[2.5,'ml'],[50,'mcg'],[3,'mcg']]);
+  is(['200–250 мг','2 капсули','1 tsp','мг',''].map(A.suppAmtRead),[null,null,null,null,null]);
+});
 t('amounts as people type them; what is not an amount is refused, an empty one is not an error',()=>{
   const A=boot('en');
   is(['2','2.5','2,5','1/2','½','1½','1 000','0,25',''].map(A.suppNum),[2,2.5,2.5,.5,.5,1.5,1000,.25,null]);
