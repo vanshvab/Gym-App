@@ -10480,6 +10480,13 @@
   "block": "learn",
   "view": "як є"
  },
+ "learn|button|Load steps": {
+  "tab": "me",
+  "mode": null,
+  "screen": "learn",
+  "block": "learn",
+  "view": "як є"
+ },
  "learn|button|Neck": {
   "tab": "me",
   "mode": null,
