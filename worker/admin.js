@@ -327,7 +327,7 @@ async function pushSection(env) {
 
 /* 50 accounts, newest first; q matches handle, name or email. The cursor is
    the last row's "created_at:id". */
-async function people(env, url) {
+async function people(env, url, dep) {
   const q = String(url.searchParams.get('q') || '').trim().toLowerCase().slice(0, 80);
   const cur = String(url.searchParams.get('cursor') || '').match(/^(\d{1,15}):([\w-]{1,64})$/);
   const like = '%' + q.replace(/[\\%_]/g, c => '\\' + c) + '%';
@@ -347,6 +347,8 @@ async function people(env, url) {
     id: r.id, handle: r.handle, name: r.name || r.handle, created: r.created_at, last_seen: r.last_seen,
     flags: { sync: !!r.sync, garmin: !!r.garmin, push: (r.push || 0) > 0, ai30: cents(r.ai30) },
   }));
+  /* the page that gives a plan shows the one each person found has now */
+  if (q && url.searchParams.get('plan') && dep.plan) for (const p of list.slice(0, 12)) { const x = await dep.plan(env, p.id); p.plan = { pro: x.pro, tier: x.tier || (x.gift && x.gift.tier) || null, status: x.status }; }
   const last = list[list.length - 1];
   return { people: list, cursor: more && last ? last.created + ':' + last.id : null };
 }
@@ -561,7 +563,7 @@ async function accessLog(env, dep, url) {
 const SECTIONS = {
   overview: (env, dep) => overview(env, dep),
   growth: env => growth(env),
-  people: (env, dep, url) => people(env, url),
+  people: (env, dep, url) => people(env, url, dep),
   locations: env => locations(env),
   sync: env => syncSection(env),
   ai: (env, dep) => aiSection(env, dep),
