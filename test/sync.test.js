@@ -517,7 +517,7 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
 
      Two names for one decision is the defect; the test is that they cannot
      disagree. */
-  /* P0, 14 Dec (Ivan's wife, live): a target typed by hand is hers — the
+  /* P0, 14 Dec (seen live): a target typed by hand is the person's own — the
      style is 'manual' (domain/nutrition.js setManualTargets). The style is a
      plain value of food, tracked per field like the targets themselves, so
      her second device shows her number as hers, and a device that still holds

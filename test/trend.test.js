@@ -31,9 +31,12 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function eq(a,b,m){if(a!==b)throw new Error((m||'')+': got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 /* The export has no week off this spring, and the headline's rules are about one: the workouts of these days are left
-   out before anything reads the file, the app or this test. The last workout is then Monday 20 April. */
+   out before anything reads the file, the app or this test. The last workout is then Monday 20 April.
+   Two sets of the last four weeks (9 and 20 Apr) are marked "failure", which is no reps in reserve; they are read as ordinary
+   sets here, so that four weeks stand with no word on the reserve at all. */
 const OFF=/^[^"]*,"(30 Mar|2 Apr|3 Apr|13 Apr|14 Apr|19 Apr|24 Apr|26 Apr) 2026,/;
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8').split('\n').filter(l=>!OFF.test(l)).join('\n');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8').split('\n').filter(l=>!OFF.test(l))
+  .map(l=>/^[^"]*,"(9|20) Apr 2026,/.test(l)?l.replace(',failure,',',normal,'):l).join('\n');
 const CLOCK='2026-04-23T12:00:00';                 // the Thursday after the last workout (Mon 20 Apr 2026)
 const TODAY='2026-04-23';
 
@@ -67,7 +70,7 @@ const SETS=R.map(r=>({sess:r[col('title')]+'|'+r[col('start_time')],date:dayOf(r
 const KG=x=>x.w*x.reps*(/\(Dumbbell\)/.test(x.ex)?2:1);
 function csvWeek(a){
   const b=addD(a,7), s=SETS.filter(x=>x.date>=a&&x.date<b);
-  return{sets:s.length,vol:s.reduce((v,x)=>v+KG(x),0),rated:s.filter(x=>x.rpe!=='').length,sessions:new Set(s.map(x=>x.sess)).size};
+  return{sets:s.length,vol:s.reduce((v,x)=>v+KG(x),0),rated:s.filter(x=>x.rpe!==''||x.type==='failure').length,sessions:new Set(s.map(x=>x.sess)).size};
 }
 
 (async function(){

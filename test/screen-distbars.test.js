@@ -202,7 +202,7 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
         is(look.rows.map(function(r){return r.st}),WANT.map(function(w){return w.st}),'words');
       }else{
         is(look.rows.map(function(r){return r.name}),['Груди','Плечі','Руки','Кор','Ноги','Спина'],'order');
-        is(look.rows.map(function(r){return r.n}),['10 сетів','6 сетів','7 сетів','3 сети','15 сетів','0 сетів'],'sets');
+        is(look.rows.map(function(r){return r.n}),['10 сетів','6 сетів','6,5 сета','3 сети','15 сетів','0 сетів'],'sets');
       }
     });
     t(lang+': the headline names the group furthest along its own scale',function(){
