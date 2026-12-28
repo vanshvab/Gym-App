@@ -78,7 +78,10 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   carries a faint `--acc-health` tint on its surface while measurements are due (Ivan, 20 Dec, of variant A2: «Окей, A2,
   тоді лишаємо A2»). In the comparison of two periods the first period is `--acc-stats` everywhere it stands — its bars, its
   line, its months and its button on the year map — and the second is grey (Ivan, 27 Dec, of the mock-up: «Виглядає гарно і
-  професійно»); the colour says which period, never which is better. No other surface takes a hue.
+  професійно»); the colour says which period, never which is better. On that
+  screen the first period always stands on the left and the second on the right, with the name and the change in the middle of
+  every row (Ivan, 27 Dec, of the screen before it: «Якось все криво і не дуже зрозуміло»; of the before-and-after picture he
+  chose «Так, публікуй»). No other surface takes a hue.
 - The button that starts the workout (`.wkstart`) has a hue: `--acc-train` for the gym (Ivan, 22 Dec: «кнопку Start можна було б
   зробити фіолетовою … бо вона біла, вона зливається»), and on another sport's card (`.spt`) that sport's own `--sport` (Ivan,
   27 Dec: «У кожного спорту свій колір!»); cardio's start buttons (`.cd-go`, `ui/cardio.js`) take the sport's hue in the same way.
