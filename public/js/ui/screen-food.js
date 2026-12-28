@@ -3358,20 +3358,9 @@ function labelWait(step){
   sheet('<div id="label_wait"><h3>'+esc(t('food.labelWait'))+'</h3>'+
     uiWait(t(step===1?'food.labelStep1':'food.labelStep2'),{start:true})+'</div>');
 }
-/* Why the label could not be read, and the two ways on. */
+/* Why the label could not be read, in plain words, and the two ways on. What the model answered is not said (Ivan, 15 Dec). */
 const LABEL_FAIL={offline:'food.labelFail_offline',signin:'food.labelFail_signin',limit:'food.labelFail_limit',
   unread:'food.labelFail_unread',photo:'food.labelFail_photo',plan:'pro.labelNo',unset:'food.labelFail_unset',models:'food.labelFail_models'};
-const LABEL_MODEL={claude:'Claude'};
-const LABEL_WHY={unset:'food.labelWhy_unset',refused:'food.labelWhy_refused',down:'food.labelWhy_down',slow:'food.labelWhy_slow',
-  net:'food.labelWhy_net',shape:'food.labelWhy_shape',limit:'food.labelWhy_limit'};
-/* What each model did, one short phrase each — the real reason, shown under
-   the message: "Claude: refused the request (400 · invalid_request_error)". */
-function labelTries(tries){
-  return (tries||[]).map(function(x){
-    const said=x.status?x.status+(x.why?' · '+x.why:''):'';
-    return (LABEL_MODEL[x.model]||x.model)+': '+t(LABEL_WHY[x.what]||LABEL_WHY.down,{status:said});
-  }).join(' · ');
-}
 /* The main reason, from what the model did: not set up → the
    server is not configured; a model that answered without a table → the
    photo; refused, down, slow or unreachable → our side, not the photo. */
@@ -3386,12 +3375,10 @@ function labelWhy(tries){
 }
 /* A ceiling reached (worker aiRoom): said with when it can be tried again. */
 let LABEL_LIMIT=null;
-function labelFail(why,tries){
-  const detail=tries&&tries.length?labelTries(tries):'';
+function labelFail(why){
   const say=why==='limit'&&LABEL_LIMIT?aiLimitText(LABEL_LIMIT):t(why==='plan'&&storeApp()?'pro.labelNoApp':LABEL_FAIL[why]||LABEL_FAIL.unread);
   sheet('<div id="label_fail"><h3>'+esc(t('food.labelFailTitle'))+'</h3>'+
     '<p class="muted sm">'+esc(say)+'</p>'+
-    (detail?'<p class="tiny muted" id="label_why" style="margin:8px 0 0">'+esc(detail)+'</p>':'')+
     (LABEL_PHOTO&&why!=='plan'?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
     '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\',code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'+
     (why==='plan'&&!storeApp()?proMark('label','label'):'')+'</div>');
@@ -3439,7 +3426,7 @@ async function readLabel(blob){
        model asked. Fewer doubtful fields is better. */
     if(a.read&&(!best||a.read.fields.length<best.fields.length))best=a.read;
   }
-  if(!best){labelFail(labelWhy(tries),tries);return}
+  if(!best){labelFail(labelWhy(tries));return}
   labelForm(best);
 }
 /* The checked read in the form: doubtful fields marked, and a line saying what
