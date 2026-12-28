@@ -2448,17 +2448,19 @@ const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_
 const moving = env => env.MOVE_PAUSE === '1';
 const OWN_PATH = /^\/(api|login|mcp|oauth|\.well-known)(\/|$)/;
 
+const SUPP_CRON = '*/5 * * * *';
 export default {
-  /* Hourly (wrangler.toml [triggers]): the measurement reminders. */
+  /* wrangler.toml [triggers]: every 5 minutes the supplement times and nothing else, every 15 all the rest. */
   async scheduled(event, env, ctx) {
     if (moving(env)) return;
     const origin = env.APP_ORIGIN || 'https://overhuman.app';
     await schemaReady(env);   // the tables of this version first (worker/schema.js)
+    if (event && event.cron === SUPP_CRON) { ctx.waitUntil(runSupps(env, origin)); return; }
     /* The sweep rides along here: spent sign-in rows are useless within a
        minute and neither table should grow for ever. A failure must not
        stop the reminders, which are the reason this runs at all. */
     ctx.waitUntil(Promise.all([
-      runReminders(env, origin), runSupps(env, origin),
+      runReminders(env, origin),
       runPlans(env, origin).catch(e => console.log('plans', e && e.message)),
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),

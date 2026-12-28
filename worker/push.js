@@ -308,7 +308,7 @@ export async function runReminders(env, origin) {
 
 /* ---------- supplements ----------
    The app sends the next 35 days of its plan (an older one: seven), each item already on the
-   days it is due and marked when taken. Every quarter of an hour the cron
+   days it is due and marked when taken. Every five minutes the cron
    sends what is due in the person's own time zone: at its time, and again if it
    is still not ticked: once more an hour later, or as the entry says (rep). Items at the same minute go
    out as one notification.
@@ -326,7 +326,7 @@ async function suppTables(env) {
 /* More doses than this are refused, never cut: a plan cut short is a reminder that
    does not come and nobody is told. The app ends its plan at a whole day before it. */
 const SUPP_ITEMS_MAX = 2000;
-/* The cron reads every plan every quarter of an hour, so a dose at the same hour on
+/* The cron reads every plan every five minutes, so a dose at the same hour on
    many days is one record: its first day, and in `days` a 1 for each day from it on
    which it is due. A dose of one day is written as it always was, and reads the same. */
 const dayNo = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5);
