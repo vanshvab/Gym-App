@@ -10,7 +10,7 @@
 
    Asked for only when a line or the screen is being looked at and the copy has run out: nothing on a timer. The line keeps
    its height from the first draw, so nothing jumps when the forecast arrives. */
-let WXBUSY=false, WXTRY=0, WXHOLD=false;
+let WXBUSY=false, WXTRY=0, WXHOLD=false, WXSHOWN=false;
 const WX_RETRY_MS=10*60e3;
 const wxOutside=sc=>WX_SPORTS.indexOf(sc)>=0&&(spdPlace(sc)==='out'||spdPlace(sc)==='open');
 const wxT=t0=>{const d=new Date(t0);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
@@ -19,14 +19,14 @@ const wxMs=v=>t('wx.ms',{v:fmtNum(Math.round(v))});
 const wxMm=v=>v<0.05?t('wx.dry'):t('wx.mm',{v:fmtNum(Math.round(v*10)/10)});
 const wxMin=id=>{const x=id&&calGet(id);return x?calPlan(x).min:null};
 function wxNeed(){
-  const m=wxMine(), now=Date.now(); if(!wxOn()||WXBUSY||!signedIn()||now<WXTRY||m.fc&&m.fc.exp>now||navigator.onLine===false)return;
+  const m=wxMine(), now=Date.now(); if(!wxOn()||WXBUSY||!signedIn()||now<WXTRY||m.fc&&m.fc.exp>now||navigator.onLine===false||document.hidden)return;
   WXBUSY=true;
   api('weather',{method:'POST',body:{lat:m.lat,lon:m.lon}}).then(function(r){
     if(!r||!Array.isArray(r.rows)||!r.rows.length)throw new Error('weather');
     /* the service was down and an old copy came: shown with its own time, asked again a little later */
     if(r.old)WXTRY=Date.now()+WX_RETRY_MS;
     wxKeep(m.lat,m.lon,{rows:r.rows,upd:r.upd,exp:r.exp,at:Date.now()});
-  }).catch(function(){WXTRY=Date.now()+WX_RETRY_MS}).then(function(){WXBUSY=false;WXHOLD=true;renderBg()});
+  }).catch(function(){WXTRY=Date.now()+WX_RETRY_MS}).then(function(){WXBUSY=false;WXHOLD=!WXSHOWN;renderBg()});
 }
 
 /* ---------- the line ---------- */
@@ -68,12 +68,12 @@ function wxBetterCard(x,b,p){
     uiBtn(t('wx.move',{day:calDate(b.date,1)}),'wxMove('+calArg(x.id)+",'"+b.date+"')",'','id="wx_move"')+'</div>';
 }
 /* This week's long workout, when another day is clearly better. A card that would push the page down because the forecast
-   has just arrived waits for the next tap (WXHOLD). */
+   has just arrived waits for the next tap (WXHOLD); one already on the page stays (WXSHOWN). */
 function wxHint(sport){
-  if(BGNOW&&WXHOLD)return'';WXHOLD=false;
+  if(BGNOW&&WXHOLD)return'';WXHOLD=false;WXSHOWN=false;
   if(!signedIn()||!wxOn()||!wxOutside(sport))return'';
   const T=today(), end=addDays(weekStart(T),6);
-  for(const x of calList().filter(y=>y.sport===sport&&y.date>=T&&y.date<=end)){const b=wxBetter(x);if(b)return wxBetterCard(x,b)}
+  for(const x of calList().filter(y=>y.sport===sport&&y.date>=T&&y.date<=end)){const b=wxBetter(x);if(b){WXSHOWN=true;return wxBetterCard(x,b)}}
   return'';
 }
 /* The person's own tap; asked again at that moment, and Undo puts both days back. */
@@ -125,7 +125,7 @@ function wxDays(sport,cur,min){
   for(let i=0;i<=WX.DAYS;i++){
     const k=addDays(T,i), d=wxFor(sport,k,min); if(!d)continue;
     const s=wxSay(d);
-    rows.push(uiRow({raw:true,cls:'wx-day'+(s.warn?' warn':''),pic:'<span class="k-ic" aria-hidden="true">'+icon(s.ic,20)+'</span>',label:esc(calDate(k,1)),sub:esc(s.text),end:k===cur?icon('check',18):'',attr:k===cur?'aria-current="date"':'',onclick:"wxDayTo('"+k+"')"}));
+    rows.push(uiRow({raw:true,cls:'wk-wrap wx-day'+(s.warn?' warn':''),pic:'<span class="k-ic" aria-hidden="true">'+icon(s.ic,20)+'</span>',label:esc(calDate(k,1)),sub:esc(s.text),end:k===cur?icon('check',18):'',attr:k===cur?'aria-current="date"':'',onclick:"wxDayTo('"+k+"')"}));
   }
   return rows.length>1?'<div class="k-group"><div class="k-sec">'+esc(t('wx.daysT'))+'</div>'+uiList(rows)+'</div>':'';
 }
@@ -148,16 +148,17 @@ function viewWeather(p){
   else{
     const w=d.win, b=x&&wxBetter(x), hz=d.haz.map(h=>wxHazCard(h,d,x,sport)).join('');
     blocks.push('<div class="wx-top">'+head+'<div class="wx-big'+(w?'':' none')+'">'+esc(w?wxT(w.from)+'–'+wxT(w.to):d.kind==='day'?wxDeg(d.lo)+'…'+wxDeg(d.hi):t('wx.noneCap'))+'</div>'+(w||d.kind==='day'?'<p class="wx-cap">'+esc(t(w?w.dark?'wx.bestDark':'wx.bestCap':'wx.dayCap'))+'</p>':'')+'</div>');
+    /* said first: air that is fine says nothing about the water */
+    if(sport==='swim')blocks.push('<div class="card wx-haz"><b>'+icon('drop',20)+'<span>'+esc(t('wx.waterT'))+'</span></b><p class="sm">'+esc(t('wx.noWater'))+'</p></div>');
     if(hz)blocks.push('<div class="k-stack">'+hz+wxIndoorBtn(sport,x)+'</div>');
     if(b)blocks.push(wxBetterCard(x,b,true));
     blocks.push(wxFacts(d,wxSun(date,m.lat,m.lon)));
     if(d.kind==='hours')blocks.push(wxHours(d));
-    if(sport==='swim')blocks.push('<p class="spl-note">'+esc(t('wx.noWater'))+'</p>');
   }
   blocks.push(wxDays(sport,date,min),'<div class="k-group"><div class="k-sec">'+esc(t('wx.place'))+'</div>'+wxPlaceRows()+'</div>',wxSwitch());
   const when=fc?fmtDate(iso(new Date(fc.upd||fc.at)),{day:'numeric',month:'short'}).replace(/\.$/,'')+', '+wxT(fc.upd||fc.at):'';
   blocks.push('<div class="k-stack wx-foot">'+(fc?'<p class="spl-note">'+esc(t(d&&d.late?'wx.asOfOld':'wx.asOf',{when:when}))+(d&&d.late?'':'. ')+' '+esc(t('wx.notSure'))+'</p>':'')+
-    '<p class="spl-note"><a href="https://www.met.no/en" target="_blank" rel="noopener">'+esc(t('wx.from'))+'</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">'+esc(t('wx.licence'))+'</a></p><p class="spl-note">'+esc(t('wx.priv'))+'</p></div>');
+    '<p class="spl-note"><a href="https://www.met.no/en" target="_blank" rel="noopener">'+esc(t('wx.from')).replace('MET Norway','<span translate="no">MET Norway</span>')+'</a>, <a translate="no" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">'+esc(t('wx.licence'))+'</a></p><p class="spl-note">'+esc(t('wx.priv'))+'</p></div>');
   return page(blocks);
 }
 

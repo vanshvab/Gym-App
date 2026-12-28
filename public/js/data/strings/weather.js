@@ -46,7 +46,8 @@ strings('wx',{
   rainSum:   ['{v} mm of rain or snow','опадів {v} мм'],
   dryDay:    ['no rain or snow','без опадів'],
   daysT:     ['The days ahead','Наступні дні'],
-  noWater:   ['The forecast has no water temperature. Check it before you get in.','Температури води в прогнозі немає. Перевір її, перш ніж заходити.'],
+  waterT:    ['Check the water first','Спершу перевір воду'],
+  noWater:   ['The forecast is for the air. It has no water temperature, waves or currents.','Прогноз лише про повітря. Температури води, хвиль і течій у ньому немає.'],
 
   /* hazards */
   'h.thunder':['Thunder possible','Можлива гроза'],

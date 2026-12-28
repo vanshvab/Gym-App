@@ -16,7 +16,7 @@
    the day the clocks change is 23 or 25 hours long by itself. */
 
 /* Bounds of a hazard. gust and wind in m/s, rain in mm an hour, heat and cold in °C as felt, thunder in %. @source S550 */
-const WX_HAZ={GUST:{bike:13.9,run:17.2,swim:10.8},WIND:{bike:10.8,run:13.9,swim:8},RAIN:7.6,HEAT:32,HEAT_HIGH:39,COLD:-28,THUNDER:25};
+const WX_HAZ={GUST:{bike:13.9,run:17.2,swim:10.8},WIND:{bike:10.8,run:13.9,swim:8},RAIN:7.6,HEAT:32,COLD:-28,THUNDER:25};
 /* Ice: frost now and any water that fell in the hours before; or frost in those hours, an air no warmer than NOW and enough
    water (mm) that a trace would not call a whole mild day icy. @source S551 */
 const WX_ICE={BACK_H:12,FROST:0,NOW:3,WET:0.1,WET_MILD:0.5};
