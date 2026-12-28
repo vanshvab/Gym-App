@@ -1,6 +1,6 @@
 /* OVERHUMAN — Strategy's goal card when there is no recent weigh-in.
 
-   What Ivan's real data showed (7 Dec, audit of the nutrition zone): with no
+   What a whole data showed (7 Dec, audit of the nutrition zone): with no
    weigh-in in the last 30 days the card read "— кг зараз" next to
    "±0 кг на тиждень", while the rate beside it said "+0,18% ваги на тиждень".
    ±0 was a number nobody measured: the share is known, its kilograms are not.

@@ -32,9 +32,9 @@ const TREND_WARM = 180;       // days the trend is run in before the stretch tha
    fourth day. When the rhythm changed inside the window the two ends lagged
    by different amounts, and the difference read as weight change: on a
    steady 0.7 kg a week, simulated, measured expenditure came out −160 kcal a
-   day (daily, then every fourth day) to +480 (weekly, then daily) — and on
-   the owner's real weigh-ins the trend sat at 84.8 kg while the last three
-   were 85.4, 84.4 and 82.6 (audit A4, 11 Dec). Interpolated, every rhythm
+   day (daily, then every fourth day) to +480 (weekly, then daily) — and with
+   uneven weigh-ins the trend could sit above every one of the last three
+   (audit A4, 11 Dec). Interpolated, every rhythm
    is within ±10 kcal; a daily weigher's trend is exactly what it was.
    NUTRITION.md has the consequences. */
 function trendSeries(days){
@@ -691,7 +691,7 @@ function cutFloor(ph,w){
 /* The floor a single day is held to on a cut. The plan's own figure when one
    has been written; until then (the starting estimate, the manual style) the
    same floor worked out from today's trend weight — a day used to run free
-   there, and Ivan's rest day landed at 2 094 kcal under a floor of 2 154.
+   there, and a rest day could land under the floor.
    Reads only: nothing is written while targets are drawn. */
 function dayFloor(){
   /* The phase is the decision; profile.goal is a second copy of it that can

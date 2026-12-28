@@ -184,19 +184,19 @@ t('N3: "Як складено програму" said "over 14 days" for a plan m
 
 /* ---------- N9: progress to goal from the weight trend alone ---------- */
 t('N9: Food › Analytics "Progress to goal" said "Not enough data" with three weeks of weigh-ins and no food log — it judges the pace now',()=>{
-  const A=lifter('2025-10-25'); A.ST.food.log=[];
+  const A=lifter('2025-10-27'); A.ST.food.log=[];
   ok(A.checkIn()===null,'precondition: no food, no check-in');
-  /* by hand, ordinary least squares on the seven weigh-ins of 4–25 Oct
-     (x = days since 4 Oct: 7 12 13 17 18 19 20; kg 87.5 86.4 87.5 86.7 86.8 87.0 87.1) */
-  const xs=[7,12,13,17,18,19,20], ys=[87.5,86.4,87.5,86.7,86.8,87.0,87.1];
+  /* by hand, ordinary least squares on the seven weigh-ins of 6–27 Oct
+     (x = days since 6 Oct: 3 6 9 12 15 18 20; kg 81.4 80.7 80.5 80.6 81.0 79.9 80.7) */
+  const xs=[3,6,9,12,15,18,20], ys=[81.4,80.7,80.5,80.6,81,79.9,80.7];
   const mx=xs.reduce((a,b)=>a+b)/7, my=ys.reduce((a,b)=>a+b)/7;
   const b=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/xs.reduce((a,x)=>a+(x-mx)*(x-mx),0);
   const pc=A.paceNow();
   ok(pc,'a verdict');
-  is(pc.got,Math.round(b*7*100)/100,'kg a week');          // −0.21
-  /* the recommended cut, 0.5–0.75 % of 87.0 kg: −0.65 … −0.43 */
-  is([pc.lo,pc.hi],[-0.65,-0.43]);
-  /* −0.21 is 0.22 short of −0.43, inside the slope's own error 0.26 → "edge" */
+  is(pc.got,Math.round(b*7*100)/100,'kg a week');          // −0.29
+  /* the recommended cut, 0.5–0.75 % of 80.69 kg: −0.61 … −0.40 */
+  is([pc.lo,pc.hi],[-0.61,-0.4]);
+  /* −0.29 is 0.11 short of −0.40, inside the slope's own error 0.19 → "edge" */
   is(pc.status,'edge');
 });
 

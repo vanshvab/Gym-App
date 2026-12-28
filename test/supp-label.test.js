@@ -28,7 +28,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/supp.js',
   /* the card and its sheet, drawn as strings (no DOM: kit.js guards its listeners) */
   'ui/icons.js','ui/kit.js','ui/screen-supps.js'];
-const GARMIN=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const GARMIN=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 
 function boot(nowIso){
   const NOW=new Date(nowIso).getTime();

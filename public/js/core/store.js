@@ -172,7 +172,7 @@ function stampAt(){
 /* ---------- reads kept between draws ----------
    A screen asks the same heavy question many times in one draw and again on
    every tap: the Food tab's strip of 42 days asked for each day's kind of
-   training, which walked 7 weeks of 770 watch activities and every session
+   training, which walked 7 weeks of hundreds of watch activities and every session
    42 times — 220 ms of a 265 ms draw on a phone (perf, 11 Dec). stMemo keeps
    an answer until anything it may have read could have moved:
      - every save() (all edits go through it) starts a new generation;

@@ -15,8 +15,8 @@
    A target muscle gets 1 set, an assisting one 0.5 (IND_SET, S20).
    Expected values are worked out here by hand, never read off volumeOf().
 
-   Ivan's real export (test/fixtures/real/hevy-ivan-full-anon.csv, 145
-   workouts) logs none of the five, counted off the CSV titles below, so his
+   A Hevy export (test/fixtures/made/hevy-full.csv, 202
+   workouts) logs none of the five, counted off the CSV titles below, so its
    weekly sets per muscle do not move: the test measures that too.
 
      node test/catalogue-review-1221.test.js                                   */
@@ -57,9 +57,9 @@ const SPEC={
 };
 
 const A=boot();
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 A.hevyImport(CSV);
-ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 workouts');
+ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: the export imports 202 workouts');
 Object.keys(SPEC).forEach(id=>ok(A.exById(id),'ASSUMPTION BROKEN: no catalogue entry '+id));
 
 const sets=n=>Array.from({length:n},()=>({w:40,reps:10,done:true}));
@@ -96,7 +96,7 @@ t('Band Deadlift still waits for decision D9: glutes the target',()=>{
   const e=A.exById('s_band_deadlift'); is([e.pri,e.sec],[['glutes'],['hams','erectors']]);
 });
 
-/* ---- Ivan's real history, before and after ---- */
+/* ---- an imported history, before and after ---- */
 const TITLES=/side plank|renegade|snatch|band back extension|kroc/i;
 const csvTitles=[...new Set(CSV.split('\n').slice(1).map(l=>{const m=l.match(/^(?:"[^"]*"|[^,]*),(?:"[^"]*"|[^,]*),(?:"[^"]*"|[^,]*),(?:"[^"]*"|[^,]*),("[^"]*"|[^,]*)/);return m?m[1].replace(/"/g,''):''}))];
 function withBefore(fn){
@@ -107,7 +107,7 @@ t('the history the expectations were worked out on: none of the six, nor a Kroc 
   ok(csvTitles.length>50,'ASSUMPTION BROKEN: titles read off the CSV: '+csvTitles.length);
   is(csvTitles.filter(x=>TITLES.test(x)),[]);
 });
-t('Ivan\'s history: no muscle moves',()=>{
+t('that history: no muscle moves',()=>{
   const after=A.volumeOf(A.ST.sessions), before=withBefore(()=>A.volumeOf(A.ST.sessions));
   is([sorted(after.dir),sorted(after.ind)],[sorted(before.dir),sorted(before.ind)]);
 });

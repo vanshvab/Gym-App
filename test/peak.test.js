@@ -408,43 +408,43 @@ t('property: for any max 40–300 kg, every heavy week leaves at least one rep i
   }
 });
 
-/* ---------- rule E: the owner's real files, together ----------
-   hevy-ivan-full-anon.csv and hevy-measures-anon.csv through the real importers, the Garmin
-   nights next to them (garmin-ivan-anon.json). On 2 Oct 2025 two lifts have 6+ sessions in
-   the 8 weeks before. The row of 29 Sep, by hand: 90 kg × 7 at RPE 8.5 = 1.5 in reserve →
-   90 × (1 + 8.5 / 30) = 115.5 kg. Attempts: 115.5 × 0.92 = 106.26 → 107.5; × 0.96 = 110.88
-   → 110; × 1.02 = 117.81 → 117.5. */
+/* ---------- rule E: the imported files, together ----------
+   hevy-full.csv and hevy-measures.csv through the importers, the Garmin
+   nights next to them (garmin.json). On 2 Sep 2025 four lifts have 6+ sessions in
+   the 8 weeks before. The Romanian deadlift of 26 Aug, by hand: 90 kg × 8 at RPE 8.5 = 1.5 in
+   reserve → 90 × (1 + 9.5 / 30) = 118.5 kg. Attempts: 118.5 × 0.92 = 109.02 → 110; × 0.96 =
+   113.76 → 115; × 1.02 = 120.87 → 120. */
 function bootReal(){
   const saved=FILES.slice();
   FILES.push('domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js');
   let B;try{B=boot()}finally{FILES.length=0;saved.forEach(f=>FILES.push(f))}
   B.ST.sessions=[];B.ST.mesos=[];B.ST.learn={on:true,dec:{}};
-  B.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
-  B.measureImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-measures-anon.csv'),'utf8'));
-  B.ST.daily=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).days;
+  B.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
+  B.measureImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-measures.csv'),'utf8'));
+  B.ST.daily=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8')).days;
   return B;
 }
-const R=bootReal(), RD='2025-10-02', ROW=R.CAT.find(e=>e.name==='Barbell Row').id;
-t('real import: the row qualifies at 115.5 kg from 29 Sep, the attempts are 107.5 → 110 → 117.5',()=>{
-  const c=R.peakCands(RD), row=c.find(x=>x.id===ROW);
-  ok(row&&row.ok,'the row qualifies');
-  near(row.base.full,115.5,1e-9,'1RM');is(row.base.date,'2025-09-29');
-  const p={lifts:[ROW],weeks:4,start:RD,test:RD,base:{[ROW]:row.base.full},put:{}};
-  is(R.peakAttempts(p,ROW,RD).map(a=>a.w),[107.5,110,117.5]);
+const R=bootReal(), RD='2025-09-02', RDL=R.CAT.find(e=>e.name==='Romanian Deadlift').id;
+t('import: the Romanian deadlift qualifies at 118.5 kg from 26 Aug, the attempts are 110 → 115 → 120',()=>{
+  const c=R.peakCands(RD), row=c.find(x=>x.id===RDL);
+  ok(row&&row.ok,'the lift qualifies');
+  near(row.base.full,118.5,1e-9,'1RM');is(row.base.date,'2025-08-26');
+  const p={lifts:[RDL],weeks:4,start:RD,test:RD,base:{[RDL]:row.base.full},put:{}};
+  is(R.peakAttempts(p,RDL,RD).map(a=>a.w),[110,115,120]);
 });
-t('real import, used: a peak started on a plan made of the real lifts runs inside it, and the test day reads the real night',()=>{
-  const m=R.newMeso({name:'Real',weeks:4,days:[{name:'Upper',slots:[{exId:ROW,sets:4},{exId:R.CAT.find(e=>e.name==='Lat Pulldown').id,sets:3}]}]});
+t('import, used: a peak started on a plan made of the imported lifts runs inside it, and the test day reads that night',()=>{
+  const m=R.newMeso({name:'Real',weeks:4,days:[{name:'Upper',slots:[{exId:RDL,sets:4},{exId:R.CAT.find(e=>e.name==='Lat Pulldown').id,sets:3}]}]});
   R.ST.mesos.push(m);m.active=true;
-  const p=R.peakNew(m,[ROW],4,RD);m.peak=p;
-  is(p.base[ROW],115.5);
+  const p=R.peakNew(m,[RDL],4,RD);m.peak=p;
+  is(p.base[RDL],118.5);
   const day=R.peakDay(m,p,0,1,RD);
-  /* week 1: 4 × 3 at 85 % = 98.2 → 97.5; the pulldown at half its 3 sets = 2 */
-  is([day[0].work.w,day[0].sets,day[1].sets],[97.5,4,2]);
-  /* 5 Oct 2025: 330 min asleep — under the 6 h line — so the test day suggests postponing, in minutes */
-  const r=R.peakReady('2025-10-05');
-  is([r.bad,r.sleep],[true,330]);
+  /* week 1: 4 × 3 at 85 % = 100.7 → 100; the pulldown at half its 3 sets = 2 */
+  is([day[0].work.w,day[0].sets,day[1].sets],[100,4,2]);
+  /* 28 Aug 2025: 342 min asleep — under the 6 h line — so the test day suggests postponing, in minutes */
+  const r=R.peakReady('2025-08-28');
+  is([r.bad,r.sleep],[true,342]);
 });
-t('real import, synced: two devices\' copies of the plan — the later choice wins whole, the other\'s days stay',()=>{
+t('import, synced: two devices\' copies of the plan — the later choice wins whole, the other\'s days stay',()=>{
   const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
   const keyFn=new Function(src.slice(src.indexOf('function syncKey'),src.indexOf('}',src.indexOf('function syncKey'))+1)+';return syncKey')();
   const line=re=>{const x=src.match(re);if(!x)throw new Error('sync.js changed: '+re);return x[0]};
@@ -459,23 +459,23 @@ t('real import, synced: two devices\' copies of the plan — the later choice wi
   const off=JSON.parse(JSON.stringify(phone));off.mesos[0].peak={lifts:[],off:true,at:m.peak.at+5000};
   is(merge(phone,off).mesos[0].peak.off,true,'a stop travels as a value');
 });
-t('real import, exported: the backup carries the block and a fresh device reads the same plan back',()=>{
+t('import, exported: the backup carries the block and a fresh device reads the same plan back',()=>{
   const json=JSON.stringify(R.ST), back=JSON.parse(json);
   const m=back.mesos[back.mesos.length-1];
-  is([m.peak.lifts,m.peak.base[ROW],m.peak.test],[[ROW],115.5,R.ST.mesos[R.ST.mesos.length-1].peak.test]);
+  is([m.peak.lifts,m.peak.base[RDL],m.peak.test],[[RDL],118.5,R.ST.mesos[R.ST.mesos.length-1].peak.test]);
   const save=R.ST;R.ST=back;
   try{is(R.peakOf(R.ST.mesos[R.ST.mesos.length-1]).test,m.peak.test)}finally{R.ST=save}
 });
-/* Regression: the owner's rows were logged at 70, 80, 90 kg, so the validator learned a 10 kg
-   step and took 107.5 and 117.5 for typos — the new record was left out of every best. */
-t('real import, recorded: the test\'s third attempt becomes the row\'s real best — not called a typo off the usual 10 kg step',()=>{
+/* Regression: the sets were logged at 70, 80, 90 kg, so the validator learned a 10 kg
+   step and took an attempt off that grid for a typo — the new record was left out of every best. */
+t('import, recorded: the test\'s third attempt becomes the lift\'s real best — not called a typo off the usual 10 kg step',()=>{
   const m=R.ST.mesos[R.ST.mesos.length-1], p=m.peak;p.test=RD;
   const d=R.peakTestDraft(m,p,RD);
-  R.peakAttemptSet(d,ROW,1,'easy');R.peakAttemptSet(d,ROW,2,'easy');R.peakAttemptSet(d,ROW,3,'hard');
+  R.peakAttemptSet(d,RDL,1,'easy');R.peakAttemptSet(d,RDL,2,'easy');R.peakAttemptSet(d,RDL,3,'hard');
   R.ST.draft=d;ok(R.commitSession(d,{}),'saved');
-  const b=R.liftBests(ROW,RD);
-  /* 117.5 × 1 at RIR 0: its own max, past the 29 Sep 115.5 */
-  is([b.real.w,b.real.reps],[117.5,1]);near(b.est.kg,117.5,1e-9);
+  const b=R.liftBests(RDL,RD);
+  /* 120 × 1 at RIR 0: its own max, past the 26 Aug 118.5 */
+  is([b.real.w,b.real.reps],[120,1]);near(b.est.kg,120,1e-9);
   is(R.ST.sessions.find(x=>x.peak==='test').entries[0].sets.filter(x=>x.odd).length,0,'no attempt marked odd');
   ok(m.peak.done&&m.peak.done.date===RD,'the block is over');
 });

@@ -1,7 +1,7 @@
 /* OVERHUMAN — strength falling on a cut, offered in Food's Suggested changes (feature A, the card's logic)
    Ivan, 21 Dec: «Окей, тоді так і робимо» (variant 2: Food's Suggested changes). Rule S146.
 
-   Real data, as test/learn-cut.test.js: the owner's Hevy history (145 workouts) and made-up
+   The data, as in test/learn-cut.test.js: a Hevy history (201 workouts) and
    weigh-ins placed so the last one is on 1 Nov 2025; a recommended cut (0.5–0.75 % a week) from
    1 Oct. The clock of the whole domain is set to 1 Nov 2025 12:00, so "today" is that day.
 
@@ -39,7 +39,7 @@ function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.lo
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),(m?m+': ':'')+JSON.stringify(a)+' ≠ '+JSON.stringify(b));
 
-A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
+A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
 const SESS=JSON.stringify(A.ST.sessions);
 const BW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8')).weighins;
 const ASOF='2025-11-01';

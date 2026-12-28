@@ -36,7 +36,7 @@
   Effort / exercise-type multipliers, zone tables and Form word bounds are marked conventions.
 
 ## Data bugs found on the owner's account (handed to the coordinator)
-- Every Hevy session is in the state twice (292 for 147) → ⌚ P0.
+- Every Hevy session is in the state twice → ⌚ P0.
 - Garmin RPE 1 is read as 10 (`garminActivity`: raw 10…100, only > 10 is divided) → ⌚ P0.
 - Probably: `dayTargets()` takes a rest day under the energy floor when `food.plan.floor` is
   empty → 💊.

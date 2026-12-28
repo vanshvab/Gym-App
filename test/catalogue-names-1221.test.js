@@ -8,11 +8,10 @@
    Ukrainian; the id and the old name stay, so history, imports and search
    find the same movement (the 14 Dec rename rule, catalogue-audit-1214).
 
-   Ivan's real export (test/fixtures/real/hevy-ivan-full-anon.csv) logs
-   Triceps Kickback (Cable) 15 work sets and Walking Lunge (Dumbbell) 3 (and a warm-up),
+   A Hevy export (test/fixtures/made/hevy-full.csv) logs
+   Triceps Kickback (Cable) 12 work sets and Walking Lunge (Dumbbell) 4,
    counted off the CSV: after the rename they land on the same ids.
-
-     node test/catalogue-names-1221.test.js                                   */
+*/
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js',
@@ -70,15 +69,15 @@ t('the Hevy titles land where they did',()=>{
 t('the lunges keep their stretch tag (LEN1 lists them by name)',()=>{
   ['s_walking_lunge','s_reverse_lunge'].forEach(id=>{const e=A.exById(id); is([id,e.len,e.g],[id,1,'squat'])});
 });
-t('Ivan\'s history: the kickback and walking-lunge sets land on the same ids',()=>{
-  const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
-  /* work sets off the CSV itself: the title column, set_type not warmup (one warm-up lunge set) */
+t('an imported history: the kickback and walking-lunge sets land on the same ids',()=>{
+  const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
+  /* work sets off the CSV itself: the title column, set_type not warmup */
   const rows=CSV.split('\n').slice(1), work=title=>rows.filter(l=>l.indexOf(','+title+',')>0&&!/,warmup,/.test(l)).length;
-  is([work('Triceps Kickback (Cable)'),work('Walking Lunge (Dumbbell)')],[15,3],'ASSUMPTION BROKEN: CSV rows ');
+  is([work('Triceps Kickback (Cable)'),work('Walking Lunge (Dumbbell)')],[12,4],'ASSUMPTION BROKEN: CSV rows ');
   A.hevyImport(CSV);
-  ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 workouts');
+  ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: the export imports 202 workouts');
   const count=id=>A.ST.sessions.reduce((s,x)=>s+x.entries.filter(e=>e.exId===id).reduce((a,e)=>a+e.sets.filter(z=>!z.warm).length,0),0);
-  is([count('s_cable_kickback'),count('s_walking_lunge')],[15,3]);
+  is([count('s_cable_kickback'),count('s_walking_lunge')],[12,4]);
 });
 
 console.log(pass+' passed, '+fail+' failed');

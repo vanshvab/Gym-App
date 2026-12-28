@@ -2,7 +2,7 @@
    Through the shipped Worker over the real schema (test/worker-harness.js).
    Anthropic is stood in at the network, answering in its published Messages
    envelope (the same shape test/worker-ai.test.js uses), and what it "says" is the
-   real program and the real history in the reader's JSON shape
+   real program and the history in the reader's JSON shape
    (test/import-fixtures.js). The picture sent is a real JPEG from the
    fixtures.
 

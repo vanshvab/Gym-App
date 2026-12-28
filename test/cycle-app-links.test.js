@@ -2,7 +2,7 @@
 
    The four places a logged cycle reaches outside its own screen, each on
    data put together: the Period Calendar history (a made-up person, through the real
-   reader into the real private store) and the real weigh-ins
+   reader into the real private store) and the weigh-ins
    (bodyweight.json), with the clock frozen.
      the weight chart   a red mark on a first day, a grey one on a weigh-in
                         taken on a water day — sorted again here by hand;
@@ -51,7 +51,7 @@ const BW=JSON.parse(fs.readFileSync(path.join(MADE,'bodyweight.json'),'utf8')).w
 
 t('weight chart: a first-day mark in the cycle\'s own colour (it was red, the colour that judges: audit C19), a grey one on each water-day weigh-in',async()=>{
   const {A,r}=await her('2026-04-22');
-  /* the real weigh-ins, the last on 22 Apr; and one more placed on the first day itself, 21 Apr */
+  /* the weigh-ins, the last on 22 Apr; and one more placed on the first day itself, 21 Apr */
   const pts=BW.map(w=>({date:plus('2026-04-22',-w.daysAgo),v:w.kg})).reverse().concat([]);
   pts.splice(pts.length-1,0,{date:'2026-04-21',v:83});
   const starts=r.periods.map(p=>p.start);

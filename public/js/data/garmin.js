@@ -97,8 +97,7 @@ function garminWrite(pf,batch){
 }
 
 /* ---------- the watch's strength sets, as workouts (audit G3, 15 Dec) ----------
-   2,604 sets Ivan's watch logged between October 2023 and August 2025 — the
-   year and a half before Hevy — sat on the activities, read by the activity
+   The sets a watch logged in the years before Hevy sat on the activities, read by the activity
    card alone. Volume against MEV and MRV, records, e1RM and the exercise
    history read workouts, so for them that time was empty, and a lifter who
    logs only on a Garmin had no training history at all.

@@ -12,8 +12,8 @@
    later workouts again, in the order they were first read, each seeing only
    the workouts logged when it was first read.
 
-   Real data: the owner's Hevy export through the real importer; his 28 Oct–4 Nov
-   week is week 1 of a five-week block, 11–15 Nov week 2 (as rp-week-sets).
+   The data: a Hevy export through the real importer; its week of 4–9 Aug 2025
+   is week 1 of a five-week block, 11–16 Aug week 2 (as rp-week-sets).
    Expected values by hand (the neck add, from RP's table, as rp-week-sets).
 
      node test/feedback-forget.test.js                                      */
@@ -44,15 +44,15 @@ let pass=0,fail=0;
 function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
 const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))};
 const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 
-const W1=[['2025-10-28',0],['2025-10-30',1],['2025-11-01',2],['2025-11-03',3],['2025-11-04',4],['2025-10-31',5]];
-const W2=[['2025-11-11',0],['2025-11-12',1],['2025-11-15',2],['2025-11-13',5]];
+const W1=[['2025-08-04',0],['2025-08-05',1],['2025-08-06',2],['2025-08-07',3],['2025-08-08',4],['2025-08-09',5]];
+const W2=[['2025-08-11',0],['2025-08-12',1],['2025-08-13',2],['2025-08-16',5]];
 const NAMES=['Upper Heavy','Lower Heavy','Upper Light','Lower Light','Arms','Weak Points'];
 function block(){
   const A=boot();A.hevyImport(CSV);
-  A.ST.sessions=A.ST.sessions.filter(s=>s.date<='2025-11-15');
-  const at=d=>{const s=A.ST.sessions.find(x=>x.date===d);ok(s,'ASSUMPTION BROKEN: no real session on '+d);return s};
+  A.ST.sessions=A.ST.sessions.filter(s=>s.date<='2025-08-16');
+  const at=d=>{const s=A.ST.sessions.find(x=>x.date===d);ok(s,'ASSUMPTION BROKEN: no session on '+d);return s};
   const days=W1.map(([d,i])=>({name:NAMES[i],slots:at(d).entries.filter(e=>A.exCountsVolume(A.exById(e.exId))).map(e=>({exId:e.exId,sets:A.workSets(e).length}))}));
   const m=A.newMeso({name:'b',days,weeks:5,startRIR:3,endRIR:0});
   A.ST.mesos.push(m);m.active=true;
@@ -68,12 +68,12 @@ const del=(A,id)=>{A.dropRec('sess',id);A.ST.sessions=A.ST.sessions.filter(s=>s.
 const live=mus=>Object.keys(mus||{}).filter(k=>mus[k]).sort();
 
 t('delete a workout whose feedback added sets: next week\'s planned sets are back to what they were',()=>{
-  /* 11 Nov, Upper Heavy, every muscle "healed well, good pump". By hand (as rp-week-sets): neck and front of
+  /* 11 Aug, Upper Heavy, every muscle "healed well, good pump". By hand (as rp-week-sets): neck and front of
      the neck have no slot on Upper Heavy; the plan trains them on Weak Points, so each gains one set there from
      week 3: 3 -> 4. Deleting the workout puts them back to 3, and every other planned number with them. */
   const{A,m,at}=block(), before=plan(m), w3=A.plannedDirect(m,3);
   is([w3.neck,w3.neckflex],[3,3],'ASSUMPTION BROKEN: week-3 neck sets before ');
-  const s=at('2025-11-11'); feed(A,m,s);
+  const s=at('2025-08-11'); feed(A,m,s);
   const w3b=A.plannedDirect(m,3);
   is([w3b.neck,w3b.neckflex],[4,4],'the workout added its sets: ');
   is(del(A,s.id),true,'rolled back: ');
@@ -84,13 +84,13 @@ t('delete a workout whose feedback added sets: next week\'s planned sets are bac
 });
 
 t('delete the first of three workouts: the plan is the one the other two make on their own, read in the same order',()=>{
-  /* Independent: a second block where the 11 Nov workout was never there, the other two read in the same order. */
-  const X=block(), Y=block(), order=['2025-11-11','2025-11-12','2025-11-13'];
+  /* Independent: a second block where the 11 Aug workout was never there, the other two read in the same order. */
+  const X=block(), Y=block(), order=['2025-08-11','2025-08-12','2025-08-13'];
   order.forEach(d=>feed(X.A,X.m,X.at(d)));
-  const gone=X.at('2025-11-11').id;
-  Y.A.ST.sessions=Y.A.ST.sessions.filter(s=>s.date!=='2025-11-11');
+  const gone=X.at('2025-08-11').id;
+  Y.A.ST.sessions=Y.A.ST.sessions.filter(s=>s.date!=='2025-08-11');
   order.slice(1).forEach(d=>feed(Y.A,Y.m,Y.at(d)));
-  ok(plan(X.m)!==plan(Y.m),'ASSUMPTION BROKEN: the 11 Nov workout changed nothing the others did not');
+  ok(plan(X.m)!==plan(Y.m),'ASSUMPTION BROKEN: the 11 Aug workout changed nothing the others did not');
   is(del(X.A,gone),true);
   is(plan(X.m),plan(Y.m),'planned sets: ');
   is(JSON.stringify(X.A.plannedDirect(X.m,3)),JSON.stringify(Y.A.plannedDirect(Y.m,3)),'week 3 by muscle: ');
@@ -100,37 +100,37 @@ t('delete the first of three workouts: the plan is the one the other two make on
 
 t('the workout read after the deleted one is read again, after it, on the plan without it',()=>{
   const X=block(), Y=block();
-  Y.A.ST.sessions=Y.A.ST.sessions.filter(s=>s.date!=='2025-11-11');
-  feed(Y.A,Y.m,Y.at('2025-11-12'));
-  feed(X.A,X.m,X.at('2025-11-11'));feed(X.A,X.m,X.at('2025-11-12'));
-  const gone=X.at('2025-11-11').id;
+  Y.A.ST.sessions=Y.A.ST.sessions.filter(s=>s.date!=='2025-08-11');
+  feed(Y.A,Y.m,Y.at('2025-08-12'));
+  feed(X.A,X.m,X.at('2025-08-11'));feed(X.A,X.m,X.at('2025-08-12'));
+  const gone=X.at('2025-08-11').id;
   del(X.A,gone);
-  const r=X.m.fx[X.at('2025-11-12').id]; ok(r&&r.n===3,'read again, third: '+JSON.stringify(r&&r.n));
+  const r=X.m.fx[X.at('2025-08-12').id]; ok(r&&r.n===3,'read again, third: '+JSON.stringify(r&&r.n));
   is(X.m.fx[gone],false,'the deleted one\'s record is written false: ');
   is(plan(X.m),plan(Y.m));
 });
 
 t('delete the first workout of the block: a muscle the next one trained for the first time is not given a set',()=>{
-  /* As the app logs them: each week-1 workout enters the history when it is finished and is read then. On 28 Oct
-     side delts were trained first; on 31 Oct (Weak Points) they were trained again, so 31 Oct added a set. Delete
-     28 Oct: 31 Oct is now the first time side delts were trained, and a first time adds nothing (RP: no earlier
-     session to have been sore from). Read again, 31 Oct must not count 1 Nov, logged after it, as an earlier one.
-     Independent: a block where 28 Oct never happened. */
+  /* As the app logs them: each week-1 workout enters the history when it is finished and is read then. On 4 Aug
+     the chest was trained first; on 6 Aug (Upper Light) it was trained again, so 6 Aug added a set. Delete
+     4 Aug: 6 Aug is now the first time the chest was trained, and a first time adds nothing (RP: no earlier
+     session to have been sore from). Read again, 6 Aug must not count 9 Aug, logged after it, as an earlier one.
+     Independent: a block where 4 Aug never happened. */
   const order=W1.map(x=>x[0]).sort();
   const run=(B,dates)=>{const all=B.A.ST.sessions, wk=new Set(W1.concat(W2).map(([d])=>B.at(d).id));
     B.A.ST.sessions=all.filter(s=>!wk.has(s.id));
     return dates.map(d=>{const s=all.find(x=>x.date===d);B.A.ST.sessions.push(s);return feed(B.A,B.m,s)})};
-  const X=block(), Y=block(), gone=X.at('2025-10-28').id;
-  const r=run(X,order), sd=r[2].find(x=>x.k==='sdelt');
-  ok(sd&&sd.why==='add'&&sd.d===1,'ASSUMPTION BROKEN: 31 Oct side delts '+JSON.stringify(sd));
+  const X=block(), Y=block(), gone=X.at('2025-08-04').id;
+  const r=run(X,order), sd=r[2].find(x=>x.k==='chest');
+  ok(sd&&sd.why==='add'&&sd.d===1,'ASSUMPTION BROKEN: 6 Aug chest '+JSON.stringify(sd));
   run(Y,order.slice(1));
   del(X.A,gone);
   is(plan(X.m),plan(Y.m),'planned sets: ');
-  is(X.A.plannedDirect(X.m,2).sdelt,Y.A.plannedDirect(Y.m,2).sdelt,'week-2 side delts: ');
+  is(X.A.plannedDirect(X.m,2).chest,Y.A.plannedDirect(Y.m,2).chest,'week-2 chest: ');
 });
 
 t('a set count changed by hand since the workout stays as it was typed',()=>{
-  const{A,m,at}=block(), s=at('2025-11-11');
+  const{A,m,at}=block(), s=at('2025-08-11');
   feed(A,m,s);
   /* the Weak Points day carries the neck add; the lifter sets its first neck movement's week 3 to 6 by hand */
   const wp=m.days[5], si=wp.slots.findIndex(sl=>A.exById(sl.exId).pri.indexOf('neck')>=0);
@@ -141,7 +141,7 @@ t('a set count changed by hand since the workout stays as it was typed',()=>{
 });
 
 t('a workout read before the record existed: deleting it changes nothing, as before',()=>{
-  const{A,m,at}=block(), s=at('2025-11-11');
+  const{A,m,at}=block(), s=at('2025-08-11');
   feed(A,m,s); delete m.fx[s.id];                 // as a workout logged before this release
   const p=plan(m);
   is(del(A,s.id),false);

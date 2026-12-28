@@ -134,8 +134,8 @@ const bfDays=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(
    trendSeries in domain/nutrition.js), never one weigh-in. A single weigh-in
    moves a kilo or two a day with water and food in the gut; read as a change
    in weight it moved the estimate with it — about half a point a kilo — so
-   on the owner's card the number went 14.x → 15.1 % overnight with no new
-   reading while the trend was falling 0.3 kg a week, and on a day with no
+   the number on the card went up overnight with no new
+   reading while the trend was falling, and on a day with no
    weigh-in within three days it fell back to the reading as taken (Ivan,
    14 Dec). With no trend on either day nothing is carried. */
 const bfKg=v=>typeof v==='number'&&isFinite(v)&&v>25?v:null;

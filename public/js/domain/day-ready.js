@@ -151,7 +151,7 @@ const BUDGET={MIN_IN:2,MAIN:2,ALL:3};                                  // @sourc
 
 /* The whole-body inputs that have a baseline on `date`, each {k, v, usual, low, lvl}.
    With `need`, the Form is not read when the night's three cannot reach
-   `need` inputs with it: it walks every day of the Load history (770 watch
+   `need` inputs with it: it walks every day of the Load history (hundreds of
    activities: about 60 ms, 4 times that on a phone, after every save), and
    the answer would be silence either way. */
 function budgetInputs(date,need){

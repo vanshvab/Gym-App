@@ -58,8 +58,8 @@ const isWork=s=>!!(s&&s.done&&!s.warm&&(s.reps>0||s.sec>0||s.km>0)&&!s.odd);
 const workSets=en=>((en&&en.sets)||[]).filter(isWork);
 /* The sets a COUNT of sets reads: a movement that is volume (exCountsVolume —
    lifts and holds). A timed block of warming up or cardio is a part of the
-   session, not a set: Ivan's "Warm Up", one block in 125 of 145 sessions, made
-   "Sets" read 188 for 30 days that held 178 working sets, and "RIR not
+   session, not a set: a "Warm Up", one block in most sessions, made
+   "Sets" read more than the working sets, and "RIR not
    logged" counted it every time (audit T6). Volume per muscle already left it
    out. */
 const entryCounted=en=>{
