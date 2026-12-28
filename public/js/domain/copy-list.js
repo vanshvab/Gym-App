@@ -9,7 +9,7 @@
 const COPY_GROUPS=[
   {k:'train',ic:'barbell',hue:'train',holds:['sessions','mesos','plans','planDraft','draftIn','cal','stw','prep','customEx','exNotes','exAliases','exOv','oddOk','learn','weekly','recap',
     'profile.goal','profile.aim','profile.focus','profile.level','profile.sports','profile.day','profile.week','profile.event','profile.lm','profile.lmSet','profile.mobility','profile.swapRun','profile.exNote']},
-  {k:'injury',ic:'warn',hue:'health',fresh:true,holds:['soreLog','profile.inj','profile.injBack','profile.limb','profile.events',
+  {k:'injury',ic:'warn',hue:'health',fresh:true,holds:['soreLog','profile.inj','profile.injBack','profile.limb','profile.events','profile.marks',
     'inj.area','inj.how','inj.since','inj.off','inj.dx','inj.clinic','limb.limb','limb.side','limb.since','events.kind','events.date','events.note','events.end']},
   {k:'watch',ic:'watch',hue:'health',fresh:true,holds:['daily','sleepFix','activities','extGone','thr','mind',
     'daily.sleep','daily.hrv','daily.rhr','daily.stress','daily.resp','daily.spo2','daily.bb','daily.steps','daily.akcal','daily.im','daily.ready','daily.acute','daily.chronic','daily.acwr','daily.vo2r','daily.vo2c']},

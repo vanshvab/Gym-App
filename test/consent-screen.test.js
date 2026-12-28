@@ -98,6 +98,12 @@ async function run(lang){
    under wording 1 — which said the cycle never leaves the phone — keeps its cycle on the phone and is asked
    once whether to keep it with the account too; "not now" is asked again no sooner than 30 days later.
    Real first days from the de-identified Period Calendar backup. */
+/* The push itself is waited for, not a fixed time: an answer starts a sync of its own, and a change made while
+   it runs goes with the next one. What never arrives comes back as it is, and the check on it fails. */
+async function pushed(page,stored,word){
+  for(let i=0;i<60&&stored().indexOf(word)<0;i++)await page.waitForTimeout(250);
+  return stored();
+}
 async function runCycle(lang){
   const W=await H.boot();
   const a=W.user('vera','Vera',{syncV:'1'});              // both consents given, wording 1
@@ -117,8 +123,8 @@ async function runCycle(lang){
   await p.page.click('#scrim .cnsheet [data-yes]');
   await p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"]',{timeout:8000});
   o.first=await asked();
-  await p.page.evaluate("ST.profile.name='Vera';save();syncNow(false)"); await p.page.waitForTimeout(1000);
-  o.beforeYes=stored();
+  await p.page.evaluate("ST.profile.name='Vera';save();syncNow(false)");
+  o.beforeYes=await pushed(p.page,stored,'Vera');
   await p.page.click('#scrim .cnsheet [data-no]');
   await p.page.waitForFunction(()=>!document.querySelector('#scrim .cnsheet'),null,{timeout:8000});
   o.laterKept=await p.value("JSON.parse(localStorage.getItem('overhuman.private.v1')).later>0");
@@ -164,8 +170,8 @@ async function runNew(lang){
   }
   await p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"]',{timeout:8000});
   o.cycleQ=await asked(); o.kinds.push(o.cycleQ.kind);
-  await p.page.evaluate("syncNow(false)"); await p.page.waitForTimeout(1500);
-  o.beforeYes=stored();
+  await p.page.evaluate("syncNow(false)");
+  o.beforeYes=await pushed(p.page,stored,'Nina');
   o.footerBefore=await p.page.evaluate(()=>cyPrivText());
   await p.page.click('#scrim .cnsheet [data-yes]');
   await p.page.waitForFunction(()=>!document.querySelector('#scrim .cnsheet'),null,{timeout:8000});
@@ -238,9 +244,10 @@ async function runCard(lang){
   o.card=await openCycle();
   await p.page.click('[data-cycle="ask"] .k-btn.ghost');
   await p.page.waitForFunction(()=>!document.querySelector('[data-cycle="ask"]'),null,{timeout:8000});
-  await p.page.evaluate("syncNow(false)"); await p.page.waitForTimeout(1200);
+  await p.page.evaluate("syncNow(false)");
+  o.afterNo=await pushed(p.page,stored,'Olia');
   o.laterKept=await p.value("JSON.parse(localStorage.getItem('overhuman.private.v1')).later>0");
-  o.cycleAfterNo=cycleRow(); o.afterNo=stored();
+  o.cycleAfterNo=cycleRow();
   await p.page.reload({waitUntil:'load'}); await p.page.waitForTimeout(1200);
   o.cardAgain=await p.page.evaluate(()=>{closeSheet();NAV=[];go('cycle');return !!document.querySelector('[data-cycle="ask"]')});
   await p.page.evaluate(()=>{const k='overhuman.private.v1',x=JSON.parse(localStorage.getItem(k));x.later=Date.now()-31*864e5;localStorage.setItem(k,JSON.stringify(x))});
