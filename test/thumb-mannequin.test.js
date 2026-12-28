@@ -68,6 +68,14 @@ const READ="(function(sel){const b=[...document.querySelectorAll(sel+' .exthumb'
     must(all.n>=100,'premise: the photo set covers 100+ movements, got '+all.n);
     is({nbad:all.nbad,bad:all.bad},{nbad:0,bad:[]},lang+': exPic draws no photo for any of the '+all.n+' photographed movements');
 
+    /* Ivan, 28 Dec: «Фото які ми робили на рекрафт… То на іконку», then «Але поки лиши як було»: our own pictures of the
+       mannequin doing the movement are kept, switched off (EX_ICON_OWN_ON). Off, no movement shows one; on, the 8 he
+       approved show theirs at every size, and a movement without one does not */
+    const own=await a.value("(function(){const off=EX_ICON_OWN.filter(id=>exPic(exById(id),40).indexOf('/media/ex/icon/')>=0);"+
+      "EX_ICON_OWN_ON=true;let bad=[];EX_ICON_OWN.forEach(id=>[32,40,44,64].forEach(s=>{const h=exPic(exById(id),s);"+
+      "if(h.indexOf('/media/ex/icon/'+id+'.webp')<0||h.indexOf('free-exercise-db')>=0)bad.push(id+'@'+s)}));"+
+      "const other=exPic(exById('s_leg_press'),40);EX_ICON_OWN_ON=false;return{n:EX_ICON_OWN.length,off:off,bad:bad,other:other.indexOf('/media/ex/icon/')>=0}})()");
+    is({n:own.n,off:own.off,bad:own.bad,other:own.other},{n:8,off:[],bad:[],other:false},lang+': our own icons are off for now, and when on the 8 movements Ivan approved show theirs');
     await a.value("(ST.draft=null,save(),1)");
     is(a.clean(),true,lang+': nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();

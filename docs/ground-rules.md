@@ -105,6 +105,7 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
     - A second way in with the same confirmed email opens the same account. With another email no second account is made without
       asking, and a way in is linked only after the person has proved the existing account is theirs.
     - `syncFillIn` (`data/sync.js`), `nameFill` (`worker/oauth.js`); held by `test/signin-fills-only.test.js`, all six orders.
+    - «Уже маєш акаунт?» before a second account: `oauthNew` (`worker/oauth.js`), `test/signin-have-account.test.js`.
 12. What others see in a profile is the person's own choice, block by block, with one switch for all of it (Ivan, 27 Dec: «Детальний
    вибір і одна кнопка зверху яка приховує або відкриває все»). The label Pro always shows. A hidden thing is not sent by the
    server, on any route. The training programme goes to friends only. People who are neither friends nor followers see the name, the

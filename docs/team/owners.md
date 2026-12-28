@@ -303,6 +303,7 @@ ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
 ai          worker/body-ai.js
 ai          worker/ai-fault.js
+ai          worker/ai-think.js
 ai          worker/mcp.js
 ai          worker/mcp-write.js
 

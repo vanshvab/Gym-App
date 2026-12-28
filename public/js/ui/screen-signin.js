@@ -66,28 +66,34 @@ let SIGN_WAITS=false;
 const signinWaits=()=>SIGN_WAITS&&!syncOwner()?ST.sessions.length:0;
 
 function viewSignin(){
-  const p=signRow(SIGN_PIC), away=SIGN_LAND||!!SIGN_LEAVE, code=!away&&signinStep()==='code';
+  const p=signRow(SIGN_PIC), away=SIGN_LAND||!!SIGN_LEAVE, f=away?null:freshNow(), ask=!!f&&f.step==='ask', have=!!f&&!ask;
+  const code=!away&&!ask&&signinStep()==='code', way=f?WAY_NAME[f.via]:'';
   const own=!syncEmpty(syncSnapshot()), who=syncOwner()?CL().ownerName:'';
-  const lead=away?'':code?esc(t('signin.codeS',{email:CL().email})):esc(who?t('signin.again',{handle:who}):own?t('signin.keep'):t('signin.lead'));
-  const n=code||away?0:signinWaits();
+  const lead=away?'':code?esc(t('signin.codeS',{email:CL().email})):ask?esc(t('signin.haveS',{way})):have?esc(t('signin.haveInS',{way})):esc(who?t('signin.again',{handle:who}):own?t('signin.keep'):t('signin.lead'));
+  const n=code||away||ask||have?0:signinWaits();
   signOptLoad();
-  if(!code&&!away)setTimeout(function(){if(document.querySelector('.signin #au_mail'))uiFormDraft('signin','.signin')},0);
+  if(!code&&!away&&!ask)setTimeout(function(){if(document.querySelector('.signin #au_mail'))uiFormDraft('signin','.signin')},0);
   const field=(id,label,more)=>'<label class="k-field"><input id="'+id+'" aria-label="'+esc(label)+'" '+more+'></label>';
-  return'<div class="signin'+(code?' code':'')+'">'+
-    (invShown()?uiBack('signinInvite()'):langWeb()?'<div class="signin-top"><b class="fs-mark">OVERHUMAN</b><a href="'+langSite()+'">'+esc(t('signin.about'))+'</a></div>':'')+
-    '<div class="signin-pic'+(p.wide?' wide':'')+'"><img src="img/signin/'+p.id+'.webp" alt="" draggable="false" decoding="async"></div>'+
-    '<h1>'+esc(code?t('signin.codeT'):n?t('signin.waits',{n}):p.say())+'</h1>'+
-    (away?uiWait(SIGN_LAND?t('signin.wait'):SIGN_LEAVE==='apple'?t('signin.toApple'):t('signin.toGoogle')):
-    '<p class="signin-lead">'+(n?esc(t('signin.waitsS')):lead)+'</p>'+
-    (code?field('au_code',t('signin.code'),'type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" data-nodraft '+
+  /* The way already proven is not offered again beside the account being looked for. */
+  const ap=appleMay()&&!(have&&f.via==='apple'), go=googleMay()&&!(have&&f.via==='google');
+  const msg='<p class="sm" id="au_msg" role="status" aria-live="polite">'+esc(SIGN_MSG)+'</p>';
+  const form=()=>(code?field('au_code',t('signin.code'),'type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" data-nodraft '+
         'oninput="this.value=this.value.replace(/\\D/g,\'\');if(this.value.length===6)authVerify()"')+
       uiBtn(t('signin.go'),'authVerify()','primary',' id="au_vgo"')
     :field('au_mail',t('signin.mail'),'type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="'+esc(CL().email||'')+'" placeholder="'+esc(t('signin.mail'))+'" '+
         'onkeydown="if(event.key===\'Enter\')authRequest()"')+
       uiBtn(t('signin.send'),'authRequest()','primary',' id="au_go"'))+
-    '<p class="sm" id="au_msg" role="status" aria-live="polite">'+esc(SIGN_MSG)+'</p>'+
-    (code?uiBtn(t('signin.other'),'signinOther()'):(appleMay()||googleMay()?'<div class="signin-or">'+esc(t('signin.or'))+'</div><div class="signin-ways">'+(appleMay()?appleBtn():'')+(googleMay()?googleMark():'')+'</div>':'')+
-      (n?'<button type="button" class="k-btn" id="au_save" onclick="exportData()">'+icon('download',18)+esc(t('signin.waitsSave'))+'</button>':'')))+
+    msg+
+    (code?uiBtn(t('signin.other'),'signinOther()'):(ap||go?'<div class="signin-or">'+esc(t('signin.or'))+'</div><div class="signin-ways">'+(ap?appleBtn():'')+(go?googleMark():'')+'</div>':'')+
+      (have?uiBtn(t('signin.haveBack'),"freshStep('ask')"):'')+
+      (n?'<button type="button" class="k-btn" id="au_save" onclick="exportData()">'+icon('download',18)+esc(t('signin.waitsSave'))+'</button>':''));
+  return'<div class="signin'+(code?' code':'')+'">'+
+    (invShown()?uiBack('signinInvite()'):langWeb()?'<div class="signin-top"><b class="fs-mark">OVERHUMAN</b><a href="'+langSite()+'">'+esc(t('signin.about'))+'</a></div>':'')+
+    '<div class="signin-pic'+(p.wide?' wide':'')+'"><img src="img/signin/'+p.id+'.webp" alt="" draggable="false" decoding="async"></div>'+
+    '<h1>'+esc(code?t('signin.codeT'):ask?t('signin.haveT'):have?t('signin.haveInT'):n?t('signin.waits',{n}):p.say())+'</h1>'+
+    (away?uiWait(SIGN_LAND?t('signin.wait'):SIGN_LEAVE==='apple'?t('signin.toApple'):t('signin.toGoogle')):
+    '<p class="signin-lead">'+(n?esc(t('signin.waitsS')):lead)+'</p>'+
+    (ask?uiBtn(t('signin.haveYes'),"freshStep('in')",'primary')+uiBtn(t('signin.haveNo'),'freshNo()','',' id="au_new"')+msg:form()))+
     '<div class="fs-legal"><span>'+esc(t('start.legal'))+'</span><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('start.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('start.priv'))+'</a></div>'+
     (own?'<div class="fs-legal"><button type="button" class="signin-data" onclick="signinData()">'+esc(t('signin.data'))+'</button></div>':'')+'</div>';
 }

@@ -83,9 +83,11 @@ const GUARD={};
 const LIB={};
 /* worker/ai-fault.js: what a refusal from Anthropic was, and the owner's letter. */
 const FAULT={};
+/* worker/ai-think.js: the switch that turns a model's thinking off. */
+const THINK={};
 const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','aiNewAccount','aiSpentByAge','sha256','once','consentGranted','aiFeatOff','planRefuses',
   'aiMinor','MINOR_SYSTEM','minorScreen','minorSignal','minorLog',
-  'aiFault','aiFaultOf','aiKeyAlarm','aiKeyOk','aiSeat','aiSeatMove','aiMonthOver','aiVendor',
+  'noThink','aiFault','aiFaultOf','aiKeyAlarm','aiKeyOk','aiSeat','aiSeatMove','aiMonthOver','aiVendor',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
   setTimeout, clearTimeout, AbortController, TextEncoder,
@@ -101,7 +103,7 @@ const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout',
   /* ... and is an adult: the under-18 rules have their own test (test/age-16.test.js). */
   async()=>'', '', ()=>'', ()=>'', async()=>{},
   /* worker/ai-fault.js, the real module (loaded below, reached through FAULT) */
-  (...a)=>FAULT.aiFault(...a), (...a)=>FAULT.aiFaultOf(...a), (...a)=>FAULT.aiKeyAlarm(...a), (...a)=>FAULT.aiKeyOk(...a),
+  (...a)=>THINK.noThink(...a), (...a)=>FAULT.aiFault(...a), (...a)=>FAULT.aiFaultOf(...a), (...a)=>FAULT.aiKeyAlarm(...a), (...a)=>FAULT.aiKeyOk(...a),
   /* the account's month (test/worker-ai-month.test.js) */
   (...a)=>GUARD.aiSeat(...a), (...a)=>GUARD.aiSeatMove(...a), (...a)=>GUARD.aiMonthOver(...a), (...a)=>GUARD.aiVendor(...a));
 
@@ -123,6 +125,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
 (async()=>{
   Object.assign(GUARD,await import(require('path').join(__dirname,'..','worker','ai-guard.js')));
   Object.assign(FAULT,await import(require('path').join(__dirname,'..','worker','ai-fault.js')));
+  Object.assign(THINK,await import(require('path').join(__dirname,'..','worker','ai-think.js')));
   Object.assign(LIB,await import(require('path').join(__dirname,'..','worker','lib','crypto.js')),await import(require('path').join(__dirname,'..','worker','lib','db.js')));
 
 await t('with nothing configured the layer is simply absent',async()=>{
@@ -223,7 +226,7 @@ await t('the key goes in the header the provider expects, and only there',async(
   ok(!('authorization' in CALLS[0].headers),'and in no other header');
 });
 
-await t('an import read asks with thinking off; any other question is left as it was',async()=>{
+await t('an import read and every other question ask with thinking off',async()=>{
   /* Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі». Both import
      models think by default and spend the answer's max_tokens doing it. The
      documented switch on each is {thinking:{type:'disabled'}}; Claude Haiku 5.5
@@ -236,7 +239,7 @@ await t('an import read asks with thinking off; any other question is left as it
     ok(!('temperature' in b)&&!('top_p' in b)&&!('top_k' in b),who+': no sampling parameter');
     CALLS.length=0;
     await API.aiAsk(Object.assign(ENV({AI_PROVIDERS:who}),{DB:makeDB()}),ME,'explain','hi');
-    ok(!('thinking' in JSON.parse(CALLS[0].body)),who+' explain: thinking untouched');
+    is(JSON.parse(CALLS[0].body).thinking,{type:'disabled'},who+' explain (27 Dec: "why" came back empty on the live app): ');
   }
 });
 

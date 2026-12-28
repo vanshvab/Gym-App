@@ -65,6 +65,7 @@ import { MINOR_SYSTEM, minorScreen, minorLog } from './age.js';
 import { jpegSize } from './avatar.js';
 import { ownerAlert } from './ai-guard.js';
 import { aiFaultOf, aiKeyAlarm, aiKeyOk } from './ai-fault.js';
+import { noThink } from './ai-think.js';
 
 export const MOD = {
   model: 'claude-haiku-5-5',      // the cheapest model in AI_PRICE that reads pictures ($0.10 in, $0.50 out per 1M)
@@ -289,7 +290,8 @@ async function modCall(env, model, b64, system) {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: ctl.signal,
       headers: { 'content-type': 'application/json', 'x-api-key': env.AI_IMPORT_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: MOD.maxTokens, system, messages: [{ role: 'user', content: [
+      /* 60 tokens hold the verdict and no thinking before it (worker/ai-think.js) */
+      body: JSON.stringify({ model, max_tokens: MOD.maxTokens, ...noThink(model), system, messages: [{ role: 'user', content: [
         { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
         { type: 'text', text: 'Check this photo. Answer with the JSON only.' }] }] }),
     });
