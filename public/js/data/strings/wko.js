@@ -3,8 +3,8 @@
 strings('wko',{
   /* two long or hard ones on one day */
   clashT:    ['Two demanding workouts on one day','Два вимогливі тренування в один день'],
-  clashLong: ['{day} has the longest workout of this plan and a long or hard one in {sport}.','На {day} припадає найдовше тренування цього плану і довге або важке з іншого: {sport}.'],
-  clashHard: ['{day} has a hard workout of this plan and a long or hard one in {sport}.','На {day} припадає важке тренування цього плану і довге або важке з іншого: {sport}.'],
+  clashLong: ['{day} has the longest workout of this plan and a long or hard one in {sport}.','{day}: найдовше тренування цього плану і довге або важке з іншого виду спорту — {sport}.'],
+  clashHard: ['{day} has a hard workout of this plan and a long or hard one in {sport}.','{day}: важке тренування цього плану і довге або важке з іншого виду спорту — {sport}.'],
   raceT:     ['A start in another sport','Старт в іншому виді спорту'],
   clashRace: ['Your start in {sport} is on {day}. This plan has a long or hard workout on that day or the day before.','Твій старт ({sport}) — {day}. У цьому плані на цей день або напередодні стоїть довге чи важке тренування.'],
   clashGo:   ['The coming weeks can be counted again with them on different days. The size of a week stays.','Наступні тижні можна порахувати заново, щоб вони стояли в різні дні. Обсяг тижня не зміниться.'],
@@ -46,6 +46,6 @@ strings('wko',{
   away:      {en:{one:'No workout of this plan for {n} day. Nothing is caught up: the coming weeks can be counted again from where you are now.',other:'No workout of this plan for {n} days. Nothing is caught up: the coming weeks can be counted again from where you are now.'},
               uk:{one:'Жодного тренування цього плану вже {n} день. Пропущене не надолужується: наступні тижні можна порахувати заново з того, що є зараз.',few:'Жодного тренування цього плану вже {n} дні. Пропущене не надолужується: наступні тижні можна порахувати заново з того, що є зараз.',many:'Жодного тренування цього плану вже {n} днів. Пропущене не надолужується: наступні тижні можна порахувати заново з того, що є зараз.',other:'Жодного тренування цього плану вже {n} дня. Пропущене не надолужується: наступні тижні можна порахувати заново з того, що є зараз.'}},
   /* a swap by hand */
-  meets:     ['On {day} it meets a long or hard workout in {sport}.','На {day} це збігається з довгим або важким тренуванням: {sport}.'],
+  meets:     ['On {day} it meets a long or hard workout in {sport}.','{day}: збіг із довгим або важким тренуванням — {sport}.'],
   meetsRace: ['{day} is the day of your start in {sport}, or the day before it.','{day} — день твого старту ({sport}) або день перед ним.'],
 });
