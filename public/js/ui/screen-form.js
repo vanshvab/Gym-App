@@ -118,7 +118,7 @@ function formToday(sc,own){
   items.filter(i=>i.date===T&&!(own&&i.plan.id===own.id)).forEach(i=>{
     const x=i.plan, go="go('calItem',{id:"+calArg(x.id)+"})";
     out.push('<div class="card cal-head"><div class="cal-t"><span class="fm-day">'+esc(t('cal.today'))+'</span>'+(i.st==='today'?'':calChip(i.st))+'</div><h3 class="endname">'+esc(calName(x))+'</h3>'+(x.src==='stw'?calGraph(x,44):'')+
-      (i.fact?formTwo(x,i.fact):calLine(x)?'<p class="sm muted">'+esc(calLine(x))+'</p>':'')+(i.fact?uiBtn(t('form.open'),calFactOpen(i.fact),''):'<div class="k-stack">'+(typeof sportInCard==='function'&&sportInCard(sc,own)&&sportPlanToday(sc).id===x.id?sportStartBtn(sc,x):'')+uiBtn(t('form.openPlan'),go,'')+'</div>')+'</div>');
+      (i.fact?formTwo(x,i.fact):calLine(x)?'<p class="sm muted">'+esc(calLine(x))+'</p>':'')+(i.fact?'':wxLine(x.sport,x.date,x.id))+(i.fact?uiBtn(t('form.open'),calFactOpen(i.fact),''):'<div class="k-stack">'+(typeof sportInCard==='function'&&sportInCard(sc,own)&&sportPlanToday(sc).id===x.id?sportStartBtn(sc,x):'')+uiBtn(t('form.openPlan'),go,'')+'</div>')+'</div>');
   });
   const now=out.join(''), n=own?null:items.find(i=>i.date>T), next=n?uiList([uiRow({pic:uiPic('calendar'),raw:true,label:esc(t('form.nextUp',{day:calWd(n.date),name:calName(n.plan)})),sub:esc(calLine(n.plan)),chev:true,onclick:"go('calItem',{id:"+calArg(n.plan.id)+"})"})]):'';
   return{now:now,next:next,facts:items.filter(i=>i.date===T&&i.fact).map(i=>i.fact.id)};

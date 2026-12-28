@@ -17,7 +17,7 @@ const COPY_GROUPS=[
   {k:'food',ic:'food',hue:'food',holds:['food','water','supps','phlog']},
   {k:'prof',ic:'person',hue:'',fresh:true,holds:['friends','profile.name','profile.nameAt','profile.avatar','profile.avaMine','profile.avaIn','profile.bio','profile.pron',
     'profile.loc','profile.locShare','profile.locOffers','profile.locCoach','profile.gym','profile.gymCur','profile.gyms']},
-  {k:'you',ic:'settings',hue:'',holds:['settings','onboard','imports','impDraft','importMaps','v','gone','stamps','synclog','profile.sex','profile.born','profile.bday']}];
+  {k:'you',ic:'settings',hue:'',holds:['settings','onboard','imports','impDraft','importMaps','v','gone','wiped','stamps','synclog','profile.sex','profile.born','profile.bday']}];
 const COPY_OWN=['cycle','gear'];
 
 if(typeof module!=='undefined'&&module.exports)module.exports={COPY_GROUPS,COPY_OWN};

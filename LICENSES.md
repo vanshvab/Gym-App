@@ -460,6 +460,12 @@ above (public domain, the Unlicense).
 Ours: made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result
 commercially).
 
+## Weather forecasts (MET Norway)
+
+The forecasts for a workout outside (`worker/weather.js`) are based on data from MET Norway, Locationforecast 2.0, under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/) and NLOD 2.0. We cut the reply to the fields the app reads and work out the best
+hours ourselves. The credit stands on the weather screen. The recorded replies in `test/fixtures/metno/` are under the same licence.
+
 ## Bring a friend and the partner programme (`public/img/bring`, `public/img/partner`)
 
 Both are ours. The ten animals over the code (raccoons, penguins, cat, kangaroo, tortoise, hamster, bear, elephant, geese,
