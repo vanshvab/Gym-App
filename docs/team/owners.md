@@ -92,6 +92,7 @@ interface   public/js/ui/shell.js
 interface   public/js/ui/form-draft.js
 interface   public/js/ui/account.js
 interface   public/js/ui/screen-profile.js
+interface   public/js/ui/text-size.js
 interface   public/js/ui/screen-day.js
 interface   public/js/ui/pulse-ui.js
 interface   public/js/core/view.js

@@ -119,7 +119,7 @@ function triCard(){
   let h='<div class="sectitle">'+esc(t('acts.triTitle'))+'</div><div class="card">'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
     TRI.map(k=>'<div><span class="triic"'+sportAttr(k)+' aria-hidden="true">'+icon(k,20)+'</span><div class="tiny dim">'+esc(name(k))+'</div>'+
-      '<b class="num" style="font-family:var(--font-display);font-size:22px">'+esc(num(k))+'</b>'+
+      '<b class="num" style="font-family:var(--font-display);font-size:calc(22px + 17px*(var(--ts,1) - 1))">'+esc(num(k))+'</b>'+
       '<span class="tiny dim"> '+esc(t(k==='swim'?'nd.m':'nd.km'))+'</span>'+
       '<div class="tiny dim num">'+esc(t('acts.times',{n:by[k].n}))+'</div></div>').join('')+'</div>';
   h+='<p class="tiny muted" style="margin:12px 0 0">'+

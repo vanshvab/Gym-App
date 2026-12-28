@@ -557,6 +557,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 let THEMENOW=null;
 const THEME_BAR={dark:'#090909',light:'#F2F2F4'};
 function applyTheme(){
+  applyTextSize();             // the letters likewise (ui/text-size.js)
   const t=ST.settings.theme||'', h=document.documentElement;
   if(t===THEMENOW)return;      // every redraw asks (render): only a change is written
   THEMENOW=t;

@@ -301,6 +301,7 @@ function viewSetApp(){
   const th=ST.settings.theme||'', lg=LANGUAGE();
   return uiScreen({title:t('profile.app'),body:setBody([
     stGroup(t('set.theme'),[['','set.themeSys'],['dark','set.themeDark'],['light','set.themeLight']].map(o=>stCheck(t(o[1]),th===o[0],"setThemeS('"+o[0]+"')"))),
+    textSizeRows(),
     stGroup(t('set.lang'),[['uk','Українська'],['en','English']].map(o=>stCheck(o[1],lg===o[0],"setLangS('"+o[0]+"')",{attr:'lang="'+o[0]+'" translate="no"'}))),   // cyr-ok a language's own name
     stGroup(t('profile.units'),[stCheck(t('profile.kg'),true,''),stCheck(t('profile.lbLater'),false,'',{dis:true})])])});
 }
