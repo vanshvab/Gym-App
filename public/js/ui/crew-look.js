@@ -331,11 +331,11 @@ function clChat(){
     '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(w.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
   h+='<div class="thread" id="thread">'+clThread()+'</div>';
   if(typeof chatClosed==='function'&&chatClosed())return h+chatClosedNote()+'</div>';
-  h+='<div class="cl-compose"><div id="clreply">'+clReplyBar()+'</div>'+
+  h+='<div class="cl-compose"><div id="clreply">'+clBarHtml()+'</div>'+
     '<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" aria-label="'+esc(t('a11y.message'))+'" '+
     'placeholder="'+esc(t('crewlook.write'))+'" oninput="chatGrow(this)" '+
     'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();clSend()}">'+esc(CHAT.draft||'')+'</textarea>'+
-    '<button class="btn primary send" aria-label="'+esc(t('crewlook.send'))+'" onpointerdown="event.preventDefault()" onclick="clSend()">'+icon('send',18)+'</button></div></div></div>';
+    clSendBtn()+'</div></div></div>';
   return h;
 }
 /* The status of one's last message, if the server says it: read, with when, or delivered. */
@@ -346,7 +346,8 @@ function clStatus(m){
 function clQuote(m){
   const r=m.reply; if(!r)return'';
   const who=r.mine?t('crewlook.you'):clName((CHAT.data||{}).with||{});
-  return'<span class="cl-quote"><b>'+usr(who)+'</b><span>'+usr(String(r.body||'').slice(0,140))+'</span></span>';
+  const words=r.body==null?'<span class="cl-gone">'+esc(t('crewlook.msg.gone'))+'</span>':'<span>'+usr(String(r.body).slice(0,140))+'</span>';
+  return'<span class="cl-quote"><b>'+usr(who)+'</b>'+words+'</span>';
 }
 /* Runs of one person's messages, from chatRuns (screen-crew.js), closed at a new day too. */
 function clThread(){
@@ -364,7 +365,7 @@ function clThread(){
     const st=i===lastMine?clStatus(m):null;
     const rx=clRxOf(m);
     h+='<div class="clb '+side+' '+pos+(m.share?' shr':'')+(last?' tail':'')+(m.pending?' pend':'')+(rx.length?' rx':'')+'" data-mid="'+esc(String(m.id))+'">'+
-      clQuote(m)+(m.share?shareCard(m):'<span class="cl-txt">'+usr(m.body)+'</span>')+clRxBadge(m,rx)+'</div>';
+      clQuote(m)+(m.share?shareCard(m):'<span class="cl-txt">'+usr(m.body)+(m.edited_at?'<span class="cl-ed">'+esc(t('crewlook.msg.edited'))+'</span>':'')+'</span>')+clRxBadge(m,rx)+'</div>';
     if(last){
       if(m.pending)h+='<div class="cl-meta">'+uiWaitIn(t('crewlook.sending'))+'</div>';
       else h+='<div class="cl-meta">'+esc(clTime(m.at))+(st?' · '+esc(st.text):'')+'</div>';
@@ -386,16 +387,19 @@ function clReplyTo(id){
   if(!CHAT)return;
   const all=((CHAT.data||{}).messages)||[];
   const m=id==null?null:all.find(function(x){return String(x.id)===String(id)});
+  if(m&&CHAT.edit)clEditEnd();
   CHAT.reply=m?{id:m.id,body:m.body,mine:!!m.mine}:null;
-  const box=document.getElementById('clreply'); if(box)box.innerHTML=tr(clReplyBar());
+  const box=document.getElementById('clreply'); if(box)box.innerHTML=tr(clBarHtml());
   const el=document.getElementById('msg_in'); if(m&&el)el.focus();
   if(m&&typeof haptic==='function')haptic('light');
 }
 /* Sending, as sendMsg does, with the reply it answers. The server keeps
-   reply_to once 📸 adds it; until then the quote is kept for this visit. */
+   reply_to (worker/messages.js, 27 Dec); the quote kept for this visit only
+   covers an answer from an older server that did not return it. */
 const CLREPLIES=[];                      // {body, at, reply} sent this visit
 async function clSend(){
   if(!CHAT)return;
+  if(CHAT.edit)return clEditSave();
   const el=$('#msg_in'), body=((el&&el.value)||CHAT.draft||'').trim();
   if(!body)return;
   const rep=CHAT.reply||null;
@@ -414,7 +418,7 @@ async function clSend(){
   }catch(e){
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
     CHAT.draft=body;CHAT.reply=rep;if(el){el.value=body;chatGrow(el)}
-    if(box)box.innerHTML=tr(clReplyBar());
+    if(box)box.innerHTML=tr(clBarHtml());
     chatRedraw();if(!safModErr(e))toast(e.message);
   }
 }
@@ -491,21 +495,33 @@ function clRxOpen(id){
   clRxClose();
   const r=b.getBoundingClientRect(), vr=v.getBoundingClientRect();
   const mine=(clRxOf(m).find(function(x){return x.mine})||{}).emoji||'';
-  const up=r.top-vr.top>120;
-  const y=Math.round(up?r.top-vr.top-60:r.bottom-vr.top+8);
+  /* The message, the emoji over it and what can be done with it under it, all
+     on screen: like iOS, the message moves up or down to make room (CL_BARH, CL_ACTH). */
+  const acts=clActs(m), aH=acts.n*CL_ACTH+8, room=vr.height-CL_BARH-aH-40;
   const side=m.mine?'right:'+Math.round(Math.max(8,vr.right-r.right))+'px':'left:'+Math.round(Math.max(8,r.left-vr.left-8))+'px';
   const lift=b.cloneNode(true); lift.classList.remove('sw','arm','rxheld'); lift.style.transform='';
   const btns=CL_RX.map(function(e){return'<button type="button" class="cl-rxe'+(e===mine?' on':'')+'" aria-pressed="'+(e===mine)+'" aria-label="'+esc(t('crewlook.rx.give',{e:e}))+'" onclick="clReact(\''+esc(String(id))+'\',\''+e+'\')">'+e+'</button>'}).join('');
   v.insertAdjacentHTML('beforeend','<div class="cl-rx" id="clrx"><button type="button" class="cl-rxdim" aria-label="'+esc(t('crewlook.rx.close'))+'" onclick="clRxClose()"></button>'+
-    '<div class="cl-rxlift '+(m.mine?'me':'you')+'" style="top:'+Math.round(r.top-vr.top)+'px;left:'+Math.round(r.left-vr.left)+'px;width:'+Math.round(r.width)+'px"></div>'+
-    '<div class="cl-rxbar" role="group" aria-label="'+esc(t('crewlook.rx.title'))+'" style="top:'+y+'px;'+side+'">'+btns+
-    '<button type="button" class="cl-rxe cl-rxmore" aria-label="'+esc(t('crewlook.rx.more'))+'" onclick="clRxMore(\''+esc(String(id))+'\')">'+icon('plus',20)+'</button></div></div>');
-  document.querySelector('#clrx .cl-rxlift').appendChild(lift);
+    '<div class="cl-rxlift '+(m.mine?'me':'you')+'" style="left:'+Math.floor(r.left-vr.left)+'px;width:'+Math.ceil(r.width+1)+'px;max-height:'+Math.round(room)+'px"></div>'+
+    '<div class="cl-rxbar" role="group" aria-label="'+esc(t('crewlook.rx.title'))+'" style="'+side+'">'+btns+
+    '<button type="button" class="cl-rxe cl-rxmore" aria-label="'+esc(t('crewlook.rx.more'))+'" onclick="clRxMore(\''+esc(String(id))+'\')">'+icon('plus',20)+'</button></div>'+
+    '<div class="cl-menu" role="menu" aria-label="'+esc(t('crewlook.msg.menu'))+'" style="'+side+'">'+acts.html+'</div></div>');
+  const lw=document.querySelector('#clrx .cl-rxlift'); lw.appendChild(lift);
+  /* the copy as it stands, then the three placed around it */
+  const hb=Math.min(lw.getBoundingClientRect().height,room);
+  let top=r.top-vr.top;
+  top=Math.max(top,CL_BARH+16);
+  top=Math.min(top,vr.height-aH-hb-16);
+  lw.style.top=Math.round(top)+'px';
+  document.querySelector('#clrx .cl-rxbar').style.top=Math.round(top-CL_BARH)+'px';
+  document.querySelector('#clrx .cl-menu').style.top=Math.round(top+hb+8)+'px';
   b.classList.add('rxheld');                       // the lifted copy stands in its place
-  /* never past the screen's edge: the bar slides in from the side it would leave */
-  const bar=document.querySelector('#clrx .cl-rxbar'), br=bar.getBoundingClientRect();
-  if(br.right>vr.right-8){bar.style.left='';bar.style.right='8px'}
-  else if(br.left<vr.left+8){bar.style.right='';bar.style.left='8px'}
+  /* never past the screen's edge: the bar and the menu slide in from the side they would leave */
+  document.querySelectorAll('#clrx .cl-rxbar,#clrx .cl-menu').forEach(function(bar){
+    const br=bar.getBoundingClientRect();
+    if(br.right>vr.right-8){bar.style.left='';bar.style.right='8px'}
+    else if(br.left<vr.left+8){bar.style.right='';bar.style.left='8px'}
+  });
   if(typeof haptic==='function')haptic('light');
 }
 function clRxClose(){
@@ -538,6 +554,107 @@ async function clReact(id,e){
   delete CLRXP[key];
   if(CHAT&&CHAT.handle===h)clRxDraw();
   if(!ok)toast(t('crewlook.rx.failed'),{kind:'warn'});
+}
+/* ---------- what can be done with a message (Ivan, 27 Dec: «Виправляй все, що
+   виглядає на ок, а працює на ок», of reply, edit and delete) ----------
+   Under the held message, like iOS: Reply and Copy for any message; Edit and
+   Delete for one's own within CL_EDIT of sending (Ivan, 27 Dec: an hour, then
+   it stays), Delete for both sides only, after a question. The server holds the same rules (worker/messages.js). */
+const CL_EDIT=60*60*1000;                // one's own message can be changed or deleted this long (worker/messages.js EDIT_WINDOW)
+const CL_BARH=60, CL_ACTH=44;            // px: the emoji bar with its gap, one row of the menu
+function clCanDel(m){return!!(m&&m.mine&&!m.pending&&Date.now()-m.at<CL_EDIT)}
+function clCanEdit(m){return clCanDel(m)&&!m.share}
+function clActs(m){
+  const id=esc(String(m.id)), rows=[];
+  const row=function(ic,label,fn,cls){rows.push('<button type="button" role="menuitem" class="cl-mi'+(cls?' '+cls:'')+'" onclick="'+fn+'">'+
+    '<span class="grow">'+esc(t(label))+'</span>'+icon(ic,20)+'</button>')};
+  if(typeof chatClosed!=='function'||!chatClosed())row('undo','crewlook.msg.reply',"clRxClose();clReplyTo('"+id+"')");
+  if(!m.share&&m.body)row('copy','crewlook.msg.copy',"clCopy('"+id+"')");
+  if(clCanEdit(m)&&(typeof chatClosed!=='function'||!chatClosed()))row('edit','crewlook.msg.edit',"clEditStart('"+id+"')");
+  if(clCanDel(m))row('trash','crewlook.msg.del',"clDelAsk('"+id+"')",'bad');
+  return{n:rows.length,html:rows.join('')};
+}
+async function clCopy(id){
+  const m=clMsg(id); clRxClose(); if(!m)return;
+  try{await navigator.clipboard.writeText(String(m.body||''));toast(t('crewlook.msg.copied'),{kind:'ok'});if(typeof haptic==='function')haptic('light')}
+  catch(e){toast(t('crewlook.msg.copyNo'),{kind:'warn'})}
+}
+/* Editing: the words go back into the field, a bar over it says so, and the
+   send button becomes a tick. Unchanged words just close it. */
+function clEditStart(id){
+  const m=clMsg(id); clRxClose();
+  if(!CHAT||!clCanEdit(m))return;
+  CHAT.reply=null;
+  CHAT.edit={id:m.id,body:m.body,was:CHAT.draft||''};
+  const el=document.getElementById('msg_in');
+  if(el){el.value=m.body;chatGrow(el);el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}
+  else CHAT.draft=m.body;
+  clComposeDraw();
+  if(typeof haptic==='function')haptic('light');
+}
+/* Leaving the edit puts back what was being typed before it. */
+function clEditEnd(){
+  if(!CHAT||!CHAT.edit)return;
+  const was=CHAT.edit.was||''; CHAT.edit=null;
+  const el=document.getElementById('msg_in'); if(el){el.value=was;chatGrow(el)}else CHAT.draft=was;
+  clComposeDraw();
+}
+function clComposeDraw(){
+  const box=document.getElementById('clreply'); if(box)box.innerHTML=tr(clBarHtml());
+  const b=document.querySelector('#chatv .composer .send'); if(b)b.outerHTML=clSendBtn();
+}
+function clBarHtml(){return CHAT&&CHAT.edit?clEditBar():clReplyBar()}
+function clEditBar(){
+  const e=CHAT.edit;
+  return'<div class="cl-replybar"><span class="cl-quote"><b>'+esc(t('crewlook.msg.editing'))+'</b><span>'+usr(String(e.body).slice(0,140))+'</span></span>'+
+    '<button type="button" class="iconbtn plain" aria-label="'+esc(t('crewlook.msg.editCancel'))+'" onclick="clEditEnd()">'+icon('close',18)+'</button></div>';
+}
+function clSendBtn(){
+  const ed=!!(CHAT&&CHAT.edit);
+  return'<button class="btn primary send" aria-label="'+esc(t(ed?'crewlook.msg.save':'crewlook.send'))+'" onpointerdown="event.preventDefault()" onclick="clSend()">'+icon(ed?'check':'send',18)+'</button>';
+}
+/* Shown at once, sent, and put back as it was if the server says no. */
+async function clEditSave(){
+  const e=CHAT&&CHAT.edit; if(!e)return;
+  const el=document.getElementById('msg_in'), body=((el&&el.value)||'').trim();
+  const m=clMsg(e.id);
+  if(!body||!m||body===String(m.body).trim()){clEditEnd();return}
+  const old={body:m.body,edited_at:m.edited_at}, h=CHAT.handle;
+  m.body=body;m.edited_at=Date.now();
+  CHAT.edit=null;CHAT.draft=e.was||'';if(el){el.value=CHAT.draft;chatGrow(el)}
+  clComposeDraw();clRxDraw();
+  try{
+    await api('messages/edit',{method:'POST',body:{id:m.id,body:body}});
+    const fresh=await api('messages?with='+encodeURIComponent(h));
+    if(CHAT&&CHAT.handle===h){CHAT.data=fresh;clRxDraw()}
+  }catch(err){
+    m.body=old.body;m.edited_at=old.edited_at;
+    if(CHAT&&CHAT.handle===h)clRxDraw();
+    if(!safModErr(err))toast(t(err&&err.code==='msg.late'?'crewlook.msg.late':'crewlook.msg.editNo'),{kind:'warn'});
+  }
+}
+/* Delete asks first (CLAUDE.md: always), and says it goes for both. */
+function clDelAsk(id){
+  const m=clMsg(id); clRxClose(); if(!clCanDel(m))return;
+  const w=((CHAT||{}).data||{}).with||{};
+  confirmSheet(t('crewlook.msg.delQ'),t('crewlook.msg.delWhat',{name:clName(w)}),t('crewlook.msg.del'),function(){clDelete(id)});
+}
+async function clDelete(id){
+  const m=clMsg(id); if(!m||!CHAT)return;
+  const h=CHAT.handle, d=CHAT.data, at=(d.messages||[]).indexOf(m);
+  d.messages=(d.messages||[]).filter(function(x){return x!==m});
+  if(CHAT.reply&&String(CHAT.reply.id)===String(id)){CHAT.reply=null;clComposeDraw()}
+  if(CHAT.edit&&String(CHAT.edit.id)===String(id))clEditEnd();
+  clRxDraw();
+  if(typeof haptic==='function')haptic('light');
+  try{
+    await api('messages/delete',{method:'POST',body:{id:m.id}});
+    const fresh=await api('messages?with='+encodeURIComponent(h));
+    if(CHAT&&CHAT.handle===h){CHAT.data=fresh;clRxDraw()}
+  }catch(err){
+    if(CHAT&&CHAT.handle===h&&CHAT.data===d&&err&&err.code!=='msg.gone'){d.messages.splice(Math.max(0,at),0,m);clRxDraw()}
+    if(!err||err.code!=='msg.gone')toast(t(err&&err.code==='msg.late'?'crewlook.msg.late':'crewlook.msg.delNo'),{kind:'warn'});
+  }
 }
 function clRxDraw(){const th=document.getElementById('thread'),y=th?th.scrollTop:0;chatRedraw();if(th)th.scrollTop=y}
 /* Who reacted: a short list, so a sheet. One's own row takes it back. */
@@ -574,7 +691,7 @@ function clDouble(e){
 }
 /* What a redraw of the open thread must notice: a new message, or a reaction given, changed or taken back. */
 function chatSig(d){
-  return((d&&d.messages)||[]).map(function(m){return m.id+':'+clRxOf(m).map(function(x){return x.handle+x.emoji}).join(',')}).join('|');
+  return((d&&d.messages)||[]).map(function(m){return m.id+':'+(m.edited_at||'')+':'+clRxOf(m).map(function(x){return x.handle+x.emoji}).join(',')}).join('|');
 }
 if(typeof document!=='undefined'){
   document.addEventListener('pointerdown',clHoldStart,{passive:true});

@@ -380,7 +380,7 @@ async function reportTarget(env, me, kind, id, dep) {
     /* Only a message sent to the reporter: the sender's own words are not
        theirs to report, and someone else's thread is not theirs to see. */
     const m = await env.DB.prepare(
-      'SELECT m.id, m.from_id, m.to_id, m.body, u.handle FROM messages m JOIN users u ON u.id = m.from_id WHERE m.id = ?1'
+      'SELECT m.id, m.from_id, m.to_id, m.body, u.handle FROM messages m JOIN users u ON u.id = m.from_id WHERE m.id = ?1 AND m.deleted_at IS NULL'
     ).bind(id).first();
     if (!m || m.to_id !== me.id) return { error: m && m.from_id === me.id ? 'report.own' : 'report.gone', status: m && m.from_id === me.id ? 400 : 404 };
     const prog = dep.programWords ? await dep.programWords(env, m.id) : '';         // a program sent in it: its words are the content too
@@ -402,7 +402,7 @@ async function reportTarget(env, me, kind, id, dep) {
   if (!u) return { error: 'report.gone', status: 404 };
   if (u.id === me.id) return { error: 'report.own' };
   const { results } = await env.DB.prepare(
-    'SELECT body FROM messages WHERE from_id = ?1 AND to_id = ?2 ORDER BY created_at DESC, rowid DESC LIMIT 5'
+    'SELECT body FROM messages WHERE from_id = ?1 AND to_id = ?2 AND deleted_at IS NULL ORDER BY created_at DESC, rowid DESC LIMIT 5'
   ).bind(u.id, me.id).all();
   const said = (results || []).map(r => '> ' + r.body).reverse().join('\n');
   return { id: u.handle, userId: u.id, handle: u.handle, content: `Name: ${u.name || u.handle}` + (said ? `\nLast messages to the reporter:\n${said}` : '') };
