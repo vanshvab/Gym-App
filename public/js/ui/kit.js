@@ -371,9 +371,22 @@ function uiBtn(label,onclick,kind,extra){
   const busy=/aria-busy="true"/.test(extra||'');
   return'<button type="button" class="k-btn'+(kind?' '+kind:'')+'" onclick="'+uiAttr(onclick)+'"'+(extra||'')+'>'+(busy?uiBusyInner(esc(tr(label))):esc(tr(label)))+'</button>';
 }
+/* Back is pinned while the page scrolls, on the tab bar's glass, a rectangle with rounded corners — one look on every
+   screen, phone and computer (Ivan, 28 Dec: «Всюди всі стрілочки назад мають бути закріплені при скролі … в
+   прямокутному шейпі з закругленими краями», «з прозорим бекграундом, таким самим заблюреним, як і меню. Тобто
+   завжди. Один стиль всюди»).
+     uiBack(js)        the button itself (.k-back on .k-glass)
+     uiBackPin(btn)    a back button pinned: a sticky strip of no height that holds it, so it stays in its place at rest
+                       and under the status bar's clear line when scrolled. It must stand straight in the tall
+                       container that scrolls (a screen, a page), never inside a row: a sticky box cannot leave its
+                       parent. The row keeps the button's room with uiBackRoom(). */
 function uiBack(js){
-  return'<button type="button" class="k-back" aria-label="'+esc(tr('Назад'))+'" onclick="'+uiAttr(js||'navBack()')+'">'+icon('back',22)+'</button>';
+  return'<button type="button" class="k-back k-glass" aria-label="'+esc(tr('Назад'))+'" onclick="'+uiAttr(js||'navBack()')+'">'+icon('back',22)+'</button>';
 }
+function uiBackPin(btn){return'<div class="k-pin">'+(btn==null?uiBack():btn)+'</div>'}
+/* A Back alone on its row, straight in the page (a screen with no uiScreen head): the pinned strip is the row. */
+function uiBackRow(js){return'<div class="k-pin k-pinr">'+uiBack(js)+'</div>'}
+function uiBackRoom(){return'<span class="k-backsp" aria-hidden="true"></span>'}
 function uiRow(o){
   const tag=o.onclick?'button type="button"':'div', end=o.onclick?'button':'div';
   return'<'+tag+' class="k-row'+(o.cls?' '+o.cls:'')+'"'+(o.del?' data-del="'+uiAttr(o.del)+'"':'')+(o.attr?' '+o.attr:'')+(o.onclick?' onclick="'+uiAttr(o.onclick)+'"':'')+'>'+
@@ -1263,9 +1276,9 @@ function uiDirty(el){
 }
 function uiScreen(o){
   const back=o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);
-  return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+
+  return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+(back?uiBackPin(back):'')+
     /* o.compact: the title sits in the bar beside Back, the iOS way for an edit screen, instead of a big title under it. */
-    '<div class="k-head'+(o.compact?' k-headc':'')+'">'+back+(o.compact&&o.title?'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>':'')+
+    '<div class="k-head'+(o.compact?' k-headc':'')+'">'+(back?uiBackRoom():'')+(o.compact&&o.title?'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>':'')+
       (o.right?'<span class="k-headr">'+o.right+'</span>':(o.compact?'<span class="k-hsp" aria-hidden="true"></span>':''))+'</div>'+
     /* o.beside: one control on the title's line, for what the title names (the heart on a friend's workout). */
     (o.title&&!o.compact?(o.beside?'<div class="k-titler">':'')+'<h2 class="k-title">'+esc(tr(o.title))+'</h2>'+(o.beside?o.beside+'</div>':''):'')+
