@@ -1829,7 +1829,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 /* what can be done with a held message: a short list under it, like iOS */
 .cl-menu{position:absolute;display:flex;flex-direction:column;width:232px;padding:4px 0;border-radius:var(--r-sm);background:var(--tile);box-shadow:0 6px 24px rgba(0,0,0,.22)}
 .cl-mi{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);width:100%;height:var(--tap);padding:0 14px;border-radius:0;background:none;color:var(--fg);font:inherit;font-size:16px;text-align:left}
-.cl-mi+.cl-mi{border-top:1px solid var(--line)}
+.cl-mi+.cl-mi{box-shadow:inset 0 1px 0 var(--line)}   /* a hairline that is not a border: the menu floats over the composer, it is not glued to it (layout-lint touch) */
 .cl-mi span{flex:1 1 auto;min-width:0;text-align:left}
 .cl-mi svg{flex:none;color:var(--fg-2)}
 .cl-mi.bad,.cl-mi.bad svg{color:var(--bad)}
