@@ -14,7 +14,7 @@ const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 /* What each kind owns, by the names the probes below give their marks. */
 const MARK={work:['sessions','activity','exnote','pic:w_1','pic:live:7'],plans:['meso','calendar','sent','ownEx'],food:['food','goal','pic:dish:1','gone:food'],water:['water','waterOn'],
   body:['weight','tape'],photos:['photoDay','pic:bp-2026-12-01-front'],cycle:['period','note'],supps:['supp'],watch:['sleep'],rides:['pic:ride:file:1'],
-  pain:['injury','mark','sore'],gyms:['gym','place','gear','pic:gym-g2','pic:gear-1'],me:['name','rest','sound','pic:avabig-1','seen','sensor']};
+  pain:['injury','mark','sore'],gyms:['gym','place','gear','pic:gym-g2','pic:gear-1'],me:['name','rest','sound','pic:avabig-1','seen','sensor','forecast']};
 const KINDS=Object.keys(MARK), ALL=[].concat(...KINDS.map(k=>MARK[k])).sort();
 
 async function fill(p){
@@ -46,7 +46,7 @@ async function fill(p){
     await photoPut('ride:file:1',{v:1,step:1,hr:[100,110]});await photoPut('live:7',{v:1,id:7,s:[]});
     await sndPut(SNDKEY,new Blob(['s'],{type:'audio/mpeg'}));
     localStorage.setItem('overhuman.seen.v1',JSON.stringify({x:1}));
-    trnRemember({id:'hr-1',name:'Strap',kinds:['hr']});
+    wxSetPlace(59.91,10.75,'Oslo');trnRemember({id:'hr-1',name:'Strap',kinds:['hr']});
   });
 }
 /* What is on the phone, read from its storage after a reload. */
@@ -65,7 +65,7 @@ const marks=p=>p.evaluate(async()=>{
   has('gym',(P.gyms||{}).g2);has('place',/10\.7/.test(localStorage.getItem('overhuman.gymplaces.v1')||''));
   has('gear',/Gravel/.test(JSON.stringify(S.gear||{})+(localStorage.getItem('overhuman.gear.v1')||'')));
   has('name',P.name==='Marta');has('rest',(S.settings||{}).rest===135);has('seen',/"x":1/.test(localStorage.getItem('overhuman.seen.v1')||''));
-  has('sensor',/hr-1/.test(localStorage.getItem('overhuman.sensors')||''));
+  has('forecast',/Oslo/.test(localStorage.getItem('overhuman.weather.v1')||''));has('sensor',/hr-1/.test(localStorage.getItem('overhuman.sensors')||''));
   has('sound',await sndGet(SNDKEY).catch(()=>null));
   (await photoKeys()).forEach(k=>out.push('pic:'+k));
   return out.sort();
