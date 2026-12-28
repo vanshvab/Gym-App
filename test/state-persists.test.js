@@ -947,7 +947,7 @@ const CONTROLS=[
      is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
   {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
    /* two made-up tape check-ins (tape.json) so the card is drawn */
-   do:"ST.profile.sex='m';ST.profile.height=176;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:37.5,abdomen:81,waist:79},{date:addDays(today(),-49),neck:38.5,abdomen:82,waist:79}]);save();"+
+   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:37.5,abdomen:81,waist:79},{date:addDays(today(),-49),neck:38.5,abdomen:82,waist:79}]);save();"+
       "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
    read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
    also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
