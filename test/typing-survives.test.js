@@ -87,6 +87,9 @@ async function main(part){
         return await J({rev:acct.rev,updated_at:acct.updated_at});
       }
       if(p==='pulse')return await J({requests:0,unread:++unread,invites:0,last:null});
+      /* The family this phone holds is the one the server knows. An empty answer means "no family any more": one that
+         arrived late took the next family screen away before its field was tapped (nd-fam-item, CI, 28 Dec). */
+      if(p==='family'&&m==='GET')return await J(await pg.evaluate(()=>{const k=famKeep();return{fam:k.fam||null,incoming:k.incoming||[],max:k.max||5}}));
       return await J({});
     }finally{inflight--}
   });
@@ -117,6 +120,7 @@ async function main(part){
   };
 
   const open=async go=>{
+    await pg.waitForFunction(()=>typeof FAMBUSY==='undefined'||!FAMBUSY);   // an answer about the screen before is in
     await pg.evaluate(function(go){
       if(typeof SHEET!=='undefined'&&SHEET)closeSheet();
       if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
