@@ -195,6 +195,7 @@ const SHEETS=[
   ['form: how to read',      'formInfo', "'bike'"],
   ['builder: more',         BUILD_SEED+'sbMore'],
   ['ready workout: its card', CAL_SEED+"NAV=[{screen:'calAdd',params:{sport:'run',only:'ready'}}];render();calTplSheet", "'threshold'"],   // Start now, Today, Tomorrow, Choose a day, Change a copy (28 Dec)
+  ['new workout: its day',    BUILD_SEED+"render();sbWhen", '{}'],   // asked on Save, when no day was chosen (28 Dec)
   ['ready workout: its day',  CAL_SEED+"NAV=[{screen:'calAdd',params:{sport:'run',only:'ready'}}];render();calDays", "{put:['tpl','vo2']}"],
   ['builder: a repeat',     BUILD_SEED+"sbSet(stwFromTpl('vo2','bike').steps);sbRepSheet", "safeId(SB.steps[1].id)"],
   ['builder: a template',   BUILD_SEED+'sbTplSheet'],
@@ -391,6 +392,10 @@ const UK_KNOWN_SET=new Set([].concat.apply([],Object.keys(UK_KNOWN).map(k=>UK_KN
 const nd=(go)=>"ST.settings.newDesign=true;"+go;
 /* a recipe of ours made one's own: chicken instead of the beef, a carrot added */
 const ndOwnRcp="ST.food.rswap={};ST.food.custom=ST.food.custom.filter(function(d){return!d.rcp});TAB='food';NAV=[{screen:'rcp',params:{id:'chili',n:1}}];rcpMake('chili');rcpOwnPut(0,baseById('chk-raw'));RC.items=RC.items.concat(rcpPart(baseById('carrot'),80));rcpOwnKeep();";
+/* a workout of these steps on today, run on this kind for so many seconds and paused */
+const PT="GPS_OPEN=true;window.__pt=window.__pt||{cal:ST.cal,thr:ST.thr,tl:ST.settings.tiles};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:175,from:'2020-01-01',at:1,src:'typed',off:false},m:{id:'m',kind:'max',sport:'all',v:186,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};TRNREC=null;";
+const PTREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000),out=r.c.k==='ride';for(let s=0;s<=n;s++)trnRecAdd(r,s*1000,{w:out?null:160+s%7,rpm:out?null:88+s%4,hr:Math.min(162,96+Math.round(s/12)),kmh:out?27:null,m:out?s*7.5:null,alt:out?110:null,up:out?Math.floor(s/14):null,dev:'KICKR'},0)}";
+const PLAY=(sp,k,steps,sec)=>"{const e=calPut({date:today()},{id:'sw-pl',name:'',sport:'"+sp+"',tpl:'',steps:stwIds("+steps+")}),n=Date.now(),t0=n-"+sec+"000;ST.settings.sportRun='"+sp+"@'+t0+'@0@c:"+k+":gym:'+t0+':::'+encodeURIComponent(e.id)+'@'+n}NAV=[{screen:'srun'}]";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
 const CYCLE_STARTS=['2025-07-17','2025-08-25','2025-10-12','2025-11-18','2026-01-01','2026-02-09','2026-03-13',
   '2026-04-16','2026-05-19','2026-07-19','2026-09-07','2026-10-14','2026-11-22'];
@@ -546,9 +551,46 @@ const ND_SCREENS=[
   ['nd-cstart-kind',   nd("ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'run',k:'run',pick:1}},{screen:'cstart',params:{mode:'run',ready:1}}]")],
   ['nd-cardio-run',    nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@0@c:treadmill:gym:'+(Date.now()-1104000)+':::@'+Date.now();NAV=[{screen:'srun'}]")],
   ['nd-cardio-done',   nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@'+Date.now()+'@c:trail:out:'+(Date.now()-1104000)+':::';NAV=[{screen:'srun'}]")],
+  /* A trainer and the sensors (ui/trainer.js), over a stand-in that answers nothing: the first look, devices of every state
+     with others near, Bluetooth off, and the player with the live card. The last puts it all back. */
+  ['nd-trn',           nd("viewSet('trn.web','1');TRNWEB={pick:true,state:async()=>'on',watch(){},scan:async()=>{},stop:async()=>{},connect:async()=>[],close:async()=>{},write:async()=>{},settings(){}};trnKnownSet([]);TRNM.dev={};TRNM.found={};TRNM.scan=0;TRNM.bt='on';ST.settings.sportRun='';NAV=[{screen:'trn'}]")],
+  ['nd-trn-mine',      nd("trnKnownSet([{id:'a',name:'KICKR CORE 5A3F',kinds:['ftms','power']},{id:'b',name:'HRM-Dual',kinds:['hr']},{id:'c',name:'',kinds:['csc']}]);"+
+                          "TRNM.dev={a:{id:'a',st:'on',kinds:['ftms','power']},b:{id:'b',st:'busy',kinds:['hr']}};TRNM.wheel=true;TRNM.found={d:{id:'d',name:'Assioma 1207',kinds:['power']},e:{id:'e',name:'',kinds:['ftms']}};NAV=[{screen:'trn'}]")],
+  ['nd-trn-off',       nd("TRNM.bt='off';NAV=[{screen:'trn'}]")],
+  ['nd-trn-ride',      nd("TRNM.bt='on';window.__cal0=ST.cal;ST.cal={swt:{id:'swt',date:today(),sport:'bike',src:'stw',name:'',steps:stwFromTpl('threshold','bike').steps,at:1}};"+
+                          "ST.settings.sportRun='bike@'+(Date.now()-900000)+'@0@c:bike:gym:'+(Date.now()-900000)+':::swt@'+Date.now();NAV=[{screen:'srun'}]")],
+  ['nd-trn-none',      nd("ST.cal=window.__cal0;ST.settings.sportRun='';viewSet('trn.web','');TRNWEB=null;trnKnownSet([]);TRNM.dev={};TRNM.found={};TRNM.wheel=false;TRNM.bt='';NAV=[{screen:'trn'}]")],
   /* the figures of a photo of the machine's display in the result (ui/cardio.js, Ivan 27 Dec) */
   ['nd-cardio-disp',   nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@'+Date.now()+'@c:treadmill:gym:'+(Date.now()-1104000)+':::';CD_READ={id:smoRun().t0,"+
                           "got:{sec:1110,dist:2.97,speedAvg:9.6,incline:1.5,hrAvg:144,steps:2900,kcal:260,other:[{label:'Fat',value:'31 g'}]}};NAV=[{screen:'srun'}]")],
+  /* A planned workout as it is run (ui/step-play.js, Ivan 28 Dec): before the start, the library opened from a start, a step
+     with the person's own watts and no threshold for the next one (a distance), standing still, and the plan done. Paused,
+     so every pass measures the same picture. The last puts the calendar and the thresholds back. */
+  ['nd-cready-plan',   nd("ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1,put:'tpl|threshold|bike|1'}}]")],
+  ['nd-cal-pick',      nd("ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1,put:'tpl|threshold|bike|1'}},{screen:'calAdd',params:{sport:'bike',only:'pick'}}]")],
+  ['nd-play',          nd("window.__pl=window.__pl||{cal:ST.cal,thr:ST.thr};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:175,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('bike','bike',"stwFromTpl('threshold','bike').steps",1398))],
+  ['nd-play-dist',     nd("ST.thr={};ST.cal={};"+PLAY('run','treadmill',"[{k:'warm',dur:{t:'time',v:600},tgt:null},{k:'rep',n:5,steps:[{k:'work',dur:{t:'dist',v:1000},tgt:{m:'pace',lo:101,hi:104}},{k:'rest',dur:{t:'time',v:120},tgt:null}]}]",800))],
+  ['nd-play-swim',     nd("ST.thr={};ST.cal={};"+PLAY('swim','pool',"stwFromTpl('threshold','swim').steps",700))],
+  ['nd-swim-rest',     nd("ST.thr={c:{id:'c',kind:'css',sport:'swim',v:100/115,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('swim','pool',"[{k:'warm',dur:{t:'dist',v:300},tgt:null},{k:'rep',n:4,steps:[{k:'work',dur:{t:'dist',v:100},tgt:{m:'css',lo:100,hi:104}},{k:'rest',dur:{t:'time',v:20},tgt:null}]},{k:'cool',dur:{t:'dist',v:200},tgt:null}]",0)+";{const r=smoRun(),n=Date.now();r.t0=n-490000;r.tp=0;r.c.laps=[[360000,1],[480000,2]];r.c.go={i:2,at:480000,load:100};cardioWrite(r);cardioPause(n)}")],
+  ['nd-swim-sets',     nd("NAV=[{screen:'srun'},{screen:'swsets'}]")],
+  ['nd-swim-end',      nd("{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
+  ['nd-play-done',     nd("ST.thr={};ST.cal={};"+PLAY('bike','airbike',"stwFromTpl('threshold','bike').steps",4300))],
+  /* The figures of a running workout (ui/play-tiles.js, Ivan 28 Dec): the readings are written by the app's own recorder.
+     A plan with a trainer and a strap, the pulse, the big numbers, the choice of tiles and every figure there is; then a free
+     ride, its laps, GPS not allowed. The last puts the state back. */
+  ['nd-tiles',         nd(PT+PLAY('bike','bike',"stwFromTpl('threshold','bike').steps",1398)+';'+PTREC)],
+  ['nd-tiles-hr',      nd("viewSet('ride.page.bike','hr');NAV=[{screen:'srun'}]")],
+  ['nd-tiles-big',     nd("viewSet('ride.page.bike','big');NAV=[{screen:'srun'}]")],
+  ['nd-ptiles',        nd("viewSet('ride.page.bike','main');NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'bike'}}]")],
+  ['nd-pset-run',      nd("NAV=[{screen:'srun'},{screen:'pset',params:{k:'bike'}}]")],
+  ['nd-ptiles-all',    nd("NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'bike'}}];NAV.push({screen:'search',params:{id:'ptile'}})")],
+  ['nd-tiles-free',    nd(PT+"{const n=Date.now(),t0=n-1500000;ST.settings.sportRun='bike@'+t0+'@0@c:ride:out:'+t0+':::@'+n}GPSM.st='on';NAV=[{screen:'srun'}];"+PTREC)],
+  ['nd-tiles-laps',    nd("viewSet('ride.page.ride','laps');NAV=[{screen:'srun'}]")],
+  ['nd-tiles-gps',     nd("viewSet('ride.page.ride','main');GPSM.st='denied';NAV=[{screen:'srun'}]")],
+  ['nd-ptiles-out',    nd("NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'ride'}}]")],
+  ['nd-tiles-end',     nd("GPS_OPEN=false;ST.settings.sportRun='';TRNREC=null;GPSM.st='';if(window.__pt){ST.cal=window.__pt.cal;ST.thr=window.__pt.thr;ST.settings.tiles=window.__pt.tl;window.__pt=null}NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}}]")],
+  ['nd-pset',          nd("GPS_OPEN=true;NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}},{screen:'pset',params:{k:'ride'}}]")],
+  ['nd-play-end',      nd("GPS_OPEN=false;ST.settings.sportRun='';if(window.__pl){ST.cal=window.__pl.cal;ST.thr=window.__pl.thr;window.__pl=null}NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1}}]")],
   /* Breathing with a rhythm (ui/breath.js): the screen that starts it, a session paused five breaths in (it stands
      still, so every pass measures the same picture), and Yoga with its way in. */
   ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],

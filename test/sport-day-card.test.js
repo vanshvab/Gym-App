@@ -55,7 +55,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await tap('#spdstart');await tap('#cd_start');is(await ev(()=>smoRun().c.plan),id);
     await ev(()=>{NAV=[];render()});await wait();ok(!/^Start$/.test(await text('#spdstart')),'a running session is offered as new');
     const n=await ev(()=>smoRun().t0);await tap('#spdstart');is(await ev(()=>smoRun().t0),n,'started over');
-    await ev(()=>{const r=smoRun();r.t0-=47*60000;r.c.s0-=47*60000;cardioWrite(r);render()});await wait();await tap('#sr_stop');await pg.fill('#sr_dist','7.5');await tap('#sr_save');
+    await ev(()=>{const r=smoRun();r.t0-=47*60000;r.c.s0-=47*60000;cardioWrite(r);render()});await wait();await tap('#cd_pause');await tap('#sr_stop');   // a planned one is finished from its pause (28 Dec)
+    await pg.fill('#sr_dist','7.5');await tap('#sr_save');
     is(await ev(i=>{const f=calGet(i).fact,a=f&&acts().find(x=>x.id===f.id);return a?[a.source,a.date===today(),a.dist]:f||null},id),['manual',true,7.5]);is(await nav(),[]);await has('#spdcard',/Done/);await day(S.TODAY('int'));
   });
   await t('a swap changes the two days, Undo brings them back',async()=>{

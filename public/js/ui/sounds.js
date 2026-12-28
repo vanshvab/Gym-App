@@ -102,6 +102,14 @@ async function sndPlay(ev,kind){
     return true;
   }catch(e){try{SND_SYNTH.beep(a,a.currentTime)}catch(x){}return false}
 }
+/* A planned workout (ui/step-play.js): a short beep in each of the last seconds of a step, and the sound of the rest's end when
+   the next one begins; whoever silenced the rest hears neither. Played now or not at all: one kept for the next tap would come
+   in the middle of another step. */
+function sndStep(begins){
+  if(sndChoice('rest')==='none')return;
+  const a=sndCtx(); if(!a||a.state!=='running')return;
+  if(begins)sndPlay('rest');else sndTone(a,660,0.12,a.currentTime,null,0.18);
+}
 if(typeof document!=='undefined'&&document.addEventListener)
   document.addEventListener('pointerdown',function(){if(SNDWAIT){const w=SNDWAIT;SNDWAIT=null;sndCtx();setTimeout(function(){sndPlay(w.ev,w.kind)},30)}},true);
 
