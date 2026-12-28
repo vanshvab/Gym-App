@@ -8,7 +8,10 @@
      gyPickSheet  «Де тренуєшся?», the short choice
      gyms      the cards, swiped sideways
      gymSet    one gym's settings: name, photo, equipment, place, delete
-     gymName   its name and description; with no id, a new gym
+     gymName   its name, address, opening hours and description; with no id, a new gym. Only the name is needed; «Знайти
+               на карті» fills the rest from OpenStreetMap, and every field stays editable (Vanshvab, 28 Dec)
+     gymFind   the map search, the shared full-screen one, on Search only (worker/gym-find.js)
+     gymFee    the membership: price per month, paid until, a reminder; a year and one visit worked out (domain/gym-cost.js)
      gymPic    its picture: the person's own photo, then our scenes
      gymMiss   what is missing: the categories
      gymCat    one category of it, thing by thing
@@ -67,6 +70,7 @@ function gyNow(g){
   if(!g)return'<h2>'+esc(t('gyms.add'))+'</h2>';
   const here=g.id===GYM_HERE, at=gymAddr(g.id), door=(ic,label,to,aria)=>'<button type="button" class="gy-door"'+(aria?' aria-label="'+uiAttr(aria)+'"':'')+' onclick="'+uiAttr("go('"+to+"',{id:'"+g.id+"'})")+'">'+icon(ic,22)+'<span>'+esc(label)+'</span></button>';
   return'<h2>'+esc(gyName(g))+'</h2>'+(here||at?'<p class="gy-spot'+(here?' on':'')+'">'+GY_PIN+'<span>'+esc(here?t('gyms.here'):at)+'</span></p>':'')+
+    (gyFeeDue(g.id)?'<p class="gy-spot gy-due">'+icon('bell',16)+'<span>'+esc(gyFeeLine(g.id))+'</span></p>':'')+
     (g.desc?'<p class="gy-ds">'+esc(g.desc)+'</p>':'')+
     '<div class="gy-doors">'+door('gym',t('gyms.rEq'),'gymMiss')+door('sliders',t('gyms.tune'),'gymSet',t('gyms.setOf',{name:gyName(g)}))+'</div>';
 }
@@ -114,13 +118,14 @@ function gyTrain(){
 }
 
 /* ---------- 2. one gym's settings ---------- */
-function gyWho(g){return'<div class="gy-who"><button type="button" class="gy-pic1" aria-label="'+uiAttr(t('gyms.picCh'))+'" onclick="'+uiAttr("go('gymPic',{id:'"+g.id+"'})")+'">'+gyImg(g,true)+'</button><b>'+esc(gyName(g))+'</b><small>'+esc([gymAddr(g.id),g.desc].filter(Boolean).join(' · ')||t('gyms.noDesc'))+'</small></div>'}
+function gyWho(g){return'<div class="gy-who"><button type="button" class="gy-pic1" aria-label="'+uiAttr(t('gyms.picCh'))+'" onclick="'+uiAttr("go('gymPic',{id:'"+g.id+"'})")+'">'+gyImg(g,true)+'</button><b>'+esc(gyName(g))+'</b><small>'+esc([gymAddr(g.id),gymInfo(g.id).hours,g.desc].filter(Boolean).join(' · ')||t('gyms.noDesc'))+'</small>'+(gymInfo(g.id).osm?'<small class="gy-osm">'+esc(t('gyms.osm'))+'</small>':'')+'</div>'}
 function viewGymSet(p){
   const id=p&&p.id; if(!gyLive(id))return viewGyms();
   const g=gymFace(id), n=gymMissing(gymState(id)).length;
   const row=(ic,label,to,value)=>uiRow({pic:icon(ic,22),raw:true,label:esc(label),value:value||'',onclick:to+",{id:'"+id+"'})",chev:true});
   return gyWrap('gy-set',uiScreen({title:t('gyms.set'),body:gyWho(g)+
     uiList([row('edit',t('gyms.rName'),"go('gymName'"),row('camera',t('gyms.rPic'),"go('gymPic'"),row('gym',t('gyms.rEq'),"go('gymMiss'",n?t('gyms.missN',{n:n}):t('gyms.all'))])+
+    uiList([uiRow({pic:icon('calendar',22),raw:true,label:esc(t('gyms.fee')),sub:esc(gyFeeLine(id,true)),value:esc(gyFeeSum(id)),onclick:"go('gymFee',{id:'"+id+"'})",chev:true,attr:'id="gyfee_row"'})])+
     '<div class="k-stack"><div class="k-list gy-link" id="gylink">'+switchRow(t('gyms.link'),!!gymSpots()[id],'gyLink',{icon:'pin'})+'</div><p class="gy-nt">'+esc(t('gyms.linkSub'))+'</p></div>'+
     (gymIds().length>1?uiList([uiRow({pic:icon('trash',22),raw:true,label:esc(t('gyms.del')),cls:'gy-del',onclick:gyJs('gyDel',id)})]):'')}));
 }
@@ -139,24 +144,34 @@ async function gyLink(v){
 function gyDel(id){
   confirmSheet(t('gyms.delQ',{name:gyName(gymFace(id))}),t('gyms.delB'),t('gyms.delOk'),function(){
     if(!gymDrop(id))return;
-    gymSpotSet(id,null);gymAddrSet(id,'');photoDel(gyPhotoId(id));if(GYM_HERE===id)GYM_HERE='';
+    gymSpotSet(id,null);gymAddrSet(id,'');gymInfoSet(id,{hours:'',osm:'',price:'',cur:'',until:'',remind:''});photoDel(gyPhotoId(id));if(GYM_HERE===id)GYM_HERE='';
     back();const e=gyTop();if(e&&e.screen==='gyms'){e.params.at='';render()}
   });
 }
 
 /* ---------- 3. name and description, typed on a screen ---------- */
-const GY_NAME_MAX=40, GY_ADDR_MAX=80, GY_DESC_MAX=120;
+const GY_NAME_MAX=40, GY_ADDR_MAX=120, GY_DESC_MAX=120, GY_HOURS_MAX=120;
 function viewGymName(p){
-  const id=p&&p.id||'', g=id&&gyLive(id)?gymFace(id):{name:'',desc:''};
+  const id=p&&p.id||'', g=id&&gyLive(id)?gymFace(id):{name:'',desc:''}, info=id?gymInfo(id):{};
+  const opt='<small class="gy-optl" aria-hidden="true">'+esc(t('gyms.opt'))+'</small>';
+  const field=(fid,label,max,ph,val,sub)=>'<div class="k-field"><div class="gy-fl"><label class="k-flabel" for="'+fid+'">'+esc(label)+'</label>'+opt+'</div><input type="text" id="'+fid+'" maxlength="'+max+'" autocomplete="off" placeholder="'+uiAttr(ph)+'" value="'+esc(val)+'" oninput="uiDirty(this)">'+(sub?'<p class="gy-nt">'+esc(sub)+'</p>':'')+'</div>';
+  const map=p&&p.osm||info.osm;
   return gyWrap('gy-name',uiScreen({title:t(id?'gyms.rName':'gyms.new'),body:'<div class="k-stack" id="gyform">'+
+      uiList([uiRow({pic:icon('search',22),raw:true,label:esc(t('gyms.find')),sub:esc(map?t('gyms.fromMap'):t('gyms.findSub')),onclick:'gyFind()',chev:true,attr:'id="gy_find"'})])+
+      '<p class="gy-or" aria-hidden="true">'+esc(t('gyms.orHand'))+'</p>'+
       '<label class="k-field"><span class="k-flabel">'+esc(t('gyms.name'))+'</span><input type="text" id="gy_n" maxlength="'+GY_NAME_MAX+'" autocomplete="off" placeholder="'+uiAttr(t('gyms.namePh'))+'" value="'+esc(g.name)+'" oninput="uiDirty(this)"></label>'+
-      '<div class="k-field"><label class="k-flabel" for="gy_a">'+esc(t('gyms.addr'))+'</label><input type="text" id="gy_a" maxlength="'+GY_ADDR_MAX+'" autocomplete="off" placeholder="'+uiAttr(t('gyms.addrPh'))+'" value="'+esc(id?gymAddr(id):'')+'" oninput="uiDirty(this)"><p class="gy-nt">'+esc(t('gyms.addrSub'))+'</p></div>'+
-      '<label class="k-field"><span class="k-flabel">'+esc(t('gyms.desc'))+'</span><textarea id="gy_d" rows="3" maxlength="'+GY_DESC_MAX+'" placeholder="'+uiAttr(t('gyms.descPh'))+'" oninput="uiDirty(this)">'+esc(g.desc)+'</textarea></label></div>',
+      field('gy_a',t('gyms.addr'),GY_ADDR_MAX,t('gyms.addrPh'),id?gymAddr(id):'',t('gyms.addrSub'))+
+      field('gy_h',t('gyms.hours'),GY_HOURS_MAX,t('gyms.hoursPh'),info.hours||'')+
+      '<label class="k-field"><span class="k-flabel gy-fl"><span>'+esc(t('gyms.desc'))+'</span>'+opt+'</span><textarea id="gy_d" rows="3" maxlength="'+GY_DESC_MAX+'" placeholder="'+uiAttr(t('gyms.descPh'))+'" oninput="uiDirty(this)">'+esc(g.desc)+'</textarea></label>'+
+      (map?'<p class="gy-osm">'+esc(t('gyms.osm'))+'</p>':'')+'</div>',
     bar:uiBtn(t('gyms.save'),'gyNameSave()','primary gy-go k-idle',' data-save')}));
 }
 function gyNameSave(){
-  const e=gyTop(), id=e&&e.params.id||'', n=document.getElementById('gy_n'), name=(n?n.value:'').trim(), val=i=>((document.getElementById(i)||{}).value||'').trim(), desc=val('gy_d'), addr=val('gy_a');
-  const keep=k=>{if(!gymAddrSet(k,addr)&&addr)toast(t('gyms.linkFail'),{kind:'warn'})};
+  const e=gyTop(), id=e&&e.params.id||'', n=document.getElementById('gy_n'), name=(n?n.value:'').trim(), val=i=>((document.getElementById(i)||{}).value||'').trim(), desc=val('gy_d'), addr=val('gy_a'), hours=val('gy_h');
+  const osm=e&&e.params.osm, keep=k=>{
+    const ok=gymAddrSet(k,addr)&gymInfoSet(k,Object.assign({hours:hours},osm?{osm:osm}:{}));
+    if(!ok&&(addr||hours))toast(t('gyms.linkFail'),{kind:'warn'});
+  };
   if(!name){if(n)n.focus();return}
   if(!id&&!ownRoom('gyms')){uiFormKeep();proDoor('gyms');return}
   uiFormDone('gymname:'+id);
@@ -165,7 +180,115 @@ function gyNameSave(){
   NAV.pop();const u=gyTop();if(u&&u.screen==='gyms')u.params.at=made;
   go('gymSet',{id:made});
 }
+/* ---------- 3a. the map search (worker/gym-find.js): asked on Search only, as OpenStreetMap's server requires ---------- */
+let GY_FOUND=[];
+function gyFind(){uiFormKeep();haptic('tap');openSearch('gymFind')}   // what was typed is kept before the screen changes
+const gyFoundRow=(r,i)=>uiRow({pic:icon(r.gym?'pin':'locate',22),raw:true,label:esc(r.name),sub:esc([r.addr,r.gym?r.hours:t('gyms.notGym')].filter(Boolean).join(' · ')),onclick:'gyFindPick('+i+')',cls:'gy-found'});
+if(typeof searchDef==='function')searchDef('gymFind',{
+  title:()=>t('gyms.findTitle'), placeholder:()=>t('gyms.findPh'), focus:true, submit:true, wait:()=>uiWaitIn(t('gyms.finding')),
+  body:q=>q.trim()?'':'<p class="gy-nt gy-findhint">'+esc(t('gyms.findHint'))+'</p>',
+  live:function(q,show){
+    if(typeof signedIn==='function'&&!signedIn()){show(t('gyms.findSign'),true);return}
+    api('gym/find?q='+encodeURIComponent(q.trim())+'&lang='+LANGUAGE()).then(function(j){
+      GY_FOUND=(j&&j.rows)||[];
+      if(!GY_FOUND.length){show(t('gyms.findNone'),true);return}
+      show('<div class="gy">'+uiList(GY_FOUND.map(gyFoundRow))+'</div>');
+    }).catch(function(){show(t('gyms.findFail'),true)});
+  },
+  foot:()=>'<div class="gy gy-findfoot">'+uiList([uiRow({pic:icon('edit',22),raw:true,label:esc(t('gyms.byHand')),onclick:'closeSearch()',chev:true})])+'<p class="gy-osm">'+esc(t('gyms.osm'))+'</p></div>'
+});
+/* OpenStreetMap writes the days in English (Mo-Fr 06:00-23:00): in Ukrainian they are written as the language does. */
+function gyHoursSay(h){
+  const en='Mo Tu We Th Fr Sa Su'.split(' '), mine=t('gyms.osmDays').split(' ');
+  return String(h||'').replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/g,d=>mine[en.indexOf(d)]||d).replace(/(\S)-(\S)/g,'$1–$2').replace(/;\s*/g,'; ');
+}
+/* A place picked: back on the form, its fields take the map's words, as if typed; the form's Save keeps them. */
+function gyFindPick(i){
+  const r=GY_FOUND[i]; if(!r)return;
+  haptic('tap');closeSearch();
+  const e=gyTop(); if(!e||e.screen!=='gymName')return;
+  /* An address the map does not call a gym gives the address only: the name stays the person's. */
+  e.params.osm=r.osm; e.params.fill=r.gym?{gy_n:r.name,gy_a:r.addr,gy_h:gyHoursSay(r.hours)}:{gy_a:r.addr};
+  render();
+}
+/* After the form is drawn and its draft is back: what the map gave goes into the fields and counts as typed. */
+function gyFillIn(e){
+  const f=e&&e.params.fill; if(!f)return;
+  delete e.params.fill;
+  Object.keys(f).forEach(function(k){const el=document.getElementById(k);if(el&&f[k]){el.value=f[k];el.dispatchEvent(new Event('input',{bubbles:true}))}});
+}
 if(typeof uiFormDef==='function')uiFormDef('gymname',{get title(){return t('gyms.rName')},open:function(f,id){const k=String(id||'').slice(8);if(!k||gyLive(k))go('gymName',{id:k});else formDraftDrop(id)}});
+
+/* ---------- 3b. the membership: on this phone only (core/gym-place.js), every field optional ---------- */
+const GY_CURS=['NOK','SEK','DKK','EUR','UAH','PLN','GBP','USD'];
+const GY_CUR_OF={NO:'NOK',SE:'SEK',DK:'DKK',UA:'UAH',PL:'PLN',GB:'GBP',US:'USD'};
+/* The currency a new price starts in: the person's country, else the euro. */
+function gyCurNow(){const l=typeof locPlace==='function'?locPlace(ST):null;return GY_CUR_OF[l&&l.country]||'EUR'}
+function gyMoney(v,cur){
+  try{return new Intl.NumberFormat(LANGUAGE()==='en'?'en-GB':'uk-UA',{style:'currency',currency:cur||'EUR',currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(v)}
+  catch(e){return fmtNum(Math.round(v))+' '+(cur||'')}
+}
+/* The row on the gym's settings: the price a month and the day it is paid until, or nothing. */
+/* The currency by its name in the reader's language (the code alone is Latin on the Ukrainian page, and a code
+   such as NOK reads as a price of ours in a store app). */
+function gyCurName(k){
+  try{const n=new Intl.DisplayNames([LANGUAGE()==='en'?'en':'uk'],{type:'currency'}).of(k);return n?n.charAt(0).toUpperCase()+n.slice(1):k}
+  catch(e){return k}
+}
+function gyFeeSum(id){const f=gymInfo(id);return f.price>0?t('gyms.perMo',{sum:gyMoney(f.price,f.cur)}):''}
+/* What the reminder says, in the week before the day and after it; '' at any other time or with the reminder off. */
+const GY_REMIND_DAYS=7;
+function gyFeeLine(id,short){
+  const f=gymInfo(id), left=gymDaysLeft(f.until,today());
+  if(left==null)return'';
+  const date=fmtDate(f.until);
+  if(!f.remind||left>GY_REMIND_DAYS)return t('gyms.untilD',{date:date});
+  return left<0?t(short?'gyms.endedS':'gyms.ended',{date:date}):left===0?t(short?'gyms.endsTodayS':'gyms.endsToday'):t(short?'gyms.endsInS':'gyms.endsIn',{n:left});
+}
+/* The reminder is on and the day is a week away or past: the cards say so under the gym's name. */
+function gyFeeDue(id){const f=gymInfo(id), left=gymDaysLeft(f.until,today());return!!f.remind&&left!=null&&left<=GY_REMIND_DAYS}
+function viewGymFee(p){
+  const id=p&&p.id; if(!gyLive(id))return viewGyms();
+  const f=gymInfo(id), cur=f.cur||gyCurNow(), c=gymCost(f.price,ST.sessions,id,today());
+  const opt='<small class="gy-optl" aria-hidden="true">'+esc(t('gyms.opt'))+'</small>';
+  const cost=c?'<div class="gy-cost" role="group" aria-label="'+uiAttr(t('gyms.fee'))+'">'+
+      '<div><b>'+esc(gyMoney(c.year,cur))+'</b><span>'+esc(t('gyms.year'))+'</span></div>'+
+      (c.perVisit!=null?'<div><b>'+esc(gyMoney(c.perVisit,cur))+'</b><span>'+esc(t('gyms.visit'))+'</span></div>':'')+'</div>'+
+      '<p class="gy-nt">'+esc(c.perVisit!=null?t('gyms.costHow',{price:gyMoney(f.price,cur),months:c.months,n:c.visits,per:gyMoney(c.perVisit,cur)}):t('gyms.noVisits'))+'</p>':'';
+  return gyWrap('gy-fee',uiScreen({title:t('gyms.fee'),body:'<div class="k-stack">'+
+      '<div class="k-stack" id="gyfeef">'+
+        '<div class="gy-pricebox"><div class="k-field grow"><div class="gy-fl"><label class="k-flabel" for="gy_p">'+esc(t('gyms.price'))+'</label>'+opt+'</div><input type="text" inputmode="decimal" id="gy_p" maxlength="9" autocomplete="off" placeholder="'+uiAttr(t('gyms.pricePh'))+'" value="'+esc(f.price>0?String(f.price):'')+'" oninput="uiDirty(this)"></div>'+
+        '<div class="k-field"><label class="k-flabel" for="gy_c">'+esc(t('gyms.cur'))+'</label><select id="gy_c" onchange="uiDirty(this)">'+GY_CURS.map(k=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+esc(gyCurName(k))+'</option>').join('')+'</select></div></div>'+
+        '<div class="k-field"><div class="gy-fl"><label class="k-flabel" for="gy_u">'+esc(t('gyms.until'))+'</label>'+opt+'</div><input type="date" id="gy_u" value="'+esc(f.until||'')+'" onchange="uiDirty(this)" oninput="uiDirty(this)"></div>'+
+      '</div>'+
+      /* The reminder is part of the form, saved with it: its switch flips a box the draft keeps, Save writes it. */
+      '<div class="k-list gy-link" id="gyremind">'+switchRow(t('gyms.remind'),!!f.remind,'gyRemindTap',{icon:'bell',sub:t('gyms.remindSub')})+
+        '<input type="checkbox" id="gy_r" hidden'+(f.remind?' checked':'')+' aria-hidden="true" tabindex="-1"></div>'+
+      cost+'<p class="gy-nt">'+esc(t('gyms.onPhone'))+'</p></div>',
+    bar:uiBtn(t('gyms.save'),'gyFeeSave()','primary gy-go k-idle',' data-save')}));
+}
+/* A price as people type it: «450», «450,50», «1 200». Anything else is no price. */
+function gyPriceOf(s){
+  const v=Number(String(s||'').replace(/[\s\u00a0]/g,'').replace(',','.'));
+  return isFinite(v)&&v>0&&v<1e6?Math.round(v*100)/100:0;
+}
+function gyFeeSave(){
+  const e=gyTop(), id=e&&e.params.id; if(!gyLive(id))return;
+  const val=i=>((document.getElementById(i)||{}).value||'').trim(), price=gyPriceOf(val('gy_p')), until=/^\d{4}-\d{2}-\d{2}$/.test(val('gy_u'))?val('gy_u'):'';
+  if(val('gy_p')&&!price){const i=document.getElementById('gy_p');if(i)i.focus();return}
+  const remind=!!until&&!!(document.getElementById('gy_r')||{}).checked;
+  if(!gymInfoSet(id,{price:price||'',cur:price?val('gy_c'):'',until:until,remind:remind})){toast(t('gyms.linkFail'),{kind:'warn'});return}
+  uiFormDone('gymfee:'+id);haptic('ok');back();
+}
+function gyRemindTap(){
+  const box=document.getElementById('gy_r'), sw=document.querySelector('#gyremind .swrow'), u=document.getElementById('gy_u'); if(!box||!sw)return;
+  if(!box.checked&&!(u&&u.value)){toast(t('gyms.remindNeed'),{kind:'info'});if(u)u.focus();return}
+  box.checked=!box.checked;sw.setAttribute('aria-checked',String(box.checked));
+  haptic('tap');uiDirty(box);box.dispatchEvent(new Event('input',{bubbles:true}));
+}
+/* The form drawn again from its draft: the switch says what the box says. */
+function gyRemindSync(){const box=document.getElementById('gy_r'), sw=document.querySelector('#gyremind .swrow');if(box&&sw)sw.setAttribute('aria-checked',String(box.checked))}
+if(typeof uiFormDef==='function')uiFormDef('gymfee',{get title(){return t('gyms.fee')},open:function(f,id){const k=String(id||'').slice(7);if(gyLive(k))go('gymFee',{id:k});else formDraftDrop(id)}});
 
 /* ---------- 4. the photo ---------- */
 function viewGymPic(p){
@@ -276,7 +399,8 @@ function gymsAfterRender(now){
     const c=document.getElementById('gycar');
     if(c&&c.firstElementChild){c.scrollLeft=gyAt(gymIds())*c.firstElementChild.offsetWidth;gyMove()}
   }
-  if(now==='gymName')uiFormDraft('gymname:'+(gyTop().params.id||''),'#gyform');
+  if(now==='gymName'){uiFormDraft('gymname:'+(gyTop().params.id||''),'#gyform');gyFillIn(gyTop())}
+  if(now==='gymFee'){uiFormDraft('gymfee:'+gyTop().params.id,'.gy-fee .k-screen');gyRemindSync()}
   if(!now&&document.querySelector('.gy-hit'))gyLook();
 }
 
