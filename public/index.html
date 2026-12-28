@@ -5011,7 +5011,10 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.bztray.in{animation:none}}
 /* While a search is typed the tray is one line, what is picked and Add: the results keep the room over the keyboard. */
 html.kb .srch:has(#sq:focus) .bztray>.bztr:first-child{display:none}
-body.search-open .kpad{z-index:61}
+/* A sheet over the search (Own food, Quick add, a barcode) stands at 70: the pad that types into it stands over it, or it
+   came up under the sheet's scrim and only iOS's Paste showed (Ivan, 28 Dec: «немає можливості введення»). padOpen never
+   opens a pad for a field under a sheet, so a pad over an open sheet is always the sheet's own. */
+body.search-open .kpad{z-index:71}
 html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .bztr{display:flex;align-items:center;gap:10px;min-width:0}
 .bzto{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;text-align:left;color:var(--fg)}
@@ -5143,6 +5146,9 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .cam[data-mode="label"] .camframe{left:8%;right:8%;top:16%;height:64%}
 /* A label value the check doubts: the field is outlined until the person looks at it. */
 .field input.nfmark{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+/* the barcode of an own food: the scan button beside its field, as tall as the field */
+.row.nfcode{align-items:flex-end}
+.nfcode .iconbtn{flex:none;width:var(--row-h);height:var(--row-h)}
 .camshot{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:68px;height:68px;border-radius:var(--r);
   border:4px solid #fff;display:none;place-items:center;background:transparent}
 .camshot i{width:52px;height:52px;border-radius:16px;background:#fff;transition:transform .1s}
@@ -6081,7 +6087,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .calb .fm-week{gap:0}.calb-c{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:56px;padding:6px 0 7px;border:2px solid transparent;border-radius:14px;background:var(--tile) padding-box;color:var(--fg);font:inherit}
 .calb-c>b{font-size:16px;line-height:20px}.calb-c.none>b{color:var(--fg-2);font-weight:600}.calb-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.calb-c.now>b{color:var(--fg)}
 .calb-c .fm-bar{width:100%;height:44px;margin:6px 0 4px}.calb-c .fm-bar .cal-ic{position:absolute;inset:auto 0 0;justify-content:center}.calb-c>.cal-ic{margin-top:4px}
-.calb-n{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.calb-n i{font-style:normal;font-weight:500;font-size:11px;color:var(--fg-2);margin-left:2px}.calb-n.miss{color:var(--bad)}.calb-c.none .calb-n{color:var(--fg-2);font-weight:500}
+.calb-n{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.calb-n i{font-style:normal;font-weight:500;font-size:11px;color:var(--fg-2);margin-left:2px}.calb-n.miss{color:var(--bad)}.calb-c.done>b{min-width:28px;padding:0 4px;border-radius:7px;background:var(--ok);color:var(--ok-ink)}.calb-dk{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--ok);vertical-align:-1px}.calb-c.none .calb-n{color:var(--fg-2);font-weight:500}
 .calb-o{display:flex;gap:2px;height:13px;margin-top:4px;opacity:.75}.calb-u{margin:0}
 :is(.hero,.card,[class*="daycard"],.dc)+.calb{margin-top:var(--sp-5)}.calb+:is(.bento,.tiles,div){margin-top:var(--sp-8)}
 @media(max-width:345px){.calb .fm-week{margin-inline:-14px}}
@@ -6392,6 +6398,15 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-steps{list-style:none;counter-reset:rcp;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-5)}
 .rcp-steps li{counter-increment:rcp;display:grid;grid-template-columns:28px minmax(0,1fr);font-size:var(--fs-md);line-height:1.5}
 .rcp-steps li::before{content:counter(rcp);font-size:var(--fs-xl);font-weight:700;line-height:1.05;color:var(--acc)}
+/* Cooking now (ui/screen-recipes.js rcpCook): a tap ticks an ingredient or a step; a done one goes quiet and is struck
+   through, the box filled in the text's own colour (a tick is not a judgement, so no ok/warn/bad and no area hue). */
+.rcp-cook{margin-top:var(--sp-4)}
+.rcp-box{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-left:var(--sp-3);border-radius:7px;border:2px solid var(--line);color:var(--bg)}
+.rcp-ck.on .rcp-box{background:var(--fg);border-color:var(--fg)}
+.rcp-ck.on .k-label,.rcp-ck.on .rcp-g,.rcp-st.on .rcp-stb{text-decoration:line-through;color:var(--fg-3)}
+.rcp-ck.on .k-pic{opacity:.5}
+.rcp-stb{display:block;width:100%;min-height:var(--tap);margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left}
+.rcp-st.on::before{color:var(--fg-3)}
 .rcp-heart[aria-pressed="true"]{color:var(--acc)!important}
 .k-bar>.k-btn.rcp-add{flex:1 1 auto}
 .rcp-shl .k-row{padding-inline:0}
@@ -6549,6 +6564,13 @@ html.kb .signin-top{display:none}
 .signin .applebtn{background:#fff}.applebtn .on-l{display:none}
 .signin-or{display:flex;align-items:center;gap:var(--sp-3);color:var(--fg-2);font-size:14px}.signin-or::before,.signin-or::after{content:'';flex:1;height:1px;background:var(--line-strong)}
 :root[data-theme=light] .applebtn{background:#000}
+.signin.intro{gap:var(--sp-5);padding-bottom:calc(max(var(--sp-3),var(--safe-b)) + var(--sp-4))}
+/* one rule for all four: the picture as large as the page's margins let it be, its line right under it, the two in the middle */
+.signin>.intro-mid{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:var(--sp-6)}
+.intro-mid img{width:100%;min-height:0;flex:0 1 auto;object-fit:contain}.intro-mid h1{flex:none}
+.intro-top{display:flex;align-items:center;gap:var(--sp-5)}
+.intro-bar{flex:1;display:flex;gap:6px}.intro-bar i{flex:1;height:3px;border-radius:2px;background:currentColor;opacity:.22}.intro-bar i.on{opacity:1}
+.intro-skip{min-height:44px;padding:0 var(--sp-1);background:none;border:0;color:inherit;font:inherit;font-size:17px;font-weight:600}
 :root[data-theme=light] .applebtn .on-l{display:block}:root[data-theme=light] .applebtn .on-d{display:none}
 @media (prefers-color-scheme:light){:root:not([data-theme]) .applebtn{background:#000}:root:not([data-theme]) .applebtn .on-l{display:block}:root:not([data-theme]) .applebtn .on-d{display:none}}
 /* Google's own rules (developers.google.com/identity/branding-guidelines): its Neutral button in icon mode, the only one of
@@ -6869,6 +6891,7 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 /* A label that takes two lines keeps its room above and below: the button grows (Ivan, 24 Dec: «Виправити»; test/button-lines.test.js). */
 .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) var(--sp-5);
   border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:600}
+.endact>.k-btn{padding-block:var(--sp-2)}   /* a label of two lines keeps clear of the edges; one line stays 44 */
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
 .k-btn.danger{color:var(--bad)}
@@ -7002,6 +7025,9 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro .pro-row p{margin:3px 0 0;font-size:14px;line-height:1.3;color:var(--fg-2)}
 .pro-ic{width:23px;height:23px}
 @media (max-width:360px){.pro-cmp{--pw:58px}.pro-row{grid-template-columns:22px minmax(0,1fr) 48px var(--pw)}.pro-row>div{padding-left:10px}.pro-row::after{left:32px}}
+.pro-cmp.mine{padding-top:6px}
+.pro-cmp.mine .pro-row{grid-template-columns:24px minmax(0,1fr) var(--pw)}
+@media (max-width:360px){.pro-cmp.mine .pro-row{grid-template-columns:22px minmax(0,1fr) var(--pw)}}
 .pro-f{position:relative;padding-right:6px;text-align:center;font-size:var(--fs-lg);font-weight:500;color:var(--fg-2);white-space:nowrap}
 .pro-p{position:relative;text-align:center;font-size:18px;font-weight:700}
 .pro-p>span,.pro-p svg{display:block;margin:0 auto}
@@ -7176,6 +7202,20 @@ html:has(#view .gy) nav.tabbar{display:none}
 .gy-go{min-height:54px;border-radius:16px;font-size:var(--fs-lg);font-weight:700}
 .k-btn.primary.gy-go{background:var(--acc-train);color:var(--accent-ink)}
 .gy-nt{margin:0;padding:0 var(--sp-1);font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+/* the map and the membership (Vanshvab, 28 Dec): an optional field says so at the right of its label; the map's credit under what came from it */
+.gy-fl{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2)}
+.gy-optl{font-size:var(--fs-sm);font-weight:400;color:var(--fg-2)}
+.gy-or{display:flex;align-items:center;gap:var(--sp-2);margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.gy-or::before,.gy-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gy-osm{display:block;margin:0;font-size:var(--fs-sm);color:var(--fg-2);text-align:center}
+.gy-findfoot{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-2) var(--sp-4) var(--sp-3)}
+.gy-findhint{padding:var(--sp-3) var(--sp-4)}
+.gy-pricebox{display:flex;gap:var(--sp-2);align-items:flex-end}
+.gy-pricebox>.grow{flex:1 1 auto;min-width:0}
+.gy-cost{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.gy-cost>div{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:2px;min-width:0}
+.gy-cost b{font-size:var(--fs-xl);font-weight:700;color:var(--fg)}
+.gy-cost span{font-size:var(--fs-sm);color:var(--fg-2)}
 /* a photo in a square: the person's own lies over ours and hides itself where the phone does not have it */
 .gy-sq{position:relative;flex:none;display:block;width:44px;height:44px;border-radius:var(--r-sm);overflow:hidden;background:var(--ctl)}
 .gy-sq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -7706,6 +7746,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 @media(min-width:1280px){.gy-kit .k-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} .gy-kit .k-list>.k-row:nth-last-child(2):nth-child(odd){border-bottom:0}}
 .lrn-scale{display:block;position:relative;height:8px;border-radius:5px;background:linear-gradient(to right,var(--ctl) var(--lo),var(--acc) var(--lo) var(--hi),var(--warn) var(--hi));margin:5px 0}
 .lrn-scale i{position:absolute;left:var(--at);height:14px;width:3px;top:-3px;border-radius:2px;background:var(--fg)}
+.lrn-goal{display:block;position:relative;height:6px;border-radius:3px;background:var(--ctl);margin:6px 0 2px}.lrn-goal::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--at);border-radius:3px;background:var(--acc)}.lrn-goal i{position:absolute;left:var(--goal);top:-3px;width:2px;height:12px;border-radius:1px;background:var(--fg)}.lrn-num{font-weight:700;font-size:15px}
 .lrn-mus{flex-wrap:wrap}.lrn-mus .lrn-scale{flex:0 0 100%}.lrn-mus .bpl,.k-row .k-pic>.bpl-p{width:44px;height:44px}
 .lrn-day h3,.lrn-day>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline}
 .lrn-day h3{font-size:var(--fs-sm);color:var(--fg-2)}.lrn-day>div{padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -8516,6 +8557,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/gyms.js"></script>
 <script src="js/domain/own-room.js"></script>
 <script src="js/domain/gym-spot.js"></script>
+<script src="js/domain/gym-cost.js"></script>
 <script src="js/domain/avoid.js"></script>
 <script src="js/domain/ill.js"></script>
 <script src="js/domain/programs.js"></script>
@@ -8710,6 +8752,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-age.js"></script>
 <script src="js/ui/screen-signin.js"></script>
 <script src="js/ui/screen-lang.js"></script>
+<script src="js/ui/screen-intro.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>
 <script src="js/ui/import-rides.js"></script>

@@ -79,9 +79,11 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await pg.evaluate(()=>closeSheet());await settle(1200);
     eq([await screen(),await sheetOpen()],[null,false],'no page opened behind the person\'s back');
   });
-  await t('a code nobody has goes straight to photographing the label, keeping the code',async()=>{
+  await t('a code nobody has offers the label photo and typing it in, keeping the code',async()=>{
     mode='ok';
     await pg.evaluate(()=>{NAV=[];render();lookupCode('4000000000000')});await settle(300);
+    eq(await pg.evaluate(()=>[!!$('#lookup_miss'),!!$('#miss_label'),!!$('#miss_hand'),!!$('#miss_again')]),[true,true,true,true],'the choice');
+    await pg.click('#miss_label');await settle(200);
     eq(await pg.evaluate(()=>LABEL_CODE),'4000000000000');
     eq(await pg.$eval('#scancode',e=>e.textContent.indexOf('4000000000000')>=0),true);
   });

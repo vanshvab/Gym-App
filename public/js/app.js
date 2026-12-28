@@ -26,7 +26,7 @@ function viewFor(cur,ob){
   /* …except deleting the account, which that screen offers: its pages must open (ui/screen-erase.js). */
   if(typeof ageBlocked==='function'&&ageBlocked()&&!(cur&&(cur.screen==='eraseStart'||cur.screen==='erase')))return viewAgeUnder();
   /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
-  if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():viewSignin();   // the language comes before it (ui/screen-lang.js)
+  if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():introDue()?viewIntro():viewSignin();   // the language comes before it (ui/screen-lang.js), then the introduction while it is switched on (ui/screen-intro.js)
   if(cur){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();
@@ -232,6 +232,7 @@ function viewFor(cur,ob){
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
     if(cur.screen==='gymName')return viewGymName(cur.params);
+    if(cur.screen==='gymFee')return viewGymFee(cur.params);
     if(cur.screen==='gymPic')return viewGymPic(cur.params);
     if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
     if(cur.screen==='gymCat')return viewGymCat(cur.params);
@@ -295,6 +296,8 @@ function render(){
      search's lock, which gives the page a screen's height and so a scroll of
      0: read after it, "Add exercise" brought the logger back at its top
      (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
+  /* Leaving the recipe that is cooking lets the screen sleep again (ui/screen-recipes.js). */
+  if(was==='rcp'&&now!=='rcp'&&typeof rcpWake==='function')rcpWake(false);
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);

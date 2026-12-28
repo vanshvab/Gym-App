@@ -47,6 +47,7 @@ strings('set',{
   nAllow:     ['Allow notifications', 'Дозволити сповіщення'],
   nHome:      ['On iPhone — once OVERHUMAN is on the home screen', 'На iPhone — коли OVERHUMAN на головному екрані'],
   nNone:      ['This browser cannot show notifications', 'Цей браузер не вміє сповіщень'],
+  nNoneApp:   ['Notifications are not available in this version of the app', 'Сповіщення в цій версії застосунку недоступні'],
   nDenied:    ['Blocked in the phone’s settings. Allow notifications for OVERHUMAN there.', 'Заборонено в налаштуваннях телефона. Дозволь там сповіщення для OVERHUMAN.'],
   nTrain:     ['Training', 'Тренування'],
   nRest:      ['End of rest', 'Кінець відпочинку'],

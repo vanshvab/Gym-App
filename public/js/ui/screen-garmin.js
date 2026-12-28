@@ -15,10 +15,30 @@ const garminSrc=dev=>!dev?'Garmin':/^garmin\b/i.test(dev)?String(dev):'Garmin '+
 async function garminLoad(){
   if(!signedIn()){GSTAT={signedOut:true};return}
   try{GSTAT=await api('integrations/garmin/status')}catch(e){GSTAT={error:e.message};return}
+  garminKnow(GSTAT);
   /* Remembered, so the phone asks for new data only while connected. */
   const on=!!GSTAT.connected||!!GSTAT.personal;
   if(!!ST.settings.garminOn!==on){ST.settings.garminOn=on;save()}
   garminPurge(GSTAT.purged);
+}
+/* Whether Garmin is offered: not where the server says it has no Garmin connection to give (Ivan, 24 Dec). Whoever is
+   connected, waits in the queue or has the Personal API always sees it, and an answer that is not here hides nothing.
+   GNONE: the server's last no; asked once for an account, by the first screen that would draw the row. */
+let GNONE=false, GASKED=null;
+function garminKnow(s){
+  const was=GNONE;
+  if(s&&typeof s.available==='boolean')GNONE=!s.available&&!s.connected&&!s.personal&&!s.waitlist;
+  return GNONE!==was;
+}
+function garminOffered(){
+  if(ST.settings.garminOn)return true;
+  const tok=signedIn()?String(CL().token):null;
+  if(!tok)return!GNONE;
+  if(GASKED!==tok){
+    GASKED=tok;GNONE=false;
+    if(!garminKnow(GSTAT)&&!GSTAT)setTimeout(function(){api('integrations/garmin/status').then(function(s){if(GASKED===tok&&garminKnow(s))renderBg()},function(){})},0);
+  }
+  return!GNONE;
 }
 /* One status request at a time: the screen and its opener share it. */
 let GLOAD=null;

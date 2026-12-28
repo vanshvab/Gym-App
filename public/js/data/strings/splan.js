@@ -156,6 +156,7 @@ strings('splan',{
   /* setting it up */
   setT:      ['New plan','Новий план'],
   progsT:    ['Running programs','Програми бігу'],
+  progsT_bike:['Cycling programs','Програми їзди'],
   needOk:    ['From {w} km a week','Від {w} км на тиждень'],
 
   /* the plan in force, set up */
@@ -184,7 +185,6 @@ strings('splan',{
   factLong_run:['The longest run in 30 days','Найдовший біг за 30 днів'],
   factLong_bike:['The longest ride in 30 days','Найдовша їзда за 30 днів'],
   factHeld:  ['Weeks with workouts, of 12','Тижнів із тренуваннями, з 12'],
-  qDist_bike:['How long is the ride?','Який завдовжки заїзд?'],
   inCal:     ['In your calendar','У твоєму календарі'],
   fromYou:   ['the race you named at the start','забіг, названий на початку'],
   other:     ['Another distance, km','Інша дистанція, км'],

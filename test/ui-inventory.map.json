@@ -2479,6 +2479,20 @@
   "block": "chat",
   "view": "як є"
  },
+ "chat-rxbar|menuitem|Copy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
+ "chat-rxbar|menuitem|Reply": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
  "chat-rxbar|textbox|Message": {
   "tab": "me",
   "mode": null,
@@ -8814,6 +8828,41 @@
   "block": "gymCat",
   "view": "як є"
  },
+ "gym fee|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
+ "gym fee|date|Paid until": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
+ "gym fee|select|Currency": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
+ "gym fee|switch|Remind me a week before": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
+ "gym fee|textbox|Price per month": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
  "gym grips|button|Ab crunch strap": {
   "tab": "train",
   "mode": "gym",
@@ -9458,6 +9507,13 @@
   "block": "gymName",
   "view": "як є"
  },
+ "gym name|button|Find on the map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymName",
+  "block": "gymName",
+  "view": "як є"
+ },
  "gym name|textbox|For example, the gym by home": {
   "tab": "train",
   "mode": "gym",
@@ -9466,6 +9522,13 @@
   "view": "як є"
  },
  "gym name|textbox|For example, when it is quiet": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymName",
+  "block": "gymName",
+  "view": "як є"
+ },
+ "gym name|textbox|Opening hours": {
   "tab": "train",
   "mode": "gym",
   "screen": "gymName",
@@ -9486,6 +9549,13 @@
   "block": "gymName",
   "view": "як є"
  },
+ "gym new|button|Find on the map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymName",
+  "block": "gymName",
+  "view": "як є"
+ },
  "gym new|textbox|For example, the gym by home": {
   "tab": "train",
   "mode": "gym",
@@ -9494,6 +9564,13 @@
   "view": "як є"
  },
  "gym new|textbox|For example, when it is quiet": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymName",
+  "block": "gymName",
+  "view": "як є"
+ },
+ "gym new|textbox|Opening hours": {
   "tab": "train",
   "mode": "gym",
   "screen": "gymName",
@@ -9683,6 +9760,13 @@
   "view": "як є"
  },
  "gym settings|button|Delete this gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymSet",
+  "block": "gymSet",
+  "view": "як є"
+ },
+ "gym settings|button|Membership": {
   "tab": "train",
   "mode": "gym",
   "screen": "gymSet",
@@ -10446,6 +10530,13 @@
   "view": "як є"
  },
  "learn|button|Hamstrings": {
+  "tab": "me",
+  "mode": null,
+  "screen": "learn",
+  "block": "learn",
+  "view": "як є"
+ },
+ "learn|button|Load steps": {
   "tab": "me",
   "mode": null,
   "screen": "learn",
@@ -20364,6 +20455,146 @@
   "block": "recPat",
   "view": "як є"
  },
+ "nd-recipe-cook|button|Add to diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Back": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Bell pepper, red, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Broccoli, raw, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Favourite": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Ground beef #% lean, raw, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Lemon juice, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Make it yours": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|No added sugar": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Olive oil, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|One portion less": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|One portion more": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Rice, brown, raw, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Boil the broccoli florets for #–# minute": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Heat the oil in a pan and fry the chicke": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Let the chicken rest for # minutes, slic": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Rinse the rice, add the water and a pinc": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Rub the chicken with salt, pepper and pa": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Water, # ml": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|switch|Cooking now": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
  "nd-recipe-kept|button|Add an ingredient": {
   "tab": "food",
   "mode": "log",
@@ -20875,6 +21106,13 @@
   "block": "rcp",
   "view": "як є"
  },
+ "nd-recipe-own|switch|Cooking now": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
  "nd-recipe-two|button|Add to diary": {
   "tab": "food",
   "mode": "recipes",
@@ -20960,6 +21198,13 @@
   "view": "як є"
  },
  "nd-recipe-two|button|Tomatoes, crushed, canned, # g, swap": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-two|switch|Cooking now": {
   "tab": "food",
   "mode": "recipes",
   "screen": "rcp",
@@ -21338,6 +21583,13 @@
   "view": "як є"
  },
  "nd-recipe|button|Water, # ml, swap": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe|switch|Cooking now": {
   "tab": "food",
   "mode": "recipes",
   "screen": "rcp",
@@ -22077,6 +22329,237 @@
   "mode": null,
   "screen": "search",
   "block": "search",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|# km": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Bike · Race · # Apr": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Build a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Connect a smart trainer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Form, Fresh, +# · this morning": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Fri": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Goal: #–# W": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Mon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Ready workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Sunday # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Threshold power": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Today, # December: Bike · Easy, Today; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Wed": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Wednesday # December: Cycling, Done; load #; als": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|🚴": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
   "view": "як є"
  },
  "nd-sport-bike|button|Build a workout": {
@@ -36128,6 +36611,13 @@
   "block": "post",
   "view": "як є"
  },
+ "post|button|Bench Press": {
+  "tab": "me",
+  "mode": null,
+  "screen": "post",
+  "block": "post",
+  "view": "як є"
+ },
  "post|button|Comments": {
   "tab": "me",
   "mode": null,
@@ -36157,6 +36647,13 @@
   "view": "як є"
  },
  "post|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "post",
+  "block": "post",
+  "view": "як є"
+ },
+ "post|button|Pull Up": {
   "tab": "me",
   "mode": null,
   "screen": "post",
@@ -47342,6 +47839,132 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet bike free|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|button|Ride regularly": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|button|Your own # km ride": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|button|Your own goal": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|tab|No race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|tab|To a race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|button|# km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|button|Fits you now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|button|Your own": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|tab|No race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|tab|To a race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet c25k|button|Back": {
   "tab": "train",
   "mode": null,
@@ -47678,6 +48301,13 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet mine|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet mine|tab|Mine": {
   "tab": "train",
   "mode": null,
@@ -47693,6 +48323,13 @@
   "view": "як є"
  },
  "splanSet mine|tab|To a race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet mine|textbox|#sp_km": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",

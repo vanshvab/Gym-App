@@ -10,9 +10,14 @@
    person changed by hand is shown as they left it, never as the plan first had it. */
 
 /* The sports whose card has Ivan's yes. */
-const SPD_ON=['run'], SPD_ROWS=3, SPD_WEEKS=6;
-/* Where the person runs: a standing choice, kept with the other view choices. */
-const spdPlace=()=>viewOf('run.place','out')==='treadmill'?'treadmill':'out';
+const SPD_ON=['run','bike'], SPD_ROWS=3, SPD_WEEKS=6;
+/* Where the person runs or rides: a standing choice per sport, kept with the other view choices. Indoors is the treadmill for a
+   run and the trainer for a ride (Ivan, 28 Dec, of the picture bike-2026-12-28: «Все виглядає топ»). */
+const SPD_IN={run:'treadmill',bike:'trainer'};
+const spdPlace=sc=>{sc=sc==='bike'?'bike':'run';return viewOf(sc+'.place','out')===SPD_IN[sc]?SPD_IN[sc]:'out'};
+const spdInK=sc=>sc==='bike'?'spd.trainer':'spd.tread', spdT=(k,sc,o)=>t(sc==='bike'&&SPD_BIKE[k]||k,o);
+/* the ride's own words beside the run's */
+const SPD_BIKE={'spd.where':'spd.where_bike','spd.whereSub':'spd.whereSub_bike','spd.noRun':'spd.noRun_bike','spd.nextOn':'spd.nextOn_bike','spd.nextTom':'spd.nextTom_bike','spd.seeNext':'spd.seeNext_bike','spd.clash':'spd.clash_bike'};
 
 /* ---------- one planned workout ---------- */
 /* The row of the plan an entry still is to the letter, or null: changed by hand, or not of this plan. */
@@ -65,28 +70,29 @@ function spdHero(p,cls,day,name,mid,act){
 const spdBtn=(label,go,cls,id)=>'<button type="button" class="btn '+(cls||'')+'"'+(id?' id="'+id+'"':'')+' onclick="'+uiAttr(go)+'">'+esc(label)+'</button>';
 const spdGo=x=>"go('calItem',{id:"+calArg(x.id)+"})";
 const spdDayN=p=>today()<p.from?t('spd.begins',{date:splDay(p.from)}):t('spd.weekOf',{n:p.weeks[splNow(p)].w,all:p.weeks[p.weeks.length-1].w});
-function spdPin(){
-  const tr=spdPlace()==='treadmill';
-  return'<button type="button" class="gy-at" id="spdplace" onclick="spdPlaceSheet()"><span class="gy-pin" aria-hidden="true">'+icon('pin',18)+'</span><b>'+esc(t(tr?'spd.tread':'spd.out'))+'</b>'+icon('fwd',14)+'</button>';
+function spdPin(sc){
+  const tr=spdPlace(sc)!=='out';
+  return'<button type="button" class="gy-at" id="spdplace" onclick="spdPlaceSheet(\''+(sc==='bike'?'bike':'run')+'\')"><span class="gy-pin" aria-hidden="true">'+icon('pin',18)+'</span><b>'+esc(t(tr?spdInK(sc):'spd.out'))+'</b>'+icon('fwd',14)+'</button>';
 }
 /* Today's run is started here: the clock opens on the place chosen above and the result is tied to this very entry (cardioOpen,
    ui/cardio.js). A session that is running is opened, never started over. */
-const spdStart=x=>"cardioOpen({k:'"+(spdPlace()==='treadmill'?'treadmill':'run')+"',plan:"+calArg(x.id)+"})";
+const SPD_K={run:{out:'run',treadmill:'treadmill'},bike:{out:'ride',trainer:'bike'}};
+const spdStart=x=>{const sc=x.sport==='bike'?'bike':'run';return"cardioOpen({k:'"+SPD_K[sc][spdPlace(sc)]+"',plan:"+calArg(x.id)+"})"};
 function spdRun(p,i){
   const x=i.plan, o=spdOf(p,x), done=!!i.fact, steps=x.src==='stw'&&stwFlat(x.steps).length>1;
   const figs=(o.km>0?spdFig(t('spd.km',{v:splN(o.km)}),splN(o.km)):'')+(o.min>0?spdTime(o.min):'')+(o.n>1?spdFig(t(o.slot.k==='int'?'spd.fast':'spd.firm',{n:o.n,len:o.len}),o.n):'');
   const box=done?formTwo(x,i.fact):(o.what?'<b>'+esc(o.race?o.what:t('spd.goal',{what:o.what}))+'</b>':'')+(steps?calGraph(x,40):'')+(o.note?'<small>'+esc(o.note)+'</small>':'');
   const act=done?spdBtn(t('form.open'),calFactOpen(i.fact))+(o.race?'':spdBtn(x.feel?t(SPL_FEEL[x.feel]):t('spown.feelQ'),"go('splanFeel',{id:"+calArg(x.id)+'})','','spdfeel')):(o.race?spdBtn(t('spd.open'),spdGo(x),'primary wkstart','spdopen'):spdBtn(smoRun()&&smoRun().c?cardioEntryOf(x.sport):t('cardio.begin'),spdStart(x),'primary wkstart','spdstart')+spdBtn(t('spd.change'),'spdChange('+calArg(x.id)+')','','spdchange'));
-  return spdHero(p,done?'done':'',spdDayN(p),o.name,(i.st==='today'?'':'<div class="spd-st">'+calChip(i.st)+'</div>')+(o.race||done?'':spdPin())+'<div class="dc-fig">'+figs+'</div>',
+  return spdHero(p,done?'done':'',spdDayN(p),o.name,(i.st==='today'?'':'<div class="spd-st">'+calChip(i.st)+'</div>')+(o.race||done?'':spdPin(x.sport))+'<div class="dc-fig">'+figs+'</div>',
     (done||o.race?box?'<div class="spd-goal">'+box+'</div>':'':
       '<button type="button" class="spd-goal" id="spdgoal" onclick="'+uiAttr(spdGo(x))+'">'+(box||'<b>'+esc(o.line||t('spd.open'))+'</b>')+icon('fwd',16)+'</button>')+'<div class="dy-act'+(o.race?' one':done?' two':'')+'">'+act+'</div>');
 }
 /* A day with no run in it: strength, a run left out, or nothing; and the run that comes. */
 function spdRest(p,out,next){
-  const T=today(), gym=calItems(T,T,'gym').some(i=>i.st!=='skipped'), o=next&&spdOf(p,next.plan);
-  const n=next?'<div class="dy-next"><span>'+esc(next.date===addDays(T,1)?t('spd.nextTom'):t('spd.nextOn',{day:calDate(next.date,1)}))+'</span><b>'+esc(o.km>0?t('spd.nextLine',{name:o.name,km:splKm(o.km)}):o.name)+'</b></div>':'<div class="dy-next">'+esc(t('spd.noNext'))+'</div>';
-  const act=(out?spdBtn(t('cal.restore'),'calSkipDo('+calArg(out.id)+',false)','','spdback'):'')+(next?spdBtn(t('spd.seeNext'),spdGo(next.plan),'','spdnext'):'');
-  return spdHero(p,'off',spdDayN(p),t(out?'spd.leftOut':gym?'spd.gymDay':'spd.noRun'),n,act?'<div class="dy-act one">'+act+'</div>':'');
+  const T=today(), gym=calItems(T,T,'gym').some(i=>i.st!=='skipped'), o=next&&spdOf(p,next.plan), sc=p.sports[0];
+  const n=next?'<div class="dy-next"><span>'+esc(next.date===addDays(T,1)?spdT('spd.nextTom',sc):spdT('spd.nextOn',sc,{day:calDate(next.date,1)}))+'</span><b>'+esc(o.km>0?t('spd.nextLine',{name:o.name,km:splKm(o.km)}):o.name)+'</b></div>':'<div class="dy-next">'+esc(t('spd.noNext'))+'</div>';
+  const act=(out?spdBtn(t('cal.restore'),'calSkipDo('+calArg(out.id)+',false)','','spdback'):'')+(next?spdBtn(spdT('spd.seeNext',sc),spdGo(next.plan),'','spdnext'):'');
+  return spdHero(p,'off',spdDayN(p),out?t('spd.leftOut'):gym?t('spd.gymDay'):spdT('spd.noRun',sc),n,act?'<div class="dy-act one">'+act+'</div>':'');
 }
 
 /* ---------- what comes, and how the weeks grow ---------- */
@@ -120,27 +126,29 @@ function sportDay(sc){
 }
 
 /* ---------- another way today ---------- */
-function spdPlaceTo(v){
-  viewSet('run.place',v);closeSheet();haptic('tap');render();toast(t(v==='treadmill'?'spd.treadOn':'spd.treadOff'),{kind:'ok'});
+function spdPlaceTo(v,sc){
+  sc=sc==='bike'?'bike':'run';viewSet(sc+'.place',v);closeSheet();haptic('tap');render();
+  toast(sc==='bike'?t(v==='out'?'spd.trainerOff':'spd.trainerOn'):t(v==='treadmill'?'spd.treadOn':'spd.treadOff'),{kind:'ok'});
 }
-function spdPlaceSheet(){
-  const row=(v,k)=>uiRow({raw:true,label:esc(t(k)),attr:'role="radio" aria-checked="'+(spdPlace()===v)+'"',end:spdPlace()===v?icon('check',18):'',onclick:"spdPlaceTo('"+v+"')"});
-  sheet('<h3>'+esc(t('spd.where'))+'</h3><p class="muted sm">'+esc(t('spd.whereSub'))+'</p><div role="radiogroup" aria-label="'+esc(t('spd.where'))+'">'+uiList([row('out','spd.out'),row('treadmill','spd.tread')])+'</div>');
+function spdPlaceSheet(sc){
+  sc=sc==='bike'?'bike':'run';
+  const row=(v,k)=>uiRow({raw:true,label:esc(t(k)),attr:'role="radio" aria-checked="'+(spdPlace(sc)===v)+'"',end:spdPlace(sc)===v?icon('check',18):'',onclick:"spdPlaceTo('"+v+"','"+sc+"')"});
+  sheet('<h3>'+esc(spdT('spd.where',sc))+'</h3><p class="muted sm">'+esc(spdT('spd.whereSub',sc))+'</p><div role="radiogroup" aria-label="'+esc(spdT('spd.where',sc))+'">'+uiList([row('out','spd.out'),row(SPD_IN[sc],spdInK(sc))])+'</div>');
 }
 function spdChange(id){
   const x=calGet(id), p=x&&stpOn(x.sport); if(!p)return;
-  const o=spdOf(p,x), a=calArg(id), tr=spdPlace()==='treadmill', row=(ic,l,s,go)=>uiRow({raw:true,cls:'wk-wrap',pic:uiPic(ic),label:esc(t(l)),sub:esc(s),chev:true,onclick:go});
+  const sc=x.sport==='bike'?'bike':'run', o=spdOf(p,x), a=calArg(id), tr=spdPlace(sc)!=='out', inn=SPD_IN[sc], row=(ic,l,s,go)=>uiRow({raw:true,cls:'wk-wrap',pic:uiPic(ic),label:esc(t(l)),sub:esc(s),chev:true,onclick:go});
   sheet('<h3>'+esc(t('spd.changeT',{what:o.km>0?t('spd.nextLine',{name:o.name,km:splKm(o.km)}):o.name}))+'</h3>'+uiList([
-    row('run',tr?'spd.onOut':'spd.onTread',spdOf(p,x,tr?'out':'treadmill').what,"spdPlaceTo('"+(tr?'out':'treadmill')+"')"),
+    row(sc,sc==='bike'?(tr?'spd.onOut_bike':'spd.onTrainer'):tr?'spd.onOut':'spd.onTread',spdOf(p,x,tr?'out':inn).what,"spdPlaceTo('"+(tr?'out':inn)+"','"+sc+"')"),
     row('calendar','spd.move',t('spd.moveSub'),'calDays('+a+')'),
-    stpSwaps(p,x).length?row('repeat','spd.swap',t('spd.swapSub'),'spdSwapSheet('+a+')'):'',
+    stpSwaps(p,x).length?row('repeat',sc==='bike'?'spd.swap_bike':'spd.swap',t('spd.swapSub'),'spdSwapSheet('+a+')'):'',
     row('pause','spd.skip',t('spd.skipSub'),'closeSheet();calSkipDo('+a+',true)'),
     row('warn','spd.hurt',t('spd.hurtSub'),"calPauseSheet(3,'skip')")].filter(Boolean)));
 }
 function spdSwapSheet(id){
   const x=calGet(id), p=x&&stpOn(x.sport); if(!p)return;
   sheet('<h3>'+esc(t('spd.swapT'))+'</h3>'+uiList(stpSwaps(p,x).map(r=>{const o=spdOf(p,r.x), km=o.km>0?splKm(o.km):'';
-    return uiRow({raw:true,cls:'wk-wrap',label:esc(calDate(r.x.date,1)+' · '+o.name),sub:[km,r.clash?t('spd.clash'):''].filter(Boolean).map(esc).join('<br>'),chev:true,onclick:'spdSwapDo('+calArg(id)+','+calArg(r.x.id)+')'})})));
+    return uiRow({raw:true,cls:'wk-wrap',label:esc(calDate(r.x.date,1)+' · '+o.name),sub:[km,r.clash?spdT('spd.clash',x.sport):''].filter(Boolean).map(esc).join('<br>'),chev:true,onclick:'spdSwapDo('+calArg(id)+','+calArg(r.x.id)+')'})})));
 }
 function spdSwapDo(a,b){
   const was=stpSwap(a,b);closeSheet();render(); if(!was.length)return;

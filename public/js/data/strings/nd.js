@@ -69,6 +69,16 @@ strings('nd',{
   recFewT:    ['Too few days to rank yet','Днів поки замало, щоб розставити'],
   recFewHow:  ['The advice is ranked by your last 14 days and needs at least 3 days of readings from your watch, e.g. 3 nights of sleep. Keep wearing it and this fills in by itself.',
                'Поради розставляються за останні 14 днів і потребують щонайменше 3 днів показань годинника, наприклад 3 ночей сну. Носи його далі — і тут усе зʼявиться саме.'],
+  /* the same where Garmin cannot be connected: a watch's files do it */
+  recEmptyPatNo:['Patterns link your sleep, pulse and stress with your workouts and food. It needs 2–3 weeks of watch data, e.g. 14 nights of sleep. Connect a watch or upload its files.',
+               'Закономірності звʼязують сон, пульс і стрес із тренуваннями та їжею. Для цього потрібно 2–3 тижні даних годинника, наприклад 14 ночей сну. Підключи годинник або завантаж його файли.'],
+  recEmptyHowNo:['The advice starts with your weakest number, e.g. sleep under 7 hours. Without readings from your watch there is nothing to rank. Connect a watch or upload its files.',
+               'Поради починаються з найслабшого показника, наприклад сну менше 7 годин. Без показань годинника нічого ранжувати. Підключи годинник або завантаж його файли.'],
+  /* and in a store app where nothing connects yet */
+  recEmptyPatFile:['Patterns link your sleep, pulse and stress with your workouts and food. It needs 2–3 weeks of watch data, e.g. 14 nights of sleep. Upload the files of your watch.',
+               'Закономірності звʼязують сон, пульс і стрес із тренуваннями та їжею. Для цього потрібно 2–3 тижні даних годинника, наприклад 14 ночей сну. Завантаж файли свого годинника.'],
+  recEmptyHowFile:['The advice starts with your weakest number, e.g. sleep under 7 hours. Without readings from your watch there is nothing to rank. Upload the files of your watch.',
+               'Поради починаються з найслабшого показника, наприклад сну менше 7 годин. Без показань годинника нічого ранжувати. Завантаж файли свого годинника.'],
   recEmptyPat:['Patterns link your sleep, pulse and stress with your workouts and food. It needs 2–3 weeks of watch data, e.g. 14 nights of sleep. Connect Garmin and they appear here.',
                'Закономірності звʼязують сон, пульс і стрес із тренуваннями та їжею. Для цього потрібно 2–3 тижні даних годинника, наприклад 14 ночей сну. Підключи Garmin — і вони зʼявляться тут.'],
   recEmptyHow:['The advice starts with your weakest number, e.g. sleep under 7 hours. Without readings from your watch there is nothing to rank. Connect Garmin and it starts with what needs work most.',
@@ -102,6 +112,8 @@ strings('nd',{
   recent:     ['Recent workouts','Останні тренування'],
   allHist:    ['All history · {n}','Уся історія · {n}'],
   history:    ['History','Історія'],
+  emptyFile:  ['No workouts here yet. Upload a workout file, or log the first one by hand.',
+               'Тут ще немає жодного тренування. Завантаж файл тренування або запиши перше вручну.'],
   empty:      ['No workouts here yet. Connect a watch or log the first one by hand.',
                'Тут ще немає тренувань. Підключи годинник або запиши перше вручну.'],
   connect:    ['Connect Garmin','Підключити Garmin'],
@@ -124,6 +136,7 @@ strings('nd',{
   /* More · Data (Ivan, 11 Dec): connections and import & export, one group */
   dataSec:    ['Data','Дані'],
   conn:       ['Connections','Підключення'],
+  connSubNo:  ['Your services and workout files','Твої сервіси й файли тренувань'],
   connSub:    ['Garmin Connect, Claude','Годинник Garmin, Claude'],
   connSoon:   ['More watches and apps will connect here one at a time, each through its own official API.','Інші годинники й застосунки підключатимуться тут по одному, кожен через свій офіційний API.'],
   soonTag:    ['Soon','Скоро'],
@@ -154,6 +167,8 @@ strings('nd',{
   xtSaved:    ['File saved','Файл збережено'],
   xtFail:     ['The file could not be made. Try again.','Не вдалося створити файл. Спробуй ще раз.'],
   ioNoteAcc:  ['Your data is on this phone and in your account. Photos stay only on this phone.','Дані лежать на цьому телефоні й у твоєму акаунті. Фото лишаються тільки на цьому телефоні.'],
+  ioNoteApp:  ['All your data lives only on this phone. Export a copy before you change phones.','Усі дані лежать лише на цьому телефоні. Роби експорт перед зміною телефона.'],
+  fullApp:    ['Could not save: the phone’s storage for the app is full','Не вдалося зберегти: місце для застосунку на телефоні заповнене'],
   ioNote:     ['All your data lives only in this browser. Export a copy before you change phones.','Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.'],
   ioWipe:     ['Erase everything','Очистити все'],
 });

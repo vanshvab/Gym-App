@@ -16,6 +16,18 @@ Tests: `test/gyms.test.js`, `test/gyms-ui.test.js`, `test/gym-spot.test.js`.
 - `lack` is what the person marked missing. Before any mark it follows from the first run's `have`; `have` is still written for older versions.
 - A place (about 10 m) and an own photo are on the phone only: never in `ST`, on the server or in the backup.
 
+## Price, membership and place (28 Dec)
+- Two ways to add or edit a gym: by hand (only the name is needed; place, hours and note are optional), or «Find on the map»,
+  which fills the fields from OpenStreetMap; everything stays editable. The user: «можна вручну ввести всі дані, і не всі з них є
+  обов'язковими. Або обрати знайти залу зі списку», «обидва можуть мати можливість редагування».
+- The map search is `GET /gym/find` (`worker/gym-find.js`): Nominatim, only on Enter, at most one call a second for the whole
+  worker, cached 30 days, the search words only (no location, no user id). Attribution «© OpenStreetMap contributors» under the
+  result. Google Places was ruled out: its terms forbid keeping names and addresses. Privacy line added on the user's yes (28 Dec).
+- Membership (price, currency, paid until, reminder 7 days before) is on the phone only (`gymInfo`, `core/gym-place.js`):
+  never in `ST`, the sync or the backup, so the store labels do not change. The user chose «Лише на телефоні».
+  Cost per month, per year and per visit: `domain/gym-cost.js`.
+- Not built: shared prices from other people (needs its own opt-in, at least 5 people per average; aggregated is not anonymous by itself).
+
 ## Which gym now (`gymChoice`)
 The workout's own; picked by hand today; the linked gym the phone is in; the gym of this weekday or hour in the last 8 weeks (S256); the last one.
 

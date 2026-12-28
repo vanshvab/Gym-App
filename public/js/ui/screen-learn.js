@@ -10,6 +10,8 @@ function viewLearn(){
   const all=learnAll();
   const props=all.filter(r=>r.propose!=null);
   const acc=all.filter(r=>r.accepted&&!r.hand);
+  /* Ivan, 28 Dec, of the mock-up that put the steps first and the limits in plain sight: «Виглядає окей, мені
+     подобається». Proposals, what is in force and recovery stay where they were, under the intro. */
   const parts=['<p class="sm muted">'+esc(t('learn.intro'))+'</p>'];
   if(props.length)parts.push('<div class="k-sec">'+esc(t('learn.proposals'))+'</div>',...props.map(lrnCard));
   if(acc.length)parts.push(uiList(acc.map(lrnInForceRow),t('learn.inForce')));
@@ -23,7 +25,7 @@ function viewLearn(){
       lrnRow(sore?t('learn.soreUnder'):t('learn.recUnder'),'',t('learn.recOf',{a:g.short.d,b:g.short.n})),
       lrnRow(sore?t('learn.soreOver'):t('learn.recOver'),'',t('learn.recOf',{a:g.long.d,b:g.long.n}))]);
   }),'<p class="sm muted">'+esc(t('learn.recNote'))+'</p>');
-  if(!props.length&&!acc.length&&!rec.length)parts.push(lrnQuiet(all));
+  parts.push(lrnHow(),lrnBlock());
   parts.push(lrnWeek());
   const others=lrnOthers(); if(others)parts.push(others);
 
@@ -68,22 +70,59 @@ function lrnInForceRow(r){
   return uiRow({raw:true,label:esc(label),sub:esc(base),value:String(r.accepted),
     end:uiBtn(t('learn.reset'),"learnReset('"+r.k+"')",'ghost')});
 }
-/* Nothing to propose: say what is missing, in numbers, instead of nothing. */
-function lrnQuiet(all){
-  const noRir={};all.forEach(r=>r.skipped.forEach(s=>{if(s.why==='rir')noRir[s.block]=1}));
-  const blocks=(ST.mesos||[]).length, nr=Object.keys(noRir).length, rows=[];
-  if(blocks)rows.push(lrnRow(t('learn.blocks'),'',blocks));
-  if(nr)rows.push(lrnRow(t('learn.noRir'),'',nr));
-  return uiStack('<h3>'+esc(t('learn.guide'))+'</h3><details><summary>'+esc(t('learn.example'))+'</summary><p>'+esc(t('learn.exampleText'))+'</p></details><p class="sm muted">'+esc(t('learn.quiet'))+'</p>',rows.length?uiList(rows):'');
+/* How learning works, in three steps a beginner can follow, and the example of a reserve under them. */
+const lrnNum=n=>'<span class="k-ic lrn-num" aria-hidden="true">'+n+'</span>';
+function lrnHow(){
+  const p=Math.round(LRN.rirShare*100);
+  return uiStack(uiList([
+    lrnRowPic(lrnNum(1),t('learn.step1'),t('learn.step1Sub')),
+    lrnRowPic(lrnNum(2),t('learn.step2'),t('learn.step2Sub',{p})),
+    lrnRowPic(lrnNum(3),t('learn.step3'),t('learn.step3Sub'))],t('learn.how')),
+    '<details><summary>'+esc(t('learn.example'))+'</summary><p>'+esc(t('learn.exampleText'))+'</p></details>');
+}
+const lrnRowPic=(pic,label,sub,value)=>uiRow({raw:true,pic,label:esc(label),sub:sub?esc(sub):'',value});
+/* The block that is running (or the last one): how much of its work carries a reserve against the share
+   learning asks for, the muscles closest to it, and which blocks so far counted. */
+const lrnPct=f=>Math.round(f*100);
+function lrnBlock(){
+  const ms=ST.mesos||[], m=ms.find(x=>x&&x.active)||ms[ms.length-1];
+  if(!m)return uiList([lrnRow(t('learn.noBlock'),t('learn.noBlockSub'),'')]);
+  const need=lrnPct(LRN.rirShare), by=learnRirBlock(m), ks=Object.keys(by).filter(k=>by[k].all>0);
+  const all=sum(ks.map(k=>by[k].all)), rir=sum(ks.map(k=>by[k].rir)), f=all?rir/all:0;
+  const rows=[uiRow({raw:true,label:esc(t('learn.logged')),
+    sub:esc(t('learn.loggedSub',{p:lrnPct(f),need}))+'<span aria-hidden="true" class="lrn-goal" style="--at:'+lrnPct(f)+'%;--goal:'+need+'%"><i></i></span>',
+    value:t('learn.pct',{p:lrnPct(f)})})];
+  const top=ks.filter(k=>by[k].rir/by[k].all<LRN.rirShare).sort((a,b)=>by[b].rir/by[b].all-by[a].rir/by[a].all||(a<b?-1:1)).slice(0,3);
+  if(top.length)rows.push(lrnRow(t('learn.closest'),top.map(k=>t('learn.musPct',{name:tr(mn(k)),p:lrnPct(by[k].rir/by[k].all)})).join(' · '),''));
+  let counted=0,out=0;
+  ms.forEach(b=>{const r=learnRirBlock(b),k=Object.keys(r).filter(x=>r[x].all>0);if(!k.length)return;
+    if(k.some(x=>r[x].rir/r[x].all>=LRN.rirShare))counted++;else out++});
+  rows.push(lrnRow(t('learn.blocks'),t('learn.blocksSub',{a:counted,b:out}),ms.length));
+  return uiList(rows,t('learn.blockNow',{name:m.name||''}));
 }
 /* What the app already learns elsewhere, so the whole picture is in one place. */
 function lrnOthers(){
   const rows=[], plan=ST.food&&ST.food.plan;
   if(plan&&plan.tdee>0)rows.push(lrnRow(t('learn.tdee'),t('learn.tdeeSub'),t('learn.kcal',{n:Math.round(plan.tdee)})));
-  const ids={};(ST.sessions||[]).forEach(s=>(s.entries||[]).forEach(en=>{ids[en.exId]=1}));
-  const own=Object.keys(ids).filter(id=>{const c=liftCap(id);return c.learned&&c.cap!==LIFT.cap0}).length;
-  if(own)rows.push(uiRow({pic:'<img width="44" height="44" alt="" src="img/eq/gym/dumbbell.webp">',label:t('learn.lifts'),sub:t('learn.liftsSub'),value:own}));
+  if((ST.sessions||[]).length)rows.push(uiRow({pic:'<img width="44" height="44" alt="" src="img/eq/gym/dumbbell.webp">',label:t('learn.lifts'),
+    sub:t('learn.liftsSub'),value:lrnOwnLifts().length,chev:true,onclick:'lrnLiftsSheet()'}));
   return rows.length?uiList(rows,t('learn.already')):'';
+}
+/* Exercises whose weekly jump is the lifter's own, with what it was learned from (liftCap, meso.js). */
+function lrnOwnLifts(){
+  const ids={};(ST.sessions||[]).forEach(s=>(s.entries||[]).forEach(en=>{ids[en.exId]=1}));
+  return Object.keys(ids).map(id=>({id,c:liftCap(id)})).filter(x=>x.c.learned&&x.c.cap!==LIFT.cap0);
+}
+/* «Крок ваги» was a row that did nothing when tapped (Ivan, 28 Dec): it opens what the number is and where it comes from. */
+function lrnLiftsSheet(){
+  const pc=x=>fmtNum(x*100,{maximumFractionDigits:1}), own=lrnOwnLifts();
+  const lo=Math.max(LIFT.capMin,LIFT.cap0-LIFT.move), hi=Math.min(LIFT.capMax,LIFT.cap0+LIFT.move);
+  sheet('<h3>'+esc(t('learn.lifts'))+'</h3>'+uiStack('<p class="sm">'+esc(t('learn.liftsInfo'))+'</p>',
+    uiList([lrnRow(t('learn.liftsTypical'),t('learn.liftsTypicalSub',{kg:fmtNum(60*(1+LIFT.cap0),{maximumFractionDigits:1})}),'+'+t('learn.pct',{p:pc(LIFT.cap0)})),
+      lrnRow(t('learn.liftsOwn'),t('learn.liftsOwnSub',{n:LIFT.obs}),'')]),
+    own.length?uiList(own.map(x=>lrnRow(exNameIn(x.id),t('learn.liftsHeld',{a:x.c.ok,b:x.c.n}),'+'+t('learn.pct',{p:pc(x.c.cap)}))),t('learn.liftsYours'))
+      :'<p class="sm muted">'+esc(t('learn.liftsNone'))+'</p>',
+    '<p class="sm muted">'+esc(t('learn.liftsNote',{lo:pc(lo),hi:pc(hi)}))+'</p>'));
 }
 /* One muscle's three numbers and where they come from. The order of
    precedence is lm()'s own (muscles.js): yours, then learned, then RP. The
@@ -100,17 +139,27 @@ function lrnScale(k,n){
   const L=lm(k),max=Math.max(n+1,L.mrv+3,1);
   return '<span aria-hidden="true" class="lrn-scale" style="--lo:'+100*L.mev/max+'%;--hi:'+100*L.mrv/max+'%;--at:'+100*n/max+'%"><i></i></span>';
 }
+/* Every muscle in plain sight: the ones off their limits first, then the ones trained, then the rest. With
+   nothing trained this week the first few stay open, so the limits are seen without a tap. */
+const lrnTag=L=>t(L.set?'learn.tagYours':L.learned?'learn.tagLearned':L.prov?'learn.tagPlan':'learn.tagTypical');
 function lrnWeek(){
-  const dir=volumeOf(lrnWeekSessions()).dir, groups=[[],[],[]];
-  for(const k of Object.keys(MUS)){
+  const dir=volumeOf(lrnWeekSessions()).dir, groups=[[],[],[]], late=[], keys=Object.keys(MUS);
+  for(const k of keys){
     const n=dir[k]||0,L=lm(k);
-    const row=uiRow({pic:bplPart('='+k),label:tr(mn(k)),sub:n?lrnStatus(k,n):'',value:lrnQuantity(n),
+    const sub=[n?lrnStatus(k,n):'',lrnTag(L)+' · '+L.mev+' · '+L.mav+' · '+L.mrv].filter(Boolean).join(' · ');
+    const row=uiRow({pic:bplPart('='+k),label:tr(mn(k)),sub,value:t('learn.weekN',{n:fmtNum(volR(n))}),
       end:lrnScale(k,n),cls:'lrn-mus',onclick:"go('learnMuscle',{k:'"+k+"'})"});
-    groups[n===0?2:n<L.mev||n>L.mrv?0:1].push(row);
+    if(n===0)(L.prov?late:groups[2]).push(row);
+    else groups[n<L.mev||n>L.mrv?0:1].push(row);
   }
-  return uiStack(groups[0].length?uiList(groups[0],t('learn.attention')):'',
+  /* A muscle on a planning limit (no RP row, lm().prov) waits at the end of the untrained ones. */
+  const rest=groups[2].concat(late), open=groups[0].length||groups[1].length?0:Math.min(5,rest.length);
+  const more=rest.length-open;
+  return uiStack('<div class="k-sec">'+esc(t('learn.byMuscle',{n:keys.length}))+'</div>','<p class="sm muted">'+esc(t('learn.legend'))+'</p>',
+    groups[0].length?uiList(groups[0],t('learn.attention')):'',
     groups[1].length?uiList(groups[1],t('learn.week')):'',
-    groups[2].length?'<details class="learn-inactive"><summary>'+esc(t('learn.inactive',{n:groups[2].length}))+'</summary>'+uiList(groups[2])+'</details>':'');
+    open?uiList(rest.slice(0,open)):'',
+    more?'<details class="learn-inactive"><summary>'+esc(open?t('learn.more',{n:more}):t('learn.inactive',{n:more}))+'</summary>'+uiList(rest.slice(open))+'</details>':'');
 }
 function lrnMuscle(k){
   if(!Object.hasOwn(MUS,k))return viewLearn();

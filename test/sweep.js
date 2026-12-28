@@ -23,7 +23,7 @@ const GY_OFF="delete ST.profile.gyms;delete ST.profile.gymCur;ST.profile.gym={eq
 const GY_SHEET='(()=>{'+GY_SEED+'gyPickSheet();'+"})";
 const GY_SCREENS=[...['myBody','bodyAreas','bodyPlace','bodyRoutine'].map(k=>[k,"NAV=[{screen:'"+k+"',params:{area:'shoulder'}}]"]),
   ['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],
-  ['gym name',"NAV=[{screen:'gymName',params:{id:'main'}}]"],['gym new',"NAV=[{screen:'gymName',params:{id:''}}]"],['gym photo',"NAV=[{screen:'gymPic',params:{id:'main'}}]"],
+  ['gym name',"NAV=[{screen:'gymName',params:{id:'main'}}]"],['gym new',"NAV=[{screen:'gymName',params:{id:''}}]"],['gym photo',"NAV=[{screen:'gymPic',params:{id:'main'}}]"],['gym fee',"NAV=[{screen:'gymFee',params:{id:'main'}}]"],
   ['gym missing',"NAV=[{screen:'gymMiss',params:{id:'main'}}]"],['gym category',"NAV=[{screen:'gymCat',params:{id:'main',cat:'bars'}}]"],
   ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
   .map(x=>[x[0],GY_SEED+x[1]]);
@@ -417,6 +417,7 @@ const ND_SCREENS=[
   ['nd-recipe',        nd("NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
   ['nd-recipe-two',    nd("NAV=[{screen:'rcp',params:{id:'chili',n:2}}]")],
   ['nd-recipe-own',    nd("ST.food.rswap={'chicken-rice-broccoli/chk-raw':{at:1,f:foodCore(baseById('beef90-r'))}};NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
+  ['nd-recipe-cook',   nd("viewSet('rcp.cook','chicken-rice-broccoli');viewSet('rcp.cki',5);viewSet('rcp.cks',2);NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
   ['nd-recipe-mine',   nd(ndOwnRcp+"render()")],
   ['nd-recipe-kept',   nd(ndOwnRcp+"rcpOwnSave()")],
   ['nd-recipes-mine',  nd(ndOwnRcp+"rcpOwnSave();"+ndMode('food.scope','recipes')+"NAV=[];TAB='food'")],
@@ -538,6 +539,8 @@ const ND_SCREENS=[
      stands still) and the result. */
   ['nd-cstart',        nd("ST.settings.sportRun='';"+ndMode('cardio.place','gym')+"NAV=[{screen:'cstart',params:{}}]")],
   ['nd-cready',        nd("NAV=[{screen:'cready',params:{k:'treadmill'}}]")],
+  ['nd-cready-kind',   nd("ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'run',k:'run',pick:1}}]")],
+  ['nd-cstart-kind',   nd("ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'run',k:'run',pick:1}},{screen:'cstart',params:{mode:'run',ready:1}}]")],
   ['nd-cardio-run',    nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@0@c:treadmill:gym:'+(Date.now()-1104000)+':::@'+Date.now();NAV=[{screen:'srun'}]")],
   ['nd-cardio-done',   nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@'+Date.now()+'@c:trail:out:'+(Date.now()-1104000)+':::';NAV=[{screen:'srun'}]")],
   /* the figures of a photo of the machine's display in the result (ui/cardio.js, Ivan 27 Dec) */

@@ -98,11 +98,21 @@ function check(data){let s=0;const d=data.split('').reverse();d.forEach((c,i)=>{
     });
   }
 
+  await t('a QR code that names no product says so, instead of «no barcode found»',async()=>{
+    await pg.evaluate(()=>{NAV=[];setTab('food');scanSheet('barcode')});await pg.waitForTimeout(200);
+    await pg.evaluate(async b64=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      const f=new File([u],'q.png',{type:'image/png'});scanPhoto({files:[f]})},fs.readFileSync(path.join(FIX,'qr-not-gs1.png')).toString('base64'));
+    let m='';for(let i=0;i<40&&!/QR/.test(m);i++){await pg.waitForTimeout(150);m=await v("($('#scanmsg')||{}).textContent||''")}
+    eq([/QR/.test(m),/штрихкод|barcode/i.test(m)],[true,true],m);
+    await pg.evaluate(()=>{stopScan();closeSheet()});
+  });
   /* End to end. Open Food Facts does not know the code: its v2 API answers
      404 with {"code","status":0,"status_verbose":"product not found"}. */
-  await t('a code the database does not know opens the camera on Label, with the code kept and said',async()=>{
+  await t('a code the database does not know offers the label, which opens the camera on Label with the code kept and said',async()=>{
     await pg.evaluate(n=>{ST.food.custom=(ST.food.custom||[]).filter(x=>x.code!==n);NAV=[];setTab('food');lookupCode(n)},N);
     await pg.waitForTimeout(800);
+    eq(await v("!!$('#lookup_miss')"),true,'the miss is said');
+    await pg.evaluate(()=>$('#miss_label').click());await pg.waitForTimeout(300);
     eq(await v("($('#cam')||{}).getAttribute&&$('#cam').getAttribute('data-mode')"),'label','camera mode');
     eq(await v('LABEL_CODE'),N);
     const msg=await v("($('#scancode')||{}).textContent||''");

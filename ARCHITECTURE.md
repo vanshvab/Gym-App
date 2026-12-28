@@ -69,7 +69,7 @@ public/
 | `core/lang.js` | Мова інтерфейсу і `t('ключ', {змінні})`: англійська — джерело, українська — переклад, множина через `Intl.PluralRules` |
 | `core/store.js` | `ST`, `load()` / `save()`, читачі зі значеннями за замовчуванням |
 | `core/gear-keep.js` | Чи спорядження (`ST.gear`) йде в акаунт: лише з окремою згодою; без неї лишається на телефоні й чекає свого власника після виходу |
-| `core/gym-place.js` | Де мої зали: лише на телефоні, під окремим ключем, не в `ST` |
+| `core/gym-place.js` | Де мої зали, їхні години й абонемент: лише на телефоні, під окремим ключем, не в `ST` |
 | `core/last-seen.js` | Останні відповіді сервера для цього акаунта (рядок Admin, друзі, лічильники): малюються з першого кадру, потім звіряються. Лише на телефоні, не в `ST`, без токена, стираються при виході |
 | `core/private.js` | Цикл і самопочуття під окремим ключем (`SECURITY.md`) |
 | `core/drafts.js` | Чернетки форм (`ST.forms`): що введено й ще не збережено. Пишеться через `save()`, не синхронізується, зникає після збереження |
@@ -124,6 +124,7 @@ public/
 | `domain/own-room.js` | Скільки свого вміщує безкоштовний план (Іван, 25.12): `ownHeld` рахує додане рукою (вправи, рецепти, інтервальні тренування, зали) й мезоцикл, що йде (`mesoHolder`); `ownRoom` каже, чи є місце ще для одного. Імпорт, напої й синхронізація не рахуються; числа з `proLimit`; двері — `proDoor` в `ui/screen-pro.js` |
 | `domain/gyms.js` | Мої зали: перелік речей (`GYM_CATS`), чого немає (`gymMissing`, `gymMark`), що це забороняє (`gymNeedMiss`), який зал зараз (`gymChoice`: вибір рукою, місце, звичка, останній) |
 | `domain/gym-spot.js` | Місце залу за геолокацією: чи певна вона, який привʼязаний зал поруч |
+| `domain/gym-cost.js` | Скільки коштує зал: рік абонемента й одне відвідування з тренувань у цьому залі |
 | `domain/avoid.js` | Чого не програмувати (немає тренажера, болить) і чим замінити |
 | `domain/ill.js` | «Хворію» для залу: план чекає, повернення з меншою вагою й меншою кількістю сетів (`ui/ill-card.js`) |
 | `domain/swap.js` | «Тренажер зайнятий»: кандидати на заміну за правилами |
@@ -316,6 +317,7 @@ public/
 | `worker/native.js` | The phone apps' two origins (`capacitor://localhost`, `https://localhost`) may read `/api/*`; no cookie, no other origin (`docs/native.md`) |
 | `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін; питання «Уже маєш акаунт?», коли такої пошти немає (`oauth_new`) |
 | `worker/apple.js` | Вхід з Apple на сайті й у застосунку з App Store: перевірка токена, відкликання доступу, сповіщення Apple |
+| `worker/review.js` | Акаунт перевіряльника магазинів з постійним кодом |
 | `worker/ai-guard.js` | Захист ШІ від зловживань: темп на акаунт, денна стеля акаунта (лише проти зловживань), листи власнику |
 | `worker/ai-fault.js` | Why Claude refused the account (spend limit, no credits, key revoked): one letter a day to the owner; the hourly sweep of stale AI reservations |
 | `worker/ai-think.js` | The switch that turns a model's thinking off, per model, for answers with little room |
@@ -325,6 +327,7 @@ public/
 | `worker/food-fix.js` | Server side of `domain/food-crowd.js`: takes a correction with an opaque token (no account id stored), applies it for everyone once 3 agree, serves `GET food/fix`, owner rollback, daily sweep of old tokens |
 | `worker/retention.js` | The periods `privacy.html` states, kept by the cron for every table that has one: cached AI answers, expired sign-ins and codes, the under-18 note, old planned weeks |
 | `worker/supp-lookup.js` | «Знайти дані» про свій засіб: лише назва йде в Claude, кеш за назвою; будь-яке число у відповіді — відмова |
+| `worker/gym-find.js` | «Знайти на карті» зал: лише слова пошуку йдуть в OpenStreetMap (Nominatim), лише на «Пошук», не частіше раз на секунду, кеш 30 днів |
 | `worker/router.js` | Таблиця маршрутів `/api`: кожен маршрут каже `auth` (`public` / `optional` / `user`) і ліміт; `dispatch()` для всіх однаково — сесія → ліміт → тіло → обробник; 404, 405 з `Allow`. Сама таблиця `ROUTES` — у `index.js` |
 | `worker/admin.js` | Адмін-панель власника (`docs/team/specs/admin-panel.md`): `roleOf` із секрету `OWNER_USER_ID` (без секрету — нікого), рівень `auth:'owner'` у роутері з 404 як на неіснуючий шлях, свіжа сесія 12 год, журнал `admin_access` до будь-яких даних, зведення (люди, міста з N = 5, синхронізація, ШІ, Garmin, пуші), картка людини, дані здоров'я лише з причиною, експорт за ст. 15 зі списку `ERASE`; щоденні підсумки `admin_daily` (лише лічильники) для тренду «Активні 7 дн» |
 | `worker/billing.js` | OVERHUMAN Pro: `entitlement()` — the one answer to who has Pro and what it opens (`proFeatures`), launch and free periods, Stripe over fetch (checkout, portal, cancel, withdraw, signed webhook), the cron that finishes refunds and sends letters, the owner's grants |

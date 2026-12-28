@@ -60,17 +60,17 @@ function viewEndur(sc){
   /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
      comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
-  parts.push(sportGo(sc,day),sportPlan(sc,day),calBlock(sc),plan.next);
+  parts.push(sportGo(sc,day),plan.next,sportPlan(sc,day),calBlock(sc));
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
-  if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
-    (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
+  if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
+    (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
   if(list.length)parts.push(endurWeek(list,sc),'<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
   if(sc!=='other')parts.push(formTiles(sc,1));
   parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),
-    uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
+    !garminOffered()?'':uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})].filter(Boolean)));
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
@@ -91,8 +91,11 @@ function sportPlan(sc,day){
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */
 function sportGo(sc,day){
-  return'<div class="k-stack" id="sportgo">'+(day&&day.start?'':sportToday(sc)||cardioEntry(sc))+sportLogRow(sc)+'</div>';
+  return'<div class="k-stack" id="sportgo">'+(day&&day.start||sportInCard(sc,day)?'':sportToday(sc)||cardioEntry(sc))+sportLogRow(sc)+'</div>';
 }
+/* Today's planned workout has its own card above (formToday, ui/screen-form.js): its Start stands in that card, as TrainerRoad's
+   Load Workout and MySwimPro's Start Workout do (store screens, 28 Dec), and the page has no second Start under it. */
+function sportInCard(sc,day){const x=sportPlanToday(sc);return!!x&&!smoRun()&&!(day&&day.id===x.id)}
 /* A workout of this sport planned for today and not done yet: Start runs that one, named, so the run is the plan done (as the
    Today card of Runna or TrainerRoad does). One per day is offered; the calendar holds the rest. '' when there is none. */
 function sportPlanToday(sc){
@@ -104,7 +107,10 @@ function sportPlanToday(sc){
 const sportShort=n=>{const a=Array.from(String(n||''));return a.length>22?a.slice(0,21).join('').trim()+'…':a.join('')};
 function sportToday(sc){
   const x=sportPlanToday(sc), r=smoRun(); if(!x||r)return'';
-  return'<div class="k-stack endact">'+uiBtn(t('cal.startThis',{name:sportShort(calName(x))}),"cardioOpen({mode:'"+sc+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(sc)+' id="cd_entry"')+'</div>';
+  return'<div class="k-stack endact">'+sportStartBtn(sc,x)+'</div>';
+}
+function sportStartBtn(sc,x){
+  return uiBtn(t('cal.startThis',{name:sportShort(calName(x))}),"cardioOpen({mode:'"+sc+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(sc)+' id="cd_entry"');
 }
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
    what is done, so it is the quiet button under Start. */
@@ -141,8 +147,10 @@ function viewEndurHist(p){
   if(body)h+=body+'</div>';
   return uiScreen({title:t('nd.'+sc)+' · '+t('nd.history'),body:sportIn(sc,'<div>'+h+'</div>')});
 }
-/* What is coming to a screen, said once, with no figure in it. */
+/* What is coming to a screen, said once, with no figure in it. Not in the store apps: a store takes no placeholders
+   (Ivan, 24 Dec). */
 function ndSoon(text){
+  if(storeApp())return'';
   return'<div class="card ndsoon"><b class="sm">'+esc(t('nd.soonT'))+'</b><p class="tiny muted">'+esc(text)+'</p></div>';
 }
 

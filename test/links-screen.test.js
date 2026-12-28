@@ -22,7 +22,7 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
     const pg = P.page, ev = (f, a) => pg.evaluate(f, a); let LINKS = [], WAIT = [], TAKEN = [], asked = [], down = false, slow = 0;
     await pg.route('**/api/links/**', async r => {
       const p = new URL(r.request().url()).pathname.replace('/api/links/', ''), J = (o, s) => r.fulfill({ status: s || 200, contentType: 'application/json', body: JSON.stringify(o) }); asked.push(p);
-      if (p === 'status') { if (slow) await new Promise(r => setTimeout(r, slow)); return J({ links: LINKS }); }
+      if (p === 'status') { const l = LINKS; if (slow) await new Promise(r => setTimeout(r, slow)); return J({ links: l }); }   // what the server knew when it was asked
       if (down) return J({ error: 'links.later' }, 502);
       if (/\/waiting$/.test(p)) return J({ ids: p.startsWith('wahoo') ? WAIT.filter(x => !TAKEN.includes(x)) : [] });
       if (/\/file\//.test(p)) { const b = FILES[p.split('/').pop().replace(/\d+$/, '')]; return b ? r.fulfill({ status: 200, contentType: 'application/octet-stream', body: b }) : J({ error: 'links.nofile' }, 404); }
@@ -32,6 +32,11 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
     const text = () => ev(() => document.querySelector('.k-screen').innerText);
     const rows = async l => { LINKS = l; await ev(() => { NAV = []; TAB = 'me'; connectOpen(); }); await pg.waitForFunction(() => LINKSTAT && GSTAT && CSTAT); await pg.waitForTimeout(150); return ev(() => [...document.querySelectorAll('.k-row')].map(x => x.innerText.replace(/\s+/g, ' ').trim()).filter(x => /^(Wahoo|Polar|Hammerhead)/.test(x))); };
     const open = async l => { await rows(l); await pg.click('.k-row:has-text("Wahoo")'); await pg.waitForTimeout(150); return text(); };
+    /* The page syncs by itself too (900 ms after a load, and when it comes back to the front), and a sync asked for while
+       one is running is passed over: it returns 0 at once, having asked nothing. So the test's own sync waits for the page's
+       to end first, in the page, where nothing can start between the wait and the call. (CI, 28 Dec: "eight days … expected
+       the Wahoo workout gone" - the test asked 0.9 s after the reload of the case before it.) */
+    const sync = (force, off) => ev(async a => { while (LINKBUSY || LINKLOAD) await new Promise(r => setTimeout(r, 20)); if (a.off) ST.settings.linksOn = false; return linksSync(a.force); }, { force: !!force, off: !!off });
     const rides = () => ev(() => ST.activities.filter(a => a.date === '2011-11-02').map(a => ({ type: a.type, dur: Math.round(a.dur), pw: a.pw, hr: a.hr, imp: !!a.imp })));
 
     await t(lang + ': without keys no row is there; with a key only that service', async () => {
@@ -46,20 +51,20 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
     });
     await t(lang + ': a ride arrives with its numbers, is told as taken, survives a reload, and does not come twice', async () => {
       LINKS = [svc('wahoo', 'Wahoo', { on: true })]; WAIT = ['ride1', 'gone1', 'broken1'];
-      is(await ev(() => linksSync(true)), 1);
+      is(await sync(true), 1);
       const want = [{ type: 'bike', dur: 38, pw: 201, hr: 148, imp: true }];
       const got = await rides(); is(got.map(x => [x.pw, x.hr, x.imp]), want.map(x => [x.pw, x.hr, x.imp])); ok(Math.abs(got[0].dur - 37.7) < 1, 'length ' + got[0].dur);
       is(TAKEN.slice().sort(), ['broken1', 'ride1'], 'one with no file yet is asked for again');
-      WAIT = ['ride2']; is(await ev(() => linksSync(true)), 0, 'the same ride under another id'); is((await rides()).length, 1); ok(TAKEN.includes('ride2'));
+      WAIT = ['ride2']; is(await sync(true), 0, 'the same ride under another id'); is((await rides()).length, 1); ok(TAKEN.includes('ride2'));
       await pg.reload(); await pg.waitForFunction(() => typeof ST === 'object' && ST.activities); is((await rides()).length, 1);
     });
     await t(lang + ': a ride deleted here does not come back', async () => {
       await ev(() => { const a = ST.activities.find(a => a.date === '2011-11-02'); if (typeof actDrop === 'function') actDrop(a.id); else { ST.extGone = (ST.extGone || []).concat(actExts(a)); dropRec('act', a.id); ST.activities = ST.activities.filter(x => x.id !== a.id); save(); } });
-      WAIT = ['ride3']; await ev(() => linksSync(true)); is(await rides(), []);
+      WAIT = ['ride3']; await sync(true); is(await rides(), []);
     });
     await t(lang + ': one that might be a double is not added; the person is asked, and "both" adds it', async () => {
       await ev(() => { ST.extGone = []; ST.activities.push({ id: 'hand', type: 'bike', date: '2011-11-02', dur: 38, source: 'manual' }); save(); });
-      WAIT = ['ride4']; TAKEN = []; is(await ev(() => linksSync(true)), 0); is([(await rides()).length, TAKEN], [1, []]);
+      WAIT = ['ride4']; TAKEN = []; is(await sync(true), 0); is([(await rides()).length, TAKEN], [1, []]);
       const s = await open([svc('wahoo', 'Wahoo', { on: true })]); ok(/already have: 1|вже є: 1/.test(s), s);
       await pg.click('#ln_held button'); await pg.waitForFunction(() => IMP && document.querySelector('#scrim'));
       await ev(() => { ridesMaybe('add'); importGo(); }); await pg.waitForTimeout(200);
@@ -67,7 +72,7 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
       await ev(() => { closeSheet(); });
     });
     await t(lang + ': a service that fails takes nothing and breaks nothing', async () => {
-      down = true; WAIT = ['ride5']; TAKEN = []; is(await ev(() => linksSync(true)), 0); is(TAKEN, []); down = false;
+      down = true; WAIT = ['ride5']; TAKEN = []; is(await sync(true), 0); is(TAKEN, []); down = false;
     });
     await t(lang + ': nothing is asked of the server while no service is connected and nothing of Wahoo\'s is held', async () => {
       /* A look still on its way: its answer turns linksOn back on, so it ends before the link goes off (CI, 24 Dec). */
@@ -87,7 +92,7 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
     const day = d => Date.now() - d * 86400e3;
     await t(lang + ': a ride from Wahoo is marked as its own, and picked again by hand it becomes the person\'s', async () => {
       await ev(() => { ST.extGone = []; ST.activities = ST.activities.filter(a => a.date !== '2011-11-02'); save(); });
-      LINKS = [svc('wahoo', 'Wahoo', { on: true })]; WAIT = ['ride6']; TAKEN = []; is(await ev(() => linksSync(true)), 1);
+      LINKS = [svc('wahoo', 'Wahoo', { on: true })]; WAIT = ['ride6']; TAKEN = []; is(await sync(true), 1);
       const via = () => ev(() => ST.activities.filter(a => a.date === '2011-11-02').map(a => a.via)); is(await via(), ['wahoo']);
       await ev(b => { importCommit([rideFromBytes('mine.fit', new Uint8Array(b))], {}); }, [...FILES.ride]); is(await via(), [null]);
     });
@@ -107,7 +112,10 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
       await ev(() => { ST.activities = ST.activities.filter(a => !['g1', 'p1'].includes(a.id)); save(); }); await put();
       const s = await open([svc('wahoo', 'Wahoo', { lost: true, lostAt: day(6) })]); ok(/Connect again before|Підключи знову до/.test(s), s); is(await has(), FULL, 'six days');
       await ev(() => { LINKSTAT = null; }); await pg.route('**/api/links/status', r => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"x"}' })); await ev(() => linksFetch()); is(await has(), FULL, 'an error'); await pg.unroute('**/api/links/status');
-      LINKS = [svc('wahoo', 'Wahoo', { lost: true, lostAt: day(8) })]; await ev(() => { ST.settings.linksOn = false; return linksSync(); }); is(await has(), LEFT, 'eight days, on a phone that no longer asks by itself');
+      /* the page's own sync is in the air, asked while the server still said six days, when the eighth day's is asked for */
+      const n = asked.length; slow = 300; await ev(() => { linksSync(); }); while (asked.slice(n).indexOf('status') < 0) await new Promise(r => setTimeout(r, 5)); slow = 0;
+      LINKS = [svc('wahoo', 'Wahoo', { lost: true, lostAt: day(8) })]; ok(await ev(() => LINKBUSY), 'the page was no longer syncing: this case would not show the race');
+      await sync(false, true); is(await has(), LEFT, 'eight days, on a phone that no longer asks by itself');
     });
     await t(lang + ': before Wahoo goes the gear says how much each thing loses, by hand and when access ended; nothing while Gear is closed; the ids go', async () => {
       await ev(() => { ST.activities = ST.activities.filter(a => !['g1', 'p1'].includes(a.id)); save(); }); await put();
