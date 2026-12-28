@@ -22,6 +22,12 @@ const RUN="stpMake({sport:'run',km:21.1,date:addDays(weekStart(today()),111),day
 const BIKE="[111,139].some(n=>stpMake({sport:'bike',km:100,date:addDays(weekStart(today()),n),days:[2,5,6],size:'easy',name:''}));";
 /* the Sunday of the sixteenth week, 28 March 2027 from the fixture's day */
 /* the plan's first ride put on today */
+/* Twelve weeks of swims, 1.2, 1.5 and 2 km, and a critical swim speed of 1.0 m/s (1:40 per 100 m): for the swim's programs and
+   its day (Ivan, 28 Dec, of the picture swim-2026-12-28). Taken back with the rest by SPS_UNDO. */
+const SWIMF="if(!ST.activities.some(a=>/^sps/.test(a.id))){for(let w=0;w<12;w++)[[1,1.2],[3,1.5],[6,2]].forEach(([d,km],i)=>ST.activities.push({id:'sps'+w+i,type:'swim',date:addDays(weekStart(today()),d-7*(w+1)),t:'07:00',dist:km,dur:km*22,source:'manual'}));"+
+  "ST.activities.sort((a,b)=>a.date<b.date?1:-1)}ST.thr=Object.assign({},ST.thr,{x3:{id:'x3',kind:'css',sport:'swim',v:1,from:addDays(today(),-60),at:1,src:'typed',off:false}});save();";
+const SWIM=SWIMF+"stpMake({sport:'swim',km:1.5,date:addDays(weekStart(today()),76),days:[1,3,6],size:'easy',name:''});";
+const SWIMDAY="{const p=stpOn('swim'),x=p&&calList().filter(x=>x.prep&&x.prep.id===p.id&&x.date>=today()&&x.kind==='tempo').sort((a,b)=>a.date<b.date?-1:1)[0];if(x)calSet(x.id,{date:today()})};";
 const BIKEDAY="{const p=stpOn('bike'),x=calList().find(x=>x.prep&&x.prep.id===p.id&&x.date>=today());if(x)calSet(x.id,{date:today()})};";
 const C25K="stfC25kMake([1,3,5]);", TRAIL="stpMake({sport:'run',km:21,up:800,date:addDays(weekStart(today()),111),days:[1,3,6],size:'easy',name:''});",
   BASE="stfBaseMake({sport:'run',days:[1,3,6],size:'mid',pain:false});";
@@ -94,5 +100,11 @@ const SCREENS=[
   {id:'splanSet bike free',go:set('dist',{},'bike')+";viewSet('splan.prog','free')"},
   {id:'nd-sport-bike-day',go:FILL+';'+ZERO+BIKE+BIKEDAY+"NAV=[];TAB='train';viewSet('sport.scope','bike');"},
   /* last: it gives back what the others filled in, so no screen after the plans sees their runs */
+  /* the swim's programs, its day on Sport > Swim, its plan and the swim from nothing */
+  {id:'splanSet swim',go:set('dist',{},'swim')+';'+SWIMF+"viewSet('splan.prog','race')"},
+  {id:'splanSet swim free',go:set('dist',{},'swim')+';'+SWIMF+"viewSet('splan.prog','free')"},
+  {id:'nd-sport-swim-day',go:FILL+';'+ZERO+SWIM+SWIMDAY+"NAV=[];TAB='train';viewSet('sport.scope','swim');"},
+  {id:'splan swim',go:FILL+';'+ZERO+SWIM+at('splan',{sc:'swim'})},
+  {id:'splan swim0',go:FILL+';'+ZERO+SWIMF+"stfC25kMake([1,3,5],'swim');"+at('splan',{sc:'swim'})},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

@@ -26,7 +26,7 @@
    Health and the limits of a plan are domain/start-plan.js's and are not passed here. */
 
 /* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
-   that mean must be at least this much Load; how many days ahead a clash is looked for. @source S473 */
+   that mean must be at least this much Load; how many days ahead a clash is looked for. @source S540 */
 const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14};
 
 /* ---------- one workout ---------- */

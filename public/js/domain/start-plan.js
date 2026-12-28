@@ -23,7 +23,7 @@
 /* The longest workout: at most a tenth over the longest of the 30 days before it. Hard. @source S400 */
 const STP_LONG={UP:1.1,DAYS:30};
 /* The week over the last full one, by size: a share, or so many kilometres when that is more. @source S401 */
-const STP_UP={easy:{by:.05,run:1.5,bike:4},mid:{by:.07,run:2,bike:6},hard:{by:.10,run:3,bike:9}};
+const STP_UP={easy:{by:.05,run:1.5,bike:4,swim:.3},mid:{by:.07,run:2,bike:6,swim:.4},hard:{by:.10,run:3,bike:9,swim:.6}};
 /* Every fourth week is lighter. @source S402 */
 const STP_LIGHT={EACH:4,WEEK:.75,LONG:.6};
 /* The weeks before the start, the last one last: shares of the biggest week. @source S403 */
@@ -33,12 +33,15 @@ const STP_TAPER={1:[.5],2:[.6,.4],3:[.75,.55,.4]};
 const STP_RUN=[[5,1,6,3,16,7,26,10,40,12],[10,1,8,4,22,10,35,14,50,16],[21.1,2,14,7,30,16,42,19,60,21],[42.2,3,22,10,50,28,62,30,80,32]];
 /* @source S405 */
 const STP_BIKE=[[50,1,25,15,75,40,110,45,150,55],[100,1,50,30,130,75,180,85,240,100],[160,2,90,50,180,115,240,130,320,150],[200,2,110,65,210,140,280,155,370,170]];
+/* Swimming, the same columns in km: the swims of a sprint, an Olympic, a half and a full triathlon. @source S473 */
+const STP_SWIM=[[.75,1,1.5,.5,3,1,4.5,1.2,6,1.5],[1.5,1,3,1,5,1.8,7,2.2,9,2.5],[1.9,1,4,1.2,6,2.2,8,2.6,10.5,3],[3.8,2,6,2,9,3.8,12,4.2,15,4.5]];
 /* The level from twelve weeks: running by km a week, cycling by hours. @source S406 */
-const STP_LEVEL={run:[15,40],bike:[3,7],REG:10,DAYS:84};
+const STP_LEVEL={run:[15,40],bike:[3,7],swim:[3,8],REG:10,DAYS:84};
 /* Hard minutes of a week: never over MAX of its time; what each size aims at. @source S407 */
 const STP_HARD={MAX:.2,easy:.10,mid:.13,hard:.16,HALF:.5,TEMPO:[8,40],INT:[3,8]};
 /* Targets, percent of the person's own threshold. @source S408 */
-const STP_AIM={pace:{easy:[74,84],long:[72,82],tempo:[94,99],int:[103,108],rest:[60,70]},watt:{easy:[56,70],long:[56,70],tempo:[88,95],int:[106,115],rest:[45,55]},
+const STP_AIM={pace:{easy:[74,84],long:[72,82],tempo:[94,99],int:[103,108],rest:[60,70]},
+  css:{easy:[80,88],long:[80,88],tempo:[95,100],int:[100,105],rest:[60,70]},watt:{easy:[56,70],long:[56,70],tempo:[88,95],int:[106,115],rest:[45,55]},
   pulse:{easy:[76,86],long:[76,86],tempo:[94,98],int:[99,103],rest:[70,80]}};
 /* What a plan can be counted from, and how far ahead. @source S409 */
 const STP_NEED={N:6,MAX:30,WEEKS:12,OVER:1.25,FIT:.9};
@@ -50,10 +53,12 @@ const STP_TURN={DONE:.7,ILL:7};
 /* A result read across to another distance. @source S412 */
 const STP_RIEGEL={EXP:1.06,DAYS:56,PART:.25,TOP:21.2};
 /* Closed until 18: a longer start than this, and every size but the easy one. @source S413 */
-const STP_MINOR={run:10,bike:50};
+const STP_MINOR={run:10,bike:50,swim:1.5};
 /* An ordinary workout beside the longest, the shortest worth planning (km), when the longest comes every second week
    (hours), and the days from one longest to the next when its weekday is changed. @source S414 */
-const STP_DAY={PART:.8,SHARE:.65,MIN:{run:3,bike:12},STEP:{run:.5,bike:1},SECOND:{run:2.5,bike:6},APART:5};
+const STP_DAY={PART:.8,SHARE:.65,MIN:{run:3,bike:12,swim:.4},STEP:{run:.5,bike:1,swim:.1},SECOND:{run:2.5,bike:6,swim:1.5},APART:5};
+/* A swim's fast work: pieces of 100 m with 20 seconds at the wall, four to ten of them. @source S474 */
+const STP_REP={M:100,REST:20,N:[4,10]};
 /* The other kinds of fast work: hills of a minute with two easy; a fartlek of 1, 2 and 3 minutes with 1, 1 and 2 easy; the
    race's own pace, while it stands between these percents of the threshold. @source S423 */
 const STP_KIND={HILL:{SEC:60,REST:120,N:[4,10]},FART:{SET:[[60,60],[120,60],[180,120]],N:[1,3]},PACE:{LO:85,HI:103,W:1}};
@@ -63,7 +68,10 @@ const STP_FIRM={FIN:.2,N:3,PART:.1,REST:.05,AIM:{pace:[85,91],watt:[75,84],pulse
    lighter one. @source S425 */
 const STP_AWAY={RUNS:2,PART:.35,DAYS:14};
 
-const STP_SPORTS=['run','bike'], STP_SIZES=['easy','mid','hard'], stpGoals=sp=>(sp==='bike'?STP_BIKE:STP_RUN);
+const STP_SPORTS=['run','bike','swim'], STP_SIZES=['easy','mid','hard'], stpGoals=sp=>(sp==='bike'?STP_BIKE:sp==='swim'?STP_SWIM:STP_RUN);
+/* The threshold speed a plan led by pace is aimed at, m/s: the run's threshold pace, the swim's critical swim speed. */
+const stpThr=(sp,date)=>sp==='swim'?thrAt('css','swim',date||today()):thrAt('pace','run',date||today());
+const stpAims=(sp,by)=>(by==='pace'&&sp==='swim'?STP_AIM.css:STP_AIM[by])||{};
 const stpDn=(v,s)=>Math.floor(v/s+1e-6)*s, stpR=v=>Math.round(v*100)/100, stpSum=l=>l.reduce((a,x)=>a+x,0);
 const stpKm=w=>stpR(stpSum((w.slots||[]).map(s=>s.km||0)));
 
@@ -76,7 +84,7 @@ function stpBase(sp,ref){
   const all=stpActs(sp,addDays(ref,1-STP_LEVEL.DAYS),ref), first=stpActs(sp,'2000-01-01',ref)[0], km=l=>stpSum(l.map(a=>a.km));
   const weeks=Array.from({length:STP_NEED.WEEKS},(_,i)=>all.filter(a=>Math.floor(dayGap(a.date,ref)/7)===i)), old=first?dayGap(first.date,ref)+1:0;
   const n=clamp(Math.ceil(old/7),4,STP_NEED.WEEKS), a12=km(all)/n, a4=km([].concat(...weeks.slice(0,4)))/4, last=all.filter(a=>dayGap(a.date,ref)<STP_LONG.DAYS), far=last.reduce((b,a)=>!b||a.km>b.km?a:b,null);
-  const min=stpSum(all.map(a=>a.min)), v=min?km(all)/min*60:0, two=weeks.filter(w=>w.length>1).length, size=sp==='run'?a12:v?a12/v:0, B=STP_LEVEL[sp];
+  const min=stpSum(all.map(a=>a.min)), v=min?km(all)/min*60:0, two=weeks.filter(w=>w.length>1).length, size=sp!=='bike'?a12:v?a12/v:0, B=STP_LEVEL[sp];
   return{week:stpR(Math.min(a4,a12*STP_NEED.OVER)),long:far?far.km:0,longDate:far?far.date:'',kmh:stpR(v),n:all.length,held:weeks.filter(w=>w.length).length,
     gap:all.length?dayGap(all[all.length-1].date,ref):null,level:old<STP_LEVEL.DAYS||size<B[0]?'new':size>B[1]&&two>=STP_LEVEL.REG?'adv':'mid',
     src:[...new Set(all.map(a=>a.src))].sort(),acts:last.map(a=>({date:a.date,km:a.km}))};
@@ -169,9 +177,9 @@ function stpPick(free,n,h,ld,legs,race,no,o){
 }
 
 /* ---------- one workout ---------- */
-const stpBy=(sp,date,aim)=>aim==='min'||aim==='pulse'&&thrAt('hr',sp,date)>0?aim:sp==='run'&&thrAt('pace','run',date)>0?'pace':sp==='bike'&&thrAt('power','bike',date)>0?'watt':thrAt('hr',sp,date)>0?'pulse':'min';
+const stpBy=(sp,date,aim)=>aim==='min'||aim==='pulse'&&thrAt('hr',sp,date)>0?aim:sp!=='bike'&&stpThr(sp,date)>0?'pace':sp==='bike'&&thrAt('power','bike',date)>0?'watt':thrAt('hr',sp,date)>0?'pulse':'min';
 /* The speed an easy kilometre is counted at, km/h: by the person's threshold pace, else their usual speed. */
-const stpEasy=(by,B)=>by==='pace'?thrAt('pace','run',today())*3.6*(STP_AIM.pace.easy[0]+STP_AIM.pace.easy[1])/200:B.kmh;
+const stpEasy=(by,B,sp)=>{const E=stpAims(sp||'run','pace').easy;return by==='pace'?stpThr(sp||'run')*3.6*(E[0]+E[1])/200:B.kmh};
 /* The easy part before and after the fast one, in the units of `left` (a minute is `per` of them, rounded to `q`): six
    tenths before, or the minutes the person set, and what is left over is an easy piece before the fast one. */
 function stpEnds(left,per,o,q){
@@ -183,9 +191,9 @@ function stpEnds(left,per,o,q){
 }
 /* Hills and fartlek: by feel, whatever aims the rest of the plan. null when the fast minutes are too few for them. */
 function stpFeelSlot(sp,by,s,km,min,o){
-  const A=STP_AIM[by]||{}, E=A.easy||[], K=STP_KIND, hill=o.f==='hill', set=hill?[[K.HILL.SEC,K.HILL.REST]]:K.FART.SET, lim=hill?K.HILL.N:K.FART.N;
+  const A=stpAims(sp,by), E=A.easy||[], K=STP_KIND, hill=o.f==='hill', set=hill?[[K.HILL.SEC,K.HILL.REST]]:K.FART.SET, lim=hill?K.HILL.N:K.FART.N;
   const work=stpSum(set.map(x=>x[0])), one=work+stpSum(set.map(x=>x[1])), n=Math.min(lim[1],Math.floor(min*60/work+1e-6)); if(n<lim[0])return null;
-  const easy=by==='pace'?thrAt('pace','run',today())*(E[0]+E[1])/200:km*1000/(s.min*60), left=km*1000-one*n*easy; if(left<easy*600)return null;
+  const easy=by==='pace'?stpThr(sp)*(E[0]+E[1])/200:km*1000/(s.min*60), left=km*1000-one*n*easy; if(left<easy*600)return null;
   const [w,more,c]=stpEnds(left,easy*60,o,100), m=by==='pace', t=(k,x)=>m?[k,x,E[0],E[1],'m']:E.length?[k,Math.round(x/easy/60)*60,E[0],E[1]]:[k,Math.round(x/easy/60)*60];
   s.st=[t('warm',w)].concat(more?[t('work',more)]:[],[[n,[].concat(...set.map(x=>[['work',x[0]],['rest',x[1]]]))],t('cool',c)]);
   s.hard=work*n;s.f=o.f;s.min=Math.round(km*1000/easy/60);
@@ -193,23 +201,24 @@ function stpFeelSlot(sp,by,s,km,min,o){
 }
 /* The long one with its firm part, or as it was when that would be under eight minutes. */
 function stpFirm(sp,by,s,kind){
-  const F=STP_FIRM, A=F.AIM[by], e=s.st&&s.st[0], fin=kind==='finish', part=fin?F.FIN:F.N*F.PART; if(s.min*part<STP_HARD.TEMPO[0])return s;
+  const F=STP_FIRM, A=sp==='swim'&&by==='pace'?STP_AIM.css.tempo:F.AIM[by], e=s.st&&s.st[0], fin=kind==='finish', part=fin?F.FIN:F.N*F.PART; if(s.min*part<STP_HARD.TEMPO[0])return s;
   const E=e?[e[2],e[3]]:[], W=A||[], m=by==='pace', all=m?s.km*1000:s.min*60, q=m?100:60, len=x=>Math.max(q,Math.round(all*x/q)*q), t=(k,x,a)=>m?[k,x,a[0],a[1],'m']:a.length?[k,x,a[0],a[1]]:[k,x];
   const w=len(fin?F.FIN:F.PART), rest=len(F.REST), used=fin?w:F.N*w+(F.N)*rest, first=fin?all-w:Math.round((all-used)*.7/q)*q, last=all-used-first;
   const st=fin?[t('work',first,E),t('work',w,W)]:[t('work',first,E),[F.N,[t('work',w,W),t('rest',rest,E)]],t('cool',last,E)];
-  const sp1=a=>m?thrAt('pace','run',today())*(a[0]+a[1])/200:1, fast=(fin?w:F.N*w)/sp1(W);
+  const sp1=a=>m?stpThr(sp)*(a[0]+a[1])/200:1, fast=(fin?w:F.N*w)/sp1(W);
   return Object.assign(s,{st:st,f:kind,hard:Math.round(fast),min:Math.round((fast+(all-(fin?w:F.N*w))/sp1(E))/60)});
 }
 /* A slot of the plan's row (domain/prep.js) with `hard`, its seconds of fast work. min: how much of that is wanted. */
 function stpSlot(sp,by,v,d,k,km,min,o){
   o=o||{};
-  const A=STP_AIM[by]||{}, g=x=>A[x]||[], all=Math.round(km/v*60), s={s:d,d:d,sp:sp,k:k,min:all,km:km,zone:null,st:null,hard:0};
+  const A=stpAims(sp,by), g=x=>A[x]||[], all=Math.round(km/v*60), s={s:d,d:d,sp:sp,k:k,min:all,km:km,zone:null,st:null,hard:0};
   if(k==='easy'||k==='long'){
     if(by==='min')s.zone=2;
-    else{const a=g(k), m=(a[0]+a[1])/200;if(by==='pace')s.min=Math.round(km/(thrAt('pace','run',today())*3.6*m)*60);s.st=[by==='pace'?['work',Math.round(km*1000),a[0],a[1],'m']:['work',all*60,a[0],a[1]]]}
+    else{const a=g(k), m=(a[0]+a[1])/200;if(by==='pace')s.min=Math.round(km/(stpThr(sp)*3.6*m)*60);s.st=[by==='pace'?['work',Math.round(km*1000),a[0],a[1],'m']:['work',all*60,a[0],a[1]]]}
     return s;
   }
   if(o.f==='hill'||o.f==='fart'){const x=stpFeelSlot(sp,by,s,km,min,o);if(x)return x}
+  if(sp==='swim')return stpSwimSlot(by,s,km,min,o,g);
   /* the fast part: one piece or several with an easy break; never over half of the workout, breaks counted */
   const int=k==='int', n=int?Math.min(STP_HARD.INT[1],Math.floor(min/3)):min<=20?1:Math.ceil(min/15), one=int?3:Math.floor(min/n), brk=n>1?int?2:3:0;
   if(o.f==='pace'&&o.pace)s.f='pace';
@@ -217,7 +226,7 @@ function stpSlot(sp,by,v,d,k,km,min,o){
   if(one*n<(int?0:STP_HARD.TEMPO[0]))return stpSlot(sp,by,v,d,'easy',km,0);
   const W=s.f==='pace'?[o.pace-STP_KIND.PACE.W,o.pace+STP_KIND.PACE.W]:g(k), R=g('rest'), E=g('easy');
   if(by==='pace'){
-    const thr=thrAt('pace','run',today()), sp1=a=>thr*(a[0]+a[1])/200, m=Math.floor(sp1(W)*one*60/100)*100, r=sp1(R)*brk*60, left=km*1000-m*n-r*n, [warm,more,cool]=stpEnds(left,sp1(E)*60,o,100);
+    const thr=stpThr(sp), sp1=a=>thr*(a[0]+a[1])/200, m=Math.floor(sp1(W)*one*60/100)*100, r=sp1(R)*brk*60, left=km*1000-m*n-r*n, [warm,more,cool]=stpEnds(left,sp1(E)*60,o,100);
     const work=['work',m,W[0],W[1],'m'];
     s.st=[['warm',warm,E[0],E[1],'m']].concat(more?[['work',more,E[0],E[1],'m']]:[],[n>1?[n,[work,['rest',brk*60,R[0],R[1]]]]:work,['cool',cool,E[0],E[1],'m']]);
     s.hard=Math.round(m*n/sp1(W));s.min=Math.round((s.hard+brk*60*n+left/sp1(E))/60);
@@ -228,6 +237,16 @@ function stpSlot(sp,by,v,d,k,km,min,o){
   return s;
 }
 
+/* A swim's fast work: pieces of 100 m with a short rest at the wall, the rest of the distance easy before and after.
+   Led by pace, each piece has its pace; without a threshold the pieces are swum by feel at the speed of the usual swims. */
+function stpSwimSlot(by,s,km,min,o,g){
+  const R=STP_REP, m=by==='pace', W=g(s.k), E=g('easy'), v=m?stpThr('swim')*(W[0]+W[1])/200:km*1000/(s.min*60)*1.08, ve=m?stpThr('swim')*(E[0]+E[1])/200:km*1000/(s.min*60);
+  const n=Math.min(R.N[1],Math.floor(min*60/(R.M/v)+1e-6), Math.floor(km*1000*.6/R.M)); if(n<R.N[0])return Object.assign(s,{k:'easy',zone:m?null:2,st:m?[['work',Math.round(km*1000),E[0],E[1],'m']]:null});
+  const left=Math.round(km*1000/R.M)*R.M-R.M*n, warm=Math.max(R.M,Math.round(left*.6/R.M)*R.M), cool=left-warm, t=(k,x,a)=>m?[k,x,a[0],a[1],'m']:[k,x,null,null,'m'];
+  s.st=[t('warm',warm,E),[n,[t('work',R.M,W),['rest',R.REST]]]].concat(cool>0?[t('cool',cool,E)]:[]);
+  s.hard=Math.round(R.M*n/v);s.min=Math.round((s.hard+R.REST*n+left/ve)/60);
+  return s;
+}
 /* What is asked of a workout's kind, by what the calendar calls it. */
 const STP_KINDS={tempo:'tempo',int:'int',hill:'int',fart:'int',pace:'tempo'};
 /* The kind whose turn it is. In the first weeks, the light and the last ones a firm one where it was chosen; after pain and
@@ -266,7 +285,7 @@ function stpShort(off,from,Q,T,o,ref,lim,step){
    plans in force (domain/one-week.js); both may be left out}
    -> {weeks, ok, why:'time'|'days'|null, top:{week, long}, peak} */
 function stpBuild(o){
-  const sp=o.sport, B=o.base, Q=o.own||{}, G=stpGoal(sp,o.km), P=stpPeak(sp,G,o.size,o.peak||B), diff=stpDiff(o), each=Q.light||STP_LIGHT.EACH, U=STP_UP[o.size], step=STP_DAY.STEP[sp], v=stpEasy(o.by,B), legs=(o.gym||{}).legs||[], days=o.days.slice().sort((a,b)=>a-b);
+  const sp=o.sport, B=o.base, Q=o.own||{}, G=stpGoal(sp,o.km), P=stpPeak(sp,G,o.size,o.peak||B), diff=stpDiff(o), each=Q.light||STP_LIGHT.EACH, U=STP_UP[o.size], step=STP_DAY.STEP[sp], v=stpEasy(o.by,B,sp), legs=(o.gym||{}).legs||[], days=o.days.slice().sort((a,b)=>a-b);
   const n=Math.round(dayGap(o.from,weekStart(o.date))/7)+1, first=o.first||1, whole=first-1+n, busy=o.busy||{}, lite=Q.light?null:o.calm||null, ld=days.indexOf(o.longOn)>=0?o.longOn:stpLongDay(days,legs,stpBusyDays(busy)), rd=wdOf(o.date), T=o.today||o.from;
   if(Q.longMax)P.long=clamp(Q.longMax,G.easy.long,Math.max(P.long,G.hard.long));
   /* the most a day has time for, in km: the long one is run a little slower than the easy pace the week is counted at */
