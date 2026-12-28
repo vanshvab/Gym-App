@@ -40,8 +40,7 @@ function obImport(){return lkHist()}   // one screen with the files (ui/screen-p
 function obUndoImport(){
   const b=lastImport('workouts'); if(!b)return;
   sheet('<h3>Скасувати імпорт?</h3>'+
-    '<p class="muted sm" style="margin-top:8px">Приберу '+b.sessions.length+' тренувань і '+b.ex.length+
-    ' своїх вправ, які додав саме цей файл. Усе інше лишиться.</p>'+
+    '<p class="muted sm" style="margin-top:8px">'+esc(t('imp.undoWhat',{n:b.sessions.length}))+' '+esc(t('imp.undoEx',{n:b.ex.length}))+'</p>'+
     '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Залишити</button>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportAsk(\''+b.id+'\',0,\'closeSheet();render()\')">Скасувати цей імпорт</button>');
 }
@@ -174,7 +173,7 @@ function runWhat(meso){
       para('<b style="color:var(--fg);font-weight:500">Що лишається.</b> Після тренування відповідаєш, як відновлюєшся, — і сети на наступний тиждень додаються або ні, окремо для кожної групи мʼязів. Вагу й повтори на наступний раз застосунок підказує так само.')+
       para('<b style="color:var(--fg);font-weight:500">Чого немає.</b> Запас до відмови не меншає з тижня в тиждень: ціль щоразу RIR '+PLAIN_RIR+'. Тижня розвантаження в розкладі немає — коли відпочити, вирішуєш ти.')+
       para('Одна страховка є: якщо група мʼязів двічі поспіль не повторить повтори минулого тижня, наступне її тренування буде легким — половина сетів, повторів і ваги, — і далі вона піде з меншим обʼємом.')+
-      para('Мезоцикл на цьому плані можна почати будь-коли: «План і обʼєм» на вкладці тренувань.');
+      para(esc(t('start.mesoAny')));
 }
 /* The weeks and the two ends of the RIR ramp by hand, with what follows from them. */
 function runTuneHtml(){

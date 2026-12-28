@@ -238,14 +238,16 @@ function exBestSetVol(en){return Math.max(0,...workSets(en).map(x=>(x.w||0)*(x.r
 /* Everything the lifter has done of one movement, and the best estimated 1RM of
    any session (the chart's estimate, exE1; with the reserve when the set had one). */
 function exLifetime(exId){
-  const out={n:0,sets:0,reps:0,vol:0,e1:0,e1D:''};
+  const out={n:0,sets:0,reps:0,vol:0,e1:0,e1D:''}; let any=false;
   ST.sessions.forEach(s=>{
     const en=exEntryOf(s,exId); if(!en)return;
     const ws=workSets(en); if(!ws.length)return;
     out.n++;out.sets+=ws.length;ws.forEach(x=>{out.reps+=x.reps||0});out.vol+=volOf(en);
-    const e=exE1(en,s.date), v=e.full>0?e.full:e.bare;
-    if(v>out.e1){out.e1=Math.round(v*10)/10;out.e1D=s.date}
+    const e=exE1(en,s.date); if((e.full>0?e.full:e.bare)>0)any=true;
   });
+  /* The best estimate and its day come from the one selector Records reads (liftBests), so a page has one date for it. */
+  const b=any?liftBests(exId).best:null, v=b?(b.sig!=null?b.sig:b.kg):0;
+  if(v>0){out.e1=Math.round(v*10)/10;out.e1D=b.date}
   out.vol=Math.round(out.vol);
   return out;
 }

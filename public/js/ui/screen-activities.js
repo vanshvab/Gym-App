@@ -496,7 +496,7 @@ function recImproveHtml(P){
 /* The (i) of each reading says the rule the card colours by (F19: Body
    Battery said "below 25 is low" while 25–49 was amber; stress said Garmin's
    bands while How to improve used others; resting pulse said "at night"). */
-const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','rec.i_hrv'],rhr:['rec.n_rhr','rec.i_rhr'],
+const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','ready.hrvText'],rhr:['rec.n_rhr','rec.i_rhr'],
   bb:[null,'rec.i_bb'],stress:['rec.i_stressT','rec.i_stress'],steps:['rec.n_steps','rec.i_steps']};
 function recInfo(k,date){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?t(x[0]):recN(k))+'</h3><p class="anp" style="margin-top:4px">'+esc(t(x[1]))+'</p>'+
   '<p class="tiny dim" style="margin-top:14px">'+esc(t('rec.i_note'))+'</p>'+(k==='sleep'?sleepFixRow(date):''))}
