@@ -1266,7 +1266,8 @@ function uiScreen(o){
     /* o.compact: the title sits in the bar beside Back, the iOS way for an edit screen, instead of a big title under it. */
     '<div class="k-head'+(o.compact?' k-headc':'')+'">'+back+(o.compact&&o.title?'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>':'')+
       (o.right?'<span class="k-headr">'+o.right+'</span>':(o.compact?'<span class="k-hsp" aria-hidden="true"></span>':''))+'</div>'+
-    (o.title&&!o.compact?'<h2 class="k-title">'+esc(tr(o.title))+'</h2>':'')+
+    /* o.beside: one control on the title's line, for what the title names (the heart on a friend's workout). */
+    (o.title&&!o.compact?(o.beside?'<div class="k-titler">':'')+'<h2 class="k-title">'+esc(tr(o.title))+'</h2>'+(o.beside?o.beside+'</div>':''):'')+
     '<div class="k-body">'+(o.body||'')+'</div>'+
     (o.bar?uiBar(o.bar):'')+'</div>';
 }

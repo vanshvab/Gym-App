@@ -13,7 +13,9 @@ const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.t
   /* one flat ten in 55:00, three weeks back, in place of that week's nine */
   "const r=ST.activities.find(a=>a.id==='spr22');r.dist=10;r.dur=55;ST.activities=ST.activities.filter(a=>a.date<today()||!/^sp[rb]/.test(a.id));ST.activities.sort((a,b)=>a.date<b.date?1:-1);"+
   "ST.thr={x1:{id:'x1',kind:'pace',sport:'run',v:3.2,from:addDays(today(),-60),at:1,src:'typed',off:false},x2:{id:'x2',kind:'power',sport:'bike',v:220,from:addDays(today(),-60),at:1,src:'typed',off:false}};ST.cal={};ST.prep={};ST.forms={};save()}";
-const SPS_UNDO="if(window.__sps){const o=JSON.parse(window.__sps);delete window.__sps;ST.activities=o.a;ST.thr=o.t;ST.cal=o.c;ST.prep=o.p;ST.forms=o.f;const P=ST.profile;P.inj=o.i;P.limb=o.l;P.event=o.e;P.events=o.y;P.born=o.b[0];P.bday=o.b[1];save()}";
+const SPS_UNDO="if(window.__sps){const o=JSON.parse(window.__sps);delete window.__sps;ST.activities=o.a;ST.thr=o.t;ST.cal=o.c;ST.prep=o.p;ST.forms=o.f;const P=ST.profile;P.inj=o.i;P.limb=o.l;P.event=o.e;P.events=o.y;P.born=o.b[0];P.bday=o.b[1];save();"+
+  /* gone the way the app takes things out, with a mark: the sweeps are signed in, and the account would bring every one back */
+  "const d=CL().dec||{};Object.keys(d).forEach(k=>{const m=/^(prep|cal)\\.(.+)$/.exec(k);if(!m||(ST[m[1]]||{})[m[2]])return;if(m[1]==='prep'||d[k].prep)(ST[m[1]]=ST[m[1]]||{})[m[2]]=Object.assign({},d[k],{off:true,at:stampAt()})});save()}";
 const ZERO="ST.cal={};ST.prep={};ST.forms={};ST.profile.events=[];";
 const RUN="stpMake({sport:'run',km:21.1,date:addDays(weekStart(today()),111),days:[1,3,6],size:'mid',sec:6900,name:'Oslo'});";
 /* on a day when this week's long ride is still ahead (the lints' Saturday) sixteen weeks are too few: four more */
@@ -32,6 +34,8 @@ const NONE="calList().filter(x=>x.prep&&x.date===today()).forEach(x=>calSet(x.id
 const WAS="ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:30',dist:7.5,dur:47,hr:150,source:'manual'});";
 /* the start has no name here: the page prints it inside a sentence, and a typed name is in no language */
 const day=x=>FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+x+HOME;
+const OWN=FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6;
+const FELT="{const p=stpOn('run');p.weeks.forEach(w=>w.slots.forEach(s=>{const e=prepEntry(p,w,s);if(e.date<today())ST.cal[e.id]=e}));const l=calList().filter(x=>x.prep&&x.date<today()).slice(-2);l.forEach(x=>calSet(x.id,{feel:'hard'}));TAB='train';NAV=[{screen:'splanFeel',params:{id:l[1].id}}]};";
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -41,11 +45,24 @@ const SCREENS=[
   {id:'splan none',go:FILL+';'+ZERO+at('splan',{sc:'run'})},
   {id:'splanWeeks',go:FILL+';'+ZERO+RUN+at('splanWeeks',{sc:'run'})},
   {id:'splanDays',go:FILL+';'+ZERO+RUN+at('splanDays',{sc:'run'})},
-  {id:'splanSet dist',go:set('dist')},
+  /* set up in its sixth week, one choice changed: Save is there */
+  {id:'splanTune',go:FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+at('splanTune',{sc:'run'})+";splTunePut('run',{st_fast:'0'});"},
+  /* its parts, each with a choice of its own in the draft */
+  {id:'splanWeek',go:OWN+at('splanWeek',{sc:'run'})+";splOwnPut('run',{tWk:60});"},
+  {id:'splanPro len',go:OWN+"viewSet('splan.pro','len');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{longMax:17});"},
+  {id:'splanPro fast',go:OWN+"viewSet('splan.pro','fast');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{kinds:['tempo','hill'],longKind:'finish'});"},
+  {id:'splanPro events',go:OWN+"viewSet('splan.pro','ev');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{add:[{date:'2027-01-17',km:10}],away:[{from:'2027-01-25',to:'2027-01-31',run:1}]});"},
+  {id:'splanEvent race',go:OWN+at('splanEvent',{sc:'run',k:'race'})},
+  {id:'splanEvent away',go:OWN+at('splanEvent',{sc:'run',k:'away'})},
+  /* two runs done and both felt hard: the next fast one is offered softer */
+  {id:'splanFeel',go:OWN+FELT},
+  {id:'splanTune bike',go:FILL+';'+ZERO+BIKE+at('splanTune',{sc:'bike'})},
+  {id:'splanSet dist',go:set('dist')+";viewSet('splan.prog','race')"},
+  {id:'splanSet mine',go:set('dist')+";viewSet('splan.prog','mine')"},
   {id:'splanSet date',go:set('date',{sp_km:'21.1'})},
   {id:'splanSet days',go:set('days',{sp_km:'21.1',sp_date:'2027-03-28'})},
   {id:'splanSet pain',go:set('pain',{sp_km:'21.1',sp_date:'2027-03-28',sp_days:'1,3,6',sp_pain:'now'})},
   {id:'splanSet size',go:set('size',HALF)},
   {id:'splanSet closed',go:set('size',Object.assign({},HALF,{sp_km:'42.2'}))},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={WEEK6,TODAY,NONE,HOME,day,SCREENS,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
