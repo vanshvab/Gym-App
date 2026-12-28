@@ -56,7 +56,9 @@ function dtOpen(id){
   w.innerHTML='<div class="dtwheels"><div class="dtcols '+(o.kind==='time'?'t':'d')+'"><div class="whband"></div>'+cols+'</div></div>'+
     '<button type="button" class="btn block primary" onclick="dtDone(\''+id+'\')">'+esc(tr('Готово'))+'</button>';
   w.hidden=false; if(b)b.setAttribute('aria-expanded','true');
-  const sync=()=>dtSync(id);
+  /* A wheel settles a moment after the finger: by then Done may have closed it, or the screen may be another one. Read
+     then, a wheel that is gone says 00:00. */
+  const sync=()=>{if($('#dtw_'+id)===w&&!w.hidden)dtSync(id)};
   (o.kind==='time'?['dth_','dti_']:['dtd_','dtm_','dty_']).forEach(p=>wheelBind(p+id,sync));
   if(!$('#'+id).value)dtSync(id);
   if(w.scrollIntoView)setTimeout(()=>w.scrollIntoView({block:'nearest',behavior:'smooth'}),60);
