@@ -105,6 +105,7 @@ function viewFor(cur,ob){
     if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='proorder')return viewProOrder();
+    if(cur.screen==='gift')return viewGift(cur.params);           // giving Pro, and opening a gift (ui/screen-gift.js)
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
