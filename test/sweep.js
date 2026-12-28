@@ -542,6 +542,8 @@ const ND_SCREENS=[
      stands still) and the result. */
   ['nd-cstart',        nd("ST.settings.sportRun='';"+ndMode('cardio.place','gym')+"NAV=[{screen:'cstart',params:{}}]")],
   ['nd-cready',        nd("NAV=[{screen:'cready',params:{k:'treadmill'}}]")],
+  ['nd-cready-kind',   nd("ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'run',k:'run',pick:1}}]")],
+  ['nd-cstart-kind',   nd("ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'run',k:'run',pick:1}},{screen:'cstart',params:{mode:'run',ready:1}}]")],
   ['nd-cardio-run',    nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@0@c:treadmill:gym:'+(Date.now()-1104000)+':::@'+Date.now();NAV=[{screen:'srun'}]")],
   ['nd-cardio-done',   nd("ST.settings.sportRun='run@'+(Date.now()-1104000)+'@'+Date.now()+'@c:trail:out:'+(Date.now()-1104000)+':::';NAV=[{screen:'srun'}]")],
   /* the figures of a photo of the machine's display in the result (ui/cardio.js, Ivan 27 Dec) */

@@ -301,7 +301,11 @@ function calWBack(put){
 }
 function calWSheet(w,name,kind,key){
   const a=calAddNow(), T=today(), tom=addDays(T,1), x={src:'stw',sport:w.sport,date:T,steps:w.steps,name:name}, line=calLine(x), on=calNextOf(calWStw(kind,key,w));
-  const go=when=>"calWDo('"+kind+"','"+key+"','"+when+"')", day=(when,l,d)=>uiRow({raw:true,pic:uiPic('calendar'),label:esc(l),sub:esc(calDate(d,1)),onclick:go(when)});
+  const go=when=>"calWDo('"+kind+"','"+key+"','"+when+"')", stw=calWStw(kind,key,w),
+    /* a day it already stands on says so in place and opens that workout, as a button that became its state; no second copy */
+    has=d=>calList().find(y=>!y.off&&!y.skip&&y.stw===stw&&y.date===d),
+    day=(when,l,d)=>{const y=has(d);return uiRow({raw:true,pic:uiPic('calendar'),label:esc(l),sub:esc(calDate(d,1)),
+      end:y?'<span class="cal-on">'+icon('check',14)+esc(t('cal.onDay'))+'</span>':'',attr:'id="calw_'+when+'"',onclick:y?"closeSheet();go('calItem',{id:"+calArg(y.id)+"})":go(when)})};
   const now=CARDIO_MODE_GO[w.sport]&&!smoRun()?uiBtn(t('cal.startNow'),go('now'),'primary cd-go',sportAttr(w.sport)+' id="calw_now"'):'';
   /* the weeks chosen on the list are said once, above every way it can go: Start now begins them today too */
   sheet('<h3>'+(kind==='mine'?usr(name):esc(name))+'</h3>'+sportIn(w.sport,uiStack('<div class="card cal-head">'+calGraph(x,40)+(line?'<p class="sm muted">'+esc(line)+'</p>':'')+

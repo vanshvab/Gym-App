@@ -2,6 +2,14 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## 28 Dec — tests: the scrim sweeps wait for the page, not for a clock (`test/quiet.js`)
+
+- Why: after the selection (below) the wait for a verdict is machine time, and the heaviest sweeps spent two thirds of theirs in fixed sleeps (per case: reset 500 ms, open 450, leave 900).
+- `quiet(page, most)`: animations, frame callbacks and requests are waited for in their own time; a timer due within `most` is run at once, earliest first, with what it sets in turn; a timer due later is left alone; a page that never rests gets the whole `most`. `hurry(page, 10)` plays the page's animations ten times as fast (the browser's own speed control) — only where a test judges where a screen ends up: the sheet sweep. The guard cases (they tap during a pull) and the screens sweep (theme and language changed 250 ms apart, on purpose over each other) are not hurried and keep those waits. `test/quiet.test.js` (11, real page; 6 defects put back, 6 red).
+- Measured here, 4 at once: scrim-sweep-sheets ×3 581/592/581 s → 153 s each; scrim-sweep-screens 782 → 295; scrim-guard ×3 145/99/99 → 82/54/54. 48 machine-minutes → 16 (about 8 % of a full run).
+- As strict: four defects put into `sheetState` on every third close, old sweep against new: a veil 600 ms after closing and a blur 300 ms after closing — the same 68 cases red in both; a veil 950 ms after closing — new 68 red, old none (the old sweep never saw it); a veil from the guard's own 900 ms timer — neither sees it (the timer is set when the pulled sheet lands, after the look).
+- Next, same tool, not done: nav-back (878 s), a11y-lint (516), typing-survives ×4, layout-lint ×6. NOT the screen-stability and layout-stability families: they measure frames. 1,613 `waitForTimeout` in test/ in all.
+
 ## 28 Dec — ci: a pull request runs the tests of its own change, on as many machines as they need (Ivan: «Щось надто довго ці перевірки тривають … Покращ, оптимізуй. Зроби професійним», «під кожну фічу різні перевірки»)
 - Measured first (242 runs, 25–27 Dec): 155 of 158 pull-request runs were the whole suite (834 files, ~164 machine-minutes, ten shards); the account runs 20 jobs at once (GitHub Free), so two pull requests filled it and the rest queued: median 30 min from push to verdict, 60–90 on the night of 27 Dec, the one-line job `ci` itself waited up to 24 min for a machine. 50 cancelled runs had burned 18 % of the machine time.
 - Why everything ran: (a) the change was counted from the impact map's commit, so main's own merges counted as the pull request's; (b) `public/index.html` (136 of the last 250 merges), `data/strings/` (129), test helpers, app.js, core, kit, sync, worker and every `shared` file meant the whole suite by name; (c) a red main saved no map; (d) ten shards always, for one test too.
