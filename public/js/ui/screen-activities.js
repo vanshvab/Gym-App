@@ -31,7 +31,7 @@ function saveAct(){
 function viewActs(){
   /* A sorted copy: a list of days arrives in the order the merge left it (CLAUDE.md, State). */
   const list=actsSorted();
-  let h=uiBack()+uiTitle(esc(tr('Активності')),{right:'<button class="iconbtn" aria-label="'+esc(tr('Записати активність'))+'" onclick="actSheet()">'+icon('plus',20)+'</button>'});
+  let h=uiBackRow()+uiTitle(esc(tr('Активності')),{right:'<button class="iconbtn" aria-label="'+esc(tr('Записати активність'))+'" onclick="actSheet()">'+icon('plus',20)+'</button>'});
   h+='<div class="sectitle">'+esc(tr('Історія'))+'</div>';
   if(!list.length)h+='<div class="card"><p class="muted sm" style="margin:0">'+esc(tr('Силові пишуться на вкладці Тренування. Тут усе інше: біг, вело, плавання, ходьба. Натисни +, щоб записати, або імпортуй архів Garmin.'))+'</p></div>';
   else{
