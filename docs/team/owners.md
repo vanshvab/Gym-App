@@ -75,6 +75,9 @@ tech        public/js/data/consent.js
 tech        public/js/data/research.js
 tech        public/js/ui/screen-consent.js
 tech        public/js/ui/screen-erase.js
+tech        public/js/ui/screen-wipe.js
+tech        public/js/data/wipe.js
+tech        public/js/domain/wipe.js
 tech        public/js/ui/screen-own-api.js
 tech        public/js/vendor/**
 tech        SECURITY.md
@@ -118,6 +121,7 @@ sport       public/js/ui/screen-build.js
 sport       public/js/ui/workout-send.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
+sport       public/js/domain/vol-period.js
 sport       public/js/ui/sport-hue.js
 health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js
@@ -171,6 +175,7 @@ training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
 training    public/js/domain/strength.js
+training    public/js/domain/strength-rel.js
 training    public/js/ui/screen-strength.js
 training    public/js/ui/screen-train.js
 training    public/js/ui/desk-log.js
@@ -192,6 +197,7 @@ training    public/js/ui/workout-bar.js
 training    public/js/ui/exercise-video.js
 
 import      public/js/domain/garmin*.js
+import      public/js/domain/watch-workout.js
 import      public/js/domain/fit.js
 import      public/js/domain/import*.js
 import      public/js/domain/export-tables.js
@@ -218,8 +224,12 @@ import      public/js/domain/ride-trace.js
 import      public/js/data/ride-traces.js
 import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
+import      public/js/ui/watch-send.js
 import      public/js/scan-worker.js
 import      worker/garmin.js
+import      worker/garmin-plan.js
+import      native/ios/App/App/Watch/*
+import      native/ios/watch-check/*
 import      worker/links.js
 import      worker/import-ai.js
 
@@ -259,6 +269,7 @@ endurance   public/js/domain/calendar.js
 endurance   public/js/domain/prep.js
 endurance   public/js/domain/start-plan.js
 endurance   public/js/domain/start-own.js
+endurance   public/js/domain/start-adapt.js
 endurance   public/js/ui/screen-start.js
 endurance   public/js/ui/screen-start-set.js
 endurance   public/js/ui/sport-day-card.js
@@ -270,6 +281,20 @@ endurance   public/js/domain/activities.js
 endurance   public/js/domain/cardio.js
 endurance   public/js/domain/cardio-display.js
 endurance   public/js/ui/cardio.js
+endurance   public/js/domain/step-play.js
+endurance   public/js/domain/swim-play.js
+endurance   public/js/ui/swim-play.js
+endurance   public/js/data/strings/swplay.js
+endurance   public/js/domain/play-fields.js
+endurance   public/js/domain/gps-live.js
+endurance   public/js/ui/step-play.js
+endurance   public/js/domain/trainer.js
+endurance   public/js/data/trainer.js
+endurance   public/js/ui/trainer.js
+endurance   public/js/ui/play-tiles.js
+endurance   public/js/data/gps.js
+endurance   public/js/data/strings/ptile.js
+endurance   native/phone-ble.js
 
 brains      public/js/domain/learn*.js
 brains      public/js/domain/muscle-rest.js
@@ -313,6 +338,7 @@ body        public/js/domain/bodyfat.js
 body        public/js/domain/photofat.js
 body        public/js/domain/body-map.js
 body        public/js/domain/moderation.js
+tech        public/js/domain/copy-list.js
 body        public/js/data/photos.js
 body        public/js/data/avatars.js
 body        public/js/data/body-*.js

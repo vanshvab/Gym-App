@@ -86,7 +86,7 @@ const WAYS=['pull','backdrop','esc','link','back'];
       await pg.waitForTimeout(500);
       await pg.tap('#scrim .cafed button:not(.del)');await pg.waitForTimeout(500);
       must((await state()).nav==='foodedit','the pencil did not open the entry');
-      await pg.tap('#view .k-back');await pg.waitForTimeout(500);
+      await pg.tap(':is(#view,#pinhost) .k-back');await pg.waitForTimeout(500);
       if(!await pg.$('#scrim .cafed'))throw new Error('the caffeine list is gone: '+JSON.stringify(await state()));
     });
     await t('nothing the app wanted was refused by the policy',async function(){

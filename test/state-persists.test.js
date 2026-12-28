@@ -40,6 +40,18 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
+  {name:'the tiles of a ride: a ready set, the first tile the heart rate, the screen dims, no GPS, no pause by itself, laps of 5 km',
+   do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",
+   read:"(GPS_OPEN=true,{l:plfLayout('ride').ids,own:plfLayout('ride').own,scr:plfScreen('ride'),gps:gpsWanted(),auto:pltAutoOn('ride'),km:pltLapKm('ride')})",
+   also:x=>{is([x.l[0],x.own,x.scr,x.gps,x.auto,x.km],['hr',true,'dim',false,false,5])}},
+  /* the length of the pool (ui/swim-play.js), tapped before a swim */
+  {name:'a pool of 50 m',do:"ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'swim',k:'pool'}}];render();document.querySelector('#view [data-pool=\"50\"]').click()",read:"swimPool()",also:x=>is(x,50)},
+  /* a trainer and the sensors (ui/trainer.js): three devices known, the choices tapped on their own screen */
+  {name:'the sensors: watts taken from the trainer, a 32 mm tyre, the trainer not led by the workout',
+   do:"viewSet('trn.web','1');TRNWEB={pick:true,state:async()=>'on',watch(){},scan:async()=>{},stop:async()=>{},connect:async()=>[],close:async()=>{},write:async()=>{},settings(){}};trnKnownSet([{id:'a',name:'T',kinds:['ftms']},{id:'b',name:'P',kinds:['power']}]);TRNM.dev={};TRNM.bt='on';TRNM.wheel=true;NAV=[{screen:'trn'}];render();const tap=s=>document.querySelector('#view '+s).click();tap('.k-chip[onclick*=\"_w(\\'ftms\"]');tap('.k-chip[onclick*=\"trnTyre(\\'32\"]');tap('[role=switch]');viewSet('trn.web','');TRNWEB=null;trnKnownSet([]);TRNM.dev={};TRNM.wheel=false;TRNM.bt='';NAV=[]",
+   read:"({w:trnPick().w,first:trnOrder('w',trnPick())[0],tyre:TRN_WHEEL[viewOf('trn.tyre',28)],erg:viewOf('trn.erg','1')})",
+   also:x=>is(x,{w:'ftms',first:'ftms',tyre:2.155,erg:'0'})},
   /* the year plan (ui/screen-year.js): a period of 6 weeks added to the suggestion, then the plan made */
   {name:'the year plan, a period of 6 weeks added and the plan made',
    do:"TAB='food';NAV=[{screen:'strategy',params:{}}];render();yearPlanOpen();yearPer('');const w=document.querySelector('#yp_weeks');w.value='6';w.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.yp .k-bar .k-btn').click();document.querySelector('.yp .k-bar .k-btn').click()",
@@ -267,10 +279,23 @@ const CONTROLS=[
    read:"({v:viewOf('dist.period',''),g:dzPer()})",
    also:x=>{is(x.v,'year','the stored period');is(x.g,'year','the card came back on another period')}},
 
+  {name:'the volume card: compared with the year before, kilograms, the assisting muscles added, each tapped on the sheet',
+   do:"NAV=[];TAB='prog';viewSet('mus.look','radar');viewSet('vol.per','m');render();volSetSheet();document.querySelector('#seg-volvs [data-v=year]').click();document.querySelector('#seg-volmet [data-v=kg]').click();document.querySelector('#scrim .swrow[onclick^=volAssistSet]').click();closeSheet()",
+   read:"({vs:volVs('m'),met:volMet(),as:volAssist(),st:[viewOf('vol.vs',''),viewOf('vol.met',''),viewOf('vol.assist',0)]})",
+   also:x=>is(x,{vs:'year',met:'kg',as:true,st:['year','kg',1]},'a setting of the picture came back changed')},
+  {name:'the volume card: one gym and one programme picked for the radar',
+   do:"const m=ST.mesos.find(x=>x.active);ST.sessions.slice(0,2).forEach(s=>{s.gym='g2'});volSet('gym','g2');volSet('prog',m.id);closeSheet()",
+   read:"({g:volGym(),p:volProg(),m:ST.mesos.find(x=>x.active).id})",
+   also:x=>is([x.g,x.p],['g2',x.m],'the gym or the programme was forgotten')},
+  {name:'the volume card: the person\'s own dates, set on their sheet',
+   do:"NAV=[];TAB='prog';render();document.querySelector('#seg-volper [data-v=d]').click();VOLD={a:'2026-10-05',b:'2026-10-25',on:true};volDatesDraw();document.querySelector('#scrim [data-save]').click()",
+   read:"({p:volPer(),d:volOwnDates(),f:volNow().from})",
+   also:x=>is(x,{p:'d',d:'2026-10-05:2026-10-25',f:'2026-10-05'},'the dates were not kept')},
+
   {name:'the muscle volume look: columns, zones or radar, one choice for every place',
    /* The switch over the card on the weekly report, tapped the way its button
       does it; read back through both places' own getter — the pick is one
-      choice, so Analytics (which opens on Columns until a pick) follows it. */
+      choice, so Analytics (which opens on Zones until a pick) follows it. */
    do:"NAV=[{screen:'weekly'}];render();musLookSet('radar','weekly')",
    read:"({v:viewOf('mus.look',''),w:musLook('weekly'),p:musLook('prog')})",
    also:x=>{is(x.v,'radar','the stored look');is(x.w,'radar','the weekly report came back on another look');
@@ -676,6 +701,13 @@ const CONTROLS=[
    do:"NAV=[];TAB='prog';strengthOpen('s_lat_pulldown');document.querySelector('.sf-o[data-id=s_back_squat]').click();NAV=[];render()",
    read:"({v:viewOf('sfc.lift',''),g:(sfcPick(sfLifts())||{}).id})",
    also:x=>is(x.g,'s_back_squat','the screen did not read the stored lift')},
+  {name:'The strength chart for the body weight, tapped on its switch',
+   /* its own history, put back after: the rows above move the lifter's, and with fewer than two sessions near a weigh-in
+      there is rightly no switch */
+   do:"const was=JSON.stringify([ST.sessions,ST.draft,ST.profile]);"+require('./sweep.js').SFC_REL(13)+"NAV=[];TAB='prog';strengthOpen('s_back_squat');document.querySelector('#seg-sfcy button[data-v=x]').click();"+
+      "[ST.sessions,ST.draft,ST.profile]=JSON.parse(was);viewSet('sfc.lift','s_back_squat');save();NAV=[];render()",
+   read:"({v:viewOf('sfc.y',''),g:viewOf('sfc.y','kg')})",
+   also:x=>is(x.g,'x','the chart did not read the stored reading')},
   {name:'The power curve over a year, tapped on its switch',
    do:"ST.activities.push({id:'cvp',type:'bike',date:today(),dur:60,dist:30,source:'garmin',best:{5:800,1200:260}});NAV=[];TAB='train';go('curve');[].find.call(document.querySelectorAll('.k-seg [role=tab]'),b=>b.dataset.v==='y').click();ST.activities=ST.activities.filter(a=>a.id!=='cvp');save();NAV=[];render()",
    read:"({v:viewOf('curve.per',''),g:curvePer()})",
@@ -708,6 +740,11 @@ const CONTROLS=[
   {name:'how a run of the plan felt, and the other list of programs',
    do:"const e=prepEntries(stpOn('run'))[0];TAB='train';NAV=[{screen:'splanFeel',params:{id:e.id}}];render();document.querySelector('#view [onclick*=\"splFeel\"][onclick*=\"hard\"]').click();go('splanSet',{sc:'run',step:'dist'});document.querySelector('#seg-splprog [data-v=\"free\"]').click()",
    read:"[prepEntries(stpOn('run')).map(x=>x.feel).filter(Boolean).join(),splProgTab()]",also:x=>is(x,['hard','free'],'the answer was lost')},   // the tab with no start (28 Dec)
+  {name:'every new workout to the watch by itself, and one of them not',
+   do:"ST.cal=Object.assign({},ST.cal,{wtp:{id:'wtp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}});wtEvery('wtp','apple',true);wtPut('wtp','apple',false)",
+   read:"({all:wtwAuto('apple'),one:wtwGoes(calGet('wtp'),'apple')})",
+   also:x=>is([x.all,x.one],[true,false],'the choice was not kept')},
+  {name:'the pool a swim is sent for',do:"wsPoolSet('50')",read:"({v:viewOf('send.pool',''),g:wsPool()})",also:x=>is(x.g,50,'the pool was not kept')},
   {name:'where a workout file went last',
    do:"ST.cal=Object.assign({},ST.cal,{wsp:{id:'wsp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}});wsGo('wsp','karoo')",
    read:"({v:viewOf('send.to','')})",
@@ -908,8 +945,8 @@ const CONTROLS=[
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
      is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
   {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
-   /* the owner's two real tape check-ins (tape-ivan.json) so the card is drawn */
-   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}]);save();"+
+   /* two made-up tape check-ins (tape.json) so the card is drawn */
+   do:"ST.profile.sex='m';ST.profile.height=176;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:37.5,abdomen:81,waist:79},{date:addDays(today(),-49),neck:38.5,abdomen:82,waist:79}]);save();"+
       "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
    read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
    also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},

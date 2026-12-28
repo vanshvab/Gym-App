@@ -510,21 +510,20 @@ async function stand(env, o) {
   });
 
   /* ---------- the owner's gift, erasure, the sweep ---------- */
-  await t('the owner gives Pro and takes it back, each logged with its reason; for anyone else the path does not exist', async () => {
+  await t('the owner gives Pro and takes it back, each logged with what was given (more: test/worker-give.test.js); for anyone else the path does not exist', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), o = W.owner('ivan');
     W.DB.db.prepare('UPDATE sessions SET created_at = ?').run(Date.now());
     const grant = (b, who) => W.call('POST', 'admin/pro/grant', b, who), nope = await W.call('POST', 'admin/nothing', {}, a);
     for (const p of ['grant', 'revoke']) for (const who of [a, null]) { const r = await W.call('POST', 'admin/pro/' + p, { user_id: a.id, until: null, reason: 'x' }, who); is([r.status, r.data], [404, nope.data], p) }
-    is((await grant({ user_id: a.id, until: null, reason: ' ' }, o)).data.error, 'admin.note');
     for (const until of [undefined, 'soon', Date.now() - 1, '2020-01-01']) is((await grant({ user_id: a.id, until, reason: 'x' }, o)).data.error, 'admin.until', String(until));
     is((await grant({ user_id: 'nobody', until: null, reason: 'x' }, o)).status, 404);
     is([W.rows('SELECT * FROM admin_access').length, (await W.me(a)).pro], [0, false], 'a refused gift left something');
-    is((await grant({ user_id: a.id, until: null, reason: 'found a bug' }, o)).data, { ok: true, until: null });
+    is((await grant({ user_id: a.id, until: null, reason: 'found a bug' }, o)).data.until, null);
     is([(await W.me(a)).source, (await W.me(a)).until, (await W.me(a)).canBuy], ['grant', null, true]);
-    is((await W.call('POST', 'admin/pro/revoke', { user_id: a.id, reason: 'by mistake' }, o)).data, { ok: true, revoked: 1 });
+    is((await W.call('POST', 'admin/pro/revoke', { user_id: a.id, reason: 'by mistake' }, o)).data.revoked, 1);
     is((await W.me(a)).pro, false);
     is(W.rows('SELECT route, target_id, scope, note FROM admin_access ORDER BY at, route').map(r => [r.route, r.target_id, r.scope, r.note]),
-      [['pro/grant', a.id, 'account', 'found a bug'], ['pro/revoke', a.id, 'account', 'by mistake']]);
+      [['pro/grant', a.id, 'account', 'max:good'], ['pro/revoke', a.id, 'account', null]]);
   });
   await t('erasing an account ends the subscription in Stripe and keeps the money row without the person', async () => {
     const { eraseUser } = await import(path.join(ROOT, 'worker/account.js'));

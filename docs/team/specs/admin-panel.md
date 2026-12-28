@@ -233,6 +233,29 @@ All `auth:'owner'`, all `GET` unless said, all in `worker/admin.js` (🛡):
 | `admin/sync`, `admin/ai`, `admin/garmin`, `admin/push` | the sections |
 | `admin/reports`, `POST admin/reports/resolve` | the existing queue, moved; the old `reports` GET and `reports/resolve` stay until the panel ships, then answer through the same code |
 | `admin/access?before=` | the log, 50 rows a page |
+| `admin/pro/given`, `POST admin/pro/grant`, `POST admin/pro/revoke` | 2.11, in `worker/give.js` |
+
+### 2.11 A plan given by the owner (Ivan, 28 Dec)
+
+"Хочу мати можливість обрати період і надавати Pro або Max. Людям, яким я хочу. Або на якийсь обмежений період, або на
+весь час." Admin › Give access, and the same page from a person's card. Pages `adminGive`, `adminGiveTo`
+(`ui/screen-give.js`), server `worker/give.js`.
+
+- A gift is one row of `billing_subs`, source `grant`, plan `pro` or `max`, `period_end` the last moment or NULL for good.
+  A change keeps the row and the day it was first given; taking back closes it. Nothing of the person is deleted.
+- A paid subscription is never touched: it is charged on until the person cancels. The better of the two holds.
+- The list shows name, @handle, plan and time, no address: no more than the panel showed before.
+- The log line says what was given (`max:2027-06-30`, `pro:good`), never the owner's note, because the person reads those
+  lines. The note stays on the row and is part of a copy under Art. 15.
+- An address with no account: the server can keep it as HMAC-SHA256 for 90 days, opened by the first sign-in and erased
+  then. Off until the secret `PRO_WAIT_KEY` (32 characters or more) is set, which waits for a sentence in the privacy
+  policy and Ivan's yes to it.
+- The page: the plan's figure, the person, two plan cards, one slider of whole months 1–12 whose last stop is for good, and
+  the day behind the date (Ivan, 28 Dec: "періоди маю вибирати слайдером"). Months count from today. One tap gives; the toast
+  offers Undo, which puts back the gift of before or none. Taking back asks first.
+- The search answers with each person's plan now (`admin/people?plan=1`, the first 12). Photos are only those the app
+  already shows the owner as a friend; everybody else is drawn as their animal.
+- No letter and no notification goes to the person. They see the gift on their plan page.
 
 ---
 

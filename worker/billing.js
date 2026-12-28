@@ -59,7 +59,7 @@
      POST billing/withdraw {confirm: id, lang?} → does it: ends now, everything
                             paid goes back, a receipt with the date and time
    POST billing/webhook/stripe   public, signed (raw body, router `raw`)
-   POST admin/pro/grant {user_id, until|null, reason}, admin/pro/revoke {user_id, reason}
+   A plan given by the owner (admin/pro/grant, revoke, given): worker/give.js
 
    Letters (worker/billing-mail.js) go out once each: billing_msgs holds the key.
 
@@ -803,31 +803,6 @@ async function closedOf(env, ext) {
   if (!sid || !(await env.DB.prepare('SELECT 1 AS y FROM billing_closed WHERE session_id = ?1').bind(sid).first())) return null;
   if (s.status !== 'complete') throw new Error('billing: order not settled yet');      // the money first; Stripe sends it again
   return sid;
-}
-
-/* ---------- Pro given by the owner ---------- */
-/* Behind the router's 'owner' gate. Logged in admin_access before anything is
-   written; the reason goes on both rows and leaves both on erasure. */
-export async function proGrantRoute({ env, p, body, me }) {
-  await billingTables(env);
-  const id = str(body.user_id, 64), why = str(body.reason, 200), t = Date.now(), give = p === 'admin/pro/grant';
-  if (!why) return fail('admin.note');
-  let until = null;
-  if (give && body.until !== null) {
-    until = typeof body.until === 'number' ? body.until : typeof body.until === 'string' && /^\d{4}-\d{2}-\d{2}/.test(body.until) ? Date.parse(body.until) : NaN;
-    if (!Number.isFinite(until) || until <= t) return fail('admin.until');
-  }
-  if (!id || !(await env.DB.prepare('SELECT 1 AS y FROM users WHERE id = ?1').bind(id).first())) return fail('admin.none', 404);
-  try { await adminLog(env, me, { route: p.slice(6), target: id, scope: 'account', note: why }); }
-  catch (e) { console.log('admin log', e && e.message); return fail('admin.log', 500); }
-  if (give) {
-    await env.DB.prepare(`INSERT INTO billing_subs (id, user_id, source, ext_id, status, started_at, period_end, note, updated_at)
-      VALUES (?1, ?2, 'grant', ?1, 'active', ?3, ?4, ?5, ?3)`).bind(uid(), id, t, until, why).run();
-    return json({ ok: true, until });
-  }
-  const r = await env.DB.prepare(`UPDATE billing_subs SET ended_at = ?2, status = 'expired', updated_at = ?2
-    WHERE user_id = ?1 AND source = 'grant' AND ended_at IS NULL`).bind(id, t).run();
-  return json({ ok: true, revoked: (r.meta && r.meta.changes) || 0 });
 }
 
 /* The owner's list of what Pro contains, behind the same gate: read it, or move one item. A change is one row in

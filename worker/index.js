@@ -36,7 +36,7 @@ import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthori
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
 import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
-import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
+import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, garminWorkoutRows, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
@@ -46,7 +46,8 @@ import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEv
 import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { giveRoute, planOfPerson, openWaiting } from './give.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -283,6 +284,7 @@ const RATE = {
   ownkey:   { max: 60, win: 15 * 60 * 1000 },             // wrong keys to a person's own API (worker/own-api.js)
   links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
+  garminplan: { max: 120, win: 15 * 60 * 1000 },          // planned workouts for a Garmin (worker/garmin-plan.js)
   billing:  { max: 60, win: 15 * 60 * 1000 },             // Pro: checkout, portal, cancel, withdraw (worker/billing.js)
   apple:    { max: 3000, win: 60 * 1000 },                // Apple's notices about accounts, all from its few addresses; signed
   stripe:   { max: 6000, win: 60 * 1000 },                // Stripe's notifications, all from its few addresses; signed
@@ -385,6 +387,7 @@ async function userForEmail(env, email) {
   await env.DB.prepare(
     'INSERT INTO users (id, email, handle, name, created_at) VALUES (?1,?2,?3,?4,?5)'
   ).bind(id, email, handle, null, now()).run();
+  await openWaiting(env, { id, email }).catch(e => console.log('gift waiting', e && e.message));   // never in the way of a sign-in
   return await env.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first();
 }
 
@@ -1614,7 +1617,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'integrations/garmin/disconnect', auth: 'user', handler: async ({ env, url, me }) => garminDisconnect(env, url, me) },
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/waitlist', auth: 'user', handler: async ({ env, method, me }) => garminWaitlist(env, me, method) },
   { method: ['GET', 'DELETE'], path: 'integrations/garmin/capture', auth: 'user', handler: async ({ env, method, me }) => garminCapture(env, me, method) },
-  { method: 'POST', path: 'integrations/garmin/workouts', auth: 'user', handler: async ({ env, body, me }) => garminWorkouts(env, me, body) },
+  { method: ['GET', 'POST'], path: 'integrations/garmin/workouts', auth: 'user', rate: 'garminplan', handler: async ({ env, method, body, me, later }) => method === 'GET' ? garminWorkoutRows(env, me) : garminWorkouts(env, me, body, later) },
   { method: 'GET', path: 'integrations/garmin/data', auth: 'user', handler: async ({ env, url, me }) => garminData(env, url, me) },
   { method: 'POST', path: /^integrations\/garmin\/webhooks\/([A-Za-z0-9_-]{16,128})\/([A-Za-z_]{2,40})$/, auth: 'public', rate: 'garmin', handler: async ({ env, later, body, m }) => garminWebhook(env, m[1], body, later) },
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/personal/key', auth: 'user', handler: async ({ env, method, body, me }) => garminPersonalKey(env, me, method, body) },
@@ -1823,9 +1826,9 @@ const ROUTES = checkRoutes([
       ? 'You are a strength coach. Explain one verdict already reached by the app\'s own rules, to the lifter, in English, in at most 80 words.\n'
       : 'Ти тренер. Поясни один вердикт, який уже винесли правила застосунку, самому атлету, українською, не більше 80 слів.\n')
       + (lang === 'en'
-        ? 'Two parts: why it matters, then 1 to 3 concrete actions. Plain words, "ти"-level directness, no jargon.\n'
+        ? 'Two parts: why it matters, then 1 to 3 concrete actions. Plain words, "ти"-level directness, no jargon. Never name a coach, a brand, another app or a method called after them.\n'
           + 'USE ONLY THE NUMBERS GIVEN BELOW. Do not calculate, estimate or invent any other number — not a percentage, not a total, not a target.\n'
-        : 'Дві частини: чому це важливо, тоді 1–3 конкретні дії. Простими словами, на «ти», без жаргону.\n'
+        : 'Дві частини: чому це важливо, тоді 1–3 конкретні дії. Простими словами, на «ти», без жаргону. Не називай тренерів, брендів, інших застосунків і методів, названих на їхню честь.\n'
           + 'ВИКОРИСТОВУЙ ЛИШЕ ЧИСЛА, НАВЕДЕНІ НИЖЧЕ. Не рахуй, не оцінюй і не вигадуй жодного іншого числа — ні відсотка, ні суми, ні цілі.\n')
       + JSON.stringify(safe);
 
@@ -2409,10 +2412,11 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'billing/portal', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/cancel', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/withdraw', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
-  { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
+  { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => giveRoute({ env, p, body, me }) },
+  { method: 'GET', path: 'admin/pro/given', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => giveRoute({ env, p, body, me }) },
   { method: 'GET', path: 'admin/pro/items', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
   { method: 'POST', path: 'admin/pro/switch', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
-  { method: 'POST', path: 'admin/pro/revoke', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
+  { method: 'POST', path: 'admin/pro/revoke', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => giveRoute({ env, p, body, me }) },
   /* The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md). Read only; every
      answer is logged in admin_access before it is sent. Anyone else gets the unknown-path 404. */
   { method: 'GET', path: 'admin/overview', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
@@ -2438,7 +2442,7 @@ function refuse(kind, x) {
   if (kind === 'method') return json({ error: 'Метод не підтримано' }, 405, { allow: x.allow.join(', ') });
   return bad('Невідомий запит', 404);
 }
-const ADMIN_DEP = { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, aiLimits };
+const ADMIN_DEP = { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, aiLimits, plan: planOfPerson };
 const ROUTER_HOOKS = { currentUser, ownerGate: adminGate, rateAllowed, readBody, readRaw, refuse };
 const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_HOOKS);
 

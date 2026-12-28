@@ -65,7 +65,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
 
   /* Back walks the same path in reverse (obPrev): place → level */
-  await tap('.obn .k-back');
+  await tap('#pinhost>.k-back');
   t('Back from the place returns to the level',async()=>{});
   is(await pg.evaluate(()=>ST.onboard.at),'level','Back:');
 

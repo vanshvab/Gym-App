@@ -1,6 +1,6 @@
 /* The tab registry — T04 of the redesign (docs/redesign/tasks.md,
    architecture.md § 2). Tab ids used to live in six places: the bar's own
-   array, the chain of ifs in viewFor(), SWIPE_TABS, restoreUI()'s white list,
+   array, the chain of ifs in viewFor(), the swipe's list, restoreUI()'s white list,
    the desktop's list of dashboard tabs, and the alias for friends. The
    redesign changes tabs; with six lists one of them is always forgotten.
 
@@ -12,7 +12,7 @@
      the bar, in order       health · train · food · prog · me, named
                              Здоровʼя · Спорт · Їжа · Аналітика · Інше
      each tab draws          Health, Sport, Food, Analytics, More; Friends
-     a swipe moves between   all five
+     a swipe moves between   none since 28 Dec (Ivan): a tab changes by a tap; test/gestures.test.js
      the desktop's columns   health, train, food, prog, me, crew
      a start minutes later   every tab of the bar comes back as it was;
                              crew comes back as More with Friends open;
@@ -28,7 +28,6 @@ function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PA
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', expected '+y)}
 
 const BAR=[['health','Здоровʼя'],['train','Спорт'],['food','Їжа'],['prog','Аналітика'],['me','Інше']];
-const SWIPE=['health','train','food','prog','me'];
 const DESK=['health','train','food','prog','me','crew'];
 /* saved tab, five minutes ago -> [TAB after start, top screen after start]; the cold tab is Health */
 const RESTORE={health:['health',null],train:['train',null],food:['food',null],prog:['prog',null],me:['me',null],
@@ -59,9 +58,6 @@ const RESTORE={health:['health',null],train:['train',null],food:['food',null],pr
         const out=[];Object.keys(old).forEach(function(k){TAB=k;NAV=[];
           if(n(viewFor(null,null))!==n(old[k]()))out.push(k)});return out});
       eq(bad,[],'tabs whose root changed');
-    });
-    await t('a swipe moves between the five tabs',async function(){
-      eq(await pg.evaluate(function(){return SWIPE_TABS.slice()}),SWIPE,'SWIPE_TABS');
     });
     await t('the desktop splits the same tabs into columns',async function(){
       eq(await pg.evaluate(function(){return DESK_COL_TABS.slice()}),DESK,'DESK_COL_TABS');

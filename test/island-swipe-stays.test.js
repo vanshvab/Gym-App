@@ -7,9 +7,8 @@
    свайпнутись екрани. Це не ок».
 
    The rule: a gesture that starts on the island belongs to the island alone.
-   The swipe between tabs listens on the document and stood aside only for
-   controls, swipe rows and sideways strips; the island's text is none of them,
-   so a flick on it was also a flick between tabs.
+   The swipe between tabs itself is gone since 28 Dec (test/gestures.test.js);
+   what is asked here stays: the page under the island does not move.
 
    The real app (test/probe.js) on an iPhone 13 (390 x 844), both languages, a
    real entry deleted with a real swipe and the trash, fingers through the
@@ -69,8 +68,7 @@ async function throwIsland(a,dx,label){
     if(!a){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const p=a.page;
     await a.screen("TAB='food';NAV=[]",'.tlitem[data-del]');
-    must(await a.value("SWIPE_TABS.indexOf('food')>0&&SWIPE_TABS.indexOf('food')<SWIPE_TABS.length-1"),
-      'Food is not between two swipeable tabs, so a sideways flick could not have changed the tab either way');
+    must(await a.value("TAB==='food'"),'Food is not open');
 
     /* 1. Food → Diary, the island Ivan swiped: to the left, then to the right. */
     await delEntry(a);
@@ -80,8 +78,7 @@ async function throwIsland(a,dx,label){
 
     /* 2. Statistics, with an island of its own (the one every Undo uses). */
     await a.screen("TAB='prog';NAV=[]",'#main, main');
-    must(await a.value("TAB==='prog'&&SWIPE_TABS.indexOf('prog')>0&&SWIPE_TABS.indexOf('prog')<SWIPE_TABS.length-1"),
-      'Statistics is not open between two swipeable tabs');
+    must(await a.value("TAB==='prog'"),'Statistics is not open');
     for(const dx of [-200,200]){
       await p.evaluate(()=>toast(t('food.entryRemoved'),{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:function(){window.__undone=1}}}));
       await a.settled();

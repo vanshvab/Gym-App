@@ -351,7 +351,21 @@
    "grants": 0,
    "last_used": null
   },
-  "city_id": 3161732
+  "city_id": 3161732,
+  "plan": {
+   "pro": true,
+   "tier": null,
+   "source": "grant",
+   "status": "active",
+   "until": 1845842399000,
+   "renews": false,
+   "gift": {
+    "tier": "max",
+    "since": 1797848631613,
+    "until": 1845842399000,
+    "note": "допомога з вправами"
+   }
+  }
  },
  "access": {
   "rows": [
@@ -573,6 +587,38 @@
     "free": 2,
     "pro": true,
     "at": null
+   }
+  ]
+ },
+ "pro/given": {
+  "rows": [
+   {
+    "id": "u2",
+    "handle": "olena_k",
+    "name": "Олена К.",
+    "tier": "max",
+    "since": 1797848631613,
+    "until": 1845842399000,
+    "note": "допомога з вправами"
+   },
+   {
+    "id": "u3",
+    "handle": "marko.run",
+    "name": "Марко Р.",
+    "tier": "pro",
+    "since": 1797848631613,
+    "until": null,
+    "note": ""
+   }
+  ],
+  "waits": [
+   {
+    "id": "74f480ebf41e419faeb5",
+    "tier": "max",
+    "months": 6,
+    "until": null,
+    "note": "",
+    "expires": 1805624631613
    }
   ]
  }

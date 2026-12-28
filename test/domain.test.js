@@ -2085,6 +2085,17 @@ t('the energy-availability floor is per sex, and a woman can cut at all',()=>{
   ok(A.dietFloor({ffm:47.4,weight:64,sex:'f'}).perKg===35,'what lands on intake is 35');
   ok(A.dietFloor({ffm:47.4,weight:64,sex:'f',exKcal:300}).perKg===30,'with exercise measured the allowance goes');
 });
+t('a woman on a bulk reads her own marks, 23 and 28 %, not the men\'s 10–20 %; with no sex given nobody\'s are named',()=>{
+  /* 28 Dec: the note fired at her 23 and 28 % and its words said "within 10–20 %, end by 15 %". */
+  const S=fs.readFileSync(path.join(__dirname,'..','public','js','data','strings','food.js'),'utf8'), K={};
+  new Function('strings',S)((ns,o)=>Object.assign(K,o));
+  const note=(sex,pct)=>A.dietPhaseFlags({sex,kind:'bulk',preset:'rec',weeksIn:10,bf:{pct,ageDays:3}})[0];
+  const nums=x=>[...new Set((x.match(/\d+/g)||[]))].sort().join();
+  is([nums(note('f',28).p),nums(note('f',23).p)],['23,28','23,28'],'hers');
+  is([nums(note('m',20).p),nums(note('m',15).p)],['10,15,20','15,20'],'his, as they were');
+  ['flagBfTopHer','flagBfHighHer'].forEach(k=>K[k].forEach(x=>ok(/\{soft\}%/.test(x)&&/\{hard\}%/.test(x)&&!/\d/.test(x),k+' takes both marks from the table: '+x)));
+  is(note('',35),undefined,'no sex: no note, so no figures of either');
+});
 t('body-fat notes are per sex, and say nothing when sex is not stated',()=>{
   const codes=(sex,o)=>A.dietPhaseFlags(Object.assign({sex},o)).map(f=>f.code), bf=pct=>({pct,ageDays:3});
   /* The research ran these two and found both answers wrong for a woman:

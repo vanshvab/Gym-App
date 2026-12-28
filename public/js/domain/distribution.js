@@ -81,13 +81,14 @@ function distSets(sessions,weeks){
 }
 
 /* The axes. 'group' is the seven that fit across a phone; 'muscle' is every
-   muscle with a landmark that got direct work this period. */
-function distAxes(mode,dir){
-  dir=dir||{};
+   muscle with a landmark that got direct work this period, or in the one it
+   is compared with (`also`): trained then and not now is worth seeing. */
+function distAxes(mode,dir,also){
+  dir=dir||{};also=also||{};
   if(mode==='muscle'){
     return Object.keys(MUS).filter(function(k){
       const L=lm(k);
-      return L&&L.mev>0&&(dir[k]||0)>0;
+      return L&&L.mev>0&&((dir[k]||0)>0||(also[k]||0)>0);
     }).map(function(k){return{k:k,mus:[k]}});
   }
   return MUS_GROUPS.map(function(g){
@@ -98,9 +99,9 @@ function distAxes(mode,dir){
 }
 
 /* One period's shape: an entry per axis, ready to draw and to list. */
-function distShape(dir,ind,mode,hip,all){
+function distShape(dir,ind,mode,hip,all,also){
   dir=dir||{};ind=ind||{};
-  return distAxes(mode,dir).map(function(a){
+  return distAxes(mode,dir,also).map(function(a){
     const parts=a.mus.map(function(k){
       const L=lm(k), n=dir[k]||0;
       return Object.assign({k:k,n:n,ind:ind[k]||0,mev:L.mev,mav:L.mav,mrv:L.mrv,hip:hip,

@@ -15,7 +15,7 @@ Tech Lead c553b5d7-ba1f-465f-8c04-421a508a31c7 · 🛡2 c5865f21-8ee8-4138-8fd9-
 - Move EVERYTHING to Claude Code (13 Dec 16:33). docs/team/ landed e783ecb. Ivan has a desktop Claude Code session "Claude code start" (cloned Gym-App); start prompt given in chat (claude/tasks/claude-code-start-ivan.md is outdated — the prompt in chat at 17:37 is the current one). .claude/ setup not in main yet. When live: stop dispatching to claude.ai chats; they finish, hand off, close.
 - No duplicates in the catalogue (17:40): claude/decisions/2026-12-13-catalogue-no-duplicates.md.
 - Rule E one ecosystem (18:26): claude/decisions/2026-12-13-one-ecosystem-rule.md.
-- Cycle tracking full feature + any-format import (18:08–18:25): claude/tasks/cycle-tracking-spec.md; de-identified .pc fixture with owner consent: claude/fixtures/period-calendar-deidentified.md.
+- Cycle tracking full feature + any-format import (18:08–18:25): claude/tasks/cycle-tracking-spec.md; the .pc fixture: test/fixtures/made/period-calendar.pc.
 - Ivan's 11 Dec 23:34 "continue and FIX" covers calculation fixes from the audits; "Пофікси все" 13 Dec 18:34.
 - Recipe photos mixed policy; exercise media real-only (hierarchy rule 12).
 - PENDING Ivan: AI reading photos/text of cycle data with per-import consent (exception to rule 2). Crew look A/B/C pick when sheets ready.

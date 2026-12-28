@@ -97,21 +97,21 @@ const CLOCK='2026-12-07T14:00:00+01:00';
       /* page back to the week that holds the November session */
       const want=weekStart('2026-11-10');
       VWK=0; for(let i=0;i<20;i++){ if(addDays(weekStart(today()),-7*VWK)===want)break; VWK++ }
+      /* muscle by muscle: the look whose rows carry each muscle's sets */
+      viewSet('mus.look','zones');ST.settings.distMode='muscle';
       TAB='prog';NAV=[];render();
     },CSV);
     const shown=await q.page.evaluate(function(){
-      const el=document.querySelector('.vcweek');
-      const card=el&&el.closest('.card');
-      const bars=card?card.querySelectorAll('[class*=vcb],[class*=bar]').length:0;
-      return{hasChart:!!el, bars:bars, text:card?card.innerText.replace(/\n/g,' '):''};
+      const card=document.querySelector('.vcweek')&&document.querySelector('#progvol');
+      const rows=card?[...card.querySelectorAll('.dz-row')].map(function(b){
+        return b.querySelector('.dz-n').textContent.trim()+' '+b.querySelector('.dz-name').textContent.trim()}):[];
+      return{hasChart:!!card,text:rows.join(' | ')};
     });
     t('the weekly volume is drawn and carries its numbers ('+lang+')',function(){
       ok(shown.hasChart,'the weekly volume block is not on the progress screen at all');
-      /* The nine sets: 6 for the back (pulldown and row) and 3 for the side delts, each number drawn
-         before its muscle's name. The card has no total: an earlier "9" here was the count of muscles
-         that need more, and it moved to 10 once rows also count toward the traps (S24). */
-      ok(/(^|\s)6 (Back|Спина)(\s|$)/.test(shown.text),'the back\'s six sets of that week are not shown: '+shown.text.slice(0,160));
-      ok(/(^|\s)3 (Side delts|Середні дельти)(\s|$)/.test(shown.text),'the side delts\' three sets of that week are not shown: '+shown.text.slice(0,160));
+      /* The nine sets: 6 for the back (pulldown and row) and 3 for the side delts, each on its own muscle's row. */
+      ok(/(^|\| )6 (sets|сетів) (Back|Спина)( \||$)/.test(shown.text),'the back\'s six sets of that week are not shown: '+shown.text.slice(0,400));
+      ok(/(^|\| )3 (sets|сети) (Side delts|Середні дельти)( \||$)/.test(shown.text),'the side delts\' three sets of that week are not shown: '+shown.text.slice(0,400));
     });
     t('the screen reports no errors ('+lang+')',function(){ok(q.clean(),q.errors.join(' ; '))});
     await q.close();

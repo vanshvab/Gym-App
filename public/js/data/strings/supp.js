@@ -95,13 +95,14 @@ strings('supp',{
   'own.caf':['Caffeine a serving, mg','Кофеїну за порцію, мг'],
   'own.cafNote':['Counted on the caffeine card under the water, at the time you take it.','Рахується в картці кофеїну під водою, на час прийому.'],
   /* the day card */
-  'card.of':['{done} of {n}','{done} з {n}'], 'card.low':['{name}: about {d} days left — time to buy more','{name}: лишилось приблизно на {d} днів — час докупити'],
+  'card.of':['{done} of {n}','{done} з {n}'], 'card.low':{en:{one:'{name}: about {n} day left — time to buy more',other:'{name}: about {n} days left — time to buy more'},
+    uk:{one:'{name}: лишилось приблизно на {n} день — час докупити',few:'{name}: лишилось приблизно на {n} дні — час докупити',many:'{name}: лишилось приблизно на {n} днів — час докупити',other:'{name}: лишилось приблизно на {n} дня — час докупити'}},
   /* the row's two answers, a segmented pair (Ivan, 20 Dec, variant B): what VoiceOver reads */
   'card.skip':['Skipped','Пропущено'], 'card.taken':['Taken','Прийнято'], 'card.answer':['Taken or skipped','Прийнято чи пропущено'],
   'card.out':['{name}: none left','{name}: закінчилось'], 'card.site':['Next: {s}','Далі: {s}'],
   /* the schedule in a few words, for the list */
   'sched.daily':['every day','щодня'], 'sched.train':['training days','у дні тренувань'], 'sched.prn':['as needed','за потреби'],
-  'sched.every':['every {n} days','раз на {n} днів'], 'sched.cycle':['{on} wk on, {off} wk off','{on} тиж. прийому, {off} тиж. перерви'],
+  'sched.every':{en:{one:'every {n} day',other:'every {n} days'},uk:{one:'раз на {n} день',few:'раз на {n} дні',many:'раз на {n} днів',other:'раз на {n} дня'}}, 'sched.cycle':['{on} wk on, {off} wk off','{on} тиж. прийому, {off} тиж. перерви'],
   'sched.times':{en:{one:'{n} time a day',other:'{n} times a day'},uk:{one:'{n} раз на день',few:'{n} рази на день',many:'{n} разів на день',other:'{n} разу на день'}},
   /* what one serving holds, and the label scan (Ivan, 20 Dec) */
   'comp.title':['What one serving holds','Склад однієї порції'],

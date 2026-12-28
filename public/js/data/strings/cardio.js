@@ -69,7 +69,6 @@ strings('cardio',{
   bg:             ['You can lock the phone: the time keeps counting.','Телефон можна заблокувати: час рахується далі.'],
   done:           ['Done','Готово'],
   distKm:         ['Distance, km','Дистанція, км'],
-  distM:          ['Distance, m','Дистанція, м'],
   hrAvg:          ['Average heart rate','Середній пульс'],
   climb:          ['Climb, m','Набір висоти, м'],
   optional:       ['Optional','Необовʼязково'],

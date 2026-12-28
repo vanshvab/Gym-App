@@ -115,6 +115,11 @@ t('what was levelled on arrival goes to the account at once, not with the next c
   /* an older version of the app merged the two plans and could not level them */
   const s=JSON.parse(acc.data),k=Object.keys(s.cal)[0];s.cal[k]=Object.assign({},s.cal[k],{at:s.prep[id].made+3,dur:99,prep:Object.assign({},s.cal[k].prep,{rev:3,v:5})});acc.data=JSON.stringify(s);acc.rev++;
   await b.X.syncPull();is(b.X.calGet(k).dur,40);is(JSON.parse(acc.data).cal[k].dur,40)});
+t('a missed one given another day on one phone stands there once on the other too, and brought back it is missed on both',async()=>{
+  /* Friday the 11th missed; on Saturday it goes to Sunday the 13th (domain/start-adapt.js) */
+  const{acc,a,b,id,ph}=await two(plan(1,40)), to=d=>a.X.prepRebuild(id,{weeks:a.X.prepGet(id).weeks.map(w=>w.w===1?Object.assign({},w,{slots:w.slots.map(s=>Object.assign({},s,{d}))}):w)}), wk=X=>X.calList().map(x=>x.date).filter(d=>d<'2026-12-14');
+  NOW+=2*864e5;is(wk(b.X),['2026-12-11']);to(6);await a.X.syncPush();await settle(ph);is([wk(a.X),wk(b.X)],[['2026-12-13'],['2026-12-13']]);ok(agree(ph,acc),'they differ');
+  to(4);await a.X.syncPush();await settle(ph);is([wk(a.X),wk(b.X)],[['2026-12-11'],['2026-12-11']]);ok(agree(ph,acc),'they differ')});
 t('a second pass changes nothing and sends nothing',async()=>{
   const c=await apart(c=>c.a.X.prepRebuild(c.id,{weeks:weeks(6,50)}),c=>c.b.X.prepRebuild(c.id,{weeks:weeks(2,30)}));
   const was=same(c.a.X.ST),n=c.acc.posts;is(c.a.X.normalizePrep(),false);is(c.b.X.normalizePrep(),false);await settle(c.ph);is(same(c.a.X.ST),was);is(c.acc.posts,n)});

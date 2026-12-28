@@ -24,6 +24,7 @@ function tabStored(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');r
 function tabTake(s){ST=Object.assign(syncFill(blank(),s));syncBaseReset();tabNote()}
 /* Both tabs wrote: one state of the two. */
 function tabJoin(s){
+  if(typeof wipeSettle==='function')wipeSettle(s,true);                  // erased in one tab, erased in both (data/wipe.js)
   const mine=ST, was=TABWAS, rest=o=>{const r=Object.assign({},o);['cloud'].concat(TAB_OWN).forEach(k=>{delete r[k]});return r};
   const a=rest(mine), b=rest(s), c=Object.assign({},s.cloud,mine.cloud), d=Object.assign({},s.cloud&&s.cloud.dec);
   SYNCTAB=true;

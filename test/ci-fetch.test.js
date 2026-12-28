@@ -114,6 +114,24 @@ t('installing is never retried, and installs only what was fetched',()=>{
     ok(d>=0&&a>d,n+': the apt deadlines are set before apt runs');
   }
 });
+/* PR #700, 28 Dec: actions/checkout stood 24 of a shard's 25 minutes in git fetch; in run 52268149893 one stood 10
+   minutes while the other 15 took 3 to 6 s. An action cannot run under ci-fetch.sh, so its tries are steps. */
+t('a checkout that stands still is given up after a minute and tried again, the same checkout, and the last failure is red',()=>{
+  const jobs=y.split(/\n(?=  [a-z][\w-]*:\n)/).filter(j=>j.includes('uses: actions/checkout@'));
+  ok(jobs.length===3,'jobs with a checkout: '+jobs.length);
+  for(const j of jobs){
+    const name=/^\s*([\w-]+):/.exec(j)[1], st=j.split(/\n(?=      - )/).filter(s=>s.includes('uses: actions/checkout@'));
+    ok(st.length===3,name+': '+st.length+' tries');
+    const what=s=>/uses: actions\/checkout@\S+\n        with:\n((?:          .*\n?)+)/.exec(s+'\n')[1].trimEnd();
+    ok(st.every(s=>what(s)===what(st[0])),name+': the tries check out different things');
+    ok(/persist-credentials: false/.test(what(st[0])),name+': credentials are kept');
+    const min=st.map(s=>+(/\n        timeout-minutes: (\d+)/.exec(s)||[])[1]);
+    ok(min[0]===1&&min[1]===1&&min[2]>=2&&min[2]<=5,name+': deadlines '+min);
+    ok(!/\n        if:/.test(st[0])&&/\n        if: steps\.checkout1\.outcome == 'failure'\n/.test(st[1])&&/\n        if: steps\.checkout2\.outcome == 'failure'\n/.test(st[2]),name+': a try runs only after the one before failed');
+    ok(st[0].includes('id: checkout1')&&st[1].includes('id: checkout2'),name+': ids');
+    ok(/continue-on-error: true/.test(st[0])&&/continue-on-error: true/.test(st[1])&&!/continue-on-error/.test(st[2]),name+': only the last failure ends the job');
+  }
+});
 t('no test is ever retried: ci-fetch.sh wraps downloads only',()=>{
   const wrapped=lines.filter(l=>/ci-fetch\.sh/.test(l));
   wrapped.forEach(l=>ok(!/run-tests|ci-run-shard|\.test\.js|node test\//.test(l),'a test run under a retry: '+l));
