@@ -1,7 +1,7 @@
 /* OVERHUMAN — a plan to a start, day by day, as a person meets it on Sport > Run (ui/screen-start.js, domain/start-adapt.js;
    Ivan, 28 Dec). The plan of test/start-plan-seed.js stands on Monday 7 December in its sixth week: Tuesday intervals 7.5 km,
-   Thursday easy 7.5, Sunday long 15; then the clock goes on. By hand: Tuesday missed, Wednesday is the first free day with no
-   hard one beside it; before the intervals after a short night only Thursday is easy.
+   Thursday easy 7.5, Sunday long 15; the program puts strength on Wednesday and legs on Friday; then the clock goes on. By hand:
+   Tuesday missed; Friday is legs, Saturday stands before the long one, so Wednesday, on the same day as strength; before the intervals after a short night only Thursday is easy.
      node test/start-adapt-screen.test.js                                                                       */
 const {boot,must}=require('./probe.js'), S=require('./start-plan-seed.js');
 let pass=0,fail=0;
@@ -19,12 +19,17 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   const week=()=>ev(()=>calList().filter(x=>x.prep&&!x.skip&&x.date<='2026-12-13').map(x=>+x.date.slice(8)+' '+x.kind));
   const plan=()=>ev(()=>{const w=stpOn('run').weeks[5];return w.slots.map(s=>+addDays(w.from,s.d).slice(8)+' '+s.k)});
   const start=async(d,js)=>{await at('07');await run(S.OWN);await at(d);await run((js||'')+S.HOME)};
+  const say=()=>ev(()=>document.querySelector('#spl_day .spm').getAttribute('aria-label'));
+  const sleepy="ST.daily={};for(let i=1;i<31;i++)ST.daily[addDays(today(),-i)]={sleep:{total:440+(i%2?10:-10)}};ST.daily[today()]={sleep:{total:300}};save();";
   const btn=k=>'#spl_day [onclick*="\''+k+'\'"]';
   /* saved, loaded from nothing, back on the same page */
   const reload=async()=>{await ev(()=>save());await pg.waitForTimeout(900);await pg.reload();await pg.waitForFunction(()=>typeof stpOn==='function'&&typeof ST==='object'&&!!stpOn('run'));await run(S.HOME)};
 
   await t('yesterday\'s intervals were missed: the card says where they can go, and nothing has moved',async()=>{
-    await start('09');is(await week(),['8 int','10 easy','13 long'],'ASSUMPTION BROKEN');await has('#spl_day',/^One workout was missed .* It was Tue Intervals, 7\.5 km Will be Wed Intervals, 7\.5 km Leave it out Move it$/);
+    await start('09');is(await week(),['8 int','10 easy','13 long'],'ASSUMPTION BROKEN');await has('#spl_day',/^One workout was missed Intervals, 7\.5 km: Wed works, on the same day as strength\. Mon Tue Wed Thu Fri Sat Sun Run Strength Leave it out Move it$/);
+    is(await say(),'The week. Tuesday: Intervals, not here any more. Wednesday: Intervals, new here, Strength. Thursday: Easy run. Friday: Strength. Sunday: Long run.');
+    /* the strength of the day is the card's own word below as well */
+    await has('#spdcard',/Strength day/);const w=await ev(()=>{const l=[...document.querySelectorAll('#spl_day .spm-d>div')].map(e=>Math.round(e.getBoundingClientRect().width));return[l.length,Math.max(...l)-Math.min(...l)<=1]});is(w,[7,true],'seven equal days');
   });
   await t('one tap moves them to today: the card of the day, the calendar and the plan say the same, also after a reload',async()=>{
     await tap(btn('move'));is(await text('#spl_day'),null);is(await week(),['9 int','10 easy','13 long']);is(await plan(),await week());await has('#spdcard',/Intervals/);
@@ -37,14 +42,23 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await tap(btn('out'));is(await week(),['10 easy','13 long']);await reload();is(await text('#spl_day'),null);is(await week(),['10 easy','13 long']);
   });
   await t('five hours of sleep before the intervals: the numbers, both ways and "as planned"; a tap changes the days',async()=>{
-    const sleep="ST.daily={};for(let i=1;i<31;i++)ST.daily[addDays(today(),-i)]={sleep:{total:440+(i%2?10:-10)}};ST.daily[today()]={sleep:{total:300}};save();";
-    await start('08',sleep);await has('#spl_day',/You slept 5 h, usually 7 h 20 min\..*It was Intervals Thu: Easy run Will be Easy run Thu: Intervals Swap with Thu Easy today As planned$/);
+    const sleep=sleepy;
+    await start('08',sleep);await has('#spl_day',/You slept 5 h, usually 7 h 20 min\. The hard one can wait until Thu\. Mon .* Swap with Thu Easy today As planned$/);
     await tap(btn('swap'));is(await week(),['8 easy','10 int','13 long']);is(await plan(),await week());await reload();await has('#spdcard',/Easy run/);is(await text('#spl_day'),null);
     await start('08',sleep);await tap(btn('easy'));is(await week(),['8 easy','10 easy','13 long']);is(await plan(),await week());
     await start('08',sleep);await tap(btn('leave'));is(await week(),['8 int','10 easy','13 long']);await reload();is(await text('#spl_day'),null,'asked again');
   });
   await t('the plan asks on its own page as well',async()=>{
     await start('09');await run("NAV=[];splanOpen('run')");await has('#spl_day',/One workout was missed/);
+  });
+  await t('on the bike: the tempo ride missed goes to a free day in one tap and comes back; before a short night\'s hard ride, easy',async()=>{
+    /* Wednesday tempo, Saturday easy, Sunday long; Thursday is free, Friday strength */
+    const BK=S.FILL+';'+S.ZERO+S.BIKE+S.WEEK6.replace(/a\.type==='run'/g,"a.type==='bike'").replace("type:'run'","type:'bike'"), home=S.HOME.replace("'run'","'bike'");
+    const bike=async(d,js)=>{await at('07');await run('ST.daily={};'+BK);await at(d);await run((js||'')+home)};
+    await bike('10');is(await week(),['9 tempo','12 easy','13 long'],'ASSUMPTION BROKEN');await has('#spl_day',/Tempo ride, 16 km: Thu is free\./);
+    await tap(btn('move'));is(await week(),['10 tempo','12 easy','13 long']);await has('#spdcard',/Tempo ride/);await P.tap('#island .iact');await wait();is(await week(),['9 tempo','12 easy','13 long']);
+    await tap(btn('out'));is(await week(),['12 easy','13 long']);
+    await bike('09',sleepy);await has('#spl_day',/You slept 5 h.*The same distance at an easy pace/);await tap(btn('easy'));is(await week(),['9 easy','12 easy','13 long']);await has('#spdcard',/Easy ride/);
   });
   is(errs,[],'errors on the page');
   console.log('\n'+pass+' passed, '+fail+' failed');

@@ -5,8 +5,9 @@
    The weeks are counted by domain/start-plan.js, which also asks after a bad week. Here one week is moved about, and never
    made bigger: an offer comes with what was and what will be, waits for a tap and can be taken back.
 
-     staMissed(p)    {k:'missed', x, slot, from, to, others}: the longest of this week's missed ones that has a free day left,
-                     or `to` null: no day where the plan's rules let it stand. Once a week: the rest are left out
+     staMissed(p)    {k:'missed', x, slot, from, to, at, others}: the longest of this week's missed ones that has a free day left,
+                     or `to` null: no day where the plan's rules let it stand. Once a week: the rest are left out. at: what
+                     the day holds: '' nothing, 'gym' strength, 'after' it follows leg work
      staTired(p)     {k:'tired', x, slot, signs, easy, swap, first}: today's hard one, why, the easy one instead of it, and the
                      easy one of this week it can change places with
      staMore(p)      {k:'more', w, done, plan}: a week over its plan by more than the biggest step any plan
@@ -16,7 +17,9 @@
 
    Where a workout may stand is what stpBuild holds to: no hard or long one beside a hard or long one, none on the day before
    the start or near another start, no hard one in the last two days before it, no day away, no more than the day has time
-   for, and never over a tenth past the longest of 30 days. No number of its own: every limit is one the app has already. */
+   for, and never over a tenth past the longest of 30 days. Strength is on the day too: a day without any comes first, and a
+   hard or long one never goes to a day with leg work (stpBuild puts it there only when a week has no other day; one missed
+   can always be left out). No number of its own: every limit is one the app has already. */
 
 /* A coach leads this sport (docs/team/specs/coach-accounts.md, 2.6): the accepted plan stays as written. The one place;
    nothing sets it yet. Pain and illness come before it. */
@@ -29,23 +32,32 @@ function staHard(d,not){
   if((calIdx().day[d]||[]).some(x=>not.indexOf(x.id)<0&&!x.skip&&x.sport!=='gym'&&calStatus(x)!=='missed'&&(x.kind==='race'||(x.prep?staFast(x)||x.kind==='long':calHard(x)!=='easy'))))return true;
   return calFacts(d,d).some(f=>{const s=f.sport==='gym'?{}:calFactSize(f);return s.min>0&&s.load/s.min*60>=FUEL.HARD_PER_H});
 }
+/* Strength on this very day, done, on the calendar or likely by the program: 'legs' with leg work in it, 'gym' without or not
+   known, '' none. The weekdays of stpGym are the coming two weeks' and would miss yesterday's, or one put on a day by hand. */
+const staLegs=l=>(l||[]).some(e=>e&&loadKindOf(exById(e.exId))===LOAD.KIND.lower);
+function staGym(d){
+  const l=calItems(d,d,'gym').filter(i=>i.fact||i.st!=='skipped'&&i.st!=='missed'); if(!l.length)return'';
+  return l.some(i=>{if(i.fact&&i.fact.k==='sess')return staLegs(i.fact.rec.entries);const x=i.plan, m=x&&x.meso&&(ST.mesos||[]).find(y=>y&&y.id===x.meso.id), g=m&&m.days&&m.days[x.meso.d];return staLegs(g&&g.slots)})?'legs':'gym';
+}
+/* What stands in the way of a hard or long one there; an easy one minds only strength on the same day. */
+const staAt=(d,heavy)=>staGym(d)?'gym':heavy&&staGym(addDays(d,-1))==='legs'?'after':'';
 /* May a workout {km, k, fast} of plan p stand on day d? not: the entries that leave their own days. */
 function staFits(p,q,d,not){
   const sp=p.sports[0], T=today(), own=p.own||{}, heavy=q.fast||q.k==='long', end=stfRaced(p)?p.to:'';
   if(d<T||end&&(d>=addDays(end,-1)||q.fast&&dayGap(d,end)<3)||stpRaces(sp,p.to,String(p.race||'').slice(2)).some(r=>Math.abs(dayGap(d,r.date))<2))return false;
   if((own.away||[]).some(a=>d>=a.from&&d<=a.to))return false;
   if((calIdx().day[d]||[]).some(x=>x.sport===sp&&!x.skip&&not.indexOf(x.id)<0)||calFacts(d,d).some(f=>f.sport===sp))return false;
-  if(heavy&&[-1,1].some(n=>staHard(addDays(d,n),not))||heavy&&staHard(d,not))return false;
+  if(heavy&&[-1,1].some(n=>staHard(addDays(d,n),not))||heavy&&(staHard(d,not)||staGym(d)==='legs'))return false;
   /* as in stpBuild: the long one is run a little slower than the pace the week is counted at */
   const m=wdOf(d)>4?own.tWe:own.tWk; if(m&&q.km>m/60*stpEasy(staBy(p),{kmh:p.base.kmh})*.96+.05)return false;
   const before=stpActs(sp,addDays(d,-STP_LONG.DAYS),T).map(a=>a.km).concat(prepEntries(p).filter(x=>!x.off&&!x.skip&&x.date>=T&&x.date<d&&not.indexOf(x.id)<0).map(x=>x.dist||0));
   return q.km<=STP_LONG.UP*Math.max(0,...before)+.05;
 }
 const staBy=p=>{const by=(p.by||{})[p.sports[0]]||'min';return by==='pace'&&!(thrAt('pace','run',today())>0)?'min':by};
-/* The best day of a list: one the person runs on, not on the legs' day or after it, soonest. */
-function staBest(p,days,fast){
-  const legs=stpGym().legs, cost=d=>(fast&&stpLeg(wdOf(d),legs)?2:0)+(p.days.indexOf(wdOf(d))<0?1:0);
-  return days.slice().sort((a,b)=>cost(a)-cost(b)||(a<b?-1:1))[0]||null;
+/* The best day of a list: with nothing on it, then one with strength, then the day after legs; one the person runs on; soonest. */
+function staBest(p,days,heavy){
+  const cost=d=>['','gym','after'].indexOf(staAt(d,heavy))*2+(p.days.indexOf(wdOf(d))<0?1:0), c={};days.forEach(d=>{c[d]=cost(d)});
+  return days.slice().sort((a,b)=>c[a]-c[b]||(a<b?-1:1))[0]||null;
 }
 /* This week's workouts as the calendar has them, each with what it asks for; an entry changed by hand is as it was left. */
 function staRows(p){
@@ -65,10 +77,10 @@ function staMissed(p){
   if(!can.length)return null;
   const tired=staSigns(p).length>0, ahead=[];for(let d=T;d<=addDays(w.from,6);d=addDays(d,1))ahead.push(d);
   for(const r of can){
-    const to=staBest(p,ahead.filter(d=>!(d===T&&tired&&rank(r)<2)&&staFits(p,r.q,d,[r.x.id])),r.q.fast);
-    if(to)return{k:'missed',x:r.x,slot:r.slot,w:w.w,from:r.date,to:to,others:miss.filter(o=>o!==r).map(o=>o.x.id)};
+    const to=staBest(p,ahead.filter(d=>!(d===T&&tired&&rank(r)<2)&&staFits(p,r.q,d,[r.x.id])),rank(r)<2);
+    if(to)return{k:'missed',x:r.x,slot:r.slot,w:w.w,from:r.date,to:to,at:staAt(to,rank(r)<2),others:miss.filter(o=>o!==r).map(o=>o.x.id)};
   }
-  const r=can[0]; return rank(r)<2?{k:'missed',x:r.x,slot:r.slot,w:w.w,from:r.date,to:null,others:miss.filter(o=>o!==r).map(o=>o.x.id)}:null;
+  const r=can[0]; return rank(r)<2?{k:'missed',x:r.x,slot:r.slot,w:w.w,from:r.date,to:null,at:'',others:miss.filter(o=>o!==r).map(o=>o.x.id)}:null;
 }
 
 /* ---------- a tired day ---------- */
@@ -103,7 +115,7 @@ function staTired(p){
   const signs=staSigns(p).filter(s=>s.k!=='feel'||!r.slot.soft); if(!signs.length)return null;
   /* pain and illness are not over by Thursday, so there is no changing places then */
   const can=signs.some(s=>s.k==='mark'||s.k==='ill')||r.q.k==='long'?[]:l.filter(y=>y.date>T&&y.st==='planned'&&y.q.k==='easy'&&y.date<=addDays(w.from,6)&&staFits(p,r.q,y.date,[r.x.id,y.x.id])), day=staBest(p,can.map(y=>y.date),true), y=can.find(z=>z.date===day);
-  return{k:'tired',x:r.x,slot:r.slot,w:w.w,signs:signs,easy:staEasySlot(p,r.slot,r.q.km),swap:y?{x:y.x,slot:y.slot,date:y.date}:null,first:y&&signs.every(s=>s.k==='sleep'||s.k==='hrv'||s.k==='sore')?'swap':'easy'};
+  return{k:'tired',x:r.x,slot:r.slot,w:w.w,signs:signs,easy:staEasySlot(p,r.slot,r.q.km),swap:y?{x:y.x,slot:y.slot,date:y.date,at:staAt(y.date,true)}:null,first:y&&signs.every(s=>s.k==='sleep'||s.k==='hrv'||s.k==='sore')?'swap':'easy'};
 }
 
 /* ---------- more than planned ---------- */
@@ -117,6 +129,25 @@ function staMore(p){
     if(plan>0&&done>Math.max(plan*(1+U.by),plan+U[sp])+1e-6&&!(d&&d.choice==='plan'))return{k:'more',w:w.w,done:done,plan:stpR(plan)};
   }
   return null;
+}
+
+/* ---------- the week of an offer ---------- */
+/* Seven days, Monday first: [{date, l: [{sport, slot, hard, to}]}]. to: 'gone' it leaves this day or was missed, 'new' it comes
+   here, '' it stays. Beside the plan's own: strength, a start, and hard work of another sport; those have no slot. */
+function staStrip(p,a){
+  const {w,l}=staRows(p); if(!w)return[];
+  const day={}, put=(d,o)=>(day[d]=day[d]||[]).push(o), sp=p.sports[0], own={}, slot=r=>r.x.kind===r.slot.k?r.slot:{k:r.x.kind}, out=[a.x.id].concat(a.others||[]), swap=a.k==='tired'&&a.first==='swap'&&a.swap;
+  l.forEach(r=>{own[r.x.id]=1;if(r.st==='skipped')return;const gone=out.indexOf(r.x.id)>=0||r.st==='missed'||swap&&swap.x.id===r.x.id;put(r.date,{sport:sp,slot:slot(r),to:gone?'gone':''})});
+  const of=id=>slot(l.find(r=>r.x.id===id));
+  if(a.k==='missed'&&a.to)put(a.to,{sport:sp,slot:of(a.x.id),to:'new'});
+  if(swap){put(a.x.date,{sport:sp,slot:of(swap.x.id),to:'new'});put(swap.date,{sport:sp,slot:of(a.x.id),to:'new'})}
+  else if(a.k==='tired')put(a.x.date,{sport:sp,slot:a.easy,to:'new'});
+  calItems(w.from,addDays(w.from,6)).forEach(i=>{
+    const x=i.plan, f=i.fact, k=x?x.sport:f.sport; if(x&&own[x.id]||i.st==='skipped'||i.st==='missed')return;
+    const s=f&&k!=='gym'?calFactSize(f):null, hard=x&&x.kind==='race'||(s?s.min>0&&s.load/s.min*60>=FUEL.HARD_PER_H:k!=='gym'&&calHard(x)!=='easy');
+    if(k==='gym'||k===sp||hard)put(i.date,{sport:k,slot:null,hard:!!hard,to:''});
+  });
+  return[0,1,2,3,4,5,6].map(n=>{const d=addDays(w.from,n);return{date:d,l:day[d]||[]}});
 }
 
 /* ---------- the answers ---------- */

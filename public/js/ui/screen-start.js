@@ -60,9 +60,9 @@ const splName=(k,sp)=>t((SPL_NAME[k]||SPL_NAME.easy)[sp==='bike'?1:0]);
 /* The same with hills, a fartlek and the race's pace told apart (ui/screen-start-set.js). */
 const splSlotName=(s,sp)=>SPL_FNAME[s.f]?splFName(s.f):splName(s.k,sp);
 /* A workout as bars: width is time, height how hard. */
-function splBars(l,hue){
+function splBars(l,hue,fit){
   const T=l.reduce((a,x)=>a+x[0],0); let x=0;
-  return'<svg class="spl-g" viewBox="0 0 62 34" aria-hidden="true">'+l.map(([w,h])=>{const W=w/T*62, o='<rect x="'+x.toFixed(1)+'" y="'+(34-h)+'" width="'+Math.max(1.5,W-1.6).toFixed(1)+'" height="'+h+'" rx="'+Math.min(2.5,Math.max(1.5,W-1.6)/2).toFixed(1)+'" fill="'+hue+'" opacity="'+(h>24?1:h>14?.6:.35)+'"/>';x+=W;return o}).join('')+'</svg>';
+  return'<svg class="spl-g" viewBox="0 0 62 34" preserveAspectRatio="'+(fit?'none':'xMidYMid')+'" aria-hidden="true">'+l.map(([w,h])=>{const W=w/T*62, o='<rect x="'+x.toFixed(1)+'" y="'+(34-h)+'" width="'+Math.max(1.5,W-1.6).toFixed(1)+'" height="'+h+'" rx="'+Math.min(2.5,Math.max(1.5,W-1.6)/2).toFixed(1)+'" fill="'+hue+'" opacity="'+(h>24?1:h>14?.6:.35)+'"/>';x+=W;return o}).join('')+'</svg>';
 }
 function splProf(s){
   if(!s.st||s.st.length<2)return[[1,s.k==='long'?17:16]];
@@ -173,23 +173,37 @@ function splAskCard(p){
     a.k==='moved'?c(t('splan.movedT'),t('splan.moved',{date:splDay(a.date)}),again):a.k==='over'?c(t('splan.overT'),t('splan.over',{km:splN(a.km),max:splN(a.max)}),again):
     c(t('splan.lessT'),t('splan.less',{done:splN(a.done),plan:splN(a.plan)}),'<div class="spl-two">'+uiBtn(t('splan.leave'),"splLeave('"+sc+"')")+again+'</div>');
 }
-/* One day of the plan (domain/start-adapt.js): why, what was and what will be, and the ways on. */
+/* One day of the plan (domain/start-adapt.js): why, the week with the one that moves, and the ways on. */
 const splSign=s=>s.k==='sleep'?t('sadapt.sSleep',{v:splHM(s.v),u:splHM(s.usual)}):s.k==='hrv'?t('sadapt.sHrv',{v:fmtNum(s.v),u:fmtNum(s.usual)}):s.k==='load'?t('sadapt.sLoad',{n:s.days,of:s.of}):
   s.k==='sore'?t('sadapt.sSore'):s.k==='feel'?t('sadapt.sFeel',{n:s.n}):s.k==='ill'?t('sadapt.sIll'):t('sadapt.sMark',{area:tr(s.area)});
+/* The week of the offer, seven equal days: each workout a bar in its sport's colour, as in the plan; one that leaves stays pale on
+   its old day, and an arrow goes to the new one. */
+function splMoveWeek(p,a){
+  const l=staStrip(p,a), at=d=>l.findIndex(x=>x.date===d)+1, both=a.k==='tired'&&a.first==='swap'&&a.swap, from=a.k==='missed'?a.from:a.x.date, to=a.k==='missed'?a.to:both?a.swap.date:null, name=o=>o.slot?splSlotName(o.slot,o.sport):o.sport==='gym'?t('splan.gym'):smoName(o.sport);
+  /* one bar a workout, as high as it is hard: seven days leave no room for its parts */
+  const high=o=>!o.slot?o.hard?34:20:staFast({kind:o.slot.k})?34:o.slot.k==='long'?23:15;
+  const bar=o=>'<span class="'+(o.to==='gone'?'gone':'')+'"'+sportAttr(o.sport)+'>'+splBars([[1,high(o)]],'var(--sport)',1)+'</span>';
+  /* what comes to a day stands before the pale one it takes the place of; anything else that day beside them */
+  const cell=x=>{const own=x.l.filter(o=>o.slot).sort((m,k)=>(k.to==='gone')-(m.to==='gone')), rest=x.l.filter(o=>!o.slot);return'<div'+(x.date===today()?' class="now"':'')+'><b>'+esc(calWd(x.date))+'</b><i>'+(own.length?'<em>'+own.map(bar).join('')+'</em>':'')+rest.map(o=>'<em>'+bar(o)+'</em>').join('')+'</i></div>'};
+  const say=l.filter(x=>x.l.length).map(x=>t('sadapt.onDay',{day:fmtDate(x.date,{weekday:'long'}),names:x.l.map(o=>o.to?t(o.to==='gone'?'sadapt.gone':'sadapt.here',{name:name(o)}):name(o)).join(', ')})).join(' ');
+  const sp=[...new Set([p.sports[0]].concat(...l.map(x=>x.l.map(o=>o.sport))))], n=to?at(to)-at(from)+1:0;
+  return'<div class="spm" role="img" aria-label="'+esc(t('sadapt.week',{days:say}))+'"><div class="spm-d">'+l.map(cell).join('')+(n>1?'<u style="grid-column:'+at(from)+'/span '+n+';--n:'+n+'"'+(both?' class="two"':'')+'></u>':'')+'</div>'+
+    (sp.length>1?'<div class="spl-lg">'+sp.map(k=>'<span'+sportAttr(k)+'><i></i>'+esc(k==='gym'?t('splan.gym'):smoName(k))+'</span>').join('')+'</div>':'')+'</div>';
+}
 function splDayAsk(p,a){
-  const sc=p.sports[0], b=(k,go,cls,o)=>uiBtn(t(k,o),"splDayDo('"+sc+"','"+go+"')",cls), n=x=>spdOf(p,x).name, km=x=>splKm(x.dist||0);
-  const two=(l,r)=>'<div class="spw-2">'+[['spown.was',l],['spown.willBe',r]].map(([k,x])=>'<div><small>'+esc(t(k))+'</small><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div>').join('')+'</div>';
+  const sc=p.sports[0], b=(k,go,cls,o)=>uiBtn(t(k,o),"splDayDo('"+sc+"','"+go+"')",cls), what=x=>spdOf(p,x).name+', '+splKm(x.dist||0);
   const card=(h,say,mid,btn)=>'<div class="card spl-ask" id="spl_day" role="status"><h3>'+esc(h)+'</h3>'+say.filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+mid+'<div class="spl-two">'+btn.join('')+'</div></div>';
-  if(a.k==='more')return card(t('sadapt.moreT'),[t('sadapt.more',{w:a.w,done:splN(a.done),plan:splN(a.plan)})],'',[b('sadapt.ok','leave','primary')]);
-  if(a.k==='missed'){
-    const all=1+a.others.length, h=all>1?t('sadapt.missN',{n:all}):t('sadapt.missT'), out=b(all>1?'sadapt.outN':'sadapt.out','out',a.to?'':'primary'), what=n(a.x)+', '+km(a.x);
-    return a.to?card(h,[all>1?t('sadapt.missOne'):t(a.x.kind==='easy'?'sadapt.missEasy':'sadapt.miss')],two([calWd(a.from),what],[calWd(a.to),what]),[out,b('sadapt.move','move','primary')]):
-      card(h,[t('sadapt.missNo',{name:n(a.x),day:calWd(a.from)})],'',[out]);
+  if(a.k==='more'){
+    const top=Math.max(a.done,a.plan), row=(k,v,o)=>'<div class="spw-pr"><div class="spw-l"><span>'+esc(t(k,{w:a.w}))+'</span><b>'+esc(splKm(v))+'</b></div><div class="spw-m"><i style="width:'+Math.round(v/top*100)+'%;opacity:'+o+'"></i></div></div>';
+    return card(t('sadapt.moreT'),[t('sadapt.more')],'<div class="spm-m">'+row('sadapt.moreDone',a.done,1)+row('sadapt.morePlan',a.plan,.45)+'</div>',[b('sadapt.ok','leave','primary')]);
   }
-  const s=a.swap, why=a.signs.map(splSign), day=s&&calWd(s.date), swap=a.first==='swap', on=x=>t('sadapt.onDay',{day,name:x}), easy=splSlotName(a.easy,sc);
-  const easyB=b('sadapt.easy','easy',swap?'':'primary'), btn=s?swap?[b('sadapt.swap','swap','primary',{day}),easyB]:[easyB,b('sadapt.swap','swap','',{day})]:null;
-  return card(t('sadapt.tiredT'),[why.join(' '),s?t(sc==='bike'?'sadapt.swapP_bike':'sadapt.swapP',{day}):t('sadapt.easyP')],
-    swap?two([n(a.x),on(n(s.x))],[n(s.x),on(n(a.x))]):two([n(a.x),km(a.x)],[easy,splKm(a.easy.km)]),btn?btn.concat(b('sadapt.asPlan','leave')):[b('sadapt.asPlan','leave'),easyB]);
+  if(a.k==='missed'){
+    const all=1+a.others.length, h=all>1?t('sadapt.missN',{n:all}):t('sadapt.missT'), out=b(all>1?'sadapt.outN':'sadapt.out','out',a.to?'':'primary');
+    return a.to?card(h,[t(({gym:'sadapt.missGym',after:'sadapt.missAfter'})[a.at]||'sadapt.miss',{name:what(a.x),day:calWd(a.to)})+(all>1?' '+t('sadapt.missRest'):'')],splMoveWeek(p,a),[out,b('sadapt.move','move','primary')]):
+      card(h,[t('sadapt.missNo',{name:spdOf(p,a.x).name,day:calWd(a.from)})],splMoveWeek(p,a),[out]);
+  }
+  const s=a.swap, day=s&&calWd(s.date), swap=a.first==='swap', easyB=b('sadapt.easy','easy',swap?'':'primary'), sw=s&&b('sadapt.swap','swap',swap?'primary':'',{day});
+  return card(t('sadapt.tiredT'),[a.signs.map(splSign).join(' '),s?t(({gym:'sadapt.swapGym',after:'sadapt.swapAfter'})[s.at]||'sadapt.swapP',{day}):t('sadapt.easyP')],splMoveWeek(p,a),(s?swap?[sw,easyB]:[easyB,sw]:[easyB]).concat(b('sadapt.asPlan','leave','ghost')));
 }
 /* The answer to the question that stands now; one that is gone, by a sync or another day, does nothing. */
 function splDayDo(sc,v){

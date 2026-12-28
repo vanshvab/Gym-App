@@ -6,7 +6,7 @@
      node test/start-adapt.test.js */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,thrSet,calList,calGet,calSet,calSkip,calStatus,prepGet,prepList,prepEntries,prepRebuild,prepByHand,normalizePrep,addEvent,illStart,learnRead,'+
-  'stpMake,stpOn,stpAsk,stpAgain,stpKm,stpWeek,stpSofter,stpSofterDo,stpFeelSet,stpDecided,staMissed,staTired,staMore,staMove,staOut,staEasy,staSwap,staLeave,staUndo,staSigns';
+  'stpMake,stpOn,stpAsk,stpAgain,stpKm,stpWeek,stpSofter,stpSofterDo,stpFeelSet,stpDecided,staMissed,staTired,staMore,staMove,staOut,staEasy,staSwap,staLeave,staUndo,staSigns,staGym,staStrip';
 const T='2026-12-14';      // a Monday
 let X=boot(NAMES), pass=0, fail=0;
 const L=[],t=(n,f)=>L.push([n,f]), J=x=>JSON.stringify(x), copy=x=>JSON.parse(J(x));
@@ -18,6 +18,7 @@ function made(o){
   for(let w=1;w<15;w++)(run?[[1,12],[3,12],[6,16]]:[[2,40],[4,40],[6,60]]).forEach(([d,km],i)=>X.ST.activities.push({id:'h'+w+i,type:o.sport,date:day(d-7*w),dist:km,dur:km*(run?6:2.4),source:'garmin'}));
   const p=X.stpMake(o);ok(p,'ASSUMPTION BROKEN: no plan');return p;
 }
+const SQUAT='s_back_squat', BENCH='s_bench_press';
 const HALF={km:21.1,days:[1,3,6]};
 const plan=p=>X.stpWeek(p,p.weeks[0]).map(r=>[gap(T,r.date),r.x.kind,r.x.dist]);
 let N=0;
@@ -72,11 +73,32 @@ t('the day before the start, a start on the way, days away, a day with little ti
   X.ST.prep[p.id].own={tWk:60};is(X.staMissed(p).to,null,'12.5 km in an hour');X.ST.prep[p.id].own=null;
   const r=X.calList().find(x=>x.kind==='race');
   X.ST.cal.z=Object.assign({},r,{id:'z',date:FRI,dist:5});is(X.staMissed(p).to,WED);X.ST.cal.z.date=THU;X.save();is(X.staMissed(p).to,null)});
-t('hard work of the other sport beside it counts, a leg day is taken only when there is no other',()=>{
+t('hard work of the other sport beside it counts',()=>{
   const p=made(HALF);X.ST.cal.z=Object.assign({},X.calList()[0],{id:'z',prep:null,sport:'bike',src:'free',steps:null,kind:'int',date:TUE});go(p,WED,[1]);X.ST.cal.z.fact=null;run(TUE,30,{type:'bike',dur:60,hr:150});
-  is(X.staMissed(p).to,FRI,'the day after hard riding');
-  const keep=X;X=boot(NAMES,(f,s)=>s.replace('function stpGym(){','function stpGym(){if(ST.legsAt)return{days:ST.legsAt,legs:ST.legsAt};'));
-  try{const q=made(HALF);go(q,WED,[1]);is(X.staMissed(q).to,WED);X.ST.legsAt=[1];is(X.staMissed(q).to,FRI,'the day after legs');X.ST.legsAt=[1,3];is(X.staMissed(q).to,WED,'both are')}finally{X=keep}});
+  is(X.staMissed(p).to,FRI,'the day after hard riding')});
+/* strength put on a day in the calendar: day 0 of the program is the squat, day 1 the bench */
+const gym=(date,d,skip)=>{X.ST.mesos=[{id:'g',name:'',weeks:4,days:[{name:'A',slots:[{exId:SQUAT,sets:3}]},{name:'B',slots:[{exId:BENCH,sets:3}]}]}];const id='m:g:1:'+d+(date||'');X.ST.cal[id]={id:id,src:'meso',sport:'gym',date:date,t:null,skip:!!skip,fact:null,meso:{id:'g',w:1,d:d},at:1};X.save()};
+t('Tuesday\'s intervals missed, strength on Wednesday: a day with strength is not a free day, so Friday, and Wednesday only when nothing else is left, and said',()=>{
+  const at=p=>{const a=X.staMissed(p);return a&&[a.to,a.at]};
+  const p=made(HALF);go(p,WED,[1]);is(at(p),[WED,''],'ASSUMPTION BROKEN');gym(WED,1);is(X.staGym(WED),'gym');is(at(p),[FRI,''],'called a free day');
+  /* strength on both: legs on Friday, so no hard run there; Saturday is before the long one */
+  gym(FRI,0);is(X.staGym(FRI),'legs');is(at(p),[WED,'gym']);
+  /* legs on both: nowhere, and it can be left out */
+  gym(WED,0);X.ST.cal['m:g:1:1'+WED].skip=true;X.save();is(at(p),[null,'']);
+  /* the program's day left out frees its day */
+  X.ST.cal['m:g:1:0'+WED].skip=true;X.save();is(at(p),[WED,''])});
+t('legs yesterday, done: the day after comes last, and strength already done today is on the day too',()=>{
+  const p=made(HALF);go(p,WED,[1]);X.ST.sessions=[{id:'s1',date:TUE,entries:[{exId:SQUAT,sets:[]}]}];X.save();is([X.staMissed(p).to,X.staMissed(p).at],[FRI,'']);
+  gym(FRI,0);is([X.staMissed(p).to,X.staMissed(p).at],[WED,'after']);X.ST.sessions[0].entries[0].exId=BENCH;X.save();is(X.staMissed(p).at,'');X.ST.sessions[0].date=WED;X.save();is(X.staMissed(p).at,'gym')});
+t('an easy one missed goes to a day without strength when there is one, to a leg day when there is not',()=>{
+  const p=made(HALF);go(p,FRI,[3]);is([X.staMissed(p).x.kind,X.staMissed(p).to],['easy',FRI],'ASSUMPTION BROKEN');gym(FRI,0);is([X.staMissed(p).to,X.staMissed(p).at],[SAT,'']);gym(SAT,1);is([X.staMissed(p).to,X.staMissed(p).at],[FRI,'gym'])});
+t('a tired day: the hard one is not given to a leg day, and a day with strength is said',()=>{
+  const p=made();X.at(TUE);night(TUE,300);gym(THU,1);is([X.stpAsk(p).swap.date,X.stpAsk(p).swap.at],[THU,'gym']);gym(THU,0);is([X.stpAsk(p).k,X.stpAsk(p).swap,X.stpAsk(p).first],['tired',null,'easy'])});
+t('the week drawn: where it was, where it will be, strength on its day; a swap has both days, one made easy stands on its own',()=>{
+  const see=(p,a)=>X.staStrip(p,a).map(x=>x.l.map(o=>[o.sport,o.slot?o.slot.k:'',o.to].join(' ').trim()));
+  const p=made(HALF);gym(WED,1);go(p,WED,[1]);is(see(p,X.staMissed(p)),[[],['run tempo gone'],['gym'],['run easy'],['run tempo new'],[],['run long']]);
+  const q=made();X.at(TUE);night(TUE,300);is(see(q,X.stpAsk(q)),[[],['run tempo gone','run easy new'],[],['run easy gone','run tempo new'],[],['run easy'],['run long']]);
+  gym(THU,0);is(see(q,X.stpAsk(q)),[[],['run tempo gone','run easy new'],[],['run easy','gym'],[],['run easy'],['run long']])});
 
 /* ---------- a tired day ---------- */
 t('nothing known about the body is nothing said; an ordinary night too; an easy day is not asked about',()=>{
@@ -137,6 +159,9 @@ const without=(name,from,to,f)=>t('put back: '+name+' is caught',()=>{
   const keep=X;let hit=0;X=boot(NAMES,(file,src)=>{if(src.indexOf(from)<0)return src;hit++;return src.replace(from,to)});
   try{ok(hit===1,'ASSUMPTION BROKEN: the line is in '+hit+' files');const f0=L.find(l=>l[0].indexOf(f)===0);let red=null;const log=console.log;console.log=()=>{};try{f0[1]()}catch(e){red=e}finally{console.log=log}ok(red&&!/ASSUMPTION/.test(red.message),'it still passes: '+(red&&red.message))}finally{X=keep}});
 without('hard beside hard','if(heavy&&[-1,1].some(n=>staHard(addDays(d,n),not))||','if(','every week');
+without('a strength day called free',"staGym(d)?'gym':",'','Tuesday\'s intervals');
+without('a hard one on a leg day',"||staGym(d)==='legs'",'','Tuesday\'s intervals');
+without('legs of yesterday not seen',"staGym(addDays(d,-1))==='legs'",'false','legs yesterday');
 without('what is run on another day asked for again','extra+r.q.km<=all','r.q.km<=all','run on another day');
 without('a second move in the week',"w.slots.some(s=>s.mv)",'false','two missed');
 without('a hard one on a tired day',"!(d===T&&tired&&rank(r)<2)&&",'','the first one');
