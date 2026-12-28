@@ -19,6 +19,7 @@ async function open(o,x){
   P.sheet=async id=>{await P.item(id);await pg.click('#view .k-row:has-text("'+(x.lang==='uk'?'Надіслати на годинник':'Send to watch')+'")');await pg.waitForSelector('#wtbox');await pg.waitForTimeout(150)};
   P.sw=(to,n)=>pg.click('#wtbox .wt-'+to+' .swrow >> nth='+n);
   P.sub=to=>pg.evaluate(to=>{const e=document.querySelector('#wtbox .wt-'+to+' .swsub');return e?e.textContent:null},to);
+  P.on=(to,n)=>pg.evaluate(([to,n])=>document.querySelectorAll('#wtbox .wt-'+to+' .swrow')[n||0].getAttribute('aria-checked'),[to,n]);
   P.there=()=>pg.evaluate(()=>window.__watch.there.map(p=>[p.name,p.on.y+'-'+String(p.on.m).padStart(2,'0')+'-'+String(p.on.d).padStart(2,'0')]));
   P.day=n=>pg.evaluate(n=>addDays(today(),n),n);
   P.rest=ms=>pg.waitForTimeout(ms||2100);
@@ -54,6 +55,26 @@ const OK={perm:'ok',lost:{swim:['speed']}};
     is((await say(Object.assign({asked:true},OK),'run'))[0],'The watch needs exact numbers, and your threshold is not set yet');
     is((await say({asked:true,perm:'ok',refuse:{swim:'sport'}},'sw'))[0],'Swims go to the watch from iOS 18 and watchOS 11');
     is((await say({asked:true,perm:'ok',max:2},'b'))[0],'The watch holds 2 planned workouts at most. This one goes when there is room')});
+  await t('no permission: the switch stands off and says why, the wish is kept and the workout goes by itself once allowed; it can be taken back',async()=>{
+    const P=await open({asked:true,perm:'no'});await P.sheet('a');await P.sw('apple',0);await P.rest(300);
+    is([await P.on('apple'),await P.sub('apple')],['false','Not allowed. Switch it on in the Watch app on this iPhone, under Workout']);is(await P.page.evaluate(()=>ST.calSent.a.apple),true);
+    /* allowed now, in the Watch app: the page comes back to the front */
+    await P.page.evaluate(()=>{const f=OverhumanShell.watch.sync;OverhumanShell.watch.sync=async q=>{const b=q.list.map(p=>p.id);return{state:'ok',named:true,on:b,lost:{},refused:{},max:15}};window.__old=f;document.dispatchEvent(new Event('visibilitychange'))});await P.rest(400);
+    is([await P.on('apple'),await P.sub('apple')],['true','On the Apple Watch']);
+    await P.page.evaluate(()=>{OverhumanShell.watch.sync=window.__old;document.dispatchEvent(new Event('visibilitychange'))});await P.rest(400);is(await P.on('apple'),'false');
+    await P.page.click('#wtbox .k-btn:has-text("Do not send it")');await P.rest(300);is([await P.sub('apple'),await P.page.evaluate(()=>ST.calSent.a.apple)],['Not sent',false]);await P.close()});
+  await t('too far ahead: off, says the day, and can be taken back',async()=>{
+    const P=await open(Object.assign({asked:true},OK));await P.sheet('far');await P.sw('apple',0);await P.rest(300);is(await P.on('apple'),'false');
+    if(!/^Goes to the watch on/.test(await P.sub('apple')))throw new Error(await P.sub('apple'));
+    await P.page.click('#wtbox .k-btn:has-text("Do not send it")');await P.rest(300);is(await P.sub('apple'),'Not sent');await P.close()});
+  await t('Garmin stands in one row: with it connected the cable is in the watch sheet, Back leads there; the other places stay under Send to',async()=>{
+    const P=await open(null,{state:"ST.settings.garminOn=true;"}), rows=()=>P.page.evaluate(()=>[...document.querySelectorAll('#view .k-row')].map(r=>r.textContent).filter(x=>/Send/.test(x)));
+    await P.item('a');is(await rows(),['Send to watchGarmin','Send to…Zwift, ROUVY, Karoo, MyWhoosh']);await P.item('sw');is(await rows(),['Send to watchGarmin']);
+    await P.sheet('sw');await P.page.click('#wtbox .k-row:has-text("Garmin, by cable")');await P.page.click('.sheetc .k-chip:has-text("50")');await P.page.click('.sheetc .k-btn:has-text("Back")');await P.page.waitForSelector('#wtbox');
+    await P.page.evaluate(()=>{closeSheet();wsSheet('sw')});await P.page.waitForSelector('#wtbox');is(P.errors,[]);await P.close()});
+  await t('the switches, the cable and the text share one left edge with the headings',async()=>{
+    const P=await open(Object.assign({asked:true},OK),{state:"ST.settings.garminOn=true;ST.settings.autoApple=true;"});await P.rest(1800);await P.sheet('a');await P.rest(300);
+    is(await P.page.evaluate(()=>[...new Set([...document.querySelectorAll('#wtbox .k-sec,#wtbox .swl,#wtbox .k-label,#wtbox p')].map(e=>Math.round(e.getBoundingClientRect().left)))].length),1);await P.close()});
   await t('a pool swim says that its pace stands in the name of the step',async()=>{
     const P=await open(Object.assign({asked:true},OK),{state:"ST.settings.autoApple=true;"});await P.rest(1800);await P.sheet('sw');await P.rest(300);
     is(await P.page.evaluate(()=>document.querySelector('#wtbox').textContent.includes('cannot remind you by pace in this sport. The target stands in the name of the step.')),true);await P.close()});

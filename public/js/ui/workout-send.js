@@ -18,13 +18,16 @@ const wsPool=()=>WOF_POOLS.find(v=>v===+viewOf('send.pool',WOF_POOLS[0]))||WOF_P
 /* What the other app itself writes on its buttons and folders stays as it is there: a page translator leaves it alone. */
 const WS_THEIRS=/Custom Workouts|Import from file|Hammerhead Dashboard|Export to MyWhoosh|Add Workout|%LocalAppData%|Workouts|NewFiles|Riders Portal/g;
 const wsHow=k=>esc(t(k)).replace(WS_THEIRS,m=>'<span translate="no">'+m+'</span>');
+/* A Garmin that has its place under "Send to watch" (ui/watch-send.js wtCable) is not named here a second time. */
+const wsHere=x=>wtCable(x)?wsFor(x.sport).filter(p=>p.id!=='garmin'):wsFor(x.sport);
 function wsRow(x){
-  const to=wsFor(x.sport); if(!to.length)return'';
-  return uiRow({raw:true,pic:uiPic('share'),label:esc(t('wsend.row')),sub:esc(to.length>1?'Zwift, ROUVY, Karoo, MyWhoosh, Garmin':t('wsend.rowSubG')),chev:true,onclick:'wsSheet('+calArg(x.id)+')'});
+  const to=wsHere(x); if(!to.length)return'';
+  return uiRow({raw:true,pic:uiPic('share'),label:esc(t('wsend.row')),sub:esc(to.length>1?'Zwift, ROUVY, Karoo, MyWhoosh'+(to.some(p=>p.id==='garmin')?', Garmin':''):t('wsend.rowSubG')),chev:true,onclick:'wsSheet('+calArg(x.id)+')'});
 }
 function wsSheet(id){
   const x=calGet(id); if(!x)return;
-  const to=wsFor(x.sport), last=viewOf('send.to','');
+  const to=wsHere(x), last=viewOf('send.to','');
+  if(!to.length)return wtSheet(id);   // its only place, a Garmin, is there
   if(to.length===1)return wsPlace(id,to[0].id);
   sheet('<h3>'+esc(t('wsend.title'))+'</h3>'+uiList(to.slice().sort((a,b)=>(b.id===last)-(a.id===last)).map(p=>
     uiRow({raw:true,label:esc(p.name()),sub:p.id===last?esc(t('wsend.last')):'',chev:true,onclick:'wsPlace('+calArg(id)+",'"+p.id+"')"}))));
@@ -41,11 +44,12 @@ function wsShares(f){
   const file=new File([f.data],f.file,{type:f.type});
   return navigator.canShare({files:[file]})?file:null;
 }
-function wsPlace(id,pid){
+/* from 'watch': opened from the sheet of ui/watch-send.js, and Back leads there. */
+function wsPlace(id,pid,from){
   const x=calGet(id), p=WS_TO.find(q=>q.id===pid); if(!x||!p)return;
-  WSAT=id;
+  WSAT=[id,from||''];
   const f=wsFile(x,p), many=wsFor(x.sport).length>1, thr=thrAt('power','bike',x.date), out=[];
-  const back=many?uiBtn(t('wsend.back'),'wsSheet('+calArg(id)+')','ghost'):'';
+  const back=from==='watch'?uiBtn(t('wsend.wBack'),'wtSheet('+calArg(id)+')','ghost'):many?uiBtn(t('wsend.back'),'wsSheet('+calArg(id)+')','ghost'):'';
   if(f.err){
     const un=f.steps||[], hr=un.some(s=>s.why==='hr'), dist=un.some(s=>s.why==='dist'), lap=un.some(s=>s.why==='lap'), why=f.err==='unfit'?(lap?hr||dist?'wsend.noSome':'wsend.noLap':hr&&dist?'wsend.noBoth':hr?'wsend.noHr':'wsend.noDist'):f.err==='thr'?'wsend.noThr':'wsend.bad';
     out.push('<p>'+esc(t(why))+'</p>');
@@ -63,7 +67,7 @@ function wsPlace(id,pid){
   sheet('<h3>'+esc(p.name())+'</h3>'+uiStack(out.join('')));
 }
 let WSAT=null;
-function wsPoolSet(v){viewSet('send.pool',+v);if(WSAT)wsPlace(WSAT,'garmin')}
+function wsPoolSet(v){viewSet('send.pool',+v);if(WSAT)wsPlace(WSAT[0],'garmin',WSAT[1])}
 let WSBUSY=false;
 async function wsGo(id,pid){
   if(WSBUSY)return;

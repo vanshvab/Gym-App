@@ -34,6 +34,8 @@ State on 13 Dec 2026. Earlier history: `claude/handoff/import-t50-t52.md` in the
   `GARMIN_TRAINING_ON`, off; Garmin's own request has one place, `GW_API`, empty until the portal's specification. The .FIT by cable: a swim has its row
   now and says it is a pool swim, 25 or 50 m; all eleven read back by Garmin's decoder. Android: not built, why is in `docs/team/specs/devices.md`.
   Never seen on a real watch, neither Apple's nor Garmin's.
+  A switch stands on only for what is read back as there; the wish waits under it (`wtThere`, `ui/watch-send.js`) and "Do not send it" takes it back.
+  With Garmin connected its cable row stands in the watch sheet only (`wtCable`), without it under "Send to…" as before.
 
 ## Decisions
 - Rule first, model second. The 60-page limit holds only for the model path; a guide read by rule has no page limit.

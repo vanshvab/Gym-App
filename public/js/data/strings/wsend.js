@@ -51,6 +51,8 @@ strings('wsend',{
   wDenied: ['Not allowed. Switch it on in the Watch app on this iPhone, under Workout','Немає дозволу. Увімкни його в програмі Watch на цьому iPhone, розділ «Тренування»'],
   wAsk:    ['Apple asks for your permission first','Спершу Apple спитає дозволу'],
   wAllow:  ['Allow','Дозволити'],
+  wDrop:   ['Do not send it','Не надсилати'],
+  wBack:   ['Back','Назад'],
   wAgain:  ['Try again','Спробувати ще раз'],
   wThr:    ['The watch needs exact numbers, and your threshold is not set yet','Годиннику потрібні точні числа, а твій поріг ще не вказано'],
   wFull:   ['The watch holds {n} planned workouts at most. This one goes when there is room','Годинник тримає щонайбільше {n} запланованих тренувань. Це піде, коли буде місце'],
