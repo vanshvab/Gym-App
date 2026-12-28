@@ -546,7 +546,8 @@ strings('food',{
   balTitle:     ['Energy balance', 'Енергобаланс'],
   balNone:      ['Expenditure has not been measured yet: the model works it out from your logged food and weigh-ins, not from a formula.',
                  'Витрати ще не виміряні: модель рахує їх із записаної їжі й зважувань, а не з формули.'],
-  balSpan:      ['Last 30 days, per day', 'За 30 днів, на день'],
+  balSpan:      {en:{one:'Last {n} day, per day', other:'Last {n} days, per day'},
+                 uk:{one:'За {n} день, на день', few:'За {n} дні, на день', many:'За {n} днів, на день', other:'За {n} дня, на день'}},
   balFood:      ['Food', 'Їжа'],
   balDiff:      ['Difference', 'Різниця'],
 
