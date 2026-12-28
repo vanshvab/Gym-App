@@ -6378,6 +6378,13 @@
   "block": "search",
   "view": "як є"
  },
+ "foodBasics|button|Add to Lunch · # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
  "foodBasics|button|Back": {
   "tab": "food",
   "mode": "log",
@@ -6533,6 +6540,13 @@
   "view": "як є"
  },
  "foodBasics|button|Own": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "foodBasics|button|Plate, # foods": {
   "tab": "food",
   "mode": "log",
   "screen": "search",
@@ -17096,6 +17110,13 @@
   "view": "як є"
  },
  "nd-dataio|button|Bring over a program": {
+  "tab": "me",
+  "mode": null,
+  "screen": "dataio",
+  "block": "dataio",
+  "view": "як є"
+ },
+ "nd-dataio|button|Erase data": {
   "tab": "me",
   "mode": null,
   "screen": "dataio",
@@ -27959,6 +27980,83 @@
   "block": "thrTest",
   "view": "як є"
  },
+ "nd-wipe|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|button|Erase": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Body photos": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Everything": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Food and its targets": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Gyms and gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Profile and settings": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Programs, plans, own exercises": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Water": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Weight and measurements": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "nd-wipe|checkbox|Workouts and activities": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
  "nd-zones-swim|button|Back": {
   "tab": "train",
   "mode": null,
@@ -36856,6 +36954,13 @@
   "block": "portion",
   "view": "як є"
  },
+ "portion-full|button|Add to plate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "як є"
+ },
  "portion-full|button|Back": {
   "tab": "food",
   "mode": "log",
@@ -36948,6 +37053,13 @@
   "view": "вдосконалити"
  },
  "portion|button|Add at #": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "як є"
+ },
+ "portion|button|Add to plate": {
   "tab": "food",
   "mode": "log",
   "screen": "portion",
@@ -42748,6 +42860,34 @@
   "mode": "log",
   "screen": "codeSheet",
   "block": "enter code",
+  "view": "як є"
+ },
+ "sheet:erase data|button|Cancel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "erase data",
+  "view": "як є"
+ },
+ "sheet:erase data|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "erase data",
+  "view": "як є"
+ },
+ "sheet:erase data|button|Erase": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "erase data",
+  "view": "як є"
+ },
+ "sheet:erase data|button|Save a backup first": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "erase data",
   "view": "як є"
  },
  "sheet:file from Garmin|button|Close": {
@@ -52802,6 +52942,83 @@
   "mode": null,
   "screen": "weekly",
   "block": "weekly",
+  "view": "як є"
+ },
+ "wipe|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|button|Erase # items": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Body photos": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Everything": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Food and its targets": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Gyms and gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Profile and settings": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Programs, plans, own exercises": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Water": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Weight and measurements": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
+  "view": "як є"
+ },
+ "wipe|checkbox|Workouts and activities": {
+  "tab": "me",
+  "mode": null,
+  "screen": "wipe",
+  "block": "wipe",
   "view": "як є"
  },
  "yearorder|button|Back": {

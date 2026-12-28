@@ -54,7 +54,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await fresh();await W();
     await tap('[data-k="d:espresso"]');await tap('[data-g="dairy"]');await tap('[data-k="b:egg-boil"]');await tap('[data-g="fruit"]');await tap('[data-k="b:banana"]');
     eq(await log(),[],'nothing is logged before Add');
-    eq(await ev(()=>document.querySelector('#bzadd').textContent),'Add 3 · 185 kcal');
+    eq(await ev(()=>document.querySelector('#bzadd').textContent),'Add to Breakfast · 185 kcal');
     const mg0=await ev(()=>caffeineDay(today()).mg);
     await tap('#bzadd');
     eq(await log(),[['Espresso',30,null,null],['Egg, hard-boiled',50,1,'шт (велике)'],['Banana',118,1,'шт (середній)']]);
@@ -79,7 +79,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(over,[true,true],'the tray stands on the pad, the pad on top');
     for(const k of ['1','8','5'])await tap('#kpad [data-k="'+k+'"]');
     eq(await amt(),[185,'185 g']);
-    eq(await ev(()=>document.querySelector('#bzadd').textContent),'Add 1 · 305 kcal'); /* 165 x 1.85 = 305.25 */
+    eq(await ev(()=>document.querySelector('#bzadd').textContent),'Add to Breakfast · 305 kcal'); /* 165 x 1.85 = 305.25 */
     await tap('#kpad [data-k="done"]');await tap('#bzadd');
     eq(await log(),[['Chicken breast, cooked',185,null,null]]);
   });
@@ -114,9 +114,9 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(await ev(()=>Math.round(cafOfEntry({name:cafDrinkName(cafDrink('tea')),g:237}).mg)),47);
     await fresh();await tap('[data-r="milk"]');await tap('[data-k="b:kefir"]');
     /* kefir 41 kcal/100 g x 243 g a cup = 99.6; a medium mandarin 53 x 88 g = 46.6; together 146.3 */
-    eq(await ev(()=>document.querySelector('#bzadd').textContent),'Add 1 · 100 kcal');
+    eq(await ev(()=>document.querySelector('#bzadd').textContent),'Add to Breakfast · 100 kcal');
     await tap('[data-r="water"]');await tap('[data-k="b:sparkling"]');await tap('[data-g="fruit"]');await tap('[data-k="b:mandarin"]');
-    eq(await ev(()=>document.querySelector('#bzadd').textContent),'Add 3 · 146 kcal');await tap('#bzadd');
+    eq(await ev(()=>document.querySelector('#bzadd').textContent),'Add to Breakfast · 146 kcal');await tap('#bzadd');
     eq(await log(),[['Kefir, low-fat',243,1,'склянка'],['Sparkling water',237,1,'склянка'],['Mandarin',88,1,'шт']]);
     await ev(()=>viewSet('food.basicsRun',''));
   });
