@@ -37,4 +37,11 @@ t('switching to a new plan leaves the old trained one as it was',()=>{
   X.at('2026-12-12');X.activateMeso(b);
   is([a.start,a.active,b.start,b.active],['2026-11-01',false,'2026-12-12',true]);
 });
+/* 28 Dec, CI: the shared lifter fixture builds a block that began 21 days ago and switches it on at once; it lost its
+   three weeks of workouts to today's start. */
+t('a plan built and switched on at once keeps the start it was built with',()=>{
+  X.fresh('2026-12-01');X.ST.mesos=[];const m=plan('p5','2026-11-10');
+  X.at('2026-12-01');X.activateMeso(m);
+  is([m.start,X.ST.mesos.length],['2026-11-10',1]);
+});
 console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);

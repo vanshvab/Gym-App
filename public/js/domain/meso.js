@@ -206,8 +206,10 @@ function activateMeso(m){
   /* A plan made and left for later (startPlan o.idle, a program Claude sent) kept the day it was made as its start.
      Started a week or more after, the block's period in the statistics (charts.js dzWindow) and the start Claude reads
      (worker/mcp-write.js) began on a day nobody trained (27 Dec: «так» to the fix). A plan
-     with no workout yet starts the day it is switched on; one already trained keeps its start. */
-  if(!ST.sessions.some(s=>s.mesoId===m.id)&&!(m.start>=today()))m.start=today();
+     with no workout yet starts the day it is switched on; one already trained keeps its start. Only a plan that was
+     already standing in the list: one built and switched on in the same breath keeps the start it was built with
+     (a block begun three weeks ago and written in now). */
+  if(ST.mesos.indexOf(m)>=0&&!ST.sessions.some(s=>s.mesoId===m.id)&&!(m.start>=today()))m.start=today();
   ST.mesos.forEach(x=>{if(x!==m&&x.active){x.active=false;x.run=runLeft(x,at)}});
   m.active=true;m.run={s:'on',at};
   if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);
