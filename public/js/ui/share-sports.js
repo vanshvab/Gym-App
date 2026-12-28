@@ -162,13 +162,17 @@ function shspFarLen(f){
   const v=fmtNum(Math.round(f.d*10)/10);
   return t(f.id==='equator'?'share.lenEquator':f.g==='race'?'share.lenRace':'share.lenLine',{v});
 }
-const shspFarSrc=id=>{const a=FAR_ART[id];return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'};
+/* The drawn animals in motion take the sport's own picture where they fit it (Ivan, 28 Dec: the giraffe on a bike «для швидкості»):
+   a run as long as a race is the elephant breaking the tape with its 42, any ride the giraffe on its bike; else the place. */
+const FAR_MOVE={bike:'giraffebike'}, FAR_RACE_ART='elephantrun';
+function shspFarArt(f,kind){return kind==='run'&&f.g==='race'?FAR_RACE_ART:FAR_MOVE[kind]||FAR_ART[f.id]}
+function shspFarSrc(f,kind){const a=shspFarArt(f,kind);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
 function shspFarSpec(X){
   const F=X.far;
   return{kind:'sportsfar',fmt:shspFmt(),title:'my-distance',head:X.title,km:fmtNum(F.km<100?Math.round(F.km*10)/10:Math.round(F.km)),
-    say:shspFarSay(F.f),len:shspFarLen(F.f),f:F.f,hue:shareToken('--mode-'+sportFamily(F.kind==='sum'?X.lead:F.kind),'#A78BFA')};
+    say:shspFarSay(F.f),len:shspFarLen(F.f),f:F.f,who:F.kind,hue:shareToken('--mode-'+sportFamily(F.kind==='sum'?X.lead:F.kind),'#A78BFA')};
 }
-async function shspFarLoad(s){await Promise.all([shareCpIcon(),shspImg(shspFarSrc(s.f.id)).then(i=>{s.img=i})])}
+async function shspFarLoad(s){await Promise.all([shareCpIcon(),shspImg(shspFarSrc(s.f,s.who)).then(i=>{s.img=i})])}
 /* Head, the lead in the sport's hue, the kilometres large, the comparison, the place standing on the length, the foot. */
 const SHSP_FAR_P={story:{num:72,say:22},post:{num:60,say:19},square:{num:46,say:17}};
 function shareFarCanvas(s){
