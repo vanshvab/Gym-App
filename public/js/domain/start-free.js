@@ -11,7 +11,7 @@
 
      stfEff(km, up)          the flat kilometres of the same effort
      stfTrail(weeks, km, up) the weeks of a trail plan as they are run: the long ones shorter and climbing
-     stfC25k(from, days)     the nine weeks of runs and walks
+     stfC25k(from, days)     the nine weeks of runs and walks; for a swim the ten weeks of STF_SWIM0 ('c25k' is "from nothing")
      stfC25kMake(days)       the plan made, its runs on the calendar
      stfC25kDays(p, days)    the weeks ahead on other days
      stfC25kAgain(p)         this week once more, the weeks after it one later
@@ -35,6 +35,10 @@ const STF_C25K={WARM:5,COOL:5,DAYS:3,WEEKS:[
   [[25]],
   [[28]],
   [[30]]]};
+/* Swimming from nothing to a kilometre without stopping: ten weeks of three pool sessions, each the week's pieces
+   [how many, metres, seconds of rest at the wall], growing about 100 m a week, the last week one kilometre straight.
+   @source S475 */
+const STF_SWIM0={DAYS:3,KM:1,WEEKS:[[8,25,40],[10,25,30],[6,50,40],[8,50,30],[5,100,40],[6,100,30],[4,200,40],[3,300,45],[2,500,60],[1,1000,0]]};
 /* A trail start: 100 metres climbed weigh as one flat kilometre. @source S471 */
 const STF_TRAIL={PER:100};
 /* Running regularly: eight weeks at a time, counted towards a start this many weeks away that never comes, so the weeks
@@ -93,9 +97,20 @@ function stfRun(l){
   const run=l.filter((_,i)=>i%2===0).reduce((a,m)=>a+m,0), all=l.reduce((a,m)=>a+m,0)+STF_C25K.WARM+STF_C25K.COOL;
   return{st:st,run:run,min:Math.round(all*10)/10,top:Math.max(...l.filter((_,i)=>i%2===0))};
 }
-/* The nine weeks from a Monday, on three days. The slot's distance is 0: the plan asks for minutes. */
-function stfC25k(from,days,first){
+/* A pool session of the swim from nothing: its pieces as steps, its metres and its longest piece. */
+function stfSwim(r){
+  const [n,m,rest]=r, work=['work',m,null,null,'m'];
+  return{st:n>1?[[n,[work,['rest',rest]]]]:[work],km:stpR(n*m/1000),top:m};
+}
+const stfWeeksOf=sp=>sp==='swim'?STF_SWIM0.WEEKS:STF_C25K.WEEKS;
+/* The nine weeks from a Monday, on three days. The slot's distance is 0: the plan asks for minutes. A swim's ten weeks ask for
+   metres: each session its pieces and their rest. */
+function stfC25k(from,days,first,sp){
   const d=stfThree(days), w0=first||1;
+  if(sp==='swim')return STF_SWIM0.WEEKS.slice(w0-1).map(function(r,k){
+    const w=w0+k, x=stfSwim(r);
+    return{w:w,from:addDays(from,7*k),phase:w<=4?'base':w<=7?'build':'peak',light:false,slots:d.map(day=>({s:day,d:day,sp:'swim',k:'easy',f:'learn',min:0,km:x.km,zone:null,st:x.st,hard:0,top:x.top}))};
+  });
   return STF_C25K.WEEKS.slice(w0-1).map(function(runs,k){
     const w=w0+k;
     return{w:w,from:addDays(from,7*k),phase:w<=4?'base':w<=6?'build':'peak',light:false,slots:d.map(function(day,i){
@@ -106,25 +121,26 @@ function stfC25k(from,days,first){
 }
 /* The longest stretch of running a week asks for, in minutes. */
 const stfTop=w=>Math.max(0,...(w.slots||[]).map(s=>s.top||0));
-function stfC25kMake(days){
+function stfC25kMake(days,sp){
+  sp=sp==='swim'?'swim':'run';
   const d=stfThree(days); if(d.length<STF_C25K.DAYS)return null;
-  const from=stpFrom(), weeks=stfC25k(from,d), B=stpBase('run'), old=stpOn('run');
+  const from=stpFrom(), weeks=stfC25k(from,d,1,sp), B=stpBase(sp), old=stpOn(sp);
   if(old)prepStop(old.id);
-  return prepMake({free:'c25k',goal:{km:5,sec:null,name:''},race:'',sports:['run'],level:'new',from:from,to:addDays(weeks[weeks.length-1].from,6),by:{run:'min'},
+  return prepMake({free:'c25k',goal:{km:sp==='swim'?STF_SWIM0.KM:5,sec:null,name:''},race:'',sports:[sp],level:'new',from:from,to:addDays(weeks[weeks.length-1].from,6),by:{[sp]:'min'},
     base:stpKeep(B),gym:stpGym(),size:'easy',days:d,pain:false,rules:1,weeks:weeks});
 }
 /* The weeks still ahead on other days; this week keeps what is behind it. */
 function stfC25kDays(p,days){
   const d=stfThree(days); if(d.length<STF_C25K.DAYS||!stfIs(p,'c25k'))return null;
   const T=today(), i=stpWeekOf(p,T), begun=T>=p.from, keep=begun?p.weeks.slice(0,i+1):[], next=begun?addDays(weekStart(T),7):p.from;
-  const weeks=keep.concat(stfC25k(next,d,begun?p.weeks[i].w+1:1)).filter(w=>w.w<=STF_C25K.WEEKS.length);
+  const sp=p.sports[0], weeks=keep.concat(stfC25k(next,d,begun?p.weeks[i].w+1:1,sp)).filter(w=>w.w<=stfWeeksOf(sp).length);
   return{days:d,to:addDays(weeks[weeks.length-1].from,6),weeks:weeks};
 }
 /* This week again next week: what NHS says to do when a week was too much. */
 function stfC25kAgain(p){
   if(!stfIs(p,'c25k'))return null;
   const T=today(), i=stpWeekOf(p,T), cur=p.weeks[i]; if(!cur||T<p.from)return null;
-  const d=p.days, again=stfC25k(addDays(cur.from,7),d,cur.w).slice(0,1).map(w=>Object.assign({},w,{again:true}));
+  const d=p.days, again=stfC25k(addDays(cur.from,7),d,cur.w,p.sports[0]).slice(0,1).map(w=>Object.assign({},w,{again:true}));
   const later=p.weeks.slice(i+1).map(w=>Object.assign({},w,{from:addDays(w.from,7)}));
   const weeks=p.weeks.slice(0,i+1).concat(again,later).map((w,k)=>Object.assign({},w,{w:k+1}));
   return{weeks:weeks,to:addDays(weeks[weeks.length-1].from,6)};

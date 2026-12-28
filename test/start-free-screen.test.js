@@ -82,6 +82,29 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     ok(/k:'bike'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'the trainer is not the indoor bike');
     ok(!await pg.$('#cd_entry'),'a second Start on the page');
   });
+  /* the swim (Ivan, 28 Dec, of the picture swim-2026-12-28). By hand: a critical swim speed of 1.0 m/s is 1:40 per 100 m; a
+     piece at 95–100 % of it takes 100 to 105 s, 1:40–1:45 per 100 m; 20 s at the wall between pieces. */
+  await t('a swim: the programs as tiles with the three tabs; to a race the four triathlon swims, with no start from nothing to 1 km and swims of one\'s own',async()=>{
+    await run(S.SCREENS.find(x=>x.id==='splanSet swim').go);ok(await pg.$('#seg-splprog'),'no tabs on the swim');
+    const all=await ev(()=>[...document.querySelectorAll('.spw-top h3, .spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' ')));
+    ok(['750 m','1.5 km','1.9 km','3.8 km'].every(x=>all.indexOf(x)>=0),JSON.stringify(all));
+    await tap('#seg-splprog [data-v="free"]');is(await text('#stfc25k h3'),'From zero to 1 km');
+    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Your own 1 km swim','Your own 2 km swim','Swim regularly','Your own goal']);
+  });
+  await t('the swim of the day on Sport > Swim: pieces of 100 m at 1:40–1:45 per 100 m, a pool starts a pool swim, open water an open-water one',async()=>{
+    await run(S.SCREENS.find(x=>x.id==='nd-sport-swim-day').go+"viewSet('swim.place','pool');viewSet('run.place','out')");
+    ok(await pg.$('#spdcard #spdstart'),'no Start on the swim');ok(/Pool 25 m/.test(await text('#spdplace')),await text('#spdplace'));
+    ok(/\d+ × 100 m at 1:40–1:45 \/100 m/.test(await text('#spdgoal')),await text('#spdgoal'));ok(/20 s rest at the wall/.test(await text('#spdgoal')),await text('#spdgoal'));
+    ok(/k:'pool'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'the pool is not a pool swim');
+    await tap('#spdplace');ok(/Where you swim/.test(await text('.sheet h3')),await text('.sheet h3'));await tap('.sheet [role="radio"][aria-checked="false"]');
+    is(await ev(()=>[viewOf('swim.place'),viewOf('run.place')]),['open','out']);ok(/Open water/.test(await text('#spdplace')),await text('#spdplace'));
+    ok(/k:'openwater'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'open water is not an open-water swim');
+  });
+  await t('from nothing to 1 km: the week\'s three pool sessions are 8 × 25 m with 40 s rest, the chart goes to 1000 m',async()=>{
+    await run(S.SCREENS.find(x=>x.id==='splan swim0').go);
+    is(await ev(()=>[...document.querySelectorAll('.spl-wk .spl-r')].filter(r=>/Pool session/.test(r.innerText)).length),3);
+    ok(/8 × 25 m, 40 s rest/.test(await text('.spl-wk')),await text('.spl-wk'));{const a=await ev(()=>document.querySelector('.spl-svg').getAttribute('aria-label'));ok(/from 25 to 1,000 m/.test(a),a)}
+  });
   await t('no page errors',async()=>{is(errs,[])});
   await run(S.SPS_UNDO);
   console.log('\n'+pass+' passed, '+fail+' failed');await P.close?.();process.exit(fail?1:0);
