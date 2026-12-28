@@ -681,6 +681,13 @@ const CONTROLS=[
    do:"NAV=[];TAB='prog';strengthOpen('s_lat_pulldown');document.querySelector('.sf-o[data-id=s_back_squat]').click();NAV=[];render()",
    read:"({v:viewOf('sfc.lift',''),g:(sfcPick(sfLifts())||{}).id})",
    also:x=>is(x.g,'s_back_squat','the screen did not read the stored lift')},
+  {name:'The strength chart for the body weight, tapped on its switch',
+   /* its own history, put back after: the rows above move the lifter's, and with fewer than two sessions near a weigh-in
+      there is rightly no switch */
+   do:"const was=JSON.stringify([ST.sessions,ST.draft,ST.profile]);"+require('./sweep.js').SFC_REL(13)+"NAV=[];TAB='prog';strengthOpen('s_back_squat');document.querySelector('#seg-sfcy button[data-v=x]').click();"+
+      "[ST.sessions,ST.draft,ST.profile]=JSON.parse(was);viewSet('sfc.lift','s_back_squat');save();NAV=[];render()",
+   read:"({v:viewOf('sfc.y',''),g:viewOf('sfc.y','kg')})",
+   also:x=>is(x.g,'x','the chart did not read the stored reading')},
   {name:'The power curve over a year, tapped on its switch',
    do:"ST.activities.push({id:'cvp',type:'bike',date:today(),dur:60,dist:30,source:'garmin',best:{5:800,1200:260}});NAV=[];TAB='train';go('curve');[].find.call(document.querySelectorAll('.k-seg [role=tab]'),b=>b.dataset.v==='y').click();ST.activities=ST.activities.filter(a=>a.id!=='cvp');save();NAV=[];render()",
    read:"({v:viewOf('curve.per',''),g:curvePer()})",

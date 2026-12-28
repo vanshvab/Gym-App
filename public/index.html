@@ -6399,6 +6399,13 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .sf-r+.sf-r{border-top:1px solid var(--line)}.sf-r>b:last-child{text-align:right}.sf-r b{font-weight:600}
 .sf-o{grid-template-columns:minmax(0,1fr) clamp(44px,16vw,64px) 108px;border-radius:0;background:none;color:var(--fg)}.sf-o b,.sf-o small{display:block}.sf-o b{line-height:1.3}.sf-o small{margin-top:2px;font-size:var(--fs-sm);color:var(--fg-2)}
 .sf-o .e{text-align:right}.k-segstart .k-segrow{grid-auto-columns:max-content}.k-segstart .k-segrow>button{scroll-snap-align:start}.sf-sp{display:block;width:100%;height:auto}.sf-rows:last-child{margin-bottom:calc(-1*var(--sp-2))}
+/* strength for the body weight: the level, a straight scale of six steps, the person's mark */
+.sf-top{gap:var(--sp-3)}.sfr{gap:var(--sp-3)}.sfr small{display:block;font-size:var(--fs-sm);font-weight:400;letter-spacing:0;color:var(--fg-2)}.sfr-top{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-3)}
+.sf-all :is(.sfr-top>div>h3,.sfr-x b){display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}.sfr-x{text-align:right;flex:none}.sfr-left{font-weight:600}
+.sfr-sc{position:relative;padding-bottom:22px}.sfr-bar{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding-block:6px}.sfr-bar i{display:block;height:8px;border-radius:2.5px;background:var(--ctl);overflow:hidden}.sfr-bar u{display:block;height:8px;background:var(--acc-train)}
+.sfr-bar>b{position:absolute;top:0;width:4px;height:20px;transform:translateX(-50%);border-radius:1.5px;background:var(--fg);box-shadow:0 0 0 2px var(--tile)}.sfr-at{position:absolute;bottom:0;transform:translateX(-50%);font-size:var(--fs-sm);line-height:18px;white-space:nowrap;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.sfr-pc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-3);align-items:center;padding-top:var(--sp-3);border-top:1px solid var(--line);font-size:var(--fs-sm);line-height:1.35}.sfr-pc b{font-size:var(--fs-md);font-weight:600;text-align:right;max-width:7em}
+.sfr-lvs small{display:block;font-size:var(--fs-sm);color:var(--fg-2)}.sfr-lvs b.on{color:var(--acc-train)}
 /* the power curve (ui/screen-curve.js) */
 .cv-ch .cv-big{font-size:14px}.cv-t{width:100%;border-collapse:collapse;font-size:clamp(12px,3.7vw,14px);font-variant-numeric:tabular-nums}.cv-t th{font-size:12px;font-weight:500;color:var(--fg-2)}
 .cv-t th,.cv-t td{padding:10px 0 10px 4px;text-align:right;white-space:nowrap}.cv-t th{white-space:normal}.cv-t th:first-child,.cv-t td:first-child{text-align:left;padding-left:0}.cv-t tbody tr{background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}
@@ -8820,6 +8827,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/plan-peak.js"></script>
 <script src="js/domain/strength.js"></script>
+<script src="js/domain/strength-rel.js"></script>
 <script src="js/domain/plan-days.js"></script>
 <script src="js/domain/plan-prio.js"></script>
 <script src="js/domain/learn.js"></script>

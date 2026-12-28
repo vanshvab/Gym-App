@@ -172,6 +172,7 @@ training    public/js/domain/set-spec.js
 training    public/js/domain/plates.js
 training    public/js/domain/ex-progress.js
 training    public/js/domain/strength.js
+training    public/js/domain/strength-rel.js
 training    public/js/ui/screen-strength.js
 training    public/js/ui/screen-train.js
 training    public/js/ui/desk-log.js

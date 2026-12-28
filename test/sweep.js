@@ -160,11 +160,15 @@ const GEAR_SEED="GEAR_OPEN=true;if(ST.cloud&&ST.cloud.consent)ST.cloud.consent.g
    still and a press three sessions short, every five days up to yesterday. n: how many sessions the first three have.
    The lifter's own history is put aside; SFC_END, run by the screen after them, gives it back. */
 const SFC_ASIDE="window.SFCWAS=window.SFCWAS||{s:ST.sessions,d:ST.draft,i:ST.profile.inj,b:ST.profile.injBack};";
-const SFC_END="if(window.SFCWAS){ST.sessions=SFCWAS.s;ST.draft=SFCWAS.d;ST.profile.inj=SFCWAS.i;ST.profile.injBack=SFCWAS.b;window.SFCWAS=null}";
 const SFC_SEED=n=>"(()=>{"+SFC_ASIDE+"ST.draft=null;ST.profile.inj=[];ST.profile.injBack={};const w=(a,b,i)=>a+Math.round((b-a)*Math.log(1+i/3)/Math.log(5)/2.5)*2.5, out=[];"+
   "for(let i=0;i<"+n+";i++){const e=(id,k,r)=>({exId:id,sets:[0,1,2].map(()=>({w:k,reps:r,rir:'',done:true}))});"+
   "const E=[e('s_deadlift',w(125,137.5,i),3),e('s_bench_press',[85,87.5,82.5,87.5][i%4],5)];if(i%2==="+(n-1)%2+")E.push(e('s_back_squat',w(105,112.5,i),4));if(i>"+(n-4)+")E.push(e('s_overhead_press',50,5));"+
   "out.push({id:'sfc'+i,date:addDays(today(),-1-("+(n-1)+"-i)*5),start:0,dur:3600,entries:E})}ST.sessions=out;viewSet('sfc.lift','s_deadlift')})();";
+/* The same bench press for the body weight: a man of thirty, 86 down to 80 kg over the sixty days. */
+const SFC_REL=n=>SFC_SEED(n)+"window.SFCP=window.SFCP||{b:ST.profile.bw,s:ST.profile.sex,y:ST.profile.born,d:ST.profile.bday};ST.profile.sex='m';ST.profile.born=+today().slice(0,4)-30;ST.profile.bday=null;ST.profile.bw=[0,1,2,3,4,5,6].map(i=>({date:addDays(today(),-10*i),kg:80+i}));viewSet('sfc.lift','s_bench_press');";
+const SFC_RELOFF="if(window.SFCP){ST.profile.bw=SFCP.b;ST.profile.sex=SFCP.s;ST.profile.born=SFCP.y;ST.profile.bday=SFCP.d;window.SFCP=null}viewSet('sfc.y','kg');";
+const SFC_REL_FN="()=>{"+SFC_REL(13)+"srInfo();"+SFC_RELOFF+"if(window.SFCWAS){ST.sessions=SFCWAS.s;ST.draft=SFCWAS.d;ST.profile.inj=SFCWAS.i;ST.profile.injBack=SFCWAS.b;window.SFCWAS=null}}";
+const SFC_END=SFC_RELOFF+"if(window.SFCWAS){ST.sessions=SFCWAS.s;ST.draft=SFCWAS.d;ST.profile.inj=SFCWAS.i;ST.profile.injBack=SFCWAS.b;window.SFCWAS=null}";
 const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(function(a){return!/^gr\\d/.test(a.id)});";
 const SHEETS=[
   ['install: steps', 'instShow', "{photos:2,cycle:true,rides:true,gyms:true},true"],
@@ -178,6 +182,7 @@ const SHEETS=[
   ['curve: what the power curve is', 'curveInfo'],
   ['strength: more', 'sfcMore'],
   ['strength: how it is counted', 'sfcInfo'],
+  ['strength: how the level is counted', '('+SFC_REL_FN+')'],
   ['periods: more', 'periodsMore'],
   ['periods: how it is counted', 'periodsHow'],
   ['periods: what the chart shows', PDS.WHAT],   // the list is of the figures the two periods have, so it brings its own two autumns
@@ -491,6 +496,8 @@ const ND_SCREENS=[
   ['nd-curve',         nd("ST.activities=ST.activities.filter(a=>!/^cv/.test(a.id)).concat([['cv1',-200,934,466,310,262],['cv2',-20,890,452,321,274]].map(x=>({id:x[0],type:'bike',date:addDays(today(),x[1]),dur:70,pw:200,dist:35,source:'garmin',best:{5:x[2],60:x[3],300:x[4],1200:x[5],3600:236}})));NAV=[{screen:'curve',params:{}}]")],
   ['nd-curve-empty',   nd("ST.activities=ST.activities.filter(a=>!/^(cv|ac[xs]$)/.test(a.id));NAV=[{screen:'curve',params:{}}]")],
   ['nd-strength',      nd(SFC_SEED(13)+"TAB='prog';NAV=[{screen:'strength',params:{}}]")],
+  ['nd-strength-rel',  nd(SFC_REL(13)+"viewSet('sfc.y','x');TAB='prog';NAV=[{screen:'strength',params:{}}]")],
+  ['nd-strength-all',  nd("NAV=[{screen:'strength',params:{}},{screen:'search',params:{id:'sfcAll'}}]")],
   ['nd-strength-few',  nd(SFC_SEED(3)+"TAB='prog';NAV=[{screen:'strength',params:{}}]")],
   ['nd-strength-empty',nd(SFC_ASIDE+"ST.sessions=[];ST.draft=null;TAB='prog';NAV=[{screen:'strength',params:{}}]")],
   ['nd-zones-swim',    nd(SFC_END+"NAV=[{screen:'zones',params:{sc:'swim'}}]")],
@@ -638,4 +645,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={SFC_SEED,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={SFC_SEED,SFC_REL,SFC_RELOFF,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
