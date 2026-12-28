@@ -548,8 +548,8 @@ strings('food',{
   /* When the model starts, said one way everywhere (audit N8): the numbers are
      measureNeeds' own on its shortest window (measureRule, domain/nutrition.js).
      The Ukrainian forms fit the values it gives today — 14, 7 and 2. */
-  modelFaster:  ['Faster: bring your history over from MacroFactor or Garmin in More → Import and export, and the targets are there at once. Or set them by hand.',
-                 'Швидше: перенеси історію з MacroFactor чи Garmin у «Інше → Імпорт і експорт», тоді цілі будуть одразу. Або задай їх вручну.'],
+  modelFaster:  ['Faster: bring your history over from another app or Garmin in More → Import and export, and the targets are there at once. Or set them by hand.',
+                 'Швидше: перенеси історію з іншого застосунку чи Garmin у «Інше → Імпорт і експорт», тоді цілі будуть одразу. Або задай їх вручну.'],
   modelRule:    ['The model starts once the last {days} days hold {food} days of logged food, {weigh} weigh-ins in each half of them and one more on or before the first day.',
                  'Модель почне рахувати, коли за останні {days} днів буде {food} днів записаної їжі, по {weigh} зважування в кожній їх половині й ще одне — у перший день або раніше.'],
   expTitle:     ['Expenditure', 'Витрати'],

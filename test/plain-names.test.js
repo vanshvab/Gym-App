@@ -17,7 +17,7 @@ function test(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('F
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m?m+': ':'')+'got '+x+' want '+y)}
 
 const OTHERS=/(?<![A-Za-z])RP(?![A-Za-z])|(?<![А-Яа-яІіЇїЄєҐґ])РП(?![А-Яа-яІіЇїЄєҐґ])|Renaissance Period|Israetel|І[зс]рає?[ее]?тел|Nippard|Ніппард|Stronger By Science|rippedbody|MyFitnessPal|Fitbod|JEFIT|Boostcamp|Juggernaut|Cronometer|Lifesum|FatSecret|Freeletics|Runna|TrainerRoad|StrongLifts|Wendler|Athlean/;
-const SERVICES=/Hevy|MacroFactor|Strava|TrainingPeaks|(?<![A-Za-z])Strong(?= app|,|\.app|$)/;
+const SERVICES=/Hevy|MacroFactor|Strava|TrainingPeaks|(?<![A-Za-z])Strong(?= app|,|\.app)|(?<=\S )Strong$/;      // «Strong» alone is a level of strength (strings/sfc.js), not a name
 
 /* where a name of OTHERS stays, and why */
 const OTHERS_OK={
