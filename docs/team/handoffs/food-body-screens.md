@@ -353,3 +353,12 @@ The touch test read a missing drop target before releasing the gesture. Run timi
   only when something differs. Back is pinned (`.k-screen:has(.phs)>.k-head`): scrolled by 23 px, half the arrow was cut off.
 - A goal changed here now takes the calories step by step (`rampStart`), as its question always promised. Before, the whole jump
   came at once. Test: `phase-screen.test.js`. Not tried on a real iPhone.
+
+## 28 Dec — Food says one thing (faults from the clutter review)
+- Water card on another day: the date stands in the card's head, not on the figure's row, where it ran over the amount.
+- Strategy › Today: with the week analysis ready it says so (`food.originCk`) instead of "the model starts once…".
+- `lastWeighIn()` (domain/training.js) is the newest weigh-in by date; the meal cards and `mealAdvice` took the oldest.
+- Energy balance: the diary's slide reads `anRead(ck)`, the Analytics tile's own reading, and names its days. Merging the
+  two is still Ivan's to decide.
+- 768 beside 769 kcal is not a fault: 768 was one hour, 769 the meal with a 1 kcal espresso an hour later.
+- Tests: `water-day-date.test.js`, `food-one-answer.test.js`.
