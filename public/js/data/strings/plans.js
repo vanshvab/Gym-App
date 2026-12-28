@@ -326,4 +326,7 @@ strings('plans',{
   returnRepeat: ['Repeat week {w} first', 'Спершу повторити тиждень {w}'],
   returnRestart: ['New block from week 1', 'Новий блок з тижня 1'],
   restarted:    ['New block started from week 1', 'Новий блок розпочато з першого тижня'],
+  /* one program, looked at first (ui/plan-view.js; Vanshvab, 28 Dec) */
+  viewMore:     ['Program actions', 'Дії з програмою'],
+  viewGone:     ['This program is no longer here.', 'Цієї програми вже немає.'],
 });

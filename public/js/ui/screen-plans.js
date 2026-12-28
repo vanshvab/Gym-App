@@ -129,7 +129,7 @@ function planNowHtml(m,D){
   const st=planStatus(m), g=D.gyms[m.id];
   const at=st.weeks?t('train.planAtWeek',{w:st.week,of:st.weeks}):t('train.planAtWeekPlain',{w:st.week});
   const f=planFolderById(planFolderOf(m)), left=Math.max(0,st.days-st.day), sub=[g?gyName(gymFace(g)):'',st.weeks?'':at].filter(Boolean).join(', ');
-  return'<div class="plnow"><button type="button" class="plrow plnowb" data-plan="'+esc(m.id)+'" data-st="'+st.s+'" onclick="planSheet(\''+m.id+'\')">'+
+  return'<div class="plnow"><button type="button" class="plrow plnowb" data-plan="'+esc(m.id)+'" data-st="'+st.s+'" onclick="planViewOpen(\''+m.id+'\')">'+
     '<span class="k-sub plnowt"><b>'+esc(t('plans.stActive'))+'</b>'+(f?' · '+esc(t('plans.inFolder',{name:f.name})):'')+'</span><b class="k-label">'+esc(m.name)+'</b>'+planGoalHtml(m)+(sub?'<span class="k-sub">'+esc(plansCap(sub))+'</span>':'')+'</button>'+
     (tscTodayOn()?'<button type="button" class="plplay" id="plplay" aria-label="'+esc(t('tabsc.today'))+'" onclick="tscToday()">'+icon('play',24)+'</button>':'')+planWeeksHtml(m,st)+
     (st.weeks?'<p class="plnowl"><span>'+esc(plansCap(at))+'</span><span>'+esc(left?t('plans.leftWeek',{n:left}):t('plans.weekDone'))+'</span></p>':'')+planTwoHtml(m)+'</div>';
@@ -436,7 +436,7 @@ function plansSearch(q){
   const html=sec(t('plans.programs'),plans.map(m=>planRowHtml(m,D,true)))+
     sec(t('plans.folders'),planFolders().filter(f=>hit(f.name)).map(f=>uiRow({raw:true,attr:'data-find="folder"',pic:uiPic('folder'),label:esc(f.name),
       sub:esc(t('plans.entryN',{n:count(f)})),chev:true,onclick:"plansFindFolder('"+f.id+"')"})))+
-    sec(t('plans.days'),days.map(x=>uiRow({raw:true,attr:'data-find="day"',label:esc(tr(x.d.name)),sub:esc(x.m.name),chev:true,onclick:"planSheet('"+x.m.id+"')"})));
+    sec(t('plans.days'),days.map(x=>uiRow({raw:true,attr:'data-find="day"',label:esc(tr(x.d.name)),sub:esc(x.m.name),chev:true,onclick:"planViewOpen('"+x.m.id+"')"})));
   return'<div class="plv plbody plfind">'+(html||'<p class="muted sm" id="plnofind">'+esc(t('plans.searchNone'))+'</p>')+'</div>';
 }
 /* From the search to a folder: the list again, that folder open, no gym in the way. */
