@@ -54,6 +54,8 @@ const HOSTS = {
   'www.youtube-nocookie.com': { what: 'CSP: technique videos' }, '*.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
   /* worker/gym-find.js: the gym search on the map, no AI */
   'nominatim.openstreetmap.org': { what: 'OpenStreetMap Nominatim, the gym search on the map' },
+  /* worker/weather.js: the forecast for a workout outside, no AI */
+  'api.met.no': { what: 'MET Norway, the weather forecast' }, 'weather.cache': { what: 'a cache key, never fetched' },
   'operations.osmfoundation.org': { what: 'the Nominatim usage policy, in a comment' }, 'gymfind.cache': { what: 'a cache key, never fetched' },
   'platform.claude.com': { what: 'Anthropic\'s documentation, in comments' },
   'localhost': { what: 'the origin of our own pages inside the iPhone and Android apps (worker/native.js), compared and never fetched' },

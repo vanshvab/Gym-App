@@ -74,6 +74,7 @@ tech        public/js/data/pulse.js
 tech        public/js/data/consent.js
 tech        public/js/data/research.js
 tech        public/js/ui/screen-consent.js
+tech        public/js/ui/safety.js
 tech        public/js/ui/screen-erase.js
 tech        public/js/ui/screen-wipe.js
 tech        public/js/data/wipe.js
@@ -273,6 +274,10 @@ endurance   public/js/domain/start-adapt.js
 endurance   public/js/ui/screen-start.js
 endurance   public/js/ui/screen-start-set.js
 endurance   public/js/ui/sport-day-card.js
+endurance   public/js/ui/weather.js
+endurance   public/js/domain/weather.js
+endurance   public/js/core/weather-place.js
+endurance   worker/weather.js
 endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js

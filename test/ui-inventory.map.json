@@ -23990,6 +23990,251 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike-weather|button|# km": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|#° · best #–#": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Bike · Race · # Apr": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Build a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Connect a smart trainer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Form, Fresh, +# · this morning": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Fri": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Goal: #–# W": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Mon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Ready workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Sunday # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Threshold power": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Today, # December: Bike · Easy, Today; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Weather outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Wed": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Wednesday # December: Cycling, Done; load #; als": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|🚴": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike|button|Build a workout": {
   "tab": "train",
   "mode": "bike",
@@ -50499,6 +50744,27 @@
   "block": "recomp tips",
   "view": "як є"
  },
+ "sheet:safety|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
+  "view": "як є"
+ },
+ "sheet:safety|button|I understand, continue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
+  "view": "як є"
+ },
+ "sheet:safety|button|Not now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
+  "view": "як є"
+ },
  "sheet:save changed day|button|Close": {
   "tab": "train",
   "mode": "gym",
@@ -56239,6 +56505,356 @@
   "mode": "log",
   "screen": "water",
   "block": "water",
+  "view": "як є"
+ },
+ "weather day|button|Back": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|button|Choose a town": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|button|Mon # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|button|Sat # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|button|Sun # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|button|Tue # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|button|Use my location": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|button|Wed # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|link|Based on data from MET Norway": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|link|CC BY #": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather day|switch|Show the weather": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather first|button|Back": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather first|button|Choose a town": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather first|button|Use my location": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather first|switch|Show the weather": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|button|Back": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|button|Choose a town": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|button|Mon # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|button|Sat # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|button|Sun # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|button|Tue # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|button|Use my location": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|button|Wed # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|link|Based on data from MET Norway": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|link|CC BY #": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather ice|switch|Show the weather": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather off|button|Back": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather off|switch|Show the weather": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|button|Back": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|button|Choose a town": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|button|Mon # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|button|Sat # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|button|Sun # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|button|Tue # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|button|Use my location": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|button|Wed # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|link|Based on data from MET Norway": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|link|CC BY #": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather swim|switch|Show the weather": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|button|Back": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|button|Choose a town": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|button|Mon # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|button|Sat # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|button|Sun # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|button|Tue # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|button|Use my location": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|button|Wed # Dec": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|link|Based on data from MET Norway": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|link|CC BY #": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
+  "view": "як є"
+ },
+ "weather|switch|Show the weather": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "weather",
+  "block": "weather",
   "view": "як є"
  },
  "weekAnFew|button|Add food": {
