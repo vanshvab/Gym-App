@@ -484,10 +484,10 @@ function rcpShopRow(it,i){
   const on=recipeGot(it.key), a=rcpShopAmt(it), c=it.base&&it.g>0&&!it.n?recipeCount(it.base,it.g):null;
   const sub=[c?rcpT('recipes.u.'+c.word,{n:c.n}):'',it.from.map(rcpName).join(' · ')].filter(Boolean).join(' · ');
   return'<div class="k-row rcp-ing rcp-ck rcp-shl'+(on?' on':'')+'">'+
-    '<button type="button" class="rcp-tick" aria-pressed="'+on+'" aria-label="'+esc(t('recipes.shopGot',{name:rcpShopName(it),amount:a||'—'}))+'" onclick="rcpShopGot('+i+',this)"><span class="rcp-box" aria-hidden="true">'+(on?icon('check',16):'')+'</span></button>'+
+    '<button type="button" class="rcp-tick" translate="no" aria-pressed="'+on+'" aria-label="'+esc(t('recipes.shopGot',{name:rcpShopName(it),amount:a||'—'}))+'" onclick="rcpShopGot('+i+',this)"><span class="rcp-box" aria-hidden="true">'+(on?icon('check',16):'')+'</span></button>'+
     '<button type="button" class="rcp-shopit" onclick="go(\'shopitem\',{k:'+esc(JSON.stringify(it.key))+'})">'+
       '<span class="k-pic">'+rcpShopPic(it)+'</span>'+
-      '<span class="k-main"><span class="k-label">'+(it.txt?usr(it.txt):fName(rcpShopFood(it)))+'</span>'+(sub?'<span class="k-sub">'+esc(sub)+'</span>':'')+'</span>'+
+      '<span class="k-main"><span class="k-label">'+(it.txt?'<span translate="no">'+usr(it.txt)+'</span>':fName(rcpShopFood(it)))+'</span>'+(sub?'<span class="k-sub">'+esc(sub)+'</span>':'')+'</span>'+
       (a?'<b class="rcp-g num">'+esc(a)+'</b>':'')+'</button></div>';
 }
 function viewRcpShopTab(){
@@ -519,7 +519,7 @@ function rcpShopAgainBlock(){
   const plus=function(js,name){return'<button type="button" class="iconbtn plain" aria-label="'+esc(t('recipes.shopPut',{name:name}))+'" onclick="'+js+'">'+icon('plus',20)+'</button>'};
   return'<div class="k-stack">'+(r.length?'<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.shopRecent'))+'</h3>'+uiList(r.map(function(x){
       const it={key:x.key,base:x.b,own:x.f,txt:x.t,g:x.g,n:x.n};
-      return uiRow({raw:true,pic:rcpShopPic(it),label:x.t?usr(x.t):fName(rcpShopFood(it)),sub:esc(rcpShopAmt(it)),end:plus('rcpShopAgain('+esc(JSON.stringify(x.key))+')',rcpShopName(it))});
+      return uiRow({raw:true,pic:rcpShopPic(it),label:x.t?'<span translate="no">'+usr(x.t)+'</span>':fName(rcpShopFood(it)),sub:esc(rcpShopAmt(it)),end:plus('rcpShopAgain('+esc(JSON.stringify(x.key))+')',rcpShopName(it))});
     }))+'</div>':'')+
     (u.length?'<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.shopUsual'))+'</h3>'+uiList(u.map(function(x){
       const b=baseById(x.base);
