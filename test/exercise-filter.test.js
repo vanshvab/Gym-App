@@ -306,15 +306,13 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         const lit=rows.filter(rw=>{const f=rw.querySelector('.exthumb.mt .bpl-t');return f&&f.style.backgroundPosition.split(',').length>1});
         /* A movement that names no muscle (a warm-up, a stretch, jumping jacks) shows what it is instead, or the body unlit. */
         const none=rows.filter(rw=>!rw.querySelector('.exthumb').getAttribute('aria-label')).length;
-        /* the 8 movements whose own icon Ivan approved, 28 Dec (EX_ICON_OWN): the picture of the movement, not the lit body */
-        const own=rows.filter(rw=>rw.querySelector('.exthumb img.exown')).length;
         const from=[...new Set(rows.map(rw=>rw.querySelector('.exthumb .bpl-t')).filter(Boolean).map(f=>getComputedStyle(f).getPropertyValue('--bpl')))];
         const heavy=rows.filter(rw=>rw.querySelector('.exthumb').innerHTML.length>1500).length;
         const noMus=CAT.filter(e=>!(e.pri||[]).some(k=>MUS[k]))[0];
-        return {rows:rows.length,lit:lit.length,none,own,from,heavy,noMus:noMus?exPic(noMus,48):''};
+        return {rows:rows.length,lit:lit.length,none,from,heavy,noMus:noMus?exPic(noMus,48):''};
       });
       ok(r.rows>=40,'premise: a page of rows ('+r.rows+')');
-      is(r.lit,r.rows-r.none-r.own,'rows with their muscle lit ('+r.own+' show their own icon)');
+      is(r.lit,r.rows-r.none,'rows with their muscle lit');
       ok(r.none<r.rows/2,'premise: most rows name a muscle ('+r.none+' of '+r.rows+' do not)');
       is(r.from.length,1,'all from one picture: '+r.from);
       is(r.heavy,0,'a row carries the drawing itself instead of pointing at it');

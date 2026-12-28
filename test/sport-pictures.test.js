@@ -17,9 +17,7 @@ const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const ROOT=path.join(__dirname,'..'), DIR=path.join(ROOT,'public/img/sport');
 /* the 26 written by hand from the catalogue as Ivan was shown it */
-const ALL='gym bike run swim hike walk climb snow xcski kayak canoe sup row padel tennis squash badminton tabletennis pickleball football basketball volleyball yoga pilates meditate martial'.split(' ')
-  /* and the trail run's own picture (Ivan, 28 Dec), a picture only: the sport stays run */
-  .concat('trail');
+const ALL='gym bike run swim hike walk climb snow xcski kayak canoe sup row padel tennis squash badminton tabletennis pickleball football basketball volleyball yoga pilates meditate martial'.split(' ');
 const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts
   .filter(a=>a.date<='2025-02-28').map((a,i)=>Object.assign({id:'sp'+i},a));
 let pass=0,fail=0;
@@ -27,7 +25,7 @@ const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++
 const ok=(c,m)=>{if(!c)throw new Error(m)};
 
 (async()=>{
-  await t('the folder holds exactly the 26 sports and the trail run',()=>{
+  await t('the folder holds exactly the 26 sports',()=>{
     const want=ALL.map(k=>k+'.webp').sort().join(' ');
     ok(fs.readdirSync(DIR).sort().join(' ')===(want+' light').split(' ').sort().join(' '),fs.readdirSync(DIR).join(' '));
     ok(fs.readdirSync(DIR+'/light').sort().join(' ')===want,fs.readdirSync(DIR+'/light').join(' '));
@@ -68,7 +66,7 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
       r.forEach(x=>{ok(x.svg,x.k+' has no icon under it');ok(x.k==='other'?!x.img:x.img==='/img/sport/'+x.k+'.webp /img/sport/light/'+x.k+'.webp',x.k+' → '+x.img)});
     });
     /* the history sheet, one real row per kind, each scrolled to so that a lazy picture is asked for */
-    const seen=k=>pg.evaluate(async k=>{const a=ST.activities.find(x=>k==='trail'?x.gtype==='trail_running':x.type===k&&x.gtype!=='trail_running');actAllSheet();
+    const seen=k=>pg.evaluate(async k=>{const a=ST.activities.find(x=>x.type===k);actAllSheet();
       const row=[...document.querySelectorAll('#scrim .actrow')].find(b=>b.getAttribute('onclick').indexOf("'"+safeId(a.id)+"'")>=0);
       row.scrollIntoView({block:'center'});const im=[...row.querySelectorAll('img')].find(e=>getComputedStyle(e).display!=='none');
       for(let i=0;im&&!im.complete&&i<100;i++)await new Promise(r=>setTimeout(r,20));
@@ -77,11 +75,6 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
     await t(th+': the history shows a run, a ride, a swim and a hike as the mannequin, filling a 44 px tile',async()=>{
       for(const k of ['run','bike','swim','hike']){const x=await seen(k);
         ok(x.src==='/img/sport/'+(th==='light'?'light/':'')+k+'.webp'&&x.w===160,k+': '+JSON.stringify(x));ok(x.tile.join()==='44,44'&&x.box.join()==='44,44'&&x.cover,k+': '+JSON.stringify(x))}
-    });
-    /* Ivan, 28 Dec: «зробити один для trail run, тому що цієї фотографії нема» — one of the two real trail runs */
-    await t(th+': a trail run shows the trail runner, not the road runner',async()=>{
-      const x=await seen('trail');
-      ok(x.src==='/img/sport/'+(th==='light'?'light/':'')+'trail.webp'&&x.w===160&&x.cover,JSON.stringify(x));
     });
     await t(th+': a snowboard day is not drawn as a skier — it keeps its emoji',async()=>{
       const x=await seen('snowboard');ok(!x.src&&x.emoji==='\u{1F3C2}',JSON.stringify(x));

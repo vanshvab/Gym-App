@@ -15,7 +15,7 @@
    marks a sport, never a verdict: ok / warn / bad keep their word or icon.
 
    Strings only, no DOM. */
-const SPORT_FAMILY={gym:'gym',bike:'bike',run:'run',trail:'run',swim:'swim',
+const SPORT_FAMILY={gym:'gym',bike:'bike',run:'run',swim:'swim',
   hike:'foot',walk:'foot',climb:'foot', snow:'snow',xcski:'snow', kayak:'water',canoe:'water',sup:'water',row:'water',
   padel:'ball',tennis:'ball',squash:'ball',badminton:'ball',tabletennis:'ball',pickleball:'ball',football:'ball',basketball:'ball',volleyball:'ball',
   yoga:'mind',pilates:'mind',meditate:'mind', martial:'martial'};
@@ -29,10 +29,7 @@ const sportIn=(k,html)=>'<div class="sportin"'+sportAttr(k)+'>'+html+'</div>';
    against this list by test/sport-pictures.test.js. sportImg() is laid over what the tile already shows, so
    a sport with no picture, a picture still loading and one that failed all show the icon, never an empty tile. */
 const SPORT_IMG=['gym','bike','run','swim','hike','walk','climb','snow','xcski','kayak','canoe','sup','row','padel','tennis','squash',
-  'badminton','tabletennis','pickleball','football','basketball','volleyball','yoga','pilates','meditate','martial',
-  /* a trail run is running (its sport, stats and colour stay run's); only its picture is its own (Ivan, 28 Dec: «зробити один для
-     trail run, тому що цієї фотографії нема») */
-  'trail'];
+  'badminton','tabletennis','pickleball','football','basketball','volleyball','yoga','pilates','meditate','martial'];
 const sportImg=k=>SPORT_IMG.indexOf(k)<0?'':[['dk',''],['lt','light/']].map(x=>'<img class="sp-img pic-'+x[0]+'" src="/img/sport/'+x[1]+k+'.webp" alt="" width="44" height="44" loading="lazy" decoding="async" onerror="this.remove()">').join('');
 /* A sport's tile in a row: its picture over its icon. */
 const sportPic=k=>'<span class="k-ic"'+sportAttr(k)+' aria-hidden="true">'+icon(smoIc(k),20)+sportImg(k)+'</span>';
@@ -42,8 +39,7 @@ const sportPic=k=>'<span class="k-ic"'+sportAttr(k)+' aria-hidden="true">'+icon(
 const SPORT_TILED=['swim','hike','climb','snow','kayak','squash','badminton','tabletennis','pickleball','football','basketball'];
 const sportBigSrc=k=>SPORT_IMG.indexOf(k)<0?'':'/img/sport-big/'+k+'.webp';
 /* The same for one activity, over its emoji. A snowboarder is not a skier: that kind keeps its emoji. */
-const actImg=a=>{if(cardioDef(a&&a.mach))return cardioImg(a.mach);const w=String(a&&a.type)+' '+String(a&&a.gtype||'');
-  if(/snowboard/.test(w))return '';const k=sportOfAct(a);return sportImg(k==='run'&&/trail/i.test(w)?'trail':k)};
+const actImg=a=>cardioDef(a&&a.mach)?cardioImg(a.mach):/snowboard/.test(String(a&&a.type)+' '+String(a&&a.gtype||''))?'':sportImg(sportOfAct(a));
 /* The sport of an activity: the treadmill is running, the exercise bike cycling (domain/endur-stats.js), and the rest
    is what its watch word or kind names (smoNamed, domain/sport-modes.js). */
 const sportOfAct=a=>{const c=cardioDef(a&&a.mach);if(c&&c.mode==='other')return c.fam;const s=actSport(a&&a.type);return s==='other'?smoNamed(a)||'other':s};

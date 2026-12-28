@@ -46,7 +46,7 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
     ok(rows.n>5&&rows.plate===rows.n&&rows.old===0&&rows.bg.indexOf('thumb-'+(sex==='m'?'man':'woman')+'-'+theme)>=0,tag+': all '+rows.n+' rows of the exercise list are the new figure from its own file');
     /* and the tile holds that figure, not a corner of its file: a bench press lights violet in the upper middle of its
        tile and nothing at the bottom corners (the first build drew the whole file at its own size) */
-    const spot=await p.evaluate(async()=>{const d=document.createElement('div');d.id='spot';d.style.cssText='position:fixed;left:0;top:0;z-index:9999;background:#808080';d.innerHTML=exPic(exById('s_dumbbell_bench_press'),48,{place:'catalogue'});document.body.appendChild(d);await new Promise(r=>setTimeout(r,200));return 1});
+    const spot=await p.evaluate(async()=>{const d=document.createElement('div');d.id='spot';d.style.cssText='position:fixed;left:0;top:0;z-index:9999;background:#808080';d.innerHTML=exPic(exById('s_bench_press'),48,{place:'catalogue'});document.body.appendChild(d);await new Promise(r=>setTimeout(r,200));return 1});
     const png=await p.screenshot({clip:{x:0,y:0,width:48,height:48}});
     const px=await p.evaluate(async b=>{document.getElementById('spot').remove();const i=new Image();i.src='data:image/png;base64,'+b;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);
       const violet=(x0,y0,x1,y1)=>{const d=g.getImageData(x0*i.width,y0*i.height,(x1-x0)*i.width,(y1-y0)*i.height).data;let n=0;for(let k=0;k<d.length;k+=4)if(d[k+2]-d[k+1]>35)n++;return n/(d.length/4)};

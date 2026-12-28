@@ -65,9 +65,12 @@ let EX_THUMB_PHOTO=false;
    зрозуміло було що то за вправа». For these movements the thumbnail, everywhere a movement is shown or picked, is our own
    picture of the mannequin doing it (public/media/ex/icon/<id>.webp, 192 px, cut square around the figure); like the
    cardio figures it is the mannequin, not a photo, so it shows with EX_THUMB_PHOTO off. The lit mannequin stays under it
-   until it has loaded, and comes back if it fails. */
+   until it has loaded, and comes back if it fails. Then, the same night: «Так краще», «Але поки лиши як було» — so it
+   is off, and the list shows the lit mannequin as before; it comes on only on his word. A test turns it on for a moment
+   to keep the pictures drawable, so it is a let. */
+let EX_ICON_OWN_ON=false;
 const EX_ICON_OWN=['s_bench_press','s_lat_pulldown','s_seated_cable_row','s_barbell_row','s_pull_up','s_back_squat','s_deadlift','s_overhead_press'];
-const exIconOwn=e=>e&&e.id&&EX_ICON_OWN.indexOf(e.id)>=0?'/media/ex/icon/'+e.id+'.webp':'';
+const exIconOwn=e=>EX_ICON_OWN_ON&&e&&e.id&&EX_ICON_OWN.indexOf(e.id)>=0?'/media/ex/icon/'+e.id+'.webp':'';
 function exPic(e,size,o){
   /* A movement known only by its name (a friend's post, an old import) is looked up by it before anything is drawn. */
   if(e&&!e.id&&e.name&&!musIconKey(e))e=exByNameFig(e);

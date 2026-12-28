@@ -27,7 +27,7 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
 
 /* What the thumbnails on the page are: how many, and the ones that are not the mannequin or the equipment drawing. */
 const READ="(function(sel){const b=[...document.querySelectorAll(sel+' .exthumb')];"+
-  "return{n:b.length,photo:b.filter(x=>x.querySelector('img:not([src^=\"/img/eq/cardio/\"]):not([src^=\"/media/ex/icon/\"])')||(x.classList.contains('ph')&&!x.querySelector('img'))).length,"+
+  "return{n:b.length,photo:b.filter(x=>x.querySelector('img:not([src^=\"/img/eq/cardio/\"])')||(x.classList.contains('ph')&&!x.querySelector('img'))).length,"+
   "other:b.filter(x=>!x.querySelector('i.exart')).length}})";
 
 (async()=>{
@@ -63,17 +63,19 @@ const READ="(function(sel){const b=[...document.querySelectorAll(sel+' .exthumb'
     await look('the exercise list','#view');
 
     /* the one maker of thumbnails, for every photographed movement, at the sizes the screens ask for */
-    const all=await a.value("(function(){const ids=Object.keys(EXIMG).filter(id=>exById(id)&&EX_ICON_OWN.indexOf(id)<0);let bad=[];"+
+    const all=await a.value("(function(){const ids=Object.keys(EXIMG).filter(id=>exById(id));let bad=[];"+
       "ids.forEach(id=>[32,34,36,40,44,48,64].forEach(s=>{const h=exPic(exById(id),s);if(EX_FIG[id]?/<img src=\"(?!\\/img\\/eq\\/cardio\\/)/.test(h):/<img|\\bph\\b/.test(h))bad.push(id+'@'+s)}));return{n:ids.length,bad:bad.slice(0,5),nbad:bad.length}})()");
     must(all.n>=100,'premise: the photo set covers 100+ movements, got '+all.n);
     is({nbad:all.nbad,bad:all.bad},{nbad:0,bad:[]},lang+': exPic draws no photo for any of the '+all.n+' photographed movements');
 
-    /* Ivan, 28 Dec: «Фото які ми робили на рекрафт… То на іконку. Щоб зрозуміло було що то за вправа» — our own
-       picture of the mannequin doing the movement is its icon, at every size, and nothing else's */
-    const own=await a.value("(function(){let bad=[];EX_ICON_OWN.forEach(id=>[32,40,44,64].forEach(s=>{const h=exPic(exById(id),s);"+
+    /* Ivan, 28 Dec: «Фото які ми робили на рекрафт… То на іконку», then «Але поки лиши як було»: our own pictures of the
+       mannequin doing the movement are kept, switched off (EX_ICON_OWN_ON). Off, no movement shows one; on, the 8 he
+       approved show theirs at every size, and a movement without one does not */
+    const own=await a.value("(function(){const off=EX_ICON_OWN.filter(id=>exPic(exById(id),40).indexOf('/media/ex/icon/')>=0);"+
+      "EX_ICON_OWN_ON=true;let bad=[];EX_ICON_OWN.forEach(id=>[32,40,44,64].forEach(s=>{const h=exPic(exById(id),s);"+
       "if(h.indexOf('/media/ex/icon/'+id+'.webp')<0||h.indexOf('free-exercise-db')>=0)bad.push(id+'@'+s)}));"+
-      "const other=exPic(exById('s_leg_press'),40);return{n:EX_ICON_OWN.length,bad:bad,other:other.indexOf('/media/ex/icon/')>=0}})()");
-    is({n:own.n,bad:own.bad,other:own.other},{n:8,bad:[],other:false},lang+': the 8 movements Ivan approved show our own icon, and a movement without one does not');
+      "const other=exPic(exById('s_leg_press'),40);EX_ICON_OWN_ON=false;return{n:EX_ICON_OWN.length,off:off,bad:bad,other:other.indexOf('/media/ex/icon/')>=0}})()");
+    is({n:own.n,off:own.off,bad:own.bad,other:own.other},{n:8,off:[],bad:[],other:false},lang+': our own icons are off for now, and when on the 8 movements Ivan approved show theirs');
     await a.value("(ST.draft=null,save(),1)");
     is(a.clean(),true,lang+': nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
