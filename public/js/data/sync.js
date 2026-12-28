@@ -1062,6 +1062,8 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   ['settings','ibeep'],
   /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */
   ['settings','cards'],
+  /* Learning the app (ui/guide.js): the start card closed, tips off, each tip closed — each key one answer, false included. */
+  ['settings','guide'],
   /* What the comparison of two periods shows (domain/compare-sets.js): each set one answer, deleted (false) included. */
   ['settings','duo'],
   /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
