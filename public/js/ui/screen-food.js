@@ -133,7 +133,7 @@ function phaseCard(ck){
   if(ph.fresh)
     return'<button class="card phfresh" style="margin-top:14px;width:100%;text-align:left" onclick="phaseSheet()">'+
       head+'</div>'+
-      '<b class="sm" style="font-size:15px;display:block;margin-top:2px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
+      '<b class="sm" style="font-size:calc(15px + 15px*(var(--ts,1) - 1));display:block;margin-top:2px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
       '<div class="tiny" style="margin-top:6px;color:var(--warn)">'+
         esc(tr('Темп ще не обрано, тому денні цілі лишились від попередньої фази.'))+'</div>'+
       '<div class="phcta">'+icon('plus',16)+'<span>'+esc(tr('Обрати темп'))+'</span></div>'+
@@ -154,7 +154,7 @@ function phaseCard(ck){
   return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="go(\'strategy\')">'+
     head+'<span class="tiny dim">'+esc(tr('Стратегія'))+' ›</span></div>'+
     '<div class="row wrap" style="gap:8px;align-items:center;margin-top:2px">'+
-      '<b class="sm" style="font-size:15px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
+      '<b class="sm" style="font-size:calc(15px + 15px*(var(--ts,1) - 1))">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
       '<span class="pill">'+when+'</span></div>'+
     (ph.kind==='maintain'?'':'<div class="tiny muted num" style="margin-top:6px">'+rate+'</div>')+
     phaseNextLine(ph)+
@@ -359,7 +359,7 @@ function phaseBody(){
     (phaseHeld()?'':'<div class="sectitle">'+esc(t('food.phPace'))+'</div>'+phasePaceCard(w));
   if(cur&&cur.why&&cur.why.length)
     h+='<details class="why"><summary>'+esc(t('food.phWhy'))+'</summary>'+cur.why.map(y=>'<p>'+esc(y.t)+
-      '<span>'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</span></p>').join('')+'</details>';
+      '<span>'+esc(dietSrcLine(y.src))+'</span></p>').join('')+'</details>';
   h+=phaseDuration()+
     phaseHead('food.phCalc','calc')+
     '<div class="k-list phcalc"><label class="k-row"><span class="k-main"><span class="k-label">'+esc(t('food.phBf'))+'</span></span>'+
@@ -1073,12 +1073,26 @@ function blockGo(b,a){
     {kind:'ok',action:{label:t('train.undo'),fn:function(){restoreMoved(was);render()}}});
   return true;
 }
+/* While a food is held its card does not cut it off, and it stands over the hours and the cards. */
+function foodOut(row,on){[row.closest('.tlcard'),row.closest('.tlr,.fmeal')].forEach(function(e){if(e)e.classList.toggle('dragfrom',on)})}
+function foodGlide(id){
+  const row=document.querySelector('.tlitem[data-id="'+id+'"]'); if(!row||dragCalm())return;
+  foodOut(row,true);row.classList.add('dragging');
+  setTimeout(function(){foodOut(row,false);row.classList.remove('dragging')},DRAG_MS);
+}
 function mealDrag(){
   if(typeof document==='undefined'||mealDrag.on)return; mealDrag.on=true;
-  let hold=null, x0=0, y0=0, pid=null, cand=null, raf=null, lx=0, ly=0, gapT=null, gapEl=null, opened=false;
-  const clear=function(){
-    document.querySelectorAll('.fmeal.drop,.tlr.drop,.tlitem.dropb').forEach(function(e){e.classList.remove('drop','dropb')});
-    const l=document.querySelector('.fmlist.dropend');if(l)l.classList.remove('dropend');
+  /* The rules of every drag and the shared pieces: ui/drag-sort.js. What it can be dropped on is measured when it lifts
+     (and when a folded run opens), in the page's own coordinates; a frame then only moves what is held. */
+  let hold=null, x0=0, y0=0, pid=null, cand=null, lx=0, ly=0, gapT=null, gapEl=null, opened=false, marks=[], cards=[], hours=[], gaps=[];
+  const mark=function(l){
+    if(l.length===marks.length&&l.every(function(m,i){return m[0]===marks[i][0]&&m[1]===marks[i][1]}))return;
+    marks.forEach(function(m){m[0].classList.remove(m[1])});l.forEach(function(m){m[0].classList.add(m[1])});marks=l;
+  };
+  const measure=function(){
+    const y=window.scrollY, box=function(e){const r=e.getBoundingClientRect();return{e:e,x:r.left,x1:r.right,y:r.top+y,y1:r.bottom+y}}, all=function(q){return[].slice.call(document.querySelectorAll(q)).map(box)};
+    hours=all('.tl .tlr[data-h]');gaps=all('.tl .tlr.gap');
+    cards=all('.fmeal').map(function(c){c.list=c.e.querySelector('.fmlist');c.rows=[].slice.call(c.e.querySelectorAll('.tlitem')).filter(function(r){return r!==FDRAG.el}).map(box);return c});
   };
   /* A folded run under the finger opens after a moment, so any hour in it can be dropped on. Only the drawing
      opens: the redraw after the drop folds it again. */
@@ -1086,8 +1100,8 @@ function mealDrag(){
     if(!FDRAG||!g.isConnected)return;
     const win=(typeof mwOn==='function'&&mwOn())?mealWindows({}):null;
     let h='';for(let i=+g.dataset.a;i<=+g.dataset.b;i++)h+=hourRow(hourLabel(i),[],i,win?win[i]:null,null);
-    g.outerHTML=h; opened=true;
-    haptic('tap');aim();
+    g.outerHTML=h; opened=true; marks=[]; measure();
+    haptic('tap');aim(true);
   };
   const overGap=function(g){
     if(g===gapEl)return;
@@ -1095,65 +1109,70 @@ function mealDrag(){
     if(g)gapT=setTimeout(function(){gapEl=null;openGap(g)},450);
   };
   const target=function(x,y){
-    clear();
-    const el=document.elementFromPoint(x,y), near=function(s){return el&&el.closest?el.closest(s):null};
-    if(FDRAG.blk)overGap(near('.tl .tlr.gap'));
+    const d=FDRAG, Y=y+window.scrollY, on=y>=d.pin&&y<=d.low, over=function(l){return on&&l.find(function(b){return x>=b.x&&x<=b.x1&&Y>=b.y&&Y<b.y1})||null}, no=function(){mark([]);return null};
+    if(d.blk){const g=over(gaps);overGap(g&&g.e)}
     /* On the hours: the hour under the finger, and for one food the quarter of it
        by how far down that hour's row the finger is. */
-    const tr=near('.tl .tlr[data-h]');
+    const tr=over(hours);
     if(tr){
-      const hh=+tr.dataset.h;
-      if(FDRAG.blk){const m=tr.dataset.mid;if(hh===FDRAG.blk.h&&(!m||m===FDRAG.blk.mid))return null;tr.classList.add('drop');return m?{h:hh,mid:m}:{h:hh}}
-      tr.classList.add('drop');
-      const r=tr.getBoundingClientRect();
-      return{t:hh*60+Math.max(0,Math.min(3,Math.floor((y-r.top)/Math.max(1,r.height)*4)))*15};
+      const hh=+tr.e.dataset.h;
+      if(d.blk){const m=tr.e.dataset.mid;if(hh===d.blk.h&&(!m||m===d.blk.mid))return no();mark([[tr.e,'drop']]);return m?{h:hh,mid:m}:{h:hh}}
+      mark([[tr.e,'drop']]);
+      return{t:hh*60+Math.max(0,Math.min(3,Math.floor((Y-tr.y)/Math.max(1,tr.y1-tr.y)*4)))*15};
     }
-    const card=near('.fmeal');
-    if(!card)return null;
-    if(FDRAG.blk){if(card.dataset.mid===FDRAG.blk.mid||card.dataset.mid==='_none')return null;
-      card.classList.add('drop');card.querySelector('.fmlist').classList.add('dropend');return{mid:card.dataset.mid}}
-    card.classList.add('drop');
-    const rows=[...card.querySelectorAll('.tlitem')].filter(function(r){return r!==FDRAG.el});
-    let idx=rows.length;
-    for(let k=0;k<rows.length;k++){const r=rows[k].getBoundingClientRect();if(y<r.top+r.height/2){idx=k;break}}
-    if(idx<rows.length)rows[idx].classList.add('dropb');else card.querySelector('.fmlist').classList.add('dropend');
-    return{mid:card.dataset.mid,idx:idx};
+    const card=over(cards);
+    if(!card)return no();
+    const mid=card.e.dataset.mid;
+    if(d.blk){if(mid===d.blk.mid||mid==='_none')return no();
+      mark([[card.e,'drop'],[card.list,'dropend']]);return{mid:mid}}
+    let idx=card.rows.findIndex(function(r){return Y<(r.y+r.y1)/2}); if(idx<0)idx=card.rows.length;
+    mark([[card.e,'drop'],idx<card.rows.length?[card.rows[idx].e,'dropb']:[card.list,'dropend']]);
+    return{mid:mid,idx:idx};
   };
-  /* The food's own row, or the block's tag, under the finger. */
+  /* The food's own row, or the block's tag, under the finger, and never off the screen. */
   const follow=function(){
-    if(!FDRAG.blk){FDRAG.el.style.transform='translateY('+(ly-FDRAG.oy)+'px)';return}
-    const g=FDRAG.tag, w=g.offsetWidth, h=g.offsetHeight;
-    g.style.transform='translate('+Math.max(8,Math.min(innerWidth-w-8,lx-w/2))+'px,'+Math.max(8,ly-h-28)+'px)';
+    const d=FDRAG;
+    if(!d.blk){
+      const y=dragClamp(d.y+ly-y0,d.pin+4,d.low-8-d.h)-d.y+window.scrollY-d.s0;
+      if(y!==d.py){d.py=y;d.el.style.transform='translateY('+y+'px)'}
+      return;
+    }
+    if(!d.w){d.w=d.tag.offsetWidth;d.h=d.tag.offsetHeight}
+    d.tag.style.transform='translate('+dragClamp(lx-d.w/2,DRAG_SIDE,innerWidth-DRAG_SIDE-d.w)+'px,'+Math.max(8,ly-d.h-28)+'px)';
   };
   const aim=function(){
-    const tg=target(lx,ly), was=FDRAG.t, same=function(k){return(tg&&tg[k])===(was&&was[k])};
-    if(tg&&!(was&&same('mid')&&same('idx')&&same('t')&&same('h')))haptic('tap');
+    const tg=target(lx,ly), was=FDRAG.t, same=function(k){return(tg&&tg[k])===(was&&was[k])}, moved=!(same('mid')&&same('idx')&&same('t')&&same('h'));
+    if(tg&&moved)haptic('tap');
     FDRAG.t=tg;
-    if(FDRAG.blk){
-      const a=FDRAG.aim=tg?blockAim(FDRAG.blk,tg):null;
-      FDRAG.tag.querySelector('small').textContent=!a?t('food.blockHint'):a.name?t('food.blockInto',{meal:a.name,time:hmOf(a.t)}):hmOf(a.t);
-      follow();
+    if(FDRAG.blk&&moved){
+      const a=FDRAG.aim=tg?blockAim(FDRAG.blk,tg):null, tx=!a?t('food.blockHint'):a.name?t('food.blockInto',{meal:a.name,time:hmOf(a.t)}):hmOf(a.t), sm=FDRAG.tag.querySelector('small');
+      if(sm.textContent!==tx){sm.textContent=tx;FDRAG.w=0}
     }
   };
-  const edge=function(){
-    raf=null; if(!FDRAG)return;
-    const h=window.innerHeight, top=FDRAG.top, v=ly<top?-(top-ly)/6:ly>h-150?(ly-(h-150))/6:0;
-    if(v){window.scrollBy(0,v);FDRAG.oy-=v;if(FDRAG.blk)aim();raf=requestAnimationFrame(edge)}
+  const frame=function(ms){
+    const d=FDRAG; if(!d)return;
+    const v=ly<d.top?-(d.top-ly)/6:ly>innerHeight-150?(ly-(innerHeight-150))/6:0;
+    if(v&&ms){d.rest+=v*ms/16.7;const st=Math.trunc(d.rest);d.rest-=st;if(st)window.scrollBy(0,st)}
+    const y=window.scrollY; if(lx===d.fx&&ly===d.fy&&y===d.fs)return;
+    d.fx=lx;d.fy=ly;d.fs=y; aim();follow();
   };
   document.addEventListener('pointerdown',function(e){
+    dragLanded();
     if(FDRAG||!e.isPrimary||!e.target.closest||e.target.closest('.del'))return;
     const row=e.target.closest('.fmeal .tlitem, .tl .tlitem'), blk=row?null:e.target.closest('.fmeal:not([data-mid="_none"]), .tl .tlr.has[data-h]');
     if(!row&&!blk)return;
     x0=lx=e.clientX;y0=ly=e.clientY;pid=e.pointerId;cand=row||blk;FDRAGGED=false;
     clearTimeout(hold);
     hold=setTimeout(function(){
-      if(!cand)return;
+      if(!cand||!cand.isConnected)return;
       const b=blk?blockOf(blk.dataset.h!=null?+blk.dataset.h:null,blk.dataset.mid):null;
       if(blk&&!b)return;
       /* The swipe that deletes is waiting on the same finger: let it go. */
       try{document.dispatchEvent(new PointerEvent('pointercancel',{pointerId:pid,isPrimary:true,bubbles:true}))}catch(_){}
-      const pin=document.querySelector('.daystrip'), pb=pin?pin.getBoundingClientRect().bottom:0;
-      FDRAG={el:cand,id:cand.dataset.id,oy:y0,t:null,blk:b,top:b?Math.max(90,Math.min(pb+30,innerHeight/3)):90};
+      const pin=document.querySelector('.daystrip'), pb=pin?pin.getBoundingClientRect().bottom:0, bar=document.querySelector('#tabbar'), cr=cand.getBoundingClientRect();
+      FDRAG={el:cand,id:cand.dataset.id,t:null,blk:b,top:b?Math.max(90,Math.min(pb+30,innerHeight/3)):90,rest:0,s0:window.scrollY,y:cr.top,h:b?0:cr.height,
+        pin:pb>0&&pb<innerHeight/3?pb:0,low:bar&&bar.offsetHeight?bar.getBoundingClientRect().top:innerHeight};
+      measure();
       opened=false;
       if(b){
         /* The tap that ends a hold is not a tap on what was held. */
@@ -1162,8 +1181,9 @@ function mealDrag(){
         const g=FDRAG.tag=document.createElement('div');g.className='blktag';
         g.innerHTML=foodIcon(b.items[0].en||b.items[0].name,28)+'<span><b>'+esc(b.name)+'</b><small class="num">'+esc(t('food.blockHint'))+'</small></span>';
         document.body.appendChild(g);follow();
-      }else cand.classList.add('dragging');
+      }else{cand.classList.add('dragging');foodOut(cand,true)}
       haptic('tap');
+      dragLoop(FDRAG,frame);
     },420);
   },{capture:true});
   document.addEventListener('pointermove',function(e){
@@ -1171,9 +1191,6 @@ function mealDrag(){
     if(!FDRAG){if(cand&&Math.hypot(e.clientX-x0,e.clientY-y0)>8){clearTimeout(hold);cand=null}return}
     FDRAGGED=true;
     lx=e.clientX;ly=e.clientY;
-    if(!FDRAG.blk)follow();
-    aim();
-    if(!raf)raf=requestAnimationFrame(edge);
   },{capture:true});
   document.addEventListener('touchmove',function(e){if(FDRAG&&e.cancelable)e.preventDefault()},{passive:false});
   document.addEventListener('contextmenu',function(e){if(FDRAG)e.preventDefault()});
@@ -1184,24 +1201,31 @@ function mealDrag(){
     if(e&&e.pointerId!==pid&&e.isTrusted)return;
     clearTimeout(hold);cand=null;
     if(!FDRAG)return;
-    const d=FDRAG; FDRAG=null; clear();
-    clearTimeout(gapT);gapEl=null;
-    d.el.classList.remove('dragging','blkoff');d.el.style.transform='';if(d.tag)d.tag.remove();
-    let id=null;
-    if(e&&e.type==='pointerup'&&d.t){
-      if(d.blk){if(d.aim&&blockGo(d.blk,d.aim))id=safeId(d.blk.ids[0])}
-      else{
-        const e0=(ST.food.log||[]).find(function(x){return safeId(x.id)===d.id});
-        if(e0&&(d.t.t!=null?retimeFood(e0.id,d.t.t):moveFood(e0.id,d.t.mid,d.t.idx))){litTouch(e0.id);haptic('ok');render();id=d.id}
-      }
-    }
+    const d=FDRAG, up=!!(e&&e.type==='pointerup');
+    if(up)frame(0);                                // the last place of the finger, when no frame came after it
+    cancelAnimationFrame(d.raf);clearTimeout(gapT);gapEl=null;FDRAG=null;
+    setTimeout(function(){FDRAGGED=false},350);
+    const e0=!d.blk&&(ST.food.log||[]).find(function(x){return safeId(x.id)===d.id}), go=up&&d.t&&(d.blk?d.aim:e0);
+    const off=function(){mark([]);if(!d.blk)foodOut(d.el,false);d.el.classList.remove('dragging','blkoff','land');d.el.style.transition='';d.el.style.transform=''};
+    const gone=function(){if(!d.tag)return;const g=d.tag;g.style.transition='opacity '+DRAG_MS+'ms ease-out';g.style.opacity=0;setTimeout(function(){g.remove()},DRAG_MS)};
     /* Runs that opened under the finger fold again; what was dropped stays under it. */
-    if(opened){
+    const fold=function(id){
+      if(!opened)return;
       if(!id){render();id=safeId(d.blk.ids[0])}
       const r=document.querySelector('.tl .tlitem[data-id="'+id+'"]');
       if(r)window.scrollBy(0,r.getBoundingClientRect().top-Math.max(d.top+60,Math.min(innerHeight-260,ly)));
-    }
-    setTimeout(function(){FDRAGGED=false},350);
+    };
+    const home=function(){                         // back where it came from
+      mark([]);d.el.classList.add('land');d.el.style.transition='transform '+DRAG_MS+'ms '+DRAG_EASE;d.el.style.transform='translateY(0)';
+      dragLand(function(){off();dragRedraw(function(){fold(null)})});
+    };
+    if(d.blk){gone();if(!go){off();if(opened)dragRedraw(function(){fold(null)});dragFree();return}
+      dragRedraw(function(){off();fold(blockGo(d.blk,d.aim)?safeId(d.blk.ids[0]):null)});dragFree();return}
+    if(!go){home();return}
+    /* It glides from the finger into its new place. */
+    let ok=false;
+    dragRedraw(function(){ok=!!(d.t.t!=null?retimeFood(e0.id,d.t.t):moveFood(e0.id,d.t.mid,d.t.idx));if(ok){off();litTouch(e0.id);haptic('ok');render()}},function(){if(ok)foodGlide(d.id)});
+    if(!ok)home();else dragFree();
   };
   document.addEventListener('pointerup',end,{capture:true});
   document.addEventListener('pointercancel',function(e){if(e.isTrusted)end(e)},{capture:true});
@@ -3358,20 +3382,9 @@ function labelWait(step){
   sheet('<div id="label_wait"><h3>'+esc(t('food.labelWait'))+'</h3>'+
     uiWait(t(step===1?'food.labelStep1':'food.labelStep2'),{start:true})+'</div>');
 }
-/* Why the label could not be read, and the two ways on. */
+/* Why the label could not be read, in plain words, and the two ways on. What the model answered is not said (Ivan, 15 Dec). */
 const LABEL_FAIL={offline:'food.labelFail_offline',signin:'food.labelFail_signin',limit:'food.labelFail_limit',
   unread:'food.labelFail_unread',photo:'food.labelFail_photo',plan:'pro.labelNo',unset:'food.labelFail_unset',models:'food.labelFail_models'};
-const LABEL_MODEL={claude:'Claude'};
-const LABEL_WHY={unset:'food.labelWhy_unset',refused:'food.labelWhy_refused',down:'food.labelWhy_down',slow:'food.labelWhy_slow',
-  net:'food.labelWhy_net',shape:'food.labelWhy_shape',limit:'food.labelWhy_limit'};
-/* What each model did, one short phrase each — the real reason, shown under
-   the message: "Claude: refused the request (400 · invalid_request_error)". */
-function labelTries(tries){
-  return (tries||[]).map(function(x){
-    const said=x.status?x.status+(x.why?' · '+x.why:''):'';
-    return (LABEL_MODEL[x.model]||x.model)+': '+t(LABEL_WHY[x.what]||LABEL_WHY.down,{status:said});
-  }).join(' · ');
-}
 /* The main reason, from what the model did: not set up → the
    server is not configured; a model that answered without a table → the
    photo; refused, down, slow or unreachable → our side, not the photo. */
@@ -3386,12 +3399,10 @@ function labelWhy(tries){
 }
 /* A ceiling reached (worker aiRoom): said with when it can be tried again. */
 let LABEL_LIMIT=null;
-function labelFail(why,tries){
-  const detail=tries&&tries.length?labelTries(tries):'';
+function labelFail(why){
   const say=why==='limit'&&LABEL_LIMIT?aiLimitText(LABEL_LIMIT):t(why==='plan'&&storeApp()?'pro.labelNoApp':LABEL_FAIL[why]||LABEL_FAIL.unread);
   sheet('<div id="label_fail"><h3>'+esc(t('food.labelFailTitle'))+'</h3>'+
     '<p class="muted sm">'+esc(say)+'</p>'+
-    (detail?'<p class="tiny muted" id="label_why" style="margin:8px 0 0">'+esc(detail)+'</p>':'')+
     (LABEL_PHOTO&&why!=='plan'?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
     '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\',code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'+
     (why==='plan'&&!storeApp()?proMark('label','label'):'')+'</div>');
@@ -3439,7 +3450,7 @@ async function readLabel(blob){
        model asked. Fewer doubtful fields is better. */
     if(a.read&&(!best||a.read.fields.length<best.fields.length))best=a.read;
   }
-  if(!best){labelFail(labelWhy(tries),tries);return}
+  if(!best){labelFail(labelWhy(tries));return}
   labelForm(best);
 }
 /* The checked read in the form: doubtful fields marked, and a line saying what

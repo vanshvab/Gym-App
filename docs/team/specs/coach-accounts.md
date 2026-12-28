@@ -196,7 +196,7 @@ Rules:
 ### 1.4 Minors
 
 Ivan, 15 Dec (Q4): «Я думаю, що тренер може тренувати і шести на 16-річних, але зали приймають людей щось там 16 …
-зробити відповідно до європейської політики». **Coaching is open from 16.** GDPR Art. 8 sets 16 as the default age at
+зробити відповідно до європейської політики». **Since 28 Dec 2026 the whole app is 18 and over (Ivan), so there is no athlete under 18; the rest of this point is from before.** **Coaching is open from 16.** GDPR Art. 8 sets 16 as the default age at
 which a person consents alone to an online service; a member state may lower it to 13 (Norway chose 13), never raise
 it, so 16 needs no parental consent anywhere in the EEA. Under 16 is refused: no parental-consent flow is built. The
 grant route reads the birth year from the athlete's snapshot and refuses with `coach.age` when it says under 16; when it

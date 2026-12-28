@@ -1,28 +1,25 @@
-/* OVERHUMAN — the comparison rule on Ivan's own history (domain/compare.js)
+/* OVERHUMAN — the comparison rule on a whole training year (domain/compare.js)
 
-   Real data: the owner's full Hevy export (hevy-ivan-full-anon.csv, 145
-   workouts) through the real import adapter, and his Garmin history
-   (garmin-ivan-anon.json), both with their dates put back on the calendar
-   (+210 days, the shift the anonymiser applied — test/fixtures/real/README.md).
-   The clocks are the comparisons audit's (15 Dec 2026): Thu 3 Dec, Tue 17 Feb,
-   Tue 27 Oct and Tue 15 Dec. Only cmpPeriod() is asked; no screen is drawn.
+   The data: a full Hevy export (test/fixtures/made/hevy-full.csv, 202 workouts,
+   14 Apr 2025 – 26 Apr 2026) through the real import adapter, and a Garmin
+   history (garmin.json). Only cmpPeriod() is asked; no screen is drawn.
 
    The expected numbers are worked by hand from the sessions listed in the
-   comments (date, working sets), the audit's weekly table — read off the
-   screen the app drew, not off compare.js — and the calendar. The weekly and
+   comments (date, working sets) and the calendar. The weekly and
    monthly totals are first counted a second time here, from the CSV's own
    rows, so a change in the importer cannot move both sides at once.
 
-   What the audit saw, and what the rule says instead:
-     3 Dec, 1 yr: "▼ 88 sets vs the month before" — 10 sets in 3 days of
-       December against all 98 of November.
-     3 Dec, 12 wk: "▲ 10 sets vs the week before", green — against an empty week.
-     17 Feb, 12 wk: "20 sets ▼ 58 sets", amber — a Tuesday against a 78-set week.
-     27 Oct, 12 wk: "60 sets ▲ 28 sets", green — against one 32-set week.
+   What the comparisons audit saw (15 Dec 2026), and what the rule says instead,
+   each on a day of this year that has the same shape:
+     Thu 8 Jan, 1 yr: a few days of a new month against the whole month before.
+     Thu 8 Jan, 12 wk: a green rise — against an empty week (22 Dec had none).
+     Tue 17 Feb, 12 wk: a Tuesday against a whole week, amber.
+     Tue 13 Jan, 12 wk: one good week against one 22-set week, green.
+     Tue 12 May, 12 wk: nothing logged for two weeks.
 
      node test/compare-real.test.js                                         */
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const ROOT=path.join(__dirname,'..'), REAL=path.join(__dirname,'fixtures','real');
+const ROOT=path.join(__dirname,'..'), MADE=path.join(__dirname,'fixtures','made');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','core/lang.js',
   'domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js',
   'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
@@ -47,26 +44,21 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m+': ':'')+'got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 function near(a,b,m){if(a==null||b==null?a!==b:Math.abs(a-b)>1e-9)throw new Error((m?m+': ':'')+'got '+a+' want '+b)}
 
-/* ---------- the dates put back ---------- */
-const SHIFT=210, MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const shiftCsv=s=>s.replace(/"(\d{1,2}) (\w{3}) (\d{4}), (\d\d:\d\d)"/g,(m,d,mo,y,hm)=>{
-  const dt=new Date(Date.UTC(+y,MON.indexOf(mo),+d));dt.setUTCDate(dt.getUTCDate()+SHIFT);
-  return'"'+dt.getUTCDate()+' '+MON[dt.getUTCMonth()]+' '+dt.getUTCFullYear()+', '+hm+'"'});
-const CSV=shiftCsv(fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8'));
+const CSV=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
 
 const A=boot();
-ok(A.importCommit([A.importInspect('workouts.csv',CSV)],{}),'the real Hevy adapter refused the real file');
+ok(A.importCommit([A.importInspect('workouts.csv',CSV)],{}),'the Hevy adapter refused the file');
 const SS=A.ST.sessions.filter(A.sessionCounted);
 /* the series the screens will hand in: a session's working sets on its day */
 const SETS=SS.map(s=>({date:s.date,v:A.countSets([s])}));
 
 /* ---------- the totals counted a second time, from the CSV rows ----------
-   A working set is a row that is not a warm-up, nor Ivan's timed "Warm Up"
+   A working set is a row that is not a warm-up, nor the timed "Warm Up"
    block (audit T6, 15 Dec: one in nearly every session, no muscle), and carries
-   reps, seconds or kilometres. The import also sets aside five impossible rows (Machine Chest
-   Press, 59–81 reps, 8 Dec 2025, its `odd` list), two of them warm-ups; the
-   week of 8 Dec 2025 is checked without the other three. */
+   reps, seconds or kilometres. The import also sets aside five impossible rows (Chest
+   Press, 59–71 reps, 5 Jun 2025, its `odd` list), two of them warm-ups. */
 function csvRows(s){const out=[];let row=[],f='',q=false;
   for(let i=0;i<s.length;i++){const c=s[i];
     if(q){if(c==='"'&&s[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}
@@ -85,113 +77,116 @@ rows.slice(1).forEach(r=>{
 });
 const csvSum=(a,b)=>Object.keys(byDay).filter(d=>d>=a&&d<=b).reduce((s,d)=>s+byDay[d],0);
 
-t('the weekly sets of the audit\'s table are the CSV\'s own rows',()=>{
-  /* the audit's table (read off the drawn trend), less the one timed Warm Up block of each session (T6): Monday → sets */
-  const W={'2025-12-22':18,'2025-12-29':71,'2026-01-05':87,'2026-01-12':91,'2026-01-19':73,'2026-01-26':29,'2026-02-02':94,'2026-02-09':75,
-    '2026-08-31':53,'2026-09-07':49,'2026-09-14':45,'2026-09-21':0,'2026-09-28':0,'2026-10-05':47,'2026-10-12':30,'2026-10-19':57,'2026-10-26':20,
-    '2026-11-02':55,'2026-11-09':18,'2026-11-16':0,'2026-11-23':0,'2026-11-30':9};
+t('the weekly sets are the CSV\'s own rows',()=>{
+  /* less the one timed Warm Up block of each session (T6): Monday → sets */
+  const W={'2025-10-20':88,'2025-10-27':62,'2025-11-03':89,'2025-11-10':87,'2025-11-17':91,'2025-11-24':63,'2025-12-01':95,'2025-12-08':83,'2025-12-15':82,
+    '2025-12-22':0,'2025-12-29':22,'2026-01-05':92,'2026-01-12':35,'2026-01-19':85,'2026-01-26':68,'2026-02-02':70,'2026-02-09':47,'2026-02-16':65,
+    '2026-02-23':96,'2026-03-02':42,'2026-03-09':86,'2026-03-16':84,'2026-03-23':90,'2026-03-30':62,'2026-04-06':90,'2026-04-13':63,'2026-04-20':68};
   Object.keys(W).forEach(m=>is(csvSum(m,addD(m,6)),W[m],'week of '+m));
   /* and the app's series carries the same */
   Object.keys(W).forEach(m=>is(SETS.filter(p=>p.date>=m&&p.date<=addD(m,6)).reduce((s,p)=>s+p.v,0),W[m],'series, week of '+m));
-  /* 8 Dec 2025: of the five impossible rows two are warm-ups (left out above anyway), three are working sets */
-  is(csvSum('2025-12-08','2025-12-14')-3,99,'8 Dec 2025 without the three impossible working sets');
+  /* 2 Jun 2025: of the five impossible rows two are warm-ups (left out above anyway), three are working sets */
+  is(csvSum('2025-06-02','2025-06-08'),116,'2 Jun 2025 in the CSV');
+  is(SETS.filter(p=>p.date>='2025-06-02'&&p.date<='2025-06-08').reduce((s,p)=>s+p.v,0),113,'and without the three impossible working sets');
 });
 
-/* ---------- 3 Dec, 1 year ---------- */
-t('3 Dec, 1 yr: December\'s 9 sets in 3 days are held against the first 3 days of the months before, never all of November',()=>{
-  const c=A.cmpPeriod({series:SETS,period:'1y',unit:'sets',today:'2026-12-03'});
-  is(csvSum('2026-11-01','2026-11-30'),93,'November in the CSV');
-  is(c.last,{from:'2026-11-01',to:'2026-11-30',value:93},'the month judged is November, finished');
-  is([c.soFar.days,c.soFar.of,c.soFar.value],[3,31,9],'December so far: 2 Dec, 9 sets');
-  /* the 1st–3rd of Jan…Nov 2026: Jan 2 25 | Feb 2 23 + 3 17 = 40 | Mar 1 22 + 2 29 + 3 22 = 73 | Apr 1 28 |
-     May 0 | Jun 1 18 + 2 21 = 39 | Jul 1 11 | Aug 1 21 | Sep 1 11 | Oct 0 | Nov 1 20 → 268 / 11 */
-  is(c.soFar.sameN,11);near(c.soFar.sameDaysBefore,268/11);near(c.soFar.delta,9-268/11);
-  /* November against the ten months before it, Jan–Oct 2026:
-     305 + 271 + 538 + 409 + 261 + 254 + 243 + 170 + 122 + 134 = 2707 → 270.7 */
-  is(c.baseN,10);near(c.baseAvg,270.7);near(c.delta,93-270.7);
-  near(c.avg,(2707+93)/11);
+/* ---------- 8 Jan, 1 year ---------- */
+t('8 Jan, 1 yr: January\'s 65 sets in 8 days are held against the first 8 days of the months before, never all of December',()=>{
+  const c=A.cmpPeriod({series:SETS,period:'1y',unit:'sets',today:'2026-01-08'});
+  is(csvSum('2025-12-01','2025-12-31'),260,'December in the CSV');
+  is(c.last,{from:'2025-12-01',to:'2025-12-31',value:260},'the month judged is December, finished');
+  is([c.soFar.days,c.soFar.of,c.soFar.value],[8,31,65],'January so far: 4 Jan 22, 5 Jan 24, 8 Jan 19');
+  /* the 1st–8th of May…Dec 2025: May 22 + 23 + 22 + 24 = 91 | Jun 24 + 22 + 22 (25 less the three impossible) + 18 + 27 = 113 |
+     Jul 15 + 24 + 27 + 19 = 85 | Aug 22 + 26 + 21 + 18 + 18 + 21 + 15 = 141 | Sep 21 + 21 + 24 + 25 + 17 = 108 |
+     Oct 22 + 22 + 28 + 24 + 9 = 105 | Nov 23 + 15 + 27 + 24 = 89 | Dec 22 + 20 + 25 + 28 + 18 = 113 → 845 / 8 */
+  is(c.soFar.sameN,8);near(c.soFar.sameDaysBefore,845/8);near(c.soFar.delta,65-845/8);
+  /* December against the seven months before it, May–Nov 2025 (April is not whole):
+     428 + 409 + 416 + 463 + 366 + 357 + 330 = 2769 */
+  is(c.baseN,7);near(c.baseAvg,2769/7);near(c.delta,260-2769/7);
+  near(c.avg,(2769+260)/8);
   is(c.tone,'neutral','sets are never coloured');
-  ok(c.soFar.delta!==9-93&&c.delta!==9-93,'the audit\'s −88 (now 9 − 93) is back');
+  ok(c.soFar.delta!==65-260&&c.delta!==65-260,'eight days against a whole month is back');
 });
 
-/* ---------- 3 Dec, 12 weeks ---------- */
-t('3 Dec, 12 wk: the open week is "so far" against Mon–Thu, the empty weeks are left out, nothing is green',()=>{
-  const c=A.cmpPeriod({series:SETS,period:'12w',unit:'sets',today:'2026-12-03'});
-  is([c.from,c.to],['2026-09-14','2026-12-06']);
-  /* finished weeks with data: 14 Sep 45, 5 Oct 47, 12 Oct 30, 19 Oct 57, 26 Oct 20, 2 Nov 55, 9 Nov 18
-     (21, 28 Sep, 16 and 23 Nov had none and are left out) */
-  is(c.n,7);near(c.avg,272/7);
-  is(c.last,{from:'2026-11-09',to:'2026-11-15',value:18});
-  is(c.baseN,6);near(c.baseAvg,254/6,'(45+47+30+57+20+55)/6');near(c.delta,18-254/6);
-  /* Mon–Thu: 14 Sep: 16th 25 | 5 Oct: 6th 16 + 8th 15 | 12 Oct: 12th 15 | 19 Oct: 19th 14 + 20th 16 + 21st 11 |
-     26 Oct: 0 (trained Sun 1 Nov) | 2 Nov: 4th 9 + 5th 13 | 9 Nov: 10th 9 + 11th 9 → 152 / 7 */
-  is([c.soFar.days,c.soFar.value,c.soFar.sameN],[4,9,7]);near(c.soFar.sameDaysBefore,152/7);
+/* ---------- 8 Jan, 12 weeks ---------- */
+t('8 Jan, 12 wk: the open week is "so far" against Mon–Thu, the empty week is left out, nothing is green',()=>{
+  const c=A.cmpPeriod({series:SETS,period:'12w',unit:'sets',today:'2026-01-08'});
+  is([c.from,c.to],['2025-10-20','2026-01-11']);
+  /* finished weeks with data: 20 Oct 88, 62, 89, 87, 91, 63, 95, 83, 15 Dec 82, 29 Dec 22 = 762
+     (22 Dec had none and is left out) */
+  is(c.n,10);near(c.avg,762/10);
+  is(c.last,{from:'2025-12-29',to:'2026-01-04',value:22});
+  is(c.baseN,9);near(c.baseAvg,740/9,'762 − 22 over nine weeks');near(c.delta,22-740/9);
+  /* Mon–Thu: 20 Oct 21+21 | 27 Oct 20+25 | 3 Nov 23+15+27 | 10 Nov 20+18 | 17 Nov 19+24 | 24 Nov 19+22 |
+     1 Dec 22+20+25 | 8 Dec 18+19 | 15 Dec 23+15 | 29 Dec 0 (trained Sun 4 Jan) → 416 / 10 */
+  is([c.soFar.days,c.soFar.value,c.soFar.sameN],[4,43,10]);near(c.soFar.sameDaysBefore,416/10);
   is(c.tone,'neutral');
-  ok(!(c.last.value===9&&c.baseAvg===0),'"▲ 10 sets" (now 9) against an empty week is back');
+  ok(!(c.last.value===43&&c.baseAvg===0)&&c.delta!==22,'"▲ 22 sets" against an empty week is back');
 });
 
-/* ---------- 17 Feb, 12 weeks and 1 year ---------- */
-t('17 Feb, 12 wk: a Tuesday\'s 19 sets against Mon–Tue of eleven weeks, not against a whole 75-set week',()=>{
+/* ---------- 17 Feb, 12 weeks ---------- */
+t('17 Feb, 12 wk: a Tuesday\'s 42 sets against Mon–Tue of ten weeks, not against a whole 47-set week',()=>{
   const c=A.cmpPeriod({series:SETS,period:'12w',unit:'sets',today:'2026-02-17'});
-  /* finished weeks 1 Dec 2025 – 9 Feb: 39, 99, 65, 18, 71, 87, 91, 73, 29, 94, 75 = 741 */
-  is(c.n,11);near(c.avg,741/11);
-  is(c.last,{from:'2026-02-09',to:'2026-02-15',value:75});
-  near(c.baseAvg,666/10);near(c.delta,75-66.6);is(c.dir,'up');is(c.tone,'neutral');
-  /* Mon–Tue: 1 Dec 0 | 8 Dec 21 | 15 Dec 16+27 | 22 Dec 0 | 29 Dec 31+15 | 5 Jan 18+24 | 12 Jan 24+17 | 19 Jan 21 |
-     26 Jan 0 | 2 Feb 23+17 | 9 Feb 22 → 276 / 11 */
-  is([c.soFar.days,c.soFar.value],[2,19]);near(c.soFar.sameDaysBefore,276/11);
-  ok(c.soFar.sameDaysBefore!==75,'the part week was held against a whole one');
+  /* finished weeks 1 Dec 2025 – 9 Feb: 95, 83, 82, (none), 22, 92, 35, 85, 68, 70, 47 = 679 */
+  is(c.n,10);near(c.avg,679/10);
+  is(c.last,{from:'2026-02-09',to:'2026-02-15',value:47});
+  near(c.baseAvg,632/9);near(c.delta,47-632/9);is(c.dir,'down');is(c.tone,'neutral');
+  /* Mon–Tue: 1 Dec 22+20 | 8 Dec 18+19 | 15 Dec 23 | 29 Dec 0 | 5 Jan 24 | 12 Jan 0 | 19 Jan 18+22 |
+     26 Jan 22+26 | 2 Feb 22 | 9 Feb 0 → 236 / 10 */
+  is([c.soFar.days,c.soFar.value],[2,42]);near(c.soFar.sameDaysBefore,236/10);
+  ok(c.soFar.sameDaysBefore!==47,'the part week was held against a whole one');
 });
-t('17 Feb, 1 yr: the months before tracking began are no baseline, so there is nothing to compare yet',()=>{
-  const c=A.cmpPeriod({series:SETS,period:'1y',unit:'sets',today:'2026-02-17'});
-  /* the first workout is Thu 27 Nov 2025: November 2025 is not wholly recorded. Left: Dec 267, Jan 305 */
-  is(SS.map(s=>s.date).sort()[0],'2025-11-27');
-  is(c.n,2);near(c.avg,286);is(c.last.value,305);
-  is([c.baseN,c.delta],[0,null],'one month before January: under the floor of three');
-  is([c.soFar.days,c.soFar.value,c.soFar.sameN,c.soFar.sameDaysBefore],[17,188,2,null],'"188 sets so far", no comparison');
+t('17 Jul, 1 yr: the months before tracking began are no baseline, so there is nothing to compare yet',()=>{
+  const c=A.cmpPeriod({series:SETS,period:'1y',unit:'sets',today:'2025-07-17'});
+  /* the first workout is Mon 14 Apr 2025: April 2025 is not wholly recorded. Left: May 428, Jun 409 */
+  is(SS.map(s=>s.date).sort()[0],'2025-04-14');
+  is(c.n,2);near(c.avg,418.5);is(c.last.value,409);
+  is([c.baseN,c.delta],[0,null],'one month before June: under the floor of three');
+  /* 1 Jul 15, 24, 27, 19, 24, 22, 25, 28, 20, 16, 23, 17 Jul 22 */
+  is([c.soFar.days,c.soFar.value,c.soFar.sameN,c.soFar.sameDaysBefore],[17,265,2,null],'"265 sets so far", no comparison');
   const w=A.cmpSay(c,v=>v+' sets');
-  is([w.vs,w.soFar],[null,'188 sets so far']);
+  is([w.vs,w.soFar],[null,'265 sets so far']);
 });
 
-/* ---------- 27 Oct and 15 Dec ---------- */
-t('27 Oct, 12 wk: 57 sets against the average of seven weeks, not one 30-set week; 4 wk is too short to compare',()=>{
-  const c=A.cmpPeriod({series:SETS,period:'12w',unit:'sets',today:'2026-10-27'});
-  /* 10 Aug 61, 17 Aug 32, 31 Aug 53, 7 Sep 49, 14 Sep 45, 5 Oct 47, 12 Oct 30 → 317 / 7; then 19 Oct 57 */
-  is(csvSum('2026-08-10','2026-08-16'),61);is(csvSum('2026-08-17','2026-08-23'),32);
-  is(c.last,{from:'2026-10-19',to:'2026-10-25',value:57});
-  is(c.baseN,7);near(c.baseAvg,317/7);near(c.delta,57-317/7);is(c.tone,'neutral');
-  is(c.soFar,null,'nothing yet in the week of 26 Oct: no "0 so far"');
-  const f=A.cmpPeriod({series:SETS,period:'4w',unit:'sets',today:'2026-10-27'});
-  /* 5, 12, 19 Oct finished: 57 against two weeks is under the floor */
-  is([f.n,f.baseN,f.delta],[3,0,null]);near(f.avg,134/3);
+/* ---------- 13 Jan and 12 May ---------- */
+t('13 Jan, 12 wk: 92 sets against the average of nine weeks, not one 22-set week; 4 wk is too short to compare',()=>{
+  const c=A.cmpPeriod({series:SETS,period:'12w',unit:'sets',today:'2026-01-13'});
+  /* 27 Oct 62, 89, 87, 91, 63, 95, 83, 15 Dec 82, 29 Dec 22 → 674 / 9; then 5 Jan 92 */
+  is(c.last,{from:'2026-01-05',to:'2026-01-11',value:92});
+  is(c.baseN,9);near(c.baseAvg,674/9);near(c.delta,92-674/9);is(c.tone,'neutral');
+  is(c.soFar,null,'nothing yet in the week of 12 Jan: no "0 so far"');
+  const f=A.cmpPeriod({series:SETS,period:'4w',unit:'sets',today:'2026-01-13'});
+  /* 29 Dec 22 and 5 Jan 92 finished (22 Dec had none): 92 against one week is under the floor */
+  is([f.n,f.baseN,f.delta],[2,0,null]);near(f.avg,114/2);
 });
-t('15 Dec, 12 wk: the last week with training is 30 Nov, against the six weeks with data before it',()=>{
-  const c=A.cmpPeriod({series:SETS,period:'12w',unit:'sets',today:'2026-12-15'});
-  /* window 28 Sep – 20 Dec; 5 Oct 47, 12 Oct 30, 19 Oct 57, 26 Oct 20, 2 Nov 55, 9 Nov 18 → 227 / 6; then 30 Nov 9 */
-  is(c.last,{from:'2026-11-30',to:'2026-12-06',value:9});
-  is(c.baseN,6);near(c.baseAvg,227/6);near(c.delta,9-227/6);
+t('12 May, 12 wk: the last week with training is 20 Apr, against the eight weeks with data before it',()=>{
+  const c=A.cmpPeriod({series:SETS,period:'12w',unit:'sets',today:'2026-05-12'});
+  /* window 23 Feb – 17 May; 23 Feb 96, 42, 86, 84, 90, 62, 90, 13 Apr 63 → 613 / 8; then 20 Apr 68 */
+  is(c.last,{from:'2026-04-20',to:'2026-04-26',value:68});
+  is(c.baseN,8);near(c.baseAvg,613/8);near(c.delta,68-613/8);
   is(c.soFar,null);
 });
 
 /* ---------- Garmin: a daily reading ---------- */
-t('3 Dec, Garmin resting pulse (a mean) and steps: weeks with too few readings left out, steps never coloured',()=>{
-  const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-  const days={};Object.keys(G.days).forEach(k=>{days[addD(k,SHIFT)]=G.days[k]});
+t('8 Jan, Garmin resting pulse (a mean) and steps: weeks with too few readings left out, steps never coloured',()=>{
+  const days=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8')).days;
+  /* the watch in a drawer for four days of one week: three readings are too few for a week's mean */
+  ['2025-11-10','2025-11-11','2025-11-13','2025-11-14'].forEach(d=>{delete days[d].rhr});
   const rhr=Object.keys(days).filter(d=>days[d]&&days[d].rhr>0).map(d=>({date:d,v:days[d].rhr}));
-  const c=A.cmpPeriod({series:rhr,period:'12w',unit:'bpm',agg:'mean',today:'2026-12-03'});
+  const c=A.cmpPeriod({series:rhr,period:'12w',unit:'bpm',agg:'mean',today:'2026-01-08'});
   /* worked here from the days, week by week: a week counts with 4 or more readings */
-  const wk=[];for(let m='2026-09-14';m<'2026-11-30';m=addD(m,7)){
+  const wk=[];for(let m='2025-10-20';m<'2026-01-05';m=addD(m,7)){
     const v=[];for(let i=0;i<7;i++){const d=addD(m,i);if(days[d]&&days[d].rhr>0)v.push(days[d].rhr)}
     if(v.length>=4)wk.push(v.reduce((a,b)=>a+b,0)/v.length)}
-  ok(wk.length>=4,'the fixture has '+wk.length+' full weeks');
+  is(wk.length,10,'of eleven finished weeks one has too few');
   const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
   is(c.n,wk.length);near(c.last.value,wk[wk.length-1]);near(c.baseAvg,mean(wk.slice(0,-1)));
   is(c.tone,'neutral','a pulse with no target or rule');
-  /* Mon–Thu 30 Nov – 3 Dec, the last days the export holds */
-  const so=['2026-11-30','2026-12-01','2026-12-02','2026-12-03'].filter(d=>days[d]&&days[d].rhr>0).map(d=>days[d].rhr);
+  /* Mon–Thu 5–8 Jan */
+  const so=['2026-01-05','2026-01-06','2026-01-07','2026-01-08'].filter(d=>days[d]&&days[d].rhr>0).map(d=>days[d].rhr);
   near(c.soFar.value,mean(so));
   const steps=Object.keys(days).filter(d=>days[d]&&days[d].steps>0).map(d=>({date:d,v:days[d].steps}));
-  const s=A.cmpPeriod({series:steps,period:'12w',unit:'steps',agg:'mean',today:'2026-12-03',target:{lo:8000}});
+  const s=A.cmpPeriod({series:steps,period:'12w',unit:'steps',agg:'mean',today:'2026-01-08',target:{lo:8000}});
   ok(s&&s.last,'steps have a finished week');
   is(s.tone,'neutral','steps are never coloured, even against a target (Ivan)');
 });

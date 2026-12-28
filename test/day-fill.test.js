@@ -392,8 +392,8 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     console.log('     ('+shown+' of 200 diaries gave a set)');
   });
 
-  /* The meals (Ivan's screenshot, 22 Dec 08:11, nothing eaten: 1724 of 2305 kcal at lunch, 1465 of them one burger
-     at 1½ of a portion, and a dinner of persimmon, mandarin and banana). The rule, written out again here from
+  /* The meals (what was seen on 22 Dec with nothing eaten: three quarters of the day at lunch, most of it one burger
+     at 1½ of a portion, and a dinner of fruit alone). The rule, written out again here from
      S220 and apart from the code: a meal's weight is the median of what it came to on the days it was logged in the
      span, a main meal's kept within ±25 % of the average main meal's; its limit is 1.3 × its share of what is left,
      250 kcal at least. */
@@ -417,16 +417,16 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     await t('a morning with nothing eaten: lunch is not three quarters of the day, every meal stays within its limit',async()=>{
       /* by hand, the last 7 days: breakfast 187.5 + 200 + 21.6 = 409.1; dinner 162 + 43.2 + 106.8 = 312;
          lunch 1402, 434 or 1228 → median 1228. Average 649.7, so 487.3 / 812.1 / 487.3 → 27.3 / 45.5 / 27.3 % of
-         2310 → limits 819, 1365, 819. */
-      const lim=limits(['b','l','d'],{b:409.1,l:1228,d:312},2310);
-      eq(['b','l','d'].map(i=>Math.round(lim[i])),[819,1365,819],'the limits by hand');
+         2300 → limits 815, 1359, 815. */
+      const lim=limits(['b','l','d'],{b:409.1,l:1228,d:312},2300);
+      eq(['b','l','d'].map(i=>Math.round(lim[i])),[815,1359,815],'the limits by hand');
       Object.keys(M).forEach(i=>ok(M[i].kcal<=lim[i]+1,i+': '+Math.round(M[i].kcal)+' kcal, the limit is '+Math.round(lim[i])));
-      ok(M.l.kcal<=0.5*2310,'lunch is '+Math.round(M.l.kcal)+' of 2310 kcal');
+      ok(M.l.kcal<=0.5*2300,'lunch is '+Math.round(M.l.kcal)+' of 2300 kcal');
     });
     await t('a morning with nothing eaten: dinner is not fruit alone, and every main meal has a protein food',async()=>{
       ['b','l','d'].forEach(i=>{ok(M[i].ks.some(k=>!FRUIT.includes(k)),i+' is '+(M[i].ks.join(', ')||'empty'));
         ok(M[i].ks.some(k=>PROT.includes(k)),i+' has no protein food: '+M[i].ks);
-        ok(M[i].p>=0.5*217/3,i+' has '+Math.round(M[i].p)+' g of protein, under half of an even third')});
+        ok(M[i].p>=0.5*215/3,i+' has '+Math.round(M[i].p)+' g of protein, under half of an even third')});
     });
     await t('a morning with nothing eaten: the ready burger and the fruit are never above their usual portion, no food twice',async()=>{
       plan22.rows.forEach(r=>{const k=F[r.name].k;if(k==='burger'||FRUIT.includes(k))ok(r.g<=usualG[k],r.name+' '+r.g+' g of a usual '+usualG[k])});
@@ -434,8 +434,8 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     });
     await t('a partial day says which meal is short and by how much, in one line',async()=>{
       eq(plan22.state,'off');
-      const T=M.b.p+M.l.p+M.d.p;ok(T<0.9*217,'the foods do reach the protein ('+T+'), so nothing is short');
-      /* 217 g over three main meals is 72 each; the one furthest under it is named */
+      const T=M.b.p+M.l.p+M.d.p;ok(T<0.9*215,'the foods do reach the protein ('+T+'), so nothing is short');
+      /* 215 g over three main meals is 72 each; the one furthest under it is named */
       const low=['b','l','d'].sort((a,b)=>M[a].p-M[b].p)[0], name={b:'Breakfast',l:'Lunch',d:'Dinner'}[low];
       const txt=await q(()=>{return dfillWhy(dfillPlan(today()))});
       eq(txt,name+': '+Math.round(M[low].p)+' of 72 g of protein. Too few of your usual foods bring more there.');

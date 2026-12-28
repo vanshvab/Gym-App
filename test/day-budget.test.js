@@ -2,8 +2,8 @@
    Spec docs/redesign/brain-ideas-2026-12-21.md; Ivan, 21 Dec: «Окей, тоді так і робимо»
    (B variant 1, C variant 2 with the short-night offer inside). Rules: S147 (B), S148 (C).
 
-   Real data: the owner's Garmin history (test/fixtures/real/garmin-ivan-anon.json, 938 days,
-   770 activities). The expected values are worked out here by a separate reading of the raw
+   The data: a Garmin history (test/fixtures/made/garmin.json, 942 days,
+   580 activities). The expected values are worked out here by a separate reading of the raw
    file, by the rule as the spec states it, never read off what the app returns:
 
      HRV    low when ln(last night) < mean − 1 SD of ln of the 30 nights before (sample SD),
@@ -16,8 +16,8 @@
 
    Over the file (form left out, no activities): see the first test for the counts.
 
-   A real run, g522: 5 Jan 2025 17:53, 75.2 min, 11.94 km, Load 119 (> 100, a run):
-   48 h (S43). It ended at 19:08:12, so the legs are ready on 7 Jan at 19:08 → "~19:00".
+   A run, g320: 9 Feb 2025 10:17, 71.4 min, 12.64 km, Load 135 by the zones rule (test/train-load-real.test.js; > 100, a run):
+   48 h (S43). It ended at 11:28:24, so the legs are ready on 11 Feb at 11:28.
 
    The cuts, on a plan written here with the catalogue's own muscles (bench → chest, row →
    back, overhead press → front delts, curl → biceps, pushdown → triceps; the first three
@@ -48,7 +48,7 @@ function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.lo
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),(m?m+': ':'')+JSON.stringify(a)+' ≠ '+JSON.stringify(b));
 
-const G=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const G=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 const DAYS=JSON.stringify(G.days), ACTS=JSON.stringify(G.acts.map((a,i)=>Object.assign({id:'g'+(i+1)},a)));
 const fresh=acts=>{A.ST.daily=JSON.parse(DAYS);A.ST.activities=acts?JSON.parse(ACTS):[];A.ST.sessions=[];A.ST.mesos=[];A.ST.learn={on:true,dec:{}};A.ST.profile.lmSet={}};
 
@@ -69,7 +69,7 @@ function handPoints(date){
   return{base,low};
 }
 
-t('every real morning: the inputs with a base and the points are those of the separate reading',()=>{
+t('every morning: the inputs with a base and the points are those of the separate reading',()=>{
   fresh(false);
   const bad=[];let shown=0,two=0,three=0;
   Object.keys(G.days).sort().forEach(d=>{
@@ -80,18 +80,18 @@ t('every real morning: the inputs with a base and the points are those of the se
   ok(!bad.length,bad.length+' days differ, first: '+bad.slice(0,3).join(' | '));
   console.log('      over '+Object.keys(G.days).length+' mornings: a row on '+shown+', 2 points on '+two+', 3 or more on '+three);
 });
-t('2025-06-30: HRV 40, resting HR 54, sleep 6 h 13 — three of three low by the separate reading',()=>{
-  fresh(false);eq(handPoints('2025-06-30'),{base:3,low:3});
-  const ins=A.budgetInputs('2025-06-30');
-  eq(ins.map(x=>[x.k,x.v,x.low]),[['hrv',40,true],['sleep',373,true],['rhr',54,true]]);
+t('2025-08-20: HRV 37, resting HR 57, sleep 6 h 11 — three of three low by the separate reading',()=>{
+  fresh(false);eq(handPoints('2025-08-20'),{base:3,low:3});
+  const ins=A.budgetInputs('2025-08-20');
+  eq(ins.map(x=>[x.k,x.v,x.low]),[['hrv',37,true],['sleep',371,true],['rhr',57,true]]);
 });
 t('with the activities, Form is a fourth input: low exactly on the mornings the Load model calls tired (5 of 7 under −30 %)',()=>{
   fresh(true);
-  ['2024-09-29','2025-06-30','2024-01-04'].forEach(d=>{
+  ['2024-09-29','2024-05-03','2024-01-01'].forEach(d=>{
     const f=A.budgetInputs(d).find(x=>x.k==='form'), w=A.loadWarnings(d).some(x=>x.code==='tired');
     ok(f&&f.low===w,d+' '+JSON.stringify(f)+' tired '+w);
   });
-  ok(A.budgetInputs('2025-06-30').find(x=>x.k==='form').low,'30 Jun 2025 should read tired');
+  ok(A.budgetInputs('2024-05-03').find(x=>x.k==='form').low,'3 May 2024 should read tired');
 });
 
 /* ---------- the plan the cuts are worked on ---------- */
@@ -109,19 +109,19 @@ const at=d=>new Date(d+'T09:00:00').getTime();
 
 t('2 points: one set fewer on each compound, the bench held at the chest MEV — 15 of 17',()=>{
   fresh(false);const m=plan();
-  const b=A.dayBudget(m,0,1,at('2024-01-04'));   // sleep and resting HR low, HRV no reading
+  const b=A.dayBudget(m,0,1,at('2024-01-01'));   // sleep and resting HR low, HRV no reading
   ok(b&&b.pts===2&&b.mode==='main',JSON.stringify(b&&[b.pts,b.mode]));
   eq(b.cut,{1:1,2:1});eq(b.sets,{before:17,after:15});
 });
 t('3 points: one set fewer on every movement, still not the bench — 13 of 17',()=>{
   fresh(false);const m=plan();
-  const b=A.dayBudget(m,0,1,at('2025-06-30'));
+  const b=A.dayBudget(m,0,1,at('2025-08-20'));
   ok(b&&b.pts===3&&b.mode==='all',JSON.stringify(b&&[b.pts,b.mode]));
   eq(b.cut,{1:1,2:1,3:1,4:1});eq(b.sets,{before:17,after:13});
 });
 t('nothing can lose a set (every movement at one): the step is the lighter reps, never nothing',()=>{
   fresh(false);const m=plan([1,1,1,1,1]);
-  const b=A.dayBudget(m,0,1,at('2025-06-30'));
+  const b=A.dayBudget(m,0,1,at('2025-08-20'));
   ok(b&&b.pts===3&&b.mode==='reps'&&b.sets.after===5,JSON.stringify(b&&[b.pts,b.mode,b.sets]));
 });
 t('1 point: sets as planned, the lighter reps',()=>{
@@ -130,24 +130,24 @@ t('1 point: sets as planned, the lighter reps',()=>{
   const b=A.dayBudget(m,0,1,at(d));
   ok(b&&b.pts===1&&b.mode==='reps'&&b.sets.after===17,d+' '+JSON.stringify(b&&[b.pts,b.mode,b.sets]));
 });
-t('silence: one input with a base (27 Oct 2023), a deload week, a night not synced',()=>{
+t('silence: one input with a base (22 Nov 2023), a deload week, a night not synced',()=>{
   fresh(false);const m=plan();
-  eq(handPoints('2023-10-27').base,1);
-  ok(A.dayBudget(m,0,1,at('2023-10-27'))===null,'one input');
-  ok(A.dayBudget(m,0,5,at('2025-06-30'))===null,'a deload week (week 5, after 4)');
-  ok(A.dayBudget(m,0,1,at('2026-05-09'))===null,'no night synced');
+  eq(handPoints('2023-11-22').base,1);
+  ok(A.dayBudget(m,0,1,at('2023-11-22'))===null,'one input');
+  ok(A.dayBudget(m,0,5,at('2025-08-20'))===null,'a deload week (week 5, after 4)');
+  ok(A.dayBudget(m,0,1,at('2026-05-01'))===null,'no night synced');
 });
 
 t('a morning with no night synced does not walk the Load history (the Sport tab drew 160 ms slower after a save)',()=>{
-  /* 9 May 2026: no HRV, sleep or resting HR, so at most one input (the Form) — silence either way,
-     and the Form is the one input that reads every watch activity's load. 30 Jun 2025 has all three. */
+  /* 1 May 2026: no HRV, sleep or resting HR, so at most one input (the Form) — silence either way,
+     and the Form is the one input that reads every watch activity's load. 20 Aug 2025 has all three. */
   fresh(true);const m=plan();
   const real=ctx.loadState; let n=0; ctx.loadState=function(){n++;return real.apply(this,arguments)};
   try{
-    eq(handPoints('2026-05-09').base,0);
-    ok(A.dayBudget(m,0,1,at('2026-05-09'))===null,'no night synced is silence');
+    eq(handPoints('2026-05-01').base,0);
+    ok(A.dayBudget(m,0,1,at('2026-05-01'))===null,'no night synced is silence');
     eq(n,0,'Load read on a morning that cannot reach 2 inputs');
-    ok(A.dayBudget(m,0,1,at('2025-06-30'))!==null,'30 Jun 2025 speaks');
+    ok(A.dayBudget(m,0,1,at('2025-08-20'))!==null,'20 Aug 2025 speaks');
     ok(n>0,'the Form must still be read when it can count');
   }finally{ctx.loadState=real}
 });
@@ -160,8 +160,8 @@ function start(m,day,w,now){
   return{id:'d1',date:A.iso(now),mesoId:m.id,week:w,dayIdx:day,entries,plan:A.planSnapshot(entries)};
 }
 t('"Take 15 sets": the workout starts with 15 working sets and the finish offers nothing back to the plan',()=>{
-  fresh(false);const m=plan(), now=at('2024-01-04');
-  A.budgetDecide('take',2,'2024-01-04');
+  fresh(false);const m=plan(), now=at('2024-01-01');
+  A.budgetDecide('take',2,'2024-01-01');
   const d=start(m,0,1,now);
   const realNow=Date.now;ctx.Date.now=()=>now;
   try{A.dayBrainApply(d,m)}finally{ctx.Date.now=realNow}
@@ -170,54 +170,54 @@ t('"Take 15 sets": the workout starts with 15 working sets and the finish offers
   eq(d.budget&&[d.budget.choice,d.budget.pts],['take',2]);
 });
 t('"As planned": the workout is the plan, the answer kept with it',()=>{
-  fresh(false);const m=plan(), now=at('2024-01-04');
-  A.budgetDecide('plan',2,'2024-01-04');
+  fresh(false);const m=plan(), now=at('2024-01-01');
+  A.budgetDecide('plan',2,'2024-01-01');
   const d=start(m,0,1,now);
   const realNow=Date.now;ctx.Date.now=()=>now;
   try{A.dayBrainApply(d,m)}finally{ctx.Date.now=realNow}
   eq(d.entries.map(en=>en.sets.length),[4,4,3,3,3]);eq(d.budget.choice,'plan');
 });
 t('the short-night offer is answered in the same sheet: the workout carries it, so the logger does not ask again',()=>{
-  fresh(false);const m=plan(), now=at('2025-06-30');
-  /* nightOffer stood in for by its own shape (night.js): his history holds 5 flagged sessions of the 8 the proof needs. */
+  fresh(false);const m=plan(), now=at('2025-08-20');
+  /* nightOffer stood in for by its own shape (night.js): the history holds 5 flagged sessions of the 8 the proof needs. */
   const real=ctx.nightOffer;
-  ctx.nightOffer=()=>({night:{sleep:{v:373},hrv:{v:40},rhr:{v:54}},proof:{drop:0.052,n:9,ok:true},soft:false,run:1});
-  A.ST.daily['2025-06-30'].sleep.total=340;               // a short night, under 6 h
-  A.budgetDecide('take',3,'2025-06-30');
+  ctx.nightOffer=()=>({night:{sleep:{v:371},hrv:{v:37},rhr:{v:57}},proof:{drop:0.052,n:9,ok:true},soft:false,run:1});
+  A.ST.daily['2025-08-20'].sleep.total=340;               // a short night, under 6 h
+  A.budgetDecide('take',3,'2025-08-20');
   const d=start(m,0,1,now), realNow=Date.now;ctx.Date.now=()=>now;
   try{A.dayBrainApply(d,m)}finally{ctx.Date.now=realNow;ctx.nightOffer=real}
-  ok(d.night&&d.night.k==='budget'&&d.night.sleep===373&&d.night.drop===0.052,JSON.stringify(d.night));
+  ok(d.night&&d.night.k==='budget'&&d.night.sleep===371&&d.night.drop===0.052,JSON.stringify(d.night));
 });
 t('the decision is a value with its time, under learn.dec, which the sync carries (SYNC_DECISIONS)',()=>{
   fresh(false);
-  A.budgetDecide('take',3,'2025-06-30');A.legsDecide('rir','2025-01-06');
-  const B=A.ST.learn.dec['budget:2025-06-30'], L=A.ST.learn.dec['legs:2025-01-06'];
+  A.budgetDecide('take',3,'2025-08-20');A.legsDecide('rir','2025-02-10');
+  const B=A.ST.learn.dec['budget:2025-08-20'], L=A.ST.learn.dec['legs:2025-02-10'];
   ok(B.choice==='take'&&B.pts===3&&B.at>0&&L.choice==='rir'&&L.at>0,JSON.stringify([B,L]));
   ok(A.SYNC_DECISIONS.some(p=>p.join('.')==='learn.dec.*'),'learn.dec.* is not in SYNC_DECISIONS');
 });
 
 /* ---------- 2 signals or more: the lighter reps as well (Ivan, 24 Dec) ----------
-   4 Jan 2024 is 2 points: a set off the row and the press, the bench held at the chest MEV. The three are compounds
+   1 Jan 2024 is 2 points: a set off the row and the press, the bench held at the chest MEV. The three are compounds
    with a target of 8 at RIR 2 on a 6–10 range, so each goes to 7 at RIR 3 with the same 60 kg; curl and pushdown stay. */
 function take2(lo,now){
-  A.budgetDecide('take',2,'2024-01-04');
+  A.budgetDecide('take',2,'2024-01-01');
   const d=start(A.ST.mesos[0],0,1,now);d.entries.forEach(en=>{en.tgt.lo=lo;en.tgt.hi=10});
   const realNow=Date.now;ctx.Date.now=()=>now;
   try{A.dayBrainApply(d,A.ST.mesos[0])}finally{ctx.Date.now=realNow}
   return d;
 }
 t('2 points: the main lifts also go 1 rep down and 1 more in reserve at the same weight; the small ones stay',()=>{
-  fresh(false);plan();const d=take2(6,at('2024-01-04'));
+  fresh(false);plan();const d=take2(6,at('2024-01-01'));
   eq(d.entries.map(en=>[en.tgt.w,en.tgt.reps,en.tgt.rir]),[[60,7,3],[60,7,3],[60,7,3],[60,8,2],[60,8,2]]);
   eq(d.entries.map(en=>en.sets.length),[4,3,2,3,3]);
 });
 t('a main lift already at the lowest reps of the program keeps them: 8 on an 8–10 range stays 8',()=>{
-  fresh(false);plan();const d=take2(8,at('2024-01-04'));
+  fresh(false);plan();const d=take2(8,at('2024-01-01'));
   eq(d.entries.map(en=>[en.tgt.reps,en.tgt.rir]),[[8,2],[8,2],[8,2],[8,2],[8,2]]);
   eq(d.entries.map(en=>en.sets.length),[4,3,2,3,3],'the sets still come off');
 });
 t('one tap gives the reps back with the sets, and nothing is marked on a workout that was undone',()=>{
-  fresh(false);plan();const d=take2(6,at('2024-01-04'));
+  fresh(false);plan();const d=take2(6,at('2024-01-01'));
   ok(A.budgetUndo(d));
   eq(d.entries.map(en=>[en.tgt.reps,en.tgt.rir,en.sets.length]),[[8,2,4],[8,2,4],[8,2,3],[8,2,3],[8,2,3]]);
   A.markLite(d);ok(!d.entries.some(en=>en.lite),'marked after an undo');
@@ -231,9 +231,9 @@ function weeks(list){
 }
 const next=w=>{const m=A.ST.mesos[0], r=A.suggestLoad('s_barbell_row',m,w,{dayIdx:0,lo:6,hi:10,date:'2025-07-21',step:2.5});return[r.w,r.reps]};
 t('the saved workout carries the mark on the lifts made lighter and on no other',()=>{
-  fresh(false);plan();const d=take2(6,at('2024-01-04'));
+  fresh(false);plan();const d=take2(6,at('2024-01-01'));
   d.entries.forEach(en=>en.sets.forEach(s=>{s.reps=7;s.done=true}));
-  A.commitSession(d,{now:at('2024-01-04')+36e5});
+  A.commitSession(d,{now:at('2024-01-01')+36e5});
   eq(A.ST.sessions[0].entries.map(e=>[e.exId,!!e.lite]),[['s_bench_press',true],['s_barbell_row',true],['s_overhead_press',true],['s_barbell_curl',false],['s_triceps_pushdown',false]]);
 });
 t('the next target after a lighter day is the one the full workout before it earned, never a lower one',()=>{
@@ -259,50 +259,52 @@ t('the trend and the deload signal leave the lighter days out: two of them in a 
   eq(L(false),[2,4],'premise');eq(L(true),[0,2]);
 });
 
-/* ---------- B. a real run and the legs ---------- */
-const runEnd=new Date(2025,0,5,17,53).getTime()+75.2*60000;
-t('5 Jan 2025, a real run of Load 119: the legs are held 48 h, to 7 Jan 19:08',()=>{
-  fresh(true);
-  const L=A.legsCardio(new Date(2025,0,6,9,0).getTime());
-  ok(L&&L.act.id==='g522'&&L.h===48,JSON.stringify(L&&[L.act.id,L.h,L.load]));
-  ok(Math.round(L.load)===119,'Load '+L.load);
+/* ---------- B. a run and the legs ---------- */
+const runEnd=new Date(2025,1,9,10,17).getTime()+71.4*60000;
+/* the history as it stood on the morning of 10 Feb: the ride of that evening has not happened */
+const morning=()=>{fresh(true);A.ST.activities=A.ST.activities.filter(a=>a.date<'2025-02-10')};
+t('9 Feb 2025, a run of Load 135: the legs are held 48 h, to 11 Feb 11:28',()=>{
+  morning();
+  const L=A.legsCardio(new Date(2025,1,10,9,0).getTime());
+  ok(L&&L.act.id==='g320'&&L.h===48,JSON.stringify(L&&[L.act.id,L.h,L.load]));
+  ok(Math.round(L.load)===135,'Load '+L.load);
   eq(L.until,runEnd+48*3600e3);
   eq(L.muscles.slice().sort(),['calves','glutes','hams','quads']);
   ok(A.legsCardio(runEnd+48*3600e3+60000)===null,'a minute after the window the legs are free');
 });
 function legsPlan(){
-  const m=A.newMeso({name:'LU',weeks:4,start:'2025-01-06',goal:'bulk',startRIR:3,endRIR:0,kind:'rp',days:[
+  const m=A.newMeso({name:'LU',weeks:4,start:'2025-02-10',goal:'bulk',startRIR:3,endRIR:0,kind:'rp',days:[
     {name:'Lower',slots:[['s_back_squat',4],['s_romanian_deadlift',3],['s_standing_calf_raise',3]].map(([exId,n])=>({exId,sets:n,repLow:6,repHigh:10}))},
     {name:'Upper',slots:[['s_bench_press',4],['s_barbell_row',4]].map(([exId,n])=>({exId,sets:n,repLow:6,repHigh:10}))}]});
   A.ST.mesos=[m];
   return m;
 }
 t('the next day in order is Lower: Upper is recommended, and the card can say it was the run alone',()=>{
-  fresh(true);const m=legsPlan();
-  const w=A.legsWhy(m,1,new Date(2025,0,6,9,0).getTime());
-  ok(w&&w.moved&&w.only&&w.day===1&&w.passed===0&&w.act.id==='g522',JSON.stringify(w&&[w.moved,w.only,w.day,w.passed]));
+  morning();const m=legsPlan();
+  const w=A.legsWhy(m,1,new Date(2025,1,10,9,0).getTime());
+  ok(w&&w.moved&&w.only&&w.day===1&&w.passed===0&&w.act.id==='g320',JSON.stringify(w&&[w.moved,w.only,w.day,w.passed]));
 });
 t('Lower is the only day open: nothing to move, and the card says the legs are still in the window; free legs say nothing',()=>{
-  fresh(true);
-  const m=A.newMeso({name:'L',weeks:4,start:'2025-01-06',goal:'bulk',kind:'rp',days:[
+  morning();
+  const m=A.newMeso({name:'L',weeks:4,start:'2025-02-10',goal:'bulk',kind:'rp',days:[
     {name:'Lower',slots:[{exId:'s_back_squat',sets:4,repLow:6,repHigh:10}]}]});
   A.ST.mesos=[m];
-  const w=A.legsWhy(m,1,new Date(2025,0,6,9,0).getTime());
+  const w=A.legsWhy(m,1,new Date(2025,1,10,9,0).getTime());
   ok(w&&w.on&&!w.moved&&w.day===0,JSON.stringify(w&&[w.on,w.moved,w.day]));
   ok(A.legsWhy(m,1,runEnd+49*3600e3)===null,'after the window');
 });
 t('starting Lower anyway: the two leg compounds, one rep fewer at the same weight, sets as planned; the calf raise untouched',()=>{
-  fresh(true);const m=legsPlan();
+  morning();const m=legsPlan();
   /* One logged Lower a week before, so the engine has a target for each lift. */
-  const s={id:'s1',date:'2024-12-30',started:new Date(2024,11,30,18,0).getTime(),mesoId:null,week:0,dayIdx:0,entries:[
+  const s={id:'s1',date:'2025-02-03',started:new Date(2025,1,3,18,0).getTime(),mesoId:null,week:0,dayIdx:0,entries:[
     {exId:'s_back_squat',sets:[1,2,3,4].map(()=>({w:100,reps:8,rir:2,done:true,warm:false}))},
     {exId:'s_romanian_deadlift',sets:[1,2,3].map(()=>({w:90,reps:8,rir:2,done:true,warm:false}))},
     {exId:'s_standing_calf_raise',sets:[1,2,3].map(()=>({w:60,reps:12,rir:2,done:true,warm:false}))}]};
   A.ST.sessions=[s];
-  const now=new Date(2025,0,6,9,0).getTime(), o=A.legsLighter(m,0,1,now);
+  const now=new Date(2025,1,10,9,0).getTime(), o=A.legsLighter(m,0,1,now);
   ok(o&&o.rows.length===2,JSON.stringify(o&&o.rows));
   eq(o.rows.map(r=>[r.exId,r.sets,r.after===r.reps-1]),[['s_back_squat',4,true],['s_romanian_deadlift',3,true]]);
-  A.legsDecide('rir','2025-01-06');
+  A.legsDecide('rir','2025-02-10');
   const d=start(m,0,1,now);
   const realNow=Date.now;ctx.Date.now=()=>now;
   try{A.dayBrainApply(d,m)}finally{ctx.Date.now=realNow}
@@ -311,12 +313,12 @@ t('starting Lower anyway: the two leg compounds, one rep fewer at the same weigh
   ok(A.legsLighter(m,0,5,now)===null,'never on a deload week');
 });
 t('the lighter legs are marked on the saved workout, the calf raise is not; "As planned" marks nothing; a workout saved before the mark stays without it',()=>{
-  const now=new Date(2025,0,6,9,0).getTime();
-  const old={id:'s1',date:'2024-12-30',started:new Date(2024,11,30,18,0).getTime(),mesoId:null,week:0,dayIdx:0,entries:[
+  const now=new Date(2025,1,10,9,0).getTime();
+  const old={id:'s1',date:'2025-02-03',started:new Date(2025,1,3,18,0).getTime(),mesoId:null,week:0,dayIdx:0,entries:[
     {exId:'s_back_squat',tgt:{w:100,reps:7,rir:3},tgtPlan:{w:100,reps:8,rir:2},sets:[1,2,3,4].map(()=>({w:100,reps:8,rir:2,done:true,warm:false}))},
     {exId:'s_romanian_deadlift',sets:[1,2,3].map(()=>({w:90,reps:8,rir:2,done:true,warm:false}))}]};
   const run=choice=>{
-    fresh(true);const m=legsPlan();A.ST.sessions=[JSON.parse(JSON.stringify(old))];A.legsDecide(choice,'2025-01-06');
+    morning();const m=legsPlan();A.ST.sessions=[JSON.parse(JSON.stringify(old))];A.legsDecide(choice,'2025-02-10');
     const d=start(m,0,1,now), realNow=Date.now;ctx.Date.now=()=>now;
     try{A.dayBrainApply(d,m)}finally{ctx.Date.now=realNow}
     d.entries.forEach(en=>en.sets.forEach(s=>{s.reps=7;s.done=true}));

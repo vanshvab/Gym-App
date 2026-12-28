@@ -28,15 +28,15 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   await t('it is Food\'s own Strategy page: the same blocks under the same switch, with Back',async()=>{
     const page=()=>pg.evaluate(()=>[...document.querySelectorAll('#view .sectitle')].map(e=>e.textContent));
     await pg.evaluate("viewSet('food.scope','strategy');setTab('food')");const want=await page();must(want.length>3,'Strategy is not drawn');
-    is(await pg.evaluate(()=>document.querySelectorAll('#view .k-back').length),0,'the tab itself has no Back');
+    is(await pg.evaluate(()=>document.querySelectorAll(':is(#view,#pinhost) .k-back').length),0,'the tab itself has no Back');
     await open("viewSet('food.scope','log');setTab('food')");
     is(await page(),want);is(await mode(),'strategy');
-    is(await pg.evaluate(()=>document.querySelectorAll('#view .k-back').length),1,'one Back');
+    is(await pg.evaluate(()=>document.querySelectorAll(':is(#view,#pinhost) .k-back').length),1,'one Back');
     is((await at()).slice(0,3),['food','strategy','log'],'opening it changed the mode the tab was left in');
   });
   await t('Back returns to the diary and to the food analysis, each scrolled as it was',async()=>{
     for(const [js,nav] of [["viewSet('food.scope','log');setTab('food')",''],["setTab('food');go('foodAn',{k:'week'})",'foodAn']]){
-      const y=await open(js);await pg.evaluate(()=>document.querySelector('.k-back').click());await settle();
+      const y=await open(js);await pg.evaluate(()=>document.querySelector('#pinhost>.k-back').click());await settle();
       const r=await at();is(r.slice(0,3),['food',nav,'log'],nav||'diary');ok(Math.abs(r[3]-y)<=2,(nav||'diary')+': scroll '+r[3]+', was '+y);
     }
   });
@@ -45,7 +45,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await pg.evaluate("setTab('prog')");const was=await lit();
     const y=await open("setTab('prog');go('foodAn',{k:'week'})");
     is(await mode(),'strategy');is(await lit(),['food','food']);
-    await pg.evaluate(()=>document.querySelector('.k-back').click());await settle();
+    await pg.evaluate(()=>document.querySelector('#pinhost>.k-back').click());await settle();
     const r=await at();is(r.slice(0,2),['prog','foodAn']);is(await lit(),was);ok(Math.abs(r[3]-y)<=2,'scroll '+r[3]+', was '+y);
   });
   await t('another mode on the switch goes to the tab itself, not to a second page of it',async()=>{

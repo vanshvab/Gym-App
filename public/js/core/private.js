@@ -301,6 +301,7 @@ function privOwner(next,how){
   POWN=next;
   PLOCAL=mine||pblank();
   if(typeof gymSpotOwner==='function')gymSpotOwner(prev,next,how);     // where the gyms are (core/gym-place.js)
+  if(typeof wxOwner==='function')wxOwner(prev,next,how);               // the place of the forecast (core/weather-place.js)
 }
 
 /* ---------- the questions ---------- */
@@ -361,6 +362,11 @@ function lastCycleLen(){
 function wipePrivate(){
   PLOCAL=pblank();
   if(!privLocal()){PRIV=pblank();psave()}
+  return privWipeStores();
+}
+/* The stores beside the state, without a word to any other device ("Erase data", data/wipe.js, which says it in its own way). */
+function privWipeStores(){
+  PLOCAL=pblank();
   /* Every owner's store on this phone: "Clear everything erases all data on the phone,
      the private cycle and day records included" (public/privacy.html). */
   try{localStorage.removeItem(PKEY);localStorage.removeItem(PKEY+'.broken')}catch(e){}
@@ -370,6 +376,7 @@ function wipePrivate(){
     ks.forEach(function(k){localStorage.removeItem(k)});
   }catch(e){}
   if(typeof gymSpotWipe==='function')gymSpotWipe();
+  if(typeof wxWipe==='function')wxWipe();
   if(typeof gearKeepWipe==='function')gearKeepWipe();
   if(typeof seenWipe==='function')seenWipe();
   return true;

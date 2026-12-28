@@ -1,6 +1,6 @@
 /* OVERHUMAN — a target typed by hand is the person's own (P0, 14 Dec).
 
-   What was seen (Ivan's wife, live, uk): she typed her own calorie target in
+   What was seen (a tester, live, uk): she typed her own calorie target in
    Food › "Targets by hand", and the Food card went on showing the app's
    "ціль 1 944". setManualTargets wrote the goals but left the style on
    'auto', so dayTargets → dayGoalsFloored raised any cut day under the floor
@@ -12,11 +12,11 @@
    target under the safe minimum is said so on the card with the minimum —
    never replaced silently. "Back to automatic targets" undoes it.
 
-   Real data: the owner's Hevy / Garmin history and weigh-ins
-   (test/real-nutrition.js), clock on 9 Aug 2025, a man of 181 cm on a cut.
+   The data: a Hevy and watch history and weigh-ins (test/real-nutrition.js),
+   clock on 24 Jul 2025, a man of 176 cm on a cut.
    The floor by hand (test/cut-floor-training.test.js, per-day trend):
-   25 kcal × 0.85 × 86.89 kg + 569 kcal measured training = 2 415 kcal.
-   1 500 typed, raised to the floor: 1 500 + ceil(915 / 4) × 4 = 2 416.
+   25 kcal × 0.85 × 79.20 kg + 699 kcal measured training = 2 382 kcal.
+   1 500 typed, raised to the floor: 1 500 + ceil(888 / 4) × 4 = 2 382.
 
      node test/manual-target-mine.test.js                                    */
 const {lifter}=require('./real-nutrition.js');
@@ -25,10 +25,10 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const DAY='2025-08-09', FLOOR=Math.round(25*0.85*86.89+569);       // 2 415
+const DAY='2025-07-24', FLOOR=Math.round(25*0.85*79.20+699);       // 2 382
 const MINE={kcal:1500,p:150,c:120,f:50};
 
-t('precondition: the owner is on a cut with a floor of 2 415, and the app\'s own target is not hers',()=>{
+t('precondition: the lifter is on a cut with a floor of 2 382, and the app\'s own target is not hers',()=>{
   const A=lifter(DAY);
   is(A.curPhase().kind,'cut');
   ok(Math.abs(A.dayFloor()-FLOOR)<=1,'floor '+A.dayFloor());
@@ -63,7 +63,7 @@ t('under the safe minimum: the card has her number, the minimum and what it is m
   ok(u,'said');
   is(u.kcal,1500);
   ok(Math.abs(u.floor-FLOOR)<=1,'floor '+u.floor+' want '+FLOOR);
-  is([u.perKg,u.ex],[25,569]);
+  is([u.perKg,u.ex],[25,699]);
   A.setManualTargets({kcal:2500,p:150,c:370,f:50});
   is(A.manualUnderFloor(),null,'2 500 is over the minimum: nothing to say');
 });
@@ -77,7 +77,7 @@ t('"Raise to the minimum" lifts it by carbohydrate and it stays hers',()=>{
   A.setManualTargets(MINE);
   const fl=A.manualUnderFloor().floor;
   ok(A.raiseToFloor());
-  const add=Math.ceil((fl-1500)/4);                        // 2 415: 229 g, 2 416 kcal
+  const add=Math.ceil((fl-1500)/4);                        // 2 382: 222 g, 2 382 kcal
   is([A.ST.food.goals.kcal,A.ST.food.goals.c,A.ST.food.goals.p,A.ST.food.goals.f],[1500+add*4,120+add,150,50]);
   is(A.dietStyle(),'manual');
   is(A.manualUnderFloor(),null);

@@ -17,8 +17,8 @@ Subject: [PATCH] Bulk start volume: a higher block start is offered on a
  second arrival adds nothing; undo takes back what was moved from the week in
  progress. normalizeStartOffer runs where state arrives: one line each in
  app.js and data/sync.js beside normalizeDeload (files outside this area, the
- hook is the only way). Test: test/bulk-start-offer.test.js on the owner's
- real RP block MESO1 from his Hevy export (13 Oct - 15 Nov 2025, 17 sessions):
+ hook is the only way). Test: test/bulk-start-offer.test.js on a
+ block from a Hevy export:
  as it happened (stopped in week 3) nothing is offered; had it reached its
  end, the muscles offered and their steps equal an independent count from the
  raw CSV (own parser, Epley with RIR = 10 - RPE): back and biceps went down
@@ -317,7 +317,7 @@ index 0000000..735c0fc
 +   public/js/domain/start-offer.js, numbers in docs/science/sources.md S14).
 +
 +   Data: the owner's real RP block in his full Hevy export
-+   (test/fixtures/real/hevy-ivan-full-anon.csv, dates moved back 210 days): "MESO1",
++   (test/fixtures/made/hevy-full.csv, dates moved back 210 days): "MESO1",
 +   six days a week, weeks W1–W3 (MEV) at RIR 3 / 2 / 1, 13 Oct – 15 Nov 2025 — 17
 +   sessions: W1 seven (D6 twice), W2 six, W3 four of six. After W3 he started W1
 +   again (20 Nov), so the block never reached its end. Imported through the real
@@ -362,7 +362,7 @@ index 0000000..735c0fc
 +const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))};
 +const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
 +
-+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
++const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 +const IN=(d)=>d>='2025-10-13'&&d<='2025-11-15';
 +const isMeso1=title=>/MESO1 W\d/.test(title)&&!/CUT/.test(title);
 +

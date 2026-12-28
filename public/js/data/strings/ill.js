@@ -22,7 +22,7 @@ strings('ill',{
   newP:     ['More than two weeks without training: the late weeks of a block are too much at once. A new block starts from week 1, with less weight in that week.','Понад два тижні без тренувань: пізні тижні блоку зараз забагато. Новий блок почнеться з тижня 1, і вага в ньому буде менша.'],
   exW:      ['{a} → {b} kg · sets {s} → {n}','{a} → {b} кг · сети {s} → {n}'],
   exS:      ['Sets {s} → {n}','Сети {s} → {n}'],
-  setsDay:  ['{n} sets instead of {of} in the next workout.','У наступному тренуванні {n} сетів замість {of}.'],
+  setsDay:  [{one:'{n} set instead of {of} in the next workout.',other:'{n} sets instead of {of} in the next workout.'},{one:'У наступному тренуванні {n} сет замість {of}.',few:'У наступному тренуванні {n} сети замість {of}.',many:'У наступному тренуванні {n} сетів замість {of}.',other:'У наступному тренуванні {n} сета замість {of}.'}],
   longer:   ['The block becomes a week longer.','Блок стане на тиждень довшим.'],
   goEasy:   ['Start easier','Почати легше'],
   goNew:    ['New block, easier week 1','Новий блок, легший тиждень 1'],

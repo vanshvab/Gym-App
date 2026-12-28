@@ -1,9 +1,9 @@
 /* OVERHUMAN — a night corrected or added by hand (Ivan, 22 Dec: «все так»; «переконайся що все гарно працює без
-   збоїв та лагів»). On the owner's real Garmin history (test/fixtures/real), its last night moved to today.
+   збоїв та лагів»). On a Garmin history (test/fixtures/made), its last night moved to today.
    23:30 → 07:00 is seven and a half hours: 450 minutes, worked out by hand.
      node test/sleep-fix.test.js */
 const fs=require('fs'),path=require('path'),{boot}=require('./probe.js');
-const G=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const G=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 let pass=0,fail=0;const ok=(n,c,m)=>{if(c){pass++;console.log('PASS '+n)}else{fail++;console.log('FAIL '+n+': '+JSON.stringify(m).slice(0,500))}};
 (async()=>{
   const a=await boot({lang:'uk',seed:'none',clockRun:'2026-12-22T09:00:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}}),p=a.page;

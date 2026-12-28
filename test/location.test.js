@@ -192,8 +192,9 @@ t('reading writes nothing',()=>{
   is(G.saves(),n,'a read saved');
 });
 
-/* Static: the position is asked for in one place, on a tap, and never watched. */
-t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js, and no watchPosition anywhere',()=>{
+/* Static: the place is asked for once, on a tap. It is watched in one file only: the speed of a workout outdoors, while it
+   runs (Ivan, 28 Dec; data/gps.js, held by gps-live.test.js), which keeps no place. */
+t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js, and watchPosition only for a workout outdoors',()=>{
   const files=[];
   (function walk(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);
     if(fs.statSync(p).isDirectory()){if(f!=='vendor')walk(p)}else if(f.endsWith('.js'))files.push(p)}})(path.join(ROOT,'public','js'));
@@ -201,16 +202,17 @@ t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js, and no
   for(const f of files){const s=fs.readFileSync(f,'utf8'),r=path.relative(path.join(ROOT,'public','js'),f);
     if(/watchPosition/.test(s))watch.push(r);
     const n=(s.match(/getCurrentPosition\(/g)||[]).length; if(n)get.push(r+':'+n)}
-  is(watch,[],'watchPosition');
+  is(watch,['data/gps.js'],'watchPosition');
   is(get,['ui/screen-location.js:1']);
   /* and the one call is reached only from the button's handler */
   const ui=fs.readFileSync(path.join(ROOT,'public','js','ui','screen-location.js'),'utf8');
   /* since 22 Dec also where a gym is linked to a place, and where the start of a workout looks which linked gym is near
-     (Ivan: «прив'язувати локацію до залів… автоматично вибирається першим оцей зал»): these three and no other */
+     (Ivan: «прив'язувати локацію до залів… автоматично вибирається першим оцей зал»): these three, and
+     the weather of a workout outdoors, for the person who asked for it here or let it (Ivan, 28 Dec; ui/weather.js), and no other */
   is((ui.match(/locPosition\(\)/g)||[]).length,1,'called once in ui/screen-location.js (locGpsWork)');
-  is((ui.match(/function locPosition\(exact\)/g)||[]).length,1,'defined once');
+  is((ui.match(/function locPosition\(exact,fresh\)/g)||[]).length,1,'defined once');
   const calls={};files.forEach(f=>{const s=fs.readFileSync(f,'utf8').replace(/function locPosition\(/g,'');const n=(s.match(/locPosition\(/g)||[]).length;if(n)calls[path.basename(f)]=n});
-  is(calls,{'screen-gyms.js':2,'screen-location.js':1},'who asks where the phone is');
+  is(calls,{'screen-gyms.js':2,'screen-location.js':1,'weather.js':2},'who asks where the phone is');
   ok(!/locGps\(|locPosition\(/.test(ui.slice(ui.indexOf('async function locOnOpen'))),'the check on app open reaches the Geolocation API');
 });
 

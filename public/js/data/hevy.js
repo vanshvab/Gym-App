@@ -786,7 +786,7 @@ function workoutsRun(text,batch,a){
       /* RPE 8.5 is 1.5 in reserve, not 2 (audit H6). RPE 10 is no rep left in
          reserve, which is not the same as a rep failed: `fail` is Hevy's own
          "failure" set type only. A drop set keeps its type (it counts as it
-         always did: some of Ivan's "dropset" rows are not drops). */
+         always did: some "dropset" rows are not drops). */
       const st={w,reps,
         rir:isNaN(rpe)?'':clamp(Math.round((10-rpe)*2)/2,0,5),   /* RPE 8.5 is 1.5 in reserve, not 2 (audit T15) */
         done:true, warm:type.indexOf('warm')>=0,
@@ -868,7 +868,7 @@ function workoutsRun(text,batch,a){
 }
 /* The result of a workout import, as the sheet shows it. */
 function workoutsResultHtml(res){
-  const big=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+n+'</b></div>';
+  const big=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:calc(24px + 17px*(var(--ts,1) - 1))">'+n+'</b></div>';
   let h='<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
     big('Додано',res.added)+big('Вже було',res.skipped)+big('Нових вправ',res.made)+'</div></div>';
   if(res.updated)h+='<p class="muted sm" style="margin-top:14px">'+esc(t('imp.wkUpdated',{n:res.updated}))+'</p>';
@@ -939,7 +939,7 @@ function measureImport(text){
   a.read(tbl);                                   // refuses here, before the ledger is touched
   const batch=newImportBatch('measures','заміри',{app:'Hevy'});
   const res=a.run(text,batch), n=res.n;
-  const big=(l,v)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+v+'</b></div>';
+  const big=(l,v)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:calc(24px + 17px*(var(--ts,1) - 1))">'+v+'</b></div>';
   let h='<h3>Заміри імпортовано</h3>'+
     '<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
     big('Днів ваги',n.bw+n.bwRep)+big('Вже було',n.bwSame+n.bwLost)+big('Днів з обхватами',n.ms)+'</div></div>';

@@ -138,6 +138,7 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
     const token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+    require('./adult-seed.js')(DB.db,'u1');
     /* An account that said yes to keeping a copy (worker/consent.js; the gate itself: test/worker-consent.test.js). */
     DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
     /* and to keeping the cycle in it, its own consent (GDPR Art. 9; the gate: test/worker-consent.test.js) */
@@ -217,7 +218,7 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
        written in the same breath (dropRec, the rule at the top of
        core/store.js). That is what makes it a deletion rather than a loss —
        a record that simply stops being in a pushed state is now put back
-       (syncKeepHistory), because that is how Ivan's 7 December check-in
+       (syncKeepHistory), because that is how a December check-in
        disappeared. test/history-survives.test.js holds the other side. */
     A.ST.sessions=A.ST.sessions.filter(s=>s.id!=='a1'); A.dropRec('sess','a1'); A.save();
     await A.syncNow(false);
@@ -257,43 +258,43 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     const W=await world({cycle:false}), A=W.dev({v:w,cycle:false}), B=W.dev({v:w,cycle:false});
     W.DB.db.prepare('UPDATE consents SET v=? WHERE user_id=?').run(w,'u1');
     A.ST.sessions=[sess('a1','2016-12-20')]; A.save();
-    A.setCycle(true); A.addPeriod('2016-11-01'); A.addPeriod('2016-12-24'); A.setPrivDay('2016-12-24',{flow:2});
-    A.removePeriod('2016-11-01'); A.addPeriod('2016-11-01');
-    is(A.PRIV().periods,['2016-11-01','2016-12-24'],'kept on the phone');
+    A.setCycle(true); A.addPeriod('2019-08-22'); A.addPeriod('2019-09-19'); A.setPrivDay('2019-09-19',{flow:2});
+    A.removePeriod('2019-08-22'); A.addPeriod('2019-08-22');
+    is(A.PRIV().periods,['2019-08-22','2019-09-19'],'kept on the phone');
     is(A.ST.cycle.periods.length,0,'in the state that is pushed');
     ok(A.privAskDue(),'the question is not due');
     await A.syncNow(true);
     let json=stored(W);
     ok(json.indexOf('a1')>=0,'nothing was pushed at all, so this proves nothing');
-    ok(json.indexOf('2016-12-24')<0&&json.indexOf('2016-11-01')<0&&!/"cyc(day)?:/.test(json),'a cycle date reached the account under wording 1');
+    ok(json.indexOf('2019-09-19')<0&&json.indexOf('2019-08-22')<0&&!/"cyc(day)?:/.test(json),'a cycle date reached the account under wording 1');
     await B.syncNow(true); is([B.PRIV().periods,B.hasCycle()],[[],false],'the cycle reached the other device');
     /* She says yes to keeping the cycle in the account. */
     await A.consentSet('cycle',true); await A.syncNow(true);
     is(A.mem['overhuman.private.v1'],undefined,'the phone-only copy stayed after the move');
     json=stored(W);
-    ok(json.indexOf('2016-12-24')>=0&&json.indexOf('2016-11-01')>=0,'accepted, and still not in the account');
+    ok(json.indexOf('2019-09-19')>=0&&json.indexOf('2019-08-22')>=0,'accepted, and still not in the account');
     await B.consentLoad(); await B.syncNow(true);
-    is([B.PRIV().periods,B.privDay('2016-12-24'),B.hasCycle()],[['2016-11-01','2016-12-24'],{flow:2},true]);
+    is([B.PRIV().periods,B.privDay('2019-09-19'),B.hasCycle()],[['2019-08-22','2019-09-19'],{flow:2},true]);
     ok(!A.privAskDue(),'asked again after accepting');
   });
 
-  /* Ivan, 15 Dec: «дані цифри ми переносимо між пристроями і все має бути збережено». Real first days from
-     the de-identified Period Calendar backup (test/fixtures/real/period-calendar-deidentified.pc). */
+  /* Ivan, 15 Dec: «дані цифри ми переносимо між пристроями і все має бути збережено». First days of
+     the made-up Period Calendar backup (test/fixtures/made/period-calendar.pc). */
   t('a period marked on the phone shows on the laptop, with its day log and the answer',async()=>{
     const W=await world(), A=W.dev(), B=W.dev();
-    A.setCycle(true); A.addPeriod('2016-11-01'); A.addPeriod('2016-12-24');
-    A.PRIV().ends['2016-12-24']='2016-12-28'; A.psave(); A.setPrivDay('2016-12-24',{flow:2,pain:1});
+    A.setCycle(true); A.addPeriod('2019-08-22'); A.addPeriod('2019-09-19');
+    A.PRIV().ends['2019-09-19']='2019-09-23'; A.psave(); A.setPrivDay('2019-09-19',{flow:2,pain:1});
     await A.syncNow(true);
     await B.syncNow(true);
-    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends['2016-12-24'],B.privDay('2016-12-24')],
-       [true,['2016-11-01','2016-12-24'],'2016-12-28',{flow:2,pain:1}]);
+    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends['2019-09-19'],B.privDay('2019-09-19')],
+       [true,['2019-08-22','2019-09-19'],'2019-09-23',{flow:2,pain:1}]);
     /* and back the other way, joined with what A adds meanwhile */
-    B.addPeriod('2016-09-24'); await B.syncNow(false);
-    A.setPrivDay('2016-11-02',{flow:3}); await A.syncNow(false);
+    B.addPeriod('2019-07-21'); await B.syncNow(false);
+    A.setPrivDay('2019-08-23',{flow:3}); await A.syncNow(false);
     await B.syncNow(true);
-    is(A.PRIV().periods,['2016-09-24','2016-11-01','2016-12-24'],'A');
-    is(B.PRIV().periods,['2016-09-24','2016-11-01','2016-12-24'],'B');
-    is(B.privDay('2016-11-02'),{flow:3});
+    is(A.PRIV().periods,['2019-07-21','2019-08-22','2019-09-19'],'A');
+    is(B.PRIV().periods,['2019-07-21','2019-08-22','2019-09-19'],'B');
+    is(B.privDay('2019-08-23'),{flow:3});
   });
 
   /* 28 Dec, the pregnancy mark (domain/cycle.js pregNow). The mark of a file sits on a period, and the store kept only
@@ -327,33 +328,33 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
 
   t('a period removed on one device stays removed on the other, and a later edit wins whole',async()=>{
     const W=await world(), A=W.dev(), B=W.dev();
-    A.setCycle(true); ['2016-08-23','2016-09-24','2016-11-01'].forEach(d=>A.addPeriod(d)); await A.syncNow(true);
+    A.setCycle(true); ['2019-06-16','2019-07-21','2019-08-22'].forEach(d=>A.addPeriod(d)); await A.syncNow(true);
     await B.syncNow(true); is(B.PRIV().periods.length,3);
-    B.removePeriod('2016-09-24'); await B.syncNow(false);
-    await A.syncNow(true); is(A.PRIV().periods,['2016-08-23','2016-11-01'],'A after the pull');
+    B.removePeriod('2019-07-21'); await B.syncNow(false);
+    await A.syncNow(true); is(A.PRIV().periods,['2019-06-16','2019-08-22'],'A after the pull');
     /* A device that never heard of the removal pushes its old copy: the tombstone still holds. */
-    const C=W.dev(); C.ST.cycle=JSON.parse(JSON.stringify(A.ST.cycle)); C.addPeriod('2016-12-24'); await C.syncNow(false);
-    await B.syncNow(true); is(B.PRIV().periods,['2016-08-23','2016-11-01','2016-12-24'],'B');
+    const C=W.dev(); C.ST.cycle=JSON.parse(JSON.stringify(A.ST.cycle)); C.addPeriod('2019-09-19'); await C.syncNow(false);
+    await B.syncNow(true); is(B.PRIV().periods,['2019-06-16','2019-08-22','2019-09-19'],'B');
     /* Marked again after it was removed: a new decision, so it stands. */
-    A.addPeriod('2016-09-24'); await A.syncNow(false); await B.syncNow(true);
-    ok(B.PRIV().periods.indexOf('2016-09-24')>=0,'a first day marked again after the removal did not travel');
+    A.addPeriod('2019-07-21'); await A.syncNow(false); await B.syncNow(true);
+    ok(B.PRIV().periods.indexOf('2019-07-21')>=0,'a first day marked again after the removal did not travel');
     /* Both change the same day before either has heard of the other: the later answer is taken whole,
        on both, not this device's own because it is this device's. */
-    A.setPrivDay('2016-11-01',{flow:1}); await A.syncNow(false); await B.syncNow(true);
-    A.setPrivDay('2016-11-01',{flow:2}); await new Promise(r=>setTimeout(r,5));
-    B.setPrivDay('2016-11-01',{flow:3,pain:2}); await B.syncNow(false);
+    A.setPrivDay('2019-08-22',{flow:1}); await A.syncNow(false); await B.syncNow(true);
+    A.setPrivDay('2019-08-22',{flow:2}); await new Promise(r=>setTimeout(r,5));
+    B.setPrivDay('2019-08-22',{flow:3,pain:2}); await B.syncNow(false);
     await A.syncNow(false); await B.syncNow(true);
-    is(A.privDay('2016-11-01'),{flow:3,pain:2},'A'); is(B.privDay('2016-11-01'),{flow:3,pain:2},'B');
+    is(A.privDay('2019-08-22'),{flow:3,pain:2},'A'); is(B.privDay('2019-08-22'),{flow:3,pain:2},'B');
   });
 
   t('the old device-only cycle store reaches the account after the update',async()=>{
     const W=await world(), A=W.dev(), B=W.dev();
-    A.mem['overhuman.private.v1']=JSON.stringify({v:1,cycle:{has:true,asked:'2016-01-02'},
-      periods:['2016-07-12','2016-08-23'],ends:{'2016-07-12':'2016-07-16'},days:{'2016-08-23':{flow:2}},ask:true});
+    A.mem['overhuman.private.v1']=JSON.stringify({v:1,cycle:{has:true,asked:'2019-05-02'},
+      periods:['2019-05-10','2019-06-16'],ends:{'2019-05-10':'2019-05-14'},days:{'2019-06-16':{flow:2}},ask:true});
     A.ploadPrivate(); await A.syncNow(true);
     await B.syncNow(true);
-    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends,B.privDay('2016-08-23')],
-       [true,['2016-07-12','2016-08-23'],{'2016-07-12':'2016-07-16'},{flow:2}]);
+    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends,B.privDay('2019-06-16')],
+       [true,['2019-05-10','2019-06-16'],{'2019-05-10':'2019-05-14'},{flow:2}]);
   });
 
   /* 24 Dec 2026, with the switch that was never kept: a device whose copy still said "on" and had news of its own
@@ -546,7 +547,7 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
 
      Two names for one decision is the defect; the test is that they cannot
      disagree. */
-  /* P0, 14 Dec (Ivan's wife, live): a target typed by hand is hers — the
+  /* P0, 14 Dec (seen live): a target typed by hand is the person's own — the
      style is 'manual' (domain/nutrition.js setManualTargets). The style is a
      plain value of food, tracked per field like the targets themselves, so
      her second device shows her number as hers, and a device that still holds
@@ -770,6 +771,33 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
      reason a cleared setting cannot be stored as a missing field: an
      absence loses to anything that still exists. It has to be written
      down. */
+  /* 28 Dec: whoever said yes to the older list is asked again. The yes put this phone back to revision 0, so it counted as
+     new to the account, whose older answers then went over everything changed here and not sent yet. */
+  for(const other of [false,true])t('changed just before the yes to the copy is said again: a name, a height, a setting and a deletion hold'+(other?', and what the other phone answered later stands':''),async()=>{
+    const W=await world(), A=W.dev(), C=W.dev(), tick=()=>new Promise(r=>setTimeout(r,5));
+    A.ST.profile.name='Anna';A.ST.profile.height=170;A.ST.settings.unit='kg';A.ST.settings.rest=150;
+    A.ST.sessions=[sess('s1','2026-11-01'),sess('s2','2026-11-03')];A.save();await A.syncNow(true);await C.syncNow(true);
+    is([C.ST.profile.name,C.ST.profile.height,ids(C)],['Anna',170,['s1','s2']],'the other phone at the start');
+    await tick();
+    A.ST.profile.name='Vera';A.ST.profile.height=181;A.ST.settings.unit='lb';A.ST.settings.rest=90;
+    A.dropRec('sess','s2');A.ST.sessions=A.ST.sessions.filter(x=>x.id!=='s2');A.save();
+    if(other){await tick();C.ST.profile.height=183;C.ST.settings.rest=120;C.save();await C.syncNow(false)}
+    await A.consentSet('sync',true);await A.syncNow(true);await C.syncNow(true);
+    const N=W.dev();await N.syncNow(true);                   // what the account holds, as a new phone sees it
+    const want=['Vera',other?183:181,'lb',other?120:90,['s1']];
+    for(const [who,X] of [['this phone',A],['the other phone',C],['the account',N]])
+      is([X.ST.profile.name,X.ST.profile.height,X.ST.settings.unit,X.ST.settings.rest,ids(X)],want,who);
+  });
+
+  t('the copy was turned off on the other phone, and this one says yes before it hears of it: the copy is made again, whole',async()=>{
+    const W=await world(), A=W.dev(), C=W.dev();
+    A.ST.profile.name='Anna';A.ST.sessions=[sess('s1','2026-11-01')];A.save();await A.syncNow(true);await C.syncNow(true);
+    await C.consentSet('sync',false);
+    await A.consentSet('sync',true);await A.syncNow(true);
+    const N=W.dev();await N.syncNow(true);
+    is([N.ST.profile.name,ids(N)],['Anna',['s1']],'the account');is([A.ST.profile.name,ids(A)],['Anna',['s1']],'this phone');
+  });
+
   t('a record deleted here does not come back from the other device',async()=>{
     const W=await world(), A=W.dev();
     A.ST.sessions=[sess('s1','2026-11-01'),sess('s2','2026-11-03')];

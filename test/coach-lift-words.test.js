@@ -1,11 +1,10 @@
 /* OVERHUMAN — the coach's lift and RIR cards say what their numbers show.
 
-   What Ivan saw (statistics audit T4, T16), on his real Hevy export
-   (test/fixtures/real/hevy-ivan-full-anon.csv, through the verified importer):
+   What Ivan saw (statistics audit T4, T16), here on a Hevy export
+   (test/fixtures/made/hevy-full.csv, through the verified importer):
 
-   T4: 30 Oct 2025, "No progress · 3 sessions without a gain", listing
-       Iso-Lateral Row 117.2 → 126.1 kg (+7.6 %) and Smith Machine Shrug
-       192 → 156 kg (−19 %). liftTrend's "flat" is "no clear change": the best
+   T4: 8 Aug 2025, "No progress · 3 sessions without a gain", listing
+       Barbell Row (+5 %) and Overhead Cable Extension (−3 %). liftTrend's "flat" is "no clear change": the best
        moved less than one rep in ten (2.5 %), OR it moved more and the
        sessions disagreed. Only the first is standing still. Expected list,
        worked here with lift-trend.test.js's independent rule (Epley on the
@@ -25,7 +24,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/strength.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/recovery.js',
   'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/coach.js','data/strings/mus.js'];
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 function bootAt(day,lang){
   const RD=Date, fixed=new RD(day+'T12:00:00').getTime(), mem={};
   class FD extends RD{constructor(...a){if(a.length)super(...a);else super(fixed)} static now(){return fixed}}
@@ -39,7 +38,7 @@ function bootAt(day,lang){
     ',get ST(){return ST}};',ctx);
   const A=ctx.__api;
   try{A.normalizeFood()}catch(e){}
-  if(!A.importCommit([A.importInspect('workout_data.csv',CSV)],{}))throw new Error('the verified Hevy adapter refused the real export');
+  if(!A.importCommit([A.importInspect('workout_data.csv',CSV)],{}))throw new Error('the verified Hevy adapter refused the export');
   return A;
 }
 let pass=0,fail=0;
@@ -53,15 +52,15 @@ const plus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);retu
 let HAND=null;
 const mine=(SS,A,id,asOf)=>{if(!HAND)HAND=require('./lift-hand.js')(SS,i=>{const e=A.exById(i);return !!e&&e.t==='compound'&&!/Assisted/i.test(e.n||'')});const v=HAND.verdict(id,asOf);return v&&Object.assign({d:v.now/v.ref-1},v)};
 
-const T4='2025-10-30';
-t('"No progress" on 30 Oct 2025 does not list Iso-Lateral Row +7.6 % or Smith Machine Shrug −19 %: only lifts that moved under one rep in ten',()=>{
+const T4='2025-08-08';
+t('"No progress" on 8 Aug 2025 does not list Barbell Row +5 % or Overhead Cable Extension −3 %: only lifts that moved under one rep in ten',()=>{
   ['en','uk'].forEach(lang=>{
     const A=bootAt(T4,lang), SS=A.ST.sessions;
     const ids=new Set(); SS.forEach(s=>{if(s.date>=plus(T4,-42))s.entries.forEach(e=>{if(e.sets.some(x=>x.done&&!x.warm))ids.add(e.exId)})});
     const want=[...ids].filter(id=>A.exById(id)).map(id=>({id,r:mine(SS,A,id,T4)}))
       .filter(o=>o.r&&o.r.state==='flat'&&Math.abs(o.r.d)<0.025-1e-9).map(o=>A.exNameIn(A.exById(o.id))).sort();
     const card=A.coach().find(x=>x.code==='flat');
-    ok(want.length>=2,'the real day has fewer than two still lifts — the check would be thin: '+want);
+    ok(want.length>=2,'the day has fewer than two still lifts — the check would be thin: '+want);
     ok(card,lang+': no card for '+want);
     is(card.items.map(x=>x.l).sort(),want,lang+' lifts on the card');
     const wide=[...ids].filter(id=>{const r=mine(SS,A,id,T4);return r&&r.state==='flat'&&Math.abs(r.d)>=0.025});
@@ -101,7 +100,7 @@ t('with no program the RIR card does not say "within the plan", and its count sa
 });
 
 /* Oddity 14 (27 Dec): «RIR within the plan» was said with 8 failures of 137 and up to 45 % of the sets heavier.
-   Across the real export, day by day, the card is chosen by the shares counted here: failures over 25 % «too many»,
+   Across the export, day by day, the card is chosen by the shares counted here: failures over 25 % «too many»,
    heavier over 45 % the warning, heavier from 20 % (RIR_OVER_OK) a report of how many, and praise only under 20 %. */
 t('the RIR card praises only when fewer than one set in five was heavier than RIR 2, and otherwise says how many were',()=>{
   const SS0=bootAt(T4,'en').ST.sessions, days=[...new Set(SS0.map(s=>s.date))].sort();
@@ -123,7 +122,7 @@ t('the RIR card praises only when fewer than one set in five was heavier than RI
     seen[want]=(seen[want]||0)+1;
   });
   ok(seen.rirmix,'the export never reached the report: '+JSON.stringify(seen));
-  /* The export never stops under one set in five heavier, so the praise side is the same real day with every rated set
+  /* The export never stops under one set in five heavier, so the praise side is the same day with every rated set
      but the heaviest sixth logged at RIR 3: 1 in 6 is 17 %, under the line. */
   const d=pick.find(x=>{const c=tally(SS0,x);return c.tot>=20}), A=bootAt(d,'en'); A.ST.sessions=A.ST.sessions.filter(s=>s.date<=d);
   const rated=[];A.ST.sessions.filter(s=>s.date>=plus(d,-28)).forEach(s=>s.entries.forEach(e=>e.sets.forEach(x=>{

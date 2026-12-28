@@ -9,7 +9,8 @@
    The chosen value lives in a hidden input with the id the screen already
    reads, so a form that collects its fields on Save keeps working unchanged.
 
-   dtField(id, {kind:'date'|'time', value, min, max, label, onpick, empty})
+   dtField(id, {kind:'date'|'time', value, min, max, label, onpick, empty, track})
+   track: a changed value counts as a change of the form (uiFieldMoved, kit.js), so Save and the draft see it.
    Layer rule: UI only. */
 const DTF={};
 const DT_MON=['січ.','лют.','бер.','квіт.','трав.','черв.','лип.','серп.','вер.','жовт.','лист.','груд.'];
@@ -23,7 +24,7 @@ function dtShow(kind,v){
 function dtField(id,o){
   DTF[id]=o;
   const shown=dtShow(o.kind,o.value)||tr(o.empty||'Обрати');
-  return'<div class="dtf" id="dtf_'+id+'"><input type="hidden" id="'+id+'" value="'+esc(o.value||'')+'">'+
+  return'<div class="dtf" id="dtf_'+id+'"><input type="hidden" id="'+id+'" value="'+esc(o.value||'')+'"'+(o.track?' data-was="'+esc(o.value||'')+'"':'')+'>'+
     '<button type="button" class="dtbtn" id="dtb_'+id+'" aria-expanded="false" onclick="dtOpen(\''+id+'\')">'+
       (o.label?'<span class="grow">'+esc(tr(o.label))+'</span>':'')+
       (o.icon?icon(o.icon,16):'')+'<b class="num" id="dtv_'+id+'">'+esc(shown)+'</b></button>'+
@@ -55,7 +56,9 @@ function dtOpen(id){
   w.innerHTML='<div class="dtwheels"><div class="dtcols '+(o.kind==='time'?'t':'d')+'"><div class="whband"></div>'+cols+'</div></div>'+
     '<button type="button" class="btn block primary" onclick="dtDone(\''+id+'\')">'+esc(tr('Готово'))+'</button>';
   w.hidden=false; if(b)b.setAttribute('aria-expanded','true');
-  const sync=()=>dtSync(id);
+  /* A wheel settles a moment after the finger: by then Done may have closed it, or the screen may be another one. Read
+     then, a wheel that is gone says 00:00. */
+  const sync=()=>{if($('#dtw_'+id)===w&&!w.hidden)dtSync(id)};
   (o.kind==='time'?['dth_','dti_']:['dtd_','dtm_','dty_']).forEach(p=>wheelBind(p+id,sync));
   if(!$('#'+id).value)dtSync(id);
   if(w.scrollIntoView)setTimeout(()=>w.scrollIntoView({block:'nearest',behavior:'smooth'}),60);

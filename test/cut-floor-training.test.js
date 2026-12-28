@@ -5,15 +5,13 @@
    was stopped at the allowance floor (30 kcal × fat-free mass, 5 of them set
    aside for training nobody measured), while every day was held to the floor
    with training measured (25 kcal × fat-free mass + the training). On the
-   owner's real history the two differ by 200 kcal: target 2 300, floor 2 428,
-   and the day split, finding no room, drew all seven days flat at 2 300 —
-   128 kcal a day under the line the app says it never crosses.
+   history below the two differ by 200 kcal: target 2 190, floor 2 382,
+   and the day split, finding no room, drew all seven days flat at 2 190 —
+   198 kcal a day under the line the app says it never crosses.
 
-   The data: the owner's real Hevy export, Garmin history and weigh-ins
-   (test/fixtures/real, test/real-nutrition.js), clock on 9 Aug 2025 (fixture
-   date; 7 Mar 2026 on the real calendar), a man of 181 cm, recommended cut.
-   (Numbers re-derived 13 Dec on the per-day trend of 0f0bfbf: 2 300 under
-   2 415 before the fix, 2 420 after.)
+   The data: a Hevy export, a watch history and weigh-ins (test/fixtures/made,
+   test/real-nutrition.js), clock on 24 Jul 2025, a man of 176 cm, recommended
+   cut.
 
    The expected floor is worked out here, independently of energy.js:
      trend      per day, gaps on a straight line, t += 0.25 × (v − t)  (NUTRITION.md)
@@ -24,7 +22,7 @@
                 2011, 02054)
      floor      25 × 0.85 × trend + mean of the 7 finished days   (DIET.SEX.m,
                 FFM_ASSUME.m; docs/brain-spec.md §5.3)
-   On these days: 2025-08-02…08 → 0, 1351, 799, 459, 0, 658, 727 kcal.
+   On these days: 2025-07-15…21 → 237, 710, 480, 1497, 671, 1062, 280 kcal.
 
      node test/cut-floor-training.test.js                                    */
 const {lifter}=require('./real-nutrition.js');
@@ -33,7 +31,7 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function near(a,b,d,m){if(!(Math.abs(a-b)<=d))throw new Error((m||'')+' got '+a+' want '+b+' ±'+d)}
 
-const DAY='2025-08-09';
+const DAY='2025-07-24';
 /* The independent side. */
 /* The trend by NUTRITION.md since 0f0bfbf (audit A4 D5): each day between two
    weigh-ins lies on the straight line between them, the last one is held after
@@ -53,7 +51,7 @@ function trendOn(A,day){
   return Math.round(tr*100)/100;
 }
 function trainingAboveRest(A,day,kg){
-  const restMin=(10*kg+6.25*181-5*30+5)/1440;
+  const restMin=(10*kg+6.25*176-5*30+5)/1440;
   const acts=A.ST.activities.filter(a=>a.date===day);
   let k=0;
   acts.forEach(a=>{
@@ -73,19 +71,19 @@ function floorByHand(A){
 }
 const week=A=>{const ws=A.weekStart(A.today()),o=[];for(let i=0;i<7;i++)o.push(A.dayTargets(A.addDays(ws,i)));return o};
 
-t('the owner\'s real week: the floor by hand is the floor the app holds days to',()=>{
+t('one week of it: the floor by hand is the floor the app holds days to',()=>{
   const A=lifter(DAY), h=floorByHand(A);
-  near(h.w,86.89,0.005,'trend weight (per-day trend, 0f0bfbf; was 87.38 per weigh-in)');
-  near(h.mean,569,1,'training above rest, mean of 7 days (resting rate from the per-day trend)');
+  near(h.w,79.20,0.005,'trend weight (per-day trend, 0f0bfbf)');
+  near(h.mean,699,1,'training above rest, mean of 7 days (resting rate from the per-day trend)');
   near(A.dayFloor(),h.floor,1,'floor');
 });
 
-t('the calorie target on a cut is not under that floor (it was 2 300 under 2 428)',()=>{
+t('the calorie target on a cut is not under that floor (it was 2 190 under 2 382)',()=>{
   const A=lifter(DAY), h=floorByHand(A);
   ok(A.ST.food.goals.kcal>=h.floor,'target '+A.ST.food.goals.kcal+' under the floor '+h.floor);
-  /* by hand: estimate (10×86.89 + 6.25×181 − 150 + 5) × 1.55 = 2 875 → 2 880;
-     asked 2 880 − 0.006 × 86.89 × 7 700/7 = 2 307 < floor 25×0.85×86.89 + 569
-     = 2 415 → held at the floor, rounded up to ten: 2 420 */
+  /* by hand: estimate (10×79.20 + 6.25×176 − 150 + 5) × 1.55 = 2 708 → 2 710;
+     asked 2 710 − 0.006 × 79.20 × 7 700/7 = 2 187 < floor 25×0.85×79.20 + 699
+     = 2 382 → held at the floor, rounded up to ten: 2 390 */
   ok(A.ST.food.goals.kcal===Math.ceil(h.floor/10)*10,'target '+A.ST.food.goals.kcal+' want '+Math.ceil(h.floor/10)*10);
 });
 
@@ -94,8 +92,8 @@ t('every day of that week is at or over the floor',()=>{
   week(A).forEach((d,i)=>ok(d.kcal>=h.floor,'day '+i+' '+d.kcal+' under '+h.floor));
 });
 
-t('targets written three weeks earlier, before more training was measured: the days are still held to today\'s floor',()=>{
-  const old=lifter('2025-07-12').ST.food.goals;            // the owner's real target that day
+t('targets written four weeks earlier, before more training was measured: the days are still held to today\'s floor',()=>{
+  const old=lifter('2025-06-26').ST.food.goals;            // the target of that day
   const A=lifter(DAY), h=floorByHand(A);
   A.ST.food.goals=Object.assign({},old);
   ok(old.kcal<h.floor,'precondition: the old target '+old.kcal+' is under today\'s floor '+h.floor);

@@ -2,8 +2,8 @@
    domain/strength.js; Ivan, 25 Dec: one system) for My strength, the weekly report, the Analysis card and the
    progress list.
 
-   What the owner saw (audit A4, 11 Dec): the weekly report said "N lifts
-   going down" in 44 of the 45 weeks of his real history, and the Analysis
+   What the person saw (audit A4, 11 Dec): the weekly report said "N lifts
+   going down" in 44 of the 45 weeks of a year, and the Analysis
    card and the progress list disagreed on the same lift on the same day 58 %
    of the time. The report held one week's best e1RM against the best of the
    four weeks before; a single sample against the highest of several reads
@@ -12,7 +12,7 @@
    Expected values are worked out by hand in test/lift-hand.js, which calls nothing of the app: the line through 16 weeks,
    and the comparison of the last three sessions with the three before where a line cannot be laid. The comparison:
      - Epley as published, w × (1 + reps / 30), on every working set of the
-       real export (no weigh-ins in it, so the load is the bar weight; no
+       export (no weigh-ins in it, so the load is the bar weight; no
        block, so no deload week is skipped);
      - a session's value is its best set; the last 3 sessions' best against
        the best of the 3 before, six sessions at least, in the last 56 days,
@@ -64,8 +64,8 @@ function bootAt(when){
   return boot(FD);
 }
 const A=boot();
-const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
-ok(A.importCommit([A.importInspect('workout_data.csv',csv)],{}),'the verified Hevy adapter refused the real export');
+const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
+ok(A.importCommit([A.importInspect('workout_data.csv',csv)],{}),'the verified Hevy adapter refused the export');
 const SS=A.ST.sessions;
 
 /* ---------- the independent reading (test/lift-hand.js) ---------- */
@@ -74,7 +74,7 @@ const mine=HAND.verdict;
 const DATES=SS.map(s=>s.date).sort(), FIRST=DATES[0], LAST=DATES[DATES.length-1];
 const weeks=[];for(let d=plus(FIRST,35);d<=LAST;d=plus(d,7))weeks.push(d);
 
-t('every lift on every week of the real export: liftTrend equals the rule worked out by hand',()=>{
+t('every lift on every week of the export: liftTrend equals the rule worked out by hand',()=>{
   let n=0;
   weeks.forEach(to=>{
     const ids=new Set();SS.forEach(s=>{if(s.date>plus(to,-56)&&s.date<=to)s.entries.forEach(e=>ids.add(e.exId))});
@@ -86,7 +86,7 @@ t('every lift on every week of the real export: liftTrend equals the rule worked
         id+' '+to+': '+a.state+' '+a.ref.toFixed(2)+'→'+a.now.toFixed(2)+' vs '+b.state+' '+b.ref.toFixed(2)+'→'+b.now.toFixed(2));
     });
   });
-  ok(n>300,'the real export gave only '+n+' readings — the check would be thin');
+  ok(n>300,'the export gave only '+n+' readings — the check would be thin');
 });
 
 t('the comparison of the last three sessions with the three before, on the same weeks, equals the one worked out by hand',()=>{
@@ -98,7 +98,7 @@ t('the comparison of the last three sessions with the three before, on the same 
   ok(n>250,'only '+n);
 });
 
-t('the strength screen and every other screen say the same of a lift on every week of the real export',()=>{
+t('the strength screen and every other screen say the same of a lift on every week of the export',()=>{
   let n=0;
   weeks.forEach(to=>A.sfLifts(to).main.forEach(r=>{
     const x=A.liftTrend(r.id,to); if(!r.fit)return; n++;
@@ -108,8 +108,8 @@ t('the strength screen and every other screen say the same of a lift on every we
   ok(n>100,'only '+n+' lift-weeks');
 });
 
-t('the weekly report on the real export: each lift row is the rule\'s reading of the week, not "this week against the four before"',()=>{
-  let rows=0,down=0,up=0,weeksDown=0,weeksWith=0;
+t('the weekly report on the export: each lift row is the rule\'s reading of the week, not "this week against the four before"',()=>{
+  let rows=0,down=0,up=0,weeksDown=0,weeksWith=0,calm=0,calmDown=0;
   weeks.forEach(to=>{
     const from=plus(to,-6), l=A.weeklyLifts(from,to);
     if(!l.length)return; weeksWith++;
@@ -117,16 +117,21 @@ t('the weekly report on the real export: each lift row is the rule\'s reading of
     l.forEach(x=>{
       const b=mine(x.ex,to); ok(b,x.ex+' '+to+' is in the report with no reading');
       ok(A.weeklyLiftState(x)===b.state,x.ex+' '+to+': report '+A.weeklyLiftState(x)+', rule '+b.state);
-      rows++; if(b.state==='down'){down++;fell++}if(b.state==='up'){up++;rose++}
+      rows++; const cut=to>='2025-10-27'&&to<='2025-12-22'; if(!cut)calm++;
+      if(b.state==='down'){down++;fell++;if(!cut)calmDown++}if(b.state==='up'){up++;rose++}
     });
     if(fell>rose)weeksDown++;
   });
   ok(weeksWith>=30,'weeks with lifts: '+weeksWith);
   /* The old report: "going down" in 44 of 45 weeks, on 63 % of the rows. */
-  ok(down<rows*0.2,'"going down" on '+down+' of '+rows+' rows');
+  /* The year has one real fall in it: the script takes the big lifts down through the October of its cut
+     (scripts/make-fixture-hevy.js), and the line keeps them down till the year ends. Outside those nine weeks "going
+     down" is the scatter alone, 8 % by the null model above; in them it is the news, and has to be there. */
+  ok(calmDown<calm*0.1,'"going down" on '+calmDown+' of '+calm+' rows with nothing falling');
+  ok(down-calmDown>(rows-calm)*0.5,'the fall of the cut is said on '+(down-calmDown)+' of '+(rows-calm)+' rows');
   /* The line reads twice the lifts the comparison of three with three could (a lift trained once a week or so is no
      longer left out), so one falling lift among seven is ordinary; what was wrong was a report where falls led the
-     week. Over this year he grew stronger: rises outnumber falls, and falls lead in fewer than two weeks of five. */
+     week. Over this year the lifter grew stronger: rises outnumber falls, and falls lead in fewer than two weeks of five. */
   ok(up>down,up+' rises, '+down+' falls');
   ok(weeksDown<weeksWith*0.4,'falls lead in '+weeksDown+' of '+weeksWith+' weeks');
 });

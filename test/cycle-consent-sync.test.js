@@ -22,8 +22,8 @@ const t=(n,f)=>T.push([n,f]);
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-/* First days of the de-identified Period Calendar backup (test/fixtures/real/period-calendar-deidentified.pc). */
-const P1='2016-11-01', P2='2016-12-24', GONE='2016-09-24', DATES=[P1,P2,GONE];
+/* First days of the made-up Period Calendar backup (test/fixtures/made/period-calendar.pc). */
+const P1='2019-08-22', P2='2019-09-19', GONE='2019-07-21', DATES=[P1,P2,GONE];
 const FILES=['core/dates','core/store','core/private','data/api','data/sync','data/consent'];
 const SRC=FILES.map(f=>fs.readFileSync(path.join(ROOT,'public','js',f+'.js'),'utf8')).join('\n;\n');
 
@@ -99,11 +99,11 @@ for(const [who,o] of [['an open app that has not heard of it',{}],['an earlier v
     silent(W.text(),'right after');
     await B.syncNow(true); silent(W.text(),'the other phone took the account\'s copy');
     train(B,'b1'); await B.syncNow(false); silent(W.text(),'the other phone sent a workout');
-    B.addPeriod('2016-08-23'); await B.syncNow(false);
-    ok(W.text().indexOf('2016-08-23')<0,'a period added later on the other phone reached the account');
+    B.addPeriod('2019-06-16'); await B.syncNow(false);
+    ok(W.text().indexOf('2019-06-16')<0,'a period added later on the other phone reached the account');
     train(A,'a2'); await A.syncNow(true); silent(W.text(),'the first phone synced again');
     is(JSON.parse(W.text()).sessions.map(s=>s.id).sort(),['a1','a2','b1'],'the workouts of both');
-    is(B.PRIV().periods,['2016-08-23',P1,P2],'the other phone still has its records:');
+    is(B.PRIV().periods,['2019-06-16',P1,P2],'the other phone still has its records:');
     holds(A,'the first phone still has its records:');
   });
 
@@ -150,12 +150,12 @@ t('a phone that has read the answer sends nothing of the cycle itself',async()=>
 });
 
 /* A check-in held for the water around a period, and a plan measured over one cycle (domain/nutrition.js). */
-const FOOD={checkins:[{date:'2016-12-22',kcal:2100,tdee:2400,why:'water',step:0},{date:'2016-12-01',kcal:2100,tdee:2400,why:'settling'}],
-  plan:{date:'2016-12-01',kcal:2100,tdee:2400,days:31,last:'water'}};
+const FOOD={checkins:[{date:'2019-09-17',kcal:2100,tdee:2400,why:'water',step:0},{date:'2019-08-27',kcal:2100,tdee:2400,why:'settling'}],
+  plan:{date:'2019-08-27',kcal:2100,tdee:2400,days:31,last:'water'}};
 t('what the diet worked out from the cycle goes with it, the check-ins and the plan stay',async()=>{
   const {W,A}=await pair();
   A.ST.profile.sex='f'; Object.assign(A.ST.food,JSON.parse(JSON.stringify(FOOD))); A.save(); await A.syncNow(false);
-  const want={checkins:[{date:'2016-12-22',kcal:2100,tdee:2400,step:0},FOOD.checkins[1]],plan:{date:'2016-12-01',kcal:2100,tdee:2400,last:null}};
+  const want={checkins:[{date:'2019-09-17',kcal:2100,tdee:2400,step:0},FOOD.checkins[1]],plan:{date:'2019-08-27',kcal:2100,tdee:2400,last:null}};
   const food=()=>{const f=JSON.parse(W.text()).food;return{checkins:f.checkins,plan:f.plan}};
   is(food(),FOOD,'with the consent:');
   await A.consentSet('cycle',false); is(food(),want,'without it:');

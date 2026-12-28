@@ -47,7 +47,8 @@ function app(mem){
   vm.createContext(ctx);
   SCRIPTS.forEach(f=>vm.runInContext(fs.readFileSync(path.join(PUB,f),'utf8'),ctx,{filename:f}));
   const js=code=>vm.runInContext(code,ctx);
-  js(SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
+  /* the safety screen before the first workout is answered: safety-first.test.js holds it */
+  js(SIGNBACK+'ST.settings.safety={v:SAFETY_V,at:1};save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   const text=h=>h.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
   const screen=()=>els.view.innerHTML+(els.scrim?els.scrim.innerHTML:'');
   const buttons=()=>[...screen().matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(m=>({
@@ -168,7 +169,7 @@ t('first run, ready program, mesocycle: the advice is chosen already and explain
   /* the default, and why */
   is(a.ways(),['meso'],'the mesocycle is chosen when the screen opens');
   const why=a.js("runWhat(true)");
-  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Renaissance Periodization')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
+  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Навантаження не може рости без кінця')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
   ok(a.view.indexOf('Звичайне тренування')>=0,'the other choice is in plain sight');
   ok(a.has('Роздивитись застосунок'),'and so is the way past');
   const weeks=a.js('rampForecast(RUN.days).weeks');
@@ -258,7 +259,7 @@ t('the first run can be left at every step, and going back never strands anyone'
   is([a.st.onboard.done,a.st.mesos.length,a.tabs,a.top,a.st.planDraft],[true,0,true,null,null]);
 
   /* back, all the way down and up again */
-  a=atLib();a.card('Штовхай / тягни / ноги').tap('Обрати цю програму');
+  a=atLib();a.card('Жими / тяги / ноги').tap('Обрати цю програму');
   a.act('runBack()');is(a.top,'prog');is(a.js('RUN'),null);is(a.st.planDraft,null,'looking is not building: no draft');
   a.act('libBack()');is(a.top,'lib');
   a.act('navBack()');is([a.top,at(a)],[null,'welcome']);
@@ -294,7 +295,7 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   a.js('back()');is(a.top,'how');
   ownPlan(a);a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
   a.act('mbLater()');is(a.top,'how');
-  a.tap('Готова програма').card('Спліт по групах').tap('Обрати цю програму');
+  a.tap('Готова програма').card('Одна група на день').tap('Обрати цю програму');
   is(a.st.planDraft.mb.name,'Руки вдома','the draft is untouched by a program that was only picked');
   a.act("lkFlip('reg')").act('runStart()');
   let m=usable(a,'tab/library/plain');

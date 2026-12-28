@@ -38,7 +38,7 @@ const FILES=['core/dates.js','core/store.js','core/private.js','core/drafts.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
  'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/food.js',
- 'domain/act-merge.js','domain/garmin.js','data/garmin.js','data/api.js','data/sync.js'];
+ 'domain/sport-map.js','domain/snow-runs.js','domain/act-merge.js','domain/garmin.js','data/garmin.js','data/api.js','data/sync.js'];
 function device(worker,env,token){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,Promise,Intl,
@@ -74,6 +74,7 @@ const cover=X=>X.importCoverage().kinds.map(k=>[k.kind,k.rows.map(r=>[r.src,r.n,
     const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
     const token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+    require('./adult-seed.js')(DB.db,'u1');
     DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);

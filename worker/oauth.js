@@ -221,7 +221,7 @@ async function oauthCallback(env, url, providerKey, deps, cookieState) {
   const who = oaReadIdToken(tok.id_token, env.GOOGLE_CLIENT_ID, P, oaNow());
   if (who.error) return { error: who.error, status: 401 };
 
-  const user = await oauthUser(env, P.id, who, deps, flow.ask);
+  const user = await oauthUser(env, P.id, who, deps);
   if (user.fresh) return { redirect: flow.origin + '/?signin_new=' + P.id, fresh: user.fresh };
   /* Home, carrying the one-time code and nothing else. */
   return { redirect: flow.origin + '/?signin=' + await issueExchange(env, user.id, { via: P.id, photo: who.photo }) };
@@ -246,7 +246,7 @@ async function issueExchange(env, userId, from) {
    change. Only if no link exists do we fall back to the address, and only
    because the provider has just sworn it is verified — the check above has
    already refused anything else. */
-async function oauthUser(env, provider, who, deps, ask) {
+async function oauthUser(env, provider, who, deps) {
   const link = await env.DB.prepare(
     'SELECT user_id FROM identities WHERE provider = ?1 AND subject = ?2'
   ).bind(provider, who.sub).first();
@@ -259,7 +259,7 @@ async function oauthUser(env, provider, who, deps, ask) {
       .bind(provider, who.sub).run();
   }
   if (!who.email) return null;           // Apple can leave the address out; nobody new is made without one
-  if (ask && !(await env.DB.prepare('SELECT 1 FROM users WHERE email = ?1').bind(who.email).first())) return { fresh: await newKeep(env, provider, who) };
+  if (!deps.make && !(await env.DB.prepare('SELECT 1 FROM users WHERE email = ?1').bind(who.email).first())) return { fresh: await newKeep(env, provider, who) };
   const u = await deps.userForEmail(env, who.email);
   await env.DB.prepare(
     `INSERT OR IGNORE INTO identities (provider, subject, user_id, email, created_at)
@@ -270,7 +270,8 @@ async function oauthUser(env, provider, who, deps, ask) {
 
 /* ---------- nobody has this address yet ----------
    Ivan, 24 Dec: a second account is never made in silence. The person may have one under another address (Apple can give a
-   hidden one), so the app asks first (`ask`, sent by an app that can: an older copy of it still gets its account at once).
+   hidden one), so the app asks first; and, since 28 Dec, the date of birth, without which no account is made (worker/age.js).
+   An address proven by a code or a letter waits here in the same way, as the provider 'email'.
    What the provider proved waits in oauth_new, and the browser that proved it holds the key to it in a cookie no script and
    no address bar sees. That is the lock: with a key in a link, a stranger could have a person add the stranger's Google to
    the person's own account. Taken once, by a yes or a no; not taken, it is gone in half an hour. */
@@ -284,21 +285,36 @@ const newCookie = key => OA_NEW_COOKIE + '=' + (key || '') + '; Path=/api/auth; 
 /* {user, via, photo} or {error, status}. `sent`: the key as the App Store app sends it, which has no cookies here
    (worker/native.js) and got it in the answer to its own request, never in an address. `me`: the account to add it to, with its own session already proven; without one
    the answer was "no, a new one". */
-async function oauthNew(env, cookie, sent, me, deps) {
+const newKey = (cookie, sent) => (/^[0-9a-f]{64}$/.test(sent) ? sent : '') || (String(cookie || '').match(new RegExp('(?:^|;\\s*)' + OA_NEW_COOKIE + '=([0-9a-f]{64})(?:;|$)')) || [])[1] || '';
+/* Under 18 (worker/age.js): what waited goes at once — the address, the name, the codes sent to it, and Apple's access,
+   which the cron then takes back at Apple as it does for a question nobody answered. */
+async function newDrop(env, cookie, sent) {
   await oauthTables(env);
-  const key = (String(cookie || '').match(new RegExp('(?:^|;\\s*)' + OA_NEW_COOKIE + '=([0-9a-f]{64})(?:;|$)')) || [])[1] || (/^[0-9a-f]{64}$/.test(sent) ? sent : '');
+  const key = newKey(cookie, sent);
+  const w = key && await env.DB.prepare('DELETE FROM oauth_new WHERE id = ?1 RETURNING *').bind(await oaSha256Hex(key)).first();
+  if (!w) return;
+  await env.DB.prepare('DELETE FROM login_codes WHERE email = ?1').bind(w.email).run();
+  if (w.provider === 'apple')
+    await env.DB.prepare('UPDATE apple_tokens SET gone_at = ?1, subject = NULL WHERE subject = ?2 AND user_id IS NULL').bind(oaNow(), w.subject).run();
+}
+async function oauthNew(env, cookie, sent, me, deps, made) {
+  await oauthTables(env);
+  const key = newKey(cookie, sent);
   const w = key && await env.DB.prepare('DELETE FROM oauth_new WHERE id = ?1 AND expires_at > ?2 RETURNING *').bind(await oaSha256Hex(key), oaNow()).first();
   if (!w) return { error: 'link.gone', status: 409 };
+  if (me && w.provider === 'email') return { error: 'link.gone', status: 409 };       // an address alone is no way in to add
   if (me) {
     await env.DB.prepare('INSERT OR IGNORE INTO identities (provider, subject, user_id, email, created_at) VALUES (?1,?2,?3,?4,?5)')
       .bind(w.provider, w.subject, me.id, w.email, oaNow()).run();
   }
   /* Finds the link just made, or the one another phone made meanwhile; otherwise makes the account. */
-  const u = await oauthUser(env, w.provider, { sub: w.subject, email: w.email, name: w.name }, deps);
+  const u = w.provider === 'email' ? await deps.userForEmail(env, w.email)
+    : await oauthUser(env, w.provider, { sub: w.subject, email: w.email, name: w.name }, Object.assign({}, deps, { make: true }));
+  if (made) await made(u.id);
   if (me && u.id !== me.id) return { error: 'link.taken', status: 409 };
   if (w.provider === 'apple')
     await env.DB.prepare('UPDATE apple_tokens SET user_id = ?1, gone_at = NULL WHERE subject = ?2 AND user_id IS NULL').bind(u.id, w.subject).run();
-  return oauthExchange(env, await issueExchange(env, u.id, { via: w.provider, photo: w.photo }), deps);
+  return oauthExchange(env, await issueExchange(env, u.id, { via: w.provider === 'email' ? '' : w.provider, photo: w.photo }), deps);
 }
 
 /* A name from Google or Apple fills an empty one and never overwrites a chosen one: the person's own name is theirs, not
@@ -354,5 +370,5 @@ async function oauthSweep(env) {
   ]);
 }
 
-export { oauthNew, newCookie, OA_NEW_TTL, oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, OA_STATE_COOKIE, oaStateFromCookie, oauthUser, oauthTables, oauthSweep,
+export { oauthNew, newKeep, newDrop, newCookie, OA_NEW_TTL, oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, OA_STATE_COOKIE, oaStateFromCookie, oauthUser, oauthTables, oauthSweep,
          oaReadIdToken, oaB64Url, oaB64UrlDecode, PROVIDERS, OA_FLOW_TTL, OA_CODE_TTL };

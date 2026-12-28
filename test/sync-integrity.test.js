@@ -4,7 +4,7 @@
    Two devices, each with its own storage and the whole app's domain, talking to the real
    Worker over an in-memory D1 built from schema.sql — the setup of test/sync.test.js, with
    every domain file loaded so the app's own writers run (startPlan, setPlanned, the Hevy
-   import, garminApply). Data: the owner's real de-identified exports in test/fixtures/real/.
+   import, garminApply). Data: the exports in test/fixtures/made/.
 
    What each case expects is worked out by hand from the fixture, never read off the merge.
 
@@ -15,7 +15,7 @@ process.removeAllListeners('warning');
 const {DatabaseSync}=require('node:sqlite');
 const ROOT=path.join(__dirname,'..');
 const JS=path.join(ROOT,'public','js');
-const REAL=path.join(__dirname,'fixtures','real');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 
 /* The app's own scripts exactly as index.html loads them, in its order — every core, domain and
    data file, whatever is added there later (a new data file is picked up without touching this
@@ -65,6 +65,7 @@ async function world(){
   const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
   const token=crypto.randomBytes(32).toString('hex');
   DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+  require('./adult-seed.js')(DB.db,'u1');
   DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
   DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
     .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
@@ -106,15 +107,15 @@ t('a plan changed on one device keeps its movements once after a merge (no bench
 });
 t('a logged workout corrected on one device keeps its sets once after a merge',async()=>{
   const W=await world(), A=W.dev();
-  A.hevyImport(fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8')); A.save(); await A.syncNow(true);
+  A.hevyImport(fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8')); A.save(); await A.syncNow(true);
   const B=W.dev(); await B.syncNow(true);
-  /* the real workout of 6 May 2026, 20:15: 5 exercises, 17 rows (python over the CSV) */
-  const pick=X=>X.ST.sessions.find(s=>s.started===A.ST.sessions.find(x=>x.date==='2026-05-06').started);
+  /* the workout of 13 Apr 2026, 18:46: 7 exercises, 26 rows (python over the CSV) */
+  const pick=X=>X.ST.sessions.find(s=>s.started===A.ST.sessions.find(x=>x.date==='2026-04-13').started);
   const shape=X=>{const s=pick(X);return[s.entries.length,s.entries.reduce((n,e)=>n+e.sets.length,0)]};
-  is(shape(A),[5,17],'precondition, as in the file: ');
+  is(shape(A),[7,26],'precondition, as in the file: ');
   await conflict(A,B,X=>{const s=pick(X);const en=s.entries.find(e=>e.sets.some(x=>!x.warm&&x.reps>0));
     en.sets.find(x=>!x.warm&&x.reps>0).reps+=1});
-  for(const [n,X] of [['A',A],['B',B]])is(shape(X),[5,17],n+' exercises, sets: ');
+  for(const [n,X] of [['A',A],['B',B]])is(shape(X),[7,26],n+' exercises, sets: ');
 });
 /* ---------- P1-1: an older copy never overwrites a newer change (rule 8) ---------- */
 t('sets raised in the plan on one device are not undone by a device that was behind',async()=>{
@@ -126,19 +127,19 @@ t('sets raised in the plan on one device are not undone by a device that was beh
   for(const [n,X] of [['A',A],['B',B]])is(X.plannedSets(X.ST.mesos.find(x=>x.active),0,0,1),was+1,n+' planned sets: ');
 });
 t('a weigh-in corrected on one device is not put back by a device that was behind',async()=>{
-  /* the owner's real weigh-ins (Hevy), placed to end today; the newest is 82.6 kg */
-  const BW=JSON.parse(fs.readFileSync(path.join(REAL,'hevy-bodyweight-anon.json'),'utf8')).weighins;
+  /* made-up weigh-ins, placed to end today; the newest is 77.2 kg */
+  const BW=JSON.parse(fs.readFileSync(path.join(MADE,'bodyweight.json'),'utf8')).weighins;
   const W=await world(), A=W.dev();
   BW.forEach(w=>A.addBW(w.kg,A.addDays(A.today(),-w.daysAgo))); await A.syncNow(true);
   const B=W.dev(); await B.syncNow(true);
-  is(B.ST.profile.bw.find(x=>x.date===B.today()).kg,82.6,'precondition: ');
+  is(B.ST.profile.bw.find(x=>x.date===B.today()).kg,77.2,'precondition: ');
   await conflict(A,B,X=>X.addBW(82.4,X.today()));          // typed again: 82.4
   for(const [n,X] of [['A',A],['B',B]])is(X.ST.profile.bw.find(x=>x.date===X.today()).kg,82.4,n+' today\'s weight: ');
   for(const [n,X] of [['A',A],['B',B]])is(X.ST.profile.bw.length,BW.length,n+' weigh-ins: ');
 });
 /* ---------- P0-3: one activity from a watch, one record ---------- */
 t('a ride fetched from Garmin on two devices before they sync is counted once',async()=>{
-  const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
+  const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
   const rides=G.acts.filter(a=>a.type==='bike').slice(-3);              // three real rides, as Garmin sent them
   const rec=rides.map(a=>({kind:'activity',source:'garmin_starter',data:a}));
   const W=await world(), A=W.dev(); A.ST.profile.name='Ivan'; A.save(); await A.syncNow(true);
@@ -167,8 +168,8 @@ t('the first change after the app is opened again is not lost to the account\'s 
 
 /* ---------- P1-3: a new phone keeps what it imported before signing in ---------- */
 t('a Garmin archive imported on a new phone before signing in keeps its days',async()=>{
-  const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-  const W=await world(), A=W.dev(); A.hevyImport(fs.readFileSync(path.join(REAL,'hevy-ivan-anon.csv'),'utf8')); A.save(); await A.syncNow(true);
+  const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
+  const W=await world(), A=W.dev(); A.hevyImport(fs.readFileSync(path.join(MADE,'hevy-nine.csv'),'utf8')); A.save(); await A.syncNow(true);
   const B=W.dev(); B.CL().rev=0; B.CL().hash=null;                 // a phone that has never synced
   const days=Object.keys(G.days).slice(0,60), acts=G.acts.slice(0,50);
   B.ST.activities=acts.map((a,i)=>Object.assign({id:'g'+i},a,{src:'Garmin',imp:'b1'}));

@@ -11,7 +11,7 @@
    Everything else — done, partly, missed, which workout belongs to which plan, the load of a day — is worked out from
    the history on every read and never written.
 
-   Not here yet: what is sent to a watch (calSent) and the day's carbohydrates (calendar.md K5, K8). */
+   What of it goes to a watch: domain/watch-workout.js. Not here yet: the day's carbohydrates (calendar.md K5). */
 
 /* Under half of the plan does not count as it; 80–120 % is done (load-model.md 2.6). A weekly series is at most half a
    year; load per hour is read off six weeks; a race week is the race day and the six before it. @source S279 */
@@ -212,14 +212,20 @@ function calGymForecast(m,to,now){
       const mark=planMark(d);
       return(mark===null?usual.indexOf(wdOf(d))>=0:mark)&&!(F.day[d]||[]).some(f=>f.sport==='gym')&&!(I.day[d]||[]).some(x=>x.sport==='gym'&&!x.skip);
     };
+    const legsShut=typeof WKO_ON==='object'&&WKO_ON.cal&&typeof wkoRaceLegs==='function'&&typeof dayMuscles==='function'?function(d,date){const mus=wkoRaceLegs(date);return mus.length>0&&dayMuscles(m,d).some(k=>mus.indexOf(k)>=0)}:function(){return false};
     let at=t;
     for(let w=w0;w<=end&&at<=to;w++){
       const open=openDays(m,w), rec=w===w0?weekRecDay(m,w,now).day:-1;
       const line=open.filter(d=>!pin[w+':'+d]).sort((a,b)=>(b===rec)-(a===rec)||a-b);
-      for(const d of line){
+      /* a day with legs is not laid on the day of a start or the day before it (domain/one-week.js wkoRaceLegs): a day
+         without legs takes that date, or nothing does */
+      const pool=line.slice();
+      while(pool.length){
         while(at<=to&&!free(at))at=addDays(at,1);
         if(at>to)break;
-        out.push({date:at,w:w,d:d});at=addDays(at,1);
+        const k=pool.findIndex(d=>!legsShut(d,at));
+        if(k<0){at=addDays(at,1);continue}
+        out.push({date:at,w:w,d:pool[k]});pool.splice(k,1);at=addDays(at,1);
       }
       open.forEach(d=>{const x=pin[w+':'+d];if(x&&!x.skip&&x.date>=at)at=addDays(x.date,1)});
     }

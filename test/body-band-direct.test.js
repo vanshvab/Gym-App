@@ -9,7 +9,7 @@
    productive. MEV, MAV and MRV are written on DIRECT sets (RP; training.js);
    the bar is volStatus(muscle, direct sets), the one rule.
 
-   Real data: the owner's full Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv)
+   The data: a year's Hevy export (test/fixtures/made/hevy-full.csv)
    through the real importer. Expected per muscle-week: the bar's own zone on
    direct sets counted here by a separate rule (done, non-warm-up, non-odd sets
    of exercises whose catalogue primary muscle is the muscle).
@@ -40,8 +40,8 @@ const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
 
 const A=boot();
-A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
-ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 workouts');
+A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
+ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: the export imports 202 workouts');
 /* the bar's four zones under the picture's four names */
 const ZONE={below:'low',prod:'mev',over:'mav',above:'over'};
 const work=x=>!!(x&&x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0));
@@ -63,7 +63,7 @@ function direct(ws){
   return o;
 }
 
-t('every real week: each muscle with sets of its own is drawn in the zone its bar shows',()=>{
+t('every week: each muscle with sets of its own is drawn in the zone its bar shows',()=>{
   const mondays={};A.ST.sessions.forEach(s=>{mondays[A.weekStart(s.date)]=1});
   let n=0;
   Object.keys(mondays).forEach(ws=>{
@@ -74,9 +74,9 @@ t('every real week: each muscle with sets of its own is drawn in the zone its ba
   ok(n>400,'ASSUMPTION BROKEN: only '+n+' muscle-weeks drawn');
 });
 
-t('week of 22 Dec 2025: triceps 17 direct sets (MRV 18) is not drawn past MRV',()=>{
-  is(direct('2025-12-22').triceps,17,'independent count: ');
-  is(A.bodyForWeek(A.weeklyVol('2025-12-22'),A.weeklyInd('2025-12-22')).triceps,'mav');
+t('week of 23 Feb 2026: triceps 18 direct sets (MRV 18) is not drawn past MRV',()=>{
+  is(direct('2026-02-23').triceps,18,'independent count: ');
+  is(A.bodyForWeek(A.weeklyVol('2026-02-23'),A.weeklyInd('2026-02-23')).triceps,'mav');
 });
 
 t('the picture\'s band and the bar agree for every muscle and every count from 1 to 60',()=>{

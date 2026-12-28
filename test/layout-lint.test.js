@@ -85,11 +85,11 @@ const {SHR_SCREENS,SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=requir
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 /* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
-   keeps what was there and puts in the owner's two real tapes (tape-ivan.json, as days before today), with the
+   keeps what was there and puts in the two newest made-up tapes (made/tape.json, as days before today), with the
    reminder off so the Body screen shows the card and not the reminder's day picker; RC_UNDO, at the start of the
    next entry, puts the fixture back, so no other screen is measured on a state it was never measured on. */
 const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile.ms||[],sex:ST.profile.sex,height:ST.profile.height,rem:ST.settings.msRemind});"+
-  "ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}];ST.settings.msRemind=false;";
+  "ST.profile.sex='m';ST.profile.height=176;ST.profile.ms=[{date:addDays(today(),-14),neck:37.5,abdomen:81,waist:79},{date:addDays(today(),-49),neck:38.5,abdomen:82,waist:79}];ST.settings.msRemind=false;";
 /* My programs with two gyms, a label and a folder open; PLG_UNDO, at the start of the entry after them, takes the
    gym and the choices back, so no screen drawn later has two gyms. Put in again where a test has given back the state it began with. */
 const PLG="if(!window.__plg||!planFolders().length||!planLabels().length){window.__plg=JSON.stringify({g:ST.profile.gyms||null,c:ST.profile.gymCur,p:ST.plans||null,m:ST.mesos});"+
@@ -102,19 +102,21 @@ const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profil
 /* The check-in: a tape and photos of late November, Saturday the measuring day; CK_UNDO puts the fixture back. */
 const CK_SEED="if(!window.__ckKeep)window.__ckKeep=JSON.stringify({ms:ST.profile.ms||[],bp:ST.profile.bp||[],bw:ST.profile.bw||[],day:msSet().day});ST.settings.msDay=5;ST.profile.bw=[{date:'2026-12-01',kg:82.9}];";
 const CK_UNDO="if(window.__ckKeep){const k=JSON.parse(window.__ckKeep);ST.profile.ms=k.ms;ST.profile.bp=k.bp;ST.profile.bw=k.bw;ST.settings.msDay=k.day;ST.settings.ckSkipP='';window.__ckKeep=null}";
-/* The week's analysis with a measurement in it: the owner's real week of food (food-week-ivan.json) repeated over
+/* The week's analysis with a measurement in it: the made-up week of food (food-week.json) repeated over
    four weeks and a weigh-in every other day, on a cut, the arithmetic open; WA_UNDO puts the fixture back. */
-const WA_FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','food-week-ivan.json'),'utf8'));
+const WA_FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','food-week.json'),'utf8'));
 const WA_SEED="if(!window.__waKeep)window.__waKeep=JSON.stringify(ST);(function(){const D="+JSON.stringify(Object.values(WA_FOOD.days))+";"+
-  "ST.profile.sex='m';ST.profile.height=181;ST.food.log=[];ST.profile.bw=[];ST.food.plan=null;ST.food.checkins=[];ST.food.lastCheckIn=null;"+
-  "for(let i=1;i<=30;i++){const x=D[i%D.length];ST.food.log.push({id:'wa'+i,date:addDays(today(),-i),t:720,name:'day',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'M'});if(i%2===0)ST.profile.bw.push({date:addDays(today(),-i),kg:83+i*0.02})}"+
+  "ST.profile.sex='m';ST.profile.height=176;ST.food.log=[];ST.profile.bw=[];ST.food.plan=null;ST.food.checkins=[];ST.food.lastCheckIn=null;"+
+  "for(let i=1;i<=30;i++){const x=D[i%D.length];ST.food.log.push({id:'wa'+i,date:addDays(today(),-i),t:720,name:'day',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'M'});if(i%2===0)ST.profile.bw.push({date:addDays(today(),-i),kg:78+i*0.02})}"+
   "ST.food.goals="+JSON.stringify(WA_FOOD.goals)+";ST.profile.goal='cut';startPhase({kind:'cut',preset:'rec',start:addDays(today(),-40)})})();";
 const WA_UNDO="if(window.__waKeep){ST=JSON.parse(window.__waKeep);syncBaseReset();window.__waKeep=null}";   // the whole state: a phase started is remembered as a decision too
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
-  .concat([{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
+  .concat(require('./vol-seed.js').SHEETS,[{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
     {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
     {id:'sheet:recomp tips',go:RC_SEED+"NAV=[{screen:'body'}];render();rcTips()"},
     {id:'sheet:plan exercise',go:RC_UNDO+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
+    /* a supplement of one's own from the card: the note, the reminder, and later while a dose waits */
+    {id:'sheet:supplement',go:"NAV=[];TAB='food';render();(function(){var d=suppCustom().find(function(x){return x.n==='Vitamin K2'})||suppSaveCustom({n:'Vitamin K2',note:'With breakfast, from the pharmacy',sched:{kind:'daily',start:today()},times:['00:01']});suppEntry(d.id);suppDropCustom(d.id)})()"},
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
     {id:'sheet:plan page exercise',go:RC_UNDO+"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}];render();planViewSlot(ST.mesos[0].id,0,0)"},
@@ -198,7 +200,11 @@ const SCREENS=[
   {id:'exNever',   go:"NAV=[{screen:'ex',params:{id:'s_cable_fly'}}]"},
   {id:'newEx',     go:"NAV=[];newExSheet({})", input:'#nx_name'},
   {id:'exEdit',    go:"NAV=[];newExSheet({id:'s_bench_press'})", input:'#nx_name'},
-  {id:'suppOwn',   go:"NAV=[];suppOwn()", input:'#so_n'},
+  /* every fold open, then the form as it opens; one entry's reminder; the notice and the old records (test/supp-safety-screen) */
+  {id:'suppOwn',   go:"NAV=[];suppOwn();['note','sched','rem','dose','pat'].forEach(soFoldOpen)", input:'#so_n'},
+  {id:'suppOwn short',go:"NAV=[];suppOwn()", input:'#so_n'},
+  {id:'suppItem',  go:"NAV=[];suppAdd('magnesium');suppReadySave('magnesium',{amount:2,unit:'own',uo:'big spoons',times:['08:30','21:45'],amts:[null,{amount:0.5,unit:'tbsp'}],days:'wd',wd:[1,3,5],food:'with',note:'After breakfast, with a full glass of water, not together with coffee'});suppItemOpen('magnesium')", input:'#so_nm'},
+  {id:'suppRem',   go:"NAV=[];suppRemOpen(suppMine().length?suppMine()[0].id:'creatine')"},
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
   /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */
@@ -214,7 +220,7 @@ const SCREENS=[
   {id:'portion-full',go:"NAV=[];openPortion(offFood(window.__OFF['4260686521343']))"},
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
-  /* «Body composition» (Ivan, 21 Dec), on the owner's two real tape check-ins (tape-ivan.json); the entry after it puts the fixture back */
+  /* «Body composition» (Ivan, 21 Dec), on two made-up tape check-ins (tape.json); the entry after it puts the fixture back */
   {id:'body-recomp',go:RC_SEED+"NAV=[{screen:'body'}]"},
   {id:'day',       go:RC_UNDO+"NAV=[{screen:'day'}]"},
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
@@ -247,6 +253,7 @@ const SCREENS=[
   {id:'bfAiOn',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bfAiLimit',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;BFAI=Object.assign({},BFAI0,{limit:{data:{limit:'strong',retry:3600000},until:Date.now()+3600000}});NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bpCam',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCam'}]"},
+  {id:'wipe',      go:"NAV=[{screen:'dataio'},{screen:'wipe'}];WIPE={on:{food:true,work:true},where:'acc',pics:[]}"},
   {id:'eraseStart',go:"NAV=[{screen:'settings'},{screen:'setId'},{screen:'eraseStart'}]"},
   {id:'erase',     go:"NAV=[{screen:'erase',params:{to:''}}]", input:'#er_code'},
   {id:'history',   go:"NAV=[{screen:'history'}]"},
@@ -261,11 +268,13 @@ const SCREENS=[
   ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
+  ...require('./vol-seed.js').SCREENS,   // the volume card of Analytics over any period (Ivan, 28 Dec; ui/volchart.js)
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
   ...require('./recap-seed.js').SCREENS,
   ...require('./year-plan-seed.js').SCREENS,   // the year plan (Ivan, 25 Dec; ui/screen-year.js)
   ...require('./periods-seed.js').SCREENS,   // two periods side by side (Ivan, 25 Dec; ui/screen-periods.js)
   ...require('./start-plan-seed.js').SCREENS,   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
+  ...require('./weather-seed.js').SCREENS,   // the weather for a workout outside (Ivan, 28 Dec; ui/weather.js)
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'planEdit',  go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}},{screen:'planEdit',params:{id:ST.mesos[0].id}}]"},
   {id:'planView',  go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}]"},
@@ -347,7 +356,9 @@ const SCREENS=[
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
 const PDAYS_OFF="if(window.PDWAS){(function(w){ST.mesos=w.m;ST.draft=w.d;ST.profile=w.p})(JSON.parse(window.PDWAS));window.PDWAS=null}";
-const CREW_OFF=PDAYS_OFF+"if(window.__la)langAsk=window.__la;PROON=false;if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
+/* the age screens stand in front of the whole app: whoever walks these lists puts the age back before the next scene */
+const AGE_OFF="if(window.__age!==undefined){AGE_STOP=false;CL().age=window.__age.was;CL().fresh=false;window.__age=undefined}";
+const CREW_OFF=PDAYS_OFF+"if(window.__la)langAsk=window.__la;PROON=false;"+AGE_OFF+"if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -386,7 +397,7 @@ const ACC_SIGN=CREW_SIGN+"CL().consent={sync:{granted:true,at:Date.parse('2026-1
    where the screen keeps them for this page's life, so the screens draw their data, not their wait. */
 const ADM_FIX=require('./fixtures/admin-replies.json');
 const ADM_SIGN=CREW_SIGN+"(function(){var f="+JSON.stringify(ADM_FIX)+";ADM_TOK=String(CL().token);ADM_OWNER={until:Date.now()+9*36e5,email:'ivan@example.no'};ADM_ASKED=true;"+
-  "['overview','growth','people','locations','sync','ai','garmin','push','access','pro/items'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
+  "['overview','growth','people','locations','sync','ai','garmin','push','access','pro/items','pro/given'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
   "ADMC['people/'+f.person]={at:Date.now(),data:f['people/'+f.person]};ADMH={id:f.person,handle:'olena_k',data:f.health};window.__admP=f.person})();";
 const ADM_P=ADM_FIX.person;
 const ADM_SCREENS=[
@@ -398,6 +409,11 @@ const ADM_SCREENS=[
   {id:'adm-data',     go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminData',params:{id:'"+ADM_P+"'}}]"},
   {id:'adm-log',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminLog'}]"},
   {id:'adm-pro',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminPro'}]"},
+  /* a plan given by the owner (ui/screen-give.js): the list, a gift that runs, a person's own date, an address that waits, the last question */
+  {id:'adm-give',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminGive'}]"},
+  {id:'adm-give-to',  go:ADM_SIGN+"GIVEN_={"+ADM_P+":{tier:'max',per:'6',date:'',note:'',open:true}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}]", input:'#give_note'},
+  {id:'adm-give-day', go:ADM_SIGN+"GIVEN_={"+ADM_P+":{tier:'pro',per:'date',date:addDays(today(),40),note:''}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}]"},
+  {id:'adm-give-mail',go:ADM_SIGN+"GIVEMAIL='oleksandra.bondarenko-hrytsenko@example.no';GIVEN_={mail:{tier:'max',per:'6',date:'',note:''}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'mail'}}]"},
   {id:'adm-places',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'locations'}}]"},
   {id:'adm-ai',       go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'ai'}}]"},
   {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
@@ -473,6 +489,10 @@ const CREW_SCREENS=[
   {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
   {id:'signin-have', go:SIGN_OUT('elephant2')+";CL().fresh={via:'apple',at:Date.now(),step:'ask'}"},
   {id:'signin-have-in', go:SIGN_OUT('elephant2')+";CL().fresh={via:'apple',at:Date.now(),step:'in'}"},
+  /* 18 and over (ui/screen-age.js): the date of birth before an account, the stop without one, and an account stopped */
+  {id:'signin-age', go:SIGN_OUT('sloth')+";window.__age={was:CL().age};CL().email='x@example.no';CL().fresh={via:'email',at:Date.now(),step:'age'}"},
+  {id:'signin-under', go:SIGN_OUT('sloth')+";window.__age={was:CL().age};AGE_STOP=true"},
+  {id:'age-stopped', go:ACC_SIGN+"NAV=[];window.__age={was:CL().age};CL().age={decl:true,born:1990,bday:'1990-05-01',at:1,store:null,gate:'age.under18'}"},
   {id:'signin-code', go:SIGN_OUT('crab',true)+";CL().fresh=false"},
   {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
@@ -501,12 +521,21 @@ const CREW_SCREENS=[
   {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(PRO_SCREENS,ADM_SCREENS);
 /* The label camera as a free account sees it: with the row of what Pro adds under it. */
 SHEETS.find(x=>x.id==='sheet:label camera').go=PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')";
+/* The copy's question, first time and asked again of an older yes, and the safety screen: the state is put back once each is drawn. */
+const CN_AT="NAV=[];TAB='train';render();", CN_ASK=v=>CN_AT+"(function(){const c=CL().consent;CL().consent={sync:"+v+"};sheet(consentHtml('sync'));CL().consent=c})()";
 const CREW_SHEETS=[
+  {id:'sheet:consent copy',go:CN_ASK('null')},
+  {id:'sheet:consent copy again',go:CN_ASK("{granted:true,at:1,v:'2'}")},
+  /* the owner gives a plan: the last question */
+  {id:'sheet:adm give',go:ADM_SIGN+"GIVEN_={};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}];render();giveDate('"+ADM_P+"')"},
+  {id:'sheet:adm give about',go:ADM_SIGN+"NAV=[{screen:'adminGive'}];render();giveAbout()"},
+  {id:'sheet:safety',go:CN_AT+"(function(){const s=ST.settings,a=s.safety,r=s.sportRun,d=ST.draft,c=CL().consent;s.safety=null;s.sportRun='';ST.draft=null;CL().consent=null;safetyFirst(function(){});s.safety=a;s.sportRun=r;ST.draft=d;CL().consent=c})()"},
   {id:'sheet:shown in a program', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('prog')"},
   {id:'sheet:shown in a workout', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('work')"},
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
   {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();var __u=uiBusy;uiBusy=async function(){return{confirm:'w1',name:'Oleksandra Bondarenko-Hrytsenko',contract:'OVERHUMAN Pro',ordered:Date.now(),to:'oleksandra.bondarenko@example.com',amount:4900,currency:'NOK'}};proWithdrawAsk();uiBusy=__u"},
-  {id:'sheet:pro why', go:PRO_SIGN('free')+"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"},
+  /* the analysis is on Analytics · Gym: chosen here, as with a ride among the workouts the tab opens on all of them */
+  {id:'sheet:pro why', go:PRO_SIGN('free')+"window.__sc=ST.settings.view;ST.settings.view=Object.assign({},__sc,{'stats.scope':'gym'});NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i);ST.settings.view=__sc"},
   /* the "⋯" of a post (Ivan, 22 Dec: no block on a post) and its steps; then the "⋯" of a friend's profile and of someone
      only followed, where Block, Unfriend and Unfollow are */
   {id:'sheet:post menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safDraw()"},
@@ -536,7 +565,8 @@ function LINT(o){
   const clipX=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const x=cs(p).overflowX;if(x!=='visible')return true}return false};
   const skip=e=>e.closest('nav.tabbar,#appbar,.appbar,[data-lint-skip]');
   if(document.documentElement.scrollWidth>W+1)out.push({c:'h-scroll',s:'document',d:document.documentElement.scrollWidth+'>'+W});
-  const els=[...root.querySelectorAll('*')].filter(e=>!skip(e)&&vis(e));
+  /* the screen's Back stands beside the page (#pinhost, ui/kit.js) and is that screen's */
+  const els=[...root.querySelectorAll('*'),...(root.id==='view'?document.querySelectorAll('#pinhost>*'):[])].filter(e=>!skip(e)&&vis(e));
   const surf=[];
   /* clip: text of the box lies outside it, and the box hides it */
   els.forEach(e=>{
@@ -580,9 +610,9 @@ function LINT(o){
     const bg=c.backgroundColor, a=(bg.match(/[\d.]+/g)||[]).map(Number);
     const filled=bg!=='transparent'&&!(a.length>3&&a[3]<0.03)&&!/rgba\(0, 0, 0, 0\)/.test(bg);
     /* A sticky bottom bar is an overlay: the page scrolls under it by design, so
-       it is checked against the END of the page below (under-bar), not here. The pinned Back (.k-pin, Ivan
+       it is checked against the END of the page below (under-bar), not here. The pinned Back (#pinhost, Ivan
        28 Dec) floats over the page the same way; test/back-pinned.test.js keeps it clear of the title at rest. */
-    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&!e.closest('.k-pin')&&r.height>=20)surf.push({e,r});
+    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&!e.closest('#pinhost')&&r.height>=20)surf.push({e,r});
   });
   /* Surfaces stacked one above the other with less than 6 px between them,
      neither inside the other. Rows of one list share a card and have no
@@ -615,7 +645,10 @@ function LINT(o){
   const paras=[...root.querySelectorAll('p,.anp,.k-note')].filter(e=>flow(e)&&para(e)&&!e.closest('details:not([open])'));
   const ctls=[...root.querySelectorAll(CTL)].filter(e=>vis(e)&&!skip(e)).concat(surf.map(A=>A.e));
   paras.forEach(function(P){const a=P.getBoundingClientRect();
-    ctls.forEach(function(C){if(C.contains(P)||P.contains(C))return;const b=C.getBoundingClientRect();
+    /* the BottomBar floats over a page that scrolls under it: its words and what passes behind it are not stacked
+       (28 Dec: a card's tick on the Pro order page, half under the bar's edge, read as glued to the bar's line) */
+    const inBar=P.closest('.k-bar');
+    ctls.forEach(function(C){if(C.contains(P)||P.contains(C))return;if(!!inBar!==!!C.closest('.k-bar'))return;const b=C.getBoundingClientRect();
       const hx=Math.min(a.right,b.right)-Math.max(a.left,b.left);if(hx<8)return;
       const gap=b.top>=a.top?b.top-a.bottom:a.top-b.bottom;
       if(gap>-0.5&&gap<7.5)out.push({c:'tight',s:sel(P)+' / '+sel(C),d:'gap '+gap.toFixed(1)});
@@ -861,6 +894,6 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,PARTS,partOf,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
+module.exports={main,PARTS,partOf,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,AGE_OFF,RC_UNDO,CK_UNDO,WA_UNDO,LINT_CLOCK,LINT};
 /* By hand the whole list at once with --all, and always with --report, --prune and --rebaseline. */
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':REPORT||PRUNE||REBASE||process.argv.includes('--all')?0:1);

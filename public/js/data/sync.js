@@ -104,6 +104,9 @@ async function syncPack(json){
   for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
   return{enc:'gzip64',data:btoa(bin)};
 }
+/* What arrives, unpacked: what was erased by choice goes from both copies first, before either is compared with the other
+   (data/wipe.js). */
+const syncOpen=async(enc,data)=>{const s=await syncUnpack(enc,data);return typeof wipeSettle==='function'?wipeSettle(s):s};
 async function syncUnpack(enc,data){
   if(enc!=='gzip64')return JSON.parse(data);
   const bin=atob(data), b=new Uint8Array(bin.length);
@@ -234,8 +237,8 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['profile','marks','*'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
-  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','profVis'],['profile','bio'],['profile','pron'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
+const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['food','rshopx','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['profile','marks','*'],['thr','*'],['cal','*'],['calSent','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
+  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','profVis'],['settings','safety'],['profile','bio'],['profile','pron'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
   ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['cycle','pg'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); what others see in my profile, its description and pronouns (domain/profile-vis.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
      // a product of one's own in place of a recipe's ingredient (domain/recipe-rules.js); one mark on the body or one change in life (SYNC_MARKS below)
@@ -270,19 +273,33 @@ function syncRemember(st){
     if(at>0&&(!had||at>(syncAt(had)||0)))c.dec[key]=Object.assign({},v);
   }
 }
+/* The goal is a copy of the phase that was decided, so it follows it: in what arrives (syncApply) and in what is put
+   back before a push (syncGuardPush). */
+function syncGoalFollows(why){
+  const ph=ST.food&&ST.food.phase; if(!ph||!ph.kind||!ph.at||!ST.profile||ST.profile.goal===ph.kind)return;
+  if(typeof phaseNote==='function')phaseNote(why,ph,{note:'goal was '+ST.profile.goal});
+  ST.profile.goal=ph.kind;
+}
 /* Put the remembered decision back into what is about to be sent, when what
-   is about to be sent is older than it. */
+   is about to be sent is older than it. The snapshot shares its records with
+   ST, so this phone is put right too: a copy would leave it showing one
+   answer while the account holds another. */
 function syncGuardPush(snap){
   const c=CL(); if(!syncRec(c.dec))return snap;
   /* Kept on this phone: the cycle's remembered answers are not put into what is sent. */
-  const here=syncCycHere(), gear=syncGearHere(); let marks=false;
+  const here=syncCycHere(), gear=syncGearHere(); let marks=false, phase=false;
   for(const p0 of SYNC_DECISIONS)for(const p of here&&p0[0]==='cycle'||gear&&p0[0]==='gear'?[]:syncDecPaths(p0,[snap],c.dec)){
     const key=p.join('.'), had=c.dec[key]; if(!syncRec(had))continue;
     const o=syncPath(snap,p.slice(0,-1)); if(!o)continue;
     const k=p[p.length-1], v=o[k];
-    if((syncRec(v)?(syncAt(v)||0):0)<(syncAt(had)||0)){o[k]=Object.assign({},had);if(p0[1]==='marks')marks=true}
+    if((syncRec(v)?(syncAt(v)||0):0)<(syncAt(had)||0)){o[k]=Object.assign({},had);if(p0[1]==='marks')marks=true;if(key==='food.phase')phase=true}
   }
   if(marks)syncMarksShow(snap.profile);    // a mark put back in its map stands in its list too
+  /* Or the account is sent a bulk beside the goal of a cut, and the next screen drawn corrects the goal instead. */
+  if(phase){
+    syncGoalFollows('sync: the goal follows the phase put back');if(ST.phlog)snap.phlog=ST.phlog;
+    if(SYNCBASE&&ST.profile)SYNCBASE['profile.goal']=ST.profile.goal;      // nobody chose it just now: no stamp, and nothing more to send
+  }
   return snap;
 }
 function syncKeepDecisions(incoming,local){
@@ -365,8 +382,8 @@ function syncSweepGone(out,local,server){
 /* ---------- an import taken back stays taken back ----------
    A weigh-in, a day's tape and a watch's day have no id of their own — they
    are joined by date — so no tombstone can name them, and an undone import
-   came back whole with the next sync (audit G1, 15 Dec: 43 weigh-ins, 938
-   nights). The import's entry is kept instead, marked `undone`
+   came back whole with the next sync (audit G1, 15 Dec: weigh-ins and
+   nights alike). The import's entry is kept instead, marked `undone`
    (data/hevy.js), and it is the tombstone: whatever still carries that
    import's `imp` is taken out here, on every path a state arrives by. A
    record put back from what the file had displaced carries another `imp`,
@@ -636,6 +653,10 @@ function syncKeepHistory(out,local){
 }
 
 function syncApply(state){
+  /* A phone joining the account: the decisions it remembers were made outside it, and its next push would put each one
+     back over the account's (syncGuardPush). A cut in the account became the bulk the phone had been told before
+     signing in (28 Dec). From here on it remembers what the two came to (syncRemember below). */
+  if(syncFirst())CL().dec={};
   const keep={cloud:ST.cloud,draft:ST.draft,invite:ST.invite};   // invite: answered on this phone only (ui/crew-look.js)
   /* Both paths come through here — the merge and the pure take-it-whole — so
      this is where history is defended and where every list of days is put in
@@ -676,10 +697,7 @@ function syncApply(state){
   let moved=false;
   if(typeof normalizePrep==='function')try{moved=normalizePrep()}catch(e){}
   const ph=ST.food&&ST.food.phase;
-  if(ph&&ph.kind&&ph.at&&ST.profile&&ST.profile.goal!==ph.kind){
-    if(typeof phaseNote==='function')phaseNote('sync: the goal follows the phase that arrived',ph,{note:'goal was '+ST.profile.goal});
-    ST.profile.goal=ph.kind;
-  }
+  syncGoalFollows('sync: the goal follows the phase that arrived');
   syncRemember(ST);
   syncRememberHistory(ST);
   if(typeof phaseNote==='function'&&ph&&ph.fresh&&was&&!was.fresh)
@@ -730,7 +748,16 @@ function syncFillIn(server,local){
   for(const p of SYNC_PICKS){const f=p[p.length-1], src=syncPath(server,p.slice(0,-1)), l=src&&src[f];if(Array.isArray(l)&&(l.length||sa[syncPickKey(p)]))put(p.slice(0,-1),f)}
   /* The goal is a copy of the phase (syncApply): with no phase and no answer in the account it is only the default. */
   if(!sa['profile.goal']&&!(server.food||{}).phase&&p.goal===blank().profile.goal&&(local.profile||{}).goal)out.profile.goal=local.profile.goal;
-  out.stamps=Object.assign({},la,sa);
+  /* A decision is one thing (syncMerge): one the account keeps from before they had a time is not filled up from the phone's. */
+  for(const p0 of SYNC_DECISIONS)for(const p of syncDecPaths(p0,[server])){
+    const v=(syncPath(server,p.slice(0,-1))||{})[p[p.length-1]];
+    if(syncRec(v)&&syncAt(v)===null&&Object.keys(v).length)put(p.slice(0,-1),p[p.length-1]);
+  }
+  /* A time goes with the answer it is of. The phone's own on an answer that stayed the account's would beat a change
+     another phone of the account has not sent yet. */
+  const was=syncFlat(server), mine=syncFlat(local), now=syncFlat(out), held=syncRecFlat(server);
+  out.stamps=Object.assign({},sa);
+  for(const k in la)if(!(k in sa)&&(k.indexOf('rec:')===0?!(k in held):k in mine&&now[k]===mine[k]&&was[k]!==mine[k]))out.stamps[k]=la[k];
   return out;
 }
 /* Two copies that both have a life: by when each thing was changed, and what was deleted stays deleted. */
@@ -830,7 +857,7 @@ async function syncPush(){
     try{
       const got=await api('state');
       if(got&&got.rev){
-        const server=await syncUnpack(got.enc,got.data), seen=syncShown();
+        const seen=syncShown(), server=await syncOpen(got.enc,got.data);
         syncApply(syncCombine(server));
         /* This device now holds everything the account held as well, so the
            count it remembers can be no higher than what is here: what is still
@@ -873,7 +900,7 @@ async function syncPush(){
       return;
     }
     if(err.status===409&&err.data&&err.data.rev){
-      const server=await syncUnpack(err.data.enc,err.data.data), seen=syncShown();
+      const seen=syncShown(), server=await syncOpen(err.data.enc,err.data.data);
       syncApply(syncCombine(server));
       CL().rev=err.data.rev; CL().hash=null; save();
       if(syncShown()!==seen&&typeof renderBg==='function')renderBg();
@@ -888,14 +915,17 @@ async function syncPull(){
   /* The account's answers first: another device may have changed one since. */
   if(typeof consentFresh==='function'){await consentFresh();if(!syncAllowed())return}
   const r=await api('state');
-  if(!r.rev){return syncPush()}                         // the account has nothing yet: this device seeds it
+  if(!r.rev){CL().rev=0;CL().hash=null;return syncPush()}   // the account has nothing, or no longer (the copy turned off elsewhere and given again): this device seeds it
   if(r.rev===CL().rev)return syncPush();                // up to date; send anything changed here
-  const server=await syncUnpack(r.enc,r.data), seen=syncShown();
+  const seen=syncShown(), server=await syncOpen(r.enc,r.data);
   const local=syncSnapshot();
   /* Nothing changed here since the last sync, or nothing here at all: the
-     account's copy is simply taken. Otherwise the two are merged and sent. */
+     account's copy is simply taken. Otherwise the two are merged and sent.
+     A phone that has just joined is always merged: a unit or a supplement
+     ticked on it is no life of its own (syncEmpty), but an answer all the
+     same, and the account may never have given one (syncFillIn). */
   let moved=false;
-  const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||syncEmpty(local);
+  const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||(syncEmpty(local)&&!syncFirst());
   if(pure){
     if(!CL().rev&&ST.settings&&ST.settings.lang&&!(server.settings||{}).lang)       // only an account with no language takes the phone's
       server.settings=Object.assign({},server.settings||{},{lang:ST.settings.lang});
@@ -1067,14 +1097,21 @@ function syncArrive(user){
 const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food','learn',
   /* The set timer's interval beep, per movement: each value one answer, off (0) included. */
   ['settings','ibeep'],
+  /* The reminder of each supplement and a dose put off (domain/supplements.js): each one answer. */
+  ['supps','rem'],['supps','snz'],
   /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */
   ['settings','cards'],
   /* Learning the app (ui/guide.js): the start card closed, tips off, each tip closed — each key one answer, false included. */
   ['settings','guide'],
   /* What the comparison of two periods shows (domain/compare-sets.js): each set one answer, deleted (false) included. */
   ['settings','duo'],
+  /* The figures on the screen of a running workout (domain/play-fields.js): each sport and page one answer, '' (the ready ones) included. */
+  ['settings','tiles'],
   /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
   ['food','rfav'],
+  /* The shopping list (domain/recipe-rules.js): each recipe's portions and each tick one answer, off (0) included. */
+  ['food','rshop'],
+  ['food','rgot'],
   /* The folders of the programmes: flat maps, every value one answer of
      its own (domain/plan-folders.js). */
   ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
@@ -1273,8 +1310,6 @@ function syncSettleMarks(out,local,server){
   const of=s=>syncRec(s.profile)&&syncRec(s.profile.marks)?s.profile.marks:{};
   const a=of(local), b=of(server), M=Object.assign({},b), first=syncFirst(), acc=first?syncMarkParts(server.profile):null;
   for(const k in a)if(!(k in b)?!(first&&acc[k]):!first&&syncNewer(a[k],b[k]))M[k]=a[k];
-  /* What this phone remembers having marked before it joined the account must not be put over it by the next push (syncGuardPush). */
-  if(first&&syncRec(CL().dec))for(const k in a)if(M[k]!==a[k])delete CL().dec['profile.marks.'+k];
   if(!Object.keys(M).length||!syncRec(out.profile))return out;
   out.profile=Object.assign({},out.profile,{marks:M});
   syncMarksShow(out.profile);
@@ -1339,7 +1374,7 @@ function syncNoteChanges(){
    later one whole. Neither side changed it since it arrived: the ordinary merge, as before. */
 /* Plans and weigh-ins only, for now: they are what changes after it has synced, and they
    are small. Fingerprinting every workout and activity on each save() doubled its cost
-   (24 ms on the owner's real 967 KB state); a workout corrected afterwards still merges
+   (24 ms on a 967 KB state); a workout corrected afterwards still merges
    field by field, this device winning (audit A5, remaining). */
 const SYNC_RECS=[
   ['mesos',    s=>s.mesos],

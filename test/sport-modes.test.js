@@ -2,14 +2,13 @@
    «щоб щось можна ховати, щось можна додавати», «біг, плавання, велосипед, має бути по дефолту»,
    «додав би медитацію»).
 
-   Real data: test/fixtures/real/garmin-ivan-anon.json, Ivan's Garmin history as the import stores it.
+   The data: test/fixtures/made/garmin.json, a Garmin history as the import stores it.
    The expected numbers were counted from the file with a separate script (python, by gtype and date),
    not read off this code:
-     · snow (resort/backcountry skiing and snowboarding): 41 activities; 9 hikes; 3 walks
-     · its dates are moved back 210 days (fixtures/real/README.md), so the snow days fall in
-       May–September and the seasons read as the south's calendar years:
-         2024: 13 activities on 13 days, 2141.9 min, climb 42 573 m, longest day 2024-06-13 (227.1 min), max HR 202
-         2025: 28 activities on 26 days, 4334.6 min, climb 77 501 m, longest day 2025-06-29 (329.8 min), max HR 184
+     · snow (resort/backcountry skiing and snowboarding): 49 activities; 8 hikes; 2 walks
+     · the snow days fall in June–August, so the seasons read as the south's calendar years:
+         2024: 17 activities on 16 days, 2863.8 min, climb 53 601 m, longest day 2024-08-18 (309 min, two outings), max HR 203
+         2025: 32 activities on 28 days, 5953.8 min, climb 106 953 m, longest day 2025-06-29 (480.1 min, two outings), max HR 157
      node test/sport-modes.test.js                                                                   */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
@@ -38,7 +37,7 @@ function ok(c,label){if(!c)throw new Error(label||'assertion failed')}
 function is(got,want,label){if(JSON.stringify(got)!==JSON.stringify(want))throw new Error((label||'')+' got '+JSON.stringify(got)+', want '+JSON.stringify(want))}
 
 const A=boot();
-const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 const fresh=(acts,extra)=>{A.ST=A.blank();A.ST.sessions=[];A.ST.mesos=[];A.ST.activities=JSON.parse(JSON.stringify(acts||[]));Object.assign(A.ST,extra||{});return A.ST};
 
 t('a new person starts with Gym, Run, Swim, Bike — nothing else, nothing written',()=>{
@@ -56,11 +55,11 @@ t('Other is always the last on the right and does not move (25 Dec), also with a
   A.smoAdd('yoga'); is(A.smoShown(),['gym','run','padel','yoga','other']);
   is(A.smoMove(3,0),false); A.smoMove(0,3); is(A.smoShown(),['gym','padel','yoga','run','other']);
 });
-t('Ivan\'s activities land in their modes, counted by hand from the file',()=>{
+t('the activities land in their modes, counted by hand from the file',()=>{
   fresh(REAL.acts);
-  is(A.smoActs('snow').length,41,'snow');
-  is(A.smoActs('hike').length,9,'hike');
-  is(A.smoActs('walk').length,3,'walk');
+  is(A.smoActs('snow').length,49,'snow');
+  is(A.smoActs('hike').length,8,'hike');
+  is(A.smoActs('walk').length,2,'walk');
   is(A.smoActs('bike').length,A.sportActs(A.ST.activities,'bike').length,'a ride stays a ride');
 });
 t('a mode that is not added gives its activities back to Other, none lost',()=>{
@@ -85,17 +84,17 @@ t('every mode hidden stays an answer (not the defaults again)',()=>{
 });
 t('a hidden mode keeps its workouts: they are still there, only the card goes',()=>{
   fresh(REAL.acts);A.smoWrite(A.smoList());A.smoFlip('snow');
-  is(A.smoActs('snow').length,41);
+  is(A.smoActs('snow').length,49);
   ok(A.smoShown().indexOf('snow')<0);
 });
-t('ski seasons of Ivan\'s real days, hemisphere read from the months',()=>{
+t('ski seasons of the snow days, hemisphere read from the months',()=>{
   fresh(REAL.acts);
   const list=A.smoActs('snow');
-  ok(A.smoSouth(list),'snow in May–September reads as the south');
+  ok(A.smoSouth(list),'snow in June–August reads as the south');
   const s=A.smoSeasons(list,true,a=>+a.load||0);
   is(s.map(x=>x.id),['2025','2024']);
-  is([s[1].n,s[1].nDays,Math.round(s[1].dur*10)/10,s[1].elev,s[1].hrMax,s[1].longest.date,s[1].longest.dur],[13,13,2141.9,42573,202,'2024-06-13',227.1]);
-  is([s[0].n,s[0].nDays,Math.round(s[0].dur*10)/10,s[0].elev,s[0].hrMax,s[0].longest.date,s[0].longest.dur],[28,26,4334.6,77501,184,'2025-06-29',329.8]);
+  is([s[1].n,s[1].nDays,Math.round(s[1].dur*10)/10,s[1].elev,s[1].hrMax,s[1].longest.date,s[1].longest.dur],[17,16,2863.8,53601,203,'2024-08-18',309]);
+  is([s[0].n,s[0].nDays,Math.round(s[0].dur*10)/10,s[0].elev,s[0].hrMax,s[0].longest.date,s[0].longest.dur],[32,28,5953.8,106953,157,'2025-06-29',480.1]);
 });
 t('the north\'s season runs July to June and is named 2024/25',()=>{
   is(A.smoSeason('2025-01-09',false).id,'2024/25');
@@ -104,7 +103,7 @@ t('the north\'s season runs July to June and is named 2024/25',()=>{
   is(A.smoSeason('2025-06-30',true).id,'2025');
 });
 t('Stop finds the watch activity that overlaps the session; a hand-logged one never stands in',()=>{
-  const a=REAL.acts.find(x=>x.gtype==='resort_snowboarding'&&x.date==='2025-06-08'&&x.dur>200);
+  const a=REAL.acts.find(x=>x.gtype==='resort_snowboarding'&&x.date==='2025-06-20'&&x.dur>200);
   fresh([a]);
   const s=new Date(a.date+'T'+a.t+':00').getTime();
   is(A.smoOverlap(s+10*60000,s+a.dur*60000-5*60000).ext,a.ext);

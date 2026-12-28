@@ -1164,10 +1164,9 @@ function foodDays(n){
    That is why the person can overrule any single day, in either direction,
    and why the screens that show a judged day say it is a judgement.
 
-   On the one real history this was set against (MacroFactor, 77 days) the
-   days fall into two groups with nothing between them: seven at or below
-   51 % of ref — or logged in one sitting at 81 % — and seventy at 74 % or
-   above. Any DAY_LOW from 0.52 to 0.73 draws the same line there.
+   On the history this was set against the days fall into two groups with
+   nothing between them: about half of ref or less, and about three quarters
+   or more. Any DAY_LOW from 0.52 to 0.73 draws the same line there.
    ============================================================ */
 const DAY_LOW=0.6, DAY_ONE=0.85, DAY_NEAR=28, DAY_POOL=14, DAY_MIN=5, SITTING_MIN=60;
 

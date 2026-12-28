@@ -30,21 +30,30 @@ async function garminReadZip(z,step){
   const want=new Set();
   src.acts.forEach(a=>{if(a&&a.activityType==='strength_training'&&a.beginTimestamp)want.add(Math.round(a.beginTimestamp/1000))});
   const near=s=>{for(let d=0;d<=120;d++){if(want.has(s+d))return s+d;if(want.has(s-d))return s-d}return null};
+  /* the days on snow: their runs are in the file alone (domain/snow-runs.js) */
+  const hills=new Set(), snow=[];
+  src.acts.forEach(a=>{if(a&&a.beginTimestamp&&snowKey(a.activityType))hills.add(Math.round(a.beginTimestamp/1000))});
   const fits=[]; let fitSkipped=0;
   for(const fz of fitzips){
-    if(!want.size)break;
+    if(!want.size&&!hills.size)break;
     if(fz.method!==0&&fz.size>ZIP_INNER_MAX){fitSkipped++;continue}
     let inner; try{inner=await z.open(fz)}catch(err){continue}
     const list=inner.entries.filter(e=>/\.fit$/i.test(e.name)&&e.size>=GARMIN_FIT_MIN&&e.size<=GARMIN_FIT_MAX);
-    for(let i=0;i<list.length&&want.size;i++){
+    for(let i=0;i<list.length&&(want.size||hills.size);i++){
       if(i%100===0)step('fit',i,list.length);
-      let f; try{f=fitRead(await inner.read(list[i]),{strengthOnly:true})}catch(err){continue}
+      let f, u8; try{u8=await inner.read(list[i]);f=fitRead(u8,{strengthOnly:true})}catch(err){continue}
+      if(f&&f.type===FIT_ACTIVITY&&snowKey(fitSportKey(f.sport,f.sub))){
+        let o=null; try{o=fitActivity(u8)}catch(err){}
+        const l=o&&o.legs.find(x=>x.start!=null), at=l&&[...hills].find(s=>Math.abs(s-l.start)<=120);
+        if(at!=null){hills.delete(at);l.recs=l.recs.map(r=>({t:r.t,alt:r.alt,v:r.v,km:r.km}));snow.push(o)}
+        continue;
+      }
       if(!fitIsStrength(f)||!f.start)continue;
       const k=near(f.start); if(k==null)continue;
       want.delete(k); fits.push(f);
     }
   }
-  const p=garminParcel(src,fits);
+  const p=garminParcel(src,fits,snow);
   p.fitSkipped=fitSkipped;
   return p;
 }
@@ -97,8 +106,7 @@ function garminWrite(pf,batch){
 }
 
 /* ---------- the watch's strength sets, as workouts (audit G3, 15 Dec) ----------
-   2,604 sets Ivan's watch logged between October 2023 and August 2025 — the
-   year and a half before Hevy — sat on the activities, read by the activity
+   The sets a watch logged in the years before Hevy sat on the activities, read by the activity
    card alone. Volume against MEV and MRV, records, e1RM and the exercise
    history read workouts, so for them that time was empty, and a lifter who
    logs only on a Garmin had no training history at all.

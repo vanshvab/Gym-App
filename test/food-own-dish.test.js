@@ -39,7 +39,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(await ev(()=>{const c=document.querySelector('.dishx');return[c.textContent.trim(),c.querySelectorAll('button').length,c.getBoundingClientRect().height<=48,c.querySelector('button').getBoundingClientRect().height>=44]}),['My dishes',1,true,true]);
     await P.tap('.dishx .dfxhead');
     eq(await ev(()=>[NAV[NAV.length-1].screen,RC.items.length]),['recipe',0],'the screen after the tap');
-    await P.tap('#view .backlink, #view .k-back');
+    await P.tap('#view .backlink, :is(#view,#pinhost) .k-back');
     eq(await ev(()=>SEARCH_ID==='food'&&NAV[NAV.length-1].screen),'search','Back returns to Add food');
   });
 

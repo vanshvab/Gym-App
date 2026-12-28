@@ -110,7 +110,7 @@ analytics, no payments. Contact: hello@overhuman.app.
     explanations: is the "not medical advice" section enough to keep the app
     outside the Medical Device Regulation (EU 2017/745), and do supplement texts
     raise marketing-law issues (health claims, Reg. 1924/2006)?
-22. Age: the app opens at 16 (Ivan, 15 Dec 2026). Replaced by section 11.
+22. Age: the app is for people 18 and over (Ivan, 28 Dec 2026). Section 11 is from before it.
 
 ## 9. Operations
 
@@ -136,6 +136,8 @@ the spec (its L2 was the owner's count view, which Ivan dropped):
   partners are shown, and does it need more qualification?
 
 ## 11. Opening the app at 16 (15 Dec 2026)
+
+**Since 28 Dec 2026 the app is for people 18 and over (Ivan): the questions below about 16–17-year-olds have no subject.**
 
 Ivan approved 16+ on 15 Dec 2026 («переводь на 16+, я не проти … будемо спиратися на цю практику»), on the research in
 `docs/legal/age-16-research.md` (section D is the source of these questions). What is built: an "I am 16 or over"
@@ -224,6 +226,8 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 - **L3:** пошук іде **лише через Claude (Anthropic)**. У запиті тільки назва, без ідентифікатора людини, без інших пунктів стеку і без щоденника. Взаємодії зі стеком рахуються на телефоні за класами, а не в AI. Кеш — за назвою, а не за людиною. Пошук запускає сама людина кнопкою, з поясненням, що назва піде в AI.
 - **L4:** для відомих рецептурних і несхвалених речовин статус із курованого довідника має пріоритет над відповіддю AI. Біля відповіді AI позначка «довідка, може помилятися — перевір у джерелі». Посилання на джерела будує застосунок (DailyMed, ClinicalTrials.gov, FDA), а не AI.
 - **L5:** попередження про сірий ринок для несхвалених засобів. Жодної інформації, де взяти чи скільки вводити.
+
+**Рішення Івана, 24 грудня 2026: «ДОБАВКИ БЕЗ ЛІКІВ».** Перевірку поєднань, щоденник самопочуття, довідник класів, пошук за назвою через AI і форму «Інʼєкція» прибрано; хто ними вже користувався, має повідомлення щонайменше за 30 днів. Нагадування лишаються з власними словами людини. Текст нижче описує стан до цього рішення.
 
 ### Відкриті питання до юриста (до запуску для всіх)
 1. **L1:** чи робить перевірка взаємодій у стеку і підсвічування симптомів у щоденнику застосунок медичним виробом класу IIa за Правилом 11? Варіанти: (а) лишити, як є, як «загальну довідку з етикетки»; (б) показувати взаємодії лише як факти класу без прив'язки до стеку; (в) вимкнути на ринках ЄС до оцінки. Перемикач у коді: `SUPP_SAFETY_STACK` (`domain/supp-safety.js`).

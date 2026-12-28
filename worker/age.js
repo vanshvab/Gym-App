@@ -1,14 +1,19 @@
 /* OVERHUMAN — the account's age, as the server knows it, and what follows from it.
 
-   The app opens at 16 and some things stay 18+ (Ivan, 15 Dec 2026; the research
-   and its reasons: docs/legal/age-16-research.md, section C). The phone has the
-   same two ages (public/js/domain/age-policy.js) to draw its screens; THIS file
-   is the half a modified client cannot skip. No route here or in index.js takes
-   an age from the request it is deciding on.
+   The app is for people 18 and over (Ivan, 28 Dec 2026). One place decides:
+   ageGate below, asked by worker/router.js before every route that needs a
+   session, except the few marked `ageOpen` in index.js (reading and taking away
+   one's own data, deleting the account, ending connections, the date itself).
+   The classes and limits under it, from when the app opened at 16
+   (docs/legal/age-16-research.md, section C), stay as a second net. The phone
+   has the same ages (public/js/domain/age-policy.js) to draw its screens; THIS
+   file is the half a modified client cannot skip. No route takes an age from
+   the request it is deciding on.
 
-   Where the age comes from: the account's own record, `account_age`, written by
-   POST /api/age when the person answers "I am 16 or over" at sign-in and again
-   whenever the profile's date of birth is set. Each write is checked against the
+   Where the age comes from: the account's own record, `account_age`, written
+   together with a new account (ageNew, ageBirth: no date, no account; under 18,
+   no account and nothing kept) and by POST /api/age whenever the profile's date
+   of birth is set. Each write is checked against the
    copy of the profile the account keeps (user_state), when there is one, and the
    YOUNGER of the two wins. A record that says under 18 is never moved older by
    the client: that takes a request to support (the profile screen already sends
@@ -21,7 +26,8 @@
    The classes, the same as the phone's:
      under    below 16, or answered "I am under 16" with no later date of 16+:
               no AI, no copy kept in the account
-     minor    16 or 17: the child-safety brief on every Claude call,
+     minor    16 or 17: refused by ageGate as under is; the net below it is
+              the child-safety brief on every Claude call,
               no cache shared with adults, the reply screened,
               no body-photo AI, no Claude connector
      unknown  no date and no answer: treated as a minor for AI (Anthropic counts
@@ -41,6 +47,9 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 
 export const AGE = { min: 16, adult: 18, logDays: 90 };
+/* The furthest ahead a local date runs of UTC. A birthday counts from midnight where the person lives; the server does not
+   know where that is, so on the day itself nobody is turned away. The phone has its own date and is exact. */
+const AHEAD = 14 * 3600 * 1000;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -92,15 +101,46 @@ function younger(a, b, at) {
 
 /* {age, cls} for the account. `profileOf(env, userId)` reads the profile out of
    the account's stored copy ({born, bday} or null); index.js passes it in. */
-export async function accountAge(env, userId, profileOf) {
+export async function accountAge(env, userId, profileOf, when) {
   if (!userId) return { age: null, cls: 'adult' };      // no account: nothing reaches an AI anyway
-  const at = Date.now(), rec = await recordOf(env, userId);
+  const at = when || Date.now(), rec = await recordOf(env, userId);
   let prof = null;
   if (!rec || rec.born == null) { try { prof = profileOf ? await profileOf(env, userId) : null; } catch (e) { prof = null; } }
   const pick = younger(rec && rec.born != null ? rec : null, prof, at);
   const age = pick ? ageYears(pick.born, pick.bday, at) : null;
   if (rec && rec.decl === 0 && (age == null || age < AGE.min)) return { age, cls: 'under' };
-  return { age, cls: withStore(ageClassOf(age), rec && rec.store) };
+  return { age, cls: withStore(ageClassOf(age), rec && rec.store), dated: !!(pick && DATE_RE.test(pick.bday || '')) };
+}
+
+/* ---------- 18 and over: the one place ----------
+   '' (open), 'age.under18', or 'age.ask': no date is known, so it is asked before anything goes on. A year alone that
+   makes 18 this calendar year may still be 17, so it is asked too. */
+export async function ageGate(env, userId, profileOf) {
+  const a = await accountAge(env, userId, profileOf, Date.now() + AHEAD);
+  if (a.cls === 'under' || a.cls === 'minor') return 'age.under18';
+  return a.cls === 'unknown' || (!a.dated && a.age === AGE.adult) ? 'age.ask' : '';
+}
+/* The date given for an account that does not exist yet. */
+export function ageNew(bday) {
+  const real = typeof bday === 'string' && DATE_RE.test(bday) && new Date(bday + 'T00:00:00Z').toISOString().slice(0, 10) === bday;
+  const a = real ? ageYears(null, bday, Date.now() + AHEAD) : null;
+  return a == null ? 'age.ask' : a < AGE.adult ? 'age.under18' : '';
+}
+/* The date of a new account, written as it is made. An account that had an answer keeps it. */
+export async function ageBirth(env, userId, bday) {
+  await ageTables(env);
+  await env.DB.prepare('INSERT OR IGNORE INTO account_age (user_id, decl, born, bday, at) VALUES (?1, 1, ?2, ?3, ?4)')
+    .bind(userId, +bday.slice(0, 4), bday, Date.now()).run();
+}
+/* How many accounts are under 18, and how many have no date: two bare numbers for the owner, and nobody's name. */
+export async function ageCounts(env) {
+  await ageTables(env);
+  const d = new Date(), y = d.getUTCFullYear() - AGE.adult, cut = y + d.toISOString().slice(4, 10);
+  const r = await env.DB.prepare(`SELECT
+      SUM(CASE WHEN a.store IN ('under','minor') OR (a.born IS NULL AND a.decl = 0) OR a.bday > ?1 OR (a.bday IS NULL AND a.born > ?2) THEN 1 ELSE 0 END) AS under18,
+      SUM(CASE WHEN a.born IS NULL AND COALESCE(a.decl, 1) = 1 AND COALESCE(a.store, '') NOT IN ('under','minor') THEN 1 ELSE 0 END) AS nodate
+    FROM users u LEFT JOIN account_age a ON a.user_id = u.id`).bind(cut, y).first();
+  return { under18: (r && r.under18) || 0, nodate: (r && r.nodate) || 0 };
 }
 
 /* GET and POST /api/age. */
@@ -108,7 +148,7 @@ export async function ageRoute(env, me, method, body, profileOf) {
   await ageTables(env);
   const at = Date.now();
   const rec = await recordOf(env, me.id);
-  if (method === 'GET') return json(rec ? { decl: rec.decl === 1, born: rec.born, bday: rec.bday, at: rec.at, store: rec.store || null } : null);
+  if (method === 'GET') return json(rec ? { gate: await ageGate(env, me.id, profileOf), decl: rec.decl === 1, born: rec.born, bday: rec.bday, at: rec.at, store: rec.store || null } : null);
   body = body || {};
   const said = STORE.includes(body.store) ? body.store : null, store = said || (rec && rec.store) || null;
   /* The store's answer may come by itself: to an account that has answered, or as "under 16", which is an answer. */
@@ -139,7 +179,7 @@ export async function ageRoute(env, me, method, body, profileOf) {
     ON CONFLICT(user_id) DO UPDATE SET decl = ?2, born = ?3, bday = ?4, at = ?5, store = ?6`)
     .bind(me.id, decl, next ? next.born : null, next ? (next.bday || null) : null, at, store).run();
   return json(Object.assign({ decl: decl === 1, born: next ? next.born : null, bday: next ? (next.bday || null) : null, at, store,
-    cls: (decl === 0 && (age == null || age < AGE.min)) ? 'under' : withStore(ageClassOf(age), store) }, locked ? { locked: true } : {}));
+    gate: await ageGate(env, me.id, profileOf), cls: (decl === 0 && (age == null || age < AGE.min)) ? 'under' : withStore(ageClassOf(age), store) }, locked ? { locked: true } : {}));
 }
 
 /* ---------- the child-safety brief ----------

@@ -211,7 +211,7 @@ function smoClock(r){
   const s=Math.max(0,Math.floor(((r.t1||r.tp||Date.now())-r.t0)/1000)), h=Math.floor(s/3600), m=Math.floor(s/60)%60;
   return(h?h+':'+pad2(m):String(m))+':'+pad2(s%60);
 }
-function smoGo(k){if(cardioOf(k).length)return cardioOpen({mode:k});smoStart(k);go('srun')}
+function smoGo(k){if(cardioOf(k).length)return cardioOpen({mode:k});if(k!=='meditate'&&safetyFirst(()=>smoGo(k)))return;smoStart(k);go('srun')}
 function smoStopNow(){smoStop();haptic('success');render()}
 /* The clock on the running screen moves by itself; nothing is redrawn for it. */
 if(typeof setInterval==='function')setInterval(function(){
@@ -274,9 +274,9 @@ function smoSaveRun(){
   else{o.rpe=+(($('#sr_rpe')||{}).value||0);addAct(smoRecord(r.k,o))}
   uiFormDone('srun:'+r.t0); smoRunClear(); toast(t('smode.saved'),{kind:'ok'}); navBack();
 }
-function smoKeepWatch(){const r=smoRun();if(r)uiFormDone('srun:'+r.t0);smoRunClear();navBack()}
+function smoKeepWatch(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();navBack()}
 function smoDiscard(){
-  confirmSheet(t('smode.discardT'),t('smode.discardB'),t('smode.discardOk'),function(){const r=smoRun();if(r)uiFormDone('srun:'+r.t0);smoRunClear();navBack()});
+  confirmSheet(t('smode.discardT'),t('smode.discardB'),t('smode.discardOk'),function(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();navBack()});
 }
 
 /* ---------- a past session, by hand ---------- */
@@ -304,7 +304,7 @@ uiFormDef('slog',{get title(){return t('smode.pastT')},open:function(f,id){go('s
 uiFormDef('srun',{get title(){const r=smoRun();return r&&r.c?cardioName(r.c.k):t('smode.timer')},open:function(){go('srun')}});
 /* After a draw: the forms keep what is typed (ui/form-draft.js). */
 function smoAfterRender(now){
-  brMount();
+  brMount(); plrMount(); trnMount(); pltMount(); cardioPicsAhead();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   if(now==='slog'&&cur)uiFormDraft('slog:'+((cur.params||{}).k||'other'),'.k-screen');
   if(now==='srun'){const r=smoRun();if(r&&r.t1&&document.getElementById('sr_note'))uiFormDraft('srun:'+r.t0,'.k-screen');cardioCalc()}
@@ -336,8 +336,9 @@ function smoSeasonBlock(list){
     {label:t('smode.load'),value:fmtNum(Math.round(s.load)),sub:vs(Math.round(s.load-(p?p.load:0)))}];
   if(s.longest)tiles.push({label:t('smode.longest'),value:actTime(s.longest.dur),sub:dd(s.longest.date)});
   if(s.hrMax)tiles.push({label:t('smode.hrMax'),value:String(s.hrMax),sub:p&&p.hrMax?p.hrMax+' · '+p.id:''});
+  const days=q=>q?list.filter(a=>a.date>=q.from&&a.date<q.to):null, X=snowSeasonParts(snowSeason(days(s)),p?snowSeason(days(p)):null,p?p.id:'');
+  tiles.splice(1,0,...X.tiles);
   return uiStack('<div class="card smo-season" id="smo_season">'+nav(all[i+1]?all[i+1].id:'',t('smode.prevS'),'back',!!all[i+1])+
       '<span class="smo-sname"><b>'+esc(t('smode.season',{s:s.id}))+'</b><span class="tiny muted">'+esc(dd(s.first)+' – '+dd(s.last))+'</span></span>'+
-      nav(i>0?all[i-1].id:'',t('smode.nextS'),'fwd',i>0)+'</div>',uiTiles(tiles),
-    storeApp()?'':'<div class="card ndsoon"><b class="sm">'+esc(t('smode.notYet'))+'</b><p class="tiny muted">'+esc(t('smode.notYetTxt'))+'</p></div>');
+      nav(i>0?all[i-1].id:'',t('smode.nextS'),'fwd',i>0)+'</div>',X.top,uiTiles(tiles),X.soon);
 }

@@ -1,6 +1,6 @@
 /* Statistics (Progress → Statistics).
 
-   Real data first: the owner's own Hevy export (test/fixtures/real, nine
+   The data first: a Hevy export (test/fixtures/made, nine
    workouts, de-identified) goes in through the app's verified importer, and
    the period totals are counted again here straight from the CSV rows —
    workouts, minutes from start and end time, kilograms as weight × reps of
@@ -48,13 +48,13 @@ const when=s=>{const m=/(\d+) (\w+) (\d+), (\d+):(\d+)/.exec(s);return new Date(
 
 (async()=>{
 const A=boot();
-const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
-ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the verified Hevy adapter refused the real file');
+const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
+ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the verified Hevy adapter refused the file');
 const R=rows(csv), LAST=A.ST.sessions.reduce((a,s)=>s.date>a?s.date:a,'');
-ok(R.length>50&&LAST,'the real file read as nothing');
+ok(R.length>50&&LAST,'the file read as nothing');
 
 /* ---------- 1. the period's totals ---------- */
-t('all time on the real export: workouts, minutes, kilograms and sets, counted again from the CSV rows',()=>{
+t('all time on the export: workouts, minutes, kilograms and sets, counted again from the CSV rows',()=>{
   const by={};
   R.forEach(r=>{(by[r.start_time]=by[r.start_time]||[]).push(r)});
   const work=r=>r.set_type!=='warmup'&&(+r.reps>0||+r.duration_seconds>0||+r.distance_km>0);
@@ -88,7 +88,7 @@ t('the change: up, down, the same, and none against a period with no record',()=
   is(A.statsDelta({sets:7},{sets:10},'sets'),{d:-3,dir:'down'});
   is(A.statsDelta({sets:7},{sets:7},'sets'),{d:0,dir:'same'});
   is(A.statsDelta({sets:7},null,'sets'),null);
-  /* The 30 days before the first real workout hold nothing: no change shown. */
+  /* The 30 days before the first workout hold nothing: no change shown. */
   const first=A.ST.sessions.reduce((a,s)=>s.date<a?s.date:a,LAST);
   is(A.statsSummary('d30',plus(first,3)).prev,null,'"+N against nothing" was offered');
 });
@@ -102,10 +102,10 @@ t('the summary note: workouts first, then sets, silent with nothing before',()=>
 });
 
 /* ---------- 2. the body, by day ---------- */
-t('a real week on the body: the colour is the week\'s band, a day lights only its own muscles, every muscle is in the table or the folded zeros',()=>{
+t('a week on the body: the colour is the week\'s band, a day lights only its own muscles, every muscle is in the table or the folded zeros',()=>{
   const ws=monday(LAST), v=A.statsWeekView(ws);
   const wk=A.volumeOf(A.ST.sessions.filter(s=>s.date>=ws&&s.date<=plus(ws,6)));
-  ok(v.rows.length,'the real week trained nothing — nothing checked');
+  ok(v.rows.length,'the week trained nothing — nothing checked');
   v.rows.forEach(r=>{
     is(r.week,wk.dir[r.m]||0,r.m+' week sets');
     if(r.week>0)is(v.tone[r.m],A.bodyBand(r.m,r.week).k,r.m+' coloured by its week');
@@ -120,7 +120,7 @@ t('a real week on the body: the colour is the week\'s band, a day lights only it
   Object.keys(dv.tone).forEach(k=>{ok((day.dir[k]||0)>0||(day.ind[k]||0)>0,k+' lit on a day it was not trained');
     if(wk.dir[k]>0)is(dv.tone[k],A.bodyBand(k,wk.dir[k]).k,k+': a day took its own colour, not the week\'s')});
   is(dv.days.map(x=>x.date),[0,1,2,3,4,5,6].map(i=>plus(ws,i)),'the seven days');
-  /* The case the rule is for: somewhere in the real history a muscle's day
+  /* The case the rule is for: somewhere in the history a muscle's day
      alone falls in another band than its week. There the day view must
      still carry the week's colour. */
   let seen=0;
@@ -128,7 +128,7 @@ t('a real week on the body: the colour is the week\'s band, a day lights only it
     const w0=monday(dd), wv=A.volumeOf(A.ST.sessions.filter(x=>x.date>=w0&&x.date<=plus(w0,6))).dir, dy=A.statsDayVol(dd).dir, vv=A.statsWeekView(w0,dd);
     Object.keys(dy).forEach(k=>{const a=A.bodyBand(k,dy[k]),b=A.bodyBand(k,wv[k]);if(a&&b&&a.k!==b.k){seen++;is(vv.tone[k],b.k,k+' on '+dd+' coloured by its day')}});
   });
-  ok(seen,'no day in the real history differs from its week — the colour rule went unchecked');
+  ok(seen,'no day in the history differs from its week — the colour rule went unchecked');
 });
 t('the week note counts the trained muscles in the zone, under and over it',()=>{
   const v=A.statsWeekView(monday(LAST)), hit=v.rows.filter(r=>r.week>0);
@@ -142,7 +142,7 @@ t('the week note counts the trained muscles in the zone, under and over it',()=>
   const low=hit.filter(r=>frac(r)<4||r.week<mev(r)).length, hi=hit.filter(r=>r.week>A.lm(r.m).mrv).length;
   is(A.statsWeekNote(v),{k:'stats.noteWeek',p:{n:zone,of:hit.length,low:low,hi:hi}});
   /* The week still going: the same counts, but no "under MEV" — on a Tuesday
-     half the plan is still to come (audit A4 D11). The real last week, read as
+     half the plan is still to come (audit A4 D11). The last week, read as
      if it were this one. */
   const cur=Object.assign({},v,{ws:monday(A.today())});
   is(A.statsWeekNote(cur),{k:'stats.noteWeekSoFar',p:{n:zone,of:hit.length,hi:hi}},'this week');
@@ -151,7 +151,7 @@ t('the week note counts the trained muscles in the zone, under and over it',()=>
 });
 
 /* ---------- 3. sets per muscle over time ---------- */
-t('weekly series over the real history: each week\'s sets as the volume engine counts them, a week with no training a gap, the last week partial',()=>{
+t('weekly series over the history: each week\'s sets as the volume engine counts them, a week with no training a gap, the last week partial',()=>{
   const k='chest', s=A.statsSeries([k],'y1','w',LAST);
   const first=A.ST.sessions.reduce((a,x)=>x.date<a?x.date:a,LAST);
   ok(s.buckets.length>=52,'a year is fewer than 52 weeks');

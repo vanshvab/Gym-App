@@ -1,11 +1,11 @@
 /* OVERHUMAN — the shape an AI model may hand back for an import
    (domain/import-structure.js)
 
-   The clean cases are real: Ivan's six-day Hevy program as the phone read it
-   off his "save as image" (test/fixtures-hevy6-words.json), and his nine real
-   logged workouts (test/fixtures/real/hevy-ivan-anon.csv), each written into
+   The clean cases: a six-day Hevy program as the phone read it
+   off a "save as image" (test/fixtures-hevy6-words.json), and nine
+   logged workouts (test/fixtures/made/hevy-nine.csv), each written into
    the model's JSON shape — exactly what a perfect reading of those sources
-   must look like. Every doubtful case is one of those real records with one
+   must look like. Every doubtful case is one of those records with one
    thing broken, so each test says what a wrong answer from the model does.
 
    Expected numbers come from the sources: 6 days with 10/7/9/7/8/7
@@ -30,7 +30,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 
 const {PROGRAM,WORKOUTS,realSets,realWorkouts}=require('./import-fixtures.js');
 
-t('the real program comes through whole, with nothing to check',()=>{
+t('the program comes through whole, with nothing to check',()=>{
   const r=M.checkProgramStructure(JSON.stringify(PROGRAM));
   ok(r.ok,'refused: '+r.reason);
   is(r.value.days.map(d=>d.items.length),[10,7,9,7,8,7]);
@@ -38,7 +38,7 @@ t('the real program comes through whole, with nothing to check',()=>{
   is(r.flags,{},'flags on a clean read: ');
   is(r.dropped,[]);
 });
-t('the real history comes through whole, with nothing to check',()=>{
+t('the history comes through whole, with nothing to check',()=>{
   const r=M.checkWorkoutsStructure(WORKOUTS);
   ok(r.ok,'refused: '+r.reason);
   is(r.value.items.length,realWorkouts,'workouts: ');
@@ -131,12 +131,12 @@ t('workouts: a bad date is dropped and asked for; pounds become kilograms and sa
   ok(r.flags['w2.e'+ei+'.s0'].indexOf('lb')>=0);
 });
 t('workouts: an unknown set type is dropped to normal, an empty set is gone, 700 kg is flagged',()=>{
-  const w=clone(WORKOUTS); const e=w.items[0].exercises[0];
+  const w=clone(WORKOUTS); const e=w.items[0].exercises[1];   // the bench press: the first row is the warm-up, one block of time
   e.sets[0].type='superset'; e.sets[1]={w:null,reps:null}; e.sets[2].w=700;
-  const r=M.checkWorkoutsStructure(w), sets=r.value.items[0].exercises[0].sets;
-  is(sets[0].type,'normal'); ok(r.dropped.indexOf('w0.e0.s0.type')>=0);
+  const r=M.checkWorkoutsStructure(w), sets=r.value.items[0].exercises[1].sets;
+  is(sets[0].type,'normal'); ok(r.dropped.indexOf('w0.e1.s0.type')>=0);
   is(sets.length,e.sets.length-1,'the empty set dropped: ');
-  ok(r.flags['w0.e0.s1'].indexOf('weight')>=0,JSON.stringify(r.flags));
+  ok(r.flags['w0.e1.s1'].indexOf('weight')>=0,JSON.stringify(r.flags));
 });
 t('the count of rows to check is the count of flagged rows',()=>{
   const p=clone(PROGRAM); p.days[0].items[0].sets='x'; p.days[0].items[1].conf=0.1;

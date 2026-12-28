@@ -57,7 +57,7 @@ function dayHeavyNote(m,di,w){
   return{k:'warn',code:'dayheavy',t:t('coach.dayheavyT'),s:t('coach.dayheavyS',{n:heavy.length,max:MUSCLE_DAY_MAX}),items:heavy,unit:'',
     p:t('coach.dayheavyP',q),
     blocks:[{h:t('coach.dhvLimitH'),t:t('coach.dhvLimit',q)},{h:t('coach.dhvPlanH'),t:[t('coach.dhvPlan',q),t('coach.dhvHalf')]},
-      {h:t('coach.dhvWhyH',q),t:[t('coach.dhvRP'),t('coach.dhvStudy'),t('coach.dhvNippard'),t('coach.dhvPast')]},{h:t('coach.dhvDoH'),t:t('coach.dhvDo')}]};
+      {h:t('coach.dhvWhyH',q),t:[t('coach.dhvGuide'),t('coach.dhvStudy'),t('coach.dhvStrict'),t('coach.dhvPast')]},{h:t('coach.dhvDoH'),t:t('coach.dhvDo')}]};
 }
 
 /* ---------- the week as it will be ----------
@@ -106,7 +106,7 @@ function coachWeekLength(m){
 /* ---------- is a lift moving ----------
    liftTrend() in domain/strength.js: the one answer the weekly report and the
    progress list read too (it used to be three rules that disagreed on 58 % of
-   the owner's real lifts). Only the lifts of the active plan — or, with no
+   the same lifts). Only the lifts of the active plan — or, with no
    plan, the ones trained in the last six weeks — are looked at. */
 const COACH_LIFT_RECENT=LIFT_RECENT;
 function coachLiftTrend(exId){return liftTrend(exId)}
@@ -224,7 +224,8 @@ function coach(){
     below.sort((a,b)=>(b.of-b.v)-(a.of-a.v));
     const worst=below[0], groups=t('coach.groups',{n:below.length});
     say({k:'warn',code:'undermev',t:t('coach.undermevT'),s:t(running?'coach.undermevSRun':'coach.undermevSWk',{groups}),items:below,unit:'MEV',
-      p:t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
+      /* the diet rule holds sets (dietSetsRule): the advice is not "add" then (check 5 point 6: 1052 of 1586 coach days) */
+      p:(typeof WKO_ON==='object'&&WKO_ON.diet)&&(dietSetsRule()||{}).hold?t('coach.undermevPHold'):t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
         {muscle:worst.l,sets:t('coach.sets',{n:volR(worst.of-worst.v)})})+easyP(below)});
   }
 
@@ -264,8 +265,8 @@ function coach(){
   //    recommended one when the phase is of another kind), judged the way
   //    the phase judges it (dietPace: inside the band, or within the scale's
   //    own noise of it). These used to be fixed bands — a cut 0.5–1 %, a bulk
-  //    "ok" up to 0.6 % — while the rate chosen is narrower: the owner, on the
-  //    recommended cut of 0.5–0.75 %, was told 0.42–0.85 kg
+  //    "ok" up to 0.6 % — while the rate chosen is narrower: a person on the
+  //    recommended cut of 0.5–0.75 % was told a wider band
   //    (claude/qa/algo-audit-nutrition.md, N5).
   const bp=phasePace()?null:weightPace();
   if(bp&&(g==='cut'||g==='bulk')){

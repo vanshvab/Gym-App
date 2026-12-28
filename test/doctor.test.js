@@ -27,7 +27,7 @@ const DAY="NAV=[];ST.draft=null;ST.profile.inj=[];const m=ST.mesos.find(x=>x.act
     const was=await ev(()=>[NAV.map(x=>x.screen),SHEET?document.querySelector('#scrim h3').textContent:null]);
     await ev(()=>document.querySelector((SHEET?'#scrim':'#view')+' .doc-row').click());await wait();
     eq(await ev(()=>[gyTop().screen,!!SHEET,document.querySelectorAll('#view .dct-c').length]),['doctor',false,3],'opened');
-    await ev(()=>document.querySelector('#view .k-back').click());await wait();
+    await ev(()=>document.querySelector(':is(#view,#pinhost) .k-back').click());await wait();
     eq(await ev(()=>[NAV.map(x=>x.screen),SHEET?document.querySelector('#scrim h3').textContent:null]),was,'Back');
   };
   const NO=[['tel:116117','Doctor 116 117','Call: Doctor 116 117'],['tel:113','Ambulance 113','Call: Ambulance 113']];

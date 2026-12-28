@@ -115,7 +115,8 @@ function makeEnv(){
   const db=makeDB();
   return {DB:db,GOOGLE_CLIENT_ID:CLIENT,GOOGLE_CLIENT_SECRET:'shh'};
 }
-const DEPS={
+/* make: the date of birth was given already (POST auth/new), so an account may be made; without it none is (test/adults-only.test.js). */
+const DEPS={make:true,
   async userForEmail(env,email){
     for(const u of env.DB.t.users.values())if(u.email===email)return u;
     const u={id:'u'+(env.DB.t.users.size+1),email,handle:'h'+(env.DB.t.users.size+1),name:null};

@@ -4,7 +4,7 @@
    both answers kept, and takes the carb change back.
 
    Hand-set targets of 2 500 kcal on a cut, 30 finished days of 2 500 kcal,
-   the carbohydrate split switched off; the owner's real history (seed lifter).
+   the carbohydrate split switched off; a whole history (seed lifter).
    Boots through test/probe.js. */
 const {boot}=require('./probe.js');
 let pass=0,fail=0;

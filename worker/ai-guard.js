@@ -105,7 +105,7 @@ export async function aiSeat(env, row) {
                FROM ai_calls WHERE user_id = ?1 AND created_at >= ?2 AND created_at < ?3) AS m
       WHERE m.own + ?9 <= ?13 AND m.total + ?9 <= ?14`
   ).bind(row.user, M.from, M.next, vendor, row.id, row.kind, row.at, row.model || '', row.usd, row.tier, row.job, row.fresh,
-    vendorCap(G, vendor) + EPS, G.monthUsd + EPS).run();
+    vendorCap(G, vendor) * (row.x || 1) + EPS, G.monthUsd * (row.x || 1) + EPS).run();
   return !!(r.meta && r.meta.changes === 1);
 }
 /* The same for a reservation moved to another model (the backup): the new
@@ -118,15 +118,15 @@ export async function aiSeatMove(env, row) {
                     COALESCE(SUM(CASE WHEN COALESCE(vendor, 'claude') = ?4 THEN usd ELSE 0 END), 0) AS own
                FROM ai_calls WHERE user_id = ?1 AND created_at >= ?2 AND created_at < ?3 AND id != ?5) AS m
                      WHERE m.own + ?6 <= ?9 AND m.total + ?6 <= ?10)`
-  ).bind(row.user, M.from, M.next, vendor, row.id, row.usd, row.model, row.tier, vendorCap(G, vendor) + EPS, G.monthUsd + EPS).run();
+  ).bind(row.user, M.from, M.next, vendor, row.id, row.usd, row.model, row.tier, vendorCap(G, vendor) * (row.x || 1) + EPS, G.monthUsd * (row.x || 1) + EPS).run();
   return !!(r.meta && r.meta.changes === 1);
 }
 /* The refusal for a month without room: { no:'month', retry, left }. `left` is
    the whole percent of the month still unspent (0 when it is used up; more
    when only this call is too dear for what is left), `retry` the ms until the
    next month. Ivan hears of an account that used its month up, once a month. */
-export async function aiMonthOver(env, user, at, model) {
-  const G = guardLimits(env), M = aiMonth(at), vendor = aiVendor(model), cap = vendorCap(G, vendor);
+export async function aiMonthOver(env, user, at, model, x) {
+  const G = guardLimits(env), M = aiMonth(at), vendor = aiVendor(model), k = x || 1, cap = vendorCap(G, vendor) * k;
   const s = await env.DB.prepare(
     `SELECT COALESCE(SUM(usd), 0) AS total,
             COALESCE(SUM(CASE WHEN COALESCE(vendor, 'claude') = ?4 THEN usd ELSE 0 END), 0) AS own
@@ -134,7 +134,7 @@ export async function aiMonthOver(env, user, at, model) {
   ).bind(user, M.from, M.next, vendor).first();
   const own = (s && s.own) || 0, total = (s && s.total) || 0;
   const part = (cap_, used) => (cap_ > 0 ? (cap_ - used) / cap_ : 0);
-  const left = Math.max(0, Math.floor(100 * Math.min(part(cap, own), part(G.monthUsd, total))));
+  const left = Math.max(0, Math.floor(100 * Math.min(part(cap, own), part(G.monthUsd * k, total))));
   if (!left) await ownerAlert(env, 'month:' + vendor + ':' + user, 'AI: one account used up its month',
     `Account ${user} has spent $${own.toFixed(4)} at ${vendor} (its cap is $${cap.toFixed(2)}) and $${total.toFixed(4)} in all ` +
     `(its cap is $${G.monthUsd.toFixed(2)}) this calendar month. Its AI calls wait for the next month; the app works on its rules. ` +

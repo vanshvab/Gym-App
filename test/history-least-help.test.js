@@ -7,19 +7,19 @@
    вказувати») help reads minus, and the best set is the highest signed value: −5 beats −13
    (the coordinator, 20 Dec).
 
-   Real data: Ivan's Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv), Assisted Pull
-   Up on 10 Jun 2025: 13.6 kg × 9, 13.6 kg × 8, 20 kg × 8 (kg of help).
-   Worked by hand: signed −13.6, −13.6, −20 → the highest is −13.6; of the two, 9 reps
-   beats 8 → "3 sets · best −13.6 kg × 9" (en), "3 сети · найкращий −13,6 кг × 9" (uk; 3 is
-   the "few" form). The heaviest-weight rule gave "20 kg × 8". */
+   The data: a Hevy export (test/fixtures/made/hevy-full.csv), Assisted Pull
+   Up on 19 Jun 2025: 16 kg × 9, 16 kg × 8, 22.5 kg × 8 (kg of help).
+   Worked by hand: signed −16, −16, −22.5 → the highest is −16; of the two, 9 reps
+   beats 8 → "3 sets · best −16 kg × 9" (en), "3 сети · найкращий −16 кг × 9" (uk; 3 is
+   the "few" form). The heaviest-weight rule gave "22.5 kg × 8". */
 const fs=require('fs'), path=require('path');
 const {boot}=require('./probe.js');
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
-const WANT={en:/^3 sets · best \u221213\.6\s*kg × 9$/, uk:/^3 сети · найкращий \u221213,6\s*кг × 9$/};
-const ID='s_assisted_pull_up', DAY='2025-06-10';
+const WANT={en:/^3 sets · best \u221216\s*kg × 9$/, uk:/^3 сети · найкращий \u221216\s*кг × 9$/};
+const ID='s_assisted_pull_up', DAY='2025-06-19';
 
 (async()=>{
   for(const lang of ['en','uk']){
@@ -28,10 +28,10 @@ const ID='s_assisted_pull_up', DAY='2025-06-10';
     try{
       /* the import says "Import finished" in a sheet; the person closes it */
       await a.page.evaluate(csv=>{ST.sessions=[];hevyImport(csv);save();closeSheet();render()},CSV);
-      await t(lang+': precondition — 10 Jun 2025 holds the assisted pull-up as 13.6 × 9, 13.6 × 8, 20 × 8',async()=>{
+      await t(lang+': precondition — 19 Jun 2025 holds the assisted pull-up as 16 × 9, 16 × 8, 22.5 × 8',async()=>{
         const sets=await a.page.evaluate(([id,d])=>{const s=ST.sessions.find(x=>x.date===d&&x.entries.some(e=>e.exId===id));
           return s?[].concat(...s.entries.filter(e=>e.exId===id).map(e=>e.sets.filter(x=>!x.warm).map(x=>x.w+'x'+x.reps))):null},[ID,DAY]);
-        ok(JSON.stringify(sets)==='["13.6x9","13.6x8","20x8"]','sets '+JSON.stringify(sets));
+        ok(JSON.stringify(sets)==='["16x9","16x8","22.5x8"]','sets '+JSON.stringify(sets));
       });
       await t(lang+': the history summary of an assisted pull-up names the set with the least help',async()=>{
         await a.screen(`NAV=[];TAB='train';go('ex',{id:'${ID}'})`,'#exhist');

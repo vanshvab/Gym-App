@@ -14,18 +14,18 @@
      - strength is this file's own Epley (w · (1 + reps/30), the done work sets of each session, as
        test/lift-trend.test.js reads them), its median and MAD;
      - the window, R6 and the "visible after N" date are worked by hand.
-   Data: the owner's real exports — the Hevy workouts (hevy-ivan-full-anon.csv) and the Hevy body
-   measurements (hevy-measures-anon.csv) together, and his tape check-ins read from the app
-   (tape-ivan.json) and his real food week (food-week-ivan.json, day totals).
+   Data: a whole exports — the Hevy workouts (hevy-full.csv) and the Hevy body
+   measurements (hevy-measures.csv) together; and a made-up man's tape check-ins (176 cm,
+   made/tape.json) and food week (made/food-week.json, day totals).
 
      node test/recomp.test.js                                                                       */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const FX=path.join(__dirname,'fixtures','real');
-const CSV=fs.readFileSync(path.join(FX,'hevy-ivan-full-anon.csv'),'utf8');
-const MS=fs.readFileSync(path.join(FX,'hevy-measures-anon.csv'),'utf8');
-const TAPE=JSON.parse(fs.readFileSync(path.join(FX,'tape-ivan.json'),'utf8'));
-const FOOD=JSON.parse(fs.readFileSync(path.join(FX,'food-week-ivan.json'),'utf8'));
+const FX=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
+const CSV=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const MS=fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8');
+const TAPE=JSON.parse(fs.readFileSync(path.join(MADE,'tape.json'),'utf8'));
+const FOOD=JSON.parse(fs.readFileSync(path.join(MADE,'food-week.json'),'utf8'));
 let pass=0,fail=0;
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function near(a,b,m,eps){if(!(Math.abs(a-b)<=(eps||1e-6)))throw new Error((m||'')+' got '+a+' want '+b)}
@@ -55,7 +55,7 @@ const MROWS=MS.trim().split('\n').slice(1).map(l=>{
 const H=181;
 
 (async()=>{
-  /* ===== the combined real history at 1 Oct 2025, 12 weeks ===== */
+  /* ===== the combined history at 1 Oct 2025, 12 weeks ===== */
   const a=await boot({lang:'en',clock:'2025-10-01T12:00:00'});
   if(!a){console.log('SKIP no playwright');process.exit(1)}
   await a.page.evaluate(o=>{hevyImport(o.csv);measureImport(o.ms);ST.profile.sex='m';ST.profile.height=181;ST.profile.born=1990;viewSet('recomp.per',12);save();if(SHEET)closeSheet()},{csv:CSV,ms:MS});
@@ -67,10 +67,10 @@ const H=181;
     const cand=tape.filter(r=>gap(r.date,end)>=21&&gap(r.date,end)<=84).sort((x,y)=>Math.abs(gap(want,x.date))-Math.abs(gap(want,y.date)));
     ok(R,'no reading at all');
     ok(R.from===cand[0].date&&R.to===end,'window '+R.from+' → '+R.to+', by hand '+cand[0].date+' → '+end);
-    ok(R.from==='2025-08-03'&&R.to==='2025-09-24','the dates themselves');
+    ok(R.from==='2025-07-13'&&R.to==='2025-09-28','the dates themselves');
   });
-  const D=gap('2025-08-03','2025-09-24'), inP=r=>r.date>='2025-08-03'&&r.date<='2025-09-24';
-  const X=d=>gap('2025-08-03',d);
+  const D=gap('2025-07-13','2025-09-28'), inP=r=>r.date>='2025-07-13'&&r.date<='2025-09-28';
+  const X=d=>gap('2025-07-13',d);
   const abd=MROWS.filter(r=>inP(r)&&r.abdomen!=null).map(r=>({x:X(r.date),y:r.abdomen}));
   const wts=MROWS.filter(r=>inP(r)&&r.kg!=null).map(r=>({x:X(r.date),y:r.kg}));
   const bfs=MROWS.filter(r=>inP(r)&&r.neck!=null&&(r.abdomen!=null||r.waist!=null))
@@ -112,26 +112,26 @@ const H=181;
   });
 
   await t('strength: the median change of the mean Epley estimate over lifts trained twice at each 14-day edge, band 1.96 · 1.4826 · MAD / √n',async()=>{
-    const S=await a.value("JSON.stringify({ss:ST.sessions.filter(s=>s.date>='2025-08-03'&&s.date<='2025-09-24').map(s=>({date:s.date,e:s.entries.filter(e=>!e.rec).map(e=>({id:e.exId,sets:e.sets}))})),"+
-      "ok:[...new Set(ST.sessions.filter(s=>s.date>='2025-08-03'&&s.date<='2025-09-24').flatMap(s=>s.entries.map(e=>e.exId)))].filter(id=>{const x=exById(id);return x&&exCountsVolume(x)&&!liftSigned(id)&&!(bwPart(id,'2025-09-24')>0)})})");
+    const S=await a.value("JSON.stringify({ss:ST.sessions.filter(s=>s.date>='2025-07-13'&&s.date<='2025-09-28').map(s=>({date:s.date,e:s.entries.filter(e=>!e.rec).map(e=>({id:e.exId,sets:e.sets}))})),"+
+      "ok:[...new Set(ST.sessions.filter(s=>s.date>='2025-07-13'&&s.date<='2025-09-28').flatMap(s=>s.entries.map(e=>e.exId)))].filter(id=>{const x=exById(id);return x&&exCountsVolume(x)&&!liftSigned(id)&&!(bwPart(id,'2025-09-28')>0)})})");
     const {ss,ok:ids}=JSON.parse(S);
     const ep=(w,r)=>w>0?(r<=1?w:w*(1+r/30)):0;   // Epley; a single is the weight itself
     const best=(sets)=>Math.max(0,...sets.filter(x=>x.done&&!x.warm&&!x.odd&&x.reps>0).map(x=>ep(+x.w||0,x.reps)));
     const ch=[];
     ids.forEach(id=>{
       const at=(lo,hi)=>ss.filter(s=>s.date>=lo&&s.date<=hi).map(s=>{const es=s.e.filter(e=>e.id===id);return es.length?Math.max(...es.map(e=>best(e.sets))):0}).filter(v=>v>0);
-      const A=at('2025-08-03',plus('2025-08-03',14)), B=at(plus('2025-09-24',-14),'2025-09-24');
+      const A=at('2025-07-13',plus('2025-07-13',14)), B=at(plus('2025-09-28',-14),'2025-09-28');
       if(A.length>=2&&B.length>=2)ch.push((mean(B)/mean(A)-1)*100);
     });
     const med=v=>{const s=v.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
     const d=med(ch), mad=med(ch.map(v=>Math.abs(v-d))), sd=1.4826*mad/Math.sqrt(ch.length);
     const row=R.rows.find(r=>r.k==='strength');
-    ok(ch.length>=3,'three lifts at least on the real history: '+ch.length);
+    ok(ch.length>=3,'three lifts at least on the history: '+ch.length);
     ok(row&&row.n===ch.length,'lifts '+(row&&row.n)+', by hand '+ch.length);
     near(row.d,d,'median change %');near(row.sd,sd,'sd');
   });
 
-  await t('R6 by hand on every window of the real history: no "looks like recomposition" where any condition fails',async()=>{
+  await t('R6 by hand on every window of the history: no "looks like recomposition" where any condition fails',async()=>{
     const res=JSON.parse(await a.value("JSON.stringify((function(){const o=[];for(let d='2025-07-01';d<='2025-12-31';d=addDays(d,7))for(const p of [4,6,12]){const x=bfRecomp({sex:'m',height:181,ms:ST.profile.ms,bw:ST.profile.bw,asOf:d,per:p});if(x)o.push(x)}return o})())"));
     ok(res.length>5,'windows read: '+res.length);
     let cheers=0;
@@ -144,7 +144,7 @@ const H=181;
       ok(!!x.cheer===!!(low&&s&&s.lo>0),x.from+'→'+x.to+' cheer '+!!x.cheer+', by hand '+(low&&s&&s.lo>0));
       if(low&&s&&s.lo>0)cheers++;
     });
-    ok(cheers>0,'the real history has a window with strength above zero and nothing else showing, so the cheer rule is exercised');
+    ok(cheers>0,'the history has a window with strength above zero and nothing else showing, so the cheer rule is exercised');
   });
 
   await t('R6 itself, band by band (worked by hand): steady weight, waist below zero, strength not below zero — and nothing else',async()=>{
@@ -187,16 +187,16 @@ const H=181;
     ok(await a.value("ST.settings.view['recomp.per']")===4&&await a.value("rcPer()")===4,'stored '+await a.value("ST.settings.view['recomp.per']"));
   });
 
-  await t('the check-in on a cut with the weight standing (real weigh-ins of Aug–Sep 2025): why, the bands, two weeks of each choice, three ways on',async()=>{
-    await a.page.clock.setFixedTime(new Date('2025-09-14T12:00:00'));
-    const out=JSON.parse(await a.value("(function(){ST.food.phase=Object.assign({},ST.food.phase,{kind:'cut',start:'2025-08-03'});ST.food.goals={kcal:2300,p:170,c:230,f:70,fib:35};"+
+  await t('the check-in on a cut with the weight standing (weigh-ins of Sep–Oct 2025): why, the bands, two weeks of each choice, three ways on',async()=>{
+    await a.page.clock.setFixedTime(new Date('2025-10-12T12:00:00'));
+    const out=JSON.parse(await a.value("(function(){ST.food.phase=Object.assign({},ST.food.phase,{kind:'cut',start:'2025-08-31'});ST.food.goals={kcal:2300,p:170,c:230,f:70,fib:35};"+
       "const c={kcal:2180,tdee:2600,noise:{tdeeSe:110},phase:{kind:'cut'}};const h=rcCheckBlock(c);const d=document.createElement('div');d.innerHTML=h;"+
       "return JSON.stringify({wp:weightPace(),why:(d.querySelector('[data-why]')||{}).dataset,ks:[...d.querySelectorAll('[data-k]')].map(e=>e.dataset.k),subs:[...d.querySelectorAll('.rcchoice .k-sub')].map(e=>e.textContent),decide:(d.querySelector('[data-k=decide]')||{}).textContent,"+
       "bulk:rcCheckBlock({kcal:2180,tdee:2600,phase:{kind:'bulk'}}),more:rcCheckBlock({kcal:2400,tdee:2600,phase:{kind:'cut'}})})})()"));
-    const wp=out.wp; ok(wp&&((wp.perWeek-1.96*wp.se<=0&&wp.perWeek+1.96*wp.se>=0)||Math.abs(wp.pct)<0.1),'the real weigh-ins stand: '+JSON.stringify(wp));
+    const wp=out.wp; ok(wp&&((wp.perWeek-1.96*wp.se<=0&&wp.perWeek+1.96*wp.se>=0)||Math.abs(wp.pct)<0.1),'the weigh-ins stand: '+JSON.stringify(wp));
     ok(out.why&&out.why.why==='water','no cause in the data, so the general line about water: '+JSON.stringify(out.why));
     ['stood','why','decide','keep','take','wait'].forEach(k=>ok(out.ks.indexOf(k)>=0,'missing '+k+' in '+out.ks));
-    ok(out.ks.indexOf('progress')<0,'"progress is there" only under R6, and the real bands do not hold it');
+    ok(out.ks.indexOf('progress')<0,'"progress is there" only under R6, and the bands do not hold it');
     /* by hand: (kcal − tdee) · 14 / 7700, ± 1.96 · 110 · 14 / 7700 */
     const f=k=>{const d=(k-2600)*14/7700,e=1.96*110*14/7700;return[d-e,d+e].map(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(1))};
     const keep=f(2300), take=f(2180);
@@ -210,25 +210,25 @@ const H=181;
     ok(out.bulk===''&&out.more==='','only on a cut, and only when the model asks for fewer calories');
   });
 
-  await t('the reason for a standing weight is never invented: the owner\'s real food week names no carbohydrate jump (too few days before it)',async()=>{
+  await t('the reason for a standing weight is never invented: a week of food names no carbohydrate jump (too few days before it)',async()=>{
     const r=await a.value("(function(){const f="+JSON.stringify(FOOD.days)+";ST.food.log=ST.food.log.filter(x=>!x.rcT);Object.keys(f).forEach(d=>ST.food.log.push({id:'rc'+d,rcT:1,date:d,name:'',g:100,per:{kcal:f[d].kcal,p:f[d].p,c:f[d].c,f:f[d].f}}));"+
-      "return JSON.stringify(rcStallCause('2026-12-11'))})()");
+      "return JSON.stringify(rcStallCause('2026-11-20'))})()");
     ok(r==='null','got '+r);
   });
   await a.close();
 
-  /* ===== the owner's own tape (tape-ivan.json), today: «not visible yet» ===== */
+  /* ===== two tape check-ins a month apart (tape.json): «not visible yet» ===== */
   for(const lang of ['uk','en']){
-    const b=await boot({lang,clock:'2026-12-21T09:00:00'});
-    await b.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=181;save()},{ms:TAPE.ms});
-    await t(lang+': Ivan\'s real tape 1 Nov → 7 Dec (abdomen 87 → 86, neck 42 → 41) reads «not visible yet», with no verdict',async()=>{
+    const b=await boot({lang,clock:'2026-12-06T09:00:00'});
+    await b.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=176;save()},{ms:TAPE.ms});
+    await t(lang+': a tape 18 Oct → 22 Nov (abdomen 82 → 81, neck 38.5 → 37.5) reads «not visible yet», with no verdict',async()=>{
       const R2=await b.value("rcReading()");
-      ok(R2&&R2.from==='2026-11-01'&&R2.to==='2026-12-07','window '+(R2&&R2.from)+' → '+(R2&&R2.to));
+      ok(R2&&R2.from==='2026-10-18'&&R2.to==='2026-11-22','window '+(R2&&R2.from)+' → '+(R2&&R2.to));
       const ab=R2.rows.find(r=>r.k==='abdomen'), fat=R2.rows.find(r=>r.k==='fat');
-      /* two measurements: −1 cm, sd √2 · 1; fat: 87 − 42 = 86 − 41 = 45 cm, so 0 change, sd √2 · slope · √1.25 */
+      /* two measurements: −1 cm, sd √2 · 1; fat: 82 − 38.5 = 81 − 37.5 = 43.5 cm, so 0 change, sd √2 · slope · √1.25 */
       near(ab.d,-1,'abdomen');near(ab.sd,Math.SQRT2,'abdomen sd');
-      near(fat.d,0,'fat',1e-9);near(fat.sd,Math.SQRT2*slopeNavy(86,41,181)*Math.sqrt(1.25),'fat sd',1e-3);
-      near(fat.sd,1.27,'the 1.3 points of the plan',0.01);
+      near(fat.d,0,'fat',1e-9);near(fat.sd,Math.SQRT2*slopeNavy(81,37.5,176)*Math.sqrt(1.25),'fat sd',1e-3);
+      near(fat.sd,1.31,'the 1.3 points of the plan',0.01);
       ok(!ab.seen&&!fat.seen&&R2.low&&!R2.verdict,'not visible, no verdict');
       await b.screen("NAV=[];go('body')",'#rccard');
       const notYet=lang==='uk'?'ще не видно':'not visible yet';
@@ -238,13 +238,13 @@ const H=181;
     });
     await t(lang+': when it would show, by hand: one check-in a week from the next due date, until the band of the line leaves zero',async()=>{
       const R2=await b.value("rcReading()"), due=await b.value("msDue()");
-      const xs=[0,36]; let n=null,day=null;
-      for(let k=1;k<=8;k++){const d=plus(due,(k-1)*7);xs.push(gap('2026-11-01',d));
+      const xs=[0,35]; let n=null,day=null;
+      for(let k=1;k<=8;k++){const d=plus(due,(k-1)*7);xs.push(gap('2026-10-18',d));
         const m=mean(xs), sxx=xs.reduce((s,x)=>s+(x-m)**2,0), span=Math.max(...xs)-Math.min(...xs);
-        if((1/36)*span>1.96*span/Math.sqrt(sxx)){n=k;day=d;break}}
+        if((1/35)*span>1.96*span/Math.sqrt(sxx)){n=k;day=d;break}}
       ok(R2.next&&R2.next.n===n&&R2.next.date===day,'next '+JSON.stringify(R2.next)+', by hand '+n+' '+day);
     });
-    await t(lang+': no strength band above zero in his data here, so no encouraging line — never invented',async()=>{
+    await t(lang+': no strength band above zero in the data here, so no encouraging line — never invented',async()=>{
       ok(await b.value("!document.querySelector('#rccard [data-k=cheer]')"),'a cheer with nothing behind it');
     });
     await t(lang+': tips against measuring error sit behind a tap, not on the card',async()=>{
@@ -258,8 +258,8 @@ const H=181;
 
   /* ===== a minor: no photo estimate on the card, ever ===== */
   const m=await boot({lang:'en',clock:'2026-12-21T09:00:00'});
-  await m.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=181;ST.profile.born=2009;
-    ST.profile.bfAi=[{id:'x',date:'2026-12-07',prev:'2026-11-01',src:'2026-12-07',lo:12,hi:17,pt:14,conf:'medium',comparable:true,trend:'leaner',poses:['front']}];save()},{ms:TAPE.ms});
+  await m.page.evaluate(o=>{window.ageBlocked=()=>false;/* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=176;ST.profile.born=2009;
+    ST.profile.bfAi=[{id:'x',date:'2026-11-22',prev:'2026-10-18',src:'2026-11-22',lo:12,hi:17,pt:14,conf:'medium',comparable:true,trend:'leaner',poses:['front']}];save()},{ms:TAPE.ms});
   await t('under 18 (born 2009, 17 in Dec 2026) the card draws no photo reading even if one is stored',async()=>{
     await m.screen("NAV=[];go('body')",'#rccard');
     ok(await m.value("!document.querySelector('#rccard [data-k=photo]')"),'photo chip for a minor');

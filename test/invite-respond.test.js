@@ -1,7 +1,7 @@
-/* OVERHUMAN — "she taps Йду and nothing happens" (Ivan, 7 Dec, live):
-   Ivan invited his wife to a joint workout (Друзі → Разом); on her phone the
-   card was there, but «Йду» changed nothing and said nothing, and Ivan kept
-   seeing «Поки ніхто не підтвердив · запрошено 1».
+/* OVERHUMAN — "«Йду» is tapped and nothing happens" (7 Dec, seen live):
+   Marko invited Daryna to a joint workout (Друзі → Разом); on Daryna's phone the
+   card was there, but «Йду» changed nothing and said nothing, and Marko's card kept
+   saying «Поки ніхто не підтвердив · запрошено 1».
 
    The running app on two phones, talking to the REAL Worker over the real
    schema (every /api/ call goes to worker/index.js through
@@ -9,7 +9,7 @@
 
    WHAT THIS CHECKS
      - «Йду» on the guest's card is stored, the card says so, and the host's
-       card names her among those going;
+       card names the guest among those going;
      - «Не зможу» changes it back to declined, for both;
      - when the server refuses, the guest sees a toast with the reason — never
        silence.
@@ -41,15 +41,15 @@ const statusOf=(W,who)=>(W.DB.db.prepare("SELECT g.status FROM invite_guests g J
 
 (async function(){
   const W=await H.boot();
-  const ivan=W.user('ivan','Ivan'), wife=W.user('olena','Olena');
-  await W.call('POST','friends/request',{handle:'olena'},ivan);
-  await W.call('POST','friends/respond',{handle:'ivan',accept:true},wife);
-  const made=await W.call('POST','invites',{starts_at:Date.now()+20*3600*1000,place:'Skyfitness',guests:['olena']},ivan);
+  const host=W.user('marko','Marko'), guest=W.user('daryna','Daryna');
+  await W.call('POST','friends/request',{handle:'daryna'},host);
+  await W.call('POST','friends/respond',{handle:'marko',accept:true},guest);
+  const made=await W.call('POST','invites',{starts_at:Date.now()+20*3600*1000,place:'Skyfitness',guests:['daryna']},host);
   ok(made.status===200,'the invitation was made: '+made.status+' '+JSON.stringify(made.data));
 
   const lang=process.env.LANG_T||'uk';
   const bc=[], refuse={};
-  const B=await boot({wire:pg=>wire(pg,W,bc,refuse),lang,seed:'none',state:SIGNIN(wife),page:{hasTouch:true,isMobile:true}});
+  const B=await boot({wire:pg=>wire(pg,W,bc,refuse),lang,seed:'none',state:SIGNIN(guest),page:{hasTouch:true,isMobile:true}});
   if(!B){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const cdp=await B.page.context().newCDPSession(B.page);
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
@@ -67,7 +67,7 @@ const statusOf=(W,who)=>(W.DB.db.prepare("SELECT g.status FROM invite_guests g J
   await B.screen(CARDS,'.crewseg');
   await tap('going');
   await B.page.waitForFunction(()=>document.querySelector('.pill.ok'),null,{timeout:8000}).catch(()=>{});
-  const going=statusOf(W,'olena'), pillGoing=await B.value("!!document.querySelector('.pill.ok')");
+  const going=statusOf(W,'daryna'), pillGoing=await B.value("!!document.querySelector('.pill.ok')");
   t('«Йду» right after a scroll is stored and the guest card says so',function(){
     ok(bc.includes('POST /api/invites/respond'),'the tap sent nothing: '+bc.join(', '));
     is(going,'going','stored status');
@@ -75,17 +75,17 @@ const statusOf=(W,who)=>(W.DB.db.prepare("SELECT g.status FROM invite_guests g J
   });
 
   const ac=[];
-  const A=await boot({wire:pg=>wire(pg,W,ac),lang,seed:'none',state:SIGNIN(ivan)});
+  const A=await boot({wire:pg=>wire(pg,W,ac),lang,seed:'none',state:SIGNIN(host)});
   await A.screen(CARDS,'.crewseg');
-  await A.page.waitForFunction(()=>/Olena/.test((document.querySelector('#app')||document.body).textContent),null,{timeout:8000}).catch(()=>{});
+  await A.page.waitForFunction(()=>/Daryna/.test((document.querySelector('#app')||document.body).textContent),null,{timeout:8000}).catch(()=>{});
   const hostSees=await A.value("document.body.textContent");
-  t('the host sees her among those going',function(){
-    ok(/Йдуть: Olena|Going: Olena/.test(hostSees),'the host card does not name her');
+  t('the host sees the guest among those going',function(){
+    ok(/Йдуть: Daryna|Going: Daryna/.test(hostSees),'the host card does not name the guest');
   });
 
   await tap('declined');
   await B.page.waitForFunction(()=>document.querySelector('.pill.bad'),null,{timeout:8000}).catch(()=>{});
-  const declined=statusOf(W,'olena'), pillNo=await B.value("!!document.querySelector('.pill.bad')");
+  const declined=statusOf(W,'daryna'), pillNo=await B.value("!!document.querySelector('.pill.bad')");
   t('«Не зможу» turns it into declined',function(){
     is(declined,'declined','stored status');
     ok(pillNo,'the card does not say declined');

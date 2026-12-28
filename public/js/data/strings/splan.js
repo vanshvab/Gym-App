@@ -96,6 +96,7 @@ strings('splan',{
   skipped:   ['left out','пропущено'],
   noDays:    ['No workouts this week.','Цього тижня тренувань немає.'],
   legs:      ['{days}: hard work stands beside a leg day. No other day was free.','{days}: важке стоїть поряд із днем ніг. Іншого вільного дня немає.'],
+  legsLong:      ['{days}: long or hard work stands on a leg day or the day after. No better day was free.','{days}: довге або важке стоїть у день ніг чи наступного дня. Кращого вільного дня не було.'],
 
   /* the load */
   load:      ['Load','Навантаження'],

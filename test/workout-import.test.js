@@ -1,6 +1,6 @@
 /* OVERHUMAN — logged workouts read off a page, into the history (data/workout-import.js)
-   What is guarded, each against the real export it came from:
-     - Ivan's nine real workouts (test/fixtures/real/hevy-ivan-anon.csv), read
+   What is guarded, each against the export it came from:
+     - nine workouts (test/fixtures/made/hevy-nine.csv), read
        perfectly, land as nine sessions with every set the file has — counted
        straight off the CSV, not off what the code returns;
      - a warm-up block keeps the time the page shows (Hevy's "Warm Up",
@@ -39,7 +39,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ---------- the truth, straight off the CSV ---------- */
 const parseCSV=new Function(fs.readFileSync(path.join(ROOT,'domain/imports.js'),'utf8').match(/^function parseCSV[\s\S]*?\n\}/m)[0]+';return parseCSV')();
-const ROWS=parseCSV(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8'));
+const ROWS=parseCSV(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8'));
 const H=ROWS[0], C=k=>H.indexOf(k), DATA=ROWS.slice(1).filter(r=>r.length>5);
 const CSV={
   workouts:new Set(DATA.map(r=>r[C('title')]+r[C('start_time')])).size,
@@ -61,7 +61,7 @@ function settle(A,dr){
 const allSets=st=>st.sessions.reduce((n,s)=>n+s.entries.reduce((m,e)=>m+e.sets.length,0),0);
 
 t('the CSV has what this test relies on',()=>{
-  is([CSV.workouts,CSV.lifted,CSV.timedSec.length],[9,173,6]); ok(CSV.warm>0,'no warm-up sets');
+  is([CSV.workouts,CSV.lifted,CSV.timedSec.length],[9,174,5]); ok(CSV.warm>0,'no warm-up sets');
 });
 t('a warm-up block keeps the time the page shows, and no sets',()=>{
   const A=boot(), c=A.checkWorkoutsStructure(JSON.stringify(F.WORKOUTS));

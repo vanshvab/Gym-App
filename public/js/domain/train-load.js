@@ -69,9 +69,9 @@ function loadZones(zonesSec,durMin,P,base){
 }
 /* What the watch's zones are percent of. A watch counts its zones against
    the maximum set ON THE WATCH, which is not the app's (the third highest
-   seen, a typed value, the age formula). Read against the app's own, the
-   owner's real history lost about a tenth of every zone Load (A3 audit, D1):
-   his watch's zones sit on ≈199, the app's maximum was 174–192.
+   seen, a typed value, the age formula). Read against the app's own, a
+   history lost about a tenth of every zone Load (A3 audit, D1): the watch's
+   maximum sat above the app's.
    So it is read off the watch's own records: on an activity whose zones
    cover its whole duration, the time-weighted mid-point of the zones is the
    average heart rate, so  base = average HR ÷ Σ(time × mid-point) / Σ time.

@@ -1,8 +1,8 @@
 /* OVERHUMAN — swipe a row to uncover its delete
 
-   The gesture is horizontal and so is the swipe between tabs, which is the
-   collision worth checking rather than reading: both are easy alone, and
-   wrong together. Real TouchEvents, because a programmatic call would pass
+   The swipe between tabs, which this gesture used to collide with, is gone
+   since 28 Dec (test/gestures.test.js): a flick on a row uncovers its delete
+   and the tab stays. Real TouchEvents, because a programmatic call would pass
    while a thumb did something else.
 
      node test/swipe-row.test.js
@@ -87,20 +87,9 @@ const ok=(c,what)=>is(!!c,true,what);
   await p.evaluate(()=>render());
   is(await p.evaluate(()=>document.querySelectorAll('.swopen').length),0,'a redraw closes an open row');
 
-  /* The collision this file exists for: on a deletable row the tab swipe
-     must stand aside, or one flick would both delete and change the tab. */
-  const blocked=await p.evaluate(()=>{
-    /* Whatever the diary draws its entries as. Naming one class here is what
-       let the row change under this test and the feature stop working while
-       the test crashed instead of failing. */
-    const row=[...document.querySelectorAll('.lrow,.foodrow,.spread,.tlitem')]
-      .find(x=>x.querySelector('.iconbtn.del')||x.matches('[data-del]'));
-    if(!row)throw new Error('no deletable row in the food diary — the markup changed again');
-    const el=row.querySelector('.nm')||row.firstElementChild;
-    return{onRow:swipeBlocked(el),onEmpty:swipeBlocked(document.querySelector('main'))};
-  });
-  is(blocked.onRow,true,'the tab swipe stands aside on a deletable row');
-  is(blocked.onEmpty,false,'and still works everywhere else');
+  /* One flick must not both open the row and change the tab. */
+  await drag(-90,0);
+  is(await p.evaluate(()=>TAB),'food','a flick on a deletable row stays on Food');
 
   /* Pressing the trash is not the start of a swipe. */
   is(await p.evaluate(()=>{

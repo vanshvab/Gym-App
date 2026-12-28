@@ -11,12 +11,12 @@
    Layer rule: files under domain/ and core/ never touch the DOM. */
 
 const SPORT_SCOPES=['gym','bike','run','swim','other'];
-const FOOD_SCOPES=['log','strategy','recipes'];
+const FOOD_SCOPES=['log','strategy','recipes','shop'];   // shop: the shopping list (Ivan, 28 Dec: «за рецептами зверху в слайдері»)
 const STATS_SCOPES=['all','gym','bike','run','swim','other'];
 const SCOPE_LABEL={gym:()=>t('nd.gym'),bike:()=>t('nd.bike'),run:()=>t('nd.run'),swim:()=>t('nd.swim'),other:()=>t('nd.other'),
-  all:()=>t('nd.all'),log:()=>t('nd.log'),strategy:()=>t('nd.strategy'),recipes:()=>t('nd.recipes')};
+  all:()=>t('nd.all'),log:()=>t('nd.log'),strategy:()=>t('nd.strategy'),recipes:()=>t('nd.recipes'),shop:()=>t('nd.shop')};
 /* each mode's icon (ui/icons.js) — the segmented switch draws an icon and a name in every item */
-const SCOPE_ICON={gym:'gym',bike:'bike',run:'run',swim:'swim',other:'other',all:'overall',log:'diary',strategy:'strategy',recipes:'recipes'};
+const SCOPE_ICON={gym:'gym',bike:'bike',run:'run',swim:'swim',other:'other',all:'overall',log:'diary',strategy:'strategy',recipes:'recipes',shop:'bag'};
 const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k),SCOPE_ICON[k]||smoIc(k)]);
 /* The person's own modes (domain/sport-modes.js, Ivan 21 Dec: «щоб щось можна ховати, щось можна додавати»):
    Gym first, then the ones they keep on. A hidden mode leaves the switch here and in Analytics; its workouts stay. */
@@ -55,6 +55,8 @@ function viewEndur(sc){
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then the profile. */
   if(day)parts.push(day.html);
+  /* another day is better for this week's long one outside (ui/weather.js) */
+  if(sc!=='other')parts.push(wxHint(sc));
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
   /* Form and Fitness stand right under what is done today, on every sport the same: under the card of a plan's day, else under Start
      (Ivan, 28 Dec, of the form and fatigue chart: «Воно має бути»; they stood under the history, 1500 px down). */
@@ -63,7 +65,7 @@ function viewEndur(sc){
   /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
      comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
-  parts.push(sportGo(sc,day),day?'':form,plan.next,sportPlan(sc,day),calBlock(sc));
+  parts.push(sportGo(sc,day),day?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,day),calBlock(sc));
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
@@ -71,7 +73,7 @@ function viewEndur(sc){
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>'+(sc==='other'?'':formSoonCard(sc)));
   parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),wxRow(sc),
     !garminOffered()?'':uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})].filter(Boolean)));
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
@@ -88,7 +90,7 @@ function sportPlan(sc,day){
       STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),"go('calEdit',{sport:'"+sc+"'})",'sport_build'):'',
       ready?'':row('calendar',t('cal.add'),t(STW_METRICS[sc]?'cal.addSubOwn':'cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
       day?'':splanRow(sc),
-      sc==='bike'?uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
+      sc==='bike'?trnLink()?trnRow():uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
 }
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */
@@ -162,7 +164,7 @@ function ndSoon(text){
 function viewFoodTab(as){
   const sc=as||scopeOf('food.scope',FOOD_SCOPES,'log');
   const bar=uiScope({key:'food.scope',items:scopeItems(FOOD_SCOPES),cur:sc,label:t('nd.scFood')});
-  return bar+(as?uiBackRow():'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRcpCatalogue());
+  return bar+(as?uiBackRow():'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():sc==='shop'?viewRcpShopTab():viewRcpCatalogue());
 }
 /* Under the catalogue (ui/screen-recipes.js): the person's own dishes (a saved food made of parts, ui/screen-food.js), each
    opening its recipe; a new one starts an empty recipe. */

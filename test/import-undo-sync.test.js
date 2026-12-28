@@ -1,15 +1,15 @@
 /* OVERHUMAN — an import taken back stays taken back on every device (audit 2, G1, 15 Dec)
    Two devices, each its own storage, talking to the real Worker over an
-   in-memory D1, as test/sync.test.js does. Device A imports Ivan's real Hevy
-   measurements export and the real Garmin archive (test/fixtures/real), both
+   in-memory D1, as test/sync.test.js does. Device A imports a Hevy
+   measurements export and a Garmin archive (test/fixtures/made), both
    devices sync, A takes the imports back, both sync again.
 
    What the person saw: "Undo this import" worked until the next sync, then
-   all 43 weigh-ins, the 8 days of tape, 770 activities and 938 nights came
+   all 41 weigh-ins, the 9 days of tape, 580 activities and 942 nights came
    back for good — weigh-ins, tape and the watch's days have no id a
    tombstone could name, and activities were removed with no tombstone.
-   Counted by hand from the fixtures: 47 dates in the measurements file,
-   43 of them with a weight, 8 with tape; 770 activities and 938 days in the
+   Counted by hand from the fixtures: 43 dates in the measurements file,
+   41 of them with a weight, 9 with tape; 580 activities and 942 days in the
    Garmin fixture.
      node test/import-undo-sync.test.js
 */
@@ -17,7 +17,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('cry
 process.removeAllListeners('warning');
 const {DatabaseSync}=require('node:sqlite');
 const ROOT=path.join(__dirname,'..');
-const FIX=path.join(ROOT,'test','fixtures','real');
+const FIX=path.join(ROOT,'test','fixtures','real'), MADE=path.join(ROOT,'test','fixtures','made');
 
 function d1(){
   const db=new DatabaseSync(':memory:');
@@ -37,7 +37,7 @@ const FILES=['core/dates.js','core/store.js','core/private.js','core/drafts.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
  'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/food.js',
- 'domain/act-merge.js','domain/garmin.js','data/garmin.js','data/api.js','data/sync.js'];
+ 'domain/sport-map.js','domain/snow-runs.js','domain/act-merge.js','domain/garmin.js','data/garmin.js','data/api.js','data/sync.js'];
 function device(worker,env,token){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,Promise,Intl,
@@ -62,8 +62,8 @@ const t=(name,fn)=>T.push([name,fn]);
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const MEASURES=fs.readFileSync(path.join(FIX,'hevy-measures-anon.csv'),'utf8');
-const G=JSON.parse(fs.readFileSync(path.join(FIX,'garmin-ivan-anon.json'),'utf8'));
+const MEASURES=fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8');
+const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
 /* the parcel as the archive reader hands it over: records without the ids the store gives them */
 const parcel=()=>({acts:G.acts.map(a=>{const c=Object.assign({},a);delete c.id;delete c.src;delete c.imp;return c}),
   days:JSON.parse(JSON.stringify(G.days)),from:G.from,to:G.to,n:{}});
@@ -74,6 +74,7 @@ const parcel=()=>({acts:G.acts.map(a=>{const c=Object.assign({},a);delete c.id;d
     const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
     const token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+    require('./adult-seed.js')(DB.db,'u1');
     DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
@@ -83,19 +84,19 @@ const parcel=()=>({acts:G.acts.map(a=>{const c=Object.assign({},a);delete c.id;d
   t('weigh-ins and tape taken back on one device do not come back from the other after a sync',async()=>{
     const W=await world(), A=W.dev();
     A.measureImport(MEASURES);
-    is([A.ST.profile.bw.length,A.ST.profile.ms.length],[43,8],'the file holds 43 weigh-ins and 8 days of tape');
+    is([A.ST.profile.bw.length,A.ST.profile.ms.length],[41,9],'the file holds 41 weigh-ins and 9 days of tape');
     await A.syncNow(true);
     const B=W.dev(); await B.syncNow(true);
-    is([B.ST.profile.bw.length,B.ST.profile.ms.length],[43,8],'B starts with the import');
+    is([B.ST.profile.bw.length,B.ST.profile.ms.length],[41,9],'B starts with the import');
 
     const id=A.ST.imports[0].id, r=A.undoImport(id);
-    is([r.bw,r.ms],[43,8],'undo takes out what the file brought');
+    is([r.bw,r.ms],[41,9],'undo takes out what the file brought');
     await A.syncNow(true);
     is([A.ST.profile.bw.length,A.ST.profile.ms.length],[0,0],'A: after its own sync');
     await B.syncNow(true);
     is([B.ST.profile.bw.length,B.ST.profile.ms.length],[0,0],'B: the undone weigh-ins and tape came back');
     /* both changed something since: a merge, not a take-whole */
-    B.ST.profile.name='Ivan'; B.save(); A.ST.profile.height=181; A.save();
+    B.ST.profile.name='Sam'; B.save(); A.ST.profile.height=181; A.save();
     await A.syncNow(false); await B.syncNow(false); await A.syncNow(false);
     is([A.ST.profile.bw.length,A.ST.profile.ms.length],[0,0],'A: a later merge with B put them back');
     is([B.ST.profile.bw.length,B.ST.profile.ms.length],[0,0],'B: a later merge put them back');
@@ -108,20 +109,20 @@ const parcel=()=>({acts:G.acts.map(a=>{const c=Object.assign({},a);delete c.id;d
   t('a Garmin archive taken back on one device does not come back from the other after a sync',async()=>{
     const W=await world(), A=W.dev();
     const res=A.importCommit([A.garminImportFile('export.zip',parcel())],{});
-    is([A.ST.activities.length,Object.keys(A.ST.daily).length],[770,938],'the archive holds 770 activities and 938 days');
+    is([A.ST.activities.length,Object.keys(A.ST.daily).length],[580,942],'the archive holds 580 activities and 942 days');
     await A.syncNow(true);
     const B=W.dev(); await B.syncNow(true);
-    is([B.ST.activities.length,Object.keys(B.ST.daily).length],[770,938],'B starts with the archive');
+    is([B.ST.activities.length,Object.keys(B.ST.daily).length],[580,942],'B starts with the archive');
     const r=A.undoImport(res.results[0].batch);
-    is([r.acts,r.days],[770,938],'undo takes out what the archive brought');
+    is([r.acts,r.days],[580,942],'undo takes out what the archive brought');
     await A.syncNow(true); await B.syncNow(true);
     is([B.ST.activities.length,Object.keys(B.ST.daily).length],[0,0],'B: the undone archive came back');
-    B.ST.profile.name='Ivan'; B.save(); A.ST.profile.height=181; A.save();
+    B.ST.profile.name='Sam'; B.save(); A.ST.profile.height=181; A.save();
     await A.syncNow(false); await B.syncNow(false); await A.syncNow(false);
     is([A.ST.activities.length,Object.keys(A.ST.daily).length],[0,0],'A: a later merge put the archive back');
     /* and the same archive can still be imported again */
     A.importCommit([A.garminImportFile('export.zip',parcel())],{});
-    is(A.ST.activities.length,770,'importing the archive again after undo brings it back');
+    is(A.ST.activities.length,580,'importing the archive again after undo brings it back');
   });
 
   for(const [name,fn] of T){
