@@ -46,7 +46,7 @@ const ICON={
 "lock": "<rect x=\"4.5\" y=\"10.5\" width=\"15\" height=\"11\" rx=\"3\" /><path d=\"M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5\" />",
 "key": "<rect x=\"2.5\" y=\"7.5\" width=\"9\" height=\"9\" rx=\"3\" /><path d=\"M11.500 12h10M17 12v3.500M21.500 12v3\" />",
 "shield": "<path d=\"M12 2 4 5v6c0 5 3 8.5 8 11 5-2.5 8-6 8-11V5Z\" />",
-"userPlus": "<circle cx=\"9.5\" cy=\"7.5\" r=\"4\" /><path d=\"M2.5 20.5a7 7 0 0 1 14 0\" /><path d=\"M19 7v6\" /><path d=\"M16 10h6\" />",
+"userPlus": "<circle cx=\"9.5\" cy=\"7.4\" r=\"4\" /><path d=\"M2.5 20.5c0-3 2.4-5.4 5.4-5.4h3.2c3 0 5.4 2.4 5.4 5.4\" /><path d=\"M19.5 7v6\" /><path d=\"M16.5 10h6\" />",
 "send": "<path d=\"M21.3 2.7 14.5 21l-4-7.5L3 9.5z\" /><path d=\"M21.3 2.7 10.5 13.5\" />",
 "clock": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" /><path d=\"M12 6.5V12l3.7 2.2\" />",
 "close": "<path d=\"M6 6l12 12\" /><path d=\"M18 6 6 18\" />",
@@ -63,7 +63,7 @@ const ICON={
 "food": "<path d=\"M4 2.5v5a3 3 0 0 0 6 0v-5\" /><path d=\"M7 2.5v19\" /><path d=\"M18.5 21.5v-19c-3 1.2-4.5 4.5-4.5 8.3 0 2 .8 3.2 2.5 3.2h2\" />",
 "fwd": "<path d=\"m9 5 7 7-7 7\" />",
 "info": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" /><path d=\"M12 11.5v5\" /><path d=\"M12 7.7h.01\" stroke-width=\"2.5\" />",
-"me": "<circle cx=\"12\" cy=\"7.7\" r=\"4.4\" /><path d=\"M4 20.7a8 8 0 0 1 16 0\" />",
+"me": "<circle cx=\"12\" cy=\"7.4\" r=\"4\" /><path d=\"M4.5 20.5c0-3 2.4-5.4 5.4-5.4h4.2c3 0 5.4 2.4 5.4 5.4\" />",
 "meso": "<path d=\"M3 21h18\" /><rect x=\"4.5\" y=\"13\" width=\"3.5\" height=\"8\" rx=\"1\" /><rect x=\"10.25\" y=\"8.5\" width=\"3.5\" height=\"12.5\" rx=\"1\" /><rect x=\"16\" y=\"3.5\" width=\"3.5\" height=\"17.5\" rx=\"1\" />",
 "more": "<path d=\"M5 12h.01\" stroke-width=\"3.6\" /><path d=\"M12 12h.01\" stroke-width=\"3.6\" /><path d=\"M19 12h.01\" stroke-width=\"3.6\" />",
 "note": "<path d=\"M13.5 2.5H7.5A2.5 2.5 0 0 0 5 5v14a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 19V8z\" /><path d=\"M13.5 2.5V6.5A1.5 1.5 0 0 0 15 8h4\" /><path d=\"M9 13h6\" /><path d=\"M9 17h4\" />",
@@ -96,7 +96,7 @@ const ICON={
 "up": "<path d=\"m5 15 7-7 7 7\" />",
 "upload": "<path d=\"M12 15.5v-12\" /><path d=\"m7 8 5-5 5 5\" /><path d=\"M3.5 16v2A2.5 2.5 0 0 0 6 20.5h12a2.5 2.5 0 0 0 2.5-2.5v-2\" />",
 "warn": "<path d=\"M10 3.7 2.3 17.5a2.3 2.3 0 0 0 2 3.5h15.4a2.3 2.3 0 0 0 2-3.5L14 3.7a2.3 2.3 0 0 0-4 0z\" /><path d=\"M12 9v4.5\" /><path d=\"M12 17.2h.01\" stroke-width=\"2.5\" />",
-"weight": "<path d=\"M12 3v18\" /><path d=\"M7.5 21h9\" /><path d=\"M4 5.5h16\" /><path d=\"M5.5 5.5 2.5 13.5a3 3 0 0 0 6 0z\" /><path d=\"M18.5 5.5l-3 8a3 3 0 0 0 6 0z\" />",
+"weight": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4.5\" /><path d=\"M8 10.5a4 4 0 0 1 8 0z\" /><path d=\"m12 10.5 1.6-2.4\" />",
 "checkin": "<path d=\"M7.5 2.5v4\" /><path d=\"M16.5 2.5v4\" /><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"17\" rx=\"3\" /><path d=\"M3 10h18\" /><path d=\"m8.8 15.5 2.2 2.2 4.2-4.2\" />",
 "drop": "<path d=\"M12 2.5c3.2 3.9 6.5 7.6 6.5 12a6.5 6.5 0 0 1-13 0c0-4.4 3.3-8.1 6.5-12z\" />",
 "glass": "<path d=\"M5 3h14l-1.5 16.3A2.3 2.3 0 0 1 15.2 21.5H8.8a2.3 2.3 0 0 1-2.3-2.2z\" /><path d=\"M5.7 9.5c2.1-1 4.2-1 6.3 0s4.2 1 6.3 0\" />",
@@ -111,7 +111,9 @@ const ICON={
 "phoneUp": "<rect x=\"8\" y=\"3\" width=\"8\" height=\"14\" rx=\"2\" /> <path d=\"M11 14.5h2\" /> <path d=\"M4 21h16\" /> <path d=\"M12 17v4\" />",
 "lightEven": "<circle cx=\"12\" cy=\"12\" r=\"3.5\" /> <path d=\"M12 2.5v2\" /> <path d=\"M12 19.5v2\" /> <path d=\"m4.9 4.9 1.4 1.4\" /> <path d=\"m17.7 17.7 1.4 1.4\" /> <path d=\"M2.5 12h2\" /> <path d=\"M19.5 12h2\" /> <path d=\"m4.9 19.1 1.4-1.4\" /> <path d=\"m17.7 6.3 1.4-1.4\" />",
 "samePlace": "<path d=\"M12 21.5c-3.6-4.3-7-7.9-7-12a7 7 0 0 1 14 0c0 4.1-3.4 7.7-7 12z\" /><circle cx=\"12\" cy=\"9.5\" r=\"2.5\" />",
-"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />"
+"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />",
+/* giving Pro (ui/screen-gift.js): a box, its lid, the ribbon down the middle and a bow */
+"gift": "<rect x=\"3.5\" y=\"8\" width=\"17\" height=\"4.5\" rx=\"1.5\" /><path d=\"M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M12 8v12.5\" /><path d=\"M12 8C10.5 4.5 7 4 7 6.3S9.6 8 12 8zM12 8c1.5-3.5 5-4 5-1.7S14.4 8 12 8z\" />"
 };
 /* Sports and scopes for the mode switches (Ivan, 11 Dec: the glass switches carry icons). Our own drawings on the
    24-px grid in the tab bar's line (stroke 2, round caps). gym is the tab bar's own Sport glyph. */
@@ -137,6 +139,7 @@ function icon(name,size,_w,strong){
 Object.assign(ICON,{
 "diary": "<rect x=\"4.5\" y=\"2.5\" width=\"15\" height=\"19\" rx=\"3\" /><path d=\"M9 2.5v19\" /><path d=\"M13 7.5h3\" /><path d=\"M13 11.5h3\" />",
 "strategy": "<circle cx=\"5.5\" cy=\"18.5\" r=\"2.5\" /><path d=\"M8 18.5h6a3.5 3.5 0 0 0 0-7h-4a3.3 3.3 0 0 1 0-6.6h4\" /><path d=\"M17 9.5v-7h4.5l-1.3 2 1.3 2H17\" />",
+"bowl": "<path d=\"M2.5 11.5h19a9.5 8.5 0 0 1-19 0z\" /><path d=\"M6.5 11.5a3 3 0 0 1 6 0\" /><path d=\"M11.5 11.5a3.5 3.5 0 0 1 6.5-1.6\" /><path d=\"M9 21h6\" />",
 "recipes": "<path d=\"M2.5 11.5h19a9.5 8 0 0 1-6 7.5v2h-7v-2a9.5 8 0 0 1-6-7.5z\" /><path d=\"M8 2.5c-1.5 2 1.5 3.2 0 5.5\" /><path d=\"M12 2.5c-1.5 2 1.5 3.2 0 5.5\" /><path d=\"M16 2.5c-1.5 2 1.5 3.2 0 5.5\" />",
 "approach": "<path d=\"M9 17.5v-1.7a7 7 0 1 1 6 0v1.7z\" /><path d=\"M9.5 21.3h5\" />",
 "surf": "<path d=\"M18.5 2.5C12 4 7.5 9 6.5 15l2.5 2c6-1.5 9.5-7.5 9.5-14.5z\" /><path d=\"m9 14 5.5-6.5\" /><path d=\"M2 20.7c1.7-1.6 3.3-1.6 5 0s3.3 1.6 5 0 3.3-1.6 5 0 3.3 1.6 5 0\" />",

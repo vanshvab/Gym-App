@@ -35,6 +35,7 @@ function viewFor(cur,ob){
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
     if(cur.screen==='portion')return viewPortion();
+    if(cur.screen==='plate')return viewPlate();   // the plate collected in Add food (ui/basic-foods.js)
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
@@ -105,6 +106,7 @@ function viewFor(cur,ob){
     if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='proorder')return viewProOrder();
+    if(cur.screen==='gift')return viewGift(cur.params);           // giving Pro, and opening a gift (ui/screen-gift.js)
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
@@ -369,6 +371,10 @@ function render(){
   /* The new page goes in where the old one stood (ui/transition.js). */
   try{ntRelease()}catch(e){}
   viewPut(V(),tr(html),(BGNOW||TAPKEEP)&&now===was&&TAB===SCREENTAB);
+  /* A story holds the page still while it is open. Set here, by name, on every draw, not read off html:has(#view>.rcs):
+     on the iPhone that rule was seen to outlive the story, and the list under it would not scroll until something else
+     redrew the page (Ivan, 28 Dec: «не можу свайпнути і побачити нижні місяці. Меню перекриває», then «вже працює»). */
+  document.documentElement.classList.toggle('rc-on',!!V().querySelector(':scope>.rcs'));
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
   /* A screen pushed on top opens at its own top. It used to keep the page

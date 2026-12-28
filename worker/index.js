@@ -46,7 +46,8 @@ import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEv
 import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, aiTimes, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { giftRoute } from './gift.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -606,12 +607,13 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
   /* which side of the breaker this call is on, decided now and kept on the row */
   const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
   const jb = aiJob(kind, job);
-  if (!(await aiSeat(env, { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh }))) return aiMonthOver(env, me.id, at, model);
+  const x = await aiTimes(env, me.id);   // Max: three months' room in one (worker/billing.js BILL.maxAi)
+  if (!(await aiSeat(env, { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh, x }))) return aiMonthOver(env, me.id, at, model, x);
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb, kind });
   if (no) { await aiRelease(env, id); return no; }
-  return { id, at };
+  return { id, at, x };
 }
 /* Before the backup model is asked: the same row, re-reserved at what has
    been spent so far plus the most the backup can cost, at the backup's tier,
@@ -621,7 +623,7 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
    or {no, retry}; refused, the row is put back as it was. */
 async function aiRetake(env, me, kind, seat, usd, model, job, back) {
   const tier = aiTier(model), id = seat.id;
-  if (!(await aiSeatMove(env, { id, user: me.id, at: seat.at, usd, model, tier }))) return { no: 'month' };
+  if (!(await aiSeatMove(env, { id, user: me.id, at: seat.at, usd, model, tier, x: seat.x }))) return { no: 'month' };
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: aiJob(kind, job), kind });
   if (no) await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4, vendor = ?5 WHERE id = ?1').bind(id, back.usd, back.model, aiTier(back.model), aiVendor(back.model)).run();
   return no;
@@ -2408,6 +2410,11 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'billing/portal', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/cancel', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/withdraw', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  /* Pro given to a friend or an email (worker/gift.js): only the account's own gifts, never anyone else's */
+  { method: 'GET', path: 'gift/inbox', auth: 'user', handler: async ({ env, p, body, me }) => giftRoute({ env, p, body, me }, { areFriends }) },
+  { method: 'POST', path: 'gift/create', auth: 'user', rate: 'billing', handler: async ({ env, p, body, me }) => giftRoute({ env, p, body, me }, { areFriends }) },
+  { method: 'POST', path: 'gift/open', auth: 'user', rate: 'billing', handler: async ({ env, p, body, me }) => giftRoute({ env, p, body, me }, { areFriends }) },
+  { method: 'POST', path: 'gift/claim', auth: 'user', rate: 'billing', handler: async ({ env, p, body, me }) => giftRoute({ env, p, body, me }, { areFriends }) },
   { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
   { method: 'GET', path: 'admin/pro/items', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
   { method: 'POST', path: 'admin/pro/switch', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },

@@ -400,8 +400,9 @@ function uiRow(o){
    opens the Pro screen (Ivan, 23 Dec: «по кліку на будь-яке Pro, саме на цю маленьку іконочку, … відкриватися сторінку
    Pro»). A button of its own, 44 px to the finger; {in:true} is the same shape without one, inside a row that is
    itself the button to the Pro screen, or on that screen. */
+/* {max:true}: the same label for Max, light on dark (Ivan, 28 Dec, of the order page picture), the plan above Pro. */
 function uiPro(o){
-  const s='<span class="k-pro'+(o&&o.big?' big':'')+'">Pro</span>';
+  const s='<span class="k-pro'+(o&&o.big?' big':'')+(o&&o.max?' max':'')+'" translate="no">'+(o&&o.max?'Max':'Pro')+'</span>';
   return o&&o.in?s:'<button type="button" class="k-probtn" aria-label="'+esc(t(storeApp()?'pro.row':'pro.tagOpen'))+'" onclick="event.stopPropagation();proTap()">'+s+'</button>';
 }
 /* An icon in a tile, the leading picture of a row (uiRow {pic}). */
@@ -773,14 +774,20 @@ function uiTile(o){
 /* o.aria: the full name, where the visible label is only a part of it ("Minutes" of 400 m). */
 function uiField(o){
   /* rows: a text of several lines (a programme's note), so Enter makes a new line. */
-  if(o.rows)return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
-    '<textarea class="k-area" id="'+o.id+'" rows="'+o.rows+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+
-    (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+'>'+
-    esc(o.value==null?'':String(o.value))+'</textarea></label>';
+  /* max: the most characters it takes, with a quiet "37/140" under it that follows the typing (uiFieldCount). */
+  if(o.rows){const v=o.value==null?'':String(o.value);
+    return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
+    '<textarea class="k-area" id="'+o.id+'" rows="'+o.rows+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.max?' maxlength="'+(+o.max)+'"':'')+
+    (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput||o.max?' oninput="'+uiAttr((o.max?'uiFieldCount(this);':'')+(o.oninput||''))+'"':'')+'>'+
+    esc(v)+'</textarea>'+(o.max?'<span class="k-fcount" aria-live="polite">'+v.length+'/'+(+o.max)+'</span>':'')+'</label>';}
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
     '<input type="'+(o.type||'text')+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
     (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+
     ' value="'+esc(o.value==null?'':String(o.value))+'"></label>';
+}
+function uiFieldCount(el){
+  const c=el.parentNode&&el.parentNode.querySelector('.k-fcount'), m=+el.getAttribute('maxlength')||0;
+  if(c&&m){c.textContent=el.value.length+'/'+m;c.classList.toggle('full',el.value.length>=m)}
 }
 function uiExBtn(o){
   const e=exById(o.id), name=exTitle(o.id);
