@@ -863,19 +863,28 @@ CREATE TABLE IF NOT EXISTS profile_prefs (
   user_id TEXT PRIMARY KEY, at INTEGER NOT NULL, shown INTEGER NOT NULL, strangers INTEGER NOT NULL, hide TEXT NOT NULL,
   bio TEXT, pron TEXT, city TEXT, sports TEXT, program TEXT);
 
--- Coach accounts (worker/coach.js, docs/specs/coach-accounts.md). A link is one coach and one athlete; an invite is a
--- link with only its code's hash. Accepting shares nothing: coach_perms holds one row per category the athlete answered,
--- with the consent text's version. Every read of a category by the coach is a row in coach_access_log.
-CREATE TABLE IF NOT EXISTS coach_terms (user_id TEXT PRIMARY KEY, v INTEGER NOT NULL, at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS coach_links (id TEXT PRIMARY KEY, coach_id TEXT NOT NULL, athlete_id TEXT,
-  status TEXT NOT NULL, code_hash TEXT UNIQUE, code_until INTEGER, created_at INTEGER NOT NULL, accepted_at INTEGER,
+-- Coach accounts (worker/coaching.js, docs/team/specs/coach-accounts.md 6.1). A link is one coach and one athlete and
+-- grants nothing: coach_grants is the athlete's current answer per category, coach_grant_log the proof of each answer.
+-- Every read of a category by the coach is a row in coach_access_log, which the athlete reads.
+CREATE TABLE IF NOT EXISTS coach_profiles (user_id TEXT PRIMARY KEY, role_on INTEGER NOT NULL, role_at INTEGER NOT NULL,
+  terms_v INTEGER NOT NULL, terms_at INTEGER NOT NULL, sports TEXT NOT NULL, bio TEXT NOT NULL, link TEXT NOT NULL, edited_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS coach_invites (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, as_role TEXT NOT NULL,
+  req_cats TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER, revoked_at INTEGER, used_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_coach_invites_user ON coach_invites(user_id, as_role, revoked_at);
+CREATE TABLE IF NOT EXISTS coach_links (id TEXT PRIMARY KEY, coach_id TEXT NOT NULL, athlete_id TEXT NOT NULL,
+  status TEXT NOT NULL, invited_by TEXT NOT NULL, hist_from TEXT NOT NULL, created_at INTEGER NOT NULL, accepted_at INTEGER,
   ended_at INTEGER, ended_by TEXT);
-CREATE INDEX IF NOT EXISTS idx_coach_links_coach ON coach_links(coach_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_coach_links_pair ON coach_links(coach_id, athlete_id) WHERE status <> 'ended';
 CREATE INDEX IF NOT EXISTS idx_coach_links_athlete ON coach_links(athlete_id, status);
-CREATE TABLE IF NOT EXISTS coach_perms (link_id TEXT NOT NULL, cat TEXT NOT NULL, granted INTEGER NOT NULL, at INTEGER NOT NULL,
+CREATE TABLE IF NOT EXISTS coach_grants (link_id TEXT NOT NULL, cat TEXT NOT NULL, granted INTEGER NOT NULL, at INTEGER NOT NULL,
   v INTEGER NOT NULL, PRIMARY KEY (link_id, cat));
-CREATE TABLE IF NOT EXISTS coach_access_log (link_id TEXT NOT NULL, cat TEXT NOT NULL, at INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_coach_access_link ON coach_access_log(link_id, at DESC);
-CREATE TABLE IF NOT EXISTS coach_feedback (id TEXT PRIMARY KEY, link_id TEXT NOT NULL, session_id TEXT NOT NULL,
-  verdict TEXT NOT NULL, body TEXT NOT NULL, notes TEXT NOT NULL, at INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_coach_feedback ON coach_feedback(link_id, session_id);
+CREATE TABLE IF NOT EXISTS coach_grant_log (id TEXT PRIMARY KEY, link_id TEXT NOT NULL, athlete_id TEXT NOT NULL, coach_id TEXT NOT NULL,
+  cat TEXT NOT NULL, granted INTEGER NOT NULL, at INTEGER NOT NULL, v INTEGER NOT NULL, lang TEXT NOT NULL, adult INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_coach_grant_log ON coach_grant_log(link_id, at);
+CREATE TABLE IF NOT EXISTS coach_access_log (id TEXT PRIMARY KEY, athlete_id TEXT NOT NULL, coach_id TEXT NOT NULL, link_id TEXT NOT NULL,
+  cat TEXT NOT NULL, what TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_coach_access_athlete ON coach_access_log(athlete_id, at);
+CREATE TABLE IF NOT EXISTS coach_notes (id TEXT PRIMARY KEY, link_id TEXT NOT NULL, coach_id TEXT NOT NULL, athlete_id TEXT NOT NULL,
+  target_k TEXT NOT NULL, target_id TEXT NOT NULL, target_sub TEXT NOT NULL, label TEXT NOT NULL, grade TEXT NOT NULL, body TEXT NOT NULL,
+  created_at INTEGER NOT NULL, edited_at INTEGER, deleted_at INTEGER, seen_at INTEGER, hidden_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_coach_notes_target ON coach_notes(athlete_id, target_k, target_id);

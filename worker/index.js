@@ -47,7 +47,7 @@ import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
 import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong, entitlement } from './billing.js';
-import { coachRoute } from './coach.js';
+import { coachingRoute } from './coaching.js';
 import { openState } from './own-data.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
@@ -281,7 +281,7 @@ const RATE = {
   hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   gymfind:  { max: 30, win: 15 * 60 * 1000 },             // a gym on the map, on Search only (worker/gym-find.js)
-  coach:    { max: 30, win: 15 * 60 * 1000 },             // invite codes tried, and invites made (worker/coach.js)
+  coach:    { max: 30, win: 15 * 60 * 1000 },             // invites made, looked at and accepted (worker/coaching.js)
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   ownkey:   { max: 60, win: 15 * 60 * 1000 },             // wrong keys to a person's own API (worker/own-api.js)
   links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
@@ -2415,20 +2415,23 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'admin/pro/items', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
   { method: 'POST', path: 'admin/pro/switch', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
   { method: 'POST', path: 'admin/pro/revoke', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
-  /* Coach accounts (worker/coach.js, docs/specs/coach-accounts.md): a coach sees only what the athlete switched on,
+  /* Coach accounts (worker/coaching.js, docs/team/specs/coach-accounts.md): a coach sees only what the athlete switched on,
      built from the athlete's state with the cycle always taken out, whatever the cycle's own consent says. */
-  { method: 'POST', path: 'coach/terms', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'POST', path: 'coach/invite', auth: 'user', rate: 'coach', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'POST', path: 'coach/accept', auth: 'user', rate: 'coach', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'GET', path: 'coach/links', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'POST', path: 'coach/perms', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'POST', path: 'coach/end', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'GET', path: 'coach/log', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'GET', path: 'coach/feedback', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'POST', path: 'coach/feedback', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'GET', path: 'coach/athletes', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'GET', path: /^coach\/athlete\/([A-Za-z0-9_-]{1,64})$/, auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
-  { method: 'GET', path: /^coach\/workout\/([A-Za-z0-9_-]{1,64})\/([A-Za-z0-9_:.-]{1,80})$/, auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'GET', path: 'coach/me', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'POST', path: 'coach/role', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'POST', path: 'coach/profile', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'POST', path: 'coach/invite', auth: 'user', rate: 'coach', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'GET', path: 'coach/invite/peek', auth: 'user', rate: 'coach', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'POST', path: 'coach/invite/accept', auth: 'user', rate: 'coach', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'GET', path: 'coach/links', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'POST', path: /^coach\/links\/([A-Za-z0-9_-]{1,64})\/(end|grants)$/, auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'GET', path: /^coach\/links\/([A-Za-z0-9_-]{1,64})\/(log)$/, auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'GET', path: 'coach/notes', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'POST', path: /^coach\/notes\/([A-Za-z0-9_-]{1,64})\/(seen|hide)$/, auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'GET', path: 'coach/athletes', auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'GET', path: /^coach\/athletes\/([A-Za-z0-9_-]{1,64})\/(summary|training|nutrition|body|recovery|supps|notes)$/, auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'POST', path: /^coach\/athletes\/([A-Za-z0-9_-]{1,64})\/(notes)$/, auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
+  { method: 'GET', path: /^coach\/athletes\/([A-Za-z0-9_-]{1,64})\/sessions\/([A-Za-z0-9_:.-]{1,80})$/, auth: 'user', handler: async ({ env, url, p, body, me, method }) => coachingRoute({ env, url, p, body, me, method }, COACH_DEP) },
   /* The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md). Read only; every
      answer is logged in admin_access before it is sent. Anyone else gets the unknown-path 404. */
   { method: 'GET', path: 'admin/overview', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
@@ -2464,6 +2467,7 @@ const COACH_DEP = {
   },
   ageOf: (env, id) => accountAge(env, id, stateProfile),
   entitlement: (env, id, t) => entitlement(env, id, t),
+  blocked: async (env, a, b) => !!(await blockBetween(env, a, b)),
   names: async (env, ids) => {
     const u = [...new Set(ids.filter(Boolean))], o = {};
     if (!u.length) return o;

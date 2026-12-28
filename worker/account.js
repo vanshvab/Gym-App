@@ -119,6 +119,15 @@ export const ERASE = [
   ['mcp_advice',       'DELETE FROM mcp_advice WHERE user_id = ?1'],
   ['mcp_requests',     'DELETE FROM mcp_requests WHERE user_id = ?1'],
   ['api_keys',         'DELETE FROM api_keys WHERE user_id = ?1'],
+  /* coach accounts (worker/coaching.js): every link either end of which was this person goes, with what hangs on it —
+     the other side's view of it ends with the account */
+  ['coach_grants',     'DELETE FROM coach_grants WHERE link_id IN (SELECT id FROM coach_links WHERE coach_id = ?1 OR athlete_id = ?1)'],
+  ['coach_grant_log',  'DELETE FROM coach_grant_log WHERE coach_id = ?1 OR athlete_id = ?1'],
+  ['coach_access_log', 'DELETE FROM coach_access_log WHERE coach_id = ?1 OR athlete_id = ?1'],
+  ['coach_notes',      'DELETE FROM coach_notes WHERE coach_id = ?1 OR athlete_id = ?1'],
+  ['coach_links',      'DELETE FROM coach_links WHERE coach_id = ?1 OR athlete_id = ?1'],
+  ['coach_invites',    'DELETE FROM coach_invites WHERE user_id = ?1'],
+  ['coach_profiles',   'DELETE FROM coach_profiles WHERE user_id = ?1'],
   ['sessions',         'DELETE FROM sessions WHERE user_id = ?1'],
   ['users',            'DELETE FROM users WHERE id = ?1'],
 ];
