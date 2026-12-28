@@ -134,7 +134,7 @@ function stfProf(s){
 /* ---------- swimming from nothing ---------- */
 const stfWkM=w=>(w.slots||[]).reduce((a,s)=>a+Math.round((s.km||0)*1000),0);
 function stfSwChart(p){
-  const n=p.weeks.length, cur=splCur(p), W=SPL_W, x0=SPL_X, H=120, top=1000, stepX=(W-x0)/n, bw=Math.min(22,stepX*.72), X=i=>x0+i*stepX+(stepX-bw)/2, y=v=>H-v*(H-10)/top, q=v=>v.toFixed(1);
+  const n=p.weeks.length, cur=splCur(p), W=SPL_W, x0=SPL_X+12, H=120, top=1000, stepX=(W-x0)/n, bw=Math.min(22,stepX*.72), X=i=>x0+i*stepX+(stepX-bw)/2, y=v=>H-v*(H-10)/top, q=v=>v.toFixed(1);
   let g='';
   [0,500,1000].forEach(v=>{g+='<path d="M'+(x0-4)+' '+q(y(v))+'H'+W+'" stroke="var(--line)"/><text x="'+(x0-10)+'" y="'+q(y(v)+4)+'" text-anchor="end">'+v+'</text>'});
   p.weeks.forEach((w,i)=>{const v=stfTop(w), r=Math.min(4,bw/2), done=addDays(w.from,6)<today();
