@@ -357,6 +357,7 @@ const UK_ALLOWED=new Set([
   'HRV','Body','Battery',
   'OpenPowerlifting','openpowerlifting','org',   // whose competition data the strength score is read against, and its address (Analytics, 28 Dec)
   'GPS','Bluetooth',   // the same in every language: the phone's position and the sensors' radio (Sport, 28 Dec)
+  'Slopes',   // the ski app whose files the season on snow is filled from (smode.snFile)
   'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)
   'Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
