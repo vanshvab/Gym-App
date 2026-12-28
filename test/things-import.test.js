@@ -70,8 +70,8 @@ t('the list the card reads names exactly the pictures that went in, each file th
 });
 t('what is still missing is said, by name',function(){
   const last=lines.filter(Boolean).pop();
-  /* 57 objects and 40 drawn scenes of them (SHARE_SCENES) */
-  ok(/^2 of 97 pictures \(objects and their scenes\) are in\. Still missing: barbell, plate, labrador, fridge/.test(last),last);
+  /* 56 objects and 40 drawn scenes of them (SHARE_SCENES) */
+  ok(/^2 of 96 pictures \(objects and their scenes\) are in\. Still missing: barbell, plate, labrador, fridge/.test(last),last);
   ok(/ raccoonfridge, kangaroo, /.test(last),'the scenes are not reported');
   ok(!/[ ,]elephant[,.]/.test(last),'elephant reported missing');
 });

@@ -59,7 +59,6 @@ const THING_TRAM=17000;        // @source S441
 const THING_FIRETRUCK=29257;   // @source S442
 const THING_HUMPBACK=36000;    // @source S95
 const THING_B737=41000;        // @source S96
-const THING_CONCORDE=78700;    // @source S478
 const THING_LOCOMOTIVE=85000;  // @source S97
 const THING_BLUEWHALE=150000;  // @source S98
 const THING_B747=223850;       // @source S99
@@ -67,7 +66,7 @@ const THING_LIBERTY=254000;    // @source S100
 const THING_A380=277000;       // @source S101
 const THING_ISS=420000;        // @source S102
 const THING_MRIYA=640000;      // @source S103
-const THING_VASA=1210000;      // @source S479
+const THING_VASA=1210000;      // @source S478
 const THING_SHUTTLE=2041166;   // @source S110
 const THING_LONDONEYE=2100000; // @source S443
 const THING_SATURNV=2800000;   // @source S104
@@ -99,7 +98,7 @@ const SHARE_THINGS=[
   ['hubble',THING_HUBBLE,'space'],['bus',THING_BUS,'machine'],
   ['tram',THING_TRAM,'machine'],['firetruck',THING_FIRETRUCK,'machine'],
   ['humpback',THING_HUMPBACK,'animal'],['b737',THING_B737,'machine'],
-  ['concorde',THING_CONCORDE,'machine'],['locomotive',THING_LOCOMOTIVE,'machine'],['bluewhale',THING_BLUEWHALE,'animal'],
+  ['locomotive',THING_LOCOMOTIVE,'machine'],['bluewhale',THING_BLUEWHALE,'animal'],
   ['b747',THING_B747,'machine'],['liberty',THING_LIBERTY,'place'],
   ['a380',THING_A380,'machine'],['iss',THING_ISS,'space'],
   ['mriya',THING_MRIYA,'machine'],['vasa',THING_VASA,'machine'],['shuttle',THING_SHUTTLE,'space'],

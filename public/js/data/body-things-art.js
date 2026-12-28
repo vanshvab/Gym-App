@@ -37,7 +37,6 @@ const THINGS_ART={
   bus:'webp',
   humpback:'webp',
   b737:'webp',
-  concorde:'webp',
   locomotive:'webp',
   bluewhale:'webp',
   liberty:'webp',
