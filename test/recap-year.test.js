@@ -244,6 +244,18 @@ const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','ynum','
     await ev(()=>{delete ST.recap;save()});
   });
 
+  await t('on 28 December Statistics grew slow: to show the card it told the whole year on every draw; whether a year has a story is asked without telling it',async()=>{
+    await pg.clock.setSystemTime(new Date('2026-12-28T09:00:00Z'));
+    try{
+      const told=await ev(()=>{const real=window.recapYear;let n=0;window.recapYear=y=>{n++;return real(y)};
+        try{ST.profile.bw=ST.profile.bw.slice();save();TAB='prog';NAV=[];viewSet('stats.scope','all');render();return[n,!!document.querySelector('.rchide[aria-label="Hide the yearly recap"]')]}finally{window.recapYear=real}});
+      is(told,[0,true]);
+      /* the short answer is the long one, whatever is left of the year */
+      for(const s of ['1','ST.sessions=[]','ST.activities=[]','ST.sessions=[];ST.activities=[]','ST.sessions=[];ST.activities=[];ST.food.log=[];ST.daily={}','ST.sessions=[];ST.activities=[];ST.food.log=[];ST.daily={};ST.profile.bw=[];ST.profile.ms=[]'])
+        await with_(s,async()=>{const r=await ev(()=>['2025','2026'].map(y=>[recapYAny(y),recapYear(y).screens.length>0]));r.forEach(x=>is(x[0],x[1],s))});
+    }finally{await pg.clock.setSystemTime(new Date('2027-01-02T09:00:00Z'))}
+  });
+
   const day=d=>pg.clock.setSystemTime(new Date(d+'T09:00:00Z'));
   /* The page as a person reads it: the years of the switch, the one lit, the year's card (big number, mark, days, its
      name for VoiceOver, null when there is nothing to open) and the names of the months' tiles. */

@@ -218,12 +218,20 @@ function recapYear(y){
     return out;
   });
 }
+/* Has the year any screen at all: recapYear(y).screens.length>0, asked part by part and only until one is there. The card
+   in Statistics asks on every draw from 28 December, and telling the whole year for a yes took the page over its budget
+   (test/perf-budget.test.js, 28 Dec: 4 copies of the state, 3 allowed). */
+function recapYAny(y){
+  const r=recapYRange(y), num=()=>{const n=recapYNumbers(r,recapYRecords(r));return n&&n.workouts>1};
+  if(statsSessions(r.from,r.to).some(sessionCounted)||recapActs(r.from,r.to).length)return true;      // recapYDays has a day
+  return !!(recapYLifted(r)||recapYHour(r)||recapYSport(r)||recapYPrivate(r)||recapYPicks(r).length||recapYMuscles(r)||recapYLift(r)||recapYRecords(r)||num());
+}
 /* A year is told when it holds two months with something in them. */
 function recapYHas(y){
   return stMemo('recapYHas',[y,today()],()=>{
     const on={};Object.keys(trainedDays()).forEach(d=>{if(d.slice(0,4)===y&&d<=today())on[d.slice(0,7)]=1});
     (ST.food.log||[]).forEach(e=>{if(e&&e.date&&e.date.slice(0,4)===y&&e.date<=today())on[e.date.slice(0,7)]=1});
-    return Object.keys(on).length>=RECAP_Y_MONTHS&&!!recapYear(y).screens.length;
+    return Object.keys(on).length>=RECAP_Y_MONTHS&&recapYAny(y);
   });
 }
 /* Which year's card is up: this one from 28 December, the last one until 14 January. */
