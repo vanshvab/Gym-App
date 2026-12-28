@@ -31,18 +31,19 @@ const SESS="{id:'s2',date:D(2),name:'Upper',duration_min:62,note:null,done:13,se
 const LOG="{rows:[{cat:'training',what:'week',at:AT+864e5*39},{cat:'progress',what:'8 weeks',at:AT+864e5*39},{cat:'training',what:'session',at:AT+864e5*38}]}";
 const IN="CL().token='t';CL().user={handle:'tester',name:'Tester'};";
 const cg=(o)=>W+"CG={me:"+ME+",links:"+LINKS+",athletes:"+(o&&o.clients?CLIENTS:ATHLETES)+",one:{A1:"+ONE+",A2:"+OLA+"},sess:{'A1/s2':"+SESS+"},log:{L1:"+LOG+"},peek:"+(o&&o.peek||'null')+",inv:"+(o&&o.inv||'null')+",grade:{},ask:{}};";
-const at=(s,p)=>"TAB='me';NAV=[{screen:'settings',params:{}},{screen:'coaching',params:{}}"+(s?",{screen:'"+s+"',params:"+(p||'{}')+"}":'')+'];';
+/* the stack each screen is reached by: Settings › Coaching › … (mid: the screens between, as [screen, params]) */
+const at=(s,p,mid)=>"TAB='me';NAV=[{screen:'settings',params:{}},{screen:'coaching',params:{}}"+(mid||[]).map(([m,q])=>",{screen:'"+m+"',params:"+(q||'{}')+"}").join('')+(s?",{screen:'"+s+"',params:"+(p||'{}')+"}":'')+'];';
 const SCREENS=[
   {id:'coaching hub',go:IN+cg()+at()},
   {id:'coaching my coach',go:IN+cg()+at('coachLink',"{id:'L1'}")},
-  {id:'coaching log',go:IN+cg()+at('coachLog',"{id:'L1'}")},
+  {id:'coaching log',go:IN+cg()+at('coachLog',"{id:'L1'}",[['coachLink',"{id:'L1'}"]])},
   {id:'coaching add',go:IN+cg({peek:"{raw:'x',tok:'0123456789abcdef0123456789abcdef',as:'coach',who:{name:'Mia Berg',handle:'miab'},bio:'Strength coach.',cats:[]}"})+at('coachAdd')},
   {id:'coaching terms',go:IN+cg()+at('coachTerms')},
   {id:'coaching invite',go:IN+cg({inv:"'0123456789abcdef0123456789abcdef'"})+at('coachInvite')},
   {id:'coaching athletes',go:IN+cg()+at('coachAthletes')},
   {id:'coaching clients',go:IN+cg({clients:1})+at('coachAthletes')},
-  {id:'coaching athlete',go:IN+cg()+at('coachAthlete',"{id:'A1'}")},
-  {id:'coaching client',go:IN+cg()+at('coachAthlete',"{id:'A2'}")},
-  {id:'coaching session',go:IN+cg()+at('coachSession',"{id:'A1',sid:'s2'}")},
+  {id:'coaching athlete',go:IN+cg()+at('coachAthlete',"{id:'A1'}",[['coachAthletes']])},
+  {id:'coaching client',go:IN+cg()+at('coachAthlete',"{id:'A2'}",[['coachAthletes']])},
+  {id:'coaching session',go:IN+cg()+at('coachSession',"{id:'A1',sid:'s2'}",[['coachAthletes'],['coachAthlete',"{id:'A1'}"]])},
 ];
 module.exports={SCREENS,cg,at,IN};
