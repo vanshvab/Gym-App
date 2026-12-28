@@ -1044,7 +1044,7 @@ function syncStartOver(owner,name){
   ST.onboard=onboard;
   if(invite!==undefined)ST.invite=invite;
   ST.cloud={token:null,user:null,synced:{},email:c.email||'',rev:0,hash:null,
-    owner:owner?String(owner):'',ownerName:owner?(name||''):''};
+    owner:owner?String(owner):'',ownerName:owner?(name||''):'',adultOn:c.adultOn||''};      // a new account refused on this phone stays refused (ui/screen-age.js)
   syncBaseReset();
   save();
 }

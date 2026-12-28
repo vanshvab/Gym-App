@@ -12,11 +12,10 @@ let CONSENTTRY=0;                     // waits for another sheet to close, a few
 function consentAsk(next0){
   if(!signedIn())return;
   const c=CL().consent; if(!c)return;                 // not read from the account yet
-  /* Under 16 nothing more is asked (ui/screen-age.js); the age itself is asked
-     first, once the account's answer is known to be missing (null, not undefined). */
-  if(typeof ageBlocked==='function'&&ageBlocked()){CONSENTQ=null;return}
-  /* Asked only when no date of birth is known: a date in the profile answers it (data/age.js ageLoad). */
-  const ageAsk=CL().age===null&&!(typeof BORN==='function'&&BORN())&&typeof ageQHtml==='function';
+  /* Under 18 nothing more is asked, and the date of birth, when it is not known, is asked first, on a screen of its own
+     that comes back here (ui/screen-age.js). */
+  if(typeof ageBlocked==='function'&&(ageBlocked()||ageDue())){CONSENTQ=null;return}
+  const ageAsk=false;
   /* Then, for whoever keeps a cycle: keep it with the account too, its own explicit yes
      (core/private.js, privAskDue — not again within 30 days of "not now"). */
   const next=ageAsk?'age':c.sync===null||syncAskAgain()?'sync':(c.ai===null?'ai':(typeof privAskDue==='function'&&privAskDue()?'cycle':null));
@@ -28,7 +27,7 @@ function consentAsk(next0){
   const mine=CONSENTQ&&/data-consent=/.test(String(SHEET||''));
   if(SHEET&&!mine&&!next0){if(CONSENTTRY++<20)setTimeout(consentAsk,1500);return}
   CONSENTQ=next;
-  sheet(next==='age'?ageQHtml():consentHtml(next));
+  sheet(consentHtml(next));
 }
 /* Each question's keys, written out whole (test/strings.test.js reads them). */
 const CONSENT_K={

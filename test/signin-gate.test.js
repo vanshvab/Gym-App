@@ -153,8 +153,8 @@ const typeCode=async(p,mail)=>{await p.fill('#au_mail',mail);await p.click('#au_
       await c.fill('#au_code',lastCode()==='000000'?'111111':'000000');await c.waitForFunction(()=>document.querySelector('#au_msg').textContent.length>5,null,{timeout:8000});
       is((await only(C)).gate,1);ok(!(await c.evaluate(()=>signedIn())))});
     await t(lang+': the right one opens the app, and what was logged without an account is in the account',async()=>{
-      await c.fill('#au_code',lastCode());await c.waitForFunction(()=>signedIn(),null,{timeout:10000});
-      await c.waitForSelector('[data-consent="age"] [data-yes]',{timeout:20000});await c.click('[data-consent="age"] [data-yes]');   // the app's own questions after a sign-in
+      await c.fill('#au_code',lastCode());await c.waitForSelector('#age_bd',{state:'attached',timeout:10000});await c.evaluate(()=>{document.querySelector('#age_bd').value='1990-05-01'});await c.click('#age_next');await c.click('#age_ok');
+      await c.waitForFunction(()=>signedIn(),null,{timeout:10000});   // then the app's own questions after a sign-in
       await c.waitForSelector('[data-consent="sync"] [data-yes]',{timeout:20000});await c.click('[data-consent="sync"] [data-yes]');
       await c.waitForFunction(()=>CL().rev>0&&!SYNCING,null,{timeout:20000});
       const row=W.DB.db.prepare('SELECT s.* FROM user_state s JOIN users u ON u.id=s.user_id WHERE u.email=?').get(mail);ok(row,'nothing on the server');

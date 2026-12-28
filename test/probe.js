@@ -213,6 +213,12 @@ class Probe{
   }
   /* Page errors are never background noise. */
   clean(){ return !this.errors.length }
+  /* A new account's date of birth, answered on its own screen (ui/screen-age.js): chosen, then read back and confirmed. */
+  async birthday(bday){
+    await this.page.waitForSelector('#age_bd',{state:'attached',timeout:8000});
+    await this.page.evaluate(v=>{document.querySelector('#age_bd').value=v},bday||'1990-05-01');
+    await this.page.click('#age_next');await this.page.click('#age_ok');
+  }
   /* The keyboard the way iOS Safari does it: the window keeps its height and
      only visualViewport shrinks (Chromium resizing the window is the Android
      way, and hides the iOS bugs). px > 0 raises a keyboard that tall, 0 lowers

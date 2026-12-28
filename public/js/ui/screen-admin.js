@@ -202,8 +202,11 @@ function viewAdmin(){
       uiRow({label:t('admin.reports'),pic:uiPic('warn'),value:fmtNum(o.reports.open),chev:1,onclick:'safReports()'}),
       uiRow({label:t('admin.log'),sub:t('admin.logSub'),pic:uiPic('lock'),chev:1,onclick:"go('adminLog')"})
     ],t('admin.sections'));
+    /* 18 and over (worker/age.js ageCounts): two bare numbers, once the server sends them. */
+    const ages=g&&g.ages?uiList([uiRow({label:t('admin.under18'),sub:t('admin.under18Sub'),value:fmtNum(g.ages.under18)}),
+      uiRow({label:t('admin.noDate'),sub:t('admin.noDateSub'),value:fmtNum(g.ages.nodate)})],t('admin.ages')):'';
     const left=admLeft();
-    body=uiStack(tiles,sec,'<p class="muted sm">'+esc(left>=0?t('admin.foot',{h:left}):t('admin.footOld'))+'</p>');
+    body=uiStack(tiles,sec,ages,'<p class="muted sm">'+esc(left>=0?t('admin.foot',{h:left}):t('admin.footOld'))+'</p>');
   }
   return uiScreen({title:t('admin.title'),body:body});
 }

@@ -86,8 +86,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    and really stops the processing.
 3. **A consent names every kind of data it covers.** When a feature adds a kind, the consent and the privacy page change in the
    same PR, and people who agreed before are asked again.
-4. Age: 16 and over. At 16–17 a parent's permission is needed; without it the data stays on the phone. Closed until 18:
-   `domain/age-policy.js`. The server decides for itself and never trusts the client. Do not ask for more documents than needed.
+4. Age: 18 and over (Ivan, 28 Dec). The date of birth is asked before an account is made; under 18 none is made and nothing
+   is kept. The one check is `ageGate` in `worker/age.js`: the server decides for itself and never trusts the client. The
+   calmer limits under 18 (`domain/age-policy.js`) stay as a net. Do not ask for more documents than needed.
 5. No outside scripts, no outside visit counter, no advertising networks (#519). Adding one is a decision for Ivan, and so are our
    own daily totals for Admin, which would hold nothing about a person.
 6. Ask for the least: no location in a request, no full trace on the server when a summary is enough.

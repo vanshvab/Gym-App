@@ -22,7 +22,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 (async function(){
-  const W=await H.boot();
+  const W=await H.boot({gate:false});      // the limits under the 18+ door (test/adults-only.test.js), by themselves
   const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), taras=W.user('taras','Taras Melnyk');
   const priv=W.user('closed','Closed Person'), teen=W.user('teen','Teen Lifter',{born:2010}), noage=W.user('noage','No Age',{age:false});
   const quiet=W.user('quiet','Never Answered'), blocker=W.user('blocker','Blocker');

@@ -35,7 +35,7 @@ async function stand(env, o) {
     }
     throw new Error('unexpected host ' + url);
   };
-  const W = await boot({ net, env: Object.assign({ RESEND_API_KEY: 're-test', AI_IMPORT_KEY: 'sk-test', AI_IMPORT_MODEL: 'claude-haiku-5-5', AI_PROVIDERS: 'claude' }, env) });
+  const W = await boot({ gate: !(o && o.gate === false), net, env: Object.assign({ RESEND_API_KEY: 're-test', AI_IMPORT_KEY: 'sk-test', AI_IMPORT_MODEL: 'claude-haiku-5-5', AI_PROVIDERS: 'claude' }, env) });
   /* the 30 testers' places (BILL.testerSeats) are taken by accounts from long before, so that everybody here has the
      ordinary plan; {seats:true} leaves them free */
   if (!(o && o.seats)) for (let i = 1; i <= 30; i++) W.DB.db.prepare('INSERT INTO users (id, email, handle, created_at) VALUES (?,?,?,?)').run('seat' + i, 'seat' + i + '@example.no', 'seat' + i, 0);
@@ -306,7 +306,7 @@ async function stand(env, o) {
     is((await W.me(a)).plan, 'year');
   });
   await t('no purchase under 18, without a known age, or without the request to start now', async () => {
-    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE));
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE), { gate: false });      // under the 18+ door (test/adults-only.test.js)
     const y = new Date().getUTCFullYear();
     for (const [n, o] of [['kid', { born: y - 17 }], ['who', { age: false }], ['yes', { bday: isoDay(Date.now() - 17.9 * 365.25 * DAY) }]]) {
       const u = W.user(n, n, o);
