@@ -5,7 +5,7 @@
    easy 12, long 17.5. Which day is right is worked out from these beside each test; the sweep judges by its own rules.
      node test/start-adapt.test.js */
 const boot=require('./start-plan-boot.js');
-const NAMES='blank,save,addDays,thrSet,calList,calGet,calSet,calSkip,calStatus,prepGet,prepList,prepEntries,prepRebuild,prepByHand,normalizePrep,addEvent,illStart,learnRead,'+
+const NAMES='blank,save,addDays,thrSet,calList,calGet,calSet,calSkip,calStatus,prepGet,prepList,prepEntries,prepRebuild,prepByHand,normalizePrep,addEvent,illStart,illEnd,illNow,learnRead,'+
   'stpMake,stpOn,stpAsk,stpAgain,stpKm,stpWeek,stpSofter,stpSofterDo,stpFeelSet,stpDecided,staMissed,staTired,staMore,staMove,staOut,staEasy,staSwap,staLeave,staUndo,staSigns,staGym,staStrip';
 const T='2026-12-14';      // a Monday
 let X=boot(NAMES), pass=0, fail=0;
@@ -117,9 +117,12 @@ t('"as planned" is kept: not asked again today, asked on another hard day',()=>{
   X.ST.activities=X.ST.activities.concat(p.weeks[0].slots.map(s=>({id:'q'+s.d,type:'run',date:day(s.d),dist:s.km,dur:s.min,source:'garmin'})));X.at(day(8));night(day(8),300);is(X.stpAsk(on()).k,'tired')});
 t('a marked leg: easy is offered and no swap, on top of the plan\'s own word about it; answered, that word stands',()=>{
   const p=made();X.at(TUE);X.ST.profile.inj=[{area:'knee',at:1}];X.save();const a=X.stpAsk(p);is([a.k,a.first,a.swap,a.signs[0].k],['tired','easy',null,'mark']);X.staLeave(a,p);is(X.stpAsk(p).k,'body')});
-t('an illness marked today stops the plan as before; one that still lasts on the tenth day makes the hard one easy, with no swap',()=>{
+/* 28 Dec: an illness that is still open is one stop for every module until the person says they are better (before: from
+   the eighth day the run and the ride went on with an easy day while the gym still said ill) */
+t('an illness marked today stops the plan; one that still lasts on the tenth day stops it still, and is asked about',()=>{
   const p=made();X.at(TUE);X.illStart();is([X.stpAsk(p).k,X.stpAsk(p).stop.code],['body','ill']);
-  const q=made();X.at(day(-2));X.illStart();X.at(day(8));q.weeks[0].slots.forEach(s=>run(day(s.d),s.km));const a=X.stpAsk(q);is([a.k,a.swap,a.signs.map(s=>s.k)],['tired',null,['ill']])});
+  const q=made();X.at(day(-2));X.illStart();X.at(day(8));q.weeks[0].slots.forEach(s=>run(day(s.d),s.km));const a=X.stpAsk(q);is([a.k,a.stop.code,a.stop.open,a.stop.long],['body','ill',true,true]);
+  X.illEnd(X.illNow(),'plan');X.save();const b=X.stpAsk(X.stpOn('run'));ok(!b||b.k!=='body','still stopped after "I am better"')});
 t('the last two felt hard: asked on the hard day, and not once it has been made softer',()=>{
   const p=made();go(p,day(8));const l=X.calList().filter(x=>x.prep&&x.date<day(8)).slice(-2);l.forEach(x=>X.stpFeelSet(x.id,'hard'));is(X.stpAsk(p).signs.map(s=>s.k),['feel']);
   ok(X.stpSofter(p),'the softer one is not offered any more');X.stpSofterDo(p);is(X.stpAsk(on()),null)});

@@ -10,7 +10,7 @@
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
-  'wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
+  'activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 const T='2026-12-14';                                      // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -287,7 +287,7 @@ t('…proved: without resting pulse among the signs, the hard run stays as plann
 t('no night for today: yesterday\'s bad reading is no verdict for today, on the card as for strength and the run',()=>{
   const {p,now}=morning(X,1,null);X.ST.daily[X.addDays(now,-1)]=BAD;X.save();
   const C=X.recoveryRead(), m=X.ST.mesos[0];
-  eq([C.date,C.stale,X.wkoReady().known],[X.addDays(now,-1),true,false]);ok(X.dayBudget(m,0,X.mesoWeek(m))===null&&X.stpAsk(p)===null,'strength or the run act on yesterday');
+  eq([C.date,C.stale,X.wkoReady().known],[X.addDays(now,-1),true,false]);ok(X.dayBudget(m,0,X.mesoWeek(m))===null&&X.stpAsk(p)===null,'strength or the run act on yesterday: '+JSON.stringify([X.dayBudget(m,0,X.mesoWeek(m)),X.stpAsk(p)]).slice(0,300));
 });
 t('…proved: counted stale only after two days, the card gives yesterday\'s reading as today\'s',()=>broken('stale after two days','activities.js',"stale:age>0","stale:age>1",Y=>{const {now}=morning(Y,1,null);Y.ST.daily[Y.addDays(now,-1)]=BAD;Y.save();ok(Y.recoveryRead().stale===true)}));
 t('the long run after a very bad night: a shorter one is offered, six tenths of it; after one worse reading it stays',()=>{
@@ -308,6 +308,55 @@ t('a hard ride last evening is a sign for today\'s hard run, and a hard run for 
 });
 t('…proved: without the legs among the signs, yesterday\'s ride changes nothing for the run',()=>broken('legs are no sign','start-adapt.js',"if(lc&&actSport(lc.act.type)!==p.sports[0])out.push","if(0)out.push",Y=>{
   const {now}=morning(Y,1,GOOD);Y.ST.activities.push({id:'ry',type:'bike',date:Y.addDays(now,-1),t:'18:00',dist:90,dur:200,hr:150,source:'manual'});Y.save();ok((Y.stpAsk(Y.stpOn('run'))||{}).k==='tired')}));
+
+
+console.log('illness, a break, the gym program, a swap, a stop');
+t('an illness left open is one stop on the tenth day too, for a plan in force and for a new one, until "I am better"',()=>{
+  const day=person(X,{});RUN(X,[1,3,6]);X.at(day(1));X.illStart();X.save();
+  [1,4,10,25].forEach(n=>{X.at(day(n));const a=X.stpAsk(X.stpOn('run'));eq([a.k,a.stop.code,!!a.stop.long,(X.stpStop('bike')||{}).code],['body','ill',n-1>=7,'ill'],'day '+n)});
+  X.illEnd(X.illNow(),'plan');X.save();ok((X.stpAsk(X.stpOn('run'))||{}).k!=='body'&&(X.stpStop('bike')||{}).code!=='ill','still stopped after the answer');
+});
+t('…proved: forgotten after a week, the plan goes on from the eighth day of an open illness',()=>broken('illness forgotten after a week','start-plan.js',"if(open)return{code:'ill'","if(open&&dayGap(open,T)<STP_TURN.ILL)return{code:'ill'",Y=>{
+  const day=person(Y,{});RUN(Y,[1,3,6]);Y.at(day(1));Y.illStart();Y.save();Y.at(day(10));eq((Y.stpAsk(Y.stpOn('run'))||{}).k,'body')}));
+const away=Y=>{const day=person(Y,{});RUN(Y,[1,3,6]);Y.at(day(9));Y.save();const a=Y.stpAsk(Y.stpOn('run'));
+  /* the last run was on the Sunday before the plan: ten days. Nothing is moved to be caught up; the plan is counted again */
+  ok(a&&a.k!=='missed','a missed workout is offered to be moved: '+JSON.stringify(a&&a.k));ok(a.k==='over'||a.k==='less'&&a.away===10,'asked: '+JSON.stringify([a.k,a.away]))};
+t('ten days without a run inside the plan: no workout is offered to be caught up, only a recount',()=>away(X));
+t('…proved: without the rule the missed tempo is offered another day',()=>broken('catching up after a break','start-plan.js',"(gone?null:staMissed(p))","staMissed(p)",away));
+const gymLater=Y=>{
+  const day=person(Y,{});const p=RUN(Y,[0,2,4,6]);ok(Y.wkoGym(p)===null,'asked with no program');
+  /* the next morning: the program is newer than the plan */
+  Y.at(day(1));p.weeks[0].slots.filter(z=>z.d===0).forEach(z=>Y.ST.activities.unshift({id:'m0',type:'run',date:day(0),dist:z.km,dur:z.min,hr:140,source:'manual'}));const U=['s_bench_press','s_barbell_row'], L=['s_back_squat','s_romanian_deadlift'], mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:4,repLow:6,repHigh:10}))});
+  const m=Y.newMeso({name:'UL',weeks:5,start:day(1),goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',L),mk('Upper',U)]});Y.ST.mesos=[m];Y.activateMeso(m);Y.ST.profile.day={train:{days:[2,4]},at:1};Y.save();
+  const legs=Y.stpGym().legs;ok(legs.length>0,'ASSUMPTION BROKEN: no leg day in the forecast');
+  const q=Y.stpAsk(Y.stpOn('run')), to=Y.addDays(day(1),13), n=w=>w.reduce((a,x)=>a+x.slots.filter(s=>(s.k!=='easy'||s.hard>0)&&(legs.indexOf(s.d)>=0||legs.indexOf((s.d+6)%7)>=0)&&Y.addDays(x.from,s.d)>=day(1)&&Y.addDays(x.from,s.d)<=to).length,0);
+  ok(n(p.weeks)>0,'ASSUMPTION BROKEN: no long or hard one on or after the leg day ('+legs+')');
+  ok(q&&q.k==='gym','not asked: '+JSON.stringify(q&&q.k));eq([q.n,q.after,q.legs],[n(p.weeks),n(q.a.patch.weeks),legs]);ok(q.after<q.n);
+  const was=JSON.stringify(Y.stpOn('run').weeks), u=Y.wkoApply(Y.stpOn('run'),q);ok(n(Y.stpOn('run').weeks)===q.after,'not applied');ok((Y.stpAsk(Y.stpOn('run'))||{}).k!=='gym','asked again');
+  ok(Y.wkoUndo(u)&&JSON.stringify(Y.stpOn('run').weeks)===was,'undo');
+};
+t('a gym program started after the plan: a recount is offered when it takes long and hard ones off the leg day and the day after',()=>gymLater(X));
+t('…proved: when the program is not looked at, the plan says nothing',()=>broken('the program is not looked at','start-plan.js',"wkoAsk(p,['gym','clash','total'])","wkoAsk(p,['clash','total'])",gymLater));
+const meets=Y=>{
+  person(Y,{});const a=RUN(Y,[1,3,6]), b=BIKE(Y,[1,2,4,6]), H=heavy(Y,a);let n=0;
+  Y.prepEntries(b).filter(x=>x.date>=T&&x.date<=Y.addDays(T,27)&&x.kind!=='easy'&&x.kind!=='race').forEach(x=>Y.stpSwaps(b,x).forEach(o=>{
+    /* by hand: after the swap a long or hard ride stands on a day the run plan has its long or hard one */
+    const hv=z=>z.kind!=='easy', exp=(hv(x)&&H[o.x.date])||(hv(o.x)&&H[x.date])||null;
+    eq(o.meets?o.meets.kind:null,exp,'swap of '+x.date+' and '+o.x.date);if(exp)n++;
+  }));
+  ok(n>0,'ASSUMPTION BROKEN: no swap meets the run plan');
+};
+t('a swap by hand says what it meets in the other sport: the long or hard run already on that day',()=>meets(X));
+t('…proved: looking at one sport only, the swap onto the long run\'s day says nothing',()=>broken('one sport only','start-plan.js',"&&busy[at(m)]?{","&&0?{",meets));
+const stop=Y=>{
+  const day=person(Y,{});const p=RUN(Y,[1,3,6]), x=Y.prepEntries(p).find(e=>e.date===day(3));ok(x,'ASSUMPTION BROKEN: no Thursday run');
+  ok(Y.calMove(x.id,day(4)),'ASSUMPTION BROKEN: not moved');Y.save();
+  const q=Y.prepStop(p.id), left=Y.calList().filter(e=>e.prep&&e.prep.id===p.id&&!e.off&&e.date>=T&&e.kind!=='race');
+  eq(left.map(e=>e.date),[],'workouts of the stopped plan still on the calendar');eq(q.hand,[x.id]);
+  Y.prepBack(p.id,q.hand);ok(Y.stpOn('run')&&Y.calGet(x.id).date===day(4)&&!Y.calGet(x.id).off,'undo did not bring the moved workout back on its day');
+};
+t('stopping a plan takes the workout moved by hand off the calendar too, as the question says; undo brings it back on its day',()=>stop(X));
+t('…proved: stopped the old way, the run moved to Friday stays on the calendar',()=>broken('hand-moved stay','prep.js',"hand.forEach(function(i){ST.cal[i]=Object.assign({},ST.cal[i],{off:true,at:at})});","",stop));
 
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

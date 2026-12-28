@@ -191,10 +191,24 @@ function wkoCut(p){
   const r=stpTune(p,{}).find(x=>x.size===STP_SIZES[i-1]); if(!r||r.shut||!r.a||!r.a.b.ok)return null;
   return{k:'cut',key:key,size:r.size,from:p.size,pct:Math.abs(c.pct||0),deficit:c.deficit,atFloor:c.atFloor,a:r.a};
 }
+/* The gym program was added or changed after the plan was made: its leg days are not the ones the plan was laid around,
+   and a recount takes fewer long or hard ones onto a leg day or the day after. {k:'gym', key, legs, n, after, a} */
+function wkoGym(p){
+  if(!p||!prepLive(p)||stfIs(p,'c25k'))return null;
+  /* only a program started or changed after the plan was last decided: the forecast of its days drifting is no news */
+  const m=(ST.mesos||[]).find(x=>x&&x.active), mAt=m?Math.max((m.run||{}).at||0,m.at||0):0; if(!m||mAt<=stpDecided(p))return null;
+  const now=stpGym().legs, was=(p.gym||{}).legs||[]; if(!now.length||now.join()===was.join())return null;
+  const key='wko:gym:'+p.id+':'+now.join(''); if(wkoSaid(key))return null;
+  const T=today(), to=addDays(T,WKO.AHEAD-1), bad=weeks=>weeks.reduce((n,w)=>n+(w.slots||[]).filter(s=>(s.k!=='easy'||s.hard>0)&&stpLeg(s.d,now)&&addDays(w.from,s.d)>=T&&addDays(w.from,s.d)<=to).length,0);
+  const n=bad(p.weeks); if(!n)return null;
+  const a=stpAgain(p,{}); if(!a||!a.b||!a.b.ok)return null;
+  const after=bad(a.patch.weeks); if(after>=n)return null;
+  return{k:'gym',key:key,legs:now,n:n,after:after,a:a};
+}
 /* The first that holds, of the kinds asked for. */
 function wkoAsk(p,kinds){
   for(const k of kinds){
-    const a=k==='clash'?wkoClash(p):k==='cut'?wkoCut(p):k==='total'?(x=>x&&x.out.some(r=>r.plan===p.id)&&!wkoSaid(x.key)?x:null)(wkoTotal()):null;
+    const a=k==='clash'?wkoClash(p):k==='gym'?wkoGym(p):k==='cut'?wkoCut(p):k==='total'?(x=>x&&x.out.some(r=>r.plan===p.id)&&!wkoSaid(x.key)?x:null)(wkoTotal()):null;
     if(a)return a;
   }
   return null;

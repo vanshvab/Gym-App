@@ -92,8 +92,15 @@ function stpBase(sp,ref){
 
 /* ---------- what stops a plan ---------- */
 const stpPregnant=()=>{const P=typeof PRIV==='object'&&PRIV;return !!(P&&Array.isArray(P.periods)&&P.periods.length&&(P.preg||{})[P.periods.slice().sort().pop()]===true)};
+/* An illness that is still open stops every plan until the person says they are better, however long it lasts (Ivan's
+   check of 28 Dec: after a week the run and the ride forgot it while the gym still said ill); `long` from the eighth day,
+   when the page asks whether it is over. One that was ended is over. A mark from before illnesses had an end counts for
+   a week, as it always did. */
 function stpIll(){
-  const e=((ST.profile||{}).events||[]).filter(x=>x&&x.kind==='ill'&&calDay(x.date)&&x.date<=today()&&dayGap(x.date,today())<STP_TURN.ILL).map(x=>x.date).sort().pop();
+  const T=today(), ev=((ST.profile||{}).events||[]).filter(x=>x&&x.kind==='ill'&&calDay(x.date)&&x.date<=T);
+  const open=ev.filter(x=>x.end!==undefined&&!x.end).map(x=>x.date).sort().pop();
+  if(open)return{code:'ill',date:open,until:null,open:true,long:dayGap(open,T)>=STP_TURN.ILL};
+  const e=ev.filter(x=>x.end===undefined&&dayGap(x.date,T)<STP_TURN.ILL).map(x=>x.date).sort().pop();
   return e?{code:'ill',date:e,until:addDays(e,STP_TURN.ILL)}:null;
 }
 /* What the body says, for a new plan and for one in force. */
@@ -512,6 +519,13 @@ function stpOver(p){
      cut    a hard cut and a plan bigger than the calm one (all three domain/one-week.js) */
 /* When the weeks were last decided on; moving one day of them is not that. */
 const stpDecided=p=>p.since||p.v;
+/* {k:'less', w, done, plan, away: days} after a break of STP_TURN.ILL days or more inside a plan in force, or null. */
+function stpAway(p){
+  const T=today(), sp=p.sports[0], n=STP_TURN.ILL; if(addDays(p.from,n)>T||stfIs(p,'c25k'))return null;
+  if(stpActs(sp,addDays(T,-n),T).length||iso(new Date(stpDecided(p)))>=addDays(T,-n+1))return null;
+  const last=stpActs(sp,addDays(T,-90),T).map(a=>a.date).sort().pop(), i=stpWeekOf(p,addDays(T,-7)), w=p.weeks[i]; if(!w)return null;
+  return{k:'less',w:w.w,done:stpDone(sp,w.from,addDays(w.from,6)),plan:stpKm(w),away:last?dayGap(last,T):null};
+}
 function stpAsk(p){
   const T=today(), sp=p.sports[0]; if(p.to<T)return null;
   const b=stpBody(sp); if(b)return b.code==='mark'&&!stfIs(p,'c25k')&&staTired(p)||{k:'body',stop:b};
@@ -524,10 +538,14 @@ function stpAsk(p){
     if(x.date!==p.to)return{k:'moved',date:x.date};
   }
   if(T<p.from)return null;
-  const day=staTired(p)||staMissed(p); if(day)return day;
+  /* seven or more days without a workout of this sport: nothing is caught up, the plan is only counted again from
+     what is left (preparation-levels.md 5). Asked once per break. */
+  const gone=stpAway(p);
+  const day=staTired(p)||(gone?null:staMissed(p)); if(day)return day;
   const over=stpOver(p); if(over)return Object.assign({k:'over'},over);
+  if(gone)return gone;
   /* the week as a whole (domain/one-week.js): another sport's long or hard one on the same day, the Load of all sports */
-  const wk=wkoAsk(p,['clash','total']); if(wk)return wk;
+  const wk=wkoAsk(p,['gym','clash','total']); if(wk)return wk;
   const i=stpWeekOf(p,T)-1, w=p.weeks[i], decided=iso(new Date(stpDecided(p))), plan=w?stpKm(w):0, done=w?stpDone(sp,w.from,addDays(w.from,6)):0;
   if(w&&addDays(w.from,6)>=decided&&plan>0&&done<plan*STP_TURN.DONE)return{k:'less',w:w.w,done:done,plan:plan};
   return wkoAsk(p,['cut'])||staMore(p);
@@ -552,9 +570,12 @@ function stpWeek(p,w){
    clash: hard work would then stand the day before other hard work or the longest one, which no plan is made with. */
 function stpSwaps(p,x){
   const T=today(), ahead=y=>y.date>=T&&!y.off&&!y.skip&&['today','planned'].indexOf(calStatus(y))>=0, all=prepEntries(p).filter(ahead), hard=y=>y.kind==='tempo'||y.kind==='int'; if(!x.prep||!ahead(x))return[];
+  const ws=weekStart(x.date), busy=wkoBusy(p.sports[0],ws,addDays(ws,6));
   return all.filter(y=>y.prep.w===x.prep.w&&y.id!==x.id&&y.date!==x.date).sort(calOrder).map(y=>{
     const at=z=>z.id===x.id?y.date:z.id===y.id?x.date:z.date;
-    return{x:y,clash:[x,y].some(m=>all.some(z=>z.id!==m.id&&(hard(m)&&(hard(z)||z.kind==='long')&&dayGap(at(m),at(z))===1||hard(z)&&(hard(m)||m.kind==='long')&&dayGap(at(z),at(m))===1)))};
+    /* what the swap meets in another sport: its long or hard one, or its start, on the new day of a long or hard one */
+    const meets=[x,y].map(m=>(hard(m)||m.kind==='long')&&busy[at(m)]?{date:at(m),kind:busy[at(m)],x:m}:null).filter(Boolean)[0]||null;
+    return{x:y,meets:meets,clash:[x,y].some(m=>all.some(z=>z.id!==m.id&&(hard(m)&&(hard(z)||z.kind==='long')&&dayGap(at(m),at(z))===1||hard(z)&&(hard(m)||m.kind==='long')&&dayGap(at(z),at(m))===1)))};
   });
 }
 /* Two entries on each other's days, in one write. Returns what calUndo needs. */
