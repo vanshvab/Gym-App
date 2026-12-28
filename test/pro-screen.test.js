@@ -54,7 +54,8 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     const wait=(s,ms)=>pg.waitForSelector(s,{timeout:ms||20000});
     /* the screen opened by its own door, waited for by the state it shows */
     const open=async(me,state,born)=>{ME=me;calls.length=0;
-      await ev(b=>{if(SHEET)closeSheet();ST.profile.born=b;PROON=true;PRO={tok:null};NAV=[];TAB='me';render();proOpen()},born===undefined?1995:born);
+      /* An account under 18 is stopped (adults-only.test.js); here the rules under that screen are seen to hold by themselves. */
+      await ev(b=>{window.ageBlocked=()=>false;if(SHEET)closeSheet();ST.profile.born=b;PROON=true;PRO={tok:null};NAV=[];TAB='me';render();proOpen()},born===undefined?1995:born);
       await wait('#pro_now[data-state="'+state+'"]')};
     const text=s=>ev(s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').trim():null},s||'#view');
     const has=s=>ev(s=>!!document.querySelector(s),s);
