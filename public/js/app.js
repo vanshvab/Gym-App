@@ -35,6 +35,7 @@ function viewFor(cur,ob){
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
     if(cur.screen==='portion')return viewPortion();
+    if(cur.screen==='plate')return viewPlate();   // the plate collected in Add food (ui/basic-foods.js)
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
@@ -110,6 +111,7 @@ function viewFor(cur,ob){
     if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='proorder')return viewProOrder();
+    if(cur.screen==='gift')return viewGift(cur.params);           // giving Pro, and opening a gift (ui/screen-gift.js)
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
@@ -235,6 +237,7 @@ function viewFor(cur,ob){
     if(cur.screen==='bodyAreas')return viewBodyAreas();
     if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
     if(cur.screen==='bodyRoutine')return viewBodyRoutine();
+    if(cur.screen==='doctor')return viewDoctor();              // when to see a doctor (ui/screen-doctor.js)
     /* my gyms (ui/screen-gyms.js) */
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);

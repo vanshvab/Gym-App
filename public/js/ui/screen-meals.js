@@ -94,8 +94,8 @@ function mealSwitch(ic,label,on,fn){return switchRow(label,on,fn,{icon:ic})}
    reads it, and each allowed to be missing: a person who has not weighed
    themselves gets the card without the grams rather than a guess. */
 function mealBw(){
-  const b=(ST.profile&&ST.profile.bw)||[];
-  return b.length?b[b.length-1].kg:0;
+  const b=lastWeighIn();
+  return b?b.kg:0;
 }
 /* One of the day's macro goals, or 0 when it is not set. The cards divide
    these by the meals, so what a card tells somebody to eat adds up to the

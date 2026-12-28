@@ -776,14 +776,20 @@ function uiTile(o){
 /* o.aria: the full name, where the visible label is only a part of it ("Minutes" of 400 m). */
 function uiField(o){
   /* rows: a text of several lines (a programme's note), so Enter makes a new line. */
-  if(o.rows)return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
-    '<textarea class="k-area" id="'+o.id+'" rows="'+o.rows+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+
-    (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+'>'+
-    esc(o.value==null?'':String(o.value))+'</textarea></label>';
+  /* max: the most characters it takes, with a quiet "37/140" under it that follows the typing (uiFieldCount). */
+  if(o.rows){const v=o.value==null?'':String(o.value);
+    return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
+    '<textarea class="k-area" id="'+o.id+'" rows="'+o.rows+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.max?' maxlength="'+(+o.max)+'"':'')+
+    (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput||o.max?' oninput="'+uiAttr((o.max?'uiFieldCount(this);':'')+(o.oninput||''))+'"':'')+'>'+
+    esc(v)+'</textarea>'+(o.max?'<span class="k-fcount" aria-live="polite">'+v.length+'/'+(+o.max)+'</span>':'')+'</label>';}
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
     '<input type="'+(o.type||'text')+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
     (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+
     ' value="'+esc(o.value==null?'':String(o.value))+'"></label>';
+}
+function uiFieldCount(el){
+  const c=el.parentNode&&el.parentNode.querySelector('.k-fcount'), m=+el.getAttribute('maxlength')||0;
+  if(c&&m){c.textContent=el.value.length+'/'+m;c.classList.toggle('full',el.value.length>=m)}
 }
 function uiExBtn(o){
   const e=exById(o.id), name=exTitle(o.id);

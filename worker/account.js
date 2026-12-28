@@ -83,6 +83,8 @@ export const ERASE = [
      subscription is marked to end and the last order page is noted in the same
      transaction; Stripe is told after it (billingClose, below, then the cron). */
   ['billing_subs',     "UPDATE billing_subs SET user_id = 'erased', note = NULL, kill = CASE WHEN source = 'stripe' AND ended_at IS NULL THEN 1 ELSE kill END WHERE user_id = ?1"],
+  /* A gift keeps its money row without the person: the words, the address's hash and the link go. */
+  ['pro_gifts',        "UPDATE pro_gifts SET words = NULL, to_mail = NULL, claim = NULL, giver_id = CASE WHEN giver_id = ?1 THEN 'erased' ELSE giver_id END, to_user = CASE WHEN to_user = ?1 THEN 'erased' ELSE to_user END WHERE giver_id = ?1 OR to_user = ?1"],
   ['billing_closed',   'INSERT OR IGNORE INTO billing_closed (session_id, at) SELECT session_id, CAST(unixepoch() * 1000 AS INTEGER) FROM billing_ids WHERE user_id = ?1 AND session_id IS NOT NULL'],
   ['billing_ids',      'DELETE FROM billing_ids WHERE user_id = ?1'],
   ['ai_weekly',        'DELETE FROM ai_weekly WHERE user_id = ?1'],

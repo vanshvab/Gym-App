@@ -36,7 +36,9 @@
    longer, more when the machine is busier than its cores (load average). A
    test that timed out is run once more alone at the end: a timeout from the
    load of three browsers at once is not a failing test, and a real hang times
-   out again.
+   out again. Only a run that passed in time is remembered as a test's
+   duration: remembering the time of a kill would let a hang triple its own
+   limit on every run.
 
    A test passes only when its last summary line says "N passed, 0 failed".
    No summary (a crash, a missing browser, a timeout) and "SKIP" are failures:
@@ -77,7 +79,7 @@ function failReport(r,gh){
   const head='FAILED '+r.file+' | '+r.line;
   return(gh?[head,'::group::output of '+r.file,...body,'::endgroup::']:[head,...body]).join('\n');
 }
-if(require.main!==module){module.exports={affected,verdict,parseTrace,keepTrace,timeoutFor,failReport,FAIL_TAIL};return}
+if(require.main!==module){module.exports={affected,verdict,parseTrace,keepTrace,keepTime,timeoutFor,failReport,FAIL_TAIL};return}
 const ALL=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f);
 let files=process.argv.slice(2);
 if(files[0]==='--changed'){
@@ -176,6 +178,9 @@ function parseTrace(lines){
   for(const k in fn)fn[k].sort();
   return{files:[...files],fns:open>0&&open===done?{complete:true,served:only,fn}:{complete:false,served:[],fn:{}}};
 }
+/* A duration is how long the test takes to pass. One that failed stopped short,
+   and one that was killed measured its limit, not itself. */
+function keepTime(known,file,ok,timedOut,ms){if(ok&&!timedOut)known[file]=ms}
 /* 240 s, or three times the last duration if longer; stretched by how much
    busier the machine is than its cores. */
 function timeoutFor(file,load,cpus){
@@ -201,11 +206,12 @@ function runOne(file){
     p.on('close',code=>{
       clearTimeout(timer);
       const ms=Date.now()-t0, v=verdict(out);
-      known[file]=ms;
+      const timedOut=/\(timed out after/.test(out);
+      keepTime(known,file,v.ok,timedOut,ms);
       let read=[];try{read=fs.readFileSync(trace,'utf8').split('\n').filter(Boolean);fs.unlinkSync(trace)}catch(e){}
       const tr=parseTrace(read);
       keepTrace(deps,fns,file,v.ok,tr,literalDeps(file));
-      results.push({file,ms,ok:v.ok,line:v.line,out,timedOut:/\(timed out after/.test(out)});
+      results.push({file,ms,ok:v.ok,line:v.line,out,timedOut});
       res();
     });
   });
