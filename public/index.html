@@ -3672,6 +3672,8 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .cd-head>div{display:grid;gap:var(--sp-1);min-width:0}
 .cd-head b{font-size:var(--fs-lg)}
 .k-btn.primary.cd-go,.k-btn.primary.cd-go:active{background:var(--sport);color:var(--accent-ink)}
+/* On the narrowest phone (SE 1st, 320 px) two bar buttons with an icon each leave «Продовжити» no room: the words stay, the icon goes. */
+@media (max-width:340px){.k-bar .k-btn#cd_pause>svg,.k-bar .k-btn#sr_stop>svg,.k-bar .k-btn#plt_lap>svg{display:none}}
 .cd-log{margin-top:var(--sp-2)}
 /* ---- a planned workout as it is run (ui/step-play.js; the picture of 28 Dec). Every line keeps its height from step to step:
    only words and figures change, nothing moves. ---- */
@@ -3840,14 +3842,14 @@ html:has(#view .plr) nav.tabbar{display:none}
 .sw-in input{width:4.2ch;field-sizing:content;min-width:1.2ch;max-width:100%}#cd_minedit.num{flex:1}
 .sw-sg{display:flex;gap:8px}.sw-sg button{flex:1;height:48px;border:0;border-radius:14px;background:var(--tile);color:var(--fg);font:inherit;font-size:17px;font-weight:600}.sw-sg [aria-pressed=true]{background:var(--fg);color:var(--bg)}
 .sw-2c b small{font-size:min(16px,3.6vw)}.sw-f .iconbtn{width:min(62px,15.8vw);height:min(62px,15.8vw)}
-.k-screen:has(.plr)>.k-bar svg{flex:none}.plt-gs .k-chip{white-space:nowrap}
+.plt-bi{flex:none}.plt-gs .k-chip{white-space:nowrap}
 .plr :is(.trn-s .swl,#trn_say){display:block}.plr .trn-s .swl{line-height:20px}.plr #trn_say{line-height:18px;min-height:36px}
 @media (max-width:350px){.trn-dv{gap:8px;padding:var(--sp-3) var(--sp-1) var(--sp-3) var(--sp-3)}.trn-dv>b{font-size:19px}.trn-dv>b small,.trn-dv .trn-st{font-size:13px}.trn-dv .k-label{font-size:15px}}
 @media (max-height:620px) and (orientation:portrait){.sw-b{height:104px}.sw-b svg{display:none}.sw-1{height:50px;line-height:50px}.sw-2{font-size:26px;line-height:30px}.k-stack.swimp{gap:var(--sp-2)}}
 /* on its side, on the handlebar (play-4c): the largest four and the buttons beside them */
 @media (orientation:landscape) and (max-height:500px){
   .k-screen:has(.plr[data-page="main"],.plr:not([data-page])){position:fixed;inset:0;z-index:20;padding:14px calc(156px + env(safe-area-inset-right,0px)) calc(12px + var(--safe-b)) max(24px,env(safe-area-inset-left,0px));background:var(--bg);overflow:hidden}
-  .k-screen:has(.plr[data-page="main"],.plr:not([data-page])) :is(.k-pin,.k-head,.plr-g,.plr-tr,.plr-t,.plr-l,.plr-e,.plt-dots,.trn,.plr>.tiny,.plr-n>.iconbtn,.plt-s,.sportin~*){display:none}
+  .k-screen:has(.plr[data-page="main"],.plr:not([data-page])) :is(.k-pin,.k-head,.plr-g,.plr-tr,.plr-t,.plr-l,.plr-e,.plt-dots,.trn,.plr>.tiny,.plr-n>.iconbtn,.plt-s,.sportin~.k-list){display:none}
   .k-screen:has(.plr[data-page="main"],.plr:not([data-page])) :is(.k-body,.sportin){height:100%;margin:0;padding:0}
   .plr:is([data-page="main"],:not([data-page])){display:grid;grid-template:1fr 1fr/1fr 1fr;gap:0 20px;height:100%}
   .plr[data-page="main"]>.plts{display:contents}

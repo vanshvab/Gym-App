@@ -400,8 +400,10 @@ const ndOwnRcp="ST.food.rswap={};ST.food.custom=ST.food.custom.filter(function(d
 const PT="GPS_OPEN=true;window.__pt=window.__pt||{cal:ST.cal,thr:ST.thr,tl:ST.settings.tiles};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:175,from:'2020-01-01',at:1,src:'typed',off:false},m:{id:'m',kind:'max',sport:'all',v:186,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};TRNREC=null;";
 const SNDAY=JSON.stringify([].concat(...[0,1,2].map(i=>require('./snow-day.js').day(0).map(r=>({t:r.t+i*2280,alt:r.alt,v:r.v})))).filter(r=>r.t%5===0));
 const SNREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000);"+SNDAY+".forEach(x=>{for(let s=x.t;s<x.t+5&&s<=n;s++)trnRecAdd(r,s*1000,{w:null,rpm:null,hr:120,kmh:x.v,m:s*5,alt:x.alt,up:0,dev:''},0)})}";
+const SNOWLIFT="TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}NAV=[{screen:'srun'}];"+SNREC;
 const PTREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000),out=r.c.k==='ride';for(let s=0;s<=n;s++)trnRecAdd(r,s*1000,{w:out?null:160+s%7,rpm:out?null:88+s%4,hr:Math.min(162,96+Math.round(s/12)),kmh:out?27:null,m:out?s*7.5:null,alt:out?110:null,up:out?Math.floor(s/14):null,dev:'KICKR'},0)}";
 const PLAY=(sp,k,steps,sec)=>"{const e=calPut({date:today()},{id:'sw-pl',name:'',sport:'"+sp+"',tpl:'',steps:stwIds("+steps+")}),n=Date.now(),t0=n-"+sec+"000;ST.settings.sportRun='"+sp+"@'+t0+'@0@c:"+k+":gym:'+t0+':::'+encodeURIComponent(e.id)+'@'+n}NAV=[{screen:'srun'}]";
+const SWIMREST="ST.thr={c:{id:'c',kind:'css',sport:'swim',v:100/115,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('swim','pool',"[{k:'warm',dur:{t:'dist',v:300},tgt:null},{k:'rep',n:4,steps:[{k:'work',dur:{t:'dist',v:100},tgt:{m:'css',lo:100,hi:104}},{k:'rest',dur:{t:'time',v:20},tgt:null}]},{k:'cool',dur:{t:'dist',v:200},tgt:null}]",0)+";{const r=smoRun(),n=Date.now();r.t0=n-490000;r.tp=0;r.c.laps=[[360000,1],[480000,2]];r.c.go={i:2,at:480000,load:100};cardioWrite(r);cardioPause(n)}";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
 const CYCLE_STARTS=['2025-07-17','2025-08-25','2025-10-12','2025-11-18','2026-01-01','2026-02-09','2026-03-13',
   '2026-04-16','2026-05-19','2026-07-19','2026-09-07','2026-10-14','2026-11-22'];
@@ -578,9 +580,9 @@ const ND_SCREENS=[
   ['nd-play',          nd("window.__pl=window.__pl||{cal:ST.cal,thr:ST.thr};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:175,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('bike','bike',"stwFromTpl('threshold','bike').steps",1398))],
   ['nd-play-dist',     nd("ST.thr={};ST.cal={};"+PLAY('run','treadmill',"[{k:'warm',dur:{t:'time',v:600},tgt:null},{k:'rep',n:5,steps:[{k:'work',dur:{t:'dist',v:1000},tgt:{m:'pace',lo:101,hi:104}},{k:'rest',dur:{t:'time',v:120},tgt:null}]}]",800))],
   ['nd-play-swim',     nd("ST.thr={};ST.cal={};"+PLAY('swim','pool',"stwFromTpl('threshold','swim').steps",700))],
-  ['nd-swim-rest',     nd("ST.thr={c:{id:'c',kind:'css',sport:'swim',v:100/115,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('swim','pool',"[{k:'warm',dur:{t:'dist',v:300},tgt:null},{k:'rep',n:4,steps:[{k:'work',dur:{t:'dist',v:100},tgt:{m:'css',lo:100,hi:104}},{k:'rest',dur:{t:'time',v:20},tgt:null}]},{k:'cool',dur:{t:'dist',v:200},tgt:null}]",0)+";{const r=smoRun(),n=Date.now();r.t0=n-490000;r.tp=0;r.c.laps=[[360000,1],[480000,2]];r.c.go={i:2,at:480000,load:100};cardioWrite(r);cardioPause(n)}")],
+  ['nd-swim-rest',     nd(SWIMREST)],
   ['nd-swim-sets',     nd("NAV=[{screen:'srun'},{screen:'swsets'}]")],
-  ['nd-swim-end',      nd("{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
+  ['nd-swim-end',      nd(SWIMREST+";{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
   ['nd-play-done',     nd("ST.thr={};ST.cal={};"+PLAY('bike','airbike',"stwFromTpl('threshold','bike').steps",4300))],
   /* The figures of a running workout (ui/play-tiles.js, Ivan 28 Dec): the readings are written by the app's own recorder.
      A plan with a trainer and a strap, the pulse, the big numbers, the choice of tiles and every figure there is; then a free
@@ -600,10 +602,10 @@ const ND_SCREENS=[
   ['nd-play-end',      nd("GPS_OPEN=false;ST.settings.sportRun='';if(window.__pl){ST.cal=window.__pl.cal;ST.thr=window.__pl.thr;window.__pl=null}NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1}}]")],
   /* a day on snow (ui/snow.js); its runs are constructed (test/snow-day.js): the player on a run and on the lift, its list, after Finish, the day, the season */
   ['nd-snow-run',      nd("GPS_OPEN=true;TRNREC=null;{const n=Date.now(),t0=n-900000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}GPSM.st='on';NAV=[{screen:'srun'}];"+SNREC)],
-  ['nd-snow-lift',     nd("TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}NAV=[{screen:'srun'}];"+SNREC)],
+  ['nd-snow-lift',     nd(SNOWLIFT)],
   ['nd-snow-list',     nd("viewSet('ride.page.snow','laps');NAV=[{screen:'srun'}]")],
   ['nd-snow-tiles',    nd("viewSet('ride.page.snow','main');NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'snowboard'}}]")],
-  ['nd-snow-end',      nd("{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
+  ['nd-snow-end',      nd("if(!smoRun()||!smoRun().tp){"+SNOWLIFT+"}{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
   ['nd-snow-day',      nd("GPS_OPEN=false;GPSM.st='';ST.settings.sportRun='';TRNREC=null;ST.activities=ST.activities.filter(a=>a.id!=='acsn').concat(Object.assign({id:'acsn',type:'snowboard',gtype:'resort_snowboarding',date:today(),t:'10:05',dur:38,hr:131,hrMax:168,elev:565,kcal:400,source:'garmin'},snowOf({key:'resort_snowboarding',start:0,recs:"+SNDAY+"})));NAV=[{screen:'act',params:{id:'acsn'}}]")],
   ['nd-snow-season',   nd("window.__sm=window.__sm||ST.settings.sportModes||'';ST.settings.sportModes='bike,run,-swim,other,snow';"+ndMode('sport.scope','snow')+"NAV=[];TAB='train'")],
   ['nd-snow-off',      nd("ST.activities=ST.activities.filter(a=>a.id!=='acsn');ST.settings.sportModes=window.__sm;NAV=[{screen:'cready',params:{mode:'snow',k:'snowboard',pick:1}}]")],
