@@ -3554,6 +3554,51 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 }
 
 
+/* ---- learning the app (ui/guide.js, Vanshvab 28 Dec: «максимально інтуїтивно… Особливо для новачків», «маленьке,
+   непримітне… щоб не псувало дизайн») ----
+   The card «How to start» on Health, a tip the first time a screen is empty, and the tour over the tab bar. Monochrome:
+   the card is a tile like every other, the steps are rows, the tour is a dim layer with one tab lit and a bubble. ---- */
+.gd-card{background:var(--tile);border-radius:var(--r);padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3)}
+.gd-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap);margin:calc(var(--sp-2) * -1) 0}
+.gd-head h3{margin:0;font-size:20px;font-weight:700;color:var(--fg)}
+.gd-x{flex:none;width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--fg-2);border-radius:var(--r-sm);margin-right:calc(var(--sp-3) * -1)}
+.gd-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.gd-step{width:100%;min-height:var(--tap);display:flex;align-items:center;gap:var(--sp-3);border:0;background:none;padding:var(--sp-1) 0;text-align:left;color:var(--fg);font:inherit}
+.gd-step>svg{flex:none;color:var(--fg-3)}
+.gd-n{flex:none;width:28px;height:28px;border-radius:8px;background:var(--ctl);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--fg)}
+.gd-step.done .gd-n{color:var(--ok)}
+.gd-step.done .gd-l{color:var(--fg-2)}
+.gd-l{flex:1;min-width:0;font-size:16px;line-height:1.35}
+.gd-tourbtn{align-self:flex-start}
+.gd-foot{margin:0;font-size:13px;color:var(--fg-2)}
+.gd-page{margin-top:var(--sp-2)}
+.gd-tipwrap{margin:0 0 var(--sp-4)}
+.gd-tip{display:flex;align-items:flex-start;gap:var(--sp-3);background:var(--tile);border-radius:var(--r);padding:var(--sp-4)}
+.gd-tip .k-ic{flex:none}
+.gd-tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.gd-tb b{font-size:16px;color:var(--fg)}
+.gd-tb span{font-size:14px;line-height:1.4;color:var(--fg-2)}
+.gd-tip .gd-x{margin:calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0 0}
+.gd-help{color:var(--fg-2)}
+/* the 44 px tap stays, but the title row keeps its own height: the Health page does not move down while the ? is there */
+.k-trow>.gd-help{margin-block:calc((var(--tap) - 28px) / -2)}
+#gtour{position:fixed;inset:0;z-index:72}
+#gtour .gt-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:2px solid #fff;outline-offset:2px;pointer-events:none}
+#gtour .gt-dim{position:fixed;inset:0;background:rgba(0,0,0,.62)}
+#gtour .gt-bub{position:fixed;left:var(--sp-4);right:var(--sp-4);max-width:420px;margin:0 auto;background:var(--tile);border-radius:var(--r);padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#gtour .gt-bub.side{right:auto;width:340px;margin:0}
+#gtour .gt-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+#gtour .gt-t{margin:0;font-size:20px;font-weight:700;color:var(--fg)}
+#gtour .gt-n{font-size:13px;color:var(--fg-2);white-space:nowrap}
+#gtour .gt-s{margin:0;font-size:16px;line-height:1.4;color:var(--fg)}
+#gtour .gt-dots{display:flex;gap:6px;margin-top:var(--sp-1)}
+#gtour .gt-dots i{width:16px;height:4px;border-radius:1.5px;background:var(--line-strong)}
+#gtour .gt-dots i.on{background:var(--fg)}
+#gtour .gt-btns{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}
+#gtour .gt-btns .k-btn{flex:1}
+@media (prefers-reduced-motion:no-preference){#gtour .gt-bub{animation:gtIn .22s ease-out}#gtour .gt-hole{transition:left .25s,top .25s,width .25s}}
+@keyframes gtIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
 /* ---- hiding blocks, a screen in edit mode (ui/card-edit.js, Ivan 20 Dec: «одну на всю сторінку… редагувати
    кожен блок», «щоб воно не відволікало», «Обидва окей») ----
    One quiet «Edit screen» button at the page's end (Ivan, 21 Dec: «Я в кінці сторінки лишив би, мені здається»);
@@ -4725,6 +4770,10 @@ textarea{resize:vertical;min-height:76px}
 .rcing input{width:84px;flex:none;text-align:right}
 .rcing>.iconbtn,#rc_ph .k-row>.iconbtn{width:var(--tap);height:var(--tap);flex:none}
 .rcsum{display:flex;flex-direction:column;gap:var(--sp-1)}
+/* The own dish's card at the top (screen-food.js rcTop): empty until there is a part; the old lines quiet under the figures. */
+.rcd-top:empty{display:none}
+.rc-more{padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.rc-more>b{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
 /* The diary as meals (dayItems): a card per meal with food in it, the empty
    ones as one row of buttons. A held entry lifts and follows the finger; the
    card under it and the line where it would land are marked. */
@@ -8402,6 +8451,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/forwork.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gear.js"></script>
+<script src="js/data/strings/guide.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/ill.js"></script>
 <script src="js/data/strings/imp.js"></script>
@@ -8662,6 +8712,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/card-edit.js"></script>
+<script src="js/ui/guide.js"></script>
 <script src="js/data/eq-icons.js"></script>
 <script src="js/ui/muscle-icon.js"></script>
 <script src="js/data/body-figure.js"></script>
