@@ -356,7 +356,6 @@ strings('plans',{
   repsOf:       ['Reps, set {n}', 'Повтори, сет {n}'],
   colTime:      ['Time', 'Час'],
   addSet:       ['Add set', 'Додати сет'],
-  dropSet:      ['Remove set', 'Прибрати сет'],
   addEx:        ['Add exercise', 'Додати вправу'],
   exActs:       ['Actions: {name}', 'Дії: {name}'],
   exReplace:    ['Replace exercise', 'Замінити вправу'],

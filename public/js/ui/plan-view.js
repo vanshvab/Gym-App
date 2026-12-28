@@ -91,7 +91,7 @@ function plvCard(m,di,si,w,edit){
   const amt=plvAmount(s,tk), open=plvOpenSet(m.id).indexOf(di+'.'+si)>=0, reps="plvEditSlot("+di+','+si+')';
   const warm=hs&&trackHasReps(tk)?planWarmReps(m,di,si):[], tc=s.tech&&PLV_MARK[s.tech.kind];
   const mark=i=>tc&&(s.tech.scope==='all'||i===n-1)?tc:'', g=s.ss&&m.days[di].slots.filter(x=>x.ss===s.ss).length>1?s.ss:null;
-  const sum=[hs?t('progshare.sets',{n:n,r:amt}):amt,warm.length?t('plans.warmN',{n:warm.length}):'',tc?t('plans.fin'+tc):''].filter(Boolean).join(' · ');
+  const sum=[hs?t('progshare.sets',{n:n,r:amt}):amt,warm.length?t('plans.warmN',{n:warm.length}):'',tc?({F:t('plans.finF'),D:t('plans.finD'),M:t('plans.finM')})[tc]||'':''].filter(Boolean).join(' · ');
   const nb=(lab,mk,row)=>edit?'<button type="button" class="n"'+(mk?' data-t="'+mk+'"':'')+' aria-label="'+esc(t('plans.setType',{n:lab}))+'" onclick="plvTypeSheet('+di+','+si+','+row+')">'+(mk||lab)+'</button>':
     '<span class="n"'+(mk?' data-t="'+mk+'"':'')+'>'+(mk||lab)+'</span>';
   /* The live workout's set table (ui/screen-train.js .sets/.setrow) with Hevy's logic (Vanshvab chose it, 28 Dec: «Як у
