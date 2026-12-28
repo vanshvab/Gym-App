@@ -27,6 +27,14 @@ State on 13 Dec 2026. Earlier history: `claude/handoff/import-t50-t52.md` in the
 
 - 24 Dec — files out of TrainingPeaks (Ivan: «імпорт того, що людина сама вивантажує з TrainingPeaks… Повтори з Garmin не мають подвоюватись»). Read before: .FIT, .TCX, .GPX, .gz, zips. New: planned .ZWO, .ERG, .MRC, .FIT → the builder's saved workouts (`domain/workout-read.js`, `ST.stw`), the workout summary table (`domain/import-summary.js`). A row has a day and no hour: same sport and day, length within 10 % and distance within 1 % = the same workout; less = asked (`actSame`). Not taken: rows planned ahead (no steps in the table), the metrics table, running .ZWO (percent of a race pace the file does not name). Not checked: a table from an account set to miles. Tests: `test/workout-read.test.js`, `test/tp-summary.test.js`, `test/tp-files-import.test.js`.
 
+- 28 Dec — planned workouts to the watch, branch `pr/watch-1228`, not shipped: the pictures wait for Ivan's yes. "Send to watch" on a planned
+  ride, run or swim, with "Send every new one automatically" (`ui/watch-send.js`, `domain/watch-workout.js`, `ST.calSent`). Apple Watch: our plugin
+  over WorkoutKit in `native/ios/App/App/Watch`, iOS 17+, row only in that app; every ready workout is built with Apple's types on a Mac in
+  `native.yml` (job `watch`). Garmin: the queue `worker/garmin-plan.js` (table `garmin_workouts`) with changes, removals, repeats and refusals, behind
+  `GARMIN_TRAINING_ON`, off; Garmin's own request has one place, `GW_API`, empty until the portal's specification. The .FIT by cable: a swim has its row
+  now and says it is a pool swim, 25 or 50 m; all eleven read back by Garmin's decoder. Android: not built, why is in `docs/team/specs/devices.md`.
+  Never seen on a real watch, neither Apple's nor Garmin's.
+
 ## Decisions
 - Rule first, model second. The 60-page limit holds only for the model path; a guide read by rule has no page limit.
 - When the model fails on the loose pages, the tables still come in and the failed pages are named. The import is not lost.

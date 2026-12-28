@@ -76,6 +76,9 @@ here is answered from the texts in section 2.
 > on the watch: each exercise with its sets, target reps, suggested weight and rest. Exercises carry the FIT
 > exercise category and name. A workout is sent only when the person chooses it and has allowed the transfer, with a
 > link to Garmin's privacy policy. Changed plans replace what was sent, and deleted ones are removed.
+>
+> The same holds for planned rides, runs and pool swims from the person's own calendar: steps by time or distance, repeats,
+> and targets for power, heart rate, pace and cadence, each on its date.
 
 ### 2.3 Business model
 
@@ -225,7 +228,8 @@ domain move must not lose the connections. The vars (`GARMIN_STARTER_MAX_ACTIVE_
 **D2. Workouts to the watch (Training API)**
 1. In the portal, enable the **Training API** for the app; the consent page then also asks for workout import
    (permission `WORKOUT_IMPORT`).
-2. Download the Training API specification from the portal and give it to the Garmin chat. The request body is
+2. Download the Training API specification from the portal and give it to the Garmin chat. Its one place in the code is
+   `GW_API` in `worker/garmin-plan.js` (`put`, `del`); the queue around it is built and tested. The request body is
    written and tested against it, and only then is `GARMIN_TRAINING_ON = "1"` set (both environments). Until then the
    "Send to Garmin watch" row says honestly that it is not available yet.
 3. **30 days' notice (§6.6):** before switching it on, write to Garmin (the contact from the approval mail) that the app

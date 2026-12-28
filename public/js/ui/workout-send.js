@@ -12,7 +12,9 @@ const WS_TO=[
   {id:'mywhoosh',ext:'zwo',name:()=>'MyWhoosh',how:['wsend.mywhoosh1','wsend.mywhoosh2']},
   {id:'garmin',ext:'fit',name:()=>t('wsend.garmin'),how:['wsend.garmin1','wsend.garmin2','wsend.garmin3']}
 ];
-const wsFor=sport=>sport==='bike'?WS_TO:sport==='run'?WS_TO.filter(p=>p.ext==='fit'):[];
+const wsFor=sport=>sport==='bike'?WS_TO:sport==='run'||sport==='swim'?WS_TO.filter(p=>p.ext==='fit'):[];
+/* The pool a swim is swum in: the watch counts its lengths. */
+const wsPool=()=>WOF_POOLS.find(v=>v===+viewOf('send.pool',WOF_POOLS[0]))||WOF_POOLS[0];
 /* What the other app itself writes on its buttons and folders stays as it is there: a page translator leaves it alone. */
 const WS_THEIRS=/Custom Workouts|Import from file|Hammerhead Dashboard|Export to MyWhoosh|Add Workout|%LocalAppData%|Workouts|NewFiles|Riders Portal/g;
 const wsHow=k=>esc(t(k)).replace(WS_THEIRS,m=>'<span translate="no">'+m+'</span>');
@@ -30,7 +32,7 @@ function wsSheet(id){
 /* {file, data, type} or {err, …} as domain/workout-file.js says it. */
 function wsFile(x,p){
   const w={name:calName(x),sport:x.sport,steps:x.steps};
-  const r=p.ext==='fit'?wofFit(w,x.date):wofZwo(w);
+  const r=p.ext==='fit'?wofFit(w,x.date,{pool:wsPool()}):wofZwo(w);
   return r.err?r:{file:r.file,data:r.text||r.bytes,type:p.ext==='fit'?'application/octet-stream':'application/xml',stairs:r.stairs};
 }
 /* A phone shares the file, a computer keeps it; a phone that cannot share this kind keeps it as well. */
@@ -41,6 +43,7 @@ function wsShares(f){
 }
 function wsPlace(id,pid){
   const x=calGet(id), p=WS_TO.find(q=>q.id===pid); if(!x||!p)return;
+  WSAT=id;
   const f=wsFile(x,p), many=wsFor(x.sport).length>1, thr=thrAt('power','bike',x.date), out=[];
   const back=many?uiBtn(t('wsend.back'),'wsSheet('+calArg(id)+')','ghost'):'';
   if(f.err){
@@ -51,13 +54,16 @@ function wsPlace(id,pid){
     if(f.err==='unfit')out.push(uiBtn(t('wsend.garmin'),'wsPlace('+calArg(id)+",'garmin')",'primary'));
     if(f.err==='thr')out.push(uiBtn(t('wsend.setThr'),"closeSheet();go('thrEdit',{kind:'"+safeId(f.need)+"',sc:'"+safeId(x.sport)+"'})",'primary'));
   }else{
-    out.push('<ol class="ws-how">'+p.how.map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>');
-    out.push('<p class="sm muted">'+(p.ext==='zwo'?esc(thr?t('wsend.thr',{v:fmtNum(thr)}):t('wsend.thrNo'))+' ':'')+(f.stairs?esc(t('wsend.stairs'))+' ':'')+esc(t('wsend.copy'))+'</p>');
+    out.push('<ol class="ws-how">'+(x.sport==='swim'?p.how.slice(0,2).concat('wsend.garminSwim'):p.how).map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>');
+    if(x.sport==='swim')out.push('<div class="k-group"><div class="k-sec">'+esc(t('wsend.pool'))+'</div>'+uiChips(WOF_POOLS.map(v=>[v,t('wsend.poolM',{v:v})]),wsPool(),'wsPoolSet')+'</div>');
+    out.push('<p class="sm muted">'+(p.ext==='zwo'?esc(thr?t('wsend.thr',{v:fmtNum(thr)}):t('wsend.thrNo'))+' ':'')+(f.stairs?esc(t('wsend.stairs'))+' ':'')+esc(t('wsend.copy'))+(p.id==='garmin'?' '+esc(t('wsend.garminMac')):'')+'</p>');
     out.push(uiBtn(t(wsShares(f)?'wsend.share':'wsend.save'),'wsGo('+calArg(id)+",'"+p.id+"')",'primary'));
   }
   if(back)out.push(back);
   sheet('<h3>'+esc(p.name())+'</h3>'+uiStack(out.join('')));
 }
+let WSAT=null;
+function wsPoolSet(v){viewSet('send.pool',+v);if(WSAT)wsPlace(WSAT,'garmin')}
 let WSBUSY=false;
 async function wsGo(id,pid){
   if(WSBUSY)return;
