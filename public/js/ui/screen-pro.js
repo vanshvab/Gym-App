@@ -129,7 +129,7 @@ function proTesterCard(){
 const proMine=v=>!!v&&(v.k==='paid'||v.k==='gift')&&!v.buy&&proOwn();
 function proMoreRow(){
   proNeed();
-  if((storeApp()?!(signedIn()&&proHeld()):!proShown())||proMine(proNow()))return'';
+  if(storeApp()?!(signedIn()&&proHeld()):!proShown()||proMine(proNow()))return'';   // the store apps keep their row (#662)
   const [name,say]=proPlanSay();
   return uiBlocks(['<button type="button" class="pro-plan" id="p_plan" onclick="proOpen()"><span class="say"><span>'+esc(t('pro.row'))+'</span><b>'+proTag(name)+'</b><span>'+esc(say)+'</span></span>'+proPlanPic()+'</button>']);
 }
