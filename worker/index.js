@@ -2017,10 +2017,10 @@ const ROUTES = checkRoutes([
     if (!r || !(await canSeeWork(env, me.id, r.user_id))) return fail('workout.none', 404);
     const chat = r.user_id === me.id || r.friend ? null : await chatStateOf(env, me, r.user_id);
     const out = profCutPost(postRow(r, me, chat, true, await proAmong(env, [r.user_id])), (await profPrefs(env, [r.user_id]))[r.user_id]);
-    /* who liked it, a few, newest first — never anyone blocked either way */
+    /* who else liked it, a few, newest first — never the reader (their own like is `liked`), never anyone blocked either way */
     out.likers = ((await env.DB.prepare(
       `SELECT u.handle, u.name FROM likes l JOIN users u ON u.id = l.user_id
-        WHERE l.workout_id = ?1 AND ${notBlockedSql('l.user_id', '?2')} ORDER BY l.created_at DESC LIMIT 3`
+        WHERE l.workout_id = ?1 AND l.user_id <> ?2 AND ${notBlockedSql('l.user_id', '?2')} ORDER BY l.created_at DESC LIMIT 3`
     ).bind(id, me.id).all()).results || []).map(x => ({ handle: x.handle, name: x.name || x.handle }));
     return json({ workout: out });
   } },
