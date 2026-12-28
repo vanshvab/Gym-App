@@ -38,8 +38,8 @@ function plansGymSet(g){viewSet('plans.gym',g);haptic('tap');render()}
    and the folder grows out of its tile into a card holding everything in it; a tap on the veil, its ✕, Back or Esc shrink
    it back into the tile.
    Which folder is open is kept on the list's own place in NAV, not as a view choice: a popup is open for one visit
-   (Vanshvab, 28 Dec: «коли я відкрив спорт і мої програми… папка показалася в відкритому стані по дефолту» — it was
-   stored, synced, and stood open by itself the next day). A screen opened over the list leaves that place under it,
+   (Vanshvab, 28 Dec: on opening My programs a folder stood open by default — it was stored as a choice, synced,
+   and came back by itself the next day). A screen opened over the list leaves that place under it,
    so Back lands in the open folder; leaving the list, another tab or a reload take the place, and the folder, away. */
 function plansNavAt(){for(let i=NAV.length-1;i>=0;i--){const e=NAV[i];if(e&&e.screen==='plans')return e}return null}
 function plansOpenId(){const e=plansNavAt();return e&&e.params&&e.params.open||''}
