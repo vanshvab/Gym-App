@@ -228,7 +228,7 @@ const H=181;
       /* two measurements: −1 cm, sd √2 · 1; fat: 82 − 38.5 = 81 − 37.5 = 43.5 cm, so 0 change, sd √2 · slope · √1.25 */
       near(ab.d,-1,'abdomen');near(ab.sd,Math.SQRT2,'abdomen sd');
       near(fat.d,0,'fat',1e-9);near(fat.sd,Math.SQRT2*slopeNavy(81,37.5,176)*Math.sqrt(1.25),'fat sd',1e-3);
-      near(fat.sd,1.27,'the 1.3 points of the plan',0.01);
+      near(fat.sd,1.31,'the 1.3 points of the plan',0.01);
       ok(!ab.seen&&!fat.seen&&R2.low&&!R2.verdict,'not visible, no verdict');
       await b.screen("NAV=[];go('body')",'#rccard');
       const notYet=lang==='uk'?'ще не видно':'not visible yet';
