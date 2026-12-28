@@ -207,6 +207,11 @@ if(typeof document!=='undefined'&&document.addEventListener){
     if(FORMT)clearTimeout(FORMT);
     FORMT=setTimeout(uiFormKeep,FORM_WAIT);
   };
+  /* Back pressed within the quarter of a second: the timer would find the screen left and keep nothing, so what was typed
+     last was lost and an older draft came back. A finger down, or a click made with a key, keeps it first. */
+  const flush=function(){if(FORMT)uiFormKeep()};
+  document.addEventListener('pointerdown',flush,true);
+  document.addEventListener('click',flush,true);
   document.addEventListener('input',touch,true);
   document.addEventListener('change',touch,true);
   /* The two that matter on a phone. visibilitychange fires when the app goes
