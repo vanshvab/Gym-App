@@ -53,7 +53,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
     is(rows[0],{id:FB,on:true},lang+': the plan that is on stands first, marked');
     ok(rows.some(r=>r.id===UL&&!r.on),lang+': the earlier plan is listed, not marked');
 
-    await p.click('.plrow[data-plan="'+UL+'"]');
+    await p.click('.plrow[data-plan="'+UL+'"]');await p.waitForTimeout(150);await p.click('#plvmore');
     await p.waitForTimeout(150);
     must(await p.$('#scrim [data-act="play"]'),'the plan sheet did not open with a Continue action');
     const acts=await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)");
@@ -68,7 +68,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
 
     /* 4a. Duplicate: a copy next to it, not on, the same days from week one. */
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plrow');
-    await p.click('.plrow[data-plan="'+UL+'"]');await p.waitForTimeout(120);
+    await p.click('.plrow[data-plan="'+UL+'"]');await p.waitForTimeout(150);await p.click('#plvmore');await p.waitForTimeout(120);
     await p.click('#scrim [data-act="copy"]');await p.waitForTimeout(150);
     const dup=await a.value("(function(){const o=ST.mesos.find(m=>m.id==='"+UL+"'),c=ST.mesos[ST.mesos.length-1];"+
       "return{name:c.name,on:c.active,same:JSON.stringify(c.days.map(d=>d.slots.map(s=>s.exId)))===JSON.stringify(o.days.map(d=>d.slots.map(s=>s.exId))),id:c.id,ses:ST.sessions.filter(s=>s.mesoId===c.id).length}})()");
@@ -76,7 +76,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
 
     /* 4b. Archive the copy: out of the list, into the archive, kept on reload. */
     await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow[data-plan="'+dup.id+'"]');
-    await p.click('.plrow[data-plan="'+dup.id+'"]');await p.waitForTimeout(120);
+    await p.click('.plrow[data-plan="'+dup.id+'"]');await p.waitForTimeout(150);await p.click('#plvmore');await p.waitForTimeout(120);
     await p.click('#scrim [data-act="archive"]');await p.waitForTimeout(150);
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow');
@@ -90,7 +90,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
 
     /* 4d. Delete the program: asked first, gone after, sessions untouched, tombstone left. */
     await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow[data-plan="'+FB+'"]');
-    await p.click('.plrow[data-plan="'+FB+'"]');await p.waitForTimeout(120);
+    await p.click('.plrow[data-plan="'+FB+'"]');await p.waitForTimeout(150);await p.click('#plvmore');await p.waitForTimeout(120);
     await p.click('#scrim [data-act="delete"]');await p.waitForTimeout(120);
     is(await a.value("ST.mesos.some(m=>m.id==='"+FB+"')"),true,lang+': delete asks before anything goes');
     await p.click('#scrim .btn.danger, #scrim .btn.primary');await p.waitForTimeout(150);

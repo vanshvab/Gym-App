@@ -494,7 +494,9 @@ function peLastLine(m,di,si){
   const x=planLast(m,di,si);
   return x?'<p class="sm muted num pelast">'+esc(t('train.peLast',{date:fmtD(x.date),v:peSetsText(m.days[di].slots[si].exId,x.sets)}))+'</p>':'';
 }
-function peSlot(di,si){
+/* o.sets: the sets of this week as a row of their own, for the program's own page (ui/plan-view.js), where the list has no
+   −/+ of its own so that a scroll cannot change a number. */
+function peSlot(di,si,o){
   const m=peM(), sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return;
   window.__pe={di,si,open:null};
   const ex=exById(sl.exId), rest=restFor(sl), tk=exTrack(ex);
@@ -506,6 +508,10 @@ function peSlot(di,si){
        to recover from, so neither row is drawn. Showing "Reps 1-1" and
        "Rest 2:30" beside a warm-up is what started this. */
     peLastLine(m,di,si)+'<div class="pegroup">'+
+      (o&&o.sets&&trackHasSets(tk)?'<div class="perow pesets" id="pe_r_sets"><span class="grow">'+esc(t('plans.viewSets'))+'</span>'+
+        '<button type="button" class="iconbtn sm" id="pe_sm" aria-label="'+esc(t('plans.viewFewer'))+'" onclick="pvSets(-1)">'+icon('minus',18)+'</button>'+
+        '<b class="num" id="pe_sv">'+plannedSets(m,di,si,viewWeek(m))+'</b>'+
+        '<button type="button" class="iconbtn sm" id="pe_sp" aria-label="'+esc(t('plans.viewMoreSets'))+'" onclick="pvSets(1)">'+icon('plus',18)+'</button></div>':'')+
       (trackHasReps(tk)?
         '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">Повторення</span><b class="num" id="pe_rv">'+sl.repLow+'–'+sl.repHigh+'</b>'+icon('fwd',14)+'</button>':
         '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">'+(tk==='time'?'Час утримання':'Тривалість')+'</span><b class="num" id="pe_rv">'+slotAmount(sl)+'</b>'+icon('fwd',14)+'</button>')+
