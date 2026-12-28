@@ -42,7 +42,7 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
   try{
     await t('Sport, Manage, Gear: the way in is the first row (the calendar stands above, on the screen itself), and an empty list says what to do',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
-      const l=await ev(()=>[...document.querySelector('.gr-in').closest('.k-list').querySelectorAll('.k-label')].slice(0,2).map(e=>e.textContent));is(l,['Спорядження','Garmin Connect']);
+      const l=await ev(()=>[...document.querySelector('.gr-in').closest('.k-list').querySelectorAll('.k-label')].slice(0,2).map(e=>e.textContent));is(l,['Спорядження','Погода надворі']);
       await p.locator('.gr-in').click();await wait();is(await cur(),'gear');await btn('Додати річ').click();await wait();is(await cur(),'gearEdit');
     });
     await t('a new thing: all eight kinds are on the screen at once, none waits behind a sideways scroll',async()=>{
@@ -149,6 +149,7 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
   await t('no other file reads the gear or the name a file gives it: not an AI, a coach, a friend, a card, the research or the server',()=>{
     const R=path.join(__dirname,'..'), may=['public/js/core/gear-keep.js','public/js/core/store.js','public/js/core/private.js','public/js/domain/gear.js','public/js/data/sync.js','public/js/data/consent.js',
       'public/js/ui/screen-gear.js','public/js/ui/screen-consent.js','public/js/ui/screen-access.js','public/js/ui/screen-act.js','public/js/ui/screen-sport.js','public/js/ui/screen-train.js','public/js/ui/nav.js','public/js/app.js',
+      'public/js/data/wipe.js',         // erase by choice: counts the things and takes them out
       'public/js/ui/screen-links.js',   // tells the owner what a thing loses before a service's workouts go
       'worker/links.js'];               // only takes out the choices made on those workouts
     const own=[...fs.readFileSync(path.join(R,'public/js/domain/gear.js'),'utf8').matchAll(/^(?:const|function) (gear\w+)/gm)].map(m=>m[1]).concat('gearN','gearJoin','gearAny');ok(own.length>40,'the names were not read');
