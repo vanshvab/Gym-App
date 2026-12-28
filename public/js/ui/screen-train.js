@@ -1962,7 +1962,7 @@ function jpSheet(update){
         uiSeg({items:L,cur:jp[id]==null?null:String(jp[id]),act:"jpSet('"+esc(id)+"',{v})",id:'jp-'+id,label:exTitle(id)})+
         /* "It hurt": which joint, one tap, right under it */
         (jp[id]===2?'<div class="jp-where"><span class="tiny dim">'+esc(t('fbk.jWhere'))+'</span>'+
-          uiChips(JP_JOINTS.map(a=>[a,t(JP_JOINT_KEY[a])]),(d.jpj&&d.jpj[id])||'','jpJoint')+'</div>':'')+'</div>').join('')+'</div>').join('')+'</div>'+
+          uiChips(JP_JOINTS.map(a=>[a,t(JP_JOINT_KEY[a])]),(d.jpj&&d.jpj[id])||'','jpJoint')+docRow(true)+'</div>':'')+'</div>').join('')+'</div>').join('')+'</div>'+
     '<div class="jp-bar">'+uiBtn(t('fbk.jSkip'),'jpDone(false)','',' id="jp_skip"')+uiBtn(t('fbk.jDone'),'jpDone(true)','primary',' id="jp_done"')+'</div>');
 }
 function jpSet(id,v){
@@ -2049,7 +2049,7 @@ function fbkResSheet(){
       '<div class="fbk-to">'+exPic(to,40,{place:'feedback'})+'<span class="fbk-rl"><b>'+esc(exShown(to))+'</b><small>'+esc(swapWhyKeys(o.why).map(k=>t(k)).join(' · '))+'</small></span></div>'+
       uiSeg({items:[['keep',t('fbk.keep')],['swap',t('fbk.swap')]],cur:o.pick,act:'fbkOffer('+i+',{v})',id:'fbko-'+i,label:t('fbk.choose',{ex:exTitle(o.exId)})})+
       (o.pick?'<p class="tiny dim">'+esc(o.pick==='swap'?t('fbk.swapped',{ex:exShown(to)}):t('fbk.kept'))+'</p>':'')+
-      '<p class="tiny muted">'+esc(t('fbk.doctor'))+'</p></div>';
+      '<p class="tiny muted">'+esc(t('fbk.doctor'))+'</p>'+(o.lvl>=2?docRow(true):'')+'</div>';
   });
   if(m&&mesoSignals(m).endNow)h+='<p class="sm">'+esc(t('fbk.endNow'))+'</p>'+
     '<button class="btn block primary" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';
