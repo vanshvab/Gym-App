@@ -78,9 +78,9 @@ function plvAmount(s,tk){return!trackHasReps(tk)?fmtLen(slotSec(s)):s.repLow===s
 /* Which exercises are open, per program: "id:0.1,2.0". A view choice, so it is kept (core/view.js). */
 function plvOpenSet(id){const v=String(viewOf('plans.openEx','')),i=v.indexOf(':');return v.slice(0,i)===id?v.slice(i+1).split(',').filter(Boolean):[]}
 function plvToggle(id,di,si){
-  const k=di+'.'+si, a=plvOpenSet(id), i=a.indexOf(k);
-  if(i<0)a.push(k);else a.splice(i,1);
-  viewSet('plans.openEx',id+':'+a.join(','));haptic('tap');plvRedraw();
+  /* an accordion: opening one closes the one that was open (Vanshvab, 28 Dec: «відкриватися акордеоном») */
+  const k=di+'.'+si, open=plvOpenSet(id).indexOf(k)>=0;
+  viewSet('plans.openEx',id+':'+(open?'':k));haptic('tap');plvRedraw();
 }
 /* One exercise, closed to a single line by default; a tap on it opens its sets (Vanshvab, 28 Dec: «по кліку … відкривалися
    всі підходи … згорнуте по дефолту»). The page shows it to read; the edit screen shows the same card with its settings
@@ -95,20 +95,51 @@ function plvCard(m,di,si,w,edit){
   const nb=(lab,mk,row)=>edit?'<button type="button" class="n"'+(mk?' data-t="'+mk+'"':'')+' aria-label="'+esc(t('plans.setType',{n:lab}))+'" onclick="plvTypeSheet('+di+','+si+','+row+')">'+(mk||lab)+'</button>':
     '<span class="n"'+(mk?' data-t="'+mk+'"':'')+'>'+(mk||lab)+'</span>';
   const unit=x=>trackHasReps(tk)?t('plans.repsUnit',{r:x}):x;
-  const row=(lab,mk,r,txt)=>'<div class="plrow2'+(r<0?' plwarm':'')+'"'+(edit&&(r<0||n>1)?' data-del="'+delKey('','',function(){return plvSwipeDel(di,si,r)},t('train.setRemoved',{n:r<0?'W':r+1}))+'"':'')+'>'+nb(lab,mk,r)+'<span class="plrow2-t">'+esc(txt)+'</span>'+
-    (mk&&mk!=='W'?'<span class="plrow2-k">'+esc(t('plans.fin'+mk))+'</span>':'')+'</div>';
-  const body=!open?'':
-    (edit&&hs?'<div class="exchips">'+
-      (trackHasReps(tk)?'<button type="button" class="chipbtn" data-act="reps" onclick="plvEditSlot('+di+','+si+',\'reps\')"><span>'+esc(t('plans.chipReps',{r:amt}))+'</span></button>':
-        '<button type="button" class="chipbtn" data-act="reps" onclick="plvEditSlot('+di+','+si+',\'reps\')"><span>'+esc(amt)+'</span></button>')+
-      '<button type="button" class="chipbtn" data-act="rest" onclick="plvEditSlot('+di+','+si+',\'rest\')">'+icon('timer',16)+'<span>'+esc(fmtDur(restFor(s)))+'</span></button>'+
-      '<button type="button" class="chipbtn" data-act="note" onclick="plvEditSlot('+di+','+si+')">'+icon('note',16)+'<span>'+esc(s.note?s.note:t('plans.noteChip'))+'</span></button></div>':
-      (!edit&&s.note?'<p class="tiny dim plx-note">'+esc(s.note)+'</p>':''))+
-    '<div class="plsets">'+
-      (warm.length?'<div class="plxsec">'+esc(t('plans.secWarm'))+'</div>'+warm.map((r,i)=>row('W','W',-1-i,unit(r))).join(''):'')+
-      (warm.length?'<div class="plxsec">'+esc(t('plans.secWork'))+'</div>':'')+
-      Array.from({length:n},(_,i)=>row(i+1,mark(i),i,unit(amt))).join('')+'</div>'+
-    (edit&&hs&&n<SLOT_MAX?'<button type="button" class="btn sm block plx-add" data-act="addset" onclick="plvSet('+di+','+si+',1)">'+icon('plus',16)+esc(t('plans.addSet'))+'</button>':'');
+  const D="'+di+','+si+'";
+  const step=(fn,v,lo,hi,lab)=>'<span class="plstep"><button type="button" class="iconbtn sm" aria-label="'+esc(t('plans.less',{x:lab}))+'" onclick="'+fn+'(-1)"'+(v<=lo?' disabled':'')+'>'+icon('minus',16)+'</button>'+
+    '<b class="num">'+v+'</b><button type="button" class="iconbtn sm" aria-label="'+esc(t('plans.more',{x:lab}))+'" onclick="'+fn+'(1)"'+(v>=hi?' disabled':'')+'>'+icon('plus',16)+'</button></span>';
+  const lastK=tc?(s.tech.scope==='all'?t('plans.allSets',{k:t('plans.fin'+tc)}):t('plans.fin'+tc)):t('plans.lastNone');
+  const line=(lab,val,on,cap,act)=>'<'+(on?'button type="button"':'div')+' class="plset-r"'+(act?' data-act="'+act+'"':'')+(on?' onclick="'+on+'"':'')+'><span class="plset-l"><span>'+esc(lab)+'</span>'+(cap?'<small>'+esc(cap)+'</small>':'')+'</span>'+
+    '<span class="plset-v">'+val+'</span>'+(on?'<span class="plset-c">'+icon('fwd',14)+'</span>':'')+'</'+(on?'button':'div')+'>';
+  let body='';
+  if(open&&edit){
+    if(PLV_VAR==='c')body=
+      /* C: the live workout's set table (ui/screen-train.js .sets/.setrow), Hevy's logic: a row per set, the type on its
+         number, reps in the row, Add set under it, a swipe takes a set away */
+      '<div class="exchips"><button type="button" class="chipbtn" data-act="rest" onclick="plvEditSlot('+di+','+si+',\'rest\')">'+icon('timer',16)+'<span>'+esc(t('plans.cardRest',{t:fmtDur(restFor(s))}))+'</span></button>'+
+        '<button type="button" class="chipbtn" data-act="note" onclick="plvEditSlot('+di+','+si+')">'+icon('note',16)+'<span>'+esc(s.note?s.note:t('plans.noteChip'))+'</span></button></div>'+
+      '<div class="sets plc"><div class="sethead"><span>'+esc(t('plans.colSet'))+'</span><span>'+esc(trackHasReps(tk)?t('plans.colReps'):t('plans.colTime'))+'</span></div>'+
+        warm.map((r,i)=>'<div class="setrow plwarm" data-del="'+delKey('','',function(){return plvSwipeDel(di,si,-1-i)},t('train.setRemoved',{n:'W'}))+'">'+nb('W','W',-1-i)+
+          '<button type="button" class="plc-v dim" onclick="plvTypeSheet('+di+','+si+','+(-1-i)+')">'+esc(r)+'</button></div>').join('')+
+        Array.from({length:n},(_,i)=>'<div class="setrow"'+(n>1?' data-del="'+delKey('','',function(){return plvSwipeDel(di,si,i)},t('train.setRemoved',{n:i+1}))+'"':'')+'>'+nb(i+1,mark(i),i)+
+          '<button type="button" class="plc-v" aria-label="'+esc(t('plans.repsOf',{n:i+1}))+'" onclick="plvEditSlot('+di+','+si+',\'reps\')">'+esc(amt)+'</button></div>').join('')+'</div>'+
+      (hs&&n<SLOT_MAX?'<button type="button" class="btn sm block plx-add" data-act="addset" onclick="plvSet('+di+','+si+',1)">'+icon('plus',16)+esc(t('plans.addSet'))+'</button>':'');
+    else body=PLV_VAR==='b'?
+      /* B: the sets as a strip of their letters, then the three values as tiles */
+      '<div class="plstrip">'+warm.map((r,i)=>nb('W','W',-1-i)).join('')+Array.from({length:n},(_,i)=>nb(i+1,mark(i),i)).join('')+
+        (hs&&n<SLOT_MAX?'<button type="button" class="n plstrip-add" data-act="addset" aria-label="'+esc(t('plans.addSet'))+'" onclick="plvSet('+di+','+si+',1)">'+icon('plus',16)+'</button>':'')+'</div>'+
+      '<p class="tiny dim plstrip-cap">'+esc([warm.length?t('plans.warmN',{n:warm.length})+' ('+warm.join(' · ')+')':'',t('plans.workN',{n:n})].filter(Boolean).join(' · '))+'</p>'+
+      '<div class="pltiles">'+
+        '<button type="button" class="pltile" data-act="reps" onclick="plvEditSlot('+di+','+si+',\'reps\')"><small>'+esc(trackHasReps(tk)?t('plans.colReps'):t('plans.colTime'))+'</small><b>'+esc(amt)+'</b></button>'+
+        (hs?'<button type="button" class="pltile" data-act="rest" onclick="plvEditSlot('+di+','+si+',\'rest\')"><small>'+esc(t('plans.rowRest'))+'</small><b>'+esc(fmtDur(restFor(s)))+'</b></button>':'')+
+        '<button type="button" class="pltile" data-act="note" onclick="plvEditSlot('+di+','+si+')"><small>'+esc(t('plans.noteChip'))+'</small><b>'+esc(s.note?t('plans.noteYes'):t('plans.noteAdd'))+'</b></button></div>':
+      /* A: one settings list, one value column */
+      '<div class="plset">'+
+        (hs?line(t('plans.rowWork'),step('plvSetStep.bind(null,'+di+','+si+')',n,1,SLOT_MAX,t('plans.rowWork')),'','','sets'):'')+
+        line(trackHasReps(tk)?t('plans.colReps'):t('plans.colTime'),'<b>'+esc(amt)+'</b>','plvEditSlot('+di+','+si+',\'reps\')','','reps')+
+        (hs&&trackHasReps(tk)?line(t('plans.secWarm'),step('plvWarmStep.bind(null,'+di+','+si+')',warm.length,0,SLOT_MAX,t('plans.secWarm')),'',warm.length?unit(warm.join(' · ')):t('plans.warmNone'),'warm'):'')+
+        (hs?line(t('plans.rowRest'),'<b>'+esc(fmtDur(restFor(s)))+'</b>','plvEditSlot('+di+','+si+',\'rest\')','','rest'):'')+
+        (hs&&trackHasReps(tk)?line(t('plans.rowLast'),'<b>'+esc(lastK)+'</b>','plvTypeSheet('+di+','+si+','+(n-1)+')','','last'):'')+
+        line(t('plans.noteChip'),'<b class="plset-note">'+esc(s.note||t('plans.noteAdd'))+'</b>','plvEditSlot('+di+','+si+')','','note')+
+      '</div>';
+  }else if(open){
+    body=(s.note?'<p class="tiny dim plx-note">'+esc(s.note)+'</p>':'')+'<div class="plset">'+
+      (hs?line(t('plans.rowWork'),'<b>'+n+'</b>','','',''):'')+
+      line(trackHasReps(tk)?t('plans.colReps'):t('plans.colTime'),'<b>'+esc(amt)+'</b>','','','')+
+      (warm.length?line(t('plans.secWarm'),'<b>'+warm.length+'</b>','',unit(warm.join(' · ')),''):'')+
+      (hs?line(t('plans.rowRest'),'<b>'+esc(fmtDur(restFor(s)))+'</b>','','',''):'')+
+      (tc?line(t('plans.rowLast'),'<b>'+esc(lastK)+'</b>','','',''):'')+'</div>';
+  }
   return'<section class="exblock plxe'+(g?' ss':'')+(open?' open':'')+'" data-slot="'+di+'.'+si+'" data-ex="'+esc(s.exId)+'">'+
     (g&&(si===0||m.days[di].slots[si-1].ss!==g)?'<div class="sstag"><b>'+plvSsLetter(m,di,g)+'</b>'+esc(t('plans.ssTag'))+'</div>':'')+
     '<div class="exhead"><button type="button" class="plx-hb" aria-expanded="'+open+'" onclick="plvToggle(\''+m.id+'\','+di+','+si+')">'+exPic(e,34,{place:'plan'})+
@@ -174,6 +205,9 @@ function plvTypeSheet(di,si,row){
 }
 /* A set swiped away in the edit screen goes at once, as a set in the live workout does, and the toast offers it back;
    leaving without Save still puts everything back. Returns the undo. */
+let PLV_VAR='a';
+function plvSetStep(di,si,d){plvSet(di,si,d)}
+function plvWarmStep(di,si,d){const m=plvEditM();if(!m)return;planSetWarm(m,di,si,planWarmReps(m,di,si).length+d);haptic('tap');plvRedraw()}
 function plvSwipeDel(di,si,row){
   const m=plvEditM(), s=m&&m.days[di]&&m.days[di].slots[si]; if(!s)return null;
   const w=viewWeek(m), n=plannedSets(m,di,si,w), wu=s.wu;
