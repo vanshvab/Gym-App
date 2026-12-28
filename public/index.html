@@ -4241,6 +4241,9 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .exvid-cap b{font-size:15px;line-height:20px;overflow-wrap:anywhere}
 .exvid-cap span{font-size:13px;line-height:18px;color:var(--fg-2);overflow-wrap:anywhere}
 .exvid-frame{display:block;width:100%;height:100%;border:0}
+/* our own clip: its first frame fills the box and the play button stands over it (EXVID_OWN) */
+.exvid.own .exvid-play{background:none}
+video.exvid-frame{object-fit:cover;background:var(--tile-2)}
 .extech{margin-top:var(--sp-3)}
 .techsec{margin-top:24px}
 .techsec:first-of-type{margin-top:0}
