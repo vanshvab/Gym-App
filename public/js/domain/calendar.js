@@ -11,7 +11,7 @@
    Everything else — done, partly, missed, which workout belongs to which plan, the load of a day — is worked out from
    the history on every read and never written.
 
-   Not here yet: what is sent to a watch (calSent) and the day's carbohydrates (calendar.md K5, K8). */
+   What of it goes to a watch: domain/watch-workout.js. Not here yet: the day's carbohydrates (calendar.md K5). */
 
 /* Under half of the plan does not count as it; 80–120 % is done (load-model.md 2.6). A weekly series is at most half a
    year; load per hour is read off six weeks; a race week is the race day and the six before it. @source S279 */

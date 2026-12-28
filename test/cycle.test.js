@@ -10,7 +10,7 @@
         ovulation day, a range that holds its own estimate, phases that never
         run backwards through a cycle);
      3. cases worked out by hand, written next to each.
-   The real Period Calendar history is held in test/cycle-import.test.js,
+   A whole Period Calendar history is held in test/cycle-import.test.js,
    through the real reader.
 
      node test/cycle.test.js                                                 */
@@ -187,10 +187,10 @@ t('a missed first day (a 56-day "cycle" in a 28-day person) is left out, with it
   const r=A.cycCycles(['2026-01-01','2026-01-29','2026-02-26'].map(s=>({start:s})).concat([{start:'2026-03-26',real:true},{start:'2026-05-21'},{start:'2026-06-18'}]));
   is(r.map(x=>[x.n,x.why]),[[28,null],[28,null],[28,null],[56,null],[28,null]]);
 });
-t('a pause of 794 days and a duplicate entry 4 days apart are left out; the cycle counts from the first entry',()=>{
-  /* 26 Feb → 11 Apr 2019 = 44 days: the 2 Mar entry is the same bleed */
-  const c=A.cycCycles(['2016-12-24','2019-02-26','2019-03-02','2019-04-11'].map(s=>({start:s})));
-  is(c.map(x=>[x.n,x.why]),[[794,'gap'],[4,'short'],[44,null]]);
+t('a pause of 314 days and a duplicate entry 4 days apart are left out; the cycle counts from the first entry',()=>{
+  /* 9 Mar → 14 Apr 2021 = 36 days: the 13 Mar entry is the same bleed */
+  const c=A.cycCycles(['2020-04-29','2021-03-09','2021-03-13','2021-04-14'].map(s=>({start:s})));
+  is(c.map(x=>[x.n,x.why]),[[314,'gap'],[4,'short'],[36,null]]);
 });
 t('a cycle that began a pregnancy is not a cycle length',()=>{
   const c=A.cycCycles([{start:'2026-01-01'},{start:'2026-01-30',preg:true},{start:'2026-11-20'}]);
@@ -309,15 +309,15 @@ t('a positive ovulation test draws the window whatever the count',()=>{
   is(A.cycPredict(m,'2026-11-14',{lh:['2026-11-12']}).steady,true);
 });
 
-/* ---------- audit 15 Dec: real first days from the de-identified Period Calendar
-   backup (test/fixtures/real/period-calendar-deidentified.pc, as the reader returns them) ---------- */
-const PC_2016=['2015-12-19','2016-01-21','2016-02-17','2016-03-22','2016-05-13','2016-07-12','2016-08-23','2016-09-24','2016-11-01','2016-12-24'];
-const NO_17FEB=['2015-12-19','2016-01-21','2016-03-22'];
-t('after a 794-day pause the 2016 cycles (33 to 60 days) showed "Follicular phase · Fertile 21–26 March": no window, no phase, "irregular" (C1)',()=>{
-  /* the forecast's cycles: 33 27 34 52 60 42 32 38 53; spread 33 days, far over 9 → irregular, not steady */
-  const m=A.cycModel(PC_2016.concat(['2019-02-26']).map(s=>({start:s})));
-  const p=A.cycPredict(m,'2019-03-05');
-  is(m.used,[33,27,34,52,60,42,32,38,53],'the 2016 cycles by hand');
+/* ---------- audit 15 Dec: first days of the made-up Period Calendar
+   backup (test/fixtures/made/period-calendar.pc, as the reader returns them) ---------- */
+const PC_2019=['2019-05-10','2019-06-16','2019-07-21','2019-08-22','2019-09-19','2019-10-19','2019-11-15','2019-12-17','2020-01-21','2020-02-25','2020-03-26','2020-04-29'];
+const NO_21JUL=['2019-05-10','2019-06-16','2019-08-22'];
+t('after a 314-day pause the cycles before it (27 to 37 days) showed "Follicular phase" and a fertile window: no window, no phase, "irregular" (C1)',()=>{
+  /* the forecast's cycles: 37 35 32 28 30 27 32 35 35 30 34; spread 10 days, over 9 → irregular, not steady */
+  const m=A.cycModel(PC_2019.concat(['2021-03-09']).map(s=>({start:s})));
+  const p=A.cycPredict(m,'2021-03-15');
+  is(m.used,[37,35,32,28,30,27,32,35,35,30,34],'the cycles before the pause by hand');
   is([m.steady,m.irregular,p.steady,p.irregular,p.fertile,p.phase],[false,true,false,true,null,'cycle']);
 });
 t('the steady 28 28 29 27 28 history showed "Fertile 3–8 June": the window is 1–13 June, the forecast’s uncertainty in it (C2)',()=>{
@@ -331,26 +331,26 @@ t('the steady 28 28 29 27 28 history showed "Fertile 3–8 June": the window is 
   is([p.next.date,p.next.lo,p.next.hi,p.fertile.from,p.fertile.to,p.fertile.how,p.ovulation.date],
      ['2026-06-22','2026-06-20','2026-06-25','2026-06-01','2026-06-13','calendar','2026-06-09']);
 });
-t('17 Feb 2016 not logged: the range read 24 Feb – 23 Jul, opening before the last period; the 61 is a possible missed entry (C5)',()=>{
-  /* 19 Dec → 21 Jan = 33, 21 Jan → 22 Mar = 61 ≥ 1.75 × 33 = 57.75 → missed. One cycle left, her 33:
-     variance 6.76 (nothing of her own yet), k = 6.76/8.41 = 0.8038; length (0.8038 × 29 + 33)/1.8038 = 31.22 → 31;
-     half t(0.90, 2) 1.886 × √(6.76 × 1.5544) = 6.11 → 5.55 early, 6.75 late → 6 and 7:
-     22 Mar + 31 = 22 Apr, 16–29 Apr. */
-  const m=A.cycModel(NO_17FEB.map(s=>({start:s})));
-  is(m.cycles.map(c=>[c.n,c.why]),[[33,null],[61,'missed']]);
-  const p=A.cycPredict(m,'2016-04-01');
-  is([p.next.date,p.next.lo,p.next.hi],['2016-04-22','2016-04-16','2016-04-29']);
-  /* she confirms the 61 was real: 33 and 61. Her mean (0.8909 × 33 + 61)/1.8909 = 47.81; her own variance 392
-     is far over what is typical, so it stands; k = 1/2; length (14.5 + 90.40)/2.3909 = 43.87 → 44 = 5 May;
-     half 1.638 × √(392 × 1.4183) = 38.6 → 25.7 early, 61.9 late: 9 Apr … held to day 90, 20 Jun */
-  const r=A.cycModel([{start:'2015-12-19'},{start:'2016-01-21',real:true},{start:'2016-03-22'}]);
-  const q=A.cycPredict(r,'2016-04-01');
-  is([r.used,q.next.date,q.next.lo,q.next.hi],[[33,61],'2016-05-05','2016-04-09','2016-06-20']);
+t('21 Jul 2019 not logged: the range opened before the last period; the 67 is a possible missed entry (C5)',()=>{
+  /* 10 May → 16 Jun = 37, 16 Jun → 22 Aug = 67 ≥ 1.75 × 37 = 64.75 → missed. One cycle left, her 37:
+     variance 6.76 (nothing of her own yet), k = 6.76/8.41 = 0.8038; length (0.8038 × 29 + 37)/1.8038 = 33.44 → 33;
+     half t(0.90, 2) 1.886 × √(6.76 × 1.5544) = 6.11 → 5.59 early, 6.71 late → 6 and 7:
+     22 Aug + 33 = 24 Sep, 18 Sep – 1 Oct. */
+  const m=A.cycModel(NO_21JUL.map(s=>({start:s})));
+  is(m.cycles.map(c=>[c.n,c.why]),[[37,null],[67,'missed']]);
+  const p=A.cycPredict(m,'2019-09-01');
+  is([p.next.date,p.next.lo,p.next.hi],['2019-09-24','2019-09-18','2019-10-01']);
+  /* she confirms the 67 was real: 37 and 67. Her mean (0.8909 × 37 + 67)/1.8909 = 52.87; her own variance 450
+     is far over what is typical, so it stands; k = 1/2; length (14.5 + 99.96)/2.3909 = 47.87 → 48 = 9 Oct;
+     half 1.638 × √(450 × 1.4183) = 41.4 → 27.7 early, 65.8 late: 11 Sep … held to day 90, 20 Nov */
+  const r=A.cycModel([{start:'2019-05-10'},{start:'2019-06-16',real:true},{start:'2019-08-22'}]);
+  const q=A.cycPredict(r,'2019-09-01');
+  is([r.used,q.next.date,q.next.lo,q.next.hi],[[37,67],'2019-10-09','2019-09-11','2019-11-20']);
 });
-t('a second "Started" on 24 Mar 2016 during the 22 Mar bleed moved every day number by 2: the count stays on 22 Mar (C16)',()=>{
-  const m=A.cycModel(NO_17FEB.concat(['2016-03-24']).map(s=>({start:s})));
-  is(m.last,'2016-03-22');
-  is(A.cycPredict(m,'2016-04-01').day,11);
+t('a second "Started" on 24 Aug 2019 during the 22 Aug bleed moved every day number by 2: the count stays on 22 Aug (C16)',()=>{
+  const m=A.cycModel(NO_21JUL.concat(['2019-08-24']).map(s=>({start:s})));
+  is(m.last,'2019-08-22');
+  is(A.cycPredict(m,'2019-09-01').day,11);
 });
 
 /* 22 Dec, a tester: «У людей може бути не стабільний цикл… він очікує що програма навчиться по них і буде працювати

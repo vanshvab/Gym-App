@@ -7,28 +7,31 @@
 /* what waits for the owner's yes is switched off in the app (WKO_ON, domain/one-week.js) and on in this file */
 const boot0=require('./start-plan-boot.js'), boot=(n,e)=>{const Y=boot0(n+',WKO_ON',e);Object.keys(Y.WKO_ON).forEach(k=>{Y.WKO_ON[k]=true});return Y};
 const NAMES='blank,save,addDays,thrSet,calList,calGet,calSet,calSkip,calStatus,prepGet,prepList,prepEntries,prepRebuild,prepByHand,normalizePrep,addEvent,illStart,illEnd,illNow,learnRead,'+
-  'stpMake,stpOn,stpAsk,stpAgain,stpKm,stpWeek,stpSofter,stpSofterDo,stpFeelSet,stpDecided,staMissed,staTired,staMore,staMove,staOut,staEasy,staSwap,staLeave,staUndo,staSigns,staGym,staStrip';
+  'stpMake,stpOn,stpAsk,stpAgain,stpKm,stpWeek,stpSofter,stpSofterDo,stpFeelSet,stpDecided,staMissed,staTired,staMore,staMove,staOut,staEasy,staSwap,staLeave,staUndo,staSigns,staGym,staStrip,stfC25kMake,soreCheck';
 const T='2026-12-14';      // a Monday
 let X=boot(NAMES), pass=0, fail=0;
 const L=[],t=(n,f)=>L.push([n,f]), J=x=>JSON.stringify(x), copy=x=>JSON.parse(J(x));
 const is=(a,b,m)=>{if(J(a)!==J(b))throw new Error((m?m+': ':'')+'got '+J(a)+' want '+J(b))}, ok=(c,m)=>{if(!c)throw new Error(m||'not so')};
 const day=(n,from)=>{const x=new Date((from||T)+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}, gap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const TUE=day(1),WED=day(2),THU=day(3),FRI=day(4),SAT=day(5),SUN=day(6);
+/* swims of 1.2, 1.5 and 2 km (Tue, Thu, Sun), a critical swim speed of 1.0 m/s: Tue tempo 1.4, Thu easy 1.4, Sun long 1.8 km */
+const SWIM={sport:'swim',km:1.5,date:'2027-03-01',days:[1,3,6],size:'easy',name:''};
 function made(o){
   o=Object.assign({sport:'run',km:42.2,date:'2027-04-04',days:[1,3,5,6],size:'mid'},o);X.fresh(T);const run=o.sport==='run';
-  for(let w=1;w<15;w++)(run?[[1,12],[3,12],[6,16]]:[[2,40],[4,40],[6,60]]).forEach(([d,km],i)=>X.ST.activities.push({id:'h'+w+i,type:o.sport,date:day(d-7*w),dist:km,dur:km*(run?6:2.4),source:'garmin'}));
+  const sw=o.sport==='swim';if(sw&&!o.feel)X.ST.thr={c:{id:'c',kind:'css',sport:'swim',v:1,from:'2026-01-01',at:1,src:'typed',off:false}};
+  for(let w=1;w<15;w++)(run?[[1,12],[3,12],[6,16]]:sw?[[1,1.2],[3,1.5],[6,2]]:[[2,40],[4,40],[6,60]]).forEach(([d,km],i)=>X.ST.activities.push({id:'h'+w+i,type:o.sport,date:day(d-7*w),dist:km,dur:km*(run?6:sw?22:2.4),source:'garmin'}));
   const p=X.stpMake(o);ok(p,'ASSUMPTION BROKEN: no plan');return p;
 }
 const SQUAT='s_back_squat', BENCH='s_bench_press';
 const HALF={km:21.1,days:[1,3,6]};
 const plan=p=>X.stpWeek(p,p.weeks[0]).map(r=>[gap(T,r.date),r.x.kind,r.x.dist]);
 let N=0;
-const run=(date,km,o)=>X.ST.activities.push(Object.assign({id:'a'+N++,type:'run',date:date,dist:km,dur:km*6,source:'garmin'},o));
+const run=(date,km,o)=>X.ST.activities.push(Object.assign({id:'a'+N++,type:'run',date:date,dist:km,dur:km*(o&&o.type==='swim'?22:6),source:'garmin'},o));
 /* this week as planned up to `now`, but for the weekdays in `not` */
 const go=(p,now,not)=>{X.at(now);X.stpWeek(p,p.weeks[0]).forEach(r=>{if(r.date<now&&(not||[]).indexOf(gap(T,r.date))<0)run(r.date,r.x.dist,{type:p.sports[0]})})};
 /* thirty nights of 7:20 and 60 ms give or take, then this one */
 const night=(now,sleep,hrv)=>{X.ST.daily={};for(let i=1;i<31;i++)X.ST.daily[day(-i,now)]={sleep:{total:440+(i%2?10:-10)},hrv:60+(i%2?3:-3)};X.ST.daily[now]={sleep:{total:sleep||440},hrv:hrv||60}};
-const on=()=>X.stpOn('run')||X.stpOn('bike');
+const on=()=>X.stpOn('run')||X.stpOn('bike')||X.stpOn('swim');
 
 /* ---------- one missed ---------- */
 t('the first one of the week missed: next morning the free day before the next run is offered, and nothing moves by itself',()=>{
@@ -151,9 +154,33 @@ t('a ride missed and a tired ride: the same rules',()=>{
   /* Tue tempo 42, Thu easy 41, Sun long 66 */
   const p=made({sport:'bike',km:100,days:[1,3,6]});is(plan(p),[[1,'tempo',42],[3,'easy',41],[6,'long',66]],'ASSUMPTION BROKEN');go(p,WED,[1]);const a=X.stpAsk(p);is([a.k,a.to],['missed',WED]);X.staMove(p,a);is(plan(on()),[[2,'tempo',42],[3,'easy',41],[6,'long',66]]);
   const q=made({sport:'bike',km:100,days:[1,3,6]});X.at(TUE);night(TUE,300);X.staSwap(q,X.stpAsk(q));is(plan(on()),[[1,'easy',41],[3,'tempo',42],[6,'long',66]])});
+/* ---------- in the water ---------- */
+const metres=st=>st.reduce((a,x)=>a+(Array.isArray(x[1])?x[0]*metres(x[1]):x[4]==='m'?x[1]:0),0);
+t('a swim missed: moved and taken back like a run, its pieces in metres',()=>{
+  const p=made(SWIM);is(plan(p),[[1,'tempo',1.4],[3,'easy',1.4],[6,'long',1.8]],'ASSUMPTION BROKEN');go(p,WED,[1]);const a=X.stpAsk(p);is([a.k,a.from,a.to],['missed',TUE,WED]);
+  const u=X.staMove(p,a);is(plan(on()),[[2,'tempo',1.4],[3,'easy',1.4],[6,'long',1.8]]);is(metres(on().weeks[0].slots[0].st),1400);X.staUndo(u);is(plan(on())[0],[1,'tempo',1.4])});
+t('a short night before a fast swim: the days change places, or the same metres easy at the swim\'s own pace',()=>{
+  const p=made(SWIM);X.at(TUE);night(TUE,300);const a=X.stpAsk(p);is([a.k,a.first,a.swap.date],['tired','swap',THU]);
+  /* 80-88 % of the critical swim speed, 1400 m at 0.84 m/s = 27.8 min */
+  is([a.easy.k,a.easy.km,a.easy.min,a.easy.st],['easy',1.4,28,[['work',1400,80,88,'m']]]);X.staSwap(p,a);is(plan(on()),[[1,'easy',1.4],[3,'tempo',1.4],[6,'long',1.8]]);
+  /* with a running pace known and no swim speed the easy one is minutes and metres, never the run's pace */
+  const q=made(Object.assign({feel:1},SWIM));X.thrSet('pace','run',4,'2026-01-01');X.at(TUE);night(TUE,300);const b=X.staTired(q);is([b.easy.km,b.easy.st,b.easy.zone,b.easy.min],[1.4,null,2,31],'1.4 km at 22 min a km')});
+t('a swim over the plan: 600 m more is the biggest step, 700 m is more than planned',()=>{
+  const p=made(SWIM);run(TUE,1.4,{type:'swim'});run(THU,1.4,{type:'swim'});run(SAT,2.4,{type:'swim'});X.at(SUN);is(X.staMore(p),null,'5.2 of 4.6');run(SUN,.1,{type:'swim'});const a=X.staMore(p);is([a.k,Math.round(a.done*10)/10,a.plan],['more',5.3,4.6])});
+t('a missed swim past a tenth over the longest is not offered: 2.2 km after 2 km, not 2.24',()=>{
+  for(const [km,to] of [[2.2,WED],[2.24,null]]){const p=made(SWIM), x=X.calList().find(y=>y.date===TUE);X.calSet(x.id,{dist:km});go(p,WED,[1]);is(X.staMissed(p).to,to,km+' km')}});
+t('sore shoulders and back speak before a swim, sore legs before a run',()=>{
+  const sore=(o,m)=>{const p=made(o);X.at(TUE);X.ST.mesos=[{id:'m1',days:[{slots:[]}]}];X.soreCheck({mesoId:'m1',week:1,day:0,ok:false,sore:{[m]:2},strength:null});return X.staSigns(p).map(s=>s.k)};
+  is([sore(SWIM,'back'),sore(SWIM,'quads'),sore({},'back'),sore({},'quads')],[['sore'],[],[],['sore']])});
+t('the swim from nothing to a kilometre asks none of this: it does its week again',()=>{
+  X.fresh(T);const p=X.stfC25kMake([1,3,5],'swim');ok(p&&p.sports[0]==='swim','ASSUMPTION BROKEN');X.at(WED);night(WED,300);is(X.stpAsk(p),null);X.at(FRI);night(FRI,300);is(X.stpAsk(p),null)});
+t('two fast swims felt hard: one piece of 100 m less, swum easy at the end, and not a metre lost',()=>{
+  /* 500 + 5 x 100 + 400 -> 500 + 4 x 100 + 500; the 20 s at the wall are no metres, with a running pace or without */
+  for(const pace of [0,4]){const p=made(SWIM);if(pace)X.thrSet('pace','run',pace,'2026-01-01');const l=X.calList().filter(x=>x.prep);l.slice(0,2).forEach(x=>run(x.date,x.dist,{type:'swim'}));X.at(FRI);l.slice(0,2).forEach(x=>X.stpFeelSet(x.id,'hard'));
+    const r=X.stpSofter(p);ok(r,'ASSUMPTION BROKEN');is([metres(r.was.st),metres(r.now.st),r.now.st[1][0],r.now.st[2][1]],[1400,1400,4,500])}});
 t('every week, every set of missed days, every morning: one a day, nothing hard or long side by side, the week never bigger',()=>{
   let n=0, none=0;
-  for(const o of [{},HALF,{km:21.1,days:[0,2,4,5]},{days:[1,2,3,5,6],size:'hard'},{sport:'bike',km:100,days:[1,3,5,6]}])for(const k of [0,1,3,5])for(let m=1;m<8;m++)for(const tired of [0,1]){
+  for(const o of [{},HALF,{km:21.1,days:[0,2,4,5]},{days:[1,2,3,5,6],size:'hard'},{sport:'bike',km:100,days:[1,3,5,6]},SWIM])for(const k of [0,1,3,5])for(let m=1;m<8;m++)for(const tired of [0,1]){
     const p=made(o), sp=p.sports[0];
     p.weeks.slice(0,k).forEach(w=>w.slots.forEach(s=>run(day(s.d,w.from),s.km,{type:sp,dur:s.min})));
     const w=p.weeks[k];if(w.slots.length<3)continue;
@@ -185,6 +212,10 @@ without('one brought back to a day behind lost','all[x.id]||Object','want[x.id]|
 without('a swap in pain',"signs.some(s=>s.k==='mark'||s.k==='ill'||s.k==='back')||",'','a marked leg');
 without('the return from an illness',"if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&ie&&ie<=T&&dayGap(ie,T)<STP_TURN.ILL&&!stpActs(p.sports[0],ie,T).length)",'if(0)','the first run after an illness');
 without('a plan led by a coach changed','if(stpLed(p))return null;','','a coach leads');
+without('a run\'s slack for a swim','Math.min(.05,STP_DAY.STEP[sp]/10)','.05','a missed swim past');
+without('sore legs before a swim',"p.sports[0]==='swim'?'UPPER':'LEGS'","'LEGS'",'sore shoulders');
+without('the run\'s pace for a swim','!(stpThr(sp)>0)',"!(thrAt('pace','run',today())>0)",'a short night before a fast swim');
+without('the rest at the wall counted as metres',"s.sp==='swim'?0:",'','two fast swims');
 
 console.log('a plan to a start, day by day');
 L.forEach(([n,f])=>{try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('  FAIL '+n+'\n      '+(e.stack||e).split('\n').slice(0,3).join('\n      '))}});

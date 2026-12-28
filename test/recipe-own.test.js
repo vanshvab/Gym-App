@@ -159,7 +159,7 @@ async function run(lang,theme){
     eq([await top(),await figs()],[['recipe'],[225,27,2,27]]);
     await tap('.rcp-oi:nth-child(4) .rcp-del');await tap('#view .k-bar .rcp-add');
     eq([await figs(),await ev(()=>dishList().filter(d=>d.rcp).map(d=>d.parts.length))],[[199,27,1,21],[3]]);
-    await tap('#view .k-back');
+    await tap(':is(#view,#pinhost) .k-back');
     eq([await top(),await ev(()=>!!document.getElementById('rcp_mine'))],[[],true]);
   });
   await t(on+'deleting asks first, then the recipe is gone here and stays gone after another phone answers',async()=>{

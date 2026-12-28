@@ -96,7 +96,7 @@ function spdRun(p,i){
   const act=done?spdBtn(t('form.open'),calFactOpen(i.fact))+(o.race?'':spdBtn(x.feel?t(SPL_FEEL[x.feel]):t('spown.feelQ'),"go('splanFeel',{id:"+calArg(x.id)+'})','','spdfeel')):(o.race?spdBtn(t('spd.open'),spdGo(x),'primary wkstart','spdopen'):spdBtn(smoRun()&&smoRun().c?cardioEntryOf(x.sport):t('cardio.begin'),spdStart(x),'primary wkstart','spdstart')+spdBtn(t('spd.change'),'spdChange('+calArg(x.id)+')','','spdchange'));
   return spdHero(p,done?'done':'',spdDayN(p),o.name,(i.st==='today'?'':'<div class="spd-st">'+calChip(i.st)+'</div>')+(o.race||done?'':spdPin(x.sport))+'<div class="dc-fig">'+figs+'</div>',
     (done||o.race?box?'<div class="spd-goal">'+box+'</div>':'':
-      '<button type="button" class="spd-goal" id="spdgoal" onclick="'+uiAttr(spdGo(x))+'">'+(box||'<b>'+esc(o.line||t('spd.open'))+'</b>')+icon('fwd',16)+'</button>')+'<div class="dy-act'+(o.race?' one':done?' two':'')+'">'+act+'</div>');
+      '<button type="button" class="spd-goal" id="spdgoal" onclick="'+uiAttr(spdGo(x))+'">'+(box||'<b>'+esc(o.line||t('spd.open'))+'</b>')+icon('fwd',16)+'</button>'+wxLine(x.sport,x.date,x.id))+'<div class="dy-act'+(o.race?' one':done?' two':'')+'">'+act+'</div>');
 }
 /* A day with no run in it: strength, a run left out, or nothing; and the run that comes. */
 function spdRest(p,out,next){

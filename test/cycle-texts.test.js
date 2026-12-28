@@ -1,12 +1,13 @@
 /* OVERHUMAN — what the Cycle tile, the Cycle screen, its day log and Settings say, read off the running app
 
-   Each test is named after what a person saw. The history is the real
-   de-identified Period Calendar file read through the real reader; the clock
+   Each test is named after what a person saw. The history is the
+   Period Calendar fixture (a made-up person) read through the real reader; the clock
    is frozen. Expected values are worked out by hand from the dates:
-     last first day 25 Apr 2026 (end logged 29 Apr), the one before 17 Mar:
-       17 Mar → 25 Apr = 14 + 25 = 39 days (inside 21–40, so it is the window);
-     20 Dec 2025 → 8 Feb 2026 = 11 + 31 + 8 = 50 days;
-     25 Apr → 14 Dec 2026 = 5+31+30+31+31+30+31+30+14 = 233 days.
+     last first day 21 Apr 2026 (end logged 25 Apr), the one before 7 Mar:
+       7 Mar → 21 Apr = 24 + 21 = 45 days (over 40, so it is not the window);
+     28 Jan → 7 Mar = 3 + 28 + 7 = 38 days (inside 21–40, so it is);
+     26 Oct 2025 (no end logged) → 16 Dec 2025 = 5 + 30 + 16 = 51 days;
+     21 Apr → 14 Dec 2026 = 9+31+30+31+31+30+31+30+14 = 237 days.
 
      node test/cycle-texts.test.js                                         */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -19,7 +20,7 @@ function ok(c,m){if(!c)throw new Error(m||'assertion failed')}
 function has(s,re,m){if(!re.test(s))throw new Error((m||'')+' — '+re+' not in: '+JSON.stringify(s.slice(0,400)))}
 function hasnt(s,re,m){if(re.test(s))throw new Error((m||'')+' — '+re+' found in: '+JSON.stringify(s.slice(0,400)))}
 
-/* the real file through the real reader, in a bare context */
+/* the fixture through the real reader, in a bare context */
 async function periods(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Error,Promise,Uint8Array,DataView,Intl,Blob,Response,TextDecoder,DecompressionStream,isFinite,isNaN,Infinity,
@@ -28,16 +29,16 @@ async function periods(){
   vm.runInContext(['core/dates.js','core/lang.js','data/strings/cycle.js','core/private.js','data/zip.js','domain/cycle.js','data/cycle-import.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+';globalThis.__r=cyiRead;',ctx);
   const SQL=await initSqlJs({locateFile:f=>path.join(ROOT,'vendor','sqljs-1.17.0',f)});
-  const r=await ctx.__r(fs.readFileSync(path.join(__dirname,'fixtures','real','period-calendar-deidentified.pc')),{sql:SQL});
+  const r=await ctx.__r(fs.readFileSync(path.join(__dirname,'fixtures','made','period-calendar.pc')),{sql:SQL});
   return r.periods;
 }
 function seed(P,o){return `ST.profile.sex='f';ST.settings.newDesign=${o.nd!==false};save();setCycle(true);
   ${JSON.stringify(P)}.forEach(function(p){addPeriod(p.start);if(p.end)PRIV.ends[p.start]=p.end});
-  ${o.noEnd?'':"PRIV.ends['2026-04-25']='2026-04-29';"}psave();`}
+  ${o.noEnd?'':"PRIV.ends['2026-04-21']='2026-04-25';"}psave();`}
 
 (async()=>{
   const P=await periods();
-  ok(P.length===58&&P[P.length-1].start==='2026-04-25','fixture: 58 periods, the last on 25 Apr 2026, got '+P.length);
+  ok(P.length===57&&P[P.length-1].start==='2026-04-21','fixture: 57 periods, the last on 21 Apr 2026, got '+P.length);
   const open=async(lang,clock,o)=>{
     const pr=await boot({lang,seed:'lifter',clock,state:seed(P,o||{})});
     if(!pr){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
@@ -50,31 +51,31 @@ function seed(P,o){return `ST.profile.sex='f';ST.settings.newDesign=${o.nd!==fal
     ok(JSON.stringify(got)===JSON.stringify(['Bad','OK','Good']),'sleep answers: '+JSON.stringify(got));
     await pr.page.evaluate(()=>closeSheet());
   });
-  await test('"How the app uses your cycle" says the window the engine uses: 39 days instead of 28 — not "43 days instead of 14"',async()=>{
+  await test('"How the app uses your cycle" says the window the engine uses: 38 days instead of 28 — not "45 days instead of 14"',async()=>{
     await pr.sheet('cycleHowSheet()');
     const s=await pr.value(`document.querySelector('#scrim').innerText`);
     await pr.page.evaluate(()=>closeSheet());
-    has(s,/39 days instead of 28/);
-    hasnt(s,/instead of 14|43 days instead/);
-    ok(await pr.value('loopWindow()')===39,'the engine window is not 39: the hand-worked expectation or the fixture moved');
+    has(s,/38 days instead of 28/);
+    hasnt(s,/instead of 14|4[45] days instead/);
+    ok(await pr.value('loopWindow()')===38,'the engine window is not 38: the hand-worked expectation or the fixture moved');
   });
   await test('the tile and the Cycle screen do not say "Nothing is predicted" while the app holds a forecast',async()=>{
     ok(await pr.value('!!cycleTile()'),'no forecast on 10 May: the test needs one');
     await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
     const s=(await pr.value('cycleTile().sub')).replace(/\u00a0/g,' ')+' '+await pr.value(`document.querySelector('.cyhero').parentNode.innerText.replace(/\u00a0/g,' ')`);
     hasnt(s,/Nothing is predicted|Нічого не прогнозується/);
-    has(s,/Next period in 15–40 days/);  // the tile's line: 25 May − 10 May = 15, 19 Jun − 10 May = 40 (41 days, 11 early to 14 late: test/cycle-import.test.js)
-    has(s,/expected 25 May\s?–\s?19 Jun/); // the screen
+    has(s,/Next period in 16–37 days/);  // the tile's line: 26 May − 10 May = 16, 16 Jun − 10 May = 37 (44 days, 9 early to 12 late: test/cycle-import.test.js)
+    has(s,/expected 26 May\s?–\s?16 Jun/); // the screen
     await pr.page.evaluate(()=>{NAV=[];render()});
   });
   await test('the period list writes last year\'s dates with the year, and a past period with no end shows its cycle — "end not marked" only where the end is missing on the open period',async()=>{
     await pr.sheet('cycleAllSheet()');
     const rows=await pr.value(`[...document.querySelectorAll('#scrim .cyper .grow')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())`);
-    ok(rows.length===58,'all 58 periods, got '+rows.length);
-    ok(rows.some(r=>r==='8 Feb 37-day cycle'),'no "8 Feb 37-day cycle" row (a leading zero, "08 Feb", was what the list showed): '+JSON.stringify(rows.slice(0,4)));
-    ok(rows.some(r=>r==='20 Dec 2025 50-day cycle'),'no "20 Dec 2025 50-day cycle" row: '+JSON.stringify(rows));
+    ok(rows.length===57,'all 57 periods, got '+rows.length);
+    ok(rows.some(r=>r==='7 Mar 45-day cycle'),'no "7 Mar 45-day cycle" row (a leading zero, "07 Mar", was what the list showed): '+JSON.stringify(rows.slice(0,4)));
+    ok(rows.some(r=>r==='26 Oct 2025 51-day cycle'),'no "26 Oct 2025 51-day cycle" row: '+JSON.stringify(rows));
     ok(!rows.some(r=>/end not marked/.test(r)),'"end not marked" on a period that has a cycle after it: '+JSON.stringify(rows));
-    ok(/^25\s?–\s?29 Apr 5 days$/.test(rows[0]),'the open period with its logged end reads "25–29 Apr 5 days": '+rows[0]);
+    ok(/^21\s?–\s?25 Apr 5 days$/.test(rows[0]),'the open period with its logged end reads "21–25 Apr 5 days": '+rows[0]);
     await pr.page.evaluate(()=>closeSheet());
   });
   /* one design since 15 Dec (Ivan: «старого дизайну не повинно бути взагалі ні в кого»): a newDesign false left
@@ -98,14 +99,14 @@ function seed(P,o){return `ST.profile.sex='f';ST.settings.newDesign=${o.nd!==fal
   await pr.close();
   for(const lang of ['en','uk']){
     pr=await open(lang,'2026-12-14T09:00:00');
-    await test('a history last logged 7 months ago says "Last period 25–29 Apr" and 233 days — never "No first day logged yet" ('+lang+')',async()=>{
+    await test('a history last logged 7 months ago says "Last period 21–25 Apr" and 237 days — never "No first day logged yet" ('+lang+')',async()=>{
       const card=(await pr.value('cycleMoreTile().join(" ")')).replace(/\u00a0/g,' ');   // More's tile
-      has(card,lang==='en'?/233 days not logged/:/233 дні без записів/);
+      has(card,lang==='en'?/237 days not logged/:/237 днів без записів/);
       hasnt(card,/перший день ще не записано|No first day/i);
       await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
       const sh=await pr.value(`document.querySelector('.cyhero').innerText`);
-      has(sh,lang==='en'?/Last period 25\s?–\s?29 Apr/:/Останні місячні 25\s?–\s?29 квіт\./);
-      has(sh,lang==='en'?/Nothing logged for 233 days/:/233 дні без записів/);
+      has(sh,lang==='en'?/Last period 21\s?–\s?25 Apr/:/Останні місячні 21\s?–\s?25 квіт\./);
+      has(sh,lang==='en'?/Nothing logged for 237 days/:/237 днів без записів/);
       hasnt(sh,/No first day logged yet|Перший день ще не записано/);
     });
     await pr.close();

@@ -64,7 +64,7 @@ function actLaps(a,x){
     return'<tr'+(main?' class="on"':'')+'><td>'+esc(!s?String(k+1):main?t('act.lapN',{n:work}):t(CAL_STEP[s.k]||CAL_STEP.work))+'</td>'+c(actSecs(y.s))+(km?c(y.km>0?fmtNum(y.km,{minimumFractionDigits:2,maximumFractionDigits:2}):'—'):'')+(pace?'<td><b>'+esc(y.km>0?thrMS(y.s/y.km/(sp==='swim'?10:1)):'—')+'</b></td>':'')+(pw?'<td><b>'+q(y.pw)+'</b></td>':'')+(aim?c(g?g.say:'—'):'')+(hr?c(q(y.hr)):'')+'</tr>'}).join('');
   const h=k=>'<th>'+esc(t(k))+'</th>';
   return actSec(st?'act.laps':'act.rounds','<div class="card fm-card"><table class="cv-t"><thead><tr>'+h(st?'act.lap':'act.round')+h('act.time')+(km?h('act.km'):'')+(pace?h('act.pace'):'')+(pw?h('act.watts'):'')+(aim?h('act.target'):'')+(hr?h('act.hr'):'')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
-    (of?'<p class="sm muted">'+esc(t('act.hit',{in:hits,n:of}))+'</p>':'')+(st?'':'<p class="tiny muted">'+esc(t(x?'act.roundsPlan':'act.roundsBy'))+'</p>')+(a.lapsN>l.length?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.lapsN}))+'</p>':'')+'</div>');
+    (of?'<p class="sm muted">'+esc(t('act.hit',{in:hits,n:of}))+'</p>':'')+(st?'':'<p class="tiny muted">'+esc(t(a.source==='manual'?'act.roundsOwn':x?'act.roundsPlan':'act.roundsBy'))+'</p>')+(a.lapsN>l.length?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.lapsN}))+'</p>':'')+'</div>');
 }
 const actSec=(k,html)=>'<div class="k-group"><div class="sectitle">'+esc(t(k))+'</div>'+html+'</div>';
 const ACT_ZN=['act.z1','act.z2','act.z3','act.z4','act.z5'];

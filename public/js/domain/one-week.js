@@ -45,7 +45,7 @@
    Tests switch all of them on (test/one-week.test.js) and hold the off state in a check of its own. */
 const WKO_ON={ask:false,why:false,ahead:false,verdict:false,food:false,need:false,ill:false,diet:false,stop:false,cal:false};
 /* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
-   that mean must be at least this much Load; how many days ahead a clash is looked for. @source S540 */
+   that mean must be at least this much Load; how many days ahead a clash is looked for. @source S600 */
 const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2,LAST:8,DRY:3};
 /* The gym looks ahead (check 5 point 3, check 7 point 2: leg work was offered within three mornings of 72 of 74 starts,
    and on the eve of the long run). What the legs are kept for: a start of today or of the next WKO.EVE days, or

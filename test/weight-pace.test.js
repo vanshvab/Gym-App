@@ -1,6 +1,6 @@
 /* OVERHUMAN — one weight pace, the same on every screen.
 
-   What Ivan saw: the analysis said he was losing about 1.4 kg a week, while
+   What Ivan saw: the analysis gave one pace of loss, while
    the home tile, the profile and the body screen showed a much slower pace —
    the profile's "кг/тиждень" was half of it. Those three took the difference
    between the two halves of a fortnight (about one week of change) and the
@@ -8,23 +8,20 @@
    weightPace() in domain/training.js — a straight line through the last 21
    days — and every screen prints weightPaceText() of it.
 
-   The weigh-ins are the owner's real ones (test/fixtures/real/
-   hevy-bodyweight-anon.json), placed so the last one is today.
+   The weigh-ins are made up (test/fixtures/made/bodyweight.json),
+   placed so the last one is today.
 
    The expected pace is worked out by hand, not read off the code. The eight
    weigh-ins inside the 21 days, as (day since the window opened, kg):
-     (3,86.5) (4,85.8) (5,86.0) (6,85.6) (7,84.8) (8,85.4) (13,84.4) (21,82.6)
-   mean x = 67/8 = 8.375, mean y = 681.1/8 = 85.1375
-   Sxy = Σ(x−x̄)(y−ȳ) = −49.3125,  Sxx = Σ(x−x̄)² = 247.875
-   slope = −0.198941 kg a day → −1.39259 kg a week → shown −1.39
-   share = −1.39259 / 85.1375 = −1.6357 % → shown 1.64
+     (2,80.6) (4,80.8) (5,79.9) (7,80.2) (10,79.1) (11,79.5) (13,78.6) (21,77.2)
+   mean x = 73/8 = 9.125, mean y = 635.9/8 = 79.4875
+   Sxy = Σ(x−x̄)(y−ȳ) = −48.7875,  Sxx = Σ(x−x̄)² = 258.875
+   slope = −0.188460 kg a day → −1.31922 kg a week → shown −1.32
+   share = −1.31922 / 79.4875 = −1.6597 % → shown 1.66
    The slope's standard error (how much of the pace the scale's day-to-day
    noise could account for), used by the diet engine's verdict:
-   residuals about the line Σr² = 0.60847, s² = 0.60847 / (8 − 2),
-   se = √(s² / Sxx) × 7 = √(0.101412 / 247.875) × 7 = 0.14159 kg a week
-   The old rule on the same data: last 14 days = 84.8, 85.4, 84.4, 82.6;
-   later half 83.5 minus earlier half 85.1 = −1.6 "kg in 2 weeks", and the
-   profile's −0.80 kg a week — 0.59 short of the line.
+   residuals about the line Σr² = 0.61427, s² = 0.61427 / (8 − 2),
+   se = √(s² / Sxx) × 7 = √(0.102379 / 258.875) × 7 = 0.13921 kg a week
 
    Boots through test/probe.js. Without Playwright it says so and exits 0. */
 const {boot}=require('./probe.js');
@@ -35,15 +32,15 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8'));
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8'));
 const SEED="ST.profile.bw=[];"+JSON.stringify(FIX.weighins)+".forEach(function(w){addBW(w.kg,addDays(today(),-w.daysAgo))});"+
   "ST.profile.goal='cut';";
 /* The twelve-week chart's Weight mode went with the classic More tab (15 Dec, Ivan: «старого дизайну не
    повинно бути взагалі ні в кого»; the chart is in Analytics without it, R3): the weight and its pace are
    Health's weight card, read in its place. */
 /* Ukrainian writes the decimal with a comma (Intl, uk-UA), English with a dot. */
-/* The percent carries the minus too: it used to read "1.64%" beside "−1.39" (audit U5/N23). */
-const WANT={uk:'−1,39 кг/тиждень · −1,64% ваги',en:'−1.39 kg/week · −1.64% of bodyweight'};
+/* The percent carries the minus too: it used to read "1.66%" beside "−1.32" (audit U5/N23). */
+const WANT={uk:'−1,32 кг/тиждень · −1,66% ваги',en:'−1.32 kg/week · −1.66% of bodyweight'};
 
 async function read(lang){
   const p=await boot({lang,seed:'lifter',state:SEED});
@@ -73,17 +70,17 @@ async function read(lang){
   if(!uk){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const en=await read('en');
 
-  t('the real weigh-ins went in and the window holds the eight recent ones',function(){
+  t('the weigh-ins went in and the window holds the eight recent ones',function(){
     is(uk.n,FIX.weighins.length,'weigh-ins stored');
-    ok(uk.pace,'weightPace() gave nothing on eight weigh-ins across 19 days');
+    ok(uk.pace,'weightPace() gave nothing on eight weigh-ins across 20 days');
     is(uk.pace.n,8,'weigh-ins inside 21 days');
   });
-  t('the pace is the hand-computed line: −1.3926 kg a week, −1.6357 % of bodyweight',function(){
-    ok(Math.abs(uk.pace.perWeek-(-1.39259))<0.00005,'kg a week '+uk.pace.perWeek);
-    ok(Math.abs(uk.pace.pct-(-1.6357))<0.0001,'% a week '+uk.pace.pct);
+  t('the pace is the hand-computed line: −1.3192 kg a week, −1.6597 % of bodyweight',function(){
+    ok(Math.abs(uk.pace.perWeek-(-1.31922))<0.00005,'kg a week '+uk.pace.perWeek);
+    ok(Math.abs(uk.pace.pct-(-1.65965))<0.0001,'% a week '+uk.pace.pct);
   });
-  t('its standard error is the hand-computed 0.14159 kg a week',function(){
-    ok(Math.abs(uk.pace.se-0.14159)<0.00005,'se '+uk.pace.se);
+  t('its standard error is the hand-computed 0.13921 kg a week',function(){
+    ok(Math.abs(uk.pace.se-0.13921)<0.00005,'se '+uk.pace.se);
   });
   t('the analysis note is drawn from the line, so there is something to compare with',function(){
     is(uk.phase,null,'the diet engine measured its own pace, so the analysis would not show the line at all');

@@ -8,7 +8,7 @@ Zone files (docs/team/owners.md): `domain/learn*.js`, `domain/muscle-rest.js` (a
 ## 28 Dec: one week of one person (branch `pr/one-week-1228`, LOCAL ONLY — not pushed, Ivan sees it first)
 - Ivan: «Чи не виникає конфліктів за планами по залу, з планами вело, з планами по бігу, якщо людина всім займається одночасно? … Чи все воно комунікує між собою?»
 - Spec: `docs/team/specs/one-week.md`. The one reading: `domain/one-week.js` (`wkoWeek`, `wkoReady`, `wkoDay`, `wkoNow`, `wkoBusy`, `wkoCalm`,
-  `wkoClash`, `wkoTotal`, `wkoCut`, `wkoGym`, `wkoAsk`, `wkoApply`, `wkoOut`, `wkoLeave`, `wkoUndo`). Card: `ui/week-ask.js`. Words: `data/strings/wko.js`. Source: S540.
+  `wkoClash`, `wkoTotal`, `wkoCut`, `wkoGym`, `wkoAsk`, `wkoApply`, `wkoOut`, `wkoLeave`, `wkoUndo`). Card: `ui/week-ask.js`. Words: `data/strings/wko.js`. Source: S600.
 - Other zones' files changed for it: `start-plan.js` (`stpLongDay`, `stpPick` `at`, `stpBuild` `busy`/`calm`/`fullRun`/`sunFast`, `stpIll`, `stpAway`, `stpSwaps` `meets`),
   `start-adapt.js` (signs `pulse`, `legs`; the long one shorter), `prep.js` (`prepStop` takes hand-moved workouts, `prepBack`), `fuel.js` (`fuelWeekWhy`, `fuelDayWhy`),
   `nutrition.js` (week gate, cache key, `trainDaysPerWeek`, deload on a long day), `activities.js` (`recoveryRead`), `screen-start.js`, `sport-day-card.js`, `day-card.js`,
@@ -55,7 +55,7 @@ Zone files (docs/team/owners.md): `domain/learn*.js`, `domain/muscle-rest.js` (a
   `turns: true`: fast work only in the plan's own calendar weeks (`wkoTurn`: the nearer start on the even weeks counted
   from 5 Jan 2026; after the first start every week is the other's own), the days chosen as strictly as before, the size
   of no week changed; Undo puts both back. A first build that let the later plan take its turn without asking was
-  thrown out after check 1 showed 12,720 weeks with a clash instead of 5,116. Our own convention, said so in S540.
+  thrown out after check 1 showed 12,720 weeks with a clash instead of 5,116. Our own convention, said so in S600.
 - A start today or tomorrow: the gym offers no leg day (`wkoRaceNear`, `weekRecDay`, `weekRaceRest`); with only leg
   days left the card is a day of rest and says why (`ready.restRace`, a line in `ui/day-card.js`); the calendar lays no
   leg day on those two dates (`wkoRaceLegs`, `calGymForecast`). Two days before a start legs are still offered, with
@@ -187,3 +187,19 @@ Ivan, 21 Dec, on the three brain ideas (spec `docs/redesign/brain-ideas-2026-12-
 - `learnAll` works inside `lrnPass`: a block's sessions, a session's sets per muscle and its scores are read once and
   shared, and dropped when it returns. 529 workouts: 40 ms → 11 ms after each save on a computer; answers identical.
   Test `test/learn-one-reading.test.js` (counts readings, not time).
+
+## 28 Dec, evening: what ships and what waits (branch `pr/one-week-1228`, merged with `pr/all-approved-1228`)
+
+- Ivan saw `week-1.jpg` (plans keeping apart when they are made) and typed «Підходить, окей, далі.» Only that is on.
+- `WKO_ON` in `domain/one-week.js` holds everything he has not seen, every switch `false`: `ask` (the week's questions,
+  turns, the line about the longest day), `why`, `ahead`, `verdict`, `food`, `need`, `ill`, `diet`, `stop`, `cal`.
+  Tests switch all on; the block "as shipped" in `test/one-week.test.js` holds the off state. A switch goes on only
+  with his yes to its picture (`combo/build/out/owner-*.jpg` in the session scratchpad; not kept in the repo).
+- `cal` on renames likely gym days in the month view: `test/ui-inventory` then needs a rename with his permission.
+- `stop` on contradicts `test/prep-sync.test.js` (a workout changed by hand stays when a plan is stopped): his call.
+- Source row is S600 now (S540 went to `SWIM_POOLS`).
+- With #731 (`start-adapt.js`): `staGym`/`staAt`/`staFits` decide one day (a missed or tired workout moved inside the
+  week, read off the real calendar date); `wko*` decides a plan's coming 14 days by a recount. `stpAsk` asks the day
+  first, the week after, one card at a time. `staFits` is the stricter of the two (no heavy one beside any hard day),
+  so a day's move makes no week clash. Not measured on people together: read from the code only.
+- Not done: the long-day card as a week strip (`out/long-day.jpg`), the armchair overlap in `owner-rest.jpg`.

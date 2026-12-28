@@ -39,6 +39,7 @@ strings('act',{
   rounds:   ['Laps','Кола'],
   round:    ['Lap','Коло'],
   roundsBy: ['As your device split them. There was no plan, so there is no target.','Так їх ділить твій пристрій. Плану не було, тож і цілі немає.'],
+  roundsOwn: ['As they were marked in the app.','Так, як їх позначено в застосунку.'],
   roundsPlan:['As your device split them. They do not match the steps of the plan, so they are not compared with it.','Так їх ділить твій пристрій. Вони не збігаються з кроками плану, тож ми їх не порівнюємо.'],
   chPw:     ['Power, W','Потужність, Вт'],
   chHr:     ['Pulse, bpm','Пульс, уд/хв'],

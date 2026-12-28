@@ -376,16 +376,46 @@ function uiBtn(label,onclick,kind,extra){
    прямокутному шейпі з закругленими краями», «з прозорим бекграундом, таким самим заблюреним, як і меню. Тобто
    завжди. Один стиль всюди»).
      uiBack(js)        the button itself (.k-back on .k-glass)
-     uiBackPin(btn)    a back button pinned: a sticky strip of no height that holds it, so it stays in its place at rest
-                       and under the status bar's clear line when scrolled. It must stand straight in the tall
-                       container that scrolls (a screen, a page), never inside a row: a sticky box cannot leave its
-                       parent. The row keeps the button's room with uiBackRoom(). */
+     uiBackPin(btn)    a back button pinned: a strip of no height at the top of the screen that says where it stands;
+                       backDock() moves the button out of the page into #pinhost, where a scroll cannot reach it.
+                       The row under it keeps the button's room with uiBackRoom(). */
 function uiBack(js){
   return'<button type="button" class="k-back k-glass" aria-label="'+esc(tr('Назад'))+'" onclick="'+uiAttr(js||'navBack()')+'">'+icon('back',22)+'</button>';
 }
 function uiBackPin(btn){return'<div class="k-pin">'+(btn==null?uiBack():btn)+'</div>'}
 /* A Back alone on its row, straight in the page (a screen with no uiScreen head): the pinned strip is the row. */
 function uiBackRow(js){return'<div class="k-pin k-pinr">'+uiBack(js)+'</div>'}
+/* The screen's Back in the fixed host beside the page (#pinhost; why: index.html, «Back, pinned»). Called after every
+   drawing (app.js render). A redraw that draws the same Back keeps the very button on screen; a page that slides away
+   takes its own along (ui/transition.js). left is the strip's own place in the page, whole pixels. */
+let BACKHTML='', BACKPIN=null, BACKRO=null;
+function backDock(){
+  const h=document.getElementById('pinhost'), v=document.getElementById('view'); if(!h||!v)return;
+  /* a list a wide screen draws beside the open section has a Back that is not the screen's (ui/desktop.js) */
+  const pin=[].find.call(v.querySelectorAll('.k-pin'),function(p){return!p.closest('.dkld-l.own')})||null, b=pin&&pin.firstElementChild;
+  if(BACKRO&&BACKPIN!==pin){BACKRO.disconnect();if(pin)BACKRO.observe(pin)}
+  BACKPIN=pin;
+  if(!pin){if(h.firstChild)h.textContent='';h.classList.remove('solid');return}
+  if(b){
+    const html=b.outerHTML;
+    if(h.firstElementChild&&html===BACKHTML)b.remove();else{h.textContent='';h.appendChild(b);BACKHTML=html}
+  }
+  h.classList.toggle('solid',!!v.querySelector('.phs'));
+  backPlace();
+}
+/* offset*, not a measured box: whole pixels, and the same while the page slides or stands behind a sheet. */
+function backPlace(){
+  const h=document.getElementById('pinhost'), v=document.getElementById('view'), b=h&&h.firstElementChild;
+  if(!b||!v||!BACKPIN||!BACKPIN.isConnected)return;
+  let x=0,e=BACKPIN; for(;e&&e!==v;e=e.offsetParent)x+=e.offsetLeft;
+  if(!e)x-=v.offsetLeft;                      // a full-screen layer of its own (the sign-in) counts from the window
+  const put=function(el,k,n){if(el.style[k]!==n+'px')el.style[k]=n+'px'};
+  put(h,'left',v.offsetLeft);put(h,'width',v.offsetWidth);put(b,'left',x);
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+  window.addEventListener('resize',backPlace);
+  if(typeof ResizeObserver==='function')BACKRO=new ResizeObserver(backPlace);
+}
 function uiBackRoom(){return'<span class="k-backsp" aria-hidden="true"></span>'}
 function uiRow(o){
   const tag=o.onclick?'button type="button"':'div', end=o.onclick?'button':'div';
@@ -1274,10 +1304,11 @@ function uiDirty(el){
   [].forEach.call(box.querySelectorAll('[data-save]'),function(b){b.classList.toggle('k-idle',!changed)});
 }
 function uiScreen(o){
-  const back=o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);
-  return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+(back?uiBackPin(back):'')+
-    /* o.compact: the title sits in the bar beside Back, the iOS way for an edit screen, instead of a big title under it. */
-    '<div class="k-head'+(o.compact?' k-headc':'')+'">'+(back?uiBackRoom():'')+(o.compact&&o.title?'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>':'')+
+  const pin=o.left||o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);
+  return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+(pin?uiBackPin(pin):'')+
+    /* o.left: a control in Back's place; o.under: one quiet line under a compact title (the state of the sensors).
+       o.compact: the title sits in the bar beside Back, the iOS way for an edit screen, instead of a big title under it. */
+    '<div class="k-head'+(o.compact?' k-headc':'')+'">'+(o.left||(pin?uiBackRoom():''))+(o.compact&&o.title?(o.under?'<div class="k-hmid">':'')+'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>'+(o.under?o.under+'</div>':''):'')+
       (o.right?'<span class="k-headr">'+o.right+'</span>':(o.compact?'<span class="k-hsp" aria-hidden="true"></span>':''))+'</div>'+
     /* o.beside: one control on the title's line, for what the title names (the heart on a friend's workout). */
     (o.title&&!o.compact?(o.beside?'<div class="k-titler">':'')+'<h2 class="k-title">'+esc(tr(o.title))+'</h2>'+(o.beside?o.beside+'</div>':''):'')+

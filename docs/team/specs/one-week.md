@@ -28,7 +28,7 @@ State: built on `pr/one-week-1228`, local only. Nothing is shipped before Ivan h
 4. **The rest.**
    - Two plans see each other: the later plan keeps its long and hard days off the other's (cost, like leg days); lighter
      weeks fall on the same calendar weeks, never more than three full weeks in a row.
-   - The week's Load in all sports: over 1.3 times the mean of four weeks, easy workouts are offered to be left out (S540).
+   - The week's Load in all sports: over 1.3 times the mean of four weeks, easy workouts are offered to be left out (S600).
    - A hard cut (`dietTraining`'s own line): a new plan suggests the size below; a plan in force offers it.
    - A gym program started or changed after the plan: a recount is offered when it takes long or hard ones off leg days.
    - After seven days or more without a workout: only a recount, never catching up (preparation-levels.md 5).
@@ -83,7 +83,7 @@ tile, F3 (quiet lines), F5 (the Strategy headline), F6, a light week offered bef
   new days; it is made only when the plan without fast work gains at least one. `wkoApply` rebuilds both, `wkoUndo`
   restores both, "Keep as planned" is a decision for the pair. In turns a plan has fast work only in its own calendar
   weeks (`wkoTurn`); the day of the other plan's long or hard one and the days beside it stay closed as before.
-  No source gives the turn: our own convention (S540).
+  No source gives the turn: our own convention (S600).
 - **A start today or tomorrow closes the legs in the gym** (`wkoRaceNear`, `wkoRaceLegs`): the card offers a day
   without legs, or rest when none is left; the calendar's forecast lays no leg day on those dates.
 

@@ -10,13 +10,13 @@
    engine needs, one sentence on what it gives the model and the action that
    moves it; four cards explain the model the first times.
 
-   The weigh-ins are the owner's real ones (test/fixtures/real/
-   hevy-bodyweight-anon.json), last one today; no food is logged. Expected, by
+   The weigh-ins are made up (test/fixtures/made/bodyweight.json),
+   last one today; no food is logged. Expected, by
    hand from the engine's rule (measureNeeds, domain/nutrition.js): window 14
    days (days 1–14 back), halves split at 7 days back, food needed max(5, 14/2)
    = 7 days, 2 weigh-ins in each half and one on or before the window's start.
      food:      0 of 7
-     first half (14…8 back): days 14, 13, 8 → 3, counted up to 2 → 2
+     first half (14…8 back): days 14, 11, 10, 8 → 4, counted up to 2 → 2
      second half (7…1 back) plus today: day 0 → 1
      before the window: day 14 → 1
      weigh-ins: 2 + 1 + 1 = 4 of 5
@@ -33,7 +33,7 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8'));
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8'));
 const SEED="ST.profile.bw=[];"+JSON.stringify(FIX.weighins)+".forEach(function(w){addBW(w.kg,addDays(today(),-w.daysAgo))});"+
   "ST.food.log=[];ST.food.days={};delete ST.food.modelIntro;";
 

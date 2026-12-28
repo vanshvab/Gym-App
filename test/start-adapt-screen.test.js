@@ -1,4 +1,4 @@
-/* OVERHUMAN — a plan to a start, day by day, as a person meets it on Sport > Run (ui/screen-start.js, domain/start-adapt.js;
+/* OVERHUMAN — a plan to a start, day by day, as a person meets it on Sport > Run, Bike and Swim (ui/screen-start.js, domain/start-adapt.js;
    Ivan, 28 Dec). The plan of test/start-plan-seed.js stands on Monday 7 December in its sixth week: Tuesday intervals 7.5 km,
    Thursday easy 7.5, Sunday long 15; the program puts strength on Wednesday and legs on Friday; then the clock goes on. By hand:
    Tuesday missed; Friday is legs, Saturday stands before the long one, so Wednesday, on the same day as strength; before the intervals after a short night only Thursday is easy.
@@ -60,6 +60,15 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await tap(btn('move'));is(await week(),['10 tempo','12 easy','13 long']);await has('#spdcard',/Tempo ride/);await P.tap('#island .iact');await wait();is(await week(),['9 tempo','12 easy','13 long']);
     await tap(btn('out'));is(await week(),['12 easy','13 long']);
     await bike('09',sleepy);await has('#spl_day',/You slept 5 h.*The same distance at an easy pace/);await tap(btn('easy'));is(await week(),['9 easy','12 easy','13 long']);await has('#spdcard',/Easy ride/);
+  });
+  await t('a swim: its own words and metres when one is missed, before it after a short night, and over the plan',async()=>{
+    /* Tuesday tempo 1.4 km, Thursday easy 1.4, Sunday long 1.8; Wednesday is strength, Saturday stands before the long one */
+    const home=S.HOME.replace("'run'","'swim'"), swim=async(d,js)=>{await at('07');await run('ST.daily={};'+S.FILL+';'+S.ZERO+S.SWIM);await at(d);await run((js||'')+home)};
+    const none=async()=>{for(const x of [await text('#spl_day'),await say()])ok(!/\brun|\bride|\bkm\b/i.test(x),'run or ride words: '+x)};
+    await swim('09');is(await week(),['8 tempo','10 easy','13 long'],'ASSUMPTION BROKEN');await has('#spl_day',/^One workout was missed Pace repeats, 1,400 m: Wed works, on the same day as strength\./);await none();
+    await tap(btn('move'));is(await week(),['9 tempo','10 easy','13 long']);await P.tap('#island .iact');await wait();is(await week(),['8 tempo','10 easy','13 long']);
+    await swim('08',sleepy);await has('#spl_day',/You slept 5 h.*The hard one can wait until Thu/);await none();await tap(btn('swap'));is(await week(),['8 easy','10 tempo','13 long']);
+    await swim('09',"ST.activities.push({id:'spsx',type:'swim',date:today(),t:'07:00',dist:5.4,dur:119,source:'manual'});save();");await has('#spl_day',/^More than planned .*5,400 m.*4,600 m Got it$/);ok(!/\bkm\b/.test(await text('#spl_day')),'kilometres');
   });
   is(errs,[],'errors on the page');
   console.log('\n'+pass+' passed, '+fail+' failed');

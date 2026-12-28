@@ -43,8 +43,9 @@ const norm=s=>s.replace(/\s+/g,' ').trim();
 
 /* A small JS lexer: enough to tell code from comments, strings, templates and
    regex literals. It does not need to understand the language, only to never
-   mistake a quote in a comment or a regex for the start of a string. */
-function scan(src,pos){
+   mistake a quote in a comment or a regex for the start of a string. `want` picks
+   the literals: Cyrillic ones by default, another pattern for another lint. */
+function scan(src,pos,want){
   const out=[]; let i=0; const n=src.length;
   const stack=[];                      // template-literal nesting: brace depth to return at
   let depth=0, prev='';                // prev: last significant char, to tell / division from / regex
@@ -52,7 +53,7 @@ function scan(src,pos){
   const lineStart=k=>src.lastIndexOf('\n',k-1)+1;
   const lineEnd=k=>{const e=src.indexOf('\n',k);return e<0?n:e};
   const ok=k=>/cyr-ok/.test(src.slice(lineStart(k),lineEnd(k)));
-  const push=(text,at,q)=>{ if(CYR.test(text)&&!ok(at)){ out.push(norm(text)); if(pos)pos.push({raw:text,at,end:at+text.length,q:q||'`'}) } };
+  const push=(text,at,q)=>{ if(want?want.test(text):CYR.test(text)&&!ok(at)){ out.push(norm(text)); if(pos)pos.push({raw:text,at,end:at+text.length,q:q||'`'}) } };
   function template(){                  // i is just after the opening backtick or a closing ${…}
     let buf='',start=i;
     while(i<n){

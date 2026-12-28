@@ -732,7 +732,7 @@ function checkIn(){
   if(!(cor.tdee>0))return null;                                  // no expenditure, no targets
   const x=targetsFor(cor.tdee,ph,w,lean), t=x.t, m=x.m;
   m.why.kcal={calc:Math.round(cor.tdee)+' '+(t.delta<0?'−':'+')+' '+Math.abs(t.delta)+' = '+t.asked+' → '+m.kcal+' ккал',
-    text:['Витрати з плану плюс енергія обраного темпу: '+fmtFix(Math.abs(t.perWeek),2)+' кг на тиждень по 7700 ккал за кілограм. Ту саму цифру беру в обидва боки, як MacroFactor: якою б не була справжня енергетична ціна кілограма, петля сходиться на тому самому темпі.'],
+    text:[nutT('food.whyKcal',{kg:fmtFix(Math.abs(t.perWeek),2)})],
     src:['mfV3']};
   if(t.stop)m.why.kcal.text.push(t.stop.ex
     ?nutT('food.kcalFloorByEx',{perKg:t.stop.perKg,ex:Math.round(t.stop.ex)})

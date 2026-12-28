@@ -71,7 +71,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
         ok(r.m.indexOf(r.want)>=0,'front delts advice: '+JSON.stringify(r.m));
       });
 
-      await t(lang+': the column chart says front delts start with MEV, not "5.5 of 4 sets"',async()=>{
+      await t(lang+': the muscle under the zone bars says front delts start with MEV, not "5.5 of 4 sets"',async()=>{
         await p.screen("RADAR_OPEN=null;viewSet('mus.look','cols');VUSER=true;VSEL='fdelt'",'#progvol .vcadv');
         const r=await p.page.evaluate(()=>({got:document.querySelector('#progvol .vcadv').textContent,want:t('vol.advNone',{n:2}),
           word:document.querySelector('#progvol .vcst').textContent,low:t('dist.st.low')}));

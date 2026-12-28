@@ -98,7 +98,8 @@ strings('ready',{
   budLegsOn:  ['Legs: the {act} {when} is counted apart; the leg movements get their own offer at the start.','Ноги: {act} {when} — окремо, для ніг буде своя пропозиція на старті.'],
   budLegsOff: ['Legs: the {act} {when} is counted apart and does not touch {day}.','Ноги: {act} {when} — окремо, на {day} не впливає.'],
   budSore:    ['Soreness: {list} — shown, not counted.','Кріпатура: {list} — не змінює.'],
-  budNight:   ['After nights like this your best sets ran {pct} % lower ({n} sessions): this is counted in the step above.','Після таких ночей твої найкращі сети були на {pct} % слабші ({n} тренувань) — це вже враховано вище.'],
+  budNight:   [{one:'After nights like this your best sets ran {pct} % lower ({n} session): this is counted in the step above.',other:'After nights like this your best sets ran {pct} % lower ({n} sessions): this is counted in the step above.'},
+               {one:'Після таких ночей твої найкращі сети були на {pct} % слабші ({n} тренування) — це вже враховано вище.',few:'Після таких ночей твої найкращі сети були на {pct} % слабші ({n} тренування) — це вже враховано вище.',many:'Після таких ночей твої найкращі сети були на {pct} % слабші ({n} тренувань) — це вже враховано вище.',other:'Після таких ночей твої найкращі сети були на {pct} % слабші ({n} тренування) — це вже враховано вище.'}],
   budHow:     ['I compare last night and your training load with your own usual.','Порівнюю минулу ніч і навантаження з твоєю звичною нормою.'],
   budHowTitle:['How it counts','Як рахую'],
   budBack:    ['Today\u2019s resource','Ресурс на сьогодні'],
@@ -118,6 +119,6 @@ strings('ready',{
   budTake:    {en:{one:'Take {n} set',other:'Take {n} sets'},uk:{one:'Взяти {n} сет',few:'Взяти {n} сети',many:'Взяти {n} сетів',other:'Взяти {n} сета'}},
   budTakeReps:['Take the lighter reps','Взяти легші повтори'],
   hrvName:    ['Heart-rate variability','Варіабельність пульсу'],
-  hrvText:    ['How unevenly the heart beats at rest, measured by the watch overnight, in milliseconds. Near your usual, the body has recovered; clearly under it, by more than your normal night-to-night spread, it is still carrying stress, a short night or the last hard days. For example 41 ms against your usual 55 ms. Only your own usual counts: one person\u2019s 40 is another\u2019s 90.',
-               'Наскільки нерівно бʼється серце в спокої — годинник міряє вночі, у мілісекундах. Близько до твоєї норми — тіло відновилось; помітно нижче, більше ніж звичайний розкид між ночами, — воно ще несе стрес, коротку ніч чи останні важкі дні. Наприклад, 41 мс проти твоїх звичних 55 мс. Рахується лише твоя власна норма: в однієї людини 40 — це як в іншої 90.']
+  hrvText:    ['How unevenly the heart beats at rest, measured by the watch overnight, in milliseconds. Near your usual, the body has recovered; clearly under it, by more than your normal night-to-night spread, it is still carrying stress, a short night or the last hard days: such a night is amber, and far under it red. For example 41 ms against your usual 55 ms. Only your own usual counts: one person\u2019s 40 is another\u2019s 90.',
+               'Наскільки нерівно бʼється серце в спокої — годинник міряє вночі, у мілісекундах. Близько до твоєї норми — тіло відновилось; помітно нижче, більше ніж звичайний розкид між ночами, — воно ще несе стрес, коротку ніч чи останні важкі дні: така ніч жовта, а значно нижча — червона. Наприклад, 41 мс проти твоїх звичних 55 мс. Рахується лише твоя власна норма: в однієї людини 40 — це як в іншої 90.']
 });

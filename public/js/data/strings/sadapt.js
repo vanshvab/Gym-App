@@ -20,6 +20,7 @@ strings('sadapt',{
   sHrv:      ['HRV {v} ms, usually {u} ms.','HRV {v} мс, зазвичай {u} мс.'],
   sLoad:     ['The load has been high on {n} of the last {of} mornings.','Навантаження було високим {n} з останніх {of} ранків.'],
   sSore:     ['Your legs are very sore.','У ногах сильна кріпатура.'],
+  sSore_swim:['Your upper body is very sore.','У верхній частині тіла сильна кріпатура.'],
   sFeel:     ['The last {n} workouts felt hard.','Останні {n} тренування були важкими.'],
   sMark:     ['{area} is marked. Go only if it does not hurt, and stop if it starts to.','Позначено: {area}. Виходь, лише якщо не болить, а заболить — зупинись.'],
   sIll:      ['An illness is still marked.','Хворобу ще позначено.'],
