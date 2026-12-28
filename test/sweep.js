@@ -353,6 +353,7 @@ const LANG_SHEETS=[
 const UK_ALLOWED=new Set([
   /* Routes: the places of the one real route in the fixture, the standard its time comes from, a satellite programme */
   'Gjendesheim','Besseggen','Memurubu','Veslfjellet','DIN','Copernicus','Sentinel',
+  'GPS','yr','no','varsom',   // the safety note before a route is followed names GPS and the Norwegian weather and avalanche sites yr.no and varsom.no
   'OVERHUMAN','OH','Hevy','Strong','Fitbod','Excel','Sheets','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Wahoo','Polar','Hammerhead','Apple','iPhone',
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
