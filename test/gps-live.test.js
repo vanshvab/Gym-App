@@ -11,7 +11,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/view.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/endur-stats.js',
-  'domain/thresholds.js','domain/train-load.js','domain/fuel.js','domain/workout-build.js','domain/calendar.js','domain/sport-modes.js','domain/cardio.js','domain/step-play.js','domain/ble-session.js','domain/import-tracks.js','domain/gps-live.js','domain/play-fields.js','data/api.js','data/sync.js'];
+  'domain/thresholds.js','domain/train-load.js','domain/fuel.js','domain/workout-build.js','domain/calendar.js','domain/sport-modes.js','domain/cardio.js','domain/step-play.js','domain/ble-session.js','domain/snow-runs.js','domain/import-tracks.js','domain/gps-live.js','domain/play-fields.js','data/api.js','data/sync.js'];
 let NOW=new Date(2026,11,28,10,22,0).getTime();
 class FakeDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW)}static now(){return NOW}}
 const mem={}, ctx={console,Math,Date:FakeDate,JSON,Object,Array,String,Number,Intl,encodeURIComponent,decodeURIComponent,navigator:{languages:['en-US']},RegExp,Promise,isNaN,parseFloat,parseInt,setTimeout:()=>0,clearTimeout(){},fetch:()=>Promise.reject(),

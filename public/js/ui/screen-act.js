@@ -10,7 +10,7 @@ const ACT_BY={power:'act.byPower',pace:'act.byPace',zones:'act.byHr',hr:'act.byH
 const actFig=v=>esc(String(v)).replace(/\/.*$|[^\d\s.,:+−–-][^\d\s]*/g,'<i>$&</i>');
 /* The numbers of the old sheet, every one of them, and what a ride file or a watch adds. */
 function actCells(a){
-  const cell=(l,v,info)=>'<div><span class="tiny dim">'+esc(l)+(info||'')+'</span><b class="num">'+actFig(v)+'</b></div>', p=paceOf(a), n=v=>fmtNum(Math.round(v)); let g='';
+  const cell=(l,v,info)=>'<div><span class="tiny dim">'+esc(l)+(info||'')+'</span><b class="num">'+actFig(v)+'</b></div>', p=paceOf(a), n=v=>fmtNum(Math.round(v)); let g=snowCells(a,cell);
   if(a.dist)g+=cell(t('acts.dist'),a.type==='swim'?t('acts.m',{v:fmtNum(Math.round(a.dist*1000))}):t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*100)/100,2))}));
   g+=cell(t('acts.time'),actTime(a.dur,1));
   /* A pace is time per distance; km/h is a speed and says so (audit F16). */
@@ -97,7 +97,9 @@ function viewAct(p){
   const id=String((p||{}).id||''), a=actGet(id); if(!a)return uiScreen({title:t('nd.details'),body:'<div class="card"><p class="sm muted">'+esc(t('act.gone'))+'</p></div>'});
   const T=ACT[a.type]||ACT.other, kind=actCalled(a), x=calOfAct(a), L=loadOfAct(a), src=a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):'', out=[];
   out.push('<div class="emhead ac-head"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div>'+(x?'<b>'+esc(kind)+'</b>':'')+'<span class="tiny dim">'+esc([calDate(a.date,1).replace(/,? *$/,'')+(a.date.slice(0,4)===today().slice(0,4)?'':' '+a.date.slice(0,4)),a.t].filter(Boolean).join(' · '))+(src?' · <span translate="no">'+esc(src)+'</span>':'')+'</span></div></div>');
+  out.push(snowDayCard(a));                            // a day on snow (ui/snow.js)
   out.push('<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
+  out.push(snowRunsCard(a,!!p.runs));
   if(x)out.push(actPlanCard(a,x));
   out.push(rideChart(a,x));
   if(L.load>0&&ACT_BY[L.src])out.push(uiList([uiRow({pic:uiPic('trendUp'),raw:true,cls:'zn-row',label:esc(t('act.load')),sub:esc(t(ACT_BY[L.src])+(L.est?'. '+t(thrRec('hr',sportOfAct(a),a.date)?'act.byEst2':'act.byEst'):'')),value:L.load<.5?t('act.loadLow'):(L.est?'≈ ':'')+fmtNum(Math.round(L.load)),end:uiInfo({label:t('act.loadT'),onclick:'actLoadWhat()'})})]));

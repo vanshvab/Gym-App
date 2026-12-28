@@ -50,6 +50,16 @@ const PERSONAL_PATHS = {
   hrv: '/hrv-service/hrv/daily/{fromDate}/{toDate}',
   stress: '/usersummary-service/stats/stress/daily/{fromDate}/{toDate}',
 };
+/* The original file of one activity, as Garmin's own client asks for it (download_activity: a ZIP). */
+const PERSONAL_FILE = '/download-service/files/activity/';
+const PERSONAL_FILE_MAX = 20 * 1024 * 1024;
+/* What the pushed summary calls the metres descended and the top speed (m/s). Garmin publishes the names only inside its Developer
+   Portal, and none has been seen in a real push, so they are not guessed: until GARMIN_SNOW_FIELDS names them
+   ({"down":"…","vmax":"…"}, copied from the portal's page or a recorded push) nothing is read. */
+function snowFields(env) {
+  try { const f = JSON.parse(env.GARMIN_SNOW_FIELDS || '{}') || {}; return { down: typeof f.down === 'string' ? f.down : '', vmax: typeof f.vmax === 'string' ? f.vmax : '' }; }
+  catch (e) { return { down: '', vmax: '' }; }
+}
 export function garminConfig(env) {
   const cap = Math.max(1, Math.min(990, parseInt(env.GARMIN_STARTER_MAX_ACTIVE_USERS || '900', 10) || 900));
   let paths = PERSONAL_PATHS;
@@ -383,7 +393,7 @@ const clean = o => { Object.keys(o).forEach(k => { if (o[k] === undefined || o[k
 /* One summary → {kind, ext, date, device, data} in the app's own field names
    (the same ones domain/garmin.js gives an archive import), or null. Accepts
    the Health API's names; the Personal API's are mapped to them first. */
-export function garminNormalize(kind, it) {
+export function garminNormalize(kind, it, snow) {
   if (!it || typeof it !== 'object') return null;
   const device = it.deviceName ? String(it.deviceName).slice(0, 60) : null;
   if (kind === 'activity') {
@@ -392,9 +402,10 @@ export function garminNormalize(kind, it) {
     const iso = localIso(it.startTimeInSeconds, it.startTimeOffsetInSeconds); if (!iso) return null;
     const type = TYPE[t] || 'other', id = String(it.activityId || it.summaryId || '');
     if (!id) return null;
+    const hill = snow && (type === 'snowboard' || type === 'ski' && !/CROSS_COUNTRY|SKATE/.test(t)), own = k => hill && snow[k] ? +it[snow[k]] : 0;
     return { kind, ext: 'garmin:' + id, date: iso.slice(0, 10), device, data: clean({ type, date: iso.slice(0, 10), t: iso.slice(11, 16), ext: 'garmin:' + id, gtype: t.toLowerCase(),
       name: it.activityName ? String(it.activityName).slice(0, 60) : undefined, dur: num((+it.durationInSeconds || 0) / 60, 1) || undefined,
-      dist: type === 'strength' ? undefined : (num((+it.distanceInMeters || 0) / 1000, 2) || undefined), elev: num(it.totalElevationGainInMeters, 0),
+      dist: type === 'strength' ? undefined : (num((+it.distanceInMeters || 0) / 1000, 2) || undefined), elev: num(it.totalElevationGainInMeters, 0), down: num(own('down'), 0) || undefined, vmax: num(own('vmax') * 3.6, 1) || undefined,
       hr: num(it.averageHeartRateInBeatsPerMinute, 0), hrMax: num(it.maxHeartRateInBeatsPerMinute, 0),
       /* Which kind of energy, set here where it arrives (audit F4): the Health API names its field
          activeKilocalories — above rest — so it is akcal and never kcal, which the app reads as a total
@@ -499,7 +510,7 @@ export async function garminProcess(env, origin) {
         }
       }
       else if (conn && CAT_OF[ev.kind] && permitted(conn, CAT_OF[ev.kind])) {
-        const r = garminNormalize(ev.kind, it);
+        const r = garminNormalize(ev.kind, it, snowFields(env));
         if (r) {
           if (r.kind === 'stress') await bbWakeFor(env, conn.user_id, 'garmin_starter', r);
           await putRecord(env, conn.user_id, 'garmin_starter', r);
@@ -729,6 +740,29 @@ export async function garminPersonalPull(env, me, body) {
       .bind(fails, String(e.message || e).slice(0, 120), wait ? now() + wait : null, e.code || 0, me.id).run();
     return out({ error: e.code === 429 ? 'garmin.backoff' : 'garmin.pull', retryAt: wait ? now() + wait : null, records: n }, e.code === 429 ? 429 : 502);
   }
+}
+
+/* One activity's original file for the phone, which reads the runs and lifts of a day on snow out of it (public/js/data/snow-files.js).
+   Passed through and never kept. The same key, the same wait after a 429 as the pull. */
+export async function garminPersonalFile(env, me, id) {
+  const no = personalOnly(env, me); if (no) return no;
+  const c = garminConfig(env); if (!personalReady(c)) return out({ error: 'garmin.personalUnset' }, 503);
+  if (!/^\d{1,20}$/.test(String(id))) return out({ error: 'garmin.badId' }, 400);
+  await garminTables(env);
+  const row = await env.DB.prepare('SELECT * FROM garmin_personal WHERE user_id = ?1').bind(me.id).first();
+  if (!row) return out({ error: 'garmin.noKey' }, 409);
+  if (row.backoff_until && row.backoff_until > now()) return out({ error: 'garmin.backoff', retryAt: row.backoff_until }, 429);
+  let res;
+  try { res = await fetch(c.personal.base + PERSONAL_FILE + id, { headers: { authorization: 'Bearer ' + await personalAccess(env, row) }, signal: AbortSignal.timeout(20000) }); }
+  catch (e) { res = { status: e.code === 429 ? 429 : 502, headers: new Headers(e.retry ? { 'retry-after': String(e.retry) } : {}) }; }
+  if (res.status === 429) {
+    const until = now() + (+res.headers.get('retry-after') || 900) * 1000;
+    await env.DB.prepare("UPDATE garmin_personal SET backoff_until = ?1, last_error = '429' WHERE user_id = ?2").bind(until, me.id).run();
+    return out({ error: 'garmin.backoff', retryAt: until }, 429);
+  }
+  if (res.status === 404 || res.status === 204) return out({ error: 'garmin.noFile' }, 404);
+  if (!res.ok || +res.headers.get('content-length') > PERSONAL_FILE_MAX) return out({ error: 'garmin.pull' }, 502);
+  return new Response(res.body, { headers: { 'content-type': 'application/zip', 'cache-control': 'no-store' } });
 }
 
 /* ---------- the cron ---------- */

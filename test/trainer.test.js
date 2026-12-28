@@ -9,7 +9,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
-  'domain/activities.js','domain/act-merge.js','domain/sport-map.js','domain/endur-stats.js','domain/sport-modes.js','domain/cardio.js','domain/step-play.js','domain/thresholds.js','domain/train-load.js',
+  'domain/activities.js','domain/snow-runs.js','domain/act-merge.js','domain/sport-map.js','domain/endur-stats.js','domain/sport-modes.js','domain/cardio.js','domain/step-play.js','domain/thresholds.js','domain/train-load.js',
   'domain/workout-build.js','domain/ble.js','domain/ble-session.js','domain/ride-trace.js','domain/import-rides.js','domain/import-tracks.js','domain/gps-live.js','domain/trainer.js'];
 function boot(){
   const mem={}, ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,Uint8Array,Int16Array,Uint16Array,Uint32Array,Float64Array,DataView,ArrayBuffer,encodeURIComponent,decodeURIComponent,navigator:{languages:['en-US']},

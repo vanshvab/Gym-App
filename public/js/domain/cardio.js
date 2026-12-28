@@ -37,6 +37,8 @@ const CARDIO=[
   {k:'ride',      mode:'bike', type:'bike',     g:'cycling',          fam:'bike', ex:'',                 at:['out'],dist:true,elev:true},
   {k:'walk',      mode:'walk', type:'walk',     g:'walking',          fam:'walk', ex:'s_walk',           at:['out'],dist:true},
   {k:'hike',      mode:'hike', type:'hike',     g:'hiking',           fam:'hike', ex:'',                 at:['out'],dist:true,elev:true},
+  {k:'snowboard', mode:'snow', type:'snowboard',g:'resort_snowboarding',fam:'snow',ex:'',                at:['out']},
+  {k:'ski',       mode:'snow', type:'ski',      g:'resort_skiing',    fam:'snow', ex:'',                 at:['out']},
   {k:'pool',      mode:'swim', type:'swim',     g:'lap_swimming',     fam:'swim', ex:'s_swimming',       at:['pool'],dist:true},
   {k:'openwater', mode:'swim', type:'swim',     g:'open_water_swimming',fam:'swim',ex:'',                at:['out'],dist:true}
 ];

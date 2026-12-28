@@ -394,6 +394,8 @@ const nd=(go)=>"ST.settings.newDesign=true;"+go;
 const ndOwnRcp="ST.food.rswap={};ST.food.custom=ST.food.custom.filter(function(d){return!d.rcp});TAB='food';NAV=[{screen:'rcp',params:{id:'chili',n:1}}];rcpMake('chili');rcpOwnPut(0,baseById('chk-raw'));RC.items=RC.items.concat(rcpPart(baseById('carrot'),80));rcpOwnKeep();";
 /* a workout of these steps on today, run on this kind for so many seconds and paused */
 const PT="GPS_OPEN=true;window.__pt=window.__pt||{cal:ST.cal,thr:ST.thr,tl:ST.settings.tiles};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:175,from:'2020-01-01',at:1,src:'typed',off:false},m:{id:'m',kind:'max',sport:'all',v:186,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};TRNREC=null;";
+const SNDAY=JSON.stringify([].concat(...[0,1,2].map(i=>require('./snow-day.js').day(0).map(r=>({t:r.t+i*2280,alt:r.alt,v:r.v})))).filter(r=>r.t%5===0));
+const SNREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000);"+SNDAY+".forEach(x=>{for(let s=x.t;s<x.t+5&&s<=n;s++)trnRecAdd(r,s*1000,{w:null,rpm:null,hr:120,kmh:x.v,m:s*5,alt:x.alt,up:0,dev:''},0)})}";
 const PTREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000),out=r.c.k==='ride';for(let s=0;s<=n;s++)trnRecAdd(r,s*1000,{w:out?null:160+s%7,rpm:out?null:88+s%4,hr:Math.min(162,96+Math.round(s/12)),kmh:out?27:null,m:out?s*7.5:null,alt:out?110:null,up:out?Math.floor(s/14):null,dev:'KICKR'},0)}";
 const PLAY=(sp,k,steps,sec)=>"{const e=calPut({date:today()},{id:'sw-pl',name:'',sport:'"+sp+"',tpl:'',steps:stwIds("+steps+")}),n=Date.now(),t0=n-"+sec+"000;ST.settings.sportRun='"+sp+"@'+t0+'@0@c:"+k+":gym:'+t0+':::'+encodeURIComponent(e.id)+'@'+n}NAV=[{screen:'srun'}]";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
@@ -592,6 +594,15 @@ const ND_SCREENS=[
   ['nd-tiles-end',     nd("GPS_OPEN=false;ST.settings.sportRun='';TRNREC=null;GPSM.st='';if(window.__pt){ST.cal=window.__pt.cal;ST.thr=window.__pt.thr;ST.settings.tiles=window.__pt.tl;window.__pt=null}NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}}]")],
   ['nd-pset',          nd("GPS_OPEN=true;NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}},{screen:'pset',params:{k:'ride'}}]")],
   ['nd-play-end',      nd("GPS_OPEN=false;ST.settings.sportRun='';if(window.__pl){ST.cal=window.__pl.cal;ST.thr=window.__pl.thr;window.__pl=null}NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1}}]")],
+  /* a day on snow (ui/snow.js); its runs are constructed (test/snow-day.js): the player on a run and on the lift, its list, after Finish, the day, the season */
+  ['nd-snow-run',      nd("GPS_OPEN=true;TRNREC=null;{const n=Date.now(),t0=n-900000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}GPSM.st='on';NAV=[{screen:'srun'}];"+SNREC)],
+  ['nd-snow-lift',     nd("TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}NAV=[{screen:'srun'}];"+SNREC)],
+  ['nd-snow-list',     nd("viewSet('ride.page.snowboard','laps');NAV=[{screen:'srun'}]")],
+  ['nd-snow-tiles',    nd("viewSet('ride.page.snowboard','main');NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'snowboard'}}]")],
+  ['nd-snow-end',      nd("{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
+  ['nd-snow-day',      nd("GPS_OPEN=false;GPSM.st='';ST.settings.sportRun='';TRNREC=null;ST.activities=ST.activities.filter(a=>a.id!=='acsn').concat(Object.assign({id:'acsn',type:'snowboard',gtype:'resort_snowboarding',date:today(),t:'10:05',dur:38,hr:131,hrMax:168,elev:565,kcal:400,source:'garmin'},snowOf({key:'resort_snowboarding',start:0,recs:"+SNDAY+"})));NAV=[{screen:'act',params:{id:'acsn'}}]")],
+  ['nd-snow-season',   nd("window.__sm=window.__sm||ST.settings.sportModes||'';ST.settings.sportModes='bike,run,-swim,other,snow';"+ndMode('sport.scope','snow')+"NAV=[];TAB='train'")],
+  ['nd-snow-off',      nd("ST.activities=ST.activities.filter(a=>a.id!=='acsn');ST.settings.sportModes=window.__sm;NAV=[{screen:'cready',params:{mode:'snow',k:'snowboard',pick:1}}]")],
   /* Breathing with a rhythm (ui/breath.js): the screen that starts it, a session paused five breaths in (it stands
      still, so every pass measures the same picture), and Yoga with its way in. */
   ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],

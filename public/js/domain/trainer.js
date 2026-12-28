@@ -185,7 +185,7 @@ function trnRecJoin(old){
 /* own: the laps the person made, [[ms, metres]] (domain/gps-live.js): they are the laps of the record, before the steps of a plan. */
 function trnLeg(rec,key,sec,own){
   const t0=rec.id/1000, laps=[], v=x=>x>=0?x:null; let was=null;
-  const recs=rec.s.map(x=>({t:t0+x[0],pw:v(x[1]),cad:x[2]>0?x[2]:null,hr:x[3]>0?x[3]:null,km:x[6]!=null?x[6]/1000:null,alt:x[7]!=null?x[7]:null}));
+  const recs=rec.s.map(x=>({t:t0+x[0],pw:v(x[1]),cad:x[2]>0?x[2]:null,hr:x[3]>0?x[3]:null,km:x[6]!=null?x[6]/1000:null,alt:x[7]!=null?x[7]:null,v:v(x[4])}));
   rec.s.forEach(function(x){
     if(x[5]<0)return;
     if(!was||was.i!==x[5]){if(was)was.s=x[0]-was.from;was={i:x[5],from:x[0],w:[],h:[],c:[]};laps.push(was)}
@@ -215,7 +215,9 @@ function trnSum(r,type,gtype){
 function trnInto(a,r,f){
   const x=trnSum(r,a.type,a.gtype); if(!x)return a;
   ['pw','np','best','cad','hrMax','zones','hrCov','laps','lapsN'].forEach(k=>{if(x[k]!=null)a[k]=x[k]});
-  ['dist','elev'].forEach(k=>{if(!(f&&f[k]>0)&&x[k])a[k]=x[k]});
+  /* on snow the way and the climb are the lifts': the runs and the descent are what was done */
+  if(snowIs(a)){SNOW_KEYS.forEach(k=>{if(x[k]!=null)a[k]=x[k]});if(a.prof&&r.t0-(r.c.s0||r.t0)>6e4)a.prof=Object.assign({},a.prof,{x:1})}
+  else ['dist','elev'].forEach(k=>{if(!(f&&f[k]>0)&&x[k])a[k]=x[k]});
   if(!(f&&f.hr>0)&&x.hr)a.hr=x.hr; else if(f&&f.hr!==x.hr){delete a.zones;delete a.hrCov;if(a.hrMax<f.hr)delete a.hrMax}
   a.source='file'; a.ext=x.ext; a.dev=TRNREC.dev||'Bluetooth';             // one of the recorded ones from here on: its chart, its bests, the same ride of a watch
   return a;
