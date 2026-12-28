@@ -4,7 +4,7 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
-## 28 Dec: the plan day by day (branch `pr/plan-adapts-1228`, not shipped: the card waits for Ivan's yes to `adapt-3.jpg`)
+## 28 Dec: the plan day by day (branch `pr/plan-adapts-1228`; Ivan's yes to the picture `adapt-3.jpg`, 28 Dec: a hard one may share a day with upper-body strength only when no freer day is left, never a leg day)
 - Ivan: «Це окей, це треба зробити.» `domain/start-adapt.js`: a missed workout (`staMissed`), a tired day (`staTired`), more than planned (`staMore`), asked through
   `stpAsk` in this order: body, tired, missed, over, less, more; drawn by `splDayAsk` (`ui/screen-start.js`). No new number: every limit is an existing one.
 - An answer changes the plan itself (`prepRebuild`), so calendar, plan and watch are one; a slot keeps its number `s` and changes its day `d`; `mv` marks the one move
