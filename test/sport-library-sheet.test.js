@@ -127,9 +127,10 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       const y=await E(()=>{const r=[...document.querySelectorAll('#view .k-row')].find(e=>/calItem/.test(e.getAttribute('onclick')||''));return[r?Math.round(r.getBoundingClientRect().top):null,Math.round(document.querySelector('#sportlog').getBoundingClientRect().top),Math.round(document.querySelector('#sportplan').getBoundingClientRect().top)]});
       if(y[0]==null||!(y[1]<y[0]&&y[0]<y[2]))throw new Error('next row not between Start and planning: '+y);
     });
-    await t('['+lang+'] a day done carries a tick in the week; a day only planned does not',async()=>{
+    await t('['+lang+'] a day done is filled in the week (as Ladder and Runna), with Done in the legend; a day only planned is not',async()=>{
       await run('run');await E(()=>{ST.activities=[];addAct({type:'run',dist:8,dur:45,date:today()});calPut({date:addDays(today(),2)},stwFromTpl('threshold','run'));save();NAV=[];render()});
-      eq(await E(()=>{const c=d=>document.querySelector('.calb-c[data-d="'+d+'"] .calb-n');return[!!(c(today())&&c(today()).matches('.ok')&&c(today()).querySelector('svg')),!!(c(addDays(today(),2))&&c(addDays(today(),2)).matches('.ok'))]}),[true,false]);
+      eq(await E(()=>{const c=d=>document.querySelector('.calb-c[data-d="'+d+'"]');const b=c(today()).querySelector('b');
+        return[c(today()).matches('.done'),getComputedStyle(b).backgroundColor===getComputedStyle(document.querySelector('.calb-dk')).backgroundColor,c(addDays(today(),2)).matches('.done')]}),[true,true,false]);
       await E(()=>{ST.activities=[];save()});
     });
     await t('['+lang+'] once on tomorrow, its card says so in place of Tomorrow and opens that workout: no second copy',async()=>{
