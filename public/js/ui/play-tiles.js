@@ -304,7 +304,7 @@ function viewPtiles(){
       (gr?'<div class="plr-g plt-dim" aria-hidden="true">'+gr+'<em id="pl_done" style="width:'+m+'"></em><i id="pl_mark" style="left:'+m+'"></i></div>':'')+
       (w?'<div><div class="plr-n"><b id="pl_name">'+esc(w.pl_name)+'</b><span id="pl_round">'+esc(w.pl_round)+'</span></div><b class="plr-big'+(w.pl_big.length>5?' long':'')+'" id="pl_big">'+esc(w.pl_big)+'</b></div>':'')+
       '<div class="plt-cnt" role="group" aria-label="'+esc(t('ptile.count'))+'"><span>'+esc(t('ptile.count'))+'</span>'+ns.map(x=>'<button type="button" data-cn="'+x+'" aria-pressed="'+(x===L.n)+'" onclick="pltN('+x+')">'+x+'</button>').join('')+'</div>'+
-      pltGrid(ids.map(x=>({id:x,st:s&&plfHas(plfDef(x).from,s)!=='on'?'off':'on'})),s,i)+
+      pltGrid(ids.map(x=>({id:x,st:s&&plfHasOf(x,s)!=='on'?'off':'on'})),s,i)+
       '<div class="plt-sh"><div class="hstrip plt-gs">'+uiChips((favs.length?[['fav',t('ptile.favs')]]:[]).concat(groups.map(x=>[x,pltT('ptile.g.'+x)])),g,'pltGroup')+'</div>'+
         '<div class="plt-rows">'+list.map(x=>pltRow(x,id,s,'pltChoose',g==='fav')).join('')+uiRow({raw:true,pic:uiPic('search'),label:esc(t('ptile.all')),chev:true,onclick:"openSearch('ptile',{})",attr:'id="plt_all"'})+'</div>'+
         '<div class="plr-l"><span>'+esc(t('ptile.pickOne'))+'</span>'+btn('ptile.earlier',i>0,i-1,'plt_left',true)+btn('ptile.later',i<L.n-1,i+1,'plt_right')+
