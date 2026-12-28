@@ -143,6 +143,7 @@ function deskUndo(){
 }
 function deskCols(){
   const v=document.getElementById('view'); if(!v)return;
+  DESKBUSY=true;try{deskLd(v)}finally{if(DESKVIEW)DESKVIEW.takeRecords();DESKBUSY=false}
   const was=!!(DESKLAID||v.querySelector(':scope>.dkcols')), wide=deskColsWanted();
   const owed=DESKBACK; DESKBACK=null;
   if(!was&&!wide){document.body.classList.remove('dk2','dkp');return}
@@ -186,6 +187,63 @@ function deskCols(){
     back();
     if(DESKVIEW)DESKVIEW.takeRecords();
     DESKBUSY=false}
+}
+
+/* ---- list and detail (from 1024 px) ----
+   Ivan, 28 Dec, of the picture of Settings beside its section: «гарно робимо так» (the layout of docs/team/specs/
+   desktop.md 2, approved 24 Dec). A section of a list-and-detail place is drawn by its own screen, as on the phone,
+   on the right; the place's list stands on the left the whole time, the open section's row lit. A row of the list
+   opens its section in the detail's place instead of over it, so Back still goes to the list in one step. The
+   place's root on top: the list on the left, and on the right a quiet word to choose. Under 1024 px nothing changes.
+     root     the screen that is the list
+     list()   draws the list, its rows carrying ids
+     of       the screens that are its sections
+     row      a section → the id of its row in the list */
+const DESK_LD_W='(min-width:1024px)';
+const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
+  of:function(){return typeof SET_SCREENS!=='undefined'?SET_SCREENS:[]},
+  row:{setTrain:'p_train',setFood:'p_food',setHealth:'p_health',setApp:'p_look',setNotif:'p_notif',setId:'p_me',access:'p_access',accAi:'p_ai'},
+  pick:function(){return t('set.pick')}}};
+/* Which place the stack is in, and where its root stands in it, or null. */
+function deskLdAt(){
+  if(typeof NAV==='undefined'||!NAV.length||!deskOn(DESK_LD_W))return null;
+  for(const k in DESK_LD){const P=DESK_LD[k], i=NAV.map(function(x){return x.screen}).lastIndexOf(P.root);
+    if(i>=0&&NAV.slice(i).every(function(x){return x.screen===P.root||P.of().indexOf(x.screen)>=0}))return{P:P,i:i,sec:NAV[i+1]?NAV[i+1].screen:null}}
+  return null;
+}
+function deskLdOff(v){
+  const l=v.querySelector(':scope>.dkld-l'), d=v.querySelector(':scope>.dkld-d');
+  if(!l&&!d){document.body.classList.remove('dkld');return}
+  if(d){while(d.firstChild)v.insertBefore(d.firstChild,d);d.remove()}
+  if(l){if(l.classList.contains('own'))l.remove();else{while(l.firstChild)v.insertBefore(l.firstChild,l);l.remove()}}
+  document.body.classList.remove('dkld');
+}
+function deskLd(v){
+  const at=deskLdAt();
+  if(!at){deskLdOff(v);return}
+  if(v.querySelector(':scope>.dkld-l'))return;          // laid already: a move of its own is no news
+  const kids=[].slice.call(v.childNodes);
+  const l=document.createElement('div'), d=document.createElement('div');
+  l.className='dkld-l';d.className='dkld-d';
+  if(at.sec){
+    l.classList.add('own');l.innerHTML=at.P.list();
+    /* The list's own Back is not the screen's: the section on the right has its Back. */
+    l.querySelectorAll('.k-back').forEach(function(b){b.hidden=true});
+    const r=at.P.row[at.sec]&&l.querySelector('#'+at.P.row[at.sec]);
+    if(r){r.classList.add('dkld-on');r.setAttribute('aria-current','true')}
+    /* Swap, not stack: a row opens its section where the open one stands. */
+    l.addEventListener('click',function(){
+      const now=NAV.length?NAV[NAV.length-1]:null;
+      if(!now||NAV.length<=at.i+2||at.P.of().indexOf(now.screen)<0||now.screen===at.P.root)return;
+      NAV.splice(at.i+1,NAV.length-at.i-2);render();
+    });
+    kids.forEach(function(n){d.appendChild(n)});
+  }else{
+    kids.forEach(function(n){l.appendChild(n)});
+    d.innerHTML='<p class="dkld-pick">'+esc(at.P.pick())+'</p>';d.classList.add('own');
+  }
+  v.appendChild(l);v.appendChild(d);
+  document.body.classList.add('dkld');
 }
 
 /* ---- charts keep a phone's type ----
@@ -240,12 +298,14 @@ function deskInit(){
   const v=document.getElementById('view');
   if(v)DESKVIEW=new MutationObserver(function(){
     /* Under 1280 px there is nothing to undo unless the window just narrowed. */
-    if(!DESKBUSY&&(deskOn(DESK_COLS)||document.body.classList.contains('dk2')||document.body.classList.contains('dkp')))deskCols()});
+    if(!DESKBUSY&&(deskOn(DESK_COLS)||deskOn(DESK_LD_W)||document.body.classList.contains('dk2')||document.body.classList.contains('dkp')||document.body.classList.contains('dkld')))deskCols()});
   if(DESKVIEW)DESKVIEW.observe(v,{childList:true});
   if(window.matchMedia){
     const mq=window.matchMedia(DESK_COLS);
     const re=function(){deskCols()};
     if(mq.addEventListener)mq.addEventListener('change',re);else if(mq.addListener)mq.addListener(re);
+    const ml=window.matchMedia(DESK_LD_W);
+    if(ml.addEventListener)ml.addEventListener('change',re);else if(ml.addListener)ml.addListener(re);
     let rs=null;window.addEventListener('resize',function(){clearTimeout(rs);rs=setTimeout(function(){if(DESKLAID&&DESKLAID.after&&DESKLAID.root.isConnected)DESKLAID.after()},120)});
     const mw=window.matchMedia(DESK_WIDE);
     const rw=function(){const s=document.getElementById('scrim');if(mw.matches&&s)deskSheetOpened(s);else deskSheetClosed();deskFitCharts()};

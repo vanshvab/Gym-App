@@ -2,8 +2,9 @@
    a test left out of every shard would never run before main moves, and a
    test in two shards would hide that one was dropped. scripts/ci-shard.js
    decides the split; this holds it to "every test exactly once", to a fair
-   balance, and the workflow to the same shard count and the same runner
-   ship.sh uses. */
+   balance, and the workflow to one split per run — made by the job plan
+   (scripts/ci-select.js: as many shards as the work needs, MAX_SHARDS at
+   most) and handed to every shard — and to the same runner ship.sh uses. */
 const fs=require('fs'),path=require('path');
 const {allTests,plan,ciPlan,shardMs,JOBS,isSerial,weigher,median}=require('../scripts/ci-shard.js');
 const ROOT=path.join(__dirname,'..');
@@ -16,7 +17,7 @@ const TESTS=allTests(ROOT);
 const W=JSON.parse(fs.readFileSync(path.join(ROOT,'scripts/ci-weights.json'),'utf8'));
 const weightOf=weigher(ROOT,W,TESTS);
 const YML=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
-const SHARDS=+(/^\s*SHARDS:\s*(\d+)/m.exec(YML)||[])[1];
+const {shards:cut,MAX_SHARDS:SHARDS,TARGET_S}=require('../scripts/ci-select.js');
 
 t('the suite is every test/*.test.js, as run-tests.js runs it',()=>{
   const want=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f).sort();
@@ -33,7 +34,7 @@ t('every test lands in exactly one shard, for 1 to 12 shards',()=>{
 });
 
 t('no shard is empty while there are more tests than shards',()=>{
-  ok(SHARDS>=1,'SHARDS missing in ci.yml');
+  ok(SHARDS>=1,'MAX_SHARDS missing in ci-select.js');
   ciPlan(ROOT,TESTS,SHARDS,weightOf).forEach((s,i)=>ok(s.files.length>0,'shard '+(i+1)+' of '+SHARDS+' is empty'));
 });
 
@@ -120,23 +121,30 @@ t('weights name only tests that exist',()=>{
   Object.keys(W).forEach(k=>ok(TESTS.includes(k),k+' is in ci-weights.json but not in test/'));
 });
 
-/* The workflow: same shard count in env, matrix and job name; the same runner
-   ship.sh uses; one required job "ci" that needs the shards and runs always. */
+/* The workflow: the shards, their count and their files all come from the
+   plan; the same runner ship.sh uses; one required job "ci" that needs the
+   plan (the gate's self-test is a step of it) and the shards, and runs always. */
 t('ci.yml agrees with itself and with ship.sh',()=>{
   const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
-  const n=+(/^\s*SHARDS:\s*(\d+)/m.exec(y)||[])[1];
-  ok(n>=1,'SHARDS missing');
-  const m=/shard:\s*\[([^\]]*)\]/.exec(y);ok(m,'matrix shard list missing');
-  is(m[1].split(',').map(s=>+s.trim()),Array.from({length:n},(_,i)=>i+1),'matrix');
-  ok(new RegExp('name: test \\$\\{\\{ matrix\\.shard \\}\\}/'+n+'\\b').test(y),'job name says /'+n);
-  ok(/node scripts\/ci-shard\.js \$\{\{ matrix\.shard \}\} \$SHARDS/.test(y),'shard list comes from ci-shard.js');
+  ok(!/^\s*SHARDS:/m.test(y)&&!/shard:\s*\[\d/.test(y),'no shard count written into the workflow: the plan decides it');
+  ok(/shard: \$\{\{ fromJSON\(needs\.plan\.outputs\.matrix\) \}\}/.test(y),'the matrix is the plan\'s');
+  ok(/name: test \$\{\{ matrix\.shard \}\}\/\$\{\{ needs\.plan\.outputs\.count \}\}/.test(y),'job name says shard/count');
+  ok(/LISTS: \$\{\{ needs\.plan\.outputs\.lists \}\}/.test(y)&&/jq -r --arg k "\$SHARD" '\.\[\$k\]\[\]' <<<"\$LISTS"/.test(y),'a shard runs the files the plan gave it');
+  ok(!/node scripts\/ci-shard\.js \$\{\{/.test(y),'no shard works out a split of its own');
+  ok(/\[1\]\)\+"\\n"/.test(y)&&/if: needs\.plan\.outputs\.mode != 'none'/.test(y),'no test picked: the shards are skipped, the matrix is still not empty');
   ok(/scripts\/ci-run-shard\.sh "\$\{files\[@\]\}"/.test(y),'the shard runs through ci-run-shard.sh');
   ok(/node scripts\/run-tests\.js "\$@"/.test(fs.readFileSync(path.join(ROOT,'scripts/ci-run-shard.sh'),'utf8')),'ci-run-shard.sh runs run-tests.js, as ship.sh does');
   ok(/^defaults:\s*\n\s*run:\s*\n\s*shell: bash\s*$/m.test(y),'every step runs as bash -eo pipefail (shell: bash), never bare bash -e');
   ok(/node scripts\/run-tests\.js\b/.test(fs.readFileSync(path.join(ROOT,'scripts/ship.sh'),'utf8')),'ship.sh still runs run-tests.js');
   ok(/^\s*pull_request:/m.test(y)&&/^\s*merge_group:/m.test(y),'triggers pull_request and merge_group');
   const ci=/\n  ci:\n([\s\S]*?)(\n  \S|$)/.exec(y);ok(ci,'job ci missing');
-  ok(/name: ci\n/.test(ci[1])&&/if: always\(\)/.test(ci[1])&&/needs: \[plan, test, selftest\]/.test(ci[1])&&/needs\.test\.result \}\}" = "success"/.test(ci[1])&&/needs\.selftest\.result \}\}" = "success"/.test(ci[1]),'job ci must run always, need the shards and the self-test and pass only when both succeed');
+  ok(/name: ci\n/.test(ci[1])&&/if: always\(\)/.test(ci[1])&&/needs: \[plan, test\]/.test(ci[1])&&/needs\.test\.result \}\}" = "success"/.test(ci[1])&&/needs\.plan\.result \}\}" = "success"/.test(ci[1]),'job ci must run always, need the plan and the shards and pass only when both succeed');
+  /* the self-test is a step of the plan: red there is a red plan, and a red plan is a red ci */
+  const pl=/\n  plan:\n([\s\S]*?)\n  test:\n/.exec(y);ok(pl,'job plan missing');
+  ok(/expect red "a failing test"/.test(pl[1])&&/expect red "an empty shard"/.test(pl[1])&&/expect 0   "a passing test"/.test(pl[1]),'the plan tests the gate itself');
+  /* one wait for a machine before the shards: no job beside the plan that they need */
+  ok(/\n  test:\n[\s\S]*?needs: \[plan\]\n/.test(y),'the shards need the plan and nothing else');
+  ok((pl[1].match(/lookup-only: true/g)||[]).length===2,'the plan only looks the two caches up (a hit is not downloaded)');
   ok(!/secrets\./.test(y),'no secrets in the gate');
   ok(/permissions:\s*\n\s*contents: read/.test(y),'read-only token');
 });
@@ -183,7 +191,7 @@ t('the PR selection is split whole, and only a PR runs less than everything',()=
   /* A docs-only PR is judged by its own change (14 Dec, #25 #28 #33 #35 #37):
      the base is the main the merge commit sits on, and only for a merge. */
   ok(/base=\(\); git rev-parse -q --verify HEAD\^2 >\/dev\/null && base=\(--base HEAD\^1\)\n\s*node scripts\/ci-select\.js --map \.ci-impact --head HEAD "\$\{base\[@\]\}"/.test(y),'ci-select gets --base HEAD^1, the main of the PR merge commit');
-  ok(/"mode":"full","reason":"\$\{\{ github\.event_name \}\}: always the whole suite"/.test(y),'every other event is full');
+  ok(/else\n\s*node scripts\/ci-select\.js --map \.ci-impact --full "\$\{\{ github\.event_name \}\}: always the whole suite"/.test(y),'every other event is full');
   ok(/plan\.outputs\.mode \}\}" = "none" \]; then\n\s*test "\$\{\{ needs\.test\.result \}\}" = "skipped"/.test(y),'skipped shards pass only when the plan picked nothing');
   ok(/schedule:\s*\n\s*- cron:/.test(y),'a nightly full run');
 });
@@ -194,7 +202,32 @@ t('main runs are never cancelled, and a cancelled run raises no alarm',()=>{
   const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
   ok(/cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/.test(y),'only PR runs are cancelled by a newer push');
   const al=/\n  alarm:\n([\s\S]*?)(\n  \S|$)/.exec(y);ok(al,'job alarm missing');
-  for(const j of ['plan','test','selftest','ci'])ok(new RegExp('needs\\.'+j+"\\.result != 'cancelled'").test(al[1]),'alarm ignores a cancelled '+j);
+  for(const j of ['plan','test','ci'])ok(new RegExp('needs\\.'+j+"\\.result != 'cancelled'").test(al[1]),'alarm ignores a cancelled '+j);
+});
+
+/* As many machines as the work needs (28 Dec): PR #673 changed notes one test
+   reads and started ten shards, nine of them to say "no picked test falls in
+   this shard" — each waiting for one of the account's 20 machines. Worked out
+   by hand from the weights: a shard is TARGET_S seconds of tests as the shard
+   runs them (JOBS at a time), so N files of w seconds each need
+   ceil(N*w/JOBS/TARGET_S) machines. */
+t('one test is one machine; the whole suite is MAX_SHARDS; in between, by the time the tests take',()=>{
+  is(cut(ROOT,[],{}),[],'nothing picked: no shard');
+  const one=cut(ROOT,['test/ci-shard.test.js'],{});
+  is(one.map(s=>s.files),[['test/ci-shard.test.js']],'one test, one shard');
+  const all=cut(ROOT,TESTS,{});
+  is(all.length,SHARDS,'the whole suite');
+  is(all.flatMap(s=>s.files).sort(),TESTS,'every test once');
+  /* 40 plain files said to take 100 s each: 4000 s, four at a time 1000 s → ceil(1000/480) = 3 machines */
+  ok(TARGET_S===480&&JOBS===4,'case sized for TARGET_S 480 and JOBS 4');
+  const some=TESTS.filter(f=>!isSerial(ROOT,f)).slice(0,40), d={};some.forEach(f=>d[f]=100000);
+  const got=cut(ROOT,some,d);
+  is(got.length,3,'40 files of 100 s');
+  is(got.flatMap(s=>s.files).sort(),some.slice().sort(),'each of them once');
+  got.forEach(s=>ok(s.s>=300&&s.s<=400,'a shard of about a third of 1000 s, got '+s.s));
+  /* the durations of main's last full run win over ci-weights.json */
+  const slow=cut(ROOT,some,Object.fromEntries(some.map(f=>[f,400000])));
+  is(slow.length,9,'the same 40 files at 400 s each: 4000 s four at a time → ceil(4000/480) = 9');
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -6,7 +6,7 @@
    that as text, but Node (every test that imports worker/index.js) cannot
    import a .sql file. So schema.sql stays the one source, this script turns it
    into a module, and test/worker-schema.test.js fails when the two differ —
-   a changed schema.sql runs the whole suite in CI (scripts/ci-select.js), so
+   a changed schema.sql runs every test that reads it in CI (scripts/ci-select.js), so
    a forgotten run of this script cannot reach main.
 
      node scripts/schema-sql.js           write the module

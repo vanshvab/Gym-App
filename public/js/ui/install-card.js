@@ -18,6 +18,7 @@ const instSafari=()=>{const u=navigator.userAgent;return isIOS()&&/Safari\//.tes
 /* How this browser can be offered it: 'prompt' (Android), 'steps' (iPhone), '' not at all. */
 function instWay(){
   if(standalone())return'';                         // on the Home Screen, installed, or an app of its own (data/pulse.js)
+  if(storeApp())return'';                           // the App Store or Google Play app is installed already (core/store-app.js)
   if(instSafari())return'steps';
   return INSTP&&/Android/.test(navigator.userAgent)?'prompt':'';
 }

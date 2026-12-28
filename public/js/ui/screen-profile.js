@@ -246,7 +246,7 @@ function viewSetNotif(){
   const st=typeof pushState==='function'?pushState():'none', on=st==='on';
   const scr=g=>uiScreen({title:t('profile.notif'),body:'<div id="notifsh">'+stPage(g)+'</div>'});
   if(st==='home')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),onclick:'pushHomeSheet()'})],t('set.nHome'))]);
-  if(st==='none')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nNoneV')})],t('set.nNone'))]);
+  if(st==='none')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:storeApp()?'':t('set.nNoneV')})],t(storeApp()?'set.nNoneApp':'set.nNone'))]);
   if(st==='denied')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nBlocked')})],t('set.nDenied'))]);
   const g=[stGroup('',[stSwitch(t('set.nAllow'),on,'pushSet','bell')])];
   if(!on)return scr(g);
@@ -256,8 +256,9 @@ function viewSetNotif(){
     stSwitch(t('set.nInv'),notifOn('invite'),'notifSetInvite','calendar'),stSwitch(t('set.nSoon'),notifOn('invsoon'),'notifSetInvSoon','clock')]));
   g.push(stGroup(t('set.nRemind'),[
     hasSupp?stSwitch(t('set.nSupp'),!!sp.remind,'notifSetSupp','pill'):stRow({ic:'pill',label:t('set.nSupp'),value:t('set.nSuppAdd'),onclick:"openTarget('supps')"}),
+    hasSupp&&sp.remind?stSwitch(t('supp.names'),suppNamesOn(),'notifSetNames','lock'):'',
     stSwitch(t('set.nMeasure'),msSet().on,'notifSetMeasure','ruler'),stSwitch(t('day.mealsRemind'),mealRemindOn(),'notifSetMeals','food'),
-    waterOn()?stSwitch(t('set.nWater'),waterRemindOn(),'notifSetWater','drop'):stRow({ic:'drop',label:t('set.nWater'),value:t('set.nWaterOff'),onclick:"go('setFood')"})],t('set.nRemindF')));
+    waterOn()?stSwitch(t('set.nWater'),waterRemindOn(),'notifSetWater','drop'):stRow({ic:'drop',label:t('set.nWater'),value:t('set.nWaterOff'),onclick:"go('setFood')"})],(hasSupp&&sp.remind?t('supp.namesSub')+' ':'')+t('set.nRemindF')));
   g.push(stGroup('',[stRow({ic:'sleep',label:t('set.nQuiet'),value:q.on?String(q.from).padStart(2,'0')+':00–'+String(q.to).padStart(2,'0')+':00':t('set.off'),onclick:"go('setQuiet')",attr:'id="p_quiet"'})]));
   return scr(g);
 }
@@ -287,6 +288,7 @@ function notifSetMsg(v){notifFlip('msg',v)}
 function notifSetFriends(v){notifFlip('friends',v)}
 function notifSetInvite(v){notifFlip('invite',v)}
 function notifSetSupp(v){suppRemindSet(v==='1');save();suppSync();notifSheet()}
+function notifSetNames(v){suppNamesSet(v);notifSheet()}
 function notifSetMeasure(v){ST.settings.msRemind=v==='1';save();remindSync();notifSheet()}
 function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();render()}
 function notifQuietStep(k,d){const q=notifPrefs().quiet;q[k]=((q[k]+d)%24+24)%24;save();notifSync();render()}
@@ -321,7 +323,8 @@ function dataSheet(){
          that performs it, and the description carries what it takes. */
       '<button onclick="closeSheet();importFilesSheet()"><span>Імпорт: Garmin, Hevy, MacroFactor</span><i>›</i></button>'+
     (has?'<button onclick="closeSheet();coverageSheet()"><span>Що вже імпортовано</span><i>›</i></button>':'')+'</div>'+
-    '<p class="tiny muted" style="margin:12px 2px 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p>'+
+    (storeApp()?'<p class="tiny muted" style="margin:12px 2px 0">'+esc(t('nd.ioNoteApp'))+'</p>':
+    '<p class="tiny muted" style="margin:12px 2px 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p>')+
     '<button class="pioff" onclick="closeSheet();wipe()">Очистити все</button>');
 }
 /* Everything the first run does not ask about lives here. */

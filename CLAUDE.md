@@ -296,8 +296,10 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
    It cuts a branch from the newest main carrying your work, runs quick checks (markers, every changed .js parses),
    then the pre-flight — the no-browser tests of `scripts/preflight-tests.txt` (~10 s) on your work merged with main; red there pushes nothing, it has no skip — and warns when main's own last full run is red,
    pushes, opens the PR and turns on auto-merge (squash); it merges by itself once `ci` is green. A PR runs the tests
-   its change can reach (`scripts/ci-select.js` over the traces of the last green full run on main); core, sync, kit,
-   strings, worker, index.html, sw.js, test helpers, CI and owners.md `shared` files mean the whole suite. Main runs
+   its own change can reach (`scripts/ci-select.js` over the traces of main's last full run: a changed function picks the
+   tests that ran it; a changed text, CSS rule or table is followed to the functions that use it; `scripts/ci-always.txt`
+   runs every time), on as many machines as those tests need. Only a change to the test machinery itself (`.github/`,
+   run-tests.js, the tracer, `scripts/ci-*`) means the whole suite. Main runs
    the whole suite after every merge and nightly; red there opens a `ci-red` issue. Red CI: fix on the same branch and
    run ship-pr.sh again. Red stays red — never re-run until green. Run it in the background with a long timeout; it
    waits for the verdict. `--status [PR]` says where a PR stands. The deploy stamps the cache version itself
