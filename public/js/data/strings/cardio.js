@@ -7,6 +7,7 @@ strings('cardio',{
   startRun:       ['Start a run','Почати біг'],
   startBike:      ['Start a ride','Почати вело'],
   startSwim:      ['Start a swim','Почати плавання'],
+  startOther:     ['Start a workout','Почати тренування'],
   gym:            ['Gym','Зал'],
   home:           ['Home','Дім'],
   out:            ['Outdoors','Надворі'],

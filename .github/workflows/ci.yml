@@ -1,23 +1,29 @@
-# The gate for main: the whole suite ship.sh runs (scripts/run-tests.js — every
-# test/*.test.js, layout-lint and a11y-lint included), split into parallel
-# shards on GitHub's runners. One required status, "ci", is green only when
-# every shard is green.
+# The gate for main: the tests of scripts/run-tests.js (test/*.test.js, layout-lint
+# and a11y-lint included) on GitHub's runners. One required status, "ci", is
+# green only when every shard is green.
 #
-#   pull_request  — a chat's branch, tested merged with main as it is now
-#   merge_group   — the merge queue's candidate (main + the queued PRs before it);
-#                   this is the run that decides whether main moves
-#   push to main  — main itself after every merge (and every ship.sh push): the
-#                   alarm if two PRs green alone are red together; only the
-#                   newest main is kept running
-#   workflow_dispatch — run it by hand on any branch
+#   pull_request  — a chat's branch, tested merged with main as it is now: the
+#                   tests ITS change can reach (scripts/ci-select.js), on as
+#                   many machines as they need
+#   merge_group   — the merge queue's candidate, the whole suite
+#   push to main  — main itself after every merge: the whole suite, the alarm
+#                   if two PRs green alone are red together, and the impact map
+#                   the next pull requests are picked from; only the newest
+#                   main is kept running
+#   schedule      — the whole suite every night
+#   workflow_dispatch — the whole suite by hand on any branch
 #
 # Deploys are not here: both Cloudflare accounts build main themselves
 # (Workers Builds). This workflow has no secrets and only reads the repository.
-# Shards: scripts/ci-shard.js balances by scripts/ci-weights.json (seconds
-# measured here), timing a shard as run-tests.js runs it (four at a time, then
-# the @serial files alone). Change SHARDS and the matrix together —
-# test/ci-shard.test.js checks they agree. The job setup fetches the browser
-# and the system packages once and caches them; the shards only restore them.
+#
+# The account runs 20 jobs at once (GitHub Free). Until 28 Dec every run took
+# 13 of them whatever it tested — plan, setup, selftest, ten shards — so two
+# runs filled the account and a notes-only PR with one test still started ten
+# machines. Now: one job plans (and tests the gate, and sees to the caches),
+# and the plan says how many shards there are — one for a small pick, sixteen for
+# the whole suite (scripts/ci-select.js: TARGET_S, MAX_SHARDS). The shards are
+# balanced by the durations measured on main's last full run, which travel
+# with the impact map; scripts/ci-weights.json is only the fallback.
 name: ci
 
 on:
@@ -52,7 +58,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  SHARDS: 10
   PLAYWRIGHT_VERSION: 1.63.0      # the version the sessions run (test/probe.js)
   # The browser the sessions run in Playwright's chromium slot: Chrome
   # for Testing 158, not the 153 Playwright 1.63 ships. Text is laid out a
@@ -69,31 +74,37 @@ env:
   TZ: Europe/Oslo                 # as in the sessions (and Ivan's own clock): "today" and "this week" agree
 
 jobs:
-  # What this run tests. A pull request: only the tests that could see its
-  # change (scripts/ci-select.js — the traced selection ship.sh trusts, with
-  # every shared file meaning the whole suite; when unsure, more). Everything
-  # else — the push to main (the alarm after a merge), the nightly run, a run
-  # by hand, the merge queue — is the whole suite, always.
+  # What this run tests, and on how many machines. A pull request: only the
+  # tests that could see its change (scripts/ci-select.js — when unsure, more).
+  # Everything else — the push to main (the alarm after a merge), the nightly
+  # run, a run by hand, the merge queue — is the whole suite, always.
+  #
+  # The same job tests the gate itself and sees to the two caches, so a run
+  # waits for a free machine once before its shards, not three times (on
+  # 27 Dec setup and selftest each stood 5-10 minutes in the queue, and the
+  # shards waited for both).
   plan:
     name: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 25
     outputs:
       mode: ${{ steps.pick.outputs.mode }}
-      files: ${{ steps.pick.outputs.files }}
+      count: ${{ steps.pick.outputs.count }}
+      matrix: ${{ steps.pick.outputs.matrix }}
+      lists: ${{ steps.pick.outputs.lists }}
+      apt-key: ${{ steps.apt-key.outputs.key }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 300          # back to the impact map's commit on main
           persist-credentials: false
       - uses: actions/setup-node@v4
-        if: github.event_name == 'pull_request'
         with:
           node-version: ${{ env.NODE_VERSION }}
       # The newest map a full run on main left (job impact-map). A key that
-      # never exists, so the prefix picks the most recent one.
+      # never exists, so the prefix picks the most recent one. Every run reads
+      # it: a pull request for its pick, all of them for the durations.
       - uses: actions/cache/restore@v4
-        if: github.event_name == 'pull_request'
         with:
           path: .ci-impact
           key: impact-map-none
@@ -103,43 +114,58 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             # HEAD is GitHub's merge of the PR into main: HEAD^1 is that main,
-            # so HEAD^1..HEAD is the PR's own change (notes only: see ci-select.js).
+            # so HEAD^1..HEAD is the PR's own change.
             base=(); git rev-parse -q --verify HEAD^2 >/dev/null && base=(--base HEAD^1)
             node scripts/ci-select.js --map .ci-impact --head HEAD "${base[@]}" --out "$RUNNER_TEMP/plan.json" >/dev/null
           else
-            echo '{"mode":"full","reason":"${{ github.event_name }}: always the whole suite","files":[]}' > "$RUNNER_TEMP/plan.json"
+            node scripts/ci-select.js --map .ci-impact --full "${{ github.event_name }}: always the whole suite" --out "$RUNNER_TEMP/plan.json" >/dev/null
           fi
           node -e '
             const fs=require("fs"), r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
             const out=fs.createWriteStream(process.env.GITHUB_OUTPUT,{flags:"a"});
+            const lists={};r.shards.forEach((s,i)=>lists[i+1]=s.files);
             out.write("mode="+r.mode+"\n");
-            out.write("files="+(r.mode==="full"?"":r.files.join(" "))+"\n");
-            console.log("mode: "+r.mode+" — "+r.reason);
+            out.write("count="+r.shards.length+"\n");
+            /* no test picked: the shards are skipped (job test, `if`), and a matrix must still not be empty */
+            out.write("matrix="+JSON.stringify(r.shards.length?r.shards.map((s,i)=>i+1):[1])+"\n");
+            out.write("lists="+JSON.stringify(lists)+"\n");
+            const say=["**Tests: "+r.mode+"** — "+r.reason+": "+r.files.length+" test file(s) on "+r.shards.length+" machine(s)"];
+            (r.why||[]).slice(0,12).forEach(w=>say.push("- could not be followed, so every test that loads it: "+w));
+            console.log(say.join("\n"));
+            r.shards.forEach((s,i)=>console.log("shard "+(i+1)+": "+s.files.length+" file(s), about "+s.s+" s"));
             if(r.mode!=="full")r.files.forEach(f=>console.log("  "+f));
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"**Tests: "+r.mode+"** — "+r.reason+"\n");
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,say.join("\n")+"\n");
           ' "$RUNNER_TEMP/plan.json"
 
-  # The browser and the system packages, fetched ONCE per run and cached
-  # (scripts/ci-setup.sh). Before 15 Dec every shard fetched both itself: the
-  # Playwright cache could not be saved (".." in its path) and apt fetched
-  # 90 MB of .debs on every shard. Runs beside plan; a cache already saved by
-  # an earlier run makes it a restore and nothing else. Only this job saves,
-  # so shards never race to save the same key.
-  setup:
-    name: setup
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    outputs:
-      apt-key: ${{ steps.apt-key.outputs.key }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - name: Restore Playwright and its browser
+      # The gate tests itself on every run: a shard given a deliberately
+      # failing test must come out red, a lying one (exit 0, "1 failed") red,
+      # an empty one red, a passing one green. If this step is red, the plan is
+      # red, the gate cannot be trusted and so "ci" is red too.
+      - name: "Selftest: a red test makes a shard red"
+        run: |
+          expect() {   # expect <0|red> <what> <files...>
+            local want=$1 what=$2; shift 2
+            set +e; scripts/ci-run-shard.sh "$@" >"$RUNNER_TEMP/selftest.log" 2>&1; local got=$?; set -e
+            if { [ "$want" = 0 ] && [ "$got" -eq 0 ]; } || { [ "$want" = red ] && [ "$got" -ne 0 ]; }; then
+              echo "ok: $what (exit $got)"
+            else
+              cat "$RUNNER_TEMP/selftest.log"; echo "::error title=Gate self-test::$what: exit $got, wanted $want"; exit 1
+            fi
+          }
+          expect red "a failing test"            test/fixtures/ci-selftest/red.js
+          expect red "exit 0 but 1 failed"       test/fixtures/ci-selftest/lying.js
+          expect red "a failing test among green" test/fixtures/ci-selftest/green.js test/fixtures/ci-selftest/red.js
+          expect red "an empty shard"
+          expect 0   "a passing test"            test/fixtures/ci-selftest/green.js
+          # the self-test's own traces and timings are not this run's
+          rm -f .git/test-deps.json .git/test-fns.json .git/test-durations.json .git/test-durations-own.json
+
+      # The browser and the system packages, fetched ONCE and cached
+      # (scripts/ci-setup.sh). Before 15 Dec every shard fetched both itself.
+      # Here they are only looked up: a cache that is there costs a second and
+      # is not downloaded; one that is not is fetched and saved by this job
+      # alone, so shards never race to save the same key.
+      - name: Is Playwright and its browser cached
         id: pw-cache
         uses: actions/cache/restore@v4
         with:
@@ -147,11 +173,13 @@ jobs:
             ${{ runner.temp }}/pw
             ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
           key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}-cft-${{ env.CHROME_VERSION }}-v2
+          lookup-only: true
       # Bounded (14 Dec, run 49354503130): it takes about a minute, and a
       # shard that sat here 25 minutes was cancelled with nothing said. Every
       # download in it has its own deadline and is tried again on a stall
       # (scripts/ci-fetch.sh); installing what was fetched never is.
       - name: Install Playwright
+        if: steps.pw-cache.outputs.cache-hit != 'true'
         timeout-minutes: 8
         run: scripts/ci-setup.sh playwright "${{ steps.pw-cache.outputs.cache-hit }}"
       - name: Save Playwright and its browser
@@ -168,12 +196,13 @@ jobs:
         id: apt-key
         timeout-minutes: 2
         run: echo "key=$(scripts/ci-setup.sh apt-key "$RUNNER_TEMP/apt")" >> "$GITHUB_OUTPUT"
-      - name: Restore system packages
+      - name: Are the system packages cached
         id: apt-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/apt
           key: ${{ steps.apt-key.outputs.key }}
+          lookup-only: true
       - name: Fetch system packages
         if: steps.apt-cache.outputs.cache-hit != 'true'
         timeout-minutes: 10
@@ -186,15 +215,15 @@ jobs:
           key: ${{ steps.apt-key.outputs.key }}
 
   test:
-    name: test ${{ matrix.shard }}/10
-    needs: [plan, setup]
+    name: test ${{ matrix.shard }}/${{ needs.plan.outputs.count }}
+    needs: [plan]
     if: needs.plan.outputs.mode != 'none'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false            # every failing test is reported, not only the first shard's
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -207,7 +236,7 @@ jobs:
 
       # No package.json in the repo (plain JS, no build step): Playwright is
       # installed outside the tree and found through NODE_PATH, as in the sessions.
-      # Saved by the job setup; restored here, never saved (no race between shards).
+      # Saved by the job plan; restored here, never saved (no race between shards).
       - name: Restore Playwright and its browser
         id: pw-cache
         uses: actions/cache/restore@v4
@@ -227,9 +256,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/apt
-          key: ${{ needs.setup.outputs.apt-key }}
+          key: ${{ needs.plan.outputs.apt-key }}
 
-      # Chromium's libraries, ffmpeg and the fonts, from the .debs the job setup
+      # Chromium's libraries, ffmpeg and the fonts, from the .debs the job plan
       # fetched (no apt-get update, no download). On 14 Dec this step hung 7-25
       # min on some shards: fetching now has a deadline per attempt and is tried
       # again on a stall, apt gives up on a dead connection, and the install uses
@@ -253,28 +282,25 @@ jobs:
           fc-cache -f >/dev/null
           echo "sans-serif -> $(fc-match sans-serif)"; fc-match -v sans-serif | grep -E 'hinting:|rgba:' 
 
+      # This shard's files are the plan's: one split for the whole run, made
+      # once (scripts/ci-select.js), so no two shards can disagree about it.
       - name: Run shard ${{ matrix.shard }}
         env:
           MODE: ${{ needs.plan.outputs.mode }}
-          PICKED: ${{ needs.plan.outputs.files }}
+          LISTS: ${{ needs.plan.outputs.lists }}
+          SHARD: ${{ matrix.shard }}
         run: |
-          if [ "$MODE" = "full" ]; then
-            mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS | sed '/^$/d')
-          else
-            tr ' ' '\n' <<<"$PICKED" > "$RUNNER_TEMP/picked.txt"
-            mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS --from "$RUNNER_TEMP/picked.txt" | sed '/^$/d')
-            # Fewer picked tests than shards: this one has none, and says so.
-            [ "${#files[@]}" -gt 0 ] || { echo "no picked test falls in this shard (mode $MODE)"; exit 0; }
-          fi
+          mapfile -t files < <(jq -r --arg k "$SHARD" '.[$k][]' <<<"$LISTS")
           echo "${#files[@]} test files in this shard (mode $MODE)"
           # 4 vCPU runner: four at a time (run-tests.js defaults to CPUs + 1,
           # which starves the browser tests here). scripts/ci-shard.js times the
           # shards with the same 4 (its JOBS; test/ci-shard.test.js). Green only on run-tests.js's
           # own exit 0 AND its "N passed, 0 failed" summary; red stays red
-          # (rule D) — scripts/ci-run-shard.sh, held by the selftest job below.
+          # (rule D) — scripts/ci-run-shard.sh, held by the plan's self-test.
+          # An empty list is refused there: a shard with nothing in it is not green.
           JOBS=4 scripts/ci-run-shard.sh "${files[@]}"
 
-      # A full run on main leaves its traces for the impact map (job impact-map).
+      # A full run on main leaves its traces and its timings for the impact map (job impact-map).
       - name: Keep the traces
         if: always() && needs.plan.outputs.mode == 'full' && (github.event_name == 'push' || github.event_name == 'schedule')
         uses: actions/upload-artifact@v4
@@ -283,70 +309,41 @@ jobs:
           path: |
             .git/test-deps.json
             .git/test-fns.json
+            .git/test-durations-own.json
           retention-days: 3
           if-no-files-found: ignore
           include-hidden-files: true
 
-  # The gate tests itself on every run: a shard given a deliberately failing
-  # test must come out red, a lying one (exit 0, "1 failed") red, an empty one
-  # red, a passing one green. If this job is red, the gate cannot be trusted
-  # and so "ci" is red too.
-  selftest:
-    name: selftest
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - name: A red test makes a shard red
-        run: |
-          expect() {   # expect <0|red> <what> <files...>
-            local want=$1 what=$2; shift 2
-            set +e; scripts/ci-run-shard.sh "$@" >"$RUNNER_TEMP/selftest.log" 2>&1; local got=$?; set -e
-            if { [ "$want" = 0 ] && [ "$got" -eq 0 ]; } || { [ "$want" = red ] && [ "$got" -ne 0 ]; }; then
-              echo "ok: $what (exit $got)"
-            else
-              cat "$RUNNER_TEMP/selftest.log"; echo "::error title=Gate self-test::$what: exit $got, wanted $want"; exit 1
-            fi
-          }
-          expect red "a failing test"            test/fixtures/ci-selftest/red.js
-          expect red "exit 0 but 1 failed"       test/fixtures/ci-selftest/lying.js
-          expect red "a failing test among green" test/fixtures/ci-selftest/green.js test/fixtures/ci-selftest/red.js
-          expect red "an empty shard"
-          expect 0   "a passing test"            test/fixtures/ci-selftest/green.js
-
-  # The one status the ruleset requires. Green only when the plan ran, every
-  # shard passed (or the plan picked no test at all) and the self-test passed:
-  # a skipped or cancelled job is not a pass.
+  # The one status the ruleset requires. Green only when the plan ran (the
+  # gate's self-test is a step of it) and every shard passed, or the plan
+  # picked no test at all: a skipped or cancelled job is not a pass.
   ci:
     name: ci
     if: always()
-    needs: [plan, test, selftest]
+    needs: [plan, test]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Every shard and the self-test passed
+      - name: The plan, its self-test and every shard passed
         run: |
-          echo "plan: ${{ needs.plan.result }} (${{ needs.plan.outputs.mode }})  shards: ${{ needs.test.result }}  selftest: ${{ needs.selftest.result }}"
+          echo "plan: ${{ needs.plan.result }} (${{ needs.plan.outputs.mode }}, ${{ needs.plan.outputs.count }} shard(s))  shards: ${{ needs.test.result }}"
           test "${{ needs.plan.result }}" = "success"
-          test "${{ needs.selftest.result }}" = "success"
           if [ "${{ needs.plan.outputs.mode }}" = "none" ]; then
             test "${{ needs.test.result }}" = "skipped"
           else
             test "${{ needs.test.result }}" = "success"
           fi
 
-  # The impact map PRs pick their tests from: the traces of a green full run
-  # on main, merged, cached under this commit.
+  # The impact map PRs pick their tests from: the traces and the timings of a
+  # full run on main, merged, cached under this commit. A red run leaves one
+  # too (until 28 Dec only a green one did, and while two tests were red on
+  # main the map stood still for hours): a test that failed has no trace in it
+  # (scripts/run-tests.js), so every pull request runs that test until it is
+  # green again, and a shard that never finished leaves its tests without one.
   impact-map:
     name: impact map
     needs: [plan, test]
-    if: needs.test.result == 'success' && needs.plan.outputs.mode == 'full' && (github.event_name == 'push' || github.event_name == 'schedule')
+    if: always() && (needs.test.result == 'success' || needs.test.result == 'failure') && needs.plan.outputs.mode == 'full' && (github.event_name == 'push' || github.event_name == 'schedule')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -373,12 +370,12 @@ jobs:
   # run on main closes it. Red stays red: nothing is re-run.
   alarm:
     name: alarm
-    needs: [plan, test, selftest, ci]
+    needs: [plan, test, ci]
     # A cancelled run proves nothing either way: no alarm, no all-clear.
     if: >-
       always() && (github.event_name == 'push' || github.event_name == 'schedule')
       && needs.plan.result != 'cancelled' && needs.test.result != 'cancelled'
-      && needs.selftest.result != 'cancelled' && needs.ci.result != 'cancelled'
+      && needs.ci.result != 'cancelled'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:

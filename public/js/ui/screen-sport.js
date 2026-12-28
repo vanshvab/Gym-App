@@ -57,13 +57,15 @@ function viewEndur(sc){
   if(day)parts.push(day.html);
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
   if(day)parts.push(...day.more);
-  parts.push(sc==='other'?'':sportPlan(sc,day),day&&day.start?'':cardioEntry(sc),calBlock(sc),plan.next);   // cardioEntry: start one now, with a clock (ui/cardio.js); under building, which must be in sight on the smallest phone; today's card of a plan has its own Start
+  /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
+     comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
+     on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
+  parts.push(sportGo(sc,day),sportPlan(sc,day),calBlock(sc),plan.next);
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
   if(list.length)parts.push(endurWeek(list,sc),'<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
-  parts.push(sportLogRow(sc));
   if(sc!=='other')parts.push(formTiles(sc,1));
   parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
@@ -72,22 +74,42 @@ function viewEndur(sc){
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
-/* Planning ahead, on Bike, Run and Swim, with workouts or without, under today's card alone (Ivan, 24 Dec: «Скласти одне тренування вже можна,
-   але воно заховане: зроби видимим і очевидним»). The main button builds one of this sport; under it what is ready and what the person
-   has saved; the open week follows (calBlock). day: today's card is up and leads to the plan itself. */
+/* Planning ahead, on every sport, with workouts or without, under what is done now (Ivan, 24 Dec: «Скласти одне тренування вже можна,
+   але воно заховане: зроби видимим і очевидним»). Rows to open, as a workout library is in Garmin Connect or Zwift: what is ready, what the
+   person has saved, building one's own, a plan to a start. day: today's card is up and leads to the plan itself. */
 function sportPlan(sc,day){
   const mine=stwList().filter(w=>w.sport===sc).length, ready=calTplKeys(sc).length;
-  const row=(ic,l,sub,go)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go});
-  return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+uiStack(uiBtn(t('build.title'),"go('calEdit',{sport:'"+sc+"'})",'primary'),
+  const row=(ic,l,sub,go,id)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go,attr:id?'id="'+id+'"':''});
+  return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+
     uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
-      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',day?'':splanRow(sc),
-      sc==='bike'?uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean)))+'</div>';
+      mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',
+      STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),"go('calEdit',{sport:'"+sc+"'})",'sport_build'):'',
+      ready?'':row('calendar',t('cal.add'),t(STW_METRICS[sc]?'cal.addSubOwn':'cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
+      day?'':splanRow(sc),
+      sc==='bike'?uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
+}
+/* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
+   Today's card of a plan has its own Start; then only the quiet one stays here. */
+function sportGo(sc,day){
+  return'<div class="k-stack" id="sportgo">'+(day&&day.start?'':sportToday(sc)||cardioEntry(sc))+sportLogRow(sc)+'</div>';
+}
+/* A workout of this sport planned for today and not done yet: Start runs that one, named, so the run is the plan done (as the
+   Today card of Runna or TrainerRoad does). One per day is offered; the calendar holds the rest. '' when there is none. */
+function sportPlanToday(sc){
+  const T=today();if(!CARDIO_MODE_GO[sc]||sc==='other')return null;
+  const L=calLink(T).by;   // a finished one done, or waiting to be matched to it (ask): not a second start
+  return calList().filter(x=>!x.off&&!x.skip&&!x.fact&&x.date===T&&x.sport===sc&&x.src!=='meso'&&!(L[x.id]||{}).fact&&!(L[x.id]||{}).ask).sort((a,b)=>(a.t==null?1e4:a.t)-(b.t==null?1e4:b.t))[0]||null;
+}
+/* One line on the smallest phone: the name is on the plan's own card above, so the button needs only its start. */
+const sportShort=n=>{const a=Array.from(String(n||''));return a.length>22?a.slice(0,21).join('').trim()+'…':a.join('')};
+function sportToday(sc){
+  const x=sportPlanToday(sc), r=smoRun(); if(!x||r)return'';
+  return'<div class="k-stack endact">'+uiBtn(t('cal.startThis',{name:sportShort(calName(x))}),"cardioOpen({mode:'"+sc+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(sc)+' id="cd_entry"')+'</div>';
 }
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
-   what is done; where a workout can also be built for later (sportPlan) the white button is that one, and this one is quiet.
-   It is the main button of the concept canvas (Ivan, 10 Dec); QA found it as a big card on Other and a quiet row on Bike/Run. */
+   what is done, so it is the quiet button under Start. */
 function sportLogRow(sc){
-  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",sc==='other'?'primary':'')+'</div>';
+  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",'')+'</div>';
 }
 /* This week of the sport: workouts, time, distance, climb; time against last week.
    A week with nothing in it says so and when the last one was; it does not compare nothing with nothing. */

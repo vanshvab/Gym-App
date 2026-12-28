@@ -267,6 +267,7 @@ strings('plans',{
   cPink:   ['Pink', 'Рожевий'],
   /* a folder's menu */
   folderMenu:        ['Folder actions: {name}', 'Дії з папкою: {name}'],
+  folderClose:       ['Close folder', 'Закрити папку'],
   folderEdit:        ['Name and picture', 'Назва й картинка'],
   folderOrder:       ['Reorder folders', 'Змінити порядок папок'],
   folderDelete:      ['Delete folder', 'Видалити папку'],

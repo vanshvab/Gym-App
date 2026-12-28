@@ -97,7 +97,7 @@ function mergeWeights(known,tests,texts){
   return sorted;
 }
 
-module.exports={allTests,plan,ciPlan,shardMs,JOBS,isSerial,weigher,median,isBrowser,mergeWeights};
+module.exports={allTests,plan,ciPlan,shardMs,JOBS,isSerial,weigher,median,isBrowser,mergeWeights,readWeights};
 if(require.main!==module)return;
 
 const a=process.argv.slice(2);

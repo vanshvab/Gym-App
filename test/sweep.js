@@ -194,6 +194,8 @@ const SHEETS=[
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
   ['builder: more',         BUILD_SEED+'sbMore'],
+  ['ready workout: its card', CAL_SEED+"NAV=[{screen:'calAdd',params:{sport:'run',only:'ready'}}];render();calTplSheet", "'threshold'"],   // Start now, Today, Tomorrow, Choose a day, Change a copy (28 Dec)
+  ['ready workout: its day',  CAL_SEED+"NAV=[{screen:'calAdd',params:{sport:'run',only:'ready'}}];render();calDays", "{put:['tpl','vo2']}"],
   ['builder: a repeat',     BUILD_SEED+"sbSet(stwFromTpl('vo2','bike').steps);sbRepSheet", "safeId(SB.steps[1].id)"],
   ['builder: a template',   BUILD_SEED+'sbTplSheet'],
   ['send a workout: where',  CAL_SEED+'wsSheet', "'c1'"],
@@ -335,6 +337,7 @@ const UK_ALLOWED=new Set([
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
   'http','localhost','prog',   // the address of a program's link on the test server
   'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
+  'NHS','Couch','ITRA',   // the sources a plan names by their own names: NHS Couch to 5K, the ITRA effort (ui/screen-free.js)
   'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
   'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)

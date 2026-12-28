@@ -43,6 +43,7 @@ function spdOf(p,x,at){
   const s=spdSlot(p,x);
   if(!s){const c=calPlan(x);return{name:x.kind&&!x.name?splName(x.kind,sp):calName(x),km:c.dist,min:c.min,what:'',line:calLine(x)}}
   const by=(p.by||{})[sp], q=spdParts(s), o={name:splSlotName(s,sp),km:s.km,min:s.min,note:'',slot:s};
+  if(s.f==='walk')return Object.assign(o,{km:0,what:stfWalkSub(s),note:t('sfree.walkNote')});
   if(!q){
     const a=s.st&&by&&by!=='min'?spdAim(by,[s.st[0][2],s.st[0][3]],sp,x.date,at):'';
     return Object.assign(o,{what:s.k==='long'&&s.st&&s.st.length>1?splSub(p,s,x.date):a||t('splan.feelEasy'),note:a?t('spd.talk'):''});
@@ -98,13 +99,13 @@ function spdAhead(p,runs){
 }
 /* Six weeks around this one. A week behind shows what was done in it, this one and those ahead what is planned. */
 function spdWeeks(p){
-  const sp=p.sports[0], T=today(), now=splNow(p), n=p.weeks.length, a=clamp(now-2,0,Math.max(0,n-SPD_WEEKS));
-  const l=p.weeks.slice(a,a+SPD_WEEKS).map((w,k)=>{const i=a+k, end=addDays(w.from,6), past=end<T;return{i:i,w:w.w,past:past,km:past?stpDone(sp,w.from,end):splWkKm(p,i)}}), top=Math.max(1,...l.map(r=>r.km));
-  return'<div class="k-group" id="spdprog"><div class="spd-h"><h3>'+esc(t('spd.prog'))+'</h3><span>'+esc(t('spd.progSub'))+'</span></div><div class="spd-ws">'+l.map(r=>
-    '<button type="button" class="spd-w'+(r.past?' past':'')+'"'+(r.i===now?' aria-current="true"':'')+' aria-label="'+esc(t(r.past?'spd.wkDone':'spd.wkPlan',{n:r.w,km:splKm(r.km)}))+'" onclick="go(\'splan\',{sc:\''+sp+'\',w:'+r.i+'})"><small>'+esc(t('spd.wk',{n:r.w}))+'</small>'+
+  const sp=p.sports[0], T=today(), now=splNow(p), n=p.weeks.length, a=clamp(now-2,0,Math.max(0,n-SPD_WEEKS)), c=stfIs(p,'c25k'), v=x=>c?t('sfree.minS',{n:fmtNum(x)}):splKm(x);
+  const l=p.weeks.slice(a,a+SPD_WEEKS).map((w,k)=>{const i=a+k, end=addDays(w.from,6), past=end<T;return{i:i,w:w.w,past:past,km:c?stfTop(w):past?stpDone(sp,w.from,end):splWkKm(p,i)}}), top=Math.max(1,...l.map(r=>r.km));
+  return'<div class="k-group" id="spdprog"><div class="spd-h"><h3>'+esc(t(c?'sfree.chart':'spd.prog'))+'</h3><span>'+esc(c?t('sfree.chartSub'):t('spd.progSub'))+'</span></div><div class="spd-ws">'+l.map(r=>
+    '<button type="button" class="spd-w'+(r.past?' past':'')+'"'+(r.i===now?' aria-current="true"':'')+' aria-label="'+esc(t(r.past?'spd.wkDone':'spd.wkPlan',{n:r.w,km:v(r.km)}))+'" onclick="go(\'splan\',{sc:\''+sp+'\',w:'+r.i+'})"><small>'+esc(t('spd.wk',{n:r.w}))+'</small>'+
     '<span class="b"><i style="height:'+Math.max(r.km>0?8:0,Math.round(r.km/top*100))+'%"></i></span><b>'+esc(splN(r.km))+'</b></button>').join('')+'</div>'+
-    (l.some(r=>r.past)?'<p class="spl-note">'+esc(t('spd.key'))+'</p>':'')+
-    uiList([uiRow({raw:true,pic:uiPic('target'),label:esc(splWhat(p.goal.km)),sub:esc(t('spd.goalSub',{date:splDay(p.to),left:splLeft(p)})),chev:true,onclick:"splanOpen('"+sp+"')"})])+'</div>';
+    (!c&&l.some(r=>r.past)?'<p class="spl-note">'+esc(t('spd.key'))+'</p>':'')+
+    uiList([uiRow({raw:true,pic:uiPic('target'),label:esc(splPlanName(p)),sub:esc(t('spd.goalSub',{date:splDay(p.to),left:splLeft(p)})),chev:true,onclick:"splanOpen('"+sp+"')"})])+'</div>';
 }
 
 function sportDay(sc){

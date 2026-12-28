@@ -162,7 +162,10 @@ function viewCalItem(p){
   const later=x.ser?calList().filter(y=>y.ser===x.ser&&y.date>x.date&&!y.skip).length:0;
   if(later)act.push(uiRow({raw:true,pic:uiPic('trash'),label:esc(t('cal.delSer')),sub:esc(t('cal.delSerSub',{n:later+1})),onclick:'calDel('+key+',1)'}));
   if(act.length)blocks.push(uiList(act));
-  return uiScreen({title:esc(calName(x)),body:sportIn(x.sport,uiBlocks(blocks)),bar:start?uiBtn(t('cal.start'),"startDay('"+safeId(m.id)+"',"+x.meso.d+','+x.meso.w+')','primary'):''});
+  /* a ride, run or swim of today not done yet starts from its own page too, tied to it (28 Dec) */
+  const go=!start&&!x.est&&!f&&!(l&&l.ask)&&!x.skip&&x.src!=='meso'&&x.date===today()&&CARDIO_MODE_GO[x.sport]&&x.sport!=='other'&&!smoRun();
+  return uiScreen({title:esc(calName(x)),body:sportIn(x.sport,uiBlocks(blocks)),bar:start?uiBtn(t('cal.start'),"startDay('"+safeId(m.id)+"',"+x.meso.d+','+x.meso.w+')','primary'):
+    go?uiBtn(t('cal.startNow'),"cardioOpen({mode:'"+x.sport+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(x.sport)+' id="calitem_go"'):''});
 }
 function calPick(id,k,fid){
   const x=calGet(id), was=x.fact, f=k?calFacts(x.date,x.date).find(y=>y.k===k&&safeId(y.id)===fid):null;
@@ -189,15 +192,17 @@ function calDays(key,n){
   n=n||14; CALDAYS=key;
   const x=key&&typeof key==='string'?calGet(key):null, gym=calKeyGym(key);
   let from=calMoveFrom(gym,n+60);
-  const cur=x?x.date:key&&key.m?'':calAddNow().date;
+  const cur=x?x.date:key&&key.m||key&&key.put?'':calAddNow().date;   // a workout of the library has no day yet: none is ticked
   if(cur>addDays(from,n-1))from=addDays(cur,-6);
   const by={};calItems(from,addDays(from,n-1),'all').forEach(i=>{(by[i.date]=by[i.date]||[]).push(i)});
-  sheet('<h3>'+esc(t('cal.moveT'))+'</h3>'+uiList(Array.from({length:n},(_,k)=>addDays(from,k)).map(d=>uiRow({raw:true,label:esc(calDate(d,1)),
+  const up=key&&key.put?calWBack(key.put):'';   // "‹ the workout": back to its own card (ui/nav.js reads the link as the parent)
+  sheet(up+'<h3>'+esc(t('cal.moveT'))+'</h3>'+uiList(Array.from({length:n},(_,k)=>addDays(from,k)).map(d=>uiRow({raw:true,label:esc(calDate(d,1)),
       sub:esc((by[d]||[]).map(i=>i.plan?calName(i.plan):calFactName(i.fact)).join(' · ')||t('cal.dayFree')),end:d===cur?icon('check',18):'',onclick:"calDayPick('"+d+"')"})))+
     '<div class="k-stack endact">'+uiBtn(t('cal.moreDays'),'calDays(CALDAYS,'+(n+14)+')','')+'</div>');
 }
 function calDayPick(d){
   const key=CALDAYS;closeSheet();
+  if(key&&key.put){const w=calWOf(key.put[0],key.put[1]);if(!w){calWGone();return}calNav().date=d;calPutW(w);return}   // a ready or saved workout, looked at first (calWSheet)
   if(!key){calNav().date=d;if(NAV[NAV.length-1].screen==='calEdit')sbDayTo(d);else render();return}
   if(key.m){const r=calPut({date:d,meso:{id:key.m,w:key.w,d:key.d}});if(r&&NAV[NAV.length-1].screen==='calItem')NAV[NAV.length-1].params={id:r.id};render();
     toast(t('cal.moved',{date:calDate(d,1)}),{kind:'ok',action:{label:t('cal.undo'),fn(){if(r)calOff(r.id);NAV[NAV.length-1].screen==='calItem'&&(NAV[NAV.length-1].params={m:safeId(key.m),w:key.w,d:key.d});render()}}});return}
@@ -226,12 +231,17 @@ function viewCalAdd(p){
     /* one's own stands above the weeks and the templates (Ivan, 24 Dec) */
     if(STW_METRICS[sp]&&only!=='ready'&&!sub)blocks.push(uiList([uiRow({raw:true,cls:'zn-row',pic:uiPic('edit'),label:esc(t('build.own')),sub:esc(t('build.ownSub')),chev:true,onclick:"go('calEdit',{sport:'"+sp+"',date:'"+date+"',rep:"+rep+"})"})]));
     blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.repeat'))+'</div>'+uiSeg({id:'caladdrep',label:t('cal.repeat'),cur:String(rep),act:'calAddRep({v})',items:[['1',t('cal.once')]].concat([4,8,12].map(n=>[String(n),t('cal.weeks',{n:n})]))})+'</div>');
-    const row=(w,name,go)=>{const x={src:'stw',sport:sp,date:date,steps:w.steps,name:name}, line=calLine(x);return'<button type="button" class="cal-tpl" onclick="'+go+'"><span class="cal-t"><b>'+(w.name===name?usr(name):esc(name))+'</b></span>'+calGraph(x,26)+(line?'<small>'+esc(line)+'</small>':'')+'</button>'};
+    /* on: the day it next stands in the calendar, so the list says what is already planned (Ivan, 28 Dec: «Маркери, типу, то збережено, то додано»). */
+    const row=(w,name,go,on)=>{const x={src:'stw',sport:sp,date:date,steps:w.steps,name:name}, line=calLine(x), d=calNextOf(on);return'<button type="button" class="cal-tpl" onclick="'+go+'"><span class="cal-t"><b>'+(w.name===name?usr(name):esc(name))+'</b></span>'+calGraph(x,26)+(line?'<small>'+esc(line)+'</small>':'')+
+      (d?'<small class="cal-on">'+icon('check',13)+esc(t('cal.inCal',{date:calDate(d,1)}))+'</small>':'')+'</button>'};
+    /* A day already chosen (the calendar's +, or the Day row) puts the workout there at once; from Sport it is looked at first, and the
+       day is chosen there: now, today, tomorrow or another (calWSheet). */
+    const picked=!!calNav().date;
     const mine=only==='ready'||sub?[]:stwList().filter(w=>w.sport===sp);
     if(only==='mine'&&!mine.length)blocks.push('<div class="card"><p class="sm muted">'+esc(t('cal.mineNone'))+'</p></div>');
-    if(mine.length)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.mine'))+'</div><div class="cal-tpls">'+mine.map(w=>{const nm=w.name||calTplName(w.tpl,sp);return'<div class="sb-mine">'+row(w,nm,"calPutStw('"+safeId(w.id)+"')")+'<button type="button" class="iconbtn" aria-label="'+esc(t('build.editMine',{name:nm}))+'" onclick="go(\'calEdit\',{id:'+calArg(w.id)+'})">'+icon('edit',18)+'</button></div>'}).join('')+'</div></div>');
+    if(mine.length)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.mine'))+'</div><div class="cal-tpls">'+mine.map(w=>{const nm=w.name||calTplName(w.tpl,sp);return'<div class="sb-mine">'+row(w,nm,(picked?'calPutStw':'calMineSheet')+"('"+safeId(w.id)+"')",w.id)+'<button type="button" class="iconbtn" aria-label="'+esc(t('build.editMine',{name:nm}))+'" onclick="go(\'calEdit\',{id:'+calArg(w.id)+'})">'+icon('edit',18)+'</button></div>'}).join('')+'</div></div>');
     const tpl=only==='mine'||sub?[]:calTplKeys(sp);
-    if(tpl.length)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.ready'))+'</div><div class="cal-tpls">'+tpl.map(k=>row(calTplOnce(k,sp),calTplName(k,sp),"calPutTpl('"+k+"')")).join('')+'</div></div>');
+    if(tpl.length)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.ready'))+'</div><div class="cal-tpls">'+tpl.map(k=>row(calTplOnce(k,sp),calTplName(k,sp),(picked?'calPutTpl':'calTplSheet')+"('"+k+"')",'tpl:'+k)).join('')+'</div></div>');
     const kind=CAL_KINDS_UI.indexOf(p.kind)>=0?p.kind:'easy', dur=+p.dur||60;
     if(!only)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.simple'))+'</div><div class="card cal-simple">'+uiSeg({id:'caladdkind',label:t('cal.simple'),cur:kind,act:'calAddKind({v})',items:CAL_KINDS_UI.map(k=>[k,t(CAL_KIND[k])])})+
       '<div class="cal-durr"><span>'+esc(t('cal.time'))+'</span><b class="num">'+esc(calHM(dur))+'</b><span class="istep"><button type="button" aria-label="'+esc(t('cal.shorter'))+'" onclick="calAddDur(-1)">'+icon('minus',18)+'</button><i></i><button type="button" aria-label="'+esc(t('cal.longer'))+'" onclick="calAddDur(1)">'+icon('plus',18)+'</button></span></div>'+
@@ -272,6 +282,52 @@ function calPutW(w){const a=calAddNow();calAdded(a.rep>1?calSeries({date:a.date}
 function calPutTpl(k){calPutW(stwFromTpl(k,calAddNow().sport))}
 function calPutStw(id){const w=stwList().find(x=>safeId(x.id)===id);if(w)calPutW(w)}
 function calPutFree(){const a=calAddNow(),p={date:a.date,sport:a.sport,sub:a.sub,kind:a.kind,dur:a.dur};calAdded(a.rep>1?calSeries(p,a.rep):[calPut(p)].filter(Boolean))}
+/* The next day a workout of the library stands in the calendar, from today: '' when none. stw: 'tpl:<key>' or a saved workout's id. */
+function calNextOf(stw){const T=today();return stw?calList().filter(y=>!y.off&&!y.skip&&y.stw===stw&&y.date>=T).map(y=>y.date).sort()[0]||'':''}
+/* ---------- a ready or a saved workout, looked at before it goes anywhere ----------
+   As a workout library does it (Garmin Connect, Zwift, Runna): the workout with its shape and steps, then what to do with it —
+   start it now, put it on today, tomorrow or another day, or change a copy. A popup: a short choice, no keyboard. */
+function calWOf(kind,key){const sp=calAddNow().sport;return kind==='tpl'?stwFromTpl(key,sp):stwList().find(x=>safeId(x.id)===key)||null}
+const calWStw=(kind,key,w)=>kind==='tpl'?'tpl:'+key:w?w.id:'';
+/* The entry of today this workout already is, not yet done: Start now runs that one, never a second copy. */
+function calTodayOf(stw){const T=today();const x=stw?calList().find(y=>!y.off&&!y.skip&&y.stw===stw&&y.date===T&&!y.fact):null;return x?x.id:''}
+function calTplSheet(k){const w=calWOf('tpl',k);if(w)calWSheet(w,calTplName(k,w.sport),'tpl',k);else calWGone()}
+function calMineSheet(id){const w=calWOf('mine',id);if(w)calWSheet(w,w.name||calTplName(w.tpl,w.sport),'mine',safeId(w.id));else calWGone()}
+/* A saved workout removed meanwhile (another phone): the sheet goes and says so, never a dead tap. */
+function calWGone(){closeSheet();toast(t('cal.wGone'),{kind:'warn'})}
+function calWBack(put){
+  const w=calWOf(put[0],put[1]); if(!w)return'';
+  return'<button class="backlink" onclick="'+(put[0]==='tpl'?'calTplSheet':'calMineSheet')+'(\''+put[1]+'\')">‹ '+(put[0]==='mine'&&w.name?usr(w.name):esc(w.name||calTplName(put[0]==='tpl'?put[1]:w.tpl,w.sport)))+'</button>';
+}
+function calWSheet(w,name,kind,key){
+  const a=calAddNow(), T=today(), tom=addDays(T,1), x={src:'stw',sport:w.sport,date:T,steps:w.steps,name:name}, line=calLine(x), on=calNextOf(calWStw(kind,key,w));
+  const go=when=>"calWDo('"+kind+"','"+key+"','"+when+"')", day=(when,l,d)=>uiRow({raw:true,pic:uiPic('calendar'),label:esc(l),sub:esc(calDate(d,1)),onclick:go(when)});
+  const now=CARDIO_MODE_GO[w.sport]&&!smoRun()?uiBtn(t('cal.startNow'),go('now'),'primary cd-go',sportAttr(w.sport)+' id="calw_now"'):'';
+  /* the weeks chosen on the list are said once, above every way it can go: Start now begins them today too */
+  sheet('<h3>'+(kind==='mine'?usr(name):esc(name))+'</h3>'+sportIn(w.sport,uiStack('<div class="card cal-head">'+calGraph(x,40)+(line?'<p class="sm muted">'+esc(line)+'</p>':'')+
+      (on?'<p class="sm cal-on">'+icon('check',14)+esc(t('cal.inCal',{date:calDate(on,1)}))+'</p>':'')+(a.rep>1?'<p class="sm muted" id="calw_rep">'+esc(t('cal.repN',{n:a.rep}))+'</p>':'')+'</div>',
+    now,
+    '<div class="k-group"><div class="k-sec">'+esc(t('cal.put'))+'</div>'+uiList([day('today',t('cal.today'),T),day('tom',t('cal.tomorrow'),tom),
+      uiRow({raw:true,pic:uiPic('calendar'),label:esc(t('cal.moveT')),chev:true,onclick:go('pick'),attr:'id="calw_pick"'})])+'</div>',
+    uiList([uiRow({raw:true,pic:uiPic('edit'),label:esc(t(kind==='mine'?'build.edit':'cal.editCopy')),chev:true,onclick:go('edit')})]),
+    calSteps(x))));
+}
+function calWDo(kind,key,when){
+  const w=calWOf(kind,key); if(!w){calWGone();return}
+  if(when==='pick'){calDays({put:[kind,key]});return}
+  const a=calAddNow(); closeSheet();
+  if(when==='edit'){go('calEdit',kind==='tpl'?{sport:w.sport,tpl:key,date:a.date,rep:a.rep}:{id:w.id});return}
+  /* Start now: nothing is written until the clock starts (calPutNow, from cardioBegin); a copy already on today is the one run */
+  if(when==='now'){if(smoRun()){cardioOpen({});return}const on=calTodayOf(calWStw(kind,key,w));cardioOpen(on?{mode:w.sport,plan:on}:{mode:w.sport,put:[kind,key,w.sport,a.rep].join('|')});return}
+  calNav().date=when==='tom'?addDays(today(),1):today();calPutW(w);
+}
+/* The workout Start now carried, put on today the moment its clock starts: 'kind|key|sport|weeks'. -> the entry's id, or ''. */
+function calPutNow(put){
+  const p=String(put||'').split('|'), kind=p[0], key=p[1], sp=p[2], rep=+p[3]||1;
+  const w=kind==='tpl'?stwFromTpl(key,sp):stwList().find(x=>safeId(x.id)===key); if(!w)return'';
+  const on=calTodayOf(calWStw(kind,key,w)); if(on)return on;
+  const e=rep>1?calSeries({date:today()},rep,w)[0]:calPut({date:today()},w); return e?e.id:'';
+}
 function calPutGym(id,w,d){const m=(ST.mesos||[]).find(y=>safeId(y.id)===id);if(m)calAdded([calPut({date:calAddNow().date,meso:{id:m.id,w:w,d:d}})].filter(Boolean))}
 
 /* ---------- a pause ---------- */

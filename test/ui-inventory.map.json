@@ -24123,6 +24123,230 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-c25k|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Build a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Form, Steady, # · this morning": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|From zero to # km": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Mon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Open the next run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Ready workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Start a run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Sunday # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Threshold pace": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Thursday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Today, # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Tue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Tuesday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Wed": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Week #: # min planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|🏃": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|All history · #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Build a workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-day|button|Change": {
   "tab": "train",
   "mode": "run",
@@ -24130,7 +24354,70 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-day|button|Edit screen": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Form, Steady, +# · this morning": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Full calendar": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Goal: # × # m at #–# /km": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-day|button|Half marathon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Mon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Next week": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -24151,6 +24438,90 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-day|button|Previous week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Ready workouts": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Run · Race · # Feb": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Start": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Sun": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Sunday # December: Run · Long, Planned; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Threshold pace": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Thursday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Today, # December: Run · Intervals, Today; load ": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Tuesday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Wed": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-day|button|Week #: # km done": {
   "tab": "train",
   "mode": "run",
@@ -24165,6 +24536,97 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-day|button|🏃": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|tab|Bike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|tab|Gym": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|tab|Other": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|tab|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|tab|Swim": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|All history · #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Build a workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Edit screen": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Form, Steady, +# · this morning": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Full calendar": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-done|button|Half marathon": {
   "tab": "train",
   "mode": "run",
@@ -24172,7 +24634,119 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-done|button|How was it?": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Mon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Next week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-done|button|Open the workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Previous week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Ready workouts": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Run · Race · # Feb": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Start a run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Sun": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Sunday # December: Run · Long, Planned; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Threshold pace": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Thursday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Today, # December: Run · Intervals, Done; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Tuesday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Wed": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -24193,6 +24767,97 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-done|button|🏃": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|tab|Bike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|tab|Gym": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|tab|Other": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|tab|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|tab|Swim": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|All history · #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Build a workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Edit screen": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Form, Steady, +# · this morning": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Full calendar": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-off|button|Half marathon": {
   "tab": "train",
   "mode": "run",
@@ -24200,7 +24865,112 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-off|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Mon": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Next week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-off|button|Open the next run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Previous week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Ready workouts": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Run · Race · # Feb": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Start a run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Sun": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Sunday # December: Run · Long, Planned; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Threshold pace": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Thursday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Today, # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Tue": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Tuesday # December: Running, Done; load #": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -24215,6 +24985,48 @@
   "view": "як є"
  },
  "nd-sport-run-off|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|🏃": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|tab|Bike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|tab|Gym": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|tab|Other": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|tab|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|tab|Swim": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -31984,7 +32796,28 @@
   "block": "periods",
   "view": "як є"
  },
+ "phase|button|About: For the calculation": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase|button|About: When": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
  "phase|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase|button|Food, kcal": {
   "tab": "food",
   "mode": null,
   "screen": "phase",
@@ -31999,6 +32832,13 @@
   "view": "як є"
  },
  "phase|button|One week shorter": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase|button|Pace": {
   "tab": "food",
   "mode": null,
   "screen": "phase",
@@ -32041,6 +32881,13 @@
   "view": "як є"
  },
  "phase|select|Meals a day#": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase|slider|Pace": {
   "tab": "food",
   "mode": null,
   "screen": "phase",
@@ -34616,6 +35463,13 @@
   "block": "plans",
   "view": "як є"
  },
+ "plans-empty-folder|button|Close folder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
  "plans-empty-folder|button|Folder actions: #": {
   "tab": "train",
   "mode": "gym",
@@ -34855,6 +35709,13 @@
   "view": "як є"
  },
  "plans-open|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans-open|button|Close folder": {
   "tab": "train",
   "mode": "gym",
   "screen": "plans",
@@ -35251,6 +36112,13 @@
   "mode": "log",
   "screen": "portion",
   "block": "portion",
+  "view": "як є"
+ },
+ "post|button|# comments": {
+  "tab": "me",
+  "mode": null,
+  "screen": "post",
+  "block": "post",
   "view": "як є"
  },
  "post|button|Back": {
@@ -42925,6 +43793,76 @@
   "block": "plan to a start: the long day",
   "view": "як є"
  },
+ "sheet:plan to a start: the long one by hand|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|Let the app choose the day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|No run on this day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
+ "sheet:plan to a start: the long one by hand|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splWeekTap",
+  "block": "plan to a start: the long one by hand",
+  "view": "як є"
+ },
  "sheet:plan today: another way|button|Close": {
   "tab": "train",
   "mode": null,
@@ -45690,6 +46628,69 @@
   "block": "splan",
   "view": "як є"
  },
+ "splan base|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan base|button|Fri": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan base|button|Mon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan base|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan base|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan base|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan base|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan base|button|Wed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan base|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
  "splan bike|button|Back": {
   "tab": "train",
   "mode": null,
@@ -45739,7 +46740,77 @@
   "block": "splan",
   "view": "як є"
  },
+ "splan c25k|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan c25k|button|Fri": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan c25k|button|Mon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan c25k|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan c25k|button|Sat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan c25k|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan c25k|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan c25k|button|Wed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan c25k|img|Minutes of running in a row by week, from # to #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
  "splan few|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan few|button|Start from zero": {
   "tab": "train",
   "mode": null,
   "screen": "splan",
@@ -45754,6 +46825,69 @@
   "view": "як є"
  },
  "splan none|button|Make a plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|button|Fri": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|button|Mon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|button|Wed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan trail|img|Kilometres a week, # weeks: from # to #, then do": {
   "tab": "train",
   "mode": null,
   "screen": "splan",
@@ -46173,6 +47307,104 @@
   "block": "splanPro",
   "view": "як є"
  },
+ "splanSet base|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet base|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet base|radio|Calm": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet base|radio|Demanding": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet base|radio|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet c25k|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet closed|button|Another distance": {
   "tab": "train",
   "mode": null,
@@ -46327,6 +47559,13 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet dist|button|Trail": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet dist|button|Your own": {
   "tab": "train",
   "mode": null,
@@ -46335,6 +47574,13 @@
   "view": "як є"
  },
  "splanSet dist|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet dist|tab|No race": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -46355,6 +47601,76 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet free|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|button|From zero to # km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|button|Run regularly": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|button|Your own # km run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|button|Your own goal": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|tab|No race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|tab|To a race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet mine|button|Back": {
   "tab": "train",
   "mode": null,
@@ -46363,6 +47679,13 @@
   "view": "як є"
  },
  "splanSet mine|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet mine|tab|No race": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -46440,6 +47763,62 @@
   "view": "як є"
  },
  "splanSet size|textbox|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet solo|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet solo|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet solo|date|#sp_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet solo|textbox|#sp_name": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet trail|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet trail|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet trail|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet trail|textbox|#sp_up": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",

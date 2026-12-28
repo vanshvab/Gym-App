@@ -4,8 +4,17 @@
      cov\topen            a page whose coverage was started
      cov\tdone            its coverage was collected
      fn\t<file>\t<name>   a named function of <file> ran (count > 0)
+     fn\t<file>\t(loaded) the page ran <file> and coverage watched it
    run-tests.js uses the names only when every opened page was collected; a
-   page left open at exit leaves the test on whole files (scripts/test-impact.js). */
+   page left open at exit leaves the test on whole files (scripts/test-impact.js).
+
+   Why "(loaded)" (28 Dec): a page loads every script of the app, about 430,
+   and a narrow test runs a named function in fewer than half of them. A file
+   with no name against it used to read as "nothing known" and count whole, so
+   a change to one function of data/ai-coach.js picked every browser test that
+   had never run a line of it. With the mark, "watched, and none of these
+   functions ran" is told apart from "not watched" (a worker's script, which
+   page coverage never sees and which still counts whole). */
 const fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..','..'), OUT=process.env.TRACE_OUT;
 /* A test that measures time or frames (`@serial:` in its first 40 lines, as
@@ -39,6 +48,7 @@ if(OUT&&!timed){
     let entries;try{entries=await page.coverage.stopJSCoverage()}catch(e){return}
     for(const e of entries){
       const f=fileOf(e.url);if(!f||!/\.js$/.test(f))continue;
+      const l=f+'\t(loaded)';if(!seen.has(l)){seen.add(l);line('fn\t'+l)}
       for(const fn of e.functions||[]){
         if(!fn.functionName||!(fn.ranges&&fn.ranges[0]&&fn.ranges[0].count>0))continue;
         const k=f+'\t'+fn.functionName;if(!seen.has(k)){seen.add(k);line('fn\t'+k)}

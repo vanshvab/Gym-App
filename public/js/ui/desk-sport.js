@@ -466,9 +466,13 @@ function dksGymPlaces(kids){
 }
 /* Bike, Run, Swim: planning ahead, thresholds and what is managed stay as they are. */
 function dksEndPlaces(kids){
-  const P={top:[],left:[],right:[],gone:[],own:''}, p=kids.findIndex(e=>e.querySelector('#sportplan')), c=kids.findIndex(e=>e.querySelector('.calb')), log=kids.findIndex(e=>e.querySelector('#sportlog'));
+  /* g: Start and logging a finished one, first on the phone since 28 Dec; here they head the left column. The left column ends where the
+     form tiles begin (this page has its own form), or after the last workouts. */
+  const P={top:[],left:[],right:[],gone:[],own:''}, p=kids.findIndex(e=>e.querySelector('#sportplan')), c=kids.findIndex(e=>e.querySelector('.calb')), g=kids.findIndex(e=>e.querySelector('#sportgo')),
+    f=kids.findIndex(e=>e.querySelector('[onclick*="\'form\'"]')), log=f>p?f-1:Math.max(p,c,kids.findIndex(e=>e.querySelector('.actlist')));
   kids.forEach(function(e,n){
-    if(n<p||e.querySelector('.calb')||e.querySelector('.actlist')||n===log+1&&e.querySelector('[onclick*="\'form\'"]'))P.gone.push(e);
+    if(n===g)P.left.push(e);
+    else if(n<p||e.querySelector('.calb')||e.querySelector('.actlist')||n===log+1&&e.querySelector('[onclick*="\'form\'"]'))P.gone.push(e);
     else if(n<=log)(n===c+1&&e.querySelector('[onclick*="calItem"]')?P.gone:P.left).push(e);
     else P.right.push(e);
   });

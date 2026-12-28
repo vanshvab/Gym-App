@@ -266,8 +266,9 @@ const SCREENS=[
   {id:'planAskDays',go:"NAV=[{screen:'planAsk',params:{at:'days'}}]"},
   {id:'histImport',go:"NAV=[{screen:'histImport',params:{}}]"},
   {id:'plans',     go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}]"},
-  {id:'plans-open',go:PLG+"NAV=[{screen:'plans'}]"},
-  {id:'plans-empty-folder',go:PLG+"viewSet('plans.open',planFolderNamed('2030')?planFolderNamed('2030').id:planFolderAdd('2030'));NAV=[{screen:'plans'}]"},
+  /* An open folder stands over the page (Vanshvab, 27 Dec): the card is what is measured; the page under it is 'plans'. */
+  {id:'plans-open',root:'#plfo',go:PLG+"NAV=[{screen:'plans'}]"},
+  {id:'plans-empty-folder',root:'#plfo',go:PLG+"viewSet('plans.open',planFolderNamed('2030')?planFolderNamed('2030').id:planFolderAdd('2030'));NAV=[{screen:'plans'}]"},
   {id:'plans-gym', go:PLG+"viewSet('plans.gym',gymIds()[1]);viewSet('plans.open','');NAV=[{screen:'plans'}]"},
   {id:'planPic',   go:PLG+"NAV=[{screen:'planPic',params:{id:planFolders()[0].id}}]"},
   {id:'planTags',  go:PLG+"NAV=[{screen:'planTags',params:{id:ST.mesos[ST.mesos.length-1].id}}]"},

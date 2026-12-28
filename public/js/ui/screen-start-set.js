@@ -28,8 +28,8 @@ function splRoute(l,o){
 const splRtAria=l=>t('spown.aria',{n:l.length,km:splKm(Math.max(...l))});
 
 /* ---------- the running programs ---------- */
-const splProgTab=()=>viewOf('splan.prog','race')==='mine'?'mine':'race';
-const splProgTabs=()=>uiSeg({key:'splan.prog',id:'splprog',label:t('spown.tabs'),cur:splProgTab(),fit:true,items:[['race',t('spown.tabRace')],['mine',t('spown.tabMine')]]});
+const splProgTab=()=>{const v=viewOf('splan.prog','race');return v==='mine'||v==='free'?v:'race'};
+const splProgTabs=()=>uiSeg({key:'splan.prog',id:'splprog',label:t('spown.tabs'),cur:splProgTab(),fit:true,items:[['race',t('spown.tabRace')],['free',t('sfree.tab')],['mine',t('spown.tabMine')]]});
 /* What a distance would look like for this person: the fewest weeks a medium plan fits in, else a calm one. Once a day per state. */
 const SPL_WKS=[8,10,12,16,20,24,30];
 const splProg=(sc,km)=>stMemo('splProg:'+sc+km,[today()],function(){
@@ -49,7 +49,7 @@ function splProgs(sc,D){
       '<span class="spw-tag">'+esc(!no?t('spown.ready'):no==='week'?t('spown.moreWeek',{v:splN(Math.ceil((r.of-r.has)*10)/10)}):t('spown.moreLong',{v:splN(r.of)}))+'</span>'+
       (r&&r.l?splRoute(r.l,{w:150,h:46}):no?'<span class="spw-m"><i style="width:'+Math.round(r.has/r.of*100)+'%"></i></span>':'')+'</button>'};
   return lead+'<div class="spw-g2">'+l.filter(x=>x!==best).map(tile).join('')+
-    '<button type="button" class="spw-p" onclick="splOwnGo()"><b>'+esc(t('spown.own'))+'</b><small>'+esc(t('spown.ownSub'))+'</small><span class="add">'+icon('plus',24)+'</span></button></div>';
+    splTrailTile(sc)+'<button type="button" class="spw-p" onclick="splOwnGo()"><b>'+esc(t('spown.own'))+'</b><small>'+esc(t('spown.ownSub'))+'</small><span class="add">'+icon('plus',24)+'</span></button></div>';
 }
 function splOwnGo(){const e=document.getElementById('sp_km');if(e){e.scrollIntoView({block:'center'});e.focus()}}
 /* The plans this person made: the one in force opens, one behind starts a new one with its distance and days. */
@@ -57,15 +57,16 @@ function splMine(sc){
   const on=stpOn(sc), l=prepList().filter(p=>!p.off&&stpOk(p)&&p.sports[0]===sc).sort((a,b)=>b.made-a.made);
   if(!l.length)return'<div class="card"><p class="spl-p">'+esc(t('spown.mineNone'))+'</p></div>';
   return uiList(l.map(p=>{const live=on&&on.id===p.id&&p.to>=today();
-    return uiRow({raw:true,pic:uiPic(live?'target':'repeat'),label:esc(splWhat(p.goal.km)),sub:esc(live?t('spown.onNow',{left:splLeft(p)}):t(p.st==='stopped'&&p.v<new Date(p.to+'T12:00:00').getTime()?'spown.stoppedOn':'spown.overOn',{date:splDay(p.to)})),chev:true,onclick:live?"splanOpen('"+sc+"')":"splRepeat('"+safeId(p.id)+"')"})}));
+    return uiRow({raw:true,pic:uiPic(live?'target':'repeat'),label:esc(splPlanName(p)),sub:esc(live?t('spown.onNow',{left:splLeft(p)}):t(p.st==='stopped'&&p.v<new Date(p.to+'T12:00:00').getTime()?'spown.stoppedOn':'spown.overOn',{date:splDay(p.to)})),chev:true,onclick:live?"splanOpen('"+sc+"')":"splRepeat('"+safeId(p.id)+"')"})}));
 }
 function splRepeat(id){
   const p=prepGet(id); if(!p)return; const sc=p.sports[0];
-  splPut(sc,{km:p.goal.km,days:p.days.join(','),race:'',date:'',size:''});haptic('tap');splStep(sc,'date');
+  if(p.free==='c25k'||p.free==='base'){stfGo(sc,p.free);return}
+  splPut(sc,{km:p.goal.km,days:p.days.join(','),race:'',date:'',size:'',free:p.free==='solo'?'solo':'',up:p.goal.up||''});haptic('tap');splStep(sc,'date');
 }
 
 /* ---------- names of the other kinds of fast work ---------- */
-const SPL_FNAME={hill:'spown.nHill_run',fart:'spown.nFart_run',pace:'spown.nPace_run'}, splFName=f=>t(SPL_FNAME[f]);
+const SPL_FNAME={hill:'spown.nHill_run',fart:'spown.nFart_run',pace:'spown.nPace_run',walk:'sfree.walkRun'}, splFName=f=>t(SPL_FNAME[f]);
 /* The long one with a firm part, said in one line. */
 function splFirmSub(p,s,date){
   const by=(p.by||{})[s.sp], x=s.st[1], n=Array.isArray(x[1])?x[0]:1, w=n>1?x[1][0]:x, len=splLen(w), aim=w[2]==null?'':splAim(by,[w[2],w[3]],s.sp,date,1);
@@ -132,7 +133,7 @@ function viewSplanTune(q){
       row('target',t('spown.leadT'),splAimNow(p,own)==='pace'&&spdPlace()==='treadmill'?t('spown.paceOnTr'):t(SPL_AIMN[splAimNow(p,own)]),"splProGo('"+sc+"','fast')"),
       b?'':row('pin',t('splan.whereT'),t(spdPlace()==='treadmill'?'spd.tread':'spd.out'),'spdPlaceSheet()'),
       row('sliders',t('spown.pro'),t('spown.proSub'),"splProGo('"+sc+"','len')")].filter(Boolean)))+
-    splGroup(t('splan.race'),uiList([uiRow({raw:true,cls:'wk-wrap',label:esc(t('splan.distT')),sub:esc(t('splan.distSub')),end:'<span class="k-value">'+esc(splWhat(p.goal.km))+'</span>',chev:true,onclick:"splNew('"+sc+"')"}),
+    splGroup(t('splan.race'),uiList([uiRow({raw:true,cls:'wk-wrap',label:esc(t('splan.distT')),sub:esc(t('splan.distSub')),end:'<span class="k-value">'+esc(splPlanName(p))+'</span>',chev:true,onclick:"splNew('"+sc+"')"}),
       x?field('splan.date','<input type="date" id="st_date" oninput="uiDirty(this)" onchange="uiDirty(this)" min="'+addDays(today(),1)+'" max="'+stpLast()+'" value="'+esc(W.st_date)+'">'):'',
       b?'':field('splan.wish','<input type="text" id="st_goal" oninput="uiDirty(this)" inputmode="none" data-pad="clock" maxlength="7" autocomplete="off" placeholder="1:55" value="'+esc(W.st_goal)+'">')].filter(Boolean)))+
     '<p class="spl-p">'+esc(t('splan.tuneP'))+'</p></div>',
@@ -359,7 +360,7 @@ function splWhole(p){
     return gym.indexOf(d)>=0&&i>=now?'<i style="--m:var(--mode-gym)"'+say(t('splan.gym'))+'></i>':'<i aria-hidden="true"></i>';
   };
   const key=(c,k)=>'<span><i style="background:'+c+'"></i>'+esc(t(k))+'</span>';
-  return'<div class="spw"><div class="card"><div class="spw-hd"><b>'+esc(splWhat(p.goal.km))+'</b><span>'+esc(splDay(p.to))+'</span></div>'+splRoute(l,{now:begun?now:0,h:140,ic:sp,id:'all',label:splRtAria(l)})+'</div>'+
+  return'<div class="spw"><div class="card"><div class="spw-hd"><b>'+esc(splPlanName(p))+'</b><span>'+esc(splDay(p.to))+'</span></div>'+splRoute(l,{now:begun?now:0,h:140,ic:sp,id:'all',label:splRtAria(l)})+'</div>'+
     '<div class="card"><div class="spw-x"><span class="h"></span>'+[0,1,2,3,4,5,6].map(d=>'<span class="h">'+esc(splWdN(d))+'</span>').join('')+'<span class="h k">'+esc(t('spown.km'))+'</span>'+
       p.weeks.map((w,i)=>'<span class="w'+(begun&&i===now?' now':'')+'">'+esc(t('spown.wk',{n:w.w}))+'</span>'+[0,1,2,3,4,5,6].map(d=>cell(w,i,d)).join('')+'<span class="k">'+esc(splN(l[i]))+'</span>').join('')+'</div>'+
       '<div class="spw-lg">'+key('var(--sport)','spown.lgHard')+key('color-mix(in srgb,var(--sport) 45%,var(--tile))','spown.lgEasy')+(gym.length?key('var(--mode-gym)','spown.lgGym'):'')+key('var(--fg)','spown.lgRace')+'</div></div></div>';

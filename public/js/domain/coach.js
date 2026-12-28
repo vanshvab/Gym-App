@@ -36,6 +36,29 @@ const coachReps=n=>n+' '+coachPl(n,'повтор','повтори','повтор
 const coachSets=n=>n+' '+coachPl(n,'сет','сети','сетів');
 const coachDays=n=>n+' '+coachPl(n,'день','дні','днів');
 const COACH_ORDER={bad:0,warn:1,cool:2,ok:3};
+/* The share of rated sets heavier than the week's target RIR under which the card still praises "within the plan".
+   Above it, up to the 45 % warning, the card says how many were heavier instead (oddity 14, 27 Dec: «RIR within the
+   plan» was said with 8 failures of 137 and up to 45 % of sets heavier). */
+const RIR_OVER_OK=20;  // @source S428
+/* The note for planned days that load one muscle past MUSCLE_DAY_MAX in one workout: every day of week w not done yet
+   (di null; the coach), or one day (its day card, ui/screen-train.js). RP puts 8–12 sets per muscle per session as the
+   most; Remmert et al. 2025 found growth per session levels off near 11 sets counted with the assisting ones at half;
+   Nippard writes 6–8, up to 10–12 for back and legs (S09). The sheet says the recommended limit, the plan's figure, how
+   many over, and where the limit comes from (27 Dec, Ivan: «не зрозуміло, що є 12… немає де почитати»). */
+function dayHeavyNote(m,di,w){
+  if(!m)return null;
+  const heavy=[];
+  m.days.forEach((d,i)=>{if(di!=null?i!==di:dayDone(m,w,i))return;
+    dayOverload(m,i,w).forEach(o=>heavy.push({k:o.k,l:dayBare(d.name)+' · '+mnIn(o.k),v:o.v,of:MUSCLE_DAY_MAX}))});
+  if(!heavy.length)return null;
+  heavy.sort((a,b)=>b.v-a.v);
+  const top=heavy[0];
+  const q={muscle:top.l,n:fmtNum(top.v),over:fmtNum(volR(top.v-MUSCLE_DAY_MAX)),max:MUSCLE_DAY_MAX};
+  return{k:'warn',code:'dayheavy',t:t('coach.dayheavyT'),s:t('coach.dayheavyS',{n:heavy.length,max:MUSCLE_DAY_MAX}),items:heavy,unit:'',
+    p:t('coach.dayheavyP',q),
+    blocks:[{h:t('coach.dhvLimitH'),t:t('coach.dhvLimit',q)},{h:t('coach.dhvPlanH'),t:[t('coach.dhvPlan',q),t('coach.dhvHalf')]},
+      {h:t('coach.dhvWhyH',q),t:[t('coach.dhvRP'),t('coach.dhvStudy'),t('coach.dhvNippard'),t('coach.dhvPast')]},{h:t('coach.dhvDoH'),t:t('coach.dhvDo')}]};
+}
 
 /* ---------- the week as it will be ----------
    The block counts weeks by progress (mesoWeek), so its week is one pass
@@ -166,8 +189,12 @@ function coach(){
       p:t(running?'coach.overmrvPRun':'coach.overmrvP')});
   }
 
+  /* A planned day that loads one muscle past MUSCLE_DAY_MAX in a workout (oddity 8, 27 Dec): dayHeavyNote, below. */
+  if(running){const n=dayHeavyNote(m,null,mesoWeek(m));if(n)say(n)}
+
   // 3. how close to failure the sets are
   const fa=failAudit(28);
+  let rirMild=null;
   if(fa.tot>=20){
     const pf=Math.round(fa.failOff/fa.tot*100), po=Math.round(fa.po);
     /* failAudit measures a set of a session that belongs to no block against
@@ -180,6 +207,12 @@ function coach(){
     const k=(withPlan,noPlan)=>planned?withPlan:noPlan;
     if(pf>25)say({k:'bad',code:'failtoomuch',t:t('coach.failT'),s:t('coach.failS',{n:fa.failOff,tot:fa.tot,pct:pf}),p:t(k('coach.failP','coach.failPNo'))});
     else if(po>45)say({k:'warn',code:'rirlow',t:t(k('coach.rirlowT','coach.rirlowTNo')),s:t('coach.failS',{n:fa.over,tot:fa.tot,pct:po}),p:t(k('coach.rirlowP','coach.rirlowPNo'))});
+    /* A reserve mostly on plan is the mildest of the notes: it is said last, after the plan's own gaps (section 11),
+       so the three shown first stay the ones to act on (28 Dec, CI: it pushed «Once a week» behind «Show all»). */
+    else if(po>=RIR_OVER_OK)rirMild={k:'cool',code:'rirmix',t:t(k('coach.rirmixT','coach.rirmixTNo')),
+      s:t(k('coach.rirmixS','coach.rirmixSNo'),{n:fa.over,tot:fa.tot,pct:po,fail:fa.failOff}),p:t(k('coach.rirmixP','coach.rirmixPNo'),{pct:po}),
+      blocks:[{h:t('coach.rmxSeenH'),t:t(k('coach.rmxSeen','coach.rmxSeenNo'),{pct:po,fail:fa.failOff})},{h:t('coach.rmxMeanH'),t:t('coach.rmxMean')},
+        {h:t('coach.dhvDoH'),t:t('coach.rmxDo')}]};
     else say({k:'ok',code:'rirok',t:t(k('coach.rirokT','coach.rirokTNo')),s:t(k('coach.rirokS','coach.rirokSNo'),{n:fa.failOff,tot:fa.tot}),p:t(k('coach.rirokP','coach.rirokPNo'))});
   }
 
@@ -249,7 +282,17 @@ function coach(){
        It used to read "Weight is not rising · −1.39 kg/week" on a bulk (U4). */
     const dir=+Math.abs(bp.perWeek).toFixed(2)===0?0:(bp.perWeek>0?1:-1);
     if(g==='cut'){
-      if(!ok&&pc.status!=='fast'&&dir>0)say({k:'bad',code:'cutup',t:t('coach.cutupT'),s:line,p:t('coach.cutupP',band)});
+      /* "No deficit" only when the rise is beyond the scale's own noise (dietPace 'wrong': more than se). A smaller rise
+         is a trend not clear yet, as MacroFactor and the RP Diet app read it: the trend over at least 3–4 weigh-ins a
+         week decides, not a slope the day-to-day swings could make (oddity 15, 27 Dec). */
+      const noise=t('coach.paceNoise',{se:fmtNum(pc.se,2)});
+      if(!ok&&pc.status==='wrong')say({k:'bad',code:'cutup',t:t('coach.cutupT'),s:line+' · '+noise,p:t('coach.cutupP',band)});
+      else if(!ok&&pc.status!=='fast'&&dir>0){
+        const q=Object.assign({got:fmtSigned(pc.got,2),se:fmtNum(pc.se,2)},band);
+        say({k:'warn',code:'cutnoise',t:t('coach.cutnoiseT'),s:line+' · '+noise,p:t('coach.cutnoiseP',q),
+          blocks:[{h:t('coach.cnzTrendH'),t:t('coach.cnzTrend',q)},{h:t('coach.rmxMeanH'),t:t('coach.cnzNoise',q)},
+            {h:t('coach.dhvDoH'),t:[t('coach.cnzDo1'),t('coach.cnzDo2')]}]});
+      }
       /* Falling, but slower than the band: not "barely moving", not flat. */
       else if(!ok&&pc.status!=='fast'&&dir<0)say({k:'warn',code:'cutunder',t:t('coach.cutunderT'),s:line,p:t('coach.cutunderP',band)});
       else{
@@ -309,6 +352,7 @@ function coach(){
   // 11. muscles the plan leaves out, and muscles it trains once a week
   if(none.length)say({k:'cool',code:'nodirect',t:t('coach.nodirectT'),s:none.map(x=>x.l).join(', '),items:none,p:t('coach.nodirectP')});
   if(once.length)say({k:'cool',code:'oncea',t:t('coach.onceT'),s:once.map(x=>x.l).join(', '),items:once,p:t('coach.onceP')});
+  if(rirMild)say(rirMild);
 
   // 12. where the block stands
   if(m){

@@ -140,13 +140,16 @@ async function twoDevices(A,base,a,b,read){
       {scr:'plans',plans:4,inF:true,on:false,stillOn:true,asked:false,row:true},lang+': "Save for later" makes it in the folder, not on; the block that was on is still on and was never asked to stop');
     const NEW=await a.value("ST.mesos.find(m=>m.tpl==='bro5').id");
 
-    /* 4. Move, from the programme's own sheet. */
+    /* 4. Move, from the programme's own sheet. The open folder stands over the page (Vanshvab, 27 Dec): its ✕ shuts it first. */
+    await tap('#plfo .plfo-x',360);
+    is(await a.value("[!!document.getElementById('plfo'),viewOf('plans.open','')]"),[false,''],lang+': the folder\'s ✕ shuts it');
     await tap('.plrow[data-plan="'+UL+'"]');
     is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','note','archive','delete'],
       lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, move, labels, archive, delete');
     await tap('#scrim [data-act="folder"]');
     is(await a.value("[...document.querySelectorAll('#planmove [data-to]')].map(b=>b.dataset.to)"),[F,'','new'],lang+': Move offers the folder, no folder, and a new one');
     await tap('#planmove [data-to="'+F+'"]',260);
+    await tap('#plfolders .plft[data-folder="'+F+'"]',420);
     is(await a.value(inF(F)+".sort()"),[UL,FB,U4,NEW].sort(),lang+': moved: the folder holds all 4');
     await tap('.plfolder .plrow[data-plan="'+U4+'"]');await tap('#scrim [data-act="folder"]');await tap('#planmove [data-to="new"]',280);
     await p.fill('#pf_name','Home gym');await tap('#pf_save',320);
@@ -186,7 +189,7 @@ async function twoDevices(A,base,a,b,read){
     is(await a.value("(formDraftOf('pf:"+fid+"')||{f:{}}).f.pf_pic||''"),'f-eyes',lang+': a picture picked and not saved is kept as a draft');
     await tap('#pf_save',300);
     await openF(F);
-    await tap('.plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
+    await tap('.plfolder .plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
     await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');await p.fill('#pl_goal','  Bench <100> kg ');
     is(await a.value("[document.querySelector('#pl_show .plthing'),document.querySelector('#pl_nocolor').getAttribute('aria-pressed'),document.querySelector('#pl_noicon').getAttribute('aria-pressed')]"),[null,'true','true'],lang+': before any choice there is no colour and no icon');
     /* A finger in the field: by hand, 20 % across and 25 % down between the mark's edges is saturation 20, brightness 75;
@@ -205,7 +208,7 @@ async function twoDevices(A,base,a,b,read){
     await tap('#pl_save',300);
     is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plbar').style.getPropertyValue('--lb'),document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plthing').getAttribute('src')]})()"),
       ['UL heavy','Four days','#99bf99','crown','#99bf99','/img/plans/crown.webp'],lang+': the programme has its new name, note, colour and crown, and its row wears both');
-    await tap('.plrow[data-plan="'+UL+'"]');
+    await tap('.plfolder .plrow[data-plan="'+UL+'"]');
     is(await a.textOf('#plannote'),'Four days',lang+': and its sheet shows the note');
     await a.value("(closeSheet(),1)");
 
@@ -237,7 +240,8 @@ async function twoDevices(A,base,a,b,read){
     is(await a.value("(function(){const was=ST.profile.goal,out=['cut','bulk'].map(k=>{ST.profile.goal=k;const d=document.createElement('div');d.innerHTML=viewPlanLook({id:'"+UL+"'});return d.querySelector('#pl_goalhint').textContent.includes(DIET_KIND_N[k])});ST.profile.goal=was;return out})()"),[true,true],lang+': beside the field stands the food goal of now');
 
     /* 6. Folded, sorted by name, and all of it after a reload. */
-    await tap('#plsort',350);await tap('#plsorts [data-sort-by="name"]',260);
+    await tap('#plfo .plfo-x',360);await tap('#plsort',350);await tap('#plsorts [data-sort-by="name"]',260);
+    await a.value("(closeSheet(),1)");await openF(F);
     const names=await a.value("[...document.querySelectorAll('.plfolder[data-folder=\""+F+"\"] .plrow[data-plan] .k-label')].map(e=>e.textContent)");
     is(names,names.slice().sort((x,y)=>x.localeCompare(y)),lang+': sorted by name, the folder\'s programmes stand in alphabetical order');
     await a.value("(planFolderShut('"+G+"',true),1)");

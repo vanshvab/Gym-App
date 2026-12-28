@@ -77,7 +77,7 @@ function failReport(r,gh){
   const head='FAILED '+r.file+' | '+r.line;
   return(gh?[head,'::group::output of '+r.file,...body,'::endgroup::']:[head,...body]).join('\n');
 }
-if(require.main!==module){module.exports={affected,verdict,parseTrace,timeoutFor,failReport,FAIL_TAIL};return}
+if(require.main!==module){module.exports={affected,verdict,parseTrace,keepTrace,timeoutFor,failReport,FAIL_TAIL};return}
 const ALL=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f);
 let files=process.argv.slice(2);
 if(files[0]==='--changed'){
@@ -154,6 +154,15 @@ function verdict(out){
 /* What one test's trace says: every repo file it depends on, and — when every
    page it opened was collected — the functions that ran in the scripts it only
    served. A served file the test also read itself counts whole. */
+/* A trace is kept only of a test that passed. One that failed stopped
+   somewhere short of its end: what it read and ran is not what the test reads
+   and runs, and a map drawn from it would leave the test out of changes it
+   does see. With no trace it is picked for every change (scripts/
+   test-impact.js), which is right for a test that is red. */
+function keepTrace(deps,fns,file,ok,tr,literal){
+  if(ok){deps[file]=[...new Set(tr.files.concat(literal||[],[file]))].sort();fns[file]=tr.fns}
+  else{delete deps[file];delete fns[file]}
+}
 function parseTrace(lines){
   const files=new Set(), served=new Set(), read=new Set(), fn={};let open=0,done=0;
   for(const l of lines){
@@ -195,8 +204,7 @@ function runOne(file){
       known[file]=ms;
       let read=[];try{read=fs.readFileSync(trace,'utf8').split('\n').filter(Boolean);fs.unlinkSync(trace)}catch(e){}
       const tr=parseTrace(read);
-      deps[file]=[...new Set(tr.files.concat(literalDeps(file),[file]))].sort();
-      fns[file]=tr.fns;
+      keepTrace(deps,fns,file,v.ok,tr,literalDeps(file));
       results.push({file,ms,ok:v.ok,line:v.line,out,timedOut:/\(timed out after/.test(out)});
       res();
     });

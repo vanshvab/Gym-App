@@ -4,6 +4,17 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 28 Dec: running with no start, and a trail (Ivan's yes to the picture nostart-trail-2026-12-28: «Так, напевно, роби професійно»)
+- `domain/start-free.js` holds the counting; `ui/screen-free.js` holds the screens; and there are small hooks in `domain/start-plan.js` (`stpMake` `up`/`solo`, `stpSizes` trail, `stpAgain`,
+  `stpAsk`, `stpOk`) and in `ui/screen-start*.js` / `sport-day-card.js`. `prep.free` is `'c25k' | 'base' | 'solo' | ''`, and a trail is `goal.up > 0`.
+- From zero to 5 km: the NHS Couch to 5K schedule, minute for minute (S470). Each slot is `{k:'easy', f:'walk', km:0, min, run, top}`. "Do the week again" (`stfC25kAgain`)
+  inserts a copy of the week and moves the rest by 7 days. There is no race, and `stpAsk` never asks. The plan is offered to people with too few runs for any other plan (`stfFew`).
+- Trail: km-effort = km + metres up / 100 (ITRA, S471). The plan is built on the effort, and its long runs get `km` and `up` back from it (`stfTrail`). Its fast work is hills.
+- Run regularly: 8 weeks at a time (S472), `far` = the 16-week date the weeks are drawn from, and "Eight more weeks" (`stfBaseMore`) counts again from what was done.
+- Your own 5/10 km run or your own goal: a normal plan with `free:'solo'`. The date is the person's own, put in the calendar as their race.
+- Tests: `test/start-free.test.js` (domain, NHS totals by hand) and `test/start-free-screen.test.js` (walked through the app). The seed entries are in `test/start-plan-seed.js`.
+- Next: the same card and programs for the bike (`SPD_ON`), then swimming. Picture first.
+
 ## 27 Dec: cardio is started in the app (Ivan's yes to the look of 27 Dec)
 - One way in for every screen: `cardioOpen({mode})` from a sport, `cardioOpen({k, plan})` for a planned entry (`plan` = the calendar entry's id, tied to the
   result by `calFact`), `cardioOpen({k, draft, ex})` for a set of the open workout. `domain/cardio.js` has the machines (`CARDIO`), `ui/cardio.js` the screens.

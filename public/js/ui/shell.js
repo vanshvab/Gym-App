@@ -1070,7 +1070,12 @@ function coachSheet(i){
     }).join('')+'</div>';
   }
   if(x.names&&x.names.length)h+='<div class="annames">'+x.names.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>';
-  if(x.p)h+='<p class="anp">'+esc(tr(x.p))+'</p>';
+  /* A note may carry its text as short blocks, each with a heading and a line or a list, so it can be scanned at a glance
+     (27 Dec, Ivan: «щоб його було легше сканувати… якори… розділений на блоки»). The paragraph stays for everything else. */
+  if(x.blocks&&x.blocks.length)h+='<div class="anblk">'+x.blocks.map(function(b){
+    return'<div><h4>'+esc(b.h)+'</h4>'+(Array.isArray(b.t)?'<ul>'+b.t.map(function(l){return'<li>'+esc(l)+'</li>'}).join('')+'</ul>':'<p>'+esc(b.t)+'</p>')+'</div>';
+  }).join('')+'</div>';
+  else if(x.p)h+='<p class="anp">'+esc(tr(x.p))+'</p>';
   /* "Why, and what do I do?" under every verdict that asks for action.
      Signed in, the model says it for this lifter's numbers; otherwise — and
      whenever the model cannot — the rule's own short template answers

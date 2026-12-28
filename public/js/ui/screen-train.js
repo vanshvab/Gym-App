@@ -13,6 +13,18 @@ const viewWeek=m=>(VW&&VW.id===m.id)?VW.w:mesoWeek(m);
 const illWeek=(m,w)=>{const L=illLight(m,w);return !!(L&&L.span==='week')};   // an easier week after an illness is as far from failure
 const rirLabel=(m,w)=>isDeload(m,w)||illWeek(m,w)?'5+':String(rirFor(m,w));
 
+/* A plan day that loads a muscle past MUSCLE_DAY_MAX in one workout: a line of its own under the day card, a button
+   that opens the full note — the recommended limit, the plan's figure and where the limit comes from (oddity 8; 27 Dec,
+   Ivan: «немає де почитати, де розібратися… куди натиснути»). Its own button, since the card itself starts the day. */
+function dayHeavyLine(m,di,w){
+  const o=dayOverload(m,di,w)[0]; if(!o)return'';
+  return'<button type="button" class="dhv tiny" data-day-heavy="'+di+'" onclick="dayHeavySheet(\''+safeId(m.id)+'\','+di+','+w+')">'+
+    '<span class="grow">'+esc(t('train.dayHeavy',{muscle:mnIn(o.k),n:o.v,max:MUSCLE_DAY_MAX}))+'</span>'+icon('fwd',14)+'</button>';
+}
+function dayHeavySheet(id,di,w){
+  const m=ST.mesos.find(x=>x.id===id), n=dayHeavyNote(m,di,w); if(!n)return;
+  COACHLIST=[n]; coachSheet(0);
+}
 function viewTrain(){
   const m=ST.mesos.find(x=>x.active);
   return viewTrainBody(m);
@@ -99,7 +111,7 @@ function viewTrainBody(m){
     h+='<button class="daycard '+(done?'done':'')+(i===recIdx?' next':'')+'" data-day="'+i+'" onclick="'+(empty&&!done?'emptyDay(\''+m.id+'\','+i+','+w+')':'startDay(\''+m.id+'\','+i+','+w+')')+'">'+
       '<span class="idx">D'+(i+1)+'</span><span class="grow"><span class="nm">'+esc(dayBare(d.name))+'</span>'+
       '<div class="tiny muted">'+(empty?esc(tr('порожній — заповни або почни й додавай по ходу')):d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets))+'</div></span>'+
-      (done?'<span class="pill ok">Готово</span>':i===recIdx?'<span class="pill">'+esc(t('train.nextDay'))+'</span>':'<span class="dim">›</span>')+'</button>';
+      (done?'<span class="pill ok">Готово</span>':i===recIdx?'<span class="pill">'+esc(t('train.nextDay'))+'</span>':'<span class="dim">›</span>')+'</button>'+dayHeavyLine(m,i,w);
   });
   h+='</div>';
   /* A day more, where the days are (22 Dec): it was only behind Manage › Plan and volume. */
