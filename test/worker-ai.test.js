@@ -85,7 +85,7 @@ const LIB={};
 const FAULT={};
 /* worker/ai-think.js: the switch that turns a model's thinking off. */
 const THINK={};
-const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','aiNewAccount','aiSpentByAge','sha256','once','consentGranted','aiFeatOff','planRefuses',
+const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','aiNewAccount','aiSpentByAge','sha256','once','consentGranted','aiFeatOff','planRefuses','aiTimes',
   'aiMinor','MINOR_SYSTEM','minorScreen','minorSignal','minorLog',
   'noThink','aiFault','aiFaultOf','aiKeyAlarm','aiKeyOk','aiSeat','aiSeatMove','aiMonthOver','aiVendor',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
@@ -100,6 +100,8 @@ const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout',
   async()=>false,
   /* ... and has Pro (that gate: test/worker-billing.test.js). */
   async()=>false,
+  /* ... on Pro, not Max: the month's room once (Max's three times: test/worker-billing.test.js). */
+  async()=>1,
   /* ... and is an adult: the under-18 rules have their own test (test/age-16.test.js). */
   async()=>'', '', ()=>'', ()=>'', async()=>{},
   /* worker/ai-fault.js, the real module (loaded below, reached through FAULT) */

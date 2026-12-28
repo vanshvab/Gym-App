@@ -228,6 +228,8 @@ strings('admin',{
   itStr:      ['My strength', 'Моя сила'],
   itStart:    ['A plan to a start', 'План до старту'],
   itYear:     ['A plan for the year', 'План на рік'],
+  itStartW:   ['Longer plans to a start (Max)', 'Довші плани до старту (Max)'],
+  itStartWN:  ['Below Max: up to {n} weeks', 'Без Max: до {n} тижнів'],
   itPer:      ['Comparing two periods', 'Порівняння двох періодів'],
   itConn:     ['More connections', 'Більше підключень'],
   itConnN:    ['Free plan: {n}, and Garmin is not counted', 'Безкоштовно: {n}, Garmin не рахується']

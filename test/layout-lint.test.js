@@ -611,7 +611,10 @@ function LINT(o){
   const paras=[...root.querySelectorAll('p,.anp,.k-note')].filter(e=>flow(e)&&para(e)&&!e.closest('details:not([open])'));
   const ctls=[...root.querySelectorAll(CTL)].filter(e=>vis(e)&&!skip(e)).concat(surf.map(A=>A.e));
   paras.forEach(function(P){const a=P.getBoundingClientRect();
-    ctls.forEach(function(C){if(C.contains(P)||P.contains(C))return;const b=C.getBoundingClientRect();
+    /* the BottomBar floats over a page that scrolls under it: its words and what passes behind it are not stacked
+       (28 Dec: a card's tick on the Pro order page, half under the bar's edge, read as glued to the bar's line) */
+    const inBar=P.closest('.k-bar');
+    ctls.forEach(function(C){if(C.contains(P)||P.contains(C))return;if(!!inBar!==!!C.closest('.k-bar'))return;const b=C.getBoundingClientRect();
       const hx=Math.min(a.right,b.right)-Math.max(a.left,b.left);if(hx<8)return;
       const gap=b.top>=a.top?b.top-a.bottom:a.top-b.bottom;
       if(gap>-0.5&&gap<7.5)out.push({c:'tight',s:sel(P)+' / '+sel(C),d:'gap '+gap.toFixed(1)});

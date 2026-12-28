@@ -30,7 +30,7 @@ function giftLoad(force){
 const giftGot=()=>GIFTS.inbox&&GIFTS.inbox.got||[];
 const giftName=u=>u?(u.name||u.handle||''):'';
 const giftMoney=minor=>t('pro.money',{n:Math.round((minor||0)/100)});
-const giftPrices=()=>{const m=typeof proState==='function'&&proState();return m&&m.prices&&m.prices.month>0?m.prices:{month:8900,year:64900}};
+const giftPrices=()=>{const m=typeof proState==='function'&&proState();return m&&m.prices&&m.prices.month>0?m.prices:{month:12900,year:99000}};
 const giftLen=n=>n===12?t('gift.year'):n===24?t('gift.twoYears'):t('gift.months',{n:n});
 const giftOc=k=>GIFT_OCS.find(o=>o[0]===k)||GIFT_OCS[3];
 /* The current step's params: a choice on a step is written into them, so Back and a redraw keep it. */
