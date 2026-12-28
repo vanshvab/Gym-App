@@ -567,6 +567,29 @@ CREATE TABLE IF NOT EXISTS garmin_capture (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_garmin_capture_user ON garmin_capture(user_id, created_at);
+-- Planned workouts on their way to Garmin Connect (worker/garmin-plan.js): want 'set' | 'gone', state 'todo' | 'ok' |
+-- 'bad'; workout_id and schedule_id are Garmin's own numbers. Empty while GARMIN_TRAINING_ON is off.
+CREATE TABLE IF NOT EXISTS garmin_workouts (
+  user_id     TEXT NOT NULL,
+  key         TEXT NOT NULL,
+  date        TEXT,
+  sport       TEXT,
+  body        TEXT NOT NULL,
+  sig         TEXT NOT NULL,
+  want        TEXT NOT NULL,
+  state       TEXT NOT NULL,
+  workout_id  TEXT,
+  schedule_id TEXT,
+  tries       INTEGER NOT NULL DEFAULT 0,
+  next_at     INTEGER NOT NULL DEFAULT 0,
+  busy_until  INTEGER NOT NULL DEFAULT 0,
+  hold_until  INTEGER NOT NULL DEFAULT 0,   -- Garmin asked this account to wait
+  asked       INTEGER NOT NULL DEFAULT 0,   -- a new workout was sent and its number is not known yet
+  error       TEXT,
+  updated_at  INTEGER NOT NULL,
+  PRIMARY KEY (user_id, key)
+);
+CREATE INDEX IF NOT EXISTS idx_garmin_workouts_todo ON garmin_workouts(state, next_at);
 -- The owner's Personal API key (GARMIN_OWNER_EMAIL only): sealed key, the
 -- 24-hour access token it was exchanged for, and the pull's back-off.
 CREATE TABLE IF NOT EXISTS garmin_personal (

@@ -205,6 +205,10 @@ const SHEETS=[
   ['builder: a template',   BUILD_SEED+'sbTplSheet'],
   ['send a workout: where',  CAL_SEED+'wsSheet', "'c1'"],
   ['send a workout: Zwift',  CAL_SEED+'wsPlace', "'c1','zwift'"],
+  /* to a watch, as in the iPhone app: the shell stands only while the sheet is drawn (test/watch-stand.js has the live one) */
+  ['send to a watch',        CAL_SEED+"(function(id,k){const C=window.Capacitor;window.Capacitor={getPlatform:()=>'ios'};window.OverhumanShell={watch:{}};const g=ST.settings.garminOn;ST.settings.garminOn=true;ST.calSent={};ST.calSent[id]={id:id,at:1,apple:true,garmin:null};"+
+    "WT.gres={code:'garmin.training_off',rows:{},bad:{}};WT.res={state:'ok',on:[id],lost:{c1:['cad']},refused:{},max:15,named:true,bad:{},stairs:{c1:true}};wtSheet(id);window.Capacitor=C;if(!C)delete window.Capacitor;delete window.OverhumanShell;ST.settings.garminOn=g})", "'c1'"],
+  ['send to a watch: Garmin asks', CAL_SEED+'wtGarminAsk', "'c1','garmin',false"],
   ['calendar: why likely',   'ST.cal={};calEstInfo'],
   /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
   ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],

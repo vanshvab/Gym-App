@@ -6353,6 +6353,10 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .zn-was{display:flex;align-items:flex-end;gap:var(--sp-3)}.zn-was small{display:block;font-size:12px;color:var(--fg-2)}.zn-was b{font-size:24px;font-variant-numeric:tabular-nums}.zn-was svg{margin-bottom:6px;color:var(--fg-3)}
 /* what to do with a workout file (ui/workout-send.js) */
 .ws-how{margin:0;padding:0 0 0 1.3em;display:grid;gap:var(--sp-2)}.ws-how li{overflow-wrap:anywhere}
+/* a planned workout on the watch (ui/watch-send.js): what is sent, then each watch */
+.wt-what{display:grid;gap:var(--sp-2);margin-bottom:var(--sp-4)}.wt-what p,.wt p{margin:0}
+/* one left edge with the headings; each watch stands apart from the one above */
+.wt>.k-stack{gap:var(--sp-6)}.wt .k-list{background:none;border-radius:0;overflow:visible}.wt .k-list>.k-row,.wt .k-list>.swrow{padding-left:0;padding-right:0}
 /* building a workout (ui/screen-build.js) */
 .sb{--sb-in:color-mix(in srgb,var(--fg) 9%,transparent)}
 .sb input.sb-name{display:block;min-height:0;box-shadow:none;border-radius:0;width:100%;height:44px;padding:0 2px;border:0;background:none;color:var(--fg);font:700 26px/1.2 var(--font-ui);letter-spacing:-.02em;text-overflow:ellipsis}.sb input.sb-name::placeholder{color:var(--fg);font-weight:700;opacity:1}
@@ -8805,6 +8809,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/start-adapt.js"></script>
 <script src="js/domain/year-plan.js"></script>
 <script src="js/domain/workout-file.js"></script>
+<script src="js/domain/watch-workout.js"></script>
 <script src="js/domain/workout-read.js"></script>
 <script src="js/domain/ble.js"></script>
 <script src="js/domain/ble-session.js"></script>
@@ -9052,6 +9057,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-act.js"></script>
 <script src="js/ui/screen-build.js"></script>
 <script src="js/ui/workout-send.js"></script>
+<script src="js/ui/watch-send.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>
 <script src="js/ui/cardio.js"></script>

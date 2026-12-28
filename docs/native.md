@@ -32,6 +32,11 @@ Node 24. A change in `public/` reaches an app only with the next `npm run sync` 
 - **Safe areas.** The pages already keep clear of them; the page is drawn edge to edge. Android web views older than 140 get
   the room from Capacitor's SystemBars, and the strips behind the clock and the gesture bar take the page's colour (`BarPaint.java`).
 - **The site's own pages** (privacy, terms) open over the app from the site.
+- **Planned workouts on the Apple Watch.** A small plugin of ours (`native/ios/App/App/Watch`, registered in `AppBridge.swift`)
+  hands the week's planned rides, runs and swims to the watch's own Workout app through Apple's WorkoutKit. From iOS 17; on an
+  older iPhone the plugin is not there and neither is the row. The page builds the steps (`domain/watch-workout.js`) and sends
+  the whole list each time; the plugin adds, replaces and takes off by the plan's id. Job `watch` of `native.yml` builds every
+  ready workout with Apple's own types on a Mac (`native/ios/watch-check`). Not seen on a real watch yet.
 
 ## A build in TestFlight
 
