@@ -16,7 +16,7 @@ const WIPE_KINDS=['work','plans','food','water','body','photos','cycle','supps',
 const WIPE_STATE={
   v:'*',cloud:'*',gone:'*',stamps:'*',synclog:'*',imports:'*',forms:'*',wiped:'*',
   sessions:'work',draft:'work',draftIn:'work',activities:'work',extGone:'work',mind:'work',oddOk:'work',exNotes:'work',recap:'work',weekly:'work',thr:'work',learn:'work',
-  mesos:'plans',planDraft:'plans',impDraft:'plans',plans:'plans',stw:'plans',cal:'plans',prep:'plans',customEx:'plans',exOv:'plans',exAliases:'plans',
+  mesos:'plans',planDraft:'plans',impDraft:'plans',plans:'plans',stw:'plans',cal:'plans',calSent:'plans',prep:'plans',customEx:'plans',exOv:'plans',exAliases:'plans',
   food:'food',phlog:'food',water:'water',supps:'supps',cycle:'cycle',daily:'watch',sleepFix:'watch',soreLog:'pain',injuries:'pain',gear:'gyms',
   profile:{bw:'body',ms:'body',bf:'body',bfAi:'body',goalW:'body',bp:'photos',inj:'pain',limb:'pain',injBack:'pain',events:'pain',marks:'pain',
     gym:'gyms',gyms:'gyms',gymCur:'gyms',lm:'work',lmSet:'work',exNote:'work',swapRun:'work','*':'me'},
@@ -24,7 +24,7 @@ const WIPE_STATE={
 };
 /* What stays when the settings go: how this phone looks, and where the reading of a connected service stopped. Without
    the second the service's records would all be fetched again, and what was erased would be back by itself. */
-const WIPE_KEEP=['lang','theme','garminOn','garminAt','garminPurgedA','garminPurgedH','linksOn'];
+const WIPE_KEEP=['lang','theme','textSize','garminOn','garminAt','garminPurgedA','garminPurgedH','linksOn'];
 /* Tombstones, by the word before the colon (GONE_KINDS, core/store.js). */
 const WIPE_GONE={sess:'work',act:'work',mind:'work',meso:'plans',ex:'plans',food:'food',foodCustom:'food',water:'water',bfai:'body',cyc:'cycle',cycday:'cycle',supp:'supps',ava:'me',impmap:'me',imp:'*'};
 /* The lists the sync's journal names (SYNC_HISTORY, data/sync.js). */
@@ -34,13 +34,13 @@ const WIPE_LOG={'sessions':'work','activities':'work','meditation':'work','measu
 const WIPE_FORMS={se:'work',slog:'work',srun:'work',cm:'me',checkin:'food',me:'food',fe:'food',fc:'food',rc:'food',nf:'food',cafmore:'food',yearper:'food',yearorder:'food',water:'water',
   ms:'body',so:'supps',gymname:'gyms',gymfee:'gyms',gear:'gyms',gearpart:'gyms',gearswap:'gyms',gearrem:'gyms',
   pf:'plans',pt:'plans',pl:'plans',sb:'plans',splan:'plans',splanTune:'plans',splanDays:'plans',splanEvent:'plans',nx:'plans',
-  thr:'work',thrT:'work',pid:'me',profabout:'me',periods:'me',pset:'me',ownapi:'me',onboard:'me',signin:'me'};
+  thr:'work',thrT:'work',pid:'me',profabout:'me',periods:'me',pset:'me',ownapi:'me',onboard:'me',signin:'me',gift:'me'};
 /* Outside the state: localStorage and sessionStorage keys, databases, and the pictures' database by the start of the name.
    'all' goes with "Everything" and with nothing less: the state itself, and a copy of it that could not be read. */
 const WIPE_KEYS={'overhuman.v1':'all','overhuman.v1.broken':'all','meso.v1':'all','overhuman.private.v1':'cycle','overhuman.gymplaces.v1':'gyms','overhuman.gear.v1':'gyms',
-  'overhuman.photos.give':'photos','overhuman.seen.v1':'me','overhuman.ui':'me','overhuman.tabs':'me','overhuman.doclang':'me','overhuman.claudeask':'me','oh_research_cid':'me','overhuman.swreload':'me'};
+  'overhuman.photos.give':'photos','overhuman.seen.v1':'me','overhuman.ui':'me','overhuman.tabs':'me','overhuman.doclang':'me','overhuman.claudeask':'me','oh_research_cid':'me','overhuman.swreload':'me','overhuman.sensors':'me','overhuman.weather.v1':'me'};
 const WIPE_DBS={'overhuman-photos':'*','overhuman-sounds':'me'};
-const WIPE_PICS={'bp-':'photos','ride:':'rides','gym-':'gyms','gear-':'gyms','dish:':'food','ava-':'me','avabig-':'me','w_':'work'};
+const WIPE_PICS={'bp-':'photos','ride:':'rides','live:':'work','gym-':'gyms','gear-':'gyms','dish:':'food','ava-':'me','avabig-':'me','w_':'work'};
 const wipePicKind=id=>{const k=Object.keys(WIPE_PICS).find(p=>String(id).indexOf(p)===0);return k?WIPE_PICS[k]:'all'};
 
 /* The kind of a place in the state, 'profile.bw' or 'food.log'. */

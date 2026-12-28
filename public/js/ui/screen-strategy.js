@@ -73,7 +73,9 @@ function stratProgram(){
   }).join('')+'</div>';
 
   /* the day underneath */
-  const t=sel.t, d=sel.kcal-g.kcal, src=planSource(sel.d), isT=!!weekTrainPlan(ws)[sel.d];
+  const t=sel.t, d=sel.kcal-g.kcal, src=planSource(sel.d), kd=WKO_ON.food&&typeof dayKindOf==='function'?dayKindOf(sel.d):null,
+    /* the badge says what the day is fed as (domain/fuel.js): a long ride with no gym is a training day too (check 2, F4) */
+    isT=!!weekTrainPlan(ws)[sel.d]||!!kd&&kd!=='rest'&&kd!=='deload';
   const kindN=flat?'':(t.kind==='deload'?'Делоад':(isT?'Тренування':'Відпочинок'));
   h+='<div class="pgday">'+
     '<div class="pgdh"><div><span class="pgdn">'+esc(wd(sel.d,{weekday:'long',day:'numeric',month:'long'}))+'</span>'+
@@ -624,7 +626,7 @@ function goalDraw(){
     const one=function(w,label,sub){
       const on=c.bridge===w;
       return'<button class="lrow" role="radio" aria-checked="'+on+'" style="width:100%;text-align:left;min-height:44px;padding:10px 12px;border-radius:12px;margin-top:8px;background:var(--ctl);border:1.5px solid '+(on?'var(--fg)':'transparent')+'" onclick="goalPick('+w+')">'+
-        '<div class="grow"><b class="sm">'+esc(label)+'</b>'+(w===br.rec?' <span class="pill" style="font-size:11px">'+esc(t('food.brRec'))+'</span>':'')+
+        '<div class="grow"><b class="sm">'+esc(label)+'</b>'+(w===br.rec?' <span class="pill" style="font-size:calc(11px + 11px*(var(--ts,1) - 1))">'+esc(t('food.brRec'))+'</span>':'')+
         '<div class="tiny muted" style="margin-top:3px">'+esc(sub)+'</div></div></button>';
     };
     opts='<div role="radiogroup" aria-label="'+esc(t('food.brAsk'))+'" style="margin-top:12px"><b class="sm">'+esc(t('food.brAsk'))+'</b>'+
@@ -680,7 +682,7 @@ function breakDraw(){
   const opt=function(w){
     const on=BREAKCF===w;
     return'<button class="lrow" role="radio" aria-checked="'+on+'" style="width:100%;text-align:left;min-height:44px;padding:10px 12px;border-radius:12px;margin-top:8px;background:var(--ctl);border:1.5px solid '+(on?'var(--fg)':'transparent')+'" onclick="breakPick('+w+')">'+
-      '<div class="grow"><b class="sm">'+esc(t('food.brWeeks',{n:w}))+'</b>'+(w===o.rec?' <span class="pill" style="font-size:11px">'+esc(t('food.brRec'))+'</span>':'')+
+      '<div class="grow"><b class="sm">'+esc(t('food.brWeeks',{n:w}))+'</b>'+(w===o.rec?' <span class="pill" style="font-size:calc(11px + 11px*(var(--ts,1) - 1))">'+esc(t('food.brRec'))+'</span>':'')+
       '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.dbSub',{last:day(addDays(today(),7*w-1)),start:day(addDays(today(),7*w))}))+'</div></div></button>';
   };
   const kc=m.mine?t('food.gcMine',{a:fnum(g.kcal||0)}):(m.kcalTo&&g.kcal&&m.kcalTo!==g.kcal?t('food.dbKcal',{a:fnum(g.kcal),m:fnum(m.kcalTo)}):'');

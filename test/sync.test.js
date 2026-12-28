@@ -741,6 +741,33 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
      reason a cleared setting cannot be stored as a missing field: an
      absence loses to anything that still exists. It has to be written
      down. */
+  /* 28 Dec: whoever said yes to the older list is asked again. The yes put this phone back to revision 0, so it counted as
+     new to the account, whose older answers then went over everything changed here and not sent yet. */
+  for(const other of [false,true])t('changed just before the yes to the copy is said again: a name, a height, a setting and a deletion hold'+(other?', and what the other phone answered later stands':''),async()=>{
+    const W=await world(), A=W.dev(), C=W.dev(), tick=()=>new Promise(r=>setTimeout(r,5));
+    A.ST.profile.name='Anna';A.ST.profile.height=170;A.ST.settings.unit='kg';A.ST.settings.rest=150;
+    A.ST.sessions=[sess('s1','2026-11-01'),sess('s2','2026-11-03')];A.save();await A.syncNow(true);await C.syncNow(true);
+    is([C.ST.profile.name,C.ST.profile.height,ids(C)],['Anna',170,['s1','s2']],'the other phone at the start');
+    await tick();
+    A.ST.profile.name='Vera';A.ST.profile.height=181;A.ST.settings.unit='lb';A.ST.settings.rest=90;
+    A.dropRec('sess','s2');A.ST.sessions=A.ST.sessions.filter(x=>x.id!=='s2');A.save();
+    if(other){await tick();C.ST.profile.height=183;C.ST.settings.rest=120;C.save();await C.syncNow(false)}
+    await A.consentSet('sync',true);await A.syncNow(true);await C.syncNow(true);
+    const N=W.dev();await N.syncNow(true);                   // what the account holds, as a new phone sees it
+    const want=['Vera',other?183:181,'lb',other?120:90,['s1']];
+    for(const [who,X] of [['this phone',A],['the other phone',C],['the account',N]])
+      is([X.ST.profile.name,X.ST.profile.height,X.ST.settings.unit,X.ST.settings.rest,ids(X)],want,who);
+  });
+
+  t('the copy was turned off on the other phone, and this one says yes before it hears of it: the copy is made again, whole',async()=>{
+    const W=await world(), A=W.dev(), C=W.dev();
+    A.ST.profile.name='Anna';A.ST.sessions=[sess('s1','2026-11-01')];A.save();await A.syncNow(true);await C.syncNow(true);
+    await C.consentSet('sync',false);
+    await A.consentSet('sync',true);await A.syncNow(true);
+    const N=W.dev();await N.syncNow(true);
+    is([N.ST.profile.name,ids(N)],['Anna',['s1']],'the account');is([A.ST.profile.name,ids(A)],['Anna',['s1']],'this phone');
+  });
+
   t('a record deleted here does not come back from the other device',async()=>{
     const W=await world(), A=W.dev();
     A.ST.sessions=[sess('s1','2026-11-01'),sess('s2','2026-11-03')];

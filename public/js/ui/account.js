@@ -239,7 +239,7 @@ function editAccount(){
     '<label class="field"><span>Нікнейм</span>'+
     '<div class="row" style="gap:0;align-items:stretch">'+
       '<span class="dim" style="display:flex;align-items:center;padding:0 2px 0 14px;background:var(--tile-2);'+
-        'border:1px solid var(--line);border-right:0;border-radius:var(--r-sm) 0 0 var(--r-sm);font-size:16px">@</span>'+
+        'border:1px solid var(--line);border-right:0;border-radius:var(--r-sm) 0 0 var(--r-sm);font-size:calc(16px + 16px*(var(--ts,1) - 1))">@</span>'+
       '<input type="text" id="ac_h" class="grow" style="border-radius:0 var(--r-sm) var(--r-sm) 0;padding-left:2px" '+
       'autocapitalize="off" value="'+esc(handleBare(u.handle))+'" oninput="acCheck()">'+
     '</div></label>'+

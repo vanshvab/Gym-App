@@ -328,7 +328,7 @@ function trainBento(m,w){
     h+=illNow()?illCard(m,w,nextIdx):gymDayCard(m,w,nextIdx)+illRow();
   }else{
     h+='<div class="hero">'+
-      '<h3 style="margin:0;font-size:22px">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
+      '<h3 style="margin:0;font-size:calc(22px + 17px*(var(--ts,1) - 1))">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
       '<div class="tiny muted" style="margin-top:5px">'+(fin?'Час зібрати наступний.':'Усі '+planned+' '+exWord(planned)+' цього тижня зроблено.')+'</div>'+
       (fin?'<button class="btn block primary" style="margin-top:14px" onclick="go(\'how\')">Наступний блок</button>':'')+
       '</div>';
@@ -373,6 +373,11 @@ function startDay(mesoId,dayIdx,week){
   if(planBackAsk(mesoId,dayIdx,week))return;
   /* Legs still recovering from cardio: a short choice first (🧠 ui/ready-hint.js). */
   if(typeof legsAsk==='function'&&legsAsk(mesoId,dayIdx,week))return;
+  /* Before the first workout: the safety screen (ui/safety.js), then the same start with all that follows it. */
+  const go=()=>startDayGo(mesoId,dayIdx,week);
+  if(!safetyFirst(go))go();
+}
+function startDayGo(mesoId,dayIdx,week){
   /* The start's sound (ui/sounds.js; none unless chosen), from this tap. */
   sndPlay('start');
   const m=ST.mesos.find(x=>x.id===mesoId);
@@ -405,6 +410,7 @@ function newSetFor(tk,w){
    feeds no plan's progression; it is history, and the week's volume counts
    it like any other session. `m` may be a plan that was never stored. */
 function beginDay(m,dayIdx,week,off){
+  if(safetyFirst(()=>beginDay(m,dayIdx,week,off)))return;
   const day=m.days[dayIdx], dl=isDeload(m,week), st=m.mus||{}, groups=slotGroups(day.slots);
   /* A peak for a record is on (domain/plan-peak.js): the chosen lifts take their
      week of the peak, every other slot half its sets. Never on a workout off plan. */
@@ -497,6 +503,7 @@ function peakEntry(pd,si,groups){
    afresh from title.empty. */
 function beginEmpty(){
   if(ST.draft){openLog();return}
+  if(safetyFirst(beginEmpty))return;
   sndPlay('start');
   const date=today();
   ST.draft={id:uid(),date:date,started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},

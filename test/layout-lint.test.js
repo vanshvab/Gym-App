@@ -505,7 +505,7 @@ const CREW_SCREENS=[
   {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(PRO_SCREENS,ADM_SCREENS);
 /* The label camera as a free account sees it: with the row of what Pro adds under it. */
 SHEETS.find(x=>x.id==='sheet:label camera').go=PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')";
-/* The copy's question, first time and asked again of an older yes: the state is put back once each is drawn. */
+/* The copy's question, first time and asked again of an older yes, and the safety screen: the state is put back once each is drawn. */
 const CN_AT="NAV=[];TAB='train';render();", CN_ASK=v=>CN_AT+"(function(){const c=CL().consent;CL().consent={sync:"+v+"};sheet(consentHtml('sync'));CL().consent=c})()";
 const CREW_SHEETS=[
   {id:'sheet:consent copy',go:CN_ASK('null')},
@@ -513,6 +513,7 @@ const CREW_SHEETS=[
   /* the owner gives a plan: the last question */
   {id:'sheet:adm give',go:ADM_SIGN+"GIVEN_={};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}];render();giveDate('"+ADM_P+"')"},
   {id:'sheet:adm give about',go:ADM_SIGN+"NAV=[{screen:'adminGive'}];render();giveAbout()"},
+  {id:'sheet:safety',go:CN_AT+"(function(){const s=ST.settings,a=s.safety,r=s.sportRun,d=ST.draft,c=CL().consent;s.safety=null;s.sportRun='';ST.draft=null;CL().consent=null;safetyFirst(function(){});s.safety=a;s.sportRun=r;ST.draft=d;CL().consent=c})()"},
   {id:'sheet:shown in a program', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('prog')"},
   {id:'sheet:shown in a workout', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('work')"},
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},

@@ -17,7 +17,7 @@
    (GDPR Art. 9 explicit consent; Ivan and the coordinator, 20 Dec —
    docs/legal-questions.md 5a). core/private.js privLocal reads the two.
    sync '3' (28 Dec): the list names every kind of data the copy holds (domain/copy-list.js), and a yes to '1' or '2' is
-   asked again. */
+   asked again. `safety` is written with the version of its own text (ui/safety.js SAFETY_V). */
 const CONSENT_V={sync:'3',ai:'1',cycle:'1',gear:'1'};
 /* A yes to the copy given before the list named everything it holds: asked once more. The copy stays meanwhile;
    a no deletes it, as always. Raising CONSENT_V.sync is all it takes to ask again. */
@@ -50,11 +50,12 @@ async function consentRead(){
       CONSENTREAD=Date.now();
       /* The copy was turned off on another device: this one starts from revision 0 if it is given again. */
       if(consentOk('sync')&&!(r.sync&&r.sync.granted)){CL().rev=0;CL().hash=null}
-      CL().consent={sync:r.sync,ai:r.ai,bodyai:r.bodyai||null,cycle:r.cycle===undefined?null:r.cycle,gear:r.gear===undefined?null:r.gear};save();
+      CL().consent={sync:r.sync,ai:r.ai,bodyai:r.bodyai||null,cycle:r.cycle===undefined?null:r.cycle,gear:r.gear===undefined?null:r.gear,safety:r.safety||null};save();
       /* The photo estimate's own switch, answered on this phone while the
          account could not be reached: the later answer goes to the account. */
       if(typeof bfaiConsentSettle==='function')bfaiConsentSettle();
       if(typeof privSettle==='function')privSettle();   // the copy and the cycle's own answer decide where the cycle is kept
+      if(typeof safetyTell==='function')safetyTell();
       return true;
     }
   }catch(e){/* offline: the copy this device already has stands */}
@@ -64,11 +65,14 @@ async function consentRead(){
    on the server; this device then starts from revision 0 if it is given again.
    Withdrawing `cycle` takes the cycle out of that copy (worker/consent.js). */
 async function consentSet(kind,granted){
-  const r=await api('consents',{method:'POST',body:{kind:kind,granted:!!granted,v:CONSENT_V[kind]||'1'}});
-  const c=Object.assign({sync:null,ai:null,bodyai:null,cycle:null,gear:null},CL().consent||{});
+  const r=await api('consents',{method:'POST',body:{kind:kind,granted:!!granted,v:kind==='safety'?SAFETY_V:CONSENT_V[kind]||'1'}});
+  const had=consentOk('sync');
+  const c=Object.assign({sync:null,ai:null,bodyai:null,cycle:null,gear:null,safety:null},CL().consent||{});
   c[kind]={granted:!!r.granted,at:r.at,v:r.v};
   CL().consent=c;
-  if(kind==='sync'){CL().rev=0;CL().hash=null}
+  /* A yes said again keeps the copy that is there, and this phone's place in it: from revision 0 it would count as new
+     to the account, whose older answers would then go over what was changed here and not sent yet. */
+  if(kind==='sync'&&!(had&&r.granted)){CL().rev=0;CL().hash=null}
   save();
   /* Where the cycle is kept follows both answers: into the account's store
      with the cycle's yes, back onto the phone without it. */

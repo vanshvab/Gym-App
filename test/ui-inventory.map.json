@@ -44402,7 +44402,28 @@
   "block": "setApp",
   "view": "як є"
  },
+ "setApp|button|Larger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|Largest": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
  "setApp|button|Light": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|Standard": {
   "tab": "me",
   "mode": null,
   "screen": "setApp",
@@ -50742,6 +50763,27 @@
   "mode": null,
   "screen": "body",
   "block": "recomp tips",
+  "view": "як є"
+ },
+ "sheet:safety|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
+  "view": "як є"
+ },
+ "sheet:safety|button|I understand, continue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
+  "view": "як є"
+ },
+ "sheet:safety|button|Not now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
   "view": "як є"
  },
  "sheet:save changed day|button|Close": {

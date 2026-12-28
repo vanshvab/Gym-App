@@ -24,6 +24,7 @@ strings('sadapt',{
   sFeel:     ['The last {n} workouts felt hard.','Останні {n} тренування були важкими.'],
   sMark:     ['{area} is marked. Go only if it does not hurt, and stop if it starts to.','Позначено: {area}. Виходь, лише якщо не болить, а заболить — зупинись.'],
   sIll:      ['An illness is still marked.','Хворобу ще позначено.'],
+  sBack:     ['This is your first workout here since the illness that ended on {date}.','Це твоє перше тренування тут після хвороби, що закінчилася {date}.'],
   easyP:     ['The same distance at an easy pace.','Та сама відстань у спокійному темпі.'],
   swapP:     ['The hard one can wait until {day}.','Важке може зачекати: перенеси на {day}.'],
   swapGym:   ['The hard one can wait until {day}, the same day as strength.','Важке може зачекати: перенеси на {day}, того ж дня, що й силове.'],
