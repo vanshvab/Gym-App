@@ -2,7 +2,7 @@
 
    What could go wrong for a person: the button calls a number of another country, or a number nobody checked; the row is
    missing where a joint hurts, or it stands beside ordinary soreness and a day of illness, where these signs say nothing.
-   The numbers below are typed from the official pages (docs/science/sources.md S473), not read from the code. */
+   The numbers below are typed from the official pages (docs/science/sources.md S530), not read from the code. */
 const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+(e&&e.message||e))}}

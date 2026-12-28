@@ -150,6 +150,7 @@ function navHistoryNow(){
 function navStepBack(){
   if(SHEET){sheetSoftClose();return true}
   if(typeof plansFolderShut==='function'&&plansFolderShut())return true;   // an open folder over My programs shuts first
+  if(typeof planEditLeave==='function'&&planEditLeave())return true;       // a program edited and not saved asks first (ui/plan-view.js)
   if(NAV.length){navBack();return true}
   return false;
 }

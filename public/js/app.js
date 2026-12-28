@@ -153,6 +153,8 @@ function viewFor(cur,ob){
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
     if(cur.screen==='prog')return viewProgram(cur.params);
+    if(cur.screen==='planView')return viewPlanView(cur.params);   // one program, looked at first (ui/plan-view.js)
+    if(cur.screen==='planEdit')return viewPlanEdit(cur.params);   // the same program, its cards editable, Save or Cancel (ui/plan-view.js)
     if(cur.screen==='mesoNew')return viewMesoNew();
     if(cur.screen==='mesoEdit')return viewMesoEdit(cur.params);
     /* peak for a record (ui/plan-peak-screen.js) */
@@ -233,6 +235,7 @@ function viewFor(cur,ob){
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
     if(cur.screen==='gymName')return viewGymName(cur.params);
+    if(cur.screen==='gymFee')return viewGymFee(cur.params);
     if(cur.screen==='gymPic')return viewGymPic(cur.params);
     if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
     if(cur.screen==='gymCat')return viewGymCat(cur.params);

@@ -8,7 +8,7 @@
      doc  the line for care that cannot wait but is not an emergency; left out where there is none
      sos  the ambulance
    each as the groups of digits it is written in: 116 117 is [116,117].
-   Pure: no DOM, no network. @source S473 */
+   Pure: no DOM, no network. @source S530 */
 const DOC_CALL={
   NO:{doc:[116,117],sos:[113]},
   GB:{doc:[111],sos:[999]},

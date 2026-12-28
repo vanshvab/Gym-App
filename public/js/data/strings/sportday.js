@@ -14,6 +14,7 @@ strings('spd',{
   goal:      ['Goal: {what}','Ціль: {what}'],
   kmh:       ['{v} km/h','{v} км/год'],
   partsN:    ['Warm-up {warm}, {rest} easy between, cool-down {cool}','Розминка {warm}, між ними {rest} легко, заминка {cool}'],
+  partsN_swim:['Warm-up {warm}, {rest} rest at the wall between, cool-down {cool}','Розминка {warm}, між відрізками {rest} відпочинку, заминка {cool}'],
   parts1:    ['Warm-up {warm}, cool-down {cool}','Розминка {warm}, заминка {cool}'],
   talk:      ['You can talk the whole way','Увесь час можна розмовляти'],
   open:      ['Open','Відкрити'],
@@ -70,5 +71,19 @@ strings('spd',{
   nextTom_bike:['Next ride: tomorrow','Наступна їзда: завтра'],
   seeNext_bike:['Open the next ride','Відкрити наступну їзду'],
   swap_bike: ['Swap with another ride','Поміняти з іншою їздою'],
-  clash_bike:['Then hard work would stand right before another hard or long ride.','Тоді важке стане просто перед іншою важкою або довгою їздою.']
+  clash_bike:['Then hard work would stand right before another hard or long ride.','Тоді важке стане просто перед іншою важкою або довгою їздою.'],
+  pool:      ['Pool 25 m','Басейн 25 м'],
+  openW:     ['Open water','Відкрита вода'],
+  where_swim:['Where you swim','Де плаваєш'],
+  whereSub_swim:['Start opens a swim in the pool or in open water.','«Почати» відкриє заплив у басейні або на відкритій воді.'],
+  onPool:    ['Swim in the pool','Плавати в басейні'],
+  onOpen:    ['Swim in open water','Плавати на відкритій воді'],
+  poolOn:    ['Today is a swim in the pool','Сьогодні заплив у басейні'],
+  openOn:    ['Today is a swim in open water','Сьогодні заплив на відкритій воді'],
+  noRun_swim:['No swim','Без плавання'],
+  nextOn_swim:['Next swim: {day}','Наступний заплив: {day}'],
+  nextTom_swim:['Next swim: tomorrow','Наступний заплив: завтра'],
+  seeNext_swim:['Open the next swim','Відкрити наступний заплив'],
+  swap_swim: ['Swap with another swim','Поміняти з іншим запливом'],
+  clash_swim:['Then hard work would stand right before another hard or long swim.','Тоді важке стане просто перед іншим важким або довгим запливом.']
 });

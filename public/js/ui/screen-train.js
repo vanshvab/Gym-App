@@ -430,6 +430,8 @@ function beginDay(m,dayIdx,week,off){
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
     const mk=slotFinisher(m,week,sl,rec||!!easy);
+    /* A set the plan marks to failure (sl.tech fail, domain/plan-edit.js) — never in a deload or a lighter day. */
+    if(sl.tech&&sl.tech.kind==='fail'&&!rec&&!dl&&!easy&&!timed)(sl.tech.scope==='all'?sets:sets.slice(-1)).forEach(x=>{x.fail=true;x.rir=0});
     return{exId:sl.exId,src:si,sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
@@ -447,10 +449,15 @@ function beginDay(m,dayIdx,week,off){
   /* Two or three ramping sets before the first heavy lift of each muscle,
      marked warm-up so they count towards nothing (domain/warmup.js). Added
      before the plan snapshot, which reads working sets only. */
-  if(autoWarmOn())warmupTargets(entries).forEach(i=>{
-    const en=entries[i], W=+(en.tgt.w||(en.sets[0]&&en.sets[0].w)||0);
-    const ramp=warmupRamp(W,exById(en.exId)).map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true,gw:r.w,as:{w:true,reps:true}}));
-    en.sets=ramp.concat(en.sets);
+  /* A number of warm-up sets the plan sets for a movement (sl.wu, domain/plan-edit.js) wins over the rule, 0 included. */
+  const autoW=autoWarmOn()?warmupTargets(entries):[];
+  entries.forEach((en,i)=>{
+    const sl=en.src!=null?day.slots[en.src]:null, own=!!sl&&typeof sl.wu==='number';
+    if(!(own?sl.wu>0:autoW.includes(i)))return;
+    const W=+(en.tgt.w||(en.sets[0]&&en.sets[0].w)||0);
+    let ramp=warmupRamp(W,exById(en.exId));
+    if(own)ramp=warmRepsFor(sl.wu,ramp.length?ramp:warmRepsFor(sl.wu,WARM_STEPS_LIGHT.map(x=>x[1])).map(r=>({w:'',reps:r})));
+    en.sets=ramp.map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true,gw:r.w,as:{w:true,reps:true}})).concat(en.sets);
   });
   /* `plan` is the plan's side of this day as it stood at the start; the finish
      compares the session with it (domain/session.js). */

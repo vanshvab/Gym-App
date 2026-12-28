@@ -108,10 +108,10 @@ function sweepCases(){
   const OPEN_SW=SW.SHEETS.map(([n,fn,a])=>[n,"NAV=[];TAB='train';render();try{"+fn+"("+(a||'')+")}catch(e){}"]);
   const out=[];
   for(const nd of [true,false])for(const [sn,go] of OPEN_SW)for(const ln of SWEEP_LEAVE){
-    out.push({name:(nd?'beta':'old')+' sheet '+sn+' - '+ln,part:1+out.length%SWEEP_PARTS,run:async function({pg,settle,look,sane,reset,pull}){
+    out.push({name:(nd?'beta':'old')+' sheet '+sn+' - '+ln,part:1+out.length%SWEEP_PARTS,run:async function({pg,settle,rest,look,sane,reset,pull}){
       const run={'pulled down':()=>pull(),'tab switch':()=>pg.evaluate("TAB='food';NAV=[];render()"),
         'theme change':()=>pg.evaluate("setTheme('dark')"),'language change':()=>pg.evaluate("setLang('uk')")}[ln];
-      await reset(nd,'en');await pg.evaluate(function(g){(0,eval)(g)},go);await pg.waitForTimeout(450);
+      await reset(nd,'en');await pg.evaluate(function(g){(0,eval)(g)},go);await rest(450);
       if(!(await pg.evaluate(()=>!!document.getElementById('scrim'))))return;   // needs state it has not got
       await run();await settle();await sane(sn+' / '+ln);
       for(let i=0;i<4&&(await look()).SHEET;i++){await pull();await settle()}
@@ -123,7 +123,7 @@ function sweepCases(){
 
 /* Run one part: its cases in order, then "no page errors" for its own page. `--list` prints the
    case names and opens no browser. */
-function runPart(all,part){
+function runPart(all,part,o){
   const cases=all.filter(c=>c.part===part);
   if(process.argv.includes('--list')){console.log(JSON.stringify(cases.map(c=>c.name)));return}
   let pass=0,fail=0;
@@ -131,7 +131,7 @@ function runPart(all,part){
   (async function(){
     const browserless=cases.filter(c=>c.run.length===0);   // the source check needs no page
     for(const c of browserless)await t(c.name,c.run);
-    const lib=await require('./scrim-lib.js').open();
+    const lib=await require('./scrim-lib.js').open(o);
     for(const c of cases)if(!browserless.includes(c))await t(c.name,()=>c.run(lib));
     await t('no page errors',async function(){must(!lib.P.errors.length,'page errors: '+lib.P.errors.join(' | '))});
     await lib.P.close();
