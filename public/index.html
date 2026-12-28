@@ -6908,6 +6908,10 @@ html:has(.gf[data-step="open"]),html:has(.gf[data-step="open"]) body{background:
 .gf-card .tx{display:flex;flex-direction:column;gap:6px;padding:var(--sp-4) var(--sp-5) var(--sp-5);background:#0b0b0d}
 .gf-card .oc{font-size:var(--fs-sm);color:rgba(255,255,255,.74)}
 .gf-card .t{font:700 var(--fs-xl)/1.2 var(--font-display)}
+/* Occasions and other lengths: a slider whose next item always peeks out, so the ones past the edge are seen to exist. */
+#seg-gift-oc .k-segrow,#seg-gift-more .k-segrow{grid-auto-columns:minmax(calc((100vw - 56px)/3.4),max-content)}
+/* The opening is the whole screen: the tab bar steps aside so the words and the buttons stand clear. */
+html:has(.gf[data-step="open"]) nav.tabbar{display:none}
 .gf-note{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-2)}
 .gf-from{display:flex;align-items:center;gap:var(--sp-3)}
 .gf-from .gf-ava{width:44px;height:44px;flex:none;border-radius:12px;overflow:hidden}
@@ -6928,6 +6932,9 @@ html:has(.gf[data-step="open"]),html:has(.gf[data-step="open"]) body{background:
 .gf-hint span{color:#B4B4BC;font-size:var(--fs-md)}
 .gf-open.open .gf-hint{opacity:0;transform:translateY(-8px)}
 .gf-sc{position:relative;width:300px;height:300px;flex:none;margin-top:96px}
+/* Once the box is gone the stage gives back the room it kept for it, so the words and the buttons stand above the fold. */
+.gf-open.open .gf-sc{height:136px;margin-top:48px;transition:height .5s 2.2s var(--ease),margin-top .5s 2.2s var(--ease)}
+.gf-open.done .gf-sc{transition:none}
 .gf-sc>*,.gf-boxl>*{position:absolute}
 .gf-floor{left:12%;right:12%;top:84%;height:12%;background:radial-gradient(closest-side,rgba(118,80,232,.22),rgba(118,80,232,0));filter:blur(8px);animation:gf-enter .9s var(--ease) both}
 .gf-boxl{inset:0;animation:gf-enter .9s var(--ease) both,gf-float 3.4s 1s ease-in-out infinite}
