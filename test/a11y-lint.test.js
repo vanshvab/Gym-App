@@ -69,6 +69,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,sheet:true,go
 /* Runs inside the page. Returns [{c, s, d}]. */
 function A11Y(o){
   const out=[],root=(o.root&&document.querySelector(o.root))||document.getElementById('view');
+  /* the screen's Back stands beside the page (#pinhost, ui/kit.js) and is that screen's */
+  const all=q=>[...root.querySelectorAll(q),...(root.id==='view'?document.querySelectorAll('#pinhost '+q.split(',').join(',#pinhost ')):[])];
   const cs=(e,p)=>getComputedStyle(e,p||null);
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;
     for(let p=e;p&&p!==document;p=p.parentElement){const c=cs(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.02)return false}return true};
@@ -132,11 +134,11 @@ function A11Y(o){
     if(e.placeholder&&!e.disabled){const pc=parse(cs(e,'::placeholder').color), bg=behind(e);
       if(pc&&bg){const r=ratio(over(pc,bg),bg);if(r<4.5-0.005)out.push({c:'placeholder',s:sel(e),d:r.toFixed(2)})}}
   });
-  root.querySelectorAll('button,a[href],[role=button],[role=switch],[role=tab],[role=checkbox],[role=link]').forEach(e=>{
+  all('button,a[href],[role=button],[role=switch],[role=tab],[role=checkbox],[role=link]').forEach(e=>{
     if(skip(e)||!vis(e))return;
     if(!name(e))out.push({c:'name',s:sel(e),d:'read as just "'+(e.getAttribute('role')||e.tagName.toLowerCase())+'"'});
   });
-  root.querySelectorAll('[onclick]').forEach(e=>{
+  all('[onclick]').forEach(e=>{
     if(skip(e)||!vis(e)||/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY)$/.test(e.tagName)||e.getAttribute('role'))return;
     out.push({c:'click-div',s:sel(e),d:'tapped, but not a button to VoiceOver'});
   });

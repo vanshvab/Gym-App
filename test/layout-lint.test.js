@@ -532,7 +532,8 @@ function LINT(o){
   const clipX=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const x=cs(p).overflowX;if(x!=='visible')return true}return false};
   const skip=e=>e.closest('nav.tabbar,#appbar,.appbar,[data-lint-skip]');
   if(document.documentElement.scrollWidth>W+1)out.push({c:'h-scroll',s:'document',d:document.documentElement.scrollWidth+'>'+W});
-  const els=[...root.querySelectorAll('*')].filter(e=>!skip(e)&&vis(e));
+  /* the screen's Back stands beside the page (#pinhost, ui/kit.js) and is that screen's */
+  const els=[...root.querySelectorAll('*'),...(root.id==='view'?document.querySelectorAll('#pinhost>*'):[])].filter(e=>!skip(e)&&vis(e));
   const surf=[];
   /* clip: text of the box lies outside it, and the box hides it */
   els.forEach(e=>{
@@ -576,9 +577,9 @@ function LINT(o){
     const bg=c.backgroundColor, a=(bg.match(/[\d.]+/g)||[]).map(Number);
     const filled=bg!=='transparent'&&!(a.length>3&&a[3]<0.03)&&!/rgba\(0, 0, 0, 0\)/.test(bg);
     /* A sticky bottom bar is an overlay: the page scrolls under it by design, so
-       it is checked against the END of the page below (under-bar), not here. The pinned Back (.k-pin, Ivan
+       it is checked against the END of the page below (under-bar), not here. The pinned Back (#pinhost, Ivan
        28 Dec) floats over the page the same way; test/back-pinned.test.js keeps it clear of the title at rest. */
-    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&!e.closest('.k-pin')&&r.height>=20)surf.push({e,r});
+    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&!e.closest('#pinhost')&&r.height>=20)surf.push({e,r});
   });
   /* Surfaces stacked one above the other with less than 6 px between them,
      neither inside the other. Rows of one list share a card and have no

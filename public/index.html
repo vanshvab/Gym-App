@@ -258,7 +258,7 @@ button:active{transform:scale(.975);opacity:.9}
    ui/transition.js (WAAPI, transform and opacity only). */
 /* A sheet pulls the page back the way iOS stacks a card: the screen behind
    recedes and dims, so the sheet reads as above it rather than pasted on. */
-main,.appbar{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease,border-radius .38s}
+main,.appbar,.pinhost{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease,border-radius .38s}
 /* A sheet used to dim the page behind it and leave it scrollable. On a phone
    that means a drag that starts on the sheet, or carries past the end of its
    content, scrolls the page underneath instead — the sheet appears to jump,
@@ -275,10 +275,10 @@ html.sheet-open,body.sheet-open{overflow:hidden}
    390). A phone draws its scrollbar over the page and never had one; a wide
    screen keeps its gutter all the time (the desktop block below). */
 /* the guard's one-frame reset of a page left blurred (ui/shell.js scrimGuard) */
-html.unstick main,html.unstick .appbar{transition:none!important;transform:none!important;filter:none!important}
+html.unstick main,html.unstick .appbar,html.unstick .pinhost{transition:none!important;transform:none!important;filter:none!important}
 #scrim,.sheet,.sheetc{overscroll-behavior:contain}
 body.sheet-open main{transform:scale(.94) translateY(8px);filter:brightness(.7) blur(3px);border-radius:18px;overflow:hidden}
-body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
+body.sheet-open .appbar,body.sheet-open>.pinhost{transform:scale(.94);filter:brightness(.7) blur(3px)}
 @keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
 @keyframes scrimIn{from{opacity:0}to{opacity:1}}
 .scrim{animation:scrimIn .14s ease}
@@ -292,8 +292,8 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
    showing through under its first rows (Ivan's screenshot, 24 Dec). */
 .scrim .sheet{will-change:transform}
 @media (prefers-reduced-motion:reduce){
-  button,.scrim,.scrim .sheet,main,.appbar,.island,.island.tk-event,.resttimer{transition:none;animation:none}
-  body.sheet-open main,body.sheet-open .appbar{transform:none}
+  button,.scrim,.scrim .sheet,main,.appbar,.pinhost,.island,.island.tk-event,.resttimer{transition:none;animation:none}
+  body.sheet-open main,body.sheet-open .appbar,body.sheet-open>.pinhost{transform:none}
   button:active{transform:none}
 }
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1909,7 +1909,7 @@ body:has(.chatv.clbg-pic)::before{background:none}
 .clbg-pic .cl-meta{margin-top:3px;padding:1px 6px;border-radius:6px}
 /* the picker: the conversation above it stays clear, so the choice is seen where it will be */
 .scrim:has(.cl-bgsheet){background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-body.sheet-open:has(.cl-bgsheet) main{transform:none;filter:none;border-radius:0}
+body.sheet-open:has(.cl-bgsheet) main,body.sheet-open:has(.cl-bgsheet)>.pinhost{transform:none;filter:none;border-radius:0}
 .hstrip.cl-bgs{gap:var(--sp-3);scroll-snap-type:x proximity;overflow-x:auto;overflow-y:hidden;margin-inline:-18px;padding:2px 18px;scrollbar-width:none;
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 
@@ -5341,8 +5341,7 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 /* The phase screen: the goal in force first, one gap between a title and its block, and Back pinned under the clock
    (Ivan's screenshot, 27 Dec: scrolled by 23 px, half the arrow was cut off by the strip under the status bar). */
 .phs{display:flex;flex-direction:column;gap:var(--sp-3)}.phs>*{margin-block:0!important}.phs>.sectitle{margin-top:var(--sp-4)!important}
-.k-screen:has(.phs)>.k-head{position:sticky;top:var(--topfree);z-index:18}
-.k-screen:has(.phs)>.k-head::before{content:"";position:absolute;inset:0 -16px;z-index:-1;background:var(--bg)}
+.pinhost.solid::before{content:"";position:absolute;inset:0 2px auto;height:calc(var(--pintop) + var(--tap));z-index:-1;background:var(--bg)}
 .phcard{display:flex;flex-direction:column;gap:var(--sp-3)}
 .phhead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3)}.phhead>div{min-width:0;display:flex;flex-direction:column;gap:2px}
 .phnow-e{display:flex;align-items:center;gap:6px}.phnow-e::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--acc)}
@@ -5686,9 +5685,14 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
    «в прямокутному шейпі з закругленими краями», «з прозорим бекграундом, таким самим заблюреним, як і меню. Тобто
    завжди. Один стиль всюди») ----
    Every Back is the tab bar's glass (.k-glass) in the icon buttons' rectangle, at rest and scrolled, and its box
-   starts at the content's edge. The strip that holds it has no height of its own, so nothing under it moves; its
-   negative margin hands back the one gap its parent puts after it (--k-gap). It sticks where it stands at rest
-   (--pintop: the status bar's clear line, never under 14 px), above the page and the status bar's fade. */
+   starts at the content's edge. The strip that keeps its place in the page (.k-pin) has no height of its own, so
+   nothing under it moves; its negative margin hands back the one gap its parent puts after it (--k-gap).
+   The button itself stands in #pinhost, a fixed layer beside the page, never in it (backDock, ui/kit.js; 28 Dec:
+   «Вона не має дрижати при скролі ніколи»). Sticky, and even fixed inside main, it belongs to the layer that scrolls:
+   Safari scrolls that layer first and puts the button back a moment later, 1-3 px off on many frames, while every box
+   the page can measure stays the same. Beside the page there is nothing to put back, as with the tab bar. Its place is
+   --pintop (the status bar's clear line, never under 14 px) and the content's edge in whole pixels. The host moves only
+   with the page itself: a slide between screens, a sheet pushing the page back. */
 :is(.k-back,.fs-back,.srchback,.chatback).k-glass{display:inline-grid;place-items:center;flex:none;width:var(--tap);height:var(--tap);padding:0;border:0;border-radius:var(--r-sm);margin-left:0;color:var(--fg)}
 /* the screen's own top (main's padding with the app bar hidden), so Back never moves when the page starts to scroll */
 :root{--pintop:max(14px,var(--topfree))}
@@ -5699,8 +5703,9 @@ html:has(.appbar.hasseg:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var
 html:has(.appbar.hasseg.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--prow) + var(--sp-2))}
 html:has(.appbar.hasseg.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--sp-2))}
 html:has(.appbar.hasseg.haspin.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--prow) + var(--sp-2))}
-.k-pin{position:sticky;top:var(--pintop);z-index:21;height:0;margin-bottom:calc(-1 * var(--k-gap,0px));pointer-events:none}
-.k-pin>*{pointer-events:auto}
+.k-pin{height:0;margin-bottom:calc(-1 * var(--k-gap,0px));pointer-events:none}
+.pinhost{position:fixed;top:0;left:0;height:0;z-index:2;pointer-events:none}
+.pinhost>*{position:absolute;top:var(--pintop);pointer-events:auto}
 .k-backsp{flex:none;width:var(--tap);height:var(--tap)}
 /* a Back alone on its row (uiBackRow): the strip is the row itself, 44 px, and only the button in it takes a tap */
 .k-pin.k-pinr{height:calc(var(--tap) + var(--sp-2));margin-bottom:0}
@@ -7892,7 +7897,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .grabwrap{visibility:hidden;pointer-events:none}
   /* The page does not recede behind a dialog on a big screen: the scrim dims
      and blurs it, and a 6 % zoom of a whole monitor reads as a glitch. */
-  body.sheet-open main,body.sheet-open .appbar{transform:none;filter:none;border-radius:0;overflow:visible}
+  body.sheet-open main,body.sheet-open .appbar,body.sheet-open>.pinhost{transform:none;filter:none;border-radius:0;overflow:visible}
 
   /* Search and the conversation keep the reading column. */
   .srchead,.srchbody{padding-left:max(16px,calc((100% - var(--col))/2 + 16px));
@@ -8383,6 +8388,8 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 </style>
 </head>
 <body>
+<!-- the pinned Back, beside the page and before it for a keyboard and VoiceOver (backDock, ui/kit.js) -->
+<div class="pinhost" id="pinhost"></div>
 <header class="appbar hide">
   <div class="grow">
     <h1 id="barTitle">OVERHUMAN</h1>

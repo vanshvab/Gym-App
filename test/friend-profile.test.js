@@ -41,7 +41,7 @@ async function wire(page,W){
 const where=p=>p.evaluate(()=>({nav:NAV.map(x=>x.screen),handle:NAV.length?(NAV[NAV.length-1].params||{}).handle||null:null,
   chat:CHAT?CHAT.handle:null,crew:crewTab(),sheet:!!SHEET}));
 const settle=p=>p.waitForTimeout(400);
-const backTap=async p=>{await p.click('#view .k-back');await settle(p)};
+const backTap=async p=>{await p.click(':is(#view,#pinhost) .k-back');await settle(p)};
 
 (async function(){
   for(const lang of ['en','uk'])for(const theme of ['light','dark']){
