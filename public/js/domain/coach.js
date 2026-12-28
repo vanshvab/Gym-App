@@ -194,6 +194,7 @@ function coach(){
 
   // 3. how close to failure the sets are
   const fa=failAudit(28);
+  let rirMild=null;
   if(fa.tot>=20){
     const pf=Math.round(fa.failOff/fa.tot*100), po=Math.round(fa.po);
     /* failAudit measures a set of a session that belongs to no block against
@@ -206,10 +207,12 @@ function coach(){
     const k=(withPlan,noPlan)=>planned?withPlan:noPlan;
     if(pf>25)say({k:'bad',code:'failtoomuch',t:t('coach.failT'),s:t('coach.failS',{n:fa.failOff,tot:fa.tot,pct:pf}),p:t(k('coach.failP','coach.failPNo'))});
     else if(po>45)say({k:'warn',code:'rirlow',t:t(k('coach.rirlowT','coach.rirlowTNo')),s:t('coach.failS',{n:fa.over,tot:fa.tot,pct:po}),p:t(k('coach.rirlowP','coach.rirlowPNo'))});
-    else if(po>=RIR_OVER_OK)say({k:'cool',code:'rirmix',t:t(k('coach.rirmixT','coach.rirmixTNo')),
+    /* A reserve mostly on plan is the mildest of the notes: it is said last, after the plan's own gaps (section 11),
+       so the three shown first stay the ones to act on (28 Dec, CI: it pushed «Once a week» behind «Show all»). */
+    else if(po>=RIR_OVER_OK)rirMild={k:'cool',code:'rirmix',t:t(k('coach.rirmixT','coach.rirmixTNo')),
       s:t(k('coach.rirmixS','coach.rirmixSNo'),{n:fa.over,tot:fa.tot,pct:po,fail:fa.failOff}),p:t(k('coach.rirmixP','coach.rirmixPNo'),{pct:po}),
       blocks:[{h:t('coach.rmxSeenH'),t:t(k('coach.rmxSeen','coach.rmxSeenNo'),{pct:po,fail:fa.failOff})},{h:t('coach.rmxMeanH'),t:t('coach.rmxMean')},
-        {h:t('coach.dhvDoH'),t:t('coach.rmxDo')}]});
+        {h:t('coach.dhvDoH'),t:t('coach.rmxDo')}]};
     else say({k:'ok',code:'rirok',t:t(k('coach.rirokT','coach.rirokTNo')),s:t(k('coach.rirokS','coach.rirokSNo'),{n:fa.failOff,tot:fa.tot}),p:t(k('coach.rirokP','coach.rirokPNo'))});
   }
 
@@ -349,6 +352,7 @@ function coach(){
   // 11. muscles the plan leaves out, and muscles it trains once a week
   if(none.length)say({k:'cool',code:'nodirect',t:t('coach.nodirectT'),s:none.map(x=>x.l).join(', '),items:none,p:t('coach.nodirectP')});
   if(once.length)say({k:'cool',code:'oncea',t:t('coach.onceT'),s:once.map(x=>x.l).join(', '),items:once,p:t('coach.onceP')});
+  if(rirMild)say(rirMild);
 
   // 12. where the block stands
   if(m){
