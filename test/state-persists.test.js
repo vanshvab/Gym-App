@@ -933,6 +933,16 @@ const CONTROLS=[
    do:"localStorage.setItem(FAMKEEP_KEY,JSON.stringify({[CL().user.id]:{me:CL().user.handle,max:5,fam:null,incoming:[{id:'i9',n:2,from:{handle:'olia',name:'Olia',ava:null}}]}}));const was=viewOf('food.scope','log');FAMSEEN=Date.now();ST.food.rshopx={'egg-raw':{at:2,on:1,b:'egg-raw',f:null,t:'',g:0,n:10}};save();viewSet('fam.mine',1);NAV=[];TAB='food';viewSet('food.scope','shop');render();document.getElementById('fam_mine').click();viewSet('food.scope',was);NAV=[];render()",
    read:"viewOf('fam.mine',1)",
    also:x=>is(x,0,'the switch did not store off')},
+  /* learning the app (ui/guide.js): a tip closed with its ×, then Settings › Learn the app › Tips on screens off.
+     The tip is the card a screen draws (guideTip), drawn here because this lifter has long passed Analytics' empty start. */
+  {name:'a first-time tip closed with its ×',
+   do:"document.body.insertAdjacentHTML('beforeend','<div id=\"gdtip\">'+guideTip('prog','T','S',true)+'</div>');document.querySelector('#gdtip .gd-x').click();const e=document.querySelector('#gdtip');if(e)e.remove()",
+   read:"({v:guideState().t_prog,drawn:guideTip('prog','T','S',true)!==''})",
+   also:x=>is(x,{v:true,drawn:false},'the closed tip came back after a reload')},
+  {name:'Tips on screens switched off in Settings › Learn the app',
+   do:"setSheet();go('guide');document.querySelector('#gd_tips').click()",
+   read:"(()=>{NAV=[{screen:'guide',params:{}}];render();const sw=document.querySelector('#gd_tips');return {v:guideState().tips,on:guideTipsOn(),sw:sw&&sw.getAttribute('aria-checked')}})()",
+   also:x=>is(x,{v:false,on:false,sw:'false'},'tips came back on after a reload')},
   /* Last, because it switches the questions off: "Stop asking", confirmed in its question, stays off. */
   {name:'"Stop asking" how the day was, confirmed in the Strategy sheet',
    do:"NAV=[];feelSheet();document.querySelector('#scrim .wellstop').click();document.querySelector('#scrim .wellq .k-btn.danger').click()",

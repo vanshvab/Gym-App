@@ -1240,6 +1240,13 @@
   "block": "settings",
   "view": "як є"
  },
+ "adm-row|button|Learn the app": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "adm-row|button|Location": {
   "tab": "me",
   "mode": null,
@@ -41889,6 +41896,13 @@
   "block": "settings",
   "view": "як є"
  },
+ "settings signed in|button|Learn the app": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "settings signed in|button|My day": {
   "tab": "me",
   "mode": null,
@@ -42170,6 +42184,13 @@
   "view": "як є"
  },
  "settings|button|Ivan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Learn the app": {
   "tab": "me",
   "mode": null,
   "screen": "settings",
