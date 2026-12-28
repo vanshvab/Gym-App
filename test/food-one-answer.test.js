@@ -8,17 +8,17 @@
       two figures for one thing; and with less than 30 days of weigh-ins the slide said "not measured yet" and drew
       dashes beside the tile's figure.
 
-   Real data: the owner's weigh-ins (Hevy measurement export) and his four complete days of 7–10 Dec 2026 (2 888,
-   2 723, 2 823, 2 706 kcal; test/fixtures/real/food-week-ivan.json), laid in turn. By hand: any 28 days of them hold
-   each seven times, so the average is 11 140 / 4 = 2 785; the last 30 add the second and the third once more,
-   (77 980 + 2 823 + 2 706) / 30 = 2 784.
+   The data: weigh-ins (a Hevy measurement export) and the four complete days of a food week, 16–19 Nov 2026 (2 596,
+   2 415, 2 538, 2 419 kcal; test/fixtures/made/food-week.json), laid in turn. By hand: any 28 days of them hold
+   each seven times, so the average is 9 968 / 4 = 2 492; the last 30 add the second and the third once more,
+   (69 776 + 2 415 + 2 538) / 30 = 2 491.
 
      node test/food-one-answer.test.js                                                                             */
 const fs=require('fs'),path=require('path');
 const {lifter,weighins}=require('./real-nutrition.js');
 const {boot}=require('./probe.js');
-const FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','food-week-ivan.json'),'utf8'));
-const D4=['2026-12-07','2026-12-08','2026-12-09','2026-12-10'].map(d=>FOOD.days[d]);
+const FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','food-week.json'),'utf8'));
+const D4=['2026-11-16','2026-11-17','2026-11-18','2026-11-19'].map(d=>FOOD.days[d]);
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
@@ -26,7 +26,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
 const DELTA=Math.round((Date.parse('2026-12-15')-Date.parse('2025-10-25'))/864e5);
 const shift=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-/* his weigh-ins up to 25 Oct 2025, moved so that day is 15 Dec 2026 */
+/* the weigh-ins up to 25 Oct 2025, moved so that day is 15 Dec 2026 */
 const W=weighins().filter(([d])=>d<='2025-10-25').map(([d,kg])=>[shift(d,DELTA),kg]);
 const state=(days,from)=>"ST.profile.bw=[];"+JSON.stringify(W.filter(([d])=>d>=from))+".forEach(function(w){addBW(w[1],w[0])});"+
   "ST.profile.sex='m';ST.profile.height=181;ST.food.log=[];ST.food.plan=null;ST.food.checkins=[];var D4="+JSON.stringify(D4)+
@@ -65,7 +65,7 @@ t('the last weigh-in is found by its date, in whatever order the list stands',()
   };
   const num=s=>+String(s).replace('−','-').replace(/[^\d-]/g,'');
   const full=await read('en',state(40,'2000')), uk=await read('uk',state(40,'2000'));
-  /* His weigh-ins from 3 Oct 2025 on. By hand: 21 days back is 4 Oct, and the first half (to 13 Oct) holds one weigh-in
+  /* The weigh-ins from 3 Oct 2025 on. By hand: 21 days back is 4 Oct, and the first half (to 13 Oct) holds one weigh-in
      of the two needed; 14 days back is 11 Oct, with 11, 16, 17 Oct in one half and 21–24 Oct in the other. So 14. */
   const short=await read('en',state(22,shift('2025-10-03',DELTA)));
   const none=await read('en',state(3,'2027'));
@@ -81,7 +81,7 @@ t('the last weigh-in is found by its date, in whatever order the list stands',()
   });
   t('Energy balance: 28 days on the slide and on the tile, one figure',()=>{
     is(full.win,28,'precondition');
-    is(full.nums.length,3);is(num(full.nums[0]),2785,'the food by hand, over 28 days and not 30 (2 784)');
+    is(full.nums.length,3);is(num(full.nums[0]),2492,'the food by hand, over 28 days and not 30 (2 491)');
     is(num(full.nums[2]),num(full.nums[0])-num(full.nums[1]),'food − expenditure');
     is(full.nums[2],full.tileV,'the slide and the tile');
     ok(/Last 28 days, per day/.test(full.slide),full.slide);is(full.tileS,'last 28 days');
