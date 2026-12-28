@@ -1,0 +1,224 @@
+/* OVERHUMAN — one week of one person: every sport, the body and the diet phase in one reading
+   (Ivan, 28 Dec: «Чи не виникає конфліктів за планами по залу, з планами вело, з планами по бігу, якщо людина всім
+   займається одночасно? … Чи все воно комунікує між собою?»)
+   Layer rule: files under domain/ never touch the DOM.
+
+   Rule E: modules read each other through one selector, never copies. Everything here is worked out from the stored
+   state on every read and nothing is written by a read; what a person answers is a decision with `at`.
+
+     wkoRows(from, to)     every workout of the days, each once: done, on the calendar, a gym day on its likely date, and
+                           the rows of a plan to a start not written to the calendar yet
+                           {date, sport, st:'done'|'plan'|'likely', kind:'easy'|'hard'|'long'|'race'|'gym', min, km, load,
+                            legs, mus, plan, id}
+     wkoWeek(ws)           the seven days {date, rows, load, known, endMin, heavy, legs, race} and the week's total across
+                           sports {load, min, by:{sport:{load, min, n}}, known}
+     wkoNow()              what the body and the phase say today
+     wkoReady(date)        one verdict for a morning, the same for the recovery card, strength, a run and a ride
+     wkoBusy(sport, a, b)  the dates another sport already holds something heavy for the same muscles, or a start
+     wkoCalm(notId)        the weeks the other plans in force take lighter
+     wkoClash(p)           two long or hard ones on one day in the coming two weeks, and the way out of it
+     wkoTotal(ws)          the week's Load in all sports against the four weeks before it
+     wkoCut(p)             a hard cut and a plan bigger than the calm one
+     wkoAsk(p, kinds)      the first of those that holds for plan p; nothing is applied by itself
+     wkoApply, wkoOut, wkoLeave, wkoUndo   the answers
+
+   Order of rules (combo/build/design.md): health and a marked place, a start, the person's own choice, then the rest.
+   Health and the limits of a plan are domain/start-plan.js's and are not passed here. */
+
+/* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
+   that mean must be at least this much Load; how many days ahead a clash is looked for. @source S473 */
+const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14};
+
+/* ---------- one workout ---------- */
+const wkoGymMus=l=>[...new Set([].concat(...(l||[]).map(e=>((e&&exById(e.exId))||{}).pri||[])))];
+const wkoMeso=x=>{const m=x&&x.meso&&(ST.mesos||[]).find(y=>y&&y.id===x.meso.id), g=m&&m.days&&m.days[x.meso.d];return(g&&g.slots)||[]};
+/* What was done: hard by its Load per hour, long by its minutes — the bounds the food day already uses (FUEL). */
+function wkoDone(f,x){
+  const s=calFactSize(f), gym=f.sport==='gym', l=gym&&f.k==='sess'?f.rec.entries:null;
+  return{date:f.date,sport:f.sport,st:'done',kind:gym?'gym':s.min>0&&s.load!=null&&s.load/s.min*60>=FUEL.HARD_PER_H?'hard':s.min>=FUEL.END_HARD?'long':'easy',
+    min:s.min,km:s.dist,load:s.load,legs:gym&&staLegs(l),mus:gym?wkoGymMus(l):cardioMuscles(f.rec.type||f.sport),plan:x&&x.prep?x.prep.id:'',id:x?x.id:f.k+':'+f.id};
+}
+/* What is planned: a plan to a start says it in its own words; anything else by calHard. */
+function wkoPlan(x,st){
+  const gym=x.sport==='gym', P=calPlan(x), l=gym?wkoMeso(x):null, h=gym||x.kind==='race'?'':x.prep?staFast(x)?'hard':x.kind==='long'?'long':'easy':calHard(x);
+  /* steps with no target of their own (a plan told by feel) have no Load to read: then the person's usual Load per hour
+     of this sport, as calPlan takes it for an entry without steps; est says so */
+  const rate=P.load==null&&P.min>0&&!gym?calRate(x.sport):null, load=P.load!=null?P.load:rate!=null?P.min/60*rate:null;
+  return{date:x.date,sport:x.sport,st:st,kind:gym?'gym':x.kind==='race'?'race':h,min:P.min,km:P.dist,load:load,est:P.load==null&&load!=null,legs:gym&&staLegs(l),
+    mus:gym?wkoGymMus(l):cardioMuscles(x.sport),plan:x.prep?x.prep.id:'',id:x.id};
+}
+function wkoRows(from,to){
+  return stMemo('wkoRows',[from,to],function(){
+    const T=today(), out=[], of={};
+    const its=calItems(from,to);
+    its.forEach(i=>(i.fact?[i.fact]:i.ask||[]).forEach(f=>{of[f.k+':'+f.id]=i.plan}));
+    calFacts(from,to).forEach(f=>out.push(wkoDone(f,of[f.k+':'+f.id]||null)));
+    its.forEach(function(i){
+      if(!i.plan||i.fact||i.ask||i.plan.skip)return;
+      if(i.st==='forecast')out.push(wkoPlan(i.plan,'likely'));
+      else if(i.st==='planned'||i.st==='today')out.push(wkoPlan(i.plan,'plan'));
+    });
+    /* past the weeks a plan lays on the calendar its own rows stand; where an entry exists, the calendar is the truth */
+    prepList().filter(p=>prepLive(p)&&Array.isArray(p.weeks)).forEach(p=>p.weeks.forEach(function(w){
+      if(!w||!w.from||addDays(w.from,6)<from||w.from>to)return;
+      (w.slots||[]).forEach(function(s){
+        const e=prepEntry(p,w,s); if(ST.cal&&ST.cal[e.id]||e.date<from||e.date>to||e.date<T)return;
+        out.push(wkoPlan(e,'plan'));
+      });
+    }));
+    return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id<b.id?-1:a.id>b.id?1:0);
+  });
+}
+
+/* ---------- the week ---------- */
+function wkoWeek(ws){
+  return stMemo('wkoWeek',[ws],function(){
+    const rows=wkoRows(ws,addDays(ws,6)), tot={load:0,min:0,by:{},known:true};
+    const days=[0,1,2,3,4,5,6].map(function(n){
+      const d=addDays(ws,n), l=rows.filter(r=>r.date===d), o={date:d,rows:l,load:0,known:true,endMin:0,heavy:false,legs:false,race:false};
+      l.forEach(function(r){
+        const b=tot.by[r.sport]||(tot.by[r.sport]={load:0,min:0,n:0});
+        b.n++;b.min+=r.min||0;tot.min+=r.min||0;
+        if(r.load!=null&&isFinite(r.load)){o.load+=r.load;b.load+=r.load;tot.load+=r.load}
+        /* a workout done whose Load nobody can tell adds nothing, as in loadDays; one still planned leaves the day open */
+        else if(r.st!=='done'){o.known=false;tot.known=false}
+        if(FUEL_ENDUR[r.sport])o.endMin+=r.min||0;
+        if(r.kind==='hard'||r.kind==='long'||r.kind==='race')o.heavy=true;
+        if(r.kind==='race')o.race=true;
+        if(r.legs)o.legs=true;
+      });
+      return o;
+    });
+    return{from:ws,days:days,total:tot};
+  });
+}
+/* What is still planned for one day: {n, load, known, endMin}. */
+function wkoDayPlan(d){
+  const l=wkoWeek(weekStart(d)).days.find(x=>x.date===d).rows.filter(r=>r.st!=='done'), o={n:l.length,load:0,known:true,endMin:0};
+  l.forEach(r=>{if(r.load!=null&&isFinite(r.load))o.load+=r.load;else o.known=false;if(FUEL_ENDUR[r.sport])o.endMin+=r.min||0});
+  return o;
+}
+
+/* ---------- the body and the phase ---------- */
+/* One verdict for a morning, for the recovery card, strength, a run and a ride alike: the count strength already cuts
+   sets by (day-ready.js: HRV, sleep and resting pulse of that very night against the person's own usual, and the Form of
+   the Load; S02, S07, S148). A reading of another day is no reading of this one. Under two of them with a usual nothing is
+   said. word: 'go' none is worse, 'careful' one is, 'easy' two or more. */
+function wkoReady(date){
+  date=date||today();
+  return stMemo('wkoReady',[date],function(){
+    const inputs=budgetInputs(date), low=inputs.filter(x=>x.low);
+    if(inputs.length<BUDGET.MIN_IN)return{date:date,known:false,pts:0,inputs:inputs,low:[],word:null};
+    return{date:date,known:true,pts:low.length,inputs:inputs,low:low,word:low.length>=BUDGET.MAIN?'easy':low.length?'careful':'go'};
+  });
+}
+function wkoNow(){
+  return stMemo('wkoNow',[today()],function(){
+    const T=today(), r=dayReady(T), f=typeof foodState==='function'?foodState():null, L=f&&isRec(f.phase)?trainingLimits():null;
+    return{date:T,mark:{run:sportMarked('run'),bike:sportMarked('bike')},ill:!!(illNow()||stpIll()),preg:stpPregnant(),age:ageClassNow(),
+      sleep:r.sleep,hrv:r.hrv,ready:wkoReady(T),tired:loadWarnings(T).find(x=>x.code==='tired')||null,
+      phase:L?{id:f.phase.id||f.phase.start||'',kind:L.phase,pct:L.pct,recovery:L.recovery,addSets:L.addSets,deficit:L.deficit,atFloor:!!L.atFloor}:null};
+  });
+}
+/* The diet leaves little to recover with: the line the gym already stops adding sets at (dietTraining). */
+const wkoHardCut=()=>{const p=wkoNow().phase;return p&&p.kind==='cut'&&p.recovery==='low'?p:null};
+
+/* ---------- what another sport already holds ---------- */
+/* {date: 'race' | 'long' | 'hard'} for a plan of `sport`: a start of any other sport, and long or hard work that loads
+   the same muscles. Strength is not here: leg days are stpGym's. */
+function wkoBusy(sport,from,to){
+  const mine=cardioMuscles(sport), rank={hard:1,long:2,race:3}, out={};
+  wkoRows(from,to).forEach(function(r){
+    if(r.sport===sport||r.sport==='gym')return;
+    const k=r.kind==='race'?'race':(r.kind==='hard'||r.kind==='long')&&r.mus.some(m=>mine.indexOf(m)>=0)?r.kind:'';
+    if(k&&rank[k]>(rank[out[r.date]]||0))out[r.date]=k;
+  });
+  return out;
+}
+/* {Monday: true} — the weeks every other plan in force takes lighter, and how far those plans reach. */
+function wkoCalm(notId){
+  const l=prepList().filter(p=>prepLive(p)&&p.id!==notId&&Array.isArray(p.weeks)&&p.weeks.length), o={from:'',to:'',on:{}};
+  l.forEach(p=>p.weeks.forEach(function(w){
+    if(!o.from||w.from<o.from)o.from=w.from; if(w.from>o.to)o.to=w.from;
+    if(w.light&&!w.away)o.on[w.from]=true;
+  }));
+  return l.length?o:null;
+}
+/* What a build of `sport` takes from the week, in one place (domain/start-plan.js stpAll, stpAgain). */
+const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,from,to),calm:wkoCalm(notId)});
+
+/* ---------- a plan in force: what the week asks ---------- */
+const wkoSaid=k=>{const d=learnRead().dec[k];return!!(d&&d.choice==='plan')};
+const wkoHeavyOf=(p,weeks,from,to)=>[].concat(...weeks.map(w=>(w.slots||[]).filter(s=>s.k==='long'||s.k==='tempo'||s.k==='int'||s.hard>0).map(s=>({date:addDays(w.from,s.d),k:s.k==='long'?'long':'hard'})))).filter(x=>x.date>=from&&x.date<=to);
+/* Two long or hard ones of sports that load the same muscles on one day, in the coming two weeks. Asked by the plan made
+   later, or by the plan when the other was put on the calendar by hand. `a`: the coming weeks counted again without it
+   (stpAgain), `add`: the weekday that had to be added for that, `free`: the person's own weekday for the longest was
+   let go. a null: no way inside the plan's rules, and then it is only said. */
+function wkoClash(p){
+  const T=today(), sp=p.sports[0], to=addDays(T,WKO.AHEAD-1), busy=wkoBusy(sp,T,to);
+  const rows=wkoRows(T,to), mine=rows.filter(r=>r.plan===p.id&&r.st!=='done'&&(r.kind==='long'||r.kind==='hard')&&(busy[r.date]==='long'||busy[r.date]==='hard'));
+  const otherOf=r=>rows.find(y=>y.date===r.date&&y.sport!==sp&&y.sport!=='gym'&&y.kind===busy[r.date]);
+  const hit=mine.find(function(r){const o=otherOf(r), q=o&&o.plan&&prepGet(o.plan);return o&&!(q&&prepLive(q)&&q.made>p.made)});
+  if(!hit)return null;
+  const other=otherOf(hit);
+  const key='clash:'+p.id+':'+wdOf(hit.date)+':'+other.sport; if(wkoSaid(key))return null;
+  const clear=a=>a&&a.b&&!wkoHeavyOf(p,a.patch.weeks,T,to).some(x=>busy[x.date]==='long'||busy[x.date]==='hard');
+  const tries=[{}].concat(p.longOn!=null?[{longOn:null}]:[],[0,1,2,3,4,5,6].filter(d=>p.days.indexOf(d)<0&&!Object.keys(busy).some(x=>wdOf(x)===d&&busy[x]!=='race')).sort((a,b)=>(b>4)-(a>4)||b-a).map(d=>({days:p.days.concat(d).sort((a,b)=>a-b),longOn:null})));
+  let a=null, c=null;
+  for(const ch of tries){const x=stpAgain(p,ch);if(clear(x)){a=x;c=ch;break}}
+  return{k:'clash',key:key,date:hit.date,kind:hit.kind,other:{sport:other.sport,kind:other.kind},a:a,change:c,add:c&&c.days?c.days.find(d=>p.days.indexOf(d)<0):null,free:!!(c&&c.longOn===null&&p.longOn!=null)};
+}
+/* The week's Load in all sports, done and planned, against the mean of the four weeks before it. Over WKO.UP of it:
+   the easy workouts still ahead that would bring it back, the biggest first — never a long or hard one, a start or
+   strength. null: under the line, too little history, or a planned workout whose Load nobody can tell. */
+function wkoTotal(ws){
+  const T=today(); ws=ws||weekStart(T);
+  const W=wkoWeek(ws), first=loadFirstDay(); if(!W.total.known||!first||first>addDays(ws,-7*WKO.WEEKS))return null;
+  const L=loadDays(addDays(ws,-7*WKO.WEEKS),addDays(ws,-1)), usual=Object.keys(L).reduce((s,d)=>s+L[d].total,0)/WKO.WEEKS, max=WKO.UP*usual, plan=W.total.load;
+  if(!(usual>=WKO.MEAN)||!(plan>max))return null;
+  const can=[].concat(...W.days.map(d=>d.rows)).filter(r=>r.st==='plan'&&r.date>=T&&r.kind==='easy'&&r.load>0&&calGet(r.id)).sort((a,b)=>b.load-a.load||(a.id<b.id?-1:1)), out=[];
+  let now=plan;
+  for(const r of can){if(now<=max)break;out.push(r);now-=r.load}
+  return out.length?{k:'total',key:'total:'+ws,ws:ws,plan:plan,usual:usual,max:max,after:now,out:out}:null;
+}
+/* A hard cut and a plan that grows faster than the calm one: the size below, with its weeks. null when that size is
+   closed or does not reach the start. */
+function wkoCut(p){
+  const c=wkoHardCut(), i=STP_SIZES.indexOf(p.size); if(!c||i<1||stfIs(p,'c25k'))return null;
+  const key='cut:'+p.id+':'+c.id; if(wkoSaid(key))return null;
+  const r=stpTune(p,{}).find(x=>x.size===STP_SIZES[i-1]); if(!r||r.shut||!r.a||!r.a.b.ok)return null;
+  return{k:'cut',key:key,size:r.size,from:p.size,pct:Math.abs(c.pct||0),deficit:c.deficit,atFloor:c.atFloor,a:r.a};
+}
+/* The first that holds, of the kinds asked for. */
+function wkoAsk(p,kinds){
+  for(const k of kinds){
+    const a=k==='clash'?wkoClash(p):k==='cut'?wkoCut(p):k==='total'?(x=>x&&x.out.some(r=>r.plan===p.id)&&!wkoSaid(x.key)?x:null)(wkoTotal()):null;
+    if(a)return a;
+  }
+  return null;
+}
+
+/* ---------- the answers ---------- */
+/* The coming weeks as the offer has them. Returns what wkoUndo takes back. */
+function wkoApply(p,a){
+  if(!p||!a||!a.a)return null;
+  const was={weeks:p.weeks,to:p.to,days:p.days,size:p.size,longOn:p.longOn==null?null:p.longOn,fast:p.fast==null?null:p.fast,own:p.own||null,by:p.by,gym:p.gym||null,since:p.since||0};
+  const q=prepRebuild(p.id,a.a.patch);
+  return q?{p:p.id,v:q.v,was:was}:null;
+}
+/* The easy ones of the offer left out. Returns what wkoUndo takes back. */
+function wkoOut(a){
+  if(!a||!a.out)return null;
+  const l=a.out.map(r=>calGet(r.id)).filter(Boolean); if(!l.length)return null;
+  const was=l.map(x=>Object.assign({},x)), w=calWrite(l.map(x=>Object.assign({},x,{skip:true}))), at={};
+  w.forEach(x=>{at[x.id]=x.at});
+  return{cal:was,at:at};
+}
+const wkoLeave=a=>{learnState().dec[a.key]={choice:'plan',at:Date.now()};return save()};
+/* As it was before the answer; what was changed since stays as it is. */
+function wkoUndo(u){
+  if(!u)return false;
+  if(u.cal){const back=u.cal.filter(x=>{const y=ST.cal&&ST.cal[x.id];return y&&y.at===u.at[x.id]});if(back.length)calWrite(back);return back.length>0}
+  const p=prepGet(u.p); if(!p||p.v!==u.v)return false;
+  prepRebuild(p.id,u.was);return true;
+}
