@@ -32,7 +32,7 @@ const DAY = 864e5;
 export const GIFT = {
   maxMonths: 24,                         // the longest gift (Ivan: «на будь-який період»; the page offers 1 to 24)
   waitMonths: 12,                        // an email gift not opened by then expires and goes back to the giver
-  words: 200,                            // the giver's few words
+  words: 140,                            // the giver's few words
   occasions: ['bday', 'xmas', 'ny', 'any'],
   step: 0.9,                             // each next month costs this much of the one before
   stepMonths: 12,                        // the step stops after a year; then a twelfth of the yearly price

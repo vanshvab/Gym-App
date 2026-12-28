@@ -6869,6 +6869,7 @@ input[inputmode=decimal],input[inputmode=numeric],input[type=number]{color:var(-
 input[inputmode=decimal]::placeholder,input[inputmode=numeric]::placeholder,input[type=number]::placeholder{color:var(--ph);font-weight:400}
 input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
+.k-fcount{align-self:flex-end;font-size:var(--fs-sm);color:var(--fg-2);font-variant-numeric:tabular-nums}.k-fcount.full{color:var(--warn)}
 /* A person's own text of several lines: drawn with its line breaks and indents (a programme's note, an exercise note). */
 .k-note{white-space:pre-wrap;overflow-wrap:anywhere}
 .k-area{resize:none;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -6907,8 +6908,18 @@ html:has(.gf[data-step="open"]),html:has(.gf[data-step="open"]) body{background:
 .gf-card .tx{display:flex;flex-direction:column;gap:6px;padding:var(--sp-4) var(--sp-5) var(--sp-5);background:#0b0b0d}
 .gf-card .oc{font-size:var(--fs-sm);color:rgba(255,255,255,.74)}
 .gf-card .t{font:700 var(--fs-xl)/1.2 var(--font-display)}
-.gf-card .msg{font-size:var(--fs-md);color:rgba(255,255,255,.92)}
-.gf-card .from{font-size:var(--fs-sm);color:rgba(255,255,255,.7)}
+.gf-note{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-2)}
+.gf-from{display:flex;align-items:center;gap:var(--sp-3)}
+.gf-from .gf-ava{width:44px;height:44px;flex:none;border-radius:12px;overflow:hidden}
+.gf-from .gf-ava img{width:100%;height:100%;object-fit:cover}
+.gf-from>span{display:flex;flex-direction:column;min-width:0}
+.gf-from b{font-weight:600;font-size:var(--fs-lg);color:#F5F5F7}
+.gf-from>span>span{font-size:var(--fs-sm);color:#B4B4BC}
+.gf-note .msg{font-size:var(--fs-md);line-height:1.45;color:#F5F5F7;padding:var(--sp-3) var(--sp-4);background:rgba(255,255,255,.08);border-radius:12px;overflow-wrap:anywhere}
+.gf-note .msg.ph{color:#9A9AA2;font-style:italic}
+.gf-hint .gf-ava{align-self:center;width:56px;height:56px;border-radius:14px;overflow:hidden;margin-bottom:var(--sp-2)}
+.gf-words .gf-from{align-self:center}
+.gf-hint .gf-ava img{width:100%;height:100%;object-fit:cover}
 /* opening: the scene is black in both themes, as the box was drawn on black */
 .gf[data-step="open"] .k-screen{background:#000;color:#F5F5F7}
 .gf-open{--ease:cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);text-align:center;overflow:hidden}
@@ -6946,7 +6957,6 @@ html:has(.gf[data-step="open"]),html:has(.gf[data-step="open"]) body{background:
 .gf-words>*,.gf-after>*{opacity:0;transform:translateY(14px)}
 .gf-words .oc{font:700 var(--fs-xl)/1.25 'Unbounded',var(--font-display)}
 .gf-words .msg{font-size:var(--fs-md);line-height:1.45;color:rgba(255,255,255,.92)}
-.gf-words .from{font-size:var(--fs-sm);color:#B4B4BC}
 .gf-after .gf-fine{color:#B4B4BC}.gf-after .gf-fine b{color:#F5F5F7;font-weight:600}
 .gf-after .k-btn.primary{background:#F5F5F7;color:#08080A}
 .gf-after .k-btn:not(.primary){background:rgba(255,255,255,.10);color:#F5F5F7}

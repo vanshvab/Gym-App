@@ -107,32 +107,43 @@ function gfLen(q){
   return uiScreen({title:t('gift.lenT'),bar:uiBtn(t('gift.nextPrice',{price:giftMoney(price)}),"giftNext('card')",'primary'),body:
     '<p class="gf-lead">'+esc(t('gift.lenLead'))+'</p>'+
     '<div class="gf-len" role="group" aria-label="'+uiAttr(t('gift.lenT'))+'">'+GIFT_LENS.map(opt).join('')+'</div>'+
-    '<div class="k-group"><div class="k-sec">'+esc(t('gift.other'))+'</div>'+uiChips(GIFT_MORE.map(m=>[String(m),giftLen(m)]),String(n),'giftMonthsChip')+'</div>'});
+    '<div class="k-group"><div class="k-sec">'+esc(t('gift.other'))+'</div>'+
+      uiSeg({items:GIFT_MORE.map(m=>[String(m),giftLen(m)]),cur:String(n),act:'giftMonthsChip({v})',id:'gift-more',start:1,label:t('gift.other')})+'</div>'});
 }
 function giftMonths(m){giftHere().months=m;render()}
 function giftMonthsChip(v){giftMonths(Number(v))}
 
-/* The card as the friend will see it: the box, the greeting, the length, the words, who it is from. */
-function giftCardHtml(q,words){
+/* The card as the friend will see it: the box, the greeting, the length, who it is from (face and name, large), and
+   the giver's own words. While they have written nothing the card says so in the field's grey example, marked as an
+   example (.ph): it is never sent as their words (giftCardNext reads only the field). */
+const GIFT_WORDS=140;
+function giftFrom(u){return'<div class="gf-from">'+avaFor(u.handle,giftName(u),0,'gf-ava')+'<span><b>'+esc(giftName(u))+'</b>'+(u.handle?'<span>@'+esc(u.handle)+'</span>':'')+'</span></div>'}
+function giftCardHtml(q,words,ph){
   const me=CL().user||{}, oc=giftOc(q.oc||'bday');
   return'<div class="gf-card"><img src="img/gift/closed.webp" alt="" width="720" height="720"><div class="tx"><div class="oc">'+esc(t(oc[2]))+'</div>'+
     '<div class="t">'+uiPro({in:true})+' · '+esc(giftLen(q.months||3))+'</div>'+
-    (words?'<div class="msg">'+esc(words)+'</div>':'')+'<div class="from">'+esc(t('gift.fromName',{name:me.name||me.handle||''}))+'</div></div></div>';
+    '<div class="gf-note">'+giftFrom(me)+(words||ph?'<div class="msg'+(words?'':' ph')+'" id="gf_cardmsg">'+esc(words||ph)+'</div>':'')+'</div></div></div>';
 }
 function gfCard(q){
   const r=uiScreen({title:t('gift.cardT'),bar:uiBtn(t('gift.next'),'giftCardNext()','primary'),body:
-    giftCardHtml(q,q.words||t('gift.wordsPh'))+
-    '<div class="k-group"><div class="k-sec">'+esc(t('gift.occasion'))+'</div>'+uiChips(GIFT_OCS.map(o=>[o[0],t(o[1])]),q.oc||'bday','giftOcPick')+'</div>'+
-    uiField({id:'gf_words',rows:2,label:t('gift.words'),place:t('gift.wordsPh'),value:q.words||''})+
+    giftCardHtml(q,q.words,t('gift.wordsPh'))+
+    '<div class="k-group"><div class="k-sec">'+esc(t('gift.occasion'))+'</div>'+
+      uiSeg({items:GIFT_OCS.map(o=>[o[0],t(o[1])]),cur:q.oc||'bday',act:'giftOcPick({v})',id:'gift-oc',start:1,label:t('gift.occasion')})+'</div>'+
+    uiField({id:'gf_words',rows:3,max:GIFT_WORDS,label:t('gift.words'),place:t('gift.wordsPh'),value:q.words||'',oninput:'giftWordsIn(this)'})+
     uiField({id:'gf_when',type:'date',label:t('gift.when'),value:q.when||''})});
   setTimeout(function(){uiFormDraft('gift:card:'+giftWho(q),'#view')},0);
   return r;
+}
+/* The card follows the typing; empty, it shows the grey example again. */
+function giftWordsIn(el){
+  const m=document.getElementById('gf_cardmsg'), v=el.value.trim();
+  if(m){m.textContent=v||t('gift.wordsPh');m.classList.toggle('ph',!v)}
 }
 const giftWho=q=>q.to?(q.to.handle||q.to.email||''):'';
 const giftField=id=>{const el=document.getElementById(id);return el?String(el.value||''):null};
 function giftOcPick(v){const h=giftHere(), w=giftField('gf_words');if(w!=null)h.words=w;const d=giftField('gf_when');if(d!=null)h.when=d;h.oc=v;render()}
 function giftCardNext(){
-  const h=giftHere();h.words=(giftField('gf_words')||'').trim().slice(0,200);h.when=giftField('gf_when')||'';
+  const h=giftHere();h.words=(giftField('gf_words')||'').trim().slice(0,GIFT_WORDS);h.when=giftField('gf_when')||'';
   giftNext('check');
 }
 
@@ -146,7 +157,7 @@ function gfCheck(q){
   const P=giftPrices(), price=giftTotal(q.months||3,P), at=giftWhen(q);
   const toName=q.to?(q.to.name||q.to.email||''):'';
   return uiScreen({title:t('gift.checkT'),bar:uiBtn(t('gift.pay',{price:giftMoney(price)}),'giftPay(this)','primary'),body:
-    (q.soon?'<p class="gf-soon" role="status">'+esc(t('gift.soon'))+'</p>':'')+giftCardHtml(q,q.words)+
+    (q.soon?'<p class="gf-soon" role="status">'+esc(t('gift.soon'))+'</p>':'')+giftCardHtml(q,q.words,'')+
     uiList([uiRow({label:t('gift.to'),value:toName}),uiRow({label:t('gift.length'),value:giftLen(q.months||3)}),
       uiRow({label:t('gift.handed'),value:at?fmtDate(new Date(at),{day:'numeric',month:'short'}):t('gift.now')}),
       uiRow({raw:1,label:'<b>'+esc(t('gift.total'))+'</b>',value:giftMoney(price)})])+
@@ -181,7 +192,7 @@ function gfOpen(q){
   const until=done?proDay(done.until):null, oc=giftOc(g.occasion);
   return uiScreen({title:'',body:
     '<div class="gf-open'+(done?' open done':'')+'" id="gf_open">'+
-      '<div class="gf-hint"><b>'+esc(t('gift.openT',{name:who}))+'</b><span>'+esc(t('gift.tap'))+'</span></div>'+
+      '<div class="gf-hint">'+(g.from?avaFor(g.from.handle,who,0,'gf-ava'):'')+'<b>'+esc(t('gift.openT',{name:who}))+'</b><span>'+esc(t('gift.tap'))+'</span></div>'+
       '<div class="gf-sc"><div class="gf-floor"></div><div class="gf-rays"></div>'+
         '<div class="gf-boxl"><div class="gf-seam"></div><img class="gf-closed" src="img/gift/closed.webp" alt=""><img class="gf-base" src="img/gift/open.webp" alt="">'+
           '<div class="gf-inner"></div><div class="gf-bloom"></div><div class="gf-lid"><img src="img/gift/lid.webp" alt=""></div></div>'+
@@ -189,7 +200,8 @@ function gfOpen(q){
           '<div class="gf-pass" aria-hidden="true"><div class="wm" translate="no">OVERHUMAN</div><div class="big" translate="no">Pro</div><div class="len">'+esc(giftLen(g.months))+'</div>'+
           '<div class="bt"><span>'+esc(t('gift.fromName',{name:who}))+'</span><span>'+(until?esc(t('gift.until',{date:until})):'')+'</span></div></div></div>'+
         '<button type="button" class="gf-tap" aria-label="'+uiAttr(t('gift.openA11y'))+'" onclick="giftUnwrap()"></button></div>'+
-      '<div class="gf-words"><div class="oc">'+esc(t(oc[2]))+'</div>'+(g.words?'<div class="msg">'+esc(g.words)+'</div>':'')+'<div class="from">'+esc(who)+(g.from?' · @'+esc(g.from.handle):'')+'</div></div>'+
+      '<div class="gf-words"><div class="oc">'+esc(t(oc[2]))+'</div>'+
+        '<div class="gf-note">'+(g.from?giftFrom(g.from):'')+(g.words?'<div class="msg">'+esc(g.words)+'</div>':'')+'</div></div>'+
       '<div class="gf-after">'+
         (done?'<p class="gf-fine" role="status"><b>'+esc(t('gift.accepted',{date:until}))+'</b><br>'+esc(t('gift.endsSub'))+'</p>':'<p class="gf-fine">'+esc(t('gift.endsSub'))+'</p>')+
         (done?'':uiBtn(t('gift.accept'),"giftAccept('"+esc(g.id)+"',this)",'primary'))+
