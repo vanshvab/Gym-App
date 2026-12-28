@@ -134,8 +134,12 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(r,{real:false,realName:'ReferenceError',chrome:false,safari:false,firefox:false,missingChrome:true,missingSafari:true,fallbackUpd:false},'brokenCode');
   });
   await t('the plain fallback\'s way to the start opens a tab',async function(){
-    await pg.evaluate(function(){NAV=[];document.getElementById('view').innerHTML=viewBroken(new ReferenceError("Cannot access 'APPVER' before initialization"))});
-    await pg.click('#view .empty button[onclick^="NAV=[];TAB="]');
+    /* Put in, found under a finger and tapped in one go: a drawing nobody asked for (a sync answer that came late) would
+       otherwise take the page put in by hand away before the tap. */
+    const hit=await pg.evaluate(function(){NAV=[];document.getElementById('view').innerHTML=viewBroken(new ReferenceError("Cannot access 'APPVER' before initialization"));
+      const b=document.querySelector('#view .empty button[onclick^="NAV=[];TAB="]');b.scrollIntoView({block:'center'});
+      const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!b.contains(e))return false;e.click();return true});
+    eq(hit,true,'the button is there and nothing covers it');
     await pg.waitForTimeout(300);
     const w=await pg.evaluate(function(){const v=document.getElementById('view');return {nav:NAV.length,upd:!!v.querySelector('.upd'),broken:!!v.querySelector('.empty button[onclick^="NAV=[];TAB="]')}});
     eq(w,{nav:0,upd:false,broken:false},'after the tap');
