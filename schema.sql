@@ -862,3 +862,20 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_ref ON program_shares(user_
 CREATE TABLE IF NOT EXISTS profile_prefs (
   user_id TEXT PRIMARY KEY, at INTEGER NOT NULL, shown INTEGER NOT NULL, strangers INTEGER NOT NULL, hide TEXT NOT NULL,
   bio TEXT, pron TEXT, city TEXT, sports TEXT, program TEXT);
+
+-- Coach accounts (worker/coach.js, docs/specs/coach-accounts.md). A link is one coach and one athlete; an invite is a
+-- link with only its code's hash. Accepting shares nothing: coach_perms holds one row per category the athlete answered,
+-- with the consent text's version. Every read of a category by the coach is a row in coach_access_log.
+CREATE TABLE IF NOT EXISTS coach_terms (user_id TEXT PRIMARY KEY, v INTEGER NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS coach_links (id TEXT PRIMARY KEY, coach_id TEXT NOT NULL, athlete_id TEXT,
+  status TEXT NOT NULL, code_hash TEXT UNIQUE, code_until INTEGER, created_at INTEGER NOT NULL, accepted_at INTEGER,
+  ended_at INTEGER, ended_by TEXT);
+CREATE INDEX IF NOT EXISTS idx_coach_links_coach ON coach_links(coach_id, status);
+CREATE INDEX IF NOT EXISTS idx_coach_links_athlete ON coach_links(athlete_id, status);
+CREATE TABLE IF NOT EXISTS coach_perms (link_id TEXT NOT NULL, cat TEXT NOT NULL, granted INTEGER NOT NULL, at INTEGER NOT NULL,
+  v INTEGER NOT NULL, PRIMARY KEY (link_id, cat));
+CREATE TABLE IF NOT EXISTS coach_access_log (link_id TEXT NOT NULL, cat TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_coach_access_link ON coach_access_log(link_id, at DESC);
+CREATE TABLE IF NOT EXISTS coach_feedback (id TEXT PRIMARY KEY, link_id TEXT NOT NULL, session_id TEXT NOT NULL,
+  verdict TEXT NOT NULL, body TEXT NOT NULL, notes TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_coach_feedback ON coach_feedback(link_id, session_id);
