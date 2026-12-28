@@ -163,7 +163,7 @@ function viewCalItem(p){
   if(later)act.push(uiRow({raw:true,pic:uiPic('trash'),label:esc(t('cal.delSer')),sub:esc(t('cal.delSerSub',{n:later+1})),onclick:'calDel('+key+',1)'}));
   if(act.length)blocks.push(uiList(act));
   /* a ride, run or swim of today not done yet starts from its own page too, tied to it (28 Dec) */
-  const go=!start&&!x.est&&!f&&!x.skip&&x.src!=='meso'&&x.date===today()&&CARDIO_MODE_GO[x.sport]&&x.sport!=='other'&&!smoRun();
+  const go=!start&&!x.est&&!f&&!(l&&l.ask)&&!x.skip&&x.src!=='meso'&&x.date===today()&&CARDIO_MODE_GO[x.sport]&&x.sport!=='other'&&!smoRun();
   return uiScreen({title:esc(calName(x)),body:sportIn(x.sport,uiBlocks(blocks)),bar:start?uiBtn(t('cal.start'),"startDay('"+safeId(m.id)+"',"+x.meso.d+','+x.meso.w+')','primary'):
     go?uiBtn(t('cal.startNow'),"cardioOpen({mode:'"+x.sport+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(x.sport)+' id="calitem_go"'):''});
 }
@@ -304,7 +304,7 @@ function calWSheet(w,name,kind,key){
   const go=when=>"calWDo('"+kind+"','"+key+"','"+when+"')", day=(when,l,d)=>uiRow({raw:true,pic:uiPic('calendar'),label:esc(l),sub:esc(calDate(d,1)),onclick:go(when)});
   const now=CARDIO_MODE_GO[w.sport]&&!smoRun()?uiBtn(t('cal.startNow'),go('now'),'primary cd-go',sportAttr(w.sport)+' id="calw_now"'):'';
   /* the weeks chosen on the list are said once, above every way it can go: Start now begins them today too */
-  sheet('<h3>'+(kind==='mine'?usr(name):esc(name))+'</h3>'+sportIn(w.sport,uiStack('<div class="card cal-head">'+calGraph(x,56)+(line?'<p class="sm muted">'+esc(line)+'</p>':'')+
+  sheet('<h3>'+(kind==='mine'?usr(name):esc(name))+'</h3>'+sportIn(w.sport,uiStack('<div class="card cal-head">'+calGraph(x,40)+(line?'<p class="sm muted">'+esc(line)+'</p>':'')+
       (on?'<p class="sm cal-on">'+icon('check',14)+esc(t('cal.inCal',{date:calDate(on,1)}))+'</p>':'')+(a.rep>1?'<p class="sm muted" id="calw_rep">'+esc(t('cal.repN',{n:a.rep}))+'</p>':'')+'</div>',
     now,
     '<div class="k-group"><div class="k-sec">'+esc(t('cal.put'))+'</div>'+uiList([day('today',t('cal.today'),T),day('tom',t('cal.tomorrow'),tom),

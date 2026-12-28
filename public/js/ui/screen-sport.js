@@ -97,12 +97,14 @@ function sportGo(sc,day){
    Today card of Runna or TrainerRoad does). One per day is offered; the calendar holds the rest. '' when there is none. */
 function sportPlanToday(sc){
   const T=today();if(!CARDIO_MODE_GO[sc]||sc==='other')return null;
-  const L=calLink(T).by;
-  return calList().filter(x=>!x.off&&!x.skip&&!x.fact&&x.date===T&&x.sport===sc&&x.src!=='meso'&&!(L[x.id]||{}).fact).sort((a,b)=>(a.t==null?1e4:a.t)-(b.t==null?1e4:b.t))[0]||null;
+  const L=calLink(T).by;   // a finished one done, or waiting to be matched to it (ask): not a second start
+  return calList().filter(x=>!x.off&&!x.skip&&!x.fact&&x.date===T&&x.sport===sc&&x.src!=='meso'&&!(L[x.id]||{}).fact&&!(L[x.id]||{}).ask).sort((a,b)=>(a.t==null?1e4:a.t)-(b.t==null?1e4:b.t))[0]||null;
 }
+/* One line on the smallest phone: the name is on the plan's own card above, so the button needs only its start. */
+const sportShort=n=>{const a=Array.from(String(n||''));return a.length>22?a.slice(0,21).join('').trim()+'…':a.join('')};
 function sportToday(sc){
   const x=sportPlanToday(sc), r=smoRun(); if(!x||r)return'';
-  return'<div class="k-stack endact">'+uiBtn(t('cal.startThis',{name:calName(x)}),"cardioOpen({mode:'"+sc+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(sc)+' id="cd_entry"')+'</div>';
+  return'<div class="k-stack endact">'+uiBtn(t('cal.startThis',{name:sportShort(calName(x))}),"cardioOpen({mode:'"+sc+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(sc)+' id="cd_entry"')+'</div>';
 }
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
    what is done, so it is the quiet button under Start. */

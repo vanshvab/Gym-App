@@ -95,6 +95,19 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await E(()=>{NAV=[];render();go('calItem',{id:calList()[0].id})});await pg.click('#calitem_go');
       eq(await E(()=>NAV[NAV.length-1].params.plan===calList()[0].id),true);await E(()=>{NAV=[];render()});
     });
+    await t('['+lang+'] Start is never offered for a plan done, waiting to be matched, skipped, of tomorrow, or while a session runs',async()=>{
+      const gen=lang==='en'?'Start a ride':'Почати вело';
+      const look=async(make,why)=>{await run('bike');const id=await E(make);await pg.waitForTimeout(150);
+        const b=await pg.textContent('#cd_entry');if(!b.startsWith(gen)&&!/·/.test(b))throw new Error(why+': page Start reads '+b);
+        if(id){await E(id=>{go('calItem',{id})},id);if(await E(()=>!!document.querySelector('#calitem_go')))throw new Error(why+': its page offers Start')}
+        await E(()=>{smoRunClear&&ST.settings.sportRun&&smoRunClear();NAV=[];render()})};
+      await look(()=>{const e=calPut({date:today()},stwFromTpl('endurance','bike'));addAct({type:'bike',dist:20,dur:50,date:today()});calFact(e.id,{k:'act',id:acts()[0].id});save();render();return e.id},'done');
+      await look(()=>{const e=calPut({date:today()},stwFromTpl('endurance','bike'));addAct({type:'bike',dist:20,dur:50,date:today(),t:'08:00'});addAct({type:'bike',dist:21,dur:52,date:today(),t:'08:00'});save();render();
+        return calLink(today()).by[e.id]&&calLink(today()).by[e.id].ask?e.id:'NOASK'},'waiting to be matched');
+      await look(()=>{const e=calPut({date:today()},stwFromTpl('endurance','bike'));calSkip(e.id,true);render();return e.id},'skipped');
+      await look(()=>{const e=calPut({date:addDays(today(),1)},stwFromTpl('endurance','bike'));render();return e.id},'tomorrow');
+      await look(()=>{calPut({date:today()},stwFromTpl('endurance','bike'));smoStart('bike');render();return''},'a session running');
+    });
     await t('['+lang+'] on a wide screen the week and the last workouts stand left, the profile right; Start heads the page',async()=>{
       await pg.setViewportSize({width:1440,height:900});
       await E(()=>{DKS_ON=false;closeSheet();ST.cal={};ST.activities=[];for(let i=0;i<8;i++)addAct({type:'bike',dist:20,dur:50,date:addDays(today(),-i*2)});save();viewSet('sport.scope','bike');NAV=[];setTab('train');render()});
