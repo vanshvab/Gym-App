@@ -45,9 +45,39 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       const r=await E(()=>[calList().map(x=>x.date),smoRun()&&smoRun().c.plan===calList()[0].id]);eq(r,[['2026-12-28'],true]);
       await E(()=>{smoRunClear();NAV=[];render()});
     });
+    await t('['+lang+'] Start now and then Back: nothing is written, and Back brings the card again',async()=>{
+      await run('run');await ready(2);await pg.click('#calw_now');eq(await top(),'calAdd>cstart');
+      await E(()=>navBack());await pg.waitForTimeout(400);
+      eq(await E(()=>[calList().length,!!document.querySelector('.sheet #calw_now')]),[0,true]);
+    });
+    await t('['+lang+'] Start now on a workout already on today runs that one: no second copy',async()=>{
+      await run('run');await ready(3);await pg.click('.sheet .k-row:nth-child(1)');   // Today
+      await E(()=>{NAV=[];render()});await ready(3);await pg.click('#calw_now');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_next');await pg.click('#cd_start');
+      eq(await E(()=>[calList().length,smoRun().c.plan===calList()[0].id]),[1,true]);await E(()=>{smoRunClear();NAV=[];render()});
+    });
+    await t('['+lang+'] every week for 4 weeks holds for Start now too',async()=>{
+      await run('run');await pg.click('#sportplan .k-row');await E(()=>calAddRep(4));await pg.click('.cal-tpl:nth-child(1)');
+      if(!await E(()=>!!document.querySelector('#calw_rep')))throw new Error('the weeks are not said on the card');
+      await pg.click('#calw_now');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_next');await pg.click('#cd_start');
+      eq(await E(()=>calList().map(x=>x.date).sort()),['2026-12-28','2027-01-04','2027-01-11','2027-01-18']);await E(()=>{smoRunClear();NAV=[];render()});
+    });
+    await t('['+lang+'] a saved workout: its card puts it on today; removed meanwhile, the card closes and says so',async()=>{
+      await run('run');await E(()=>{stwSave({id:'mine1',name:'Tuesday hills',sport:'run',tpl:'',steps:stwFromTpl('endurance','run').steps});NAV=[];render()});
+      await pg.click('#sportplan .k-row:nth-child(2)');await pg.click('.sb-mine .cal-tpl');await pg.click('.sheet .k-row:nth-child(1)');
+      eq(await E(()=>calList().map(x=>[x.date,x.stw])),[['2026-12-28','mine1']]);
+      await E(()=>{NAV=[];render()});await pg.click('#sportplan .k-row:nth-child(2)');await pg.click('.sb-mine .cal-tpl');
+      await E(()=>{ST.stw=[];save()});await pg.click('.sheet .k-row:nth-child(2)');
+      eq(await E(()=>[!!document.querySelector('.sheet'),calList().length]),[false,1]);
+    });
+    await t('['+lang+'] Choose a day ticks no day and leads back to the card',async()=>{
+      await run('run');await ready(1);await pg.click('#calw_pick');
+      eq(await E(()=>[document.querySelectorAll('.sheet .k-row path[d^="m4.5 12.5"]').length,!!document.querySelector('.sheet .backlink')]),[0,true]);
+      await pg.click('.sheet .backlink');eq(await E(()=>!!document.querySelector('.sheet #calw_now')),true);
+    });
     await t('['+lang+'] Change a copy opens the builder with the ready workout in it, and plans nothing',async()=>{
       await run('run');await ready(4);await pg.click('.sheet .k-row:has-text("'+W.copy+'")');await pg.waitForTimeout(300);
-      eq(await E(()=>[NAV[NAV.length-1].screen,JSON.stringify(SB.steps.map(s=>s.k))===JSON.stringify(stwFromTpl('vo2','run').steps.map(s=>s.k)),calList().length]),['calEdit',true,0]);
+      eq(await E(()=>[NAV[NAV.length-1].screen,JSON.stringify(SB.steps.map(s=>s.k))===JSON.stringify(stwFromTpl('vo2','run').steps.map(s=>s.k)),calList().length,SB.name===calTplName('vo2','run')]),['calEdit',true,0,true]);
+      await E(()=>navBack());await pg.waitForTimeout(400);eq(await E(()=>!!document.querySelector('.sheet #calw_now')),true,'Back brings the card again');
     });
     await t('['+lang+'] from the calendar’s own day a ready workout still goes there at once',async()=>{
       await run('run');await E(()=>go('calAdd',{sport:'run',date:'2026-12-30'}));await pg.click('.cal-tpl:nth-child(1)');
@@ -56,6 +86,15 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await t('['+lang+'] Other can be started too: every machine and outdoors to choose from',async()=>{
       await run('other');await pg.click('#cd_entry');eq(await top(),'cstart');
       if(await E(()=>document.querySelectorAll('.cd-tile').length)<3)throw new Error('too few to choose from');
+    });
+    await t('['+lang+'] on a wide screen the week and the last workouts stand left, the profile right; Start heads the page',async()=>{
+      await pg.setViewportSize({width:1440,height:900});
+      await E(()=>{DKS_ON=false;closeSheet();ST.cal={};ST.activities=[];for(let i=0;i<8;i++)addAct({type:'bike',dist:20,dur:50,date:addDays(today(),-i*2)});save();viewSet('sport.scope','bike');NAV=[];setTab('train');render()});
+      await pg.waitForTimeout(600);
+      const r=await E(()=>{const col=s=>{const e=document.querySelector(s);const c=e&&e.closest('.s6');return c?[...c.parentElement.children].indexOf(c):-1};
+        return[col('.actlist'),col('[onclick*="go(\'zones\'"]')>col('.actlist'),!!document.querySelector('#sportgo #cd_entry')]});
+      if(!(r[0]>=0&&r[1]&&r[2]))throw new Error(JSON.stringify(r));
+      await pg.setViewportSize({width:390,height:844});await E(()=>{DKS_ON=true;ST.activities=[];save()});
     });
     await t('['+lang+'] no page errors',async()=>eq(errs,[]));
     await P.close();

@@ -84,7 +84,7 @@ function sportPlan(sc,day){
     uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
       mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',
       STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),"go('calEdit',{sport:'"+sc+"'})",'sport_build'):'',
-      ready?'':row('calendar',t('cal.add'),t('cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
+      ready?'':row('calendar',t('cal.add'),t(STW_METRICS[sc]?'cal.addSubOwn':'cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
       day?'':splanRow(sc),
       sc==='bike'?uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
 }

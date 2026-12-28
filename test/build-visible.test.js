@@ -130,7 +130,7 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
     await t('['+lang+'] calBlock only reads: Gym with a program, without one, and every sport leave the state as it was',async()=>{
       is(await ev(()=>{const m=ST.mesos,a=JSON.stringify(ST),h=['gym','bike','run','swim'].map(s=>calBlock(s).length>500);const b=JSON.stringify(ST);ST.mesos=[];const n=calBlock('gym').length>500;ST.mesos=m;return[h,n,a===b]}),[[true,true,true,true],true,true]);
     });
-    await t('['+lang+'] ready workouts: only those, of this sport, and one tap puts one on the day',async()=>{
+    await t('['+lang+'] ready workouts: only those, of this sport; one is looked at first, and Today puts it on the day',async()=>{
       await sport('swim',{mine:1});await toSport('swim');await tap('#sportplan .k-row',w.ready);
       is(await ev(()=>[document.querySelectorAll('.sb-mine').length,document.querySelectorAll('.cal-simple').length,document.querySelectorAll('.cal-tpl').length===Object.values(STW_TPL).filter(x=>x.sports.includes('swim')).length]),[0,0,true]);
       /* looked at first, as a workout library does it; nothing is planned until a day is chosen (Ivan, 28 Dec) */

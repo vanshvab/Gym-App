@@ -194,6 +194,8 @@ const SHEETS=[
   ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
   ['builder: more',         BUILD_SEED+'sbMore'],
+  ['ready workout: its card', CAL_SEED+"NAV=[{screen:'calAdd',params:{sport:'run',only:'ready'}}];render();calTplSheet", "'threshold'"],   // Start now, Today, Tomorrow, Choose a day, Change a copy (28 Dec)
+  ['ready workout: its day',  CAL_SEED+"NAV=[{screen:'calAdd',params:{sport:'run',only:'ready'}}];render();calDays", "{put:['tpl','vo2']}"],
   ['builder: a repeat',     BUILD_SEED+"sbSet(stwFromTpl('vo2','bike').steps);sbRepSheet", "safeId(SB.steps[1].id)"],
   ['builder: a template',   BUILD_SEED+'sbTplSheet'],
   ['send a workout: where',  CAL_SEED+'wsSheet', "'c1'"],

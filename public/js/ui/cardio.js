@@ -31,7 +31,7 @@ function cardioOpen(o){
   if(smoRun()){openRun();return}
   o=o||{}; const one=o.mode?cardioOf(o.mode):[];
   if(o.k||one.length===1)go('cready',Object.assign({},o,{k:o.k||one[0].k}));
-  else go('cstart',Object.assign(o.mode?{mode:o.mode}:{},o.plan?{plan:o.plan}:{}));   // plan: a workout of the calendar started now, carried to the result
+  else go('cstart',Object.assign(o.mode?{mode:o.mode}:{},o.plan?{plan:o.plan}:{},o.put?{put:o.put}:{}));   // plan: a workout of the calendar started now; put: one of the library, written when its clock starts
 }
 const cardioTscLabel=()=>t(smoRun()&&smoRun().c?'cardio.running':'cardio.start');
 const cardioTscSub=()=>{const r=smoRun();return r&&r.c?cardioName(r.c.k)+' · '+smoClock(r):t('cardio.startSub')};
@@ -67,7 +67,7 @@ function viewCardioStart(p){
       (mode?'':uiSeg({id:'cd_place',label:t('cardio.place'),items:CARDIO_PLACES.map(x=>[x,t(CARDIO_WHERE[x])]),cur:cardioPlaceNow(),act:'cardioPlaceSet({v})'}))+
       '<div class="cd-grid" role="group" aria-label="'+esc(t('cardio.title'))+'">'+all.map(c=>'<button type="button" class="cd-tile"'+sportAttr(c.fam)+' data-k="'+c.k+'" aria-pressed="'+(c.k===on)+
         '" onclick="cardioPick(\''+mode+'\',\''+c.k+'\')">'+cardioFig(c.k)+'<b>'+esc(cardioName(c.k))+'</b></button>').join('')+'</div></div>',
-    bar:cardioBtn(on,t('cardio.next'),"go('cready',{k:'"+on+"',mode:'"+mode+"'"+(p&&p.plan?",plan:"+calArg(p.plan):'')+"})",'cd_next')});
+    bar:cardioBtn(on,t('cardio.next'),"go('cready',{k:'"+on+"',mode:'"+mode+"'"+(p&&p.plan?",plan:"+calArg(p.plan):'')+(p&&p.put?",put:"+calArg(p.put):'')+"})",'cd_next')});
 }
 
 /* ---------- before the start ---------- */
@@ -100,7 +100,8 @@ function viewCardioReady(p){
 /* Finished on the machine already, with nothing started here: straight to the result, its figures from the display. */
 function cardioFinished(k){cardioBegin(k,true)}
 function cardioBegin(k,over){
-  const p=NAV.length?NAV[NAV.length-1].params||{}:{};
+  const p=Object.assign({},NAV.length?NAV[NAV.length-1].params||{}:{});
+  if(p.put&&!p.plan&&!smoRun())p.plan=calPutNow(p.put)||undefined;   // a workout of the library: on today only now that it starts (ui/screen-cal.js)
   if(!smoRun()&&!(over?cardioAfter:cardioStart)(k,Object.assign({at:cardioWhere(k,p.mode),plan:p.plan},cardioLink(Object.assign({},p,{k:k})))))return;
   haptic('success'); while(NAV.length&&/^c(start|ready)$/.test(NAV[NAV.length-1].screen))NAV.pop();
   openRun();                                           // Back from the session is the page it was started from

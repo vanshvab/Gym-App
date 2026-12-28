@@ -19,7 +19,7 @@ function sbBase(p){
   const sp=STW_METRICS[p.sport]?p.sport:'bike';
   /* tpl: a copy of a ready workout to change (the ready workout's own sheet, ui/screen-cal.js) */
   const tp=p.tpl&&calTplKeys(sp).indexOf(p.tpl)>=0?stwFromTpl(p.tpl,sp):null;
-  return{sport:sp,name:'',steps:tp?tp.steps:sbNew(sp),keep:true,date:p.date||'',rep:+p.rep||1};
+  return{sport:sp,name:tp?calTplName(p.tpl,sp):'',steps:tp?tp.steps:sbNew(sp),keep:true,date:p.date||'',rep:+p.rep||1};
 }
 const sbDraft=p=>'sb:'+(p.cal?'c:'+p.cal:p.id?'w:'+p.id:'n:'+(p.sport||'bike')+(p.tpl?':'+p.tpl:''));
 /* from: what was there when the work began, so a draft is never laid over a plan that has changed since; ids are made
