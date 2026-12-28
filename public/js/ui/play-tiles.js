@@ -26,7 +26,7 @@ const pltT=k=>t(k);
 const PLT_ZN=['','zones.z1','zones.z2','zones.z3','zones.z4','zones.z5'];
 const PLT_U={kmh:'ptile.u_kmh',km:'ptile.u_km',m:'ptile.u_m',mh:'ptile.u_mh',w:'ptile.u_w',wkg:'ptile.u_wkg',kj:'ptile.u_kj',bpm:'ptile.u_bpm',pct:'ptile.u_pct',pctMax:'ptile.u_pct',pctRes:'ptile.u_pct',pctThr:'ptile.u_pct'};
 const PLT_CH={kmh:4,km:4,w:3,bpm:3,rpm:3,pct:3,pctMax:3,pctRes:3,pctThr:3,wkg:3,m:3,pace:4,time:4,clock:5,n:1,zone:1};
-const PLT_IC={speed:'plPace',pace:'plPace',dist:'plRoad',time:'plTime',hr:'heart',power:'cafBolt',effort:'effort',cad:'plCad',climb:'plHill',lap:'plLap',step:'step',phone:'phoneUp'};
+const PLT_IC={snow:'trendDown',speed:'plPace',pace:'plPace',dist:'plRoad',time:'plTime',hr:'heart',power:'cafBolt',effort:'effort',cad:'plCad',climb:'plHill',lap:'plLap',step:'step',phone:'phoneUp'};
 const pltFoot=k=>['run','walk','hike'].indexOf(cardioDef(k).mode)>=0;
 const pltIc=(f,k)=>f.how==='step'?'plAvg':f.as==='clock'?'plDay':f.g==='cad'&&pltFoot(k)?'plSteps':f.from==='kmh'&&f.as==='km'?'plRoad':PLT_IC[f.g];
 const pltWin=f=>/^(spd|pace|hr|w|rpm)(3|5|10|30|Avg|Max|Step|Lap|Prev|LapMax)?$/.exec(f.id);
@@ -37,7 +37,7 @@ function pltNum(as,v,s){
   const d=n=>fmtNum(v,{minimumFractionDigits:n,maximumFractionDigits:n});
   if(as==='next')return plrLen(v); if(as==='clock')return smoHM(v);
   if(as==='time'||as==='pace')return fmtClock(as==='pace'?Math.round(v):v);
-  if(as==='kmh'||as==='wkg')return d(1); if(as==='km')return d(v<10?2:1);
+  if(as==='kmh'&&s&&s.sport==='snow')return d(0); if(as==='kmh'||as==='wkg')return d(1); if(as==='km')return d(v<10?2:1);
   return fmtNum(Math.round(v));
 }
 /* {n: the figure, u: its unit, sub: the line under it, at, z}; n '' when it is not known now. */
@@ -63,7 +63,7 @@ function pltTile(x,s,i,pick){
   const f=plfDef(x.id), head='<span class="plt-l">'+icon(pick==null?pltIc(f,s?s.k:'bike'):'plGrip',17)+'<span>'+esc(pltName(x.id))+'</span></span>', at='" data-plt="'+x.id+'" data-st="'+x.st;
   if(x.st==='ask'&&pick==null)return'<button type="button" class="plt plt-ask'+at+'" id="plt_ask" onclick="go(\'trn\')">'+'<span class="plt-l">'+icon(PLT_IC[f.g],26)+'</span><b>'+esc(t(f.from==='hr'?'ptile.connectHr':'ptile.connect'))+'</b>'+icon('fwd',20)+'</button>';
   const g=x.st==='on'&&s?pltFig(x.id,s):{n:'',u:'',sub:pltSaysOf(x.id),at:'',z:0}, lost=x.st==='lost';
-  const body=head+'<span class="plt-v'+pltLong(g.n)+'"><b class="num" id="plt_v'+i+'" style="min-width:'+(PLT_CH[f.as]||0)+'ch">'+esc(lost?'':g.n||(pick==null?'—':''))+'</b><small id="plt_u'+i+'">'+esc(g.u)+'</small></span>'+
+  const body=head+'<span class="plt-v'+pltLong(g.n)+'"><b class="num" id="plt_v'+i+'" style="min-width:'+(s&&s.sport==='snow'&&f.as==='kmh'?2:PLT_CH[f.as]||0)+'ch">'+esc(lost?'':g.n||(pick==null?'—':''))+'</b><small id="plt_u'+i+'">'+esc(g.u)+'</small></span>'+
     (lost?'<strong class="plt-no">'+esc(t('ptile.noSignal'))+'</strong>':'')+
     '<span class="plt-s"><span class="plt-m" id="plt_m'+i+'">'+(lost?'<i class="plt-red" aria-hidden="true"></i>':pltMark(g.at))+'</span><span id="plt_s'+i+'">'+esc(lost?pltAgain(f.from):g.sub)+'</span><span id="plt_z'+i+'" class="plt-zs">'+(g.z?pltPips(g.z):'')+'</span></span>';
   return pick==null?'<div class="plt'+at+'" id="plt_'+i+'" data-at="'+g.at+'">'+body+'</div>':
@@ -82,13 +82,14 @@ const pltExtraCan=k=>k==='ride'&&!!PLT_EXTRA&&(!PLT_EXTRA.can||PLT_EXTRA.can());
 const pltExtra=k=>pltExtraCan(k)&&viewOf('ride.extra','0')==='1';
 function pltExtraSet(v){viewSet('ride.extra',v);haptic('tap');render()}
 function pltPages(r,o,s){
+  if(snowOn(r)&&snowGps())return['main','laps'].concat(plfHas('hr',s)&&plfZones(s)?['hr']:[],['big']);
   if(!pltAny(s))return['main'].concat(o?[]:['laps'],pltExtra(r.c.k)?['extra']:[]);
   return['main'].concat(o?[]:['laps'],plfHas('hr',s)&&plfZones(s)?['hr']:[],['big'],pltExtra(r.c.k)?['extra']:[]);
 }
 const pltPageKey=r=>'ride.page.'+plfKey(r.c.k);
 const pltPage=(r,l)=>{const p=viewOf(pltPageKey(r),'main');return l.indexOf(p)>=0?p:'main'};
 function pltGo(p){const r=smoRun();if(!r)return;viewSet(pltPageKey(r),p);haptic('tap');render()}
-const pltDots=(l,cur)=>l.length<2?'':'<div class="plt-dots" role="group" aria-label="'+esc(t('ptile.pages'))+'">'+l.map(p=>'<button type="button" aria-label="'+esc(p==='extra'?PLT_EXTRA.name():pltT('ptile.p.'+p))+'" aria-pressed="'+(p===cur)+'" data-page="'+p+'" onclick="pltGo(\''+p+'\')"><i></i></button>').join('')+'</div>';
+const pltDots=(l,cur)=>l.length<2?'':'<div class="plt-dots" role="group" aria-label="'+esc(t('ptile.pages'))+'">'+l.map(p=>'<button type="button" aria-label="'+esc(p==='extra'?PLT_EXTRA.name():p==='laps'&&snowOn(smoRun())?t('ptile.g.snow'):pltT('ptile.p.'+p))+'" aria-pressed="'+(p===cur)+'" data-page="'+p+'" onclick="pltGo(\''+p+'\')"><i></i></button>').join('')+'</div>';
 /* The pulse, its zones and the time in each. */
 function pltHrPage(s,r,o){
   const h=hrOn(s.date), z=plfZones(s), top=Math.max(60,z.reduce((a,b)=>a+b,0)), v=plfVal('hr',s), lo=[0,.6,.7,.8,.9].map(p=>Math.ceil(h.max*p-1e-9)), now=v.v==null?0:v.z;
@@ -126,7 +127,7 @@ function pltBigPage(r,o,s){
 function pltNotes(r){
   const g=gpsState(), src=smoSource(), p=x=>'<p class="tiny muted">'+esc(x)+'</p>';
   return(g==='denied'?uiList([uiRow({raw:true,pic:uiPic('locate'),label:esc(t('ptile.gpsNone')),sub:esc(t('ptile.gpsHow')),chev:true,onclick:'gpsHelp()',attr:'id="plt_gps"'})]):'')+
-    (g&&g!=='denied'?storeApp()?'':p(t('ptile.gpsLocked')):['w','rpm','hr','kmh'].some(k=>plfHas(k,pltSrc(r,null))!=='')?'':p(t('cardio.bg')))+
+    (g&&g!=='denied'?storeApp()?'':p(t(snowOn(r)?'ptile.snLocked':'ptile.gpsLocked')):['w','rpm','hr','kmh'].some(k=>plfHas(k,pltSrc(r,null))!=='')?'':p(t('cardio.bg')))+
     (src&&!trnFrom(['hr'])?p(t('ptile.hrLater',{src:src})):'');
 }
 function gpsHelp(){
@@ -137,16 +138,16 @@ function gpsAgain(){closeSheet();if(GPSM.id!=null)navigator.geolocation.clearWat
 
 /* ---------- a ride without a plan ---------- */
 /* Beside the largest number stands its average, once there is one; else what the number says. */
-const pltBeside=(id,s,g)=>{if(id==='tAll')return t('smode.started')+' '+smoHM(s.s0); const a={spd:'spdAvg',pace:'paceAvg',hr:'hrAvg',w:'wAvg',w3:'wAvg'}[id], v=a&&g.n&&pltFig(a,s).n;return v?t(id==='spd'||id[0]==='w'?'ptile.avgVf':'ptile.avgS')+' '+v:g.sub};
+const pltBeside=(id,s,g)=>{if(id==='spd'&&s.sport==='snow')return'';if(id==='tAll')return t('smode.started')+' '+smoHM(s.s0); const a={spd:'spdAvg',pace:'paceAvg',hr:'hrAvg',w:'wAvg',w3:'wAvg'}[id], v=a&&g.n&&pltFig(a,s).n;return v?t(id==='spd'||id[0]==='w'?'ptile.avgVf':'ptile.avgS')+' '+v:g.sub};
 function viewFree(r){
-  const s=pltSrc(r,null), d=cardioDef(r.c.k), pages=pltPages(r,null,s), page=pltPage(r,pages), l=plfTiles(r.c.k,'main',s,pltCan(r));
+  const s=pltSrc(r,null), d=cardioDef(r.c.k), pages=pltPages(r,null,s), page=pltPage(r,pages), l=snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s), snow=snowOn(r);
   const h=l[0], g=h&&h.st==='on'?pltFig(h.id,s):{n:'',u:'',sub:t('ptile.noSignal'),at:''};
   const main=h?'<div class="plt-hero"><div class="plt-top"><span>'+esc(pltName(h.id))+(g.u?', <span id="plt_hu">'+esc(g.u)+'</span>':'')+'</span><span id="plt_hs">'+esc(pltBeside(h.id,s,g))+'</span></div><b class="plt-huge num'+pltHuge(g.n)+'" id="plt_hv" data-id="'+h.id+'">'+esc(g.n||'—')+'</b></div>'+pltGrid(l.slice(1),s,null,1)+pltNotes(r):'';
-  return uiScreen({compact:true,title:page==='laps'?t('ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:pltState(r),right:pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
+  return uiScreen({compact:true,title:page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:pltState(r),right:pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
     body:sportIn(d.fam,'<div class="k-stack plr plr-free" data-key="'+pltKey(l)+'" data-page="'+page+'">'+
-      (page==='laps'?pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main)+pltDots(pages,page)+'</div>')+
+      (page==='main'&&snow?snowHead(s):'')+(page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+pltDots(pages,page)+'</div>')+
       (ST.draft?uiList([uiRow({raw:true,pic:sportPic('gym'),label:esc(t('cardio.toWorkout')),chev:true,onclick:'openLog()',attr:'id="cd_gym"'})]):''),
-    bar:r.tp?cardioRunBar(r,d,true):pltBtn('plLap',uiBtn(t('ptile.lapGo'),'pltLap()','grow primary cd-go',sportAttr(d.fam)+' id="plt_lap"'))+pltBtn('pause',uiBtn(t('cardio.pause'),'cardioTurn()','grow',' id="cd_pause"'))});
+    bar:snow?snowBar(r,d):r.tp?cardioRunBar(r,d,true):pltBtn('plLap',uiBtn(t('ptile.lapGo'),'pltLap()','grow primary cd-go',sportAttr(d.fam)+' id="plt_lap"'))+pltBtn('pause',uiBtn(t('cardio.pause'),'cardioTurn()','grow',' id="cd_pause"'))});
 }
 const pltOpenBtn=(r,page)=>'<button type="button" class="iconbtn plain" id="plt_open" aria-label="'+esc(t('ptile.open'))+'" onclick="pltEdit(\''+r.c.k+'\',\''+page+'\')">'+icon('sliders',22)+'</button>';
 /* The app's own button with a picture before its word. */
@@ -185,13 +186,14 @@ function pltPut(id,v){const e=document.getElementById(id);if(e&&e.textContent!==
 function pltDraw(){
   const box=document.querySelector('.plr[data-key],.ptiles[data-k]'), r=smoRun(); if(!box||!r||!r.c||r.t1)return;
   const o=plrNow(), s=pltSrc(r,o), pages=pltPages(r,o,s), dots=document.querySelectorAll('.plt-dots button').length, edit=box.classList.contains('ptiles');
-  if(!edit&&(box.dataset.key!==pltKey(plfTiles(r.c.k,'main',s,pltCan(r)))||(pages.length>1?pages.length:0)!==dots))return void renderBg();
+  if(!edit&&(box.dataset.key!==pltKey(snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s))||(pages.length>1?pages.length:0)!==dots))return void renderBg();
   document.querySelectorAll('[data-plt][data-st="on"]').forEach(function(e){
     const i=e.id.slice(4), g=pltFig(e.dataset.plt,s), v=document.getElementById('plt_v'+i); if(!v)return;
     pltPut('plt_v'+i,g.n||'—');pltPut('plt_u'+i,g.u);pltPut('plt_s'+i,g.sub); v.parentNode.className='plt-v'+pltLong(g.n);
     if(e.dataset.at!==g.at){e.dataset.at=g.at;document.getElementById('plt_m'+i).innerHTML=pltMark(g.at)}
     const z=document.getElementById('plt_z'+i); if(z.dataset.z!==String(g.z)){z.dataset.z=g.z;z.innerHTML=g.z?pltPips(g.z):''}
   });
+  if(!edit)snowDraw(s);
   if(box.dataset.page==='extra'&&PLT_EXTRA&&PLT_EXTRA.draw)PLT_EXTRA.draw(r,o,s);
   const x=pltStateOf(r), st=document.getElementById('plt_state'); if(st&&x){pltPut2(st.lastChild,x[1]);st.firstChild.className='trn-l '+x[0]}else if(!edit&&!!st!==!!x)return void renderBg();
   const h=document.getElementById('plt_hv'); if(h){const g=pltFig(h.dataset.id,s);pltPutH('plt_hv',g.n||'—');pltPut('plt_hs',g.n?pltBeside(h.dataset.id,s,g):t('ptile.noSignal'))}
@@ -219,6 +221,7 @@ function pltBeat(){
     const live=gpsJoin(trnNowLive(),gpsLive(now)), x=gpsAuto(GPSM.S,r,live.kmh,now);
     if(x==='pause'&&gpsAutoPause(GPSM.S.since)||x==='go'&&cardioGo(now)){PLTSEEN=now;haptic('tap');if(document.querySelector('.plr'))renderBg();return}
   }
+  if(snowOn(r))snowBeat(r,pltSrc(r,null));
   if(!o){const m=pltLapKm(r.c.k)&&lapDue(r,pltSrc(r,null).live.m,pltLapKm(r.c.k));if(m)pltLap(m)}
   pltDark(!!document.querySelector('.plr')&&plfScreenNow(r.c.k,PLTSEEN,now).dim);
   pltDraw();
@@ -256,13 +259,15 @@ if(typeof document!=='undefined'&&document.addEventListener){
 /* ---------- the screen 'ptiles' ---------- */
 const pltTop=()=>{const x=NAV.length&&NAV[NAV.length-1];return x&&(x.screen==='ptiles'||x.screen==='pset')?x.params:{}};
 const pltK=()=>{const r=smoRun(),p=pltTop();return p.k||r&&r.c&&r.c.k||'bike'}, pltPg=()=>pltTop().page==='big'?'big':'main';
-const PLT_GROUPS=['speed','pace','dist','time','hr','power','effort','cad','climb','lap','step','phone'];
+const PLT_GROUPS=['snow','speed','pace','dist','time','hr','power','effort','cad','climb','lap','step','phone'];
 /* Pace belongs to feet and water, watts to the bike; the rest to everybody. Outdoors only: the climb and the GPS. */
-const pltGroups=k=>{const m=plfSport(k);return PLT_GROUPS.filter(g=>g==='pace'?m!=='bike':g==='speed'?m!=='swim':g==='power'?m==='bike'||m==='other':g==='climb'?gpsOut(k)&&gpsCan():true)};
+/* On snow the way and the climb are the lifts', and a lap is a run. */
+const PLT_SNOW=['snow','speed','time','hr','effort','climb','phone'], pltHere=(f,k)=>!(plfSport(k)==='snow'&&/^(up|upLap|upRate|wThr|tLeft|tEnd)$/.test(f.id));
+const pltGroups=k=>{const m=plfSport(k);return PLT_GROUPS.filter(g=>m==='snow'?PLT_SNOW.indexOf(g)>=0&&(gpsCan()||g!=='snow'&&g!=='climb'):g==='snow'?false:g==='pace'?m!=='bike':g==='speed'?m!=='swim':g==='power'?m==='bike'||m==='other':g==='climb'?gpsOut(k)&&gpsCan():true)};
 /* What only the phone's GPS can say is offered while it may be read. */
 const pltOffers=f=>gpsCan()||!/^(acc|gap|set|alt|up|down|grade)$/.test(f.from);
 /* Speed comes from GPS or a sensor: with neither there is no stop to see and no kilometre to count. */
-const pltMoves=k=>gpsOut(k)&&(gpsCan()||!!trnLink());
+const pltMoves=k=>gpsOut(k)&&plfSport(k)!=='snow'&&(gpsCan()||!!trnLink());
 function pltPick(i){if(PLTDRAG)return;const p=pltTop();p.i=i;p.g='';haptic('tap');render()}
 function pltGroup(g){pltTop().g=g;haptic('tap');render()}
 function pltChoose(id){plfPut(pltK(),pltPg(),pltTop().i||0,id);haptic('tap');render()}
@@ -290,7 +295,7 @@ const pltRunOf=k=>{const r=smoRun();return r&&r.c&&!r.t1&&r.c.k===k?r:null};
 const pltPauseBar=run=>run?pltBtn(run.tp?'play':'pause',uiBtn(t(run.tp?'cardio.go':'cardio.pause'),'cardioTurn()','grow',' id="cd_pause"')):'';
 function viewPtiles(){
   const p=pltTop(), k=pltK(), pg=pltPg(), run=pltRunOf(k), o=run?plrNow():null, s=run?pltSrc(run,o):null, L=plfLayout(k,pg), ids=L.ids.slice(0,L.n), i=Math.min(p.i||0,L.n-1), id=ids[i],
-    groups=pltGroups(k), favs=plfFavs(), g=p.g||(groups.indexOf(plfDef(id).g)>=0?plfDef(id).g:groups[0]), list=g==='fav'?favs:PLF_LIST.filter(f=>f.g===g).map(f=>f.id), was=p.was||'';
+    groups=pltGroups(k), favs=plfFavs(), g=p.g||(groups.indexOf(plfDef(id).g)>=0?plfDef(id).g:groups[0]), list=g==='fav'?favs:PLF_LIST.filter(f=>f.g===g&&pltHere(f,k)).map(f=>f.id), was=p.was||'';
   const n=pg==='big'?[1,2,3]:[2,4,6,8], ns=n.indexOf(L.n)>=0?n:n.concat(L.n).sort((a,b)=>a-b), w=o&&!o.pos.end?plrWords(o):null, gr=w&&o.x.src==='stw'?calGraph(o.x,56):'', m=w?plrMark(o).toFixed(2)+'%':'';
   const btn=(l,on,to,bid,ml)=>'<button type="button" class="iconbtn" id="'+bid+'" aria-label="'+esc(t(l))+'"'+(on?'':' disabled')+(ml?' data-ml':'')+' onclick="pltMoveTo('+i+','+to+')">'+icon('fwd',20)+'</button>';
   return uiScreen({compact:true,title:t(pg==='big'?'ptile.p.big':'ptile.tiles'),left:'<button type="button" class="plt-hb" id="plt_was" onclick="pltAsWas()"'+(pltKept(k,pg)===was?' disabled':'')+'>'+esc(t('ptile.asWas'))+'</button>',
@@ -330,7 +335,7 @@ const PLT_SCR={on:['ptile.scr_on','ptile.scr_onS'],dim:['ptile.scr_dim','ptile.s
 /* A small drawing of the set: on a ride without a plan the first figure is the large one. */
 const pltMini=(n,hero)=>'<span class="plt-mini" aria-hidden="true">'+(hero?'<i class="x w"></i>':'')+Array.from({length:Math.min(n,6)-(hero?1:0)},(v,i)=>'<i'+(!hero&&i<2?' class="x"':'')+'></i>').join('')+'</span>';
 function viewPset(){
-  const k=pltK(), d=cardioDef(k), run=pltRunOf(k), L=plfLayout(k), ids=L.ids.slice(0,L.n), scr=plfScreen(k), out=gpsOut(k), sets=Object.keys(PLF_SETS).filter(x=>(plfSport(k)==='bike'||x!=='steps')&&(x!=='hills'||gpsCan())), cur=sets.find(x=>PLF_SETS[x].join()===ids.join()), ready=!smoRun()&&NAV.some(x=>x.screen==='cready'), bike=d.mode==='bike';
+  const k=pltK(), d=cardioDef(k), run=pltRunOf(k), L=plfLayout(k), ids=L.ids.slice(0,L.n), scr=plfScreen(k), out=gpsOut(k), sets=Object.keys(PLF_SETS).filter(x=>/^snow/.test(x)!==(plfSport(k)==='snow')?false:(plfSport(k)==='bike'||x!=='steps')&&(x!=='hills'||gpsCan())), cur=sets.find(x=>PLF_SETS[x].join()===ids.join()), ready=!smoRun()&&NAV.some(x=>x.screen==='cready'), bike=d.mode==='bike';
   const row=(l,sub,on,js,a)=>'<button type="button" class="plt-sc" '+a+' onclick="'+js+'"><span><b>'+esc(l)+'</b><small>'+esc(sub)+'</small></span>'+(on?icon('check',24):'')+'</button>';
   const said=x=>{const f=plfDef(x);return(pltWin(f)&&f.how!=='now'&&f.how!==PLF.NOW?pltName(x)+' ('+pltSaysOf(x)+')':pltName(x)).toLowerCase()};
   return uiScreen({compact:true,title:ready?t(bike?'ptile.beforeRide':'cardio.before'):t('ptile.screen'),body:sportIn(d.fam,'<div class="k-stack pset" data-k="'+k+'">'+
@@ -352,7 +357,7 @@ function pltStart(){
 function pltOpenG(g){viewSet('ptile.open',viewOf('ptile.open','')===g?'':g);haptic('tap');render()}
 if(typeof searchDef==='function')searchDef('ptile',{title:()=>t('ptile.all'),placeholder:()=>t('ptile.find'),body:function(q){
   let n=NAV.length-1; while(n>=0&&NAV[n].screen!=='ptiles')n--; const p=n>=0?NAV[n].params:{}, k=p.k||'bike', gs=pltGroups(k), w=q.trim().toLowerCase().split(/\s+/).filter(Boolean), cur=plfLayout(k,p.page).ids[p.i||0], run=pltRunOf(k), s=run?pltSrc(run,plrNow()):null;
-  const all=PLF_LIST.filter(f=>gs.indexOf(f.g)>=0&&pltOffers(f)), row=f=>pltRow(f.id||f,cur,s,'pltFound',true), wrap=h=>sportIn(cardioDef(k).fam,'<div class="k-stack plt-cat">'+h+'</div>');
+  const all=PLF_LIST.filter(f=>gs.indexOf(f.g)>=0&&pltOffers(f)&&pltHere(f,k)), row=f=>pltRow(f.id||f,cur,s,'pltFound',true), wrap=h=>sportIn(cardioDef(k).fam,'<div class="k-stack plt-cat">'+h+'</div>');
   if(w.length){
     const l=all.filter(f=>w.every(x=>(pltName(f.id)+' '+pltSaysOf(f.id)+' '+pltT('ptile.g.'+f.g)).toLowerCase().indexOf(x)>=0));
     return l.length?wrap('<div class="plt-rows">'+l.map(row).join('')+'</div>'):'<p class="sm muted">'+esc(t('ptile.none'))+'</p>';

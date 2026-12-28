@@ -89,6 +89,24 @@ The Developer Program Agreement forbids passing End User Data to a third party's
 Attribution follows the API Brand Guidelines: "Garmin [device model]" (`garminSrc`), at the top of the Recovery card,
 in activity rows and on the Garmin screen.
 
+## Days on snow: where the runs come from
+
+One record for every source: `down`, `vmax`, `runs`, `rideT`, `liftT`, `prof` (`public/js/domain/snow-runs.js`). A second source of the same day fills what is missing and never makes a second record.
+
+| Source | Fills by itself | State |
+|---|---|---|
+| Starter push of the activity summary | the day, its length, climb, pulse; descent and top speed only once `GARMIN_SNOW_FIELDS` names Garmin's fields | names are inside the Developer Portal and were not seen in a real push, so they are not guessed |
+| Starter push of the original file | runs, lifts, line of the day | NOT built. Garmin's public page says "Activity data files in .FIT, GPX, and .TCX formats are available for complete activity details"; the shape of that push is in the portal. The reader (`fitActivity` → `snowOf`) is ready for it |
+| Personal API (accounts of `GARMIN_PERSONAL_EMAILS`) | runs, lifts, line: after a sync the phone asks for the original file of four days at a time (`GET /api/integrations/garmin/personal/file/<id>` → Garmin's `download-service/files/activity/<id>`, the path of its own public client) | built, checked against a stand-in only |
+| Garmin's archive ("Export your data") | the whole history in one import | built, checked on a constructed archive |
+| A .FIT or .GPX of one day (Garmin, Slopes) | that day | built, checked on constructed files |
+
+To switch on, by the holder of the Garmin developer account:
+1. Copy the summary's names for total descent and maximum speed (m/s) from the portal's Activity API page (or from a recorded push, `GARMIN_CAPTURE`) into the variable `GARMIN_SNOW_FIELDS`: `{"down":"<name>","vmax":"<name>"}`. Empty = off.
+2. On the portal's endpoint page, see whether the app may receive activity files or details, and send the page's description of that push: the webhook is written from it.
+
+**Not checked on a real day on snow.** No recording under a licence that allows it here was found, so the four numbers that tell runs from lifts (S580) were tried on constructed days only. Needed: one real .FIT of a resort day ("Export Original" in Garmin Connect), the same day from Slopes, and one backcountry day.
+
 ## Recording real payloads (`GARMIN_CAPTURE`)
 
 `GARMIN_CAPTURE = "1"` (wrangler.toml, both envs) records the own pushes of the accounts on `GARMIN_PERSONAL_EMAILS`, de-identified: the user id becomes

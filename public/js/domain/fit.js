@@ -144,13 +144,16 @@ const FIT_RIDE={
   0:{0:1,1:1},                                          // file_id: type, manufacturer
   12:{0:1,1:1},                                         // sport
   34:{5:1},                                             // activity: local_timestamp
-  18:{2:1,5:1,6:1,7:1,8:1,9:1,11:1,16:1,17:1,18:1,20:1,22:1,34:1,44:1},   // session
+  18:{2:1,5:1,6:1,7:1,8:1,9:1,11:1,15:1,16:1,17:1,18:1,20:1,22:1,23:1,34:1,44:1,125:1},   // session
   19:{2:1,7:1,8:1,9:1,15:1,17:1,19:1,21:1},             // lap
-  20:{2:1,3:1,4:1,5:1,7:1,78:1}                         // record
+  20:{2:1,3:1,4:1,5:1,6:1,7:1,73:1,78:1},               // record
+  312:{0:1,1:1,2:1,9:1,14:1,25:1}                  // split: the runs and lifts a watch counted itself
 };
 /* FIT manufacturer number -> the name people know; another maker: no name. @source S273 */
 const FIT_MAKER={1:'Garmin',23:'Suunto',32:'Wahoo',69:'Stages',70:'Sigma',89:'Tacx',107:'Magene',115:'iGPSPORT',123:'Polar',
   258:'Lezyne',260:'Zwift',265:'Strava',267:'Bryton',289:'Hammerhead',294:'COROS'};
+/* split_type of the profile that is a run down or a lift; the rest (a climb, a walk, standing) is neither. @source S581 */
+const FIT_SPLIT={28:'lift',29:'run'};
 /* Below this a FIT time counts from when the device was switched on, not from a date. @source S273 */
 const FIT_SYSTEM_TIME=0x10000000;
 /* -> null (not FIT) | {fmt, kind, dev, off, legs:[{key, start, timer, ...}], cut}
@@ -159,12 +162,13 @@ const FIT_SYSTEM_TIME=0x10000000;
 function fitActivity(u8){
   const o={fmt:'fit',kind:null,dev:'',off:null,legs:[],cut:false}, ses=[],laps=[],recs=[];
   let sport=null,act=null;
-  const div=(x,k)=>x==null?null:x/k;
+  const div=(x,k)=>x==null?null:x/k, kmh=(a,b)=>{const x=a!=null?a:b;return x==null||Array.isArray(x)?null:x/1000*3.6}, splits=[];
   const w=fitWalk(u8,FIT_RIDE,(g,m)=>{
     if(g===20){
-      if(m[253]!=null)recs.push({t:m[253],hr:m[3],cad:m[4],km:div(m[5],100000),pw:m[7],alt:m[78]!=null?m[78]/5-500:(m[2]!=null?m[2]/5-500:null)});
+      if(m[253]!=null)recs.push({t:m[253],hr:m[3],cad:m[4],km:div(m[5],100000),pw:m[7],alt:m[78]!=null?m[78]/5-500:(m[2]!=null?m[2]/5-500:null),v:kmh(m[73],m[6])});
     }else if(g===19)laps.push({at:m[2],s:div(m[8]!=null?m[8]:m[7],1000),km:div(m[9],100000),hr:m[15],cad:m[17],pw:m[19],up:m[21]});
     else if(g===18)ses.push(m);
+    else if(g===312){const k=FIT_SPLIT[m[0]];if(k)splits.push({k:k,at:m[9],s:div(m[1]!=null?m[1]:m[2],1000),down:m[14],v:kmh(m[25])})}
     else if(g===12){if(!sport)sport=m}
     else if(g===34){if(!act)act=m}
     else if(o.kind==null){o.kind=m[0];o.dev=FIT_MAKER[m[1]]||''}
@@ -182,17 +186,17 @@ function fitActivity(u8){
   }
   const real=t=>t==null||(t<FIT_SYSTEM_TIME&&shift===FIT_EPOCH)?null:t+shift;
   recs.forEach(r=>{r.t=real(r.t)});
-  laps.forEach(l=>{l.at=real(l.at)});
+  laps.forEach(l=>{l.at=real(l.at)}); splits.forEach(x=>{x.at=real(x.at)});
   const s0=sport||{};
   ses.map(m=>({key:fitSportKey(m[5]!=null?m[5]:s0[0],m[6]!=null?m[6]:(ses.length===1?s0[1]:null)),
-      start:real(m[2]),timer:div(m[8]!=null?m[8]:m[7],1000),km:div(m[9],100000),kcal:m[11],hr:m[16],hrMax:m[17],cad:m[18],pw:m[20],up:m[22],np:m[34],
+      start:real(m[2]),timer:div(m[8]!=null?m[8]:m[7],1000),km:div(m[9],100000),kcal:m[11],hr:m[16],hrMax:m[17],cad:m[18],pw:m[20],up:m[22],down:m[23],vmax:kmh(m[125],m[15]),np:m[34],
       pool:div(m[44],100)}))
     .sort((a,b)=>(a.start||0)-(b.start||0)).forEach(l=>o.legs.push(l));
   if(!o.legs.length&&recs.length)o.legs.push({key:fitSportKey(s0[0],s0[1]),start:recs[0].t});
   o.legs.forEach((l,i)=>{
     const next=o.legs[i+1], mine=t=>o.legs.length===1||(t!=null&&(i===0||t>=l.start)&&(!next||t<next.start));
     if(l.start==null&&o.legs.length===1){const r=recs.find(x=>x.t!=null);if(r)l.start=r.t}      // totals with no time: the trace knows it
-    l.recs=recs.filter(r=>r.t!=null&&mine(r.t)); l.laps=laps.filter(x=>mine(x.at));
+    l.recs=recs.filter(r=>r.t!=null&&mine(r.t)); l.laps=laps.filter(x=>mine(x.at)); l.splits=splits.filter(x=>x.at!=null&&mine(x.at));
   });
   return o;
 }

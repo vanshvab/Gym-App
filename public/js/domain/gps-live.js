@@ -62,7 +62,8 @@ function gpsSunset(t,lat,lon){
 /* S: {since, go} in memory. 'pause' once it has stood for WAIT seconds, 'go' when it moves again, '' nothing to do. Only a
    pause that came by itself ends by itself: Pause tapped by hand is the person's word. */
 function gpsAuto(S,r,kmh,now){
-  if(!r||!r.c||r.t1||kmh==null){S.since=null;S.go=0;return''}
+  if(!r||!r.c||r.t1||kmh==null||cardioDef(r.c.k).mode==='snow'){      // a lift and its queue are part of a day on snow
+    S.since=null;S.go=0;return''}
   const stands=kmh<(GPS.STOP[cardioDef(r.c.k).mode]||GPS.STOP.other);
   if(r.tp){S.since=null;if(!r.c.auto)return'';S.go=stands?0:(S.go||0)+1;if(S.go<2)return'';S.go=0;return'go'}
   S.go=0; if(!stands){S.since=null;return''}

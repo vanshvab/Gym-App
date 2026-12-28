@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts;
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','core/gear-keep.js','domain/muscles.js','domain/catalog.js',
-  'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/act-merge.js','domain/gear.js','data/sync.js'];
+  'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/snow-runs.js','domain/act-merge.js','domain/gear.js','data/sync.js'];
 let NOW=new Date(2026,4,1,12,0,0).getTime();
 class FakeDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW)}static now(){return NOW}}
 const mem={}, ctx={console,Math,Date:FakeDate,JSON,Object,Array,String,Number,Intl,setTimeout,clearTimeout,navigator:{languages:['en-US']},window:{addEventListener(){}},document:{addEventListener(){}},
