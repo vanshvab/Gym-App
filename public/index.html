@@ -7055,6 +7055,7 @@ input[inputmode=decimal],input[inputmode=numeric],input[type=number]{color:var(-
 input[inputmode=decimal]::placeholder,input[inputmode=numeric]::placeholder,input[type=number]::placeholder{color:var(--ph);font-weight:400}
 input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
+.k-fcount{align-self:flex-end;font-size:var(--fs-sm);color:var(--fg-2);font-variant-numeric:tabular-nums}.k-fcount.full{color:var(--warn)}
 /* A person's own text of several lines: drawn with its line breaks and indents (a programme's note, an exercise note). */
 .k-note{white-space:pre-wrap;overflow-wrap:anywhere}
 .k-area{resize:none;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -7066,6 +7067,144 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
 .k-btn.danger{color:var(--bad)}
+/* ---------- giving Pro, and opening a gift (ui/screen-gift.js; Ivan, 28 Dec 06:54, of box C: «Клас, мені подобається») ---------- */
+.gf .k-body{gap:var(--sp-5)}
+.gf .k-bar .k-btn{width:100%}
+html:has(.gf[data-step="open"]),html:has(.gf[data-step="open"]) body{background:#000}
+.gf[data-step="open"] .k-back{color:#F5F5F7}
+.gf-hero{margin:0;border-radius:var(--r);overflow:hidden;background:#000;color:#fff}
+.gf-hero img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 72%;display:block}
+.gf-hero figcaption{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-4) var(--sp-5) var(--sp-5)}
+.gf-hero b{font:700 var(--fs-xl)/1.2 var(--font-display)}
+.gf-hero span{font-size:var(--fs-md);color:rgba(255,255,255,.8)}
+.gf-lead{margin:0;color:var(--fg-2);font-size:var(--fs-md)}
+.gf-fine{margin:0;color:var(--fg-3);font-size:var(--fs-sm)}
+.gf-soon{margin:0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);background:var(--tile);color:var(--fg);font-size:var(--fs-md)}
+.gf-ava{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--tile-2);color:var(--fg);font-weight:700;font-size:var(--fs-md)}
+.gf-len{display:flex;flex-direction:column;gap:var(--sp-2)}
+.gf-opt{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:64px;padding:var(--sp-3) var(--sp-4);border-radius:16px;background:var(--tile);border:2px solid transparent;color:var(--fg);text-align:left}
+.gf-opt.on{border-color:var(--fg)}
+.gf-opt .m{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.gf-opt .m b,.gf-opt .p b{font-size:var(--fs-lg);font-weight:600}
+.gf-opt .m span{font-size:var(--fs-sm);color:var(--fg-2)}
+.gf-opt .p{display:flex;flex-direction:column;gap:2px;align-items:flex-end;text-align:right}
+.gf-save{font-size:var(--fs-sm);font-weight:700;padding:1px 6px;border-radius:6px;background:var(--ctl);color:var(--fg)}
+.gf-card{border-radius:var(--r);overflow:hidden;background:#000;color:#fff}
+.gf-card img{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% 52%;display:block}
+.gf-card .tx{display:flex;flex-direction:column;gap:6px;padding:var(--sp-4) var(--sp-5) var(--sp-5);background:#0b0b0d}
+.gf-card .oc{font-size:var(--fs-sm);color:rgba(255,255,255,.74)}
+.gf-card .t{font:700 var(--fs-xl)/1.2 var(--font-display)}
+/* Occasions and other lengths: a slider whose next item always peeks out, so the ones past the edge are seen to exist. */
+#seg-gift-oc .k-segrow,#seg-gift-more .k-segrow{grid-auto-columns:minmax(calc((100vw - 56px)/3.4),max-content)}
+/* The opening is the whole screen: the tab bar steps aside so the words and the buttons stand clear. */
+html:has(.gf[data-step="open"]) nav.tabbar{display:none}
+.gf-note{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-2)}
+.gf-from{display:flex;align-items:center;gap:var(--sp-3)}
+.gf-from .gf-ava{width:44px;height:44px;flex:none;border-radius:12px;overflow:hidden}
+.gf-from .gf-ava img{width:100%;height:100%;object-fit:cover}
+.gf-from>span{display:flex;flex-direction:column;min-width:0}
+.gf-from b{font-weight:600;font-size:var(--fs-lg);color:#F5F5F7}
+.gf-from>span>span{font-size:var(--fs-sm);color:#B4B4BC}
+.gf-note .msg{font-size:var(--fs-md);line-height:1.45;color:#F5F5F7;padding:var(--sp-3) var(--sp-4);background:rgba(255,255,255,.08);border-radius:12px;overflow-wrap:anywhere}
+.gf-note .msg.ph{color:#9A9AA2;font-style:italic}
+.gf-hint .gf-ava{align-self:center;width:56px;height:56px;border-radius:14px;overflow:hidden;margin-bottom:var(--sp-2)}
+.gf-words .gf-from{align-self:center}
+.gf-hint .gf-ava img{width:100%;height:100%;object-fit:cover}
+/* opening: the scene is black in both themes, as the box was drawn on black */
+.gf[data-step="open"] .k-screen{background:#000;color:#F5F5F7}
+.gf-open{--ease:cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);text-align:center;overflow:hidden}
+.gf-hint{display:flex;flex-direction:column;gap:var(--sp-1);transition:opacity .35s,transform .35s}
+.gf-hint b{font:700 20px/1.25 'Unbounded',var(--font-display)}
+.gf-hint span{color:#B4B4BC;font-size:var(--fs-md)}
+.gf-open.open .gf-hint{opacity:0;transform:translateY(-8px)}
+.gf-sc{position:relative;width:300px;height:300px;flex:none;margin-top:96px}
+/* Once the box is gone the stage gives back the room it kept for it, so the words and the buttons stand above the fold. */
+.gf-open.open .gf-sc{height:136px;margin-top:48px;transition:height .5s 2.2s var(--ease),margin-top .5s 2.2s var(--ease)}
+.gf-open.done .gf-sc{transition:none}
+.gf-sc>*,.gf-boxl>*{position:absolute}
+.gf-floor{left:12%;right:12%;top:84%;height:12%;background:radial-gradient(closest-side,rgba(118,80,232,.22),rgba(118,80,232,0));filter:blur(8px);animation:gf-enter .9s var(--ease) both}
+.gf-boxl{inset:0;animation:gf-enter .9s var(--ease) both,gf-float 3.4s 1s ease-in-out infinite}
+.gf-boxl img{left:-12%;top:-12%;width:124%;height:124%;display:block;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 70%,transparent 99%);mask:radial-gradient(closest-side,#000 70%,transparent 99%)}
+.gf-lid img{-webkit-mask:none;mask:none;position:absolute}
+.gf-closed{z-index:3}.gf-lid{z-index:2}.gf-base{z-index:0}.gf-inner,.gf-bloom{z-index:1}
+.gf-tap{left:16%;top:14%;width:68%;height:72%;border-radius:20px;z-index:6;background:none}
+.gf-tap:focus-visible{outline:2px solid #C9B8FF;outline-offset:6px}
+.gf-open.open .gf-tap{pointer-events:none}
+.gf-seam{left:12%;right:12%;top:56%;height:14%;background:radial-gradient(closest-side,rgba(169,139,255,.6),rgba(118,80,232,0));filter:blur(10px);opacity:.15;mix-blend-mode:screen;animation:gf-seam 3.4s 1s ease-in-out infinite;pointer-events:none}
+.gf-inner{inset:0;clip-path:polygon(13.8% 51%,50% 35.2%,86.1% 51%,50.4% 68.8%);background:radial-gradient(55% 45% at 50% 52%,rgba(200,182,255,.7),rgba(130,95,250,.45) 50%,rgba(118,80,232,0));mix-blend-mode:screen;opacity:0}
+.gf-lid{inset:0;transform-origin:50% 40%}
+.gf-bloom{left:50%;top:53%;width:120%;height:120%;margin:-60% 0 0 -60%;background:radial-gradient(closest-side,rgba(235,228,255,.85),rgba(150,120,255,.35) 35%,rgba(118,80,232,0) 70%);opacity:0;transform:scale(.2);mix-blend-mode:screen;pointer-events:none}
+.gf-rays{left:50%;top:52%;width:200%;height:200%;margin:-100% 0 0 -100%;opacity:0;pointer-events:none;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg,rgba(169,139,255,.13) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 70%);mask:radial-gradient(closest-side,#000 10%,transparent 70%)}
+.gf-clip{inset:0;perspective:900px;clip-path:polygon(-60% -200%,160% -200%,160% 51%,86.1% 51%,50.4% 68.8%,13.8% 51%,-60% 51%);pointer-events:none}
+.gf-clip>*{position:absolute}
+.gf-beam{left:14%;width:72%;bottom:47%;height:150%;transform-origin:50% 100%;transform:scaleY(0);opacity:0;background:linear-gradient(to top,rgba(215,200,255,.75),rgba(118,80,232,.28) 45%,rgba(118,80,232,0));-webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 35%,transparent 100%);mask:radial-gradient(50% 100% at 50% 100%,#000 35%,transparent 100%);mix-blend-mode:screen}
+#gf_dust{left:-20%;top:-120%;width:140%;height:180%}
+.gf-pass{left:-10px;top:-76px;width:320px;height:200px;border-radius:20px;color:#fff;overflow:hidden;opacity:0;text-align:left;transform:translateY(246px) scale(.46);background:radial-gradient(120% 90% at 100% 0%,rgba(118,80,232,.55),rgba(118,80,232,0) 60%),linear-gradient(145deg,#1b1533 0%,#0c0b12 60%,#151025 100%);box-shadow:0 0 0 1px rgba(169,139,255,.35) inset,0 24px 70px rgba(118,80,232,.35)}
+.gf-pass>*{position:absolute}
+.gf-pass .wm{left:22px;top:20px;font:800 14px 'Unbounded',var(--font-display);letter-spacing:.06em;opacity:.9}
+.gf-pass .big{left:22px;top:54px;font:800 62px/1 'Unbounded',var(--font-display);letter-spacing:-.02em;background:linear-gradient(180deg,#fff 30%,#C9B8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gf-pass .len{left:24px;top:124px;font-weight:600;font-size:var(--fs-lg)}
+.gf-pass .bt{left:24px;right:22px;bottom:16px;display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-sm);color:rgba(255,255,255,.76)}
+.gf-pass::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-130%)}
+.gf-words,.gf-after{display:flex;flex-direction:column;gap:var(--sp-2);width:100%}
+.gf-words>*,.gf-after>*{opacity:0;transform:translateY(14px)}
+.gf-words .oc{font:700 var(--fs-xl)/1.25 'Unbounded',var(--font-display)}
+.gf-words .msg{font-size:var(--fs-md);line-height:1.45;color:rgba(255,255,255,.92)}
+.gf-after .gf-fine{color:#B4B4BC}.gf-after .gf-fine b{color:#F5F5F7;font-weight:600}
+.gf-after .k-btn.primary{background:#F5F5F7;color:#08080A}
+.gf-after .k-btn:not(.primary){background:rgba(255,255,255,.10);color:#F5F5F7}
+/* the sequence, in seconds after the tap */
+.gf-open.open .gf-boxl{animation:gf-antic .5s cubic-bezier(.4,0,.2,1) both,gf-boxout .45s 1.85s cubic-bezier(.5,0,.75,0) forwards}
+.gf-open.open .gf-floor{animation:gf-floorp .5s ease-in-out both,gf-fade .5s 1.95s forwards}
+.gf-open.open .gf-closed{animation:gf-fade .1s .4s linear forwards}
+.gf-open.open .gf-seam{animation:gf-on .4s ease-in forwards,gf-fade .3s .5s forwards}
+.gf-open.open .gf-lid{animation:gf-lidup 1.2s .44s cubic-bezier(.22,.8,.3,1) forwards}
+.gf-open.open .gf-lid img{animation:gf-blur .5s .75s ease-in forwards}
+.gf-open.open .gf-bloom{animation:gf-bloom .9s .46s cubic-bezier(.2,.8,.3,1) forwards}
+.gf-open.open .gf-rays{animation:gf-on .8s .6s ease-out forwards,gf-spin 8s .6s linear infinite,gf-fade .8s 2s ease-in forwards}
+.gf-open.open .gf-inner{animation:gf-on .5s .44s ease-out forwards,gf-fade .5s 2s ease-in forwards}
+.gf-open.open .gf-beam{animation:gf-beam .9s .52s var(--ease) forwards,gf-fade .7s 2.05s ease-in forwards}
+.gf-open.open #gf_dust{animation:gf-fade .5s 1.95s ease-in forwards}
+.gf-open.open .gf-clip{animation:gf-unclip .01s 1.85s forwards}
+.gf-open.open .gf-pass{animation:gf-passup 1.05s .9s cubic-bezier(.2,1,.3,1) forwards,gf-passbig .8s 1.85s cubic-bezier(.3,.9,.3,1) forwards}
+.gf-open.open .gf-pass::after{animation:gf-shine 1.1s 2.6s ease-out forwards}
+.gf-open.open .gf-words>*,.gf-open.open .gf-after>*{animation:gf-up .55s var(--ease) forwards}
+.gf-open.open .gf-words>*:nth-child(1){animation-delay:2.5s}.gf-open.open .gf-words>*:nth-child(2){animation-delay:2.6s}.gf-open.open .gf-words>*:nth-child(3){animation-delay:2.7s}
+.gf-open.open .gf-after>*:nth-child(1){animation-delay:2.75s}.gf-open.open .gf-after>*:nth-child(2){animation-delay:2.85s}.gf-open.open .gf-after>*:nth-child(3){animation-delay:2.95s}
+/* opened already (drawn again after Accept): the card stands, nothing plays again */
+.gf-open.done *{animation:none!important}
+.gf-open.done .gf-boxl,.gf-open.done .gf-floor,.gf-open.done .gf-rays,.gf-open.done .gf-hint{opacity:0}
+.gf-open.done .gf-clip{clip-path:none}
+.gf-open.done .gf-pass{opacity:1;transform:none}
+.gf-open.done .gf-words>*,.gf-open.done .gf-after>*{opacity:1;transform:none}
+@keyframes gf-enter{from{opacity:0;transform:translateY(36px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes gf-float{0%,100%{transform:none}50%{transform:translateY(-5px)}}
+@keyframes gf-seam{0%,100%{opacity:.1}50%{opacity:.35}}
+@keyframes gf-on{to{opacity:1}}
+@keyframes gf-antic{0%{transform:none}30%{transform:translateY(6px) scale(1.035,.94)}52%{transform:translateY(-4px) scale(.985,1.03) rotate(-1.5deg)}72%{transform:rotate(1.2deg)}100%{transform:none}}
+@keyframes gf-floorp{30%{transform:scaleX(1.08);opacity:1}}
+@keyframes gf-lidup{0%{transform:none}32%{transform:translate(-2%,-30%) rotate(-6deg)}46%{transform:translate(-4%,-34%) rotate(-8deg)}100%{transform:translate(-34%,-160%) rotate(-26deg);opacity:0}}
+@keyframes gf-blur{to{filter:blur(1.5px)}}
+@keyframes gf-bloom{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@keyframes gf-spin{to{rotate:360deg}}
+@keyframes gf-beam{to{transform:scaleY(1);opacity:1}}
+@keyframes gf-fade{to{opacity:0}}
+@keyframes gf-unclip{to{clip-path:polygon(-60% -200%,160% -200%,160% 300%,86.1% 300%,50.4% 300%,13.8% 300%,-60% 300%)}}
+@keyframes gf-boxout{to{transform:translateY(70px) scale(.94);opacity:0}}
+@keyframes gf-passup{0%{opacity:1;transform:translateY(246px) scale(.46) rotateX(30deg)}100%{opacity:1;transform:translateY(34px) scale(.58) rotateX(0)}}
+@keyframes gf-passbig{from{opacity:1;transform:translateY(34px) scale(.58)}to{opacity:1;transform:none}}
+@keyframes gf-up{to{opacity:1;transform:none}}
+@keyframes gf-shine{to{transform:translateX(130%)}}
+@media(prefers-reduced-motion:reduce){
+  .gf-boxl,.gf-seam,.gf-floor{animation:none!important}
+  .gf-open.open .gf-boxl,.gf-open.open .gf-floor{animation:gf-fade .3s forwards!important}
+  .gf-open.open .gf-bloom,.gf-open.open .gf-rays,.gf-open.open .gf-beam,.gf-open.open .gf-inner{display:none}
+  .gf-open.open .gf-clip{clip-path:none}
+  .gf-open.open .gf-pass{animation:gf-on .4s forwards!important;transform:none}
+  .gf-open.open .gf-words>*,.gf-open.open .gf-after>*{animation:gf-on .3s .2s forwards!important;transform:none}
+  .gf-open.open .gf-pass::after{display:none}
+}
+
 /* ---------- OVERHUMAN Pro (ui/screen-pro.js; Ivan, 22 Dec: «треба всюди покращити візуал») ----------
    The violet weight plate is the sign of Pro. One large picture leads each state and stands on the page itself, a few
    large words under it, never on it. --pro is the plate's own violet: white on it reads at 7:1. No tab bar here. */
@@ -8534,6 +8673,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/forwork.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gear.js"></script>
+<script src="js/data/strings/gift.js"></script>
 <script src="js/data/strings/guide.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/ill.js"></script>
@@ -8746,6 +8886,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/supplements.js"></script>
 <script src="js/domain/supp-safety.js"></script>
 <script src="js/domain/photo-nsfw.js"></script>
+<script src="js/domain/gift.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
 <script src="js/data/ai-feat.js"></script>
@@ -8884,6 +9025,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-claude.js"></script>
 <script src="js/ui/screen-own-api.js"></script>
 <script src="js/ui/screen-pro.js"></script>
+<script src="js/ui/screen-gift.js"></script>
 <script src="js/ui/screen-connect.js"></script>
 <script src="js/ui/export-tables.js"></script>
 <script src="js/ui/screen-erase.js"></script>
