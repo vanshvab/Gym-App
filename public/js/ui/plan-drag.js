@@ -23,7 +23,7 @@ const PD_HOLD=380, PD_SLOP=8, PD_EDGE=72, PD_STEP=14, PD_SIDE=36, PD_CARD=280;
 let PD=null;
 function pdDown(ev){
   if(ev.button>0||PD||!ev.isPrimary)return;
-  const el=ev.target.closest&&ev.target.closest('#plgroups .plrow[data-plan],#plfolders .plft');
+  const el=ev.target.closest&&ev.target.closest('#plgroups .plrow[data-plan],#plfo .plrow[data-plan],#plfolders .plft');
   if(!el||typeof SHEET!=='undefined'&&SHEET)return;
   PD={el,tile:el.classList.contains('plft'),id:ev.pointerId,x:ev.clientX,y:ev.clientY,cx:ev.clientX,cy:ev.clientY,live:false,drop:null,t:setTimeout(pdLift,PD_HOLD)};
 }
@@ -40,7 +40,8 @@ function pdLift(){
   /* A row flies as a shorter card, so the tiles stay in sight beside it. */
   d.w=d.tile?r.width:Math.min(r.width,PD_CARD);d.gx=d.tile?d.x-r.left:Math.min(d.x-r.left,d.w-40);
   f.style.cssText='left:0;top:0;width:'+d.w+'px;height:'+r.height+'px';
-  const at=document.querySelector('.plv')||document.body; at.appendChild(f); d.fly=f;
+  /* An open folder stands on the body, over the page (screen-plans.js): what flies goes where the row is. */
+  const at=d.el.closest('.plv')||document.body; at.appendChild(f); d.fly=f;
   d.el.classList.add('pdlift');
   if(d.tile)document.getElementById('plfolders').classList.add('pdsort');
   else if(document.querySelector('.plfolder .plrow[data-plan="'+d.el.getAttribute('data-plan')+'"]')&&d.el.closest('.plfolder')){
@@ -70,7 +71,7 @@ function pdAt(){
   /* Over a folder the card hangs under it, so its name and "Drop here" can be read. */
   d.fly.classList.toggle('over',!!(tile||was&&was.at));
   pdFly(tile?Math.max(y-d.y+d.r.top,tile.getBoundingClientRect().bottom+4):y-d.y+d.r.top);
-  const zone=!d.drop&&document.querySelector('.plgroup[data-dropf]');
+  const zone=!d.drop&&(document.querySelector('#plfo .plgroup[data-dropf]')||document.querySelector('.plgroup[data-dropf]'));
   if(zone){
     const r=zone.getBoundingClientRect();
     if(y>=r.top&&y<=r.bottom+PD_EDGE){

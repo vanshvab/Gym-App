@@ -33,8 +33,44 @@ function plansEntry(){
    deleted since, or holding nothing for the gym chosen, as none open. */
 function plansGym(){const g=viewOf('plans.gym',''), ids=gymIds();return ids.length>1&&ids.indexOf(g)>=0?g:''}
 function plansGymSet(g){viewSet('plans.gym',g);haptic('tap');render()}
-function plansOpen(id){viewSet('plans.open',viewOf('plans.open','')===id?'':id);haptic('tap');render();
-  const e=document.querySelector('#plfolders .plft.on'); if(e)e.scrollIntoView({inline:'nearest',block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+/* Vanshvab, 27 Dec: «не зрозуміло, чи відкрита папка, чи закрита… Відкривання папки повинен відкривати попап… заблюрений
+   весь фон… Повинен бути ефект відкривання папки». A folder opens over the page the iOS way: the page blurs under a veil
+   and the folder grows out of its tile into a card holding everything in it; a tap on the veil, its ✕, Back or Esc shrink
+   it back into the tile. Which folder is open stays a view choice, so a reload finds it open again, at rest. */
+function plansOpen(id){
+  if(viewOf('plans.open','')===id){plansFolderShut();return}
+  viewSet('plans.open',id);haptic('tap');render();plansFolderFly(false);
+}
+let PLFO_SHUTTING=false;
+if(typeof document!=='undefined')document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!SHEET)plansFolderShut()});
+/* -> true when an open folder was there to shut (ui/nav.js asks before it steps back a screen). */
+function plansFolderShut(){
+  const box=typeof document!=='undefined'&&document.getElementById('plfo');
+  if(!box||!viewOf('plans.open',''))return false;
+  if(PLFO_SHUTTING)return true;
+  PLFO_SHUTTING=true;haptic('tap');
+  plansFolderFly(true,function(){PLFO_SHUTTING=false;viewSet('plans.open','');render()});
+  return true;
+}
+/* The card flies between its tile and the middle of the screen: from the tile's centre at the tile's width when it
+   opens, back into it when it shuts; the veil fades with it. With reduce-motion it only fades. */
+function plansFolderFly(out,done){
+  const box=document.getElementById('plfo'), card=box&&box.querySelector('.plfo-card'), veil=box&&box.querySelector('.plfo-veil');
+  if(!card||!card.animate){if(done)done();return}
+  const tile=document.querySelector('#plfolders .plft.on'), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let from={opacity:0};
+  if(tile&&!still){
+    const a=tile.getBoundingClientRect(), b=card.getBoundingClientRect(), s=Math.max(.2,a.width/Math.max(1,b.width));
+    from={opacity:.3,transform:'translate('+Math.round(a.left+a.width/2-b.left-b.width/2)+'px,'+Math.round(a.top+a.height/2-b.top-b.height/2)+'px) scale('+s.toFixed(3)+')'};
+  }
+  const to={opacity:1,transform:'none'}, ms=still?160:out?220:340, ease=out?'cubic-bezier(.4,0,.7,.2)':'cubic-bezier(.2,.9,.25,1.05)';
+  const k=out?[to,from]:[from,to];
+  const run=card.animate(k,{duration:ms,easing:ease,fill:'both'});
+  const inner=card.querySelector('.plfo-in');
+  if(inner&&!still)inner.animate(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:out?ms*.6:ms,easing:'ease-out',fill:'both'});
+  if(veil)veil.animate(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:ms,easing:'ease-out',fill:'both'});
+  run.onfinish=function(){if(!out)card.getAnimations&&card.getAnimations({subtree:true}).forEach(function(x){x.cancel()});if(done)done()};
+}
 /* Ivan, 24 Dec: «Зали це фільтри, папки це зовсім інше». A gym is a filter and a
    word under a programme; folders are tiles in one sideways row, and the
    programmes of the one that is tapped, or of none, are the list under it. */
@@ -56,8 +92,7 @@ function viewPlans(){
   /* Every place a programme can be dropped is marked data-dropf (plan-drag.js). */
   if(any)parts.push('<div class="plstrip" id="plfolders" role="group" aria-label="'+esc(t('plans.folders'))+'">'+V.folders.map(g=>planTileHtml(g,V.open)).join('')+
     '<button type="button" class="pltnew" id="pltnew" onclick="go(\'planFolder\')"><i aria-hidden="true">'+icon('plus',28)+'</i><b>'+esc(t('plans.newFolder'))+'</b></button></div>');
-  if(V.open)parts.push(planOpenHtml(V.open,D));
-  else{
+  {
     const loose=V.loose.filter(m=>m!==V.now);
     if(loose.length)parts.push('<div class="plgroup" id="plloose" data-dropf="">'+
       (V.folders.length?'<h3 class="plsec">'+esc(t('plans.noFolder'))+'</h3>'+(viewOf('plans.dragged',false)?'':'<p class="plhint">'+esc(t('plans.holdHint'))+'</p>'):'')+uiList(loose.map(m=>planRowHtml(m,D)))+'</div>');
@@ -70,6 +105,7 @@ function viewPlans(){
   if(any)parts.push('<div class="plmore" id="plmore">'+uiList([uiRow({attr:'id="plsort"',raw:true,label:esc(t('plans.sortBtn')),value:esc(t(PLAN_SORT_NAME[planSort()]||PLAN_SORT_NAME.manual)),chev:true,onclick:'planSortSheet()'})]
     .concat(L.active||L.rest.length?[uiRow({attr:'id="plselect"',raw:true,label:esc(t('plans.select')),chev:true,onclick:'planSelOpen()'})]:[])
     .concat(L.archived.length?[uiRow({attr:'id="plarchive"',raw:true,label:esc(t('train.archive')),value:String(L.archived.length),chev:true,onclick:'planArchiveSheet()'})]:[]))+'</div>');
+  if(V.open)parts.push(planOpenHtml(V.open,D));
   return'<div class="plv">'+uiScreen({title:t('plans.title'),compact:true,body:'<div class="plbody" id="plgroups">'+parts.join('')+'</div>',
     right:ib('plsearch','search',t('plans.search'),"openSearch('plans')")+ib('plplus','plus',t('plans.plus'),'planPlusSheet()')})+'</div>';
 }
@@ -121,16 +157,21 @@ function planTileHtml(g,open){
     'aria-label="'+esc(f.name+', '+count)+'" onclick="plansOpen(\''+f.id+'\')"><span class="plftp"><img src="'+planPicSrc(f.pic)+'" alt="" draggable="false" loading="lazy" decoding="async"></span>'+
     '<b>'+esc(f.name)+'</b><small class="n">'+esc(count)+'</small><small class="d">'+esc(t('plans.dropHere'))+'</small></button>';
 }
-/* The folder that is open: its name, its menu, its programmes and the way to add one. */
+/* The folder that is open, over the blurred page (plansOpen): its picture, name and menu, its programmes and the way to
+   add one. The veil behind it is the way out for a finger; the ✕ for everyone else. */
 function planOpenHtml(g,D){
-  const f=g.folder;
-  return'<div class="plgroup plfolder" data-folder="'+esc(f.id)+'" data-dropf="'+esc(f.id)+'">'+
-    '<div class="plsech"><h3 class="plsec">'+esc(f.name)+'</h3>'+
-      '<button type="button" class="iconbtn plain plfmore" aria-label="'+esc(t('plans.folderMenu',{name:f.name}))+'" onclick="planFolderSheet(\''+f.id+'\')">'+icon('more',22)+'</button></div>'+
+  const f=g.folder, shut=esc(t('plans.folderClose'));
+  return'<div class="plfo plv" id="plfo" role="dialog" aria-modal="true" aria-label="'+esc(f.name)+'">'+
+    '<button type="button" class="plfo-veil" tabindex="-1" aria-label="'+shut+'" onclick="plansFolderShut()"></button>'+
+    '<div class="plfo-card"><div class="plfo-in plgroup plfolder" data-folder="'+esc(f.id)+'" data-dropf="'+esc(f.id)+'">'+
+    '<div class="plsech plfo-head"><span class="plfo-pic" aria-hidden="true"><img src="'+planPicSrc(f.pic)+'" alt="" width="56" height="56" decoding="async"></span>'+
+      '<h3 class="plsec">'+esc(f.name)+'</h3>'+
+      '<button type="button" class="iconbtn plain plfmore" aria-label="'+esc(t('plans.folderMenu',{name:f.name}))+'" onclick="planFolderSheet(\''+f.id+'\')">'+icon('more',22)+'</button>'+
+      '<button type="button" class="iconbtn plain plfo-x" aria-label="'+shut+'" onclick="plansFolderShut()">'+icon('close',20)+'</button></div>'+
     (g.plans.length?uiList(g.plans.map(m=>planRowHtml(m,D)).concat([uiRow({cls:'pladd',raw:true,label:esc(t('plans.addRow')),end:icon('plus',20),onclick:"planAddSheet('"+f.id+"')"})])):
       '<div class="k-stack plfempty"><p class="sm muted">'+esc(t('plans.folderEmpty'))+'</p>'+
         uiBtn(t('plans.addNewHere'),"planNewIn('"+f.id+"')",'primary',' data-add="new"')+
-        uiBtn(t('plans.addExisting'),"planPickOpen('"+f.id+"')",'',' data-add="existing"')+'</div>')+'</div>';
+        uiBtn(t('plans.addExisting'),"planPickOpen('"+f.id+"')",'',' data-add="existing"')+'</div>')+'</div></div></div>';
 }
 /* Ivan, 24 Dec: «через плюсик зверху там вибір: додати папку чи додати програму… Треба зробити це все зручно». One tap
    to each thing that can be made. A programme lands in the folder that is open (planDirNow); one half built is first. */
@@ -468,6 +509,11 @@ function viewPlanLook(p){
 }
 const planFormId=(pre,idSel)=>{const e=document.querySelector(idSel);return pre+':'+((e&&e.value)||'new')};
 function plansAfterRender(now){
+  /* An open folder stands on the body, not inside the page: the page is moved by a transform while it slides in
+     (ui/transition.js) and scaled under a sheet, and a fixed layer inside a transformed one is pinned to that layer
+     instead of the screen — the card stood 75 px off and then jumped (screen-stability, 28 Dec). */
+  document.querySelectorAll('body > .plfo').forEach(function(e){e.remove()});
+  const fo=now==='plans'&&V().querySelector('#plfo'); if(fo)document.body.appendChild(fo);
   /* Back on the list, the folder a programme was being added to is not remembered. */
   const at=NAV[NAV.length-1]; if(now==='plans'&&at&&at.params&&at.params.dir&&!SHEET)at.params.dir='';
   const form=now==='planFolder'?['pf','#pf_id','#pf_form','#pf_name',FOLDER_NAME_MAX]:now==='planLook'?['pl','#pl_id','#pl_form','#pl_name',60]:

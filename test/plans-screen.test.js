@@ -101,9 +101,13 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   /* FOLDER */
   await open();
   await a.tap(tile(1));await wait(250);
-  is(await v("[document.querySelectorAll('#plfolders .plft').length,document.querySelector('"+tile(1)+"').getAttribute('aria-expanded'),[...document.querySelectorAll('.plfolder .plrow')].map(r=>r.dataset.plan),!!document.getElementById('plloose')]"),[3,'true',[P.C],false],'a tap opens the folder under the tiles, which stay');
-  await a.tap(tile(1));await wait(250);
-  is(await v("[!!document.querySelector('.plfolder'),!!document.getElementById('plloose')]"),[false,true],'a second tap shuts it');
+  is(await v("[document.querySelectorAll('#plfolders .plft').length,document.querySelector('"+tile(1)+"').getAttribute('aria-expanded'),[...document.querySelectorAll('.plfolder .plrow')].map(r=>r.dataset.plan),!!document.getElementById('plloose')]"),[3,'true',[P.C],true],'a tap opens the folder over the page, whose tiles and list stay under it (Vanshvab, 27 Dec)');
+  is(await v("(function(){const c=document.querySelector('#plfo .plfo-card').getBoundingClientRect(),e=document.elementFromPoint(c.left+c.width/2,c.top+20),w=document.elementFromPoint(4,innerHeight/2);return[!!e.closest('.plfo-card'),w.classList.contains('plfo-veil'),getComputedStyle(document.querySelector('.plfo-veil')).backdropFilter.indexOf('blur')>=0]})()"),[true,true,true],'the folder is a card on top, and the rest of the page is a blurred veil');
+  await a.page.mouse.click(4,300);await wait(450);
+  is(await v("[!!document.querySelector('.plfolder'),!!document.getElementById('plloose'),viewOf('plans.open','')]"),[false,true,''],'a tap on the veil shuts it');
+  await a.tap(tile(1));await wait(450);
+  await v("(history.back(),1)");await wait(500);
+  is(await v("[!!document.querySelector('.plfolder'),NAV.length?NAV[NAV.length-1].screen:'']"),[false,'plans'],'the browser\'s back shuts the folder and stays on the list');
 
   /* The list stands low under the card of the programme that is on: scrolled up from under the tab bar first, as a person does. */
   const low=async()=>{await v("(scrollTo(0,300),1)");await wait(120)};
@@ -180,7 +184,10 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   {const s=await at(row(P.A),.7);await finger(s,[s[0]-100,s[1]],{hold:20})}await a.tap('.swdel');await wait(400);
   is([await pull(),await v("ST.mesos.length")],[[false,false],n1],'and the delete question, which then deletes nothing');
   /* where a programme made from "+" goes */
-  await open(fol[1]);await a.tap('#plplus');await wait(350);await a.tap('#plblank');await wait(400);
+  /* With a folder open its card stands over the header's "+" (Vanshvab, 27 Dec), so a programme is added from the card. */
+  await open(fol[1]);await a.tap('.plfolder .pladd');await wait(350);await a.tap('#scrim [data-act="new"]');await wait(400);
+  is(await v("[NAV[NAV.length-1].screen,!!document.getElementById('howdir')]"),['how',true],'with folder Two open, its "Add a program" leads to the ways to make one, saying where it goes');
+  await v("(mbQuick(),1)");await wait(400);
   is(await v("[NAV[NAV.length-1].screen,MB&&MB.dir]"),['mesoNew',fol[1]],'with folder Two open, a blank programme is on its way into Two');
   await v("(MB.name='Halfway',MB.days[0].slots.push({exId:'s_bench_press',ws:[3]}),mbKeep(),1)");
   await open();await a.tap('#plplus');await wait(350);
