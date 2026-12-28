@@ -7,8 +7,8 @@
      node scripts/things-import.js <folder> [--out <dir>] [--list <file>]
 
    For each file it checks that
-     · its name is an object of the card (SHARE_THINGS in domain/share-things.js),
-       e.g. elephant.png;
+     · its name is an object of the card or one of its drawn scenes (SHARE_THINGS
+       and SHARE_SCENES in domain/share-things.js), e.g. elephant.png, elephantpress.png;
      · it is square and at least 512 px;
      · the background is transparent (the four corners are see-through), so the
        picture sits on the card's own colour in dark and in light.
@@ -29,10 +29,12 @@ const ROOT=path.join(__dirname,'..');
 const MIN=512, SIZES=[800,720,640,560,512], BYTES=60000;
 
 function arg(name,def){const i=process.argv.indexOf(name);return i>0&&process.argv[i+1]?process.argv[i+1]:def}
-/* The ids, in the card's order, read off the domain file rather than copied. */
+/* The ids, in the card's order, read off the domain file rather than copied: the objects, then their scenes. */
 function thingIds(){
   const src=fs.readFileSync(path.join(ROOT,'public','js','domain','share-things.js'),'utf8');
-  return [...src.matchAll(/\['(\w+)',THING_\w+,'\w+'\]/g)].map(m=>m[1]);
+  const objs=[...src.matchAll(/\['(\w+)',THING_\w+,'\w+'\]/g)].map(m=>m[1]);
+  const scenes=Function('return '+/const SHARE_SCENES=(\{[\s\S]*?\});/.exec(src)[1])();
+  return objs.concat(...objs.map(id=>scenes[id]||[]));
 }
 function hasConvert(){
   try{cp.execFileSync('convert',['-version'],{stdio:'ignore'});return true}catch(e){return false}
@@ -133,9 +135,9 @@ function main(){
   }
   const have=writeList(out,list,ids);
   const missing=ids.filter(id=>!have[id]);
-  console.log('\n'+Object.keys(have).length+' of '+ids.length+' objects have a picture.'+
+  console.log('\n'+Object.keys(have).length+' of '+ids.length+' pictures (objects and their scenes) are in.'+
     (missing.length?' Still missing: '+missing.join(', ')+'.':' None missing.'));
   process.exit(bad?1:0);
 }
 if(require.main===module)main();
-module.exports={readPng,check,thingIds};
+module.exports={readPng,check,thingIds,writeList};

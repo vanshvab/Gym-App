@@ -90,6 +90,7 @@ public/
 | `domain/exercise-detail.js` | Опис, техніка й помилки кожної вправи, обома мовами |
 | `domain/exercise-videos.js` | Technique video per movement: YouTube id, chapter, channel, when it was checked; the nocookie player address |
 | `domain/share-things.js` | Картка «цікавий факт» для поширення тренування: тоннаж сесії як кількість відомих предметів (маси з `docs/science/sources.md`, S77–S110), які предмети підходять до ваги (`shareFits`) |
+| `domain/share-far.js` | Скільки кілометрів тижня, місяця чи року: справжня відстань (Київ–Львів, марафон, частка екватора), довжини з `docs/science/sources.md`, S445–S449 (`farPick`, `farOfActs`) |
 | `domain/exercise-text.js` | Власна техніка й виправлена назва вправи з ключів `exd.*` / `exn.*` (`data/strings/exd-<діапазон>.js`, англійська перша) замість спільного шаблону родини; аудит каталогу 11.12 |
 | `domain/exercise-merge.js` | Одна вправа — один запис каталогу (Іван, 13.12): мапа старий id → залишений (`EX_MERGED`), стара назва стає словом пошуку, а весь стан (сети, програми, мезоцикли, обране, нотатки, імпорт) переходить на залишений id при завантаженні й після синку |
 | `domain/meso.js` | Рушій RP: спад RIR, приріст сетів за фідбеком, локальний MRV, делоад, підказка ваги й повторів |

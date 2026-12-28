@@ -39,7 +39,7 @@ function rySeed(){
   ST.daily={};for(let i=0;i<40;i++)ST.daily[addDays('2026-11-01',i)]={sleep:{total:i<5?300:420}};
   delete ST.recap;ST.profile.born=1990;ST.cycle={has:{v:false}};
 }`;
-const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','yend'];
+const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','ynum','yme','yend'];
 
 (async()=>{
   let slowThumbs=false;      // the figure's pictures arrive 700 ms late while it is on
@@ -115,7 +115,7 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
   await t('the screen with weight, sleep and food has no Share and is in no set of pictures; every other one has it',async()=>{
     for(const k of ALL){await show(k);is(await ev(()=>!document.querySelector('.rc-shot').hidden),k!=='yme'&&k!=='yend',k)}
     await show('yme');
-    is(await ev(async()=>{let n=0;const was=recapYGive;recapYGive=async f=>{n+=f.length;return'cancelled'};try{await recapYSend(document.querySelector('.rc-shot'));const one=n;await recapYSaveAll(document.querySelector('.rc-shot'),'2026');return[one,n]}finally{recapYGive=was}}),[0,8]);
+    is(await ev(async()=>{let n=0;const was=recapYGive;recapYGive=async f=>{n+=f.length;return'cancelled'};try{await recapYSend(document.querySelector('.rc-shot'));const one=n;await recapYSaveAll(document.querySelector('.rc-shot'),'2026');return[one,n]}finally{recapYGive=was}}),[0,9]);
     ok(!await ev(()=>/6:45|2,100|weight over|sleep/.test(JSON.stringify(recapYPoster(recapYear('2026'),[],'post')))),'the poster gives them away');
     is(await ev(()=>{viewSet('share.mo.on','2026:sleep');return[recapShOn('2026'),recapShOn('2025')]}),[['sleep'],[]],'what is turned on is for this year alone');await ev(()=>viewSet('share.mo.on',''));
   });
@@ -414,15 +414,21 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     await ev(()=>viewSet('recap.day','all'));
     await slide('.rc-stage',-160);is(await at(),2,'the same slide outside the strip turns the page');
   });
+  /* Ivan, 28 Dec: the yearly report tells its weight as one of the drawn things too; 58,275 kg is worked out above. */
+  await t('the year\'s 58,275 kg are one of the drawn things with its fact; 71.5 km of three sports near no place make no distance screen',async()=>{
+    const r=await ev(()=>recapYear('2026'));is(r.fact.total,58275);ok(Math.abs(r.fact.n-58275/r.fact.kg)<1e-9,r.fact.n+' for '+r.fact.kg);is(r.far,null);
+    await show('fact');const q=await ev(()=>[document.querySelector('.rc-text').innerText.replace(/\s+/g,' '),document.querySelector('.rc-art').getAttribute('src'),(document.querySelector('.rc-fact')||{}).textContent]);
+    ok(/58 t lifted in 2026/.test(q[0].replace(/\u00a0/g,' ')),q[0]);ok(q[1].indexOf('img/things/'+r.fact.scene+'.')===0,q[1]);ok(q[2]&&q[2].length>10,'no fact');
+  });
   await t('it stops at the last screen',async()=>{
-    await ev(()=>{viewSet('recap.at','2026:yend');render()});await pg.clock.runFor(20000);is(await at(),9);
+    await ev(()=>{viewSet('recap.at','2026:yend');render()});await pg.clock.runFor(20000);is(await at(),10);
   });
   await t('with reduce-motion nothing plays and there is no Pause to press',async()=>{
     await pg.emulateMedia({reducedMotion:'reduce'});await start();await pg.clock.runFor(30000);is(await at(),0);ok(!await pg.$('.rc-play'));await pg.emulateMedia({reducedMotion:'no-preference'});
   });
   await t('VoiceOver: every screen has its heading, its place and named buttons',async()=>{
     for(const k of ALL){await show(k);const a=await ev(()=>({h:document.querySelector('.rc-main h2').textContent.trim(),step:document.querySelector('.rc-text .vh').textContent,no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length}));
-      ok(a.h&&!/recap\./.test(a.h),k+': '+a.h);ok(/^Screen \d+ of 10$/.test(a.step),a.step);is(a.no,0,k)}
+      ok(a.h&&!/recap\./.test(a.h),k+': '+a.h);ok(/^Screen \d+ of 11$/.test(a.step),a.step);is(a.no,0,k)}
   });
   await t('no page errors',async()=>is(P.errors,[]));
   await P.close();
