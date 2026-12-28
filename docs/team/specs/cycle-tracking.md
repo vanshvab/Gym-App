@@ -1,4 +1,4 @@
-<!-- Copied from the claude.ai project doc `claude/tasks/cycle-tracking-spec.md` (version of 13 Dec 18:25) on 13 Dec 2026. From the move to Claude Code on, this file in the repo is the source of truth. Area: 🌸 Cycle tracking (docs/team/areas.md). The fixture doc it names is docs/team/specs/period-calendar-fixture.md; the file is test/fixtures/real/period-calendar-deidentified.pc. -->
+<!-- Copied from the claude.ai project doc `claude/tasks/cycle-tracking-spec.md` (version of 13 Dec 18:25) on 13 Dec 2026. From the move to Claude Code on, this file in the repo is the source of truth. Area: 🌸 Cycle tracking (docs/team/areas.md). The fixture doc it names is docs/team/specs/period-calendar-fixture.md; the file is test/fixtures/made/period-calendar.pc. -->
 
 # Cycle tracking — full feature (Ivan, 13 Dec 18:08; import 18:20; ecosystem + sources 18:25)
 

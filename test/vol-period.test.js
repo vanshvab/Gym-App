@@ -1,7 +1,7 @@
 /* OVERHUMAN — the volume card over any stretch of time (domain/vol-period.js)
 
    Ivan, 28 Dec, on the radar of Analytics: a choice by week, month, year and so on, and a comparison to pick. The
-   numbers of every period are counted here again straight from the rows of his real Hevy export, never through the
+   numbers of every period are counted here again straight from the rows of the Hevy export, never through the
    app: a row is one set (a warm-up none; a drop at or under the weight before it half a set, at most one more a set),
    for the muscles whose every movement in that file carries a load — the calves and the quads, named by hand below.
    The average week is worked out by hand from the calendar. The clock stands at Sat 18 Apr 2026, noon.
@@ -29,9 +29,9 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 const A=boot(); A.ST.sessions=[]; A.importCommit([A.importInspect('workouts.csv',CSV)],{});
-ok(A.ST.sessions.length>=140,'the real history went in: '+A.ST.sessions.length);
+ok(A.ST.sessions.length===202,'the history went in: '+A.ST.sessions.length);
 
 /* ---------- the file, read here on its own ---------- */
 function rows(csv){

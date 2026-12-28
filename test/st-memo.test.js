@@ -73,7 +73,7 @@ function load(){
   A.ST.sessions.push({id:'s1',date:A.addDays(A.today(),-3),entries:[]});   // a recent session: the strip has a schedule
 }
 const strip=()=>{const out=[];for(let i=34;i>=-7;i--)out.push(A.dayTargets(A.addDays(A.today(),-i)));return out};
-const fresh=()=>{const out={};for(let i=34;i>=-7;i--){const d=A.addDays(A.today(),-i),ws=A.weekStart(d);out[d]=A.fuelWeekKindsCalc(ws)[d]}return out};
+const fresh=()=>{const out={};for(let i=34;i>=-7;i--){const d=A.addDays(A.today(),-i),ws=A.weekStart(d);out[d]=A.fuelWeekKindsCalc(ws)[d].kind}return out};
 const kept=()=>{const out={};for(let i=34;i>=-7;i--){const d=A.addDays(A.today(),-i);out[d]=A.dayKindOf(d)}return out};
 
 t('the fixture is what it says: 580 activities, 942 days ending yesterday, 41 weigh-ins',()=>{
@@ -152,7 +152,7 @@ t('a planned day passes: tomorrow\'s training becomes yesterday\'s rest when not
   ok(!A.ST.activities.some(a=>a.date===tm),'precondition: nothing on that day');
   is(A.fuelWeekKinds(ws)[tm],'train','ahead: the plan says train');
   const was=NOW; NOW+=2*DAY;
-  try{ is(A.fuelWeekKinds(ws)[tm],A.fuelWeekKindsCalc(ws)[tm]); is(A.fuelWeekKinds(ws)[tm],'rest','passed with no load: rest') }
+  try{ is(A.fuelWeekKinds(ws)[tm],A.fuelWeekKindsCalc(ws)[tm].kind); is(A.fuelWeekKinds(ws)[tm],'rest','passed with no load: rest') }
   finally{ NOW=was }
 });
 

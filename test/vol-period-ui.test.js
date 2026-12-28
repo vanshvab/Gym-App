@@ -1,13 +1,13 @@
 /* OVERHUMAN — the volume card of Analytics over any period, on the running app (ui/volchart.js, ui/radar.js)
 
    Ivan's photo of 28 Dec: Monday, the radar grey with last week alone and no word about it, a spike where a group had
-   nothing, and only a week to look at. His real Hevy history, moved so that it ends on Sun 27 Dec 2026; the clock says
+   nothing, and only a week to look at. A Hevy history, moved so that it ends on Sun 27 Dec 2026; the clock says
    Mon 28 Dec. The numbers of the periods are test/vol-period.test.js.
 
      node test/vol-period-ui.test.js                                         */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
@@ -16,7 +16,9 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   const P=await boot({lang:'en',seed:'none',clock:'2026-12-28T13:53:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}}), pg=P.page;
   const ev=(f,a)=>pg.evaluate(f,a), wait=()=>pg.waitForTimeout(250);
   await ev(csv=>{ST.sessions=[];importCommit([importInspect('w.csv',csv)],{});if(SHEET)closeSheet();
-    ST.sessions.forEach(s=>{s.date=addDays(s.date,385)});ST.sessions=ST.sessions.filter(s=>s.date<='2026-12-27');
+    ST.sessions.forEach(s=>{s.date=addDays(s.date,245)});ST.sessions=ST.sessions.filter(s=>s.date<='2026-12-27');
+    /* December without its ab work: a month with one group that had nothing */
+    ST.sessions.forEach(s=>{if(s.date>='2026-12-01')s.entries=s.entries.filter(e=>!(exById(e.exId).pri||[]).some(k=>k==='abs'||k==='obliques'))});
     ST.settings.newDesign=true;ST.settings.distMode='group';viewSet('stats.scope','gym');save()},CSV);
   await P.screen("TAB='prog';NAV=[]",'#progvol');
   const first=await ev(()=>({look:musLook('prog'),per:volPer(),title:$('#voltitle').textContent,set:!!$('[data-k=volset]'),seg:[...document.querySelectorAll('#seg-volper [role=tab]')].map(b=>b.dataset.v)}));
