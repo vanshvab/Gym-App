@@ -329,7 +329,7 @@ function rcPhaseStart(){const f=ST.food,p=f&&f.phase;return p&&typeof p.start===
 function rcReading(asOf){
   const s=ST.profile||{}, sex=SEX(), minor=typeof pfAllowed==='function'&&pfAllowed(sex,typeof ageNow==='function'?ageNow():null)==='minor';
   return bfRecomp({sex:sex,height:HEIGHT(),ms:s.ms,bw:s.bw,asOf:asOf||today(),per:rcPer(),phaseStart:rcPhaseStart(),
-    photos:minor?[]:bfaiList(),due:typeof msDue==='function'?msDue():null,every:typeof msSet==='function'?msSet().every:1});
+    photos:minor?[]:bfaiList(),due:typeof tapeDue==='function'?ckLater(tapeDue(),today()):null,every:typeof msSet==='function'?msSet().every:1});
 }
 const rcName=k=>t(k==='weight'?'body.rcWeight':k==='fat'?'body.rcFat':k==='lean'?'body.rcLean':k==='abdomen'?'body.rcAbdomen':k==='waist'?'body.rcWaist':'body.rcStrength');
 function rcVal(r,v){
@@ -374,6 +374,8 @@ function rcHead(R){
   }
   return'';
 }
+/* When the tape is next, on the tape's own clock (the photos have another); on the day and after it, that it is time. */
+function rcNextLine(){const d=tapeDue();return d>today()?t('body.rcNextDue',{date:fmtD(d)}):t('body.rcNextNow')}
 function bodyRecomp(){
   const R=rcReading(); if(!R)return'';
   const per=rcPer(), perTxt=per==='phase'?t('body.rcPerPhase'):t('body.rcPerWeeks',{n:per});
@@ -384,14 +386,14 @@ function bodyRecomp(){
   const head=rcHead(R);
   if(head)h+='<p class="sm rcsay" data-k="verdict">'+esc(head)+'</p>';
   if(R.low){
-    h+='<p class="sm rcsay" data-k="low">'+esc(t('body.rcLow'))+(typeof msDue==='function'?' '+esc(t('body.rcNextDue',{date:fmtD(msDue())})):'')+'</p>';
+    h+='<p class="sm rcsay" data-k="low">'+esc(t('body.rcLow'))+(typeof tapeDue==='function'?' '+esc(rcNextLine()):'')+'</p>';
     if(R.next)h+='<p class="sm muted rcsay" data-k="next">'+esc(t('body.rcNextShow',{n:R.next.n,date:fmtD(R.next.date)}))+'</p>';
     if(R.cheer)h+='<p class="sm rcsay" data-k="cheer">'+esc(t('body.rcCheer',{pct:fmtNum(Math.round(R.cheer.d)),n:R.cheer.n}))+'</p>';
   }
   h+=uiList(rcRows(R));
   if(R.photo){
     const w=R.photo.trend==='leaner'?'body.rcPhLeaner':R.photo.trend==='same'?'body.rcPhSame':R.photo.trend==='fuller'?'body.rcPhFuller':'body.rcPhUnclear';
-    h+='<button type="button" class="pill rcphoto" data-k="photo" onclick="go(\'bfai\')">'+icon('camera',14)+esc(t('body.rcPhoto',{from:fmtD(R.photo.from),to:fmtD(R.photo.to),trend:t(w)}))+icon('fwd',12)+'</button>';
+    h+='<button type="button" class="pill rcphoto" data-k="photo" onclick="go(\'bfAi\')">'+icon('camera',14)+esc(t('body.rcPhoto',{from:fmtD(R.photo.from),to:fmtD(R.photo.to),trend:t(w)}))+icon('fwd',12)+'</button>';
   }
   if(R.low)h+=uiList([uiRow({label:t('body.rcTipsRow'),chev:true,onclick:'rcTips()',cls:'rctips'})]);
   h+='<p class="tiny muted rcfoot">'+esc(t('body.rcFoot'))+'</p>';
