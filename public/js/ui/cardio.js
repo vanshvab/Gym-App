@@ -12,7 +12,7 @@ const CARDIO_NAME={treadmill:'cardio.n.treadmill',bike:'cardio.n.bike',elliptica
 const CARDIO_GO={treadmill:'cardio.go.treadmill',bike:'cardio.go.bike',elliptical:'cardio.go.elliptical',stairs:'cardio.go.stairs',row:'cardio.go.row',
   airbike:'cardio.go.airbike',skierg:'cardio.go.skierg',run:'cardio.go.run',walk:'cardio.go.walk',pool:'cardio.go.pool'};
 const CARDIO_WHERE={gym:'cardio.gym',home:'cardio.home',out:'cardio.out',pool:'cardio.pool'};
-const CARDIO_MODE_GO={run:'cardio.startRun',bike:'cardio.startBike',swim:'cardio.startSwim'};
+const CARDIO_MODE_GO={run:'cardio.startRun',bike:'cardio.startBike',swim:'cardio.startSwim',other:'cardio.startOther'};   // other: every machine and outdoors to choose from (Ivan, 28 Dec)
 const cardioName=k=>t(CARDIO_NAME[k]);
 /* The figure on the machine; outdoors the sport's own figure, drawn in its colour already. */
 const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim'};
@@ -31,7 +31,7 @@ function cardioOpen(o){
   if(smoRun()){openRun();return}
   o=o||{}; const one=o.mode?cardioOf(o.mode):[];
   if(o.k||one.length===1)go('cready',Object.assign({},o,{k:o.k||one[0].k}));
-  else go('cstart',o.mode?{mode:o.mode}:{});
+  else go('cstart',Object.assign(o.mode?{mode:o.mode}:{},o.plan?{plan:o.plan}:{}));   // plan: a workout of the calendar started now, carried to the result
 }
 const cardioTscLabel=()=>t(smoRun()&&smoRun().c?'cardio.running':'cardio.start');
 const cardioTscSub=()=>{const r=smoRun();return r&&r.c?cardioName(r.c.k)+' · '+smoClock(r):t('cardio.startSub')};
@@ -67,7 +67,7 @@ function viewCardioStart(p){
       (mode?'':uiSeg({id:'cd_place',label:t('cardio.place'),items:CARDIO_PLACES.map(x=>[x,t(CARDIO_WHERE[x])]),cur:cardioPlaceNow(),act:'cardioPlaceSet({v})'}))+
       '<div class="cd-grid" role="group" aria-label="'+esc(t('cardio.title'))+'">'+all.map(c=>'<button type="button" class="cd-tile"'+sportAttr(c.fam)+' data-k="'+c.k+'" aria-pressed="'+(c.k===on)+
         '" onclick="cardioPick(\''+mode+'\',\''+c.k+'\')">'+cardioFig(c.k)+'<b>'+esc(cardioName(c.k))+'</b></button>').join('')+'</div></div>',
-    bar:cardioBtn(on,t('cardio.next'),"go('cready',{k:'"+on+"',mode:'"+mode+"'})",'cd_next')});
+    bar:cardioBtn(on,t('cardio.next'),"go('cready',{k:'"+on+"',mode:'"+mode+"'"+(p&&p.plan?",plan:"+calArg(p.plan):'')+"})",'cd_next')});
 }
 
 /* ---------- before the start ---------- */

@@ -8,8 +8,8 @@ const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 const t=(n,f)=>Promise.resolve().then(f).then(()=>{pass++;console.log('PASS '+n)},e=>{fail++;console.log('FAIL '+n+': '+e.message)});
 const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)};
-const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',log:'Log a finished workout'},
-  uk:{build:'Скласти тренування',ready:'Готові тренування',mine:'Мої тренування',log:'Записати зроблене тренування'}};
+const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',log:'Log a finished workout',today:'Today',startBike:'Start a ride'},
+  uk:{build:'Скласти тренування',ready:'Готові тренування',mine:'Мої тренування',log:'Записати зроблене тренування',today:'Сьогодні',startBike:'Почати вело'}};
 (async()=>{
   await Promise.all(['en','uk'].map(async lang=>{
     const P=await boot({lang,seed:'lifter',clock:'2026-12-10T09:00:00+01:00',page:{viewport:{width:390,height:844},timezoneId:'Europe/Oslo'}});
@@ -44,12 +44,15 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
         await sport(sc,o);await toSport(sc);
         is(await ev(()=>Math.round(window.scrollY)),0,'scrolled');
         const seen=await ev(()=>[...document.querySelectorAll('#sportplan .k-btn,#sportplan .k-row')].map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return[(e.querySelector('.k-label')||e).textContent.replace(/\u00a0/g,' '),!!h&&e.contains(h)]}));
-        /* on the smallest phone today's own card leaves room for the button; the rows are under it */
-        const need=[[w.build,true],[w.ready,true]].concat(o.mine?[[w.mine,true]]:[]).slice(0,vw===320&&o.plan?1:3);is(seen.slice(0,need.length),need,'in sight');
-        /* Ivan's order: today, building, the open week, the week in figures, the last ones; "coming" is far below */
-        const pos=await ev(()=>['.cal-head','#sportplan','.calb','.k-tiles:not([data-x])','.actlist','#sportlog'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):null}).concat([...document.querySelectorAll('.ndsoon b')].map(e=>e.getBoundingClientRect().top+scrollY).pop()));
+        /* on the smallest phone (320 × 568) today's own card and what is done now fill the screen; planning ahead is the next thing a
+           thumb scrolls to (28 Dec: Start first, as the best apps do). Everywhere else it is in sight. */
+        const tight=vw===320&&!!o.plan, need=[[w.ready,true]].concat(o.mine?[[w.mine,true]]:[]).concat([[w.build,true]]).slice(0,tight?0:3);is(seen.slice(0,need.length),need,'in sight');
+        is(await ev(()=>{const e=document.querySelector('#sportgo .k-btn'),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!h&&e.contains(h)}),true,'what is done now is in sight');
+        /* the order (Ivan, 28 Dec: «як це роблять найкращі застосунки»): today, what is done now, planning ahead, the open week, the week in figures, the last ones; "coming" is far below */
+        const pos=await ev(()=>['.cal-head','#sportgo','#sportplan','.calb','.k-tiles:not([data-x])','.actlist'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):null}).concat([...document.querySelectorAll('.ndsoon b')].map(e=>e.getBoundingClientRect().top+scrollY).pop()));
         const y=pos.filter(v=>v!=null);is(y,y.slice().sort((a,b)=>a-b),'order');must(o.plan?pos[0]!=null:pos[0]==null,'today');
-        await tap('#sportplan .k-btn',w.build);
+        if(tight){await ev(()=>document.querySelector('#sport_build').scrollIntoView({block:'center'}));await wait()}
+        await tap('#sport_build',w.build);
         is([await top(),await ev(()=>SB.sport)],['calEdit',sc]);
       });
     }
@@ -76,7 +79,7 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       await p.setViewportSize({width:390,height:844});
     });
     await t('['+lang+'] built for another day: it opens on that day in the calendar, says both places, and stands on Sport under My workouts',async()=>{
-      await sport('bike');await toSport('bike');await tap('#sportplan .k-btn',w.build);
+      await sport('bike');await toSport('bike');await tap('#sport_build',w.build);
       await tap('.iconbtn',lang==='en'?'More options':'Ще');await tap('.sheet .k-row',lang==='en'?'Day':'День');await tap('.sheet .k-row',lang==='en'?'12 Dec':'12 груд');
       must((await ev(()=>$('#view').textContent)).replace(/\u00a0/g,' ').includes(lang==='en'?'Sat 12 December':'сб 12 грудня'),'the day is not in the header');await tap('.k-bar .k-btn',lang==='en'?'Add to calendar':'Додати в календар');
       is(await ev(()=>calList().map(x=>[x.date,x.sport,Math.round(stwTotals(x,x.date).sec/60)])),[['2026-12-12','bike',45]]);
@@ -90,11 +93,11 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       await tap('#sportplan .k-row',w.mine);is(await ev(()=>document.querySelectorAll('.sb-mine').length),1);
     });
     await t('['+lang+'] not kept: the message names only the day',async()=>{
-      await sport('run');await toSport('run');await tap('#sportplan .k-btn',w.build);await ev(()=>{sbSet(null,false)});await ev(()=>sbSave());await wait();
+      await sport('run');await toSport('run');await tap('#sport_build',w.build);await ev(()=>{sbSet(null,false)});await ev(()=>sbSave());await wait();
       must(!(await ev(()=>$('#island').textContent)).includes(lang==='en'?'My workouts':'Моїх'),'says it is in My workouts');is(await ev(()=>stwList().length),0);
     });
     await t('['+lang+'] a day chosen, the app stopped: the draft comes back with its steps and its day',async()=>{
-      await sport('bike');await toSport('bike');await tap('#sportplan .k-btn',w.build);await ev(()=>{calDays(null);calDayPick('2026-12-15')});await wait();await ev(()=>{sbLong(safeId(SB.steps[1].id),1);closeSheet()});await wait();
+      await sport('bike');await toSport('bike');await tap('#sport_build',w.build);await ev(()=>{calDays(null);calDayPick('2026-12-15')});await wait();await ev(()=>{sbLong(safeId(SB.steps[1].id),1);closeSheet()});await wait();
       await ev(()=>{TAB='train';NAV=[];render();go('calEdit',{sport:'bike'})});await wait(600);
       is(await ev(()=>[SB.steps[1].dur.v,sbDate()]),[2100,'2026-12-15']);await ev(()=>{uiFormDone('sb:n:bike');navBack()});
     });
@@ -130,12 +133,14 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
     await t('['+lang+'] ready workouts: only those, of this sport, and one tap puts one on the day',async()=>{
       await sport('swim',{mine:1});await toSport('swim');await tap('#sportplan .k-row',w.ready);
       is(await ev(()=>[document.querySelectorAll('.sb-mine').length,document.querySelectorAll('.cal-simple').length,document.querySelectorAll('.cal-tpl').length===Object.values(STW_TPL).filter(x=>x.sports.includes('swim')).length]),[0,0,true]);
-      await tap('.cal-tpl');is(await ev(()=>calList().map(x=>[x.date,x.sport])),[['2026-12-10','swim']]);is(await top(),'cal');
+      /* looked at first, as a workout library does it; nothing is planned until a day is chosen (Ivan, 28 Dec) */
+      await tap('.cal-tpl');is(await ev(()=>[calList().length,!!document.querySelector('.sheet #calw_pick')]),[0,true]);
+      await tap('.sheet .k-row',w.today);is(await ev(()=>calList().map(x=>[x.date,x.sport])),[['2026-12-10','swim']]);is(await top(),'cal');
     });
-    await t('['+lang+'] logging what is done has other words and a quieter look than building',async()=>{
+    await t('['+lang+'] logging what is done has other words and a quieter look than Start, and stands under it',async()=>{
       await sport('bike',{acts:1});await toSport('bike');
-      const r=await ev(()=>{const a=document.querySelector('#sportplan .k-btn'),b=document.querySelector('#sportlog .k-btn');return{a:a.textContent,b:b.textContent,same:getComputedStyle(a).backgroundColor===getComputedStyle(b).backgroundColor,go:b.getAttribute('onclick')}});
-      is([r.a,r.b,r.same,r.go],[w.build,w.log,false,"actSheet('bike')"]);
+      const r=await ev(()=>{const a=document.querySelector('#cd_entry'),b=document.querySelector('#sportlog .k-btn');return{a:a.textContent,b:b.textContent,same:getComputedStyle(a).backgroundColor===getComputedStyle(b).backgroundColor,go:b.getAttribute('onclick'),under:a.getBoundingClientRect().bottom<=b.getBoundingClientRect().top}});
+      is([r.a,r.b,r.same,r.go,r.under],[w.startBike,w.log,false,"actSheet('bike')",true]);
     });
     await t('['+lang+'] Plan a workout: one’s own stands above the weeks and the templates; the calendar of a sport has it too',async()=>{
       await ev(()=>{ST.stw=[];NAV=[];TAB='train';go('cal');go('calAdd',{sport:'run'})});await wait();

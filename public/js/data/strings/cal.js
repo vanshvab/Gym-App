@@ -137,6 +137,12 @@ strings('cal',{
   tplThresholdSwim:['Threshold 5 × 5','Порогове 5 × 5'],
   tplVo2:     ['Short hard 5 × 3','Короткі важкі 5 × 3'],
   added:      ['Added: {date}','Додано: {date}'],
+  /* a ready or a saved workout, looked at before it goes anywhere */
+  startNow:   ['Start now','Почати зараз'],
+  tomorrow:   ['Tomorrow','Завтра'],
+  editCopy:   ['Change a copy','Змінити копію'],
+  inCal:      ['In the calendar: {date}','У календарі: {date}'],
+  repN:       [{one:'Every week, {n} week',other:'Every week, {n} weeks'},{one:'Щотижня, {n} тиждень',few:'Щотижня, {n} тижні',many:'Щотижня, {n} тижнів'}],
   addedN:     [{one:'Added: {n} week',other:'Added: {n} weeks'},{one:'Додано: {n} тиждень',few:'Додано: {n} тижні',many:'Додано: {n} тижнів'}],
   moved:      ['Moved: {date}','Перенесено: {date}'],
   skippedT:   ['Left out of the plan','Прибрано з плану на цей день'],

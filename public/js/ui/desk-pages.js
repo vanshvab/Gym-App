@@ -82,8 +82,10 @@ function dkWeightFit(){
 function dkEndur(v){
   const plan=v.querySelector('#sportplan'), root=plan&&plan.closest('.k-blocks');
   if(!root||cedOn('sport'))return null;
-  const kids=dkKids(root), at=s=>kids.findIndex(e=>e.querySelector(s)), p=at('#sportplan'), c=at('.calb'), l=at('#sportlog'), f=at('.ced-foot'), end=f<0?kids.length:f;
-  if(p<0||c<p||l<c)return null;
+  const kids=dkKids(root), at=s=>kids.findIndex(e=>e.querySelector(s)), p=at('#sportplan'), c=at('.calb'), f=at('.ced-foot'), end=f<0?kids.length:f;
+  /* l: the last of what is done (the week, the last workouts), before the form; Start and logging stand with today since 28 Dec */
+  const fm=at('[onclick*="\'form\'"]'), l=fm>c?fm-1:Math.max(c,at('.actlist'));
+  if(p<0||c<p)return null;
   const now=kids.slice(0,p);
   return{root:root,tree:[{c:'dkg dkfirst',n:[now.length&&{c:'s7 dkstk',n:now},{c:now.length?'s5':'dkwide',n:[kids[p]]},{c:'',n:[kids[c]]},
     {c:'s6 dkstk',n:kids.slice(c+1,l+1)},{c:'s6 dkstk',n:kids.slice(l+1,end)},f>=0&&{c:'',n:kids.slice(f)}].filter(Boolean)}]};

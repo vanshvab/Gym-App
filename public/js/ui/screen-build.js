@@ -17,9 +17,11 @@ function sbBase(p){
   if(mine)return{sport:mine.sport,name:sbTyped(mine),steps:stwIds(mine.steps),keep:true};
   if(p.cal||p.id)return null;
   const sp=STW_METRICS[p.sport]?p.sport:'bike';
-  return{sport:sp,name:'',steps:sbNew(sp),keep:true,date:p.date||'',rep:+p.rep||1};
+  /* tpl: a copy of a ready workout to change (the ready workout's own sheet, ui/screen-cal.js) */
+  const tp=p.tpl&&calTplKeys(sp).indexOf(p.tpl)>=0?stwFromTpl(p.tpl,sp):null;
+  return{sport:sp,name:'',steps:tp?tp.steps:sbNew(sp),keep:true,date:p.date||'',rep:+p.rep||1};
 }
-const sbDraft=p=>'sb:'+(p.cal?'c:'+p.cal:p.id?'w:'+p.id:'n:'+(p.sport||'bike'));
+const sbDraft=p=>'sb:'+(p.cal?'c:'+p.cal:p.id?'w:'+p.id:'n:'+(p.sport||'bike')+(p.tpl?':'+p.tpl:''));
 /* from: what was there when the work began, so a draft is never laid over a plan that has changed since; ids are made
    anew on every opening and say nothing. old: such a draft, kept until it is asked for. */
 const sbSig=b=>JSON.stringify([b.steps,b.name],(k,v)=>k==='id'?undefined:v);

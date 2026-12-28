@@ -120,3 +120,18 @@ Approved changes 9d0bdc42 and 7ce341b1 keep the week selected in Sport and show 
 ## Progress performance on #623 (26 Dec)
 
 CI 52010064935 on 1d68aa5c exceeded the Progress draw budget after #631. This week now uses actWeek’s Monday for every session. The regression counted six calls before and one after. Activity and Garmin tests passed, perf-budget 24/24.
+
+## 28 Dec — Bike, Run, Swim, Other laid out as the best apps do (PR on branch claude/project-thread-nvee7m, waits for Ivan's yes)
+
+Ivan, 28 Dec: «Також вело, біг, плавання, лижі, сноуборди і інші спорти. Вони незрозумілі. Зроби їх такими, якими роблять їх
+найкращі застосунки… не прибирай нічого… Маркери, типу, то збережено, то додано… почати завтра, додати в календар, обрати день».
+- The root (`viewEndur`): today's card, then `sportGo` (#sportgo: Start in the sport's hue, and under it the quiet «Log a finished
+  workout»), then `sportPlan` as rows (Ready, Mine, Build a workout `#sport_build`, a plan to a start), then the week. One primary
+  button on the page. Build was a black primary button above Start; it is now a row. Other has Start (every machine and outdoors,
+  `CARDIO_MODE_GO.other`) and planning (Build, Plan a workout) too.
+- A ready or saved workout opened from Sport (no day chosen) shows `calWSheet`: its shape and steps, «In the calendar: date» when
+  it already stands there, Start now (puts it on today and carries `plan` through `cstart` → `cready`), Today, Tomorrow, Choose a
+  day (`calDays({put})`), Change a copy (`calEdit` with `tpl`, `sbBase`). From the calendar's own day it still goes there at once.
+- The list marks what is in the calendar (`calNextOf`, `.cal-on`). Desk layouts read the new order (`dkEndur`, `dksEndPlaces`).
+- Tests: `test/sport-library-sheet.test.js`; build-visible, desk-pages, lint-defects follow the new order.
+- Next, not built: the same «looked at first» card for a planned day, ski/snowboard pages of their own, a filter of the library.
