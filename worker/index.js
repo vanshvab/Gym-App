@@ -7,7 +7,7 @@
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
-import { oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
+import { oauthStart, oauthCallback, oauthExchange, oauthPhoto, oauthNew, newCookie, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readRaw, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
 import { appPreflight, appReadable } from './native.js';
@@ -17,6 +17,7 @@ import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentByAge, aiSeat, aiSeatMove, aiMonthOver, aiVendor } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
+import { noThink } from './ai-think.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
@@ -28,6 +29,7 @@ import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { profileRoute, profileTables, profPrefs, profOpen, profCutPost, profShownSql, profFace, profFaces } from './profile.js';
 import { reactRoute, reactionsFor } from './reactions.js';
+import { replyTarget, editText, msgEdit, msgDelete, msgExtra } from './messages.js';
 import { competeRoute } from './compete.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
@@ -62,7 +64,7 @@ const now = () => Date.now();
    no message held for moderation. `m` is the alias of the messages table in the query. Someone
    no longer a friend, with no yes, is not counted (worker-social-preview.test.js); the list showed
    "1" on such a chat while the badge showed none (worker-chat-list-unread.test.js). */
-const unreadSql = m => `${m}.to_id=?1 AND ${m}.read_at IS NULL
+const unreadSql = m => `${m}.to_id=?1 AND ${m}.read_at IS NULL AND ${m}.deleted_at IS NULL
   AND ${m}.from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted'
                        UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok'
                        UNION SELECT asker_id FROM chat_perms WHERE owner_id=?1 AND status='ok')
@@ -653,11 +655,10 @@ function aiContent(prompt, images) {
    answer exists — Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі»
    (a pasted program came back "the reader's answer made no sense": the
    6000-token budget was spent thinking, the JSON came back empty or cut).
-   The documented switch turns it off: on Claude Haiku 5.5 thinking is on by
-   default, and {type:'disabled'} is accepted at effort high or below (the
-   default effort is medium)
-   https://platform.claude.com/docs/en/build-with-claude/thinking */
-const AI_NO_THINK = ['import'];
+   The same happened to every short answer (27 Dec: "Look it up", the swap and
+   "why" came back empty or shapeless on the live app), so every question asked
+   through aiAsk is on the list. The switch for each model: worker/ai-think.js. */
+const AI_NO_THINK = ['import', 'explain', 'swap', 'supp', 'weekly', 'draft'];
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
    the next provider should be tried instead. opt: {model} to ask a fixed
    model instead of the provider's configured one, {images}, {json} to ask
@@ -677,7 +678,7 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
       body: JSON.stringify(Object.assign(
         { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
         opt.system ? { system: opt.system } : {},
-        opt.think === false ? { thinking: { type: 'disabled' } } : {})),
+        opt.think === false ? noThink(model) : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
        and the next provider would refuse it the same way — except a key,
@@ -1517,7 +1518,9 @@ const ROUTES = checkRoutes([
        app: send them back to the sign-in screen with a reason rather than
        leaving them on a bare JSON page they cannot do anything with. */
     const to = r.error ? url.origin + '/?signin_error=' + encodeURIComponent(r.error) : r.redirect;
-    return new Response(null, { status: 302, headers: { location: to, 'set-cookie': clear } });
+    const h = new Headers({ location: to, 'set-cookie': clear });
+    if (r.fresh) h.append('set-cookie', newCookie(r.fresh));
+    return new Response(null, { status: 302, headers: h });
   } },
   /* The one-time code, traded for a session. This is the only step that
      hands out a token, and it happens over a POST the app makes itself —
@@ -1527,15 +1530,26 @@ const ROUTES = checkRoutes([
     if (r.error) return bad(r.error, r.status || 401);
     return json(await signedInAs(env, r.user, r.via, r.photo));
   } },
+  /* Google or Apple proved an address nobody has here (worker/oauth.js newKeep). "No, a new account" makes it and signs in; "yes" is
+     answered by signing in to the account they have, whose session then adds the new way in. */
+  { method: 'POST', path: 'auth/new', auth: 'public', rate: 'auth', handler: async ({ req, env, body }) => {
+    const r = await oauthNew(env, req.headers.get('cookie'), body.key, null, OA_DEPS);
+    return r.error ? bad(r.error, r.status) : json(await signedInAs(env, r.user, r.via, r.photo));
+  } },
+  { method: 'POST', path: 'auth/link', auth: 'user', handler: async ({ req, env, me, body }) => {
+    const r = await oauthNew(env, req.headers.get('cookie'), body.key, me, OA_DEPS);
+    return r.error ? bad(r.error, r.status) : json({ via: r.via, named: r.user.name || '', photo: !!r.photo });
+  } },
   /* Google's picture for an empty profile, once, right after signing in (worker/oauth.js oauthPhoto). */
   { method: 'POST', path: 'auth/photo', auth: 'user', handler: async ({ env, me }) => json(await oauthPhoto(env, me.id)) },
 
   /* Which ways in this server has besides the code: the App Store app shows Google only beside Apple's own, the website Apple once it is set up. */
   { method: 'GET', path: 'auth/options', auth: 'public', handler: async ({ env }) => json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), apple: appleReady(env, 'app'), appleWeb: appleReady(env, 'web') }) },
   /* --- Sign in with Apple (worker/apple.js) --- */
-  { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env }) => appleNonce(env) },
+  { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env, body }) => appleNonce(env, body) },
   { method: 'POST', path: 'auth/apple', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
     const r = await appleSignIn(env, body, OA_DEPS);
+    if (r.fresh) return json({ fresh: 'apple', key: r.fresh });       // the phone app has no cookies here (worker/native.js)
     return r.res || json(await signedInAs(env, r.user, 'apple'));
   } },
   { method: 'POST', path: 'auth/apple/events', auth: 'public', rate: 'apple', handler: async ({ env, body }) => appleEvents(env, body) },
@@ -1546,6 +1560,8 @@ const ROUTES = checkRoutes([
     await authTables(env);
     const r = await consumeCode(env, email, body.code);
     if (r.error) return bad(r.error, r.status || 401);
+    /* `have`: the person said they already have an account. A mistyped address does not make a second one. */
+    if (body.have && !(await env.DB.prepare('SELECT 1 FROM users WHERE email = ?1').bind(email).first())) return bad('link.none', 409);
     const u = await userForEmail(env, email);
     return json(await signedInAs(env, u));
   } },
@@ -1699,7 +1715,7 @@ const ROUTES = checkRoutes([
     await safetyTables(env);
     const last = await env.DB.prepare(
       `SELECT m.id, m.body, m.created_at, u.handle, u.name FROM messages m JOIN users u ON u.id=m.from_id
-       WHERE m.to_id=?1 AND m.read_at IS NULL
+       WHERE m.to_id=?1 AND m.read_at IS NULL AND m.deleted_at IS NULL
          AND m.from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted')
          AND ${notBlockedSql('m.from_id', '?1')} AND ${notHiddenSql('message', 'm.id', 'm.from_id', '?1')}
        ORDER BY m.created_at DESC LIMIT 1`
@@ -2218,9 +2234,9 @@ const ROUTES = checkRoutes([
       await safetyTables(env);      // unreadSql reads the moderation holds
       const { results } = await env.DB.prepare(
         `SELECT u.id, u.handle, u.name,
-                (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
+                (SELECT body FROM messages m WHERE ((m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)) AND m.deleted_at IS NULL
                  ORDER BY m.created_at DESC LIMIT 1) AS last_body,
-                (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
+                (SELECT created_at FROM messages m WHERE ((m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)) AND m.deleted_at IS NULL
                  ORDER BY m.created_at DESC LIMIT 1) AS last_at,
                 (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND ${unreadSql('m')}) AS unread
          FROM users u
@@ -2250,9 +2266,13 @@ const ROUTES = checkRoutes([
     const mine = await env.DB.prepare("SELECT 1 FROM chat_perms WHERE asker_id=?1 AND owner_id=?2 AND status='ok'").bind(other.id, me.id).first();
     await safetyTables(env);
     const { results } = await env.DB.prepare(
-      `SELECT id, from_id, body, created_at FROM messages
-       WHERE ((from_id=?1 AND to_id=?2) OR (from_id=?2 AND to_id=?1)) AND ${notHiddenSql('message', 'messages.id', 'from_id', '?1')}
-       ORDER BY created_at DESC, rowid DESC LIMIT 100`
+      `SELECT messages.id, messages.from_id, messages.body, messages.created_at, messages.edited_at, messages.reply_to,
+              r.body AS r_body, r.from_id AS r_from, r.deleted_at AS r_gone
+       FROM messages LEFT JOIN messages r ON r.id = messages.reply_to
+         AND ((r.from_id=?1 AND r.to_id=?2) OR (r.from_id=?2 AND r.to_id=?1))
+       WHERE ((messages.from_id=?1 AND messages.to_id=?2) OR (messages.from_id=?2 AND messages.to_id=?1)) AND messages.deleted_at IS NULL
+         AND ${notHiddenSql('message', 'messages.id', 'messages.from_id', '?1')}
+       ORDER BY messages.created_at DESC, messages.rowid DESC LIMIT 100`
     ).bind(me.id, other.id).all();
     await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
       .bind(now(), other.id, me.id).run();
@@ -2262,7 +2282,7 @@ const ROUTES = checkRoutes([
       with: { handle: other.handle, name: other.name || other.handle,
         pro: await canSee(env, me.id, other.id) && (await proAmong(env, [other.id])).has(other.id) },
       can_send: can, revoke: !!mine,
-      messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
+      messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at }, msgExtra(m, me.id),
         rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
     });
   } },
@@ -2280,11 +2300,26 @@ const ROUTES = checkRoutes([
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);
+    const rep = await replyTarget(env, me.id, other.id, body.reply_to); if (rep.error) return rep.error;
     if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
-    await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?1,?2,?3,?4,?5)')
-      .bind(uid(), me.id, other.id, text, now()).run();
+    const id = uid(), at = now();
+    await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at,reply_to) VALUES (?1,?2,?3,?4,?5,?6)')
+      .bind(id, me.id, other.id, text, at, rep.id).run();
     later(notify(env, other.id, { kind: 'msg', title: me.name || me.handle, body: text.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin));
-    return json({ ok: true });
+    return json({ ok: true, id, at });
+  } },
+
+  /* Changing one's own words, or taking the message back (worker/messages.js). */
+  { method: 'POST', path: 'messages/edit', auth: 'user', handler: async ({ env, body, me }) => {
+    const held = await modRefusal(env, me); if (held) return held;
+    const e = editText(body); if (e.error) return e.error;
+    if (sexualText(e.text)) return fail('text.sexual');
+    if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
+    return msgEdit(env, me, body, e.text, { canMessage });
+  } },
+  { method: 'POST', path: 'messages/delete', auth: 'user', handler: async ({ env, body, me }) => {
+    if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
+    return msgDelete(env, me, body);
   } },
 
   /* --- joint sessions --- */

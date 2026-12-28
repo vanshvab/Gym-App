@@ -295,6 +295,22 @@ AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) o
 the account holder, and chosen by Ivan. No name, logo or text of a real company is in them. Each file says what it is in its XMP (`DigitalSourceType` =
 `trainedAlgorithmicMedia`). `test/signin-gate.test.js` holds the folder.
 
+## Things lifted (`public/img/things`)
+
+The pictures the lifted weight is told with on the workout's share card: one per object of `SHARE_THINGS` and the drawn
+scenes of `SHARE_SCENES` (`domain/share-things.js`), cut out, 800 px at most, vendored, loaded when one is shown. AI
+illustrations made for us in December 2026; the 45 scenes of 22 Dec with Recraft (model `nano_banana_3`) on a paid account,
+whose output belongs to the account holder; then cut out, toned to one grey and one violet. No maker's logo and no real
+person is in them. Those scenes say what they are in their XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
+`test/share-things.test.js` holds the folder.
+
+## Pictures of places (`public/img/far`)
+
+The 21 places a distance is told with on the sports share card (`FAR_ART`, `ui/share-sports.js`) are ours: made for OVERHUMAN
+with Recraft in December 2026 on a paid plan, which gives the maker the rights to use the result commercially, then cut out.
+So are the two animals in motion beside them, `giraffebike` (any ride) and `elephantrun` (a run as long as a race), drawn in
+the same set as the things lifted.
+
 ## Recipe pictures (`public/img/recipes`)
 
 One picture per recipe, in three sizes: `<recipe id>.webp` (1200 × 900, the recipe page), `<recipe id>-m.webp`

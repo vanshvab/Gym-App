@@ -106,7 +106,13 @@ CREATE TABLE IF NOT EXISTS messages (
   to_id      TEXT NOT NULL,
   body       TEXT NOT NULL,
   created_at INTEGER NOT NULL,
-  read_at    INTEGER
+  read_at    INTEGER,
+  -- the message this one answers, in the same thread (worker/messages.js)
+  reply_to   TEXT,
+  -- when the author last changed the words (within EDIT_WINDOW of sending)
+  edited_at  INTEGER,
+  -- taken back by the author: the words are wiped and the row stays so a reply to it can say so
+  deleted_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_msg_from ON messages(from_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_msg_to   ON messages(to_id, created_at DESC);
@@ -287,7 +293,8 @@ CREATE TABLE IF NOT EXISTS oauth_flow (
   origin     TEXT NOT NULL,
   created_at INTEGER NOT NULL,
   expires_at INTEGER NOT NULL,
-  used_at    INTEGER
+  used_at    INTEGER,
+  ask        INTEGER      -- 1: the app can ask "do you already have an account?"
 );
 
 -- The one-time code the browser carries home. It holds a user id and no
@@ -299,6 +306,19 @@ CREATE TABLE IF NOT EXISTS oauth_exchange (
   used_at    INTEGER,
   via        TEXT,        -- 'google' or 'apple': whose sign-in it was
   photo      TEXT         -- where Google keeps the picture, forgotten once it is asked for
+);
+
+-- Google or Apple proved an address that no account here has. Kept until the
+-- person says whether they already have an account, half an hour at most; the
+-- key to it is in that browser's cookie, here only its hash. Taken once.
+CREATE TABLE IF NOT EXISTS oauth_new (
+  id         TEXT PRIMARY KEY,
+  provider   TEXT NOT NULL,
+  subject    TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  name       TEXT,
+  photo      TEXT,
+  expires_at INTEGER NOT NULL
 );
 
 -- Web Push, reminders and plans (worker/push.js). push.js also creates these

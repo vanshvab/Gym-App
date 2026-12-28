@@ -21,6 +21,8 @@
 const THING_BARBELL=20;        // @source S77
 const THING_PLATE=25;          // @source S78
 const THING_LABRADOR=33;       // @source S79
+const THING_FRIDGE=69;         // @source S430
+const THING_WASHER=74;         // @source S431
 const THING_GORILLA=180;       // @source S260
 const THING_GRIZZLY=187;       // @source S80
 const THING_LION=190;          // @source S261
@@ -35,15 +37,25 @@ const THING_CURIOSITY=899;     // @source S86
 const THING_LIBERTYBELL=940;   // @source S87
 const THING_HORSE=950;         // @source S88
 const THING_GIRAFFE=1192;      // @source S264
+const THING_CARAVAN=1429;      // @source S433
 const THING_HIPPO=1546;        // @source S89
 const THING_CAR=1540;          // @source S90
 const THING_SHARK=2000;        // @source S265
+const THING_VAN=2155;          // @source S434
 const THING_RHINO=2300;        // @source S91
+const THING_YACHT=3515;        // @source S435
+const THING_ANCHOR=4000;       // @source S436
+const THING_TRACTOR=4057;      // @source S437
+const THING_FOODTRUCK=5670;    // @source S438
 const THING_ELEPHANT=6000;     // @source S92
+const THING_GROOMER=6030;      // @source S439
 const THING_TREX=8200;         // @source S266
 const THING_ORCA=10000;        // @source S267
+const THING_ROLLER=11555;      // @source S440
 const THING_HUBBLE=12200;      // @source S93
 const THING_BUS=14000;         // @source S94
+const THING_TRAM=17000;        // @source S441
+const THING_FIRETRUCK=29257;   // @source S442
 const THING_HUMPBACK=36000;    // @source S95
 const THING_B737=41000;        // @source S96
 const THING_LOCOMOTIVE=85000;  // @source S97
@@ -54,6 +66,7 @@ const THING_A380=277000;       // @source S101
 const THING_ISS=420000;        // @source S102
 const THING_MRIYA=640000;      // @source S103
 const THING_SHUTTLE=2041166;   // @source S110
+const THING_LONDONEYE=2100000; // @source S443
 const THING_SATURNV=2800000;   // @source S104
 const THING_EIFFEL=10100000;   // @source S105
 const THING_PISA=14500000;     // @source S106
@@ -63,27 +76,51 @@ const THING_CARRIER=101605000; // @source S108
 /* id, mass, family (the family picks the sentence the card leads with). */
 const SHARE_THINGS=[
   ['barbell',THING_BARBELL,'gym'],['plate',THING_PLATE,'gym'],
-  ['labrador',THING_LABRADOR,'animal'],['gorilla',THING_GORILLA,'animal'],
+  ['labrador',THING_LABRADOR,'animal'],['fridge',THING_FRIDGE,'thing'],
+  ['washer',THING_WASHER,'thing'],['gorilla',THING_GORILLA,'animal'],
   ['grizzly',THING_GRIZZLY,'animal'],['lion',THING_LION,'animal'],
   ['moose',THING_MOOSE,'animal'],['piano',THING_PIANO,'thing'],
   ['camel',THING_CAMEL,'animal'],['polarbear',THING_POLARBEAR,'animal'],
   ['cow',THING_COW,'animal'],['helicopter',THING_HELICOPTER,'machine'],
   ['cessna',THING_CESSNA,'machine'],['curiosity',THING_CURIOSITY,'space'],
   ['libertybell',THING_LIBERTYBELL,'thing'],['horse',THING_HORSE,'animal'],
-  ['giraffe',THING_GIRAFFE,'animal'],['hippo',THING_HIPPO,'animal'],
+  ['giraffe',THING_GIRAFFE,'animal'],['caravan',THING_CARAVAN,'machine'],
+  ['hippo',THING_HIPPO,'animal'],
   ['car',THING_CAR,'machine'],['shark',THING_SHARK,'animal'],
-  ['rhino',THING_RHINO,'animal'],['elephant',THING_ELEPHANT,'animal'],
+  ['van',THING_VAN,'machine'],['rhino',THING_RHINO,'animal'],
+  ['yacht',THING_YACHT,'machine'],['anchor',THING_ANCHOR,'thing'],
+  ['tractor',THING_TRACTOR,'machine'],['foodtruck',THING_FOODTRUCK,'machine'],
+  ['elephant',THING_ELEPHANT,'animal'],['groomer',THING_GROOMER,'machine'],
   ['trex',THING_TREX,'animal'],['orca',THING_ORCA,'animal'],
+  ['roller',THING_ROLLER,'machine'],
   ['hubble',THING_HUBBLE,'space'],['bus',THING_BUS,'machine'],
+  ['tram',THING_TRAM,'machine'],['firetruck',THING_FIRETRUCK,'machine'],
   ['humpback',THING_HUMPBACK,'animal'],['b737',THING_B737,'machine'],
   ['locomotive',THING_LOCOMOTIVE,'machine'],['bluewhale',THING_BLUEWHALE,'animal'],
   ['b747',THING_B747,'machine'],['liberty',THING_LIBERTY,'place'],
   ['a380',THING_A380,'machine'],['iss',THING_ISS,'space'],
   ['mriya',THING_MRIYA,'machine'],['shuttle',THING_SHUTTLE,'space'],
+  ['londoneye',THING_LONDONEYE,'place'],
   ['saturnv',THING_SATURNV,'space'],['eiffel',THING_EIFFEL,'place'],
   ['pisa',THING_PISA,'place'],['titanic',THING_TITANIC,'machine'],
   ['carrier',THING_CARRIER,'machine']
 ].map(r=>({id:r[0],kg:r[1],fam:r[2]}));
+/* The drawn scenes of an object besides its plain picture (Ivan, 27 Dec: «має бути все одно якась ізюминка з оцими
+   персонажами», of the 22 Dec drawings): the elephant on the bench, the lion on the dip belt. The words stay the
+   object's — "2.5 African elephants" — and the scene is only the picture. An object with no plain picture
+   (a fridge) is drawn by its scene alone. The scenes in motion (the tortoise on a motorbike, the giraffe on a
+   bike) are kept for distance and speed, not for lifted weight (Ivan, 28 Dec). Names of pictures in public/img/things/. */
+const SHARE_SCENES={fridge:['raccoonfridge'],washer:['kangaroo'],
+  grizzly:['grizzlylog','grizzlybag'],lion:['liondips','lionpadel'],
+  piano:['catpiano'],polarbear:['igloo'],cow:['cowmoon'],helicopter:['gorillaheli','raccoonheli'],
+  cessna:['geese'],curiosity:['raccoonrover'],libertybell:['ram'],horse:['trojan'],
+  giraffe:['giraffecrane'],caravan:['snail'],car:['rhinocar','panda'],hippo:['hippopool'],
+  van:['frog'],yacht:['walrus'],anchor:['crab'],tractor:['mole'],foodtruck:['gulls'],
+  elephant:['elephantpress'],groomer:['penguins'],trex:['trexplank','trextennis'],
+  roller:['squirrel'],hubble:['octopus'],bus:['flamingo'],tram:['ostrich'],firetruck:['snake'],
+  b737:['croc'],a380:['huskies'],iss:['sloth'],londoneye:['hamster'],titanic:['mice'],carrier:['whales']};
+/* A scene is drawn three times as often as the plain picture. An app convention. @source S444 */
+const SHARE_ODD=3;
 /* A count reads as a picture up to twenty: past that it is a crowd, below one
    it is a fraction nobody pictures. An app convention, not a finding.
    @source S109 */
@@ -99,10 +136,19 @@ const SHARE_LEADS=3;   // @source S109
 function shareHasArt(id){
   return typeof THINGS_ART==='object'&&!!THINGS_ART&&!!THINGS_ART[id];
 }
+/* The pictures an object can be drawn with, the plain one first: those in the app only. */
+function shareScenes(id){
+  return [id].concat(SHARE_SCENES[id]||[]).filter(shareHasArt);
+}
+/* The picture of one telling, from its seed: a scene SHARE_ODD times as often as the plain picture. */
+function shareScene(id,seed){
+  const l=[].concat(...shareScenes(id).map(s=>s===id?[s]:Array(SHARE_ODD).fill(s)));
+  return l.length?l[shareHash('scene:'+id+':'+seed)%l.length]:null;
+}
 function shareFits(total,all){
   const t=+total||0;
   if(!(t>0))return[];
-  return SHARE_THINGS.filter(x=>all||shareHasArt(x.id))
+  return SHARE_THINGS.filter(x=>all||shareScenes(x.id).length)
     .map(x=>Object.assign({n:t/x.kg},x)).filter(x=>x.n>=1&&x.n<=SHARE_FIT_MAX);
 }
 /* A count as the card says it: halves below ten (2.5 elephants), whole
@@ -126,7 +172,7 @@ function sharePick(total,seed,avoid){
   let i=shareHash(seed)%f.length;
   if(avoid&&f.length>1&&f[i].id===avoid)i=(i+1)%f.length;
   const x=f[i], c=shareCount(x.n);
-  return{id:x.id,kg:x.kg,fam:x.fam,n:x.n,shown:c.v,exact:c.exact,total:Math.round(+total)};
+  return{id:x.id,scene:shareScene(x.id,seed),kg:x.kg,fam:x.fam,n:x.n,shown:c.v,exact:c.exact,total:Math.round(+total)};
 }
 /* The finished workout before this one (by date, then by id), from a sorted
    copy: a read never reorders the state it draws. */

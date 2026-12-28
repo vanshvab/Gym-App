@@ -53,7 +53,8 @@ function deskSheetOpened(scrim){
   /* sheet() replaces the content of an open sheet in place: name it again. */
   if(DESKNAME)DESKNAME.disconnect();
   const c=sh.querySelector('.sheetc');
-  if(c){DESKNAME=new MutationObserver(function(){deskSheetName(sh)});DESKNAME.observe(c,{childList:true})}
+  deskFitSoon();
+  if(c){DESKNAME=new MutationObserver(function(){deskSheetName(sh);deskFitSoon()});DESKNAME.observe(c,{childList:true})}
   if(!DESKFOCUS){const a=document.activeElement;DESKFOCUS=(a&&a!==document.body)?a:null}
   deskInert(true);
   /* The dialog itself takes focus, not its first field: Tab goes on from
@@ -187,8 +188,46 @@ function deskCols(){
     DESKBUSY=false}
 }
 
+/* ---- charts keep a phone's type ----
+   A chart is an svg drawn on a box of about 320 units and stretched to its
+   card. On a phone that is ×1.1; in a 650 px card of a computer it is ×2, so
+   the axis read at 24 px and the line was 4 px thick, louder than the page's
+   own headings (Ivan, 28 Dec: «таблиці надто масштабовані»). The drawing still
+   fills its card; only its words come back to the size they have on a phone,
+   and its lines keep their thickness (non-scaling stroke, the desktop block).
+   The svg's own nodes are touched and nothing else: a redraw brings fresh
+   ones, and under 768 px nothing here runs. */
+const DESK_FIT_MAX=1.15;           // the most a chart's type grows over its drawn size: a phone's 358 px card on a 320 box is ×1.12
+let DESKFIT=null, DESKFITQ=0;
+function deskFitOne(s){
+  const vb=s.viewBox&&s.viewBox.baseVal; if(!vb||!vb.width||!vb.height)return;
+  const r=s.getBoundingClientRect(); if(!r.width||!r.height)return;
+  const none=(s.getAttribute('preserveAspectRatio')||'').indexOf('none')===0;
+  const k=none?r.height/vb.height:Math.min(r.width/vb.width,r.height/vb.height);
+  const tx=s.querySelectorAll('text'); if(!tx.length)return;
+  const big=deskOn()&&k>DESK_FIT_MAX;
+  s.classList.toggle('dkfit',big);
+  tx.forEach(function(t){
+    if(!t.dataset.dkfs){if(!big)return;t.dataset.dkfs=String(parseFloat(getComputedStyle(t).fontSize)||12)}
+    t.style.fontSize=big?(+t.dataset.dkfs*DESK_FIT_MAX/k).toFixed(2)+'px':'';
+  });
+}
+function deskFitCharts(){
+  DESKFITQ=0;
+  document.querySelectorAll('#view svg[viewBox],#scrim svg[viewBox],#dkside svg[viewBox]').forEach(function(s){
+    if(!s.querySelector('text'))return;               // icons and the body map carry no words
+    if(DESKFIT&&!s.__dkfit){s.__dkfit=1;DESKFIT.observe(s)}
+    deskFitOne(s);
+  });
+}
+function deskFitSoon(){if(!DESKFITQ&&deskOn())DESKFITQ=requestAnimationFrame(deskFitCharts)}
+
 function deskInit(){
   if(typeof document==='undefined'||typeof MutationObserver==='undefined')return;
+  if(typeof ResizeObserver!=='undefined')DESKFIT=new ResizeObserver(function(es){es.forEach(function(e){deskFitOne(e.target)})});
+  const vf=document.getElementById('view');
+  /* Any chart drawn or redrawn anywhere in the page, a card's own redraw included. */
+  if(vf)new MutationObserver(deskFitSoon).observe(vf,{childList:true,subtree:true});
   document.addEventListener('keydown',deskKey);
   /* A sheet coming and going: #scrim is added to and removed from body. */
   new MutationObserver(function(ms){
@@ -209,7 +248,7 @@ function deskInit(){
     if(mq.addEventListener)mq.addEventListener('change',re);else if(mq.addListener)mq.addListener(re);
     let rs=null;window.addEventListener('resize',function(){clearTimeout(rs);rs=setTimeout(function(){if(DESKLAID&&DESKLAID.after&&DESKLAID.root.isConnected)DESKLAID.after()},120)});
     const mw=window.matchMedia(DESK_WIDE);
-    const rw=function(){const s=document.getElementById('scrim');if(mw.matches&&s)deskSheetOpened(s);else deskSheetClosed()};
+    const rw=function(){const s=document.getElementById('scrim');if(mw.matches&&s)deskSheetOpened(s);else deskSheetClosed();deskFitCharts()};
     if(mw.addEventListener)mw.addEventListener('change',rw);else if(mw.addListener)mw.addListener(rw);
   }
 }

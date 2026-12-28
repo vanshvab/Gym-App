@@ -57,7 +57,7 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
 
   await t('every figure of the month is the one worked out by hand',async()=>{
     const r=await R();
-    is(r.screens,['gym','weeks','rec','mus','wt','sleep','end'],'the screens');
+    is(r.screens,['gym','weeks','fact','rec','mus','wt','sleep','end'],'the screens');
     is([r.gym.n,r.gym.prev,r.acts.length],[4,2,3],'workouts, November, other sport');
     is([r.rec.n,r.rec.prev],[2,0],'exercises with a record');
     is(r.rec.dates,['2026-12-08','2026-12-15'],'the days the records came');
@@ -175,14 +175,14 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     await with_("delete ST.daily['2026-12-16']",async()=>ok(!(await R()).screens.includes('sleep'),'15 nights of 31 made a sleep screen'));
     await with_("ST.profile.bw=ST.profile.bw.filter(b=>b.date==='2026-12-03')",async()=>ok((await R()).wt===null,'one weigh-in made a weight line'));
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-02')",async()=>ok((await R()).mus===null,'one trained week judged the muscles of a month'));
-    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','weeks','rec','mus','end']);await open();
-      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),5,'segments')});
+    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','weeks','fact','rec','mus','end']);await open();
+      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),6,'segments')});
   });
   const BARE="ST.sessions=[];ST.activities=[];ST.daily={};ST.profile.bw=[];ST.food.log=[];";
   await t('a month of food alone tells the food; a month of runs alone counts the runs; an empty month offers nothing',async()=>{
     await with_("ST.sessions=[];ST.activities=[];ST.daily={};ST.profile.bw=[]",async()=>{is((await R()).screens,['wt','end']);
       const s=await show('wt');ok(/2,100/.test(s)&&/calories a day/.test(s)&&!/kg/.test(s),s);ok(!/Add to plan|workout/.test(await show('end')),'a tip or workouts out of nothing')});
-    await with_(BARE+"ST.activities=[{id:'r',date:'2026-12-06',type:'run',dist:5,dur:30}]",async()=>{is((await R()).screens,['gym','end']);
+    await with_(BARE+"ST.activities=[{id:'r',date:'2026-12-06',type:'run',dist:5,dur:30}]",async()=>{is((await R()).screens,['gym','far','end']);
       const s=await show('gym');ok(/^.*1 workout in the month 1.run\./.test(s.replace(/\u00a0/g,' ')),s);is(await ev(()=>document.querySelectorAll('.rc-t.on').length),1,'the run on the calendar')});
     await with_(BARE,async()=>{is([(await R()).screens,await ev(()=>recapDue()),await ev(()=>recapMonths())],[[],null,[]]);
       await ev(()=>{TAB='prog';NAV=[];render()});ok(!await pg.$('.rcopen'),'a card for an empty month');
@@ -260,7 +260,7 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     is(await at(),1);await pg.touchscreen.tap(330,500);is(await at(),2);await pg.touchscreen.tap(330,170);is(await at(),3);await pg.touchscreen.tap(40,500);is(await at(),2);
     await pg.waitForTimeout(800);is(await ev(()=>viewOf('recap.at','')),'2026-12:weeks');
     await ev(()=>{render()});is(await at(),2,'after a redraw');
-    await ev(()=>recapStep(1));await ev(()=>window.dispatchEvent(new Event('pagehide')));is(await ev(()=>viewOf('recap.at','')),'2026-12:rec','a step just before the app is stopped');
+    await ev(()=>recapStep(1));await ev(()=>window.dispatchEvent(new Event('pagehide')));is(await ev(()=>viewOf('recap.at','')),'2026-12:fact','a step just before the app is stopped');
     await open();is(await at(),1,'opened again from the card it starts over');
   });
   await t('X and a swipe down close the story where one was; a short pull does not; a sideways swipe steps',async()=>{
@@ -275,10 +275,32 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     }
   });
   await t('VoiceOver: every screen has its place, its picture in words and named buttons; the ends do not step past',async()=>{
-    for(const k of['gym','weeks','rec','mus','wt','sleep','end']){await show(k);
+    for(const k of['gym','weeks','fact','rec','mus','wt','sleep','end']){await show(k);
       const a=await ev(()=>({step:document.querySelector('.rc-text .vh').textContent,img:(document.querySelector('.rc-stage[role=img],.rcs .rc-wk')||{getAttribute:()=>null}).getAttribute('aria-label'),
         no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length,l:document.querySelector('.rc-tap.l').disabled,r:document.querySelector('.rc-tap.r').disabled}));
-      ok(/^Screen \d of 7$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
+      ok(/^Screen \d of 8$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
+  });
+  /* Ivan, 28 Dec: the drawn animals with a true fact in the monthly report too. December by hand, weight × reps of the working sets:
+     1st 60×8×8 + 20×8×3 = 4,320; 8th 62.5×8×8 + 480 = 4,480; 15th 4,000 + 22×6×3 = 4,396; 22nd 62.5×10×8 + 480 = 5,480; 18,676 kg. */
+  await t('the month\'s 18,676 kg are told as one of the drawn things, with its fact, its arithmetic and its picture',async()=>{
+    const f=(await R()).fact;is(f.total,18676,'the month\'s kilograms');
+    ok(Math.abs(f.n-18676/f.kg)<1e-9,'the count is the kilograms over the thing\'s own weight: '+f.n+' for '+f.kg+' kg');
+    const s=await show('fact'), q=await ev(()=>({src:(document.querySelector('.rc-art')||{}).getAttribute&&document.querySelector('.rc-art').getAttribute('src'),
+      fact:(document.querySelector('.rc-fact')||{}).textContent||'',calc:(document.querySelector('.rc-calc')||{}).textContent||'',img:document.querySelector('.rc-stage[role=img]')&&document.querySelector('.rc-stage[role=img]').getAttribute('aria-label')}));
+    ok(/19 t lifted in December/.test(s.replace(/\u00a0/g,' ')),s);
+    ok(q.src&&q.src.indexOf('img/things/'+f.scene+'.')===0,'the picture of the pick: '+q.src+' for '+f.scene);
+    ok(q.fact.length>10,'no fact under the noun');ok(/^18[ ,\u00a0\u202f]?676 kg ÷ /.test(q.calc),q.calc);ok(q.img&&/^Picture: /.test(q.img),'no words for the picture');
+  });
+  await t('a month of runs tells its kilometres as a real distance with the place drawn',async()=>{
+    await with_(BARE+"ST.activities=[{id:'r1',date:'2026-12-06',type:'run',dist:21.1,dur:120}]",async()=>{
+      const r=await R();is([r.far.kind,r.far.km],['run',21.1]);const s=await show('far');
+      ok(/21\.1 ?km/.test(s.replace(/\u00a0/g,' ')),s);ok(/half marathon/i.test(s),'21.1 km is a half marathon: '+s);
+      /* Ivan, 28 Dec: the animals in motion for runs and rides; a run as long as a race is the elephant breaking the tape */
+      const pic=()=>ev(async()=>{const e=document.querySelector('.rc-art');await e.decode().catch(()=>{});return[e.getAttribute('src'),e.naturalWidth>0]});
+      is(await pic(),['img/far/elephantrun.webp',true],'the half marathon\'s picture')});
+    await with_(BARE+"ST.activities=[{id:'b1',date:'2026-12-06',type:'bike',dist:440,dur:900}]",async()=>{
+      const r=await R();is(r.far&&r.far.kind,'bike');await show('far');
+      is(await ev(async()=>{const e=document.querySelector('.rc-art');await e.decode().catch(()=>{});return[e.getAttribute('src'),e.naturalWidth>0]}),['img/far/giraffebike.webp',true],'a ride\'s picture')});
   });
   await t('with reduce-motion the screens change and nothing moves; without it the same 31 tiles travel',async()=>{
     const run=async()=>{await open();await pg.waitForTimeout(500);return ev(()=>{recapStep(1);return[...document.querySelectorAll('.rcs .rc-t')].filter(e=>e.getAnimations().some(a=>a instanceof Animation&&!(a instanceof CSSTransition))).length})};

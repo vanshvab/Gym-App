@@ -54,7 +54,10 @@ A.ST.profile.bw=[];WI.forEach(w=>A.addBW(w.kg,A.addDays(A.today(),-w.daysAgo)));
 const STATE=JSON.parse(JSON.stringify(A.ST));
 
 /* What the app shows, per session row of each exercise. */
-const nm=id=>String(id).replace(/^s_/,'').replace(/_/g,' ');
+/* The connector names a movement by the catalogue's own name (oddity 12, 27 Dec: «bench press» read as a lift of its own beside
+   «Bench Press (Barbell)»); an id the catalogue lacks falls back to the id written out. */
+const CATN={}; require('../public/js/domain/catalog.js').CAT.forEach(e=>{if(e&&e.id&&e.name)CATN[e.id]=e.name});
+const nm=id=>CATN[id]||String(id).replace(/^s_/,'').replace(/_/g,' ');
 const APP={};
 A.ST.sessions.forEach(s=>(s.entries||[]).forEach(en=>{
   const ws=A.workSets(en).filter(x=>x.reps>0); if(!ws.length)return;

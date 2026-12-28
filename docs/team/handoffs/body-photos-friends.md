@@ -1,5 +1,19 @@
 # Body, photos, friends — handoff
 
+## State (27 Dec): reply, edit and delete a message
+
+- Ivan, 27 Dec, of «на повідомлення можна лише поставити реакцію. Додати відповідь, редагування й видалення?»: «Виправляй все,
+  що виглядає на ок, а працює на ок». Old draft #26 (14 Dec) was not reused as such: its look predates the no-ovals rule.
+- Hold a message (or tap twice): the emoji bar over it, as before, and now a menu under it (`clActs`, `ui/crew-look.js`):
+  Reply, Copy; one's own message also Edit and Delete, for one hour after sending (`CL_EDIT` = `EDIT_WINDOW`; Ivan, 27 Dec:
+  «видалятися лише для всіх … одну годину … Після однієї години все лишається»). Delete asks first and is for both sides only.
+  Edit puts the words in the field with an «Editing» bar and a tick; Cancel puts back what was being typed.
+- Server: `worker/messages.js` (rules) + routes in `worker/index.js` (`messages/edit`, `messages/delete`, `reply_to` on POST).
+  Deleted = `body ''` + `deleted_at`, left out of the thread, the list, unread, the badge, reports and reactions; its pack
+  and reactions go with it; a report filed before keeps its copy. Tests: `test/worker-messages.test.js`, `test/chat-actions.test.js`.
+- Decided without Ivan's word: a deleted message leaves no "deleted" stub in the thread (only a
+  quote of it says so); the words are wiped on the server (no copy kept for moderation unless already reported).
+
 ## State (27 Dec): what others see in one's profile
 
 - Ivan's words and the rules are in `docs/ground-rules.md` §5. Screen: `ui/screen-profvis.js`; the profile a friend, a follower
@@ -318,3 +332,12 @@ Open:
   liked it after the sets, the comment in the field at the bottom, «N comments» under the figures jumps down. The heart on the
   «Workout» heading he turned down («не в тому місці»); of three places (the bottom bar, after the sets, beside the title) he
   picked the title («3 краще все таки»): `uiScreen({beside})`, one control on the title's line.
+
+## 28 Dec — a friend's workout: double tap, short, a filled heart
+
+- Ivan, by voice, 27 Dec: «по даблтапу повинно лайкатись, весь воркаут, щоб не тягнутися до лайку зверху… їх треба
+  показувати коротшими, не повністю, як це робить Heavy» and «сердечко лайк має заливатися повністю» (replaces the outline of 21 Dec).
+- The post screen: double tap anywhere on the workout likes it, never unlikes, and shows a heart under the finger (`postUp`,
+  read off pointer events: the second tap of a pair on plain text sends no click on a touch screen). A movement is a row with
+  its best set that opens its sets; the first three, the rest behind «N more» (`postExs`). The liked heart is filled wherever a
+  like stands (`.fact.on.warm svg`). Tests: `test/post-double-tap.test.js`, `post-screen`, `feed-double-tap`, `post-like-steady`.

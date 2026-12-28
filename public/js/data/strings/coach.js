@@ -41,6 +41,46 @@ strings('coach',{
   overmrvPRun: ['MRV is the ceiling: past that many sets a week the muscle can no longer recover, and results fall instead of growing. This counts the sets done together with the ones still in this week’s plan. Take 2–4 sets a week off these groups. If you already feel tired all over, do a light week.',
                 'MRV — стеля: більше сетів на тиждень м’яз уже не встигає відновити, і результати падають замість росту. Тут пораховано зроблені сети разом із тими, що ще стоять у плані на цей тиждень. Забери в цих груп по 2–4 сети на тиждень. Якщо втома вже відчувається в усьому тілі — зроби легкий тиждень.'],
 
+  /* A planned day past MUSCLE_DAY_MAX sets for one muscle (meso.js dayOverload). */
+  dayheavyT:   ['Too many sets for one muscle in one workout', 'Забагато сетів на мʼяз за одне тренування'],
+  dayheavyS:   {en:{one:'{n} muscle over the recommended {max} sets per workout', other:'{n} muscles over the recommended {max} sets per workout'},
+                uk:{one:'{n} мʼяз понад рекомендовані {max} сетів за тренування', few:'{n} мʼязи понад рекомендовані {max} сетів за тренування', many:'{n} мʼязів понад рекомендовані {max} сетів за тренування', other:'{n} мʼяза понад рекомендовані {max} сетів за тренування'}},
+  dayheavyP:   ['Recommended: up to {max} sets for one muscle in one workout. {muscle} has {n} in the plan, {over} more than that. A set where the muscle only assists, say the triceps in a bench press, counts as half. Where {max} comes from: RP Strength (Dr Mike Israetel) puts 8–12 sets per muscle per workout as the most that still pays off; a 2025 review of the studies (Remmert and colleagues) found that growth from one workout stops rising at about 11 such sets; Jeff Nippard advises 6–8, and 10–12 for back and legs. Past that, new sets add almost no growth and the last ones are done when you are already tired. Move the extra sets to another day of the week, or drop them: the week’s total can stay the same.',
+                'Рекомендовано: до {max} сетів на один мʼяз за одне тренування. {muscle}: у плані {n}, це на {over} більше. Сет, у якому мʼяз лише допомагає, як-от трицепс у жимі лежачи, рахується як половина. Звідки {max}: RP Strength (доктор Майк Ісраетель) називає 8–12 сетів на мʼяз за тренування найбільшою кількістю, яка ще окупається; за оглядом досліджень 2025 року (Реммерт і колеги), ріст від одного тренування перестає збільшуватися приблизно на 11 таких сетах; Джефф Ніппард радить 6–8, а для спини й ніг 10–12. Понад це нові сети майже не додають росту, а на останні вже бракує сил. Перенеси зайві сети на інший день тижня або прибери їх: тижневий обсяг може лишитися тим самим.'],
+  /* The same note in blocks, for the sheet: limit, plan, where the limit comes from, what to do. */
+  dhvLimitH:   ['Recommended', 'Рекомендовано'],
+  dhvLimit:    ['Up to {max} sets for one muscle in one workout.', 'До {max} сетів на один мʼяз за одне тренування.'],
+  dhvPlanH:    ['In your plan', 'У твоєму плані'],
+  dhvPlan:     ['{muscle}: {n} sets, {over} over the limit.', '{muscle}: {n} сетів, на {over} більше за межу.'],
+  dhvHalf:     ['A set where the muscle only assists counts as half: say, the triceps in a bench press.', 'Сет, де мʼяз лише допомагає, рахується як половина: як-от трицепс у жимі лежачи.'],
+  dhvWhyH:     ['Why {max}', 'Чому {max}'],
+  dhvRP:       ['RP Strength: 8–12 sets per muscle per workout is the most that still pays off.', 'RP Strength: 8–12 сетів на мʼяз за тренування — найбільше, що ще окупається.'],
+  dhvStudy:    ['A 2025 review of studies (Remmert et al.): growth from one workout stops rising at about 11 sets.', 'Огляд досліджень 2025 року (Реммерт і колеги): ріст від одного тренування перестає збільшуватися приблизно на 11 сетах.'],
+  dhvNippard:  ['Jeff Nippard: 6–8 sets, 10–12 for back and legs.', 'Джефф Ніппард: 6–8 сетів, для спини й ніг 10–12.'],
+  dhvPast:     ['Past that, new sets add almost no growth, and the last ones are done tired.', 'Понад це нові сети майже не додають росту, а на останні вже бракує сил.'],
+  dhvDoH:      ['What to do', 'Що робити'],
+  dhvDo:       ['Move the extra sets to another day of the week, or drop them. The week’s total can stay the same.', 'Перенеси зайві сети на інший день тижня або прибери їх. Тижневий обсяг може лишитися тим самим.'],
+
+  rmxSeenH:    ['What the log shows', 'Що видно в записах'],
+  rmxSeen:     ['{pct}% of sets were harder than the week’s target. Needless failure: {fail}.', '{pct}% сетів важчі за ціль тижня. Відмов без потреби: {fail}.'],
+  rmxSeenNo:   ['{pct}% of sets were harder than RIR 2, two reps in reserve. Failure: {fail}.', '{pct}% сетів важчі за RIR 2 — два повтори в запасі. Відмов: {fail}.'],
+  rmxMeanH:    ['What it means', 'Що це означає'],
+  rmxMean:     ['A rep off is often just a guess: people misjudge their reserve by about one rep.', 'Один повтор різниці часто просто похибка: запас зазвичай оцінюють з точністю приблизно до одного повтору.'],
+  rmxDo:       ['If it keeps happening, stop a rep earlier or take a little less weight, so there is room to add weight or reps.', 'Якщо так іде й далі, зупиняйся на повтор раніше або бери трохи меншу вагу, щоб лишалося куди додавати вагу чи повтори.'],
+
+  cnzTrendH:   ['Your trend', 'Твій тренд'],
+  cnzTrend:    ['{got} kg a week. The target pace is {lo}–{hi} kg a week ({plo}–{phi}% of bodyweight).', '{got} кг на тиждень. Цільовий темп — {lo}–{hi} кг на тиждень ({plo}–{phi}% ваги).'],
+  cnzNoise:    ['The scale’s day-to-day swings (water, salt, undigested food) could make up to ±{se} kg of it, so a small deficit cannot yet be told from none.', 'Щоденні коливання ваг (вода, сіль, неперетравлена їжа) можуть дати до ±{se} кг, тож поки не видно, чи є невеликий дефіцит.'],
+  cnzDo1:      ['Weigh in at least 3–4 mornings a week and keep logging food.', 'Зважуйся щонайменше 3–4 ранки на тиждень і далі записуй їжу.'],
+  cnzDo2:      ['The next week analysis judges from the trend. If it still rises then, eat less.', 'Наступний аналіз тижня оцінить за трендом. Якщо вага й тоді зростатиме, їж менше.'],
+
+  dayheavyWhy: ['Past about 12 sets for one muscle in one workout, more sets add almost no growth, but they still tire you.',
+                'Понад приблизно 12 сетів на один мʼяз за тренування нові сети майже не додають росту, але втомлюють так само.'],
+  dayheavyDo1: ['Move the extra sets to another day of the week that trains the same muscle.',
+                'Перенеси зайві сети на інший день тижня, де тренується цей самий мʼяз.'],
+  dayheavyDo2: ['Or drop them: past the limit they add almost nothing.',
+                'Або прибери їх: понад межу вони майже нічого не додають.'],
+
   /* {tot} counts the sets that carry a RIR, and the line says so (audit T16). */
   failS:       ['{n} of {tot} sets with RIR in 28 days · {pct}%', '{n} із {tot} сетів із RIR за 28 днів · {pct}%'],
   failT:       ['Too many sets to failure', 'Забагато сетів до відмови'],
@@ -53,6 +93,18 @@ strings('coach',{
   rirokS:      ['to failure off plan: {n} of {tot} sets with RIR in 28 days', 'до відмови поза планом: {n} із {tot} сетів із RIR за 28 днів'],
   rirokP:      ['You stop your sets where the plan asks: with a few reps in reserve and no needless failure. That way fatigue builds gradually and you have the strength for the whole block.',
                 'Ти зупиняєш сети там, де просить план: із запасом у кілька повторів, без зайвих відмов. Так втома росте поступово, і сил вистачає на весь блок.'],
+
+  /* Between RIR_OVER_OK and the 45 % warning: few needless failures, but many sets heavier than the week's target. */
+  rirmixT:     ['RIR mostly on plan', 'RIR майже за планом'],
+  rirmixS:     ['heavier than planned: {n} of {tot} sets with RIR in 28 days · {pct}% · to failure off plan: {fail}',
+                'важчі, ніж у плані: {n} із {tot} сетів із RIR за 28 днів · {pct}% · до відмови поза планом: {fail}'],
+  rirmixP:     ['Needless failure is rare, but {pct}% of your sets were harder than the week’s target. A rep off is often just a guess: people misjudge their reserve by about one rep. If it keeps happening, stop a rep earlier or take a little less weight, so the block still has room to add weight or reps.',
+                'Без потреби до відмови ти доходиш рідко, але {pct}% сетів важчі за ціль тижня. Один повтор різниці часто просто похибка: запас зазвичай оцінюють з точністю приблизно до одного повтору. Якщо так іде й далі, зупиняйся на повтор раніше або бери трохи меншу вагу, щоб у блоці лишалося куди додавати вагу чи повтори.'],
+  rirmixTNo:   ['Reserve mostly near RIR 2', 'Запас здебільшого біля RIR 2'],
+  rirmixSNo:   ['under RIR 2: {n} of {tot} sets with RIR in 28 days · {pct}% · to failure: {fail}',
+                'менше за RIR 2: {n} із {tot} сетів із RIR за 28 днів · {pct}% · до відмови: {fail}'],
+  rirmixPNo:   ['Failure is rare, but {pct}% of your sets were harder than RIR 2, two reps in reserve. A rep off is often just a guess: people misjudge their reserve by about one rep. If it keeps happening, stop a rep earlier or take a little less weight, so you keep room to add weight or reps.',
+                'До відмови ти доходиш рідко, але {pct}% сетів важчі за RIR 2 — два повтори в запасі. Один повтор різниці часто просто похибка: запас зазвичай оцінюють з точністю приблизно до одного повтору. Якщо так іде й далі, зупиняйся на повтор раніше або бери трохи меншу вагу, щоб лишалося куди додавати вагу чи повтори.'],
 
   /* No session of the 28 days was in a block: each set is measured against
      RIR 2, and there is no plan to be within (audit T16). */
@@ -144,6 +196,15 @@ strings('coach',{
                 "На сушці вага зростає"],
   cutupP:      ["The target pace on your cut is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Your trend is rising, so you eat more than you burn — there is no deficit at the moment. Reaching the target pace takes a lower daily intake than now; training volume does not need to change for it. The next week analysis recalculates the targets from these days.",
                 "Цільовий темп сушки — {plo}–{phi}% ваги на тиждень: для тебе {lo}–{hi} кг. Твій тренд зростає, тож ти їси більше, ніж витрачаєш, — дефіциту зараз немає. Щоб вийти на цільовий темп, потрібно їсти менше, ніж зараз; обʼєм тренувань для цього змінювати не потрібно. Наступний аналіз тижня перерахує цілі з цих днів."],
+  /* A rise on a cut smaller than the trend's own noise (se of the 21-day slope). */
+  paceNoise:   ['scale noise ±{se} kg/week', 'шум ваг ±{se} кг/тиждень'],
+  cutnoiseT:   ['Weight trend not clear yet', 'Тренд ваги ще не ясний'],
+  cutnoiseP:   ['The target pace on your cut is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Your trend reads {got} kg a week, but the scale’s day-to-day swings (water, salt, food not yet digested) could make up to ±{se} kg of that, so it cannot yet tell a small deficit from none. Weigh in at least 3–4 mornings a week and keep logging food; the next week analysis judges from the trend. If it still rises then, eat less.',
+                'Цільовий темп сушки — {plo}–{phi}% ваги на тиждень: для тебе {lo}–{hi} кг. Тренд показує {got} кг на тиждень, але щоденні коливання ваг (вода, сіль, ще не перетравлена їжа) можуть дати до ±{se} кг із цього, тож поки не видно, чи є невеликий дефіцит. Зважуйся щонайменше 3–4 ранки на тиждень і далі записуй їжу; наступний аналіз тижня оцінить за трендом. Якщо вага й тоді зростатиме, їж менше.'],
+  cutnoiseWhy: ['Your weight reads slightly up, but by less than the scale’s own day-to-day swing, so it is too early to say there is no deficit.',
+                'Вага трохи зростає, але менше, ніж щоденні коливання самих ваг, тож казати, що дефіциту немає, ще рано.'],
+  weighInDo:   ['Weigh in at least 3–4 mornings a week, at the same time, after the toilet and before food.',
+                'Зважуйся щонайменше 3–4 ранки на тиждень в один і той самий час: після туалету й до їжі.'],
   cutupWhy:    ["Your weight is going up, so you eat more than you burn right now, even if it feels like little food.",
                 "Вага зростає — отже, зараз ти їси більше, ніж витрачаєш, навіть якщо здається, що їжі мало."],
   cutupDo1:    ["Reaching the target pace takes a lower daily intake than now.",

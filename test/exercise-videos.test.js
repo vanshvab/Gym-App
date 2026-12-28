@@ -30,8 +30,8 @@ const ctx={console,Math,Object,Array,String,Number,JSON,RegExp};
 vm.createContext(ctx);
 ['domain/muscles.js','domain/catalog.js','domain/exercise-videos.js'].forEach(f=>
   vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f}));
-vm.runInContext('globalThis.__o={CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,exVideo,exVideoUrl,exVideoChannel};',ctx);
-const {CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,exVideo,exVideoUrl,exVideoChannel}=ctx.__o;
+vm.runInContext('globalThis.__o={CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,EXVID_OWN,exVideo,exVideoUrl,exVideoChannel,exVideoOwn,exVideoOwnSrc,exVideoOwnPoster};',ctx);
+const {CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,EXVID_OWN,exVideo,exVideoUrl,exVideoChannel,exVideoOwn,exVideoOwnSrc,exVideoOwnPoster}=ctx.__o;
 const byId={};CAT.forEach(e=>byId[e.id]=e);
 
 /* How many movements were verified: 159 on 11 Dec, 206 on 13 Dec (batch 2,
@@ -119,6 +119,24 @@ await t('a movement without a video, a custom movement and a bad id give nothing
   is(exVideoUrl(null),'');
 });
 
+/* Our own clips (Ivan, 28 Dec: the bench press mannequin video «замість відео з Ютубу»). */
+await t('our own clips: a catalogue movement, both files on disk, a safe file name, and the YouTube entry kept',()=>{
+  is(Object.keys(EXVID_OWN),['s_bench_press'],'own clips:');
+  Object.entries(EXVID_OWN).forEach(([id,o])=>{
+    ok(byId[id],id+' not in the catalogue');
+    is(Object.keys(o).sort().join(','),'file,how,made,note',id+' keys');
+    ok(/^\d{4}-\d\d-\d\d$/.test(o.made)&&o.made<=TODAY,id+' made '+o.made);
+    is(exVideoOwnSrc(o),'/media/ex/'+o.file+'.mp4');
+    is(exVideoOwnPoster(o),'/media/ex/'+o.file+'.webp');
+    [exVideoOwnSrc(o),exVideoOwnPoster(o)].forEach(f=>ok(fs.statSync(path.join(__dirname,'..','public',f)).size>1000,f+' missing or empty'));
+    /* nothing goes: the audited YouTube clip stays in EXVID */
+    ok(EXVID[id],id+' lost its audited YouTube entry');
+  });
+  is(exVideoOwn('toString'),null,'a key from Object.prototype');
+  is(exVideoOwn('s_lat_pulldown'),null);
+  is(exVideoOwnSrc({file:'../x'}),'','a file name that leaves the folder');
+});
+
 await t('coverage does not fall: at least '+FLOOR+' of '+CAT.length,()=>{
   const have=CAT.filter(e=>EXVID[e.id]).length;
   console.log('  coverage '+have+'/'+CAT.length);
@@ -145,7 +163,7 @@ for(const lang of ['en','uk']){
   P.page.on('request',r=>{const u=r.url();if(/youtube|ytimg|googlevideo|doubleclick|google\./i.test(u))yt.push(u)});
 
   await t(lang+': opening the card asks YouTube for nothing and shows our own box, no iframe',async()=>{
-    await P.screen("go('ex',{id:'s_bench_press'});exTabSet('tech')",'.exvid');
+    await P.screen("go('ex',{id:'s_dumbbell_bench_press'});exTabSet('tech')",'.exvid');
     await P.page.waitForTimeout(400);
     is(yt,[],'requests before the tap:');
     is(await P.page.$$eval('iframe',f=>f.length),0,'iframes before the tap');
@@ -195,6 +213,25 @@ for(const lang of ['en','uk']){
     await P.page.tap('.exvid-play');
     await P.page.waitForTimeout(200);
     is(await P.page.$$eval('.exvid iframe',f=>f.length),1,'plays once back online');
+  });
+  await t(lang+': the bench press plays our own clip: its first frame from our server, the tap puts a muted looping video in the same box, nothing from YouTube',async()=>{
+    await P.page.context().setOffline(false);
+    await P.screen("go('ex',{id:'s_bench_press'});exTabSet('tech')",'.exvid.own');
+    const n=yt.length;
+    is(await P.page.getAttribute('.exvid.own .exvid-poster','src'),'/media/ex/s_bench_press.webp','poster');
+    await P.page.waitForFunction(()=>{const i=document.querySelector('.exvid.own .exvid-poster');return i&&i.complete&&i.naturalWidth>0},null,{timeout:5000});
+    const lbl=await P.page.getAttribute('.exvid.own .exvid-play','aria-label');
+    ok(lang==='en'?/^Play the technique video for /.test(lbl):/^Увімкнути відео техніки: /.test(lbl),'aria-label '+lbl);
+    const box=()=>P.page.$eval('.exvid.own',b=>{const r=b.getBoundingClientRect();return[Math.round(r.top),Math.round(r.height)]});
+    const before=await box();
+    await P.page.tap('.exvid.own .exvid-play');
+    await P.page.waitForTimeout(300);
+    const v=await P.page.$eval('.exvid.own video',x=>({src:new URL(x.currentSrc||x.src).pathname,muted:x.muted,loop:x.loop,inline:x.playsInline}));
+    is(v,{src:'/media/ex/s_bench_press.mp4',muted:true,loop:true,inline:true},'video');
+    is(await box(),before,'box top/height');
+    is(await P.page.$$eval('iframe',f=>f.length),0,'no YouTube player');
+    is(yt.length,n,'requests to YouTube for our own clip');
+    is(await P.page.evaluate(()=>renderBg()),false,'a background redraw leaves our clip playing');
   });
   await t(lang+': a movement with no video draws no box',async()=>{
     await P.screen("go('ex',{id:'s_cable_lateral_raise'});exTabSet('tech')",'.exhead2');

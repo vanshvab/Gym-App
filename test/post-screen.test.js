@@ -64,6 +64,10 @@ const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWB
   const tag=await B.value("document.querySelector('.fcard .fopen').tagName");
   await B.page.click('.fcard[data-w="'+sent.big+'"] .fopen');
   await B.page.waitForSelector('.pd .pd-ex',{timeout:8000});await B.page.waitForTimeout(300);
+  /* short at first (Ivan, 27 Dec: «показувати коротшими, не повністю»): three movements, no sets; then all of them, and the one checked open */
+  const brief=await B.value("({cards:document.querySelectorAll('.pd .pd-ex').length,rows:document.querySelectorAll('.pd .hsr').length,more:(document.querySelector('.pd-more')||{}).textContent||''})");
+  if(brief.more){await B.page.click('.pd-more');await B.page.waitForTimeout(200)}
+  await B.page.locator('.pd .pd-ex').nth(sent.ei).locator('.pd-exh').click();await B.page.waitForTimeout(500);
   const post=await B.value(`(function(){
     const who=document.querySelector('.pd-who'), lines=[...who.querySelectorAll('.fwhen')].map(x=>x.textContent);
     const box=e=>e.getBoundingClientRect();
@@ -83,6 +87,9 @@ const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWB
     is(post.lines.length,sent.meso?2:1,'the when and the programme');
     if(sent.meso)ok(post.lines[1].indexOf(sent.meso)===0&&(!sent.week||post.lines[1].endsWith('тиждень '+sent.week)),'the programme line: '+post.lines[1]);
     ok(!post.wide,'the page scrolls sideways');
+  });
+  t('the workout opens short: three movements, no sets, and how many more',function(){
+    ok(sent.n>3,'the fixture\'s workout is too short to be cut');is([brief.cards,brief.rows],[3,0]);ok(brief.more.indexOf(String(sent.n-3))>=0,brief.more);
   });
   t('Time / Volume / Sets, each name over its figure, and every movement a card',function(){
     is(post.cols.slice(0,3),['Час','Обʼєм','Сети']);is(post.cards,sent.n);

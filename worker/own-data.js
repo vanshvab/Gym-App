@@ -30,17 +30,21 @@ export async function openState(s) {
   return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
 
-export function exName(st) {
+/* cat: the app's catalogue (domain/catalog.js CAT), so a catalogue movement reads as the app and the program name it
+   ("Iso-Lateral Row"), not as its id. Without it, the id in words, as the personal key has always given it. */
+export function exName(st, cat) {
   const custom = {}; list(st.customEx).forEach(e => { if (e.id) custom[e.id] = e.name || e.en || e.id; });
-  return id => custom[id] || String(id || '').replace(/^s_/, '').replace(/_/g, ' ');
+  const known = {}; (Array.isArray(cat) ? cat : []).forEach(e => { if (e && e.id && e.name) known[e.id] = e.name; });
+  return id => custom[id] || known[id] || String(id || '').replace(/^s_/, '').replace(/_/g, ' ');
 }
 export function sessionsOf(st, r) {
   const isGone = goneOf(st);
   return list(st.sessions).filter(s => DAY.test(s.date || '') && !isGone('sess', s.id) && (!r || inR(s.date, r)));
 }
-/* more: an exercise done for time or distance keeps its seconds and kilometres. notes: with what the person wrote under it. */
+/* more: an exercise done for time or distance keeps its seconds and kilometres. notes: with what the person wrote under it.
+   cat: names from the catalogue (exName). */
 export function sessionOut(st, s, o) {
-  const nm = exName(st), more = o && o.more;
+  const nm = exName(st, o && o.cat), more = o && o.more;
   return { date: s.date, name: s.dayName || null, duration_min: +s.durationMin || null,
     exercises: list(s.entries).map(e => ({ exercise: nm(e.exId), id: e.exId,
       sets: list(e.sets).filter(x => x.done !== false).map(x => Object.assign({ kg: +x.w || 0, reps: +x.reps || 0 }, x.rir != null && x.rir !== '' ? { rir: +x.rir } : {}, x.warm ? { warmup: true } : {},

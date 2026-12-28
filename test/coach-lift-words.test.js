@@ -90,13 +90,48 @@ t('with no program the RIR card does not say "within the plan", and its count sa
     ok(!A.ST.mesos.length,'the export made a block');
     A.ST.sessions=A.ST.sessions.filter(s=>s.date<=day);       // that day as today: nothing logged after it yet
     const {rated,failed}=count(A.ST.sessions,day);
-    const card=A.coach().find(x=>/^(rirok|rirlow|failtoomuch)$/.test(x.code));
+    const card=A.coach().find(x=>/^(rirok|rirmix|rirlow|failtoomuch)$/.test(x.code));
     ok(card,lang+': no RIR card');
     ok(!/plan|план/i.test(card.t+' '+card.s+' '+card.p),lang+' speaks of a plan: '+card.t+' / '+card.s+' / '+card.p);
     ok(/RIR 2/.test(card.t+' '+card.p),lang+' does not name RIR 2: '+card.t);
     ok(card.s.indexOf(lang==='en'?'of '+A.fmtNum(rated)+' sets with RIR':'із '+A.fmtNum(rated)+' сетів із RIR')>=0,lang+' count line: '+card.s+' (rated '+rated+')');
     if(card.code==='rirok')ok(card.s.indexOf(A.fmtNum(failed)+(lang==='en'?' of ':' із '))>=0,lang+' failures: '+card.s+' want '+failed);
+    if(card.code==='rirmix')ok(new RegExp('(to failure|до відмови): '+A.fmtNum(failed)+'$').test(card.s),lang+' failures: '+card.s+' want '+failed);
   });
+});
+
+/* Oddity 14 (27 Dec): «RIR within the plan» was said with 8 failures of 137 and up to 45 % of the sets heavier.
+   Across the real export, day by day, the card is chosen by the shares counted here: failures over 25 % «too many»,
+   heavier over 45 % the warning, heavier from 20 % (RIR_OVER_OK) a report of how many, and praise only under 20 %. */
+t('the RIR card praises only when fewer than one set in five was heavier than RIR 2, and otherwise says how many were',()=>{
+  const SS0=bootAt(T4,'en').ST.sessions, days=[...new Set(SS0.map(s=>s.date))].sort();
+  const seen={};
+  const tally=(SS,d)=>{let tot=0,f=0,o=0;SS.filter(s=>s.date>=plus(d,-28)&&s.date<=d).forEach(s=>s.entries.forEach(e=>e.sets.forEach(x=>{
+    if(!(x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0)))return;
+    const r=x.fail?0:(typeof x.rir==='number'&&x.rir>=0?x.rir:null); if(r==null)return;
+    tot++; if(r<=0)f++; if(r<2)o++;})));return{tot,f,o}};
+  const pick=days.filter((d,i)=>i%9===0);
+  pick.forEach(d=>{
+    const c=tally(SS0,d); if(c.tot<20)return;
+    const pf=Math.round(c.f/c.tot*100), po=Math.round(c.o/c.tot*100);
+    const want=pf>25?'failtoomuch':po>45?'rirlow':po>=20?'rirmix':'rirok';
+    const A=bootAt(d,'en'); A.ST.sessions=A.ST.sessions.filter(s=>s.date<=d);
+    const card=A.coach().find(x=>/^(rirok|rirmix|rirlow|failtoomuch)$/.test(x.code));
+    ok(card,d+': no RIR card');
+    is(card.code,want,d+' (failures '+pf+' %, heavier '+po+' %)');
+    if(want==='rirmix')ok(card.s.indexOf(A.fmtNum(c.o)+' of '+A.fmtNum(c.tot))>=0&&card.p.indexOf(po+'%')>=0,d+': '+card.s+' / '+card.p);
+    seen[want]=(seen[want]||0)+1;
+  });
+  ok(seen.rirmix,'the export never reached the report: '+JSON.stringify(seen));
+  /* The export never stops under one set in five heavier, so the praise side is the same real day with every rated set
+     but the heaviest sixth logged at RIR 3: 1 in 6 is 17 %, under the line. */
+  const d=pick.find(x=>{const c=tally(SS0,x);return c.tot>=20}), A=bootAt(d,'en'); A.ST.sessions=A.ST.sessions.filter(s=>s.date<=d);
+  const rated=[];A.ST.sessions.filter(s=>s.date>=plus(d,-28)).forEach(s=>s.entries.forEach(e=>e.sets.forEach(x=>{
+    if(x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0)&&(x.fail||typeof x.rir==='number'&&x.rir>=0))rated.push(x)})));
+  rated.forEach((x,i)=>{x.fail=false;x.rir=i<Math.floor(rated.length/6)?1:3});
+  const po=Math.round(Math.floor(rated.length/6)/rated.length*100);
+  const card=A.coach().find(x=>/^(rirok|rirmix|rirlow|failtoomuch)$/.test(x.code));
+  is(card&&card.code,po<20?'rirok':'rirmix',d+' with '+po+' % heavier');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

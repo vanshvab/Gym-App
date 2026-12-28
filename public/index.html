@@ -1487,6 +1487,7 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .comm{align-items:flex-start;gap:var(--sp-3)}
 .commbody{margin-top:var(--sp-1);white-space:pre-wrap}
 .fact.warm{color:var(--bad)}
+.fact.on.warm svg{fill:currentColor}   /* the liked heart, everywhere (Ivan, 27 Dec: «має заливатися повністю») */
 /* The crew in the beta: the Clean look (ui/crew-look.js; Ivan 13 Dec). */
 .cl-root .fact{min-width:var(--tap);min-height:var(--tap);justify-content:center}
 .cl-root .btn.sm{min-height:var(--tap)}
@@ -1655,8 +1656,19 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .pd-likes .fava{width:28px;height:28px;font-size:var(--fs-xs);border:2px solid var(--tile);margin-right:-10px}
 .pd-likes .fava:last-child{margin-right:0}
 .pd-likes .grow{min-width:0;overflow-wrap:anywhere}
-.pd-ex{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
-.pd-exh{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap)}
+.pd-exs{background:var(--tile);border-radius:var(--r);padding:0 var(--sp-4);display:flex;flex-direction:column}
+.pd-ex{padding:var(--sp-2) 0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.pd-ex+.pd-ex,.pd-more{border-top:1px solid var(--line)}
+.pd-exh{display:flex;align-items:center;gap:var(--sp-3);min-height:52px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.pd-chev{flex:none;display:grid;color:var(--fg-3);transition:transform .2s}
+.pd-exh[aria-expanded="true"] .pd-chev{transform:rotate(180deg)}
+.pd-more{min-height:48px;padding:0;background:none;color:var(--fg-2);font-size:var(--fs-sm);font-weight:600;text-align:left}
+/* the heart under a double tap: up, a breath, gone; its length is POST_POP_MS (ui/screen-crew.js) */
+.pd-pop{position:fixed;z-index:60;width:72px;height:72px;margin:-36px 0 0 -36px;pointer-events:none;color:var(--bad);animation:pdpop .7s both}
+.pd-pop svg{fill:currentColor;display:block}
+@keyframes pdpop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}40%,65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.pd-chev{transition:none}.pd-pop{animation-name:pdpopstill}}
+@keyframes pdpopstill{0%,100%{opacity:0}25%,65%{opacity:1}}
 .pd-exh .grow{min-width:0;display:flex;flex-direction:column}
 .pd-exh b{font-size:var(--fs-md);font-weight:600;overflow-wrap:anywhere}
 .pd-exh small{font-size:var(--fs-sm);color:var(--fg-3)}
@@ -1825,6 +1837,16 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-rxlift.me{align-items:flex-end}
 .cl-rxlift .clb{transition:none}
 .cl-rxbar{position:absolute;display:flex;gap:2px;padding:4px 6px;border-radius:16px;background:var(--tile);box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.cl-rxlift{overflow:hidden}
+/* what can be done with a held message: a short list under it, like iOS */
+.cl-menu{position:absolute;display:flex;flex-direction:column;width:232px;padding:4px 0;border-radius:var(--r-sm);background:var(--tile);box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.cl-mi{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);width:100%;height:var(--tap);padding:0 14px;border-radius:0;background:none;color:var(--fg);font:inherit;font-size:16px;text-align:left}
+.cl-mi+.cl-mi{box-shadow:inset 0 1px 0 var(--line)}   /* a hairline that is not a border: the menu floats over the composer, it is not glued to it (layout-lint touch) */
+.cl-mi span{flex:1 1 auto;min-width:0;text-align:left}
+.cl-mi svg{flex:none;color:var(--fg-2)}
+.cl-mi.bad,.cl-mi.bad svg{color:var(--bad)}
+.cl-ed{margin-left:6px;font-size:12px;opacity:.7;white-space:nowrap}
+.cl-quote .cl-gone{padding-right:2px;font-style:italic;opacity:.8}
 .cl-rxe{display:grid;place-items:center;width:var(--tap);height:var(--tap);padding:0;border-radius:var(--r-sm);background:none;color:var(--fg-2);font-size:24px;line-height:1}
 .cl-rxe.on{background:color-mix(in srgb,var(--fg) 14%,transparent)}
 .cl-rxmore{background:color-mix(in srgb,var(--fg) 8%,transparent)}
@@ -3180,6 +3202,7 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .fbk-oh b{font-size:15px;color:var(--fg)}
 .fbk-to{display:flex;align-items:center;gap:var(--sp-3)}
 .warnline{color:var(--warn);margin-top:var(--sp-2)}
+.dhv{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:44px;padding:0 var(--sp-3);text-align:left;color:var(--warn)}
 .daycard.next{outline:1.5px solid var(--fg-3);outline-offset:-1.5px}
 .daycard.next .idx{color:var(--fg)}
 .daycard.today{box-shadow:inset 0 0 0 1.5px var(--fg)}
@@ -3958,6 +3981,11 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-body svg{height:100%;width:auto;max-width:49%;display:block}
 .rc-bot{flex:none}
 /* the month week by week: a column a week, the week tapped told in full under them */
+/* the drawn thing of the month or the year, and the place at the end of its kilometres: one picture, whole, as large as the room */
+.rc-stage.art{justify-content:center;align-items:center}
+.rc-art{display:block;flex:1;min-height:0;width:100%;max-height:340px;object-fit:contain}
+.rc-fact{margin:0;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
+.rc-calc{margin:var(--sp-1) 0 0;font-size:var(--fs-sm);line-height:1.35;color:var(--fg-3)}
 .rc-stage.weeks{padding-bottom:var(--sp-3);justify-content:flex-end}
 .rc-stage.weeks .rc-plot{max-height:330px}
 .rc-stage.weeks .rc-t{border-radius:min(12px,3px + 4%)}.rc-stage.weeks .rc-t.sm{border-radius:3px}
@@ -4090,6 +4118,11 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .anwhy li+li{margin-top:4px}
 .anwhy small{display:block;margin-top:10px;font-size:var(--fs-sm);color:var(--fg-3);white-space:normal}
 .anp{margin:16px 0 0;font-size:15px;line-height:1.45;color:var(--fg-2)}
+.anblk{display:flex;flex-direction:column;gap:var(--sp-3);margin:16px 0 0}
+.anblk h4{margin:0;font-size:var(--fs-sm);font-weight:600;color:var(--fg)}
+.anblk p,.anblk ul{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--fg-2)}
+.anblk ul{padding-left:20px}
+.anblk li+li{margin-top:4px}
 /* Activities: recovery, week, history */
 .rec{padding:0;overflow:hidden}
 .recv{display:flex;gap:12px;align-items:flex-start;padding:16px}
@@ -4241,6 +4274,9 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .exvid-cap b{font-size:15px;line-height:20px;overflow-wrap:anywhere}
 .exvid-cap span{font-size:13px;line-height:18px;color:var(--fg-2);overflow-wrap:anywhere}
 .exvid-frame{display:block;width:100%;height:100%;border:0}
+/* our own clip: its first frame fills the box and the play button stands over it (EXVID_OWN) */
+.exvid.own .exvid-play{background:none}
+video.exvid-frame{object-fit:cover;background:var(--tile-2)}
 .extech{margin-top:var(--sp-3)}
 .techsec{margin-top:24px}
 .techsec:first-of-type{margin-top:0}
@@ -6821,6 +6857,9 @@ input[inputmode=decimal],input[inputmode=numeric],input[type=number]{color:var(-
 input[inputmode=decimal]::placeholder,input[inputmode=numeric]::placeholder,input[type=number]::placeholder{color:var(--ph);font-weight:400}
 input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
+/* A person's own text of several lines: drawn with its line breaks and indents (a programme's note, an exercise note). */
+.k-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.k-area{resize:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .k-flabel{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
 /* A label that takes two lines keeps its room above and below: the button grows (Ivan, 24 Dec: «Виправити»; test/button-lines.test.js). */
 .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) var(--sp-5);
@@ -7690,6 +7729,9 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .srchead,.srchbody{padding-left:max(16px,calc((100% - var(--col))/2 + 16px));
     padding-right:max(16px,calc((100% - var(--col))/2 + 16px))}
 
+  /* A chart stretched past a phone's size keeps a phone's lines (its words: deskFitCharts, ui/desktop.js). */
+  svg.dkfit :is(path,line,polyline,polygon,rect,circle,ellipse){vector-effect:non-scaling-stroke}
+
   /* Focus inside a card that clips (a list) is drawn inside the row. */
   .k-list :focus-visible,.card :focus-visible,.anlist :focus-visible{outline-offset:-2px}
 }
@@ -7776,6 +7818,17 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
     padding:var(--sp-4) 0 var(--sp-6);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
     scrollbar-width:none;display:flex;flex-direction:column;gap:14px}
   #dkside::-webkit-scrollbar{display:none}
+  /* With a mouse nothing says the column goes on below the window's edge, and
+     «Add exercise» stood half under it on a 900 px laptop: the column shows a
+     thin bar while the pointer is on it, as the strips that scroll do. */
+  @media (hover:hover){#dkside:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
+  /* A set row: the weight and the reps keep the width a number needs and stand
+     beside each other; what is left goes to last time's numbers. Spread over
+     the whole column the two figures stood 290 px apart and the fields were
+     280 px wide for «90». */
+  body.dk-work .sethead,body.dk-work .setrow{grid-template-columns:32px minmax(64px,1fr) minmax(0,156px) minmax(0,132px) 48px 40px}
+  body.dk-work .sets.noeffort .sethead,body.dk-work .sets.noeffort .setrow{grid-template-columns:32px minmax(72px,1fr) minmax(0,156px) minmax(0,132px) 40px}
+  body.dk-work .setrow .prev{text-align:left;justify-self:start;padding-left:8px}
   #dkside>*{flex:none}
   .dkcard{background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 20px;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
   .dkcard h3{margin:0;font-size:var(--fs-md);font-weight:700}
@@ -8307,6 +8360,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/records.js"></script>
 <script src="js/data/body-things-art.js"></script>
 <script src="js/domain/share-things.js"></script>
+<script src="js/domain/share-far.js"></script>
 <script src="js/domain/training.js"></script>
 <script src="js/domain/distribution.js"></script>
 <script src="js/domain/session-volume.js"></script>
