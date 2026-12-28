@@ -24,7 +24,11 @@
    Known violations are listed in a11y-lint.baseline.json: a NEW one fails the
    test and blocks the push; a fixed one must come off the list (`--prune`).
    The list may only get shorter. `--report` prints them by screen,
-   `--rebaseline` rewrites the list (only when Ivan agrees). */
+   `--rebaseline` rewrites the list (only when Ivan agrees).
+
+   @serial: eight minutes of measuring every text of every screen four times over. Beside three other browsers on
+   a CI machine it did not end inside its limit: it was killed after 14 minutes and run again alone, on every run
+   that held it, and twice on 28 Dec the shard met the 25-minute limit of the job (PRs 692, 696). */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const {SCREENS:SWEEP_SCREENS,SHEETS:SWEEP_SHEETS,SFC_END}=require('./sweep.js');

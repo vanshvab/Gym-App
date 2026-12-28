@@ -122,7 +122,9 @@ function pvPage(q){
 function pvActs(p){
   const h=esc(p.handle), cmp=p.compare?pvAct('barbell',t('profvis.vs'),t('compete.vs.open'),"cpVsOpen('"+h+"')",false,'cp-vsentry'):'';
   if(p.rel==='friend')return'<div class="pv-acts">'+pvAct('comment',t('crewlook.message'),t('crewlook.message'),"clProfChat('"+h+"')",true)+
-    pvAct('calendar',t('profvis.call'),t('crewlook.prof.call'),"newInvite('"+h+"')")+cmp+'</div>';
+    pvAct('calendar',t('profvis.call'),t('crewlook.prof.call'),"newInvite('"+h+"')")+cmp+
+    /* giving this friend Pro (ui/screen-gift.js), only while Pro is shown and outside the store apps */
+    (typeof giftAct==='function'&&typeof proShown==='function'&&proShown()&&!storeApp()?giftAct(p):'')+'</div>';
   const rel=CL_REL[p.handle]||p.follow||'none', r=p.relation;
   return uiStack(r==='incoming'?uiBtn(t('profvis.accept'),"pvFriend('"+h+"',true,this)",'primary'):r==='sent'?'<p class="cl-quiet">'+esc(t('profvis.sent'))+'</p>':
       r==='none'?uiBtn(t('profvis.add'),"pvFriend('"+h+"',false,this)",'primary'):'',
