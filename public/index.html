@@ -7029,6 +7029,9 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro .pro-row p{margin:3px 0 0;font-size:14px;line-height:1.3;color:var(--fg-2)}
 .pro-ic{width:23px;height:23px}
 @media (max-width:360px){.pro-cmp{--pw:58px}.pro-row{grid-template-columns:22px minmax(0,1fr) 48px var(--pw)}.pro-row>div{padding-left:10px}.pro-row::after{left:32px}}
+.pro-cmp.mine{padding-top:6px}
+.pro-cmp.mine .pro-row{grid-template-columns:24px minmax(0,1fr) var(--pw)}
+@media (max-width:360px){.pro-cmp.mine .pro-row{grid-template-columns:22px minmax(0,1fr) var(--pw)}}
 .pro-f{position:relative;padding-right:6px;text-align:center;font-size:var(--fs-lg);font-weight:500;color:var(--fg-2);white-space:nowrap}
 .pro-p{position:relative;text-align:center;font-size:18px;font-weight:700}
 .pro-p>span,.pro-p svg{display:block;margin:0 auto}
@@ -7203,6 +7206,20 @@ html:has(#view .gy) nav.tabbar{display:none}
 .gy-go{min-height:54px;border-radius:16px;font-size:var(--fs-lg);font-weight:700}
 .k-btn.primary.gy-go{background:var(--acc-train);color:var(--accent-ink)}
 .gy-nt{margin:0;padding:0 var(--sp-1);font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+/* the map and the membership (Vanshvab, 28 Dec): an optional field says so at the right of its label; the map's credit under what came from it */
+.gy-fl{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2)}
+.gy-optl{font-size:var(--fs-sm);font-weight:400;color:var(--fg-2)}
+.gy-or{display:flex;align-items:center;gap:var(--sp-2);margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.gy-or::before,.gy-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gy-osm{display:block;margin:0;font-size:var(--fs-sm);color:var(--fg-2);text-align:center}
+.gy-findfoot{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-2) var(--sp-4) var(--sp-3)}
+.gy-findhint{padding:var(--sp-3) var(--sp-4)}
+.gy-pricebox{display:flex;gap:var(--sp-2);align-items:flex-end}
+.gy-pricebox>.grow{flex:1 1 auto;min-width:0}
+.gy-cost{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.gy-cost>div{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:2px;min-width:0}
+.gy-cost b{font-size:var(--fs-xl);font-weight:700;color:var(--fg)}
+.gy-cost span{font-size:var(--fs-sm);color:var(--fg-2)}
 /* a photo in a square: the person's own lies over ours and hides itself where the phone does not have it */
 .gy-sq{position:relative;flex:none;display:block;width:44px;height:44px;border-radius:var(--r-sm);overflow:hidden;background:var(--ctl)}
 .gy-sq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -8494,6 +8511,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/gyms.js"></script>
 <script src="js/domain/own-room.js"></script>
 <script src="js/domain/gym-spot.js"></script>
+<script src="js/domain/gym-cost.js"></script>
 <script src="js/domain/avoid.js"></script>
 <script src="js/domain/ill.js"></script>
 <script src="js/domain/programs.js"></script>

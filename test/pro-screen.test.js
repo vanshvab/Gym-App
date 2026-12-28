@@ -200,8 +200,8 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       try{await ev(()=>{PROUI.glad=Date.now();render()});eq((await anims()).filter(x=>x!=='pro-show'),[],'moves with reduce-motion')}finally{await pg.emulateMedia({reducedMotion:null})}
       after={cancel:A.ending};await pg.click('#pro_cancel');await pg.click('#pro_yes');await wait('#pro_now[data-state=ending]');ok(!(await has('#pro_back')),'still says the payment has just arrived');after={}});
     await t(lang+': a gift: until its day, or for good; nothing to pay or cancel',async()=>{
-      await open(A.gift,'gift');ok((await text('#pro_now')).includes(D.gift),await text('#pro_now'));await noBuy();ok(!(await has('#pro_cancel')),'offers to cancel a gift');
-      await open(A.good,'gift');ok(!/\d/.test(await text('#pro_now')),'a day on a gift for good: '+await text('#pro_now'));await noBuy()});
+      await open(A.gift,'gift');ok((await text('.pro-top')).includes(D.gift),await text('.pro-top'));await noBuy();ok(!(await has('#pro_cancel')),'offers to cancel a gift');
+      await open(A.good,'gift');ok(!/\d/.test(await text('.pro-top')),'a day on a gift for good: '+await text('.pro-top'));await noBuy()});
     await t(lang+': under 18: no price and no button even if the server allowed it; body fat from photos is not offered',async()=>{
       await open(A.free,'free');const all=await ev(()=>document.querySelectorAll('.pro-item').length);
       await open(A.minor,'free',2010);await noBuy();await noSum();ok(await has('#pro_age'),'nothing says why');ok(!(await has('#pro_age button')),'asks a birthday that is known');
@@ -259,14 +259,32 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       await pg.waitForFunction(d=>{const e=document.querySelector('#p_plan');return e&&e.innerText.replace(/\u00a0/g,' ').includes(d)},D.d14.replace(' 2027',''),{timeout:20000});
       await pg.click('#p_plan');await wait('#pro_now');await pg.click('#view .k-back');eq(await ev(()=>[TAB,NAV.length]),['me',0])});
     await t(lang+': the plan on More says each state in its own words with a picture of its own, and stays one height, also before the answer',async()=>{
-      const L=lang==='uk'?{good:'Pro назавжди',early:'Pro до 22\u00a0березня',free:'Безкоштовний план',failing:'Оплата не пройшла',paid:'OVERHUMAN Pro'}:{good:'Pro for good',early:'Pro until 22\u00a0March',free:'Free plan',failing:'Payment failed',paid:'OVERHUMAN Pro'};
+      const L=lang==='uk'?{early:'Pro до 22\u00a0березня',free:'Безкоштовний план',failing:'Оплата не пройшла',ending:'Pro до 22\u00a0січня'}:{early:'Pro until 22\u00a0March',free:'Free plan',failing:'Payment failed',ending:'Pro until 22\u00a0January'};
       const card=x=>ev(js=>{(0,eval)("NAV=[];TAB='me';"+js+'render();');const e=document.querySelector('#p_plan'),i=[...e.querySelectorAll('img')].filter(x=>x.getClientRects().length);
         return{name:e.querySelector('b').textContent,h:e.offsetHeight,pic:i.map(x=>x.getAttribute('src').split('/').pop())}},x);
       const h=(await card(proSet(A.free))).h;
       for(const k in L){const c=await card(proSet(A[k]));eq([c.name,c.h,c.pic.length],[L[k],h,1],k);
-        eq(c.pic[0].replace(/-(dark|light)\.webp$/,'').replace('.webp',''),{free:'plan-grow',failing:'plan-card',good:'plan-chess'}[k]||'plan-wall',k+' picture')}   /* five pictures in turn: December, the twelfth month, has the second */
+        eq(c.pic[0].replace(/-(dark|light)\.webp$/,'').replace('.webp',''),{free:'plan-grow',failing:'plan-card',ending:'plan-time'}[k]||'plan-wall',k+' picture')}   /* five pictures in turn: December, the twelfth month, has the second */
       const z=await card("PRO={tok:String(CL().token),me:null,err:'',busy:new Promise(()=>{}),at:0};");eq([z.h,z.pic.length],[h,0],'no answer yet');});
 
+    /* Vanshvab, 28 Dec: «у кого вже все оплачено, лише по кліку на маленький фіолетовенький про зверху … щоб тобі показувалася
+       унікальна твоя інформація. Твій статус і так далі. А не всім одне те саме.» */
+    await t(lang+': Pro that is already one\'s own (paid, a gift, the owner\'s for good): no card on More, the Pro by the name opens a page of one\'s own, not the sales page',async()=>{
+      const W=lang==='uk'?{good:['Назавжди','Нічого платити'],gift:[D.gift,'Нічого платити'],paid:[D.next,'89 кр щомісяця']}:{good:['For good','Nothing to pay'],gift:[D.gift,'Nothing to pay'],paid:[D.next,'89 kr every month']};
+      const owner=Object.assign({},A.good,{source:'grant'});
+      for(const [k,m] of [['good',owner],['gift',A.gift],['paid',A.paid]]){
+        ME=m;await ev(js=>{(0,eval)(js)},"if(SHEET)closeSheet();"+proSet(m)+"NAV=[];TAB='me';render()");
+        eq(await ev(()=>[!!document.querySelector('#p_plan'),!!document.querySelector('.mehead .k-probtn')]),[false,true],k+': the card, the label');
+        await pg.tap('.mehead .k-probtn');await wait('#pro_now[data-mine]');
+        const r=await ev(()=>({cells:[...document.querySelectorAll('.pro-mine dd')].map(x=>x.innerText.replace(/\s+/g,' ').replace(/\u00a0/g,' ')),
+          sell:document.querySelectorAll('.pro-strip,.pro-cmph,.pro-f,#pro_togo,.pro-price').length,has:document.querySelectorAll('.pro-cmp.mine .pro-row').length,
+          cancel:!!document.querySelector('#pro_cancel'),screen:NAV.map(x=>x.screen)}));
+        eq([r.cells,r.sell,r.has>5,r.cancel,r.screen],[W[k],0,true,k==='paid',['pro']],k);
+        await pg.click('#view .k-back');eq(await ev(()=>[TAB,NAV.length]),['me',0],k+': Back')}
+      /* the way to give Pro to a friend stands on the page as soon as its own file draws it, on one's own page and on the general one */
+      await ev(()=>{window.proGiftRow=()=>'<div id="t_gift"></div>'});
+      try{await open(A.paid,'paid');ok(await has('#t_gift'),'not on one\'s own page');await open(A.free,'free');ok(await has('#t_gift'),'not on the general page')}
+      finally{await ev(()=>{delete window.proGiftRow})}});
     /* the split before the payments (Ivan, 23 Dec) */
     await t(lang+': while nothing can be bought: one headline and one line, no recommendation, "cannot be bought yet" once and under the benefits, no price, no button, no question about age',async()=>{
       const W=await ev(()=>[t('pro.more'),t('pro.soon'),t('pro.rec')]), times=(x,w)=>x.split(w).length-1;

@@ -8828,6 +8828,41 @@
   "block": "gymCat",
   "view": "як є"
  },
+ "gym fee|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
+ "gym fee|date|Paid until": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
+ "gym fee|select|Currency": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
+ "gym fee|switch|Remind me a week before": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
+ "gym fee|textbox|Price per month": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymFee",
+  "block": "gymFee",
+  "view": "як є"
+ },
  "gym grips|button|Ab crunch strap": {
   "tab": "train",
   "mode": "gym",
@@ -9472,6 +9507,13 @@
   "block": "gymName",
   "view": "як є"
  },
+ "gym name|button|Find on the map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymName",
+  "block": "gymName",
+  "view": "як є"
+ },
  "gym name|textbox|For example, the gym by home": {
   "tab": "train",
   "mode": "gym",
@@ -9480,6 +9522,13 @@
   "view": "як є"
  },
  "gym name|textbox|For example, when it is quiet": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymName",
+  "block": "gymName",
+  "view": "як є"
+ },
+ "gym name|textbox|Opening hours": {
   "tab": "train",
   "mode": "gym",
   "screen": "gymName",
@@ -9500,6 +9549,13 @@
   "block": "gymName",
   "view": "як є"
  },
+ "gym new|button|Find on the map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymName",
+  "block": "gymName",
+  "view": "як є"
+ },
  "gym new|textbox|For example, the gym by home": {
   "tab": "train",
   "mode": "gym",
@@ -9508,6 +9564,13 @@
   "view": "як є"
  },
  "gym new|textbox|For example, when it is quiet": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymName",
+  "block": "gymName",
+  "view": "як є"
+ },
+ "gym new|textbox|Opening hours": {
   "tab": "train",
   "mode": "gym",
   "screen": "gymName",
@@ -9697,6 +9760,13 @@
   "view": "як є"
  },
  "gym settings|button|Delete this gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "gymSet",
+  "block": "gymSet",
+  "view": "як є"
+ },
+ "gym settings|button|Membership": {
   "tab": "train",
   "mode": "gym",
   "screen": "gymSet",
