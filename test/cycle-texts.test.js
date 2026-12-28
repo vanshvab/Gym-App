@@ -6,7 +6,7 @@
      last first day 21 Apr 2026 (end logged 25 Apr), the one before 7 Mar:
        7 Mar → 21 Apr = 24 + 21 = 45 days (over 40, so it is not the window);
      28 Jan → 7 Mar = 3 + 28 + 7 = 38 days (inside 21–40, so it is);
-     16 Dec 2025 → 28 Jan 2026 = 15 + 28 = 43 days;
+     26 Oct 2025 (no end logged) → 16 Dec 2025 = 5 + 30 + 16 = 51 days;
      21 Apr → 14 Dec 2026 = 9+31+30+31+31+30+31+30+14 = 237 days.
 
      node test/cycle-texts.test.js                                         */
@@ -73,7 +73,7 @@ function seed(P,o){return `ST.profile.sex='f';ST.settings.newDesign=${o.nd!==fal
     const rows=await pr.value(`[...document.querySelectorAll('#scrim .cyper .grow')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())`);
     ok(rows.length===57,'all 57 periods, got '+rows.length);
     ok(rows.some(r=>r==='7 Mar 45-day cycle'),'no "7 Mar 45-day cycle" row (a leading zero, "07 Mar", was what the list showed): '+JSON.stringify(rows.slice(0,4)));
-    ok(rows.some(r=>r==='16 Dec 2025 43-day cycle'),'no "16 Dec 2025 43-day cycle" row: '+JSON.stringify(rows));
+    ok(rows.some(r=>r==='26 Oct 2025 51-day cycle'),'no "26 Oct 2025 51-day cycle" row: '+JSON.stringify(rows));
     ok(!rows.some(r=>/end not marked/.test(r)),'"end not marked" on a period that has a cycle after it: '+JSON.stringify(rows));
     ok(/^21\s?–\s?25 Apr 5 days$/.test(rows[0]),'the open period with its logged end reads "21–25 Apr 5 days": '+rows[0]);
     await pr.page.evaluate(()=>closeSheet());
