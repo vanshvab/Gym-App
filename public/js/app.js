@@ -296,6 +296,8 @@ function render(){
      search's lock, which gives the page a screen's height and so a scroll of
      0: read after it, "Add exercise" brought the logger back at its top
      (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
+  /* Leaving the recipe that is cooking lets the screen sleep again (ui/screen-recipes.js). */
+  if(was==='rcp'&&now!=='rcp'&&typeof rcpWake==='function')rcpWake(false);
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);

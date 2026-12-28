@@ -199,6 +199,11 @@ strings('recipes',{
   aiShort:          ['Illustration', 'Ілюстрація'],
   grams:            ['{g} g', '{g} г'],
   ml:               ['{ml} ml', '{ml} мл'],
+  /* cooking now: ticks on the ingredients and steps, the screen kept on (Ivan, 28 Dec, after Paprika) */
+  cook:             ['Cooking now', 'Готую зараз'],
+  cookSub:          ['The screen stays on. Tick what is done.', 'Екран не гасне. Відмічай зроблене.'],
+  cookHint:         ['Tap an ingredient once it is in, and a step once it is done.', 'Торкнись складника, коли він уже в страві, і кроку, коли він зроблений.'],
+  cookStep:         ['Step {n}', 'Крок {n}'],
 
   /* amounts people count */
   'u.piece':          {en:{one:'{n} piece', other:'{n} pieces'}, uk:{one:'{n} штука', few:'{n} штуки', many:'{n} штук', other:'{n} штуки'}},
