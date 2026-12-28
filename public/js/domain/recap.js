@@ -171,10 +171,18 @@ function recapTipUndo(ym){
 /* What the weight of a month or a year was as one of the drawn things, and its kilometres as a real distance:
    the same pick as the share card (domain/share-things.js, share-far.js), seeded by the period so it stays put. */
 function recapFactOf(kg,id){return sharePick(kg,'recap:'+id)}
-function recapFarOf(list,id){
-  const own=farOfActs(list,a=>actSport(a&&a.type)), f=own&&farPick(own[0],own[1],'far:recap:'+id,[]);
-  return f?{kind:own[0],km:own[1],f}:null;
+/* Each sport on its own (Ivan, 28 Dec: «окремо треба розділяти велосипед, окремо… біг… Окремо плавання»): its own
+   kilometres, its own comparison from its own list, and how many of them a machine counted. Most kilometres first. */
+function recapFarsOf(list,id,prev){
+  const was=prev?recapFarsOf(prev.list,prev.id):[];
+  return farParts(list,a=>actSport(a&&a.type)).map(x=>{
+    /* Not the same comparison as the period before when another fits (Ivan, 28 Dec: «щоб не повторювалося те саме»). */
+    const p=was.find(w=>w.kind===x.k), seed='far:recap:'+id+':'+x.k, f=(p&&farPick(x.k,x.km,seed,[p.f.id]))||farPick(x.k,x.km,seed,[]);
+    return f?{kind:x.k,km:x.km,inKm:x.inKm,f,prev:p?p.f:null}:null}).filter(Boolean);
 }
+function recapFarOf(list,id){return recapFarsOf(list,id)[0]||null}
+/* The screens of the sports' distances: far, far1, far2… one per sport, in the order of R.fars. */
+const recapFarKeys=R=>(R.fars||[]).map((x,i)=>i?'far'+i:'far');
 function recapMonth(ym){
   if(!recapDone(ym))return null;
   const r=monthRange(ym), sum=monthSummary(ym), n=sum.cur.workouts, acts=recapActs(r.from,r.to), whole=recapPrevWhole(r);
@@ -182,10 +190,10 @@ function recapMonth(ym){
     gym:n||acts.length?{n,prev:n&&whole&&sum.prev?sum.prev.workouts:null}:null,
     rec:n?recapRecords(r,whole):null,mus:n?recapMuscles(r):null,wt:recapWeight(r),food:recapFood(r),sleep:recapSleep(r),weeks:recapWeeks(r)};
   out.tip=recapTip(r,out.mus,n);
-  out.fact=n?recapFactOf(sum.cur.volume,ym):null;out.far=recapFarOf(acts,ym);
+  out.fact=n?recapFactOf(sum.cur.volume,ym):null;out.fars=recapFarsOf(acts,ym,{list:recapActs(r.prev.from,r.prev.to),id:r.prev.ym});out.far=out.fars[0]||null;
   if(out.gym)out.screens.push('gym');
   if(out.fact)out.screens.push('fact');
-  if(out.far)out.screens.push('far');
+  out.screens.push(...recapFarKeys(out));
   if(out.rec)out.screens.push('rec');
   if(out.mus)out.screens.push('mus');
   if(out.wt||out.food)out.screens.push('wt');
