@@ -45,11 +45,15 @@ const WORDS={
   uk:{reply:'Відповісти',copy:'Скопіювати',edit:'Редагувати',del:'Видалити',edited:'змінено',gone:'Повідомлення видалено',editing:'Редагування'}};
 
 async function hold(pg,id){
-  const box=await (await pg.$('#thread .clb[data-mid="'+id+'"]')).boundingBox();
-  /* a sheet fading out still takes the finger: press only once the message itself is under it */
-  await pg.waitForFunction(a=>{const e=document.elementFromPoint(a.x,a.y);return!!(e&&e.closest&&e.closest('#thread .clb[data-mid="'+a.id+'"]'))},
-    {x:box.x+Math.min(30,box.width/2),y:box.y+box.height/2,id},{timeout:5000});
-  await pg.mouse.move(box.x+Math.min(30,box.width/2),box.y+box.height/2);await pg.mouse.down();await pg.waitForTimeout(650);await pg.mouse.up();await settle(pg);
+  /* Under load the thread can be mid-redraw (a sheet fading out, a list coming back): wait until the message is
+     drawn, has a box, and is itself what the finger lands on, and take the point from that same moment. */
+  const pt=await (await pg.waitForFunction(id=>{
+    const b=document.querySelector('#thread .clb[data-mid="'+id+'"]'); if(!b)return null;
+    const r=b.getBoundingClientRect(); if(!r.width||!r.height)return null;
+    const x=r.left+Math.min(30,r.width/2), y=r.top+r.height/2, e=document.elementFromPoint(x,y);
+    return e&&e.closest&&e.closest('#thread .clb[data-mid="'+id+'"]')?{x,y}:null;
+  },id,{timeout:8000})).jsonValue();
+  await pg.mouse.move(pt.x,pt.y);await pg.mouse.down();await pg.waitForTimeout(650);await pg.mouse.up();await settle(pg);
 }
 /* The layer as drawn: the menu's rows, and whether the bar, the lifted message and the menu are on screen and apart. */
 const layer=pg=>pg.evaluate(()=>{
