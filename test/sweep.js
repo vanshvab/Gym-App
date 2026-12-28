@@ -347,6 +347,9 @@ const UK_ALLOWED=new Set([
   'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)
   'Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
+  'GPS','Bluetooth',        // the phone's position and the radio the sensors use: the same word in every language
+  'Connect',                // Garmin Connect, the name of the source the watch's figures come from
+  'KICKR','CORE','HRM-Dual',   // the seeded trainer and strap (nd-trn-*): devices are named as their maker names them
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
@@ -587,11 +590,11 @@ const ND_SCREENS=[
   ['nd-ptiles',        nd("viewSet('ride.page.bike','main');NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'bike'}}]")],
   ['nd-pset-run',      nd("NAV=[{screen:'srun'},{screen:'pset',params:{k:'bike'}}]")],
   ['nd-ptiles-all',    nd("NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'bike'}}];NAV.push({screen:'search',params:{id:'ptile'}})")],
-  ['nd-tiles-free',    nd(PT+"{const n=Date.now(),t0=n-1500000;ST.settings.sportRun='bike@'+t0+'@0@c:ride:out:'+t0+':::@'+n}GPSM.st='on';NAV=[{screen:'srun'}];"+PTREC)],
+  ['nd-tiles-free',    nd(PT+"{const n=Date.now(),t0=n-1500000;ST.settings.sportRun='bike@'+t0+'@0@c:ride:out:'+t0+':::@'+n}Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition(){return 1},clearWatch(){},getCurrentPosition(){}}});GPSM.st='on';NAV=[{screen:'srun'}];"+PTREC)],
   ['nd-tiles-laps',    nd("viewSet('ride.page.ride','laps');NAV=[{screen:'srun'}]")],
   ['nd-tiles-gps',     nd("viewSet('ride.page.ride','main');GPSM.st='denied';NAV=[{screen:'srun'}]")],
   ['nd-ptiles-out',    nd("NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'ride'}}]")],
-  ['nd-tiles-end',     nd("GPS_OPEN=false;ST.settings.sportRun='';TRNREC=null;GPSM.st='';if(window.__pt){ST.cal=window.__pt.cal;ST.thr=window.__pt.thr;ST.settings.tiles=window.__pt.tl;window.__pt=null}NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}}]")],
+  ['nd-tiles-end',     nd("GPS_OPEN=false;ST.settings.sportRun='';TRNREC=null;GPSM.st='';if(window.__pt){ST.cal=window.__pt.cal;ST.thr=window.__pt.thr;ST.settings.tiles=window.__pt.tl}NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}}]")],
   ['nd-pset',          nd("GPS_OPEN=true;NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}},{screen:'pset',params:{k:'ride'}}]")],
   ['nd-play-end',      nd("GPS_OPEN=false;ST.settings.sportRun='';if(window.__pl){ST.cal=window.__pl.cal;ST.thr=window.__pl.thr;window.__pl=null}NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1}}]")],
   /* a day on snow (ui/snow.js); its runs are constructed (test/snow-day.js): the player on a run and on the lift, its list, after Finish, the day, the season */
