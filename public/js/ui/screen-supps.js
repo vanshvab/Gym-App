@@ -174,7 +174,7 @@ const SO_K={
   err:{name:'supp.err.name',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock',caf:'supp.err.caf',ing:'supp.err.ing'}};
 let SO_ID=null;                    // the record being edited, or null for a new one
 function suppOwn(id){
-  SO_ID=id||null;
+  SO_ID=id||null;SO_OPEN={};
   if(SHEET)closeSheet();
   go('suppOwn',{id:SO_ID});
   uiFormDraft('so:'+(SO_ID||'new'),'.k-screen');
@@ -251,9 +251,24 @@ function soField(id,label,value,o){
     '<input type="'+(o.type||'text')+'" id="'+id+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+
     ' autocomplete="off"'+(o.place?' placeholder="'+esc(o.place)+'"':'')+' value="'+esc(value==null?'':String(value))+'" oninput="'+(o.sync?'soSync();':'')+'uiDirty(this)" onchange="uiDirty(this)"></label>';
 }
+/* A time or a day on the app's own wheels (ui/picker.js), 24 hours, the same in every language. `clear`: it may be empty again. */
+function soWhen(id,kind,label,value,o){
+  o=o||{};
+  return'<div class="sowhen">'+dtField(id,{kind:kind,value:value,label:label,min:o.min,empty:o.empty||'—',track:1,onpick:()=>soPicked(id)})+
+    (o.clear?'<button type="button" class="k-icon soclear'+(value?'':' sohide')+'" data-of="'+id+'" aria-label="'+esc(o.clear)+'" onclick="soClear(\''+id+'\')">'+icon('close',18)+'</button>':'')+'</div>';
+}
+function soPicked(id){soSync();uiDirty(document.getElementById(id));uiFormKeep()}
+/* A second time goes with its row, a day only becomes empty. */
+function soClear(id){
+  const e=document.getElementById(id), w=$('#dtw_'+id), r=e&&e.closest('.sotime'); if(!e)return;
+  if(w&&!w.hidden){w.hidden=true;w.innerHTML='';$('#dtb_'+id).setAttribute('aria-expanded','false')}
+  e.value='';if(r)r.classList.add('sohide');soPicked(id);
+}
 /* One fold of the form: its name, what is chosen in it now, and what is inside. */
+/* What is open stays open when the form is drawn again under the reader: the sync, a list that arrived. A form opened anew starts folded. */
+let SO_OPEN={};
 function soFold(k,title,html){
-  return'<details class="sofold" data-fold="'+k+'"><summary><b>'+esc(t(title))+'</b><small id="so_f_'+k+'"></small><i aria-hidden="true">'+icon('fwd',16)+'</i></summary><div class="sofoldin">'+html+'</div></details>';
+  return'<details class="sofold" data-fold="'+k+'"'+(SO_OPEN[k]?' open':'')+' ontoggle="SO_OPEN[this.dataset.fold]=this.open"><summary><b>'+esc(t(title))+'</b><small id="so_f_'+k+'"></small><i aria-hidden="true">'+icon('fwd',16)+'</i></summary><div class="sofoldin">'+html+'</div></details>';
 }
 /* The reminder of one entry (domain/supplements.js suppRem), the same block in the form and on a ready one's own screen. */
 function soRemHtml(id){
@@ -265,9 +280,9 @@ function soRemHtml(id){
         soChips('rep',[['0',t('supp.rem.repNo')]].concat(suppRepMins.map(n=>[String(n),n===60?t('supp.snz.h'):t('supp.snz.m',{n:n})])),r.repN?String(r.rep):'0')+
         '<div class="sorepn'+(r.repN?'':' sohide')+'">'+soChips('repn',[['1',t('supp.rem.once')],['2',t('supp.rem.twice')]],r.repN===2?'2':'1')+'</div></div>',
       '<div class="k-field"><span class="k-flabel">'+esc(t('supp.rem.show'))+'</span>'+
-        soChips('show',[['none',t('supp.rem.showNone')],['name',t('supp.rem.showName')]].concat(suppNotePush?[['note',t('supp.rem.showNote')]]:[]),show)+
+        soChips('show',[['none',t('supp.rem.showNone')],['name',t('supp.rem.showName')]],show)+
         '<p class="tiny dim somsg">'+esc(t('supp.rem.showSub'))+'</p></div>',
-      '<div class="k-field">'+soField('so_until',t('supp.rem.until'),r.until&&r.until>today()?r.until:'',{type:'date',sync:1})+'<p class="tiny dim somsg">'+esc(t('supp.rem.untilSub'))+'</p></div>',
+      '<div class="k-field">'+soWhen('so_until','date',t('supp.rem.until'),r.until&&r.until>today()?r.until:'',{min:addDays(today(),1),clear:t('supp.rem.untilX')})+'<p class="tiny dim somsg">'+esc(t('supp.rem.untilSub'))+'</p></div>',
       '<p class="tiny dim somsg">'+esc(t('supp.own.remindNote'))+' '+esc(t('supp.rem.sound'))+'</p>')+'</div></div>';
 }
 function soRemRead(id){
@@ -294,7 +309,7 @@ function soFolds(){
   put('pat',t(SO_WATCH[o.on]||SO_WATCH.energy));
 }
 const SO_WATCH={sleep:'supp.watch.sleep',recovery:'supp.watch.recovery',train:'supp.watch.train',energy:'supp.watch.energy'};
-const soFoldOpen=k=>{const e=document.querySelector('.soform [data-fold="'+k+'"]');if(e)e.open=true};
+const soFoldOpen=k=>{SO_OPEN[k]=true;const e=document.querySelector('.soform [data-fold="'+k+'"]');if(e)e.open=true};
 /* A ready one's reminder: the same block on a screen of its own. */
 function suppRemOpen(id){SO_ID=id;if(SHEET)closeSheet();go('suppRem',{id:id});uiFormDraft('sr:'+id,'.k-screen');soSync()}
 uiFormDef('sr',{get title(){return t('supp.rem.title')},open:function(f,id){const k=String(id||'').slice(3);if(suppHas(k))suppRemOpen(k)}});
@@ -344,8 +359,7 @@ function viewSuppOwn(p){
      so a redraw never flashes it; soSync() keeps it right as choices change */
   const form=d?d.form:'capsule', dep=kinds=>' sodep'+(kinds.split(' ').indexOf(sc.kind)<0?' sohide':'')+'" data-for="'+kinds;
   let tf='';
-  for(let i=0;i<SO_TIMES;i++)tf+='<label class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'"><span class="k-flabel">'+esc(i?t('supp.own.timeN',{n:i+1}):t('supp.own.time'))+'</span>'+
-    '<input type="time" id="so_t'+i+'" value="'+esc(times[i]||'')+'" aria-label="'+esc(t('supp.own.timeN',{n:i+1}))+'" oninput="uiDirty(this)" onchange="uiDirty(this)"></label>';
+  for(let i=0;i<SO_TIMES;i++)tf+='<div class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'">'+soWhen('so_t'+i,'time',i?t('supp.own.timeN',{n:i+1}):t('supp.own.time'),times[i]||'',i?{clear:t('supp.own.timeX',{n:i+1})}:null)+'</div>';
   /* A name and a time are enough (Ivan, 28 Dec: «щоб людина сама могла писати»). The rest is under folds, each saying
      what is chosen in it now (soFolds), so the form is one screen. */
   const body=uiStack(
@@ -358,7 +372,7 @@ function viewSuppOwn(p){
       '<div class="'+dep('every')+'">'+soField('so_every',t('supp.own.every'),sc.every||7,{mode:'numeric',sync:1})+'</div>'+
       '<div class="'+dep('weekdays')+'">'+soChips('wd',[1,2,3,4,5,6,7].map(n=>[String(n),wd[n-1]]),(sc.days||[]).map(String),'checkbox')+'</div>'+
       '<div class="sorow'+dep('cycle')+'">'+soField('so_on',t('supp.own.on'),sc.on||8,{mode:'numeric',cls:'grow',sync:1})+soField('so_off',t('supp.own.off'),sc.off||4,{mode:'numeric',cls:'grow',sync:1})+'</div>'+
-      '<div class="'+dep('every cycle weekdays daily')+'">'+soField('so_start',t('supp.own.start'),sc.start||today(),{type:'date'})+'</div>'+
+      '<div class="'+dep('every cycle weekdays daily')+'">'+soWhen('so_start','date',t('supp.own.start'),sc.start||today())+'</div>'+
       '<p class="tiny dim somsg'+dep('prn')+'">'+esc(t('supp.own.prnNote'))+'</p>')+
     '<div class="'+dep('daily every weekdays cycle train').replace('sodep','')+'">'+soFold('rem','supp.rem.title',soRemHtml(id))+'</div>'+
     soFold('dose','supp.fold.dose',uiStack(
@@ -636,6 +650,9 @@ function soSync(){
   root.querySelectorAll('.sochip').forEach(l=>{const i=l.querySelector('input');l.classList.toggle('on',i.checked)});
   root.querySelectorAll('[data-for]').forEach(e=>e.classList.toggle('sohide',e.dataset.for.split(' ').indexOf(kind)<0));
   root.querySelectorAll('[data-for-form]').forEach(e=>e.classList.toggle('sohide',e.dataset.forForm!==form));
+  /* the words beside a time or a day, which a draft fills in without them */
+  root.querySelectorAll('.sowhen').forEach(w=>{const i=w.querySelector('input'),o=DTF[i.id],b=w.querySelector('.dtbtn b'),c=w.querySelector('.soclear');
+    b.textContent=dtShow(o.kind,i.value)||o.empty;if(c)c.classList.toggle('sohide',!i.value)});
   /* a time field with a value is always shown, so a draft brings all of them back */
   root.querySelectorAll('.sotime').forEach(l=>{if(l.querySelector('input').value)l.classList.remove('sohide')});
   const more=root.querySelector('.soaddt'); if(more)more.classList.toggle('sohide',!root.querySelector('.sotime.sohide'));
@@ -652,7 +669,7 @@ function soSync(){
   soMarksSync(root);
   soFolds();
 }
-function soMoreTime(){const l=document.querySelector('.soform .sotime.sohide');if(l){l.classList.remove('sohide');const i=l.querySelector('input');i.focus()}soSync()}
+function soMoreTime(){const l=document.querySelector('.soform .sotime.sohide');if(l){l.classList.remove('sohide');dtOpen(l.querySelector('input').id)}soSync()}
 /* The form as the model takes it. Numbers typed with a comma are numbers. */
 function soRead(){
   const root=document.querySelector('.soform'), $v=id=>{const e=root.querySelector('#'+id);return e?e.value.trim():''};
@@ -744,12 +761,13 @@ function suppSync(){
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
     const run=SUPPSYNC, s=suppState();            // reading, to decide what to send
-    /* The times go only while the reminder is on, and the names only when the person wants them on the lock screen. */
+    /* The times go only while the reminder is on, and the names only when the person wants them on the lock screen;
+       without its name an entry is a time and nothing that says which it is. A note never goes. */
     const on=!!s.remind&&suppMine().length>0, names=suppNamesOn();
     /* An entry may say for itself what a locked phone shows (x.show); without that the common switch answers. */
     const plan=on?suppSchedule():[], named=x=>x.show?x.show!=='none':names, any=plan.some(named)||names;
     api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),names:any,
-      items:plan.map(function(x){const o=named(x)?suppPushName(x):Object.assign({},x,{name:''});delete o.show;if(any&&!named(x))o.show=false;return o})}})
+      items:plan.map(function(x){const o=named(x)?suppPushName(x):Object.assign({},x,{name:'',id:''});delete o.show;if(any&&!named(x))o.show=false;return o})}})
       /* An older plan answered after a newer one was sent may have landed on top of it: sent once more. */
       .then(function(){if(SUPPSYNC===run)suppOwe(false);else suppSync()},function(){suppOwe(true)}).catch(function(){});
   },800);

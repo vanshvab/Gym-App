@@ -21,7 +21,7 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   `suppDetail` with a row to `suppRem`. Nothing typed is analysed.
 - **One entry's reminder:** `ST.supps.rem[id]`, a JSON text, so the later answer wins whole (`SYNC_FIELDS`); `ST.supps.snz[id]`
   is a dose put off. `suppSchedule` applies pause, off, repeat and "later"; `worker/push.js` `suppDueNow` sends, never
-  more than twice again. `suppNotePush` is off: the note on a locked phone waits for the privacy sentence. iPhone shows no buttons on
+  more than twice again. A nameless dose goes to the server as a time and nothing that says which entry it is; a note never goes. iPhone shows no buttons on
   a web notification, so "later" lives in the app. `test/supp-reminder-own.test.js`, `test/supp-own-short.test.js`.
 - **Open:** whether stock counting goes for medicines too; whether the comparison in Patterns should leave out the
   person's own entries; the wording of the privacy policy and of the AI consent, which wait for Ivan.

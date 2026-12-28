@@ -41,7 +41,7 @@ function phone(W,me,mem){
     render(){},renderBg(){},sheet(){},closeSheet(){},toast(){},uiFormDef(){},notifSheet(){},confirmSheet:(a,b,c,yes)=>yes(),
     CL:()=>vm.runInContext('ST.cloud||(ST.cloud={})',ctx),signedIn:()=>{const c=ctx.CL();return !!(c.token&&c.user)},
     api:async(p,q)=>{if(P.offline)throw Object.assign(new Error('offline'),{status:0});
-      P.posts++;P.busy++;let r;try{const s=P.slow;P.slow=null;if(s)await s;r=await W.call(q.method,p,q.body,me)}finally{P.busy--}if(r.status!==200){P.refused.push(r.status);throw new Error('refused')}return r.data}};
+      P.posts++;P.busy++;P.sent=q.body;let r;try{const s=P.slow;P.slow=null;if(s)await s;r=await W.call(q.method,p,q.body,me)}finally{P.busy--}if(r.status!==200){P.refused.push(r.status);throw new Error('refused')}return r.data}};
   ctx.window=ctx; vm.createContext(ctx);
   for(const f of FILES)vm.runInContext(fs.readFileSync(path.join(JS,f),'utf8'),ctx,{filename:f});
   vm.runInContext('suppPick=function(){}',ctx);

@@ -197,9 +197,9 @@ const SCREENS=[
   {id:'newEx',     go:"NAV=[];newExSheet({})", input:'#nx_name'},
   {id:'exEdit',    go:"NAV=[];newExSheet({id:'s_bench_press'})", input:'#nx_name'},
   /* every fold open, then the form as it opens; one entry's reminder; the notice and the old records (test/supp-safety-screen) */
-  {id:'suppOwn',   go:"NAV=[];suppOwn();document.querySelectorAll('.soform details').forEach(function(d){d.open=true})", input:'#so_n'},
+  {id:'suppOwn',   go:"NAV=[];suppOwn();['note','sched','rem','dose','pat'].forEach(soFoldOpen)", input:'#so_n'},
   {id:'suppOwn short',go:"NAV=[];suppOwn()", input:'#so_n'},
-  {id:'suppRem',   go:"NAV=[];suppRemOpen(suppMine().length?suppMine()[0].id:'creatine')", input:'#so_until'},
+  {id:'suppRem',   go:"NAV=[];suppRemOpen(suppMine().length?suppMine()[0].id:'creatine')"},
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
   /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */

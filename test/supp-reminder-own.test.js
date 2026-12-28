@@ -97,9 +97,21 @@ await t('the common switch, on or off, answers for every entry again',async()=>{
   p.run('suppNamesSet("0")'); await p.settle(); ok(!/Own/.test(W.plan(me).items)); is(p.run('suppRem("'+id+'").show'),'');
   await rem({show:'none'}); ok(!/Own/.test(W.plan(me).items)); p.run('suppNamesSet("1")'); await p.settle(); ok(/Own/.test(W.plan(me).items));
 });
-await t('a note never leaves with the plan while "name and note" is not offered',async()=>{
+await t('the note never leaves with the plan, whatever is chosen, and the server would not keep one',async()=>{
   const {W,me,p,rem}=await go({note:'SECRET WORDS'}); await rem({show:'note'}); p.run('suppNamesSet("1")'); await p.settle();
-  is(p.run('suppNotePush'),false); ok(!/SECRET/.test(W.plan(me).items)); ok(!/SECRET/.test(p.run('JSON.stringify(suppSchedule())')));
+  ok(!/SECRET/.test(JSON.stringify(p.sent))); ok(/Own/.test(W.plan(me).items));
+  p.sent.items.forEach(x=>{x.note='SECRET WORDS'}); await W.call('POST','supps',p.sent,me); ok(!/SECRET|note/.test(W.plan(me).items));
+});
+await t('without names the plan is days, times, ticks and the rule of a repeat: nothing that says which entry it is',async()=>{
+  const {W,me,p,rem}=await go({}); p.run("suppAdd('creatine');suppAdd('iron');suppSet('creatine',{time:'09:00'});save();suppSync()"); await rem({rep:10,repN:2});
+  is([...new Set([].concat(...p.sent.items.map(x=>Object.keys(x).filter(k=>x[k]!==''))))].sort(),['date','rep','taken','time']);
+  ok(p.sent.items.length>100); is([...new Set([].concat(...JSON.parse(W.plan(me).items).map(Object.keys)))].sort(),['date','days','rep','taken','time']);
+  p.sent.items.forEach(x=>{x.id='creatine';x.name='Creatine'}); await W.call('POST','supps',p.sent,me); ok(!/reatine/.test(W.plan(me).items),'an older app sends the id: it is not kept');
+});
+await t('two nameless doses of one minute, each with its own repeat: one push, then each repeat at its own time, none after its tick',async()=>{
+  const {W,p,id,rem}=await go({}); await rem({rep:10}); const b=await p.add({n:'Second',sched:daily,times:['09:00']});
+  await W.until(T('09:20')); is(hours(W,D),['09:00','09:10']); p.run('suppMark("'+id+'",today(),true);save();suppSync()'); await p.settle();
+  await W.until(T('12:00')); is(hours(W,D),['09:00','09:10','10:00']); ok(b);
 });
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

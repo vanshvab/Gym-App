@@ -730,7 +730,6 @@ function suppSchedule(){
       const own={};
       if(!(r.repN===1&&r.rep===60))own.rep=[r.repN?r.rep:60,r.repN];
       if(r.show)own.show=r.show;
-      if(r.show==='note'&&def.note)own.note=def.note;
       slots.forEach(function(tm,k){
         if(d>today())seen[x.id]=1;
         const o=z&&z.slot===tm?z:null;
@@ -755,19 +754,17 @@ function suppSlotsOn(x,d){return x.auto!==false&&!suppOwnClock(suppDef(x.id))?[s
    «Коли воно має прилітати, як воно має прилітати». ST.supps.rem[id] holds what the person decided for this entry, as
    text, so that it is ONE answer and the later one wins between two devices (SYNC_FIELDS in data/sync.js):
      on     reminds at all
-     show   what a locked phone shows: 'none' | 'name' | 'note' (the name and the note); '' follows the common switch
+     show   what a locked phone shows: 'none' | 'name'; '' follows the common switch
      rep    minutes until it is said again when the dose is not ticked
      repN   how many times again: 0, 1 or 2, never more
      until  quiet until this date, '' = not paused; the date comes and the reminders are back by themselves
    Nothing here = as it always was: on, once more in an hour. */
 const suppRepMins=[10,30,60];
 const SUPP_REM0={on:true,show:'',rep:60,repN:1,until:''};   // @source S593
-/* The note on a locked phone waits for the sentence in the privacy policy; off, it is neither offered nor sent. */
-const suppNotePush=false;
 function suppRemClean(o){
   o=o&&typeof o==='object'?o:{};
-  const n=Math.round(+o.repN), show=['none','name','note'].includes(o.show)?o.show:'';
-  return{on:o.on!==false,show:show==='note'&&!suppNotePush?'name':show,rep:suppRepMins.includes(+o.rep)?+o.rep:SUPP_REM0.rep,
+  const n=Math.round(+o.repN), show=['none','name'].includes(o.show)?o.show:'';
+  return{on:o.on!==false,show,rep:suppRepMins.includes(+o.rep)?+o.rep:SUPP_REM0.rep,
     repN:o.repN==null||!(n>=0&&n<=2)?SUPP_REM0.repN:n,until:/^\d{4}-\d\d-\d\d$/.test(o.until||'')?o.until:''};
 }
 function suppRem(id){

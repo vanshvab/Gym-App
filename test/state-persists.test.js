@@ -436,10 +436,10 @@ const CONTROLS=[
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
    read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof m.ord])"},
 
-  {name:'one supplement\'s own reminder, from its screen: twice more every 30 minutes, with its name, quiet until 5 January',
-   do:"if(!suppHas('zma'))suppAdd('zma');NAV=[];suppRemOpen('zma');['so_rep_30','so_repn_2','so_show_name'].forEach(function(i){document.getElementById(i).checked=true});document.querySelector('#so_until').value='2027-01-05';soSync();suppRemSave()",
+  {name:'one supplement\'s own reminder, from its screen: twice more every 30 minutes, its own words on the lock screen, quiet until 5 January',
+   do:"if(!suppHas('zma'))suppAdd('zma');NAV=[];suppRemOpen('zma');['so_rep_30','so_repn_2',suppNamesOn()?'so_show_none':'so_show_name'].forEach(function(i){document.getElementById(i).checked=true});document.querySelector('#so_until').value='2027-01-05';soSync();suppRemSave()",
    read:"suppRem('zma')",
-   also:x=>is(x,{on:true,show:'name',rep:30,repN:2,until:'2027-01-05'},'the reminder came back different')},
+   also:x=>is(Object.assign({},x,{show:!!x.show}),{on:true,show:true,rep:30,repN:2,until:'2027-01-05'},'the reminder came back different')},
   {name:'the names of supplements on the lock screen, off until asked for',
    do:"window.__was=suppNamesOn();if(!suppMine().length)suppAdd('creatine');suppState().remind=true;NAV=[];suppPick();[...document.querySelectorAll('.sheet .swrow')].find(b=>/suppNamesS/.test(b.getAttribute('onclick'))).click();closeSheet()",
    read:"suppNamesOn()",

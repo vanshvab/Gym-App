@@ -36,7 +36,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await p.page.fill('#so_amt','2');
   await p.page.click('label:has(#so_kind_every)');
   await p.page.fill('#so_every','7');
-  await p.page.fill('#so_t0','09:00');
+  await p.page.evaluate(()=>{document.querySelector('#so_t0').value='09:00';soPicked('so_t0')});
   await p.page.fill('#so_left','10');
   o.everyShown=await p.page.evaluate(()=>!document.querySelector('[data-for="every"]').classList.contains('sohide'));
   o.cycleHidden=await p.page.evaluate(()=>document.querySelector('[data-for="cycle"]').classList.contains('sohide'));

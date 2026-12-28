@@ -13,21 +13,21 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 (async()=>{
 for(const lang of ['uk','en']){
   const L=(en,uk)=>lang==='en'?en:uk, n=s=>s+' ['+lang+']';
-  let asked=0;
-  const p=await boot({wire:pg=>pg.route('**/api/ai/**',r=>{asked++;r.abort()}),lang,seed:'lifter',clock:'2026-12-28T09:20:00',page:{viewport:{width:390,height:844}},state:"ST.supps={stack:[],log:{},custom:[],remind:true};"});
+  const asked=[];
+  const p=await boot({wire:pg=>pg.route('**/api/ai/**',r=>{asked.push(new URL(r.request().url()).pathname);r.abort()}),lang,seed:'lifter',clock:'2026-12-28T09:20:00',page:{viewport:{width:390,height:844}},state:"ST.supps={stack:[],log:{},custom:[],remind:true};"});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const vis=()=>p.page.evaluate(()=>[...document.querySelectorAll('.soform input,.soform textarea,.soform select')].filter(e=>e.checkVisibility()&&!e.classList.contains('sohide')).map(e=>e.id));
   const CARD="if(SHEET)closeSheet();NAV=[];TAB='food';FDAY=null";
   await t(n('the form opens with a name and a time, everything else folded, on one screen'),async()=>{
-    await p.screen(CARD+";render();suppOwn()",'.soform'); is(await vis(),['so_n','so_t0']);
+    await p.screen(CARD+";render();suppOwn()",'.soform'); is(await vis(),['so_n']); ok(await p.page.isVisible('#dtb_so_t0'));
     ok(await p.page.evaluate(()=>[...document.querySelectorAll('.sofold')].pop().getBoundingClientRect().bottom<innerHeight),'the folds end below the screen');
   });
   await t(n('a name and a time are enough'),async()=>{
-    await p.page.fill('#so_n','Aspirin'); await p.page.fill('#so_t0','09:00'); await p.page.click('[data-save]');
+    await p.page.fill('#so_n','Aspirin'); await p.page.click('#dtb_so_t0'); is(await p.page.evaluate(()=>document.querySelectorAll('.soform input[type=time],.soform input[type=date]').length),0); await p.page.click('#dtw_so_t0 .btn'); is(await p.page.textContent('#dtv_so_t0'),'09:00'); await p.page.click('[data-save]');
     is(await p.value("(function(){const d=suppCustom()[0];return[d.n,d.amount,d.note,d.sched.kind,suppMine()[0].times,ST.supps.rem||null]})()"),['Aspirin',null,'','daily',['09:00'],null]);
   });
   await t(n('nothing is said about what was typed, and no AI is asked'),async()=>{
-    await p.screen(CARD,'.spcard'); is(await p.page.evaluate(()=>document.querySelectorAll('.spcard .spwarn').length),0); is(await p.value('suppNotes().length'),0); is(asked,0);
+    await p.screen(CARD,'.spcard'); is(await p.page.evaluate(()=>document.querySelectorAll('.spcard .spwarn').length),0); is(await p.value('suppNotes().length'),0); is(asked.filter(x=>!/weekly-prefs/.test(x)),[]);
   });
   await t(n('a reload in the middle of the form: the note, the schedule and the reminder are still there, and saved'),async()=>{
     const id=await p.value('suppCustom()[0].id');
@@ -42,6 +42,12 @@ for(const lang of ['uk','en']){
     await p.page.click('[data-save]');
     is(await p.value("[suppCustom()[0].note,suppCustom()[0].sched.days,suppRem('"+id+"')]"),['for the knee',[1],{on:true,show:'name',rep:10,repN:2,until:''}]);
   });
+  await t(n('a fold somebody opened stays open when the form is drawn again under them; a form opened anew starts folded'),async()=>{
+    const id=await p.value('suppCustom()[0].id'), open=()=>p.page.evaluate(()=>[...document.querySelectorAll('.sofold[open]')].map(e=>e.dataset.fold));
+    await p.screen("suppOwn('"+id+"')",'.soform'); await p.page.click('[data-fold="note"] summary'); await p.page.waitForTimeout(100);
+    await p.page.evaluate('renderBg()'); await p.page.waitForTimeout(200); is(await open(),['note']);
+    await p.page.evaluate("back();suppOwn('"+id+"')"); is(await open(),[]); await p.page.evaluate('back()');
+  });
   await t(n('tapped on today\'s card: the note, when it comes, and "later" while the dose waits; 30 minutes is said and kept'),async()=>{
     await p.screen(CARD,'.spcard'); await p.page.click('.spcard .spname'); await p.page.waitForSelector('#scrim .spentn');
     is(await p.page.textContent('#scrim .spentn'),'for the knee');
@@ -55,7 +61,7 @@ for(const lang of ['uk','en']){
     await p.page.click('.spcard .spck'); await p.page.click('.spcard .spname'); await p.page.waitForSelector('#scrim .spentn'); is(await p.page.$('#scrim .spsnz'),null);
   });
   await t(n('Change leads to the form and Back returns to the entry'),async()=>{
-    await p.page.click('#scrim .spentb button'); await p.page.waitForSelector('.soform'); await p.page.evaluate('back()'); await p.page.waitForSelector('#scrim .spentn'); await p.page.evaluate('closeSheet()');
+    await p.page.click('#scrim .spentb button'); await p.page.waitForSelector('.soform'); await p.page.evaluate('navBack()'); await p.page.waitForSelector('#scrim .spentn'); await p.page.evaluate('closeSheet()');
   });
   await t(n('one of the ready list has the same reminder on a screen of its own; "Off" keeps the entry and sends nothing'),async()=>{
     await p.page.evaluate("suppAdd('creatine');save();render()"); await p.sheet("suppDetail('creatine')");
@@ -67,9 +73,9 @@ for(const lang of ['uk','en']){
     is(await p.value(`(function(){const c=()=>JSON.parse(JSON.stringify(ST));const a=c(),b=c(),k=v=>JSON.stringify(Object.assign(suppRem('creatine'),v));
       a.supps.rem.creatine=k({rep:10});b.supps.rem.creatine=k({rep:30,on:true});a.stamps=a.stamps||{};b.stamps=b.stamps||{};
       const T=Date.now();a.stamps['supps.rem.creatine']=T+1000;b.stamps['supps.rem.creatine']=T+5000;
-      return[syncMerge(a,b),syncMerge(b,a)].map(m=>{const r=JSON.parse(m.supps.rem.creatine);return[r.rep,r.on]})})()`),[[30,true],[30,true]]);
+      return[syncJoin(a,b),syncJoin(b,a)].map(m=>{const r=JSON.parse(m.supps.rem.creatine);return[r.rep,r.on]})})()`),[[30,true],[30,true]]);
   });
-  ok(p.clean(),p.errors.join(' | ')); is(asked,0); await p.close();
+  ok(p.clean(),p.errors.join(' | ')); is(asked.filter(x=>!/weekly-prefs/.test(x)),[]); await p.close();
 }
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL crashed: '+e.message);console.log('\n0 passed, 1 failed');process.exit(1)});

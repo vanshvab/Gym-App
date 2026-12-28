@@ -349,10 +349,11 @@ export async function saveSupps(env, userId, b) {
   /* Turned off, the reminder keeps nothing: neither the names nor the times. */
   const items = !b.on ? [] : recs(b.items, SUPP_ITEMS_MAX).filter(x =>
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
-      date: x.date, time: x.time, id: String(x.id).slice(0, 40), taken: !!x.taken,
+      date: x.date, time: x.time, taken: !!x.taken,
       ...(repOf(x.rep) ? { rep: repOf(x.rep) } : {}),
-      /* `show: false` is one entry the person keeps nameless while others are named. */
-      ...(b.names === true && x.show !== false ? { name: nameIn(x.name, 40), show: true, ...(x.note ? { note: String(x.note).slice(0, 200) } : {}) } : {}) }));
+      /* `show: false` is one entry the person keeps nameless while others are named: it is a time and nothing that says
+         which entry it is. */
+      ...(b.names === true && x.show !== false ? { id: String(x.id).slice(0, 40), name: nameIn(x.name, 40), show: true } : {}) }));
   await env.DB.prepare(`INSERT INTO supp_plans (user_id,on_,tz,items,sent) VALUES (?1,?2,?3,?4,'{}')
     ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4, sent=CASE WHEN ?2=1 THEN supp_plans.sent ELSE '{}' END`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(foldDays(items))).run();
   return true;
@@ -383,7 +384,8 @@ function suppDueNow(items, sent, L, P) {
       /* the latest one its time has come for: two never go out together */
       for (let n = times; n >= 0; n--) {
         if (since < n * every) continue;
-        const key = d + '|' + x.id + '|' + x.time + '|' + 'abc'[n];
+        /* nameless doses of one minute are one push; a rule of its own keeps a repeat of its own */
+        const key = d + '|' + (x.id || (x.rep ? x.rep.join('x') : '')) + '|' + x.time + '|' + 'abc'[n];
         if (since < n * every + (n === times ? win : 25) && !sent[key]) out.push({ x, key, again: n > 0 });
         break;
       }
@@ -397,7 +399,7 @@ function suppDueNow(items, sent, L, P) {
    in the language they read the app in at the moment it goes out. */
 function suppMsg(due, date, tail) {
   const seen = {}, names = [];
-  if (due.every(d => d.x.show === true)) due.forEach(d => { if (!seen[d.x.id]) { seen[d.x.id] = 1; names.push(d.x.note ? { uk: pick(d.x.name, 'uk') + ': ' + d.x.note, en: pick(d.x.name, 'en') + ': ' + d.x.note } : d.x.name); } });
+  if (due.every(d => d.x.show === true)) due.forEach(d => { if (!seen[d.x.id]) { seen[d.x.id] = 1; names.push(d.x.name); } });
   /* Without names it says what kind of moment this is, for a supplement and a medicine alike, and what to do (Ivan, 27 Dec:
      «Відкрий застосунок, щоб побачити, що саме» was odd; he chose «Твоя доза турботи про себе» and «Не забудь прийняти й відмітити»). */
   const again = due.every(d => d.again), quiet = !names.length;
