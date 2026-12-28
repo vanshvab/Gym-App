@@ -13,6 +13,8 @@
    the only way it is shown (YouTube's terms).                              */
 const EXVID_POSTER='https://i.ytimg.com/vi/';
 function exVideoHTML(ex){
+  const own=ex&&!ex.custom?exVideoOwn(ex.id):null;
+  if(own&&exVideoOwnSrc(own))return exVideoOwnHTML(ex,own);
   const v=ex&&!ex.custom?exVideo(ex.id):null;
   if(!v||!exVideoUrl(v))return '';
   const off=typeof navigator!=='undefined'&&navigator.onLine===false;
@@ -59,4 +61,27 @@ function exVideoPlay(btn){
    screen alone instead of tearing the video down mid-clip */
 function exVideoHolds(){
   return typeof document!=='undefined'&&!!document.querySelector('#view .exvid-frame');
+}
+
+/* Our own clip (EXVID_OWN): the box shows its first frame, our own picture from our own server, with the play button
+   over it; the tap puts the clip in the same cell, muted, inline and looping, so the card does not move. Nothing is
+   fetched from anyone else, so it plays offline once the files are cached. */
+function exVideoOwnHTML(ex,own){
+  return '<div class="exvid own">'+
+    '<img class="exvid-poster" src="'+esc(exVideoOwnPoster(own))+'" alt="" decoding="async" loading="lazy">'+
+    '<button type="button" class="exvid-play" data-id="'+esc(ex.id)+'" onclick="exVideoOwnPlay(this)" '+
+      'aria-label="'+esc(t('exvid.play',{name:exShown(ex)}))+'"><span class="exvid-ic" aria-hidden="true">'+icon('play',26)+'</span></button></div>';
+}
+function exVideoOwnPlay(btn){
+  const id=btn&&btn.dataset.id, own=exVideoOwn(id), ex=exById(id), src=exVideoOwnSrc(own);
+  if(!own||!ex||!src)return;
+  const box=btn.parentNode, f=document.createElement('video');
+  f.className='exvid-frame';
+  f.muted=true; f.defaultMuted=true; f.loop=true; f.autoplay=true; f.playsInline=true;
+  ['muted','loop','autoplay','playsinline'].forEach(a=>f.setAttribute(a,''));
+  f.poster=exVideoOwnPoster(own);
+  f.title=t('exvid.frame',{name:exShown(ex)});
+  f.src=src;
+  btn.replaceWith(f);
+  const p=f.play&&f.play(); if(p&&p.catch)p.catch(function(){});
 }

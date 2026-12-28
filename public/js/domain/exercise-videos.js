@@ -287,6 +287,23 @@ const EXVID_NONE={
   s_single_leg_hip_thrust:'audit 15 Dec, the clip that was here was wrong: the lifter holds a dumbbell across the hips; the card is the bodyweight single-leg hip thrust (the clip moved to Single Leg Dumbbell Hip Thrust)'
 };
 
+/* Our own clips, played from our own server instead of YouTube (Ivan, 28 Dec: «можеш його додати замість відео з
+   Ютубу»). The mannequin of the body map doing the movement, made with Recraft from our own figure and looked at frame by
+   frame; the file and its first frame live in public/media/ex/<file>.mp4 and .webp. Where a movement has one, the card
+   plays it and not the YouTube entry above, which stays in EXVID as it was audited. Shape: catalogue id → {file, made
+   (date), how (what made it and what was checked), note (what the check found, so a reviewer sees it)}. */
+const EXVID_OWN={
+  s_bench_press:{file:'s_bench_press',made:'2026-12-28',how:'Recraft image_to_video (Seedance 2.5) from our mannequin; frames looked at',
+    note:'one full rep from locked arms; at the bottom the bar comes closer to the upper chest than mid-chest (shown to Ivan)'}
+};
+const EXVID_MEDIA='/media/ex/';
+/* our own clip for a movement, or null */
+function exVideoOwn(id){
+  return Object.prototype.hasOwnProperty.call(EXVID_OWN,id)?EXVID_OWN[id]:null;
+}
+const exVideoOwnSrc=o=>o&&/^[a-z0-9_]+$/.test(o.file)?EXVID_MEDIA+o.file+'.mp4':'';
+const exVideoOwnPoster=o=>o&&/^[a-z0-9_]+$/.test(o.file)?EXVID_MEDIA+o.file+'.webp':'';
+
 const EXVID_HOST='https://www.youtube-nocookie.com/embed/';
 /* the entry for a movement, or null (custom movements never have one) */
 function exVideo(id){
