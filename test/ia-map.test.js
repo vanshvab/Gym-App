@@ -70,7 +70,7 @@ const SCREEN_OF={
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
-  'adm-data':'adminData','adm-log':'adminLog','adm-pro':'adminPro','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
+  'adm-data':'adminData','adm-log':'adminLog','adm-pro':'adminPro','adm-give':'adminGive','adm-give-to':'adminGiveTo','adm-give-day':'adminGiveTo','adm-give-mail':'adminGiveTo','sheet:adm give':'adminGiveTo','sheet:adm give about':'adminGive','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
   'adm-push':'adminSec','adm-more':'viewMe','adm-row':'settings','more-friends':'viewMe','more-nofriends':'viewMe','adm-stale':'admin','adm-code':'adminCode',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',

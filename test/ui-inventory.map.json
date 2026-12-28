@@ -729,6 +729,209 @@
   "block": "adminSec",
   "view": "як є"
  },
+ "adm-give-day|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-day|button|Give Pro until # January #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-day|button|Note for yourself": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-day|button|Take access back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-day|button|until # January #, Own date": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-day|radio|Max": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-day|radio|Pro": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-day|range|For how long": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-mail|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-mail|button|Give Max for # months": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-mail|button|Note for yourself": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-mail|button|from the first sign-in, Own date": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-mail|radio|Max": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-mail|radio|Pro": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-mail|range|For how long": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|button|Give Max for # months": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|button|Take access back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|button|until # June #, Own date": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|radio|Max": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|radio|Pro": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|range|For how long": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|textbox|Note for yourself": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adminGive",
+  "view": "як є"
+ },
+ "adm-give|button|How it works": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adminGive",
+  "view": "як є"
+ },
+ "adm-give|button|Take access back: An address with no account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adminGive",
+  "view": "як є"
+ },
+ "adm-give|button|Марко Р.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adminGive",
+  "view": "як є"
+ },
+ "adm-give|button|Олена К.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adminGive",
+  "view": "як є"
+ },
+ "adm-give|textbox|Nickname, name or email": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adminGive",
+  "view": "як є"
+ },
  "adm-log|button|Back": {
   "tab": "me",
   "mode": null,
@@ -856,6 +1059,13 @@
   "view": "як є"
  },
  "adm-overview|button|Garmin": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Give access": {
   "tab": "me",
   "mode": null,
   "screen": "admin",
@@ -1031,6 +1241,13 @@
   "view": "як є"
  },
  "adm-person|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-person|button|Change access": {
   "tab": "me",
   "mode": null,
   "screen": "adminPerson",
@@ -41670,6 +41887,41 @@
   "mode": null,
   "screen": "actSheet",
   "block": "activity",
+  "view": "як є"
+ },
+ "sheet:adm give about|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adm give about",
+  "view": "як є"
+ },
+ "sheet:adm give about|button|OK": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adm give about",
+  "view": "як є"
+ },
+ "sheet:adm give|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adm give",
+  "view": "як є"
+ },
+ "sheet:adm give|button|Done": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adm give",
+  "view": "як є"
+ },
+ "sheet:adm give|button|Last day": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adm give",
   "view": "як є"
  },
  "sheet:basic foods order|button|Close": {

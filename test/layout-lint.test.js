@@ -382,7 +382,7 @@ const ACC_SIGN=CREW_SIGN+"CL().consent={sync:{granted:true,at:Date.parse('2026-1
    where the screen keeps them for this page's life, so the screens draw their data, not their wait. */
 const ADM_FIX=require('./fixtures/admin-replies.json');
 const ADM_SIGN=CREW_SIGN+"(function(){var f="+JSON.stringify(ADM_FIX)+";ADM_TOK=String(CL().token);ADM_OWNER={until:Date.now()+9*36e5,email:'ivan@example.no'};ADM_ASKED=true;"+
-  "['overview','growth','people','locations','sync','ai','garmin','push','access','pro/items'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
+  "['overview','growth','people','locations','sync','ai','garmin','push','access','pro/items','pro/given'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
   "ADMC['people/'+f.person]={at:Date.now(),data:f['people/'+f.person]};ADMH={id:f.person,handle:'olena_k',data:f.health};window.__admP=f.person})();";
 const ADM_P=ADM_FIX.person;
 const ADM_SCREENS=[
@@ -394,6 +394,11 @@ const ADM_SCREENS=[
   {id:'adm-data',     go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminData',params:{id:'"+ADM_P+"'}}]"},
   {id:'adm-log',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminLog'}]"},
   {id:'adm-pro',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminPro'}]"},
+  /* a plan given by the owner (ui/screen-give.js): the list, a gift that runs, a person's own date, an address that waits, the last question */
+  {id:'adm-give',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminGive'}]"},
+  {id:'adm-give-to',  go:ADM_SIGN+"GIVEN_={"+ADM_P+":{tier:'max',per:'6',date:'',note:'',open:true}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}]", input:'#give_note'},
+  {id:'adm-give-day', go:ADM_SIGN+"GIVEN_={"+ADM_P+":{tier:'pro',per:'date',date:addDays(today(),40),note:''}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}]"},
+  {id:'adm-give-mail',go:ADM_SIGN+"GIVEMAIL='oleksandra.bondarenko-hrytsenko@example.no';GIVEN_={mail:{tier:'max',per:'6',date:'',note:''}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'mail'}}]"},
   {id:'adm-places',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'locations'}}]"},
   {id:'adm-ai',       go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'ai'}}]"},
   {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
@@ -502,6 +507,9 @@ const CN_AT="NAV=[];TAB='train';render();", CN_ASK=v=>CN_AT+"(function(){const c
 const CREW_SHEETS=[
   {id:'sheet:consent copy',go:CN_ASK('null')},
   {id:'sheet:consent copy again',go:CN_ASK("{granted:true,at:1,v:'2'}")},
+  /* the owner gives a plan: the last question */
+  {id:'sheet:adm give',go:ADM_SIGN+"GIVEN_={};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}];render();giveDate('"+ADM_P+"')"},
+  {id:'sheet:adm give about',go:ADM_SIGN+"NAV=[{screen:'adminGive'}];render();giveAbout()"},
   {id:'sheet:shown in a program', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('prog')"},
   {id:'sheet:shown in a workout', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('work')"},
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},

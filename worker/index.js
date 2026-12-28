@@ -46,7 +46,8 @@ import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEv
 import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { giveRoute, planOfPerson, openWaiting } from './give.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -385,6 +386,7 @@ async function userForEmail(env, email) {
   await env.DB.prepare(
     'INSERT INTO users (id, email, handle, name, created_at) VALUES (?1,?2,?3,?4,?5)'
   ).bind(id, email, handle, null, now()).run();
+  await openWaiting(env, { id, email }).catch(e => console.log('gift waiting', e && e.message));   // never in the way of a sign-in
   return await env.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first();
 }
 
@@ -2408,10 +2410,11 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'billing/portal', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/cancel', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/withdraw', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
-  { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
+  { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => giveRoute({ env, p, body, me }) },
+  { method: 'GET', path: 'admin/pro/given', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => giveRoute({ env, p, body, me }) },
   { method: 'GET', path: 'admin/pro/items', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
   { method: 'POST', path: 'admin/pro/switch', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
-  { method: 'POST', path: 'admin/pro/revoke', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
+  { method: 'POST', path: 'admin/pro/revoke', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => giveRoute({ env, p, body, me }) },
   /* The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md). Read only; every
      answer is logged in admin_access before it is sent. Anyone else gets the unknown-path 404. */
   { method: 'GET', path: 'admin/overview', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
@@ -2437,7 +2440,7 @@ function refuse(kind, x) {
   if (kind === 'method') return json({ error: 'Метод не підтримано' }, 405, { allow: x.allow.join(', ') });
   return bad('Невідомий запит', 404);
 }
-const ADMIN_DEP = { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, aiLimits };
+const ADMIN_DEP = { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, aiLimits, plan: planOfPerson };
 const ROUTER_HOOKS = { currentUser, ownerGate: adminGate, rateAllowed, readBody, readRaw, refuse };
 const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_HOOKS);
 
