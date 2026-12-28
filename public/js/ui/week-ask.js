@@ -2,7 +2,7 @@
    start on the same day, the week's Load in all sports, a hard cut, leg days that changed. The card of the plan page
    (ui/screen-start.js splAskCard) with the same parts as its other questions: what it is, what would change, a tap, and
    Undo in the toast. Nothing changes before the tap. */
-const WKA_KINDS=['clash','total','cut','gym'];
+const WKA_KINDS=['clash','total','cut','gym','pull'];
 function wkaCard(p,a,from){
   const sc=p.sports[0], b=(k,go,cls)=>uiBtn(t(k),"wkaDo('"+sc+"','"+go+"'"+(from?",'"+a.k+"'":'')+')',cls), day=d=>fmtDate(d,{weekday:'long',day:'numeric',month:'short'});
   const card=(h,say,btn)=>'<div class="card spl-ask" id="'+(from?'spl_other':'spl_week')+'" role="status"><h3>'+esc(h)+'</h3>'+say.filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<div class="spl-two">'+btn.join('')+'</div></div>';
@@ -13,6 +13,7 @@ function wkaCard(p,a,from){
       a.a?t('wko.clashGo'):t('wko.clashNo'),a.a&&a.add!=null?t('wko.clashAdd',{day:calWd(addDays(weekStart(today()),a.add))}):'',a.a&&a.free?t('wko.clashFree'):''],a.a?[keep,b('wko.apart','go','primary')]:[b('wko.days','days'),keep]);
   }
   if(a.k==='total')return card(t('wko.totalT'),[t('wko.total',{plan:fmtNum(Math.round(a.plan)),usual:fmtNum(Math.round(a.usual))}),t('wko.totalOut',{n:a.out.length,after:fmtNum(Math.round(a.after))})],[keep,b('wko.out','go','primary')]);
+  if(a.k==='pull')return card(t('wko.pullT'),[a.why==='last'?t('wko.pullLast',{n:a.weeks,date:fmtDate(a.date,{day:'numeric',month:'long'})}):t('wko.pullSize'),t('wko.pullP')],[keep,b('wko.pullGo','food','primary')]);
   if(a.k==='cut'){
     const top=w=>Math.max(...w.map(x=>stpKm(x)));
     return card(t('wko.cutT'),[a.low?t('wko.cutFloor',{n:fmtNum(a.low.intake),floor:fmtNum(a.low.floor)}):t('wko.cutRate',{pct:fmtNum(Math.round(a.pct*100)/100)}),t('wko.cutP',{to:splKm(top(a.a.patch.weeks)),from:splKm(top(p.weeks))})],[keep,b('wko.smaller','go','primary')]);
@@ -24,6 +25,8 @@ function wkaDo(sc,v,kind){
   const p=stpOn(sc), a=p&&(kind?wkoAsk(p,[kind]):stpAsk(p)); if(!a||WKA_KINDS.indexOf(a.k)<0)return render();
   if(v==='days'){go('splanDays',{sc:sc});return}
   if(v==='leave'){wkoLeave(a);haptic('tap');render();return}
+  /* the way to the diet phase: the choice is made there, by the person (ui/screen-food.js) */
+  if(v==='food'){wkoLeave(a);setTab('food');if(typeof phaseSheet==='function')phaseSheet();return}
   const u=a.k==='total'?wkoOut(a):wkoApply(p,a); if(!u)return render();
   haptic('ok');render();
   toast(t(a.k==='total'?'wko.outDone':'wko.done'),{kind:'ok',action:{label:t('cal.undo'),fn(){wkoUndo(u);render()}}});

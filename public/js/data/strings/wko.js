@@ -27,6 +27,12 @@ strings('wko',{
   cutRate:   ['You are losing about {pct}% of your weight a week, which leaves little to recover with.','Ти втрачаєш близько {pct}% ваги за тиждень, тож на відновлення лишається мало.'],
   cutFloor:  ['On average you have been eating about {n} kcal a day, under the {floor} kcal this app holds as the lowest for you. That leaves little to recover with.','У середньому ти їси близько {n} ккал на день — менше за {floor} ккал, найнижчу межу для тебе в цьому застосунку. На відновлення лишається мало.'],
   cutP:      ['The smaller plan asks less: its biggest week is {to} instead of {from}.','Менший план вимагає менше: найбільший тиждень {to} замість {from}.'],
+  pullT:     ['Losing weight and this plan pull apart','Схуднення і цей план тягнуть у різні боки'],
+  pullLast:  {en:{one:'Your start on {date} is {n} week away, and your eating is set for weight loss. The last weeks before a long start need full recovery.',other:'Your start on {date} is {n} weeks away, and your eating is set for weight loss. The last weeks before a long start need full recovery.'},
+              uk:{one:'До старту {date} лишився {n} тиждень, а харчування налаштоване на схуднення. Останні тижні перед довгим стартом потребують повного відновлення.',few:'До старту {date} лишилося {n} тижні, а харчування налаштоване на схуднення. Останні тижні перед довгим стартом потребують повного відновлення.',many:'До старту {date} лишилося {n} тижнів, а харчування налаштоване на схуднення. Останні тижні перед довгим стартом потребують повного відновлення.',other:'До старту {date} лишилося {n} тижня, а харчування налаштоване на схуднення. Останні тижні перед довгим стартом потребують повного відновлення.'}},
+  pullSize:  ['This is the demanding size of the plan, and your eating is set for weight loss. The plan asks for more recovery than a deficit leaves.','Це вимогливий розмір плану, а харчування налаштоване на схуднення. План потребує більше відновлення, ніж лишає дефіцит.'],
+  pullP:     ['You can hold your weight until the start and come back to weight loss after it. The choice is yours.','Можна тримати вагу до старту й повернутися до схуднення після нього. Вибір за тобою.'],
+  pullGo:    ['Open the diet phase','Відкрити фазу харчування'],
   smaller:   ['Take the smaller plan','Взяти менший план'],
   /* the gym program changed */
   gymT:      ['Your leg days changed','Дні ніг змінилися'],

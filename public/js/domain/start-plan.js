@@ -557,7 +557,7 @@ function stpAsk(p){
   const wk=wkoAsk(p,['gym','clash','total']); if(wk)return wk;
   const i=stpWeekOf(p,T)-1, w=p.weeks[i], decided=iso(new Date(stpDecided(p))), plan=w?stpKm(w):0, done=w?stpDone(sp,w.from,addDays(w.from,6)):0;
   if(w&&addDays(w.from,6)>=decided&&plan>0&&done<plan*STP_TURN.DONE)return{k:'less',w:w.w,done:done,plan:plan};
-  return wkoAsk(p,['cut'])||staMore(p);
+  return wkoAsk(p,['cut','pull'])||staMore(p);
 }
 
 /* "As it is": last week's difference is not asked about again. */

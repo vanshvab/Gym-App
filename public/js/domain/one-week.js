@@ -27,17 +27,17 @@
 
 /* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
    that mean must be at least this much Load; how many days ahead a clash is looked for. @source S540 */
-const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2};
+const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2,LAST:8};
 /* The gym looks ahead (check 5 point 3, check 7 point 2: leg work was offered within three mornings of 72 of 74 starts,
    and on the eve of the long run). What the legs are kept for: a start of today or of the next WKO.EVE days, or
-   tomorrow's planned long or hard run or ride. {date, sport, kind, mus} or null. Read off the calendar's own entries,
+   a planned long or hard run or ride of today (not done yet) or tomorrow. {date, sport, kind, mus} or null. Read off the calendar's own entries,
    never off the gym forecast, which asks the gym's day choice and so would ask this again. */
 function wkoAhead(){
   const T=today(), to=addDays(T,WKO.EVE), tm=addDays(T,1);
   const l=calList().filter(x=>x&&!x.off&&!x.skip&&x.sport!=='gym'&&x.date>=T&&x.date<=to).map(x=>wkoPlan(x,'plan'))
-    .filter(r=>r.mus.some(k=>CARDIO_REST.LEGS.indexOf(k)>=0)&&(r.kind==='race'||r.date===tm&&(r.kind==='long'||r.kind==='hard')))
+    .filter(r=>r.mus.some(k=>CARDIO_REST.LEGS.indexOf(k)>=0)&&(r.kind==='race'||r.date<=tm&&(r.kind==='long'||r.kind==='hard')))
     .sort((a,b)=>(b.kind==='race')-(a.kind==='race')||(a.date<b.date?-1:1));
-  /* a start of today that is already run is behind */
+  /* what is already done today is behind */
   const r=l.find(x=>!(x.date===T&&calFacts(T,T).some(f=>f.sport===x.sport)));
   return r?{date:r.date,sport:r.sport,kind:r.kind,mus:r.mus.filter(k=>CARDIO_REST.LEGS.indexOf(k)>=0)}:null;
 }
@@ -268,10 +268,22 @@ function wkoGym(p){
   const after=bad(a.patch.weeks); if(after>=n)return null;
   return{k:'gym',key:key,legs:now,n:n,after:after,a:a};
 }
+/* Eating for weight loss during a demanding plan, or in the last WKO.LAST weeks before a long start: the two pull apart,
+   said once per phase and plan, with the way to the diet phase (docs/team/specs/preparation-levels.md: "the app says the
+   two pull apart and offers maintenance"; check 5 point 7: said on 0 of 576 days). A long start is one over the distance
+   a plan is closed at for the young (STP_MINOR), the one line of "long" the plans already have. Nothing is changed by it.
+   {k:'pull', key, why:'last'|'size', weeks, date} */
+function wkoPull(p){
+  const ph=wkoNow().phase, now=typeof phaseNow==='function'?phaseNow():null; if(!p||!prepLive(p)||!ph||ph.kind!=='cut'||now&&now.kind!=='cut'||stfIs(p,'c25k'))return null;
+  const T=today(), weeks=Math.ceil(dayGap(T,p.to)/7), long=p.goal&&p.goal.km>STP_MINOR[p.sports[0]]+.3, last=long&&p.to>=T&&weeks<=WKO.LAST;
+  if(!last&&p.size!=='hard')return null;
+  const key='pull:'+p.id+':'+ph.id+':'+(last?'last':'size'); if(wkoSaid(key))return null;
+  return{k:'pull',key:key,why:last?'last':'size',weeks:weeks,date:p.to};
+}
 /* The first that holds, of the kinds asked for. */
 function wkoAsk(p,kinds){
   for(const k of kinds){
-    const a=k==='clash'?wkoClash(p):k==='gym'?wkoGym(p):k==='cut'?wkoCut(p):k==='total'?(x=>x&&x.out.some(r=>r.plan===p.id)&&!wkoSaid(x.key)?x:null)(wkoTotal()):null;
+    const a=k==='clash'?wkoClash(p):k==='gym'?wkoGym(p):k==='cut'?wkoCut(p):k==='pull'?wkoPull(p):k==='total'?(x=>x&&x.out.some(r=>r.plan===p.id)&&!wkoSaid(x.key)?x:null)(wkoTotal()):null;
     if(a)return a;
   }
   return null;

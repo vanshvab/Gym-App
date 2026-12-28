@@ -10,7 +10,7 @@
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
-  'wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
+  'wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 const T='2026-12-14';                                      // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -485,6 +485,7 @@ function ahead(Y){
   eq(set(null),[0,''],'ASSUMPTION BROKEN: with nothing ahead today is not Lower:');
   eq(set({date:D(1),sport:'run',kind:'long',dur:100,name:''}),[1,'long moved'],'a long run tomorrow:');
   eq(set({date:D(2),sport:'run',kind:'race',dist:10,name:''}),[1,'race moved'],'a start in two days:');
+  eq(set({date:D(0),sport:'run',kind:'long',dur:100,name:''}),[1,'long moved'],'a long run today, not run yet:');
   eq(set({date:D(1),sport:'run',kind:'easy',dur:40,name:''}),[0,''],'an easy run tomorrow:');
   eq(set({date:D(2),sport:'run',kind:'long',dur:100,name:''}),[0,''],'a long run in two days:');
   eq(set({date:D(3),sport:'run',kind:'race',dist:10,name:''}),[0,''],'a start in three days:');
@@ -520,6 +521,26 @@ function legLong(Y){
 }
 t('the longest on a leg day or the day after is marked like a hard one there, and nowhere else',()=>legLong(X));
 t('…proved: marked as before, the longest beside a leg day says nothing',()=>broken('the longest is not marked','start-plan.js',"if(stpLeg(end.d,legs))end.leg=true;","",legLong));
+
+console.log('a cut and a plan that pull apart');
+/* A slow cut (0.5 % a week: no hard cut, so the smaller-plan offer is silent) and a half marathon (21.1 km, over the 10 km
+   line of a long start). Sixteen weeks before the start nothing is said; from eight weeks before it the plan says so
+   once, with the weeks left: 111 days on 14 Dec is the 4 April; on 8 Feb it is 55 days, 8 weeks; on 1 Feb 62 days, 9 weeks.
+   A 10 km plan says nothing at any time; on maintenance nothing; "as planned" ends it. */
+function pull(Y){
+  const mk=(km,phase)=>{person(Y,{phase:'maintain'});const p=RUN(Y,[1,3,6],{km:km});ok(p,'ASSUMPTION BROKEN: no plan for '+km);
+    p.weeks.forEach(w=>w.slots.forEach(s=>Y.ST.activities.push({id:'d'+w.w+s.d,type:'run',date:Y.addDays(w.from,s.d),dist:s.km,dur:s.min,hr:140,source:'manual'})));
+    if(phase!=='maintain')Y.startPhase({kind:phase,preset:'slow'});Y.save();return p};
+  const at=(d,km,phase)=>{mk(km,phase);Y.at(d);const a=Y.wkoPull(Y.stpOn('run'));return a?[a.why,a.weeks]:null};
+  eq(at(Y.addDays(T,1),21.1,'cut'),null,'sixteen weeks before:');
+  eq(at('2027-02-01',21.1,'cut'),null,'nine weeks before:');
+  eq(at('2027-02-08',21.1,'cut'),['last',8],'eight weeks before:');
+  eq(at('2027-02-08',21.1,'maintain'),null,'on maintenance:');
+  eq(at('2027-02-08',10,'cut'),null,'a 10 km start:');
+  mk(21.1,'cut');Y.at('2027-02-08');const a=Y.wkoPull(Y.stpOn('run'));Y.wkoLeave(a);eq(Y.wkoPull(Y.stpOn('run')),null,'after "as planned":');
+}
+t('a cut in the last eight weeks before a half marathon is said once with the weeks left; earlier, on maintenance or before a 10 km start nothing is said',()=>pull(X));
+t('…proved: with the weeks not counted, nothing is said eight weeks before the start',()=>broken('the last weeks are not counted','one-week.js',"last=long&&p.to>=T&&weeks<=WKO.LAST;","last=false;",pull));
 
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
