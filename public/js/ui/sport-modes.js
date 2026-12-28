@@ -336,8 +336,9 @@ function smoSeasonBlock(list){
     {label:t('smode.load'),value:fmtNum(Math.round(s.load)),sub:vs(Math.round(s.load-(p?p.load:0)))}];
   if(s.longest)tiles.push({label:t('smode.longest'),value:actTime(s.longest.dur),sub:dd(s.longest.date)});
   if(s.hrMax)tiles.push({label:t('smode.hrMax'),value:String(s.hrMax),sub:p&&p.hrMax?p.hrMax+' · '+p.id:''});
+  const days=q=>q?list.filter(a=>a.date>=q.from&&a.date<q.to):null, X=snowSeasonParts(snowSeason(days(s)),p?snowSeason(days(p)):null,p?p.id:'');
+  tiles.splice(1,0,...X.tiles);
   return uiStack('<div class="card smo-season" id="smo_season">'+nav(all[i+1]?all[i+1].id:'',t('smode.prevS'),'back',!!all[i+1])+
       '<span class="smo-sname"><b>'+esc(t('smode.season',{s:s.id}))+'</b><span class="tiny muted">'+esc(dd(s.first)+' – '+dd(s.last))+'</span></span>'+
-      nav(i>0?all[i-1].id:'',t('smode.nextS'),'fwd',i>0)+'</div>',uiTiles(tiles),
-    storeApp()?'':'<div class="card ndsoon"><b class="sm">'+esc(t('smode.notYet'))+'</b><p class="tiny muted">'+esc(t('smode.notYetTxt'))+'</p></div>');
+      nav(i>0?all[i-1].id:'',t('smode.nextS'),'fwd',i>0)+'</div>',X.top,uiTiles(tiles),X.soon);
 }

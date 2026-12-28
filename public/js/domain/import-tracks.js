@@ -47,7 +47,7 @@ function trackKind(text){
   return m?(m[1]==='gpx'?'gpx':'tcx'):null;
 }
 const TRACK_MAKER=[/garmin/i,'Garmin',/wahoo/i,'Wahoo',/zwift/i,'Zwift',/polar/i,'Polar',/suunto/i,'Suunto',/coros/i,'COROS',/strava/i,'Strava',
-  /rouvy/i,'ROUVY',/mywhoosh/i,'MyWhoosh',/runkeeper/i,'Runkeeper',/komoot/i,'komoot',/hammerhead|karoo/i,'Hammerhead',/bryton/i,'Bryton'];
+  /rouvy/i,'ROUVY',/mywhoosh/i,'MyWhoosh',/runkeeper/i,'Runkeeper',/komoot/i,'komoot',/hammerhead|karoo/i,'Hammerhead',/bryton/i,'Bryton',/slopes/i,'Slopes'];
 function trackMaker(s){for(let i=0;i<TRACK_MAKER.length;i+=2)if(TRACK_MAKER[i].test(s))return TRACK_MAKER[i+1];return''}
 
 function tcxActivity(text){
@@ -90,7 +90,8 @@ function trackStep(a,b){
 }
 /* The words apps put in <type>; a number is what Strava wrote for years. @source S274 */
 const TRACK_SPORT=[[/e-?bik|ebike/i,'e_biking'],[/virtual.?rid/i,'cycling/virtual_activity'],[/cycl|bik|ride|^1$/i,'cycling'],[/trail.?run/i,'running/trail'],
-  [/run|jog|^9$/i,'running'],[/swim|^16$/i,'swimming'],[/hik|^4$/i,'hiking'],[/walk|^10$/i,'walking'],[/snowboard/i,'snowboarding'],[/ski/i,'cross_country_skiing']];
+  [/run|jog|^9$/i,'running'],[/swim|^16$/i,'swimming'],[/hik|^4$/i,'hiking'],[/walk|^10$/i,'walking'],[/snowboard/i,'snowboarding'],
+  [/(back.?country|touring|randonn).{0,3}ski|ski.{0,3}(touring|mountaineer)/i,'backcountry_skiing'],[/(cross.?country|nordic|classic|skat\w*).{0,3}ski|roller.?ski|xc.?ski/i,'cross_country_skiing'],[/ski/i,'alpine_skiing']];
 function trackSport(word){const w=String(word||'').trim();if(!w)return'';const f=TRACK_SPORT.find(x=>x[0].test(w));return f?f[1]:''}
 /* One <trk> is one activity; its segments are the stretches between pauses. A
    track with no times is a route to follow, not something anyone did: no `start`. */

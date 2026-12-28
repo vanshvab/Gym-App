@@ -37,7 +37,7 @@ import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthori
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
 import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
-import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, garminWorkoutRows, gmStateFromCookie } from './garmin.js';
+import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminPersonalFile, garminCron, garminCapture, garminWorkouts, garminWorkoutRows, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
@@ -1663,6 +1663,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'own-api/drop', auth: 'user', ageOpen: true, handler: async ({ env, body, me }) => ownApiDrop(env, me, body) },
   { method: 'GET', path: /^v1(?:\/(.*))?$/, auth: 'public', handler: async ({ req, env, url, m }) => ownApiRead({ req, env, url, what: m[1] || '', dep: OWN_API_DEP }) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
+  { method: 'GET', path: /^integrations\/garmin\/personal\/file\/(\d{1,20})$/, auth: 'user', handler: async ({ env, me, m }) => garminPersonalFile(env, me, m[1]) },
   /* Reporting and blocking (worker/safety.js). */
   { method: ['GET', 'POST', 'DELETE'], path: 'blocks', auth: 'user', ageOpen: true, handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   { method: ['GET', 'POST'], path: 'reports', auth: 'user', ageOpen: true, handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },

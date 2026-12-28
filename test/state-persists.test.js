@@ -965,6 +965,11 @@ const CONTROLS=[
       "document.querySelector('#smo_season .smo-snav').click();viewSet('sport.scope',was);NAV=[];TAB='train';render()",
    read:"({v:viewOf('sport.season',''),g:smoSeasonCur(smoActs('snow')),n:smoSeasonsOf(smoActs('snow')).map(s=>s.id)})",
    also:x=>{is(x.g,x.n[1],'the screen shows the season before the newest');is(x.v,x.g,'the getter did not read the stored season')}},
+  {name:'«Say each run aloud», switched on during a day on snow (ui/snow.js)',
+   do:"const was=ST.settings.sportRun||'',n=Date.now(),g=viewOf('ride.gps','1');viewSet('ride.gps','1');GPS_OPEN=true;GPSM.st='on';ST.settings.sportRun='snow@'+(n-60000)+'@0@c:snowboard:out:'+(n-60000)+':::@'+n;NAV=[{screen:'srun'}];render();"+
+      "[...document.querySelectorAll('#view .swrow')].find(e=>e.textContent.includes(t('ptile.snSay'))).click();GPS_OPEN=false;GPSM.st='';viewSet('ride.gps',g);ST.settings.sportRun=was;save();NAV=[];TAB='train';render()",
+   read:"({v:viewOf('snow.say','0'),g:snowSays()})",
+   also:x=>is([x.v,x.g],['1',true],'the switch was not stored')},
   {name:'Sport modes: Swim hidden with its eye and moved to the top, Meditation added from the picker — all inside «Редагувати екран» (Ivan, 21 Dec)',
    do:"const was=viewOf('sport.scope',''),ed=viewOf('cards.edit','');NAV=[];TAB='train';viewSet('sport.scope','gym');viewSet('cards.edit','');render();document.querySelector('.ced-foot button').click();"+
       "document.querySelector('#smo_list [data-k=swim] .ced-b').click();"+

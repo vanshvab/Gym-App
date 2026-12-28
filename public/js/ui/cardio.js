@@ -8,16 +8,17 @@
 /* The names written out as whole keys, so the strings test sees each one used. */
 const CARDIO_NAME={treadmill:'cardio.n.treadmill',bike:'cardio.n.bike',elliptical:'cardio.n.elliptical',stairs:'cardio.n.stairs',row:'cardio.n.row',
   airbike:'cardio.n.airbike',skierg:'cardio.n.skierg',jumprope:'cardio.n.jumprope',run:'cardio.n.run',trail:'cardio.n.trail',ride:'cardio.n.ride',
-  walk:'cardio.n.walk',hike:'cardio.n.hike',pool:'cardio.n.pool',openwater:'cardio.n.openwater'};
+  walk:'cardio.n.walk',hike:'cardio.n.hike',snowboard:'cardio.n.snowboard',ski:'cardio.n.ski',pool:'cardio.n.pool',openwater:'cardio.n.openwater'};
 const CARDIO_GO={treadmill:'cardio.go.treadmill',bike:'cardio.go.bike',elliptical:'cardio.go.elliptical',stairs:'cardio.go.stairs',row:'cardio.go.row',
   airbike:'cardio.go.airbike',skierg:'cardio.go.skierg',run:'cardio.go.run',walk:'cardio.go.walk',pool:'cardio.go.pool'};
 const CARDIO_WHERE={gym:'cardio.gym',home:'cardio.home',out:'cardio.out',pool:'cardio.pool'};
 const CARDIO_MODE_GO={run:'cardio.startRun',bike:'cardio.startBike',swim:'cardio.startSwim',other:'cardio.startOther'};   // other: every machine and outdoors to choose from (Ivan, 28 Dec)
 const cardioName=k=>t(CARDIO_NAME[k]);
 /* The figure on the machine; outdoors the sport's own figure, drawn in its colour already. */
-const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim'};
+const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim',snowboard:'snow',ski:'snow'};
 const cardioSrc=k=>{const s=CARDIO_SPORT_PIC[k];return s?['/img/sport/'+s,'/img/sport/light/'+s]:['/img/eq/cardio/'+k,'/img/eq/cardio/'+k+'-l']};
 function cardioImg(k,cls){
+  if(k==='snowboard')return'<span class="cd-emo" aria-hidden="true">🏂</span>';      // the figure of snow is a skier
   const s=CARDIO_SPORT_PIC[k], src=cardioSrc(k);
   return['dk','lt'].map((x,i)=>'<img class="'+(cls||'sp-img')+' pic-'+x+(s?'':' cd-hue')+'" src="'+src[i]+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.remove()">').join('');
 }
@@ -184,7 +185,7 @@ function cardioDone(r){
   return uiScreen({compact:d.mode==='swim',title:t(d.mode==='swim'?'swplay.done':'cardio.done'),body:'<div class="k-stack smoform cd-done">'+
       (d.mode==='swim'?sportIn(d.fam,'<div class="k-stack sw-fin">'+swimFin(r)+'</div>'):'')+sportIn(d.fam,'<section class="card cd-sum">'+head+
         (d.mode==='swim'?'':'<div class="cd-big"><b class="num smoclock" id="cd_time" aria-label="'+esc(t('cardio.time'))+'"></b><button type="button" class="iconbtn plain" id="cd_minedit" aria-label="'+esc(t('cardio.timeEdit'))+'" onclick="cardioMinOpen()">'+icon('edit',20)+'</button></div>')+
-        line('cardio.kcal','cd_kcal')+(d.dist&&d.mode!=='swim'?line('cardio.speed','cd_speed'):'')+trnDoneRows(r)+'</section>')+
+        line('cardio.kcal','cd_kcal')+(d.dist&&d.mode!=='swim'?line('cardio.speed','cd_speed'):'')+trnDoneRows(r)+snowDoneRows(r)+'</section>')+
       (d.disp?uiHidden('sr_disp','')+'<div id="cd_disp"></div>':'')+
       '<div id="cd_min"'+(sec?' hidden':'')+'>'+fld('sr_min','cardio.timeMin','decimal',sec?decBox(cardioMin(sec)):'')+'</div>'+
       (d.dist&&d.mode!=='swim'?fld('sr_dist','cardio.distKm','decimal',m.km?decBox(m.km):''):'')+

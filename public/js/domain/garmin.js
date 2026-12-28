@@ -116,8 +116,8 @@ function garminActivity(a){
   const z=[1,2,3,4,5].map(i=>Math.round((+a['hrTimeInZone_'+i]||0)/1000));
   if(z.some(x=>x>0))r.zones=z;
   if(a.parentId)r.multi='garmin:'+a.parentId;
+  if((type==='strength'||snowIs(r))&&a.beginTimestamp)r._start=Math.round(a.beginTimestamp/1000);   // to find its FIT file; not stored
   if(type==='strength'){
-    if(a.beginTimestamp)r._start=Math.round(a.beginTimestamp/1000);   // to find its FIT file; not stored
     const ex=(a.summarizedExerciseSets||[]).filter(e=>e&&e.category!=='WARM_UP'&&e.category!=='CARDIO'&&e.sets>0)
       .map(e=>({n:gExName(e.subCategory||e.category),cat:e.category||null,sub:e.subCategory||null,
                 sets:e.sets,reps:e.reps||0,top:e.maxWeight?Math.round(e.maxWeight/10)/100:0}));
@@ -249,8 +249,9 @@ function garminDays(src){
 
 /* ---------- the whole archive as one parcel ----------
    src: {acts:[...], uds:[...], …} as arrays of parsed records; fits: what
-   fitRead() gave for each strength FIT file found. Nothing is written. */
-function garminParcel(src,fits){
+   fitRead() gave for each strength FIT file found; snow: what fitActivity() gave for the days on snow, whose runs, descent and
+   top speed the archive's summaries are not known to hold. Nothing is written. */
+function garminParcel(src,fits,snow){
   const acts=[], skipped={};
   const seen={};
   (src.acts||[]).forEach(a=>{
@@ -267,6 +268,8 @@ function garminParcel(src,fits){
   const names=garminLearnNames(pairs);
   strength.forEach(a=>{if(a._fit)garminAttachSets(a,a._fit.sets,names)});
   const cut=strength.filter(a=>a._fit&&a._fit.cut).length;   // files that stop short: what survived is taken, and the person is told
+  const hills=[].concat(...(snow||[]).map(o=>o&&o.legs||[])).filter(l=>l.start!=null&&snowKey(l.key));
+  acts.filter(a=>a._start&&snowIs(a)).forEach(a=>{const l=hills.find(x=>Math.abs(x.start-a._start)<=120);if(l)Object.assign(a,snowOf(l))});
   acts.forEach(a=>{delete a._fit;delete a._start});
   acts.sort((x,y)=>(x.date+x.t)<(y.date+y.t)?1:-1);
   const days=garminDays(src), dk=Object.keys(days).sort();
