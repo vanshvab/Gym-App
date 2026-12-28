@@ -42,6 +42,37 @@ State: built on `pr/one-week-1228`, local only. Nothing is shipped before Ivan h
 A plan in force and anything a person chose change only on a tap: what is, what would be, the tap, Undo in the toast
 (`wkoApply`, `wkoOut`, `wkoLeave`, `wkoUndo`; `stpAsk` returns the question). New plans may be laid out well from the start.
 
+## Second round (coordinator's calls for Ivan, 28 Dec)
+
+- **Hard gives way.** A hard workout is never planned on the day of another sport's long or hard one, nor on the day
+  before or after it: with no other day free it is planned as an easy one (price 120 on the day, 105 beside, against 100
+  for a hard one left out, `stpPick`). A hard one already standing on the other plan's long day is asked about whoever
+  came first.
+- **One count of fast workouts.** `WEEK_HARD_CAP` (1 / 2 / 3 by level) is one count for all sports: what another plan
+  holds in a week is taken off what a new plan may add (`fastLeft` in `stpBuild`).
+- **Where the longest stands is said before the plan is made** (`wkoLongAt`, `wkaLong`): the day, the day it would have
+  had and what holds it; one tap adds a free weekend day not chosen before; "both on one day" is a choice kept in the
+  plan (`longOn`) and never the default.
+- **A start added in one sport asks the other plans on the same page** (`wkaOthers`).
+- **The smaller plan is offered only on a truly hard cut** (pace over 0.75 % a week or measured deficit over the diet
+  rule's own line, asked of `dietTraining` without "the goal is at the floor") **or on measured low eating** (the mean
+  of what was eaten under today's floor, both figures said, "on average"). Agreed by message with the nutrition agent of
+  `pr/cut-limits-1228`; `floorNow` and `phaseNow` of that branch are used when they exist.
+- **A cut and a plan that pull apart** (`wkoPull`): a cut during the demanding size, or in the last 8 weeks before a
+  start over the distance closed to the young, is said once per phase and plan, with the way to the diet phase.
+- **The gym looks ahead** (`wkoAhead`, `weekRecDay`): a start of today or the next 2 days, or a long or hard run or ride
+  of today or tomorrow, sends a leg day behind one without legs and says why (`ready.ahead*`); with no other day open
+  the line says the legs will be felt there.
+- **No "add sets" against the diet rule**: the weekly report proposes none and the coach's under-MEV advice says the
+  sets are held (`dietSetsRule().hold`).
+- **Back from an illness**: the first workout of a sport after an illness that ended within 7 days is offered easier
+  (sign `back`); the longest on or after a leg day carries the leg mark; while an illness lasts food feeds no coming day
+  as a workout day (`src:'ill'`).
+- **A swap by hand** says when it lands beside the other sport's key day too (`meets.near`).
+
+Not built, described for Ivan: two lists in My day (days fed as training / gym days of the calendar), the first screen's
+tile, F3 (quiet lines), F5 (the Strategy headline), F6, a light week offered before a start.
+
 ## Tests
 
 `test/one-week.test.js`: sixty random combined people from one seed; expected values worked out in the test from the plans'

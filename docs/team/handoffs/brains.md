@@ -21,6 +21,23 @@ Zone files (docs/team/owners.md): `domain/learn*.js`, `domain/muscle-rest.js` (a
   and the week's count of workouts (check 8, E) are untouched; a swim's minutes differ between its plan row and its calendar entry; layout-lint, a11y-lint,
   nav-back and the full suite were not run.
 
+### Second round, same day (still LOCAL ONLY; branch `pr/one-week-1228`)
+
+- Done, each with a test and its defect put back in `test/one-week.test.js` (78 checks) or `test/start-adapt.test.js`:
+  hard gives way to the other sport's long or hard day; one weekly count of fast workouts for all sports; the line about
+  where the longest stands before a plan is made; a new start asks the other plans on the same page; the smaller plan
+  only on a truly hard cut or measured low eating; a cut that meets a demanding plan or the last 8 weeks before a long
+  start; the gym's day choice looks ahead; no "add sets" against the diet rule; the first workout after an illness
+  easier; food reads the open illness; a hand swap warns beside a key day. Full list: `docs/team/specs/one-week.md`.
+- Check 1 on the same 5,000 seeds, first report -> now: both long ones on one day 1,408 -> 0 people; hard on the other's
+  long day 55 -> 23; hard on hard the same day 866 -> 0; hard back to back 1,999 -> 0; fast over the level's count 417 -> 0.
+- Decisions taken by the coordinator, not yet seen by Ivan: all of the above. Nothing is pushed.
+- Open: `ui-inventory` not run to its end (the heavy slot was held by other sessions) and its baseline not grown for the
+  new buttons; layout-lint, a11y-lint, nav-back, typing-survives, state-persists and the full suite not run.
+  `wkaOthers`, `wkaLong` and the `ready.ahead*` lines have no browser test. Two lists in My day are not built.
+- When `pr/cut-limits-1228` lands: `wkoEatsLow` and `wkoHardCut` already call `floorNow` / `phaseNow` when they exist;
+  re-run `test/one-week.test.js` on the merged tree.
+
 ## 24 Dec 2026: today's budget inside a running workout (Ivan: «показувати за будь-якого старту»)
 
 - `readyRowHTML` (ui/ready-hint.js) draws the day card's row in the logger, above the warm-up: once a day, silent once

@@ -542,5 +542,18 @@ function pull(Y){
 t('a cut in the last eight weeks before a half marathon is said once with the weeks left; earlier, on maintenance or before a 10 km start nothing is said',()=>pull(X));
 t('…proved: with the weeks not counted, nothing is said eight weeks before the start',()=>broken('the last weeks are not counted','one-week.js',"last=long&&p.to>=T&&weeks<=WKO.LAST;","last=false;",pull));
 
+console.log('food and an illness');
+/* A runner and rider with both plans, Monday. Tuesday holds a planned run: fed as a workout day. With an illness marked
+   on Monday, Monday and every coming day of the week are rest days for food, said as 'ill'; "better" brings Tuesday back. */
+function illFood(Y){
+  person(Y,{phase:'maintain'});ok(RUN(Y,[1,3,6]),'ASSUMPTION BROKEN: no plan');const tue=Y.addDays(T,1), was=Y.fuelDayWhy(tue);
+  ok(was.kind!=='rest'&&was.src==='plan','ASSUMPTION BROKEN: Tuesday is not a planned workout day for food: '+JSON.stringify(was));
+  Y.illStart();Y.save();
+  for(let i=0;i<7;i++){const w=Y.fuelDayWhy(Y.addDays(T,i));eq([w.kind,w.src],['rest','ill'],'ill, day '+i+':')}
+  Y.illEnd(Y.illNow());Y.save();eq(Y.fuelDayWhy(tue).kind,was.kind,'after "better":');
+}
+t('while an illness lasts no coming day is fed as a workout day; after "better" the planned run is one again',()=>illFood(X));
+t('…proved: with the illness not read, Tuesday\'s planned run is fed as a workout while ill',()=>broken('food does not read the illness','fuel.js',"if(ill){want='rest';src='ill';min=0;load=0}","",illFood));
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
