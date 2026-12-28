@@ -51,6 +51,11 @@ const CONTROLS=[
    also:x=>is(x.r,'pro','the getter did not read the stored mode')},
   /* Settings as iPhone sections (Ivan, 21 Dec: «Тема варіант 2… от це подобається», «Да, підходить тоді.»): each
      answer ticked or stepped on its own screen, the way the person reaches it. */
+  /* a program's page (ui/plan-view.js): an exercise opened to show its sets stays open */
+  {name:'an exercise opened on its program page',
+   do:"TAB='train';const m=ST.mesos.find(x=>x.active)||ST.mesos[0];planViewOpen(m.id);document.querySelector('.plxe[data-slot=\"0.0\"] .plx-hb').click()",
+   read:"(function(){const m=ST.mesos.find(x=>x.active)||ST.mesos[0];return{o:plvOpenSet(m.id)}})()",
+   also:x=>is(x.o,['0.0'],'the getter did not read the opened exercise back')},
   {name:'the effort scale, RPE ticked on Settings › Training › Effort',
    do:"setSheet();go('setTrain');document.querySelector('#p_eff').click();document.querySelector('#view .st-ck[onclick*=\"rpe\"]').click()",
    read:"({e:ST.settings.effort,s:effortScale()})",
