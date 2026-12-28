@@ -21,6 +21,8 @@ const RUN="stpMake({sport:'run',km:21.1,date:addDays(weekStart(today()),111),day
 /* on a day when this week's long ride is still ahead (the lints' Saturday) sixteen weeks are too few: four more */
 const BIKE="[111,139].some(n=>stpMake({sport:'bike',km:100,date:addDays(weekStart(today()),n),days:[2,5,6],size:'easy',name:''}));";
 /* the Sunday of the sixteenth week, 28 March 2027 from the fixture's day */
+const C25K="stfC25kMake([1,3,5]);", TRAIL="stpMake({sport:'run',km:21,up:800,date:addDays(weekStart(today()),111),days:[1,3,6],size:'easy',name:''});",
+  BASE="stfBaseMake({sport:'run',days:[1,3,6],size:'mid',pain:false});";
 const at=(s,p)=>"NAV=[{screen:'"+s+"',params:"+JSON.stringify(p)+'}]';
 const set=(step,f,sc)=>FILL+';'+ZERO+"formDraftPut('splan:"+(sc||'run')+"',"+JSON.stringify(f||{}).replace(/"2027-03-28"/g,'addDays(weekStart(today()),111)')+');'+at('splanSet',{sc:sc||'run',step});
 const HALF={sp_km:'21.1',sp_date:'2027-03-28',sp_days:'1,3,6',sp_pain:'no'};
@@ -64,5 +66,16 @@ const SCREENS=[
   {id:'splanSet pain',go:set('pain',{sp_km:'21.1',sp_date:'2027-03-28',sp_days:'1,3,6',sp_pain:'now'})},
   {id:'splanSet size',go:set('size',HALF)},
   {id:'splanSet closed',go:set('size',Object.assign({},HALF,{sp_km:'42.2'}))},
+  /* with no start (ui/screen-free.js): the programs, a trail, from nothing, a run of one's own, running regularly */
+  {id:'splanSet free',go:set('dist')+";viewSet('splan.prog','free')"},
+  {id:'splanSet trail',go:set('trail',{sp_km:'21',sp_up:'800'})},
+  {id:'splanSet c25k',go:set('days',{sp_free:'c25k',sp_km:'5'})},
+  {id:'splanSet solo',go:set('date',{sp_free:'solo',sp_km:'10'})},
+  {id:'splanSet base',go:set('size',{sp_free:'base',sp_days:'1,3,6',sp_pain:'no'})},
+  {id:'splan c25k',go:FILL+';'+ZERO+C25K+at('splan',{sc:'run'})},
+  {id:'splan trail',go:FILL+';'+ZERO+TRAIL+at('splan',{sc:'run'})},
+  {id:'splan base',go:FILL+';'+ZERO+BASE+at('splan',{sc:'run'})},
+  {id:'nd-sport-run-c25k',go:FILL+';'+ZERO+C25K+HOME},
+  /* last: it gives back what the others filled in, so no screen after the plans sees their runs */
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

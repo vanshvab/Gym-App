@@ -39,7 +39,7 @@ const stpOrdOf=weeks=>Math.max(0,...weeks.map(w=>Math.max(0,...(w.slots||[]).fil
 /* {long:{lo, hi, adv, v}, easy:{…}}: the scale, what the plan advises with this one answer taken out, and the answer. The
    longest never goes under what the calm size of the distance takes. */
 function stpSpan(p,c){
-  const sp=p.sports[0], G=stpGoal(sp,p.goal.km), step=STP_DAY.STEP[sp], T=today(), own=c.own||{}, cut=a=>a?a.patch.weeks.filter(w=>addDays(w.from,6)>=T):p.weeks;
+  const sp=p.sports[0], G=stpGoal(sp,stpGk(p)), step=STP_DAY.STEP[sp], T=today(), own=c.own||{}, cut=a=>a?a.patch.weeks.filter(w=>addDays(w.from,6)>=T):p.weeks;
   const a=cut(stpAgain(p,Object.assign({},c,{own:Object.assign({},own,{longMax:null})}))), b=own.easyMax==null&&own.longMax==null?a:cut(stpAgain(p,Object.assign({},c,{own:Object.assign({},own,{easyMax:null})})));
   const far=stpDn(stpFarOf(a),step), ord=stpDn(stpOrdOf(b),step), lo=Math.min(far,Math.ceil(G.easy.long/step)*step), eLo=Math.min(ord,Math.max(STP_DAY.MIN[sp],Math.ceil(ord/2/step)*step));
   return{long:{lo:lo,hi:Math.max(far,stpDn(G.hard.long,step)),adv:far,v:own.longMax||far},easy:{lo:eLo,hi:ord,adv:ord,v:Math.min(own.easyMax||ord,ord)},step:step};

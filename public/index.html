@@ -6270,6 +6270,8 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 @media (max-width:389px){.spl-r{grid-template-columns:31px 50px minmax(0,1fr) auto;gap:8px}.spl-g{width:50px;height:27px}}
 @media (max-width:359px){.spl-hero{padding-right:140px}.spl-hero img{width:134px}.spl-hero h2{font-size:25px}.spl-r{grid-template-columns:28px 44px minmax(0,1fr) auto;gap:8px}.spl-g{width:44px;height:24px}.spl-k3>div{padding:0 9px}.spl-k3 b{font-size:17px}.spl-k3 small{font-size:13px}.spl-days button{font-size:14px}}
 /* the plan set up (ui/screen-start-set.js): surfaces stay neutral, the sport's hue is on a line, an icon or what is chosen */
+/* with no start, a trail (ui/screen-free.js) */
+.stf-eff b{display:block;font-size:var(--fs-md)}.stf-pic{display:none}
 .spw{display:flex;flex-direction:column;gap:22px;padding-bottom:var(--sp-5)}.spw>*{min-width:0}.spw .k-segrow>button{min-height:var(--tap)}
 .spl .k-segrow>button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:5px;width:18px;height:3px;margin-left:-9px;border-radius:1px;background:var(--sport)}.spl .k-segrow>button{position:relative}.spl .k-segpill,.spl .k-segstrip:not(.moving) .k-segrow>button[aria-selected="true"]{background:color-mix(in srgb,var(--fg) 15%,var(--tile))}.spl .k-segrow>button[aria-selected="true"]{color:var(--fg)}
 .spw-l{display:flex;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-2);padding:0 2px;font-size:14.5px;line-height:1.35;color:var(--fg-2)}
@@ -8329,6 +8331,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/set.js"></script>
 <script src="js/data/strings/sfc.js"></script>
+<script src="js/data/strings/sfree.js"></script>
 <script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/signin.js"></script>
 <script src="js/data/strings/sleep-fix.js"></script>
@@ -8436,6 +8439,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/prep.js"></script>
 <script src="js/domain/start-plan.js"></script>
 <script src="js/domain/start-own.js"></script>
+<script src="js/domain/start-free.js"></script>
 <script src="js/domain/year-plan.js"></script>
 <script src="js/domain/workout-file.js"></script>
 <script src="js/domain/workout-read.js"></script>
@@ -8657,6 +8661,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-start.js"></script>
 <script src="js/ui/screen-start-set.js"></script>
 <script src="js/ui/sport-day-card.js"></script>
+<script src="js/ui/screen-free.js"></script>
 <script src="js/ui/screen-year.js"></script>
 <script src="js/ui/screen-gear.js"></script>
 <script src="js/ui/cal-views.js"></script>

@@ -357,6 +357,7 @@ function stpNearer(o){
   return l.find(km=>{const q=Object.assign({},o,{km:km});return !stpShut(q)&&!stpSize(q,'easy').shut})||null;
 }
 function stpSizes(q){
+  if(q.up>0&&!q.eff){const S=stpSizes(Object.assign({},q,{km:stfEff(q.km,q.up),eff:q.km,own:stfTrailOwn(q.own)}));S.list.forEach(r=>{if(r.b)r.b.top=stfTrailTop(r.b,q.km,q.up)});return S}
   const o=stpAll(q), stop=stpStop(o.sport)||stpShut(o); if(stop)return{o:o,stop:stop,nearer:['least','near','minor','far'].indexOf(stop.code)>=0?stpNearer(o):null,list:[],pick:null};
   const list=STP_SIZES.map(s=>stpSize(o,s)), by=k=>list.find(x=>x.size===k), B=o.base, E=by('easy'), M=by('mid'), H=by('hard');
   list.forEach(r=>{if(r.shut&&r.shut.code==='time')r.shut.date=stpWhen(o,r.size)});
@@ -370,20 +371,23 @@ function stpSizes(q){
 }
 
 /* ---------- the plan ---------- */
-const stpOk=p=>!!(p&&p.goal&&p.goal.km>0&&Array.isArray(p.sports)&&STP_SPORTS.indexOf(p.sports[0])>=0&&STP_SIZES.indexOf(p.size)>=0&&Array.isArray(p.days)&&p.days.length&&calDay(p.to)&&Array.isArray(p.weeks)&&p.weeks.length&&p.base&&p.base.kmh>0);
+const stpOk=p=>!!(p&&p.goal&&p.goal.km>0&&Array.isArray(p.sports)&&STP_SPORTS.indexOf(p.sports[0])>=0&&STP_SIZES.indexOf(p.size)>=0&&Array.isArray(p.days)&&p.days.length&&calDay(p.to)&&Array.isArray(p.weeks)&&p.weeks.length&&p.base&&(p.base.kmh>0||p.free==='c25k'));
 /* The plan in force of a sport; one whose start was this week or before is still shown until the next is made. */
 const stpOn=sp=>prepList().filter(p=>prepLive(p)&&stpOk(p)&&p.sports[0]===sp).sort((a,b)=>b.made-a.made)[0]||null;
 const stpRace=p=>calGet(String(p.race||'').slice(2));
+/* The kilometres a plan is counted towards: a trail start's flat distance of the same effort (domain/start-free.js). */
+const stpGk=p=>p.goal.up>0?stfEff(p.goal.km,p.goal.up):p.goal.km;
 const stpWeekOf=(p,d)=>{const i=p.weeks.findIndex(w=>d>=w.from&&d<=addDays(w.from,6));return i<0?d<p.weeks[0].from?0:p.weeks.length-1:i};
 const stpKeep=B=>({week:{v:B.week,src:B.src},long:{v:B.long,src:B.src},kmh:B.kmh,held:B.held,n:B.n});
 /* q: {sport, km, date, days, pain, race, size, sec, name}. race: the calendar entry of the start, or '' for a new one. */
+/* q.up: the metres a trail start climbs; q.solo: a start the person runs alone (domain/start-free.js). */
 function stpMake(q){
-  const S=stpSizes(q), r=S.list.find(x=>x.size===q.size); if(!r||r.shut)return null;
+  const up=q.up>0&&q.sport==='run'?Math.round(q.up):0, S=stpSizes(Object.assign({},q,{up:up})), r=S.list.find(x=>x.size===q.size); if(!r||r.shut)return null;
   const old=stpOn(q.sport), o=S.o; let x=q.race?calGet(q.race):null;
   if(!x)x=calPut({date:q.date,sport:q.sport,kind:'race',dist:q.km,name:q.name||''}); if(!x)return null;
   if(old)prepStop(old.id);
-  return prepMake({goal:{km:q.km,sec:q.sec||null,name:x.name||''},race:'c:'+x.id,sports:[q.sport],level:o.base.level,from:o.from,to:q.date,by:{[q.sport]:o.by},base:stpKeep(o.base),gym:o.gym,
-    size:q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:r.b.weeks});
+  return prepMake(Object.assign({goal:Object.assign({km:q.km,sec:q.sec||null,name:x.name||''},up?{up:up}:{}),race:'c:'+x.id,sports:[q.sport],level:o.base.level,from:o.from,to:q.date,by:{[q.sport]:o.by},base:stpKeep(o.base),gym:o.gym,
+    size:q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:up?stfTrail(r.b.weeks,q.km,up):r.b.weeks},up?{own:stfTrailOwn(null)}:{},q.solo?{free:'solo'}:{}));
 }
 
 /* ---------- on the way ---------- */
@@ -404,8 +408,11 @@ function stpHeld(p,mon){
 /* The coming weeks counted again from what was done: the days ahead of this week, and every week after. What is behind
    stays as it was planned. change: {date, days, size, longOn, fast}. null when there is nothing to count from or no way to the date. */
 function stpAgain(p,change){
+  if(stfIs(p,'c25k'))return null;
   const c=Object.assign({date:p.to,days:p.days,size:p.size,longOn:p.longOn==null?null:p.longOn,fast:p.fast==null?null:p.fast},change,{own:Object.assign({},p.own,(change||{}).own)}), sp=p.sports[0], T=today(), mon=weekStart(T), begun=T>=p.from; if(c.date<=T)return null;
-  const from=begun?mon:p.from, ref=begun?addDays(mon,-1):T, B=stpBase(sp,ref), G=stpGoal(sp,p.goal.km);
+  /* running regularly is counted towards its far date and keeps its own last day */
+  const base=stfIs(p,'base'); if(base)c.date=p.far&&p.far>T?p.far:addDays(stpFrom(),7*STF_BASE.FAR-1);
+  const from=begun?mon:p.from, ref=begun?addDays(mon,-1):T, B=stpBase(sp,ref), G=stpGoal(sp,stpGk(p));
   /* what the plan grows from; how big it gets stays what its own start said */
   const peak={week:p.base.week.v,long:B.long};
   if(begun)B.week=Math.max(B.week,stpHeld(p,mon));
@@ -414,8 +421,10 @@ function stpAgain(p,change){
   if(!G||!(B.week>0)||!B.acts.length||!(B.kmh>0))return null;
   const i=begun?stpWeekOf(p,T):0, by=stpBy(sp,T,c.own.aim), race=String(p.race||'').slice(2), done=begun?stpDone(sp,mon,T):0;
   const day=begun?(stpActs(sp,T,T).length?addDays(T,1):T):from, last=f=>[].concat(...p.weeks.map(w=>(w.slots||[]).filter(f).map(s=>addDays(w.from,s.d)))).filter(d=>d<day).pop()||'';
-  const o={sport:sp,km:p.goal.km,date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,gym:stpGym(),by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
+  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,gym:stpGym(),by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
+  if(p.goal.up>0)b.weeks=stfTrail(b.weeks,p.goal.km,p.goal.up);
+  if(base){b.weeks=b.weeks.slice(0,Math.max(1,p.weeks.length-i));b.ok=true;c.date=p.to}
   if(past.length)b.weeks[0]=Object.assign({},b.weeks[0],{slots:past.concat(b.weeks[0].slots).sort((x,y)=>x.d-y.d)});
   return{b:b,patch:{to:c.date,days:c.days,size:c.size,longOn:c.longOn,fast:c.fast,own:c.own,by:{[sp]:by},gym:o.gym,weeks:p.weeks.slice(0,i).concat(b.weeks)}};
 }
@@ -430,7 +439,7 @@ function stpPacePc(sp,by,goal){
 function stpTune(p,change){
   const sp=p.sports[0], B=stpBase(sp);
   return STP_SIZES.map(size=>{
-    const shut=size===p.size?null:stpSizeShut({sport:sp,km:p.goal.km,base:B},size), a=shut?null:stpAgain(p,Object.assign({},change,{size:size}));
+    const shut=size===p.size?null:stpSizeShut({sport:sp,km:stpGk(p),base:B},size), a=shut?null:stpAgain(p,Object.assign({},change,{size:size}));
     return{size:size,shut:shut||(a?null:{code:'few'}),a:a};
   });
 }
@@ -451,8 +460,13 @@ function stpOver(p){
 function stpAsk(p){
   const T=today(), sp=p.sports[0]; if(p.to<T)return null;
   const b=stpBody(sp); if(b)return{k:'body',stop:b};
-  const x=stpRace(p); if(!x||x.skip||x.kind!=='race')return{k:'gone'};
-  if(x.date!==p.to)return{k:'moved',date:x.date};
+  /* from nothing the plan asks for minutes, and a plan with no start has no start to lose */
+  if(stfIs(p,'c25k'))return null;
+  const x=stpRace(p);
+  if(stfRaced(p)){
+    if(!x||x.skip||x.kind!=='race')return{k:'gone'};
+    if(x.date!==p.to)return{k:'moved',date:x.date};
+  }
   if(T<p.from)return null;
   const over=stpOver(p); if(over)return Object.assign({k:'over'},over);
   const i=stpWeekOf(p,T)-1, w=p.weeks[i], decided=iso(new Date(p.v));

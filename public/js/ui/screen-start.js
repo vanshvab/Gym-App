@@ -12,7 +12,7 @@
 
    Every number is domain/start-plan.js; here it is only drawn. The sport's colour marks the sport, never a verdict. */
 
-const SPL_STEPS=['dist','date','days','pain','size'];
+const SPL_STEPS=['dist','trail','date','days','pain','size'];
 const splSc=p=>p&&p.sc==='bike'?'bike':'run';
 const splTop=()=>{const n=NAV[NAV.length-1];return n?n.params||(n.params={}):{}};
 /* Closed by the plan: only a new plan is Pro. One already made stays the person's: it opens, changes and asks as before. */
@@ -35,7 +35,7 @@ function splLeft(p){
 function splanRow(sc){
   if(sc!=='run'&&sc!=='bike')return'';
   const p=stpOn(sc);
-  return uiRow({raw:true,pic:uiPic('target'),label:esc(t('splan.row')),sub:esc(p?t('splan.rowOn',{what:splWhat(p.goal.km),left:splLeft(p)}):t(sc==='run'?'splan.rowRun':'splan.rowBike')),chev:true,end:splShut(sc)?uiPro({in:true}):'',onclick:"splanOpen('"+sc+"')"});
+  return uiRow({raw:true,pic:uiPic('target'),label:esc(t('splan.row')),sub:esc(p?t('splan.rowOn',{what:splPlanName(p),left:splLeft(p)}):t(sc==='run'?'splan.rowRun':'splan.rowBike')),chev:true,end:splShut(sc)?uiPro({in:true}):'',onclick:"splanOpen('"+sc+"')"});
 }
 /* What a workout is aimed at: the person's own pace, watts or pulse on that day, or plain words. */
 function splAim(by,a,sp,date,bare){
@@ -45,6 +45,8 @@ function splAim(by,a,sp,date,bare){
 }
 const splLen=x=>x[4]==='m'?(x[1]>=1000?splKm(x[1]/1000):t('splan.m',{n:fmtNum(x[1])})):splHM(x[1]/60);
 function splSub(p,s,date){
+  if(s.f==='walk')return stfWalkSub(s);
+  if(s.up>0){const r=splSub(p,Object.assign({},s,{up:0}),date);return t('sfree.upSub',{up:fmtNum(s.up),rest:r})}
   const by=(p.by||{})[s.sp];
   if(s.k==='long'&&s.st&&s.st.length>1)return splFirmSub(p,s,date);
   if(s.k==='easy'||s.k==='long'||!s.st)return by&&by!=='min'&&s.st?splAim(by,[s.st[0][2],s.st[0][3]],s.sp,date):t('splan.feelEasy');
@@ -74,6 +76,7 @@ function splProf(s){
 /* The three figures: goal, now and the difference when a time is wanted and the person's own runs can say where they
    are; else what the plan goes from and to. */
 function splTiles(p){
+  if(p.goal.up>0)return stfTrailTiles(p);
   const km=p.goal.km, sec=p.goal.sec, now=sec?stpNow(km):null, pace=s=>t('splan.perKm',{v:fmtDur(s/km)});
   let l, note='';
   if(now){const d=now.sec-sec;l=[['splan.goal',splClock(sec),pace(sec)],['splan.now',t('splan.about',{v:splClock(now.sec)}),pace(now.sec)],
@@ -87,14 +90,17 @@ function splTiles(p){
   return'<div class="card spl-k3">'+l.map(([k,v,s])=>'<div><small>'+esc(t(k))+'</small><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>').join('')+'</div>'+note;
 }
 function splHero(p){
-  const sp=p.sports[0], n=dayGap(today(),p.to), x=stpRace(p), name=x&&x.name||p.goal.name||'', w=n>=14, v=w?Math.round(n/7):n;
-  return'<div class="spl-hero"><img src="'+sportBigSrc(sp)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splWhat(p.goal.km))+'</h2><p>'+(name?t('splan.place',{date:esc(splDate(p.to)),name:'<span translate="no">'+esc(name)+'</span>'}):esc(splDate(p.to)))+'</p>'+
+  const sp=p.sports[0], n=dayGap(today(),p.to), x=stpRace(p), name=x&&x.name||p.goal.name||'', w=n>=14, v=w?Math.round(n/7):n, trail=p.goal.up>0;
+  const img=trail?sportBigSrc('trail')||sportBigSrc(sp):sportBigSrc(sp), when=name?t('splan.place',{date:esc(splDate(p.to)),name:'<span translate="no">'+esc(name)+'</span>'}):esc(splDate(p.to));
+  if(stfIs(p,'base')){const k=Math.max(0,Math.ceil((n+1)/7));
+    return'<div class="spl-hero"><img src="'+img+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splPlanName(p))+'</h2><p>'+esc(t('sfree.heroSub',{days:t('spown.daysWk',{n:p.days.length})}))+'</p><b>'+k+'</b><p>'+esc(t('sfree.baseHero',{n:k}).replace(/^\d+\s*/,''))+'</p></div>'}
+  return'<div class="spl-hero"><img src="'+img+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splPlanName(p))+'</h2><p>'+(trail?t('sfree.upIn',{date:when,up:fmtNum(p.goal.up)}):when)+'</p>'+
     (n>0?'<b>'+v+'</b><p>'+esc(t(w?'splan.weeks':'splan.days',{n:v}).replace(/^\d+\s*/,''))+'</p>':'<p class="spl-big">'+esc(t(n?'splan.past':'splan.today'))+'</p>')+'</div>';
 }
 const splNow=p=>stpWeekOf(p,today()), splCur=p=>{const w=+splTop().w;return w>=0&&w<p.weeks.length?w:splNow(p)};
 /* The kilometres of a week as the plan has them, the start with the last one. */
-const splWkKm=(p,i)=>stpKm(p.weeks[i])+(i===p.weeks.length-1?p.goal.km:0);
-const splLong=(p,i)=>i===p.weeks.length-1?p.goal.km:Math.max(0,...(p.weeks[i].slots||[]).filter(s=>s.k==='long').map(s=>s.km));
+const splWkKm=(p,i)=>stpKm(p.weeks[i])+(i===p.weeks.length-1&&stfRaced(p)?p.goal.km:0);
+const splLong=(p,i)=>i===p.weeks.length-1&&stfRaced(p)?p.goal.km:Math.max(0,...(p.weeks[i].slots||[]).filter(s=>s.k==='long').map(s=>s.km));
 const SPL_PH=['base','build','peak','taper'], SPL_PHN={base:'splan.base',build:'splan.build',peak:'splan.peak',taper:'splan.taper'};
 /* the drawing's own units: its width, and where the weeks begin */
 const SPL_W=298, SPL_X=39;
@@ -115,7 +121,7 @@ function splChart(p){
   const key=(o,k)=>'<span><i style="opacity:'+o+'"></i>'+esc(t(k))+'</span>', b=sp==='bike';
   return'<div class="card"><div class="spl-hd"><h3>'+esc(t('splan.chart'))+'</h3><span>'+esc(t('splan.total',{n:fmtNum(Math.round(all.reduce((a,v)=>a+v,0)))}))+'</span></div>'+
     '<svg class="spl-svg" viewBox="0 0 '+W+' 194" role="img" aria-label="'+esc(t('splan.aria',{n,a:splN(all[0]),b:splN(Math.max(...p.weeks.map(stpKm)))}))+'" onclick="splTap(event,'+n+')">'+g+'</svg>'+
-    '<div class="spl-lg">'+key(1,b?'splan.lgLong_bike':'splan.lgLong_run')+key(.36,b?'splan.lgRest_bike':'splan.lgRest_run')+(past.some(v=>v!=null)?'<span><i class="ln"></i>'+esc(t('splan.lgDone'))+'</span>':'')+'</div></div>';
+    '<div class="spl-lg">'+key(1,b?'splan.lgLong_bike':p.goal.up>0?'sfree.lgLong':'splan.lgLong_run')+key(.36,b?'splan.lgRest_bike':'splan.lgRest_run')+(past.some(v=>v!=null)?'<span><i class="ln"></i>'+esc(t('splan.lgDone'))+'</span>':'')+'</div></div>';
 }
 /* A tap on a bar shows its week in the card under the chart; every week is also in "All weeks". */
 function splTap(e,n){
@@ -138,9 +144,9 @@ function splWeek(p){
   const i=splCur(p), w=p.weeks[i], sp=p.sports[0], last=i===p.weeks.length-1, l=stpWeek(p,w);
   const rows=l.map(r=>{const s=r.slot, x=r.x, own=x&&prepByHand(x,p), st=x?calStatus(x):'', km=own&&x.dist>0?x.dist:s.km, min=own&&x.dur>0?x.dur:s.min;
     return{date:r.date,html:splRow({date:r.date,pic:splBars(splProf(s),'var(--sport)'),name:x&&own&&x.kind!==s.k?splName(x.kind,sp):splSlotName(s,sp),sub:st==='skipped'?t('splan.skipped'):splSub(p,s,r.date),v:splKm(km),v2:splHM(min),ok:st==='done'||st==='more',go:x?"go('calItem',{id:"+calArg(x.id)+"})":''})}});
-  if(last){const x=stpRace(p);rows.push({date:p.to,html:splRow({date:p.to,pic:splBars([[1,31]],'var(--sport)'),name:t('splan.race'),sub:splWhat(p.goal.km),v:splKm(p.goal.km),v2:p.goal.sec?splClock(p.goal.sec):'',go:x?"go('calItem',{id:"+calArg(x.id)+"})":''})})}
+  if(last&&stfRaced(p)){const x=stpRace(p);rows.push({date:p.to,html:splRow({date:p.to,pic:splBars([[1,31]],'var(--sport)'),name:t('splan.race'),sub:splWhat(p.goal.km),v:splKm(p.goal.km),v2:p.goal.sec?splClock(p.goal.sec):'',go:x?"go('calItem',{id:"+calArg(x.id)+"})":''})})}
   const all=rows.concat(splGym(w)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0), min=(w.slots||[]).reduce((a,s)=>a+s.min,0), hard=[...new Set((w.slots||[]).filter(s=>s.leg&&s.hard).map(s=>s.d))];
-  return'<div class="card spl-wk"><div class="spl-hd"><h3>'+esc(t('splan.week',{n:w.w,phase:splPhase(w)}))+'</h3><span>'+esc(last?splKm(splWkKm(p,i)):t('splan.sum',{km:splKm(stpKm(w)),time:splHM(min)}))+'</span></div>'+
+  return'<div class="card spl-wk"><div class="spl-hd"><h3>'+esc(t('splan.week',{n:w.w,phase:splPhase(w)}))+'</h3><span>'+esc(last&&stfRaced(p)?splKm(splWkKm(p,i)):t('splan.sum',{km:splKm(stpKm(w)),time:splHM(min)}))+'</span></div>'+
     (all.map(r=>r.html).join('')||'<p class="spl-p">'+esc(t('splan.noDays'))+'</p>')+(hard.length?'<p class="spl-p">'+esc(t('splan.legs',{days:splDaysTx(hard)}))+'</p>':'')+'</div>';
 }
 function splLoad(p){
@@ -169,15 +175,17 @@ function splAskCard(p){
 const splWrap=(sc,o)=>'<div class="spl"'+sportAttr(sc)+'>'+uiScreen(Object.assign({compact:true},o))+'</div>';
 function viewSplan(q){
   const sc=splSc(q), p=stpOn(sc); if(!p)return splEmpty(sc);
+  if(stfIs(p,'c25k'))return viewStfC25k(p);
+  const more=stfIs(p,'base')&&dayGap(today(),p.to)<7;
   return splWrap(sc,{title:t('splan.title'),right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('splan.more'))+'" onclick="splMore(\''+sc+'\')">'+icon('more',20)+'</button>',
-    body:splHero(p)+splAskCard(p)+splTiles(p)+splChart(p)+splWeek(p)+splLoad(p)+splMade(p),bar:p.to<today()?uiBtn(t('splan.fresh'),"splNew('"+sc+"')",'primary grow'):''});
+    body:splHero(p)+splAskCard(p)+splTiles(p)+splChart(p)+splWeek(p)+splLoad(p)+splMade(p),bar:more?uiBtn(t('sfree.more'),"stfMoreDo('"+sc+"')",'primary grow'):p.to<today()?uiBtn(t('splan.fresh'),"splNew('"+sc+"')",'primary grow'):''});
 }
 /* No plan: what one would start from, or why there can be none. */
 function splEmpty(sc){
   if(splShut(sc))return splShutView(sc);
   const B=stpBase(sc), stop=stpStop(sc), b=sc==='bike', f=(k,v)=>'<div class="spl-f"><span>'+esc(t(k))+'</span><b>'+esc(v)+'</b></div>';
   return splWrap(sc,{title:t('splan.title'),body:'<div class="spl-hero mt"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(t('splan.emptyT'))+'</h2></div>'+
-    (stop?splStopCard(sc,stop):'<div class="card spl-md"><p class="spl-p">'+esc(t(b?'splan.empty_bike':'splan.empty_run'))+'</p>'+f('splan.factWeek',splKm(B.week))+f(b?'splan.factLong_bike':'splan.factLong_run',splKm(B.long))+f('splan.factHeld',String(B.held))+'</div>'),
+    (stop?splStopCard(sc,stop)+(stop.code==='few'&&sc==='run'?'<div class="k-stack">'+uiBtn(t('sfree.fewGo'),"stfFew('run')",'primary')+'</div>':''):'<div class="card spl-md"><p class="spl-p">'+esc(t(b?'splan.empty_bike':'splan.empty_run'))+'</p>'+f('splan.factWeek',splKm(B.week))+f(b?'splan.factLong_bike':'splan.factLong_run',splKm(B.long))+f('splan.factHeld',String(B.held))+'</div>'),
     bar:stop?'':uiBtn(t('splan.begin'),"splNew('"+sc+"')",'primary grow')});
 }
 const splCard=(h,s,b)=>'<div class="card spl-ask"><h3>'+esc(h)+'</h3><p>'+esc(s)+'</p>'+(b||'')+'</div>';
@@ -199,8 +207,10 @@ function splStopCard(sc,s,nearer){
 /* ---------- the menu and what it does ---------- */
 function splMore(sc){
   const p=stpOn(sc); if(!p)return;const on=p.to>=today();
+  if(stfIs(p,'c25k')){sheet('<h3>'+esc(t('splan.title'))+'</h3>'+uiStack(on&&today()>=p.from?uiBtn(t('sfree.again'),"stfAgainDo('"+sc+"')"):'',on?uiBtn(t('splan.daysT'),"splGo('splanDays','"+sc+"')"):'',
+    uiBtn(t('splan.fresh'),"splNew('"+sc+"')"),uiBtn(t('splan.stop'),"splStop('"+sc+"')",'ghost')));return}
   sheet('<h3>'+esc(t('splan.title'))+'</h3>'+uiStack(on?uiBtn(t('splan.tune'),"splGo('splanTune','"+sc+"')"):'',uiBtn(t('splan.all'),"closeSheet();go('splanWeeks',{sc:'"+sc+"'})"),on?uiBtn(t('splan.recount'),"splAgain('"+sc+"')"):'',on?uiBtn(t('splan.daysT'),"splGo('splanDays','"+sc+"')"):'',
-    uiBtn(t('splan.how'),"splHow('"+sc+"')"),uiBtn(t('splan.fresh'),"splNew('"+sc+"')"),uiBtn(t('splan.stop'),"splStop('"+sc+"')",'ghost')));
+    stfIs(p,'base')?uiBtn(t('sfree.more'),"stfMoreDo('"+sc+"')"):'',uiBtn(t('splan.how'),"splHow('"+sc+"')"),uiBtn(t('splan.fresh'),"splNew('"+sc+"')"),uiBtn(t('splan.stop'),"splStop('"+sc+"')",'ghost')));
 }
 function splGo(s,sc){closeSheet();go(s,{sc})}
 function splHow(sc){
@@ -244,7 +254,8 @@ const splId=sc=>'splan:'+sc;
    first run, is offered on the first question, never taken by itself. */
 function splDraft(sc){
   const f=Object.assign({},(formDraftOf(splId(sc))||{}).f), num=v=>decNum(v)||0, days=String(f.sp_days||'').split(',').filter(x=>/^[0-6]$/.test(x)).map(Number);
-  return{f,km:num(f.sp_km),date:calDay(f.sp_date)?f.sp_date:'',name:f.sp_name||'',days:f.sp_days?days:splUsual(sc),pain:f.sp_pain||'',race:f.sp_race||'',sec:f.sp_goal||'',size:f.sp_size||''};
+  return{f,km:num(f.sp_km),date:calDay(f.sp_date)?f.sp_date:'',name:f.sp_name||'',days:f.sp_days?days:splUsual(sc),pain:f.sp_pain||'',race:f.sp_race||'',sec:f.sp_goal||'',size:f.sp_size||'',
+    free:STF_FREE.indexOf(f.sp_free)>=0?f.sp_free:'',up:num(f.sp_up)};
 }
 /* The weekdays used most in the last weeks, two to four of them. */
 function splUsual(sc){
@@ -252,7 +263,7 @@ function splUsual(sc){
   const k=clamp(Math.round(new Set(l.map(a=>a.date)).size/6),2,4), d=[0,1,2,3,4,5,6].sort((a,b)=>n[b]-n[a]||[6,2,4,1,3,5,0].indexOf(a)-[6,2,4,1,3,5,0].indexOf(b)).slice(0,k);
   return d.sort((a,b)=>a-b);
 }
-const SPL_F={km:'sp_km',date:'sp_date',name:'sp_name',days:'sp_days',pain:'sp_pain',race:'sp_race',sec:'sp_goal',size:'sp_size'};
+const SPL_F={km:'sp_km',date:'sp_date',name:'sp_name',days:'sp_days',pain:'sp_pain',race:'sp_race',sec:'sp_goal',size:'sp_size',free:'sp_free',up:'sp_up'};
 /* An answer goes into the draft at once, with whatever is typed beside it. */
 function splPut(sc,o){
   const f=Object.assign({},(formDraftOf(splId(sc))||{}).f,(uiFormFields('#splform')||{}).f);
@@ -267,9 +278,9 @@ function splStep(sc,step){
   if(i>=0&&i<NAV.length-1){while(NAV.length-1>i+1)NAV.pop();navBack();return}
   go('splanSet',{sc,step});
 }
-function splDist(sc,km){splPut(sc,{km,race:''});haptic('tap');splStep(sc,'date')}
-function splDistOwn(sc){const v=decNum((document.getElementById('sp_km')||{}).value);if(!(v>0))return;splPut(sc,{km:v,race:''});splStep(sc,'date')}
-function splRace(sc,id){const x=calGet(id);if(!x)return;splPut(sc,{km:x.dist,date:x.date,race:id,name:x.name||''});haptic('tap');splStep(sc,'days')}
+function splDist(sc,km){splPut(sc,{km,race:'',free:'',up:''});haptic('tap');splStep(sc,'date')}
+function splDistOwn(sc){const v=decNum((document.getElementById('sp_km')||{}).value);if(!(v>0))return;splPut(sc,{km:v,race:'',free:'',up:''});splStep(sc,'date')}
+function splRace(sc,id){const x=calGet(id);if(!x)return;splPut(sc,{km:x.dist,date:x.date,race:id,name:x.name||'',free:'',up:''});haptic('tap');splStep(sc,'days')}
 function splDateGo(sc){
   const v=(document.getElementById('sp_date')||{}).value; if(!calDay(v)||v<=today()){toast(t('splan.qDate'),{kind:'warn'});return}
   const D=splDraft(sc), x=D.race&&calGet(D.race);splPut(sc,x&&x.date!==v?{date:v,race:''}:{date:v});splStep(sc,'days');
@@ -279,7 +290,7 @@ function splDayTap(d,b){
   const el=document.getElementById('sp_days'), l=el.value?el.value.split(',').map(Number):[], i=l.indexOf(d);if(i>=0)l.splice(i,1);else l.push(d);
   el.value=l.sort((a,c)=>a-c).join(',');b.setAttribute('aria-pressed',String(i<0));haptic('tap');uiDirty(el);
   if(FORMNOW&&FORMNOW.root==='#splform')formDraftPut(FORMNOW.id,uiFormFields('#splform').f);
-  const n=document.getElementById('sp_go');if(n)n.disabled=l.length<2;
+  const n=document.getElementById('sp_go');if(n)n.disabled=l.length<(+n.dataset.min||2);
 }
 function splPain(sc,v){splPut(sc,{pain:v});haptic('tap');if(v==='now')render();else splStep(sc,'size')}
 function splSize(sc,k){splPut(sc,{size:k});haptic('tap');render()}
@@ -300,25 +311,37 @@ function splEvent(sc,l){
   const e=(ST.profile||{}).event; if(sc!=='run'||!e||!SPL_EV[e.kind]||!calDay(e.date)||e.date<=today()||l.some(x=>x.date===e.date))return'';
   return uiRow({raw:true,pic:uiPic('target'),label:esc(splWhat(SPL_EV[e.kind])),sub:esc(splDate(e.date)+' · '+t('splan.fromYou')),chev:true,onclick:"splEv('"+sc+"')"});
 }
-function splEv(sc){const e=ST.profile.event;splPut(sc,{km:SPL_EV[e.kind],date:e.date,race:''});haptic('tap');splStep(sc,'days')}
-const splQ=D=>({km:D.km,date:D.date,days:D.days,pain:D.pain==='yes',race:D.race});
+function splEv(sc){const e=ST.profile.event;splPut(sc,{km:SPL_EV[e.kind],date:e.date,race:'',free:'',up:''});haptic('tap');splStep(sc,'days')}
+const splQ=D=>({km:D.km,date:D.date,days:D.days,pain:D.pain==='yes',race:D.race,up:D.up||0,solo:D.free==='solo'});
 function viewSplanSet(q){
   const sc=splSc(q), b=sc==='bike'; if(!proHas('start'))return splShutView(sc);
-  const stop=stpStop(sc); if(stop)return splEmpty(sc);
-  let step=q&&SPL_STEPS.indexOf(q.step)>=0?q.step:'dist'; const D=splDraft(sc);
+  let step=q&&SPL_STEPS.indexOf(q.step)>=0?q.step:'dist'; const D=splDraft(sc), fr=D.free==='c25k'||D.free==='base';
+  /* someone with too few runs may still start from nothing (ui/screen-free.js) */
+  const stop=stpStop(sc); if(stop&&!(stop.code==='few'&&fr&&step!=='dist'))return splEmpty(sc);
   /* the app opened again on a later question with no answers before it */
-  if(step!=='dist'&&!(D.km>0))step='dist';else if(['days','pain','size'].indexOf(step)>=0&&!D.date)step='date';else if(step==='size'&&!D.pain)step='pain';
+  if(fr){if(step==='dist'||step==='trail'||step==='date')step='days';else if(D.free==='c25k')step='days';else if(step==='size'&&!D.pain)step='pain'}
+  else if(step==='trail'&&sc!=='run')step='dist';
+  else if(step!=='dist'&&step!=='trail'&&!(D.km>0))step='dist';else if(['days','pain','size'].indexOf(step)>=0&&!D.date)step='date';else if(step==='size'&&!D.pain)step='pain';
   let h='', body='', bar='', shown=[];
   if(step==='dist'){
     h=b?t('splan.qDist_bike'):'';shown=['km'];
     const T=today(), l=calList().filter(x=>x.kind==='race'&&!x.skip&&x.sport===sc&&x.date>T&&x.dist>0), std=stpGoals(sc).map(r=>r[0]), own=D.km&&std.indexOf(D.km)<0?D.km:'', ev=splEvent(sc,l);
-    const mine=!b&&splProgTab()==='mine', cal=(l.length?uiList(l.map(x=>uiRow({raw:true,pic:uiPic('target'),label:x.name?'<span translate="no">'+esc(x.name)+'</span>':esc(splWhat(x.dist)),sub:esc((x.name?splWhat(x.dist)+', ':'')+splDate(x.date)),chev:true,onclick:"splRace('"+sc+"',"+calArg(x.id)+')'})),t('splan.inCal')):'')+(ev?uiList([ev]):'');
-    body=(b?'':splProgTabs())+(mine?splMine(sc):(b?cal+uiList(std.map(km=>uiRow({raw:true,label:esc(splWhat(km)),sub:splWhat(km)===splKm(km)?'':esc(splKm(km)),end:D.km===km?icon('check',18):'',chev:true,onclick:"splDist('"+sc+"',"+km+')'}))):splProgs(sc,D)+cal)+
-      '<div class="card spl-own">'+uiField({id:'sp_km',label:t('splan.other'),mode:'decimal',value:own||''})+uiBtn(t('splan.next'),"splDistOwn('"+sc+"')")+'</div>');
+    const tab=b?'race':splProgTab(), mine=tab==='mine', cal=(l.length?uiList(l.map(x=>uiRow({raw:true,pic:uiPic('target'),label:x.name?'<span translate="no">'+esc(x.name)+'</span>':esc(splWhat(x.dist)),sub:esc((x.name?splWhat(x.dist)+', ':'')+splDate(x.date)),chev:true,onclick:"splRace('"+sc+"',"+calArg(x.id)+')'})),t('splan.inCal')):'')+(ev?uiList([ev]):'');
+    body=(b?'':splProgTabs())+(tab==='free'?splFree(sc):mine?splMine(sc):(b?cal+uiList(std.map(km=>uiRow({raw:true,label:esc(splWhat(km)),sub:splWhat(km)===splKm(km)?'':esc(splKm(km)),end:D.km===km?icon('check',18):'',chev:true,onclick:"splDist('"+sc+"',"+km+')'}))):splProgs(sc,D)+cal)+
+      (tab==='free'?'':'<div class="card spl-own">'+uiField({id:'sp_km',label:t('splan.other'),mode:'decimal',value:own||''})+uiBtn(t('splan.next'),"splDistOwn('"+sc+"')")+'</div>'));
+  }else if(step==='trail'){
+    h=t('sfree.qTrail');shown=['km','up'];body=stfTrailBody(D);
+    bar=uiBtn(t('splan.next'),"stfTrailGo('"+sc+"')",'primary grow');
   }else if(step==='date'){
-    h=t('splan.qDate');shown=['date','name'];
-    body='<div class="card spl-form"><label class="k-field"><span class="k-flabel">'+esc(t('splan.date'))+'</span><input type="date" id="sp_date" min="'+addDays(today(),1)+'" value="'+esc(D.date)+'"></label>'+uiField({id:'sp_name',label:t('splan.name'),value:D.name})+'</div>';
+    const solo=D.free==='solo', dv=D.date||(solo?stfSoloDay(D.km):'');
+    h=t(solo?'sfree.qSolo':'splan.qDate');shown=['date','name'];
+    body=(solo?'<p class="spl-p">'+esc(t('sfree.soloP'))+'</p>':'')+'<div class="card spl-form"><label class="k-field"><span class="k-flabel">'+esc(t('splan.date'))+'</span><input type="date" id="sp_date" min="'+addDays(today(),1)+'" value="'+esc(dv)+'"></label>'+uiField({id:'sp_name',label:t('splan.name'),value:D.name})+'</div>';
     bar=uiBtn(t('splan.next'),"splDateGo('"+sc+"')",'primary grow');
+  }else if(step==='days'&&D.free==='c25k'){
+    h=t('sfree.qDays');const d=D.days.length>=3?D.days:[1,3,5];
+    body='<p class="spl-p">'+esc(t('sfree.daysP'))+'</p>'+splDaysBox(d)+'<p class="spl-p">'+esc(t('sfree.walkNote'))+'</p>';shown=['days'];body=uiHidden('sp_days',d.join(','))+body;
+    if(stpOn(sc)&&stpOn(sc).to>=today())body+='<p class="spl-p">'+esc(t('splan.replaces'))+'</p>';
+    bar=uiBtn(t('sfree.make'),"stfMakeC25k('"+sc+"')",'primary grow',' id="sp_go" data-min="3"'+(d.length<3?' disabled':''));
   }else if(step==='days'){
     h=t(b?'splan.qDays_bike':'splan.qDays_run');body=splDaysBody(sc,D.days);
     bar=uiBtn(t('splan.next'),"splStep('"+sc+"','pain')",'primary grow',' id="sp_go"'+(D.days.length<2?' disabled':''));
@@ -330,7 +353,7 @@ function viewSplanSet(q){
     h=t('splan.qSize');shown=b?[]:['sec'];
     if(D.pain==='now')body=splCard(t('splan.hurts'),t('splan.hurtsP'));
     else{
-      const S=stpSizes(Object.assign({sport:sc},splQ(D)));
+      const S=D.free==='base'?stfBaseSizes(Object.assign({sport:sc},splQ(D))):stpSizes(Object.assign({sport:sc},splQ(D)));
       if(S.stop)body=splStopCard(sc,S.stop,S.nearer);
       else if(!S.list.some(r=>!r.shut)){const e=S.list[0].shut, day=e.code==='time'&&e.date;
         body=splCard(t('splan.xAllT'),(e.code==='days'?t('splan.sDays',{n:e.n}):t('splan.xAll'))+(day?' '+t('splan.xAllDate',{date:splDay(day)}):''),
@@ -338,7 +361,7 @@ function viewSplanSet(q){
       else{
         const open=k=>S.list.some(r=>r.size===k&&!r.shut), cur=open(D.size)?D.size:S.pick||S.list.find(r=>!r.shut).size;
         body='<div class="spl-sizes" role="radiogroup" aria-label="'+esc(h)+'">'+S.list.map(r=>splSizeCard(sc,r,cur,S.pick)).join('')+'</div>'+
-          (b?'':'<div class="card spl-form">'+uiField({id:'sp_goal',label:t('splan.goalT'),value:D.sec,mode:'numeric',place:'1:55'}).replace('inputmode="numeric"','inputmode="none" data-pad="clock" maxlength="7"')+'<p class="spl-p">'+esc(t('splan.goalSub'))+'</p></div>')+
+          (b||D.free==='base'?'':'<div class="card spl-form">'+uiField({id:'sp_goal',label:t('splan.goalT'),value:D.sec,mode:'numeric',place:'1:55'}).replace('inputmode="numeric"','inputmode="none" data-pad="clock" maxlength="7"')+'<p class="spl-p">'+esc(t('splan.goalSub'))+'</p></div>')+
           (stpOn(sc)&&stpOn(sc).to>=today()?'<p class="spl-p">'+esc(t('splan.replaces'))+'</p>':'');
         bar=uiBtn(t('splan.make'),"splMake('"+sc+"','"+cur+"')",'primary grow');
       }
@@ -355,7 +378,8 @@ function splSizeCard(sc,r,cur,pick){
 }
 function splMake(sc,size){
   if(!proHas('start')){proOpen('start');return}
-  splPut(sc,{});const D=splDraft(sc), sec=sc==='run'?splGoalSec(D.sec):0; if(sec<0){toast(t('splan.goalBad'),{kind:'warn'});return}
+  splPut(sc,{});const D=splDraft(sc), sec=sc==='run'&&D.free!=='base'?splGoalSec(D.sec):0; if(sec<0){toast(t('splan.goalBad'),{kind:'warn'});return}
+  if(D.free==='base'){if(!stfBaseMake(Object.assign({sport:sc,size},splQ(D)))){render();return}splMadeGo(sc);return}
   const p=stpMake(Object.assign({sport:sc,size,sec:sec||null,name:D.name},splQ(D))); if(!p){render();return}
   uiFormDone(splId(sc));
   /* the questions leave the stack: Back from the plan is where it was opened from */
