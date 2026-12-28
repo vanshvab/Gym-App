@@ -32,7 +32,7 @@ strings('gift',{
   mailBad:    ['Check the address', 'Перевір адресу'],
   /* how long */
   lenT:       ['How long', 'На скільки'],
-  lenLead:    ['Each further month is 10 % cheaper. Nothing renews.', 'Кожен наступний місяць на 10 % дешевший. Нічого не продовжується саме.'],
+  lenLead:    ['Each further month is a little cheaper, and a year costs the same as yearly Pro. Nothing renews.', 'Кожен наступний місяць трохи дешевший, а рік коштує як річний Pro. Нічого не продовжується саме.'],
   months:     {en:{one:'{n} month',other:'{n} months'},uk:{one:'{n} місяць',few:'{n} місяці',many:'{n} місяців',other:'{n} місяця'}},
   year:       ['1 year', '1 рік'],
   twoYears:   ['2 years', '2 роки'],

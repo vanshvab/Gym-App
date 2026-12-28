@@ -34,18 +34,27 @@ export const GIFT = {
   waitMonths: 12,                        // an email gift not opened by then expires and goes back to the giver
   words: 140,                            // the giver's few words
   occasions: ['bday', 'xmas', 'ny', 'any'],
-  step: 0.9,                             // each next month costs this much of the one before
-  stepMonths: 12,                        // the step stops after a year; then a twelfth of the yearly price
+  stepMonths: 12,                        // the step runs for a year, which then costs exactly the yearly price; after it a twelfth of it a month
   aheadDays: 366,                        // a gift is handed over at most this far ahead
 };
 
-/* Øre, VAT included, rounded to whole kroner: 1 → 8900, 3 → 24100, 6 → 41700, 12 → 63900, 24 → 128800. */
+/* Each next month costs the same share r of the one before, the r that makes 12 months cost exactly the yearly price
+   (public/js/domain/gift.js giftStep, the same rule for the page). Øre, VAT included, rounded to whole kroner:
+   89/649 → 1 → 8900, 3 → 24200, 6 → 42000, 12 → 64900, 24 → 129800. */
+export function giftStep(p) {
+  const want = p && p.year > 0 ? p.year / p.month : 12;
+  if (!(want < 12)) return 1;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 60; i++) { const r = (lo + hi) / 2; let s = 0; for (let k = 0; k < 12; k++) s += Math.pow(r, k); if (s < want) lo = r; else hi = r; }
+  return (lo + hi) / 2;
+}
 export function giftPrice(months, prices) {
   const p = prices || BILL.prices, n = Math.floor(months);
   if (!(n >= 1 && n <= GIFT.maxMonths)) return null;
+  const r = giftStep(p), year = p.year > 0 ? p.year : p.month * 12;
   let s = 0;
-  for (let k = 0; k < Math.min(n, GIFT.stepMonths); k++) s += p.month * Math.pow(GIFT.step, k);
-  s += Math.max(0, n - GIFT.stepMonths) * p.year / 12;
+  for (let k = 0; k < Math.min(n, GIFT.stepMonths); k++) s += p.month * Math.pow(r, k);
+  s += Math.max(0, n - GIFT.stepMonths) * year / 12;
   return Math.round(s / 100) * 100;
 }
 

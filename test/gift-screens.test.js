@@ -42,12 +42,12 @@ const digits = s => String(s).replace(/[^\d]/g, '');
       is(await step(), 'len');
     });
     await t(L + 'each length shows the price worked out by hand, and the bar follows the choice', async () => {
-      is((await page.$$eval('.gf-opt .p b', bs => bs.map(b => b.textContent))).map(digits), ['89', '241', '417', '639']);
-      ok(digits(await page.textContent('.gf .k-bar .k-btn')).endsWith('241'), 'the bar does not show the 3 months chosen by default');
+      is((await page.$$eval('.gf-opt .p b', bs => bs.map(b => b.textContent))).map(digits), ['89', '242', '420', '649']);
+      ok(digits(await page.textContent('.gf .k-bar .k-btn')).endsWith('242'), 'the bar does not show the 3 months chosen by default');
       await page.click('.gf-opt:nth-child(3)'); await page.waitForTimeout(120);
-      ok(digits(await page.textContent('.gf .k-bar .k-btn')).endsWith('417'), 'six months chosen, the bar still says another price');
+      ok(digits(await page.textContent('.gf .k-bar .k-btn')).endsWith('420'), 'six months chosen, the bar still says another price');
       await page.click('#seg-gift-more [data-v="24"]'); await page.waitForTimeout(120);
-      ok(digits(await page.textContent('.gf .k-bar .k-btn')).endsWith('1288'), 'two years chosen, the bar does not say 1288');
+      ok(digits(await page.textContent('.gf .k-bar .k-btn')).endsWith('1298'), 'two years chosen, the bar does not say 1298');
       await page.click('.gf-opt:nth-child(2)'); await page.waitForTimeout(120);
     });
     await t(L + 'the occasion changes the greeting and keeps the words typed', async () => {

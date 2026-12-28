@@ -21,12 +21,23 @@ const DAY = 864e5;
   const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'public/js/domain/gift.js'), 'utf8') + ';this.giftTotal=giftTotal', ctx);
 
   await t('the price of a gift follows the rule, worked out by hand', () => {
-    is([1, 3, 6, 12, 24].map(n => G.giftPrice(n) / 100), [89, 241, 417, 639, 1288]);
+    is([1, 3, 6, 12, 24].map(n => G.giftPrice(n) / 100), [89, 242, 420, 649, 1298]);
     is([0, 25, 1.5 && 0.5, -3].map(n => G.giftPrice(n)), [null, null, null, null], 'a length outside 1–24 months has no price');
   });
   await t('a longer gift never costs less than a shorter one, and after a year never less than Pro for oneself', () => {
     for (let n = 2; n <= 24; n++) ok(G.giftPrice(n) > G.giftPrice(n - 1), n + ' months is not more than ' + (n - 1));
     ok(G.giftPrice(24) >= G.giftPrice(12) + 64900 - 100, 'a second year costs less than the yearly plan');
+  });
+  await t('a gifted year costs exactly the yearly plan, in every currency, and each month is cheaper than the one before', () => {
+    // Norway 129/990 worked out by hand (r = 0.91397 from 1 + r + … + r^11 = 990/129): 3 → 355, 6 → 625, 12 → 990, 24 → 1980
+    const no = { month: 12900, year: 99000 };
+    is([1, 3, 6, 12, 24].map(n => G.giftPrice(n, no) / 100), [129, 355, 625, 990, 1980]);
+    for (const p of [no, { month: 21900, year: 169000 }, { month: 8900, year: 64900 }, { month: 1299, year: 9999 }]) {
+      is(Math.abs(G.giftPrice(12, p) - p.year) <= 50, true, 'a year of ' + p.month + ' is not the yearly ' + p.year);
+      for (let n = 2; n <= 12; n++) ok(G.giftPrice(n, p) - G.giftPrice(n - 1, p) <= G.giftPrice(n - 1, p) - (n > 2 ? G.giftPrice(n - 2, p) : 0) + 100, 'month ' + n + ' of ' + p.month + ' costs more than the one before');
+      for (let n = 1; n <= 24; n++) is(ctx.giftTotal(n, p), G.giftPrice(n, p), n + ' months at ' + p.month);
+    }
+    is(G.giftPrice(3, { month: 8900, year: null }), 26700, 'with no yearly price every month costs the monthly price');
   });
   await t('the page shows the same price the server charges, for every length', () => {
     for (let n = 1; n <= 24; n++) is(ctx.giftTotal(n, { month: 8900, year: 64900 }), G.giftPrice(n), n + ' months');
@@ -57,9 +68,9 @@ const DAY = 864e5;
   });
   await t('a correct order is not sold before payments are connected, and its price is the server’s', async () => {
     const r = await W.call('POST', 'gift/create', { to: { handle: 'bo' }, months: 6, occasion: 'xmas', words: 'Merry' }, ann);
-    is([r.status, r.data.error, r.data.price], [503, 'gift.soon', 41700]);
+    is([r.status, r.data.error, r.data.price], [503, 'gift.soon', 42000]);
     const m = await W.call('POST', 'gift/create', { to: { email: 'Friend@Example.com' }, months: 12, occasion: 'ny' }, ann);
-    is([m.data.error, m.data.price], ['gift.soon', 63900]);
+    is([m.data.error, m.data.price], ['gift.soon', 64900]);
     is(db.prepare('SELECT COUNT(*) AS n FROM pro_gifts').get().n, 0, 'a gift row was written with nothing paid');
   });
 
