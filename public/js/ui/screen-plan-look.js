@@ -84,12 +84,21 @@ const lkDays=(cur,fn,any)=>'<div class="lk-days" role="group" aria-label="'+esc(
   [2,3,4,5,6].map(n=>'<button type="button" aria-pressed="'+(cur===n)+'" onclick="'+fn+'('+n+')">'+n+'</button>').join('')+'</div>';
 const lkFreq=r=>{const f=['chest','back','quads','hams','sdelt','biceps','triceps','calves'].map(k=>r.freq[k]&&r.freq[k][1]).filter(Boolean),lo=Math.min(...f),hi=Math.max(...f);
   return t(r.dropped&&r.dropped.length?'look.fqRest':'look.fqAll',{n:lo===hi?lo:lo+'–'+hi})};
+const lkFreqS=r=>{const f=['chest','back','quads','hams','sdelt','biceps','triceps','calves'].map(k=>r.freq[k]&&r.freq[k][1]).filter(Boolean),lo=Math.min(...f),hi=Math.max(...f);
+  return t(r.dropped&&r.dropped.length?'look.fqRestS':'look.fqAllS',{n:lo===hi?lo:lo+'–'+hi})};
 /* a focus, in the first run's own name for a program where it has one */
 const lkName=id=>FS_DYN.indexOf('start.n_'+id)>=0?obnT('start.n_'+id):programName(id,null);
 const lkI=(label,js)=>uiInfo({label,onclick:js});
+/* A program is a row of the app's own list (Ivan, 28 Dec: the big cards with big violet squares stood out of the app and
+   their names said nothing). The name, one plain line of what the days hold, the days, minutes and how often each muscle
+   comes, and the week as a small strip: violet marks the training days, nothing else is coloured. */
+const lkMiniWeek=n=>{const now=fsNow(),wd=obRunWeek(n,now);
+  return'<span class="lk-mw" aria-hidden="true">'+[0,1,2,3,4,5,6].map(i=>'<i'+(wd.indexOf((now+i)%7)>=0?' class="on"':'')+'></i>').join('')+'</span>'};
 function lkCard(p){
   const r=programPlan(p.id,null,progPer(p));
-  return'<button type="button" class="lk-prog" onclick="libPick(\''+p.id+'\')"><span class="fs-wt"><b class="fs-t">'+esc(lkName(p.id))+'</b><small>'+esc(lkFreq(r)+' · '+t('time.min',{n:timeRange(r.days)}))+'</small></span>'+fsWeek({per:r.n})+'</button>';
+  return uiRow({raw:true,cls:'lk-pr',onclick:"libPick('"+p.id+"')",label:esc(lkName(p.id)),
+    sub:'<span class="lk-what">'+esc(t('look.in_'+p.id))+'</span><span>'+esc(t('start.nd',{n:r.n})+' · '+t('time.min',{n:timeRange(r.days)})+' · '+lkFreqS(r))+'</span>',
+    end:lkMiniWeek(r.n),chev:true});
 }
 /* The focus programs, one tile a zone, in a strip near the top: a filter to swipe (Ivan's list of zones). */
 const lkFocus=(tile)=>'<div class="lk-foc" id="libfocus" role="group" aria-label="'+esc(t('look.liFoc'))+'">'+Object.keys(FOCUS).map(tile).join('')+'</div>';
@@ -98,10 +107,9 @@ function lkLib(){
   return lkPage('',lkHead('navBack()')+'<h1 class="fs-h1">'+esc(t('look.liT'))+'</h1>'+
     '<button type="button" class="fs-row adv lk-row" id="libplan" onclick="lkPlan()"><span class="fs-wic">'+icon('clipboardPlus',22)+'</span><span class="fs-wt"><b>'+esc(t('look.meT'))+'</b><small>'+esc(t('look.meS'))+'</small></span>'+icon('fwd',18)+'</button>'+
     '<div class="lk-dayl"><span>'+esc(t('look.liDays'))+'</span>'+lkDays(n,'libDays',true)+'</div>'+
-    '<h2 class="fs-h2">'+esc(t('look.liFoc'))+'</h2>'+lkFocus(k=>{const f=focusFreq(k,programPlan(S.id,k,fper).days);
+    '<div class="k-sec">'+esc(t('look.liFoc'))+'</div>'+lkFocus(k=>{const f=focusFreq(k,programPlan(S.id,k,fper).days);
       return'<button type="button" onclick="libPick(\''+S.id+'\',\''+k+'\')">'+lkMusFig(FOCUS[k].mus)+'<span class="fs-wt"><b>'+esc(tr(FOCUS[k].n))+'</b><small>'+esc(t('look.foc',{n:f.lo}))+'</small></span></button>'})+
-    '<h2 class="fs-h2">'+esc(t('look.liGym'))+'</h2><div class="lk-progs">'+L(false).map(lkCard).join('')+'</div>'+
-    '<h2 class="fs-h2">'+esc(t('look.liHome'))+'</h2><div class="lk-progs">'+L(true).map(lkCard).join('')+'</div>'+
+    uiList(L(false).map(lkCard),t('look.liGym'))+uiList(L(true).map(lkCard),t('look.liHome'))+
     /* in the first run a plan from nothing stands on the import screen, once */
     (first?'':'<div class="fs-list">'+lkRow('edit',t('look.scr'),t('look.scrS'),'mbQuick()')+'</div>'));
 }
