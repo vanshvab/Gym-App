@@ -221,8 +221,12 @@ function rcpHero(r){
     '<p class="rcp-cr">'+esc(r.img.kind==='ai'?t('recipes.aiPic'):t('recipes.photoBy',{name:r.img.by}))+'</p></div>';
 }
 /* off: the dish is no longer what the steps speak of, and one line says so. */
-function rcpSteps(r,off){
-  const li=[];for(let i=1;i<=r.steps;i++)li.push('<li>'+esc(rcpT('recipes.r.'+r.id+'.s'+i))+'</li>');
+function rcpSteps(r,off,cook){
+  const li=[];for(let i=1;i<=r.steps;i++){
+    const tx=esc(rcpT('recipes.r.'+r.id+'.s'+i)), on=cook&&rcpCkHas('rcp.cks',i-1);
+    /* cooking: a step is ticked by a tap on it, and drawn done */
+    li.push(cook?'<li class="rcp-st'+(on?' on':'')+'"><button type="button" class="rcp-stb" aria-pressed="'+on+'" aria-label="'+esc(t('recipes.cookStep',{n:i}))+'. '+tx+'" onclick="rcpCk(\'rcp.cks\','+(i-1)+',this)">'+tx+'</button></li>':'<li>'+tx+'</li>');
+  }
   return'<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.steps'))+'</h3>'+(off?'<p class="rcp-taste rcp-off">'+esc(t('recipes.stepsOrig'))+'</p>':'')+'<ol class="rcp-steps">'+li.join('')+'</ol></div>';
 }
 const rcpTrace=r=>r.trace.length?'<p class="rcp-taste">'+esc(t('recipes.toTaste',{list:r.trace.map(function(k){return rcpT('recipes.tr.'+k)}).join(', ')}))+'</p>':'';
@@ -230,14 +234,17 @@ const rcpIngHead=(ic,label,js,id)=>'<div class="rcp-bh"><h3 class="sectitle">'+e
   (label?'<button type="button" class="rcp-hb" id="'+id+'" onclick="'+js+'">'+icon(ic,18)+'<span>'+esc(label)+'</span></button>':'')+'</div>';
 function viewRcp(p){
   const r=rcpNow(p&&p.id); if(!r)return navDropDead(/^rcp$/);
-  const n=rcpN(p), m=recipeMacros(r), fav=recipeFav(r.id), tags=recipeTags(r), own=r.items.some(function(x){return x[2]});
+  const n=rcpN(p), m=recipeMacros(r), fav=recipeFav(r.id), tags=recipeTags(r), own=r.items.some(function(x){return x[2]}), cook=rcpCooking(r.id);
+  if(typeof setTimeout==='function')setTimeout(rcpWakeSync,0);   // the screen kept on while cooking, let go otherwise
   const body=rcpHero(r)+
     '<div class="rcp-top"><h2 class="k-title">'+esc(rcpName(r.id))+'</h2><p class="rcp-sub">'+esc(rcpT('recipes.r.'+r.id+'.sub'))+'</p>'+
       '<p class="rcp-meta">'+icon('clock',16)+'<span>'+esc([rcpTime(r),rcpT('recipes.diff.'+recipeDiff(r)),recipeFails(r).length?'':rcpT('recipes.lm.'+r.level)].filter(Boolean).join(' · '))+'</span></p></div>'+
     '<div class="rcp-card2">'+rcpNumbers(m,n,tags,"'"+r.id+"'")+'</div>'+
-    '<div class="rcp-block">'+rcpIngHead('edit',t('recipes.makeOwn'),"rcpMake('"+r.id+"')",'rcp_make')+uiList(r.items.map(function(x){return rcpIng(x,n)}))+
-      '<p class="rcp-taste">'+esc(t(own?'recipes.swapDone':'recipes.swapHint'))+'</p>'+
-      rcpTrace(r)+'</div>'+rcpSteps(r);
+    '<div class="rcp-cook">'+uiList([rcpCookRow(r.id,cook)])+'</div>'+
+    '<div class="rcp-block">'+rcpIngHead('edit',t('recipes.makeOwn'),"rcpMake('"+r.id+"')",'rcp_make')+
+      uiList(r.items.map(function(x,i){return cook?rcpIngCook(x,n,i):rcpIng(x,n)}))+
+      '<p class="rcp-taste">'+esc(t(cook?'recipes.cookHint':own?'recipes.swapDone':'recipes.swapHint'))+'</p>'+
+      rcpTrace(r)+'</div>'+rcpSteps(r,false,cook);
   return uiScreen({body:body,
     right:'<button type="button" class="iconbtn plain rcp-heart" id="rcp_heart" aria-pressed="'+fav+'" aria-label="'+esc(t('recipes.fav'))+'" onclick="rcpHeart(\''+r.id+'\')">'+icon('heart',22)+'</button>',
     bar:uiBtn(t('recipes.add'),"rcpAdd('"+r.id+"')",'primary rcp-add')});
@@ -396,3 +403,49 @@ function rcpOwnGone(id){
   const x=NAV[NAV.length-2], r=x&&x.screen==='recipe'&&x.params&&x.params.rc;
   if(r&&r.rcp&&r.id===id){uiFormDone(rcDraftId());NAV.splice(NAV.length-2,1)}
 }
+
+/* ---------- cooking now (Ivan, 28 Dec, after Paprika: «Охуєнно робимо») ----------
+   A switch on the recipe's page. While it is on, a tap on an ingredient ticks it (instead of offering another product)
+   and a tap on a step ticks the step, so a glance shows where the cooking is; the screen stays on, as it does through
+   a session (ui/breath.js). Which recipe is cooking and its ticks are view choices (core/view.js): iOS stopping the app
+   in the background, or a look at another screen, loses nothing. The ticks are bits of a number, one per ingredient
+   and one per step, cleared each time cooking starts. */
+const rcpCooking=id=>!!id&&viewOf('rcp.cook','')===id;
+const rcpCkHas=(k,i)=>(Math.floor(viewOf(k,0)/Math.pow(2,i))%2)===1;
+function rcpCook(id){
+  const on=!rcpCooking(id);
+  viewSet('rcp.cook',on?id:'');viewSet('rcp.cki',0);viewSet('rcp.cks',0);
+  haptic('tap');render();
+}
+function rcpCk(k,i,el){
+  const v=viewOf(k,0), b=Math.pow(2,i);
+  viewSet(k,rcpCkHas(k,i)?v-b:v+b);
+  haptic('tap');uiKeep(el,render);
+}
+function rcpCookRow(id,on){
+  return uiRow({raw:true,cls:'rcp-cookrow',pic:icon('flame',22),label:esc(t('recipes.cook')),sub:esc(t('recipes.cookSub')),
+    end:'<button type="button" class="pp-sw" id="rcp_cook" role="switch" aria-checked="'+on+'" aria-label="'+esc(t('recipes.cook'))+'" onclick="rcpCook(\''+id+'\')"><i class="sw" aria-hidden="true"></i></button>'});
+}
+function rcpIngCook(x,n,i){
+  const own=x[2], b=own||baseById(x[0]), c=own?null:recipeCount(x[0],x[1]*n), a=rcpAmt(x,n), on=rcpCkHas('rcp.cki',i);
+  return uiRow({raw:true,cls:'rcp-ing rcp-ck'+(on?' on':''),pic:foodPic(b,32),label:fName(b),
+    sub:own?esc(t('recipes.swapOwn')):c?esc(rcpT('recipes.u.'+c.word,{n:c.n})):'',
+    end:'<b class="rcp-g num">'+esc(a)+'</b><span class="rcp-box" aria-hidden="true">'+(on?icon('check',16):'')+'</span>',onclick:"rcpCk('rcp.cki',"+i+",this)",
+    attr:'aria-pressed="'+on+'" aria-label="'+esc(baseName(b)+', '+a)+'"'});
+}
+let RCPWL=null;
+function rcpWake(on){
+  if(!on){if(RCPWL){RCPWL.then(function(l){if(l)l.release()}).catch(function(){});RCPWL=null}return}
+  if(RCPWL||typeof navigator==='undefined'||!navigator.wakeLock||document.hidden)return;
+  RCPWL=navigator.wakeLock.request('screen').catch(function(){RCPWL=null;return null});
+}
+/* On while the recipe that is cooking is the page on screen; iOS lets the lock go when the app is hidden, so coming
+   back takes it again. */
+function rcpWakeSync(){
+  if(typeof document==='undefined')return;
+  const p=rcpTop();
+  if(document.hidden)RCPWL=null;
+  rcpWake(!!p&&rcpCooking(p.id)&&!document.hidden);
+}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',rcpWakeSync);
+

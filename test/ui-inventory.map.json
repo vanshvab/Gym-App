@@ -20378,6 +20378,146 @@
   "block": "recPat",
   "view": "як є"
  },
+ "nd-recipe-cook|button|Add to diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Back": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Bell pepper, red, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Broccoli, raw, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Favourite": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Ground beef #% lean, raw, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Lemon juice, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Make it yours": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|No added sugar": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Olive oil, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|One portion less": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|One portion more": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Rice, brown, raw, # g": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Boil the broccoli florets for #–# minute": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Heat the oil in a pan and fry the chicke": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Let the chicken rest for # minutes, slic": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Rinse the rice, add the water and a pinc": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Step #. Rub the chicken with salt, pepper and pa": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|button|Water, # ml": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-cook|switch|Cooking now": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
  "nd-recipe-kept|button|Add an ingredient": {
   "tab": "food",
   "mode": "log",
@@ -20889,6 +21029,13 @@
   "block": "rcp",
   "view": "як є"
  },
+ "nd-recipe-own|switch|Cooking now": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
  "nd-recipe-two|button|Add to diary": {
   "tab": "food",
   "mode": "recipes",
@@ -20974,6 +21121,13 @@
   "view": "як є"
  },
  "nd-recipe-two|button|Tomatoes, crushed, canned, # g, swap": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-two|switch|Cooking now": {
   "tab": "food",
   "mode": "recipes",
   "screen": "rcp",
@@ -21352,6 +21506,13 @@
   "view": "як є"
  },
  "nd-recipe|button|Water, # ml, swap": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe|switch|Cooking now": {
   "tab": "food",
   "mode": "recipes",
   "screen": "rcp",
