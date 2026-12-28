@@ -44,13 +44,13 @@ function planRowHtml(m,D,found){
   const x=planRowBits(m,D);
   return uiRow({cls:'plrow',attr:'data-plan="'+esc(m.id)+'" data-st="'+x.st+'"',pic:x.bar,raw:true,label:esc(m.name),sub:x.sub,
     del:found?'':delKey(t('train.planDeleteQ',{name:m.name}),t('train.planDeleteBody'),function(){planDeleteGo(m.id)}),
-    chev:!!found,onclick:"planSheet('"+m.id+"')"});
+    chev:!!found,onclick:"planViewOpen('"+m.id+"')"});
 }
 function planDeleteGo(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
   if(ST.draft&&ST.draft.mesoId===id){planDraftFirst();return}
   const at=ST.mesos.indexOf(m);
-  planDelete(m);VW=null;render();planGoneToast(m,at);
+  planDelete(m);VW=null;planViewDrop(id);render();planGoneToast(m,at);
 }
 /* Deleted by mistake: one tap puts it back where it stood (Ivan, 25 Dec: «скасувати, якщо видали випадково»). */
 function planGoneToast(m,at){
@@ -115,7 +115,7 @@ function planDo(what,id){
   if(what==='delete'){
     if(ST.draft&&ST.draft.mesoId===id){planDraftFirst();return}
     confirmSheet(t('train.planDeleteQ',{name:m.name}),t('train.planDeleteBody'),'Видалити',function(){
-      planDelete(m);VW=null;render();
+      planDelete(m);VW=null;planViewDrop(id);render();
     });
   }
 }
