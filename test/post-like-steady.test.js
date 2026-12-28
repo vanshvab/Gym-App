@@ -7,7 +7,7 @@
      - liking and unliking leave the heart, the first exercise and the comments exactly where they were, with nobody
        else's like and with somebody else's;
      - my own name is not in the line; the other person's stays, before, during and after;
-     - the heart turns the liked colour (--bad) at the tap, not after the server, stays an outline, and is that colour
+     - the heart turns the liked colour (--bad) at the tap, not after the server, is filled with it, and is that colour
        still after the redraw; unliked it is not;
      - two quick taps are one like; the like is there when the post is opened again after a real reload;
      - a like the server refused goes back to an unpressed heart, on the workout and on the feed's card. */
@@ -42,7 +42,7 @@ function look(){
   const bad=getComputedStyle(probe).color;probe.remove();
   return{at:{heart:top('.k-titler .fact'),ex:top('.pd-ex'),comms:top('#pdcomms')},line:line?line.textContent:'',
     faces:line?line.querySelectorAll('.pd-faces>*').length:0,
-    pressed:h.getAttribute('aria-pressed'),red:getComputedStyle(h).color===bad,fill:getComputedStyle(h.querySelector('svg')).fill};
+    pressed:h.getAttribute('aria-pressed'),red:getComputedStyle(h).color===bad,full:getComputedStyle(h.querySelector('svg')).fill===bad,empty:getComputedStyle(h.querySelector('svg')).fill==='none'};
 }
 
 (async function(){
@@ -80,8 +80,8 @@ function look(){
     t(who+': the line names other people only',function(){
       is([a.line,on.end.line,off.end.line],[says,says,says]);is([a.faces,on.end.faces],[other?1:0,other?1:0]);
     });
-    t(who+': the heart is red at the tap and after it, an outline, and not red once unliked',function(){
-      is([a.red,on.at.red,on.end.red,off.at.red,off.end.red],[false,true,true,false,false]);is(on.end.fill,'none');
+    t(who+': the heart is red at the tap and after it, filled, and an empty outline once unliked',function(){
+      is([a.red,on.at.red,on.end.red,off.at.red,off.end.red],[false,true,true,false,false]);is([a.empty,on.at.full,on.end.full,off.end.empty],[true,true,true,true]);
     });
   }
 

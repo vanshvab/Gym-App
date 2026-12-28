@@ -318,3 +318,12 @@ Open:
   liked it after the sets, the comment in the field at the bottom, «N comments» under the figures jumps down. The heart on the
   «Workout» heading he turned down («не в тому місці»); of three places (the bottom bar, after the sets, beside the title) he
   picked the title («3 краще все таки»): `uiScreen({beside})`, one control on the title's line.
+
+## 28 Dec — a friend's workout: double tap, short, a filled heart
+
+- Ivan, by voice, 27 Dec: «по даблтапу повинно лайкатись, весь воркаут, щоб не тягнутися до лайку зверху… їх треба
+  показувати коротшими, не повністю, як це робить Heavy» and «сердечко лайк має заливатися повністю» (replaces the outline of 21 Dec).
+- The post screen: double tap anywhere on the workout likes it, never unlikes, and shows a heart under the finger (`postUp`,
+  read off pointer events: the second tap of a pair on plain text sends no click on a touch screen). A movement is a row with
+  its best set that opens its sets; the first three, the rest behind «N more» (`postExs`). The liked heart is filled wherever a
+  like stands (`.fact.on.warm svg`). Tests: `test/post-double-tap.test.js`, `post-screen`, `feed-double-tap`, `post-like-steady`.
