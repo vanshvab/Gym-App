@@ -311,7 +311,7 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
    tappable thing may start: 24 px under the safe area. With no status bar over the page (inset 0: a desktop, a
    browser tab) it is 0, so every max(own space, --topfree) keeps its own space and nothing changes. Everything that
    stands at the top reads this and never env() itself; test/top-clear.test.js holds it. */
-:root{--topfree:min(env(safe-area-inset-top,0px)*9,env(safe-area-inset-top,0px) + 24px)}
+:root{--topfree:min(env(safe-area-inset-top,0px)*9,env(safe-area-inset-top,0px) + 24px);--safetop:env(safe-area-inset-top,0px)}
 /* A screen without the app bar has nothing solid over its top once it is scrolled: its lines ran under the clock and
    the island. The same strip in the page's colour the pinned bar gives the others; 0 px high with no status bar. */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--topfree);z-index:19;background:var(--bg)}
@@ -6134,8 +6134,8 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rt-pt{aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:var(--tile);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-1);padding:0;font-size:var(--fs-sm)}
 .rt-pt img,.rt-big{display:block;width:100%;height:100%;object-fit:cover}.rt-big{height:auto;border-radius:var(--r)}
 .rt-full{position:fixed;inset:0;border-radius:0;z-index:30}
-.rt-full .ohm-btn{top:calc(env(safe-area-inset-top,0px) + var(--sp-3))}
-.rt-full .ohm-by{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--sp-3) + var(--tap) + var(--sp-2));align-items:flex-start}
+.rt-full .ohm-btn{top:calc(var(--safetop) + var(--sp-3))}
+.rt-full .ohm-by{bottom:auto;top:calc(var(--safetop) + var(--sp-3) + var(--tap) + var(--sp-2));align-items:flex-start}
 .rt-full .ohm-by{right:var(--sp-3)}.rt-full .ohm-by>span{border-radius:6px}
 .rt-care .k-info{margin-left:auto;align-self:center}
 .rt-safer .k-label{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.35}
@@ -6151,7 +6151,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rt-off.gps{background:var(--tile)}
 /* My map (ui/screen-explored.js): the map from edge to edge, one big figure, a thin bar per district */
 /* as tall as leaves the figure, the sports and the next heading above the tab bar */
-.ex-map{height:clamp(240px,calc(100vh - 480px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),460px);margin-inline:calc(50% - 50vw);border-radius:0;background:var(--exg)}
+.ex-map{height:clamp(240px,calc(100vh - 480px - var(--safetop) - env(safe-area-inset-bottom)),460px);margin-inline:calc(50% - 50vw);border-radius:0;background:var(--exg)}
 .ex{--exg:#08080A}.ex .ohm-by>span{background:none;color:#C9C9D2;text-shadow:0 0 3px #000,0 0 3px #000}.ex .ohm-btn{background:#1D1D21;color:#fff}
 .ex .rt-full .ohm-by>span{background:#141417}
 .ex-paper{--exg:var(--tile)}.ex-paper .ohm-by>span{background:var(--tile);color:var(--rt-soft);text-shadow:none}
@@ -6159,10 +6159,10 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ex-paper .ex-map{margin-inline:0;border-radius:var(--r)}
 .ex-paper .ohm-top{color:#0B0B0D;text-shadow:0 0 3px #FBFAF7,0 0 3px #FBFAF7,0 0 5px #FBFAF7}.ex-paper .ohm-top i{border-bottom-color:#0B0B0D}.ex-paper .rt-full .ohm-by>span{background:var(--tile)}.ex-paper .ohm-btn{background:var(--tile);color:var(--fg)}
 /* dark: the map begins at the top of the screen, under the title, and runs out into the page with no frame */
-.ex-in .ex-map{--exup:calc(150px + env(safe-area-inset-top));height:clamp(390px,calc(100vh - 330px - env(safe-area-inset-bottom)),640px);margin-top:calc(-1*var(--exup))}
-.ex-off .ex-map{height:clamp(200px,calc(100vh - 550px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),460px)}   /* the button and the note under it stand whole over the tab bar */
+.ex-in .ex-map{--exup:calc(150px + var(--safetop));height:clamp(390px,calc(100vh - 330px - env(safe-area-inset-bottom)),640px);margin-top:calc(-1*var(--exup))}
+.ex-off .ex-map{height:clamp(200px,calc(100vh - 550px - var(--safetop) - env(safe-area-inset-bottom)),460px)}   /* the button and the note under it stand whole over the tab bar */
 .ex-off.ex-in .ex-map{height:clamp(300px,calc(100vh - 400px - env(safe-area-inset-bottom)),640px)}
-.ex-in .ex-map:first-child{--exup:calc(74px + env(safe-area-inset-top))}
+.ex-in .ex-map:first-child{--exup:calc(74px + var(--safetop))}
 .ex-in :is(.k-head,.k-seg){position:relative;z-index:3}
 .ex-in .ex-map .ohm-in{-webkit-mask-image:linear-gradient(#0003,#000 34%,#000 82%,#0000);mask-image:linear-gradient(#0003,#000 34%,#000 82%,#0000)}
 .ex-in .ex-map .ohm-tr{top:calc(var(--exup) + var(--sp-2))}
