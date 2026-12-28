@@ -526,6 +526,8 @@ const CN_AT="NAV=[];TAB='train';render();", CN_ASK=v=>CN_AT+"(function(){const c
 const CREW_SHEETS=[
   {id:'sheet:consent copy',go:CN_ASK('null')},
   {id:'sheet:consent copy again',go:CN_ASK("{granted:true,at:1,v:'2'}")},
+  /* the cycle's question asked again of a yes that did not name a pregnancy (28 Dec, data/consent.js cycleAskAgain) */
+  {id:'sheet:consent cycle pregnancy',go:CN_AT+"(function(){const c=CL().consent;CL().consent={sync:{granted:true,at:1,v:'9'},cycle:{granted:true,at:1,v:'1'}};sheet(consentHtml('cycle'));CL().consent=c})()"},
   /* the owner gives a plan: the last question */
   {id:'sheet:adm give',go:ADM_SIGN+"GIVEN_={};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}];render();giveDate('"+ADM_P+"')"},
   {id:'sheet:adm give about',go:ADM_SIGN+"NAV=[{screen:'adminGive'}];render();giveAbout()"},

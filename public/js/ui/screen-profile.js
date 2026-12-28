@@ -229,7 +229,7 @@ function viewSetHealth(){
 }
 /* On: a cut or a bulk that runs becomes maintenance at once (domain/nutrition.js phaseHoldCheck). Off: nothing is
    started again and nothing is said; a phase is the person's own tap. */
-function setPregS(v){setPregnant(v==='1');if(v==='1'&&phaseHoldCheck())save();render()}
+function setPregS(v){cyclePgAsk(function(){setPregnant(v==='1');if(v==='1'&&phaseHoldCheck())save();render()})}
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
 /* Off is stored as false, never as a missing field (CLAUDE.md, State). */

@@ -1850,6 +1850,10 @@ function holdCard(){
    every device. One tap, and the toast takes it back. Nothing is started again: a phase is her own tap. */
 function pregWrong(){
   const i=typeof pregInfo==='function'?pregInfo():null; if(!i)return;
+  cyclePgAsk(pregWrongGo);
+}
+function pregWrongGo(){
+  const i=typeof pregInfo==='function'?pregInfo():null; if(!i)return;
   const was=PRIV.pg&&PRIV.pg.on===true?{on:true,since:PRIV.pg.since}:{on:false,since:addDays(i.since,-1)};
   setPregnant(false);render();
   toast(t('food.pgGone'),{kind:'ok',action:{label:t('cal.undo'),fn(){PRIV.pg=was;psave();if(phaseHoldCheck())save();render()}}});

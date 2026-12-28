@@ -18,7 +18,8 @@ function consentAsk(next0){
   const ageAsk=false;
   /* Then, for whoever keeps a cycle: keep it with the account too, its own explicit yes
      (core/private.js, privAskDue — not again within 30 days of "not now"). */
-  const next=ageAsk?'age':c.sync===null||syncAskAgain()?'sync':(c.ai===null?'ai':(typeof privAskDue==='function'&&privAskDue()?'cycle':null));
+  const next=ageAsk?'age':c.sync===null||syncAskAgain()?'sync':(c.ai===null?'ai':(typeof privAskDue==='function'&&privAskDue()||cyclePgDue()?'cycle':null));
+  CONSENT_THEN=null;
   if(!next){CONSENTQ=null;if(next0&&SHEET)closeSheet();return}
   /* Another sheet is open (a link opened at sign-in, a friend request): the
      question waits for it rather than replacing it. Ours is known by what is on screen: a
@@ -46,10 +47,11 @@ function consentCopyList(again){
   return again?uiList(rows(g=>g.fresh),t('consent.copy.new'))+uiList(rows(g=>!g.fresh),t('consent.copy.rest')):uiList(rows(()=>true),t('consent.sync.what'));
 }
 function consentHtml(kind){
-  const k=CONSENT_K[kind], sync=kind==='sync', again=sync&&syncAskAgain();
-  return'<div class="cnsheet" data-consent="'+kind+'"'+(again?' data-again':'')+'>'+uiStack(
-    '<h3>'+esc(t(again?'consent.sync.againTitle':k[0]))+'</h3>',
-    '<p class="sm">'+esc(t(again?'consent.sync.again':k[1]))+'</p>',
+  const sync=kind==='sync', again=sync&&syncAskAgain(), pg=kind==='cycle'&&cycleAskAgain();
+  const k=pg?['','','consent.cycle.pgWhat','consent.cycle.pgStay','consent.cycle.pgUndo',null,'consent.cycle.yes','consent.cycle.pgNo']:CONSENT_K[kind];
+  return'<div class="cnsheet" data-consent="'+kind+'"'+(again||pg?' data-again':'')+'>'+uiStack(
+    '<h3>'+esc(t(again?'consent.sync.againTitle':pg?'consent.cycle.pgTitle':k[0]))+'</h3>',
+    '<p class="sm">'+esc(t(again?'consent.sync.again':pg?'consent.cycle.pgLead':k[1]))+'</p>',
     sync?consentCopyList(again):'<p class="sm cnfact">'+esc(t(k[2]))+'</p>',
     '<p class="sm cnfact">'+esc(t(k[3]))+'</p>',
     '<p class="tiny dim">'+esc(t(k[4]))+'</p>',
@@ -69,7 +71,8 @@ async function consentCopyHere(){
 }
 async function consentAnswer(kind,yes,el){
   /* "Not now" to the cycle is not a withdrawal of the copy: only its date is kept, on this phone. */
-  if(kind==='cycle'&&!yes){privAskLater();CONSENTQ=null;closeSheet();return}
+  /* Asked again for a pregnancy (cycle '2'), its no is an answer: the cycle leaves the account and stays on this phone. */
+  if(kind==='cycle'&&!yes&&!cycleAskAgain()){privAskLater();CONSENTQ=null;closeSheet();return}
   if(kind==='sync'&&!yes){
     let here=false; try{here=await uiBusy(el,consentCopyHere)}catch(e){}
     if(!here){toast(t('consent.sync.wait'),{kind:'warn'});return}
@@ -81,6 +84,17 @@ async function consentAnswer(kind,yes,el){
   /* The next question, if one is due, goes into the same sheet: after the copy
      and AI, the cycle's own (core/private.js privAskDue). */
   if(kind!=='cycle'&&kind!=='gear')consentAsk(true);else closeSheet();
+  if(kind==='cycle'){const f=CONSENT_THEN;CONSENT_THEN=null;if(f)f()}
+}
+/* A pregnancy is about to be written into the cycle records (the switch, «This is not right», a file's mark) by someone
+   whose yes to the cycle in the account did not name one: the question first, then `then` whichever way it is answered.
+   A sheet pulled away is no answer and nothing is written. Everyone else: `then` at once. */
+let CONSENT_THEN=null;
+const cycPgMark=()=>!!(PRIV.pg||Object.keys(PRIV.preg||{}).some(d=>PRIV.preg[d]===true));
+const cyclePgDue=()=>cycleAskAgain()&&cycPgMark();
+function cyclePgAsk(then){
+  if(!signedIn()||!cycleAskAgain()){then();return}
+  CONSENTQ='cycle';sheet(consentHtml('cycle'));CONSENT_THEN=then;
 }
 /* The gear's own question, on the first look at Gear and nowhere else (ui/screen-gear.js): only who has something to keep
    there is asked. A sheet pulled away is no answer: asked at the next look, and until then the gear stays on this phone. */

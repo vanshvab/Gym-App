@@ -48056,6 +48056,34 @@
   "block": "consent copy",
   "view": "як є"
  },
+ "sheet:consent cycle pregnancy|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent cycle pregnancy",
+  "view": "як є"
+ },
+ "sheet:consent cycle pregnancy|button|Keep with my account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent cycle pregnancy",
+  "view": "як є"
+ },
+ "sheet:consent cycle pregnancy|button|On this phone only": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent cycle pregnancy",
+  "view": "як є"
+ },
+ "sheet:consent cycle pregnancy|link|Privacy policy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent cycle pregnancy",
+  "view": "як є"
+ },
  "sheet:coverage|button|Close": {
   "tab": "me",
   "mode": null,

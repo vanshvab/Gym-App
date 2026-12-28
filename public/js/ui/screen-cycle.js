@@ -824,6 +824,8 @@ async function cycleImportRead(file){
 }
 function cycleImportApply(){
   const plan=CYI_PLAN; if(!plan)return;
+  /* a file that marks a pregnancy: the cycle's yes must name one first (ui/screen-consent.js cyclePgAsk) */
+  if((plan.preg||[]).length&&cycleAskAgain()){cyclePgAsk(cycleImportApply);return}
   CYI_PLAN=null;
   cyiApplyPriv(plan);
   /* the file marks a pregnancy on the newest first day: a cut or a bulk ends now, and Food says so (domain/nutrition.js) */

@@ -137,5 +137,49 @@ t('nothing that leaves the phone or is seen by others reads the mark: notificati
   ok(where.indexOf('food.js')>=0,'ASSUMPTION BROKEN: the card has no text');
   is(where.filter(f=>OUT.test(f)&&f!=='claude.js'),[],'a text for a notification, the feed or sharing speaks of it');
 });
+/* ---------- the four claims of the privacy sentence (Ivan, 28 Dec: «Так»), each held to the code ----------
+   "kept in your cycle records only: on this phone, and in your account only if you agreed to keep your cycle there.
+    Friends do not see it, it is never in a notification and it is never sent to AI." */
+const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js');
+const jsFiles=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?jsFiles(path.join(d,e.name)):/\.js$/.test(e.name)?[path.join(d,e.name)]:[]);
+const READS=/pregNow|pregInfo|phaseHeld|setPregnant|cafDayLimit|PRIV\.pg\b|PRIV\.preg\b|holdCard|yrPregnant|stpPregnant|\.pg\b/;
+t('stored: the account takes it only inside the cycle, which the server keeps only with the cycle\'s own yes; no other part of the server opens it',()=>{
+  const W=path.join(ROOT,'worker'), files=fs.readdirSync(W).filter(f=>/\.js$/.test(f));
+  ok(files.length>20,'ASSUMPTION BROKEN: the worker was not read');
+  const src=f=>fs.readFileSync(path.join(W,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  /* a state's cycle is opened in one place, the list for whoever she let see it; nothing names the mark or her word */
+  is(files.filter(f=>/\bst(ate)?\.cycle\b|\.cycle\.(periods|days|pg|has|ask)\b/.test(src(f))).sort(),['own-data.js'],'files of the server that open the cycle of a state');
+  is(files.filter(f=>/\.preg\b|\.pg\b|pregn/i.test(src(f))).sort(),[],'files of the server that name a pregnancy');
+});
+t('AI: what Claude is given of the cycle, when she lets her own Claude see it, has no mark and no word of hers',async()=>{
+  const {cycleOut}=await import(path.join(ROOT,'worker','own-data.js'));
+  const st={cycle:{has:{has:true,asked:'2026-09-01',at:1},ask:null,pg:{on:true,since:D,at:5},
+    periods:[{id:LAST,date:LAST,end:'2026-11-24',real:null,preg:true,at:2}],days:[{id:LAST,date:LAST,flow:2,at:3}]}};
+  const out=cycleOut(st,{from:'2026-01-01',to:'2026-12-31'}), j=JSON.stringify(out);
+  is(out.periods,[{first_day:LAST,last_day:'2026-11-24'}],'ASSUMPTION BROKEN: the period itself is not in the list, so its mark could not be');
+  ok(!/preg|"pg"|"on":|since/i.test(j),'the list for Claude carries it: '+j);
+});
+t('AI, friends, notifications: no request the app sends, other than the account\'s own copy, is built by code that reads the mark',()=>{
+  const all=jsFiles(JS).filter(f=>!/[\\/]data[\\/]strings[\\/]/.test(f)), rel=f=>path.relative(JS,f).replace(/\\/g,'/');
+  const sends=/\bapi\(\s*['"](?!state\b)|aiWeekly\(|aiDraft\(|aiSwapRank\(|explainBrief\(|new Notification|showNotification|navigator\.share/;
+  const both=all.filter(f=>{const s=fs.readFileSync(f,'utf8');return sends.test(s)&&READS.test(s)}).map(rel).sort();
+  ok(all.some(f=>sends.test(fs.readFileSync(f,'utf8'))),'ASSUMPTION BROKEN: no sender was found');
+  /* the two screens that both draw the card or the caffeine figure and talk to the server: every one of their requests,
+     with the three lines around it, is free of the mark (a food search, a label photo, the supplement reminders) */
+  is(both,['ui/screen-food.js','ui/screen-supps.js']);
+  both.forEach(function(r){const L=fs.readFileSync(path.join(JS,r),'utf8').split('\n');let n=0;
+    L.forEach(function(l,i){if(!/\bapi\(/.test(l))return;n++;const near=L.slice(Math.max(0,i-3),i+4).join('\n');ok(!READS.test(near),r+':'+(i+1)+' sends beside a reading of the mark')});
+    ok(n>0,'ASSUMPTION BROKEN: no request in '+r)});
+});
+t('the words: the three privacy pages and the cycle\'s consent name it, and the consent has a new version',()=>{
+  const pg=f=>fs.readFileSync(path.join(ROOT,'public',f),'utf8');
+  [['privacy.html',/A pregnancy, if a file you import marks one or you switch it on yourself, is kept in your cycle records only: on this phone, and in your account only if you agreed to keep your cycle there\. Friends do not see it, it is never in a notification and it is never sent to AI\./],
+   ['uk/privacy.html',/Вагітність, якщо її позначено в імпортованому файлі або ти вмикаєш її власноруч, зберігається лише в записах циклу: на цьому телефоні, а в акаунті — тільки якщо є твоя згода зберігати там цикл\. Друзі її не бачать, її немає в сповіщеннях, і до ШІ вона не йде\./],
+   ['no/privacy.html',/En graviditet, hvis en fil du importerer markerer en eller du slår den på selv, lagres bare i syklusopplysningene dine: på denne telefonen, og i kontoen bare hvis du har samtykket til å ha syklusen der\. Venner ser den ikke, den står aldri i et varsel, og den sendes aldri til KI\./]]
+    .forEach(([f,re])=>ok(re.test(pg(f)),f+' does not carry the sentence'));
+  const cs=fs.readFileSync(path.join(JS,'data','strings','consent.js'),'utf8'), what=(cs.match(/'cycle\.what':[\s\S]*?\],/)||[''])[0];
+  ok(/a pregnancy if a file you import marks one or you switch it on/.test(what)&&/вагітність, якщо її позначено/.test(what),'the consent\'s list of what is kept does not name it');
+  ok(/const CONSENT_V=\{[^}]*cycle:'2'/.test(fs.readFileSync(path.join(JS,'data','consent.js'),'utf8')),'the cycle\'s consent kept its old version over a new list');
+});
 (async()=>{for(const [n,f] of Q){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)})();
