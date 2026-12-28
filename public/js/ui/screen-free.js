@@ -126,7 +126,7 @@ function stfProf(s){
 function viewStfC25k(p){
   const sc=p.sports[0], over=p.to<today(), left=Math.max(0,Math.ceil((dayGap(today(),p.to)+1)/7)), now=p.weeks[splNow(p)];
   const hero='<div class="spl-hero"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(t('sfree.c25k'))+'</h2><p>'+esc(t('sfree.heroSub',{days:t('spown.daysWk',{n:p.days.length})}))+'</p>'+
-    (over?'<p class="spl-big">'+esc(t('sfree.doneT'))+'</p>':'<b>'+left+'</b><p>'+esc(t('sfree.heroN',{n:left}))+'</p>')+'</div>';
+    (over?'<p class="spl-big">'+esc(t('sfree.doneT'))+'</p>':'<b>'+left+'</b><p>'+esc(t('sfree.heroN',{n:left}).replace(/^\d+\s*/,''))+'</p>')+'</div>';
   const f=(k,v,s)=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>', w5=p.weeks.find(w=>w.w===5&&!w.again)||p.weeks[4], last=p.weeks[p.weeks.length-1];
   const tiles='<div class="card spl-k3">'+f(t('sfree.nowT'),t('sfree.minS',{n:fmtNum(stfTop(now))}),t('sfree.nowSub'))+f(t('sfree.wkT',{n:w5.w}),t('sfree.minS',{n:fmtNum(stfTop(w5))}),t('sfree.wk5Sub'))+f(t('sfree.wkT',{n:last.w}),t('sfree.minS',{n:fmtNum(stfTop(last))}),t('sfree.wk9Sub'))+'</div>';
   const how='<div class="card spl-md"><h3>'+esc(t('sfree.howT'))+'</h3>'+['sfree.how1','sfree.how2','sfree.how3'].map(k=>'<p class="spl-p">'+esc(t(k))+'</p>').join('')+'</div>';

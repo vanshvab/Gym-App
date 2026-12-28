@@ -93,7 +93,7 @@ function splHero(p){
   const sp=p.sports[0], n=dayGap(today(),p.to), x=stpRace(p), name=x&&x.name||p.goal.name||'', w=n>=14, v=w?Math.round(n/7):n, trail=p.goal.up>0;
   const img=trail?sportBigSrc('trail')||sportBigSrc(sp):sportBigSrc(sp), when=name?t('splan.place',{date:esc(splDate(p.to)),name:'<span translate="no">'+esc(name)+'</span>'}):esc(splDate(p.to));
   if(stfIs(p,'base')){const k=Math.max(0,Math.ceil((n+1)/7));
-    return'<div class="spl-hero"><img src="'+img+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splPlanName(p))+'</h2><p>'+esc(t('sfree.heroSub',{days:t('spown.daysWk',{n:p.days.length})}))+'</p><b>'+k+'</b><p>'+esc(t('sfree.baseHero',{n:k}))+'</p></div>'}
+    return'<div class="spl-hero"><img src="'+img+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splPlanName(p))+'</h2><p>'+esc(t('sfree.heroSub',{days:t('spown.daysWk',{n:p.days.length})}))+'</p><b>'+k+'</b><p>'+esc(t('sfree.baseHero',{n:k}).replace(/^\d+\s*/,''))+'</p></div>'}
   return'<div class="spl-hero"><img src="'+img+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splPlanName(p))+'</h2><p>'+(trail?t('sfree.upIn',{date:when,up:fmtNum(p.goal.up)}):when)+'</p>'+
     (n>0?'<b>'+v+'</b><p>'+esc(t(w?'splan.weeks':'splan.days',{n:v}).replace(/^\d+\s*/,''))+'</p>':'<p class="spl-big">'+esc(t(n?'splan.past':'splan.today'))+'</p>')+'</div>';
 }

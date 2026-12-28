@@ -55,7 +55,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   });
   await t('a trail plan: the climb in its name, the long runs with metres up, never the race kilometres in a week',async()=>{
     await run(S.FILL+';'+S.ZERO+S.TRAIL+"NAV=[{screen:'splan',params:{sc:'run'}}]");
-    ok(/^Trail 21 km/.test(await text('.spl-hero h2')),await text('.spl-hero h2'));ok(/↑ 800 m/.test(await text('.spl-hero')),await text('.spl-hero'));
+    ok(/^Trail 21 km/.test(await text('.spl-hero h2')),await text('.spl-hero h2'));ok(/D\+ 800 m/.test(await text('.spl-hero')),await text('.spl-hero'));
     is(await ev(()=>document.querySelector('.spl-k3 b').textContent),'800 m');
     ok(await ev(()=>stpOn('run').weeks.some(w=>w.slots.some(s=>s.k==='long'&&s.up>0))),'no long run climbs');
   });
