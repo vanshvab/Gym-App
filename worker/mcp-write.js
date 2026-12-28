@@ -126,12 +126,25 @@ export const WRITE_TOOLS = [
 ];
 
 export const CHANGES_TOOL = { name: 'get_changes', title: 'Changes made through this connection',
-  description: 'The changes sent in the last days and whether the app has put each in: waiting (the app has not been opened yet), done, or refused.',
+  description: 'The changes sent in the last days and whether the app has put each in: waiting (the app has not been opened yet), done, refused, or undone (put in, then taken back or deleted in the app, as the synced data shows).',
   schema: { type: 'object', properties: {}, additionalProperties: false } };
 const WORD = { wait: 'waiting', done: 'done', no: 'refused' };
-export async function changesOf(env, grantId) {
+/* A change put in becomes a record with the change's id (public/js/data/claude-changes.js claudeId, claudeBatch). The
+   app takes it back with its own Undo or delete, which leaves a tombstone in the synced state (dropRec), or, for a
+   weight, marks its import undone. The server is never told, so "done" stayed "done" after the glass of water was
+   gone (27 Dec). Read off the snapshot, never written: only the tombstone counts, because a record not synced yet is
+   simply absent. */
+const GONE_KEY = { food: 'food', water: 'water', workout: 'sess', program: 'meso' };
+function undoneIn(st, c) {
+  const gone = st && st.gone && typeof st.gone === 'object' ? st.gone : {};
+  if (c.kind === 'weight') { const b = 'icl' + c.id; return !!gone['imp:' + b] || (Array.isArray(st.imports) ? st.imports : []).some(x => x && x.id === b && x.undone); }
+  const k = GONE_KEY[c.kind], id = 'cl' + c.id; if (!k || !gone[k + ':' + id]) return false;
+  /* A program deleted and brought back is on the list again (programsOut). */
+  return !(k === 'meso' && (Array.isArray(st.mesos) ? st.mesos : []).some(m => m && m.id === id && +m.back > +gone[k + ':' + id]));
+}
+export async function changesOf(env, grantId, st) {
   const { results } = await env.DB.prepare('SELECT id, kind, status, created_at FROM mcp_changes WHERE grant_id = ?1 ORDER BY created_at DESC LIMIT 50').bind(grantId).all();
-  return { changes: (results || []).map(c => ({ change_id: c.id, what: c.kind, status: WORD[c.status] || c.status, sent_at: new Date(c.created_at).toISOString() })) };
+  return { changes: (results || []).map(c => ({ change_id: c.id, what: c.kind, status: c.status === 'done' && st && undoneIn(st, c) ? 'undone' : WORD[c.status] || c.status, sent_at: new Date(c.created_at).toISOString() })) };
 }
 
 /* One write tool called: checked against the account's copy and left waiting. */
@@ -175,7 +188,12 @@ export async function mcpChangesDone(env, me, body) {
 /* The notes the phone shows, words only. Kept only while a connection that may read them stands. */
 export async function mcpAdvicePut(env, me, body) {
   const s = (v, n) => typeof v === 'string' ? v.replace(/<[^>]*>/g, '').slice(0, n) : '';
-  const notes = (Array.isArray(body.notes) ? body.notes : []).slice(0, ADVICE_MAX).map(n => ({ kind: { ok: 'ok', warn: 'warning', bad: 'important' }[n && n.k] || 'info', title: s(n && n.t, 200), about: s(n && n.s, 400) || undefined, advice: s(n && n.p, 1200) || undefined })).filter(n => n.title);
+  /* The rows of a note's sheet (domain/coach.js items): a name with its figure against a landmark, or with a ready
+     line. Without them "Slow growth · 2 muscles" named no muscle (27 Dec). */
+  const fig = v => typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : undefined;
+  const rows = (n, unit) => (Array.isArray(n.i) ? n.i : []).slice(0, 30).map(i => i && s(i.l, 80) ? { name: s(i.l, 80), value: fig(i.v), of: fig(i.of), landmark: fig(i.of) != null ? s(unit, 10) || undefined : undefined, text: s(i.t, 120) || undefined } : null).filter(Boolean);
+  const notes = (Array.isArray(body.notes) ? body.notes : []).slice(0, ADVICE_MAX).map(n => n && typeof n === 'object' ? Object.assign({ kind: { ok: 'ok', warn: 'warning', bad: 'important' }[n.k] || 'info', title: s(n.t, 200), about: s(n.s, 400) || undefined, advice: s(n.p, 1200) || undefined },
+    rows(n, n.u).length ? { items: rows(n, n.u) } : {}) : { title: '' }).filter(n => n.title);
   const r = await env.DB.prepare(`INSERT INTO mcp_advice (user_id, body, at) SELECT ?1, ?2, ?3
       WHERE EXISTS (SELECT 1 FROM mcp_grants WHERE user_id = ?1 AND terms >= 2 AND revoked_at IS NULL)
     ON CONFLICT(user_id) DO UPDATE SET body = excluded.body, at = excluded.at`).bind(me.id, JSON.stringify(notes), now()).run();
@@ -197,13 +215,30 @@ export const writeSweep = env => [
 ];
 
 /* ---------- reads that came with this version ---------- */
+/* Which week a block is in, as the app counts it (public/js/domain/meso.js mesoWeek, weekDone, dayDone, totalWeeks):
+   by workouts, not by the calendar. A week is over when it was ended by hand (closed), a later week has a workout, or
+   each of its days has one. A block's last week is its deload. test/worker-mcp.test.js holds this equal to the app's
+   own functions on the same state. */
+export function blockOf(st, m) {
+  const gone = st.gone || {}, mine = (Array.isArray(st.sessions) ? st.sessions : []).filter(s => s && s.mesoId === m.id && !gone['sess:' + s.id]);
+  const days = Array.isArray(m.days) ? m.days : [], total = m.plain ? +m.weeks || 1 : (+m.weeks || 0) + 1;
+  const last = mine.reduce((a, s) => s.week > a ? s.week : a, 0);
+  const dayDone = (w, i) => mine.some(s => s.week === w && s.dayIdx === i);
+  const weekDone = w => !!(m.closed && m.closed[w]) || w < last || days.every((d, i) => dayDone(w, i));
+  let week = total; for (let w = 1; w <= total; w++) if (!weekDone(w)) { week = w; break; }
+  return { block: { week, of: total, deload_week: m.plain ? null : total, plain: !!m.plain, finished: !m.plain && weekDone(total),
+    workouts_done: mine.length, days_done_this_week: days.filter((d, i) => dayDone(week, i)).length, days_a_week: days.length } };
+}
+/* A rest is stored on a slot only when the person picked it for that movement; null follows Settings, read live
+   (domain/session.js restFor), 150 s when Settings holds none (core/store.js). */
+const restOf = (st, s) => s.rest > 0 ? { rest_seconds: s.rest, rest_from: 'exercise' } : { rest_seconds: +(st.settings || {}).rest > 0 ? +st.settings.rest : 150, rest_from: 'settings' };
 export function programsOut(st) {
   const gone = st.gone || {}, cust = {}; own(st).forEach(e => { cust[e.id] = e.name || e.en || e.uk || e.id; });
   const nm = id => cust[id] || (CATALOG.CAT.find(e => e.id === id) || {}).name || String(id || '');
   return { programs: (Array.isArray(st.mesos) ? st.mesos : []).filter(m => m && m.name && (!gone['meso:' + m.id] || +m.back > +gone['meso:' + m.id])).slice(0, 60).map(m => ({
-    name: m.name, on: m.active === true, archived: !!m.archived, start: m.start || null, weeks: m.plain ? null : m.weeks || null, start_rir: m.startRIR == null ? null : m.startRIR, end_rir: m.endRIR == null ? null : m.endRIR,
+    name: m.name, on: m.active === true, archived: !!m.archived, start: m.start || null, ...blockOf(st, m), weeks: m.plain ? null : m.weeks || null, start_rir: m.startRIR == null ? null : m.startRIR, end_rir: m.endRIR == null ? null : m.endRIR,
     days: (m.days || []).filter(Boolean).map(d => ({ name: d.name || null, exercises: (d.slots || []).filter(Boolean).map(s => Object.assign({ exercise: nm(s.exId), id: s.exId, sets_by_week: Array.isArray(s.ws) ? s.ws : null, rep_low: s.repLow || null, rep_high: s.repHigh || null },
-      s.rest > 0 ? { rest_seconds: s.rest } : {}, s.ss ? { superset: s.ss } : {}, s.note ? { note: s.note } : {})) })) })) };
+      restOf(st, s), s.ss ? { superset: s.ss } : {}, s.note ? { note: s.note } : {})) })) })) };
 }
 export function waterOut(st, r, inR) {
   const w = st.water && typeof st.water === 'object' ? st.water : {}, gone = st.gone || {}, days = {};
