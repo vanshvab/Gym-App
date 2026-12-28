@@ -1,5 +1,4 @@
 /* OVERHUMAN — what is held and dragged keeps its shape
-   @serial: a drag is read frame by frame, and a busy machine drops the frames it is read from.
 
    Ivan, 28 Dec, of a photo from his iPhone: a programme lifted in "My programs" became narrower, its name and its second
    line wrapped and stuck out of the card, the card was tilted and hung over the right edge, and a pale copy of it stayed
@@ -16,7 +15,8 @@
      DROP      let go, it is in its new place before the page is drawn again: the redraw moves nothing by more than 1.5 px.
    The new order is counted by hand: let go four fifths into the row below, it is one place lower (the last one: higher).
    Then the edges (the finger far past the top, the bottom and both sides), a touch the phone takes away, a folder, out of
-   a folder, reduce-motion, and on three iPhones in both languages and both themes for the programmes.
+   a folder, reduce-motion, and on three iPhones in both languages and both themes for the programmes (drag-keeps-shape-dark, -light).
+   What is checked is where things are in the frames there were, not how many there were: that is test/drag-smooth.test.js.
 
      node test/drag-keeps-shape.test.js            all
      ONLY=sheet node test/drag-keeps-shape.test.js the cases whose name has "sheet"                                      */
@@ -119,8 +119,11 @@ const moved=(a,b)=>{const by=l=>l.map(r=>r.slice()).sort((x,y)=>x[0]<y[0]?-1:x[0
   if(p.length!==q.length)return[999,p.length+' things, then '+q.length];
   let m=[0,''];p.forEach((r,i)=>[1,2,3].forEach(k=>{if(k>=r.length)return;const d=Math.abs(r[k]-q[i][k]);if(d>m[0])m=[d,r+' -> '+q[i]]}));return m};
 
-(async()=>{
-  const dev=[{w:390,h:844,lang:'uk'}], WALL=[];
+/* Most of a drag is waiting for a finger and a glide, so three phones work side by side. */
+const side=async(l,fn)=>{const q=l.slice();await Promise.all([0,1,2].map(async()=>{while(q.length)await fn(q.shift())}))};
+
+async function main(part){
+  const WALL=[];
   for(const [w,h] of [[375,667],[390,844],[430,932]])for(const lang of ['uk','en'])for(const theme of ['dark','light'])WALL.push({w,h,lang,theme});
   const start=async(d)=>{
     const a=await boot({lang:d.lang,seed:'lifter',clockRun:'2026-12-07T09:00:00',state:SEED(d.lang),page:{viewport:{width:d.w,height:d.h},hasTouch:true,isMobile:true,reducedMotion:d.calm?'reduce':'no-preference'}});
@@ -185,18 +188,20 @@ const moved=(a,b)=>{const by=l=>l.map(r=>r.slice()).sort((x,y)=>x[0]<y[0]?-1:x[0
     await a.value("(function(){"+(c.after||'')+";return 1})()");
   };
 
-  if(!ONLY||CASES.some(c=>c.n.includes(ONLY)))for(const d of dev){
-    const a=await start(d);
-    for(const c of CASES)if(c.n.includes(ONLY))await run(a,d,c,'');
+  const lists=CASES.filter(c=>c.n.includes(ONLY)), third=Math.ceil(lists.length/3), d0={w:390,h:844,lang:'uk'};
+  if(part==='lists')await side([0,1,2].map(i=>lists.slice(i*third,(i+1)*third)).filter(l=>l.length),async l=>{
+    const a=await start(d0);
+    for(const c of l)await run(a,d0,c,'');
     ok(a.clean(),'nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
-  }
+  });
   /* The programmes on three iPhones, both languages, both themes; into a folder and out of one. */
-  if(!ONLY||ONLY==='wall')for(const d of WALL){
+  if(part!=='lists')await side(WALL.filter(d=>d.theme===part),async d=>{
+    const CASE=CASES.map(c=>Object.assign({},c));      // the phones side by side: each keeps its own place in the list
     const a=await start(d), tag=d.w+' '+d.lang+' '+d.theme+' ', W={w:d.w,h:d.h};
-    for(const c of [CASES[1],CASES[2]])await run(a,d,c,tag);
+    for(const c of [CASE[1],CASE[2]])await run(a,d,c,tag);
     try{
-      const c=CASES[0], b=await ready(a,c);
+      const c=CASE[0], b=await ready(a,c);
       await film(a,c,b);await a.touch('touchStart',...b.p);await a.wait(600);
       const g=await a.page.evaluate(()=>{const r=document.querySelectorAll('#plfolders .plft')[1].getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.bottom]});
       await a.go(b.p,g);await a.wait(250);
@@ -206,7 +211,7 @@ const moved=(a,b)=>{const by=l=>l.map(r=>r.slice()).sort((x,y)=>x[0]<y[0]?-1:x[0
       await a.touch('touchEnd');await a.wait(800);const F=await cut(a), bad=faults(F,b.b,W,c);
       ok(!bad.length,tag+'on the way to a folder: the same size and words',bad.join('; '));
       is(await a.value("planGroups().find(g=>g.folder&&g.folder.name==='B').plans.map(m=>m.name)"),[NAMES[d.lang].find(x=>b.txt.startsWith(x))],tag+'dropped there, it is in the folder');
-      const o=CASES[2], b2=await ready(a,o);
+      const o=CASE[2], b2=await ready(a,o);
       await film(a,o,b2);await a.touch('touchStart',...b2.p);await a.wait(600);await a.go(b2.p,[d.w/2,40]);await a.wait(250);
       const out=await a.page.evaluate(()=>{const e=document.querySelector('.plout'),h=document.querySelector('.plfly').getBoundingClientRect();return[e.classList.contains('pdinto'),h.top>=e.getBoundingClientRect().bottom]});
       is(out,[true,true],tag+'from an open folder up to "No folder": it is outlined and the card stands under it');
@@ -216,9 +221,9 @@ const moved=(a,b)=>{const by=l=>l.map(r=>r.slice()).sort((x,y)=>x[0]<y[0]?-1:x[0
     }catch(e){ok(false,tag+'folders',e.message)}
     ok(a.clean(),tag+'nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
-  }
+  });
   /* Reduce-motion: it works, and nothing glides. */
-  if(!ONLY||ONLY==='calm'){
+  if(part==='dark'){
     const d={w:390,h:844,lang:'en',calm:true}, a=await start(d);
     for(const c of [CASES[0],CASES[5]]){
       const b=await ready(a,c), h=b.next.y-b.b.y-b.b.h+b.next.h*.8;
@@ -232,4 +237,7 @@ const moved=(a,b)=>{const by=l=>l.map(r=>r.slice()).sort((x,y)=>x[0]<y[0]?-1:x[0
   }
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
-})().catch(e=>{console.log('FAIL '+e.stack);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});
+}
+const go=part=>main(part).catch(e=>{console.log('FAIL '+e.stack);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});
+module.exports={go};
+if(require.main===module)go('lists');

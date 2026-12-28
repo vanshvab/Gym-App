@@ -12,7 +12,7 @@ Ivan, of a photo: «Воно нічого не повинно вилазити �
 - Decisions: the edge scrolls only once the finger went that way; over the row of folders the card rises above the finger, so the
   folder's name and "Drop here" stay in view; the six dots go on the held card only where no text is; a held row of a sheet
   does not pull the sheet; a day's session changes places with the one it is dropped on, the day's name stays.
-- `test/drag-keeps-shape.test.js` (22 kinds of list, frame by frame; 84 red on the old code), `test/drag-smooth.test.js` (`@serial`, 40
+- `test/drag-keeps-shape.test.js`, `-dark`, `-light` (22 kinds of list, frame by frame; 84 red on the old code), `test/drag-smooth.test.js` (`@serial`, 40
   programmes, 12 folders, processor 4x slower). An added list gets a row in `CASES`.
 - Open: Chromium only, no real iPhone. The redraw after a drop with 40 programmes is still one long frame (nothing moves in it).
   A whole block of food is still dragged as its small tag (its own design). Reduce-motion on the strips keeps the faded tile.
