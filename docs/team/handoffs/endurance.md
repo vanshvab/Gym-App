@@ -13,7 +13,17 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   then the day after legs; a hard or long one never on a leg day. The card draws the week (`staStrip` → `splMoveWeek`) in place of "It was / Will be".
 - `stpLed(p)` is the one place for "a coach leads this sport" (coach-accounts 2.6): it reads `p.lead.k==='coach'`, which nothing sets yet.
 - `prepLay` now takes a missed entry to a day ahead when the plan has it there; a recount no longer gives a coming workout the number of a done one.
-- Open: from nothing to 5 km is not included (it has "Do the week again"); a workout that comes from the watch after it was moved is not taken off its new day.
+- Swims are included: metres and the swim's own names (`spdKmOf`, `splName`), the easy one at the critical swim speed, sore back and shoulders instead of legs as the sign (`CARDIO_REST.UPPER`),
+  and ten metres of rounding instead of fifty (`staSlack`). Making a fast swim softer no longer counts the 20 s at the wall as metres at the running pace (`stpSofterSlot`).
+- Open: from nothing to 5 km, or to 1 km in the water, is not included (it has "Do the week again"); a workout that comes from the watch after it was moved is not taken off its new day.
+
+## 28 Dec: swimming in the plan (Ivan's yes, 05:13 UTC, to the picture swim-2026-12-28: «Все виглядає топ, публікуй»)
+- `STP_SPORTS` holds `'swim'`. Goals are `STP_SWIM` in km (750 m, 1.5, 1.9, 3.8; S473). A plan led by pace aims at the critical swim speed: `stpThr(sp)` gives the run's
+  threshold pace or the swim's CSS, `stpAims(sp, by)` gives `STP_AIM.css`, and `prepEntry` writes the target as `css`. Fast work is `stpSwimSlot`, which makes 4–10 pieces of 100 m with 20 s rest (S474).
+- From zero to 1 km: `free:'c25k'` with `sports:['swim']`, the ten weeks of `STF_SWIM0` (S475), and slots `{f:'learn', km, top}`. `viewStfC25k` hands it to `viewStfSwim0`.
+- The Today card (`SPD_PL`): Pool 25 m (the default) or Open water, which start the cardio kinds `pool` and `openwater`. The swim's own words are in `SPD_W.swim`.
+  Its distances are in metres (`spdKmOf`), and `splKm` gives metres under 1 km.
+- Tests: `test/start-swim.test.js` (domain) and the swim part of `test/start-free-screen.test.js`. The seed is `SWIMF`/`SWIM`/`SWIMDAY` in `test/start-plan-seed.js`.
 
 ## 28 Dec: the bike's programs and Today card (Ivan's yes, 05:13 UTC, to the picture bike-2026-12-28)
 - `SPD_ON` holds `'bike'`, and its place is Outside or Indoor trainer (`bike.place`, separate from `run.place`). Programs are tiles with the To a race / No start / Mine tabs.

@@ -49,11 +49,13 @@ function staFits(p,q,d,not){
   if((calIdx().day[d]||[]).some(x=>x.sport===sp&&!x.skip&&not.indexOf(x.id)<0)||calFacts(d,d).some(f=>f.sport===sp))return false;
   if(heavy&&[-1,1].some(n=>staHard(addDays(d,n),not))||heavy&&(staHard(d,not)||staGym(d)==='legs'))return false;
   /* as in stpBuild: the long one is run a little slower than the pace the week is counted at */
-  const m=wdOf(d)>4?own.tWe:own.tWk; if(m&&q.km>m/60*stpEasy(staBy(p),{kmh:p.base.kmh})*.96+.05)return false;
+  const m=wdOf(d)>4?own.tWe:own.tWk; if(m&&q.km>m/60*stpEasy(staBy(p),{kmh:p.base.kmh},sp)*.96+staSlack(sp))return false;
   const before=stpActs(sp,addDays(d,-STP_LONG.DAYS),T).map(a=>a.km).concat(prepEntries(p).filter(x=>!x.off&&!x.skip&&x.date>=T&&x.date<d&&not.indexOf(x.id)<0).map(x=>x.dist||0));
-  return q.km<=STP_LONG.UP*Math.max(0,...before)+.05;
+  return q.km<=STP_LONG.UP*Math.max(0,...before)+staSlack(sp);
 }
-const staBy=p=>{const by=(p.by||{})[p.sports[0]]||'min';return by==='pace'&&!(thrAt('pace','run',today())>0)?'min':by};
+const staBy=p=>{const sp=p.sports[0], by=(p.by||{})[sp]||'min';return by==='pace'&&!(stpThr(sp)>0)?'min':by};
+/* What rounding may add, km: a tenth of the sport's step, so ten metres of a swim and never more than 50 of a run. */
+const staSlack=sp=>Math.min(.05,STP_DAY.STEP[sp]/10);
 /* The best day of a list: with nothing on it, then one with strength, then the day after legs; one the person runs on; soonest. */
 function staBest(p,days,heavy){
   const cost=d=>['','gym','after'].indexOf(staAt(d,heavy))*2+(p.days.indexOf(wdOf(d))<0?1:0), c={};days.forEach(d=>{c[d]=cost(d)});
@@ -87,10 +89,10 @@ function staMissed(p){
 /* What the app already says about today, each by its own rule and with its numbers; nothing known is nothing said:
      mark   a leg place is marked (avoid.js)            ill   an illness still lasts (ill.js), past the days the plan waits
      sleep, hrv   last night under the person's own usual (day-ready.js)
-     load   five of seven mornings very tired (train-load.js)   sore   legs strongly sore today (soreness.js)
+     load   five of seven mornings very tired (train-load.js)   sore   legs strongly sore today, for a swim the upper body (soreness.js)
      feel   the last two of the plan felt hard (start-own.js) */
 function staSigns(p){
-  const T=today(), out=[], m=sportMarked(p.sports[0]), r=dayReady(T), load=loadWarnings(T).find(x=>x.code==='tired'), sore=soreStrongNow().filter(k=>CARDIO_REST.LEGS.indexOf(k)>=0), l=stpDid(p).slice(0,STP_SOFT.ROW);
+  const T=today(), out=[], m=sportMarked(p.sports[0]), r=dayReady(T), load=loadWarnings(T).find(x=>x.code==='tired'), sore=soreStrongNow().filter(k=>CARDIO_REST[p.sports[0]==='swim'?'UPPER':'LEGS'].indexOf(k)>=0), l=stpDid(p).slice(0,STP_SOFT.ROW);
   if(m)out.push({k:'mark',area:m});
   if(illNow())out.push({k:'ill'});
   if(r.sleep&&r.sleep.low)out.push({k:'sleep',v:r.sleep.v,usual:r.sleep.mean});
@@ -104,7 +106,7 @@ const staKey=x=>'calm:'+x.id+':'+x.date;
 /* The same kilometres easy; a long one with a firm part stays the long one, without it. */
 function staEasySlot(p,s,km){
   const sp=p.sports[0], by=staBy(p), long=s.k==='long', trail=long&&s.eff>0&&p.goal.up>0;
-  let r=stpSlot(sp,by,stpEasy(by,{kmh:p.base.kmh}),s.d,long?'long':'easy',trail?s.eff:km||s.km,0);
+  let r=stpSlot(sp,by,stpEasy(by,{kmh:p.base.kmh},sp),s.d,long?'long':'easy',trail?s.eff:km||s.km,0);
   if(trail)r=stfTrail([{slots:[r]}],p.goal.km,p.goal.up)[0].slots[0];
   return Object.assign(r,{s:s.s,calm:true},s.mv?{mv:true}:{});
 }
