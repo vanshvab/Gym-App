@@ -75,10 +75,9 @@ function ageClassNow(){
   const c=ageClass(typeof ageNow==='function'?ageNow():null);
   return store==='minor'&&c!=='under'?'minor':c;
 }
-/* The date (YYYY-MM-DD) a birthday makes 18: 29 February counts from 1 March in a year without one. */
-const ageAdultOn=bday=>(+String(bday).slice(0,4)+AGE_ADULT)+String(bday).slice(4);
-/* A new account was refused on this phone: until when. Only that day is kept, here and nowhere else. */
-const ageStopped=()=>{const c=typeof CL==='function'?CL():null;return !!(c&&!c.token&&c.adultOn&&today()<c.adultOn)};
+/* A new account was refused for the date given: for as long as the app stays open, and written nowhere. */
+let AGE_STOP=false;
+const ageStopped=()=>AGE_STOP&&!(typeof CL==='function'&&CL()&&CL().token);
 function ageBlocked(){
   const c=typeof CL==='function'?CL():null, k=ageClassNow();
   if(!c||!c.token)return k==='under'||(ageStopped()&&!AGE_HAVE);

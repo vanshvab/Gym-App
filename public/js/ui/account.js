@@ -122,10 +122,10 @@ async function authLanding(){
 const WAY_NAME={apple:'Apple',google:'Google'}, FRESH_MS=29*60*1000;     // a minute less than the server waits
 const freshNow=()=>{const f=CL().fresh;return f&&(WAY_NAME[f.via]||f.via==='email')&&Date.now()-f.at<FRESH_MS?f:null};
 /* An address proven by a letter's code or link ('email') has nothing to ask but the date of birth: "ask" is for Apple and
-   Google. On a phone where a new account was refused for that date it is refused again (domain/age-policy.js ageStopped). */
+   Google. While the app that refused a new account for that date stays open, it is refused again (domain/age-policy.js ageStopped). */
 function authFresh(via,key){
   CL().fresh={via,key:key||'',at:Date.now(),step:via==='email'?'age':'ask'};
-  if(ageStopped()){ageLetGo();CL().fresh=false;AGE_HAVE=false}
+  if(ageStopped()){ageStop();return}
   signinSent(false);render();
 }
 function freshStep(step){const f=freshNow();if(f)f.step=step;signinSent(false);render()}
