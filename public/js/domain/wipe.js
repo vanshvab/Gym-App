@@ -32,7 +32,7 @@ const WIPE_LOG={'sessions':'work','activities':'work','meditation':'work','measu
   'photo days':'photos','soreness check-ins':'pain','food entries':'food','water entries':'water','period first days':'cycle','cycle days':'cycle'};
 /* Half-typed forms, by the word before the colon (uiFormDef). */
 const WIPE_FORMS={se:'work',slog:'work',srun:'work',cm:'me',checkin:'food',me:'food',fe:'food',fc:'food',rc:'food',nf:'food',cafmore:'food',yearper:'food',yearorder:'food',water:'water',
-  ms:'body',so:'supps',gymname:'gyms',gymfee:'gyms',gear:'gyms',gearpart:'gyms',gearswap:'gyms',gearrem:'gyms',
+  ms:'body',so:'supps',si:'supps',sr:'supps',gymname:'gyms',gymfee:'gyms',gear:'gyms',gearpart:'gyms',gearswap:'gyms',gearrem:'gyms',
   pf:'plans',pt:'plans',pl:'plans',sb:'plans',splan:'plans',splanTune:'plans',splanDays:'plans',splanEvent:'plans',nx:'plans',
   thr:'work',thrT:'work',pid:'me',profabout:'me',periods:'me',pset:'me',ownapi:'me',onboard:'me',signin:'me',gift:'me'};
 /* Outside the state: localStorage and sessionStorage keys, databases, and the pictures' database by the start of the name.
