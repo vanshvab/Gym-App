@@ -329,4 +329,11 @@ strings('plans',{
   /* one program, looked at first (ui/plan-view.js; Vanshvab, 28 Dec) */
   viewMore:     ['Program actions', 'Дії з програмою'],
   viewGone:     ['This program is no longer here.', 'Цієї програми вже немає.'],
+  viewEdit:     ['Edit', 'Редагувати'],
+  viewHint:     ['Tap an exercise to change its sets, reps or rest.', 'Торкнись вправи, щоб змінити сети, повторення чи відпочинок.'],
+  viewSets:     ['Sets this week', 'Сети цього тижня'],
+  viewFewer:    ['One set fewer', 'На один сет менше'],
+  viewMoreSets: ['One set more', 'На один сет більше'],
+  viewUndoL:    ['Undo the changes made here', 'Скасувати зміни, зроблені тут'],
+  viewUndone:   ['Program is back as it was', 'Програму повернуто як була'],
 });

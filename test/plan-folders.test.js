@@ -143,7 +143,7 @@ async function twoDevices(A,base,a,b,read){
     /* 4. Move, from the programme's own sheet. The open folder stands over the page (Vanshvab, 27 Dec): its ✕ shuts it first. */
     await tap('#plfo .plfo-x',360);
     is(await a.value("[!!document.getElementById('plfo'),viewOf('plans.open','')]"),[false,''],lang+': the folder\'s ✕ shuts it');
-    await tap('.plrow[data-plan="'+UL+'"]');
+    await tap('.plrow[data-plan="'+UL+'"]');await tap('#plvmore');
     is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','note','archive','delete'],
       lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, move, labels, archive, delete');
     await tap('#scrim [data-act="folder"]');
@@ -151,7 +151,7 @@ async function twoDevices(A,base,a,b,read){
     await tap('#planmove [data-to="'+F+'"]',260);
     await tap('#plfolders .plft[data-folder="'+F+'"]',420);
     is(await a.value(inF(F)+".sort()"),[UL,FB,U4,NEW].sort(),lang+': moved: the folder holds all 4');
-    await tap('.plfolder .plrow[data-plan="'+U4+'"]');await tap('#scrim [data-act="folder"]');await tap('#planmove [data-to="new"]',280);
+    await tap('.plfolder .plrow[data-plan="'+U4+'"]');await tap('#plvmore');await tap('#scrim [data-act="folder"]');await tap('#planmove [data-to="new"]',280);
     await p.fill('#pf_name','Home gym');await tap('#pf_save',320);
     const G=await a.value("planFolders().find(f=>f.name==='Home gym').id");
     is([await a.value(top),await a.value(inF(G))],['plans',[U4]],lang+': "New folder…" from Move makes the folder and files that programme in it, with no list to tick');
@@ -189,7 +189,7 @@ async function twoDevices(A,base,a,b,read){
     is(await a.value("(formDraftOf('pf:"+fid+"')||{f:{}}).f.pf_pic||''"),'f-eyes',lang+': a picture picked and not saved is kept as a draft');
     await tap('#pf_save',300);
     await openF(F);
-    await tap('.plfolder .plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
+    await tap('.plfolder .plrow[data-plan="'+UL+'"]');await tap('#plvmore');await tap('#scrim [data-act="sliders"]',280);
     await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');await p.fill('#pl_goal','  Bench <100> kg ');
     is(await a.value("[document.querySelector('#pl_show .plthing'),document.querySelector('#pl_nocolor').getAttribute('aria-pressed'),document.querySelector('#pl_noicon').getAttribute('aria-pressed')]"),[null,'true','true'],lang+': before any choice there is no colour and no icon');
     /* A finger in the field: by hand, 20 % across and 25 % down between the mark's edges is saturation 20, brightness 75;
@@ -208,7 +208,7 @@ async function twoDevices(A,base,a,b,read){
     await tap('#pl_save',300);
     is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plbar').style.getPropertyValue('--lb'),document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plthing').getAttribute('src')]})()"),
       ['UL heavy','Four days','#99bf99','crown','#99bf99','/img/plans/crown.webp'],lang+': the programme has its new name, note, colour and crown, and its row wears both');
-    await tap('.plfolder .plrow[data-plan="'+UL+'"]');
+    await tap('.plfolder .plrow[data-plan="'+UL+'"]');await tap('#plvmore');
     is(await a.textOf('#plannote'),'Four days',lang+': and its sheet shows the note');
     await a.value("(closeSheet(),1)");
 
