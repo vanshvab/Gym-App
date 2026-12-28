@@ -202,7 +202,7 @@ function deskCols(){
 const DESK_LD_W='(min-width:1024px)';
 const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
   of:function(){return typeof SET_SCREENS!=='undefined'?SET_SCREENS:[]},
-  row:{setTrain:'p_train',setFood:'p_food',setHealth:'p_health',setApp:'p_look',setNotif:'p_notif',setId:'p_me',access:'p_access',accAi:'p_ai'},
+  row:{setTrain:'p_train',setFood:'p_food',setHealth:'p_health',setApp:'p_look',setNotif:'p_notif',setId:'p_me',access:'p_access',accAi:'p_ai',guide:'p_guide'},
   pick:function(){return t('set.pick')}}};
 /* Which place the stack is in, and where its root stands in it, or null. */
 function deskLdAt(){

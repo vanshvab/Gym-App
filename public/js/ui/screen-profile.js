@@ -111,7 +111,7 @@ function bwSheet(){
    sounds, who sees your workouts) is still a sheet, over the Settings screen.
    setSheet(), appSheet(), notifSheet() and idSheet() keep their names: every
    caller, including a sheet's "‹ Settings" link, now lands on the screen. */
-const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet','setTrain','setEff','setRest','setFood','setFoodMode','setHealth','setQuiet'];
+const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet','setTrain','setEff','setRest','setFood','setFoodMode','setHealth','setQuiet','guide','guideStart'];
 const setTop=()=>NAV.length?NAV[NAV.length-1].screen:null;
 function setSheet(){
   if(SHEET)closeSheet();
