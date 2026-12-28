@@ -56,6 +56,13 @@ strings('wx',{
   'h.heat':  ['Heat','Спека'],
   'h.cold':  ['Severe cold','Сильний мороз'],
   'h.rain':  ['Heavy rain','Сильний дощ'],
+  /* the same on the day's line, where there is room for a word */
+  's.thunder':['Thunder','Гроза'],
+  's.ice':   ['Ice','Лід'],
+  's.wind':  ['Wind','Вітер'],
+  's.heat':  ['Heat','Спека'],
+  's.cold':  ['Cold','Мороз'],
+  's.rain':  ['Rain','Злива'],
   span:      ['{from}–{to}','{from}–{to}'],
   spanMany:  ['at times','часом'],
   spanAll:   ['all day','увесь день'],

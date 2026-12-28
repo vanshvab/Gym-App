@@ -41,9 +41,9 @@ function wxWhen(h,d){
   return all?t('wx.spanAll'):s.length>WX.SPANS?t('wx.spanMany'):s.map(x=>t('wx.span',{from:wxT(x[0]),to:wxT(x[1])})).join(', ');
 }
 /* {ic, text, warn}: the day in a few words, the hazard first. */
-function wxSay(d){
+function wxSay(d,line){
   const h=d.haz[0], w=d.win, best=w?t('wx.best',{from:wxT(w.from),to:wxT(w.to)}):'';
-  if(h)return{ic:WX_HIC[h.k],warn:true,text:[t('wx.h.'+h.k),best||wxWhen(h,d)].filter(Boolean).join(' · ')};
+  if(h)return{ic:WX_HIC[h.k],warn:true,text:[t((line?'wx.s.':'wx.h.')+h.k),best||wxWhen(h,d)].filter(Boolean).join(' · ')};
   if(d.kind==='day')return{ic:d.p>=1?'rain':'cloud',text:[wxDeg(d.lo)+'…'+wxDeg(d.hi),d.p>=0.1?wxMm(d.p):''].filter(Boolean).join(' · ')};
   const r=w&&d.rows.find(x=>x.t===w.from);
   return w?{ic:wxIc(r),text:wxDeg(w.c)+' · '+best}:{ic:'cloud',text:t('wx.noneCap')};
@@ -54,7 +54,7 @@ function wxLine(sport,date,id){
   const line=(ic,text,cls)=>'<button type="button" class="wx-line'+(cls||'')+'"'+sportAttr(sport)+' onclick="'+uiAttr(wxOpen(sport,date,id))+'">'+(ic?icon(ic,18):'')+'<span>'+text+'</span>'+icon('fwd',14)+'</button>';
   if(!wxOn())return line('sun',esc(t('wx.ask')));
   wxNeed();
-  const d=wxFor(sport,date,wxMin(id)); if(d){const s=wxSay(d);return line(s.ic,esc(s.text),s.warn?' warn':'')}
+  const d=wxFor(sport,date,wxMin(id)); if(d){const s=wxSay(d,true);return line(s.ic,esc(s.text),s.warn?' warn':'')}
   if(WXBUSY)return line('',uiWaitIn(t('wx.loading')));
   return line('cloud',esc(t(wxFc(Date.now())&&date===today()?'wx.late':'wx.none')));
 }
