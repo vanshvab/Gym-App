@@ -14,6 +14,8 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - `domain/copy-list.js` says which field of the snapshot is in which group of the question; `test/copy-names-all.test.js` fails on a field in none.
   A new field: put it in a group, and if its words do not cover it, change them and the privacy page and raise `CONSENT_V.sync`
   (`data/consent.js`), which asks everyone again.
+- The number in `worker/admin.js` `syncConsentV` is not the next version of this question: it belongs to a wording that says the owner can open the
+  copy on request, and is set together with it (`test/worker-admin-gate.test.js`).
 - Merge with `pr/store-consent-1224`: both change `CONSENT_V`, `consentRead` and the consent tests.
 - The safety screen before the first workout is on the local branch `pr/safety-first-1228`, not published: it waits for Ivan's word.
 
