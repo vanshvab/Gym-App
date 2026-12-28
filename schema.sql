@@ -768,6 +768,36 @@ CREATE TABLE IF NOT EXISTS billing_subs (
 CREATE INDEX IF NOT EXISTS idx_billing_subs_user ON billing_subs(user_id);
 CREATE INDEX IF NOT EXISTS idx_billing_subs_due ON billing_subs(source, period_end);
 
+-- Pro given to someone else (worker/gift.js): one row per gift. The giver pays once; nothing renews.
+-- to_user: the friend it is for, or the account that opened the email link. to_mail: sha256 of the
+-- address it was sent to, never the address itself; claim: sha256 of the token in the letter's link.
+-- months 1–24; price_minor in øre with VAT, decided on the server (giftPrice). occasion: bday | xmas |
+-- ny | any; words: the giver's few words, at most 200 characters. send_at: when it is handed over.
+-- status: unpaid | paid | opened | refunded | expired. sub_id: the billing_subs row it became when
+-- opened (source 'friend', ext_id = this id), so opening twice gives Pro once.
+CREATE TABLE IF NOT EXISTS pro_gifts (
+  id          TEXT PRIMARY KEY,
+  giver_id    TEXT NOT NULL,
+  to_user     TEXT,
+  to_mail     TEXT,
+  claim       TEXT UNIQUE,
+  months      INTEGER NOT NULL,
+  price_minor INTEGER NOT NULL,
+  currency    TEXT NOT NULL,
+  occasion    TEXT NOT NULL,
+  words       TEXT,
+  lang        TEXT,
+  status      TEXT NOT NULL,
+  send_at     INTEGER NOT NULL,
+  created_at  INTEGER NOT NULL,
+  paid_at     INTEGER,
+  opened_at   INTEGER,
+  sub_id      TEXT,
+  updated_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pro_gifts_to ON pro_gifts(to_user, status);
+CREATE INDEX IF NOT EXISTS idx_pro_gifts_giver ON pro_gifts(giver_id);
+
 -- Stripe's notifications already handled, so one delivered twice is done once.
 -- Only its number, kind and subscription; never the message itself.
 CREATE TABLE IF NOT EXISTS billing_events (

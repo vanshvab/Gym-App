@@ -33,6 +33,13 @@ async function run(lang){
   await btn.asElement().click();
   await p.page.waitForSelector('#scrim .scale');
   o.scales=await p.page.evaluate(()=>document.querySelectorAll('#scrim .scale').length);
+  /* The tap waits until the sheet stands. A sheet slides in for 0.42 s (sheetIn), and a press that comes down on an
+     answer while it still moves comes up over something else: the browser then gives the click to the card and
+     nothing is stored. Playwright looks for the button, then presses, then releases, as three separate steps; on a busy
+     CI machine the three landed inside the slide (28 Dec, PR 704: "got null want 3", the sheet open, no page error;
+     alone again it passed). A press 200 ms after the sheet opens, released 30 ms later, does exactly that every time. */
+  await p.page.waitForFunction(()=>{const s=document.querySelector('#scrim .sheet');
+    return !!s&&!s.getAnimations().some(a=>a.playState==='running')});
   /* sleep: the 4th answer */
   await p.page.click('#scrim .scale >> nth=0 >> button >> nth=3');
   o.pressed=await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .scale')][0].querySelectorAll('button[aria-pressed="true"]').length);

@@ -119,7 +119,9 @@ const ICON={
 "phoneUp": "<rect x=\"8\" y=\"3\" width=\"8\" height=\"14\" rx=\"2\" /> <path d=\"M11 14.5h2\" /> <path d=\"M4 21h16\" /> <path d=\"M12 17v4\" />",
 "lightEven": "<circle cx=\"12\" cy=\"12\" r=\"3.5\" /> <path d=\"M12 2.5v2\" /> <path d=\"M12 19.5v2\" /> <path d=\"m4.9 4.9 1.4 1.4\" /> <path d=\"m17.7 17.7 1.4 1.4\" /> <path d=\"M2.5 12h2\" /> <path d=\"M19.5 12h2\" /> <path d=\"m4.9 19.1 1.4-1.4\" /> <path d=\"m17.7 6.3 1.4-1.4\" />",
 "samePlace": "<path d=\"M12 21.5c-3.6-4.3-7-7.9-7-12a7 7 0 0 1 14 0c0 4.1-3.4 7.7-7 12z\" /><circle cx=\"12\" cy=\"9.5\" r=\"2.5\" />",
-"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />"
+"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />",
+/* giving Pro (ui/screen-gift.js): a box, its lid, the ribbon down the middle and a bow */
+"gift": "<rect x=\"3.5\" y=\"8\" width=\"17\" height=\"4.5\" rx=\"1.5\" /><path d=\"M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M12 8v12.5\" /><path d=\"M12 8C10.5 4.5 7 4 7 6.3S9.6 8 12 8zM12 8c1.5-3.5 5-4 5-1.7S14.4 8 12 8z\" />"
 };
 /* Sports and scopes for the mode switches (Ivan, 11 Dec: the glass switches carry icons). Our own drawings on the
    24-px grid in the tab bar's line (stroke 2, round caps). gym is the tab bar's own Sport glyph. */
