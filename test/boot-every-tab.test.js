@@ -134,8 +134,10 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(r,{real:false,realName:'ReferenceError',chrome:false,safari:false,firefox:false,missingChrome:true,missingSafari:true,fallbackUpd:false},'brokenCode');
   });
   await t('the plain fallback\'s way to the start opens a tab',async function(){
-    await pg.evaluate(function(){NAV=[];document.getElementById('view').innerHTML=viewBroken(new ReferenceError("Cannot access 'APPVER' before initialization"))});
-    await pg.click('#view .empty button[onclick^="NAV=[];TAB="]');
+    /* drawn by hand and tapped in the same turn: a redraw on a timer (the player's beat, the sync) would replace a hand-made view
+       before a tap from outside landed (CI, 28 Dec: «element was detached from the DOM») */
+    eq(await pg.evaluate(function(){NAV=[];document.getElementById('view').innerHTML=viewBroken(new ReferenceError("Cannot access 'APPVER' before initialization"));
+      const b=document.querySelector('#view .empty button[onclick^="NAV=[];TAB="]');if(b)b.click();return !!b}),true,'the fallback has its way to the start');
     await pg.waitForTimeout(300);
     const w=await pg.evaluate(function(){const v=document.getElementById('view');return {nav:NAV.length,upd:!!v.querySelector('.upd'),broken:!!v.querySelector('.empty button[onclick^="NAV=[];TAB="]')}});
     eq(w,{nav:0,upd:false,broken:false},'after the tap');
