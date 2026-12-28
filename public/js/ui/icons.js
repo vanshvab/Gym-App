@@ -97,7 +97,9 @@ const ICON={
 "phoneUp": "<rect x=\"8\" y=\"3\" width=\"8\" height=\"14\" rx=\"2\" /> <path d=\"M11 14.5h2\" /> <path d=\"M4 21h16\" /> <path d=\"M12 17v4\" />",
 "lightEven": "<circle cx=\"12\" cy=\"12\" r=\"3.5\" /> <path d=\"M12 2.5v2\" /> <path d=\"M12 19.5v2\" /> <path d=\"m4.9 4.9 1.4 1.4\" /> <path d=\"m17.7 17.7 1.4 1.4\" /> <path d=\"M2.5 12h2\" /> <path d=\"M19.5 12h2\" /> <path d=\"m4.9 19.1 1.4-1.4\" /> <path d=\"m17.7 6.3 1.4-1.4\" />",
 "samePlace": "<path d=\"M12 21.5c-3.6-4.3-7-7.9-7-12a7 7 0 0 1 14 0c0 4.1-3.4 7.7-7 12z\" /><circle cx=\"12\" cy=\"9.5\" r=\"2.5\" />",
-"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />"
+"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />",
+/* giving Pro (ui/screen-gift.js): a box, its lid, the ribbon down the middle and a bow */
+"gift": "<rect x=\"3.5\" y=\"8\" width=\"17\" height=\"4.5\" rx=\"1.5\" /><path d=\"M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M12 8v12.5\" /><path d=\"M12 8C10.5 4.5 7 4 7 6.3S9.6 8 12 8zM12 8c1.5-3.5 5-4 5-1.7S14.4 8 12 8z\" />"
 };
 /* Sports and scopes for the mode switches (Ivan, 11 Dec: the glass switches carry icons). Our own drawings on the
    24-px grid in the tab bar's line (stroke 2, round caps). gym is the tab bar's own Sport glyph. */
@@ -123,6 +125,7 @@ function icon(name,size,_w,strong){
 Object.assign(ICON,{
 "diary": "<rect x=\"4.5\" y=\"2.5\" width=\"15\" height=\"19\" rx=\"3\" /><path d=\"M9 2.5v19\" /><path d=\"M13 7.5h3\" /><path d=\"M13 11.5h3\" />",
 "strategy": "<circle cx=\"5.5\" cy=\"18.5\" r=\"2.5\" /><path d=\"M8 18.5h6a3.5 3.5 0 0 0 0-7h-4a3.3 3.3 0 0 1 0-6.6h4\" /><path d=\"M17 9.5v-7h4.5l-1.3 2 1.3 2H17\" />",
+"bowl": "<path d=\"M2.5 11.5h19a9.5 8.5 0 0 1-19 0z\" /><path d=\"M6.5 11.5a3 3 0 0 1 6 0\" /><path d=\"M11.5 11.5a3.5 3.5 0 0 1 6.5-1.6\" /><path d=\"M9 21h6\" />",
 "recipes": "<path d=\"M2.5 11.5h19a9.5 8 0 0 1-6 7.5v2h-7v-2a9.5 8 0 0 1-6-7.5z\" /><path d=\"M8 2.5c-1.5 2 1.5 3.2 0 5.5\" /><path d=\"M12 2.5c-1.5 2 1.5 3.2 0 5.5\" /><path d=\"M16 2.5c-1.5 2 1.5 3.2 0 5.5\" />",
 "approach": "<path d=\"M9 17.5v-1.7a7 7 0 1 1 6 0v1.7z\" /><path d=\"M9.5 21.3h5\" />",
 "surf": "<path d=\"M18.5 2.5C12 4 7.5 9 6.5 15l2.5 2c6-1.5 9.5-7.5 9.5-14.5z\" /><path d=\"m9 14 5.5-6.5\" /><path d=\"M2 20.7c1.7-1.6 3.3-1.6 5 0s3.3 1.6 5 0 3.3-1.6 5 0 3.3 1.6 5 0\" />",
@@ -196,3 +199,17 @@ function exIconUse(k){
   exIconSprite();
   return '<svg viewBox="0 0 34 34" aria-hidden="true"><use href="#exi-'+k+'"/></svg>';
 }
+/* "When to see a doctor" (ui/screen-doctor.js): the signs of an injury, the call, and the row that leads there. */
+Object.assign(ICON,{
+"chest":"<path d=\"M12 20.5S3.5 15 3.5 9a4.5 4.5 0 0 1 8.5-2.1A4.5 4.5 0 0 1 20.5 9c0 6-8.5 11.5-8.5 11.5z\" /><path d=\"M7 11.5h2.7l1.6-3 2.2 5 1.3-2H17\" />",
+"bent":"<path d=\"M5 3v7l6 4v7M11 14l7-3\" />",
+"crack":"<path d=\"M13 2 7 12h5l-2 10 8-13h-5z\" />",
+"tingle":"<path d=\"M4 8c2-3 4 3 6 0s4 3 6 0 3 1 4 0M4 16c2-3 4 3 6 0s4 3 6 0 3 1 4 0\" />",
+"cold":"<path d=\"M12 2v20M4 7l16 10M20 7 4 17\" />",
+"noStep":"<path d=\"M8 3v9l-3 5v3h11l2-3-6-3V3M3 3l18 18\" />",
+"swell":"<path d=\"M9 2v5c-4 2-4 8 0 10v5M15 2v5c4 2 4 8 0 10v5\" />",
+"rise":"<path d=\"M3 17l6-6 4 4 8-9M15 6h6v6\" />",
+"temp":"<path d=\"M10 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0z\" />",
+"phoneCall":"<path d=\"M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z\" />",
+"aid":"<path d=\"M9 3.5h6V9h5.5v6H15v5.5H9V15H3.5V9H9z\" />"
+});

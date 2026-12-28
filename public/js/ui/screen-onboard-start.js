@@ -52,7 +52,7 @@ function viewStart(){
   let at=obnAt();
   /* signed in from here, or an account that arrived: back to the first screen, not to the form */
   if(at==='auth'&&signedIn())at='welcome';
-  if(at==='auth')return fsWrap(uiBack("obnGo('welcome',-1)")+obAuth(true));
+  if(at==='auth')return fsWrap(uiBackRow("obnGo('welcome',-1)")+obAuth(true));
   if(at==='import')return lkHist();
   if(at==='tune')return fsTune();
   if(at==='exact')return lkExact();
@@ -149,7 +149,7 @@ const fsAfterTune=()=>obnGo(fsPath()[fsPath().indexOf('tune')+1]);
 function fsStart(){onboard().ask='';obnGo('tune')}
 function fsBar(at){
   const P=fsPath(), on=P.indexOf(at)+1, of=P.length, back=P[on-2]?"obnGo('"+P[on-2]+"',-1)":at==='goal'?'fsPlanBack()':"obnGo('welcome',-1)";
-  return'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button>'+
+  return uiBackPin('<button type="button" class="fs-back k-glass" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button>')+'<div class="fs-qh">'+uiBackRoom()+
     '<span class="fs-prog" role="img" aria-label="'+esc(t('start.stepOf',{n:on,m:of}))+'">'+Array.from({length:of},(_,k)=>'<i'+(k<on?' class="on"':'')+'></i>').join('')+'</span></div>';
 }
 /* the goal asked from "All programs" goes back to it, at the place it was left */
@@ -300,4 +300,4 @@ function viewFsDone(id){
     '<div class="fs-foot fs-acts">'+(signedIn()?'':'<button type="button" class="k-btn fs-go" id="fskeep" onclick="go(\'fsauth\',{id:\''+s.id+'\'})">'+esc(t('start.keepGo'))+'</button>')+out+'</div></div>';
 }
 /* the sign-in form reached from there; once signed in it is that screen again, with nothing left to ask */
-const viewFsAuth=id=>signedIn()?viewFsDone(id):'<div class="obn fs fs-in">'+uiBack('navBack()')+obAuth(true)+'</div>';
+const viewFsAuth=id=>signedIn()?viewFsDone(id):'<div class="obn fs fs-in">'+uiBackRow('navBack()')+obAuth(true)+'</div>';

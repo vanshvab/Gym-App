@@ -271,7 +271,7 @@ const without=(name,from,to,f)=>t('put back: '+name+' is caught',()=>{
   try{ok(hit===1,'ASSUMPTION BROKEN: the line is in '+hit+' files');let red=null;try{const f0=L.find(l=>l[0].indexOf(f)===0);const log=console.log;console.log=()=>{};try{f0[1]()}finally{console.log=log}}catch(e){red=e}ok(red&&!/ASSUMPTION/.test(red.message),'it still passes: '+(red&&red.message))}
   finally{X=keep;N=was}});
 without('a longest workout with no limit','UP:1.1,DAYS:30','UP:1.35,DAYS:30','no random history');
-without('a week that grows by a third','{by:.10,run:3,bike:9}','{by:.30,run:9,bike:20}','no random history');
+without('a week that grows by a third','{by:.10,run:3,bike:9,swim:.6}','{by:.30,run:9,bike:20,swim:1.8}','no random history');
 without('hard work with no cap',"STP_HARD={MAX:.2,easy:.10,mid:.13,hard:.16,HALF:.5","STP_HARD={MAX:.6,easy:.10,mid:.13,hard:.45,HALF:.9",'no random history');
 without('no light weeks','{EACH:4,WEEK:.75','{EACH:99,WEEK:.75','a marathon from 40');
 without('a longest of the whole past','DAYS:30};','DAYS:84};','the base');

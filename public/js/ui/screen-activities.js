@@ -31,7 +31,7 @@ function saveAct(){
 function viewActs(){
   /* A sorted copy: a list of days arrives in the order the merge left it (CLAUDE.md, State). */
   const list=actsSorted();
-  let h=uiBack()+uiTitle(esc(tr('Активності')),{right:'<button class="iconbtn" aria-label="'+esc(tr('Записати активність'))+'" onclick="actSheet()">'+icon('plus',20)+'</button>'});
+  let h=uiBackRow()+uiTitle(esc(tr('Активності')),{right:'<button class="iconbtn" aria-label="'+esc(tr('Записати активність'))+'" onclick="actSheet()">'+icon('plus',20)+'</button>'});
   h+='<div class="sectitle">'+esc(tr('Історія'))+'</div>';
   if(!list.length)h+='<div class="card"><p class="muted sm" style="margin:0">'+esc(tr('Силові пишуться на вкладці Тренування. Тут усе інше: біг, вело, плавання, ходьба. Натисни +, щоб записати, або імпортуй архів Garmin.'))+'</p></div>';
   else{
@@ -311,10 +311,16 @@ function recChart(m,mode){
   } else {
     const R=6,T=10,B=22;
     const vals=has.map(p=>p.v), mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
-    const mid=(mx+mn)/2, span=Math.max(mx-mn,Math.abs(mid)*0.06,1), y0=mid-span*0.62, y1=mid+span*0.62;
-    /* The axis ticks: low, middle and high of the fitted range; sleep on whole hours ("7 h"), as a sleep axis reads,
+    const mid=(mx+mn)/2, span=Math.max(mx-mn,Math.abs(mid)*0.06,1), top=m.k==='bb'||m.k==='stress'?100:Infinity;
+    /* No reading is below zero, and Garmin's two scores end at 100: the axis goes no further. */
+    let y0=Math.max(0,mid-span*0.62), y1=Math.min(top,mid+span*0.62);
+    if(m.k==='steps'){y0=Math.floor(y0/1000)*1000;y1=Math.ceil(y1/1000)*1000}
+    /* The axis ticks: low, middle and high of the fitted range; sleep on whole hours ("7 h"), steps on whole thousands,
        each at its true height (a duration such as "7 h 2 min" was cut off at the card's edge). */
-    let ticks=[0,.5,1].map(q=>y0+(y1-y0)*q), tl=v=>m.k==='steps'?t('rec.kSteps',{v:coachN(v/1000,1)}):f(v);
+    let ticks=[0,.5,1].map(q=>y0+(y1-y0)*q), tl=f;
+    if(m.k==='steps'){const k0=y0/1000,k1=y1/1000,st=[1,2,5,10,20,50].find(s=>(k1-k0)/s<=3)||100;ticks=[];
+      for(let k=Math.ceil(k0/st)*st;k<=k1;k+=st)ticks.push(k*1000);
+      tl=v=>v?t('rec.kSteps',{v:v/1000}):'0'}
     if(m.k==='sleep'){const h0=Math.ceil(y0/60),h1=Math.floor(y1/60),st=[1,2,3,4,6].find(s=>(h1-h0)/s<4)||6,hs=[];
       for(let h=h0;h<=h1;h+=st)hs.push(h*60);
       if(hs.length)ticks=hs,tl=v=>t('rcv.hOnly',{h:v/60});}
@@ -497,9 +503,10 @@ function recImproveHtml(P){
    Battery said "below 25 is low" while 25–49 was amber; stress said Garmin's
    bands while How to improve used others; resting pulse said "at night"). */
 const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','rec.i_hrv'],rhr:['rec.n_rhr','rec.i_rhr'],
-  bb:[null,'rec.i_bb'],stress:['rec.i_stressT','rec.i_stress'],steps:['rec.n_steps','rec.i_steps']};
+  bb:[null,'rec.i_bb',['rec.i_bbLim','rec.i_bbUsual','rec.i_day']],stress:['rec.i_stressT','rec.i_stress',['rec.i_stressLim','rec.i_day']],
+  steps:['rec.n_steps','rec.i_steps',['rec.i_day']]};   // the third: what closes it where the limits are fixed, not one's own usual
 function recInfo(k,date){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?t(x[0]):recN(k))+'</h3><p class="anp" style="margin-top:4px">'+esc(t(x[1]))+'</p>'+
-  '<p class="tiny dim" style="margin-top:14px">'+esc(t('rec.i_note'))+'</p>'+(k==='sleep'?sleepFixRow(date):''))}
+  '<p class="tiny dim" style="margin-top:14px">'+esc((x[2]||['rec.i_note']).map(n=>t(n)).join(' '))+'</p>'+(k==='sleep'?sleepFixRow(date):''))}
 
 /* A duration with its units: "27 min", "1 h 04 min" (U17: "27:18" next to a
    date read as the time of day). The sheet of one activity keeps the seconds

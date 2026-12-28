@@ -309,15 +309,18 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   /* the plan already there, started again — and run the other way */
   a.tap('Інша програма').tap('Мої програми');
   /* The plan that is on first and marked, then the rest newest first; a tap
-     opens the plan's actions (ui/plan-sheet.js) and Start over is one of them.
+     opens the plan's own page (ui/plan-view.js, Vanshvab 28 Dec), whose ⋯ holds
+     the plan's actions (ui/plan-sheet.js), and Start over is one of them.
      How each was run stands in that sheet since the rows became a name, its
      label and its gym (Ivan's design of 24 Dec): a block is a "мезоцикл". */
-  const rows=a.buttons().filter(b=>b.on.indexOf('planSheet(')===0);
+  const rows=a.buttons().filter(b=>b.on.indexOf('planViewOpen(')===0);
   is(rows.map(b=>{const m=a.st.mesos.find(x=>b.on.indexOf(x.id)>0);return m.plain?'без блоку':'мезоцикл'}),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first');
-  is(rows.map(b=>/· мезоцикл/i.test(a.js("(function(){const o=sheet;let h='';sheet=x=>{h=x};"+b.on+";sheet=o;return h})()"))?'мезоцикл':'без блоку'),['мезоцикл','без блоку','мезоцикл'],'and the sheet of each says how it was run');
+  is(rows.map(b=>/· мезоцикл/i.test(a.js("(function(){const o=sheet;let h='';sheet=x=>{h=x};"+b.on.replace('planViewOpen(','planSheet(')+";sheet=o;return h})()"))?'мезоцикл':'без блоку'),['мезоцикл','без блоку','мезоцикл'],'and the sheet of each says how it was run');
   ok(/Активна/.test(rows[0].label)&&!rows.slice(1).some(r=>/Активна/.test(r.label)),'and only the first is marked as on');
   ok(/class="plnowl"><span>Тиждень \d+ з \d+/.test(a.html),'and its card says which week it is in');
-  a.tap('Спліт по групах').tap('Почати заново');
+  a.tap('Спліт по групах');
+  is(a.top,'planView','a tap on a plan opens its own page first');
+  a.js("planSheet(NAV[NAV.length-1].params.id)");a.tap('Почати заново');
   is(a.top,'run');is(a.ways(),['meso'],'the advice is the same whatever it was run as');
   ok(a.js('RUN.name')==='Спліт по групах · 2','a new start is numbered');
   a.act('runStart()');

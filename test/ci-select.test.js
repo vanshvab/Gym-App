@@ -14,7 +14,7 @@
 
      node test/ci-select.test.js */
 const {execFileSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
-const {select,mergeMaps,isNote,MOST,always}=require('../scripts/ci-select.js');
+const {select,knownTimes,mergeMaps,isNote,MOST,always}=require('../scripts/ci-select.js');
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
@@ -332,6 +332,19 @@ t('shards merge into one map: each traced only its own tests',()=>{
   is(mergeMaps([{deps:{a:[1]},fns:{a:{}}},{deps:{b:[2]},fns:{}}]),{deps:{a:[1],b:[2]},fns:{a:{}}});
   /* the timings travel with the traces: each shard's own tests only */
   is(mergeMaps([{deps:{a:[1]},fns:{},durations:{a:1200.4}},{deps:{b:[2]},fns:{},durations:{b:800,c:0}}]).durations,{a:1200,b:800});
+});
+
+/* PR #701, 28 Dec: the split knew from main that a11y-lint takes 470 s, its
+   time limit still came from the 271 s committed weeks of growth before. */
+t('a test\'s time limit is worked out from main\'s last measured time, never less than the committed weight',()=>{
+  const A='test/a11y-lint.test.js',Q='test/quick.test.js',N='test/new.test.js';
+  is(knownTimes([A,Q,N],{[A]:469902,[Q]:90,'test/other.test.js':5},{[A]:271095,[Q]:4000}),{[A]:469902,[Q]:4000},'the larger of the two; a test nobody timed has none');
+  is(knownTimes([A],null,{[A]:271095}),{[A]:271095},'no map yet: the committed weights');
+});
+t('the workflow hands each shard the known times of its files',()=>{
+  const y=fs.readFileSync(path.join(__dirname,'..','.github','workflows','ci.yml'),'utf8');
+  ok(/^      known: \$\{\{ steps\.pick\.outputs\.known \}\}$/m.test(y),'the plan job passes them on');
+  ok(/^          KNOWN: \$\{\{ needs\.plan\.outputs\.known \}\}$/m.test(y)&&/KNOWN_TIMES=\$\(jq [^\n]*<<<"\$KNOWN"\); export KNOWN_TIMES\n[\s\S]*scripts\/ci-run-shard\.sh "\$\{files/.test(y),'the shard step gives them to ci-run-shard.sh');
 });
 
 fs.rmSync(dir,{recursive:true,force:true});

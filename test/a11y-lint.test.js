@@ -24,7 +24,11 @@
    Known violations are listed in a11y-lint.baseline.json: a NEW one fails the
    test and blocks the push; a fixed one must come off the list (`--prune`).
    The list may only get shorter. `--report` prints them by screen,
-   `--rebaseline` rewrites the list (only when Ivan agrees). */
+   `--rebaseline` rewrites the list (only when Ivan agrees).
+
+   @serial: eight minutes of measuring every text of every screen four times over. Beside three other browsers on
+   a CI machine it did not end inside its limit: it was killed after 14 minutes and run again alone, on every run
+   that held it, and twice on 28 Dec the shard met the 25-minute limit of the job (PRs 692, 696). */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const {SCREENS:SWEEP_SCREENS,SHEETS:SWEEP_SHEETS}=require('./sweep.js');
@@ -52,6 +56,8 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'history',  go:"NAV=[{screen:'history'}]"},
     {id:'day',      go:"NAV=[{screen:'day'}]"},
     {id:'plan',     go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
+    {id:'planEdit', go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}},{screen:'planEdit',params:{id:ST.mesos[0].id}}]"},
+    {id:'planView', go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}]"},
     {id:'sheet:joints',sheet:true,go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}];render();ST.draft.jp={};ST.draft.jp[ST.draft.entries[0].exId]=2;ST.draft.jpj={};ST.draft.jpj[ST.draft.entries[0].exId]='elbow';jpSheet(false)"},
     {id:'sheet:next week',sheet:true,go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[];render();FBRES={mesoId:m.id,routine:false,rows:feedbackMuscles(draftDone()).map(function(x,i){return{k:x,sore:i?null:1,pump:i?null:0,load:i?2:1,perf:1,d:i?0:1,why:i?'heavy':'add'}}),offers:[{exId:ST.draft.entries[0].exId,lvl:1,n:2,to:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].id,why:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].why,pick:null,was:null,inj:null}]};fbkResSheet()"},
     /* Fill the rest of the day (ui/day-fill.js): the card, its wheel and Finish the pack, the diary in for one drawing */

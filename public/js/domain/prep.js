@@ -42,7 +42,7 @@ function prepSteps(list,m,id){
 }
 /* One slot as an entry of the calendar. No field may depend on the phone or the moment: two phones write the same text. */
 function prepEntry(p,w,s){
-  const id='p:'+p.id+':'+w.w+':'+s.s, aim=PREP_AIM[(p.by||{})[s.sp]]||null;
+  const id='p:'+p.id+':'+w.w+':'+s.s, by=(p.by||{})[s.sp], aim=by==='pace'&&s.sp==='swim'?'css':PREP_AIM[by]||null;
   return{id:id,at:p.made+p.rev,off:false,date:addDays(w.from,s.d),t:null,sport:s.sp,sub:'',src:s.st?'stw':'free',kind:s.k,
     dur:s.min||null,dist:s.km||null,zone:s.zone||null,name:'',stw:'',steps:s.st?prepSteps(s.st,aim,id):null,meso:null,
     note:'',ser:'',skip:false,fact:null,by:null,prep:Object.assign({id:p.id,w:w.w,s:s.s,rev:p.rev,v:p.v},s.f?{f:s.f}:{})};      // f: which kind of fast work, for its name
