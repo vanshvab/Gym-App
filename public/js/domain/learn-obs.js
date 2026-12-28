@@ -163,6 +163,16 @@ function lrnBlockObs(m,k){
   if(best>0)out.push({kind:'held',v:best,w:1,block:m.id,name:m.name,week:bestW});
   return{obs:out,skip:null};
 }
+/* How much of one block's work carries a logged reserve, muscle by muscle: {k:{all,rir}} over the muscles it
+   worked, counted exactly as lrnBlockObs counts them (no deload, no peak week), so the screen can show how far
+   a block is from LRN.rirShare before the block ends. Reads only. */
+function learnRirBlock(m){
+  const out={};
+  if(!m)return out;
+  lrnSessions(m).filter(s=>s.week>=1&&!isDeload(m,s.week)&&!s.peak).forEach(s=>Object.keys(MUS).forEach(k=>
+    lrnWork(s,k).forEach(w=>w.forEach(x=>{const o=out[k]=out[k]||{all:0,rir:0};o.all++;if(setRIR(x)!=null)o.rir++}))));
+  return out;
+}
 /* Every block's evidence for one muscle under one goal group.
 
    MIGRATION. Before December 2026 a local MRV was written straight into
