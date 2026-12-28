@@ -199,6 +199,7 @@ const SCREENS=[
   /* every fold open, then the form as it opens; one entry's reminder; the notice and the old records (test/supp-safety-screen) */
   {id:'suppOwn',   go:"NAV=[];suppOwn();['note','sched','rem','dose','pat'].forEach(soFoldOpen)", input:'#so_n'},
   {id:'suppOwn short',go:"NAV=[];suppOwn()", input:'#so_n'},
+  {id:'suppItem',  go:"NAV=[];suppAdd('magnesium');suppReadySave('magnesium',{amount:2,unit:'own',uo:'big spoons',times:['08:30','21:45'],amts:[null,{amount:0.5,unit:'tbsp'}],days:'wd',wd:[1,3,5],food:'with',note:'After breakfast, with a full glass of water, not together with coffee'});suppItemOpen('magnesium')", input:'#so_nm'},
   {id:'suppRem',   go:"NAV=[];suppRemOpen(suppMine().length?suppMine()[0].id:'creatine')"},
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},

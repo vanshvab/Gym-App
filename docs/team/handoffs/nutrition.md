@@ -6,25 +6,30 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
 
 - **Gone for everybody:** the look-up of a name by AI, class facts and statuses, the injection form and the turn of sites
   for new entries, the advice about losing weight on a medicine, ashwagandha and TUDCA in the ready list (`SUPPS_OLD`
-  only keeps an existing entry going). The label scan answers `{medicine:true}` for a medicine and reads nothing.
+  only keeps an existing entry going). The label scan (now off) answers `{medicine:true}` for a medicine and reads nothing.
 - **Ending with a notice:** the combination check, the wellbeing diary and the turn of sites, only for entries that had
   them. `domain/supp-safety.js`: `ST.supps.oldSeen` (first «Got it»), 30 days, `oldSeen2` in the last 7; off only after
-  both (S488). Screens `suppNotice`, `suppRecords`. When nobody has such entries any more, `stack.*` and `red.*` can go.
+  both (S594). Screens `suppNotice`, `suppRecords`. When nobody has such entries any more, `stack.*` and `red.*` can go.
 - **Never stopped:** reminders, ticks, stock, export. `test/supp-safety.test.js` compares the plan before and after.
-- **No recommendations (Ivan, 28 Dec: «І рекомендації прибираємо»):** each ready entry has one figure said as what it is
-  (`fact`, `src`: in studies, an upper limit, see the label), no dose is written on an entry, no hour is called ideal,
-  the notes are facts. `test/supp-age.test.js` holds the words and the figures.
+- **The ready list, theirs to set (Ivan, 28 Dec: «воно має не відрізнятися від того, що є зараз. Просто що має максимально бути
+  кастомізовано. І без AI, і порад»):** an entry shows the list's usual amount (`start`) until the person sets their own
+  (`suppReadySave`: name, amount and unit, up to 4 hours each with an amount, weekdays, food, note); nothing is written on
+  it by the app. Its card is the screen `suppItem`, one not chosen yet stays the sheet `suppAbout`. A limit is compared only
+  where the unit allows it (`suppOver`), a spoon is never turned into milligrams. `test/supp-ready.test.js`,
+  `test/supp-ready-screen.test.js`, `test/supp-age.test.js`.
+- **AI:** none in supplements. Reading a label is switched off on the phone and the server (`SUPP_AI`), its code and tests
+  stay; the look-up of a name is on the branch `parked/supplements-2026-12-28`. How to bring either back: `docs/parked/supp-ai.md`.
 - **Under 18:** the 11–18 column of the Norwegian regulation (S590, `SUPP_NO`), melatonin offered from 18; whoever has an
   entry keeps it with its reminder. An unknown age reads as under 18 (`suppAdult` in `domain/age-policy.js`).
 - **Their own entry (Ivan, 28 Dec):** `viewSuppOwn` opens with a name and a time, the rest under folds (`soFold`, `soFolds` writes
-  what is chosen). A tap on today's card opens `suppEntry` (the note, the reminder, «Відкласти»), a ready one keeps
-  `suppDetail` with a row to `suppRem`. Nothing typed is analysed.
+  what is chosen). A tap on today's card opens `suppEntry` (the note, the reminder, «Відкласти»), a ready one its
+  `suppItem`. Nothing typed is analysed.
 - **One entry's reminder:** `ST.supps.rem[id]`, a JSON text, so the later answer wins whole (`SYNC_FIELDS`); `ST.supps.snz[id]`
   is a dose put off. `suppSchedule` applies pause, off, repeat and "later"; `worker/push.js` `suppDueNow` sends, never
   more than twice again. A nameless dose goes to the server as a time and nothing that says which entry it is; a note never goes. iPhone shows no buttons on
   a web notification, so "later" lives in the app. `test/supp-reminder-own.test.js`, `test/supp-own-short.test.js`.
 - **Open:** whether stock counting goes for medicines too; whether the comparison in Patterns should leave out the
-  person's own entries; the wording of the privacy policy and of the AI consent, which wait for Ivan.
+  person's own entries and names.
 
 ## 25 Dec — The year plan (Ivan, of the picture: «Дуже кайфово»)
 

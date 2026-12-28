@@ -115,7 +115,12 @@ function suppPick(){
     suppMedNote();
   sheet(h);
 }
-function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()}
+/* Taken off the list at once while nothing of the person's is on it; what they set or wrote is asked about first. */
+function suppToggle(id){
+  const x=suppEntryOf(id), go=function(){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()};
+  if(x&&(suppChanged(id)||x.note))suppReadyAsk(id,go);else go();
+}
+function suppReadyAsk(id,yes){const x=suppEntryOf(id);confirmSheet(t('supp.drop.title',{name:x&&x.name||tr(suppDef(id).n)}),t('supp.drop.body'),t('supp.pick.delete'),yes)}
 function suppAnchor(k,v){if(hm(v)==null)return;suppState()[k]=v;suppReanchor();save();suppPick();render();suppSync()}
 function suppRemindS(v){suppRemindSet(v==='1');save();suppPick();suppSync()}
 function suppDropAsk(id){const d=suppDef(id);confirmSheet(t('supp.drop.title',{name:d?(d.old?tr(d.n):d.n):''}),t('supp.drop.body'),t('supp.pick.delete'),function(){if(d&&d.old)suppRemove(id);else suppDropCustom(id);save();suppPick();render();suppSync()})}
@@ -257,7 +262,8 @@ function suppItemSave(){
   uiFormDone('si:'+id);save();back();suppSync();
 }
 function suppResetAsk(id){confirmSheet(t('supp.item.resetQ'),t('supp.item.resetP'),t('supp.item.reset'),function(){uiFormDone('si:'+id);suppReadyReset(id);save();render();suppSync()})}
-function suppItemDrop(id){if(suppDef(id).old){suppDropAsk(id);return}uiFormDone('si:'+id);suppRemove(id);save();back();suppSync()}
+function suppItemDrop(id){suppReadyAsk(id,function(){
+  uiFormDone('si:'+id);suppRemove(id);save();if(NAV.length&&NAV[NAV.length-1].screen==='suppItem')back();suppSync()})}
 /* ---------- something of the person's own ----------
    A screen of its own (it takes typing — CLAUDE.md, Search and sheets), built
    from the kit. Choices are radio buttons and checkboxes dressed as chips, so

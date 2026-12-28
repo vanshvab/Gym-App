@@ -11,8 +11,8 @@
 
    Layer rule: files under domain/ and core/ never touch the DOM. */
 /* At least 30 days between the first notice and the end, and the second notice in the last 7 of them. */
-const SUPP_OLD_DAYS=30;    // @source S488
-const SUPP_OLD_AGAIN=7;    // @source S488
+const SUPP_OLD_DAYS=30;    // @source S594
+const SUPP_OLD_AGAIN=7;    // @source S594
 /* What the diary of an entry that already has a class asks about: codes, whose words are keys in data/strings/supp.js. */
 const SUPP_OLD_CLASS={
   glp1:{red:['abdpain','vomit','hypo','gall','neck','allergy'],common:['nausea','diarr','constip','appetite']},

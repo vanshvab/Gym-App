@@ -13,8 +13,17 @@
    file chooser, a real reload.
 
      node test/supp-label-flow.test.js                                          */
-const {boot,must}=require('./probe.js');
+const {boot:start,must}=require('./probe.js');
 const path=require('path');
+/* The reader ships switched off (docs/parked/supp-ai.md): here it is checked as it will be when it is on, the page given the
+   same file with its one switch turned; at the end, as it ships. */
+async function boot(o){
+  const p=await start(Object.assign({},o,{page:Object.assign({serviceWorkers:'block'},o.page)})); if(!p)return p;
+  let turned=0;
+  await p.page.route('**/js/domain/supplements.js*',async r=>{const a=await r.fetch(),b=await a.text(),c=b.replace('const SUPP_AI={label:false};','const SUPP_AI={label:true};');if(c!==b)turned++;await r.fulfill({response:a,body:c})});
+  await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700);must(turned===1,'the switch was found and turned');
+  return p;
+}
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
@@ -143,5 +152,15 @@ const POS=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;c
   });
   if(!q.clean()){fail++;console.log('FAIL page errors: '+q.errors.slice(0,3).join(' | '))}
   await q.close();
+  await t('as it ships: no way to the camera in the list or the form, and a photo handed to the reader is not sent',async()=>{
+    const p=await start({lang:'uk',seed:'lifter',clock:DAY+'T14:10:00',state:SIGNED});
+    let sent=0;await p.page.route('**/api/ai/supp-label',r=>{sent++;r.abort()});
+    await p.screen("TAB='food';NAV=[]",'.spcard,.spempty');await p.sheet('suppPick()');
+    is(await p.page.evaluate(()=>[document.querySelectorAll('#scrim .spadd').length,/етикетк[уи] .*камер|Сканувати/.test(document.querySelector('#scrim').innerText)]),[1,false]);
+    await p.page.evaluate('suppOwnScan()');is(await p.page.$('.soform'),null);
+    await p.screen("closeSheet();TAB='food';NAV=[];suppOwn();soFoldOpen('dose')",'.soform');is(await p.page.$('.soscan'),null);
+    await p.page.evaluate("soScanRead(new Blob(['x'],{type:'image/jpeg'}))");await p.page.waitForTimeout(400);is(sent,0);
+    ok(p.clean(),p.errors.join(' | '));await p.close();
+  });
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

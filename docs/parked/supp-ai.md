@@ -31,3 +31,14 @@ To turn it on, in this order:
 ```html
 <tr><td>Lesing av etiketten på et kosttilskudd («Scan the label» på ditt eget kosttilskudd)</td><td>Bare etter at du har tatt eller valgt det: bildet av etiketten. Ikke navnet ditt, e-posten eller resten av listen. Dette er for kosttilskudd, så ikke send bilder av medisiner: Bildet når likevel fram til KI-en, som har beskjed om ikke å lese noe fra det. Svar mellomlagres etter bildet, ikke etter person.</td><td>Bare Anthropic (Claude Haiku; Claude Sonnet hvis Haiku er opptatt)</td></tr>
 ```
+
+# The look-up of a name by AI, and what the section knew about medicines: a branch of their own
+
+Not switched off but taken out (Ivan, 24 and 28 Dec 2026: «ДОБАВКИ БЕЗ ЛІКІВ»; «може, на іншу лінію»): it lived in about 25 files
+and its lists would have gone to every phone, only hidden. The last version of the app that has all of it is the branch
+`parked/supplements-2026-12-28`; nothing is merged from it and nothing is deployed from it.
+
+To bring a part back: show Ivan which part and its words (the AI consent and the privacy policy named the look-up in three
+languages; `git log -p parked/supplements-2026-12-28 -- public/privacy.html` has them), then copy that part from the branch in
+a pull request of its own, with its tests. `worker/supp-lookup.js` there holds the route, `public/js/domain/supp-safety.js` the
+rest. Entries people made are kept, so nothing of theirs has to be brought back.
