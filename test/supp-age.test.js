@@ -68,4 +68,10 @@ t('every entry names what its figure is, and where from when it is a figure',()=
   const A=boot(30);
   A.SUPPS.forEach(x=>{const f=A.suppFact(x);ok(f&&f.v&&!/\{|undefined|supp\./.test(f.v),x.id+' '+JSON.stringify(f));ok(f.k==='label'||A.suppOf(x,'src'),x.id+' has no source')});
 });
+t('the section leads nowhere outside the app: no web address in what it draws or says',()=>{
+  const hits=[];['ui/screen-supps.js','data/strings/supp.js','domain/supplements.js','domain/supp-safety.js'].forEach(f=>{
+    const src=fs.readFileSync(path.join(ROOT,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'');
+    (src.match(/https?:\/\/|\bwww\.|_blank|window\.open|\bhref\s*=/g)||[]).forEach(x=>hits.push(f+': '+x))});
+  is(hits,[]);
+});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

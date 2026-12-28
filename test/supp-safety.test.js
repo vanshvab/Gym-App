@@ -66,6 +66,14 @@ t('away for the last week: the check does not go before the second notice is rea
   A.day(60);is([A.suppOldOn(),A.suppOldDue(),A.suppStackNotes().length],[true,2,1]);
   A.suppOldRead();is([A.suppOldOn(),A.suppStackNotes().length],[false,0]);
 });
+t('two devices: the first notice answered on the other one 20 days later moves the end, and the second is shown again before it',function(){
+  const A=boot();pair(A);A.suppOldRead();                       // this phone: day 0, the end is day 30
+  A.day(25);A.suppOldRead();is(A.suppOldDue(),0,'both read here');
+  A.ST.supps.oldSeen=A.addDays(A.today(),-5);                    // the sync brings the later answer: day 20, the end is day 50
+  A.day(30);is([A.suppOldOn(),A.suppOldDue(),A.suppStackNotes().length],[true,0,1],'day 30');
+  A.day(50);is([A.suppOldOn(),A.suppOldDue()],[true,2],'day 50: not off before it is read');
+  A.suppOldRead();is([A.suppOldOn(),A.suppOldDue()],[false,0]);
+});
 t('the reminder of a medicine is the same to the letter before, during and after the notice',function(){
   const A=boot();pair(A);add(A,'Weekly',{cls:'glp1',status:'rx'},{sched:{kind:'every',every:7,start:A.today()}});
   const plan=()=>JSON.stringify(A.suppSchedule());

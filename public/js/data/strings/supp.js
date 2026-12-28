@@ -286,7 +286,7 @@ strings('supp',{
   'pick.remindNote':['“Before training” and “before bed” times follow these hours. On your phone — when notifications are on. One may not arrive, so do not rely on it alone.','Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення. Сповіщення може не дійти, тож не покладайся лише на нього.'],
   'drop.title':['Delete “{name}”?','Видалити «{name}»?'],
   'drop.body':['Past marks will also leave the patterns.','Позначки за минулі дні теж зникнуть із закономірностей.'],
-  'fact.dose':['Dose','Доза'], 'fact.ideal':['Reminder','Нагадування'], 'fact.effect':['In patterns','У закономірностях'],
+  'fact.dose':['Dose','Доза'], 'fact.ideal':['Reminder','Нагадування'], 'fact.effect':['Compared','Порівняння'],
   'fact.acute':['day by day','за днями'], 'fact.chronic':['by weeks','за тижнями'], 'about.back':['Back','Назад'],
   'detail.ownNote':['Your own: dose and time are yours. The app advises nothing and changes no targets for it, it only shows patterns.','Своє: доза й час — твої. Застосунок нічого не радить і цілей через це не міняє, лише показує закономірності.'],
   'detail.time':['Time','Час'], 'detail.idealAt':['By your day: {time}.','За твоїм днем: {time}.'], 'detail.restore':['Restore','Повернути'],

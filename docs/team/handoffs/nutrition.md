@@ -11,7 +11,13 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   them. `domain/supp-safety.js`: `ST.supps.oldSeen` (first «Got it»), 30 days, `oldSeen2` in the last 7; off only after
   both (S488). Screens `suppNotice`, `suppRecords`. When nobody has such entries any more, `stack.*` and `red.*` can go.
 - **Never stopped:** reminders, ticks, stock, export. `test/supp-safety.test.js` compares the plan before and after.
-- **Open:** whether stock counting goes for medicines too; iron and melatonin in the list; limits for 16–17.
+- **No recommendations (Ivan, 28 Dec: «І рекомендації прибираємо»):** each ready entry has one figure said as what it is
+  (`fact`, `src`: in studies, an upper limit, see the label), no dose is written on an entry, no hour is called ideal,
+  the notes are facts. `test/supp-age.test.js` holds the words and the figures.
+- **Under 18:** the 11–18 column of the Norwegian regulation (S590, `SUPP_NO`), melatonin offered from 18; whoever has an
+  entry keeps it with its reminder. An unknown age reads as under 18 (`suppAdult` in `domain/age-policy.js`).
+- **Open:** whether stock counting goes for medicines too; whether the comparison in Patterns should leave out the
+  person's own entries; the wording of the privacy policy and of the AI consent, which wait for Ivan.
 
 ## 25 Dec — The year plan (Ivan, of the picture: «Дуже кайфово»)
 
