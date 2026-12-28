@@ -91,7 +91,7 @@ function stpBase(sp,ref){
 }
 
 /* ---------- what stops a plan ---------- */
-const stpPregnant=()=>{const P=typeof PRIV==='object'&&PRIV;return !!(P&&Array.isArray(P.periods)&&P.periods.length&&(P.preg||{})[P.periods.slice().sort().pop()]===true)};
+const stpPregnant=()=>typeof pregNow==='function'&&pregNow();   // the one test, domain/cycle.js
 function stpIll(){
   const e=((ST.profile||{}).events||[]).filter(x=>x&&x.kind==='ill'&&calDay(x.date)&&x.date<=today()&&dayGap(x.date,today())<STP_TURN.ILL).map(x=>x.date).sort().pop();
   return e?{code:'ill',date:e,until:addDays(e,STP_TURN.ILL)}:null;

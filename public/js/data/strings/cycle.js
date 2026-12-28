@@ -279,4 +279,10 @@ strings('cycle',{
                uk:{one:'Імпортовано {n} місячні',few:'Імпортовано {n} місячних',many:'Імпортовано {n} місячних',other:'Імпортовано {n} місячних'}},
   cancel:     ['Cancel','Скасувати'],
   impBad:     ['This file could not be read. Only a {app} backup ({ext}) can be imported for now.','Цей файл не вдалося прочитати. Поки що імпортується лише резервна копія {app} ({ext}).'],
+  /* a pregnancy in the records: the forecast says nothing, and the switch in Settings › Health & cycle */
+  pausedHead: ['Forecast paused','Прогноз на паузі'],
+  pausedSub:  ['Your records stay as they are.','Твої записи лишаються як є.'],
+  pgSwitch:   ['Pregnancy','Вагітність'],
+  pgNote:     ['While this is on, the app sets no calorie deficit and no weight goal, and pauses the period forecast. It is kept with your cycle records.',
+               'Поки це ввімкнено, застосунок не ставить дефіциту калорій і цілі за вагою та зупиняє прогноз місячних. Зберігається разом із записами циклу.'],
 });

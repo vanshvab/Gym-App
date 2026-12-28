@@ -52,7 +52,7 @@ function device(worker,env,token,o){
   const src=['public/js/core/dates.js','public/js/core/store.js','public/js/core/private.js','public/js/data/api.js','public/js/data/sync.js','public/js/domain/water.js','public/js/data/consent.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+'\n;globalThis.__x={get ST(){return ST},set ST(v){ST=v},syncNow,save,CL,dropRec,isGone,PRIV:()=>PRIV,psave:typeof psave!=="undefined"?psave:null,'+
-    'waterAdd,waterDrop,undoWater,waterOf,setWaterOn,addPeriod,removePeriod,setPrivDay,privDay,setCycle,hasCycle,ploadPrivate,privAskDue,consentSet,consentLoad};',ctx);
+    'waterAdd,waterDrop,undoWater,waterOf,setWaterOn,addPeriod,removePeriod,setPrivDay,privDay,setCycle,hasCycle,ploadPrivate,privAskDue,consentSet,consentLoad,setPregnant};',ctx);
   const X=ctx.__x; X.mem=mem;
   if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};const v=(o&&o.v)||'2';X.CL().consent={sync:{granted:true,at:1,v},ai:{granted:true,at:1,v},cycle:o&&o.cycle===false?null:{granted:true,at:1,v:'1'}};X.save()}
   return X;
@@ -294,6 +294,35 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is(A.PRIV().periods,['2016-09-24','2016-11-01','2016-12-24'],'A');
     is(B.PRIV().periods,['2016-09-24','2016-11-01','2016-12-24'],'B');
     is(B.privDay('2016-11-02'),{flow:3});
+  });
+
+  /* 28 Dec, the pregnancy mark (domain/cycle.js pregNow). The mark of a file sits on a period, and the store kept only
+     `true`: a mark taken off on one phone came straight back from the other. Her answer is a stamped value of its own
+     (cycle.pg), so "not pregnant" travels and a device that never heard of it cannot hand the old state back. */
+  t('"This is not right" on the phone still stands after the laptop, which never heard of it, pushes its old copy',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.setCycle(true); A.addPeriod('2016-12-24'); A.PRIV().preg['2016-12-24']=true; A.psave(); await A.syncNow(true);
+    await B.syncNow(true); is(B.PRIV().preg,{'2016-12-24':true},'ASSUMPTION BROKEN: the mark did not reach the laptop');
+    A.setPregnant(false); const said=A.PRIV().pg.since; await A.syncNow(false);
+    /* the laptop changes something else first, from the copy that still has no answer */
+    const C=W.dev(); C.ST.cycle=JSON.parse(JSON.stringify(B.ST.cycle)); C.addPeriod('2016-11-01'); await C.syncNow(false);
+    await B.syncNow(true); await A.syncNow(true);
+    is([A.PRIV().pg,B.PRIV().pg],[{on:false,since:said},{on:false,since:said}],'the answer was lost on one of them');
+    is(B.PRIV().periods,['2016-11-01','2016-12-24'],'and the other change was kept');
+    /* switched on again on the laptop, later: the later word wins on both */
+    await new Promise(r=>setTimeout(r,5)); B.setPregnant(true); await B.syncNow(false); await A.syncNow(true);
+    is(A.PRIV().pg.on,true,'the later answer did not travel');
+  });
+  t('"Pregnancy" switched on without the cycle\'s own yes stays on the phone: nothing of it is in the account',async()=>{
+    const W=await world({cycle:false}), A=W.dev({cycle:false}), B=W.dev({cycle:false});
+    A.ST.sessions=[sess('a1','2016-12-20')]; A.save();
+    A.setCycle(true); A.setPregnant(true);
+    is(A.PRIV().pg.on,true,'ASSUMPTION BROKEN: not kept on the phone'); is(A.ST.cycle.pg,undefined,'in the state that is pushed');
+    await A.syncNow(true);
+    const json=stored(W);
+    ok(json.indexOf('a1')>=0,'nothing was pushed at all, so this proves nothing');
+    ok(!/"pg"|preg/.test(json),'her word on a pregnancy reached the account without the cycle\'s consent');
+    await B.syncNow(true); is(B.PRIV().pg,null,'and the other device');
   });
 
   t('a period removed on one device stays removed on the other, and a later edit wins whole',async()=>{

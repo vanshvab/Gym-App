@@ -204,7 +204,7 @@ t('every place the app keeps the cycle in is one the server takes out',async()=>
     ok(cycleCut(st),h[0]); is(st.synclog,[{at:1,kept:'sessions',n:1,days:['2026-12-01']}],h[0]);
   }));
   const stamps=L.SYNC_DECISIONS.concat(L.SYNC_PICKS).filter(p=>p[0]==='cycle').map(p=>p.join('.'));
-  is(stamps,['cycle.has','cycle.ask']);
+  is(stamps,['cycle.has','cycle.ask','cycle.pg']);   // pg: her word on a pregnancy (28 Dec), cut with the rest below
   stamps.concat(stamps.map(k=>'pick:'+k),['rec:cyc:i:'+P1]).forEach(k=>{const o={stamps:{[k]:1,'water.on':1}};ok(cycleCut(o),k);is(o.stamps,{'water.on':1},k)});
   ok(cycleCut(probe)); is(at(probe,['cycle']),undefined);
   /* and a state without any of it is not touched */

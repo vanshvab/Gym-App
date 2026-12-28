@@ -57,6 +57,7 @@ const SCREEN_OF={
   'recap gym':'recap','recap weeks':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap','recapList years':'recapList',
   'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare','nd-share-sports':'shareSports',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
+  'phase-held':'phase','setHealth-pg':'setHealth',   // a pregnancy said in the cycle records: the card over the phase, the switch (28 Dec)
   'install-card':'viewTrain','sheet:install: steps':'viewTrain','sheet:install: a copy first':'viewTrain',   // ui/install-card.js
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'weekAn','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'eraseStart','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',

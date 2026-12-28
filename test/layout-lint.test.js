@@ -183,6 +183,10 @@ const SCREENS=[
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'phase-edit',go:"NAV=[];phaseSheet();phaseWeeks(1)"},                                  // changed: Save is there
   {id:'phase-look',go:"NAV=[];phaseSheet();phaseKind(PH.was==='bulk'?'maintain':'bulk')"},   // another goal, only looked at
+  /* a pregnancy said in the cycle records (28 Dec), for one drawing: the card with «This is not right» over the phase, and
+     the switch on Settings › Health & cycle. The records are put back at once: nothing is saved. */
+  {id:'phase-held',go:"window.__pv=window.__pv||JSON.stringify(PRIV);PRIV.cycle={has:true,asked:today()};PRIV.pg={on:true,since:today()};setTimeout(()=>{PRIV=JSON.parse(window.__pv)},0);NAV=[];phaseSheet()"},
+  {id:'setHealth-pg',go:"window.__pv=window.__pv||JSON.stringify(PRIV);PRIV.cycle={has:true,asked:today()};PRIV.pg={on:true,since:today()};setTimeout(()=>{PRIV=JSON.parse(window.__pv)},0);NAV=[{screen:'settings'},{screen:'setHealth'}]"},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
   ...require('./sweep.js').GY_SCREENS.map(([id,go])=>({id,go})),

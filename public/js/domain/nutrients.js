@@ -182,6 +182,12 @@ const nutName=d=>(typeof LANGUAGE==='function'&&LANGUAGE()==='en')?d.en:d.uk;
    and adolescents.
    @source S115 */
 const CAF_EFSA={day:400,dose:200,teenPerKg:3};
+/* In pregnancy 200 mg a day: Mattilsynet («Maksimal anbefalt mengde under graviditeten er 200 mg daglig»),
+   the NHS and EFSA 2015 give the same figure.
+   @source S532 */
+const CAF_PREG=200;
+/* The day's figure in force: the day's line and its colour read this, never CAF_EFSA.day itself. */
+const cafDayLimit=()=>typeof pregNow==='function'&&pregNow()?CAF_PREG:CAF_EFSA.day;
 /* The last caffeine at least 8 hours before the usual bedtime, and the
    difference in sleep the Patterns card needs before it says anything.
    @source S116 */

@@ -33608,6 +33608,104 @@
   "block": "periods",
   "view": "як є"
  },
+ "phase-held|button|About: For the calculation": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|About: When": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|Food, kcal": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|One week longer": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|One week shorter": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|Pace": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|Start": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|This is not right": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|select|Meals a day#": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|tab|Bulk": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|tab|Cut": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|tab|Recomposition / Maintenance": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|textbox|—": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
  "phase|button|About: For the calculation": {
   "tab": "food",
   "mode": null,
@@ -40697,6 +40795,41 @@
   "mode": null,
   "screen": "setFood",
   "block": "setFood",
+  "view": "як є"
+ },
+ "setHealth-pg|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
+ "setHealth-pg|button|I have a cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
+ "setHealth-pg|button|No cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
+ "setHealth-pg|button|Open the cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
+ "setHealth-pg|switch|Pregnancy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
   "view": "як є"
  },
  "setHealth|button|Back": {

@@ -412,7 +412,7 @@ function soCompHtml(d){
   const rows=(d&&Array.isArray(d.ing)?d.ing:[]).filter(x=>x.k!=='caffeine').map(x=>({k:x.k,n:x.n,amt:soNumTxt(x.amt),unit:x.unit}));
   const caf=d&&d.caf!=null?String(d.caf):'', cafOn=!!caf||!!(d&&CAF_SUPP_RX.test(d.n||'')), any=cafOn||rows.length>0;
   const hide=c=>c?' sohide':'';
-  const cn=cafOn&&cafMgOk(caf)?t('supp.ing.cafNote',{v:Math.round(+caf),pct:Math.round(+caf/CAF_EFSA.day*100),lim:CAF_EFSA.day}):'';
+  const cn=cafOn&&cafMgOk(caf)?t('supp.ing.cafNote',{v:Math.round(+caf),pct:Math.round(+caf/cafDayLimit()*100),lim:cafDayLimit()}):'';
   return'<div class="k-field socomp"><span class="k-flabel">'+esc(t('supp.comp.title'))+'</span>'+
     '<p class="tiny dim somsg socompnote'+hide(any)+'">'+esc(t('supp.comp.note'))+'</p>'+
     '<div class="k-list socomplist'+hide(!any)+'">'+
@@ -480,7 +480,7 @@ function soCompSync(root){
   const show=any&&!caf.classList.contains('sohide')&&cafMgOk(v);
   note.classList.toggle('sohide',!show);
   const old=root.querySelector('.socafold'); if(old)old.classList.toggle('sohide',!!show||caf.classList.contains('sohide'));
-  if(show)note.querySelector('span').textContent=t('supp.ing.cafNote',{v:Math.round(v),pct:Math.round(v/CAF_EFSA.day*100),lim:CAF_EFSA.day});
+  if(show)note.querySelector('span').textContent=t('supp.ing.cafNote',{v:Math.round(v),pct:Math.round(v/cafDayLimit()*100),lim:cafDayLimit()});
 }
 /* The rows as the model takes them: caffeine from its own field, the rest
    from so_ing; a row left without an amount is not one. */
@@ -761,7 +761,7 @@ function caffeineCard(){
   const ced=typeof cedOn==='function'&&cedOn('food');
   if(!cafCardOn()&&!ced)return'';
   const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), dq="'"+d+"'";
-  const c=caffeineDay(d), L=caffeineLate(d), bed=cafBed(d), lim=CAF_EFSA.day;
+  const c=caffeineDay(d), L=caffeineLate(d), bed=cafBed(d), lim=cafDayLimit();
   const over=c.mg>lim||c.items.some(function(x){return x.mg>CAF_EFSA.dose});
   const cut=cafHM(((bed-CAF_SLEEP_GAP)%1440+1440)%1440), late=!!(L&&L.late), p=Math.min(1,c.mg/lim);
   const status=t(late?'food.cafLatePill':'food.cafClear');
@@ -836,7 +836,7 @@ function cafQuick(id,d,again,own){
 }
 function cafAddedToast(e,from,d){
   const c=cafOfEntry(e), mg=c?Math.round(c.mg):0;
-  toast(t('food.cafAdded',{name:e.name,mg:mg}),{kind:'ok',icon:drinkIcon(e),sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:CAF_EFSA.day}),
+  toast(t('food.cafAdded',{name:e.name,mg:mg}),{kind:'ok',icon:drinkIcon(e),sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:cafDayLimit()}),
     action:{label:t('food.cafUndo'),fn:function(){undoAddFood(e);render()}}});
 }
 /* Where a typical figure came from, one key per kind. */
@@ -864,7 +864,7 @@ function caffeineInfo(d){
   });
   const big=c.items.filter(function(x){return x.mg>CAF_EFSA.dose});
   let h='<h3>'+esc(t('food.cafTitle'))+'</h3>'+(rows.length?uiList(rows):'')+
-    '<p class="sm'+(c.mg>CAF_EFSA.day?' cafover':'')+'">'+esc(t(c.mg>CAF_EFSA.day?'food.cafDayOver':'food.cafDay',{mg:fmtNum(c.mg),lim:CAF_EFSA.day}))+'</p>';
+    '<p class="sm'+(c.mg>cafDayLimit()?' cafover':'')+'">'+esc(t(cafDayLimit()!==CAF_EFSA.day?(c.mg>cafDayLimit()?'food.cafDayOverPg':'food.cafDayPg'):c.mg>CAF_EFSA.day?'food.cafDayOver':'food.cafDay',{mg:fmtNum(c.mg),lim:cafDayLimit()}))+'</p>';
   if(big.length)h+='<p class="sm cafover">'+esc(t('food.cafDoseOver',{mg:fmtNum(big[0].mg),lim:CAF_EFSA.dose}))+'</p>';
   if(late&&late.late)h+='<p class="sm cafover">'+esc(t('food.cafLateFood',{last:late.last,bed:late.bed,h:CAF_SLEEP_GAP/60}))+'</p>';
   h+='<p class="sm muted">'+esc(t('food.cafRule',{h:CAF_SLEEP_GAP/60,bed:cafHM(bed%1440),by:cafHM(((bed-CAF_SLEEP_GAP)%1440+1440)%1440)}))+'</p>'+
@@ -970,7 +970,7 @@ function cafMoreBack(id,own){
   if(!e)return;
   const from=caffeineDay(d).mg;
   haptic('tap');rmFood(safeId(e.id));cafMoreRefill();
-  toast(t('food.cafRemoved',{name:e.name}),{kind:'info',icon:'undo',sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:CAF_EFSA.day})});
+  toast(t('food.cafRemoved',{name:e.name}),{kind:'info',icon:'undo',sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:cafDayLimit()})});
 }
 function cafOwnSave(){
   const d=typeof foodDay==='function'?foodDay():today(), v=decNum(($('#caf_mg')||{}).value);

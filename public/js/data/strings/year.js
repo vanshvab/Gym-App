@@ -122,6 +122,7 @@ strings('year',{
   b_noroom:['At about {kg} kg calories cannot go lower: they are already at your lowest allowed amount.','За ваги близько {kg} кг калорії вже не можна зменшити: це найменша дозволена кількість.'],
   b_minor:['A cut can be planned from the age of 18.','Сушку можна планувати з 18 років.'],
   b_age:['A cut needs your date of birth first.','Для сушки спершу потрібна дата народження.'],
+  b_pregb:['A pregnancy is marked in your cycle records, so a bulk is not planned.','У записах циклу позначено вагітність, тому набір не планується.'],
   b_preg:['A pregnancy is marked in your cycle records, so a cut is not planned.','У записах циклу позначено вагітність, тому сушка не планується.'],
   b_fast:['The fast pace is for up to {max} weeks, and this is {n}. Choose a slower one or a shorter period.','Швидкий темп розрахований на {max} тижнів, а тут {n}. Вибери повільніший або коротший період.'],
   b_height:['Add your height to the profile: without it the app cannot tell how low a cut may go.','Додай зріст у профілі: без нього невідомо, до якої ваги можна планувати сушку.'],

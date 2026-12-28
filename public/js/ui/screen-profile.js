@@ -219,8 +219,13 @@ function viewSetHealth(){
   return uiScreen({title:t('set.health'),body:setBody([
     stGroup(t('set.cycle'),[stCheck(t('set.cycleYes'),asked&&has,"setCycleS('1')"),stCheck(t('set.cycleNo'),asked&&!has,"setCycleS('0')")],
       has&&typeof cycleWhereNote==='function'?cycleWhereNote():''),
-    has?stGroup('',[stRow({label:t('cycle.openRow'),onclick:"go('cycle')",attr:'data-cycle="settings"'})]):''].filter(Boolean))});
+    has?stGroup('',[stRow({label:t('cycle.openRow'),onclick:"go('cycle')",attr:'data-cycle="settings"'})]):'',
+    /* her own word on a pregnancy (core/private.js setPregnant): on, the app sets no pace for weight and pauses the forecast */
+    has&&typeof pregNow==='function'?stGroup('',[stSwitch(t('cycle.pgSwitch'),pregNow(),'setPregS','','','data-cycle="pg"')],t('cycle.pgNote')):''].filter(Boolean))});
 }
+/* On: a cut or a bulk that runs becomes maintenance at once (domain/nutrition.js phaseHoldCheck). Off: nothing is
+   started again and nothing is said; a phase is the person's own tap. */
+function setPregS(v){setPregnant(v==='1');if(v==='1'&&phaseHoldCheck())save();render()}
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
 /* Off is stored as false, never as a missing field (CLAUDE.md, State). */

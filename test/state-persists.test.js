@@ -64,6 +64,15 @@ const CONTROLS=[
    do:"ST.settings.rest=150;save();setSheet();go('setTrain');document.querySelector('#p_rest').click();document.querySelector('#view .st-step .istep button:last-of-type').click()",
    read:"({r:ST.settings.rest})",
    also:x=>is(x.r,165,'2:30 and one 15-second step is 2:45 = 165 s')},
+  /* the cycle's own switch (28 Dec, option B): Settings › Health & cycle › Pregnancy, on and then off again. Off is her
+     answer, a value in the cycle records, and must be there after a reload (a missing field would let a file's mark back).
+     This table shares one state, and "on" holds every phase at maintenance, which the rows of the phase below could not
+     survive: so the food state is put back here, and "on" with its hold has its own real reload in test/pregnancy-screen.test.js.
+     Before the row that answers "No cycle", which is the answer that row leaves. */
+  {name:'"Pregnancy" switched on and off again on Settings › Health & cycle',
+   do:"const keep=JSON.stringify(ST.food),goal=ST.profile.goal;setCycle(true);setSheet();go('setHealth');document.querySelector('#view [data-cycle=\"pg\"]').click();const on=pregNow();document.querySelector('#view [data-cycle=\"pg\"]').click();ST.food=JSON.parse(keep);ST.profile.goal=goal;ST.__pgWasOn=on;save()",
+   read:"({was:ST.__pgWasOn,pg:PRIV.pg?{on:PRIV.pg.on,day:PRIV.pg.since===today()}:null,held:pregNow()})",
+   also:x=>is(x,{was:true,pg:{on:false,day:true},held:false},'her "off" was not kept as a value')},
   {name:'the cycle answered No cycle on Settings › Health & cycle',
    do:"ST.profile.sex='f';save();setSheet();go('setHealth');document.querySelectorAll('#view .st-ck')[1].click()",
    read:"({a:!!cycleAsked(),h:!!hasCycle()})",
