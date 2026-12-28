@@ -4,6 +4,10 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 28 Dec: the bike's programs and Today card (Ivan's yes, 05:13 UTC, to the picture bike-2026-12-28)
+- `SPD_ON` holds `'bike'`, and its place is Outside or Indoor trainer (`bike.place`, separate from `run.place`). Programs are tiles with the To a race / No start / Mine tabs.
+  With no start: your own 50/100 km ride, ride regularly, your own goal. There is no "from zero" for the bike.
+
 ## 28 Dec: running with no start, and a trail (Ivan's yes to the picture nostart-trail-2026-12-28: «Так, напевно, роби професійно»)
 - `domain/start-free.js` holds the counting; `ui/screen-free.js` holds the screens; and there are small hooks in `domain/start-plan.js` (`stpMake` `up`/`solo`, `stpSizes` trail, `stpAgain`,
   `stpAsk`, `stpOk`) and in `ui/screen-start*.js` / `sport-day-card.js`. `prep.free` is `'c25k' | 'base' | 'solo' | ''`, and a trail is `goal.up > 0`.
