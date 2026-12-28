@@ -31,6 +31,11 @@ Zone files (docs/team/owners.md): `domain/learn*.js`, `domain/muscle-rest.js` (a
   easier; food reads the open illness; a hand swap warns beside a key day. Full list: `docs/team/specs/one-week.md`.
 - Check 1 on the same 5,000 seeds, first report -> now: both long ones on one day 1,408 -> 0 people; hard on the other's
   long day 55 -> 23; hard on hard the same day 866 -> 0; hard back to back 1,999 -> 0; fast over the level's count 417 -> 0.
+- A start of another sport is asked about to the end of the plan. First 2,000 seeds (1,730 people, 1,783 starts): a key
+  workout of the other plan on the start's day 263 by default -> 0 when the person taps yes; on the eve 153 -> 0.
+  OPEN, to look at before shipping: after those recounts the check's single-plan rules break in 46 plans of 3,460 (a
+  week over the growth limit against the last full one) and 32 (four full weeks running). The recount is `stpAgain`,
+  the same one the Recount button uses; whether the measure or the recount is at fault is not worked out.
 - Decisions taken by the coordinator, not yet seen by Ivan: all of the above. Nothing is pushed.
 - Open: `ui-inventory` not run to its end (the heavy slot was held by other sessions) and its baseline not grown for the
   new buttons; layout-lint, a11y-lint, nav-back, typing-survives, state-persists and the full suite not run.
