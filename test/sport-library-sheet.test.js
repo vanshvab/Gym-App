@@ -87,6 +87,14 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await run('other');await pg.click('#cd_entry');eq(await top(),'cstart');
       if(await E(()=>document.querySelectorAll('.cd-tile').length)<3)throw new Error('too few to choose from');
     });
+    await t('['+lang+'] a ride planned for today: the page’s Start names it and runs it, and so does its own page',async()=>{
+      await run('bike');await E(()=>{calPut({date:today()},stwFromTpl('endurance','bike'));NAV=[];render()});
+      const name=await E(()=>calName(calList()[0]));
+      if(!(await pg.textContent('#cd_entry')).includes(name))throw new Error('Start does not name the plan: '+await pg.textContent('#cd_entry'));
+      await pg.click('#cd_entry');eq(await E(()=>[NAV[NAV.length-1].screen,NAV[NAV.length-1].params.plan===calList()[0].id,cardioPicked('bike').k]),['cstart',true,'ride']);
+      await E(()=>{NAV=[];render();go('calItem',{id:calList()[0].id})});await pg.click('#calitem_go');
+      eq(await E(()=>NAV[NAV.length-1].params.plan===calList()[0].id),true);await E(()=>{NAV=[];render()});
+    });
     await t('['+lang+'] on a wide screen the week and the last workouts stand left, the profile right; Start heads the page',async()=>{
       await pg.setViewportSize({width:1440,height:900});
       await E(()=>{DKS_ON=false;closeSheet();ST.cal={};ST.activities=[];for(let i=0;i<8;i++)addAct({type:'bike',dist:20,dur:50,date:addDays(today(),-i*2)});save();viewSet('sport.scope','bike');NAV=[];setTab('train');render()});

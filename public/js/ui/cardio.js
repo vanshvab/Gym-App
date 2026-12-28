@@ -57,7 +57,8 @@ const cardioPlaceNow=()=>{const p=viewOf('cardio.place','gym');return CARDIO_PLA
 const cardioPickKey=mode=>'cardio.pick.'+(mode||cardioPlaceNow());
 function cardioPicked(mode){
   const all=mode?cardioOf(mode):cardioAt(cardioPlaceNow()), v=viewOf(cardioPickKey(mode),'');
-  return all.find(c=>c.k===v)||all[0];
+  /* nothing chosen yet: «Start a run» means a run outdoors, as Strava and Nike Run Club start one; a machine is one tap away (28 Dec) */
+  return all.find(c=>c.k===v)||(mode&&all.find(c=>c.at.indexOf('out')>=0||c.at.indexOf('pool')>=0))||all[0];
 }
 function cardioPick(mode,k){viewSet(cardioPickKey(mode),k);haptic('tap');render()}
 function cardioPlaceSet(p){viewSet('cardio.place',p);render()}

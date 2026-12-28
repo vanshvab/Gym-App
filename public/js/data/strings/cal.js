@@ -140,6 +140,7 @@ strings('cal',{
   added:      ['Added: {date}','Додано: {date}'],
   /* a ready or a saved workout, looked at before it goes anywhere */
   startNow:   ['Start now','Почати зараз'],
+  startThis:  ['Start: {name}','Почати: {name}'],
   tomorrow:   ['Tomorrow','Завтра'],
   editCopy:   ['Change a copy','Змінити копію'],
   wGone:      ['This workout is no longer saved','Цього тренування вже немає серед збережених'],

@@ -91,7 +91,18 @@ function sportPlan(sc,day){
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */
 function sportGo(sc,day){
-  return'<div class="k-stack" id="sportgo">'+(day&&day.start?'':cardioEntry(sc))+sportLogRow(sc)+'</div>';
+  return'<div class="k-stack" id="sportgo">'+(day&&day.start?'':sportToday(sc)||cardioEntry(sc))+sportLogRow(sc)+'</div>';
+}
+/* A workout of this sport planned for today and not done yet: Start runs that one, named, so the run is the plan done (as the
+   Today card of Runna or TrainerRoad does). One per day is offered; the calendar holds the rest. '' when there is none. */
+function sportPlanToday(sc){
+  const T=today();if(!CARDIO_MODE_GO[sc]||sc==='other')return null;
+  const L=calLink(T).by;
+  return calList().filter(x=>!x.off&&!x.skip&&!x.fact&&x.date===T&&x.sport===sc&&x.src!=='meso'&&!(L[x.id]||{}).fact).sort((a,b)=>(a.t==null?1e4:a.t)-(b.t==null?1e4:b.t))[0]||null;
+}
+function sportToday(sc){
+  const x=sportPlanToday(sc), r=smoRun(); if(!x||r)return'';
+  return'<div class="k-stack endact">'+uiBtn(t('cal.startThis',{name:calName(x)}),"cardioOpen({mode:'"+sc+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(sc)+' id="cd_entry"')+'</div>';
 }
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
    what is done, so it is the quiet button under Start. */

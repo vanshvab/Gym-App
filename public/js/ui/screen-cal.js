@@ -162,7 +162,10 @@ function viewCalItem(p){
   const later=x.ser?calList().filter(y=>y.ser===x.ser&&y.date>x.date&&!y.skip).length:0;
   if(later)act.push(uiRow({raw:true,pic:uiPic('trash'),label:esc(t('cal.delSer')),sub:esc(t('cal.delSerSub',{n:later+1})),onclick:'calDel('+key+',1)'}));
   if(act.length)blocks.push(uiList(act));
-  return uiScreen({title:esc(calName(x)),body:sportIn(x.sport,uiBlocks(blocks)),bar:start?uiBtn(t('cal.start'),"startDay('"+safeId(m.id)+"',"+x.meso.d+','+x.meso.w+')','primary'):''});
+  /* a ride, run or swim of today not done yet starts from its own page too, tied to it (28 Dec) */
+  const go=!start&&!x.est&&!f&&!x.skip&&x.src!=='meso'&&x.date===today()&&CARDIO_MODE_GO[x.sport]&&x.sport!=='other'&&!smoRun();
+  return uiScreen({title:esc(calName(x)),body:sportIn(x.sport,uiBlocks(blocks)),bar:start?uiBtn(t('cal.start'),"startDay('"+safeId(m.id)+"',"+x.meso.d+','+x.meso.w+')','primary'):
+    go?uiBtn(t('cal.startNow'),"cardioOpen({mode:'"+x.sport+"',plan:"+calArg(x.id)+"})",'primary cd-go',sportAttr(x.sport)+' id="calitem_go"'):''});
 }
 function calPick(id,k,fid){
   const x=calGet(id), was=x.fact, f=k?calFacts(x.date,x.date).find(y=>y.k===k&&safeId(y.id)===fid):null;
