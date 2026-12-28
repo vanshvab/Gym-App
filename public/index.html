@@ -6051,6 +6051,9 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-it,.cal-tpl{display:flex;flex-direction:column;justify-content:center;gap:5px;width:100%;min-height:var(--tap);padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 .cal-tpl{padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);background:var(--tile)}
 .cal-it small,.cal-tpl small{font-size:12px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+/* a workout of the library that already stands in the calendar (Ivan, 28 Dec: «Маркери, типу, то збережено, то додано») */
+.cal-on{display:flex;align-items:center;gap:var(--sp-1);color:var(--fg)}.cal-tpl small.cal-on{color:var(--fg)}
+#sportgo>.endact{margin:0}
 .cal-t{display:flex;align-items:center;gap:var(--sp-2);min-width:0}.cal-t b{flex:1;min-width:0;font-size:var(--fs-md);line-height:1.25;overflow-wrap:anywhere}
 .cal-ic{flex:none;display:grid;color:var(--sport,var(--acc))}
 .cal-plus{flex:none;display:grid;place-items:center;width:var(--tap);height:var(--tap);margin-right:-8px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--fg-2)}
@@ -6087,6 +6090,8 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-of h3{margin:0 0 var(--sp-3);font-size:18px}.cal-pn{padding-block:var(--sp-1)}.cal-pi+.cal-pi{border-top:1px solid var(--line)}
 /* On a computer the main button is as wide as a button, not as the page. */
 @media(min-width:768px){#sportplan>.k-stack>.k-btn{align-self:flex-start;width:auto;min-width:240px}}
+/* Start and logging a finished one: buttons as wide as buttons, side by side, on a wide screen (24 Dec: «головна кнопка на всю ширину завелика») */
+@media(min-width:768px){#sportgo{flex-direction:row;flex-wrap:wrap;align-items:center}#sportgo>.endact>.k-btn{width:auto;min-width:240px}}
 .cal-pr{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:60px;padding:var(--sp-2) 0;border:0;background:none;color:inherit;font:inherit;text-align:left}.cal-pr>svg{flex:none;color:var(--fg-2)}
 .cal-pt{flex:1;min-width:0}.cal-pt b{display:block;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cal-pt small{display:block;margin-top:2px;font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .cal-pb{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);padding:var(--sp-1) 0 var(--sp-3)}.cal-pb .k-btn{width:100%}
@@ -7930,6 +7935,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .dkwide>.k-blk>#sportplan>.k-stack{flex-direction:row;align-items:center;gap:var(--sp-4)}
   .dkwide>.k-blk>#sportplan>.k-stack>.k-btn{align-self:center;flex:none}
   .dkwide>.k-blk>#sportplan>.k-stack>.k-list{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .dkwide>.k-blk>#sportplan>.k-list{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   /* A strip that a finger swipes stands open: a mouse has no swipe. */
   .dkopen>.hstrip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;overflow:visible}
   .dkopen>.hstrip>*{width:auto;min-width:0;margin:0}

@@ -66,7 +66,7 @@ for(const sc of ['bike','run','swim'])if(!only||only==='bike')jobs.push(async()=
   for(const full of [0,1]){
     await go(P,"DKS_ON=false;NAV=[];TAB='train';viewSet('sport.scope','"+sc+"');ST.cal={};"+(full?"calPut({date:today()},stwFromTpl('endurance','"+sc+"'))":''));
     await t(sc+(full?' with a plan today':' with nothing today')+': the main button is as wide as a button, the calendar as the page',async()=>{
-      const r=await pg.evaluate(()=>{const w=e=>Math.round(e.getBoundingClientRect().width), b=document.querySelector('#sportplan .k-btn');return{b:w(b),h:Math.round(b.getBoundingClientRect().height),cal:w(document.querySelector('.calb')),page:w(document.querySelector('.k-segbar')),
+      const r=await pg.evaluate(()=>{const w=e=>Math.round(e.getBoundingClientRect().width), b=document.querySelector('#sportgo .k-btn');return{b:w(b),h:Math.round(b.getBoundingClientRect().height),cal:w(document.querySelector('.calb')),page:w(document.querySelector('.k-segbar')),
         first:b.getBoundingClientRect().bottom<innerHeight,today:!!document.querySelector('.dkx .cal-head')}});
       ok(r.b>=160&&r.b<=320&&r.h>=44&&r.cal===r.page&&r.cal>1000&&r.first&&r.today===!!full,JSON.stringify(r))});
   }
