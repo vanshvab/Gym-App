@@ -408,6 +408,7 @@ const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski'));
 const grAt=(scr,par)=>nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}},{screen:'"+scr+"',params:"+(par||'{}')+"}]");
 const grId=k=>"{id:gearThings().find(function(x){return x.kind==='"+k+"'}).id}";
+const docAt=cc=>nd("window.__lz=window.__lz||locZone;locZone=()=>'Etc/UTC';setTimeout(()=>{locZone=window.__lz},0);ST.profile.loc={country:'"+cc+"',city:'',cityUk:'',cityId:0,source:'list',confirmed:1,at:1,checkedAt:Date.now()};TAB='me';NAV=[{screen:'myBody',params:{}},{screen:'doctor',params:{}}]");
 const ND_SCREENS=[
   /* the sports of a month as a picture (ui/share-sports.js) */
   ['nd-share-sports',  nd("viewSet('share.sp.r','m');viewSet('share.sp.fig','');SHSP_OFF=0;NAV=[{screen:'shareSports',params:{}}];TAB='prog'")],
@@ -625,6 +626,9 @@ const ND_SCREENS=[
   ['nd-cycle-health',  nd(CYCLE_ON+"NAV=[];TAB='health'")],
   ['nd-cycle-more',    nd(CYCLE_ON+"NAV=[];TAB='me'")],
   ['nd-cycle-off',     nd("setCycle(false);if(window.__sex0!==undefined)ST.profile.sex=window.__sex0;NAV=[{screen:'cycle'}]")],
+  /* when to see a doctor (ui/screen-doctor.js): with the two calls, and in a country whose numbers are not known */
+  ['nd-doctor',        docAt('NO')],
+  ['nd-doctor-local',  docAt('US')],
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);
