@@ -3797,6 +3797,8 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .k-hmid{flex:1 1 auto;min-width:0;display:grid}.k-hmid .k-htitle{line-height:22px}
 .plt-state{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:17px;font-size:14px;line-height:17px;color:var(--fg-2);white-space:nowrap}
 .plt-state>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@keyframes pltin{from{opacity:0}}
+@media (prefers-reduced-motion:no-preference){.plt-state.new{animation:pltin .18s ease-out}}
 .k-screen:has(.plr) .k-headr{gap:0}.k-screen:has(.plr) .k-back{flex:none;min-width:var(--tap)}
 .ptiles .iconbtn[data-ml] svg{transform:scaleX(-1)}
 .plt-ar{display:flex}.plt-ar[data-dn]{transform:rotate(180deg)}
