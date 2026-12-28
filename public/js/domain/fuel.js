@@ -88,7 +88,7 @@ function fuelWeekKinds(ws){const r=fuelWeekWhy(ws), o={};Object.keys(r).forEach(
    min: minutes of endurance work behind it, load: the Load. */
 function fuelWeekWhy(ws){return stMemo('fuelWeekWhy',[ws],function(){return fuelWeekKindsCalc(ws)})}
 function fuelWeekKindsCalc(ws){
-  const plan=weekTrainPlan(ws), t=today(), out={}, ill=typeof illNow==='function'&&!!illNow();
+  const plan=weekTrainPlan(ws), t=today(), out={};
   const hasLoad=typeof loadDays==='function', one=typeof wkoWeek==='function'?wkoWeek(ws):null;
   let L={};
   if(hasLoad){
@@ -127,10 +127,6 @@ function fuelWeekKindsCalc(ws){
         if(FUEL_ORDER.indexOf(pk)>=FUEL_ORDER.indexOf(want)){src='plan';min=P.min;load=P.load}
         want=fuelMax(want,pk);
       }
-      /* an illness that still lasts is one stop for every module (domain/ill.js illNow; check 5 point 5: food gave a
-         training day on 14 of 30 ill days): until the person says they are better no coming day is fed as a workout
-         that will not be done. What is done all the same counts as done. */
-      if(ill){want='rest';src='ill';min=0;load=0}
       k=done?fuelMax(done,want):want;
       if(done&&FUEL_ORDER.indexOf(done)>=FUEL_ORDER.indexOf(want)&&done!=='rest'){src='done';min=end;load=loadOn(d)}
     }
