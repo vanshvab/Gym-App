@@ -53,20 +53,22 @@ function viewEndur(sc){
     '<h3 class="endname">'+esc(actCalled(td))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
-  /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then logging, form and the profile. */
+  /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then the profile. */
   if(day)parts.push(day.html);
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
-  if(day)parts.push(...day.more);
+  /* Form and Fitness stand right under what is done today, on every sport the same: under the card of a plan's day, else under Start
+     (Ivan, 28 Dec, of the form and fatigue chart: «Воно має бути»; they stood under the history, 1500 px down). */
+  const form=sc==='other'?'':formTiles(sc);
+  if(day)parts.push(form,...day.more);
   /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
      comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
-  parts.push(sportGo(sc,day),plan.next,sportPlan(sc,day),calBlock(sc));
+  parts.push(sportGo(sc,day),day?'':form,plan.next,sportPlan(sc,day),calBlock(sc));
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
   if(list.length)parts.push(endurWeek(list,sc),'<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
-      (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
-  if(sc!=='other')parts.push(formTiles(sc,1));
+      (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>'+(sc==='other'?'':formSoonCard(sc)));
   parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),
@@ -160,7 +162,7 @@ function ndSoon(text){
 function viewFoodTab(as){
   const sc=as||scopeOf('food.scope',FOOD_SCOPES,'log');
   const bar=uiScope({key:'food.scope',items:scopeItems(FOOD_SCOPES),cur:sc,label:t('nd.scFood')});
-  return bar+(as?'<div class="k-head">'+uiBack()+'</div>':'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRcpCatalogue());
+  return bar+(as?uiBackRow():'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRcpCatalogue());
 }
 /* Under the catalogue (ui/screen-recipes.js): the person's own dishes (a saved food made of parts, ui/screen-food.js), each
    opening its recipe; a new one starts an empty recipe. */
@@ -178,7 +180,9 @@ function viewAnalytics(){
   else if(sc==='all')h=uiBlocks([progVolBlock(),recapEntry(),progStrip('all'),activityCard(),actWeekCard(),formTiles('all'),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
   else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
-  return bar+h;
+  /* the first-time tip (ui/guide.js): Analytics before the third workout */
+  const tip=sc==='gym'||sc==='all'?guideTipProg():'';
+  return bar+(tip?'<div class="gd-tipwrap">'+tip+'</div>':'')+h;
 }
 /* Time by week as columns: a scale on the left (0, half, top in hours), the hours written above each column, and a
    tap on a column — or the week's label — reads that week out underneath ("Week of 7 Dec · 1.7 h").

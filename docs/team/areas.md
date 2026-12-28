@@ -39,7 +39,7 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 
 ## 🏋 Training and catalogue
 - `domain/catalog.js` (in queue order), `exercise-*.js`, `training.js`, `meso.js`, `session*.js`, `plan-*.js`, `programs.js`, `swap.js`, `warmup.js`, `week-*.js`, `stations.js`, `draft.js`, `deload*.js`, `stimulus.js`, `muscle*.js`, `records.js`, `strength.js`
-- `ui/screen-train.js`, `screen-strength.js`, `screen-finish.js`, `screen-meso.js`, `screen-plans.js`, `screen-exercise.js`, `screen-swap.js`, `screen-draft.js`, `plan-*.js`, `workout-bar.js`
+- `ui/screen-train.js`, `screen-strength.js`, `screen-finish.js`, `screen-meso.js`, `screen-plans.js`, `screen-exercise.js`, `screen-swap.js`, `screen-doctor.js` (with `domain/doctor.js`), `screen-draft.js`, `plan-*.js`, `workout-bar.js`
 - `data/ex-images.js` (in queue order)
 
 ## ⌚ Import (Garmin, Hevy, PDF programs)
