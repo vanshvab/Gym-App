@@ -1,9 +1,9 @@
 /* OVERHUMAN — the cycle where the rest of the app shows it (rule E)
 
-   The four places a logged cycle reaches outside its own screen, each on real
-   data put together: the real Period Calendar history (through the real
+   The four places a logged cycle reaches outside its own screen, each on
+   data put together: the Period Calendar history (a made-up person, through the real
    reader into the real private store) and the real weigh-ins
-   (hevy-bodyweight-anon.json), with the clock frozen.
+   (bodyweight.json), with the clock frozen.
      the weight chart   a red mark on a first day, a grey one on a weigh-in
                         taken on a water day — sorted again here by hand;
      the Today strip    one card: the cycle day and what comes next;
@@ -15,7 +15,7 @@
      node test/cycle-app-links.test.js                                       */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const REAL=path.join(__dirname,'fixtures','real');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const initSqlJs=require(path.join(ROOT,'vendor','sqljs-1.17.0','sql-wasm.js'));
 const FILES=['core/dates.js','core/store.js','core/lang.js','data/strings/cycle.js','core/private.js','data/zip.js','domain/cycle.js','data/cycle-import.js','ui/screen-cycle.js'];
 function boot(nowIso,lang){
@@ -47,13 +47,13 @@ async function her(nowIso,lang,opts){
     r.periods.forEach(p=>{A.addPeriod(p.start);if(p.end){A.PRIV.ends[p.start]=p.end}});}
   return{A,r};
 }
-const BW=JSON.parse(fs.readFileSync(path.join(REAL,'hevy-bodyweight-anon.json'),'utf8')).weighins;
+const BW=JSON.parse(fs.readFileSync(path.join(MADE,'bodyweight.json'),'utf8')).weighins;
 
 t('weight chart: a first-day mark in the cycle\'s own colour (it was red, the colour that judges: audit C19), a grey one on each water-day weigh-in',async()=>{
-  const {A,r}=await her('2026-04-26');
-  /* the real weigh-ins, the last on 26 Apr; and one more placed on the first day itself, 25 Apr */
-  const pts=BW.map(w=>({date:plus('2026-04-26',-w.daysAgo),v:w.kg})).reverse().concat([]);
-  pts.splice(pts.length-1,0,{date:'2026-04-25',v:83});
+  const {A,r}=await her('2026-04-22');
+  /* the real weigh-ins, the last on 22 Apr; and one more placed on the first day itself, 21 Apr */
+  const pts=BW.map(w=>({date:plus('2026-04-22',-w.daysAgo),v:w.kg})).reverse().concat([]);
+  pts.splice(pts.length-1,0,{date:'2026-04-21',v:83});
   const starts=r.periods.map(p=>p.start);
   const want=[];
   pts.forEach((p,i)=>{
@@ -64,45 +64,45 @@ t('weight chart: a first-day mark in the cycle\'s own colour (it was red, the co
   ok(want.some(m=>m.c==='var(--cy-bar)')&&want.some(m=>m.c==='var(--fg-3)'),'both kinds of mark should be on this data: '+JSON.stringify(want));
 });
 t('Cycle tile on Today: day 2 is the period; later the next period as a range of days, in both languages',async()=>{
-  let {A}=await her('2026-04-26');
+  let {A}=await her('2026-04-22');
   let c=A.cycleTile(); is([c.id,c.value,c.sub],['cycle','Day 2','Period']);
   ({A}=await her('2026-05-10'));
-  /* forecast 5 Jun, range 25 May – 19 Jun (41 days, 11 early to 14 late, worked by hand in test/cycle-import.test.js); from 10 May: 15 and 40 days; line 16/41 (no ring: Ivan, 14 Dec, no circles in the cycle; audit C8) */
-  c=A.cycleTile(); is([c.value,c.sub],['Day 16','Next period in 15–40 days']);
-  ok(Math.abs(c.viz.line-16/41)<1e-12&&c.viz.ring===undefined,'line '+c.viz.line);
+  /* forecast 4 Jun, range 26 May – 16 Jun (44 days, 9 early to 12 late, worked by hand in test/cycle-import.test.js); from 10 May: 16 and 37 days; line 20/44 (no ring: Ivan, 14 Dec, no circles in the cycle; audit C8) */
+  c=A.cycleTile(); is([c.value,c.sub],['Day 20','Next period in 16–37 days']);
+  ok(Math.abs(c.viz.line-20/44)<1e-12&&c.viz.ring===undefined,'line '+c.viz.line);
   ({A}=await her('2026-05-10','uk'));
-  is(A.cycleTile().sub,'Наступні місячні через 15–40 днів');
+  is(A.cycleTile().sub,'Наступні місячні через 16–37 днів');
   ({A}=await her('2026-05-28'));
-  is(A.cycleTile().sub,'Next period within 22 days');          // range already open (25 May), ends 19 Jun
+  is(A.cycleTile().sub,'Next period within 19 days');          // range already open (26 May), ends 16 Jun
   ({A}=await her('2026-06-20'));
-  is(A.cycleTile().sub,'15 days past the forecast');           // due 5 Jun, range to 19 Jun
+  is(A.cycleTile().sub,'16 days past the forecast');           // due 4 Jun, range to 16 Jun
   /* the figure is the cycle screen's own: the forecast's day */
   is(A.cycleTile().value,'Day '+A.cycPredict(A.cycleModelNow(),'2026-06-20').day);
 });
 t('tape check-in: a note only on a water day',async()=>{
   const {A}=await her('2026-05-10');
-  ok(A.cycleTapeNote('2026-04-21').length>0,'21 Apr is 4 days before 25 Apr');
-  is(A.cycleTapeNote('2026-04-19'),'','19 Apr is 6 days before');
-  is(A.cycleTapeNote('2026-04-27'),'','27 Apr is day 3');
-  is([A.cycleIsWaterDay('2026-04-21'),A.cycleIsWaterDay('2026-04-19'),A.cycleIsWaterDay()],[true,false,false],'the yes/no for the check-in');
+  ok(A.cycleTapeNote('2026-04-17').length>0,'17 Apr is 4 days before 21 Apr');
+  is(A.cycleTapeNote('2026-04-15'),'','15 Apr is 6 days before');
+  is(A.cycleTapeNote('2026-04-23'),'','23 Apr is day 3');
+  is([A.cycleIsWaterDay('2026-04-17'),A.cycleIsWaterDay('2026-04-15'),A.cycleIsWaterDay()],[true,false,false],'the yes/no for the check-in');
 });
-t('weekly report: the week of 20–26 Apr held 7 water days; 4–10 May none',async()=>{
+t('weekly report: the week of 16–22 Apr held 7 water days; 4–10 May none',async()=>{
   const {A}=await her('2026-05-10');
-  is(A.cycleWeekNote('2026-04-20','2026-04-26'),'7 days of this week were just before or at the start of a period: water can lift the scale, so the weight is read with care.');
+  is(A.cycleWeekNote('2026-04-16','2026-04-22'),'7 days of this week were just before or at the start of a period: water can lift the scale, so the weight is read with care.');
   is(A.cycleWeekNote('2026-05-04','2026-05-10'),'');
-  const w=A.cycWeekContext(A.cycleModelNow(),A.cycPredict(A.cycleModelNow(),'2026-05-10'),'2026-04-20','2026-04-26');
-  is([w.luteal,w.period,w.water],[5,2,7]);                      // 20–24 Apr luteal, 25–26 Apr period
+  const w=A.cycWeekContext(A.cycleModelNow(),A.cycPredict(A.cycleModelNow(),'2026-05-10'),'2026-04-16','2026-04-22');
+  is([w.luteal,w.period,w.water],[5,2,7]);                      // 16–20 Apr luteal, 21–22 Apr period
 });
 t('nothing for someone who has not said she has a cycle, and no date handed out',async()=>{
   const {A}=await her('2026-05-10','en',{noCycle:true});
-  is([A.cycleMarks([{date:'2026-04-25',v:1}]),A.cycleTile(),A.cycleTapeNote('2026-04-25'),A.cycleWeekNote('2026-04-20','2026-04-26')],[[],null,'','']);
+  is([A.cycleMarks([{date:'2026-04-21',v:1}]),A.cycleTile(),A.cycleTapeNote('2026-04-21'),A.cycleWeekNote('2026-04-16','2026-04-22')],[[],null,'','']);
   const B=(await her('2026-05-10')).A;
-  ok(!/\d{4}-\d{2}-\d{2}/.test(JSON.stringify(B.cycleTile())+B.cycleWeekNote('2026-04-20','2026-04-26')+B.cycleTapeNote('2026-04-21')),'a date in what is handed out');
+  ok(!/\d{4}-\d{2}-\d{2}/.test(JSON.stringify(B.cycleTile())+B.cycleWeekNote('2026-04-16','2026-04-22')+B.cycleTapeNote('2026-04-17')),'a date in what is handed out');
 });
 
 (async()=>{
   SQL=await initSqlJs({locateFile:f=>path.join(ROOT,'vendor','sqljs-1.17.0',f)});
-  BYTES=new Uint8Array(fs.readFileSync(path.join(REAL,'period-calendar-deidentified.pc')));
+  BYTES=new Uint8Array(fs.readFileSync(path.join(__dirname,'fixtures','made','period-calendar.pc')));
   for(const [n,f] of tests){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
   console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

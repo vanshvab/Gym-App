@@ -85,11 +85,11 @@ const {SHR_SCREENS,SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=requir
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 /* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
-   keeps what was there and puts in the owner's two real tapes (tape-ivan.json, as days before today), with the
+   keeps what was there and puts in the two newest made-up tapes (made/tape.json, as days before today), with the
    reminder off so the Body screen shows the card and not the reminder's day picker; RC_UNDO, at the start of the
    next entry, puts the fixture back, so no other screen is measured on a state it was never measured on. */
 const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile.ms||[],sex:ST.profile.sex,height:ST.profile.height,rem:ST.settings.msRemind});"+
-  "ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}];ST.settings.msRemind=false;";
+  "ST.profile.sex='m';ST.profile.height=176;ST.profile.ms=[{date:addDays(today(),-14),neck:37.5,abdomen:81,waist:79},{date:addDays(today(),-49),neck:38.5,abdomen:82,waist:79}];ST.settings.msRemind=false;";
 /* My programs with two gyms, a label and a folder open; PLG_UNDO, at the start of the entry after them, takes the
    gym and the choices back, so no screen drawn later has two gyms. Put in again where a test has given back the state it began with. */
 const PLG="if(!window.__plg||!planFolders().length||!planLabels().length){window.__plg=JSON.stringify({g:ST.profile.gyms||null,c:ST.profile.gymCur,p:ST.plans||null,m:ST.mesos});"+
@@ -102,12 +102,12 @@ const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profil
 /* The check-in: a tape and photos of late November, Saturday the measuring day; CK_UNDO puts the fixture back. */
 const CK_SEED="if(!window.__ckKeep)window.__ckKeep=JSON.stringify({ms:ST.profile.ms||[],bp:ST.profile.bp||[],bw:ST.profile.bw||[],day:msSet().day});ST.settings.msDay=5;ST.profile.bw=[{date:'2026-12-01',kg:82.9}];";
 const CK_UNDO="if(window.__ckKeep){const k=JSON.parse(window.__ckKeep);ST.profile.ms=k.ms;ST.profile.bp=k.bp;ST.profile.bw=k.bw;ST.settings.msDay=k.day;ST.settings.ckSkipP='';window.__ckKeep=null}";
-/* The week's analysis with a measurement in it: the owner's real week of food (food-week-ivan.json) repeated over
+/* The week's analysis with a measurement in it: the made-up week of food (food-week.json) repeated over
    four weeks and a weigh-in every other day, on a cut, the arithmetic open; WA_UNDO puts the fixture back. */
-const WA_FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','food-week-ivan.json'),'utf8'));
+const WA_FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','food-week.json'),'utf8'));
 const WA_SEED="if(!window.__waKeep)window.__waKeep=JSON.stringify(ST);(function(){const D="+JSON.stringify(Object.values(WA_FOOD.days))+";"+
-  "ST.profile.sex='m';ST.profile.height=181;ST.food.log=[];ST.profile.bw=[];ST.food.plan=null;ST.food.checkins=[];ST.food.lastCheckIn=null;"+
-  "for(let i=1;i<=30;i++){const x=D[i%D.length];ST.food.log.push({id:'wa'+i,date:addDays(today(),-i),t:720,name:'day',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'M'});if(i%2===0)ST.profile.bw.push({date:addDays(today(),-i),kg:83+i*0.02})}"+
+  "ST.profile.sex='m';ST.profile.height=176;ST.food.log=[];ST.profile.bw=[];ST.food.plan=null;ST.food.checkins=[];ST.food.lastCheckIn=null;"+
+  "for(let i=1;i<=30;i++){const x=D[i%D.length];ST.food.log.push({id:'wa'+i,date:addDays(today(),-i),t:720,name:'day',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'M'});if(i%2===0)ST.profile.bw.push({date:addDays(today(),-i),kg:78+i*0.02})}"+
   "ST.food.goals="+JSON.stringify(WA_FOOD.goals)+";ST.profile.goal='cut';startPhase({kind:'cut',preset:'rec',start:addDays(today(),-40)})})();";
 const WA_UNDO="if(window.__waKeep){ST=JSON.parse(window.__waKeep);syncBaseReset();window.__waKeep=null}";   // the whole state: a phase started is remembered as a decision too
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
@@ -210,7 +210,7 @@ const SCREENS=[
   {id:'portion-full',go:"NAV=[];openPortion(offFood(window.__OFF['4260686521343']))"},
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
-  /* «Body composition» (Ivan, 21 Dec), on the owner's two real tape check-ins (tape-ivan.json); the entry after it puts the fixture back */
+  /* «Body composition» (Ivan, 21 Dec), on two made-up tape check-ins (tape.json); the entry after it puts the fixture back */
   {id:'body-recomp',go:RC_SEED+"NAV=[{screen:'body'}]"},
   {id:'day',       go:RC_UNDO+"NAV=[{screen:'day'}]"},
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */

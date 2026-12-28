@@ -5,13 +5,13 @@
    each now, in all three states of the card: nothing measured yet, targets with no programme started, a programme
    that runs. What is the card's own stays: make a programme, or start it over (asked first).
 
-   The owner's real week of food (food-week-ivan.json). Boots through test/probe.js. */
+   A made-up week of food (food-week.json). Boots through test/probe.js. */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
-const FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','food-week-ivan.json'),'utf8'));
+const FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','food-week.json'),'utf8'));
 const GOALS="ST.food.goals="+JSON.stringify(FOOD.goals)+";";
 
 (async()=>{

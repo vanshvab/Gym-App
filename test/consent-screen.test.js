@@ -97,7 +97,7 @@ async function run(lang){
 /* Decision of 15 Dec (GDPR art. 9: a new purpose needs its own consent): an account that agreed to the copy
    under wording 1 — which said the cycle never leaves the phone — keeps its cycle on the phone and is asked
    once whether to keep it with the account too; "not now" is asked again no sooner than 30 days later.
-   Real first days from the de-identified Period Calendar backup. */
+   First days from the made-up Period Calendar backup. */
 /* The push itself is waited for, not a fixed time: an answer starts a sync of its own, and a change made while
    it runs goes with the next one. What never arrives comes back as it is, and the check on it fails. */
 async function pushed(page,stored,word){
@@ -115,8 +115,8 @@ async function runCycle(lang){
   const stored=()=>{const r=W.DB.db.prepare('SELECT enc FROM user_state WHERE user_id=?').get(a.id);if(!r)return'';
     const d=W.DB.db.prepare('SELECT data FROM user_state_parts WHERE user_id=? ORDER BY part').all(a.id).map(x=>x.data).join('');
     return r.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(d,'base64')).toString():d};
-  await p.page.evaluate(()=>localStorage.setItem('overhuman.private.v1',JSON.stringify({v:1,cycle:{has:true,asked:'2016-11-01'},
-    periods:['2016-11-01','2016-12-24'],ends:{'2016-12-24':'2016-12-28'},days:{'2016-12-24':{flow:2}},ask:true})));
+  await p.page.evaluate(()=>localStorage.setItem('overhuman.private.v1',JSON.stringify({v:1,cycle:{has:true,asked:'2019-08-22'},
+    periods:['2019-08-22','2019-09-19'],ends:{'2019-09-19':'2019-09-23'},days:{'2019-09-19':{flow:2}},ask:true})));
   await p.page.reload({waitUntil:'load'});
   /* wording 1 did not name everything the copy holds, so the copy is asked first (28 Dec), and the cycle after its yes */
   await p.page.waitForSelector('#scrim .cnsheet[data-consent="sync"][data-again]',{timeout:8000});
@@ -156,7 +156,7 @@ async function runNew(lang){
   const W=await H.boot();
   const a=W.user('nina','Nina',{consent:false});
   const calls=[];
-  const p=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';ST.profile.name='Nina';save();setCycle(true);addPeriod('2016-11-01');addPeriod('2016-12-24');setPrivDay('2016-12-24',{flow:2});"});
+  const p=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';ST.profile.name='Nina';save();setCycle(true);addPeriod('2019-08-22');addPeriod('2019-09-19');setPrivDay('2019-09-19',{flow:2});"});
   if(!p)return null;
   const o={kinds:[]};
   const asked=()=>p.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');return s?{kind:s.getAttribute('data-consent'),text:s.innerText}:null});
@@ -203,7 +203,7 @@ async function runNew(lang){
   await p.close();
   /* The other phone of the same account, with a cycle of its own on it: the withdrawal made on the first one is
      the account's answer, so it is not asked either. */
-  const p2=await boot({wire:pg=>wire(pg,W,[]),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();setCycle(true);addPeriod('2016-10-04');"});
+  const p2=await boot({wire:pg=>wire(pg,W,[]),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();setCycle(true);addPeriod('2019-08-05');"});
   if(p2){
     await p2.page.reload({waitUntil:'load'});
     await p2.page.waitForFunction(()=>CL().consent&&CL().consent.cycle&&CL().consent.cycle.granted===false,null,{timeout:8000});
@@ -231,8 +231,8 @@ async function runCard(lang){
     const d=W.DB.db.prepare('SELECT data FROM user_state_parts WHERE user_id=? ORDER BY part').all(a.id).map(x=>x.data).join('');
     return r.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(d,'base64')).toString():d};
   const cycleRow=()=>W.DB.db.prepare("SELECT granted,v FROM consents WHERE user_id=? AND kind='cycle'").get(a.id)||null;
-  await p.page.evaluate(()=>localStorage.setItem('overhuman.private.v1',JSON.stringify({v:1,cycle:{has:true,asked:'2016-11-01'},
-    periods:['2016-11-01','2016-12-24'],ends:{'2016-12-24':'2016-12-28'},days:{'2016-12-24':{flow:2}},ask:true})));
+  await p.page.evaluate(()=>localStorage.setItem('overhuman.private.v1',JSON.stringify({v:1,cycle:{has:true,asked:'2019-08-22'},
+    periods:['2019-08-22','2019-09-19'],ends:{'2019-09-19':'2019-09-23'},days:{'2019-09-19':{flow:2}},ask:true})));
   const openCycle=async function(){
     await p.page.reload({waitUntil:'load'});
     /* the start question is pulled down unanswered */
@@ -270,7 +270,7 @@ async function runCard(lang){
       t(L+'cycle synced although consent said it never leaves the phone: a wording-1 account is asked, and nothing goes before yes',function(){
         is(c.first&&c.first.kind,'cycle');
         ok(c.beforeYes.indexOf('Vera')>=0,'nothing was pushed, so this proves nothing');
-        ok(c.beforeYes.indexOf('2016-12-24')<0&&c.beforeYes.indexOf('2016-11-01')<0,'a cycle date reached the account before the yes');
+        ok(c.beforeYes.indexOf('2019-09-19')<0&&c.beforeYes.indexOf('2019-08-22')<0,'a cycle date reached the account before the yes');
       });
       t(L+'"not now" keeps the copy, is kept as a date, and is not asked again on the next start',function(){
         is(c.laterKept,true);is(c.consentAfterNo,{granted:1,v:H.SYNC_V});is(c.cycleAfterNo,null,'"not now" was recorded as an answer');is(c.askedAgain,null);
@@ -278,8 +278,8 @@ async function runCard(lang){
       /* The yes is the cycle's own consent (GDPR Art. 9; Ivan and the coordinator, 20 Dec): the copy's answer, given at the start, is untouched. */
       t(L+'a month later, yes: the cycle\'s own consent on the server and every entry in the account',function(){
         is([c.cycleAfterYes,c.consentAfterYes],[{granted:1,v:'1'},{granted:1,v:H.SYNC_V}]);
-        ok(c.afterYes.indexOf('2016-12-24')>=0&&c.afterYes.indexOf('2016-11-01')>=0,'not in the account');
-        is(c.periods,['2016-11-01','2016-12-24']);is(c.oldKey,null);
+        ok(c.afterYes.indexOf('2019-09-19')>=0&&c.afterYes.indexOf('2019-08-22')>=0,'not in the account');
+        is(c.periods,['2019-08-22','2019-09-19']);is(c.oldKey,null);
       });
       if(lang==='en')t('en: nothing in the cycle question is left in Ukrainian',function(){ok(!CYR.test(c.first.text),c.first.text)});
       t(L+'no page errors in the cycle question',function(){is(c.errors,[])});
@@ -294,13 +294,13 @@ async function runCard(lang){
       t(L+'the card\'s "not now": its date on the phone, no answer on the server, no cycle in the account, not shown again',function(){
         is(k.laterKept,true);is(k.cycleAfterNo,null);
         ok(k.afterNo.indexOf('Olia')>=0,'nothing was pushed, so this proves nothing');
-        ok(k.afterNo.indexOf('2016-12-24')<0,'a cycle date reached the account after "not now"');
+        ok(k.afterNo.indexOf('2019-09-19')<0,'a cycle date reached the account after "not now"');
         is(k.cardAgain,false);
       });
       t(L+'a month later the card is back, and its yes is the cycle\'s consent on the server with the cycle in the account',function(){
         ok(k.cardMonth&&k.cardMonth.length>60,'no card a month later');
         is(k.cycleAfterYes,{granted:1,v:'1'});
-        ok(k.afterYes.indexOf('2016-12-24')>=0&&k.afterYes.indexOf('2016-11-01')>=0,'not in the account');
+        ok(k.afterYes.indexOf('2019-09-19')>=0&&k.afterYes.indexOf('2019-08-22')>=0,'not in the account');
         is(k.local,false);
       });
       t(L+'no page errors around the cycle screen\'s card',function(){is(k.errors,[])});
@@ -313,8 +313,8 @@ async function runCard(lang){
       });
       t(L+'a new account: nothing of the cycle reaches the account before its own yes, the copy itself does',function(){
         ok(n.beforeYes.indexOf('Nina')>=0,'nothing was pushed, so this proves nothing');
-        ok(n.beforeYes.indexOf('2016-12-24')<0&&n.beforeYes.indexOf('2016-11-01')<0,'a cycle date reached the account before the yes');
-        ok(n.afterYes.indexOf('2016-12-24')>=0&&n.afterYes.indexOf('2016-11-01')>=0,'the yes did not bring the cycle into the account');
+        ok(n.beforeYes.indexOf('2019-09-19')<0&&n.beforeYes.indexOf('2019-08-22')<0,'a cycle date reached the account before the yes');
+        ok(n.afterYes.indexOf('2019-09-19')>=0&&n.afterYes.indexOf('2019-08-22')>=0,'the yes did not bring the cycle into the account');
       });
       t(L+'the day log says where the cycle is kept: only on the phone before the yes, in the account after, on the phone again when it is off',function(){
         is([n.footerBefore,n.footerAfter,n.footerOff],lang==='uk'?
@@ -328,8 +328,8 @@ async function runCard(lang){
       t(L+'Settings: the cycle\'s own switch is on; off asks first, takes the cycle out of the account, and the phone keeps it',function(){
         is(n.row,'true'); ok(n.confirm&&n.confirm.length>20,n.confirm);
         ok(n.afterOff.indexOf('Nina')>=0,'the copy itself went too');
-        ok(n.afterOff.indexOf('2016-12-24')<0&&n.afterOff.indexOf('2016-11-01')<0,'a cycle date stayed in the account after off');
-        is(n.phoneKept,['2016-11-01','2016-12-24']);
+        ok(n.afterOff.indexOf('2019-09-19')<0&&n.afterOff.indexOf('2019-08-22')<0,'a cycle date stayed in the account after off');
+        is(n.phoneKept,['2019-08-22','2019-09-19']);
       });
       t(L+'turned cycle off in Settings, reopened the app, was asked again',function(){
         is(n.askedAfterOff,null,'the start question came back after the withdrawal');

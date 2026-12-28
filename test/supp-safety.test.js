@@ -13,10 +13,10 @@
      - with the stack check switched off (counsel, L1) → no stack notes
      - a ticked red flag is reported; taking the tick off travels (false, not
        a missing key)
-     - losing weight fast on a GLP-1 medicine: the owner's real weigh-ins
-       (test/fixtures/real/hevy-bodyweight-anon.json) give −1.6357 % a week,
+     - losing weight fast on a GLP-1 medicine: the made-up weigh-ins
+       (test/fixtures/made/bodyweight.json) give −1.6597 % a week,
        worked out by hand in test/weight-pace.test.js; that is past 1 % →
-       the protein note, rounded to 1.64. Without a GLP-1 medicine → silent.
+       the protein note, rounded to 1.66. Without a GLP-1 medicine → silent.
      - nothing in the class table can hold a dose: its fields are red,
        contra, common, muscle, grey, src and nothing else. */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -89,12 +89,12 @@ t('the side-effect diary: a red flag ticked is reported, and untick is kept as f
   A.suppFxSet(d.id,A.today(),'abdpain',false);
   is(A.suppFxRed(d.id,A.today()),[]); is(A.ST.supps.fx[A.today()][d.id].abdpain,false);
 });
-t('losing 1.64 % a week on a GLP-1 medicine (real weigh-ins) brings the protein note; without one it is silent',function(){
-  const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8'));
+t('losing 1.66 % a week on a GLP-1 medicine (made-up weigh-ins) brings the protein note; without one it is silent',function(){
+  const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8'));
   const A=boot(); A.ST.profile.bw=[]; FIX.weighins.forEach(w=>A.addBW(w.kg,A.addDays(A.today(),-w.daysAgo)));
   is(A.suppFastLoss(),null,'no GLP-1 medicine yet');
   add(A,'Reta',{cls:'glp1',status:'investigational'});
-  const f=A.suppFastLoss(); ok(f,'no note'); is(Math.round(f.pct*100)/100,1.64);
+  const f=A.suppFastLoss(); ok(f,'no note'); is(Math.round(f.pct*100)/100,1.66);
 });
 t('nothing in the class table can hold a dose',function(){
   const A=boot(), allowed=['red','contra','common','muscle','grey','src'];

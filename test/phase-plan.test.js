@@ -5,8 +5,8 @@
    the start sat in a half column with a three-wheel date picker that offered
    years back to 2024.
 
-   Real data: Ivan's weigh-ins (fixtures/real/hevy-bodyweight-anon.json) and his
-   phase at the time, a cut from 3 Dec (fixtures/real/tape-ivan.json). The page's
+   Data: made-up weigh-ins (fixtures/made/bodyweight.json) and the phase of
+   the made-up tape, a cut from 15 Nov (fixtures/made/tape.json). The page's
    clock is Sunday 13 Dec 2026, 18:04 in Oslo — the moment of the report.
 
    Expected values are worked out by hand here, not read off the code:
@@ -21,8 +21,8 @@
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 
-const BW=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8');
-const TAPE=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','tape-ivan.json'),'utf8'));
+const BW=fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8');
+const TAPE=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','tape.json'),'utf8'));
 const NOW='2026-12-13T18:04:00+01:00', MON='2026-12-14T07:00:00+01:00';
 const SEED='ST.settings.newDesign=true;'+
   '(function(){const b=JSON.parse('+JSON.stringify(BW)+');b.weighins.forEach(function(r){ST.profile.bw.push({date:addDays(today(),-r.daysAgo),kg:r.kg})})})();'+
