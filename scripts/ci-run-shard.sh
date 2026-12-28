@@ -33,8 +33,12 @@ code=${PIPESTATUS[0]}
 # This shard's own measured durations, one line in the job log, to refresh
 # scripts/ci-weights.json (node scripts/ci-shard.js --weights <job logs>).
 # Only the files run here: the seeded values of other shards' files stay out.
+# The same goes into .git/test-durations-own.json: a full run on main hands it
+# to the impact map with its traces, and the next pull requests are split
+# across machines by it (scripts/ci-select.js) — no weights to refresh by hand.
 node -e 'const fs=require("fs");let d={};try{d=JSON.parse(fs.readFileSync(process.argv[1],"utf8"))}catch(e){}
-  const o={};for(const f of process.argv.slice(2))if(d[f]>0)o[f]=Math.round(d[f]);console.log("CI-DURATIONS "+JSON.stringify(o))' "$durations" "$@" || true
+  const o={};for(const f of process.argv.slice(2))if(d[f]>0)o[f]=Math.round(d[f]);console.log("CI-DURATIONS "+JSON.stringify(o));
+  try{fs.writeFileSync(".git/test-durations-own.json",JSON.stringify(o))}catch(e){}' "$durations" "$@" || true
 
 summary=$(grep -E '^[0-9]+ test files, [0-9]+ passed, [0-9]+ failed' "$log" | tail -1)
 files=$(sed -E 's/^([0-9]+) test files.*/\1/' <<<"$summary")

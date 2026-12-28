@@ -28,7 +28,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'impact-'));
 const GENV=Object.assign({},process.env,{GIT_AUTHOR_NAME:'t',GIT_AUTHOR_EMAIL:'t@t',GIT_COMMITTER_NAME:'t',GIT_COMMITTER_EMAIL:'t@t',
   GIT_CONFIG_COUNT:'1',GIT_CONFIG_KEY_0:'commit.gpgsign',GIT_CONFIG_VALUE_0:'false'});
-const git=(...a)=>execFileSync('git',a,{cwd:dir,encoding:'utf8',env:GENV});
+const git=(...a)=>execFileSync('git',a,{cwd:dir,encoding:'utf8',env:GENV,stdio:['ignore','pipe','pipe']});
 const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(dir,f)),{recursive:true});fs.writeFileSync(path.join(dir,f),s)};
 const commit=m=>{git('add','-A');git('commit','-q','-m',m);return git('rev-parse','HEAD').trim()};
 git('init','-q','-b','main');
@@ -113,6 +113,113 @@ t('their new code in h calling the k we changed makes h ours too',()=>{
   git('reset','-q','--hard',base);
 });
 
+/* ---- a text, a style rule and a table, each followed to the code that uses it (28 Dec).
+   What went wrong: every page loads every text, the whole stylesheet and every
+   table, so a change to any of them was "every test that loads the app" — and
+   four pull requests of five carry one. Expected answers below are read off the
+   small sources by hand. */
+t('several names in one const: a change to one is not a change to the others',()=>{
+  const src='const a=x=>x+1,\n  b=x=>x+2,\n  T=[1,2];\nlet last=0;function play(){return last}\n';
+  is(I.unitsAt(src,[1]),['a']);is(I.unitsAt(src,[2]),['b']);
+  is(I.unitsAt(src,[3]),['*'],'the table among them, changed');
+  const tables=new Set();is(I.unitsAt(src,[3],undefined,tables),[]);is([...tables],['T'],'followed instead when the caller asks');
+  is(I.unitsAt(src,[4]).sort(),['*','play'],'two statements on one line: both');
+});
+t('a selector says which classes must be on the page for it to match',()=>{
+  const n=I.selectorNeeds;
+  is(n('.a .b'),[['a','b']],'both are needed');
+  is(n('.a, #b'),[['a'],['b']],'either');
+  is(n('.a:not(.b) > .c:hover::after'),[['a','c']],'what is inside :not() need not be there');
+  is(n(':where(.dsp,.dsp-menu) button'),[['dsp'],['dsp-menu']],':where() is a choice');
+  is(n('html.vvlag :is(.kpad,.scrim)'),[['vvlag','kpad'],['vvlag','scrim']]);
+  is(n('body:has(#view :is(.bp-grid,.gy-overview))'),[['view','bp-grid'],['view','gy-overview']],'what :has() looks for must be there');
+  is(n('a[href^=".x"] .q'),[['q']],'an attribute value is not a class');
+  is(n(':root'),[[]]);is(n('button'),[[]]);is(n('*'),[[]]);is(n('html,body'),[[],[]],'nothing to go by: anything');
+});
+t('the rules of a stylesheet, by line: nested, inside @media, and braces in comments and strings ignored',()=>{
+  const css=['.a{color:red}',                      // 1
+    '/* } not a brace { */',                       // 2
+    '.b::after{content:"}{";',                     // 3
+    '  top:0}',                                    // 4
+    '@media (min-width:900px){',                   // 5
+    '  .c{',                                       // 6
+    '    left:0;',                                 // 7
+    '    .d{right:0}',                             // 8
+    '  }',                                         // 9
+    '}',                                           // 10
+    '@keyframes spin{from{rotate:0}to{rotate:1turn}}', // 11
+    '.e{x:1}.f{y:2}'].join('\n');                  // 12
+  const r=I.cssRules(css), at=n=>r.filter(x=>n>=x.from&&n<=x.to).map(x=>x.sel||x.at);
+  is(at(1),['.a']);is(at(2),[]);is(at(3),['.b::after']);is(at(4),['.b::after']);
+  is(at(7),['@media (min-width:900px)','.c']);is(at(8),['@media (min-width:900px)','.c','.d']);
+  ok(r.filter(x=>x.from===11).every(x=>x.opaque),'@keyframes and what is in it cannot be followed');
+  is(at(12),['.e','.f'],'two rules on one line');
+  is(I.cssRules('.a{'),null,'braces that do not pair');
+});
+t('a change to the page: style rules by their classes, a script line added, anything else',()=>{
+  const page=css=>'<!doctype html>\n<style>\n'+css+'\n</style>\n<div id="view"></div>\n<script src="js/a.js"></script>\n';
+  const A=page('.a{x:1}\n@media (min-width:900px){\n.b .c{x:2}\n}\n:root{--g:1}\n@keyframes k{from{x:0}}');
+  const ch=(B,oldL,newL)=>I.pageChange(A,B,oldL,newL);
+  is(ch(A,[3],[3]).tokens,[['a'],['a']],'line 3, old and new: .a');
+  is(ch(A,[],[5]).tokens,[['b','c']],'a rule inside @media');
+  is(ch(A,[],[4]).tokens,[['b','c']],'the @media line itself: every rule in it');
+  ok(/:root/.test(ch(A,[],[7]).all),'a rule with no class');
+  ok(/@keyframes/.test(ch(A,[],[8]).all),'an at-rule nothing can follow');
+  ok(ch(A,[],[10]).all,'a line of markup');
+  is(ch(A,[],[11]).tokens,[],'a script line added');
+  ok(ch(A,[11],[]).all,'a script line taken out');
+  is(I.pageParts(A).kind.slice(1,4),['other','other','style'],'the <style> line itself is not a rule');
+});
+t('the texts on changed lines of a strings file, by key',()=>{
+  const src="/* c */\nconst PL={one:'x'};\nstrings('food',{\n  title:['Food','Їжа'],\n  /* a note */\n  'n.run':['Run','Біг'], empty:['None','Нема'],\n});\n";
+  is(I.stringKeys(src,[4]),{keys:['food.title'],rest:[]});
+  is(I.stringKeys(src,[6]),{keys:['food.n.run','food.empty'],rest:[]},'two entries on one line');
+  is(I.stringKeys(src,[5,7]),{keys:[],rest:[]},'a comment between entries, and the closing line');
+  is(I.stringKeys(src,[3]).keys,['food.title','food.n.run','food.empty'],'the line that names the area: every text of it');
+  is(I.stringKeys(src,[1,2]),{keys:[],rest:[1,2]},'lines outside the call are ordinary code');
+});
+t('where a name is used: the function that writes a class, not the one that looks for it; tables through tables; tests by file',()=>{
+  write('public/index.html','<style>\n.x-card{a:1}\n</style>\n<div id="shell" class="x-shell"></div>\n');
+  write('public/js/ui/x.js',[
+    "const X_ROWS=[['x.one','x-row']];",                                                     // a table of keys and classes
+    "const X_ALL=X_ROWS.concat([]);",                                                        // built at load from it
+    "const X_PICK={rows:X_ROWS};",                                                           // a table naming the table
+    "function xDraw(){return'<div class=\"x-card\">'+t('x.title')+'</div>'}",
+    "function xFind(){return document.querySelector('.x-card')||document.getElementById('x-card')}",
+    "function xRows(){return X_PICK.rows.map(r=>t(r[0]))}",
+    "function xKind(k){return'<i class=\"x-k-'+k+'\">'+t('x.kind.'+k)+'</i>'}",
+    "let xn=0;function xCount(){return'<b class=\"x-n\">'+xn+'</b>'}",
+    "addEventListener('click',()=>{document.body.className='x-open'});"].join('\n')+'\n');
+  write('public/js/vendor/lib.min.js','!function(){var a="x-card x-only-lib"}();\n');
+  write('public/js/data/strings/x.js',"strings('x',{title:['x-card title','x']});\n");
+  write('test/x-look.test.js',"// page.$('.x-card'); t('x.title')\n");
+  write('public/js/ui/x-broken.js',"function xHalf(){ el.className='x-torn'\n");   // no closing brace: it cannot be cut into functions
+  const rev=commit('names');
+  const f=I.finder(git,rev), U='public/js/ui/x.js';
+  is(f.of('css','x-card'),{found:true,app:true,all:false,units:{[U]:['xDraw']},tests:['test/x-look.test.js']},
+    'xDraw writes it; xFind only looks for it; the library\'s and the text\'s words are not ours');
+  is(f.of('css','x-k-run').units,{[U]:['xKind']},'put together at run time: \'x-k-\'+k');
+  is(f.of('css','x-n').units,{[U]:['xCount']},'on a line with another statement: the one it is in');
+  ok(f.of('css','x-open').all,'written by code that runs at load');
+  ok(f.of('css','x-shell').all,'in the page\'s own markup');
+  ok(f.of('css','x-only-lib').all,'only a library has it: its words count then');
+  is(f.of('css','x-nowhere'),{found:false,app:false,all:false,units:{},tests:[]});
+  ok(f.of('css','x-torn').all,'named in a file that does not parse: nobody can say which function, so everything that loads it');
+  is(f.of('key','x.title'),{found:true,app:true,all:false,units:{[U]:['xDraw']},tests:['test/x-look.test.js']});
+  is(f.of('key','x.kind.run').units,{[U]:['xKind']},'a key glued to a literal it starts with');
+  ok(f.of('key','x.one').all,'a key in a table that code at load reads (X_ALL): everything');
+  is(f.of('id','X_PICK').units,{[U]:['xRows']},'a table: the function that names it');
+  git('reset','-q','--hard',base);
+});
+t('a test whose page only loaded a file is not touched when nothing that runs in it changed',()=>{
+  const d={'test/x.test.js':['public/index.html','public/js/a.js','test/x.test.js'],'test/reads.test.js':['public/index.html','test/reads.test.js']};
+  const c={complete:true,served:['public/index.html','public/js/a.js'],fn:{'public/js/a.js':['(loaded)','f']}};
+  ok(!I.affected('test/x.test.js',{'public/index.html':[]},d,c),'a followed change to the page picked a test that only loaded it');
+  ok(I.affected('test/reads.test.js',{'public/index.html':[]},d,undefined),'the test that reads the page itself was not picked');
+  ok(I.affected('test/x.test.js',{'public/index.html':null},d,c),'a change to the page that cannot be followed did not pick it');
+  ok(!I.affected('test/x.test.js',{'public/js/a.js':['g']},d,c)&&I.affected('test/x.test.js',{'public/js/a.js':['f']},d,c),'by the functions that ran, as before');
+});
+
 t('the timeout grows with the last duration and with the load, at most three times',()=>{
   const {timeoutFor}=require('../scripts/run-tests.js');
   is(timeoutFor('test/never-run.test.js',0,2),240000);
@@ -120,21 +227,28 @@ t('the timeout grows with the last duration and with the load, at most three tim
   is(timeoutFor('test/never-run.test.js',20,2),720000,'no more than three times');
 });
 
+/* Also (28 Dec): a script the page loaded and ran no named function of is
+   marked "(loaded)" — a narrow test loads about 430 scripts and runs something
+   in fewer than half, and without the mark a change to one function of any of
+   the others picked it. A worker's script is served too, but page coverage
+   never watches it: no mark, and it goes on counting whole. */
 t('a real Chromium under the trace: the functions that ran, not the others; served apart from read',()=>{
   const site=path.join(dir,'site');fs.mkdirSync(site);
-  fs.writeFileSync(path.join(site,'index.html'),'<script src="s.js"></script>');
+  fs.writeFileSync(path.join(site,'index.html'),'<script src="s.js"></script><script src="quiet.js"></script><script>new Worker("w.js").onmessage=()=>{window.gotW=1}</script>');
   fs.writeFileSync(path.join(site,'s.js'),'function ran(){return 1}\nfunction idle(){return 2}\nran();\n');
+  fs.writeFileSync(path.join(site,'quiet.js'),'function still(){return 3}\n');
+  fs.writeFileSync(path.join(site,'w.js'),'function work(){return 4}\npostMessage(work());\n');
   const runner=path.join(dir,'run.js');
   fs.writeFileSync(runner,`
 const http=require('http'),fs=require('fs'),path=require('path');
 const srv=http.createServer((q,r)=>fs.readFile(path.join(${JSON.stringify(site)},q.url.split('?')[0]),(e,d)=>{r.writeHead(e?404:200,{'content-type':q.url.endsWith('.js')?'text/javascript':'text/html'});r.end(d)}));
 srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chromium.launch();const p=await b.newPage();
-  await p.goto('http://localhost:'+srv.address().port+'/index.html');await b.close();srv.close();});`);
+  await p.goto('http://localhost:'+srv.address().port+'/index.html');await p.waitForFunction('window.gotW===1');await b.close();srv.close();});`);
   const out=path.join(dir,'trace.txt');
   const T=path.join(ROOT,'scripts','trace');
   /* The trace keeps only files under the repo: point it at this site as if it were public/. */
   const pub=path.join(ROOT,'public','__impact_test__');fs.mkdirSync(pub,{recursive:true});
-  fs.copyFileSync(path.join(site,'s.js'),path.join(pub,'s.js'));fs.copyFileSync(path.join(site,'index.html'),path.join(pub,'index.html'));
+  for(const f of ['s.js','quiet.js','w.js','index.html'])fs.copyFileSync(path.join(site,f),path.join(pub,f));
   fs.writeFileSync(runner,fs.readFileSync(runner,'utf8').split(JSON.stringify(site)).join(JSON.stringify(ROOT+'/public'))
     .replace("'/index.html'","'/__impact_test__/index.html'"));
   try{
@@ -145,8 +259,14 @@ srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chro
     const {parseTrace}=require('../scripts/run-tests.js');
     const tr=parseTrace(lines);
     ok(tr.fns.complete,'coverage was not complete: '+lines.filter(l=>/^cov/.test(l)));
-    is(tr.fns.fn['public/__impact_test__/s.js'],['ran'],'the functions recorded as run');
+    is(tr.fns.fn['public/__impact_test__/s.js'],['(loaded)','ran'],'the functions recorded as run');
     ok(tr.fns.served.includes('public/__impact_test__/s.js'),'the script was not marked as served');
+    const Q='public/__impact_test__/quiet.js', W='public/__impact_test__/w.js', d={'test/x.test.js':tr.files};
+    is(tr.fns.fn[Q],['(loaded)'],'a script that was loaded and ran no function of its own');
+    ok(!I.affected('test/x.test.js',{[Q]:['still']},d,tr.fns),'a change to a function of a script the page only loaded picked the test');
+    ok(I.affected('test/x.test.js',{[Q]:['*']},d,tr.fns),'a change to what that script does at load did not pick the test');
+    ok(tr.fns.served.includes(W)&&!tr.fns.fn[W],'the worker\'s script: served, and not watched by page coverage');
+    ok(I.affected('test/x.test.js',{[W]:['work']},d,tr.fns),'a change to a function of the worker\'s script did not pick the test: nothing says it did not run');
     ok(!lines.includes('public/__impact_test__/s.js'),'the tracer\'s own look-up was recorded as a read of the test');
   }finally{fs.rmSync(pub,{recursive:true,force:true})}
 });
@@ -186,7 +306,7 @@ srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chro
     ok(I.affected('test/timed.test.js',{'public/__impact_serial__/s.js':['idle']},deps,tt.fns),'a change to a function it never ran still picks it: whole files');
     const plain=run('plain.js','/* not timed */\n');
     ok(/covered:true/.test(plain.stdout),'an ordinary test lost its coverage: '+plain.stdout);
-    is(parseTrace(plain.lines).fns.fn['public/__impact_serial__/s.js'],['ran'],'an ordinary test still records the functions that ran');
+    is(parseTrace(plain.lines).fns.fn['public/__impact_serial__/s.js'],['(loaded)','ran'],'an ordinary test still records the functions that ran');
   }finally{fs.rmSync(pub,{recursive:true,force:true})}
 });
 
