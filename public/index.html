@@ -7711,6 +7711,9 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .srchead,.srchbody{padding-left:max(16px,calc((100% - var(--col))/2 + 16px));
     padding-right:max(16px,calc((100% - var(--col))/2 + 16px))}
 
+  /* A chart stretched past a phone's size keeps a phone's lines (its words: deskFitCharts, ui/desktop.js). */
+  svg.dkfit :is(path,line,polyline,polygon,rect,circle,ellipse){vector-effect:non-scaling-stroke}
+
   /* Focus inside a card that clips (a list) is drawn inside the row. */
   .k-list :focus-visible,.card :focus-visible,.anlist :focus-visible{outline-offset:-2px}
 }
@@ -7797,6 +7800,17 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
     padding:var(--sp-4) 0 var(--sp-6);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
     scrollbar-width:none;display:flex;flex-direction:column;gap:14px}
   #dkside::-webkit-scrollbar{display:none}
+  /* With a mouse nothing says the column goes on below the window's edge, and
+     «Add exercise» stood half under it on a 900 px laptop: the column shows a
+     thin bar while the pointer is on it, as the strips that scroll do. */
+  @media (hover:hover){#dkside:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
+  /* A set row: the weight and the reps keep the width a number needs and stand
+     beside each other; what is left goes to last time's numbers. Spread over
+     the whole column the two figures stood 290 px apart and the fields were
+     280 px wide for «90». */
+  body.dk-work .sethead,body.dk-work .setrow{grid-template-columns:32px minmax(64px,1fr) minmax(0,156px) minmax(0,132px) 48px 40px}
+  body.dk-work .sets.noeffort .sethead,body.dk-work .sets.noeffort .setrow{grid-template-columns:32px minmax(72px,1fr) minmax(0,156px) minmax(0,132px) 40px}
+  body.dk-work .setrow .prev{text-align:left;justify-self:start;padding-left:8px}
   #dkside>*{flex:none}
   .dkcard{background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 20px;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
   .dkcard h3{margin:0;font-size:var(--fs-md);font-weight:700}
