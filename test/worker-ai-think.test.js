@@ -46,11 +46,9 @@ const stand = async () => {
   return Object.assign(W, { me: W.user('ivan', 'Ivan') });
 };
 
-const SUPP = '{"what":"Амінокислота, яку організм виробляє сам","cls":"aminoacid","status":"supplement","evidence":"moderate","form":"powder","sched":"daily","side":[]}';
 const SWAP = '{"pick":[{"id":"incline_db","why":"той самий рух іншим знаряддям"},{"id":"dips","why":"навантажує ті самі мʼязи"},{"id":"pushup","why":"схожий рух без лави"}]}';
 const WHY = 'Volume is within range. Keep the plan as it is.';
 const ROUTES = [
-  ['"Look it up" says what taurine is', 'ai/supp-lookup', { name: 'Taurine', lang: 'uk' }, SUPP, d => d.info && d.info.cls === 'aminoacid'],
   ['a taken bench gets its swaps', 'ai/swap', { from: 'bench', lang: 'uk', cands: [{ id: 'incline_db', why: ['same', 'eq'] }, { id: 'dips', why: ['part'] }, { id: 'pushup', why: ['family'] }] }, SWAP,
     d => Array.isArray(d.pick) && d.pick.length === 3],
   ['"why" explains the verdict', 'ai/explain', { lang: 'en', brief: { code: 'v', title: 'Volume', line: 'Within range' } }, WHY, d => d.text === WHY],
@@ -72,6 +70,19 @@ const ROUTES = [
     });
   }
 
+  /* The bar of 28 Dec: a clear Ukrainian label (395 kcal, protein 36 g per 100 g, a column for the 60 g bar) that said
+     "the model answered without a nutrition table". Both roads a picture takes to Claude: food and a supplement's label. */
+  const BAR = '{"basis":"g","per100":{"kj":1660,"kcal":395,"fat":14.5,"sat":8.6,"carbs":30.2,"sugar":5,"fiber":5,"protein":36,"salt":0.1},"portion":{"size":60,"unit":"g","values":{"kj":996,"kcal":237,"fat":8.7,"sat":5.16,"carbs":18.12,"sugar":3,"fiber":3,"protein":21.6,"salt":0.06}},"name":null,"pack":null,"confidence":{}}';
+  const PIC = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, 'fixtures', 'avatar-256.jpg')).toString('base64');
+  for (const [busy, want] of [[[], [[HAIKU, { type: 'disabled' }]]], [[HAIKU], [[HAIKU, { type: 'disabled' }], [SONNET, { type: 'between_tools' }]]]])
+    await t('a clear food label is read' + (busy.length ? ' when Haiku is overloaded' : ' (was "answered without a nutrition table")'), async () => {
+      const W = await stand(); ANSWER = BAR; BUSY = busy; SENT = [];
+      const r = await W.call('POST', 'food/label', { image: PIC, step: 1 }, W.me);
+      is([r.status, r.data.text], [200, BAR]);
+      is(SENT.map(b => [b.model, b.thinking]), want);
+      ok(SENT.every(b => b.max_tokens >= 1500), 'room for the answer: ' + SENT.map(b => b.max_tokens));
+    });
+
   await t('a profile photo is judged, not held for the owner because the check said nothing', async () => {
     const W = await stand(); ANSWER = '{"verdict":"allow","category":"fitness_skin"}'; BUSY = []; SENT = [];
     const pic = fs.readFileSync(path.join(__dirname, 'fixtures', 'avatar-256.jpg')).toString('base64');
@@ -89,7 +100,8 @@ const ROUTES = [
     const src = f => fs.readFileSync(path.join(__dirname, '..', 'worker', f), 'utf8');
     const files = fs.readdirSync(path.join(__dirname, '..', 'worker')).filter(f => /\.js$/.test(f) && f !== 'schema-sql.js');
     const kinds = new Set(files.flatMap(f => [...src(f).matchAll(/aiAsk\(env, me, '([a-z_]+)'/g)].map(m => m[1])));
-    ok(kinds.size >= 6, 'only ' + [...kinds] + ' found (self-check)');
+    ok(kinds.size >= 5,   /* the look-up of a supplement went on 24 Dec; the other five are import, explain, swap, weekly, draft */
+       'only ' + [...kinds] + ' found (self-check)');
     const list = /const AI_NO_THINK = \[([^\]]*)\]/.exec(src('index.js'))[1].match(/[a-z_]+/g);
     is([...kinds].sort(), list.slice().sort());
   });

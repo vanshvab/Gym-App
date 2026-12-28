@@ -3,7 +3,7 @@
 
    What gates is the ABSENCE of a session (signedIn(), data/api.js), read off the phone: a signed-in person with no
    connection, or whose server does not answer, gets in as always. Two screens come before it, because neither is the
-   app: an invitation not answered yet (ui/crew-look.js) and the screen for under 16 (ui/screen-age.js). The first run
+   app: an invitation not answered yet (ui/crew-look.js) and the screen for under 18 (ui/screen-age.js). The first run
    comes after it.
 
    The place the person was at (TAB, NAV) and everything they logged stay as they are under it, so a session that ended
@@ -66,6 +66,7 @@ let SIGN_WAITS=false;
 const signinWaits=()=>SIGN_WAITS&&!syncOwner()?ST.sessions.length:0;
 
 function viewSignin(){
+  if(!SIGN_LAND&&!SIGN_LEAVE&&freshNow()&&freshNow().step==='age')return viewAgeAsk();      // a new account: the date of birth (ui/screen-age.js)
   const p=signRow(SIGN_PIC), away=SIGN_LAND||!!SIGN_LEAVE, f=away?null:freshNow(), ask=!!f&&f.step==='ask', have=!!f&&!ask;
   const code=!away&&!ask&&signinStep()==='code', way=f?WAY_NAME[f.via]:'';
   const own=!syncEmpty(syncSnapshot()), who=syncOwner()?CL().ownerName:'';

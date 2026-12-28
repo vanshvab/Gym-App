@@ -521,27 +521,19 @@ main{padding-block:8px 44px;
 .soform .sorow>.grow{flex:1 1 0;min-width:0}
 .soform .sodep{margin-top:var(--sp-3)}
 .soform .sotimes{display:flex;flex-direction:column;gap:var(--sp-3)}
-.soform .sotime{display:flex;flex-direction:column;gap:var(--sp-2)}
+.soform .sowhen{display:flex;align-items:flex-start;gap:var(--sp-2)}
+.soform .sowhen .dtf{flex:1 1 0}
+/* what scrolls up goes under a strip of the page's colour, not under the pinned Back; the one button of the bar is as wide as it */
+.k-screen:has(.soform)>.k-head{position:sticky;top:var(--topfree);z-index:18}
+.k-screen:has(.soform)>.k-head::before{content:"";position:absolute;inset:calc(-1 * var(--topfree)) -18px -18px;z-index:-1;background:var(--bg)}
+.k-screen:has(.soform)>.k-bar>.k-btn{flex:1 1 auto}
 .soform .soaddt{align-self:flex-start;padding:0 var(--sp-3)}
 .soform .somsg{margin:0}
 .soform select,.soform textarea{font:inherit}
-/* the lookup's answer and the safety block, under the name */
-.soform .solookrow{display:flex}
-.soform .solook{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-2)}
-.soform .sobadges{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.soform .sobadge{padding:4px 10px;border-radius:6px;background:var(--ctl);font-size:var(--fs-xs);font-weight:600}
-.soform .sobadge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--fg)}
-.soform .sowhat{margin:0}
-.soform .sosafe{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-3);padding:var(--sp-4);border-radius:var(--r-sm);background:var(--ctl)}
-.soform .sosafe ul{margin:var(--sp-1) 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:var(--sp-1)}
-.soform .sosafe-red b{color:var(--bad)}
-.soform .sogrey,.soform .sored{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0}
+/* the diary of an entry from before 24 Dec */
+.soform .sored{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0}
 .soform .sored{color:var(--bad)}
-.soform .sosrc{display:flex;flex-direction:column;gap:var(--sp-1)}
-.soform .sosrc a{min-height:var(--tap);display:flex;align-items:center;color:var(--fg);text-decoration:underline}
 .soform .sofx.red.on{background:var(--bad);color:#fff}
-/* the lookup is a kit row: its icon at the rows' leading inset (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
-.soform .solookrow>.k-list{flex:1 1 auto}
 /* a picker in the form draws its chevron at a kit row's trailing inset, not the browser's, which sat on the edge (Ivan, 20 Dec) */
 .soform select{-webkit-appearance:none;appearance:none;padding-right:calc(var(--sp-4) + 18px);
   /* two strokes drawn with the text shade, so the chevron follows the theme: the kit's "down" at 14 px */
@@ -549,7 +541,7 @@ main{padding-block:8px 44px;
     linear-gradient(-45deg,transparent calc(50% - .9px),var(--fg-2) calc(50% - .9px),var(--fg-2) calc(50% + .9px),transparent calc(50% + .9px));
   background-position:calc(100% - var(--sp-4) - 6px) calc(50% + 1px),calc(100% - var(--sp-4)) calc(50% + 1px);background-size:7px 7px,7px 7px;background-repeat:no-repeat}
 /* the label scan (Ivan, 20 Dec): one box at the top, one height for every state, so nothing under it moves */
-.soform .soscan{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:92px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);
+.soform .soscan{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:110px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);
   background:var(--tile);border:1px solid var(--line);color:var(--fg);font:inherit;text-align:left}
 .soform .soscan.busy{justify-content:center}
 .soform .soscanic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--ctl);color:var(--fg)}
@@ -578,6 +570,29 @@ main{padding-block:8px 44px;
 .soform .soai.low{color:var(--warn)}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
+.soform .sofold summary{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);cursor:pointer;list-style:none}
+.soform .sofold summary::-webkit-details-marker{display:none}
+.soform .sofold summary b{flex:none;max-width:60%;font-weight:500}
+.soform .sofold summary small{flex:1 1 0;min-width:0;text-align:right;font-size:var(--fs-sm);color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soform .sofold summary i{flex:none;display:grid;color:var(--fg-3);transition:transform .2s}
+.soform .sofold[open] summary i{transform:rotate(90deg)}
+.soform .sofold[open] summary small{visibility:hidden}
+.soform .sofoldin{padding:var(--sp-1) var(--sp-4) var(--sp-4)}
+.soform .sofold:not([open])>.sofoldin{display:none}
+.soform .sofoldin>textarea{width:100%}
+.soform .sorem{display:flex;flex-direction:column;gap:var(--sp-3)}
+.soform .sorepn{margin-top:var(--sp-2)}
+.soform .soswitch{position:relative;cursor:pointer;padding:0;border-bottom:0}
+.soform .soswitch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.soform .soswitch:has(input:checked) .sw{background:var(--ok)}
+.soform .soswitch:has(input:checked) .sw::after{transform:translateX(20px)}
+.soform .soswitch:focus-within .sw{outline:2px solid var(--fg);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.soform .sofold summary i{transition:none}}
+.spentl{margin:0 0 var(--sp-2);display:flex;align-items:center;gap:6px}
+.spentn{margin:0 0 var(--sp-3);white-space:pre-wrap;overflow-wrap:anywhere}
+.spsnz{display:flex;flex-direction:column;gap:var(--sp-2);margin:var(--sp-3) 0}
+.spsnz .somsg{margin:0}
+.spentb{margin-top:var(--sp-4)}
 /* Water (ui/screen-water.js), option A (Ivan, 14 Dec: «Цей, але з відкатом назад»): the title and the gear, the
    figure against the goal with what is left, one capsule, one row — two amounts and the back arrow. The capsule is
    the text colour and turns ok at the goal; it grows or shrinks from where it was when a tap changed it
@@ -980,6 +995,40 @@ button.bpslot{font:inherit;padding:0}
 .spfacts>div{padding:12px;border-radius:12px;background:var(--tile-2)}
 .spfacts span{display:block;font-size:var(--fs-xs);color:var(--fg-3)}
 .spfacts b{display:block;margin-top:4px;font-size:var(--fs-md)}
+.spfacts.two{grid-template-columns:repeat(2,1fr)}
+.soform:not(.siform) .soamt{display:flex;flex-direction:column;gap:var(--sp-2)}
+.soform:not(.siform) .sotime{display:flex;flex-direction:column;gap:var(--sp-2)}
+.siform .silead{margin:0 0 var(--sp-3);color:var(--fg-2)}
+.siform .sicard{margin:0;padding:4px 16px}
+.siform .sicard .setinline{min-height:52px;padding:6px 0;gap:8px}
+.siform .sicard .setrow2>span:first-child{margin-bottom:0;font-size:var(--fs-md);color:var(--fg);font-weight:400}
+.siform .sicard .setrow2:not(.setinline)>span:first-child{margin-bottom:8px}
+.siform .sicard .sptimein{width:84px!important;min-width:0;min-height:var(--tap);font-size:var(--fs-md);font-weight:600}
+.siform .sicard .sptimein::placeholder{color:var(--fg-2);opacity:1}
+.siform .sicard .siwide .sptimein,.siform .sicard .souo .sptimein{width:60%!important}
+.siform .sicard .siunit{width:auto;max-width:138px;min-height:var(--tap);padding:6px 32px 6px 12px;border:0;border-radius:9px;background-color:var(--ctl);color:var(--fg);font-size:var(--fs-md)}
+.siform .sicard .sowhen{align-items:flex-start;gap:0}
+.siform .sicard .sowhen .soclear{flex:none;margin-top:4px}
+.siform .sicard .sotime .dtf{border-bottom:0}
+.siform .sicard .sotime .sowhen{border-bottom:1px solid var(--line)}
+.siform .sicard .soaddt{padding:0;margin:0;width:100%;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;min-height:var(--tap);color:var(--fg-2)}
+.siform .soseg label{flex:1 1 0;display:grid;place-items:center;min-height:var(--tap);padding:0 6px;border-radius:9px;font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);text-align:center;position:relative}
+.siform .soseg label.on{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.siform .soseg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
+.siform .soseg label:focus-within{outline:2px solid var(--fg-3)}
+.siform .siwd{margin-top:var(--sp-3)}
+.siform .sicard .sigo{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:var(--fg);font:inherit}
+.siform .sigo small{color:var(--fg-3);font-size:var(--fs-sm)}
+.siform .sicard .sinote{border-bottom:0}
+.siform .sinote textarea{flex:1 1 60%;min-width:0;min-height:var(--tap);max-height:220px;padding:10px 0;border:0;background:none;text-align:right;resize:none;overflow:hidden;font-size:var(--fs-md);line-height:1.4;color:var(--fg)}
+.siform .sinote:focus-within{flex-direction:column;align-items:stretch;gap:0}
+.siform .sinote:focus-within textarea{text-align:left}
+.siform .soover{margin:var(--sp-3) 0 0}
+.silimit{margin:var(--sp-3) 0 0;padding-right:var(--sp-3)}
+.siform .spmed{margin-top:var(--sp-4)}
+.siform .siend{display:flex;justify-content:center;gap:var(--sp-6);margin:var(--sp-3) 0 0}
+.siform .siend .linkbtn{min-height:var(--tap)}
+.siform .siend .danger{color:var(--bad)}
 .sppat{padding:14px 0;border-top:1px solid var(--line)}
 .sppath{display:flex;justify-content:space-between;align-items:baseline}
 .sppath b{font-size:var(--fs-md)}
@@ -4766,9 +4815,9 @@ video.exvid-frame{object-fit:cover;background:var(--tile-2)}
    it (workout-bar.js, 'bar.at'): 0 just over the tab bar, 1 just under the app bar. The way is the same on every
    screen, so the tab does not wander between them; under a taller app bar it only stops lower (--wktop). */
 :root{--wktop:calc(var(--abh) + 8px)}
-html:has(.appbar.hasseg){--wktop:calc(var(--abh) + var(--sbar) + 8px)}
-html:has(.appbar.haspin){--wktop:calc(var(--abh) + var(--sp-2) + var(--prow) + 8px)}
-html:has(.appbar.hasseg.haspin){--wktop:calc(var(--abh) + var(--sbar) + var(--prow) + 8px)}
+html:has(body>.appbar.hasseg){--wktop:calc(var(--abh) + var(--sbar) + 8px)}
+html:has(body>.appbar.haspin){--wktop:calc(var(--abh) + var(--sp-2) + var(--prow) + 8px)}
+html:has(body>.appbar.hasseg.haspin){--wktop:calc(var(--abh) + var(--sbar) + var(--prow) + 8px)}
 .wkbar{--wkbase:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 8px)}
 .wkbar.fold{left:auto;right:0;height:46px;margin:0;border-right:0;border-radius:14px 0 0 14px;
   bottom:calc(max(0px,min(var(--wkup,0)*(100% - var(--abh) - 54px - var(--wkbase)),100% - var(--wktop) - 46px - var(--wkbase))) + var(--wkbase) - var(--tblag,0px))}
@@ -6012,13 +6061,15 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 :is(.k-back,.fs-back,.srchback,.chatback).k-glass{display:inline-grid;place-items:center;flex:none;width:var(--tap);height:var(--tap);padding:0;border:0;border-radius:var(--r-sm);margin-left:0;color:var(--fg)}
 /* the screen's own top (main's padding with the app bar hidden), so Back never moves when the page starts to scroll */
 :root{--pintop:max(14px,var(--topfree))}
-/* where the app bar stays on screen (a title, a mode switch, a pinned row), Back stops under it, at its fixed height */
-html:has(.appbar:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2))}
-html:has(.appbar.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2) + var(--prow) + var(--sp-2))}
-html:has(.appbar.hasseg:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--sp-2))}
-html:has(.appbar.hasseg.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--prow) + var(--sp-2))}
-html:has(.appbar.hasseg.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--sp-2))}
-html:has(.appbar.hasseg.haspin.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--prow) + var(--sp-2))}
+/* where the app bar stays on screen (a title, a mode switch, a pinned row), Back stops under it, at its fixed height.
+   body> : the live bar only. A page that slides away carries a copy of its bar (ui/transition.js), and read off the
+   copy the new page's Back stood 129 px low through the slide and then jumped up. */
+html:has(body>.appbar:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2))}
+html:has(body>.appbar.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2) + var(--prow) + var(--sp-2))}
+html:has(body>.appbar.hasseg:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--sp-2))}
+html:has(body>.appbar.hasseg.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--prow) + var(--sp-2))}
+html:has(body>.appbar.hasseg.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--sp-2))}
+html:has(body>.appbar.hasseg.haspin.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--prow) + var(--sp-2))}
 .k-pin{height:0;margin-bottom:calc(-1 * var(--k-gap,0px));pointer-events:none}
 .pinhost{position:fixed;top:0;left:0;height:0;z-index:2;pointer-events:none}
 .pinhost>*{position:absolute;top:var(--pintop);pointer-events:auto}
@@ -6437,7 +6488,7 @@ button.k-tl:active{background:var(--tile-2)}
 .appbar.hasseg.segonly{padding-top:var(--segtop);height:calc(var(--segtop) + var(--sbar))}
 .appbar.hasseg.segonly .grow{display:none}
 /* a section reached by scrolling into view stops below the bar, not under it */
-html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
+html:has(body>.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 /* A pinned row under the switch (uiPin, kit.js — the food diary's days): one more fixed row OF the same bar.
    --prow is its gap above and its height; the bar grows by exactly that, so nothing measured moves it. */
 :root{--pcell:calc(var(--tap) + var(--sp-3));--prow:calc(var(--sp-2) + var(--pcell))}
@@ -6447,9 +6498,9 @@ html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 .appbar.haspin .segslot{display:block;flex-basis:100%;min-width:0;padding-bottom:var(--sp-2)}
 .appbar.hasseg.haspin{height:calc(var(--abh) + var(--sbar) + var(--prow))}
 .appbar.hasseg.haspin.segonly{height:calc(var(--segtop) + var(--sbar) + var(--prow))}
-html:has(.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
-html:has(.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
-html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
+html:has(body>.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
+html:has(body>.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
+html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
 /* the year plan (ui/screen-year.js) */
 .yp{--yp-f:var(--acc-food);--yp-f2:color-mix(in srgb,var(--acc-food) 56%,var(--tile));--yp-f3:color-mix(in srgb,var(--acc-food) 34%,var(--tile))}
 .yp .k-body{display:flex;flex-direction:column;gap:var(--sp-3)}.yp .card{margin:0}.yp h3{margin:0;font-size:18px;font-weight:600;line-height:1.25}
@@ -6611,6 +6662,20 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .sb-d{flex:none;font-size:20px;color:var(--fg-2)}.sb-lap{display:flex;align-items:center;min-height:60px;margin:0;padding:8px 18px;border-radius:16px;background:var(--tile);font-size:15px;line-height:1.35;color:var(--fg-2)}.sb-pl{display:grid;place-items:center;width:24px;height:24px;color:var(--fg-2)}.sb-ds{display:flex;gap:9px;min-height:60px;margin:12px 2px 0;font-size:14.5px;line-height:1.38;color:var(--fg-2)}.sb-ds.no{min-height:0;margin:0}.sb-ds svg{flex:none;color:var(--warn)}.sb-ds b{color:var(--fg);font-weight:600}
 .sb-ck{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--fg-3)}.sb-ck.on{background:var(--fg);color:var(--bg);box-shadow:none}
 .sb-mine{display:flex;align-items:center;gap:var(--sp-2)}.sb-mine .cal-tpl{flex:1;min-width:0}.sb-mine .iconbtn{width:44px;height:44px;flex:none}
+/* snow (ui/snow.js): the line of the day, the runs, the bars of a season, Finish that is held */
+.sn-svg{display:block;width:100%;height:70px;overflow:visible}.sn-svg path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}.sn-q{stroke:var(--fg);stroke-opacity:.3;stroke-width:1.5}.sn-r{stroke:var(--sport);stroke-width:3.5}
+.sn-g{height:58px}.sn-g .sn-svg{height:58px}
+.sn-h{display:block}.sn-l{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:14px;line-height:18px;color:var(--fg-2)}.sn-v{display:block;margin:2px 0 10px;font-size:52px;line-height:54px;font-weight:700;letter-spacing:-.04em}.sn-v small{margin-left:6px;font-size:22px;font-weight:600;letter-spacing:0;color:var(--fg-2)}
+.sn-ax{display:flex;justify-content:space-between;gap:var(--sp-2);margin:6px 0 0;font-size:12px;line-height:16px;color:var(--fg-2);font-variant-numeric:tabular-nums}.sn-ax.sn-best{margin-top:10px;color:var(--fg);font-size:14px;line-height:18px}
+.sn-bars{display:flex;align-items:flex-end;gap:3px;height:64px}.sn-bars i{flex:1;min-width:0;max-width:28px;border-radius:2px 2px 0 0;background:var(--sport);opacity:.38}.sn-bars i.b{opacity:1}.sn-bars i.n{background:var(--fg);opacity:.2}
+.sn-tc{padding-block:4px 0}.sn-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}.sn-t :is(td,th){height:36px;padding:0;text-align:right;white-space:nowrap}.sn-t tbody tr{border-top:1px solid var(--line)}.sn-t thead th{height:34px;font-size:clamp(12px,3.6vw,14px);font-weight:400;color:var(--fg-2)}.sn-t tbody th{font-weight:400;color:var(--fg-2)}.sn-t :is(thead,tbody) th:first-child{text-align:left;width:19%}.sn-t thead th:nth-child(2){width:26%}.sn-t thead th:nth-child(3){width:19%}.sn-t td{font-weight:600}.sn-t [data-b] :is(td,th){color:var(--sport)}
+.k-btn.sn-hold{flex-direction:column;gap:0;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background-image:linear-gradient(var(--line-strong),var(--line-strong));background-repeat:no-repeat;background-size:0 100%}.sn-hold.on{background-size:100% 100%;transition:background-size .8s linear}.sn-hold small{font-size:14px;font-weight:500;color:var(--fg-2)}
+.sn-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.sn-tile{grid-column:span 3;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;min-height:84px;padding:12px 14px;border-radius:20px;background:var(--tile)}.sn-tile.w{grid-column:1/-1}.sn-tile.t{grid-column:span 2;padding-inline:clamp(9px,2.4vw,12px)}
+.sn-tl{display:flex;align-items:center;gap:6px;font-size:14px;line-height:18px;color:var(--fg-2);white-space:nowrap}.sn-tl svg{flex:none}.sn-tile.t .sn-tl{gap:4px;font-size:13px}.sn-tile.t .sn-tl svg{width:15px;height:15px}
+.sn-tv{display:flex;align-items:center;justify-content:space-between;min-height:30px;white-space:nowrap}.sn-tv b{display:flex;align-items:baseline;gap:4px;height:30px;font-size:26px;line-height:30px;font-weight:700;letter-spacing:-.02em}.sn-tv i{margin:0;font-style:normal;font-size:15px;font-weight:600;letter-spacing:0;color:var(--fg-2)}
+.sn-tile.t .sn-tv b{font-size:clamp(19px,5.4vw,22px)}.sn-tile.t .sn-tv i{font-size:13px}
+.sn-tile.big{min-height:112px}.sn-tile.big .sn-tv b{font-size:min(46px,11.8vw);height:50px;line-height:50px;color:var(--sport)}.sn-tile.big .sn-tv i{font-size:17px}
+.cd-emo{display:grid;place-items:center;width:100%;height:100%;font-size:44px;line-height:1}
 /* one workout (ui/screen-act.js). The (i) reaches for its 44 px to the left, over its own label: to the right is the card's edge */
 .fm-card>.actgrid .k-info{justify-items:end;margin-right:0;margin-left:-22px}
 .rd-lg{background:var(--fg)!important;opacity:.22;width:16px!important;height:8px!important}.ac-z.pz{grid-template-columns:max-content 1fr auto}.ac-z.pz>span:first-child{min-width:8.6em;white-space:nowrap}.ac-z small{display:block;font-size:12px;color:var(--fg-2)}.ac-head{margin:0}.fm-card>.actgrid{column-gap:8px}.fm-card>.actgrid b{font-size:clamp(16px,4.4vw,20px);word-spacing:-.16em}.fm-card>.actgrid b i{margin-left:0;font-size:12px;color:var(--fg-2)}.ac-head b{display:block}.ac-z{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 76px;align-items:center;gap:var(--sp-3);font-size:14px}.ac-z b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -7055,8 +7120,10 @@ html.kb .signin-top{display:none}
    the three without an outline, with their picture of the logo on the button's own colour. */
 .signin .googlebtn{background:#F2F2F2}
 .signin .googlebtn img{width:46px;height:46px}
+.ageask .k-btn{padding-inline:var(--sp-3)}
+.ageask:has(.dtw:not([hidden])) #age_next{display:none}   /* the wheels have their own Done: one main button at a time */
 .signin .fs-legal+.fs-legal{margin-top:calc(-1*var(--sp-3))}
-.signin-data{min-height:44px;padding:0 6px;border:0;background:none;font:inherit;color:var(--fg-2);text-decoration:underline;text-underline-offset:3px}
+.signin-data{min-width:44px;min-height:44px;padding:0 6px;border:0;background:none;font:inherit;color:var(--fg-2);text-decoration:underline;text-underline-offset:3px}
 html.kb .signin .fs-legal{display:none}
 @media (max-height:700px){html.kb .signin>.signin-pic{display:none}}   /* an iPhone SE: what is left of it would be a stamp */
 :root[data-theme=light] .signin{background:radial-gradient(90% 46% at 50% 27%,#fff,#e4e4ea 100%)}
@@ -9192,6 +9259,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/cardio-display.js"></script>
 <script src="js/domain/cardio.js"></script>
 <script src="js/domain/step-play.js"></script>
+<script src="js/domain/snow-runs.js"></script>
 <script src="js/domain/gps-live.js"></script>
 <script src="js/domain/swim-play.js"></script>
 <script src="js/domain/play-fields.js"></script>
@@ -9293,6 +9361,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/zip.js"></script>
 <script src="js/data/import.js"></script>
 <script src="js/data/ride-traces.js"></script>
+<script src="js/data/snow-files.js"></script>
 <script src="js/data/wipe.js"></script>
 <script src="js/data/import-rides.js"></script>
 <script src="js/data/garmin.js"></script>
@@ -9465,6 +9534,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-periods-set.js"></script>
 <script src="js/ui/progress-strip.js"></script>
 <script src="js/ui/ride-chart.js"></script>
+<script src="js/ui/snow.js"></script>
 <script src="js/ui/screen-act.js"></script>
 <script src="js/ui/screen-build.js"></script>
 <script src="js/ui/workout-send.js"></script>

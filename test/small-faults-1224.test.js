@@ -16,8 +16,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await t('«Розминка ·» with nothing after the dot',async()=>{
     const r=await p.evaluate(()=>{ST.draft={id:'d',date:today(),dayName:'',entries:[]};const o=[];wadvSheet();o.push(document.querySelector('#scrim h3').textContent);ST.draft.name='Верх';wadvSheet();o.push(document.querySelector('#scrim h3').textContent);closeSheet();ST.draft=null;return o});
     is(/·\s*$/.test(r[0]),false,r[0]);is(/ · Верх$/.test(r[1]),true,r[1])});
-  await t('«1 сетів» and «2000 МО · енергію»',async()=>{
-    is(await p.evaluate(()=>[1,3,5].map(n=>t('train.unrated',{n})).concat(suppOnName('energy'))),['без RIR: 1 сет','без RIR: 3 сети','без RIR: 5 сетів','енергія'])});
+  await t('«1 сетів», and a figure in the list of supplements says what it is',async()=>{
+    is(await p.evaluate(()=>[1,3,5].map(n=>t('train.unrated',{n})).concat(suppFactLine(suppDef('magnesium')))),['без RIR: 1 сет','без RIR: 3 сети','без RIR: 5 сетів','Верхня межа: 250 мг на день'])});
   await t('a notice lay over the keypad’s last row',async()=>{
     const r=await p.evaluate(()=>{const k=document.createElement('div');k.id='kpad';k.style.cssText='position:fixed;left:0;right:0;bottom:0;height:260px';document.body.appendChild(k);
       toast('x',{kind:'event'});const i=document.getElementById('island');i.style.animation='none';const g=k.getBoundingClientRect().top-i.getBoundingClientRect().bottom;k.remove();i.remove();return g});

@@ -32,7 +32,7 @@ strings('start',{
   plan:       ['Build me a plan','Склади мені план'], own:['I have a program','Маю програму'], look:['Look around','Роздивитись застосунок'],
   scratch:    ['My own plan from scratch','Свій план з нуля'], scratchS:['Your own days, exercises, sets and reps','Свої дні, вправи, сети й повтори'],
   mailEx:     ['you@example.com','твоя пошта'],
-  legal:      ['For people 16 and over','Для людей від 16 років'], terms:['Terms','Умови'], priv:['Privacy','Приватність'],
+  legal:      ['For people 18 and over','Для людей від 18 років'], terms:['Terms','Умови'], priv:['Privacy','Приватність'],
   /* a plan by three questions */
   stepOf:     ['{n} of {m}','{n} із {m}'], skip:['Skip','Пропустити'], advised:['suggested','радимо'],
   qGoalSub:   ['It sets how often to train and how much to eat.','Від неї залежить, скільки тренуватись і їсти.'],

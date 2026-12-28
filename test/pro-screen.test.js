@@ -239,7 +239,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     await t(lang+': only what the owner has under Pro stands on the screen: switched off, a row and its words are gone, and nothing unbuilt is named',async()=>{
       const ids=()=>ev(()=>[...document.querySelectorAll('.pro-item')].map(e=>e.dataset.item));
       const w=over=>{const f=Object.assign({},A.free.features,over);return Object.assign({},A.free,{features:f,free:f})}, open1=o=>Object.assign({},A.free.features.open,o);
-      await open(A.free,'free');eq(await ids(),['explain','weekly','label','swap','stats','strength','start','year','periods','api','supp','bodyfat','programs','meso','lift','race','exercises','workouts','gyms','yearplan','recipes','integrations','history','compare','apikey','ai','clients','support']);
+      await open(A.free,'free');eq(await ids(),['explain','weekly','label','swap','stats','strength','start','year','periods','api','bodyfat','programs','meso','lift','race','exercises','workouts','gyms','yearplan','recipes','integrations','history','compare','apikey','ai','clients','support']);
       eq(await ev(()=>[...document.querySelectorAll('.pro-gh')].map(e=>e.textContent)),lang==='uk'?['Тренування','Їжа','Дані та AI','Скоро']:['Training','Food','Data and AI','Coming soon']);
       /* every number is the server\'s: change the map and the rows say the new one */
       const m=w({mesocycles:3,workouts:7,exercises:8,gyms:4,recipes:9});await open(m,'free');for(const [k,n] of [['meso',3],['workouts',7],['exercises',8],['gyms',4],['recipes',9]])ok(new RegExp('\\b'+n+'\\b').test(await text('.pro-item[data-item='+k+'] .pro-f')),k+': '+await text('.pro-item[data-item='+k+']'));
@@ -248,11 +248,11 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       const s=await ev(()=>{const v=document.querySelector('#view'),l=[...v.querySelectorAll('.pro-rowsl')].pop(),soon=l.innerText,all=v.innerText;return[all.replace(soon,''),soon,[...l.querySelectorAll('.pro-item')].map(e=>e.dataset.item),l.querySelector('[data-item=clients] .pro-f').innerText]});
       ok(!/coach|trainer|client|тренер[аіу]|клієнт/i.test(s[0]),'something not built yet is promised');eq(s[2],['clients']);eq(s[3].trim(),'1');
       const tile=async k=>text('.pro-item[data-item='+k+']');ok(/Garmin/.test(await tile('integrations'))&&/\b2\b/.test(await tile('integrations'))&&/\b5\b/.test(await tile('programs')),'the rows do not name the 2, Garmin and the 5');
-      await open(w({open:open1({label:true,swap:true,supp:true}),programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,integrations:null}),'free');
+      await open(w({open:open1({label:true,swap:true}),programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,integrations:null}),'free');
       eq(await ids(),['explain','weekly','swap','stats','strength','start','year','periods','api','bodyfat','lift','race','yearplan','history','compare','apikey','clients','support']);
       ok(/\b3\b/.test(await text('.pro-item[data-item=stats]>p'))&&/\b3\b/.test(await text('.pro-item[data-item=history] .pro-f')),await tile('stats'));
       ok(await ev(()=>!/[{}]|pro\./.test(document.querySelector('#view').innerText)),'a raw text');
-      await open(w({open:{explain:true,weekly:true,swap:true,draft:true,label:true,supp:true,bodyfat:true,periods:true,year:true,strength:true,start:true,api:true},programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,statsMonths:null,integrations:null}),'free');
+      await open(w({open:{explain:true,weekly:true,swap:true,draft:true,label:true,bodyfat:true,periods:true,year:true,strength:true,start:true,api:true},programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,statsMonths:null,integrations:null}),'free');
       eq(await ev(()=>[document.querySelectorAll('.pro-gets,.pro-item').length,document.querySelectorAll('.pro-hero').length]),[0,1],'an empty list')});
     await t(lang+': the Plan row on More says where the plan stands and opens the screen; Back returns to More',async()=>{
       ME=A.trial;await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render()});
@@ -317,7 +317,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     const rest=()=>pg.waitForFunction(()=>!document.querySelector('#view .k-spin,#view .k-wait,#scrim .k-wait,#scrim .k-spin,#scrim .k-skel'),null,{timeout:20000});
     const at=async(me,js)=>{ME=me;await ev(()=>{if(SHEET)closeSheet();PRO={tok:null};return proLoad()});await ev(js=>{(0,eval)('{'+js+'}')},js);await rest();return ev(()=>document.querySelectorAll('.pro-mark').length)};
     const PLACES={weekly:"NAV=[{screen:'weekly'}];render()",swap:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')",
-      supp:"NAV=[];suppOwn();render()",label:"NAV=[];TAB='food';render();scanSheet('label')",
+      label:"NAV=[];TAB='food';render();scanSheet('label')",
       why:"NAV=[];TAB='prog';render();const i=Math.max(0,COACHLIST.findIndex(x=>x.code==='undermev'));coachSheet(i);coachWhy(i)"};
     await t(lang+': the PRO row stands at each AI place, once, and the app\'s own answer stays word for word',async()=>{
       const words=async()=>{return ev(()=>{const r=(document.querySelector('#scrim .sheet')||document.querySelector('#view')).cloneNode(true);const cam=r.querySelector('#scanmsg');if(cam)cam.remove();   // the camera's own line, which changes when a machine without one says so

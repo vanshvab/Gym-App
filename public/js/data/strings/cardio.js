@@ -28,6 +28,8 @@ strings('cardio',{
   'n.ride':       ['Ride','Велосипед'],
   'n.walk':       ['Walk','Ходьба'],
   'n.hike':       ['Hike','Похід'],
+  'n.snowboard':  ['Snowboard','Сноуборд'],
+  'n.ski':        ['Ski','Лижі'],
   'n.pool':       ['Pool swim','Басейн'],
   'n.openwater':  ['Open water','Відкрита вода'],
   'go.treadmill': ['Start treadmill','Почати доріжку'],

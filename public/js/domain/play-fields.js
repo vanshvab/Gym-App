@@ -38,6 +38,7 @@ const PLF_LIST=[].concat(                                             // @source
    ['tLeft','time','plan','time'],['tEnd','time','plan','clock'],['tStep','step','plan','time'],['next','step','plan','next'],
    ['lapN','lap','','n'],['lapT','lap','','time'],['lapPrevT','lap','lap','time'],['lapAvgT','lap','lap','time'],['lapBest','lap','lap','time'],
    ['alt','climb','alt','m'],['altMax','climb','alt','m'],['altMin','climb','alt','m'],['up','climb','up','m'],['upLap','climb','up','m'],['down','climb','down','m'],
+   ['runN','snow','alt','n'],['runDown','snow','alt','m'],['runT','snow','alt','time'],
    ['grade','climb','grade','pct'],['upRate','climb','alt','mh'],
    ['batt','phone','batt','pct'],['gpsAcc','phone','acc','m'],['gpsGap','phone','gap','time']
   ].map(x=>({id:x[0],g:x[1],from:x[2],as:x[3],how:x[4]})));
@@ -51,7 +52,7 @@ function plfSrc(r,o,live,rows,now){
   /* The phone's counter begins from nothing after a reload and the recorder goes on: the one further on is the ride's. */
   const L=Object.assign({},live), end=(rows||[])[(rows||[]).length-1]||[]; ['m','up'].forEach(k=>{const x=end[PLF_COL[k]];if(x!=null&&!(L[k]>=x))L[k]=x});
   const sec=plrMs(r,now)/1000, lap=lapList(r,now,L.m);
-  return{k:r.c.k,sport:cardioDef(r.c.k).mode,date:o?o.x.date:today(),o:o,live:L,rows:rows||[],sec:sec,from:o?sec-o.pos.sec:0,now:now||Date.now(),s0:r.c.s0||r.t0,laps:lap};
+  return{k:r.c.k,snow:cardioDef(r.c.k).mode==='snow'?snowLive(rows):null,sport:cardioDef(r.c.k).mode,date:o?o.x.date:today(),o:o,live:L,rows:rows||[],sec:sec,from:o?sec-o.pos.sec:0,now:now||Date.now(),s0:r.c.s0||r.t0,laps:lap};
 }
 /* The readings of a column from one second to another. Legs that stand still are a reading of the power (0 W is part of its average)
    and not of the cadence, as bike computers count; a pulse is never 0. */
@@ -102,10 +103,13 @@ function plfVal(id,s){
     dist:()=>plfWay(s,0,null), distStep:()=>o&&!o.pos.end?plfWay(s,s.from,null):null, distLap:()=>s.laps[n-1].m!=null?s.laps[n-1].m:plfWay(s,s.laps[n-1].at,null), distPrev:()=>n>1?done[n-2].m!=null?done[n-2].m:plfWay(s,done[n-2].at,s.laps[n-1].at):null,
     distLeft:()=>{const d=o&&!o.pos.end&&o.flat[o.pos.i].s.dur, w=d&&d.t==='dist'?plfWay(s,s.from,null):null;return w==null?null:Math.max(0,d.v-w)},
     alt:()=>L.alt, altMax:()=>plfTop(plfCol(s.rows,'alt',0)), altMin:()=>{const a=plfCol(s.rows,'alt',0);return a.length?a.reduce((x,y)=>Math.min(x,y)):null},
-    up:()=>L.up, down:()=>L.down, grade:()=>L.grade, upLap:()=>{if(L.up==null)return null;const a=s.laps[n-1].at,b=a>0?plfCol(s.rows,'up',0,Math.ceil(a))[0]:0;return Math.max(0,L.up-(b||0))},
+    up:()=>L.up, down:()=>s.snow?s.snow.down:L.down,      // on snow the sum of the runs, so that it never disagrees with them
+     grade:()=>L.grade, upLap:()=>{if(L.up==null)return null;const a=s.laps[n-1].at,b=a>0?plfCol(s.rows,'up',0,Math.ceil(a))[0]:0;return Math.max(0,L.up-(b||0))},
     upRate:()=>{const a=plfCol(s.rows,'alt',s.sec-PLF.RATE);return L.alt==null||a.length<PLF.RATE?null:Math.max(0,(a[0]-a[a.length-1])/(a.length-1)*3600)},
     hrZoneT:()=>{const z=L.hr!=null&&plfZones(s);return z?z[bleZoneMax(L.hr,hr().max)-1]:null}, wZoneT:()=>{const z=L.w!=null&&plfZones(s,'w');return z?z[zoneOf('power',plfRaw('w',3,s)/ftp())-1]:null},
     wEven:()=>bleNp(plfCol(s.rows,'w',0)), kj:()=>{const a=plfCol(s.rows,'w',0);return a.length?a.reduce((x,y)=>x+y,0)/1000:null}, kjLap:()=>{const a=plfCol(s.rows,'w',s.laps[n-1].at);return a.length?a.reduce((x,y)=>x+y,0)/1000:null},
+    /* the run that goes on, or the last one; before the first there is none yet */
+    runN:()=>s.snow?s.snow.runs.length:null, runDown:()=>s.snow?(s.snow.runs[s.snow.runs.length-1]||{down:0}).down:null, runT:()=>s.snow?(s.snow.runs[s.snow.runs.length-1]||{s:0}).s:null,
     batt:()=>L.batt, gpsAcc:()=>L.acc, gpsGap:()=>L.gap
   }[id];
   if(own){const v=own();r.v=v==null?null:v;if(r.v!=null&&f.as==='km')r.v/=1000;return r}
@@ -140,10 +144,12 @@ function plfJudge(f,x,s){
 /* Ten for each sport, the most a page holds; a smaller page shows the first ones. */
 const PLF_DEF={bike:['w3','hr','rpm','wStep','spd','dist','wAvg','tAll','up','clock'],run:['pace','hr','dist','rpm','paceStep','paceLap','tAll','hrAvg','up','clock'],
   swim:['dist','pace','tAll','tLeft','hr','lapN','lapT','paceAvg','clock','tStep'],walk:['hr','dist','up','tAll','pace','hrAvg','alt','grade','clock','sunset'],
+  snow:['spd','runDown','spdMax','down','tFull','runN','runT','hr','alt','clock'],
   other:['hr','tAll','tLeft','hrStep','hrAvg','clock','rpm','w3','hrZoneT','tStep']};
 /* Ready pages to begin from. */
 const PLF_SETS={simple:['spd','dist','tAll'],speed:['spd','spdAvg','spdMax','spdLap','dist','tAll'],hills:['grade','up','alt','hr','w3','upRate'],
-  steps:['w3','hr','rpm','wStep','tStep','next'],full:['spd','dist','tAll','hr','w3','rpm','grade','up','spdAvg','clock']};
+  steps:['w3','hr','rpm','wStep','tStep','next'],full:['spd','dist','tAll','hr','w3','rpm','grade','up','spdAvg','clock'],
+  snow:['spd','runDown','spdMax','down','tFull'],snowAll:['spd','runDown','spdMax','down','tFull','runN','runT','hr','alt','clock']};
 const PLF_MAX=10;      // @source S491
 const plfSport=k=>{const m=cardioDef(k).mode;return PLF_DEF[m]?m:m==='hike'?'walk':'other'};
 /* On the road the speed and the way lead, whatever sensors there are: a free ride outside has no step to average. */
@@ -154,7 +160,7 @@ const plfKey=(k,page)=>(k==='ride'?'ride':plfSport(k))+(page&&page!=='main'?'.'+
 function plfLayout(k,page){
   const m=/^(\d+):([\w,]*)$/.exec(String(((ST.settings||{}).tiles||{})[plfKey(k,page)]||'')), n=m?+m[1]:0, ids=[], big=page==='big';
   (m?m[2].split(','):[]).concat(plfReady(k)).forEach(id=>{if(ids.length<PLF_MAX&&plfDef(id)&&ids.indexOf(id)<0)ids.push(id)});
-  return{n:n>=1&&n<=PLF_MAX?n:big?2:4,ids:ids,own:!!m};
+  return{n:n>=1&&n<=PLF_MAX?n:big?2:plfSport(k)==='snow'?5:4,ids:ids,own:!!m};
 }
 function plfKeep(key,v){
   const s=ST.settings; if(!s.tiles||typeof s.tiles!=='object'||Array.isArray(s.tiles))s.tiles={};

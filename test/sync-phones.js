@@ -44,6 +44,7 @@ module.exports=async function(K){
     const DB=d1(), W={env:{DB,ASSETS:{fetch:()=>new Response('')}},token:crypto.randomBytes(32).toString('hex'),now:Date.parse('2026-12-14T09:00:00Z')};
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','t@example.invalid','t','T',1);
     for(const k of ['sync','cycle','gear'])DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1',k,'1');
+    require('./adult-seed.js')(DB.db,'u1');
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)').run(crypto.createHash('sha256').update(W.token).digest('hex'),'u1',1,Date.now()+1e10);
     W.dev=o=>{const X=phone(K,worker,W,o);X.W=W;return X};
     W.tick=(d,m)=>{W.now+=(d||0)*864e5+(m||1)*60000};

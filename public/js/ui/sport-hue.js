@@ -39,7 +39,7 @@ const sportPic=k=>'<span class="k-ic"'+sportAttr(k)+' aria-hidden="true">'+icon(
 const SPORT_TILED=['swim','hike','climb','snow','kayak','squash','badminton','tabletennis','pickleball','football','basketball'];
 const sportBigSrc=k=>SPORT_IMG.indexOf(k)<0?'':'/img/sport-big/'+k+'.webp';
 /* The same for one activity, over its emoji. A snowboarder is not a skier: that kind keeps its emoji. */
-const actImg=a=>cardioDef(a&&a.mach)?cardioImg(a.mach):/snowboard/.test(String(a&&a.type)+' '+String(a&&a.gtype||''))?'':sportImg(sportOfAct(a));
+const actImg=a=>a&&a.mach!=='snowboard'&&cardioDef(a.mach)?cardioImg(a.mach):/snowboard/.test(String(a&&a.type)+' '+String(a&&a.gtype||''))?'':sportImg(sportOfAct(a));
 /* The sport of an activity: the treadmill is running, the exercise bike cycling (domain/endur-stats.js), and the rest
    is what its watch word or kind names (smoNamed, domain/sport-modes.js). */
 const sportOfAct=a=>{const c=cardioDef(a&&a.mach);if(c&&c.mode==='other')return c.fam;const s=actSport(a&&a.type);return s==='other'?smoNamed(a)||'other':s};

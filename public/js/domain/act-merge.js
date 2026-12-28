@@ -28,7 +28,9 @@ const actmMoment=a=>{const m=/(?:^|,)file:(\d+)/.exec(actExts(a).join(','));retu
 
 function actSame(a,b){
   if(!a||!b||!(a.dur>0)||!(b.dur>0))return null;
-  const ga=actmGroup(a), gb=actmGroup(b);
+  /* Two records of one day on snow: a watch that sleeps on the lifts and an app that does not differ in length by hours, and one says
+     ski where the other says snowboard. Nobody rides two hills at once, so to overlap is to be the same day. */
+  const snow=snowIs(a)&&snowIs(b), ga=snow?'snow':actmGroup(a), gb=snow?'snow':actmGroup(b);
   if(ga!==gb&&ga!=='other'&&gb!=='other')return null;
   const near=(x,y,k)=>Math.abs(x-y)<=k*Math.max(x,y), hand=a.source==='manual'||b.source==='manual';
   const sa=actmAt(a), sb=actmAt(b), long=near(a.dur,b.dur,ACTM_DUR);
@@ -40,7 +42,7 @@ function actSame(a,b){
   }
   const ma=actmMoment(a), mb=actmMoment(b), gaps=[sb-sa]; if(ma!=null&&mb!=null)gaps.push(mb-ma);      // minutes from a's start to b's
   if(long&&gaps.some(g=>Math.abs(g)<=ACTM_START))return hand||ga!==gb?'maybe':'same';
-  if(gaps.some(g=>(Math.min(a.dur,g+b.dur)-Math.max(0,g))*2>=Math.min(a.dur,b.dur)))return'maybe';
+  if(gaps.some(g=>(Math.min(a.dur,g+b.dur)-Math.max(0,g))*2>=Math.min(a.dur,b.dur)))return snow&&!hand?'same':'maybe';
   /* the same ride written in another zone: alike to 1 %, the starts whole half-hours apart */
   const d=Math.abs(sa-sb), r=d%30;
   if(ga===gb&&d<=14*60+1&&(r<=1||r>=29)&&near(a.dur,b.dur,ACTM_ALIKE)&&a.dist>0&&b.dist>0&&near(a.dist,b.dist,ACTM_ALIKE))return'maybe';
@@ -65,7 +67,7 @@ function actTwin(list,rec){
 const ACTM_OWN={id:1,ext:1,source:1,src:1,srcs:1,imp:1,dev:1,via:1,zones:1,hrCov:1,date:1,t:1,type:1,gtype:1,ebike:1};
 function actFill(to,from){
   const f={}, no=v=>v===undefined||v===null||v==='';
-  Object.keys(from).forEach(k=>{if(!ACTM_OWN[k]&&!no(from[k])&&no(to[k]))f[k]=from[k]});
+  Object.keys(from).forEach(k=>{if(!ACTM_OWN[k]&&!no(from[k])&&(no(to[k])||Array.isArray(to[k])&&!to[k].length))f[k]=from[k]});
   /* What a table could not say: the hour, and the zones of a trace counted the same way as ours. */
   if(!to.t&&from.t)f.t=from.t;
   if(from.zones&&!to.zones&&from.source==='file'&&to.source==='file')f.zones=from.zones;

@@ -299,4 +299,15 @@ strings('recap',{
   factP:       ['{v} lifted {at}','{v} піднято {at}'],
   factPY:      ['{v} lifted in {y}','{v} піднято за {y} рік'],
   factA:       ['Picture: {what}','Малюнок: {what}'],
+  /* what the kilometres were, one sport per screen (Ivan, 28 Dec): the sport and the period, then what they are as far as */
+  'farDid.run':  ['Run {when}','Пробіжки {when}'],
+  'farDid.bike': ['Ridden {when}','На велосипеді {when}'],
+  'farDid.swim': ['Swum {when}','Плавання {when}'],
+  farY:          ['in {y}','за {y} рік'],
+  farIs:         ['{say}. {len}.','{say}. {len}.'],
+  farIsLap:      ['{say}.','{say}.'],
+  'farIn.run':   ['{km} km of it on a treadmill.','З них {km} км на біговій доріжці.'],
+  'farIn.bike':  ['{km} km of it on an indoor bike.','З них {km} км на велотренажері.'],
+  'farAllIn.run':['All of it on a treadmill.','Усе на біговій доріжці.'],
+  'farAllIn.bike':['All of it on an indoor bike.','Усе на велотренажері.'],
 });

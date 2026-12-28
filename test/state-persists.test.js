@@ -195,7 +195,7 @@ const CONTROLS=[
    read:"ST.food.modelIntro"},
 
   {name:'what the profile was told',
-   do:"ST.profile.name='Kim';ST.profile.height=176;ST.profile.born=2001;ST.profile.sex='m';save()",
+   do:"ST.profile.name='Kim';ST.profile.height=181;ST.profile.born=2001;ST.profile.sex='m';save()",
    read:"({n:ST.profile.name,h:ST.profile.height,b:ST.profile.born,s:ST.profile.sex})"},
 
   {name:'My day, set the way its screen sets it',
@@ -465,10 +465,19 @@ const CONTROLS=[
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
    read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof m.ord])"},
 
+  {name:'a supplement of the ready list as the person takes it, from its screen: 2½ tablespoons, a second hour with its own amount, two weekdays, with food, a name, a note',
+   do:"if(!suppHas('zma'))suppAdd('zma');NAV=[];suppItemOpen('zma');soSync();soMoreTime();(function(){const v={so_amt:'2,5',so_unit:'tbsp',so_t0:'08:30',so_t1:'21:45',so_amt_1:'1/2',so_unit_1:'tsp',so_food:'with',so_nm:'My brand',so_note:'after breakfast'};Object.keys(v).forEach(function(k){document.getElementById(k).value=v[k]});['so_days_wd','so_wd_1','so_wd_5'].forEach(function(i){document.getElementById(i).checked=true})})();soSync();suppItemSave()",
+   read:"(function(){const x=suppEntryOf('zma');return[suppName('zma'),x.amount,x.unit,x.times,x.amts,x.days,x.wd,x.food,x.note]})()",
+   also:x=>is(x,['My brand',2.5,'tbsp',['08:30','21:45'],[null,{amount:0.5,unit:'tsp',uo:''}],'wd',[1,5],'with','after breakfast'],'the entry came back different')},
   {name:'the names of supplements on the lock screen, off until asked for',
    do:"window.__was=suppNamesOn();if(!suppMine().length)suppAdd('creatine');suppState().remind=true;NAV=[];suppPick();[...document.querySelectorAll('.sheet .swrow')].find(b=>/suppNamesS/.test(b.getAttribute('onclick'))).click();closeSheet()",
    read:"suppNamesOn()",
    also:x=>is(x,true,'the switch did not stick')},
+  /* after the common switch, which answers for every entry again */
+  {name:'one supplement\'s own reminder, from its screen: twice more every 30 minutes, its own words on the lock screen, quiet until 5 January',
+   do:"if(!suppHas('zma'))suppAdd('zma');NAV=[];suppRemOpen('zma');['so_rep_30','so_repn_2',suppNamesOn()?'so_show_none':'so_show_name'].forEach(function(i){document.getElementById(i).checked=true});document.querySelector('#so_until').value='2027-01-05';soSync();suppRemSave()",
+   read:"suppRem('zma')",
+   also:x=>is(Object.assign({},x,{show:!!x.show}),{on:true,show:true,rep:30,repN:2,until:'2027-01-05'},'the reminder came back different')},
 
   {name:'soreness today, from its own popup',
    do:"soreSheet(1);soreAll();[['chest',2],['back',1]].forEach(([k,i])=>uiStepPick(document.querySelector('#sorelist [data-m='+k+'] [role=slider]'),i));soreDone()",
@@ -947,7 +956,7 @@ const CONTROLS=[
      is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
   {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
    /* two made-up tape check-ins (tape.json) so the card is drawn */
-   do:"ST.profile.sex='m';ST.profile.height=176;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:37.5,abdomen:81,waist:79},{date:addDays(today(),-49),neck:38.5,abdomen:82,waist:79}]);save();"+
+   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:37.5,abdomen:81,waist:79},{date:addDays(today(),-49),neck:38.5,abdomen:82,waist:79}]);save();"+
       "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
    read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
    also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
@@ -957,6 +966,11 @@ const CONTROLS=[
       "document.querySelector('#smo_season .smo-snav').click();viewSet('sport.scope',was);NAV=[];TAB='train';render()",
    read:"({v:viewOf('sport.season',''),g:smoSeasonCur(smoActs('snow')),n:smoSeasonsOf(smoActs('snow')).map(s=>s.id)})",
    also:x=>{is(x.g,x.n[1],'the screen shows the season before the newest');is(x.v,x.g,'the getter did not read the stored season')}},
+  {name:'«Say each run aloud», switched on during a day on snow (ui/snow.js)',
+   do:"const was=ST.settings.sportRun||'',n=Date.now(),g=viewOf('ride.gps','1');viewSet('ride.gps','1');GPS_OPEN=true;GPSM.st='on';ST.settings.sportRun='snow@'+(n-60000)+'@0@c:snowboard:out:'+(n-60000)+':::@'+n;NAV=[{screen:'srun'}];render();"+
+      "[...document.querySelectorAll('#view .swrow')].find(e=>e.textContent.includes(t('ptile.snSay'))).click();GPS_OPEN=false;GPSM.st='';viewSet('ride.gps',g);ST.settings.sportRun=was;save();NAV=[];TAB='train';render()",
+   read:"({v:viewOf('snow.say','0'),g:snowSays()})",
+   also:x=>is([x.v,x.g],['1',true],'the switch was not stored')},
   {name:'Sport modes: Swim hidden with its eye and moved to the top, Meditation added from the picker — all inside «Редагувати екран» (Ivan, 21 Dec)',
    do:"const was=viewOf('sport.scope',''),ed=viewOf('cards.edit','');NAV=[];TAB='train';viewSet('sport.scope','gym');viewSet('cards.edit','');render();document.querySelector('.ced-foot button').click();"+
       "document.querySelector('#smo_list [data-k=swim] .ced-b').click();"+

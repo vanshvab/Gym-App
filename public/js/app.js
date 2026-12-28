@@ -17,14 +17,16 @@ const ROOTY={};                                 // how far down each tab's own p
 let APPVER='';                                    // the worker's version, on More (updates, below)
 let SWREG=null, SWRELOADED=false;                // the worker's registration; a reload already asked for
 const gated=()=>typeof gateOn==='function'&&gateOn();       // ui/screen-signin.js
+const ageStands=()=>typeof ageBlocked==='function'&&(ageBlocked()||ageDue());      // ui/screen-age.js has the whole screen
 function viewFor(cur,ob){
   /* An invite opened on this phone comes first, before the first run and any
      screen put back (Ivan, 14 Dec): who invited you, and an account to answer
      it with. ui/crew-look.js. */
   if(typeof invShown==='function'&&invShown()&&!gated())return viewInvite();
-  /* Under 16 the app is this one screen (domain/age-policy.js, ui/screen-age.js). */
+  /* Under 18 the app is this one screen (domain/age-policy.js, ui/screen-age.js). */
   /* …except deleting the account, which that screen offers: its pages must open (ui/screen-erase.js). */
   if(typeof ageBlocked==='function'&&ageBlocked()&&!(cur&&(cur.screen==='eraseStart'||cur.screen==='erase')))return viewAgeUnder();
+  if(typeof ageDue==='function'&&ageDue())return viewAgeAsk();   // an account with no date of birth: that first
   /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
   if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():introDue()?viewIntro():viewSignin();   // the language comes before it (ui/screen-lang.js), then the introduction while it is switched on (ui/screen-intro.js)
   if(cur){
@@ -66,6 +68,10 @@ function viewFor(cur,ob){
     if(cur.screen==='recipes')return viewFoodTab('recipes');
     if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
+    if(cur.screen==='suppNotice')return viewSuppNotice();       // what ends for medicines, and when (ui/screen-supps.js)
+    if(cur.screen==='suppItem')return viewSuppItem(cur.params);
+    if(cur.screen==='suppRem')return viewSuppRem(cur.params);
+    if(cur.screen==='suppRecords')return viewSuppRecords();
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
     if(cur.screen==='sessEdit')return viewSessEdit(cur.params);   // edit a finished workout (ui/screen-profile.js)
@@ -334,7 +340,7 @@ function render(){
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
      The first run has none: the wordmark and the steps are on its pages. */
-  const showBar=!gate&&!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
+  const showBar=!gate&&!inv&&!ageStands()&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
@@ -387,7 +393,7 @@ function render(){
   NAVDEPTH=NAV.length;
   /* The first run is one question at a time: no tabs to wander off into. Before kitFit, which gives the page its height
      down to the tab bar: asked after it, the first run's button stood a tab bar's height too high until the next redraw. */
-  $('#tabbar').style.display=gate||ob||inv||(typeof ageBlocked==='function'&&ageBlocked())?'none':'';
+  $('#tabbar').style.display=gate||ob||inv||ageStands()?'none':'';
   /* Only when the redraw actually moved the page: scrolling to where the page
      already is stops a flick dead on an iPhone (a sync redraw mid-scroll). */
   /* The screen's height first: a page drawn anew has lost the min-height

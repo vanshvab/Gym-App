@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/view.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/endur-stats.js',
-  'domain/thresholds.js','domain/train-load.js','domain/fuel.js','domain/workout-build.js','domain/calendar.js','domain/sport-modes.js','domain/cardio.js','domain/step-play.js','domain/ble-session.js','domain/import-tracks.js','domain/gps-live.js','domain/play-fields.js','data/api.js','data/sync.js'];
+  'domain/thresholds.js','domain/train-load.js','domain/fuel.js','domain/workout-build.js','domain/calendar.js','domain/sport-modes.js','domain/cardio.js','domain/step-play.js','domain/ble-session.js','domain/snow-runs.js','domain/import-tracks.js','domain/gps-live.js','domain/play-fields.js','data/api.js','data/sync.js'];
 let NOW=new Date(2026,11,28,10,22,0).getTime();
 class FakeDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW)}static now(){return NOW}}
 const mem={}, ctx={console,Math,Date:FakeDate,JSON,Object,Array,String,Number,Intl,encodeURIComponent,decodeURIComponent,navigator:{languages:['en-US']},RegExp,Promise,isNaN,parseFloat,parseInt,setTimeout:()=>0,clearTimeout(){},fetch:()=>Promise.reject(),
@@ -99,7 +99,7 @@ t('every figure of the list, ready pages included, has a value or is empty for o
   start(TWO); const full=[]; for(let i=0;i<90;i++)full.push([i,190,90,150,30,0,i*8,100+i/10,0]);
   NOW=A.smoRun().t0+45e3; A.lapAdd(NOW,360); A.lapAdd(NOW+20e3,520); NOW+=30e3;
   const s=A.plfSrc(A.smoRun(),A.plrNow(),{w:190,rpm:90,hr:150,kmh:30,m:600,alt:107.5,up:0,down:0,grade:1,acc:5,set:NOW+36e5,gap:0,batt:80},full.slice(0,76)), t0=A.plfSrc(A.smoRun(),null,{},[]);
-  const empty=A.PLF_LIST.filter(f=>A.plfVal(f.id,s).v==null).map(f=>f.id); is(empty,['distLeft','next'],'the last step has no next and no distance');
+  const empty=A.PLF_LIST.filter(f=>A.plfVal(f.id,s).v==null).map(f=>f.id); is(empty,['distLeft','next','runN','runDown','runT'],'the last step has no next and no distance; runs belong to snow (test/snow-runs.test.js)');
   A.PLF_LIST.forEach(f=>{const v=A.plfVal(f.id,t0).v;if(f.from&&f.from!=='lap'&&v!=null)throw new Error(f.id+' is '+v+' out of nothing')});
   is(v('tSun',s),3600); is(v('kj',s),14.44,'76 × 190 J'); is(v('upRate',s),360,'0.1 m a second'); is(v('distPrev',s),.16); is(v('lapN',s),3); is([v('lapPrevT',s),v('lapAvgT',s),v('lapBest',s),v('lapT',s)],[20,32.5,20,10]); is(v('distLap',s),.08);
 });

@@ -57,7 +57,9 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
 
   await t('every figure of the month is the one worked out by hand',async()=>{
     const r=await R();
-    is(r.screens,['gym','weeks','fact','rec','mus','wt','sleep','end'],'the screens');
+    /* By hand: 5 + 5 km of runs are 25 laps of 400 m, near no place; the 1 km swim is 20 lengths of 50 m. One screen each. */
+    is(r.screens,['gym','weeks','fact','far','far1','rec','mus','wt','sleep','end'],'the screens');
+    is(r.fars.map(x=>[x.kind,x.km,x.f.id,x.f.n]),[['run',10,'lap',25],['swim',1,'pool',20]],'the distances');
     is([r.gym.n,r.gym.prev,r.acts.length],[4,2,3],'workouts, November, other sport');
     is([r.rec.n,r.rec.prev],[2,0],'exercises with a record');
     is(r.rec.dates,['2026-12-08','2026-12-15'],'the days the records came');
@@ -175,8 +177,8 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     await with_("delete ST.daily['2026-12-16']",async()=>ok(!(await R()).screens.includes('sleep'),'15 nights of 31 made a sleep screen'));
     await with_("ST.profile.bw=ST.profile.bw.filter(b=>b.date==='2026-12-03')",async()=>ok((await R()).wt===null,'one weigh-in made a weight line'));
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-02')",async()=>ok((await R()).mus===null,'one trained week judged the muscles of a month'));
-    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','weeks','fact','rec','mus','end']);await open();
-      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),6,'segments')});
+    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','weeks','fact','far','far1','rec','mus','end']);await open();
+      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),8,'segments')});
   });
   const BARE="ST.sessions=[];ST.activities=[];ST.daily={};ST.profile.bw=[];ST.food.log=[];";
   await t('a month of food alone tells the food; a month of runs alone counts the runs; an empty month offers nothing',async()=>{
@@ -275,10 +277,10 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     }
   });
   await t('VoiceOver: every screen has its place, its picture in words and named buttons; the ends do not step past',async()=>{
-    for(const k of['gym','weeks','fact','rec','mus','wt','sleep','end']){await show(k);
+    for(const k of['gym','weeks','fact','far','far1','rec','mus','wt','sleep','end']){await show(k);
       const a=await ev(()=>({step:document.querySelector('.rc-text .vh').textContent,img:(document.querySelector('.rc-stage[role=img],.rcs .rc-wk')||{getAttribute:()=>null}).getAttribute('aria-label'),
         no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length,l:document.querySelector('.rc-tap.l').disabled,r:document.querySelector('.rc-tap.r').disabled}));
-      ok(/^Screen \d of 8$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
+      ok(/^Screen \d+ of 10$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
   });
   /* Ivan, 28 Dec: the drawn animals with a true fact in the monthly report too. December by hand, weight × reps of the working sets:
      1st 60×8×8 + 20×8×3 = 4,320; 8th 62.5×8×8 + 480 = 4,480; 15th 4,000 + 22×6×3 = 4,396; 22nd 62.5×10×8 + 480 = 5,480; 18,676 kg. */

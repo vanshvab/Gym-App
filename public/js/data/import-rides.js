@@ -49,18 +49,19 @@ function rideGather(files){
   files=planGather(files);
   const mine=files.filter(f=>f.kind==='rides'&&f.parcel), rest=files.filter(f=>mine.indexOf(f)<0);
   if(mine.length<2)return files;
-  const acts=[], traces={}, no={}, byType={}, apps={};
+  const acts=[], traces={}, snow={}, no={}, byType={}, apps={};
   const all=mine.reduce((s,f)=>s+f.parcel.n.files,0);
   mine.forEach(f=>{
     acts.push(...f.parcel.acts); apps[f.app]=1;
     Object.keys(f.parcel.traces||{}).forEach(k=>{if(!traces[k])traces[k]=f.parcel.traces[k]});
+    Object.assign(snow,f.parcel.snow);
     Object.keys(f.parcel.no).forEach(k=>{no[k]=(no[k]||0)+f.parcel.no[k]});
     Object.keys(f.parcel.n.byType).forEach(k=>{byType[k]=(byType[k]||0)+f.parcel.n.byType[k]});
   });
   const size=a=>Object.keys(a).length+(a.laps||[]).length;
   acts.sort((x,y)=>size(y)-size(x));
   const dates=acts.map(a=>a.date).sort(), one=Object.keys(apps);
-  const p={acts:acts,traces:traces,no:no,from:dates[0]||null,to:dates[dates.length-1]||null,n:{acts:acts.length,files:all,byType:byType,strength:byType.strength||0}};
+  const p={acts:acts,traces:traces,snow:snow,no:no,from:dates[0]||null,to:dates[dates.length-1]||null,n:{acts:acts.length,files:all,byType:byType,strength:byType.strength||0}};
   return rest.concat([Object.assign({},mine[0],{name:t('imp.ridesFiles',{n:all}),app:one.length===1?one[0]:apps.TrainingPeaks?'TrainingPeaks · '+RIDE_APP:RIDE_APP,parcel:p})]);
 }
 

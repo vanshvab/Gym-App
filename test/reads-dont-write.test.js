@@ -116,10 +116,16 @@ const POPUPS=['setSheet','appSheet','notifSheet','gyPickSheet','dataSheet',
       prev=now;
     };
 
+    /* A seed puts an older phase, plan or calendar back by hand. The phone also keeps the newest decision it has seen
+       (CL().dec), and the push on the sync's own timer puts that one back over an older one (syncGuardPush), on
+       whichever screen the timer meets. That is the seed's rewind showing, not the drawing. So a seeded phone remembers
+       what its state holds and nothing later. The timer still runs, and a write it makes is still caught. */
+    const seeded=function(){CL().dec={};syncRemember(ST)};
+
     for(const js of a.screens){
       /* {set, go}: `set` is the person's own choice made before the screen is drawn (a tab picked through
          viewSet), so it is a write and not the screen's; only the drawing of `go` is judged. */
-      if(typeof js==='object'){eval(js.set);await wait();prev=snap();eval(js.go);render();await wait();step('screen '+js.go);continue}
+      if(typeof js==='object'){eval(js.set);seeded();await wait();prev=snap();eval(js.go);render();await wait();step('screen '+js.go);continue}
       /* eslint-disable no-eval */ eval(js); render(); await wait();
       step('screen '+js);
     }

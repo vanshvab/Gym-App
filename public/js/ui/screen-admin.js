@@ -202,8 +202,11 @@ function viewAdmin(){
       uiRow({label:t('admin.reports'),pic:uiPic('warn'),value:fmtNum(o.reports.open),chev:1,onclick:'safReports()'}),
       uiRow({label:t('admin.log'),sub:t('admin.logSub'),pic:uiPic('lock'),chev:1,onclick:"go('adminLog')"})
     ],t('admin.sections'));
+    /* 18 and over (worker/age.js ageCounts): two bare numbers, once the server sends them. */
+    const ages=g&&g.ages?uiList([uiRow({label:t('admin.under18'),sub:t('admin.under18Sub'),value:fmtNum(g.ages.under18)}),
+      uiRow({label:t('admin.noDate'),sub:t('admin.noDateSub'),value:fmtNum(g.ages.nodate)})],t('admin.ages')):'';
     const left=admLeft();
-    body=uiStack(tiles,sec,'<p class="muted sm">'+esc(left>=0?t('admin.foot',{h:left}):t('admin.footOld'))+'</p>');
+    body=uiStack(tiles,sec,ages,'<p class="muted sm">'+esc(left>=0?t('admin.foot',{h:left}):t('admin.footOld'))+'</p>');
   }
   return uiScreen({title:t('admin.title'),body:body});
 }
@@ -373,7 +376,7 @@ function viewAdminLog(p){
    the server's list (worker/billing.js PRO_ITEMS) and nothing else, so an item is never written down twice; here are
    only its words. On: only with Pro. Off: free for everybody, from the next request. */
 const ADM_PRO={explain:()=>t('admin.itExplain'),weekly:()=>t('admin.itWeekly'),swap:()=>t('admin.itSwap'),draft:()=>t('admin.itDraft'),label:()=>t('admin.itLabel'),
-  supp:()=>t('admin.itSupp'),bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),year:()=>t('admin.itYear'),strength:()=>t('admin.itStr'),start:()=>t('admin.itStart'),api:()=>t('admin.itApi'),integrations:()=>t('admin.itConn')};
+  bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),year:()=>t('admin.itYear'),strength:()=>t('admin.itStr'),start:()=>t('admin.itStart'),api:()=>t('admin.itApi'),integrations:()=>t('admin.itConn')};
 const ADM_PRO_UPTO=n=>t('admin.itProgN',{n:n});
 const ADM_PRO_N={mesocycles:n=>t('admin.itMesoN',{n:n}),workouts:ADM_PRO_UPTO,exercises:ADM_PRO_UPTO,gyms:ADM_PRO_UPTO,recipes:ADM_PRO_UPTO,programmes:n=>t('admin.itProgN',{n:n}),statsMonths:n=>t('admin.itStatsN',{n:n}),integrations:n=>t('admin.itConnN',{n:n})};
 function viewAdminPro(){

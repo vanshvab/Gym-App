@@ -1,4 +1,6 @@
-/* OVERHUMAN — the app at 16, and what stays 18+ (Ivan, 15 Dec 2026: «переводь на 16+»).
+/* OVERHUMAN — the calmer limits for anyone under 18, the net under the 18+ door (Ivan, 28 Dec 2026: the app is for 18 and
+   over; test/adults-only.test.js holds the door). Written when the app opened at 16 (15 Dec), and nothing of it is taken
+   away: the server here runs with the door's check out ({gate:false}), so each limit answers by itself.
 
    Expected, from docs/legal/age-16-research.md section C and Anthropic's
    "Guidelines for Organizations Serving Minors" (read 15 Dec 2026):
@@ -82,7 +84,7 @@ const BRIEF=n=>({brief:{code:'vol_low_'+n,k:'info',title:'Chest',line:'Chest got
 const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
 
 (async function(){
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-c',AI_IMPORT_MODEL:'claude-haiku-5-5',OTHER_API_KEY:'sk-o',OTHER_MODEL:'other-model',
+  const W=await H.boot({gate:false,net,env:{AI_IMPORT_KEY:'sk-c',AI_IMPORT_MODEL:'claude-haiku-5-5',OTHER_API_KEY:'sk-o',OTHER_MODEL:'other-model',
     AI_PROVIDERS:'claude,other',AI_STRONG_DAY:'1000',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
   const u15=W.user('fifteen','F',{bday:bdayOf(15)}), u16=W.user('sixteen','S',{bday:bdayOf(16)}),
     u17=W.user('seventeen','T',{bday:bdayOf(17)}), u18=W.user('eighteen','E',{bday:bdayOf(18)}),
@@ -103,9 +105,9 @@ const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
     const {r,sent}=await explain(u15,1); is(r.data.off,true); is(r.data.reason,'age'); is(sent.length,0);
     const d=await explain(under,2); is(d.r.data.reason,'age'); is(d.sent.length,0);
   });
-  await t('15 on the server: the account keeps no copy (POST /api/state → 403 age.under16)',async()=>{
+  await t('15 on the server: the account keeps no copy (POST /api/state → 403 age.under18)',async()=>{
     const r=await W.call('POST','state',{base:0,enc:'json',data:'{"profile":{}}'},u15);
-    is([r.status,r.data.error],[403,'age.under16']);
+    is([r.status,r.data.error],[403,'age.under18']);
     is(W.DB.db.prepare('SELECT COUNT(*) n FROM user_state WHERE user_id=?').get(u15.id).n,0);
   });
 

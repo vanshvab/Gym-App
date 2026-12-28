@@ -565,12 +565,6 @@
     "at": null
    },
    {
-    "k": "supp",
-    "free": null,
-    "pro": false,
-    "at": 1797983815338
-   },
-   {
     "k": "bodyfat",
     "free": null,
     "pro": true,

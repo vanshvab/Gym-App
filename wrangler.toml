@@ -171,10 +171,11 @@ class_name = "RestTimer"
 tag = "v1-rest-timer"
 new_sqlite_classes = ["RestTimer"]
 
-# Every 15 minutes: supplement times and measurement reminders (worker/push.js runReminders). The worker
+# Every 5 minutes: the supplement times, and only those (worker/push.js runSupps). Every 15: everything else, the
+# measurement reminders among it (runReminders). The worker
 # decides per person, in their own time zone, whether this hour is the one.
 [triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/15 * * * *", "*/5 * * * *"]
 
 # ---------------------------------------------------------------------------
 # Transitional: the old account (the one with ukks-telegram-bot) still holds
@@ -297,4 +298,4 @@ name = "REST"
 class_name = "RestTimer"
 
 [env.legacy.triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/15 * * * *", "*/5 * * * *"]

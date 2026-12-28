@@ -106,27 +106,29 @@ const wtGarminReady=()=>!!WT.gres&&WT.gres.code!=='garmin.training_off'&&WT.gres
 const wtThere=(x,to)=>wtwGoes(x,to)&&(to==='apple'?!!WT.res&&(WT.res.on||[]).indexOf(x.id)>=0:!!WT.gres&&!!WT.gres.rows&&!!WT.gres.rows[x.id]&&WT.gres.rows[x.id].state==='ok');
 
 /* ---------- the row and the sheet ---------- */
+/* The names of the watch and of the two programs stay as they are in every language: a page translator leaves them alone. */
+const wtSay=s=>esc(s).replace(/Apple Watch|Garmin Connect|\bWatch\b/g,m=>'<span translate="no">'+m+'</span>');
 /* Garmin stands in one place: with it connected the file by cable is in this sheet, not under "Send to…" as well. */
 const wtCable=x=>wtHere(x)&&garminHas()&&wsFor(x.sport).some(p=>p.id==='garmin');
 const wtHere=x=>x&&x.src==='stw'&&wtwSport(x)&&(!!wtApple()||garminHas());
 function wtRow(x){
   if(!wtHere(x))return'';
   const on=wtApple()&&wtThere(x,'apple');
-  return uiRow({raw:true,pic:uiPic('watch'),label:esc(t('wsend.wRow')),sub:esc(on?t('wsend.wOn'):[wtApple()?'Apple Watch':'',garminHas()?'Garmin':''].filter(Boolean).join(', ')),chev:true,onclick:'wtSheet('+calArg(x.id)+')'});
+  return uiRow({raw:true,pic:uiPic('watch'),label:esc(t('wsend.wRow')),sub:wtSay(on?t('wsend.wOn'):[wtApple()?'Apple Watch':'',garminHas()?'Garmin':''].filter(Boolean).join(', ')),chev:true,onclick:'wtSheet('+calArg(x.id)+')'});
 }
 /* The whole sheet is drawn again under the finger as answers arrive; the line under a switch always has its place. */
 function wtBody(x){
-  const id=calArg(x.id), out=[], cable=()=>uiRow({raw:true,label:esc(t('wsend.garmin')),chev:true,onclick:'wsPlace('+id+",'garmin','watch')"}), say=s=>s.wait?uiWaitIn(t(s.k)):'<span>'+esc(t(s.k,s.v))+'</span>';
+  const id=calArg(x.id), out=[], cable=()=>uiRow({raw:true,label:esc(t('wsend.garmin')),chev:true,onclick:'wsPlace('+id+",'garmin','watch')"}), say=s=>s.wait?uiWaitIn(t(s.k)):'<span>'+wtSay(t(s.k,s.v))+'</span>';
   const sw=(label,on,fn,sub)=>'<button type="button" class="swrow" role="switch" aria-checked="'+(!!on)+'" onclick="'+fn+'"><span class="grow"><span class="swl">'+esc(label)+'</span>'+(sub?'<span class="tiny dim swsub">'+sub+'</span>':'')+'</span><i class="sw" aria-hidden="true"></i></button>';
   const group=(name,to,s,notes,row)=>{
     const there=wtThere(x,to);
     const go=[s.ask?uiBtn(t('wsend.wAllow'),'wtAppleSync(true)','primary'):'',s.thr?uiBtn(t('wsend.setThr'),"closeSheet();go('thrEdit',{kind:'"+safeId(s.thr)+"',sc:'"+safeId(x.sport)+"'})",'primary'):'',
       s.again?uiBtn(t('wsend.wAgain'),to==='apple'?'wtAppleSync()':'wtGarminSync({again:true})','ghost'):'',
       wtwGoes(x,to)&&!there&&!s.wait?uiBtn(t('wsend.wDrop'),'wtPut('+id+",'"+to+"',false)",'ghost'):''].join('');
-    return'<div class="k-group wt-'+to+'"><div class="k-sec">'+esc(name)+'</div>'+uiList([
+    return'<div class="k-group wt-'+to+'"><div class="k-sec">'+wtSay(name)+'</div>'+uiList([
       sw(t('wsend.wThis'),there,"wtPut("+id+",'"+to+"',"+!there+')',say(s)),
       sw(t('wsend.wEvery'),wtwAuto(to),"wtEvery("+id+",'"+to+"',"+!wtwAuto(to)+')','')].concat(row||[]))+
-      (notes.length?'<p class="sm muted">'+esc(notes.join(' '))+'</p>':'')+go+'</div>';
+      (notes.length?'<p class="sm muted">'+wtSay(notes.join(' '))+'</p>':'')+go+'</div>';
   };
   if(wtApple()){
     const s=wtAppleState(x), r=WT.res, notes=[];
@@ -158,7 +160,7 @@ function wtDraw(){
 }
 /* Garmin is another company: the first time asks, in the words of what is sent (Developer Program Agreement 4.5). */
 function wtGarminAsk(id,to,every){
-  sheet('<h3>'+esc(t('garmin.sendAskT'))+'</h3><p class="sm muted">'+esc(t('wsend.gAsk'))+'</p>'+
+  sheet('<h3>'+esc(t('garmin.sendAskT'))+'</h3><p class="sm muted">'+wtSay(t('wsend.gAsk'))+'</p>'+
     '<p class="sm"><a href="'+GARMIN_PRIVACY+'" target="_blank" rel="noopener">'+esc(t('garmin.sendPrivacy'))+'</a></p>'+
     uiStack(uiBtn(t('garmin.sendYes'),'wtGarminYes('+calArg(id)+','+every+')','primary'),uiBtn(t('garmin.sendNo'),'wtSheet('+calArg(id)+')','ghost')));
 }

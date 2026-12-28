@@ -273,19 +273,33 @@ function syncRemember(st){
     if(at>0&&(!had||at>(syncAt(had)||0)))c.dec[key]=Object.assign({},v);
   }
 }
+/* The goal is a copy of the phase that was decided, so it follows it: in what arrives (syncApply) and in what is put
+   back before a push (syncGuardPush). */
+function syncGoalFollows(why){
+  const ph=ST.food&&ST.food.phase; if(!ph||!ph.kind||!ph.at||!ST.profile||ST.profile.goal===ph.kind)return;
+  if(typeof phaseNote==='function')phaseNote(why,ph,{note:'goal was '+ST.profile.goal});
+  ST.profile.goal=ph.kind;
+}
 /* Put the remembered decision back into what is about to be sent, when what
-   is about to be sent is older than it. */
+   is about to be sent is older than it. The snapshot shares its records with
+   ST, so this phone is put right too: a copy would leave it showing one
+   answer while the account holds another. */
 function syncGuardPush(snap){
   const c=CL(); if(!syncRec(c.dec))return snap;
   /* Kept on this phone: the cycle's remembered answers are not put into what is sent. */
-  const here=syncCycHere(), gear=syncGearHere(); let marks=false;
+  const here=syncCycHere(), gear=syncGearHere(); let marks=false, phase=false;
   for(const p0 of SYNC_DECISIONS)for(const p of here&&p0[0]==='cycle'||gear&&p0[0]==='gear'?[]:syncDecPaths(p0,[snap],c.dec)){
     const key=p.join('.'), had=c.dec[key]; if(!syncRec(had))continue;
     const o=syncPath(snap,p.slice(0,-1)); if(!o)continue;
     const k=p[p.length-1], v=o[k];
-    if((syncRec(v)?(syncAt(v)||0):0)<(syncAt(had)||0)){o[k]=Object.assign({},had);if(p0[1]==='marks')marks=true}
+    if((syncRec(v)?(syncAt(v)||0):0)<(syncAt(had)||0)){o[k]=Object.assign({},had);if(p0[1]==='marks')marks=true;if(key==='food.phase')phase=true}
   }
   if(marks)syncMarksShow(snap.profile);    // a mark put back in its map stands in its list too
+  /* Or the account is sent a bulk beside the goal of a cut, and the next screen drawn corrects the goal instead. */
+  if(phase){
+    syncGoalFollows('sync: the goal follows the phase put back');if(ST.phlog)snap.phlog=ST.phlog;
+    if(SYNCBASE&&ST.profile)SYNCBASE['profile.goal']=ST.profile.goal;      // nobody chose it just now: no stamp, and nothing more to send
+  }
   return snap;
 }
 function syncKeepDecisions(incoming,local){
@@ -682,10 +696,7 @@ function syncApply(state){
   let moved=false;
   if(typeof normalizePrep==='function')try{moved=normalizePrep()}catch(e){}
   const ph=ST.food&&ST.food.phase;
-  if(ph&&ph.kind&&ph.at&&ST.profile&&ST.profile.goal!==ph.kind){
-    if(typeof phaseNote==='function')phaseNote('sync: the goal follows the phase that arrived',ph,{note:'goal was '+ST.profile.goal});
-    ST.profile.goal=ph.kind;
-  }
+  syncGoalFollows('sync: the goal follows the phase that arrived');
   syncRemember(ST);
   syncRememberHistory(ST);
   if(typeof phaseNote==='function'&&ph&&ph.fresh&&was&&!was.fresh)
@@ -1085,6 +1096,8 @@ function syncArrive(user){
 const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food','learn',
   /* The set timer's interval beep, per movement: each value one answer, off (0) included. */
   ['settings','ibeep'],
+  /* The reminder of each supplement and a dose put off (domain/supplements.js): each one answer. */
+  ['supps','rem'],['supps','snz'],
   /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */
   ['settings','cards'],
   /* Learning the app (ui/guide.js): the start card closed, tips off, each tip closed — each key one answer, false included. */

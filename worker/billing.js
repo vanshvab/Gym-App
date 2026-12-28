@@ -78,7 +78,7 @@ import { billingLetter, billLang, moneyText, checkoutLine } from './billing-mail
 const DAY = 864e5;
 export const BILL = {
   prices: { month: 8900, year: 64900, currency: 'NOK' },   // øre, VAT included: the one place they are written (the month is decided, 23 Dec; the year waits for the final word); what is charged is the Stripe price
-  terms: '2026-12-21',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
+  terms: '2026-12-28',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
   earlyMonths: 3,                 // accounts that existed at launch
   trialDays: 14,                  // accounts made since, no card
   testerSeats: 30,                // the first accounts ever made, the owner's not counted
@@ -128,7 +128,7 @@ const API_VERSION = '2026-12-16.endive';
    no row: it does. What is planned and not built (coaching) is not an item. */
 const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
-  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'supp', ai: ['supp'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
+  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
   { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
   { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year' }, { k: 'strength' }, { k: 'start' }, { k: 'integrations', free: 2 }, { k: 'api' },
 ];

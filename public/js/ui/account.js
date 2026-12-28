@@ -106,7 +106,7 @@ async function authLanding(){
   const rest=q.toString();
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
   if(err){toast(/^apple\./.test(err)?appleSay(err):err);return false}
-  if(!code){if(WAY_NAME[fresh]&&!signedIn())authFresh(fresh);return false}
+  if(!code){if((WAY_NAME[fresh]||fresh==='email')&&!signedIn())authFresh(fresh);return false}
   SIGN_LAND=true;render();                    // "Signing in…" in place of the form (ui/screen-signin.js)
   try{
     const r=await api('auth/exchange',{method:'POST',body:{code}});
@@ -120,20 +120,21 @@ async function authLanding(){
    read (worker/oauth.js oauthNew; the App Store app has no cookies there and keeps the key itself); here is only which provider and which step, kept because iOS stops the app while the
    person reads the letter with the code. It is with the session's own part of the state, which never syncs. */
 const WAY_NAME={apple:'Apple',google:'Google'}, FRESH_MS=29*60*1000;     // a minute less than the server waits
-const freshNow=()=>{const f=CL().fresh;return f&&WAY_NAME[f.via]&&Date.now()-f.at<FRESH_MS?f:null};
-function authFresh(via,key){CL().fresh={via,key:key||'',at:Date.now(),step:'ask'};signinSent(false);render()}
+const freshNow=()=>{const f=CL().fresh;return f&&(WAY_NAME[f.via]||f.via==='email')&&Date.now()-f.at<FRESH_MS?f:null};
+/* An address proven by a letter's code or link ('email') has nothing to ask but the date of birth: "ask" is for Apple and
+   Google. While the app that refused a new account for that date stays open, it is refused again (domain/age-policy.js ageStopped). */
+function authFresh(via,key){
+  CL().fresh={via,key:key||'',at:Date.now(),step:via==='email'?'age':'ask'};
+  if(ageStopped()){ageStop();return}
+  signinSent(false);render();
+}
 function freshStep(step){const f=freshNow();if(f)f.step=step;signinSent(false);render()}
-async function freshNo(){
-  const key=(CL().fresh||{}).key||'';       // read first: putting another account's state aside takes it along
-  const say=x=>{const el=$('#au_msg');if(el)el.textContent=x};
+/* "No, a new one": the date of birth comes first (ui/screen-age.js ageAskDone makes the account). */
+function freshNo(){
   /* This phone still holds another account's unsent changes: the sign-in would be refused, so no account is made for it. */
+  const f=CL().fresh;                       // read first: another account's state put aside takes it along
   if(typeof syncArrive==='function'&&syncArrive({id:'new'})){authRefuse(null);return}
-  say('');
-  try{const r=await uiBusy($('#au_new'),()=>api('auth/new',{method:'POST',body:{key}}));CL().fresh=false;authLanded(r)}
-  catch(e){
-    if(e.code==='link.gone'){CL().fresh=false;SIGN_MSG=e.message;save();render()}
-    else say(tr(e.message));
-  }
+  CL().fresh=f;freshStep('age');
 }
 /* Signed in to the account they have: the new way in is added to it, with what it knows for the empty places. */
 async function freshLink(f){
@@ -174,7 +175,7 @@ function authLanded(r){
   /* The account's consents decide whether there is a copy to fetch; the two
      questions are asked here, at sign-in, if the account has no answer yet. */
   LANDING=true;
-  (add&&add.step==='in'?freshLink(add):Promise.resolve()).then(()=>typeof consentLoad==='function'?consentLoad():null).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)})
+  (add&&add.step==='in'?freshLink(add):Promise.resolve()).then(()=>typeof consentLoad==='function'?consentLoad():null).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)}).then(ageFill)
     .then(()=>{LANDING=false},e=>{LANDING=false;throw e}).then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush();if(typeof aiFeatSync==='function')aiFeatSync()});render();
 }
 /* The new session is given back to the server unused: its token was never kept. */
@@ -205,8 +206,8 @@ async function authVerify(){
   if(code.length<6){toast(t('signin.noCode'));return}
   $('#au_msg').textContent='';
   try{
-    const r=await uiBusy($('#au_vgo'),()=>api('auth/verify',{method:'POST',body:{email:CL().email,code,have:!!(freshNow()&&freshNow().step==='in')}}));
-    authLanded(r);
+    const r=await uiBusy($('#au_vgo'),()=>api('auth/verify',{method:'POST',body:{email:CL().email,code,date:1,have:!!(freshNow()&&freshNow().step==='in')}}));
+    if(r.fresh)authFresh(r.fresh,r.key);else authLanded(r);
   }catch(err){const el=$('#au_msg');if(el)el.textContent=tr(err.message)}
 }
 /* o.erased: the account was just deleted (ui/screen-erase.js); there is nothing to send

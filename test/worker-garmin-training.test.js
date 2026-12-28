@@ -199,7 +199,7 @@ const GOOD={workouts:[{key:'m1:1:0',name:'Upper A · D1 · W1',date:null,steps:S
       W.DB.prepare=q=>{const st=prep(q);if(/CREATE (TABLE|INDEX)[^(]*garmin_workouts/.test(q)){const no=()=>{refused++;throw new Error('D1_ERROR: refused')};st._run=no;st.run=async()=>no()}return st};
       const T=n=>W.DB.db.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name='garmin_workouts'").get().n;
       const ask=await W.call('POST','auth/request',{email:'eve@example.no',lang:'en'}); is(ask.status,200,'sign-in letter '+JSON.stringify(ask.data));
-      is((await W.call('POST','auth/verify',{email:'eve@example.no',code:code()})).status,200,'sign-in');
+      is((await W.join(W.call('POST','auth/verify',{email:'eve@example.no',code:code(),date:1}))).status,200,'sign-in');
       const u=W.user('dan'); W.DB.db.prepare("INSERT INTO garmin_connections (user_id,garmin_user_id,status,permissions,created_at,updated_at) VALUES (?,?,?,?,?,?)").run(u.id,'G-dan','active',JSON.stringify(['WORKOUT_IMPORT']),1,1);
       is((await W.call('POST','state',{base:0,enc:'json',data:'{"sessions":[]}'},u)).status,200,'sync up'); is((await W.call('GET','state',undefined,u)).status,200,'sync down');
       const st=await W.call('GET','integrations/garmin/status',undefined,u); is([st.status,!!st.data.connected,st.data.training],[200,true,on==='1'],'status');
