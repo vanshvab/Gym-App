@@ -142,13 +142,8 @@ async function twoDevices(A,base,a,b,read){
 
     /* 4. Move, from the programme's own sheet. The open folder stands over the page (Vanshvab, 27 Dec): its ✕ shuts it first. */
     await tap('#plfo .plfo-x',360);
-<<<<<<< HEAD
-    is(await a.value("[!!document.getElementById('plfo'),viewOf('plans.open','')]"),[false,''],lang+': the folder\'s ✕ shuts it');
-    await tap('.plrow[data-plan="'+UL+'"]');await tap('#plvmore');
-=======
     is(await a.value("[!!document.getElementById('plfo'),plansOpenId()]"),[false,''],lang+': the folder\'s ✕ shuts it');
-    await tap('.plrow[data-plan="'+UL+'"]');
->>>>>>> origin/main
+    await tap('.plrow[data-plan="'+UL+'"]');await tap('#plvmore');
     is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','note','archive','delete'],
       lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, move, labels, archive, delete');
     await tap('#scrim [data-act="folder"]');
