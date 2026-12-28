@@ -68,6 +68,7 @@ function viewEndur(sc){
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
   if(sc!=='other')parts.push(formTiles(sc,1));
   parts.push(thrProfile(sc));
+  const routes=routesEntry(sc); if(routes)parts.push(routes);      // real routes on a map (ui/screen-routes.js), off until Ivan has seen it
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));

@@ -155,6 +155,7 @@ function garminUndo(b,out){
     o.claim.acts.forEach(x=>{if(!heir.acts[x])heir.acts[x]=o});
     o.claim.days.forEach(x=>{if(!heir.days[x])heir.days[x]=o});
   }});
+  const noTrack=ext=>{if(typeof trackDel==='function')trackDel(ext).catch(()=>{})};
   const A={}; (b.acts||[]).forEach(x=>A[x]=1);
   const gone=[];                     // files whose workout goes: their charts go too
   if(ST.activities)ST.activities=ST.activities.filter(x=>{
@@ -163,6 +164,7 @@ function garminUndo(b,out){
     if(o){x.imp=o.id;(o.acts=o.acts||[]).push(x.id);return true}
     /* a deletion, written down so the next sync does not join it back (audit G1);
        not ST.extGone, which would stop the same archive being imported again */
+    if(x.ext)noTrack(x.ext);            // and where it went (data/map-store.js)
     gone.push(...actExts(x)); dropRec('act',x.id); out.acts=(out.acts||0)+1; return false;
   });
   const daily=ST.daily||{};
@@ -179,6 +181,7 @@ function garminUndo(b,out){
   (b.filled||[]).forEach(f=>{
     const x=(ST.activities||[]).find(a=>a.id===f.id); if(!x)return;
     f.keys.forEach(k=>{x[k]=null});
+    if(f.src)noTrack(f.src.ext);
     if(f.src){x.srcs=(x.srcs||[]).filter(s=>s&&s.ext!==f.src);gone.push(f.src)}
   });
   if(typeof traceDrop==='function')traceDrop(gone);

@@ -69,7 +69,8 @@ function tcxActivity(text){
       trackKids(lap,'Track').forEach(tr=>trackKids(tr,'Trackpoint').forEach(p=>{
         const t=trackTime(trackKid(p,'Time')); if(t==null)return;
         const x=trackKid(p,'Extensions'), d=trackNum(trackKid(p,'DistanceMeters'));
-        l.recs.push({t:t,hr:trackNum(trackKid(trackKid(p,'HeartRateBpm'),'Value')),alt:trackNum(trackKid(p,'AltitudeMeters')),km:d==null?null:d/1000,
+        const at=trackKid(p,'Position');
+        l.recs.push({t:t,lat:trackNum(trackKid(at,'LatitudeDegrees')),lon:trackNum(trackKid(at,'LongitudeDegrees')),hr:trackNum(trackKid(trackKid(p,'HeartRateBpm'),'Value')),alt:trackNum(trackKid(p,'AltitudeMeters')),km:d==null?null:d/1000,
           cad:x&&trackDeep(x,'RunCadence')?trackNum(trackDeep(x,'RunCadence')):trackNum(trackKid(p,'Cadence')),pw:x?trackNum(trackDeep(x,'Watts')):null});
       }));
     });
@@ -108,7 +109,7 @@ function gpxActivity(text){
         if(isFinite(at.lat)&&isFinite(at.lon))prev=at;
         if(t==null)return;
         if(first==null)first=t; last=t;
-        l.recs.push({t:t,km:m/1000,alt:trackNum(trackKid(p,'ele')),hr:x?trackNum(trackDeep(x,'hr')):null,cad:x?trackNum(trackDeep(x,'cad')):null,
+        l.recs.push({t:t,lat:isFinite(at.lat)?at.lat:null,lon:isFinite(at.lon)?at.lon:null,km:m/1000,alt:trackNum(trackKid(p,'ele')),hr:x?trackNum(trackDeep(x,'hr')):null,cad:x?trackNum(trackDeep(x,'cad')):null,
           pw:x?trackNum(trackDeep(x,'PowerInWatts')||trackDeep(x,'power')||trackDeep(x,'watts')):null});
       });
       if(first!=null)sec+=Math.max(0,last-first);
