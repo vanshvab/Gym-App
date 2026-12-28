@@ -154,7 +154,7 @@ function runDerived(){
 }
 function viewRun(){
   if(!RUN&&mbResume())RUN=MB;
-  if(!RUN)return uiBack()+
+  if(!RUN)return uiBackRow()+
     '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p>'+
     /* The way out is a button, not only a sentence (audit D6). */
     '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('train.pickPlan'),"go('how')",'primary',' id="runpick"')+'</div></div>';

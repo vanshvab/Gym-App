@@ -330,7 +330,7 @@ function viewMesoEdit(p){
   PE=m.id;
   if(typeof dpeOn==='function'&&dpeOn())return dpeView(m);   // on a computer: ui/desk-prog.js
   const w=viewWeek(m), dl=isDeload(m,w);
-  let h='<button class="backlink" onclick="navBack()">‹ Назад</button>'+
+  let h=uiBackRow()+
     '<button class="pehead" onclick="peRenamePlan()"><h2>'+esc(m.name)+'</h2>'+icon('edit',17)+'</button>'+
     '<p class="muted sm" style="margin:6px 0 0">'+(dl?'Розвантаження':'Тиждень '+w)+' · '+abbr('RIR','RIR '+rirLabel(m,w))+
     '. Зміни зберігаються одразу; тиждень, RIR та історія лишаються. Утримуй вправу й тягни, щоб змінити порядок.</p>';
