@@ -166,7 +166,7 @@ function locPickCountry(cc){
 }
 
 /* ---------- "Use my location": on a tap, once ---------- */
-/* The only call to the Geolocation API in the app. Here the position goes into the nearest-city lookup and is dropped:
+/* The one-time reading of the position; a workout outdoors listens to it by itself (data/gps.js). Here the position goes into the nearest-city lookup and is dropped:
    nothing but the city's name and country is kept or sent. `exact` is for a gym's place (ui/screen-gyms.js), which stays
    on the phone: a precise reading, with how sure the phone is of it in metres. `fresh` is for the weather (ui/weather.js),
    which rounds it to about 1 km, and reads it again where it is already allowed: not a reading the phone kept from before. */
