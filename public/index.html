@@ -7439,10 +7439,11 @@ html:has(#plfo){overflow:hidden}
 /* A sideways strip scrolls on a layer of its own, which a backdrop blur does not reach in Chromium: it is blurred itself. */
 body:has(>#plfo) nav.tabbar{z-index:0}
 body:has(>#plfo) .plstrip{filter:blur(18px)}
-.plfo{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + var(--sp-5,24px)) var(--sp-4,16px) calc(var(--safe-b,0px) + var(--sp-5,24px))}
-.plfo-veil{position:absolute;inset:0;margin:0;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--bg) 50%,transparent);
+.plfo{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:calc(var(--topfree) + var(--sp-5,24px)) var(--sp-4,16px) calc(var(--safe-b,0px) + var(--sp-5,24px))}
+.plfo-veil{position:absolute;inset:var(--topfree) 0 0;   /* the status bar's strip above it stays the page's own fade (top-clear) */
+  margin:0;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--bg) 50%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);touch-action:none;cursor:default}
-.plfo-card{position:relative;width:min(100%,440px);max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - var(--safe-b,0px) - 48px);
+.plfo-card{position:relative;width:min(100%,440px);max-height:calc(var(--vvh,100dvh) - var(--topfree) - var(--safe-b,0px) - 48px);
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:28px;background:var(--tile-2);
   box-shadow:0 0 0 .5px var(--line-strong),0 24px 60px rgba(0,0,0,calc(var(--isl-shadow,.3) + .1));transform-origin:50% 50%}
 .plfo-in{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4)}
