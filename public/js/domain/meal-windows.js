@@ -535,7 +535,7 @@ function mealAdvice(opt){
   mwHourProblems(st).forEach(function(p){out.push({k:'warn',t:p.t,d:p.d,f:p.f,fix:p.fix})});
 
   let gap=plan.length>1?plan[1]-plan[0]:0; if(gap<0)gap+=1440;
-  const bw=opt.bw||((ST.profile&&(ST.profile.bw||[]).length)?ST.profile.bw[ST.profile.bw.length-1].kg:0);
+  const last=opt.bw||typeof lastWeighIn!=='function'?null:lastWeighIn(), bw=opt.bw||(last?last.kg:0);
 
   /* Protein per sitting, from the day's own goal where there is one.
 
