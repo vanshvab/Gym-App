@@ -107,6 +107,25 @@ const SIGNIN=(u,extra)=>`CL().token=${JSON.stringify(u.token)};CL().user={id:${J
     is(W.DB.db.prepare("SELECT id, got FROM family_items ORDER BY id").all().map(r=>[r.id,r.got]),[['txt:paper towels',0],['txt:soap',0]]);
   });
 
+  await t('the family is found in Settings and in Friends too, and from there its shopping list opens',async()=>{
+    // Ivan, 28 Dec: «якщо це єдиний спосіб створити сімʼю, це дуже хуйово» — Shopping was the only way in
+    await ev(A,()=>{if(SHEET)closeSheet();TAB='me';NAV=[];go('settings')}); await settle(A);
+    is(await ev(A,()=>document.querySelector('#p_fam .k-value').textContent),'2 of 5 people');
+    await ev(A,()=>document.getElementById('p_fam').click()); await settle(A);
+    is(await ev(A,()=>NAV.map(x=>x.screen).join('>')),'settings>family');
+    ok(await ev(A,()=>!!document.getElementById('fam_shop')),'what the family shares');
+    await ev(A,()=>navBack()); await settle(A);
+    is(await ev(A,()=>NAV.map(x=>x.screen).join('>')),'settings','Back returns to Settings');
+    await ev(A,()=>{go('family')}); await settle(A);
+    await ev(A,()=>document.getElementById('fam_shop').click()); await settle(A,700);
+    is(await ev(A,()=>[TAB,NAV.length,viewOf('food.scope','')]),['food',0,'shop']);
+    ok(await ev(A,()=>!!document.querySelector('#view .fam-head')),'the shared list is what opens');
+    await ev(A,()=>{NAV=[];TAB='crew';setCrew('friends')}); await settle(A,1200); await ev(A,()=>render());
+    await ev(A,()=>document.getElementById('cl_fam').click()); await settle(A);
+    is(await ev(A,()=>[TAB,NAV.map(x=>x.screen).join('>')]),['crew','family']);
+    await ev(A,()=>{NAV=[];TAB='food';viewSet('food.scope','shop');render()}); await settle(A);
+  });
+
   await t('removed from the family: what was on the list is on the person\'s own, and they are told',async()=>{
     await ev(A,()=>go('family')); await load(A);
     await ev(A,()=>document.querySelector('#view [aria-label="Remove Olia from the family"]').click()); await settle(A);

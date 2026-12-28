@@ -172,8 +172,36 @@ function viewFamily(){
   return uiScreen({title:t('family.title'),body:uiBlocks([
     uiList(mem,t('family.people',{n:(f.members||[]).length,max:max})),
     f.mine?(n<max?'<div class="k-stack">'+uiBtn(t('family.invite'),"go('faminvite')",'primary')+'</div>':'<p class="sm muted">'+esc(t('family.full',{n:max}))+'</p>'):'',
+    famShared(),
     famSees(),
     '<div class="k-stack endact">'+uiBtn(t('family.leave'),'famLeaveAsk()','')+'</div>'])});
+}
+/* What the family shares, the way iPhone's Family Sharing lists its features: today the shopping list, opened by a tap.
+   The page is reached from Settings and from Friends too (Ivan, 28 Dec: «має бути сімʼя, сімейний доступ. Як в айфоні
+   плюс-мінус»), so it says what is shared without the list around it. */
+function famShared(){
+  const lines=famLines().filter(function(x){return x.on}), bag=lines.filter(function(x){return x.got});
+  return uiList([uiRow({raw:true,cls:'fam-shop',pic:uiPic('bag'),label:esc(t('family.shopRow')),
+    sub:esc(lines.length?t('family.inBag',{got:bag.length,all:lines.length}):t('family.shopEmpty')),onclick:'famShopGo()',chev:true,attr:'id="fam_shop"'})],t('family.sharedT'));
+}
+/* To the list: Back when the family page was opened from it, otherwise Food › Shopping as its own tab. */
+function famShopGo(){
+  if(TAB==='food'&&NAV.length===1&&viewOf('food.scope','')==='shop'){navBack();return}
+  viewSet('food.scope','shop');setTab('food');
+}
+/* The row on Settings and on Friends: the family's faces when there is one, and how many of five. */
+function famRowValue(){
+  const k=famKeep(), f=k.fam;
+  return f?t('family.people',{n:(f.members||[]).length,max:k.max||5}):t('family.setUp');
+}
+function famSettingsRow(){
+  if(typeof signedIn!=='function'||!signedIn())return'';
+  famFresh();
+  return stRow({ic:'crew',label:t('family.title'),value:famRowValue(),onclick:"go('family')",attr:'id="p_fam"'});
+}
+function famFriendsRow(){
+  famFresh();
+  return uiRow({label:esc(t('family.title')),raw:true,pic:uiPic('crew'),end:'<span class="k-value">'+esc(famRowValue())+'</span>',onclick:"go('family')",chev:true,attr:'id="cl_fam"'});
 }
 function famSees(){
   return'<div class="k-stack">'+uiList([t('family.sees1'),t('family.sees2')].map(function(s){return uiRow({raw:true,cls:'rcp-wrap',pic:uiPic('check'),label:esc(s)})}),t('family.seesT'))+

@@ -8,6 +8,10 @@ strings('family',{
   changes:       ['What changed', 'Що змінилося'],
   sharedAlone:   ['Waiting for people', 'Чекає на людей'],
   inBag:         ['{got} of {all} in the bag', '{got} з {all} у кошику'],
+  setUp:         ['Set up', 'Налаштувати'],
+  sharedT:       ['Shared with the family', 'Спільне з сімʼєю'],
+  shopRow:       ['Shopping list', 'Список покупок'],
+  shopEmpty:     ['Nothing on it yet', 'Поки нічого немає'],
   openFam:       ['Family: who is in it, invite, leave', 'Сімʼя: хто в ній, запросити, вийти'],
 
   /* the family screen */
