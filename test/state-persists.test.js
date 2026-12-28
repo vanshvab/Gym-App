@@ -669,7 +669,10 @@ const CONTROLS=[
    read:"({v:viewOf('sfc.lift',''),g:(sfcPick(sfLifts())||{}).id})",
    also:x=>is(x.g,'s_back_squat','the screen did not read the stored lift')},
   {name:'The strength chart for the body weight, tapped on its switch',
-   do:"ST.profile.bw=[{date:today(),kg:80},{date:addDays(today(),-30),kg:82},{date:addDays(today(),-60),kg:84}];NAV=[];TAB='prog';strengthOpen('s_back_squat');document.querySelector('#seg-sfcy button[data-v=x]').click();NAV=[];render()",
+   /* its own history, put back after: the rows above move the lifter's, and with fewer than two sessions near a weigh-in
+      there is rightly no switch */
+   do:"const was=JSON.stringify([ST.sessions,ST.draft,ST.profile]);"+require('./sweep.js').SFC_REL(13)+"NAV=[];TAB='prog';strengthOpen('s_back_squat');document.querySelector('#seg-sfcy button[data-v=x]').click();"+
+      "[ST.sessions,ST.draft,ST.profile]=JSON.parse(was);viewSet('sfc.lift','s_back_squat');save();NAV=[];render()",
    read:"({v:viewOf('sfc.y',''),g:viewOf('sfc.y','kg')})",
    also:x=>is(x.g,'x','the chart did not read the stored reading')},
   {name:'The power curve over a year, tapped on its switch',
