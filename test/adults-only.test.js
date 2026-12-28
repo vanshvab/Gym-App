@@ -74,7 +74,7 @@ async function at(iso, f) { const D = Date.now, t0 = Date.parse(iso); Date.now =
     const W = await H.boot(), kid = W.user('kid', 'Kid', { bday: KID }), who = W.user('who', 'Who', { age: false }), grown = W.user('grown', 'Grown', { bday: ago(18) }), eve = W.user('eve', 'Eve', { bday: ago(18, 2) });
     const paths = { '/^avatar\\/.+$/': 'avatar/kid' }; let n = 0;
     for (const r of routeTable().filter(r => r.auth === 'user')) for (const m of r.methods) {
-      const p = typeof r.path === 'string' ? r.path : paths[r.path] || String(r.path).replace(/^\/\^|\$\/$/g, '').replace(/\\\//g, '/').replace(/\(([a-z]+)\|[^)]*\)/, '$1').replace(/\(\[[^\]]*\]\{[^}]*\}\)/, 'x').replace(/\(\?:[^)]*\)\?/, '');
+      const p = typeof r.path === 'string' ? r.path : paths[r.path] || String(r.path).replace(/^\/\^|\$\/$/g, '').replace(/\\\//g, '/').replace(/\(([a-z]+)\|[^)]*\)/, '$1').replace(/\(\[[^\]]*\]\{[^}]*\}\)/, 'x').replace(/\(\?:[^)]*\)\?/, '').replace(/\(\\d[^)]*\)/, '1');
       const open = r.ageOpen === true || (r.ageOpen || []).includes(m); if (open) continue;
       for (const [u, want] of [[kid, 'age.under18'], [who, 'age.ask'], [eve, 'age.under18']]) is(code(await W.call(m, p, m === 'GET' ? undefined : {}, u)), [403, want], m + ' ' + p); n++; }
     ok(n > 80, 'only ' + n + ' closed routes were asked'); is((await W.call('GET', 'feed', undefined, grown)).status, 200, '18 today');
@@ -144,6 +144,13 @@ async function at(iso, f) { const D = Date.now, t0 = Date.parse(iso); Date.now =
     const a = W.user('a', 'A', { age: false }), P = await phone(W, { session: true, state: S(a) }); await P.page.reload(); await P.page.waitForSelector('[data-age="ask"]', { timeout: 8000 }); is((await P.sees()).tabs, false);
     await P.birthday(ADULT); await P.page.waitForFunction(() => !document.querySelector('[data-age]') && BDAY() === '1990-05-01', null, { timeout: 8000 }); is((await W.call('GET', 'feed', undefined, a)).status, 200); await P.close();
     const b = W.user('b', 'B', { age: false }), Q = await phone(W, { session: true, state: S(b) + `ST.profile.born=1990;ST.profile.bday='${ADULT}';` }); await Q.page.reload(); await Q.page.waitForFunction(() => CL().age, null, { timeout: 8000 }); await Q.page.waitForTimeout(300); is((await Q.sees()).at, 'app'); is((await W.call('GET', 'feed', undefined, b)).status, 200); await Q.close(); });
+  await t('what was logged before the date was asked is not lost: it waits on the phone while the question is open and reaches the account once it is answered', async () => {
+    const W = await H.boot(), u = W.user('a', 'A', { age: false }), P = await phone(W, { session: true, seed: 'lifter', state: `CL().token=${JSON.stringify(u.token)};CL().user={id:'${u.id}',handle:'a',name:'A'};delete CL().age;CL().rev=0;CL().consent={sync:{granted:true,at:Date.now(),v:CONSENT_V.sync},ai:{granted:false,at:Date.now(),v:'1'}};ST.profile.bday='';ST.profile.born=null;` }), p = P.page;
+    await p.reload(); await p.waitForSelector('[data-age="ask"]', { timeout: 8000 }); await p.evaluate(() => { ST.sessions.push(Object.assign({}, ST.sessions[0], { id: 'logged-while-asked', date: today() })); save(); return syncNow(true); });
+    const rows = () => W.DB.db.prepare('SELECT COUNT(*) n FROM user_state').get().n, n = await p.evaluate(() => ST.sessions.length); is([rows(), n > 1], [0, true], 'the copy went without a date');
+    await P.birthday(ADULT); const copy = async () => { const r = (await W.call('GET', 'state', undefined, u)).data; return r && r.data ? JSON.parse(r.enc === 'gzip64' ? require('zlib').gunzipSync(Buffer.from(r.data, 'base64')).toString() : r.data) : {}; };
+    let st = {}; for (let i = 0; i < 60 && !(st.profile && st.profile.bday); i++) { await p.waitForTimeout(250); st = await copy(); }
+    is([st.sessions.length, st.sessions.some(x => x.id === 'logged-while-asked'), st.profile.bday], [n, true, ADULT]); await P.close(); });
   await t('a phone with records and no account is left as it was: 17 in the profile, and the sign-in screen as always', async () => {
     const W = await world(), P = await phone(W, { seed: 'lifter', state: `ST.profile.born=${+ago(17).slice(0, 4)};ST.profile.bday='${ago(17)}';` }), n = await P.page.evaluate(() => ST.sessions.length); is((await P.sees()).at, 'signin'); ok(n > 0); is(await P.page.evaluate(() => ST.sessions.length), n); await P.close(); });
 

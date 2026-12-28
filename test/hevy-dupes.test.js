@@ -62,6 +62,7 @@ const keys=X=>X.ST.sessions.filter(s=>s.hevy).map(s=>s.hevy).sort();
   const worker=(await import(path.join(ROOT,'worker','index.js'))).default;
   const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}}, token=crypto.randomBytes(32).toString('hex');
   DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+  require('./adult-seed.js')(DB.db,'u1');
   DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
   DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
     .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
