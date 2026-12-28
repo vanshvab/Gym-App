@@ -52,6 +52,9 @@ const HOSTS = {
   'cdn.jsdelivr.net': { what: 'CSP: the pinned exercise photos' }, 'images.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
   'i.ytimg.com': { what: 'CSP: technique video stills' },
   'www.youtube-nocookie.com': { what: 'CSP: technique videos' }, '*.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
+  /* worker/gym-find.js: the gym search on the map, no AI */
+  'nominatim.openstreetmap.org': { what: 'OpenStreetMap Nominatim, the gym search on the map' },
+  'operations.osmfoundation.org': { what: 'the Nominatim usage policy, in a comment' }, 'gymfind.cache': { what: 'a cache key, never fetched' },
   'platform.claude.com': { what: 'Anthropic\'s documentation, in comments' },
   'localhost': { what: 'the origin of our own pages inside the iPhone and Android apps (worker/native.js), compared and never fetched' },
   'overhuman.app': { what: 'ourselves' }, 'fdc.cache': { what: 'a cache key, never fetched' }, 'rest': { what: 'a Durable Object stub URL' },

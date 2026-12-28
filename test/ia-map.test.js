@@ -130,7 +130,7 @@ const SCREEN_OF={
   'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-month':'cal','nd-cal-moving':'cal','nd-cal-day':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-ready':'calAdd','nd-cal-mine':'calAdd','nd-cal-mine-none':'calAdd','nd-cal-add-gym':'calAdd',
   'sheet:calendar: pause':'calPauseSheet','sheet:calendar: another day':'calDays','sheet:calendar: why likely':'calEstInfo',
   /* my gyms (Ivan, 22 Dec; ui/screen-gyms.js), "Where are you training?" and what an own plan is eaten for */
-  'gyms off':'gyms','gym settings':'gymSet','gym name':'gymName','gym new':'gymName','gym photo':'gymPic','gym missing':'gymMiss',
+  'gyms off':'gyms','gym settings':'gymSet','gym name':'gymName','gym new':'gymName','gym fee':'gymFee','gym photo':'gymPic','gym missing':'gymMiss',
   'gym category':'gymCat','gym grips':'gymCat','gym household':'gymCat','sheet:gym choice':'gyPickSheet','sheet:eating goal':'mbGoalSheet',
   /* a sheet with no function named …Sheet lives on the screen that opens it: a plan half built stands before the
      editor, where a file comes from is a row of the history from files, "⋯" of a friend's card is on More,
