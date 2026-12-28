@@ -16,6 +16,30 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Swims are included: metres and the swim's own names (`spdKmOf`, `splName`), the easy one at the critical swim speed, sore back and shoulders instead of legs as the sign (`CARDIO_REST.UPPER`),
   and ten metres of rounding instead of fifty (`staSlack`). Making a fast swim softer no longer counts the 20 s at the wall as metres at the running pace (`stpSofterSlot`).
 - Open: from nothing to 5 km, or to 1 km in the water, is not included (it has "Do the week again"); a workout that comes from the watch after it was moved is not taken off its new day.
+## 28 Dec: the step player, tiles, GPS, laps, swimming (branch `pr/play-tiles-1228`, local, the coordinator ships)
+- A planned workout runs step by step on every machine: `domain/step-play.js` (the step is worked out from the clock and the kept taps, S488), `ui/step-play.js`, strings `play`.
+  `test/kind-walk.test.js` goes from the plan's card to the saved result for all eight kinds; `test/step-play-walk.test.js` walks every template.
+- Tiles: `domain/play-fields.js` (S491: the list, the values, the pages, `plfScreen`) and `ui/play-tiles.js` (pages, edit `ptiles`, all figures, settings `pset`, lock, dark cover).
+  Look: play-3a to play-5, passed on by the coordinator as Ivan's yes, 28 Dec. Kept in `settings.tiles`, one value per sport and page, synced.
+- GPS waits behind one switch, `GPS_OPEN` in `data/gps.js` (off: nothing asks for the position or speaks of it) until Ivan approves the privacy sentence; the commit that turns it on is `pr/gps-on-1228`.
+- GPS, laps, pause at a stop: `domain/gps-live.js` (S492). No position is stored or sent; after a reload the recorder of `domain/trainer.js` carries the metres on.
+- Swimming (play-6): `domain/swim-play.js` (S540) and `ui/swim-play.js`, strings `swplay`. A planned swim keeps its taps in `r.c.laps` as `[ms, step it led to]`, so a tap is undone by
+  dropping the last one. The big button is muted in the rest and for the first `PLR.BACK` seconds of a repeat. Metres, time and pool (25 or 50 m) are corrected at the end.
+- The place for one more page, outdoor rides only, off until switched on: set `PLT_EXTRA = {name(), sub?(), html(r,o,s), draw?(r,o,s), can?()}` (`ui/play-tiles.js`). The switch
+  is in `pset`, the choice is `viewOf('ride.extra')`. Meant for the map.
+- Sensors, their states and the recorder are the trainer zone's. One place joins GPS in: `trnNowLive()` and `trnBeat`.
+- OPEN, zone `import`: a session timed with no sensor (`source:'manual'`, `mach`) is doubled when Garmin sends the same ride afterwards. `garminApply` and `garminPlan` compare with
+  `source:'file'` only. Whose record stays is a decision. With sensors it is one ride (`test/ride-ecosystem.test.js`).
+- Not tried on a real phone: sound, vibration, the screen kept on, GPS, wet touch. Strokes and drills are not in a plan's data, so a swim shows effort in words.
+
+## 28 Dec: a smart trainer and the sensors (Ivan: «ми коли вийдемо на застосунок, щоб все було вже готово»; the look is play-5)
+- Merged into `pr/play-tiles-1228`; not shipped by itself. `domain/trainer.js` decides (watts, limits, seconds), `data/trainer.js` holds the devices,
+  `ui/trainer.js` draws, `native/phone-ble.js` speaks to the phone. The website shows nothing of it, except after `/?trainer` in a browser with Web Bluetooth.
+- One list for every screen: `trnStatus()`, for one figure `trnStatusOf('hr')`. Green ("on") is a reading younger than 3 s, never a link alone.
+- The person's choice of a source: `viewOf('trn.src.w')` and so on. Known devices are kept on the phone only (`overhuman.sensors`).
+- The seconds: `TRNREC.s = [[sec, w, rpm, hr, kmh, step, m, alt, up]]`, −1 or null for no reading, never a position. They are saved as a file's ride is, `ext: 'file:<start>'`.
+- Tests: `trainer.test.js` (arithmetic), `trainer-walk.test.js` and `trainer-rides.test.js` (through the app, with `test/fake-trainer.js` under the real `phone-ble.js`).
+- Open: a real trainer (checklist in `docs/native.md`), the Bluetooth SIG's answer, a GPS source for the seconds, a gym set keeps no watts, treadmills only read.
 
 ## 28 Dec: swimming in the plan (Ivan's yes, 05:13 UTC, to the picture swim-2026-12-28: «Все виглядає топ, публікуй»)
 - `STP_SPORTS` holds `'swim'`. Goals are `STP_SWIM` in km (750 m, 1.5, 1.9, 3.8; S473). A plan led by pace aims at the critical swim speed: `stpThr(sp)` gives the run's

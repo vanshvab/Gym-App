@@ -26,6 +26,19 @@ window.OverhumanShell = {
   // lost: targets the sport has no alert for, by id ('power' | 'hr' | 'speed' | 'cad'); refused: 'full' | 'sport' | 'goal' | 'id'.
   // Built: native/ios/App/App/Watch, native/phone.js.
   watch: {sync({ask, list}) → Promise<{state: 'ok' | 'ask' | 'denied' | 'unsupported', on, lost, refused, max, named}>},
+  // Bluetooth trainers and sensors (native/phone-ble.js; read by public/js/data/trainer.js). Services and characteristics are
+  // whole lower-case UUIDs, bytes are Uint8Array.
+  ble: {
+    state() → Promise<'on' | 'off' | 'denied' | 'none'>,     // asks the phone's permission at the first call
+    watch(cb),                                              // cb('on' | 'off'), each time it changes
+    scan(services, cb) → Promise, stop() → Promise,         // cb({id, name, services}) for any device that has one of them
+    connect(id, lost) → Promise<services>, close(id) → Promise,   // lost() when it goes by itself
+    read(id, service, characteristic) → Promise<bytes>,
+    write(id, service, characteristic, bytes) → Promise,    // with an answer
+    notify(id, service, characteristic, cb) → Promise,      // notifications or indications, whichever it has
+    settings(),                                             // where the person allows Bluetooth
+    hold(on, {title, text}) → Promise,                      // Android: a quiet notification keeps the ride alive, screen off
+  },
 };
 ```
 

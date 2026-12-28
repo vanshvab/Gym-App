@@ -159,6 +159,9 @@ const SCREEN_OF={
   'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun',
   'nd-sport-reset':'viewTrain',   // the walk's step back to Gym after the modes
   'nd-cstart':'cstart','nd-cready':'cready','nd-cready-kind':'cready','nd-cstart-kind':'cstart','nd-cardio-run':'srun','nd-cardio-done':'srun','nd-cardio-disp':'srun',   // cardio started in the app (ui/cardio.js)
+  'nd-trn':'trn','nd-trn-mine':'trn','nd-trn-off':'trn','nd-trn-ride':'srun','nd-trn-none':'trn',   // a trainer and the sensors (ui/trainer.js)
+  'nd-tiles':'srun','nd-tiles-hr':'srun','nd-tiles-big':'srun','nd-ptiles':'ptiles','nd-ptiles-all':'search','nd-tiles-free':'srun','nd-tiles-laps':'srun','nd-tiles-gps':'srun','nd-ptiles-out':'ptiles','nd-tiles-end':'cready',   // the figures of a running workout (ui/play-tiles.js)
+  'nd-cready-plan':'cready','nd-play-end':'cready','nd-cal-pick':'calAdd','nd-play':'srun','nd-play-dist':'srun','nd-play-swim':'srun','nd-swim-rest':'srun','nd-swim-sets':'swsets','nd-swim-end':'srun','nd-pset':'pset','nd-pset-run':'pset','nd-play-done':'srun',   // a planned workout as it is run (ui/step-play.js)
   'nd-breath':'breath','nd-breath-run':'srun','nd-sport-yoga':'viewTrain',   // breathing with a rhythm (ui/breath.js)
   'nd-runbar-fold':'viewFood','nd-runbar-two':'viewFood','nd-runbar':'viewFood',   // the bar back to a running session, over Food
   'nd-slog':'slog',
@@ -232,7 +235,7 @@ const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mod
   'sheet:recipe meal':{tab:'food',mode:'recipes'},'sheet:recipe level':{tab:'food',mode:'recipes'},
   'nd-stats-all':{tab:'prog',mode:'all'},'nd-stats-gym':{tab:'prog',mode:'gym'},'nd-stats-bike':{tab:'prog',mode:'bike'},
   'nd-stats-swim':{tab:'prog',mode:'swim'},'nd-stats-other':{tab:'prog',mode:'other'},
-  'nd-smode-search':{tab:'train',mode:null}};   // the sports picker opens from Sport's edit mode
+  'nd-ptiles-all':{tab:'train',mode:null},'nd-smode-search':{tab:'train',mode:null}};   // the sports picker opens from Sport's edit mode
 function rowFor(key,place){
   const scr=key.split('|')[0], name=SCREEN_OF[scr]||scr;
   const at=OPENED_FROM[scr]||ROOTS[name]||place[name];

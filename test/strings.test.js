@@ -169,6 +169,14 @@ const PARTIAL={};
 FAMILIES['ptip.h.']=()=>{const c={Object,Array};vm.createContext(c);
   vm.runInContext(fs.readFileSync(path.join(ROOT,'data/partner-tips.js'),'utf8')+';globalThis.IDS=[...new Set([].concat(...Object.values(PT_HEAD)))]',c);return c.IDS};
 ['no.'].forEach(p=>{FAMILIES['forwork.'+p]=()=>['coach','food','gym','shop','club','blog']});
+/* The figures of a running workout: a name for a measure and the time it is over, or its own name and line (ui/play-tiles.js). */
+(()=>{
+  const c={Object,Array,Number,String,Math};vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/play-fields.js'),'utf8')+';globalThis.L=PLF_LIST;globalThis.S=Object.keys(PLF_SETS)',c);
+  const two=f=>/^(spd|pace|hr|w|rpm)(3|5|10|30|Avg|Max|Step|Lap|Prev|LapMax)?$/.exec(f.id), own=()=>c.L.filter(f=>!two(f)).map(f=>f.id), uniq=l=>[...new Set(l)];
+  Object.assign(FAMILIES,{'ptile.n.':own,'ptile.s.':own,'ptile.m.':()=>uniq(c.L.filter(two).map(f=>two(f)[1])),'ptile.h.':()=>uniq(c.L.filter(two).map(f=>String(f.how))),
+    'ptile.g.':()=>uniq(c.L.map(f=>f.g)),'ptile.set.':()=>c.S,'ptile.p.':()=>['main','laps','hr','big']});
+})();
 /* Every source file except the string tables and the engine itself. */
 function sources(){
   const out=[];

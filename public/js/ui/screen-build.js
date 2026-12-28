@@ -204,8 +204,11 @@ function sbVerdict(date){
   return'<div class="sb-ad">'+icon('warn',20)+'<div>'+(say[1]?'<b>'+esc(say[0])+'</b><p>'+esc(say[1])+'</p>':'<p>'+esc(say[0])+'</p>')+(say[2]?'<button type="button" class="sb-fix" onclick="sbFix()">'+esc(say[2])+'</button>':'')+'</div></div>';
 }
 function sbFix(){const v=SB.v, was=SB.steps;if(v&&v.fix&&sbSet(v.fix,null,1))sbUndo(was,'build.fixed')}
+/* A new one that nobody has chosen a day for: it is asked when the workout is saved (Ivan, 28 Dec: «Воно відразу дало календар на
+   сьогодні»). */
+const sbNoDay=p=>!p.cal&&!p.id&&!(calDay(p.date)&&p.date>=today());
 /* The day a workout is for beside its sport, as in the calendar: "Run, Thu 24 December". */
-const sbTitle=(p,date)=>SCOPE_LABEL[SB.sport]()+(p.id?'':', '+fmtDate(date,{weekday:'short',day:'numeric',month:'long'}).replace(/^([^\s,]+?)\.?,\s*/,'$1 '));
+const sbTitle=(p,date)=>SCOPE_LABEL[SB.sport]()+(p.id||sbNoDay(p)?'':', '+fmtDate(date,{weekday:'short',day:'numeric',month:'long'}).replace(/^([^\s,]+?)\.?,\s*/,'$1 '));
 /* What is being built, for either screen; e — the builder's place in the stack. */
 function sbOpen(e){
   const p=e.params||{}, b=sbBase(p), from=b&&(p.cal||p.id)?sbSig(b):'';
@@ -233,7 +236,7 @@ function viewCalEdit(p){
   const more=[]; if(!(sbThr(m)>0))more.push(sbNoThr(m)); if(later)more.push(sbCk(SB.later,'build.later','build.laterSub',{n:later},'SB.later=!SB.later;sbSet()'));
   if(more.length)out.push(uiList(more));
   return uiScreen({title:sbTitle(p,date),compact:true,right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('build.moreT'))+'" onclick="sbMore()">'+icon('more',22)+'</button>',body:sportIn(SB.sport,'<div class="sb">'+uiBlocks(out)+'<div id="sb_end" style="height:'+(SB.eh||0)+'px"></div></div>'),
-    bar:isNew?uiBtn(rep>1?t('build.saveN',{n:rep,date:calDate(date,1)}):t('build.toCal'),'sbSave()','primary grow'):uiBtn(t('build.save'),'sbSave()','primary k-idle grow',' data-save')});
+    bar:isNew?uiBtn(rep>1&&!sbNoDay(p)?t('build.saveN',{n:rep,date:calDate(date,1)}):t('build.toCal'),'sbSave()','primary grow'):uiBtn(t('build.save'),'sbSave()','primary k-idle grow',' data-save')});
 }
 /* A template is one tap and stands above the steps of a new workout; the one the steps still are is marked. */
 const sbTpls=()=>Object.keys(STW_TPL).filter(k=>STW_TPL[k].sports.indexOf(SB.sport)>=0).map(k=>[k,calTplName(k,SB.sport)]);
@@ -559,11 +562,20 @@ function sbSave(){
     const set={steps:JSON.parse(JSON.stringify(w.steps)),name:name,stw:keep||mine?w.id:''}, all=[x].concat(SB.later?sbLater(x):[]);
     uiFormDone(id);if(keep)stwSave(w);calWrite(all.map(y=>Object.assign({},y,JSON.parse(JSON.stringify(set)))));navBack();toast(t('build.saved'),{kind:'ok'});return;
   }
+  if(sbNoDay(p)){sbWhen(p);return}
   uiFormDone(id);if(keep)stwSave(w);
-  /* from "Plan a workout": its day and its weeks are the ones chosen there */
-  const at={date:sbDate()}, n=+p.rep||1, prev=NAV[NAV.length-2]; if(prev&&prev.screen==='calAdd')NAV.pop();
+  /* from "Plan a workout": its day and its weeks are the ones chosen there, and it is done with. The library (only) stays under the
+     calendar, so Back leads to the list the copy was made from. */
+  const at={date:sbDate()}, n=+p.rep||1, prev=NAV[NAV.length-2]; if(prev&&prev.screen==='calAdd'&&!(prev.params||{}).only)NAV.splice(NAV.length-2,1);
   calAdded(n>1?calSeries(at,n,w):[calPut(at,w)].filter(Boolean),keep);
 }
+/* The day, asked as a ready workout's own card asks it (calWSheet). */
+function sbWhen(p){
+  const T=today(), rep=+p.rep||1, day=(l,d,id)=>uiRow({raw:true,pic:uiPic('calendar'),label:esc(l),sub:esc(calDate(d,1)),onclick:"closeSheet();sbSaveOn('"+d+"')",attr:'id="'+id+'"'});
+  sheet('<h3>'+esc(t('play.when'))+'</h3>'+(rep>1?'<p class="sm muted">'+esc(t('cal.repN',{n:rep}))+'</p>':'')+uiList([day(t('cal.today'),T,'sb_today'),day(t('cal.tomorrow'),addDays(T,1),'sb_tom'),
+    uiRow({raw:true,pic:uiPic('calendar'),label:esc(t('cal.moveT')),chev:true,onclick:'calDays({build:1})',attr:'id="sb_pick"'})]));
+}
+function sbSaveOn(d){sbP().date=d;SB.date=d;sbSave()}
 function sbMineDel(){const id=sbP().id;confirmSheet(t('build.mineDel')+'?',t('cal.delB'),t('cal.delOk'),function(){uiFormDone(sbDraft(sbP()));stwOff(id);closeSheet();navBack();toast(t('build.mineGone'),{kind:'ok',action:{label:t('build.undo'),fn(){const w=(ST.stw||[]).find(x=>x.id===id);if(w){stwSave(w);render()}}}})})}
 /* The day and the weeks a new one was meant for, out of its draft. */
 function sbDay(id){try{const o=JSON.parse(formDraftOf(id).f.sb_w);return calDay(o.date)?{date:o.date,rep:+o.rep||1}:null}catch(e){return null}}

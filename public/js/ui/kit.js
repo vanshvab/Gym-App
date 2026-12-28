@@ -1304,10 +1304,11 @@ function uiDirty(el){
   [].forEach.call(box.querySelectorAll('[data-save]'),function(b){b.classList.toggle('k-idle',!changed)});
 }
 function uiScreen(o){
-  const back=o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);
-  return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+(back?uiBackPin(back):'')+
-    /* o.compact: the title sits in the bar beside Back, the iOS way for an edit screen, instead of a big title under it. */
-    '<div class="k-head'+(o.compact?' k-headc':'')+'">'+(back?uiBackRoom():'')+(o.compact&&o.title?'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>':'')+
+  const pin=o.left||o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);
+  return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+(pin?uiBackPin(pin):'')+
+    /* o.left: a control in Back's place; o.under: one quiet line under a compact title (the state of the sensors).
+       o.compact: the title sits in the bar beside Back, the iOS way for an edit screen, instead of a big title under it. */
+    '<div class="k-head'+(o.compact?' k-headc':'')+'">'+(o.left||(pin?uiBackRoom():''))+(o.compact&&o.title?(o.under?'<div class="k-hmid">':'')+'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>'+(o.under?o.under+'</div>':''):'')+
       (o.right?'<span class="k-headr">'+o.right+'</span>':(o.compact?'<span class="k-hsp" aria-hidden="true"></span>':''))+'</div>'+
     /* o.beside: one control on the title's line, for what the title names (the heart on a friend's workout). */
     (o.title&&!o.compact?(o.beside?'<div class="k-titler">':'')+'<h2 class="k-title">'+esc(tr(o.title))+'</h2>'+(o.beside?o.beside+'</div>':''):'')+

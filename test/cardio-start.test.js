@@ -13,6 +13,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   const P=await boot({lang:'en',seed:'lifter',clock:'2026-12-27T18:42:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}});
   if(!P){console.log('SKIP: playwright is not installed here');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page, E=(f,a)=>pg.evaluate(f,a), tap=s=>pg.click(s);
+  const fin=async()=>{if(!await E(()=>document.getElementById('sr_stop')))await tap('#cd_pause');await tap('#sr_stop')};   // Finish stands beside a paused clock (the look of 28 Dec)
   /* minutes go by: every stored moment of the session moves back */
   const later=min=>E(m=>{const r=smoRun(),d=m*60000;r.t0-=d;r.c.s0-=d;if(r.tp)r.tp-=d;cardioWrite(r);render()},min);
   const clean=()=>E(()=>{ST.settings.sportRun='';ST.draft=null;ST.activities=[];ST.sessions=[];ST.profile.sex='m';ST.profile.born=1990;delete ST.profile.bday;
@@ -24,7 +25,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(await top(),'cstart'); await tap('.cd-tile[data-k="treadmill"]'); await tap('#cd_next'); await tap('#cd_start');
     eq(await top(),'srun'); await later(6); await tap('#cd_pause');
     await E(()=>{const r=smoRun();r.tp-=300000;r.t0-=300000;r.c.s0-=300000;cardioWrite(r);render()});   // five minutes stood still
-    eq(await pg.textContent('#sr_clock'),'6:00','on pause'); await tap('#cd_pause'); await later(4); await tap('#sr_stop');
+    eq(await pg.textContent('#plt_hv'),'6:00','on pause'); await tap('#cd_pause'); await later(4); await fin();
     await pg.fill('#sr_dist','1.6'); await pg.fill('#sr_hr','140');
     const kcal=await pg.textContent('#cd_kcal'), sp=await pg.textContent('#cd_speed');
     if(!/9\.6 km\/h/.test(sp))throw new Error('speed: '+sp); if(!/^\d+ kcal$/.test(kcal))throw new Error('kcal: '+kcal);
@@ -34,7 +35,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(await E(()=>[sportList('run').length,actCalled(acts()[0]),smoRun()]),[1,'Treadmill',null]);
   });
   await t('the result says the time once: its field comes with the pencil, and calories and time follow what is typed',async()=>{
-    await clean(); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(33); await tap('#sr_stop');
+    await clean(); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(33); await fin();
     const seen=async()=>[await pg.isVisible('#sr_min'),await pg.isVisible('#cd_minedit'),await pg.textContent('#cd_speed'),await pg.textContent('#cd_time')], was=await pg.textContent('#cd_kcal');
     eq(await seen(),[false,true,'—','33:00']); if(/33 min/.test(await pg.textContent('.cd-sum')))throw new Error('the time is said twice');
     await tap('#cd_minedit'); eq(await E(()=>document.activeElement.id),'sr_min'); await pg.fill('#sr_min','30'); await pg.fill('#sr_dist','5');
@@ -45,17 +46,18 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     for(const [id,v] of [['sr_dist',''],['sr_dist','7'],['sr_hr',''],['sr_hr','99']]){await pg.fill('#'+id,v);eq(await y(),y0,'the fields jumped after '+id+'='+v)}
     await E(()=>{smoRunClear();NAV=[];render()});
   });
+  /* three headings since 28 Dec: Workout, Connection, What comes from where */
   await t('before the start: Connect opens Connections, and Back returns; a heading stands nearer to its own card',async()=>{
     await clean(); await E(()=>cardioOpen({k:'treadmill'}));
     const gaps=await E(()=>[...document.querySelectorAll('.cd-ready>.k-group')].map(g=>{const h=g.querySelector('.k-sec').getBoundingClientRect(),up=g.previousElementSibling.getBoundingClientRect(),own=g.querySelector('.k-list').getBoundingClientRect();return[h.top-up.bottom,own.top-h.bottom]}));
-    if(gaps.length!==2||gaps.some(x=>x[0]<2*x[1]))throw new Error('gaps above and below the headings: '+JSON.stringify(gaps));
+    if(gaps.length!==3||gaps.some(x=>x[0]<2*x[1]))throw new Error('gaps above and below the headings: '+JSON.stringify(gaps));
     await tap('.k-row:has(.cd-connect)'); eq(await top(),'connect'); await E(()=>navBack()); eq(await top(),'cready');
   });
   await t('at the end of a gym workout: the button under the treadmill writes into that set, and it is one record',async()=>{
     await clean();
     await E(()=>{ST.draft={id:'d1',date:today(),started:Date.now()-3000000,mesoId:null,week:0,entries:[{exId:'s_bench_press',sets:[{w:70,reps:8,rir:2,done:true}]},
       {exId:'s_treadmill',sets:[{km:'',sec:'',done:false}]}]};save();openLog()});
-    await tap('#cd_log_1'); await tap('#cd_start'); await later(10); await tap('#sr_stop');
+    await tap('#cd_log_1'); await tap('#cd_start'); await later(10); await fin();
     await pg.fill('#sr_dist','1.6'); await pg.fill('#sr_hr','140'); await tap('#sr_save');
     eq(await top(),'log','back in the workout');
     eq(await E(()=>{const s=ST.draft.entries[1].sets[0];return[s.km,Math.round(s.sec/60),s.hr,s.done,acts().length]}),[1.6,10,140,true,0]);
@@ -65,7 +67,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   await t('the workout is thrown away meanwhile: the treadmill is not lost, it is a run of its own',async()=>{
     await clean();
     await E(()=>{ST.draft={id:'d2',date:today(),started:Date.now(),mesoId:null,week:0,entries:[{exId:'s_treadmill',sets:[{km:'',sec:'',done:false}]}]};save();openLog()});
-    await tap('#cd_log_0'); await tap('#cd_start'); await later(5); await E(()=>{ST.draft=null;save()}); await tap('#sr_stop'); await tap('#sr_save');
+    await tap('#cd_log_0'); await tap('#cd_start'); await later(5); await E(()=>{ST.draft=null;save()}); await fin(); await tap('#sr_save');
     eq(await E(()=>acts().map(a=>[a.type,Math.round(a.dur)])),[['treadmill',5]]);
   });
   await t('the app is closed on a pause: it is still paused at 3 minutes, and a second start opens it instead of starting over',async()=>{
@@ -94,12 +96,12 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await tap('#cd_start'); eq([await top(),await E(()=>smoRun().c.k)],['srun','treadmill']); await E(()=>{smoRunClear();NAV=[];render()});
   });
   await t('the pool is typed in metres and kept in kilometres; a distance too long for the time is asked about, not saved',async()=>{
-    await clean(); await E(()=>cardioOpen({k:'pool',mode:'swim'})); await tap('#cd_start'); await later(30); await tap('#sr_stop');
+    await clean(); await E(()=>cardioOpen({k:'pool',mode:'swim'})); await tap('#cd_start'); await later(30); await fin();
     await pg.fill('#sr_dist','99000'); await tap('#sr_save'); eq(await E(()=>acts().length),0,'saved 99 km');
     await pg.fill('#sr_dist','1500'); await tap('#sr_save'); eq(await E(()=>acts().map(a=>[a.type,a.dist,a.place])),[['swim',1.5,'pool']]);
   });
   await t('the watch has recorded the same run: its record stays, nothing is added; its gym recording is not this run',async()=>{
-    await clean(); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(20); await tap('#sr_stop');
+    await clean(); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(20); await fin();
     await E(()=>{const d=new Date(smoRun().t0);ST.activities=[{id:'w',type:'strength',date:iso(d),t:pad2(d.getHours())+':'+pad2(d.getMinutes()),dur:20,source:'garmin'}];save();render()});
     eq(await E(()=>!!document.getElementById('sr_save')),true,'the gym recording took it');
     await E(()=>{ST.activities[0].type='treadmill';save();render()}); await tap('#sr_done');
