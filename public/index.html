@@ -6398,6 +6398,15 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-steps{list-style:none;counter-reset:rcp;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-5)}
 .rcp-steps li{counter-increment:rcp;display:grid;grid-template-columns:28px minmax(0,1fr);font-size:var(--fs-md);line-height:1.5}
 .rcp-steps li::before{content:counter(rcp);font-size:var(--fs-xl);font-weight:700;line-height:1.05;color:var(--acc)}
+/* Cooking now (ui/screen-recipes.js rcpCook): a tap ticks an ingredient or a step; a done one goes quiet and is struck
+   through, the box filled in the text's own colour (a tick is not a judgement, so no ok/warn/bad and no area hue). */
+.rcp-cook{margin-top:var(--sp-4)}
+.rcp-box{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-left:var(--sp-3);border-radius:7px;border:2px solid var(--line);color:var(--bg)}
+.rcp-ck.on .rcp-box{background:var(--fg);border-color:var(--fg)}
+.rcp-ck.on .k-label,.rcp-ck.on .rcp-g,.rcp-st.on .rcp-stb{text-decoration:line-through;color:var(--fg-3)}
+.rcp-ck.on .k-pic{opacity:.5}
+.rcp-stb{display:block;width:100%;min-height:var(--tap);margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left}
+.rcp-st.on::before{color:var(--fg-3)}
 .rcp-heart[aria-pressed="true"]{color:var(--acc)!important}
 .k-bar>.k-btn.rcp-add{flex:1 1 auto}
 .rcp-shl .k-row{padding-inline:0}

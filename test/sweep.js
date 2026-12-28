@@ -417,6 +417,7 @@ const ND_SCREENS=[
   ['nd-recipe',        nd("NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
   ['nd-recipe-two',    nd("NAV=[{screen:'rcp',params:{id:'chili',n:2}}]")],
   ['nd-recipe-own',    nd("ST.food.rswap={'chicken-rice-broccoli/chk-raw':{at:1,f:foodCore(baseById('beef90-r'))}};NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
+  ['nd-recipe-cook',   nd("viewSet('rcp.cook','chicken-rice-broccoli');viewSet('rcp.cki',5);viewSet('rcp.cks',2);NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
   ['nd-recipe-mine',   nd(ndOwnRcp+"render()")],
   ['nd-recipe-kept',   nd(ndOwnRcp+"rcpOwnSave()")],
   ['nd-recipes-mine',  nd(ndOwnRcp+"rcpOwnSave();"+ndMode('food.scope','recipes')+"NAV=[];TAB='food'")],
