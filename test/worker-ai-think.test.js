@@ -70,6 +70,19 @@ const ROUTES = [
     });
   }
 
+  /* The bar of 28 Dec: a clear Ukrainian label (395 kcal, protein 36 g per 100 g, a column for the 60 g bar) that said
+     "the model answered without a nutrition table". Both roads a picture takes to Claude: food and a supplement's label. */
+  const BAR = '{"basis":"g","per100":{"kj":1660,"kcal":395,"fat":14.5,"sat":8.6,"carbs":30.2,"sugar":5,"fiber":5,"protein":36,"salt":0.1},"portion":{"size":60,"unit":"g","values":{"kj":996,"kcal":237,"fat":8.7,"sat":5.16,"carbs":18.12,"sugar":3,"fiber":3,"protein":21.6,"salt":0.06}},"name":null,"pack":null,"confidence":{}}';
+  const PIC = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, 'fixtures', 'avatar-256.jpg')).toString('base64');
+  for (const [busy, want] of [[[], [[HAIKU, { type: 'disabled' }]]], [[HAIKU], [[HAIKU, { type: 'disabled' }], [SONNET, { type: 'between_tools' }]]]])
+    await t('a clear food label is read' + (busy.length ? ' when Haiku is overloaded' : ' (was "answered without a nutrition table")'), async () => {
+      const W = await stand(); ANSWER = BAR; BUSY = busy; SENT = [];
+      const r = await W.call('POST', 'food/label', { image: PIC, step: 1 }, W.me);
+      is([r.status, r.data.text], [200, BAR]);
+      is(SENT.map(b => [b.model, b.thinking]), want);
+      ok(SENT.every(b => b.max_tokens >= 1500), 'room for the answer: ' + SENT.map(b => b.max_tokens));
+    });
+
   await t('a profile photo is judged, not held for the owner because the check said nothing', async () => {
     const W = await stand(); ANSWER = '{"verdict":"allow","category":"fitness_skin"}'; BUSY = []; SENT = [];
     const pic = fs.readFileSync(path.join(__dirname, 'fixtures', 'avatar-256.jpg')).toString('base64');

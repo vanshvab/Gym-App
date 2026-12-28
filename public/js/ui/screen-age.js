@@ -9,11 +9,9 @@
        writing to us (ui/screen-profile.js ageRequest);
      - 18 or over: the date goes with the request and is kept with the account.
        Under 18: it is not sent; the server is only told to let the proven
-       address go. This phone keeps the day the person turns 18 (CL().adultOn,
-       never synced) and shows the age screen until then, so going back does
-       not ask again. Our letter to someone who mistyped carries /?dob=again,
-       which takes that off. Clearing the browser's data does too, and nothing
-       short of an identity check would stop it;
+       address go. While the app stays open it shows the age screen (AGE_STOP),
+       so Back does not ask again. Nothing about the refusal is written on the
+       phone, so an app opened anew asks again;
      - an account with no date is asked the same way before anything else, and
        one whose date says under 18 has this screen, its data and its deletion.
    A store build adds the age range the phone's owner declared to the store
@@ -50,13 +48,13 @@ async function ageAskDone(el){
   const say=x=>{const m=$('#au_msg');if(m)m.textContent=x};
   say('');
   if(!signedIn()){
-    if(ageAt(v)<AGE_ADULT){ageStop(v);return}
+    if(ageAt(v)<AGE_ADULT){ageStop();return}
     const key=(CL().fresh||{}).key||'';
     try{
       const r=await uiBusy(el,()=>api('auth/new',{method:'POST',body:{key:key,bday:v}}));
-      CL().fresh=false;CL().adultOn='';AGEASK={v:'',sure:false};authLanded(r);
+      CL().fresh=false;AGEASK={v:'',sure:false};authLanded(r);
     }catch(e){
-      if(e.code==='age.under18')ageStop(v);
+      if(e.code==='age.under18')ageStop();
       else if(e.code==='link.gone'){CL().fresh=false;AGEASK={v:'',sure:false};SIGN_MSG=e.message;save();render()}
       else say(tr(e.message));
     }
@@ -68,20 +66,12 @@ async function ageAskDone(el){
   syncNow(true).then(ageFill).then(()=>{renderBg();consentAsk()});
 }
 /* No account is made. */
-function ageStop(v){
+function ageStop(){
   ageLetGo();
-  CL().fresh=false;CL().adultOn=ageAdultOn(v);CL().email='';AGEASK={v:'',sure:false};AGE_HAVE=false;
+  CL().fresh=false;AGE_STOP=true;CL().email='';AGEASK={v:'',sure:false};AGE_HAVE=false;
   if(typeof uiFormDone==='function')uiFormDone('signin');
   signinSent(false);render();
 }
-/* The link in our letter to a person who mistyped the date (app.js, at the start). */
-function ageAgainLink(){
-  const q=new URLSearchParams(location.search); if(q.get('dob')!=='again')return;
-  q.delete('dob');const rest=q.toString();
-  history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
-  if(CL().adultOn){CL().adultOn='';save();render()}
-}
-
 /* Under 18: this, and nothing else (app.js viewFor). */
 function viewAgeUnder(){
   const inn=signedIn(), store=CL().age&&/^(under|minor)$/.test(CL().age.store||''), own=inn||!syncEmpty(syncSnapshot());

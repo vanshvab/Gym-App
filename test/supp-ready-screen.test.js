@@ -31,7 +31,7 @@ for(const [lang,w,h] of [['uk',390,844],['en',375,667]]){
   });
   await t(n('2 capsules, a second hour of its own amount, Mondays and Fridays, a name and a note: kept after a reload'),async()=>{
     await p.page.fill('#so_amt','2');is(await saveOn(),true);await p.page.selectOption('#so_unit','caps');
-    await pick('so_t0','08:30');await $(()=>soMoreTime());await p.page.waitForTimeout(500);await $(()=>dtDone('so_t1'));await p.page.waitForTimeout(300);await pick('so_t1','21:45');
+    await pick('so_t0','08:30');await $(()=>{soMoreTime();dtDone('so_t1')});await pick('so_t1','21:45');
     await p.page.fill('#so_amt_1','1/2');await p.page.selectOption('#so_unit_1','tbsp');
     await p.page.click('label:has(#so_days_wd)');await p.page.click('label:has(#so_wd_1)');await p.page.click('label:has(#so_wd_5)');
     await p.page.selectOption('#so_food','with');await p.page.fill('#so_nm','Now');await p.page.fill('#so_note','Before coffee');
@@ -77,6 +77,12 @@ for(const [lang,w,h] of [['uk',390,844],['en',375,667]]){
     await tap();is(await p.value("suppHas('creatine')"),true);await tap();is(await p.value("suppHas('creatine')"),false);
     await tap();await $(()=>{suppReadySave('creatine',{amount:3,unit:'g',times:['09:00'],days:'all'});save()});await tap();
     await p.page.waitForSelector('#scrim .btn.danger');is(await p.value("suppHas('creatine')"),true);await yes2(p);is(await p.value("suppHas('creatine')"),false);
+  });
+  await t(n('Done tapped while the wheel of hours still turns: the hour stays what was chosen, and leaving the screen then breaks nothing'),async()=>{
+    await p.screen("closeSheet();NAV=[];if(!suppHas('zma'))suppAdd('zma');suppItemOpen('zma')",'.siform');
+    is(await $(async()=>{document.querySelector('#so_t0').value='21:45';dtOpen('so_t0');document.querySelector('#dth_so_t0').dispatchEvent(new Event('scroll'));dtDone('so_t0');const a=document.querySelector('#so_t0').value;
+      await new Promise(r=>setTimeout(r,700));return[a,document.querySelector('#so_t0').value]}),['21:45','21:45']);
+    await $(()=>{dtOpen('so_t0');document.querySelector('#dth_so_t0').dispatchEvent(new Event('scroll'));NAV=[];render()});await p.page.waitForTimeout(700);
   });
   await t(n('no page errors'),async()=>ok(p.clean(),p.errors.join(' | ')));await p.close();
 }
