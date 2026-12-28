@@ -7923,8 +7923,18 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   #view>.dkld-sp:hover .dkld-grip::after,body.dkld-drag .dkld-grip::after,.dkld-grip:focus-visible::after{background:var(--line-strong)}
   body.dkld-drag{cursor:col-resize;user-select:none}
   body.dkld.dkld-w #view{grid-template-columns:var(--ldw) 24px minmax(0,1fr)}
-  body.dkld.dkld-hl #view{grid-template-columns:0 24px minmax(0,1fr)}
-  body.dkld.dkld-hl #view>.dkld-l{display:none}
+  body.dkld.dkld-hl #view{grid-template-columns:64px 24px minmax(0,1fr)}
+  body.dkld.dkld-hl:not(.dkld-chat){--col:784px}   /* the rail and a page of 680 stand together, not the page lost in the window */
+  /* folded: the rail of pictures stands for the list (deskLdRail) */
+  body.dkld.dkld-hl #view>.dkld-l>:not(.dkld-railbox){display:none}
+  .dkld-railbox{display:none}
+  body.dkld.dkld-hl .dkld-railbox{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-3) 0}
+  .dkld-rb{position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border:0;padding:0;border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;flex:none}
+  .dkld-rb:hover{background:var(--hov)}
+  .dkld-rb.dkld-on{background:var(--ctl);outline:2px solid var(--fg-3);outline-offset:-2px}
+  .dkld-rb>.rcp-img{width:44px;height:44px;object-fit:cover;border-radius:10px;display:block}
+  .dkld-rb>.actic{margin:0}
+  .dkld-rb>.dkld-rbn{position:absolute;top:2px;right:2px;margin:0}
   body.dkld #view>.dkld-l{grid-column:1} body.dkld #view>.dkld-sp{grid-column:2} body.dkld #view>.dkld-d{grid-column:3}   /* a hidden side keeps its column */
   body.dkld.dkld-hd #view{grid-template-columns:minmax(0,1fr) 24px 0}
   body.dkld.dkld-hd #view>.dkld-d{display:none}

@@ -203,11 +203,13 @@ const DESK_LD_W='(min-width:1024px)';
 const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
   of:function(){return typeof SET_SCREENS!=='undefined'?SET_SCREENS:[]},
   lit:function(e){const r={setTrain:'p_train',setFood:'p_food',setHealth:'p_health',setApp:'p_look',setNotif:'p_notif',setId:'p_me',access:'p_access',accAi:'p_ai'}[e.screen];return r?'#'+r:''},
+  rail:{row:'.k-row[id^="p_"]',pic:'.k-pic'},
   pick:function(){return t('set.pick')}},
   /* Activities (Analytics › Overall › All activities): the log on the left, one activity's own page on the right.
      A strength record of a watch is a short sheet, as everywhere. */
   acts:{root:'acts',list:function(){return viewActs()},of:function(){return['act']},
     lit:function(e){const id=e.params&&e.params.id;return id?'.actrow[onclick="actDetail(\''+String(id).replace(/[^\w-]/g,'')+'\')"]':''},
+    rail:{row:'.actrow',pic:'.actic'},
     pick:function(){return t('acts.pick')}},
   /* Recipes (Ivan, 28 Dec, of the picture: «Попереднє питання так»): the catalogue on the left, its rows laid as cards three
      abreast, the open recipe on the right at a phone's width. The catalogue is a mode of the Food tab, or the `recipes`
@@ -221,6 +223,7 @@ const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
     },
     list:function(at){return at.i<0?viewFoodTab():viewFoodTab('recipes')},
     lit:function(e){const id=e.params&&e.params.id;return id?'.rcp-card[onclick="rcpOpen(\''+String(id).replace(/[^\w-]/g,'')+'\')"]':''},
+    rail:{row:'.rcp-card[onclick^="rcpOpen"]',pic:'.rcp-img'},
     pick:function(){return t('recipes.pick')}},
   /* Chats: the list of conversations on the left, the open one on the right, as a messenger on a computer. */
   chats:{root:'crew',cls:'dkld-chat',of:function(){return['chat']},
@@ -233,6 +236,7 @@ const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
     },
     list:function(){return viewCrew()},
     lit:function(){const h=typeof CHAT!=='undefined'&&CHAT&&CHAT.handle;return h?'.cl-thrd[onclick="openChat(\''+String(h).replace(/[^\w.-]/g,'')+'\')"]':''},
+    rail:{row:'.cl-thrd',pic:'.cl-face',badge:'.cl-unread'},
     pick:function(){return t('crewlook.pick')}}};
 /* Which place the stack is in, and where its root stands in it, or null. */
 function deskLdAt(){
@@ -252,6 +256,7 @@ function deskLdCls(on,c){
 }
 function deskLdOff(v){
   const l=v.querySelector(':scope>.dkld-l'), d=v.querySelector(':scope>.dkld-d');
+  const sp=v.querySelector(':scope>.dkld-sp'); if(sp)sp.remove();
   if(!l&&!d){deskLdCls(false);return}
   if(d){while(d.firstChild)v.insertBefore(d.firstChild,d);d.remove()}
   if(l){if(l.classList.contains('own'))l.remove();else{while(l.firstChild)v.insertBefore(l.firstChild,l);l.remove()}}
@@ -277,6 +282,7 @@ function deskLd(v){
       NAV.splice(at.i+1,NAV.length-at.i-2);render();
     });
     kids.forEach(function(n){d.appendChild(n)});
+    if(deskLdShown(at)==='det'&&at.P.rail)l.appendChild(deskLdRail(at.P.rail,l));
   }else{
     kids.forEach(function(n){l.appendChild(n)});
     d.innerHTML='<p class="dkld-pick">'+esc(at.P.pick())+'</p>';d.classList.add('own');
@@ -337,9 +343,26 @@ function deskLdSet(s){
   const a=deskLdAt(); if(!a)return;
   viewSet('desk.ld.'+a.k+'.s',s);
   if(s==='list'&&a.sec){NAV.splice(a.i+1);render();return}
-  const v=document.getElementById('view'), sp=v&&v.querySelector(':scope>.dkld-sp');
-  if(sp)sp.replaceWith(deskLdSplit(a));
-  deskLdSize(a);
+  const v=document.getElementById('view'); if(!v)return;
+  DESKBUSY=true;try{deskLdOff(v);deskLd(v)}finally{DESKBUSY=false}
+}
+/* The list folded to a rail (Ivan, 28 Dec: «стискай їх до якогось моменту, коли там щось видно… щоб іконки лишилися»):
+   each row's own picture — a section's icon, a friend's face with the unread count, a dish — one tap opening it as the
+   row does. The rows stay in the list, out of sight, so the rail only clicks them. */
+function deskLdRail(c,l){
+  const box=document.createElement('div'); box.className='dkld-railbox';
+  [].forEach.call(l.querySelectorAll(c.row),function(r){
+    const pic=r.querySelector(c.pic); if(!pic)return;
+    const b=document.createElement('button'); b.type='button'; b.className='dkld-rb'+(r.classList.contains('dkld-on')?' dkld-on':'');
+    const name=(r.getAttribute('aria-label')||r.textContent||'').replace(/\s+/g,' ').trim().slice(0,80);
+    b.setAttribute('aria-label',name);b.title=name;
+    if(r.classList.contains('dkld-on'))b.setAttribute('aria-current','true');
+    const k=pic.cloneNode(true); k.removeAttribute('id'); b.appendChild(k);
+    const bd=c.badge&&r.querySelector(c.badge); if(bd){const x=bd.cloneNode(true);x.classList.add('dkld-rbn');b.appendChild(x)}
+    b.addEventListener('click',function(e){e.stopPropagation();r.click()});
+    box.appendChild(b);
+  });
+  return box;
 }
 function deskLdDrag(e){
   if(e.button!==0)return;
@@ -360,7 +383,9 @@ function deskLdDrag(e){
     if(w===w0)return;
     /* Pulled past the narrowest list, the list goes: the button brings it back at the width it had. */
     if(w<DESK_LD_MIN-80&&a.sec){deskLdSet('det');return}
-    viewSet('desk.ld.'+a.k+'.w',Math.round(deskLdClamp(w)));deskLdSize(a);
+    viewSet('desk.ld.'+a.k+'.w',Math.round(deskLdClamp(w)));
+    if(deskLdView(a.k).s==='det'){deskLdSet('both');return}
+    deskLdSize(a);
   };
   g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
 }

@@ -131,3 +131,6 @@ Ivan, 28 Dec: «якість таблиці надто маштабовані, �
   every list-and-detail place. Dragged it sets the list's width; its buttons hide the list or close the page (the list
   then takes the window) and bring each back; a double click gives back the place's own widths. Kept per place as view
   choices `desk.ld.<place>.w` / `.s`; `test/desk-list-detail.test.js` drags, hides and reloads.
+  Folded, the list never goes to nothing (Ivan: «стискай їх до якогось моменту, коли там щось видно… щоб іконки лишилися»):
+  it becomes a 64 px rail of each row's own picture (a section's icon, a friend's face with the unread count, a dish),
+  each opening its row; the narrowest list while dragging is 240 px and the narrowest page 340 px.

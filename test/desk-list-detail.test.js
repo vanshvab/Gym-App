@@ -98,9 +98,16 @@ const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.
     await t(at+' bar: after a reload the width is kept',async()=>{const w=await lw();ok(Math.abs(w-w0-200)<=2&&await p.evaluate(()=>NAV.map(x=>x.screen).join('>'))==='settings>setTrain',w0+' → '+w)});
     await p.click('#view>.dkld-sp .hide-l');await p.waitForTimeout(300);
     const vis=()=>p.evaluate(()=>{const f=q=>{const e=document.querySelector(q);return!!e&&e.getClientRects().length>0};return{l:f('#view>.dkld-l'),d:f('#view>.dkld-d'),dw:Math.round(document.querySelector('#view>.dkld-d').getBoundingClientRect().width),nav:NAV.map(x=>x.screen).join('>')}});
-    await t(at+' bar: the list hidden, the page stays',async()=>{const s=await vis();ok(!s.l&&s.d&&s.dw>300&&s.nav==='settings>setTrain',JSON.stringify(s))});
+    const rail=()=>p.evaluate(()=>{const b=[...document.querySelectorAll('#view>.dkld-l .dkld-rb')].filter(e=>e.getClientRects().length);
+      return{n:b.length,lit:b.filter(e=>e.classList.contains('dkld-on')).length,pics:b.filter(e=>e.querySelector('svg,img')).length,named:b.filter(e=>e.getAttribute('aria-label')).length,
+        w:Math.round(document.querySelector('#view>.dkld-l').getBoundingClientRect().width),rows:[...document.querySelectorAll('#view>.dkld-l .k-row')].filter(e=>e.getClientRects().length).length}});
+    await t(at+' bar: the list folds to a rail of its icons, never to nothing; the page stays',async()=>{const s=await vis(), r=await rail();
+      ok(s.l&&s.d&&s.dw>300&&s.nav==='settings>setTrain'&&r.n>=8&&r.pics===r.n&&r.named===r.n&&r.lit===1&&r.rows===0&&r.w>=56&&r.w<=80,JSON.stringify([s,r]))});
     await p.reload();await p.waitForTimeout(1500);
-    await t(at+' bar: after a reload the list is still hidden',async()=>{const s=await vis();ok(!s.l&&s.d,JSON.stringify(s))});
+    await t(at+' bar: after a reload the list is still a rail',async()=>{const r=await rail();ok(r.n>=8&&r.rows===0,JSON.stringify(r))});
+    await p.evaluate(()=>{const rows=[...document.querySelectorAll('#view>.dkld-l .k-row[id^="p_"]')].filter(r=>r.querySelector('.k-pic')), i=rows.findIndex(r=>r.id==='p_food');
+      const b=document.querySelectorAll('#view>.dkld-l .dkld-rb')[i];b&&b.click()});await p.waitForTimeout(300);
+    await t(at+' bar: a rail icon opens its section in the same place',async()=>{const s=await vis(), r=await rail();ok(s.nav==='settings>setFood'&&r.lit===1,JSON.stringify([s,r]))});
     await p.click('#view>.dkld-sp .show-l');await p.waitForTimeout(300);
     await t(at+' bar: brought back at the width it had',async()=>{const w=await lw();ok(Math.abs(w-w0-200)<=2,String(w))});
     await p.click('#view>.dkld-sp .hide-d');await p.waitForTimeout(300);
