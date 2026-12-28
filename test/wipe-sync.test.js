@@ -32,7 +32,7 @@ const synced=p=>p.waitForFunction(()=>signedIn()&&!SYNCING&&CL().rev>0&&syncSett
 const sync=async p=>{await p.evaluate(()=>syncNow(true));await synced(p)};
 const reload=async p=>{await p.reload({waitUntil:'load'});await p.waitForTimeout(500);await synced(p)};
 const sum=S=>({w:(S.sessions||[]).length,a:(S.activities||[]).length,food:((S.food||{}).log||[]).map(x=>x.id).sort(),water:Object.keys((S.water||{}).log||{}).sort(),kg:((S.profile||{}).bw||[]).length,
-  ms:((S.profile||{}).ms||[]).length,supp:((S.supps||{}).stack||[]).map(x=>x.id),days:Object.keys(S.daily||{}).length,name:(S.profile||{}).name||'',meso:(S.mesos||[]).length});
+  ms:((S.profile||{}).ms||[]).length,supp:((S.supps||{}).stack||[]).map(x=>x.id),days:Object.keys(S.daily||{}).length,name:(S.profile||{}).name||'',hurt:[((S.profile||{}).inj||[]).length,Object.keys((S.profile||{}).marks||{}).length],meso:(S.mesos||[]).length});
 const here=p=>p.evaluate('('+sum+')(ST)');
 async function erase(p,ks,where){
   await p.evaluate(()=>{closeSheet();TAB='me';NAV=[{screen:'dataio',params:{}}];render()});await p.click('[onclick="wipe()"]');await p.waitForFunction(()=>!!document.querySelector('.wipe-page')&&!!WIPE.pics);
@@ -54,22 +54,23 @@ const photo=(p,id)=>p.evaluate(id=>photoPut(id,new Blob(['x'],{type:'image/jpeg'
 
 (async()=>{
   /* ---------- some kinds, in the account too ---------- */
-  let X=await two();const all=await here(X.a);
+  let X=await two();await X.a.evaluate(()=>{ST.profile.inj=[{area:'shoulder',how:'pain',since:'2026-12-01',off:[]}];save()});await sync(X.a);await sync(X.b);const all=await here(X.a);
+  await t('a painful place marked on the first phone is in the account',async()=>is(all.hurt,[1,1]));
   await t('both phones and the account start with the same records',async()=>{ok(all.w>0&&all.food.length===2&&all.meso>0);is(await here(X.b),all);is(sum(await server(X.W,X.u)),all)});
   await t('food and workouts erased on one phone: gone from the account, everything else is there, and nothing is back after a reload',async()=>{
     /* the other phone has a workout and a meal it has not sent yet, both written before the erasing */
     X.n2.down=true;
     await X.b.evaluate(()=>{const s=JSON.parse(JSON.stringify(ST.sessions[0]));s.id='old-1';s.date='2026-12-02';ST.sessions.unshift(s);ST.profile.bw.push({date:'2026-12-03',kg:82});save()});
     await photo(X.a,'w_1');await photo(X.a,'bp-2026-12-01-front');
-    const said=await erase(X.a,['food','work']);ok(/in the account and on your other devices/.test(said),said);
-    const want=Object.assign({},all,{w:0,a:0,food:[]});
+    const said=await erase(X.a,['food','work','pain']);ok(/in the account and on your other devices/.test(said),said);
+    const want=Object.assign({},all,{w:0,a:0,food:[],hurt:[0,0]});
     is(await here(X.a),want);is(sum(await server(X.W,X.u)),want,'account');is(await pics(X.a),['bp-2026-12-01-front']);
     await reload(X.a);await sync(X.a);is(await here(X.a),want,'after a reload');
   });
   await t('the other phone, offline all along, erases the same and keeps what was not ticked; what it wrote after the erasing stays',async()=>{
     await X.b.evaluate(()=>{const n=Date.now()+5000,s={id:'new-1',date:today(),start:n,end:n,at:n,entries:[]};ST.sessions.unshift(s);save()});
     X.n2.down=false;await reload(X.b);await sync(X.b);
-    const b=await here(X.b);is([b.w,b.a,b.food,b.kg,b.water,b.supp,b.meso],[1,0,[],2,all.water,all.supp,all.meso]);
+    const b=await here(X.b);is([b.w,b.a,b.food,b.kg,b.water,b.supp,b.meso,b.hurt],[1,0,[],2,all.water,all.supp,all.meso,[0,0]]);
     is(await X.b.evaluate(()=>ST.sessions[0].id),'new-1');
     await sync(X.a);const a=await here(X.a);is([a.w,a.kg,a.food],[1,2,[]],'the first phone');is(sum(await server(X.W,X.u)),a,'account');
     await reload(X.b);is(await here(X.b),a,'the second one again');

@@ -18,7 +18,7 @@ const WIPE_STATE={
   sessions:'work',draft:'work',draftIn:'work',activities:'work',extGone:'work',mind:'work',oddOk:'work',exNotes:'work',recap:'work',weekly:'work',thr:'work',learn:'work',
   mesos:'plans',planDraft:'plans',impDraft:'plans',plans:'plans',stw:'plans',cal:'plans',prep:'plans',customEx:'plans',exOv:'plans',exAliases:'plans',
   food:'food',phlog:'food',water:'water',supps:'supps',cycle:'cycle',daily:'watch',sleepFix:'watch',soreLog:'pain',injuries:'pain',gear:'gyms',
-  profile:{bw:'body',ms:'body',bf:'body',bfAi:'body',goalW:'body',bp:'photos',inj:'pain',limb:'pain',injBack:'pain',events:'pain',
+  profile:{bw:'body',ms:'body',bf:'body',bfAi:'body',goalW:'body',bp:'photos',inj:'pain',limb:'pain',injBack:'pain',events:'pain',marks:'pain',
     gym:'gyms',gyms:'gyms',gymCur:'gyms',lm:'work',lmSet:'work',exNote:'work',swapRun:'work','*':'me'},
   settings:'me',importMaps:'me',friends:'me',onboard:'me',invite:'me'
 };

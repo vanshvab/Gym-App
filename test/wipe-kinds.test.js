@@ -18,7 +18,7 @@ const X=C.X, uniq=l=>[...new Set(l)].sort(), grab=(re,s)=>uniq([...(s||all).matc
 
 /* Fields of the profile that are the person's own data and go with "Profile and settings". A new field belongs here or, when it
    is one of the other kinds, in WIPE_STATE.profile. */
-const ME=['name','goal','sex','born','bday','height','avatar','level','aim','mobility','focus','locShare','nameAt','event','week','bio','avaIn','avaMine','pron','day','loc'];
+const ME=['locCoach','locOffers','sports','name','goal','sex','born','bday','height','avatar','level','aim','mobility','focus','locShare','nameAt','event','week','bio','avaIn','avaMine','pron','day','loc'];
 
 t('every part of the state has a kind',()=>{
   const used=grab(/\bST\.([a-zA-Z]+)\b/g).concat(Object.keys(X.blank()));
@@ -26,6 +26,7 @@ t('every part of the state has a kind',()=>{
 });
 t('every field of the profile written by the app has a kind',()=>{
   const w=grab(/\bST\.profile\.([a-zA-Z]+)\b/g).concat(Object.keys(X.blank().profile));
+  w.push(...grab(/\['profile','([a-zA-Z]+)'/g));       // and what the sync decides about by name
   none(uniq(w).filter(k=>!X.WIPE_STATE.profile[k]&&ME.indexOf(k)<0),'neither in WIPE_STATE.profile nor in ME here');
 });
 t('every key of localStorage and sessionStorage has a kind',()=>{

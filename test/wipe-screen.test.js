@@ -14,7 +14,7 @@ const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 /* What each kind owns, by the names the probes below give their marks. */
 const MARK={work:['sessions','activity','exnote','pic:w_1'],plans:['meso','calendar','ownEx'],food:['food','goal','pic:dish:1','gone:food'],water:['water','waterOn'],
   body:['weight','tape'],photos:['photoDay','pic:bp-2026-12-01-front'],cycle:['period','note'],supps:['supp'],watch:['sleep'],rides:['pic:ride:file:1'],
-  pain:['injury','sore'],gyms:['gym','place','gear','pic:gym-g2','pic:gear-1'],me:['name','rest','sound','pic:avabig-1','seen']};
+  pain:['injury','mark','sore'],gyms:['gym','place','gear','pic:gym-g2','pic:gear-1'],me:['name','rest','sound','pic:avabig-1','seen']};
 const KINDS=Object.keys(MARK), ALL=[].concat(...KINDS.map(k=>MARK[k])).sort();
 
 async function fill(p){
@@ -35,7 +35,7 @@ async function fill(p){
     ST.profile.inj=[{id:'i1',at:1,area:'shoulder',date:d}];
     ST.soreLog=[{date:d,at:1,chest:2}];
     ST.profile.gyms={g2:{name:'Second',made:2,at:2,pic:'home'}};
-    ST.profile.name='Marta';ST.settings.rest=135;
+    ST.profile.inj[0].how='pain';ST.profile.inj[0].since=d;ST.profile.name='Marta';ST.settings.rest=135;
     setCycle(true);periodPut:{PRIV.periods=['2026-11-20'];PRIV.days={'2026-11-21':{pain:2,note:'n1'}};psave()}
     gymSpotSet('g2',{lat:59.9,lon:10.7});
     ST.gear={v:1,things:[{id:'g1',kind:'bike',name:'Gravel',at:1}]};
@@ -59,7 +59,7 @@ const marks=p=>p.evaluate(async()=>{
   const priv=JSON.stringify(S.cycle||{})+Object.keys(localStorage).filter(k=>k.indexOf('overhuman.private.v1')===0).map(k=>localStorage.getItem(k)).join('');
   has('period',/2026-11-20/.test(priv));has('note',/n1/.test(priv));
   has('supp',((S.supps||{}).stack||[]).length);has('sleep',(S.daily||{})['2026-12-01']);
-  has('injury',(P.inj||[]).length);has('sore',(S.soreLog||[]).length);
+  has('injury',(P.inj||[]).length);has('mark',/inj:shoulder/.test(JSON.stringify(S)));has('sore',(S.soreLog||[]).length);
   has('gym',(P.gyms||{}).g2);has('place',/10\.7/.test(localStorage.getItem('overhuman.gymplaces.v1')||''));
   has('gear',/Gravel/.test(JSON.stringify(S.gear||{})+(localStorage.getItem('overhuman.gear.v1')||'')));
   has('name',P.name==='Marta');has('rest',(S.settings||{}).rest===135);has('seen',/"x":1/.test(localStorage.getItem('overhuman.seen.v1')||''));

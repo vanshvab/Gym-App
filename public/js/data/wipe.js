@@ -156,6 +156,9 @@ async function wipeRun(ks,where){
   wipeState(ST,ks,null,{young});
   if(marked.length){const T=stampAt(), w=Object.assign({},wipeMarks(ST));marked.forEach(k=>{w[k]=T});ST.wiped=w}
   wipeForget(ks);
+  /* The mark speaks for all of it. Compared with what was there before, save() would write down each thing taken off by its
+     name — the painful place included (profile.marks, data/sync.js). */
+  syncBaseReset();
   save();
   const pics=await wipeStores(ks,null,all);
   if(all&&!signedIn()){wipeBare();return{pics,owe:false}}
