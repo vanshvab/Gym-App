@@ -81,9 +81,17 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     for(const sc of ['run','bike','swim']){
       await E(s=>{NAV=[];viewSet('sport.scope',s);setTab('train')},sc); const hue=await E(()=>getComputedStyle(document.getElementById('cd_entry')).backgroundColor);
       const want=await E(s=>{const e=document.createElement('i');e.style.color=sportHue(s);document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c},sc);
-      eq(hue,want,sc); await tap('#cd_entry'); seen.push(await E(()=>[...document.querySelectorAll('.cd-tile')].map(x=>x.dataset.k)));
+      eq(hue,want,sc); await tap('#cd_entry'); eq(await top(),'cready',sc+': Start goes straight to the start, as Strava does');
+      await tap('#cd_kind'); seen.push(await E(()=>[...document.querySelectorAll('.cd-tile')].map(x=>x.dataset.k)));
     }
     eq(seen,[['treadmill','run','trail'],['bike','airbike','ride'],['pool','openwater']]);
+  });
+  await t('Start a run: one tap to the start, outdoors at first; the kind is changed there and that kind is the one that runs',async()=>{
+    await clean(); await E(()=>{NAV=[];viewSet('sport.scope','run');setTab('train')}); await tap('#cd_entry');
+    eq([await top(),await E(()=>document.querySelector('#cd_kind .k-value, #cd_kind').textContent.indexOf(cardioName('run'))>=0)],['cready',true],'outdoors stands chosen');
+    await tap('#cd_kind'); eq(await top(),'cstart'); await tap('.cd-tile[data-k="treadmill"]');
+    eq([await top(),await E(()=>document.getElementById('cd_kind').textContent.indexOf(cardioName('treadmill'))>=0)],['cready',true],'back on the start with the treadmill');
+    await tap('#cd_start'); eq([await top(),await E(()=>smoRun().c.k)],['srun','treadmill']); await E(()=>{smoRunClear();NAV=[];render()});
   });
   await t('the pool is typed in metres and kept in kilometres; a distance too long for the time is asked about, not saved',async()=>{
     await clean(); await E(()=>cardioOpen({k:'pool',mode:'swim'})); await tap('#cd_start'); await later(30); await tap('#sr_stop');

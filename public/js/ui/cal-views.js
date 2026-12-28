@@ -148,12 +148,12 @@ function calDayLoad(items){
   return{a:F.reduce((s,v)=>s+(v||0),0),q:F.some(v=>v==null),p:items.reduce((s,i)=>s+(i.plan&&calPlan(i.plan).load||0),0)};
 }
 function calBlockDay(d,items,other,max,any,sc){
-  const L=calDayLoad(items), T=today(), ahead=d>=T, miss=items.some(i=>i.st==='missed'), n=v=>fmtNum(Math.round(v)), h=v=>Math.max(3,v/max*44).toFixed(0), bare=items.length&&!L.a&&!L.p;
+  const L=calDayLoad(items), T=today(), ahead=d>=T, miss=items.some(i=>i.st==='missed'), done=!miss&&items.some(i=>i.st==='done'||i.st==='more')&&items.every(i=>!i.plan||i.fact||i.st==='done'||i.st==='more'),   /* a done day carries a tick, as TrainingPeaks, Runna and TrainerRoad mark theirs (store screens, 28 Dec) */ n=v=>fmtNum(Math.round(v)), h=v=>Math.max(3,v/max*44).toFixed(0), bare=items.length&&!L.a&&!L.p;
   const load=L.q&&!L.a?t('form.unk'):L.a||L.p?t('cal.load',{v:n(L.a||L.p)}):'', kinds=other.map(calModeOf).filter((k,i,l)=>l.indexOf(k)===i);
   const say=calLong(d)+': '+(items.map(i=>(i.plan?calName(i.plan):calFactName(i.fact))+', '+t(CAL_ST[i.st])).join('; ')||t('cal.dayFree'))+(load?'; '+load:'')+
     (kinds.length?'; '+t('cal.also',{list:kinds.map(k=>SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k)).join(', ')}):'')+(!items.length&&ahead&&sc!=='meditate'?'. '+t(STW_METRICS[sc]?'build.title':'cal.add'):'');
   const go=items.length>1?"calDaySheet('"+d+"','"+sc+"')":items.length?calSee(items[0]):ahead&&sc!=='meditate'?calNew(sc,d):'', tag=go?'button type="button" onclick="'+go+'"':'div role="img"';
-  return'<'+tag+' class="calb-c'+(d===T?' now':'')+(items.length?'':' none')+'" data-d="'+d+'"'+(d===T?' aria-current="date"':'')+' aria-label="'+esc(say)+'"><small>'+esc(calWd(d))+'</small><b>'+(+d.slice(8))+'</b>'+
+  return'<'+tag+' class="calb-c'+(d===T?' now':'')+(done?' done':'')+(items.length?'':' none')+'" data-d="'+d+'"'+(d===T?' aria-current="date"':'')+' aria-label="'+esc(say)+'"><small>'+esc(calWd(d))+'</small><b>'+(+d.slice(8))+'</b>'+
     (max?'<span class="fm-bar">'+(L.p?'<i class="ou" style="height:'+h(L.p)+'px"></i>':'')+(L.a?'<i class="dn" style="height:'+h(L.a)+'px"></i>':'')+(bare?'<span class="cal-ic">'+icon(smoIc(sc),18)+'</span>':items.length?'':'<i class="no"></i>')+'</span>':
       items.length?'<span class="cal-ic">'+icon(smoIc(sc),18)+'</span>':'')+
     (max?'<span class="calb-n'+(miss?' miss':'')+'">'+(L.q&&!L.a?'?':L.a||L.p?n(L.a||L.p):'–')+(items.length>1?'<i>×'+items.length+'</i>':'')+'</span>':'')+
@@ -170,7 +170,8 @@ function calBlock(sc,o){
   const T=today(), cur=weekStart(T), ws=calBlockWeek(), end=addDays(ws,6), all=calBlockItems(ws,end,sc), mine=all.filter(i=>calModeOf(i)===sc);
   const by=calByDay(mine), oth=calByDay(all.filter(i=>mine.indexOf(i)<0)), days=[0,1,2,3,4,5,6].map(k=>addDays(ws,k)), L=days.map(d=>calDayLoad(by[d]||[]));
   const max=Math.max.apply(null,L.map(x=>Math.max(x.a,x.p))), any=Object.keys(oth).length>0, un=calUnread(mine), lg=(c,k)=>'<span>'+c+esc(k)+'</span>';
-  const legend=[max&&L.some(x=>x.a)?lg('<i class="dn"></i>',t('form.done')):'',max&&L.some(x=>x.p)?lg('<i class="ou"></i>',t('form.planned')):'',max?lg('',t('cal.loadT').toLowerCase()):'',any?lg(icon('other',13),t('cal.others')):''].join('');
+  const anyDone=days.some((d,k)=>{const it=by[d]||[];return!it.some(i=>i.st==='missed')&&it.some(i=>i.st==='done'||i.st==='more')&&it.every(i=>!i.plan||i.fact||i.st==='done'||i.st==='more')});
+  const legend=[anyDone?lg('<b class="calb-dk"></b>',t('cal.done')):'',max&&L.some(x=>x.a)?lg('<i class="dn"></i>',t('form.done')):'',max&&L.some(x=>x.p)?lg('<i class="ou"></i>',t('form.planned')):'',max?lg('',t('cal.loadT').toLowerCase()):'',any?lg(icon('other',13),t('cal.others')):''].join('');
   return'<section class="k-stack cal calb" aria-label="'+esc(t('cal.title'))+'"'+sportAttr(sc)+'><div class="calb-h"><h3 class="sectitle">'+esc(t('cal.title'))+'</h3>'+uiBtn(t('cal.full'),"calBlockAll('"+sc+"')",'ghost')+'</div>'+(o.top||'')+
     (o.body!=null?o.body:calNavBar(esc(calDate(ws)+' – '+calDate(end)),'cal.prev','cal.next','calBlockStep')+
     '<div class="cal-page fm-week">'+days.map(d=>calBlockDay(d,by[d]||[],oth[d]||[],max,any,sc)).join('')+'</div>'+
