@@ -95,9 +95,10 @@ const lkI=(label,js)=>uiInfo({label,onclick:js});
 /* A program card, on the app's own sizes (Ivan, 28 Dec: the cards stood out, big titles and big squares, not like the
    rest): the name at list size, a plain line of what the days hold, the days, minutes and how often each muscle comes,
    and the week. */
+const LK_IN={fb3:'look.in_fb3',ul4:'look.in_ul4',ppl6:'look.in_ppl6',bro5:'look.in_bro5',yard3:'look.in_yard3',yard4:'look.in_yard4',db4:'look.in_db4',bw3:'look.in_bw3'};
 function lkCard(p){
   const r=programPlan(p.id,null,progPer(p));
-  return'<button type="button" class="lk-prog" onclick="libPick(\''+p.id+'\')"><span class="fs-wt"><b class="fs-t">'+esc(lkName(p.id))+'</b><small class="lk-what">'+esc(t('look.in_'+p.id))+'</small><small>'+esc(t('start.nd',{n:r.n})+' · '+t('time.min',{n:timeRange(r.days)})+' · '+lkFreqS(r))+'</small></span>'+fsWeek({per:r.n})+'</button>';
+  return'<button type="button" class="lk-prog" onclick="libPick(\''+p.id+'\')"><span class="fs-wt"><b class="fs-t">'+esc(lkName(p.id))+'</b><small class="lk-what">'+esc(LK_IN[p.id]?t(LK_IN[p.id]):'')+'</small><small>'+esc(t('start.nd',{n:r.n})+' · '+t('time.min',{n:timeRange(r.days)})+' · '+lkFreqS(r))+'</small></span>'+fsWeek({per:r.n})+'</button>';
 }
 /* The focus programs, one tile a zone, in a strip near the top: a filter to swipe (Ivan's list of zones). */
 const lkFocus=(tile)=>'<div class="lk-foc" id="libfocus" role="group" aria-label="'+esc(t('look.liFoc'))+'">'+Object.keys(FOCUS).map(tile).join('')+'</div>';
