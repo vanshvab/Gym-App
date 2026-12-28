@@ -27,7 +27,7 @@ const wkRange=f=>fmtDate(f.week)+' – '+fmtDate(f.to);
    alone left that to be guessed (audit U11). */
 const WK_DAY={weekday:'short',day:'numeric',month:'short'};
 const wkRangeDays=f=>fmtDate(f.week,WK_DAY)+' – '+fmtDate(f.to,WK_DAY);
-const wkNone=title=>uiList([uiRow({label:esc(t('weekly.noData')),raw:true})],title);
+const wkNone=title=>wkSec(title,uiList([uiRow({label:esc(t('weekly.noData')),raw:true})]));
 /* A figure row: the number is what the row is for, so it reads first — the
    label's size and colour, not the grey of a side value. */
 const wkNum=(v,cls)=>'<span class="wk-num'+(cls?' wk-'+cls:'')+'">'+esc(v)+'</span>';
@@ -43,15 +43,20 @@ function viewWeekly(p){
   const cur=weeklyWindow(new Date()), from=p&&p.from||cur.from, isNow=from===cur.from;
   const f=weeklyFacts(from), prev=weeklyFacts(addDays(from,-7)), decs=isNow?weeklyDecShown(f):[];
   if(isNow&&WEEKLY_UI.week!==from)weeklyLoad(f,decs);
-  /* Sections go straight into the page body: its gap and the section title's
-     own pull (kit) set every distance — title to card, card to next title. */
+  /* The training week first, the way WHOOP's and Strava's weekly views open
+     (Ivan, 28 Dec, of the picture beside them: «Виглядає ок, виглядає
+     кльово»): three figures with the change from the week before, one
+     sentence, the seven days, the weeks before; then what to change next
+     week; then the muscles, lifts, sleep, and body and food as two tiles.
+     Sections go straight into the page body: its gap sets every distance. */
   const body=[
     weeklyNavHTML(f,isNow),
+    weeklyHeroHTML(f,prev,decs),
     '<div id="wkai" class="wk-flat">'+weeklyAiHTML(isNow)+'</div>',
-    weeklySumHTML(f,decs),
     isNow?weeklyDecHTML(f,decs):'',
-    weeklyWeightHTML(f,prev),weeklyFoodHTML(f,prev,isNow),weeklyVolumeHTML(f,prev),weeklyLiftsHTML(f),
-    weeklyRecoveryHTML(f),weeklyPhotosHTML(f),
+    weeklyFocusHTML(f,decs),
+    weeklyVolumeHTML(f,prev),weeklyLiftsHTML(f),
+    weeklyRecoveryHTML(f),weeklyBodyHTML(f,prev,isNow),weeklyPhotosHTML(f),
     uiList([
       isNow?uiRow({label:t('weekly.when',{day:t(WEEKLY_DAYS[weeklyPref().dow]),time:wkTime(weeklyPref().hour)}),chev:true,onclick:'weeklyWhen()'}):'',
       uiRow({label:t('weekly.archive'),chev:true,onclick:"go('weeklyArchive')"})]),
@@ -60,7 +65,59 @@ function viewWeekly(p){
   setTimeout(function(){if(typeof hydratePhotos==='function')hydratePhotos()},0);
   return uiScreen({title:t('weekly.title'),body:body});
 }
+/* A section: its title a size up from the kit's, with a quiet note on the right. */
+const wkSec=(title,inner,aside)=>'<div class="k-group"><div class="k-sec wk-h"><span>'+esc(title)+'</span>'+(aside?'<span class="wk-aside">'+esc(aside)+'</span>':'')+'</div>'+inner+'</div>';
+const wkCard=(inner,cls)=>'<div class="k-list wk-card'+(cls?' '+cls:'')+'">'+inner+'</div>';
+/* ✓ or ! in a rounded square, the line with its number first, the names under it. */
+const wkLine=(ok,label,sub)=>'<div class="wk-li"><span class="wk-ic wk-'+(ok?'ok':'warn')+'" aria-hidden="true">'+(ok?icon('check',14):'!')+'</span>'+
+  '<div class="wk-lt"><div class="wk-lh">'+esc(label)+'</div>'+(sub?'<div class="wk-ls">'+esc(sub)+'</div>':'')+'</div></div>';
+/* The change from the week before, as Strava shows it under each figure. */
+function wkChip(d,fmt){
+  if(d==null)return'';
+  const txt=d?(d>0?'▲ ':'▼ ')+fmt(Math.abs(d)):t('weekly.chipSame');
+  return'<span class="wk-chip" aria-label="'+esc(d?t(d>0?'weekly.chipUp':'weekly.chipDown',{v:fmt(Math.abs(d))}):t('weekly.chipSame'))+'">'+esc(txt)+'</span>';
+}
+const wkHm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
 
+/* ---------- the training week ---------- */
+function weeklyHeroHTML(f,prev,decs){
+  const T=statsTotals(f.week,f.to), P=statsTotals(prev.week,prev.to), had=P.sessions>0;
+  const fig=(label,value,unit,chip)=>'<div class="wk-fig"><div class="wk-fl">'+esc(label)+'</div><div class="wk-fv">'+esc(value)+(unit?'<small>'+esc(unit)+'</small>':'')+'</div>'+chip+'</div>';
+  const plan=f.sessions.plan;
+  const figs='<div class="wk-figs">'+
+    fig(t('weekly.figWorkouts'),String(T.workouts),plan?'/'+plan:'',had?wkChip(T.workouts-P.workouts,String):'')+
+    fig(t('weekly.figTime'),T.minutes>0?wkHm(T.minutes):'—',T.minutes>0?t('weekly.hUnit'):'',had&&T.minutes>0&&P.minutes>0?wkChip(T.minutes-P.minutes,wkHm):'')+
+    fig(t('weekly.figSets'),String(T.sets),'',had?wkChip(T.sets-P.sets,String):'')+'</div>';
+  /* One sentence, the number first (WHOOP: "Over this 7-day period…"). */
+  const dS=T.sets-P.sets;
+  const say=!T.sets?t('weekly.noWorkouts'):(!had?t('weekly.setsFirst',{n:T.sets}):
+    t(dS>0?'weekly.setsMore':(dS<0?'weekly.setsLess':'weekly.setsSame'),{n:T.sets,d:Math.abs(dS)}));
+  /* The seven days: sets each day, in the area's hue; a rest day a low grey step. */
+  const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(f.week,i);return{d:d,n:statsTotals(d,d).sets}});
+  const mx=Math.max(1,...days.map(x=>x.n));
+  const bars='<div class="wk-bars" role="img" aria-label="'+esc(t('weekly.daysAria')+': '+days.map(x=>fmtDate(x.d,{weekday:'short'})+' '+x.n).join(', '))+'">'+
+    days.map(x=>'<div class="wk-bc"><span class="wk-bv">'+(x.n?x.n:'')+'</span><span class="wk-b'+(x.n?'':' off')+'" style="--h:'+(x.n?Math.max(8,Math.round(x.n/mx*100)):4)+'%"></span><span class="wk-bl">'+esc(fmtDate(x.d,{weekday:'short'}))+'</span></div>').join('')+'</div>';
+  /* The rules' lines: what worked with ✓, what did not with ! — each counts what it names. */
+  const s=weeklySummary(f,decs), names=x=>x.mus?wkMus(x.mus):(x.ex?wkExs(x.ex):'');
+  const lines=s.good.map(x=>wkLine(true,t(x.k,x.p),names(x))).concat(s.bad.map(x=>wkLine(false,t(x.k,x.p),names(x)))).join('');
+  return wkSec(t('weekly.heroTitle'),wkCard(figs+'<p class="wk-say">'+esc(say)+'</p>'+bars+
+    (lines?'<div class="wk-lines">'+lines+'</div>':'')+weeklyWeeksHTML(f)));
+}
+/* The weeks before, Strava's line: sets a week, this week marked, from the
+   first week with any record (at most 12). Under four weeks it says nothing. */
+function weeklyWeeksHTML(f){
+  const vs=[];
+  for(let i=11;i>=0;i--){const a=addDays(f.week,-7*i);vs.push(statsTotals(a,addDays(a,6)).sets)}
+  while(vs.length>4&&!vs[0])vs.shift();
+  if(vs.length<4||!vs.some(Boolean))return'';
+  const N=vs.length, W=330, H=64, mx=Math.max(1,...vs);
+  const pts=vs.map((v,i)=>[8+i/(N-1)*(W-16),H-8-v/mx*(H-20)]);
+  const avg=Math.round(vs.slice(0,N-1).reduce((a,b)=>a+b,0)/(N-1));
+  const dot=(p,last)=>{const r=last?5:3;return'<rect x="'+(p[0]-r).toFixed(1)+'" y="'+(p[1]-r).toFixed(1)+'" width="'+2*r+'" height="'+2*r+'" rx="2" class="wk-dot'+(last?' on':'')+'"/>'};
+  return'<div class="wk-sep"></div><div class="wk-wkh"><span>'+esc(t('weekly.weeksT',{n:N}))+'</span><span>'+esc(t('weekly.weeksAvg',{v:avg}))+'</span></div>'+
+    '<svg class="wk-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(t('weekly.weeksT',{n:N})+': '+vs.join(', '))+'">'+
+    '<polyline class="wk-line" points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>'+pts.map((p,i)=>dot(p,i===N-1)).join('')+'</svg>';
+}
 /* ‹ 28 Nov – 4 Dec ›: any earlier week, in place, without stacking screens. */
 function weeklyNavHTML(f,isNow){
   const btn=(dir,lbl,ic,off)=>'<button type="button" class="k-icon wk-step" data-k="wk-step'+dir+'"'+(off?' disabled':'')+' aria-label="'+esc(t(lbl))+'"'+
@@ -83,13 +140,11 @@ function weeklyAiHTML(isNow){
   const text=[].concat(ai.good||[],ai.bad||[],ai.focus||[]).join(' ');
   return text?uiList([uiRow({label:esc(text),sub:esc(t('age.aiWeekly')),raw:true,cls:'wk-wrap'})],t('weekly.aiTitle')):'';
 }
-/* The rules' lines, each naming what it counts. */
-function weeklySumHTML(f,decs){
+/* With no decision to take, the rules' focus lines stand where the plan would. */
+function weeklyFocusHTML(f,decs){
   const s=weeklySummary(f,decs);
-  const names=x=>x.mus?wkMus(x.mus):(x.ex?wkExs(x.ex):'');
-  const group=(key,items,cls)=>items.length?uiList(items.map(x=>uiRow({label:esc(t(x.k,x.p)),sub:esc(names(x)),raw:true,cls:'wk-wrap'})),t(key)):'';
-  return group('weekly.good',s.good)+group('weekly.bad',s.bad)+
-    (s.focus.length&&!(decs||[]).length?group('weekly.focus',s.focus):'');
+  if(!s.focus.length||(decs||[]).length)return'';
+  return wkSec(t('weekly.focus'),wkCard('<div class="wk-lines">'+s.focus.map(x=>wkLine(true,t(x.k,x.p),x.mus?wkMus(x.mus):(x.ex?wkExs(x.ex):''))).join('')+'</div>'));
 }
 /* While the AI writes, the line says so with the kit's spinner. */
 function weeklySrcHtml(isNow){
@@ -105,46 +160,48 @@ function weeklySrcKey(isNow){
 }
 
 /* ---------- the parts ---------- */
-function weeklyWeightHTML(f,prev){
-  const w=f.weight, title=t('weekly.secWeight');
-  if(!w)return wkNone(title);
-  const rows=[];
-  if(w.trend!=null)rows.push(wkRow(t('weekly.trend'),t('weekly.kg',{v:w.trend}),
-    w.prev!=null?t('weekly.prev',{v:t('weekly.kg',{v:w.prev})}):''));
-  if(w.pace!=null){
-    /* The arrow says the direction, so the figure beside it carries no sign
-       of its own: it read "↓ −0.24 kg/wk" (audit U26). */
+/* Body and food: two tiles side by side, each opening its own screen; what
+   the week's records cannot carry is said in the tile, never left blank. */
+function weeklyBodyHTML(f,prev,isNow){
+  const w=f.weight, d=f.food, L=f.foodLog||{logged:0,counted:0,finished:0};
+  const tile=(o)=>'<'+(o.go?'button type="button"':'div')+' class="k-list wk-card wk-tile"'+(o.go?' onclick="'+o.go+'" aria-label="'+esc(o.aria)+'"':'')+'>'+
+    '<div class="wk-fl">'+esc(o.label)+(o.go?' ›':'')+'</div><div class="wk-fv">'+o.value+'</div>'+(o.mid||'')+o.lines.filter(Boolean).map(x=>'<div class="wk-ts'+(x.cls?' wk-'+x.cls:'')+'">'+esc(x.t)+'</div>').join('')+'</'+(o.go?'button':'div')+'>';
+  let wt;
+  if(!w)wt=tile({label:t('weekly.secWeight'),value:esc(t('weekly.noData')),lines:[]});
+  else{
     const st=weeklyPaceState(w), arrow=w.pace<0?'↓ ':(w.pace>0?'↑ ':'');
-    /* The band reads from its slow edge to its fast one, as the phase does. */
     const band=w.lo!=null?(w.hi<=0?t('weekly.band',{a:wkSigned(w.hi),b:wkSigned(w.lo)}):t('weekly.band',{a:wkSigned(w.lo),b:wkSigned(w.hi)})):'';
-    const sub=band||(w.target!=null?t('weekly.target',{v:wkSigned(w.target)}):
-      (prev.weight&&prev.weight.pace!=null?t('weekly.prev',{v:t('weekly.perWeek',{v:wkSigned(prev.weight.pace)})}):''));
-    rows.push(wkRow(t('weekly.pace'),arrow+t('weekly.perWeekS',{v:fmtNum(Math.abs(w.pace),{maximumFractionDigits:2})}),sub,st));
+    const sub=band||(w.target!=null?t('weekly.target',{v:wkSigned(w.target)}):'');
+    const s7=trendSeries(30).filter(x=>x.date<=f.to).slice(-21);
+    let sp='';
+    if(s7.length>2){const vs=s7.map(x=>x.trend),lo=Math.min(...vs),hi=Math.max(...vs),W=140,H=34;
+      sp='<svg class="wk-mini" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+vs.map((v,i)=>(i/(vs.length-1)*W).toFixed(1)+','+(H-3-(hi===lo?.5:(v-lo)/(hi-lo))*(H-6)).toFixed(1)).join(' ')+'"/></svg>'}
+    wt=tile({label:t('weekly.trend'),go:"go('foodAn',{k:'trend'})",aria:t('weekly.weightOpen'),
+      value:w.trend!=null?esc(fmtNum(w.trend,{maximumFractionDigits:1}))+'<small>'+esc(t('weekly.kgU'))+'</small>':'—',mid:sp,
+      lines:[w.pace!=null?{t:arrow+t('weekly.perWeek',{v:fmtNum(Math.abs(w.pace),{maximumFractionDigits:2})}),cls:st}:null,
+        sub?{t:sub}:null,w.prev!=null?{t:t('weekly.prev',{v:t('weekly.kg',{v:w.prev})})}:null]});
+  }
+  const go=isNow?"setTab('food')":'', aria=t('weekly.foodAdd');
+  let ft;
+  if(!d){
+    const dots='<div class="wk-dots" aria-hidden="true">'+[0,1,2,3,4,5,6].map(i=>'<i'+(dayTotals(addDays(f.week,i)).kcal>0?' class="on"':'')+'></i>').join('')+'</div>';
+    ft=tile({label:t('weekly.foodDaysT'),go:go,aria:aria,value:esc(String(L.logged))+'<small>/7</small>',mid:dots,
+      lines:[{t:t('weekly.foodNeedS'),cls:'warn'},
+        L.logged>L.counted?{t:t('weekly.foodOff',{n:L.logged-L.counted})}:null]});
+  }else{
+    const pv=prev.food;
+    const near=(v,g)=>!g?'':(Math.abs(v-g)<=g*0.1?'ok':'warn');
+    const goal=(g,key,old)=>[g?t('weekly.goal',{v:t(key,{v:g})}):t('weekly.noGoal'),old!=null?t('weekly.prev',{v:t(key,{v:old})}):''].filter(Boolean).join(' · ');
+    ft=tile({label:t('weekly.kcal'),go:go,aria:aria,value:esc(fmtNum(d.kcal))+'<small>'+esc(t('weekly.kcalU'))+'</small>',
+      lines:[{t:goal(d.goalKcal,'weekly.kcalV',pv&&pv.kcal),cls:near(d.kcal,d.goalKcal)},
+        {t:t('weekly.protein')+': '+t('weekly.gV',{v:d.p}),cls:d.goalP?(weeklyProtLow(d.p,d.goalP)?'warn':'ok'):''},
+        {t:goal(d.goalP,'weekly.gV',pv&&pv.p)},{t:t('weekly.foodDays',{n:d.days})},
+        L.logged>L.counted?{t:t('weekly.foodOff',{n:L.logged-L.counted})}:null]});
   }
   /* water days of the cycle in this week (ui/screen-cycle.js; rule E) */
   const cyn=typeof cycleWeekNote==='function'?cycleWeekNote(f.week,f.to):'';
-  if(cyn)rows.push(uiRow({label:esc(cyn),raw:true,cls:'wk-wrap',onclick:"go('cycle')",chev:true,attr:'data-cycle="weekly"'}));
-  return uiList(rows,title);
-}
-function weeklyFoodHTML(f,prev,isNow){
-  const d=f.food, L=f.foodLog||{logged:0,counted:0,finished:0}, title=t('weekly.secFood');
-  const add=isNow?uiRow({label:t('weekly.foodAdd'),chev:true,onclick:"setTab('food')"}):'';
-  if(!d){
-    /* Not enough for a verdict: say what there is, and what would make one. */
-    const rows=[uiRow({label:esc(L.logged?t('weekly.foodFew',{n:L.logged,of:L.finished}):t('weekly.foodNone')),
-      sub:esc(t('weekly.foodNeed')),raw:true,cls:'wk-wrap'})];
-    if(L.logged>L.counted)rows.push(uiRow({label:esc(t('weekly.foodOff',{n:L.logged-L.counted})),raw:true,cls:'wk-wrap'}));
-    if(add)rows.push(add);
-    return uiList(rows,title);
-  }
-  const pv=prev.food;
-  const sub=(goal,key,old)=>[goal?t('weekly.goal',{v:t(key,{v:goal})}):t('weekly.noGoal'),old!=null?t('weekly.prev',{v:t(key,{v:old})}):''].filter(Boolean).join(' · ');
-  const near=(v,g)=>!g?'':(Math.abs(v-g)<=g*0.1?'ok':'warn');
-  const rows=[
-    wkRow(t('weekly.kcal'),t('weekly.kcalV',{v:d.kcal}),sub(d.goalKcal,'weekly.kcalV',pv&&pv.kcal),near(d.kcal,d.goalKcal)),
-    wkRow(t('weekly.protein'),t('weekly.gV',{v:d.p}),sub(d.goalP,'weekly.gV',pv&&pv.p),d.goalP?(weeklyProtLow(d.p,d.goalP)?'warn':'ok'):''),
-    uiRow({label:esc(t('weekly.foodDays',{n:d.days})),sub:L.logged>L.counted?esc(t('weekly.foodOff',{n:L.logged-L.counted})):'',raw:true,cls:'wk-wrap'})];
-  return uiList(rows,title);
+  return wkSec(t('weekly.secBody'),'<div class="wk-two">'+wt+ft+'</div>'+
+    (cyn?uiList([uiRow({label:esc(cyn),raw:true,cls:'wk-wrap',onclick:"go('cycle')",chev:true,attr:'data-cycle="weekly"'})]):''));
 }
 function weeklyVolumeHTML(f,prev){
   const title=t('dist.title');
@@ -155,32 +212,41 @@ function weeklyVolumeHTML(f,prev){
      each muscle's own range, and the balance lines when there is a real
      difference to report. */
   /* Columns, zone bars or radar, the person's pick (ui/charts.js musVolWeekly; Ivan, 14 Dec). */
-  return musVolWeekly(f,prev,title);
+  return wkSec(title,musVolWeekly(f,prev,'').replace('<div class="k-sec"></div>',''));
 }
 function weeklyLiftsHTML(f){
   const title=t('weekly.secLifts');
   if(!f.lifts.length)return wkNone(title);
-  return uiList(f.lifts.map(x=>{
-    const s=weeklyLiftState(x), cls=s==='up'?'ok':(s==='down'?'bad':'');
-    return uiRow({pic:exPic(exById(x.ex),32,{place:'report'}),label:esc(exTitle(x.ex)),sub:'<span class="wk-'+cls+'">'+esc(t(WEEKLY_LIFT[s]))+'</span>',raw:true,
-      end:wkNum(t('weekly.e1rm',{a:x.prev,b:x.now}))});
-  }).concat([uiRow({label:esc(t('weekly.liftsNote')),raw:true,cls:'wk-wrap wk-note'})]),title);
+  const n={up:0,flat:0,down:0}; f.lifts.forEach(x=>n[weeklyLiftState(x)]++);
+  const aside=t('weekly.liftsCount',{u:n.up,f:n.flat,d:n.down});
+  return wkSec(title,uiList(f.lifts.map(x=>{
+    const st=weeklyLiftState(x), cls=st==='up'?'ok':(st==='down'?'bad':'');
+    const dv=Math.round((x.now-x.prev)*10)/10;
+    return uiRow({pic:exPic(exById(x.ex),36,{place:'report'}),label:esc(exTitle(x.ex)),
+      sub:abbrMark(esc(t('weekly.e1rmL',{v:t('weekly.e1rm',{a:x.prev,b:x.now})}))),raw:true,cls:'wk-wrap',
+      end:'<span class="wk-badge'+(cls?' wk-'+cls:'')+'" aria-label="'+esc(t(WEEKLY_LIFT[st]))+'">'+esc((st==='up'?'↑ ':st==='down'?'↓ ':'= ')+(dv?t('weekly.kg',{v:fmtSigned(dv,1)}):t('weekly.chipSame')))+'</span>'});
+  }).concat([uiRow({label:esc(t('weekly.liftsNote')),raw:true,cls:'wk-wrap wk-note'})])),aside);
 }
 function weeklyRecoveryHTML(f){
   const r=f.recovery, title=t('weekly.secRecovery');
   if(!r)return wkNone(title);
-  const rows=[];
-  if(r.sleep)rows.push(wkRow(t('weekly.sleep'),t('weekly.hours',{v:r.sleep.now}),t('weekly.usual',{v:t('weekly.hours',{v:r.sleep.norm})})));
-  if(r.hrv)rows.push(wkRow(t('weekly.hrv'),t('weekly.ms',{v:r.hrv.now}),t('weekly.usual',{v:t('weekly.ms',{v:r.hrv.norm})})));
-  if(r.rhr)rows.push(wkRow(t('weekly.rhr'),t('weekly.bpm',{v:r.rhr.now}),t('weekly.usual',{v:t('weekly.bpm',{v:r.rhr.norm})})));
-  return uiList(rows,title);
+  /* The figure first, its name under it, the usual under that — so three
+     tiles line up on their numbers whatever their names' length. */
+  const tile=(v,unit,label,usual,cls)=>'<div class="k-list wk-card wk-tile"><div class="wk-fv">'+esc(v)+(unit?'<small>'+esc(unit)+'</small>':'')+'</div>'+
+    '<div class="wk-fl">'+label+'</div><div class="wk-ts'+(cls?' wk-'+cls:'')+'">'+esc(usual)+'</div></div>';
+  const n1=v=>fmtNum(v,{maximumFractionDigits:1});
+  const tiles=[];
+  if(r.sleep)tiles.push(tile(n1(r.sleep.now),t('weekly.hUnit'),esc(t('weekly.sleep')),t('weekly.usual',{v:t('weekly.hours',{v:r.sleep.norm})})));
+  if(r.hrv)tiles.push(tile(fmtNum(r.hrv.now),t('weekly.msU'),esc(t('weekly.hrv')),t('weekly.usual',{v:t('weekly.ms',{v:r.hrv.norm})})));
+  if(r.rhr)tiles.push(tile(fmtNum(r.rhr.now),'',esc(t('weekly.rhr')),t('weekly.usual',{v:t('weekly.bpm',{v:r.rhr.norm})})));
+  return wkSec(title,'<div class="wk-tiles wk-n'+tiles.length+'">'+tiles.join('')+'</div>',t('weekly.vsUsual'));
 }
 function weeklyPhotosHTML(f){
   const title=t('weekly.secPhotos');
   if(!f.photos)return wkNone(title);
   const n=f.photos.reduce((a,r)=>a+r.poses.length,0);
   const pics=f.photos.map(r=>r.poses.map(p=>'<img class="wk-ph" alt="" data-photo="'+esc(bpId(r.date,p))+'">').join('')).join('');
-  return uiList([uiRow({label:esc(t('weekly.photosN',{n:n})),raw:true,chev:true,onclick:"go('body')"}),'<div class="wk-phs">'+pics+'</div>'],title);
+  return wkSec(title,uiList([uiRow({label:esc(t('weekly.photosN',{n:n})),raw:true,chev:true,onclick:"go('body')"}),'<div class="wk-phs">'+pics+'</div>']));
 }
 
 /* ---------- focus: the decisions for next week ----------
@@ -195,22 +261,29 @@ function weeklyDecTitle(d){
 function weeklyDecHTML(f,decs){
   if(!decs.length)return'';
   const rec=(ST.weekly&&ST.weekly[f.week]&&ST.weekly[f.week].applied)||{};
-  return decs.map((d,i)=>{
+  const cards=decs.map(d=>{
     const r=rec[d.id], done=!!(r&&r.at&&!r.undone);
     const why=d.kind==='kcal'?t('weekly.decKcalWhy'):t(d.kind==='setsUp'?'weekly.decUpFrom':'weekly.decDownFrom',{w:d.from});
-    const rows=[uiRow({label:esc(weeklyDecTitle(d)),sub:esc(why),raw:true,cls:'wk-wrap wk-dechead'})];
-    if(d.kind!=='kcal')d.items.forEach(x=>{
-      const v=f.volume.find(y=>y.m===x.m)||{};
-      /* MEV / MRV get their (i) where they are read (audit U22). */
-      rows.push(uiRow({label:esc(tr(mn(x.m))),sub:abbrMark(esc(d.kind==='setsUp'&&v.hold!=null?t('prio.weekHold',{v:v.v,n:v.hold}):t(d.kind==='setsUp'?'weekly.decItemUp':'weekly.decItemDown',{v:v.v,mev:v.mev,mrv:v.mrv}))),raw:true,
-        end:wkNum(t('weekly.decSets',{was:x.was,to:x.to})),cls:'wk-wrap'}));   // wraps, so the (i) is never cut off
-    });
+    let head=weeklyDecTitle(d), rows='';
+    if(d.kind!=='kcal'){
+      const sum=d.items.reduce((a,x)=>a+Math.abs(x.to-x.was),0);
+      head=t(d.kind==='setsUp'?'weekly.decSumUp':'weekly.decSumDown',{n:d.items.length,s:sum});
+      rows=d.items.map(x=>{
+        const v=f.volume.find(y=>y.m===x.m)||{}, up=d.kind==='setsUp', edge=up?v.mev:v.mrv;
+        const pct=Math.max(2,Math.min(100,Math.round((v.v||0)/Math.max(1,up?v.mev:v.mrv)*100)));
+        /* MEV / MRV get their (i) where they are read (audit U22). */
+        const bar=up&&v.hold!=null?'<div class="wk-bar">'+abbrMark(esc(t('prio.weekHold',{v:v.v,n:v.hold})))+'</div>':
+          '<div class="wk-bar"><span>'+esc(t('weekly.barNow',{v:v.v}))+'</span><span class="wk-track"><span class="wk-fill wk-'+(up?'warn':'bad')+'" style="--w:'+pct+'%"></span></span><span>'+esc(t(up?'weekly.barMev':'weekly.barMrv',{v:edge}))+'</span>'+abbrInfo(up?'MEV':'MRV')+'</div>';
+        return'<div class="wk-pr"><div class="wk-pn">'+esc(tr(mn(x.m)))+'</div><div class="wk-pv">'+esc(t('weekly.decSetsTo',{was:x.was,n:x.to}))+'</div>'+bar+'</div>';
+      }).join('');
+    }
     const act=done
-      ?'<span class="wk-num wk-ok">'+esc(t('weekly.applied'))+'</span><button type="button" class="k-btn ghost wk-undo" onclick="weeklyUndoTap(\''+esc(d.id)+'\')">'+esc(t('weekly.undo'))+'</button>'
+      ?'<div class="wk-act"><span class="wk-num wk-ok">'+esc(t('weekly.applied'))+'</span><button type="button" class="k-btn ghost wk-undo" onclick="weeklyUndoTap(\''+esc(d.id)+'\')">'+esc(t('weekly.undo'))+'</button></div>'
       :'<button type="button" class="k-btn primary wk-apply" onclick="weeklyApplyTap(\''+esc(d.id)+'\')">'+esc(t('weekly.apply'))+'</button>';
-    rows.push('<div class="k-row wk-act">'+act+'</div>');
-    return uiList(rows,i===0?t('weekly.focus'):'');
-  }).join('');
+    return wkCard('<div class="wk-dechead"><div class="k-label">'+esc(head)+'</div><div class="k-sub">'+abbrMark(esc(why))+'</div></div>'+
+      (rows?'<div class="wk-plan">'+rows+'</div>':'')+act,'wk-dec');
+  });
+  return wkSec(t('weekly.weekNext'),cards.join(''),t('weekly.planChange'));
 }
 /* The decisions as the card shows them: one already applied stays as it was
    taken (the plan it changed would otherwise propose it again from the new
