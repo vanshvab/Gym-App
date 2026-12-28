@@ -40594,7 +40594,28 @@
   "block": "setApp",
   "view": "як є"
  },
+ "setApp|button|Larger": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|Largest": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
  "setApp|button|Light": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|Standard": {
   "tab": "me",
   "mode": null,
   "screen": "setApp",
