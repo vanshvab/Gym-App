@@ -95,7 +95,7 @@ strings('coach',{
                 'Ти зупиняєш сети там, де просить план: із запасом у кілька повторів, без зайвих відмов. Так втома росте поступово, і сил вистачає на весь блок.'],
 
   /* Between RIR_OVER_OK and the 45 % warning: few needless failures, but many sets heavier than the week's target. */
-  rirmixT:     ['RIR mostly within the plan', 'RIR здебільшого в межах плану'],
+  rirmixT:     ['RIR mostly on plan', 'RIR майже за планом'],
   rirmixS:     ['heavier than planned: {n} of {tot} sets with RIR in 28 days · {pct}% · to failure off plan: {fail}',
                 'важчі, ніж у плані: {n} із {tot} сетів із RIR за 28 днів · {pct}% · до відмови поза планом: {fail}'],
   rirmixP:     ['Needless failure is rare, but {pct}% of your sets were harder than the week’s target. A rep off is often just a guess: people misjudge their reserve by about one rep. If it keeps happening, stop a rep earlier or take a little less weight, so the block still has room to add weight or reps.',
