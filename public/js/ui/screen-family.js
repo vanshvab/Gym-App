@@ -14,6 +14,13 @@
 const famMe=()=>CL().user&&CL().user.handle||'';
 function famAva(h,cls){const p=famPerson(h)||{};return avaFor(h,p.name||h,p.ava||0,cls)}
 function famName(h){if(!h)return'';if(h===famMe())return t('family.you');const p=famPerson(h);return p?p.name:h}
+/* A person's name and what someone typed are never translated (the page's translator, and the test of the Ukrainian
+   screens): famU wraps one, famT writes a sentence with its names wrapped. Both return HTML. */
+const famU=v=>'<span translate="no">'+esc(v)+'</span>';
+function famT(k,p){
+  const q={},m=[];Object.keys(p||{}).forEach(function(x){if(typeof p[x]==='string'){q[x]='\u0001'+m.length+'\u0002';m.push(p[x])}else q[x]=p[x]});
+  return esc(t(k,q)).replace(/\u0001(\d+)\u0002/g,function(_,i){return famU(m[+i])});
+}
 const famTo=it=>({key:it.id,base:it.b||null,own:it.f||null,txt:it.t||'',g:+it.g||0,n:+it.n||0,from:[]});
 function famOpen(){TAB='food';NAV=[];viewSet('food.scope','shop');go('family')}
 let FAMSEEN=0;
@@ -32,9 +39,9 @@ function famEntry(){
 }
 function famCard(inc){
   const mine=recipeShopItems().filter(function(it){return!recipeGot(it.key)}).length;
-  return'<div class="k-card fam-card" role="group" aria-label="'+esc(t('family.card',{name:inc.from.name}))+'">'+
+  return'<div class="k-card fam-card" role="group" aria-labelledby="fam_ct">'+
     '<div class="fam-avas" aria-hidden="true">'+avaFor(famMe(),famMe(),0)+'<span class="fam-plus">'+icon('plus',14)+'</span>'+avaFor(inc.from.handle,inc.from.name,inc.from.ava||0)+'</div>'+
-    '<h3 class="fam-ct">'+esc(t('family.card',{name:inc.from.name}))+'</h3>'+
+    '<h3 class="fam-ct" id="fam_ct">'+famT('family.card',{name:inc.from.name})+'</h3>'+
     '<p class="sm muted fam-cs">'+esc(t('family.cardSub'))+'</p>'+
     (mine?uiList([uiRow({raw:true,cls:'fam-mine rcp-wrap',label:esc(t('family.cardMine',{n:mine})),
       end:'<button type="button" class="pp-sw" id="fam_mine" role="switch" aria-checked="'+(viewOf('fam.mine',1)===1)+'" aria-label="'+esc(t('family.cardMine',{n:mine}))+'" onclick="famMineSet()"><i class="sw" aria-hidden="true"></i></button>'})],t('family.cardMineT')):'')+
@@ -62,7 +69,7 @@ function viewFamShopTab(){
   const head='<button type="button" class="k-card fam-head" onclick="go(\'family\')" aria-label="'+esc(t('family.openFam'))+'">'+
     '<span class="fam-avas" aria-hidden="true">'+((k.fam&&k.fam.members)||[]).slice(0,5).map(function(m){return avaFor(m.handle,m.name,m.ava||0)}).join('')+'</span>'+
     '<span class="k-main"><span class="k-label">'+esc(t('family.title'))+'</span>'+
-      '<span class="k-sub">'+esc((others.length?others.map(function(m){return m.name}).join(', '):t('family.sharedAlone'))+' · '+t('family.inBag',{got:bag.length,all:lines.length}))+'</span></span>'+icon('fwd',14)+
+      '<span class="k-sub">'+(others.length?others.map(function(m){return famU(m.name)}).join(', '):esc(t('family.sharedAlone')))+' · '+esc(t('family.inBag',{got:bag.length,all:lines.length}))+'</span></span>'+icon('fwd',14)+
     (lines.length?'<span class="fam-bar" aria-hidden="true"><i style="--p:'+Math.round(100*bag.length/lines.length)+'%"></i></span>':'')+'</button>';
   const off=FAMOFF||(typeof navigator!=='undefined'&&navigator.onLine===false);
   const note=off?'<div class="k-card fam-off" role="status">'+uiPic('warn')+'<p class="sm">'+esc(t('family.offline'))+'</p></div>':'';
@@ -79,11 +86,11 @@ function viewFamShopTab(){
 function famRow(x){
   const it=famTo(x), a=rcpShopAmt(it), me=famMe(), on=!!x.got;
   let who='';
-  if(on)who=x.also?t('family.inBagBoth',{a:famName(x.gotBy),b:famName(x.also)}):t('family.inBagBy',{name:famName(x.gotBy)});
-  else if(x.by&&x.by!==me&&x.by!=='erased')who=t('family.addedBy',{name:famName(x.by)});
+  if(on)who=x.also?famT('family.inBagBoth',{a:famName(x.gotBy),b:famName(x.also)}):famT('family.inBagBy',{name:famName(x.gotBy)});
+  else if(x.by&&x.by!==me&&x.by!=='erased')who=famT('family.addedBy',{name:famName(x.by)});
   const face=on?x.gotBy:x.by!==me?x.by:'';
   const sub=(x.wait?'<span class="fam-wait">'+icon('clock',12)+esc(t('family.pending'))+'</span>':'')+
-    (who?'<span class="fam-who">'+(face&&face!=='erased'?famAva(face,'fam-mini'):'')+esc(who)+'</span>':'')+
+    (who?'<span class="fam-who">'+(face&&face!=='erased'?famAva(face,'fam-mini'):'')+who+'</span>':'')+
     (x.rc&&x.rc.length&&!on?'<span>'+esc(x.rc.join(' · '))+'</span>':'');
   return'<div class="k-row rcp-ing rcp-ck rcp-shrow'+(on?' on':'')+'">'+
     '<button type="button" class="rcp-tick" translate="no" aria-pressed="'+on+'" aria-label="'+esc(t('family.gotLabel',{name:rcpShopName(it),amount:a||'—'}))+'" onclick="famGot('+esc(JSON.stringify(x.id))+')"><span class="rcp-box" aria-hidden="true">'+(on?icon('check',16):'')+'</span></button>'+
@@ -125,8 +132,8 @@ function viewFamItem(){
   const p=NAV[NAV.length-1].params||{}, x=famLine(p.k);
   if(!x||!x.on)return navDropDead(/^famitem$/);
   const it=famTo(x), pcs=!!x.n, mine=pcs?x.n:x.mine, rest=(+x.g||0)-(+x.mine||0);
-  const who=[x.by&&x.by!=='erased'?uiRow({raw:true,pic:famAva(x.by),label:esc(t('family.addedBy',{name:famName(x.by)}))}):'',
-    x.got&&x.gotBy?uiRow({raw:true,pic:famAva(x.gotBy),label:esc(x.also?t('family.inBagBoth',{a:famName(x.gotBy),b:famName(x.also)}):t('family.inBagBy',{name:famName(x.gotBy)}))}):''].filter(Boolean);
+  const who=[x.by&&x.by!=='erased'?uiRow({raw:true,pic:famAva(x.by),label:famT('family.addedBy',{name:famName(x.by)})}):'',
+    x.got&&x.gotBy?uiRow({raw:true,pic:famAva(x.gotBy),label:x.also?famT('family.inBagBoth',{a:famName(x.gotBy),b:famName(x.also)}):famT('family.inBagBy',{name:famName(x.gotBy)})}):''].filter(Boolean);
   const body='<div class="k-stack">'+(who.length?uiList(who):'')+
     (rest>0&&!pcs?'<p class="sm muted rcp-p">'+esc(t('recipes.shopFromRcp',{g:fmtNum(Math.round(rest))}))+'</p>':'')+
     fdPadField('fi_q',t(rest>0&&!pcs?'recipes.shopMore':'recipes.shopHowMuch'),mine?fmtNum(mine):'','uiDirty(this)')+uiHidden('fi_u',pcs?'n':'g')+
@@ -162,11 +169,11 @@ function viewFamily(){
   }
   const mem=(f.members||[]).map(function(m){
     const sub=m.me?(m.runs?t('family.youRun'):''):m.runs?t('family.runs'):'';
-    return uiRow({raw:true,cls:'fam-mem',pic:avaFor(m.handle,m.name,m.ava||0),label:esc(m.me?t('family.you'):m.name),sub:sub?esc(sub):'',
-      end:f.mine&&!m.me?'<button type="button" class="iconbtn plain" aria-label="'+esc(t('family.remove',{name:m.name}))+'" onclick="famRemoveAsk('+esc(JSON.stringify(m.handle))+')">'+icon('trash',20)+'</button>':''});
+    return uiRow({raw:true,cls:'fam-mem',pic:avaFor(m.handle,m.name,m.ava||0),label:m.me?esc(t('family.you')):famU(m.name),sub:sub?esc(sub):'',
+      end:f.mine&&!m.me?'<button type="button" class="iconbtn plain" translate="no" aria-label="'+esc(t('family.remove',{name:m.name}))+'" onclick="famRemoveAsk('+esc(JSON.stringify(m.handle))+')">'+icon('trash',20)+'</button>':''});
   }).concat((f.sent||[]).map(function(s){
-    return uiRow({raw:true,cls:'fam-mem',pic:s.link?uiPic('share'):avaFor(s.handle,s.name,s.ava||0),label:esc(s.link?t('family.linkT'):s.name),sub:esc(s.link?t('family.linkWaiting'):t('family.waiting')),
-      end:f.mine?'<button type="button" class="iconbtn plain" aria-label="'+esc(s.link?t('family.cancelLink'):t('family.cancelInv',{name:s.name}))+'" onclick="famCancelTap(this,'+esc(JSON.stringify(s.id))+')">'+icon('close',20)+'</button>':''});
+    return uiRow({raw:true,cls:'fam-mem',pic:s.link?uiPic('share'):avaFor(s.handle,s.name,s.ava||0),label:s.link?esc(t('family.linkT')):famU(s.name),sub:esc(s.link?t('family.linkWaiting'):t('family.waiting')),
+      end:f.mine?'<button type="button" class="iconbtn plain"'+(s.link?'':' translate="no"')+' aria-label="'+esc(s.link?t('family.cancelLink'):t('family.cancelInv',{name:s.name}))+'" onclick="famCancelTap(this,'+esc(JSON.stringify(s.id))+')">'+icon('close',20)+'</button>':''});
   }));
   const n=(f.members||[]).length+(f.sent||[]).length;
   return uiScreen({title:t('family.title'),body:uiBlocks([
@@ -222,7 +229,7 @@ function famLeaveAsk(){
   if(f.mine&&rest.length>1){
     window.__famTo=function(h){closeSheet();famLeaveDo(h)};
     sheet('<h3>'+esc(t('family.leaveTo'))+'</h3><p class="muted sm">'+esc(t('family.leaveBody'))+'</p>'+
-      uiList(rest.map(function(m){return uiRow({raw:true,pic:avaFor(m.handle,m.name,m.ava||0),label:esc(m.name),onclick:'window.__famTo('+esc(JSON.stringify(m.handle))+')',chev:true})})));
+      uiList(rest.map(function(m){return uiRow({raw:true,pic:avaFor(m.handle,m.name,m.ava||0),label:famU(m.name),onclick:'window.__famTo('+esc(JSON.stringify(m.handle))+')',chev:true})})));
     return;
   }
   confirmSheet(t('family.leaveQ'),rest.length?t('family.leaveBody'):t('family.leaveLast'),t('family.leaveOk'),function(){famLeaveDo(rest[0]&&rest[0].handle)});
@@ -240,8 +247,8 @@ function viewFamInvite(){
   const inF={}, sent={}; (f.members||[]).forEach(function(m){inF[m.handle]=1}); (f.sent||[]).forEach(function(s){if(s.handle)sent[s.handle]=1});
   const rows=FAMFRIENDS.map(function(x){
     const end=inF[x.handle]?'<span class="k-value">'+esc(t('family.inFam'))+'</span>':sent[x.handle]?'<span class="k-value fam-sent">'+icon('check',16)+esc(t('family.invited'))+'</span>':
-      '<button type="button" class="k-btn fam-sm" aria-label="'+esc(t('family.inviteName',{name:x.name}))+'" onclick="famInviteTap(this,'+esc(JSON.stringify(x.handle))+','+esc(JSON.stringify(x.name))+')">'+esc(t('family.invite'))+'</button>';
-    return uiRow({raw:true,pic:avaFor(x.handle,x.name,x.ava||0),label:esc(x.name),sub:'@'+esc(x.handle),end:end});
+      '<button type="button" class="k-btn fam-sm" translate="no" aria-label="'+esc(t('family.inviteName',{name:x.name}))+'" onclick="famInviteTap(this,'+esc(JSON.stringify(x.handle))+','+esc(JSON.stringify(x.name))+')">'+esc(t('family.invite'))+'</button>';
+    return uiRow({raw:true,pic:avaFor(x.handle,x.name,x.ava||0),label:famU(x.name),sub:famU('@'+x.handle),end:end});
   });
   return uiScreen({title:t('family.inviteT'),compact:true,body:uiBlocks([
     rows.length?uiList(rows,t('family.friendsT')):'<p class="sm muted">'+esc(t('family.noFriends'))+'</p>',
@@ -273,8 +280,8 @@ function viewFamLog(){
     return uiList(by[d].map(function(l){
       const who=l.who?famName(l.who):t('family.erased'), x=l.id?lines.find(function(y){return y.id===l.id}):null;
       const back=l.kind==='off'&&x&&!x.on;
-      return uiRow({raw:true,cls:'rcp-wrap',pic:l.who?famAva(l.who):uiPic('me'),label:esc(t(FAM_LOG[l.kind]||'family.log.qty',{item:l.name||'',name:who})),
-        end:back?'<button type="button" class="k-btn fam-sm" aria-label="'+esc(t('family.putBackName',{item:l.name||''}))+'" onclick="famBack('+esc(JSON.stringify(l.id))+','+esc(JSON.stringify(l.name||''))+')">'+esc(t('family.putBack'))+'</button>':
+      return uiRow({raw:true,cls:'rcp-wrap',pic:l.who?famAva(l.who):uiPic('me'),label:famT(FAM_LOG[l.kind]||'family.log.qty',{item:l.name||'',name:who}),
+        end:back?'<button type="button" class="k-btn fam-sm" translate="no" aria-label="'+esc(t('family.putBackName',{item:l.name||''}))+'" onclick="famBack('+esc(JSON.stringify(l.id))+','+esc(JSON.stringify(l.name||''))+')">'+esc(t('family.putBack'))+'</button>':
           '<span class="k-value num">'+esc(new Date(l.at).toTimeString().slice(0,5))+'</span>'});
     }),head);
   });
