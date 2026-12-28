@@ -14841,6 +14841,62 @@
   "block": "cal",
   "view": "як є"
  },
+ "nd-cal-pick|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-pick|button|Build your own": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-pick|button|Endurance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-pick|button|Recovery": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-pick|button|Short hard # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-pick|button|Sweet spot # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-pick|button|Threshold # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-pick|button|Without a workout, just the clock": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
  "nd-cal-ready|button|Back": {
   "tab": "train",
   "mode": null,
@@ -16353,7 +16409,28 @@
   "block": "srun",
   "view": "як є"
  },
+ "nd-cardio-run|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
  "nd-cardio-run|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-run|button|Laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-cardio-run|button|Main": {
   "tab": "train",
   "mode": null,
   "screen": "srun",
@@ -16423,7 +16500,98 @@
   "block": "connect",
   "view": "як є"
  },
+ "nd-cready-kind|button|Activity": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-kind|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-kind|button|Choose a workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-kind|button|Garmin Connect": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-kind|button|Screen and tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-kind|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-plan|button|Another workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-plan|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-plan|button|Garmin Connect": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-plan|button|Ride": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-plan|button|Screen and tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-plan|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
  "nd-cready|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready|button|Choose a workout": {
   "tab": "train",
   "mode": null,
   "screen": "cready",
@@ -16444,11 +16612,46 @@
   "block": "cready",
   "view": "як є"
  },
+ "nd-cready|button|Screen and tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
  "nd-cready|button|Start": {
   "tab": "train",
   "mode": null,
   "screen": "cready",
   "block": "cready",
+  "view": "як є"
+ },
+ "nd-cstart-kind|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart-kind|button|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart-kind|button|Trail run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
+  "view": "як є"
+ },
+ "nd-cstart-kind|button|Treadmill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cstart",
+  "block": "cstart",
   "view": "як є"
  },
  "nd-cstart|button|Air bike": {
@@ -21078,6 +21281,923 @@
   "block": "recPat",
   "view": "як є"
  },
+ "nd-play-dist|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-dist|button|Back one step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-dist|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-dist|button|Less load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-dist|button|More load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-dist|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-dist|button|Tap here after # km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-done|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-done|button|Back one step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-done|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-done|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-end|button|Activity": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-play-end|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-play-end|button|Choose a workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-play-end|button|Garmin Connect": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-play-end|button|Screen and tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-play-end|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-play-swim|button|All sets": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-swim|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-swim|button|Back one step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-swim|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-swim|button|Less load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-swim|button|More load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-swim|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play-swim|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play|button|Back one step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play|button|Less load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play|button|More load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-play|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Everything": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Hills": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Sensors": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Simple": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|button|Speed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|radio|Always on": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|radio|Goes dark after # seconds": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset-run|radio|Turns off as usual": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Everything": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Hills": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Sensors": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Simple": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Speed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|button|Start the ride": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|radio|Always on": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|radio|Goes dark after # seconds": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|radio|Turns off as usual": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|switch|Pause by itself at a stop": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|switch|Phone GPS": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|tab|# km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|tab|No": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Cadence": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Phone": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Speed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|button|Time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-all|textbox|All fields": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|All fields": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|As it was": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Average of # seconds": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Average of the last lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Average of this lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Average so far": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Cadence": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Climb": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Favorite": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Highest of this lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Highest so far": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Move the tile back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Move the tile forward": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Phone": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Screen, GPS and laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Speed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles-out|button|Time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|All fields": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|As it was": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Average of # seconds": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Average of the last lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Average of this lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Average so far": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Cadence": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Even power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Favorite": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Highest of this lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Highest so far": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Move the tile back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Move the tile forward": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Phone": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Power": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Power zone": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Screen and sensors": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Speed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Step average": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Time in this zone": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Watts per kilogram": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-ptiles|button|Work done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
  "nd-recipe-cook|button|Add to diary": {
   "tab": "food",
   "mode": "recipes",
@@ -23365,6 +24485,629 @@
   "mode": null,
   "screen": "search",
   "block": "search",
+  "view": "як є"
+ },
+ "nd-snow-day|button|All # runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-snow-day|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-snow-day|button|Delete activity": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-snow-day|button|What Load is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-snow-end|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-end|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-end|button|Change the time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-end|button|Do not save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-end|button|Save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-end|textbox|Optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Lock the screen from touches": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|No speed or distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-lift|button|Runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Lock the screen from touches": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|No speed or distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-list|button|Runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-off|button|Activity": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-snow-off|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-snow-off|button|Choose a workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-snow-off|button|Garmin Connect": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-snow-off|button|Screen and tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-snow-off|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Lock the screen from touches": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|No speed or distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-run|button|Runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-snow-season|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Log a past one": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Next season": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Previous season": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Ski & Snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Sunday # December: Nothing planned. Plan a worko": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|button|Today, # December: Snowboard, Done; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-season|tab|Ski &": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|All fields": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|As it was": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Average of # seconds": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Average of the last lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Average of this lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Average so far": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Climb": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Descended": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Favorite": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Highest of this lap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Highest so far": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Move the tile back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Move the tile forward": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Phone": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Screen, GPS and laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Speed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|This run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Threshold": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
+  "view": "як є"
+ },
+ "nd-snow-tiles|button|Total time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "ptiles",
+  "block": "ptiles",
   "view": "як є"
  },
  "nd-sport-bike-day|button|# km": {
@@ -26825,6 +28568,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-snow|button|Upload a workout file": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-snow|tab|Bike": {
   "tab": "train",
   "mode": "gym",
@@ -28645,6 +30395,160 @@
   "block": "strength",
   "view": "як є"
  },
+ "nd-swim-end|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|# m": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|Change the time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|Do not save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|Less distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|Less time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|More distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|More time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|button|Save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|textbox|Distance, # lengths": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-end|textbox|Optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-rest|button|All sets": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-rest|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-rest|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-rest|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-rest|button|Start the next one now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-rest|button|Take back the last tap": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-swim-sets|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "swsets",
+  "block": "swsets",
+  "view": "як є"
+ },
+ "nd-swim-sets|button|Back to the set": {
+  "tab": "train",
+  "mode": null,
+  "screen": "swsets",
+  "block": "swsets",
+  "view": "як є"
+ },
+ "nd-swim-sets|button|Less load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "swsets",
+  "block": "swsets",
+  "view": "як є"
+ },
+ "nd-swim-sets|button|More load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "swsets",
+  "block": "swsets",
+  "view": "як є"
+ },
  "nd-tabsc|button|Add food": {
   "tab": "me",
   "mode": null,
@@ -28923,6 +30827,678 @@
   "mode": null,
   "screen": "thrTest",
   "block": "thrTest",
+  "view": "як є"
+ },
+ "nd-tiles-big|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-big|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-big|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-big|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-big|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-big|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-big|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-end|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-tiles-end|button|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-tiles-end|button|Choose a workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-tiles-end|button|Garmin Connect": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-tiles-end|button|Screen and tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-tiles-end|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Lock the screen from touches": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|No speed or distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-free|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Lock the screen from touches": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|No speed or distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-gps|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-hr|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-hr|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-hr|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-hr|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-hr|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-hr|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-hr|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Laps": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Lock the screen from touches": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles-laps|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Back one step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Big numbers": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Less load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Main": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|More load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-tiles|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|# mm": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Add a sensor": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Assioma #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Find another device": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Forget HRM-Dual": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Forget KICKR CORE #A#F": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Forget Unnamed device": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Its own sensor": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|KICKR CORE #A#F": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Trainer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|button|Unnamed device": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-mine|switch|Trainer follows the workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-none|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|# mm": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|Forget HRM-Dual": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|Forget KICKR CORE #A#F": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|Forget Unnamed device": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|Its own sensor": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|KICKR CORE #A#F": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|Open settings": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|Trainer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-off|button|Unnamed device": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|Back one step": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|Change the tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|Connect heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|Finish": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|Less load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|More load": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|button|Resume": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn-ride|switch|Trainer follows the workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-trn|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
+  "view": "як є"
+ },
+ "nd-trn|button|Find devices": {
+  "tab": "train",
+  "mode": null,
+  "screen": "trn",
+  "block": "trn",
   "view": "як є"
  },
  "nd-zones-swim|button|Back": {
@@ -35287,6 +37863,195 @@
   "screen": "planDays",
   "block": "planDays",
   "view": "новий"
+ },
+ "planEdit|button|Actions: Back Squat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Barbell Curl": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Barbell Row": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Barbell Shrug": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Bench Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Incline Dumbbell Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Lat Pulldown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Lateral Raise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Overhead Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Romanian Deadlift": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Standing Calf Raise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Actions: Triceps Pushdown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Add exercise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Back Squat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Barbell Curl": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Barbell Row": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Barbell Shrug": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Bench Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Days, order and volume": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Incline Dumbbell Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Lat Pulldown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Lateral Raise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Overhead Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Romanian Deadlift": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Standing Calf Raise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
+ },
+ "planEdit|button|Triceps Pushdown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planEdit",
+  "block": "planEdit",
+  "view": "як є"
  },
  "planFolder|button|Alarm clock": {
   "tab": "train",
@@ -45012,6 +47777,20 @@
   "view": "як є"
  },
  "sheet:new food|button|Save food": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "newFoodSheet",
+  "block": "new food",
+  "view": "як є"
+ },
+ "sheet:new food|button|Scan the barcode": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "newFoodSheet",
+  "block": "new food",
+  "view": "як є"
+ },
+ "sheet:new food|textbox|#nf_b": {
   "tab": "food",
   "mode": "log",
   "screen": "newFoodSheet",

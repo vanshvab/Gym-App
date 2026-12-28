@@ -199,12 +199,14 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     const fill=n=>ev(n=>{ST.stw=[];for(let i=0;i<n;i++)stwSave(Object.assign(stwFromTpl(calTplKeys('bike')[0],'bike'),{id:'w'+i,sport:'bike',tpl:'',name:'W'+i}));return stwList().length},n);
     const build=()=>ev(()=>{NAV=[{screen:'sport',params:{}}];go('calEdit',{sport:'bike'});return NAV.length});
     await as(A.free);eq(await fill(5),5);await build();const c=await ev(()=>calList().length);
-    await ev(()=>sbSave());eq([await ev(()=>calList().length),await ev(()=>stwList().length)],[c+1,5],'the calendar refused it, or it was kept');
+    /* a new workout with no day chosen asks for its day first (the player's builder, 28 Dec): today */
+    const saveNew=()=>ev(()=>{sbSave();if(document.querySelector('#sb_today')){closeSheet();sbSaveOn(today())}});
+    await saveNew();eq([await ev(()=>calList().length),await ev(()=>stwList().length)],[c+1,5],'the calendar refused it, or it was kept');
     await as(A.free);await build();await ev(()=>sbMore());eq(await ev(()=>document.querySelector('.sheet [role=checkbox]').getAttribute('aria-checked')),'false');
     await ev(()=>{const e=document.querySelector('#sb_n');e.value='Long one';sbName(e);sbMore()});await pg.click('.sheet [role=checkbox]');eq(await at().then(x=>[x.scr,x.why]),['pro','workouts']);
     await pg.click('#view .k-back');eq(await ev(()=>[NAV[NAV.length-1].screen,document.querySelector('#sb_n').value]),['calEdit','Long one'],'the work was lost');
     await as(A.free);await ev(()=>{go('calEdit',{id:'w0'});document.querySelector('#sb_n').value='Renamed';sbSave()});eq(await ev(()=>[stwList().length,stwList().find(w=>w.id==='w0').name]),[5,'Renamed']);
-    await as(A.free);await fill(4);await build();await ev(()=>sbSave());eq(await ev(()=>stwList().length),5,'the 5th was not kept');
+    await as(A.free);await fill(4);await build();await saveNew();eq(await ev(()=>stwList().length),5,'the 5th was not kept');
     eq(await ev(()=>{stwList().forEach(w=>{w.imp='b1'});return ownRoom('workouts')}),true);
     await as(A.free);await ev(()=>{go('calEdit',{id:stwList()[0].id});sbSave()});eq(await ev(()=>stwList().filter(w=>!w.imp).length),0,'edited, one from a file became one by hand')});
   /* the program that is on, in the second week of eight, and another one beside it */

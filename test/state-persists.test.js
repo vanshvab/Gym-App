@@ -40,6 +40,18 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
+  {name:'the tiles of a ride: a ready set, the first tile the heart rate, the screen dims, no GPS, no pause by itself, laps of 5 km',
+   do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",
+   read:"(GPS_OPEN=true,{l:plfLayout('ride').ids,own:plfLayout('ride').own,scr:plfScreen('ride'),gps:gpsWanted(),auto:pltAutoOn('ride'),km:pltLapKm('ride')})",
+   also:x=>{is([x.l[0],x.own,x.scr,x.gps,x.auto,x.km],['hr',true,'dim',false,false,5])}},
+  /* the length of the pool (ui/swim-play.js), tapped before a swim */
+  {name:'a pool of 50 m',do:"ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'swim',k:'pool'}}];render();document.querySelector('#view [data-pool=\"50\"]').click()",read:"swimPool()",also:x=>is(x,50)},
+  /* a trainer and the sensors (ui/trainer.js): three devices known, the choices tapped on their own screen */
+  {name:'the sensors: watts taken from the trainer, a 32 mm tyre, the trainer not led by the workout',
+   do:"viewSet('trn.web','1');TRNWEB={pick:true,state:async()=>'on',watch(){},scan:async()=>{},stop:async()=>{},connect:async()=>[],close:async()=>{},write:async()=>{},settings(){}};trnKnownSet([{id:'a',name:'T',kinds:['ftms']},{id:'b',name:'P',kinds:['power']}]);TRNM.dev={};TRNM.bt='on';TRNM.wheel=true;NAV=[{screen:'trn'}];render();const tap=s=>document.querySelector('#view '+s).click();tap('.k-chip[onclick*=\"_w(\\'ftms\"]');tap('.k-chip[onclick*=\"trnTyre(\\'32\"]');tap('[role=switch]');viewSet('trn.web','');TRNWEB=null;trnKnownSet([]);TRNM.dev={};TRNM.wheel=false;TRNM.bt='';NAV=[]",
+   read:"({w:trnPick().w,first:trnOrder('w',trnPick())[0],tyre:TRN_WHEEL[viewOf('trn.tyre',28)],erg:viewOf('trn.erg','1')})",
+   also:x=>is(x,{w:'ftms',first:'ftms',tyre:2.155,erg:'0'})},
   /* the year plan (ui/screen-year.js): a period of 6 weeks added to the suggestion, then the plan made */
   {name:'the year plan, a period of 6 weeks added and the plan made',
    do:"TAB='food';NAV=[{screen:'strategy',params:{}}];render();yearPlanOpen();yearPer('');const w=document.querySelector('#yp_weeks');w.value='6';w.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.yp .k-bar .k-btn').click();document.querySelector('.yp .k-bar .k-btn').click()",
@@ -921,6 +933,11 @@ const CONTROLS=[
       "document.querySelector('#smo_season .smo-snav').click();viewSet('sport.scope',was);NAV=[];TAB='train';render()",
    read:"({v:viewOf('sport.season',''),g:smoSeasonCur(smoActs('snow')),n:smoSeasonsOf(smoActs('snow')).map(s=>s.id)})",
    also:x=>{is(x.g,x.n[1],'the screen shows the season before the newest');is(x.v,x.g,'the getter did not read the stored season')}},
+  {name:'«Say each run aloud», switched on during a day on snow (ui/snow.js)',
+   do:"const was=ST.settings.sportRun||'',n=Date.now(),g=viewOf('ride.gps','1'),open=GPS_OPEN;viewSet('ride.gps','1');GPS_OPEN=true;GPSM.st='on';ST.settings.sportRun='snow@'+(n-60000)+'@0@c:snowboard:out:'+(n-60000)+':::@'+n;NAV=[{screen:'srun'}];render();"+
+      "[...document.querySelectorAll('#view .swrow')].find(e=>e.textContent.includes(t('ptile.snSay'))).click();GPS_OPEN=open;GPSM.st='';viewSet('ride.gps',g);ST.settings.sportRun=was;save();NAV=[];TAB='train';render()",
+   read:"({v:viewOf('snow.say','0'),g:snowSays()})",
+   also:x=>is([x.v,x.g],['1',true],'the switch was not stored')},
   {name:'Sport modes: Swim hidden with its eye and moved to the top, Meditation added from the picker — all inside «Редагувати екран» (Ivan, 21 Dec)',
    do:"const was=viewOf('sport.scope',''),ed=viewOf('cards.edit','');NAV=[];TAB='train';viewSet('sport.scope','gym');viewSet('cards.edit','');render();document.querySelector('.ced-foot button').click();"+
       "document.querySelector('#smo_list [data-k=swim] .ced-b').click();"+

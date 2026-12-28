@@ -270,6 +270,20 @@ endurance   public/js/domain/activities.js
 endurance   public/js/domain/cardio.js
 endurance   public/js/domain/cardio-display.js
 endurance   public/js/ui/cardio.js
+endurance   public/js/domain/step-play.js
+endurance   public/js/domain/swim-play.js
+endurance   public/js/ui/swim-play.js
+endurance   public/js/data/strings/swplay.js
+endurance   public/js/domain/play-fields.js
+endurance   public/js/domain/gps-live.js
+endurance   public/js/ui/step-play.js
+endurance   public/js/domain/trainer.js
+endurance   public/js/data/trainer.js
+endurance   public/js/ui/trainer.js
+endurance   public/js/ui/play-tiles.js
+endurance   public/js/data/gps.js
+endurance   public/js/data/strings/ptile.js
+endurance   native/phone-ble.js
 
 brains      public/js/domain/learn*.js
 brains      public/js/domain/muscle-rest.js

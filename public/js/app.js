@@ -205,6 +205,10 @@ function viewFor(cur,ob){
     if(cur.screen==='srun')return viewSrun();
     if(cur.screen==='cstart')return viewCardioStart(cur.params);
     if(cur.screen==='cready')return viewCardioReady(cur.params);
+    if(cur.screen==='trn')return viewTrn();
+    if(cur.screen==='ptiles')return viewPtiles();
+    if(cur.screen==='pset')return viewPset();
+    if(cur.screen==='swsets')return viewSwsets();
     if(cur.screen==='breath')return viewBreath();
     if(cur.screen==='slog')return viewSlog(cur.params);
     if(cur.screen==='smhist')return viewSmHist(cur.params);

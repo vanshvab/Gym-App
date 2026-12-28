@@ -20,7 +20,7 @@ I have no task in hand.
 | D6 | One body-fat number for the whole app: `bodyFatNow()` / `bfInputs()` (domain/nutrition.js). It feeds the card, the calorie floor, protein, energy availability and the check-in. A typed figure stands alone when it is newer than every reading. The chart's axis labels are whole numbers. | `565fba05` (#15) |
 
 ## Decisions (with the reasons)
-- Lift direction needs both a step and agreement between sessions. On Ivan's history the real scatter from session to session is 8.2 %, so a step alone flags noise.
+- Lift direction needs both a step and agreement between sessions. The scatter from session to session is wider than one step, so a step alone flags noise.
 - Body fat moves with the trend, never one weigh-in. Scale noise of ±1 kg used to read as ±0.5 pt of fat.
   - At Ivan's own noise (σ 0.36 kg), 95 % of days move ≤ 0.1 pt.
   - At σ 1 kg, 95 % of days move ≤ 0.3 pt.

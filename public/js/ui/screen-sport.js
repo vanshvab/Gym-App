@@ -88,7 +88,7 @@ function sportPlan(sc,day){
       STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),"go('calEdit',{sport:'"+sc+"'})",'sport_build'):'',
       ready?'':row('calendar',t('cal.add'),t(STW_METRICS[sc]?'cal.addSubOwn':'cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
       day?'':splanRow(sc),
-      sc==='bike'?uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
+      sc==='bike'?trnLink()?trnRow():uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
 }
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */

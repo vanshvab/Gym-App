@@ -93,7 +93,7 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       await tap('#sportplan .k-row',w.mine);is(await ev(()=>document.querySelectorAll('.sb-mine').length),1);
     });
     await t('['+lang+'] not kept: the message names only the day',async()=>{
-      await sport('run');await toSport('run');await tap('#sport_build',w.build);await ev(()=>{sbSet(null,false)});await ev(()=>sbSave());await wait();
+      await sport('run');await toSport('run');await tap('#sport_build',w.build);await ev(()=>{sbSet(null,false)});await ev(()=>sbSave());await wait(600);await tap('#sb_today',await ev(()=>t('cal.today')));await wait();
       must(!(await ev(()=>$('#island').textContent)).includes(lang==='en'?'My workouts':'Моїх'),'says it is in My workouts');is(await ev(()=>stwList().length),0);
     });
     await t('['+lang+'] a day chosen, the app stopped: the draft comes back with its steps and its day',async()=>{

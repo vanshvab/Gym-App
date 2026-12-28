@@ -1072,6 +1072,8 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   ['settings','guide'],
   /* What the comparison of two periods shows (domain/compare-sets.js): each set one answer, deleted (false) included. */
   ['settings','duo'],
+  /* The figures on the screen of a running workout (domain/play-fields.js): each sport and page one answer, '' (the ready ones) included. */
+  ['settings','tiles'],
   /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
   ['food','rfav'],
   /* The shopping list (domain/recipe-rules.js): each recipe's portions and each tick one answer, off (0) included. */
