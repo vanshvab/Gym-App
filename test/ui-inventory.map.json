@@ -29667,6 +29667,13 @@
   "block": "periodTune",
   "view": "як є"
  },
+ "periodTune own|switch|Other big changes": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
  "periodTune own|switch|Other sport": {
   "tab": "prog",
   "mode": null,
@@ -29829,6 +29836,13 @@
   "view": "як є"
  },
  "periodTune|switch|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "periodTune",
+  "block": "periodTune",
+  "view": "як є"
+ },
+ "periodTune|switch|Other big changes": {
   "tab": "prog",
   "mode": null,
   "screen": "periodTune",
