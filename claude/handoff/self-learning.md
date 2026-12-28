@@ -16,8 +16,8 @@
   P3 deload signal (Opus) · P4 carbs by day kind (Opus) · P5 energy availability (Opus) ·
   P6 screens (🎨 Opus) · P7 keys uk/en (🌐 Sonnet) · P8 step-2 personal calibration (🧠 spec
   is in load-model.md 2.3; build only after P1 has run on real accounts).
-- Real-data fixtures: de-identified export of the owner's history (dates shifted, no names)
-  into `test/fixtures/real/`; expected values are in the private doc.
+- Fixtures: a made history in the shape of the exports (`scripts/make-fixture-*.js` → `test/fixtures/made/`);
+  expected values are worked out in the tests.
 - Still open from before: readiness hint check on a real Garmin export; 🏋 UI for the deload
   button (`deloadStart`), readiness lines, soreness check-in.
 

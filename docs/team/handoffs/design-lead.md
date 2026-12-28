@@ -219,7 +219,7 @@ Muscle volume now has three looks the person picks between: Columns (volchart, u
   - CSS: the ZONE BARS block in `index.html`, after RADAR.
   - `ui/radar.js` (🧩) is untouched. Since round 4 its card is drawn again as the Radar look.
   - Tests:
-    - `test/screen-distbars.test.js` carries the radar test's claims over to the zone bars (screen-radar is back beside it since round 4). It adds Ivan's real week of 11–17 Apr 2026, worked out by hand from the CSV: sets, state and bar for each row, the opened Arms, the period windows and the motion. Mutation-checked.
+    - `test/screen-distbars.test.js` carries the radar test's claims over to the zone bars (screen-radar is back beside it since round 4). It adds a week, worked out by hand from the CSV: sets, state and bar for each row, the opened Arms, the period windows and the motion. Mutation-checked.
     - `test/weekly.test.js`: the radar-names e2e now checks the zone bars' text size, containment and contrast.
     - `test/state-persists.test.js`: a new `dist.period` row.
 

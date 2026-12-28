@@ -62,10 +62,10 @@ Sources: Hodgdon & Beckett NHRC 84-11 / 84-29; Siri 1961; Forbes 1987; Epley 198
 
 **D1. Weekly report called noise a decline.** RUN — **FIXED** (see D).
 - Was: `weekly.js:44–45`, `:162–178` — best e1RM of the week vs the best of the 4 weeks before.
-- Real data: 343 rows → down 63 %, up 32 %; "N lifts going down" in 44 of 45 weeks.
+- On a year of workouts most rows read "down", and nearly every week said "N lifts going down".
 - Null model (strength constant, 4 % noise) through `weeklyLifts()` itself: down 59 %, up 14 %.
-- Per-session scatter measured on a year of workouts: **8.2 %** (median of 138 six-session runs, about a straight line), twice the textbook 4 %. That is why a single best-vs-best comparison (even with equal windows) is still a coin: 38 % / 37 %.
-- Now: `liftTrend()` — last 3 sessions vs the 3 before, ≥ 2.5 % (one rep at ten) and ≥ 8 of 9 session pairs agreeing. Null: 8 % / 8 %. Real rows: up 13 %, flat 75 %, down 12 %.
+- Per-session scatter measured on a year of workouts: about twice the textbook 4 %. That is why a single best-vs-best comparison (even with equal windows) is still a coin: 38 % / 37 %.
+- Now: `liftTrend()` — last 3 sessions vs the 3 before, ≥ 2.5 % (one rep at ten) and ≥ 8 of 9 session pairs agreeing. Null: 8 % / 8 %. On a year of workouts most rows now read flat.
 
 ### P1
 
@@ -114,7 +114,7 @@ Sources: Hodgdon & Beckett NHRC 84-11 / 84-29; Siri 1961; Forbes 1987; Epley 198
 
 | # | Where | What | Evidence | Owner |
 |---|---|---|---|---|
-| D13 | `bodyfat.js:62` | Men: waist stands in when abdomen is missing (real row 12.1 % vs 14.5 %); a series can mix both sites | RUN | 📸 |
+| D13 | `bodyfat.js:62` | Men: waist stands in when abdomen is missing; a series can mix both sites | RUN | 📸 |
 | D14 | `body-map.js:135–137` vs `training.js:38–42` | `L.mev\|\|4`: MEV-0 muscles coloured "under MEV" at 1–3 sets; at exactly MAV the two disagree | READ | 🎨 / body map |
 | D15 | `screen-body.js:43` | `msStarted` reads `x.d`; weigh-ins hold `date` | READ | 🎨D |
 | D16 | `screen-train.js:34–44`, `screen-profile.js:25–26` | Two week streaks with different rules, both in screens; same label. **Ivan picks the definition** | READ | 🏋 / 🧩 |
@@ -143,13 +143,13 @@ Also seen, not in this area: `test/nutrition.sim.js` and `test/cycle.sim.js` cra
 | D1 (P0) weekly lifts | `dce2ed6` | `test/lift-trend.test.js` — 3 of 4 red on old code; null model 15 / 57 % → 8 / 8 % | no agreement, RIR mixed, windows shifted, 1 % step: all red |
 | D2 + D3 card / list on one rule | `007b072` | `lift-trend.test.js` cross-screen check every third week; `domain.test.js` coach cases rewritten for six sessions, hand-worked; `ex-progress.test.js` now checks every listed movement's group and percent against the rule worked out in the page (red with the old list rule) | deload counted, week 1 counted: red |
 | D4 tape changes | 🎨D `8b359e4` | 🎨D's `test/body-tape.test.js` | — |
-| D5 per-day trend | `0f0bfbf` | `test/weight-trend.test.js` — real 83.26 vs 84.78, 8 rhythms; `day-floor.test.js` recomputed by hand | hold instead of line: red |
+| D5 per-day trend | `0f0bfbf` | `test/weight-trend.test.js` — 8 rhythms; `day-floor.test.js` recomputed by hand | hold instead of line: red |
 | D11 week note | `b6d8408` | `stats.test.js` week-note case | condition removed: red |
 
 ## E. Regression risks
 
 - `liftTrend` is new and only read by the three verdicts. `e1rm`, `topSet`, progression (`suggestLoad`, `perfOfSet`) and the deload signal are untouched.
-- The verdict is stricter: on the owner's history "holding" is now 75 % of rows. That is the truth of an 8 % scatter, not a bug; the note under the lifts says the rule. If Ivan wants more "up/down", the lever is LIFT_AGREE (8 of 9), with the false-alarm rate written beside it.
+- The verdict is stricter: "holding" is now the most frequent answer. That is the truth of the scatter between sessions, not a bug; the note under the lifts says the rule. If Ivan wants more "up/down", the lever is LIFT_AGREE (8 of 9), with the false-alarm rate written beside it.
 - The per-day trend moves every number built on it for anyone who does not weigh daily: starting estimate, targets, floor, check-in, energy availability, water, supplements. Daily weighers: no change. All suites that read the trend pass; `day-floor` re-derived by hand.
 - `screen-body.js`: not touched by A4.
 - The AI request still sends `{ex, prev, now}` only (the Worker refuses other keys).

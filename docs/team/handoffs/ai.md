@@ -138,7 +138,7 @@ Ivan: «Всі неточності чи помилки теж виправит�
 - T16: no session of the 28 days in a block → "Reserve on target: RIR 2" and no-plan texts; counts say "sets with RIR".
 - U4 rest: `bulkunder` / `cutunder` notes for a slow gain / slow loss (keyed explain templates).
 
-Open: U20 (two labels for one zero state) is radar.js/dist strings (design); "target 2154 kcal" is nutrition.js
+Open: U20 (two labels for one zero state) is radar.js/dist strings (design); the target line is nutrition.js
 nutritionCoach (nutrition); the failtoomuch/rirlow "Why" templates in explain.js still mention the plan with no
 program; the slow-growth note colour waits for Ivan.
 
