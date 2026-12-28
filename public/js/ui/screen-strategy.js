@@ -432,7 +432,7 @@ function stratInputs(){
     todo.map(stratSrc).join('')+
     (ready.length?'<details class="mdone"><summary>'+esc(t('food.modelDone',{list:ready.map(function(x){return t(x.title)}).join(', ')}))+'</summary>'+
       '<div class="mdoneb">'+ready.map(stratSrc).join('')+'</div></details>':'')+
-    (!measured&&!r.ok?'<p class="tiny muted">'+esc(tr('Швидше: перенеси історію з MacroFactor чи Garmin у «Більше → Імпорт і дані» — тоді цілі будуть одразу. Або задай їх вручну.'))+'</p>':'')+
+    (!measured&&!r.ok?'<p class="tiny muted">'+esc(t('food.modelFaster'))+'</p>':'')+
     '</div></div>';
   return h;
 }

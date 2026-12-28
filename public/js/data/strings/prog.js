@@ -1,6 +1,11 @@
 /* OVERHUMAN — strings: the progress tab
    English first, Ukrainian beside it (core/lang.js). */
 strings('prog',{
+  /* the block's length and its pace (ui/screen-meso.js), sets with no reserve logged (ui/screen-progress.js) */
+  blockWeeks:[{one:'{n} week of growth + a deload week',other:'{n} weeks of growth + a deload week'},{one:'{n} тиждень росту + тиждень розвантаження',few:'{n} тижні росту + тиждень розвантаження',many:'{n} тижнів росту + тиждень розвантаження',other:'{n} тижня росту + тиждень розвантаження'}],
+  blockCalc: [{one:'Calculated length: {n} week. In the plan: {plan}.',other:'Calculated length: {n} weeks. In the plan: {plan}.'},{one:'Розрахункова довжина — {n} тиждень; у плані — {plan}.',few:'Розрахункова довжина — {n} тижні; у плані — {plan}.',many:'Розрахункова довжина — {n} тижнів; у плані — {plan}.',other:'Розрахункова довжина — {n} тижня; у плані — {plan}.'}],
+  setsFromTo:[{one:'{from} → {n} set',other:'{from} → {n} sets'},{one:'{from} → {n} сет',few:'{from} → {n} сети',many:'{from} → {n} сетів',other:'{from} → {n} сета'}],
+  noRirSets: [{one:'Without RIR: {n} set, not judged.',other:'Without RIR: {n} sets, not judged.'},{one:'Без RIR: {n} сет — він не оцінюється.',few:'Без RIR: {n} сети — вони не оцінюються.',many:'Без RIR: {n} сетів — вони не оцінюються.',other:'Без RIR: {n} сета — вони не оцінюються.'}],
   fewShort: ['Too few','Замало'],
   /* why the focus program is laid out as it is (PROGRAMS in domain/programs.js) */
   whyFocus: ['Specialization: the chosen area is trained 3–4 times a week and first in the session; everything else sits at maintenance volume, so recovery goes where it is wanted.',
