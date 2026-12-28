@@ -7882,6 +7882,18 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .dkex:hover{background-image:linear-gradient(var(--hov),var(--hov))}
 }
 
+/* LIST AND DETAIL (ui/desktop.js deskLd; Ivan, 28 Dec, of Settings: «гарно робимо так»): the list on the left stays
+   in sight while the page scrolls, the open section on the right at a form's width. */
+@media (min-width:1024px){
+  body.dkld{--col:1100px}
+  #view>.dkld-l{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+  body.dkld #view{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+  #view>.dkld-d{min-width:0;max-width:680px}
+  .dkld-l .dkld-on{background-color:var(--ctl)}
+  .dkld-pick{margin:132px 0 0;text-align:center;color:var(--fg-3);font-size:var(--fs-sm)}
+}
+@media (min-width:1024px) and (hover:hover){#view>.dkld-l:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
+
 /* Buttons and menus of the pages made for a computer: Sport (ui/desk-sport.js) and the program editor (ui/desk-prog.js). */
 @media (min-width:1024px){
   :where(.dsp,.dsp-menu) button{font:inherit;color:inherit;text-align:left;padding:0}
