@@ -164,6 +164,7 @@ function openTarget(v,over){
      "We go gym!" unless changed) — at once if iOS allows, else at the first tap. */
   if(v==='train'){TAB='train';CHAT=null;NAV=[];render();if(typeof sndPlay==='function')sndPlay('gym');return}
   if(v==='food'){TAB='food';CHAT=null;NAV=[];render();return}
+  if(v==='family'){CHAT=null;famOpen();return}   // a family's notice: asked in, someone joined (worker/family.js)
   /* The Sunday push: the week in review, over the progress tab. */
   if(v==='weekly'){TAB='prog';CHAT=null;NAV=[{screen:'weekly',params:{}}];render();return}
   if(v==='water'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);return}

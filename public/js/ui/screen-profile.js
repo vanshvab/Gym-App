@@ -150,7 +150,7 @@ function viewSettings(){
   /* signed out: Sign in, first thing (main, #320) */
   return uiScreen({title:t('profile.settings'),body:setBody([
     signInTop(),
-    stGroup('',[me]),
+    stGroup('',[me,typeof famSettingsRow==='function'?famSettingsRow():''].filter(Boolean)),
     admin?stGroup('',[admin]):'',
     stGroup('',[
       stRow({ic:'barbell',hue:'train',label:t('set.train'),onclick:"go('setTrain')",attr:'id="p_train"'}),

@@ -32,6 +32,7 @@ import { profileRoute, profileTables, profPrefs, profOpen, profCutPost, profShow
 import { reactRoute, reactionsFor } from './reactions.js';
 import { replyTarget, editText, msgEdit, msgDelete, msgExtra } from './messages.js';
 import { competeRoute } from './compete.js';
+import { familyRoute } from './family.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
@@ -1441,6 +1442,8 @@ async function profPosts(env, me, where, args, from, n) {
 const PROFILE_DEP = { areFriends, canSee, posts: profPosts, proAmong, chatState: chatStateOf, followState: followStateOf };
 /* a program sent is announced as the message it is (worker/shares.js) */
 const shareSent = (env, url, later, me) => ({ sent: (to, line) => later(notify(env, to, { kind: 'msg', title: me.name || me.handle, body: line.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin)) });
+/* A family's notices: someone asked in, someone joined (worker/family.js). */
+const FAMILY_DEP = { notify, L };
 const SAFETY_DEP = { areFriends, canSee, ownerAlert, programWords: shareReportText };
 /* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
 const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
@@ -1686,6 +1689,18 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'compete', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
   { method: 'GET', path: 'compete/vs', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
   { method: 'POST', path: 'compete/plan', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
+  /* a family and its one shopping list (worker/family.js) */
+  { method: 'GET', path: 'family', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/create', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/invite', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/link', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/join', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/cancel', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/remove', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/leave', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'GET', path: 'family/list', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  { method: 'POST', path: 'family/list', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   /* the profile as others see it, and what its owner shows (worker/profile.js, Ivan 27 Dec) */
   { method: 'POST', path: 'profile/me', auth: 'user', handler: async ({ env, url, p, method, body, me }) => profileRoute(env, me, p, method, body, url, PROFILE_DEP) },
   { method: 'GET', path: 'profile', auth: 'user', handler: async ({ env, url, p, method, body, me }) => profileRoute(env, me, p, method, body, url, PROFILE_DEP) },
