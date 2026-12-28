@@ -345,6 +345,22 @@ CREATE TABLE IF NOT EXISTS plans (
 CREATE TABLE IF NOT EXISTS compete_plan (
   user_id TEXT NOT NULL, week TEXT NOT NULL, sets INTEGER NOT NULL, sessions INTEGER NOT NULL, at INTEGER NOT NULL,
   PRIMARY KEY (user_id, week));
+-- A family and its one shopping list (worker/family.js): who is in it (five at most), who runs it, invitations
+-- (a friend, or a link for one person, 7 days), the lines with who put them on and who has them in the bag, and
+-- what changed, 30 days. Never a diary, a weight or a workout. Created by the Worker on first use too.
+CREATE TABLE IF NOT EXISTS families (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS family_members (user_id TEXT PRIMARY KEY, family_id TEXT NOT NULL, joined_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_family_members_f ON family_members(family_id);
+CREATE TABLE IF NOT EXISTS family_invites (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, from_id TEXT NOT NULL,
+  to_id TEXT, token_hash TEXT, state TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, answered_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_family_invites_to ON family_invites(to_id, state);
+CREATE INDEX IF NOT EXISTS idx_family_invites_f ON family_invites(family_id, state);
+CREATE TABLE IF NOT EXISTS family_items (family_id TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, gm TEXT NOT NULL DEFAULT '{}',
+  n INTEGER NOT NULL DEFAULT 0, on_ INTEGER NOT NULL, got INTEGER NOT NULL DEFAULT 0, by_id TEXT NOT NULL, got_by TEXT, also TEXT,
+  got_at INTEGER, at INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (family_id, id));
+CREATE TABLE IF NOT EXISTS family_log (family_id TEXT NOT NULL, at INTEGER NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL,
+  item_id TEXT, name TEXT, g REAL);
+CREATE INDEX IF NOT EXISTS idx_family_log_f ON family_log(family_id, at);
 CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 
 -- Pooled, anonymous research (worker/research.js); also created on first use.

@@ -747,6 +747,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='food';rcpOpen('chicken-rice-broccoli');document.getElementById('rcp_cook').click();document.querySelectorAll('.rcp-ck')[0].click();document.querySelectorAll('.rcp-stb')[1].click()",
    read:"({on:rcpCooking('chicken-rice-broccoli'),ing:[0,1].map(i=>rcpCkHas('rcp.cki',i)),step:[0,1].map(i=>rcpCkHas('rcp.cks',i))})",
    also:x=>is(x,{on:true,ing:[true,false],step:[false,true]},'the screen did not read the ticks back')},
+  {name:'A recipe on the shopping list in two portions, one thing ticked in the list',
+   do:"NAV=[];TAB='food';rcpOpen('chicken-rice-broccoli');document.querySelector('[data-k=rcp1]').click();document.getElementById('rcp_shop').click();rcpShopOpen();document.querySelector('#view .rcp-tick[onclick^=\"rcpShopGot(0,\"]').click();viewSet('food.scope','recipes')",   // Food's mode is read as Recipes by the row above
+   read:"({n:recipeShopN('chicken-rice-broccoli'),got:recipeGot(recipeShopItems()[0].key)})",
+   also:x=>is(x,{n:2,got:true},'the list did not read what was chosen')},
   {name:'Analytics on Run, tapped on its switch',
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",
@@ -947,6 +951,11 @@ const CONTROLS=[
    do:"NAV=[];if(SHEET)closeSheet();if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
       "NAV=[{screen:'finish',params:{}}];render();document.querySelectorAll('#view .scale')[1].children[1].click()",
    read:"(privDay(today())||{}).energy", also:x=>is(x,1,'the second answer to Energy')},
+  /* a family's invitation (ui/screen-family.js famCard): «add my items» switched off on the card, then the page reloaded */
+  {name:'«Add my items to it» switched off on a family invitation',
+   do:"localStorage.setItem(FAMKEEP_KEY,JSON.stringify({[CL().user.id]:{me:CL().user.handle,max:5,fam:null,incoming:[{id:'i9',n:2,from:{handle:'olia',name:'Olia',ava:null}}]}}));const was=viewOf('food.scope','log');FAMSEEN=Date.now();ST.food.rshopx={'egg-raw':{at:2,on:1,b:'egg-raw',f:null,t:'',g:0,n:10}};save();viewSet('fam.mine',1);NAV=[];TAB='food';viewSet('food.scope','shop');render();document.getElementById('fam_mine').click();viewSet('food.scope',was);NAV=[];render()",
+   read:"viewOf('fam.mine',1)",
+   also:x=>is(x,0,'the switch did not store off')},
   /* learning the app (ui/guide.js): a tip closed with its ×, then Settings › Learn the app › Tips on screens off.
      The tip is the card a screen draws (guideTip), drawn here because this lifter has long passed Analytics' empty start. */
   {name:'a first-time tip closed with its ×',

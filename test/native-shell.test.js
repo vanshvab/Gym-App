@@ -24,7 +24,7 @@ t('the app carries every file of the website but the website-only ones, each the
   const want = files(PUB).filter(f => !skipped(f)), got = files(WWW).filter(f => f !== 'phone.js' && f !== 'phone-ble.js');
   is(got, want);
   const diff = want.filter(f => !fs.readFileSync(path.join(PUB, f)).equals(fs.readFileSync(path.join(WWW, f))));
-  is(diff, ['index.html', 'js/ui/crew-look.js', 'js/ui/program-send.js', 'js/ui/screen-crew.js'], 'files that differ');
+  is(diff, ['index.html', 'js/ui/crew-look.js', 'js/ui/program-send.js', 'js/ui/screen-crew.js', 'js/ui/screen-family.js'], 'files that differ');
 });
 t('no page of the app builds a shared link from the phone\'s own address', () => {
   const bad = files(WWW).filter(f => f.startsWith('js/') && f.endsWith('.js') && !f.includes('vendor')).filter(f => /location\.origin/.test(fs.readFileSync(path.join(WWW, f), 'utf8')));

@@ -63,6 +63,15 @@ export const ERASE = [
   ['feed_hides',       'DELETE FROM feed_hides WHERE user_id = ?1 OR target_user_id = ?1'],
   ['mod_holds',        'DELETE FROM mod_holds WHERE target_user_id = ?1'],
   ['mod_actions',      'DELETE FROM mod_actions WHERE user_id = ?1'],
+  /* A family goes on without the person (worker/family.js): the one who joined first runs it if they ran it; a family
+     with nobody else in it is gone whole, its list and its changes with it. Their name leaves every line. */
+  ['family_items',     "DELETE FROM family_items WHERE family_id IN (SELECT family_id FROM family_members m WHERE m.user_id = ?1 AND NOT EXISTS (SELECT 1 FROM family_members o WHERE o.family_id = m.family_id AND o.user_id != ?1))"],
+  ['family_log',       "DELETE FROM family_log WHERE user_id = ?1 OR family_id IN (SELECT family_id FROM family_members m WHERE m.user_id = ?1 AND NOT EXISTS (SELECT 1 FROM family_members o WHERE o.family_id = m.family_id AND o.user_id != ?1))"],
+  ['family_invites',   "DELETE FROM family_invites WHERE from_id = ?1 OR to_id = ?1 OR family_id IN (SELECT family_id FROM family_members m WHERE m.user_id = ?1 AND NOT EXISTS (SELECT 1 FROM family_members o WHERE o.family_id = m.family_id AND o.user_id != ?1))"],
+  ['families',         "UPDATE families SET owner_id = (SELECT o.user_id FROM family_members o WHERE o.family_id = families.id AND o.user_id != ?1 ORDER BY o.joined_at LIMIT 1) WHERE owner_id = ?1 AND EXISTS (SELECT 1 FROM family_members o WHERE o.family_id = families.id AND o.user_id != ?1)"],
+  ['families',         'DELETE FROM families WHERE owner_id = ?1'],
+  ['family_items',     "UPDATE family_items SET by_id = 'erased', got_by = CASE WHEN got_by = ?1 THEN NULL ELSE got_by END, also = CASE WHEN also = ?1 THEN NULL ELSE also END WHERE by_id = ?1 OR got_by = ?1 OR also = ?1"],
+  ['family_members',   'DELETE FROM family_members WHERE user_id = ?1'],
   ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invites',          'DELETE FROM invites WHERE host_id = ?1'],

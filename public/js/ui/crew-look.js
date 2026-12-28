@@ -225,6 +225,7 @@ function clFriends(d){
   blocks.push('<div class="k-group">'+uiList([
     uiRow({label:esc(t('crewlook.yourHandle')),raw:true,end:'<span class="cl-mine">@'+usr(me)+'</span>'}),
     uiRow({label:esc(t('profvis.title')),raw:true,pic:uiPic('eye'),onclick:"go('profVis')",chev:true,attr:'id="cl_profvis"'}),
+    typeof famFriendsRow==='function'?famFriendsRow():'',   // the family page (ui/screen-family.js; Ivan, 28 Dec)
     uiRow({label:esc(t('crewlook.add')),raw:true,pic:uiPic('plus'),onclick:'clAddOpen()',chev:true}),
     uiRow({label:esc(t('crewlook.share')),raw:true,pic:uiPic('share'),onclick:'shareInvite()',chev:true})])+
     '<p class="cl-note">'+esc(t('crewlook.shareWhy'))+'</p></div>');

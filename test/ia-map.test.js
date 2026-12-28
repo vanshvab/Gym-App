@@ -36,7 +36,7 @@ const WRITE=process.argv.includes('--write');
 
 const TAB_OF={'Здоровʼя':'health','Спорт':'train','Їжа':'food','Аналітика':'prog','Інше':'me'};
 /* The modes of each tab, from ia.md § 1 (the table of uiScope keys). */
-const MODES={health:[],train:['gym','bike','run','swim','other'],food:['log','strategy','recipes'],
+const MODES={health:[],train:['gym','bike','run','swim','other'],food:['log','strategy','recipes','shop'],
   prog:['all','gym','bike','run','swim','other'],me:[]};
 const MODE_OF={'Зал':'gym','Вело':'bike','Біг':'run','Плавання':'swim','Щоденник':'log','Стратегія':'strategy','Рецепти':'recipes','Загальна':'all'};
 
@@ -114,7 +114,7 @@ const SCREEN_OF={
      gives the mode), the cycle drawn on Health and More, and the beta's own screens */
   'nd-sport-gym':'viewTrain','nd-sport-gym-month':'viewTrain','nd-sport-bike':'viewTrain','nd-sport-run':'viewTrain','nd-sport-swim':'viewTrain','nd-sport-other':'viewTrain',
   'nd-food-strategy':'viewFood','nd-food-recipes':'viewFood',
-  'nd-recipe':'rcp','nd-recipe-two':'rcp','nd-recipe-own':'rcp','nd-recipe-cook':'rcp','nd-recipe-mine':'recipe','nd-recipe-kept':'recipe','nd-recipes-mine':'viewFood','nd-recipes-mine0':'viewFood','nd-recipes-meal':'viewFood','nd-recipes-none':'viewFood','nd-recipes-reset':'viewFood',
+  'nd-recipe':'rcp','nd-recipe-two':'rcp','nd-recipe-own':'rcp','nd-recipe-cook':'rcp','nd-recipe-shop':'viewFood','nd-recipe-shop0':'viewFood','nd-shop-item':'shopitem','nd-fam-shop':'viewFood','nd-fam-card':'viewFood','nd-family':'family','nd-family-none':'family','nd-fam-invite':'faminvite','nd-fam-log':'famlog','nd-fam-item':'famitem','nd-recipe-mine':'recipe','nd-recipe-kept':'recipe','nd-recipes-mine':'viewFood','nd-recipes-mine0':'viewFood','nd-recipes-meal':'viewFood','nd-recipes-none':'viewFood','nd-recipes-reset':'viewFood',
   'sheet:recipe meal':'viewFood','sheet:recipe level':'viewFood','sheet:recipe labels':'rcp','sheet:recipe swap':'rcp',
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
@@ -228,7 +228,7 @@ const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mod
   'nd-sport-edit':{tab:'train',mode:'bike'},'nd-form-home':{tab:'train',mode:'bike'},'nd-gear-in':{tab:'train',mode:'bike'},'nd-gear-off':{tab:'train',mode:'bike'},
   'nd-sport-swim':{tab:'train',mode:'swim'},'nd-sport-other':{tab:'train',mode:'other'},
   'nd-food-strategy':{tab:'food',mode:'strategy'},'nd-food-recipes':{tab:'food',mode:'recipes'},
-  'nd-recipes-mine':{tab:'food',mode:'recipes'},'nd-recipes-mine0':{tab:'food',mode:'recipes'},'nd-recipes-meal':{tab:'food',mode:'recipes'},'nd-recipes-none':{tab:'food',mode:'recipes'},'nd-recipes-reset':{tab:'food',mode:'recipes'},
+  'nd-recipes-mine':{tab:'food',mode:'recipes'},'nd-recipe-shop':{tab:'food',mode:'shop'},'nd-recipe-shop0':{tab:'food',mode:'shop'},'nd-recipes-mine0':{tab:'food',mode:'recipes'},'nd-recipes-meal':{tab:'food',mode:'recipes'},'nd-recipes-none':{tab:'food',mode:'recipes'},'nd-recipes-reset':{tab:'food',mode:'recipes'},
   'sheet:recipe meal':{tab:'food',mode:'recipes'},'sheet:recipe level':{tab:'food',mode:'recipes'},
   'nd-stats-all':{tab:'prog',mode:'all'},'nd-stats-gym':{tab:'prog',mode:'gym'},'nd-stats-bike':{tab:'prog',mode:'bike'},
   'nd-stats-swim':{tab:'prog',mode:'swim'},'nd-stats-other':{tab:'prog',mode:'other'},

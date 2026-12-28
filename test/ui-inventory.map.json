@@ -1226,6 +1226,13 @@
   "block": "setId",
   "view": "як є"
  },
+ "adm-row|button|Family": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "adm-row|button|Health & cycle": {
   "tab": "me",
   "mode": null,
@@ -17389,6 +17396,538 @@
   "block": "doctor",
   "view": "як є"
  },
+ "nd-fam-card|button|Add a product": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Bell pepper, red": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Bell pepper, red, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Broccoli, boiled": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Broccoli, boiled, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Broccoli, raw": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Broccoli, raw, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Cod, raw": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Cod, raw, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Cucumber": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Cucumber, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Egg, whole, raw": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Egg, whole, raw, # pcs: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Ground beef #% lean, raw": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Ground beef #% lean, raw, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Join": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Lemon juice": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Lemon juice, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Not now": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Olive oil": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Olive oil, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|One portion less": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|One portion more": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Rice, brown, raw": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Rice, brown, raw, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Spinach, raw": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Spinach, raw, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Start a new list": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Take Chicken with brown rice and broccoli off th": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Take Cod with broccoli and fresh salad off the l": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Tomato": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|button|Tomato, # g: bought": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|switch|Add my # items to it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|switch|Keep the screen on": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|tab|Diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|tab|Recipes": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|tab|Shopping": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-card|tab|Strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-invite|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "faminvite",
+  "block": "faminvite",
+  "view": "як є"
+ },
+ "nd-fam-invite|button|Invite Kat": {
+  "tab": "food",
+  "mode": null,
+  "screen": "faminvite",
+  "block": "faminvite",
+  "view": "як є"
+ },
+ "nd-fam-invite|button|Send a link": {
+  "tab": "food",
+  "mode": null,
+  "screen": "faminvite",
+  "block": "faminvite",
+  "view": "як є"
+ },
+ "nd-fam-item|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "famitem",
+  "block": "famitem",
+  "view": "як є"
+ },
+ "nd-fam-item|button|Grams": {
+  "tab": "food",
+  "mode": null,
+  "screen": "famitem",
+  "block": "famitem",
+  "view": "як є"
+ },
+ "nd-fam-item|button|Pieces": {
+  "tab": "food",
+  "mode": null,
+  "screen": "famitem",
+  "block": "famitem",
+  "view": "як є"
+ },
+ "nd-fam-item|button|Take off the list": {
+  "tab": "food",
+  "mode": null,
+  "screen": "famitem",
+  "block": "famitem",
+  "view": "як є"
+ },
+ "nd-fam-item|textbox|#fi_q": {
+  "tab": "food",
+  "mode": null,
+  "screen": "famitem",
+  "block": "famitem",
+  "view": "як є"
+ },
+ "nd-fam-log|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "famlog",
+  "block": "famlog",
+  "view": "як є"
+ },
+ "nd-fam-log|button|Put «Soap» back on the list": {
+  "tab": "food",
+  "mode": null,
+  "screen": "famlog",
+  "block": "famlog",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Add a product": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Banana": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Banana, # g: in the bag": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Broccoli, raw": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Broccoli, raw, # g: in the bag": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Egg, whole, raw": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Egg, whole, raw, # pcs: in the bag": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Family: who is in it, invite, leave": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Paper towels": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Paper towels, # pcs: in the bag": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|Start a new list": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|button|What changed": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|tab|Diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|tab|Recipes": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|tab|Shopping": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-fam-shop|tab|Strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-family-none|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family-none|button|Create a family": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family-none|button|Join": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family-none|button|Not now": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family-none|switch|Add my # items to it": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family|button|Invite": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family|button|Leave the family": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family|button|Remove Max from the family": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family|button|Remove Olia from the family": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family|button|Shopping list": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
+ "nd-family|button|Take back the link": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
  "nd-food-edit|button|# – #": {
   "tab": "food",
   "mode": "log",
@@ -21666,6 +22205,13 @@
   "block": "rcp",
   "view": "як є"
  },
+ "nd-recipe-cook|button|Add to shopping list": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
  "nd-recipe-cook|button|Back": {
   "tab": "food",
   "mode": "recipes",
@@ -22219,6 +22765,13 @@
   "block": "rcp",
   "view": "як є"
  },
+ "nd-recipe-own|button|Add to shopping list": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
  "nd-recipe-own|button|Back": {
   "tab": "food",
   "mode": "recipes",
@@ -22317,12 +22870,334 @@
   "block": "rcp",
   "view": "як є"
  },
+ "nd-recipe-shop0|button|Add a product": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop0|button|Choose recipes": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop0|button|Share with family": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop0|tab|Diary": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop0|tab|Recipes": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop0|tab|Shopping": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop0|tab|Strategy": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Add a product": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Bell pepper, red": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Bell pepper, red, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Broccoli, boiled": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Broccoli, boiled, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Broccoli, raw": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Broccoli, raw, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Cod, raw": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Cod, raw, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Cucumber": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Cucumber, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Egg, whole, raw": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Egg, whole, raw, # pcs: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Ground beef #% lean, raw": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Ground beef #% lean, raw, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Lemon juice": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Lemon juice, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Olive oil": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Olive oil, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|One portion less": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|One portion more": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Paper towels": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Paper towels, —: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Rice, brown, raw": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Rice, brown, raw, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Share with family": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Spinach, raw": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Spinach, raw, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Start a new list": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Take Chicken with brown rice and broccoli off th": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Take Cod with broccoli and fresh salad off the l": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Tomato": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|button|Tomato, # g: bought": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|switch|Keep the screen on": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|tab|Diary": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|tab|Recipes": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|tab|Shopping": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop|tab|Strategy": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "nd-recipe-two|button|Add to diary": {
   "tab": "food",
   "mode": "recipes",
   "screen": "rcp",
   "block": "rcp",
   "view": "новий"
+ },
+ "nd-recipe-two|button|Add to shopping list": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
  },
  "nd-recipe-two|button|Back": {
   "tab": "food",
@@ -22464,6 +23339,13 @@
   "block": "viewFood",
   "view": "новий"
  },
+ "nd-recipes-meal|tab|Shopping": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "nd-recipes-meal|tab|Strategy": {
   "tab": "food",
   "mode": "recipes",
@@ -22514,6 +23396,13 @@
   "view": "як є"
  },
  "nd-recipes-mine0|tab|Recipes": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipes-mine0|tab|Shopping": {
   "tab": "food",
   "mode": "recipes",
   "screen": "viewFood",
@@ -22576,6 +23465,13 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "nd-recipes-mine|tab|Shopping": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "nd-recipes-mine|tab|Strategy": {
   "tab": "food",
   "mode": "recipes",
@@ -22631,6 +23527,13 @@
   "screen": "viewFood",
   "block": "viewFood",
   "view": "новий"
+ },
+ "nd-recipes-none|tab|Shopping": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
  },
  "nd-recipes-none|tab|Strategy": {
   "tab": "food",
@@ -22688,6 +23591,13 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "nd-recipes-reset|tab|Shopping": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "nd-recipes-reset|tab|Strategy": {
   "tab": "food",
   "mode": "recipes",
@@ -22701,6 +23611,13 @@
   "screen": "rcp",
   "block": "rcp",
   "view": "новий"
+ },
+ "nd-recipe|button|Add to shopping list": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
  },
  "nd-recipe|button|Back": {
   "tab": "food",
@@ -23323,6 +24240,41 @@
   "mode": null,
   "screen": "shareSports",
   "block": "shareSports",
+  "view": "як є"
+ },
+ "nd-shop-item|button|Back": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "shopitem",
+  "block": "shopitem",
+  "view": "як є"
+ },
+ "nd-shop-item|button|Grams": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "shopitem",
+  "block": "shopitem",
+  "view": "як є"
+ },
+ "nd-shop-item|button|Pieces": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "shopitem",
+  "block": "shopitem",
+  "view": "як є"
+ },
+ "nd-shop-item|button|Take off the list": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "shopitem",
+  "block": "shopitem",
+  "view": "як є"
+ },
+ "nd-shop-item|textbox|#si_q": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "shopitem",
+  "block": "shopitem",
   "view": "як є"
  },
  "nd-slog|button|#": {
@@ -43751,6 +44703,13 @@
   "block": "settings",
   "view": "як є"
  },
+ "settings signed in|button|Family": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "settings signed in|button|Garmin Connect": {
   "tab": "me",
   "mode": null,
@@ -44032,6 +44991,13 @@
   "view": "як є"
  },
  "settings|button|Do not ask": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Family": {
   "tab": "me",
   "mode": null,
   "screen": "settings",
