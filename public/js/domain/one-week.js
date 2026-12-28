@@ -230,11 +230,13 @@ const wkoCapOf=(level,rival)=>{const r=['new','mid','adv'], a=r.indexOf(level), 
    other plan every week is one's own. Our own convention (coordinator's coach call, 28 Dec: "no plan may lose all its
    fast work silently … they take turns by week, the nearer start first"); no source gives the turn. */
 function wkoTurn(sport,date,rival,weekFrom){
-  if(!rival)return true;
+  /* a week that begins after the other plan's start is one's own again */
+  if(!rival||weekFrom>rival.to)return true;
   const first=date<rival.to||date===rival.to&&sport<rival.sport, even=Math.round(dayGap('2026-01-05',weekFrom)/7)%2===0;
   return first?even:!even;
 }
-const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,from,to),calm:wkoCalm(notId),rival:wkoRival(sport,notId)});
+/* from the day before: a fast workout of the Sunday before the first week is beside its Monday */
+const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,addDays(from,-1),to),calm:wkoCalm(notId),rival:wkoRival(sport,notId)});
 
 /* ---------- a plan in force: what the week asks ---------- */
 const wkoSaid=k=>{const d=learnRead().dec[k];return!!(d&&d.choice==='plan')};
@@ -302,10 +304,11 @@ function wkoTurns(p){
   /* the longest run of coming full weeks in which `a` has no fast workout and `b` has one */
   const dry=(a,b)=>{let run=0,best=0;a.weeks.forEach(w=>{if(w.from<from)return;const o=wk(b,w.from);if(full(w)&&full(o)&&!fastW(a,w)&&fastW(b,o)>0){run++;best=Math.max(best,run)}else if(full(w)&&full(o))run=0});return best};
   const dp=dry(p,q), dq=dry(q,p), n=Math.max(dp,dq); if(n<WKO.DRY)return null;
-  /* the one that holds the fast work gives first; the other is then counted with those days free */
-  const lose=dp>=dq?p:q, give=lose===p?q:p, count=(x,weeks)=>weeks.reduce((s,w)=>s+(w.from>=from?fastW(x,w):0),0), hardOn=(x,weeks)=>wkoHeavyOf(x,weeks,from,x.to).filter(y=>y.k==='hard').map(y=>y.date);
+  /* the one that holds the fast work gives first */
+  const lose=dp>=dq?p:q, give=lose===p?q:p, count=(x,weeks)=>weeks.reduce((s,w)=>s+(w.from>=from?fastW(x,w):0),0), shared=cardioMuscles(p.sports[0]).some(m=>cardioMuscles(q.sports[0]).indexOf(m)>=0);
   const g=stpAgain(give,{turns:true}); if(!g||!g.b||!g.b.ok)return null;
-  const kept=hardOn(give,g.patch.weeks), l=stpAgain(lose,{turns:true},{free:hardOn(give,give.weeks).filter(d=>kept.indexOf(d)<0)}); if(!l||!l.b||!l.b.ok)return null;
+  /* the other is counted against the first one's new weeks, not the ones that stand */
+  const l=stpAgain(lose,{turns:true},shared?{was:wkoHeavyOf(give,give.weeks,addDays(from,-1),give.to),will:wkoHeavyOf(give,g.patch.weeks,addDays(from,-1),give.to)}:null); if(!l||!l.b||!l.b.ok)return null;
   const was={[give.sports[0]]:count(give,give.weeks),[lose.sports[0]]:count(lose,lose.weeks)}, will={[give.sports[0]]:count(give,g.patch.weeks),[lose.sports[0]]:count(lose,l.patch.weeks)};
   if(!(will[lose.sports[0]]>was[lose.sports[0]]))return null;
   return{k:'turns',key:key,n:n,dry:lose.sports[0],other:{sport:rv.sport},was:was,will:will,a:p===give?g:l,also:{id:q.id,a:p===give?l:g}};

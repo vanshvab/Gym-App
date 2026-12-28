@@ -10,7 +10,7 @@
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
-  'wkoTurns,wkoUndo,calGymForecast,coach,planToday,wkoRaceNear,wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
+  'wkoTurns,wkoTurn,wkoFor,wkoUndo,calGymForecast,coach,planToday,wkoRaceNear,wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 const T='2026-12-14';                                      // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -91,7 +91,7 @@ t('a reading writes nothing: the state is the same to the letter after every que
 console.log('two plans see each other');
 const sunday=Y=>{person(Y,{});const a=RUN(Y,[1,3,6]);BIKE(Y,[2,4,6]);return both(heavy(Y,a),heavy(Y,Y.stpOn('bike')))};
 t('Sunday chosen in both: no week has the long run and the long ride on one day (before: all 15 weeks did)',()=>eq(sunday(X),[]));
-t('…proved: a plan that does not look at the other one puts both on every Sunday',()=>broken('the other plan is not looked at','one-week.js',"const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,from,to),calm:wkoCalm(notId),rival:wkoRival(sport,notId)});","const wkoFor=(sport,from,to,notId)=>({});",Y=>eq(sunday(Y),[])));
+t('…proved: a plan that does not look at the other one puts both on every Sunday',()=>broken('the other plan is not looked at','one-week.js',"const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,addDays(from,-1),to),calm:wkoCalm(notId),rival:wkoRival(sport,notId)});","const wkoFor=(sport,from,to,notId)=>({});",Y=>eq(sunday(Y),[])));
 const clearOf=Y=>{
   let clear=0;
   PEOPLE.forEach(P=>{
@@ -431,7 +431,7 @@ function gives(Y){
   return seen;
 }
 t('sixty people: the second plan has no hard workout on the day of the first plan\'s long or hard one, nor beside it',()=>{const n=gives(X);ok(n>=100,'too few hard workouts left to prove anything: '+n)});
-t('…proved: with the old price of a shared day (30 and 8), a hard one stands on or beside the other\'s',()=>broken('old price of a shared day','start-plan.js',"(heavy(a.on)?120:0)+(heavy(a.after)?105:0)+(heavy(a.before)?(o&&o.turn?55:105):0)","(heavy(a.on)?30:0)+(heavy(a.after)?8:0)+(heavy(a.before)?8:0)",gives));
+t('…proved: with the old price of a shared day (30 and 8), a hard one stands on or beside the other\'s',()=>broken('old price of a shared day','start-plan.js',"(heavy(a.on)?120:0)+(heavy(a.after)?105:0)+(a.before==='hard'?105:a.before==='long'?(o&&o.turn?55:105):0)","(heavy(a.on)?30:0)+(heavy(a.after)?8:0)+(heavy(a.before)?8:0)",gives));
 /* The fast workouts of a week are one count for all sports: 1 for a beginner, 2 for the middle level, 3 for the
    experienced (WEEK_HARD_CAP), by the higher level of the person's two plans. Counted here per calendar week off both plans' rows; hard = not easy and not the longest. */
 function cap(Y){
@@ -461,6 +461,16 @@ function capNew(Y){
 t('two beginner plans: the fast ride is the week\'s one fast workout, no fast run is added on the free Tuesday',()=>capNew(X));
 t('…proved: counted per plan, the beginner gets a fast run on Tuesday beside the fast ride',()=>broken('fast workouts counted per plan','start-plan.js',"nh=Math.min(fastLeft,","nh=Math.min(9,",capNew));
 
+/* The two beginners again: the ride plan has its longest on Sundays. A run plan counted from a Monday is told about the
+   Sunday before it too, so that nothing fast lands on the Monday after. T is a Monday; the plan's second week begins T+7. */
+function sundayBefore(Y){
+  capNew(Y);const mon=Y.addDays(T,7), sun=Y.addDays(T,6);eq(Y.wdOf(sun),6,'ASSUMPTION BROKEN: not a Sunday');
+  const h=heavy(Y,Y.stpOn('bike'));eq(h[sun],'long','ASSUMPTION BROKEN: the ride\'s longest is not on '+sun);
+  eq(Y.wkoFor('run',mon,Y.addDays(mon,27)).busy[sun],'long','what the run plan is told of the Sunday before its week:');
+}
+t('a plan counted from a Monday sees the other plan\'s Sunday before it',()=>sundayBefore(X));
+t('…proved: when the look starts on the Monday, that Sunday is not seen',()=>broken('the day before the first week is not seen','one-week.js',"busy:wkoBusy(sport,addDays(from,-1),to),calm:","busy:wkoBusy(sport,from,to),calm:",sundayBefore));
+
 console.log('two plans take turns, when the person says so');
 /* The same two beginners. The run plan has no fast run in any week of the fast ride: from the week of 11 Jan that is
    more than three weeks running. By the rule nothing changes by itself: either plan asks once, with the fast workouts both
@@ -489,6 +499,18 @@ function turns(Y){
   Y.wkoLeave(Y.wkoTurns(Y.stpOn('bike')));eq([Y.wkoTurns(Y.stpOn('bike')),Y.wkoTurns(Y.stpOn('run'))],[null,null],'after "as planned":');
 }
 t('a plan with no fast workout for weeks beside the other: asked once with what is and what would be; yes makes them take turns by week, Undo puts both back',()=>turns(X));
+/* Whose week, by the calendar. Monday 1 Feb 2027 is 56 weeks after Monday 5 Jan 2026 (even), 8 Feb is 57 (odd). A run
+   to 13 Feb beside a ride to 20 Jun: the run starts sooner and has the even weeks, the ride the odd ones. The week of
+   15 Feb begins after the run's start: the ride has every week again. */
+function whose(Y){
+  const run={sport:'run',to:'2027-02-13'}, ride={sport:'bike',to:'2027-06-20'};
+  eq([Y.wkoTurn('run',run.to,ride,'2027-02-01'),Y.wkoTurn('bike',ride.to,run,'2027-02-01')],[true,false],'the week of 1 Feb:');
+  eq([Y.wkoTurn('run',run.to,ride,'2027-02-08'),Y.wkoTurn('bike',ride.to,run,'2027-02-08')],[false,true],'the week of 8 Feb:');
+  eq([Y.wkoTurn('bike',ride.to,run,'2027-02-15'),Y.wkoTurn('bike',ride.to,run,'2027-02-22')],[true,true],'after the run\'s start:');
+  eq(Y.wkoTurn('bike',ride.to,null,'2027-02-01'),true,'with no other plan:');
+}
+t('whose week it is: the nearer start has the even weeks, the other the odd ones, and after the first start every week is the later plan\'s own',()=>whose(X));
+t('…proved: when the other plan\'s start is not looked at, the later plan keeps giving up every second week after it',()=>broken('the weeks after the other start','one-week.js',"if(!rival||weekFrom>rival.to)return true;","if(!rival)return true;",whose));
 t('…proved: when a plan that agreed keeps its fast work every week, both stand in one week',()=>broken('agreed turns are not kept','start-plan.js',"fastLeft=theirWeek?0:Math.max(0,","fastLeft=Math.max(0,",turns));
 t('…proved: when the weeks without fast work are not counted, nothing is asked',()=>broken('the dry weeks are not counted','one-week.js',"n=Math.max(dp,dq); if(n<WKO.DRY)return null;","n=0; if(n<WKO.DRY)return null;",turns));
 t('…proved: when the plan page leaves the question out, nobody is asked',()=>broken('the page does not ask','start-plan.js',"wkoAsk(p,['cut','pull','turns'])","wkoAsk(p,['cut','pull'])",turns));

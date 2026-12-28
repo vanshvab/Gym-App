@@ -174,9 +174,9 @@ function stpPick(free,n,h,ld,legs,race,no,o){
   let best=null;
   const shut=d=>{const a=at&&at(d);return!!a&&(a.on==='race'||a.after==='race')}, /* a hard one left out costs 100: on the day of another sport's long or hard work, or beside it, it is not planned
      at all when no other day is free — that workout is an easy one instead (coordinator's call for Ivan, 28 Dec) */
-    /* the day before another sport's long or hard one is never taken; the day after one only in a week the two plans
-       agreed is this plan's turn (o.turn, domain/one-week.js wkoTurns) */
-    other=d=>{const a=at&&at(d);return!a?0:(heavy(a.on)?120:0)+(heavy(a.after)?105:0)+(heavy(a.before)?(o&&o.turn?55:105):0)+(a.before==='race'?20:0)};
+    /* the day of another sport's long or hard one, the day before one and the day after a hard one are never taken; the
+       day after its longest only in a week the two plans agreed is this plan's turn (o.turn, domain/one-week.js wkoTurns) */
+    other=d=>{const a=at&&at(d);return!a?0:(heavy(a.on)?120:0)+(heavy(a.after)?105:0)+(a.before==='hard'?105:a.before==='long'?(o&&o.turn?55:105):0)+(a.before==='race'?20:0)};
   const ok=d=>d!==no&&(ld==null||!stpAfter(d,ld)&&!(firm&&stpAfter(ld,d)))&&!(race!=null&&race-d<3)&&!shut(d), cost=d=>(like!=null&&d!==like?40:0)+(stpLeg(d,legs)?20:0)+(ld!=null&&stpAfter(ld,d)?6:0)+other(d);
   for(let m=0;m<1<<free.length;m++){
     const set=free.filter((_,i)=>m>>i&1); if(set.length!==n)continue;
@@ -475,9 +475,15 @@ function stpHeld(p,mon){
 }
 /* The coming weeks counted again from what was done: the days ahead of this week, and every week after. What is behind
    stays as it was planned. change: {date, days, size, longOn, fast}. null when there is nothing to count from or no way to the date. */
-/* What another sport holds, without its fast workouts of the days in `free`: the look ahead of an offer in which the
-   other plan gives those up (wkoTurns). */
-function stpBusyLess(busy,free){if(!free)return busy;const o=Object.assign({},busy);free.forEach(d=>{if(o[d]==='hard')delete o[d]});return o}
+/* What another sport holds, as it would be once another plan is counted again: its long and hard days as they stand
+   (`was`) taken out and those of its new weeks (`will`) put in. The look ahead of an offer for two plans (wkoTurns). */
+function stpBusySwap(busy,x){
+  if(!x||!x.was)return busy;
+  const o=Object.assign({},busy), rank={hard:1,long:2,race:3};
+  x.was.forEach(y=>{if(o[y.date]===y.k)delete o[y.date]});
+  x.will.forEach(y=>{if(rank[y.k]>(rank[o[y.date]]||0))o[y.date]=y.k});
+  return o;
+}
 /* Full weeks in a row right before week i of the plan: not lighter, not of the taper. A recount in the plan's lighter
    week, lined up with another plan's lighter weeks, made six full weeks in a row (check 1 on the "yes" path, 28 Dec). */
 function stpFullRun(p,i){let n=0;for(let k=i-1;k>=0;k--){const w=p.weeks[k];if(!w||w.light||w.phase==='taper')break;n++}return n}
@@ -499,7 +505,7 @@ function stpAgain(p,change,x){
   if(!G||!(B.week>0)||!B.acts.length||!(B.kmh>0))return null;
   const i=begun?stpWeekOf(p,T):0, by=stpBy(sp,T,c.own.aim), race=String(p.race||'').slice(2), done=begun?stpDone(sp,mon,T):0;
   const day=begun?(stpActs(sp,T,T).length?addDays(T,1):T):from, last=f=>[].concat(...p.weeks.map(w=>(w.slots||[]).filter(f).map(s=>addDays(w.from,s.d)))).filter(d=>d<day).pop()||'';
-  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:stpBusyLess(wkoBusy(sp,from,c.date),x&&x.free),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),turns:c.turns,by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
+  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:stpBusySwap(wkoBusy(sp,addDays(from,-1),c.date),x),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),turns:c.turns,by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(p.goal.up>0)b.weeks=stfTrail(b.weeks,p.goal.km,p.goal.up);
   if(base){b.weeks=b.weeks.slice(0,Math.max(1,p.weeks.length-i));b.ok=true;c.date=p.to}
