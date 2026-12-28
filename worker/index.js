@@ -2315,7 +2315,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'messages/edit', auth: 'user', handler: async ({ env, body, me }) => {
     const held = await modRefusal(env, me); if (held) return held;
     const e = editText(body); if (e.error) return e.error;
-    if (sexualText(e.text)) return fail('text.sexual');
+    const words = wordsRefused(e.text); if (words) return fail(words);
     if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
     return msgEdit(env, me, body, e.text, { canMessage });
   } },
