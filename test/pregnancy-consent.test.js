@@ -37,7 +37,7 @@ async function world(name,v,seed){
     return r.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(d,'base64')).toString():d};
   const row=()=>W.DB.db.prepare("SELECT granted,v FROM consents WHERE user_id=? AND kind='cycle'").get(a.id)||null;
   const sw=async()=>{await p.screen("if(SHEET)closeSheet();NAV=[{screen:'settings'},{screen:'setHealth'}]",'#view [data-cycle="pg"]');await p.page.click('#view [data-cycle="pg"]');await p.page.waitForTimeout(300)};
-  const sheet=()=>p.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');return s?{kind:s.getAttribute('data-consent'),again:s.hasAttribute('data-again'),text:s.innerText}:null});
+  const sheet=()=>p.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');const d=s&&s.querySelector('details');return s?{kind:s.getAttribute('data-consent'),again:s.hasAttribute('data-again'),text:s.innerText,more:!!(d&&d.open)}:null});
   must(/2026-11-14/.test(stored()),'ASSUMPTION BROKEN: her cycle is not in the account to begin with');
   return{W,a,p,stored,row,sw,sheet,end:async()=>{await p.browser.close();p.srv.close()}};
 }
@@ -48,7 +48,7 @@ async function world(name,v,seed){
     await X.sw();
     const s=await X.sheet();
     is([s&&s.kind,s&&s.again],['cycle',true]);
-    must(/pregnancy/i.test(s.text)&&/Friends never see it/.test(s.text),'the question does not name what is new: '+s.text);
+    must(/pregnancy/i.test(s.text)&&/Friends do not see it/.test(s.text)&&/whole cycle leaves the account/.test(s.text)&&!s.more,'the question does not name what is new: '+s.text);
     is(await X.p.page.evaluate("[PRIV.pg,pregNow()]"),[null,false]);
     must(!/"pg"/.test(X.stored()),'her word is in the account before her answer');
   });
@@ -82,6 +82,9 @@ async function world(name,v,seed){
   await t('a yes under wording 1 with a file\'s mark already in the records: asked at the start',async()=>{
     await X.p.page.reload({waitUntil:'load'});
     await X.p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"][data-again]',{timeout:10000});
+    /* meanwhile the server kept the new mark out of the account, and the phone still has it */
+    must(!/"preg":true/.test(X.stored()),'a new mark reached the account under wording 1');
+    is(await X.p.page.evaluate("PRIV.preg"),{'2026-11-14':true},'the phone lost its mark');
     await X.p.page.click('#scrim .cnsheet [data-yes]');
     await X.p.page.waitForFunction(()=>CL().consent.cycle.v==='2',null,{timeout:8000});
     is(X.row(),{granted:1,v:'2'});

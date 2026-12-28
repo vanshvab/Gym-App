@@ -147,9 +147,10 @@ t('stored: the account takes it only inside the cycle, which the server keeps on
   const W=path.join(ROOT,'worker'), files=fs.readdirSync(W).filter(f=>/\.js$/.test(f));
   ok(files.length>20,'ASSUMPTION BROKEN: the worker was not read');
   const src=f=>fs.readFileSync(path.join(W,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
-  /* a state's cycle is opened in one place, the list for whoever she let see it; nothing names the mark or her word */
-  is(files.filter(f=>/\bst(ate)?\.cycle\b|\.cycle\.(periods|days|pg|has|ask)\b/.test(src(f))).sort(),['own-data.js'],'files of the server that open the cycle of a state');
-  is(files.filter(f=>/\.preg\b|\.pg\b|pregn/i.test(src(f))).sort(),[],'files of the server that name a pregnancy');
+  /* a state's cycle is opened in two places, the cut (consent.js) and the list for whoever she let see it (own-data.js); nothing names the mark or her word */
+  is(files.filter(f=>/\bst(ate)?\.cycle\b|\.cycle\.(periods|days|pg|has|ask)\b/.test(src(f))).sort(),['consent.js','own-data.js'],'files of the server that open the cycle of a state');   // consent.js only takes out, own-data.js lists for Claude
+  /* consent.js: the cut itself, and the line that keeps a pregnancy out under a yes that did not name one */
+  is(files.filter(f=>/\.preg\b|\.pg\b|pregn/i.test(src(f))).sort(),['consent.js'],'files of the server that name a pregnancy');
 });
 t('AI: what Claude is given of the cycle, when she lets her own Claude see it, has no mark and no word of hers',async()=>{
   const {cycleOut}=await import(path.join(ROOT,'worker','own-data.js'));

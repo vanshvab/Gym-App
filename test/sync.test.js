@@ -142,7 +142,7 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     /* An account that said yes to keeping a copy (worker/consent.js; the gate itself: test/worker-consent.test.js). */
     DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
     /* and to keeping the cycle in it, its own consent (GDPR Art. 9; the gate: test/worker-consent.test.js) */
-    if(!(wo&&wo.cycle===false))DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','cycle','1');
+    if(!(wo&&wo.cycle===false))DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','cycle','2');   // wording 2: it names a pregnancy (28 Dec)
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
     return{env,DB,token,dev:o=>device(worker,env,token,o)};

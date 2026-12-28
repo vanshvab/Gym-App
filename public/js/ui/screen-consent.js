@@ -46,12 +46,27 @@ function consentCopyList(again){
     return uiRow({raw:true,cls:'wk-wrap',pic:cnIcon(g.ic,g.hue),label:esc(t(x[0])),sub:esc(t(x[1])),attr:'data-copy="'+g.k+'"'})});
   return again?uiList(rows(g=>g.fresh),t('consent.copy.new'))+uiList(rows(g=>!g.fresh),t('consent.copy.rest')):uiList(rows(()=>true),t('consent.sync.what'));
 }
+/* The cycle's question asked again for a pregnancy, in the shape of the permission sheets of 28 Dec (ui/screen-say.js
+   sayAsk, the same classes): a title, one line, three short rows with their pictures, the rest behind "More". What the
+   second button does to the whole cycle stands by it, always in sight. */
+function consentPgHtml(){
+  const row=(ic,k)=>'<li>'+icon(ic,22)+'<span>'+esc(t(k))+'</span></li>';
+  return'<div class="cnsheet syas" data-consent="cycle" data-again><h3>'+esc(t('consent.cycle.pgTitle'))+'</h3>'+
+    '<p class="cnpgl">'+esc(t('consent.cycle.pgLead'))+'</p>'+
+    '<ul>'+row('calendar','consent.cycle.pg1')+row('crew','consent.cycle.pg2')+row('lock','consent.cycle.pg3')+'</ul>'+
+    '<details class="symore"><summary>'+esc(t('consent.cycle.pgMoreT'))+icon('down',16)+'</summary><p>'+esc(t('consent.cycle.pgMore'))+'</p>'+
+      '<a class="tiny cnlink" href="/privacy.html" target="_blank" rel="noopener">'+esc(t('consent.privacy'))+'</a></details>'+
+    uiStack(uiBtn(t('consent.cycle.yes'),"consentAnswer('cycle',true,this)",'primary',' data-yes'),
+      uiBtn(t('consent.cycle.pgNo'),"consentAnswer('cycle',false,this)",'',' data-no'),
+      '<p class="cnpgn">'+esc(t('consent.cycle.pgStay'))+'</p>')+'</div>';
+}
 function consentHtml(kind){
   const sync=kind==='sync', again=sync&&syncAskAgain(), pg=kind==='cycle'&&cycleAskAgain();
-  const k=pg?['','','consent.cycle.pgWhat','consent.cycle.pgStay','consent.cycle.pgUndo',null,'consent.cycle.yes','consent.cycle.pgNo']:CONSENT_K[kind];
-  return'<div class="cnsheet" data-consent="'+kind+'"'+(again||pg?' data-again':'')+'>'+uiStack(
-    '<h3>'+esc(t(again?'consent.sync.againTitle':pg?'consent.cycle.pgTitle':k[0]))+'</h3>',
-    '<p class="sm">'+esc(t(again?'consent.sync.again':pg?'consent.cycle.pgLead':k[1]))+'</p>',
+  if(pg)return consentPgHtml();
+  const k=CONSENT_K[kind];
+  return'<div class="cnsheet" data-consent="'+kind+'"'+(again?' data-again':'')+'>'+uiStack(
+    '<h3>'+esc(t(again?'consent.sync.againTitle':k[0]))+'</h3>',
+    '<p class="sm">'+esc(t(again?'consent.sync.again':k[1]))+'</p>',
     sync?consentCopyList(again):'<p class="sm cnfact">'+esc(t(k[2]))+'</p>',
     '<p class="sm cnfact">'+esc(t(k[3]))+'</p>',
     '<p class="tiny dim">'+esc(t(k[4]))+'</p>',

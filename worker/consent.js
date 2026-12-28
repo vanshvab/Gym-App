@@ -132,6 +132,32 @@ export function cycleCut(o) {
 /* A stored or arriving state without the cycle: {cut, data}. `data` is the same
    text when there was nothing to take out. null: the state cannot be read. */
 export const withoutCycle = (enc, data) => withoutPart(cycleCut, enc, data);
+/* A pregnancy under a yes to the cycle whose wording did not name one (wording 1; 2 names it, 28 Dec): the gate stands
+   here too, not in the app alone. Her own word (cycle.pg) and its stamp are not kept. A period's mark is kept only
+   where the account's copy already carries it: such a mark was there before wording 2, and taking it out would lose
+   a record she has; a new one waits for her yes. `had`: the first days marked in the stored copy. */
+export const CYCLE_PG_V = 2;
+const pregList = o => (isObj(o) && isObj(o.cycle) && Array.isArray(o.cycle.periods) ? o.cycle.periods : []).filter(p => isObj(p) && p.preg === true);
+export function pregCut(o, had) {
+  if (!isObj(o)) return false;
+  let cut = false;
+  if (isObj(o.cycle) && 'pg' in o.cycle) { delete o.cycle.pg; cut = true; }
+  if (isObj(o.stamps) && 'cycle.pg' in o.stamps) { delete o.stamps['cycle.pg']; cut = true; }
+  pregList(o).forEach(p => { if (!(had && had.has(String(p.id || p.date)))) { p.preg = false; cut = true; } });
+  return cut;
+}
+export const withoutPreg = (enc, data, had) => withoutPart(o => pregCut(o, had), enc, data);
+export async function pregMarks(enc, data) {
+  if (!data) return new Set();
+  try { return new Set(pregList(JSON.parse(await stateText(enc, data))).map(p => String(p.id || p.date))); } catch { return new Set(); }
+}
+/* The wording a yes was given to, as a number; 0 without a yes. */
+export async function consentVersion(env, userId, kind) {
+  if (!userId) return 0;
+  await consentTables(env);
+  const r = await env.DB.prepare('SELECT granted, v FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, kind).first();
+  return r && r.granted ? (+r.v || 1) : 0;
+}
 async function withoutPart(cut, enc, data) {
   let o;
   try { o = JSON.parse(await stateText(enc, data)); } catch { return null; }
