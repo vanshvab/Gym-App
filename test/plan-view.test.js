@@ -49,9 +49,9 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
     /* 3 — the page only reads: a tap opens the exercise's sets and changes nothing */
     const before=await a.value("JSON.stringify(ST.mesos.find(x=>x.id==='"+id+"'))");
     const n0=want[0][0].split(':')[1]|0;
-    is(await a.value("document.querySelectorAll('.plvday .plrow2').length"),0,lang+': every exercise starts closed');
+    is(await a.value("document.querySelectorAll('.plvday .setrow').length"),0,lang+': every exercise starts closed');
     await tap('.plxe[data-slot="0.0"] .plx-hb',350);
-    is(await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .plrow2:not(.plwarm)').length"),n0,lang+': a tap opens its sets, this week\'s number');
+    is(await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .setrow:not(.plwarm)').length"),n0,lang+': a tap opens its sets, this week\'s number');
     is(await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] button:not(.plx-hb)').length"),0,lang+': opened on the page, nothing in it can be changed');
     is(await a.value("JSON.stringify(ST.mesos.find(x=>x.id==='"+id+"'))"),before,lang+': opening it changed nothing in the program');
     await a.value("(render(),1)");await p.waitForTimeout(200);
@@ -66,7 +66,7 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
     is(await a.value("NAV.map(n=>n.screen)"),['plans','planView','planEdit'],lang+': Edit opens the cards to change');
     is(await a.value("document.getElementById('plesave').classList.contains('k-idle')"),true,lang+': nothing changed, Save is not offered');
     await tap('.plxe[data-slot="0.0"] [data-act="addset"]',300);
-    is([await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .plrow2:not(.plwarm)').length"),await a.value("document.getElementById('plesave').classList.contains('k-idle')")],[n0+1,false],lang+': Add set adds a row and Save shows');
+    is([await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .setrow:not(.plwarm)').length"),await a.value("document.getElementById('plesave').classList.contains('k-idle')")],[n0+1,false],lang+': Add set adds a row and Save shows');
     await tap('.k-back',350);
     is(await a.value("!!document.querySelector('#scrim .sheet')&&NAV[NAV.length-1].screen"),'planEdit',lang+': Back with a change asks first');
     await a.value("window.__ok()");await p.waitForTimeout(350);
@@ -74,19 +74,19 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
     await tap('#plvedit',350);
     /* the workout's own set-type sheet: set 1 made a warm-up moves it in front, and the plan keeps the count */
     const wu0=await a.value("planWarmReps(plvEditM(),0,0).length");
-    await tap('.plxe[data-slot="0.0"] .plrow2:not(.plwarm) .n',350);
+    await tap('.plxe[data-slot="0.0"] .setrow:not(.plwarm) .n',350);
     await tap('#scrim [data-type="warm"]',300);
     is([await a.value("ST.mesos.find(x=>x.id==='"+id+"').days[0].slots[0].wu"),await a.value("(function(){const m=plvEditM();return plannedSets(m,0,0,viewWeek(m))})()")],[wu0+1,n0-1],lang+': a working set turned warm-up: one warm-up more, one working set less');
     /* a set swiped away goes at once and comes back from the toast */
-    const nNow=await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .plrow2:not(.plwarm)').length");
-    await a.value("(askDel(document.querySelector('.plxe[data-slot=\"0.0\"] .plrow2:not(.plwarm)').dataset.del),1)");await p.waitForTimeout(250);
-    is(await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .plrow2:not(.plwarm)').length"),nNow-1,lang+': a swiped set is gone at once');
+    const nNow=await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .setrow:not(.plwarm)').length");
+    await a.value("(askDel(document.querySelector('.plxe[data-slot=\"0.0\"] .setrow:not(.plwarm)').dataset.del),1)");await p.waitForTimeout(250);
+    is(await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .setrow:not(.plwarm)').length"),nNow-1,lang+': a swiped set is gone at once');
     await a.value("(function(){const b=document.querySelector('#island .iact');if(b)b.click();return !!b})()");await p.waitForTimeout(250);
-    is(await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .plrow2:not(.plwarm)').length"),nNow,lang+': Undo in the toast brings it back');
+    is(await a.value("document.querySelectorAll('.plxe[data-slot=\"0.0\"] .setrow:not(.plwarm)').length"),nNow,lang+': Undo in the toast brings it back');
     /* the last set to failure: F on the last row only */
-    await tap('.plxe[data-slot="0.0"] .plrow2:not(.plwarm):last-child .n',350);
+    await tap('.plxe[data-slot="0.0"] .setrow:not(.plwarm):last-child .n',350);
     await tap('#scrim [data-type="fail"]',300);
-    is([await a.value("JSON.stringify(ST.mesos.find(x=>x.id==='"+id+"').days[0].slots[0].tech)"),await a.value("[...document.querySelectorAll('.plxe[data-slot=\"0.0\"] .plrow2:not(.plwarm) .n')].map(b=>b.textContent).join('')")],[JSON.stringify({kind:'fail',scope:'last'}),Array.from({length:n0-2},(_,i)=>i+1).join('')+'F'],lang+': to failure on the last set marks the last row F');
+    is([await a.value("JSON.stringify(ST.mesos.find(x=>x.id==='"+id+"').days[0].slots[0].tech)"),await a.value("[...document.querySelectorAll('.plxe[data-slot=\"0.0\"] .setrow:not(.plwarm) .n')].map(b=>b.textContent).join('')")],[JSON.stringify({kind:'fail',scope:'last'}),Array.from({length:n0-2},(_,i)=>i+1).join('')+'F'],lang+': to failure on the last set marks the last row F');
     /* a superset from the exercise's ⋯, the workout's sheet */
     await tap('.plxe[data-slot="0.0"] .plx-more',350);await tap('#scrim [data-act="ss"]',350);await tap('#scrim [data-pair="1"]',350);
     is(await a.value("(function(){const d=ST.mesos.find(x=>x.id==='"+id+"').days[0];return !!d.slots[0].ss&&d.slots[0].ss===d.slots[1].ss})()"),true,lang+': pairing two exercises makes them one superset');
