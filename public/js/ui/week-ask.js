@@ -6,7 +6,7 @@ const WKA_KINDS=['clash','turns','total','cut','gym','pull'];
 function wkaCard(p,a,from){
   const sc=p.sports[0], b=(k,go,cls)=>uiBtn(t(k),"wkaDo('"+sc+"','"+go+"'"+(from?",'"+a.k+"'":'')+')',cls), day=d=>fmtDate(d,{weekday:'long',day:'numeric',month:'short'});
   const card=(h,say,btn)=>'<div class="card spl-ask" id="'+(from?'spl_other':'spl_week')+'" role="status"><h3>'+esc(h)+'</h3>'+say.filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<div class="spl-two">'+btn.join('')+'</div></div>';
-  const keep=b('wko.keep','leave',a.a||a.k==='total'?'':'primary');
+  const keep=b('wko.keep','leave',a.a||a.k==='total'||a.k==='pull'?'':'primary');
   if(a.k==='clash'){
     const race=a.other.kind==='race', sport=smoName(a.other.sport);
     return card(t(race?'wko.raceT':'wko.clashT'),[from?t('wko.raceOther',{plan:smoName(sc),day:day(a.start)}):race?t('wko.clashRace',{sport:sport,day:day(a.start)}):t(a.kind==='long'?'wko.clashLong':'wko.clashHard',{day:day(a.date),sport:sport}),
