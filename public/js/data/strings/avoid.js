@@ -51,7 +51,7 @@ strings('avoid',{
   whereSub:        ['Takes out movements with these main muscles: {m}. The rest stay, even if they load this place','Прибирає вправи, де основні мʼязи: {m}. Решта лишається, навіть якщо вантажить це місце'],
   about:           ['The app makes no diagnosis and treats nothing. It chooses by a movement\'s main muscles, not by the joint, so some movements that load a marked place stay in your plan. When you pick a movement, the list marks many of them, but not all. If the pain is sharp, spreads or does not pass, see a doctor, not an app.',
                     'Застосунок не ставить діагнозів і не лікує. Він вибирає за основними мʼязами вправи, а не за суглобом, тому частина вправ, що вантажать позначене місце, лишається в плані. У списку вибору багато з них позначено, але не всі. Якщо біль гострий, віддає кудись або не минає, — це до лікаря, а не до застосунку.'],
-  note:            ['This movement will not be suggested until you take the mark off in Profile.','Ця вправа не пропонуватиметься, доки позначку не знято у профілі.'],
+  note:            ['This movement will not be suggested until you take the mark off in More → My body.','Ця вправа не пропонуватиметься, доки позначку не знято в «Інше → Моє тіло».'],
   empty:           ['The place is empty: this movement loads a marked place ({area}).','Місце порожнє: ця вправа вантажить позначене місце ({area}).'],
   emptyNone:       ['The place is empty: this movement loads a marked place ({area}), and there is no other one for the same muscles that does not.','Місце порожнє: ця вправа вантажить позначене місце ({area}), а іншої на ті самі мʼязи, що його не вантажить, немає.'],
   stopped:         ['Stopped: it hurts.','Спинено: болить.'],

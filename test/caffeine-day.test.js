@@ -10,8 +10,8 @@
    coffee row — USDA SR Legacy fdcId 171890, data/foods.js), with names as a
    person types them. Every expected figure is worked out by hand in the comment
    beside it from the table in docs/science/sources.md (S115–S117), never read off
-   the code. The nights in the Patterns tests are the owner's real Garmin nights
-   (test/fixtures/real/garmin-ivan-anon.json).
+   the code. The nights in the Patterns tests are a Garmin nights
+   (test/fixtures/made/garmin.json).
 
      node test/caffeine-day.test.js                                           */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -26,7 +26,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/supp.js',
   /* the card and its sheet, drawn as strings (no DOM: kit.js guards its listeners) */
   'ui/icons.js','ui/kit.js','ui/screen-supps.js'];
-const GARMIN=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const GARMIN=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 
 function boot(nowIso){
   const NOW=new Date(nowIso).getTime();
@@ -189,10 +189,10 @@ t('Rule E: a stack dose already late says it once, not twice with the coffee',()
 });
 
 /* ---------- the Patterns card on Health (recovery.js) ----------
-   The owner's real nights. The 90 days up to the newest night are split: the
+   The nights of the watch fixture. The 90 days up to the newest night are split: the
    days before the 8 shortest following nights get a coffee at 18:00 (late
    against 23:00), the others a coffee at 09:00. The expected sentence carries
-   the means of those real nights, computed here by hand from the fixture. */
+   the means of those nights, computed here by hand from the fixture. */
 function withNights(A,late){
   A.ST.daily=JSON.parse(JSON.stringify(GARMIN.days));
   const last=Object.keys(A.ST.daily).sort().pop();
@@ -357,12 +357,15 @@ t('no double count: a dose is the supplement\'s tick, a pre-workout without a fi
   is(A.caffeineDay(DAY).mg,0,'marked not taken: off the card');
   is(A.suppTaken(pill.id,DAY),false,'the same tick in Supplements');
 });
-t('the catalogue\'s caffeine counts by its dose, 200 mg, at its own time',()=>{
+t('caffeine from the ready list counts by its usual 200 mg until the person sets theirs, then by theirs, at its own time',()=>{
   const A=boot(DAY+'T18:00:00');
   A.suppAdd('caffeine'); A.suppSet('caffeine',{time:'10:00'});
   A.suppMark('caffeine',DAY,true);
-  const c=A.caffeineDay(DAY);
+  let c=A.caffeineDay(DAY);
   is([c.mg,c.last],[200,'10:00']);
+  A.suppSet('caffeine',{dose:'100 mg'}); is(A.caffeineDay(DAY).mg,100,'typed before 28 Dec');
+  is(A.suppReadySave('caffeine',{amount:0.15,unit:'g',times:['10:00'],days:'all'}),true); c=A.caffeineDay(DAY); is([c.mg,c.last],[150,'10:00']);
+  is(A.suppReadySave('caffeine',{amount:2,unit:'tsp',times:['10:00'],days:'all'}),true); is(A.caffeineDay(DAY).mg,0,'a spoon is not turned into milligrams');
 });
 t('a serving of caffeine past 1 200 mg in the supplement form is a typing slip: refused',()=>{
   const A=boot(DAY+'T18:00:00');

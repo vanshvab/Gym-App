@@ -13,13 +13,12 @@
    A target muscle gets 1 set, an assisting one 0.5 (IND_SET, S20).
 
    Expected values are worked out here by hand, never read off volumeOf().
-   Ivan's real export (test/fixtures/real/hevy-ivan-full-anon.csv, 145
-   workouts, 49 calendar weeks) logs two of the 36, counted off the CSV rows:
-     Bent Over Row (Barbell)  79 work sets   erectors +79 × 0.5 = +39.5
-     Deadlift (Barbell)        6 work sets   quads    + 6 × 0.5 = + 3
-   Nothing else in his history moves.
-
-     node test/catalogue-review-1220.test.js                                   */
+   A Hevy export (test/fixtures/made/hevy-full.csv, 202
+   workouts, 53 calendar weeks) logs two of the 36, counted off the CSV rows:
+     Bent Over Row (Barbell)  90 work sets   erectors +90 × 0.5 = +45
+     Deadlift (Barbell)        2 work sets   quads    + 2 × 0.5 = + 1
+   Nothing else in that history moves.
+*/
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
@@ -87,9 +86,9 @@ const SPEC={
 };
 
 const A=boot();
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 A.hevyImport(CSV);
-ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 workouts');
+ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: the export imports 202 workouts');
 Object.keys(SPEC).forEach(id=>ok(A.exById(id),'ASSUMPTION BROKEN: no catalogue entry '+id));
 
 const sets=n=>Array.from({length:n},()=>({w:40,reps:10,done:true}));
@@ -126,7 +125,7 @@ t('Band Deadlift stays as decision D9 left it: glutes the target',()=>{
   const e=A.exById('s_band_deadlift'); is([e.pri,e.sec],[['glutes'],['hams','erectors']]);
 });
 
-/* ---- Ivan's real history, before and after ---- */
+/* ---- an imported history, before and after ---- */
 function csvRows(text){
   const out=[];let row=[],f='',q=false;
   for(let i=0;i<text.length;i++){const c=text[i];
@@ -147,13 +146,13 @@ function withBefore(fn){
 const diff=(a,b)=>{const o={};['dir','ind'].forEach(t=>{const d={};new Set(Object.keys(a[t]).concat(Object.keys(b[t]))).forEach(k=>{
   const x=+((a[t][k]||0)-(b[t][k]||0)).toFixed(6);if(x)d[k]=x});o[t]=sorted(d)});return o};
 
-t('the history the expectations were worked out on: 79 barbell rows, 6 deadlifts',()=>{
-  is([ROW,DL],[79,6]);
+t('the history the expectations were worked out on: 90 barbell rows, 2 deadlifts',()=>{
+  is([ROW,DL],[90,2]);
 });
-t('Ivan\'s history: erectors +39.5 from the barbell row, quads +3 from the deadlift, nothing else',()=>{
+t('that history: erectors +45 from the barbell row, quads +1 from the deadlift, nothing else',()=>{
   const after=A.volumeOf(A.ST.sessions), before=withBefore(()=>A.volumeOf(A.ST.sessions));
   is(diff(after,before),{dir:{},ind:{erectors:ROW*0.5,quads:DL*0.5}});
-  is([ROW*0.5,DL*0.5],[39.5,3]);
+  is([ROW*0.5,DL*0.5],[45,1]);
 });
 
 console.log('');

@@ -231,7 +231,7 @@ strings('crew',{
   'vis.teen':   ['Show me in Active athletes', 'Показувати мене серед активних атлетів'],
   'vis.teenSub':['Off until you turn it on. Friends of friends can find you either way, and the list of people from your city never shows you.', 'Вимкнено, доки ти не ввімкнеш. Друзі друзів знаходять тебе й так, а в списку людей з твого міста тебе не буде ніколи.'],
   'vis.confirm':['Confirm', 'Підтвердити'],
-  'vis.later':  ['You can change it any time in Settings → Privacy', 'Змінити можна будь-коли: Налаштування → Приватність'],
+  'vis.later':  ['You can change it any time in Settings → Access and privacy', 'Змінити можна будь-коли: Налаштування → Доступи і приватність'],
   'vis.privacy':['Privacy', 'Приватність'],
   'vis.settings':['Settings', 'Налаштування'],
   /* people who asked to follow, on the Friends tab */

@@ -155,7 +155,7 @@ export async function voiceRoute(env, me, body, dep) {
   const by = provider(env), own = roleOf(env, me) === 'owner', off = reason => dep.json({ off: true, reason });
   if (!voiceOpen(env, me) || !by.ready(env)) return off('unset');
   if (await consentRefused(env, me.id, 'ai') || await aiFeatOff(env, me.id, 'voice')) return off('consent');
-  if ((await dep.ageOf(env, me.id)).cls === 'under') return off('age');
+  if ((await dep.ageOf(env, me.id)).cls !== 'adult') return off('age');
   const lang = body.lang, w = voiceWav(body.wav);
   if (!w) return dep.bad('voice.wav');
   if (typeof lang !== 'string' || !Object.prototype.hasOwnProperty.call(LANGS, lang)) return dep.bad('voice.lang');

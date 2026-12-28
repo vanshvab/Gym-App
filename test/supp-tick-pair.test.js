@@ -16,7 +16,9 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const STATE="['creatine','zma','ashwagandha'].forEach(function(i){if(!suppHas(i))suppAdd(i)});"+
+/* ashwagandha left the ready list on 24 Dec: here is somebody's entry from before, as suppAdd stored it */
+const STATE="['creatine','zma'].forEach(function(i){if(!suppHas(i))suppAdd(i)});"+
+  "suppEdit().stack.push({id:'ashwagandha',dose:'300 mg',time:'22:00',days:'all',auto:true});"+
   "suppMark('creatine',today(),true);suppMark('zma',today(),false);";
 /* what the page draws for a row: sizes, radii, fills, colours, names */
 function rows(){

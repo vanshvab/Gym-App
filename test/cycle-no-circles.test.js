@@ -3,8 +3,8 @@
    Ivan, 14 Dec: "По циклу в дизайні - менше кіл", then "Бля, я ж сказав. Не
    використовуємо круги в календарях та інших місцях у циклах / місячних",
    then "Одобрюю v9 гібрид". The screen and its (i) sheet are opened in every
-   state a person can be in — steady cycles, irregular cycles (the real
-   de-identified Period Calendar file), and during a period — under each
+   state a person can be in — steady cycles, irregular cycles (the
+   Period Calendar fixture), and during a period — under each
    palette (N1, Sport, Classic) in dark and light, and every round shape is
    counted and named — and so are the two other places the cycle stands:
    the tiles in Health and More; the day badge (on Strategy now) replaced the ring
@@ -26,7 +26,7 @@
    - steady: first days 5 Jan, 2 Feb, 2 Mar, 31 Mar, 27 Apr, 25 May 2026
      (gaps 28 28 29 27 28) through the app's own writer, each period 5 days,
      with flow and notes on some days. Regular: clock 4 Jun; period: 27 May.
-   - irregular: the real file, clock 10 May 2026 (cycles 32–61 days).
+   - irregular: the Period Calendar fixture, clock 10 May 2026 (cycles 30–56 days).
 
      node test/cycle-no-circles.test.js                                     */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -46,7 +46,7 @@ async function periods(){
   vm.runInContext(['core/dates.js','core/lang.js','data/strings/cycle.js','core/private.js','data/zip.js','domain/cycle.js','data/cycle-import.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+';globalThis.__r=cyiRead;',ctx);
   const SQL=await initSqlJs({locateFile:f=>path.join(ROOT,'vendor','sqljs-1.17.0',f)});
-  const r=await ctx.__r(fs.readFileSync(path.join(__dirname,'fixtures','real','period-calendar-deidentified.pc')),{sql:SQL});
+  const r=await ctx.__r(fs.readFileSync(path.join(__dirname,'fixtures','made','period-calendar.pc')),{sql:SQL});
   return r.periods;
 }
 const STEADY=['2026-01-05','2026-02-02','2026-03-02','2026-03-31','2026-04-27','2026-05-25'];
@@ -55,8 +55,8 @@ const steady=th=>`ST.profile.sex='f';ST.settings.newDesign=true;ST.settings.them
   [['2026-05-25',3],['2026-05-26',3],['2026-05-27',2],['2026-05-28',1]].forEach(function(x){setPrivDay(x[0],{flow:x[1]})});
   setPrivDay('2026-05-25',{pain:2,sym:['cramps']});setPrivDay('2026-05-14',{sym:['head']});setPrivDay('2026-06-02',{energy:3});psave();`;
 const file=(P,th)=>`ST.profile.sex='f';ST.settings.newDesign=true;ST.settings.theme='${th}';save();applyTheme();setCycle(true);
-  ${JSON.stringify(P)}.forEach(function(p){addPeriod(p.start);if(p.end)PRIV.ends[p.start]=p.end});PRIV.ends['2026-04-25']='2026-04-29';
-  setPrivDay('2026-04-25',{flow:3,sym:['cramps']});setPrivDay('2026-05-03',{feel:'irritable'});psave();`;
+  ${JSON.stringify(P)}.forEach(function(p){addPeriod(p.start);if(p.end)PRIV.ends[p.start]=p.end});PRIV.ends['2026-04-21']='2026-04-25';
+  setPrivDay('2026-04-21',{flow:3,sym:['cramps']});setPrivDay('2026-05-03',{feel:'irritable'});psave();`;
 
 /* Every round shape under `root`, named by tag, class and parent. */
 function roundShapes(root){
@@ -85,7 +85,7 @@ function roundShapes(root){
 
 (async()=>{
   const P=await periods();
-  ok(P.length===58&&P[P.length-1].start==='2026-04-25','fixture: 58 periods, the last on 25 Apr 2026');
+  ok(P.length===57&&P[P.length-1].start==='2026-04-21','fixture: 57 periods, the last on 21 Apr 2026');
   const STATES=[['steady cycles','2026-06-04T13:00:00',th=>steady(th),'.cyhero .cyphb .cyph-w'],
                 ['irregular cycles','2026-05-10T13:00:00',th=>file(P,th),'.cyhero .cyphb .cyph-e'],
                 ['a period','2026-05-27T13:00:00',th=>steady(th),'.cyhero .cyphb .cyph-p']];

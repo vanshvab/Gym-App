@@ -46,13 +46,14 @@ async function finish(p){
   await p.waitForSelector('#finsave');await tap(p,'#finsave');
   if(await p.$('#jp_skip'))await tap(p,'#jp_skip');   // the joints are asked about first; skipped
 }
-/* …and the questions the app asks after it: the copy on the account is agreed to, AI is not. */
+/* A new account is asked for the date of birth (ui/screen-age.js); then the questions the app asks after it: the copy on the account is agreed to, AI is not. */
+async function born(p){await p.waitForSelector('#age_bd',{state:'attached',timeout:10000});await p.evaluate(()=>{document.querySelector('#age_bd').value='1990-05-01'});await tap(p,'#age_next');await tap(p,'#age_ok')}
 async function signIn(p,mail,known){
   await p.waitForSelector('#au_mail');await p.fill('#au_mail',mail);await p.click('#au_go');
   await p.waitForSelector('#au_code',{timeout:10000});await p.fill('#au_code',lastCode());
+  if(!known)await born(p);
   await p.waitForFunction(()=>signedIn(),null,{timeout:15000});
   if(known)return;                                       // an account that has already answered is not asked again
-  await p.waitForSelector('[data-consent="age"] [data-yes]',{timeout:20000});await tap(p,'[data-consent="age"] [data-yes]');
   await p.waitForSelector('[data-consent="sync"] [data-yes]',{timeout:20000});
   const before=COPIES();
   await tap(p,'[data-consent="sync"] [data-yes]');
@@ -136,6 +137,9 @@ async function signIn(p,mail,known){
     {n:'Bulk',w:'(more muscle and strength)',pic:'img/goal/muscle-f.webp',drawn:true},{n:'Cut',w:'(less fat, muscle stays)',pic:'img/goal/lose-f.webp',drawn:true},
     {n:'Recomposition / Maintenance',w:'(less fat, more muscle, same weight)',pic:'img/goal/recomp-f.webp',drawn:true}]));
   await tap(a,'.fs-goal.g-lose');
+  /* The date given before the account is already in the profile: never asked twice. Taken out here, because a phone can
+     still be without one (its first run before it has signed in). */
+  is(await a.evaluate(()=>BDAY()),'1990-05-01','the date given for the account is not in the profile');await a.evaluate(()=>{ST.profile.bday='';ST.profile.born=null;save();render()});
   await a.fill('#obn_h','170');await a.fill('#obn_w','70');await tap(a,'#fscount');
   const gap=await a.evaluate(()=>({at:onboard().at,say:document.querySelector('.fs-gap').textContent.length>0,ph:(curPhase()||{}).kind||null,draft:!!ST.draft,h:ST.profile.height}));
   t('without an age nothing is started: it says what is missing and keeps the rest',()=>{ok(gap.say,'says nothing');is([gap.at,gap.draft,gap.h],['foodbody',false,170]);ok(gap.ph!=='cut','a deficit began with no age')});
@@ -179,7 +183,11 @@ async function signIn(p,mail,known){
   const y=new Date().getFullYear()-17;
   await tap(c,'#fsgo');await tap(c,'#fsnext');await tap(c,'.fs-goal.g-lose');
   await c.evaluate(()=>{ST.profile.sex='m';onboard().sexAns=true;save();render()});
-  await c.evaluate(d=>obnBday(d),y+'-01-01');await c.waitForTimeout(250);
+  await c.evaluate(d=>obnBday(d),y+'-01-01');await c.waitForTimeout(250);await tap(c,'#scrim .k-btn.primary');   // a date under 18 is read back first
+  const stop17=await c.evaluate(()=>[!!document.querySelector('[data-age="under"]'),!!ST.draft]);
+  t('at 17 the app stops at the 18+ screen and starts nothing',()=>is(stop17,[true,false]));
+  await c.evaluate(()=>{window.ageBlocked=()=>false;render()});   // the calmer limits under that screen still hold by themselves
+ 
   await c.fill('#obn_h','178');await c.fill('#obn_w','80');await tap(c,'#fscount');
   const young=await c.evaluate(()=>({draft:!!ST.draft,kind:(curPhase()||{}).kind}));
   t('at 17, «Сушка» starts the workout and no deficit: his phase is maintenance',()=>is(young,{draft:true,kind:'maintain'}));

@@ -112,6 +112,7 @@ function seed(X){
   /* A real session row, hashed the way the Worker stores it. */
   const token=crypto.randomBytes(32).toString('hex');
   DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+  require('./adult-seed.js')(DB.db,'u1');
     /* An account that said yes to keeping a copy (worker/consent.js; the gate itself: test/worker-consent.test.js). */
     DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
   DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')

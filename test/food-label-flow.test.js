@@ -117,12 +117,12 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
     eq(await pg.$eval('#label_fail p',e=>e.textContent),'Too many AI requests in a row. Try again in 5 minutes.');
   });
   /* What Ivan saw on 7 Dec: a clear label and "the table could not be read",
-     whatever had really gone wrong. Now each model's outcome is said. */
-  await t('the model failing on our side: says it is not the photo, and what the model did',async()=>{
+     whatever had really gone wrong. Now it says whose side it is, without naming the model (15 Dec). */
+  await t('the model failing on our side: says it is not the photo, and nothing of the model',async()=>{
     plan={1:{off:true,reason:'refused',provider:'claude',status:400,why:'invalid_request_error'},2:right};asked=[];
     await read(); eq(asked,[1]);
     eq(await pg.$eval('#label_fail p',e=>e.textContent),await v("t('food.labelFail_models')"));
-    eq(await pg.$eval('#label_why',e=>e.textContent),'Claude: refused the request (400 · invalid_request_error)');
+    eq(/Claude|400|invalid_request/.test(await pg.$eval('#label_fail',e=>e.textContent)),false,'what the model answered is not shown');
   });
   await t('the model not set up: says the server is not configured',async()=>{
     plan={1:{off:true,reason:'unset',provider:'claude'},2:right};asked=[];
@@ -131,7 +131,7 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
   await t('a model that answers without a table: the photo is the reason',async()=>{
     plan={1:'I cannot see a nutrition table.',2:right};asked=[];
     await read(); eq(await pg.$eval('#label_fail p',e=>e.textContent),await v("t('food.labelFail_unread')"));
-    eq(await pg.$eval('#label_why',e=>e.textContent),'Claude: answered without a nutrition table');
+    eq(/Claude|model/i.test(await pg.$eval('#label_fail',e=>e.textContent)),false,'no model is named');
   });
   await t('offline and signed out: no request at all, the reason said',async()=>{
     asked=[];

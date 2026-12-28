@@ -13,10 +13,9 @@
    there is a usual to compare with; otherwise the load is not named at all — too little data is
    silence (CLAUDE.md). The rest of Patterns is untouched.
 
-   Real data: Ivan's Garmin nights (test/fixtures/real/garmin-ivan-anon.json) and his real Hevy history
-   (hevy-ivan-full-anon.csv), dates moved as in recovery-rule-real.test.js. The week ending 9 Nov 2026
-   reads HRV 39 ms against 48 (a 30-night ln mean), "bad". The densest 12 days of the Hevy history,
-   1–12 Mar 2026 (nine sessions), are moved to end on that day.
+   The data: a watch history (test/fixtures/made/garmin.json) and a Hevy history (hevy-full.csv).
+   The week ending 4 Nov 2025 reads HRV 38 ms against 46 (a 30-night ln mean), "bad". Twelve dense
+   days of the Hevy history, 7–18 Jul 2025 (ten sessions), are moved to end on that day.
 
    The threshold itself (RCV_MIN.heavy 1.2, heavyAbs 15) is pinned by hand numbers: one bench-and-squat
    session at RIR 2 is 4 × 3.0 + 4 × 4.5 = 30 Load (S07), four a week is 120, so a week of 144 is
@@ -24,7 +23,7 @@
 
      node test/recovery-usual-load.test.js                                                            */
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=path.join(__dirname,'fixtures','real');
+const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const ALL=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]);
 /* every core, domain and data file in the page's order, then the two screens under test */
@@ -53,40 +52,36 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m+': ':'')+'got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const SHIFT=210, MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const shiftCsv=s=>s.replace(/"(\d{1,2}) (\w{3}) (\d{4}), (\d\d:\d\d)"/g,(m,d,mo,y,hm)=>{
-  const dt=new Date(Date.UTC(+y,MON.indexOf(mo),+d));dt.setUTCDate(dt.getUTCDate()+SHIFT);
-  return'"'+dt.getUTCDate()+' '+MON[dt.getUTCMonth()]+' '+dt.getUTCFullYear()+', '+hm+'"'});
-const RAW=fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8'), CSV=shiftCsv(RAW);
-const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:addD(a.date,SHIFT)}));
-const DAYS={}; Object.keys(G.days).forEach(d=>DAYS[addD(d,SHIFT)]=JSON.parse(JSON.stringify(G.days[d])));
+const CSV=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
+const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:a.date}));
+const DAYS={}; Object.keys(G.days).forEach(d=>DAYS[d]=JSON.parse(JSON.stringify(G.days[d])));
 const until=(A,day)=>{A.ST.daily={};Object.keys(DAYS).filter(d=>d<=day).forEach(d=>A.ST.daily[d]=JSON.parse(JSON.stringify(DAYS[d])))};
 
 const SAYS_LOAD=['heavy','sleepnotload','unexplained'];   // the three findings that name the week's load
-const DAY='2026-11-09', FROM='2026-03-01', TO='2026-03-12';
+const DAY='2025-11-04', FROM='2025-07-07', TO='2025-07-18';
 const gap=Math.round((new Date(DAY+'T12:00:00Z')-new Date(TO+'T12:00:00Z'))/864e5);
-/* The clock on the morning after DAY, the watch up to DAY, the real sessions picked by `keep`
-   (dates in the shifted frame) moved by `gap` days. */
+/* The clock on the morning after DAY, the watch up to DAY, the sessions picked by `keep`
+   moved by `gap` days. */
 function scene(keep){
-  const A=boot(2026,11,10); until(A,DAY); A.ST.activities=[];
-  if(!A.importCommit([A.importInspect('workouts.csv',CSV)],{}))throw new Error('the real Hevy adapter refused the real file');
+  const A=boot(2025,11,5); until(A,DAY); A.ST.activities=[];
+  if(!A.importCommit([A.importInspect('workouts.csv',CSV)],{}))throw new Error('the Hevy adapter refused the file');
   A.ST.sessions=A.ST.sessions.filter(s=>keep(s.date)).map(s=>Object.assign({},s,{date:addD(s.date,gap),started:0}));
   return A;
 }
 function pre(A){
   const P=A.recoveryPeriod('week',0);
-  is([P.from,P.to],['2026-11-03',DAY],'precondition: the week');
+  is([P.from,P.to],['2025-10-29',DAY],'precondition: the week');
   const hv=A.rcvVals('hrv',P.from,P.to).map(x=>x.v), H=A.readPeriod('hrv',hv,P.from);
-  is([H.lvl,Math.round(H.v),Math.round(H.base)],['bad',39,48],'precondition: the week reads HRV low');
+  is([H.lvl,Math.round(H.v),Math.round(H.base)],['bad',38,46],'precondition: the week reads HRV low');
   return P;
 }
 const loadDaysIn=(A,a,b)=>Object.keys(A.loadDays(a,b)).length;
 
 t('a new lifter\'s first steady week is not called heavy: twelve days of training, and Patterns names no "usual" load',()=>{
   const A=scene(d=>d>=FROM&&d<=TO), P=pre(A);
-  is(A.ST.sessions.length,9,'precondition: nine real sessions');
+  is(A.ST.sessions.length,10,'precondition: ten sessions');
   is(A.ST.sessions.map(s=>s.date).sort()[0],addD(FROM,gap),'precondition: the first record twelve days back');
   ok(loadDaysIn(A,A.addDays(P.from,-28),A.addDays(P.from,-1))<28,'precondition: the 28 days before the week are not all history');
   const F=A.recoveryPatterns('week',0);

@@ -62,7 +62,7 @@ t('the right code still signs in, and its try is not counted as a wrong one',asy
   await W.call('POST','auth/request',{email:e});
   const good=M.code();
   for(let i=0;i<4;i++)is((await W.call('POST','auth/verify',{email:e,code:wrongFor(good)})).status,401);
-  const r=await W.call('POST','auth/verify',{email:e,code:good});
+  const r=await W.join(W.call('POST','auth/verify',{email:e,code:good,date:1}));
   is(r.status,200,'the 5th try, the right code'); ok(r.data.token);
   is(W.DB.db.prepare('SELECT attempts FROM login_codes WHERE email=?').get(e).attempts,4,'four wrong ones on record');
   is((await W.call('POST','auth/verify',{email:e,code:good})).status,401,'and it is used once');

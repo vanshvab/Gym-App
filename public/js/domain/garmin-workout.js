@@ -124,8 +124,9 @@ const gwCad=sport=>sport==='run'?2:1;
    (watts with no FTP are a guess, so nothing is sent), or 'long' — more
    than GW_MAX_STEPS FIT steps, refused rather than cut.
    A FIT step has one target or a range and no way to say "from here to there", so a ramp goes as stairs (stwStairs) and
-   `stairs` in the answer says so. Cadence there is in turns a minute, and a runner's turn is two steps. */
-function gwCardio(w,date){
+   `stairs` in the answer says so. Cadence there is in turns a minute, and a runner's turn is two steps;
+   o.steps leaves it in steps, for a watch that counts them (domain/watch-workout.js). */
+function gwCardio(w,date,o){
   const bad=stwCheck(w); if(bad.length)return{err:bad[0]};
   date=date||today();
   let need=null, stairs=false;
@@ -141,7 +142,7 @@ function gwCardio(w,date){
       if(a)s.tgt={type:x.tgt.m==='power'?'power':x.tgt.m==='hr'?'hr':'speed',lo:a.lo,hi:a.hi};
       else if(!need)need=x.tgt.m;
     }
-    if(x.cad){const c=gwCad(w.sport);s.cad={lo:Math.round(x.cad.lo/c),hi:Math.round(x.cad.hi/c)}}
+    if(x.cad){const c=o&&o.steps?1:gwCad(w.sport);s.cad={lo:Math.round(x.cad.lo/c),hi:Math.round(x.cad.hi/c)}}
     return s;
   });
   const steps=conv(w.steps);

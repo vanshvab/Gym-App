@@ -1,13 +1,13 @@
 /* OVERHUMAN — gear and its distance (domain/gear.js): a bike, its parts, shoes, a board
    Ivan, 24 Dec: «слідкувати за одометром. Щоб все було професійно». Spec: docs/team/specs/bike.md 4 (13).
-   The workouts are the owner's real, de-identified Garmin history. Every expected figure is added up here straight from
+   The workouts are a Garmin history (test/fixtures/made/garmin.json). Every expected figure is added up here straight from
    that file by a plain filter over its rows; none is read off the module.
      node test/gear.test.js */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts;
+const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8')).acts;
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','core/gear-keep.js','domain/muscles.js','domain/catalog.js',
-  'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/act-merge.js','domain/gear.js','data/sync.js'];
+  'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/snow-runs.js','domain/act-merge.js','domain/gear.js','data/sync.js'];
 let NOW=new Date(2026,4,1,12,0,0).getTime();
 class FakeDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW)}static now(){return NOW}}
 const mem={}, ctx={console,Math,Date:FakeDate,JSON,Object,Array,String,Number,Intl,setTimeout,clearTimeout,navigator:{languages:['en-US']},window:{addEventListener(){}},document:{addEventListener(){}},
@@ -33,14 +33,14 @@ const keys=l=>l.map(a=>'e:'+a.ext);
 const bike=o=>A.gearAdd(Object.assign({kind:'bike',name:'Чорний шосейний'},o));
 
 t('every ride given to a bike: distance, hours, workouts and days are the sum of the file, plus what was before the app',()=>{
-  fresh();const id=bike({base:{km:1200,h:50}}), R=by('bike'); is(R.length,532);
+  fresh();const id=bike({base:{km:1200,h:50}}), R=by('bike'); is(R.length,300);
   A.gearAssign(keys(R),id);const u=A.gearUsed(id);
-  near(u.km,km(R)+1200);near(u.h,hours(R)+50);is([u.n,u.days],[532,days(R)]);
+  near(u.km,km(R)+1200);near(u.h,hours(R)+50);is([u.n,u.days],[300,days(R)]);
   ok(!/"(total|used|sum)"/.test(JSON.stringify(A.ST.gear)),'a sum is stored')});
 t('a ride corrected, then deleted: the distance follows by itself',()=>{
   fresh();const id=bike(), R=by('bike');A.gearAssign(keys(R),id);const was=km(R), a=A.ST.activities.find(x=>x.type==='bike');
   const d=a.dist;a.dist=d+10;A.save();near(A.gearUsed(id).km,was+10);
-  A.rmAct(a.id);near(A.gearUsed(id).km,was-d);is(A.gearUsed(id).n,531)});
+  A.rmAct(a.id);near(A.gearUsed(id).km,was-d);is(A.gearUsed(id).n,299)});
 t('workouts of before stay as they were: a new thing, and a new default, take none of them',()=>{
   fresh('2025-01-01');const id=bike();is(A.gearDefaultSet('bike',id),true);is(A.gearUsed(id).n,0);
   ride(REAL.filter(a=>a.date>='2025-01-01'));go('2026-05-01');
@@ -48,9 +48,9 @@ t('workouts of before stay as they were: a new thing, and a new default, take no
 t('an old archive imported after the default was chosen gives the bike none of the old rides',()=>{
   fresh('2025-01-01');A.ST.activities=[];const id=bike();A.gearDefaultSet('bike',id);ride(by('bike',null,'2025-01-01'));is(A.gearUsed(id).n,0)});
 t('the default moves to another pair: each keeps the runs of its own time',()=>{
-  fresh('2025-02-01');const a=A.gearAdd({kind:'runshoes',name:'Сірі'}), b=A.gearAdd({kind:'runshoes',name:'Зелені'});
-  A.gearDefaultSet('treadmill',a);go('2025-04-01','00:00');A.gearDefaultSet('treadmill',b);ride(REAL.filter(x=>x.date>='2025-02-01'));go('2026-05-01');
-  const A1=by('treadmill','2025-02-01','2025-04-01'),B1=by('treadmill','2025-04-01');ok(A1.length&&B1.length);
+  fresh('2024-04-01');const a=A.gearAdd({kind:'runshoes',name:'Сірі'}), b=A.gearAdd({kind:'runshoes',name:'Зелені'});
+  A.gearDefaultSet('treadmill',a);go('2024-05-01','00:00');A.gearDefaultSet('treadmill',b);ride(REAL.filter(x=>x.date>='2024-04-01'));go('2026-05-01');
+  const A1=by('treadmill','2024-04-01','2024-05-01'),B1=by('treadmill','2024-05-01');ok(A1.length&&B1.length);
   is([A.gearUsed(a).n,A.gearUsed(b).n],[A1.length,B1.length]);near(A.gearUsed(a).km,km(A1));near(A.gearUsed(b).km,km(B1));is(A.gearFor('treadmill').map(x=>x.id),[b,a])});
 t('a run typed today with no hour, then a default chosen: the run stays without shoes, the next one takes them',()=>{
   fresh('2025-06-01');A.addAct({type:'run',date:'2025-06-01',dur:30,dist:5});const s=A.gearAdd({kind:'runshoes',name:'Сірі'});
@@ -66,7 +66,7 @@ t('what a bulk choice would add is said first, and rides already on the bike are
 t('the import taken back and brought in again under new ids: the rides are still on the bike',()=>{
   fresh();const id=bike(), R=by('bike');A.gearAssign(keys(R),id);A.ST.activities.forEach(a=>{a.id='new'+a.id});A.save();near(A.gearUsed(id).km,km(R))});
 t('the same ride held twice under one outside id counts once',()=>{
-  fresh();const id=bike(), R=by('bike');A.gearAssign(keys(R),id);ride(Object.assign({},R[5],{ext:R[5].ext})).id='copy';A.save();is(A.gearUsed(id).n,532)});
+  fresh();const id=bike(), R=by('bike');A.gearAssign(keys(R),id);ride(Object.assign({},R[5],{ext:R[5].ext})).id='copy';A.save();is(A.gearUsed(id).n,300)});
 
 /* ---------- parts ---------- */
 t('a chain replaced: the old one keeps its distance in the history, the new one starts from nothing, the bike goes on',()=>{
@@ -135,8 +135,8 @@ t('what was ridden before the app counts towards the first reminder and not afte
 
 /* ---------- retired, names, other kinds ---------- */
 t('retired shoes are offered no more and take no new run; their history stands; back in use, the runs between are not theirs',()=>{
-  fresh('2025-02-01');const s=A.gearAdd({kind:'runshoes',name:'Сірі'});A.gearDefaultSet('treadmill',s);A.gearAddCare(s,{kind:'check',every:{m:'km',v:1}});
-  go('2025-04-01','00:00');A.gearRetire(s);ride(REAL.filter(x=>x.date>='2025-02-01'));go('2026-05-01');const R=by('treadmill','2025-02-01T12:00','2025-04-01');
+  fresh('2024-04-01');const s=A.gearAdd({kind:'runshoes',name:'Сірі'});A.gearDefaultSet('treadmill',s);A.gearAddCare(s,{kind:'check',every:{m:'km',v:1}});
+  go('2024-05-01','00:00');A.gearRetire(s);ride(REAL.filter(x=>x.date>='2024-04-01'));go('2026-05-01');const R=by('treadmill','2024-04-01T12:00','2024-05-01');ok(R.length>1);
   near(A.gearUsed(s).km,km(R));is([A.gearFor('treadmill').length,A.gearDefault('treadmill'),A.gearDue().length,A.gearThings({out:true}).length],[0,null,0,1]);
   is(A.gearDefaultSet('treadmill',s),false);A.gearBack(s);is([A.gearUsed(s).n,A.gearFor('treadmill').length],[R.length,1])});
 t('a file names a bike: it is asked about, never given to the default; matched once, every ride of that name is on it',()=>{

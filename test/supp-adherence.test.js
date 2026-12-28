@@ -5,7 +5,7 @@
    was `true`. An item taken several times a day stores a COUNT of the doses
    taken (suppMark), so ten days of both doses taken read as 0 % taken.
 
-   There is no real supplement log among the fixtures (test/fixtures/real has
+   There is no real supplement log among the fixtures (test/fixtures has
    none); the items are the app's own: a catalogue item (creatine, one dose)
    and an own item as the custom form saves it (suppSaveCustom), twice a day.
    Expected by hand: 10 days fully taken → 10 of 10 = 100 %; 6 full days,

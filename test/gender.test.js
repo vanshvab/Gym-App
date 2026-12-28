@@ -89,7 +89,6 @@ const CASES=[
   {frag:'зал обирається сам',word:'сам',why:'subject: зал'},
   {frag:'Надрив, розтягнення',word:'надрив',why:'a noun: a tear. The -ив rule cannot tell a noun from a verb'},
   {frag:'мʼяз ще не відновився',word:'відновився',why:'subject: мʼяз'},
-  {frag:'які додав саме цей файл',word:'додав',why:'subject: файл'},
   {frag:'те, що додав саме файл',word:'додав',why:'subject: файл'},
   {frag:'те, що цей файл замінив',word:'замінив',why:'subject: файл'},
   {frag:'як минув день',word:'минув',why:'subject: день ("How was your day", ui/screen-finish.js wellBlock)'},

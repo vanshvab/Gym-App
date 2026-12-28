@@ -27,12 +27,12 @@
    aiImportSet). The Access screen's row reads and writes that same value through
    aiFeatRec / aiFeatWrite, so the two switches cannot disagree (coordinator's
    decision, 21 Dec: «one decision, two places»). */
-const AI_FEATS=['explain','weekly','swap','draft','label','supp','say','voice','import'];
+const AI_FEATS=['explain','weekly','swap','draft','label','meal','voice','import'];
 /* Asked by its own question before its first use: off until the person said yes (worker/consent.js AI_ASKED). */
-const AI_ASKED=['say','voice'];
+const AI_ASKED=['meal','voice'];
 /* The routes each feature is asked through (worker/index.js routes). */
 const AI_FEAT_PATH=[[/^ai\/explain\b/,'explain'],[/^ai\/weekly$/,'weekly'],[/^ai\/swap\b/,'swap'],[/^ai\/draft\b/,'draft'],
-  [/^food\/label\b/,'label'],[/^ai\/supp-lookup\b/,'supp'],[/^ai\/say\b/,'say'],[/^ai\/voice\b/,'voice'],[/^import\/(structure|suggest|vision)\b/,'import']];
+  [/^food\/label\b/,'label'],[/^ai\/meal\b/,'meal'],[/^ai\/voice\b/,'voice'],[/^import\/(structure|suggest|vision)\b/,'import']];
 /* The record, or null while never answered. A read only. */
 function aiFeatRec(k){
   if(k==='import'){
@@ -56,7 +56,7 @@ function aiFeatOf(path){
   for(const x of AI_FEAT_PATH)if(x[0].test(p))return x[1];
   return null;
 }
-/* Every route that reaches an AI model — the seven features and the body-fat estimate.
+/* Every route that reaches an AI model — the six features and the body-fat estimate.
    The weekly report's schedule (ai/weekly-prefs) only stores a weekday and an hour. */
 const AI_ANY_PATH=/^(ai\/(?!weekly-prefs\b)|food\/label\b|import\/(structure|suggest|vision)\b)/;
 /* «Усі AI-функції» is the account's `ai` consent (data/consent.js, worker/consent.js):

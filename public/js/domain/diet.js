@@ -8,22 +8,24 @@
 */
 
 /* What was read. Keys are quoted by the presets and the reasons below, so the
-   screen can print the source beside the claim. Names stay as published. */
+   screen can print the source beside the claim. A study keeps its name as
+   published; a guideline from practice is shown as what it is, and the page it
+   was read on is in the comment beside it. */
 const DIET_SRC={
-  nippardBulk:'Nippard — How To Bulk Like A Pro (Using Science)',
-  nippardLean:'Nippard — How To Get Lean & Stay Lean Forever',
-  nippardRecomp:'Nippard — How To Build Muscle And Lose Fat At The Same Time',
-  nippardBreak:'jeffnippard.com — How To Approach Your Nutrition After A Training Break',
-  mfV3:'MacroFactor — Expenditure V3 (Nuckols)',
-  mfKB:'MacroFactor — knowledge base',
-  mfBulk:'MacroFactor — How Fast To Gain Weight When Bulking (Nuckols)',
-  mfCut:'MacroFactor — How Fast Should You Lose Weight When Cutting',
-  mfBreaks:'MacroFactor — Are Refeeds and Diet Breaks All They Are Cracked Up To Be? (Trexler)',
-  rpGain:'RP — How to choose an effective muscle gain phase',
-  rpLoss:'RP — How to choose an effective fat loss phase',
-  rpMaint:'RP — How to choose an effective maintenance phase',
-  rpMinicut:'Israetel — All about Minicuts',
-  rp10k:'RP — Insight from 10,000 Weight Loss Diets',
+  get nippardBulk(){return t('food.srcPractice')},   // Nippard — How To Bulk Like A Pro (Using Science)
+  get nippardLean(){return t('food.srcPractice')},   // Nippard — How To Get Lean & Stay Lean Forever
+  get nippardRecomp(){return t('food.srcPractice')},   // Nippard — How To Build Muscle And Lose Fat At The Same Time
+  get nippardBreak(){return t('food.srcPractice')},   // jeffnippard.com — How To Approach Your Nutrition After A Training Break
+  get mfV3(){return t('food.srcPractice')},   // MacroFactor — Expenditure V3 (Nuckols)
+  get mfKB(){return t('food.srcPractice')},   // MacroFactor — knowledge base
+  get mfBulk(){return t('food.srcPractice')},   // MacroFactor — How Fast To Gain Weight When Bulking (Nuckols)
+  get mfCut(){return t('food.srcPractice')},   // MacroFactor — How Fast Should You Lose Weight When Cutting
+  get mfBreaks(){return t('food.srcPractice')},   // MacroFactor — Are Refeeds and Diet Breaks All They Are Cracked Up To Be? (Trexler)
+  get rpGain(){return t('food.srcPractice')},   // RP — How to choose an effective muscle gain phase
+  get rpLoss(){return t('food.srcPractice')},   // RP — How to choose an effective fat loss phase
+  get rpMaint(){return t('food.srcPractice')},   // RP — How to choose an effective maintenance phase
+  get rpMinicut(){return t('food.srcPractice')},   // Israetel — All about Minicuts
+  get rp10k(){return t('food.srcPractice')},   // RP — Insight from 10,000 Weight Loss Diets
   garthe2011:'Garthe et al. 2011, Int J Sport Nutr Exerc Metab 21:97',
   garthe2013:'Garthe et al. 2013, Eur J Sport Sci 13:295',
   helms2023:'Helms et al. 2023, Sports Med Open 9:102',
@@ -37,7 +39,7 @@ const DIET_SRC={
   ioc2023:'Mountjoy et al. 2023, IOC consensus statement on REDs, Br J Sports Med',
   fagerberg2018:'Fagerberg 2018, Int J Sport Nutr Exerc Metab 28:385',
   areta2021:'Areta, Taylor, Koehler 2021, Eur J Appl Physiol 121:1',
-  trexler2021:'Trexler & Nuckols 2021, Stronger By Science — Body-Fat and P-Ratios',
+  trexler2021:'Trexler & Nuckols 2021 — Body-Fat and P-Ratios',
   peos2021:'Peos et al. 2021, Med Sci Sports Exerc 53:1685 (ICECAP)',
   byrne2018:'Byrne et al. 2018, Int J Obes 42:129 (MATADOR)',
   roth2022:'Roth, Schoenfeld, Behringer 2022, Eur J Appl Physiol 122:1129',
@@ -46,14 +48,20 @@ const DIET_SRC={
   loucks1998:'Loucks & Thuma 2003, J Clin Endocrinol Metab 88:297 (energy availability and LH pulsatility)',
   lieberman2018:'Lieberman et al. 2018, Med Sci Sports Exerc 50:551',
   gallagher2000:'Gallagher et al. 2000, Am J Clin Nutr 72:694 (healthy body-fat ranges by sex and age)',
-  morganBf:'Morgan — rippedbody.com, body-fat ranges for women (practice, no sources given)',
+  get morganBf(){return t('food.srcPractice')},   // Morgan — rippedbody.com, body-fat ranges for women (practice, no sources given)
   hulmi2017:'Hulmi et al. 2017, Front Physiol 7:689 (DXA vs BIA vs calliper in the same women)'
 };
+
+/* The sources of one claim as a line: several guidelines are named once. */
+const dietSrcLine=keys=>[...new Set((keys||[]).map(k=>DIET_SRC[k]).filter(Boolean))].join(' · ');
 
 /* Every constant of the model in one place. Nothing below is tuned by feel:
    each line has its paragraph in NUTRITION.md. */
 /* Weeks after which the phase card offers to stop and review (S145). */
 const DIET_REVIEW={cut:16,bulk:26};   // @source S145
+/* Body-fat marks per sex, in per cent: `low` is where a cut gets dear, `soft` where a bulk is worth ending, `hard` its
+   top. Practice in both cases; why hers are eight above his is in DIET.SEX's comment below. */
+const BF_MARKS={m:{low:10, soft:15, hard:20}, f:{low:18, soft:23, hard:28}};  // @source S546
 const DIET={  // @source S01
   PROTEIN:{
     lo:1.6, hi:2.2,         // g/kg bodyweight: the plateau and the top of its interval [morton2018]
@@ -158,9 +166,9 @@ const DIET={  // @source S01
      telling him 30 when NNR says 35. Sex not stated keeps 25: the floor only
      binds at low intake, and over-asking is worse than under-asking here. */
   SEX:{
-    m :{ea:25, bf:{low:10, soft:15, hard:20}, fibre:35},
-    f :{ea:30, bf:{low:18, soft:23, hard:28}, fibre:25},
-    '':{ea:30, bf:null,                       fibre:25}
+    m :{ea:25, bf:BF_MARKS.m, fibre:35},
+    f :{ea:30, bf:BF_MARKS.f, fibre:25},
+    '':{ea:30, bf:null,       fibre:25}
   },
   /* cutMax 12 → 16 and bulkReview 16 → 26 weeks (Ivan, 21 Dec, «твої
      рекомендації я всі приймаю»): a gentle offer to stop and review, not a
@@ -185,39 +193,39 @@ const DIET_PRESETS={  // @source S141
   bulk:[
     {id:'slow',lo:0.06,hi:0.12,pct:0.10,weeks:16,n:'Обережний',
       cost:'Жир майже не додається, але й мʼязи можуть рости повільніше, ніж могли б. Приріст такий малий, що ваги підтвердять його не раніше ніж за місяць.',
-      why:[{t:'MacroFactor називає 0,1% на тиждень обережним темпом для досвідчених: жиру майже немає, можлива рекомпозиція.',src:['mfBulk']}]},
+      why:[{get t(){return t('food.rateBulkSlow')},src:['mfBulk']}]},
     {id:'rec',lo:0.12,hi:0.23,pct:0.175,weeks:16,rec:true,n:'Рекомендований',
       cost:'Жир додається, але повільно: дві третини — три чверті приросту мають бути безжировою масою.',
       why:[
-        {t:'Ніппард для середнього й просунутого рівня: 0,5–1% ваги на місяць, тобто 0,12–0,23% на тиждень.',src:['nippardBulk']},
-        {t:'MacroFactor: «золота середина» для досвідчених — 0,15% на тиждень.',src:['mfBulk']},
-        {t:'RP: 0,125–0,5% на тиждень, і що досвідченіший атлет, то ближче до нижньої межі.',src:['rpGain']},
+        {get t(){return t('food.rateBulkRec')},src:['nippardBulk']},
+        {get t(){return t('food.rateBulkMid')},src:['mfBulk']},
+        {get t(){return t('food.rateBulkWide')},src:['rpGain']},
         {t:'Швидший набір у тренованих дає жир, а не мʼязи: Garthe 2013, Helms 2023.',src:['garthe2013','helms2023']}]},
     {id:'fast',lo:0.23,hi:0.46,pct:0.35,weeks:12,n:'Агресивний',
       cost:'Жиру більшає в рази, мʼязів — ні. У Garthe 2013 швидша група набрала стільки ж безжирової маси, а жирова зросла на 15% проти 3%. У Helms 2023 швидкість набору пояснювала приріст жиру, а не мʼязів.',
-      why:[{t:'Це темп Ніппарда для початківців: 1–2% ваги на місяць. Досвідченому атлетові він лишає жир, який потім доведеться зрізати.',src:['nippardBulk','mfBulk']}]}
+      why:[{get t(){return t('food.rateBulkFast')},src:['nippardBulk','mfBulk']}]}
   ],
   maintain:[
     {id:'hold',lo:0,hi:0.1,pct:0,weeks:null,rec:true,get n(){return t('food.kind_maintain')},
       cost:'Вага тримається в межах 0,1% на тиждень у будь-який бік. Ріст можливий, але повільніший, ніж у профіциті.',
-      why:[{t:'Менше за 0,1% на тиждень у таблицях MacroFactor уже не рахується ні набором, ні сушкою.',src:['mfBulk','mfCut']}]}
+      why:[{get t(){return t('food.rateHold')},src:['mfBulk','mfCut']}]}
   ],
   cut:[
     {id:'slow',lo:0.25,hi:0.5,pct:0.375,weeks:12,n:'Обережний',
       cost:'Мʼязи в найбільшій безпеці: дефіцит менший за 500 ккал на день. Ціна — час: 5% ваги забирають понад три місяці, довше, ніж варто тримати одну сушку.',
       why:[
-        {t:'MacroFactor: 0,25% на тиждень — обережний темп, і саме на повільному кінці утримання мʼязів найнадійніше.',src:['mfCut']},
+        {get t(){return t('food.rateCutSlow')},src:['mfCut']},
         {t:'Murphy і Koehler 2022: до дефіциту близько 500 ккал на день безжирова маса в середньому не втрачається.',src:['murphy2022']}]},
     {id:'rec',lo:0.5,hi:0.75,pct:0.6,weeks:8,rec:true,n:'Рекомендований',
       cost:'Жир іде помітно, мʼязи тримаються, якщо білок і тренування на місці. Сила може стояти — на сушці це норма, а не провал.',
       why:[
         {t:'Helms 2014: 0,5–1% ваги на тиждень, щоб зберегти мʼязи.',src:['helms2014']},
         {t:'Garthe 2011: на 0,7% на тиждень атлети втрачали жир і додавали безжирову масу; у швидшій групі, що йшла на 1,0%, — ні.',src:['garthe2011']},
-        {t:'MacroFactor: 0,6–0,7% на тиждень, коли головне — зберегти мʼязи.',src:['mfCut']},
-        {t:'RP: найбільше дієт доходить до кінця на 0,5–0,7% на тиждень.',src:['rp10k']}]},
+        {get t(){return t('food.rateCutRec')},src:['mfCut']},
+        {get t(){return t('food.rateCutDone')},src:['rp10k']}]},
     {id:'fast',lo:0.75,hi:1.0,pct:0.875,weeks:6,n:'Агресивний',
       cost:'Мʼязи під ризиком, сила падає, голод росте. У Garthe 2011 швидша група втратила менше жиру й не додала безжирової маси. Лише на короткий відрізок: до шести тижнів.',
-      why:[{t:'Стеля RP — 1% на тиждень, і ніколи вище. Такий темп беруть для мінікату на 2–6 тижнів, не для довгої сушки.',src:['rpLoss','rpMinicut','nippardBreak']}]}
+      why:[{get t(){return t('food.rateCutFast')},src:['rpLoss','rpMinicut','nippardBreak']}]}
   ]
 };
 const DIET_KINDS=['bulk','maintain','cut'];
@@ -529,7 +537,7 @@ function dietPhaseFlags(o){
     if(wk!=null&&wk>L.cutMax)out.push({k:'cool',code:'cutLong',t:t('food.flagCutLongT',{wk:wk}),
       p:t('food.flagCutLongP',{max:L.cutMax,n:Math.max(1,Math.round(wk*L.maintAfterCut))})});
     else if(wk!=null&&o.preset==='fast'&&wk>L.fastCutMax)out.push({k:'warn',code:'fastCutLong',t:'Агресивний темп довше шести тижнів',
-      p:'Темп 0,75–1% на тиждень розрахований на короткий відрізок: у RP це мінікат на 2–6 тижнів. Далі — або повільніше, або підтримка.'});
+      p:t('food.flagFastCutP')});
     /* What the floor really stands on without an estimate: a lean build for
        a stated sex (FFM_ASSUME), the whole weight only when sex is not stated
        — the note used to say "the whole weight" to everyone (audit N4). */
@@ -547,13 +555,15 @@ function dietPhaseFlags(o){
         p:'Що менше жиру лишається, то більша частка втрати припадає на мʼязи. Сповільнюй темп або переходь на підтримку.'});
     if(o.lastCut&&o.lastCut.weeks>0&&o.lastCut.daysAgo!=null&&o.lastCut.daysAgo<o.lastCut.weeks*7*L.maintAfterCut)
       out.push({k:'warn',code:'maintShort',t:'Нова сушка надто скоро після попередньої',
-        p:'RP радить підтримку приблизно на дві третини тривалості сушки, перш ніж різати знову.'});
+        p:t('food.flagMaintP')});
   }
   if(kind==='bulk'){
+    /* The marks are the person's own, so the words under them are too: hers name hers, his name his. */
+    const her=o.sex==='f'&&B?{soft:B.soft,hard:B.hard}:null;
     if(B&&bf&&bf.pct>=B.hard)out.push({k:'bad',code:'bfCeiling',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: верх розумного діапазону',
-      p:'Ніппард радить триматися в межах 10–20%, RP — закінчувати набір до 15%. Чесний наступний крок — сушка, а не ще місяць набору. Доказів, що вище цієї межі мʼязи ростуть гірше, немає: межа практична — що далі за неї, то довша наступна сушка.'});
+      p:her?t('food.flagBfTopHer',her):t('food.flagBfTopP')});
     else if(B&&bf&&bf.pct>=B.soft)out.push({k:'cool',code:'bfHigh',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: зона, де варто думати про сушку',
-      p:'Ніппард: із 15–20% головною ціллю стає втрата жиру. RP радить закінчувати набір до 15%. Це порада з практики, а не доведений поріг.'});
+      p:her?t('food.flagBfHighHer',her):t('food.flagBfHighP')});
     if(wk!=null&&wk>L.bulkReview)out.push({k:'cool',code:'bulkReview',t:t('food.flagBulkLongT',{wk:wk}),
       p:t('food.flagBulkLongP')});
   }

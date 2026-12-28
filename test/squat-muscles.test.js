@@ -12,8 +12,8 @@
        adduct  4 × 0.5 = 2
        hams    4 × 0   = 0    (not on the list at all)
 
-   Real data: the real catalogue, and the owner's full Hevy export
-   (test/fixtures/real/hevy-ivan-full-anon.csv) through the real importer.
+   The data: the catalogue, and a year's Hevy export
+   (test/fixtures/made/hevy-full.csv) through the real importer.
    Its squat and leg press sets are counted straight off the CSV rows here.
 
      node test/squat-muscles.test.js                                          */
@@ -44,9 +44,9 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
 const sorted=o=>{const r={};Object.keys(o).sort().forEach(k=>r[k]=o[k]);return r};
 
 const A=boot();
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 A.hevyImport(CSV);
-ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 workouts');
+ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: the export imports 202 workouts');
 
 const sets4=()=>[1,2,3,4].map(()=>({w:100,reps:5,done:true}));
 const one=(exId,sets)=>[{id:'t1',date:'2026-12-14',entries:[{exId,sets}]}];
@@ -99,7 +99,7 @@ t('the muscle landmarks and the targets did not move: quads stay the only target
   const H=A.MUS.hams; is([H.mv,H.mev,H.mav,H.mrv],[3,4,12,16],'hamstrings: ');
 });
 
-/* The owner's export, counted off the CSV: a work set is a row that is not a warm-up and has reps. */
+/* The export, counted off the CSV: a work set is a row that is not a warm-up and has reps. */
 function csvSets(title,start){
   return CSV.split('\n').filter(l=>{
     const c=l.split(',');                 // title,"d Mon yyyy, hh:mm","…",description,exercise_title,…,set_type,weight,reps
@@ -108,10 +108,10 @@ function csvSets(title,start){
     return c[i+4]!=='warmup'&&+c[i+6]>0;
   }).length;
 }
-t('a real workout (2 Jan 2026, Lower Heavy): 3 front squat sets give quads 3, glutes 1.5, adductors 1.5, hamstrings 0',()=>{
-  is(csvSets('Front Squat','2 Jan 2026, 18:34'),3,'ASSUMPTION BROKEN: the export holds 3 work sets of front squats that day: ');
-  const ss=A.ST.sessions.filter(s=>s.entries.some(en=>en.exId==='s_front_squat'));
-  is(ss.length,1,'ASSUMPTION BROKEN: front squats were logged in one workout: ');
+t('one workout (30 May 2025, Lower B): 3 front squat sets give quads 3, glutes 1.5, adductors 1.5, hamstrings 0',()=>{
+  is(csvSets('Front Squat','30 May 2025, 18:37'),3,'ASSUMPTION BROKEN: the export holds 3 work sets of front squats that day: ');
+  const ss=A.ST.sessions.filter(s=>s.date==='2025-05-30'&&s.entries.some(en=>en.exId==='s_front_squat'));
+  is(ss.length,1,'ASSUMPTION BROKEN: one workout that day: ');
   const only=Object.assign({},ss[0],{entries:ss[0].entries.filter(en=>en.exId==='s_front_squat')});
   const v=A.volumeOf([only]);
   is(sorted(v.dir),{quads:3},'direct: ');

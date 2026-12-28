@@ -172,6 +172,8 @@ async function collect(){
         let k=window.__INV({root:root,screen:o.screen,rows:o.rows});
         /* what a screen docks into the app bar (segDock: its pinned switch, its pinned row) is that screen's */
         const dock=!o.sheet&&document.getElementById('barSeg');if(dock&&dock.children.length)k=k.concat(window.__INV({root:dock,screen:o.screen,rows:o.rows}));
+        /* and so is its Back, which stands beside the page (#pinhost, ui/kit.js) */
+        const bk=!o.sheet&&document.getElementById('pinhost');if(bk&&bk.children.length)k=k.concat(window.__INV({root:bk,screen:o.screen,rows:o.rows}));
         if(o.shell){const sh=document.querySelectorAll('nav.tabbar,#appbar,.appbar');
           sh.forEach(function(n){k=k.concat(window.__INV({root:n,screen:'shell',rows:o.rows}))})}
         return k;

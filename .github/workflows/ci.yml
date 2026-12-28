@@ -92,9 +92,36 @@ jobs:
       count: ${{ steps.pick.outputs.count }}
       matrix: ${{ steps.pick.outputs.matrix }}
       lists: ${{ steps.pick.outputs.lists }}
+      known: ${{ steps.pick.outputs.known }}
       apt-key: ${{ steps.apt-key.outputs.key }}
     steps:
-      - uses: actions/checkout@v4
+      # Up to three tries, the first two a minute each: a checkout takes 4 s (10
+      # at the 99th percentile, 15 at most), but now and then its git fetch
+      # stands still on one machine while the others fetch the same commit in
+      # seconds: 11 of some 2,660 on 26-28 Dec took 3 to 24 minutes, and one ate
+      # a shard's whole 25 (PR #700). The last try has more room and is red if it
+      # fails. All three check out the same thing.
+      - name: Checkout
+        id: checkout1
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 300          # back to the impact map's commit on main
+          persist-credentials: false
+      - name: Checkout, second try
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 300          # back to the impact map's commit on main
+          persist-credentials: false
+      - name: Checkout, last try
+        if: steps.checkout2.outcome == 'failure'
+        timeout-minutes: 5
+        uses: actions/checkout@v4
         with:
           fetch-depth: 300          # back to the impact map's commit on main
           persist-credentials: false
@@ -129,6 +156,9 @@ jobs:
             /* no test picked: the shards are skipped (job test, `if`), and a matrix must still not be empty */
             out.write("matrix="+JSON.stringify(r.shards.length?r.shards.map((s,i)=>i+1):[1])+"\n");
             out.write("lists="+JSON.stringify(lists)+"\n");
+            /* what each file is known to take: its time limit on the shard */
+            const known={};r.shards.forEach((s,i)=>{known[i+1]={};s.files.forEach(f=>{if(r.known[f])known[i+1][f]=r.known[f]})});
+            out.write("known="+JSON.stringify(known)+"\n");
             const say=["**Tests: "+r.mode+"** — "+r.reason+": "+r.files.length+" test file(s) on "+r.shards.length+" machine(s)"];
             (r.why||[]).slice(0,12).forEach(w=>say.push("- could not be followed, so every test that loads it: "+w));
             console.log(say.join("\n"));
@@ -225,7 +255,28 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      # Three tries, as in the job plan.
+      - name: Checkout
+        id: checkout1
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout, second try
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout, last try
+        if: steps.checkout2.outcome == 'failure'
+        timeout-minutes: 5
+        uses: actions/checkout@v4
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -288,9 +339,11 @@ jobs:
         env:
           MODE: ${{ needs.plan.outputs.mode }}
           LISTS: ${{ needs.plan.outputs.lists }}
+          KNOWN: ${{ needs.plan.outputs.known }}
           SHARD: ${{ matrix.shard }}
         run: |
           mapfile -t files < <(jq -r --arg k "$SHARD" '.[$k][]' <<<"$LISTS")
+          KNOWN_TIMES=$(jq -c --arg k "$SHARD" '.[$k]' <<<"$KNOWN"); export KNOWN_TIMES
           echo "${#files[@]} test files in this shard (mode $MODE)"
           # 4 vCPU runner: four at a time (run-tests.js defaults to CPUs + 1,
           # which starves the browser tests here). scripts/ci-shard.js times the
@@ -347,7 +400,28 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      # Three tries, as in the job plan.
+      - name: Checkout
+        id: checkout1
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout, second try
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout, last try
+        if: steps.checkout2.outcome == 'failure'
+        timeout-minutes: 5
+        uses: actions/checkout@v4
         with:
           fetch-depth: 1
           persist-credentials: false

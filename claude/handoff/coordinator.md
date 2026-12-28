@@ -15,7 +15,7 @@ Tech Lead c553b5d7-ba1f-465f-8c04-421a508a31c7 · 🛡2 c5865f21-8ee8-4138-8fd9-
 - Move EVERYTHING to Claude Code (13 Dec 16:33). docs/team/ landed e783ecb. Ivan has a desktop Claude Code session "Claude code start" (cloned Gym-App); start prompt given in chat (claude/tasks/claude-code-start-ivan.md is outdated — the prompt in chat at 17:37 is the current one). .claude/ setup not in main yet. When live: stop dispatching to claude.ai chats; they finish, hand off, close.
 - No duplicates in the catalogue (17:40): claude/decisions/2026-12-13-catalogue-no-duplicates.md.
 - Rule E one ecosystem (18:26): claude/decisions/2026-12-13-one-ecosystem-rule.md.
-- Cycle tracking full feature + any-format import (18:08–18:25): claude/tasks/cycle-tracking-spec.md; de-identified .pc fixture with owner consent: claude/fixtures/period-calendar-deidentified.md.
+- Cycle tracking full feature + any-format import (18:08–18:25): claude/tasks/cycle-tracking-spec.md; the .pc fixture: test/fixtures/made/period-calendar.pc.
 - Ivan's 11 Dec 23:34 "continue and FIX" covers calculation fixes from the audits; "Пофікси все" 13 Dec 18:34.
 - Recipe photos mixed policy; exercise media real-only (hierarchy rule 12).
 - PENDING Ivan: AI reading photos/text of cycle data with per-import consent (exception to rule 2). Crew look A/B/C pick when sheets ready.
@@ -27,7 +27,7 @@ Tech Lead c553b5d7-ba1f-465f-8c04-421a508a31c7 · 🛡2 c5865f21-8ee8-4138-8fd9-
 - 🎨B Today strip follow-up: weight caption "0 kg" → signed change; no check mark on "Log weight".
 - 🎨D: Day by day glitch → Strategy start date in future + layout (claude/qa/bug-2026-12-13-strategy-phase-start.md) → Water variants.
 - Tech Lead: docs/team/specs (cycle spec, strategy brief, no-duplicates, rule E in hierarchy + CLAUDE.md, .pc fixture into test/fixtures/real).
-- Algorithm audits: A1 shipping branch a1-audit-fixes (10 commits) · A3 shipping a3-endurance-fixes (4) · A2 found its 8 commits intact, pushing to side branch then queue; next = MacroFactor-like adaptive targets (claude/qa/bug-2026-12-13-adaptive-expenditure.md; Ivan's live account: estimate 2,310, never measured, 86 % ready) · A4: commits status unknown (asked to rescue or redo D1 liftTrend) · A5: one function per number + sources register (claude/tasks/science-sources-register.md).
+- Algorithm audits: A1 shipping branch a1-audit-fixes (10 commits) · A3 shipping a3-endurance-fixes (4) · A2 found its 8 commits intact, pushing to side branch then queue; next = MacroFactor-like adaptive targets (claude/qa/bug-2026-12-13-adaptive-expenditure.md) · A4: commits status unknown (asked to rescue or redo D1 liftTrend) · A5: one function per number + sources register (claude/tasks/science-sources-register.md).
 - 🌸 Cycle: started; concept screenshots before building the screen.
 - 🔎 catalogue: after #32, A–C → L–R → S–Z → D–K → +71 Garmin, one ticket at a time.
 - 🧩3 P0 blur resubmit, 🎨C T37, 🛡2 gate, PDF, Recipes, 🎥, 🎨F Crew sheets — status to check on patrol.

@@ -67,6 +67,8 @@ async function wire(page,W){
     const email='friend.'+lang+'@example.no';
     ok(!(await B.page.$('#scrim #au_mail')),'a popup');await B.page.fill('#au_mail',email);await B.page.click('#au_go');await B.page.waitForSelector('#au_code',{timeout:20000});
     await B.page.fill('#au_code',lastCode());
+    /* a new account is asked for the date of birth first (ui/screen-age.js) */
+    await B.page.waitForSelector('#age_bd',{state:'attached',timeout:10000});await B.page.evaluate(()=>{document.querySelector('#age_bd').value='1990-05-01'});await B.page.click('#age_next');await B.page.click('#age_ok');
     await B.page.waitForFunction(()=>signedIn()&&!ST.invite,null,{timeout:20000});
     await B.page.waitForTimeout(300);
     const b=W.DB.db.prepare('SELECT id FROM users WHERE email=?').get(email);

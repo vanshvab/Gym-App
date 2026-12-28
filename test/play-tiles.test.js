@@ -1,0 +1,132 @@
+/* The live screen with figures on it (Ivan, 28 Dec: «не видно ні пульсу, нічого», «щоб вони могли запускати і бачити все, що можна
+   бачити на Garmin комп'ютері»): a planned workout with a trainer and a strap, and a free ride with the phone's GPS alone.
+
+   Real taps through the running app. The devices are test/fake-trainer.js; the GPS stands where the browser's does and says where
+   a real ride of a Garmin Edge went (test/fixtures/rides). Neither is a phone on a handlebar: that is checked by a person.
+
+     node test/play-tiles.test.js [part of a name]        SHOTS=<folder> keeps a picture of every screen            */
+const fs=require('fs'),path=require('path'),zlib=require('zlib');
+const {boot}=require('./probe.js'), {install}=require('./fake-trainer.js');
+const FIX=[...zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'fixtures','rides','edge1000-pulse.gpx.gz'))).toString().matchAll(/<trkpt lat="([^"]+)" lon="([^"]+)">\s*<ele>([^<]+)<\/ele>\s*<time>([^<]+)</g)].map(m=>[Date.parse(m[4]),+m[1],+m[2],+m[3]]);
+let pass=0,fail=0; const only=process.argv[2]||'', SHOTS=process.env.SHOTS||'', LANG=process.env.PLT_LANG||'en', THEME=process.env.PLT_THEME||'dark', W=+process.env.PLT_W||390, H=+process.env.PLT_H||844;
+async function t(n,f){if(only&&!n.includes(only))return;try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,4).join(' '));fail++}}
+function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
+/* The ride from 14:52:52 on, a fix as the file has them; __gps.go(ms of the page's clock when it starts). */
+const gps=fix=>{
+  const G=window.__gps={on:false,deny:false,fix:fix,at:0,moves:true}; let cb=null, n=0;
+  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){cb=null;G.on=false},
+    watchPosition(ok,no){G.on=true;if(G.deny){setTimeout(()=>no({code:1}),50);return 1}cb=ok;G.at=Date.now();n=0;return 1}}});
+  setInterval(()=>{if(!cb||!G.moves)return;const t=Date.now()-G.at;while(n<fix.length&&fix[n][0]-fix[0][0]<=t){const f=fix[n++];cb({timestamp:G.at+f[0]-fix[0][0],coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:null}})}
+    if(n>=fix.length){const f=fix[n-1];cb({timestamp:Date.now(),coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:0}})}},500);
+};
+(async()=>{
+  const P=await boot({lang:LANG,seed:'lifter',clockRun:'2026-12-28T10:22:00',page:{colorScheme:THEME,viewport:{width:W,height:H},deviceScaleFactor:SHOTS?2:1,isMobile:true,hasTouch:true,serviceWorkers:'block'},
+    wire:async p=>{await install(p);await p.addInitScript(gps,FIX)}});
+  if(!P){console.log('SKIP: playwright is not installed here');console.log('\n0 passed, 1 failed');process.exit(1)}
+  const p=P.page, errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  const E=(f,a)=>p.evaluate(f,a), tap=s=>p.click(s), text=id=>E(i=>{const e=document.getElementById(i);return e?e.textContent.trim():null},id);
+  const run=async ms=>{while(ms>8000){const d=ms>30000?3000:1000;await p.clock.fastForward(d);ms-=d}await p.clock.runFor(Math.max(0,Math.round(ms)))};
+  const shot=async n=>{if(SHOTS){await run(1500);await p.waitForTimeout(700);await p.screenshot({path:path.join(SHOTS,n+'-'+LANG+'-'+THEME+'-'+W+'.png')})}};
+  const clean=()=>E(()=>{GPS_OPEN=true;closeSheet();ST.cal={};ST.draft=null;ST.activities=[];ST.settings.sportRun='';ST.settings.tiles={};ST.settings.view={};ST.profile.bw=[{date:today(),kg:84}];ST.thr={};thrSet('power','bike',250,'2026-01-01');thrSet('max','all',180,'2026-01-01');thrSet('rest','all',50,'2026-01-01');
+    Object.assign(__fake,{mode:'ok',legs:true,away:{},mute:{}});__gps.deny=false;__gps.moves=true;save();NAV=[];setTab('train');render()});
+  const forget=()=>E(()=>{trnKnown().forEach(k=>trnForget(k.id))});
+  const pair=async ids=>{await E(()=>{NAV=[];go('trn')});for(const id of ids){await tap('#trn_find');await run(900);await tap('[data-near]:has-text("'+id+'")');await run(1500)}};
+  const start=async(k,tpl)=>{await E(([k,tpl])=>{NAV=[];go('cready',{k:k,mode:cardioDef(k).mode,plan:tpl?calPut({date:today()},{id:'w1',name:'',sport:'bike',steps:stwFromTpl(tpl,'bike').steps}).id:undefined})},[k,tpl]);await run(300);await tap('#cd_start');await run(1200)};
+  const tiles=()=>p.$$eval('#view .plts .plt',l=>l.map(e=>e.dataset.plt+':'+e.dataset.st));
+  const page=async k=>{await tap('.plt-dots [data-page="'+k+'"]');await run(600)};
+
+  await t('a planned workout with a trainer and a strap: watts, pulse and its zone, cadence and the average of the step, against the target',async()=>{
+    await clean(); await pair(['Test Trainer','Test Strap']); await run(2000); await shot('t0-sens'); await E(()=>{NAV=[];go('cready',{k:'ride',mode:'bike'});go('pset',{k:'ride'})}); await run(500); await shot('t0-set'); await start('bike','threshold'); await run(620e3);
+    eq(await tiles(),['w3:on','hr:on','rpm:on','wStep:on']); const w=+(await text('plt_v0')); if(w<235||w>253)throw new Error('244 W is held, the tile says '+w);
+    /* 140 of 180 is 78 %, zone 3 */
+    eq([await text('plt_v1'),await text('plt_s1'),await text('plt_v2')],LANG==='en'?['140','Zone 3','90']:[await text('plt_v1'),await text('plt_s1'),'90']); if(LANG==='en')eq(await text('plt_s0'),'on target');
+    eq(await E(()=>[!!document.getElementById('pl_feel'),!!document.getElementById('trn_erg'),document.querySelector('#plt_state .trn-l').className]),[false,true,'trn-l ok']); await shot('t1-plan');
+  });
+  await t('nothing on the screen moves while the digits change',async()=>{
+    const box=()=>E(()=>[...document.querySelectorAll('.plr>*,.plt,.plt-v small,#pl_past,#pl_left')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.x),Math.round(r.y),e.tagName==='SMALL'?0:Math.round(r.height)]}).join(' '));
+    const a=await box(); await E(()=>{__fake.legs=false}); await run(6000); eq(await text('plt_v0'),'0'); eq(await box(),a); await E(()=>{__fake.legs=true}); await run(6000);
+  });
+  await t('the pages: the pulse with the time in each zone, the big numbers; a swipe turns them, but not from the left edge',async()=>{
+    await page('hr'); eq([await text('plt_h_hr'),await E(()=>document.querySelector('.plt-zl[data-on="true"] b').textContent)],['140','3']);
+    /* 162 = 90 % of 180: zone 4 is 144 to 161 */
+    eq(await E(()=>document.querySelectorAll('.plt-zl')[1].children[2].textContent),'144–161'); await shot('t2-hr');
+    await page('big'); eq(await E(()=>document.querySelectorAll('.plt-bigs>div').length),3); await shot('t3-big');
+    const swipe=(x0,x1)=>E(([a,b])=>{const el=document.querySelector('.plr'),t=x=>new Touch({identifier:1,target:el,clientX:x,clientY:300});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t(a)],changedTouches:[t(a)]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t(b)]}))},[x0,x1]), at=()=>E(()=>document.querySelector('.plr').dataset.page);
+    await swipe(10,250); eq(await at(),'big','the left edge is for Back'); await swipe(100,250); eq(await at(),'hr'); await swipe(100,300); eq(await at(),'main'); eq(await text('pl_big')!=null,true);
+  });
+  await t('the strap goes: no last number, the words say so, and its tile keeps its place; back again by itself',async()=>{
+    await E(()=>{__fake.away['HR-1']=1;__fake.gone('HR-1')}); await run(5000); eq(await tiles(),['w3:on','hr:lost','rpm:on','wStep:on']); eq(await text('plt_v1'),'');
+    eq(await E(()=>document.querySelector('#plt_state .trn-l').className),'trn-l bad'); await shot('t4-lost'); if(SHOTS){await p.setViewportSize({width:H,height:W});await shot('t4-side');await p.setViewportSize({width:W,height:H})} await E(()=>{__fake.away={}}); await run(12000); eq((await tiles())[1],'hr:on');
+  });
+  await t('the tiles changed while it runs, with Pause at hand; a reload later they are as chosen and the workout goes on',async()=>{
+    await tap('#plt_open'); await run(400); eq(await E(()=>!!document.getElementById('cd_pause')),true); await shot('t5-edit');
+    await tap('#plt_2'); await run(200); await tap('.plt-gs .k-chip:has-text("'+(LANG==='en'?'Time':'Час')+'")'); await run(200); await tap('[data-fid="clock"]'); await run(200); {await p.locator('#view .plt[data-n="0"]').evaluate(e=>e.scrollIntoView({block:'center'}));await run(300);const c=async n=>{const b=await p.locator('#view .plt[data-n="'+n+'"] .plt-l').boundingBox();return[b.x+b.width/2,b.y+b.height/2]},a=await c(3),b=await c(0);await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(a[0]-20,a[1]-20);await p.mouse.move(b[0],b[1]+20);await p.mouse.up();await run(300)} eq(await E(()=>plfLayout('bike').ids.slice(0,4)),['wStep','w3','hr','clock']); await tap('#plt_was'); eq(await E(()=>plfLayout('bike').own),false,'as it was');
+    await tap('#plt_2'); await run(200); await tap('.plt-gs .k-chip:has-text("'+(LANG==='en'?'Time':'Час')+'")'); await run(200); await tap('[data-fid="clock"]'); await run(200); await tap('[data-cn="6"]'); await run(200);
+    await tap('#plt_set2'); await run(400); await tap('[data-scr="dim"]'); await run(200); await shot('t5-set'); await tap('.k-back'); await run(600); await tap('#plt_done'); await run(600); eq(await tiles(),['w3:on','hr:on','clock:on','wStep:on','spd:on','dist:on']);
+    const t0=await E(()=>smoRun().t0); await p.clock.runFor(1000); await p.reload(); await p.waitForFunction(()=>typeof smoRun==='function'&&!!smoRun()); await E(()=>{GPS_OPEN=true}); await E(()=>{if(NAV[NAV.length-1]?.screen!=='srun')go('srun')}); await run(3000);
+    eq((await tiles()).map(x=>x.split(':')[0]),['w3','hr','clock','wStep','spd','dist']); eq(await E(()=>smoRun().t0),t0);
+  });
+  await t('on its side: the step, three figures and the buttons, nothing over anything and nothing past the edge',async()=>{
+    await tap('.plt-dots [data-page="main"]'); await run(500); await p.setViewportSize({width:H,height:W}); await run(300);
+    const bad=await E(()=>{const ink=e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return{n:e.id||e.className,l:b.left,r:b.right,t:b.top,b:b.bottom}};
+      const l=[...document.querySelectorAll('#view .plr-big,#view .plt-v,#view .plt-no,#view .plr-x,#view .k-bar>.k-btn')].filter(e=>e.getClientRects().length).map(e=>/k-btn|plr-x/.test(e.className)?(b=>({n:e.id,l:b.left,r:b.right,t:b.top,b:b.bottom}))(e.getBoundingClientRect()):ink(e)), out=[l.length];
+      l.forEach((a,i)=>{if(a.l<0||a.r>innerWidth||a.t<0||a.b>innerHeight)out.push('edge '+a.n);l.slice(i+1).forEach(b=>{if(a.l<b.r-1&&b.l<a.r-1&&a.t<b.b-1&&b.t<a.b-1)out.push(a.n+' over '+b.n)})});return out});
+    await p.setViewportSize({width:W,height:H}); await run(300); eq(bad,[6]);
+  });
+  await t('goes dark after 15 seconds; the touch that wakes it taps nothing',async()=>{
+    const dark=()=>E(()=>document.documentElement.classList.contains('plr-dark')); await tap('.plt-dots [data-page="main"]'); await run(1000); eq(await dark(),false); await run(15000); eq(await dark(),true);
+    const b=await p.locator('#cd_pause').boundingBox(); await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2); await run(300); eq([await dark(),await E(()=>!!smoRun().tp)],[false,false],'the first touch only wakes');
+  });
+  await t('every figure of the list can be found by name and put on the tile',async()=>{
+    await tap('#plt_open'); await run(300); await tap('#plt_fav'); await tap('#plt_all'); await run(500); eq(await E(()=>NAV[NAV.length-1].screen),'search'); await tap('#sres [data-g="hr"]'); await run(300); eq(await E(()=>document.querySelectorAll('#sres .plt-in [data-fid]').length),+(await p.textContent('#sres [data-g="hr"] i'))); await shot('t6-all');
+    await p.fill('#sq',LANG==='en'?'close to':'близько'); await run(500); eq(await p.$$eval('#sres [data-fid]',l=>l.map(e=>e.dataset.fid)),['hrThr','wThr']); await tap('#sres [data-fid="hrThr"]'); await run(500);
+    eq(await E(()=>[NAV[NAV.length-1].screen,plfLayout('bike').ids[0]]),['ptiles','hrThr']); await tap('#plt_reset'); await run(200); await E(()=>pltFavTap(plfFavs()[0])); eq(await E(()=>plfLayout('bike').own),false);
+  });
+  await t('a free ride on GPS alone: speed, distance, laps, a pause at a stop, and it is saved with its metres',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await run(20000); eq(await E(()=>[__gps.on,document.querySelector('.plr-free').dataset.page]),[true,'main']);
+    const v=parseFloat((await text('plt_hv')).replace(',','.')); if(!(v>10&&v<40))throw new Error('speed '+v); await shot('t7-free'); if(SHOTS){await p.setViewportSize({width:H,height:W});await shot('t7-side');await p.setViewportSize({width:W,height:H})} await tap('#plt_lap'); await run(15000); await page('laps'); eq(await E(()=>document.querySelectorAll('.plt-laps tbody tr').length),2); await shot('t8-laps');
+    /* the file ends after 115 seconds; the rider stands from then on */
+    await run(100e3); eq(await E(()=>[!!smoRun().tp,smoRun().c.auto]),[true,1],'standing pauses it'); const m=await E(()=>TRNREC.s[TRNREC.s.length-1][6]); if(!(m>560&&m<700))throw new Error('the Garmin counted 581 m without the gap, the phone '+m);
+    if(await E(()=>/"l(at|on)"|52\.1/.test(JSON.stringify([ST,TRNREC,localStorage]))))throw new Error('a position is kept');
+    await tap('#sr_stop'); await run(800); eq(await E(()=>__gps.on),false,'GPS is off once it ends'); await tap('#sr_save'); await run(600);
+    const a=await E(()=>{const a=acts()[0],l=a.laps||[];return{is:[a.type,a.source,l.length],dist:a.dist,laps:l.reduce((s,x)=>s+(x.km||0),0)}}); eq(a.is,['bike','file',2]); if(Math.abs(a.dist-m/1000)>.011||Math.abs(a.laps-a.dist)>.02)throw new Error('saved '+JSON.stringify(a)+' of '+m+' m');
+  });
+  await t('before a ride: a ready set and Start on one screen; a page of another module stands outdoors on a bike alone, once it is switched on',async()=>{
+    await clean(); await E(()=>{PLT_EXTRA={name:()=>'X page',html:()=>'<p id="xx">x</p>'};NAV=[];go('cready',{mode:'bike',pick:1,k:'ride'})}); await E(()=>viewSet('cardio.pick.bike','ride')); await E(()=>render());
+    await tap('#cd_tiles'); await run(300); await tap('[data-set="hills"]'); eq(await E(()=>pltPages(ST&&{c:{k:'ride'}},null,pltSrc({c:{k:'ride'},t0:Date.now()},null)).includes('extra')),false,'off until it is asked for');
+    await tap('.swrow:has-text("X page")'); await run(200); await tap('#plt_start'); await run(2500); eq(await E(()=>[smoRun().c.k,NAV[NAV.length-1].screen,plfLayout('ride').ids[0]===PLF_SETS.hills[0]]),['ride','srun',true]);
+    await tap('.plt-dots [data-page="extra"]'); await run(600); eq(await p.textContent('#view #xx'),'x'); eq(await E(()=>['bike','airbike','run','openwater'].some(pltExtra)),false,'only on a bike outdoors');
+    await E(()=>{PLT_EXTRA=null;viewSet('ride.page.ride','main');viewSet('ride.extra','0');plfReset('ride','main');render()});
+  });
+  await t('GPS not allowed: it says so and the clock goes on',async()=>{
+    await clean(); await E(()=>{__gps.deny=true}); await start('ride'); await run(3000); eq(await E(()=>[document.querySelector('#plt_state .trn-l').className,!!smoRun().tp]),['trn-l bad',false]); await shot('t9-denied');
+    eq(await E(()=>[plfTiles('ride','main',pltSrc(smoRun(),null),false).map(x=>x.id),document.querySelector('#plt_state span').scrollWidth<=document.querySelector('#plt_state span').clientWidth,document.querySelector('#view').textContent.replace(/\s+/g,' ').includes(t('ptile.gpsLocked').replace(/\s+/g,' '))]),[['tAll','clock'],true,false],'the time once, the words whole');
+    await tap('#plt_gps'); await run(400); eq(await E(()=>!!document.querySelector('#plt_gpstry')&&/OVERHUMAN/.test(document.querySelector('#plt_gpstry').closest('.sheet').textContent)),true,'how to allow it'); await E(()=>{__gps.deny=false}); await p.click('#plt_gpstry'); await run(2500); eq(await E(()=>[gpsState()!=='denied',!!document.querySelector('#plt_gps'),document.querySelector('#view').textContent.replace(/\s+/g,' ').includes(t('ptile.gpsLocked').replace(/\s+/g,' '))]),[true,false,false],'allowed: the figures come'); await E(()=>{__gps.deny=true});
+  });
+  await t('no plan, no sensor, no GPS: every kind has its clock, laps and Finish, and nothing empty',async()=>{
+    for(const k of ['bike','airbike','treadmill','pool','openwater']){await clean(); await E(()=>{__gps.deny=true}); await start(k); await run(65000);
+      eq(await E(()=>[document.querySelector('#plt_hv').textContent,[...document.querySelectorAll('#view .plt-v b')].filter(b=>/^[—0]?$/.test(b.textContent)&&!b.closest('.plt-ask')).length]).then(a=>[/^1:0\d$/.test(a[0]),a[1]]),[true,0],k);
+      await tap('#plt_lap'); await run(5000); eq(await E(()=>plfTiles(smoRun().c.k,'main',pltSrc(smoRun(),null),false).some(x=>x.id==='lapT')),true,k+' the lap once there are two'); await tap('#cd_pause'); if(!await p.$('#view #sr_stop'))throw new Error(k+' has no Finish')}
+  });
+  await t('the switch of GPS off: nothing asks for the position and nothing speaks of it, outdoors or in',async()=>{
+    const F=require('fs'),D=path.join(__dirname,'../public/'),R=f=>F.readFileSync(D+f,'utf8'); if(/let GPS_OPEN=true;/.test(R('js/data/gps.js')))eq([/while an outdoor workout runs/,/поки триває тренування надворі/,/mens en utendørs økt pågår/].map((x,i)=>x.test(R(['','uk/','no/'][i]+'privacy.html'))),[true,true,true],'on only with its sentence');
+    for(const k of ['ride','run','trail','openwater']){await clean(); await E(()=>{GPS_OPEN=false;__gps.deny=false;__gps.on=false}); await start(k); await run(5000);
+      eq(await E(()=>[__gps.on,!!document.querySelector('#plt_state'),!!document.querySelector('#plt_gps'),/GPS/.test(document.querySelector('#view').textContent),document.querySelector('#plt_hv').dataset.id]),[false,false,false,false,'tAll'],k);
+      await E(k=>go('pset',{k:k}),k); await run(300); eq(await E(()=>/GPS|Гори|Hills/.test(document.querySelector('#view').textContent)),false,k+' settings')}
+  });
+  await t('locked, a touch does nothing; held, it opens',async()=>{
+    await clean(); await start('ride'); await run(1500); await tap('#plt_lock'); await run(300); const b=await p.locator('#cd_pause').boundingBox(); await p.touchscreen.tap(b.x+b.width/2,b.y+4); await run(300); eq(await E(()=>!!smoRun().tp),false); await shot('t10-lock');
+    await E(()=>pltHold(true)); await run(900); eq(await E(()=>!!document.querySelector('.plt-lockw')),false);
+  });
+  await t('the sensors\' link goes away in the middle of a ride outdoors: the GPS and the figures go on, no error',async()=>{
+    await clean(); await start('ride'); await run(3000); const n=errs.length;
+    await E(()=>{TRNM.dev={z:{id:'z',st:'on',kinds:['hr']}};trnBeat();window.__w=trnLink;trnLink=()=>null;TRNM.dev={}}); await run(4000);
+    const a=await E(()=>[gpsOn(),TRNM.hold,TRNREC.s.length]); await run(3000); const b=await E(()=>TRNREC.s.length); await E(()=>{trnLink=window.__w});
+    eq([a[0],a[1],b>a[2],errs.slice(n)],[true,false,true,[]]);
+  });
+  await t('no phone measures anything: the workout keeps its words of effort, with no tiles',async()=>{
+    await clean(); await E(()=>{window.__w=trnLink;trnLink=()=>null}); await start('airbike','threshold'); eq(await E(()=>[document.querySelectorAll('.plt').length,!!document.getElementById('pl_feel'),!!document.getElementById('plt_open')]),[0,true,false]); await E(()=>{trnLink=window.__w});
+  });
+  await t('no page error on the way',async()=>eq(errs,[]));
+  await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
+})().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});

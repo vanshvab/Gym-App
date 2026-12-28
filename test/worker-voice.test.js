@@ -71,8 +71,8 @@ async function stand(env,o){
     /* 47 neurons are a minute and half a second: two of 30 s fit, whoever sends them */
     const r=[];for(const u of us)r.push((await T.say(u,{wav:wav(30)})).data);
     is(r.map(x=>x.text?'ok':x.limit),['ok','ok','voiceall']);is(T.calls.length,2);
-    T.W.env.AI_IMPORT_KEY='sk';T.W.env.AI_PROVIDERS='claude';await T.W.call('POST','consents',{kind:'ai.say',granted:true,v:'1'},us[2]);
-    await T.W.call('POST','ai/say',{text:'хінкалі'},us[2]);ok(T.net.some(x=>/anthropic/.test(x[0])),'Claude was not asked');
+    T.W.env.AI_IMPORT_KEY='sk';T.W.env.AI_PROVIDERS='claude';await T.W.call('POST','consents',{kind:'ai.meal',granted:true,v:'1'},us[2]);
+    await T.W.call('POST','ai/meal',{text:'хінкалі',items:['хінкалі'],lang:'uk'},us[2]);ok(T.net.some(x=>/anthropic/.test(x[0])),'Claude was not asked');
   });
   await t('Cloudflare\'s own allowance used up: the same message, nothing counted, the code alone in the log',async()=>{
     const T=await stand(), u=await T.yes(T.W.user('dee','Dee'));console.log=(...x)=>logs.push(x.join(' '));
@@ -81,9 +81,9 @@ async function stand(env,o){
     is([r.reason,r.limit],['limit','voiceall']);is(q,{off:true,reason:'down'});is(T.rows().length,0);
     ok(logs.some(l=>l==='voice whisper allowance')&&logs.some(l=>l==='voice whisper 3040'),logs.join('|'));ok(!logs.some(l=>/UklGR|яйця/.test(l)));
   });
-  await t('AI turned off for the account, under 16, and taken back: refused each',async()=>{
-    const T=await stand(), u=await T.yes(T.W.user('eve','Eve')), k=await T.yes(T.W.user('kid','Kid',{born:new Date().getFullYear()-14}));
-    is((await T.say(k)).data.reason,'age');await T.W.call('POST','consents',{kind:'ai',granted:false,v:'1'},u);is((await T.say(u)).data.reason,'consent');
+  await t('AI turned off for the account, under 18, and taken back: refused each',async()=>{
+    const T=await stand(), u=await T.yes(T.W.user('eve','Eve')), k=await T.yes(T.W.user('kid','Kid',{born:new Date().getFullYear()-17}));
+    is((await T.say(k)).status,403);await T.W.call('POST','consents',{kind:'ai',granted:false,v:'1'},u);is((await T.say(u)).data.reason,'consent');
     await T.W.call('POST','consents',{kind:'ai',granted:true,v:'1'},u);ok((await T.say(u)).data.text);await T.W.call('POST','consents',{kind:'ai.voice',granted:false,v:'1'},u);is((await T.say(u)).data.reason,'consent');is(T.calls.length,1);
   });
   await t('free for everybody: with Pro sold and not bought, speech still answers',async()=>{

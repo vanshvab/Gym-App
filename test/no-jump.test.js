@@ -78,7 +78,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
   /* Analytics > Gym (Ivan, 13 Dec, iPhone recording): Current / All
      and the open / close of "Progress by exercise" moved the page — the control left the finger. The real Hevy export is
      imported so the list is long (40 movements) and the page really changes height. */
-  await pg.evaluate(csv=>{importCommit([importInspect('workouts.csv',csv)],{});save()},fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8'));
+  await pg.evaluate(csv=>{importCommit([importInspect('workouts.csv',csv)],{});save()},fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8'));
   await P.screen("ST.settings.newDesign=true;ST.settings.exProgAll=false;viewSet('prog.exOpen',0);TAB='prog';NAV=[]",'#progtrend'); await noAnchor();
   await t('Analytics > Gym: Current / All and the list opening keep the control under the finger, the list redrawn alone',async()=>{
     check(await tapAt('#expscope button[onclick^="exProgScope(\'all\'"]',500,'#progtrend',"ST.settings.exProgAll===true"),'All');

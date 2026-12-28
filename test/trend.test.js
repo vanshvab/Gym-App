@@ -1,8 +1,8 @@
 /* Analytics › Gym › Trend and Progress by exercise, as Ivan approved them on 14 Dec
    («Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»).
 
-   On Ivan's real Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv, 1 May 2025 – 6 May 2026), the page's
-   clock frozen the day after his last workout, so every number is fixed:
+   On a Hevy export (test/fixtures/made/hevy-full.csv, 14 April 2025 – 20 April 2026, with two weeks off taken out
+   of it here: 30 March and 13 April), the page's clock frozen three days after its last workout, so every number is fixed:
 
    - the headline (Ivan, 15 Dec: T1, and the one comparison rule of docs/team/specs/compare-rule.md): the average
      of the period's finished weeks with workouts, the last of them against those before it, the week still going
@@ -30,9 +30,15 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function eq(a,b,m){if(a!==b)throw new Error((m||'')+': got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
-const CLOCK='2026-05-07T12:00:00';                 // the Thursday after his last workout (Wed 6 May 2026)
-const TODAY='2026-05-07';
+/* The export has no week off this spring, and the headline's rules are about one: the workouts of these days are left
+   out before anything reads the file, the app or this test. The last workout is then Monday 20 April.
+   Two sets of the last four weeks (9 and 20 Apr) are marked "failure", which is no reps in reserve; they are read as ordinary
+   sets here, so that four weeks stand with no word on the reserve at all. */
+const OFF=/^[^"]*,"(30 Mar|2 Apr|3 Apr|13 Apr|14 Apr|19 Apr|24 Apr|26 Apr) 2026,/;
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8').split('\n').filter(l=>!OFF.test(l))
+  .map(l=>/^[^"]*,"(9|20) Apr 2026,/.test(l)?l.replace(',failure,',',normal,'):l).join('\n');
+const CLOCK='2026-04-23T12:00:00';                 // the Thursday after the last workout (Mon 20 Apr 2026)
+const TODAY='2026-04-23';
 
 /* ---- the CSV, read here and nowhere else ---- */
 function parseCSV(s){
@@ -52,7 +58,7 @@ const dayOf=s=>{const m=s.match(/^(\d{1,2}) (\w{3}) (\d{4})/);return m[3]+'-'+pa
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const monday=d=>{const x=new Date(d+'T12:00:00Z');return addD(d,-((x.getUTCDay()+6)%7))};
 const [H,...R]=parseCSV(CSV).filter(r=>r.length>5), col=k=>H.indexOf(k);
-/* Ivan's "Warm Up" — a timed block of minutes in 123 of the year's sessions, no muscle — is part of the session,
+/* The "Warm Up" — a timed block of minutes in most sessions, no muscle — is part of the session,
    not a set (audit T6, 15 Dec: «Чи всі данні рахуються вірно»); a hold (Plank, Dead Hang) still is. */
 const SETS=R.map(r=>({sess:r[col('title')]+'|'+r[col('start_time')],date:dayOf(r[col('start_time')]),type:r[col('set_type')],
   ex:r[col('exercise_title')],
@@ -64,7 +70,7 @@ const SETS=R.map(r=>({sess:r[col('title')]+'|'+r[col('start_time')],date:dayOf(r
 const KG=x=>x.w*x.reps*(/\(Dumbbell\)/.test(x.ex)?2:1);
 function csvWeek(a){
   const b=addD(a,7), s=SETS.filter(x=>x.date>=a&&x.date<b);
-  return{sets:s.length,vol:s.reduce((v,x)=>v+KG(x),0),rated:s.filter(x=>x.rpe!=='').length,sessions:new Set(s.map(x=>x.sess)).size};
+  return{sets:s.length,vol:s.reduce((v,x)=>v+KG(x),0),rated:s.filter(x=>x.rpe!==''||x.type==='failure').length,sessions:new Set(s.map(x=>x.sess)).size};
 }
 
 (async function(){
@@ -74,13 +80,13 @@ function csvWeek(a){
   const n=await pg.evaluate(csv=>{ST.sessions=[];hevyImport(csv);ST.settings.newDesign=true;ST.settings.exProgAll=true;
     viewSet('prog.exOpen',1);viewSet('prog.period','12w');viewSet('prog.metric','sets');viewSet('stats.scope','gym');save();
     if(typeof closeSheet==='function')closeSheet();return ST.sessions.length},CSV);
-  must(n===145,'the real history is not in: '+n+' sessions');
+  must(n===194,'the history is not in: '+n+' sessions');
   must(await pg.evaluate(()=>today())===TODAY,'the page clock is not '+TODAY);
-  must(await pg.evaluate(()=>weekStart('2026-05-07'))==='2026-05-04','weeks do not start on Monday here');
+  must(await pg.evaluate(()=>weekStart('2026-04-23'))==='2026-04-20','weeks do not start on Monday here');
   await P.screen("TAB='prog';NAV=[]",'#progtrend .tndchart');
   const CUR=monday(TODAY);
 
-  /* The import marks a value nobody lifts (81 reps of 8 kg in May 2025) as odd and shows it for checking; such a set
+  /* The import marks a value nobody lifts as odd and shows it for checking; such a set
      is in the CSV and not a working set. The two counts differ by exactly those, and the weeks read below have none. */
   let ODD={};
   await t('precondition: the CSV read here and the import count the same working sets, week by week, over the year',async()=>{
@@ -380,8 +386,8 @@ function csvWeek(a){
   await t('every verdict says the date it is as of: the last session of that lift',async()=>{
     const read=ROWS.filter(r=>r.dir!=='new');
     /* Two lifts, not three, since the first two weeks after time off are no verdict (Ivan, 23 Dec: «Перші тренування після
-       10 і більше днів паузи не рахувати…»): in the 8 weeks read here the export comes back twice, on 10 March after 17
-       days and on 6 May after 21, counted by hand from the CSV. */
+       10 і більше днів паузи не рахувати…»): in the 8 weeks read here the log comes back on 20 April after 10
+       days, counted by hand from the CSV. */
     ok(read.length>=2,'precondition: lifts the rule reads ('+read.length+')');
     const bad=read.filter(r=>r.line.indexOf(r.lastD)<0);
     ok(!bad.length,bad.map(r=>r.name+': "'+r.line+'" has no '+r.lastD).join(' | '));

@@ -148,6 +148,9 @@ async function boot(o){
        dark (core/store.js), and without this line a test that asks for light would be measuring dark (test/dark-first.test.js
        opens its own phones). A test may still set a theme in o.state. */
     ST.settings.theme='';
+    /* The safety screen before the first workout is answered: a test that starts one is about the workout. The screen itself
+       is held by test/safety-first.test.js, which takes this answer away. */
+    if(typeof SAFETY_V!=='undefined')ST.settings.safety={v:SAFETY_V,at:1};
     if(a.onboarded!==false)ST.onboard={done:true,auth:true,imp:true,you:true};
     if(a.seed==='lifter')seedDemo();
     if(a.state)/* eslint-disable no-eval */ eval(a.state);
@@ -210,6 +213,12 @@ class Probe{
   }
   /* Page errors are never background noise. */
   clean(){ return !this.errors.length }
+  /* A new account's date of birth, answered on its own screen (ui/screen-age.js): chosen, then read back and confirmed. */
+  async birthday(bday){
+    await this.page.waitForSelector('#age_bd',{state:'attached',timeout:8000});
+    await this.page.evaluate(v=>{document.querySelector('#age_bd').value=v},bday||'1990-05-01');
+    await this.page.click('#age_next');await this.page.click('#age_ok');
+  }
   /* The keyboard the way iOS Safari does it: the window keeps its height and
      only visualViewport shrinks (Chromium resizing the window is the Android
      way, and hides the iOS bugs). px > 0 raises a keyboard that tall, 0 lowers

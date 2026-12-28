@@ -153,7 +153,9 @@ const REC_NK={sleep:'rec.n_sleep',hrv:'rec.n_hrv',rhr:'rec.n_rhr',stress:'rec.n_
 const recN=k=>k==='bb'?'Body Battery':t(REC_NK[k]);
 const REC_UNITK={hrv:'rec.u_hrv',rhr:'rec.u_rhr',bb:'rec.u_bb',stress:'rec.u_stress'};
 const recUnit=k=>REC_UNITK[k]?t(REC_UNITK[k]):'';
-const REC_V={go:['ok','rec.vGoT','rec.vGoS'],careful:['warn','rec.vCarefulT','rec.vCarefulS'],easy:['bad','rec.vEasyT','rec.vEasyS']};
+/* the wording of the one verdict of the morning, while it waits for the owner's yes (WKO_ON.verdict, domain/one-week.js) */
+const REC_S2={go:'rec.vGoS2',careful:'rec.vCarefulS2',easy:'rec.vEasyS2'};
+const REC_V={go:['ok','rec.vGoT','rec.vGoS'],careful:['warn','rec.vCarefulT','rec.vCarefulS'],easy:['bad','rec.vEasyT','rec.vEasyS'],ill:['bad','rec.vIllT','rec.vIllS']};
 const REC_MODES=[['day','rec.mDay'],['week','rec.mWeek'],['month','rec.mMonth'],['q','rec.mQ']];
 const REC_PREV={week:'rec.prevWeek',month:'rec.prevMonth',q:'rec.prevQ'};
 /* Which period the recovery card shows. The period is the person's choice
@@ -246,7 +248,7 @@ function recoveryCard(date,newest){
   const old=!!(newest&&R.stale), V=REC_V[R.verdict];
   let h='<div class="card rec">'+recAttr([R.date]);
   h+=old?'<div class="recv"><i></i><div><b>'+esc(t('rec.staleT',{date:fmtD(R.date)}))+'</b><span>'+esc(t('rec.staleS',{n:R.age}))+'</span></div></div>':
-    '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(t(V[2]))+'</span></div></div>';
+    '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(R.sets&&R.sets.after<R.sets.before&&R.verdict==='easy'?t('rec.vEasySets',{n:R.sets.after,of:R.sets.before}):t(WKO_ON.verdict&&REC_S2[R.verdict]||V[2]))+'</span></div></div>';
   h+=R.metrics.map(m=>{const lv=old?'':(m.lvl==='bad'||m.lvl==='warn'?m.lvl:'');
     return'<button class="recrow" onclick="recInfo(\''+m.k+'\''+(m.k==='sleep'&&!newest?',\''+R.date+'\'':'')+')"><span class="grow"><span class="recn">'+esc(recN(m.k))+''+uiInfoGlyph()+'</span>'+
       '<small class="'+lv+'">'+(m.man?esc(t('sleepfix.hand'))+' · ':'')+esc(recCmp(m))+'</small></span>'+recSpark(m.series,old?'':m.lvl)+
@@ -311,10 +313,16 @@ function recChart(m,mode){
   } else {
     const R=6,T=10,B=22;
     const vals=has.map(p=>p.v), mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
-    const mid=(mx+mn)/2, span=Math.max(mx-mn,Math.abs(mid)*0.06,1), y0=mid-span*0.62, y1=mid+span*0.62;
-    /* The axis ticks: low, middle and high of the fitted range; sleep on whole hours ("7 h"), as a sleep axis reads,
+    const mid=(mx+mn)/2, span=Math.max(mx-mn,Math.abs(mid)*0.06,1), top=m.k==='bb'||m.k==='stress'?100:Infinity;
+    /* No reading is below zero, and Garmin's two scores end at 100: the axis goes no further. */
+    let y0=Math.max(0,mid-span*0.62), y1=Math.min(top,mid+span*0.62);
+    if(m.k==='steps'){y0=Math.floor(y0/1000)*1000;y1=Math.ceil(y1/1000)*1000}
+    /* The axis ticks: low, middle and high of the fitted range; sleep on whole hours ("7 h"), steps on whole thousands,
        each at its true height (a duration such as "7 h 2 min" was cut off at the card's edge). */
-    let ticks=[0,.5,1].map(q=>y0+(y1-y0)*q), tl=v=>m.k==='steps'?t('rec.kSteps',{v:coachN(v/1000,1)}):f(v);
+    let ticks=[0,.5,1].map(q=>y0+(y1-y0)*q), tl=f;
+    if(m.k==='steps'){const k0=y0/1000,k1=y1/1000,st=[1,2,5,10,20,50].find(s=>(k1-k0)/s<=3)||100;ticks=[];
+      for(let k=Math.ceil(k0/st)*st;k<=k1;k+=st)ticks.push(k*1000);
+      tl=v=>v?t('rec.kSteps',{v:v/1000}):'0'}
     if(m.k==='sleep'){const h0=Math.ceil(y0/60),h1=Math.floor(y1/60),st=[1,2,3,4,6].find(s=>(h1-h0)/s<4)||6,hs=[];
       for(let h=h0;h<=h1;h+=st)hs.push(h*60);
       if(hs.length)ticks=hs,tl=v=>t('rcv.hOnly',{h:v/60});}
@@ -496,10 +504,11 @@ function recImproveHtml(P){
 /* The (i) of each reading says the rule the card colours by (F19: Body
    Battery said "below 25 is low" while 25–49 was amber; stress said Garmin's
    bands while How to improve used others; resting pulse said "at night"). */
-const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','rec.i_hrv'],rhr:['rec.n_rhr','rec.i_rhr'],
-  bb:[null,'rec.i_bb'],stress:['rec.i_stressT','rec.i_stress'],steps:['rec.n_steps','rec.i_steps']};
+const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','ready.hrvText'],rhr:['rec.n_rhr','rec.i_rhr'],
+  bb:[null,'rec.i_bb',['rec.i_bbLim','rec.i_bbUsual','rec.i_day']],stress:['rec.i_stressT','rec.i_stress',['rec.i_stressLim','rec.i_day']],
+  steps:['rec.n_steps','rec.i_steps',['rec.i_day']]};   // the third: what closes it where the limits are fixed, not one's own usual
 function recInfo(k,date){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?t(x[0]):recN(k))+'</h3><p class="anp" style="margin-top:4px">'+esc(t(x[1]))+'</p>'+
-  '<p class="tiny dim" style="margin-top:14px">'+esc(t('rec.i_note'))+'</p>'+(k==='sleep'?sleepFixRow(date):''))}
+  '<p class="tiny dim" style="margin-top:14px">'+esc((x[2]||['rec.i_note']).map(n=>t(n)).join(' '))+'</p>'+(k==='sleep'?sleepFixRow(date):''))}
 
 /* A duration with its units: "27 min", "1 h 04 min" (U17: "27:18" next to a
    date read as the time of day). The sheet of one activity keeps the seconds

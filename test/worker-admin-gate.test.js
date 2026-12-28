@@ -243,7 +243,7 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
 
   /* ---- the health read, on a state made of the owner's real fixtures ---- */
   function realState() {
-    const csv = fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'real', 'hevy-ivan-anon.csv'), 'utf8').trim().split('\n').slice(1);
+    const csv = fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','hevy-nine.csv'), 'utf8').trim().split('\n').slice(1);
     const cells = l => { const o = []; let c = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(c); c = ''; } else c += ch; } o.push(c); return o; };
     const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
     const by = {};
@@ -251,8 +251,8 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
       const s = by[k] || (by[k] = { id: 'h' + Object.keys(by).length, date: yy + '-' + MON[mm] + '-' + dd.padStart(2, '0'), dayName: c[0], entries: [], src: 'Hevy' });
       let e = s.entries.find(x => x.exId === c[4]); if (!e) s.entries.push(e = { exId: c[4], sets: [], note: 'felt it in the knee' });
       e.sets.push({ w: +c[9] || 0, reps: +c[10] || 0, rir: '', warm: c[8] === 'warmup' }); });
-    const tape = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'real', 'tape-ivan.json'), 'utf8'));
-    const gm = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'real', 'garmin-ivan-anon.json'), 'utf8'));
+    const tape = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','tape.json'), 'utf8'));
+    const gm = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','garmin.json'), 'utf8'));
     return {
       sessions: Object.values(by).concat([{ id: 'gs1', date: '2026-04-01', dayName: 'Garmin strength', src: 'Garmin', ext: 'garmin:a9', entries: [{ exId: 'x', sets: [{ w: 1, reps: 1 }] }] }]),
       profile: { name: 'Ivan', ms: tape.ms, bw: [], bp: [{ date: '2026-12-07', poses: ['front'], img: 'data:image/jpeg;base64,/9j/4AAQSkZJRg' }] },
@@ -280,11 +280,11 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
 
   await t('"request" opens nothing until the consent wording that allows it, and never for someone not known to be 18', async () => {
     const W6 = await boot(); const o = W6.owner('ivan'); fresh(W6, o);
-    const p = W6.user('pia'), teen = W6.user('teen', 'Teen', { born: new Date().getUTCFullYear() - 17 });
+    const p = W6.user('pia', 'Pia', { syncV: '1' }), teen = W6.user('teen', 'Teen', { born: new Date().getUTCFullYear() - 17 });
     putState(W6, p, realState()); putState(W6, teen, realState());
     const ask = who => W6.call('POST', 'admin/people/' + who.id + '/health', { reason: 'request', note: 'email 21.12' }, o);
     let r = await ask(p);
-    is([r.status, r.data.error], [403, 'admin.consent'], 'consent v1 (today\'s wording)');
+    is([r.status, r.data.error], [403, 'admin.consent'], 'consent v1');
     is(rows(W6).length, 0, 'logged though refused');
     /* The version the app asks with today, read from the app itself: its wording
        does not speak of opening on request, so it opens nothing. */
@@ -297,14 +297,37 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
       is([r.status, r.data.error], [403, 'admin.consent'], 'consent v' + nowV + ', the wording in the app');
       is(rows(W6).length, 0, 'logged though refused');
     }
-    W6.DB.db.prepare("UPDATE consents SET v = '3' WHERE kind = 'sync'").run();
+    const { ADMIN: { syncConsentV } } = await import(path.join(ROOT, 'worker/admin.js'));
+    W6.DB.db.prepare("UPDATE consents SET v = ? WHERE kind = 'sync'").run(String(syncConsentV));
     r = await ask(teen);
     is([r.status, r.data.error], [403, 'admin.minor'], 'a 17-year-old');
     r = await ask(p);
-    is(r.status, 200, 'consent v3, adult'); is(r.data.copy, true);
+    is(r.status, 200, 'a consent to the wording that allows it, adult'); is(r.data.copy, true);
     is(rows(W6).map(x => [x.scope, x.reason, x.note, x.target_id]), [['health', 'request', 'email 21.12', p.id]]);
     const leg = await W6.call('POST', 'admin/people/' + teen.id + '/health', { reason: 'legal', note: 'politiet ref 123' }, o);
     is(leg.status, 200, 'a legal obligation opens it for anyone');
+  });
+
+  /* #699, 28 Dec: the copy's question got version 3 for a fuller list, and 3 was the number kept for the wording that allows this. */
+  await t('raising the version of the copy\'s question for any other reason never reaches the one that opens on request', async () => {
+    const { ADMIN: { syncConsentV } } = await import(path.join(ROOT, 'worker/admin.js'));
+    const src = f => fs.readFileSync(path.join(ROOT, 'public', 'js', 'data', f), 'utf8');
+    const nowV = +(/CONSENT_V=\{sync:'(\d+)'/.exec(src('consent.js')) || [])[1];
+    ok(nowV >= 3 && Number.isInteger(syncConsentV), 'a version was not read: ' + nowV + ', ' + syncConsentV);
+    const says = (/'sync\.where':\s*\['([^']*)',\s*'([^']*)'/.exec(src('strings/consent.js')) || []).slice(1);
+    is(says.length, 2, 'the sentence on who sees the copy, in both languages');
+    const names = /on (your )?request/i.test(says[0]) && /на (твій |твоє )?(запит|прохання)/i.test(says[1]);
+    ok(nowV < syncConsentV || names, 'a yes to version ' + nowV + ' opens on request, and its wording does not say so');
+    /* and through the route: a yes to any wording there has been so far */
+    if (!names) {
+      const W = await boot(), o = W.owner('ivan'), p = W.user('pia'); fresh(W, o); putState(W, p, realState());
+      for (let v = 1; v <= nowV; v++) {
+        W.DB.db.prepare("UPDATE consents SET v = ? WHERE kind = 'sync'").run(String(v));
+        const r = await W.call('POST', 'admin/people/' + p.id + '/health', { reason: 'request', note: 'email 28.12' }, o);
+        is([r.status, r.data.error], [403, 'admin.consent'], 'consent v' + v);
+      }
+      is(rows(W).length, 0, 'logged though refused');
+    }
   });
 
   await t('the summary: counts and dates by hand, no photo, no image, nothing from Garmin, no notes', async () => {

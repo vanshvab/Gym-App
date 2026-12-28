@@ -54,9 +54,9 @@ const PRICE=/\d[\d\s.,]*\s?(kr|кр)(?![a-zа-яіїєґ])|\bNOK\b/i, SELL=/stri
       ME=Object.assign({},A.hold,{until:Date.parse(NOW)-5*864e5});await ev(js=>{(0,eval)(js)},proSet(ME)+"NAV=[];TAB='me';go('pro');render()");
       ok(!/20(26|27)/.test(await ev(()=>document.querySelector('#pro_now').innerText)))});
     await t(N+'every AI place without Pro says it is not in this version or says nothing, and none is a button to the Pro screen',async()=>{
-      await as('free');const r=await ev(()=>Object.fromEntries(['explain','weekly','swap','draft','label','supp','bodyfat'].map(f=>[f,[proMarked(f),proMark(f)]])));
+      await as('free');const r=await ev(()=>Object.fromEntries(['explain','weekly','swap','draft','label','bodyfat'].map(f=>[f,[proMarked(f),proMark(f)]])));
       for(const f of Object.keys(r)){ok(r[f][0],f+' is not marked: the check is empty');ok(!/onclick|<button/.test(r[f][1]),f+': '+r[f][1])}
-      for(const f of ['label','supp','bodyfat'])ok(r[f][1],f+': silent');for(const f of ['explain','weekly','swap','draft'])eq(r[f][1],'',f);
+      for(const f of ['label','bodyfat'])ok(r[f][1],f+': silent');for(const f of ['explain','weekly','swap','draft'])eq(r[f][1],'',f);
       eq(await ev(()=>proStatsMark()),'');
       await ev(()=>labelFail('plan'));await clean('label');ok(!/\bPro\b/.test(await seen()),'Pro is named');
       ok(await ev(()=>document.querySelector('#label_fail').innerText.includes(t('pro.labelNoApp'))))});

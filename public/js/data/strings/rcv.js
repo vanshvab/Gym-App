@@ -172,10 +172,16 @@ strings('rec',{
   prevQ:     ['vs the 90 days before','проти попередніх 90 днів'],
   vGoT:      ['You can train at full effort','Можна тренуватись на повну'],
   vGoS:      ['Your readings are within your usual.','Показники в межах твоєї норми.'],
+  vGoS2:      ['Last night\'s readings are within your usual.','Показники цієї ночі в межах твоєї норми.'],   // with WKO_ON.verdict (domain/one-week.js)
   vCarefulT: ['Train as planned, but stop short of failure','Тренуйся за планом, але без відмови'],
   vCarefulS: ['One reading is worse than your usual. Keep 2–3 reps in reserve on every set.','Один показник гірший за твою норму. Лиши 2–3 повтори в запасі на кожному сеті.'],
+  vCarefulS2: ['One reading is worse than your usual. Keep one more rep in reserve on the main lifts. A hard run or ride can move to another day or become an easy one.','Один показник гірший за твою норму. Лиши на один повтор більше в запасі в базових вправах. Важкий біг чи вело можна перенести або зробити спокійним.'],   // with WKO_ON.verdict (domain/one-week.js)
   vEasyT:    ['Better take it easy','Краще легкий день'],
   vEasyS:    ['Several readings are clearly worse than your usual. Train light, half the sets, or rest.','Кілька показників помітно гірші за норму. Зроби легке тренування на половину сетів або відпочинь.'],
+  vEasyS2:    ['Several readings are clearly worse than your usual. One set fewer on the main lifts, an easy run or ride in place of a hard one, or rest.','Кілька показників помітно гірші за норму. На один сет менше в базових вправах, спокійний біг чи вело замість важкого, або відпочинок.'],   // with WKO_ON.verdict (domain/one-week.js)
+  vEasySets: ['Several readings are clearly worse than your usual. Strength today: {n} of {of} sets. An easy run or ride in place of a hard one, or rest.','Кілька показників помітно гірші за норму. Силове сьогодні: {n} з {of} сетів. Спокійний біг чи вело замість важкого, або відпочинок.'],
+  vIllT:     ['Rest: an illness is marked','Відпочинок: позначено хворобу'],
+  vIllS:     ['No workout is advised while it lasts. Mark that you are better and the plans go on.','Поки вона триває, тренувань не радимо. Познач, що тобі краще, і плани продовжаться.'],
   staleT:    ['Latest watch data: {date}','Останні дані годинника: {date}'],
   staleS:    {en:{one:'That is {n} day ago, so it says nothing about today. Import a fresh Garmin archive or sync the watch.',other:'That is {n} days ago, so it says nothing about today. Import a fresh Garmin archive or sync the watch.'},
               uk:{one:'Це {n} день тому, тож про сьогодні ці дані нічого не кажуть. Імпортуй свіжий архів Garmin або синхронізуй годинник.',few:'Це {n} дні тому, тож про сьогодні ці дані нічого не кажуть. Імпортуй свіжий архів Garmin або синхронізуй годинник.',many:'Це {n} днів тому, тож про сьогодні ці дані нічого не кажуть. Імпортуй свіжий архів Garmin або синхронізуй годинник.',other:'Це {n} дня тому, тож про сьогодні ці дані нічого не кажуть. Імпортуй свіжий архів Garmin або синхронізуй годинник.'}},
@@ -218,8 +224,6 @@ strings('rec',{
   i_sleep:   ['How long you slept last night. For someone who trains the norm is 7–9 hours: muscles and the nervous system recover in sleep. Under 6 hours, or 1.5 hours under your own usual, is a short night (red); under 7 hours and under your own usual range is too little (amber).',
               'Тривалість твого сну минулої ночі. Для того, хто тренується, норма — 7–9 годин: саме уві сні відновлюються мʼязи й нервова система. Менше 6 годин або на півтори години менше за твоє звичне — коротка ніч (червоне); менше 7 годин і нижче твого звичного діапазону — замало (жовте).'],
   i_hrvT:    ['HRV — heart-rate variability','HRV — варіабельність пульсу'],
-  i_hrv:     ['How unevenly the heart beats between beats. It sounds odd, but higher is better: your body is resting well. Compare only with your own usual: 34 ms is normal for one person and low for another. A night below your usual range over the 30 days before is low (amber); far below it, red.',
-              'Наскільки нерівно бʼється серце між ударами. Звучить дивно, але чим вище — тим краще: організм відпочиває добре. Порівнюй тільки зі своєю нормою: 34 мс у когось норма, у когось низько. Ніч нижче твого звичного діапазону за 30 днів перед нею — низько (жовте), значно нижче — червоне.'],
   i_rhr:     ['How many times a minute your heart beats at full rest. Garmin takes the lowest 30-minute average of the day. Above your usual range over the 30 days before is high (amber), far above it red: fatigue, short sleep, alcohol or a cold coming on.',
               'Скільки разів на хвилину бʼється серце в повному спокої. Garmin бере найнижче 30-хвилинне середнє за день. Вище твого звичного діапазону за 30 днів перед цим — високо (жовте), значно вище — червоне: втома, недосип, алкоголь або початок хвороби.'],
   i_bb:      ['Garmin’s estimate from 0 to 100 of how much charge you have after sleep. It rises in sleep and rest and falls with stress and exertion. Garmin’s bands: 0–25 low (red here), 26–50 medium (amber), above 50 high.',
@@ -229,5 +233,10 @@ strings('rec',{
               'Оцінка Garmin від 0 до 100: наскільки тіло в напрузі протягом дня. Рахується з пульсу та HRV, тому реагує не лише на нерви, а й на кофеїн, алкоголь, хворобу і тренування. Межі Garmin: до 25 — спокій, 26–50 — низький, 51–75 — середній, 76–100 — високий. Тут показано середнє за день.'],
   i_steps:   ['How many steps you took in the day. 8–10 thousand is a good target: that much movement clearly helps the heart, sleep and calorie burn. Under 5 thousand is a sedentary day.',
               'Скільки кроків зроблено за день. 8–10 тисяч — добра ціль: стільки руху помітно допомагає серцю, сну й витраті калорій. Менше 5 тисяч — малорухливий день.'],
-  i_note:    ['Usual is your own over the 30 days before, from at least 14 of them; before that a reading is shown without a colour. One day means little: look at the trend.','Норма — твоє власне за 30 днів перед цим, щонайменше з 14 із них; до того показник іде без кольору. Один день мало що значить: дивись на тенденцію.']
+  i_note:    ['Usual is your own over the 30 days before, from at least 14 of them; before that a reading is shown without a colour. One day means little: look at the trend.','Норма — твоє власне за 30 днів перед цим, щонайменше з 14 із них; до того показник іде без кольору. Один день мало що значить: дивись на тенденцію.'],
+  /* what closes the (i) of a reading judged by fixed limits */
+  i_bbLim:   ['The colour goes by these limits; they are the same for everyone.','Колір — за цими межами, вони однакові для всіх.'],
+  i_bbUsual: ['“Usually” next to it is your own average over the 30 days before, from at least 14 of them.','«Зазвичай» поруч — твоє власне середнє за 30 днів перед цим, щонайменше за 14 із них.'],
+  i_stressLim:['These bands are the same for everyone.','Ці межі однакові для всіх.'],
+  i_day:     ['One day means little: look at the trend.','Один день мало що значить: дивись на тенденцію.']
 });

@@ -8,6 +8,7 @@
    Off until its keys are set: without them a service answers 503 links.unset and the status says ready:false.
    What each service's own pages say was read on 23 Dec 2026; the addresses are in docs/links.md. */
 
+import { ageGate } from './age.js';
 import { randomHex, sealText, openText, sameHex, sha256Hex, hmacSha256 } from './lib/crypto.js';
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
@@ -314,7 +315,7 @@ export async function linkHook(env, p, raw, headers) {
   if (!n.ping && n.ext != null) {
     await tables(env);
     const a = await env.DB.prepare('SELECT user_id FROM link_accounts WHERE service = ?1 AND ext_user = ?2 AND lost_at IS NULL').bind(p, String(n.ext).slice(0, 80)).first();
-    if (a) await wait(env, a.user_id, p, [n.id]);
+    if (a && await ageGate(env, a.user_id) !== 'age.under18') await wait(env, a.user_id, p, [n.id]);
   }
   return new Response(null, { status: 200 });
 }

@@ -494,9 +494,22 @@ function sayKnows(T,V){
   }
   return n;
 }
-/* A plain English name of a food (the AI's suggestion) -> the ids of the catalogue's foods it is, the nearest first. */
+/* A plain English name of a food (the AI's suggestion) -> the ids of the catalogue's foods it is, the nearest first. It names
+   food as it was eaten, so a raw entry stands only where the name says raw, and the way of cooking gives way when no entry has it. */
+const SAY_COOKED=/\b(cooked|grilled|baked|fried|roasted|steamed|boiled|stewed|toasted|braised|poached|sauteed|mashed)\b/i;
 function sayNamed(name){
-  const V=sayVocab('en'), h=sayFind(sayTok(name).filter(function(x){return!x.sep}),V,{mine:[]});
-  const l=h?h.list.map(function(o){return o.b}):[name,name.split(FOOD_WITH)[0]].reduce(function(a,n){return a.length?a:foodMatches(n,FOOD_ALL).slice(0,2).map(function(x){return x.base})},[]);
-  return l.filter(Boolean).slice(0,2);
+  const V=sayVocab('en'), en=function(b){const x=FOOD_BASE_BY[b];return x?String(x.en||x.name||''):''};
+  const find=function(n){
+    if(!n.trim())return[];
+    const h=sayFind(sayTok(n).filter(function(x){return!x.sep}),V,{mine:[]});
+    return(h&&h.list?h.list.map(function(o){return o.b}):foodMatches(n,FOOD_ALL).slice(0,3).map(function(x){return x.base})).filter(function(b){return b&&same(b)});
+  };
+  /* A whole word in common: the search finds "cheese" in "cheesecake", and that is another food. */
+  const wd=function(t){return String(t).toLowerCase().match(/[a-z]{3,}/g)||[]}, W=wd(name.replace(SAY_COOKED,''));
+  const same=function(b){return wd(en(b)).some(function(a){return W.some(function(w){return a===w||a.length>3&&w.length>3&&(a.indexOf(w)===0||w.indexOf(a)===0)&&Math.abs(a.length-w.length)<3})})};
+  const raw=function(b){return/\braw\b/i.test(en(b))}, tries=[name,name.replace(SAY_COOKED,'cooked'),name.replace(SAY_COOKED,'').replace(/[\s,]+$/,''),name.split(FOOD_WITH)[0],name.split(',')[0]];
+  let l=[];
+  for(let i=0;i<tries.length&&!l.length;i++){l=find(tries[i]);if(!/\braw\b/i.test(name)&&l.length&&l.every(raw)&&i<2){const c=find(name.replace(SAY_COOKED,'').replace(/[\s,]+$/,'')+', cooked').filter(function(b){return!raw(b)});if(c.length)l=c}}
+  const ready=l.filter(function(b){return!raw(b)});
+  return(ready.length&&!/\braw\b/i.test(name)?ready:l).slice(0,2);
 }

@@ -109,6 +109,9 @@ strings('profile',{
   msg:   ['New messages', 'Нові повідомлення'],
   inv:   ['Workout invites', 'Запрошення на тренування'],
   learn: ['Proposed limits', 'Запропоновані межі'],
+  /* the figures at the top of More: the number is drawn large, the words under it (acbNum) */
+  stWorkouts: {en:{one:'{n} workout',other:'{n} workouts'},uk:{one:'{n} тренування',few:'{n} тренування',many:'{n} тренувань',other:'{n} тренування'}},
+  stWeeks:    {en:{one:'{n} week in a row',other:'{n} weeks in a row'},uk:{one:'{n} тиждень поспіль',few:'{n} тижні поспіль',many:'{n} тижнів поспіль',other:'{n} тижня поспіль'}},
   /* what VoiceOver says for the row: the label with its count, in the plural it takes */
   reqN:  {en:{one:'{n} friend request',other:'{n} friend requests'},uk:{one:'{n} запит у друзі',few:'{n} запити в друзі',many:'{n} запитів у друзі',other:'{n} запиту в друзі'}},
   msgN:  {en:{one:'{n} new message',other:'{n} new messages'},uk:{one:'{n} нове повідомлення',few:'{n} нові повідомлення',many:'{n} нових повідомлень',other:'{n} нового повідомлення'}},

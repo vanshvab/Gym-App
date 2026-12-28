@@ -14,6 +14,8 @@
      proHas(f)     for display only: whether feature f ('api', or an AI item by its name) is open.
                    Not known yet, not launched or not enforced = open: nothing
                    is ever marked as closed on a guess
+     proTier()     'max' | 'pro' | null, the plan the account has (Pro is the gym and food, Max adds the other sports)
+     proMaxItem(k) whether item k is Max's (the server's maxOnly list)
      proLimit(k)   the free plan's number for k ('programmes', 'mesocycles', 'exercises'… worker/billing.js), or null: no limit
      proOwn()      whether this account has Pro, for the label beside its name
      proFree()     the free plan's own map (worker/billing.js proFeatures(false)), whoever is asking, or null: not here yet
@@ -52,10 +54,14 @@ function proLoad(){
 }
 function proHas(f){
   const m=proState();
-  if(!m||!m.launched||!m.enforced||m.pro)return true;
+  if(!m||!m.launched||!m.enforced||m.pro&&m.tier!=='pro')return true;
   const x=m.features||{};
   return!!(x.open&&f in x.open?x.open[f]:x[f]);
 }
+/* 'max' | 'pro' | null: which plan the account signed in has. Before the launch, or not known yet, null. */
+function proTier(){const m=proState();return m&&m.launched&&m.pro?(m.tier==='pro'?'pro':'max'):null}
+/* Whether item k belongs to Max rather than Pro (worker/billing.js PRO_ITEMS max): the server's list, never a guess. */
+function proMaxItem(k){const f=proFree();return!!(f&&(f.maxOnly||[]).indexOf(k)>=0)}
 /* Whether the account signed in has Pro, for the label beside its name. False before the launch: then everybody has everything. */
 function proOwn(){const m=proState();return!!(m&&m.launched&&m.pro)}
 function proFree(){const m=proState();return m&&m.free||PROFREE}
@@ -66,7 +72,7 @@ function proAdds(k){
 }
 /* Null whenever nothing is enforced, the person has Pro, or the answer is not here: a limit is never a guess. */
 function proLimit(k){
-  const m=proState(), n=m&&m.enforced&&!m.pro&&m.features?m.features[k]:null;
+  const m=proState(), n=m&&m.enforced&&!(m.pro&&m.tier!=='pro')&&m.features?m.features[k]:null;
   return typeof n==='number'&&n>=0?n:null;
 }
 /* feat: the feature's name in data/ai-feat.js, so a feature turned off by hand is never advertised. */

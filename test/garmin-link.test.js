@@ -8,9 +8,9 @@
    new one. The answer is kept as the person's own alias, and it has to
    survive a reload and reach the other device.
 
-   Real data: every exercise of Ivan's real Garmin history
-   (test/fixtures/real/garmin-ivan-anon.json: 129 strength sessions, 680
-   exercise rows, 50 distinct codes the table does not hold). The expected
+   The data: every exercise of a Garmin history
+   (test/fixtures/made/garmin.json: 161 strength sessions, 845
+   exercise rows, 24 distinct codes the table does not hold). The expected
    figures are counted below by a second, separate reading of
    domain/garmin-ex.js (the file's own text, not the app's functions), so a
    defect in the app's reader cannot also be in the expectation.
@@ -25,7 +25,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
   'domain/session.js','domain/validate.js','domain/records.js','domain/training.js',
   'domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'data/api.js','data/sync.js',
-  'domain/garmin-ex.js','domain/act-merge.js','domain/garmin.js','domain/import-formats.js','domain/imports.js','data/hevy.js',
+  'domain/garmin-ex.js','domain/snow-runs.js','domain/act-merge.js','domain/garmin.js','domain/import-formats.js','domain/imports.js','data/hevy.js',
   'domain/set-spec.js','domain/program-text.js','domain/program-format.js','data/program-import.js','data/ex-match.js','data/new-exercise.js',
   'domain/garmin-link.js','data/garmin-link.js'];
 function boot(mem){
@@ -57,7 +57,6 @@ const lit=n=>JSON.parse(GX.match(new RegExp('const '+n+'=(\\{.*?\\});'))[1]);
 const CAT=lit('GX_CAT'), NAME=lit('GX_NAME'), MAP=lit('GX_MAP');
 const camel=x=>x.toLowerCase().replace(/_([a-z0-9])/g,(m,c)=>c.toUpperCase());
 const REV={};          // 'benchPress|barbellBenchPress' → catalogue id, for pairs the table names
-/* 221 = 202 before the 11 Dec Garmin catalogue gap (69 movements); the 19 new rows are 17 Lying Triceps Extension to Close Grip Press + 2 Standing Cable Row, counted from the fixture against HEAD's table. */
 Object.entries(MAP).forEach(([id,v])=>{
   if(v.length!==2)return;
   const c=Object.keys(CAT).find(k=>CAT[k]===v[0]), n=Object.keys(NAME[c]).find(k=>NAME[c][k]===v[1]);
@@ -65,23 +64,14 @@ Object.entries(MAP).forEach(([id,v])=>{
 });
 /* GX_ALSO: more Garmin names read back as a movement the map already names (14 Dec), "category|name" → id */
 Object.entries(lit('GX_ALSO')).forEach(([k,id])=>{REV[k]=id});
-const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 const ROWS=[]; F.acts.filter(a=>a.type==='strength').forEach(a=>(a.ex||[]).forEach(e=>ROWS.push(e)));
 
-/* 474 = 221 + 253 rows of the names added on 14 Dec (the Garmin audit), counted from the fixture by this second
-   reading: 24 cable crossover, 21 cable overhead triceps extension, 20 standing cable pullover, 19 incline barbell
-   bench press, 17 weighted back squats, 16 bent-over row with barbell, 14 face pull, 14 Russian twist, 14 seated
-   dumbbell biceps curl, 11 weighted seated calf raise, 10 behind-the-back one-arm cable curl, 10 single-arm standing
-   cable reverse flye, 9 pull-up, 9 triceps pressdown, 9 reverse-grip barbell curl, 6 barbell biceps curl, 5 incline
-   dumbbell bench press, 5 standing Zottman curl, 4 seated dumbbell shoulder press, 4 weighted standing calf raise,
-   3 cable biceps curl, 3 push-up, 3 rope pressdown, 2 crunch, 1 dumbbell biceps curl.
-   475 since 15 Dec (the table checked name by name): + 1 row of barbell hip thrust on floor (1 set, 20 × 60 kg),
-   which is the barbell glute bridge. */
-/* 480 since 22 Dec (T-GX 2): + 2 rows of close grip EZ bar biceps curl and 3 of behind-the-back Smith machine shrug,
-   two movements added for Garmin's list, counted off the fixture. */
-t('the fixture is the real history: 680 exercise rows, 480 of them a pair the table names',()=>{
-  is(ROWS.length,680,'rows: ');
-  is(ROWS.filter(e=>e.cat&&e.sub&&REV[camel(e.cat)+'|'+camel(e.sub)]).length,480,'named by the table: ');
+/* 605 rows on 55 names the table holds, 229 on 24 it does not, 11 with nothing recorded (UNKNOWN), counted name by name off
+   the fixture against the table's own text. */
+t('the fixture: 845 exercise rows, 605 of them a pair the table names',()=>{
+  is(ROWS.length,845,'rows: ');
+  is(ROWS.filter(e=>e.cat&&e.sub&&REV[camel(e.cat)+'|'+camel(e.sub)]).length,605,'named by the table: ');
 });
 
 t('a pair the table names is that catalogue movement — checked by hand against GX_MAP',()=>{
@@ -93,7 +83,7 @@ t('a pair the table names is that catalogue movement — checked by hand against
   is(A.gxResolve({cat:'PULL_UP',sub:'CHIN_UP'}),{status:'exact',id:'s_chin_up',how:'table'});
 });
 
-t('every real row: exact only where the table names the pair, unknown for everything else',()=>{
+t('every row: exact only where the table names the pair, unknown for everything else',()=>{
   const A=boot(); let exact=0,unknown=0,none=0;
   ROWS.forEach(e=>{
     const r=A.gxResolve(e);
@@ -102,7 +92,7 @@ t('every real row: exact only where the table names the pair, unknown for everyt
     else if(!e.cat||e.cat==='UNKNOWN'){is(r.status,'none',(e.cat||'no category')+': ');none++}
     else{is(r.status,'unknown',e.cat+'/'+e.sub+': ');unknown++}
   });
-  is([exact,unknown,none],[480,195,5],'exact, unknown, nothing recorded: ');
+  is([exact,unknown,none],[605,229,11],'exact, unknown, nothing recorded: ');
 });
 
 t('a category with no exercise name (the watch only said "lateral raise") is asked about, not guessed',()=>{
@@ -141,7 +131,7 @@ t('candidates: the same Garmin category first, closest name first, at most three
   kn.concat(inc).forEach(id=>ok(A.exById(id),id+' is not in the catalogue'));
 });
 
-t('every real unknown code has something to choose from, and nothing offered twice',()=>{
+t('every unknown code has something to choose from, and nothing offered twice',()=>{
   const A=boot(); const seen=new Set(); let codes=0;
   ROWS.forEach(e=>{
     if(A.gxResolve(e).status!=='unknown')return;
@@ -229,7 +219,7 @@ t('two devices answered the same code: the later answer wins on a merge, and an 
 /* ---------- two names for a movement made from the watch ----------
    Garmin names its exercises in English only; the form asks for the Ukrainian
    name beside it (rule 0: English first, Ukrainian beside it). The code and
-   the English name are Ivan's real ones (fixture row KNEELING_UNDERHAND_GRIP_LAT_PULLDOWN);
+   the English name are as the watch writes them (fixture row KNEELING_UNDERHAND_GRIP_LAT_PULLDOWN);
    the Ukrainian is the translation a person would type, written here by hand. */
 const GEN='Kneeling underhand grip lat pulldown', GUK='Тяга верхнього блока зворотним хватом на колінах';
 const mkTwo=A=>A.addCustomEx({name:GEN,uk:GUK,pri:['back'],sec:[],eq:'cable',t:'compound',track:'wr'});

@@ -1,10 +1,9 @@
 /* The combined body fat is carried along the weight TREND, never one weigh-in.
 
-   What the owner saw (Ivan, 14 Dec, the Body fat card, his own data): the
-   combined estimate jumped from day to day with no new reading — 14.x % one
-   day, 15.1 % the next — while the tape (14.4 ± 3.5, 7 Dec) and the photo
-   (13–17 %, 7 Dec) had not changed and the weight trend was falling
-   0.31 kg a week. bfCombine took the raw weigh-in nearest each day (within
+   What the owner saw (Ivan, 14 Dec, the Body fat card): the
+   combined estimate jumped from day to day with no new reading, by as much as
+   a point, while the tape and the photo of a week before had not changed and
+   the weight trend was falling slowly. bfCombine took the raw weigh-in nearest each day (within
    three days) and moved the reading along that with Forbes' fat share, so a
    kilo of water on the scale read as about half a point of fat; on a day
    with no weigh-in within three days it went back to the reading as taken.
@@ -16,17 +15,17 @@
        FM / (FM + 10.4 kg); the reading is FM' / W' with FM' = FM + share·ΔW;
      - two readings are weighed by 1/se² (tape 3.5 + the carry error
        0.25·|ΔW|/W·100, photo 4 for "medium"), written out below;
-     - on 7 Dec itself nothing is carried: (14.4/3.5² + 15/4²)/(1/3.5² + 1/4²)
-       = 14.66 → 14.7 %; the photo was asked with that tape beside it, so the ±
+     - on their own day nothing is carried: (14.0/3.5² + 15/4²)/(1/3.5² + 1/4²)
+       = 14.43 → 14.4 %; the photo was asked with that tape beside it, so the ±
        is w₁·3.5 + w₂·4 = 0.5664·3.5 + 0.4336·4 = 3.72 → 3.7, not the
        independent √(1/0.14413) = 2.63 the card showed (Ivan, 14 Dec: too optimistic).
 
-   Data: the owner's real weigh-ins (fixtures/real/hevy-bodyweight-anon.json,
-   dates given as days before the last one) placed so the last weigh-in is
-   today, and his real 7 Dec tape check-in (fixtures/real/tape-ivan.json:
-   neck 41, abdomen 86; at 181 cm that is the card's 14.4 %) with his 13–17 %
-   photo estimate of the same day, both put a week before today — the same
-   gap as on the card (7 → 14 Dec).
+   Data: made-up weigh-ins (fixtures/made/bodyweight.json, dates given as days
+   before the last one) placed so the last weigh-in is today, and a made-up tape
+   check-in (fixtures/made/tape.json, 22 Nov: neck 37.5, abdomen 81; at 176 cm the
+   Navy equation gives 495 / (1.0324 − 0.19077·log₁₀43.5 + 0.15456·log₁₀176) − 450
+   = 13.96 → 14.0 %) with a 13–17 % photo estimate of the same day, both put a
+   week before today.
 
      node test/bodyfat-trend.test.js                                          */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -48,8 +47,8 @@ let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8'));
-const TAPE=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','tape-ivan.json'),'utf8')).ms.find(r=>r.date==='2026-12-07');
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8'));
+const TAPE=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','tape.json'),'utf8')).ms.find(r=>r.date==='2026-11-22');
 
 /* By hand, not through bfCombine: Forbes carry, then inverse-variance. */
 function carry(bf,w0,w1){const fm=bf/100*w0,s=fm/(fm+10.4);return (fm+s*(w1-w0))/w1*100}
@@ -66,19 +65,19 @@ function setup(){
   const ms=[Object.assign({},TAPE,{date:R})], photos=[{date:R,lo:13,hi:17,conf:'medium'}];
   const ser=A.trendSeries(200), wt=d=>A.trendAt(ser,d);
   /* bw is handed in too: the old bfCombine read it, so this test is red on it. */
-  const at=d=>A.bfCombine({sex:'m',height:181,ms,photos,bw:A.ST.profile.bw,wt,asOf:d});
+  const at=d=>A.bfCombine({sex:'m',height:176,ms,photos,bw:A.ST.profile.bw,wt,asOf:d});
   return{A,T,R,wt,at,days:Array.from({length:8},(_,i)=>A.addDays(R,i))};
 }
 
-t('the owner\'s readings on their own day: 14.7 ± 3.7 % (tape 14.4 ± 3.5 and photo 13–17 read against it, by hand)',()=>{
+t('the readings on their own day: 14.4 ± 3.7 % (tape 14.0 ± 3.5 and photo 13–17 read against it, by hand)',()=>{
   const {R,at}=setup(), c=at(R);
-  is(c.parts.map(p=>[p.kind,p.v]),[['tape',14.4],['photo',15]],'the readings as taken');
-  is([c.bf,c.se,c.dep],[14.7,3.7,true]);
+  is(c.parts.map(p=>[p.kind,p.v]),[['tape',14],['photo',15]],'the readings as taken');
+  is([c.bf,c.se,c.dep],[14.4,3.7,true]);
 });
 
-t('the owner\'s week after the readings: every day the estimate is the readings carried along the TREND, by hand',()=>{
+t('the week after the readings: every day the estimate is the readings carried along the TREND, by hand',()=>{
   const {R,wt,at,days}=setup();
-  days.forEach(d=>is(at(d).bf,mineComb([{v:14.4,se:3.5},{v:15,se:4}],wt(R),d===R?wt(R):wt(d)),d));
+  days.forEach(d=>is(at(d).bf,mineComb([{v:14,se:3.5},{v:15,se:4}],wt(R),d===R?wt(R):wt(d)),d));
 });
 
 t('Body fat card: no jump with no new reading — it moves with the falling trend, at most 0.2 a day, never up',()=>{
@@ -94,29 +93,29 @@ t('Body fat card: no jump with no new reading — it moves with the falling tren
 
 t('with no trend on a day nothing is carried — the readings as taken',()=>{
   const {A,R}=setup();
-  const c=A.bfCombine({sex:'m',height:181,ms:[Object.assign({},TAPE,{date:R})],photos:[],wt:()=>null,asOf:A.today()});
-  is([c.parts[0].carried,c.bf],[false,14.4]);
-  const c2=A.bfCombine({sex:'m',height:181,ms:[Object.assign({},TAPE,{date:R})],photos:[],asOf:A.today()});
-  is([c2.parts[0].carried,c2.bf],[false,14.4],'no trend handed in at all');
+  const c=A.bfCombine({sex:'m',height:176,ms:[Object.assign({},TAPE,{date:R})],photos:[],wt:()=>null,asOf:A.today()});
+  is([c.parts[0].carried,c.bf],[false,14]);
+  const c2=A.bfCombine({sex:'m',height:176,ms:[Object.assign({},TAPE,{date:R})],photos:[],asOf:A.today()});
+  is([c2.parts[0].carried,c2.bf],[false,14],'no trend handed in at all');
 });
 
 t('the chart\'s combined line ends on the card\'s number, from the same function',()=>{
   const {A,T,R,wt}=setup();
-  const o={sex:'m',height:181,ms:[Object.assign({},TAPE,{date:R})],photos:[{date:R,lo:13,hi:17,conf:'medium'}],wt,asOf:T};
+  const o={sex:'m',height:176,ms:[Object.assign({},TAPE,{date:R})],photos:[{date:R,lo:13,hi:17,conf:'medium'}],wt,asOf:T};
   const L=A.bfLines(o), last=L.comb[L.comb.length-1];
   is([last.date,last.v],[T,A.bfCombine(o).bf]);
 });
 
 /* Property: a person whose true weight does not move, weighed daily with
-   scale noise. σ 0.36 kg is the owner's own: the spread of his six daily
-   weigh-ins in the fixture around their straight line. The old way, the
+   scale noise. σ 0.4 kg is an even day-to-day scale,
+   1 kg a rough one. The old way, the
    reading carried along the raw weigh-in (Forbes by hand), is the comparison. */
 t('property: flat true weight, daily scale noise — the estimate holds still; the raw-weigh-in carry did not',()=>{
   const A=boot(), T=A.today(), R=A.addDays(T,-28);
   let seed=11;const u=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   const g=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u());
   const pct=(a,p)=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(p*(a.length-1))]};
-  [[0.36,0.1,0.2],[1,0.3,0.5]].forEach(([sd,p95,max])=>{
+  [[0.4,0.1,0.2],[1,0.3,0.5]].forEach(([sd,p95,max])=>{
     const step=[],raw=[];
     for(let run=0;run<120;run++){
       const bw=[];for(let d=120;d>=0;d--)bw.push({date:A.addDays(T,-d),kg:Math.round((83+sd*g())*10)/10});
@@ -124,7 +123,7 @@ t('property: flat true weight, daily scale noise — the estimate holds still; t
       const ser=A.trendSeries(130), kg=d=>bw.find(b=>b.date===d).kg;
       let p=null,rp=null;
       for(let i=0;i<=28;i++){
-        const d=A.addDays(R,i), c=A.bfCombine({sex:'m',height:181,ms:[Object.assign({},TAPE,{date:R})],photos:[],wt:x=>A.trendAt(ser,x),asOf:d}).bf;
+        const d=A.addDays(R,i), c=A.bfCombine({sex:'m',height:176,ms:[Object.assign({},TAPE,{date:R})],photos:[],wt:x=>A.trendAt(ser,x),asOf:d}).bf;
         const r=carry(14.4,kg(R),kg(d));
         if(p!=null){step.push(Math.abs(c-p));raw.push(Math.abs(r-rp))}p=c;rp=r;
       }

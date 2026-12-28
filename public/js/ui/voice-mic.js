@@ -64,15 +64,29 @@ function voiceWhy(r){
   return t(r.reason==='net'?'say.errNet':r.reason==='consent'?(aiAllOff()?'say.aiConsent':'say.errAsk'):r.reason==='age'?'say.errAge':'say.errDown');
 }
 /* ---------- how loud ----------
-   Nine bars in a box that never changes its size; with reduced motion they only brighten. */
-const MIC_BARS=[.35,.55,.8,.95,1,.9,.75,.5,.3];
-function micBars(){return'<span class="mcbars" aria-hidden="true">'+MIC_BARS.map(function(){return'<i></i>'}).join('')+'</span>'}
-function micLevel(level){
+   Three ribbons, one over another, each running sideways at its own pace (index.html .wv): CSS moves them, this file only
+   stretches them by the loudness, eased frame by frame, so nothing but transform and opacity ever changes. In silence they
+   breathe; with reduced motion they stand still and brighten. */
+const WV={v:0,to:0,on:false,raf:0};
+const WV_PATH=(function(){
+  /* two equal halves, so sliding by one half has no seam */
+  const line=function(k,p,a,b){const o=[];for(let i=0;i<=80;i++){const w=i/80*4*Math.PI;o.push((i*10)+' '+(100+96*(a*Math.sin(w*k+p)+b*Math.sin(w*(k+1)+p*1.7))).toFixed(1))}return o};
+  const rib=function(k,p,d,a,b){return'M'+line(k,p,a,b).join('L')+'L'+line(k,p+d,a*.35,b*.5).reverse().join('L')+'Z'};
+  return[rib(1,0,.8,.78,.22),rib(2,1.1,.9,.62,.2),rib(1,2.4,1.2,.5,.42)];
+})();
+function micBars(){return'<div class="wv" aria-hidden="true">'+WV_PATH.map(function(d){return'<div><svg viewBox="0 0 800 200" preserveAspectRatio="none"><path d="'+d+'"/></svg></div>'}).join('')+'</div>'}
+function micLevel(level){WV.to=level}
+function micRun(){
+  if(WV.raf||!document.querySelector('.wv'))return;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.mcbars i').forEach(function(b,i){
-    if(calm)b.style.opacity=String(.35+.65*level);
-    else b.style.transform='scaleY('+(.12+.88*Math.min(1,level*MIC_BARS[i]*(.85+.3*Math.random()))).toFixed(2)+')';
-  });
+  const step=function(now){
+    const el=document.querySelector('.wv'); if(!el){WV.raf=0;WV.v=WV.to=0;return}
+    if(!MIC)WV.to=0;
+    WV.v+=(WV.to-WV.v)*(WV.to>WV.v?.28:.09);
+    const v=WV.v, n=now/1000;
+    if(calm)el.style.opacity=(.45+.55*v).toFixed(2);
+    else el.querySelectorAll('svg').forEach(function(x,i){x.style.transform='scaleY('+(.13+.04*Math.sin(n*1.6+i*1.9)+v*[.86,.74,.58][i]).toFixed(3)+')'});
+    WV.raf=requestAnimationFrame(step);
+  };
+  WV.raf=requestAnimationFrame(step);
 }
-/* The question before the first recording: the same words on both screens, asked by the feature that needs it. */
-function voiceAskHtml(){return'<div class="syfirst" role="status"><b>'+esc(t('say.vAskT'))+'</b><p>'+esc(t('say.vAskB'))+'</p></div>'}

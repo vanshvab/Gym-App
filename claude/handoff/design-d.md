@@ -7,7 +7,7 @@ Owns: Food screen design (screen-food.js week/day cards, week report, analytics 
 ## Done (in main)
 1. ✅ Weekly nutrition A — 58fafb3 (v456). `dashWeek/wkReadout/wkParts/wkMoved`; `test/food-week-card.test.js`.
 2. ✅ Macro colours on the M1 tokens — same commit (+ GC nutrient groups, `.mtag`; macro-colors baseline emptied).
-3. ✅ Measurements A — 8b359e4 (v465). `msSeries/msDelta/msTone/msSpark/msSite`; bug 84→84 blank fixed; `test/body-tape.test.js` + `test/fixtures/real/tape-ivan.json`.
+3. ✅ Measurements A — 8b359e4 (v465). `msSeries/msDelta/msTone/msSpark/msSite`; bug 84→84 blank fixed; `test/body-tape.test.js` + `test/fixtures/made/tape.json`.
 4. ✅ Week report A + Day-by-day fix — c944f10 (v467). `weekReportCard/wrDays/wrMacros(.wrmac)/wrAdvice/wrLines/wrTable`, open state `viewOf('food.wrDet')`; `test/food-week-report.test.js` + state-persists row.
 Live check of all four on overhuman.app: not done by me (browser unreachable) → 🔍, incl. render count on Ivan's signed-in phone.
 

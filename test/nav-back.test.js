@@ -15,6 +15,7 @@
    3. The browser's back does the same as Back, and a deep link opened with no
       history behind it goes back to its logical parent, not out of the app. */
 const {boot,must,SIGNBACK}=require('./probe.js');
+const Q=require('./quiet.js');
 const {SCREENS}=require('./layout-lint.test.js');
 let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
@@ -25,7 +26,9 @@ const near=(a,b)=>Math.abs(a-b)<=4;
   const P=await boot({lang:'uk',seed:'lifter',clock:'2026-12-07T14:00:00+01:00',page:{viewport:{width:390,height:664},timezoneId:'Europe/Oslo'}});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page;
-  const settle=()=>pg.waitForTimeout(450);
+  /* what the page does in 450 ms, and no longer than it takes (test/quiet.js); watched again after a reload */
+  await Q.watch(pg);
+  const settle=()=>Q.quiet(pg,450);
   const at=()=>pg.evaluate(function(){return {tab:TAB,nav:NAV.map(function(x){return x.screen}),y:Math.round(window.scrollY),
     sheet:SHEET?((document.querySelector('#scrim .sheetc h3')||{}).textContent||'?'):null,
     sy:(document.querySelector('#scrim .sheet')||{}).scrollTop|0}});
@@ -79,7 +82,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
           if(opened!==top.screen)continue;          // the screen redirects itself (no workout, nothing to show)
           n++;
           /* its own way back: the header's Back, or the old text link */
-          await pg.evaluate(function(){const b=document.querySelector('#view .k-back, #view .backlink, #view [data-back]');if(b)b.click();else back()});
+          await pg.evaluate(function(){const b=document.querySelector(':is(#view,#pinhost) .k-back, #view .backlink, #view [data-back]');if(b)b.click();else back()});
           await settle();
           const w=await at();
           if(JSON.stringify(w.nav)!==JSON.stringify(parent.map(function(x){return x.screen}))||w.tab!==tab)bad.push(S.id+': landed on '+w.tab+'/'+w.nav.join('>')+' instead of '+tab+'/'+parent.map(function(x){return x.screen}).join('>'));
@@ -112,11 +115,11 @@ const near=(a,b)=>Math.abs(a-b)<=4;
           const tp=await titleTop();
           if(!near(tp,top0))throw new Error('the title moved from '+top0+' to '+tp+' px on the theme '+(k||'system'));
         }
-        await clickIn('#view .k-back');
+        await clickIn(':is(#view,#pinhost) .k-back');
         w=await at();
         eq([w.nav,w.sheet],[['settings'],null],'Back from Theme');
         if(!near(w.y,y0))throw new Error('Settings is at '+w.y+' px, it was left at '+y0);
-        await clickIn('#view .k-back');
+        await clickIn(':is(#view,#pinhost) .k-back');
         w=await at();
         eq([w.tab,w.nav,w.sheet],['me',[],null],'Back from Settings');
       });
@@ -141,11 +144,11 @@ const near=(a,b)=>Math.abs(a-b)<=4;
           await clickIn('#view '+sel);
           let w=await at();
           if(JSON.stringify([w.nav,w.sheet])!==JSON.stringify([['settings',scr],null])){bad.push(name+': opened '+w.nav.join('>')+(w.sheet?' with a sheet "'+w.sheet+'"':''));continue}
-          await clickIn('#view .k-back, #view .backlink');
+          await clickIn(':is(#view,#pinhost) .k-back, #view .backlink');
           w=await at();
           if(JSON.stringify([w.nav,w.sheet])!==JSON.stringify([['settings'],null])){bad.push(name+': Back landed on '+w.nav.join('>'));continue}
           if(!near(w.y,y0))bad.push(name+': Settings is at '+w.y+' px, it was left at '+y0);
-          await clickIn('#view .k-back');
+          await clickIn(':is(#view,#pinhost) .k-back');
           w=await at();
           if(JSON.stringify([w.tab,w.nav])!==JSON.stringify(['me',[]]))bad.push(name+': the second Back landed on '+w.tab+'/'+w.nav.join('>'));
         }
@@ -158,7 +161,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         await home(nd);
         await pg.evaluate(function(js){const real=ownApiLoad;ownApiLoad=async function(){(0,eval)(js)};window.__oaReal=real;go('dataio')},require('./own-api-seed.js').stat(1));await settle();
         const seen=[];
-        for(const s of ['[onclick="ownApiOpen()"]','[onclick="go(\'ownapiNew\')"]','.k-back','.k-back','.k-back']){await clickIn('#view '+s);await settle();seen.push((await at()).nav.join('>'))}
+        for(const s of ['[onclick="ownApiOpen()"]','[onclick="go(\'ownapiNew\')"]','.k-back','.k-back','.k-back']){await clickIn(':is(#view,#pinhost) '+s);await settle();seen.push((await at()).nav.join('>'))}
         await pg.evaluate(function(){ownApiLoad=window.__oaReal;OASTAT=null});
         eq(seen,['dataio>ownapi','dataio>ownapi>ownapiNew','dataio>ownapi','dataio',''],'the way');
       });
@@ -179,10 +182,10 @@ const near=(a,b)=>Math.abs(a-b)<=4;
           await clickIn('#view '+r2);
           let w=await at();
           if(JSON.stringify([w.nav,w.sheet])!==JSON.stringify([['settings',s1,s2],null])){bad.push(s2+': opened '+w.nav.join('>'));continue}
-          await clickIn('#view .k-back');
+          await clickIn(':is(#view,#pinhost) .k-back');
           w=await at();
           if(JSON.stringify(w.nav)!==JSON.stringify(['settings',s1])){bad.push(s2+': Back landed on '+w.nav.join('>'));continue}
-          await clickIn('#view .k-back');
+          await clickIn(':is(#view,#pinhost) .k-back');
           w=await at();
           if(JSON.stringify(w.nav)!==JSON.stringify(['settings']))bad.push(s1+': Back landed on '+w.nav.join('>'));
         }
@@ -205,7 +208,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         w=await at();
         eq([w.nav,w.sheet],[['settings','access','accAi','accDet'],null],'Exercise swap opened over AI');
         for(const back of [['settings','access','accAi'],['settings','access'],['settings']]){
-          await clickIn('#view .k-back');
+          await clickIn(':is(#view,#pinhost) .k-back');
           w=await at();
           eq([w.nav,w.sheet],[back,null],'Back to '+back[back.length-1]);
         }
@@ -254,7 +257,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         await clickIn('#p_loc');
         let w=await at();
         eq([w.nav,w.sheet],[['settings','setId','loc'],null],'Location opened as a screen');
-        await clickIn('#view .k-back, #view .backlink');
+        await clickIn(':is(#view,#pinhost) .k-back, #view .backlink');
         w=await at();
         eq([w.tab,w.nav,w.sheet],['me',['settings','setId'],null],'after Back');
         must(await pg.evaluate(function(){return !!document.querySelector('#view #p_loc')}),'Back did not return to Profile');
@@ -274,7 +277,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
       await clickIn('#scrim .cafed button:not(.del)');
       let w=await at();
       eq([w.nav,w.sheet],[['foodedit'],null],'the pencil opened the entry as a screen');
-      await clickIn('#view .k-back, #view .backlink');
+      await clickIn(':is(#view,#pinhost) .k-back, #view .backlink');
       w=await at();
       eq([w.tab,w.nav],['food',[]],'after Back');
       if(!await pg.evaluate(function(){return !!document.querySelector('#scrim .cafed')}))
@@ -295,13 +298,13 @@ const near=(a,b)=>Math.abs(a-b)<=4;
       let w=await at();
       eq(w.nav,['connect'],'the empty state opened Connections');
       must(await pg.evaluate(function(){return /garmin/i.test(document.querySelector('#view').textContent)}),'Connections lost its Garmin row');
-      await clickIn('#view .k-back, #view .backlink');
+      await clickIn(':is(#view,#pinhost) .k-back, #view .backlink');
       w=await at();
       eq([w.tab,w.nav],['train',[]],'after Back from Connections');
       must(near(w.y,y0),'the mode came back at '+w.y+', not at '+y0);
       await clickIn('#smo_past');
       w=await at(); eq(w.nav,['slog'],'Record past opened its screen');
-      await clickIn('#view .k-back, #view .backlink');
+      await clickIn(':is(#view,#pinhost) .k-back, #view .backlink');
       w=await at();
       eq([w.tab,w.nav],['train',[]],'after Back from Record past');
       eq(await pg.evaluate(function(){return viewOf('sport.scope','')}),'padel','Back did not land on Padel');

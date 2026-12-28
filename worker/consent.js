@@ -5,9 +5,9 @@
    Art. 7(1) able to show it; App Store 5.1.2(i) consent before personal data
    goes to a third-party AI):
 
-     sync  the account keeps a copy of what the person records — training,
-           weight and measurements, the food diary, supplements and
-           medicines, the profile — so every device shows the same. Without
+     sync  the account keeps a copy of what the person records — every
+           kind of it is named in the question itself, from
+           public/js/domain/copy-list.js — so every device shows the same. Without
            it the server refuses to store the state (POST /api/state → 403
            consent.sync) and the data stays on the phone. Withdrawing it
            deletes the account's copy in the same batch.
@@ -31,7 +31,7 @@
            (Ivan, 20 Dec: «Так само і AI, доступи до AI мають бути… все дуже
            зручно і якісно розбито»; Settings › Access › AI). One per kind
            aiAsk / aiAskImage are called with: explain, weekly, swap, draft,
-           label, supp, import. say and voice are the other way round: no
+           label, supp, import. meal and voice are the other way round: no
            record is a no, each has its question first (AI_ASKED), and voice
            goes to Whisper on Cloudflare, not to Anthropic. No record is the default, allowed, as before;
            a record with granted 0 makes that feature answer {off, reason:
@@ -53,6 +53,10 @@
            Withdrawing it takes the cycle out of the account's copy in the
            same batch.
 
+     safety  the person read the safety screen before the first workout
+           (ui/safety.js): the version of its words and when. A record, not
+           a condition: nothing is refused for lack of it.
+
    The record is the decision, when, and which version of the wording was
    shown (`v`), so a change in wording can ask again.
 
@@ -64,11 +68,11 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { profileTables } from './profile.js';
 
-export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear'];
+export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear', 'safety'];
 /* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
-export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'supp', 'say', 'voice', 'import'];
+export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'meal', 'voice', 'import'];
 /* Off until the person has said yes to it, not on until a no: asked by its own question at its first use. */
-const AI_ASKED = ['say', 'voice'];
+const AI_ASKED = ['meal', 'voice'];
 const AI_FEAT_KINDS = AI_FEATS.map(k => 'ai.' + k);
 const knownKind = k => CONSENT_KINDS.indexOf(k) >= 0 || AI_FEAT_KINDS.indexOf(k) >= 0;
 

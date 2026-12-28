@@ -15,7 +15,7 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={id:${JSON.stri
 
 async function open(o){
   o=o||{};
-  const sent=[], heard=[], net={say:'{"names":["cheesecake"]}',said:'Два яйця, тост з маслом і кава.'};
+  const sent=[], heard=[], net={say:'{"foods":[]}',said:'Два яйця, тост з маслом і кава.'};
   const W=await H.boot({net:async(url,init)=>{
     if(/anthropic/.test(String(url))){sent.push(JSON.parse(init.body));
       return new Response(JSON.stringify({content:[{type:'text',text:net.say}],usage:{input_tokens:10,output_tokens:10}}),{status:200,headers:{'content-type':'application/json'}})}
@@ -29,7 +29,7 @@ async function open(o){
       await page.route('**/api/**',async route=>{
         const q=route.request(), u=new URL(q.url()), init={method:q.method(),headers:q.headers()}, b=q.postData();
         if(b!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=b;
-        if(/\/ai\/(say|voice)/.test(u.pathname))bodies.push([u.pathname,b]);
+        if(/\/ai\/(meal|voice)/.test(u.pathname))bodies.push([u.pathname,b]);
         const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init)), hdr={};res.headers.forEach((v,k)=>{hdr[k]=v});
         await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
       });
@@ -43,7 +43,7 @@ async function open(o){
   S.on=v=>p.waitForFunction(x=>(SAY&&SAY.on)===x,v,{timeout:15000});
   await p.evaluate(()=>seenSet('voice',1));
   S.search=async()=>{await S.run(()=>{NAV=[];render();addFoodSheet()});await p.waitForSelector('.srchtool[aria-label]')};
-  S.mic=()=>p.tap('.srchtool[onclick="sayOpen()"]');
+  S.mic=()=>p.tap('.fsayb[onclick*="mic"]');
   p.setDefaultTimeout(20000);
   S.lines=()=>S.run(()=>[...document.querySelectorAll('.syrow')].map(r=>[r.querySelector('.syname').textContent.trim(),(r.querySelector('input')||{}).value||'?']));
   S.diary=()=>S.run(()=>ST.food.log.filter(e=>e.date===today()).map(e=>[e.name,e.g,e.mid||null]));
@@ -60,11 +60,11 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
   const {p,z,run}=S;
 
   await t('the switch off on the server: no microphone in the search',async()=>{
-    await run(()=>seenSet('voice',null));await S.search().catch(()=>{});ok(!(await p.$('.srchtool[onclick="sayOpen()"]')));await run(()=>seenSet('voice',1));
+    await run(()=>seenSet('voice',null));await S.search().catch(()=>{});ok(!(await p.$('.fsay')));await run(()=>seenSet('voice',1));
   });
   await t('the first tap asks where the voice may go, and the microphone is not touched before the yes',async()=>{
     await S.search();await S.mic();await z(200);
-    is(await p.textContent('.syfirst b'),await run(()=>t('say.vAskT')));is(await S.log(),[]);is(S.heard.length,0);
+    is(await p.textContent('.syas h3'),await run(()=>t('say.vAskT')));is(await S.log(),[]);is(S.heard.length,0);
     ok(!(await p.$('.sytip')),'a tip before the microphone');
   });
   await t('yes: it listens, stops by itself after a pause, and the microphone goes off before anything is sent',async()=>{
@@ -88,9 +88,9 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
       return[/UklGR/.test(JSON.stringify(Object.assign({},localStorage))),/UklGR/.test(JSON.stringify(ST)),c]}),[false,false,[]]);
   });
   await t('a usual amount is marked, a said one is not, and one tap changes it',async()=>{
-    const marks=()=>run(()=>[...document.querySelectorAll('.syrow')].map(r=>!!r.querySelector('.syg')));
+    const marks=()=>run(()=>[...document.querySelectorAll('.syrow')].map(r=>!!r.querySelector('.syamt.est')));
     is(await marks(),[false,true,true,true]);
-    await p.tap('#sy_r1 .bzst button:last-child');
+    await p.tap('#sy_r1 .syn');await z(400);await p.tap('.systep button:last-child');ok(/2/.test(await p.textContent('.systep output')));await run(()=>closeSheet());await z(300);
     is((await S.lines())[1],['Хліб білий','2']);is(await marks(),[false,false,true,true]);
   });
   await t('the page is reloaded in the middle: the words and the changed amount are still here',async()=>{
@@ -131,8 +131,8 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     await run(()=>viewSet('say.used',0));await S.search();await S.sound({quiet:4.6,talk:.6});await S.mic();
     const at=[], tips=[];
     for(let i=0;i<70;i++){const r=await run(()=>{const q=s=>{const e=document.querySelector(s);if(!e)return 0;const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.height)]};
-      return{on:SAY.on,at:[q('#sy_t'),q('.syhear'),q('.mcbars'),q('.sytip'),q('#sy_bar .k-btn')].join('|'),tip:(document.querySelector('.sytip p')||{}).textContent||''}});
-      if(!r.on)break;at.push(r.at);if(r.tip&&!tips.includes(r.tip))tips.push(r.tip);await z(110)}
+      return{on:SAY.on,at:[q('.k-title,.k-htitle'),q('.syhear'),q('.wv'),q('.syunder'),q('#sy_bar .k-btn')].join('|'),tip:(document.querySelector('.sytip p')||{}).textContent||''}});
+      if(!/^(wait|hear)$/.test(r.on))break;at.push(r.at);if(r.tip&&!tips.includes(r.tip))tips.push(r.tip);await z(110)}
     is(new Set(at).size,1,'it moved: '+[...new Set(at)].join('  →  '));ok(tips.length>=2,'one tip and no other: '+tips);S.tips=tips;
   });
   await t('the tips are quoted examples our own reading understands, nothing to tap, and are read aloud once',async()=>{
@@ -197,9 +197,9 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     await run(()=>{NAV=[{screen:'say'}];SAY=null;render();sayClear()});
     await p.fill('#sy_t','сто грамів сиру');await z(400);
     ok(!(await p.$('#sy_add')),'there is an Add with nothing chosen');
-    const c=await run(()=>[...document.querySelectorAll('.sych .k-chip')].map(b=>b.textContent.trim()));
+    const c=await run(()=>[...document.querySelectorAll('.sych .sypick')].map(b=>b.textContent.trim()));
     ok(c.length>=3&&c.length<=4,'choices: '+c);
-    await p.tap('.sych .k-chip');
+    await p.tap('.sych .sypick');
     is(await run(()=>{const l=sayRows(sayEdit())[0];return[l.state,l.o.b,sayG(l),l.guess]}),['ok','gulost',100,false],'the 100 g that were said');
   });
   await t('a food not known: found in the search, it takes the line and keeps the amount',async()=>{
@@ -210,30 +210,54 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     is(await run(()=>sayRows(sayEdit()).map(l=>[l.o.b,sayG(l)])),[['varenyky',200],['coffee',237]]);
     is(await run(()=>NAV.map(x=>x.screen)),['say']);
   });
-  await t('AI: only after a yes to this question, only the words of that line, only names back',async()=>{
+  await t('a word this phone does not know: Claude after a yes to this question, names and grams only, two foods are a choice',async()=>{
+    const say=x=>{S.net.say=JSON.stringify({foods:x})};
     await run(()=>sayClear());await p.fill('#sy_t','два яйця і хачапурі');await z(400);
     const L=await run(()=>sayRows(sayEdit()).map(l=>[l.state,l.said]));is(L[1][0],'none',JSON.stringify(L));
-    const ask=()=>run(()=>[...document.querySelectorAll('.sych .k-chip')].pop().click());
-    await ask();await z(200);
-    ok(await p.$('#sy_yes'),'no question');is(S.sent.length,0);is(S.bodies.filter(x=>/say/.test(x[0])),[]);
-    is((await S.W.call('POST','ai/say',{text:'чізкейк'},S.a)).data.reason,'consent','the server sends without this yes');is(S.sent.length,0);
-    await p.tap('#sy_yes');await z(900);
-    is(S.bodies.filter(x=>/say/.test(x[0])),[['/api/ai/say',JSON.stringify({text:L[1][1]})]],'what left the phone');
-    is(S.sent.length,1);ok(!/яйц|anna/i.test(S.sent[0].messages.map(m=>JSON.stringify(m.content)).join()),'the rest of the sentence or the person went too');
-    const c=await run(()=>sayRows(sayEdit())[1].alts.map(o=>o.x.en));
-    ok(/cheesecake/i.test(c[0]),'choices: '+c);is(await run(()=>sayRows(sayEdit())[1].state),'ask','it was taken without a tap');
+    say([{i:0,names:['cheesecake','borscht'],g:150,sure:.4}]);
+    const ask=()=>run(()=>document.querySelector('.sypick[onclick="sayAiNow()"]').click());
+    await ask();await z(400);
+    ok(await p.$('#sy_vyes'),'no question');is(S.sent.length,0);is(S.bodies.filter(x=>/meal/.test(x[0])),[]);
+    await p.tap('#sy_vyes');await S.on('');await z(300);
+    is(S.bodies.filter(x=>/meal/.test(x[0])),[['/api/ai/meal',JSON.stringify({text:'два яйця і хачапурі',items:[L[1][1]],lang:'uk'})]],'what left the phone');
+    is(S.sent.length,1);ok(!/anna/i.test(JSON.stringify(S.sent[0])),'the person went too');
+    is(await run(()=>{const l=sayRows(sayEdit())[1];return[l.state,l.alts.map(o=>o.x.en)]}),['ask',['Cheesecake','Borscht']],'taken without a tap');
+    await p.tap('.sych .sypick');await z(200);
+    is(await run(()=>{const l=sayRows(sayEdit())[1];return[l.state,sayG(l),l.guess]}),['ok',150,true]);ok(/AI/.test(await p.textContent('#sy_r1 .sysub')),'its grams are not marked');
+  });
+  await t('said with the yes given: what the phone cannot settle is asked, what was said is not changed, and the list arrives once',async()=>{
+    S.net.say=JSON.stringify({foods:[{i:0,names:['bread, white'],g:60,sure:.9}]});S.net.said='Два яйця, хачапурі.';await S.sound();const n=S.sent.length;
+    await run(()=>{sayClear();window.__n=0;const f=sayRowHtml;window.sayRowHtml=function(l,i){if(!i)window.__n++;return f(l,i)};sayListen()});await S.on('hear');await S.on('');
+    is(S.sent.length,n+1);is(await run(()=>[window.__n,sayRows(SAY).map(l=>[sayG(l),!!l.guess])]),[1,[[100,false],[60,true]]]);
   });
   await t('AI over its limit says when it is back, with no money in it',async()=>{
-    await run(()=>{window.__api=api;window.api=async()=>({off:true,reason:'limit',limit:'month',retry:9*86400,left:0})});
-    await run(()=>sayClear());await p.fill('#sy_t','хінкалі');await z(400);
-    await run(()=>[...document.querySelectorAll('.sych .k-chip')].pop().click());await z(200);
-    const x=await run(()=>document.querySelector('.syask .sya').textContent);
-    is(x,await run(()=>aiLimitText({limit:'month',retry:9*86400,left:0})));ok(!/[$€]|дол/i.test(x),x);
+    await run(()=>{window.__api=api;window.api=async()=>({off:true,reason:'limit',limit:'month',retry:9*86400,left:0});sayClear()});
+    await p.fill('#sy_t','хінкалі');await z(400);await run(()=>sayAiNow());await z(300);
+    const x=(await S.stat())[0];is(x,await run(()=>aiLimitText({limit:'month',retry:9*86400,left:0})));ok(!/[$€]|дол/i.test(x),x);
     await run(()=>{window.api=window.__api});
   });
-  await t('AI turned off: the offer is not there',async()=>{
-    await run(()=>{aiFeatWrite('say',false,Date.now());SAYAI={};sayPaint()});
-    is(await run(()=>[...document.querySelectorAll('.sych .k-chip')].length),1);
+  await t('a photo: nothing leaves before the yes, it goes small with no place in it, and is kept nowhere',async()=>{
+    /* a real JPEG of 2000 x 1500 with an EXIF block that says GPS */
+    const jpg=Buffer.from((await run(()=>{const c=document.createElement('canvas');c.width=2000;c.height=1500;const x=c.getContext('2d');x.fillStyle='#a52';x.fillRect(0,0,2000,1500);return c.toDataURL('image/jpeg',.8)})).split(',')[1],'base64');
+    const ex=Buffer.from('Exif\0\0GPSLatitude 50.45'), h=Buffer.from([0xff,0xe1,0,ex.length+2]), file=Buffer.concat([jpg.subarray(0,2),h,ex,jpg.subarray(2)]);
+    await S.W.call('POST','consents',{kind:'ai.meal',granted:false,v:'1'},S.a);
+    await run(()=>{sayClear();aiFeatWrite('meal',false,Date.now());sayCam()});await z(300);const n=S.sent.length, b0=S.bodies.length;
+    await p.setInputFiles('.syci input',{name:'a.jpg',mimeType:'image/jpeg',buffer:file});await S.on('note');
+    await p.fill('#sy_n','смажене на олії');await p.tap('#sy_look');await z(400);ok(await p.$('.syas'));is(S.sent.length,n);is(S.bodies.length,b0);
+    S.net.say=JSON.stringify({foods:[{i:null,names:['Rice, brown, cooked'],g:180,sure:.9},{i:null,names:['chicken breast, grilled'],g:130,sure:.9},{i:null,names:['olive oil'],g:10,sure:.8}]});
+    await p.tap('#sy_vyes');await S.on('');await z(700);
+    const b=JSON.parse(S.bodies.at(-1)[1]), raw=Buffer.from(b.image.split(',')[1],'base64');is([Object.keys(b).sort(),b.note],[['image','lang','note'],'смажене на олії']);
+    ok(!/Exif|GPS/.test(raw.toString('latin1')),'the photo went with its EXIF');is(await run(async u=>{const i=new Image();i.src=u;await i.decode();return[i.width,i.height]},b.image),[1024,768]);
+    is(await run(()=>sayRows(SAY).map(l=>[l.o.b,sayG(l),l.guess])),[['rice-b-c',180,true],['chk-cook',130,true],['olive-oil',10,true]]);is(await S.diary(),[]);
+    is(await run(()=>{sayKeep();return/data:image/.test(JSON.stringify(Object.assign({},localStorage))+JSON.stringify(Object.assign({},sessionStorage))+JSON.stringify(ST))}),false,'the photo was kept');
+    /* 180 g of brown rice by its own row: the calories are the app's */
+    ok((await p.textContent('#sy_r0 .sysub')).includes(String(await run(()=>Math.round(baseById('rice-b-c').per.kcal*1.8)))));
+    await p.tap('#sy_add');await z(400);is((await S.diary()).map(x=>x[1]),[180,130,10]);await p.tap('.iact');await z(300);is(await S.diary(),[]);
+    ok(!(await run(()=>SAY&&SAY.img)),'the photo outlived the list');
+  });
+  await t('the camera is refused: said so, and the gallery is there; leaving the viewfinder turns the camera off',async()=>{
+    await S.sound({deny:'NotAllowedError'});await run(()=>{NAV=[{screen:'say'}];SAY=null;formDraftDrop('say');render();sayCam()});await z(300);ok(await p.$('.sycam.none'));ok(await p.$('.syci input'));
+    await S.sound();await run(()=>sayCam());await z(300);is(await run(()=>CAM.owner),'meal');await run(()=>navBack());await z(300);is(await run(()=>CAM.owner),null);
   });
   await t('with the keyboard up on the smallest and the largest phone, Add stands over it',async()=>{
     for(const [w,h,k] of [[320,568,253],[390,844,336],[430,932,346]]){

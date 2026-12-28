@@ -54,6 +54,8 @@ const HOSTS = {
   'www.youtube-nocookie.com': { what: 'CSP: technique videos' }, '*.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
   /* worker/gym-find.js: the gym search on the map, no AI */
   'nominatim.openstreetmap.org': { what: 'OpenStreetMap Nominatim, the gym search on the map' },
+  /* worker/weather.js: the forecast for a workout outside, no AI */
+  'api.met.no': { what: 'MET Norway, the weather forecast' }, 'weather.cache': { what: 'a cache key, never fetched' },
   'operations.osmfoundation.org': { what: 'the Nominatim usage policy, in a comment' }, 'gymfind.cache': { what: 'a cache key, never fetched' },
   'platform.claude.com': { what: 'Anthropic\'s documentation, in comments' },
   'localhost': { what: 'the origin of our own pages inside the iPhone and Android apps (worker/native.js), compared and never fetched' },
@@ -130,12 +132,12 @@ t('the deployed settings and every fixed plan name Claude only', () => {
   const imp = /export const IMP_PLAN = \{([\s\S]*?)\n\};/.exec(rd('worker/import-ai.js'));
   ok(imp, 'IMP_PLAN is gone from worker/import-ai.js');
   is([...new Set((imp[1].match(/up:\s*'([a-z]+)'/g) || []).map(x => /'([a-z]+)'/.exec(x)[1]))], ['claude'], 'IMP_PLAN providers:');
-  const sup = rd('worker/supp-lookup.js').match(/up:\s*'([a-z]+)'/g) || [];
+  const sup = [...rd('worker/supp-lookup.js').matchAll(/aiAskImage\(env, me, '[a-z]+', ('[a-z]+')/g)].map(x => x[1]);
   ok(sup.length && sup.every(x => /'claude'/.test(x)), 'supp-lookup plan: ' + sup.join(', '));
-  /* the phone names the label reader's model; it may only be Claude */
-  const lm = /const LABEL_MODEL=\{([^}]*)\}/.exec(rd('public/js/ui/screen-food.js'));
-  ok(lm, 'LABEL_MODEL is gone from the food screen');
-  is((lm[1].match(/([a-z]+):/g) || []).map(x => x.slice(0, -1)), ['claude'], 'LABEL_MODEL:');
+  /* a picture (a food's label, a supplement's) is read by Claude: the provider is named in each call on the server */
+  const pics = [...(rd('worker/index.js') + rd('worker/supp-lookup.js')).matchAll(/aiAskImage\(env, me, '([a-z]+)', '([a-z]+)'/g)].map(m => [m[1], m[2]]);
+  ok(pics.some(x => x[0] === 'label'), 'the food label reader is gone from the server (self-check)');
+  is([...new Set(pics.map(x => x[1]))], ['claude'], 'who reads a picture:');
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -11,7 +11,7 @@ const vtLang=()=>viewOf('voice.lang',LANGUAGE());
 const vtMarks=()=>seenGet('voiceten')||{};
 const vtNow=()=>VT||(VT={n:0,on:'',ask:false,err:'',r:null});
 function vtHush(){micStop();if(VT)VT.on=''}
-function vtDraw(){const b=$('#vt_box');if(b&&NAV.length&&NAV[NAV.length-1].screen==='adminVoice')b.innerHTML=tr(vtBox())}
+function vtDraw(){const b=$('#vt_box');if(b&&NAV.length&&NAV[NAV.length-1].screen==='adminVoice'){b.innerHTML=tr(vtBox());micRun()}}
 function vtLangSet(l){vtHush();VT=null;viewSet('voice.lang',l);render()}
 function vtPick(n){vtHush();VT=Object.assign(vtNow(),{n:n,err:'',r:null,ask:false});render()}
 function vtGo(){
@@ -54,8 +54,8 @@ function vtText(by,raw,text){
 }
 function vtBox(){
   const v=vtNow(), r=v.r;
-  if(v.ask)return uiStack(voiceAskHtml(),uiBtn(t('say.vAskYes'),'vtYes()','primary'));
-  return uiStack('<div class="vtlive"><span class="mcbars'+(v.on==='hear'?' on':'')+'">'+micBars().replace(/^<span[^>]*>|<\/span>$/g,'')+'</span></div>',
+  if(v.ask)return uiStack('<p class="sm muted">'+esc(t('say.vAskB'))+'</p>',uiBtn(t('say.vAskYes'),'vtYes()','primary'));
+  return uiStack('<div class="syhear small'+(v.on==='hear'?' on':'')+'">'+micBars()+'</div>',
     v.on?uiBtn(t(v.on==='work'?'say.cancel':'say.stop'),'vtStop()',v.on==='work'?'ghost':'primary'):
       '<button type="button" class="k-btn primary" id="vt_go" onclick="vtGo()">'+icon('mic',20)+'<span>'+esc(t('say.speak'))+'</span></button>',
     '<div class="vtout" role="status">'+(v.on?uiWaitIn(t(v.on==='wait'?'say.starting':v.on==='hear'?'say.listening':'say.working')):v.err?'<p class="synote">'+esc(v.err)+'</p>':

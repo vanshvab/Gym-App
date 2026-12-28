@@ -460,6 +460,12 @@ above (public domain, the Unlicense).
 Ours: made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result
 commercially).
 
+## Weather forecasts (MET Norway)
+
+The forecasts for a workout outside (`worker/weather.js`) are based on data from MET Norway, Locationforecast 2.0, under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/) and NLOD 2.0. We cut the reply to the fields the app reads and work out the best
+hours ourselves. The credit stands on the weather screen. The recorded replies in `test/fixtures/metno/` are under the same licence.
+
 ## Bring a friend and the partner programme (`public/img/bring`, `public/img/partner`)
 
 Both are ours. The ten animals over the code (raccoons, penguins, cat, kangaroo, tortoise, hamster, bear, elephant, geese,
@@ -471,3 +477,27 @@ and composed by us; nobody in them is a real person.
 
 The dumbbell with a plaster, the drop and the weight stack are ours: made for OVERHUMAN with Recraft (23 Dec 2026, a paid
 plan, which gives the maker the rights to use the result commercially), then cut out and lightened for the dark theme.
+
+## Bluetooth in the iPhone and Android apps (`@capacitor-community/bluetooth-le` 9.0.0, in the apps only)
+
+MIT License
+
+Copyright (c) 2021 Capacitor plugin for Bluetooth Low Energy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
