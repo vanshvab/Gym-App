@@ -79,7 +79,7 @@ const snowGps=()=>!!gpsState()&&gpsState()!=='denied';
 const snowOn=r=>!!r&&!!r.c&&cardioDef(r.c.k).mode==='snow';
 /* Between two runs the last one is the news: what it was stands large, how long it took beside it. */
 const SNOW_SWAP={spd:'runDown',runDown:'runT'};
-function snowTiles(l,s){const x=s.snow;return x&&x.runs.length&&(x.now.k!=='run'||x.now.end)?l.map(y=>SNOW_SWAP[y.id]?Object.assign({},y,{id:SNOW_SWAP[y.id]}):y):l}
+function snowTiles(l,s){const x=s.snow;return x&&x.runs.length&&(x.now.k!=='run'||x.now.end)?l.map(y=>SNOW_SWAP[y.id]?Object.assign({},y,{id:SNOW_SWAP[y.id],st:'on'}):y):l}
 function snowWords(s){
   const x=s.snow, n=x?x.runs.length:0, on=x&&x.now.k==='run'&&!x.now.end; if(!n)return[t('ptile.snFirst'),''];
   return on?[t('ptile.snRun',{n:n}),fmtClock(x.now.s)]:[t('ptile.snDone',{n:n}),x.now.k==='lift'&&!x.now.end?t('ptile.snLift'):''];
