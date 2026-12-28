@@ -8,9 +8,9 @@
        the words say «1 вподобання», the server holds one like, the feed stays where
        it was (the post does not open);
      - the like's motion (Ivan, 21 Dec: «Давай лайк першим варіантом поки зробимо»,
-       v2 «Pop»; «Взагалі не зафарбовуй»): the card's own heart drawing scales
+       v2 «Pop»): the card's own heart drawing scales
        1 → 1.25 → 0.95 → 1 over 420 ms, the liked colour at once, nothing added to
-       the page around it, the heart not filled; a tap of the heart that likes plays
+       the page around it; the liked heart is filled with the liked colour (Ivan, 27 Dec: «має заливатися повністю»); a tap of the heart that likes plays
        the same; an unlike plays the short press (200 ms); with reduce-motion the
        state changes and nothing moves;
      - a second double tap does NOT unlike (the Instagram rule): still one like;
@@ -42,7 +42,7 @@ function motion(sel){
   const an=svg?svg.getAnimations().map(function(a){const k=a.effect.getKeyframes();
     return{dur:a.effect.getTiming().duration,scales:k.map(function(f){return f.transform}),at:k.map(function(f){return Math.round(f.computedOffset*100)})}}):[];
   return{anims:an,on:!!h&&h.classList.contains('on'),pressed:h&&h.getAttribute('aria-pressed'),
-    fill:svg?getComputedStyle(svg).fill+'|'+svg.getAttribute('fill'):'',kids:document.body.children.length,
+    fill:svg?getComputedStyle(svg).fill:'',color:svg?getComputedStyle(h).color:'',kids:document.body.children.length,
     parts:h?h.querySelectorAll('*').length:0,fixed:[...document.body.querySelectorAll('*')].filter(function(e){return getComputedStyle(e).position==='fixed'&&e.getAttribute('aria-hidden')==='true'&&!e.closest('#app,nav,.appbar,#scrim')&&e.offsetWidth===0}).length};
 }
 const POP=['scale(1)','scale(1.25)','scale(0.95)','scale(1)'];
@@ -86,12 +86,12 @@ const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWB
     is(pop.anims.length,1,'animations on the heart');is(pop.anims[0].dur,420);is(pop.anims[0].scales,POP);is(pop.anims[0].at,[0,36,68,100]);
     is([pop.on,pop.pressed],[true,'true'],'the colour waited for the server');
   });
-  t('nothing is drawn around the heart, and the liked heart is not filled',function(){
+  t('nothing is drawn around the heart, and the liked heart is filled with its colour',function(){
     is([pop.kids,pop.parts,pop.fixed],[still.kids,still.parts,0],'something was added');
-    ok(/^none\|none$/.test(pop.fill),'the heart is filled: '+pop.fill);
+    is([still.fill,pop.fill],['none',pop.color],'the fill before and after');
   });
   const after=await P.page.evaluate(motion,HEART);
-  t('once it has played the heart is still, liked and an outline',function(){is(after.anims.length,0);ok(after.on);ok(/^none\|none$/.test(after.fill),after.fill)});
+  t('once it has played the heart is still, liked and filled',function(){is(after.anims.length,0);ok(after.on);is(after.fill,after.color)});
 
   /* 2. a second double tap does not unlike */
   await P.page.dblclick(BODY);

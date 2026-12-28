@@ -460,7 +460,7 @@ function viewPlanLook(p){
     uiField({id:'pl_name',label:t('plans.name'),value:m.name,oninput:'planLookShow();uiDirty(this)'})+
     uiStack(uiField({id:'pl_goal',label:t('plans.lookGoal'),value:look.goal,place:t('plans.lookGoalPlace'),oninput:'planLookShow();uiDirty(this)'}),
     '<p class="tiny muted" id="pl_goalhint">'+esc(t(planPeakAhead(m)?'plans.lookGoalPeak':'plans.lookGoalFood',{kind:DIET_KIND_N[dietKind(ST.profile.goal)]}))+'</p>')+
-    uiField({id:'pl_note',label:t('plans.lookNote'),value:look.note,place:t('plans.lookNotePlace'),oninput:'uiDirty(this)'})+
+    uiField({id:'pl_note',rows:4,label:t('plans.lookNote'),value:look.note,place:t('plans.lookNotePlace'),oninput:'uiDirty(this)'})+
     planLookPickers(m,look)+
     '<input type="hidden" id="pl_id" value="'+esc(m.id)+'"></div>';
   return uiScreen({title:t('plans.lookTitle'),body:body,
