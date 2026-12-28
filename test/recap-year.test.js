@@ -346,6 +346,17 @@ const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','far','f
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-01');ST.activities=ST.activities.filter(a=>a.date<'2026-12-01')",async()=>{await list();ok(!await pg.$('.rl-m.going'),'a running month with nothing in it')});
     await YEAR0();
   });
+  await t('the list of months scrolls again once a story is closed: the lock is the story\'s own, set and taken off by the draw',async()=>{
+    /* Ivan, 28 Dec: «не можу свайпнути і побачити нижні місяці. Меню перекриває». On the iPhone the page lock, read off
+       html:has(#view>.rcs), stayed after the story had gone. Now render() names it on html and takes it away by name. */
+    const lock=()=>ev(()=>[document.documentElement.classList.contains('rc-on'),getComputedStyle(document.documentElement).overflowY,getComputedStyle(document.body).overflowY]);
+    await list();is(await lock(),[false,'auto','visible'],'the list');
+    await pg.click('#view button.rl-m');await pg.waitForSelector('.rcs');is(await lock(),[true,'hidden','hidden'],'the story');
+    await ev(()=>navBack());await pg.waitForSelector('#view .rl-y');is(await lock(),[false,'auto','visible'],'back on the list');
+    const end=await ev(()=>{scrollTo(0,1e6);const m=[...document.querySelectorAll('#view .rl-m')].pop().getBoundingClientRect(),b=document.querySelector('nav.tabbar').getBoundingClientRect();return[scrollY>0,m.bottom<=b.top]});
+    is(end,[true,true],'scrolled down, the last month clears the menu');
+    await ev(()=>scrollTo(0,0));await YEAR0();
+  });
   await t('Back from a story, the year\'s or a month\'s, returns to the year that was chosen',async()=>{
     await list();await year('2025');
     for(const s of ['.rl-yc','button.rl-m']){await pg.click('#view '+s);await pg.waitForSelector('.rcs');ok(/2025/.test(await text()),'another year opened');

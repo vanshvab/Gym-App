@@ -258,7 +258,7 @@ t('the first run can be left at every step, and going back never strands anyone'
   is([a.st.onboard.done,a.st.mesos.length,a.tabs,a.top,a.st.planDraft],[true,0,true,null,null]);
 
   /* back, all the way down and up again */
-  a=atLib();a.card('Штовхай / тягни / ноги').tap('Обрати цю програму');
+  a=atLib();a.card('Жими / тяги / ноги').tap('Обрати цю програму');
   a.act('runBack()');is(a.top,'prog');is(a.js('RUN'),null);is(a.st.planDraft,null,'looking is not building: no draft');
   a.act('libBack()');is(a.top,'lib');
   a.act('navBack()');is([a.top,at(a)],[null,'welcome']);
@@ -294,7 +294,7 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   a.js('back()');is(a.top,'how');
   ownPlan(a);a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
   a.act('mbLater()');is(a.top,'how');
-  a.tap('Готова програма').card('Спліт по групах').tap('Обрати цю програму');
+  a.tap('Готова програма').card('Одна група на день').tap('Обрати цю програму');
   is(a.st.planDraft.mb.name,'Руки вдома','the draft is untouched by a program that was only picked');
   a.act("lkFlip('reg')").act('runStart()');
   let m=usable(a,'tab/library/plain');
