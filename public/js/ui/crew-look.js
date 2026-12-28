@@ -321,7 +321,7 @@ function clTime(ts){return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit'
 function clChat(){
   const d=CHAT.data;
   let h='<div class="chatv cl-chat cl-clean '+chatBgClass(chatBg())+'" style="'+chatBgStyle(chatBg())+'" id="chatv"><div class="chathead cl-head">'+
-    '<button class="iconbtn plain chatback" aria-label="'+esc(t('crewlook.back'))+'" onclick="back()">'+icon('back',22)+'</button>';
+    '<button class="chatback k-glass" aria-label="'+esc(t('crewlook.back'))+'" onclick="back()">'+icon('back',22)+'</button>';
   if(d===undefined)return h+'</div>'+uiWait(t('crewlook.loading'))+'</div>';
   if(d===null)return h+'</div><p class="muted sm center cl-off">'+esc(t('crew.offline'))+'</p></div>';
   const w=d.with;

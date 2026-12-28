@@ -88,7 +88,7 @@ function viewSignin(){
       (have?uiBtn(t('signin.haveBack'),"freshStep('ask')"):'')+
       (n?'<button type="button" class="k-btn" id="au_save" onclick="exportData()">'+icon('download',18)+esc(t('signin.waitsSave'))+'</button>':''));
   return'<div class="signin'+(code?' code':'')+'">'+
-    (invShown()?uiBack('signinInvite()'):langWeb()?'<div class="signin-top"><b class="fs-mark">OVERHUMAN</b><a href="'+langSite()+'">'+esc(t('signin.about'))+'</a></div>':'')+
+    (invShown()?uiBackRow('signinInvite()'):langWeb()?'<div class="signin-top"><b class="fs-mark">OVERHUMAN</b><a href="'+langSite()+'">'+esc(t('signin.about'))+'</a></div>':'')+
     '<div class="signin-pic'+(p.wide?' wide':'')+'"><img src="img/signin/'+p.id+'.webp" alt="" draggable="false" decoding="async"></div>'+
     '<h1>'+esc(code?t('signin.codeT'):ask?t('signin.haveT'):have?t('signin.haveInT'):n?t('signin.waits',{n}):p.say())+'</h1>'+
     (away?uiWait(SIGN_LAND?t('signin.wait'):SIGN_LEAVE==='apple'?t('signin.toApple'):t('signin.toGoogle')):
