@@ -890,8 +890,9 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind, 
       /* No temperature: on Claude Haiku 5.5 a non-default temperature is a
          400 on every request ("temperature must be 1" on 2023-06-01;
          https://platform.claude.com/docs/en/build-with-claude/thinking),
-         so the label reader was refused before it read. */
-      body: JSON.stringify(Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {})),
+         so the label reader was refused before it read. And no thinking first: it is paid
+         out of max_tokens, and a label came back with no word of the table (worker/ai-think.js). */
+      body: JSON.stringify(Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {}, noThink(model))),
     });
     if (!res.ok) {
       /* Only the status and the provider's error TYPE (a fixed code such as
@@ -1853,7 +1854,7 @@ const ROUTES = checkRoutes([
     if (!step) return bad('step: 1 або 2');
     const hash = await aiHash(AI_LABEL_V + ':' + img);
     const r = await aiAskImage(env, me, 'label', 'claude', AI_LABEL_PROMPT, img, {
-      hash, maxTokens: 700,
+      hash, maxTokens: 1500,      // three groups of nine figures, also when the model sets each on its own line
       /* Only an answer that holds a JSON object with per100 is kept; whether
          its numbers hold is the phone's call, after it arrives. */
       valid: t => { const o = aiJsonObject(t); return !!o && !!o.per100 },
