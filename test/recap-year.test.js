@@ -102,7 +102,8 @@ const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','far','f
     await with_("ST.sessions.forEach((s,i)=>{if(s.date>'2026-02')s.started=new Date((i%2?s.date+'T00:20:00':s.date+'T23:40:00')).getTime()})",async()=>{const u=(await Y()).hour.usual;ok(u===23*60+45||u===15,'around midnight became '+u)});
   });
   await t('someone under 18 sees no weight: not on the screen, not in the poster',async()=>{
-    await with_("ST.profile.born=2010",async()=>{must(await ev(()=>ageMinorNow()),'not read as a minor');is((await Y()).me.wt,null);ok(!/weight|\bkg\b/i.test(await show('yme')),await text());
+    /* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */
+    await with_("window.ageBlocked=()=>false;ST.profile.born=2010",async()=>{must(await ev(()=>ageMinorNow()),'not read as a minor');is((await Y()).me.wt,null);ok(!/weight|\bkg\b/i.test(await show('yme')),await text());
       ok(!await ev(()=>recapYPoster(recapYear('2026'),['wt'],'post').items.some(x=>/weight/.test(x[1]))),'weight in the poster')});
   });
   await t('the cycle never appears: with it on, the year, its screens and its poster are the same to the letter',async()=>{

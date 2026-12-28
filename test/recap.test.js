@@ -143,7 +143,8 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     await ev(()=>{NAV=[{screen:'weekly',params:{from:'2026-12-07'}}];render()});is(await ev(()=>[...document.querySelectorAll('.wk-step')].map(b=>b.disabled)),[false,false]);
   });
   await t('the weeks keep quiet: no weight under 18, no figure from three days of food or two nights, no screen for one week alone',async()=>{
-    await with_("ST.profile.born=2010",async()=>{is((await R()).weeks.map(x=>x.kg),[null,null,null,null]);await wk('recap.wkm','kg');const s=await show('weeks');ok(!/kg|weight/i.test(s)&&/sets in the week/.test(s),'a weight: '+s);await wk('recap.wkm','sets')});
+    /* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */
+    await with_("window.ageBlocked=()=>false;ST.profile.born=2010",async()=>{is((await R()).weeks.map(x=>x.kg),[null,null,null,null]);await wk('recap.wkm','kg');const s=await show('weeks');ok(!/kg|weight/i.test(s)&&/sets in the week/.test(s),'a weight: '+s);await wk('recap.wkm','sets')});
     await with_("ST.food.log=ST.food.log.slice(0,3);delete ST.daily['2026-12-16']",async()=>{const w=(await R()).weeks;is([w[0].kcal,w[2].sleep],[null,null]);ok(!/Kcal/.test(await show('weeks')),'a figure no week has')});
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-02');ST.activities=[];ST.daily={};ST.profile.bw=[]",async()=>{const r=await R();is(r.weeks,null);ok(!r.screens.includes('weeks'))});
     await with_("ST.activities.forEach(a=>{a.date=addDays(a.date,14)})",async()=>{const s=(await ev(()=>viewSet('recap.wk','2026-12-21')),await show('weeks'));must(/21/.test(s));await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-21')",async()=>ok(/\+2 other workouts/.test(await show('weeks')),'a week of other sport without the gym says nothing of it'));await wk('recap.wk','')});
@@ -191,7 +192,8 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
       await ev(()=>{NAV=[{screen:'recap',params:{ym:'2026-12'}}];render()});ok(await pg.$(':is(#view,#pinhost) .k-back'),'an empty month has no way back')});
   });
   await t('someone under 18 sees no weight: not in the story, the numbers or the picture',async()=>{
-    await with_("ST.profile.born=2010",async()=>{must(await ev(()=>ageMinorNow()),'the profile is not read as a minor');
+    /* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */
+    await with_("window.ageBlocked=()=>false;ST.profile.born=2010",async()=>{must(await ev(()=>ageMinorNow()),'the profile is not read as a minor');
       const r=await R();is(r.wt,null);ok(!/weight/i.test(await show('wt')),'the food screen names weight');
       ok(!await ev(()=>/kg\b/.test(JSON.stringify(recapShareSpec(recapMonth('2026-12'),['wt'],'post').items))),'weight in the picture');
       await ev(()=>{NAV=[];go('recapShare',{ym:'2026-12'})});ok(!await ev(()=>/recapTogWt/.test(document.querySelector('#view').innerHTML)),'a weight switch is offered')});

@@ -89,7 +89,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await p.click('.sfr button');await wait();is(await top(),'setId');is(await ev(()=>ST.profile.sex),'');await ev(()=>navBack());await wait();is(await top(),'strength');
     });
     await t('under 18: the ratio and no level; no weigh-in: a way to add it',async()=>{
-      await ev(()=>{ST.profile.sex='m';ST.profile.born=+today().slice(0,4)-17;ST.profile.bday=null;save();render()});await wait();must(/Until 18/.test(await text('.sfr'))&&!/in 100/.test(await text('.sfr')),await text('.sfr'));
+      await ev(()=>{window.ageBlocked=()=>false;/* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */ST.profile.sex='m';ST.profile.born=+today().slice(0,4)-17;ST.profile.bday=null;save();render()});await wait();must(/Until 18/.test(await text('.sfr'))&&!/in 100/.test(await text('.sfr')),await text('.sfr'));
       await ev(()=>{ST.profile.born-=13;window.__bw=ST.profile.bw;ST.profile.bw=[];save();render()});await wait();await p.click('.sfr button');await wait();is(await top(),'checkin');await ev(()=>{ST.profile.bw=window.__bw;save();navBack()});await wait();
     });
     await t('a finger to the side goes to the next lift, to the other side back',async()=>{

@@ -258,7 +258,7 @@ const H=181;
 
   /* ===== a minor: no photo estimate on the card, ever ===== */
   const m=await boot({lang:'en',clock:'2026-12-21T09:00:00'});
-  await m.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=176;ST.profile.born=2009;
+  await m.page.evaluate(o=>{window.ageBlocked=()=>false;/* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=176;ST.profile.born=2009;
     ST.profile.bfAi=[{id:'x',date:'2026-11-22',prev:'2026-10-18',src:'2026-11-22',lo:12,hi:17,pt:14,conf:'medium',comparable:true,trend:'leaner',poses:['front']}];save()},{ms:TAPE.ms});
   await t('under 18 (born 2009, 17 in Dec 2026) the card draws no photo reading even if one is stored',async()=>{
     await m.screen("NAV=[];go('body')",'#rccard');
