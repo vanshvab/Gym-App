@@ -23,7 +23,7 @@ const GY_OFF="delete ST.profile.gyms;delete ST.profile.gymCur;ST.profile.gym={eq
 const GY_SHEET='(()=>{'+GY_SEED+'gyPickSheet();'+"})";
 const GY_SCREENS=[...['myBody','bodyAreas','bodyPlace','bodyRoutine'].map(k=>[k,"NAV=[{screen:'"+k+"',params:{area:'shoulder'}}]"]),
   ['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],
-  ['gym name',"NAV=[{screen:'gymName',params:{id:'main'}}]"],['gym new',"NAV=[{screen:'gymName',params:{id:''}}]"],['gym photo',"NAV=[{screen:'gymPic',params:{id:'main'}}]"],
+  ['gym name',"NAV=[{screen:'gymName',params:{id:'main'}}]"],['gym new',"NAV=[{screen:'gymName',params:{id:''}}]"],['gym photo',"NAV=[{screen:'gymPic',params:{id:'main'}}]"],['gym fee',"NAV=[{screen:'gymFee',params:{id:'main'}}]"],
   ['gym missing',"NAV=[{screen:'gymMiss',params:{id:'main'}}]"],['gym category',"NAV=[{screen:'gymCat',params:{id:'main',cat:'bars'}}]"],
   ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
   .map(x=>[x[0],GY_SEED+x[1]]);

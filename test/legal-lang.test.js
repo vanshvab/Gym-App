@@ -17,6 +17,8 @@ const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','
   'Wahoo','Polar','Hammerhead','Connect','HRV','Body','Battery','GPS-','Ltd',
   /* the technique video player (ui/exercise-video.js) and its address */
   'YouTube','youtube-nocookie','com',
+  /* the gym search on the map (worker/gym-find.js) */
+  'OpenStreetMap','Nominatim',
   /* the operator's registered name and address (Brønnøysund register, 20 Dec 2026) */
   'Shvab','Systems','enkeltpersonforetak','Flatekvålsvegen','Skulestadmo',
   /* the city list behind Location, its address and its licence (CC BY 4.0) */
