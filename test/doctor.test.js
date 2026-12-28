@@ -38,20 +38,27 @@ const DAY="NAV=[];ST.draft=null;ST.profile.inj=[];const m=ST.mesos.find(x=>x.act
     await t('only the United Kingdom is told that 111 is not for Northern Ireland',async()=>{
       const ni=()=>ev(()=>/Northern Ireland/.test(document.querySelector('.dct-src').textContent));
       await at('Europe/London');eq(await ni(),true);await at('Europe/Oslo');eq(await ni(),false)});
-    await t('a person from Norway whose phone is in Spain is not given 113: no button, the local number',async()=>{
-      eq(await at('Europe/Madrid','NO'),[]);eq(await local(),[0,true])});
+    const one=n=>[['tel:'+n,'Ambulance '+n,'Call: Ambulance '+n]];
+    await t('a person from Norway whose phone is in Spain calls 112, not 113',async()=>{eq(await at('Europe/Madrid','NO'),one(112))});
+    await t('Ukraine calls 103, and no line for a doctor is made up',async()=>{eq(await at('Europe/Kiev','NO'),one(103));
+      eq(await ev(()=>['Europe/Kyiv','Europe/Uzhgorod','Europe/Zaporozhye'].map(z=>docCall(docCountry(z)))),Array(3).fill({doc:'',sos:'103'}),'its other names')});
+    await t('all 27 countries of the EU call 112, and nobody else does',async()=>{
+      const EU='Austria AT,Belgium BE,Bulgaria BG,Croatia HR,Cyprus CY,Czechia CZ,Denmark DK,Estonia EE,Finland FI,France FR,Germany DE,Greece GR,Hungary HU,Ireland IE,Italy IT,Latvia LV,Lithuania LT,Luxembourg LU,Malta MT,Netherlands NL,Poland PL,Portugal PT,Romania RO,Slovakia SK,Slovenia SI,Spain ES,Sweden SE'.split(',').map(x=>x.slice(-2)).sort();
+      eq(EU.length,27);
+      eq(await ev(()=>[...new Set(Object.values(LOC_TZ))].filter(c=>(docCall(c)||{}).sos==='112').sort()),EU);
+      eq(await ev(()=>[...new Set(Object.values(LOC_TZ))].filter(c=>docCall(c)&&docCall(c).sos!=='112').sort()),['GB','NO','UA'],'the others with a number');
+      for(const z of ['Europe/Berlin','Europe/Stockholm'])eq(await at(z),one(112),z)});
     await t('a person from Norway whose phone is in the United Kingdom calls 111 and 999',async()=>{eq(await at('Europe/London','NO'),GB)});
     await t('a time zone of no country: the place in the profile, and without one no button',async()=>{
       eq(await at('Etc/UTC','NO'),NO);eq(await at('Etc/UTC'),[]);eq(await local(),[0,true]);
       eq(await ev(()=>['','constructor'].map(z=>docCall(docCountry(z)))),[null,null])});
-    await t('a country whose numbers were not read has no button and is told to call the local number',async()=>{
-      for(const z of ['Europe/Kiev','Europe/Berlin','America/New_York','Europe/Stockholm']){eq(await at(z),[],z);eq(await local(),[0,true],z)}
+    await t('a country whose numbers are not known has no button and is told to call the local number',async()=>{
+      for(const z of ['America/New_York','Europe/Istanbul','Europe/Zurich','Europe/Belgrade']){eq(await at(z),[],z);eq(await local(),[0,true],z)}
     });
     await t('a country with an ambulance and no line for a doctor has one button, as wide as the page',async()=>{
-      await ev(()=>{DOC_CALL.ES={sos:[1,2]}});
-      eq(await at('Europe/Madrid'),[['tel:12','Ambulance 1 2','Call: Ambulance 1 2']]);
+      eq(await at('Europe/Kiev'),one(103));
       const r=await ev(()=>{const a=document.querySelector('#view .k-bar a').getBoundingClientRect(),c=document.querySelector('.dct-c').getBoundingClientRect();return[Math.abs(a.left-c.left)<2,Math.abs(a.right-c.right)<2,/Call a doctor/.test(document.querySelectorAll('.dct-c')[1].textContent)]});
-      await ev(()=>{delete DOC_CALL.ES});await zone('Europe/Oslo');eq(r,[true,true,true]);
+      await zone('Europe/Oslo');eq(r,[true,true,true]);
     });
     await t('chest, breath and dizziness stand under Now (ground-rules 2.4)',async()=>{
       await at('Europe/Oslo');eq(await ev(()=>/chest.*breathe.*light-headed/.test(document.querySelector('.dct-c.now').textContent)),true)});

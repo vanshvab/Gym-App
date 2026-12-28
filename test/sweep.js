@@ -581,7 +581,7 @@ const ND_SCREENS=[
   ['nd-cycle-health',  nd(CYCLE_ON+"NAV=[];TAB='health'")],
   ['nd-cycle-more',    nd(CYCLE_ON+"NAV=[];TAB='me'")],
   ['nd-cycle-off',     nd("setCycle(false);if(window.__sex0!==undefined)ST.profile.sex=window.__sex0;NAV=[{screen:'cycle'}]")],
-  /* when to see a doctor (ui/screen-doctor.js): with the two calls, and in a country whose numbers were not read */
+  /* when to see a doctor (ui/screen-doctor.js): with the two calls, and in a country whose numbers are not known */
   ['nd-doctor',        docAt('NO')],
   ['nd-doctor-local',  docAt('US')],
 ];
