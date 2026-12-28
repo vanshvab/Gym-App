@@ -113,6 +113,16 @@ const clone=x=>JSON.parse(JSON.stringify(x));
       is([X.ST.sessions.map(s=>s.id).sort(),X.ST.food.log.map(f=>f.id).sort(),X.ST.profile.bw.map(b=>b.kg).sort(),X.ST.water.ent.map(w=>w.id)],[['a1','n1'],['f1','f2'],[83.5,84],['w1']]);
     }
   });
+  t('a phone that went back to an older copy of itself puts the later phase back with its goal, on the phone and in the account',async()=>{
+    const W=world(), A=W.dev(), phase=(k,p)=>{A.ST.food.phase={kind:k,preset:p,start:'2026-12-01',weeks:8,at:W.now};A.ST.profile.goal=k;A.save()};
+    lived(A);phase('cut','rec');await round(W,A);
+    const old=clone({f:A.ST.food,p:A.ST.profile});
+    W.tick(1);phase('bulk','slow');await round(W,A);
+    A.ST.food=old.f;A.ST.profile=old.p;A.save();await round(W,A);
+    is([A.ST.food.phase.kind,A.ST.food.phase.preset,A.ST.profile.goal],['bulk','slow','bulk'],'here');
+    const n=A.count.push;await round(W,A);is(A.count.push,n,'nothing more to send');
+    const C=W.dev();await round(W,C);is([C.ST.food.phase.kind,C.ST.profile.goal],['bulk','bulk'],'in the account');
+  });
 
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+(/got /.test(e.message)?e.message:e.stack));fail++}}
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
