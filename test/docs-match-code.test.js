@@ -269,7 +269,7 @@ function claims(doc) {
     'accounts.google.com': 'Google', 'appleid.apple.com': 'Apple', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     /* worker/gym-find.js: a gym search on the map, words only */
     'nominatim.openstreetmap.org': 'OpenStreetMap',
-    /* worker/weather.js: the forecast, a place rounded to 0.1 of a degree only */
+    /* worker/weather.js: the forecast, a place rounded to 0.01 of a degree only */
     'api.met.no': 'MET Norway',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
     '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',

@@ -25,7 +25,7 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')}, is=(a,b,m)=>{if(JSON.str
 
   await t('before a place is chosen the card only invites, and nothing is sent',async()=>{await run(PLAN);await has('#spdcard .wx-line',/^See the best hours/);is(sent.length,0)});
   await t('the first screen says why and what happens to the place; the phone is not asked by itself',async()=>{
-    await tap('#spdcard .wx-line');is(await top(),'weather');await has('#view',/When is it best to go out\?.*used to about 1 km.*kept on this phone only/);is(sent.length,0);
+    await tap('#spdcard .wx-line');is(await top(),'weather');await has('#view',/When is it best to go out\?.*through our server to MET Norway.*rounded to about 1 km.*kept on this phone only/);is(sent.length,0);
   });
   await t('a town typed: no GPS, the forecast comes, Back returns to the card, and the card kept its height all along',async()=>{
     let free;gate=new Promise(r=>free=r);await ev(()=>{NAV=[];render()});await P.settled();const h0=await ev(()=>document.getElementById('spdcard').offsetHeight);

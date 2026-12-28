@@ -165,11 +165,13 @@ function wxPlaceRows(){
     uiRow({raw:true,pic:uiPic('search'),label:esc(t('wx.pick')),chev:true,onclick:'wxFind()',attr:'id="wx_pick"'}),
     uiRow({raw:true,pic:uiPic('locate'),label:esc(t('wx.gps')),sub:esc(t(wxHere()?'wx.gpsAgain':'wx.gpsSub')),onclick:'wxGps(this)',attr:'id="wx_gps"'})].filter(Boolean));
 }
+/* Read before the phone's own question, so it stands under the rows wherever they are. */
+const wxPriv=()=>esc(t('wx.priv')).replace('MET Norway','<span translate="no">MET Norway</span>');
 const wxSwitch=()=>uiList([switchRow(t('wx.on'),!wxOff(),'wxToggle')]);
 function viewWeather(p){
   p=p||{};
   const x=p.id?calGet(p.id):null, sport=WX_SPORTS.indexOf(p.sport)>=0?p.sport:'run', date=calDay(p.date)?p.date:today(), page=blocks=>uiScreen({title:t('wx.title'),body:sportIn(sport,uiBlocks(blocks))});
-  if(!wxOn())return page(['<div class="k-stack"><h3 class="wx-why">'+esc(t('wx.whyT'))+'</h3><p class="muted">'+esc(t('wx.why'))+'</p></div>',wxOff()?'':wxPlaceRows(),wxSwitch(),'<p class="spl-note">'+esc(t('wx.priv'))+'</p>']);
+  if(!wxOn())return page(['<div class="k-stack"><h3 class="wx-why">'+esc(t('wx.whyT'))+'</h3><p class="muted">'+esc(t('wx.why'))+'</p></div>',wxOff()?'':'<div class="k-stack">'+wxPlaceRows()+'<p class="spl-note">'+wxPriv()+'</p></div>',wxSwitch()]);
   wxNeed();
   const m=wxMine(), min=wxMin(p.id), d=wxFor(sport,date,min), fc=wxFc(Date.now()), name=m.name||t('wx.mine'), blocks=[];
   const head='<p class="wx-at">'+esc(x?wxName(x)+' · ':'')+esc(calDate(date,1))+' · <span translate="no">'+esc(name)+'</span></p>';
@@ -184,10 +186,10 @@ function viewWeather(p){
     blocks.push(wxFacts(d,wxSun(date,m.lat,m.lon)));
     if(d.kind==='hours')blocks.push(wxHours(d));
   }
-  blocks.push(wxDays(sport,date,min),'<div class="k-group"><div class="k-sec">'+esc(t('wx.place'))+'</div>'+wxPlaceRows()+'</div>',wxSwitch());
+  blocks.push(wxDays(sport,date,min),'<div class="k-group"><div class="k-sec">'+esc(t('wx.place'))+'</div>'+wxPlaceRows()+'<p class="spl-note">'+wxPriv()+'</p></div>',wxSwitch());
   const when=fc?fmtDate(iso(new Date(fc.upd||fc.at)),{day:'numeric',month:'short'}).replace(/\.$/,'')+', '+wxT(fc.upd||fc.at):'';
   blocks.push('<div class="k-stack wx-foot">'+(fc?'<p class="spl-note">'+esc(t(d&&d.late?'wx.asOfOld':'wx.asOf',{when:when}))+(d&&d.late?'':'. ')+' '+esc(t('wx.notSure'))+'</p>':'')+
-    '<p class="spl-note"><a href="https://www.met.no/en" target="_blank" rel="noopener">'+esc(t('wx.from')).replace('MET Norway','<span translate="no">MET Norway</span>')+'</a>, <a translate="no" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">'+esc(t('wx.licence'))+'</a></p><p class="spl-note">'+esc(t('wx.priv'))+'</p></div>');
+    '<p class="spl-note"><a href="https://www.met.no/en" target="_blank" rel="noopener">'+esc(t('wx.from')).replace('MET Norway','<span translate="no">MET Norway</span>')+'</a>, <a translate="no" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">'+esc(t('wx.licence'))+'</a></p></div>');
   return page(blocks);
 }
 

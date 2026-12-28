@@ -21,7 +21,7 @@ const NOW=Date.parse('2026-12-28T14:12:00Z');
   t('only the place, to two decimals, and the app\'s public name go out',async()=>{
     clean();const r=await ask({lat:59.91273,lon:10.74609},met('oslo'));is(r.status,200);
     is(asked[0].url,'https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=59.91&lon=10.75');
-    is(asked[0].init.headers,{'user-agent':'OVERHUMAN/1.0 (+https://overhuman.app)',accept:'application/json'});
+    is(asked[0].init.headers,{'user-agent':'OVERHUMAN/1.0 (+https://overhuman.app)',accept:'application/json','cf-connecting-ip':'2a06:98c0:3600::103'});
   });
   t('the reply is cut to what is read: the first hour of Oslo as recorded, a missing gust stays missing',async()=>{
     /* recorded for 14:00Z: 0.9 degrees, wind 1.3, gust 2.2, no rain, fog; the Kyiv file has no gusts and no thunder at all */
@@ -59,7 +59,7 @@ const NOW=Date.parse('2026-12-28T14:12:00Z');
     clean();const H=await boot({net:met('oslo')}), a=H.user('anna');console.log=(...x)=>logs.push(x.join(' '));
     let s,r,g;try{s=await H.call('POST','weather',{lat:59.9127,lon:10.7461});r=await H.call('POST','weather',{lat:59.9127,lon:10.7461},a,{'cf-connecting-ip':'192.0.2.7'});g=await H.call('GET','weather',undefined,a)}finally{console.log=log}
     is(s.status,401);ok(!s.data.rows);is(r.status,200);ok(r.data.rows.length>50);is(asked.length,1);ok(g.status===404||g.status===405,'GET '+g.status);
-    ok(!/anna|59\.912|10\.746|Bearer|cf-|forwarded|192\.0/i.test(JSON.stringify(asked[0].init.headers)+asked[0].url),'more than the place went out');
+    ok(!/anna|59\.912|10\.746|Bearer|forwarded|192\.0/i.test(JSON.stringify(asked[0].init.headers)+asked[0].url),'more than the place went out');
     const tables=H.DB.db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
     ok(!/59\.9|10\.7/.test(JSON.stringify(tables.map(x=>H.DB.db.prepare('SELECT * FROM "'+x.name+'"').all()))),'the place is in a table');
     ok(!/59\.9|10\.7/.test(logs.join('\n')),'the place is in the log');

@@ -20,6 +20,8 @@
 
 export const WX_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/complete';
 export const WX_UA = 'OVERHUMAN/1.0 (+https://overhuman.app)';
+/* The address of the request is the Worker's own: the one Cloudflare names for requests between its zones. */
+export const WX_FROM = '2a06:98c0:3600::103';
 export const WX_KEEP_S = 24 * 3600;               // how long an answer may stand in while the service is down
 export const WX_HALF = { nordic: 30 * 60e3, world: 3 * 3600e3 };
 const WX_QUIET_MS = 10 * 60e3;
@@ -73,7 +75,7 @@ export async function weatherRoute(body, fetchFn = fetch, now = Date.now()) {
   if (++inSec > WX_PER_S) return down(429);
   let r, fc;
   try {
-    const headers = { 'user-agent': WX_UA, accept: 'application/json' };
+    const headers = { 'user-agent': WX_UA, accept: 'application/json', 'cf-connecting-ip': WX_FROM };
     if (e && e.lm) headers['if-modified-since'] = e.lm;
     r = await fetchFn(WX_URL + '?lat=' + c.lat + '&lon=' + c.lon, { headers, signal: AbortSignal.timeout(10000) });
     if (r.status === 429) { quietTill = now + WX_QUIET_MS; console.log('weather: throttled'); return down(429); }

@@ -13,7 +13,7 @@ strings('wx',{
   /* the first time */
   whyT:      ['When is it best to go out?','Коли найкраще виходити?'],
   why:       ['The forecast shows the best hours for your workout outside and warns about ice, wind, thunder and heat. For that it needs a place.','Прогноз покаже найкращі години для тренування надворі й попередить про лід, вітер, грозу та спеку. Для цього потрібне місце.'],
-  priv:      ['Your location is used to about 1 km, or choose a town. While location is allowed, it is read again when you look at the weather. The place is kept on this phone only, not in your account, and is deleted when you turn the weather off.','Геолокація береться з точністю приблизно до 1 км, або вибери місто. Поки вона дозволена, застосунок зчитує її знову, коли ти дивишся погоду. Місце зберігається лише на цьому телефоні, не в акаунті, і видаляється, коли вимкнеш погоду.'],
+  priv:      ['To get the forecast, the place goes through our server to MET Norway, the Norwegian weather service: your location rounded to about 1 km, or the town you choose. Your account is not passed on. The place is kept on this phone only and is deleted when you turn the weather off. While location is allowed, it is read again when you look at the weather.','Щоб отримати прогноз, місце йде через наш сервер до норвезької метеослужби MET Norway: твоє місцеперебування з точністю приблизно до 1 км або місто, яке ти вибереш. Акаунт далі не передається. Місце зберігається лише на цьому телефоні й видаляється, коли вимкнеш погоду. Поки геолокація дозволена, застосунок зчитує її знову, коли ти дивишся погоду.'],
   useCity:   ['From your profile','З твого профілю'],
   pick:      ['Choose a town','Вибрати місто'],
   gps:       ['Use my location','Моє місцеперебування'],

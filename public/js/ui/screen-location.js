@@ -168,7 +168,8 @@ function locPickCountry(cc){
 /* ---------- "Use my location": on a tap, once ---------- */
 /* The only call to the Geolocation API in the app. Here the position goes into the nearest-city lookup and is dropped:
    nothing but the city's name and country is kept or sent. `exact` is for a gym's place (ui/screen-gyms.js), which stays
-   on the phone: a precise reading, with how sure the phone is of it in metres. */
+   on the phone: a precise reading, with how sure the phone is of it in metres. `fresh` is for the weather (ui/weather.js),
+   which rounds it to about 1 km, and reads it again where it is already allowed: not a reading the phone kept from before. */
 function locPosition(exact,fresh){
   return new Promise(function(ok,fail){
     navigator.geolocation.getCurrentPosition(function(p){ok(exact?{lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}:{lat:p.coords.latitude,lon:p.coords.longitude})},fail,
