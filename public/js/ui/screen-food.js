@@ -41,7 +41,7 @@ function viewFood(){
      week of the phase, why the targets are what they are — and it was
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
-  h+=foodDash();
+  h+=foodDash(ck);
   if(d===today())h+=manualFloorCard()+suggCard(d);
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
@@ -1401,13 +1401,13 @@ function dayItems(d){
    with nothing in them — a ring reading 0 of 2922 says something, and that is
    exactly the screen that used to be empty. (The analytics further down still
    wait for a logged day; those genuinely have nothing to say without one.) */
-function foodDash(){
+function foodDash(ck){
   const d=foodDay(), t=dayTotals(d), g=dayTargets(d);
   return'<div class="dash">'+
     '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
       '<section class="dashcard dday">'+dashDay(t,g,d)+'</section>'+
       '<section class="dashcard">'+dashWeek()+'</section>'+
-      '<section class="dashcard">'+dashEnergy()+'</section>'+
+      '<section class="dashcard">'+dashEnergy(ck)+'</section>'+
     '</div><div class="dashdots" id="dashdots">'+
       '<i class="on"></i><i></i><i></i></div></div>';
 }
@@ -1489,22 +1489,24 @@ function dashDay(t,g,d){
   if(!has)h+='<p class="tiny muted" style="margin:12px 0 0">Цілі ще немає: рушій рахує витрати з їжі та руху ваги. Записуй їжу — це і є ті дані.</p>';
   return h;
 }
-function dashEnergy(){
-  const b=(typeof energyBalance==='function')?energyBalance(30):null;
+/* The same reading as the Energy balance tile under the diary (anRead, ui/screen-food-an.js) and the days it was
+   measured over. A fixed 30 days of its own gave a second figure for one thing (-77 here, -44 there), and dashes to
+   anyone whose log carries only two or three weeks, while the tile had the figure. */
+function dashEnergy(ck){
+  const A=anRead(ck), b=A.e;
   let h='<div class="dashttl">'+esc(t('food.balTitle'))+'</div>';
   if(!b)
     return h+'<p class="tiny muted" style="margin:10px 0 0">'+esc(t('food.balNone')+' '+measureRuleText())+'</p>'+
       '<div class="eqrow" style="margin-top:14px"><div><b class="num">—</b><span>'+esc(t('food.balFood'))+'</span></div>'+
       '<span class="eq">−</span><div><b class="num">—</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
       '<span class="eq">=</span><div><b class="num">—</b><span>'+esc(t('food.balDiff'))+'</span></div></div>';
-  const s=b.diff>0?'+':'';
-  h+='<div class="tiny dim" style="margin-top:4px">'+esc(t('food.balSpan'))+'</div>'+
+  h+='<div class="tiny dim" style="margin-top:4px">'+esc(t('food.balSpan',{n:A.win}))+'</div>'+
     '<div class="eqrow" style="margin-top:14px">'+
       '<div><b class="num">'+fmtNum(fnum(b.intake))+'</b><span>'+esc(t('food.balFood'))+'</span></div>'+
       '<span class="eq">−</span>'+
       '<div><b class="num">'+fmtNum(fnum(b.tdee))+'</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
       '<span class="eq">=</span>'+
-      '<div><b class="num" style="color:'+(b.diff<0?'var(--hi)':'var(--warn)')+'">'+s+fmtNum(fnum(b.diff))+'</b><span>'+esc(t('food.balDiff'))+'</span></div>'+
+      '<div><b class="num" style="color:'+(A.diff<0?'var(--hi)':'var(--warn)')+'">'+A.bal.v+'</b><span>'+esc(t('food.balDiff'))+'</span></div>'+
     '</div>';
   return h;
 }
