@@ -265,7 +265,7 @@ const PLT_GROUPS=['snow','speed','pace','dist','time','hr','power','effort','cad
 const PLT_SNOW=['snow','speed','time','hr','effort','climb','phone'], pltHere=(f,k)=>!(plfSport(k)==='snow'&&/^(up|upLap|upRate|wThr|tLeft|tEnd)$/.test(f.id));
 const pltGroups=k=>{const m=plfSport(k);return PLT_GROUPS.filter(g=>m==='snow'?PLT_SNOW.indexOf(g)>=0&&(gpsCan()||g!=='snow'&&g!=='climb'):g==='snow'?false:g==='pace'?m!=='bike':g==='speed'?m!=='swim':g==='power'?m==='bike'||m==='other':g==='climb'?gpsOut(k)&&gpsCan():true)};
 /* What only the phone's GPS can say is offered while it may be read. */
-const pltOffers=f=>gpsCan()||!/^(acc|gap|set|alt|up|down|grade)$/.test(f.from);
+const pltOffers=f=>gpsCan()||!/^(acc|gap|set|alt|up|down|grade|snow)$/.test(f.from);
 /* Speed comes from GPS or a sensor: with neither there is no stop to see and no kilometre to count. */
 const pltMoves=k=>gpsOut(k)&&plfSport(k)!=='snow'&&(gpsCan()||!!trnLink());
 function pltPick(i){if(PLTDRAG)return;const p=pltTop();p.i=i;p.g='';haptic('tap');render()}

@@ -38,7 +38,7 @@ const PLF_LIST=[].concat(                                             // @source
    ['tLeft','time','plan','time'],['tEnd','time','plan','clock'],['tStep','step','plan','time'],['next','step','plan','next'],
    ['lapN','lap','','n'],['lapT','lap','','time'],['lapPrevT','lap','lap','time'],['lapAvgT','lap','lap','time'],['lapBest','lap','lap','time'],
    ['alt','climb','alt','m'],['altMax','climb','alt','m'],['altMin','climb','alt','m'],['up','climb','up','m'],['upLap','climb','up','m'],['down','climb','down','m'],
-   ['runN','snow','alt','n'],['runDown','snow','alt','m'],['runT','snow','alt','time'],
+   ['runN','snow','snow','n'],['runDown','snow','snow','m'],['runT','snow','snow','time'],
    ['grade','climb','grade','pct'],['upRate','climb','alt','mh'],
    ['batt','phone','batt','pct'],['gpsAcc','phone','acc','m'],['gpsGap','phone','gap','time']
   ].map(x=>({id:x[0],g:x[1],from:x[2],as:x[3],how:x[4]})));
@@ -185,7 +185,8 @@ const plfFavs=()=>String(((ST.settings||{}).tiles||{}).fav||'').split(',').filte
 function plfFav(id){if(!plfDef(id))return false;const l=plfFavs(),i=l.indexOf(id);if(i<0)l.push(id);else l.splice(i,1);return plfKeep('fav',l.join(','))}
 /* 'on' a reading now, 'lost' there was one in this session, '' none. */
 function plfHas(from,s){
-  if(!from)return'on'; if(from==='plan')return s.o?'on':''; if(from==='lap')return s.laps.length>1?'on':'';
+  if(!from)return'on'; if(from==='snow'||from==='down'&&s.snow)return s.snow?'on':'';      // the runs so far stand when the signal goes, as on a lift
+  if(from==='plan')return s.o?'on':''; if(from==='lap')return s.laps.length>1?'on':'';
   if(s.live[from]!=null)return'on'; const c=PLF_COL[from==='grade'?'alt':from]; return c&&s.rows.some(x=>x[c]!=null&&(from==='alt'||from==='grade'||x[c]>=0))?'lost':'';
 }
 /* Whether a figure can say something in this session: its reading is there and what it is worked out by is known. */
@@ -195,7 +196,7 @@ const plfSays=(id,s)=>{const f=plfDef(id);return id==='distLeft'||f.as==='pctThr
    other places go to what is known of the time and the steps. */
 const PLF_KNOWN=['tAll','tLeft','next','clock','lapT','tStep','lapN'], PLF_SENS=['hr','w','rpm','kmh'];
 function plfTiles(k,page,s,can){
-  const l=plfLayout(k,page), ids=l.ids.slice(0,l.n), has=ids.map(id=>{const h=plfHas(plfDef(id).from,s);return h==='on'&&!plfSays(id,s)?'none':h}), from=i=>plfDef(ids[i]).from;
+  const l=plfLayout(k,page), ids=l.ids.slice(0,l.n), has=ids.map(id=>{const f=plfDef(id),h=s.snow&&f.from==='kmh'&&f.how==='top'?'on':plfHas(f.from,s);return h==='on'&&!plfSays(id,s)?'none':h}), from=i=>plfDef(ids[i]).from;
   let ask=-1; if(can)ids.forEach((id,i)=>{if(!has[i]&&PLF_SENS.indexOf(from(i))>=0&&(ask<0||from(i)==='hr'&&from(ask)!=='hr'))ask=i});
   /* A figure put in for one that cannot be shown says something that is not on the screen yet: the lap once there is a second one;
      beside the steps of a plan neither the time since the start, nor what is left, nor what is next. */

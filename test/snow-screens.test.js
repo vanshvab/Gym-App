@@ -10,7 +10,7 @@ const plus=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().sli
 const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/real/garmin-ivan-anon.json'),'utf8')).acts.filter(a=>a.type==='snowboard'||a.type==='ski').map((a,i)=>Object.assign({},a,{id:'s'+i,date:plus(a.date,210)})).filter(a=>a.date<='2026-05-01');
 const LAST=REAL.reduce((m,a)=>a.date>m.date?a:m), PLAY=D.day(0).filter(r=>r.t%2===0).map(r=>[r.t*1000,60+r.km/111.195,10,r.alt]);
 const gps=fix=>{const G=window.__gps={on:false}; let cb=null,at=0,n=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){cb=null;G.on=false},watchPosition(ok){G.on=true;cb=ok;at=Date.now();n=0;return 1}}});
-  setInterval(()=>{if(!cb)return;const t=Date.now()-at,f=()=>fix[Math.min(n,fix.length-1)];while(n<fix.length&&fix[n][0]<=t){const x=f();n++;cb({timestamp:at+x[0],coords:{latitude:x[1],longitude:x[2],accuracy:4,altitude:x[3],altitudeAccuracy:3,speed:null}})}},500)};
+  setInterval(()=>{if(!cb||G.mute)return;const t=Date.now()-at,f=()=>fix[Math.min(n,fix.length-1)];while(n<fix.length&&fix[n][0]<=t){const x=f();n++;cb({timestamp:at+x[0],coords:{latitude:x[1],longitude:x[2],accuracy:4,altitude:x[3],altitudeAccuracy:3,speed:null}})}},500)};
 (async()=>{
   const P=await boot({lang:LANG,seed:'lifter',clockRun:'2026-12-28T10:22:00',page:{colorScheme:THEME,viewport:{width:390,height:844},deviceScaleFactor:SHOTS?2:1,isMobile:true,hasTouch:true,serviceWorkers:'block'},wire:async p=>{await p.addInitScript(gps,PLAY)}});
   if(!P){console.log('SKIP: playwright is not installed here\n\n0 passed, 1 failed');process.exit(1)}
@@ -51,6 +51,7 @@ const gps=fix=>{const G=window.__gps={on:false}; let cb=null,at=0,n=0;Object.def
     is(await E(()=>[!!smoRun().tp,snowLive(TRNREC.s).now.k]),[false,'lift']); await run(500e3);
     is(await E(()=>[snowLive(TRNREC.s).now.k,[...document.querySelectorAll('#view .plts .plt')].length,!!document.querySelector('#plt_lap')]),['run',4,false]); near(parseFloat((await text('#plt_hv')).replace(',','.')),54,4,'speed'); await shot('run');
     await run(300e3); is(await E(()=>[snowLive(TRNREC.s).runs.length,!!smoRun().tp]),[1,false]); near(+(await text('#plt_hv')).replace(/\D/g,''),250,8,'the run that was'); await shot('lift');
+    await E(()=>{__gps.mute=true}); await run(20e3); is(await E(()=>[gpsState(),document.querySelectorAll('#view .plt[data-st=lost]').length,document.querySelector('#plt_hv').textContent.replace(/\D/g,'')]),['wait',0,'250'],'no signal on the lift: what was ridden still stands'); await E(()=>{__gps.mute=false}); await run(4000);
     await tap('.plt-dots [data-page="laps"]'); await run(500); is(await E(()=>document.querySelectorAll('.plt-laps tbody tr').length),1); await shot('list');
   });
   await t('Finish is held: a tap in a pocket ends nothing, holding does; what is saved is a day on snow, with no place in it',async()=>{

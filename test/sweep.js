@@ -619,8 +619,8 @@ const ND_SCREENS=[
   /* a day on snow (ui/snow.js); its runs are constructed (test/snow-day.js): the player on a run and on the lift, its list, after Finish, the day, the season */
   ['nd-snow-run',      nd("TRNREC=null;{const n=Date.now(),t0=n-900000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}"+PTGPS('on')+"NAV=[{screen:'srun'}];"+SNREC)],
   ['nd-snow-lift',     nd("TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}NAV=[{screen:'srun'}];"+SNREC)],
-  ['nd-snow-list',     nd("viewSet('ride.page.snowboard','laps');NAV=[{screen:'srun'}]")],
-  ['nd-snow-tiles',    nd("viewSet('ride.page.snowboard','main');NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'snowboard'}}]")],
+  ['nd-snow-list',     nd("viewSet('ride.page.snow','laps');NAV=[{screen:'srun'}]")],
+  ['nd-snow-tiles',    nd("viewSet('ride.page.snow','main');NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'snowboard'}}]")],
   ['nd-snow-end',      nd("{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
   ['nd-snow-day',      nd(""+PTGPS('')+"ST.settings.sportRun='';TRNREC=null;ST.activities=ST.activities.filter(a=>a.id!=='acsn').concat(Object.assign({id:'acsn',type:'snowboard',gtype:'resort_snowboarding',date:today(),t:'10:05',dur:38,hr:131,hrMax:168,elev:565,kcal:400,source:'garmin'},snowOf({key:'resort_snowboarding',start:0,recs:"+SNDAY+"})));NAV=[{screen:'act',params:{id:'acsn'}}]")],
   ['nd-snow-season',   nd("window.__sm=window.__sm||ST.settings.sportModes||'';ST.settings.sportModes='bike,run,-swim,other,snow';"+ndMode('sport.scope','snow')+"NAV=[];TAB='train'")],
