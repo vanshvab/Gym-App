@@ -166,6 +166,9 @@ const PARTIAL={};
 /* What is not there yet for each kind of partner (ui/screen-forwork.js), and the short names of an idea's steps. */
 FAMILIES['ptip.h.']=()=>{const c={Object,Array};vm.createContext(c);
   vm.runInContext(fs.readFileSync(path.join(ROOT,'data/partner-tips.js'),'utf8')+';globalThis.IDS=[...new Set([].concat(...Object.values(PT_HEAD)))]',c);return c.IDS};
+/* the weather: a hazard in full, on the line and explained; the same workout indoors (domain/weather.js) */
+{const wx=js=>()=>{const c={Math,Object,Array};vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/weather.js'),'utf8')+';globalThis.IDS='+js,c);return c.IDS;};
+['h.','s.','d.'].forEach(p=>{FAMILIES['wx.'+p]=wx('WX_ORDER')});FAMILIES['wx.in_']=wx('WX_SPORTS');}
 ['no.'].forEach(p=>{FAMILIES['forwork.'+p]=()=>['coach','food','gym','shop','club','blog']});
 /* Every source file except the string tables and the engine itself. */
 function sources(){

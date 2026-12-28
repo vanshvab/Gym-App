@@ -73,7 +73,7 @@ function wxWhen(h,d){
 /* {ic, text, warn}: the day in a few words, the hazard first. */
 function wxSay(d,line){
   const h=d.haz[0], w=d.win, best=w?t('wx.best',{from:wxT(w.from),to:wxT(w.to)}):'';
-  if(h)return{ic:WX_HIC[h.k],warn:true,text:[t((line?'wx.s.':'wx.h.')+h.k),best||wxWhen(h,d)].filter(Boolean).join(' · ')};
+  if(h)return{ic:WX_HIC[h.k],warn:true,text:[line?t('wx.s.'+h.k):t('wx.h.'+h.k),best||wxWhen(h,d)].filter(Boolean).join(' · ')};
   if(d.kind==='day')return{ic:d.p>=1?'rain':'cloud',text:[wxDeg(d.lo)+'…'+wxDeg(d.hi),d.p>=0.1?wxMm(d.p):''].filter(Boolean).join(' · ')};
   const r=w&&d.rows.find(x=>x.t===w.from);
   return w?{ic:wxIc(r),text:wxDeg(w.c)+' · '+best}:{ic:'cloud',text:t('wx.noneCap')};
