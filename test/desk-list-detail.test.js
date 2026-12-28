@@ -11,6 +11,9 @@
      5. Narrowed to 1000 px the page is the phone's again: one screen, no list beside it; widened, the list comes back.
      6. At 390 nothing of it: the phone is untouched.
      7. Activities the same way: the log on the left, an activity's page on the right, its row lit, a row swaps it.
+     8. Recipes (Ivan, 28 Dec, of the picture: «Попереднє питання так»): the Food tab's catalogue on the left with its
+        strips laid as cards side by side, the recipe on the right, its card lit, another card swaps it, Back returns
+        to the catalogue in one step; in the Diary mode nothing of it.
 
      node test/desk-list-detail.test.js */
 const {boot}=require('./probe.js');
@@ -65,6 +68,23 @@ const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.
     await p.click('#view>.dkld-l .actrow:nth-child(2)');await p.waitForTimeout(400);
     await t(at+' activities: another opens in the same place, its row lit',async()=>{const s=await S();ok(s.nav==='acts>act'&&
       await p.evaluate(()=>{const r=document.querySelector('#view>.dkld-l .actrow.dkld-on');return!!r&&r===document.querySelectorAll('#view>.dkld-l .actrow')[1]}),JSON.stringify(s))});
+    /* Recipes: the Food tab's catalogue, a recipe on the right. */
+    await p.evaluate(()=>{ST.settings.newDesign=true;viewSet('food.scope','recipes');NAV=[];TAB='food';render()});await p.waitForTimeout(400);
+    await t(at+' recipes: the catalogue is the list, cards side by side, the right asks to choose',async()=>{const s=await S();ok(s.ld&&!s.own&&s.pick&&
+      await p.evaluate(()=>{const c=[...document.querySelectorAll('#view>.dkld-l .rcp-strip')][0];return!!c&&getComputedStyle(c).display==='grid'&&
+        c.children[0].getBoundingClientRect().top===c.children[1].getBoundingClientRect().top&&c.scrollWidth<=c.clientWidth}),JSON.stringify(s))});
+    const card=n=>p.evaluate(n=>{const c=document.querySelectorAll('#view .rcp-card[onclick^="rcpOpen"]')[n];if(c)c.click()},n);
+    const litId=()=>p.evaluate(()=>{const r=document.querySelectorAll('#view>.dkld-l .rcp-card.dkld-on');return r.length===1?(r[0].getAttribute('onclick').match(/'([\w-]+)'/)||[])[1]:r.length})
+    await card(0);await p.waitForTimeout(400);
+    await t(at+' recipes: one opens on the right, its card lit',async()=>{const s=await S(), id=await p.evaluate(()=>NAV[0]&&NAV[0].params.id);
+      ok(s.nav==='rcp'&&s.own&&s.detBack===1&&id&&await litId()===id,JSON.stringify(s)+' '+id)});
+    await card(4);await p.waitForTimeout(400);
+    await t(at+' recipes: another opens in the same place, its card lit',async()=>{const s=await S(), id=await p.evaluate(()=>NAV[0]&&NAV[0].params.id);
+      ok(s.nav==='rcp'&&id&&await litId()===id,JSON.stringify(s)+' '+id)});
+    await p.evaluate(()=>navBack());await p.waitForTimeout(400);
+    await t(at+' recipes: Back returns to the catalogue in one step',async()=>{const s=await S();ok(s.nav===''&&s.ld&&s.pick,JSON.stringify(s))});
+    await p.evaluate(()=>{viewSet('food.scope','log');render()});await p.waitForTimeout(300);
+    await t(at+' recipes: the Diary is not laid out',async()=>{const s=await S();ok(!s.ld&&!s.list,JSON.stringify(s))});
     await t(at+' no page errors',async()=>ok(P.clean(),P.errors.join(' | ')));
     await P.close();
   }

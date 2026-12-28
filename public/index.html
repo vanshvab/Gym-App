@@ -7898,6 +7898,14 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   #view>.dkld-d{min-width:0;max-width:680px}
   .dkld-l .dkld-on{background-color:var(--ctl)}
   .dkld-pick{margin:132px 0 0;text-align:center;color:var(--fg-3);font-size:var(--fs-sm)}
+  /* Recipes: the catalogue is the wide side, its strips laid as cards up to three abreast; the recipe a phone's width. */
+  body.dkld-rcp{--col:1200px}
+  body.dkld-rcp #view{grid-template-columns:minmax(0,1fr) clamp(360px,40%,460px)}
+  body.dkld-rcp #view>.dkld-d{max-width:460px}
+  .dkld-rcp .dkld-l .hstrip.rcp-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));overflow:visible}
+  .dkld-rcp .dkld-l .rcp-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .dkld-rcp .dkld-l .rcp-strip>.rcp-card{max-width:none}
+  .dkld-rcp .dkld-l .rcp-card.dkld-on{background-color:transparent;box-shadow:inset 0 0 0 2px var(--fg)}
 }
 @media (min-width:1024px) and (hover:hover){#view>.dkld-l:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
 

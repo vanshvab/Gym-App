@@ -120,6 +120,7 @@ strings('recipes',{
   srcOwn:           ['Your recipe. Grams here are the weight before cooking.', 'Твій рецепт. Грами тут — вага до приготування.'],
   mine:             ['My recipes', 'Мої рецепти'],
   suggested:        ['Suggested recipes', 'Запропоновані рецепти'],
+  pick:             ['Choose a recipe', 'Обери рецепт'],   // a computer: the right side of the catalogue while none is open (ui/desktop.js)
   fromUs:           {en:{one:'{n} dish from OVERHUMAN', other:'{n} dishes from OVERHUMAN'},
                      uk:{one:'{n} страва від OVERHUMAN', few:'{n} страви від OVERHUMAN', many:'{n} страв від OVERHUMAN', other:'{n} страви від OVERHUMAN'}},
   kcalOnly:         ['{kcal} kcal', '{kcal} ккал'],

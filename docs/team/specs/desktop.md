@@ -119,4 +119,9 @@ Ivan, 28 Dec: «якість таблиці надто маштабовані, �
   settings/More as list and detail) are a 720 px strip today.
 - List and detail, first place: Settings (Ivan, 28 Dec, of the picture: «гарно робимо так»). `deskLd` in `ui/desktop.js`,
   places in `DESK_LD` (root screen, list, its sections, the row of each). From 1024 px; a row swaps the open section, so
-  Back is one step; `test/desk-list-detail.test.js`. Activities joined it the same day (acts → act). Next: More, History, Recipes, Chat.
+  Back is one step; `test/desk-list-detail.test.js`. Activities joined it the same day (acts → act).
+- Recipes (Ivan, 28 Dec, of the picture: «Попереднє питання так»): the Food tab's catalogue (or the `recipes` route) on the
+  left, its strips laid as cards up to three abreast, the recipe on the right at a phone's width with «Add to diary» under it.
+  A place can name its own `at()` when its root is a tab's mode and not a screen of the stack. Anything opened from a recipe
+  (swap search, own recipe) is the full page it always was. More and History stay as they are (each already has its own
+  computer layout). Next: Chat, picture first.

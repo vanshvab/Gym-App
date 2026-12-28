@@ -208,20 +208,41 @@ const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
      A strength record of a watch is a short sheet, as everywhere. */
   acts:{root:'acts',list:function(){return viewActs()},of:function(){return['act']},
     lit:function(e){const id=e.params&&e.params.id;return id?'.actrow[onclick="actDetail(\''+String(id).replace(/[^\w-]/g,'')+'\')"]':''},
-    pick:function(){return t('acts.pick')}}};
+    pick:function(){return t('acts.pick')}},
+  /* Recipes (Ivan, 28 Dec, of the picture: «Попереднє питання так»): the catalogue on the left, its rows laid as cards three
+     abreast, the open recipe on the right at a phone's width. The catalogue is a mode of the Food tab, or the `recipes`
+     route; a recipe opened from anywhere else, or anything opened from a recipe, is the page it always was. */
+  recipes:{root:'recipes',cls:'dkld-rcp',of:function(){return['rcp']},
+    at:function(){
+      const s=NAV.map(function(x){return x.screen}), i=s.lastIndexOf('recipes');
+      if(i<0&&(typeof TAB==='undefined'||TAB!=='food'||typeof FOOD_SCOPES==='undefined'||scopeOf('food.scope',FOOD_SCOPES,'log')!=='recipes'))return null;
+      const rest=s.slice(i+1);
+      return !rest.length?{i:i,sec:null}:rest.length===1&&rest[0]==='rcp'?{i:i,sec:NAV[i+1]}:null;
+    },
+    list:function(at){return at.i<0?viewFoodTab():viewFoodTab('recipes')},
+    lit:function(e){const id=e.params&&e.params.id;return id?'.rcp-card[onclick="rcpOpen(\''+String(id).replace(/[^\w-]/g,'')+'\')"]':''},
+    pick:function(){return t('recipes.pick')}}};
 /* Which place the stack is in, and where its root stands in it, or null. */
 function deskLdAt(){
-  if(typeof NAV==='undefined'||!NAV.length||!deskOn(DESK_LD_W))return null;
-  for(const k in DESK_LD){const P=DESK_LD[k], i=NAV.map(function(x){return x.screen}).lastIndexOf(P.root);
+  if(typeof NAV==='undefined'||!deskOn(DESK_LD_W))return null;
+  for(const k in DESK_LD){const P=DESK_LD[k];
+    if(P.at){const a=P.at();if(a)return{P:P,i:a.i,sec:a.sec};continue}
+    const i=NAV.map(function(x){return x.screen}).lastIndexOf(P.root);
     if(i>=0&&NAV.slice(i).every(function(x){return x.screen===P.root||P.of().indexOf(x.screen)>=0}))return{P:P,i:i,sec:NAV[i+1]||null}}
   return null;
 }
+/* body.dkld, and the place's own class beside it where its columns differ. */
+function deskLdCls(on,c){
+  const b=document.body.classList;
+  for(const k in DESK_LD)if(DESK_LD[k].cls)b.toggle(DESK_LD[k].cls,on&&DESK_LD[k].cls===c);
+  b.toggle('dkld',on);
+}
 function deskLdOff(v){
   const l=v.querySelector(':scope>.dkld-l'), d=v.querySelector(':scope>.dkld-d');
-  if(!l&&!d){document.body.classList.remove('dkld');return}
+  if(!l&&!d){deskLdCls(false);return}
   if(d){while(d.firstChild)v.insertBefore(d.firstChild,d);d.remove()}
   if(l){if(l.classList.contains('own'))l.remove();else{while(l.firstChild)v.insertBefore(l.firstChild,l);l.remove()}}
-  document.body.classList.remove('dkld');
+  deskLdCls(false);
 }
 function deskLd(v){
   const at=deskLdAt();
@@ -231,9 +252,9 @@ function deskLd(v){
   const l=document.createElement('div'), d=document.createElement('div');
   l.className='dkld-l';d.className='dkld-d';
   if(at.sec){
-    l.classList.add('own');l.innerHTML=at.P.list();
+    l.classList.add('own');l.innerHTML=at.P.list(at);
     /* The list's own Back is not the screen's: the section on the right has its Back. */
-    l.querySelectorAll('.k-back').forEach(function(b){b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true')});   // its room kept: the two titles stay level
+    l.querySelectorAll('.k-back,.k-segbar').forEach(function(b){b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true')});   // its room kept: the two titles stay level
     const q=at.P.lit(at.sec), r=q&&l.querySelector(q);
     if(r){r.classList.add('dkld-on');r.setAttribute('aria-current','true')}
     /* Swap, not stack: a row opens its section where the open one stands. */
@@ -248,7 +269,7 @@ function deskLd(v){
     d.innerHTML='<p class="dkld-pick">'+esc(at.P.pick())+'</p>';d.classList.add('own');
   }
   v.appendChild(l);v.appendChild(d);
-  document.body.classList.add('dkld');
+  deskLdCls(true,at.P.cls);
 }
 
 /* ---- charts keep a phone's type ----
