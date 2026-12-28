@@ -155,7 +155,7 @@ function runDerived(){
 }
 function viewRun(){
   if(!RUN&&mbResume())RUN=MB;
-  if(!RUN)return uiBack()+
+  if(!RUN)return uiBackRow()+
     '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p>'+
     /* The way out is a button, not only a sentence (audit D6). */
     '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('train.pickPlan'),"go('how')",'primary',' id="runpick"')+'</div></div>';
@@ -226,7 +226,8 @@ function runStartNow(later){
   /* A plan that came through the builder was its draft; it is a plan now. */
   if(P===MB){ST.planDraft=null;MB=null;save()}
   RUN=null;VW=null;TAB='train';
-  if(later===true){NAV=[{screen:'plans',params:{}}];toast(t('plans.savedLater'),{kind:'ok',sub:t('plans.waitsHere')});render();window.scrollTo(0,0);return}
+  if(later===true){NAV=[{screen:'plans',params:{open:planFolderOf(r.meso)||''}}];   // its folder stands open, as it did (screen-plans.js plansOpenSet)
+    toast(t('plans.savedLater'),{kind:'ok',sub:t('plans.waitsHere')});render();window.scrollTo(0,0);return}
   NAV=[];
   toast(r.meso.plain?'План розпочато':'Мезоцикл розпочато');render();window.scrollTo(0,0);
 }

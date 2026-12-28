@@ -211,7 +211,7 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 - One path that Kartverket keeps as several numbers is joined where the pieces touch; several routes left with one name carry
   the nearest place in the title ("Kyststi Oslo, Bekkelaget"). A line within one metre of height for over 2 km lies on a
   lake (a boat) and is left out. No rise of 10 m in a row reads "no climb", never "0 m".
-- Difficulty: the source's own grade, else an estimate and called one (S336). Time: DIN 33466 (S473), on foot only.
+- Difficulty: the source's own grade, else an estimate and called one (S336). Time: DIN 33466 (S476), on foot only.
 - Kartverket's code for the importance of a route is read as 1-3 = national, regional, local; its code list was closed to
   the build machine, so this reading is unconfirmed. It moves the order only.
 - Kept in the account: hearts, done marks and names of own files, with the square, no coordinates (`ST.trails`). Kept on the

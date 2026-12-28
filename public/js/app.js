@@ -134,7 +134,7 @@ function viewFor(cur,ob){
     if(cur.screen==='profVis')return viewProfVis();
     if(cur.screen==='profAbout')return viewProfAbout();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
+    if(cur.screen==='crew')return uiBackRow()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
     /* For trainers and partners, the application by letter (ui/screen-forwork.js) */
@@ -153,6 +153,8 @@ function viewFor(cur,ob){
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
     if(cur.screen==='prog')return viewProgram(cur.params);
+    if(cur.screen==='planView')return viewPlanView(cur.params);   // one program, looked at first (ui/plan-view.js)
+    if(cur.screen==='planEdit')return viewPlanEdit(cur.params);   // the same program, its cards editable, Save or Cancel (ui/plan-view.js)
     if(cur.screen==='mesoNew')return viewMesoNew();
     if(cur.screen==='mesoEdit')return viewMesoEdit(cur.params);
     /* peak for a record (ui/plan-peak-screen.js) */
@@ -242,9 +244,12 @@ function viewFor(cur,ob){
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
     if(cur.screen==='gymName')return viewGymName(cur.params);
+    if(cur.screen==='gymFee')return viewGymFee(cur.params);
     if(cur.screen==='gymPic')return viewGymPic(cur.params);
     if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
     if(cur.screen==='gymCat')return viewGymCat(cur.params);
+    if(cur.screen==='guide')return viewGuide();                // Settings → Learn the app (ui/guide.js)
+    if(cur.screen==='guideStart')return viewGuideStart();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab
@@ -305,6 +310,8 @@ function render(){
      search's lock, which gives the page a screen's height and so a scroll of
      0: read after it, "Add exercise" brought the logger back at its top
      (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
+  /* Leaving the recipe that is cooking lets the screen sleep again (ui/screen-recipes.js). */
+  if(was==='rcp'&&now!=='rcp'&&typeof rcpWake==='function')rcpWake(false);
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);

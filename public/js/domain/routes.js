@@ -98,7 +98,7 @@ function routeGrade(o){
 }
 /* Minutes on foot by DIN 33466: 4 km an hour on the flat, 300 m of climb and 500 m of descent an hour; the longer of
    the two times and half the shorter. Without stops. Only for a walk. */
-const ROUTE_DIN={kmh:4,up:300,down:500};   /* @source S473 */
+const ROUTE_DIN={kmh:4,up:300,down:500};   /* @source S476 */
 function routeTime(o){
   if(o.k!=='hike'||o.up==null||!(o.km>0))return null;
   const a=o.km/ROUTE_DIN.kmh, b=o.up/ROUTE_DIN.up+(o.down||0)/ROUTE_DIN.down;

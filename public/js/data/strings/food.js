@@ -120,6 +120,10 @@ strings('food',{
   rcPer100:       ['{kcal} kcal per 100 g', '{kcal} ккал на 100 г'],
   rcWhole:        ['Whole dish: {g} g · {kcal} kcal', 'Уся страва: {g} г · {kcal} ккал'],
   rcServing:      ['One serving: {g} g · {kcal} kcal', 'Одна порція: {g} г · {kcal} ккал'],
+  /* the dish's card at the top: one serving's figures first (Ivan, 28 Dec, after Lose It!: «давай, да») */
+  rcTopServing:   ['1 serving · {g} g', '1 порція · {g} г'],
+  rcTopOf:        ['of {n}', 'з {n}'],
+  rcTopWhole:     ['The whole dish · {g} g', 'Уся страва · {g} г'],
   rcSave:         ['Save dish', 'Зберегти страву'],
   /* a drink of one's own (Ivan, 22 Dec): the dish's builder, by the glass */
   drinkNew:       ['New drink', 'Новий напій'],
@@ -273,6 +277,16 @@ strings('food',{
                  'Ліміт читання етикеток на сьогодні вичерпано. Спробуй завтра або введи значення з упаковки.'],
   labelFail_unread:['Neither model could read the table on this photo. Take it closer and straighter, with the whole table in the frame, or type the values.',
                  'Жодна модель не змогла прочитати таблицю на цьому фото. Зніми ближче й рівніше, щоб уся таблиця була в кадрі, або введи значення.'],
+  /* a scanned code nobody knows yet (28 Dec): both ways to add it, the code kept on each */
+  missTitle:    ['Not found yet', 'Поки не знайдено'],
+  missText:     ['Barcode {code} isn’t in the food database. Add it once, and the next scan opens it straight away.', 'Штрихкоду {code} немає в базі продуктів. Додай його один раз — і наступний скан одразу його відкриє.'],
+  missLabel:    ['Photograph the label', 'Сфотографувати етикетку'],
+  missLabelSub: ['The numbers fill in from the nutrition table', 'Цифри заповняться з таблиці поживності'],
+  missHand:     ['Enter by hand', 'Ввести вручну'],
+  missHandSub:  ['Name, calories and macros per 100 g', 'Назва, калорії та БЖВ на 100 г'],
+  missAgain:    ['Scan again', 'Сканувати ще раз'],
+  /* a QR code that names no product (a link to a recipe, a site) */
+  qrNoProduct:  ['This QR code doesn’t name a product. Point the camera at the barcode with stripes, or photograph the label.', 'Цей QR-код не містить продукту. Наведи камеру на штрихкод зі смужками або сфотографуй етикетку.'],
   missToLabel:  ['{code} isn’t in the shop database yet. Photograph the nutrition table — the food is saved under this code, so the next scan finds it.', 'Коду {code} ще немає в базі магазинів. Сфотографуй таблицю поживності — продукт збережеться під цим кодом, і наступного разу скан його знайде.'],
   labelFail_unset:['Label reading isn’t switched on on the server yet (no model key is set). Type the values from the packet for now.', 'Читання етикеток ще не ввімкнено на сервері (не задано ключ моделі). Поки що введи значення з упаковки.'],
   labelFail_models:['The reading models couldn’t be reached — that’s on our side, not your photo. Try again, or type the values from the packet.', 'Не вдалося дістатися до моделей, що читають етикетку, — це наш бік, не твоє фото. Спробуй ще раз або введи значення з упаковки.'],
@@ -731,6 +745,12 @@ strings('food',{
   nfServing:    ['Serving, g (optional)', 'Порція, г (необовʼязково)'],
   nfPiece:      ['1 piece, g (optional)', '1 шт, г (необовʼязково)'],
   codePh:       ['13 digits from the barcode', '13 цифр зі штрихкоду'],
+  /* a barcode linked to an own food, so the next scan of the packet finds it */
+  nfCode:       ['Barcode (optional)', 'Штрихкод (необовʼязково)'],
+  nfCodeScan:   ['Scan the barcode', 'Сканувати штрихкод'],
+  nfCodeBack:   ['Back to the food', 'Назад до продукту'],
+  nfCodeBad:    ['That doesn’t look like a barcode. Type the digits under the stripes, or leave it empty.', 'Це не схоже на штрихкод. Введи цифри під смужками або залиш поле порожнім.'],
+  nfCodeTaken:  ['This barcode is already on “{name}”. Open that food, or check the number.', 'Цей штрихкод уже має «{name}». Відкрий той продукт або перевір число.'],
   goalsModel:   ['Work them out from the model', 'Порахувати з моделі'],
   goalsAuto:    ['Back to automatic targets', 'Повернути автоматичні цілі'],
   goalsAutoDone:['Automatic targets again: {kcal} kcal', 'Знову автоматичні цілі: {kcal} ккал'],

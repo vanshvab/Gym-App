@@ -135,3 +135,26 @@ Ivan, 28 Dec: «Також вело, біг, плавання, лижі, сно�
 - The list marks what is in the calendar (`calNextOf`, `.cal-on`). Desk layouts read the new order (`dkEndur`, `dksEndPlaces`).
 - Tests: `test/sport-library-sheet.test.js`; build-visible, desk-pages, lint-defects follow the new order.
 - Next, not built: the same «looked at first» card for a planned day, ski/snowboard pages of their own, a filter of the library.
+
+## 28 Dec, second pass: from the real App Store screens
+
+Compared with the store screens of Strava, Runna, Garmin Connect, TrainingPeaks, TrainerRoad, Zwift, Nike Run Club, MySwimPro and
+Slopes (project files sports-real-apps-2026-12-28/). Ivan: «додай все, що має сенс».
+- Today's planned workout: its Start stands in its own card (`sportInCard`, `sportStartBtn`; formToday in ui/screen-form.js draws it);
+  the page then has no second Start under the card.
+- "Next: day · name" (formToday's next) moved up, right under Start and logging.
+- The week on a sport page marks a done day with a tick (`.calb-n.ok`, ui/cal-views.js).
+- A sport's Start opens the start screen at once, with the kind last chosen (outdoors first); "Activity" (`#cd_kind`) on it opens the
+  pick list, and a tap there picks and returns (`cardioRePick`). Other, with no kinds of its own, still opens the pick list.
+- On a ready workout's card, Today / Tomorrow that it already stands on read "✓ In the calendar" and open that workout.
+- Not built: a ski / snowboard day summary. Our imports keep no runs, descent or top speed yet (import zone first).
+Tests: test/sport-library-sheet.test.js (42), cardio-start (one-tap start), desk-sport.
+
+## 28 Dec: Form and Fitness right under Start
+
+Ivan, of the form and fatigue chart: «Воно має бути». The tiles (`formTiles`) stood under the last workouts, 1254–2694 px down.
+- `viewEndur`: they stand under Start and logging; with a plan's day card (`sportDay`) under that card, before the days ahead. One place
+  on Bike, Run and Swim; the pair is as tall with a short history as with a full one, so nothing moves when the figures come.
+- The card "What appears, and when" of a short history stayed under the last workouts (`formSoonCard`), in one block with them: on a
+  computer that block is put away, as before (`dksEndPlaces`).
+- Test: `test/form-up.test.js`.
