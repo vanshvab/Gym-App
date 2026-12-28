@@ -1,6 +1,22 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
 
+
+## What is held and dragged keeps its shape (28 Dec 2026, bug; branch pr/drag-keeps-shape-1228 on 366e66474)
+Ivan, of a photo: «Воно нічого не повинно вилазити і деформуватися, все повинно працювати адекватно», «І все має бути плавно».
+- Cause: the lifted programme was a copy with its own width, padding, 2° tilt, 1.02 scale and a button's transition; every list
+  of `ui/drag-sort.js` scaled its row by 1.02 and its order by the row's middle, so the last place could not be reached.
+- One set of pieces in `ui/drag-sort.js` for programmes, folders, every ordered list, the two strips, food: one frame loop, the
+  page measured once at the lift, the held one moved by transform only and kept on the screen, others make exact room, the
+  drop glides into place before the redraw (`dragLand`, `dragRedraw`), `dragHolds()` keeps `renderBg` back.
+- Decisions: the edge scrolls only once the finger went that way; over the row of folders the card rises above the finger, so the
+  folder's name and "Drop here" stay in view; the six dots go on the held card only where no text is; a held row of a sheet
+  does not pull the sheet; a day's session changes places with the one it is dropped on, the day's name stays.
+- `test/drag-keeps-shape.test.js` (22 kinds of list, frame by frame; 84 red on the old code), `test/drag-smooth.test.js` (`@serial`, 40
+  programmes, 12 folders, processor 4x slower). An added list gets a row in `CASES`.
+- Open: Chromium only, no real iPhone. The redraw after a drop with 40 programmes is still one long frame (nothing moves in it).
+  A whole block of food is still dragged as its small tag (its own design). Reduce-motion on the strips keeps the faded tile.
+
 ## Bottom bars under real safe areas (23 Dec 2026, bug)
 After #421 (workout bar half off the screen) every reachable screen with a `.k-bar`, and the food pick bar, was driven
 with an iPhone's insets (59 / 34), a real touch, `renderBg()` in the middle of the drag, and the keyboard for its fields.

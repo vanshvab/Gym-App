@@ -3828,7 +3828,7 @@ i.bplstill.off,.exthumb i.bplstill.off,.bplstill.off .bplsil{animation:none}i.bp
 .rorow small{display:block;font-size:var(--fs-xs);color:var(--fg-3)}
 .rograb{color:var(--fg-3);flex:none}
 .roword.dsing .rorow{touch-action:none}
-.rorow.dslift{position:relative;z-index:5;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.rorow.dslift:not(.dsland){border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 /* Analysis: list of notes, detail sheet */
 .anlist{padding:4px 0}
 .anrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;color:var(--fg);border-bottom:1px solid var(--line)}
@@ -4308,7 +4308,7 @@ video.exvid-frame{object-fit:cover;background:var(--tile-2)}
 /* Plan editor: one movement sheet, wheels, drag to reorder */
 .peslot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--tile);touch-action:pan-y}
 .peslots.dsing .peslot{touch-action:none}
-.peslot.dslift{position:relative;z-index:5;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);background:var(--ctl);transition:box-shadow .15s}
+.peslot.dslift:not(.dsland){border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);background:var(--ctl)}
 .pesh{display:flex;align-items:center;gap:14px;margin:0 44px 18px 0}
 /* A program's exercise as a card, Hevy's way (ui/plan-view.js plvCard): the picture and name, its rest, then its sets as
    rows; on the edit screen the reps are buttons and a set is added or taken off under the card. */
@@ -4738,7 +4738,7 @@ textarea{resize:vertical;min-height:76px}
 .fmtot{font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap;margin-left:auto}
 .fmlist{display:flex;flex-direction:column}
 .fmlist .tlitem{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.fmlist .tlitem.dragging{pointer-events:none;z-index:5;background:var(--tile);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:none}
+.fmlist .tlitem.dragging{pointer-events:none;z-index:5;background:var(--tile);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .fmlist .tlitem.dropb{box-shadow:0 -2px 0 var(--hi)}
 .fmlist.dropend{box-shadow:0 2px 0 var(--hi)}
 /* Picking entries (fSelBar): a tap marks the row in the body map's violet
@@ -4781,7 +4781,7 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.tlcard,.fmeal{transition:none}}
 /* a whole meal held and moved: its line, time and buttons are the handle, a tag rides over the finger */
 .tl .tlmeal,.tl .tlr.has .tlt,.tlacts,.fmhead{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
-.blkoff{opacity:.35}
+.tlr.blkoff .tlb>*,.fmeal.blkoff>*{visibility:hidden} .dragfrom{overflow:visible} .tlr.dragfrom,.fmeal.dragfrom{position:relative;z-index:5;opacity:1}
 .blktag{position:fixed;left:0;top:0;z-index:60;display:flex;align-items:center;gap:var(--sp-2);max-width:260px;padding:var(--sp-3) var(--sp-4);
   border-radius:var(--r-sm);background:var(--seg-on);color:var(--fg);box-shadow:0 12px 32px rgba(0,0,0,.45);pointer-events:none}
 .blktag span{min-width:0}
@@ -4989,16 +4989,16 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 /* ---- basic foods as a slider (ui/basic-foods.js): the strips run to the screen's edges, so the next tile peeks.
    Chosen is a soft fill of the area's hue with a bold name, picked the same fill with a tick (basic-v5). ---- */
 .hstrip.bzs{gap:10px;overflow-y:hidden;scroll-snap-type:x proximity;margin:0 -16px;padding:2px 16px;scroll-padding:0 16px}
-.hstrip.bzs.ht-drag{scroll-snap-type:none;padding-top:20px;padding-bottom:24px;margin-top:-18px;margin-bottom:-18px}
+.hstrip.bzs.ht-drag{scroll-snap-type:none}
 .hstrip.bzs{scroll-margin:8px 0 12px}
 .hstrip.bzs>*{flex:0 0 auto;scroll-snap-align:start}
 .bzhd{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0}
 .bzhd .sublabel{margin:0}
 .bzhd .iconbtn{width:44px;height:44px;margin:0 -10px 0 0;color:var(--fg-2)}
-.bzg.ht-lift{position:relative;z-index:2;opacity:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
-.bzg.ht-lift{background:var(--tile-2)}
+.bzg.ht-lift{position:relative;z-index:2;opacity:1;transition:filter .15s ease;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
+.bzg.ht-lift:not(.land){background:var(--tile-2)} .bzg.ht-lift.land{filter:none}
 .bzg.ht-lift.calm{opacity:.55;filter:none}
-.ht-drag .bzg:not(.ht-lift){transition:transform .18s ease}
+.ht-drag .bzg:not(.ht-lift){transition:transform .18s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.ht-drag .bzg:not(.ht-lift){transition:none}}
 .menu .bzrow .iconbtn{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--fg);display:grid;place-items:center;flex:0 0 44px}
 .rorow.bzrow{min-height:50px;padding:2px 6px 2px 14px}
@@ -6202,7 +6202,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .sb-ok{display:flex;gap:12px;padding:0 2px}.sb-ok svg,.sb-ad>svg{flex:none;margin-top:1px;color:var(--warn)}.sb-ok svg{color:var(--ok)}.sb-ok b,.sb-ad b{display:block;font-size:16px;font-weight:600}.sb-ok small{display:block;margin-top:2px;font-size:14px;color:var(--fg-2)}
 .sb-ad{display:flex;gap:12px;padding:15px 16px;border-radius:18px;background:var(--tile)}.sb-ad>div{min-width:0}.sb-ad p{margin:4px 0 0;font-size:14.5px;line-height:1.38;color:var(--fg-2)}.sb-ad p:first-child{margin:0;color:var(--fg)}
 .sb-fix{min-height:44px;margin-top:13px;padding:8px 20px;border:0;border-radius:14px;background:var(--sb-in);color:var(--fg);font-size:15px;font-weight:600}
-.sb-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.sb-list.in{gap:0;padding-left:14px}.sb-node.dslift{position:relative;z-index:2}.sb-node.dslift>*{background:var(--tile-2)}
+.sb-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.sb-list.in{gap:0;padding-left:14px}.sb-node.dslift:not(.dsland)>*{background:var(--tile-2)}
 .sb-st{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 16px 8px 14px;border:0;border-radius:18px;background:var(--tile);color:var(--fg);text-align:left}
 .sb-zc{flex:none;display:block;width:5px;height:34px;border-radius:3px}.sb-stm{flex:1;min-width:0}.sb-stm b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.sb-stm small{display:block;margin-top:2px;font-size:14px;color:var(--fg-2)}.sb-st em{flex:none;font-style:normal;font-size:17px;font-weight:600}
 .sb-rep{padding:6px 0;border-radius:22px;background:var(--tile)}.sb-reph{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 10px 0 16px}.sb-rept{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font-size:16px;font-weight:600;text-align:left}
@@ -6294,7 +6294,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .pp-pk button{min-height:var(--tap);padding:0 2px;border-radius:11px;background:var(--ctl);color:var(--fg);font-size:13.5px;font-weight:600}.pp-pk button:disabled:not(.a){background:none;color:var(--fg-3)}.pp-pk .a{background:var(--pp-a);color:var(--bg)}.pp-pk .b{background:var(--pp-b);color:var(--pp-bi)}
 .pp-wy{display:flex;align-items:center;justify-content:center;gap:var(--sp-3)}.pp-wy b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.pp-wy .iconbtn{width:var(--tap);height:var(--tap)}.pp-wy .iconbtn:disabled{opacity:.3}
 .pp-form{display:flex;flex-direction:column;gap:var(--sp-3)}.pp-ck{display:grid;place-items:center;flex:none;width:24px;height:24px}
-.pp-ar{display:flex;align-items:center;gap:6px;min-height:60px;padding:0 14px 0 8px;background:var(--tile)}.pp-ar,.pp-seg{border-bottom:1px solid var(--line)}.k-list>.pp-ar:last-child,.k-list>.pp-seg:last-child,.pp-sort:last-child>.pp-ar:last-child{border-bottom:0}.pp-ar.dslift{position:relative;z-index:5;background:var(--tile-2);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.pp-ar{display:flex;align-items:center;gap:6px;min-height:60px;padding:0 14px 0 8px;background:var(--tile)}.pp-ar,.pp-seg{border-bottom:1px solid var(--line)}.k-list>.pp-ar:last-child,.k-list>.pp-seg:last-child,.pp-sort:last-child>.pp-ar:last-child{border-bottom:0}.pp-ar.dslift:not(.dsland){background:var(--tile-2);box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .pp-ab{flex:1;min-width:0;min-height:60px;display:flex;align-items:center;gap:12px;padding:8px 6px 8px 0;color:var(--fg);text-align:left}span.pp-ab:first-child{padding-left:8px}.pp-ab .g{flex:1;min-width:0}.pp-ab b{display:block;font-size:15.5px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.pp-ab small{display:block;font-size:13px;line-height:1.35;color:var(--fg-2);overflow-wrap:anywhere}.pp-ab>svg{flex:none;color:var(--fg-3)}
 .pp-sw{flex:none;display:grid;place-items:center;min-width:51px;min-height:var(--tap)}.pp-sw[aria-checked="true"] .sw{background:var(--ok)}.pp-sw[aria-checked="true"] .sw::after{transform:translateX(20px)}
 .pp-seg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2) var(--sp-3);padding:10px 14px 10px 16px;font-size:15.5px;font-weight:500}.pp-seg .k-seg{max-width:100%}.pp-seg .k-segrow>button{min-width:56px;padding-inline:14px}
@@ -6353,7 +6353,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .spw-w{display:flex;flex-direction:column;gap:7px}.spw-w>div{display:flex;align-items:center;gap:var(--sp-2)}.spw-w .d{flex:none;width:32px;font-size:15px;font-weight:600;color:var(--fg-2)}
 .spw-b{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:62px;padding:8px 12px 8px 9px;border-radius:16px;background:var(--tile);color:var(--fg);text-align:left;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.spw-b.no{min-height:50px;padding-left:16px;color:var(--fg-2)}
 .spw-b .ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ctl);color:var(--sport)}.spw-b>span:not(.ic){flex:1;min-width:0}.spw-b b{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.spw-b small{display:block;font-size:14px;line-height:1.35;color:var(--fg-2)}.spw-b em{flex:none;font-style:normal;font-size:16px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.spw-b>svg{flex:none;color:var(--fg-3)}
-.spw-w.dsing>div{touch-action:none}.spw-w>.dslift{position:relative;z-index:5}.spw-w>.dslift .spw-b{background:var(--ctl);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.spw-w.dsing>div{touch-action:none}.spw-w>.dslift:not(.dsland) .spw-b{background:var(--ctl);box-shadow:0 10px 28px rgba(0,0,0,.4)}
 .spw-x{display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr)) 40px;gap:2px;font-size:12.5px;line-height:1.3;color:var(--fg-2);font-variant-numeric:tabular-nums}.spw-x>*{min-width:0;padding:3px 0 5px;text-align:center}.spw-x .w{text-align:left}.spw-x .k{text-align:right;color:var(--fg);font-weight:600}.spw-x .now{color:var(--fg);font-weight:700}.spw-x .h{padding-bottom:0}
 .spw-x i{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;min-height:28px;font-style:normal}.spw-x i::after{content:"";height:3px;margin:0 4px;border-radius:1px;background:var(--m,color-mix(in srgb,var(--fg) 9%,transparent))}.spw-x .lg{color:var(--fg);font-weight:700}
 .spw-lg{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:var(--sp-3);font-size:14px;color:var(--fg-2)}.spw-lg span{display:inline-flex;align-items:center;gap:6px}.spw-lg i{width:16px;height:3px;border-radius:1px}
@@ -6501,10 +6501,11 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ht-tile[data-k="pain"]{height:auto;min-height:128px}
 .ht-tile[data-k="pain"] .ht-sub{white-space:normal;overflow-wrap:anywhere}
 /* While a tile is lifted the strip makes room for its shadow without moving anything: more padding, the same
-   amount of negative margin. */
-.ht-drag{scroll-snap-type:none;padding-top:20px;padding-bottom:24px;margin-top:-18px;margin-bottom:-18px}
-.ht-drag .ht-tile:not(.ht-lift){transition:transform .18s ease}
+   amount of negative margin, on top of what the strip has (htLift, ui/screen-health.js). */
+.ht-drag{scroll-snap-type:none}
+.ht-drag .ht-tile:not(.ht-lift){transition:transform .18s cubic-bezier(.2,.7,.2,1)}
 .ht-tile.ht-lift{position:relative;z-index:2;opacity:1;box-shadow:0 6px 16px rgba(0,0,0,.24);transition:box-shadow .15s ease}
+.ht-tile.ht-lift.land{box-shadow:none}
 .ht-tile.ht-lift.calm{opacity:.55;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.ht-drag .ht-tile:not(.ht-lift),.ht-tile.ht-lift{transition:none}}
 .hfold{margin-top:var(--sp-3)}
@@ -7694,24 +7695,38 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 /* The list to tick (planPick): a ring that fills. */
 .plcheck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:var(--bg)}
 .plpick[aria-pressed="true"] .plcheck{background:var(--fg);box-shadow:none}
-/* Hold a program or a folder and drag it (ui/plan-drag.js): what is held flies under the finger (.plfly), its own
-   place fades, the folder that would take it is outlined, the place between two rows is a line. */
+/* Hold a program or a folder and drag it (ui/plan-drag.js): what is held flies under the finger at its own size
+   (.plfly); its place is an empty gap that goes where it would land, outlined (.pdslot); a folder that would take it is
+   outlined too. */
 .plv :is(.plrow,.plft){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.plv .pdlift.pdlift{opacity:.28}
-.plfly{position:fixed;z-index:60;margin:0;pointer-events:none;border-radius:20px;background:var(--pl-fly);box-shadow:0 18px 40px rgba(0,0,0,.4);rotate:-2deg;-webkit-user-select:none;user-select:none}
+.plv .pdlift>*{visibility:hidden}
+.plv .pdlift.plft{background:none;box-shadow:none}
+.plv .pdlift.pdslot{border-radius:20px;background:color-mix(in srgb,var(--acc) 10%,var(--bg));box-shadow:inset 0 0 0 2px var(--acc)}
+.plv .pdlift.pdslot.plft{border-radius:24px}
+.pdmove{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
+.plfly{position:fixed;z-index:60;margin:0;pointer-events:none;border-radius:20px;background:var(--pl-fly);box-shadow:0 14px 32px rgba(0,0,0,.36);-webkit-user-select:none;user-select:none;will-change:transform;transition:none}
 .plfly.plft{border-radius:24px}
-.plfly.over{transition:transform .14s ease-out}
-.plfly.in{transition:transform .16s ease-in,opacity .16s ease-in;opacity:0}
+/* The program that is on lifts out of its card without the card's own margin: the surface goes round it, the words stay. */
+.plfly.plnowb{box-shadow:0 0 0 10px var(--pl-fly),0 14px 32px 10px rgba(0,0,0,.36);border-radius:12px}
+.plfly .plgrab{position:absolute;right:10px;top:0;bottom:0}
+.plfly.land{transition:transform .18s cubic-bezier(.2,.7,.2,1),background-color .18s,box-shadow .18s,opacity .18s;background:var(--tile);box-shadow:none}
+.plfly.land .plgrab{opacity:0}
+.plfly.in{opacity:0}
 .plrow.pdbefore{box-shadow:inset 0 2px 0 var(--acc)}
 .plrow.pdafter{box-shadow:inset 0 -2px 0 var(--acc)}
 .plft.pdinto{background:color-mix(in srgb,var(--acc) 18%,var(--tile));box-shadow:inset 0 0 0 2.5px var(--acc)}
 .plft.pdinto .n{display:none}
 .plft.pdinto .d{display:block}
-#plfolders.pdsort .plft{transition:transform .18s ease}
 .plout{position:fixed;z-index:59;left:18px;right:18px;top:max(var(--topfree),var(--sp-2));display:grid;place-items:center;height:60px;border-radius:20px;
   background:var(--tile-2);color:var(--fg);font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1.5px var(--fg-3);pointer-events:none}
 .plout.pdinto{color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 2.5px var(--acc)}
-@media (prefers-reduced-motion:reduce){.plfly{rotate:none}.plfly.in,.plfly.over,#plfolders.pdsort .plft{transition:none}}
+/* What can be held is not squeezed by the press: it lifts at the size it has. What is lifted in its list (drag-sort.js). */
+:is(.plrow,.plft,.ht-tile,.bzg,[data-sortrow],[data-sortbox]):active,:is(.dslift,.dragging) button:active{transform:none}
+.dslift,.dslift :active,.dragging :active{opacity:1}
+.dslift{position:relative;z-index:5}
+.k-row.dslift:not(.dsland){background:var(--tile-2);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.dsland>*{transition:background-color .18s,box-shadow .18s}
+.dsinto [data-sortbox]{box-shadow:inset 0 0 0 2px var(--acc)}
 /* The plan on another number of days (ui/plan-days.js): long lines wrap, the two answers side by side. */
 .pdrow .k-label,.pdrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
 .pdrow .k-sub{color:var(--fg)}
@@ -8120,7 +8135,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .dsp .put{position:absolute;inset:0;border-radius:18px;cursor:copy}
   .dsp .it{display:flex;flex-direction:column;width:100%;height:144px;padding:12px;border-radius:14px;background-color:var(--tile);min-width:0;box-sizing:border-box;user-select:none}
   .dsp .it.sel{box-shadow:0 0 0 2px var(--fg)}
-  .dsp .it.drag{opacity:.35}
+  .dsp .it.drag{opacity:0}
   .dsp .it .h{font-weight:600;line-height:18px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
   .dsp .it .pic{flex:1;min-height:0;display:flex;align-items:flex-end;margin:8px 0;overflow:hidden}
   .dsp .it .pic>.cal-g{width:100%;height:100%;max-height:46px}
@@ -8268,7 +8283,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .dpe .rng .nowk::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:3px;border-radius:1px;background:var(--acc-train)}
   .dpe .days{display:grid;grid-template-columns:repeat(var(--n),minmax(0,350px)) 64px;gap:12px;margin-top:24px}
   .dpe .dc{min-width:0;box-sizing:border-box;border-radius:18px;background:var(--tile);padding:16px;display:flex;flex-direction:column;gap:2px;outline-offset:4px;user-select:none}
-  .dpe .dc.sel{box-shadow:0 0 0 2px var(--fg)} .dpe .dc.over{background:color-mix(in srgb,var(--acc-train) 24%,var(--bg))} .dpe .drg{opacity:.4}
+  .dpe .dc.sel{box-shadow:0 0 0 2px var(--fg)} .dpe .dc.over{background:color-mix(in srgb,var(--acc-train) 24%,var(--bg))} .dpe .drg{opacity:0}
   .dpe .dc b{font-size:16px;line-height:22px;font-weight:600;overflow-wrap:anywhere} .dpe .dc small{font-size:13px;line-height:18px;color:var(--fg-2)}
   .dpe .fg{display:flex;justify-content:center;gap:4px;height:104px;margin-bottom:12px;overflow:hidden} .dpe .fg.no{opacity:.35}
   .dpe .fg>span{flex:0 1 96px;min-width:0;height:100%} .dpe .fg svg.bplmap{width:100%;height:100%;display:block}

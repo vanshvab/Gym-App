@@ -667,6 +667,7 @@ function dragToClose(scrim){
   };
   const move=e=>{
     if(y0==null)return;
+    if(typeof dragHolds==='function'&&dragHolds()){drop();return}   // a row of the sheet is held (ui/drag-sort.js): the sheet stays
     const p=e.touches?e.touches[0]:e, y=p.clientY;
     /* The first few pixels say what the finger is doing. Sideways it is on a slider or a strip and the sheet stays
        where it is until the finger lifts, however far it drifts down: the soreness slider took the whole sheet with
