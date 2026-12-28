@@ -43,6 +43,38 @@ Zone files (docs/team/owners.md): `domain/learn*.js`, `domain/muscle-rest.js` (a
 - When `pr/cut-limits-1228` lands: `wkoEatsLow` and `wkoHardCut` already call `floorNow` / `phaseNow` when they exist;
   re-run `test/one-week.test.js` on the merged tree.
 
+### Third round, same day (still LOCAL ONLY; branch `pr/one-week-1228`, head: see `git log`)
+
+- Recount (`stpAgain`, the Recount button): the next week grows from the week really held, and the count of full weeks
+  in a row is carried over, so the lighter week keeps its place (`d85d049d7`). Both were faults of the recount, and the
+  button on main has them. What is left of "over the growth limit" after a recount is the measure: the recount grows
+  from the real mean of the last four weeks, the check compares with the plan's own week before.
+- Two plans and the fast workout. Nothing changes by itself. A plan with no fast workout for 3 full weeks running
+  (`WKO.DRY`) beside a plan that has one asks once, on either plan's page and last of the week's questions: what both
+  hold now and would hold, "Take turns" / "Keep as planned" (`wkoTurns`). Yes counts both plans again with
+  `turns: true`: fast work only in the plan's own calendar weeks (`wkoTurn`: the nearer start on the even weeks counted
+  from 5 Jan 2026; after the first start every week is the other's own), the days chosen as strictly as before, the size
+  of no week changed; Undo puts both back. A first build that let the later plan take its turn without asking was
+  thrown out after check 1 showed 12,720 weeks with a clash instead of 5,116. Our own convention, said so in S540.
+- A start today or tomorrow: the gym offers no leg day (`wkoRaceNear`, `weekRecDay`, `weekRaceRest`); with only leg
+  days left the card is a day of rest and says why (`ready.restRace`, a line in `ui/day-card.js`); the calendar lays no
+  leg day on those two dates (`wkoRaceLegs`, `calGymForecast`). Two days before a start legs are still offered, with
+  the line.
+- Food while an illness lasts is a commit of its own (`472164af4`), so it can be left out.
+- A plan counted from a Monday is told about the Sunday before it (`wkoFor`, `stpAgain`).
+- Tests: `test/one-week.test.js` 101 checks; `test/week-ask-screen.test.js` (browser) 6 checks, proved by four defects
+  put back in a copy of the tree. Per-screen a11y (`a11y1b.js`) green for the changed screens.
+- OPEN: `ui-inventory` is red on 2 keys: the calendar's forecast day "Wednesday …: Upper Heavy, Likely" in the month
+  view of the lint's fixture (it has a start five days ahead; the gym days moved off it). The button is there under
+  another day's name; the rename needs Ivan's yes in `test/ui-inventory.renames.json`, and the baseline has to be grown
+  for the new buttons. Full layout-lint, a11y-lint, nav-back, typing-survives, state-persists and the whole suite are
+  left to `ci` (coordinator's rule of 28 Dec for heavy tests).
+- OPEN, other zones' files touched (the rule lives where the plan, the day and the calendar are counted):
+  `domain/start-plan.js`, `domain/week-flow.js`, `domain/calendar.js`, `ui/day-card.js`, `ui/screen-start.js`,
+  `ui/screen-strategy.js`. Each commit says why.
+- OPEN: the coach card `slowmev` still advises more sets on a hard cut; the line of the rest card runs over the picture
+  of the armchair on iPhone 13 (seen on the owner's sheet); `stpMake` keeps `fast` of the form.
+
 ## 24 Dec 2026: today's budget inside a running workout (Ivan: «показувати за будь-якого старту»)
 
 - `readyRowHTML` (ui/ready-hint.js) draws the day card's row in the logger, above the warm-up: once a day, silent once

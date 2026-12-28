@@ -73,6 +73,20 @@ A plan in force and anything a person chose change only on a tap: what is, what 
 Not built, described for Ivan: two lists in My day (days fed as training / gym days of the calendar), the first screen's
 tile, F3 (quiet lines), F5 (the Strategy headline), F6, a light week offered before a start.
 
+## Third round (coordinator's calls for Ivan, 28 Dec)
+
+- **Recount keeps the plan's rules**: the next week grows from the week really held (not from a larger four-week
+  mean), and the full weeks already done count towards the next lighter week.
+- **No plan loses its fast work silently** (`wkoTurns`). A plan with no fast workout for 3 full weeks running, beside a
+  plan that has one in those weeks, asks once (key `turns:<id>:<id>`), after health, a start, the week's size and the
+  cut. The offer is counted before it is shown: both plans again with `turns: true`, the second against the first one's
+  new days; it is made only when the plan without fast work gains at least one. `wkoApply` rebuilds both, `wkoUndo`
+  restores both, "Keep as planned" is a decision for the pair. In turns a plan has fast work only in its own calendar
+  weeks (`wkoTurn`); the day of the other plan's long or hard one and the days beside it stay closed as before.
+  No source gives the turn: our own convention (S540).
+- **A start today or tomorrow closes the legs in the gym** (`wkoRaceNear`, `wkoRaceLegs`): the card offers a day
+  without legs, or rest when none is left; the calendar's forecast lays no leg day on those dates.
+
 ## Tests
 
 `test/one-week.test.js`: sixty random combined people from one seed; expected values worked out in the test from the plans'
