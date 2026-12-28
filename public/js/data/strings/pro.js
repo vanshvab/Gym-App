@@ -17,6 +17,16 @@ strings('pro',{
   rowGood:    ['Pro for good', 'Pro назавжди'],
   rowFail:    ['Payment failed', 'Оплата не пройшла'],
   rowFree:    ['Free plan', 'Безкоштовний план'],
+  /* Pro that is the person's own: the page the Pro beside the name opens (Vanshvab, 28 Dec) */
+  mineT:      ["It's yours", 'Вже твій'],
+  mineBy:     ['Everything in the app is open to you. Thank you for supporting OVERHUMAN.', 'Усе в застосунку відкрите для тебе. Дякуємо, що підтримуєш OVERHUMAN.'],
+  mineGift:   ['Everything in the app is open to you, as a gift.', 'Усе в застосунку відкрите для тебе, у подарунок.'],
+  mineTo:     ['Valid', 'Діє'],
+  mineNext:   ['Renews on', 'Поновиться'],
+  mineGood:   ['For good', 'Назавжди'],
+  minePay:    ['Payment', 'Оплата'],
+  mineNone:   ['Nothing to pay', 'Нічого платити'],
+  mineHas:    ['What you have', 'Що в тебе є'],
   /* where the person stands: under the name OVERHUMAN Pro, so the word is not said again (Ivan, 25 Dec) */
   off:        ['Not out yet', 'Ще не запущено'],
   /* the App Store and Google Play apps: what is had, and what is not in this version */

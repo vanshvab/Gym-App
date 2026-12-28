@@ -5,11 +5,11 @@ const SW=require('./sweep.js');
 let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
 (async function(){
-  const {P,pg,settle,look,sane,reset,pull}=await require('./scrim-lib.js').open();
+  const {P,pg,settle,rest,look,sane,reset,pull}=await require('./scrim-lib.js').open();
   for(const nd of [true,false]){
     for(const [sn,go] of SW.SCREENS.concat(nd?SW.ND_SCREENS:[])){
       await t((nd?'beta':'old')+' screen '+sn+': nothing blurred, nothing left',async function(){
-        await reset(nd,'en');await pg.evaluate(function(g){if(SHEET)closeSheet();(0,eval)(g);render()},go);await pg.waitForTimeout(500);
+        await reset(nd,'en');await pg.evaluate(function(g){if(SHEET)closeSheet();(0,eval)(g);render()},go);await rest(500);
         await pg.evaluate("setTheme('light')");await pg.waitForTimeout(250);
         await pg.evaluate("setLang('uk')");await pg.waitForTimeout(250);
         await pg.evaluate("setTheme('')");await pg.evaluate("setLang('en')");await settle();

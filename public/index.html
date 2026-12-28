@@ -6403,6 +6403,15 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-steps{list-style:none;counter-reset:rcp;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-5)}
 .rcp-steps li{counter-increment:rcp;display:grid;grid-template-columns:28px minmax(0,1fr);font-size:var(--fs-md);line-height:1.5}
 .rcp-steps li::before{content:counter(rcp);font-size:var(--fs-xl);font-weight:700;line-height:1.05;color:var(--acc)}
+/* Cooking now (ui/screen-recipes.js rcpCook): a tap ticks an ingredient or a step; a done one goes quiet and is struck
+   through, the box filled in the text's own colour (a tick is not a judgement, so no ok/warn/bad and no area hue). */
+.rcp-cook{margin-top:var(--sp-4)}
+.rcp-box{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-left:var(--sp-3);border-radius:7px;border:2px solid var(--line);color:var(--bg)}
+.rcp-ck.on .rcp-box{background:var(--fg);border-color:var(--fg)}
+.rcp-ck.on .k-label,.rcp-ck.on .rcp-g,.rcp-st.on .rcp-stb{text-decoration:line-through;color:var(--fg-3)}
+.rcp-ck.on .k-pic{opacity:.5}
+.rcp-stb{display:block;width:100%;min-height:var(--tap);margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left}
+.rcp-st.on::before{color:var(--fg-3)}
 .rcp-heart[aria-pressed="true"]{color:var(--acc)!important}
 .k-bar>.k-btn.rcp-add{flex:1 1 auto}
 .rcp-shl .k-row{padding-inline:0}
@@ -7021,6 +7030,9 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro .pro-row p{margin:3px 0 0;font-size:14px;line-height:1.3;color:var(--fg-2)}
 .pro-ic{width:23px;height:23px}
 @media (max-width:360px){.pro-cmp{--pw:58px}.pro-row{grid-template-columns:22px minmax(0,1fr) 48px var(--pw)}.pro-row>div{padding-left:10px}.pro-row::after{left:32px}}
+.pro-cmp.mine{padding-top:6px}
+.pro-cmp.mine .pro-row{grid-template-columns:24px minmax(0,1fr) var(--pw)}
+@media (max-width:360px){.pro-cmp.mine .pro-row{grid-template-columns:22px minmax(0,1fr) var(--pw)}}
 .pro-f{position:relative;padding-right:6px;text-align:center;font-size:var(--fs-lg);font-weight:500;color:var(--fg-2);white-space:nowrap}
 .pro-p{position:relative;text-align:center;font-size:18px;font-weight:700}
 .pro-p>span,.pro-p svg{display:block;margin:0 auto}
