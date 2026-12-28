@@ -275,6 +275,7 @@ const LANG_SCREENS=[
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],
   ['plan',          "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"],
+  ['program edit',  "NAV=[{screen:'plans',params:{}},{screen:'planView',params:{id:ST.mesos[0].id}},{screen:'planEdit',params:{id:ST.mesos[0].id}}]"],
   ['program page',  "NAV=[{screen:'plans',params:{}},{screen:'planView',params:{id:ST.mesos[0].id}}]"],   // one program, looked at first (ui/plan-view.js)
   ['priority muscles', PRIO_SEED+"NAV=[{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"],
   ['swap',          "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"],
