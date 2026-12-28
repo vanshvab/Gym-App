@@ -2,6 +2,7 @@
    English first, Ukrainian beside it (core/lang.js). */
 strings('map',{
   m:       ['m','м'],
+  title:   ['Map','Карта'],                   // what VoiceOver calls the map itself (MapLibre's Map.Title)
   start:   ['Start','Старт'],
   finish:  ['Finish','Фініш'],
   wait:    ['Opening the map','Відкриваю карту'],

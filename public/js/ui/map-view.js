@@ -254,7 +254,7 @@ async function mapShow(slot){
   if(!G){MAPDEAD='net';mapPlain(now);return}
   MAPDEAD=ix?'':lost?'net':'none';
   const el=document.createElement('div'); el.className='ohm-el'; now.querySelector('#ohmap').replaceChildren(el);
-  const dark=mapDark(), map=new G.Map({container:el,style:mapFull(dark),center:[10,61.5],zoom:6,minZoom:4,maxZoom:17,attributionControl:false,fadeDuration:mapShow.still?0:200,pitchWithRotate:false,dragRotate:false});
+  const dark=mapDark(), map=new G.Map({container:el,locale:{'Map.Title':t('map.title')},style:mapFull(dark),center:[10,61.5],zoom:6,minZoom:4,maxZoom:17,attributionControl:false,fadeDuration:mapShow.still?0:200,pitchWithRotate:false,dragRotate:false});
   map.touchZoomRotate.disableRotation(); map.touchPitch.disable();
   MAPV={G:G,map:map,el:el,dark:dark,ends:[],own:{},me:null,key:null,sport:mapFace()};
   map.on('click',function(e){

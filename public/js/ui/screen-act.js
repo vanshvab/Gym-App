@@ -100,7 +100,7 @@ function viewAct(p){
   out.push('<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
   if(x)out.push(actPlanCard(a,x));
   out.push(rideChart(a,x));
-  out.push(exGainCard(a));                             // the streets this one opened on My map (ui/screen-explored.js)
+  out.push(typeof exGainCard==='function'?exGainCard(a):'');                             // the streets this one opened on My map (ui/screen-explored.js)
   if(L.load>0&&ACT_BY[L.src])out.push(uiList([uiRow({pic:uiPic('trendUp'),raw:true,cls:'zn-row',label:esc(t('act.load')),sub:esc(t(ACT_BY[L.src])+(L.est?'. '+t(thrRec('hr',sportOfAct(a),a.date)?'act.byEst2':'act.byEst'):'')),value:L.load<.5?t('act.loadLow'):(L.est?'≈ ':'')+fmtNum(Math.round(L.load)),end:uiInfo({label:t('act.loadT'),onclick:'actLoadWhat()'})})]));
   out.push(cardioDispCard(a));                          // what the machine's display said (ui/cardio.js)
   out.push(gearActRows(a));                            // what it was done on (ui/screen-gear.js)
