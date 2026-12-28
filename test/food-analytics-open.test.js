@@ -3,8 +3,8 @@
    Ivan, 22 Dec: «Оця аналітика знизу біля Habits в Food: оці плитки треба зробити слайдером, раз, а по-друге, щоб вони
    відкривалися по кліку на них.» They were a two-by-two grid of cards that did nothing when tapped.
 
-   The data: the made-up weigh-ins (moved so 25 Oct 2025 is 15 Dec 2026) and the four complete days of the made-up food
-   week laid in turn over 28 days: 2 596, 2 415, 2 538, 2 419 kcal, 2 492 a day on average.
+   The data: weigh-ins of a Hevy export (moved so 25 Oct 2025 is 15 Dec 2026) and the four complete days of the food week
+   laid in turn over 28 days: 2 596, 2 415, 2 538, 2 419 kcal, 2 492 a day on average.
 
      node test/food-analytics-open.test.js                                                                        */
 const {weighins}=require('./real-nutrition.js');

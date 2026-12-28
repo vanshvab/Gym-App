@@ -152,7 +152,7 @@ const circles=(pr,root)=>pr.page.evaluate(root=>{const out=[];document.querySele
     await pr.page.evaluate(async b64=>{const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));await cycleImportRead(new File([b],'backup.pc'))},FIX.toString('base64'));
     await pr.page.waitForSelector('#scrim [data-cycle="import-go"]',{timeout:20000});
     const s=(await pr.textOf('#scrim')).replace(/ /g,' ');
-    has(s,/57 periods from 10 May to 21 Apr 2026/);
+    has(s,/57 periods from 10 May to 21 Apr 2026/);   // the clock is in 2019: this year's date is written without its year
     has(s,/57 new first days/);
     is(await pr.value('PRIV.periods.length'),0,'written before Import');
     await pr.page.click('#scrim [data-cycle="import-go"]');await pr.page.waitForTimeout(300);
