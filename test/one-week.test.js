@@ -327,6 +327,23 @@ t('…proved: without the legs among the signs, yesterday\'s ride changes nothin
   const {now}=morning(Y,1,GOOD);Y.ST.activities.push({id:'ry',type:'bike',date:Y.addDays(now,-1),t:'18:00',dist:90,dur:200,hr:150,source:'manual'});Y.save();ok((Y.stpAsk(Y.stpOn('run'))||{}).k==='tired')}));
 
 
+console.log('three plans beside the gym');
+t('run, ride and swim plans at once: the week holds all three, the swim start keeps its day and the day before free in the run plan, and a long swim day is fed',()=>{
+  const day=person(X,{gym:true,phase:'maintain',swim:true});
+  /* two more swims a week, so that there is something to plan from */
+  for(let w=1;w<=14;w++)[[0,1.2],[2,1.8]].forEach(([d,k],i)=>X.ST.activities.push({id:'q'+w+i,type:'swim',date:day(-7*w+d),dist:k,dur:k*30,hr:130,source:'manual'}));
+  X.ST.activities.sort((a,b)=>a.date<b.date?1:-1);X.save();
+  const Q={sport:'swim',km:1.5,date:day(104),days:[0,2,4],size:'easy',name:'s'}, sw=X.stpMake(Q);ok(sw&&X.wdOf(sw.to)===6,'ASSUMPTION BROKEN: no swim plan to a Sunday: '+JSON.stringify(X.stpSizes(Q).list.map(r=>[r.size,r.shut])));
+  const r=RUN(X,[1,3,5,6]), b=BIKE(X,[1,2,4,5]);ok(r&&b,'ASSUMPTION BROKEN: no run or bike plan');
+  const W=X.wkoWeek(X.addDays(T,7)), exp=p=>p.weeks[1].slots.reduce((a,z)=>a+z.min,0);
+  ['run','bike'].forEach((sp,i)=>eq(Math.round((W.total.by[sp]||{min:0}).min),exp([r,b][i]),sp+' minutes of the second week'));
+  /* a swim's minutes on the calendar are counted from its pieces and differ from its row in the plan (open, endurance zone): held by the count */
+  eq((W.total.by.swim||{n:0}).n,sw.weeks[1].slots.length,'swims of the second week');
+  const H=heavy(X,r), Hb=heavy(X,b);eq([day(103),day(104)].filter(d=>H[d]||Hb[d]),[],'long or hard run or ride on the swim start or the day before');
+  /* food: every coming day of the second week by the three plans' minutes together */
+  X.at(day(7));for(let k=1;k<7;k++){let m=0;[r,b,sw].forEach(p=>p.weeks[1].slots.forEach(z=>{if(z.d===k)m+=z.min}));if(m>=90)eq(X.dayKindOf(day(7+k)),m>240?'long':'hard','day '+k+' with '+m+' min')}
+});
+
 console.log('illness, a break, the gym program, a swap, a stop');
 t('an illness left open is one stop on the tenth day too, for a plan in force and for a new one, until "I am better"',()=>{
   const day=person(X,{});RUN(X,[1,3,6]);X.at(day(1));X.illStart();X.save();
