@@ -158,6 +158,7 @@ const SCREEN_OF={
   'nd-trn':'trn','nd-trn-mine':'trn','nd-trn-off':'trn','nd-trn-ride':'srun','nd-trn-none':'trn',   // a trainer and the sensors (ui/trainer.js)
   'nd-tiles':'srun','nd-tiles-hr':'srun','nd-tiles-big':'srun','nd-ptiles':'ptiles','nd-ptiles-all':'search','nd-tiles-free':'srun','nd-tiles-laps':'srun','nd-tiles-gps':'srun','nd-ptiles-out':'ptiles','nd-tiles-end':'cready',   // the figures of a running workout (ui/play-tiles.js)
   'nd-cready-plan':'cready','nd-play-end':'cready','nd-cal-pick':'calAdd','nd-play':'srun','nd-play-dist':'srun','nd-play-swim':'srun','nd-swim-rest':'srun','nd-swim-sets':'swsets','nd-swim-end':'srun','nd-pset':'pset','nd-pset-run':'pset','nd-play-done':'srun',   // a planned workout as it is run (ui/step-play.js)
+  'nd-snow-run':'srun','nd-snow-lift':'srun','nd-snow-list':'srun','nd-snow-end':'srun','nd-snow-tiles':'ptiles','nd-snow-day':'act','nd-snow-season':'viewTrain','nd-snow-off':'cready',   // a day on snow (ui/snow.js)
   'nd-breath':'breath','nd-breath-run':'srun','nd-sport-yoga':'viewTrain',   // breathing with a rhythm (ui/breath.js)
   'nd-runbar-fold':'viewFood','nd-runbar-two':'viewFood','nd-runbar':'viewFood',   // the bar back to a running session, over Food
   'nd-slog':'slog',

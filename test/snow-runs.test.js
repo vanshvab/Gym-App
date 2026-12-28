@@ -37,7 +37,7 @@ t('while it goes: on the lift after a run, then the next run, then done',()=>{
   is([at(1200).now.k,at(1200).runs.length],['lift',1]); is(at(2280).now.end,true);
 });
 t('a tour: the climb is one\'s own, there is no lift in it',()=>{
-  const l={key:'backcountry_skiing',start:START,recs:D.day(START)}; const f=A.snowOf(l); is([f.runs.length,'liftT' in f],[2,false]); is('liftT' in A.snowOf(Object.assign({},l,{key:'alpine_skiing'})),true);
+  const l={key:'backcountry_skiing',start:START,recs:D.day(START)}; const f=A.snowOf(l); is([f.runs.length,'liftT' in f],[2,false]); is('liftT' in A.snowOf(Object.assign({},l,{key:'alpine_skiing'})),true); is(A.snowRuns(D.day(0),true).liftT,0);
 });
 t('the watch\'s own file: its totals and its own runs go first',()=>{
   const a=one(A.fitActivity(new Uint8Array(D.dayFit({start:START,down:512,vmax:16.4,splits:[{type:28,s:600,at:60},{type:29,s:290,at:725,down:255,v:16.4},{type:28,s:505,at:1048},{type:29,s:541,at:1675,down:257,v:12.1}]}))))[0];

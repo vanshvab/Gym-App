@@ -28,12 +28,30 @@ function snowCells(a,cell){
   if(!snowIs(a))return''; const n=snowN(a), hm=s=>actTime(s/60,1);
   return(n?cell(t('act.snRuns'),fmtNum(n)):'')+(a.rideT>0?cell(t('act.snRide'),hm(a.rideT)):'')+(a.vmax>0?cell(t('act.snMax'),t('acts.kmh',{v:fmtNum(Math.round(a.vmax))})):'')+(a.liftT>0?cell(t('act.snLift'),hm(a.liftT)):'');
 }
+/* The same figures as any workout has, each a tile of its own (Ivan, 28 Dec: «Робиш це плитками, тобто де кожен блок це окремий блок,
+   два-три в рядок»). Runs and top speed are the day and stand large; the rest go two in a row, and an odd number of them puts the three
+   short ones in one row, so no tile is ever left alone. What is not known has no tile. */
+function snowDayTiles(a){
+  const by={}, all=[], big=['act.snRuns','act.snMax'], trio=['acts.time','acts.dist','acts.kcal'];
+  const IC={'act.snRuns':'trendDown','act.snMax':'plPace','act.snRide':'ski','act.snLift':'plUp','acts.time':'timer','acts.dist':'plRoad','acts.kcal':'flame','acts.akcal':'flame','acts.elev':'plHill','garmin.loadCell':'effort','acts.hrAvg':'heart','act.hrMax':'pulse'};
+  const name={}; Object.keys(IC).forEach(k=>{name[t(k)]=k});
+  actCells(a,(l,v,info)=>{const k=name[l]||l;by[k]={k:k,l:l,v:actFig(v),info:info||''};all.push(k);return''});
+  if(by['garmin.loadCell'])Object.assign(by['garmin.loadCell'],{l:t('act.snLoad'),v:by['garmin.loadCell'].v+'<i>Garmin</i>'});
+  [['acts.hrAvg','act.snHr'],['act.hrMax','act.snHrMax']].forEach(x=>{if(by[x[0]])by[x[0]].l=t(x[1])});
+  const has=l=>l.filter(k=>by[k]), first=['act.snRide','act.snLift'], last=['acts.elev','garmin.loadCell','acts.hrAvg','act.hrMax'];
+  const known=big.concat(first,trio,last), two=has(first).concat(has(last),all.filter(k=>known.indexOf(k)<0)), three=has(trio), top=has(big), odd=(two.length+three.length)%2===1&&three.length===3, h=has(first).length;
+  const tile=(k,c)=>'<div class="sn-tile'+c+'"><span class="sn-tl">'+icon(IC[k]||'plAvg',17)+'<span>'+esc(by[k].l)+'</span></span><span class="sn-tv"><b class="num">'+by[k].v+'</b>'+by[k].info+'</span></div>';
+  const mins=Math.round(a.dur||0); if(odd&&mins>=60)by['acts.time'].v=Math.floor(mins/60)+':'+pad2(mins%60)+'<i>'+esc(t('nd.h'))+'</i>';      // a third of the row is short of room for two units
+  const pairs=l=>l.map((k,i)=>tile(k,l.length%2&&i===l.length-1?' w':'')).join('');
+  return'<div class="sn-tiles" id="sn_tiles">'+top.map(k=>tile(k,' big'+(top.length<2?' w':''))).join('')+
+    (odd?pairs(two.slice(0,h-h%2))+three.map(k=>tile(k,' t')).join('')+pairs(two.slice(h-h%2)):pairs(two.slice(0,h).concat(three,two.slice(h))))+'</div>';
+}
 const SNOW_ROWS=5;
 function snowRunsCard(a,open){
   const l=snowN(a)?a.runs:[]; if(!l.length)return'';
   const v=l.some(r=>r.v>0), top=v?l.reduce((m,r)=>r.v>m?r.v:m,0):0, h=k=>'<th scope="col">'+esc(t(k))+'</th>';
   return'<div class="card fm-card sn-tc" id="sn_runs"><table class="sn-t"><thead><tr>'+h('act.snRun')+h('act.snDownM')+h('act.time')+(v?h('act.snMaxK'):'')+'</tr></thead><tbody>'+
-    l.slice(0,open?l.length:SNOW_ROWS).map((r,i)=>'<tr'+(v&&r.v===top?' class="best"':'')+'><th scope="row">'+(i+1)+'</th><td>'+esc(snowM(r.down))+'</td><td>'+esc(snowMin(r.s))+'</td>'+(v?'<td>'+esc(r.v>0?fmtNum(Math.round(r.v)):'—')+'</td>':'')+'</tr>').join('')+'</tbody></table>'+
+    l.slice(0,open?l.length:SNOW_ROWS).map((r,i)=>'<tr'+(v&&r.v===top?' data-b':'')+'><th scope="row">'+(i+1)+'</th><td>'+esc(snowM(r.down))+'</td><td>'+esc(snowMin(r.s))+'</td>'+(v?'<td>'+esc(r.v>0?fmtNum(Math.round(r.v)):'—')+'</td>':'')+'</tr>').join('')+'</tbody></table>'+
     (l.length>SNOW_ROWS?'<button type="button" class="exmore" id="sn_all" aria-expanded="'+!!open+'" onclick="snowAll()">'+esc(open?t('act.snLess'):t('act.snAll',{n:snowN(a)}))+'</button>':'')+
     (a.runsN>l.length&&open?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.runsN}))+'</p>':'')+'</div>';
 }
