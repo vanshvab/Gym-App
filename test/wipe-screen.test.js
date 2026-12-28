@@ -100,6 +100,10 @@ const wire=pg=>pg.route('**/api/**',r=>r.abort('internetdisconnected'));
     const a=await at();await p.click('[data-wipe="water"]');await p.waitForTimeout(200);is(await at(),a);
   });
 
+  await t('Back leads to Import and export, and the ticks are not kept for the next time',async()=>{
+    await p.click('.wipe-page .k-back');await settle(p);is(await p.evaluate(()=>NAV.map(x=>x.screen)),['dataio']);
+    await openIt(p);is(await p.evaluate(()=>document.querySelectorAll('[role=checkbox][aria-checked=true]').length),0);
+  });
   for(const k of KINDS)await t('only "'+k+'" goes, and everything else is there after a reload',async()=>{
     await p.evaluate(async o=>{Object.keys(localStorage).forEach(x=>localStorage.removeItem(x));Object.keys(o).forEach(x=>localStorage.setItem(x,o[x]));
       window.__stop=1;SAVEHOLD=true},keep);

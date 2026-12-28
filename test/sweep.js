@@ -240,6 +240,7 @@ const SHEETS=[
   ['food analytics', 'anHow', "'exp'"],
   /* the caffeine card's gear: show or hide it, and where bedtime comes from (Ivan, 20 Dec) */
   ['caffeine card',  'cafGear'],
+  ['erase data',     'wipeAsk', "(WIPE={on:{work:true,plans:true,photos:true,me:true},where:'acc',pics:['bp-2026-12-01-front']})"],
   ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"],
   /* last: they leave the gear switched on */
   ['gear: a part', GEAR_SEED+';gearPartSheet', "gearParts(gearThings().find(function(x){return x.base.km>0}).id).now[0].id"],
