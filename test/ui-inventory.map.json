@@ -1807,6 +1807,13 @@
   "block": "bodyPlace",
   "view": "як є"
  },
+ "bodyPlace|button|When to see a doctor": {
+  "tab": "me",
+  "mode": null,
+  "screen": "bodyPlace",
+  "block": "bodyPlace",
+  "view": "як є"
+ },
  "bodyRoutine|button|+ A holiday or a trip": {
   "tab": "me",
   "mode": null,
@@ -6371,6 +6378,13 @@
   "block": "search",
   "view": "як є"
  },
+ "foodBasics|button|Add to Lunch · # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
  "foodBasics|button|Back": {
   "tab": "food",
   "mode": "log",
@@ -6526,6 +6540,13 @@
   "view": "як є"
  },
  "foodBasics|button|Own": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "foodBasics|button|Plate, # foods": {
   "tab": "food",
   "mode": "log",
   "screen": "search",
@@ -10193,6 +10214,13 @@
   "block": "hurt",
   "view": "як є"
  },
+ "hurt|button|When to see a doctor": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "hurt",
+  "block": "hurt",
+  "view": "як є"
+ },
  "install-card|button|#reps": {
   "tab": "train",
   "mode": "gym",
@@ -12469,6 +12497,13 @@
   "view": "як є"
  },
  "myBody|button|Right leg": {
+  "tab": "me",
+  "mode": null,
+  "screen": "myBody",
+  "block": "myBody",
+  "view": "як є"
+ },
+ "myBody|button|When to see a doctor": {
   "tab": "me",
   "mode": null,
   "screen": "myBody",
@@ -17121,6 +17156,34 @@
   "mode": null,
   "screen": "dataio",
   "block": "dataio",
+  "view": "як є"
+ },
+ "nd-doctor-local|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "doctor",
+  "block": "doctor",
+  "view": "як є"
+ },
+ "nd-doctor|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "doctor",
+  "block": "doctor",
+  "view": "як є"
+ },
+ "nd-doctor|link|Call: Ambulance #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "doctor",
+  "block": "doctor",
+  "view": "як є"
+ },
+ "nd-doctor|link|Call: Doctor # #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "doctor",
+  "block": "doctor",
   "view": "як є"
  },
  "nd-food-edit|button|# – #": {
@@ -36807,6 +36870,13 @@
   "block": "portion",
   "view": "як є"
  },
+ "portion-full|button|Add to plate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "як є"
+ },
  "portion-full|button|Back": {
   "tab": "food",
   "mode": "log",
@@ -36899,6 +36969,13 @@
   "view": "вдосконалити"
  },
  "portion|button|Add at #": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "як є"
+ },
+ "portion|button|Add to plate": {
   "tab": "food",
   "mode": "log",
   "screen": "portion",
@@ -43834,6 +43911,13 @@
   "screen": "jpSheet",
   "block": "joints",
   "view": "новий"
+ },
+ "sheet:joints|button|When to see a doctor": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "як є"
  },
  "sheet:joints|button|Wrist": {
   "tab": "train",

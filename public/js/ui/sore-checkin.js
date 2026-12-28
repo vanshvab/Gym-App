@@ -65,6 +65,7 @@ function painSheet(){
   sheet('<h3>'+esc(t('pain.title'))+'</h3><p class="tiny dim">'+esc(t('pain.hint'))+'</p>'+
     '<div id="painareas" style="margin-top:12px">'+uiChips(Object.keys(INJURY_AREAS).map(k=>[k,INJURY_AREAS[k].n]),injuries().filter(x=>x.how!=='move').map(x=>x.area),'painAdd')+'</div>'+
     '<p class="tiny warnline" style="margin-top:12px">'+esc(t('pain.doctor'))+'</p>'+
+    (injuries().some(x=>x.how!=='move')?'<div style="margin-top:12px">'+docRow(true)+'</div>':'')+   // after the answer: a place is marked
     '<div class="k-stack" style="margin-top:14px">'+uiBtn(t('sore.done'),'closeSheet();render()','primary',' id="pain_done"')+'</div>');
 }
 function painAdd(k){
