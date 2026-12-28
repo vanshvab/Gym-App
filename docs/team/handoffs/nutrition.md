@@ -16,6 +16,13 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   the notes are facts. `test/supp-age.test.js` holds the words and the figures.
 - **Under 18:** the 11–18 column of the Norwegian regulation (S590, `SUPP_NO`), melatonin offered from 18; whoever has an
   entry keeps it with its reminder. An unknown age reads as under 18 (`suppAdult` in `domain/age-policy.js`).
+- **Their own entry (Ivan, 28 Dec):** `viewSuppOwn` opens with a name and a time, the rest under folds (`soFold`, `soFolds` writes
+  what is chosen). A tap on today's card opens `suppEntry` (the note, the reminder, «Відкласти»), a ready one keeps
+  `suppDetail` with a row to `suppRem`. Nothing typed is analysed.
+- **One entry's reminder:** `ST.supps.rem[id]`, a JSON text, so the later answer wins whole (`SYNC_FIELDS`); `ST.supps.snz[id]`
+  is a dose put off. `suppSchedule` applies pause, off, repeat and "later"; `worker/push.js` `suppDueNow` sends, never
+  more than twice again. `suppNotePush` is off: the note on a locked phone waits for the privacy sentence. iPhone shows no buttons on
+  a web notification, so "later" lives in the app. `test/supp-reminder-own.test.js`, `test/supp-own-short.test.js`.
 - **Open:** whether stock counting goes for medicines too; whether the comparison in Patterns should leave out the
   person's own entries; the wording of the privacy policy and of the AI consent, which wait for Ivan.
 

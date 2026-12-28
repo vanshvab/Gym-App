@@ -565,6 +565,28 @@ main{padding-block:8px 44px;
 .soform .soai.low{color:var(--warn)}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
+.soform .sofold summary{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);cursor:pointer;list-style:none}
+.soform .sofold summary::-webkit-details-marker{display:none}
+.soform .sofold summary b{flex:none;max-width:60%;font-weight:500}
+.soform .sofold summary small{flex:1 1 0;min-width:0;text-align:right;font-size:var(--fs-sm);color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soform .sofold summary i{flex:none;display:grid;color:var(--fg-3);transition:transform .2s}
+.soform .sofold[open] summary i{transform:rotate(90deg)}
+.soform .sofold[open] summary small{visibility:hidden}
+.soform .sofoldin{padding:var(--sp-1) var(--sp-4) var(--sp-4)}
+.soform .sofoldin>textarea{width:100%}
+.soform .sorem{display:flex;flex-direction:column;gap:var(--sp-3)}
+.soform .sorepn{margin-top:var(--sp-2)}
+.soform .soswitch{position:relative;cursor:pointer;padding:0;border-bottom:0}
+.soform .soswitch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.soform .soswitch:has(input:checked) .sw{background:var(--ok)}
+.soform .soswitch:has(input:checked) .sw::after{transform:translateX(20px)}
+.soform .soswitch:focus-within .sw{outline:2px solid var(--fg);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.soform .sofold summary i{transition:none}}
+.spentl{margin:0 0 var(--sp-2);display:flex;align-items:center;gap:6px}
+.spentn{margin:0 0 var(--sp-3);white-space:pre-wrap;overflow-wrap:anywhere}
+.spsnz{display:flex;flex-direction:column;gap:var(--sp-2);margin:var(--sp-3) 0}
+.spsnz .somsg{margin:0}
+.spentb{margin-top:var(--sp-4)}
 /* Water (ui/screen-water.js), option A (Ivan, 14 Dec: «Цей, але з відкатом назад»): the title and the gear, the
    figure against the goal with what is left, one capsule, one row — two amounts and the back arrow. The capsule is
    the text colour and turns ok at the goal; it grows or shrinks from where it was when a tap changed it

@@ -33,6 +33,7 @@ const SHEET_RETURN=['avaTap','dataSheet','gyPickSheet',
   'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','actAllSheet','gxAskSheet',
   'pfWhenSheet','wsPlace',    // wsPlace: a workout file that needs a threshold; its screen comes back here
   'gearPartSheet',   // a part on a bike or skis: its care, edit and replacement are screens, whose Back comes back here
+  'suppEntry','suppDetail',   // a supplement: its reminder and its form are screens, whose Back comes back here
   'caffeineInfo',    // the caffeine list: a drink's pencil opens its entry as a screen, whose Back comes back here
   'calDaySheet',     // a day with several workouts on Sport's open week: each opens as a screen
   'calTplSheet','calMineSheet',   // a ready or saved workout: Start now and Change a copy are screens, whose Back comes back here

@@ -34,7 +34,7 @@ const CARD="if(SHEET)closeSheet();NAV=[];TAB='food';FDAY=null";
     const id=await p.value("suppCustom()[0].id");
     const later=async d=>{await p.page.clock.setFixedTime(new Date(d+'T12:00:00'));await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700)};
     await t(n('a new entry: no look-up, no injection, no sites, no safety block, whatever the name; and what a reminder can do'),async()=>{
-      await p.screen(CARD+";render();suppOwn()",'.soform');await p.page.fill('#so_n','Ozempic');
+      await p.screen(CARD+";render();suppOwn()",'.soform');await p.page.evaluate("soFoldOpen('rem')");await p.page.fill('#so_n','Ozempic');
       is(await p.page.evaluate(()=>['.solookrow','#so_look','.sosafe','.sosrc','#so_fx','#so_form_injection','#so_rot_1'].filter(s=>document.querySelector(s))),[]);
       ok(L(/may not arrive/,/може не дійти/).test(await text('.soform')));
       await p.page.click('[data-save]');

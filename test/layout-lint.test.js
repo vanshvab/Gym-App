@@ -115,6 +115,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
     {id:'sheet:recomp tips',go:RC_SEED+"NAV=[{screen:'body'}];render();rcTips()"},
     {id:'sheet:plan exercise',go:RC_UNDO+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
+    /* a supplement of one's own from the card: the note, the reminder, and later while a dose waits */
+    {id:'sheet:supplement',go:"NAV=[];TAB='food';render();(function(){var d=suppCustom().find(function(x){return x.n==='Vitamin K2'})||suppSaveCustom({n:'Vitamin K2',note:'With breakfast, from the pharmacy',sched:{kind:'daily',start:today()},times:['00:01']});suppEntry(d.id);suppDropCustom(d.id)})()"},
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
     {id:'sheet:plan page exercise',go:RC_UNDO+"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}];render();planViewSlot(ST.mesos[0].id,0,0)"},
@@ -194,7 +196,10 @@ const SCREENS=[
   {id:'exNever',   go:"NAV=[{screen:'ex',params:{id:'s_cable_fly'}}]"},
   {id:'newEx',     go:"NAV=[];newExSheet({})", input:'#nx_name'},
   {id:'exEdit',    go:"NAV=[];newExSheet({id:'s_bench_press'})", input:'#nx_name'},
-  {id:'suppOwn',   go:"NAV=[];suppOwn()", input:'#so_n'},
+  /* every fold open, then the form as it opens; one entry's reminder; the notice and the old records (test/supp-safety-screen) */
+  {id:'suppOwn',   go:"NAV=[];suppOwn();document.querySelectorAll('.soform details').forEach(function(d){d.open=true})", input:'#so_n'},
+  {id:'suppOwn short',go:"NAV=[];suppOwn()", input:'#so_n'},
+  {id:'suppRem',   go:"NAV=[];suppRemOpen(suppMine().length?suppMine()[0].id:'creatine')", input:'#so_until'},
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
   /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */

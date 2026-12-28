@@ -575,11 +575,13 @@ const SUPP_DOSE_OLD={'supp.cat.mgDose':1,'supp.cat.feDose':1};   // what the old
 const suppDoseOn=(d,v)=>v&&!(v===d.was&&suppMinor())?(SUPP_DOSE_OLD[v]?t(v):String(v)):'';
 /* The dose as the person reads it: "2 мг", "2,5 мг", "1 капс."; the old
    free-text dose as it was typed; empty when none was typed. */
+/* An amount with its unit, in the language. */
+const suppUnitText=(a,u)=>t(SUPP_UNIT_N[u]||'supp.unitN.mg',{v:fmtNum(a,{maximumFractionDigits:3})});
 function suppDoseText(id){
   const def=suppDef(id); if(!def)return'';
   if(!def.custom||def.unit==null){const x=suppMine().find(y=>y.id===id);return suppDoseOn(def,x&&x.dose)}
   if(def.amount==null)return'';
-  return t(SUPP_UNIT_N[def.unit],{v:fmtNum(def.amount,{maximumFractionDigits:3})});
+  return suppUnitText(def.amount,def.unit);
 }
 
 /* ---------- what clashes ----------
@@ -717,24 +719,89 @@ const SUPP_PLAN_DAYS=35;    // @source S283
 const SUPP_PLAN_NEXT=366;   // @source S283
 const SUPP_PLAN_MAX=2000;   // @source S283 — the server refuses more (worker/push.js SUPP_ITEMS_MAX)
 function suppSchedule(){
-  const out=[], seen={};
+  const out=[], seen={}, rem={}, remOf=id=>rem[id]||(rem[id]=suppRem(id));
   const day=function(d,only){
     const l=[];
     suppToday(d).forEach(function(x){
       if(only&&seen[x.id])return;
-      const def=suppDef(x.id);
-      const auto=x.auto!==false&&!suppOwnClock(def);
-      const slots=auto?[suppIdeal(x.id,d)]:suppSlots(x), done=suppDoneCount(x.id,d);
+      const r=remOf(x.id); if(!r.on||(r.until&&d<r.until))return;
+      const def=suppDef(x.id), slots=suppSlotsOn(x,d), done=suppDoneCount(x.id,d), z=suppSnz(x.id,d);
+      /* what differs from the rule of all (once more in an hour, the common switch for names) rides with the dose */
+      const own={};
+      if(!(r.repN===1&&r.rep===60))own.rep=[r.repN?r.rep:60,r.repN];
+      if(r.show)own.show=r.show;
+      if(r.show==='note'&&def.note)own.note=def.note;
       slots.forEach(function(tm,k){
         if(d>today())seen[x.id]=1;
-        l.push({date:d,time:tm,id:x.id,name:def.n,taken:slots.length===1?suppTaken(x.id,d)===true:k<done});
+        const o=z&&z.slot===tm?z:null;
+        l.push(Object.assign({date:o&&hm(o.at)<hm(tm)?addDays(d,1):d,time:o?o.at:tm,id:x.id,name:def.n,
+          taken:slots.length===1?suppTaken(x.id,d)!=null:k<done},own));       // a skip is an answer too: no second reminder
       });
     });
     if(out.length&&out.length+l.length>SUPP_PLAN_MAX)return false;
     out.push(...l); return true;
   };
   for(let i=0;i<SUPP_PLAN_DAYS;i++)if(!day(addDays(today(),i)))return out;
-  const later=()=>suppMine().some(x=>{const c=(suppDef(x.id)||{}).sched;return !seen[x.id]&&c&&c.kind!=='prn'&&c.kind!=='train'});
+  /* nothing in the plan yet: a rare schedule, or a pause that ends later. Its first day goes in ahead of time. */
+  const later=()=>suppMine().some(x=>{const c=(suppDef(x.id)||{}).sched, r=remOf(x.id);
+    return !seen[x.id]&&r.on&&(c?c.kind!=='prn'&&c.kind!=='train':!!r.until&&x.days!=='train')});
   for(let i=SUPP_PLAN_DAYS;i<SUPP_PLAN_NEXT&&later();i++)if(!day(addDays(today(),i),true))break;
   return out;
+}
+/* The hours of one day: a time that follows the person's day is worked out for that date. */
+function suppSlotsOn(x,d){return x.auto!==false&&!suppOwnClock(suppDef(x.id))?[suppIdeal(x.id,d)]:suppSlots(x)}
+
+/* ---------- the reminder of one entry (Ivan, 28 Dec) ----------
+   «Коли воно має прилітати, як воно має прилітати». ST.supps.rem[id] holds what the person decided for this entry, as
+   text, so that it is ONE answer and the later one wins between two devices (SYNC_FIELDS in data/sync.js):
+     on     reminds at all
+     show   what a locked phone shows: 'none' | 'name' | 'note' (the name and the note); '' follows the common switch
+     rep    minutes until it is said again when the dose is not ticked
+     repN   how many times again: 0, 1 or 2, never more
+     until  quiet until this date, '' = not paused; the date comes and the reminders are back by themselves
+   Nothing here = as it always was: on, once more in an hour. */
+const suppRepMins=[10,30,60];
+const SUPP_REM0={on:true,show:'',rep:60,repN:1,until:''};   // @source S593
+/* The note on a locked phone waits for the sentence in the privacy policy; off, it is neither offered nor sent. */
+const suppNotePush=false;
+function suppRemClean(o){
+  o=o&&typeof o==='object'?o:{};
+  const n=Math.round(+o.repN), show=['none','name','note'].includes(o.show)?o.show:'';
+  return{on:o.on!==false,show:show==='note'&&!suppNotePush?'name':show,rep:suppRepMins.includes(+o.rep)?+o.rep:SUPP_REM0.rep,
+    repN:o.repN==null||!(n>=0&&n<=2)?SUPP_REM0.repN:n,until:/^\d{4}-\d\d-\d\d$/.test(o.until||'')?o.until:''};
+}
+function suppRem(id){
+  const v=((ST.supps||{}).rem||{})[id]; let o=null;
+  if(typeof v==='string')try{o=JSON.parse(v)}catch(e){}
+  return suppRemClean(o);
+}
+function suppRemPut(id,o){
+  const c=suppRemClean(o); if(JSON.stringify(c)===JSON.stringify(suppRem(id)))return;
+  const s=suppEdit(); s.rem=s.rem&&typeof s.rem==='object'?s.rem:{}; s.rem[id]=JSON.stringify(c);
+}
+/* The common switch answers for all of them, on or off: what an entry said about names before it no longer counts. */
+function suppRemShowAll(){suppMine().forEach(x=>{const r=suppRem(x.id);if(r.show)suppRemPut(x.id,Object.assign(r,{show:''}))})}
+const suppPaused=id=>{const r=suppRem(id);return r.on&&r.until&&r.until>today()?r.until:''};
+
+/* ---------- later today ----------
+   ST.supps.snz[id] = "date|hour of the dose|hour to remind". It moves the reminder of that one dose, never its time. */
+function suppSnz(id,d){
+  const v=String(((ST.supps||{}).snz||{})[id]||'').split('|');
+  return v.length===3&&v[0]===(d||today())&&hm(v[1])!=null&&hm(v[2])!=null?{slot:v[1],at:v[2]}:null;
+}
+/* The dose waiting for an answer now: its hour, or null when there is none. */
+function suppWaiting(id,now){
+  const x=suppMine().find(y=>y.id===id), d=today();
+  if(!x||!suppDue(x,d)||suppTaken(id,d)!=null)return null;
+  const tm=suppSlotsOn(x,d)[suppDoneCount(id,d)], r=suppRem(id);
+  if(tm==null||!r.on||(r.until&&d<r.until))return null;
+  const n=now==null?new Date().getHours()*60+new Date().getMinutes():now;
+  return hm(tm)<=n?tm:null;
+}
+function suppSnooze(id,min,now){
+  const n=now==null?new Date().getHours()*60+new Date().getMinutes():now, tm=suppWaiting(id,n);
+  if(tm==null||!suppRepMins.includes(min))return null;
+  const s=suppEdit(), at=hmStr(n+min); s.snz=s.snz&&typeof s.snz==='object'?s.snz:{};
+  s.snz[id]=today()+'|'+tm+'|'+at;
+  return at;
 }

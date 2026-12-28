@@ -23,6 +23,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const o={};
   await p.screen("closeSheet();NAV=[];TAB='food';render();suppOwn()",'.soform');
   o.saveHidden=await p.page.evaluate(()=>document.querySelector('[data-save]').classList.contains('k-idle'));
+  /* what is not a name or a time is under folds since 28 Dec */
+  const unfold=()=>p.page.evaluate("document.querySelectorAll('.soform details').forEach(function(d){d.open=true})"); await unfold();
   /* the refusal first */
   await p.page.fill('#so_n','Reta');
   await p.page.click('label:has(#so_kind_weekdays)');
@@ -52,6 +54,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await p.page.evaluate('render()');
   o.redrawHidden=await p.page.evaluate(()=>['cycle','weekdays','prn'].every(k=>document.querySelector('[data-for="'+k+'"]').classList.contains('sohide')));
   o.prefill=await p.page.evaluate(()=>({n:document.querySelector('#so_n').value,amt:document.querySelector('#so_amt').value,every:document.querySelector('#so_every').value,kind:(document.querySelector('input[name="so_kind"]:checked')||{}).value}));
+  await unfold();
   await p.page.fill('#so_amt','2,5');
   await p.page.click('[data-save]');
   o.edited=await p.value("(function(){var d=suppCustom();return{n:d.length,id:d[0].id,amount:d[0].amount,done:suppDoneCount(d[0].id,today())}})()");

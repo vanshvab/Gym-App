@@ -102,7 +102,7 @@ const POS=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;c
   /* What Ivan saw on the pictures, measured: the lookup is a kit row with its icon at the rows' inset;
      the unit picker's chevron stands at the same trailing inset, not on the edge. */
   const q=await boot({lang:'uk',seed:'lifter',clock:DAY+'T14:10:00',page:{viewport:{width:390,height:844}}});
-  await q.screen("TAB='food';NAV=[];suppOwn()",'.soform');
+  await q.screen("TAB='food';NAV=[];suppOwn();soFoldOpen('dose')",'.soform');
   await t('the unit picker\'s chevron is drawn at the kit\'s 16 px trailing inset, and the value never runs under it',async()=>{
     const r=await q.page.evaluate(()=>{const s=document.querySelector('#so_unit'),c=getComputedStyle(s);
       return{app:c.appearance||c.webkitAppearance,pos:c.backgroundPositionX,pr:parseFloat(c.paddingRight),img:c.backgroundImage!=='none'}});
@@ -113,7 +113,7 @@ const POS=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;c
   await t('a limit reached is said in the scan box, at its height, with a way to try again; nothing is filled',async()=>{
     const p=await boot({lang:'en',seed:'lifter',clock:DAY+'T14:10:00',state:SIGNED,page:{viewport:{width:390,height:844}}});
     await p.page.route('**/api/ai/supp-label',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({off:true,reason:'consent'})}));
-    await p.screen("TAB='food';NAV=[];suppOwn()",'.soform');
+    await p.screen("TAB='food';NAV=[];suppOwn();soFoldOpen('dose')",'.soform');
     const h0=await p.page.evaluate(()=>document.querySelector('#so_scan>*').getBoundingClientRect().height);
     const [fc]=await Promise.all([p.page.waitForEvent('filechooser'),p.page.click('.soform button.soscan')]);
     await fc.setFiles(PHOTO);await p.page.waitForSelector('.soform .soscan.fail',{timeout:5000});
@@ -125,7 +125,7 @@ const POS=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;c
   await t('a photo of a medicine: said so in the scan box, nothing filled in, and the form still works by hand',async()=>{
     const p=await boot({lang:'en',seed:'lifter',clock:DAY+'T14:10:00',state:SIGNED,page:{viewport:{width:390,height:844}}});
     await p.page.route('**/api/ai/supp-label',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:'{"medicine":true,"items":[]}'})}));
-    await p.screen("TAB='food';NAV=[];suppOwn()",'.soform');
+    await p.screen("TAB='food';NAV=[];suppOwn();soFoldOpen('dose')",'.soform');
     const [fc]=await Promise.all([p.page.waitForEvent('filechooser'),p.page.click('.soform button.soscan')]);
     await fc.setFiles(PHOTO);await p.page.waitForSelector('.soform .soscan.fail',{timeout:5000});
     ok(/looks like a medicine/.test(await p.page.textContent('.soscan.fail')));is(await p.page.inputValue('#so_n'),'');
