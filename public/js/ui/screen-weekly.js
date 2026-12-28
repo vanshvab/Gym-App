@@ -71,27 +71,39 @@ const wkCard=(inner,cls)=>'<div class="k-list wk-card'+(cls?' '+cls:'')+'">'+inn
 /* ✓ or ! in a rounded square, the line with its number first, the names under it. */
 const wkLine=(ok,label,sub)=>'<div class="wk-li"><span class="wk-ic wk-'+(ok?'ok':'warn')+'" aria-hidden="true">'+(ok?icon('check',14):'!')+'</span>'+
   '<div class="wk-lt"><div class="wk-lh">'+esc(label)+'</div>'+(sub?'<div class="wk-ls">'+esc(sub)+'</div>':'')+'</div></div>';
-/* The change from the week before, as Strava shows it under each figure. */
-function wkChip(d,fmt){
-  if(d==null)return'';
-  const txt=d?(d>0?'▲ ':'▼ ')+fmt(Math.abs(d)):t('weekly.chipSame');
-  return'<span class="wk-chip" aria-label="'+esc(d?t(d>0?'weekly.chipUp':'weekly.chipDown',{v:fmt(Math.abs(d))}):t('weekly.chipSame'))+'">'+esc(txt)+'</span>';
+/* The change under each figure, as Strava shows it — but against the average of
+   the four weeks before, through cmpPeriod (domain/compare.js; the one rule for
+   every comparison, Ivan 15 Dec). The report's week starts on the person's own
+   day, so the days are moved to put its first day on a Monday and the rule's
+   week columns are exactly the report's weeks. Sets and time take no colour. */
+function wkCmp(f,key){
+  const off=Math.round((new Date(f.week)-new Date(weekStart(f.week)))/864e5), mv=d=>addDays(d,-off);
+  const series=[];
+  for(let i=-28;i<=6;i++){const d=addDays(f.week,i), v=statsTotals(d,d)[key];if(v>0)series.push({date:mv(d),v:v})}
+  const first=ST.sessions.reduce((m,x)=>x.date&&(!m||x.date<m)?x.date:m,'');
+  const c=cmpPeriod({series:series,period:{by:'w',cols:6},unit:key==='minutes'?'time':'sets',today:mv(addDays(f.to,1)),since:first?mv(first):undefined});
+  return c&&c.last&&c.last.from===mv(f.week)&&c.delta!=null?c:null;
+}
+function wkChip(c,fmt){
+  if(!c)return'';
+  const say=cmpSay(c,fmt).vs, d=Math.round(c.delta);
+  const txt=c.dir==='same'||!d?t('weekly.chipSame'):(d>0?'+':'−')+fmt(Math.abs(d));
+  return'<span class="wk-chip" aria-label="'+esc(say||'')+'">'+esc(txt)+'</span>';
 }
 const wkHm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
 
 /* ---------- the training week ---------- */
 function weeklyHeroHTML(f,prev,decs){
-  const T=statsTotals(f.week,f.to), P=statsTotals(prev.week,prev.to), had=P.sessions>0;
+  const T=statsTotals(f.week,f.to);
   const fig=(label,value,unit,chip)=>'<div class="wk-fig"><div class="wk-fl">'+esc(label)+'</div><div class="wk-fv">'+esc(value)+(unit?'<small>'+esc(unit)+'</small>':'')+'</div>'+chip+'</div>';
-  const plan=f.sessions.plan;
+  const plan=f.sessions.plan, cS=T.sets?wkCmp(f,'sets'):null;
   const figs='<div class="wk-figs">'+
-    fig(t('weekly.figWorkouts'),String(T.workouts),plan?'/'+plan:'',had?wkChip(T.workouts-P.workouts,String):'')+
-    fig(t('weekly.figTime'),T.minutes>0?wkHm(T.minutes):'—',T.minutes>0?t('weekly.hUnit'):'',had&&T.minutes>0&&P.minutes>0?wkChip(T.minutes-P.minutes,wkHm):'')+
-    fig(t('weekly.figSets'),String(T.sets),'',had?wkChip(T.sets-P.sets,String):'')+'</div>';
-  /* One sentence, the number first (WHOOP: "Over this 7-day period…"). */
-  const dS=T.sets-P.sets;
-  const say=!T.sets?t('weekly.noWorkouts'):(!had?t('weekly.setsFirst',{n:T.sets}):
-    t(dS>0?'weekly.setsMore':(dS<0?'weekly.setsLess':'weekly.setsSame'),{n:T.sets,d:Math.abs(dS)}));
+    fig(t('weekly.figWorkouts'),String(T.workouts),plan?'/'+plan:'',T.workouts?wkChip(wkCmp(f,'workouts'),String):'')+
+    fig(t('weekly.figTime'),T.minutes>0?wkHm(T.minutes):'—',T.minutes>0?t('weekly.hUnit'):'',T.minutes>0?wkChip(wkCmp(f,'minutes'),wkHm):'')+
+    fig(t('weekly.figSets'),String(T.sets),'',wkChip(cS,String))+'</div>';
+  /* One sentence, the number first (WHOOP: "Over this 7-day period…"), then what the rule allows to be said of it. */
+  const vs=cS&&cmpSay(cS,v=>String(Math.round(v))).vs;
+  const say=!T.sets?t('weekly.noWorkouts'):t('weekly.setsFirst',{n:T.sets})+(vs?' '+vs+'.':'');
   /* The seven days: sets each day, in the area's hue; a rest day a low grey step. */
   const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(f.week,i);return{d:d,n:statsTotals(d,d).sets}});
   const mx=Math.max(1,...days.map(x=>x.n));
@@ -224,7 +236,7 @@ function weeklyLiftsHTML(f){
     const dv=Math.round((x.now-x.prev)*10)/10;
     return uiRow({pic:exPic(exById(x.ex),36,{place:'report'}),label:esc(exTitle(x.ex)),
       sub:abbrMark(esc(t('weekly.e1rmL',{v:t('weekly.e1rm',{a:x.prev,b:x.now})}))),raw:true,cls:'wk-wrap',
-      end:'<span class="wk-badge'+(cls?' wk-'+cls:'')+'" aria-label="'+esc(t(WEEKLY_LIFT[st]))+'">'+esc((st==='up'?'↑ ':st==='down'?'↓ ':'= ')+(dv?t('weekly.kg',{v:fmtSigned(dv,1)}):t('weekly.chipSame')))+'</span>'});
+      end:'<span class="wk-badge'+(cls?' wk-'+cls:'')+'" aria-label="'+esc(t(WEEKLY_LIFT[st]))+'">'+esc(dv?t('weekly.kg',{v:fmtSigned(dv,1)}):t('weekly.chipSame'))+'</span>'});
   }).concat([uiRow({label:esc(t('weekly.liftsNote')),raw:true,cls:'wk-wrap wk-note'})])),aside);
 }
 function weeklyRecoveryHTML(f){
