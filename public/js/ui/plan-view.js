@@ -50,11 +50,15 @@ function viewPlanView(p){
   const exN=m.days.reduce((a,d)=>a+d.slots.length,0);
   const head='<div class="plvhead" data-st="'+st.s+'"><p class="sm plrow-sub">'+x.sub+'</p>'+
     '<p class="tiny muted" id="plvwhere">'+esc(where)+' · '+esc(t('train.planSub',{days:m.days.length,ex:exN}))+'</p>'+
-    (viewOf('plans.viewTapped',false)?'':'<p class="tiny muted" id="plvhint">'+esc(t('plans.viewHint'))+'</p>')+'</div>';
+'</div>';
   const days=m.days.map(function(d,di){
     const done=!m.plain&&dayDone(m,w,di);
-    return'<div class="plvday" data-day="'+di+'"><h3 class="k-sec">'+esc(dayBare(d.name)+(done?' ✓':''))+'</h3>'+
-      (d.slots.length?d.slots.map((_,si)=>plvCard(m,di,si,w,false)).join(''):'<p class="tiny muted">'+esc(t('dprog.empty'))+'</p>')+'</div>';
+    return'<div class="plvday" data-day="'+di+'">'+uiList(d.slots.length?d.slots.map(function(s,si){
+      const e=exById(s.exId)||{name:s.exId}, tk=exTrack(e), n=plannedSets(m,di,si,w), amt=plvAmount(s,tk);
+      return uiRow({raw:true,cls:'wk-wrap',attr:'data-ex="'+esc(s.exId)+'" data-slot="'+di+'.'+si+'"',pic:exPic(e,40,{fig:1}),label:esc(exTitle(s.exId)),
+        sub:esc([trackHasSets(tk)?t('plans.cardRest',{t:fmtDur(restFor(s))}):'',s.note||''].filter(Boolean).join(' · ')),
+        value:trackHasSets(tk)?t('progshare.sets',{n:n,r:amt}):amt,onclick:"planViewSlot('"+id+"',"+di+','+si+')'});
+    }):[uiRow({label:esc(t('dprog.empty')),raw:true})],dayBare(d.name)+(done?' ✓':''))+'</div>';
   }).join('');
   const undo=planViewChanged(m)?'<button type="button" class="k-btn" id="plvundo" aria-label="'+esc(t('plans.viewUndoL'))+'" onclick="planViewUndo()">'+icon('undo',20)+'</button>':'';
   const go1=!m.active&&!m.archived&&st.s!=='done'?uiBtn(t('train.planContinue'),"planDo('resume','"+id+"')",'primary grow',' id="plvgo"'):
@@ -75,20 +79,25 @@ function viewPlanView(p){
    functions (domain/plan-edit.js, meso.js) on the program itself, as the editor's do, and Cancel puts the program back from
    the picture taken when Edit opened (domain/plan-undo.js planShot / planPutBack), sessions and notes included. */
 function plvAmount(s,tk){return!trackHasReps(tk)?fmtLen(slotSec(s)):s.repLow===s.repHigh?String(s.repLow):s.repLow+'–'+s.repHigh}
-function plvCard(m,di,si,w,edit){
+/* One exercise on the edit screen, drawn the way the live workout draws one (ui/screen-train.js): the same header, the same
+   chips, the same set table and the same Add set / − Set under it, so editing a program looks and works like logging it.
+   Columns: the set, what was done in it last time, the reps it asks for (a tap opens the reps). */
+function plvCard(m,di,si,w){
   const s=m.days[di].slots[si], e=exById(s.exId)||{name:s.exId}, tk=exTrack(e), hs=trackHasSets(tk), n=hs?plannedSets(m,di,si,w):1;
-  const amt=plvAmount(s,tk), id=m.id, open=edit?"plvEditSlot("+di+','+si+')':"planViewSlot('"+id+"',"+di+','+si+')';
-  const rows=Array.from({length:n},(_,i)=>'<div class="plx-r"><span class="plx-n">'+(hs?i+1:'')+'</span>'+
-    (edit?'<button type="button" class="plx-v" onclick="'+open+'">'+esc(amt)+'</button>':'<span class="plx-v">'+esc(amt)+'</span>')+'</div>').join('');
-  return'<div class="plx'+(edit?' ed':'')+'" data-slot="'+di+'.'+si+'" data-ex="'+esc(s.exId)+'">'+
-    '<div class="plx-h">'+(edit?'<span class="plx-pic">'+exPic(e,40,{fig:1})+'</span><span class="plx-t"><b>'+esc(exTitle(s.exId))+'</b>':
-      '<button type="button" class="plx-hb" onclick="'+open+'"><span class="plx-pic">'+exPic(e,40,{fig:1})+'</span><span class="plx-t"><b>'+esc(exTitle(s.exId))+'</b>')+
-      (hs?'<small>'+esc(t('plans.cardRest',{t:fmtDur(restFor(s))}))+'</small>':'')+(s.note?'<small class="plx-note">'+esc(s.note)+'</small>':'')+'</span>'+
-      (edit?'<button type="button" class="iconbtn plain plx-more" aria-label="'+esc(t('plans.exActs',{name:exTitle(s.exId)}))+'" onclick="plvExMenu('+di+','+si+')">'+icon('more',20)+'</button>':'</button>')+'</div>'+
-    '<div class="plx-hd"><span>'+esc(hs?t('plans.colSet'):'')+'</span><span>'+esc(trackHasReps(tk)?t('plans.colReps'):t('plans.colTime'))+'</span></div>'+rows+
-    (edit&&hs?'<div class="plx-sets"><button type="button" class="k-btn sm" data-act="addset" onclick="plvSet('+di+','+si+',1)"'+(n>=SLOT_MAX?' disabled':'')+'>'+icon('plus',16)+' '+esc(t('plans.addSet'))+'</button>'+
-      '<button type="button" class="k-btn sm plx-drop" data-act="dropset" aria-label="'+esc(t('plans.dropSet'))+'" onclick="plvSet('+di+','+si+',-1)"'+(n<=1?' disabled':'')+'>'+icon('minus',18)+'</button></div>':'')+
-  '</div>';
+  const amt=plvAmount(s,tk), last=planLast(m,di,si), open="plvEditSlot("+di+','+si+')';
+  const prev=i=>{const x=last&&last.sets[i];return x?(trackHasReps(tk)?(+x.w>0?fmtNum(wShow(x.w,s.exId))+' × ':'')+x.reps:fmtLen(x.sec||0)):'—'};
+  return'<section class="exblock plxe" data-slot="'+di+'.'+si+'" data-ex="'+esc(s.exId)+'">'+
+    '<div class="exhead">'+uiExBtn({id:s.exId,size:34,place:'plan',cls:'exname',onclick:"go('ex',{id:'"+s.exId+"'})"})+
+      '<button type="button" class="iconbtn plain" aria-label="'+esc(t('plans.exReplace'))+'" onclick="plvExDo(\'replace\','+di+','+si+')">'+icon('repeat',20)+'</button>'+
+      '<button type="button" class="iconbtn plain plx-more" aria-label="'+esc(t('plans.exActs',{name:exTitle(s.exId)}))+'" onclick="plvExMenu('+di+','+si+')">'+icon('more',22)+'</button></div>'+
+    '<div class="exchips">'+(hs?'<button type="button" class="chipbtn" onclick="'+open+'">'+icon('timer',16)+'<span>'+esc(t('plans.cardRest',{t:fmtDur(restFor(s))}))+'</span></button>':'')+
+      '<button type="button" class="chipbtn" onclick="'+open+'">'+icon('note',16)+'<span>'+esc(s.note?s.note:t('plans.noteChip'))+'</span></button></div>'+
+    '<div class="sets plsets"><div class="sethead"><span>'+esc(t('plans.colSet'))+'</span><span>'+esc(t('plans.colPrev'))+'</span><span>'+esc(trackHasReps(tk)?t('plans.colReps'):t('plans.colTime'))+'</span></div>'+
+      Array.from({length:n},(_,i)=>'<div class="setrow"><span class="n">'+(i+1)+'</span><div class="prev">'+esc(prev(i))+'</div>'+
+        '<button type="button" class="plx-v" aria-label="'+esc(t('plans.repsOf',{n:i+1}))+'" onclick="'+open+'">'+esc(amt)+'</button></div>').join('')+'</div>'+
+    (hs?'<div class="row plx-sets"><button type="button" class="btn sm grow" data-act="addset" onclick="plvSet('+di+','+si+',1)"'+(n>=SLOT_MAX?' disabled':'')+'>'+icon('plus',16)+esc(t('plans.addSet'))+'</button>'+
+      (n>1?'<button type="button" class="btn sm" data-act="dropset" aria-label="'+esc(t('train.dropSetA'))+'" onclick="plvSet('+di+','+si+',-1)">'+esc(t('train.dropSet'))+'</button>':'')+'</div>':'')+
+  '</section>';
 }
 
 /* The edit screen. PLE: the program's picture when Edit opened, to put back on Cancel. Memory only, as the undo is. */
@@ -150,10 +159,10 @@ function viewPlanEdit(p){
   if(!PLE||PLE.id!==id)PLE={id:id,a:planShot(m)};   // after a reload the picture starts again from here
   const w=viewWeek(m), changed=plvEditChanged();
   const days=m.days.map((d,di)=>'<div class="plvday" data-day="'+di+'"><h3 class="k-sec">'+esc(dayBare(d.name))+'</h3>'+
-    d.slots.map((_,si)=>plvCard(m,di,si,w,true)).join('')+
-    '<button type="button" class="k-btn plx-add" data-act="addex" onclick="plvAddEx('+di+')">'+icon('plus',16)+' '+esc(t('plans.addEx'))+'</button></div>').join('');
+    d.slots.map((_,si)=>plvCard(m,di,si,w)).join('')+
+    '<button type="button" class="btn block" data-act="addex" onclick="plvAddEx('+di+')">'+icon('plus',18)+esc(t('plans.addEx'))+'</button></div>').join('');
   return uiScreen({back:'plvEditCancel()',compact:true,title:t('plans.editTitle'),
     right:'<button type="button" class="k-btn ghost sm'+(changed?'':' k-idle')+'" id="plesave"'+(changed?'':' aria-hidden="true" tabindex="-1"')+' onclick="plvEditSave()">'+esc(t('plans.editSave'))+'</button>',
-    body:uiStack('<p class="tiny muted">'+esc(t('plans.editHow'))+'</p>',days,
+    body:uiStack(days,
       uiList([uiRow({raw:true,label:esc(t('plans.editMore')),sub:esc(t('plans.editMoreSub')),chev:true,onclick:"go('mesoEdit',{id:'"+id+"'})"})]))});
 }

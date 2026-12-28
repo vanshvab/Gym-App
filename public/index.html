@@ -4314,24 +4314,13 @@ video.exvid-frame{object-fit:cover;background:var(--tile-2)}
    rows; on the edit screen the reps are buttons and a set is added or taken off under the card. */
 .plvday{display:grid;gap:var(--sp-3)}
 .plvday>.k-sec{margin:0}
-.plx{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4)}
-.plx-h{display:flex;align-items:center;gap:var(--sp-3)}
-.plx-hb{display:flex;align-items:center;gap:var(--sp-3);flex:1;min-width:0;min-height:44px;color:var(--fg);font:inherit;text-align:left;background:none;border:0;padding:0}
-.plx-pic{flex:none;display:flex}
-.plx-t{display:grid;gap:2px;flex:1;min-width:0}
-.plx-t b{font-size:var(--fs-md);font-weight:600;overflow-wrap:anywhere}
-.plx-t small{color:var(--fg-2);font-size:var(--fs-sm)}
-.plx-more{flex:none}
-.plx-hd,.plx-r{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:var(--sp-3)}
-.plx-hd{margin-top:var(--sp-3);padding-bottom:var(--sp-1);color:var(--fg-2);font-size:var(--fs-sm);border-bottom:1px solid var(--line)}
-.plx-r{min-height:40px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.plx-r:last-of-type{border-bottom:0}
-.plx-n{color:var(--fg-2)}
-.plx-v{justify-self:start;display:flex;align-items:center;justify-content:center;min-height:40px;color:var(--fg);font:inherit;background:none;border:0;padding:0}
-.plx.ed .plx-v{min-width:88px;padding:0 var(--sp-3);border-radius:10px;background:var(--tile-2);text-align:center}
-.plx-sets{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}
-.plx-sets>.k-btn{flex:1}.plx-sets>.plx-drop{flex:0 0 56px;padding:0}
-.plx-add{width:100%}
+.plsets .sethead,.plsets .setrow{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr)}
+.plsets{margin-top:10px}
+.plsets .sethead>span:nth-child(n+2){text-align:center;display:block;padding-right:0}
+.plsets .setrow .n{display:flex;align-items:center;justify-content:center;color:var(--fg-2)}
+.plsets .plx-v{height:40px;border-radius:9px;border:1.5px solid var(--line-strong);background:transparent;color:var(--fg);
+  font:inherit;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.plsets .plx-v:active{background:var(--ctl)}
 .pesh h3{margin:0;font-size:var(--fs-lg);line-height:1.2;overflow-wrap:anywhere}
 .peshpic{flex:none;padding:0;border-radius:24%}
 .peshhow{display:inline-flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg-2);font-size:var(--fs-sm)}
