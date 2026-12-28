@@ -349,7 +349,8 @@ const UK_ALLOWED=new Set([
   'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
   'GPS','Bluetooth',        // the phone's position and the radio the sensors use: the same word in every language
   'Connect',                // Garmin Connect, the name of the source the watch's figures come from
-  'KICKR','CORE','HRM-Dual',   // the seeded trainer and strap (nd-trn-*): devices are named as their maker names them
+  'KICKR','CORE','HRM-Dual',
+  'Slopes',                 // the ski app a day's runs are read from, by its own name (ui/snow.js)   // the seeded trainer and strap (nd-trn-*): devices are named as their maker names them
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',

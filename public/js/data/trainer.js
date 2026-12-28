@@ -201,7 +201,7 @@ function trnBeat(){
     }
   }
   const hold=on&&Object.values(TRNM.dev).some(x=>x.st==='on');
-  if(hold!==TRNM.hold){TRNM.hold=hold;if(B.hold)Promise.resolve(B.hold(hold,hold?trnHoldWords():null)).catch(()=>{})}
+  if(hold!==TRNM.hold){TRNM.hold=hold;if(B&&B.hold)Promise.resolve(B.hold(hold,hold?trnHoldWords():null)).catch(()=>{})}
   if(typeof trnDraw==='function')trnDraw(live);
   const st=trnStatus().map(x=>x.id+x.st).join(); if(st!==TRNM.sts){TRNM.sts=st;trnSay()}      // fell silent, or speaks again
 }
