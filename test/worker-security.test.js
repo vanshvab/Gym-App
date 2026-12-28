@@ -236,7 +236,7 @@ t('the database never holds a sign-in code anyone could read',async()=>{
   is(row.code,'','the old plain-text column stays empty');
   ok(!Object.values(row).some(v=>String(v)===code),'no column holds the code');
   ok(/^[0-9a-f]{64}$/.test(row.code_hash),'only a hash is kept');
-  const r=await W.call('POST','auth/verify',{email:'ivan@example.no',code});
+  const r=await W.join(W.call('POST','auth/verify',{email:'ivan@example.no',code,date:1}));
   is(r.status,200,'and the code from the letter still signs in'); ok(r.data.token);
   is((await W.call('POST','auth/verify',{email:'ivan@example.no',code})).status,401,'once');
 });
@@ -251,7 +251,7 @@ t('asking for a new code retires the previous one (only one code is ever live)',
   /* Force the tie that used to make it random. */
   W.DB.db.prepare('UPDATE login_codes SET created_at=(SELECT MAX(created_at) FROM login_codes) WHERE email=?').run(e);
   if(first.code!==second.code)is((await W.call('POST','auth/verify',{email:e,code:first.code})).status,401,'the older code no longer works');
-  is((await W.call('POST','auth/verify',{email:e,code:second.code})).status,200,'the newest one does');
+  is((await W.join(W.call('POST','auth/verify',{email:e,code:second.code,date:1}))).status,200,'the newest one does');
   const page=await W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
     headers:{'content-type':'application/x-www-form-urlencoded'},body:'t='+first.token}));
   is(page.status,401,'and neither does the older letter\'s link');
@@ -270,7 +270,7 @@ t('after 15 wrong codes in a day even the right one is refused',async()=>{
   is(r.status,429,'the 16th try, right or not');
   ago(W,e,25*3600*1000);
   await W.call('POST','auth/request',{email:e});
-  is((await W.call('POST','auth/verify',{email:e,code:M.last().code})).status,200,'a day later it works again');
+  is((await W.join(W.call('POST','auth/verify',{email:e,code:M.last().code,date:1}))).status,200,'a day later it works again');
 });
 
 t('no more than 12 codes a day to one address',async()=>{
@@ -302,6 +302,7 @@ t('the letter link opens a page without the code, signs in once, and never puts 
   const page=await W.fetchRaw(new Request('https://overhuman.app/login?t='+token));
   const html=await page.text();
   is(page.status,200); ok(!html.includes(code),'the code is not printed on the page');
+  W.DB.db.prepare("INSERT INTO users (id,email,handle,created_at) VALUES ('u-ivan','ivan@example.no','ivan',1)").run();      // an account that exists; a new address: test/adults-only.test.js
   const post=()=>W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
     headers:{'content-type':'application/x-www-form-urlencoded'},body:'t='+token}));
   const sessions=()=>W.DB.db.prepare('SELECT COUNT(*) n FROM sessions').get().n;
@@ -568,7 +569,7 @@ t('a sign-in link posted from another site does not sign the browser in',async()
   is(W.DB.db.prepare('SELECT used_at FROM login_codes').get().used_at,null,'the link is not spent');
   const own=await post({'sec-fetch-site':'same-origin','origin':'https://overhuman.app'});
   is(own.status,303,'the person opening their own letter still signs in');
-  ok(/^\/\?signin=/.test(own.headers.get('location')||''));
+  ok(/^\/\?signin_new=email$/.test(own.headers.get('location')||''),'and a new address goes on to the date of birth');
   is(sessions(),before,'no session until the app trades the code');
 });
 (async()=>{

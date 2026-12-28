@@ -11,6 +11,7 @@
 
    A push that comes back 404/410 means the phone dropped the subscription
    (app removed, permission withdrawn): the row is deleted, nothing retried. */
+import { ageGate } from './age.js';
 import { once } from './lib/db.js';
 import { recs } from './input.js';
 
@@ -178,6 +179,7 @@ export async function notify(env, userId, msg, origin) {
     await pushTables(env);
     const { results } = await env.DB.prepare('SELECT * FROM push_subs WHERE user_id = ?1').bind(userId).all();
     if (!results || !results.length) return;
+    if (await ageGate(env, userId) === 'age.under18') return;       // 18 and over: the app is stopped, so it does not call
     const st = await env.DB.prepare('SELECT * FROM push_settings WHERE user_id = ?1').bind(userId).first();
     let hour = 12; try { if (st) hour = localNow(st.tz).hour; } catch (e) {}
     const g = gate(st, msg.kind, hour);

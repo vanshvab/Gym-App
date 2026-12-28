@@ -110,7 +110,7 @@ analytics, no payments. Contact: hello@overhuman.app.
     explanations: is the "not medical advice" section enough to keep the app
     outside the Medical Device Regulation (EU 2017/745), and do supplement texts
     raise marketing-law issues (health claims, Reg. 1924/2006)?
-22. Age: the app opens at 16 (Ivan, 15 Dec 2026). Replaced by section 11.
+22. Age: the app is for people 18 and over (Ivan, 28 Dec 2026). Section 11 is from before it.
 
 ## 9. Operations
 
@@ -136,6 +136,8 @@ the spec (its L2 was the owner's count view, which Ivan dropped):
   partners are shown, and does it need more qualification?
 
 ## 11. Opening the app at 16 (15 Dec 2026)
+
+**Since 28 Dec 2026 the app is for people 18 and over (Ivan): the questions below about 16–17-year-olds have no subject.**
 
 Ivan approved 16+ on 15 Dec 2026 («переводь на 16+, я не проти … будемо спиратися на цю практику»), on the research in
 `docs/legal/age-16-research.md` (section D is the source of these questions). What is built: an "I am 16 or over"

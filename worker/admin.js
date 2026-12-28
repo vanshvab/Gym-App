@@ -48,7 +48,7 @@ import { json, fail } from './lib/http.js';
 import { sha256Hex, uid } from './lib/crypto.js';
 import { garminConfig } from './garmin.js';
 import { guardLimits } from './ai-guard.js';
-import { ageYears, AGE } from './age.js';
+import { ageYears, ageCounts, AGE } from './age.js';
 import { ERASE } from './account.js';
 import { isReviewId } from './review.js';
 
@@ -255,6 +255,7 @@ async function growth(env) {
     signin: { google: google.n || 0, email: Math.max(0, (total.n || 0) - (google.n || 0)) },
     consents: Object.fromEntries(cons.map(c => [c.kind, { yes: c.yes || 0, answered: c.n || 0 }])),
     invited: invited.n || 0,
+    ages: await ageCounts(env),
   };
 }
 

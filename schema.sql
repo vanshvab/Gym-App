@@ -391,8 +391,8 @@ CREATE TABLE IF NOT EXISTS consents (
   PRIMARY KEY (user_id, kind)
 );
 
--- The account's age (worker/age.js; the app is 16+, some things 18+). `decl`
--- 1 = "I am 16 or over", 0 = "I am under 16"; the date of birth when known.
+-- The account's age (worker/age.js; the app is 18+). `decl` is the answer of
+-- before 28 Dec 2026: 1 = "I am 16 or over", 0 = "I am under 16"; the date of birth decides.
 -- A date under 18 is never moved older by the client. Created by the Worker.
 CREATE TABLE IF NOT EXISTS account_age (
   user_id  TEXT PRIMARY KEY,

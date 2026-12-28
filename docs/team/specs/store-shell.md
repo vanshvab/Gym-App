@@ -25,7 +25,7 @@ window.OverhumanShell = {
 - Without `appleSignIn`, `appleLogo` or the server's secrets, the App Store app shows the code by email alone, no Google.
 - Google's page refuses to open inside a web view: `/api/auth/google/start` has to open in the system's sign-in window
   (ASWebAuthenticationSession, Custom Tabs) and `/?signin=…` come back into the app.
-- `ageRange` missing, rejected or declined: the app asks "Are you 16 or over?" itself, as in a browser. What it says only
+- `ageRange` missing, rejected or declined: the app asks the date of birth itself, as in a browser (the app is 18 and over since 28 Dec). What it says only
   closes things: the younger of it and the account's own date wins. The server keeps one of three words, never the range.
 - The shell alone can do the rest Apple describes for places with age laws (Declared Age Range, PermissionKit): read
   `requiredRegulatoryFeatures`, and after a significant change show `showSignificantUpdateAcknowledgment` to an adult or ask a

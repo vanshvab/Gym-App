@@ -29,6 +29,7 @@
    the summaries are stored, deduplicated, and turned into records after the
    answer (waitUntil) and by the cron for anything left over.            */
 
+import { ageGate } from './age.js';
 import { randomHex, sha256Raw, sha256Hex, b64url, sameHex, uid, sealText, openText } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
@@ -488,7 +489,9 @@ export async function garminProcess(env, origin) {
       await env.DB.prepare('UPDATE garmin_events SET attempts = attempts + 1 WHERE id = ?1').bind(ev.id).run();
       const it = JSON.parse(ev.payload || '{}');
       const conn = await env.DB.prepare("SELECT user_id, permissions FROM garmin_connections WHERE garmin_user_id = ?1 AND status = 'active'").bind(ev.garmin_user_id).first();
-      if (conn) await capture(env, conn.user_id, ev.kind, it);
+      /* 18 and over (worker/age.js): a stopped account takes in nothing. */
+      const open = conn && await ageGate(env, conn.user_id) !== 'age.under18';
+      if (open) await capture(env, conn.user_id, ev.kind, it);
       if (ev.kind === 'dereg') { if (conn) await release(env, conn.user_id, origin, { fromGarmin: true }); }
       else if (ev.kind === 'perm') {
         if (conn) {
@@ -498,7 +501,7 @@ export async function garminProcess(env, origin) {
           if (gone.length) await purge(env, conn.user_id, gone);
         }
       }
-      else if (conn && CAT_OF[ev.kind] && permitted(conn, CAT_OF[ev.kind])) {
+      else if (open && CAT_OF[ev.kind] && permitted(conn, CAT_OF[ev.kind])) {
         const r = garminNormalize(ev.kind, it);
         if (r) {
           if (r.kind === 'stress') await bbWakeFor(env, conn.user_id, 'garmin_starter', r);

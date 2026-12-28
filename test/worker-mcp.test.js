@@ -267,7 +267,7 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
   });
   await t('an account of unknown age cannot connect, and one found to be under 18 later gets no answers',async()=>{
     const dee=W.user('dee','Dee',{age:false}), id=async()=>{const k=pkce();const a=await raw('/oauth/authorize?'+new URLSearchParams({response_type:'code',client_id:client,redirect_uri:CB,code_challenge:k.c,code_challenge_method:'S256'}),{redirect:'manual'});return/claude=(\w+)/.exec(a.headers.get('location'))[1]};
-    const r=await W.call('POST','claude/decide',{id:await id(),allow:true,terms:2},dee); is([r.status,r.data.error],[403,'claude.born']);
+    const r=await W.call('POST','claude/decide',{id:await id(),allow:true,terms:2},dee); is([r.status,r.data.error.code],[403,'age.ask']);
     await W.call('POST','age',{decl:true,born:1990},dee); const tk=(await signIn(dee)).data.access_token;
     ok(!(await call(tk,'get_overview')).isError); W.DB.db.prepare('UPDATE account_age SET born=? WHERE user_id=?').run(new Date().getUTCFullYear()-16,dee.id);
     ok(/18 and over/.test(await err(tk,'get_overview')));
