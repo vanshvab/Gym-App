@@ -31,6 +31,9 @@ function cardioOpen(o){
   if(smoRun()){openRun();return}
   o=o||{}; const one=o.mode?cardioOf(o.mode):[];
   if(o.k||one.length===1)go('cready',Object.assign({},o,{k:o.k||one[0].k}));
+  /* A sport's Start goes straight to the start, with the kind last chosen there (outdoors at first), as Strava and Apple's Workout do;
+     the kind is changed on that same screen (store screens, 28 Dec). The pick list stays one tap away. */
+  else if(one.length>1)go('cready',Object.assign({},o,{k:cardioPicked(o.mode).k,pick:1}));
   else go('cstart',Object.assign(o.mode?{mode:o.mode}:{},o.plan?{plan:o.plan}:{},o.put?{put:o.put}:{}));   // plan: a workout of the calendar started now; put: one of the library, written when its clock starts
 }
 const cardioTscLabel=()=>t(smoRun()&&smoRun().c?'cardio.running':'cardio.start');
@@ -61,14 +64,16 @@ function cardioPicked(mode){
   return all.find(c=>c.k===v)||(mode&&all.find(c=>c.at.indexOf('out')>=0||c.at.indexOf('pool')>=0))||all[0];
 }
 function cardioPick(mode,k){viewSet(cardioPickKey(mode),k);haptic('tap');render()}
+/* The kind changed from the start screen: chosen, and back to that start. */
+function cardioRePick(mode,k){viewSet(cardioPickKey(mode),k);haptic('tap');back()}
 function cardioPlaceSet(p){viewSet('cardio.place',p);render()}
 function viewCardioStart(p){
   const mode=p&&cardioOf(p.mode).length?p.mode:'', all=mode?cardioOf(mode):cardioAt(cardioPlaceNow()), on=cardioPicked(mode).k;
   return uiScreen({title:t('cardio.title'),body:'<div class="k-stack">'+
       (mode?'':uiSeg({id:'cd_place',label:t('cardio.place'),items:CARDIO_PLACES.map(x=>[x,t(CARDIO_WHERE[x])]),cur:cardioPlaceNow(),act:'cardioPlaceSet({v})'}))+
       '<div class="cd-grid" role="group" aria-label="'+esc(t('cardio.title'))+'">'+all.map(c=>'<button type="button" class="cd-tile"'+sportAttr(c.fam)+' data-k="'+c.k+'" aria-pressed="'+(c.k===on)+
-        '" onclick="cardioPick(\''+mode+'\',\''+c.k+'\')">'+cardioFig(c.k)+'<b>'+esc(cardioName(c.k))+'</b></button>').join('')+'</div></div>',
-    bar:cardioBtn(on,t('cardio.next'),"go('cready',{k:'"+on+"',mode:'"+mode+"'"+(p&&p.plan?",plan:"+calArg(p.plan):'')+(p&&p.put?",put:"+calArg(p.put):'')+"})",'cd_next')});
+        '" onclick="'+(p&&p.ready?'cardioRePick':'cardioPick')+'(\''+mode+'\',\''+c.k+'\')">'+cardioFig(c.k)+'<b>'+esc(cardioName(c.k))+'</b></button>').join('')+'</div></div>',
+    bar:p&&p.ready?'':cardioBtn(on,t('cardio.next'),"go('cready',{k:'"+on+"',mode:'"+mode+"'"+(p&&p.plan?",plan:"+calArg(p.plan):'')+(p&&p.put?",put:"+calArg(p.put):'')+"})",'cd_next')});
 }
 
 /* ---------- before the start ---------- */
@@ -86,9 +91,11 @@ function cardioKcalWay(){
   return EA_HR[SEX()]&&ageNow()>=EA_HR.ADULT?'cardio.byHr':'cardio.byTime';
 }
 function viewCardioReady(p){
-  const d=cardioDef((p||{}).k)||CARDIO[0], k=d.k, src=smoSource(), link=cardioLink(Object.assign({},p,{k:k})), way=cardioKcalWay();
+  p=p||{}; const many=p.pick&&p.mode&&cardioOf(p.mode).length>1, d=(p.pick&&p.mode?cardioPicked(p.mode):cardioDef(p.k))||CARDIO[0], k=d.k, src=smoSource(), link=cardioLink(Object.assign({},p,{k:k})), way=cardioKcalWay();
   const from=(l,v,sub,name)=>uiRow({raw:true,label:esc(t(l)),sub:sub?esc(sub):'',end:v?'<span class="k-value"'+(name?' translate="no"':'')+'>'+esc(v)+'</span>':''});
   return uiScreen({title:t('cardio.before'),body:'<div class="k-stack cd-ready">'+cardioHead(k,t(link.draft?'cardio.into':CARDIO_WHERE[cardioWhere(k,p.mode)]))+
+      (many?uiList([uiRow({raw:true,pic:uiPic(smoIc(p.mode)),label:esc(t('cardio.kind')),value:cardioName(k),chev:true,attr:'id="cd_kind"',
+        onclick:"go('cstart',{mode:'"+p.mode+"',ready:1})"})]):'')+
       uiList([src?uiRow({raw:true,pic:uiPic('watch'),label:'<span translate="no">'+esc(src)+'</span>',sub:esc(garminRowSub()),value:t('cardio.afterSync'),onclick:"go('garmin')"}):
         uiRow({raw:true,pic:uiPic('watch'),label:esc(t('cardio.watch')),sub:esc(t('cardio.watchNo')),end:'<span class="cd-connect">'+esc(t('cardio.connect'))+'</span>',onclick:'connectOpen()'})],t('cardio.conn'))+
       uiList([from('cardio.time',t('cardio.phone')),

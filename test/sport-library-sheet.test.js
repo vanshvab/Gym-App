@@ -41,24 +41,24 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       eq(await E(()=>calList().map(x=>[x.date,x.sport])),[['2027-01-01','bike']]);
     });
     await t('['+lang+'] Start now: on today, and the run it starts is that workout',async()=>{
-      await run('run');await ready(2);await pg.click('#calw_now');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_next');await pg.click('#cd_start');
+      await run('run');await ready(2);await pg.click('#calw_now');await pg.click('#cd_kind');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_start');
       const r=await E(()=>[calList().map(x=>x.date),smoRun()&&smoRun().c.plan===calList()[0].id]);eq(r,[['2026-12-28'],true]);
       await E(()=>{smoRunClear();NAV=[];render()});
     });
     await t('['+lang+'] Start now and then Back: nothing is written, and Back brings the card again',async()=>{
-      await run('run');await ready(2);await pg.click('#calw_now');eq(await top(),'calAdd>cstart');
+      await run('run');await ready(2);await pg.click('#calw_now');eq(await top(),'calAdd>cready');
       await E(()=>navBack());await pg.waitForTimeout(400);
       eq(await E(()=>[calList().length,!!document.querySelector('.sheet #calw_now')]),[0,true]);
     });
     await t('['+lang+'] Start now on a workout already on today runs that one: no second copy',async()=>{
       await run('run');await ready(3);await pg.click('.sheet .k-row:nth-child(1)');   // Today
-      await E(()=>{NAV=[];render()});await ready(3);await pg.click('#calw_now');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_next');await pg.click('#cd_start');
+      await E(()=>{NAV=[];render()});await ready(3);await pg.click('#calw_now');await pg.click('#cd_kind');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_start');
       eq(await E(()=>[calList().length,smoRun().c.plan===calList()[0].id]),[1,true]);await E(()=>{smoRunClear();NAV=[];render()});
     });
     await t('['+lang+'] every week for 4 weeks holds for Start now too',async()=>{
       await run('run');await pg.click('#sportplan .k-row');await E(()=>calAddRep(4));await pg.click('.cal-tpl:nth-child(1)');
       if(!await E(()=>!!document.querySelector('#calw_rep')))throw new Error('the weeks are not said on the card');
-      await pg.click('#calw_now');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_next');await pg.click('#cd_start');
+      await pg.click('#calw_now');await pg.click('#cd_kind');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_start');
       eq(await E(()=>calList().map(x=>x.date).sort()),['2026-12-28','2027-01-04','2027-01-11','2027-01-18']);await E(()=>{smoRunClear();NAV=[];render()});
     });
     await t('['+lang+'] a saved workout: its card puts it on today; removed meanwhile, the card closes and says so',async()=>{
@@ -91,7 +91,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await run('bike');await E(()=>{calPut({date:today()},stwFromTpl('endurance','bike'));NAV=[];render()});
       const name=await E(()=>calName(calList()[0]));
       if(!(await pg.textContent('#cd_entry')).includes(name))throw new Error('Start does not name the plan: '+await pg.textContent('#cd_entry'));
-      await pg.click('#cd_entry');eq(await E(()=>[NAV[NAV.length-1].screen,NAV[NAV.length-1].params.plan===calList()[0].id,cardioPicked('bike').k]),['cstart',true,'ride']);
+      await pg.click('#cd_entry');eq(await E(()=>[NAV[NAV.length-1].screen,NAV[NAV.length-1].params.plan===calList()[0].id,cardioPicked('bike').k]),['cready',true,'ride']);
       await E(()=>{NAV=[];render();go('calItem',{id:calList()[0].id})});await pg.click('#calitem_go');
       eq(await E(()=>NAV[NAV.length-1].params.plan===calList()[0].id),true);await E(()=>{NAV=[];render()});
     });
@@ -116,6 +116,27 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
         return[col('.actlist'),col('[onclick*="go(\'zones\'"]')>col('.actlist'),!!document.querySelector('#sportgo #cd_entry')]});
       if(!(r[0]>=0&&r[1]&&r[2]))throw new Error(JSON.stringify(r));
       await pg.setViewportSize({width:390,height:844});await E(()=>{DKS_ON=true;ST.activities=[];save()});
+    });
+    /* From the store screens of TrainerRoad, MySwimPro, Garmin Coach and TrainingPeaks (28 Dec, Ivan: «щоб кожна дія… підтверджувалося»). */
+    await t('['+lang+'] today’s planned ride has its Start in its own card, and the page has no second Start under it',async()=>{
+      await run('bike');await E(()=>{calPut({date:today()},stwFromTpl('endurance','bike'));NAV=[];render()});
+      eq(await E(()=>[!!document.querySelector('.cal-head #cd_entry'),document.querySelectorAll('#cd_entry').length,document.querySelectorAll('#sportgo .k-btn.primary').length,document.querySelectorAll('#view .k-btn.primary').length]),[true,1,0,1]);
+    });
+    await t('['+lang+'] what comes next stands under Start, above planning ahead',async()=>{
+      await run('bike');await E(()=>{calPut({date:addDays(today(),2)},stwFromTpl('endurance','bike'));NAV=[];render()});
+      const y=await E(()=>{const r=[...document.querySelectorAll('#view .k-row')].find(e=>/calItem/.test(e.getAttribute('onclick')||''));return[r?Math.round(r.getBoundingClientRect().top):null,Math.round(document.querySelector('#sportlog').getBoundingClientRect().top),Math.round(document.querySelector('#sportplan').getBoundingClientRect().top)]});
+      if(y[0]==null||!(y[1]<y[0]&&y[0]<y[2]))throw new Error('next row not between Start and planning: '+y);
+    });
+    await t('['+lang+'] a day done carries a tick in the week; a day only planned does not',async()=>{
+      await run('run');await E(()=>{ST.activities=[];addAct({type:'run',dist:8,dur:45,date:today()});calPut({date:addDays(today(),2)},stwFromTpl('threshold','run'));save();NAV=[];render()});
+      eq(await E(()=>{const c=d=>document.querySelector('.calb-c[data-d="'+d+'"] .calb-n');return[!!(c(today())&&c(today()).matches('.ok')&&c(today()).querySelector('svg')),!!(c(addDays(today(),2))&&c(addDays(today(),2)).matches('.ok'))]}),[true,false]);
+      await E(()=>{ST.activities=[];save()});
+    });
+    await t('['+lang+'] once on tomorrow, its card says so in place of Tomorrow and opens that workout: no second copy',async()=>{
+      await run('run');await ready(3);await pg.click('#calw_tom');eq(await E(()=>calList().length),1);
+      await E(()=>{NAV=[];render()});await ready(3);
+      eq(await E(()=>[!!document.querySelector('#calw_tom .cal-on'),!!document.querySelector('#calw_today .cal-on')]),[true,false]);
+      await pg.click('#calw_tom');eq([await E(()=>calList().length),await E(()=>NAV[NAV.length-1].screen)],[1,'calItem']);
     });
     await t('['+lang+'] no page errors',async()=>eq(errs,[]));
     await P.close();
