@@ -17,7 +17,9 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - The number in `worker/admin.js` `syncConsentV` is not the next version of this question: it belongs to a wording that says the owner can open the
   copy on request, and is set together with it (`test/worker-admin-gate.test.js`).
 - Merge with `pr/store-consent-1224`: both change `CONSENT_V`, `consentRead` and the consent tests.
-- The safety screen before the first workout is on the local branch `pr/safety-first-1228`, not published: it waits for Ivan's word.
+- The safety screen before the first workout (Ivan said yes, 28 Dec): `ui/safety.js` `safetyFirst(run)` stands at the head of every
+  function that begins a workout; `test/safety-first.test.js` finds a new one without it, and a new writer of a draft or a running clock.
+  Other words in substance: raise `SAFETY_V`, and everyone is asked again at their next workout.
 
 ## 28 Dec — ci: a pull request runs the tests of its own change, on as many machines as they need (Ivan: «Щось надто довго ці перевірки тривають … Покращ, оптимізуй. Зроби професійним», «під кожну фічу різні перевірки»)
 - Measured first (242 runs, 25–27 Dec): 155 of 158 pull-request runs were the whole suite (834 files, ~164 machine-minutes, ten shards); the account runs 20 jobs at once (GitHub Free), so two pull requests filled it and the rest queued: median 30 min from push to verdict, 60–90 on the night of 27 Dec, the one-line job `ci` itself waited up to 24 min for a machine. 50 cancelled runs had burned 18 % of the machine time.

@@ -38,7 +38,7 @@ const CONSENT_K={
   ai:['consent.ai.title','consent.ai.lead','consent.ai.what','consent.ai.who','consent.ai.without',null,'consent.ai.yes','consent.ai.no']};
 const CONSENT_COPY={train:['consent.copy.train','consent.copy.trainT'],injury:['consent.copy.injury','consent.copy.injuryT'],watch:['consent.copy.watch','consent.copy.watchT'],
   body:['consent.copy.body','consent.copy.bodyT'],food:['consent.copy.food','consent.copy.foodT'],prof:['consent.copy.prof','consent.copy.profT'],you:['consent.copy.you','consent.copy.youT']};
-/* An icon in the hue of the area it belongs to. */
+/* An icon in the hue of the area it belongs to (also ui/safety.js). */
 const cnIcon=(ic,hue)=>'<span class="k-ic'+(hue?' cn-'+hue:'')+'" aria-hidden="true">'+icon(ic,20)+'</span>';
 /* Everything the copy holds (domain/copy-list.js). Asked again: what the older list did not name comes first. */
 function consentCopyList(again){

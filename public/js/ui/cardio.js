@@ -129,6 +129,7 @@ function viewCardioReady(p){
 /* Finished on the machine already, with nothing started here: straight to the result, its figures from the display. */
 function cardioFinished(k){cardioBegin(k,true)}
 function cardioBegin(k,over){
+  if(safetyFirst(()=>cardioBegin(k,over)))return;       // before anything is written, the calendar's entry included
   const p=Object.assign({},NAV.length?NAV[NAV.length-1].params||{}:{});
   if(p.put&&!p.plan&&!smoRun())p.plan=calPutNow(p.put)||undefined;   // a workout of the library: on today only now that it starts (ui/screen-cal.js)
   if(!smoRun()&&!(over?cardioAfter:cardioStart)(k,Object.assign({at:cardioWhere(k,p.mode),plan:p.plan},cardioLink(Object.assign({},p,{k:k})))))return;

@@ -74,6 +74,7 @@ tech        public/js/data/pulse.js
 tech        public/js/data/consent.js
 tech        public/js/data/research.js
 tech        public/js/ui/screen-consent.js
+tech        public/js/ui/safety.js
 tech        public/js/ui/screen-erase.js
 tech        public/js/ui/screen-wipe.js
 tech        public/js/data/wipe.js
