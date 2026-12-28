@@ -400,7 +400,7 @@ const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski'));
 const grAt=(scr,par)=>nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}},{screen:'"+scr+"',params:"+(par||'{}')+"}]");
 const grId=k=>"{id:gearThings().find(function(x){return x.kind==='"+k+"'}).id}";
-const docAt=cc=>nd("ST.profile.loc={country:'"+cc+"',city:'',cityUk:'',cityId:0,source:'list',confirmed:1,at:1,checkedAt:Date.now()};TAB='me';NAV=[{screen:'myBody',params:{}},{screen:'doctor',params:{}}]");
+const docAt=cc=>nd("window.__lz=window.__lz||locZone;locZone=()=>'Etc/UTC';setTimeout(()=>{locZone=window.__lz},0);ST.profile.loc={country:'"+cc+"',city:'',cityUk:'',cityId:0,source:'list',confirmed:1,at:1,checkedAt:Date.now()};TAB='me';NAV=[{screen:'myBody',params:{}},{screen:'doctor',params:{}}]");
 const ND_SCREENS=[
   /* the sports of a month as a picture (ui/share-sports.js) */
   ['nd-share-sports',  nd("viewSet('share.sp.r','m');viewSet('share.sp.fig','');SHSP_OFF=0;NAV=[{screen:'shareSports',params:{}}];TAB='prog'")],

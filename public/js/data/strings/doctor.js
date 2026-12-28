@@ -1,10 +1,11 @@
 /* OVERHUMAN — "When to see a doctor" (ui/screen-doctor.js). The signs are those of the NHS page on sprains and strains
-   (nhs.uk/conditions/sprains-and-strains, reviewed 23 Apr 2024). No diagnosis, and never that something is safe. */
+   (nhs.uk/conditions/sprains-and-strains, reviewed 23 Apr 2024); the first one is docs/ground-rules.md 2.4. No diagnosis, and never that something is safe. */
 strings('doctor',{
   title:    ['When to see a doctor','Коли до лікаря'],
   now:      ['Now','Одразу'],
   nowSub:   ['Call now. Do not drive, let someone take you.','Дзвони зараз. За кермо не сідай, хай тебе відвезуть.'],
   nowLocal: ['Call your local emergency number now. Do not drive, let someone take you.','Дзвони зараз на місцевий номер екстреної допомоги. За кермо не сідай, хай тебе відвезуть.'],
+  chest:    ['Tight chest, hard to breathe, or light-headed','Тисне в грудях, важко дихати або паморочиться голова'],
   shape:    ['It points at an odd angle or has changed shape','Місце вигнуте або змінило форму'],
   crack:    ['Something cracked at the moment of injury','У мить травми щось хруснуло'],
   numb:     ['It is numb or tingling','Німіє або поколює'],
@@ -19,7 +20,7 @@ strings('doctor',{
   visit:    ['Book a visit','На прийом'],
   visitSub: ['You have looked after it for about two weeks and it is no better. Book a visit to your own doctor. If it gets worse, call the same day.',
              'Доглядаєш за місцем близько двох тижнів, а краще не стає. Запишись до свого лікаря. Якщо гіршає, дзвони того ж дня.'],
-  src:      ['Based on NHS advice on sprains and strains. The app makes no diagnosis.','За порадами NHS про розтягнення. Застосунок не ставить діагнозів.'],
+  src:      ['Based on NHS advice on sprains, strains and chest pain. The app makes no diagnosis.','За порадами NHS про розтягнення й біль у грудях. Застосунок не ставить діагнозів.'],
   ni:       ['111 is for England, Scotland and Wales. In Northern Ireland, see nidirect.','111 працює в Англії, Шотландії та Уельсі. У Північній Ірландії дивись nidirect.'],
   call:     ['Doctor {n}','Лікар {n}'],
   sos:      ['Ambulance {n}','Швидка {n}'],

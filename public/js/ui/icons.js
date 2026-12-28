@@ -198,6 +198,7 @@ function exIconUse(k){
 }
 /* "When to see a doctor" (ui/screen-doctor.js): the signs of an injury, the call, and the row that leads there. */
 Object.assign(ICON,{
+"chest":"<path d=\"M12 20.5S3.5 15 3.5 9a4.5 4.5 0 0 1 8.5-2.1A4.5 4.5 0 0 1 20.5 9c0 6-8.5 11.5-8.5 11.5z\" /><path d=\"M7 11.5h2.7l1.6-3 2.2 5 1.3-2H17\" />",
 "bent":"<path d=\"M5 3v7l6 4v7M11 14l7-3\" />",
 "crack":"<path d=\"M13 2 7 12h5l-2 10 8-13h-5z\" />",
 "tingle":"<path d=\"M4 8c2-3 4 3 6 0s4 3 6 0 3 1 4 0M4 16c2-3 4 3 6 0s4 3 6 0 3 1 4 0\" />",

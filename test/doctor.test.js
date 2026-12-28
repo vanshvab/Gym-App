@@ -10,15 +10,18 @@ const eq=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 const DAY="NAV=[];ST.draft=null;ST.profile.inj=[];const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));";
 
 (async()=>{
-  const P=await boot({strictCsp:true,lang:'en',seed:'lifter',clock:'2026-12-28T10:00:00Z',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}});
+  const P=await boot({strictCsp:true,lang:'en',seed:'lifter',clock:'2026-12-28T10:00:00Z',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page, ev=(f,x)=>pg.evaluate(f,x), wait=()=>pg.waitForTimeout(450);
   const draw=async js=>{await ev(js=>{if(SHEET)closeSheet();(0,eval)('{'+js+'}');render()},js);await wait()};
   const rows=()=>ev(()=>document.querySelectorAll((SHEET?'#scrim':'#view')+' .doc-row').length);
   const calls=()=>ev(()=>[...document.querySelectorAll('#view .k-bar a')].map(a=>[a.getAttribute('href'),a.textContent.replace(/\u00a0/g,' '),a.getAttribute('aria-label')]));
-  /* the place set by the person, or none */
-  const at=async cc=>{await draw(cc?"ST.profile.loc={country:'"+cc+"',city:'',source:'list',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'doctor',params:{}}]"
-    :"ST.profile.loc={country:'',city:'',source:'none',confirmed:1,at:1,checkedAt:1};NAV=[{screen:'doctor',params:{}}]");return calls()};
+  /* where the phone is (its real time zone, changed as travelling changes it) and the place in the profile, or none */
+  const cdp=await pg.context().newCDPSession(pg);
+  const zone=async z=>{await cdp.send('Emulation.setTimezoneOverride',{timezoneId:z});
+    const got=await ev(()=>Intl.DateTimeFormat().resolvedOptions().timeZone);must(got===z||z==='Etc/UTC'&&got==='UTC','the time zone is '+got+', not '+z)};
+  const at=async(z,home)=>{await zone(z);await draw((home?"ST.profile.loc={country:'"+home+"',city:'',source:'list',confirmed:1,at:1,checkedAt:Date.now()}"
+    :"ST.profile.loc={country:'',city:'',source:'none',confirmed:1,at:1,checkedAt:1}")+";NAV=[{screen:'doctor',params:{}}]");return calls()};
   /* the row leads to the screen, and Back returns to the same place, a sheet included */
   const through=async()=>{
     const was=await ev(()=>[NAV.map(x=>x.screen),SHEET?document.querySelector('#scrim h3').textContent:null]);
@@ -30,19 +33,28 @@ const DAY="NAV=[];ST.draft=null;ST.profile.inj=[];const m=ST.mesos.find(x=>x.act
   const NO=[['tel:116117','Doctor 116 117','Call: Doctor 116 117'],['tel:113','Ambulance 113','Call: Ambulance 113']];
   const GB=[['tel:111','Doctor 111','Call: Doctor 111'],['tel:999','Ambulance 999','Call: Ambulance 999']];
   try{
-    await t('Norway calls 116 117 and 113, the United Kingdom 111 and 999',async()=>{eq(await at('NO'),NO);eq(await at('GB'),GB)});
+    const local=()=>ev(()=>[document.querySelectorAll('#view .k-bar').length,/local emergency number/.test(document.querySelector('.dct-c.now').textContent)]);
+    await t('Norway calls 116 117 and 113, the United Kingdom 111 and 999',async()=>{eq(await at('Europe/Oslo'),NO);eq(await at('Europe/London'),GB)});
     await t('only the United Kingdom is told that 111 is not for Northern Ireland',async()=>{
       const ni=()=>ev(()=>/Northern Ireland/.test(document.querySelector('.dct-src').textContent));
-      await at('GB');eq(await ni(),true);await at('NO');eq(await ni(),false)});
-    await t('with no place in the profile the phone\'s time zone says the country',async()=>{eq(await at(''),NO)});
-    await t('the place in the profile comes before the time zone',async()=>{eq(await at('GB'),GB)});
+      await at('Europe/London');eq(await ni(),true);await at('Europe/Oslo');eq(await ni(),false)});
+    await t('a person from Norway whose phone is in Spain is not given 113: no button, the local number',async()=>{
+      eq(await at('Europe/Madrid','NO'),[]);eq(await local(),[0,true])});
+    await t('a person from Norway whose phone is in the United Kingdom calls 111 and 999',async()=>{eq(await at('Europe/London','NO'),GB)});
+    await t('a time zone of no country: the place in the profile, and without one no button',async()=>{
+      eq(await at('Etc/UTC','NO'),NO);eq(await at('Etc/UTC'),[]);eq(await local(),[0,true]);
+      eq(await ev(()=>['','constructor'].map(z=>docCall(docCountry(z)))),[null,null])});
     await t('a country whose numbers were not read has no button and is told to call the local number',async()=>{
-      for(const cc of ['UA','DE','US','SE']){
-        eq(await at(cc),[],cc);eq(await ev(()=>document.querySelectorAll('#view .k-bar').length),0,cc+' bar');
-        eq(await ev(()=>/local emergency number/.test(document.querySelector('.dct-c.now').textContent)),true,cc);
-      }
+      for(const z of ['Europe/Kiev','Europe/Berlin','America/New_York','Europe/Stockholm']){eq(await at(z),[],z);eq(await local(),[0,true],z)}
     });
-    await t('an unknown time zone and no place: no button',async()=>{eq(await ev(()=>['Etc/UTC','','constructor'].map(z=>docCall(docCountry(z)))),[null,null,null])});
+    await t('a country with an ambulance and no line for a doctor has one button, as wide as the page',async()=>{
+      await ev(()=>{DOC_CALL.ES={sos:[1,2]}});
+      eq(await at('Europe/Madrid'),[['tel:12','Ambulance 1 2','Call: Ambulance 1 2']]);
+      const r=await ev(()=>{const a=document.querySelector('#view .k-bar a').getBoundingClientRect(),c=document.querySelector('.dct-c').getBoundingClientRect();return[Math.abs(a.left-c.left)<2,Math.abs(a.right-c.right)<2,/Call a doctor/.test(document.querySelectorAll('.dct-c')[1].textContent)]});
+      await ev(()=>{delete DOC_CALL.ES});await zone('Europe/Oslo');eq(r,[true,true,true]);
+    });
+    await t('chest, breath and dizziness stand under Now (ground-rules 2.4)',async()=>{
+      await at('Europe/Oslo');eq(await ev(()=>/chest.*breathe.*light-headed/.test(document.querySelector('.dct-c.now').textContent)),true)});
 
     await t('My body always has the row, with nothing marked and with a mark',async()=>{
       for(const inj of ['[]',"[{area:'knee',since:'2026-12-20',off:[]}]"]){await draw('ST.profile.inj='+inj+";TAB='me';NAV=[{screen:'myBody',params:{}}]");eq(await rows(),1,inj)}
@@ -92,7 +104,7 @@ const DAY="NAV=[];ST.draft=null;ST.profile.inj=[];const m=ST.mesos.find(x=>x.act
       })(path.join(__dirname,'..','public','js'));
       eq(out,['screen-doctor.js true'])});
     await t('both calls are at least 44 px high and inside the screen, on a small phone too',async()=>{
-      for(const w of [320,375,390]){await pg.setViewportSize({width:w,height:667});await at('NO');
+      for(const w of [320,375,390]){await pg.setViewportSize({width:w,height:667});await at('Europe/Oslo');
         const b=await ev(()=>[...document.querySelectorAll('#view .k-bar a')].map(a=>{const r=a.getBoundingClientRect();return[r.height>=44,r.left>=0&&r.right<=innerWidth,a.scrollWidth<=a.clientWidth,r.bottom<=innerHeight]}));
         eq(b,[[true,true,true,true],[true,true,true,true]],w+' px');}
     });

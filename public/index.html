@@ -7675,7 +7675,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 .dct .k-bar{gap:10px;border:0;background:linear-gradient(transparent,var(--bg) 26%);padding-top:14px}
 .dct .k-bar>.k-btn{flex:1 1 auto;min-height:58px;border-radius:18px;padding-inline:var(--sp-3);font-size:17px;font-weight:700;text-decoration:none;gap:10px;white-space:nowrap}
 .dct .k-bar>.k-btn.dct-sos{flex:0 0 auto;min-width:138px;background:var(--bad);color:var(--bg)}
-.dct-doc svg{flex:none;stroke-width:1.8}
+.dct .k-bar>.k-btn:only-child{flex:1 1 auto}
+.dct .k-bar svg{flex:none;stroke-width:1.8}
 @media(max-width:374px){.dct .k-bar>.k-btn{font-size:15px;min-width:0}.dct-doc svg{display:none}}
 /* My body. Both views and all the detail crops share the body atlas. */
 .bp-grid,.bp-visual,.bp-keep,.bp-pair{display:grid;gap:var(--sp-4);min-width:0}
