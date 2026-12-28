@@ -1,13 +1,13 @@
 /* The snow screens, through the running app: the day filled, the season that says what it does not know, and a day recorded with the
    phone (Ivan, 28 Dec: «Має все працювати, має бути гарно. І екрани мають бути подібні до бігу, велосипеда, плавання»).
-   The season's days are the owner's real ones (test/fixtures/real); the runs in them are constructed (test/snow-day.js), and so is
+   The season's days are from the made watch fixture (test/fixtures/made), moved to winter; the runs in them are constructed (test/snow-day.js), and so is
    the day the phone's GPS plays.   node test/snow-screens.test.js [part of a name]      SHOTS=<folder> keeps pictures */
 const fs=require('fs'),path=require('path'),D=require('./snow-day.js'),{boot}=require('./probe.js');
 let pass=0,fail=0; const only=process.argv[2]||'',SHOTS=process.env.SHOTS||'',LANG=process.env.SN_LANG||'en',THEME=process.env.SN_THEME||'dark';
 async function t(n,f){if(only&&!n.includes(only))return;try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,4).join(' '));fail++}}
 const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))}, near=(a,b,d,m)=>{if(!(Math.abs(a-b)<=d))throw new Error((m||'')+' got '+a+', want '+b+' ± '+d)};
 const plus=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
-const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/real/garmin-ivan-anon.json'),'utf8')).acts.filter(a=>a.type==='snowboard'||a.type==='ski').map((a,i)=>Object.assign({},a,{id:'s'+i,date:plus(a.date,210)})).filter(a=>a.date<='2026-05-01');
+const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/made/garmin.json'),'utf8')).acts.filter(a=>a.type==='snowboard'||a.type==='ski').map((a,i)=>Object.assign({},a,{id:'s'+i,date:plus(a.date,210)})).filter(a=>a.date<='2026-05-01');
 const LAST=REAL.reduce((m,a)=>a.date>m.date?a:m), PLAY=D.day(0).filter(r=>r.t%2===0).map(r=>[r.t*1000,60+r.km/111.195,10,r.alt]);
 const gps=fix=>{const G=window.__gps={on:false}; let cb=null,at=0,n=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){cb=null;G.on=false},watchPosition(ok){G.on=true;cb=ok;at=Date.now();n=0;return 1}}});
   setInterval(()=>{if(!cb||G.mute)return;const t=Date.now()-at,f=()=>fix[Math.min(n,fix.length-1)];while(n<fix.length&&fix[n][0]<=t){const x=f();n++;cb({timestamp:at+x[0],coords:{latitude:x[1],longitude:x[2],accuracy:4,altitude:x[3],altitudeAccuracy:3,speed:null}})}},500)};
@@ -31,9 +31,9 @@ const gps=fix=>{const G=window.__gps={on:false}; let cb=null,at=0,n=0;Object.def
   const fill=await E(({days,ids})=>{ids.forEach((id,i)=>{const a=acts().find(x=>x.id===id);Object.assign(a,snowOf({key:'resort_snowboarding',start:0,recs:days[i]}))});save();return ids.length},(()=>{
     const s=REAL.filter(a=>a.date>='2025-07-01'&&a.date<'2026-07-01').sort((a,b)=>a.date<b.date?1:-1).filter((a,i,l)=>!i||l[i-1].date!==a.date).slice(0,18); return{ids:s.map(a=>a.id),days:s.map((a,i)=>D.day(0,whole([].concat(...Array.from({length:2+(i*5)%6},(x,k)=>[[60,0,0],[600,300+20*(k%3),2.5],[60,0,0],[260+30*(k%4),-(300+20*(k%3)),11+k%4+(i%5)*.6],[30,0,0]])),a.dur*60)).filter(r=>r.t%5===0))}})());
   await t('the season: the descent, its best day, the runs, and on how many of its days they are known',async()=>{
-    await season(); const S=await E(()=>{const s=snowSeason(acts().filter(a=>a.date>='2025-07-01'&&a.date<'2026-07-01'&&snowIs(a)));return{down:s.down,n:s.n,days:s.nDays,has:s.dRuns}}); is([S.has,S.days,fill],[18,26,18]);
+    await season(); const S=await E(()=>{const s=snowSeason(acts().filter(a=>a.date>='2025-07-01'&&a.date<'2026-07-01'&&snowIs(a)));return{down:s.down,n:s.n,days:s.nDays,has:s.dRuns}}); is([S.has,S.days,fill],[18,28,18]);
     /* by hand: of 18 days i has 2+(5i mod 6) lifts-and-runs: three times 2,7,6,5,4,3 = 81 */
-    is(S.n,81); const txt=await text('#sn_season'); is([txt.replace(/\D/g,'').includes(String(S.down)),LANG!=='en'||/on 18 of 26 days/.test(txt),await E(()=>document.querySelectorAll('.sn-bars i').length),await E(()=>document.querySelectorAll('.smo-season~.k-tiles .k-tile').length),!!await p.$('#sn_file')],[true,true,26,9,false]);
+    is(S.n,81); const txt=await text('#sn_season'); is([txt.replace(/\D/g,'').includes(String(S.down)),LANG!=='en'||/on 18 of 28 days/.test(txt),await E(()=>document.querySelectorAll('.sn-bars i').length),await E(()=>document.querySelectorAll('.smo-season~.k-tiles .k-tile').length),!!await p.$('#sn_file')],[true,true,28,9,false]);
     await E(()=>document.querySelector('.smo-season').scrollIntoView()); await E(()=>scrollBy(0,-20)); await shot('season');
   });
   await t('after the day: descent, runs, time on them, lifts and top speed; five runs, all of them on a tap; the climb is still there',async()=>{

@@ -189,6 +189,7 @@ function plfHas(from,s){
   if(from==='plan')return s.o?'on':''; if(from==='lap')return s.laps.length>1?'on':'';
   if(s.live[from]!=null)return'on'; const c=PLF_COL[from==='grade'?'alt':from]; return c&&s.rows.some(x=>x[c]!=null&&(from==='alt'||from==='grade'||x[c]>=0))?'lost':'';
 }
+const plfHasOf=(id,s)=>{const f=plfDef(id);return s.snow&&f.from==='kmh'&&f.how==='top'?'on':plfHas(f.from,s)};      // the top speed of a day on snow stands too
 /* Whether a figure can say something in this session: its reading is there and what it is worked out by is known. */
 const plfSays=(id,s)=>{const f=plfDef(id);return id==='distLeft'||f.as==='pctThr'||f.as==='wkg'||f.as==='pctMax'||f.as==='pctRes'||f.as==='zone'?plfVal(id,s).v!=null:true};
 /* The tiles to draw, in their places: {id, st: 'on' | 'lost' (say so, never the last number) | 'ask'}. Never an empty figure: one with
@@ -196,7 +197,7 @@ const plfSays=(id,s)=>{const f=plfDef(id);return id==='distLeft'||f.as==='pctThr
    other places go to what is known of the time and the steps. */
 const PLF_KNOWN=['tAll','tLeft','next','clock','lapT','tStep','lapN'], PLF_SENS=['hr','w','rpm','kmh'];
 function plfTiles(k,page,s,can){
-  const l=plfLayout(k,page), ids=l.ids.slice(0,l.n), has=ids.map(id=>{const f=plfDef(id),h=s.snow&&f.from==='kmh'&&f.how==='top'?'on':plfHas(f.from,s);return h==='on'&&!plfSays(id,s)?'none':h}), from=i=>plfDef(ids[i]).from;
+  const l=plfLayout(k,page), ids=l.ids.slice(0,l.n), has=ids.map(id=>{const h=plfHasOf(id,s);return h==='on'&&!plfSays(id,s)?'none':h}), from=i=>plfDef(ids[i]).from;
   let ask=-1; if(can)ids.forEach((id,i)=>{if(!has[i]&&PLF_SENS.indexOf(from(i))>=0&&(ask<0||from(i)==='hr'&&from(ask)!=='hr'))ask=i});
   /* A figure put in for one that cannot be shown says something that is not on the screen yet: the lap once there is a second one;
      beside the steps of a plan neither the time since the start, nor what is left, nor what is next. */
