@@ -232,7 +232,7 @@ t('every watch name already settled by the person stays what they settled, whate
   const before=JSON.stringify(A.ST.exAliases);
   const B=boot(A.mem);                                            // the app opened again with this change
   for(const [k,e] of Object.entries(codes)){const r=B.gxResolve(e);is([r.status,r.id,r.how],['exact',pick[k],'memory'],k+': ')}
-  is(B.gxResolve({cat:'SUSPENSION',sub:'DIP'}).id,'s_dip','the person's own TRX-dip answer: ');
+  is(B.gxResolve({cat:'SUSPENSION',sub:'DIP'}).id,'s_dip','the person\'s own TRX-dip answer: ');
   ROWS.forEach(e=>{B.gxResolve(e);B.gxCandidates(e)});
   is(JSON.stringify(B.ST.exAliases),before,'reading the history changed a settled choice: ');
 });

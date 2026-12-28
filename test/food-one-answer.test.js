@@ -34,10 +34,10 @@ const state=(days,from)=>"ST.profile.bw=[];"+JSON.stringify(W.filter(([d])=>d>=f
   "ST.food.goals="+JSON.stringify(FOOD.goals)+";ST.profile.goal='cut';startPhase({kind:'cut',preset:'rec',start:addDays(today(),-40)});";
 
 t('the last weigh-in is found by its date, in whatever order the list stands',()=>{
-  const A=lifter('2026-04-20'), w=weighins().slice().sort((a,b)=>a[0]<b[0]?-1:1), rec=w.map(([date,kg])=>({date,kg}));
-  is([w[0][1],w[w.length-1][1]],[88,82.6],'precondition: 88 kg is the oldest, 82.6 the newest');
+  const A=lifter('2026-04-27'), w=weighins().slice().sort((a,b)=>a[0]<b[0]?-1:1), rec=w.map(([date,kg])=>({date,kg}));
+  is([w[0][1],w[w.length-1][1]],[76.8,78.8],'precondition: 76.8 kg is the oldest, 78.8 the newest');
   [rec,rec.slice().reverse(),rec.slice(5).concat(rec.slice(0,5))].forEach(l=>{
-    A.ST.profile.bw=l;is(A.lastWeighIn().kg,82.6);
+    A.ST.profile.bw=l;is(A.lastWeighIn().kg,78.8);
   });
   A.ST.profile.bw=[];is(A.lastWeighIn(),null);
 });
@@ -65,9 +65,9 @@ t('the last weigh-in is found by its date, in whatever order the list stands',()
   };
   const num=s=>+String(s).replace('−','-').replace(/[^\d-]/g,'');
   const full=await read('en',state(40,'2000')), uk=await read('uk',state(40,'2000'));
-  /* The weigh-ins from 3 Oct 2025 on. By hand: 21 days back is 4 Oct, and the first half (to 13 Oct) holds one weigh-in
-     of the two needed; 14 days back is 11 Oct, with 11, 16, 17 Oct in one half and 21–24 Oct in the other. So 14. */
-  const short=await read('en',state(22,shift('2025-10-03',DELTA)));
+  /* The weigh-ins from 9 Oct 2025 on. By hand: 21 days back is 4 Oct, and no weigh-in stands before it; 14 days back is
+     11 Oct, with 9 Oct before it, 12, 15 Oct in one half and 18, 21, 24 Oct in the other. So 14. */
+  const short=await read('en',state(22,shift('2025-10-09',DELTA)));
   const none=await read('en',state(3,'2027'));
 
   t('Today: with the week analysis ready, it is not said that the model will start once there is data',()=>{
@@ -96,6 +96,6 @@ t('the last weigh-in is found by its date, in whatever order the list stands',()
   t('Energy balance: nothing measured is still said, with dashes',()=>{
     is(none.nums,['—','—','—']);ok(/has not been measured yet/.test(none.slide),none.slide);
   });
-  t('the meal cards take today\'s 82.6 kg (33 g a meal), not the first 88 kg (35 g)',()=>is(full.meal,[82.6,'33','33']));
+  t('the meal cards take today\'s 78.8 kg (32 g a meal), not the first 76.8 kg (31 g)',()=>is(full.meal,[78.8,'32','32']));
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

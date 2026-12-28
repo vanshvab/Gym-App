@@ -183,7 +183,7 @@ const CONTROLS=[
    read:"ST.food.modelIntro"},
 
   {name:'what the profile was told',
-   do:"ST.profile.name='Ivan';ST.profile.height=181;ST.profile.born=2001;ST.profile.sex='m';save()",
+   do:"ST.profile.name='Kim';ST.profile.height=176;ST.profile.born=2001;ST.profile.sex='m';save()",
    read:"({n:ST.profile.name,h:ST.profile.height,b:ST.profile.born,s:ST.profile.sex})"},
 
   {name:'My day, set the way its screen sets it',

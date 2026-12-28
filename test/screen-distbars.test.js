@@ -144,7 +144,7 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
      The Hevy export, 6 and 9 Apr 2026, working sets (warm-ups are not sets):
        Bench Press 2, Dumbbell Bench Press 2, Cable Fly 3, Dip 3    chest 10
        Shoulder Press (Dumbbell) 3 · Lateral Raise 3                front 3, side 3; rear delts 0
-       Overhead Triceps Extension 4, Dip 3                          triceps 7; biceps 0, forearms 0
+       Overhead Triceps Extension 3 and a drop row (half a set), Dip 3   triceps 6.5; biceps 0, forearms 0
        Cable Crunch 3                                               abs 3
        Squat 3, Leg Press 3, Leg Extension 3 · Leg Curl 3 · Calf Raise 3   quads 9, hams 3, calves 3
        nothing for the back                                         lats 0, traps 0
@@ -158,7 +158,7 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
      first 42 %, MEV→MAV the next 24 %.
        chest 1+4/10 = 1.4                     → .42+.24·.4 = .516   in the zone
        shoulders (1+1/6 + 3/8 + 0)/3 = .514   → .216                rear delts: no work
-       arms (0 + 0 + 1+1/10)/3 = .367         → .154                biceps, forearms: no work
+       arms (0 + 0 + 1+.5/10)/3 = .35         → .147                biceps, forearms: no work
        core 3/4 = .75                         → .315                abs under MEV
        legs (1+3/8 + 3/4 + 3/6)/3 = .875      → .368                hams, calves under MEV
        back 0                                 → 0                   no work
@@ -172,7 +172,7 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
   const WANT=[
     {name:'Chest',n:'10 sets',st:'In the growth zone',tone:'ok',bar:.516},
     {name:'Shoulders',n:'6 sets',st:'A muscle with no work',tone:'warn',bar:.216},
-    {name:'Arms',n:'7 sets',st:'A muscle with no work',tone:'warn',bar:.154},
+    {name:'Arms',n:'6.5 sets',st:'A muscle with no work',tone:'warn',bar:.147},
     {name:'Core',n:'3 sets',st:'Too little',tone:'warn',bar:.315},
     {name:'Legs',n:'15 sets',st:'A muscle gets too little',tone:'warn',bar:.368},
     {name:'Back',n:'0 sets',st:'A muscle with no work',tone:'warn',bar:0}];

@@ -77,7 +77,7 @@ function csvWeek(a){
   const n=await pg.evaluate(csv=>{ST.sessions=[];hevyImport(csv);ST.settings.newDesign=true;ST.settings.exProgAll=true;
     viewSet('prog.exOpen',1);viewSet('prog.period','12w');viewSet('prog.metric','sets');viewSet('stats.scope','gym');save();
     if(typeof closeSheet==='function')closeSheet();return ST.sessions.length},CSV);
-  must(n===202,'the history is not in: '+n+' sessions');
+  must(n===194,'the history is not in: '+n+' sessions');
   must(await pg.evaluate(()=>today())===TODAY,'the page clock is not '+TODAY);
   must(await pg.evaluate(()=>weekStart('2026-04-23'))==='2026-04-20','weeks do not start on Monday here');
   await P.screen("TAB='prog';NAV=[]",'#progtrend .tndchart');

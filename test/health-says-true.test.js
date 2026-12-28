@@ -13,7 +13,7 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m)}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', want '+y)}
-const read=(d,f)=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures',d,f),'utf8')), G=read('real','garmin-ivan-anon.json');
+const read=(d,f)=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures',d,f),'utf8')), G=read('made','garmin.json');
 const DAY=864e5, iso=m=>new Date(m).toISOString().slice(0,10), TAPE=read('made','tape.json').ms.map(m=>Object.assign({},m,{date:iso(Date.parse(m.date)+15*DAY)})), CLOCK='2026-12-28', SH=Date.parse(CLOCK)-DAY-Date.parse(G.to);
 const DAYS=Object.fromEntries(Object.entries(G.days).map(([d,v])=>[iso(Date.parse(d)+SH),v]));
 const W={
