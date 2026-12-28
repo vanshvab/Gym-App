@@ -15,9 +15,9 @@
 function splPlanName(p){
   if(!p||!p.goal)return'';
   if(p.free==='c25k')return t('sfree.c25k');
-  if(p.free==='base')return t('sfree.base');
+  if(p.free==='base')return t(p.sports[0]==='bike'?'sfree.base_bike':'sfree.base');
   if(p.goal.up>0)return t('sfree.trailN',{km:splKm(p.goal.km)});
-  if(p.free==='solo')return t('sfree.solo',{what:splWhat(p.goal.km)});
+  if(p.free==='solo')return t(p.sports[0]==='bike'?'sfree.solo_bike':'sfree.solo',{what:splWhat(p.goal.km)});
   return splWhat(p.goal.km);
 }
 /* Minutes of a step as people say them: 1, 1:30, 20. */
@@ -30,14 +30,15 @@ function stfWalkSub(s){
 }
 
 /* ---------- the programs ---------- */
-const stfWks=km=>km<=5?8:km<=10?10:12;
+/* the fewest weeks a run or ride of one's own usually takes: run 5 / 10 km, ride 50 / 100 km */
+const stfWks=(km,sc)=>sc==='bike'?(km<=50?8:km<=100?10:12):km<=5?8:km<=10?10:12, STF_SOLO={run:[5,10],bike:[50,100]};
 function splFree(sc){
   const B=stpBase(sc), few=!!stpStop(sc), go=f=>uiAttr(f);
-  const lead='<button type="button" class="card spw-top" id="stfc25k" onclick="'+go("stfGo('"+sc+"','c25k')")+'"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async">'+
+  const bk=sc==='bike', lead=bk?'':'<button type="button" class="card spw-top" id="stfc25k" onclick="'+go("stfGo('"+sc+"','c25k')")+'"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async">'+
     (few||B.level==='new'?'<span class="spw-tag">'+esc(t('sfree.c25kTag'))+'</span>':'')+'<h3>'+esc(t('sfree.c25k'))+'</h3><p>'+esc(t('sfree.c25kSub'))+'<br>'+esc(t('sfree.c25kSub2'))+'</p></button>';
   const tile=(h,s,tag,on,id)=>'<button type="button" class="spw-p"'+(id?' id="'+id+'"':'')+' onclick="'+go(on)+'"><b>'+esc(h)+'</b><small>'+esc(s)+'</small>'+(tag?'<span class="spw-tag">'+esc(tag)+'</span>':'')+'</button>';
-  const solo=km=>{const r=splProg(sc,km);return tile(t('sfree.solo',{what:splWhat(km)}),t('sfree.soloSub',{n:stfWks(km)}),!r||r.need?'':t('spown.ready'),"stfSolo('"+sc+"',"+km+')')};
-  return lead+'<div class="spw-g2">'+solo(5)+solo(10)+tile(t('sfree.base'),t('sfree.baseSub'),few?t('sfree.baseFew'):'',"stfGo('"+sc+"','base')",'stfbase')+
+  const solo=km=>{const r=splProg(sc,km);return tile(t(bk?'sfree.solo_bike':'sfree.solo',{what:splWhat(km).replace(' ','\u00a0')}),t('sfree.soloSub',{n:stfWks(km,sc)}),!r||r.need?'':t('spown.ready'),"stfSolo('"+sc+"',"+km+')')};
+  return lead+'<div class="spw-g2">'+STF_SOLO[bk?'bike':'run'].map(solo).join('')+tile(t(bk?'sfree.base_bike':'sfree.base'),t('sfree.baseSub'),few?t('sfree.baseFew'):'',"stfGo('"+sc+"','base')",'stfbase')+
     '<button type="button" class="spw-p" onclick="stfOwnGo()"><b>'+esc(t('sfree.own'))+'</b><small>'+esc(t('sfree.ownSub'))+'</small><span class="add">'+icon('plus',24)+'</span></button></div>'+
     '<div class="card spl-own">'+uiField({id:'sp_km',label:t('sfree.ownKm'),mode:'decimal',value:''})+uiBtn(t('splan.next'),"stfOwn('"+sc+"')")+'</div>';
 }
@@ -56,7 +57,7 @@ function stfGo(sc,k){
 function stfSolo(sc,km){splPut(sc,{free:'solo',km:km,race:'',up:'',date:'',size:''});haptic('tap');splStep(sc,'date')}
 function stfOwn(sc){const v=decNum((document.getElementById('sp_km')||{}).value);if(!(v>0))return;stfSolo(sc,v)}
 /* The day a run of one's own is first offered: the fewest weeks it usually takes, on the weekend. */
-const stfSoloDay=km=>addDays(stpFrom(),7*stfWks(km)-1);
+const stfSoloDay=(km,sc)=>addDays(stpFrom(),7*stfWks(km,sc)-1);
 function stfTrailGo(sc){
   const km=decNum((document.getElementById('sp_km')||{}).value), up=decNum((document.getElementById('sp_up')||{}).value);
   if(!(km>0)||!(up>=0)){toast(t('sfree.trailBad'),{kind:'warn'});return}

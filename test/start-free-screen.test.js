@@ -68,6 +68,20 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await run(S.FILL+';'+S.ZERO+S.SPS_UNDO+';'+"NAV=[{screen:'splan',params:{sc:'run'}}]");
     await tap('.k-stack [onclick^="stfFew"]');is(await nav(),['splan','splanSet:days']);ok(/Which three days/.test(await text('.spl-qh')),await text('.spl-qh'));
   });
+  await t('a ride: the programs as tiles with the same three tabs; with no start, a ride of one\'s own of 50 and 100 km, riding regularly',async()=>{
+    await run(S.SCREENS.find(x=>x.id==='splanSet bike').go);ok(await pg.$('#seg-splprog'),'no tabs on the ride');ok(await pg.$('.spw-top'),'no lead tile');
+    await tap('#seg-splprog [data-v="free"]');ok(!await pg.$('#stfc25k'),'from nothing to 5 km is a run');
+    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent)),['Your own 50 km ride','Your own 100 km ride','Ride regularly','Your own goal']);
+  });
+  await t('the ride of the day on Sport > Bike: outside starts a ride, the trainer starts the indoor bike; the choice is the ride\'s own',async()=>{
+    await run(S.SCREENS.find(x=>x.id==='nd-sport-bike-day').go+"viewSet('run.place','out');viewSet('bike.place','out')");
+    ok(await pg.$('#spdcard #spdstart'),'no Start on the ride');ok(/Outside/.test(await text('#spdplace')),await text('#spdplace'));
+    ok(/k:'ride'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'outside is not a ride');
+    await tap('#spdplace');ok(/Where you ride/.test(await text('.sheet h3')),await text('.sheet h3'));await tap('.sheet [role="radio"][aria-checked="false"]');
+    is(await ev(()=>[viewOf('bike.place'),viewOf('run.place')]),['trainer','out']);ok(/Indoor trainer/.test(await text('#spdplace')),await text('#spdplace'));
+    ok(/k:'bike'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'the trainer is not the indoor bike');
+    ok(!await pg.$('#cd_entry'),'a second Start on the page');
+  });
   await t('no page errors',async()=>{is(errs,[])});
   await run(S.SPS_UNDO);
   console.log('\n'+pass+' passed, '+fail+' failed');await P.close?.();process.exit(fail?1:0);
