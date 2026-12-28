@@ -8,7 +8,7 @@
 
      wkoRows(from, to)     every workout of the days, each once: done, on the calendar, a gym day on its likely date, and
                            the rows of a plan to a start not written to the calendar yet
-                           {date, sport, st:'done'|'plan'|'likely', kind:'easy'|'hard'|'long'|'race'|'gym', min, km, load,
+                           {date, sport, st:'done'|'plan'|'likely'|'missed', kind:'easy'|'hard'|'long'|'race'|'gym', min, km, load,
                             legs, mus, plan, id}
      wkoWeek(ws)           the seven days {date, rows, load, known, endMin, heavy, legs, race} and the week's total across
                            sports {load, min, by:{sport:{load, min, n}}, known}
@@ -57,9 +57,11 @@ function wkoRows(from,to){
       if(!i.plan||i.fact||i.ask||i.plan.skip)return;
       if(i.st==='forecast')out.push(wkoPlan(i.plan,'likely'));
       else if(i.st==='planned'||i.st==='today')out.push(wkoPlan(i.plan,'plan'));
+      /* planned, behind and not done: kept so that a day can say what it was meant to be; it counts in no total */
+      else if(i.st==='missed')out.push(wkoPlan(i.plan,'missed'));
     });
     /* past the weeks a plan lays on the calendar its own rows stand; where an entry exists, the calendar is the truth */
-    prepList().filter(p=>prepLive(p)&&Array.isArray(p.weeks)).forEach(p=>p.weeks.forEach(function(w){
+    /*PAST*/prepList().filter(p=>prepLive(p)&&Array.isArray(p.weeks)).forEach(p=>p.weeks.forEach(function(w){
       if(!w||!w.from||addDays(w.from,6)<from||w.from>to)return;
       (w.slots||[]).forEach(function(s){
         const e=prepEntry(p,w,s); if(ST.cal&&ST.cal[e.id]||e.date<from||e.date>to||e.date<T)return;
@@ -75,7 +77,7 @@ function wkoWeek(ws){
   return stMemo('wkoWeek',[ws],function(){
     const rows=wkoRows(ws,addDays(ws,6)), tot={load:0,min:0,by:{},known:true};
     const days=[0,1,2,3,4,5,6].map(function(n){
-      const d=addDays(ws,n), l=rows.filter(r=>r.date===d), o={date:d,rows:l,load:0,known:true,endMin:0,heavy:false,legs:false,race:false};
+      const d=addDays(ws,n), l=rows.filter(r=>r.date===d&&r.st!=='missed'), o={date:d,rows:l,missed:rows.filter(r=>r.date===d&&r.st==='missed'),load:0,known:true,endMin:0,heavy:false,legs:false,race:false};
       l.forEach(function(r){
         const b=tot.by[r.sport]||(tot.by[r.sport]={load:0,min:0,n:0});
         b.n++;b.min+=r.min||0;tot.min+=r.min||0;
@@ -94,7 +96,7 @@ function wkoWeek(ws){
 }
 /* What is still planned for one day: {n, load, known, endMin}. */
 function wkoDayPlan(d){
-  const l=wkoWeek(weekStart(d)).days.find(x=>x.date===d).rows.filter(r=>r.st!=='done'), o={n:l.length,load:0,known:true,endMin:0};
+  const l=wkoWeek(weekStart(d)).days.find(x=>x.date===d).rows.filter(r=>r.st==='plan'||r.st==='likely'), o={n:l.length,load:0,known:true,endMin:0};
   l.forEach(r=>{if(r.load!=null&&isFinite(r.load))o.load+=r.load;else o.known=false;if(FUEL_ENDUR[r.sport])o.endMin+=r.min||0});
   return o;
 }
@@ -129,7 +131,7 @@ const wkoHardCut=()=>{const p=wkoNow().phase;return p&&p.kind==='cut'&&p.recover
 function wkoBusy(sport,from,to){
   const mine=cardioMuscles(sport), rank={hard:1,long:2,race:3}, out={};
   wkoRows(from,to).forEach(function(r){
-    if(r.sport===sport||r.sport==='gym')return;
+    if(r.sport===sport||r.sport==='gym'||r.st==='missed')return;
     const k=r.kind==='race'?'race':(r.kind==='hard'||r.kind==='long')&&r.mus.some(m=>mine.indexOf(m)>=0)?r.kind:'';
     if(k&&rank[k]>(rank[out[r.date]]||0))out[r.date]=k;
   });
@@ -156,7 +158,7 @@ const wkoHeavyOf=(p,weeks,from,to)=>[].concat(...weeks.map(w=>(w.slots||[]).filt
    let go. a null: no way inside the plan's rules, and then it is only said. */
 function wkoClash(p){
   const T=today(), sp=p.sports[0], to=addDays(T,WKO.AHEAD-1), busy=wkoBusy(sp,T,to);
-  const rows=wkoRows(T,to), mine=rows.filter(r=>r.plan===p.id&&r.st!=='done'&&(r.kind==='long'||r.kind==='hard')&&(busy[r.date]==='long'||busy[r.date]==='hard'));
+  const rows=wkoRows(T,to), mine=rows.filter(r=>r.plan===p.id&&r.st==='plan'&&(r.kind==='long'||r.kind==='hard')&&(busy[r.date]==='long'||busy[r.date]==='hard'));
   const otherOf=r=>rows.find(y=>y.date===r.date&&y.sport!==sp&&y.sport!=='gym'&&y.kind===busy[r.date]);
   const hit=mine.find(function(r){const o=otherOf(r), q=o&&o.plan&&prepGet(o.plan);return o&&!(q&&prepLive(q)&&q.made>p.made)});
   if(!hit)return null;

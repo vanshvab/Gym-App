@@ -78,38 +78,63 @@ const fuelMedian=a=>{const s=a.slice().sort((x,y)=>x-y),n=s.length;return n?(n%2
 /* The kind of each day of the week starting `ws`. Kept between draws
    (stMemo, core/store.js): the Food tab's day strip asks it for every one of
    its 42 days, and each answer walks 7 weeks of activities and sessions. */
-function fuelWeekKinds(ws){return Object.assign({},stMemo('fuelWeekKinds',[ws],function(){return fuelWeekKindsCalc(ws)}))}
+function fuelWeekKinds(ws){const r=fuelWeekWhy(ws), o={};Object.keys(r).forEach(function(d){o[d]=r[d].kind});return o}
+/* Each day with where its kind comes from: {kind, src, min, load}.
+     done    what happened on it                    plan    what stands in the plan for it (domain/one-week.js)
+     missed  a day behind whose planned workout was not done: it keeps the kind it had that morning, so the target a
+             person ate to does not fall after the fact, and the days ahead do not jump
+     habit   the usual of that weekday over six weeks, strength, runs, rides and swims alike
+     mark    the person's own mark for the day       none    nothing known: a rest day
+   min: minutes of endurance work behind it, load: the Load. */
+function fuelWeekWhy(ws){return stMemo('fuelWeekWhy',[ws],function(){return fuelWeekKindsCalc(ws)})}
 function fuelWeekKindsCalc(ws){
   const plan=weekTrainPlan(ws), t=today(), out={};
-  const hasLoad=typeof loadDays==='function';
+  const hasLoad=typeof loadDays==='function', one=typeof wkoWeek==='function'?wkoWeek(ws):null;
   let L={};
   if(hasLoad){
     try{L=loadDays(addDays(ws,-7*FUEL.WEEKS),addDays(ws,6))||{}}catch(e){L={}}
   }
-  const loadOn=d=>L[d]&&isFinite(+L[d].total)?+L[d].total:0;
+  const loadOn=d=>L[d]&&isFinite(+L[d].total)?+L[d].total:0, mark=d=>typeof planMark==='function'?planMark(d):null;
+  /* what the rows of a day ask for: {n, load, known, min} */
+  const ask=(d,st)=>{const o={n:0,load:0,known:true,min:0};if(one){const D=one.days.find(x=>x.date===d);(st==='missed'?D.missed:D.rows.filter(r=>r.st!=='done')).forEach(function(r){o.n++;if(r.load!=null&&isFinite(r.load))o.load+=r.load;else o.known=false;if(FUEL_ENDUR[r.sport])o.min+=r.min||0})}return o};
+  /* a week with a run, ride or swim in its plan: the plan says when those are, and habit only speaks for strength */
+  const led=!!one&&one.days.some(x=>x.rows.concat(x.missed).some(r=>r.st!=='done'&&r.st!=='likely'&&FUEL_ENDUR[r.sport]));
   for(let i=0;i<7;i++){
     const d=addDays(ws,i), end=fuelEndurMin(d);
     const done=fuelKindOf(hasLoad?loadOn(d):null,end);
-    let k;
+    let k, src='none', min=end, load=loadOn(d);
     if(d<t){
-      k=done||(plan[d]?'train':'rest');
+      k=done||(plan[d]?'train':'rest');if(done&&done!=='rest'||plan[d])src='done';
+      const M=ask(d,'missed');
+      if(M.n){const was=fuelKindOf(M.known&&hasLoad?M.load:null,M.min)||'train';if(FUEL_ORDER.indexOf(was)>FUEL_ORDER.indexOf(k)){src='missed';min=M.min;load=M.load}k=fuelMax(k,was)}
     }else{
       let want=plan[d]?'train':'rest';
-      if(plan[d]&&hasLoad){
-        const past=[];for(let w=1;w<=FUEL.WEEKS;w++)past.push(loadOn(addDays(d,-7*w)));
-        want=fuelMax('train',fuelKindOf(fuelMedian(past),0)||'train');
+      src=mark(d)!==null?'mark':plan[d]?'habit':'none';
+      const past=[], mins=[];for(let w=1;w<=FUEL.WEEKS;w++){past.push(loadOn(addDays(d,-7*w)));mins.push(fuelEndurMin(addDays(d,-7*w)))}
+      if(plan[d]&&hasLoad)want=fuelMax('train',fuelKindOf(fuelMedian(past),0)||'train');
+      /* the usual run, ride or swim of this weekday, where no plan says when they are and the day is not marked as rest
+         (docs/brain-spec.md 4.1: with no plan, the middle of this weekday over six weeks) */
+      if(!led&&mark(d)!==false){
+        const hm=fuelMedian(mins), hk=hm>0?fuelKindOf(hasLoad?fuelMedian(past):null,hm)||'train':'rest';
+        if(FUEL_ORDER.indexOf(hk)>FUEL_ORDER.indexOf(want)){want=hk;src='habit';min=hm;load=fuelMedian(past)}
       }
-      /* what stands in the plan for the day comes first (docs/brain-spec.md 4.1): the run, ride or swim of a plan to a
-         start, an entry of the calendar, the gym day on its likely date — read from the one week every module reads
-         (domain/one-week.js). A day the person marked as rest stays theirs. */
-      const P=typeof wkoDayPlan==='function'&&!(typeof planMark==='function'&&planMark(d)===false)?wkoDayPlan(d):null;
-      if(P&&P.n)want=fuelMax(want,fuelKindOf(P.known&&hasLoad?P.load:null,P.endMin)||'train');
+      /* what stands in the plan for the day comes first: the run, ride or swim of a plan to a start, an entry of the
+         calendar, the gym day on its likely date — read from the one week every module reads. A day the person marked
+         as rest stays theirs. */
+      const P=mark(d)===false?null:ask(d,'ahead');
+      if(P&&P.n){
+        const pk=fuelKindOf(P.known&&hasLoad?P.load:null,P.min)||'train';
+        if(FUEL_ORDER.indexOf(pk)>=FUEL_ORDER.indexOf(want)){src='plan';min=P.min;load=P.load}
+        want=fuelMax(want,pk);
+      }
       k=done?fuelMax(done,want):want;
+      if(done&&FUEL_ORDER.indexOf(done)>=FUEL_ORDER.indexOf(want)&&done!=='rest'){src='done';min=end;load=loadOn(d)}
     }
-    out[d]=k;
+    out[d]={kind:k,src:src,min:min,load:load};
   }
   return out;
 }
+function fuelDayWhy(d){return fuelWeekWhy(weekStart(d))[d]}
 function dayKindOf(d){return fuelWeekKinds(weekStart(d))[d]}
 
 /* Shares `mean × parts.length` grams between days in proportion to `parts`,
