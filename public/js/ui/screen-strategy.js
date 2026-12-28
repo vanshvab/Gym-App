@@ -73,7 +73,9 @@ function stratProgram(){
   }).join('')+'</div>';
 
   /* the day underneath */
-  const t=sel.t, d=sel.kcal-g.kcal, src=planSource(sel.d), isT=!!weekTrainPlan(ws)[sel.d];
+  const t=sel.t, d=sel.kcal-g.kcal, src=planSource(sel.d), kd=WKO_ON.food&&typeof dayKindOf==='function'?dayKindOf(sel.d):null,
+    /* the badge says what the day is fed as (domain/fuel.js): a long ride with no gym is a training day too (check 2, F4) */
+    isT=!!weekTrainPlan(ws)[sel.d]||!!kd&&kd!=='rest'&&kd!=='deload';
   const kindN=flat?'':(t.kind==='deload'?'Делоад':(isT?'Тренування':'Відпочинок'));
   h+='<div class="pgday">'+
     '<div class="pgdh"><div><span class="pgdn">'+esc(wd(sel.d,{weekday:'long',day:'numeric',month:'long'}))+'</span>'+

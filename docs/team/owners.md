@@ -311,6 +311,10 @@ brains      public/js/domain/explain.js
 brains      public/js/ui/screen-learn.js
 brains      public/js/ui/sore-checkin.js
 brains      public/js/ui/ready-hint.js
+brains      public/js/domain/one-week.js
+brains      public/js/ui/week-ask.js
+brains      public/js/data/strings/wko.js
+brains      test/one-week.test.js
 
 languages   public/js/core/lang.js
 languages   scripts/cyr-scan.js

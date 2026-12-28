@@ -4,8 +4,9 @@
    Tue, Thu, Sat, Sun begins Tue tempo 8.5, Thu easy 8.5, Sat easy 8, Sun long 17.5; the half on Tue, Thu, Sun: tempo 12.5,
    easy 12, long 17.5. Which day is right is worked out from these beside each test; the sweep judges by its own rules.
      node test/start-adapt.test.js */
-const boot=require('./start-plan-boot.js');
-const NAMES='blank,save,addDays,thrSet,calList,calGet,calSet,calSkip,calStatus,prepGet,prepList,prepEntries,prepRebuild,prepByHand,normalizePrep,addEvent,illStart,learnRead,'+
+/* what waits for the owner's yes is switched off in the app (WKO_ON, domain/one-week.js) and on in this file */
+const boot0=require('./start-plan-boot.js'), boot=(n,e)=>{const Y=boot0(n+',WKO_ON',e);Object.keys(Y.WKO_ON).forEach(k=>{Y.WKO_ON[k]=true});return Y};
+const NAMES='blank,save,addDays,thrSet,calList,calGet,calSet,calSkip,calStatus,prepGet,prepList,prepEntries,prepRebuild,prepByHand,normalizePrep,addEvent,illStart,illEnd,illNow,learnRead,'+
   'stpMake,stpOn,stpAsk,stpAgain,stpKm,stpWeek,stpSofter,stpSofterDo,stpFeelSet,stpDecided,staMissed,staTired,staMore,staMove,staOut,staEasy,staSwap,staLeave,staUndo,staSigns,staGym,staStrip,stfC25kMake,soreCheck';
 const T='2026-12-14';      // a Monday
 let X=boot(NAMES), pass=0, fail=0;
@@ -118,11 +119,24 @@ t('made easy: the same kilometres with no hard minute, in the plan and in the ca
 t('"as planned" is kept: not asked again today, asked on another hard day',()=>{
   const p=made();X.at(TUE);night(TUE,300);X.staLeave(X.stpAsk(p),p);is(X.stpAsk(p),null);X.ST=copy(X.ST);is(X.stpAsk(on()),null,'after a reload');
   X.ST.activities=X.ST.activities.concat(p.weeks[0].slots.map(s=>({id:'q'+s.d,type:'run',date:day(s.d),dist:s.km,dur:s.min,source:'garmin'})));X.at(day(8));night(day(8),300);is(X.stpAsk(on()).k,'tired')});
+/* 28 Dec, check 5 point 5: "Illness stops only the gym … the run plan [restarts] on the 9th" at full strength. Ill from the
+   Saturday before, better on Monday; Tuesday's tempo is the first run since: it is offered easy, with the day the illness
+   ended. With a run done since the end (Monday) nothing is asked; nor when the illness ended eight days before. */
+function back(Y){
+  let p=made();X.at(day(-2));X.illStart();X.at(T);X.illEnd(X.illNow());X.at(TUE);let a=X.stpAsk(X.stpOn('run'));
+  is([a&&a.k,a&&a.first,a&&a.swap,a&&a.signs.map(s=>[s.k,s.date])],['tired','easy',null,[['back',T]]]);
+  p=made();X.at(day(-2));X.illStart();X.at(T);X.illEnd(X.illNow());run(T,5);X.at(TUE);is(X.stpAsk(X.stpOn('run')),null,'a run was done since');
+  p=made();X.ST.profile.events=[{kind:'ill',date:day(-12),end:day(-7),id:'e1',at:1}];X.save();X.at(TUE);is(X.stpAsk(X.stpOn('run')),null,'ended eight days before');
+}
+t('the first run after an illness is offered easy and says so; after a run done since, or an illness long over, nothing is asked',()=>back(X));
 t('a marked leg: easy is offered and no swap, on top of the plan\'s own word about it; answered, that word stands',()=>{
   const p=made();X.at(TUE);X.ST.profile.inj=[{area:'knee',at:1}];X.save();const a=X.stpAsk(p);is([a.k,a.first,a.swap,a.signs[0].k],['tired','easy',null,'mark']);X.staLeave(a,p);is(X.stpAsk(p).k,'body')});
-t('an illness marked today stops the plan as before; one that still lasts on the tenth day makes the hard one easy, with no swap',()=>{
+/* 28 Dec: an illness that is still open is one stop for every module until the person says they are better (before: from
+   the eighth day the run and the ride went on with an easy day while the gym still said ill) */
+t('an illness marked today stops the plan; one that still lasts on the tenth day stops it still, and is asked about',()=>{
   const p=made();X.at(TUE);X.illStart();is([X.stpAsk(p).k,X.stpAsk(p).stop.code],['body','ill']);
-  const q=made();X.at(day(-2));X.illStart();X.at(day(8));q.weeks[0].slots.forEach(s=>run(day(s.d),s.km));const a=X.stpAsk(q);is([a.k,a.swap,a.signs.map(s=>s.k)],['tired',null,['ill']])});
+  const q=made();X.at(day(-2));X.illStart();X.at(day(8));q.weeks[0].slots.forEach(s=>run(day(s.d),s.km));const a=X.stpAsk(q);is([a.k,a.stop.code,a.stop.open,a.stop.long],['body','ill',true,true]);
+  X.illEnd(X.illNow(),'plan');X.save();const b=X.stpAsk(X.stpOn('run'));ok(!b||b.k!=='body','still stopped after "I am better"')});
 t('the last two felt hard: asked on the hard day, and not once it has been made softer',()=>{
   const p=made();go(p,day(8));const l=X.calList().filter(x=>x.prep&&x.date<day(8)).slice(-2);l.forEach(x=>X.stpFeelSet(x.id,'hard'));is(X.stpAsk(p).signs.map(s=>s.k),['feel']);
   ok(X.stpSofter(p),'the softer one is not offered any more');X.stpSofterDo(p);is(X.stpAsk(on()),null)});
@@ -195,7 +209,8 @@ without('a hard one on a tired day',"!(d===T&&tired&&rank(r)<2)&&",'','the first
 without('one day answering for the last week','{since:u.since,weeks:p.weeks.map','{weeks:p.weeks.map','a day moved');
 without('a coming one behind a done one','while(nums.indexOf(s.s)>=0)s.s+=7','','days changed about');
 without('one brought back to a day behind lost','all[x.id]||Object','want[x.id]||Object','taken back');
-without('a swap in pain',"signs.some(s=>s.k==='mark'||s.k==='ill')||",'','a marked leg');
+without('a swap in pain',"signs.some(s=>s.k==='mark'||s.k==='ill'||s.k==='back')||",'','a marked leg');
+without('the return from an illness',"if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&ie&&ie<=T&&dayGap(ie,T)<STP_TURN.ILL&&!stpActs(p.sports[0],ie,T).length)",'if(0)','the first run after an illness');
 without('a plan led by a coach changed','if(stpLed(p))return null;','','a coach leads');
 without('a run\'s slack for a swim','Math.min(.05,STP_DAY.STEP[sp]/10)','.05','a missed swim past');
 without('sore legs before a swim',"p.sports[0]==='swim'?'UPPER':'LEGS'","'LEGS'",'sore shoulders');

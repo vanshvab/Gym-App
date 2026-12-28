@@ -121,6 +121,7 @@ strings('coach',{
   undermevT:   ['Fewer sets than MEV', 'Сетів менше за MEV'],
   slowmevT:    ['Slow growth', 'Повільний ріст'],
   slowmevS:    ['{groups} · under MEV, {min}+ counting assisting sets', '{groups} · менше за MEV, з допоміжними {min}+'],
+  undermevPHold: ['On a cut this hard, sets are not added: recovery is short. Keep the weight on the bar; the sets come back when the deficit eases.', 'На такій жорсткій сушці сети не додаємо: відновлення обмежене. Тримай вагу на штанзі; сети повернуться, коли дефіцит стане меншим.'],
   slowmevP:    ['These muscles get fewer direct sets than MEV, but counting half of each set where they assist, they reach {min} or more a week: enough to hold them or grow slowly. For full growth, add direct sets up to MEV.', 'Ці мʼязи отримують менше прямих сетів, ніж MEV, але з половиною кожного сету, де вони допомагають, мають {min} і більше на тиждень: цього досить, щоб утримати їх або повільно рости. Для повного росту додай прямих сетів до MEV.'],
   easySets:    ['Some of these sets were easy for you and count for less: make them harder before adding more.', 'Частина цих сетів була для тебе легкою і рахується менше: спершу зроби їх важчими, а тоді додавай нові.'],
   /* the coach: a held muscle under its maintenance */

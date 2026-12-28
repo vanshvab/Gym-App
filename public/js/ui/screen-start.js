@@ -145,9 +145,9 @@ function splWeek(p){
   const rows=l.map(r=>{const s=r.slot, x=r.x, own=x&&prepByHand(x,p), st=x?calStatus(x):'', km=own&&x.dist>0?x.dist:s.km, min=own&&x.dur>0?x.dur:s.min;
     return{date:r.date,html:splRow({date:r.date,pic:splBars(splProf(s),'var(--sport)'),name:x&&own&&x.kind!==s.k?splName(x.kind,sp):splSlotName(s,sp),sub:st==='skipped'?t('splan.skipped'):splSub(p,s,r.date),v:spdKmOf(km,sp),v2:splHM(min),ok:st==='done'||st==='more',go:x?"go('calItem',{id:"+calArg(x.id)+"})":''})}});
   if(last&&stfRaced(p)){const x=stpRace(p);rows.push({date:p.to,html:splRow({date:p.to,pic:splBars([[1,31]],'var(--sport)'),name:t('splan.race'),sub:splWhat(p.goal.km),v:splKm(p.goal.km),v2:p.goal.sec?splClock(p.goal.sec):'',go:x?"go('calItem',{id:"+calArg(x.id)+"})":''})})}
-  const all=rows.concat(splGym(w)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0), min=(w.slots||[]).reduce((a,s)=>a+s.min,0), hard=[...new Set((w.slots||[]).filter(s=>s.leg&&s.hard).map(s=>s.d))];
+  const all=rows.concat(splGym(w)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0), min=(w.slots||[]).reduce((a,s)=>a+s.min,0), hard=[...new Set((w.slots||[]).filter(s=>s.leg&&(s.hard||WKO_ON.why&&s.k==='long')).map(s=>s.d))];
   return'<div class="card spl-wk"><div class="spl-hd"><h3>'+esc(t('splan.week',{n:w.w,phase:splPhase(w)}))+'</h3><span>'+esc(last&&stfRaced(p)?splKm(splWkKm(p,i)):t('splan.sum',{km:splKm(stpKm(w)),time:splHM(min)}))+'</span></div>'+
-    (all.map(r=>r.html).join('')||'<p class="spl-p">'+esc(t('splan.noDays'))+'</p>')+(hard.length?'<p class="spl-p">'+esc(t('splan.legs',{days:splDaysTx(hard)}))+'</p>':'')+'</div>';
+    (all.map(r=>r.html).join('')||'<p class="spl-p">'+esc(t('splan.noDays'))+'</p>')+(hard.length?'<p class="spl-p">'+esc(t(WKO_ON.why?'splan.legsLong':'splan.legs',{days:splDaysTx(hard)}))+'</p>':'')+'</div>';
 }
 function splLoad(p){
   const s=stpSplit(p.weeks), T=s.easy+s.tempo+s.int; if(!T)return'';
@@ -165,17 +165,20 @@ function splAskCard(p){
   const c=(h,s,b)=>'<div class="card spl-ask" role="status"><h3>'+esc(h)+'</h3><p>'+esc(s)+'</p>'+b+'</div>', again=uiBtn(t('splan.recount'),"splAgain('"+sc+"')",'primary');
   if(a.k==='body'){
     const s=a.stop;
-    return s.code==='mark'?'<div class="card spl-ask"><p>'+esc(t('splan.bodyMark',{area:tr(s.area)}))+'</p></div>':s.code==='ill'?c(t('splan.bodyIllT'),t('splan.bodyIll',{date:splDay(s.until)}),uiBtn(t('splan.leaveOut'),"calPauseSheet("+(dayGap(today(),s.until)>3?7:3)+",'skip')",'primary')):
+    return s.code==='mark'?'<div class="card spl-ask"><p>'+esc(t('splan.bodyMark',{area:tr(s.area)}))+'</p></div>':s.code==='ill'&&s.open?c(t('splan.bodyIllT'),t('wko.illOpen',{date:splDay(s.date)})+(s.long?' '+t('wko.illLong',{n:dayGap(s.date,today())}):''),uiBtn(t('ill.better'),'illBetter()','primary')):s.code==='ill'?c(t('splan.bodyIllT'),t('splan.bodyIll',{date:splDay(s.until)}),uiBtn(t('splan.leaveOut'),"calPauseSheet("+(dayGap(today(),s.until)>3?7:3)+",'skip')",'primary')):
       c(t('splan.bodyPregT'),t('splan.bodyPreg'),uiBtn(t('splan.stop'),"splStop('"+sc+"')",'primary'));
   }
   if(['tired','missed','more'].indexOf(a.k)>=0)return splDayAsk(p,a);
+  /* the week as a whole (ui/week-ask.js) */
+  if(WKA_KINDS.indexOf(a.k)>=0)return wkaCard(p,a);
+  if(WKO_ON.why&&a.k==='less'&&a.away)return c(t('wko.awayT'),t('wko.away',{n:a.away}),'<div class="spl-two">'+uiBtn(t('splan.leave'),"splLeave('"+sc+"')")+again+'</div>');
   return a.k==='gone'?c(t('splan.goneT'),t('splan.gone'),'<div class="spl-two">'+uiBtn(t('splan.stop'),"splStop('"+sc+"')")+uiBtn(t('splan.bringBack'),"splBack('"+sc+"')",'primary')+'</div>'):
     a.k==='moved'?c(t('splan.movedT'),t('splan.moved',{date:splDay(a.date)}),again):a.k==='over'?c(t('splan.overT'),t('splan.over',{km:splN(a.km),max:splN(a.max)}),again):
     c(t('splan.lessT'),t('splan.less',{done:splN(a.done),plan:splN(a.plan)}),'<div class="spl-two">'+uiBtn(t('splan.leave'),"splLeave('"+sc+"')")+again+'</div>');
 }
 /* One day of the plan (domain/start-adapt.js): why, the week with the one that moves, and the ways on. */
 const splSign=(s,sc)=>s.k==='sleep'?t('sadapt.sSleep',{v:splHM(s.v),u:splHM(s.usual)}):s.k==='hrv'?t('sadapt.sHrv',{v:fmtNum(s.v),u:fmtNum(s.usual)}):s.k==='load'?t('sadapt.sLoad',{n:s.days,of:s.of}):
-  s.k==='sore'?t(sc==='swim'?'sadapt.sSore_swim':'sadapt.sSore'):s.k==='feel'?t('sadapt.sFeel',{n:s.n}):s.k==='ill'?t('sadapt.sIll'):t('sadapt.sMark',{area:tr(s.area)});
+  s.k==='sore'?t(sc==='swim'?'sadapt.sSore_swim':'sadapt.sSore'):s.k==='feel'?t('sadapt.sFeel',{n:s.n}):s.k==='ill'?t('sadapt.sIll'):s.k==='back'?t('sadapt.sBack',{date:splDay(s.date)}):s.k==='pulse'||s.k==='legs'?wkaSign(s):t('sadapt.sMark',{area:tr(s.area)});
 /* The week of the offer, seven equal days: each workout a bar in its sport's colour, as in the plan; one that leaves stays pale on
    its old day, and an arrow goes to the new one. */
 function splMoveWeek(p,a){
@@ -202,8 +205,8 @@ function splDayAsk(p,a){
     return a.to?card(h,[t(({gym:'sadapt.missGym',after:'sadapt.missAfter'})[a.at]||'sadapt.miss',{name:what(a.x),day:calWd(a.to)})+(all>1?' '+t('sadapt.missRest'):'')],splMoveWeek(p,a),[out,b('sadapt.move','move','primary')]):
       card(h,[t('sadapt.missNo',{name:spdOf(p,a.x).name,day:calWd(a.from)})],splMoveWeek(p,a),[out]);
   }
-  const s=a.swap, day=s&&calWd(s.date), swap=a.first==='swap', easyB=b('sadapt.easy','easy',swap?'':'primary'), sw=s&&b('sadapt.swap','swap',swap?'primary':'',{day});
-  return card(t('sadapt.tiredT'),[a.signs.map(s=>splSign(s,sc)).join(' '),s?t(({gym:'sadapt.swapGym',after:'sadapt.swapAfter'})[s.at]||'sadapt.swapP',{day}):t('sadapt.easyP')],splMoveWeek(p,a),(s?swap?[sw,easyB]:[easyB,sw]:[easyB]).concat(b('sadapt.asPlan','leave','ghost')));
+  const s=a.swap, day=s&&calWd(s.date), swap=a.first==='swap', easyB=b(a.short?'wko.short':'sadapt.easy','easy',swap?'':'primary'), sw=s&&b('sadapt.swap','swap',swap?'primary':'',{day});
+  return card(t('sadapt.tiredT'),[a.signs.map(s=>splSign(s,sc)).join(' '),s?t(({gym:'sadapt.swapGym',after:'sadapt.swapAfter'})[s.at]||'sadapt.swapP',{day}):a.short?t('wko.shortP',{km:spdKmOf(a.easy.km,sc)}):t('sadapt.easyP')],splMoveWeek(p,a),(s?swap?[sw,easyB]:[easyB,sw]:[easyB]).concat(b('sadapt.asPlan','leave','ghost')));
 }
 /* The answer to the question that stands now; one that is gone, by a sync or another day, does nothing. */
 function splDayDo(sc,v){
@@ -211,7 +214,7 @@ function splDayDo(sc,v){
   if(v==='leave'){staLeave(a,p);haptic('tap');render();return}
   const day=v==='swap'?a.swap&&a.swap.date:a.to, u=({move:staMove,out:staOut,easy:staEasy,swap:staSwap})[v](p,a); if(!u)return render();
   haptic('ok');render();
-  toast(t(({move:'sadapt.moved',out:'sadapt.outDone',easy:'sadapt.easyDone',swap:'sadapt.swapDone'})[v],{day:day?calWd(day):''}),{kind:'ok',action:{label:t('cal.undo'),fn(){staUndo(u);render()}}});
+  toast(t(({move:'sadapt.moved',out:'sadapt.outDone',easy:a.short?'wko.shortDone':'sadapt.easyDone',swap:'sadapt.swapDone'})[v],{day:day?calWd(day):''}),{kind:'ok',action:{label:t('cal.undo'),fn(){staUndo(u);render()}}});
 }
 const splWrap=(sc,o)=>'<div class="spl"'+sportAttr(sc)+'>'+uiScreen(Object.assign({compact:true},o))+'</div>';
 function viewSplan(q){
@@ -219,7 +222,7 @@ function viewSplan(q){
   if(stfIs(p,'c25k'))return viewStfC25k(p);
   const more=stfIs(p,'base')&&dayGap(today(),p.to)<7;
   return splWrap(sc,{title:t('splan.title'),right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('splan.more'))+'" onclick="splMore(\''+sc+'\')">'+icon('more',20)+'</button>',
-    body:splHero(p)+splAskCard(p)+splTiles(p)+splChart(p)+splWeek(p)+splLoad(p)+splMade(p),bar:more?uiBtn(t('sfree.more'),"stfMoreDo('"+sc+"')",'primary grow'):p.to<today()?uiBtn(t('splan.fresh'),"splNew('"+sc+"')",'primary grow'):''});
+    body:splHero(p)+splAskCard(p)+wkaOthers(p)+splTiles(p)+splChart(p)+splWeek(p)+splLoad(p)+splMade(p),bar:more?uiBtn(t('sfree.more'),"stfMoreDo('"+sc+"')",'primary grow'):p.to<today()?uiBtn(t('splan.fresh'),"splNew('"+sc+"')",'primary grow'):''});
 }
 /* No plan: what one would start from, or why there can be none. */
 function splEmpty(sc){
@@ -236,7 +239,7 @@ function splStopCard(sc,s,nearer){
   if(s.code==='few')return splCard(t('splan.xFewT'),t('splan.xFew',{n:s.n,need:s.need}));
   if(s.code==='mark')return splCard(t('splan.xMarkT'),t('splan.xMark',{area:tr(s.area)}));
   if(s.code==='preg')return splCard(t('splan.xPregT'),t('splan.xPreg'));
-  if(s.code==='ill')return splCard(t('splan.xIllT'),t('splan.xIll',{date:d(s.date),until:d(s.until)}));
+  if(s.code==='ill')return splCard(t('splan.xIllT'),s.open?t('wko.xIllOpen',{date:d(s.date)}):t('splan.xIll',{date:d(s.date),until:d(s.until)}));
   if(s.code==='age')return splCard(t('splan.xAgeT'),t('splan.xAge',{km:s.km}),two([dist]));
   if(s.code==='minor')return splCard(t('splan.xMinorT'),t('splan.xMinor',{km:s.km}),two([near,dist]));
   if(s.code==='far')return splCard(t('splan.xFarT'),t('splan.xFar',{km:splN(s.km)}),two([near,dist]));
@@ -260,7 +263,7 @@ function splHow(sc){
 }
 function splStop(sc){
   const p=stpOn(sc); if(!p)return;
-  confirmSheet(t('splan.stopQ'),t('splan.stopP'),t('splan.stop'),function(){prepStop(p.id);render();toast(t('splan.stopped'),{kind:'ok'})});
+  confirmSheet(t('splan.stopQ'),t('splan.stopP'),t('splan.stop'),function(){const q=prepStop(p.id);render();toast(t('splan.stopped'),WKO_ON.stop?{kind:'ok',action:{label:t('cal.undo'),fn(){prepBack(p.id,q&&q.hand);render()}}}:{kind:'ok'})});
 }
 function splBack(sc){const p=stpOn(sc);if(p&&stpBack(p)){haptic('ok');render()}}
 function splLeave(sc){const p=stpOn(sc);if(!p)return;stpLeave(p);render();toast(t('splan.kept'),{kind:'ok'})}
@@ -295,7 +298,7 @@ const splId=sc=>'splan:'+sc;
    first run, is offered on the first question, never taken by itself. */
 function splDraft(sc){
   const f=Object.assign({},(formDraftOf(splId(sc))||{}).f), num=v=>decNum(v)||0, days=String(f.sp_days||'').split(',').filter(x=>/^[0-6]$/.test(x)).map(Number);
-  return{f,km:num(f.sp_km),date:calDay(f.sp_date)?f.sp_date:'',name:f.sp_name||'',days:f.sp_days?days:splUsual(sc),pain:f.sp_pain||'',race:f.sp_race||'',sec:f.sp_goal||'',size:f.sp_size||'',
+  return{f,km:num(f.sp_km),date:calDay(f.sp_date)?f.sp_date:'',name:f.sp_name||'',days:f.sp_days?days:splUsual(sc),pain:f.sp_pain||'',race:f.sp_race||'',sec:f.sp_goal||'',size:f.sp_size||'',longOn:/^[0-6]$/.test(f.sp_long||'')&&days.indexOf(+f.sp_long)>=0?+f.sp_long:null,
     free:STF_FREE.indexOf(f.sp_free)>=0?f.sp_free:'',up:num(f.sp_up)};
 }
 /* The weekdays used most in the last weeks, two to four of them. */
@@ -304,7 +307,7 @@ function splUsual(sc){
   const k=clamp(Math.round(new Set(l.map(a=>a.date)).size/6),2,4), d=[0,1,2,3,4,5,6].sort((a,b)=>n[b]-n[a]||[6,2,4,1,3,5,0].indexOf(a)-[6,2,4,1,3,5,0].indexOf(b)).slice(0,k);
   return d.sort((a,b)=>a-b);
 }
-const SPL_F={km:'sp_km',date:'sp_date',name:'sp_name',days:'sp_days',pain:'sp_pain',race:'sp_race',sec:'sp_goal',size:'sp_size',free:'sp_free',up:'sp_up'};
+const SPL_F={km:'sp_km',date:'sp_date',name:'sp_name',days:'sp_days',pain:'sp_pain',race:'sp_race',sec:'sp_goal',size:'sp_size',longOn:'sp_long',free:'sp_free',up:'sp_up'};
 /* An answer goes into the draft at once, with whatever is typed beside it. */
 function splPut(sc,o){
   const f=Object.assign({},(formDraftOf(splId(sc))||{}).f,(uiFormFields('#splform')||{}).f);
@@ -353,7 +356,7 @@ function splEvent(sc,l){
   return uiRow({raw:true,pic:uiPic('target'),label:esc(splWhat(SPL_EV[e.kind])),sub:esc(splDate(e.date)+' · '+t('splan.fromYou')),chev:true,onclick:"splEv('"+sc+"')"});
 }
 function splEv(sc){const e=ST.profile.event;splPut(sc,{km:SPL_EV[e.kind],date:e.date,race:'',free:'',up:''});haptic('tap');splStep(sc,'days')}
-const splQ=D=>({km:D.km,date:D.date,days:D.days,pain:D.pain==='yes',race:D.race,up:D.up||0,solo:D.free==='solo'});
+const splQ=D=>({km:D.km,date:D.date,days:D.days,pain:D.pain==='yes',race:D.race,up:D.up||0,solo:D.free==='solo',longOn:D.longOn});
 function viewSplanSet(q){
   const sc=splSc(q), b=sc==='bike'; if(!proHas('start'))return splShutView(sc);
   let step=q&&SPL_STEPS.indexOf(q.step)>=0?q.step:'dist'; const D=splDraft(sc), fr=D.free==='c25k'||D.free==='base';
@@ -403,6 +406,7 @@ function viewSplanSet(q){
         const open=k=>S.list.some(r=>r.size===k&&!r.shut), cur=open(D.size)?D.size:S.pick||S.list.find(r=>!r.shut).size;
         body='<div class="spl-sizes" role="radiogroup" aria-label="'+esc(h)+'">'+S.list.map(r=>splSizeCard(sc,r,cur,S.pick)).join('')+'</div>'+
           (sc!=='run'||D.free==='base'?'':'<div class="card spl-form">'+uiField({id:'sp_goal',label:t('splan.goalT'),value:D.sec,mode:'numeric',place:'1:55'}).replace('inputmode="numeric"','inputmode="none" data-pad="clock" maxlength="7"')+'<p class="spl-p">'+esc(t('splan.goalSub'))+'</p></div>')+
+          wkaLong(sc,D)+
           (stpOn(sc)&&stpOn(sc).to>=today()?'<p class="spl-p">'+esc(t('splan.replaces'))+'</p>':'');
         bar=uiBtn(t('splan.make'),"splMake('"+sc+"','"+cur+"')",'primary grow');
       }

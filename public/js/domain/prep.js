@@ -96,7 +96,24 @@ function prepDecide(id,patch){
   return prepGet(id);
 }
 const prepRebuild=(id,o)=>prepDecide(id,Object.assign({},o,{st:'on',off:false}));
-const prepStop=id=>prepDecide(id,{st:'stopped'});
+/* Stopping takes every coming workout of the plan off the calendar, the ones the person moved by hand too, as the
+   question says («Its coming workouts leave the calendar»); what was done and the start stay. Returns the plan with
+   `hand`: the ids prepBack puts back. */
+function prepStop(id){
+  const p=prepGet(id); if(!p)return null;
+  if(!(typeof WKO_ON==='object'&&WKO_ON.stop))return prepDecide(id,{st:'stopped'});
+  const T=today(), hand=prepEntries(p).filter(x=>!x.off&&!x.skip&&x.date>=T&&x.kind!=='race'&&prepByHand(x,p)&&!calLink(x.date).by[x.id]).map(x=>x.id);
+  const q=prepDecide(id,{st:'stopped'}), at=stampAt();
+  hand.forEach(function(i){ST.cal[i]=Object.assign({},ST.cal[i],{off:true,at:at})});
+  if(hand.length)save();
+  return Object.assign({},q,{hand:hand});
+}
+/* Undo of a stop: the plan in force again, with the workouts moved by hand on their days. */
+function prepBack(id,hand){
+  const at=stampAt();
+  (hand||[]).forEach(function(i){if(ST.cal&&ST.cal[i])ST.cal[i]=Object.assign({},ST.cal[i],{off:false,at:at})});
+  return prepRebuild(id,{});
+}
 const prepOff=id=>prepDecide(id,{off:true});
 
 /* ---------- where the state arrives ---------- */
