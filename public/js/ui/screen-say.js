@@ -463,7 +463,7 @@ const sayPh=(s,cls,over)=>'<div class="syph'+(cls?' '+cls:'')+'"><img alt="'+esc
 function sayListHtml(s){
   const err=s.err?'<p class="synote" role="status">'+esc(s.err)+'</p>':'';
   if(s.on==='cam')return'<div class="sycam"><div class="syct">'+esc(t('say.camTip'))+'</div><div class="sycv"><video id="sy_vid" playsinline muted autoplay></video><span>'+icon('camera',40)+esc(t('say.noCam'))+'</span></div>'+
-    '<div class="sycb"><label class="syci" aria-label="'+esc(t('say.gallery'))+'">'+icon('image',26)+'<input type="file" accept="image/jpeg,image/png,image/webp,image/heic" onchange="sayFile(this)"></label>'+
+    '<div class="sycb"><label class="syci">'+icon('image',26)+'<input type="file" aria-label="'+esc(t('say.gallery'))+'" accept="image/jpeg,image/png,image/webp,image/heic" onchange="sayFile(this)"></label>'+
     '<button type="button" class="sysh" aria-label="'+esc(t('say.shoot'))+'" onclick="sayShot()"><i></i></button><i></i></div></div>';
   if(s.img&&!s.ph){
     const hear=s.on==='hear'||s.on==='wait'||s.on==='work';

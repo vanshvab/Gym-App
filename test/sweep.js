@@ -32,6 +32,9 @@ const SAY_SEED="TAB='food';SAY={t:LANGUAGE()==='uk'?'два яйця, сир і 
 /* the microphone on with an example under the bars, and the question before the first recording (28 Dec) */
 const SAY_HEAR="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='hear';SAYTIP={i:0,last:0,timer:0};SAYTIP.first=sayTipNow();";
 const SAY_ASK="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='note';SAY.img='img/recipes/salmon-mash-s.webp';";
+const SAY_CAM="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='cam';";
+const SAY_SCAN=SAY_ASK+"SAY.on='scan';SAY.note='fried in oil';";
+const SAY_PHOTO=SAY_ASK+"SAY.on='';SAY.note='fried in oil, half eaten';SAY.ph=[{names:['Rice, brown, cooked'],g:180,sure:.9},{names:['chicken breast, grilled'],g:130,sure:.9},{names:['cottage cheese','cheddar cheese'],g:30,sure:.4}];";
 const SCREENS=[
   ...GY_SCREENS,
   ['pro',           "PROON=true;NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
@@ -72,7 +75,7 @@ const SCREENS=[
   /* food said in one sentence (ui/screen-say.js, Ivan, 28 Dec): before anything is said, listening, the question, then what was found with one unclear and one unknown */
   ['say',        "TAB='food';SAY=null;NAV=[{screen:'say',params:{}}]"],
   ['say found',  SAY_SEED+"NAV=[{screen:'say',params:{}}]"],
-  ['say hear',   SAY_HEAR],['say ask', SAY_ASK],
+  ['say hear',   SAY_HEAR],['say ask', SAY_ASK],['say cam', SAY_CAM],['say scan', SAY_SCAN],['say photo', SAY_PHOTO],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
   /* Food › Analytics, a tile opened (Ivan, 22 Dec) */
@@ -753,4 +756,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={SAY_SEED,SAY_HEAR,SAY_ASK,SFC_SEED,SFC_REL,SFC_RELOFF,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={SAY_SEED,SAY_HEAR,SAY_ASK,SAY_CAM,SAY_SCAN,SAY_PHOTO,SFC_SEED,SFC_REL,SFC_RELOFF,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

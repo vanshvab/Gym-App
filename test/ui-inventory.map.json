@@ -45879,6 +45879,27 @@
   "block": "say",
   "view": "як є"
  },
+ "say cam|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say cam|button|Take the photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say cam|file|Choose a photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
  "say found|button|Add # of #": {
   "tab": "food",
   "mode": "log",
@@ -46020,6 +46041,118 @@
   "view": "як є"
  },
  "say hear|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Add # of #": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Change Chicken breast, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Change Rice, brown, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Cheddar cheese": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Cottage cheese #%": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Leave out: cottage cheese": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Other": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|textbox|Amount: Chicken breast, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|textbox|Amount: Rice, brown, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say scan|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say scan|button|Cancel": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say scan|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say scan|button|Language you speak: English": {
   "tab": "food",
   "mode": "log",
   "screen": "say",
