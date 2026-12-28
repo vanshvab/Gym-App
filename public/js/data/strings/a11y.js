@@ -29,6 +29,5 @@ strings('a11y',{
   ldResize:   ['Drag to change the width of the list','Потягни, щоб змінити ширину списку'],
   ldHideList: ['Hide the list','Сховати список'],
   ldShowList: ['Show the list','Показати список'],
-  ldHidePage: ['Hide the open page','Сховати відкриту сторінку'],
   ldShowPage: ['Show the page','Показати сторінку'],
 });

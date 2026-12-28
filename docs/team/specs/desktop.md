@@ -134,3 +134,11 @@ Ivan, 28 Dec: «якість таблиці надто маштабовані, �
   Folded, the list never goes to nothing (Ivan: «стискай їх до якогось моменту, коли там щось видно… щоб іконки лишилися»):
   it becomes a 64 px rail of each row's own picture (a section's icon, a friend's face with the unread count, a dish),
   each opening its row; the narrowest list while dragging is 240 px and the narrowest page 340 px.
+  Reworked the same day (Ivan, of the video: «воно так не має працювати», then «треба плавніше», then «саме так воно має
+  працювати»): one fold button with the side-bar icon in the list's top-left corner, standing in the same place as the
+  rail's first button; nothing on the bar but the grip. The page beside the list has no Back at its first level (the
+  list's Back leaves the place, as on a phone); deeper, and where the list has none (Recipes, Chats), it keeps it.
+  Folding keeps the list's left edge and the page grows into the room (a recipe stays at 680 px). Rail names show on
+  hover after a moment, the fold button's under it. Inside one place nothing slides (`deskLdSame` in transition.js);
+  folding moves the columns over 240 ms with the rows or rail fading in, and a drag follows the pointer down to the
+  rail, then settles to the rail below half way or to 240 px above it.

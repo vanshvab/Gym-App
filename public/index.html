@@ -7922,24 +7922,34 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .dkld-grip::after{content:'';position:absolute;left:11px;top:var(--sp-3);bottom:var(--sp-3);width:2px;border-radius:1px;background:transparent;transition:background-color .15s}
   #view>.dkld-sp:hover .dkld-grip::after,body.dkld-drag .dkld-grip::after,.dkld-grip:focus-visible::after{background:var(--line-strong)}
   body.dkld-drag{cursor:col-resize;user-select:none}
+  body.dkld-drag #view>.dkld-l{overflow:hidden}   /* narrowed past its rows: they are cut, not squeezed, and fade */
+  body.dkld-drag #view>.dkld-l>:not(.dkld-railbox){min-width:216px;opacity:var(--ldfade,1)}
   body.dkld.dkld-w #view{grid-template-columns:var(--ldw) 24px minmax(0,1fr)}
   body.dkld.dkld-hl #view{grid-template-columns:64px 24px minmax(0,1fr)}
-  body.dkld.dkld-hl:not(.dkld-chat){--col:784px}   /* the rail and a page of 680 stand together, not the page lost in the window */
   /* folded: the rail of pictures stands for the list (deskLdRail) */
-  body.dkld.dkld-hl #view>.dkld-l>:not(.dkld-railbox){display:none}
+  body.dkld.dkld-hl #view>.dkld-l>:not(.dkld-railbox){display:none}   /* the rail's first button is the fold button */
   .dkld-railbox{display:none}
-  body.dkld.dkld-hl .dkld-railbox{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-3) 0}
+  body.dkld.dkld-hl .dkld-railbox{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 0 var(--sp-4)}
   .dkld-rb{position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border:0;padding:0;border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;flex:none}
   .dkld-rb:hover{background:var(--hov)}
-  .dkld-rb.dkld-on{background:var(--ctl);outline:2px solid var(--fg-3);outline-offset:-2px}
+  .dkld-fold.iconbtn{width:var(--tap);height:var(--tap);min-width:0;padding:0;border-radius:10px;color:var(--fg-2);flex:none}
+  .dkld-fold.iconbtn:hover{background:var(--hov);color:var(--fg)}
+  .dkld-fold-row{display:flex;align-items:center}
+  .dkld-l .dkld-fold+.k-back{margin-left:0;margin-right:auto}   /* the Back right after it, not pushed across the header */
+  body.dkld.dkld-hl .dkld-railbox>.dkld-fold{align-self:flex-start;margin-bottom:var(--sp-2)}   /* where it stood over the list */
+  .dkld-rb.dkld-on{background:var(--ctl);outline:2px solid var(--fg);outline-offset:0}
+  .dkld-tip{position:fixed;z-index:60;transform:translateY(-50%);padding:6px 10px;border-radius:8px;background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);white-space:nowrap;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  .dkld-tip.below{transform:none}   /* the fold button's name under it, off the page's title */
   .dkld-rb>.rcp-img{width:44px;height:44px;object-fit:cover;border-radius:10px;display:block}
   .dkld-rb>.actic{margin:0}
   .dkld-rb>.dkld-rbn{position:absolute;top:2px;right:2px;margin:0}
   body.dkld #view>.dkld-l{grid-column:1} body.dkld #view>.dkld-sp{grid-column:2} body.dkld #view>.dkld-d{grid-column:3}   /* a hidden side keeps its column */
   body.dkld.dkld-hd #view{grid-template-columns:minmax(0,1fr) 24px 0}
   body.dkld.dkld-hd #view>.dkld-d{display:none}
-  body.dkld:is(.dkld-w,.dkld-hl) #view>.dkld-d{max-width:680px}
+  body.dkld.dkld-w #view>.dkld-d{max-width:680px}
+  body.dkld.dkld-hl #view>.dkld-d{max-width:none}   /* folded: the rail keeps the list's left edge, the page grows into the room */
   body.dkld-chat:is(.dkld-w,.dkld-hl) #view>.dkld-d{max-width:none}
+  body.dkld-rcp.dkld-hl #view>.dkld-d{max-width:680px}   /* a recipe is read at a page's width, not a photo the size of the window */
 }
 @media (min-width:1024px) and (hover:hover){#view>.dkld-l:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
 
