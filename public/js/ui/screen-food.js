@@ -41,7 +41,7 @@ function viewFood(){
      week of the phase, why the targets are what they are — and it was
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
-  h+=foodDash();
+  h+=foodDash(ck);
   if(d===today())h+=manualFloorCard()+suggCard(d);
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
@@ -1401,13 +1401,13 @@ function dayItems(d){
    with nothing in them — a ring reading 0 of 2922 says something, and that is
    exactly the screen that used to be empty. (The analytics further down still
    wait for a logged day; those genuinely have nothing to say without one.) */
-function foodDash(){
+function foodDash(ck){
   const d=foodDay(), t=dayTotals(d), g=dayTargets(d);
   return'<div class="dash">'+
     '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
       '<section class="dashcard dday">'+dashDay(t,g,d)+'</section>'+
       '<section class="dashcard">'+dashWeek()+'</section>'+
-      '<section class="dashcard">'+dashEnergy()+'</section>'+
+      '<section class="dashcard">'+dashEnergy(ck)+'</section>'+
     '</div><div class="dashdots" id="dashdots">'+
       '<i class="on"></i><i></i><i></i></div></div>';
 }
@@ -1489,22 +1489,24 @@ function dashDay(t,g,d){
   if(!has)h+='<p class="tiny muted" style="margin:12px 0 0">Цілі ще немає: рушій рахує витрати з їжі та руху ваги. Записуй їжу — це і є ті дані.</p>';
   return h;
 }
-function dashEnergy(){
-  const b=(typeof energyBalance==='function')?energyBalance(30):null;
+/* The same reading as the Energy balance tile under the diary (anRead, ui/screen-food-an.js) and the days it was
+   measured over. A fixed 30 days of its own gave a second figure for one thing (-77 here, -44 there), and dashes to
+   anyone whose log carries only two or three weeks, while the tile had the figure. */
+function dashEnergy(ck){
+  const A=anRead(ck), b=A.e;
   let h='<div class="dashttl">'+esc(t('food.balTitle'))+'</div>';
   if(!b)
     return h+'<p class="tiny muted" style="margin:10px 0 0">'+esc(t('food.balNone')+' '+measureRuleText())+'</p>'+
       '<div class="eqrow" style="margin-top:14px"><div><b class="num">—</b><span>'+esc(t('food.balFood'))+'</span></div>'+
       '<span class="eq">−</span><div><b class="num">—</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
       '<span class="eq">=</span><div><b class="num">—</b><span>'+esc(t('food.balDiff'))+'</span></div></div>';
-  const s=b.diff>0?'+':'';
-  h+='<div class="tiny dim" style="margin-top:4px">'+esc(t('food.balSpan'))+'</div>'+
+  h+='<div class="tiny dim" style="margin-top:4px">'+esc(t('food.balSpan',{n:A.win}))+'</div>'+
     '<div class="eqrow" style="margin-top:14px">'+
       '<div><b class="num">'+fmtNum(fnum(b.intake))+'</b><span>'+esc(t('food.balFood'))+'</span></div>'+
       '<span class="eq">−</span>'+
       '<div><b class="num">'+fmtNum(fnum(b.tdee))+'</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
       '<span class="eq">=</span>'+
-      '<div><b class="num" style="color:'+(b.diff<0?'var(--hi)':'var(--warn)')+'">'+s+fmtNum(fnum(b.diff))+'</b><span>'+esc(t('food.balDiff'))+'</span></div>'+
+      '<div><b class="num" style="color:'+(A.diff<0?'var(--hi)':'var(--warn)')+'">'+A.bal.v+'</b><span>'+esc(t('food.balDiff'))+'</span></div>'+
     '</div>';
   return h;
 }
@@ -2053,6 +2055,9 @@ function quickFood(i){
   if(rcpPicking()){rcpPicked(x);return}
   const g=lastPortion(x);
   if(rcPicking()){rcPut(x,g);return}
+  /* A plate is started: the + puts the food on it, in its last amount, and nothing goes in yet. */
+  bzMode();
+  if(BZSEL.length){bzPut(bzItemOf(x,g,x.unit,x.qty));bzMark();haptic('light');return}
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
     date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом',mid:FMEAL}));
   /* On the search nothing is redrawn: the search shows no day, and the day is
@@ -2271,8 +2276,34 @@ function viewPortion(){
       (units.length>1?'<button type="button" class="pfusfx" id="pf_ub" aria-haspopup="dialog" aria-label="'+esc(t('food.unitOf',{unit:tr(unitShown(units[u].n))}))+'" onclick="pfUnitSheet()">'+
         '<span id="pf_ul">'+esc(pfUnitShort(units[u].n))+'</span><span class="pfg num" id="pf_geq">'+esc(pfGeq(g))+'</span>'+icon('down',16)+'</button>'
        :'<span class="fdunit" id="pf_ul">'+esc(unitShown(units[u].n))+'</span>')+'</label>'+
-    uiBtn(picking?t(RC.drink?'food.rcAddToDrink':'food.rcAddTo'):t('food.addMore'),'savePortion()','primary',' id="pf_add"')+'</div></div>';
+    pfAddBtns(picking)+'</div></div>';
   return uiScreen({body:body,bar:bar,right:right});
+}
+/* Add, and the plate beside it (Ivan, 28 Dec). With nothing on the plate one food still goes in with one tap, Add, as
+   before, and the bowl starts a plate; once a plate is started, the food goes onto it and Add is said there. */
+function pfAddBtns(picking){
+  if(picking)return uiBtn(t(RC.drink?'food.rcAddToDrink':'food.rcAddTo'),'savePortion()','primary',' id="pf_add"');
+  bzMode();
+  if(BZSEL.length)return uiBtn(t('food.plateToBtn'),'pfToPlate()','primary',' id="pf_plate"');
+  return'<button type="button" class="iconbtn pfplate" id="pf_plate" aria-label="'+esc(t('food.plateToBtn'))+'" onclick="pfToPlate()">'+icon('bowl',24)+'</button>'+
+    uiBtn(t('food.addMore'),'savePortion()','primary',' id="pf_add"');
+}
+/* The food, in the amount on the page, onto the plate; back to the search for the next one. */
+function pfToPlate(){
+  const again=function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)};
+  const g=pfGrams(); if(!(g>0)){toast(t('food.bzQty',{name:fName(PF)}));again();return}
+  if(!foodAmountOk(g)){toast(pfOverText());again();return}
+  const u=PFU[+(($('#pf_u')||{}).value)||0];
+  bzMode();
+  bzPut(bzItemOf(PF,g,u.n,decNum($('#pf_q').value)));
+  PFST=null;
+  while(NAV.length&&NAV[NAV.length-1].screen==='portion')NAV.pop();
+  if(SHEET)closeSheet();
+  if(NAV.length&&NAV[NAV.length-1].screen==='search')render();else openSearch('food');
+  haptic('light');
+  toast(t('food.plateOn',{n:BZSEL.length}),{kind:'ok'});
+  /* The banner names the count of this moment; bzMark takes it away once the count moves on. */
+  const isl=document.getElementById('island');if(isl)isl.dataset.plate=BZSEL.length;
 }
 /* The unit at the end of the amount: its name, without a weight it carries in
    brackets — the grams after it say the weight. */

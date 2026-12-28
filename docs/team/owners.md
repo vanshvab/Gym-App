@@ -182,6 +182,8 @@ training    public/js/ui/screen-plans.js
 training    public/js/ui/screen-exercise.js
 training    public/js/ui/screen-swap.js
 training    public/js/ui/screen-hurt.js
+training    public/js/ui/screen-doctor.js
+training    public/js/domain/doctor.js
 training    public/js/domain/avoid.js
 training    public/js/domain/ill.js
 training    public/js/ui/ill-card.js
