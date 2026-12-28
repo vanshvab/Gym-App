@@ -646,7 +646,6 @@ resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)
 /* Back from a provider, carrying a one-time code in the address. Run after
    the first render so that the app is already on screen while the code is
    traded, and so a failure has somewhere to show itself. */
-if(typeof ageAgainLink==='function')ageAgainLink();
 if(typeof authLanding==='function')authLanding();
 /* A form that was filled in and never saved — the app was stopped in the
    background, or picking a photo reloaded the page. Offered once, after the
