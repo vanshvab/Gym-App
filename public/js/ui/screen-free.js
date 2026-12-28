@@ -77,8 +77,10 @@ function stfEffLive(){
 }
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='sp_up'||e.target.id==='sp_km')&&document.getElementById('stfeff'))stfEffLive()});
 function stfMakeC25k(sc){
-  if(!proHas('start')){proOpen('start');return}
-  splPut(sc,{});const D=splDraft(sc), p=stfC25kMake(D.days); if(!p){render();return}
+  if(!splRoom(sc)){proOpen('start');return}
+  splPut(sc,{});const D=splDraft(sc);
+  if(!splRoom(sc,STF_C25K.WEEKS.length)){proOpen('start');return}   // from nothing to 5 km is longer than a plan below Max
+  const p=stfC25kMake(D.days); if(!p){render();return}
   splMadeGo(sc);
 }
 /* After a plan is made: the questions leave the stack and the plan opens. */
@@ -146,4 +148,4 @@ function stfMoreDo(sc){
   delete splTop().w;haptic('ok');render();toast(t('sfree.moreDone'),{kind:'ok'});
 }
 /* Too few runs for any plan: from nothing is the one that needs none. */
-function stfFew(sc){closeSheet();if(!proHas('start')){proOpen('start');return}splPut(sc,{free:'c25k',km:5,date:'',race:'',up:'',size:''});go('splanSet',{sc,step:'days'})}
+function stfFew(sc){closeSheet();if(!splRoom(sc)){proOpen('start');return}splPut(sc,{free:'c25k',km:5,date:'',race:'',up:'',size:''});go('splanSet',{sc,step:'days'})}

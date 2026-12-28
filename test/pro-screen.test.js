@@ -21,8 +21,8 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
 const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};CL().email='anna@example.com';ST.profile.born=1995;";
 const DATES={en:{d14:'5 January 2027',next:'22 January 2027',year:'22 December 2027',early:'22 March 2027',fail:'31 December 2026',gift:'21 January 2027'},
   uk:{d14:'5 січня 2027',next:'22 січня 2027',year:'22 грудня 2027',early:'22 березня 2027',fail:'31 грудня 2026',gift:'21 січня 2027'}};
-const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay',wd:'Withdraw from contract',wdOk:'Confirm withdrawal',free:/\bfree\b/i},
-  uk:{month:'89 кр',year:'649 кр',per:'54,08 кр',order:'Замовити з обовʼязком оплати',wd:'Відмовитися від договору',wdOk:'Підтвердити відмову від договору',free:/безкоштовн/i}};
+const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',wd:'Withdraw from contract',wdOk:'Confirm withdrawal',free:/\bfree\b/i},
+  uk:{month:'89 кр',year:'649 кр',per:'54 кр',order:'Замовити з обовʼязком оплати',wd:'Відмовитися від договору',wdOk:'Підтвердити відмову від договору',free:/безкоштовн/i}};
 (async()=>{
   await t('the pictures: both themes of each, light enough, marked as made by AI, and in LICENSES.md',async()=>{
     const fs=require('fs'),D=__dirname+'/../public/img/pro/',F=fs.readdirSync(D).sort(),N=['fail','have','mine','pair','rack','steps'];
@@ -104,12 +104,12 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       ok((await text('.pro-price[data-plan=year]')).includes(K.per),'the year does not say what a month of it costs');
       eq(await ev(()=>[...document.querySelectorAll('.pro-links a')].map(a=>a.getAttribute('href'))),['/terms.html','/privacy.html']);
       await pg.click('#view .k-back');eq(await ev(()=>NAV.map(x=>x.screen)),['pro']);await pg.click('#pro_togo');await wait('#pro_go')});
-    await t(lang+': the year says what it saves, 12 × 89 = 1068, less 649 is 419, counted from the two prices; the cards are of one size; a year that saves nothing claims nothing',async()=>{
+    await t(lang+': the year says what it saves, 12 × 89 = 1068, less 649 is 419, 39 % of it (Ivan, 28 Dec: the card shows the percent, the bar the money), counted from the two prices; the cards are of one size; a year that saves nothing claims nothing',async()=>{
       await ev(()=>{viewSet('pro.plan','month');render()});
-      const cards=()=>ev(()=>[...document.querySelectorAll('.pro-price')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.width),Math.round(r.height)]}));
+      const cards=()=>ev(()=>[...document.querySelectorAll('.pro-price[data-plan]')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.width),Math.round(r.height)]}));
       const c=await cards();eq(c[0],c[1],'the cards');eq(await ev(()=>document.querySelector('.pro-price[data-plan=month]').getAttribute('aria-checked')),'true');
-      ok(/\b419\b/.test(await text('.pro-price[data-plan=year] em')),await text('.pro-price[data-plan=year]'));ok(!/1[\s,]?068/.test(await text('#pro_buy')),'the comparison stands with the month picked');
-      await pg.click('.pro-price[data-plan=year]');ok(/\b1[\s,]?068\b/.test(await text('.pro-when figcaption')),'the 12 months');ok(!(await has('#pro_buy s,#pro_buy del')),'a price struck through');
+      ok(/^−39\s%$/.test(await text('.pro-price[data-plan=year] em')),await text('.pro-price[data-plan=year]'));ok(/\b419\b/.test(await text('.k-bar .pro-barsave'))===false,'the saving with the month picked');ok(!/1[\s,]?068/.test(await text('#pro_buy')),'the comparison stands with the month picked');
+      await pg.click('.pro-price[data-plan=year]');ok(/\b419\b/.test(await text('.k-bar .pro-barsave')),'the bar does not name the 419');ok(/\b1[\s,]?068\b/.test(await text('.pro-when figcaption')),'the 12 months');ok(!(await has('#pro_buy s,#pro_buy del')),'a price struck through');
       const want=await ev(()=>[proSaving({month:8900,year:64900}),proSaving({month:8900,year:106800}),proSaving({month:8900,year:110000}),proSaving({month:8900,year:null})]);eq(want,[{all:106800,less:41900},null,null,null]);
       await ev(()=>{viewSet('pro.plan','month');render()})});
     await t(lang+': on an iPhone SE the sums and the button are on screen wherever the order is scrolled, over no tab bar, and all of it can be scrolled clear of them',async()=>{
@@ -130,7 +130,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       await pg.click('.pro-ok');eq(await text('#pro_need'),'','the hint stays after the tick');eq(await ev(()=>document.querySelector('#pro_go').getAttribute('aria-disabled')),'false')});
     await t(lang+': the order sends the plan and the request to start now, and opens the page the server named',async()=>{
       await pg.click('#pro_go');await wait('#pay');
-      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"year","now":true,"lang":"'+lang+'"}']);eq(pg.url(),'https://pay.example.test/session')});
+      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"year","tier":"pro","now":true,"lang":"'+lang+'"}']);eq(pg.url(),'https://pay.example.test/session')});
     const back=async(q,me)=>{ME=me;calls.length=0;await pg.goto(BASE+q);await pg.waitForFunction(()=>typeof proOpen==='function'&&!!document.querySelector('nav.tabbar'))};
     await t(lang+': back from the payment page before the payment reached the server: checking, never "paid"',async()=>{
       await back('?pro=done',A.free);await wait('#pro_back[data-back=checking]');
@@ -143,10 +143,10 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       await back('?pro=cancel',A.free);await wait('#pro_now[data-state=free]');ok(!(await has('#pro_back')),'a notice')});
     await t(lang+': only the month is on sale: one price, no empty choice, and the order is a month whatever was picked before',async()=>{
       await ev(()=>viewSet('pro.plan','year'));await order(A.monthOnly,'free');
-      eq(await ev(()=>[document.querySelectorAll('.pro-price[role]').length,document.querySelectorAll('.pro-one').length]),[0,1]);
+      eq(await ev(()=>[document.querySelectorAll('.pro-price[data-plan]').length,document.querySelectorAll('.pro-one').length]),[0,1]);
       ok(!/NaN|null|649/.test(await text('#pro_buy')),await text('#pro_buy'));ok((await facts())[1].includes(D.next),'the next payment');
       await pg.click('.pro-ok');await pg.click('#pro_go');await wait('#pay');
-      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"month","now":true,"lang":"'+lang+'"}']);await back('',A.free)});
+      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"month","tier":"pro","now":true,"lang":"'+lang+'"}']);await back('',A.free)});
     await t(lang+': paid monthly: the renewal day and the sum; no buying',async()=>{
       await open(A.paid,'paid');const x=await text('.pro-top');ok(x.includes(D.next)&&x.includes(K.month),x);
       ok(!(await has('#pro_togo')),'offers to buy again');await ev(()=>go('proorder'));await wait('#pro_now[data-state=paid]');ok(!(await has('#pro_go')),'the order opens for someone who pays');ok(await has('#pro_portal')&&await has('#pro_cancel'),'no way to manage');ok(!(await has('#pro_wd')),'the withdrawal past its days')});
@@ -239,8 +239,10 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
     await t(lang+': only what the owner has under Pro stands on the screen: switched off, a row and its words are gone, and nothing unbuilt is named',async()=>{
       const ids=()=>ev(()=>[...document.querySelectorAll('.pro-item')].map(e=>e.dataset.item));
       const w=over=>{const f=Object.assign({},A.free.features,over);return Object.assign({},A.free,{features:f,free:f})}, open1=o=>Object.assign({},A.free.features.open,o);
-      await open(A.free,'free');eq(await ids(),['explain','weekly','label','swap','stats','strength','start','year','periods','api','supp','bodyfat','programs','meso','lift','race','exercises','workouts','gyms','yearplan','recipes','integrations','history','compare','apikey','ai','clients','support']);
-      eq(await ev(()=>[...document.querySelectorAll('.pro-gh')].map(e=>e.textContent)),lang==='uk'?['Тренування','Їжа','Дані та AI','Скоро']:['Training','Food','Data and AI','Coming soon']);
+      await open(A.free,'free');/* Max (Ivan, 28 Dec): the plan to a start, own intervals without a limit and the year plan moved from Pro to Max, with three
+         times the AI; they stand in the Max group, after what Pro gives */
+      eq(await ids(),['explain','weekly','label','swap','stats','strength','periods','api','supp','bodyfat','programs','meso','lift','exercises','gyms','recipes','integrations','history','compare','apikey','ai','race','workouts','yearplan','ai3','clients','support']);
+      eq(await ev(()=>[...document.querySelectorAll('.pro-gh')].map(e=>e.textContent)),lang==='uk'?['Тренування','Їжа','Дані та AI','З Max','Скоро']:['Training','Food','Data and AI','With Max','Coming soon']);
       /* every number is the server\'s: change the map and the rows say the new one */
       const m=w({mesocycles:3,workouts:7,exercises:8,gyms:4,recipes:9});await open(m,'free');for(const [k,n] of [['meso',3],['workouts',7],['exercises',8],['gyms',4],['recipes',9]])ok(new RegExp('\\b'+n+'\\b').test(await text('.pro-item[data-item='+k+'] .pro-f')),k+': '+await text('.pro-item[data-item='+k+']'));
       await open(A.free,'free');
@@ -249,7 +251,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay
       ok(!/coach|trainer|client|тренер[аіу]|клієнт/i.test(s[0]),'something not built yet is promised');eq(s[2],['clients']);eq(s[3].trim(),'1');
       const tile=async k=>text('.pro-item[data-item='+k+']');ok(/Garmin/.test(await tile('integrations'))&&/\b2\b/.test(await tile('integrations'))&&/\b5\b/.test(await tile('programs')),'the rows do not name the 2, Garmin and the 5');
       await open(w({open:open1({label:true,swap:true,supp:true}),programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,integrations:null}),'free');
-      eq(await ids(),['explain','weekly','swap','stats','strength','start','year','periods','api','bodyfat','lift','race','yearplan','history','compare','apikey','clients','support']);
+      eq(await ids(),['explain','weekly','swap','stats','strength','periods','api','bodyfat','lift','history','compare','apikey','race','yearplan','ai3','clients','support']);   // no limit on own workouts: no Max row for them
       ok(/\b3\b/.test(await text('.pro-item[data-item=stats]>p'))&&/\b3\b/.test(await text('.pro-item[data-item=history] .pro-f')),await tile('stats'));
       ok(await ev(()=>!/[{}]|pro\./.test(document.querySelector('#view').innerText)),'a raw text');
       await open(w({open:{explain:true,weekly:true,swap:true,draft:true,label:true,supp:true,bodyfat:true,periods:true,year:true,strength:true,start:true,api:true},programmes:null,mesocycles:null,workouts:null,exercises:null,gyms:null,recipes:null,statsMonths:null,integrations:null}),'free');
