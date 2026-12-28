@@ -8,20 +8,15 @@ strings('weekly',{
   prev:         ['Week before: {v}','Тиждень до того: {v}'],
 
   secWeight:    ['Weight','Вага'],
-  secFood:      ['Food','Харчування'],
   secLifts:     ['Lifts','Вправи'],
   secRecovery:  ['Sleep and recovery','Сон і відновлення'],
   secPhotos:    ['Photos of the week','Фото тижня'],
 
-  good:         ['What worked','Що вийшло'],
-  bad:          ['What didn’t go well','Що не вдалося'],
   focus:        ['Focus for next week','Фокус на тиждень'],
 
   trend:        ['Trend weight','Вага за трендом'],
   kg:           ['{v} kg','{v} кг'],
-  pace:         ['Pace over 21 days','Темп за 21 день'],
   perWeek:      ['{v} kg a week','{v} кг на тиждень'],
-  perWeekS:     ['{v} kg/week','{v} кг/тиждень'],
   target:       ['The phase asks for {v}','Фаза просить {v}'],
   band:         ['Phase target: {a}…{b} kg a week','Ціль фази: {a}…{b} кг на тиждень'],
   kcal:         ['Calories, daily average','Калорії, середнє за день'],
@@ -30,9 +25,6 @@ strings('weekly',{
   noGoal:       ['No target set','Ціль не задано'],
   protein:      ['Protein, daily average','Білок, середнє за день'],
   gV:           ['{v} g','{v} г'],
-  foodFew:      WEEKLY_PL('Records on {n} of {of} days — too few for a verdict','Records on {n} of {of} days — too few for a verdict','Записи за {n} з {of} днів — замало для висновку','Записи за {n} з {of} днів — замало для висновку','Записи за {n} з {of} днів — замало для висновку'),
-  foodNone:     ['No food logged this week','Цього тижня їжу не записано'],
-  foodNeed:     ['A verdict needs at least 4 finished days with records','Для висновку потрібно щонайменше 4 завершені дні із записами'],
   foodOff:      WEEKLY_PL('{n} day marked incomplete is left out','{n} days marked incomplete are left out','{n} день позначено неповним — його не враховано','{n} дні позначено неповними — їх не враховано','{n} днів позначено неповними — їх не враховано'),
   foodAdd:      ['Log food','Записати їжу'],
   foodDays:     WEEKLY_PL('{n} logged day counted','{n} logged days counted','Враховано {n} записаний день','Враховано {n} записані дні','Враховано {n} записаних днів'),
@@ -61,9 +53,6 @@ strings('weekly',{
   decDownFrom:  ['From week {w}: these muscles got more than MRV this week','З тижня {w}: ці мʼязи цього тижня отримали більше за MRV'],
   /* Next week's planned sets of the muscle, before and after the change (U10:
      the bare "9 → 11" did not say what it counted). */
-  decSets:      ['Plan {was} → {to}','План {was} → {to}'],
-  decItemUp:    ['Sets a week · this week {v}, MEV {mev}','Сетів на тиждень · цього тижня {v}, MEV {mev}'],
-  decItemDown:  ['Sets a week · this week {v}, MRV {mrv}','Сетів на тиждень · цього тижня {v}, MRV {mrv}'],
   decKcal:      ['Calories {was} → {to} a day','Калорії {was} → {to} на день'],
   decKcalWhy:   ['From the week analysis in Food','З аналізу тижня в Їжі'],
   apply:        ['Apply','Застосувати'],
