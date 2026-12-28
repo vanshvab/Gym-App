@@ -90,7 +90,7 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
           const r=await pg.evaluate(function(){
             const bar=document.querySelector('.appbar .k-segbar'), want=bar.getBoundingClientRect().top;
             const max=document.documentElement.scrollHeight-innerHeight;
-            if(max<200)document.getElementById('view').insertAdjacentHTML('beforeend','<div id="segpad" style="height:1200px"></div>');
+            if(max<610)document.getElementById('view').insertAdjacentHTML('beforeend','<div id="segpad" style="height:1200px"></div>');
             window.scrollTo(0,600);const y=window.scrollY,got=bar.getBoundingClientRect().top;
             const pad=document.getElementById('segpad');if(pad)pad.remove();window.scrollTo(0,0);
             const ab=document.querySelector('.appbar');
