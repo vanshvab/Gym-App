@@ -21,7 +21,7 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   `test/kind-walk.test.js` goes from the plan's card to the saved result for all eight kinds; `test/step-play-walk.test.js` walks every template.
 - Tiles: `domain/play-fields.js` (S491: the list, the values, the pages, `plfScreen`) and `ui/play-tiles.js` (pages, edit `ptiles`, all figures, settings `pset`, lock, dark cover).
   Look: play-3a to play-5, passed on by the coordinator as Ivan's yes, 28 Dec. Kept in `settings.tiles`, one value per sport and page, synced.
-- GPS waits behind one switch, `GPS_OPEN` in `data/gps.js` (off: nothing asks for the position or speaks of it) until Ivan approves the privacy sentence; the commit that turns it on is `pr/gps-on-1228`.
+- GPS has one switch, `GPS_OPEN` in `data/gps.js`, on since `pr/all-approved-1228` together with its sentence on the privacy page (`test/play-tiles.test.js` holds the two together).
 - GPS, laps, pause at a stop: `domain/gps-live.js` (S492). No position is stored or sent; after a reload the recorder of `domain/trainer.js` carries the metres on.
 - Swimming (play-6): `domain/swim-play.js` (S540) and `ui/swim-play.js`, strings `swplay`. A planned swim keeps its taps in `r.c.laps` as `[ms, step it led to]`, so a tap is undone by
   dropping the last one. The big button is muted in the rest and for the first `PLR.BACK` seconds of a repeat. Metres, time and pool (25 or 50 m) are corrected at the end.
