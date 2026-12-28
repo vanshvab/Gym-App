@@ -295,4 +295,8 @@ strings('recap',{
   shYear:      ['Share the year','Поділитися роком'],
   shYText:     ['My {y} in OVERHUMAN','Мій {y} рік в OVERHUMAN'],
   shLifted:    ['lifted','піднято'],
+  /* the weight of the period as one of the drawn things, and its kilometres as a real distance (the share card's pictures) */
+  factP:       ['{v} lifted {at}','{v} піднято {at}'],
+  factPY:      ['{v} lifted in {y}','{v} піднято за {y} рік'],
+  factA:       ['Picture: {what}','Малюнок: {what}'],
 });

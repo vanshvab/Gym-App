@@ -7,7 +7,7 @@
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
-import { oauthStart, oauthCallback, oauthExchange, oauthPhoto, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
+import { oauthStart, oauthCallback, oauthExchange, oauthPhoto, oauthNew, newCookie, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readRaw, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
 import { appPreflight, appReadable } from './native.js';
@@ -17,6 +17,7 @@ import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentByAge, aiSeat, aiSeatMove, aiMonthOver, aiVendor } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
+import { noThink } from './ai-think.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
@@ -653,11 +654,10 @@ function aiContent(prompt, images) {
    answer exists — Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі»
    (a pasted program came back "the reader's answer made no sense": the
    6000-token budget was spent thinking, the JSON came back empty or cut).
-   The documented switch turns it off: on Claude Haiku 5.5 thinking is on by
-   default, and {type:'disabled'} is accepted at effort high or below (the
-   default effort is medium)
-   https://platform.claude.com/docs/en/build-with-claude/thinking */
-const AI_NO_THINK = ['import'];
+   The same happened to every short answer (27 Dec: "Look it up", the swap and
+   "why" came back empty or shapeless on the live app), so every question asked
+   through aiAsk is on the list. The switch for each model: worker/ai-think.js. */
+const AI_NO_THINK = ['import', 'explain', 'swap', 'supp', 'weekly', 'draft'];
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
    the next provider should be tried instead. opt: {model} to ask a fixed
    model instead of the provider's configured one, {images}, {json} to ask
@@ -677,7 +677,7 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
       body: JSON.stringify(Object.assign(
         { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
         opt.system ? { system: opt.system } : {},
-        opt.think === false ? { thinking: { type: 'disabled' } } : {})),
+        opt.think === false ? noThink(model) : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
        and the next provider would refuse it the same way — except a key,
@@ -1517,7 +1517,9 @@ const ROUTES = checkRoutes([
        app: send them back to the sign-in screen with a reason rather than
        leaving them on a bare JSON page they cannot do anything with. */
     const to = r.error ? url.origin + '/?signin_error=' + encodeURIComponent(r.error) : r.redirect;
-    return new Response(null, { status: 302, headers: { location: to, 'set-cookie': clear } });
+    const h = new Headers({ location: to, 'set-cookie': clear });
+    if (r.fresh) h.append('set-cookie', newCookie(r.fresh));
+    return new Response(null, { status: 302, headers: h });
   } },
   /* The one-time code, traded for a session. This is the only step that
      hands out a token, and it happens over a POST the app makes itself —
@@ -1527,15 +1529,26 @@ const ROUTES = checkRoutes([
     if (r.error) return bad(r.error, r.status || 401);
     return json(await signedInAs(env, r.user, r.via, r.photo));
   } },
+  /* Google or Apple proved an address nobody has here (worker/oauth.js newKeep). "No, a new account" makes it and signs in; "yes" is
+     answered by signing in to the account they have, whose session then adds the new way in. */
+  { method: 'POST', path: 'auth/new', auth: 'public', rate: 'auth', handler: async ({ req, env, body }) => {
+    const r = await oauthNew(env, req.headers.get('cookie'), body.key, null, OA_DEPS);
+    return r.error ? bad(r.error, r.status) : json(await signedInAs(env, r.user, r.via, r.photo));
+  } },
+  { method: 'POST', path: 'auth/link', auth: 'user', handler: async ({ req, env, me, body }) => {
+    const r = await oauthNew(env, req.headers.get('cookie'), body.key, me, OA_DEPS);
+    return r.error ? bad(r.error, r.status) : json({ via: r.via, named: r.user.name || '', photo: !!r.photo });
+  } },
   /* Google's picture for an empty profile, once, right after signing in (worker/oauth.js oauthPhoto). */
   { method: 'POST', path: 'auth/photo', auth: 'user', handler: async ({ env, me }) => json(await oauthPhoto(env, me.id)) },
 
   /* Which ways in this server has besides the code: the App Store app shows Google only beside Apple's own, the website Apple once it is set up. */
   { method: 'GET', path: 'auth/options', auth: 'public', handler: async ({ env }) => json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), apple: appleReady(env, 'app'), appleWeb: appleReady(env, 'web') }) },
   /* --- Sign in with Apple (worker/apple.js) --- */
-  { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env }) => appleNonce(env) },
+  { method: 'POST', path: 'auth/apple/nonce', auth: 'public', rate: 'auth', handler: async ({ env, body }) => appleNonce(env, body) },
   { method: 'POST', path: 'auth/apple', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
     const r = await appleSignIn(env, body, OA_DEPS);
+    if (r.fresh) return json({ fresh: 'apple', key: r.fresh });       // the phone app has no cookies here (worker/native.js)
     return r.res || json(await signedInAs(env, r.user, 'apple'));
   } },
   { method: 'POST', path: 'auth/apple/events', auth: 'public', rate: 'apple', handler: async ({ env, body }) => appleEvents(env, body) },
@@ -1546,6 +1559,8 @@ const ROUTES = checkRoutes([
     await authTables(env);
     const r = await consumeCode(env, email, body.code);
     if (r.error) return bad(r.error, r.status || 401);
+    /* `have`: the person said they already have an account. A mistyped address does not make a second one. */
+    if (body.have && !(await env.DB.prepare('SELECT 1 FROM users WHERE email = ?1').bind(email).first())) return bad('link.none', 409);
     const u = await userForEmail(env, email);
     return json(await signedInAs(env, u));
   } },

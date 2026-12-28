@@ -168,6 +168,13 @@ function recapTipUndo(ym){
   return true;
 }
 
+/* What the weight of a month or a year was as one of the drawn things, and its kilometres as a real distance:
+   the same pick as the share card (domain/share-things.js, share-far.js), seeded by the period so it stays put. */
+function recapFactOf(kg,id){return sharePick(kg,'recap:'+id)}
+function recapFarOf(list,id){
+  const own=farOfActs(list,a=>actSport(a&&a.type)), f=own&&farPick(own[0],own[1],'far:recap:'+id,[]);
+  return f?{kind:own[0],km:own[1],f}:null;
+}
 function recapMonth(ym){
   if(!recapDone(ym))return null;
   const r=monthRange(ym), sum=monthSummary(ym), n=sum.cur.workouts, acts=recapActs(r.from,r.to), whole=recapPrevWhole(r);
@@ -175,7 +182,10 @@ function recapMonth(ym){
     gym:n||acts.length?{n,prev:n&&whole&&sum.prev?sum.prev.workouts:null}:null,
     rec:n?recapRecords(r,whole):null,mus:n?recapMuscles(r):null,wt:recapWeight(r),food:recapFood(r),sleep:recapSleep(r),weeks:recapWeeks(r)};
   out.tip=recapTip(r,out.mus,n);
+  out.fact=n?recapFactOf(sum.cur.volume,ym):null;out.far=recapFarOf(acts,ym);
   if(out.gym)out.screens.push('gym');
+  if(out.fact)out.screens.push('fact');
+  if(out.far)out.screens.push('far');
   if(out.rec)out.screens.push('rec');
   if(out.mus)out.screens.push('mus');
   if(out.wt||out.food)out.screens.push('wt');

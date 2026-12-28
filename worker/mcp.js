@@ -26,7 +26,7 @@
 
 import { randomHex, sha256Raw, sha256Hex, b64url, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
-import { MCP_WRITE_TABLES, WRITE_TOOLS, CHANGES_TOOL, changesOf, makeChange, dropWaiting, adviceOf, writeForget, writeSweep, realDay, programsOut, waterOut, findExercises } from './mcp-write.js';
+import { MCP_WRITE_TABLES, WRITE_TOOLS, CHANGES_TOOL, changesOf, makeChange, dropWaiting, adviceOf, writeForget, writeSweep, realDay, programsOut, waterOut, findExercises, blockOf } from './mcp-write.js';
 import { once } from './lib/db.js';
 import { openState, DAY, addD, inR, r1, exName, sessionsOf, sessionOut, foodDays, weighIns, tapeRows, dailyRows, cycleOut, activityRows, activityOut } from './own-data.js';
 /* A set is read by the app's own rules, not a copy of them: what counts as a
@@ -381,12 +381,15 @@ const loadState = async (env, userId, deps) => openState(await deps.readState(en
 
 /* ---------- tools: pure reads of the snapshot ---------- */
 const iso = d => d.toISOString().slice(0, 10);
-/* from/to as given, else the last N days up to the newest date the data has
-   (the server's clock is UTC; the person's "today" may differ by a day). */
+/* from/to as given, else the last N days of the person's own calendar. The server's clock is UTC and the person may
+   live anywhere from UTC−12 to UTC+14, so the default ends on the latest "today" on Earth and begins N − 1 days before
+   the earliest one: N whole days of their own, wherever they are, and at most two days more. Counted back from the
+   latest today alone, a person at 23:39 in Oslo got 13 days of their 14: the 14th was tomorrow. */
 function range(a, defDays, maxDays) {
   ['from', 'to'].forEach(k => { if (a[k] != null && a[k] !== '' && !realDay(a[k])) throw new Error(k + ' must be a real day as YYYY-MM-DD'); });
-  let to = DAY.test(a.to || '') ? a.to : iso(new Date(now() + 14 * 3600000));
-  let from = DAY.test(a.from || '') ? a.from : addD(to, -(defDays - 1));
+  const given = DAY.test(a.to || '');
+  let to = given ? a.to : iso(new Date(now() + 14 * 3600000));
+  let from = DAY.test(a.from || '') ? a.from : addD(given ? to : iso(new Date(now() - 12 * 3600000)), -(defDays - 1));
   if (from > to) [from, to] = [to, from];
   if (addD(from, maxDays - 1) < to) from = addD(to, -(maxDays - 1));
   return { from, to };
@@ -414,37 +417,59 @@ function bells(st, exId) {
    named here and in the consent. */
 const DAILY = ['date', 'rhr', 'steps', 'akcal', 'spo2', 'im', 'stress', 'bb', 'resp', 'sleep', 'hrv', 'ready', 'status', 'acute', 'chronic', 'acwr', 'vo2r', 'vo2c'];
 const dailyOut = d => { const o = {}; DAILY.forEach(k => { if (d[k] !== undefined) o[k] = d[k]; }); return o; };
+/* What a connected service brought is not given (own-data.js strip, activityRows), and saying nothing made an empty
+   answer read as a sync that had stopped: a person syncing Garmin every day saw no day and no activity for two weeks.
+   So the answer counts what was held back, and why; never what it was. */
+function heldBack(st, r, days, acts) {
+  const d = st.daily && typeof st.daily === 'object' ? st.daily : {}, shown = new Set(days.map(x => x.date));
+  const gone = st.gone && typeof st.gone === 'object' ? st.gone : {}, xg = new Set(Array.isArray(st.extGone) ? st.extGone : []);
+  const hd = Object.keys(d).filter(k => inR(k, r) && d[k] && (d[k].via || Array.isArray(d[k].gk)) && !shown.has(k)).sort();
+  const ha = (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via && inR(x.date, r) && !gone['act:' + x.id] && !xg.has(x.ext));
+  return { days: hd.length, activities: ha.length, newest: hd.concat(ha.map(x => x.date)).sort().pop() || null };
+}
+const heldNote = h => h.days || h.activities ? { held_back: { days: h.days, activities: h.activities, newest_day: h.newest,
+  why: 'These came through a connected service (Garmin Connect or another app) whose terms do not allow passing its data to Claude. They are in the person\'s app; nothing has stopped syncing. Readings the person typed by hand or imported from a file of their own are given.' } } : {};
+/* An exercise the app counts as no set (domain/exercise-search.js exCountsVolume: a block done for time or distance). */
+const TIMED = ['dur', 'dist'];
+function counted(st, s) {
+  const own = {}; (Array.isArray(st.customEx) ? st.customEx : []).forEach(e => { if (e && e.id) own[e.id] = e; });
+  s.exercises.forEach(e => { const c = own[e.id] || CATBW.CAT.find(x => x.id === e.id); if (c && TIMED.indexOf(c.track) >= 0) e.counted = false; });
+  return s;
+}
 const TOOLS = [
   { name: 'get_overview', title: 'Overview',
-    description: 'Profile, goal, latest bodyweight, current training block, food targets, and how much data exists. Call first.',
+    description: 'Profile, goal, latest bodyweight, current training block (with the week it is in, counted by workouts as the app counts it), food targets, and how much data exists. Call first.',
     schema: { type: 'object', properties: {}, additionalProperties: false },
     run(st, a, x) {
       const p = st.profile || {}, ss = sessionsOf(st), bw = (p.bw || []).filter(b => b && DAY.test(b.date || '')).sort((a, b) => a.date < b.date ? 1 : -1);
       const meso = (st.mesos || []).find(m => m && m.active) || null;
       const food = (st.food && Array.isArray(st.food.log) ? st.food.log : []);
       const days = dailyRows(st, {});
+      const shownDays = days.map(dailyOut).filter(d => Object.keys(d).length > 1), acts = activityRows(st, {});
       return { profile: Object.assign(x.full ? { goal: p.goal || null, sex: p.sex || null, born_year: p.born || null, height_cm: p.height || null } : {}, { unit: (st.settings || {}).unit || 'kg' }),
         bodyweight_latest: bw[0] ? { date: bw[0].date, kg: bw[0].kg } : null,
-        training_block: meso ? { name: meso.name || null, start: meso.start || null, weeks: meso.weeks || null, goal: x.full ? meso.goal || null : undefined, days: (meso.days || []).map(d => d && d.name) } : null,
+        training_block: meso ? Object.assign({ name: meso.name || null, start: meso.start || null, weeks: meso.weeks || null, goal: x.full ? meso.goal || null : undefined, days: (meso.days || []).map(d => d && d.name) }, blockOf(st, meso)) : null,
         food_targets: st.food && st.food.goals ? st.food.goals : null,
         data: { sessions: ss.length, first_session: ss.length ? ss.map(s => s.date).sort()[0] : null, last_session: ss.length ? ss.map(s => s.date).sort().pop() : null,
           food_entries: food.length, bodyweight_entries: bw.length, measurement_entries: (p.ms || []).length,
-          recovery_days: days.length, activities: activityRows(st, {}).length } };
+          recovery_days: shownDays.length, activities: acts.length,
+          last_recovery_day: shownDays.length ? shownDays[0].date : null, last_activity: acts.length ? acts[0].date : null },
+        ...heldNote(heldBack(st, {}, shownDays, acts)) };
     } },
   { name: 'get_workouts', title: 'Strength sessions',
-    description: 'Strength sessions in a date range with every exercise and working set (kg, reps, RIR). For dumbbells and kettlebells kg is the weight of one. Default: last 28 days. Max 180 days.',
+    description: 'Strength sessions in a date range with every exercise and its sets (kg, reps, RIR; warmup: true marks a warm-up set, which counts towards nothing). For dumbbells and kettlebells kg is the weight of one. An exercise with counted: false is a block done for time or distance (a warm-up, a cool-down, cardio): its seconds or km are given, and the app counts it as no set and no volume. Default: last 28 days. Max 180 days.',
     schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, additionalProperties: false },
     run(st, a, x) {
       const r = range(a, 28, 180), lim = Math.max(1, Math.min(100, +a.limit || 50));
       const ss = sessionsOf(st, r).sort((p, q) => p.date < q.date ? 1 : -1).slice(0, lim);
-      return { range: r, sessions: ss.map(s => sessionOut(st, s, { notes: x.full })) };
+      return { range: r, sessions: ss.map(s => counted(st, sessionOut(st, s, { notes: x.full, cat: CATBW.CAT, more: true }))) };
     } },
   { name: 'get_exercise_history', title: 'One exercise over time',
     description: 'Every session of one exercise (name or part of it, e.g. "bench"): best work set and estimated 1RM per session, newest first. 1RM = Epley with reps in reserve, kg × (1 + (reps + RIR) / 30); on a bodyweight movement load_kg includes the lifter\'s weight that day. For dumbbells and kettlebells kg is the weight of one, and volume_kg counts both of a pair.',
     schema: { type: 'object', properties: { exercise: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 200 } }, required: ['exercise'], additionalProperties: false },
     run(st, a) {
       const q = String(a.exercise || '').trim().toLowerCase(); if (!q) throw new Error('exercise is required');
-      const nm = exName(st), lim = Math.max(1, Math.min(200, +a.limit || 60)), rows = [], names = new Set();
+      const nm = exName(st, CATBW.CAT), lim = Math.max(1, Math.min(200, +a.limit || 60)), rows = [], names = new Set();
       sessionsOf(st).sort((x, y) => x.date < y.date ? 1 : -1).forEach(s => (s.entries || []).forEach(e => {
         const n = nm(e.exId); if (n.toLowerCase().indexOf(q) < 0 && String(e.exId).toLowerCase().indexOf(q) < 0) return;
         const sets = (e.sets || []).filter(x => SETS.isWork(x) && +x.reps > 0);
@@ -477,11 +502,11 @@ const TOOLS = [
     description: 'Per-day watch readings (sleep, HRV, resting heart rate, steps, stress, Body Battery) and non-strength activities (runs, rides, walks) in a date range. Default: last 14 days. Max 120 days.',
     schema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, additionalProperties: false },
     run(st, a) {
-      const r = range(a, 14, 120);
-      return { range: r, days: dailyRows(st, r).map(dailyOut).filter(d => Object.keys(d).length > 1), activities: activityRows(st, r).map(activityOut) };
+      const r = range(a, 14, 120), days = dailyRows(st, r).map(dailyOut).filter(d => Object.keys(d).length > 1), acts = activityRows(st, r).map(activityOut);
+      return Object.assign({ range: r, days, activities: acts }, heldNote(heldBack(st, r, days, acts)));
     } },
   { name: 'get_programs', title: 'Training programs', terms: 2,
-    description: 'Every training program the person has, with its days, exercises, sets for each week, rep ranges and rest; "on" marks the one in use.',
+    description: 'Every training program the person has, with its days, exercises, sets for each week, rep ranges and rest; "on" marks the one in use. rest_from says whether the rest was chosen for that exercise or follows the one in Settings. block: the week it is in, counted by workouts as the app counts it (a week ends when each of its days was trained, a later week was trained, or the person ended it), and how many workouts were done in it.',
     schema: { type: 'object', properties: {}, additionalProperties: false }, run: st => programsOut(st) },
   { name: 'get_water', title: 'Water by day', terms: 2,
     description: 'Water logged each day in millilitres. Default: last 14 days. Max 120 days.',
@@ -497,6 +522,6 @@ const TOOLS = [
   { name: 'find_exercises', title: 'Find exercises', terms: 2,
     description: 'Searches the app\'s exercise catalogue and the person\'s own exercises by words of the name, main muscle or equipment. Returns the ids that create_program and log_workout take. When nothing is found it lists the muscle and equipment words to use.',
     schema: { type: 'object', properties: { query: { type: 'string' }, muscle: { type: 'string' }, equipment: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 60 } }, additionalProperties: false }, run: (st, a) => findExercises(st, a) },
-  Object.assign({ run: (st, a, x) => changesOf(x.env, x.who.grant_id) }, CHANGES_TOOL),
+  Object.assign({ run: (st, a, x) => changesOf(x.env, x.who.grant_id, st) }, CHANGES_TOOL),
 ];
 export const MCP_TOOLS = TOOLS.concat(WRITE_TOOLS);

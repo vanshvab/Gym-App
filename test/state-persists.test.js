@@ -861,6 +861,11 @@ const CONTROLS=[
       "[].find.call(document.querySelectorAll('#view .k-chip'),b=>/square/.test(b.getAttribute('onclick'))).click();NAV=[];render()",
    read:"({r:viewOf('share.sp.r',''),f:viewOf('share.sp.fmt',''),k:viewOf('share.sp.fig',''),g:[shspRange(),shspFmt(),shspData().lead]})",
    also:x=>is(x,{r:'y',f:'square',k:'bike',g:['y','square','bike']},'the picture came back with other choices')},
+  {name:'Share my activity: the How far card picked for a month with a run',
+   do:"ST.activities=(ST.activities||[]).concat({id:'shspf1',type:'run',date:today(),dur:40,dist:10.5});save();NAV=[];TAB='prog';go('shareSports');"+
+      "[].find.call(document.querySelectorAll('#view .k-chip'),b=>/shspSetKind\\('far'/.test(b.getAttribute('onclick'))).click();NAV=[];render()",
+   read:"({k:viewOf('share.sp.kind',''),g:shspKind(shspData())})",
+   also:x=>is(x,{k:'far',g:'far'},'the distance card came back as the sports card')},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+

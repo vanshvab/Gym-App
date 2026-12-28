@@ -1,7 +1,8 @@
 /* OVERHUMAN — which objects of the "fun fact" share card have their picture
-   in public/img/things/, and its file type. WRITTEN BY scripts/things-import.js
+   in public/img/things/, and its file type, and below them the drawn scenes of
+   SHARE_SCENES (the 22 Dec drawings). WRITTEN BY scripts/things-import.js
    — do not edit by hand: the script checks each picture (its name is an object
-   of SHARE_THINGS, square, at least 512 px, transparent around the object) and
+   of SHARE_THINGS or one of its scenes, square, at least 512 px, transparent around it) and
    test/share-things.test.js fails when this list and the folder disagree.
 
    An object not listed is never offered (domain/share-things.js shareFits), so
@@ -44,5 +45,45 @@ const THINGS_ART={
   eiffel:'webp',
   pisa:'webp',
   titanic:'webp',
-  carrier:'webp'
+  carrier:'webp',
+  raccoonfridge:'webp',
+  kangaroo:'webp',
+  grizzlylog:'webp',
+  grizzlybag:'webp',
+  liondips:'webp',
+  lionpadel:'webp',
+  catpiano:'webp',
+  igloo:'webp',
+  cowmoon:'webp',
+  gorillaheli:'webp',
+  raccoonheli:'webp',
+  geese:'webp',
+  raccoonrover:'webp',
+  ram:'webp',
+  trojan:'webp',
+  giraffecrane:'webp',
+  snail:'webp',
+  hippopool:'webp',
+  rhinocar:'webp',
+  panda:'webp',
+  frog:'webp',
+  walrus:'webp',
+  crab:'webp',
+  mole:'webp',
+  gulls:'webp',
+  elephantpress:'webp',
+  penguins:'webp',
+  trexplank:'webp',
+  trextennis:'webp',
+  squirrel:'webp',
+  octopus:'webp',
+  flamingo:'webp',
+  ostrich:'webp',
+  snake:'webp',
+  croc:'webp',
+  huskies:'webp',
+  sloth:'webp',
+  hamster:'webp',
+  mice:'webp',
+  whales:'webp'
 };

@@ -58,7 +58,7 @@ async function open(o) {
 
   await t('«Виглядає як браузер по кліку на еппл та гугл»: once tapped, the screen says where it is going instead of asking to sign in again, and Back brings the form and the typed email', async () => {
     const P = await open({ shell: '', env: { ...WEB_SECRETS, ...GOOGLE }, files: true }), p = P.page, went = [];
-    await p.route('**/api/auth/*/start', r => { went.push(new URL(r.request().url()).pathname); return r.fulfill({ status: 204 }); });      // the provider's page is slow: this one stays
+    await p.route('**/api/auth/*/start?ask=1', r => { went.push(new URL(r.request().url()).pathname); return r.fulfill({ status: 204 }); });      // the provider's page is slow: this one stays
     await p.fill('#au_mail', 'ola@example.no');
     for (const [way, name] of [['apple', 'Opening Apple…'], ['google', 'Opening Google…']]) {
       await p.evaluate(w => { document.querySelector(w === 'apple' ? '#au_apple' : '.signin [onclick="authGoogle()"]').click(); }, way);
@@ -83,8 +83,8 @@ async function open(o) {
       await p.evaluate(() => { window.__cancel = 1; }); await p.click('#au_apple'); await p.waitForTimeout(300); is(await p.textContent('#au_msg'), '');
       await p.evaluate(() => { window.__cancel = 0; window.__break = 1; }); await p.click('#au_apple'); await p.waitForFunction(() => document.querySelector('#au_msg').textContent.length > 5); ok(!(await p.evaluate(() => signedIn())));
       await p.evaluate(() => { window.__break = 0; }); });
-    await t(lang + ': tapped, it opens the account', async () => {
-      await p.click('#au_apple'); await p.waitForFunction(() => signedIn(), null, { timeout: 8000 }); is(await p.evaluate(() => CL().user.name), 'Marta Vik'); ok(!(await p.$('.signin'))); is(P.errors, []); });
+    await t(lang + ': tapped, it asks about an account the person may have (test/signin-have-account.test.js), and "no" opens a new one', async () => {
+      await p.click('#au_apple'); await p.click('#au_new', { timeout: 8000 }); await p.waitForFunction(() => signedIn(), null, { timeout: 8000 }); is(await p.evaluate(() => CL().user.name), 'Marta Vik'); ok(!(await p.$('.signin'))); is(P.errors, []); });
     await P.close();
   }
   /* A real browser between two real sites: what a cookie rides on is its decision, not ours. "localhost" is OVERHUMAN,
@@ -92,13 +92,13 @@ async function open(o) {
   await t('the website in a real browser: Apple’s form comes back from another site and the person is let in; a stranger’s form is not', async () => {
     const P = await open({ shell: '', env: {} });      // first: the harness answers the network for the Worker booted last
     const http = require('http'), A = apple(), W = await H.boot({ net: A.net, env: WEB_SECRETS }), body = q => new Promise(k => { let s = ''; q.on('data', x => { s += x; }); q.on('end', () => k(s)); });
-    let to = '', evil = '';
-    const theirs = http.createServer((q, s) => { const f = new URLSearchParams(q.url === '/evil' ? evil : A.page(to, 'sub-9', { email: 'real@example.no' }));
+    let to = '', evil = '', mail = 'real@example.no';
+    const theirs = http.createServer((q, s) => { const f = new URLSearchParams(q.url === '/evil' ? evil : A.page(to, 'sub-9', { email: mail }));
       s.setHeader('content-type', 'text/html'); s.end('<form method="post" action="http://localhost:' + ours.address().port + '/api/auth/apple/callback">' + [...f].map(([k, v]) => '<input name="' + k + '" value="' + v + '">').join('') + '</form><script>document.forms[0].submit()</script>'); });
     const ours = http.createServer(async (q, s) => { if (!q.url.startsWith('/api/')) return s.end('home'); const b = await body(q);
       const r = await W.fetchRaw(new Request('https://overhuman.app' + q.url, { method: q.method, headers: q.headers, body: q.method === 'POST' ? b : undefined })); let l = r.headers.get('location') || '';
-      if (/start$/.test(q.url)) { to = l; l = 'http://127.0.0.1:' + theirs.address().port + '/'; } else l = l.replace('https://overhuman.app', 'http://localhost:' + ours.address().port);
-      const c = r.headers.get('set-cookie'); if (c) s.setHeader('set-cookie', c); s.writeHead(r.status, l ? { location: l } : {}); s.end(await r.text()); });
+      if (/start(\?ask=1)?$/.test(q.url)) { to = l; l = 'http://127.0.0.1:' + theirs.address().port + '/'; } else l = l.replace('https://overhuman.app', 'http://localhost:' + ours.address().port);
+      const c = r.headers.getSetCookie(); if (c.length) s.setHeader('set-cookie', c); s.writeHead(r.status, l ? { location: l } : {}); s.end(await r.text()); });
     await new Promise(k => ours.listen(0, k)); await new Promise(k => theirs.listen(0, '127.0.0.1', k));
     const c = await P.page.context().browser().newContext(), p = await c.newPage(), O = 'http://localhost:' + ours.address().port;
     try {
@@ -106,6 +106,9 @@ async function open(o) {
       await p.goto('http://127.0.0.1:' + theirs.address().port + '/evil'); await p.waitForURL(O + '/?signin_error=apple.token');
       await p.goto(O + '/api/auth/apple/start'); await p.waitForURL(O + '/?signin*'); const code = new URL(p.url()).searchParams.get('signin'); ok(code, p.url());
       is((await W.call('POST', 'auth/exchange', { code })).status, 200); is(W.DB.db.prepare('SELECT email FROM users').all().map(x => x.email), ['real@example.no']);
+      /* An address nobody has: the browser keeps the key it was given on the way back, and only our own page can spend it. */
+      W.DB.db.exec('DELETE FROM identities'); mail = 'hidden@example.no'; await p.goto(O + '/api/auth/apple/start?ask=1'); await p.waitForURL(O + '/?signin_new=apple'); is(await p.evaluate(() => document.cookie), '');
+      is(await p.evaluate(() => fetch('/api/auth/new', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } }).then(r => r.status)), 200); is(W.DB.db.prepare('SELECT email FROM users').all().map(x => x.email).sort(), ['hidden@example.no', 'real@example.no']);
     } finally { await c.close(); await P.close(); ours.close(); theirs.close(); }
   });
   await t('back from Apple with a refusal: the reason in the person’s words, not a code', async () => {

@@ -297,13 +297,14 @@ async function recapYShot(R,i){
   }finally{host.remove()}
 }
 async function recapYPaint(c,host,L){
-  const o=host.getBoundingClientRect(), svgs=[], figs=[];
+  const o=host.getBoundingClientRect(), svgs=[], figs=[], pics=[];
   const walk=e=>{
     if(e.nodeType===3){recapYInk(c,e,o,L);return}
     if(e.nodeType!==1)return;
     const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0||e.classList.contains('vh'))return;
     const r=e.getBoundingClientRect(), x=r.left-o.left, y=r.top-o.top;
     c.globalAlpha=+s.opacity||1;
+    if(e.localName==='img'){pics.push({e,x,y,w:r.width,h:r.height});return}  /* the drawn thing or place, whole, as object-fit: contain lays it */
     if(e.localName==='svg'){(e.classList.contains('bplmap')?figs:svgs).push({e,x,y,w:r.width,h:r.height});return}
     if(e.classList.contains('bpl')){figs.push({e,x,y,w:r.width,h:r.height,q:parseFloat(getComputedStyle(e.parentNode).borderTopLeftRadius)||0});return}
     if(s.backgroundColor!=='rgba(0, 0, 0, 0)'&&r.width&&r.height){c.fillStyle=s.backgroundColor;const q=s.borderTopLeftRadius, rad=parseFloat(q)||0;shareRound(c,x,y,r.width,r.height,Math.min(q.indexOf('%')>0?rad/100*r.width:rad,r.width/2,r.height/2));c.fill()}
@@ -313,6 +314,8 @@ async function recapYPaint(c,host,L){
   host.childNodes.forEach(walk);
   for(const g of svgs){const im=await recapYSvg(g.e,g.w,g.h);if(im)c.drawImage(im,g.x,g.y,g.w,g.h)}
   for(const g of figs)await(g.e.localName==='svg'?recapYMap:recapYTile)(c,g);
+  for(const g of pics){const im=await recapYImg(g.e.currentSrc||g.e.src);if(!im||!im.naturalWidth)continue;
+    const k=Math.min(g.w/im.naturalWidth,g.h/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k;c.drawImage(im,g.x+(g.w-w)/2,g.y+(g.h-h)/2,w,h)}
 }
 /* The figure's files are asked for when it is first drawn; a picture waits for them, as long as one is on its way. */
 async function recapYFigsIn(host){

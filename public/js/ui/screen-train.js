@@ -661,7 +661,7 @@ function viewLog(){
        /* A barbell lift: what goes on each side, for every set (domain/plates.js). */
        (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',16)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
        '</div>';
-    if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span>'+esc(en.note)+'</span></button>';
+    if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span class="k-note">'+esc(en.note)+'</span></button>';
     /* One side at a time: the cue to start with the weaker side, in the
        Target box until the movement's first set is ticked (Ivan, 15 Dec). */
     const wk=wWeakFirst(en)?'<span class="exweak">'+esc(t('wmode.weakFirst'))+'</span>':'';

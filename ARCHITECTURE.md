@@ -90,6 +90,7 @@ public/
 | `domain/exercise-detail.js` | Опис, техніка й помилки кожної вправи, обома мовами |
 | `domain/exercise-videos.js` | Technique video per movement: YouTube id, chapter, channel, when it was checked; the nocookie player address |
 | `domain/share-things.js` | Картка «цікавий факт» для поширення тренування: тоннаж сесії як кількість відомих предметів (маси з `docs/science/sources.md`, S77–S110), які предмети підходять до ваги (`shareFits`) |
+| `domain/share-far.js` | Скільки кілометрів тижня, місяця чи року: справжня відстань (Київ–Львів, марафон, частка екватора), довжини з `docs/science/sources.md`, S445–S449 (`farPick`, `farOfActs`) |
 | `domain/exercise-text.js` | Власна техніка й виправлена назва вправи з ключів `exd.*` / `exn.*` (`data/strings/exd-<діапазон>.js`, англійська перша) замість спільного шаблону родини; аудит каталогу 11.12 |
 | `domain/exercise-merge.js` | Одна вправа — один запис каталогу (Іван, 13.12): мапа старий id → залишений (`EX_MERGED`), стара назва стає словом пошуку, а весь стан (сети, програми, мезоцикли, обране, нотатки, імпорт) переходить на залишений id при завантаженні й після синку |
 | `domain/meso.js` | Рушій RP: спад RIR, приріст сетів за фідбеком, локальний MRV, делоад, підказка ваги й повторів |
@@ -312,10 +313,11 @@ public/
 | `worker/input.js` | Єдине місце, де тіло запиту стає значеннями: розмір, тип, обрізання |
 | `worker/headers.js` | Заголовки безпеки (CSP, HSTS…) для кожної відповіді |
 | `worker/native.js` | The phone apps' two origins (`capacitor://localhost`, `https://localhost`) may read `/api/*`; no cookie, no other origin (`docs/native.md`) |
-| `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін |
+| `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін; питання «Уже маєш акаунт?», коли такої пошти немає (`oauth_new`) |
 | `worker/apple.js` | Вхід з Apple на сайті й у застосунку з App Store: перевірка токена, відкликання доступу, сповіщення Apple |
 | `worker/ai-guard.js` | Захист ШІ від зловживань: темп на акаунт, денна стеля акаунта (лише проти зловживань), листи власнику |
 | `worker/ai-fault.js` | Why Claude refused the account (spend limit, no credits, key revoked): one letter a day to the owner; the hourly sweep of stale AI reservations |
+| `worker/ai-think.js` | The switch that turns a model's thinking off, per model, for answers with little room |
 | `worker/ai-coach.js` | ШІ-функції коуча: заміна вправи, тижневий підсумок, чернетка блоку |
 | `worker/import-ai.js` | Читання програми чи тренувань моделлю у фіксовану форму |
 | `worker/body-ai.js` | Оцінка жиру за фото — лише за згодою, лише Claude |
