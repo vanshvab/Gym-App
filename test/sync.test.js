@@ -257,74 +257,74 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     const W=await world({cycle:false}), A=W.dev({v:w,cycle:false}), B=W.dev({v:w,cycle:false});
     W.DB.db.prepare('UPDATE consents SET v=? WHERE user_id=?').run(w,'u1');
     A.ST.sessions=[sess('a1','2016-12-20')]; A.save();
-    A.setCycle(true); A.addPeriod('2016-11-01'); A.addPeriod('2016-12-24'); A.setPrivDay('2016-12-24',{flow:2});
-    A.removePeriod('2016-11-01'); A.addPeriod('2016-11-01');
-    is(A.PRIV().periods,['2016-11-01','2016-12-24'],'kept on the phone');
+    A.setCycle(true); A.addPeriod('2019-08-22'); A.addPeriod('2019-09-19'); A.setPrivDay('2019-09-19',{flow:2});
+    A.removePeriod('2019-08-22'); A.addPeriod('2019-08-22');
+    is(A.PRIV().periods,['2019-08-22','2019-09-19'],'kept on the phone');
     is(A.ST.cycle.periods.length,0,'in the state that is pushed');
     ok(A.privAskDue(),'the question is not due');
     await A.syncNow(true);
     let json=stored(W);
     ok(json.indexOf('a1')>=0,'nothing was pushed at all, so this proves nothing');
-    ok(json.indexOf('2016-12-24')<0&&json.indexOf('2016-11-01')<0&&!/"cyc(day)?:/.test(json),'a cycle date reached the account under wording 1');
+    ok(json.indexOf('2019-09-19')<0&&json.indexOf('2019-08-22')<0&&!/"cyc(day)?:/.test(json),'a cycle date reached the account under wording 1');
     await B.syncNow(true); is([B.PRIV().periods,B.hasCycle()],[[],false],'the cycle reached the other device');
     /* She says yes to keeping the cycle in the account. */
     await A.consentSet('cycle',true); await A.syncNow(true);
     is(A.mem['overhuman.private.v1'],undefined,'the phone-only copy stayed after the move');
     json=stored(W);
-    ok(json.indexOf('2016-12-24')>=0&&json.indexOf('2016-11-01')>=0,'accepted, and still not in the account');
+    ok(json.indexOf('2019-09-19')>=0&&json.indexOf('2019-08-22')>=0,'accepted, and still not in the account');
     await B.consentLoad(); await B.syncNow(true);
-    is([B.PRIV().periods,B.privDay('2016-12-24'),B.hasCycle()],[['2016-11-01','2016-12-24'],{flow:2},true]);
+    is([B.PRIV().periods,B.privDay('2019-09-19'),B.hasCycle()],[['2019-08-22','2019-09-19'],{flow:2},true]);
     ok(!A.privAskDue(),'asked again after accepting');
   });
 
-  /* Ivan, 15 Dec: «дані цифри ми переносимо між пристроями і все має бути збережено». Real first days from
-     the de-identified Period Calendar backup (test/fixtures/real/period-calendar-deidentified.pc). */
+  /* Ivan, 15 Dec: «дані цифри ми переносимо між пристроями і все має бути збережено». First days of
+     the made-up Period Calendar backup (test/fixtures/made/period-calendar.pc). */
   t('a period marked on the phone shows on the laptop, with its day log and the answer',async()=>{
     const W=await world(), A=W.dev(), B=W.dev();
-    A.setCycle(true); A.addPeriod('2016-11-01'); A.addPeriod('2016-12-24');
-    A.PRIV().ends['2016-12-24']='2016-12-28'; A.psave(); A.setPrivDay('2016-12-24',{flow:2,pain:1});
+    A.setCycle(true); A.addPeriod('2019-08-22'); A.addPeriod('2019-09-19');
+    A.PRIV().ends['2019-09-19']='2019-09-23'; A.psave(); A.setPrivDay('2019-09-19',{flow:2,pain:1});
     await A.syncNow(true);
     await B.syncNow(true);
-    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends['2016-12-24'],B.privDay('2016-12-24')],
-       [true,['2016-11-01','2016-12-24'],'2016-12-28',{flow:2,pain:1}]);
+    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends['2019-09-19'],B.privDay('2019-09-19')],
+       [true,['2019-08-22','2019-09-19'],'2019-09-23',{flow:2,pain:1}]);
     /* and back the other way, joined with what A adds meanwhile */
-    B.addPeriod('2016-09-24'); await B.syncNow(false);
-    A.setPrivDay('2016-11-02',{flow:3}); await A.syncNow(false);
+    B.addPeriod('2019-07-21'); await B.syncNow(false);
+    A.setPrivDay('2019-08-23',{flow:3}); await A.syncNow(false);
     await B.syncNow(true);
-    is(A.PRIV().periods,['2016-09-24','2016-11-01','2016-12-24'],'A');
-    is(B.PRIV().periods,['2016-09-24','2016-11-01','2016-12-24'],'B');
-    is(B.privDay('2016-11-02'),{flow:3});
+    is(A.PRIV().periods,['2019-07-21','2019-08-22','2019-09-19'],'A');
+    is(B.PRIV().periods,['2019-07-21','2019-08-22','2019-09-19'],'B');
+    is(B.privDay('2019-08-23'),{flow:3});
   });
 
   t('a period removed on one device stays removed on the other, and a later edit wins whole',async()=>{
     const W=await world(), A=W.dev(), B=W.dev();
-    A.setCycle(true); ['2016-08-23','2016-09-24','2016-11-01'].forEach(d=>A.addPeriod(d)); await A.syncNow(true);
+    A.setCycle(true); ['2019-06-16','2019-07-21','2019-08-22'].forEach(d=>A.addPeriod(d)); await A.syncNow(true);
     await B.syncNow(true); is(B.PRIV().periods.length,3);
-    B.removePeriod('2016-09-24'); await B.syncNow(false);
-    await A.syncNow(true); is(A.PRIV().periods,['2016-08-23','2016-11-01'],'A after the pull');
+    B.removePeriod('2019-07-21'); await B.syncNow(false);
+    await A.syncNow(true); is(A.PRIV().periods,['2019-06-16','2019-08-22'],'A after the pull');
     /* A device that never heard of the removal pushes its old copy: the tombstone still holds. */
-    const C=W.dev(); C.ST.cycle=JSON.parse(JSON.stringify(A.ST.cycle)); C.addPeriod('2016-12-24'); await C.syncNow(false);
-    await B.syncNow(true); is(B.PRIV().periods,['2016-08-23','2016-11-01','2016-12-24'],'B');
+    const C=W.dev(); C.ST.cycle=JSON.parse(JSON.stringify(A.ST.cycle)); C.addPeriod('2019-09-19'); await C.syncNow(false);
+    await B.syncNow(true); is(B.PRIV().periods,['2019-06-16','2019-08-22','2019-09-19'],'B');
     /* Marked again after it was removed: a new decision, so it stands. */
-    A.addPeriod('2016-09-24'); await A.syncNow(false); await B.syncNow(true);
-    ok(B.PRIV().periods.indexOf('2016-09-24')>=0,'a first day marked again after the removal did not travel');
+    A.addPeriod('2019-07-21'); await A.syncNow(false); await B.syncNow(true);
+    ok(B.PRIV().periods.indexOf('2019-07-21')>=0,'a first day marked again after the removal did not travel');
     /* Both change the same day before either has heard of the other: the later answer is taken whole,
        on both, not this device's own because it is this device's. */
-    A.setPrivDay('2016-11-01',{flow:1}); await A.syncNow(false); await B.syncNow(true);
-    A.setPrivDay('2016-11-01',{flow:2}); await new Promise(r=>setTimeout(r,5));
-    B.setPrivDay('2016-11-01',{flow:3,pain:2}); await B.syncNow(false);
+    A.setPrivDay('2019-08-22',{flow:1}); await A.syncNow(false); await B.syncNow(true);
+    A.setPrivDay('2019-08-22',{flow:2}); await new Promise(r=>setTimeout(r,5));
+    B.setPrivDay('2019-08-22',{flow:3,pain:2}); await B.syncNow(false);
     await A.syncNow(false); await B.syncNow(true);
-    is(A.privDay('2016-11-01'),{flow:3,pain:2},'A'); is(B.privDay('2016-11-01'),{flow:3,pain:2},'B');
+    is(A.privDay('2019-08-22'),{flow:3,pain:2},'A'); is(B.privDay('2019-08-22'),{flow:3,pain:2},'B');
   });
 
   t('the old device-only cycle store reaches the account after the update',async()=>{
     const W=await world(), A=W.dev(), B=W.dev();
-    A.mem['overhuman.private.v1']=JSON.stringify({v:1,cycle:{has:true,asked:'2016-01-02'},
-      periods:['2016-07-12','2016-08-23'],ends:{'2016-07-12':'2016-07-16'},days:{'2016-08-23':{flow:2}},ask:true});
+    A.mem['overhuman.private.v1']=JSON.stringify({v:1,cycle:{has:true,asked:'2019-05-02'},
+      periods:['2019-05-10','2019-06-16'],ends:{'2019-05-10':'2019-05-14'},days:{'2019-06-16':{flow:2}},ask:true});
     A.ploadPrivate(); await A.syncNow(true);
     await B.syncNow(true);
-    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends,B.privDay('2016-08-23')],
-       [true,['2016-07-12','2016-08-23'],{'2016-07-12':'2016-07-16'},{flow:2}]);
+    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends,B.privDay('2019-06-16')],
+       [true,['2019-05-10','2019-06-16'],{'2019-05-10':'2019-05-14'},{flow:2}]);
   });
 
   /* 24 Dec 2026, with the switch that was never kept: a device whose copy still said "on" and had news of its own

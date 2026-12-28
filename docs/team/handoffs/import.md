@@ -27,6 +27,18 @@ State on 13 Dec 2026. Earlier history: `claude/handoff/import-t50-t52.md` in the
 
 - 24 Dec — files out of TrainingPeaks (Ivan: «імпорт того, що людина сама вивантажує з TrainingPeaks… Повтори з Garmin не мають подвоюватись»). Read before: .FIT, .TCX, .GPX, .gz, zips. New: planned .ZWO, .ERG, .MRC, .FIT → the builder's saved workouts (`domain/workout-read.js`, `ST.stw`), the workout summary table (`domain/import-summary.js`). A row has a day and no hour: same sport and day, length within 10 % and distance within 1 % = the same workout; less = asked (`actSame`). Not taken: rows planned ahead (no steps in the table), the metrics table, running .ZWO (percent of a race pace the file does not name). Not checked: a table from an account set to miles. Tests: `test/workout-read.test.js`, `test/tp-summary.test.js`, `test/tp-files-import.test.js`.
 
+- 28 Dec — planned workouts to the watch, branch `pr/watch-1228`, released with Ivan's yes of 28 Dec to the pictures. "Send to watch" on a planned
+  ride, run or swim, with "Send every new one automatically" (`ui/watch-send.js`, `domain/watch-workout.js`, `ST.calSent`). Apple Watch: our plugin
+  over WorkoutKit in `native/ios/App/App/Watch`, iOS 17+, row only in that app; every ready workout is built with Apple's types on a Mac in
+  `native.yml` (job `watch`). Garmin: the queue `worker/garmin-plan.js` (table `garmin_workouts`) with changes, removals, repeats and refusals, behind
+  `GARMIN_TRAINING_ON`, off; Garmin's own request has one place, `GW_API`, empty until the portal's specification. The .FIT by cable: a swim has its row
+  now and says it is a pool swim, 25 or 50 m; all eleven read back by Garmin's decoder. Android: not built, why is in `docs/team/specs/devices.md`.
+  Never seen on a real watch, neither Apple's nor Garmin's.
+  Before `GARMIN_TRAINING_ON`: `GW_API.put`, `del` and `find` written from the specification and tested on its examples (the switch does nothing without all three).
+  The table comes to the live database by itself: `worker/schema.js` applies `schema.sql` on the first request of a new version.
+  A switch stands on only for what is read back as there; the wish waits under it (`wtThere`, `ui/watch-send.js`) and "Do not send it" takes it back.
+  With Garmin connected its cable row stands in the watch sheet only (`wtCable`), without it under "Send to…" as before.
+
 ## Decisions
 - Rule first, model second. The 60-page limit holds only for the model path; a guide read by rule has no page limit.
 - When the model fails on the loose pages, the tables still come in and the failed pages are named. The import is not lost.

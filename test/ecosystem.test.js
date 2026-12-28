@@ -16,7 +16,7 @@
 
      node test/ecosystem.test.js                                                               */
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=path.join(__dirname,'fixtures','real');
+const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const FILES=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]).filter(f=>!/^ui\//.test(f)&&f!=='app.js');
 const SRC=FILES.map(f=>fs.readFileSync(path.join(JS,f),'utf8')).join('\n;\n');
@@ -45,7 +45,7 @@ const near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
 const HEVY=fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8');
 const MEAS=fs.readFileSync(path.join(REAL,'hevy-measures-anon.csv'),'utf8');
 const GAR=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-const FOOD=JSON.parse(fs.readFileSync(path.join(REAL,'food-week-ivan.json'),'utf8'));
+const FOOD=JSON.parse(fs.readFileSync(path.join(MADE,'food-week.json'),'utf8'));
 const DAY=864e5, num=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/DAY, iso=n=>new Date(n*DAY).toISOString().slice(0,10);
 const shift=(d,k)=>iso(num(d)+k);
 
@@ -58,7 +58,7 @@ A.ST.activities=GAR.acts.map((a,i)=>Object.assign({id:'g'+i},a));
 A.ST.daily=JSON.parse(JSON.stringify(GAR.days));
 const FOODDAYS={};
 Object.keys(FOOD.days).forEach(d=>{
-  const x=FOOD.days[d], nd=shift(d,-217); FOODDAYS[nd]=x;
+  const x=FOOD.days[d], nd=shift(d,-196); FOODDAYS[nd]=x;
   /* One diary line per day carrying that day's real totals (the fixture holds totals only). */
   A.ST.food.log.push({id:'f'+nd,date:nd,t:720,name:'day total',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'Lunch'});
 });

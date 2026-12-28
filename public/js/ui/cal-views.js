@@ -41,6 +41,9 @@ function calSlide(by){
   if(e&&e.animate&&!ntCalm())e.animate([{transform:'translateX('+by*18+'px)',opacity:.3},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
 }
 /* A finger drawn sideways turns the page, as the arrows do; the strip of sports and the edge of the screen keep theirs. */
+const SWIPE_MIN=60;      // px across before it is a swipe at all
+const SWIPE_EDGE=28;     // px at either edge that belong to the browser
+const SWIPE_SLOPE=1.7;   // how much more horizontal than vertical it must be
 let CAL_SW=null, CAL_SWT=0;
 function calGestures(){
   document.addEventListener('touchstart',function(e){

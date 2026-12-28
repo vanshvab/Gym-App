@@ -1,9 +1,8 @@
-/* OVERHUMAN — the gestures do not steal from each other
-   Two sideways-and-downward gestures live on top of every screen: a sheet
-   that closes when it is pulled down, and a swipe that moves between tabs.
-   Both are easy to get right on their own and easy to get wrong together —
-   most of the swipe's code is about where it must NOT fire, and none of that
-   can be checked by reading it.
+/* OVERHUMAN — a flick sideways does not change the page
+   Ivan, 28 Dec: «Я ще просив прибрати свайп між екранами». A tab changes by a
+   tap on the bar and by nothing else: until then a sideways flick anywhere on a
+   page threw the person to the neighbouring tab. A sheet still closes when it
+   is pulled down, and that does not move the page under it either.
 
      node test/gestures.test.js
 
@@ -61,52 +60,21 @@ const ok=(c,what)=>is(!!c,true,what);
   const root=t=>p.evaluate(x=>{TAB=x;NAV=[];if(typeof closeSheet==='function')closeSheet();render()},t);
   const after=async(fn)=>{await fn();await p.waitForTimeout(220);return tab()};
 
-  /* ---------- it works ---------- */
+  /* ---------- sideways, on every tab, from three heights, both ways ---------- */
+  const thumb=require('./thumb.js').swipe;
+  for(const x of ['health','train','food','prog','me'])for(const dx of [-170,170]){
+    const seen=[];
+    for(const y of [120,330,560]){
+      await root(x);await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(120);
+      await thumb(p,dx<0?290:100,y,dx,0);await p.waitForTimeout(220);seen.push(await tab());
+    }
+    is(seen.join(' '),[x,x,x].join(' '),x+': a flick '+(dx<0?'left':'right')+' stays on the tab');
+    await root(x);
+    is(await after(()=>swipe(200,400,dx,0)),x,x+': and so does one on the bare page, '+(dx<0?'left':'right'));
+  }
   await root('train');
-  is(await after(()=>swipe(200,400,-150,0)),'food','left moves to the next tab');
-  is(await after(()=>swipe(200,400,-150,0)),'prog','and on to the one after');
-  is(await after(()=>swipe(200,400,150,0)),'food','right moves back');
-
-  /* ---------- the ends do not wrap ----------
-     A flick at the last tab landing on the first is disorienting: there is no
-     bar animation here to show it happened. */
-  /* The first tab of the bar: Health in the new design, everyone's since 14 Dec (Ivan: "Він вже має
-     бути у всіх"; tab order Health · Sport · Food · Analytics · More, Ivan 10 Dec). */
-  is(await p.evaluate(()=>SWIPE_TABS[0]),'health','the first swipe tab is Health: the new design is on by default');
-  await root('health');
-  is(await after(()=>swipe(200,400,150,0)),'health','right from the first tab stays put');
-  await root('me');
-  is(await after(()=>swipe(200,400,-150,0)),'me','left from the last tab stays put');
-
-  /* ---------- where it must not fire ---------- */
-  await root('train');
-  await p.evaluate(()=>gyPickSheet());await p.waitForTimeout(300);     // (Settings, the sheet this was, is a screen since 20 Dec)
-  is(await after(()=>swipe(200,400,-150,0)),'train','not under an open sheet');
-  await p.evaluate(()=>closeSheet());await p.waitForTimeout(150);
-
-  await p.evaluate(()=>{TAB='train';NAV=[{screen:'lib',params:{}}];render()});
-  await p.waitForTimeout(250);
-  is(await after(()=>swipe(200,400,-150,0)),'train','not inside a screen, where back is the way out');
-
-  await root('train');
-  is(await after(()=>swipe(200,400,-150,-140)),'train','not on a slanted scroll');
-  is(await after(()=>swipe(200,400,-40,0)),'train','not on a short drag');
-  is(await after(()=>swipe(8,400,-150,0)),'train','not from the screen edge, which iOS reads as back');
-
-  /* A sideways scroller is built here rather than hunted for: render()
-     replaces the view and takes any real one with it, and the rule under
-     test is about the element, not about which screen it sits on. */
-  await root('train');
-  await p.evaluate(()=>{const d=document.createElement('div');d.id='__sc';
-    d.style.cssText='overflow-x:auto;white-space:nowrap;width:200px;height:60px';
-    d.innerHTML='<div style="width:900px;height:40px"></div>';
-    document.querySelector('#view').appendChild(d)});
-  await p.waitForTimeout(150);
-  const box=await p.evaluate(()=>{const r=document.querySelector('#__sc').getBoundingClientRect();
-    return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}});
-  is(await after(()=>swipe(box.x,box.y,-150,0,'#__sc')),'train','not over something that scrolls sideways');
-  await p.evaluate(()=>document.querySelector('#__sc').remove());
-  is(await after(()=>swipe(box.x,box.y,-150,0)),'food','but the same spot swipes once that is gone');
+  await p.tap('#tabbar [data-tab="food"]');await p.waitForTimeout(250);
+  is(await tab(),'food','a tap on the bar still changes the tab');
 
   /* ---------- the sheet still closes on a pull ---------- */
   await root('train');

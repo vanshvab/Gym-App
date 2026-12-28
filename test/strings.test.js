@@ -148,6 +148,8 @@ FAMILIES['recipes.diff.']=()=>['easy','medium','hard'];
 FAMILIES['recipes.of.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.items.map(x=>x[0]))));
 FAMILIES['recipes.u.']=()=>rcpUniq(RCP.u);
 FAMILIES['recipes.tr.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.trace)));
+FAMILIES['wipe.kind.']=()=>['work','plans','food','water','body','photos','cycle','supps','watch','rides','pain','gyms','me'];   // "Erase data" (domain/wipe.js WIPE_KINDS)
+FAMILIES['wipe.n.']=()=>['work','act','prog','cal','ex','food','own','days','kg','tape','pic','per','cyc','supp','ride','pain','sore','gym','gear'];   // what there is of each (data/wipe.js wipeCounts)
 FAMILIES['account.stay.']=()=>['title','lead','workouts','sets','days','or','quiet','quietSub','out','outSub','keep','go'];   // the page before deleting (ui/screen-erase.js)
 FAMILIES['account.gone.']=()=>['data','dataSub','people','peopleSub','me','meSub'];
 FAMILIES['bring.h.']=()=>[...fs.readFileSync('public/js/ui/screen-bring.js','utf8').matchAll(/\['(\w+)',\d+,\d+\]/g)].map(m=>m[1]);   // the poster of the day

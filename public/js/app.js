@@ -35,6 +35,7 @@ function viewFor(cur,ob){
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
     if(cur.screen==='portion')return viewPortion();
+    if(cur.screen==='plate')return viewPlate();   // the plate collected in Add food (ui/basic-foods.js)
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
@@ -124,6 +125,8 @@ function viewFor(cur,ob){
     if(cur.screen==='adminWhy')return viewAdminWhy(cur.params);
     if(cur.screen==='adminData')return viewAdminData(cur.params);
     if(cur.screen==='adminLog')return viewAdminLog(cur.params);
+    if(cur.screen==='adminGive')return viewAdminGive();     // a plan given by the owner (ui/screen-give.js)
+    if(cur.screen==='adminGiveTo')return viewAdminGiveTo(cur.params);
     if(cur.screen==='adminPro')return viewAdminPro();
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
@@ -227,6 +230,7 @@ function viewFor(cur,ob){
     if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    if(cur.screen==='wipe')return viewWipe();                    // Erase data (ui/screen-wipe.js)
     if(cur.screen==='ownapi')return viewOwnApi();                // the person's own keys (ui/screen-own-api.js)
     if(cur.screen==='ownapiNew')return viewOwnApiNew();
     if(cur.screen==='ownapiKey')return viewOwnApiKey();
@@ -371,6 +375,7 @@ function render(){
   viewPut(V(),tr(html),(BGNOW||TAPKEEP)&&now===was&&TAB===SCREENTAB);
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
+  try{backDock()}catch(e){}          // Back stands in the fixed layer beside the page (ui/kit.js)
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
      opened from a scrolled diary started part-way down and then jumped as
@@ -527,7 +532,8 @@ function renderBg(){
      the background redraw (every few seconds while signed in) would replace
      the player with its placeholder mid-clip. The redraw stays owed; the next
      tap (Back, another screen) draws everything fresh. ui/exercise-video.js */
-  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())){BGOWED=true;return false}
+  /* And so is what is held and dragged (ui/drag-sort.js): it runs once that has landed. */
+  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())||(typeof dragHolds==='function'&&dragHolds())){BGOWED=true;return false}
   /* Typed and not saved: differs from what the screen drew (the Save test, uiDirty). */
   const kept=[];
   document.querySelectorAll('#view input[id],#view textarea[id]').forEach(function(e){
@@ -610,7 +616,7 @@ try{refreshEstimate()}catch(e){}
 try{
   const broken=ST.sessions.filter(x=>(x.entries||[]).some(e=>!e.exId)).length;
   if(broken&&!ST.settings.brokenImportTold){ST.settings.brokenImportTold=1;save();
-    setTimeout(function(){toast(tr('Тренувань з імпорту без назв вправ')+': '+broken,{kind:'warn',sub:tr('Скасуй той імпорт в «Імпорт і дані» й імпортуй файл ще раз'),action:{label:tr('Відкрити'),fn:function(){TAB='me';NAV=[];render();dataSheet()}}})},1500)}
+    setTimeout(function(){toast(tr('Тренувань з імпорту без назв вправ')+': '+broken,{kind:'warn',sub:t('nd.ioBroken'),action:{label:tr('Відкрити'),fn:function(){TAB='me';NAV=[];go('dataio')}}})},1500)}
 }catch(e){}
 if(CL().token)cloudPush();
 navWrapSheets();   // the sheets that can be drawn again (ui/nav.js)

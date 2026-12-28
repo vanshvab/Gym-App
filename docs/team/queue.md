@@ -18,6 +18,11 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 | research | research | competitor voices (Apple RSS), Garmin / Apple watch gaps | — |
 | Body algorithm audit (A4), Today tile grid and Garmin slider (🎨B2), CI gate (🛡3), Archive (📚), Redesign Food screen blocks (🎨D) | — | done; handoff only if not written yet | — |
 
+## Strength for my body weight (Ivan, 28 Dec 2026)
+«сила відносно твоєї ваги … це пріоритетна задача»; of variant B: «Да, варіант Б прикольний … повинно бути більше … вправ»; «все, що ти можеш знайти, що має якісь певні стандарти».
+- (a) `training`, on `pr/strength-level-1228`: on My strength the ratio, a level and the share of people who compete, for the bench press, squat and deadlift; the ratio over time; every lift trained, with a search. No sport ranks anywhere.
+- (b) open: a level for other movements. Sources to open first: Piper et al. 2021 and 2022, Int J Strength Cond (10RM percentiles by body weight, students of 18–25, 1,095 men and 371 women: bench press, seated front press, lat pulldown, leg press, preacher curl), Lei 2026, Sports 14(7):294 (snatch, clean and jerk), Statistics Canada (grip, jump), the US Army's own test tables, openstreetlifting (pull-up and dip with weight), published measured ratios between lifts. Nothing is taken from commercial tables.
+
 ## Recaps page and its Statistics block (Ivan, 26 Dec 2026)
 «Сторінка дуже дивна, як і сам блок. Назва не відповідає вмісту. Та й 2026 року немає. Треба виправити. А також зробити стильовіше. В стилі сайту. Розподіли задачу між агентами, постав в чергу.»
 - (a) `ai`: the running year in the list, marked as still going; the name covers years and months. Done in the PR that adds this entry.

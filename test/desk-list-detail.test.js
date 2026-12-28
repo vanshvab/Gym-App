@@ -16,12 +16,13 @@ const {boot}=require('./probe.js');
 let pass=0,fail=0;
 const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+String(e&&e.message||e).split('\n')[0])}};
 const ok=(c,m)=>{if(!c)throw new Error(m||'not ok')};
+/* Back stands in the fixed layer beside the page (#pinhost, ui/kit.js): whose it is, is the column it stands over. */
 const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.contains('dkld'),
   list:!!document.querySelector('#view>.dkld-l'),own:!!document.querySelector('#view>.dkld-l.own'),
   pick:!!document.querySelector('#view>.dkld-d .dkld-pick'),
   lit:[...document.querySelectorAll('#view>.dkld-l .dkld-on')].map(e=>e.id).join(','),
-  listBack:[...document.querySelectorAll('#view>.dkld-l .k-back')].filter(b=>b.getClientRects().length).length,
-  detBack:[...document.querySelectorAll('#view>.dkld-d .k-back')].filter(b=>b.getClientRects().length).length,
+  listBack:[...document.querySelectorAll('#view>.dkld-l .k-back,#pinhost>.k-back')].filter(b=>{const r=b.getClientRects()[0],c=document.querySelector('#view>.dkld-l');if(!r||!c)return false;const q=c.getBoundingClientRect();return r.left>=q.left-1&&r.right<=q.right+1}).length,
+  detBack:[...document.querySelectorAll('#view>.dkld-d .k-back,#pinhost>.k-back')].filter(b=>{const r=b.getClientRects()[0],c=document.querySelector('#view>.dkld-d');if(!r||!c)return false;const q=c.getBoundingClientRect();return r.left>=q.left-1&&r.right<=q.right+1}).length,
   title:(document.querySelector('#view>.dkld-d .k-title')||{}).textContent||''});
 
 (async()=>{
@@ -39,7 +40,7 @@ const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.
     await p.click('#view>.dkld-l #p_food');await p.waitForTimeout(400);
     await t(at+' 3: another row opens in the same place, one level',async()=>{const s=await S();
       ok(s.nav==='settings>setFood'&&s.lit==='p_food',JSON.stringify(s))});
-    await p.click('#view>.dkld-d .k-back');await p.waitForTimeout(400);
+    await p.click('#pinhost>.k-back');await p.waitForTimeout(400);
     await t(at+' 3: Back returns to the list in one step',async()=>{const s=await S();ok(s.nav==='settings'&&s.pick,JSON.stringify(s))});
     await p.click('#p_train');await p.waitForTimeout(300);await p.click('#view>.dkld-l #p_food');await p.waitForTimeout(300);
     await p.goBack().catch(()=>{});await p.waitForTimeout(500);

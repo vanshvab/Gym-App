@@ -444,6 +444,8 @@ function stpAgain(p,change){
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(p.goal.up>0)b.weeks=stfTrail(b.weeks,p.goal.km,p.goal.up);
   if(base){b.weeks=b.weeks.slice(0,Math.max(1,p.weeks.length-i));b.ok=true;c.date=p.to}
+  /* a day behind keeps its number: where days were changed about, a coming one may have the same */
+  const nums=past.map(s=>s.s);b.weeks[0].slots.forEach(s=>{while(nums.indexOf(s.s)>=0)s.s+=7});
   if(past.length)b.weeks[0]=Object.assign({},b.weeks[0],{slots:past.concat(b.weeks[0].slots).sort((x,y)=>x.d-y.d)});
   return{b:b,patch:{to:c.date,days:c.days,size:c.size,longOn:c.longOn,fast:c.fast,own:c.own,by:{[sp]:by},gym:o.gym,weeks:p.weeks.slice(0,i).concat(b.weeks)}};
 }
@@ -466,19 +468,25 @@ function stpTune(p,change){
 const stpLast=()=>addDays(weekStart(today()),7*STP_NEED.MAX-1);
 /* The nearest longest workout ahead is over the limit for what was really done: {km, max} or null. */
 function stpOver(p){
-  const T=today(), sp=p.sports[0], all=[].concat(...p.weeks.map(w=>(w.slots||[]).map(s=>({date:addDays(w.from,s.d),km:s.km,k:s.k})))).filter(s=>s.date>=T), x=all.find(s=>s.k==='long'); if(!x)return null;
+  const T=today(), sp=p.sports[0], all=[].concat(...p.weeks.map(w=>stpWeek(p,w).filter(r=>!r.x||!r.x.skip).map(r=>({date:r.date,km:r.slot.km,k:r.slot.k})))).filter(s=>s.date>=T).sort((a,b)=>a.date<b.date?-1:1), x=all.find(s=>s.k==='long'); if(!x)return null;
   if(stpActs(sp,x.date,x.date).length)return null;
   const max=STP_LONG.UP*Math.max(0,...stpActs(sp,addDays(x.date,-STP_LONG.DAYS),T).map(a=>a.km),...all.filter(s=>s.date<x.date).map(s=>s.km));
   return x.km>max+.05?{km:x.km,max:stpDn(max,.1),date:x.date}:null;
 }
 /* {k, …} — what is to be said about a plan in force, the first that holds:
      body   a marked place, pregnancy or illness: the plan waits
+     tired  today is hard and the body says otherwise     missed  a workout of this week was not done
+            (both domain/start-adapt.js; the first comes before a marked place, as a way to act on it)
      gone   the start is not on the calendar any more     moved  it stands on another day {date}
      over   the next longest one is over the limit for what was done {km, max}
-     less   the last finished week was under STP_TURN.DONE of its plan {w, done, plan} */
+     less   the last finished week was under STP_TURN.DONE of its plan {w, done, plan}
+     more   a week was done well over its plan (domain/start-adapt.js) */
+/* When the weeks were last decided on; moving one day of them is not that. */
+const stpDecided=p=>p.since||p.v;
 function stpAsk(p){
   const T=today(), sp=p.sports[0]; if(p.to<T)return null;
-  const b=stpBody(sp); if(b)return{k:'body',stop:b};
+  const b=stpBody(sp); if(b)return b.code==='mark'&&!stfIs(p,'c25k')&&staTired(p)||{k:'body',stop:b};
+  if(stpLed(p))return null;
   /* from nothing the plan asks for minutes, and a plan with no start has no start to lose */
   if(stfIs(p,'c25k'))return null;
   const x=stpRace(p);
@@ -487,11 +495,12 @@ function stpAsk(p){
     if(x.date!==p.to)return{k:'moved',date:x.date};
   }
   if(T<p.from)return null;
+  const day=staTired(p)||staMissed(p); if(day)return day;
   const over=stpOver(p); if(over)return Object.assign({k:'over'},over);
-  const i=stpWeekOf(p,T)-1, w=p.weeks[i], decided=iso(new Date(p.v));
-  if(!w||addDays(w.from,6)<decided)return null;
+  const i=stpWeekOf(p,T)-1, w=p.weeks[i], decided=iso(new Date(stpDecided(p)));
+  if(!w||addDays(w.from,6)<decided)return staMore(p);
   const plan=stpKm(w), done=stpDone(sp,w.from,addDays(w.from,6));
-  return plan>0&&done<plan*STP_TURN.DONE?{k:'less',w:w.w,done:done,plan:plan}:null;
+  return plan>0&&done<plan*STP_TURN.DONE?{k:'less',w:w.w,done:done,plan:plan}:staMore(p);
 }
 
 /* "As it is": last week's difference is not asked about again. */

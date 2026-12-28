@@ -11,7 +11,7 @@
 
    On the owner's real data — the Hevy export (test/fixtures/real/
    hevy-ivan-full-anon.csv, 145 workouts) and his real weigh-ins
-   (hevy-bodyweight-anon.json) — synced to the real Worker over the real
+   (bodyweight.json) — synced to the real Worker over the real
    schema and read back through Claude's own path (OAuth, tools/call):
      · every session of every exercise: the connector's e1rm_kg and work-set
        count equal the app's topSet(entry, date).e1rm and workSets(entry);
@@ -49,7 +49,7 @@ const r1=v=>Math.round(v*10)/10;
 /* The owner's real history and weigh-ins, in the app. */
 const A=bootApp();
 A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
-const WI=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8')).weighins;
+const WI=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8')).weighins;
 A.ST.profile.bw=[];WI.forEach(w=>A.addBW(w.kg,A.addDays(A.today(),-w.daysAgo)));
 const STATE=JSON.parse(JSON.stringify(A.ST));
 

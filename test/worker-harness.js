@@ -43,6 +43,9 @@ function d1(sql){
                        catch(e){db.exec('ROLLBACK');throw e}}};
 }
 
+/* The wording of the copy's question the app asks today. */
+const SYNC_V=/CONSENT_V=\{sync:'(\d+)'/.exec(fs.readFileSync(path.join(ROOT,'public','js','data','consent.js'),'utf8'))[1];
+
 let worker=null;
 const DOWN=async()=>{throw new Error('network unavailable in tests')};
 let NET=DOWN;
@@ -63,14 +66,15 @@ async function boot(opts){
      It has said yes to both consents (worker/consent.js) — the account every
      test before them stood for, which kept a copy and used AI. A test about
      the consents themselves passes {consent:false}. The rows are written the
-     way the consent route writes them (schema.sql's own table). */
+     way the consent route writes them (schema.sql's own table), the copy's under its current wording
+     (CONSENT_V.sync, data/consent.js), which asks nothing again; {syncV:'1'} is a yes to an older one. */
   function user(handle,name,o){
     const id='u'+(++n), token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)')
       .run(id,handle+'@example.no',handle,name||handle,1);
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),id,1,Date.now()+1e10);
-    if(!(o&&o.consent===false))['sync','ai'].forEach(k=>DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(id,k,'1'));
+    if(!(o&&o.consent===false))['sync','ai'].forEach(k=>DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(id,k,k==='sync'?String((o&&o.syncV)||SYNC_V):'1'));
     /* ... and is an adult on record (worker/age.js: the app is 16+, some of it
        18+). A test about age passes {born:2009} or {bday:'2009-05-01'}, or
        {age:false} for an account that never answered. */
@@ -99,4 +103,4 @@ async function boot(opts){
   return{env,DB,user,owner,call,settle:()=>Promise.all(waits),fetchRaw:(req)=>worker.fetch(req,env,ctx)};
 }
 
-module.exports={boot,d1,ROOT};
+module.exports={boot,d1,ROOT,SYNC_V};

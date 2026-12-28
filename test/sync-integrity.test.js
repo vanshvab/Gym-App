@@ -15,7 +15,7 @@ process.removeAllListeners('warning');
 const {DatabaseSync}=require('node:sqlite');
 const ROOT=path.join(__dirname,'..');
 const JS=path.join(ROOT,'public','js');
-const REAL=path.join(__dirname,'fixtures','real');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 
 /* The app's own scripts exactly as index.html loads them, in its order — every core, domain and
    data file, whatever is added there later (a new data file is picked up without touching this
@@ -126,12 +126,12 @@ t('sets raised in the plan on one device are not undone by a device that was beh
   for(const [n,X] of [['A',A],['B',B]])is(X.plannedSets(X.ST.mesos.find(x=>x.active),0,0,1),was+1,n+' planned sets: ');
 });
 t('a weigh-in corrected on one device is not put back by a device that was behind',async()=>{
-  /* the owner's real weigh-ins (Hevy), placed to end today; the newest is 82.6 kg */
-  const BW=JSON.parse(fs.readFileSync(path.join(REAL,'hevy-bodyweight-anon.json'),'utf8')).weighins;
+  /* made-up weigh-ins, placed to end today; the newest is 77.2 kg */
+  const BW=JSON.parse(fs.readFileSync(path.join(MADE,'bodyweight.json'),'utf8')).weighins;
   const W=await world(), A=W.dev();
   BW.forEach(w=>A.addBW(w.kg,A.addDays(A.today(),-w.daysAgo))); await A.syncNow(true);
   const B=W.dev(); await B.syncNow(true);
-  is(B.ST.profile.bw.find(x=>x.date===B.today()).kg,82.6,'precondition: ');
+  is(B.ST.profile.bw.find(x=>x.date===B.today()).kg,77.2,'precondition: ');
   await conflict(A,B,X=>X.addBW(82.4,X.today()));          // typed again: 82.4
   for(const [n,X] of [['A',A],['B',B]])is(X.ST.profile.bw.find(x=>x.date===X.today()).kg,82.4,n+' today\'s weight: ');
   for(const [n,X] of [['A',A],['B',B]])is(X.ST.profile.bw.length,BW.length,n+' weigh-ins: ');

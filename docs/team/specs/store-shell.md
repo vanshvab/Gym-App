@@ -20,6 +20,12 @@ window.OverhumanShell = {
   // Asked after sign-in, before our own question, then about once a month.
   ageRange({gates: [16, 18]}) → Promise<{lower, upper} | {declined: true}>,
 
+  // iOS 17+. The planned workouts of the week for the Apple Watch's own Workout app (WorkoutKit, WorkoutScheduler). `list` is
+  // the whole of what is to stand there, in the shape of domain/watch-workout.js wtwPlan: what this app put there and is not in
+  // it any more is taken off. ask: may show Apple's permission question. `on`: ids read back from the phone, not assumed;
+  // lost: targets the sport has no alert for, by id ('power' | 'hr' | 'speed' | 'cad'); refused: 'full' | 'sport' | 'goal' | 'id'.
+  // Built: native/ios/App/App/Watch, native/phone.js.
+  watch: {sync({ask, list}) → Promise<{state: 'ok' | 'ask' | 'denied' | 'unsupported', on, lost, refused, max, named}>},
   // Bluetooth trainers and sensors (native/phone-ble.js; read by public/js/data/trainer.js). Services and characteristics are
   // whole lower-case UUIDs, bytes are Uint8Array.
   ble: {

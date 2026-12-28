@@ -450,7 +450,7 @@ function cycleSettingsLink(){
 function cycleWindowNote(){
   const base=typeof DIET!=='undefined'&&DIET.LOOP?DIET.LOOP.window:null;
   const n=typeof lastCycleLen==='function'?lastCycleLen():null;
-  return n?t('cycle.windowOn',{n:n,base:base}):t('cycle.windowOff',{n:base,min:CYCLE_MIN,max:CYCLE_MAX});
+  return n?n===base?t('cycle.windowSame',{n:n}):t('cycle.windowOn',{n:n,base:base}):t('cycle.windowOff',{n:base,min:CYCLE_MIN,max:CYCLE_MAX});
 }
 /* Periods logged, but the last first day is too old to count a day from
    (cycleDay() is null): what is known — the last period and how long ago —

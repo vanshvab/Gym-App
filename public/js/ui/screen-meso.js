@@ -245,11 +245,11 @@ function mbAdd(di,id){
 function forecastCard(fc,weeks,rp){
   const late=fc.rows.filter(r=>r.st==='over'||r.st==='above'), low=fc.rows.filter(r=>r.st==='below'&&!lm(r.k).opt);
   let h='<div class="sectitle">Довжина блоку</div><div class="card">'+
-    '<div class="readout"><b class="num">'+weeks+'</b><span>тижнів росту + тиждень розвантаження</span></div>'+
+    '<div class="readout"><b class="num">'+trdSplit('prog.blockWeeks',weeks).map(esc).join('</b><span>')+'</span></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">Розрахунок: якщо відновлення дозволяє додавати сет на групу щотренування, '+
     'до тижня '+fc.raw+' половина груп дійде до зони, де відновлення вже на межі. Далі накопичувати нема куди. '+
     'Довжина тримається в межах '+MESO_MIN+'–'+MESO_MAX+' тижнів.</p>';
-  if(rp&&weeks!==fc.weeks)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Розрахункова довжина — '+fc.weeks+' тижнів; у плані — '+weeks+'.</p>';
+  if(rp&&weeks!==fc.weeks)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">'+esc(t('prog.blockCalc',{n:fc.weeks,plan:weeks}))+'</p>';
   /* Name over figures, not beside them. Three things on one line — a muscle,
      "8 сетів, +2 на тиждень" and a pill — do not fit a phone: the longer
      names ran under the figures or broke in two, and the rows sat ragged. */
@@ -302,7 +302,7 @@ function volBar(k,n,ind){
 }
 function volLegend(keys){
   return'<p class="vlegend tiny dim">'+esc(tr('Тонка дуга навколо — зона росту, від MEV до MAV. Повне кільце — MRV. «+» — непрямі сети, по пів.'))+'</p>'+
-    (keys.some(k=>MUS[k]&&MUS[k].prov)?'<p class="tiny dim" style="margin:-6px 0 10px">* Для шиї орієнтирів RP немає — це обережна стеля.</p>':'');
+    (keys.some(k=>MUS[k]&&MUS[k].prov)?'<p class="tiny dim" style="margin:-6px 0 10px">'+esc(t('train.neckNote'))+'</p>':'');
 }
 /* The plan is built; the next screen asks how it is run and is where it is
    started. Nothing is created here, so "back" from there returns to these
@@ -365,7 +365,7 @@ function viewMesoEdit(p){
       'Справжню межу показує не розрахунок, а повтори: двічі поспіль не вдалося повторити — це вона.</p>'+
       fc.slice().sort((a,b)=>a.zone-b.zone).map(r=>
         '<div class="lrow" style="padding:8px 0"><span class="grow sm">'+mn(r.k)+'</span>'+
-        '<span class="tiny dim num">'+r.start+' → '+r.now+' сетів</span>'+
+        '<span class="tiny dim num">'+esc(t('prog.setsFromTo',{from:r.start,n:r.now}))+'</span>'+
         (r.mrv?'<span class="pill bad">MRV ≈ '+r.mrv+'</span>':
          r.strikes?'<span class="pill warn">повтори просіли</span>':
          '<span class="pill '+(!m.plain&&r.zone<=m.weeks?'warn':'')+'">тиждень '+r.zone+'</span>')+'</div>').join('')+'</div>';

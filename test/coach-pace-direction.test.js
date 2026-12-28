@@ -1,15 +1,15 @@
 /* OVERHUMAN — the weight-pace note says which way the weight went.
 
    What Ivan saw (statistics audit U4, U5, N23): on a bulk the Analysis card
-   read "Weight is not rising · −1.39 kg/week · 1.64% of bodyweight", and its
+   read "Weight is not rising" with a loss of more than a kilogram a week beside it, and its
    sheet said "The trend is flat, so intake covers expenditure and no more".
-   The weight was falling 1.39 kg a week, and the percent had lost its minus.
+   The weight was falling, and the percent had lost its minus.
    The mirror case on a cut: a rising weight was called "barely moving".
 
-   Real data only. The bulk is the owner's real weigh-ins
-   (test/fixtures/real/hevy-bodyweight-anon.json, the last one today). Worked
-   by hand in test/weight-pace.test.js: −1.39259 kg a week, −1.6357 % of
-   85.1375 kg → shown −1.39 and −1.64.
+   The bulk is a person's made-up weigh-ins
+   (test/fixtures/made/bodyweight.json, the last one today). Worked
+   by hand in test/weight-pace.test.js: −1.31922 kg a week, −1.6597 % of
+   79.4875 kg → shown −1.32 and −1.66.
 
    The cut is the owner's Hevy measurements (hevy-measures-anon.csv), the 21
    days ending 21 Nov 2025, placed so that day is today. Inside the window, as
@@ -48,7 +48,7 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const BW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8')).weighins;
+const BW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8')).weighins;
 /* hevy-measures-anon.csv: "13 May 2025, 00:00",88,… — the weight column. */
 const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 const MEAS=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-measures-anon.csv'),'utf8').split('\n').slice(1)
@@ -68,20 +68,20 @@ function run(lang,goal,weighins){
 }
 
 /* The figures, worked out by hand above. */
-t('the bulk window is the hand-computed −1.39 kg and −1.64 % a week; the cut window +1.07 kg and +1.22 %',()=>{
+t('the bulk window is the hand-computed −1.32 kg and −1.66 % a week; the cut window +1.07 kg and +1.22 %',()=>{
   const a=run('en','bulk',BW).p, b=run('en','cut',RISING).p;
-  ok(Math.abs(a.perWeek-(-1.39259))<5e-5&&Math.abs(a.pct-(-1.6357))<1e-4,JSON.stringify(a));
+  ok(Math.abs(a.perWeek-(-1.31922))<5e-5&&Math.abs(a.pct-(-1.65965))<1e-4,JSON.stringify(a));
   ok(Math.abs(b.perWeek-1.07093)<5e-5&&Math.abs(b.pct-1.2228)<1e-4,JSON.stringify(b));
   is(b.n,5,'weigh-ins in the cut window');
 });
 
-t('the percent carries the minus of the kilograms: −1.39 kg/week · −1.64% of bodyweight, not 1.64%',()=>{
-  is(run('en','bulk',BW).text,'−1.39 kg/week · −1.64% of bodyweight');
-  is(run('uk','bulk',BW).text,'−1,39 кг/тиждень · −1,64% ваги');
+t('the percent carries the minus of the kilograms: −1.32 kg/week · −1.66% of bodyweight, not 1.66%',()=>{
+  is(run('en','bulk',BW).text,'−1.32 kg/week · −1.66% of bodyweight');
+  is(run('uk','bulk',BW).text,'−1,32 кг/тиждень · −1,66% ваги');
   is(run('en','cut',RISING).text,'+1.07 kg/week · +1.22% of bodyweight');
 });
 
-t('a bulk with the weight falling 1.39 kg a week is not called "not rising", and its sheet does not say the trend is flat',()=>{
+t('a bulk with the weight falling 1.32 kg a week is not called "not rising", and its sheet does not say the trend is flat',()=>{
   ['en','uk'].forEach(lang=>{
     const r=run(lang,'bulk',BW);
     is(r.notes.length,1,lang+' pace notes: '+r.notes.map(x=>x.code).join());

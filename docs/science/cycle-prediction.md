@@ -43,8 +43,8 @@ Published errors of approaches that measure the body, for comparison (each from 
 
 Datasets looked at, none used: the Marquette "Menstrual Cycle Data" (no licence stated), mcPHASES on PhysioNet
 (credentialed licence: it may not be redistributed, so not in a public repo), the Utah Creighton cohort (licence not
-readable). Published means, SDs and shares are what the forecast and the benchmark stand on. The only real histories
-are the repo's own de-identified fixture.
+readable). Published means, SDs and shares are what the forecast and the benchmark stand on. The repo
+holds no real history.
 
 ## 2. The method
 
@@ -72,7 +72,7 @@ From the first full cycle the forecast learns:
 
 Everything is computed on the device from her own log, imported history included. Nothing leaves for learning.
 
-## 3. Before and after (SIMULATED people, 3 000 per figure, and one real history)
+## 3. Before and after (SIMULATED people, 3 000 per figure)
 
 The simulated population is drawn from the published figures of section 1 (cycle 29.5 ± 5.0, follicular 17 ± 5,
 luteal 12.4 ± 2.4 as simulated; 43 % differ by more than 7 d; 60 % differ by more than 3 d in the luteal phase).
@@ -110,13 +110,8 @@ Day of ovulation, from the calendar alone: error in days · average lean · with
 | 6, an LH test logged in each | all | 3.23 · +1.20 · 33/51/66 % | 2.45 · +0.04 · 53/69/78 % |
 | positive LH test in this cycle | all | 0.67 · +0.21 · 91/100/100 % | the same |
 
-A stress case that is NOT from a published distribution (cycles around 40 days with a wide scatter, the kind the real
-fixture holds): after 1 cycle 13.0 → 9.2 d, after 3 cycles 6.83 → 6.76 d (range 27 → 22 d, inside it 80 → 75 %),
+A stress case that is NOT from a published distribution (cycles around 40 days with a wide scatter): after 1 cycle 13.0 → 9.2 d, after 3 cycles 6.83 → 6.76 d (range 27 → 22 d, inside it 80 → 75 %),
 after 6 cycles 6.43 → 6.37 d, after 12 cycles 5.97 → 5.95 d.
-
-The real de-identified history (one person, 53 forecasts walked forward, each made only from the cycles before it):
-8.75 → 8.74 d, inside the range 83 → 85 %, lean −1.6 → −1.7 d; "always 28 days" 15.6 d; her median 8.79 d. One
-person proves nothing about others; it is here because it is the only real history the repo may hold.
 
 ## 4. What this says, plainly
 
@@ -158,6 +153,6 @@ person proves nothing about others; it is here because it is the only real histo
 ## 6. Tests
 
 `test/cycle.test.js` (hand-worked cases, 3 000 generated histories against an independent second implementation),
-`test/cycle-links.test.js`, `test/cycle-import.test.js` (the real file), and the screen tests `cycle-screen`,
+`test/cycle-links.test.js`, `test/cycle-import.test.js` (a whole file in the app's format), and the screen tests `cycle-screen`,
 `cycle-log`, `cycle-texts`, `cycle-no-circles`, `cycle-app-links`. Each new rule was checked by putting the defect
 back and seeing a test fail.

@@ -22,7 +22,7 @@ Coding work moved from claude.ai chats to Claude Code (Ivan, 13 Dec, 16:33). Thi
   - `one-ecosystem-rule.md` (rule E: a feature is done only when its data is imported, exported, synced and used)
   - `preparation-model.md`, `preparation-levels.md` (preparation for a start: what is kept, how phones agree; levels, weeks, three sizes of plan and which one is suggested)
   - `edit-workout.md` (correct a recorded workout, effort 1 to 10: mockup approved 24 Dec, files split between chats A and B)
-  - `period-calendar-fixture.md` (the de-identified .pc fixture in `test/fixtures/real/`, with its SHA-256)
+  - `period-calendar-fixture.md` (the made-up .pc fixture in `test/fixtures/made/` and its format)
 - `handoffs/`: one file per area: state, decisions, open items, hashes. A session writes its handoff here before it stops (rule 15).
 
 ## The move
