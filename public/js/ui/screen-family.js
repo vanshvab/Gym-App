@@ -161,7 +161,7 @@ function viewFamily(){
       '<div class="k-stack">'+uiBtn(t('family.create'),'famCreateTap(this)','primary')+'</div>',famSees()])});
   }
   const mem=(f.members||[]).map(function(m){
-    const sub=m.me?(m.runs?t('family.youRun'):t('family.you')):m.runs?t('family.runs'):'';
+    const sub=m.me?(m.runs?t('family.youRun'):''):m.runs?t('family.runs'):'';
     return uiRow({raw:true,cls:'fam-mem',pic:avaFor(m.handle,m.name,m.ava||0),label:esc(m.me?t('family.you'):m.name),sub:sub?esc(sub):'',
       end:f.mine&&!m.me?'<button type="button" class="iconbtn plain" aria-label="'+esc(t('family.remove',{name:m.name}))+'" onclick="famRemoveAsk('+esc(JSON.stringify(m.handle))+')">'+icon('trash',20)+'</button>':''});
   }).concat((f.sent||[]).map(function(s){

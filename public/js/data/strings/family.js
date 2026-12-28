@@ -4,7 +4,7 @@
 strings('family',{
   /* the way in, on the shopping list */
   share:         ['Share with family', 'Поділитися з сімʼєю'],
-  shareSub:      ['One list for up to {n} people: everyone adds and ticks', 'Один список до {n} людей: кожен додає і викреслює'],
+  shareSub:      ['One list for up to {n} people', 'Один список до {n} людей'],
   changes:       ['What changed', 'Що змінилося'],
   sharedAlone:   ['Waiting for people', 'Чекає на людей'],
   inBag:         ['{got} of {all} in the bag', '{got} з {all} у кошику'],
@@ -18,7 +18,7 @@ strings('family',{
                   uk:{one:'{n} з {max} людей', few:'{n} з {max} людей', many:'{n} з {max} людей', other:'{n} з {max} людей'}},
   you:           ['You', 'Ти'],
   runs:          ['Runs the family', 'Керує сімʼєю'],
-  youRun:        ['You · run the family', 'Ти · керуєш сімʼєю'],
+  youRun:        ['You run the family', 'Керуєш сімʼєю'],
   waiting:       ['Invited · waiting for a yes', 'Запрошення · чекає на так'],
   linkWaiting:   ['Link · waiting for someone to open it', 'Посилання · чекає, поки його відкриють'],
   cancelInv:     ['Take back the invitation to {name}', 'Скасувати запрошення для {name}'],
