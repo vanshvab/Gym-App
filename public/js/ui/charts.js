@@ -196,7 +196,6 @@ const DZ_LEAD={week:['dist.lead.week.one','dist.lead.week.two'],block:['dist.lea
 const DZ_PERKEY={week:'dist.per.week',block:'dist.per.block',year:'dist.per.year'};
 let DZ_OPEN=null;                        // the row opened, in memory like RADAR_OPEN
 let DZ_SEEN='';                          // what was drawn last: the bars fill only when it changes
-let DZ_N=0;                              // ids for the hatch pattern of each track
 
 const dzPer=()=>{const v=viewOf('dist.period','week');return DZ_PER.indexOf(v)<0?'week':v==='year'&&!statsOpen(365)?'block':v};   // a year: domain/stats.js statsOpen
 function dzSetPer(v){if(DZ_PER.indexOf(v)<0||v===dzPer())return;
@@ -249,19 +248,29 @@ function dzLead(rows,per,mode,span){
   if(s[1]&&s[1].pos>0&&s[1].pos>=s[0].pos*.85)return t(keys[1],{a:a,b:radarLow(nm(s[1].k)),p:span});
   return t(keys[0],{a:a,p:span});
 }
-/* One capsule track. `was` is the position in the period before, or null. */
+/* The hatch of "too much", once on the page and outside the screens: a track that carried its own needed an id, and an id
+   inside a screen is a new one on every drawing (a background redraw made each row anew) or is taken off the old page as
+   it slides away (ui/transition.js ntQuiet), and the hatch went with it. */
+function dzHatch(){
+  if(!domReady()||document.getElementById('dzhatch'))return;
+  const d=document.createElement('div');
+  d.innerHTML='<svg class="spritebox" width="0" height="0" aria-hidden="true" focusable="false"><defs>'+
+    '<pattern id="dzhatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="5" class="dz-hatch"/></pattern></defs></svg>';
+  document.body.appendChild(d.firstChild);
+}
+/* One capsule track. `was` is the position in the period before, or null. Its two ends are round without a clip: each is
+   a small picture of its own that cuts off the other, longer half. */
 function dzTrack(pos,tone,was,big){
-  const id='dzh'+(++DZ_N), h=big?10:8, y=(16-h)/2, r=h/2, kr=big?7:6, pc=v=>Math.round(v*1000)/10+'%';
+  dzHatch();
+  const h=big?10:8, y=(16-h)/2, r=h/2, kr=big?7:6, pc=v=>Math.round(v*1000)/10+'%';
   /* a mark at zero would hang half off the start of the track */
   const at=(v,rad)=>v>0?pc(v):String(rad);
   const x=dzX(pos), e0=pc(DZ_EDGE[0]), e1=pc(DZ_EDGE[1]), e2=pc(DZ_EDGE[2]);
-  const R=(a,w,c,more)=>'<rect x="'+a+'" y="'+y+'" width="'+w+'" height="'+h+'" class="'+c+'"'+(more||'')+'/>';
+  const end=(a,w,from,c,more)=>'<svg x="'+a+'" y="'+y+'" width="'+w+'" height="'+h+'" style="overflow:hidden;width:'+w+';height:'+h+'px"><rect x="'+from+'" width="200%" height="'+h+'" rx="'+r+'" class="'+c+'"'+(more||'')+'/></svg>';
   return'<svg class="dz-trk" width="100%" height="16" aria-hidden="true" focusable="false">'+
-    '<defs><pattern id="'+id+'p" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'+
-      '<rect width="2" height="5" class="dz-hatch"/></pattern>'+
-      '<clipPath id="'+id+'c"><rect x="0" y="'+y+'" width="100%" height="'+h+'" rx="'+r+'"/></clipPath></defs>'+
-    '<g clip-path="url(#'+id+'c)">'+
-      R(0,e0,'dz-under')+R(e0,pc(DZ_EDGE[2]-DZ_EDGE[0]),'dz-grow')+R(e2,pc(1-DZ_EDGE[2]),'dz-over',' fill="url(#'+id+'p)"')+'</g>'+
+    end(0,e0,0,'dz-under')+
+    '<rect x="'+e0+'" y="'+y+'" width="'+pc(DZ_EDGE[2]-DZ_EDGE[0])+'" height="'+h+'" class="dz-grow"/>'+
+    end(e2,pc(1-DZ_EDGE[2]),'-100%','dz-over',' fill="url(#dzhatch)"')+
     '<rect x="'+e1+'" y="'+(y-3)+'" width="2" height="'+(h+6)+'" rx="1" class="dz-mav" transform="translate(-1 0)"/>'+
     '<rect x="0" y="'+y+'" width="'+pc(x)+'" height="'+h+'" rx="'+r+'" class="dz-fill"/>'+
     (was!=null?'<circle cx="'+at(dzX(was),5)+'" cy="8" r="4" class="dz-was"/>':'')+
@@ -287,6 +296,12 @@ function dzMuscles(a,mode,was,vs){
     }).join('')+'</div>';
 }
 
+/* The bars fill once the card stands on the page, before it is painted. The class is not in the markup: the next
+   background redraw would find the card drawn differently and replace all of it, the pictures of the hatch included. */
+function dzGrow(){
+  if(!domReady()||typeof queueMicrotask!=='function')return;
+  queueMicrotask(function(){const c=$('#dzcard'); if(!c)return; c.classList.remove('dz-anim'); void c.offsetWidth; c.classList.add('dz-anim')});
+}
 /* The card. o: {to, title}: the weekly report, with the card's own Week / Block / Year. Analytics brings the period
    chosen over the card instead, already read: o.vol {P, R, C, V, per, span, names} (musVolProg). */
 function dzCard(o){
@@ -304,6 +319,7 @@ function dzCard(o){
     rows.forEach(function(a){if(was[a.k]==null)was[a.k]=0;a.parts.forEach(function(x){if(wasMus[x.k]==null)wasMus[x.k]=0})});
   }
   const key=[per,mode,w.from,w.to].concat(X?X.names[1]:[]).join('|'), anim=key!==DZ_SEEN; DZ_SEEN=key;
+  if(anim)dzGrow();
   if(DZ_OPEN&&!rows.some(function(a){return a.k===DZ_OPEN}))DZ_OPEN=null;
   const one=mode==='muscle';
   const list=rows.map(function(a,i){
@@ -320,7 +336,7 @@ function dzCard(o){
     id:'dzper',label:t('dist.per.label'),act:'dzSetPer({v})'})+'</div>';
   const bal=radarBalHTML(cur.dir);
   return(o.title?'<div class="k-sec">'+esc(o.title)+'</div>':'')+
-    '<div class="k-list dz-card'+(anim?' dz-anim':'')+'" id="dzcard">'+
+    '<div class="k-list dz-card" id="dzcard">'+
       '<div class="dz-head"><p class="dz-lead">'+esc(X&&!X.R.any?t(X.P.now?'dist.emptyNow':'dist.emptyPast'):dzLead(rows,per,mode,X?X.span:o.now===false?dzSpan(w.from,w.to):''))+'</p>'+
         '<p class="k-sub dz-sub">'+esc(t('dist.sub'))+'</p>'+
         (had?'<p class="k-sub dz-sub">'+esc(X?t('dist.mark.at',{p:X.low}):t('dist.prevMark'))+'</p>':'')+

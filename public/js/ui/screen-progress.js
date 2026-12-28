@@ -6,6 +6,15 @@
 /* ============================================================
    SCREEN: progress
    ============================================================ */
+/* The body here is drawn whole the first time the tab opens: its picture is read a few seconds after the app has opened,
+   when something is logged to show on it. Without it an outline stood there first and the body took its place half a
+   second later (Ivan: nothing may jump). Not on a slow line or for a phone that asks to save data, as in bplKeep. */
+function progAhead(){
+  const net=navigator.connection||{};
+  if(!ST.sessions.length||net.saveData||/2g|3g/.test(net.effectiveType||'')||(typeof onboardStep==='function'&&onboardStep()))return;
+  bplReady('map');
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){setTimeout(progAhead,4000)});
 /* The period drawn on the body (a long one by its average week), with the muscle open under the chart outlined.
    Its own function so picking a column can redraw it in place. */
 function progBody(){

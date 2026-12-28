@@ -119,6 +119,18 @@ function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;consol
       t(lang+': a tap on any of the '+drawn.length+' muscles of the body names it, with its limits to change',drawn.length>=12&&!bad.length,bad.join(', '));
       t(lang+': no tap on the body moves what is above it or shortens the card',!shift.length,shift.join(', '));
       t(lang+': the body map is not rebuilt inside the tap',built.every(n=>n===0),built.join());
+      /* 4. Analytics opened for the first time, then the sync redraws it: the body is there at once, and no part of the
+         zone bars is made anew (PR #723: every track was numbered by a counter, and the growing class was in the markup) */
+      await page.evaluate(()=>{NAV=[];TAB='train';render();Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k]);progAhead()});
+      await page.waitForFunction(()=>Object.keys(BPL_FILE).some(k=>/^map/.test(k)&&BPL_FILE[k]===2),null,{timeout:20000});
+      const first=await page.evaluate(()=>{DZ_SEEN='';TAB='prog';render();return{wait:document.querySelectorAll('#view .vcbody [data-bpl]').length,maps:document.querySelectorAll('#view .vcbody .bplmap').length}});
+      t(lang+': the body in Analytics is drawn whole the first time, with no outline before it',first.maps===2&&first.wait===0,JSON.stringify(first));
+      const grew=await page.evaluate(()=>document.querySelector('#dzcard').getAnimations({subtree:true}).length);
+      const kept=await page.evaluate(()=>{const v=document.querySelector('#view');v.querySelectorAll('*').forEach(e=>{e.__m=1});renderBg();
+        return[...v.querySelectorAll('*')].filter(e=>!e.__m).map(e=>e.id||e.tagName)});
+      t(lang+': the zone bars fill the first time they are seen ('+grew+')',grew>0);
+      t(lang+': a background redraw right after it makes no part of Analytics anew',!kept.length,kept.length+': '+kept.slice(0,8));
+
       t(lang+': no page errors',P.clean(),P.errors.slice(0,3).join(' | '));
     }catch(e){fail++;console.log('FAIL '+lang+': '+e.message)}
     finally{await P.close()}

@@ -174,3 +174,11 @@ Ivan, of the form and fatigue chart: «Воно має бути». The tiles (`f
 - The card "What appears, and when" of a short history stayed under the last workouts (`formSoonCard`), in one block with them: on a
   computer that block is put away, as before (`dksEndPlaces`).
 - Test: `test/form-up.test.js`.
+
+## 28 Dec, PR #723: Analytics stands still when it is redrawn
+
+- `dzTrack` (ui/charts.js) has no ids of its own: the hatch is one shared `#dzhatch` outside the screens. Numbered ids made every row
+  new on a background redraw, changed the reading order's names on a computer and lost the hatch as the page slid away.
+- The bars' entrance (`dz-anim`) is put on after the drawing (`dzGrow`), never in the markup.
+- `progAhead` (ui/screen-progress.js) reads the body's picture 4 s after the start, so the body is there on the first opening.
+- Tests: `test/volchart-steady.test.js` part 4, background-steady, desktop, nav-motion, tabs-registry.
