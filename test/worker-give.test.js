@@ -50,10 +50,12 @@ async function stand(env) {
     is((await W.plan(W.anna)).pro, false, 'Anna has nothing before');
     const r = await W.grant({ user_id: W.anna.id, tier: 'pro', until, reason: 'drew the icons' });
     is([r.status, r.data.ok, r.data.until], [200, true, until]);
-    const e = await W.plan(W.anna); is([e.pro, e.source, e.until, e.renews], [true, 'grant', until, false]);
+    const e = await W.plan(W.anna); is([e.pro, e.tier, e.source, e.until, e.renews], [true, 'pro', 'grant', until, false]);
+    is([e.features.exercises, e.features.workouts, e.features.open.strength, e.features.open.start], [null, 5, true, false], 'a gift of Pro opens what Pro opens, and not what only Max does');
     is(W.rows('SELECT user_id, source, status, plan, renews, period_end, ended_at, price_minor, note FROM billing_subs'),
       [{ user_id: W.anna.id, source: 'grant', status: 'active', plan: 'pro', renews: 0, period_end: until, ended_at: null, price_minor: null, note: 'drew the icons' }]);
     is((await W.grant({ user_id: W.ben.id, tier: 'max', until: null })).data.until, null);
+    const m = await W.plan(W.ben); is([m.tier, m.features.workouts, m.features.open.start], ['max', null, true], 'a gift of Max');
     const l = await W.given();
     is(l.rows.map(x => [x.id, x.handle, x.name, x.tier, x.until, x.note]).sort(), [[W.anna.id, 'anna', 'Anna', 'pro', until, 'drew the icons'], [W.ben.id, 'ben', 'Ben', 'max', null, '']].sort());
     is(Object.keys(l.rows[0]).sort(), ['handle', 'id', 'name', 'note', 'since', 'tier', 'until'], 'no more about a person than the panel shows: no address');
@@ -90,7 +92,7 @@ async function stand(env) {
     const W = await stand(), t0 = Date.now(), end = t0 + 20 * DAY;
     W.DB.db.prepare(`INSERT INTO billing_subs (id, user_id, source, ext_id, status, plan, renews, started_at, period_end, price_minor, currency, updated_at) VALUES ('p', ?, 'stripe', 'sub_1', 'active', 'month', 1, ?, ?, 8900, 'nok', ?)`).run(W.anna.id, t0 - 10 * DAY, end, t0);
     const paid = JSON.stringify(W.rows("SELECT * FROM billing_subs WHERE id = 'p'"));
-    is((await W.call('GET', 'admin/people/' + W.anna.id, undefined, W.ivan)).data.plan, { pro: true, tier: null, source: 'paid', status: 'active', until: end, renews: true, gift: null }, 'the card before giving');
+    is((await W.call('GET', 'admin/people/' + W.anna.id, undefined, W.ivan)).data.plan, { pro: true, tier: 'max', source: 'paid', status: 'active', until: end, renews: true, gift: null }, 'the card before giving');
     await W.grant({ user_id: W.anna.id, tier: 'max', until: null }); await W.revoke({ user_id: W.anna.id }); await W.grant({ user_id: W.anna.id, tier: 'pro', until: null });
     is(JSON.stringify(W.rows("SELECT * FROM billing_subs WHERE id = 'p'")), paid, 'the paid row');
     is([(await W.plan(W.anna)).source, (await W.plan(W.anna)).renews], ['paid', true], 'the way to cancel stays in sight');

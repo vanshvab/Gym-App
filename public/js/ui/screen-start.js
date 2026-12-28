@@ -15,8 +15,14 @@
 const SPL_STEPS=['dist','trail','date','days','pain','size'];
 const splSc=p=>p&&(p.sc==='bike'||p.sc==='swim')?p.sc:'run', splS=(sc,r,b,s)=>sc==='bike'?b:sc==='swim'?s:r;
 const splTop=()=>{const n=NAV[NAV.length-1];return n?n.params||(n.params={}):{}};
-/* Closed by the plan: only a new plan is Pro. One already made stays the person's: it opens, changes and asks as before. */
-const splShut=sc=>!proHas('start')&&!stpOn(sc);
+/* Below Max (Ivan, 28 Dec: Pro is the gym and food, Max adds the other sports, and below it they stay usable with a
+   limit): one plan at a time, of at most startWeeks weeks (worker/billing.js, 4). A plan already made is the person's and
+   runs to its end, whatever its length: it opens, changes and asks as before. A new plan of the same sport replaces it.
+   splRoom(sc, n): whether a new plan of `n` weeks (n left out: of any length that fits) may be made now. */
+const splOtherOn=sc=>['run','bike','swim'].some(o=>{const p=o!==sc&&stpOn(o);return!!(p&&p.to>=today())});
+const splWeeksMax=()=>{const n=proLimit('startWeeks');return n==null?Infinity:n};
+function splRoom(sc,n){return proHas('start')||!splOtherOn(sc)&&(n==null||n<=splWeeksMax())}
+const splShut=sc=>!splRoom(sc)&&!stpOn(sc);
 const splShutView=sc=>splWrap(sc,{title:t('splan.title'),body:uiList([uiRow({label:esc(t('pro.whyStart')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('start')"})])});
 function splanOpen(sc){if(splShut(splSc({sc}))){proOpen('start');return}go('splan',{sc:splSc({sc})})}
 
@@ -315,7 +321,7 @@ function splPut(sc,o){
 }
 /* On screen the fields not asked now are hidden ones, so that the draft holds them all. */
 const splHid=(D,shown)=>Object.keys(SPL_F).filter(k=>shown.indexOf(k)<0).map(k=>uiHidden(SPL_F[k],k==='days'?D.days.join(','):k==='km'?D.km||'':D[k])).join('');
-const splNew=sc=>{closeSheet();if(!proHas('start')){proOpen('start');return}go('splanSet',{sc,step:'dist'})};
+const splNew=sc=>{closeSheet();if(!splRoom(sc)){proOpen('start');return}go('splanSet',{sc,step:'dist'})};
 /* To a question: back to it where it is open below, else on top. */
 function splStep(sc,step){
   const i=NAV.findIndex(n=>n.screen==='splanSet'&&(n.params||{}).step===step);
@@ -358,7 +364,7 @@ function splEvent(sc,l){
 function splEv(sc){const e=ST.profile.event;splPut(sc,{km:SPL_EV[e.kind],date:e.date,race:'',free:'',up:''});haptic('tap');splStep(sc,'days')}
 const splQ=D=>({km:D.km,date:D.date,days:D.days,pain:D.pain==='yes',race:D.race,up:D.up||0,solo:D.free==='solo',longOn:D.longOn});
 function viewSplanSet(q){
-  const sc=splSc(q), b=sc==='bike'; if(!proHas('start'))return splShutView(sc);
+  const sc=splSc(q), b=sc==='bike'; if(!splRoom(sc))return splShutView(sc);
   let step=q&&SPL_STEPS.indexOf(q.step)>=0?q.step:'dist'; const D=splDraft(sc), fr=D.free==='c25k'||D.free==='base';
   /* someone with too few runs may still start from nothing (ui/screen-free.js) */
   const stop=stpStop(sc); if(stop&&!(stop.code==='few'&&fr&&step!=='dist'))return splEmpty(sc);
@@ -417,13 +423,15 @@ function viewSplanSet(q){
 const SPL_RISK=['splan.risk0','splan.risk1','splan.risk2'], SPL_SIZE={easy:'splan.easy',mid:'splan.mid',hard:'splan.hard'};
 function splSizeCard(sc,r,cur,pick){
   const s=r.shut, why=!s?'':s.code==='level'?t('splan.sLevel'):s.code==='half'?t('splan.sHalf',{a:splN(s.week),b:splN(s.hasW)}):s.code==='young'?t('splan.sYoung'):s.code==='days'?t('splan.sDays',{n:s.n}):s.date?t('splan.sTime',{date:splDay(s.date)}):t('splan.sTimeNo');
-  const in2='<span class="t"><b>'+esc(t(SPL_SIZE[r.size]))+'</b>'+(r.size===pick?'<em>'+esc(t('splan.sugg'))+'</em>':'')+(!s&&r.size===cur?icon('check',18):'')+'</span>'+
+  const mx=!s&&r.b&&r.b.weeks&&!splRoom(sc,r.b.weeks.length);   // longer than a plan below Max may be: it says so, and the tap opens Max
+  const in2='<span class="t"><b>'+esc(t(SPL_SIZE[r.size]))+'</b>'+(r.size===pick?'<em>'+esc(t('splan.sugg'))+'</em>':'')+(mx?uiPro({in:true,max:true}):'')+(!s&&r.size===cur?icon('check',18):'')+'</span>'+
     (s?'<small>'+esc(why)+'</small>':'<small>'+esc(t('splan.sizeSub',{km:splN(r.b.top.week),l:splN(r.b.top.long)}))+'</small><small>'+esc(t(SPL_RISK[r.risk]))+'</small>');
   return s?'<div class="card spl-size shut" aria-disabled="true" role="radio" aria-checked="false">'+in2+'</div>':'<button type="button" class="card spl-size" role="radio" aria-checked="'+(r.size===cur)+'" onclick="splSize(\''+sc+"','"+r.size+'\')">'+in2+'</button>';
 }
 function splMake(sc,size){
-  if(!proHas('start')){proOpen('start');return}
+  if(!splRoom(sc)){proOpen('start');return}
   splPut(sc,{});const D=splDraft(sc), sec=sc==='run'&&D.free!=='base'?splGoalSec(D.sec):0; if(sec<0){toast(t('splan.goalBad'),{kind:'warn'});return}
+  if(!splRoom(sc,splSizeWeeks(sc,D,size))){proOpen('start');return}
   if(D.free==='base'){if(!stfBaseMake(Object.assign({sport:sc,size},splQ(D)))){render();return}splMadeGo(sc);return}
   const p=stpMake(Object.assign({sport:sc,size,sec:sec||null,name:D.name},splQ(D))); if(!p){render();return}
   uiFormDone(splId(sc));
@@ -431,6 +439,12 @@ function splMake(sc,size){
   while(NAV.length&&NAV[NAV.length-1].screen==='splanSet')NAV.pop();
   if(!NAV.length||NAV[NAV.length-1].screen!=='splan')NAV.push({screen:'splan',params:{sc}});else delete splTop().w;
   haptic('ok');render();window.scrollTo(0,0);toast(t('splan.madeT'),{kind:'ok'});
+}
+
+/* How many weeks the plan of this size would have: the same list the size cards are drawn from (splSizeCard). */
+function splSizeWeeks(sc,D,size){
+  const q=Object.assign({sport:sc,size},splQ(D)), S=D.free==='base'?stfBaseSizes(q):stpSizes(q), r=S&&S.list&&S.list.find(x=>x.size===size);
+  return r&&r.b&&r.b.weeks?r.b.weeks.length:null;
 }
 
 /* ---------- other days for the plan in force ---------- */

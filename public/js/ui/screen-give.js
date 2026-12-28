@@ -77,7 +77,7 @@ function giveType(el){
   put(); if(q.length<2)return;
   GIVET=setTimeout(()=>api('admin/people?plan=1&q='+encodeURIComponent(q)).then(d=>d&&d.people||[],()=>Object.assign([],{err:1})).then(r=>{if(GIVEQ.trim()===q){GIVEHITS=r;put()}}),250);
 }
-function giveAbout(){sheet('<h3>'+esc(t('give.title'))+'</h3><p>'+esc(t('give.lead'))+'</p><p>'+esc(t('give.onePlan'))+'</p>'+uiStack(uiBtn(t('give.ok'),'closeSheet()','primary')))}
+function giveAbout(){sheet('<h3>'+esc(t('give.title'))+'</h3><p>'+esc(t('give.lead'))+'</p>'+uiStack(uiBtn(t('give.ok'),'closeSheet()','primary')))}
 function giveMail(){GIVEMAIL=GIVEQ.trim().toLowerCase();giveOpen('mail')}
 /* A page opened anew starts from what is there now, not from what was chosen and left. */
 function giveOpen(id){delete GIVEN_[id];go('adminGiveTo',{id:id})}

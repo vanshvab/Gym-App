@@ -352,7 +352,9 @@ const SCREENS=[
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
 const PDAYS_OFF="if(window.PDWAS){(function(w){ST.mesos=w.m;ST.draft=w.d;ST.profile=w.p})(JSON.parse(window.PDWAS));window.PDWAS=null}";
-const CREW_OFF=PDAYS_OFF+"if(window.__la)langAsk=window.__la;PROON=false;if(window.__age!==undefined){AGE_STOP=false;CL().age=window.__age;CL().fresh=false;window.__age=undefined}if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
+/* the age screens stand in front of the whole app: whoever walks these lists puts the age back before the next scene */
+const AGE_OFF="if(window.__age!==undefined){AGE_STOP=false;CL().age=window.__age.was;CL().fresh=false;window.__age=undefined}";
+const CREW_OFF=PDAYS_OFF+"if(window.__la)langAsk=window.__la;PROON=false;"+AGE_OFF+"if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -484,9 +486,9 @@ const CREW_SCREENS=[
   {id:'signin-have', go:SIGN_OUT('elephant2')+";CL().fresh={via:'apple',at:Date.now(),step:'ask'}"},
   {id:'signin-have-in', go:SIGN_OUT('elephant2')+";CL().fresh={via:'apple',at:Date.now(),step:'in'}"},
   /* 18 and over (ui/screen-age.js): the date of birth before an account, the stop without one, and an account stopped */
-  {id:'signin-age', go:SIGN_OUT('sloth')+";window.__age=CL().age||null;CL().email='x@example.no';CL().fresh={via:'email',at:Date.now(),step:'age'}"},
-  {id:'signin-under', go:SIGN_OUT('sloth')+";window.__age=CL().age||null;AGE_STOP=true"},
-  {id:'age-stopped', go:ACC_SIGN+"NAV=[];window.__age=CL().age||null;CL().age={decl:true,born:1990,bday:'1990-05-01',at:1,store:null,gate:'age.under18'}"},
+  {id:'signin-age', go:SIGN_OUT('sloth')+";window.__age={was:CL().age};CL().email='x@example.no';CL().fresh={via:'email',at:Date.now(),step:'age'}"},
+  {id:'signin-under', go:SIGN_OUT('sloth')+";window.__age={was:CL().age};AGE_STOP=true"},
+  {id:'age-stopped', go:ACC_SIGN+"NAV=[];window.__age={was:CL().age};CL().age={decl:true,born:1990,bday:'1990-05-01',at:1,store:null,gate:'age.under18'}"},
   {id:'signin-code', go:SIGN_OUT('crab',true)+";CL().fresh=false"},
   {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
@@ -639,7 +641,10 @@ function LINT(o){
   const paras=[...root.querySelectorAll('p,.anp,.k-note')].filter(e=>flow(e)&&para(e)&&!e.closest('details:not([open])'));
   const ctls=[...root.querySelectorAll(CTL)].filter(e=>vis(e)&&!skip(e)).concat(surf.map(A=>A.e));
   paras.forEach(function(P){const a=P.getBoundingClientRect();
-    ctls.forEach(function(C){if(C.contains(P)||P.contains(C))return;const b=C.getBoundingClientRect();
+    /* the BottomBar floats over a page that scrolls under it: its words and what passes behind it are not stacked
+       (28 Dec: a card's tick on the Pro order page, half under the bar's edge, read as glued to the bar's line) */
+    const inBar=P.closest('.k-bar');
+    ctls.forEach(function(C){if(C.contains(P)||P.contains(C))return;if(!!inBar!==!!C.closest('.k-bar'))return;const b=C.getBoundingClientRect();
       const hx=Math.min(a.right,b.right)-Math.max(a.left,b.left);if(hx<8)return;
       const gap=b.top>=a.top?b.top-a.bottom:a.top-b.bottom;
       if(gap>-0.5&&gap<7.5)out.push({c:'tight',s:sel(P)+' / '+sel(C),d:'gap '+gap.toFixed(1)});
@@ -885,6 +890,6 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,PARTS,partOf,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,RC_UNDO,CK_UNDO,WA_UNDO,LINT_CLOCK,LINT};
+module.exports={main,PARTS,partOf,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,AGE_OFF,RC_UNDO,CK_UNDO,WA_UNDO,LINT_CLOCK,LINT};
 /* By hand the whole list at once with --all, and always with --report, --prune and --rebaseline. */
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':REPORT||PRUNE||REBASE||process.argv.includes('--all')?0:1);

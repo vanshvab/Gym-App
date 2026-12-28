@@ -424,7 +424,7 @@ const SNOWLIFT="TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRu
 const SWIMREST="ST.thr={c:{id:'c',kind:'css',sport:'swim',v:100/115,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('swim','pool',"[{k:'warm',dur:{t:'dist',v:300},tgt:null},{k:'rep',n:4,steps:[{k:'work',dur:{t:'dist',v:100},tgt:{m:'css',lo:100,hi:104}},{k:'rest',dur:{t:'time',v:20},tgt:null}]},{k:'cool',dur:{t:'dist',v:200},tgt:null}]",0)+";{const r=smoRun(),n=Date.now();r.t0=n-490000;r.tp=0;r.c.laps=[[360000,1],[480000,2]];r.c.go={i:2,at:480000,load:100};cardioWrite(r);cardioPause(n)}";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
 const CYCLE_STARTS=['2025-06-05','2025-07-19','2025-09-04','2025-10-11','2025-12-04','2026-01-03','2026-02-17',
-  '2026-04-03','2026-05-29','2026-07-19','2026-08-31','2026-10-08','2026-11-22'];
+  '2026-04-03','2026-05-29','2026-07-19','2026-09-01','2026-10-08','2026-11-22'];
 const CYCLE_ON="if(window.__sex0===undefined)window.__sex0=ST.profile.sex;ST.profile.sex='f';setCycle(true);"+
   JSON.stringify(CYCLE_STARTS)+".forEach(function(d){addPeriod(d)});PRIV.ends['2026-11-22']='2026-11-26';psave();";
 /* every block shown again and edit mode ended, as Done and the eyes would leave it */

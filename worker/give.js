@@ -5,8 +5,8 @@
    NULL for good. Giving again changes the same row, so "change" and "extend" are the same act and nothing piles up; its
    started_at stays the day it was first given. entitlement (worker/billing.js) reads it beside everything else the
    account has and the best of it all holds. A subscription is never touched here: not cut, not paused, not charged.
-   While the app knows one plan, a gift of either opens everything; a row that names no plan is from before there were
-   two and is Max.
+   A gift of Pro opens what Pro opens, a gift of Max everything; a row that names no plan is from before there were two
+   and is Max.
 
    Behind the router's 'owner' gate (worker/router.js, worker/admin.js): anyone else gets the unknown-path 404. Each act
    is in admin_access before anything is written, as 'max:2027-03-28' or 'max:good'. The owner's own note is NOT there,

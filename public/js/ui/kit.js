@@ -430,8 +430,9 @@ function uiRow(o){
    opens the Pro screen (Ivan, 23 Dec: «по кліку на будь-яке Pro, саме на цю маленьку іконочку, … відкриватися сторінку
    Pro»). A button of its own, 44 px to the finger; {in:true} is the same shape without one, inside a row that is
    itself the button to the Pro screen, or on that screen. */
+/* {max:true}: the same label for Max, light on dark (Ivan, 28 Dec, of the order page picture), the plan above Pro. */
 function uiPro(o){
-  const s='<span class="k-pro'+(o&&o.big?' big':'')+'">Pro</span>';
+  const s='<span class="k-pro'+(o&&o.big?' big':'')+(o&&o.max?' max':'')+'" translate="no">'+(o&&o.max?'Max':'Pro')+'</span>';
   return o&&o.in?s:'<button type="button" class="k-probtn" aria-label="'+esc(t(storeApp()?'pro.row':'pro.tagOpen'))+'" onclick="event.stopPropagation();proTap()">'+s+'</button>';
 }
 /* An icon in a tile, the leading picture of a row (uiRow {pic}). */

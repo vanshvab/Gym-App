@@ -87,8 +87,8 @@ const photo=(p,id)=>p.evaluate(id=>photoPut(id,new Blob(['x'],{type:'image/jpeg'
   await t('supplements: the reminders the server would send are gone from it',async()=>{
     await X.a.evaluate(()=>suppSync());await X.a.waitForTimeout(800);
     const rows=()=>X.W.DB.db.prepare("SELECT * FROM supp_plans WHERE user_id=?").all(X.u.id);
-    const was=JSON.stringify(rows());ok(/creatine/i.test(was),'nothing was planned: '+was);
-    await erase(X.a,['supps']);await X.a.waitForTimeout(800);ok(!/creatine/i.test(JSON.stringify(rows())),JSON.stringify(rows()));
+    const was=JSON.stringify(rows());const planned=()=>rows().reduce((n,r)=>n+JSON.parse(r.items).length,0);ok(planned()>0,'nothing was planned: '+was);   // the times; the names go only on the person's word
+    await erase(X.a,['supps']);await X.a.waitForTimeout(800);is(planned(),0,JSON.stringify(rows()));
   });
   await t('without a connection: gone here, said to be waiting, and the account follows',async()=>{
     X.n1.down=true;await erase(X.a,['water']);ok(/follows as soon as/.test(await X.a.evaluate(()=>document.body.innerText)),'nothing said about the account');

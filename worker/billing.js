@@ -77,7 +77,17 @@ import { billingLetter, billLang, moneyText, checkoutLine } from './billing-mail
 
 const DAY = 864e5;
 export const BILL = {
-  prices: { month: 8900, year: 64900, currency: 'NOK' },   // øre, VAT included: the one place they are written (the month is decided, 23 Dec; the year waits for the final word); what is charged is the Stripe price
+  /* øre, VAT included: the one place they are written; what is charged is the Stripe price. month/year are Pro (129 kr,
+     decided 28 Dec «129 звучить раціонально»; 990 a year). max: Pro and running, cycling and swimming without limits;
+     famPro / famMax: up to 5 people, half = 6 months, never by the month (Ivan, 28 Dec, of the order page picture:
+     «звучить логічно, ціна побудована розумно»; Max 199 kr a month, 28 Dec «Давай так»; its year and family, and the
+     table of every country, «звучить розумно»). The family's were reopened at 12:20 («Максимум повинно вийти людям в
+     половину»: half of five single plans of the same length, rounded up to a store price) and agreed at 12:31; the family
+     is not sold yet (famShop false). Only Norway's are here: the shop sells in NOK. The other countries'
+     rows (project files, group-pro-2026-12-28/prices-by-country.json) come in with the shop in their currencies. */
+  prices: { month: 12900, year: 99000, currency: 'NOK', max: { month: 19900, year: 149000 },
+    famPro: { half: 199000, year: 249000 }, famMax: { half: 299000, year: 379000 } },
+  maxAi: 3,                       // Max: the account's AI month is this many times the usual one (worker/ai-guard.js aiSeat)
   terms: '2026-12-28',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
   earlyMonths: 3,                 // accounts that existed at launch
   trialDays: 14,                  // accounts made since, no card
@@ -129,14 +139,20 @@ const API_VERSION = '2026-12-16.endive';
 const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
   { k: 'label', ai: ['label', 'supplabel'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
-  { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
-  { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year' }, { k: 'strength' }, { k: 'start' }, { k: 'integrations', free: 2 }, { k: 'api' },
+  { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5, max: 1 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
+  { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year', max: 1 }, { k: 'strength' }, { k: 'start', max: 1 }, { k: 'startWeeks', free: 4, max: 1 },
+  { k: 'integrations', free: 2 }, { k: 'api' },
 ];
 /* off: the items the owner has made free for everybody. open: each item a plan either has or has not, by its name (the AI
-   ones, and comparing two periods); ai: all the AI ones. */
-export function proFeatures(pro, off = []) {
-  const has = i => !!pro || off.includes(i.k), ai = PRO_ITEMS.filter(i => i.ai);
-  return Object.assign({ ai: ai.every(has), api: has({ k: 'api' }), coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
+   ones, and comparing two periods); ai: all the AI ones.
+   max: the item is Max's, not Pro's (Ivan, 28 Dec: Pro is the gym and food, Max adds running, cycling and swimming;
+   below Max they stay usable with a limit «щоб люди хотіли переходити»). tier 'max' has every item, 'pro' all but these.
+   start       a plan to a start of more than startWeeks weeks, or a second one while one runs (ui/screen-start.js splRoom)
+   startWeeks  how many weeks a plan to a start may have below Max (4); one already made runs to its end */
+export function proFeatures(pro, off = [], tier) {
+  const lv = !pro ? null : tier === 'pro' ? 'pro' : 'max';
+  const has = i => off.includes(i.k) || (i.max ? lv === 'max' : !!lv), ai = PRO_ITEMS.filter(i => i.ai);
+  return Object.assign({ tier: lv, aiX: lv === 'max' ? BILL.maxAi : 1, maxOnly: PRO_ITEMS.filter(i => i.max).map(i => i.k), ai: ai.every(has), api: has({ k: 'api' }), coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
     open: Object.fromEntries(PRO_ITEMS.filter(i => !i.free).map(i => [i.k, has(i)])) },
     Object.fromEntries(PRO_ITEMS.filter(i => i.free).map(i => [i.k, has(i) ? null : i.free])));
 }
@@ -161,6 +177,7 @@ const launched = (env, t) => { const at = launchAt(env); return at != null && at
 const liveKey = env => /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY || '');
 const shopSet = env => !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.STRIPE_PRICE_MONTH);
 const yearly = env => String(env.PRO_YEARLY || '') === '1' && !!env.STRIPE_PRICE_YEAR;
+const maxSet = env => !!env.STRIPE_PRICE_MAX_MONTH;
 const rehearsal = (env, userId) => !!env.STRIPE_SECRET_KEY && !liveKey(env) && roleOf(env, { id: userId }) === 'owner';
 /* Is the shop open for this account at this moment? */
 const shopOpen = (env, userId, t) => shopSet(env) && (liveKey(env) ? launched(env, t) : rehearsal(env, userId));
@@ -201,13 +218,13 @@ export function withdrawEnd(start) {
 
 /* ---------- tables (schema.sql has the same, with what each column is) ---------- */
 export async function billingTables(env) {
-  return once(env, 'billing', e => e.DB.batch([
+  return once(env, 'billing', async e => { await e.DB.batch([
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS billing_subs (
       id TEXT PRIMARY KEY, user_id TEXT, source TEXT NOT NULL, ext_id TEXT NOT NULL, status TEXT NOT NULL, plan TEXT,
       renews INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, period_end INTEGER, grace_end INTEGER, ended_at INTEGER,
       price_minor INTEGER, currency TEXT, test INTEGER NOT NULL DEFAULT 0, lang TEXT, terms TEXT, asked_at INTEGER, note TEXT,
       withdraw_at INTEGER, refunded_at INTEGER, kill INTEGER NOT NULL DEFAULT 0, read_at INTEGER NOT NULL DEFAULT 0,
-      updated_at INTEGER NOT NULL, UNIQUE (source, ext_id))`),
+      updated_at INTEGER NOT NULL, tier TEXT, UNIQUE (source, ext_id))`),
     e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_billing_subs_user ON billing_subs(user_id)'),
     e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_billing_subs_due ON billing_subs(source, period_end)'),
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS billing_events (
@@ -220,7 +237,9 @@ export async function billingTables(env) {
     e.DB.prepare('CREATE TABLE IF NOT EXISTS billing_closed (session_id TEXT PRIMARY KEY, at INTEGER NOT NULL, tried_at INTEGER NOT NULL DEFAULT 0)'),
     e.DB.prepare('CREATE TABLE IF NOT EXISTS pro_switch (k TEXT PRIMARY KEY, pro INTEGER NOT NULL, at INTEGER NOT NULL)'),
     e.DB.prepare('CREATE TABLE IF NOT EXISTS pro_switch_log (id TEXT PRIMARY KEY, k TEXT NOT NULL, pro INTEGER NOT NULL, at INTEGER NOT NULL)'),
-  ]));
+  ]);
+  /* 'pro' | 'max', from the price that was bought (syncSub); a database from before Max gets the column here */
+  await e.DB.prepare('ALTER TABLE billing_subs ADD COLUMN tier TEXT').run().catch(() => {}); });
 }
 
 /* ---------- one row, at one moment ---------- */
@@ -280,13 +299,17 @@ async function seatOf(env, u) {
 
 /* Everything that gives this account Pro or once did: its rows, then the free time that comes with the account. */
 function standings(env, u, rows, seat, t) {
-  const all = rows.map(r => Object.assign({ source: SOURCE[r.source] || null, plan: r.source === 'stripe' ? r.plan : null }, rowNow(r, t)));
+  /* Which plan each gives: what was bought (a subscription bought before Max, tier NULL, keeps all it had: Max); a gift
+     from a friend is Pro; the owner's grants and every free time from the
+     app are Max, so nobody who had a plan to a start before Max loses it (Ivan, 28 Dec: «Нічого не зникає»). */
+  const all = rows.map(r => Object.assign({ source: SOURCE[r.source] || null, plan: r.source === 'stripe' ? r.plan : null,
+    tier: r.source === 'stripe' ? (r.tier === 'pro' ? 'pro' : 'max') : r.source === 'friend' || (r.source === 'grant' && r.plan === 'pro') ? 'pro' : 'max' }, rowNow(r, t)));
   if (!u) return all;
   const at = launchAt(env), early = u.created_at < at, name = early ? 'early' : 'trial';
-  const free = (name, end) => all.push({ source: name, plan: null, pro: t < end, status: t < end ? name : 'expired', until: end, end, renews: false });
+  const free = (name, end) => all.push({ source: name, plan: null, tier: 'max', pro: t < end, status: t < end ? name : 'expired', until: end, end, renews: false });
   free(name, early ? addMonths(at, BILL.earlyMonths) : u.created_at + BILL.trialDays * DAY);
   if (seat) free('tester', addMonths(Math.max(at, u.created_at), BILL.testerMonths));
-  if (roleOf(env, u) === 'owner') all.push({ source: 'grant', plan: null, pro: true, status: 'active', until: null, end: null, renews: false });
+  if (roleOf(env, u) === 'owner') all.push({ source: 'grant', plan: null, tier: 'max', pro: true, status: 'active', until: null, end: null, renews: false });
   return all;
 }
 /* Which of these people have Pro now, for the frame and the label beside a name: a Set of ids. Three questions to the
@@ -312,7 +335,7 @@ export async function proAmong(env, ids, now) {
 export async function entitlement(env, userId, now) {
   const t = now || Date.now();
   const u = await env.DB.prepare('SELECT id, created_at FROM users WHERE id = ?1').bind(userId).first(), seat = u ? await seatOf(env, u) : null;
-  if (!launched(env, t)) return { pro: true, until: null, source: null, status: 'open', renews: false, plan: null, features: proFeatures(true), seat };
+  if (!launched(env, t)) return { pro: true, tier: 'max', until: null, source: null, status: 'open', renews: false, plan: null, features: proFeatures(true), seat };
   const rows = u ? await rowsOf(env, userId) : [], all = standings(env, u, rows, !!seat, t);
   const span = x => x.end == null ? Infinity : x.end;
   /* A subscription that goes on charging, or can still be withdrawn from, is the one named even when free time lasts
@@ -322,8 +345,10 @@ export async function entitlement(env, userId, now) {
   /* Nothing in force: what the paid subscription says (it may need a new card),
      else simply that the free time is over. */
   const show = best || all.find(x => x.source === 'paid') || all[all.length - 1] || { status: 'none', until: null };
-  return { pro: !!best, until: show.until == null ? null : show.until, source: best ? best.source : null,
-    status: show.status, renews: !!show.renews, plan: show.plan || null, features: proFeatures(!!best, await proOff(env)), seat };
+  /* Max held anywhere in force is Max, whichever standing the page names */
+  const tier = best ? (all.some(x => x.pro && x.tier === 'max') ? 'max' : 'pro') : null;
+  return { pro: !!best, tier, until: show.until == null ? null : show.until, source: best ? best.source : null,
+    status: show.status, renews: !!show.renews, plan: show.plan || null, features: proFeatures(!!best, await proOff(env), tier), seat };
 }
 
 /* The AI gate: true when this call needs Pro and the account has none. One
@@ -352,6 +377,14 @@ export async function integrationsFull(env, userId, held) {
   if (!enforced(env) || roleOf(env, { id: userId }) === 'owner') return false;
   const n = (await entitlement(env, userId)).features.integrations;
   return n != null && held >= n;
+}
+/* How many times the usual AI month this account has (worker/ai-guard.js aiSeat): BILL.maxAi for Max and the owner, 1
+   otherwise. While no limits hold, everybody keeps the usual month: what Max is for is not given away before it is sold. */
+export async function aiTimes(env, userId) {
+  if (!userId) return 1;
+  if (roleOf(env, { id: userId }) === 'owner') return BILL.maxAi;
+  if (!enforced(env)) return 1;
+  return (await entitlement(env, userId)).features.aiX || 1;
 }
 /* What the free plan holds, for the Pro screen: the same map, for anyone, signed in or not. */
 export const freePlan = async env => proFeatures(false, await proOff(env));
@@ -449,12 +482,14 @@ async function storeSub(env, sub, readAt, dep, refundedInvoice, closed) {
   const status = billStatus(sub, back || (prev && (prev.refunded_at || prev.withdraw_at)));
   const ended = ms(sub.ended_at) || (status === 'expired' || status === 'refunded' ? ms(sub.canceled_at) || t : null);
   const every = price.recurring && price.recurring.interval;
-  const plan = price.id && price.id === env.STRIPE_PRICE_YEAR ? 'year' : price.id && price.id === env.STRIPE_PRICE_MONTH ? 'month' : every === 'year' || every === 'month' ? every : null;
+  const year = [env.STRIPE_PRICE_YEAR, env.STRIPE_PRICE_MAX_YEAR], month = [env.STRIPE_PRICE_MONTH, env.STRIPE_PRICE_MAX_MONTH];
+  const plan = price.id && year.includes(price.id) ? 'year' : price.id && month.includes(price.id) ? 'month' : every === 'year' || every === 'month' ? every : null;
+  const tier = price.id && (price.id === env.STRIPE_PRICE_MAX_MONTH || price.id === env.STRIPE_PRICE_MAX_YEAR) ? 'max' : 'pro';
   await env.DB.prepare(`INSERT INTO billing_subs (id, user_id, source, ext_id, status, plan, renews, started_at, period_end, grace_end, ended_at,
-      price_minor, currency, test, lang, terms, asked_at, refunded_at, read_at, updated_at)
-    VALUES (?1, ?2, 'stripe', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)
+      price_minor, currency, test, lang, terms, asked_at, refunded_at, read_at, updated_at, tier)
+    VALUES (?1, ?2, 'stripe', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)
     ON CONFLICT (source, ext_id) DO UPDATE SET user_id = COALESCE(billing_subs.user_id, excluded.user_id), status = excluded.status,
-      plan = excluded.plan, renews = excluded.renews, period_end = excluded.period_end, grace_end = excluded.grace_end,
+      plan = excluded.plan, tier = CASE WHEN billing_subs.tier IS NULL THEN NULL ELSE excluded.tier END, renews = excluded.renews, period_end = excluded.period_end, grace_end = excluded.grace_end,
       ended_at = excluded.ended_at, price_minor = excluded.price_minor, currency = excluded.currency, test = excluded.test,
       refunded_at = COALESCE(billing_subs.refunded_at, excluded.refunded_at), read_at = excluded.read_at, updated_at = excluded.updated_at
     WHERE excluded.read_at >= billing_subs.read_at`)
@@ -463,7 +498,7 @@ async function storeSub(env, sub, readAt, dep, refundedInvoice, closed) {
       ms(sub.cancel_at) || (sub.status === 'trialing' ? ms(sub.trial_end) : ms(item.current_period_end)),
       status === 'grace' ? (ms(item.current_period_start) || t) + BILL.graceDays * DAY : null, ended,
       typeof price.unit_amount === 'number' ? price.unit_amount : null, price.currency || null, sub.livemode ? 0 : 1,
-      billLang(meta.lang), str(meta.terms, 20) || null, Date.parse(meta.asked_at) || null, back, readAt, t).run();
+      billLang(meta.lang), str(meta.terms, 20) || null, Date.parse(meta.asked_at) || null, back, readAt, t, tier).run();
   if (gone) await env.DB.batch([
     env.DB.prepare("UPDATE billing_subs SET user_id = 'erased', kill = 1, withdraw_at = COALESCE(withdraw_at, ?2) WHERE source = 'stripe' AND ext_id = ?1").bind(ext, t),
     env.DB.prepare('DELETE FROM billing_ids WHERE user_id = ?1').bind(was || ''),
@@ -545,7 +580,10 @@ export async function billingMe(env, me, dep) {
   if (canBuy) canBuy = (await dep.ageOf(env, me.id)).cls === 'adult';
   const w = env.STRIPE_SECRET_KEY ? withdrawable(rows, t) : null;
   return Object.assign({ shown: proShown(env), launched: launched(env, t), canBuy, shop: shopOpen(env, me.id, t), enforced: enforced(env, t), rehearsal: rehearsal(env, me.id) }, e,
-    { free: await freePlan(env), prices: { month: BILL.prices.month, year: yearly(env) ? BILL.prices.year : null, currency: BILL.prices.currency },
+    { free: await freePlan(env), prices: { month: BILL.prices.month, year: yearly(env) ? BILL.prices.year : null, currency: BILL.prices.currency,
+        /* Max and the family are shown with their prices; ordering them waits for their own Stripe prices (maxShop) */
+        max: { month: BILL.prices.max.month, year: yearly(env) ? BILL.prices.max.year : null },
+        famPro: BILL.prices.famPro, famMax: BILL.prices.famMax }, maxShop: maxSet(env), famShop: false,
       manage: ids.customer && env.STRIPE_SECRET_KEY && rows.some(r => r.source === 'stripe') ? 'stripe' : null,
       /* the first moment billing/withdraw is no longer taken, or null: when to draw it */
       withdrawUntil: w ? withdrawEnd(w.started_at) : null });
@@ -556,6 +594,9 @@ async function checkout(env, me, url, body, dep) {
   const t = Date.now();
   if (!shopOpen(env, me.id, t)) return fail('billing.off', 503);
   if (body.plan !== 'month' && !(body.plan === 'year' && yearly(env))) return fail('billing.plan');
+  /* tier 'max' only with its own prices; a family is not sold yet (no places to share) */
+  const max = body.tier === 'max';
+  if ((body.tier != null && body.tier !== 'pro' && !max) || (max && !maxSet(env)) || (max && body.plan === 'year' && !env.STRIPE_PRICE_MAX_YEAR) || body.who === 'family') return fail('billing.plan');
   if (body.now !== true) return fail('billing.now');
   if ((await dep.ageOf(env, me.id)).cls !== 'adult') return fail('billing.age', 403);
   if ((await rowsOf(env, me.id)).some(alive)) return fail('billing.already', 409);
@@ -581,14 +622,14 @@ async function checkout(env, me, url, body, dep) {
   const meta = { oh_user: me.id, lang, terms: BILL.terms, asked_at: new Date(slot * 60000).toISOString() };
   const ask = async customer => stripe(env, 'POST', 'checkout/sessions', {
     mode: 'subscription', managed_payments: { enabled: true },
-    line_items: [{ price: body.plan === 'year' ? env.STRIPE_PRICE_YEAR : env.STRIPE_PRICE_MONTH, quantity: 1 }],
+    line_items: [{ price: max ? (body.plan === 'year' ? env.STRIPE_PRICE_MAX_YEAR : env.STRIPE_PRICE_MAX_MONTH) : body.plan === 'year' ? env.STRIPE_PRICE_YEAR : env.STRIPE_PRICE_MONTH, quantity: 1 }],
     client_reference_id: me.id, metadata: meta, subscription_data: { metadata: meta },
     customer: customer || undefined, customer_email: customer ? undefined : me.email || undefined,
     consent_collection: { terms_of_service: 'required' },
-    custom_text: { terms_of_service_acceptance: { message: checkoutLine(lang, { plan: body.plan, price: moneyText(BILL.prices[body.plan], BILL.prices.currency) }) } },
+    custom_text: { terms_of_service_acceptance: { message: checkoutLine(lang, { plan: body.plan, price: moneyText((max ? BILL.prices.max : BILL.prices)[body.plan], BILL.prices.currency) }) } },
     success_url: url.origin + '/?pro=done', cancel_url: url.origin + '/?pro=back',
     locale: LOCALE[lang] || 'auto', expires_at: (slot + BILL.sessionMin) * 60,
-  }, 'oh-co-' + await sha256Hex([me.id, body.plan, lang, customer || '', ids.session_id || '', slot].join('|')));
+  }, 'oh-co-' + await sha256Hex([me.id, max ? 'max-' + body.plan : body.plan, lang, customer || '', ids.session_id || '', slot].join('|')));
   let r = await ask(ids.customer);
   /* The customer belongs to another Stripe mode or was deleted there. */
   if (!r.ok && ids.customer && r.code === 'resource_missing' && r.param === 'customer') {
