@@ -641,6 +641,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';render();spdPlaceSheet('bike');document.querySelector('#scrim [role=radio][aria-checked=false]').click()",
    read:"({v:viewOf('bike.place',''),g:spdPlace('bike')})",
    also:x=>is([x.v,x.g],['trainer','trainer'],'the ride did not keep its place')},
+  {name:'Swimming in open water, tapped on its sheet (28 Dec, swim-2026-12-28)',
+   do:"NAV=[];TAB='train';render();spdPlaceSheet('swim');document.querySelector('#scrim [role=radio][aria-checked=false]').click()",
+   read:"({v:viewOf('swim.place',''),g:spdPlace('swim')})",
+   also:x=>is([x.v,x.g],['open','open'],'the swim did not keep its place')},
   /* gear is behind GEAR_OPEN until its consent text is agreed: the switch is tapped on the bike's own screen drawn by hand */
   {name:'A bike\'s default for rides, switched on on its screen',
    do:"GEAR_OPEN=true;NAV=[];TAB='train';const id=gearAdd({kind:'bike',name:'Gravel'});go('gearItem',{id});document.querySelector('#view .swrow').click();NAV=[];render()",
