@@ -113,7 +113,7 @@ const logStmt = (env, famId, at, userId, kind, itemId, name, g) => env.DB.prepar
 function cleanData(d) {
   if (!d || typeof d !== 'object') return null;
   const out = {};
-  if (typeof d.b === 'string' && /^[a-z0-9_]{1,60}$/.test(d.b)) out.b = d.b;
+  if (typeof d.b === 'string' && /^[a-z0-9_\-]{1,60}$/.test(d.b)) out.b = d.b;
   else if (d.f && typeof d.f === 'object') { const s = JSON.stringify(d.f); if (s.length > 1500) return null; out.f = d.f; }
   else if (typeof d.t === 'string' && d.t.trim()) out.t = d.t.trim().replace(/\s+/g, ' ').slice(0, 60);
   else return null;
@@ -161,7 +161,7 @@ async function applyOps(env, me, famId, ops) {
       stmts.push(logStmt(env, famId, at, me.id, 'new', null, null, null));
       continue;
     }
-    const id = typeof o.id === 'string' && /^[\w:.\-]{1,120}$/.test(o.id) ? o.id : null; if (!id) continue;
+    const id = typeof o.id === 'string' && o.id.length <= 120 && /^[^\u0000-\u001f]+$/.test(o.id) ? o.id : null; if (!id) continue;   // the phone's own key of the line (food id, own:…, txt:words)
     const r = rows[id];
     if (o.op === 'put') {
       const d = cleanData(o.data); if (!d) continue;
@@ -276,7 +276,7 @@ export async function familyRoute(env, me, p, method, body, url, dep) {
     if (!inside && !open) {
       await env.DB.prepare(`INSERT INTO family_invites (id, family_id, from_id, to_id, token_hash, state, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, NULL, 'open', ?5, ?6)`)
         .bind(uid(), f.id, me.id, u.id, now, now + FAMILY_LINK_DAYS * DAY).run();
-      await hey(u.id, 'invites you to a family: one shopping list together', 'кличе до сім\u0027ї: один список покупок на всіх');
+      await hey(u.id, 'invites you to a family: one shopping list together', 'кличе до сімʼї: один список покупок на всіх');
     }
     return json(await view(env, me));
   }
@@ -309,7 +309,7 @@ export async function familyRoute(env, me, p, method, body, url, dep) {
       env.DB.prepare(`UPDATE family_invites SET state = 'declined', answered_at = ?2 WHERE to_id = ?1 AND state = 'open'`).bind(me.id, now),
       logStmt(env, fam.id, now, me.id, 'join', null, null, null),
     ]);
-    await hey(i.from_id, 'is in your family now', 'тепер у твоїй сім\u0027ї');
+    await hey(i.from_id, 'is in your family now', 'тепер у твоїй сімʼї');
     return json(await view(env, me));
   }
 

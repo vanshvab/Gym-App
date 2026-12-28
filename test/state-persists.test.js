@@ -919,6 +919,11 @@ const CONTROLS=[
    do:"NAV=[];if(SHEET)closeSheet();if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
       "NAV=[{screen:'finish',params:{}}];render();document.querySelectorAll('#view .scale')[1].children[1].click()",
    read:"(privDay(today())||{}).energy", also:x=>is(x,1,'the second answer to Energy')},
+  /* a family's invitation (ui/screen-family.js famCard): «add my items» switched off on the card, then the page reloaded */
+  {name:'«Add my items to it» switched off on a family invitation',
+   do:"localStorage.setItem(FAMKEEP_KEY,JSON.stringify({[CL().user.id]:{me:CL().user.handle,max:5,fam:null,incoming:[{id:'i9',n:2,from:{handle:'olia',name:'Olia',ava:null}}]}}));const was=viewOf('food.scope','log');FAMSEEN=Date.now();ST.food.rshopx={'egg-raw':{at:2,on:1,b:'egg-raw',f:null,t:'',g:0,n:10}};save();viewSet('fam.mine',1);NAV=[];TAB='food';viewSet('food.scope','shop');render();document.getElementById('fam_mine').click();viewSet('food.scope',was);NAV=[];render()",
+   read:"viewOf('fam.mine',1)",
+   also:x=>is(x,0,'the switch did not store off')},
   /* Last, because it switches the questions off: "Stop asking", confirmed in its question, stays off. */
   {name:'"Stop asking" how the day was, confirmed in the Strategy sheet',
    do:"NAV=[];feelSheet();document.querySelector('#scrim .wellstop').click();document.querySelector('#scrim .wellq .k-btn.danger').click()",

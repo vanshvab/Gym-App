@@ -123,7 +123,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
 
   await t('taken off and put back; the log says who and what',async()=>{
-    await ops(olia,[{op:'put',id:'txt:soap',at:t0+40,data:{t:'Soap'}}]);
+    await ops(olia,[{op:'put',id:'txt:soap',at:t0+40,data:{t:'Soap'}},{op:'put',id:'txt:мило дитяче',at:t0+40,data:{t:'Мило дитяче'}}]);
     await ops(ivan,[{op:'off',id:'txt:soap',at:t0+41}]);
     let s=item(await list(olia),'txt:soap'); is(s.on,0,'off');
     await ops(olia,[{op:'back',id:'txt:soap',at:t0+42}]);
@@ -147,7 +147,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
   await t('bad lines are refused, nothing kept',async()=>{
     const before=W.DB.db.prepare('SELECT COUNT(*) AS n FROM family_items').get().n;
-    await ops(olia,[{op:'put',id:'x',data:{}},{op:'put',id:'a b',data:{t:'Bad id'}},{op:'drop',id:'milk'}]);
+    await ops(olia,[{op:'put',id:'x',data:{}},{op:'put',id:'x'.repeat(121),data:{t:'Too long'}},{op:'put',id:'',data:{t:'No id'}},{op:'drop',id:'milk'}]);
     is(W.DB.db.prepare('SELECT COUNT(*) AS n FROM family_items').get().n,before);
     is((await W.call('POST','family/list',{ops:'x'},olia)).data.error,'family.bad');
   });
@@ -198,6 +198,23 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const fid=(await fam(kat)).data.fam.id;
     await W.erase(kat);
     is(W.DB.db.prepare('SELECT COUNT(*) AS n FROM families WHERE id = ?').get(fid).n,0);
+  });
+
+  await t('what the privacy page says is kept: changes and lines taken off 30 days, an unanswered invitation 7 + 30 days',async()=>{
+    const fs=require('fs'), PAGE=fs.readFileSync(require('path').join(H.ROOT,'public','privacy.html'),'utf8');
+    for(const s of ['What changed on the list is kept 30 days','works for one person for 7 days','ends after 7 days and is deleted 30 days later'])ok(PAGE.indexOf(s)>=0,'privacy.html no longer says «'+s+'»');
+    const {retentionSweep}=await import(require('path').join(H.ROOT,'worker','retention.js'));
+    const db=W.DB.db, now=Date.now(), D=864e5;
+    db.prepare("INSERT INTO family_log (family_id, at, user_id, kind) VALUES ('fx', ?, 'u', 'add')").run(now-31*D);
+    db.prepare("INSERT INTO family_log (family_id, at, user_id, kind) VALUES ('fx', ?, 'u', 'add')").run(now-29*D);
+    db.prepare("INSERT INTO family_items (family_id, id, data, on_, by_id, at, created_at) VALUES ('fx','old','{}',0,'u',?,?)").run(now-31*D,now-31*D);
+    db.prepare("INSERT INTO family_items (family_id, id, data, on_, by_id, at, created_at) VALUES ('fx','on','{}',1,'u',?,?)").run(now-90*D,now-90*D);
+    db.prepare("INSERT INTO family_invites (id, family_id, from_id, state, created_at, expires_at) VALUES ('iold','fx','u','open',?,?)").run(now-38*D,now-31*D);
+    db.prepare("INSERT INTO family_invites (id, family_id, from_id, state, created_at, expires_at) VALUES ('inew','fx','u','open',?,?)").run(now-36*D,now-29*D);
+    await retentionSweep(W.env,now);
+    is(db.prepare("SELECT COUNT(*) AS n FROM family_log WHERE family_id='fx'").get().n,1,'log');
+    is(db.prepare("SELECT id FROM family_items WHERE family_id='fx'").all().map(r=>r.id),['on'],'a line still on the list stays, however old');
+    is(db.prepare("SELECT id FROM family_invites WHERE family_id='fx'").all().map(r=>r.id),['inew'],'invites');
   });
 
   console.log('\n'+pass+' passed, '+fail+' failed');

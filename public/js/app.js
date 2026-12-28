@@ -39,6 +39,10 @@ function viewFor(cur,ob){
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
     if(cur.screen==='shopitem')return viewShopItem();   // one line of the shopping list (ui/screen-recipes.js)
+    if(cur.screen==='family')return viewFamily();       // a family and its one shopping list (ui/screen-family.js)
+    if(cur.screen==='faminvite')return viewFamInvite();
+    if(cur.screen==='famlog')return viewFamLog();
+    if(cur.screen==='famitem')return viewFamItem();
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
     if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)

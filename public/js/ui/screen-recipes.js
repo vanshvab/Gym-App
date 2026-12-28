@@ -461,7 +461,7 @@ function rcpShopBtn(id,n){
 }
 function rcpShopAdd(id){
   const p=rcpTop(); if(!p)return;
-  recipeShopSet(id,rcpN(p));haptic('success');render();
+  recipeShopSet(id,rcpN(p));if(rcpFam())famPutRecipe(id,rcpN(p));haptic('success');render();
   toast(t('recipes.shopAdded'),{kind:'ok',action:{label:t('recipes.shopTitle'),fn:rcpShopOpen}});
 }
 /* The list is the fourth mode of Food's switch, right after Recipes (Ivan, 28 Dec: «за рецептами зверху в слайдері»),
@@ -491,10 +491,13 @@ function rcpShopRow(it,i){
       (a?'<b class="rcp-g num">'+esc(a)+'</b>':'')+'</button></div>';
 }
 function viewRcpShopTab(){
+  if(typeof famIn==='function'&&famIn())return viewFamShopTab();   // in a family, the family's list (ui/screen-family.js)
+  if(typeof famPollSync==='function')famPollSync(false);
+  const fam=typeof famEntry==='function'?famEntry():'';
   const ids=recipeShopIds(), items=recipeShopItems();
   setTimeout(rcpWakeSync,0);
   const add='<button type="button" class="rcp-shopadd" onclick="rcpShopFind()">'+icon('plus',20)+'<span>'+esc(t('recipes.shopAddOwn'))+'</span></button>';
-  if(!items.length)return uiBlocks([add,'<div class="rcp-none"><p class="sm muted">'+esc(t('recipes.shopEmpty'))+'</p>'+uiBtn(t('recipes.shopToRecipes'),'rcpShopRecipes()','')+'</div>',rcpShopAgainBlock()]);
+  if(!items.length)return uiBlocks([fam,add,'<div class="rcp-none"><p class="sm muted">'+esc(t('recipes.shopEmpty'))+'</p>'+uiBtn(t('recipes.shopToRecipes'),'rcpShopRecipes()','')+'</div>',rcpShopAgainBlock()]);
   const left=items.filter(function(x){return!recipeGot(x.key)}), bag=items.filter(function(x){return recipeGot(x.key)});
   const groups=RCP_GRPS.map(function(g){return[g,left.filter(function(it){return rcpShopGrp(it)===g})]}).filter(function(x){return x[1].length});
   const head='<p class="rcp-sub rcp-shopsum" role="status">'+esc(left.length?t('recipes.shopLeft',{left:left.length,all:items.length}):t('recipes.shopAllGot'))+'</p>';
@@ -507,7 +510,7 @@ function viewRcpShopTab(){
         '<button type="button" aria-label="'+esc(t('recipes.more'))+'"'+(n>=RCP_MAX?' disabled':'')+' onclick="rcpShopStep(\''+id+'\',1,this)">'+icon('plus',18)+'</button></span>'+
         '<button type="button" class="iconbtn plain" aria-label="'+esc(t('recipes.shopDrop',{name:name}))+'" onclick="rcpShopDrop(\''+id+'\')">'+icon('trash',20)+'</button>'});
   }))+'</div>':'';
-  return uiBlocks([head,add].concat(
+  return uiBlocks([head,fam,add].concat(
     groups.map(function(x){return'<div class="rcp-block"><h3 class="sectitle">'+esc(t(RCP_GRP_T[x[0]]))+'</h3>'+uiList(x[1].map(function(it){return rcpShopRow(it,items.indexOf(it))}))+'</div>'}),
     bag.length?['<div class="rcp-block rcp-bag"><h3 class="sectitle">'+esc(t('recipes.shopBagT',{n:bag.length}))+'</h3>'+uiList(bag.map(function(it){return rcpShopRow(it,items.indexOf(it))}))+'</div>']:[],
     [recipes,awake,'<div class="k-stack endact">'+uiBtn(t('recipes.shopClear'),'rcpShopClear()','')+'</div>']));
@@ -528,14 +531,16 @@ function rcpShopAgainBlock(){
 }
 function rcpShopDone(name){haptic('tap');renderBgOr();toast(t('recipes.shopPutDone',{name:name}),{kind:'ok'})}
 const renderBgOr=()=>{if(NAV.length&&NAV[NAV.length-1].screen==='search')searchTyped();else render()};
-function rcpShopUsualAdd(b,g){const f=baseById(b);if(!f)return;shopAdd(f,g);rcpShopDone(baseName(f))}
-function rcpShopAgain(k){shopAgain(k);const it=recipeShopItems().find(function(x){return x.key===k});rcpShopDone(it?rcpShopName(it):'')}
+function rcpShopUsualAdd(b,g){const f=baseById(b);if(!f)return;if(rcpFam())famPut(f,g);else shopAdd(f,g);rcpShopDone(baseName(f))}
+function rcpShopAgain(k){if(rcpFam()){const r=shopRecs()[k];if(r&&r.t)famPutText(r.t);else if(r&&(r.b||r.f))famPut(r.b?baseById(r.b):r.f,r.g);rcpShopDone(r?r.t||baseName(r.b?baseById(r.b):r.f):'');return}shopAgain(k);const it=recipeShopItems().find(function(x){return x.key===k});rcpShopDone(it?rcpShopName(it):'')}
 /* The screen kept on while the list is open, if the person wants it in the shop (a view choice: it travels nowhere). */
 const rcpShopAwake=()=>viewOf('shop.awake',0)===1;
 function rcpShopAwakeSet(){viewSet('shop.awake',rcpShopAwake()?0:1);haptic('tap');render()}
 /* The search of the list: anything typed can go on as it is (paper, soap); foods of the catalogue match as in the food
    search; before typing, the recent lines and the usual foods. A tap puts it on and the search stays for the next one. */
 function rcpShopFind(){openSearch('shop')}
+/* In a family, what is put on goes on the family's list (ui/screen-family.js). */
+const rcpFam=()=>typeof famIn==='function'&&famIn();
 let SHOPHITS=[];
 searchDef('shop',{
   title:function(){return t('recipes.shopAddTitle')},
@@ -544,7 +549,7 @@ searchDef('shop',{
   body:function(q){
     q=String(q||'').trim(); SHOPHITS=[];
     if(!q)return(shopRecent().length||shopUsual().length?rcpShopAgainBlock():'')||'<p class="sm muted">'+esc(t('recipes.shopAddHint'))+'</p>';
-    const has={}; recipeShopItems().forEach(function(it){has[it.key]=1});
+    const has={}; (rcpFam()?famLines().filter(function(x){return x.on&&!x.got}).map(function(x){return{key:x.id}}):recipeShopItems()).forEach(function(it){has[it.key]=1});
     SHOPHITS=baseFind(q).filter(function(x){return!x.more}).slice(0,12);
     const free=uiList([uiRow({raw:true,pic:uiPic('plus'),label:esc(t('recipes.shopAddText',{text:q})),onclick:'rcpShopText()'})]);
     return free+(SHOPHITS.length?uiList(SHOPHITS.map(function(f,i){
@@ -554,8 +559,8 @@ searchDef('shop',{
     })):'');
   }
 });
-function rcpShopText(){const q=searchNow();if(!String(q).trim())return;shopAddText(q);const i=$('#sq');if(i){i.value='';try{i.focus({preventScroll:true})}catch(e){}}rcpShopDone(String(q).trim())}
-function rcpShopHit(i){const f=SHOPHITS[i];if(!f)return;shopAdd(f,0);rcpShopDone(baseName(f))}
+function rcpShopText(){const q=searchNow();if(!String(q).trim())return;if(rcpFam())famPutText(q);else shopAddText(q);const i=$('#sq');if(i){i.value='';try{i.focus({preventScroll:true})}catch(e){}}rcpShopDone(String(q).trim())}
+function rcpShopHit(i){const f=SHOPHITS[i];if(!f)return;if(rcpFam())famPut(f,0);else shopAdd(f,0);rcpShopDone(baseName(f))}
 /* One line of the list: how much, in grams or pieces, beyond what the recipes need. */
 function viewShopItem(){
   const p=NAV[NAV.length-1].params||{}, k=p.k, it=recipeShopItems().find(function(x){return x.key===k});

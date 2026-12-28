@@ -6415,6 +6415,32 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-shoprc .iconbtn{flex:none;width:var(--tap);height:var(--tap)}
 .rcp-shrow{padding:0;gap:0}
 .rcp-shopadd{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-4);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--tile-2);color:var(--fg-3);font:inherit;text-align:left}
+/* A family's list (ui/screen-family.js): the faces of the family in a row, who added and who has it in the bag under a
+   line, a change that waits for a connection. Faces are photos or our animals (data/avatars.js), never letters. */
+.fam-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--tap);padding:var(--sp-3) var(--sp-4);border:0;color:var(--fg);font:inherit;text-align:left}
+.fam-head .k-main{display:flex;flex-direction:column;min-width:0}
+.fam-head .k-label{font-weight:600}
+.fam-head .k-sub{color:var(--fg-3);font-size:var(--fs-sm)}
+.fam-bar{grid-column:1/-1;height:4px;border-radius:1px;background:var(--line);overflow:hidden}
+.fam-bar i{display:block;height:100%;width:var(--p);background:var(--acc)}
+.fam-avas{display:flex;align-items:center;gap:var(--sp-1)}
+.fam-avas .fava{width:32px;height:32px}
+.fam-head .fam-avas .fava{width:28px;height:28px}
+.fam-plus{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:var(--r-xs,6px);background:var(--tile-2);color:var(--fg-3)}
+.fam-card{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);padding:var(--sp-4);text-align:center}
+.fam-card .fam-avas .fava{width:44px;height:44px}
+.fam-card .k-stack,.fam-card .k-group{align-self:stretch;text-align:left}
+.fam-ct{margin:0;font-size:var(--fs-lg)}
+.fam-cs{margin:0}
+.fam-off{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4)}
+.fam-off p{margin:0}
+.fam-sub{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2)}
+.fam-who,.fam-wait{display:inline-flex;align-items:center;gap:var(--sp-1)}
+.fam-wait{color:var(--warn)}
+.fava.fam-mini{width:16px;height:16px;border-radius:4px}
+.k-btn.fam-sm{flex:none;padding:0 var(--sp-4);font-size:var(--fs-sm);font-weight:600}
+.fam-mem .iconbtn{flex:none;width:var(--tap);height:var(--tap)}
+.fam-sent{display:inline-flex;align-items:center;gap:var(--sp-1);color:var(--ok)}
 .rcp-tick{flex:none;display:grid;place-items:center;width:var(--tap);min-height:var(--tap);margin:0;padding:0 0 0 var(--sp-2);border:0;background:none;color:inherit}
 .rcp-tick .rcp-box{margin:0}
 .rcp-shopit{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);margin:0;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2);border:0;background:none;color:inherit;font:inherit;text-align:left}
@@ -8335,6 +8361,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/dsport.js"></script>
 <script src="js/data/strings/exd-names.js"></script>
 <script src="js/data/strings/exvid.js"></script>
+<script src="js/data/strings/family.js"></script>
 <script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/food-an.js"></script>
@@ -8404,6 +8431,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/zones.js"></script>
 <script src="js/core/private.js"></script>
 <script src="js/core/gear-keep.js"></script>
+<script src="js/core/family-keep.js"></script>
 <script src="js/core/gym-place.js"></script>
 <script src="js/domain/muscles.js"></script>
 <script src="js/domain/body-map.js"></script>
@@ -8553,6 +8581,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/photo-nsfw.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
+<script src="js/data/family.js"></script>
 <script src="js/data/ai-feat.js"></script>
 <script src="js/ui/account.js"></script>
 <script src="js/ui/screen-crew.js"></script>
@@ -8709,6 +8738,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-recipes.js"></script>
+<script src="js/ui/screen-family.js"></script>
 <script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/screen-start.js"></script>
 <script src="js/ui/screen-start-set.js"></script>
