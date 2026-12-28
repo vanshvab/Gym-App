@@ -160,7 +160,7 @@ function ndSoon(text){
 function viewFoodTab(as){
   const sc=as||scopeOf('food.scope',FOOD_SCOPES,'log');
   const bar=uiScope({key:'food.scope',items:scopeItems(FOOD_SCOPES),cur:sc,label:t('nd.scFood')});
-  return bar+(as?'<div class="k-head">'+uiBack()+'</div>':'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRcpCatalogue());
+  return bar+(as?uiBackRow():'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRcpCatalogue());
 }
 /* Under the catalogue (ui/screen-recipes.js): the person's own dishes (a saved food made of parts, ui/screen-food.js), each
    opening its recipe; a new one starts an empty recipe. */

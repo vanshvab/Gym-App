@@ -619,7 +619,7 @@ function historyStrip(){
 let HISTN=30;
 function viewHistory(){
   const all=ST.sessions;
-  let h=uiBack()+uiTitle(esc(tr('Історія')),{sub:all.length+' '+esc(tr(plural3(all.length,'тренування','тренування','тренувань')))});
+  let h=uiBackRow()+uiTitle(esc(tr('Історія')),{sub:all.length+' '+esc(tr(plural3(all.length,'тренування','тренування','тренувань')))});
   if(!all.length)return h+'<p class="muted sm">Тренувань ще немає.</p>';
   let month='';
   all.slice(0,HISTN).forEach(s=>{
