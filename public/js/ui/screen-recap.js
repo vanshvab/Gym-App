@@ -125,12 +125,18 @@ fact(R){
     stage:src?'<img class="rc-art rc-in" src="'+uiAttr(src)+'" alt="" decoding="async">':'',
     bot:(fk?'<p class="rc-fact">'+esc(t(fk))+'</p>':'')+'<p class="rc-calc">'+esc(t('share.calc',{total:shareKgText(kg),kg:shareKgText(p.kg),what:t(SHARE_WHAT_KEY[p.id])}))+'</p>'};
 },
-/* Its kilometres in runs, rides, walks and swims as a real distance, with the place at the end of it (the share card's). */
-far(R){
-  const F=R.far, v=fmtNum(F.km<100?Math.round(F.km*10)/10:Math.round(F.km)), say=shspFarSay(F.f);
-  return{area:'train',num:v,unit:t('recap.km'),mid:true,h:say,p:shspFarLen(F.f),a:say,kind:'art',
-    stage:'<img class="rc-art rc-in" src="'+uiAttr(shspFarSrc(F.f,F.kind))+'" alt="" decoding="async">',bot:''};
+/* One sport's kilometres as a real distance, with the place at the end of it (the share card's), said in plain words
+   (Ivan, 28 Dec: «пиши конкретно, що ти маєш на увазі, чому дорівнює ця відстань»; «окремо велосипед, окремо біг,
+   окремо плавання»): what was done and when, then what it is about as far as, and what a machine counted of it. */
+far(R,i){
+  const F=R.fars[i||0], n=x=>fmtNum(x<100?Math.round(x*10)/10:Math.round(x)), say=shspFarSay(F.f), len=shspFarLen(F.f);
+  const when=R.year?t('recap.farY',{y:R.ym}):t(RECAP_AT[recapMi(R.ym)-1]), what=t('recap.farDid.'+F.kind,{when});
+  return{area:'train',num:n(F.km),unit:t('recap.km'),mid:true,h:what,p:len?t('recap.farIs',{say,len}):t('recap.farIsLap',{say}),a:say,kind:'art',
+    stage:'<img class="rc-art rc-in" src="'+uiAttr(shspFarSrc(F.f,F.kind,F.prev))+'" alt="" decoding="async">',
+    bot:F.inKm>0?'<p class="rc-calc">'+esc(t(F.inKm>=F.km?'recap.farAllIn.'+F.kind:'recap.farIn.'+F.kind,{km:n(F.inKm)}))+'</p>':''};
 },
+far1(R){return RECAP_SCREENS.far(R,1)},
+far2(R){return RECAP_SCREENS.far(R,2)},
 rec(R){
   const x=R.rec, N=R.range.days, unit=Math.min(1,x.n*30/200)/x.n;
   const at=R.days.map(d=>({c:x.dates.filter(z=>z<=d.date).length,on:x.dates.indexOf(d.date)>=0}));
