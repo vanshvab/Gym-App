@@ -396,7 +396,7 @@ function cafSuppMg(id){
   }
   if(def.id!=='caffeine')return null;
   const x=suppMine().find(function(y){return y.id===id});
-  const m=/(\d+(?:[.,]\d+)?)\s*(?:mg|мг)/i.exec(String((x&&x.dose)||def.dose||''));
+  const m=/(\d+(?:[.,]\d+)?)\s*(?:mg|мг)/i.exec(String((x&&x.dose)||''));
   const v=m?+m[1].replace(',','.'):null;
   return cafMgOk(v)?v:null;
 }

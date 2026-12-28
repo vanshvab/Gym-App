@@ -26,18 +26,22 @@ function suppOldItems(){
 }
 /* The day they stop, counted from the day the first notice was answered; null until then. */
 function suppOldEnd(){const s=ST.supps||{};return s.oldSeen?addDays(s.oldSeen,SUPP_OLD_DAYS):null}
+/* Was the second notice read in the last week before THIS end, or later? Two devices can answer the first one on different
+   days, and the later answer moves the end: a second notice read before the new last week does not count, so nobody meets
+   the end without having read it. */
+function suppOldAgain(){const e=suppOldEnd(), v=(ST.supps||{}).oldSeen2;return !!(e&&v&&v>=addDays(e,-SUPP_OLD_AGAIN))}
 /* Do they still work? Yes until the day has come AND the second notice was answered: whoever was away reads it first. */
 function suppOldOn(){
   if(!suppOldItems().length)return false;
   const end=suppOldEnd();
-  return !(end&&(ST.supps||{}).oldSeen2&&today()>=end);
+  return !(end&&suppOldAgain()&&today()>=end);
 }
 /* Which notice waits for an answer: 1, 2, or 0 for none. */
 function suppOldDue(){
   if(!suppOldOn())return 0;
-  const s=ST.supps||{}, end=suppOldEnd();
+  const end=suppOldEnd();
   if(!end)return 1;
-  return !s.oldSeen2&&today()>=addDays(end,-SUPP_OLD_AGAIN)?2:0;
+  return !suppOldAgain()&&today()>=addDays(end,-SUPP_OLD_AGAIN)?2:0;
 }
 /* «Got it»: the day it was read, a value of its own for each notice (both travel with the settings of this section). */
 function suppOldRead(){

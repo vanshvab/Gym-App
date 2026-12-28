@@ -1,10 +1,12 @@
 /* OVERHUMAN — supplements
-   Only what has evidence behind it for a lifter, and only what the person
+   A short list of common ones, and only what the person
    picks: nothing is shown until it is chosen, because a list of twenty pills
    reads as advice to take twenty pills.
 
-   Each one carries when it works best, a dose to start from, what it is for,
-   and whether its effect is ACUTE (shows the same day or night — caffeine
+   Each one carries what it is and one official or studied figure, said as such
+   (fact, src). The app recommends nothing: no dose is written on an entry and
+   no hour is called right (Ivan, 28 Dec: «І рекомендації прибираємо»). `at`
+   is only where its reminder stands until the person moves it. Then whether its effect is ACUTE (shows the same day or night — caffeine
    before a session, magnesium before sleep) or CHRONIC (builds over weeks —
    creatine, vitamin D, omega-3). The difference decides how a pattern may be
    read: comparing tonight's sleep with tonight's magnesium makes sense;
@@ -27,39 +29,39 @@
 
 /* @source S71 */
 const SUPPS=[
-  {id:'creatine',  g:'train', n:'Креатин',            dose:'5 г',        at:'any',  days:'all',   effect:'chronic', on:'train',
-   why:'Найкраще досліджена добавка для сили й маси: +5–10 % у силі та трохи більше приросту мʼязів за місяці. Час не важить — важить щоденність, і в дні відпочинку теж.',
-   tip:'Будь-коли, щодня. Можна з їжею або протеїном. Перші тижні вага +1–2 кг — це вода в мʼязах.'},
-  {id:'caffeine',  g:'train', n:'Кофеїн',             dose:'200 мг',     at:'pre',  pre:45, days:'train', effect:'acute', on:'train',
-   why:'supp.cat.cafWhy',   // says why 200 mg beside the studies' 3–6 mg/kg (audit N13)
-   tip:'За 45 хвилин до тренування. Не пізніше ніж за 8 годин до сну — інакше платиш сном.'},
-  {id:'citrulline',g:'train', n:'Цитрулін малат',     dose:'6–8 г',      at:'pre',  pre:60, days:'train', effect:'acute', on:'train',
-   why:'supp.cat.citrWhy',
-   tip:'За годину до тренування, лише в дні тренувань.'},
-  {id:'betaalanine',g:'train',n:'Бета-аланін',        dose:'3,2–6,4 г',  at:'meal', days:'all',   effect:'chronic', on:'train',
-   why:'supp.cat.baWhy',
-   tip:'Щодня, розбити на 2–3 прийоми з їжею — менше поколювання.'},
-  {id:'vitd',      g:'health',n:'Вітамін D3',         dose:'2000 МО',    at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'supp.cat.vitWhy',
-   tip:'supp.cat.vitTip'},
-  {id:'omega3',    g:'health',n:'Омега-3',            dose:'1–3 г EPA+DHA', at:'meal', days:'all', effect:'chronic', on:'recovery',
-   why:'supp.cat.omegaWhy',
-   tip:'З їжею — менше відрижки й краще засвоюється.'},
-  {id:'magnesium', g:'sleep', n:'Магній (гліцинат)',  dose:'supp.cat.mgDose', at:'bed',  days:'all',   effect:'acute', on:'sleep',
-   why:'supp.cat.mgWhy',
-   tip:'supp.cat.mgTip'},   // the top dose no longer above the supplemental upper limit, SUPP_MG_UL (audit N13)
-  {id:'zma',       g:'sleep', n:'ZMA',                dose:'1 порція',   at:'bed',  days:'all',   effect:'acute', on:'sleep',
-   why:'supp.cat.zmaWhy',
-   tip:'Перед сном натщесерце. Не разом із молочним і кальцієм — вони заважають засвоєнню цинку.'},
-  {id:'melatonin', g:'sleep', n:'Мелатонін',          dose:'0,5–1 мг',   at:'bed',  bed:45, days:'all', effect:'acute', on:'sleep',
-   why:'Допомагає швидше заснути й зсунути режим. Малої дози досить — більше не краще.',
-   tip:'За 30–60 хвилин до сну.'},
-  {id:'probiotic', g:'health',n:'Пробіотик',          dose:'за етикеткою', at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'supp.cat.proWhy',
-   tip:'Зранку з їжею.'},
-  {id:'multi',     g:'health',n:'Мультивітаміни',     dose:'1 порція',   at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Страховка, коли раціон вузький, особливо на сушці. Не замінює їжу.',
-   tip:'Зі сніданком.'},
+  {id:'creatine',  g:'train', n:'Креатин', at:'any',  days:'all',   effect:'chronic', on:'train',
+   fact:['study','supp.fv.cre'],src:'supp.src.issn',
+   why:'supp.cat.creWhy',tip:'supp.cat.creTip'},
+  {id:'caffeine',  g:'train', n:'Кофеїн', at:'pre',  pre:45, days:'train', effect:'acute', on:'train',
+   fact:['max','supp.fv.caf'],src:'supp.src.efsaCaf',young:{fact:['max','supp.fv.cafYoung'],why:'supp.cat.cafWhyYoung'},
+   why:'supp.cat.cafWhy',tip:'supp.cat.cafTip'},
+  {id:'citrulline',g:'train', n:'Цитрулін малат', at:'pre',  pre:60, days:'train', effect:'acute', on:'train',
+   fact:['study','supp.fv.citr'],src:'supp.src.meta',
+   why:'supp.cat.citrWhy',tip:'supp.cat.citrTip'},
+  {id:'betaalanine',g:'train',n:'Бета-аланін', at:'meal', days:'all',   effect:'chronic', on:'train',
+   fact:['study','supp.fv.ba'],src:'supp.src.issn',
+   why:'supp.cat.baWhy',tip:'supp.cat.baTip'},
+  {id:'vitd',      g:'health',n:'Вітамін D3', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   fact:['max','supp.fv.vitd'],src:'supp.src.no',was:'2000 МО',young:{note:'supp.note.vitYoung'},
+   why:'supp.cat.vitWhy',tip:'supp.cat.vitTip'},
+  {id:'omega3',    g:'health',n:'Омега-3', at:'meal', days:'all', effect:'chronic', on:'recovery',
+   fact:['label'],
+   why:'supp.cat.omegaWhy',tip:'supp.cat.omegaTip'},
+  {id:'magnesium', g:'sleep', n:'Магній (гліцинат)', at:'bed',  days:'all',   effect:'acute', on:'sleep',
+   fact:['max','supp.fv.mg'],src:'supp.src.efsaMg',
+   why:'supp.cat.mgWhy',tip:'supp.cat.mgTip'},
+  {id:'zma',       g:'sleep', n:'ZMA', at:'bed',  days:'all',   effect:'acute', on:'sleep',
+   fact:['label'],
+   why:'supp.cat.zmaWhy',tip:'supp.cat.zmaTip'},
+  {id:'melatonin', g:'sleep', n:'Мелатонін', at:'bed',  bed:45, days:'all', effect:'acute', on:'sleep',
+   fact:['max','supp.fv.mel'],src:'supp.src.dmp',was:'0,5–1 мг',young:{off:true,fact:['label'],src:''},
+   why:'supp.cat.melWhy',tip:''},
+  {id:'probiotic', g:'health',n:'Пробіотик', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   fact:['label'],
+   why:'supp.cat.proWhy',tip:''},
+  {id:'multi',     g:'health',n:'Мультивітаміни', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   fact:['label'],
+   why:'supp.cat.multiWhy',tip:'supp.cat.multiTip'},
   /* Added at the owner's request for what is on the shelf at home. Every
      number below is taken from the source named next to it, checked 2026-12-06.
      iron  Nycoplus Ferro-Retard: 1 tablet = 100 mg Fe2+; 1 tablet morning and/or
@@ -113,21 +115,21 @@ const SUPPS=[
              https://examine.com/faq/what-are-tudcas-main-benefits/
            effects in healthy adults unknown (ADDF Cognitive Vitality)
              https://www.alzdiscovery.org/uploads/cognitive_vitality_media/Tauroursodeoxycholic-Acid-Cognitive-Vitality-For-Researchers.pdf  */
-  {id:'iron',      g:'health',n:'Залізо',             dose:'supp.cat.feDose', at:'wake', days:'all', effect:'chronic', on:'energy',
-   why:'supp.cat.feWhy',    // a doctor first, and the upper limit, SUPP_FE_UL (audit N13)
-   tip:'Вранці натщесерце або між прийомами їжі, ковтати цілою з пів склянкою води, стоячи чи сидячи. Овочі, молочне, кава й чай — щонайменше через 2 години. Кальцій теж заважає засвоєнню. Через день засвоюється краще, ніж щодня — обговори це з лікарем.'},
-  {id:'copper',    g:'health',n:'Мідь (хелат)',       dose:'2,5 мг (1 таблетка)', at:'meal', days:'all', effect:'chronic', on:'energy',
-   why:'supp.cat.cuWhy',
-   tip:'1 таблетка на день, краще з їжею. Верхня межа — 10 мг міді на день з усіх джерел разом з їжею.'},
-  {id:'bcomplex',  g:'health',n:'Вітаміни групи B',   dose:'2 капсули', at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'supp.cat.bWhy',
-   tip:'2 капсули на день з їжею. Оніміння чи поколювання в пальцях — зупинись і скажи лікарю.'},
-  {id:'aces',      g:'health',n:'Вітаміни A, C, E + селен', dose:'2 капсули', at:'meal', days:'all', effect:'chronic', on:'energy',
-   why:'У 2 капсулах 1000 мг вітаміну C (11 добових норм), 268 мг E (18 норм), бета-каротин і 100 мкг селену. У дослідженнях 1000 мг C й 235 мг E щодня: у молодих після силового слабшали сигнали росту в мʼязі, але маса за 10 тижнів не постраждала; при бігових тренуваннях мітохондрій у мʼязі додавалося менше; у чоловіків 60–81 року за 12 тижнів маса без жиру приросла на 1,4% проти 3,9% без вітамінів.',
-   tip:'2 капсули на день під час їжі. Якщо мета — сила, маса чи витривалість, такі дози щодня під питанням: спитай лікаря, чи є в них потреба.'},
-  {id:'alcar',     g:'health',n:'Ацетил-L-карнітин',  dose:'1000 мг (2 капсули)', at:'wake', days:'all', effect:'chronic', on:'energy',
-   why:'supp.cat.alcWhy',
-   tip:'2 капсули на день, краще натщесерце.'}
+  {id:'iron',      g:'health',n:'Залізо', at:'wake', days:'all', effect:'chronic', on:'energy',
+   fact:['max','supp.fv.fe'],src:'supp.src.no',young:{why:'supp.cat.feWhyYoung'},
+   why:'supp.cat.feWhy',tip:'supp.cat.feTip'},
+  {id:'copper',    g:'health',n:'Мідь (хелат)', at:'meal', days:'all', effect:'chronic', on:'energy',
+   fact:['label'],
+   why:'supp.cat.cuWhy',tip:''},
+  {id:'bcomplex',  g:'health',n:'Вітаміни групи B', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   fact:['max','supp.fv.b6'],src:'supp.src.efsaB6',
+   why:'supp.cat.bWhy',tip:'supp.cat.bTip'},
+  {id:'aces',      g:'health',n:'Вітаміни A, C, E + селен', at:'meal', days:'all', effect:'chronic', on:'energy',
+   fact:['max','supp.fv.aces'],src:'supp.src.no',was:'2 капсули',
+   why:'supp.cat.acesWhy',tip:'supp.cat.acesTip'},
+  {id:'alcar',     g:'health',n:'Ацетил-L-карнітин', at:'wake', days:'all', effect:'chronic', on:'energy',
+   fact:['label'],
+   why:'supp.cat.alcWhy',tip:''}
 ];
 const SUPP_G=[['train','Сила й тренування'],['sleep','Сон і відновлення'],['health','Здоровʼя']];
 const SUPP_ON={train:1,sleep:1,recovery:1,energy:1};      // what it is for; in words: supp.on_<id>
@@ -143,6 +145,28 @@ const SUPPS_OLD=[
    engine's targets and volume do not change because of them. */
 function suppCustom(){const s=ST.supps||{};return Array.isArray(s.custom)?s.custom:[]}
 const suppDef=id=>SUPPS.find(x=>x.id===id)||SUPPS_OLD.find(x=>x.id===id)||suppCustom().find(x=>x.id===id)||null;
+/* What Norway lets one daily dose of a supplement hold, [adults, 11–18]: vitamin D µg, iron mg, vitamin C mg, vitamin E mg;
+   melatonin mg, for adults only. */
+const SUPP_NO={mel:[1],vitd:[80,40],iron:[21,15],vitc:[1000,955],vite:[250,170]};   // @source S590
+const SUPP_IU=40;       // @source S591 — IU of vitamin D in 1 µg
+const SUPP_B6_UL=12;    // @source S592 — mg a day
+/* ---------- under 18 ----------
+   The figures of 11–18 instead of the adult ones, and an entry with `young` its own text: {fact, why, note}. {off:true}: no
+   figure is set for that age, so it is not offered until 18; whoever already has it keeps it, with its reminder.
+   The age is read as everywhere (domain/age-policy.js): an unknown one is not 18. */
+const suppMinor=()=>typeof ageAllowsNow==='function'&&!ageAllowsNow('suppAdult');
+const suppYoung=d=>(d&&d.young&&suppMinor())?d.young:null;
+const suppOffered=d=>!(suppYoung(d)||{}).off;
+const suppNoMax=k=>SUPP_NO[k][suppMinor()?1:0];
+/* The text or the tip of a catalogue entry for this person's age; '' when there is none. */
+function suppOf(d,k){const y=suppYoung(d);return y&&y[k]!=null?y[k]:(d&&d[k])||''}
+/* The one figure of a catalogue entry: what it is ('study' in studies, 'max' an upper limit, 'label' on the pack) and
+   its words. null for the person's own. */
+function suppFact(d){
+  const f=suppOf(d,'fact'); if(!f)return null;
+  return{k:f[0],v:f[1]?t(f[1],{d:suppNoMax('vitd'),iu:fmtNum(suppNoMax('vitd')*SUPP_IU),fe:suppNoMax('iron'),c:fmtNum(suppNoMax('vitc')),e:suppNoMax('vite'),
+    mg:SUPP_MG_UL,mel:SUPP_NO.mel[0],b6:SUPP_B6_UL,kg:typeof CAF_EFSA==='object'?CAF_EFSA.teenPerKg:'',caf:typeof CAF_EFSA==='object'?CAF_EFSA.dose:''}):t('supp.fv.label')};
+}
 const suppOwnClock=d=>!!d&&(d.custom||d.at==='own');
 /* ---------- your own: the schedule, the dose, the stock ----------
    A person adds what they really take, under any name, and it has to hold what
@@ -409,8 +433,8 @@ function suppIdeal(id,date){
   return hmStr(wake+45);                         // any: with breakfast, as a habit
 }
 function suppAdd(id){
-  const s=suppEdit(), d=suppDef(id); if(!d||d.old||suppHas(id))return;
-  s.stack.push({id,dose:d.dose,time:suppIdeal(id),days:d.days,auto:true});
+  const s=suppEdit(), d=suppDef(id); if(!d||d.old||suppHas(id)||!suppOffered(d))return;
+  s.stack.push({id,dose:'',time:suppIdeal(id),days:d.days,auto:true});
 }
 function suppRemove(id){const s=suppEdit();s.stack=s.stack.filter(x=>x.id!==id)}
 function suppSet(id,o){
@@ -533,12 +557,11 @@ function suppStock(id){
 }
 /* A catalogue text that is a key (supp.cat.…) read in the language; anything
    else — the old Ukrainian literals, a dose the person typed — as it is. */
-const suppTx=v=>typeof v==='string'&&/^supp\.cat\.[A-Za-z]+$/.test(v)?t(v):v;
+const suppTx=v=>typeof v==='string'&&/^supp\.(cat|note)\.[A-Za-z0-9]+$/.test(v)?t(v):v;
 /* Upper limits for what a supplement adds (audit N13; Ivan, 15 Dec: «ок»):
-   magnesium from supplements 250 mg a day (EFSA; the US limit is 350 mg),
-   elemental iron 45 mg a day (US IOM).
+   magnesium from supplements 250 mg a day (EFSA; the US limit is 350 mg). Iron: SUPP_NO.
    @source S63 */
-const SUPP_MG_UL=250, SUPP_FE_UL=45;
+const SUPP_MG_UL=250;
 /* The largest milligram figure in a dose as typed: "200–400 мг" → 400. */
 function suppMgTop(s){
   const x=String(s||'').replace(/,/g,'.'), i=x.search(/\s*(мг|mg)/);   // мг or mg
@@ -546,41 +569,46 @@ function suppMgTop(s){
   const m=x.slice(0,i).match(/\d+(?:\.\d+)?/g);
   return m?Math.max.apply(null,m.map(Number)):null;
 }
+/* The dose on somebody's entry of the ready list, as typed or as the old list wrote it; the old list's own figure is not
+   shown to somebody under 18. */
+const SUPP_DOSE_OLD={'supp.cat.mgDose':1,'supp.cat.feDose':1};   // what the old list wrote as a key, still on entries from then
+const suppDoseOn=(d,v)=>v&&!(v===d.was&&suppMinor())?(SUPP_DOSE_OLD[v]?t(v):String(v)):'';
 /* The dose as the person reads it: "2 мг", "2,5 мг", "1 капс."; the old
    free-text dose as it was typed; empty when none was typed. */
 function suppDoseText(id){
   const def=suppDef(id); if(!def)return'';
-  if(!def.custom||def.unit==null){const x=suppMine().find(y=>y.id===id);return String(suppTx((x&&x.dose)||def.dose||''))}
+  if(!def.custom||def.unit==null){const x=suppMine().find(y=>y.id===id);return suppDoseOn(def,x&&x.dose)}
   if(def.amount==null)return'';
   return t(SUPP_UNIT_N[def.unit],{v:fmtNum(def.amount,{maximumFractionDigits:3})});
 }
 
 /* ---------- what clashes ----------
-   Rules over the stack as chosen. Each says what and what to do, nothing
-   alarming: these are timing notes, not dangers. */
+   Facts about the ready-list entries chosen together: what is so, never what to do. The person's own entries are not
+   read here at all. */
 function suppNotes(){
   const s=suppState(), m=suppMine(), has=id=>m.find(x=>x.id===id), out=[];
   const bed=hm(s.bed)||1380;
   const caf=has('caffeine');
   /* Late is one rule with the food's caffeine (cafLate, domain/nutrients.js). */
-  if(caf){const t=hm(caf.time);if(cafLate(t,bed))out.push({k:'warn',id:'caffeine',t:'Кофеїн пізно',p:'Менше ніж за 8 годин до сну. Половина дози ще в крові, коли лягаєш: сон коротший і мілкіший. Тренуєшся ввечері — менша доза або без нього.'})}
+  if(caf){if(cafLate(hm(caf.time),bed))out.push({k:'warn',id:'caffeine',t:t('supp.note.cafLateT'),p:t('supp.note.cafLate')})}
   /* Rule E: the caffeine already drunk today, from the food log (caffeineDay),
      read by the same rule — said once, and only when the stack's own dose
      did not already say it. */
   const cl=typeof caffeineLate==='function'?caffeineLate(today()):null;
   if(cl&&cl.late&&!out.some(n=>n.id==='caffeine'))out.push({k:'warn',id:'caffeine',t:t('food.cafLateT'),p:t('food.cafLateFood',{last:cl.last,bed:cl.bed,h:CAF_SLEEP_GAP/60})});
-  if(has('zma')&&has('multi'))out.push({k:'warn',id:'zma',t:'Цинк двічі',p:'І ZMA, і мультивітаміни містять цинк. Разом легко вийти за 40 мг на день — перевір етикетки або прибери одне.'});
-  if(has('zma')&&has('magnesium'))out.push({k:'warn',id:'magnesium',t:'Магній двічі',p:'ZMA уже містить магній. Окремий магній поверх — зайве; лиши щось одне.'});
-  if(has('zma'))out.push({k:'cool',id:'zma',t:'ZMA без молочного',p:'Кальцій заважає засвоєнню цинку: не запивай молоком і не їж сир за 2 години до ZMA.'});
-  if(has('vitd')&&has('omega3'))out.push({k:'cool',id:'vitd',t:'D3 і омега-3 разом',p:'Обидва засвоюються з жиром — зручно приймати разом із найситнішим прийомом їжі.'});
-  if(has('creatine')&&has('caffeine'))out.push({k:'cool',id:'creatine',t:'Креатин і кофеїн',p:'Сумісні: давня теза, що кофеїн «гасить» креатин, на практиці не підтвердилась.'});
+  if(has('zma')&&has('multi'))out.push({k:'warn',id:'zma',t:t('supp.note.zn2T'),p:t('supp.note.zn2')});
+  if(has('zma')&&has('magnesium'))out.push({k:'warn',id:'magnesium',t:t('supp.note.mg2T'),p:t('supp.note.mg2',{ul:SUPP_MG_UL})});
+  if(has('zma'))out.push({k:'cool',id:'zma',t:t('supp.note.znCaT'),p:t('supp.note.znCa')});
+  if(has('vitd')&&has('omega3'))out.push({k:'cool',id:'vitd',t:t('supp.note.fatT'),p:t('supp.note.fat')});
+  if(has('creatine')&&has('caffeine'))out.push({k:'cool',id:'creatine',t:t('supp.note.creCafT'),p:t('supp.note.creCaf')});
   /* A dose kept from the old catalogue (200–400 mg) or typed above the
      supplemental limit is said, with the limit; for iron also to talk to a
      doctor (audit N13). The dose stays the person's. */
   const mg=has('magnesium'), mgTop=mg&&suppMgTop(suppTx(mg.dose));
   if(mgTop>SUPP_MG_UL)out.push({k:'warn',id:'magnesium',t:t('supp.note.mgUlT'),p:t('supp.note.mgUl',{mg:mgTop,ul:SUPP_MG_UL})});
   const fe=has('iron'), feTop=fe&&suppMgTop(suppTx(fe.dose));
-  if(fe)out.push({k:feTop>SUPP_FE_UL?'warn':'cool',id:'iron',t:t('supp.note.feT'),p:t(feTop>SUPP_FE_UL?'supp.note.feOver':'supp.note.fe',{mg:feTop,ul:SUPP_FE_UL})});
+  const feUl=suppNoMax('iron');
+  if(fe)out.push({k:feTop>feUl?'warn':'cool',id:'iron',t:t('supp.note.feT'),p:t(suppMinor()?(feTop>feUl?'supp.note.feOverYoung':'supp.note.feYoung'):(feTop>feUl?'supp.note.feOver':'supp.note.fe'),{mg:feTop,ul:feUl})});
   return out;
 }
 

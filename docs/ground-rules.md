@@ -56,6 +56,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 3. Reminders for medicines and their "taken" marks are not read by the AI or by the readiness and food advice. The calories and
    caffeine of supplements still count in the day (Ivan, 20 Dec).
 4. A supplement card gives general information with its source, the same for everyone. Never matched to symptoms or tests.
+   It recommends nothing (Ivan, 28 Dec: «І рекомендації прибираємо»): what the thing is, one official limit or an amount from
+   studies said as such, no dose written on an entry, no "ideal" hour, no promised effect. Under 18 the figures of that age.
+   No offer, brand, shop, code or partner link in or beside the section.
 5. Ashwagandha and TUDCA leave the ready-made list. What people already recorded stays.
 6. Reminders must not depend on the app having been opened lately, and "off" and "deleted" must reach the server (#520).
 7. Fertile days and ovulation stay as an estimate, marked «Not for contraception» / «Не для контрацепції».

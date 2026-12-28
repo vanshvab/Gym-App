@@ -108,32 +108,32 @@ t('N12: the photo screen said 13.2 % while the body card, floor and protein used
 });
 
 /* ---------- N13: supplement doses against their limits ---------- */
-t('N13: the magnesium card offered up to 400 mg, above the 250 mg supplemental limit — the default stops at 250 and an old 400 is said',()=>{
+t('N13: the magnesium card offered up to 400 mg, above the 250 mg supplemental limit — it offers no dose, says the limit, and an old 400 is said',()=>{
   const A=ivanWeek();
   const mg=A.SUPPS.find(x=>x.id==='magnesium');
-  is(A.suppTx(mg.dose),'200–250 mg of magnesium');
-  is(A.suppMgTop(A.suppTx(mg.dose)),250,'the new default is not above SUPP_MG_UL');
-  is(A.SUPP_MG_UL,250);
+  is([mg.dose,A.suppFact(mg)],[undefined,{k:'max',v:'250 mg a day'}]);
+  /* the old list's own dose, stored as a key, still reads as it did */
+  is(A.suppDoseOn(mg,'supp.cat.mgDose'),'200–250 mg of magnesium');
   /* a stack added from the old catalogue keeps its dose, and the note names the limit */
   A.suppEdit().stack.push({id:'magnesium',dose:'200–400 мг',time:'22:00',days:'all',auto:true});
   const n=A.suppNotes().find(x=>x.id==='magnesium'&&x.k==='warn');
   ok(n&&/up to 400 mg/.test(n.p)&&/250 mg a day/.test(n.p),n&&n.p);
 });
-t('N13: iron 100 mg with no word about a prescription — the card says "as a doctor advises" and 100 mg is named above the 45 mg limit',()=>{
+t('N13: iron 100 mg with nothing said beside it — the card sends to a doctor first and 100 mg is named above the 21 mg of a Norwegian supplement',()=>{
   const A=ivanWeek();
   const fe=A.SUPPS.find(x=>x.id==='iron');
-  is(A.suppTx(fe.dose),'as a doctor advises');
-  ok(/upper limit is 45 mg/.test(A.suppTx(fe.why)),'the why names the limit');
+  is([fe.dose,A.suppFact(fe).k,A.suppDoseOn(fe,'supp.cat.feDose')],[undefined,'max','as a doctor advises']);
+  ok(/talk to a doctor before you start.*at most 21 mg/.test(A.suppTx(fe.why)),'the why names the limit');
   A.suppEdit().stack.push({id:'iron',dose:'100 мг (1 таблетка)',time:'07:15',days:'all',auto:true});
   const n=A.suppNotes().find(x=>x.id==='iron');
-  ok(n&&n.k==='warn'&&/100 mg is above the upper limit for iron, 45 mg/.test(n.p),n&&n.p);
+  ok(n&&n.k==='warn'&&/100 mg is more iron than a supplement may hold in Norway, 21 mg/.test(n.p),n&&n.p);
 });
-t('N13: caffeine said "3–6 mg per kg" beside a fixed 200 mg — the text now says what the 200 is',()=>{
+t('N13: caffeine said "3–6 mg per kg" beside a fixed 200 mg — the text says what each figure is: studies, and the limit',()=>{
   const A=ivanWeek();
   const c=A.SUPPS.find(x=>x.id==='caffeine');
   const why=A.suppTx(c.why);
-  /* 200 / 70 = 2.9, "about 3 mg per kg at 70 kg" */
-  ok(/3–6 mg per kg/.test(why)&&/200 mg is the start: about 3 mg per kg at 70 kg/.test(why),why);
+  /* EFSA 2015 (S115): 200 mg at a time, 400 mg a day */
+  ok(/In studies 3–6 mg per kg/.test(why)&&/200 mg at a time and 400 mg a day as the limits/.test(why),why);
 });
 
 /* ---------- N4: the split is said when the journal covers enough days ---------- */

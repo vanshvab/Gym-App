@@ -3,8 +3,9 @@
    timing and patterns live in sheets behind it, so the card stays a list of
    what to take today and nothing else.                                     */
 
-/* What a supplement is for, beside its dose. */
-const suppOnName=k=>({train:t('supp.on_train'),sleep:t('supp.on_sleep'),recovery:t('supp.on_recovery'),energy:t('supp.on_energy')})[k]||'';
+/* The one figure of a ready-list entry, said as what it is: "Upper limit: 250 mg a day". */
+const SUPP_FK={study:'supp.fk.study',max:'supp.fk.max',label:'supp.fk.label'};
+function suppFactLine(d){const f=suppFact(d);return f?t(SUPP_FK[f.k])+': '+f.v:''}
 function suppCard(){
   const mine=suppMine();
   if(!mine.length)
@@ -57,7 +58,7 @@ function suppCard(){
 /* Under the name: the dose, how many of today's doses are in, and for an
    injection that rotates, the site the next one goes to. */
 function suppCardSub(x,d){
-  const id=x.id, k=suppSlots(x).length, parts=[suppDoseText(id)].concat(suppIngLine(suppDef(id)));
+  const id=x.id, k=suppSlots(x).length, dose=suppDoseText(id), parts=[dose||(id==='caffeine'?t('supp.card.noDose'):'')].concat(suppIngLine(suppDef(id)));
   if(k>1)parts.push(t('supp.card.of',{done:suppDoneCount(id,d),n:k}));
   const site=suppNextSite(id); if(site&&suppTaken(id,d)!==true)parts.push(t('supp.card.site',{s:t(SO_K.site[site])}));
   return parts.filter(Boolean).join(' · ');
@@ -80,13 +81,14 @@ function suppPick(){
   if(notes.length)h+='<div class="spnotes">'+notes.map(n=>'<div class="spnote '+n.k+'"><b>'+esc(tr(n.t))+'</b><span>'+esc(tr(n.p))+'</span></div>').join('')+'</div>';
   SUPP_G.forEach(function(g){
     h+='<div class="setsec">'+esc(tr(g[1]))+'</div><div class="menu">';
-    SUPPS.filter(x=>x.g===g[0]).forEach(function(x){
+    SUPPS.filter(x=>x.g===g[0]&&(suppOffered(x)||suppHas(x.id))).forEach(function(x){
       const on=suppHas(x.id);
-      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(tr(suppTx(x.dose)))+' · '+esc(suppOnName(x.on))+'</span></button>'+
+      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(suppFactLine(x))+'</span></button>'+
         '<button class="sptog" aria-pressed="'+on+'" aria-label="'+esc(t(on?'supp.pick.remove':'supp.pick.add'))+'" onclick="suppToggle(\''+x.id+'\')">'+icon(on?'check':'plus',18)+'</button></div>';
     });
     h+='</div>';
   });
+  if(suppMinor())h+='<p class="tiny dim" style="margin:8px 0 0">'+esc(t('supp.pick.young'))+'</p>';
   /* The person's own: anything else, under any name; and an entry that left the ready list. */
   const oldRow=mine.map(x=>suppDef(x.id)).filter(d=>d.old).map(d=>'<div class="sppick"><button class="grow spinfo" onclick="suppDetail(\''+d.id+'\')"><b>'+esc(tr(d.n))+'</b><span>'+esc(tr(suppDoseText(d.id)))+'</span></button>'+
       '<button class="sptog" aria-pressed="true" aria-label="'+esc(t('supp.pick.delete'))+'" onclick="suppDropAsk(\''+d.id+'\')">'+icon('trash',16)+'</button></div>').join('');
@@ -119,15 +121,19 @@ function suppNamesS(v){suppNamesSet(v);suppPick()}
 /* What it is, before choosing it. */
 function suppAbout(id){
   const d=suppDef(id); if(!d)return;
-  const on=suppHas(id);
+  const on=suppHas(id), f=suppFact(d);
   sheet('<h3>'+esc(tr(d.n))+'</h3>'+
-    '<div class="spfacts"><div><span>'+esc(t('supp.fact.dose'))+'</span><b>'+esc(tr(suppTx(d.dose)))+'</b></div><div><span>'+esc(t('supp.fact.ideal'))+'</span><b class="num">'+suppIdeal(id)+'</b></div>'+
+    '<div class="spfacts"><div><span>'+esc(t(SUPP_FK[f.k]))+'</span><b>'+esc(f.v)+'</b></div><div><span>'+esc(t('supp.fact.ideal'))+'</span><b class="num">'+suppIdeal(id)+'</b></div>'+
     '<div><span>'+esc(t('supp.fact.effect'))+'</span><b>'+esc(t(d.effect==='acute'?'supp.fact.acute':'supp.fact.chronic'))+'</b></div></div>'+
-    '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr(suppTx(d.why)))+'</p>'+
-    '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(suppTx(d.tip)))+'</p>'+
+    '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(suppTx(suppOf(d,'why')))+'</p>'+suppSmall(d)+
     '<button class="btn block '+(on?'':'primary')+'" style="margin-top:16px" onclick="suppToggle(\''+id+'\')">'+esc(t(on?'supp.pick.remove':'supp.pick.add'))+'</button>'+
     '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(t('supp.about.back'))+'</button>'+
     suppMedNote());
+}
+/* Under what it is: how it behaves, the line for under 18, and where its figure comes from. */
+function suppSmall(d){
+  const p=s=>s?'<p class="tiny dim" style="margin:8px 0 0">'+esc(s)+'</p>':'', src=suppOf(d,'src');
+  return p(suppTx(suppOf(d,'tip')))+p(suppYoung(d)?suppTx(suppOf(d,'note')):'')+p(src?t('supp.src.of',{s:t(src)}):'');
 }
 /* Not medical advice — the same sentence wherever a dose is shown or typed. */
 function suppMedNote(){return'<p class="tiny dim spmed">'+esc(t('supp.note.medical'))+'</p>'}
@@ -137,13 +143,13 @@ function suppDetail(id){
   if(d.custom){suppOwn(id);return}
   const ideal=d.old?'':suppIdeal(id);   // nothing is advised for what left the ready list
   sheet('<h3>'+esc(tr(d.n))+'</h3>'+
-    (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(tr(suppTx(d.why)))+'</p>':
+    (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(suppTx(suppOf(d,'why')))+'</p><p class="sm" style="margin:8px 0 0">'+esc(suppFactLine(d))+'</p>'+suppSmall(d):
       '<p class="tiny dim" style="margin:0 0 6px">'+esc(t('supp.detail.ownNote'))+'</p>')+
     '<div class="card setcard" style="margin-top:10px">'+
     dtField('sp_time',{kind:'time',value:x.time,label:t('supp.detail.time'),onpick:v=>{suppSet(id,{time:v});save();render();suppSync()}})+
-    (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+t('supp.detail.idealAt',{time:'<b class="num">'+ideal+'</b>',tip:esc(tr(suppTx(d.tip)))})+
+    (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+t('supp.detail.idealAt',{time:'<b class="num">'+ideal+'</b>'})+
       (x.auto===false&&x.time!==ideal?' <button class="linkbtn" onclick="suppSet(\''+id+'\',{auto:true});save();suppDetail(\''+id+'\');render();suppSync()">'+esc(t('supp.detail.restore'))+'</button>':'')+'</p>':'')+
-    '<label class="setrow2 setinline"><span>'+esc(t('supp.fact.dose'))+'</span><input type="text" class="sptimein" value="'+esc(suppTx(x.dose||''))+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
+    '<label class="setrow2 setinline"><span>'+esc(t('supp.fact.dose'))+'</span><input type="text" class="sptimein" placeholder="'+esc(t('supp.detail.dosePh'))+'" value="'+esc(suppDoseOn(d,x.dose))+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
     pillRow(t('supp.detail.when'),[['all',t('supp.detail.daily')],['train',t('supp.detail.train')]],x.days,'suppDaysS_'+id.replace(/[^a-z0-9_]/gi,''))+
     '</div><button class="btn block" style="margin-top:14px" onclick="closeSheet()">'+esc(t('supp.detail.done'))+'</button>');
   window['suppDaysS_'+id.replace(/[^a-z0-9_]/gi,'')]=function(v){suppSet(id,{days:v});save();suppDetail(id);render();suppSync()};

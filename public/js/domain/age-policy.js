@@ -11,6 +11,7 @@
      coach        being a coach (the coach terms carry obligations)
      coachPhotos  body or progress photos shared with a coach
      claude       connecting one's own Claude account (claude.ai itself is 18+)
+     suppAdult    the adult figures of the supplement list, and the entry that has none below 18
 
    AI requests go only to Anthropic, for everyone (Ivan, 20 Dec 2026), so there is no
    entry for an AI route elsewhere.
@@ -41,7 +42,7 @@
 
 const AGE_MIN=16;      // @source S26 — the youngest the app is for
 const AGE_ADULT=18;    // @source S26 — what stays closed until this age
-const AGE_ADULT_ONLY=['bodyPhotoAI','deficit','offers','paid','coach','coachPhotos','claude'];
+const AGE_ADULT_ONLY=['bodyPhotoAI','deficit','offers','paid','coach','coachPhotos','claude','suppAdult'];
 
 function ageClass(age){
   if(age==null||!isFinite(age))return'unknown';
