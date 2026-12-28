@@ -153,7 +153,7 @@ const REC_NK={sleep:'rec.n_sleep',hrv:'rec.n_hrv',rhr:'rec.n_rhr',stress:'rec.n_
 const recN=k=>k==='bb'?'Body Battery':t(REC_NK[k]);
 const REC_UNITK={hrv:'rec.u_hrv',rhr:'rec.u_rhr',bb:'rec.u_bb',stress:'rec.u_stress'};
 const recUnit=k=>REC_UNITK[k]?t(REC_UNITK[k]):'';
-const REC_V={go:['ok','rec.vGoT','rec.vGoS'],careful:['warn','rec.vCarefulT','rec.vCarefulS'],easy:['bad','rec.vEasyT','rec.vEasyS']};
+const REC_V={go:['ok','rec.vGoT','rec.vGoS'],careful:['warn','rec.vCarefulT','rec.vCarefulS'],easy:['bad','rec.vEasyT','rec.vEasyS'],ill:['bad','rec.vIllT','rec.vIllS']};
 const REC_MODES=[['day','rec.mDay'],['week','rec.mWeek'],['month','rec.mMonth'],['q','rec.mQ']];
 const REC_PREV={week:'rec.prevWeek',month:'rec.prevMonth',q:'rec.prevQ'};
 /* Which period the recovery card shows. The period is the person's choice
@@ -246,7 +246,7 @@ function recoveryCard(date,newest){
   const old=!!(newest&&R.stale), V=REC_V[R.verdict];
   let h='<div class="card rec">'+recAttr([R.date]);
   h+=old?'<div class="recv"><i></i><div><b>'+esc(t('rec.staleT',{date:fmtD(R.date)}))+'</b><span>'+esc(t('rec.staleS',{n:R.age}))+'</span></div></div>':
-    '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(t(V[2]))+'</span></div></div>';
+    '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(R.sets&&R.sets.after<R.sets.before&&R.verdict==='easy'?t('rec.vEasySets',{n:R.sets.after,of:R.sets.before}):t(V[2]))+'</span></div></div>';
   h+=R.metrics.map(m=>{const lv=old?'':(m.lvl==='bad'||m.lvl==='warn'?m.lvl:'');
     return'<button class="recrow" onclick="recInfo(\''+m.k+'\''+(m.k==='sleep'&&!newest?',\''+R.date+'\'':'')+')"><span class="grow"><span class="recn">'+esc(recN(m.k))+''+uiInfoGlyph()+'</span>'+
       '<small class="'+lv+'">'+(m.man?esc(t('sleepfix.hand'))+' · ':'')+esc(recCmp(m))+'</small></span>'+recSpark(m.series,old?'':m.lvl)+

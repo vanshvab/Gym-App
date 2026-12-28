@@ -68,6 +68,11 @@ function dyCond(m,i,why,sore){
   if(!bit.length&&why.length)return moved(sore?{k:'warn',title:t('sore.isHard',{mus:list(why)})}:{k:'warn',title:t('sore.isWait',{mus:list(why)})});
   if(bit.length)return{k:'warn',title:t('sore.isBit',{mus:list(bit)}),sub:sub(bit)};
   if(wait.length)return{k:'warn',title:t('sore.isWait',{mus:list(wait)}),sub:t('sore.rate')};
+  /* the muscles are ready, and the morning's readings say otherwise: the same verdict as the recovery card on Health
+     (domain/one-week.js wkoReady; check 8 of 28 Dec: Sport said "Ready to start" while Health said to take it easy) */
+  const R=typeof wkoReady==='function'?wkoReady():null;
+  if(R&&R.known&&R.word!=='go'){const D=wkoDay(), cut=R.word==='easy'&&D.sets&&D.sets.after<D.sets.before;
+    return{k:'warn',title:t(R.word==='easy'?'rec.vEasyT':'rec.vCarefulT'),sub:cut?t('rec.vEasySets',{n:D.sets.after,of:D.sets.before}):t(R.word==='easy'?'rec.vEasyS':'rec.vCarefulS')}}
   return{k:'ok',title:t('sore.isOk'),sub:t('sore.canGo')};
 }
 function dyCondRow(m,w,i){

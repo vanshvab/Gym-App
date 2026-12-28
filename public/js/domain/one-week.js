@@ -114,6 +114,18 @@ function wkoReady(date){
     return{date:date,known:true,pts:low.length,inputs:inputs,low:low,word:low.length>=BUDGET.MAIN?'easy':low.length?'careful':'go'};
   });
 }
+/* The one verdict of today, read by every screen: {word:'ill'|'go'|'careful'|'easy'|null, ill, sets:{before, after}|null}.
+   ill: an illness is marked and not ended — rest, whatever the readings say. sets: today's strength day as the budget
+   would leave it (dayBudget), so that a card names the real number of sets and never "half". */
+function wkoDay(){
+  return stMemo('wkoDay',[today()],function(){
+    const R=wkoReady(today()), ill=!!((typeof illNow==='function'&&illNow())||(stpIll()||{}).open);
+    let sets=null;
+    const m=(ST.mesos||[]).find(x=>x&&x.active);
+    if(m&&!ill&&typeof weekRecDay==='function'){const w=mesoWeek(m), d=weekRecDay(m,w).day, B=d>=0?dayBudget(m,d,w):null;if(B&&B.sets.before>0)sets=B.sets}
+    return{word:ill?'ill':R.known?R.word:null,ill:ill,sets:sets};
+  });
+}
 function wkoNow(){
   return stMemo('wkoNow',[today()],function(){
     const T=today(), r=dayReady(T), f=typeof foodState==='function'?foodState():null, L=f&&isRec(f.phase)?trainingLimits():null;

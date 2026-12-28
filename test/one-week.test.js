@@ -10,7 +10,7 @@
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
-  'activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
+  'wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 const T='2026-12-14';                                      // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -292,6 +292,15 @@ t('the card, strength and the run say the same on the same morning: none, one, o
   });
 });
 t('…proved: without resting pulse among the signs, the hard run stays as planned while the card says careful',()=>broken('pulse is no sign','start-adapt.js',"if(rh&&rh.high)out.push","if(0)out.push",Y=>{const {p}=morning(Y,1,PULSE);ok((Y.stpAsk(p)||{}).k==='tired')}));
+const illDay=Y=>{morning(Y,1,BAD);eq([Y.recoveryRead().verdict,Y.wkoDay().word],['easy','easy']);Y.illStart();Y.save();eq([Y.recoveryRead().verdict,Y.wkoDay().word,Y.wkoDay().sets],['ill','ill',null])};
+t('an illness is marked: the day\'s verdict is rest on every screen, whatever the readings say',()=>illDay(X));
+t('…proved: read from the night alone, the card advises a light workout to a person who is ill',()=>broken('the card does not know the illness','activities.js',"verdict:day&&day.ill?'ill':verdict","verdict:verdict",illDay));
+t('several readings worse: the card names the sets strength really keeps today, counted from the program',()=>{
+  morning(X,1,BAD);const m=X.ST.mesos[0], w=X.mesoWeek(m), d=X.weekRecDay(m,w).day;ok(d>=0,'ASSUMPTION BROKEN: no open day');
+  /* by hand: three points, so every movement loses one set, none goes under one */
+  let before=0, after=0;m.days[d].slots.forEach((sl,si)=>{const n=X.plannedSets(m,d,si,w);before+=n;after+=Math.max(1,n-1)});
+  const S=X.recoveryRead().sets;ok(S&&S.before===before&&S.after<=before&&S.after>=after,'sets on the card: '+JSON.stringify(S)+', by hand '+after+' to '+before);eq(S,X.wkoDay().sets);
+});
 t('no night for today: yesterday\'s bad reading is no verdict for today, on the card as for strength and the run',()=>{
   const {p,now}=morning(X,1,null);X.ST.daily[X.addDays(now,-1)]=BAD;X.save();
   const C=X.recoveryRead(), m=X.ST.mesos[0];
