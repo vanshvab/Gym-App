@@ -1,6 +1,6 @@
 /* OVERHUMAN — the plan screens in the first run's look.
    Import, history, all programs, a program and the plan editor, in the family of ui/screen-onboard-start.js. */
-const lkHead=(back,right)=>'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button><span class="lk-r">'+(right||'')+'</span></div>';
+const lkHead=(back,right)=>uiBackPin('<button type="button" class="fs-back k-glass" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button>')+'<div class="fs-qh">'+uiBackRoom()+'<span class="lk-r">'+(right||'')+'</span></div>';
 const lkRow=(ic,label,sub,js)=>'<button type="button" class="fs-row lk-row" onclick="'+js+'"><span class="fs-wic'+({gym:' ic-gym',food:' ic-food'}[ic]||'')+'">'+(ic==='body'?bplPart('all'):icon(ic,20))+'</span><span class="fs-wt"><b>'+esc(label)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+icon('fwd',18)+'</button>';
 /* in the first run the page is the whole screen; elsewhere the app's own bars stand around it */
 const lkPage=(cls,h)=>'<div class="'+(onboardStep()?'obn ':'')+'fs lk '+cls+'">'+h+'</div>';
@@ -199,7 +199,7 @@ function lkSeed(){
   lkPlanSet('days',(a.n&&a.n.strength)||fsAdv());
   if(!ST.draftIn||!ST.draftIn.at)lkPlanSet('min',fsMin());
 }
-const lkBar=(on,of)=>'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="navBack()">'+icon('back',22)+'</button><span class="fs-prog" role="img" aria-label="'+esc(t('start.stepOf',{n:on,m:of}))+'">'+Array.from({length:of},(_,k)=>'<i'+(k<on?' class="on"':'')+'></i>').join('')+'</span></div>';
+const lkBar=(on,of)=>uiBackPin('<button type="button" class="fs-back k-glass" aria-label="'+esc(t('crew.back'))+'" onclick="navBack()">'+icon('back',22)+'</button>')+'<div class="fs-qh">'+uiBackRoom()+'<span class="fs-prog" role="img" aria-label="'+esc(t('start.stepOf',{n:on,m:of}))+'">'+Array.from({length:of},(_,k)=>'<i'+(k<on?' class="on"':'')+'></i>').join('')+'</span></div>';
 function viewPlanAsk(p){
   const s=draftState(), goal=p.at!=='days';
   const cur={bulk:'muscle',cut:'lose',maintain:'recomp'}[s.goal];

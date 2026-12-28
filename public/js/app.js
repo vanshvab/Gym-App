@@ -35,6 +35,7 @@ function viewFor(cur,ob){
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
     if(cur.screen==='portion')return viewPortion();
+    if(cur.screen==='plate')return viewPlate();   // the plate collected in Add food (ui/basic-foods.js)
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
@@ -105,6 +106,7 @@ function viewFor(cur,ob){
     if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='proorder')return viewProOrder();
+    if(cur.screen==='gift')return viewGift(cur.params);           // giving Pro, and opening a gift (ui/screen-gift.js)
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
@@ -134,7 +136,7 @@ function viewFor(cur,ob){
     if(cur.screen==='profVis')return viewProfVis();
     if(cur.screen==='profAbout')return viewProfAbout();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
+    if(cur.screen==='crew')return uiBackRow()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
     /* For trainers and partners, the application by letter (ui/screen-forwork.js) */
@@ -230,6 +232,7 @@ function viewFor(cur,ob){
     if(cur.screen==='bodyAreas')return viewBodyAreas();
     if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
     if(cur.screen==='bodyRoutine')return viewBodyRoutine();
+    if(cur.screen==='doctor')return viewDoctor();              // when to see a doctor (ui/screen-doctor.js)
     /* my gyms (ui/screen-gyms.js) */
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
@@ -238,6 +241,8 @@ function viewFor(cur,ob){
     if(cur.screen==='gymPic')return viewGymPic(cur.params);
     if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
     if(cur.screen==='gymCat')return viewGymCat(cur.params);
+    if(cur.screen==='guide')return viewGuide();                // Settings → Learn the app (ui/guide.js)
+    if(cur.screen==='guideStart')return viewGuideStart();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab
