@@ -53,7 +53,7 @@ const DOOR='ageGate: (env, me) => ageGate(env, me.id, stateProfile),';
 async function ungated(){
   require('module').registerHooks({load(url,ctx,next){
     const r=next(url,ctx); if(!url.endsWith('/worker/index.js?ungated'))return r;
-    const s=String(r.source); if(s.split(DOOR).length!==2)throw new Error('the 18+ check is not where the harness knows it (worker/index.js ROUTER_HOOKS)');
+    const s=typeof r.source==="string"?r.source:Buffer.from(r.source).toString("utf8"); if(s.split(DOOR).length!==2)throw new Error('the 18+ check is not where the harness knows it (worker/index.js ROUTER_HOOKS)');
     return Object.assign({},r,{source:s.replace(DOOR,"ageGate: () => '',")});
   }});
   return (await import(require('url').pathToFileURL(path.join(ROOT,'worker','index.js')).href+'?ungated')).default;
