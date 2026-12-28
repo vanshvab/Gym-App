@@ -646,7 +646,10 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
 let SEGAT=null;
 function segKeep(){
   const s=document.querySelector('#barSeg .k-segstrip');
-  SEGAT=s?{id:s.id,x:s.scrollLeft}:null;
+  /* a slide to the chosen item still under way (segSettle) is carried at where it goes, not where it is: a redraw nobody
+     tapped for in the middle of it (the shopping list's sync) put the strip back and left the chosen item cut off */
+  const to=s&&s.__segTo&&Date.now()-s.__segTo.at<1500?s.__segTo.x:null;
+  SEGAT=s?{id:s.id,x:to!=null?to:s.scrollLeft}:null;
 }
 function segDock(){
   const bar=document.querySelector('.appbar'), slot=document.getElementById('barSeg'), v=document.getElementById('view');
@@ -719,7 +722,7 @@ function segSettle(root){
       const fd=24, x0=s.scrollLeft, dim=x0>1&&l<x0+fd||x0+w<s.scrollWidth-1&&r>x0+w-fd;
       if(!kept&&(start?l!==x0:l<x0||r>x0+w||dim)){
         const x=start?Math.min(s.scrollWidth-w,l):Math.max(0,Math.min(s.scrollWidth-w,Math.round(l-(w-on.offsetWidth)/2)));
-        if(from&&!calm&&s.scrollTo)s.scrollTo({left:x,behavior:'smooth'});else s.scrollLeft=x;
+        if(from&&!calm&&s.scrollTo){s.scrollTo({left:x,behavior:'smooth'});s.__segTo={x:x,at:Date.now()}}else s.scrollLeft=x;
       }
       const pill=s.querySelector('.k-segpill'), i=+on.getAttribute('data-i');
       if(from&&!calm&&pill&&pill.animate&&from.i>=0&&from.i!==i){

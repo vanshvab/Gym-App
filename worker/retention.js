@@ -20,6 +20,8 @@
                     (AGE.logDays).
      compete_plan   the weekly plan friends see, at most COMPETE_BACK_DAYS back
                     (privacy.html: "at most 14 weeks").
+     family_log     what changed on a family's list, and the lines taken off it,
+                    FAMILY_LOG_DAYS (30): long enough to put one back.
      admin_access   the owner's access log, ADMIN.logDays (12 months,
                     worker/admin.js).
      billing_subs   a Pro subscription that has ended, BILL.keepYears (5) years
@@ -31,6 +33,7 @@ import { COMPETE_BACK_DAYS } from './compete.js';
 import { MOD } from './moderation.js';
 import { ADMIN } from './admin.js';
 import { BILL } from './billing.js';
+import { FAMILY_LOG_DAYS } from './family.js';
 
 const DAY = 864e5;
 const iso = t => new Date(t).toISOString().slice(0, 10);
@@ -45,6 +48,9 @@ export async function retentionSweep(env, t, o) {
     ['DELETE FROM account_erase WHERE expires_at < ?1', t - DAY],
     ['DELETE FROM ai_minor_log WHERE at < ?1', t - AGE.logDays * DAY],
     ['DELETE FROM compete_plan WHERE week < ?1', iso(t - COMPETE_BACK_DAYS * DAY)],
+    ['DELETE FROM family_log WHERE at < ?1', t - FAMILY_LOG_DAYS * DAY],
+    ['DELETE FROM family_items WHERE on_ = 0 AND at < ?1', t - FAMILY_LOG_DAYS * DAY],
+    ["DELETE FROM family_invites WHERE expires_at < ?1 OR (state != 'open' AND answered_at < ?1)", t - FAMILY_LOG_DAYS * DAY],
     ['DELETE FROM admin_access WHERE at < ?1', t - ADMIN.logDays * DAY],
     ['DELETE FROM admin_daily WHERE at < ?1', t - ADMIN.dailyDays * DAY],
     ['DELETE FROM billing_msgs WHERE sub_id IN (SELECT id FROM billing_subs WHERE ended_at < ?1)', Date.UTC(new Date(t).getUTCFullYear() - BILL.keepYears, 0, 1)],

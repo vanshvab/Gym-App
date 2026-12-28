@@ -422,6 +422,16 @@ const PLAY=(sp,k,steps,sec)=>"{const e=calPut({date:today()},{id:'sw-pl',name:''
 /* the player of a day on snow, on the lift: the scene after Finish starts from it too, whichever part of a lint it lands in */
 const SNOWLIFT="TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}"+PTGPS('on')+"NAV=[{screen:'srun'}];"+SNREC;
 const SWIMREST="ST.thr={c:{id:'c',kind:'css',sport:'swim',v:100/115,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('swim','pool',"[{k:'warm',dur:{t:'dist',v:300},tgt:null},{k:'rep',n:4,steps:[{k:'work',dur:{t:'dist',v:100},tgt:{m:'css',lo:100,hi:104}},{k:'rest',dur:{t:'time',v:20},tgt:null}]},{k:'cool',dur:{t:'dist',v:200},tgt:null}]",0)+";{const r=smoRun(),n=Date.now();r.t0=n-490000;r.tp=0;r.c.laps=[[360000,1],[480000,2]];r.c.go={i:2,at:480000,load:100};cardioWrite(r);cardioPause(n)}";
+/* A family of three with its shared list (ui/screen-family.js), on this phone's copy (core/family-keep.js): Olia's eggs,
+   paper towels in the bag from both, a line that waits for a connection, an invitation out to Max. */
+const FAM_SEED="(()=>{const me=CL().user.handle, now=Date.now();localStorage.setItem(FAMKEEP_KEY,JSON.stringify({[CL().user.id]:{me:me,max:5,incoming:[],"+
+  "fam:{id:'f1',mine:true,members:[{handle:me,name:'Ivan',me:true,runs:true},{handle:'olia',name:'Olia',ava:null},{handle:'max.lifts',name:'Max',ava:null}],sent:[{id:'i1',link:1}]},"+
+  "people:[{handle:'olia',name:'Olia'},{handle:'max.lifts',name:'Max'}],"+
+  "items:[{id:'egg-raw',b:'egg-raw',name:'Eggs',g:0,mine:0,n:10,on:1,got:0,by:'olia',at:now},{id:'banana',b:'banana',name:'Banana',g:600,mine:0,n:0,on:1,got:0,by:'max.lifts',at:now},"+
+  "{id:'txt:paper towels',t:'Paper towels',name:'Paper towels',g:0,mine:0,n:2,on:1,got:1,gotBy:'olia',also:me,by:me,at:now},{id:'txt:soap',t:'Soap',name:'Soap',on:0,got:0,by:'olia',at:now}],"+
+  "log:[{at:now-6e4,who:'olia',kind:'got',id:'txt:paper towels',name:'Paper towels'},{at:now-3e5,who:'olia',kind:'off',id:'txt:soap',name:'Soap'},{at:now-864e5,who:me,kind:'new'}],"+
+  "q:[{op:'put',id:'broc-raw',data:{b:'broc-raw',name:'Broccoli'},g:300,at:now}]}}));FAMSEEN=Date.now()})();";
+const FAM_NONE="(()=>{localStorage.setItem(FAMKEEP_KEY,JSON.stringify({[CL().user.id]:{me:CL().user.handle,max:5,fam:null,incoming:[{id:'i9',n:2,from:{handle:'olia',name:'Olia',ava:null}}]}}));FAMSEEN=Date.now()})();";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
 const CYCLE_STARTS=['2025-06-05','2025-07-19','2025-09-04','2025-10-11','2025-12-04','2026-01-03','2026-02-17',
   '2026-04-03','2026-05-29','2026-07-19','2026-09-01','2026-10-08','2026-11-22'];
@@ -453,6 +463,17 @@ const ND_SCREENS=[
   ['nd-recipe-two',    nd("NAV=[{screen:'rcp',params:{id:'chili',n:2}}]")],
   ['nd-recipe-own',    nd("ST.food.rswap={'chicken-rice-broccoli/chk-raw':{at:1,f:foodCore(baseById('beef90-r'))}};NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
   ['nd-recipe-cook',   nd("viewSet('rcp.cook','chicken-rice-broccoli');viewSet('rcp.cki',5);viewSet('rcp.cks',2);NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
+  ['nd-recipe-shop',   nd("localStorage.removeItem(FAMKEEP_KEY);ST.food.rshop={'chicken-rice-broccoli':2,'cod-greens':1};ST.food.rgot={'olive-oil':1};ST.food.rshopx={'txt:paper towels':{at:1,on:1,b:null,f:null,t:'Paper towels',g:0,n:0},'egg-raw':{at:2,on:1,b:'egg-raw',f:null,t:'',g:0,n:10}};"+ndMode('food.scope','shop')+"NAV=[];TAB='food'")],
+  ['nd-shop-item',     nd("ST.food.rshopx={'egg-raw':{at:2,on:1,b:'egg-raw',f:null,t:'',g:0,n:10}};NAV=[{screen:'shopitem',params:{k:'egg-raw'}}]")],
+  /* a family and its one shopping list (ui/screen-family.js) */
+  ['nd-fam-shop',      nd(FAM_SEED+ndMode('food.scope','shop')+"NAV=[];TAB='food'")],
+  ['nd-family',        nd(FAM_SEED+"NAV=[{screen:'family',params:{}}]")],
+  ['nd-family-none',   nd(FAM_NONE+"ST.food.rshopx={'egg-raw':{at:2,on:1,b:'egg-raw',f:null,t:'',g:0,n:10}};NAV=[{screen:'family',params:{}}]")],
+  ['nd-fam-card',      nd(FAM_NONE+"ST.food.rshopx={'egg-raw':{at:2,on:1,b:'egg-raw',f:null,t:'',g:0,n:10}};"+ndMode('food.scope','shop')+"NAV=[];TAB='food'")],
+  ['nd-fam-invite',    nd(FAM_SEED+"FAMFRIENDS=[{handle:'olia',name:'Olia',status:'accepted'},{handle:'kat',name:'Kat',status:'accepted'}];NAV=[{screen:'faminvite',params:{}}]")],
+  ['nd-fam-log',       nd(FAM_SEED+"NAV=[{screen:'famlog',params:{}}]")],
+  ['nd-fam-item',      nd(FAM_SEED+"NAV=[{screen:'famitem',params:{k:'egg-raw'}}]")],
+  ['nd-recipe-shop0',  nd("localStorage.removeItem(FAMKEEP_KEY);ST.food.rshop={};ST.food.rshopx={};"+ndMode('food.scope','shop')+"NAV=[];TAB='food'")],
   ['nd-recipe-mine',   nd(ndOwnRcp+"render()")],
   ['nd-recipe-kept',   nd(ndOwnRcp+"rcpOwnSave()")],
   ['nd-recipes-mine',  nd(ndOwnRcp+"rcpOwnSave();"+ndMode('food.scope','recipes')+"NAV=[];TAB='food'")],

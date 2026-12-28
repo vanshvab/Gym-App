@@ -591,9 +591,17 @@ const WITHHELD = [
   [/^garmin_(records\.data|events\.payload|capture\.payload)$/, 'garmin'],
   [/(hash|_enc|verifier)$|^login_codes\.code$|^push_subs\.(p256dh|auth|endpoint)$|^mcp_requests\.challenge$/, 'secret'],
 ];
+/* The WHERE of the statement itself, never one inside a sub-select of its SET (the family's hand-over, account.js). */
 export const exportSelect = sql => {
-  const m = sql.match(/^(?:DELETE FROM (\w+)|UPDATE (\w+) SET .+?) WHERE (.+)$/);
-  return m ? 'SELECT * FROM ' + (m[1] || m[2]) + ' WHERE ' + m[3] : null;
+  const m = sql.match(/^(?:DELETE FROM (\w+)|UPDATE (\w+) SET )/);
+  if (!m) return null;
+  let depth = 0, at = -1;
+  for (let i = m[0].length; i < sql.length; i++) {
+    const c = sql[i];
+    if (c === '(') depth++; else if (c === ')') depth--;
+    else if (!depth && sql.startsWith(' WHERE ', i)) { at = i; break; }
+  }
+  return at < 0 ? null : 'SELECT * FROM ' + (m[1] || m[2]) + ' WHERE ' + sql.slice(at + 7);
 };
 const sizeOf = v => v == null ? 0 : typeof v === 'string' ? v.length : v.byteLength || v.length || 0;
 async function exportOf(env, u) {
@@ -608,7 +616,9 @@ async function exportOf(env, u) {
     if (!q) { tables[tb] = []; continue; }
     const st = env.DB.prepare(q);
     const rows = ((await (/\?2/.test(q) ? st.bind(u.id, u.email || '') : st.bind(u.id)).all()).results) || [];
-    tables[tb] = rows.map(r => {
+    /* a table named twice in ERASE (the family's) gathers the rows of both, each once */
+    const seen = new Set((tables[tb] || []).map(r => JSON.stringify(r)));
+    tables[tb] = (tables[tb] || []).concat(rows.map(r => {
       const o = {};
       for (const [k, v] of Object.entries(r)) {
         const w = WITHHELD.find(([re]) => re.test(tb + '.' + k));
@@ -616,7 +626,7 @@ async function exportOf(env, u) {
         else o[k] = v instanceof ArrayBuffer || ArrayBuffer.isView(v) ? { withheld: 'binary', size: sizeOf(v) } : v;
       }
       return o;
-    });
+    }).filter(o => { const k = JSON.stringify(o); if (seen.has(k)) return false; seen.add(k); return true; }));
   }
   return { at: Date.now(), user: u.id, tables, withheld, admin_access: await adminAccessFor(env, u.id) };
 }
