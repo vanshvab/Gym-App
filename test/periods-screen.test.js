@@ -19,7 +19,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   const tap=async sel=>{must(await pg.$(sel),'nothing at '+sel);await P.tap(sel)};
   /* now, then, the change, as they stand on the row in the look that is on */
   const cell=(a,r)=>ev(([a,r])=>{const x=document.querySelector('.pp-area[data-a="'+a+'"] [data-r="'+r+'"]');if(!x)return null;if(x.tagName==='TR')return[...x.querySelectorAll('td')].map(c=>c.textContent);
-    const hi=x.querySelector('.hi');return[hi.textContent,[...hi.parentNode.children].find(c=>c!==hi&&c.textContent).textContent,x.querySelector('.pp-d').textContent]},[a,r]);
+    return['.va','.vb','.pp-d'].map(c=>x.querySelector(c).textContent)},[a,r]);
+  const nums=()=>ev(()=>['.va','.vb'].map(c=>document.querySelector('.pp-read '+c).textContent));
   const nav=()=>ev(()=>NAV.map(x=>x.screen)), pair=()=>ev(()=>{const p=ppPair();return[p.a.id,p.b.id]});
   await run(S.FILL+';'+S.CLEAR);
 
@@ -43,16 +44,33 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   });
   await t('no change is coloured: less weight and fewer calories read as every other figure',async()=>{
     const c=await ev(()=>[...new Set([...document.querySelectorAll('.pp-area .pp-d b')].map(b=>getComputedStyle(b).color))]);is(c.length,1,c.join(' '));
-    is(c[0],await ev(()=>getComputedStyle(document.querySelector('.pp-area .pp-rl b')).color));
+    is(c[0],await ev(()=>getComputedStyle(document.querySelector('.pp-area .pp-m b')).color));
   });
   await t('the way the chart counts changes the line and nothing else moves; a finger reads a week in the numbers over it',async()=>{
     await run("viewSet('periods.chart','run')");
-    const y=()=>ev(()=>[document.querySelector('.pp-ch').offsetHeight,document.querySelector('.pp-area').offsetTop]), y0=await y(), nums=()=>ev(()=>[...document.querySelectorAll('.pp-read b')].slice(0,2).map(b=>b.textContent));
+    const y=()=>ev(()=>[document.querySelector('.pp-ch').offsetHeight,document.querySelector('.pp-area').offsetTop]), y0=await y();
     const l=await ev(()=>duoLine(ppPair(),'run')), f=v=>String(Math.round(v*10)/10), add=x=>x.reduce((a,b)=>a+b,0);
     const svg=await pg.$('.pp-svg');await svg.scrollIntoViewIfNeeded();const b=await svg.boundingBox();await pg.touchscreen.tap(b.x+await ev(()=>PPNOW.x0/PPNOW.W)*b.width+2,b.y+80);is(await nums(),[f(l.a[0]),f(l.b[0])]);is(await y(),y0,'reading moved the page');
     await tap('#seg-periodmode button[data-v="c"]');is(await nums(),[f(add(l.a)),f(add(l.b))]);is(await y(),y0);
     await tap('#seg-periodmode button[data-v="d"]');is(await ev(()=>document.querySelectorAll('.pp-svg .pp-dot').length),13);is(await y(),y0);
     await tap('#seg-periodmode button[data-v="w"]');
+  });
+  await t('the screen reads by its middle: title, swap, names and bars; the first period is always on the left',async()=>{
+    const m=await ev(()=>['.k-htitle','.pp-swap','.pp-tot .pp-m','.pp-area .pp-m','.pp-read .pp-m'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return Math.abs((r.left+r.right)/2-innerWidth/2)<1.5}));is(m,[true,true,true,true,true]);
+    ok(await ev(()=>[...document.querySelectorAll('.pp-h')].every(h=>h.querySelector('.va').getBoundingClientRect().right<=h.querySelector('.vb').getBoundingClientRect().left&&[...h.children].every(c=>c.scrollWidth<=c.clientWidth+1))),'a figure does not fit');
+  });
+  await t('the chart opens on the whole period, the figures of its row, not on an empty last week; the same week tapped twice returns there',async()=>{
+    await run("viewSet('periods.chart','gym');viewSet('periods.mode','d');window.__s0=ST.sessions;ST.sessions=ST.sessions.filter(s=>!(s.date>='2026-11-24'&&s.date<='2026-11-30'||s.date>='2025-11-24'&&s.date<='2025-11-30'));save()");
+    const whole=(await cell('gym','sets')).slice(0,2);is(await nums(),whole);ok(+whole[0]>0&&+whole[1]>0,whole.join());
+    const svg=await pg.$('.pp-svg');await svg.scrollIntoViewIfNeeded();const b=await svg.boundingBox(), at=[b.x+b.width-16,b.y+80];
+    await pg.touchscreen.tap(...at);is(await nums(),['0','0']);await pg.touchscreen.tap(...at);is(await nums(),whole);
+    await run("ST.sessions=window.__s0;save();viewSet('periods.mode','w');viewSet('periods.chart','run')");
+  });
+  await t('no records on a side: the number of its strength workouts is said beside the zero',async()=>{
+    /* the log begins on 1 September 2025 with one workout done three times over: nothing in it beats anything */
+    await run("window.__s0=ST.sessions;{const f=ST.sessions.find(s=>s.id==='pd2025-0-0');ST.sessions=ST.sessions.filter(s=>s.date>'2025-11-30').concat([0,9,20].map(n=>Object.assign(JSON.parse(JSON.stringify(f)),{id:'one'+n,date:addDays('2025-09-01',n)})))}save()");
+    const w=await ev(()=>{const r=document.querySelector('.pp-tot [data-r="rec"]');return[r.querySelector('.vb').textContent,r.querySelector('.pp-why').textContent]});
+    await run("ST.sessions=window.__s0;save()");is(w,['0','2025: 3 strength workouts']);is(await ev(()=>document.querySelectorAll('.pp-why').length),0,'with records on both sides nothing is said');
   });
   await t('a row opens its chart on the whole screen, with every week in a table; Back returns; another figure is chosen from a list',async()=>{
     await tap('.pp-area[data-a="run"] [data-r="far"]');is(await nav(),['periods','periodChart']);
