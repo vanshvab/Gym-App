@@ -115,6 +115,7 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:plan exercise',go:RC_UNDO+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
+    {id:'sheet:plan page exercise',go:RC_UNDO+"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}];render();planViewSlot(ST.mesos[0].id,0,0)"},
     {id:'sheet:plans plus',go:"NAV=[{screen:'plans'}];render();planPlusSheet()"},
     {id:'sheet:plan gym',go:PLG+"NAV=[{screen:'plans'}];render();planGymSheet(ST.mesos[ST.mesos.length-1].id)"},
     {id:'sheet:plans to folder',go:PLG+"PLSEL={};PLSEL[ST.mesos[ST.mesos.length-1].id]=1;NAV=[{screen:'planSel'}];render();planSelMoveSheet()"},
@@ -260,6 +261,7 @@ const SCREENS=[
   ...require('./periods-seed.js').SCREENS,   // two periods side by side (Ivan, 25 Dec; ui/screen-periods.js)
   ...require('./start-plan-seed.js').SCREENS,   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
+  {id:'planView',  go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
   {id:'planAsk',   go:"NAV=[{screen:'planAsk',params:{at:'goal'}}]"},

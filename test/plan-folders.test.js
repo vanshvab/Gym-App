@@ -149,10 +149,13 @@ async function twoDevices(A,base,a,b,read){
     await tap('#scrim [data-act="folder"]');
     is(await a.value("[...document.querySelectorAll('#planmove [data-to]')].map(b=>b.dataset.to)"),[F,'','new'],lang+': Move offers the folder, no folder, and a new one');
     await tap('#planmove [data-to="'+F+'"]',260);
+    await tap('.k-back',320);   // the program's own page (ui/plan-view.js) stands over the list
     await tap('#plfolders .plft[data-folder="'+F+'"]',420);
     is(await a.value(inF(F)+".sort()"),[UL,FB,U4,NEW].sort(),lang+': moved: the folder holds all 4');
     await tap('.plfolder .plrow[data-plan="'+U4+'"]');await tap('#plvmore');await tap('#scrim [data-act="folder"]');await tap('#planmove [data-to="new"]',280);
     await p.fill('#pf_name','Home gym');await tap('#pf_save',320);
+    is(await a.value(top),'planView',lang+': saved, the new folder returns to the program it was made from');
+    await tap('.k-back',320);
     const G=await a.value("planFolders().find(f=>f.name==='Home gym').id");
     is([await a.value(top),await a.value(inF(G))],['plans',[U4]],lang+': "New folder…" from Move makes the folder and files that programme in it, with no list to tick');
 
@@ -206,11 +209,14 @@ async function twoDevices(A,base,a,b,read){
     await tap('#pl_icons [data-v="crown"]',80);await a.value("uiFormKeep()");
     is(await a.value("(function(){const f=(formDraftOf('pl:"+UL+"')||{f:{}}).f;return[f.pl_color,f.pl_icon,Object.keys(f).some(k=>/_cp_/.test(k))]})()"),['#99bf99','crown',false],lang+': not saved yet, the colour and the icon are kept as a draft, the hands of the picker are not');
     await tap('#pl_save',300);
+    await tap('.k-back',320);   // saved, the look returns to the program's own page; its Back to the folder
     is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),l=planLook(m);return[m.name,l.note,l.color,l.icon,document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plbar').style.getPropertyValue('--lb'),document.querySelector('.plfolder .plrow[data-plan=\""+UL+"\"] .plthing').getAttribute('src')]})()"),
       ['UL heavy','Four days','#99bf99','crown','#99bf99','/img/plans/crown.webp'],lang+': the programme has its new name, note, colour and crown, and its row wears both');
     await tap('.plfolder .plrow[data-plan="'+UL+'"]');await tap('#plvmore');
     is(await a.textOf('#plannote'),'Four days',lang+': and its sheet shows the note');
     await a.value("(closeSheet(),1)");
+    is(await a.textOf('#plvnote'),'Four days',lang+': and so does its own page');
+    await tap('.k-back',320);
 
     /* 5a. What was picked before the picker changed (27 Dec), and what a folder is offered. */
     is(await a.value("(function(){const m=ST.mesos.find(x=>x.id==='"+UL+"'),was=planLook(m),say=(c,i)=>{planLookSet(m,{color:c,icon:i});const d=document.createElement('div');d.innerHTML=planRowBits(m,planRowData()).bar;const g=d.querySelector('img');return[planLook(m).color,planLook(m).icon,d.querySelector('.plbar').dataset.c||'',g?g.getAttribute('src').split('/').pop().replace(/-(light|dark)/,''):!!d.querySelector('svg')]};const out=[say('pink','star'),say('blue','barbell'),say('red\"><b>','nonsense')];planLookSet(m,was);return out})()"),

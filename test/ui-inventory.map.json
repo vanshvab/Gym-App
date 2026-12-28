@@ -35666,6 +35666,111 @@
   "block": "planTag",
   "view": "як є"
  },
+ "planView|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Back Squat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Barbell Curl": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Barbell Row": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Barbell Shrug": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Bench Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Edit": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Incline Dumbbell Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Lat Pulldown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Lateral Raise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Overhead Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Program actions": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Romanian Deadlift": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Standing Calf Raise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
+ "planView|button|Triceps Pushdown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "planView",
+  "view": "як є"
+ },
  "plans-empty-folder|button|#, # program": {
   "tab": "train",
   "mode": "gym",
@@ -43714,6 +43819,69 @@
   "mode": "gym",
   "screen": "planMoveSheet",
   "block": "plan move",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|button|How to do it": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|button|One set fewer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|button|One set more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|button|Remove from day": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|button|Replace exercise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|button|Reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|button|Rest": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
+  "view": "як є"
+ },
+ "sheet:plan page exercise|textbox|Seat #, wider grip…": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planView",
+  "block": "plan page exercise",
   "view": "як є"
  },
  "sheet:plan return|button|Carry on with week #": {
