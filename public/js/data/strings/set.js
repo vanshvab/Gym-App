@@ -2,6 +2,7 @@
    подобається», «Да, підходить тоді.»). English first, Ukrainian beside it (core/lang.js). */
 strings('set',{
   notIn:      ['Not signed in', 'Не увійдено'],
+  pick:       ['Choose a section', 'Обери розділ'],   // a computer: the right side of Settings while no section is open (ui/desktop.js)
   train:      ['Training', 'Тренування'],
   food:       ['Nutrition', 'Харчування'],
   health:     ['Health & cycle', 'Здоровʼя й цикл'],

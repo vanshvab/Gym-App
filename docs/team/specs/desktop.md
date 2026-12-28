@@ -117,3 +117,6 @@ Ivan, 28 Dec: «якість таблиці надто маштабовані, �
   the phone shows must be visible on the computer as many times. On 28 Dec nothing was lost anywhere.
 - Still open from section 6: groups 7–9 (Analytics/stats/weekly as an overview; history, activities, recipes, chat and
   settings/More as list and detail) are a 720 px strip today.
+- List and detail, first place: Settings (Ivan, 28 Dec, of the picture: «гарно робимо так»). `deskLd` in `ui/desktop.js`,
+  places in `DESK_LD` (root screen, list, its sections, the row of each). From 1024 px; a row swaps the open section, so
+  Back is one step; `test/desk-list-detail.test.js`. Next in the same registry: More, History, Activities, Recipes, Chat.
