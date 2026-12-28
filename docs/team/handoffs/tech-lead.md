@@ -254,3 +254,10 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - Known limits with an older version still open on another phone: a mark it took off the same day it was made comes back
   once (it leaves no `injBack`), and so does an illness deleted there ("I'm better" is heard); a new mark made there can still be lost to a
   later list, as before.
+
+## 28 Dec — a first sign-in keeps the account's answers (`syncFillIn`, `syncApply`)
+- The phone remembered its own decisions from before the sign-in (`CL().dec`) and the next push put them over the account's:
+  every row of SYNC_DECISIONS, not the phase alone. A phone joining an account now forgets them as the account's copy lands.
+- A decision the account keeps without a time is taken whole; a time (`stamps`) comes from the phone only with an answer the
+  phone gave; a phone with nothing but a setting or a tick on it is merged, not overwritten.
+- `test/sync-first.test.js` walks the three tables themselves. The phones it and `sync-marks` use: `test/sync-phones.js`.
