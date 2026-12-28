@@ -22,9 +22,14 @@ cd "$(dirname "$0")/.."
 # default 240 s limit: scrim-guard (≈8 min alone) was killed at 240 s under
 # load and run again alone — 17 min for that shard (PR #2, 14 Dec). Seed the
 # runner with the weights measured here: limits scale to 3× the known time and
-# the longest files start first.
+# the longest files start first. KNOWN_TIMES ({"test/x.test.js": ms}) is what
+# the run's plan knew of these files, main's last measured times included
+# (scripts/ci-select.js, knownTimes), and goes over the committed weights: with
+# those alone a11y-lint, weighed at 271 s and by then taking 470-750, was killed
+# at 813 s and run again alone, past the job's 25 minutes (PR #701, 28 Dec).
 durations=.git/test-durations.json
-[ -f "$durations" ] || { [ -f scripts/ci-weights.json ] && cp scripts/ci-weights.json "$durations"; } || true
+[ -f "$durations" ] || node -e 'const fs=require("fs");const read=f=>{try{return JSON.parse(f())||{}}catch(e){return{}}};
+  fs.writeFileSync(process.argv[1],JSON.stringify(Object.assign(read(()=>fs.readFileSync("scripts/ci-weights.json","utf8")),read(()=>process.env.KNOWN_TIMES))))' "$durations" || true
 
 log=$(mktemp)
 node scripts/run-tests.js "$@" 2>&1 | tee "$log"
