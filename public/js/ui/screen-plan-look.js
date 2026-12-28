@@ -94,11 +94,22 @@ const lkI=(label,js)=>uiInfo({label,onclick:js});
    comes, and the week as a small strip: violet marks the training days, nothing else is coloured. */
 const lkMiniWeek=n=>{const now=fsNow(),wd=obRunWeek(n,now);
   return'<span class="lk-mw" aria-hidden="true">'+[0,1,2,3,4,5,6].map(i=>'<i'+(wd.indexOf((now+i)%7)>=0?' class="on"':'')+'></i>').join('')+'</span>'};
+/* What each kind of day trains, drawn on our own mannequin: front and back, the day's target muscles lit, the helpers pale.
+   A beginner reads "push / pull / legs" off three small figures without knowing the words (Ivan, 28 Dec). Days of one
+   kind (Upper A, Upper B) are one figure, in the order the week first meets them. */
+function lkDayKinds(p,days){
+  const seen=[],kinds=[];
+  days.forEach(d=>{const k=dayBare(d.name).replace(/\s+[A-Z]$/,'');let i=seen.indexOf(k);if(i<0){seen.push(k);kinds.push({w:{}});i=kinds.length-1}
+    d.slots.forEach(s=>{const e=exById(s.exId)||{};(e.sec||[]).forEach(m=>{if(!kinds[i].w[m])kinds[i].w[m]=1});(e.pri||[]).forEach(m=>kinds[i].w[m]=2)})});
+  const names=t('look.dk_'+p.id).split('|');
+  return'<span class="lk-dks" role="list">'+kinds.map((k,i)=>'<span class="lk-dk" role="listitem"><span class="lk-dkf" aria-hidden="true">'+bplBody('f',lkW(k.w),SEX()||'m','fs-fig','small')+bplBody('b',lkW(k.w),SEX()||'m','fs-fig','small')+'</span><small>'+esc(names[i]||'')+'</small></span>').join('')+'</span>';
+}
+const lkW=w=>{const v={};Object.keys(w).forEach(k=>v[k]=w[k]===2?1:.12);return v};
 function lkCard(p){
   const r=programPlan(p.id,null,progPer(p));
-  return uiRow({raw:true,cls:'lk-pr',onclick:"libPick('"+p.id+"')",label:esc(lkName(p.id)),
-    sub:'<span class="lk-what">'+esc(t('look.in_'+p.id))+'</span><span>'+esc(t('start.nd',{n:r.n})+' · '+t('time.min',{n:timeRange(r.days)})+' · '+lkFreqS(r))+'</span>',
-    end:lkMiniWeek(r.n),chev:true});
+  return'<button type="button" class="k-row lk-pr" onclick="libPick(\''+p.id+'\')"><span class="k-main"><span class="k-label">'+esc(lkName(p.id))+'</span>'+
+    '<span class="k-sub lk-what">'+esc(t('look.in_'+p.id))+'</span>'+lkDayKinds(p,r.days)+
+    '<span class="lk-meta"><span class="k-sub">'+esc(t('start.nd',{n:r.n})+' · '+t('time.min',{n:timeRange(r.days)})+' · '+lkFreqS(r))+'</span>'+lkMiniWeek(r.n)+'</span></span>'+icon('fwd',14)+'</button>';
 }
 /* The focus programs, one tile a zone, in a strip near the top: a filter to swipe (Ivan's list of zones). */
 const lkFocus=(tile)=>'<div class="lk-foc" id="libfocus" role="group" aria-label="'+esc(t('look.liFoc'))+'">'+Object.keys(FOCUS).map(tile).join('')+'</div>';
