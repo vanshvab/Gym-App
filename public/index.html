@@ -4314,7 +4314,6 @@ video.exvid-frame{object-fit:cover;background:var(--tile-2)}
    rows; on the edit screen the reps are buttons and a set is added or taken off under the card. */
 .plvday{display:grid;gap:var(--sp-3)}
 .plvday>.k-sec{margin:0}
-.plsets .sethead,.plsets .setrow{grid-template-columns:32px minmax(0,1fr);gap:var(--sp-3)}
 .plxcard{background:var(--tile);border-radius:var(--r);padding:0 var(--sp-4)}
 .plxcard>.plxe{padding:var(--sp-3) 0}
 .plxcard>.plxe:last-child{border-bottom:0}
@@ -4329,15 +4328,17 @@ video.exvid-frame{object-fit:cover;background:var(--tile-2)}
 .plxe .plx-t small{color:var(--fg-2);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
 .plx-note{margin:var(--sp-2) 0 0}
 .plsets .plx-ro{border-color:transparent!important;font-weight:600}
-.plsets{margin-top:10px}
-.plsets .setrow{min-height:44px;padding:2px 0}
-.plsets .sethead>span:nth-child(n+2){text-align:center;display:block;padding-right:0}
-.plsets .setrow .n{display:flex;align-items:center;justify-content:center}
-.plsets .setrow .n:not([data-t]){color:var(--fg-2)}
-.plsets .plx-v{height:40px;border-radius:9px;border:0;background:var(--ctl);color:var(--fg);
-  font:inherit;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
-.plsets .plx-v:active{background:var(--ctl)}
-.plsets span.plx-v{display:flex;align-items:center;justify-content:center;color:var(--fg-2);font-weight:600;background:transparent;border:1.5px dashed var(--line-strong)}
+.plsets{margin-top:var(--sp-3);display:grid}
+.plxsec{font-size:12px;color:var(--fg-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:var(--sp-2) 0 var(--sp-1)}
+.plrow2{display:flex;align-items:center;gap:var(--sp-3);min-height:44px;border-bottom:1px solid var(--line)}
+.plrow2:last-child{border-bottom:0}
+.plrow2 .n{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--ctl);
+  font-family:var(--font-display);font-weight:700;color:var(--fg-2);border:0;font-size:var(--fs-sm)}
+.plrow2 button.n{height:40px;width:40px}
+.plrow2 .n[data-t="W"]{color:var(--warn)}.plrow2 .n[data-t="F"]{color:var(--bad)}.plrow2 .n[data-t="D"]{color:var(--hi)}.plrow2 .n[data-t="M"]{color:var(--myo)}
+.plrow2-t{flex:1;min-width:0;font-variant-numeric:tabular-nums;font-weight:600}
+.plrow2-k{color:var(--fg-2);font-size:var(--fs-sm)}
+.plxe .plx-add{margin-top:var(--sp-3)}
 .pesh h3{margin:0;font-size:var(--fs-lg);line-height:1.2;overflow-wrap:anywhere}
 .peshpic{flex:none;padding:0;border-radius:24%}
 .peshhow{display:inline-flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg-2);font-size:var(--fs-sm)}
