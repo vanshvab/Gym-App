@@ -149,8 +149,8 @@ function ntGhost(v,keepHead){
   if(pb){
     const at0=ph.getBoundingClientRect(), y=pb.getBoundingClientRect().top, l=ph.cloneNode(false);
     l.removeAttribute('id');
-    l.style.cssText='position:absolute;z-index:21;left:'+(at0.left-vr.left)+'px;width:'+at0.width+'px';
-    pb.style.top=y+'px';l.appendChild(pb);v.appendChild(l);
+    l.style.cssText='position:absolute;z-index:21;left:'+(at0.left-vr.left)+'px;width:'+at0.width+'px;--pintop:'+y+'px';
+    l.appendChild(pb);v.appendChild(l);
   }
   if(hr&&hr.height>0&&hr.bottom>0){
     const c=head.cloneNode(true);
