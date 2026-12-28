@@ -50,6 +50,7 @@ import { garminConfig } from './garmin.js';
 import { guardLimits } from './ai-guard.js';
 import { ageYears, AGE } from './age.js';
 import { ERASE } from './account.js';
+import { isReviewId } from './review.js';
 
 const MIN = 60e3, HOUR = 3600e3, DAY = 864e5, WEEK = 7 * DAY;
 
@@ -87,7 +88,7 @@ export function ownerIds(env) {
    id, exactly — never a prefix or a part of one. */
 export function roleOf(env, me) {
   const id = me && typeof me.id === 'string' ? me.id : '';
-  return id && ownerIds(env).includes(id) ? 'owner' : 'user';
+  return id && !isReviewId(id) && ownerIds(env).includes(id) ? 'owner' : 'user';
 }
 
 /* When the session behind this request was created, or 0. */
@@ -394,9 +395,9 @@ async function card(env, id) {
 /* True only for an account known to be 18 or over: a date of birth that says
    so, or a birth year at least AGE.adult + 1 years back (a year alone may still
    be before this year's birthday). Unknown counts as under 18. */
-async function knownAdult(env, id) {
-  const r = await env.DB.prepare('SELECT decl, born, bday FROM account_age WHERE user_id = ?1').bind(id).first();
-  if (!r || !r.decl) return false;
+export async function knownAdult(env, id) {
+  const r = await env.DB.prepare('SELECT decl, born, bday, store FROM account_age WHERE user_id = ?1').bind(id).first();
+  if (!r || !r.decl || r.store === 'under' || r.store === 'minor') return false;
   const a = ageYears(r.born, r.bday);
   if (a == null) return false;
   return r.bday ? a >= AGE.adult : a >= AGE.adult + 1;

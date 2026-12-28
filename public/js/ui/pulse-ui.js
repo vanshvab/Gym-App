@@ -182,6 +182,7 @@ function openFlush(){if(OPENWANT&&signedIn()){const v=OPENWANT;OPENWANT=null;ope
 async function pushOn(){
   const st=pushState();
   if(st==='home')return pushHomeSheet();
+  if(storeApp()){toast(t('set.nNoneApp'),{kind:'warn'});return}
   if(st==='none'){toast('Цей браузер не вміє сповіщень');return}
   if(st==='denied'){toast('Сповіщення заборонені в налаштуваннях телефона',{kind:'warn'});return}
   let perm='default';

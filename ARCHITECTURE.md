@@ -321,6 +321,7 @@ public/
 | `worker/native.js` | The phone apps' two origins (`capacitor://localhost`, `https://localhost`) may read `/api/*`; no cookie, no other origin (`docs/native.md`) |
 | `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін; питання «Уже маєш акаунт?», коли такої пошти немає (`oauth_new`) |
 | `worker/apple.js` | Вхід з Apple на сайті й у застосунку з App Store: перевірка токена, відкликання доступу, сповіщення Apple |
+| `worker/review.js` | Акаунт перевіряльника магазинів з постійним кодом |
 | `worker/ai-guard.js` | Захист ШІ від зловживань: темп на акаунт, денна стеля акаунта (лише проти зловживань), листи власнику |
 | `worker/ai-fault.js` | Why Claude refused the account (spend limit, no credits, key revoked): one letter a day to the owner; the hourly sweep of stale AI reservations |
 | `worker/ai-think.js` | The switch that turns a model's thinking off, per model, for answers with little room |

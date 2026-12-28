@@ -11,6 +11,8 @@ strings('age',{
   'under.title':['OVERHUMAN is for people 16 and over', 'OVERHUMAN — для людей від 16 років'],
   'under.body': ['Come back when you turn 16. Until then your account keeps nothing new and AI is off. What is on this phone stays on it.',
                  'Повертайся, коли виповниться 16. Доти акаунт нічого нового не зберігає, а AI вимкнено. Те, що є на цьому телефоні, лишається на ньому.'],
+  'under.store':['Your phone says you are under 16. If that is wrong, change it in the phone\'s Settings: your name, Personal Information, Age Range for Apps. Then open the app again.',
+                 'Телефон каже, що тобі менше 16. Якщо це не так, виправ у налаштуваннях телефона: торкнись свого імені, знайди особисту інформацію, а в ній вікову групу для застосунків. Потім відкрий OVERHUMAN знову.'],
   'under.wrong':['Wrong date? Write to us', 'Дата неправильна? Напиши нам'],
   'under.erase':['Delete my account', 'Видалити мій акаунт'],
   'under.mail': ['OVERHUMAN: my date of birth is wrong', 'OVERHUMAN: неправильна дата народження'],

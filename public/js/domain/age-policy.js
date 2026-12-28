@@ -19,6 +19,15 @@
    (worker/age.js) and decides for itself from the account's stored record,
    so a modified client cannot open what is closed here.
 
+   In the store app the phone's own answer counts too (data/age.js), and the younger
+   of the two wins: it closes, it never opens.
+
+   ageStoreRead(range)      a range {lower, upper} with the gates 16 and 18, as Apple
+                            words it: `lower` the gate reached (null: below the first),
+                            `upper` the first gate not reached (null: past the last).
+                            A place with gates of its own may answer with those.
+                            {cls, sixteen}: sixteen true when it is sure of 16; null
+                            when it says nothing
    ageClass(age)            'unknown' | 'under' (below 16) | 'minor' (16–17) | 'adult'
    ageAllows(what, age)     true when `what` is open at that age; an unknown age
                             opens only what is open at 16
@@ -46,10 +55,18 @@ function ageAllows(what,age){
   if(AGE_ADULT_ONLY.indexOf(what)<0)return true;
   return c==='adult';
 }
+function ageStoreRead(r){
+  const lo=r&&Number.isFinite(r.lower)?r.lower:null, up=r&&Number.isFinite(r.upper)?r.upper:null;
+  if(lo==null&&up==null)return null;
+  if(up!=null&&up<=AGE_MIN)return{cls:'under',sixteen:false};
+  if(lo!=null&&lo>=AGE_ADULT)return{cls:'adult',sixteen:true};
+  return{cls:'minor',sixteen:lo!=null&&lo>=AGE_MIN};      // 16–17, or a wider range that does not reach 18
+}
 function ageClassNow(){
-  const rec=typeof CL==='function'&&CL()?CL().age:null;
-  if(rec&&rec.decl===false)return'under';
-  return ageClass(typeof ageNow==='function'?ageNow():null);
+  const rec=typeof CL==='function'&&CL()?CL().age:null, store=rec?rec.store:null;
+  if(rec&&(rec.decl===false||store==='under'))return'under';
+  const c=ageClass(typeof ageNow==='function'?ageNow():null);
+  return store==='minor'&&c!=='under'?'minor':c;
 }
 function ageBlocked(){return ageClassNow()==='under'}
 function ageMinorNow(){const c=ageClassNow();return c==='minor'||c==='under'}

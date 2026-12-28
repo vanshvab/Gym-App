@@ -62,8 +62,8 @@ function viewEndur(sc){
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
   parts.push(sportGo(sc,day),sportPlan(sc,day),calBlock(sc),plan.next);
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
-  if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
-    (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
+  if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
+    (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
   if(list.length)parts.push(endurWeek(list,sc),'<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
   if(sc!=='other')parts.push(formTiles(sc,1));
@@ -72,7 +72,7 @@ function viewEndur(sc){
   parts.push(exploredRow(sc));                                    // My map, a quiet extra under the rest (ui/screen-explored.js)
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),
-    uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
+    !garminOffered()?'':uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})].filter(Boolean)));
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
@@ -143,8 +143,10 @@ function viewEndurHist(p){
   if(body)h+=body+'</div>';
   return uiScreen({title:t('nd.'+sc)+' · '+t('nd.history'),body:sportIn(sc,'<div>'+h+'</div>')});
 }
-/* What is coming to a screen, said once, with no figure in it. */
+/* What is coming to a screen, said once, with no figure in it. Not in the store apps: a store takes no placeholders
+   (Ivan, 24 Dec). */
 function ndSoon(text){
+  if(storeApp())return'';
   return'<div class="card ndsoon"><b class="sm">'+esc(t('nd.soonT'))+'</b><p class="tiny muted">'+esc(text)+'</p></div>';
 }
 

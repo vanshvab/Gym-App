@@ -27,7 +27,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { randomHex } from './lib/crypto.js';
 import { blockBetween, discoverableSql, modRefusal, notHiddenSql, safetyTables } from './safety.js';
-import { sexualText } from './moderation.js';
+import { wordsRefused } from './moderation.js';
 import { canMessage } from './social.js';
 import { socialWithin } from './invite.js';
 import PS from '../public/js/domain/program-share.js';
@@ -53,7 +53,7 @@ function packOf(raw) {
   if (!pack) return { error: fail('share.empty') };
   const text = JSON.stringify(pack);
   if (text.length > PS.SHARE_MAX.chars) return { error: fail('share.big', 413) };
-  if (sexualText(PS.shareWords(pack).join(' \n '))) return { error: fail('text.sexual') };
+  const words = PS.shareWords(pack).map(wordsRefused).find(Boolean); if (words) return { error: fail(words) };
   return { pack, text };
 }
 const seenAs = (row, handle, name) => json({ id: row.id, pack: JSON.parse(row.pack), from: { handle, name: name || handle } });
@@ -66,7 +66,7 @@ export async function shareRoute(env, me, p, method, body, url, dep) {
     const held = await modRefusal(env, me); if (held) return held;
     const k = packOf(body.pack); if (k.error) return k.error;
     const line = String(body.body || '').replace(/\s+/g, ' ').trim().slice(0, 200) || PS.shareMeta(k.pack).name;
-    if (sexualText(line)) return fail('text.sexual');
+    const words = wordsRefused(line); if (words) return fail(words);
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(String(body.to || '').trim().toLowerCase()).first();
     if (!other) return fail('share.nobody', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);
