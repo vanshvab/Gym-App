@@ -19,7 +19,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m+': ':'')+'got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const PAGE={viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Europe/Oslo'};
 /* a person of 80 kg with sixty days of weigh-ins and nothing else */
-const WHO="ST.profile.sex='m';ST.profile.height=178;ST.profile.born=1990;ST.profile.bday='1990-05-01';ST.profile.bw=[];for(let i=60;i>=1;i--)ST.profile.bw.push({date:addDays(today(),-i),kg:80});";
+const WHO="ST.activities=ST.activities||[];ST.sessions=ST.sessions||[];ST.profile.sex='m';ST.profile.height=178;ST.profile.born=1990;ST.profile.bday='1990-05-01';ST.profile.bw=[];for(let i=60;i>=1;i--)ST.profile.bw.push({date:addDays(today(),-i),kg:80});";
 (async()=>{
   let P=await boot({lang:'en',seed:'lifter',clock:'2026-12-07T09:00:00+01:00',page:PAGE});
   if(!P){console.log('FAIL playwright is not installed');process.exit(1)}
@@ -60,7 +60,7 @@ const WHO="ST.profile.sex='m';ST.profile.height=178;ST.profile.born=1990;ST.prof
   });
   await P.close();
 
-  const LU="(function(){const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:4,repLow:6,repHigh:10}))});const m=newMeso({name:'LU',weeks:5,start:'2026-12-14',goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',['s_back_squat','s_romanian_deadlift','s_standing_calf_raise']),mk('Upper',['s_bench_press','s_barbell_row','s_overhead_press'])]});ST.mesos=[m];activateMeso(m);ST.sessions.push({id:'u1',mesoId:m.id,week:1,dayIdx:1,date:'2026-12-14',exercises:[]});})();";
+  const LU="(function(){const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:4,repLow:6,repHigh:10}))});const m=newMeso({name:'LU',weeks:5,start:'2026-12-14',goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',['s_back_squat','s_romanian_deadlift','s_standing_calf_raise']),mk('Upper',['s_bench_press','s_barbell_row','s_overhead_press'])]});ST.mesos=[m];activateMeso(m);ST.sessions.push({id:'u1',mesoId:m.id,week:1,dayIdx:1,date:'2026-12-14',dayName:'Upper',durationMin:60,entries:[{exId:'s_bench_press',sets:[0,1,2,3].map(()=>({done:true,w:60,reps:8,rir:2}))}]});})();";
   const gym=async n=>{P=await boot({lang:'en',seed:'none',clock:'2026-12-17T09:00:00+01:00',page:PAGE,state:WHO+LU+"calPut({date:addDays(today(),"+n+"),sport:'run',kind:'race',dist:10,name:''});save();"});pg=P.page;pg.on('pageerror',e=>errs.push(e.message));await run("TAB='train';NAV=[]")};
   await t('a start tomorrow and only Lower left: the gym\'s card is the day of rest and says why',async()=>{
     await gym(1);must(await pg.$('.hero.dy'),'ASSUMPTION BROKEN: no gym day card on Sport');

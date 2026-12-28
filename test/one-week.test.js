@@ -395,7 +395,7 @@ const gymLater=Y=>{
   ok(Y.wkoUndo(u)&&JSON.stringify(Y.stpOn('run').weeks)===was,'undo');
 };
 t('a gym program started after the plan: a recount is offered when it takes long and hard ones off the leg day and the day after',()=>gymLater(X));
-t('…proved: when the program is not looked at, the plan says nothing',()=>broken('the program is not looked at','start-plan.js',"wkoAsk(p,['gym','clash','turns','total'])","wkoAsk(p,['clash','turns','total'])",gymLater));
+t('…proved: when the program is not looked at, the plan says nothing',()=>broken('the program is not looked at','start-plan.js',"wkoAsk(p,['gym','clash','total'])","wkoAsk(p,['clash','total'])",gymLater));
 const meets=Y=>{
   person(Y,{});const a=RUN(Y,[1,3,6]), b=BIKE(Y,[1,2,4,6]), H=heavy(Y,a);let n=0,m=0;
   Y.prepEntries(b).filter(x=>x.date>=T&&x.date<=Y.addDays(T,27)&&x.kind!=='easy'&&x.kind!=='race').forEach(x=>Y.stpSwaps(b,x).forEach(o=>{
@@ -484,11 +484,14 @@ function turns(Y){
   eq(kms(b1),kms(b0),'the size of the ride weeks:');
   eq(Y.wkoTurns(Y.stpOn('run')),null,'asked again after yes:');
   ok(Y.wkoUndo(u),'nothing undone');eq(JSON.stringify([Y.stpOn('bike').weeks,Y.stpOn('run').weeks]),snap,'after Undo:');eq([Y.stpOn('bike').turns,Y.stpOn('run').turns],[false,false],'after Undo, agreed:');
+  /* the plan's page asks it after everything about health, a start and the week's size: here nothing else is open */
+  const pg=Y.stpAsk(Y.stpOn('run'));ok(pg&&pg.k==='turns','the plan page does not ask: '+JSON.stringify(pg&&pg.k));
   Y.wkoLeave(Y.wkoTurns(Y.stpOn('bike')));eq([Y.wkoTurns(Y.stpOn('bike')),Y.wkoTurns(Y.stpOn('run'))],[null,null],'after "as planned":');
 }
 t('a plan with no fast workout for weeks beside the other: asked once with what is and what would be; yes makes them take turns by week, Undo puts both back',()=>turns(X));
 t('…proved: when a plan that agreed keeps its fast work every week, both stand in one week',()=>broken('agreed turns are not kept','start-plan.js',"fastLeft=theirWeek?0:Math.max(0,","fastLeft=Math.max(0,",turns));
 t('…proved: when the weeks without fast work are not counted, nothing is asked',()=>broken('the dry weeks are not counted','one-week.js',"n=Math.max(dp,dq); if(n<WKO.DRY)return null;","n=0; if(n<WKO.DRY)return null;",turns));
+t('…proved: when the plan page leaves the question out, nobody is asked',()=>broken('the page does not ask','start-plan.js',"wkoAsk(p,['cut','pull','turns'])","wkoAsk(p,['cut','pull'])",turns));
 t('…proved: when Undo forgets the other plan, it stays changed',()=>broken('Undo forgets the other plan','one-week.js',"(u.more||[]).forEach(m=>{const o=prepGet(m.p);if(o&&o.v===m.v)prepRebuild(o.id,m.was)});","",turns));
 
 console.log('where the longest stands, said before the plan is made');
