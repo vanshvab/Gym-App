@@ -198,3 +198,17 @@ function exIconUse(k){
   exIconSprite();
   return '<svg viewBox="0 0 34 34" aria-hidden="true"><use href="#exi-'+k+'"/></svg>';
 }
+/* "When to see a doctor" (ui/screen-doctor.js): the signs of an injury, the call, and the row that leads there. */
+Object.assign(ICON,{
+"chest":"<path d=\"M12 20.5S3.5 15 3.5 9a4.5 4.5 0 0 1 8.5-2.1A4.5 4.5 0 0 1 20.5 9c0 6-8.5 11.5-8.5 11.5z\" /><path d=\"M7 11.5h2.7l1.6-3 2.2 5 1.3-2H17\" />",
+"bent":"<path d=\"M5 3v7l6 4v7M11 14l7-3\" />",
+"crack":"<path d=\"M13 2 7 12h5l-2 10 8-13h-5z\" />",
+"tingle":"<path d=\"M4 8c2-3 4 3 6 0s4 3 6 0 3 1 4 0M4 16c2-3 4 3 6 0s4 3 6 0 3 1 4 0\" />",
+"cold":"<path d=\"M12 2v20M4 7l16 10M20 7 4 17\" />",
+"noStep":"<path d=\"M8 3v9l-3 5v3h11l2-3-6-3V3M3 3l18 18\" />",
+"swell":"<path d=\"M9 2v5c-4 2-4 8 0 10v5M15 2v5c4 2 4 8 0 10v5\" />",
+"rise":"<path d=\"M3 17l6-6 4 4 8-9M15 6h6v6\" />",
+"temp":"<path d=\"M10 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0z\" />",
+"phoneCall":"<path d=\"M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z\" />",
+"aid":"<path d=\"M9 3.5h6V9h5.5v6H15v5.5H9V15H3.5V9H9z\" />"
+});

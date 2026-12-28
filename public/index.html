@@ -3554,6 +3554,51 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 }
 
 
+/* ---- learning the app (ui/guide.js, Vanshvab 28 Dec: «максимально інтуїтивно… Особливо для новачків», «маленьке,
+   непримітне… щоб не псувало дизайн») ----
+   The card «How to start» on Health, a tip the first time a screen is empty, and the tour over the tab bar. Monochrome:
+   the card is a tile like every other, the steps are rows, the tour is a dim layer with one tab lit and a bubble. ---- */
+.gd-card{background:var(--tile);border-radius:var(--r);padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3)}
+.gd-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap);margin:calc(var(--sp-2) * -1) 0}
+.gd-head h3{margin:0;font-size:20px;font-weight:700;color:var(--fg)}
+.gd-x{flex:none;width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--fg-2);border-radius:var(--r-sm);margin-right:calc(var(--sp-3) * -1)}
+.gd-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.gd-step{width:100%;min-height:var(--tap);display:flex;align-items:center;gap:var(--sp-3);border:0;background:none;padding:var(--sp-1) 0;text-align:left;color:var(--fg);font:inherit}
+.gd-step>svg{flex:none;color:var(--fg-3)}
+.gd-n{flex:none;width:28px;height:28px;border-radius:8px;background:var(--ctl);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--fg)}
+.gd-step.done .gd-n{color:var(--ok)}
+.gd-step.done .gd-l{color:var(--fg-2)}
+.gd-l{flex:1;min-width:0;font-size:16px;line-height:1.35}
+.gd-tourbtn{align-self:flex-start}
+.gd-foot{margin:0;font-size:13px;color:var(--fg-2)}
+.gd-page{margin-top:var(--sp-2)}
+.gd-tipwrap{margin:0 0 var(--sp-4)}
+.gd-tip{display:flex;align-items:flex-start;gap:var(--sp-3);background:var(--tile);border-radius:var(--r);padding:var(--sp-4)}
+.gd-tip .k-ic{flex:none}
+.gd-tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.gd-tb b{font-size:16px;color:var(--fg)}
+.gd-tb span{font-size:14px;line-height:1.4;color:var(--fg-2)}
+.gd-tip .gd-x{margin:calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0 0}
+.gd-help{color:var(--fg-2)}
+/* the 44 px tap stays, but the title row keeps its own height: the Health page does not move down while the ? is there */
+.k-trow>.gd-help{margin-block:calc((var(--tap) - 28px) / -2)}
+#gtour{position:fixed;inset:0;z-index:72}
+#gtour .gt-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:2px solid #fff;outline-offset:2px;pointer-events:none}
+#gtour .gt-dim{position:fixed;inset:0;background:rgba(0,0,0,.62)}
+#gtour .gt-bub{position:fixed;left:var(--sp-4);right:var(--sp-4);max-width:420px;margin:0 auto;background:var(--tile);border-radius:var(--r);padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#gtour .gt-bub.side{right:auto;width:340px;margin:0}
+#gtour .gt-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+#gtour .gt-t{margin:0;font-size:20px;font-weight:700;color:var(--fg)}
+#gtour .gt-n{font-size:13px;color:var(--fg-2);white-space:nowrap}
+#gtour .gt-s{margin:0;font-size:16px;line-height:1.4;color:var(--fg)}
+#gtour .gt-dots{display:flex;gap:6px;margin-top:var(--sp-1)}
+#gtour .gt-dots i{width:16px;height:4px;border-radius:1.5px;background:var(--line-strong)}
+#gtour .gt-dots i.on{background:var(--fg)}
+#gtour .gt-btns{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}
+#gtour .gt-btns .k-btn{flex:1}
+@media (prefers-reduced-motion:no-preference){#gtour .gt-bub{animation:gtIn .22s ease-out}#gtour .gt-hole{transition:left .25s,top .25s,width .25s}}
+@keyframes gtIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
 /* ---- hiding blocks, a screen in edit mode (ui/card-edit.js, Ivan 20 Dec: «одну на всю сторінку… редагувати
    кожен блок», «щоб воно не відволікало», «Обидва окей») ----
    One quiet «Edit screen» button at the page's end (Ivan, 21 Dec: «Я в кінці сторінки лишив би, мені здається»);
@@ -4725,6 +4770,10 @@ textarea{resize:vertical;min-height:76px}
 .rcing input{width:84px;flex:none;text-align:right}
 .rcing>.iconbtn,#rc_ph .k-row>.iconbtn{width:var(--tap);height:var(--tap);flex:none}
 .rcsum{display:flex;flex-direction:column;gap:var(--sp-1)}
+/* The own dish's card at the top (screen-food.js rcTop): empty until there is a part; the old lines quiet under the figures. */
+.rcd-top:empty{display:none}
+.rc-more{padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.rc-more>b{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
 /* The diary as meals (dayItems): a card per meal with food in it, the empty
    ones as one row of buttons. A held entry lifts and follows the finger; the
    card under it and the line where it would land are marked. */
@@ -5629,10 +5678,34 @@ html.kb body:not(.k-hasbar){padding-bottom:var(--kbroom,0px)}
    the bar stands on the pad (kit.js padOpen) — the keyboard's room left it floating 52 px over the pad (Water, 15 Dec). */
 html.kb.pad body{padding-bottom:var(--padh,0px)}
 html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
-.k-screen{display:flex;flex-direction:column;gap:var(--sp-4)}
+.k-screen{display:flex;flex-direction:column;--k-gap:var(--sp-4);gap:var(--k-gap)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
 .k-back{display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);margin-left:-12px;color:var(--fg);background:none}
+/* ---- Back, pinned (uiBackPin, ui/kit.js; Ivan, 28 Dec: «Всюди всі стрілочки назад мають бути закріплені при скролі»,
+   «в прямокутному шейпі з закругленими краями», «з прозорим бекграундом, таким самим заблюреним, як і меню. Тобто
+   завжди. Один стиль всюди») ----
+   Every Back is the tab bar's glass (.k-glass) in the icon buttons' rectangle, at rest and scrolled, and its box
+   starts at the content's edge. The strip that holds it has no height of its own, so nothing under it moves; its
+   negative margin hands back the one gap its parent puts after it (--k-gap). It sticks where it stands at rest
+   (--pintop: the status bar's clear line, never under 14 px), above the page and the status bar's fade. */
+:is(.k-back,.fs-back,.srchback,.chatback).k-glass{display:inline-grid;place-items:center;flex:none;width:var(--tap);height:var(--tap);padding:0;border:0;border-radius:var(--r-sm);margin-left:0;color:var(--fg)}
+/* the screen's own top (main's padding with the app bar hidden), so Back never moves when the page starts to scroll */
+:root{--pintop:max(14px,var(--topfree))}
+/* where the app bar stays on screen (a title, a mode switch, a pinned row), Back stops under it, at its fixed height */
+html:has(.appbar:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2))}
+html:has(.appbar.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2) + var(--prow) + var(--sp-2))}
+html:has(.appbar.hasseg:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--sp-2))}
+html:has(.appbar.hasseg.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--prow) + var(--sp-2))}
+html:has(.appbar.hasseg.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--sp-2))}
+html:has(.appbar.hasseg.haspin.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--prow) + var(--sp-2))}
+.k-pin{position:sticky;top:var(--pintop);z-index:21;height:0;margin-bottom:calc(-1 * var(--k-gap,0px));pointer-events:none}
+.k-pin>*{pointer-events:auto}
+.k-backsp{flex:none;width:var(--tap);height:var(--tap)}
+/* a Back alone on its row (uiBackRow): the strip is the row itself, 44 px, and only the button in it takes a tap */
+.k-pin.k-pinr{height:calc(var(--tap) + var(--sp-2));margin-bottom:0}
+/* a field the keyboard scrolls to stops under the pinned Back, not behind it */
+html:has(#view .k-pin){scroll-padding-top:calc(var(--pintop) + var(--tap) + var(--sp-2))}
 .k-titler{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
 .k-titler>.k-title{min-width:0}
 .k-title{margin:0;overflow-wrap:anywhere;font-size:var(--fs-2xl);font-weight:700;line-height:1.15}
@@ -6487,7 +6560,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 /* ---------- the first run (ui/screen-onboard-start.js), Ivan's A2 of 22 Dec ---------- */
 /* Violet is the gym's colour and says "gym" (Ivan, 23 Dec: «Не всюди має бути фіолетовий… Це акцентний для залу»): the days
    trained, the load bars, the muscle chosen and the gym's own icon. Surfaces, buttons and other icons are black and white. */
-.fs{--h:var(--accent);--ink:var(--accent-ink);--deep:oklch(from var(--acc-train) .44 .10 h);display:flex;flex-direction:column;gap:var(--sp-3)}
+.fs{--h:var(--accent);--ink:var(--accent-ink);--deep:oklch(from var(--acc-train) .44 .10 h);display:flex;flex-direction:column;--k-gap:var(--sp-3);gap:var(--k-gap)}
 :root[data-theme="light"] .fs{--deep:oklch(from var(--acc-train) .86 .07 h)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .fs{--deep:oklch(from var(--acc-train) .86 .07 h)}}
 .fs .h-stats{--h:var(--acc-stats)}
@@ -6714,12 +6787,12 @@ html:has(:where(#view) .langs),html:has(:where(#view) .langs) body{overflow:hidd
 }
 /* short phones (SE) */
 @media (max-height:700px){
-  .fs{gap:10px}.fs-h1{font-size:24px}.fs-n{font-size:38px}.fs-t{font-size:26px}.fs-cap .fs-t{font-size:21px}.fs-cap small{font-size:14px}.fs-week b{height:26px}
+  .fs{--k-gap:10px}.fs-h1{font-size:24px}.fs-n{font-size:38px}.fs-t{font-size:26px}.fs-cap .fs-t{font-size:21px}.fs-cap small{font-size:14px}.fs-week b{height:26px}
   .fs-home .fs-cards{min-height:330px}.fs-mini{min-height:120px}.fs-sw{--art:36px}.fs-sw>button:first-child{padding:12px 14px}
   .fs-tune{gap:8px}.fs-tune .fs-mini{min-height:138px;padding-bottom:6px}.fs-tune .fs-sw{--art:22px}.fs-tune .fs-sw>button:first-child{gap:4px;padding:10px 14px}.fs-tune .fs-tk{width:24px;height:24px;border-radius:8px}.fs-tune .fs-sw>.k-info{top:calc(var(--art) + 4px)}.fs-tune .fs-st b{font-size:17px}.fs-tune .fs-h1{font-size:20px}
 }
 /* ---------- the plan screens in the first run's look: a proposal (ui/screen-plan-look.js) ---------- */
-.lk{gap:14px;--acc:var(--acc-train)}
+.lk{--k-gap:14px;--acc:var(--acc-train)}
 .fs-week,.fs-bars,.fs-minis,.fs-dots,.lk-foc,.lk-mus{--h:var(--acc-train);--ink:#0A0A0B}
 :root[data-theme="light"] :is(.fs-week,.lk-foc,.lk-mus){--ink:#fff}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(.fs-week,.lk-foc,.lk-mus){--ink:#fff}}
@@ -7071,7 +7144,7 @@ html:has(.gf[data-step="open"]) nav.tabbar{display:none}
 .pro{--acc:var(--acc-train)}
 html:has(#view .pro){--nav-h:0px}
 html:has(#view .pro) nav.tabbar{display:none}
-.pro .k-screen{gap:0;padding-bottom:calc(var(--sp-6) + env(safe-area-inset-bottom,0px))}
+.pro .k-screen{--k-gap:0px;gap:0;padding-bottom:calc(var(--sp-6) + env(safe-area-inset-bottom,0px))}
 .pro .k-body{display:flex;flex-direction:column;gap:var(--sp-8)}
 .pro .k-head{position:relative;z-index:1}
 .pro p,.pro dl,.pro dd,.pro h2,.pro h3,.pro-ask p,.pro-ask dl,.pro-ask dd,.pro-ask h3{margin:0}
@@ -7855,6 +7928,24 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 .k-row>.dtf{flex:1;min-width:0}
 .daylink.bad>svg:first-child{color:var(--warn)}
 .k-icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--fg-2);border-radius:12px}
+/* When to see a doctor (ui/screen-doctor.js; Ivan, 28 Dec, by the picture). It has two calls at the foot and no tab bar. */
+html:has(#view .dct){--nav-h:0px}
+html:has(#view .dct) nav.tabbar{display:none}
+.dct .k-body{gap:14px}
+.dct-c{border-radius:26px;background:var(--tile);padding:20px 18px 8px}
+.dct-c :is(h3,p,ul){margin:0;padding:0}
+.dct-c h3{font-size:25px;letter-spacing:-.03em;line-height:1.1}
+.dct-c.now h3{color:var(--bad)}
+.dct-c p{margin:var(--sp-1) 0 10px;font-size:15px;line-height:1.35;color:var(--fg-2)}
+.dct-c li{list-style:none;display:flex;align-items:center;gap:14px;min-height:54px;font-size:17px;font-weight:600;line-height:1.25;border-top:1px solid var(--line)}
+.dct-c li svg{flex:none;opacity:.85;stroke-width:1.8}
+.dct-src{margin:var(--sp-1);font-size:13px;line-height:1.4;color:var(--fg-2)}
+.dct .k-bar{gap:10px;border:0;background:linear-gradient(transparent,var(--bg) 26%);padding-top:14px}
+.dct .k-bar>.k-btn{flex:1 1 auto;min-height:58px;border-radius:18px;padding-inline:var(--sp-3);font-size:17px;font-weight:700;text-decoration:none;gap:10px;white-space:nowrap}
+.dct .k-bar>.k-btn.dct-sos{flex:0 0 auto;min-width:138px;background:var(--bad);color:var(--bg)}
+.dct .k-bar>.k-btn:only-child{flex:1 1 auto}
+.dct .k-bar svg{flex:none;stroke-width:1.8}
+@media(max-width:374px){.dct .k-bar>.k-btn{font-size:15px;min-width:0}.dct-doc svg{display:none}}
 /* My body. Both views and all the detail crops share the body atlas. */
 .bp-grid,.bp-visual,.bp-keep,.bp-pair{display:grid;gap:var(--sp-4);min-width:0}
 .bp-grid{grid-template-columns:minmax(0,1fr);align-items:start}
@@ -8501,6 +8592,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/cycle.js"></script>
 <script src="js/data/strings/day.js"></script>
 <script src="js/data/strings/dist.js"></script>
+<script src="js/data/strings/doctor.js"></script>
 <script src="js/data/strings/dprog.js"></script>
 <script src="js/data/strings/draft.js"></script>
 <script src="js/data/strings/dsport.js"></script>
@@ -8514,6 +8606,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gear.js"></script>
 <script src="js/data/strings/gift.js"></script>
+<script src="js/data/strings/guide.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/ill.js"></script>
 <script src="js/data/strings/imp.js"></script>
@@ -8643,6 +8736,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/day.js"></script>
 <script src="js/data/tz-country.js"></script>
 <script src="js/domain/geo.js"></script>
+<script src="js/domain/doctor.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/act-merge.js"></script>
 <script src="js/domain/gear.js"></script>
@@ -8773,6 +8867,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/card-edit.js"></script>
+<script src="js/ui/guide.js"></script>
 <script src="js/data/eq-icons.js"></script>
 <script src="js/ui/muscle-icon.js"></script>
 <script src="js/data/body-figure.js"></script>
@@ -8854,6 +8949,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-gyms.js"></script>
 <script src="js/ui/screen-body-place.js"></script>
+<script src="js/ui/screen-doctor.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/screen-links.js"></script>
 <script src="js/ui/garmin-send.js"></script>
