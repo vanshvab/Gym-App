@@ -483,7 +483,7 @@ const rcpShopPic=it=>it.txt?uiPic('bag'):foodPic(rcpShopFood(it),32);
 function rcpShopRow(it,i){
   const on=recipeGot(it.key), a=rcpShopAmt(it), c=it.base&&it.g>0&&!it.n?recipeCount(it.base,it.g):null;
   const sub=[c?rcpT('recipes.u.'+c.word,{n:c.n}):'',it.from.map(rcpName).join(' · ')].filter(Boolean).join(' · ');
-  return'<div class="k-row rcp-ing rcp-ck rcp-shl'+(on?' on':'')+'">'+
+  return'<div class="k-row rcp-ing rcp-ck rcp-shrow'+(on?' on':'')+'">'+
     '<button type="button" class="rcp-tick" translate="no" aria-pressed="'+on+'" aria-label="'+esc(t('recipes.shopGot',{name:rcpShopName(it),amount:a||'—'}))+'" onclick="rcpShopGot('+i+',this)"><span class="rcp-box" aria-hidden="true">'+(on?icon('check',16):'')+'</span></button>'+
     '<button type="button" class="rcp-shopit" onclick="go(\'shopitem\',{k:'+esc(JSON.stringify(it.key))+'})">'+
       '<span class="k-pic">'+rcpShopPic(it)+'</span>'+
