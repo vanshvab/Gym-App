@@ -57,7 +57,7 @@ function dayHeavyNote(m,di,w){
   return{k:'warn',code:'dayheavy',t:t('coach.dayheavyT'),s:t('coach.dayheavyS',{n:heavy.length,max:MUSCLE_DAY_MAX}),items:heavy,unit:'',
     p:t('coach.dayheavyP',q),
     blocks:[{h:t('coach.dhvLimitH'),t:t('coach.dhvLimit',q)},{h:t('coach.dhvPlanH'),t:[t('coach.dhvPlan',q),t('coach.dhvHalf')]},
-      {h:t('coach.dhvWhyH',q),t:[t('coach.dhvRP'),t('coach.dhvStudy'),t('coach.dhvNippard'),t('coach.dhvPast')]},{h:t('coach.dhvDoH'),t:t('coach.dhvDo')}]};
+      {h:t('coach.dhvWhyH',q),t:[t('coach.dhvGuide'),t('coach.dhvStudy'),t('coach.dhvStrict'),t('coach.dhvPast')]},{h:t('coach.dhvDoH'),t:t('coach.dhvDo')}]};
 }
 
 /* ---------- the week as it will be ----------

@@ -302,7 +302,7 @@ function volBar(k,n,ind){
 }
 function volLegend(keys){
   return'<p class="vlegend tiny dim">'+esc(tr('Тонка дуга навколо — зона росту, від MEV до MAV. Повне кільце — MRV. «+» — непрямі сети, по пів.'))+'</p>'+
-    (keys.some(k=>MUS[k]&&MUS[k].prov)?'<p class="tiny dim" style="margin:-6px 0 10px">* Для шиї орієнтирів RP немає — це обережна стеля.</p>':'');
+    (keys.some(k=>MUS[k]&&MUS[k].prov)?'<p class="tiny dim" style="margin:-6px 0 10px">'+esc(t('train.neckNote'))+'</p>':'');
 }
 /* The plan is built; the next screen asks how it is run and is where it is
    started. Nothing is created here, so "back" from there returns to these

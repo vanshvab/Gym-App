@@ -80,7 +80,7 @@ t('the coach says it in both languages, with the day, the muscle, its sets and t
     /* 27 Dec, Ivan: «не зрозуміло, що є 12… звідки воно бере» — the sheet names the limit as recommended, how many over, and its sources */
     ok((lang==='en'?/^Recommended: up to 12 sets/:/^Рекомендовано: до 12 сетів/).test(n.p),lang+' limit first: '+n.p);
     ok(n.p.indexOf(String(A.volR(top.v-12)).replace('.',lang==='uk'?',':'.'))>=0,lang+' how many over: '+n.p);
-    ok(/RP Strength/.test(n.p)&&/(Nippard|Ніппард)/.test(n.p)&&/2025/.test(n.p),lang+' sources: '+n.p);
+    ok((lang==='en'?/a common guideline[^;]*8–12 sets[^;]*;.*2025.*stricter guideline is 6–8/:/поширеним орієнтиром[^;]*8–12 сетів[^;]*;.*2025.*суворіший орієнтир — 6–8/).test(n.p),lang+' sources: '+n.p);
     const x=A.explainTemplate(n); ok(A.explainable(n)&&x&&x.do.length===2&&x.do.every(d=>!/^coach\./.test(d)),lang+' why/what: '+JSON.stringify(x));
     /* 27 Dec, Ivan: «щоб його було легше сканувати… розділений на блоки» — limit, plan, why, what to do, each its own block */
     is(n.blocks.map(b=>b.h),lang==='en'?['Recommended','In your plan','Why 12','What to do']:['Рекомендовано','У твоєму плані','Чому 12','Що робити'],lang+' blocks');

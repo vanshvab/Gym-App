@@ -355,7 +355,7 @@ function phaseBody(){
     '<div class="sectitle">'+esc(t('food.phPace'))+'</div>'+phasePaceCard(w);
   if(cur&&cur.why&&cur.why.length)
     h+='<details class="why"><summary>'+esc(t('food.phWhy'))+'</summary>'+cur.why.map(y=>'<p>'+esc(y.t)+
-      '<span>'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</span></p>').join('')+'</details>';
+      '<span>'+esc(dietSrcLine(y.src))+'</span></p>').join('')+'</details>';
   h+=phaseDuration()+
     phaseHead('food.phCalc','calc')+
     '<div class="k-list phcalc"><label class="k-row"><span class="k-main"><span class="k-label">'+esc(t('food.phBf'))+'</span></span>'+
