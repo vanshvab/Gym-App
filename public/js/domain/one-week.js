@@ -27,7 +27,20 @@
 
 /* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
    that mean must be at least this much Load; how many days ahead a clash is looked for. @source S540 */
-const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14};
+const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2};
+/* The gym looks ahead (check 5 point 3, check 7 point 2: leg work was offered within three mornings of 72 of 74 starts,
+   and on the eve of the long run). What the legs are kept for: a start of today or of the next WKO.EVE days, or
+   tomorrow's planned long or hard run or ride. {date, sport, kind, mus} or null. Read off the calendar's own entries,
+   never off the gym forecast, which asks the gym's day choice and so would ask this again. */
+function wkoAhead(){
+  const T=today(), to=addDays(T,WKO.EVE), tm=addDays(T,1);
+  const l=calList().filter(x=>x&&!x.off&&!x.skip&&x.sport!=='gym'&&x.date>=T&&x.date<=to).map(x=>wkoPlan(x,'plan'))
+    .filter(r=>r.mus.some(k=>CARDIO_REST.LEGS.indexOf(k)>=0)&&(r.kind==='race'||r.date===tm&&(r.kind==='long'||r.kind==='hard')))
+    .sort((a,b)=>(b.kind==='race')-(a.kind==='race')||(a.date<b.date?-1:1));
+  /* a start of today that is already run is behind */
+  const r=l.find(x=>!(x.date===T&&calFacts(T,T).some(f=>f.sport===x.sport)));
+  return r?{date:r.date,sport:r.sport,kind:r.kind,mus:r.mus.filter(k=>CARDIO_REST.LEGS.indexOf(k)>=0)}:null;
+}
 
 /* ---------- one workout ---------- */
 const wkoGymMus=l=>[...new Set([].concat(...(l||[]).map(e=>((e&&exById(e.exId))||{}).pri||[])))];

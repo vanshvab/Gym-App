@@ -159,7 +159,7 @@ function spdChange(id){
 function spdSwapSheet(id){
   const x=calGet(id), p=x&&stpOn(x.sport); if(!p)return;
   sheet('<h3>'+esc(t('spd.swapT'))+'</h3>'+uiList(stpSwaps(p,x).map(r=>{const o=spdOf(p,r.x), km=o.km>0?spdKmOf(o.km,x.sport):'';
-    return uiRow({raw:true,cls:'wk-wrap',label:esc(calDate(r.x.date,1)+' · '+o.name),sub:[km,r.clash?spdT('spd.clash',x.sport):'',r.meets?t(r.meets.kind==='race'?'wko.meetsRace':'wko.meets',{day:calWd(r.meets.date),sport:wkaOther(x.sport,r.meets.date)}):''].filter(Boolean).map(esc).join('<br>'),chev:true,onclick:'spdSwapDo('+calArg(id)+','+calArg(r.x.id)+')'})})));
+    return uiRow({raw:true,cls:'wk-wrap',label:esc(calDate(r.x.date,1)+' · '+o.name),sub:[km,r.clash?spdT('spd.clash',x.sport):'',r.meets?t(r.meets.kind==='race'?'wko.meetsRace':r.meets.near?'wko.meetsNear':'wko.meets',{day:calWd(r.meets.date),sport:wkaOther(x.sport,r.meets.date)}):''].filter(Boolean).map(esc).join('<br>'),chev:true,onclick:'spdSwapDo('+calArg(id)+','+calArg(r.x.id)+')'})})));
 }
 function spdSwapDo(a,b){
   const was=stpSwap(a,b);closeSheet();render(); if(!was.length)return;

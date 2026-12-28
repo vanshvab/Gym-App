@@ -354,7 +354,8 @@ function stpBuild(o){
       if(s.k!=='easy'&&stpLeg(d,legs))s.leg=true;
       return s;
     });
-    if(end)slots.push(end);
+    /* the longest on a leg day or the day after is said like a hard one (check 7 point 4: 23 of 66 people had it, never marked) */
+    if(end){if(stpLeg(end.d,legs))end.leg=true;slots.push(end)}
     if(off.length&&!race)stpShort(off,from,Q,T,o,ref,(x,d)=>Math.min(lim(x),room(d)),step).forEach(([d,km])=>slots.push(stpSlot(sp,o.by,v,d,'easy',km,0)));
     slots.sort((a,b)=>a.d-b.d);
     /* the exact share of fast work, once the paces are known */
@@ -582,7 +583,9 @@ function stpSwaps(p,x){
   return all.filter(y=>y.prep.w===x.prep.w&&y.id!==x.id&&y.date!==x.date).sort(calOrder).map(y=>{
     const at=z=>z.id===x.id?y.date:z.id===y.id?x.date:z.date;
     /* what the swap meets in another sport: its long or hard one, or its start, on the new day of a long or hard one */
-    const meets=[x,y].map(m=>(hard(m)||m.kind==='long')&&busy[at(m)]?{date:at(m),kind:busy[at(m)],x:m}:null).filter(Boolean)[0]||null;
+    /* …or the day beside one (near): the same rule the plan is laid by */
+    const key=m=>hard(m)||m.kind==='long', on=[x,y].map(m=>key(m)&&busy[at(m)]?{date:at(m),kind:busy[at(m)],x:m}:null).filter(Boolean)[0]||null;
+    const near=on?null:[x,y].map(m=>{if(!key(m))return null;const d=[addDays(at(m),-1),addDays(at(m),1)].find(d=>busy[d]==='hard'||busy[d]==='long');return d?{date:d,kind:busy[d],x:m,near:true}:null}).filter(Boolean)[0]||null, meets=on||near;
     return{x:y,meets:meets,clash:[x,y].some(m=>all.some(z=>z.id!==m.id&&(hard(m)&&(hard(z)||z.kind==='long')&&dayGap(at(m),at(z))===1||hard(z)&&(hard(m)||m.kind==='long')&&dayGap(at(z),at(m))===1)))};
   });
 }

@@ -55,5 +55,6 @@ strings('wko',{
   longApart: ['Put them on different days','Розвести на різні дні'],
   /* a swap by hand */
   meets:     ['On {day} it meets a long or hard workout in {sport}.','{day}: збіг із довгим або важким тренуванням — {sport}.'],
+  meetsNear: ['It lands beside a long or hard workout in {sport} on {day}.','Стає поряд із довгим або важким тренуванням ({sport}, {day}).'],
   meetsRace: ['{day} is the day of your start in {sport}, or the day before it.','{day} — день твого старту ({sport}) або день перед ним.'],
 });

@@ -224,7 +224,8 @@ function coach(){
     below.sort((a,b)=>(b.of-b.v)-(a.of-a.v));
     const worst=below[0], groups=t('coach.groups',{n:below.length});
     say({k:'warn',code:'undermev',t:t('coach.undermevT'),s:t(running?'coach.undermevSRun':'coach.undermevSWk',{groups}),items:below,unit:'MEV',
-      p:t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
+      /* the diet rule holds sets (dietSetsRule): the advice is not "add" then (check 5 point 6: 1052 of 1586 coach days) */
+      p:(dietSetsRule()||{}).hold?t('coach.undermevPHold'):t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
         {muscle:worst.l,sets:t('coach.sets',{n:volR(worst.of-worst.v)})})+easyP(below)});
   }
 

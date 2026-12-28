@@ -81,15 +81,20 @@ function weekRecDay(m,w,now){
   const rec=muscleTiredness(now);
   /* A day whose movements the body blocks today goes behind one that can be trained (avoid.js). */
   const shut=i=>{const sl=m.days[i].slots||[];return typeof bodyBlocked==='function'&&sl.length?sl.filter(s=>bodyBlocked(s.exId)).length/sl.length:0};
+  /* The muscles tomorrow's long or hard run or ride, or a start of the next days, will need (domain/one-week.js
+     wkoAhead): a day that trains them goes behind one that does not, as a tired muscle does. */
+  const ah=typeof wkoAhead==='function'?wkoAhead():null, kept=i=>ah?dayMuscles(m,i).filter(k=>ah.mus.indexOf(k)>=0):[];
   let best=open[0], bestN=Infinity, bestT=[];
   open.forEach(i=>{
     const all=dayMuscles(m,i), tired=all.filter(k=>rec[k]),
-      share=(all.length?tired.length/all.length:0)+shut(i);
+      share=(all.length?(tired.length+kept(i).filter(k=>!rec[k]).length)/all.length:0)+shut(i);
     if(share<bestN){best=i;bestN=share;bestT=tired}
   });
   /* Why not the next day in plan order — said in one line on the home screen. */
   const first=open[0], because=best===first?[]:dayMuscles(m,first).filter(k=>rec[k]);
-  return{day:best,tired:bestT,passed:best===first?-1:first,because,sore:because.some(k=>rec[k]==='strong')};
+  /* ahead: what the legs are kept for, when the day passed over trains them (moved) or the day chosen still does (on) */
+  const moved=best!==first&&kept(first).length>kept(best).length, on=kept(best).length>0;
+  return{day:best,tired:bestT,passed:best===first?-1:first,because,sore:because.some(k=>rec[k]==='strong'),ahead:ah&&(moved||on)?Object.assign({moved:moved,on:on},ah):null};
 }
 
 /* ---------- rest days ----------

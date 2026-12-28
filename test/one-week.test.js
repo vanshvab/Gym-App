@@ -10,7 +10,7 @@
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
-  'wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
+  'wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 const T='2026-12-14';                                      // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -389,16 +389,19 @@ const gymLater=Y=>{
 t('a gym program started after the plan: a recount is offered when it takes long and hard ones off the leg day and the day after',()=>gymLater(X));
 t('…proved: when the program is not looked at, the plan says nothing',()=>broken('the program is not looked at','start-plan.js',"wkoAsk(p,['gym','clash','total'])","wkoAsk(p,['clash','total'])",gymLater));
 const meets=Y=>{
-  person(Y,{});const a=RUN(Y,[1,3,6]), b=BIKE(Y,[1,2,4,6]), H=heavy(Y,a);let n=0;
+  person(Y,{});const a=RUN(Y,[1,3,6]), b=BIKE(Y,[1,2,4,6]), H=heavy(Y,a);let n=0,m=0;
   Y.prepEntries(b).filter(x=>x.date>=T&&x.date<=Y.addDays(T,27)&&x.kind!=='easy'&&x.kind!=='race').forEach(x=>Y.stpSwaps(b,x).forEach(o=>{
     /* by hand: after the swap a long or hard ride stands on a day the run plan has its long or hard one */
     const hv=z=>z.kind!=='easy', exp=(hv(x)&&H[o.x.date])||(hv(o.x)&&H[x.date])||null;
-    eq(o.meets?o.meets.kind:null,exp,'swap of '+x.date+' and '+o.x.date);if(exp)n++;
+    /* …or, when it meets none on the day, on the day before or after one: said as "beside" */
+    const by=d=>H[Y.addDays(d,-1)]||H[Y.addDays(d,1)]||null, nr=exp?null:(hv(x)&&by(o.x.date))||(hv(o.x)&&by(x.date))||null;
+    eq(o.meets?[!!o.meets.near,!!o.meets.kind]:null,exp?[false,true]:nr?[true,true]:null,'swap of '+x.date+' and '+o.x.date);if(exp)eq(o.meets.kind,exp);if(exp)n++;if(nr)m++;
   }));
-  ok(n>0,'ASSUMPTION BROKEN: no swap meets the run plan');
+  ok(n>0&&m>0,'ASSUMPTION BROKEN: no swap meets the run plan on the day ('+n+') or beside it ('+m+')');
 };
 t('a swap by hand says what it meets in the other sport: the long or hard run already on that day',()=>meets(X));
 t('…proved: looking at one sport only, the swap onto the long run\'s day says nothing',()=>broken('one sport only','start-plan.js',"&&busy[at(m)]?{","&&0?{",meets));
+t('…proved: looking at the day itself only, a swap that lands beside the long run says nothing',()=>broken('the day beside is not looked at','start-plan.js',"meets=on||near;","meets=on;",meets));
 const stop=Y=>{
   const day=person(Y,{});const p=RUN(Y,[1,3,6]), x=Y.prepEntries(p).find(e=>e.date===day(3));ok(x,'ASSUMPTION BROKEN: no Thursday run');
   ok(Y.calMove(x.id,day(4)),'ASSUMPTION BROKEN: not moved');Y.save();
@@ -467,6 +470,56 @@ function longSay(Y){
 t('Sunday taken by the long ride: the run\'s longest goes elsewhere, Saturday is offered, and "both on Sunday" is kept as chosen',()=>longSay(X));
 t('…proved: when the choice is not carried into the plan, the long run leaves Sunday',()=>broken('the choice of the day is dropped','start-plan.js',"q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{}","{}",longSay));
 t('…proved: when the other plan is not looked at, nothing is said',()=>broken('the other plan is not read for the line','one-week.js',"B=stpBusyDays(wkoBusy(sport,stpFrom(),date)), was=","B=stpBusyDays({}), was=",longSay));
+
+console.log('the gym looks ahead');
+/* A person with a Lower / Upper program and nothing trained this week: by the order of the program today is Lower.
+   By the rule: a long or hard run tomorrow, or a start within two days, sends Lower behind Upper and says what the legs
+   are kept for; an easy run tomorrow, a long run the day after tomorrow, a start in three days and a swim change nothing. */
+function ahead(Y){
+  const set=put=>{Y.fresh(T);const S=Y.ST;S.profile.sex='m';S.profile.height=178;S.profile.bw=[{date:Y.addDays(T,-1),kg:80}];
+    const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:4,repLow:6,repHigh:10}))});
+    const m=Y.newMeso({name:'LU',weeks:5,start:T,goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',['s_back_squat','s_romanian_deadlift','s_standing_calf_raise']),mk('Upper',['s_bench_press','s_barbell_row','s_overhead_press'])]});
+    S.mesos=[m];Y.activateMeso(m);if(put)ok(Y.calPut(put),'ASSUMPTION BROKEN: the entry was not taken');Y.save();
+    const r=Y.weekRecDay(m,Y.mesoWeek(m));return[r.day,r.ahead?r.ahead.kind+(r.ahead.moved?' moved':''):'']};
+  const D=n=>Y.addDays(T,n);
+  eq(set(null),[0,''],'ASSUMPTION BROKEN: with nothing ahead today is not Lower:');
+  eq(set({date:D(1),sport:'run',kind:'long',dur:100,name:''}),[1,'long moved'],'a long run tomorrow:');
+  eq(set({date:D(2),sport:'run',kind:'race',dist:10,name:''}),[1,'race moved'],'a start in two days:');
+  eq(set({date:D(1),sport:'run',kind:'easy',dur:40,name:''}),[0,''],'an easy run tomorrow:');
+  eq(set({date:D(2),sport:'run',kind:'long',dur:100,name:''}),[0,''],'a long run in two days:');
+  eq(set({date:D(3),sport:'run',kind:'race',dist:10,name:''}),[0,''],'a start in three days:');
+  eq(set({date:D(1),sport:'swim',kind:'long',dur:60,name:''}),[0,''],'a long swim tomorrow:');
+}
+t('leg day goes behind when a long run stands tomorrow or a start within two days, and says why; an easy run, a swim or a start in three days change nothing',()=>ahead(X));
+t('…proved: when the gym does not look ahead, Lower is offered on the eve of the long run',()=>broken('the gym does not look ahead','week-flow.js',"(tired.length+kept(i).filter(k=>!rec[k]).length)/all.length","tired.length/all.length",ahead));
+
+console.log('the diet and the sets');
+/* A Lower / Upper program in its first week, quads and chest at one set a week (under MEV), three workouts done.
+   On maintenance the weekly report offers to add sets to both. On a fast cut (0.875 % a week, over the 0.75 line) the
+   diet rule holds sets, and the report offers none. */
+function setsUp(Y){
+  const ups=phase=>{person(Y,{gym:true,phase:phase,preset:'fast'});const m=Y.ST.mesos[0];Y.activateMeso(m);Y.save();
+    const f={volume:['quads','chest'].map(k=>({m:k,v:1,mev:Y.lm(k).mev,mrv:Y.lm(k).mrv})),sessions:{done:3},easy:[],to:'2000-01-01'};
+    return[].concat(...Y.weeklyDecisions(f).filter(d=>d.kind==='setsUp').map(d=>d.items.map(i=>i.m))).sort()};
+  eq(ups('maintain'),['chest','quads'],'ASSUMPTION BROKEN: on maintenance the report does not add sets:');
+  ok(Y.dietSetsRule()===null,'ASSUMPTION BROKEN: a diet rule on maintenance');
+  const c=ups('cut');ok((Y.dietSetsRule()||{}).hold,'ASSUMPTION BROKEN: the fast cut does not hold sets');eq(c,[],'on a fast cut:');
+}
+t('the weekly report never offers to add sets while the diet rule holds them; on maintenance it does',()=>setsUp(X));
+t('…proved: with the diet rule not asked, the report adds sets on a fast cut',()=>broken('the diet rule is not asked','weekly.js',"(dietSetsRule()||{}).hold?[]:f.volume","f.volume",setsUp));
+
+console.log('the longest beside a leg day');
+/* By the rule: the longest of a week that stands on a leg day of the gym program, or the day after one, carries the same
+   mark a hard workout there carries. Leg days are read off the plan's own record of the program (p.gym.legs); "the day
+   after" is worked out here. Every person with a gym program, both plans. */
+function legLong(Y){
+  let on=0;
+  PEOPLE.filter(P=>P.gym).forEach(P=>{person(Y,P);const M=made(Y,P);[M.run,M.bike].forEach(p=>{const legs=(p.gym||{}).legs||[], beside=d=>legs.some(x=>x===d||(x+1)%7===d);
+    p.weeks.forEach(w=>w.slots.forEach(s=>{if(s.k!=='long')return;if(beside(s.d))on++;eq(!!s.leg,beside(s.d),'person '+P.id+', week '+w.w+', the longest on weekday '+s.d+', leg days '+legs+':')}))})});
+  ok(on>=10,'ASSUMPTION BROKEN: too few long ones beside a leg day to prove anything: '+on);
+}
+t('the longest on a leg day or the day after is marked like a hard one there, and nowhere else',()=>legLong(X));
+t('…proved: marked as before, the longest beside a leg day says nothing',()=>broken('the longest is not marked','start-plan.js',"if(stpLeg(end.d,legs))end.leg=true;","",legLong));
 
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
