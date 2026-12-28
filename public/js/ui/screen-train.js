@@ -328,7 +328,7 @@ function trainBento(m,w){
     h+=illNow()?illCard(m,w,nextIdx):gymDayCard(m,w,nextIdx)+illRow();
   }else{
     h+='<div class="hero">'+
-      '<h3 style="margin:0;font-size:22px">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
+      '<h3 style="margin:0;font-size:calc(22px + 17px*(var(--ts,1) - 1))">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
       '<div class="tiny muted" style="margin-top:5px">'+(fin?'Час зібрати наступний.':'Усі '+planned+' '+exWord(planned)+' цього тижня зроблено.')+'</div>'+
       (fin?'<button class="btn block primary" style="margin-top:14px" onclick="go(\'how\')">Наступний блок</button>':'')+
       '</div>';

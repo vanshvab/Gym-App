@@ -3781,7 +3781,7 @@ html:has(#view .plr){--nav-h:0px}
 html:has(#view .plr) nav.tabbar{display:none}
 .k-screen:has(.plr)>.k-bar{border-top-color:transparent;background:var(--bg)}
 .k-screen:has(.plr)>.k-bar>.k-btn{min-height:58px;border-radius:18px;font-size:18px;font-weight:700}
-.k-screen:has(.plr-free)>.k-bar>.k-btn{min-height:72px;border-radius:20px;font-size:20px;flex:1 1 0}.k-screen:has(.plr-free)>.k-bar>#plt_lap{flex-grow:1.5}
+.k-screen:has(.plr-free)>.k-bar>.k-btn{min-height:72px;border-radius:20px;font-size:min(20px,5.3vw);flex:1 1 0}.k-screen:has(.plr-free)>.k-bar>#plt_lap{flex-grow:1.5}
 /* tiles changed */
 .plt-hb{min-width:var(--tap);height:var(--tap);padding:0 4px;border:0;background:none;color:var(--fg);font:inherit;font-size:17px;font-weight:600;white-space:nowrap}.plt-hb.go{color:var(--sport)}.plt-hb:disabled{color:var(--fg-3)}
 .plt-dim{opacity:.32}
@@ -6903,6 +6903,26 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ht-sub{font-size:var(--fs-sm);color:var(--fg-3);white-space:nowrap;overflow:hidden}
 .ht-tile[data-k="pain"]{height:auto;min-height:128px}
 .ht-tile[data-k="pain"] .ht-sub{white-space:normal;overflow-wrap:anywhere}
+/* Larger letters (ui/text-size.js): a tile grows and its words wrap instead of being cut. */
+html[data-text] .ht-tile{height:auto;min-height:128px}
+html[data-text] .ht-tile :is(.ht-lb,.ht-sub){white-space:normal;overflow-wrap:break-word}
+html[data-text] nav.tabbar,html[data-text] .logbar{--fs-xs:11px;--fs-sm:13px;--fs-md:15px;--fs-lg:17px}
+html[data-text] .k-row .k-label,html[data-text] .k-row .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+html[data-text] .bzg{height:auto;min-height:96px}
+html[data-text] .vcfoot{margin-top:var(--sp-6)}
+html[data-text] .rcp-bh{flex-wrap:wrap}
+html[data-text] .pxpbest{padding-right:12px}
+html[data-text] .pgwk{font-size:11px}
+html[data-text] .pro-pic{height:264px}
+html[data-text] .spl-r .d{font-size:14px}
+html[data-text] .se-exh .iconbtn{flex:none;min-width:var(--tap)}
+@media(max-width:380px){
+  html[data-text] .rcp-fig>span{font-size:var(--fs-xs)}
+  html[data-text] .mt-n{font-size:12px}
+  html[data-text] .k-bar .k-btn{padding-inline:8px}
+  html[data-text] .k-screen:has(.plr){font-size:15px;--fs-xs:11px;--fs-sm:13px;--fs-md:15px;--fs-lg:17px;--fs-xl:22px;--fs-2xl:28px;--fs-3xl:40px}
+  html[data-text] :is(.k-segrow>button,.seg button){padding-inline:6px}
+}
 /* While a tile is lifted the strip makes room for its shadow without moving anything: more padding, the same
    amount of negative margin, on top of what the strip has (htLift, ui/screen-health.js). */
 .ht-drag{scroll-snap-type:none}
@@ -9086,6 +9106,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/week-an.js"></script>
 <script src="js/data/strings/weekly.js"></script>
 <script src="js/data/strings/wipe.js"></script>
+<script src="js/data/strings/wko.js"></script>
 <script src="js/data/strings/wsend.js"></script>
 <script src="js/data/strings/year.js"></script>
 <script src="js/data/strings/zones.js"></script>
@@ -9186,6 +9207,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/start-own.js"></script>
 <script src="js/domain/start-free.js"></script>
 <script src="js/domain/start-adapt.js"></script>
+<script src="js/domain/one-week.js"></script>
 <script src="js/domain/weather.js"></script>
 <script src="js/domain/year-plan.js"></script>
 <script src="js/domain/workout-file.js"></script>
@@ -9368,6 +9390,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/sleep-fix.js"></script>
 <script src="js/ui/screen-learn.js"></script>
 <script src="js/ui/ready-hint.js"></script>
+<script src="js/ui/week-ask.js"></script>
 <script src="js/ui/night-offer.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/radar.js"></script>
@@ -9385,6 +9408,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-bfai.js"></script>
 <script src="js/ui/screen-draft.js"></script>
 <script src="js/ui/screen-profile.js"></script>
+<script src="js/ui/text-size.js"></script>
 <script src="js/ui/screen-gyms.js"></script>
 <script src="js/ui/screen-body-place.js"></script>
 <script src="js/ui/screen-doctor.js"></script>

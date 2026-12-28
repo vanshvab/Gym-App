@@ -3,6 +3,7 @@
 strings('train',{
   /* the logger's totals row in the app bar (logBarHtml) */
   lbMin:     ['Collapse workout', 'Згорнути тренування'],
+  sumTitle:  ['Workout summary', 'Підсумок тренування'],
   lbTime:    ['Time', 'Час'],
   lbSets:    ['Sets', 'Сети'],
   lbStim:    ['Stim. reps', 'Стим. повт.'],

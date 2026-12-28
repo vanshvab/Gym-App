@@ -274,8 +274,12 @@ function dailySeries(k,n,to,pick){
 }
 /* `at`: the day to read; left out, the newest day the watch measured. A day
    is read against the 30 days before it, so an old day is judged by what was
-   normal then. `stale`: the newest reading is more than a day old, so it says
-   nothing about today (audit F5: "Better take it easy" on 15 Dec from 3 Dec). */
+   normal then. `stale`: the newest reading is not today's, so it says nothing
+   about today (audit F5: "Better take it easy" on 15 Dec from 3 Dec; and from
+   the day before, while strength and the run plan treated today as unknown:
+   check 3 of 28 Dec). The verdict is the one every part of the app gives for
+   that morning (domain/one-week.js wkoReady); with too few readings that
+   have a usual for it, the card's own count stands. */
 function recoveryRead(at){
   const ds=dailyDates(); if(!ds.length)return null;
   const has=k=>{if(!at)return dailyLast(k);const x=dayRead(at);return x&&x[k]!=null?{date:at,v:x[k]}:null};
@@ -302,8 +306,12 @@ function recoveryRead(at){
   /* Two red signals, or short sleep with one more: an easy day. One signal:
      train as planned but keep the reps in reserve. Nothing: full session. */
   const sleepBad=M.some(m=>m.k==='sleep'&&m.lvl==='bad');
-  const verdict=(bad>=2||(sleepBad&&(bad+warn)>=2))?'easy':((bad+warn)>=1?'careful':'go');
-  return{date:last,age,stale:age>1,metrics:M,verdict};
+  const on=(typeof WKO_ON==='object'&&WKO_ON.verdict), one=on&&typeof wkoReady==='function'?wkoReady(last):null;
+  const verdict=one&&one.word?one.word:(bad>=2||(sleepBad&&(bad+warn)>=2))?'easy':((bad+warn)>=1?'careful':'go');
+  /* the reading of today's morning is said as the day's one verdict: rest while an illness is marked, and the real
+     number of today's strength sets (domain/one-week.js wkoDay) */
+  const day=on&&age===0&&typeof wkoDay==='function'?wkoDay():null;
+  return{date:last,age,stale:age>(on?0:1),metrics:M,verdict:day&&day.ill?'ill':verdict,sets:day&&!day.ill&&verdict!=='go'?day.sets:null,shared:!!(one&&one.word)};
 }
 
 /* ============================================================

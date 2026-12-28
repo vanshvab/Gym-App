@@ -92,6 +92,7 @@ interface   public/js/ui/shell.js
 interface   public/js/ui/form-draft.js
 interface   public/js/ui/account.js
 interface   public/js/ui/screen-profile.js
+interface   public/js/ui/text-size.js
 interface   public/js/ui/screen-day.js
 interface   public/js/ui/pulse-ui.js
 interface   public/js/core/view.js
@@ -311,6 +312,10 @@ brains      public/js/domain/explain.js
 brains      public/js/ui/screen-learn.js
 brains      public/js/ui/sore-checkin.js
 brains      public/js/ui/ready-hint.js
+brains      public/js/domain/one-week.js
+brains      public/js/ui/week-ask.js
+brains      public/js/data/strings/wko.js
+brains      test/one-week.test.js
 
 languages   public/js/core/lang.js
 languages   scripts/cyr-scan.js
