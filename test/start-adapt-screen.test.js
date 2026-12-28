@@ -30,6 +30,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     is(await say(),'The week. Tuesday: Intervals, not here any more. Wednesday: Intervals, new here, Strength. Thursday: Easy run. Friday: Strength. Sunday: Long run.');
     /* the strength of the day is the card's own word below as well */
     await has('#spdcard',/Strength day/);const w=await ev(()=>{const l=[...document.querySelectorAll('#spl_day .spm-d>div')].map(e=>Math.round(e.getBoundingClientRect().width));return[l.length,Math.max(...l)-Math.min(...l)<=1]});is(w,[7,true],'seven equal days');
+    await pg.setViewportSize({width:320,height:568});await wait();is(await ev(()=>[...document.querySelectorAll('#spl_day .spm-d b')].filter(b=>{const r=document.createRange();r.selectNodeContents(b);const t=r.getBoundingClientRect(), d=b.parentNode.getBoundingClientRect();return t.left<d.left+.5||t.right>d.right-.5}).map(b=>b.textContent)),[],'a day\'s name past its tile on the smallest phone');await pg.setViewportSize({width:390,height:844});await wait();
   });
   await t('one tap moves them to today: the card of the day, the calendar and the plan say the same, also after a reload',async()=>{
     await tap(btn('move'));is(await text('#spl_day'),null);is(await week(),['9 int','10 easy','13 long']);is(await plan(),await week());await has('#spdcard',/Intervals/);
