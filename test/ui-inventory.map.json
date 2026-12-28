@@ -1226,6 +1226,13 @@
   "block": "setId",
   "view": "як є"
  },
+ "adm-row|button|Family": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "adm-row|button|Health & cycle": {
   "tab": "me",
   "mode": null,
@@ -17634,6 +17641,13 @@
   "block": "family",
   "view": "як є"
  },
+ "nd-family|button|Shopping list": {
+  "tab": "food",
+  "mode": null,
+  "screen": "family",
+  "block": "family",
+  "view": "як є"
+ },
  "nd-family|button|Take back the link": {
   "tab": "food",
   "mode": null,
@@ -21674,6 +21688,13 @@
   "view": "як є"
  },
  "nd-recipe-shop0|button|Choose recipes": {
+  "tab": "food",
+  "mode": "shop",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-recipe-shop0|button|Share with family": {
   "tab": "food",
   "mode": "shop",
   "screen": "viewFood",
@@ -41833,6 +41854,13 @@
   "block": "settings",
   "view": "як є"
  },
+ "settings signed in|button|Family": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "settings signed in|button|Garmin Connect": {
   "tab": "me",
   "mode": null,
@@ -42107,6 +42135,13 @@
   "view": "як є"
  },
  "settings|button|Do not ask": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Family": {
   "tab": "me",
   "mode": null,
   "screen": "settings",
