@@ -115,7 +115,7 @@ t('the deployed settings and every fixed plan name Claude only', () => {
   const imp = /export const IMP_PLAN = \{([\s\S]*?)\n\};/.exec(rd('worker/import-ai.js'));
   ok(imp, 'IMP_PLAN is gone from worker/import-ai.js');
   is([...new Set((imp[1].match(/up:\s*'([a-z]+)'/g) || []).map(x => /'([a-z]+)'/.exec(x)[1]))], ['claude'], 'IMP_PLAN providers:');
-  const sup = rd('worker/supp-lookup.js').match(/up:\s*'([a-z]+)'/g) || [];
+  const sup = [...rd('worker/supp-lookup.js').matchAll(/aiAskImage\(env, me, '[a-z]+', ('[a-z]+')/g)].map(x => x[1]);
   ok(sup.length && sup.every(x => /'claude'/.test(x)), 'supp-lookup plan: ' + sup.join(', '));
   /* the phone names the label reader's model; it may only be Claude */
   const lm = /const LABEL_MODEL=\{([^}]*)\}/.exec(rd('public/js/ui/screen-food.js'));

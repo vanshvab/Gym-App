@@ -2,6 +2,17 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 28 Dec — Supplements without medicines (Ivan, 24 Dec: «ДОБАВКИ БЕЗ ЛІКІВ»; «Нагадування треба»)
+
+- **Gone for everybody:** the look-up of a name by AI, class facts and statuses, the injection form and the turn of sites
+  for new entries, the advice about losing weight on a medicine, ashwagandha and TUDCA in the ready list (`SUPPS_OLD`
+  only keeps an existing entry going). The label scan answers `{medicine:true}` for a medicine and reads nothing.
+- **Ending with a notice:** the combination check, the wellbeing diary and the turn of sites, only for entries that had
+  them. `domain/supp-safety.js`: `ST.supps.oldSeen` (first «Got it»), 30 days, `oldSeen2` in the last 7; off only after
+  both (S488). Screens `suppNotice`, `suppRecords`. When nobody has such entries any more, `stack.*` and `red.*` can go.
+- **Never stopped:** reminders, ticks, stock, export. `test/supp-safety.test.js` compares the plan before and after.
+- **Open:** whether stock counting goes for medicines too; iron and melatonin in the list; limits for 16–17.
+
 ## 25 Dec — The year plan (Ivan, of the picture: «Дуже кайфово»)
 
 - **What:** up to six food periods in a chain (`domain/year-plan.js`, `ui/screen-year.js`, `data/strings/year.js`). Opened

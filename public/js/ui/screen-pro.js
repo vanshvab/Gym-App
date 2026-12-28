@@ -45,7 +45,7 @@ function proNone(why){
 }
 /* Said only where the person came for the thing itself. A verdict, a report, a swap or a draft made by the app's own
    rules is whole without AI, so nothing is said to be missing there. */
-const PRO_NOTE={label:'pro.labelNoApp',supp:'pro.noneSupp',bodyfat:'pro.noneFat'};
+const PRO_NOTE={label:'pro.labelNoApp',bodyfat:'pro.noneFat'};
 const proNote=feat=>PRO_NOTE[feat]?'<p class="k-sub wk-src" data-pro-none="'+feat+'">'+esc(t(PRO_NOTE[feat]))+'</p>':'';
 function viewProStore(){
   const m=proState(), v=proNow(), say=x=>'<p class="pro-now" id="pro_now" data-state="'+(v?v.k:'none')+'"><b>'+esc(x)+'</b></p>';
@@ -180,7 +180,7 @@ function proStatsMark(){
 /* ---------- the Pro label (uiPro, ui/kit.js) ---------- */
 /* One row under a rule-made answer: what the AI would add, and the way to the Pro screen. Nothing is taken away for
    it. `from`: the call that draws the sheet the row stands on, so Back returns to that sheet. */
-const PRO_MARK={explain:'pro.markWhy',weekly:'pro.markWeek',swap:'pro.markSwap',draft:'pro.markDraft',label:'pro.markLabel',supp:'pro.markSupp',bodyfat:'pro.markFat'};
+const PRO_MARK={explain:'pro.markWhy',weekly:'pro.markWeek',swap:'pro.markSwap',draft:'pro.markDraft',label:'pro.markLabel',bodyfat:'pro.markFat'};
 function proMark(feat,from){
   if(!proMarked(feat))return'';
   if(storeApp())return proNote(feat);
@@ -221,9 +221,6 @@ const proPairPic=()=>'<svg class="pro-pair" viewBox="0 0 260 150" fill="none" st
 /* A person's own sheet with three of their records in it: the letters and numbers of a sheet, a day, a movement, a load. */
 const proApiPic=()=>{const r=[['s_bench_press',100,1],['s_deadlift',140,3],['s_overhead_press',60,5]].map(x=>[exById(x[0]),x[1],x[2]]).filter(x=>x[0]);
   return'<div class="pro-sheet"><div><i></i><i>A</i><i>B</i><i>C</i></div>'+r.map((x,n)=>'<div><i>'+(n+1)+'</i><span>'+esc(fmtDateOf(LOC(),{day:'2-digit',month:'2-digit'}).format(new Date(addDays(today(),-x[2])+'T00:00:00')))+'</span><span>'+esc(exNameIn(x[0]))+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'};
-const proJarPic=()=>'<div class="pro-jar"><svg viewBox="0 0 92 132"><defs><linearGradient id="pro_jg"><stop offset="0" stop-color="#55555B"/><stop offset=".35" stop-color="#9A9AA2"/><stop offset="1" stop-color="#4A4A50"/></linearGradient>'+
-  '<linearGradient id="pro_jv"><stop offset="0" stop-color="#5B3BB4"/><stop offset=".35" stop-color="#7650E8"/><stop offset="1" stop-color="#5233A8"/></linearGradient></defs><rect x="22" y="4" width="48" height="22" rx="6" fill="url(#pro_jg)"/>'+
-  '<path d="M8 48q0-18 18-18h40q18 0 18 18v84H8z" fill="url(#pro_jg)"/><rect x="8" y="58" width="76" height="48" fill="url(#pro_jv)"/></svg><i'+(t('pro.suppX').length>7?' class="long"':'')+'>'+esc(t('pro.suppX'))+'</i></div>';
 /* A week as the report says it, with example numbers. */
 const proWeekPic=()=>'<div class="pro-week">'+[['pro.weekA','pro.weekAL'],['pro.weekB','pro.weekBL'],['pro.weekC','pro.weekCL']].map(x=>'<div><i>'+esc(t(x[0]))+'</i><span>'+esc(t(x[1]))+'</span></div>').join('')+'</div>';
 const proWhyPic=()=>'<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"><p><i>'+esc(t('pro.whyX'))+'</i><span>'+esc(t('pro.whyXL'))+'</span></p></div>';
@@ -259,7 +256,6 @@ function proList(){
     C('year','year',proYearplanPic,'pro.yearT','pro.yearD'),
     C('periods','periods',proPairPic,'pro.perT','pro.perD'),
     C('api','api',proApiPic,'pro.apiT','pro.apiD'),
-    C('supp','supp',proJarPic,'pro.suppT','pro.suppD'),
     /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
     ageMinorNow()?'':C('bodyfat','bodyfat',()=>'<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD')].join('');
   const G=[['pro.gTrain',

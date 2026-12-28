@@ -150,4 +150,8 @@ t('rule E, combined data: coffee from food and the pre-workout from Supplements 
   const back=JSON.parse(JSON.stringify(A.ST.supps.custom));
   is(back[0].ing,d.ing);is(back[0].srv,d.srv);
 });
+t('a photo of a medicine: nothing is read from it, whatever else the answer holds (Ivan, 24 Dec)',()=>{
+  const A=boot(DAY+'T12:00:00Z');
+  is(A.suppLabelRead('{"medicine":true,"name":"X","form":"tablet","serving":{"amount":1,"unit":"tablet"},"items":[{"k":"zinc","n":"Zinc","amt":10,"unit":"mg","sure":0.9}]}'),{medicine:true,items:[]});
+});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

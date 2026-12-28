@@ -204,7 +204,7 @@ public/
 | `domain/energy.js` | Доступна енергія: (зʼїдено − тренування понад спокій) / безжирова маса; витрати тренування з годинника, потужності або MET (Compendium 2011, код біля кожного числа); стан тихо / мало даних / мало / триває; виміряні тренування для підлоги калорій (docs/brain-spec.md §5) |
 | `domain/meal-windows.js` | Коли їсти — без міфу про анаболічне вікно |
 | `domain/supplements.js` | Лише добавки з доказами, лише обрані людиною |
-| `domain/supp-safety.js` | Шар безпеки своїх засобів: курований довідник статусів, червоні прапорці й протипоказання класу з джерелами, взаємодії в стеку, надто швидке схуднення. Без жодної дози |
+| `domain/supp-safety.js` | Чим завершується розділ для ліків: повідомлення за 30 днів і ще раз наприкінці, доти перевірка поєднань і щоденник лише для записів, що вже їх мали; потім старі записи для перегляду. Нагадувань не чіпає |
 | `domain/water.js` | Трекер води |
 | `domain/cycle.js` | Cycle forecast: next period, ovulation, fertile window, FIGO notes — from the person's own history |
 | `domain/bodyfat.js` | Жир за рулеткою (метод ВМС США) і поєднання з оцінкою за фото |
@@ -325,7 +325,7 @@ public/
 | `worker/body-ai.js` | Оцінка жиру за фото — лише за згодою, лише Claude |
 | `worker/food-fix.js` | Server side of `domain/food-crowd.js`: takes a correction with an opaque token (no account id stored), applies it for everyone once 3 agree, serves `GET food/fix`, owner rollback, daily sweep of old tokens |
 | `worker/retention.js` | The periods `privacy.html` states, kept by the cron for every table that has one: cached AI answers, expired sign-ins and codes, the under-18 note, old planned weeks |
-| `worker/supp-lookup.js` | «Знайти дані» про свій засіб: лише назва йде в Claude, кеш за назвою; будь-яке число у відповіді — відмова |
+| `worker/supp-lookup.js` | Етикетка добавки з фото: лише в Claude, кеш за картинкою; упаковку ліків не читає |
 | `worker/router.js` | Таблиця маршрутів `/api`: кожен маршрут каже `auth` (`public` / `optional` / `user`) і ліміт; `dispatch()` для всіх однаково — сесія → ліміт → тіло → обробник; 404, 405 з `Allow`. Сама таблиця `ROUTES` — у `index.js` |
 | `worker/admin.js` | Адмін-панель власника (`docs/team/specs/admin-panel.md`): `roleOf` із секрету `OWNER_USER_ID` (без секрету — нікого), рівень `auth:'owner'` у роутері з 404 як на неіснуючий шлях, свіжа сесія 12 год, журнал `admin_access` до будь-яких даних, зведення (люди, міста з N = 5, синхронізація, ШІ, Garmin, пуші), картка людини, дані здоров'я лише з причиною, експорт за ст. 15 зі списку `ERASE`; щоденні підсумки `admin_daily` (лише лічильники) для тренду «Активні 7 дн» |
 | `worker/billing.js` | OVERHUMAN Pro: `entitlement()` — the one answer to who has Pro and what it opens (`proFeatures`), launch and free periods, Stripe over fetch (checkout, portal, cancel, withdraw, signed webhook), the cron that finishes refunds and sends letters, the owner's grants |

@@ -42,7 +42,7 @@ function accPermV(k){
 }
 /* The AI features, in their groups (data/ai-feat.js AI_FEATS) and the body-fat estimate. */
 const ACC_AI=[['access.g.train',['explain','weekly','swap','draft']],
-  ['access.g.food',['label','supp']],['access.g.import',['import']]];
+  ['access.g.food',['label']],['access.g.import',['import']]];
 /* Each one's texts, as whole keys (test/strings.test.js reads them off the code). */
 const ACC_TXT={
   explain:{ic:'comment',title:'access.f.explain',foot:'access.explain.foot',sent:'access.explain.sent'},
@@ -50,11 +50,10 @@ const ACC_TXT={
   swap:{ic:'repeat',title:'access.f.swap',foot:'access.swap.foot',sent:'access.swap.sent'},
   draft:{ic:'meso',title:'access.f.draft',foot:'access.draft.foot',sent:'access.draft.sent'},
   label:{ic:'scan',title:'access.f.label',foot:'access.label.foot',sent:'access.label.sent'},
-  supp:{ic:'pill',title:'access.f.supp',foot:'access.supp.foot',sent:'access.supp.sent'},
   import:{ic:'download',title:'access.f.import',foot:'access.import.foot',sent:'access.import.sent'}};
 const accAllOff=()=>typeof aiAllOff==='function'&&aiAllOff();
 function accBfOn(){return!!(ST.settings&&ST.settings.bfAiOn===true)}
-/* How many of the eight are on, for the row on the list. */
+/* How many of them are on, for the row on the list. */
 function accAiCount(){return AI_FEATS.filter(accFeatOn).length+(accBfOn()?1:0)}
 /* What a feature's switch shows. Reading programs with AI is asked before its first use and
    shares its record with Settings › Private (data/ai-feat.js): unanswered, both show it off. */
@@ -128,17 +127,17 @@ function accAiFlip(k,on){
 }
 function accAiImportOn(){aiFeatSet('import',true);render()}
 /* Turning everything off asks once (Ivan, 23 Dec: «застереження та рекомендації, де варто лишити… і потім вимкнути
-   усюди і лишити рекомендовані»). Recommended are the three whose work is done by hand without AI: reading a program or
-   a file, a label, a supplement's name. The rest have the app's own rules behind them. */
-const ACC_AI_KEEP=['import','label','supp'];
+   усюди і лишити рекомендовані»). Recommended are the two whose work is done by hand without AI: reading a program or
+   a file, and a label. The rest have the app's own rules behind them. */
+const ACC_AI_KEEP=['import','label'];
 function accAiOffSheet(){
   sheet('<h3>'+esc(t('access.off.q'))+'</h3>'+uiStack('<p class="sm">'+esc(t('access.off.what'))+'</p>',
-    uiList(ACC_AI_KEEP.map(k=>uiRow({raw:true,cls:'wk-wrap',pic:stTile(ACC_TXT[k].ic),label:esc(t(ACC_TXT[k].title)),sub:esc(t({import:'access.off.import',label:'access.off.label',supp:'access.off.supp'}[k]))})),t('access.off.keepT')),
+    uiList(ACC_AI_KEEP.map(k=>uiRow({raw:true,cls:'wk-wrap',pic:stTile(ACC_TXT[k].ic),label:esc(t(ACC_TXT[k].title)),sub:esc(t({import:'access.off.import',label:'access.off.label'}[k]))})),t('access.off.keepT')),
     '<p class="sm muted">'+esc(t('access.off.rest'))+'</p>',
     uiBtn(t('access.off.keep'),'accAiKeep()','',' id="aikeep"'),uiBtn(t('access.off.all'),'accAiOffAll()','',' id="aioff"')));
 }
 function accAiOffAll(){closeSheet();accConsent('ai',false)}
-/* Only the three stay on, each a decision of its own; the account's consent stays given. Reading programs, when it was
+/* Only those stay on, each a decision of its own; the account's consent stays given. Reading programs, when it was
    never allowed, is asked for in the same sheet by its own question. */
 async function accAiKeep(){
   if(accBfOn())bfaiOff();

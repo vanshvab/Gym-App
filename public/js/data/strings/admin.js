@@ -212,7 +212,6 @@ strings('admin',{
   itSwap:     ['Picks a swap', 'Добирає заміну вправи'],
   itDraft:    ['Drafts the next block', 'Складає чернетку блоку'],
   itLabel:    ['Label from a photo', 'Етикетка з фото'],
-  itSupp:     ['Supplement by its name', 'Добавка за назвою'],
   itFat:      ['Body fat from photos', 'Відсоток жиру з фото'],
   itProg:     ['More programs', 'Більше програм'],
   itProgN:    ['Free plan: up to {n}', 'Безкоштовно: до {n}'],

@@ -119,14 +119,14 @@ t('N13: the magnesium card offered up to 400 mg, above the 250 mg supplemental l
   const n=A.suppNotes().find(x=>x.id==='magnesium'&&x.k==='warn');
   ok(n&&/up to 400 mg/.test(n.p)&&/250 mg a day/.test(n.p),n&&n.p);
 });
-t('N13: iron 100 mg with no word about a prescription — the card says "as prescribed" and 100 mg is named above the 45 mg limit',()=>{
+t('N13: iron 100 mg with no word about a prescription — the card says "as a doctor advises" and 100 mg is named above the 45 mg limit',()=>{
   const A=ivanWeek();
   const fe=A.SUPPS.find(x=>x.id==='iron');
-  is(A.suppTx(fe.dose),'as prescribed by a doctor');
-  ok(/no more than 45 mg/.test(A.suppTx(fe.why)),'the why names the limit');
+  is(A.suppTx(fe.dose),'as a doctor advises');
+  ok(/upper limit is 45 mg/.test(A.suppTx(fe.why)),'the why names the limit');
   A.suppEdit().stack.push({id:'iron',dose:'100 мг (1 таблетка)',time:'07:15',days:'all',auto:true});
   const n=A.suppNotes().find(x=>x.id==='iron');
-  ok(n&&n.k==='warn'&&/100 mg is above the 45 mg/.test(n.p),n&&n.p);
+  ok(n&&n.k==='warn'&&/100 mg is above the upper limit for iron, 45 mg/.test(n.p),n&&n.p);
 });
 t('N13: caffeine said "3–6 mg per kg" beside a fixed 200 mg — the text now says what the 200 is',()=>{
   const A=ivanWeek();

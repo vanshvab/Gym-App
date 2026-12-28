@@ -16,9 +16,12 @@
 
    Sources are summarised in NUTRITION.md style, not cited per pill here: the
    ISSN position stands on creatine (2017), caffeine (2021) and beta-alanine
-   (2015); citrulline from the 2020 meta-analysis of Trexler et al.; ashwagandha
-   from the 2021 systematic review of Lopresti; ZMA's testosterone claim did
-   not replicate (Koehler 2009) and is not made here.
+   (2015); citrulline from the 2020 meta-analysis of Trexler et al.; ZMA's testosterone
+   claim did not replicate (Koehler 2009) and is not made here.
+
+   No text here says that a supplement treats, prevents or fixes something, or
+   that it is safe for the reader (Ivan, 24 Dec: a section about supplements,
+   not about treatment; docs/ground-rules.md, section 2).
 
    Layer rule: files under domain/ and core/ never touch the DOM.          */
 
@@ -37,25 +40,22 @@ const SUPPS=[
    why:'supp.cat.baWhy',
    tip:'Щодня, розбити на 2–3 прийоми з їжею — менше поколювання.'},
   {id:'vitd',      g:'health',n:'Вітамін D3',         dose:'2000 МО',    at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Узимку на півночі майже в усіх нестача. Нестача — це слабкість, гірший імунітет і настрій; добавка прибирає саме нестачу, понад норму не дає нічого.',
-   tip:'Зранку з їжею, де є жир. Ідеально — перевірити рівень у крові.'},
+   why:'supp.cat.vitWhy',
+   tip:'supp.cat.vitTip'},
   {id:'omega3',    g:'health',n:'Омега-3',            dose:'1–3 г EPA+DHA', at:'meal', days:'all', effect:'chronic', on:'recovery',
    why:'supp.cat.omegaWhy',
    tip:'З їжею — менше відрижки й краще засвоюється.'},
   {id:'magnesium', g:'sleep', n:'Магній (гліцинат)',  dose:'supp.cat.mgDose', at:'bed',  days:'all',   effect:'acute', on:'sleep',
-   why:'Нестача часта в тих, хто багато потіє. У декого помітно покращує сон.',
+   why:'supp.cat.mgWhy',
    tip:'supp.cat.mgTip'},   // the top dose no longer above the supplemental upper limit, SUPP_MG_UL (audit N13)
   {id:'zma',       g:'sleep', n:'ZMA',                dose:'1 порція',   at:'bed',  days:'all',   effect:'acute', on:'sleep',
-   why:'Цинк + магній + B6. Тестостерон не піднімає (дослідження не підтвердились), але прибирає нестачу цинку й магнію; у декого кращий сон.',
+   why:'supp.cat.zmaWhy',
    tip:'Перед сном натщесерце. Не разом із молочним і кальцієм — вони заважають засвоєнню цинку.'},
-  {id:'ashwagandha',g:'sleep',n:'Ашваганда',          dose:'300–600 мг', at:'bed',  days:'all',   effect:'chronic', on:'sleep',
-   why:'Знижує стрес і кортизол, покращує сон; невеликий плюс до сили. Ефект за 4–8 тижнів.',
-   tip:'Увечері. Не при проблемах щитоподібної залози, вагітності чи заспокійливих — спершу лікар.'},
   {id:'melatonin', g:'sleep', n:'Мелатонін',          dose:'0,5–1 мг',   at:'bed',  bed:45, days:'all', effect:'acute', on:'sleep',
    why:'Допомагає швидше заснути й зсунути режим. Малої дози досить — більше не краще.',
    tip:'За 30–60 хвилин до сну.'},
   {id:'probiotic', g:'health',n:'Пробіотик',          dose:'за етикеткою', at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Травлення, особливо після антибіотиків. На силу й масу не впливає.',
+   why:'supp.cat.proWhy',
    tip:'Зранку з їжею.'},
   {id:'multi',     g:'health',n:'Мультивітаміни',     dose:'1 порція',   at:'breakfast', days:'all', effect:'chronic', on:'energy',
    why:'Страховка, коли раціон вузький, особливо на сушці. Не замінює їжу.',
@@ -107,60 +107,64 @@ const SUPPS=[
              https://www.ais.gov.au/__data/assets/pdf_file/0010/1000072/36194_Sport-supplement-fact-sheets-Carnitine-v2.pdf
            cognition in elderly with fatigue: two trials, same researchers
              https://www.alzdiscovery.org/cognitive-vitality/ratings-detail/acetyl-lcarnitine
-     TUDCA Nutricost: 250 mg, 1 capsule daily with 8–12 oz (240–350 ml) of water
+     TUDCA (in SUPPS_OLD now) Nutricost: 250 mg, 1 capsule daily with 8–12 oz (240–350 ml) of water
              https://www.iherb.com/pr/nutricost-tudca-250-mg-60-capsules/140772
            human benefit unclear, evidence mostly cells and animals (Examine)
              https://examine.com/faq/what-are-tudcas-main-benefits/
            effects in healthy adults unknown (ADDF Cognitive Vitality)
              https://www.alzdiscovery.org/uploads/cognitive_vitality_media/Tauroursodeoxycholic-Acid-Cognitive-Vitality-For-Researchers.pdf  */
   {id:'iron',      g:'health',n:'Залізо',             dose:'supp.cat.feDose', at:'wake', days:'all', effect:'chronic', on:'energy',
-   why:'supp.cat.feWhy',    // only as prescribed; no dose above the upper limit without one, SUPP_FE_UL (audit N13)
+   why:'supp.cat.feWhy',    // a doctor first, and the upper limit, SUPP_FE_UL (audit N13)
    tip:'Вранці натщесерце або між прийомами їжі, ковтати цілою з пів склянкою води, стоячи чи сидячи. Овочі, молочне, кава й чай — щонайменше через 2 години. Кальцій теж заважає засвоєнню. Через день засвоюється краще, ніж щодня — обговори це з лікарем.'},
   {id:'copper',    g:'health',n:'Мідь (хелат)',       dose:'2,5 мг (1 таблетка)', at:'meal', days:'all', effect:'chronic', on:'energy',
-   why:'Нестача міді рідкісна: норма 0,9 мг на день, а жінки з їжею отримують у середньому 1,1 мг. Довгий прийом великих доз цинку може знизити мідь і дати анемію.',
+   why:'supp.cat.cuWhy',
    tip:'1 таблетка на день, краще з їжею. Верхня межа — 10 мг міді на день з усіх джерел разом з їжею.'},
   {id:'bcomplex',  g:'health',n:'Вітаміни групи B',   dose:'2 капсули', at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Прибирає нестачу. Найчастіше бракує B12 тим, хто їсть мало тваринної їжі або зовсім її не їсть. У 2 капсулах 100 мг B6, а верхня межа в ЄС — 12 мг на день: від тривалих великих доз B6 страждають нерви, буває оніміння й поколювання.',
+   why:'supp.cat.bWhy',
    tip:'2 капсули на день з їжею. Оніміння чи поколювання в пальцях — зупинись і скажи лікарю.'},
   {id:'aces',      g:'health',n:'Вітаміни A, C, E + селен', dose:'2 капсули', at:'meal', days:'all', effect:'chronic', on:'energy',
    why:'У 2 капсулах 1000 мг вітаміну C (11 добових норм), 268 мг E (18 норм), бета-каротин і 100 мкг селену. У дослідженнях 1000 мг C й 235 мг E щодня: у молодих після силового слабшали сигнали росту в мʼязі, але маса за 10 тижнів не постраждала; при бігових тренуваннях мітохондрій у мʼязі додавалося менше; у чоловіків 60–81 року за 12 тижнів маса без жиру приросла на 1,4% проти 3,9% без вітамінів.',
    tip:'2 капсули на день під час їжі. Якщо мета — сила, маса чи витривалість, такі дози щодня під питанням: спитай лікаря, чи є в них потреба.'},
   {id:'alcar',     g:'health',n:'Ацетил-L-карнітин',  dose:'1000 мг (2 капсули)', at:'wake', days:'all', effect:'chronic', on:'energy',
-   why:'Здоровій людині карнітин з добавок не потрібен: тіло виробляє його само. Дослідження спортивних результатів суперечливі, а доказів на спалювання жиру немає. Мислення покращувалось у двох невеликих дослідженнях літніх людей із втомою, обидва від тих самих авторів.',
-   tip:'2 капсули на день, краще натщесерце.'},
-  {id:'tudca',     g:'health',n:'TUDCA',              dose:'250 мг (1 капсула)', at:'breakfast', days:'all', effect:'chronic', on:'recovery',
-   why:'Жовчна кислота. Майже всі дослідження — на клітинах і тваринах, тож користь для людей неясна, а для здорових дорослих — невідома.',
-   tip:'1 капсула на день зі склянкою води (240–350 мл). Про печінку більше скаже аналіз крові, ніж добавка.'}
+   why:'supp.cat.alcWhy',
+   tip:'2 капсули на день, краще натщесерце.'}
 ];
 const SUPP_G=[['train','Сила й тренування'],['sleep','Сон і відновлення'],['health','Здоровʼя']];
 const SUPP_ON={train:1,sleep:1,recovery:1,energy:1};      // what it is for; in words: supp.on_<id>
-/* The person's own entries — anything not in the list above, including a
-   prescription or a peptide. Nothing is suggested for them: no dose, no time,
-   no claim. They are logged and read for patterns like the rest, and the
+/* Left the ready list and its advice (Ivan, 24 Dec: «АШВАГАНДА й TUDCA: прибрати з готового каталогу й з порад … запис
+   і нагадування лишаються як власна добавка»). Kept only so that an entry somebody already has goes on exactly as it was: its name, the dose and time on the entry, the same reminder on the same days. It can
+   be changed or deleted, not added, and says nothing about itself. */
+const SUPPS_OLD=[
+  {id:'ashwagandha',old:true,g:'own',n:'Ашваганда',at:'bed',      days:'all',effect:'chronic',on:'sleep',   why:'',tip:''},
+  {id:'tudca',      old:true,g:'own',n:'TUDCA',    at:'breakfast',days:'all',effect:'chronic',on:'recovery',why:'',tip:''}
+];
+/* The person's own entries — anything not in the list above, under any name
+   they typed. Nothing is suggested for them: no dose, no time, no claim. They are logged and read for patterns like the rest, and the
    engine's targets and volume do not change because of them. */
 function suppCustom(){const s=ST.supps||{};return Array.isArray(s.custom)?s.custom:[]}
-const suppDef=id=>SUPPS.find(x=>x.id===id)||suppCustom().find(x=>x.id===id)||null;
+const suppDef=id=>SUPPS.find(x=>x.id===id)||SUPPS_OLD.find(x=>x.id===id)||suppCustom().find(x=>x.id===id)||null;
 const suppOwnClock=d=>!!d&&(d.custom||d.at==='own');
 /* ---------- your own: the schedule, the dose, the stock ----------
-   A person adds what they really take — a supplement the catalogue does not
-   have, or a medicine — and it has to hold what they really do: 2 mg once a
-   week is not "every day at 09:00". The record (ST.supps.custom, one per id,
+   A person adds what they really take, under any name, and it has to hold what
+   they really do: once a week is not "every day at 09:00". The record (ST.supps.custom, one per id,
    merged by id, removed only by a tombstone) carries:
      n        the name as typed
-     amount   the dose as a number, or null — left empty, it reads "from my
-              doctor" and the app never fills it in (screen-supps.js)
+     amount   the dose as a number, or null; the app never fills it in
      unit     SUPP_UNITS
-     form     SUPP_FORMS; an injection may rotate its site (rotate, si)
+     form     SUPP_FORMS_NEW; an entry from before 24 Dec may hold 'injection'
+              and the turn of its site (rotate, si), kept as recorded
      sched    {kind, start, every, days, on, off} — SUPP_KINDS below
      stock    {left} in the dose's unit, or null
      note     the person's own words
-     info     {cls, status} from the lookup (domain/supp-safety.js), or null
+     info     {cls, status}, only on an entry from before 24 Dec; nothing
+              writes a new one (domain/supp-safety.js)
      at       when the person last changed it: two devices editing the same
               record keep the newer one whole (CLAUDE.md, State)
    The times live on the stack entry beside it (times[], time = the first),
    as for a catalogue item, so the reminders and the day card read both alike. */
 const SUPP_UNITS=['mg','mcg','g','iu','ml','caps','tabs','drops','scoops'];
-const SUPP_FORMS=['capsule','tablet','powder','liquid','injection','drops','other'];
+const SUPP_FORMS_NEW=['capsule','tablet','powder','liquid','drops','other'];   // what can be chosen
+const SUPP_FORMS=SUPP_FORMS_NEW.concat('injection');                            // what a record may hold
 const SUPP_SITES=['abdL','abdR','thighL','thighR','armL','armR'];
 const SUPP_KINDS=['daily','every','weekdays','cycle','train','prn'];
 /* The keys of their words, written out whole so the string checks can see
@@ -215,7 +219,7 @@ function suppSaveCustom(o,id){
   const s=suppEdit(), list=suppCustom().slice(), i=id?list.findIndex(x=>x.id===id):-1;
   const was=i>=0?list[i]:null;
   const d=Object.assign({},was||{},{id:was?was.id:'c_'+uid(),n,amount,unit,form,sched,
-    rotate:form==='injection'&&!!o.rotate,si:was&&typeof was.si==='number'?was.si:-1,
+    rotate:form==='injection'&&!!(o.rotate===undefined?was&&was.rotate:o.rotate),si:was&&typeof was.si==='number'?was.si:-1,
     stock:left==null?null:{left:Math.round(left*1000)/1000},note:String(o.note||'').slice(0,200),
     info:o.info!==undefined?o.info:(was?was.info||null:null),
     custom:true,g:'own',days:sched.kind==='train'?'train':'all',
@@ -325,6 +329,7 @@ function suppLabelRead(text){
   if(a<0||b<=a)return null;
   let o;try{o=JSON.parse(s.slice(a,b+1))}catch(e){return null}
   if(!o||typeof o!=='object'||!Array.isArray(o.items))return null;
+  if(o.medicine===true)return{medicine:true,items:[]};   // a medicine's package is not read (Ivan, 24 Dec)
   const sure=typeof LABEL_SURE==='number'?LABEL_SURE:1;   // food-label.js loads first; without it every figure is to be checked
   const cf=v=>{const x=+v;return isFinite(x)?Math.max(0,Math.min(1,x)):1};
   const items=[];
@@ -342,7 +347,7 @@ function suppLabelRead(text){
   const svAmt=sv&&isFinite(+sv.amount)&&+sv.amount>0&&+sv.amount<100?+sv.amount:null;
   const serving=sv&&svAmt&&UNIT[sv.unit]?{amount:svAmt,unit:UNIT[sv.unit],g:isFinite(+sv.grams)&&+sv.grams>0&&+sv.grams<1000?+sv.grams:null}:null;
   const n=isFinite(+o.servings)&&+o.servings>0&&+o.servings<10000?Math.round(+o.servings):null;
-  const form=SUPP_FORMS.includes(o.form)?o.form:null;
+  const form=SUPP_FORMS_NEW.includes(o.form)?o.form:null;
   if(!items.length&&!nm)return null;
   const c=o.conf&&typeof o.conf==='object'?o.conf:{};
   return{name:nm||null,nameLow:!!nm&&cf(c.name)<sure,form,serving,servingLow:!!serving&&cf(c.serving)<sure,servings:n,items};
@@ -404,8 +409,7 @@ function suppIdeal(id,date){
   return hmStr(wake+45);                         // any: with breakfast, as a habit
 }
 function suppAdd(id){
-  const s=suppEdit(); if(!suppDef(id)||suppHas(id))return;
-  const d=suppDef(id);
+  const s=suppEdit(), d=suppDef(id); if(!d||d.old||suppHas(id))return;
   s.stack.push({id,dose:d.dose,time:suppIdeal(id),days:d.days,auto:true});
 }
 function suppRemove(id){const s=suppEdit();s.stack=s.stack.filter(x=>x.id!==id)}
@@ -495,7 +499,7 @@ function suppUsed(id,n){
     const per=def.amount!=null&&!/^(caps|tabs|drops|scoops)$/.test(def.unit)?def.amount:(def.amount||1);
     def.stock.left=Math.max(0,Math.round((def.stock.left-n*per)*1000)/1000);changed=true;
   }
-  if(def.rotate&&def.form==='injection'){
+  if(def.rotate&&def.form==='injection'&&typeof suppOldOn==='function'&&suppOldOn()){
     /* si is the last site used (−1: none yet). Forward it wraps round the
        list; back from the first one it returns to "none yet". */
     const L=SUPP_SITES.length, v=(typeof def.si==='number'?def.si:-1)+n;
@@ -506,7 +510,7 @@ function suppUsed(id,n){
 }
 function suppNextSite(id){
   const def=suppCustom().find(x=>x.id===id);
-  if(!def||!def.rotate||def.form!=='injection')return null;
+  if(!def||!def.rotate||def.form!=='injection'||typeof suppOldOn!=='function'||!suppOldOn())return null;   // ends with the notice (domain/supp-safety.js)
   return SUPP_SITES[((typeof def.si==='number'?def.si:-1)+1)%SUPP_SITES.length];
 }
 /* How long the stock lasts: what is left, in doses a day on average over the
@@ -532,7 +536,7 @@ function suppStock(id){
 const suppTx=v=>typeof v==='string'&&/^supp\.cat\.[A-Za-z]+$/.test(v)?t(v):v;
 /* Upper limits for what a supplement adds (audit N13; Ivan, 15 Dec: «ок»):
    magnesium from supplements 250 mg a day (EFSA; the US limit is 350 mg),
-   elemental iron 45 mg a day (US IOM) — over it only on a prescription.
+   elemental iron 45 mg a day (US IOM).
    @source S63 */
 const SUPP_MG_UL=250, SUPP_FE_UL=45;
 /* The largest milligram figure in a dose as typed: "200–400 мг" → 400. */
@@ -543,7 +547,7 @@ function suppMgTop(s){
   return m?Math.max.apply(null,m.map(Number)):null;
 }
 /* The dose as the person reads it: "2 мг", "2,5 мг", "1 капс."; the old
-   free-text dose as it was typed; empty when left to the doctor. */
+   free-text dose as it was typed; empty when none was typed. */
 function suppDoseText(id){
   const def=suppDef(id); if(!def)return'';
   if(!def.custom||def.unit==null){const x=suppMine().find(y=>y.id===id);return String(suppTx((x&&x.dose)||def.dose||''))}
@@ -571,13 +575,12 @@ function suppNotes(){
   if(has('vitd')&&has('omega3'))out.push({k:'cool',id:'vitd',t:'D3 і омега-3 разом',p:'Обидва засвоюються з жиром — зручно приймати разом із найситнішим прийомом їжі.'});
   if(has('creatine')&&has('caffeine'))out.push({k:'cool',id:'creatine',t:'Креатин і кофеїн',p:'Сумісні: давня теза, що кофеїн «гасить» креатин, на практиці не підтвердилась.'});
   /* A dose kept from the old catalogue (200–400 mg) or typed above the
-     supplemental limit is said, with the limit; iron over its limit only on a
-     prescription (audit N13). The dose stays the person's. */
+     supplemental limit is said, with the limit; for iron also to talk to a
+     doctor (audit N13). The dose stays the person's. */
   const mg=has('magnesium'), mgTop=mg&&suppMgTop(suppTx(mg.dose));
   if(mgTop>SUPP_MG_UL)out.push({k:'warn',id:'magnesium',t:t('supp.note.mgUlT'),p:t('supp.note.mgUl',{mg:mgTop,ul:SUPP_MG_UL})});
   const fe=has('iron'), feTop=fe&&suppMgTop(suppTx(fe.dose));
   if(fe)out.push({k:feTop>SUPP_FE_UL?'warn':'cool',id:'iron',t:t('supp.note.feT'),p:t(feTop>SUPP_FE_UL?'supp.note.feOver':'supp.note.fe',{mg:feTop,ul:SUPP_FE_UL})});
-  if(has('ashwagandha'))out.push({k:'cool',id:'ashwagandha',t:'Ашваганда',p:'Якщо приймаєш ліки для щитоподібної, від тиску чи заспокійливі — спершу лікар.'});
   return out;
 }
 

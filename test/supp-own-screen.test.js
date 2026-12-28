@@ -2,12 +2,11 @@
 
    Ivan, 7 Dec: "Reta, 2 mg, 09:00" was in fact 2 mg once a week, and the form
    could only say every day. Here the form is filled the way he would fill it:
-   an injection, 2 mg, every 7 days from today at 09:00, rotate the site,
-   10 mg in stock. Expected, by hand:
+   2 mg, every 7 days from today at 09:00, 10 mg in stock. (Since 24 Dec no
+   injection form and no turn of sites is offered: test/supp-safety-screen.) Expected, by hand:
      - saved and still there after a reload: every 7 days, 09:00, 2 mg, 10 left
-     - today is the start, so today's card has it, with "2 мг" and the first
-       site "Живіт ліворуч"; tomorrow's plan does not
-     - one tick: 10 − 2 = 8 left, the next site "Живіт праворуч"
+     - today is the start, so today's card has it, with "2 мг"; tomorrow's plan does not
+     - one tick: 10 − 2 = 8 left
      - "on weekdays" with no day picked is refused with a sentence, nothing saved
      - edited to 2.5 mg: same record, the tick kept
      - removed: gone from the list and the card, a tombstone left behind
@@ -31,12 +30,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   o.refusedCount=await p.value("suppCustom().length");
   o.toast=await p.page.evaluate(()=>{const e=document.querySelector('#island');return e?e.textContent:''});
   /* now the real thing */
-  await p.page.click('label:has(#so_form_injection)');
+  await p.page.click('label:has(#so_form_other)');
   await p.page.fill('#so_amt','2');
   await p.page.click('label:has(#so_kind_every)');
   await p.page.fill('#so_every','7');
   await p.page.fill('#so_t0','09:00');
-  await p.page.click('label:has(#so_rot_1)');
   await p.page.fill('#so_left','10');
   o.everyShown=await p.page.evaluate(()=>!document.querySelector('[data-for="every"]').classList.contains('sohide'));
   o.cycleHidden=await p.page.evaluate(()=>document.querySelector('[data-for="cycle"]').classList.contains('sohide'));
@@ -66,12 +64,12 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   t('Save stays hidden until something is typed',function(){ok(o.saveHidden)});
   t('"on weekdays" with no day picked is refused with a sentence, nothing saved',function(){is(o.refusedCount,0);ok(/хоча б один день/.test(o.toast),o.toast)});
   t('only the fields of the chosen schedule are shown',function(){ok(o.everyShown&&o.cycleHidden)});
-  t('a weekly injection is saved as filled in and survives a real reload',function(){
-    is(o.rec,{n:'Reta',amount:2,unit:'mg',form:'injection',kind:'every',every:7,start:true,times:['09:00'],left:10,rotate:true,at:true});
+  t('a weekly entry is saved as filled in and survives a real reload',function(){
+    is(o.rec,{n:'Reta',amount:2,unit:'mg',form:'other',kind:'every',every:7,start:true,times:['09:00'],left:10,rotate:false,at:true});
   });
   t('it is due today (the start) and not tomorrow',function(){is(o.dueTomorrow,false)});
-  t('today\'s card shows the dose and the first injection site',function(){is(o.card,'2 мг · Далі: Живіт ліворуч')});
-  t('a tick takes 2 mg off the 10 and moves the site on',function(){is(o.after,{left:8,site:'abdR'})});
+  t('today\'s card shows the dose and no injection site',function(){is(o.card,'2 мг')});
+  t('a tick takes 2 mg off the 10 ',function(){is(o.after,{left:8,site:null})});
   t('a redraw of the open form does not bring back the fields of another schedule',function(){ok(o.redrawHidden)});
   t('opening it again fills the form with what was saved',function(){is(o.prefill,{n:'Reta',amt:'2',every:'7',kind:'every'})});
   t('editing keeps the record and the tick; "2,5" with a comma is 2.5',function(){is(o.edited.n,1);is(o.edited.id,id);is(o.edited.amount,2.5);is(o.edited.done,1)});

@@ -525,23 +525,10 @@ main{padding-block:8px 44px;
 .soform .soaddt{align-self:flex-start;padding:0 var(--sp-3)}
 .soform .somsg{margin:0}
 .soform select,.soform textarea{font:inherit}
-/* the lookup's answer and the safety block, under the name */
-.soform .solookrow{display:flex}
-.soform .solook{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-2)}
-.soform .sobadges{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.soform .sobadge{padding:4px 10px;border-radius:6px;background:var(--ctl);font-size:var(--fs-xs);font-weight:600}
-.soform .sobadge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--fg)}
-.soform .sowhat{margin:0}
-.soform .sosafe{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-3);padding:var(--sp-4);border-radius:var(--r-sm);background:var(--ctl)}
-.soform .sosafe ul{margin:var(--sp-1) 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:var(--sp-1)}
-.soform .sosafe-red b{color:var(--bad)}
-.soform .sogrey,.soform .sored{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0}
+/* the diary of an entry from before 24 Dec */
+.soform .sored{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0}
 .soform .sored{color:var(--bad)}
-.soform .sosrc{display:flex;flex-direction:column;gap:var(--sp-1)}
-.soform .sosrc a{min-height:var(--tap);display:flex;align-items:center;color:var(--fg);text-decoration:underline}
 .soform .sofx.red.on{background:var(--bad);color:#fff}
-/* the lookup is a kit row: its icon at the rows' leading inset (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
-.soform .solookrow>.k-list{flex:1 1 auto}
 /* a picker in the form draws its chevron at a kit row's trailing inset, not the browser's, which sat on the edge (Ivan, 20 Dec) */
 .soform select{-webkit-appearance:none;appearance:none;padding-right:calc(var(--sp-4) + 18px);
   /* two strokes drawn with the text shade, so the chevron follows the theme: the kit's "down" at 14 px */
