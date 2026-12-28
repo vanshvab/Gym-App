@@ -7212,7 +7212,17 @@ html:has(#view .pro) nav.tabbar{display:none}
    and gives the room back, so a name keeps its line */
 .k-pro{flex:none;display:inline-block;padding:2px 8px;border-radius:8px;background:#7650E8;color:#fff;font-family:var(--font-display);font-size:var(--fs-sm);font-weight:700;line-height:1.35;letter-spacing:0}
 .k-pro.big{font-size:var(--fs-lg);padding:2px 9px}
-.k-pro.max,.k-named .k-pro.max.max{background:var(--fg);color:var(--bg)}
+.k-pro.max,.k-named .k-pro.max.max{position:relative;overflow:hidden;isolation:isolate;background-color:#7c46ee;background-image:var(--max-grad);color:#fff}
+/* Max (Ivan, 28 Dec, of three colours beside the violet Pro: «давай бі все-таки», violet into pink, after gold and silver were
+   «занадто»): its badge, and on the order page with Max chosen the picked card's edge, tick and saving, in --max-grad; a
+   quiet light passes over the badge, tick and saving every few seconds. Nothing moves with reduce-motion. */
+:root{--max-grad:linear-gradient(135deg,#5b3cf0 0%,#8a4ef0 50%,#c04fd6 100%);--max-line:#b25cf0}
+@keyframes k-max-sweep{0%{transform:translateX(-70%)}30%,100%{transform:translateX(70%)}}
+@media (prefers-reduced-motion:no-preference){
+.k-pro.max::after,.pro-order.is-max .pro-price[aria-checked="true"] em::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.38) 50%,transparent 58%);transform:translateX(-70%);animation:k-max-sweep 7.2s cubic-bezier(.45,.05,.25,1) infinite;pointer-events:none;z-index:1}}
+.pro-order.is-max .pro-price[aria-checked="true"]{box-shadow:inset 0 0 0 3px var(--max-line)}
+.pro-order.is-max .pro-price[aria-checked="true"] span>i{background-color:#7c46ee;background-image:var(--max-grad)}
+.pro-order.is-max .pro-price em{overflow:hidden;isolation:isolate;background-color:#7c46ee;background-image:var(--max-grad)}
 .k-probtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);margin-block:-12px;padding:0;background:none;color:inherit;touch-action:manipulation}
 .k-probtn:active .k-pro{opacity:.7}
 /* A person with Pro (Ivan, 25 Dec: «Рамку прибрати всім»): only the label right of the name, a little raised. The

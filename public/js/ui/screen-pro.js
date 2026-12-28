@@ -435,7 +435,7 @@ function proOrderBar(m){
 function viewProOrder(){
   const m=proState(), v=proNow();
   if(!signedIn()||!m||!v||!v.buy)return viewPro();
-  return'<div class="pro pro-order" id="pro_buy">'+uiScreen({body:proOrder(v,m),bar:proOrderBar(m)})+'</div>';
+  return'<div class="pro pro-order'+(proTierPick()==='max'?' is-max':'')+'" id="pro_buy">'+uiScreen({body:proOrder(v,m),bar:proOrderBar(m)})+'</div>';
 }
 function proPick(k,el){viewSet('pro.plan',k==='year'?'year':'month');haptic('tap');uiKeep(el,render)}
 function proWhoSet(k){viewSet('pro.who',k==='fam'?'fam':'me');haptic('tap');render()}
