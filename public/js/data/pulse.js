@@ -23,6 +23,8 @@ const pulseMs=()=>typeof msIsDue==='function'&&!(typeof onboardStep==='function'
 /* Everything that waits, all tabs together: the app icon's number. Which tab shows which part is
    tabNeeds (ui/pulse-ui.js), built from these same selectors. */
 const pulseTotal=()=>pulseOf('friends')+pulseOf('chats')+pulseOf('invites')+pulseMs();
+/* Whether speech is on for this app (worker/voice.js VOICE_ON), as the server last said. */
+const voiceShown=()=>signedIn()&&seenGet('voice')===1;
 let PULSEBUSY=false;
 /* At the start: the counts the server last gave this account, so «Needs you» stands from the first frame. */
 function pulseSeed(){const s=signedIn()?seenGet('pulse'):null;if(s)PULSE={requests:s.requests|0,unread:s.unread|0,invites:s.invites|0,last:null}}
@@ -35,6 +37,7 @@ async function pulse(){
   if(d.claude||d.advice)claudeTake(d);   // what Claude asked to add waits (data/claude-changes.js)
   const was=PULSE;
   PULSE={requests:d.requests|0,unread:d.unread|0,invites:d.invites|0,last:d.last||null};
+  seenSet('voice',d.voice===1?1:null);
   seenSet('pulse',{requests:PULSE.requests,unread:PULSE.unread,invites:PULSE.invites});
   const changed=was.requests!==PULSE.requests||was.unread!==PULSE.unread||was.invites!==PULSE.invites;
   /* What changed goes to whoever shows it (ui/pulse-ui.js): the banner, the

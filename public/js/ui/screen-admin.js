@@ -196,6 +196,7 @@ function viewAdmin(){
       uiRow({label:t('admin.sync'),sub:t('admin.syncSub'),pic:uiPic('repeat'),value:o.sync.stuck?fmtNum(o.sync.stuck):'',chev:1,onclick:"go('adminSec',{s:'sync'})"}),
       uiRow({label:t('admin.ai'),sub:t('admin.aiSub'),pic:uiPic('flash'),value:admUsd(o.ai.week.usd),chev:1,onclick:"go('adminSec',{s:'ai'})"}),
       uiRow({label:t('admin.pro'),sub:t('admin.proSub'),pic:uiPic('star'),chev:1,onclick:"go('adminPro')"}),
+      uiRow({label:t('admin.vt'),sub:t('admin.vtSub'),pic:uiPic('mic'),chev:1,onclick:"go('adminVoice')"}),
       uiRow({label:ADM_GARMIN,sub:t('admin.garminSub'),pic:uiPic('clock'),value:fmtNum(o.garmin.active)+' / '+fmtNum(o.garmin.cap),chev:1,onclick:"go('adminSec',{s:'garmin'})"}),
       uiRow({label:t('admin.push'),sub:t('admin.pushSub'),pic:uiPic('bell'),value:fmtNum(o.push.accounts),chev:1,onclick:"go('adminSec',{s:'push'})"}),
       uiRow({label:t('admin.reports'),pic:uiPic('warn'),value:fmtNum(o.reports.open),chev:1,onclick:'safReports()'}),

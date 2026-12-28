@@ -42,7 +42,7 @@ function accPermV(k){
 }
 /* The AI features, in their groups (data/ai-feat.js AI_FEATS) and the body-fat estimate. */
 const ACC_AI=[['access.g.train',['explain','weekly','swap','draft']],
-  ['access.g.food',['label','supp','say']],['access.g.import',['import']]];
+  ['access.g.food',['label','supp','say','voice']],['access.g.import',['import']]];
 /* Each one's texts, as whole keys (test/strings.test.js reads them off the code). */
 const ACC_TXT={
   explain:{ic:'comment',title:'access.f.explain',foot:'access.explain.foot',sent:'access.explain.sent'},
@@ -52,11 +52,14 @@ const ACC_TXT={
   label:{ic:'scan',title:'access.f.label',foot:'access.label.foot',sent:'access.label.sent'},
   supp:{ic:'pill',title:'access.f.supp',foot:'access.supp.foot',sent:'access.supp.sent'},
   say:{ic:'mic',title:'access.f.say',foot:'access.say.foot',sent:'access.say.sent'},
+  voice:{ic:'mic',title:'access.f.voice',foot:'access.voice.foot',sent:'access.voice.sent',to:'access.voice.to',kept:'access.voice.kept'},
   import:{ic:'download',title:'access.f.import',foot:'access.import.foot',sent:'access.import.sent'}};
+/* Speech has its row once the server has it on, or somebody already answered its question. */
+const accFeats=()=>AI_FEATS.filter(function(k){return k!=='voice'||voiceShown()||!!aiFeatRec('voice')});
 const accAllOff=()=>typeof aiAllOff==='function'&&aiAllOff();
 function accBfOn(){return!!(ST.settings&&ST.settings.bfAiOn===true)}
 /* How many of the eight are on, for the row on the list. */
-function accAiCount(){return AI_FEATS.filter(accFeatOn).length+(accBfOn()?1:0)}
+function accAiCount(){return accFeats().filter(accFeatOn).length+(accBfOn()?1:0)}
 /* What a feature's switch shows. Reading programs with AI is asked before its first use and
    shares its record with Settings › Private (data/ai-feat.js): unanswered, both show it off. */
 function accFeatOn(k){if(k!=='import')return aiFeatOn(k);const r=aiFeatRec(k);return!!(r&&r.on)}
@@ -151,7 +154,7 @@ async function accAiKeep(){
 }
 /* The row in Settings: AI has a place of its own there, as well as under Access and privacy. */
 function accAiSettingsRow(){
-  return stRow({ic:'flash',label:t('access.ai'),value:signedIn()&&accAllOff()?t('access.v.off'):t('access.v.ofN',{n:accAiCount(),all:AI_FEATS.length+1}),onclick:"go('accAi')",attr:'id="p_ai"'});
+  return stRow({ic:'flash',label:t('access.ai'),value:signedIn()&&accAllOff()?t('access.v.off'):t('access.v.ofN',{n:accAiCount(),all:accFeats().length+1}),onclick:"go('accAi')",attr:'id="p_ai"'});
 }
 
 function viewAccAi(){
@@ -161,7 +164,7 @@ function viewAccAi(){
     g.push(stGroup('',[switchRow(t('access.aiAll'),!!(c&&c.granted),'accAiAllS')],t(off?'access.aiAllOff':'access.aiAllOn')));
   }
   ACC_AI.forEach(function(gr){
-    g.push(stGroup(t(gr[0]),gr[1].map(function(f){
+    g.push(stGroup(t(gr[0]),gr[1].filter(function(f){return accFeats().indexOf(f)>=0}).map(function(f){
       return accAiRow(f,ACC_TXT[f].ic,t(ACC_TXT[f].title),!off&&accFeatOn(f),off);
     }),'',off?'st-dim':''));
   });
@@ -176,7 +179,7 @@ function viewAccAi(){
    location) or a fact (photos): it explains, and says where it is changed. */
 function accDef(k){
   if(AI_FEATS.indexOf(k)>=0){const r=aiFeatRec(k);
-    return{title:ACC_TXT[k].title,on:accFeatOn(k),fn:'accFeatS',at:r&&r.at,foot:ACC_TXT[k].foot,sent:ACC_TXT[k].sent,to:'access.ai.to',kept:'access.ai.kept',dim:signedIn()&&accAllOff()}}
+    return{title:ACC_TXT[k].title,on:accFeatOn(k),fn:'accFeatS',at:r&&r.at,foot:ACC_TXT[k].foot,sent:ACC_TXT[k].sent,to:ACC_TXT[k].to||'access.ai.to',kept:ACC_TXT[k].kept||'access.ai.kept',dim:signedIn()&&accAllOff()}}
   if(k==='sync'){const c=typeof consentOf==='function'?consentOf('sync'):null;
     return{title:'access.sync',on:!!(c&&c.granted),fn:'accSyncS',at:c&&c.at,decided:!!c,foot:'access.sync.foot',sent:'access.sync.sent',to:'access.sync.to',kept:'access.sync.kept'}}
   if(k==='research'){const r=typeof researchRec==='function'?researchRec():null;

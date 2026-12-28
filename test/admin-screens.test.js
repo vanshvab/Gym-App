@@ -119,7 +119,7 @@ function realState() {
   await t('every admin screen draws on the kit, nothing wider than the phone, no page error', async () => {
     const screens = [
       ["go('admin')", '.k-tgrid'], ["go('adminPeople')", '.k-chips'], ["go('adminPerson',{id:'" + pia.id + "'})", '.k-tgrid'],
-      ["go('adminWhy',{id:'" + pia.id + "',m:'health'})", '#adm_note'], ["go('adminLog')", '.k-list'], ["go('adminPro')", '.swrow'],
+      ["go('adminWhy',{id:'" + pia.id + "',m:'health'})", '#adm_note'], ["go('adminLog')", '.k-list'], ["go('adminPro')", '.swrow'], ["go('adminVoice')", '#vt_go'],
       ["go('adminSec',{s:'sync'})", '.k-list'], ["go('adminSec',{s:'ai'})", '.k-list'], ["go('adminSec',{s:'garmin'})", '.k-list'],
       ["go('adminSec',{s:'push'})", '.k-list'], ["go('adminSec',{s:'locations'})", '.k-list'],
     ];

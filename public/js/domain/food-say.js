@@ -15,6 +15,7 @@
      alts   the other foods it may be, best first
      part   the words that were heard beside the food and not understood
      need   what was said of the amount, kept until a food is chosen
+     near   the name was not heard as it is written: found by its sound, so the line shows what was heard
 
    How it reads. The day, the meal and the clock come out first. Commas and "and" cut the rest into pieces; dictation
    leaves them out, so a run of words is also cut where a number begins and where the words split best into foods
@@ -29,7 +30,7 @@ function sayVocab(l){
   if(SAYV[l])return SAYV[l];
   const D=FOOD_SAY[l], seq=function(s){return sayTok(s).map(function(x){return x.w})};
   const list=function(a){return(a||[]).map(seq).filter(function(x){return x.length})}, set=function(a){const o={};(a||[]).forEach(function(w){o[sayLow(w)]=1});return o};
-  const V={num:{},unit:[],join:set(D.join),with:set(D.with),less:set(D.less),skip:set(D.skip),not:set(D.not),half:set(D.half),soft:(D.soft||[]).map(foodFold),
+  const V={num:{},unit:[],join:set(D.join),with:set(D.with),less:set(D.less),skip:set(D.skip),not:set(D.not),half:set(D.half),soft:(D.soft||[]).map(foodFold),hard:(D.hard||[]).map(foodFold),
     ends:{'':1},halfAfter:list(D.halfAfter),halfTo:list(D.halfTo),halfPast:list(D.halfPast),at:set(D.at),am:list(D.am),pm:list(D.pm),hour:{},meal:{},day:{},plain:[]};
   D.ends.split(' ').forEach(function(e){V.ends[foodFold(e)]=1});
   Object.keys(D.num).forEach(function(k){V.num[sayLow(k)]=D.num[k]});
@@ -75,7 +76,7 @@ function sayNum(T,i,V,L){
   let k=i+1, last=n;
   for(;;){
     let v=word(k), a=0;
-    if(v==null&&L==='en'&&last>=100&&T[k]&&T[k].w==='and'&&word(k+1)!=null&&word(k+1)>1){v=word(k+1);a=1}
+    if(v==null&&last>=100&&T[k]&&T[k].w===(L==='en'?'and':L==='no'?'og':'')&&word(k+1)!=null&&word(k+1)>1){v=word(k+1);a=1}
     if(v==null)break;
     if(v===100&&last<10&&last>=1){n=last*100}
     else if(last===1&&L!=='uk'&&v>1){n=v}                     // "a couple", "et par"
@@ -151,7 +152,8 @@ function sayClock(when,now){
 function saySame(a,b,V){
   if(a===b)return true;
   let p=0; while(p<a.length&&p<b.length&&a[p]===b[p])p++;
-  return p>=3&&!!V.ends[a.slice(p)]&&!!V.ends[b.slice(p)];
+  /* the endings may begin alike too: «вареник-ів», «вареник-и» */
+  return p>=3&&!!V.ends[a.slice(p)]&&!!V.ends[b.slice(p)]||p>=5&&!!V.ends[a.slice(p-1)]&&!!V.ends[b.slice(p-1)];
 }
 /* Whether every word of the query is a word of the food, and the food is what the first of them names. */
 function sayFits(x,ws,V,joined){
@@ -315,7 +317,7 @@ function sayReadIn(text,L){
     if(V.join[x.w]||x.w==='&'){E.push({k:'cut'});i++;continue}
     const said=E.length&&E[E.length-1].k==='q'&&sayFind([x],V,memo);
     if(V.skip[x.w]&&!said){i++;continue}
-    x.soft=V.soft.some(function(s){const f=foodFold(x.w);return f.indexOf(s)===0&&(V.ends[f.slice(s.length)]||/^(\u043d|\u0435\u043d)/.test(f.slice(s.length)))});
+    x.soft=!V.hard.some(function(s){return foodFold(x.w).indexOf(s)===0})&&V.soft.some(function(s){const f=foodFold(x.w);return f.indexOf(s)===0&&(V.ends[f.slice(s.length)]||/^(\u043d|\u0435\u043d)/.test(f.slice(s.length)))});
     E.push({k:'w',x:x});i++;
   }
   const chunks=[[]];
@@ -349,13 +351,13 @@ function sayReadIn(text,L){
       const cut=sayCut(run,V,memo);
       let lost=[], beside=false, before=[];
       const adj=function(w){return L!=='uk'||/^[a-z]+$/.test(w.w)||/(\u0438\u0439|\u0456\u0439|\u043e\u0433\u043e|\u043e\u043c\u0443|\u043e\u0457|\u043d\u0430|\u043d\u0435|\u043d\u0443|\u043d\u043e\u044e|\u043d\u0456|\u043d\u0438\u0445|\u043e\u0432\u0430|\u043e\u0432\u0435|\u0441\u044c\u043a\u0430|\u0441\u044c\u043a\u0435)$/.test(w.w)};
-      const flush=function(){if(lost.length){const p=put(lost,null,need);if(need)need=null;p.words=lost.map(function(w){return w.w});lost=[]}};
+      const flush=function(){if(lost.length){const p=put(lost,null,need);if(need)need=null;p.words=lost.map(function(w){return w.w});p.miss=lost.filter(function(w){return w.raw});lost=[]}};
       for(let c=0;c<cut.length;c++){
         const p=cut[c], w=p.words[0];
         if(p.hit){
           if(lost.length&&lost.every(adj)){before=lost;lost=[]}else flush();
           const l=put(before.concat(p.words),p.hit,need,beside);need=null;beside=false;
-          if(before.length){l.part=before.map(function(y){return y.raw}).join(' ');before=[]}
+          if(before.length){l.miss=before.filter(function(w){return w.raw});l.part=before.map(function(y){return y.raw}).join(' ');before=[]}
           continue;
         }
         if(V.less[w.w]){flush();const nx=cut[c+1], pv=lines[lines.length-1];
@@ -370,6 +372,7 @@ function sayReadIn(text,L){
     }
   });
   /* What is not known here, but is one slip away from what is: offered as a question, never taken. */
+  lines.forEach(function(l){if(l.state==='none'&&L==='uk')sayEarLine(l,V,memo)});
   lines.forEach(function(l){
     if(l.state!=='none')return;
     const w=(l.words||[]).filter(function(y){return y.length>=3}); if(!w.length||w.length>2)return;
@@ -377,10 +380,96 @@ function sayReadIn(text,L){
     if(!s.fix||wordDist(q,foodFold(s.fix))>1)return;
     if(q.length<5&&foodFold(s.fix)[0]!==q[0])return;   // a short word beginning otherwise is another word
     const hit=sayFind(sayTok(s.fix),V,{mine:memo.mine});
-    if(hit){l.alts=hit.list.slice(0,3);l.state='ask'}
+    if(hit){l.alts=hit.list.slice(0,3);l.state='ask';l.near=true}
   });
   lines.forEach(function(l){delete l.words});
   return{lang:L,when:W0.when,lines:lines};
+}
+/* ---------- a word written as it was heard ----------
+   A recogniser writes the sound: «сирнеки», «греш ка», «кіфір». Two words are one to the ear when, with their endings
+   off, they are the same after the letters Ukrainian speech runs together are made one: и/і/е, о/а, г/х/ґ, в/ф/у, a
+   voiced and an unvoiced pair, a soft sign, a doubled letter. That match is taken, and the line says what was heard;
+   one more letter apart is only offered. */
+const SAY_EAR=[['[\u0449\u0447]','\u0448'],['\u0434\u0437','\u0437'],['\u0434\u0436','\u0436'],['[\u0456\u0457\u0435\u0454\u044d\u044b\u0451]','\u0438'],['[\u044f\u043e]','\u0430'],['\u044e','\u0443'],
+  ['[\u0491\u0445]','\u0433'],['[\u0444\u0432]','\u0443'],['\u0431','\u043f'],['\u0434','\u0442'],['\u0437','\u0441'],['\u0436','\u0448'],['[\u044c\u0439\u044a]',''],['(.)\\1+','$1']].map(function(p){return[new RegExp(p[0],'g'),p[1]]});
+const sayEar=w=>SAY_EAR.reduce(function(s,p){return s.replace(p[0],p[1])},w);
+function sayStem(w,V){for(let n=Math.min(4,w.length-3);n>0;n--)if(V.ends[w.slice(-n)])return w.slice(0,-n);return w}
+let SAYEARS=null;
+/* The names' words of the person's own foods and of the lists, by their sound: {ear: [word, …]}. */
+function sayEars(V,mine){
+  const add=function(o,x){
+    foodFold(String(x.name||'').split(',')[0]).split(' ').forEach(function(w){
+      if(w.length<4||!/^[\u0400-\u04ff]+$/.test(w)||V.with[w]||V.less[w])return;
+      const e=sayEar(sayStem(w,V)); if(e.length<3)return;
+      const l=o[e]||(o[e]=[]); if(l.indexOf(w)<0&&l.length<6)l.push(w)});
+    return o};
+  const n=FOOD_ALL.length;
+  if(!SAYEARS||SAYEARS.n!==n){SAYEARS={n:n,o:FOOD_ALL.reduce(add,{}),p:{},w:{}};FOOD_ALL.forEach(function(x){foodFold(x.name||'').split(' ').forEach(function(w){SAYEARS.w[w]=1})});V.plain.forEach(function(p){p[0].forEach(function(s){
+    if(s.length>=4){const e=sayEar(sayStem(s,V)), l=SAYEARS.o[e]||(SAYEARS.o[e]=[]);if(e.length>=3&&l.indexOf(s)<0)l.unshift(s);const w=sayEar(s);SAYEARS.p[w]=1;if(w!==e)SAYEARS.o[w]=[s].concat(SAYEARS.o[w]||[])}})})}
+  return[mine.reduce(add,{}),SAYEARS.o,SAYEARS.p];
+}
+/* The words not understood, with the word each sounds like: [{i, j, w}] places in the text. Two pieces are tried as one
+   first («греш ка»), with the neighbour even when the neighbour is a word by itself («сир ники»). */
+const sayWord=w=>!!(SAYEARS&&SAYEARS.w[w]);   // written so in the name of some food
+function sayEarFix(text,miss,V,mine){
+  const T=sayTok(text), maps=sayEars(V,mine).slice(0,2), out=[], used={};
+  const full=function(x){return sayEar(foodFold(x))};
+  const best=function(x,strict){
+    const f=full(x), e=sayEar(sayStem(foodFold(x),V)); if(e.length<3||!/^[\u0400-\u04ff]+$/.test(x))return null;
+    let r=null,top=9;
+    maps.forEach(function(m){(m[e]||[]).concat(m[f]||[],m[f.slice(0,-1)]||[]).forEach(function(w){
+      const g=full(w); let p=0;while(p<f.length&&f[p]===g[p])p++;
+      const d=f.length+g.length-2*p; if(d<top){top=d;r=w}})});
+    return r&&(strict?top===0||full(r).length>=5&&f.indexOf(full(r))===0&&f.length-full(r).length<2:top===0||e.length>=5&&top<=3||f.length>=5&&top<=1)?r:null};
+  miss.forEach(function(m){
+    const k=T.findIndex(function(x){return x.i===m.i}); if(k<0||used[k]||V.with[m.w]||V.less[m.w])return;
+    for(const p of [[k-1,k],[k,k+1]]){
+      const a=T[p[0]], b=T[p[1]];
+      if(!a||!b||a.sep||b.sep||used[p[0]]||used[p[1]]||b.i-a.j!==1||a.w.length+b.w.length<5||V.with[a.w]||V.less[a.w]||V.join[a.w])continue;
+      const w=best(a.w+b.w,true); if(w){out.push({i:a.i,j:b.j,w:w});used[p[0]]=used[p[1]]=1;return}
+    }
+    const w=best(m.w,false); if(w){out.push({i:m.i,j:m.j,w:w});used[k]=1}
+  });
+  return out.sort(function(a,b){return a.i-b.i});
+}
+/* The sentence read again with those words in it; what was heard stays on the line. */
+function sayHeard(text,V){
+  const A=sayReadIn(text,'uk'), miss=[].concat.apply([],A.lines.map(function(l){return l.miss||[]}));
+  /* a word taken for a rare food that sounds as an everyday one does: «сирнеки» is no cheese fondue */
+  const E=sayEars(V,[])[2];
+  sayTok(text).forEach(function(x){
+    if(x.sep||x.w.length<6||miss.some(function(m){return m.i===x.i}))return;
+    const w=foodFold(x.w), e=sayEar(w); if(V.plain.some(function(p){return p[0].some(function(s){return w.indexOf(s)===0&&V.ends[w.slice(s.length)]})}))return;
+    if([e,e.slice(0,-1)].some(function(k){return k.length>=5&&E[k]})&&!sayWord(w))miss.push(x)});
+  if(!miss.length)return A;
+  const F=sayEarFix(text,miss,V,sayMine()); if(!F.length)return A;
+  let s='', at=0; const map=[];                       // [place in the new text, place in the old, letters that are the same]
+  F.forEach(function(f){map.push([s.length,at,f.i-at]);s+=text.slice(at,f.i);f.n=s.length;s+=f.w;f.m=s.length;at=f.j});
+  map.push([s.length,at,text.length-at]);s+=text.slice(at);
+  const B=sayReadIn(s,'uk'), bad=function(R){return R.lines.filter(function(l){return l.state==='none'}).length};
+  if(bad(B)>bad(A))return A;
+  const old=function(p,end){for(const f of F)if(p>=f.n&&p<=f.m&&(p>f.n||!end))if(p<f.m||end)return end?f.j:f.i;
+    for(let k=map.length-1;k>=0;k--)if(p>=map[k][0])return map[k][1]+p-map[k][0];return p};
+  B.lines.forEach(function(l){
+    const a=l.from, z=l.from+l.said.length;
+    if(F.some(function(f){return f.n<z&&f.m>a}))l.near=true;
+    l.said=text.slice(old(a),old(z,true)).trim();l.from=old(a);
+  });
+  return B;
+}
+/* One sound off, in a word long enough to say so: offered, never taken. */
+function sayEarLine(l,V,memo){
+  const w=(l.miss||[]).map(function(y){return y.w}); if(!w.length||w.length>2)return;
+  const e=sayEar(sayStem(foodFold(w.join('')),V)); if(e.length<6)return;
+  let best=null;
+  sayEars(V,memo.mine).slice(0,2).forEach(function(m){for(const k in m)if(!best&&k[0]===e[0]&&Math.abs(k.length-e.length)<2&&k.length>=4&&sayOff1(e,k))best=m[k][0]});
+  const h=best&&sayFind([{w:best}],V,memo);
+  if(h){l.near=true;l.alts=h.list.slice(0,4);l.state='ask'}
+}
+/* One letter put in, left out or changed. */
+function sayOff1(a,b){
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i);
 }
 /* The language a text is in is not always the one chosen: Cyrillic is Ukrainian, and Latin letters are read in each of
    the two others, the first given winning a tie. */
@@ -390,7 +479,9 @@ function sayRead(text,langs){
   const T=sayTok(text).filter(function(x){return!x.sep});
   let best=ls[0], top=-1;
   ls.forEach(function(l){const n=sayKnows(T,sayVocab(l));if(n>top){top=n;best=l}});
-  return sayReadIn(String(text||''),best);
+  const R=best==='uk'?sayHeard(String(text||''),sayVocab('uk')):sayReadIn(String(text||''),best);
+  R.lines.forEach(function(l){delete l.miss});
+  return R;
 }
 /* How many of the words are words of this language's lists. */
 function sayKnows(T,V){

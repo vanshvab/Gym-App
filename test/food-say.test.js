@@ -107,7 +107,7 @@ const UK=[
  /* heard wrong: one slip is asked about, never taken */
  ['два яйця тос і кава','egg-boil=100 ?bread-w coffee~237'],
  ['гичка','*?'],
- ['малоко','?milk-2'],
+ ['малоко','milk-2~244'],
  /* no food in it */
  ['привіт як справи','-'],
  ['сьогодні гарна погода','-','0'],
@@ -327,4 +327,25 @@ t('more than one entry can hold is not taken as said',()=>{
   const l=c.sayRead('900 bananas',['en']).lines[0];if(!(l.q*l.o.ug<=5000))throw new Error('took '+l.q*l.o.ug+' g');
   const m=c.sayRead('40 kilos of rice',['en']).lines[0];eq([m.q*m.o.ug,m.guess],[158,true]);
 });
+/* What the screen teaches to say must itself be understood (data/food-say.js SAY_TIPS, shown while it listens). */
+t('every example shown while it listens is read whole: each food found, nothing asked, nothing misheard',()=>{
+  const bad=[];let n=0;
+  for(const l of ['uk','en','no'])for(const h of ['m','d','e']){eq(c.SAY_TIPS[l][h].length,5,l+h);
+    c.SAY_TIPS[l][h].forEach((p,i)=>{n++;const L=c.sayRead(p,[l]).lines, foods=p.replace(/^Hundre og femti /,'').replace(/ (with milk|med melk)$/,', milk').split(/, | й | і | and | og /).filter(x=>!/^(дві скибки|сто грамів|two slices|a hundred grams|to skiver|hundre gram|femti gram .*)$/i.test(x)&&!/^(Сто пʼятдесят|Hundre)$/.test(x)&&!/^A hundred$/.test(x)).length;
+      if(L.length!==foods||L.some(x=>x.state!=='ok'||x.near||x.part)||(i===0&&L[0].guess)||p.length>52)bad.push(l+h+' '+p+' → '+said(c,c.sayRead(p,[l])))})}
+  eq([n,bad],[45,[]]);
+});
+t('the owner\'s ten sentences, by hand',()=>{
+  const want={uk:['egg-boil~100 bread-w n13.079','chk-cook~200 buck-c','bX930252 sourcream','banana~59 kefir~243','bX469033 bread-w~25','rice-w-c~150','varenyky~380','almond~28 apple','egg-scr tomato cucumber','deruny d.tea'],
+    en:['egg-boil~100 bread-w coffee milk-2','chk-cook~200 buck-c','cottage honey','banana~59 kefir~243','rice-w-c bread-w~25','salmon-c~150','pb bread-w','almond~28 apple','egg-scr tomato cucumber','oats-c blueb d.tea']};
+  for(const l of ['uk','en'])c.VOICE_TEN[l].forEach((p,i)=>{const L=c.sayRead(p,[l]).lines, w=want[l][i].split(' ');
+    eq(L.map(x=>x.state==='ok'?id(x.o):x.state),w.map(x=>x.split('~')[0]),p);w.forEach((x,k)=>{const g=x.split('~')[1];if(g)eq(Math.round(L[k].q*L[k].o.ug),+g,p)})});
+});
+t('misheard Ukrainian lands on the food and is marked as heard',()=>{
+  for(const [x,w] of [['сто грамів греш ки','buck-c'],['сир ники','bX930252'],['вориники з картоплею','varenyky'],['кіфір','kefir'],['огірак','cucumber'],['памідор','tomato'],['борч','bX469033'],['дируни','deruny']]){
+    const L=c.sayRead(x,['uk']).lines;eq(L.map(l=>[l.state,id(l.o),!!l.near]),[['ok',w,true]],x)}
+  eq(c.sayRead('гарна погода',['uk']).lines.filter(l=>l.state==='ok').length,0,'talk that is not food');
+  eq(c.sayRead('огірок',['uk']).lines.map(l=>!!l.near),[false],'a word heard right is not marked');
+});
+t('a hundred and fifty in Norwegian is one number',()=>{const l=c.sayRead('hundre og femti gram laks',['no']).lines;eq(l.map(x=>[id(x.o),Math.round(x.q*x.o.ug)]),[['salmon-c',150]])});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exitCode=fail?1:0;

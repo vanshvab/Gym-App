@@ -4139,7 +4139,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-host .rc-pick,.rc-host .rc-sw,.rc-host .rc-r2:nth-child(n+6){display:none}
 .k-sub.rc-note{margin:0 0 var(--sp-3)}
 /* words for a screen reader alone: unseen by its clip, not by cutting the line */
-.rcs .vh{height:auto}
+.rcs .vh,.sytip .vh{height:auto}
 /* an iPhone SE: the same screens with less air */
 /* the photos of the year: one large, the months under it, and the screen they are chosen on */
 .rc-stage.y-photo{padding-bottom:var(--sp-3)}
@@ -5110,6 +5110,23 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .systat{position:absolute;left:16px;bottom:10px;color:var(--fg-2);font-size:15px;line-height:1.4;pointer-events:none}
 .synote{margin:0 0 var(--sp-3);color:var(--fg-2);font-size:15px;line-height:1.45}
 .systat .k-spin{color:var(--acc)}
+/* listening: the bars and one example, in a box of one size, whatever is in it */
+.syhear{display:flex;flex-direction:column;align-items:center;gap:var(--sp-5);padding-top:var(--sp-5)}
+.mcbars{display:flex;align-items:center;justify-content:center;gap:6px;height:64px;opacity:.35}
+.mcbars i{width:6px;height:64px;border-radius:3px;background:var(--acc);transform:scaleY(.12);transition:transform .09s linear}
+.syhear.on .mcbars,.mcbars.on{opacity:1}
+.sytip{height:96px;width:100%;text-align:center;transition:opacity .3s}
+.sytip.still{opacity:.45}
+.sytt{display:inline-flex;align-items:center;gap:6px;height:24px;font-size:14px;color:var(--fg-2)}
+.sytip p{margin:var(--sp-1) 0 0;font-size:20px;line-height:28px;font-weight:500;color:var(--fg-2);text-wrap:balance;transition:opacity .22s}
+.sytip p.go{opacity:0}
+.vtsay{text-align:center}.vtsay p{margin:var(--sp-1) 0 0;font-size:22px;line-height:1.35;font-weight:600;text-wrap:balance}
+.vtlive{display:grid;place-items:center}
+.vtout{min-height:120px}.vtraw{margin:var(--sp-1) 0;font-size:17px;line-height:1.4}
+.vtres+.vtres{margin-top:var(--sp-4);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+.syhint{display:flex;gap:var(--sp-2);align-items:flex-start;margin:var(--sp-3) var(--sp-4) 0;font-size:15px;line-height:1.4;color:var(--fg-2)}
+.syhint .ic,.syhint svg{flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){.mcbars i{transition:none;transform:scaleY(.4)}.sytip,.sytip p{transition:none}}
 .sylang{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-size:15px;font-weight:600;color:var(--fg)}
 .syfirst{color:var(--fg-2);font-size:15px;line-height:1.5}
 .syfirst b{display:block;color:var(--fg);font-size:17px}
@@ -8595,6 +8612,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/food-basic.js"></script>
 <script src="js/data/food-say.js"></script>
 <script src="js/domain/food-say.js"></script>
+<script src="js/domain/voice.js"></script>
 <script src="js/data/recipes.js"></script>
 <script src="js/domain/recipe-rules.js"></script>
 <script src="js/domain/food-sources.js"></script>
@@ -8787,7 +8805,9 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/basic-foods.js"></script>
 <script src="js/ui/screen-food.js"></script>
+<script src="js/ui/voice-mic.js"></script>
 <script src="js/ui/screen-say.js"></script>
+<script src="js/ui/screen-voice.js"></script>
 <script src="js/ui/screen-food-an.js"></script>
 <script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>

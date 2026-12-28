@@ -81,7 +81,7 @@ const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartb
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
-const {SAY_SEED,SHR_SCREENS,SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
+const {SAY_SEED,SAY_HEAR,SAY_ASK,SHR_SCREENS,SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 /* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
@@ -234,6 +234,8 @@ const SCREENS=[
   {id:'mealTimes', go:"NAV=[{screen:'settings'},{screen:'mealTimes'}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'say',       go:"TAB='food';SAY=null;NAV=[{screen:'say'}]", input:'#sy_t'},
+  {id:'say hear',  go:SAY_HEAR},
+  {id:'say ask',   go:SAY_ASK},
   {id:'say found', go:SAY_SEED+"NAV=[{screen:'say'}]", input:'#sy_t'},
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */
@@ -396,6 +398,10 @@ const ADM_SCREENS=[
   {id:'adm-data',     go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminData',params:{id:'"+ADM_P+"'}}]"},
   {id:'adm-log',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminLog'}]"},
   {id:'adm-pro',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminPro'}]"},
+  /* the food search with the microphone in its field: signed in, and the server has speech on */
+  {id:'adm-food-voice', go:ADM_SIGN+"CL().user=Object.assign({},CL().user,{id:'1'});seenSet('voice',1);TAB='food';BZSEL=[];NAV=[];addFoodSheet()", root:'.srch'},
+  /* Voice check: a sentence recognised by both recognisers, one of them marked */
+  {id:'adm-voice',    go:ADM_SIGN+"CL().user=Object.assign({},CL().user,{id:'1'});VT={n:0,on:'',ask:false,err:'',r:{by:'Whisper',raw:VOICE_TEN[LANGUAGE()][0],text:VOICE_TEN[LANGUAGE()][0],other:{by:'Azure',text:VOICE_TEN[LANGUAGE()][0],off:false}}};seenSet('voiceten',{uk:{Whisper:{0:1,1:0}},en:{Whisper:{0:1,1:0}}});NAV=[{screen:'admin'},{screen:'adminVoice'}]"},
   {id:'adm-places',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'locations'}}]"},
   {id:'adm-ai',       go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'ai'}}]"},
   {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},

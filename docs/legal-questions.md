@@ -11,7 +11,7 @@ public pages.
 Context for the reviewer: OVERHUMAN is a free PWA for strength training and
 nutrition, run by one private person in Norway (no company yet). Users sign in
 with an emailed code or Google. Data the person records is synced to Cloudflare
-(Workers + D1). Some features call AI models (Anthropic only). No ads, no
+(Workers + D1). Some features call AI models (Anthropic only; speech, once it is switched on, goes to Whisper on Cloudflare). No ads, no
 analytics, no payments. Contact: hello@overhuman.app.
 
 ## 1. Who the controller is
@@ -49,7 +49,8 @@ analytics, no payments. Contact: hello@overhuman.app.
 
 ## 3. AI providers and transfers outside the EEA
 
-6. **Closed 20 Dec 2026: all AI requests go only to Anthropic.**
+6. **Closed 20 Dec 2026: all AI requests go only to Anthropic.** One exception decided 28 Dec 2026, not switched on: a recording of speech up to
+   30 s becomes text in Whisper on Cloudflare Workers AI, with its own question first; neither is kept.
 7. Anthropic (US), Cloudflare (US/global), Resend (US), Google (US): are their
    EU-US Data Privacy Framework certifications plus their standard DPAs enough?
    Which DPAs must be accepted or signed, and must the page name the transfer

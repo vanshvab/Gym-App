@@ -14,6 +14,7 @@ import { appPreflight, appReadable } from './native.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
 import { foodSayRoute } from './food-say.js';
+import { voiceRoute, voiceOn, VOICE } from './voice.js';
 import { gymFindRoute } from './gym-find.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
@@ -599,7 +600,8 @@ async function aiGuardRoom(env, me, own) {
 /* job: the parts of one import share it, and the per-minute guard counts
    them as one request (Ivan, 12 Dec); every other ceiling counts each call. */
 function aiJob(kind, job) { return typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null; }
-async function aiReserve(env, me, kind, estUsd, model, job) {
+/* take: a kind with ceilings of its own writes its row itself (aiVoiceSeat): null when written, else the refusal. */
+async function aiReserve(env, me, kind, estUsd, model, job, take) {
   /* Pro, asked once more where the money is spent, before any row: a new
      feature that reaches a model cannot forget it (worker/billing.js). */
   if (await planRefuses(env, me, kind)) return { no: 'plan' };
@@ -607,7 +609,9 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
   /* which side of the breaker this call is on, decided now and kept on the row */
   const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
   const jb = aiJob(kind, job);
-  if (!(await aiSeat(env, { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh }))) return aiMonthOver(env, me.id, at, model);
+  const row = { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh };
+  if (take) { const full = await take(row); if (full) return full; }
+  else if (!(await aiSeat(env, row))) return aiMonthOver(env, me.id, at, model);
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb, kind });
@@ -1031,6 +1035,8 @@ function aiInventedNumber(text, given) {
 const AI_DEP = { aiAsk, aiHash: s => aiHash(s), aiProviders, json, bad };
 /* Body fat from photos has its own call (pictures, one provider, no cache) but the same ledger. */
 const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile), consentGranted, consentNote };
+/* Speech (worker/voice.js) runs on Cloudflare, not on Anthropic, but in the same ledger. */
+const VOICE_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* SHA-256 of whatever is being asked about, for the cache key. */
 async function aiHash(s) { return sha256(s); }
 
@@ -1732,7 +1738,7 @@ const ROUTES = checkRoutes([
     const cl = await claudeWaits(env, me.id);
     return json({
       claude: cl.changes, advice: cl.advice,
-      requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0,
+      requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0, voice: voiceOn(env) ? 1 : 0,
       last: last ? { id: last.id, body: String(last.body).slice(0, 80), at: last.created_at, handle: last.handle, name: last.name || last.handle } : null,
     });
   } },
@@ -1794,6 +1800,8 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'ai/supp-lookup', auth: 'user', handler: async ({ env, body, me }) => suppLookupRoute(env, me, body, AI_DEP) },
   /* which plain food a few said words mean, names only (worker/food-say.js) */
   { method: 'POST', path: 'ai/say', auth: 'user', handler: async ({ env, body, me }) => foodSayRoute(env, me, body, AI_DEP) },
+  /* a short recording → its words; nothing of it is kept (worker/voice.js) */
+  { method: 'POST', path: 'ai/voice', auth: 'user', max: VOICE.bodyMax, handler: async ({ env, body, me }) => voiceRoute(env, me, body, VOICE_DEP) },
   /* a supplement's label from a photo, Claude only (worker/supp-lookup.js) */
   { method: 'POST', path: 'ai/supp-label', auth: 'user', handler: async ({ env, body, me }) => suppLabelRoute(env, me, body, { aiAskImage, aiImageParts, aiHash: s => aiHash(s), json, bad }) },
   { method: 'POST', path: 'ai/weekly', auth: 'user', handler: async ({ env, body, me }) => weeklyRoute(env, me, body, AI_DEP) },

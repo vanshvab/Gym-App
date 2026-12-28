@@ -27,12 +27,12 @@
    aiImportSet). The Access screen's row reads and writes that same value through
    aiFeatRec / aiFeatWrite, so the two switches cannot disagree (coordinator's
    decision, 21 Dec: «one decision, two places»). */
-const AI_FEATS=['explain','weekly','swap','draft','label','supp','say','import'];
+const AI_FEATS=['explain','weekly','swap','draft','label','supp','say','voice','import'];
 /* Asked by its own question before its first use: off until the person said yes (worker/consent.js AI_ASKED). */
-const AI_ASKED=['say'];
+const AI_ASKED=['say','voice'];
 /* The routes each feature is asked through (worker/index.js routes). */
 const AI_FEAT_PATH=[[/^ai\/explain\b/,'explain'],[/^ai\/weekly$/,'weekly'],[/^ai\/swap\b/,'swap'],[/^ai\/draft\b/,'draft'],
-  [/^food\/label\b/,'label'],[/^ai\/supp-lookup\b/,'supp'],[/^ai\/say\b/,'say'],[/^import\/(structure|suggest|vision)\b/,'import']];
+  [/^food\/label\b/,'label'],[/^ai\/supp-lookup\b/,'supp'],[/^ai\/say\b/,'say'],[/^ai\/voice\b/,'voice'],[/^import\/(structure|suggest|vision)\b/,'import']];
 /* The record, or null while never answered. A read only. */
 function aiFeatRec(k){
   if(k==='import'){

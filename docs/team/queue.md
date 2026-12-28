@@ -27,10 +27,10 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 
 ## Food by voice (Ivan, 28 Dec 2026)
 «Окей, можна почати розробляти таку штуку. Додати в план розробки.»
-- (a) `foodui`: the microphone in the food search, the sentence read on the phone (`domain/food-say.js`), the found list, one Add with Undo, the keyboard's microphone as the other way. Built, waits for Ivan's yes to the pictures.
-- (b) Ivan: his yes to the consent and privacy lines for "Ask AI" and for the sound that may go to Apple or Google; they go out in the same PR as the code (ground rules 5.3, 5.10).
-- (c) a check on a real iPhone, in Safari and from the home screen: does speech answer there, in Ukrainian too.
-- (d) `later`: on-device recognition in the store app; adding what was said to the plate (PR 703).
+- (a) `foodui`: the microphone in the food search, the sentence read on the phone (`domain/food-say.js`), the found list, one Add with Undo; speech by Whisper on our Worker (`worker/voice.js`), typing as the other way. Built, off (`VOICE_ON`), waits for Ivan's yes to the pictures.
+- (b) Ivan: his yes to the consent and privacy lines for "Ask AI" and for the recording that goes to Cloudflare; they go out in the same PR as the code (ground rules 5.3, 5.10).
+- (c) Ivan: ten sentences in Admin › Voice check on his iPhone, in Safari and from the home screen; then `VOICE_ON = "1"`. Too many wrong: Azure, by a key.
+- (d) `later`: adding what was said to the plate (PR 703).
 
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).

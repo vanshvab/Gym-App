@@ -31,6 +31,7 @@ const FOOD_SAY={
     join:['і','й','та','а','плюс','потім','ще','також','далі','тоді','після'], with:['з','із','зі','на','у','в','під'], less:['без'],
     skip:['я','ми','мені','мій','моя','моє','їв','їла','їли','ззів','ззіла','зʼїв','зʼїла','зʼїли','зїв','зїла','пив','пила','пили','випив','випила','випили','снідав','снідала','обідав','обідала','вечеряв','вечеряла',
       'запиши','запишіть','додай','додати','було','був','була','були','буде','сьогодні','тільки','лише','десь','приблизно','близько','по','ну','так','ось','о','ем','е','будь','ласка','для','до','цей','ця','це','трохи','трошки','взагалі','просто','мабуть','здається','напевно','типу','короче','коротше','отже','зранку','вранці','ввечері','увечері','вдень','кілька','декілька'],
+    hard:['цільнозерн'],
     soft:['домашн','свіж','смачн','велик','маленьк','невелик','гаряч','холодн','тепл','середн','звичайн','міцн','один','ціл','готов','стигл','вчорашн','улюблен'],
     not:['не'],
     meal:{b:['на сніданок','сніданок','за сніданком','снідання'],l:['на обід','в обід','обід','за обідом','в обідню перерву'],d:['на вечерю','вечеря','вечерю','за вечерею'],s:['на перекус','перекус','полуденок','на полуденок','перекусив','перекусила']},
@@ -38,7 +39,7 @@ const FOOD_SAY={
     at:['о','об','в','у'], atPlain:false, halfTo:['пів на'], am:['ранку'], pm:['вечора','дня'],
     hours:[['першій','перша','першу'],['другій','друга','другу'],['третій','третя','третю'],['четвертій','четверта','четверту'],['пʼятій','пʼята','пʼяту'],['шостій','шоста','шосту'],['сьомій','сьома','сьому'],
       ['восьмій','восьма','восьму'],['девʼятій','девʼята','девʼяту'],['десятій','десята','десяту'],['одинадцятій','одинадцята','одинадцяту'],['дванадцятій','дванадцята','дванадцяту']],
-    plain:[['яйц яєц яєчк яєчок','b:egg-boil'],['яєчн глазун','b:egg-fry'],['омлет','b:egg-scr'],['тост грінк','b:bread-w'],['хліб хлібц','b:bread-w'],
+    plain:[['яйц яєц яєчк яєчок','b:egg-boil'],['яєчн глазун','b:egg-fry'],['сирник','b:bX930252'],['омлет','b:egg-scr'],['тост грінк','b:bread-w'],['хліб хлібц','b:bread-w'],['цільнозернов_хліб цільнозернов_хлібц','b:bread-ww'],
       ['кав','b:coffee'],['ча чай чає','d:tea'],['зелений_чай зеленого_чаю зеленим_чаєм','d:green'],['еспресо','d:espresso'],['американо','d:americano'],['капучино капучін','d:cappuccino'],['лате латте','d:latte'],['кол кока_кол','d:cola'],
       ['кол_без_цукр кола_зеро коли_зеро колу_зеро','d:cola0'],['енергетик','d:energy'],['вод','b:water'],['молок','b:milk-2'],['кефір','b:kefir'],['йогурт','b:yog-lf'],['грецьк_йогурт','b:gy-0'],['сметан','b:sourcream'],['вершк','b:cream-10'],
       ['масл маслечк вершков_масл','b:butter'],['цукр цукор','b:sugar'],['мед','b:honey'],['сіл солі','b:salt'],['рис','b:rice-w-c'],['гречк гречан_каш','b:buck-c'],['вівсянк вівсян_каш','b:oats-c'],['макарон паст спагет','b:pasta-c'],
@@ -64,7 +65,7 @@ const FOOD_SAY={
     day:{'0':['today'],'-1':['yesterday'],'-2':['the day before yesterday','day before yesterday']},
     at:['at'], halfTo:[], halfPast:['half past'], am:['am','a.m.','in the morning'], pm:['pm','p.m.','in the evening','in the afternoon','at night'],
     hours:[['one'],['two'],['three'],['four'],['five'],['six'],['seven'],['eight'],['nine'],['ten'],['eleven'],['twelve']],
-    plain:[['egg boiled_egg','b:egg-boil'],['fried_egg','b:egg-fry'],['scrambled_egg omelette omelet','b:egg-scr'],['toast white_toast','b:bread-w'],['bread','b:bread-w'],['coffee black_coffee','b:coffee'],['tea black_tea','d:tea'],['green_tea','d:green'],['espresso','d:espresso'],['americano','d:americano'],['cappuccino','d:cappuccino'],['latte','d:latte'],['cola coke coca_cola','d:cola'],['coke_zero diet_coke','d:cola0'],['energy_drink','d:energy'],
+    plain:[['egg boiled_egg','b:egg-boil'],['fried_egg','b:egg-fry'],['syrniki quark_pancake cottage_cheese_pancake','b:bX930252'],['scrambled_egg omelette omelet','b:egg-scr'],['toast white_toast','b:bread-w'],['bread','b:bread-w'],['coffee black_coffee','b:coffee'],['tea black_tea','d:tea'],['green_tea','d:green'],['espresso','d:espresso'],['americano','d:americano'],['cappuccino','d:cappuccino'],['latte','d:latte'],['cola coke coca_cola','d:cola'],['coke_zero diet_coke','d:cola0'],['energy_drink','d:energy'],
       ['water','b:water'],['milk','b:milk-2'],['kefir','b:kefir'],['yogurt yoghurt','b:yog-lf'],['greek_yogurt greek_yoghurt','b:gy-0'],['sour_cream','b:sourcream'],['butter','b:butter'],['sugar','b:sugar'],['honey','b:honey'],['salt','b:salt'],['rice white_rice','b:rice-w-c'],['brown_rice','b:rice-b-c'],['buckwheat','b:buck-c'],['porridge oatmeal','b:oats-c'],['oats','b:oats-r'],['pasta spaghetti macaroni','b:pasta-c'],
       ['potato potatoes boiled_potato boiled_potatoes','b:pot-boil'],['baked_potato jacket_potato','b:pot-bake'],['mashed_potato mashed_potatoes mash','b:mash'],['sweet_potato sweet_potatoes','b:spot-bake'],['chicken chicken_breast grilled_chicken','b:chk-cook'],['turkey','b:turkey-c'],['salmon','b:salmon-c'],['tuna','b:tuna-can'],['shrimp prawn','b:shrimp-c'],['cod','b:cod-c'],['cottage_cheese','b:cottage'],['mozzarella','b:mozz'],['cheddar','b:cheddar'],['cheese','b:cheddar'],
       ['tomato tomatoes','b:tomato'],['cucumber','b:cucumber'],['carrot','b:carrot'],['banana','b:banana'],['apple','b:apple'],['orange','b:orange'],['mandarin tangerine','b:mandarin'],['avocado','b:avocado'],['strawberry strawberries','b:strawb'],['blueberry blueberries','b:blueb'],['raspberry raspberries','b:raspb'],['almond','b:almond'],['walnut','b:walnut'],['peanut','b:peanuts'],['cashew','b:cashew'],['peanut_butter','b:pb'],['almond_butter','b:almondbutter'],
@@ -97,3 +98,28 @@ const FOOD_SAY={
 const FOOD_SAY_UNITS={tbsp:['ст. л.'],tsp:['ч. л.'],spoon:['ст. л.','ч. л.'],glass:['склянка','стакан','чашка'],cup:['чашка','склянка','стакан'],
   slice:['скибка','долька'],piece:['шт','скибка','долька'],handful:['жменя'],portion:['порція'],can:['банка'],bottle:['пляшка'],
   spoons:['ст. л.','ч. л.']};
+
+/* What to say, by example (ui/screen-say.js): shown one at a time while the microphone listens, in this order, which
+   teaches: an amount and a food · several foods · the measures of a kitchen · the exact kind · a drink. Three sets, by
+   the hour: morning, day, evening. test/food-say.test.js reads every one and wants every food found, nothing asked. */
+const SAY_TIPS={
+  uk:{
+    m:['Сто грамів вівсянки й банан','Два яйця, тост і кава з молоком','Пів банана й жменя мигдалю','Грецький йогурт, ложка меду','Чай без цукру і яблуко'],
+    d:['Двісті грамів гречки й куряче філе','Борщ, хліб і сметана','Тарілка борщу й скибка хліба','Цільнозерновий хліб, дві скибки','Склянка кефіру'],
+    e:['Сто пʼятдесят грамів лосося й рис','Омлет, помідор і огірок','Склянка кефіру й жменя фундука','Кисломолочний сир, сто грамів','Чашка зеленого чаю']},
+  en:{
+    m:['A hundred grams of porridge and a banana','Two eggs, toast and coffee with milk','Half a banana and a handful of almonds','Greek yoghurt, a spoon of honey','Tea without sugar and an apple'],
+    d:['Two hundred grams of chicken and rice','Borscht, bread and sour cream','A bowl of rice and a slice of bread','Wholemeal bread, two slices','A glass of kefir'],
+    e:['A hundred and fifty grams of salmon and potatoes','Omelette, tomato and cucumber','A glass of milk and a handful of almonds','Cottage cheese, a hundred grams','A cup of green tea']},
+  no:{
+    m:['Hundre gram havregrøt og en banan','To egg, brødskive og kaffe med melk','En halv banan og en neve mandler','Gresk yoghurt, en skje honning','Te uten sukker og et eple'],
+    d:['To hundre gram kylling og ris','Laks, potet og agurk','En tallerken ris og en skive brød','Grovbrød, to skiver','Et glass melk'],
+    e:['Hundre og femti gram laks og potet','Omelett, tomat og agurk','Et glass melk og en neve mandler','Cottage cheese, hundre gram','En kopp grønn te']}
+};
+/* The owner's check of the recogniser (ui/screen-voice.js): ten sentences to read aloud, hard ones among them. */
+const VOICE_TEN={
+  uk:['Два яйця, тост і кава з молоком','Двісті грамів курки й гречка','Сирники зі сметаною','Пів банана і склянка кефіру','Тарілка борщу й скибка хліба',
+    'Вчора на вечерю сто пʼятдесят грамів рису','Десять вареників з картоплею','Жменя мигдалю і яблуко','Омлет, помідор і огірок','Деруни і чай без цукру'],
+  en:['Two eggs, toast and coffee with milk','Two hundred grams of chicken and buckwheat','Cottage cheese and a spoon of honey','Half a banana and a glass of kefir','A bowl of rice and a slice of bread',
+    'Yesterday for dinner a hundred and fifty grams of salmon','Peanut butter on toast','A handful of almonds and an apple','Omelette, tomato and cucumber','Porridge with blueberries and tea without sugar']
+};

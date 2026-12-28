@@ -764,6 +764,13 @@
   "block": "adminWhy",
   "view": "як є"
  },
+ "adm-food-voice|button|Say it by voice": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
  "adm-garmin|button|Back": {
   "tab": "me",
   "mode": null,
@@ -947,6 +954,13 @@
   "view": "як є"
  },
  "adm-overview|button|Sync stuck, #, seen, copy older than # d": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Voice check": {
   "tab": "me",
   "mode": null,
   "screen": "admin",
@@ -1413,6 +1427,132 @@
   "mode": null,
   "screen": "adminSec",
   "block": "adminSec",
+  "view": "як є"
+ },
+ "adm-voice|button|A bowl of rice and a slice of bread": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|A handful of almonds and an apple": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Clear the marks": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Cottage cheese and a spoon of honey": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|English": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Half a banana and a glass of kefir": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Omelette, tomato and cucumber": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Peanut butter on toast": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Porridge with blueberries and tea without sugar": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Right": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Speak": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|The whole screen": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Two eggs, toast and coffee with milk": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Two hundred grams of chicken and buckwheat": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Ukrainian": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Wrong": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Yesterday for dinner a hundred and fifty grams o": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
   "view": "як є"
  },
  "adm-why|button|Back": {
@@ -6581,13 +6721,6 @@
   "block": "search",
   "view": "як є"
  },
- "foodBasics|button|Say it by voice": {
-  "tab": "food",
-  "mode": "log",
-  "screen": "search",
-  "block": "search",
-  "view": "як є"
- },
  "foodBasics|button|Soda & energy": {
   "tab": "food",
   "mode": "log",
@@ -6799,13 +6932,6 @@
   "view": "як є"
  },
  "foodSearch|button|Sauces & spices": {
-  "tab": "food",
-  "mode": "log",
-  "screen": "search",
-  "block": "search",
-  "view": "як є"
- },
- "foodSearch|button|Say it by voice": {
   "tab": "food",
   "mode": "log",
   "screen": "search",
@@ -40244,6 +40370,48 @@
   "block": "recapShare",
   "view": "як є"
  },
+ "say ask|button|Allow and speak": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|Type it instead": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|textbox|What you ate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
  "say found|button|Add · # kcal": {
   "tab": "food",
   "mode": "log",
@@ -40280,6 +40448,13 @@
   "view": "як є"
  },
  "say found|button|Clear the text": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|How to say it": {
   "tab": "food",
   "mode": "log",
   "screen": "say",
@@ -40377,7 +40552,49 @@
   "block": "say",
   "view": "як є"
  },
+ "say hear|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say hear|button|Done": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say hear|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say hear|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say hear|textbox|What you ate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
  "say|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say|button|How to say it": {
   "tab": "food",
   "mode": "log",
   "screen": "say",
@@ -46913,6 +47130,13 @@
   "mode": "log",
   "screen": "say",
   "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: how|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: how",
   "view": "як є"
  },
  "sheet:said food: language|button|Close": {

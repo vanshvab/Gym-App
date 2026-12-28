@@ -19,7 +19,7 @@ function bzAmt(o,q){
   if(o.d)return fmtNum(o.ug*q)+' '+t('food.bzMl');
   if(!o.unit)return fmtNum(fnum(q))+' '+t('food.wrG');
   const n=/^з 1/.test(o.unit)?t('food.bzPc'):tr(unitShown(o.unit)).replace(/\s*\(.*\)$/,''); /* cyr-ok a stored unit name */
-  return q===1||n===t('food.bzPc')?fmtNum(fnum(q,1))+' '+n:fmtNum(fnum(q,1))+' × '+n;
+  return q===1||n===t('food.bzPc')||n===t('food.bzMl')?fmtNum(fnum(q,1))+' '+n:fmtNum(fnum(q,1))+' × '+n;
 }
 
 /* The pick is what is on screen now, not a choice to keep: like the diary's (FSEL) it lives here and is gone on reload.

@@ -481,9 +481,9 @@ async function stand(env, o) {
       is([p, r.status, r.data.off, r.data.reason], [p, 200, true, 'plan']);
     }
     is([W.log.ai, W.rows('SELECT * FROM ai_calls').length], [0, 0]);
-    /* every route that can reach a model is in the list above, or is the import */
+    /* every route that can reach a model is in the list above, or is the import; speech into words is free (worker-voice.test.js) */
     const T = require('./worker-route-table.js').routeTable().map(r => String(r.path));
-    is(T.filter(p => /^(ai\/|food\/label)/.test(p)).sort(), AI.map(x => x[0]).concat('ai/weekly-prefs').sort(), 'the AI routes');
+    is(T.filter(p => /^(ai\/|food\/label)/.test(p)).sort(), AI.map(x => x[0]).concat('ai/weekly-prefs', 'ai/voice').sort(), 'the AI routes');
   });
   await t('the same calls reach a model when Pro is paid, not launched, or cannot be bought', async () => {
     const run = async (W, a, why) => { for (const [p, b] of AI) { const n = W.log.ai, r = await W.call('POST', p, b, a); ok(r.data.reason !== 'plan' && W.log.ai > n, why + ' ' + p + ' ' + JSON.stringify(r.data)) } };

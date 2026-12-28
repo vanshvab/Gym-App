@@ -126,6 +126,7 @@ function viewFor(cur,ob){
     if(cur.screen==='adminData')return viewAdminData(cur.params);
     if(cur.screen==='adminLog')return viewAdminLog(cur.params);
     if(cur.screen==='adminPro')return viewAdminPro();
+    if(cur.screen==='adminVoice')return viewAdminVoice();   // the owner's check of the speech recogniser (ui/screen-voice.js)
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
     if(cur.screen==='chat'&&CHAT)return viewChat();
@@ -303,7 +304,7 @@ function render(){
      (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
   /* Leaving the recipe that is cooking lets the screen sleep again (ui/screen-recipes.js). */
   if(was==='rcp'&&now!=='rcp'&&typeof rcpWake==='function')rcpWake(false);
-  if(was==='say'&&now!=='say'&&typeof sayHush==='function')sayHush();   // the microphone never outlives its screen
+  if(was==='say'&&now!=='say'&&typeof sayHush==='function')sayHush();if(was==='adminVoice'&&now!==was)vtHush();   // the microphone never outlives its screen
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);
