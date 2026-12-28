@@ -17,8 +17,9 @@
 
 /* Bounds of a hazard. gust and wind in m/s, rain in mm an hour, heat and cold in °C as felt, thunder in %. @source S550 */
 const WX_HAZ={GUST:{bike:13.9,run:17.2,swim:10.8},WIND:{bike:10.8,run:13.9,swim:8},RAIN:7.6,HEAT:32,HEAT_HIGH:39,COLD:-28,THUNDER:25};
-/* Ice: water that fell in the hours before, frost in them, and an air no warmer than this now. @source S551 */
-const WX_ICE={BACK_H:12,FROST:0,NOW:3,WET:0.1};
+/* Ice: frost now and any water that fell in the hours before; or frost in those hours, an air no warmer than NOW and enough
+   water (mm) that a trace would not call a whole mild day icy. @source S551 */
+const WX_ICE={BACK_H:12,FROST:0,NOW:3,WET:0.1,WET_MILD:0.5};
 /* The order of the hours, not a verdict on them: degrees outside the band as felt, rain, wind, darkness. @source S552 */
 const WX_COST={BAND:{run:[4,15],bike:[10,22],swim:[15,30]},RAIN:[[0.1,3],[1,6],[2.5,10]],WIND:{bike:[5,1.5],run:[8,1],swim:[5,1.5]},DARK:4};
 /* Hours of the day looked at, how long a window may be, how far ahead, when a forecast is too old to show, and how much
@@ -52,9 +53,10 @@ function wxIcy(rows,i){
   const r=rows[i], I=WX_ICE, c=r.lo==null?r.c:Math.min(r.c,r.lo);
   if(wxSnow(r.s)||/sleet/.test(r.s)&&c<=I.FROST)return true;
   if((r.n>1?c:r.c)>I.NOW)return false;
-  let wet=r.p>=I.WET, frost=c<=I.FROST;
-  for(let k=i-1;k>=0&&r.t-rows[k].t<=I.BACK_H*WX_H;k--){wet=wet||rows[k].p>=I.WET;frost=frost||rows[k].c<=I.FROST}
-  return wet&&frost;
+  let wet=r.p, frost=c<=I.FROST;
+  const need=frost?I.WET:I.WET_MILD;
+  for(let k=i-1;k>=0&&r.t-rows[k].t<=I.BACK_H*WX_H;k--){wet+=rows[k].p;frost=frost||rows[k].c<=I.FROST}
+  return frost&&wet>=need-1e-9;
 }
 /* The hazards of one step for a sport. */
 function wxHaz(rows,i,sport){
@@ -93,7 +95,7 @@ function wxDay(rows,sport,date,min,lat,lon,now){
   const L=out.rows, temps=[].concat(...L.map(r=>[r.c,r.lo,r.hi])).filter(v=>v!=null);
   out.lo=Math.min(...temps);out.hi=Math.max(...temps);
   out.haz=WX_ORDER.map(k=>({k:k,spans:wxSpans(L.filter(r=>r.hz.indexOf(k)>=0))})).filter(h=>h.spans.length);
-  if(out.kind==='day'){out.cost=Math.min(...L.map(r=>wxCost(r,sport,r.dark)));out.p=L.reduce((a,r)=>a+r.p,0);out.w=Math.max(...L.map(r=>r.w));return out}
+  if(out.kind==='day'){out.cost=L.reduce((a,r)=>a+wxCost(r,sport,r.dark),0)/L.length;out.p=L.reduce((a,r)=>a+r.p,0);out.w=Math.max(...L.map(r=>r.w));return out}
   for(let i=0;i+len<=L.length;i++){
     const w=L.slice(i,i+len); if(w.some((r,k)=>r.hz.length||r.t!==w[0].t+k*WX_H))continue;
     const cost=w.reduce((a,r)=>a+wxCost(r,sport,r.dark),0)/len; if(out.win&&cost>=out.win.cost-1e-9)continue;

@@ -260,6 +260,10 @@ endurance   public/js/domain/start-own.js
 endurance   public/js/ui/screen-start.js
 endurance   public/js/ui/screen-start-set.js
 endurance   public/js/ui/sport-day-card.js
+endurance   public/js/ui/weather.js
+endurance   public/js/domain/weather.js
+endurance   public/js/core/weather-place.js
+endurance   worker/weather.js
 endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js

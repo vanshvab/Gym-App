@@ -69,9 +69,9 @@ strings('wx',{
   in_run:    ['Run on the treadmill instead','Бігти на доріжці'],
   in_bike:   ['Ride on the trainer instead','Їхати на станку'],
   in_swim:   ['Swim in the pool instead','Плисти в басейні'],
-  in_later_run:['On the day itself you can switch to the treadmill here.','У сам день тут можна перейти на доріжку.'],
-  in_later_bike:['On the day itself you can switch to the trainer here.','У сам день тут можна перейти на станок.'],
-  in_later_swim:['On the day itself you can switch to the pool here.','У сам день тут можна перейти в басейн.'],
+  in_later_run:['On the day itself you can switch to the treadmill here.','У день тренування тут можна перейти на доріжку.'],
+  in_later_bike:['On the day itself you can switch to the trainer here.','У день тренування тут можна перейти на станок.'],
+  in_later_swim:['On the day itself you can switch to the pool here.','У день тренування тут можна перейти в басейн.'],
 
   /* another day for the long one */
   betterT:   ['Better weather: {day}','Краща погода: {day}'],
