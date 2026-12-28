@@ -6364,6 +6364,13 @@
   "block": "search",
   "view": "як є"
  },
+ "foodBasics|button|Add to Lunch · # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
  "foodBasics|button|Back": {
   "tab": "food",
   "mode": "log",
@@ -6519,6 +6526,13 @@
   "view": "як є"
  },
  "foodBasics|button|Own": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "foodBasics|button|Plate, # foods": {
   "tab": "food",
   "mode": "log",
   "screen": "search",
@@ -36436,6 +36450,13 @@
   "block": "portion",
   "view": "як є"
  },
+ "portion-full|button|Add to plate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "як є"
+ },
  "portion-full|button|Back": {
   "tab": "food",
   "mode": "log",
@@ -36528,6 +36549,13 @@
   "view": "вдосконалити"
  },
  "portion|button|Add at #": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "як є"
+ },
+ "portion|button|Add to plate": {
   "tab": "food",
   "mode": "log",
   "screen": "portion",
