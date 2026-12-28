@@ -141,6 +141,16 @@ function shards(root,files,durations){
   return shard.ciPlan(root,files,n,w).filter(s=>s.files.length).map(s=>({s:Math.round(s.ms/1000),files:s.files}));
 }
 
+/* How long each picked test is known to take, for its time limit on the shard
+   (scripts/ci-run-shard.sh; run-tests.js gives three times it). The split
+   reads main's last measured times, so the limit must too. The larger of that
+   and the committed weight: one quick reading never shortens a limit. */
+function knownTimes(files,durations,weights){
+  const w=weights||shard.readWeights(), out={};
+  for(const f of files){const ms=Math.max(w[f]||0,(durations||{})[f]||0);if(ms>0)out[f]=Math.round(ms)}
+  return out;
+}
+
 /* Does a test's source name one of the files —
    by path, by name, or as quoted path parts ('docs','team','owners.md')?
    When unsure it does: a test that cannot be read counts as a reader. */
@@ -174,7 +184,7 @@ function mergeMaps(parts){
   return Object.keys(durations).length?{deps,fns,durations}:{deps,fns};
 }
 
-module.exports={select,shards,readMap,mergeMaps,isNote,always,FULL,MOST,TARGET_S,MAX_SHARDS};
+module.exports={select,shards,knownTimes,readMap,mergeMaps,isNote,always,FULL,MOST,TARGET_S,MAX_SHARDS};
 if(require.main!==module)return;
 
 const a=process.argv.slice(2), arg=k=>{const i=a.indexOf(k);return i<0?null:a[i+1]};
@@ -198,6 +208,7 @@ const map=readMap(arg('--map'));
 const r=a.includes('--full')?{mode:'full',reason:arg('--full')||'the whole suite',files:tests,changed:[],why:[]}
   :select({git,tests,map,head:arg('--head')||'HEAD',base:arg('--base'),root:ROOT});
 r.shards=shards(ROOT,r.files,map&&map.durations);
+r.known=knownTimes(r.files,map&&map.durations);
 const line=JSON.stringify(r);
 if(arg('--out'))fs.writeFileSync(arg('--out'),line+'\n');
 console.log(line);
