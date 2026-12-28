@@ -9,8 +9,9 @@ const ACT_BY={power:'act.byPower',pace:'act.byPace',zones:'act.byHr',hr:'act.byH
 /* The unit is small beside its figure ("1 h 18 min", "31.7 km/h"), so three figures fit in a row on the smallest phone. */
 const actFig=v=>esc(String(v)).replace(/\/.*$|[^\d\s.,:+−–-][^\d\s]*/g,'<i>$&</i>');
 /* The numbers of the old sheet, every one of them, and what a ride file or a watch adds. */
-function actCells(a){
-  const cell=(l,v,info)=>'<div><span class="tiny dim">'+esc(l)+(info||'')+'</span><b class="num">'+actFig(v)+'</b></div>', p=paceOf(a), n=v=>fmtNum(Math.round(v)); let g=snowCells(a,cell);
+/* The figures of a workout. put: what draws one; without it, a cell of the grid. */
+function actCells(a,put){
+  const cell=put||((l,v,info)=>'<div><span class="tiny dim">'+esc(l)+(info||'')+'</span><b class="num">'+actFig(v)+'</b></div>'), p=paceOf(a), n=v=>fmtNum(Math.round(v)); let g=snowCells(a,cell);
   if(a.dist)g+=cell(t('acts.dist'),a.type==='swim'?t('acts.m',{v:fmtNum(Math.round(a.dist*1000))}):t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*100)/100,2))}));
   g+=cell(t('acts.time'),actTime(a.dur,1));
   /* A pace is time per distance; km/h is a speed and says so (audit F16). */
@@ -98,7 +99,7 @@ function viewAct(p){
   const T=ACT[a.type]||ACT.other, kind=actCalled(a), x=calOfAct(a), L=loadOfAct(a), src=a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):'', out=[];
   out.push('<div class="emhead ac-head"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div>'+(x?'<b>'+esc(kind)+'</b>':'')+'<span class="tiny dim">'+esc([calDate(a.date,1).replace(/,? *$/,'')+(a.date.slice(0,4)===today().slice(0,4)?'':' '+a.date.slice(0,4)),a.t].filter(Boolean).join(' · '))+(src?' · <span translate="no">'+esc(src)+'</span>':'')+'</span></div></div>');
   out.push(snowDayCard(a));                            // a day on snow (ui/snow.js)
-  out.push('<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
+  out.push(snowIs(a)?snowDayTiles(a):'<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
   out.push(snowRunsCard(a,!!p.runs));
   if(x)out.push(actPlanCard(a,x));
   out.push(rideChart(a,x));
