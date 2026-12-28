@@ -92,24 +92,12 @@ const lkI=(label,js)=>uiInfo({label,onclick:js});
 /* A program is a row of the app's own list (Ivan, 28 Dec: the big cards with big violet squares stood out of the app and
    their names said nothing). The name, one plain line of what the days hold, the days, minutes and how often each muscle
    comes, and the week as a small strip: violet marks the training days, nothing else is coloured. */
-const lkMiniWeek=n=>{const now=fsNow(),wd=obRunWeek(n,now);
-  return'<span class="lk-mw" aria-hidden="true">'+[0,1,2,3,4,5,6].map(i=>'<i'+(wd.indexOf((now+i)%7)>=0?' class="on"':'')+'></i>').join('')+'</span>'};
-/* What each kind of day trains, drawn on our own mannequin: front and back, the day's target muscles lit, the helpers pale.
-   A beginner reads "push / pull / legs" off three small figures without knowing the words (Ivan, 28 Dec). Days of one
-   kind (Upper A, Upper B) are one figure, in the order the week first meets them. */
-function lkDayKinds(p,days){
-  const seen=[],kinds=[];
-  days.forEach(d=>{const k=dayBare(d.name).replace(/\s+[A-Z]$/,'');let i=seen.indexOf(k);if(i<0){seen.push(k);kinds.push({w:{}});i=kinds.length-1}
-    d.slots.forEach(s=>{const e=exById(s.exId)||{};(e.sec||[]).forEach(m=>{if(!kinds[i].w[m])kinds[i].w[m]=1});(e.pri||[]).forEach(m=>kinds[i].w[m]=2)})});
-  const names=t('look.dk_'+p.id).split('|');
-  return'<span class="lk-dks" role="list">'+kinds.map((k,i)=>'<span class="lk-dk" role="listitem"><span class="lk-dkf" aria-hidden="true">'+bplBody('f',lkW(k.w),SEX()||'m','fs-fig','small')+bplBody('b',lkW(k.w),SEX()||'m','fs-fig','small')+'</span><small>'+esc(names[i]||'')+'</small></span>').join('')+'</span>';
-}
-const lkW=w=>{const v={};Object.keys(w).forEach(k=>v[k]=w[k]===2?1:.12);return v};
+/* A program card, on the app's own sizes (Ivan, 28 Dec: the cards stood out, big titles and big squares, not like the
+   rest): the name at list size, a plain line of what the days hold, the days, minutes and how often each muscle comes,
+   and the week. */
 function lkCard(p){
   const r=programPlan(p.id,null,progPer(p));
-  return'<button type="button" class="k-row lk-pr" onclick="libPick(\''+p.id+'\')"><span class="k-main"><span class="k-label">'+esc(lkName(p.id))+'</span>'+
-    '<span class="k-sub lk-what">'+esc(t('look.in_'+p.id))+'</span>'+lkDayKinds(p,r.days)+
-    '<span class="lk-meta"><span class="k-sub">'+esc(t('start.nd',{n:r.n})+' · '+t('time.min',{n:timeRange(r.days)})+' · '+lkFreqS(r))+'</span>'+lkMiniWeek(r.n)+'</span></span>'+icon('fwd',14)+'</button>';
+  return'<button type="button" class="lk-prog" onclick="libPick(\''+p.id+'\')"><span class="fs-wt"><b class="fs-t">'+esc(lkName(p.id))+'</b><small class="lk-what">'+esc(t('look.in_'+p.id))+'</small><small>'+esc(t('start.nd',{n:r.n})+' · '+t('time.min',{n:timeRange(r.days)})+' · '+lkFreqS(r))+'</small></span>'+fsWeek({per:r.n})+'</button>';
 }
 /* The focus programs, one tile a zone, in a strip near the top: a filter to swipe (Ivan's list of zones). */
 const lkFocus=(tile)=>'<div class="lk-foc" id="libfocus" role="group" aria-label="'+esc(t('look.liFoc'))+'">'+Object.keys(FOCUS).map(tile).join('')+'</div>';
@@ -120,7 +108,8 @@ function lkLib(){
     '<div class="lk-dayl"><span>'+esc(t('look.liDays'))+'</span>'+lkDays(n,'libDays',true)+'</div>'+
     '<div class="k-sec">'+esc(t('look.liFoc'))+'</div>'+lkFocus(k=>{const f=focusFreq(k,programPlan(S.id,k,fper).days);
       return'<button type="button" onclick="libPick(\''+S.id+'\',\''+k+'\')">'+lkMusFig(FOCUS[k].mus)+'<span class="fs-wt"><b>'+esc(tr(FOCUS[k].n))+'</b><small>'+esc(t('look.foc',{n:f.lo}))+'</small></span></button>'})+
-    uiList(L(false).map(lkCard),t('look.liGym'))+uiList(L(true).map(lkCard),t('look.liHome'))+
+    '<div class="k-sec">'+esc(t('look.liGym'))+'</div><div class="lk-progs">'+L(false).map(lkCard).join('')+'</div>'+
+    '<div class="k-sec">'+esc(t('look.liHome'))+'</div><div class="lk-progs">'+L(true).map(lkCard).join('')+'</div>'+
     /* in the first run a plan from nothing stands on the import screen, once */
     (first?'':'<div class="fs-list">'+lkRow('edit',t('look.scr'),t('look.scrS'),'mbQuick()')+'</div>'));
 }
