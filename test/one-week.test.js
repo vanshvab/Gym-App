@@ -11,6 +11,9 @@
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
   'wkoTurns,wkoTurn,wkoFor,wkoUndo,calGymForecast,coach,planToday,wkoRaceNear,wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
+/* Everything the owner has not looked at yet is switched off in the app (WKO_ON, domain/one-week.js). It is built and
+   tested all the same: every box of this file runs with the switches on; the last block holds the off state. */
+const boot0=boot, bootOn=(n,e)=>{const Y=boot0(n+',WKO_ON',e);Object.keys(Y.WKO_ON).forEach(k=>{Y.WKO_ON[k]=true});return Y};
 const T='2026-12-14';                                      // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -19,12 +22,12 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),(m||'')+' got '+JSON.
 /* the defect back: `f` must throw on the app edited by `edit` (file, source) -> source, and the edit must have changed a line */
 function broken(name,file,from,to,f){
   let hit=0;
-  const Y=boot(NAMES,(fn,src)=>{if(fn.indexOf(file)<0)return src;const out=src.split(from).join(to);if(out!==src)hit++;return out});
+  const Y=bootOn(NAMES,(fn,src)=>{if(fn.indexOf(file)<0)return src;const out=src.split(from).join(to);if(out!==src)hit++;return out});
   if(!hit)throw new Error('the defect was not put back: `'+from+'` is not in '+file);
   let threw=false;try{f(Y)}catch(e){threw=true}
   if(!threw)throw new Error('with the defect back ('+name+') the check still passes: it proves nothing');
 }
-const X=boot(NAMES);
+const X=bootOn(NAMES);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, pick=l=>l[Math.floor(rnd()*l.length)], some=(l,n)=>{const a=l.slice();const o=[];while(o.length<n&&a.length)o.push(a.splice(Math.floor(rnd()*a.length),1)[0]);return o.sort((x,y)=>x-y)};
 
 /* ---------- a person ---------- */
@@ -265,7 +268,7 @@ t('no plan and no gym: the usual Saturday ride of 138 minutes makes Saturday a h
   ok(X.dayTargets(day(5)).kind!=='flat','the week is flat without a gym workout');
   ok(X.dayTargets(day(5)).c>X.dayTargets(day(0)).c,'Saturday has no more carbohydrate than Monday');
 });
-t('…proved: when only gym workouts count as a schedule, a rider with no gym gets the same every day',()=>broken('only the gym is a schedule','nutrition.js',"(ST.activities||[]).some(function(a){return a&&a.date>=from&&FUEL_ENDUR[actSport(a.type)]})||","",Y=>{const day=person(Y,{phase:'maintain',noRun:true});ok(Y.dayTargets(day(5)).kind!=='flat')}));
+t('…proved: when only gym workouts count as a schedule, a rider with no gym gets the same every day',()=>broken('only the gym is a schedule','nutrition.js',"((typeof WKO_ON==='object'&&WKO_ON.food)&&(ST.activities||[]).some(function(a){return a&&a.date>=from&&FUEL_ENDUR[actSport(a.type)]}))||","",Y=>{const day=person(Y,{phase:'maintain',noRun:true});ok(Y.dayTargets(day(5)).kind!=='flat')}));
 t('on a cut no day of the week is under today\'s floor, whatever is planned',()=>{
   let n=0;
   PEOPLE.slice(0,24).forEach(P=>{
@@ -316,7 +319,7 @@ t('the card, strength and the run say the same on the same morning: none, one, o
     eq(a&&a.k==='tired'?a.signs.map(s=>s.k).sort():[],n?(n>1?['hrv','pulse','sleep']:['pulse']):[],'the run plan');
   });
 });
-t('…proved: without resting pulse among the signs, the hard run stays as planned while the card says careful',()=>broken('pulse is no sign','start-adapt.js',"if(rh&&rh.high)out.push","if(0)out.push",Y=>{const {p}=morning(Y,1,PULSE);ok((Y.stpAsk(p)||{}).k==='tired')}));
+t('…proved: without resting pulse among the signs, the hard run stays as planned while the card says careful',()=>broken('pulse is no sign','start-adapt.js',"if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&rh&&rh.high)out.push","if(0)out.push",Y=>{const {p}=morning(Y,1,PULSE);ok((Y.stpAsk(p)||{}).k==='tired')}));
 const illDay=Y=>{morning(Y,1,BAD);eq([Y.recoveryRead().verdict,Y.wkoDay().word],['easy','easy']);Y.illStart();Y.save();eq([Y.recoveryRead().verdict,Y.wkoDay().word,Y.wkoDay().sets],['ill','ill',null])};
 t('an illness is marked: the day\'s verdict is rest on every screen, whatever the readings say',()=>illDay(X));
 t('…proved: read from the night alone, the card advises a light workout to a person who is ill',()=>broken('the card does not know the illness','activities.js',"verdict:day&&day.ill?'ill':verdict","verdict:verdict",illDay));
@@ -331,7 +334,7 @@ t('no night for today: yesterday\'s bad reading is no verdict for today, on the 
   const C=X.recoveryRead(), m=X.ST.mesos[0];
   eq([C.date,C.stale,X.wkoReady().known],[X.addDays(now,-1),true,false]);ok(X.dayBudget(m,0,X.mesoWeek(m))===null&&X.stpAsk(p)===null,'strength or the run act on yesterday: '+JSON.stringify([X.dayBudget(m,0,X.mesoWeek(m)),X.stpAsk(p)]).slice(0,300));
 });
-t('…proved: counted stale only after two days, the card gives yesterday\'s reading as today\'s',()=>broken('stale after two days','activities.js',"stale:age>0","stale:age>1",Y=>{const {now}=morning(Y,1,null);Y.ST.daily[Y.addDays(now,-1)]=BAD;Y.save();ok(Y.recoveryRead().stale===true)}));
+t('…proved: counted stale only after two days, the card gives yesterday\'s reading as today\'s',()=>broken('stale after two days','activities.js',"stale:age>(on?0:1)","stale:age>1",Y=>{const {now}=morning(Y,1,null);Y.ST.daily[Y.addDays(now,-1)]=BAD;Y.save();ok(Y.recoveryRead().stale===true)}));
 t('the long run after a very bad night: a shorter one is offered, six tenths of it; after one worse reading it stays',()=>{
   let {p,x}=morning(X,6,BAD);ok(x&&x.kind==='long','ASSUMPTION BROKEN: Sunday is not the long run');
   const a=X.stpAsk(p), step=.5, exp=Math.max(Math.floor(x.dist*X.STP_LIGHT.LONG/step+1e-6)*step,3);
@@ -348,7 +351,7 @@ t('a hard ride last evening is a sign for today\'s hard run, and a hard run for 
   X.ST.activities.push({id:'rr',type:'run',date:X.addDays(now,-1),t:'19:00',dist:24,dur:130,hr:165,source:'manual'});X.save();
   a=X.stpAsk(X.stpOn('bike'));eq(a&&a.k==='tired'?a.signs.map(s=>[s.k,s.sport]):null,[['legs','run']]);
 });
-t('…proved: without the legs among the signs, yesterday\'s ride changes nothing for the run',()=>broken('legs are no sign','start-adapt.js',"if(lc&&actSport(lc.act.type)!==p.sports[0])out.push","if(0)out.push",Y=>{
+t('…proved: without the legs among the signs, yesterday\'s ride changes nothing for the run',()=>broken('legs are no sign','start-adapt.js',"if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&lc&&actSport(lc.act.type)!==p.sports[0])out.push","if(0)out.push",Y=>{
   const {now}=morning(Y,1,GOOD);Y.ST.activities.push({id:'ry',type:'bike',date:Y.addDays(now,-1),t:'18:00',dist:90,dur:200,hr:150,source:'manual'});Y.save();ok((Y.stpAsk(Y.stpOn('run'))||{}).k==='tired')}));
 
 
@@ -375,7 +378,7 @@ t('an illness left open is one stop on the tenth day too, for a plan in force an
   [1,4,10,25].forEach(n=>{X.at(day(n));const a=X.stpAsk(X.stpOn('run'));eq([a.k,a.stop.code,!!a.stop.long,(X.stpStop('bike')||{}).code],['body','ill',n-1>=7,'ill'],'day '+n)});
   X.illEnd(X.illNow(),'plan');X.save();ok((X.stpAsk(X.stpOn('run'))||{}).k!=='body'&&(X.stpStop('bike')||{}).code!=='ill','still stopped after the answer');
 });
-t('…proved: forgotten after a week, the plan goes on from the eighth day of an open illness',()=>broken('illness forgotten after a week','start-plan.js',"if(open)return{code:'ill'","if(open&&dayGap(open,T)<STP_TURN.ILL)return{code:'ill'",Y=>{
+t('…proved: forgotten after a week, the plan goes on from the eighth day of an open illness',()=>broken('illness forgotten after a week','start-plan.js',"if((typeof WKO_ON==='object'&&WKO_ON.ill)&&open)return{code:'ill'","if(open&&dayGap(open,T)<STP_TURN.ILL)return{code:'ill'",Y=>{
   const day=person(Y,{});RUN(Y,[1,3,6]);Y.at(day(1));Y.illStart();Y.save();Y.at(day(10));eq((Y.stpAsk(Y.stpOn('run'))||{}).k,'body')}));
 const away=Y=>{const day=person(Y,{});RUN(Y,[1,3,6]);Y.at(day(9));Y.save();const a=Y.stpAsk(Y.stpOn('run'));
   /* the last run was on the Sunday before the plan: ten days. Nothing is moved to be caught up; the plan is counted again */
@@ -708,7 +711,7 @@ function coachHold(Y){
   eq(cut,'coach.undermevPHold','the card on a fast cut says:');
 }
 t('"Fewer sets than MEV" on a fast cut: the coach does not advise adding sets, it says they are held',()=>coachHold(X));
-t('…proved: when the coach does not ask the diet rule, it advises adding sets on a fast cut',()=>broken('the coach does not ask the diet rule','coach.js',"p:(dietSetsRule()||{}).hold?t('coach.undermevPHold'):t(","p:t(",coachHold));
+t('…proved: when the coach does not ask the diet rule, it advises adding sets on a fast cut',()=>broken('the coach does not ask the diet rule','coach.js',"p:(typeof WKO_ON==='object'&&WKO_ON.diet)&&(dietSetsRule()||{}).hold?t('coach.undermevPHold'):t(","p:t(",coachHold));
 
 console.log('food and an illness');
 /* A runner and rider with both plans, Monday. Tuesday holds a planned run: fed as a workout day. With an illness marked
@@ -722,6 +725,24 @@ function illFood(Y){
 }
 t('while an illness lasts no coming day is fed as a workout day; after "better" the planned run is one again',()=>illFood(X));
 t('…proved: with the illness not read, Tuesday\'s planned run is fed as a workout while ill',()=>broken('food does not read the illness','fuel.js',"if(ill){want='rest';src='ill';min=0;load=0}","",illFood));
+
+console.log('as shipped: what the owner has not seen is off');
+/* The app as it ships, switches untouched. By the rule: every switch is off; the plans still see each other when they
+   are made (the picture the owner said yes to: no week with both longest on one day, no leg day beside a start); none
+   of the week's questions is asked and no line about the longest day is given; a coming day is fed as before, by what
+   was trained and by habit, never by the plan, and an illness changes no food day. */
+function shipped(Z){
+  eq(Object.keys(Z.WKO_ON).filter(k=>Z.WKO_ON[k]!==false),[],'switches on:');
+  eq(sunday(Z),[],'both longest on a Sunday:');raceCal(Z);
+  const {b}=old(Z);eq([Z.wkoAsk(b,['clash','total','cut','gym','pull','turns']),(Z.stpAsk(b)||{}).k==='clash',Z.wkoLongAt('run',[1,3,6],b.to)],[null,false,null],'asked:');
+  person(Z,{phase:'maintain'});ok(RUN(Z,[1,3,6]),'ASSUMPTION BROKEN: no plan');const tue=Z.addDays(T,1);
+  ok(Z.fuelDayWhy(tue).src!=='plan','Tuesday is fed by the plan: '+JSON.stringify(Z.fuelDayWhy(tue)));
+  Z.illStart();Z.save();ok(Z.fuelDayWhy(tue).src!=='ill','an illness changed the food day');
+}
+t('with the switches as shipped: plans still keep apart, nothing new is asked, said or fed',()=>shipped(boot0(NAMES+',WKO_ON')));
+[['ask','ask:false'],['food','food:false'],['ill','ill:false']].forEach(([k,from])=>t('…proved: with "'+k+'" switched on in the app, the shipped state is not what it should be',()=>{
+  let hit=0;const Z=boot0(NAMES+',WKO_ON',(fn,src)=>{if(fn.indexOf('one-week.js')<0)return src;const out=src.split(from).join(k+':true');if(out!==src)hit++;return out});
+  ok(hit===1,'the defect was not put back');let threw=false;try{shipped(Z)}catch(e){threw=true}ok(threw,'the check still passes: it proves nothing')}));
 
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

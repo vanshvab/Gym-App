@@ -225,7 +225,7 @@ function coach(){
     const worst=below[0], groups=t('coach.groups',{n:below.length});
     say({k:'warn',code:'undermev',t:t('coach.undermevT'),s:t(running?'coach.undermevSRun':'coach.undermevSWk',{groups}),items:below,unit:'MEV',
       /* the diet rule holds sets (dietSetsRule): the advice is not "add" then (check 5 point 6: 1052 of 1586 coach days) */
-      p:(dietSetsRule()||{}).hold?t('coach.undermevPHold'):t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
+      p:(typeof WKO_ON==='object'&&WKO_ON.diet)&&(dietSetsRule()||{}).hold?t('coach.undermevPHold'):t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
         {muscle:worst.l,sets:t('coach.sets',{n:volR(worst.of-worst.v)})})+easyP(below)});
   }
 

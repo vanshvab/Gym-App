@@ -306,12 +306,12 @@ function recoveryRead(at){
   /* Two red signals, or short sleep with one more: an easy day. One signal:
      train as planned but keep the reps in reserve. Nothing: full session. */
   const sleepBad=M.some(m=>m.k==='sleep'&&m.lvl==='bad');
-  const one=typeof wkoReady==='function'?wkoReady(last):null;
+  const on=(typeof WKO_ON==='object'&&WKO_ON.verdict), one=on&&typeof wkoReady==='function'?wkoReady(last):null;
   const verdict=one&&one.word?one.word:(bad>=2||(sleepBad&&(bad+warn)>=2))?'easy':((bad+warn)>=1?'careful':'go');
   /* the reading of today's morning is said as the day's one verdict: rest while an illness is marked, and the real
      number of today's strength sets (domain/one-week.js wkoDay) */
-  const day=age===0&&typeof wkoDay==='function'?wkoDay():null;
-  return{date:last,age,stale:age>0,metrics:M,verdict:day&&day.ill?'ill':verdict,sets:day&&!day.ill&&verdict!=='go'?day.sets:null,shared:!!(one&&one.word)};
+  const day=on&&age===0&&typeof wkoDay==='function'?wkoDay():null;
+  return{date:last,age,stale:age>(on?0:1),metrics:M,verdict:day&&day.ill?'ill':verdict,sets:day&&!day.ill&&verdict!=='go'?day.sets:null,shared:!!(one&&one.word)};
 }
 
 /* ============================================================

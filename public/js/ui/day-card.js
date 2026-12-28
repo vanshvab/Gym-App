@@ -70,9 +70,9 @@ function dyCond(m,i,why,sore){
   if(wait.length)return{k:'warn',title:t('sore.isWait',{mus:list(wait)}),sub:t('sore.rate')};
   /* the muscles are ready, and the morning's readings say otherwise: the same verdict as the recovery card on Health
      (domain/one-week.js wkoReady; check 8 of 28 Dec: Sport said "Ready to start" while Health said to take it easy) */
-  const R=typeof wkoReady==='function'?wkoReady():null;
+  const R=WKO_ON.verdict&&typeof wkoReady==='function'?wkoReady():null;
   if(R&&R.known&&R.word!=='go'){const D=wkoDay(), cut=R.word==='easy'&&D.sets&&D.sets.after<D.sets.before;
-    return{k:'warn',title:t(R.word==='easy'?'rec.vEasyT':'rec.vCarefulT'),sub:cut?t('rec.vEasySets',{n:D.sets.after,of:D.sets.before}):t(R.word==='easy'?'rec.vEasyS':'rec.vCarefulS')}}
+    return{k:'warn',title:t(R.word==='easy'?'rec.vEasyT':'rec.vCarefulT'),sub:cut?t('rec.vEasySets',{n:D.sets.after,of:D.sets.before}):t(R.word==='easy'?'rec.vEasyS2':'rec.vCarefulS2')}}
   return{k:'ok',title:t('sore.isOk'),sub:t('sore.canGo')};
 }
 function dyCondRow(m,w,i){
@@ -106,7 +106,7 @@ function gymDayCard(m,w,i){
       dyDay(P.day)+(D?dyName(t('train.restDone'),D.low):dyName(t('train.rest')))+
       '<div class="dy-next"><span>'+esc(P.left===1?t('train.restNext1'):t('train.restNextN',{n:P.left}))+'</span><b'+(D?' style="font-size:'+dyNextFs(next)+'px"':'')+'>'+esc(next)+'</b></div>'+
       /* the gym rests for a start of today or tomorrow (domain/week-flow.js weekRaceRest): said in one line */
-      (P.race&&!D?'<div class="tiny muted" id="restrace">'+esc(t('ready.restRace',{sport:smoName(P.race.sport),when:t(P.race.date===today()?'ready.dayLater':'ready.dayTomorrow')}))+'</div>':'')+'</div>'+
+      (WKO_ON.why&&P.race&&!D?'<div class="tiny muted" id="restrace">'+esc(t('ready.restRace',{sport:smoName(P.race.sport),when:t(P.race.date===today()?'ready.dayLater':'ready.dayTomorrow')}))+'</div>':'')+'</div>'+
       '<div class="dy-act one">'+dyOther(m,true)+'</div></div>';
   }
   const ex=(d.slots||[]).length, start=label=>'<button class="btn primary wkstart" onclick="startDay(\''+m.id+'\','+i+','+w+')">'+esc(label)+'</button>';

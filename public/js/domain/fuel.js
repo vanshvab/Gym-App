@@ -88,8 +88,8 @@ function fuelWeekKinds(ws){const r=fuelWeekWhy(ws), o={};Object.keys(r).forEach(
    min: minutes of endurance work behind it, load: the Load. */
 function fuelWeekWhy(ws){return stMemo('fuelWeekWhy',[ws],function(){return fuelWeekKindsCalc(ws)})}
 function fuelWeekKindsCalc(ws){
-  const plan=weekTrainPlan(ws), t=today(), out={}, ill=typeof illNow==='function'&&!!illNow();
-  const hasLoad=typeof loadDays==='function', one=typeof wkoWeek==='function'?wkoWeek(ws):null;
+  const plan=weekTrainPlan(ws), t=today(), out={}, ill=(typeof WKO_ON==='object'&&WKO_ON.ill)&&typeof illNow==='function'&&!!illNow();
+  const hasLoad=typeof loadDays==='function', sw=typeof WKO_ON==='object'?WKO_ON:{}, one=sw.food&&typeof wkoWeek==='function'?wkoWeek(ws):null;
   let L={};
   if(hasLoad){
     try{L=loadDays(addDays(ws,-7*FUEL.WEEKS),addDays(ws,6))||{}}catch(e){L={}}
@@ -114,7 +114,7 @@ function fuelWeekKindsCalc(ws){
       if(plan[d]&&hasLoad)want=fuelMax('train',fuelKindOf(fuelMedian(past),0)||'train');
       /* the usual run, ride or swim of this weekday, where no plan says when they are and the day is not marked as rest
          (docs/brain-spec.md 4.1: with no plan, the middle of this weekday over six weeks) */
-      if(!led&&mark(d)!==false){
+      if(sw.food&&!led&&mark(d)!==false){
         const hm=fuelMedian(mins), hk=hm>0?fuelKindOf(hasLoad?fuelMedian(past):null,hm)||'train':'rest';
         if(FUEL_ORDER.indexOf(hk)>FUEL_ORDER.indexOf(want)){want=hk;src='habit';min=hm;load=fuelMedian(past)}
       }

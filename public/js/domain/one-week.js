@@ -25,6 +25,23 @@
    Order of rules (combo/build/design.md): health and a marked place, a start, the person's own choice, then the rest.
    Health and the limits of a plan are domain/start-plan.js's and are not passed here. */
 
+/* What the owner has not looked at yet is built, tested and switched off (coordinator for Ivan, 28 Dec: «put them behind
+   a switch that is off»). Each is switched on by his yes to its picture, here and nowhere else:
+     ask      the questions of the week on a plan's page (clash, a start added later, the week's size, the smaller plan, a
+              cut before a start, a gym program added later, taking turns) and the line about the longest day in a new plan
+     why      the lines that say why: the legs kept for tomorrow, the rest before a start, a swap by hand beside a key day,
+              the longest on a leg day, a break counted again
+     ahead    the gym's day chosen by tomorrow's long or hard run or ride and by a start two days ahead (a start of today
+              or tomorrow always counts)
+     verdict  one verdict of the morning on Health, Sport and the plan, with its wording, and the signs it adds
+     food     a coming day fed by the run, ride or swim planned for it, and what follows from it
+     need     the week's training days taken from the program before anything is trained (the energy estimate)
+     ill      an illness left open stops the plans and the food of a workout day until "I am better"
+     diet     no "add sets" while the diet rule holds them
+     stop     stopping a plan takes the workouts moved by hand off the calendar too, with Undo (test/prep-sync.test.js
+              holds the opposite today: a workout changed by hand stays)
+   Tests switch all of them on (test/one-week.test.js) and hold the off state in a check of its own. */
+const WKO_ON={ask:false,why:false,ahead:false,verdict:false,food:false,need:false,ill:false,diet:false,stop:false};
 /* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
    that mean must be at least this much Load; how many days ahead a clash is looked for. @source S540 */
 const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2,LAST:8,DRY:3};
@@ -33,6 +50,7 @@ const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2,LAST:8,DRY:3};
    a planned long or hard run or ride of today (not done yet) or tomorrow. {date, sport, kind, mus} or null. Read off the calendar's own entries,
    never off the gym forecast, which asks the gym's day choice and so would ask this again. */
 function wkoAhead(){
+  if(!WKO_ON.ahead)return null;
   const T=today(), to=addDays(T,WKO.EVE), tm=addDays(T,1);
   const l=calList().filter(x=>x&&!x.off&&!x.skip&&x.sport!=='gym'&&x.date>=T&&x.date<=to).map(x=>wkoPlan(x,'plan'))
     .filter(r=>r.mus.some(k=>CARDIO_REST.LEGS.indexOf(k)>=0)&&(r.kind==='race'||r.date<=tm&&(r.kind==='long'||r.kind==='hard')))
@@ -188,7 +206,7 @@ const wkoHardCut=()=>{const p=wkoNow().phase, ph=typeof phaseNow==='function'?ph
    {on, was, hit:'long'|'hard', add}: the weekday it stands on, the one it would have had, what that day holds, and a free
    weekend day not among the chosen ones when the longest went to a working day. null when nothing was moved. */
 function wkoLongAt(sport,days,date){
-  if(!days||!days.length||!calDay(date))return null;
+  if(!WKO_ON.ask||!days||!days.length||!calDay(date))return null;
   const legs=stpGym().legs, B=stpBusyDays(wkoBusy(sport,stpFrom(),date)), was=stpLongDay(days,legs,null), on=stpLongDay(days,legs,B);
   const hit=B.long.indexOf(was)>=0?'long':B.hard.indexOf(was)>=0?'hard':'';
   if(!hit)return null;
@@ -341,6 +359,7 @@ function wkoPull(p){
 }
 /* The first that holds, of the kinds asked for. */
 function wkoAsk(p,kinds){
+  if(!WKO_ON.ask)return null;
   for(const k of kinds){
     const a=k==='clash'?wkoClash(p):k==='turns'?wkoTurns(p):k==='gym'?wkoGym(p):k==='cut'?wkoCut(p):k==='pull'?wkoPull(p):k==='total'?(x=>x&&x.out.some(r=>r.plan===p.id)&&!wkoSaid(x.key)?x:null)(wkoTotal()):null;
     if(a)return a;

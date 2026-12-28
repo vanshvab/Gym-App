@@ -101,6 +101,7 @@ const prepRebuild=(id,o)=>prepDecide(id,Object.assign({},o,{st:'on',off:false}))
    `hand`: the ids prepBack puts back. */
 function prepStop(id){
   const p=prepGet(id); if(!p)return null;
+  if(!(typeof WKO_ON==='object'&&WKO_ON.stop))return prepDecide(id,{st:'stopped'});
   const T=today(), hand=prepEntries(p).filter(x=>!x.off&&!x.skip&&x.date>=T&&x.kind!=='race'&&prepByHand(x,p)&&!calLink(x.date).by[x.id]).map(x=>x.id);
   const q=prepDecide(id,{st:'stopped'}), at=stampAt();
   hand.forEach(function(i){ST.cal[i]=Object.assign({},ST.cal[i],{off:true,at:at})});

@@ -19,13 +19,15 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m+': ':'')+'got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const PAGE={viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Europe/Oslo'};
 /* a person of 80 kg with sixty days of weigh-ins and nothing else */
-const WHO="ST.activities=ST.activities||[];ST.sessions=ST.sessions||[];ST.profile.sex='m';ST.profile.height=178;ST.profile.born=1990;ST.profile.bday='1990-05-01';ST.profile.bw=[];for(let i=60;i>=1;i--)ST.profile.bw.push({date:addDays(today(),-i),kg:80});";
+/* what waits for the owner's yes is switched off in the app (WKO_ON, domain/one-week.js): on here, and again after a reload */
+const ON="Object.keys(WKO_ON).forEach(function(k){WKO_ON[k]=true});";
+const WHO=ON+"ST.activities=ST.activities||[];ST.sessions=ST.sessions||[];ST.profile.sex='m';ST.profile.height=178;ST.profile.born=1990;ST.profile.bday='1990-05-01';ST.profile.bw=[];for(let i=60;i>=1;i--)ST.profile.bw.push({date:addDays(today(),-i),kg:80});";
 (async()=>{
   let P=await boot({lang:'en',seed:'lifter',clock:'2026-12-07T09:00:00+01:00',page:PAGE});
   if(!P){console.log('FAIL playwright is not installed');process.exit(1)}
   let pg=P.page;const errs=[];
   const ev=(f,a)=>pg.evaluate(f,a), wait=()=>P.settled();
-  const run=async js=>{await ev(j=>{(0,eval)(j);render()},js);await wait()};
+  const run=async js=>{await ev(j=>{(0,eval)(j);render()},ON+js);await wait()};
   const tap=async sel=>{must(await pg.$(sel),'nothing at '+sel);await P.tap(sel);await wait()};
   const text=sel=>ev(s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').trim():null},sel);
   pg.on('pageerror',e=>errs.push(e.message));

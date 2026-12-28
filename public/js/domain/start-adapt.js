@@ -100,12 +100,12 @@ function staSigns(p){
      offered easier in every sport, as the gym's first one is (domain/ill.js illBack; check 5 point 5). The days are
      STP_TURN.ILL: past them the plan asks about the whole week away instead (stpAway). */
   const ie=illNow()?'':illLastEnd();
-  if(ie&&ie<=T&&dayGap(ie,T)<STP_TURN.ILL&&!stpActs(p.sports[0],ie,T).length)out.push({k:'back',date:ie});
+  if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&ie&&ie<=T&&dayGap(ie,T)<STP_TURN.ILL&&!stpActs(p.sports[0],ie,T).length)out.push({k:'back',date:ie});
   if(r.sleep&&r.sleep.low)out.push({k:'sleep',v:r.sleep.v,usual:r.sleep.mean});
   if(r.hrv&&r.hrv.low)out.push({k:'hrv',v:r.hrv.v,usual:r.hrv.mean});
   const rh=rhrState(T), lc=legsCardio();
-  if(rh&&rh.high)out.push({k:'pulse',v:rh.v,usual:Math.round(rh.mean)});
-  if(lc&&actSport(lc.act.type)!==p.sports[0])out.push({k:'legs',sport:actSport(lc.act.type),date:lc.act.date,load:Math.round(lc.load)});
+  if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&rh&&rh.high)out.push({k:'pulse',v:rh.v,usual:Math.round(rh.mean)});
+  if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&lc&&actSport(lc.act.type)!==p.sports[0])out.push({k:'legs',sport:actSport(lc.act.type),date:lc.act.date,load:Math.round(lc.load)});
   if(load)out.push({k:'load',days:load.nums.days,of:load.nums.of});
   if(sore.length)out.push({k:'sore',mus:sore});
   if(l.length===STP_SOFT.ROW&&l.every(x=>x.feel==='hard'))out.push({k:'feel',n:STP_SOFT.ROW});
@@ -122,7 +122,7 @@ function staEasySlot(p,s,km,part){
 }
 function staTired(p){
   /* the longest too, on a morning the shared verdict calls easy (domain/one-week.js) or with a marked place or an illness */
-  const T=today(), {w,l}=staRows(p), all=staSigns(p), bad=wkoReady(T).word==='easy'||all.some(s=>s.k==='mark'||s.k==='ill'||s.k==='back'), r=l.find(x=>x.date===T&&x.st==='today'&&(x.q.fast||x.q.k==='long'&&bad)&&x.q.km>0); if(!w||!r)return null;
+  const T=today(), {w,l}=staRows(p), all=staSigns(p), bad=(typeof WKO_ON==='object'&&WKO_ON.verdict)&&(wkoReady(T).word==='easy'||all.some(s=>s.k==='mark'||s.k==='ill'||s.k==='back')), r=l.find(x=>x.date===T&&x.st==='today'&&(x.q.fast||x.q.k==='long'&&bad)&&x.q.km>0); if(!w||!r)return null;
   const d=learnRead().dec[staKey(r.x)]; if(d&&d.choice==='plan')return null;
   /* what felt hard has been answered when this one was made softer already */
   const signs=all.filter(s=>s.k!=='feel'||!r.slot.soft), short=!r.q.fast&&r.q.k==='long'; if(!signs.length)return null;

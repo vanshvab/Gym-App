@@ -99,7 +99,7 @@ const stpPregnant=()=>{const P=typeof PRIV==='object'&&PRIV;return !!(P&&Array.i
 function stpIll(){
   const T=today(), ev=((ST.profile||{}).events||[]).filter(x=>x&&x.kind==='ill'&&calDay(x.date)&&x.date<=T);
   const open=ev.filter(x=>x.end!==undefined&&!x.end).map(x=>x.date).sort().pop();
-  if(open)return{code:'ill',date:open,until:null,open:true,long:dayGap(open,T)>=STP_TURN.ILL};
+  if((typeof WKO_ON==='object'&&WKO_ON.ill)&&open)return{code:'ill',date:open,until:null,open:true,long:dayGap(open,T)>=STP_TURN.ILL};
   const e=ev.filter(x=>x.end===undefined&&dayGap(x.date,T)<STP_TURN.ILL).map(x=>x.date).sort().pop();
   return e?{code:'ill',date:e,until:addDays(e,STP_TURN.ILL)}:null;
 }

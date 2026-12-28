@@ -1585,8 +1585,9 @@ function trainDaysPerWeek(){
   const h=weekHistory(4).filter(w=>w.n>0);
   /* nothing trained yet: the days of the program in force, and only without one a guess of four (check 4 of 28 Dec:
      a two-day and a six-day program were both counted as four). Seven days a week are seven. */
-  if(!h.length){const m=(ST.mesos||[]).find(x=>x&&x.active&&(x.days||[]).length);return m?clamp(m.days.length,1,7):4}
-  return clamp(Math.round(avg(h.map(w=>w.n))),1,7);
+  const need=(typeof WKO_ON==='object'&&WKO_ON.need);
+  if(!h.length){const m=need&&(ST.mesos||[]).find(x=>x&&x.active&&(x.days||[]).length);return m?clamp(m.days.length,1,7):4}
+  return clamp(Math.round(avg(h.map(w=>w.n))),1,need?7:6);
 }
 /* ---------- which days of a week are training days ----------
    Carbohydrate follows training, so the plan has to know the training days
@@ -1732,10 +1733,10 @@ function dayTargets(d,cycle){
   const ws0=weekStart(d), from=addDays(ws0,-28), marks=planMarks();
   const known=ST.sessions.some(function(x){return x.date>=from})||!!(ST.draft&&ST.draft.date)||
     /* a run, ride or swim of the last four weeks is training too (check 2 of 28 Dec: a rider with no gym got the same every day) */
-    (ST.activities||[]).some(function(a){return a&&a.date>=from&&FUEL_ENDUR[actSport(a.type)]})||
+    ((typeof WKO_ON==='object'&&WKO_ON.food)&&(ST.activities||[]).some(function(a){return a&&a.date>=from&&FUEL_ENDUR[actSport(a.type)]}))||
     Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)&&planMark(k)!==null})||
     /* a run, ride or swim that stands in the plan for this week is a schedule too (domain/one-week.js) */
-    (typeof wkoWeek==='function'&&wkoWeek(ws0).days.some(function(x){return x.missed.length||x.rows.some(function(r){return r.st==='plan'})}));
+    ((typeof WKO_ON==='object'&&WKO_ON.food)&&typeof wkoWeek==='function'&&wkoWeek(ws0).days.some(function(x){return x.missed.length||x.rows.some(function(r){return r.st==='plan'})}));
   if(!known)return Object.assign({},g,{kind:'flat'});
   const kinds=fuelWeekKinds(ws0), days=Object.keys(kinds).sort();
 
@@ -1753,7 +1754,7 @@ function dayTargets(d,cycle){
   const k=kinds[d]||'rest', t=k!=='rest';
   let c=split[days.indexOf(d)];
   /* a lighter week in the gym takes nothing off the day of a long run or ride (check 6 of 28 Dec) */
-  const endur=typeof fuelDayWhy==='function'&&(fuelDayWhy(d)||{}).min>=FUEL.END_HARD;
+  const endur=(typeof WKO_ON==='object'&&WKO_ON.food)&&typeof fuelDayWhy==='function'&&(fuelDayWhy(d)||{}).min>=FUEL.END_HARD;
   if(deload&&!endur&&!(fl&&g.kcal+(Math.round(c*DELOAD_CARB)-g.c)*4<fl))c=Math.round(c*DELOAD_CARB);   // less work, less fuel
   const kcal=g.kcal+(c-g.c)*4;
   return {kcal,p:g.p,f:g.f,c,fib:g.fib,kind:deload?'deload':(t?(k==='train'?'train':'hard'):'rest')};

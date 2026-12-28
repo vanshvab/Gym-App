@@ -4,7 +4,8 @@
    Tue, Thu, Sat, Sun begins Tue tempo 8.5, Thu easy 8.5, Sat easy 8, Sun long 17.5; the half on Tue, Thu, Sun: tempo 12.5,
    easy 12, long 17.5. Which day is right is worked out from these beside each test; the sweep judges by its own rules.
      node test/start-adapt.test.js */
-const boot=require('./start-plan-boot.js');
+/* what waits for the owner's yes is switched off in the app (WKO_ON, domain/one-week.js) and on in this file */
+const boot0=require('./start-plan-boot.js'), boot=(n,e)=>{const Y=boot0(n+',WKO_ON',e);Object.keys(Y.WKO_ON).forEach(k=>{Y.WKO_ON[k]=true});return Y};
 const NAMES='blank,save,addDays,thrSet,calList,calGet,calSet,calSkip,calStatus,prepGet,prepList,prepEntries,prepRebuild,prepByHand,normalizePrep,addEvent,illStart,illEnd,illNow,learnRead,'+
   'stpMake,stpOn,stpAsk,stpAgain,stpKm,stpWeek,stpSofter,stpSofterDo,stpFeelSet,stpDecided,staMissed,staTired,staMore,staMove,staOut,staEasy,staSwap,staLeave,staUndo,staSigns,staGym,staStrip';
 const T='2026-12-14';      // a Monday
@@ -182,7 +183,7 @@ without('one day answering for the last week','{since:u.since,weeks:p.weeks.map'
 without('a coming one behind a done one','while(nums.indexOf(s.s)>=0)s.s+=7','','days changed about');
 without('one brought back to a day behind lost','all[x.id]||Object','want[x.id]||Object','taken back');
 without('a swap in pain',"signs.some(s=>s.k==='mark'||s.k==='ill'||s.k==='back')||",'','a marked leg');
-without('the return from an illness','if(ie&&ie<=T&&dayGap(ie,T)<STP_TURN.ILL&&!stpActs(p.sports[0],ie,T).length)','if(0)','the first run after an illness');
+without('the return from an illness',"if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&ie&&ie<=T&&dayGap(ie,T)<STP_TURN.ILL&&!stpActs(p.sports[0],ie,T).length)",'if(0)','the first run after an illness');
 without('a plan led by a coach changed','if(stpLed(p))return null;','','a coach leads');
 
 console.log('a plan to a start, day by day');

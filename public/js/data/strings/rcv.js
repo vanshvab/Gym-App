@@ -171,11 +171,14 @@ strings('rec',{
   prevMonth: ['vs the 30 days before','проти попередніх 30 днів'],
   prevQ:     ['vs the 90 days before','проти попередніх 90 днів'],
   vGoT:      ['You can train at full effort','Можна тренуватись на повну'],
-  vGoS:      ['Last night\'s readings are within your usual.','Показники цієї ночі в межах твоєї норми.'],
+  vGoS:      ['Your readings are within your usual.','Показники в межах твоєї норми.'],
+  vGoS2:      ['Last night\'s readings are within your usual.','Показники цієї ночі в межах твоєї норми.'],   // with WKO_ON.verdict (domain/one-week.js)
   vCarefulT: ['Train as planned, but stop short of failure','Тренуйся за планом, але без відмови'],
-  vCarefulS: ['One reading is worse than your usual. Keep one more rep in reserve on the main lifts. A hard run or ride can move to another day or become an easy one.','Один показник гірший за твою норму. Лиши на один повтор більше в запасі в базових вправах. Важкий біг чи вело можна перенести або зробити спокійним.'],
+  vCarefulS: ['One reading is worse than your usual. Keep 2–3 reps in reserve on every set.','Один показник гірший за твою норму. Лиши 2–3 повтори в запасі на кожному сеті.'],
+  vCarefulS2: ['One reading is worse than your usual. Keep one more rep in reserve on the main lifts. A hard run or ride can move to another day or become an easy one.','Один показник гірший за твою норму. Лиши на один повтор більше в запасі в базових вправах. Важкий біг чи вело можна перенести або зробити спокійним.'],   // with WKO_ON.verdict (domain/one-week.js)
   vEasyT:    ['Better take it easy','Краще легкий день'],
-  vEasyS:    ['Several readings are clearly worse than your usual. One set fewer on the main lifts, an easy run or ride in place of a hard one, or rest.','Кілька показників помітно гірші за норму. На один сет менше в базових вправах, спокійний біг чи вело замість важкого, або відпочинок.'],
+  vEasyS:    ['Several readings are clearly worse than your usual. Train light, half the sets, or rest.','Кілька показників помітно гірші за норму. Зроби легке тренування на половину сетів або відпочинь.'],
+  vEasyS2:    ['Several readings are clearly worse than your usual. One set fewer on the main lifts, an easy run or ride in place of a hard one, or rest.','Кілька показників помітно гірші за норму. На один сет менше в базових вправах, спокійний біг чи вело замість важкого, або відпочинок.'],   // with WKO_ON.verdict (domain/one-week.js)
   vEasySets: ['Several readings are clearly worse than your usual. Strength today: {n} of {of} sets. An easy run or ride in place of a hard one, or rest.','Кілька показників помітно гірші за норму. Силове сьогодні: {n} з {of} сетів. Спокійний біг чи вело замість важкого, або відпочинок.'],
   vIllT:     ['Rest: an illness is marked','Відпочинок: позначено хворобу'],
   vIllS:     ['No workout is advised while it lasts. Mark that you are better and the plans go on.','Поки вона триває, тренувань не радимо. Познач, що тобі краще, і плани продовжаться.'],

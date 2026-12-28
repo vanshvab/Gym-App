@@ -250,6 +250,8 @@ t('the week streak today: weeks back from this one with a workout or another act
 /* Ivan, 28 Dec: «Чи все воно комунікує між собою?» The week of all sports is one reading (domain/one-week.js); a ride put on
    the calendar for tomorrow makes tomorrow a hard day for food before it is ridden. Last: it adds a calendar entry. */
 t('the week of every sport is one reading, and a three-hour ride planned for tomorrow is a hard food day already',()=>{
+  /* food by the plan waits for the owner's yes (WKO_ON.food, domain/one-week.js): on for this case only */
+  A.WKO_ON.food=true;try{
   const END={run:1,bike:1,swim:1}, min={}, tom=iso(num(TODAY)+1), now=iso(num(TODAY)-((new Date(NOW).getDay()+6)%7));
   /* the last real week with a run, ride or swim in it; by hand, from the files: their minutes day by day */
   const lastAct=ST().activities.filter(a=>END[A.actSport(a.type)]&&+a.dur>0).map(a=>a.date).sort().pop(), mon=iso(num(lastAct)-((new Date(Date.parse(lastAct+'T12:00:00')).getDay()+6)%7)), sun=iso(num(mon)+6);
@@ -261,7 +263,7 @@ t('the week of every sport is one reading, and a three-hour ride planned for tom
   /* 180 minutes: 90 and over is a hard day, over 240 a long one (docs/brain-spec.md 4.1) */
   const k=A.fuelDayWhy(tom);ok(k.kind==='hard'&&k.src==='plan'&&Math.round(k.min)===180,JSON.stringify(k));
   ok(A.wkoWeek(now).days.find(d=>d.date===tom).rows.some(r=>r.st==='plan'&&r.sport==='bike'&&r.min===180),'the planned ride is not in the week');
-});
+}finally{A.WKO_ON.food=false}});
 
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

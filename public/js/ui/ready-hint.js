@@ -65,7 +65,7 @@ function brainDayRows(m,w,i){
   }
   /* the legs are kept for tomorrow's long or hard one or for a start (domain/one-week.js wkoAhead) */
   const A=typeof weekRecDay==='function'?weekRecDay(m,w).ahead:null;
-  if(A&&(A.moved||dayMuscles(m,i).some(k=>A.mus.indexOf(k)>=0))){
+  if(WKO_ON.why&&A&&(A.moved||dayMuscles(m,i).some(k=>A.mus.indexOf(k)>=0))){
     const p={sport:smoName(A.sport),when:A.date===today()?t('ready.dayLater'):A.date===addDays(today(),1)?t('ready.dayTomorrow'):fmtD(A.date)};
     if(A.moved&&i===weekRecDay(m,w).day)Object.assign(p,{day:dayBare(m.days[i].name),passed:dayBare(m.days[weekRecDay(m,w).passed].name)});
     h+='<div class="tiny muted" id="legsahead" style="margin-top:12px;line-height:1.4">'+esc(t(p.day?(A.kind==='race'?'ready.aheadMovedRace':'ready.aheadMoved'):A.kind==='race'?'ready.aheadOnRace':'ready.aheadOn',p))+'</div>';
