@@ -39,8 +39,12 @@ const CSV=(function(){
   return head+out.join('\n');
 })();
 
+/* The export's dates are fixed, so the day it is looked at is too: ten weeks back from a real "today" stopped reaching
+   the October session on Monday, 28 December 2026. */
+const CLOCK='2026-12-07T14:00:00+01:00';
+
 (async function(){
-  const p=await boot({lang:'uk',seed:'none',state:"ST.sessions=[];ST.customEx=[];ST.imports=[];"});
+  const p=await boot({lang:'uk',seed:'none',clock:CLOCK,state:"ST.sessions=[];ST.customEx=[];ST.imports=[];"});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
 
   /* Import it the way the app does, then read the app's own numbers — not
@@ -86,7 +90,7 @@ const CSV=(function(){
 
   /* Now the screen itself, in both languages, asserted by selector. */
   for(const lang of ['uk','en']){
-    const q=await boot({lang:lang,seed:'none',
+    const q=await boot({lang:lang,seed:'none',clock:CLOCK,
       state:"ST.sessions=[];ST.customEx=[];ST.imports=[];"});
     await q.page.evaluate(function(text){
       const f=importInspect('workout_data.csv',text); importCommit([f],{});

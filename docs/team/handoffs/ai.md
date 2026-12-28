@@ -25,6 +25,13 @@ Ivan: «зручнішою, стильовішою і професійнішою
   on the chart by week, adding up or as a difference, «changed most» (S384), one's own exercises (up to 8, S386).
 - The tile in Statistics (`ui/progress-strip.js`) reads `duoWork`, `duoHas`, `ppPair`, `ppHeads`, `ppChange`: it counts every
   workout, whatever set is chosen on the screen.
+- Rebuilt the same evening. Ivan of the published screen: «Якось все криво і не дуже зрозуміло»; of the before-and-after
+  picture he chose «Так, публікуй». The first period is always on the left, the second on the right, the name and the change
+  between them (`ppHead`); the totals stand right under the two periods; the chart opens on the whole period (`PPNOW.all`),
+  a second tap on a week returns there; weeks of an amount are paired bars up to 27 of them (`ppCols`); a zero in records
+  says how many strength workouts that side had (`ppRecWhy`). No calculation changed.
+- Gone with his yes: the line with two marks under weight, sleep, pulse and pace. Only the numbers stand there.
+- Pictures are drawn on sparse data (weeks with nothing, four strength workouts on a side): the rich seed hid the flaws.
 - Open: dragging rows was not tried on a real iPhone.
 
 ## The account's month (24 Dec 2026)
