@@ -134,8 +134,9 @@ at the end. The plan's own row is about 12 KB. The phone also keeps a full copy 
 - **The gym:** the plan never moves it. It takes another day for the key workout or offers to pin the gym day (`src:'meso'`, id `m:…`). When the gym
   forecast shifts by itself the plan is not rebuilt in silence: it warns. The hours between heavy legs and a key workout need a source and a row in
   `sources.md`; the «two days» of the mock are ours (D) until then.
-- **Not part of this:** sending to a watch (`calSent` is not built) and carbohydrates by the plan (`fuel.js` reads history, not the calendar). The
-  second changes a calculation and needs Ivan's yes.
+- **Not part of this:** sending to a watch (`calSent` is not built).
+- **Carbohydrates by the plan** (Ivan asked for the link on 28 Dec: «Чи все воно комунікує між собою?»): the kind of a coming food day is read from what is
+  planned for it, then from the usual of that weekday (`fuelWeekWhy`, through `domain/one-week.js`). Built on `pr/one-week-1228`, not shipped: Ivan sees it first.
 - **Export and import** (rule E): `ath`, `race`, `prep` go into the full copy; a race list as a table; a workout as .FIT (all) and .ZWO (bike, power).
 - **Words:** «Підготовка до рекорду» of the gym keeps its name; this section is «Підготовка до старту» wherever both can be seen.
 

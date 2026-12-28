@@ -44,7 +44,7 @@ const tally=l=>l.reduce((o,x)=>{o[x]=(o[x]||0)+1;return o},{}), same=(a,b)=>JSON
     if(bad.length)throw new Error([...new Set(bad)].slice(0,10).join(' | '))});
   t(page+': no sentence left in English in the Norwegian page',()=>{
     const bad=text(half.nb).match(/\b(the|you|your|and|with|are|this|we|not|when)\b[^.]{0,40}/g)||[];
-    const left=bad.filter(x=>!/^(and privacy →|with (Google|Apple)|the (label|day)|this place|your weekly)/.test(x));
+    const left=bad.filter(x=>!/^(and (privacy|export) →|with (Google|Apple)|the (label|day)|this place|your weekly)/.test(x));
     if(left.length)throw new Error(left.slice(0,6).join(' | '))});
   ['h2','h3','p','li','tr','details'].forEach(tag=>t(page+': the same number of <'+tag+'> in every language',()=>{
     const n=LANGS.map(l=>count(half[l],tag));if(new Set(n).size>1)throw new Error(LANGS.map((l,i)=>l+' '+n[i]).join(', '))}));

@@ -88,15 +88,26 @@ function staMissed(p){
 /* ---------- a tired day ---------- */
 /* What the app already says about today, each by its own rule and with its numbers; nothing known is nothing said:
      mark   a leg place is marked (avoid.js)            ill   an illness still lasts (ill.js), past the days the plan waits
+     back   the first workout of this sport after an illness that ended within the last week
      sleep, hrv   last night under the person's own usual (day-ready.js)
+     pulse  resting pulse over the person's own usual (activities.js)
+     legs   the legs are still inside their hours after a workout of another sport (cardio-rest.js, S43)
      load   five of seven mornings very tired (train-load.js)   sore   legs strongly sore today, for a swim the upper body (soreness.js)
      feel   the last two of the plan felt hard (start-own.js) */
 function staSigns(p){
   const T=today(), out=[], m=sportMarked(p.sports[0]), r=dayReady(T), load=loadWarnings(T).find(x=>x.code==='tired'), sore=soreStrongNow().filter(k=>CARDIO_REST[p.sports[0]==='swim'?'UPPER':'LEGS'].indexOf(k)>=0), l=stpDid(p).slice(0,STP_SOFT.ROW);
   if(m)out.push({k:'mark',area:m});
   if(illNow())out.push({k:'ill'});
+  /* back: an illness ended in the last days and no workout of this sport has been done since: the first one back is
+     offered easier in every sport, as the gym's first one is (domain/ill.js illBack; check 5 point 5). The days are
+     STP_TURN.ILL: past them the plan asks about the whole week away instead (stpAway). */
+  const ie=illNow()?'':illLastEnd();
+  if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&ie&&ie<=T&&dayGap(ie,T)<STP_TURN.ILL&&!stpActs(p.sports[0],ie,T).length)out.push({k:'back',date:ie});
   if(r.sleep&&r.sleep.low)out.push({k:'sleep',v:r.sleep.v,usual:r.sleep.mean});
   if(r.hrv&&r.hrv.low)out.push({k:'hrv',v:r.hrv.v,usual:r.hrv.mean});
+  const rh=rhrState(T), lc=legsCardio();
+  if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&rh&&rh.high)out.push({k:'pulse',v:rh.v,usual:Math.round(rh.mean)});
+  if((typeof WKO_ON==='object'&&WKO_ON.verdict)&&lc&&actSport(lc.act.type)!==p.sports[0])out.push({k:'legs',sport:actSport(lc.act.type),date:lc.act.date,load:Math.round(lc.load)});
   if(load)out.push({k:'load',days:load.nums.days,of:load.nums.of});
   if(sore.length)out.push({k:'sore',mus:sore});
   if(l.length===STP_SOFT.ROW&&l.every(x=>x.feel==='hard'))out.push({k:'feel',n:STP_SOFT.ROW});
@@ -104,20 +115,22 @@ function staSigns(p){
 }
 const staKey=x=>'calm:'+x.id+':'+x.date;
 /* The same kilometres easy; a long one with a firm part stays the long one, without it. */
-function staEasySlot(p,s,km){
-  const sp=p.sports[0], by=staBy(p), long=s.k==='long', trail=long&&s.eff>0&&p.goal.up>0;
-  let r=stpSlot(sp,by,stpEasy(by,{kmh:p.base.kmh},sp),s.d,long?'long':'easy',trail?s.eff:km||s.km,0);
+/* part: the share of a long one that is left on a morning with two or more readings worse than usual. */
+function staEasySlot(p,s,km,part){
+  const sp=p.sports[0], by=staBy(p), long=s.k==='long', trail=long&&s.eff>0&&p.goal.up>0, f=part||1, cut=v=>f<1?Math.min(v,Math.max(stpDn(v*f,STP_DAY.STEP[sp]),STP_DAY.MIN[sp])):v;
+  let r=stpSlot(sp,by,stpEasy(by,{kmh:p.base.kmh},sp),s.d,long?'long':'easy',cut(trail?s.eff:km||s.km),0);
   if(trail)r=stfTrail([{slots:[r]}],p.goal.km,p.goal.up)[0].slots[0];
   return Object.assign(r,{s:s.s,calm:true},s.mv?{mv:true}:{});
 }
 function staTired(p){
-  const T=today(), {w,l}=staRows(p), r=l.find(x=>x.date===T&&x.st==='today'&&x.q.fast&&x.q.km>0); if(!w||!r)return null;
+  /* the longest too, on a morning the shared verdict calls easy (domain/one-week.js) or with a marked place or an illness */
+  const T=today(), {w,l}=staRows(p), all=staSigns(p), bad=(typeof WKO_ON==='object'&&WKO_ON.verdict)&&(wkoReady(T).word==='easy'||all.some(s=>s.k==='mark'||s.k==='ill'||s.k==='back')), r=l.find(x=>x.date===T&&x.st==='today'&&(x.q.fast||x.q.k==='long'&&bad)&&x.q.km>0); if(!w||!r)return null;
   const d=learnRead().dec[staKey(r.x)]; if(d&&d.choice==='plan')return null;
   /* what felt hard has been answered when this one was made softer already */
-  const signs=staSigns(p).filter(s=>s.k!=='feel'||!r.slot.soft); if(!signs.length)return null;
+  const signs=all.filter(s=>s.k!=='feel'||!r.slot.soft), short=!r.q.fast&&r.q.k==='long'; if(!signs.length)return null;
   /* pain and illness are not over by Thursday, so there is no changing places then */
-  const can=signs.some(s=>s.k==='mark'||s.k==='ill')||r.q.k==='long'?[]:l.filter(y=>y.date>T&&y.st==='planned'&&y.q.k==='easy'&&y.date<=addDays(w.from,6)&&staFits(p,r.q,y.date,[r.x.id,y.x.id])), day=staBest(p,can.map(y=>y.date),true), y=can.find(z=>z.date===day);
-  return{k:'tired',x:r.x,slot:r.slot,w:w.w,signs:signs,easy:staEasySlot(p,r.slot,r.q.km),swap:y?{x:y.x,slot:y.slot,date:y.date,at:staAt(y.date,true)}:null,first:y&&signs.every(s=>s.k==='sleep'||s.k==='hrv'||s.k==='sore')?'swap':'easy'};
+  const can=signs.some(s=>s.k==='mark'||s.k==='ill'||s.k==='back')||r.q.k==='long'?[]:l.filter(y=>y.date>T&&y.st==='planned'&&y.q.k==='easy'&&y.date<=addDays(w.from,6)&&staFits(p,r.q,y.date,[r.x.id,y.x.id])), day=staBest(p,can.map(y=>y.date),true), y=can.find(z=>z.date===day);
+  return{k:'tired',x:r.x,slot:r.slot,w:w.w,signs:signs,short:short,easy:staEasySlot(p,r.slot,r.q.km,short?STP_LIGHT.LONG:1),swap:y?{x:y.x,slot:y.slot,date:y.date,at:staAt(y.date,true)}:null,first:y&&signs.every(s=>['sleep','hrv','sore','pulse','legs'].indexOf(s.k)>=0)?'swap':'easy'};
 }
 
 /* ---------- more than planned ---------- */

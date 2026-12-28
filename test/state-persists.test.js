@@ -409,6 +409,10 @@ const CONTROLS=[
    do:"setTheme('light')",
    read:"ST.settings.theme"},
 
+  {name:'the size of the text (Ivan, 28 Dec)',
+   do:"setTextSize('xl')",
+   read:"[ST.settings.textSize,document.documentElement.dataset.text||'']"},
+
   {name:'a supplement ticked taken on its segmented pair, and another skipped (Ivan, 20 Dec, variant B)',
    /* The card's own halves, tapped: Taken on creatine, Skipped on ZMA. */
    do:"['creatine','zma'].forEach(function(i){if(!suppHas(i))suppAdd(i)});save();TAB='food';NAV=[];FDAY=null;render();"+

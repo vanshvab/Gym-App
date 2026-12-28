@@ -740,7 +740,6 @@ Object.assign(DICT,{
   "Змінено суперсети": "Supersets changed",
 
   "‹ До тренування": "‹ Back to the workout",
-  "Підсумок тренування": "Workout summary",
   "Невідмічених сетів:": "Unticked sets:",
   "Вони не збережуться.": "They will not be saved.",
   "Варто перевірити": "Worth checking",

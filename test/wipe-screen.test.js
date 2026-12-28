@@ -12,9 +12,9 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
 const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))};
 /* What each kind owns, by the names the probes below give their marks. */
-const MARK={work:['sessions','activity','exnote','pic:w_1'],plans:['meso','calendar','ownEx'],food:['food','goal','pic:dish:1','gone:food'],water:['water','waterOn'],
+const MARK={work:['sessions','activity','exnote','pic:w_1','pic:live:7'],plans:['meso','calendar','sent','ownEx'],food:['food','goal','pic:dish:1','gone:food'],water:['water','waterOn'],
   body:['weight','tape'],photos:['photoDay','pic:bp-2026-12-01-front'],cycle:['period','note'],supps:['supp'],watch:['sleep'],rides:['pic:ride:file:1'],
-  pain:['injury','mark','sore'],gyms:['gym','place','gear','pic:gym-g2','pic:gear-1'],me:['name','rest','sound','pic:avabig-1','seen']};
+  pain:['injury','mark','sore'],gyms:['gym','place','gear','pic:gym-g2','pic:gear-1'],me:['name','rest','sound','pic:avabig-1','seen','sensor','forecast']};
 const KINDS=Object.keys(MARK), ALL=[].concat(...KINDS.map(k=>MARK[k])).sort();
 
 async function fill(p){
@@ -23,6 +23,7 @@ async function fill(p){
     ST.activities=[{id:'act1',date:d,type:'running',min:30,km:5}];
     ST.exNotes={bench:'elbows in'};
     ST.cal={'2026-12-30':{t:'rest',at:1}};
+    ST.calSent={'2026-12-30:1':{id:'2026-12-30:1',at:1,apple:true}};
     ST.customEx=[{id:'cx_unused',n:'Own press',nEn:'Own press',m:'chest',eq:'db',own:true}];
     ST.food.goals={kcal:2500,p:160,c:300,f:70};ST.food.style='manual';      /* the app works its own target out again */
     ST.food.log=[{id:'f1',date:d,name:'Oats',t:510,meal:'b',g:90,per:{kcal:370,p:13,c:60,f:7}}];
@@ -42,9 +43,10 @@ async function fill(p){
     save();
     const b=()=>new Blob(['x'],{type:'image/jpeg'});
     for(const id of['w_1','dish:1','bp-2026-12-01-front','gym-g2','gear-1','avabig-1'])await photoPut(id,b());
-    await photoPut('ride:file:1',{v:1,step:1,hr:[100,110]});
+    await photoPut('ride:file:1',{v:1,step:1,hr:[100,110]});await photoPut('live:7',{v:1,id:7,s:[]});
     await sndPut(SNDKEY,new Blob(['s'],{type:'audio/mpeg'}));
     localStorage.setItem('overhuman.seen.v1',JSON.stringify({x:1}));
+    wxSetPlace(59.91,10.75,'Oslo');trnRemember({id:'hr-1',name:'Strap',kinds:['hr']});
   });
 }
 /* What is on the phone, read from its storage after a reload. */
@@ -52,7 +54,7 @@ const marks=p=>p.evaluate(async()=>{
   const S=JSON.parse(localStorage.getItem('overhuman.v1')||'{}'), P=S.profile||{}, F=S.food||{}, out=[];
   const has=(n,v)=>{if(v)out.push(n)};
   has('sessions',(S.sessions||[]).length);has('activity',(S.activities||[]).length);has('exnote',(S.exNotes||{}).bench);
-  has('meso',(S.mesos||[]).length);has('calendar',(S.cal||{})['2026-12-30']);has('ownEx',(S.customEx||[]).length);
+  has('meso',(S.mesos||[]).length);has('calendar',(S.cal||{})['2026-12-30']);has('sent',Object.keys(S.calSent||{}).length);has('ownEx',(S.customEx||[]).length);
   has('food',(F.log||[]).length);has('goal',(F.goals||{}).kcal===2500);has('gone:food',(S.gone||{})['food:old1']);
   has('water',Object.keys((S.water||{}).log||{}).length);has('waterOn',(S.water||{}).on);
   has('weight',(P.bw||[]).length);has('tape',(P.ms||[]).length);has('photoDay',(P.bp||[]).length);
@@ -63,6 +65,7 @@ const marks=p=>p.evaluate(async()=>{
   has('gym',(P.gyms||{}).g2);has('place',/10\.7/.test(localStorage.getItem('overhuman.gymplaces.v1')||''));
   has('gear',/Gravel/.test(JSON.stringify(S.gear||{})+(localStorage.getItem('overhuman.gear.v1')||'')));
   has('name',P.name==='Marta');has('rest',(S.settings||{}).rest===135);has('seen',/"x":1/.test(localStorage.getItem('overhuman.seen.v1')||''));
+  has('forecast',/Oslo/.test(localStorage.getItem('overhuman.weather.v1')||''));has('sensor',/hr-1/.test(localStorage.getItem('overhuman.sensors')||''));
   has('sound',await sndGet(SNDKEY).catch(()=>null));
   (await photoKeys()).forEach(k=>out.push('pic:'+k));
   return out.sort();
@@ -109,7 +112,7 @@ const wire=pg=>pg.route('**/api/**',r=>r.abort('internetdisconnected'));
       window.__stop=1;SAVEHOLD=true},keep);
     await reload(p);
     await p.evaluate(async()=>{const b=()=>new Blob(['x'],{type:'image/jpeg'});for(const id of['w_1','dish:1','bp-2026-12-01-front','gym-g2','gear-1','avabig-1'])await photoPut(id,b());
-      await photoPut('ride:file:1',{v:1,step:1,hr:[100,110]});await sndPut(SNDKEY,new Blob(['s'],{type:'audio/mpeg'}))});
+      await photoPut('ride:file:1',{v:1,step:1,hr:[100,110]});await photoPut('live:7',{v:1,id:7,s:[]});await sndPut(SNDKEY,new Blob(['s'],{type:'audio/mpeg'}))});
     is(await marks(p),ALL,'before');
     const st=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('overhuman.v1')));
     const was=await st();
@@ -117,7 +120,7 @@ const wire=pg=>pg.route('**/api/**',r=>r.abort('internetdisconnected'));
     const now=await marks(p), gone=ALL.filter(x=>now.indexOf(x)<0);
     is(gone,MARK[k].slice().sort(),'gone');
     /* and past the marks: no other part of the state moved */
-    const s=await st(), own={work:['sessions','activities','exNotes','mind','draft','draftIn','recap','weekly','learn','thr','oddOk','extGone'],plans:['mesos','cal','customEx','planDraft','plans','impDraft','stw','prep','exOv','exAliases'],food:['food','phlog'],
+    const s=await st(), own={work:['sessions','activities','exNotes','mind','draft','draftIn','recap','weekly','learn','thr','oddOk','extGone'],plans:['mesos','cal','customEx','planDraft','plans','impDraft','stw','prep','exOv','exAliases','calSent'],food:['food','phlog'],
       water:['water'],supps:['supps'],cycle:['cycle'],watch:['daily','sleepFix'],pain:['soreLog','injuries'],gyms:['gear'],me:['settings','importMaps','friends','invite','onboard']}[k]||[];
     const book=['cloud','gone','stamps','synclog','imports','forms','wiped','profile'];
     is(Object.keys(was).filter(f=>own.concat(book,'settings').indexOf(f)<0&&JSON.stringify(was[f])!==JSON.stringify(s[f])),[],'changed too');
