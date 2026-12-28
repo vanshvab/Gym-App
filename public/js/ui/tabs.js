@@ -5,10 +5,9 @@
 
 /* ---------- the registry ----------
    The one table of tabs (redesign T04, docs/redesign/architecture.md § 2).
-   The bar, the swipe between tabs, the desktop's dashboard columns, the start
+   The bar, the desktop's dashboard columns, the start
    with a workout open and viewFor() all read it; no other file lists tab ids
-   (test/tabs-registry.test.js fails on one). Loaded before shell.js, which
-   builds SWIPE_TABS from it.
+   (test/tabs-registry.test.js fails on one). Loaded before shell.js.
 
      id       the value of TAB — never renamed: saved places on phones and the
               tests name them
@@ -17,7 +16,6 @@
      root     draws the tab's own page
      bar      shown in the bar (crew is a tab with no button: Friends opens
               over More)
-     swipe    a sideways swipe moves to it (Strategy is reached by a tap only)
      desk     on a wide screen its page flows in two columns
      restore  a start may come back to it
      gym      the tab the logger belongs to
@@ -29,12 +27,12 @@
    existed before it keep their names — saved places and the tests
    name them. `caption` puts the name under the icon (Q8). */
 const TABS_NEW=[
-  {id:'health',label:'nd.tabHealth',icon:'heart', area:'health', root:function(){return viewHealth()},   bar:true,  swipe:true,  desk:true, restore:true, caption:true},
-  {id:'train', label:'nd.tabSport', icon:'train', area:'train', root:function(){return viewSport()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true, caption:true},
-  {id:'food',  label:'nd.tabFood',  icon:'food',  area:'food',  root:function(){return viewFoodTab()},  bar:true,  swipe:true,  desk:true, restore:true, caption:true},
-  {id:'prog',  label:'nd.tabStats', icon:'prog',  area:'stats', root:function(){return viewAnalytics()},bar:true,  swipe:true,  desk:true, restore:true, caption:true},
-  {id:'me',    label:'nd.tabMore',  icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true, caption:true},
-  {id:'crew',  label:'Друзі',       icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
+  {id:'health',label:'nd.tabHealth',icon:'heart', area:'health', root:function(){return viewHealth()},   bar:true,  desk:true, restore:true, caption:true},
+  {id:'train', label:'nd.tabSport', icon:'train', area:'train', root:function(){return viewSport()},    bar:true,  desk:true, restore:true, gym:true, caption:true},
+  {id:'food',  label:'nd.tabFood',  icon:'food',  area:'food',  root:function(){return viewFoodTab()},  bar:true,  desk:true, restore:true, caption:true},
+  {id:'prog',  label:'nd.tabStats', icon:'prog',  area:'stats', root:function(){return viewAnalytics()},bar:true,  desk:true, restore:true, caption:true},
+  {id:'me',    label:'nd.tabMore',  icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  desk:true, restore:true, badge:true, caption:true},
+  {id:'crew',  label:'Друзі',       icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, desk:true, restore:false}
 ];
 /* The live table every reader uses. */
 const TABS=TABS_NEW.slice();
