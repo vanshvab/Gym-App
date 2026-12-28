@@ -54,7 +54,7 @@ const ACC_TXT={
   meal:{ic:'cam',title:'access.f.meal',foot:'access.meal.foot',sent:'access.meal.sent'},
   import:{ic:'download',title:'access.f.import',foot:'access.import.foot',sent:'access.import.sent'}};
 /* Speech has its row once the server has it on, or somebody already answered its question. */
-const accFeats=()=>AI_FEATS.filter(function(k){return k!=='voice'||voiceShown()||!!aiFeatRec('voice')});
+const accFeats=()=>AI_FEATS.filter(function(k){return AI_ASKED.indexOf(k)<0||voiceShown()||!!aiFeatRec(k)});
 const accAllOff=()=>typeof aiAllOff==='function'&&aiAllOff();
 function accBfOn(){return!!(ST.settings&&ST.settings.bfAiOn===true)}
 /* How many of them are on, for the row on the list. */

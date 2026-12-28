@@ -14,7 +14,7 @@ const RICE={i:null,names:['Rice, brown, cooked'],g:180,sure:.9}, NOTE='смаж�
   const sent=[], st={say:JSON.stringify({foods:[RICE]})}, logs=[], real=console.log;
   const W=await H.boot({net:async(u,i)=>{if(!/anthropic/.test(String(u)))throw new Error('another address: '+u);sent.push(JSON.parse(i.body));
     return new Response(JSON.stringify({content:[{type:'text',text:st.say}],usage:{input_tokens:1450,output_tokens:200}}),{status:200,headers:{'content-type':'application/json'}})},
-    env:{AI_IMPORT_KEY:'sk-test',AI_IMPORT_MODEL:'claude-haiku-5-5',AI_PROVIDERS:'claude',AI_BURST_MIN:'999',AI_BURST_HOUR:'999'}});
+    env:{VOICE_ON:'1',AI_IMPORT_KEY:'sk-test',AI_IMPORT_MODEL:'claude-haiku-5-5',AI_PROVIDERS:'claude',AI_BURST_MIN:'999',AI_BURST_HOUR:'999'}});
   const yes=(u,g)=>W.call('POST','consents',{kind:'ai.meal',granted:g!==false,v:'1'},u), a=W.user('anna','Anna');
   const ask=(b,u)=>W.call('POST','ai/meal',b,u||a), photo=x=>Object.assign({image:IMG,lang:'uk'},x), line=x=>Object.assign({text:SAID,items:['сиром'],lang:'uk'},x);
   await t('a stranger is refused, and nothing is asked',async()=>{is((await W.call('POST','ai/meal',photo())).status,401);is(sent.length,0)});
@@ -48,6 +48,10 @@ const RICE={i:null,names:['Rice, brown, cooked'],g:180,sure:.9}, NOTE='смаж�
     const n=sent.length,k=W.user('kid','Kid',{born:new Date().getFullYear()-16});await yes(k);is((await ask(photo(),k)).status,403);
     await W.call('POST','consents',{kind:'ai',granted:false,v:'1'},a);is((await ask(photo())).data.reason,'consent');await W.call('POST','consents',{kind:'ai',granted:true,v:'1'},a);
     await yes(a,false);is((await ask(line())).data.reason,'consent');is(sent.length,n);
+  });
+  await t('the switch off: nobody but the owner, and nothing is asked',async()=>{
+    await yes(a);const n=sent.length;W.env.VOICE_ON='0';is((await ask(photo())).data,{off:true,reason:'unset'});is(sent.length,n);
+    st.say=JSON.stringify({foods:[RICE]});const o=W.owner('ivan','Ivan');await yes(o);is((await ask(photo(),o)).data,{foods:[RICE]});W.env.VOICE_ON='1';
   });
   await t('the month\'s dollar spent: no photo goes out',async()=>{
     await yes(a);const n=sent.length;W.DB.db.prepare('UPDATE ai_calls SET usd=1 WHERE user_id=?').run(a.id);

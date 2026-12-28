@@ -91,6 +91,7 @@ strings('say',{
   today:      ['today', 'сьогодні'],
   yesterday:  ['yesterday', 'учора'],
   whenT:      ['Which meal', 'Який прийом їжі'],
+  addOf:      ['Add {n} of {all}', 'Додати {n} з {all}'],
   add:        ['Add', 'Додати'],
   /* AI, for one line the phone does not know */
   ask:        ['Ask AI', 'Спитати AI'],

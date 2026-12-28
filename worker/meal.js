@@ -16,6 +16,8 @@
    how much and whose. Order: the person's age (18, by the server's own record), the shape; then aiAsk / aiAskImage: consent
    to this very feature (worker/consent.js AI_ASKED), the plan, the month's ceiling, a seat, Claude. */
 
+import { voiceOpen } from './voice.js';
+
 export const MEAL = { bodyMax: 1500000, imgMax: 1400000, note: 200, text: 400, items: 12, item: 80, foods: 12, names: 3, gMax: 3000, maxTokens: 700 };
 const LANGS = { uk: 'Ukrainian', en: 'English', no: 'Norwegian' };
 const NAME_RE = /^[a-z][a-z ,'()-]{1,59}$/i;
@@ -73,6 +75,7 @@ export function mealParse(text, items) {
 
 /* dep: { aiAsk, aiAskImage, aiImageParts, ageOf, json, bad } (worker/index.js MEAL_DEP) */
 export async function mealRoute(env, me, body, dep) {
+  if (!voiceOpen(env, me)) return dep.json({ off: true, reason: 'unset' });   // one switch for the whole way in, VOICE_ON; the owner is let in before
   if ((await dep.ageOf(env, me.id)).cls !== 'adult') return dep.json({ off: true, reason: 'age' });
   const d = mealBody(body, s => !!dep.aiImageParts(s));
   if (typeof d === 'string') return dep.bad(d);

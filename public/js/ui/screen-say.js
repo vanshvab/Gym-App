@@ -498,12 +498,12 @@ function sayBarHtml(s){
   if(s.on==='hear')return uiBtn(t('say.stop'),'sayStop()','primary');
   if(s.on&&s.on!=='note')return uiBtn(t('say.cancel'),'sayStop()','ghost');
   if(s.on==='note')return'<div class="sybtns"><button type="button" class="k-btn sym" aria-label="'+esc(t('say.again'))+'" onclick="sayAgain()">'+icon('camera',22)+'</button><button type="button" class="k-btn primary" id="sy_look" onclick="sayLook()">'+esc(t('say.find2'))+(proMarked('meal')?' '+uiPro({in:true}):'')+'</button></div>';
-  const m=saySum(sayRows(s)); if(!m.n)return'';
+  const L=sayRows(s), m=saySum(L); if(!m.n)return'';
   const w=sayWhere(s);
   return'<div class="sybtns"><button type="button" class="sywhen" aria-label="'+esc(t('say.when',{when:w.meal+', '+sayDay(w.d)+', '+hmOf(w.t)}))+'" onclick="sayWhenSheet()">'+
       '<b>'+esc(w.meal)+icon('down',14)+'</b><span>'+esc(w.d===today()?hmOf(w.t):sayDay(w.d))+'</span></button>'+
       (micCan()&&!s.ph?'<button type="button" class="k-btn sym" aria-label="'+esc(t('say.more'))+'" onclick="sayListen()">'+icon('mic',22)+'</button>':'')+
-      '<button type="button" class="k-btn primary" id="sy_add" onclick="sayAdd()">'+esc(t('say.add'))+'</button></div>';
+      '<button type="button" class="k-btn primary" id="sy_add" onclick="sayAdd()">'+esc(m.n<L.length?t('say.addOf',{n:m.n,all:L.length}):t('say.add'))+'</button></div>';
 }
 function sayFoot(){
   const s=sayEdit(), b=$('#sy_bar'), h=$('#sy_tot'); if(b)b.innerHTML=tr(sayBarHtml(s));

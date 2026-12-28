@@ -35,7 +35,7 @@ async function stand(env, o) {
     }
     throw new Error('unexpected host ' + url);
   };
-  const W = await boot({ gate: !(o && o.gate === false), net, env: Object.assign({ RESEND_API_KEY: 're-test', AI_IMPORT_KEY: 'sk-test', AI_IMPORT_MODEL: 'claude-haiku-5-5', AI_PROVIDERS: 'claude' }, env) });
+  const W = await boot({ gate: !(o && o.gate === false), net, env: Object.assign({ VOICE_ON: '1', RESEND_API_KEY: 're-test', AI_IMPORT_KEY: 'sk-test', AI_IMPORT_MODEL: 'claude-haiku-5-5', AI_PROVIDERS: 'claude' }, env) });
   /* the 30 testers' places (BILL.testerSeats) are taken by accounts from long before, so that everybody here has the
      ordinary plan; {seats:true} leaves them free */
   if (!(o && o.seats)) for (let i = 1; i <= 30; i++) W.DB.db.prepare('INSERT INTO users (id, email, handle, created_at) VALUES (?,?,?,?)').run('seat' + i, 'seat' + i + '@example.no', 'seat' + i, 0);

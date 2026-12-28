@@ -123,7 +123,7 @@ const provider = env => VOICE_BY[env.VOICE_PROVIDER] || VOICE_BY.cloudflare;
 
 /* VOICE_ON is the switch of the whole feature; the owner may use it before it is on, to check it. */
 export const voiceOn = env => env.VOICE_ON === '1' && provider(env).ready(env);
-const voiceOpen = (env, me) => env.VOICE_ON === '1' || roleOf(env, me) === 'owner';
+export const voiceOpen = (env, me) => env.VOICE_ON === '1' || roleOf(env, me) === 'owner';
 const nextDay = t => (Math.floor(t / 86400e3) + 1) * 86400e3 - t;
 
 /* One recording through one provider, with its seat in the ledger. → {raw} or {off, …} */
