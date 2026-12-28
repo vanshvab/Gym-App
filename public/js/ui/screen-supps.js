@@ -99,6 +99,7 @@ function suppPick(){
      leads there, and this list's own switch. */
   h+=dayLinkRow()+'<div class="card setcard">'+
     switchRow(t('supp.pick.remind'),!!s.remind,'suppRemindS')+
+    (s.remind?switchRow(t('supp.names'),suppNamesOn(),'suppNamesS',{sub:t('supp.namesSub')}):'')+
     '<p class="tiny dim" style="margin:4px 0 8px">'+esc(t('supp.pick.remindNote'))+'</p></div>'+
     suppMedNote();
   sheet(h);
@@ -107,6 +108,11 @@ function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();su
 function suppAnchor(k,v){if(hm(v)==null)return;suppState()[k]=v;suppReanchor();save();suppPick();render();suppSync()}
 function suppRemindS(v){suppRemindSet(v==='1');save();suppPick();suppSync()}
 function suppDropAsk(id){const d=suppDef(id);confirmSheet(t('supp.drop.title',{name:d?d.n:''}),t('supp.drop.body'),t('supp.pick.delete'),function(){suppDropCustom(id);save();suppPick();render();suppSync()})}
+/* The names of what is taken, on a locked phone: only on the person's own yes (Ivan, 24 Dec: «теж виправляй»). The
+   server is told and builds the notification without them otherwise (worker/push.js suppMsg). */
+function suppNamesOn(){return ST.settings.suppNames===true}
+function suppNamesSet(v){ST.settings.suppNames=v==='1';save();suppSync()}
+function suppNamesS(v){suppNamesSet(v);suppPick()}
 
 /* What it is, before choosing it. */
 function suppAbout(id){
@@ -538,6 +544,7 @@ async function soScanRead(blob){
   try{SO_PHOTO_URL=URL.createObjectURL(blob)}catch(e){SO_PHOTO_URL=''}
   const run=++SO_SCAN_RUN, form=SO_ID||'new', live=()=>run===SO_SCAN_RUN&&(SO_ID||'new')===form&&!!document.querySelector('.soform #so_scan');
   if(typeof navigator!=='undefined'&&navigator.onLine===false){soScanFail('offline');return}
+  if(storeApp()&&proMarked('label')){soScanState('fail',{say:t('pro.labelNoApp')});haptic('bad');return}   // the server would refuse it, and nothing here sells it
   if(!(typeof signedIn==='function'&&signedIn())){soScanFail('signin');return}
   soScanState('busy');
   let img;try{img=await labelJpeg(blob)}catch(e){if(live())soScanFail('photo');return}
@@ -689,9 +696,10 @@ function suppSync(){
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
     const run=SUPPSYNC, s=suppState();            // reading, to decide what to send
-    /* The names and times go only while the reminder is on. */
-    const on=!!s.remind&&suppMine().length>0;
-    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:on?suppSchedule().map(suppPushName):[]}})
+    /* The times go only while the reminder is on, and the names only when the person wants them on the lock screen. */
+    const on=!!s.remind&&suppMine().length>0, names=suppNamesOn();
+    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),names:names,
+      items:on?suppSchedule().map(function(x){return names?suppPushName(x):Object.assign({},x,{name:''})}):[]}})
       /* An older plan answered after a newer one was sent may have landed on top of it: sent once more. */
       .then(function(){if(SUPPSYNC===run)suppOwe(false);else suppSync()},function(){suppOwe(true)}).catch(function(){});
   },800);

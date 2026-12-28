@@ -6549,6 +6549,13 @@ html.kb .signin-top{display:none}
 .signin .applebtn{background:#fff}.applebtn .on-l{display:none}
 .signin-or{display:flex;align-items:center;gap:var(--sp-3);color:var(--fg-2);font-size:14px}.signin-or::before,.signin-or::after{content:'';flex:1;height:1px;background:var(--line-strong)}
 :root[data-theme=light] .applebtn{background:#000}
+.signin.intro{gap:var(--sp-5);padding-bottom:calc(max(var(--sp-3),var(--safe-b)) + var(--sp-4))}
+/* one rule for all four: the picture as large as the page's margins let it be, its line right under it, the two in the middle */
+.signin>.intro-mid{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:var(--sp-6)}
+.intro-mid img{width:100%;min-height:0;flex:0 1 auto;object-fit:contain}.intro-mid h1{flex:none}
+.intro-top{display:flex;align-items:center;gap:var(--sp-5)}
+.intro-bar{flex:1;display:flex;gap:6px}.intro-bar i{flex:1;height:3px;border-radius:2px;background:currentColor;opacity:.22}.intro-bar i.on{opacity:1}
+.intro-skip{min-height:44px;padding:0 var(--sp-1);background:none;border:0;color:inherit;font:inherit;font-size:17px;font-weight:600}
 :root[data-theme=light] .applebtn .on-l{display:block}:root[data-theme=light] .applebtn .on-d{display:none}
 @media (prefers-color-scheme:light){:root:not([data-theme]) .applebtn{background:#000}:root:not([data-theme]) .applebtn .on-l{display:block}:root:not([data-theme]) .applebtn .on-d{display:none}}
 /* Google's own rules (developers.google.com/identity/branding-guidelines): its Neutral button in icon mode, the only one of
@@ -6869,6 +6876,7 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 /* A label that takes two lines keeps its room above and below: the button grows (Ivan, 24 Dec: «Виправити»; test/button-lines.test.js). */
 .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:var(--sp-2) var(--sp-5);
   border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:600}
+.endact>.k-btn{padding-block:var(--sp-2)}   /* a label of two lines keeps clear of the edges; one line stays 44 */
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
 .k-btn.danger{color:var(--bad)}
@@ -8658,6 +8666,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-age.js"></script>
 <script src="js/ui/screen-signin.js"></script>
 <script src="js/ui/screen-lang.js"></script>
+<script src="js/ui/screen-intro.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>
 <script src="js/ui/import-rides.js"></script>

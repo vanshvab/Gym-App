@@ -26,7 +26,7 @@ function viewFor(cur,ob){
   /* …except deleting the account, which that screen offers: its pages must open (ui/screen-erase.js). */
   if(typeof ageBlocked==='function'&&ageBlocked()&&!(cur&&(cur.screen==='eraseStart'||cur.screen==='erase')))return viewAgeUnder();
   /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
-  if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():viewSignin();   // the language comes before it (ui/screen-lang.js)
+  if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():introDue()?viewIntro():viewSignin();   // the language comes before it (ui/screen-lang.js), then the introduction while it is switched on (ui/screen-intro.js)
   if(cur){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();

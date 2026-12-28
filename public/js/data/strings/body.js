@@ -71,6 +71,8 @@ strings('body',{
   'mod.whyBtn': ['Why?', 'Чому?'],
   'mod.text':   ["That has words that aren't allowed here. Try saying it another way.",
                  'Тут є слова, які в нас заборонені. Спробуй сказати інакше.'],
+  'mod.abuse':  ["Not sent: this reads as a threat or as hate against a group of people. If you meant something else, try saying it another way.",
+                 'Не надіслано: це звучить як погроза або ненависть до групи людей. Якщо йшлося про інше, спробуй сказати інакше.'],
 
   /* picking photos for a check-in */
   inApp:        ['Take in the app', 'Зняти в застосунку'],
@@ -231,6 +233,8 @@ strings('body',{
                  'Те саме місце, світло й час доби. Стань так, щоб збігтися з контуром.'],
   noCam:        ['The camera is not available here. Pick a photo from the gallery instead.',
                  'Камера тут недоступна. Обери фото з галереї.'],
+  camDeniedApp: ['No access to the camera. Allow it for OVERHUMAN in the phone’s settings, or pick a photo from the gallery.',
+                 'Немає доступу до камери. Дозволь його для OVERHUMAN у налаштуваннях телефона або обери фото з галереї.'],
   camDenied:    ['No access to the camera. Allow it in the browser settings, or pick a photo from the gallery.',
                  'Немає доступу до камери. Дозволь його в налаштуваннях браузера або обери фото з галереї.'],
   saved:        ['Saved {done} of 3', 'Збережено {done} з 3'],

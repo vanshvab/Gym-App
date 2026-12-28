@@ -36,7 +36,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { blockBetween, discoverableSql, modRefusal, notHiddenSql, feedShownSql, safetyTables } from './safety.js';
 import { consentGranted } from './consent.js';
-import { sexualText } from './moderation.js';
+import { wordsRefused } from './moderation.js';
 import { socialAllowed } from './invite.js';
 import { ageTables, ageYears, AGE } from './age.js';
 import { avatarTables } from './avatar.js';
@@ -158,9 +158,9 @@ async function save(env, me, body) {
   /* The sports and the programme are part of the person's data: kept only with the consent to keep a copy. */
   const copy = await consentGranted(env, me.id, 'sync');
   /* Hiding always goes through. What may not be written is left out, and the answer names it: words of a sexual
-     nature, and anything new from a suspended person. */
+     nature, threats and hate, and anything new from a suspended person. */
   const held = await modRefusal(env, me), out = [];
-  const may = (k, v, words) => { if (v && (held || words.some(w => w && sexualText(w)))) { out.push(k); return null; } return v || null; };
+  const may = (k, v, words) => { if (v && (held || words.some(w => w && wordsRefused(w)))) { out.push(k); return null; } return v || null; };
   const bio0 = found('bio') ? line(body.bio, PROF.bio) : '', pron0 = open('pron') ? line(body.pron, PROF.pron) : '';
   const bio = may('bio', bio0, [bio0]), pron = may('pron', pron0, [pron0]);
   const city0 = body.on ? cityOf(body.city) : null, city = may('city', city0, city0 ? [city0.city, city0.cityUk] : []);

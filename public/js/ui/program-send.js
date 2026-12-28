@@ -51,7 +51,7 @@ function psAsk(i){
     uiBtn(t('progshare.mineYes'),'PSEND.mine=true;psGo('+i+',this)','primary',' id="psmine"'),uiBtn(t('progshare.back'),'psDraw()')]);
 }
 function psErr(e){
-  const k={'chat.ask':'progshare.errAsk','share.big':'progshare.errBig','share.links':'progshare.errLinks','text.sexual':'progshare.errText','social.many':'progshare.errMany'}[e&&e.code];
+  const k={'chat.ask':'progshare.errAsk','share.big':'progshare.errBig','share.links':'progshare.errLinks','text.sexual':'progshare.errText','text.abuse':'progshare.errAbuse','social.many':'progshare.errMany'}[e&&e.code];
   if(k||!(typeof safModErr==='function'&&safModErr(e)))toast(t(k||'progshare.err'),{kind:'warn'});
 }
 async function psGo(i,el){
