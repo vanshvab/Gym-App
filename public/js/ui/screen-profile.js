@@ -111,7 +111,7 @@ function bwSheet(){
    sounds, who sees your workouts) is still a sheet, over the Settings screen.
    setSheet(), appSheet(), notifSheet() and idSheet() keep their names: every
    caller, including a sheet's "‹ Settings" link, now lands on the screen. */
-const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet','setTrain','setEff','setRest','setFood','setFoodMode','setHealth','setQuiet'];
+const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet','setTrain','setEff','setRest','setFood','setFoodMode','setHealth','setQuiet','guide','guideStart'];
 const setTop=()=>NAV.length?NAV[NAV.length-1].screen:null;
 function setSheet(){
   if(SHEET)closeSheet();
@@ -162,6 +162,7 @@ function viewSettings(){
     stGroup('',[stRow({ic:'sliders',hue:'theme',label:t('set.look'),value:t(thN),onclick:'appSheet()',attr:'id="p_look"'}),
       stRow({ic:'more',label:t('tabsc.settingsRow'),onclick:"go('tabsc')",attr:'id="p_tabsc"'})],
       t('tabsc.settingsSub')),
+    stGroup('',[guideRow()]),
     stGroup('',[stRow({ic:'me',label:t('set.account'),onclick:'idSheet()',attr:'id="p_acc"'})]),
     /* Which build is running, so "is it updated?" has an answer on the phone. */
     '<p class="st-foot center">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>'])});
