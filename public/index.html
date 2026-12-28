@@ -5610,6 +5610,31 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .ml-box{display:flex;flex-direction:column;gap:var(--sp-3)}
 .ml-week{padding:var(--sp-2) var(--sp-4)}
 .ml-week .vcweek{margin:0}
+.ml-week .iconbtn.sm{width:44px;height:44px;margin:-5px;padding:5px;background-clip:content-box;border-radius:calc(var(--r-sm) + 5px)}   /* the same 34 px tile, a 44 px tap */
+#progvol .dz-scale{margin-top:var(--sp-2)}
+:is(.vol-rest,.ml-cols) .vcticks .abbr{min-width:44px}
+/* The period of the volume card: how long over the ‹ ›, and under its name a line when the numbers need a word
+   (a week with nothing in it yet, an average). The two lines are as tall as the arrows, so the row never changes height. */
+.vol-t{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.vol-t .iconbtn{width:44px;height:44px;margin-block:-10px}
+:is(.vol-per,.vol-set) .k-segrow{display:flex;min-width:100%}   /* the width of the word, shared out where all fit; a slider where they do not */
+:is(.vol-per,.vol-set) .k-segrow>button{flex:1 0 auto;min-width:44px;padding:0 var(--sp-3)}
+.vcweek{gap:var(--sp-2)}
+.vcwt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:40px;text-align:center}
+.vcwt small{font-size:var(--fs-xs);line-height:1.25;color:var(--fg-2)}
+/* The period before, alone on the chart: it is the thing to read then, so it is drawn as one. */
+.rdr.solo .rdrprev{fill:color-mix(in srgb,var(--fg-2) 22%,transparent);stroke:var(--fg-2);stroke-width:2.2}
+.rdr.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* iOS sends a click only from what looks tappable */
+.rdrdot{fill:var(--radar-cur);stroke:var(--tile);stroke-width:2}
+.rdrdot.was{fill:var(--radar-was)}
+.rdrkey{min-height:1.4em}
+.rdrkey b{color:var(--fg);font-weight:600}
+.rdrvs{margin:var(--sp-3) 0 0;font-size:var(--fs-sm);color:var(--fg)}
+.vol-set{display:flex;flex-direction:column;gap:var(--sp-5)}
+.vol-set>*{margin:0}
+.vol-set .k-group{display:flex;flex-direction:column;gap:var(--sp-2)}
+.vol-set .k-sec{margin:0}
+.vol-set .k-sub{white-space:normal;overflow:visible}
 @media (max-width:359px){.ml-seg .k-segrow>button{padding:0 var(--sp-1)}}   /* SE: the three items fit at the narrower inner space, no strip to slide */
 
 /* ============================================================
@@ -8623,6 +8648,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/compare.js"></script>
 <script src="js/domain/weekly.js"></script>
 <script src="js/domain/stats.js"></script>
+<script src="js/domain/vol-period.js"></script>
 <script src="js/domain/month.js"></script>
 <script src="js/domain/draft.js"></script>
 <script src="js/domain/recovery.js"></script>

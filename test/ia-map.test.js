@@ -116,6 +116,9 @@ const SCREEN_OF={
   'nd-food-strategy':'viewFood','nd-food-recipes':'viewFood',
   'nd-recipe':'rcp','nd-recipe-two':'rcp','nd-recipe-own':'rcp','nd-recipe-cook':'rcp','nd-recipe-mine':'recipe','nd-recipe-kept':'recipe','nd-recipes-mine':'viewFood','nd-recipes-mine0':'viewFood','nd-recipes-meal':'viewFood','nd-recipes-none':'viewFood','nd-recipes-reset':'viewFood',
   'sheet:recipe meal':'viewFood','sheet:recipe level':'viewFood','sheet:recipe labels':'rcp','sheet:recipe swap':'rcp',
+  /* the volume card over any period and its three sheets (Ivan, 28 Dec; ui/volchart.js, test/vol-seed.js) */
+  'nd-vol radar month':'viewProg','nd-vol radar empty':'viewProg','nd-vol radar kg':'viewProg','nd-vol zones year':'viewProg','nd-vol zones detail':'viewProg','nd-vol first':'viewProg','nd-vol report cols':'weekly',
+  'sheet:vol settings':'viewProg','sheet:vol zones':'viewProg','sheet:vol dates':'viewProg','sheet:vol gym':'viewProg',
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
   'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio','ownapi keys':'ownapi','ownapi full':'ownapi','ownapi first':'ownapi','ownapi new':'ownapiNew','ownapi key':'ownapiKey',

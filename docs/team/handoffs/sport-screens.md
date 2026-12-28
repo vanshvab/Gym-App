@@ -1,5 +1,21 @@
 # Sport screens — handoff
 
+## State (28 Dec): the volume card over any period, without the Columns tab
+
+- Branch `pr/volume-periods-1228`. His words: «треба більш детальніших налаштувань, кастомізації, як мінімум
+  по виборці за тиждень, місяць, рік там і так далі».
+- One period for zones and radar: week, month, 3 months, year, all, own dates, block. ‹ › step by it. Numbers:
+  `domain/vol-period.js` (a long period is its average week; empty whole weeks count as zero and are said; the days a
+  period has not had yet, and those before the first workout, are left out). Screen: `ui/volchart.js`.
+- Kept with `viewOf`: `vol.per`, `vol.own`, `vol.vs`, `vol.met`, `vol.assist`, `vol.gym`, `vol.prog`. How far ‹ › went is not.
+- The settings sheet: compare with, what to count, assisting muscles, gym, program. The last four are the radar's alone:
+  the range of a muscle (MEV to MRV) is set in direct sets, so the zones never count anything else.
+- The weekly report is not touched: its own week and its own Week / Block / Year.
+- Columns are gone from Analytics: Ivan, 28 Dec, «Окей. Згоден.» to «Прибираємо вкладку «Стовпці»?». What only they had
+  stands under the zone bars (`musRest`, `ui/charts.js`). A stored 'cols' opens the zones and is not written over.
+
+Open: the weekly report keeps its own Columns tab: he was not shown that screen.
+
 ## State (22 Dec): every sport has its colour and its mannequin
 
 - Colours (PR #360): `--mode-*` tokens, read only through `ui/sport-hue.js` (`sportFamily`, `sportAttr`, `sportIn`,
