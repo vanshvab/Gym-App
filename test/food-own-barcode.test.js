@@ -96,6 +96,24 @@ const EAN='7020097009833', EAN2='5000112637922';
     is(await ev(()=>!!document.getElementById('nf_b')),false);
   });
 
+  await t('a code nobody has: the miss offers the label photo and typing by hand, the code kept on both',async()=>{
+    await reset();
+    await ev(()=>{NAV=[];setTab('food');render();lookupMiss('4000000000000')});await p.waitForTimeout(150);
+    is(await ev(()=>[...document.querySelectorAll('#lookup_miss button')].map(b=>b.id)),['miss_label','miss_hand','miss_again'],'three ways, the label first');
+    await p.locator('#miss_hand').tap();await p.waitForTimeout(150);
+    is(await ev(()=>document.getElementById('nf_b').value),'4000000000000','by hand: the code is in the form');
+    await p.fill('#nf_n','Протеїновий батончик');await set('nf_k','380');
+    await ev(()=>saveNewFood());await p.waitForTimeout(150);
+    is(await ev(()=>(foodByCode('4000000000000')||{}).name),'Протеїновий батончик','found next time');
+    await ev(()=>{closeSheet();lookupMiss('4000000000017')});await p.waitForTimeout(100);
+    await p.locator('#miss_label').tap();await p.waitForTimeout(150);
+    is(await ev(()=>[LABEL_CODE,($('#cam')||{getAttribute(){}}).getAttribute('data-mode')]),['4000000000017','label'],'the label: the camera on Label, with the code');
+    await ev(()=>{stopScan();lookupMiss('4000000000017')});await p.waitForTimeout(100);
+    await p.locator('#miss_again').tap();await p.waitForTimeout(150);
+    is(await ev(()=>[LABEL_CODE,$('#cam').getAttribute('data-mode')]),[null,'barcode'],'scan again');
+    await ev(()=>{stopScan();closeSheet()});
+  });
+
   await t('no errors',()=>is(P.errors,[]));
   await P.close();console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

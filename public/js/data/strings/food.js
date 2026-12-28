@@ -273,6 +273,16 @@ strings('food',{
                  'Ліміт читання етикеток на сьогодні вичерпано. Спробуй завтра або введи значення з упаковки.'],
   labelFail_unread:['Neither model could read the table on this photo. Take it closer and straighter, with the whole table in the frame, or type the values.',
                  'Жодна модель не змогла прочитати таблицю на цьому фото. Зніми ближче й рівніше, щоб уся таблиця була в кадрі, або введи значення.'],
+  /* a scanned code nobody knows yet (28 Dec): both ways to add it, the code kept on each */
+  missTitle:    ['Not found yet', 'Поки не знайдено'],
+  missText:     ['Barcode {code} isn’t in the food database. Add it once, and the next scan opens it straight away.', 'Штрихкоду {code} немає в базі продуктів. Додай його один раз — і наступний скан одразу його відкриє.'],
+  missLabel:    ['Photograph the label', 'Сфотографувати етикетку'],
+  missLabelSub: ['The numbers fill in from the nutrition table', 'Цифри заповняться з таблиці поживності'],
+  missHand:     ['Enter by hand', 'Ввести вручну'],
+  missHandSub:  ['Name, calories and macros per 100 g', 'Назва, калорії та БЖВ на 100 г'],
+  missAgain:    ['Scan again', 'Сканувати ще раз'],
+  /* a QR code that names no product (a link to a recipe, a site) */
+  qrNoProduct:  ['This QR code doesn’t name a product. Point the camera at the barcode with stripes, or photograph the label.', 'Цей QR-код не містить продукту. Наведи камеру на штрихкод зі смужками або сфотографуй етикетку.'],
   missToLabel:  ['{code} isn’t in the shop database yet. Photograph the nutrition table — the food is saved under this code, so the next scan finds it.', 'Коду {code} ще немає в базі магазинів. Сфотографуй таблицю поживності — продукт збережеться під цим кодом, і наступного разу скан його знайде.'],
   labelFail_unset:['Label reading isn’t switched on on the server yet (no model key is set). Type the values from the packet for now.', 'Читання етикеток ще не ввімкнено на сервері (не задано ключ моделі). Поки що введи значення з упаковки.'],
   labelFail_models:['The reading models couldn’t be reached — that’s on our side, not your photo. Try again, or type the values from the packet.', 'Не вдалося дістатися до моделей, що читають етикетку, — це наш бік, не твоє фото. Спробуй ще раз або введи значення з упаковки.'],

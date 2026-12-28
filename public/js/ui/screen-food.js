@@ -3140,8 +3140,18 @@ function lookupCode(code){
    camera opens on Label with the code kept, the table is read, and the food
    is saved under that code — so the next scan of the same packet finds it on
    this phone at once (foodByCode looks here first). */
+/* 28 Dec, the person: when a code is not found, offer to photograph the label or to type it in, for this code. The
+   camera used to switch to Label on its own (the way MacroFactor does it), and a camera that changed mode by itself
+   read as one that had not found anything and offered nothing. Now the miss is said, with both ways side by side and
+   the code kept on each, and a way to scan again. */
 function lookupMiss(code){
-  scanSheet('label',{code:String(code)});
+  code=String(code); const q=safeId(code);
+  sheet('<div id="lookup_miss">'+uiStack(
+    '<div><h3>'+esc(t('food.missTitle'))+'</h3><p class="muted sm">'+esc(t('food.missText',{code:code}))+'</p></div>',
+    uiList([
+      uiRow({pic:uiPic('camera'),label:esc(t('food.missLabel')),sub:esc(t('food.missLabelSub')),raw:true,chev:true,attr:'id="miss_label"',onclick:"scanSheet('label',{code:'"+q+"'})"}),
+      uiRow({pic:uiPic('edit'),label:esc(t('food.missHand')),sub:esc(t('food.missHandSub')),raw:true,chev:true,attr:'id="miss_hand"',onclick:"newFoodSheet({code:'"+q+"'})"})]),
+    uiBtn(t('food.missAgain'),"scanSheet('barcode')",'ghost',' id="miss_again"'))+'</div>');
 }
 /* ---------- the camera: barcode and label ----------
    One camera, two modes, switched over the picture the way MacroFactor does
@@ -3436,17 +3446,18 @@ function scanPhoto(input){
   const msg=s=>{const m=$('#scanmsg');if(m)m.textContent=tr(s)};
   const m0=$('#scanmsg'); if(m0)m0.innerHTML=uiWaitIn('Читаю фото…');
   const done=c=>scanGot(c);
+  const qr=()=>{const m=$('#scanmsg');if(m)m.textContent=t('food.qrNoProduct')};
   const fail=()=>msg('Штрихкод на фото не знайдено. Спробуй зняти ближче, щоб смуги були різкі й уся ширина коду була у кадрі, або введи код вручну.');
   if('BarcodeDetector' in window){
     const det=scanDetector();
     if(det){
       createImageBitmap(f).then(b=>det.detect(b))
-        .then(r=>{const g=scanGtin((r||[]).map(x=>x.rawValue));g?done(g):fail()}).catch(fail);
+        .then(r=>{const raw=(r||[]).map(x=>x.rawValue), g=scanGtin(raw);g?done(g):raw.some(Boolean)?qr():fail()}).catch(fail);
       return;
     }
   }
   createImageBitmap(f,{imageOrientation:'from-image'})
-    .then(b=>scanRead(b,true)).then(r=>{const g=r&&scanGtin(r.texts||[r.text]);g?done(g):fail()}).catch(fail);
+    .then(b=>scanRead(b,true)).then(r=>{const g=r&&scanGtin(r.texts||[r.text]);g?done(g):r&&r.text?qr():fail()}).catch(fail);
 }
 let SCAN=null;
 /* The camera: the back one, 1080p where the phone gives it (a small code
@@ -3485,15 +3496,23 @@ function startScan(){
     const frame=()=>{
       if(SCAN!==me)return;
       if(SCANMODE!=='barcode'||!v.videoWidth){next();return}
-      if(det){det.detect(v).then(r=>{const g=scanGtin((r||[]).map(x=>x.rawValue));if(g)hit(g);else next()}).catch(next);return}
+      if(det){det.detect(v).then(r=>{const raw=(r||[]).map(x=>x.rawValue), g=scanGtin(raw);if(g)hit(g);else{if(raw.some(Boolean))scanNoProduct();next()}}).catch(next);return}
       createImageBitmap(v).then(b=>scanRead(b,false)).then(r=>{
         const g=r&&r.text?scanGtin(r.texts||[r.text]):null;
         if(g){hit(g);return}
+        if(r&&r.text)scanNoProduct();
         if(r&&r.error&&SCANW_DEAD){msg(t('food.scanWorkerFail'));return}
         next()}).catch(next);
     };
     frame();
   }).catch(()=>msg('Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.'));
+}
+/* A code was read and names no product (a QR with a link to a recipe or a site): said under the picture, once,
+   while the camera goes on looking for the barcode. It used to be passed over in silence, which looked like a
+   scanner that could not read. */
+function scanNoProduct(){
+  const m=$('#scanmsg'); if(!m||m.getAttribute('data-qr'))return;
+  m.setAttribute('data-qr','1'); m.textContent=t('food.qrNoProduct');
 }
 /* Leaving the scanner stops the camera and the worker: nothing reads frames
    in the background. */
