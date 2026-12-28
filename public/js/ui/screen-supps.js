@@ -210,9 +210,10 @@ function siGrow(e){e.style.height='';e.style.height=e.scrollHeight+'px'}
 function viewSuppItem(p){
   const id=p&&p.id, d=suppDef(id), x=suppEntryOf(id); if(!d||!x)return'';
   SO_ID=id;
-  setTimeout(function(){const top=NAV.length?NAV[NAV.length-1]:null, key='si:'+id;
+  /* before the first picture of the screen: a long note takes its height with it, nothing under it moves afterwards */
+  queueMicrotask(function(){const top=NAV.length?NAV[NAV.length-1]:null, key='si:'+id;
     if(!top||top.screen!=='suppItem'||!document.querySelector('.siform'))return;
-    if(!(FORMNOW&&FORMNOW.id===key)&&formDraftOf(key))uiFormDraft(key,'.k-screen');soSync()},0);
+    if(!(FORMNOW&&FORMNOW.id===key)&&formDraftOf(key))uiFormDraft(key,'.k-screen');soSync()});
   const a=suppAmt(id,0), st=suppStart(d), times=suppSlots(x), wd=t('supp.own.wdShort').split(',');
   let hours='';
   for(let i=0;i<SO_TIMES;i++)hours+='<div class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'">'+

@@ -175,7 +175,7 @@ t('third-highest maximum of 24 months, for every activity date: as the rule says
 
 t('the weigh-in nearest a date, for every day of the history: as the rule says',()=>{
   load();
-  const ref=date=>{let best=BW[0],bd=Infinity;BW.forEach(x=>{const g=Math.abs(Date.parse(x.date)-Date.parse(date));if(g<bd){bd=g;best=x}});return best.kg};
+  const ref=date=>{let best=BW[0],bd=Infinity;BW.forEach(x=>{const g=Math.abs(Date.parse(x.date+'T00:00:00')-Date.parse(date+'T00:00:00'));if(g<bd){bd=g;best=x}});return best.kg};
   const first=BW[BW.length-1].date;
   for(let d=A.addDays(first,-20);d<=A.today();d=A.addDays(d,3))is(A.bwOn(d),ref(d),d);
   A.ST.profile.bw.unshift({date:A.today(),kg:70}); A.save();

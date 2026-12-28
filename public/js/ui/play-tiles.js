@@ -151,7 +151,7 @@ function viewFree(r){
 }
 const pltOpenBtn=(r,page)=>'<button type="button" class="iconbtn plain" id="plt_open" aria-label="'+esc(t('ptile.open'))+'" onclick="pltEdit(\''+r.c.k+'\',\''+page+'\')">'+icon('sliders',22)+'</button>';
 /* The app's own button with a picture before its word. */
-const pltBtn=(ic,b)=>b.replace('>','>'+icon(ic,22)+' ');
+const pltBtn=(ic,b)=>b.replace('>','>'+icon(ic,22).replace('<svg','<svg class="plt-bi"')+' ');
 const pltLockBtn=r=>!gpsOut(r.c.k)?'':'<button type="button" class="iconbtn plain" id="plt_lock" aria-label="'+esc(t('ptile.lock'))+'" onclick="pltLockSet(true)">'+icon('lock',20)+'</button>';
 /* One line that says whether everything that should measure does. Its place is kept when there is nothing to say. */
 function pltStateOf(r){
