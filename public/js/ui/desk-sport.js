@@ -233,7 +233,7 @@ function dksDetail(sc,own){
     (wk?'<div class="gr">'+(dksRide(i,120)||dksSteps(wk,150))+'</div>'+calSteps(wk)+(done?'':wsRowIn(wk,i)):ride)+'</div>';
 }
 const dksLikely=()=>sheet('<h3>'+esc(t('dsport.likely'))+'</h3><p class="sm">'+esc(t('dsport.estNote'))+'</p>');
-const wsRowIn=(x,i)=>{const r=i.date>=today()&&calCanMove(i)&&typeof wsRow==='function'?wsRow(x):'';return r?uiList([r]):''};
+const wsRowIn=(x,i)=>{const r=i.date>=today()&&calCanMove(i)&&typeof wsRow==='function'?[wtRow(x),wsRow(x)].filter(Boolean):[];return r.length?uiList(r):''};
 const dksPic1=id=>{const e=exById(id);return e?exPic(e,44,{fig:1}):''};
 function dksRow(n,id,cells,more){
   const op=dksS().ex===n, e=exById(id), mus=e?(e.pri||[]).map(mn).join(', '):'';

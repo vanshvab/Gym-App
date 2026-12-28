@@ -700,6 +700,11 @@ const CONTROLS=[
   {name:'how a run of the plan felt, and the other list of programs',
    do:"const e=prepEntries(stpOn('run'))[0];TAB='train';NAV=[{screen:'splanFeel',params:{id:e.id}}];render();document.querySelector('#view [onclick*=\"splFeel\"][onclick*=\"hard\"]').click();go('splanSet',{sc:'run',step:'dist'});document.querySelector('#seg-splprog [data-v=\"free\"]').click()",
    read:"[prepEntries(stpOn('run')).map(x=>x.feel).filter(Boolean).join(),splProgTab()]",also:x=>is(x,['hard','free'],'the answer was lost')},   // the tab with no start (28 Dec)
+  {name:'every new workout to the watch by itself, and one of them not',
+   do:"ST.cal=Object.assign({},ST.cal,{wtp:{id:'wtp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}});wtEvery('wtp','apple',true);wtPut('wtp','apple',false)",
+   read:"({all:wtwAuto('apple'),one:wtwGoes(calGet('wtp'),'apple')})",
+   also:x=>is([x.all,x.one],[true,false],'the choice was not kept')},
+  {name:'the pool a swim is sent for',do:"wsPoolSet('50')",read:"({v:viewOf('send.pool',''),g:wsPool()})",also:x=>is(x.g,50,'the pool was not kept')},
   {name:'where a workout file went last',
    do:"ST.cal=Object.assign({},ST.cal,{wsp:{id:'wsp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}});wsGo('wsp','karoo')",
    read:"({v:viewOf('send.to','')})",

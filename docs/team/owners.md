@@ -190,6 +190,7 @@ training    public/js/ui/workout-bar.js
 training    public/js/ui/exercise-video.js
 
 import      public/js/domain/garmin*.js
+import      public/js/domain/watch-workout.js
 import      public/js/domain/fit.js
 import      public/js/domain/import*.js
 import      public/js/domain/export-tables.js
@@ -216,8 +217,12 @@ import      public/js/domain/ride-trace.js
 import      public/js/data/ride-traces.js
 import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
+import      public/js/ui/watch-send.js
 import      public/js/scan-worker.js
 import      worker/garmin.js
+import      worker/garmin-plan.js
+import      native/ios/App/App/Watch/*
+import      native/ios/watch-check/*
 import      worker/links.js
 import      worker/import-ai.js
 
