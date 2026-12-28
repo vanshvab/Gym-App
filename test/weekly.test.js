@@ -438,12 +438,15 @@ else{
     ok(await P.says('.k-screen','Застосовано','Applied'),'"Applied" did not survive a reload');
   });
   await e2e('the focus names the muscles and shows each one\'s sets before → after',async()=>{
-    const head=await P.value("(document.querySelector('.wk-dechead .k-label')||{}).textContent||''");
+    /* Since 28 Dec the card's head counts the muscles and the sets ("More sets for 5 muscles: +9");
+       each muscle is named in its own row under it, with its sets before → after. */
+    const head=await P.value("(document.querySelector('.wk-dec')||{}).textContent||''");
+    ok(/\+\d/.test(await P.value("(document.querySelector('.wk-dechead .k-label')||{}).textContent||''")),'the head does not say how many sets are added');
     const d=await P.value("JSON.stringify(weeklyDecShown(weeklyFacts(weeklyWindow(new Date()).from)).find(x=>x.kind!=='kcal'))");
     const dec=JSON.parse(d);
     for(const it of dec.items){
       const name=await P.value("tr(mn('"+it.m+"'))");
-      ok(head.toLowerCase().indexOf(name.toLowerCase())>=0,'the focus line does not name '+name+': '+head);
+      ok(head.toLowerCase().indexOf(name.toLowerCase())>=0,'the plan card does not name '+name+': '+head);
       ok(await P.says('.k-screen',it.was+' → '+it.to,it.was+' → '+it.to),'no before → after for '+it.m);
     }
   });

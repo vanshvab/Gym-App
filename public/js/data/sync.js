@@ -234,11 +234,11 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
+const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['profile','marks','*'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','profVis'],['profile','bio'],['profile','pron'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
   ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); what others see in my profile, its description and pronouns (domain/profile-vis.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
-     // a product of one's own in place of a recipe's ingredient (domain/recipe-rules.js)
+     // a product of one's own in place of a recipe's ingredient (domain/recipe-rules.js); one mark on the body or one change in life (SYNC_MARKS below)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
    hand landmarks (profile.lmSet) is a decision of its own, stamped with `at`,
@@ -275,13 +275,14 @@ function syncRemember(st){
 function syncGuardPush(snap){
   const c=CL(); if(!syncRec(c.dec))return snap;
   /* Kept on this phone: the cycle's remembered answers are not put into what is sent. */
-  const here=syncCycHere(), gear=syncGearHere();
+  const here=syncCycHere(), gear=syncGearHere(); let marks=false;
   for(const p0 of SYNC_DECISIONS)for(const p of here&&p0[0]==='cycle'||gear&&p0[0]==='gear'?[]:syncDecPaths(p0,[snap],c.dec)){
     const key=p.join('.'), had=c.dec[key]; if(!syncRec(had))continue;
     const o=syncPath(snap,p.slice(0,-1)); if(!o)continue;
     const k=p[p.length-1], v=o[k];
-    if((syncRec(v)?(syncAt(v)||0):0)<(syncAt(had)||0))o[k]=Object.assign({},had);
+    if((syncRec(v)?(syncAt(v)||0):0)<(syncAt(had)||0)){o[k]=Object.assign({},had);if(p0[1]==='marks')marks=true}
   }
+  if(marks)syncMarksShow(snap.profile);    // a mark put back in its map stands in its list too
   return snap;
 }
 function syncKeepDecisions(incoming,local){
@@ -733,10 +734,12 @@ function syncFillIn(server,local){
 }
 /* Two copies that both have a life: by when each thing was changed, and what was deleted stays deleted. */
 function syncJoin(local,server){
-  return syncSweepGone(syncSettleRecs(syncSettlePicks(syncByTime(syncMerge(local,server,blank()),local,server),local,server),local,server),local,server);
+  syncMarksHeard(local);syncMarksHeard(server);
+  return syncSweepGone(syncSettleMarks(syncSettleRecs(syncSettlePicks(syncByTime(syncMerge(local,server,blank()),local,server),local,server),local,server),local,server),local,server);
 }
 function syncCombine(server){
   const local=syncSnapshot(), fresh=syncFirst(), d=blank();
+  syncMarksHeard(local);syncMarksHeard(server);
   const out=fresh?syncFillIn(server,local):syncTidy(syncMerge(local,server,d));
   /* The theme's '' is an answer, "as the system", not a blank: a new phone nobody has set must not darken the account. */
   if(fresh&&syncRec(server.settings)&&!server.settings.theme&&syncRec(local.settings)&&local.settings.theme===d.settings.theme)out.settings.theme='';
@@ -747,7 +750,7 @@ function syncCombine(server){
   /* A deletion is a decision like any other and travels in both
      directions, including to the device that has never synced: otherwise a
      new phone resurrects everything its owner ever threw away. */
-  return syncSweepGone(fresh?out:syncSettleRecs(syncSettlePicks(syncByTime(out,local,server),local,server),local,server),local,server);
+  return syncSweepGone(syncSettleMarks(fresh?out:syncSettleRecs(syncSettlePicks(syncByTime(out,local,server),local,server),local,server),local,server),local,server);
 }
 /* A device with nothing on it yet: no sessions, plans, weights or food — and
    nothing answered about the person either. That last part was missing, and
@@ -770,7 +773,7 @@ function syncEmpty(s){
     !!((f.goals||{}).kcal>0)||!!f.plan||
     !!(w.on||w.goal>0||Object.keys(w.log||{}).length||(w.ent||[]).length)||
     !!Object.keys((s.learn||{}).dec||{}).length||!!Object.keys(s.prep||{}).length||
-    !!(s.soreLog||[]).length;
+    !!(s.soreLog||[]).length||!!Object.keys(p.marks||{}).length;
   /* A watch archive or any file imported before signing in is on the device too: counted
      as empty, the account's copy was taken whole and the days of sleep, HRV and resting
      pulse went with it, and the import could no longer be undone (audit A5, P1-3). */
@@ -900,7 +903,10 @@ async function syncPull(){
        merge, so a device that was behind can have written its stale copy
        over a newer decision. Those are kept here, and what was deleted
        stays deleted, exactly as on the merging path. */
-    moved=syncApply(syncSweepGone(syncSettlePicks(syncKeepDecisions(server,local),local,server),local,server));
+    const had=syncMarksPrint(server);
+    syncMarksHeard(local);syncMarksHeard(server);
+    moved=syncApply(syncSweepGone(syncSettleMarks(syncSettlePicks(syncKeepDecisions(server,local),local,server),local,server),local,server));
+    if(syncMarksPrint(ST)!==had)moved=true;                 // a mark the account's copy had lost goes back to it
   }else syncApply(syncCombine(server));
   CL().rev=r.rev; CL().syncedAt=r.updated_at;
   CL().hash=pure&&!moved?syncHash(JSON.stringify(syncSnapshot())):null;
@@ -1159,6 +1165,149 @@ function syncSettlePicks(out,local,server){
   }
   return out;
 }
+/* ---------- one mark, one decision ----------
+   A painful knee marked on one phone and a painful lower back on the other, before either had synced: the lists are
+   ticks, the one answered later was taken whole, and one of the two marks was gone (check of 28 Dec 2026) — with it the
+   app offered the movements that load it. "Moved house" noted on the second phone wiped out an illness, or undid "I'm
+   better". What hurts, a limb out of action and what changed in life are not one answer each: every mark in them is.
+
+   So each mark carries its own decision, in profile.marks: key -> {at, v}. `v` is what stands under the key, and [] says
+   it was taken off: a value, so clearing travels (`was`: the day the mark taken off was from). The lists stay what every
+   screen reads; the map is written in save() beside the other stamps, and the lists are drawn from it where a state
+   arrives.
+     inj:<area>          the place itself, without its single movements
+     hurt:<area>:<ex>    "it hurts" on one movement
+     limb:<limb>:<side>
+     ev:<kind>:<day>:<note>
+   A mark with no entry was made before this, or by an older version: the whole list still decides about it
+   (SYNC_PICKS), as before. */
+const SYNC_MARKS=['inj','limb','events'];
+const syncMarkList=k=>/^(inj|hurt):/.test(k)?'inj':k.indexOf('limb:')===0?'limb':'events';
+/* The record of the list a key belongs to: a place and its movements are one record. */
+const syncMarkRow=k=>{const a=k.split(':');return a[0]==='hurt'?'inj:'+a[1]:k};
+const syncMarkRowOf=(f,x)=>!syncRec(x)?'':f==='inj'?'inj:'+x.area:f==='limb'?'limb:'+x.limb+':'+(x.side||''):'ev:'+x.kind+':'+x.date+':'+(x.note||'');
+const syncCanon=x=>JSON.stringify(x,(k,v)=>syncRec(v)?Object.keys(v).sort().reduce((o,f)=>{o[f]=v[f];return o},{}):v);
+/* The same answer? For a movement only whether it hurts: its day is the record's. */
+const syncMarkIs=(k,v)=>!Array.isArray(v)?'':k.indexOf('hurt:')===0?(v.length?'1':''):v.map(syncCanon).sort().join();
+const syncMarkDay=v=>v.map(x=>syncRec(x)?x.since||x.date||'':x).sort().pop()||'';
+/* The lists taken apart: key -> copies of what stands under it. */
+function syncMarkParts(p){
+  const out={};
+  if(!syncRec(p))return out;
+  SYNC_MARKS.forEach(f=>(Array.isArray(p[f])?p[f]:[]).forEach(x=>{
+    const k=syncMarkRowOf(f,x); if(!k)return;
+    const r=Object.assign({},x);
+    if(f==='inj'){
+      delete r.off;
+      (Array.isArray(x.off)?x.off:[]).forEach(id=>{const h='hurt:'+x.area+':'+id;if(!out[h])out[h]=[x.since||'']});
+      if(x.how==='move'&&!x.dx)return;                    // only its movements are marked, not the place
+    }
+    (out[k]=out[k]||[]).push(r);
+  }));
+  return out;
+}
+const syncMarksPrint=s=>syncCanon({p:syncMarkParts(s.profile),m:(s.profile||{}).marks||{}});
+/* The lists as the map says. A record nothing was decided about stays as it is, in its place. */
+function syncMarksShow(p){
+  if(!syncRec(p)||!syncRec(p.marks))return;
+  const P=syncMarkParts(p), rows={}, by={};
+  for(const k in p.marks){
+    const m=p.marks[k]; if(!syncRec(m)||!Array.isArray(m.v)||syncMarkIs(k,m.v)===syncMarkIs(k,P[k]||[]))continue;
+    P[k]=m.v;rows[syncMarkRow(k)]=1;by[syncMarkList(k)]=1;
+  }
+  const build=row=>{
+    const v=(P[row]||[]).map(x=>Object.assign({},x)); if(row.indexOf('inj:')!==0)return v;
+    const area=row.slice(4), pre='hurt:'+area+':', on=Object.keys(P).filter(k=>k.indexOf(pre)===0&&P[k].length);
+    if(!v.length&&on.length)v.push({area:area,how:'move',since:on.map(k=>P[k][0]).sort()[0]});
+    v.forEach((x,i)=>{x.off=i?[]:on.map(k=>k.slice(pre.length))});
+    return v;
+  };
+  for(const f in by){
+    const put={}, out=[];
+    (Array.isArray(p[f])?p[f]:[]).forEach(x=>{
+      const row=syncMarkRowOf(f,x);
+      if(!rows[row])out.push(x);
+      else if(!put[row]){put[row]=1;out.push(...build(row))}
+    });
+    Object.keys(rows).filter(r=>syncMarkList(r)===f&&!put[r]).forEach(r=>out.push(...build(r)));
+    p[f]=f==='events'?out.sort(syncByDate):out;           // newest first: addEvent lets the last ones go
+  }
+}
+/* A state whose list and map disagree was written by an older version, which knows the list alone. What the person did
+   there is taken where it can be told from a stale list: a mark changed; put on again on a later day; taken off, which
+   leaves profile.injBack; "I'm better", which leaves the day; a change in life other than an illness taken off. Anything else is a list that never heard of the mark, or
+   of its going, and the map stands. */
+function syncMarksHeard(s){
+  const p=s&&s.profile; if(!syncRec(p)||!syncRec(p.marks))return s;
+  const P=syncMarkParts(p), st=syncRec(s.stamps)?s.stamps:{}, back=syncRec(p.injBack)?p.injBack:{};
+  /* A change in life of its own in the list: it was answered by adding, not by taking one off. */
+  const added=Object.keys(P).some(k=>k.indexOf('ev:')===0&&!p.marks[k]);
+  for(const k in p.marks){
+    const m=p.marks[k], v=P[k]||[];
+    if(!syncRec(m)||!Array.isArray(m.v)||syncMarkIs(k,m.v)===syncMarkIs(k,v))continue;
+    const f=syncMarkList(k), t=+st['pick:profile.'+f]||0, at0=syncAt(m)||0;
+    let at=0;
+    if(f==='events'){
+      const open=l=>l.some(e=>e.end===null);
+      if(v.length?m.v.length&&(open(m.v)&&!open(v)||v.length>m.v.length):k.indexOf('ev:ill:')!==0&&!added)at=t;
+    }else if(v.length)at=m.v.length||syncMarkDay(v)>(m.was||'')?t:0;
+    else{
+      const a=k.split(':'), id=a.slice(2).join(':');
+      for(const b in back){
+        const r=back[b]; if(!syncRec(r))continue;
+        const hit=a[0]==='limb'?r.limb===a[1]&&(r.side||'')===id:
+          r.area===a[1]&&!r.limb&&(a[0]==='hurt'?(r.off||[]).indexOf(id)>=0:r.how!=='move');
+        if(hit)at=Math.max(at,syncAt(r)||0);
+      }
+    }
+    if(at>at0)p.marks[k]=syncMarkEntry(at,v,m.v);
+  }
+  syncMarksShow(p);
+  return s;
+}
+const syncMarkEntry=(at,v,had)=>v.length?{at:at,v:v}:{at:at,v:v,was:syncMarkDay(had||[])};
+/* Between two states: each mark by its later decision. At a first sign-in what the account holds stays, and the phone
+   adds the marks the account knows nothing of (syncFillIn). */
+function syncSettleMarks(out,local,server){
+  const of=s=>syncRec(s.profile)&&syncRec(s.profile.marks)?s.profile.marks:{};
+  const a=of(local), b=of(server), M=Object.assign({},b), first=syncFirst(), acc=first?syncMarkParts(server.profile):null;
+  for(const k in a)if(!(k in b)?!(first&&acc[k]):!first&&syncNewer(a[k],b[k]))M[k]=a[k];
+  /* What this phone remembers having marked before it joined the account must not be put over it by the next push (syncGuardPush). */
+  if(first&&syncRec(CL().dec))for(const k in a)if(M[k]!==a[k])delete CL().dec['profile.marks.'+k];
+  if(!Object.keys(M).length||!syncRec(out.profile))return out;
+  out.profile=Object.assign({},out.profile,{marks:M});
+  syncMarksShow(out.profile);
+  syncIllOne(out);
+  return out;
+}
+/* A person is ill once at a time (domain/ill.js). Marked on two phones, it is one illness: the earlier day stays. And
+   "I'm better" said after both ends both, or the other phone's mark would undo it. */
+function syncIllOne(s){
+  const p=s.profile, M=p.marks, P=syncMarkParts(p), at=k=>syncAt(M[k])||0;
+  const ill=Object.keys(P).filter(k=>k.indexOf('ev:ill:')===0), open=k=>P[k].some(e=>e.end===null);
+  const put=(k,t,v)=>{M[k]=syncMarkEntry(t,v,P[k]);P[k]=v};
+  ill.filter(k=>open(k)&&at(k)).forEach(k=>{
+    const y=ill.find(j=>!open(j)&&at(j)>at(k)&&P[j].some(e=>e.end&&e.end>=P[k][0].date)); if(!y)return;
+    const end=P[y].map(e=>e.end||'').sort().pop();
+    put(k,at(y),P[k].map(e=>e.end===null?Object.assign({},e,{end:end}):e));
+  });
+  const on=ill.filter(open).sort((x,y)=>P[x][0].date<P[y][0].date?-1:P[x][0].date>P[y][0].date?1:x<y?-1:1);
+  if(on.length>1&&on.some(at))on.slice(1).forEach(k=>
+    put(k,(at(k)||+(s.stamps||{})['pick:profile.events']||0)+1,P[k].filter(e=>e.end!==null)));
+  syncMarksShow(p);
+}
+/* In save(): the marks that have just changed. Later than every decision this phone has seen, whatever its clock says:
+   a mark from a phone whose clock is fast could otherwise not be taken off here. */
+let SYNCMARKBASE=null;
+function syncNoteMarks(t){
+  const p=ST.profile, now=syncMarkParts(p), was=SYNCMARKBASE||{}; SYNCMARKBASE=now;
+  const ch=Object.keys(Object.assign({},was,now)).filter(k=>syncMarkIs(k,was[k]||[])!==syncMarkIs(k,now[k]||[])&&
+    !(syncRec(p.marks)&&syncRec(p.marks[k])&&syncMarkIs(k,p.marks[k].v)===syncMarkIs(k,now[k]||[])));
+  if(!ch.length)return;
+  const M=syncRec(p.marks)?p.marks:(p.marks={});
+  for(const k in M)t=Math.max(t,(syncAt(M[k])||0)+1);
+  ch.forEach(k=>{M[k]=syncMarkEntry(t,now[k]||[],was[k])});
+}
 let SYNCBASE=null;                 // the flat values as they were at the last save
 const syncStamps=()=>{if(!syncRec(ST.stamps))ST.stamps={};return ST.stamps};
 /* Note the time of every plain value that has just changed. The first call
@@ -1166,7 +1315,7 @@ const syncStamps=()=>{if(!syncRec(ST.stamps))ST.stamps={};return ST.stamps};
    was not answered now. */
 function syncNoteChanges(){
   const now=syncFlat(ST), recs=syncRecFlat(ST);
-  if(!SYNCBASE){SYNCBASE=now;SYNCRECBASE=recs;return}
+  if(!SYNCBASE){SYNCBASE=now;SYNCRECBASE=recs;SYNCMARKBASE=syncMarkParts(ST.profile);return}
   const st=syncStamps(), t=Date.now();
   for(const k in now)if(JSON.stringify(now[k])!==JSON.stringify(SYNCBASE[k]))st[k]=t;
   /* A record that was already here and changed: when. A new record needs no time —
@@ -1176,6 +1325,7 @@ function syncNoteChanges(){
   for(const k in recs)if(k in was&&recs[k]!==was[k])st[k]=t;
   for(const k in st)if(k.indexOf('rec:')===0&&!(k in recs))delete st[k];
   SYNCBASE=now; SYNCRECBASE=recs;
+  syncNoteMarks(t);
 }
 
 /* ---------- a record changed later wins whole ----------
@@ -1269,8 +1419,8 @@ document.addEventListener('visibilitychange',()=>{
    height cleared came back on). */
 /* The baseline as the state stands now: both what each field and what each record was.
    Whatever installs a whole state (a pull, a test opening another device) calls this. */
-function syncBaseReset(){SYNCBASE=syncFlat(ST);SYNCRECBASE=syncRecFlat(ST)}
-function syncBaseline(){if(!SYNCBASE)syncBaseReset()}
+function syncBaseReset(){SYNCBASE=syncFlat(ST);SYNCRECBASE=syncRecFlat(ST);SYNCMARKBASE=syncMarkParts(ST.profile)}
+function syncBaseline(){if(!SYNCBASE){syncMarksHeard(ST);syncBaseReset()}}      // an older version may have run here last
 window.addEventListener('load',syncBaseline);
 window.addEventListener('load',()=>{if(signedIn())(typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{
   if(typeof consentAsk==='function')consentAsk();
