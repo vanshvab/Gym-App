@@ -97,7 +97,7 @@ function sayHush(){
 }
 function sayStop(){sayEnd('')}
 if(typeof document!=='undefined'&&document.addEventListener)
-  document.addEventListener('visibilitychange',function(){if(document.hidden&&SAY){const was=!!SAYR;sayHush();sayKeep();if(was&&sayHere())sayPaint()}});
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&SAY&&sayHere()){const was=!!SAYR;sayHush();sayKeep();if(was)sayPaint()}});
 
 /* ---------- the words and what they are ---------- */
 function sayText(v){

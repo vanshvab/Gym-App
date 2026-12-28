@@ -142,6 +142,13 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
       is(await run(x=>[!!SAYR,window.__sayLog.slice(x)],l),[false,[{abort:1}]]);
     }
   });
+  await t('a sentence thrown away on another screen does not come back when the phone is locked',async()=>{
+    is(await run(()=>{
+      NAV=[{screen:'say'}];SAY=null;render();sayClear();sayText('два яйця');sayEnd('');const kept=!!formDraftOf('say');
+      NAV=[];TAB='train';render();formDraftDrop('say');
+      Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;
+      const back=!!formDraftOf('say');TAB='food';SAY=null;render();return[kept,back]}),[true,false]);
+  });
   await t('an unclear word is asked about with choices and is not counted until one is tapped',async()=>{
     await run(()=>{NAV=[{screen:'say'}];SAY=null;render();sayClear()});
     await p.fill('#sy_t','сто грамів сиру');await z(400);
