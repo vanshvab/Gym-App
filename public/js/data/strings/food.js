@@ -729,6 +729,12 @@ strings('food',{
   nfServing:    ['Serving, g (optional)', 'Порція, г (необовʼязково)'],
   nfPiece:      ['1 piece, g (optional)', '1 шт, г (необовʼязково)'],
   codePh:       ['13 digits from the barcode', '13 цифр зі штрихкоду'],
+  /* a barcode linked to an own food, so the next scan of the packet finds it */
+  nfCode:       ['Barcode (optional)', 'Штрихкод (необовʼязково)'],
+  nfCodeScan:   ['Scan the barcode', 'Сканувати штрихкод'],
+  nfCodeBack:   ['Back to the food', 'Назад до продукту'],
+  nfCodeBad:    ['That doesn’t look like a barcode. Type the digits under the stripes, or leave it empty.', 'Це не схоже на штрихкод. Введи цифри під смужками або залиш поле порожнім.'],
+  nfCodeTaken:  ['This barcode is already on “{name}”. Open that food, or check the number.', 'Цей штрихкод уже має «{name}». Відкрий той продукт або перевір число.'],
   goalsModel:   ['Work them out from the model', 'Порахувати з моделі'],
   goalsAuto:    ['Back to automatic targets', 'Повернути автоматичні цілі'],
   goalsAutoDone:['Automatic targets again: {kcal} kcal', 'Знову автоматичні цілі: {kcal} ккал'],

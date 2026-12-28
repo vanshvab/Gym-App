@@ -3012,6 +3012,8 @@ if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:funct
 let NF=null;
 function newFoodSheet(pre,note,marks){
   NF=pre||{};
+  /* The own food this form edits, by the key it is stored under now: a code linked to it later changes that key. */
+  if(NF.was==null)NF.was=fixOwn(NF)&&NF.name?foodKey(NF):'';
   marks=marks||[];
   const mk=function(id){return marks.indexOf(id)>=0?' class="nfmark" aria-invalid="true"':''};
   const v=function(k){return NF.per&&NF.per[k]!=null?fmtNum(fnum(NF.per[k],1)):''};
@@ -3021,10 +3023,49 @@ function newFoodSheet(pre,note,marks){
     '<div class="row" style="margin-top:10px">'+fdPadBox('nf_k',t('food.lblKcal'),v('kcal'),'',mk('nf_k'))+fdPadBox('nf_p',t('food.goalsP'),v('p'),'',mk('nf_p'))+'</div>'+
     '<div class="row" style="margin-top:10px">'+fdPadBox('nf_c',t('food.goalsC'),v('c'),'',mk('nf_c'))+fdPadBox('nf_f',t('food.goalsF'),v('f'),'',mk('nf_f'))+'</div>'+
     '<div class="row" style="margin-top:10px">'+fdPadBox('nf_s',t('food.nfServing'),portion?fnum(portion.g):'')+fdPadBox('nf_u',t('food.nfPiece'),'')+'</div>'+
+    /* A correction of a shop's product keeps the shop's code: it says which product is corrected. */
+    (NF.fixOf?'':nfCodeRow())+
     (NF.fixOf?'<p class="tiny muted" id="nf_helps" style="margin-top:14px">'+esc(t('food.fixHelps'))+'</p>':'')+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveNewFood()">Зберегти продукт</button>');
+  /* Back from the camera: what was typed before it opened goes back in, the code it read with it. */
+  const ty=NF.typed; NF.typed=null;
+  if(ty)Object.keys(ty).forEach(function(id){const el=$('#'+id);if(el&&id!=='nf_b')el.value=ty[id]});
   /* Typed by hand only: a form filled from a label or a product has its numbers from there, and an old draft must not write over them. */
   if(!NF.per)uiFormDraft(nfDraftId(),'#scrim');
+}
+/* ---------- a barcode linked to an own food ----------
+   A food typed in by hand (from its label, say) is found by the next scan of
+   its packet once it carries the packet's code: foodByCode asks the person's
+   own foods first. The code is typed or read by the camera; the camera gives
+   the sheet back to the form with everything typed in it kept. */
+const NF_FIELDS=['nf_n','nf_k','nf_p','nf_c','nf_f','nf_s','nf_u','nf_b'];
+function nfCodeRow(){
+  return'<div class="row nfcode" style="margin-top:10px"><label class="field grow"><span>'+esc(t('food.nfCode'))+'</span>'+
+    uiPadField({id:'nf_b',value:NF.code||'',label:'',max:14,attrs:' data-selall'})+'</label>'+
+    '<button type="button" class="iconbtn" id="nf_scan" aria-label="'+esc(t('food.nfCodeScan'))+'" onclick="nfScan()">'+icon('scan',20)+'</button></div>';
+}
+/* The digits of what is in the code field: '' for an empty one, null for one that is not a code. */
+function nfCodeTyped(){
+  const el=$('#nf_b'); if(!el)return NF&&NF.code||'';
+  const raw=String(el.value||'').trim(); if(!raw)return'';
+  const d=raw.replace(/[\s-]/g,'');
+  return /^\d{6,14}$/.test(d)?d:null;
+}
+function nfScan(){
+  const ty={}; NF_FIELDS.forEach(function(id){const el=$('#'+id);if(el)ty[id]=el.value});
+  NF.typed=ty; NF.draftWas=NF.draftWas||nfDraftId();
+  scanSheet('barcode',{link:nfLinked});
+}
+function nfLinked(code){
+  NF.code=String(code);
+  newFoodSheet(NF);
+  const b=$('#nf_b'); if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest'});
+}
+/* Out of the camera without a code: the form as it was. */
+function nfScanBack(){
+  const ty=NF&&NF.typed;
+  newFoodSheet(NF);
+  const b=$('#nf_b'); if(b&&ty&&ty.nf_b!=null)b.value=ty.nf_b;
 }
 /* One draft for a new food, one per barcode it is typed in for. */
 const nfDraftId=()=>'nf:'+(NF.code?safeId(NF.code):'new');
@@ -3037,13 +3078,21 @@ function saveNewFood(){
   const units=(NF.units||[]).filter(function(u){return!/^порція|^шт$/.test(u.n)});
   if(num('nf_s'))units.unshift({n:'порція',g:num('nf_s')});
   if(num('nf_u'))units.unshift({n:'шт',g:num('nf_u')});
-  const f=Object.assign(foodCore(NF),{name:n,src:NF.src==='label'?'label':'custom',base:null,code:NF.code||null,units:units,
+  const code=nfCodeTyped();
+  if(code===null){toast(t('food.nfCodeBad'),{kind:'warn'});return}
+  const f=Object.assign(foodCore(NF),{name:n,src:NF.src==='label'?'label':'custom',base:null,code:code||null,units:units,
     per:{kcal:num('nf_k'),p:mac('nf_p'),c:mac('nf_c'),f:mac('nf_f')}});
   delete f.base;
   if(!(f.per.kcal>0)){toast('Вкажи калорії');return}
+  /* One code, one own food: a code another of them already carries would quietly put this one in its place. */
+  const was=NF.was||'', same=x=>!!was&&foodKey(x)===was;
+  const taken=code&&!(NF.code&&codeKey(NF.code)===codeKey(code))?(ST.food.custom||[]).find(function(x){return x.code&&codeKey(x.code)===codeKey(code)&&!same(x)}):null;
+  if(taken){toast(t('food.nfCodeTaken',{name:taken.name}),{kind:'warn'});return}
   if(!NF.per)uiFormDone(nfDraftId());
-  delete f.fixOf;
-  ST.food.custom=[f].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(f)})).slice(0,200);
+  if(NF.draftWas&&NF.draftWas!==nfDraftId())uiFormDone(NF.draftWas);
+  delete f.fixOf; delete f.was; delete f.typed; delete f.draftWas;
+  /* The food this form edits is replaced, under the same name (how the merge knows it) even when a code changed its key. */
+  ST.food.custom=[f].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(f)&&!(same(x)&&x.name===f.name)})).slice(0,200);
   save();
   if(NF.fixOf)fixSend(f,f.per);
   openPortion(f);
@@ -3109,17 +3158,26 @@ let SCANMODE='barcode';
    Label because a scanned code was not found, cleared by any other opening
    and by switching to Barcode. */
 let LABEL_CODE=null;
+/* Set while the camera reads a code for a form (an own food's barcode): the code goes back to it, nothing is looked up. */
+let SCAN_LINK=null;
+function scanGot(c){
+  const fn=SCAN_LINK; SCAN_LINK=null; stopScan();
+  if(fn)fn(c);else lookupCode(c);
+}
 function scanSheet(mode,opt){
   rcpPickOver();
   SCANMODE=mode==='label'?'label':'barcode';
   LABEL_CODE=opt&&opt.code&&SCANMODE==='label'?String(opt.code):null;
+  SCAN_LINK=opt&&typeof opt.link==='function'&&SCANMODE==='barcode'?opt.link:null;
+  const link=!!SCAN_LINK;
   sheet('<h3>Сканер</h3><div class="cam" id="cam" data-mode="'+SCANMODE+'">'+
     '<video id="scanvideo" playsinline muted></video>'+
     '<div class="camframe" aria-hidden="true"></div>'+
     '<div class="camtop">'+
-      '<div class="camseg" role="tablist">'+
+      /* Reading a code for a form, the camera reads codes only. */
+      (link?'<span></span>':'<div class="camseg" role="tablist">'+
         '<button role="tab" id="cm_b" aria-selected="'+(SCANMODE==='barcode')+'" onclick="scanMode(\'barcode\')">Штрихкод</button>'+
-        '<button role="tab" id="cm_l" aria-selected="'+(SCANMODE==='label')+'" onclick="scanMode(\'label\')">Етикетка</button></div>'+
+        '<button role="tab" id="cm_l" aria-selected="'+(SCANMODE==='label')+'" onclick="scanMode(\'label\')">Етикетка</button></div>')+
       '<div class="camtools">'+
         '<label class="cambtn" aria-label="'+esc(tr('Фото з галереї'))+'">'+icon('upload',20)+
           '<input type="file" accept="image/*" style="display:none" onchange="scanFile(this)"></label>'+
@@ -3132,7 +3190,8 @@ function scanSheet(mode,opt){
     (LABEL_CODE?'<p class="sm" id="scancode" style="margin:10px 0 0">'+esc(t('food.missToLabel',{code:LABEL_CODE}))+'</p>':'')+
     '<p class="tiny muted" id="scanmsg" style="margin-top:10px">'+esc(scanHint())+'</p>'+
     '<div id="scanpro">'+scanPro()+'</div>'+
-    (LABEL_CODE?'<button class="btn block ghost sm" id="cm_hand" style="margin-top:6px" onclick="stopScan();newFoodSheet({code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'
+    (link?'<button class="btn block ghost sm" id="cm_back" style="margin-top:6px" onclick="SCAN_LINK=null;stopScan();nfScanBack()">'+esc(t('food.nfCodeBack'))+'</button>'
+      :LABEL_CODE?'<button class="btn block ghost sm" id="cm_hand" style="margin-top:6px" onclick="stopScan();newFoodSheet({code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'
       :'<button class="btn block ghost sm" style="margin-top:6px" onclick="stopScan();codeSheet()">Ввести код вручну</button>'));
   startScan();
 }
@@ -3376,7 +3435,7 @@ function scanPhoto(input){
   const f=input&&input.files&&input.files[0]; if(!f)return;
   const msg=s=>{const m=$('#scanmsg');if(m)m.textContent=tr(s)};
   const m0=$('#scanmsg'); if(m0)m0.innerHTML=uiWaitIn('Читаю фото…');
-  const done=c=>{stopScan();lookupCode(c)};
+  const done=c=>scanGot(c);
   const fail=()=>msg('Штрихкод на фото не знайдено. Спробуй зняти ближче, щоб смуги були різкі й уся ширина коду була у кадрі, або введи код вручну.');
   if('BarcodeDetector' in window){
     const det=scanDetector();
@@ -3404,7 +3463,7 @@ function scanTune(track){
 }
 function startScan(){
   const msg=s=>{const m=$('#scanmsg');if(m)m.textContent=tr(s)};
-  const hit=c=>{if(SCANMODE!=='barcode'||!SCAN)return;scanFeedback();stopScan();lookupCode(c)};
+  const hit=c=>{if(SCANMODE!=='barcode'||!SCAN)return;scanFeedback();scanGot(c)};
   let audio=null; try{const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}catch(e){}
   /* One camera for the whole app (ui/camera.js): a second start stops the
      first, and a stream that arrives after the sheet was closed is stopped
