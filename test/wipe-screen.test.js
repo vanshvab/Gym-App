@@ -101,7 +101,7 @@ const wire=pg=>pg.route('**/api/**',r=>r.abort('internetdisconnected'));
   });
 
   await t('Back leads to Import and export, and the ticks are not kept for the next time',async()=>{
-    await p.click('.wipe-page .k-back');await settle(p);is(await p.evaluate(()=>NAV.map(x=>x.screen)),['dataio']);
+    await p.click('#pinhost>.k-back');await settle(p);is(await p.evaluate(()=>NAV.map(x=>x.screen)),['dataio']);
     await openIt(p);is(await p.evaluate(()=>document.querySelectorAll('[role=checkbox][aria-checked=true]').length),0);
   });
   for(const k of KINDS)await t('only "'+k+'" goes, and everything else is there after a reload',async()=>{

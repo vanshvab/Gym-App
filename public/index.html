@@ -4766,9 +4766,9 @@ video.exvid-frame{object-fit:cover;background:var(--tile-2)}
    it (workout-bar.js, 'bar.at'): 0 just over the tab bar, 1 just under the app bar. The way is the same on every
    screen, so the tab does not wander between them; under a taller app bar it only stops lower (--wktop). */
 :root{--wktop:calc(var(--abh) + 8px)}
-html:has(.appbar.hasseg){--wktop:calc(var(--abh) + var(--sbar) + 8px)}
-html:has(.appbar.haspin){--wktop:calc(var(--abh) + var(--sp-2) + var(--prow) + 8px)}
-html:has(.appbar.hasseg.haspin){--wktop:calc(var(--abh) + var(--sbar) + var(--prow) + 8px)}
+html:has(body>.appbar.hasseg){--wktop:calc(var(--abh) + var(--sbar) + 8px)}
+html:has(body>.appbar.haspin){--wktop:calc(var(--abh) + var(--sp-2) + var(--prow) + 8px)}
+html:has(body>.appbar.hasseg.haspin){--wktop:calc(var(--abh) + var(--sbar) + var(--prow) + 8px)}
 .wkbar{--wkbase:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 8px)}
 .wkbar.fold{left:auto;right:0;height:46px;margin:0;border-right:0;border-radius:14px 0 0 14px;
   bottom:calc(max(0px,min(var(--wkup,0)*(100% - var(--abh) - 54px - var(--wkbase)),100% - var(--wktop) - 46px - var(--wkbase))) + var(--wkbase) - var(--tblag,0px))}
@@ -6012,13 +6012,15 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 :is(.k-back,.fs-back,.srchback,.chatback).k-glass{display:inline-grid;place-items:center;flex:none;width:var(--tap);height:var(--tap);padding:0;border:0;border-radius:var(--r-sm);margin-left:0;color:var(--fg)}
 /* the screen's own top (main's padding with the app bar hidden), so Back never moves when the page starts to scroll */
 :root{--pintop:max(14px,var(--topfree))}
-/* where the app bar stays on screen (a title, a mode switch, a pinned row), Back stops under it, at its fixed height */
-html:has(.appbar:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2))}
-html:has(.appbar.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2) + var(--prow) + var(--sp-2))}
-html:has(.appbar.hasseg:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--sp-2))}
-html:has(.appbar.hasseg.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--prow) + var(--sp-2))}
-html:has(.appbar.hasseg.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--sp-2))}
-html:has(.appbar.hasseg.haspin.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--prow) + var(--sp-2))}
+/* where the app bar stays on screen (a title, a mode switch, a pinned row), Back stops under it, at its fixed height.
+   body> : the live bar only. A page that slides away carries a copy of its bar (ui/transition.js), and read off the
+   copy the new page's Back stood 129 px low through the slide and then jumped up. */
+html:has(body>.appbar:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2))}
+html:has(body>.appbar.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2) + var(--prow) + var(--sp-2))}
+html:has(body>.appbar.hasseg:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--sp-2))}
+html:has(body>.appbar.hasseg.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sbar) + var(--prow) + var(--sp-2))}
+html:has(body>.appbar.hasseg.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--sp-2))}
+html:has(body>.appbar.hasseg.haspin.segonly:not(.hide)){--pintop:calc(var(--segtop) + var(--sbar) + var(--prow) + var(--sp-2))}
 .k-pin{height:0;margin-bottom:calc(-1 * var(--k-gap,0px));pointer-events:none}
 .pinhost{position:fixed;top:0;left:0;height:0;z-index:2;pointer-events:none}
 .pinhost>*{position:absolute;top:var(--pintop);pointer-events:auto}
@@ -6437,7 +6439,7 @@ button.k-tl:active{background:var(--tile-2)}
 .appbar.hasseg.segonly{padding-top:var(--segtop);height:calc(var(--segtop) + var(--sbar))}
 .appbar.hasseg.segonly .grow{display:none}
 /* a section reached by scrolling into view stops below the bar, not under it */
-html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
+html:has(body>.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 /* A pinned row under the switch (uiPin, kit.js — the food diary's days): one more fixed row OF the same bar.
    --prow is its gap above and its height; the bar grows by exactly that, so nothing measured moves it. */
 :root{--pcell:calc(var(--tap) + var(--sp-3));--prow:calc(var(--sp-2) + var(--pcell))}
@@ -6447,9 +6449,9 @@ html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 .appbar.haspin .segslot{display:block;flex-basis:100%;min-width:0;padding-bottom:var(--sp-2)}
 .appbar.hasseg.haspin{height:calc(var(--abh) + var(--sbar) + var(--prow))}
 .appbar.hasseg.haspin.segonly{height:calc(var(--segtop) + var(--sbar) + var(--prow))}
-html:has(.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
-html:has(.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
-html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
+html:has(body>.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
+html:has(body>.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
+html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
 /* the year plan (ui/screen-year.js) */
 .yp{--yp-f:var(--acc-food);--yp-f2:color-mix(in srgb,var(--acc-food) 56%,var(--tile));--yp-f3:color-mix(in srgb,var(--acc-food) 34%,var(--tile))}
 .yp .k-body{display:flex;flex-direction:column;gap:var(--sp-3)}.yp .card{margin:0}.yp h3{margin:0;font-size:18px;font-weight:600;line-height:1.25}

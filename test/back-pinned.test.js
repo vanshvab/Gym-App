@@ -124,6 +124,18 @@ const LOOK=function(a){
       eq(await at(),PLACE,'after it');
       if(n[0]==='B')ok(await pg.evaluate(()=>NAV.length===1&&Math.abs(scrollY-240)<=1),'not back at the scroll');
     });
+  /* The page that leaves carries a copy of its app bar: the new page's Back must not take its place from the copy. */
+  for(const tab of ['train','food','prog'])await T('from the '+tab+' tab, which has an app bar, and back: Back stands at its place in every frame',async()=>{
+    await pg.evaluate(function(x){if(SHEET)closeSheet();ntFinish();TAB=x;NAV=[];render();window.scrollTo(0,0)},tab);await pg.waitForTimeout(120);
+    ok(await pg.evaluate(()=>!document.querySelector('body>.appbar').classList.contains('hide')),'ASSUMPTION BROKEN: no app bar here');
+    const F=await film(()=>pg.evaluate(()=>{const b=document.createElement('button');b.setAttribute('onclick',"go('setTrain')");document.body.append(b);b.click();b.remove()}));
+    ok(F.some(x=>x.g!=null),'ASSUMPTION BROKEN: nothing slid');
+    /* The film starts before the tap: until it lands the tab stands there, with no Back and nothing leaving. */
+    F.slice(F.findIndex(x=>x.n!=null||x.g!=null)).forEach((x,i)=>ok(x.n!=null&&Math.abs(x.nt-CLEAR)<=0.1&&Math.abs(x.n-x.v-18)<=0.3,'opened, frame '+i+': Back at '+x.n+','+x.nt+', the page at '+x.v));
+    const G=await film(()=>pg.tap('#pinhost>.k-back')), H=G.filter(x=>x.g!=null);
+    ok(H.length>3,'ASSUMPTION BROKEN: '+H.length+' frames of the way back');
+    H.forEach((x,i)=>ok(x.o!=null&&Math.abs(x.ot-CLEAR)<=0.1&&Math.abs(x.o-x.g-18)<=0.3,'closed, frame '+i+': Back at '+x.o+','+x.ot));
+  });
   await T('a redraw keeps the very button, focus and all; another screen brings its own action',async()=>{
     await open([{screen:'settings'},{screen:'setTrain'}]);
     const r=await pg.evaluate(()=>{const b=document.querySelector('#pinhost>*');b.focus();render();const a=document.querySelector('#pinhost>*')===b;renderBg();
