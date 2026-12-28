@@ -2563,7 +2563,24 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .br-acts .k-btn:first-child{flex:1 1 0}
 .br-acts .br-copy{width:52px;padding:0;flex:none}
 /* A short phone (iPhone SE): the code and Share stand above the tab bar without a scroll. */
-@media (max-height:700px){.br-head{margin-top:var(--sp-2);min-height:48px;font-size:22px}.br-pic{height:92px;margin:var(--sp-2) auto}.br-qrbox{min-height:180px;padding:var(--sp-1)}.br-qr{width:172px;height:172px}.br-say{padding:var(--sp-3) var(--sp-4)}.br-say b{font-size:var(--fs-lg)}.br-say span{font-size:var(--fs-sm)}}
+/* One screen, always the same (Ivan, 28 Dec: «Чому вжалось? Має займати одну висоту екрану!»). The page is exactly the
+   phone's height above the tab bar and the card takes what is left; the picture and the code grow and shrink with it.
+   It is measured on 100lvh, which neither the keyboard nor a toolbar moves: the old (max-height:700px) step read the
+   layout viewport, which iOS shortens for a moment while a keyboard goes away, so the page opened small one time and
+   too tall (under the tab bar) the next. */
+@media (max-width:1023px){
+  body:has(#view .br-root) main{padding-bottom:var(--sp-3)}
+  .br-root{--brq:clamp(140px,calc(100lvh - 600px),240px);display:flex;flex-direction:column;
+    height:calc(100lvh - max(14px,var(--topfree)) - var(--sp-3) - var(--nav-h))}
+  .br-root>.k-screen,.br-root .k-body,.br-root .k-body>*{flex:1 1 auto;min-height:0}
+  .br-root .br-card{flex:1 1 auto;min-height:0}
+  .br-root .br-head{min-height:0;margin-top:clamp(12px,2lvh,var(--sp-4));font-size:clamp(22px,3.8lvh,32px)}
+  .br-root .br-pic{flex:1 1 0;min-height:48px;max-height:260px;height:auto;width:calc(100% - 2*var(--sp-4));margin:clamp(6px,1.4lvh,var(--sp-3)) auto}
+  .br-root .br-qrbox{flex:none;min-height:calc(var(--brq) + 2*var(--sp-2))}
+  .br-root .br-qr{width:var(--brq);height:var(--brq)}
+  .br-root .br-say{padding:clamp(10px,1.9lvh,var(--sp-4)) var(--sp-4)}
+  .br-root .br-say b{font-size:clamp(var(--fs-lg),2.6lvh,var(--fs-xl))}
+}
 /* The partner programme (ui/screen-partner.js), off until PARTNER_ON. */
 a.k-btn{text-decoration:none}
 .pt-lead{display:grid;gap:var(--sp-1)}
