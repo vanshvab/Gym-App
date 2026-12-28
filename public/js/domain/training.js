@@ -532,6 +532,9 @@ function addBW(kg,d){
   bw.push({date:d||today(),kg});bw.sort((a,b)=>a.date<b.date?1:-1);
   ST.profile.bw=bw;save();
 }
+/* The newest weigh-in, by its date and never by its place in the list: the meal cards took the last one of a list
+   kept newest first, which is the oldest weight on record. null with none. */
+const lastWeighIn=()=>((ST.profile&&ST.profile.bw)||[]).reduce((a,b)=>b&&b.kg>0&&b.date&&b.date<=today()&&(!a||b.date>a.date)?b:a,null);
 /* ---------- measurements ----------
    Kept apart from bodyweight on purpose. Weight is one number a day and drives
    the expenditure maths; a tape measurement is a handful of numbers every week
