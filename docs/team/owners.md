@@ -76,6 +76,7 @@ tech        public/js/data/research.js
 tech        public/js/ui/screen-consent.js
 tech        public/js/ui/screen-erase.js
 tech        public/js/ui/screen-own-api.js
+tech        public/js/ui/screen-coaching.js
 tech        public/js/vendor/**
 tech        SECURITY.md
 tech        ARCHITECTURE.md

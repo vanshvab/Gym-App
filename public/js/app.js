@@ -226,6 +226,15 @@ function viewFor(cur,ob){
     if(cur.screen==='ownapi')return viewOwnApi();                // the person's own keys (ui/screen-own-api.js)
     if(cur.screen==='ownapiNew')return viewOwnApiNew();
     if(cur.screen==='ownapiKey')return viewOwnApiKey();
+    if(cur.screen==='coaching')return viewCoaching();             // coach accounts, both sides (ui/screen-coaching.js)
+    if(cur.screen==='coachAdd')return viewCoachAdd();
+    if(cur.screen==='coachLink')return viewCoachLink(cur.params);
+    if(cur.screen==='coachLog')return viewCoachLog(cur.params);
+    if(cur.screen==='coachTerms')return viewCoachTerms();
+    if(cur.screen==='coachInvite')return viewCoachInvite();
+    if(cur.screen==='coachAthletes')return viewCoachAthletes();
+    if(cur.screen==='coachAthlete')return viewCoachAthlete(cur.params);
+    if(cur.screen==='coachSession')return viewCoachSession(cur.params);
     if(cur.screen==='myBody')return viewMyBody();
     if(cur.screen==='bodyAreas')return viewBodyAreas();
     if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
@@ -397,6 +406,7 @@ function render(){
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
   try{yearAfterRender(now)}catch(e){}   // a period of the year plan keeps what is typed (ui/screen-year.js)
   try{ownApiAfterRender(now)}catch(e){} // the name of a new key, the key itself once its screen is left (ui/screen-own-api.js)
+  try{coachingAfterRender(now)}catch(e){} // the answer to a workout keeps what is typed (ui/screen-coaching.js)
   try{gearAfterRender(now)}catch(e){}   // the gear forms keep what is typed (ui/screen-gear.js)
   try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
   try{profVisAfterRender(now)}catch(e){}   // the description and the pronouns keep what is typed (ui/screen-profvis.js)
@@ -625,6 +635,7 @@ resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)
    the first render so that the app is already on screen while the code is
    traded, and so a failure has somewhere to show itself. */
 if(typeof authLanding==='function')authLanding();
+if(typeof coachingLanding==='function')coachingLanding();   // a coach's invite link opens Add a coach with it (ui/screen-coaching.js)
 /* A form that was filled in and never saved — the app was stopped in the
    background, or picking a photo reloaded the page. Offered once, after the
    first draw, and only when nothing else is open (ui/form-draft.js). */

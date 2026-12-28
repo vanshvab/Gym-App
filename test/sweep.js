@@ -520,6 +520,8 @@ const ND_SCREENS=[
   /* My API (ui/screen-own-api.js): the keys, three of them (no more room), a new one, the key shown once. The answers
      are the shapes worker/own-api.js gives; the last puts it all back. */
   ...require('./own-api-seed.js').SCREENS.map(s=>[s.id,nd(s.go)]),
+  /* Coach accounts (ui/screen-coaching.js), both sides: the answers are the shapes worker/coaching.js gives */
+  ...require('./coaching-seed.js').SCREENS.map(s=>[s.id,nd(s.go)]),
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)
   /* A screen in edit mode (ui/card-edit.js, Ivan 20 Dec): an eye on every optional block, one block and one
      tile hidden and dimmed in place, Done as the bottom bar. The cycle entry after them puts it all back. */

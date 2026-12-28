@@ -183,6 +183,12 @@ function nutrition(st, l, r) {
   return { days: days.length, list: days.map(d => ({ date: d.date, kcal: Math.round(d.kcal), protein_g: Math.round(d.protein_g) })),
     target: { kcal: +g.kcal > 0 ? Math.round(g.kcal) : null, protein_g: +g.p > 0 ? Math.round(g.p) : null } };
 }
+/* The list's line for food: days logged this week, the averages over those days, the goal, the newest day logged at all. */
+function foodWeek(st, l, wk) {
+  const n = nutrition(st, l, { from: wk, to: addD(wk, 6) }), d = n.list, avg = k => d.length ? Math.round(d.reduce((a, x) => a + x[k], 0) / d.length) : null;
+  const last = foodDays(st, since(l, {}))[0];
+  return { days: n.days, kcal: avg('kcal'), protein_g: avg('protein_g'), target: n.target, last: last ? last.date : null };
+}
 const body = (st, l, r) => ({ weighins: weighIns(st, since(l, r)), tape: tapeRows(st, since(l, r)) });
 /* What the person entered or typed: a day a connection touched is left out whole (own-data.js dailyRows, services:false). */
 const RECOVERY = ['sleep', 'hrv', 'rhr', 'ready'];
@@ -395,11 +401,13 @@ export async function coachingRoute({ env, url, p, body: b, me, method }, dep) {
       if (await dep.blocked(env, l.coach_id, l.athlete_id)) continue;
       const g = await grantsOf(env, l.id), row = { link: l.id, who: whoOf(names, l.athlete_id), grants: g };
       /* the approved list (28 Dec) shows each athlete's week: it is the training category, read and logged as such */
-      if (g.training) {
-        const st = await dep.readState(env, l.athlete_id);
-        row.week = st ? weekLine(st, l, wk, today, await answered(l.id)) : null;
+      /* and a nutritionist's list (approved 28 Dec, nutri 1-clients) the days logged and the averages: the nutrition category */
+      if (g.training || g.nutrition) {
+        const st = await dep.readState(env, l.athlete_id), read = [];
         if (!st) row.none = 'sync';
-        await logReads(env, l, [['training', 'week ' + wk]]);
+        if (g.training) { row.week = st ? weekLine(st, l, wk, today, await answered(l.id)) : null; read.push(['training', 'week ' + wk]); }
+        if (g.nutrition) { row.food = st ? foodWeek(st, l, wk) : null; read.push(['nutrition', 'week ' + wk]); }
+        await logReads(env, l, read);
       }
       out.push(row);
     }

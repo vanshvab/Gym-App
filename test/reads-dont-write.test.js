@@ -46,6 +46,8 @@ const SCREENS=[
   ...require('./year-plan-seed.js').SCREENS.map(s=>({set:s.go,go:'0'})),
   /* My API (ui/screen-own-api.js): the keys, no more room, none yet, a new one, the key shown once */
   ...require('./own-api-seed.js').SCREENS.map(s=>({set:s.go,go:'0'})),
+  /* Coach accounts (ui/screen-coaching.js): both sides, the coach's list, one athlete, a workout to answer */
+  ...require('./coaching-seed.js').SCREENS.map(s=>({set:s.go,go:'0'})),
   /* Food › Analytics: each tile opened (ui/screen-food-an.js) */
   "TAB='food';NAV=[{screen:'foodAn',params:{k:'exp'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'bal'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]",
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",

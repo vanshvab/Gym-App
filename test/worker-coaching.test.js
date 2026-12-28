@@ -176,6 +176,15 @@ const OFF = Object.fromEntries(ALL.map(k => [k, false]));
     is((await W.get(l, 'supps', W.R)).status, 403);
     ok(!JSON.stringify((await W.get(l, 'nutrition', W.R)).data).includes('creatine'));
   });
+  await t('a nutritionist\'s list: nutrition on and training off gives the days logged and the averages, and nothing of the training', async () => {
+    const W = await stand(), l = await W.link(); await W.grant(l, { nutrition: true });
+    const a = (await W.c('GET', 'coach/athletes?wk=' + WK + '&today=' + TODAY, undefined, W.olga)).data.athletes[0];
+    /* the week 7–13 Dec: one day logged, 8 Dec, 430 kcal and 23 g protein (worked above); the cake of 9 Dec was deleted,
+       so the newest day logged is 8 Dec; the goals 2500 kcal and 160 g */
+    is(a.food, { days: 1, kcal: 430, protein_g: 23, target: { kcal: 2500, protein_g: 160 }, last: '2026-12-08' });
+    is(a.week, undefined, 'no week without training');
+    is(W.rows('SELECT cat FROM coach_access_log').map(r => r.cat), ['nutrition']);
+  });
   await t('one session for the feedback screen: the plan line, the sets, the unticked set as missed; no Garmin, no deleted', async () => {
     const W = await stand(), l = await W.link(); await W.grant(l, { training: true });
     const r = await W.c('GET', 'coach/athletes/' + l + '/sessions/s1', undefined, W.olga);

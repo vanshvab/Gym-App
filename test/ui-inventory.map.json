@@ -1212,6 +1212,13 @@
   "block": "setId",
   "view": "як є"
  },
+ "adm-row|button|Coaching": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "adm-row|button|Connections": {
   "tab": "me",
   "mode": null,
@@ -2701,6 +2708,356 @@
   "mode": null,
   "screen": "checkin",
   "block": "checkin",
+  "view": "як є"
+ },
+ "coaching add|button|Accept": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAdd",
+  "block": "coachAdd",
+  "view": "як є"
+ },
+ "coaching add|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAdd",
+  "block": "coachAdd",
+  "view": "як є"
+ },
+ "coaching add|textbox|Paste what your coach sent": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAdd",
+  "block": "coachAdd",
+  "view": "як є"
+ },
+ "coaching athletes|button|Anna Lind": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching athletes|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching athletes|button|Invite an athlete": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching athletes|button|Ola Dahl": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching athletes|button|Sam Ek": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching athlete|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthlete",
+  "block": "coachAthlete",
+  "view": "як є"
+ },
+ "coaching athlete|button|Look": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthlete",
+  "block": "coachAthlete",
+  "view": "як є"
+ },
+ "coaching athlete|button|What is #RM": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthlete",
+  "block": "coachAthlete",
+  "view": "як є"
+ },
+ "coaching clients|button|Andrii P.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching clients|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching clients|button|Invite an athlete": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching clients|button|Iryna L.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching clients|button|Marta S.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching clients|button|Petra V.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthletes",
+  "block": "coachAthletes",
+  "view": "як є"
+ },
+ "coaching client|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachAthlete",
+  "block": "coachAthlete",
+  "view": "як є"
+ },
+ "coaching hub|button|Add a coach": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coaching",
+  "block": "coaching",
+  "view": "як є"
+ },
+ "coaching hub|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coaching",
+  "block": "coaching",
+  "view": "як є"
+ },
+ "coaching hub|button|Invite an athlete": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coaching",
+  "block": "coaching",
+  "view": "як є"
+ },
+ "coaching hub|button|Mia Berg": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coaching",
+  "block": "coaching",
+  "view": "як є"
+ },
+ "coaching hub|button|Stop coaching": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coaching",
+  "block": "coaching",
+  "view": "як є"
+ },
+ "coaching hub|button|Your athletes": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coaching",
+  "block": "coaching",
+  "view": "як є"
+ },
+ "coaching invite|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachInvite",
+  "block": "coachInvite",
+  "view": "як є"
+ },
+ "coaching invite|button|Copy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachInvite",
+  "block": "coachInvite",
+  "view": "як є"
+ },
+ "coaching invite|button|Make a new link": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachInvite",
+  "block": "coachInvite",
+  "view": "як є"
+ },
+ "coaching log|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLog",
+  "block": "coachLog",
+  "view": "як є"
+ },
+ "coaching my coach|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|button|Body photos": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|button|End coaching": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|button|Never sees": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|button|Your coach's views": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|switch|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|switch|Nutrition": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|switch|Recovery": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|switch|Supplements and medicines": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|switch|Training": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|switch|Volume and progress": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching my coach|switch|Weight and measurements": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachLink",
+  "block": "coachLink",
+  "view": "як є"
+ },
+ "coaching session|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachSession",
+  "block": "coachSession",
+  "view": "як є"
+ },
+ "coaching session|tab|Off plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachSession",
+  "block": "coachSession",
+  "view": "як є"
+ },
+ "coaching session|tab|On plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachSession",
+  "block": "coachSession",
+  "view": "як є"
+ },
+ "coaching session|tab|Work": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachSession",
+  "block": "coachSession",
+  "view": "як є"
+ },
+ "coaching session|textbox|A word on Barbell row": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachSession",
+  "block": "coachSession",
+  "view": "як є"
+ },
+ "coaching session|textbox|A word on Bench press": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachSession",
+  "block": "coachSession",
+  "view": "як є"
+ },
+ "coaching session|textbox|A word on Overhead press": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachSession",
+  "block": "coachSession",
+  "view": "як є"
+ },
+ "coaching session|textbox|A word on the workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachSession",
+  "block": "coachSession",
+  "view": "як є"
+ },
+ "coaching terms|button|Accept and become a coach": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachTerms",
+  "block": "coachTerms",
+  "view": "як є"
+ },
+ "coaching terms|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "coachTerms",
+  "block": "coachTerms",
   "view": "як є"
  },
  "compete-all|button|Back": {
@@ -40622,6 +40979,13 @@
   "block": "settings",
   "view": "як є"
  },
+ "settings signed in|button|Coaching": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
  "settings signed in|button|Connections": {
   "tab": "me",
   "mode": null,
@@ -40903,6 +41267,13 @@
   "view": "як є"
  },
  "settings|button|Claude": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Coaching": {
   "tab": "me",
   "mode": null,
   "screen": "settings",
