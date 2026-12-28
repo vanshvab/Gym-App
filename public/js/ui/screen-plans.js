@@ -36,20 +36,27 @@ function plansGymSet(g){viewSet('plans.gym',g);haptic('tap');render()}
 /* Vanshvab, 27 Dec: «не зрозуміло, чи відкрита папка, чи закрита… Відкривання папки повинен відкривати попап… заблюрений
    весь фон… Повинен бути ефект відкривання папки». A folder opens over the page the iOS way: the page blurs under a veil
    and the folder grows out of its tile into a card holding everything in it; a tap on the veil, its ✕, Back or Esc shrink
-   it back into the tile. Which folder is open stays a view choice, so a reload finds it open again, at rest. */
+   it back into the tile.
+   Which folder is open is kept on the list's own place in NAV, not as a view choice: a popup is open for one visit
+   (Vanshvab, 28 Dec: on opening My programs a folder stood open by default — it was stored as a choice, synced,
+   and came back by itself the next day). A screen opened over the list leaves that place under it,
+   so Back lands in the open folder; leaving the list, another tab or a reload take the place, and the folder, away. */
+function plansNavAt(){for(let i=NAV.length-1;i>=0;i--){const e=NAV[i];if(e&&e.screen==='plans')return e}return null}
+function plansOpenId(){const e=plansNavAt();return e&&e.params&&e.params.open||''}
+function plansOpenSet(id){const e=plansNavAt();if(e)e.params=Object.assign({},e.params,{open:id||''})}
 function plansOpen(id){
-  if(viewOf('plans.open','')===id){plansFolderShut();return}
-  viewSet('plans.open',id);haptic('tap');render();plansFolderFly(false);
+  if(plansOpenId()===id){plansFolderShut();return}
+  plansOpenSet(id);haptic('tap');render();plansFolderFly(false);
 }
 let PLFO_SHUTTING=false;
 if(typeof document!=='undefined')document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!SHEET)plansFolderShut()});
 /* -> true when an open folder was there to shut (ui/nav.js asks before it steps back a screen). */
 function plansFolderShut(){
   const box=typeof document!=='undefined'&&document.getElementById('plfo');
-  if(!box||!viewOf('plans.open',''))return false;
+  if(!box||!plansOpenId())return false;
   if(PLFO_SHUTTING)return true;
   PLFO_SHUTTING=true;haptic('tap');
-  plansFolderFly(true,function(){PLFO_SHUTTING=false;viewSet('plans.open','');render()});
+  plansFolderFly(true,function(){PLFO_SHUTTING=false;plansOpenSet('');render()});
   return true;
 }
 /* The card flies between its tile and the middle of the screen: from the tile's centre at the tile's width when it
@@ -75,7 +82,7 @@ function plansFolderFly(out,done){
    word under a programme; folders are tiles in one sideways row, and the
    programmes of the one that is tapped, or of none, are the list under it. */
 function plansShown(){
-  const gym=plansGym(), ok=planFilterOf(gym,[]), at=viewOf('plans.open','');
+  const gym=plansGym(), ok=planFilterOf(gym,[]), at=plansOpenId();
   const G=planGroups(m=>tr(m.name)).map(g=>({folder:g.folder,plans:g.plans.filter(ok)}));
   const folders=G.filter(g=>g.folder&&(!gym||g.plans.length)), open=folders.find(g=>g.folder.id===at)||null;
   return{gym:gym,folders:folders,open:open,loose:G[G.length-1].plans,now:G.reduce((a,g)=>a||g.plans.find(m=>m.active)||null,null)};
@@ -440,7 +447,7 @@ function plansSearch(q){
   return'<div class="plv plbody plfind">'+(html||'<p class="muted sm" id="plnofind">'+esc(t('plans.searchNone'))+'</p>')+'</div>';
 }
 /* From the search to a folder: the list again, that folder open, no gym in the way. */
-function plansFindFolder(id){viewSet('plans.gym','');viewSet('plans.open',id);back()}
+function plansFindFolder(id){viewSet('plans.gym','');plansOpenSet(id);back()}
 if(typeof searchDef==='function')searchDef('plans',{title:()=>t('plans.search'),placeholder:()=>t('plans.searchPlace'),focus:true,body:plansSearch});
 
 /* ============================================================
@@ -536,7 +543,7 @@ function planFolderSave(){
   if(moved)planMove(moved,made);
   uiFormDone(draft);
   /* It stands open on the list, with no gym chosen that would hide it. */
-  if(!id&&made){viewSet('plans.open',made);viewSet('plans.gym','')}
+  if(!id&&made){plansOpenSet(made);viewSet('plans.gym','')}
   /* A folder just made, with programmes it could hold: the list to tick takes
      this screen's place, so Back from it is the list of programmes. */
   if(!id&&made&&!moved&&planPickList(made).length){
