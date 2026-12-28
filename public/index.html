@@ -6612,6 +6612,22 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ht-sub{font-size:var(--fs-sm);color:var(--fg-3);white-space:nowrap;overflow:hidden}
 .ht-tile[data-k="pain"]{height:auto;min-height:128px}
 .ht-tile[data-k="pain"] .ht-sub{white-space:normal;overflow-wrap:anywhere}
+/* Larger letters (ui/text-size.js): a tile grows and its words wrap instead of being cut. */
+html[data-text] .ht-tile{height:auto;min-height:128px}
+html[data-text] .ht-tile :is(.ht-lb,.ht-sub){white-space:normal;overflow-wrap:break-word}
+html[data-text] nav.tabbar,html[data-text] .logbar{--fs-xs:11px;--fs-sm:13px;--fs-md:15px;--fs-lg:17px}
+html[data-text] .k-row .k-label,html[data-text] .k-row .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+html[data-text] .bzg{height:auto;min-height:96px}
+html[data-text] .vcfoot{margin-top:var(--sp-6)}
+html[data-text] .rcp-bh{flex-wrap:wrap}
+html[data-text] .pxpbest{padding-right:12px}
+html[data-text] .pgwk{font-size:11px}
+html[data-text] .se-exh .iconbtn{flex:none;min-width:var(--tap)}
+@media(max-width:380px){
+  html[data-text] .rcp-fig>span{font-size:var(--fs-xs)}
+  html[data-text] .mt-n{font-size:12px}
+  html[data-text] :is(.k-segrow>button,.seg button){padding-inline:6px}
+}
 /* While a tile is lifted the strip makes room for its shadow without moving anything: more padding, the same
    amount of negative margin. */
 .ht-drag{scroll-snap-type:none;padding-top:20px;padding-bottom:24px;margin-top:-18px;margin-bottom:-18px}
@@ -8872,6 +8888,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-bfai.js"></script>
 <script src="js/ui/screen-draft.js"></script>
 <script src="js/ui/screen-profile.js"></script>
+<script src="js/ui/text-size.js"></script>
 <script src="js/ui/screen-gyms.js"></script>
 <script src="js/ui/screen-body-place.js"></script>
 <script src="js/ui/screen-doctor.js"></script>

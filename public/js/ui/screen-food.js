@@ -133,7 +133,7 @@ function phaseCard(ck){
   if(ph.fresh)
     return'<button class="card phfresh" style="margin-top:14px;width:100%;text-align:left" onclick="phaseSheet()">'+
       head+'</div>'+
-      '<b class="sm" style="font-size:15px;display:block;margin-top:2px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
+      '<b class="sm" style="font-size:calc(15px + 15px*(var(--ts,1) - 1));display:block;margin-top:2px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
       '<div class="tiny" style="margin-top:6px;color:var(--warn)">'+
         esc(tr('Темп ще не обрано, тому денні цілі лишились від попередньої фази.'))+'</div>'+
       '<div class="phcta">'+icon('plus',16)+'<span>'+esc(tr('Обрати темп'))+'</span></div>'+
@@ -154,7 +154,7 @@ function phaseCard(ck){
   return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="go(\'strategy\')">'+
     head+'<span class="tiny dim">'+esc(tr('Стратегія'))+' ›</span></div>'+
     '<div class="row wrap" style="gap:8px;align-items:center;margin-top:2px">'+
-      '<b class="sm" style="font-size:15px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
+      '<b class="sm" style="font-size:calc(15px + 15px*(var(--ts,1) - 1))">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
       '<span class="pill">'+when+'</span></div>'+
     (ph.kind==='maintain'?'':'<div class="tiny muted num" style="margin-top:6px">'+rate+'</div>')+
     phaseNextLine(ph)+

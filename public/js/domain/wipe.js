@@ -24,7 +24,7 @@ const WIPE_STATE={
 };
 /* What stays when the settings go: how this phone looks, and where the reading of a connected service stopped. Without
    the second the service's records would all be fetched again, and what was erased would be back by itself. */
-const WIPE_KEEP=['lang','theme','garminOn','garminAt','garminPurgedA','garminPurgedH','linksOn'];
+const WIPE_KEEP=['lang','theme','textSize','garminOn','garminAt','garminPurgedA','garminPurgedH','linksOn'];
 /* Tombstones, by the word before the colon (GONE_KINDS, core/store.js). */
 const WIPE_GONE={sess:'work',act:'work',mind:'work',meso:'plans',ex:'plans',food:'food',foodCustom:'food',water:'water',bfai:'body',cyc:'cycle',cycday:'cycle',supp:'supps',ava:'me',impmap:'me',imp:'*'};
 /* The lists the sync's journal names (SYNC_HISTORY, data/sync.js). */

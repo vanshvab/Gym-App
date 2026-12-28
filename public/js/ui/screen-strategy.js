@@ -624,7 +624,7 @@ function goalDraw(){
     const one=function(w,label,sub){
       const on=c.bridge===w;
       return'<button class="lrow" role="radio" aria-checked="'+on+'" style="width:100%;text-align:left;min-height:44px;padding:10px 12px;border-radius:12px;margin-top:8px;background:var(--ctl);border:1.5px solid '+(on?'var(--fg)':'transparent')+'" onclick="goalPick('+w+')">'+
-        '<div class="grow"><b class="sm">'+esc(label)+'</b>'+(w===br.rec?' <span class="pill" style="font-size:11px">'+esc(t('food.brRec'))+'</span>':'')+
+        '<div class="grow"><b class="sm">'+esc(label)+'</b>'+(w===br.rec?' <span class="pill" style="font-size:calc(11px + 11px*(var(--ts,1) - 1))">'+esc(t('food.brRec'))+'</span>':'')+
         '<div class="tiny muted" style="margin-top:3px">'+esc(sub)+'</div></div></button>';
     };
     opts='<div role="radiogroup" aria-label="'+esc(t('food.brAsk'))+'" style="margin-top:12px"><b class="sm">'+esc(t('food.brAsk'))+'</b>'+
@@ -680,7 +680,7 @@ function breakDraw(){
   const opt=function(w){
     const on=BREAKCF===w;
     return'<button class="lrow" role="radio" aria-checked="'+on+'" style="width:100%;text-align:left;min-height:44px;padding:10px 12px;border-radius:12px;margin-top:8px;background:var(--ctl);border:1.5px solid '+(on?'var(--fg)':'transparent')+'" onclick="breakPick('+w+')">'+
-      '<div class="grow"><b class="sm">'+esc(t('food.brWeeks',{n:w}))+'</b>'+(w===o.rec?' <span class="pill" style="font-size:11px">'+esc(t('food.brRec'))+'</span>':'')+
+      '<div class="grow"><b class="sm">'+esc(t('food.brWeeks',{n:w}))+'</b>'+(w===o.rec?' <span class="pill" style="font-size:calc(11px + 11px*(var(--ts,1) - 1))">'+esc(t('food.brRec'))+'</span>':'')+
       '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.dbSub',{last:day(addDays(today(),7*w-1)),start:day(addDays(today(),7*w))}))+'</div></div></button>';
   };
   const kc=m.mine?t('food.gcMine',{a:fnum(g.kcal||0)}):(m.kcalTo&&g.kcal&&m.kcalTo!==g.kcal?t('food.dbKcal',{a:fnum(g.kcal),m:fnum(m.kcalTo)}):'');
