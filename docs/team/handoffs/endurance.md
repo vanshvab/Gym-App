@@ -4,6 +4,19 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 28 Dec: the plan day by day (branch `pr/plan-adapts-1228`; Ivan's yes to the picture `adapt-3.jpg`, 28 Dec: a hard one may share a day with upper-body strength only when no freer day is left, never a leg day)
+- Ivan: «Це окей, це треба зробити.» `domain/start-adapt.js`: a missed workout (`staMissed`), a tired day (`staTired`), more than planned (`staMore`), asked through
+  `stpAsk` in this order: body, tired, missed, over, less, more; drawn by `splDayAsk` (`ui/screen-start.js`). No new number: every limit is an existing one.
+- An answer changes the plan itself (`prepRebuild`), so calendar, plan and watch are one; a slot keeps its number `s` and changes its day `d`; `mv` marks the one move
+  a week may have. An entry changed by hand is changed in the calendar only. `prep.since` keeps the date of the last real decision, or "last week was lighter" would go quiet.
+- A day with strength is not a free day (`staGym`, `staAt`: done, on the calendar or forecast, by exact date): a day without any first, then one with strength and the card says so,
+  then the day after legs; a hard or long one never on a leg day. The card draws the week (`staStrip` → `splMoveWeek`) in place of "It was / Will be".
+- `stpLed(p)` is the one place for "a coach leads this sport" (coach-accounts 2.6): it reads `p.lead.k==='coach'`, which nothing sets yet.
+- `prepLay` now takes a missed entry to a day ahead when the plan has it there; a recount no longer gives a coming workout the number of a done one.
+- Swims are included: metres and the swim's own names (`spdKmOf`, `splName`), the easy one at the critical swim speed, sore back and shoulders instead of legs as the sign (`CARDIO_REST.UPPER`),
+  and ten metres of rounding instead of fifty (`staSlack`). Making a fast swim softer no longer counts the 20 s at the wall as metres at the running pace (`stpSofterSlot`).
+- Open: from nothing to 5 km, or to 1 km in the water, is not included (it has "Do the week again"); a workout that comes from the watch after it was moved is not taken off its new day.
+
 ## 28 Dec: swimming in the plan (Ivan's yes, 05:13 UTC, to the picture swim-2026-12-28: «Все виглядає топ, публікуй»)
 - `STP_SPORTS` holds `'swim'`. Goals are `STP_SWIM` in km (750 m, 1.5, 1.9, 3.8; S473). A plan led by pace aims at the critical swim speed: `stpThr(sp)` gives the run's
   threshold pace or the swim's CSS, `stpAims(sp, by)` gives `STP_AIM.css`, and `prepEntry` writes the target as `css`. Fast work is `stpSwimSlot`, which makes 4–10 pieces of 100 m with 20 s rest (S474).
