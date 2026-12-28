@@ -245,3 +245,12 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - `worker/own-data.js` is the one reader of a snapshot for the Claude connector and the key. The connector gave body measurements
   with no place and no number (it expected `{k, v}`, the app stores a field per place); fixed there.
 - Before publishing: the sentence about the key goes into the privacy page in all three languages.
+
+## 28 Dec — one mark on the body, one decision (`public/js/data/sync.js`, SYNC_MARKS)
+- What hurts, a limb out of action and the changes in life are merged mark by mark: `profile.marks[key] = {at, v}`, `v: []`
+  is a mark taken off. `save()` writes it, the three lists are drawn from it where a state arrives. A mark with no entry
+  (made before this, or by an older version) still goes with its whole list. Tests: `test/sync-marks.test.js`.
+- Two phones that both say ill hold one illness, from the earlier day.
+- Known limits with an older version still open on another phone: a mark it took off the same day it was made comes back
+  once (it leaves no `injBack`), and so does an illness deleted there ("I'm better" is heard); a new mark made there can still be lost to a
+  later list, as before.
