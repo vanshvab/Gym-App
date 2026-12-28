@@ -28,13 +28,18 @@ const LOOK=function(a){
   const bs=[...document.querySelectorAll(Q)].filter(b=>b.offsetParent&&getComputedStyle(b).visibility==='visible');
   if(!bs.length)return null;
   const b=bs[0], cs=getComputedStyle(b), r0=b.getBoundingClientRect();
+  /* at rest: a title under Back stands at least --sp-2 below it (the lint leaves the pinned layer to this test) */
+  let glued='';
+  document.querySelectorAll('h1,h2,h3,.ptitle,.k-title,.fs-h1').forEach(function(hd){if(!hd.offsetParent)return;const hr=hd.getBoundingClientRect();
+    const hx=Math.min(r0.right,hr.right)-Math.max(r0.left,hr.left);const gap=hr.top-r0.bottom;
+    if(hx>=8&&hr.top>r0.top&&gap<7.5&&!glued)glued=hd.tagName+' '+gap.toFixed(1)});
   const max=document.scrollingElement.scrollHeight-innerHeight;
   window.scrollTo(0,Math.min(600,Math.max(0,max)));
   const r=b.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, h=document.elementFromPoint(x,y);
   const out={cls:b.className,scrolled:Math.round(scrollY),top:Math.round(r.top),bottom:Math.round(r.bottom),
     hit:!!h&&(h===b||b.contains(h)||cover(h)), w:Math.round(r.width), hgt:Math.round(r.height),
     blur:/blur\(/.test(cs.backdropFilter||cs.webkitBackdropFilter||''), bg:cs.backgroundColor,
-    rad:parseFloat(cs.borderTopLeftRadius)||0, restTop:Math.round(r0.top)};
+    rad:parseFloat(cs.borderTopLeftRadius)||0, restTop:Math.round(r0.top), glued};
   window.scrollTo(0,0);
   return out;
 };
@@ -63,6 +68,7 @@ const LOOK=function(a){
       ok(r.blur,'Back has no blur behind it (not the tab bar glass): '+r.cls);
       ok(!/rgba?\([^)]*,\s*1\)$/.test(r.bg)&&!/^rgb\(/.test(r.bg),'Back is not see-through: '+r.bg);
       ok(r.rad>0&&r.rad<0.45*Math.min(r.w,r.hgt),'Back corner '+r.rad+' px on '+r.w+'×'+r.hgt+' (a rectangle with rounded corners, never a circle)');
+      ok(!r.glued,'at rest a title sits right under Back: '+r.glued);
       ok(r.w>=44&&r.hgt>=44,'Back is '+r.w+'×'+r.hgt+', under 44 px');
       pass++;
     }catch(e){fail++;console.log('FAIL '+id+': '+e.message)}

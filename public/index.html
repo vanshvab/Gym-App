@@ -5605,10 +5605,11 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
    завжди. Один стиль всюди») ----
    Every Back is the tab bar's glass (.k-glass) in the icon buttons' rectangle, at rest and scrolled, and its box
    starts at the content's edge. The strip that holds it has no height of its own, so nothing under it moves; its
-   negative margin hands back the one gap its parent puts after it (--k-gap). It sticks at the mode switch's line
-   (--segtop: the status bar's clear line, never under 8 px), above the page and the status bar's fade. */
+   negative margin hands back the one gap its parent puts after it (--k-gap). It sticks where it stands at rest
+   (--pintop: the status bar's clear line, never under 14 px), above the page and the status bar's fade. */
 :is(.k-back,.fs-back,.srchback,.chatback).k-glass{display:inline-grid;place-items:center;flex:none;width:var(--tap);height:var(--tap);padding:0;border:0;border-radius:var(--r-sm);margin-left:0;color:var(--fg)}
-:root{--pintop:var(--segtop)}
+/* the screen's own top (main's padding with the app bar hidden), so Back never moves when the page starts to scroll */
+:root{--pintop:max(14px,var(--topfree))}
 /* where the app bar stays on screen (a title, a mode switch, a pinned row), Back stops under it, at its fixed height */
 html:has(.appbar:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2))}
 html:has(.appbar.haspin:not(.hide)){--pintop:calc(var(--abh) + var(--sp-2) + var(--prow) + var(--sp-2))}
@@ -5620,7 +5621,9 @@ html:has(.appbar.hasseg.haspin.segonly:not(.hide)){--pintop:calc(var(--segtop) +
 .k-pin>*{pointer-events:auto}
 .k-backsp{flex:none;width:var(--tap);height:var(--tap)}
 /* a Back alone on its row (uiBackRow): the strip is the row itself, 44 px, and only the button in it takes a tap */
-.k-pin.k-pinr{height:var(--tap);margin-bottom:0}
+.k-pin.k-pinr{height:calc(var(--tap) + var(--sp-2));margin-bottom:0}
+/* a field the keyboard scrolls to stops under the pinned Back, not behind it */
+html:has(#view .k-pin){scroll-padding-top:calc(var(--pintop) + var(--tap) + var(--sp-2))}
 .k-titler{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
 .k-titler>.k-title{min-width:0}
 .k-title{margin:0;overflow-wrap:anywhere;font-size:var(--fs-2xl);font-weight:700;line-height:1.15}

@@ -98,7 +98,7 @@ const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWB
     is(post.rows,want);
   });
 
-  await B.page.click('.pd .k-head .k-back, .pd .k-head [aria-label]:first-child');
+  await B.page.click('.pd .k-back');
   await B.page.waitForSelector('.fcard',{timeout:6000});await B.page.waitForTimeout(500);
   const y1=await B.value('Math.round(window.scrollY)');
   t('Back returns to the feed at the scroll it had',function(){ok(Math.abs(y1-y0)<=4,'was '+y0+', now '+y1)});

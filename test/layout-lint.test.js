@@ -571,8 +571,9 @@ function LINT(o){
     const bg=c.backgroundColor, a=(bg.match(/[\d.]+/g)||[]).map(Number);
     const filled=bg!=='transparent'&&!(a.length>3&&a[3]<0.03)&&!/rgba\(0, 0, 0, 0\)/.test(bg);
     /* A sticky bottom bar is an overlay: the page scrolls under it by design, so
-       it is checked against the END of the page below (under-bar), not here. */
-    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&r.height>=20)surf.push({e,r});
+       it is checked against the END of the page below (under-bar), not here. The pinned Back (.k-pin, Ivan
+       28 Dec) floats over the page the same way; test/back-pinned.test.js keeps it clear of the title at rest. */
+    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&!e.closest('.k-pin')&&r.height>=20)surf.push({e,r});
   });
   /* Surfaces stacked one above the other with less than 6 px between them,
      neither inside the other. Rows of one list share a card and have no
