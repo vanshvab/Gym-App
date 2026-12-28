@@ -170,7 +170,9 @@ function viewAnalytics(){
   else if(sc==='all')h=uiBlocks([progVolBlock(),recapEntry(),progStrip('all'),activityCard(),actWeekCard(),formTiles('all'),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
   else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
-  return bar+h;
+  /* the first-time tip (ui/guide.js): Analytics before the third workout */
+  const tip=sc==='gym'||sc==='all'?guideTipProg():'';
+  return bar+(tip?'<div class="gd-tipwrap">'+tip+'</div>':'')+h;
 }
 /* Time by week as columns: a scale on the left (0, half, top in hours), the hours written above each column, and a
    tap on a column — or the week's label — reads that week out underneath ("Week of 7 Dec · 1.7 h").

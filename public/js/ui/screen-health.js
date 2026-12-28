@@ -16,7 +16,7 @@ function viewHealth(){
   /* the optional blocks go through cardBlock (ui/card-edit.js): hidden ones are not drawn, and «Edit screen» at the
      page's end puts the screen in edit mode (Ivan chose the page's end on 21 Dec; see ui/card-edit.js) */
   const cb=(k,html,o)=>cardBlock(k,html,Object.assign({tab:'health'},o));
-  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(cb('ms',bodyDue(),{dep:1}),'hdue'),
+  return uiTitle(esc(t('nd.tabHealth')),{right:guideHelpBtn()})+uiBlocks([guideStartCard(),healthToday(),bs(cb('ms',bodyDue(),{dep:1}),'hdue'),
     cb('rec',recoverySection()),cb('rec',healthFolds(),{dep:1}),
     bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'}),'htape'),bs(cb('fat',bodyFat()),'hfat'),bs(cb('fat',bodyRecomp(),{dep:1})),bs(cb('bp',bodyPhotos()),'hphotos'),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
 }
