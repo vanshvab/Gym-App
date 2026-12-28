@@ -3741,6 +3741,8 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .cd-head>div{display:grid;gap:var(--sp-1);min-width:0}
 .cd-head b{font-size:var(--fs-lg)}
 .k-btn.primary.cd-go,.k-btn.primary.cd-go:active{background:var(--sport);color:var(--accent-ink)}
+/* On the narrowest phone (SE 1st, 320 px) two bar buttons with an icon each leave «Продовжити» no room: the words stay, the icon goes. */
+@media (max-width:340px){.k-bar .k-btn#cd_pause>svg,.k-bar .k-btn#sr_stop>svg,.k-bar .k-btn#plt_lap>svg{display:none}}
 .cd-log{margin-top:var(--sp-2)}
 /* ---- a planned workout as it is run (ui/step-play.js; the picture of 28 Dec). Every line keeps its height from step to step:
    only words and figures change, nothing moves. ---- */

@@ -40,7 +40,9 @@ const clear="setPrivDay(today(),{sleep:null,energy:null,calm:null,mood:null});se
 
 (async function(){
   for(const lang of ['uk','en']){
-    const P=await boot({lang,seed:'lifter',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'}});
+    /* Noon: the answers belong to a day, and a run that crossed midnight looked for them in the new one (CI, 28 Dec, 23:00 UTC). */
+    const noon=new Date();noon.setHours(12,0,0,0);
+    const P=await boot({lang,seed:'lifter',clockRun:noon,page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'}});
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
     const pg=P.page, ev=function(js){return pg.evaluate(new Function(js))};
     await ev(clear+';'+OPEN);await pg.waitForTimeout(250);
