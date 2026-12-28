@@ -44,6 +44,10 @@
                    same slot once there is text, so the field keeps its width.
        foot()    — optional: what stands under the list (a tray of what is
                    picked); empty takes no room.
+       submit    — optional: live() runs only on Enter, never on a pause in
+                   the typing (the gym map: OpenStreetMap's server forbids a
+                   search as you type, worker/gym-find.js).
+       wait()    — optional: the kit's wait (uiWaitIn) while live() is out.
      })
    placeholder and title may also be functions, read when the screen is drawn
    (a t() key follows the language; a string fixed at load does not).
@@ -80,7 +84,7 @@ function viewSearch(p){
   return'<div class="srch" id="srch">'+
     '<div class="srchead">'+
       '<div class="srchtop">'+
-        '<button class="srchback" onclick="closeSearch()" aria-label="'+esc(tr('Назад'))+'">'+icon('back',20)+'</button>'+
+        '<button class="srchback k-glass" onclick="closeSearch()" aria-label="'+esc(tr('Назад'))+'">'+icon('back',20)+'</button>'+
         '<label class="searchbox grow">'+icon('search',18)+
           '<input type="search" id="sq" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" '+
             'placeholder="'+esc(d.placeholder?searchTxt(d.placeholder):tr('Пошук'))+'" aria-label="'+esc(d.label?d.label():d.title?searchTxt(d.title):tr('Пошук'))+'" '+
@@ -187,6 +191,7 @@ function searchTyped(){
   const seq=++SEARCHSEQ;
   /* Emptied: there is nothing for the shop results to be about any more. */
   if(!q.trim()){if(stat)stat.innerHTML='';if(live)live.innerHTML='';return}
+  if(d.submit)return;
   SEARCHT=setTimeout(function(){searchLive(q,seq)},550);
 }
 /* Enter: ask now rather than after the pause. */
@@ -199,7 +204,7 @@ function searchGo(){
 function searchLive(q,seq){
   const d=SEARCHES[SEARCH_ID]; if(!d||!d.live)return;
   const stat=$('#sstat');
-  if(stat)stat.innerHTML='<span class="srchwait">'+uiWaitIn('Шукаю в базі магазинів…')+'</span>';
+  if(stat)stat.innerHTML='<span class="srchwait">'+(d.wait?d.wait():uiWaitIn('Шукаю в базі магазинів…'))+'</span>';
   d.live(q,function(html,empty){
     /* The query moved on while this was in the air: its answer is not an
        answer to anything the person is looking at. */

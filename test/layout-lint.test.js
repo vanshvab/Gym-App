@@ -117,6 +117,7 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:plan exercise',go:RC_UNDO+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
+    {id:'sheet:plan page exercise',go:RC_UNDO+"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}];render();planViewSlot(ST.mesos[0].id,0,0)"},
     {id:'sheet:plans plus',go:"NAV=[{screen:'plans'}];render();planPlusSheet()"},
     {id:'sheet:plan gym',go:PLG+"NAV=[{screen:'plans',"+PLO+"}];render();planGymSheet(ST.mesos[ST.mesos.length-1].id)"},
     {id:'sheet:plans to folder',go:PLG+"PLSEL={};PLSEL[ST.mesos[ST.mesos.length-1].id]=1;NAV=[{screen:'planSel'}];render();planSelMoveSheet()"},
@@ -262,6 +263,8 @@ const SCREENS=[
   ...require('./periods-seed.js').SCREENS,   // two periods side by side (Ivan, 25 Dec; ui/screen-periods.js)
   ...require('./start-plan-seed.js').SCREENS,   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
+  {id:'planEdit',  go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}},{screen:'planEdit',params:{id:ST.mesos[0].id}}]"},
+  {id:'planView',  go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
   {id:'planAsk',   go:"NAV=[{screen:'planAsk',params:{at:'goal'}}]"},
@@ -573,8 +576,9 @@ function LINT(o){
     const bg=c.backgroundColor, a=(bg.match(/[\d.]+/g)||[]).map(Number);
     const filled=bg!=='transparent'&&!(a.length>3&&a[3]<0.03)&&!/rgba\(0, 0, 0, 0\)/.test(bg);
     /* A sticky bottom bar is an overlay: the page scrolls under it by design, so
-       it is checked against the END of the page below (under-bar), not here. */
-    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&r.height>=20)surf.push({e,r});
+       it is checked against the END of the page below (under-bar), not here. The pinned Back (.k-pin, Ivan
+       28 Dec) floats over the page the same way; test/back-pinned.test.js keeps it clear of the title at rest. */
+    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&!e.closest('.k-pin')&&r.height>=20)surf.push({e,r});
   });
   /* Surfaces stacked one above the other with less than 6 px between them,
      neither inside the other. Rows of one list share a card and have no
