@@ -20,6 +20,7 @@ strings('nd',{
   log:        ['Diary','Щоденник'],
   strategy:   ['Strategy','Стратегія'],
   recipes:    ['Recipes','Рецепти'],
+  shop:       ['Shopping','Покупки'],
   /* the day strip */
   today:      ['Today','Сьогодні'],
   workout:    ['Workout','Тренування'],

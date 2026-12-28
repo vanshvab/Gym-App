@@ -172,3 +172,114 @@ function recipeFind(q){
     return q.tags.every(function(k){return has.indexOf(k)>=0});
   });
 }
+
+/* ---------- the shopping list (Ivan, 28 Dec, of the picture after Paprika and MyFitnessPal: «давай додавати її,
+   виглядає прикольно») ----------
+   ST.food.rshop {recipe id: portions, 0 once taken off} and ST.food.rgot {item key: 1 or 0, bought or not}. Each key
+   is one answer and off is a value, so a list cleared on one phone stays cleared on the other (['food','rshop'] and
+   ['food','rgot'] in SYNC_FIELDS). What is to be bought is never stored: it is worked out from the recipes as they
+   are now, the person's own products in them included, so a swap made later shows in the list at once. */
+const recipeShopN=id=>{const s=ST.food&&ST.food.rshop, n=isRec(s)?+s[id]:0;return n>0&&isFinite(n)?Math.round(n):0};
+const recipeShopIds=()=>isRec(ST.food&&ST.food.rshop)?Object.keys(ST.food.rshop).filter(function(id){return recipeShopN(id)>0&&!!recipeById(id)}):[];
+function recipeShopSet(id,n){
+  if(!recipeById(id))return;
+  if(!isRec(ST.food.rshop))ST.food.rshop={};
+  ST.food.rshop[id]=n>0?Math.round(n):0;
+  save();
+}
+const recipeGot=k=>!!(isRec(ST.food&&ST.food.rgot)&&ST.food.rgot[k]);
+function recipeGotSet(k,on){
+  if(!isRec(ST.food.rgot))ST.food.rgot={};
+  ST.food.rgot[k]=on?1:0;
+  save();
+}
+/* A new list: every recipe off and every tick off, written as values. */
+function recipeShopClear(){
+  if(isRec(ST.food.rshop))Object.keys(ST.food.rshop).forEach(function(k){ST.food.rshop[k]=0});
+  if(isRec(ST.food.rgot))Object.keys(ST.food.rgot).forEach(function(k){ST.food.rgot[k]=0});
+  const x=ST.food.rshopx, now=Date.now();
+  if(isRec(x))Object.keys(x).forEach(function(k){if(isRec(x[k])&&x[k].on){x[k].on=0;x[k].at=now}});
+  save();
+}
+/* What to buy: one line per food, its grams summed over every recipe and portion that needs it, with the recipes it
+   is for. Water comes from the tap. A product of the person's own in place of an ingredient is its own line. */
+function recipeShopItems(){
+  const by={}, order=[];
+  recipeShopIds().forEach(function(id){
+    const r=recipeNow(recipeById(id)), n=recipeShopN(id);
+    r.items.forEach(function(x){
+      if(!x[2]&&x[0]==='water')return;
+      const own=x[2]||null, k=own?'own:'+foodKey(own):x[0];
+      let it=by[k];
+      if(!it){it=by[k]={key:k,base:own?null:x[0],own:own,txt:'',g:0,n:0,from:[]};order.push(k)}
+      it.g+=x[1]*n;
+      if(it.from.indexOf(id)<0)it.from.push(id);
+    });
+  });
+  shopMine().forEach(function(m){
+    let it=by[m.key];
+    if(!it){it=by[m.key]={key:m.key,base:m.b||null,own:m.f||null,txt:m.t||'',g:0,n:0,from:[]};order.push(m.key)}
+    it.mine=1;it.g+=m.g;it.n=m.n||0;
+  });
+  return order.map(function(k){return by[k]});
+}
+
+/* ---------- what the person puts on the list by hand (Ivan, 28 Dec: «записувати список продуктів… додавати щось»;
+   then «ціну можна прибрати… як звичайні апки… для походу в магазин») ----------
+   ST.food.rshopx {key: {at, on, b, f, t, g, n}}: one record per line, each standing alone so it syncs by itself —
+   a food of the catalogue (b, its id), one of the person's own (f, its core) or a thing that is no food at all (t, the
+   words typed: paper, soap), with how much: grams (g) or pieces (n), 0 when not said. A decision with its time: the newer
+   wins on a merge (SYNC_DECISIONS). A line taken off is written on:0, never deleted, and stays to be offered again
+   among the recent ones. */
+const shopKeyOf=f=>f&&f.base&&typeof baseById==='function'&&baseById(f.base)&&!f.own?f.base:'own:'+foodKey(f);
+const shopTxtKey=s=>'txt:'+String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const shopRecs=()=>{const s=ST.food&&ST.food.rshopx;return isRec(s)?s:{}};
+const shopRecOf=r=>({b:r.b||null,f:r.f||null,t:r.t||'',g:+r.g>0?+r.g:0,n:+r.n>0?+r.n:0});
+function shopMine(){
+  const s=shopRecs();
+  return Object.keys(s).filter(function(k){return isRec(s[k])&&s[k].on}).sort(function(a,b){return(s[a].at||0)-(s[b].at||0)})
+    .map(function(k){return Object.assign({key:k},shopRecOf(s[k]))});
+}
+/* Lines that were on a list and are not now, the latest first: what the next list most likely needs again. */
+function shopRecent(){
+  const s=shopRecs(), on={}; recipeShopItems().forEach(function(it){on[it.key]=1});
+  return Object.keys(s).filter(function(k){return isRec(s[k])&&!s[k].on&&!on[k]}).sort(function(a,b){return(s[b].at||0)-(s[a].at||0)})
+    .slice(0,8).map(function(k){return Object.assign({key:k},shopRecOf(s[k]))});
+}
+function shopMineSet(key,rec){
+  if(!isRec(ST.food.rshopx))ST.food.rshopx={};
+  const was=isRec(ST.food.rshopx[key])?ST.food.rshopx[key]:{};
+  ST.food.rshopx[key]=Object.assign({b:null,f:null,t:'',g:0,n:0},was,rec,{at:Date.now()});
+  save();
+}
+/* A food put on the list: of the catalogue by its id, of one's own whole; grams, if known. A tick it had is taken off. */
+function shopAdd(f,g){
+  const k=shopKeyOf(f), base=k.indexOf('own:')!==0;
+  shopMineSet(k,{on:1,b:base?k:null,f:base?null:foodCore(f),g:g>0?Math.round(g):0,n:0});
+  if(recipeGot(k))recipeGotSet(k,false);
+  return k;
+}
+/* A thing that is no food, by the words typed. */
+function shopAddText(s){
+  const t=String(s||'').trim().replace(/\s+/g,' ').slice(0,60); if(!t)return'';
+  const k=shopTxtKey(t);
+  shopMineSet(k,{on:1,t:t});
+  if(recipeGot(k))recipeGotSet(k,false);
+  return k;
+}
+/* A recent line back on the list as it was. */
+function shopAgain(k){const r=shopRecs()[k];if(!isRec(r))return;shopMineSet(k,{on:1});if(recipeGot(k))recipeGotSet(k,false)}
+/* What the person usually eats and the list does not have yet: foods of the catalogue logged on at least 3 of the last
+   28 days before today, the most often first, each with what a week of it weighs (the grams of those 28 days ÷ 4). */
+function shopUsual(){
+  const from=addDays(today(),-28), to=today(), by={}, days={}, grams={};
+  FOOD_BASE.forEach(function(b){by[b.name]=by[b.en]=b.base});
+  (ST.food&&ST.food.log||[]).forEach(function(e){
+    if(!e||e.date<from||e.date>=to||!(e.g>0))return;
+    const b=e.base&&baseById(e.base)?e.base:by[e.name]; if(!b||b==='water')return;
+    (days[b]=days[b]||{})[e.date]=1;grams[b]=(grams[b]||0)+e.g;
+  });
+  const has={}; recipeShopItems().forEach(function(it){has[it.key]=1});
+  return Object.keys(days).map(function(b){return{base:b,n:Object.keys(days[b]).length,g:Math.round(grams[b]/4)}})
+    .filter(function(x){return x.n>=3&&!has[x.base]}).sort(function(a,b){return b.n-a.n||b.g-a.g}).slice(0,6);
+}

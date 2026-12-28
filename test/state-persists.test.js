@@ -719,6 +719,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='food';rcpOpen('chicken-rice-broccoli');document.getElementById('rcp_cook').click();document.querySelectorAll('.rcp-ck')[0].click();document.querySelectorAll('.rcp-stb')[1].click()",
    read:"({on:rcpCooking('chicken-rice-broccoli'),ing:[0,1].map(i=>rcpCkHas('rcp.cki',i)),step:[0,1].map(i=>rcpCkHas('rcp.cks',i))})",
    also:x=>is(x,{on:true,ing:[true,false],step:[false,true]},'the screen did not read the ticks back')},
+  {name:'A recipe on the shopping list in two portions, one thing ticked in the list',
+   do:"NAV=[];TAB='food';rcpOpen('chicken-rice-broccoli');document.querySelector('[data-k=rcp1]').click();document.getElementById('rcp_shop').click();rcpShopOpen();document.querySelector('#view .rcp-tick[onclick^=\"rcpShopGot(0,\"]').click();viewSet('food.scope','recipes')",   // Food's mode is read as Recipes by the row above
+   read:"({n:recipeShopN('chicken-rice-broccoli'),got:recipeGot(recipeShopItems()[0].key)})",
+   also:x=>is(x,{n:2,got:true},'the list did not read what was chosen')},
   {name:'Analytics on Run, tapped on its switch',
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",

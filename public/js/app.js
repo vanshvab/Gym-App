@@ -38,6 +38,7 @@ function viewFor(cur,ob){
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
+    if(cur.screen==='shopitem')return viewShopItem();   // one line of the shopping list (ui/screen-recipes.js)
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
     if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)
@@ -295,8 +296,7 @@ function render(){
      search's lock, which gives the page a screen's height and so a scroll of
      0: read after it, "Add exercise" brought the logger back at its top
      (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
-  /* Leaving the recipe that is cooking lets the screen sleep again (ui/screen-recipes.js). */
-  if(was==='rcp'&&now!=='rcp'&&typeof rcpWake==='function')rcpWake(false);
+  if(typeof rcpWakeSync==='function')setTimeout(rcpWakeSync,0);   // the screen kept on only while a cooking recipe or the shop list asks for it (ui/screen-recipes.js)
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);

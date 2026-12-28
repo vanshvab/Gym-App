@@ -11,12 +11,12 @@
    Layer rule: files under domain/ and core/ never touch the DOM. */
 
 const SPORT_SCOPES=['gym','bike','run','swim','other'];
-const FOOD_SCOPES=['log','strategy','recipes'];
+const FOOD_SCOPES=['log','strategy','recipes','shop'];   // shop: the shopping list (Ivan, 28 Dec: «за рецептами зверху в слайдері»)
 const STATS_SCOPES=['all','gym','bike','run','swim','other'];
 const SCOPE_LABEL={gym:()=>t('nd.gym'),bike:()=>t('nd.bike'),run:()=>t('nd.run'),swim:()=>t('nd.swim'),other:()=>t('nd.other'),
-  all:()=>t('nd.all'),log:()=>t('nd.log'),strategy:()=>t('nd.strategy'),recipes:()=>t('nd.recipes')};
+  all:()=>t('nd.all'),log:()=>t('nd.log'),strategy:()=>t('nd.strategy'),recipes:()=>t('nd.recipes'),shop:()=>t('nd.shop')};
 /* each mode's icon (ui/icons.js) — the segmented switch draws an icon and a name in every item */
-const SCOPE_ICON={gym:'gym',bike:'bike',run:'run',swim:'swim',other:'other',all:'overall',log:'diary',strategy:'strategy',recipes:'recipes'};
+const SCOPE_ICON={gym:'gym',bike:'bike',run:'run',swim:'swim',other:'other',all:'overall',log:'diary',strategy:'strategy',recipes:'recipes',shop:'bag'};
 const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k),SCOPE_ICON[k]||smoIc(k)]);
 /* The person's own modes (domain/sport-modes.js, Ivan 21 Dec: «щоб щось можна ховати, щось можна додавати»):
    Gym first, then the ones they keep on. A hidden mode leaves the switch here and in Analytics; its workouts stay. */
@@ -154,7 +154,7 @@ function ndSoon(text){
 function viewFoodTab(as){
   const sc=as||scopeOf('food.scope',FOOD_SCOPES,'log');
   const bar=uiScope({key:'food.scope',items:scopeItems(FOOD_SCOPES),cur:sc,label:t('nd.scFood')});
-  return bar+(as?'<div class="k-head">'+uiBack()+'</div>':'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRcpCatalogue());
+  return bar+(as?'<div class="k-head">'+uiBack()+'</div>':'')+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():sc==='shop'?viewRcpShopTab():viewRcpCatalogue());
 }
 /* Under the catalogue (ui/screen-recipes.js): the person's own dishes (a saved food made of parts, ui/screen-food.js), each
    opening its recipe; a new one starts an empty recipe. */
