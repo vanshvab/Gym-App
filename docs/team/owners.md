@@ -118,6 +118,7 @@ sport       public/js/ui/screen-build.js
 sport       public/js/ui/workout-send.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
+sport       public/js/domain/vol-period.js
 sport       public/js/ui/sport-hue.js
 health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js

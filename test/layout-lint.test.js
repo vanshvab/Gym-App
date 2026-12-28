@@ -111,7 +111,7 @@ const WA_SEED="if(!window.__waKeep)window.__waKeep=JSON.stringify(ST);(function(
   "ST.food.goals="+JSON.stringify(WA_FOOD.goals)+";ST.profile.goal='cut';startPhase({kind:'cut',preset:'rec',start:addDays(today(),-40)})})();";
 const WA_UNDO="if(window.__waKeep){ST=JSON.parse(window.__waKeep);syncBaseReset();window.__waKeep=null}";   // the whole state: a phase started is remembered as a decision too
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
-  .concat([{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
+  .concat(require('./vol-seed.js').SHEETS,[{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
     {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
     {id:'sheet:recomp tips',go:RC_SEED+"NAV=[{screen:'body'}];render();rcTips()"},
     {id:'sheet:plan exercise',go:RC_UNDO+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
@@ -257,6 +257,7 @@ const SCREENS=[
   ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
+  ...require('./vol-seed.js').SCREENS,   // the volume card of Analytics over any period (Ivan, 28 Dec; ui/volchart.js)
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
   ...require('./recap-seed.js').SCREENS,
   ...require('./year-plan-seed.js').SCREENS,   // the year plan (Ivan, 25 Dec; ui/screen-year.js)

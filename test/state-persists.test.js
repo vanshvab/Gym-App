@@ -267,10 +267,23 @@ const CONTROLS=[
    read:"({v:viewOf('dist.period',''),g:dzPer()})",
    also:x=>{is(x.v,'year','the stored period');is(x.g,'year','the card came back on another period')}},
 
+  {name:'the volume card: compared with the year before, kilograms, the assisting muscles added, each tapped on the sheet',
+   do:"NAV=[];TAB='prog';viewSet('mus.look','radar');viewSet('vol.per','m');render();volSetSheet();document.querySelector('#seg-volvs [data-v=year]').click();document.querySelector('#seg-volmet [data-v=kg]').click();document.querySelector('#scrim .swrow[onclick^=volAssistSet]').click();closeSheet()",
+   read:"({vs:volVs('m'),met:volMet(),as:volAssist(),st:[viewOf('vol.vs',''),viewOf('vol.met',''),viewOf('vol.assist',0)]})",
+   also:x=>is(x,{vs:'year',met:'kg',as:true,st:['year','kg',1]},'a setting of the picture came back changed')},
+  {name:'the volume card: one gym and one programme picked for the radar',
+   do:"const m=ST.mesos.find(x=>x.active);ST.sessions.slice(0,2).forEach(s=>{s.gym='g2'});volSet('gym','g2');volSet('prog',m.id);closeSheet()",
+   read:"({g:volGym(),p:volProg(),m:ST.mesos.find(x=>x.active).id})",
+   also:x=>is([x.g,x.p],['g2',x.m],'the gym or the programme was forgotten')},
+  {name:'the volume card: the person\'s own dates, set on their sheet',
+   do:"NAV=[];TAB='prog';render();document.querySelector('#seg-volper [data-v=d]').click();VOLD={a:'2026-10-05',b:'2026-10-25',on:true};volDatesDraw();document.querySelector('#scrim [data-save]').click()",
+   read:"({p:volPer(),d:volOwnDates(),f:volNow().from})",
+   also:x=>is(x,{p:'d',d:'2026-10-05:2026-10-25',f:'2026-10-05'},'the dates were not kept')},
+
   {name:'the muscle volume look: columns, zones or radar, one choice for every place',
    /* The switch over the card on the weekly report, tapped the way its button
       does it; read back through both places' own getter — the pick is one
-      choice, so Analytics (which opens on Columns until a pick) follows it. */
+      choice, so Analytics (which opens on Zones until a pick) follows it. */
    do:"NAV=[{screen:'weekly'}];render();musLookSet('radar','weekly')",
    read:"({v:viewOf('mus.look',''),w:musLook('weekly'),p:musLook('prog')})",
    also:x=>{is(x.v,'radar','the stored look');is(x.w,'radar','the weekly report came back on another look');
