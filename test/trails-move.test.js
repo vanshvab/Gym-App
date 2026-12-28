@@ -23,7 +23,7 @@ const ID='osm:1417687', D=1/111195;
   const sent=[]; P.page.on('request',r=>sent.push(r.url()+' '+(r.postData()||'')));
   const p=P.page, ev=(f,a)=>p.evaluate(f,a), see=(s,ms)=>p.waitForSelector(s,{timeout:ms||8000}), txt=s=>ev(q=>[...document.querySelectorAll(q)].map(e=>e.innerText.trim()),s);
   /* a second, real-shaped route beside the first: the same line 0.01° south, longer than a day by its own figures */
-  await ev(()=>{TAB='sport';NAV=[];go('routes')}); await see('.rt-sel');
+  await ev(()=>{TAB='train';NAV=[];go('routes')}); await see('.rt-sel');
   await ev(()=>{const a=RT_ROWS[0],p=a.p.slice();p[0]-=1000;RT_ROWS=[a,Object.assign({},a,{id:'osm:2',n:'Long way',km:60.67,up:2955,down:2890,p:p,f:null})];render()});
   const lines=()=>ev(()=>mapLines().features.map(f=>[f.properties.id,f.properties.on,f.properties.q]));
 

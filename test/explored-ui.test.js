@@ -37,14 +37,14 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(1)}
     const p=P.page, ev=(f,a)=>p.evaluate(f,a), txt=s=>ev(q=>[...document.querySelectorAll(q)].map(e=>e.innerText.trim()).join(' | '),s);
     const bring=async()=>{await ev(()=>importFilesSheet());await p.setInputFiles('#imp_f',[{name:'run.tcx',mimeType:'application/octet-stream',buffer:FILE}]);await p.waitForFunction(()=>IMP&&IMP.plan,null,{timeout:20000});await ev(()=>importGo());await p.waitForSelector('#imp_rides_done');await p.waitForTimeout(300)};
-    const open=async()=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-big')};
+    const open=async()=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='train';NAV=[];go('explored')});await p.waitForSelector('.ex-big')};
     /* What a phone holds with nobody signed in is measured too, and then the sign-in screen lets no sheet open: it stands aside here.
        After a sign-out, and for a new person, "My map" is off again: off() says so, then switches it on to look under it. */
     if(keep)await ev(()=>{window.gateOn=()=>false;render()});
-    const off=async m=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-h');is(await ev(()=>exploring()),false,m||'off');await p.click('.ex .k-btn');await p.waitForSelector('.ex-big');is(await txt('.ex-big b'),'0%')};
+    const off=async m=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='train';NAV=[];go('explored')});await p.waitForSelector('.ex-h');is(await ev(()=>exploring()),false,m||'off');await p.click('.ex .k-btn');await p.waitForSelector('.ex-big');is(await txt('.ex-big b'),'0%')};
     if(!keep){
       await t('one quiet row on the sport pages, offering it while it is off, and a file leaves no place behind',async()=>{is(await ev(()=>{const d=document.createElement('div');d.innerHTML=exploredEntry();return[d.querySelector('.k-label').textContent,d.querySelector('.k-sub').textContent,exploredRow('run')!=='',exploredRow('swim')]}),['My map','Walk a city and see how much of it you know',true,'']);await bring();is(await ev(()=>acts().length),1);is(await ev(()=>trackIds()),[])});
-      await t('off is how everybody starts: the screen says what it is and offers it, with no count and nothing to delete',async()=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-h');
+      await t('off is how everybody starts: the screen says what it is and offers it, with no count and nothing to delete',async()=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='train';NAV=[];go('explored')});await p.waitForSelector('.ex-h');
         is(await ev(()=>[!!document.querySelector('.ex-big'),!!document.querySelector('.ex [role=switch]'),!!document.querySelector('.ex .k-row')]),[false,false,false])});
       await t('switched off, the note under the button stands whole above the tab bar on an iPhone 13; mountains are not called a city; the bars have a track to see in light',async()=>{
         const was=p.viewportSize(); await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(300);

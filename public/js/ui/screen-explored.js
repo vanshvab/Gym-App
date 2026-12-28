@@ -43,7 +43,7 @@ async function exLoad(want){
     if(EXP_M!==M)return;
     Object.assign(M,{id:one.id,list:list,P:P,kind:d.kind,K:K,n:Object.keys(K.ids).filter(x=>K.ids[x]).length,wait:false,sum:{}}); M.sample=M.n>0&&!K.own;
     exRemember();
-  }catch(e){if(EXP_M!==M)return;M.wait=false;M.err=true}
+  }catch(e){if(EXP_M!==M)return;M.wait=false;M.err=/ 404$/.test(e&&e.message||'')?'none':true}     // a place not in this build is not a lost connection
   if((rtTop('explored')||rtTop('exploredMap')))renderBg();
 }
 /* What one choice of sport shows: its pieces, its sums and the ground it opened. Worked out once. */
