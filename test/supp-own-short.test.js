@@ -64,7 +64,7 @@ for(const lang of ['uk','en']){
     await p.page.click('#scrim .spentb button'); await p.page.waitForSelector('.soform'); await p.page.evaluate('navBack()'); await p.page.waitForSelector('#scrim .spentn'); await p.page.evaluate('closeSheet()');
   });
   await t(n('one of the ready list has the same reminder on a screen of its own; "Off" keeps the entry and sends nothing'),async()=>{
-    await p.page.evaluate("suppAdd('creatine');save();render()"); await p.sheet("suppDetail('creatine')");
+    await p.page.evaluate("suppAdd('creatine');save();render()"); await p.screen("suppDetail('creatine')",'.siform');
     await p.page.click('#scrim .k-row'); await p.page.waitForSelector('.sorem'); await p.page.click('.soswitch');
     ok(await p.page.evaluate(()=>document.querySelector('.soremon').classList.contains('sohide'))); await p.page.click('[data-save]');
     is(await p.value("[suppHas('creatine'),suppRem('creatine').on,suppSchedule().some(x=>x.id==='creatine')]"),[true,false,false]);

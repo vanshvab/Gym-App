@@ -373,6 +373,13 @@ const minOf = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? (+m[1
    for the tests. */
 const dayOf = n => new Date(n * 864e5).toISOString().slice(0, 10);
 function suppDueNow(items, sent, L, P) {
+  /* A dose is known by its entry when it goes with its name and by its hour when it goes without. When that changes during
+     the day (names switched on or off, an app of an earlier version sent the plan), what was said under the other key was
+     said: a key counts for this dose when nothing of the plan as it stands owns it. */
+  const ids = new Set((items || []).map(x => x.id).filter(Boolean)), bare = new Set((items || []).filter(x => !x.id).map(x => x.time));
+  const rule = m => m === '' || /^\d+x\d$/.test(m);
+  const said = (d, x, c) => Object.keys(sent).some(k => { const [kd, m, tm, kc] = k.split('|');
+    return kd === d && tm === x.time && kc === c && (x.id ? rule(m) && !bare.has(x.time) : !rule(m) && !ids.has(m)); });
   const wall = v => dayNo(v.date) * 1440 + v.min, win = P ? Math.max(25, wall(L) - wall(P)) : 25;
   const out = [];
   (items || []).forEach(x => {
@@ -386,7 +393,7 @@ function suppDueNow(items, sent, L, P) {
         if (since < n * every) continue;
         /* nameless doses of one minute are one push; a rule of its own keeps a repeat of its own */
         const key = d + '|' + (x.id || (x.rep ? x.rep.join('x') : '')) + '|' + x.time + '|' + 'abc'[n];
-        if (since < n * every + (n === times ? win : 25) && !sent[key]) out.push({ x, key, again: n > 0 });
+        if (since < n * every + (n === times ? win : 25) && !sent[key] && !said(d, x, 'abc'[n])) out.push({ x, key, again: n > 0 });
         break;
       }
     });

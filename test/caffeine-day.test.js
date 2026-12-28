@@ -357,14 +357,15 @@ t('no double count: a dose is the supplement\'s tick, a pre-workout without a fi
   is(A.caffeineDay(DAY).mg,0,'marked not taken: off the card');
   is(A.suppTaken(pill.id,DAY),false,'the same tick in Supplements');
 });
-t('caffeine from the ready list counts by the dose the person wrote, at its own time; before one is written it counts nothing and is asked for',()=>{
+t('caffeine from the ready list counts by its usual 200 mg until the person sets theirs, then by theirs, at its own time',()=>{
   const A=boot(DAY+'T18:00:00');
   A.suppAdd('caffeine'); A.suppSet('caffeine',{time:'10:00'});
   A.suppMark('caffeine',DAY,true);
-  is([A.caffeineDay(DAY).mg,A.cafSuppMine()[0].mg],[0,null]);
-  A.suppSet('caffeine',{dose:'200 mg'});
-  const c=A.caffeineDay(DAY);
+  let c=A.caffeineDay(DAY);
   is([c.mg,c.last],[200,'10:00']);
+  A.suppSet('caffeine',{dose:'100 mg'}); is(A.caffeineDay(DAY).mg,100,'typed before 28 Dec');
+  is(A.suppReadySave('caffeine',{amount:0.15,unit:'g',times:['10:00'],days:'all'}),true); c=A.caffeineDay(DAY); is([c.mg,c.last],[150,'10:00']);
+  is(A.suppReadySave('caffeine',{amount:2,unit:'tsp',times:['10:00'],days:'all'}),true); is(A.caffeineDay(DAY).mg,0,'a spoon is not turned into milligrams');
 });
 t('a serving of caffeine past 1 200 mg in the supplement form is a typing slip: refused',()=>{
   const A=boot(DAY+'T18:00:00');

@@ -58,6 +58,9 @@ async function stand(env, o) {
 
 (async () => {
   const B = await import(path.join(ROOT, 'worker/billing.js'));
+  /* The supplement label reader ships switched off (docs/parked/supp-ai.md) and answers so before anything else; its plan is
+     checked as it will be when it is on. */
+  (await import(path.join(ROOT, 'worker/supp-lookup.js'))).SUPP_AI.label = true;
   const ent = (W, who, at) => B.entitlement(W.env, who.id, at);
 
   /* ---------- the map from Stripe's words to ours ---------- */

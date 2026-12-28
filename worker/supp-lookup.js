@@ -12,6 +12,9 @@
    way a food label is (domain/food-label.js).
    Cached by the picture, like the food label; one call is one request on the
    AI allowance (kind 'supplabel'). */
+/* Off since 28 Dec 2026 (Ivan): the route answers that it is off and nothing is sent to a model. How to turn it on: the same
+   switch on the phone, public/js/domain/supplements.js SUPP_AI. */
+export const SUPP_AI = { label: false };
 export const SUPP_LABEL_V = 'supplabel-2';
 export const SUPP_LABEL = { maxTokens: 900, maxBytes: 8 * 1024 * 1024 };
 export const SUPP_LABEL_PROMPT = [
@@ -35,6 +38,7 @@ export const SUPP_LABEL_PROMPT = [
 
 /* POST /api/ai/supp-label — below the session gate. body {image} only. */
 export async function suppLabelRoute(env, me, body, dep) {
+  if (!SUPP_AI.label) return dep.json({ off: true, reason: 'gone' });
   if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some(k => k !== 'image')) return dep.bad('Очікується зображення: data:image/jpeg|png|webp у base64');   // the one message the app has in both languages; nothing but {image} is taken
   const img = String(body.image || '');
   if (!dep.aiImageParts(img)) return dep.bad('Очікується зображення: data:image/jpeg|png|webp у base64');

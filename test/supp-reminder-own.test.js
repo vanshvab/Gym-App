@@ -113,5 +113,18 @@ await t('two nameless doses of one minute, each with its own repeat: one push, t
   await W.until(T('09:20')); is(hours(W,D),['09:00','09:10']); p.run('suppMark("'+id+'",today(),true);save();suppSync()'); await p.settle();
   await W.until(T('12:00')); is(hours(W,D),['09:00','09:10','10:00']); ok(b);
 });
+await t('the plan of an earlier app, with an id and no name, then the new one: 09:00 rang once, and only its second word comes at 10:00',async()=>{
+  const {W,me,p,id}=await go({}); await p.settle();
+  const old=JSON.parse(JSON.stringify(p.sent)); old.items.forEach(x=>{x.id='creatine';x.name=''});
+  W.DB.db.prepare('UPDATE supp_plans SET items = ? WHERE user_id = ?').run(JSON.stringify(old.items),me.id);
+  await W.until(T('09:05')); is(hours(W,D),['09:00']);
+  p.run('suppSync()'); await p.settle(); ok(!/creatine/.test(W.plan(me).items));
+  await W.until(T('12:00')); is(hours(W,D),['09:00','10:00']); ok(id);
+});
+await t('names switched on, then off, five minutes after a reminder: it is not said again under the other key',async()=>{
+  const {W,p}=await go({}); await W.until(T('09:05')); is(hours(W,D),['09:00']);
+  p.run('suppNamesSet("1")'); await p.settle(); await W.until(T('09:12')); p.run('suppNamesSet("0")'); await p.settle();
+  await W.until(T('12:00')); is(hours(W,D),['09:00','10:00']);
+});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

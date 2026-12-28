@@ -66,6 +66,7 @@ function viewFor(cur,ob){
     if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
     if(cur.screen==='suppNotice')return viewSuppNotice();       // what ends for medicines, and when (ui/screen-supps.js)
+    if(cur.screen==='suppItem')return viewSuppItem(cur.params);
     if(cur.screen==='suppRem')return viewSuppRem(cur.params);
     if(cur.screen==='suppRecords')return viewSuppRecords();
     if(cur.screen==='progImport')return viewProgImport();
