@@ -8,7 +8,7 @@
    THE PRICE (Ivan, 28 Dec 05:41: «за перший місяць стандартна … потім … через кожний місяць … на якийсь певний
    відсоток»). The first month is the monthly price, each next month 10 % cheaper than the one before, up to 12
    months; every month after the first year costs a twelfth of the yearly price, so a long gift never costs less than
-   Pro for oneself. 3 months 241 kr, 6 months 417, 12 months 639, 24 months 1288. Worked out here, on the server: what
+   Pro for oneself. On 129/990: 3 months 355 kr, 6 months 625, 12 months 990, 24 months 1980. Worked out here, on the server: what
    the page shows is only a preview (domain/gift.js holds the same rule; test/worker-gift.test.js holds them equal).
 
    NOT SOLD YET. Nothing about Pro is sold until payments are connected (docs/ground-rules.md). gift/create checks the
@@ -40,7 +40,7 @@ export const GIFT = {
 
 /* Each next month costs the same share r of the one before, the r that makes 12 months cost exactly the yearly price
    (public/js/domain/gift.js giftStep, the same rule for the page). Øre, VAT included, rounded to whole kroner:
-   89/649 → 1 → 8900, 3 → 24200, 6 → 42000, 12 → 64900, 24 → 129800. */
+   129/990 → 1 → 12900, 3 → 35500, 6 → 62500, 12 → 99000, 24 → 198000. */
 export function giftStep(p) {
   const want = p && p.year > 0 ? p.year / p.month : 12;
   if (!(want < 12)) return 1;

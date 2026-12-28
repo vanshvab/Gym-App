@@ -39,7 +39,10 @@ function rySeed(){
   ST.daily={};for(let i=0;i<40;i++)ST.daily[addDays('2026-11-01',i)]={sleep:{total:i<5?300:420}};
   delete ST.recap;ST.profile.born=1990;ST.cycle={has:{v:false}};
 }`;
-const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','ynum','yme','yend'];
+/* By hand, the distances (Ivan, 28 Dec: each sport on its own screen): runs 3 × 10 = 30 km, no place within 5 %, 75 laps
+   is past 60, so further than a half marathon (21.1 ≤ 30 ≤ 21.1 × 1.5); 1.5 km of swimming is 30 lengths of 50 m; 40 km
+   by bike is near no line (London–Brighton 76) and further than none: no screen. Most kilometres first. */
+const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','far','far1','ynum','yme','yend'];
 
 (async()=>{
   let slowThumbs=false;      // the figure's pictures arrive 700 ms late while it is on
@@ -115,7 +118,7 @@ const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','ynum','
   await t('the screen with weight, sleep and food has no Share and is in no set of pictures; every other one has it',async()=>{
     for(const k of ALL){await show(k);is(await ev(()=>!document.querySelector('.rc-shot').hidden),k!=='yme'&&k!=='yend',k)}
     await show('yme');
-    is(await ev(async()=>{let n=0;const was=recapYGive;recapYGive=async f=>{n+=f.length;return'cancelled'};try{await recapYSend(document.querySelector('.rc-shot'));const one=n;await recapYSaveAll(document.querySelector('.rc-shot'),'2026');return[one,n]}finally{recapYGive=was}}),[0,9]);
+    is(await ev(async()=>{let n=0;const was=recapYGive;recapYGive=async f=>{n+=f.length;return'cancelled'};try{await recapYSend(document.querySelector('.rc-shot'));const one=n;await recapYSaveAll(document.querySelector('.rc-shot'),'2026');return[one,n]}finally{recapYGive=was}}),[0,11]);
     ok(!await ev(()=>/6:45|2,100|weight over|sleep/.test(JSON.stringify(recapYPoster(recapYear('2026'),[],'post')))),'the poster gives them away');
     is(await ev(()=>{viewSet('share.mo.on','2026:sleep');return[recapShOn('2026'),recapShOn('2025')]}),[['sleep'],[]],'what is turned on is for this year alone');await ev(()=>viewSet('share.mo.on',''));
   });
@@ -343,6 +346,17 @@ const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','ynum','
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-01');ST.activities=ST.activities.filter(a=>a.date<'2026-12-01')",async()=>{await list();ok(!await pg.$('.rl-m.going'),'a running month with nothing in it')});
     await YEAR0();
   });
+  await t('the list of months scrolls again once a story is closed: the lock is the story\'s own, set and taken off by the draw',async()=>{
+    /* Ivan, 28 Dec: «не можу свайпнути і побачити нижні місяці. Меню перекриває». On the iPhone the page lock, read off
+       html:has(#view>.rcs), stayed after the story had gone. Now render() names it on html and takes it away by name. */
+    const lock=()=>ev(()=>[document.documentElement.classList.contains('rc-on'),getComputedStyle(document.documentElement).overflowY,getComputedStyle(document.body).overflowY]);
+    await list();is(await lock(),[false,'auto','visible'],'the list');
+    await pg.click('#view button.rl-m');await pg.waitForSelector('.rcs');is(await lock(),[true,'hidden','hidden'],'the story');
+    await ev(()=>navBack());await pg.waitForSelector('#view .rl-y');is(await lock(),[false,'auto','visible'],'back on the list');
+    const end=await ev(()=>{scrollTo(0,1e6);const m=[...document.querySelectorAll('#view .rl-m')].pop().getBoundingClientRect(),b=document.querySelector('nav.tabbar').getBoundingClientRect();return[scrollY>0,m.bottom<=b.top]});
+    is(end,[true,true],'scrolled down, the last month clears the menu');
+    await ev(()=>scrollTo(0,0));await YEAR0();
+  });
   await t('Back from a story, the year\'s or a month\'s, returns to the year that was chosen',async()=>{
     await list();await year('2025');
     for(const s of ['.rl-yc','button.rl-m']){await pg.click('#view '+s);await pg.waitForSelector('.rcs');ok(/2025/.test(await text()),'another year opened');
@@ -415,20 +429,22 @@ const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','ynum','
     await slide('.rc-stage',-160);is(await at(),2,'the same slide outside the strip turns the page');
   });
   /* Ivan, 28 Dec: the yearly report tells its weight as one of the drawn things too; 58,275 kg is worked out above. */
-  await t('the year\'s 58,275 kg are one of the drawn things with its fact; 71.5 km of three sports near no place make no distance screen',async()=>{
-    const r=await ev(()=>recapYear('2026'));is(r.fact.total,58275);ok(Math.abs(r.fact.n-58275/r.fact.kg)<1e-9,r.fact.n+' for '+r.fact.kg);is(r.far,null);
+  await t('the year\'s 58,275 kg are one of the drawn things with its fact; each sport its own distance screen, worked out above',async()=>{
+    const r=await ev(()=>recapYear('2026'));is(r.fact.total,58275);ok(Math.abs(r.fact.n-58275/r.fact.kg)<1e-9,r.fact.n+' for '+r.fact.kg);
+    is(r.fars.map(x=>[x.kind,x.km,x.f.id,x.f.n,x.f.how]),[['run',30,'half',1,'over'],['swim',1.5,'pool',30,'times']]);
+    is([await show('far'),await show('far1')].map(x=>x.replace(/\u00a0/g,' ')).map(x=>[/Run in 2026/.test(x),/Swum in 2026/.test(x)]),[[true,false],[false,true]],'the sport and the year are said');
     await show('fact');const q=await ev(()=>[document.querySelector('.rc-text').innerText.replace(/\s+/g,' '),document.querySelector('.rc-art').getAttribute('src'),(document.querySelector('.rc-fact')||{}).textContent]);
     ok(/58 t lifted in 2026/.test(q[0].replace(/\u00a0/g,' ')),q[0]);ok(q[1].indexOf('img/things/'+r.fact.scene+'.')===0,q[1]);ok(q[2]&&q[2].length>10,'no fact');
   });
   await t('it stops at the last screen',async()=>{
-    await ev(()=>{viewSet('recap.at','2026:yend');render()});await pg.clock.runFor(20000);is(await at(),10);
+    await ev(()=>{viewSet('recap.at','2026:yend');render()});await pg.clock.runFor(20000);is(await at(),12);
   });
   await t('with reduce-motion nothing plays and there is no Pause to press',async()=>{
     await pg.emulateMedia({reducedMotion:'reduce'});await start();await pg.clock.runFor(30000);is(await at(),0);ok(!await pg.$('.rc-play'));await pg.emulateMedia({reducedMotion:'no-preference'});
   });
   await t('VoiceOver: every screen has its heading, its place and named buttons',async()=>{
     for(const k of ALL){await show(k);const a=await ev(()=>({h:document.querySelector('.rc-main h2').textContent.trim(),step:document.querySelector('.rc-text .vh').textContent,no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length}));
-      ok(a.h&&!/recap\./.test(a.h),k+': '+a.h);ok(/^Screen \d+ of 11$/.test(a.step),a.step);is(a.no,0,k)}
+      ok(a.h&&!/recap\./.test(a.h),k+': '+a.h);ok(/^Screen \d+ of 13$/.test(a.step),a.step);is(a.no,0,k)}
   });
   await t('no page errors',async()=>is(P.errors,[]));
   await P.close();

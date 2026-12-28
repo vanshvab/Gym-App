@@ -172,15 +172,20 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await as(A.free);eq(await row(),[true,true]);await ev(()=>strengthOpen());eq(await at().then(x=>[x.scr,x.why]),['pro','strength']);
     await ev(()=>{NAV=[];go('strength')});eq([await figs(),await ev(()=>!!document.querySelector('.pro-mark'))],[0,true]);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','strength']);
     await as(A.paid);eq(await row(),[true,false]);await ev(()=>{NAV=[];strengthOpen()});eq((await at()).scr,'strength');ok(await figs()>1,'no figure with Pro')});
-  await t('a plan to a start: closed by the plan the row says Pro and leads there, no question of a new one is asked; one already made stays open and can be changed, a new one is Pro',async()=>{
+  /* Ivan, 28 Dec: Pro is the gym and food, Max adds the other sports; below Max they stay usable with a limit: one plan at
+     a time, of at most 4 weeks (worker/billing.js startWeeks). A half marathon 16 weeks away is longer than that. */
+  await t('a plan to a start below Max: the row is open, a 16-week half marathon leads to Max and is not made, with a ride plan on the run row says Pro; one already made opens and can be changed; Max makes it',async()=>{
     const S=require('./start-plan-seed.js'), run=js=>ev(js=>{(0,eval)(js)},js), row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=splanRow('run');return[!!d.querySelector('[onclick]'),!!d.querySelector('.k-pro')]});
-    await as(A.free);await run(S.FILL+';'+S.ZERO);eq(await row(),[true,true]);await ev(()=>splanOpen('run'));eq(await at().then(x=>[x.scr,x.why]),['pro','start']);
-    for(const s of ['splan','splanSet','splanDays','splanWeeks']){eq(await ev(s=>{NAV=[];go(s,{sc:'run',step:'dist'});return[document.querySelectorAll('.spl-hero,.spl-set,#splform,.k-bar .k-btn').length,!!document.querySelector('.pro-mark')]},s),[0,true],s);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','start'],s)}
-    eq(await ev(()=>{splMake('run','easy');return prepList().length}),0,'a plan made round the lock');
-    await run(S.RUN);eq(await row(),[true,false],'a plan already made is closed');await ev(()=>{NAV=[];splanOpen('run')});eq([(await at()).scr,await ev(()=>document.querySelectorAll('.spl-wk').length)],['splan',1]);
-    eq(await ev(()=>{go('splanDays',{sc:'run'});return document.querySelectorAll('#splform').length}),1);
-    await ev(()=>{NAV=[];splNew('run')});eq(await at().then(x=>[x.scr,x.why]),['pro','start'],'a new one without Pro');
-    await as(A.paid);await run(S.ZERO);eq(await row(),[true,false]);await ev(()=>{NAV=[];splanOpen('run');splNew('run')});eq((await at()).scr,'splanSet');await run(S.SPS_UNDO)});
+    const half="formDraftPut('splan:run',"+JSON.stringify(S.HALF).replace(/"2027-03-28"/g,'addDays(weekStart(today()),111)')+');';
+    for(const k of ['free','pro']){
+      await as(A[k]);await run(S.FILL+';'+S.ZERO);eq(await row(),[true,false],k+': the row is locked');await ev(()=>{NAV=[];splanOpen('run')});eq((await at()).scr,'splan',k);
+      await ev(()=>{NAV=[];splNew('run')});eq((await at()).scr,'splanSet',k+': a new plan is refused');
+      await run(half);eq(await ev(()=>{NAV=[];splMake('run','easy');return prepList().length}),0,k+': a 16-week plan was made below Max');eq(await at().then(x=>[x.scr,x.why]),['pro','start'],k);
+      await run(S.ZERO+S.BIKE);eq(await row(),[true,true],k+': a second sport at once');await ev(()=>{NAV=[];splanOpen('run')});eq(await at().then(x=>[x.scr,x.why]),['pro','start'],k);
+      await run(S.ZERO+S.RUN);eq(await row(),[true,false],k+': a plan already made is closed');await ev(()=>{NAV=[];splanOpen('run')});eq([(await at()).scr,await ev(()=>document.querySelectorAll('.spl-wk').length)],['splan',1],k);
+      eq(await ev(()=>{go('splanDays',{sc:'run'});return document.querySelectorAll('#splform').length}),1,k)}
+    await as(A.paid);await run(S.ZERO+half);eq(await ev(()=>{NAV=[];splMake('run','easy');return prepList().length}),1,'Max makes the half marathon');
+    await run(S.BIKE);eq(await row(),[true,false]);await ev(()=>{NAV=[];splanOpen('run');splNew('run')});eq((await at()).scr,'splanSet');await run(S.SPS_UNDO)});
   await t('the year plan: closed by the plan the row says Pro and leads there, a screen opened again shows no plan; one already made stays open and can be changed',async()=>{
     const Y=require('./year-plan-seed.js'), run=js=>ev(js=>{(0,eval)(js)},js);
     const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=yearRow();return[!!d.querySelector('button'),!!d.querySelector('.k-pro')]});

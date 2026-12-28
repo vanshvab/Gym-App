@@ -756,6 +756,7 @@ CREATE TABLE IF NOT EXISTS billing_subs (
   kill        INTEGER NOT NULL DEFAULT 0,
   read_at     INTEGER NOT NULL DEFAULT 0,
   updated_at  INTEGER NOT NULL,
+  tier        TEXT,                 -- 'pro' | 'max': the plan the price bought (worker/billing.js syncSub)
   UNIQUE (source, ext_id)
 );
 CREATE INDEX IF NOT EXISTS idx_billing_subs_user ON billing_subs(user_id);

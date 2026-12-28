@@ -47,7 +47,7 @@ import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEv
 import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, aiTimes, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
 import { giftRoute } from './gift.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
@@ -608,12 +608,13 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
   /* which side of the breaker this call is on, decided now and kept on the row */
   const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
   const jb = aiJob(kind, job);
-  if (!(await aiSeat(env, { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh }))) return aiMonthOver(env, me.id, at, model);
+  const x = await aiTimes(env, me.id);   // Max: three months' room in one (worker/billing.js BILL.maxAi)
+  if (!(await aiSeat(env, { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh, x }))) return aiMonthOver(env, me.id, at, model, x);
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb, kind });
   if (no) { await aiRelease(env, id); return no; }
-  return { id, at };
+  return { id, at, x };
 }
 /* Before the backup model is asked: the same row, re-reserved at what has
    been spent so far plus the most the backup can cost, at the backup's tier,
@@ -623,7 +624,7 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
    or {no, retry}; refused, the row is put back as it was. */
 async function aiRetake(env, me, kind, seat, usd, model, job, back) {
   const tier = aiTier(model), id = seat.id;
-  if (!(await aiSeatMove(env, { id, user: me.id, at: seat.at, usd, model, tier }))) return { no: 'month' };
+  if (!(await aiSeatMove(env, { id, user: me.id, at: seat.at, usd, model, tier, x: seat.x }))) return { no: 'month' };
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: aiJob(kind, job), kind });
   if (no) await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4, vendor = ?5 WHERE id = ?1').bind(id, back.usd, back.model, aiTier(back.model), aiVendor(back.model)).run();
   return no;
@@ -891,8 +892,9 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind, 
       /* No temperature: on Claude Haiku 5.5 a non-default temperature is a
          400 on every request ("temperature must be 1" on 2023-06-01;
          https://platform.claude.com/docs/en/build-with-claude/thinking),
-         so the label reader was refused before it read. */
-      body: JSON.stringify(Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {})),
+         so the label reader was refused before it read. And no thinking first: it is paid
+         out of max_tokens, and a label came back with no word of the table (worker/ai-think.js). */
+      body: JSON.stringify(Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {}, noThink(model))),
     });
     if (!res.ok) {
       /* Only the status and the provider's error TYPE (a fixed code such as
@@ -1868,7 +1870,7 @@ const ROUTES = checkRoutes([
     if (!step) return bad('step: 1 або 2');
     const hash = await aiHash(AI_LABEL_V + ':' + img);
     const r = await aiAskImage(env, me, 'label', 'claude', AI_LABEL_PROMPT, img, {
-      hash, maxTokens: 700,
+      hash, maxTokens: 1500,      // three groups of nine figures, also when the model sets each on its own line
       /* Only an answer that holds a JSON object with per100 is kept; whether
          its numbers hold is the phone's call, after it arrives. */
       valid: t => { const o = aiJsonObject(t); return !!o && !!o.per100 },
