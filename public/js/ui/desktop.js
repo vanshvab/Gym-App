@@ -41,7 +41,7 @@ let DESKLAID=null, DESKBACK=null, DESKVIEW=null, DESKFOCUS=null, DESKBUSY=false,
 function deskOn(q){return typeof window!=='undefined'&&window.matchMedia&&window.matchMedia(q||DESK_WIDE).matches}
 
 /* ---- dialogs ---- */
-const DESK_INERT=['#view','#dkside','.appbar','#tabbar','#wbar'];
+const DESK_INERT=['#pinhost','#view','#dkside','.appbar','#tabbar','#wbar'];
 function deskInert(on){
   DESKINERT=!!on;
   DESK_INERT.forEach(function(s){const e=document.querySelector(s);if(e)e.inert=!!on});

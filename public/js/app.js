@@ -368,6 +368,7 @@ function render(){
   viewPut(V(),tr(html),(BGNOW||TAPKEEP)&&now===was&&TAB===SCREENTAB);
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
+  try{backDock()}catch(e){}          // Back stands in the fixed layer beside the page (ui/kit.js)
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
      opened from a scrolled diary started part-way down and then jumped as

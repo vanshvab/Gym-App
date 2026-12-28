@@ -53,7 +53,7 @@ const KINDS=['exp','trend','bal','goal'];
         seg:document.querySelectorAll('#seg-foodan [role=tab]').length,next:document.querySelectorAll('#view .k-list button.k-row').length,y:scrollY}));
       is(o.nav,[['foodAn',k]],'the screen');is(o.v,was.v,'the figure');ok(/\d/.test(o.v),'no figure: '+o.v);
       ok(o.mean.length>40&&/\d/.test(o.mean),'no sentence with a number: '+o.mean);ok(o.chart,'no chart');is(o.seg,3,'periods');ok(o.next>0,'no next step');is(o.y,0,'opens at its top');
-      await pg.tap('#view .k-back');await settle();
+      await pg.tap(':is(#view,#pinhost) .k-back');await settle();
       const b=await ev(()=>({nav:NAV.length,y:Math.round(scrollY),x:Math.round(document.querySelector('#anstrip').scrollLeft)}));
       is(b.nav,0,'back');ok(Math.abs(b.y-was.y)<=1,'page at '+b.y+', left at '+was.y);ok(Math.abs(b.x-was.x)<=1,'strip at '+b.x+', left at '+was.x);
     });
