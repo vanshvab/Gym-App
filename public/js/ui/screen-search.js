@@ -80,7 +80,7 @@ function viewSearch(p){
   return'<div class="srch" id="srch">'+
     '<div class="srchead">'+
       '<div class="srchtop">'+
-        '<button class="srchback" onclick="closeSearch()" aria-label="'+esc(tr('Назад'))+'">'+icon('back',20)+'</button>'+
+        '<button class="srchback k-glass" onclick="closeSearch()" aria-label="'+esc(tr('Назад'))+'">'+icon('back',20)+'</button>'+
         '<label class="searchbox grow">'+icon('search',18)+
           '<input type="search" id="sq" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" '+
             'placeholder="'+esc(d.placeholder?searchTxt(d.placeholder):tr('Пошук'))+'" aria-label="'+esc(d.label?d.label():d.title?searchTxt(d.title):tr('Пошук'))+'" '+
