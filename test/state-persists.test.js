@@ -676,6 +676,11 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';render();spdPlaceSheet('swim');document.querySelector('#scrim [role=radio][aria-checked=false]').click()",
    read:"({v:viewOf('swim.place',''),g:spdPlace('swim')})",
    also:x=>is([x.v,x.g],['open','open'],'the swim did not keep its place')},
+  /* the weather keeps its answer on the phone, outside the state (core/weather-place.js) */
+  {name:'The weather outside, switched off on its screen (28 Dec)',
+   do:"NAV=[];TAB='train';wxSetPlace(59.9,10.8,'');go('weather',{sport:'run'});[...document.querySelectorAll('#view .swrow')].pop().click();NAV=[];render()",
+   read:"[wxOff(),wxOn()]",
+   also:x=>is(x,[true,false],'the switch was lost')},
   /* gear is behind GEAR_OPEN until its consent text is agreed: the switch is tapped on the bike's own screen drawn by hand */
   {name:'A bike\'s default for rides, switched on on its screen',
    do:"GEAR_OPEN=true;NAV=[];TAB='train';const id=gearAdd({kind:'bike',name:'Gravel'});go('gearItem',{id});document.querySelector('#view .swrow').click();NAV=[];render()",
