@@ -121,6 +121,8 @@ async function wipeStores(ks,keep,all){
     if(researchCid(false))await researchRevoke().catch(function(){});
     ['overhuman.claudeask','overhuman.doclang'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
     try{await sndWipe()}catch(e){}
+    /* The Bluetooth devices this phone remembers (data/trainer.js), each let go of. */
+    if(typeof trnKnown==='function'){trnKnown().forEach(x=>trnForget(x.id));try{localStorage.removeItem(TRN_KEY)}catch(e){}}
   }
   try{
     await photoJoin();

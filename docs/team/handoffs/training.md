@@ -7,6 +7,11 @@
 Older detail (T44, T43, T56, T-GX 2): the project doc `claude/handoff/training.md`.
 
 ## Done (in main)
+- **My strength: a lift for the body weight (Ivan, 28 Dec: «сила відносно твоєї ваги», of variant B «прикольний», of the app's screens «Ну, окей»)** — this PR. `domain/strength-rel.js` (ratio, level, share), `ui/screen-strength.js` (`sfcRel`, `srScale`, `srInfo`, `srChart`), S561–S564.
+  - Levels only for the bench press, squat and deadlift, from OpenPowerlifting (public domain): people who compete. The share always names the data, their size and date (`relData`; legal gate C2). No sport ranks, no commercial tables.
+  - A machine, cable or Smith movement has no ratio and no level. Under 18, from 80, no sex or no date of birth: no level. Injury or pregnancy mark: the level stays, no next one is named.
+  - `sfLifts` returns every compound lift; the switch shows six, the page eight more, "All your lifts" is a search. Single-joint movements stay out, as before.
+  - Open: levels for more movements (`docs/team/queue.md`); the Goal of this screen does not read the pregnancy mark.
 - **My programs: a goal and the length (Ivan, 27 Dec, of the picture «зараз / пропозиція»: «Так»; of the goals: «всі дані повинні дружити»)**: PR #585. That PR first held another list of folders; Ivan kept the screen of #581 and took only these two from it. `pgoal` (`plan-folders.js`, synced per programme) is the person's own words and nothing reads it for a decision. One line at a time: `planGoalText` shows the record while one is prepared for, else the words. The food goal (`profile.goal`, the phase) is named beside the field and never changed by it. A programme never begun says days a week and weeks.
   - The look of a programme (`ui/plan-look.js`; Ivan, 27 Dec: «кольори повинні бути не валітки, а слайдером», «іконки треба покращити», then «Так, роби й публікуй»): any colour from a strip of hues and a field, stored in `pcolor` as `#rrggbb` (`planHueOk`), names picked before still work; 26 things in 3D (`PLAN_THINGS`), seen in the list's rows. A label's colour still wins over the programme's in the row, and the screen says so.
   - Folders are offered folders only («вони не повинні бути доступні тоді на папки»): 48 pictures. A folder that already had a thing keeps it (`planPicKept`). Labels keep their swatches.

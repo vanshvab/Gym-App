@@ -36,7 +36,7 @@ function realState() {
     const s = by[k] || (by[k] = { id: 'h' + Object.keys(by).length, date: yy + '-' + MON[mm] + '-' + dd.padStart(2, '0'), dayName: c[0], entries: [] });
     let e = s.entries.find(x => x.exId === c[4]); if (!e) s.entries.push(e = { exId: c[4], sets: [] });
     e.sets.push({ w: +c[9] || 0, reps: +c[10] || 0 }); });
-  const tape = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'real', 'tape-ivan.json'), 'utf8'));
+  const tape = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','tape.json'), 'utf8'));
   return { sessions: Object.values(by), profile: { ms: tape.ms, bw: [] }, food: { log: [] }, water: { log: {} } };
 }
 

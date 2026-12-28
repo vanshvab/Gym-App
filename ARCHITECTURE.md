@@ -113,6 +113,7 @@ public/
 | `domain/plan-days.js` | План на іншу кількість днів: пропозиція, хвилини, понеділок, скасування (`ui/plan-days.js`) |
 | `domain/plan-peak.js` | Peak for a record: 1–3 lifts, a 3–4 week block laid over the active plan (`m.peak`, the plan's days never rewritten), the gate, the test morning's readiness, the warm-up and three attempts, the result |
 | `domain/strength.js` | My strength: today's estimate of a lift (`liftBests`), a robust line over the logarithm of time through the sessions `liftRows` counts, what it rose in a month and over the counted weeks, the next round weight and the steps to it; or the plain reason. Nothing looks ahead |
+| `domain/strength-rel.js` | The same lift for the body weight: the ratio, the level and the share of competing lifters below it (squat, bench press, deadlift; S561–S564), the ratio by session and what moved. Machines have none |
 | `domain/plan-prio.js` | Priority muscles on one's own plan: up to three grow, the rest are held — a pure rebuild of the days (`planPrio`), the choice stored on the plan (`m.prio`), applied to days another device kept (`prioSettle`) |
 | `domain/session.js` | Тренування, що йде: годинник, таймер відпочинку, план проти зробленого |
 | `domain/session-volume.js` | Що одне тренування дає кожному мʼязу проти його тижня |
@@ -135,6 +136,7 @@ public/
 | `domain/training.js` | Обʼєм проти орієнтирів, динаміка, аудит відмов, вага тіла |
 | `domain/ex-progress.js` | Які вправи ростуть, тримаються, падають |
 | `domain/distribution.js` | Розподіл роботи як положення відносно MEV–MRV, а не лічба сетів |
+| `domain/vol-period.js` | Обʼєм мʼязів за будь-який період: тиждень, місяць, 3 місяці, рік, усе, свої дати, блок; з чим порівняти; довгий період як середній тиждень |
 | `domain/body-map.js` | Яка частина малюнка тіла — який мʼяз і наскільки підсвічена |
 | `domain/muscle-rest.js` | Скільки годин мʼязу між сесіями; анкета болю, що цього вчить |
 | `domain/checkin.js` | Чек-ін: коли пора зважитись, пропуски ваги, замірів і фото |
@@ -165,6 +167,7 @@ public/
 | `domain/workout-build.js` | Конструктор тренувань витривалості: кроки, повтори, цілі у % порогу, підсумки (час, відстань, навантаження B1, зони), перевірка, шаблони, збережені `ST.stw` |
 | `domain/workout-verdict.js` | one piece of advice about a built workout, from the person's own history |
 | `domain/workout-file.js` | Тренування конструктора як файл: .ZWO для Zwift (вело, % порогу), .FIT для годинника чи велокомп'ютера кабелем; що не вміщується, називає, а не вгадує |
+| `domain/watch-workout.js` | Заплановане вело, біг чи плавання як план для годинника: кроки, повтори, цілі; що і коли йде на Apple Watch та Garmin |
 | `domain/workout-read.js` | Те саме навпаки: .ZWO, .ERG, .MRC, .FIT → тренування конструктора; чого не можна сказати точно, те називає і не вгадує |
 | `domain/ble.js` | Bluetooth-датчики без транспорту: пульс 0x2A37, швидкість/каденс 0x2A5B, потужність 0x2A63, дані велотренажера FTMS 0x2AD2, команди й відповіді FTMS 0x2AD9 |
 | `domain/calendar.js` | Календар тренувань: заплановане (`ST.cal`, рішення з `at`), що з нього зроблено, перенесення, серії, пауза чи зсув плану. Екрани — `ui/screen-cal.js` (тиждень, тренування, додавання) і `ui/cal-views.js` (день і місяць) |
@@ -172,12 +175,14 @@ public/
 | `domain/start-plan.js` | План до старту з бігу й велосипеда: від чого він починається (12 тижнів зробленого), межі, три розміри, тижні й дні, перерахунок з того, що зроблено. Зберігає його `domain/prep.js`, старт — запис `race` у календарі. Екран — `ui/screen-start.js` |
 | `domain/start-free.js` | Біг без старту і трейл: «З нуля до 5 км» за розкладом NHS Couch to 5K (хвилини бігу й ходьби, повтор тижня), «Бігати регулярно» по 8 тижнів, свій забіг (`free:'solo'`), трейл за зусиллям км + набір/100 (ITRA). План той самий `ST.prep`, що й у `domain/start-plan.js`; екран — `ui/screen-free.js` |
 | `domain/start-own.js` | Своє в плані до старту (`p.own`): складність, межі довжини, види швидкого, ліміт часу, розминка, дні без бігу, проміжні старти; тиждень, складений рукою; як далося тренування (`feel` на записі календаря) і м'якше наступне після двох важких |
+| `domain/start-adapt.js` | План день за днем (біг, велосипед, плавання): пропущене тренування, день із втомою, більше, ніж у плані. Дає варіант у межах того самого тижня (перенести, зробити легким, поміняти, пропустити), нічого не змінює без згоди, і все можна повернути (`staUndo`). Відповідь змінює сам план (`prepRebuild`); екран — `ui/screen-start.js` |
 | `domain/gear.js` | Спорядження (`ST.gear`, рішення з `at`): речі, частини на них, обслуговування з нагадуваннями людини, на чому було тренування. Пробіг, години й дні рахуються з тренувань при читанні й ніколи не зберігаються |
 | `ui/screen-gear.js` | Екрани спорядження за перемикачем `GEAR_OPEN` (вимкнений, доки Іван не погодив текст згоди): список, річ, частини, обслуговування, старі тренування, назви з файлів, рядок у тренуванні |
 | `domain/ble-session.js` | Жива Bluetooth-сесія: секунди руху, пауза, втрата датчика, середні, зони, зважена потужність, запис активності; керування тренажером (ERG) за кроками конструктора |
 | `domain/day.js` | Мій день: підйом, їжа, дні й час тренувань, сон — одне джерело часу |
 | `domain/geo.js` | Локація: країна й місто (ніколи координати), щомісячна перевірка за країною мережі й часовим поясом, найближче місто на телефоні, перемикачі «Бачать друзі» й «Місцеві пропозиції» (`localOffersOn`) |
 | `domain/age-policy.js` | Для кого застосунок за віком (Ivan, 15 Dec: «переводь на 16+»): `AGE_MIN` 16, `AGE_ADULT` 18; `ageClass`, `ageAllows(what, age)` — що лишається з 18 (фото для ШІ-оцінки жиру, дефіцит, свій акаунт Claude, місцеві пропозиції, платне, тренерство); `ageBlocked()` — до 16 лише екран віку |
+| `domain/copy-list.js` | Що лежить у копії акаунта, групами, які називає питання про згоду; `test/copy-names-all.test.js` звіряє зі станом, який іде на сервер |
 | `domain/moderation.js` | Правила скарг (Ivan, 15 Dec: «Мають бути репорти на людей…»), спільні для телефону й `worker/safety.js`: причини `MOD_REASONS` (старі значення лишаються), термінові `MOD_URGENT`, дії власника `MOD_ACTIONS`, термінові листи власнику `modMany` (3 різні людини за 7 днів — нічого не ховає), приховування до рішення `modHolds` лише для `minor` і `sexual`, призупинення на 7 днів, адреса для оскарження |
 | `domain/compete.js` | Змагання друзів (Ivan, 20 Dec): «Порівняти» (A), таблиця за тижневим планом або приростом сили (B), підсумок тижня з місцем кожному; звичний обсяг — середнє лише тижнів із тренуваннями (менше двох — «—»); план показується друзям лише за згодою `ST.settings.planShare` |
 | `domain/photo-nsfw.js` | Рішення телефону про фото 18+ перед відправленням (Ivan, 15 Dec: «Контент 18+ має присікатись»): зупиняє лише `porn` або `hentai` ≥ 0.97 (S131), `sexy` ніколи |
@@ -240,6 +245,12 @@ public/
 | `domain/breath.js` | Дихання за ритмом (Іван, 21.12): ритми, де зараз подих, квадрат, по якому він іде, сесія з паузою, що завершується сама; пишеться в `ST.mind` |
 | `domain/cardio-display.js` | Що показує дисплей кардіотренажера, прочитане з фото: форма відповіді моделі та її перевірка, одна для сервера й застосунку |
 | `domain/cardio.js` | Кардіо, запущене в застосунку (Іван, 27.12): перелік тренажерів і видів надворі з їхнім спортом, сесія з годинником і паузою, запис у сет відкритого тренування або окремою активністю |
+| `domain/step-play.js` | Заплановане тренування під час виконання (Іван, 28.12): який крок зараз, скільки лишилось, що далі, навантаження у відсотках. Рахується з годинника сесії та збережених переходів, не з лічильника, тож блокування телефона, перезапуск і синхронізація нічого не збивають; екран — `ui/step-play.js` |
+| `domain/swim-play.js` | Заплановане плавання біля бортика (Іван, 28.12, картинка play-6): серії й повтори, один дотик на повтор, відпочинок веде сам, дотик скасовується, час кожного повтору й метри на фініші; екран — `ui/swim-play.js` |
+| `domain/gps-live.js` | GPS телефона як ще одне джерело показників (Іван, 28.12: телефон замість велокомп'ютера): швидкість, відстань, підйом, нахил, захід сонця; кола кнопкою і за відстанню; пауза, що настає сама на зупинці. Місця не зберігає ніде |
+| `domain/play-fields.js` | Показники на екрані тренування (Іван, 28.12: «не видно ні пульсу, нічого… немає кастомізації»): перелік, значення з живих даних датчиків (зараз, за 3 і 10 с, середнє за крок і за все), порівняння з ціллю кроку, секунди в зонах пульсу, вибір людини для кожного виду спорту (`settings.tiles`). Сам нічого не вимірює й не зберігає |
+| `domain/trainer.js`, `data/trainer.js` | розумний тренажер і датчики Bluetooth: що вони кажуть зараз, їхній стан і запис секунд тренування; зв'язок із ними |
+| `data/gps.js` | GPS телефону, поки йде тренування надворі: слухає й передає в `domain/gps-live.js`, місця не зберігає |
 
 ## data/
 
@@ -301,7 +312,7 @@ public/
 | Оболонка | `ui/shell.js` (маршрут, листи, тости), `ui/tabs.js`, `ui/workout-bar.js`, `ui/desktop.js` (широкий екран: діалоги, Escape, дві колонки; вигляд — блок `<style id="desktop">` в index.html), `ui/desk-log.js` (тренування на компʼютері: бокова колонка й клавіатура, від 1024 px) |
 | Kit і дрібні контроли | `ui/kit.js`, `ui/icons.js`, `ui/picker.js`, `ui/wheel.js`, `ui/drag-sort.js`, `ui/swipe-row.js`, `ui/camera.js` (одна камера на застосунок) |
 | Графіки | `ui/charts.js` (SVG вручну, без бібліотек), `ui/radar.js`, `ui/volchart.js`, `ui/body.js`, `ui/muscle-icon.js` |
-| Екрани | `ui/screen-*.js` — по файлу на екран чи область (`ui/screen-erase.js` — видалення акаунта, `ui/screen-admin.js` — адмін-панель власника: рядок у Профілі лише після `owner:true` з `/api/me`, відповіді лише в памʼяті сторінки, `ui/screen-consent.js` — дві згоди й перемикачі в «Приватне»); `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
+| Екрани | `ui/screen-*.js` — по файлу на екран чи область (`ui/screen-erase.js` — видалення акаунта, `ui/screen-admin.js` — адмін-панель власника: рядок у Профілі лише після `owner:true` з `/api/me`, відповіді лише в памʼяті сторінки, `ui/screen-give.js` — власник дає людині Pro чи Max, `ui/screen-consent.js` — дві згоди й перемикачі в «Приватне»); `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
 
 Поза шарами: `js/scan-worker.js` — зчитувач штрихкодів у Web Worker
 (zxing-cpp у WebAssembly); `js/nsfw-worker.js` — модель перевірки 18+
@@ -333,7 +344,8 @@ public/
 | `worker/gym-find.js` | «Знайти на карті» зал: лише слова пошуку йдуть в OpenStreetMap (Nominatim), лише на «Пошук», не частіше раз на секунду, кеш 30 днів |
 | `worker/router.js` | Таблиця маршрутів `/api`: кожен маршрут каже `auth` (`public` / `optional` / `user`) і ліміт; `dispatch()` для всіх однаково — сесія → ліміт → тіло → обробник; 404, 405 з `Allow`. Сама таблиця `ROUTES` — у `index.js` |
 | `worker/admin.js` | Адмін-панель власника (`docs/team/specs/admin-panel.md`): `roleOf` із секрету `OWNER_USER_ID` (без секрету — нікого), рівень `auth:'owner'` у роутері з 404 як на неіснуючий шлях, свіжа сесія 12 год, журнал `admin_access` до будь-яких даних, зведення (люди, міста з N = 5, синхронізація, ШІ, Garmin, пуші), картка людини, дані здоров'я лише з причиною, експорт за ст. 15 зі списку `ERASE`; щоденні підсумки `admin_daily` (лише лічильники) для тренду «Активні 7 дн» |
-| `worker/billing.js` | OVERHUMAN Pro: `entitlement()` — the one answer to who has Pro and what it opens (`proFeatures`), launch and free periods, Stripe over fetch (checkout, portal, cancel, withdraw, signed webhook), the cron that finishes refunds and sends letters, the owner's grants |
+| `worker/billing.js` | OVERHUMAN Pro: `entitlement()` — the one answer to who has Pro and what it opens (`proFeatures`), launch and free periods, Stripe over fetch (checkout, portal, cancel, withdraw, signed webhook), the cron that finishes refunds and sends letters |
+| `worker/give.js` | A plan the owner gives (`admin/pro/given`, `grant`, `revoke`): Pro or Max to a day or for good, one row of `billing_subs` with source `grant`, each act in the access log. An address with no account can wait as an HMAC in `pro_wait`, off until the secret `PRO_WAIT_KEY` is set |
 | `worker/billing-mail.js` | Every word of the Pro letters and of the line at Stripe's terms checkbox, in English, Ukrainian and Norwegian |
 | `worker/account.js` | Видалення акаунта: код на пошту, потім усе про людину однією транзакцією; кожна таблиця або в `ERASE`, або в `NOT_PERSONAL` |
 | `worker/safety.js` | Скарги й блокування між людьми (App Store 1.2): блок взаємний і повний (кінець дружби, запрошень, коментарі сховані в обидва боки — `notBlockedSql`), скарга лише на те, що людина бачить, з копією вмісту й одним листом власнику; власник (`OWNER_USER_ID`, `worker/admin.js` `roleOf`) прибирає вміст або відхиляє скаргу; скарга ховає вміст від того, хто скаржився (`notHiddenSql`), три різні люди за тиждень — лише терміновий лист власнику; від усіх до рішення ховає лише скарга `minor` чи `sexual` (`mod_holds`); власник також попереджає, призупиняє на 7 днів чи блокує назавжди (`mod_actions`, з правилом), людина читає рішення з адресою для оскарження й ніколи не дізнається, хто скаржився; власні приховані дописи й приглушені люди — `feed_hides`, `feedShownSql`; призупинені й заблоковані не публікують, не коментують, не пишуть і не знаходяться (`modRefusal`, `discoverableSql`) |
@@ -355,6 +367,7 @@ public/
 | `worker/own-data.js` | Одне читання записів людини зі знімка стану (тренування, активності, вага, заміри, їжа, день) для всіх, хто віддає людині її дані: конектор Claude і «Мій API»; що прийшло через підключений сервіс, відсікається тут |
 | `worker/own-api.js` | «Мій API»: ключі людини до її власних записів (`api_keys`, лише SHA-256), `GET /api/v1/…` лише для читання, Pro перевіряється на кожному запиті — див. `docs/own-api.md` |
 | `worker/garmin.js` | Garmin Connect: Starter Access (OAuth2 PKCE, зашифровані токени, стеля активних підключень, черга, вебхуки, нормалізація, cron) і Personal API лише для власника — див. `docs/GARMIN.md` |
+| `worker/garmin-plan.js` | Черга запланованих тренувань до Garmin Connect: зміни, прибирання, повтори, відмови; запит самого Garmin має одне порожнє місце (`GW_API`) до його специфікації |
 | `worker/links.js` | Wahoo, Polar, Hammerhead: OAuth2, зашифровані токени, підписані вебхуки, черга ідентифікаторів тренувань; файл .FIT проходить крізь сервер і не зберігається. Вимкнено, доки немає ключів — див. `docs/links.md` |
 | `worker/research.js` | Анонімні зведення без сесії, показ лише від K учасників |
 | `worker/lib/crypto.js` | SHA-256, випадкові значення, шестизначні коди, порівняння за сталий час, base64url — одна копія для всіх модулів |

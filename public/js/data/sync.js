@@ -237,7 +237,7 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['profile','marks','*'],['thr','*'],['cal','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
+const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['profile','marks','*'],['thr','*'],['cal','*'],['calSent','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','profVis'],['profile','bio'],['profile','pron'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
   ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); what others see in my profile, its description and pronouns (domain/profile-vis.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
@@ -639,6 +639,10 @@ function syncKeepHistory(out,local){
 }
 
 function syncApply(state){
+  /* A phone joining the account: the decisions it remembers were made outside it, and its next push would put each one
+     back over the account's (syncGuardPush). A cut in the account became the bulk the phone had been told before
+     signing in (28 Dec). From here on it remembers what the two came to (syncRemember below). */
+  if(syncFirst())CL().dec={};
   const keep={cloud:ST.cloud,draft:ST.draft,invite:ST.invite};   // invite: answered on this phone only (ui/crew-look.js)
   /* Both paths come through here — the merge and the pure take-it-whole — so
      this is where history is defended and where every list of days is put in
@@ -732,7 +736,16 @@ function syncFillIn(server,local){
   for(const p of SYNC_PICKS){const f=p[p.length-1], src=syncPath(server,p.slice(0,-1)), l=src&&src[f];if(Array.isArray(l)&&(l.length||sa[syncPickKey(p)]))put(p.slice(0,-1),f)}
   /* The goal is a copy of the phase (syncApply): with no phase and no answer in the account it is only the default. */
   if(!sa['profile.goal']&&!(server.food||{}).phase&&p.goal===blank().profile.goal&&(local.profile||{}).goal)out.profile.goal=local.profile.goal;
-  out.stamps=Object.assign({},la,sa);
+  /* A decision is one thing (syncMerge): one the account keeps from before they had a time is not filled up from the phone's. */
+  for(const p0 of SYNC_DECISIONS)for(const p of syncDecPaths(p0,[server])){
+    const v=(syncPath(server,p.slice(0,-1))||{})[p[p.length-1]];
+    if(syncRec(v)&&syncAt(v)===null&&Object.keys(v).length)put(p.slice(0,-1),p[p.length-1]);
+  }
+  /* A time goes with the answer it is of. The phone's own on an answer that stayed the account's would beat a change
+     another phone of the account has not sent yet. */
+  const was=syncFlat(server), mine=syncFlat(local), now=syncFlat(out), held=syncRecFlat(server);
+  out.stamps=Object.assign({},sa);
+  for(const k in la)if(!(k in sa)&&(k.indexOf('rec:')===0?!(k in held):k in mine&&now[k]===mine[k]&&was[k]!==mine[k]))out.stamps[k]=la[k];
   return out;
 }
 /* Two copies that both have a life: by when each thing was changed, and what was deleted stays deleted. */
@@ -895,9 +908,12 @@ async function syncPull(){
   const seen=syncShown(), server=await syncOpen(r.enc,r.data);
   const local=syncSnapshot();
   /* Nothing changed here since the last sync, or nothing here at all: the
-     account's copy is simply taken. Otherwise the two are merged and sent. */
+     account's copy is simply taken. Otherwise the two are merged and sent.
+     A phone that has just joined is always merged: a unit or a supplement
+     ticked on it is no life of its own (syncEmpty), but an answer all the
+     same, and the account may never have given one (syncFillIn). */
   let moved=false;
-  const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||syncEmpty(local);
+  const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||(syncEmpty(local)&&!syncFirst());
   if(pure){
     if(!CL().rev&&ST.settings&&ST.settings.lang&&!(server.settings||{}).lang)       // only an account with no language takes the phone's
       server.settings=Object.assign({},server.settings||{},{lang:ST.settings.lang});
@@ -1075,6 +1091,8 @@ const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food',
   ['settings','guide'],
   /* What the comparison of two periods shows (domain/compare-sets.js): each set one answer, deleted (false) included. */
   ['settings','duo'],
+  /* The figures on the screen of a running workout (domain/play-fields.js): each sport and page one answer, '' (the ready ones) included. */
+  ['settings','tiles'],
   /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
   ['food','rfav'],
   /* The folders of the programmes: flat maps, every value one answer of
@@ -1275,8 +1293,6 @@ function syncSettleMarks(out,local,server){
   const of=s=>syncRec(s.profile)&&syncRec(s.profile.marks)?s.profile.marks:{};
   const a=of(local), b=of(server), M=Object.assign({},b), first=syncFirst(), acc=first?syncMarkParts(server.profile):null;
   for(const k in a)if(!(k in b)?!(first&&acc[k]):!first&&syncNewer(a[k],b[k]))M[k]=a[k];
-  /* What this phone remembers having marked before it joined the account must not be put over it by the next push (syncGuardPush). */
-  if(first&&syncRec(CL().dec))for(const k in a)if(M[k]!==a[k])delete CL().dec['profile.marks.'+k];
   if(!Object.keys(M).length||!syncRec(out.profile))return out;
   out.profile=Object.assign({},out.profile,{marks:M});
   syncMarksShow(out.profile);

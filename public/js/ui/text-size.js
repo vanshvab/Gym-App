@@ -7,8 +7,10 @@
    puts back exactly what was written, so nobody who does not choose sees a difference, and a new rule needs nothing.
    Text up to 17 px grows whole; a headline or a large figure grows by as many px as 17 does: it is easy to read as it is.
    What does not grow: the bar of tabs (its label fills the pill), the bar over a workout (three figures and a button in
-   one line), the names a training day's card fits to itself, and the labels drawn inside a chart (its margins are cut to them). A rule for html[data-text] is meant for
-   the larger sizes already and is left alone. A size written on an element itself says
+   one line), the names a training day's card fits to itself, the labels drawn inside a chart (its margins are cut to
+   them), and on a phone narrower than 375 px the player of a running workout: it is drawn large to be read from the
+   handlebar, and fills that screen. A rule for html[data-text] is meant for the larger sizes already and is left alone.
+   A size written on an element itself says
    calc(28px + 17px*(var(--ts,1) - 1)). */
 const TEXT_SIZES={'':1,l:1.12,xl:1.25}, TEXT_FULL=17;
 const textGrow=(n,f)=>+(n+Math.min(n,TEXT_FULL)*(f-1)).toFixed(2);
@@ -20,9 +22,10 @@ function textRules(){
   if(TEXTRULES)return TEXTRULES;
   TEXTRULES=[];
   /* A `font` with a var() in it is read whole: its size has no value of its own yet. */
+  const narrow=typeof matchMedia==='function'&&matchMedia('(max-width:374px)').matches, keep=narrow?/nav\.tabbar|\[data-text\]|\.(plr|plt)(?![a-z])/:/nav\.tabbar|\[data-text\]/;
   const walk=function(list){
     for(const r of list){
-      if(r.style&&!/nav\.tabbar|\[data-text\]/.test(r.selectorText||''))(r.style.getPropertyValue('font-size')||!r.style.getPropertyValue('font')?['font-size','line-height']:['font']).concat(TEXT_TOKENS).forEach(function(k){
+      if(r.style&&!keep.test(r.selectorText||''))(r.style.getPropertyValue('font-size')||!r.style.getPropertyValue('font')?['font-size','line-height']:['font']).concat(TEXT_TOKENS).forEach(function(k){
         const v=r.style.getPropertyValue(k);
         if(/\dpx/.test(v))TEXTRULES.push([r.style,k,v,r.style.getPropertyPriority(k)]);
       });

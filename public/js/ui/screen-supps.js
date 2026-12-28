@@ -37,7 +37,7 @@ function suppCard(){
   suppCustom().forEach(function(c){
     const st=suppStock(c.id); if(!st||(!st.low&&st.left>0))return;
     h+='<button class="spwarn" onclick="suppOwn(\''+c.id+'\')">'+icon('warn',14)+'<span>'+
-      esc(st.left<=0?t('supp.card.out',{name:c.n}):t('supp.card.low',{name:c.n,d:st.days}))+'</span></button>';
+      esc(st.left<=0?t('supp.card.out',{name:c.n}):t('supp.card.low',{name:c.n,n:st.days}))+'</span></button>';
   });
   /* a red-flag symptom ticked today, two of a kind, losing weight fast */
   suppCustom().forEach(function(c){

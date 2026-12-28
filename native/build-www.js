@@ -5,7 +5,7 @@
    A copy of public/ with four differences, all made here, so the website's
    own files are not touched by the apps at all (test/native-shell.test.js):
      1. files only a website needs stay out (SKIP);
-     2. phone.js is the page's first script, with the site's address and the version;
+     2. phone.js and phone-ble.js (Bluetooth) are the page's first scripts, with the site's address and the version;
      3. the security policy, which the website gets as a header, is a <meta>,
         and it lets the app reach its server;
      4. `location.origin` in a link people share becomes the site's address:
@@ -37,9 +37,9 @@ async function build(out = path.join(__dirname, 'www')) {
   let html = fs.readFileSync(idx, 'utf8');
   html = once(html, '<link rel="manifest" href="manifest.webmanifest">', '');
   html = once(html, '<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + policy(CSP) + '">\n' +
-    '<script>window.OH_NATIVE=' + JSON.stringify({ site: SITE, version: version + (sha ? ' (' + sha + ')' : '') }) + '</script>\n<script src="phone.js"></script>');
+    '<script>window.OH_NATIVE=' + JSON.stringify({ site: SITE, version: version + (sha ? ' (' + sha + ')' : '') }) + '</script>\n<script src="phone.js"></script>\n<script src="phone-ble.js"></script>');
   fs.writeFileSync(idx, html);
-  fs.copyFileSync(path.join(__dirname, 'phone.js'), path.join(out, 'phone.js'));
+  for (const f of ['phone.js', 'phone-ble.js']) fs.copyFileSync(path.join(__dirname, f), path.join(out, f));
 
   let links = 0;
   (function walk(d) {

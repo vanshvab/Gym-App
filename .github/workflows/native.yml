@@ -8,7 +8,7 @@ name: native
 on:
   pull_request:
     branches: [main]
-    paths: ['native/**', '.github/workflows/native.yml', 'worker/headers.js', 'worker/native.js', 'public/js/core/store.js', 'public/js/ui/nav.js']
+    paths: ['native/**', '.github/workflows/native.yml', 'worker/headers.js', 'worker/native.js', 'public/js/core/store.js', 'public/js/ui/nav.js', 'public/js/domain/watch-workout.js', 'public/js/domain/garmin-workout.js', 'public/js/domain/workout-build.js', 'test/watch-workout.test.js']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Every ready workout made into Apple's own WorkoutKit types, by the very file the iPhone app is built from (docs/native.md).
+  # A Mac has WorkoutKit too, from macOS 15; a watch is not involved.
+  watch:
+    runs-on: macos-26-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node test/watch-workout.test.js --write "$RUNNER_TEMP/plans.json"
+      - run: swiftc -o "$RUNNER_TEMP/watch-check" native/ios/App/App/Watch/WatchPlan.swift native/ios/watch-check/main.swift
+      - run: '"$RUNNER_TEMP/watch-check" "$RUNNER_TEMP/plans.json"'
+      - name: the same and what puts it on the watch, against the iPhone's SDK, with iOS 16 as the oldest
+        run: >
+          xcrun -sdk iphoneos swiftc -typecheck -target arm64-apple-ios16.0 -Xfrontend -warn-long-expression-type-checking=2000
+          native/ios/App/App/Watch/WatchPlan.swift native/ios/App/App/Watch/WatchKeeper.swift
+
   ios:
     # GitHub had no free Apple-silicon Mac on 24 December 2026 (macos-26 three times, macos-15 once); the Intel ones wait in a queue of their own.
     runs-on: macos-26-intel
@@ -46,6 +63,10 @@ jobs:
         run: native/smoke/ios.sh
       - name: the release build for a real iPhone, unsigned
         run: native/ios/archive.sh 1 "$RUNNER_TEMP/App.xcarchive"
+      - name: an iPhone older than iOS 17 opens the app too (WorkoutKit is not there, so it may only be linked weakly)
+        run: |
+          otool -l "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app/App" | grep -B2 'WorkoutKit.framework' > "$RUNNER_TEMP/link.txt" || { echo 'WorkoutKit is not linked at all'; exit 1; }
+          cat "$RUNNER_TEMP/link.txt"; grep -q LC_LOAD_WEAK_DYLIB "$RUNNER_TEMP/link.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios, path: native/smoke/out, if-no-files-found: ignore }

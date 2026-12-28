@@ -24,7 +24,8 @@
                     worker/admin.js).
      billing_subs   a Pro subscription that has ended, BILL.keepYears (5) years
                     after the end of that year, its letters with it;
-     billing_events the numbers of Stripe's notifications, BILL.eventDays (90). */
+     billing_events the numbers of Stripe's notifications, BILL.eventDays (90)
+     pro_wait       a gift waiting for an address nobody signed in with, GIVE.waitDays (90). */
 import { AGE } from './age.js';
 import { COMPETE_BACK_DAYS } from './compete.js';
 import { MOD } from './moderation.js';
@@ -49,6 +50,7 @@ export async function retentionSweep(env, t, o) {
     ['DELETE FROM billing_msgs WHERE sub_id IN (SELECT id FROM billing_subs WHERE ended_at < ?1)', Date.UTC(new Date(t).getUTCFullYear() - BILL.keepYears, 0, 1)],
     ['DELETE FROM billing_subs WHERE ended_at < ?1', Date.UTC(new Date(t).getUTCFullYear() - BILL.keepYears, 0, 1)],
     ['DELETE FROM billing_events WHERE at < ?1', t - BILL.eventDays * DAY],
+    ['DELETE FROM pro_wait WHERE expires_at < ?1', t],
   ];
   const out = {};
   for (const [sql, arg] of lines) {

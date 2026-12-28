@@ -170,5 +170,7 @@ strings('nd',{
   ioNoteApp:  ['All your data lives only on this phone. Export a copy before you change phones.','Усі дані лежать лише на цьому телефоні. Роби експорт перед зміною телефона.'],
   fullApp:    ['Could not save: the phone’s storage for the app is full','Не вдалося зберегти: місце для застосунку на телефоні заповнене'],
   ioNote:     ['All your data lives only in this browser. Export a copy before you change phones.','Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.'],
+  /* in a toast whose button opens Import and export: two short lines, so the place is the button's */
+  ioBroken:   ['Undo that import, then import the file again','Скасуй той імпорт і додай файл ще раз'],
   ioWipe:     ['Erase data','Стерти дані'],
 });

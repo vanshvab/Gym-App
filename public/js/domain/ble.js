@@ -8,6 +8,8 @@
      blePower  Cycling Power Measurement 0x2A63      (Cycling Power 0x1818)
      bleBike   Indoor Bike Data 0x2AD2               (Fitness Machine 0x1826)
      bleCmd    Fitness Machine Control Point 0x2AD9 commands, bleReply its answers
+     bleFeat   Fitness Machine Feature 0x2ACC, blePowerRange 0x2AD8: what may be asked of it
+     bleStatus Fitness Machine Status 0x2ADA: what the machine did by itself
    No transport here. Safari on iPhone has no Web Bluetooth, so the bytes
    arrive later through one interface (the native app's bridge, or Web
    Bluetooth on Android and desktop) and are handed to these functions.
@@ -146,4 +148,20 @@ function bleReply(b){
   if(!(b instanceof Uint8Array)||b.length<3||b[0]!==0x80)return null;
   const op=Object.keys(BLE_OP).find(k=>BLE_OP[k]===b[1])||null, code=BLE_RES[b[2]]||'unknown';
   return{op:op,ok:code==='success',code:code};
+}
+
+/* What the machine lets an app set, the second four bytes of the Feature: {res, power, sim} */
+function bleFeat(b){
+  const r=bleRd(b); r.u32(); const f=r.u32(); if(r.bad)return null;
+  return{res:!!(f&0x0004),power:!!(f&0x0008),sim:!!(f&0x2000)};
+}
+/* {lo, hi} watts it can hold, null for a range that is none */
+function blePowerRange(b){
+  const r=bleRd(b), lo=r.s16(), hi=r.s16();
+  return r.bad||!(hi>0)||lo>hi?null:{lo:Math.max(0,lo),hi:hi};
+}
+/* 'reset' (the machine forgot what it was told) · 'key' (its safety key) · 'lost' (another app or the machine took the control); '' for the rest */
+function bleStatus(b){
+  if(!(b instanceof Uint8Array)||!b.length)return'';
+  return{0x01:'reset',0x03:'key',0xFF:'lost'}[b[0]]||'';
 }

@@ -34,8 +34,9 @@ strings('account',{
   go:         ['Delete account for good', 'Видалити акаунт назавжди'],
   again:      ['Send a new code', 'Надіслати новий код'],
   sent:       ['A new code is on its way.', 'Новий код уже в дорозі.'],
-  done:       ['Account deleted. Data on this phone stays — More → Import and export → Erase data.',
-               'Акаунт видалено. Дані на цьому телефоні лишились — стерти їх: «Інше → Імпорт і експорт → Стерти дані».'],
+  /* a toast's detail has two lines on the narrowest phone (test/more-review-faults.test.js measures it) */
+  done:       ['Account deleted', 'Акаунт видалено'],
+  doneSub:    ['Data on this phone stays. Erase it: More → Import and export', 'Дані на телефоні лишились. Стерти: Інше → Імпорт і експорт'],
   'err.code':   ['Wrong or expired code. Check the latest letter.', 'Код неправильний або застарів. Перевір найновіший лист.'],
   'err.locked': ['Too many wrong tries. Send a new code.', 'Забагато неправильних спроб. Надішли новий код.'],
   'err.wait':   ['A letter went out less than a minute ago. Wait a moment.', 'Лист надіслано менше хвилини тому. Зачекай трохи.'],

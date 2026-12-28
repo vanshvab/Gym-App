@@ -86,7 +86,7 @@ strings('access',{
   'd.where':      ['Also in', 'Також тут'],
 
   'sync.foot':    ['Every phone and computer you sign in on shows the same records. Turn it off and the copy on the server is deleted; this phone keeps its own.', 'Кожен телефон і компʼютер, де ти входиш, показує ті самі записи. Вимкнеш — копію на сервері видалено, телефон лишає свої.'],
-  'sync.sent':    ['Training, weight and measurements, the food diary, supplements, your profile and settings', 'Тренування, вага й заміри, щоденник їжі, добавки, профіль і налаштування'],
+  'sync.sent':    ['Training, injuries and illness, sleep, heart rate and other watch data, body, food, supplements and medicines, your profile and settings', 'Тренування, травми й хвороби, сон, пульс та інші дані годинника, тіло, їжа, добавки й ліки, профіль і налаштування'],
   'sync.to':      ['The OVERHUMAN server at Cloudflare. Never sold, never used for ads', 'Сервер OVERHUMAN у Cloudflare. Не продається й не йде на рекламу'],
   'sync.kept':    ['The copy, for as long as this is on', 'Копія — доки це увімкнено'],
 

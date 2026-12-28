@@ -34,8 +34,7 @@ function viewMe(){
     (signedIn()?'<button class="iconbtn mehbring" aria-label="'+esc(t('morefr.bring'))+'" onclick="event.stopPropagation();bringOpen()">'+icon('userPlus',22)+'</button>':'')+
     '<button class="iconbtn mehgear" aria-label="'+esc(tr('Налаштування'))+'" onclick="event.stopPropagation();setSheet()">'+icon('settings',22)+'</button></div>';
   h+='<div class="mestats">'+
-    '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
-    '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
+    acbNum('profile.stWorkouts',ST.sessions.length)+acbNum('profile.stWeeks',streak)+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
   /* signed out: Sign in, first thing under the name; then the partner programme and Friends (ui/more-friends.js) */
@@ -138,13 +137,18 @@ const setBody=g=>'<div class="setpage">'+stPage(g)+'</div>';
 /* Signed in, and the account's copy has not been here yet: 'now' while it is on its way, 'late' when it could not come.
    An empty profile is not shown as the person's own meanwhile (Ivan, 24 Dec: «No name» right after signing in). */
 function idComing(){return!signedIn()||CL().rev?'':LANDING||(syncAllowed()&&SYNCING)?'now':syncAllowed()?'late':''}
+/* What notifications are at, in one word: the row in Settings and the row in Access and privacy (ui/screen-access.js)
+   both say this. Blocked by the phone is not the same as switched off here. */
+function notifValue(){
+  const ps=typeof pushState==='function'?pushState():'none';
+  return t(ps==='on'?(notifPrefs().quiet.on?'set.nQuietOn':'set.on'):{denied:'set.nBlocked',home:'set.nHomeV',none:'set.nNoneV'}[ps]||'set.off');
+}
 function viewSettings(){
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
   const me=uiRow({cls:'st-me',raw:true,pic:avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase()),label:!nm&&idComing()==='now'?uiWaitIn(t('profile.coming')):meNamed(esc(nm||t('profile.askName'))),
     sub:esc(acc&&acc.email?acc.email:t('set.notIn')),end:acc?'':signDotHtml(),onclick:'idSheet()',chev:true,attr:'id="p_me"'});
   const admin=typeof adminItem==='function'?adminItem():'';
-  const ps=typeof pushState==='function'?pushState():'none';
-  const nv=t(ps==='on'?(notifPrefs().quiet.on?'set.nQuietOn':'set.on'):{denied:'set.nBlocked',home:'set.nHomeV',none:'set.nNoneV'}[ps]||'set.off');
+  const nv=notifValue();
   const conn=[stRow({ic:'share',label:t('set.conn'),onclick:'connectOpen()',attr:'id="p_conn"'})];
   const thN={'':'set.themeSys',dark:'set.themeDark',light:'set.themeLight'}[ST.settings.theme||''];
   /* signed out: Sign in, first thing (main, #320) */

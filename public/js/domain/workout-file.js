@@ -88,9 +88,15 @@ const WOF_STEP={messageIndex:[254,WOF_U16],intensity:[7,WOF_ENUM],durationType:[
 const WOF_FILE={type:[0,WOF_ENUM],manufacturer:[1,WOF_U16],product:[2,WOF_U16],serialNumber:[3,WOF_U32Z],timeCreated:[4,WOF_U32]};
 /* @source S278 */
 const WOF_WORKOUT={sport:[4,WOF_ENUM],numValidSteps:[6,WOF_U16]};
+/* A swim says that it is one in a pool, and how long the pool is, in centimetres, metric: without them a watch cannot tell it
+   from open water. @source S278 */
+const WOF_POOL=Object.assign({subSport:[11,WOF_ENUM],poolLength:[14,WOF_U16],poolLengthUnit:[15,WOF_ENUM]},WOF_WORKOUT), WOF_LAP_SWIM=17, WOF_POOLS=[25,50];
+/* Standing at the wall is a rest to a Garmin, not an easy swim. @source S278 */
+const WOF_REST=1, WOF_RECOVER=4;
 /* File type "workout"; the maker number kept for software with none of its own. @source S278 */
 const WOF_TYPE_WORKOUT=5, WOF_MAKER_DEV=255;
-/* {bytes, file, stairs?} or {err, need?} as gwCardio says; stairs: a ramp is in it as level steps: 'thr' is a target whose threshold is not set. now: ms. */
+/* {bytes, file, stairs?} or {err, need?} as gwCardio says; stairs: a ramp is in it as level steps: 'thr' is a target whose threshold is not set. now: ms;
+   pool: metres of the pool a swim is for, 25 unless said. */
 function wofFit(w,date,o){
   o=o||{};
   const g=gwCardio(w,date); if(!g.model)return g;
@@ -112,7 +118,9 @@ function wofFit(w,date,o){
   };
   const at=Math.round(now/1000)-FIT_EPOCH;
   message(0,0,WOF_FILE,[{type:WOF_TYPE_WORKOUT,manufacturer:WOF_MAKER_DEV,product:0,serialNumber:at,timeCreated:at}]);
-  message(1,26,WOF_WORKOUT,[{sport:GW_FIT_SPORT[g.model.sport],numValidSteps:steps.length}],[8,nm]);
+  const swim=g.model.sport==='swim', head={sport:GW_FIT_SPORT[g.model.sport],numValidSteps:steps.length};
+  if(swim)steps.forEach(function(s){if(s.intensity===WOF_RECOVER&&s.customTargetValueLow==null)s.intensity=WOF_REST});
+  message(1,26,swim?WOF_POOL:WOF_WORKOUT,[swim?Object.assign({subSport:WOF_LAP_SWIM,poolLength:(o.pool||WOF_POOLS[0])*100,poolLengthUnit:0},head):head],[8,nm]);
   message(2,27,WOF_STEP,steps);
   const u8=new Uint8Array(14+out.length+2), v=new DataView(u8.buffer);
   u8[0]=14;u8[1]=0x20;v.setUint16(2,2100,true);v.setUint32(4,out.length,true);u8.set([0x2e,0x46,0x49,0x54],8);

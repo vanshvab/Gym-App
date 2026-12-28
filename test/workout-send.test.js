@@ -49,10 +49,14 @@ const is=(a,b)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw ne
       await plan('bike','vo2');await ev(()=>{window._no=1;wsPlace('c','zwift')});await wait();await tap('.sheet .k-btn','Share the file');is(await ev(()=>[_sh,!!SHEET]),['Hills 5 3.zwo',true]);
       await ev(()=>{window._no=0});await tap('.sheet .k-btn','Share the file');is(await ev(()=>!!SHEET),false);await ev(()=>{window.matchMedia=_mm});
     });
-    await t('a run offers a Garmin only; a swim offers nothing',async()=>{
+    await t('a run offers a Garmin only; a swim too, for the pool it is swum in',async()=>{
       await plan('run','endurance');await ev(()=>{ST.thr={r:{id:'r',kind:'pace',sport:'run',v:300,from:'2026-01-01',at:1,src:'typed',off:false}}});await tap('.k-row','Send to…');const s=await sheetText();must(/NewFiles/.test(s)&&/Download/.test(s)&&!/Another place/.test(s),s);
       await ev(()=>{viewSet('send.to','zwift')});await file('Download the file');is(await ev(()=>viewOf('send.to','')),'zwift');
-      await plan('swim','endurance');must(!(await ev(()=>document.querySelector('#view').textContent.includes('Send to'))),'offered for a swim');
+      /* The pool's length stands in the file in centimetres, low byte first: 25 m = 2500 = C4 09, 50 m = 5000 = 88 13. */
+      await plan('swim','endurance');await ev(()=>{ST.thr={s:{id:'s',kind:'css',sport:'swim',v:1.2,from:'2026-01-01',at:1,src:'typed',off:false}}});await tap('.k-row','Send to…');const q=await sheetText();must(/Pool Swim/.test(q)&&/Your pool/.test(q)&&!/Another place/.test(q),q);
+      const m25=Buffer.from([0xC4,0x09]),m50=Buffer.from([0x88,0x13]);
+      const a=(await file('Download the file')).body;is([a.includes(m25),a.includes(m50)],[true,false]);
+      await tap('.sheet button','50 m');const b=(await file('Download the file')).body;is([b.includes(m25),b.includes(m50)],[false,true]);
     });
     await t('no error on the page',()=>is(P.errors,[]));
   }catch(e){fail++;console.log('FAIL '+e.stack)}

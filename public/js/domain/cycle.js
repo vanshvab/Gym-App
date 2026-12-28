@@ -10,15 +10,15 @@
    - A cycle is the gap from one first day to the next.
    - Gaps that are not cycles are left out of the average, never averaged in:
        under 15 days  — a second entry for the same bleed, or spotting;
-       over 90 days   — months without logging (the real Period Calendar
-                        backup in test/fixtures/real has gaps of 794 and 615);
+       over 90 days   — months without logging (the Period Calendar
+                        backup in test/fixtures/made has gaps of 314 and 125);
        a pregnancy    — the source marked it;
        ≥ 1.75 × the person's usual length — two cycles with the first day
                         between them not logged ('missed'). Usual is the
                         median of the others with 4+ cycles, the shortest of
                         them with 2–3, and 28 days with one (audit C5: first
-                        days 19 Dec, 21 Jan, 22 Mar with 17 Feb not logged
-                        gave 33 and 61, a ±75-day range). A real long cycle in
+                        days 10 May, 16 Jun, 22 Aug with 21 Jul not logged
+                        gave 37 and 67, a range of months). A real long cycle in
                         a 28-day person (40) stays; a missed entry (56) goes.
                         The person can say it was one real cycle; then it
                         counts (`real` on its first day).

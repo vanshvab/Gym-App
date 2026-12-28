@@ -344,7 +344,7 @@ function stratDesign(){
     [['Білок',y.p,c.p+' г'],['Жири',y.f,c.f+' г'],['Вуглеводи',y.c,c.c+' г']].forEach(function(r){
       if(!r[1])return;
       mx+='<div class="sxrow"><b>'+esc(tr(r[0]))+' · '+esc(r[2])+'</b><p>'+esc(r[1].text&&r[1].text[0]?r[1].text[0]:'')+'</p>'+
-        '<span>'+esc((r[1].calc||'')+(r[1].src&&r[1].src.length?' · '+r[1].src.map(function(k){return DIET_SRC[k]||''}).join(' · '):''))+'</span></div>';
+        '<span>'+esc((r[1].calc||'')+(r[1].src&&r[1].src.length?' · '+dietSrcLine(r[1].src):''))+'</span></div>';
     });
   }
   const i3=sx('Макроси',g.p?fmtNum(fnum(g.p))+' Б · '+fmtNum(fnum(g.f))+' Ж · '+fmtNum(fnum(g.c))+' В':'—',
@@ -432,7 +432,7 @@ function stratInputs(){
     todo.map(stratSrc).join('')+
     (ready.length?'<details class="mdone"><summary>'+esc(t('food.modelDone',{list:ready.map(function(x){return t(x.title)}).join(', ')}))+'</summary>'+
       '<div class="mdoneb">'+ready.map(stratSrc).join('')+'</div></details>':'')+
-    (!measured&&!r.ok?'<p class="tiny muted">'+esc(tr('Швидше: перенеси історію з MacroFactor чи Garmin у «Більше → Імпорт і дані» — тоді цілі будуть одразу. Або задай їх вручну.'))+'</p>':'')+
+    (!measured&&!r.ok?'<p class="tiny muted">'+esc(t('food.modelFaster'))+'</p>':'')+
     '</div></div>';
   return h;
 }

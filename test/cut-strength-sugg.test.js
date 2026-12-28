@@ -1,15 +1,15 @@
 /* OVERHUMAN — strength falling on a cut, offered in Food's Suggested changes (feature A, the card's logic)
    Ivan, 21 Dec: «Окей, тоді так і робимо» (variant 2: Food's Suggested changes). Rule S146.
 
-   Real data, as test/learn-cut.test.js: the owner's Hevy history (145 workouts) and his real
+   Real data, as test/learn-cut.test.js: the owner's Hevy history (145 workouts) and made-up
    weigh-ins placed so the last one is on 1 Nov 2025; a recommended cut (0.5–0.75 % a week) from
    1 Oct. The clock of the whole domain is set to 1 Nov 2025 12:00, so "today" is that day.
 
    Worked by hand:
      lifts down: barbell row, seated cable row, one-arm dumbbell row — 3 of 6 main lifts.
      weeks: the earliest of the 6 sessions liftTrend compares for those three, to 1 Nov, in weeks.
-     pace: the least-squares slope of the weigh-ins of the 21 days, −0.199 kg a day = −1.39 kg a week;
-           as a share of the weight trend (the weigh-in regression's own kg) −1.39 / kg × 100.
+     pace: the least-squares slope of the weigh-ins of the 21 days, −0.188 kg a day = −1.32 kg a week;
+           as a share of the weight trend (the weigh-in regression's own kg) −1.32 / kg × 100.
      the step: recommended 0.5–0.75 % → cautious 0.25–0.5 %.
    Apply writes the phase through startPhase (preset 'slow', pct 0.375), journals why with
    phaseNote, and is quiet for 21 days after (the pace is a 21-day slope). Not now is quiet a week.
@@ -41,7 +41,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),(m?m+': ':'')+JSON.st
 
 A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
 const SESS=JSON.stringify(A.ST.sessions);
-const BW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8')).weighins;
+const BW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8')).weighins;
 const ASOF='2025-11-01';
 function fresh(o){
   o=o||{};

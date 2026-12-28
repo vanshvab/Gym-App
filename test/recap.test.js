@@ -186,7 +186,7 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
       const s=await show('gym');ok(/^.*1 workout in the month 1.run\./.test(s.replace(/\u00a0/g,' ')),s);is(await ev(()=>document.querySelectorAll('.rc-t.on').length),1,'the run on the calendar')});
     await with_(BARE,async()=>{is([(await R()).screens,await ev(()=>recapDue()),await ev(()=>recapMonths())],[[],null,[]]);
       await ev(()=>{TAB='prog';NAV=[];render()});ok(!await pg.$('.rcopen'),'a card for an empty month');
-      await ev(()=>{NAV=[{screen:'recap',params:{ym:'2026-12'}}];render()});ok(await pg.$('#view .k-back'),'an empty month has no way back')});
+      await ev(()=>{NAV=[{screen:'recap',params:{ym:'2026-12'}}];render()});ok(await pg.$(':is(#view,#pinhost) .k-back'),'an empty month has no way back')});
   });
   await t('someone under 18 sees no weight: not in the story, the numbers or the picture',async()=>{
     await with_("ST.profile.born=2010",async()=>{must(await ev(()=>ageMinorNow()),'the profile is not read as a minor');

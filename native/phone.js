@@ -110,6 +110,9 @@
   css.textContent = '.signin [onclick="authGoogle()"]{display:none}';
   document.head.appendChild(css);
 
+  /* What only this shell can do for the pages (docs/team/specs/store-shell.md). The watch: iOS 17 and later. */
+  if (P.WatchWorkouts) window.OverhumanShell = Object.assign(window.OverhumanShell || {}, { watch: { sync: o => P.WatchWorkouts.sync(o) } });
+
   window.addEventListener('load', function () {
     if (typeof APPVER !== 'undefined') { APPVER = N.version; const el = document.getElementById('appver'); if (el) el.textContent = N.version }
     bars();

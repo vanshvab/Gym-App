@@ -9,6 +9,8 @@ strings('train',{
   lbStim:    ['Stim. reps', 'Стим. повт.'],
   lbFinish:  ['Finish', 'Завершити'],
   setRemoved: ['Set {n} removed', 'Сет {n} прибрано'],
+  /* under the weekly volume: the neck's limits are ours, there is nothing published to lean on */
+  neckNote:   ['* There is no common guideline for the neck, so this is a cautious ceiling.', '* Для шиї поширеного орієнтира немає, тож це обережна стеля.'],
   /* the list under the days on the Training tab */
   manage:       ['Manage', 'Керування'],
   /* the Activity card */
@@ -585,7 +587,7 @@ strings('deload',{
 
 /* activities: the history sheet with nothing in it (ui/screen-activities.js) */
 strings('acts',{
-  none: ['No activities yet. Strength sessions live on the Training tab; here go runs, rides, swims, walks — logged by hand or brought in from Garmin.', 'Активностей ще немає. Силові — на вкладці «Тренування»; тут біг, вело, плавання, ходьба — записані вручну або з Garmin.'],
+  none: ['No activities yet. Strength sessions live in Sport → Gym; here go runs, rides, swims, walks — logged by hand or brought in from Garmin.', 'Активностей ще немає. Силові — у «Спорт → Зал»; тут біг, вело, плавання, ходьба — записані вручну або з Garmin.'],
   add:  ['Log an activity', 'Записати активність'],
   srcFile: ['File', 'Файл'],
   /* one activity, the week card, the triathlon card (audit F10, F15, F16, U17, U25) */

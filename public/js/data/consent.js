@@ -15,8 +15,13 @@
    can ask again. sync '2' (20 Dec): the copy's list no longer has the cycle,
    which stays on the phone until its own question, `cycle`, is answered yes
    (GDPR Art. 9 explicit consent; Ivan and the coordinator, 20 Dec —
-   docs/legal-questions.md 5a). core/private.js privLocal reads the two. */
-const CONSENT_V={sync:'2',ai:'1',cycle:'1',gear:'1'};
+   docs/legal-questions.md 5a). core/private.js privLocal reads the two.
+   sync '3' (28 Dec): the list names every kind of data the copy holds (domain/copy-list.js), and a yes to '1' or '2' is
+   asked again. */
+const CONSENT_V={sync:'3',ai:'1',cycle:'1',gear:'1'};
+/* A yes to the copy given before the list named everything it holds: asked once more. The copy stays meanwhile;
+   a no deletes it, as always. Raising CONSENT_V.sync is all it takes to ask again. */
+function syncAskAgain(){const c=consentOf('sync');return!!(c&&c.granted&&!(+c.v>=+CONSENT_V.sync))}
 function consentOf(kind){const c=CL().consent;return c?c[kind]:undefined}
 function consentOk(kind){const c=consentOf(kind);return !!(c&&c.granted)}
 /* The account's answers, read into this device. A reply without both answers

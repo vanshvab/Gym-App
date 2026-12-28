@@ -16,7 +16,7 @@ const WIPE_KINDS=['work','plans','food','water','body','photos','cycle','supps',
 const WIPE_STATE={
   v:'*',cloud:'*',gone:'*',stamps:'*',synclog:'*',imports:'*',forms:'*',wiped:'*',
   sessions:'work',draft:'work',draftIn:'work',activities:'work',extGone:'work',mind:'work',oddOk:'work',exNotes:'work',recap:'work',weekly:'work',thr:'work',learn:'work',
-  mesos:'plans',planDraft:'plans',impDraft:'plans',plans:'plans',stw:'plans',cal:'plans',prep:'plans',customEx:'plans',exOv:'plans',exAliases:'plans',
+  mesos:'plans',planDraft:'plans',impDraft:'plans',plans:'plans',stw:'plans',cal:'plans',calSent:'plans',prep:'plans',customEx:'plans',exOv:'plans',exAliases:'plans',
   food:'food',phlog:'food',water:'water',supps:'supps',cycle:'cycle',daily:'watch',sleepFix:'watch',soreLog:'pain',injuries:'pain',gear:'gyms',
   profile:{bw:'body',ms:'body',bf:'body',bfAi:'body',goalW:'body',bp:'photos',inj:'pain',limb:'pain',injBack:'pain',events:'pain',marks:'pain',
     gym:'gyms',gyms:'gyms',gymCur:'gyms',lm:'work',lmSet:'work',exNote:'work',swapRun:'work','*':'me'},
@@ -38,9 +38,9 @@ const WIPE_FORMS={se:'work',slog:'work',srun:'work',cm:'me',checkin:'food',me:'f
 /* Outside the state: localStorage and sessionStorage keys, databases, and the pictures' database by the start of the name.
    'all' goes with "Everything" and with nothing less: the state itself, and a copy of it that could not be read. */
 const WIPE_KEYS={'overhuman.v1':'all','overhuman.v1.broken':'all','meso.v1':'all','overhuman.private.v1':'cycle','overhuman.gymplaces.v1':'gyms','overhuman.gear.v1':'gyms',
-  'overhuman.photos.give':'photos','overhuman.seen.v1':'me','overhuman.ui':'me','overhuman.tabs':'me','overhuman.doclang':'me','overhuman.claudeask':'me','oh_research_cid':'me','overhuman.swreload':'me'};
+  'overhuman.photos.give':'photos','overhuman.seen.v1':'me','overhuman.ui':'me','overhuman.tabs':'me','overhuman.doclang':'me','overhuman.claudeask':'me','oh_research_cid':'me','overhuman.swreload':'me','overhuman.sensors':'me'};
 const WIPE_DBS={'overhuman-photos':'*','overhuman-sounds':'me'};
-const WIPE_PICS={'bp-':'photos','ride:':'rides','gym-':'gyms','gear-':'gyms','dish:':'food','ava-':'me','avabig-':'me','w_':'work'};
+const WIPE_PICS={'bp-':'photos','ride:':'rides','live:':'work','gym-':'gyms','gear-':'gyms','dish:':'food','ava-':'me','avabig-':'me','w_':'work'};
 const wipePicKind=id=>{const k=Object.keys(WIPE_PICS).find(p=>String(id).indexOf(p)===0);return k?WIPE_PICS[k]:'all'};
 
 /* The kind of a place in the state, 'profile.bw' or 'food.log'. */

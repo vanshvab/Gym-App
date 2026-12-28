@@ -99,7 +99,7 @@ function viewAccess(){
     if(fr.length)g.push(stGroup(t('access.g.friends'),fr));
   }
   const ph=[];
-  if(s&&typeof pushState==='function')ph.push(stRow({ic:'bell',label:t('access.notif'),value:accOnOff(pushState()==='on'),onclick:'notifSheet()'}));
+  if(s&&typeof pushState==='function')ph.push(stRow({ic:'bell',label:t('access.notif'),value:notifValue(),onclick:'notifSheet()'}));
   ph.push(stRow({ic:'locate',label:t('access.geo'),value:accPermV('geo'),onclick:"go('accDet',{k:'geo'})"}));
   ph.push(stRow({ic:'camera',label:t('access.cam'),value:accPermV('cam'),onclick:"go('accDet',{k:'cam'})"}));
   g.push(stGroup(t(osKind()==='iphone'?'access.g.phone':'access.g.device'),ph,t(ACC_OS[osKind()][0])));

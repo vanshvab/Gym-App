@@ -121,7 +121,7 @@ const OLD=[{type:'bike',dist:10,dur:30,date:'2026-12-01'}];
   });
   for(const lang of ['uk','en'])await t('A1 ['+lang+'] no muscle name is cut off without an ellipsis, and the full name is one tap away',async function(){
     const p=await boot({lang,seed:'lifter',clock:CLOCK,state:"ST.settings.newDesign=true;NAV=[];TAB='prog'"});probes.push(p);
-    await p.screen("TAB='prog'",'.vclab');
+    await p.screen("TAB='prog'",'#progvol');
     const r=await p.page.evaluate(()=>{
       const keys=Object.keys(MUS).filter(k=>lm(k));
       document.querySelector('#view').innerHTML=tr(volChart({},{},keys));

@@ -27,10 +27,11 @@
    `--rebaseline` rewrites the list (only when Ivan agrees). */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const {SCREENS:SWEEP_SCREENS,SHEETS:SWEEP_SHEETS}=require('./sweep.js');
+const {SCREENS:SWEEP_SCREENS,SHEETS:SWEEP_SHEETS,SFC_END}=require('./sweep.js');
 const DFILL=require('./day-fill-seed.js');
 const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'a11y-lint.baseline.json');
+const {RC_UNDO,CK_UNDO,WA_UNDO,CREW_SCREENS,CREW_SHEETS,CREW_OFF}=require('./layout-lint.test.js');
 const REPORT=process.argv.includes('--report'),REBASE=process.argv.includes('--rebaseline'),PRUNE=process.argv.includes('--prune');
 /* A fixed afternoon, as in layout-lint: what shows depends on the clock. */
 const CLOCK='2026-12-05T14:00:00+01:00';
@@ -48,6 +49,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     ...require('./recap-seed.js').SCREENS,
     ...require('./year-plan-seed.js').SCREENS,
     ...require('./periods-seed.js').SCREENS,
+    ...require('./vol-seed.js').SCREENS.filter(x=>!/first|cols/.test(x.id)),
     ...require('./start-plan-seed.js').SCREENS,
     {id:'history',  go:"NAV=[{screen:'history'}]"},
     {id:'day',      go:"NAV=[{screen:'day'}]"},
@@ -69,6 +71,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,sheet:true,go
 /* Runs inside the page. Returns [{c, s, d}]. */
 function A11Y(o){
   const out=[],root=(o.root&&document.querySelector(o.root))||document.getElementById('view');
+  /* the screen's Back stands beside the page (#pinhost, ui/kit.js) and is that screen's */
+  const all=q=>[...root.querySelectorAll(q),...(root.id==='view'?document.querySelectorAll('#pinhost '+q.split(',').join(',#pinhost ')):[])];
   const cs=(e,p)=>getComputedStyle(e,p||null);
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;
     for(let p=e;p&&p!==document;p=p.parentElement){const c=cs(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.02)return false}return true};
@@ -132,21 +136,33 @@ function A11Y(o){
     if(e.placeholder&&!e.disabled){const pc=parse(cs(e,'::placeholder').color), bg=behind(e);
       if(pc&&bg){const r=ratio(over(pc,bg),bg);if(r<4.5-0.005)out.push({c:'placeholder',s:sel(e),d:r.toFixed(2)})}}
   });
-  root.querySelectorAll('button,a[href],[role=button],[role=switch],[role=tab],[role=checkbox],[role=link]').forEach(e=>{
+  all('button,a[href],[role=button],[role=switch],[role=tab],[role=checkbox],[role=link]').forEach(e=>{
     if(skip(e)||!vis(e))return;
     if(!name(e))out.push({c:'name',s:sel(e),d:'read as just "'+(e.getAttribute('role')||e.tagName.toLowerCase())+'"'});
   });
-  root.querySelectorAll('[onclick]').forEach(e=>{
+  all('[onclick]').forEach(e=>{
     if(skip(e)||!vis(e)||/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY)$/.test(e.tagName)||e.getAttribute('role'))return;
     out.push({c:'click-div',s:sel(e),d:'tapped, but not a button to VoiceOver'});
   });
   return out;
 }
 
+const THEMES=['dark','light'], LANGS=['uk','en'];
+/* Everything the lint draws, in its order: the screens, the sheets, then the Feed signed in, Find athletes and the
+   one-time visibility sheet (layout-lint's own entries). */
+const LIST=SCREENS.concat(SHEETS,CREW_SCREENS,CREW_SHEETS.map(x=>Object.assign({sheet:true},x)));
+/* In PARTS runs of about the same length (a file each: this one is part 1), as layout-lint. In one piece it took 8-12
+   minutes on GitHub, so its time limit stood past the job's 25 minutes: a hang would have cut the job off with no test
+   named (28 Dec, #701, #709). Every entry is in exactly one part (test/a11y-lint-parts.test.js), and each part draws
+   its entries in both themes and both languages. */
+const PARTS=5;
+function partOf(n){const at=i=>Math.round(LIST.length*i/PARTS);return LIST.slice(at(n-1),at(n))}
 let pass=0,fail=0;
 function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
-module.exports={A11Y};
-if(require.main===module)(async()=>{
+async function main(part){
+  const list=partOf(part), ids=new Set(list.map(x=>x.id));
+  /* A line of the list is judged by the part that draws its screen; one whose screen is in no part is part 1's. */
+  const mine=k=>{const id=k.split('|')[0];return ids.has(id)||part===1&&!LIST.some(x=>x.id===id)};
   let P;
   try{P=await boot({lang:'uk',seed:'lifter',clock:CLOCK,page:{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
@@ -155,11 +171,14 @@ if(require.main===module)(async()=>{
      same text passed on one run and failed on the next. What is judged is the
      settled screen, so nothing moves while it is measured. */
   await pg.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});
-  const found={};let drawn=0;
-  for(const theme of ['dark','light'])for(const lang of ['uk','en']){
-    /* the Feed signed in, Find athletes and the one-time visibility sheet (layout-lint's own entries) */
-    const LL=require('./layout-lint.test.js');
-    for(const S of SCREENS.concat(SHEETS,LL.CREW_SCREENS,LL.CREW_SHEETS.map(x=>Object.assign({sheet:true},x)))){
+  const found={},shut=[];let drawn=0;
+  /* Every pass starts from the state the first one started from, as in layout-lint: a screen is not judged by what
+     the others of its part left behind. */
+  await pg.evaluate(()=>{window.__ST0=JSON.stringify(ST)});
+  for(const theme of THEMES)for(const lang of LANGS){
+    await pg.evaluate(function(u){eval(u)},RC_UNDO+CK_UNDO+WA_UNDO+SFC_END);
+    await pg.evaluate(()=>{ST=JSON.parse(window.__ST0)});
+    for(const S of list){
       try{
         await pg.evaluate(function(a){
           eval(a.off);
@@ -168,8 +187,8 @@ if(require.main===module)(async()=>{
           ST.settings.lang=a.lang;ST.settings.theme=a.theme;applyTheme();
           window.__bodyn=a.nd?BODYN:null;      // the new design's body maps must not shift the next pass's #bm ids
           ST.settings.newDesign=false;eval(a.go);if(!a.sheet)render();      // every entry starts in the classic design; the new design's own entries turn it on
-        },{lang,theme,go:S.go,off:LL.CREW_OFF,sheet:!!S.sheet,nd:S.id.indexOf('nd-')===0});
-        if(S.sheet&&!(await pg.$('#scrim .sheet')))continue;      // cannot open on the fixture
+        },{lang,theme,go:S.go,off:CREW_OFF,sheet:!!S.sheet,nd:S.id.indexOf('nd-')===0});
+        if(S.sheet&&!(await pg.$('#scrim .sheet'))){shut.push(S.id+' '+theme+'/'+lang);continue}
         await pg.waitForTimeout(120);
         const root=S.sheet?'#scrim':(await pg.$('.srch'))?'.srch':null;
         const v=await pg.evaluate(function(o){return window.__A11Y(o)},{root});
@@ -183,15 +202,17 @@ if(require.main===module)(async()=>{
   const keys=Object.keys(found).sort();
   if(REPORT){let cur='';keys.forEach(k=>{const [s,c,sl]=k.split('|');if(s!==cur){cur=s;console.log('\n## '+s)}console.log('  '+c.padEnd(12)+sl+'   ('+found[k]+')')});
     const by={};keys.forEach(k=>{const c=k.split('|')[1];by[c]=(by[c]||0)+1});console.log('\nby check:',JSON.stringify(by),' total',keys.length,' renders',drawn)}
-  if(REBASE){fs.writeFileSync(BASE,JSON.stringify(keys,null,1)+'\n');console.log('baseline written: '+keys.length)}
-  const base=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
+  const lines=()=>fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[], others=lines().filter(k=>!mine(k));
+  if(REBASE){fs.writeFileSync(BASE,JSON.stringify(others.concat(keys).sort(),null,1)+'\n');console.log('baseline written: '+keys.length)}
+  const all=lines(), base=all.filter(mine);
   /* The new design's screens ('nd-…') draw today's blocks: a violation already listed
      for the block under its old screen is the block's own, not new (as in layout-lint). */
   const tailOf=k=>k.slice(k.indexOf('|')).replace(/#bm\d+/g,'#bm');
-  const known=new Set(base.map(tailOf));
+  const known=new Set(all.map(tailOf))   /* the old screen may be in another part */;
   let fresh=keys.filter(k=>base.indexOf(k)<0&&!(k.indexOf('nd-')===0&&known.has(tailOf(k)))),gone=base.filter(k=>keys.indexOf(k)<0);
-  if(PRUNE&&gone.length){fs.writeFileSync(BASE,JSON.stringify(base.filter(k=>keys.indexOf(k)>=0),null,1)+'\n');console.log('pruned '+gone.length);gone=[]}
-  await t('it drew the screens (both themes, both languages)',async()=>{if(drawn<4*SCREENS.length)throw new Error('only '+drawn+' renders')});
+  if(PRUNE&&gone.length){fs.writeFileSync(BASE,JSON.stringify(others.concat(base.filter(k=>keys.indexOf(k)>=0)).sort(),null,1)+'\n');console.log('pruned '+gone.length);gone=[]}
+  await t('it drew every one of its '+list.length+' screens and sheets (both themes, both languages)',async()=>{/* every entry in every theme and language: a sheet that no longer opens is not measured (all 538 drew on 28 Dec) */
+    const want=THEMES.length*LANGS.length*list.length;if(!want||drawn!==want)throw new Error(drawn+' renders of '+want+(shut.length?'; did not open: '+shut.join(', '):''))});
   await t('no screen has an accessibility violation that is not already on the list',async()=>{
     if(fresh.length)throw new Error(fresh.length+' new:\n    '+fresh.map(k=>k+'  ('+found[k]+')').join('\n    '));
   });
@@ -202,4 +223,6 @@ if(require.main===module)(async()=>{
   if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
-})();
+}
+module.exports={A11Y,main,PARTS,partOf,LIST,SCREENS,SHEETS,THEMES,LANGS};
+if(require.main===module)main(1);

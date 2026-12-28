@@ -92,7 +92,7 @@ async function main(part){
   });
   /* Signed in, sync consented, and the account seeded from this device. */
   await pg.evaluate(()=>{CL().token='t';CL().user={id:1,email:'lifter@example.com',handle:'lifter'};
-    CL().consent={sync:{granted:true,at:Date.now(),v:'1'}};save()});
+    CL().consent={sync:{granted:true,at:Date.now(),v:CONSENT_V.sync}};save()});
   const idle=async()=>{
     for(let i=0;i<60;i++){
       const busy=await pg.evaluate(()=>!!(SYNCING||PULSEBUSY||(typeof GBUSY!=='undefined'&&GBUSY)));
@@ -180,7 +180,7 @@ async function main(part){
      Health. The background runs between the typing and
      the tap on Record; then the page is reloaded for real. */
   /* The sweep's cycle screens gave this person a cycle (sweep.js CYCLE_ON:
-     13 real period starts), and since the cycle's own consent (#222, 21 Dec) every start asks
+     13 period starts), and since the cycle's own consent (#222, 21 Dec) every start asks
      whether the account may keep it too, in a sheet over the screen. The
      reload in the cases below is such a start: left unanswered, the question
      opened over Health and the tap on the weight field met the sheet (CI red

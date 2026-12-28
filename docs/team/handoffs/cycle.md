@@ -12,7 +12,7 @@ Ivan: «цикл повинен ще перевіритись… дуже пот
   and is never under her own; learning starts at the FIRST full cycle (`model.half != null`; `personal` still means two).
   Ovulation = cycle day `len − luteal` (was a day late); after a measured sign the period is `luteal + 1` days on.
   Her own luteal phase is learned from past cycles with a positive LH test or a BBT shift (`cycMeasured`, `cycOvOf`).
-- `test/cycle.bench.js` measures it (simulated people from published figures, labelled; the real fixture walked forward).
+- `test/cycle.bench.js` measures it (simulated people from published figures, labelled; the fixture walked forward).
   Write-up with the before/after table, sources and limits: `docs/science/cycle-prediction.md`.
 - `screen-cycle.js` line of `cycleMarksSheet`: the sheet's "average length" follows the forecast from the first cycle.
   `strings/cycle.js` (shared file): `fcPersonal` reworded to say what the forecast now does.
@@ -66,12 +66,12 @@ Ivan approved the fixes; Ivan decided C10 («дані цифри ми перен
   `cycBbtShift`. Test: `test/cycle.test.js` (3000 generated histories vs an independent calendar method; mutation-checked).
 - `64c89b6d` — Period Calendar `.pc` import (`data/cycle-import.js`, sql.js 1.17.0 vendored, lazy):
   sniff by bytes, named columns only (sexual-activity columns never queried — tested with markers),
-  merge plan where her own entry wins. Test: `test/cycle-import.test.js` on the de-identified fixture.
+  merge plan where her own entry wins. Test: `test/cycle-import.test.js` on the Period Calendar fixture.
 - PR #12 (this PR) — the cycle in the rest of the app (rule E): `cycPhaseOn`, `cycWaterSpans`/`cycWaterOn`,
   `cycPattern` (her own luteal-vs-follicular difference, paired by cycle, ≥3 cycles), `cycWeekContext`;
   `cycleMarks` (grey water-day marks on the weight chart — Ivan's yes 14 Dec 18:56, references recaptured),
   `cycleTile()` for Today's tile grid, `cycleTapeNote`, `cycleWeekNote`, `cycleIsWaterDay`.
-  Sources row S18. Tests: `test/cycle-links.test.js`, `test/cycle-app-links.test.js` (fixture + real weigh-ins + real Garmin).
+  Sources row S18. Tests: `test/cycle-links.test.js`, `test/cycle-app-links.test.js` (fixture + weigh-ins + Garmin).
 
 - Branch `cycle/fix-card-sheet-texts-1214` (not pushed; the coordinator ships it):
   `ab78701f` — six bugs from the audit (Sleep "OK/OK", the window sentence, "Nothing is predicted", years in the
@@ -115,8 +115,8 @@ Ivan approved the fixes; Ivan decided C10 («дані цифри ми перен
    day over a short phase line with a square tick; `test/cycle-no-circles.test.js` counts them too. block-moved
    references for `cycleCard` and `bodyWeight` recaptured on Ivan's yes «Нова версія- топ цикл v9». On iPhone SE the calendar's day columns are
    37 px wide (the day buttons are 44 px tall) — the same as before.
-   **Three cycle lengths (bug 2, needs Ivan):** 43 = `cycleLens()` plain mean of every 15–90-day gap (still feeds
-   the old design's Strategy tile), 41 = `cycModel().len` (the forecast; all new screens), 39 = `lastCycleLen()`
+   **Three cycle lengths (bug 2, needs Ivan):** `cycleLens()` plain mean of every 15–90-day gap (still feeds
+   the old design's Strategy tile), `cycModel().len` (the forecast; all new screens), `lastCycleLen()`
    the last single gap within 21–40 (the expenditure window; skips a longer recent cycle). Proposal: one number,
    `cycModel().len`, everywhere; Ivan decides whether the window follows it.
    **The medical wording** of the doctor sheet and the irregular note needs the expert check (rule D).
@@ -125,7 +125,7 @@ Ivan approved the fixes; Ivan decided C10 («дані цифри ми перен
    Range display: cap ±7 days with a "cycles vary a lot" line when the spread is wider (concept); not in
    `domain/cycle.js` yet.
 4. **Import screen** (file pick → preview → Import) on `cyiRead` + `cyiPlan`; Apple Health `export.xml`,
-   generic CSV/JSON, Flo/Clue when real de-identified samples exist. Photo/text AI reader waits for Ivan.
+   generic CSV/JSON, Flo/Clue when samples exist. Photo/text AI reader waits for Ivan.
 5. **Privacy/sync:** SECURITY.md keeps cycle data on the device. Ivan 13 Dec: "the person decides" — private by
    default, each sharing (sync, AI explain, partner/Crew, export) her own reversible switch. Needs 🛡 design.
    BBT/tests storage blocked by the same rule.
@@ -138,4 +138,4 @@ Ivan approved the fixes; Ivan decided C10 («дані цифри ми перен
   in chat 13 Dec (`cycle-v4-sheet.png`, `cycle-v4-full.png`); concept code is throwaway, not in the repo.
 - **B. Teal** as the cycle-only accent for the fertile window (coordinator recommends yes).
 
-Fixture data (the wife's Period Calendar backup) stays de-identified: `test/fixtures/real/period-calendar-deidentified.pc` only.
+Fixture data is made up: `test/fixtures/made/period-calendar.pc`, written by `scripts/make-fixture-period-calendar.js`.
