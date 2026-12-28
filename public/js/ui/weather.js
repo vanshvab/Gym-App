@@ -121,7 +121,7 @@ function wxMove(id,date){
 /* ---------- the way in ---------- */
 function wxRow(sport){
   if(!signedIn()||WX_SPORTS.indexOf(sport)<0)return'';
-  return uiRow({raw:true,pic:uiPic('sun'),label:esc(t('wx.rowT')),sub:esc(wxOff()?t('wx.rowOff'):wxOn()?wxMine().name||t('wx.mine'):t('wx.rowSub')),chev:true,onclick:wxOpen(sport,today())});
+  return uiRow({raw:true,pic:uiPic('sun'),label:esc(t('wx.rowT')),sub:wxOn()&&!wxHere()?'<span translate="no">'+esc(wxMine().name)+'</span>':esc(t(wxOff()?'wx.rowOff':wxOn()?'wx.mine':'wx.rowSub')),chev:true,onclick:wxOpen(sport,today())});
 }
 
 /* ---------- the screen ---------- */

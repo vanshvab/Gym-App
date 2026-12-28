@@ -114,7 +114,7 @@ New tasks wait here until their area chat is free. When a chat closes, its succe
    - **Roadmap:** a new stage after coach accounts. Add it to docs/roadmap.md with ordering decided by Ivan.
 
 ## 🚴 Endurance (new chat — create when B1 starts)
-- **Weather outside (Ivan, 28 Dec 2026: «погода клас»).** On `pr/ride-weather-1228`; the place to about 1 km where location is allowed (28 Dec: «якщо у людини вмикнена локація, можна показувати точно»). One shared answer: `wxFor(sport,date,min)` and `wxBetter(x)` in `domain/weather.js`; the tiles, the adapting plan and the one week read it, never the rows. Before it ships: Ivan accepts MET Norway's terms of service. After the deploy: look once at the headers of the Worker's outgoing call.
+- **Weather outside (Ivan, 28 Dec 2026: «погода клас»).** On `pr/ride-weather-1228`; the place to about 1 km where location is allowed (28 Dec: «якщо у людини вмикнена локація, можна показувати точно»). One shared answer: `wxFor(sport,date,min)` and `wxBetter(x)` in `domain/weather.js`; the tiles, the adapting plan and the one week read it, never the rows. MET Norway's terms: agreed by Ivan, 28 Dec 2026 («Все окей, все погоджую, давай далі»). After the deploy: look once at the headers of the Worker's outgoing call.
 1. **Structured workout builder: bike first, then running and swimming (Ivan, 11 Dec). Model: Opus (data model, export); screens 🎨 Opus.**
    - **Why:** follow a program built in our app on a smart trainer, the TrainingPeaks way, and have something to show Zwift in the partner application.
    - **Depends on:**
