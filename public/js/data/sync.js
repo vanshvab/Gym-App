@@ -903,7 +903,7 @@ async function syncPull(){
   /* The account's answers first: another device may have changed one since. */
   if(typeof consentFresh==='function'){await consentFresh();if(!syncAllowed())return}
   const r=await api('state');
-  if(!r.rev){return syncPush()}                         // the account has nothing yet: this device seeds it
+  if(!r.rev){CL().rev=0;CL().hash=null;return syncPush()}   // the account has nothing, or no longer (the copy turned off elsewhere and given again): this device seeds it
   if(r.rev===CL().rev)return syncPush();                // up to date; send anything changed here
   const seen=syncShown(), server=await syncOpen(r.enc,r.data);
   const local=syncSnapshot();

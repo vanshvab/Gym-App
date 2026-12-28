@@ -66,10 +66,13 @@ async function consentRead(){
    Withdrawing `cycle` takes the cycle out of that copy (worker/consent.js). */
 async function consentSet(kind,granted){
   const r=await api('consents',{method:'POST',body:{kind:kind,granted:!!granted,v:kind==='safety'?SAFETY_V:CONSENT_V[kind]||'1'}});
+  const had=consentOk('sync');
   const c=Object.assign({sync:null,ai:null,bodyai:null,cycle:null,gear:null,safety:null},CL().consent||{});
   c[kind]={granted:!!r.granted,at:r.at,v:r.v};
   CL().consent=c;
-  if(kind==='sync'){CL().rev=0;CL().hash=null}
+  /* A yes said again keeps the copy that is there, and this phone's place in it: from revision 0 it would count as new
+     to the account, whose older answers would then go over what was changed here and not sent yet. */
+  if(kind==='sync'&&!(had&&r.granted)){CL().rev=0;CL().hash=null}
   save();
   /* Where the cycle is kept follows both answers: into the account's store
      with the cycle's yes, back onto the phone without it. */
