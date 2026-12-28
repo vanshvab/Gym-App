@@ -229,6 +229,12 @@ function gyMoney(v,cur){
   catch(e){return fmtNum(Math.round(v))+' '+(cur||'')}
 }
 /* The row on the gym's settings: the price a month and the day it is paid until, or nothing. */
+/* The currency by its name in the reader's language (the code alone is Latin on the Ukrainian page, and a code
+   such as NOK reads as a price of ours in a store app). */
+function gyCurName(k){
+  try{const n=new Intl.DisplayNames([LANGUAGE()==='en'?'en':'uk'],{type:'currency'}).of(k);return n?n.charAt(0).toUpperCase()+n.slice(1):k}
+  catch(e){return k}
+}
 function gyFeeSum(id){const f=gymInfo(id);return f.price>0?t('gyms.perMo',{sum:gyMoney(f.price,f.cur)}):''}
 /* What the reminder says, in the week before the day and after it; '' at any other time or with the reminder off. */
 const GY_REMIND_DAYS=7;
@@ -252,7 +258,7 @@ function viewGymFee(p){
   return gyWrap('gy-fee',uiScreen({title:t('gyms.fee'),body:'<div class="k-stack">'+
       '<div class="k-stack" id="gyfeef">'+
         '<div class="gy-pricebox"><div class="k-field grow"><div class="gy-fl"><label class="k-flabel" for="gy_p">'+esc(t('gyms.price'))+'</label>'+opt+'</div><input type="text" inputmode="decimal" id="gy_p" maxlength="9" autocomplete="off" placeholder="'+uiAttr(t('gyms.pricePh'))+'" value="'+esc(f.price>0?String(f.price):'')+'" oninput="uiDirty(this)"></div>'+
-        '<div class="k-field"><label class="k-flabel" for="gy_c">'+esc(t('gyms.cur'))+'</label><select id="gy_c" onchange="uiDirty(this)">'+GY_CURS.map(k=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+k+'</option>').join('')+'</select></div></div>'+
+        '<div class="k-field"><label class="k-flabel" for="gy_c">'+esc(t('gyms.cur'))+'</label><select id="gy_c" onchange="uiDirty(this)">'+GY_CURS.map(k=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+esc(gyCurName(k))+'</option>').join('')+'</select></div></div>'+
         '<div class="k-field"><div class="gy-fl"><label class="k-flabel" for="gy_u">'+esc(t('gyms.until'))+'</label>'+opt+'</div><input type="date" id="gy_u" value="'+esc(f.until||'')+'" onchange="uiDirty(this)" oninput="uiDirty(this)"></div>'+
       '</div>'+
       /* The reminder is part of the form, saved with it: its switch flips a box the draft keeps, Save writes it. */
