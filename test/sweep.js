@@ -335,6 +335,7 @@ const UK_ALLOWED=new Set([
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
   'http','localhost','prog',   // the address of a program's link on the test server
   'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
+  'NHS','Couch','ITRA',   // the sources a plan names by their own names: NHS Couch to 5K, the ITRA effort (ui/screen-free.js)
   'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
   'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)
