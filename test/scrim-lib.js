@@ -1,13 +1,15 @@
 /* Shared by the three scrim tests (not a test file: the runner skips it). What a person sees of a
    sheet's backdrop, and the one rule about it - see test/scrim-guard.test.js. */
-const {boot,must}=require('./probe.js');
-async function open(){
+const {boot,must}=require('./probe.js'),Q=require('./quiet.js');
+/* o.hurry: play the page's animations that many times as fast (test/quiet.js) - the sweep only. */
+async function open(o){
   const P=await boot({lang:'en',seed:'lifter',clock:'2026-12-07T14:00:00+01:00',page:{viewport:{width:390,height:664},timezoneId:'Europe/Oslo'}});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   /* The time a person gives it, then the end of whatever transition of the page is still running: a busy machine starts the
      .3 s one late, and mid-way is not "left blurred" (CI, 23 Dec). A blur nothing is animating is seen as before, and one
      that is still running after 10 s fails here. */
-  const pg=P.page, settle=async()=>{await pg.waitForTimeout(900);
+  await Q.watch(P.page);if(o&&o.hurry)await Q.hurry(P.page,o.hurry);
+  const pg=P.page, rest=ms=>Q.quiet(pg,ms), settle=async()=>{await rest(900);
     await pg.waitForFunction(()=>['main','.appbar'].every(q=>{const e=document.querySelector(q);return !e||!e.getAnimations().some(a=>a.playState==='running'||a.pending)}),null,{timeout:10000})};
   const look=()=>pg.evaluate(function(){
     const q=s=>document.querySelectorAll(s), s=document.getElementById('scrim'), sh=s&&s.querySelector('.sheet'), r=sh&&sh.getBoundingClientRect();
@@ -46,7 +48,7 @@ async function open(){
   };
   const reset=async function(nd,lang){
     await pg.evaluate(function(a){const m=document.querySelector('main');if(m)m.style.filter='';if(SHEET)closeSheet();ST.settings.newDesign=a.nd;ST.settings.lang=a.lang;ST.settings.theme='';applyTheme();save();TAB='me';NAV=[];render();window.scrollTo(0,0)},{nd,lang});
-    await pg.waitForTimeout(500);
+    await rest(500);
   };
   const pull=async function(){
     const b=await pg.evaluate(function(){const g=document.querySelector('#scrim .grabwrap');if(!g)return null;const r=g.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
@@ -54,6 +56,6 @@ async function open(){
     await pg.mouse.move(b.x,b.y);await pg.mouse.down();for(let i=1;i<=10;i++)await pg.mouse.move(b.x,b.y+i*40);await pg.mouse.up();
   };
 
-  return {P,pg,settle,look,sane,reset,pull};
+  return {P,pg,settle,rest,look,sane,reset,pull};
 }
 module.exports={open};
