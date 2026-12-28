@@ -18,7 +18,7 @@
 const fs=require('fs'),path=require('path');
 const {boot,must}=require('./probe.js');
 
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
 const BW=fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8');
 const CYR=/[Ѐ-ӿ]/;
 

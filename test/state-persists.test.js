@@ -35,9 +35,9 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 /* Order matters in one place only: what the profile says feeds the targets,
    so it is answered before the targets are read. Everything else is
    independent. */
-/* Ivan's real snow days (the de-identified Garmin export the domain tests read): two seasons, so the
+/* The snow days of the watch fixture the domain tests read: two seasons, so the
    season switch on Ski & snowboard has somewhere to go. */
-const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
+const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','made','garmin.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
   /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
@@ -195,7 +195,7 @@ const CONTROLS=[
    read:"ST.food.modelIntro"},
 
   {name:'what the profile was told',
-   do:"ST.profile.name='Ivan';ST.profile.height=181;ST.profile.born=2001;ST.profile.sex='m';save()",
+   do:"ST.profile.name='Kim';ST.profile.height=176;ST.profile.born=2001;ST.profile.sex='m';save()",
    read:"({n:ST.profile.name,h:ST.profile.height,b:ST.profile.born,s:ST.profile.sex})"},
 
   {name:'My day, set the way its screen sets it',
@@ -211,7 +211,7 @@ const CONTROLS=[
    also:x=>{is(x.g,false,'the guide switched off must be stored as false');is(x.c,30,'the slider did not keep its place')}},
 
   {name:'the AI import: consent, and a page of workouts being checked',
-   /* The consent sheet's own Yes, then a real workout from Ivan's Hevy export
+   /* The consent sheet's own Yes, then a real workout from a Hevy export
       (D1, 29 Mar 2026: bench 20×12 and 60×12 warm-ups, 80×6) read into the
       check screen, and one workout ticked off the way its row does it. */
    do:"piConsentYes();"+

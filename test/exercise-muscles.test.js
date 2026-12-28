@@ -14,28 +14,27 @@
    (the muscles before and after, below) and from set counts taken straight
    off the CSV rows, never read off volumeOf().
 
-   Ivan's real export (test/fixtures/real/hevy-ivan-full-anon.csv, 145
-   workouts, 49 calendar weeks with training) through the real importer, the
+   A Hevy export (test/fixtures/made/hevy-full.csv, 202
+   workouts, 53 calendar weeks with training) through the real importer, the
    work sets of the movements that changed:
-     P1 rows        Bent Over Row (Barbell) 79, Seated Cable Row V Grip 48 and
-                    Bar Wide Grip 39, Dumbbell Row 32, T Bar Row 14,
-                    Iso-Lateral Row 87, Chest Supported Incline Row 3,
-                    Landmine Row 3                                = 305 sets
-                    traps +305 × 0.5 = +152.5        (+3.11 a week)
-     P2 hinges      Romanian Deadlift 42, Deadlift 6               = 48
-                    back (lats) −24, erectors +24     (∓0.49 a week)
-     P3 close grip  Bench Press - Close Grip 28 rows, 27.5 sets (one drop row is a mini-set): chest +27.5 target, −13.75
-                    assisting (it was assisting before) (+0.57 target a week)
-     P4 flies       Cable Fly Crossovers 82: front delt +41      (+0.84)
-     P5 presses     Chest Press (Machine) 12 (15 rows; the 3 of 12 May 2025,
-                    72–81 reps at 5–9 kg, are weight and reps swapped and the
-                    importer keeps them out of work sets): front delt +6
-     P6 dead hang   Dead Hang 21: back −10.5, traps −10.5
-     P7 twist       Torso Rotation 4: abs −4 target, obliques +4 target,
-                    abs +2 assisting
-     the rest       Ivan logs none of them: 0.
-
-     node test/exercise-muscles.test.js                                      */
+     P1 rows        Bent Over Row (Barbell) 90, Seated Cable Row V Grip 87 and
+                    Bar Wide Grip 42, Dumbbell Row 79, T Bar Row 7,
+                    Iso-Lateral Row 101, Chest Supported Incline Row 6,
+                    Landmine Row 6                                = 418 sets
+                    traps +418 × 0.5 = +209        (+3.94 a week)
+     P2 hinges      Romanian Deadlift 70, Deadlift 2               = 72
+                    back (lats) −36, erectors +36
+     P3 close grip  Bench Press - Close Grip 38 rows, 37.5 sets (one drop row is a mini-set): chest +37.5 target, −18.75
+                    assisting (it was assisting before) (+0.71 target a week)
+     P4 flies       Cable Fly Crossovers 145: front delt +72.5
+     P5 presses     Chest Press (Machine) 9 (12 rows; the 3 of 5 Jun 2025,
+                    66–71 reps at 14 kg, are weight and reps swapped and the
+                    importer keeps them out of work sets): front delt +4.5
+     P6 dead hang   Dead Hang 51: back −25.5, traps −25.5
+     P7 twist       Torso Rotation 26: abs −26 target, obliques +26 target,
+                    abs +13 assisting
+     the rest       not in the export: 0.
+*/
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
@@ -187,9 +186,9 @@ const LATER={
     s_renegade_row:[['back'],['abs','biceps','rdelt','traps','obliques']]
 };
 const A=boot();
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 A.hevyImport(CSV);
-ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 workouts');
+ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: the export imports 202 workouts');
 Object.keys(SPEC).forEach(id=>ok(A.exById(id),'ASSUMPTION BROKEN: no catalogue entry '+id));
 
 const sets=n=>Array.from({length:n},()=>({w:40,reps:10,done:true}));
@@ -254,7 +253,7 @@ t('a band front raise counts toward the side delt',()=>{
   is(sorted(one('s_band_front_raise',2).ind),{sdelt:1});
 });
 
-/* ---- Ivan's real history, before and after ---- */
+/* ---- an imported history, before and after ---- */
 /* Work sets straight off the CSV: one line per set, warm-ups left out. */
 function csvRows(text){
   const out=[];let row=[],f='',q=false;
@@ -269,16 +268,16 @@ const rowsCsv=csvRows(CSV), H=rowsCsv[0], col=n=>H.indexOf(n);
 const work=rowsCsv.slice(1).filter(r=>r.length>5&&r[col('set_type')]!=='warmup');
 const csvSets=title=>work.filter(r=>r[col('exercise_title')]===title).length;
 const TITLES={
-  P1:{'Bent Over Row (Barbell)':79,'Seated Cable Row - V Grip (Cable)':48,'Seated Cable Row - Bar Wide Grip':39,'Dumbbell Row':32,
-      'T Bar Row':14,'Iso-Lateral Row (Machine)':87,'Chest Supported Incline Row (Dumbbell)':3,'Landmine Row':3},
-  P2:{'Romanian Deadlift (Barbell)':42,'Deadlift (Barbell)':6},
-  P3:{'Bench Press - Close Grip (Barbell)':28},
-  P4:{'Cable Fly Crossovers':82},
-  P5:{'Chest Press (Machine)':15},
-  P6:{'Dead Hang':21},
-  P7:{'Torso Rotation':4}
+  P1:{'Bent Over Row (Barbell)':90,'Seated Cable Row - V Grip (Cable)':87,'Seated Cable Row - Bar Wide Grip':42,'Dumbbell Row':79,
+      'T Bar Row':7,'Iso-Lateral Row (Machine)':101,'Chest Supported Incline Row (Dumbbell)':6,'Landmine Row':6},
+  P2:{'Romanian Deadlift (Barbell)':70,'Deadlift (Barbell)':2},
+  P3:{'Bench Press - Close Grip (Barbell)':38},
+  P4:{'Cable Fly Crossovers':145},
+  P5:{'Chest Press (Machine)':12},
+  P6:{'Dead Hang':51},
+  P7:{'Torso Rotation':26}
 };
-const SWAPPED=3;   // Chest Press (Machine), 12 May 2025: 81, 81 and 72 reps at 8, 5 and 9 kg
+const SWAPPED=3;   // Chest Press (Machine), 5 Jun 2025: 71, 68 and 66 reps at 14 kg
 const N={};Object.entries(TITLES).forEach(([g,o])=>N[g]=Object.values(o).reduce((a,b)=>a+b,0));
 N.P5-=SWAPPED;
 /* 9 Jun 2025, close grip: 100 × 3, 90 × 5, 80 × 9, then a "dropset" row 50 × 8 — lighter than the set before, so it is
@@ -318,27 +317,27 @@ function at1214(fn){
 const after=at1214(()=>A.volumeOf(A.ST.sessions));
 
 t('the history the expectations were worked out on',()=>{
-  is(WEEKS,49,'calendar weeks with training: ');
+  is(WEEKS,53,'calendar weeks with training: ');
   Object.values(TITLES).forEach(o=>Object.entries(o).forEach(([title,n])=>is(csvSets(title),n,title+' work sets in the CSV: ')));
-  is(work.filter(r=>r[col('exercise_title')]==='Chest Press (Machine)'&&+r[col('reps')]>=72).length,SWAPPED,'swapped rows: ');
+  is(work.filter(r=>r[col('exercise_title')]==='Chest Press (Machine)'&&+r[col('reps')]>=59).length,SWAPPED,'swapped rows: ');
   is(Object.keys(GROUPS).length,12,'groups read: ');
 });
-Object.keys(WANT).forEach(g=>t('Ivan\'s history: '+g+' moves exactly what the audit worked out',()=>{
+Object.keys(WANT).forEach(g=>t('that history: '+g+' moves exactly what the audit worked out',()=>{
   const before=at1214(()=>withBefore(GROUPS[g],()=>A.volumeOf(A.ST.sessions)));
   const d=diff(after,before);
   is(d,{dir:sorted(WANT[g].dir||{}),ind:sorted(WANT[g].ind||{})});
 }));
-t('Ivan\'s history: the groups he does not log move nothing',()=>{
+t('that history: the groups it does not log move nothing',()=>{
   ['P9','P10','P11','P12','P13'].forEach(g=>{const before=at1214(()=>withBefore(GROUPS[g],()=>A.volumeOf(A.ST.sessions)));
     is(diff(after,before),{dir:{},ind:{}},g+' ')});
 });
-t('Ivan\'s week: rows add 3.1 sets to the traps, close grip 0.56 target sets to the chest',()=>{
+t('a week of it: rows add 3.9 sets to the traps, close grip 0.71 target sets to the chest',()=>{
   const before=at1214(()=>withBefore([].concat(...Object.values(GROUPS)),()=>A.volumeOf(A.ST.sessions)));
   const d=diff(after,before), wk=x=>+(x/WEEKS).toFixed(2);
-  is(wk(N.P1*0.5),3.11,'P1 alone, traps a week: ');
-  is(wk(d.dir.chest),0.56,'chest target a week: ');
-  is(sorted(d.dir),{abs:-4,chest:27.5,obliques:4},'all groups, target sets: ');
-  is(sorted(d.ind),{abs:2,back:-34.5,chest:-13.75,erectors:24,fdelt:47,traps:142},'all groups, assisting sets x 0.5: ');
+  is(wk(N.P1*0.5),3.94,'P1 alone, traps a week: ');
+  is(wk(d.dir.chest),0.71,'chest target a week: ');
+  is(sorted(d.dir),{abs:-26,chest:37.5,obliques:26},'all groups, target sets: ');
+  is(sorted(d.ind),{abs:13,back:-61.5,chest:-18.75,erectors:36,fdelt:77,traps:183.5},'all groups, assisting sets x 0.5: ');
 });
 
 console.log('');

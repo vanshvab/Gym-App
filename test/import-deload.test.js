@@ -71,8 +71,8 @@ t('history and charts keep it: nine workouts, their weights, their volume',()=>{
   is(A.ST.sessions.length,9);is(A.exTrend(BENCH).map(x=>x.w),[100,100,100,100,100,100,80,80,80],'chart');
   is(A.exLifetime(BENCH).vol,(6*100+3*80)*24,'volume');
 });
-t('the owner\'s real history, which has no deload week in it, reads as before',()=>{
-  A.ST.sessions.length=0;A.ST.gone={};A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
+t('a whole history, which has no deload week in it, reads as before',()=>{
+  A.ST.sessions.length=0;A.ST.gone={};A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
   const o=A.impDeloads();is(A.ST.sessions.filter(s=>o[s.id]).map(s=>s.date),[]);
 });
 console.log('\n'+pass+' passed, '+fail+' failed');

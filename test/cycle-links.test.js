@@ -4,13 +4,13 @@
    checked here on data put together: the Period Calendar history
    (test/fixtures/made/period-calendar.pc, a made-up person, through the real
    reader) with real weigh-ins (bodyweight.json) and a real watch
-   history (garmin-ivan-anon.json, resting pulse and HRV, 2023-10 … 2026-05,
+   history (garmin.json, resting pulse and HRV, 2023-10 … 2026-05,
    which overlaps the cycle history day for day).
 
      cycPhaseOn     which phase a day was in — worked by hand for one cycle,
                     and checked against the calendar's own fertile and
                     ovulation marks on every day of seven years;
-     cycWaterSpans  the days a weigh-in carries water — every real weigh-in
+     cycWaterSpans  the days a weigh-in carries water — every weigh-in
                     sorted a second time here by plain date stepping;
      cycPattern     a difference between her luteal and follicular days,
                     cycle by cycle — the paired t worked again here; silence
@@ -66,7 +66,7 @@ t('phases agree with the calendar on every day of seven years',()=>{
   }
   ok(checked>270,'too few fertile days compared: '+checked);
 });
-t('every real weigh-in is sorted into water or not, the same as by hand',()=>{
+t('every weigh-in is sorted into water or not, the same as by hand',()=>{
   const bw=JSON.parse(fs.readFileSync(path.join(MADE,'bodyweight.json'),'utf8')).weighins;
   /* the last weigh-in placed on 22 Apr 2026, the day after the last first day */
   const dates=bw.map(w=>plus('2026-04-22',-w.daysAgo));
@@ -100,7 +100,7 @@ function paired(values){
   const m=mean(d), sd=Math.sqrt(d.reduce((a,x)=>a+(x-m)**2,0)/(d.length-1)), h=T95[Math.min(d.length-1,20)]*sd/Math.sqrt(d.length);
   return{n:d.length,m,lo:m-h,hi:m+h};
 }
-const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8')).days;
+const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8')).days;
 const series=k=>{const o={};Object.keys(G).forEach(d=>{if(G[d][k]>0)o[d]=G[d][k]});return o};
 t('a pattern in real pulse and HRV is the paired t worked by hand',()=>{
   ['rhr','hrv'].forEach(k=>{

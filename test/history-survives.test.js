@@ -1,7 +1,7 @@
 /* OVERHUMAN — a record of something that happened never disappears
 
-   7 December, Ivan's iPhone. At 07:36 the card read "Recent · 07 Dec" with
-   the morning's measurements on it. At 09:45 it read "Recent · 01 Nov" and
+   7 December, an iPhone. In the morning the card read "Recent · 07 Dec" with
+   the morning's measurements on it. Two hours later it read "Recent · 01 Nov" and
    the December check-in was nowhere — while the form, which looks a row up
    BY DATE, still had every number of it, and the December photos were still
    there. Nothing had been deleted.
@@ -102,11 +102,11 @@ const card=X=>{const r=X.msRows();return r.length?r[0]:null};
   DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
     .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
 
-  /* ---------- Ivan's morning, step by step ----------
-     The numbers are the ones he reported: the November check-in already on
+  /* ---------- the morning, step by step ----------
+     The numbers are made up: the November check-in already on
      both devices, December's taken on the phone. */
-  const NOV={date:'2026-11-01',chest:114,hips:102,shoulders:125,bicepR:37,thighR:60};
-  const DEC={date:'2026-12-07',waist:84,chest:115,hips:99,shoulders:123,bicepR:36.5,thighR:59};
+  const NOV={date:'2026-11-01',chest:104,hips:97,shoulders:117,bicepR:34.5,thighR:57};
+  const DEC={date:'2026-12-07',waist:80,chest:105,hips:95,shoulders:116,bicepR:34,thighR:56};
 
   const phone=device(worker,env,token);
   phone.addMeasure(NOV);
@@ -151,7 +151,7 @@ const card=X=>{const r=X.msRows();return r.length?r[0]:null};
   t('and the phone still shows December, not November',function(){
     const c=card(phone);
     is(c.date,'2026-12-07','the card on the phone'+log(phone));
-    is(c.waist,84,'with its own numbers'+log(phone));
+    is(c.waist,80,'with its own numbers'+log(phone));
     is(phone.msRows().map(r=>r.date),['2026-12-07','2026-11-01'],'newest first'+log(phone));
   });
 
@@ -175,7 +175,7 @@ const card=X=>{const r=X.msRows();return r.length?r[0]:null};
   /* The order that actually broke: a device whose own list ends at November
      has something of its own to send, so its pull MERGES rather than takes
      the account's copy — and a merge appends the other side's December at
-     the end. That is the list Ivan's card was reading the first row of. */
+     the end. That is the list the card was reading the first row of. */
   const third=device(worker,env,token);
   await third.syncNow(true);                      // starts level with the account
   third.ST.profile.ms=[Object.assign({},NOV)];    // as it stood before December
@@ -189,8 +189,8 @@ const card=X=>{const r=X.msRows();return r.length?r[0]:null};
   });
 
   /* ---------- the same day measured on two devices ---------- */
-  phone.addMeasure({date:'2026-12-07',forearmR:31.5,abdomen:86});
-  laptop.addMeasure({date:'2026-12-07',calfR:36.5,thighL:60});
+  phone.addMeasure({date:'2026-12-07',forearmR:28.5,abdomen:82});
+  laptop.addMeasure({date:'2026-12-07',calfR:35.5,thighL:56.5});
   await phone.syncNow(false);
   await laptop.syncNow(true);                     // the laptop diverged: a merge
   await phone.syncNow(true);
@@ -199,7 +199,7 @@ const card=X=>{const r=X.msRows();return r.length?r[0]:null};
       const r=p[1].msRows().find(x=>x.date==='2026-12-07');
       ok(r,p[0]+' lost the December check-in entirely'+log(p[1]));
       is([r.waist,r.chest,r.forearmR,r.abdomen,r.calfR,r.thighL],
-        [84,115,31.5,86,36.5,60],p[0]+': the day\'s numbers'+log(p[1]));
+        [80,105,28.5,82,35.5,56.5],p[0]+': the day\'s numbers'+log(p[1]));
     });
   });
 
@@ -226,7 +226,7 @@ const card=X=>{const r=X.msRows();return r.length?r[0]:null};
     is(after.msRows().map(r=>r.date),['2026-12-07','2026-11-01'],
       'the check-ins after the stale push'+log(after));
     const r=after.msRows()[0];
-    is([r.waist,r.calfR],[84,36.5],'and December still holds its numbers'+log(after));
+    is([r.waist,r.calfR],[80,35.5],'and December still holds its numbers'+log(after));
     ok((after.ST.profile.bw||[]).some(b=>b.date==='2026-12-07'),
       'the weigh-in is gone'+log(after));
   });

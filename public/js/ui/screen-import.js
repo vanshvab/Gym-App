@@ -519,7 +519,7 @@ function importPreviewSheet(){
        '<button class="btn block primary" style="margin-top:14px" onclick="importFilesSheet()">Обрати інші файли</button>';
   /* Nothing to write has two quite different reasons, and the app used to
      give the wrong one. With every switch off it told Ivan the archive was
-     already imported — of 938 nights, none of which it held. */
+     already imported — of years of nights, none of which it held. */
   else if(!news&&offAll)
     /* No button of its own: every branch already ends with Скасувати below,
        and a second one beside it was two ways out of a sheet whose whole
@@ -809,7 +809,7 @@ function undoBatchBits(b){
    happen on the tap: undoImportSheet() did the work on its first line and
    announced it afterwards. Six buttons led there and exactly one asked
    first — including "Скасувати імпорт: <файл>" at the foot of the result
-   screen, one stray tap from 938 nights of sleep.
+   screen, one stray tap from years of sleep.
 
    They all come through here now. It says what will go, counted the same
    way the import counted it going in, and the safe answer is the solid
@@ -843,8 +843,8 @@ function garminPreviewCard(f,pf,L){
   const n=pf.n, p=f.parcel, sk=p.skipped||{}, skN=Object.keys(sk).reduce((a,k)=>a+sk[k],0);
   /* This was a pill reading "Беру" / "Не беру" — a label of the current
      state, in the first person, shaped like a button. Ivan read "Беру" as
-     "take this", tapped both to choose them, and turned both OFF: 770
-     activities and 938 nights of sleep went from "Запишу" to "Нового тут
+     "take this", tapped both to choose them, and turned both OFF: every
+     activity and every night of sleep went from "Запишу" to "Нового тут
      немає" and he imported nothing at all. It is the app's own switch now,
      which nobody mistakes for a command, and the label says what the thing
      is rather than what the app is about to do with it. */

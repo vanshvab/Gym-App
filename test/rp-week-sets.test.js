@@ -10,8 +10,8 @@
    Upper Heavy, a day with no neck in the plan, was reported as "set ceiling"
    and its add dropped.
 
-   Real data: the owner's Hevy export through the real importer; his real
-   28 Oct–4 Nov week is week 1 of a five-week block, 11–15 Nov is week 2 (as
+   The data: a Hevy export through the real importer; its
+   week of 4–9 Aug 2025 is week 1 of a five-week block, 11–16 Aug is week 2 (as
    test/rp-same-day.test.js). Expected values by hand from RP's rule.
 
      node test/rp-week-sets.test.js                                         */
@@ -38,16 +38,16 @@ let pass=0,fail=0;
 function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
 const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))};
 const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 
-/* The owner's block: week 1 = his real 28 Oct–4 Nov days, week 2 = 11–15 Nov. */
-const W1=[['2025-10-28',0],['2025-10-30',1],['2025-11-01',2],['2025-11-03',3],['2025-11-04',4],['2025-10-31',5]];
-const W2=[['2025-11-11',0],['2025-11-12',1],['2025-11-15',2],['2025-11-13',5]];
+/* The block: week 1 = the days of 4–9 Aug, week 2 = 11–16 Aug. */
+const W1=[['2025-08-04',0],['2025-08-05',1],['2025-08-06',2],['2025-08-07',3],['2025-08-08',4],['2025-08-09',5]];
+const W2=[['2025-08-11',0],['2025-08-12',1],['2025-08-13',2],['2025-08-16',5]];
 const NAMES=['Upper Heavy','Lower Heavy','Upper Light','Lower Light','Arms','Weak Points'];
 function block(){
   const A=boot();A.hevyImport(CSV);
-  A.ST.sessions=A.ST.sessions.filter(s=>s.date<='2025-11-15');
-  const at=d=>{const s=A.ST.sessions.find(x=>x.date===d);ok(s,'ASSUMPTION BROKEN: no real session on '+d);return s};
+  A.ST.sessions=A.ST.sessions.filter(s=>s.date<='2025-08-16');
+  const at=d=>{const s=A.ST.sessions.find(x=>x.date===d);ok(s,'ASSUMPTION BROKEN: no session on '+d);return s};
   const days=W1.map(([d,i])=>({name:NAMES[i],slots:at(d).entries.filter(e=>A.exCountsVolume(A.exById(e.exId))).map(e=>({exId:e.exId,sets:A.workSets(e).length}))}));
   const m=A.newMeso({name:'b',days,weeks:5,startRIR:3,endRIR:0});
   A.ST.mesos.push(m);m.active=true;
@@ -66,7 +66,7 @@ t('a muscle trained twice a week on "healed well, good pump" answers gains one s
      mix of 1s and 2s add 1 set next week. So every muscle that was given an
      add at all has exactly one more direct set in week 3 than in week 2. */
   const{A,m,at}=block(), w2=A.plannedDirect(m,2), adds={};
-  ['2025-11-11','2025-11-12','2025-11-13','2025-11-15'].forEach(d=>feed(A,m,at(d),1,1).forEach(r=>{if(r.d>0)adds[r.k]=(adds[r.k]||0)+r.d}));
+  ['2025-08-11','2025-08-12','2025-08-13','2025-08-16'].forEach(d=>feed(A,m,at(d),1,1).forEach(r=>{if(r.d>0)adds[r.k]=(adds[r.k]||0)+r.d}));
   const ks=Object.keys(adds); ok(ks.length,'ASSUMPTION BROKEN: no muscle was given an add');
   ok(['chest','triceps','back'].some(k=>adds[k]),'ASSUMPTION BROKEN: none of chest, triceps, back trained twice and added');
   const w3=A.plannedDirect(m,3);
@@ -74,14 +74,14 @@ t('a muscle trained twice a week on "healed well, good pump" answers gains one s
 });
 
 t('neck work added to Upper Heavy is not reported as a set ceiling, and its set goes to the Weak Points day',()=>{
-  /* 11 Nov, Upper Heavy (day 1 of the plan, which has no neck slot): neck
+  /* 11 Aug, Upper Heavy (day 1 of the plan, which has no neck slot): neck
      curl and neck extension, answered "healed well, good pump". Nothing to
      compare with on that day, so performance is unread and the table gives
      +1 for the week. The plan trains neck only on Weak Points (day 6), whose
-     week-2 session is done, so the set goes to Weak Points from week 3:
+     week-2 session is read, so the set goes to Weak Points from week 3:
      3 -> 4 direct sets for each of the two neck muscles. */
   const{A,m,at}=block(), w2=A.plannedDirect(m,2);
-  const rows=feed(A,m,at('2025-11-11'),1,1).filter(r=>r.k==='neck'||r.k==='neckflex');
+  const rows=feed(A,m,at('2025-08-11'),1,1).filter(r=>r.k==='neck'||r.k==='neckflex');
   is(rows.length,2,'ASSUMPTION BROKEN: neck rows');
   rows.forEach(r=>{ok(r.why!=='cap','reported as set ceiling');is([r.why,r.d,r.to],['add',1,5],r.k)});
   const w3=A.plannedDirect(m,3);
@@ -89,7 +89,7 @@ t('neck work added to Upper Heavy is not reported as a set ceiling, and its set 
 });
 
 t('the early deload is called when 7 of the 13 RP-landmark muscles hit their limit, not held until 9 of all 18',()=>{
-  /* His week trains 18 muscles; 5 are provisional — neck, front of the neck,
+  /* The week trains 18 muscles; 5 are provisional — neck, front of the neck,
      adductors, abductors, erectors (no RP guide). RP: deload early when
      "nearly all of your muscles start to hit local MRVs"; the engine's bar is
      half. Half of 13 is 6.5, so 7 RP muscles at MRV call it; under the old

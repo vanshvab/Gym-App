@@ -13,7 +13,7 @@
    days marked "not complete" (600 kcal each) — Strategy said "Protein is
    consistently under plan … 101 g a day on average instead of 180".
 
-   The owner's real weigh-ins, Hevy and Garmin history (test/real-nutrition.js);
+   The weigh-ins, Hevy and watch history of test/real-nutrition.js;
    the food is a flat 2 600 kcal a day so the expected figures are by hand.  */
 const R=require('./real-nutrition.js');
 let pass=0,fail=0;

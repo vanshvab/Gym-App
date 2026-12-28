@@ -11,9 +11,9 @@
    name pattern knows what "Warm Up" is, so the catalogue says it instead:
    `dur`, one block of minutes.
 
-   The rows below are Ivan's own Hevy export (test/fixtures/real), read as
-   the file stands. His six warm-ups are logged the way Hevy logs them —
-   `duration_seconds` and nothing else, 274 to 661 seconds — which is the
+   The rows below are a Hevy export (test/fixtures/made/hevy-nine.csv), read as
+   the file stands. Its five warm-ups are logged the way Hevy logs them —
+   `duration_seconds` and nothing else, 240 to 360 seconds — which is the
    evidence that this is one block of time and never a repetition. The
    expected values are read off that file here in the test, not off what the
    app produces.                                                           */
@@ -34,8 +34,8 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
   if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
-/* ---------- Ivan's own export ---------- */
-const CSV=fs.readFileSync(path.join(ROOT,'test','fixtures','real','hevy-ivan-anon.csv'),'utf8');
+/* ---------- the export ---------- */
+const CSV=fs.readFileSync(path.join(ROOT,'test','fixtures','made','hevy-nine.csv'),'utf8');
 function rows(){
   const lines=CSV.split('\n').filter(Boolean), head=split(lines[0]);
   return lines.slice(1).map(function(l){
@@ -58,15 +58,15 @@ function split(line){
 const R=rows();
 const warm=R.filter(function(x){return x.exercise_title==='Warm Up'});
 
-t('the fixture really holds his warm-ups, logged as time and nothing else',function(){
-  ok(warm.length>=6,'expected his six warm-ups in the export, found '+warm.length);
+t('the fixture really holds warm-ups, logged as time and nothing else',function(){
+  ok(warm.length===5,'expected five warm-ups in the export, found '+warm.length);
   const secs=warm.map(function(x){return +x.duration_seconds});
   ok(secs.every(function(s){return s>0}),'a warm-up with no duration: '+secs.join(','));
   ok(warm.every(function(x){return !x.reps&&!x.weight_kg}),
     'the export has reps or a weight on a warm-up, which would make this test about something else');
   /* Between four and eleven minutes, which is what a warm-up is. */
   ok(Math.min.apply(null,secs)>=240&&Math.max.apply(null,secs)<=720,
-    'his warm-ups are not minutes-long blocks: '+secs.join(','));
+    'the warm-ups are not minutes-long blocks: '+secs.join(','));
 });
 
 t('a warm-up records one block of time, not reps',function(){

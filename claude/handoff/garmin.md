@@ -7,7 +7,7 @@ Application pack: docs/garmin-application.md. Types and fields: docs/GARMIN-TYPE
 - Stage 1, exercise map: 271f814 (v389). The FIT SDK is NOT committed (license): `npm pack @garmin/fitsdk` into /tmp only.
 - Stage 2, plan to the watch: 0eb2718 (v393). Server is gated with `GARMIN_TRAINING_ON="0"`.
 - T21 sport map: dcf748d.
-- P0 Hevy duplicates: 4a417e2. P0 Garmin RPE: 67389b6. Real Garmin fixture: a940b41 (test/fixtures/real/garmin-ivan-anon.json).
+- P0 Hevy duplicates: 4a417e2. P0 Garmin RPE: 67389b6. Real Garmin fixture: a940b41 (test/fixtures/made/garmin.json).
 - **Garmin exercises on demand: 9299af1 (v431).**
   - An exercise from the watch that the app does not know is a tappable row «Not matched» in the activity detail → sheet `gxAskSheet`: 3 closest of ours (same Garmin category first), «Search all» (full-screen `pickExercise`), «Add as new» (`newExSheet` → the `newEx` SCREEN, prefilled; if the exact name already exists it is linked instead, no twin).
   - Memory: `ST.exAliases['g:<cat>:<sub>']={id,at}` — the same list as the name aliases, so save/sync/`syncMerge` come for free. `['exAliases','*']` is in `SYNC_DECISIONS` (data/sync.js).
@@ -19,8 +19,8 @@ Application pack: docs/garmin-application.md. Types and fields: docs/GARMIN-TYPE
   - Tests: garmin-link.test.js 14 → 19 (two names per language; search + twin by uk; reload + merge onto a device that lacked it; one-field edit; shared Garmin pair names neither — the gxTable branch that had no test). garmin-link-ui.test.js 12 → 16 (en+uk: labelled fields, uk typed via keyboard and kept, after reload the right name per language and no Cyrillic in English, the same codes imported again ask nothing more). Mutation: 6 rules put back → each red; UI mutation (`two=false`) → 6 red.
   - Rule-16 screens: SE / 13 / Pro Max × dark/light × en/uk, 4 states (row, ask sheet, form, keyboard): no sideways scroll, no tap < 44, field steady under the keyboard, 0 page errors. Sent to the coordinator.
   - Leftover: branch `wip/garmin-two-names` on origin (a parking copy of the same commit) — the chat's proxy refused the delete; delete it on GitHub.
-  - Still open: a real watch-written strength **.FIT** in test/fixtures/real (the tests use garmin-ivan-anon.json, which the app's own reader made from Ivan's real export incl. its FIT sets — not a standalone .FIT). Needs a file from Ivan (same as Stage 3). Pre-existing, not ⌚: on iPhone SE the exercise form's bottom bar («Create») covers the «Type» chips until you scroll (🎨/🏋 form layout).
-- **Full real Hevy export as fixtures: 3fcc6e5 (v437).** `test/fixtures/real/hevy-ivan-full-anon.csv` + `hevy-measures-anon.csv`, made by `scripts/hevy-anon.js`; `test/hevy-real-full.test.js`.
+  - Still open: a real watch-written strength **.FIT** in test/fixtures/real (the tests use garmin.json, which the app's own reader made from Ivan's real export incl. its FIT sets — not a standalone .FIT). Needs a file from Ivan (same as Stage 3). Pre-existing, not ⌚: on iPhone SE the exercise form's bottom bar («Create») covers the «Type» chips until you scroll (🎨/🏋 form layout).
+- **Full Hevy export as fixtures: 3fcc6e5 (v437).** `test/fixtures/made/hevy-full.csv` + `hevy-measures.csv`, made by `scripts/make-fixture-hevy.js`; `test/hevy-real-full.test.js`.
   - **Note for 🧠:** Hevy RPE is stored as whole RIR = 10 − RPE, a half RPE rounds to the NEXT whole RIR (9.5 → 1). Keeping raw RPE is a logic change: needs Ivan's permission.
 - **P0 long PDF import, "The reader didn't answer": e3e714c (v449), live.**
   - Root cause: the whole text layer (Ivan's 26-page guide ≈ 38 000 chars) in one request; the Worker refuses past `IMP.text` (20 000) with 400, and `piStructure` mapped every thrown error to 'down'.

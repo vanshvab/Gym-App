@@ -1,52 +1,11 @@
-# Real, de-identified fixtures
+# Recorded public data
 
-`hevy-ivan-anon.csv` — nine real workouts of the owner (Hevy API, read 4 Dec 2026
-through hevy-mcp), written in Hevy's own CSV export columns so they go through the
-verified `hevy-workouts` adapter like any exported file.
-
-De-identified how:
-- every date moved back by the same 210 days (order and gaps between sessions kept);
-- workout ids, routine ids and notes dropped; descriptions were empty;
-- titles, exercise names, set types, weights and reps are exactly as logged.
-
-What it is evidence of: a real history as Hevy stores it carries **no RIR or RPE on a
-single set** and no per-muscle soreness or pump. `test/learn.test.js` holds the learning
-engine to that fact: such a history must teach the MRV nothing.
-
-`garmin-ivan-anon.json` — the owner's real Garmin Connect history (export of
-3 Dec 2026) as the state holds it after an import: 770 activities and 938 days of
-sleep, HRV, resting pulse, Body Battery, readiness and training load. Built by
-`scripts/garmin-anon.js` with the app's own reader (`garminReadZip`), so it is exactly
-what an import writes.
-
-De-identified how:
-- every date (and the sleep start/end times) moved back by the same 210 days — 30
-  whole weeks, so weekdays, order and gaps stay true;
-- activity names dropped (they name places); the Garmin type stays;
-- Garmin activity ids replaced by a running number (`garmin:a1` …);
-- every measured number exact.
-
-What it is evidence of: Garmin's effort scale is RPE × 10 — 159 activities at raw 10
-("very light", average pulse 116) and 24 at raw 100. `test/garmin-real.test.js`
-holds the fixture to that and to having nobody in it. The load and deload brains
-(P1, P3) are tested on it.
-
-`hevy-ivan-full-anon.csv` and `hevy-measures-anon.csv` — the owner's full Hevy export of
-11 Dec 2026 (`workout_data.csv`: 145 workouts, 4164 rows; `measurement_data.csv`: 47 dates of
-weight and tape), made by `scripts/hevy-anon.js`. The raw files are not in the repo.
-
-De-identified how: every date moved back by the same 210 days (as the Garmin fixture);
-`description` and `exercise_notes` emptied; everything else exactly as logged.
-
-What it is evidence of: unlike the nine-workout file, this history has an RPE on 731 sets
-(6 to 10, halves included), 146 timed blocks, drop sets and failure sets, and 8 tape days
-with all 14 body columns. `test/hevy-real-full.test.js` imports both through the real
-importers. The nine-workout file stays: other tests hold exact numbers from it.
+Published tables and recorded replies, copied as they are. Nothing here is about a person: histories of training,
+food, sleep and the body are made by scripts and live in `test/fixtures/made/`.
 
 `usda-sr-legacy.txt` — the USDA FoodData Central SR Legacy rows (April 2018, public domain)
 for every food of the app's base list (`data/foods.js`), recorded on 11 Dec 2026 from the
-official download, whose file name, size and SHA-256 are in the file's header. Not
-de-identified: it holds no person. Per 100 g: energy, protein, carbohydrate, fat, sugars, added
+official download, whose file name, size and SHA-256 are in the file's header. Per 100 g: energy, protein, carbohydrate, fat, sugars, added
 sugars, fibre, saturated fat, sodium; USDA's Atwater factors for the row; its first household
 portions. `test/food-base.test.js` holds every base row to it, and `test/food-add.test.js`
 reads the factors from it.

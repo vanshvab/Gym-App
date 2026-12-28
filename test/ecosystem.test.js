@@ -1,17 +1,16 @@
-/* OVERHUMAN — the ecosystem guard: every link between areas, on all of the owner's data at once
+/* OVERHUMAN — the ecosystem guard: every link between areas, on one person's whole data at once
    (integration audit A5; Ivan via the coordinator, 13 Dec 21:13: "this is the guard that keeps
    the ecosystem from breaking").
 
-   One boot of the app's own core/ and domain/ (index.html order), with every real fixture in it
+   One boot of the app's own core/ and domain/ (index.html order), with every source in it
    together, as one person's phone holds them — the workouts from Hevy, the weigh-ins and tape
-   from Hevy, 770 activities and 938 days of sleep / HRV / pulse from Garmin, and a real food
+   from Hevy, 580 activities and 942 days of sleep / HRV / pulse from Garmin, and a food
    week. Each link of the integration map (claude/qa/algo-audit-integration.md, section a) is
    read where its consumer reads it and held against a number worked out HERE from the files,
    by the rule the code documents — never by calling the function under test.
 
-   Dates. Hevy and Garmin were de-identified by moving every date back 210 days; the food week
-   (7–11 Dec 2026) is moved back 217 days (31 whole weeks, weekdays kept) so it lands in the
-   same weeks: Mon 4 – Fri 8 May 2026, the last days of the Hevy and Garmin histories. The
+   Dates. The food week (16–20 Nov 2026) is moved back 203 days (29 whole weeks, weekdays kept)
+   so it lands on Mon 27 Apr – Fri 1 May 2026, the last days of the Hevy and Garmin histories. The
    clock is frozen on that Friday, as the food fixture's own test freezes it on its Friday.
 
      node test/ecosystem.test.js                                                               */
@@ -21,7 +20,7 @@ const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const FILES=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]).filter(f=>!/^ui\//.test(f)&&f!=='app.js');
 const SRC=FILES.map(f=>fs.readFileSync(path.join(JS,f),'utf8')).join('\n;\n');
 const NAMES=[...new Set([...SRC.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]))];
-const TODAY='2026-05-08', NOW=Date.parse(TODAY+'T12:00:00');
+const TODAY='2026-05-01', NOW=Date.parse(TODAY+'T12:00:00');
 class FDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW)}static now(){return NOW}}
 function bootApp(){
   const mem={};
@@ -42,23 +41,23 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
 
 /* ---------- the raw files ---------- */
-const HEVY=fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8');
-const MEAS=fs.readFileSync(path.join(REAL,'hevy-measures-anon.csv'),'utf8');
-const GAR=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
+const HEVY=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const MEAS=fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8');
+const GAR=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
 const FOOD=JSON.parse(fs.readFileSync(path.join(MADE,'food-week.json'),'utf8'));
 const DAY=864e5, num=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/DAY, iso=n=>new Date(n*DAY).toISOString().slice(0,10);
 const shift=(d,k)=>iso(num(d)+k);
 
 /* ---------- one phone with everything on it ---------- */
 const A=bootApp(), ST=()=>A.ST;
-A.ST.profile.sex='m'; A.ST.profile.height=181; A.ST.profile.born=1990;
+A.ST.profile.sex='m'; A.ST.profile.height=176; A.ST.profile.born=1990;
 A.hevyImport(HEVY);
 A.measureImport(MEAS);
 A.ST.activities=GAR.acts.map((a,i)=>Object.assign({id:'g'+i},a));
 A.ST.daily=JSON.parse(JSON.stringify(GAR.days));
 const FOODDAYS={};
 Object.keys(FOOD.days).forEach(d=>{
-  const x=FOOD.days[d], nd=shift(d,-196); FOODDAYS[nd]=x;
+  const x=FOOD.days[d], nd=shift(d,-203); FOODDAYS[nd]=x;
   /* One diary line per day carrying that day's real totals (the fixture holds totals only). */
   A.ST.food.log.push({id:'f'+nd,date:nd,t:720,name:'day total',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'Lunch'});
 });
@@ -66,10 +65,10 @@ A.ST.food.goals=Object.assign({},FOOD.goals);
 try{A.normalizeFood()}catch(e){}
 
 /* ---------- 1. import -> history: nothing lost or merged across sources ---------- */
-t('one phone holds every source whole: 145 workouts, 43 weigh-ins, 8 tape days, 770 activities, 938 days, 5 food days',()=>{
+t('one phone holds every source whole: 202 workouts, 41 weigh-ins, 9 tape days, 580 activities, 942 days, 5 food days',()=>{
   const S=ST();
   const got=[S.sessions.length,S.profile.bw.length,S.profile.ms.length,S.activities.length,Object.keys(S.daily).length,new Set(S.food.log.map(f=>f.date)).size];
-  ok(JSON.stringify(got)===JSON.stringify([145,43,8,770,938,5]),JSON.stringify(got));
+  ok(JSON.stringify(got)===JSON.stringify([202,41,9,580,942,5]),JSON.stringify(got));
   ok(A.today()===TODAY,'ASSUMPTION BROKEN: the clock reads '+A.today());
 });
 
@@ -82,7 +81,7 @@ const EFF=[1.30,1.15,1.00,0.85,0.70,0.50], LEGS=['quads','hams','glutes','erecto
 const kindOf=ex=>!ex||!ex.t?0.8:ex.t==='isolation'?0.6:ex.t!=='compound'?0.8:(ex.pri||[]).some(m=>LEGS.includes(m))?1.5:1.0;
 const isWorkRaw=s=>!!(s&&s.done&&!s.warm&&!s.odd&&(s.reps>0||s.sec>0||s.km>0));
 const rirRaw=s=>s.fail?0:(typeof s.rir==='number'&&s.rir>=0?s.rir:null);
-t('training load: the gym part of every real day is the sets counted by the rule',()=>{
+t('training load: the gym part of every day is the sets counted by the rule',()=>{
   const days=A.loadDays('2000-01-01',TODAY), want={}, bad=[];
   ST().sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     const k=kindOf(A.exById(en.exId));
@@ -102,7 +101,7 @@ t('a watch\'s strength session on a day with a logged workout adds no second gym
   ok(!bad.length,bad.length+' days count the watch too, e.g. '+bad.slice(0,3).join(', '));
 });
 
-t('Fitness and Fatigue on every real day: the day loads averaged over 42 and 7 days, corrected for the start',()=>{
+t('Fitness and Fatigue on every day: the day loads averaged over 42 and 7 days, corrected for the start',()=>{
   /* Banister/Coggan as the file documents it: k = 1 − e^(−1/τ), x += k (L − x), from the first day
      with load, divided by 1 − (1 − k)^n (an average that starts at zero). L is the day's total load. */
   const days=A.loadDays('2000-01-01',TODAY), ds=Object.keys(days).filter(d=>days[d].total>0).sort();
@@ -115,11 +114,11 @@ t('Fitness and Fatigue on every real day: the day loads averaged over 42 and 7 d
 });
 
 /* ---------- 3. activities -> fuel (endurance minutes of a day) ---------- */
-t('endurance minutes of every real day: rides, runs and swims of that day added up',()=>{
+t('endurance minutes of every day: rides, runs and swims of that day added up',()=>{
   const ENDUR={bike:1,spin:1,run:1,treadmill:1,swim:1}, want={}, bad=[];
   ST().activities.forEach(a=>{if(ENDUR[a.type]&&+a.dur>0)want[a.date]=(want[a.date]||0)+(+a.dur)});
   Object.keys(want).forEach(d=>{const g=A.fuelEndurMin(d);if(!near(g,want[d],1e-6))bad.push(d+': '+g+' want '+want[d])});
-  ok(Object.keys(want).length>300,'precondition: '+Object.keys(want).length+' days');
+  ok(Object.keys(want).length>200,'precondition: '+Object.keys(want).length+' days');
   ok(!bad.length,bad.length+' differ, e.g. '+bad.slice(0,3).join(' | '));
 });
 
@@ -215,12 +214,12 @@ t('the food days add up to the real totals the week card was read from',()=>{
    efficiency) minus rest; else the watch's kcal minus rest (BMR/1440 × minutes, Mifflin–
    St Jeor), else MET − 1 × kg × hours; a logged workout by MET 3.5 unless the watch logged the
    strength session itself. Weight: the trend that day. */
-t('exercise calories on every real day with training since the first weigh-in: the watch above rest, the workout once',()=>{
+t('exercise calories on every day with training since the first weigh-in: the watch above rest, the workout once',()=>{
   const bad=[], s=A.trendSeries(num(TODAY)-num(ST().profile.bw.map(b=>b.date).sort()[0]));
   const first=s.length?s[0].date:TODAY;
   const days=[...new Set(ST().activities.map(a=>a.date).concat(ST().sessions.map(x=>x.date)))].filter(d=>d>=first&&d<=TODAY).sort();
   days.forEach(d=>{
-    const kg=A.eaWeight(d,s), bmr=10*kg+6.25*181-5*A.ageNow()+5, rpm=bmr/1440;
+    const kg=A.eaWeight(d,s), bmr=10*kg+6.25*176-5*A.ageNow()+5, rpm=bmr/1440;
     const acts=ST().activities.filter(a=>a.date===d); let k=0, can=true;
     acts.forEach(a=>{const min=+a.dur;if((a.type==='bike'||a.type==='spin')&&+a.pw>0&&min>0)k+=Math.max(0,+a.pw*min*60/1000-rpm*min);else if(+a.kcal>0&&min>0)k+=Math.max(0,+a.kcal-rpm*min);else{const met=A.MET[a.type];if(met&&min>0)k+=(met.met-1)*kg*min/60;else can=false}});
     if(!acts.some(a=>a.type==='strength'))ST().sessions.filter(x=>x.date===d).forEach(x=>{const min=+x.durationMin>0?+x.durationMin:A.sessionModelMinutes(x);if(min>0)k+=(3.5-1)*kg*min/60;else can=false});
@@ -232,7 +231,7 @@ t('exercise calories on every real day with training since the first weigh-in: t
 });
 
 /* ---------- 11. diet -> the day's target never under its own floor ---------- */
-t('on every real food day the calorie target stands at or above the floor the same day gives',()=>{
+t('on every food day the calorie target stands at or above the floor the same day gives',()=>{
   const bad=Object.keys(FOODDAYS).filter(d=>{const tg=A.dayTargets(d), fl=A.dayFloor(d);
     const f=fl&&typeof fl==='object'?(fl.kcal||fl.floor):fl; return tg&&f>0&&tg.kcal<f-0.5});
   ok(!bad.length,bad.join(', '));

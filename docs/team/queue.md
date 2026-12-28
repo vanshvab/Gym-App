@@ -32,7 +32,7 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).
-- Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right; her calorie target on her phone.
+- Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right.
 - Wave 2: "My devices / sign out others"; muscle distribution A + C; friends groups; coach accounts: the pause was lifted by the owner on 28 Dec («Зняти, звісно, паузу»); spec `docs/team/specs/coach-accounts.md` (amended 28 Dec), pictures approved 28 Dec; built on its own branch and released as its own update, never merged into main half-done.
 - After the old chats stop: pick up every open pick from their handoffs and show it to Ivan (picture before code).
 

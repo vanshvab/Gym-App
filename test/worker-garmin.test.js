@@ -296,16 +296,16 @@ async function net(url,init){
     ok(exp>Date.now()+22*3600e3&&exp<Date.now()+24*3600e3,'the token\'s end read off the JWT, an hour early');
   });
   await t('Personal API for two listed accounts: each its own key and its own data; a third account is refused',async()=>{
-    const env3=Object.assign({},ENV,{GARMIN_PERSONAL_EMAILS:'owner@example.no, wife@example.no'}); delete env3.GARMIN_OWNER_EMAIL;
-    const W3=await H.boot({env:env3,net}); const o=W3.user('owner'), w=W3.user('wife'), x=W3.user('xavier');
+    const env3=Object.assign({},ENV,{GARMIN_PERSONAL_EMAILS:'owner@example.no, second@example.no'}); delete env3.GARMIN_OWNER_EMAIL;
+    const W3=await H.boot({env:env3,net}); const o=W3.user('owner'), w=W3.user('second'), x=W3.user('xavier');
     is((await W3.call('POST','integrations/garmin/personal/key',{key:'OWNER-KEY-0123456789'},o)).status,200);
-    is((await W3.call('POST','integrations/garmin/personal/key',{key:'WIFE-KEY-01234567890'},w)).status,200);
+    is((await W3.call('POST','integrations/garmin/personal/key',{key:'SECOND-KEY-01234567890'},w)).status,200);
     const keys=W3.DB.db.prepare('SELECT user_id,key_enc FROM garmin_personal ORDER BY user_id').all();
     is(keys.map(r=>r.user_id),[o.id,w.id]); ok(keys[0].key_enc!==keys[1].key_enc,'one shared sealed key');
     is((await W3.call('POST','integrations/garmin/personal/pull',{days:7},o)).status,200);
     const mine=(await W3.call('GET','integrations/garmin/data?since=0',undefined,o)).data.records.length;
     const hers=(await W3.call('GET','integrations/garmin/data?since=0',undefined,w)).data.records.length;
-    ok(mine>0,'the owner pulled nothing'); is(hers,0,'the owner\'s pull reached the wife\'s account');
+    ok(mine>0,'the owner pulled nothing'); is(hers,0,'the owner\'s pull reached the second account');
     const sw=(await W3.call('GET','integrations/garmin/status',undefined,w)).data.personal, so=(await W3.call('GET','integrations/garmin/status',undefined,o)).data.personal;
     is([!!sw,sw.key,sw.lastPull,sw.capacity],[true,true,null,null],'her panel: her key, her (no) pull, no app capacity');
     ok(so.capacity&&so.capacity.cap===2,'the first address sees the capacity');

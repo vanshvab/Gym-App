@@ -1,6 +1,6 @@
 /* OVERHUMAN — the distribution radar counts what it claims to count
 
-   Real data: the owner's own Hevy export (test/fixtures/real), imported
+   The data: a Hevy export (test/fixtures/made), imported
    through the real adapter, so every muscle, every exercise id and every set
    is one he actually logged. Nothing here is invented, and no expected value
    is read off what the code returns: the sets are counted a second time in
@@ -57,8 +57,8 @@ const plus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);
   return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 
 const A=boot();
-const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
-ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the real Hevy adapter refused the real file');
+const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
+ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the Hevy adapter refused the file');
 const SS=A.ST.sessions.slice();
 ok(SS.length>=9,'the fixture carried only '+SS.length+' sessions');
 

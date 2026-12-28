@@ -2,7 +2,7 @@
    design, English, Analytics → Weekly volume: "the table keeps lagging and
    jumping. Fix it").
 
-   Measured on his real de-identified history (claude/qa/perf-2026-12-11.md,
+   Measured on a whole history (claude/qa/perf-2026-12-11.md,
    iPhone 13, CPU 4×): a redraw nobody tapped for — the sync arriving,
    renderBg() — drew the same chart again, so every bar collapsed and grew
    for 0.7 s (14 entrance animations restarted) and the strip of columns he
@@ -10,7 +10,7 @@
    the strip back to its start; a tap on a column rebuilt the body map under
    the card in the same task as the card (a long task on a slowed phone).
 
-   Held here, through the running app (test/probe.js), Ivan's real history,
+   Held here, through the running app (test/probe.js), a whole history,
    new design, English and Ukrainian, CPU 4×:
    1. renderBg() with the strip swiped: the strip stays where it was, no bar
       grows again, the picked muscle and its card are the same;
@@ -22,16 +22,16 @@
      node test/volchart-steady.test.js                                        */
 const fs=require('fs'),path=require('path');
 const {boot,must}=require('./probe.js');
-const REAL=path.join(__dirname,'fixtures','real');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const DAY=864e5, M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const G0=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-/* the fixtures were moved back in time (README there); forward again so the history ends this week, as on the phone */
+const G0=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
+/* the fixtures end in 2026; moved so that the history ends this week, as on a phone */
 const todayLocal=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
 const SH=Math.round((todayLocal()-DAY-Date.parse(G0.to+'T00:00:00Z'))/DAY)*DAY;
 const hv=s=>s.replace(/"(\d{1,2}) (\w{3}) (\d{4}), (\d\d:\d\d)"/g,(m,d,mo,y,t)=>{
   const x=new Date(Date.UTC(+y,M.indexOf(mo),+d)+SH);return '"'+x.getUTCDate()+' '+M[x.getUTCMonth()]+' '+x.getUTCFullYear()+', '+t+'"'});
-const DATA={wk:hv(fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8')),
-  ms:hv(fs.readFileSync(path.join(REAL,'hevy-measures-anon.csv'),'utf8'))};
+const DATA={wk:hv(fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8')),
+  ms:hv(fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8'))};
 
 let pass=0,fail=0;
 function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;console.log('FAIL '+name+(why?': '+why:''))}}
@@ -52,7 +52,7 @@ function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;consol
         const s=document.querySelector('#vcscroll');
         return{s:ST.sessions.length,wide:s?s.scrollWidth-s.clientWidth:0};
       },DATA);
-      must(got.s===145,'the real history did not go in: '+got.s+' sessions');
+      must(got.s===202,'the history did not go in: '+got.s+' sessions');
       must(got.wide>150,'the strip does not scroll sideways ('+got.wide+' px), so nothing about its scroll is measured');
       const cdp=await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});

@@ -151,7 +151,7 @@ const BUILD_RUN="if(!window.__thr0){window.__thr0=ST.thr||{};ST.thr={}}if(!windo
 const BUILD_SEED="ST.cal={};NAV=[{screen:'calEdit',params:{sport:'bike'}}];render();";
 /* Gear (ui/screen-gear.js), switched on here and off again by GEAR_END: the owner's real rides, runs, hikes and snow days, moved to
    the last weeks; the question about the account answered (its sheet would open over the page and shrink it); two bikes with parts, one due, shoes, a board, cycling shoes, one retired, and names in files. */
-const GEAR_ACTS=JSON.stringify([].concat(...['bike','hike','run','snowboard'].map(k=>JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts.filter(a=>a.type===k).slice(-6))));
+const GEAR_ACTS=JSON.stringify([].concat(...['bike','hike','run','snowboard'].map(k=>JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','made','garmin.json'),'utf8')).acts.filter(a=>a.type===k).slice(-6))));
 const GEAR_SEED="GEAR_OPEN=true;if(ST.cloud&&ST.cloud.consent)ST.cloud.consent.gear={granted:false,at:1,v:'1'};if(!ST.gear||!ST.gear.item){ST.gear={};ST.activities=ST.activities.concat("+GEAR_ACTS+".map(function(a,i){return Object.assign(a,{id:'gr'+i,ext:'gr'+i,date:addDays(today(),-1-i),gearN:i!==4?'':LANGUAGE()==='en'?'Winter bike':'Зимовий велосипед'})}));"+
   "(function(){const N=function(en,uk){return LANGUAGE()==='en'?en:uk},w=addDays(today(),-20)+'T00:00',b=gearAdd({kind:'bike',name:N('Black road bike','Чорний шосейний'),base:{km:1200},from:'2025-03-12'});gearAdd({kind:'bike',name:N('Gravel bike','Гравійний')});const f=gearAdd({kind:'bikeshoes',name:N('Summer cycling shoes','Літні велотуфлі')}),r=gearAdd({kind:'runshoes',name:N('Grey running shoes','Сірі бігові')}),s=gearAdd({kind:'snowboard',name:N('Piste board','Дошка для схилу')});gearRetire(gearAdd({kind:'runshoes',name:N('Old blue ones','Старі сині')}));"+
   "[['bike',b],['bike',f],['snowboard',s]].forEach(function(x){gearDefaultSet(x[0],x[1],w)});const c=gearAddSet(b,['chain','pads','tyre'],true);gearAddCare(c[1],{kind:'check',every:{m:'km',v:900}});const n=gearReplace(c[0],{when:addDays(today(),-5)});gearAddCare(n,{kind:'check',every:{m:'km',v:2000}});"+
@@ -414,8 +414,8 @@ const CYCLE_ON="if(window.__sex0===undefined)window.__sex0=ST.profile.sex;ST.pro
   JSON.stringify(CYCLE_STARTS)+".forEach(function(d){addPeriod(d)});PRIV.ends['2026-11-22']='2026-11-26';psave();";
 /* every block shown again and edit mode ended, as Done and the eyes would leave it */
 const CED_OFF="ST.settings.cards={};ST.settings.cafCard=true;"+ndMode('cards.edit','');
-/* Ivan's real snow days (the de-identified Garmin export, test/fixtures/real), as a JS literal for the page. */
-const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
+/* The snow days of the watch fixture (test/fixtures/made/garmin.json), as a JS literal for the page. */
+const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','made','garmin.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski'));
 const grAt=(scr,par)=>nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}},{screen:'"+scr+"',params:"+(par||'{}')+"}]");
 const grId=k=>"{id:gearThings().find(function(x){return x.kind==='"+k+"'}).id}";

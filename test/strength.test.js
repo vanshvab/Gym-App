@@ -18,7 +18,7 @@ const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const FILES=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]).filter(f=>!/^ui\//.test(f)&&f!=='app.js');
 const SRC=FILES.map(f=>fs.readFileSync(path.join(JS,f),'utf8')).join('\n;\n');
 const NAMES=[...new Set([...SRC.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]))];
-/* The page's clock stands on 6 May 2026, noon, the last day of the real history. */
+/* The page's clock stands on 6 May 2026, noon, the last day of the history. */
 const NOW=new Date('2026-05-06T12:00:00').getTime(), RD=Date;
 class FDate extends RD{constructor(...a){if(a.length===0)super(NOW);else super(...a)} static now(){return NOW}}
 const mem={}, ctx={console,Math,Date:FDate,JSON,Object,Array,String,Number,Intl,Map,WeakMap,Set,isFinite,isNaN,parseFloat,parseInt,RegExp,Promise,
@@ -102,12 +102,12 @@ t('the list: compound lifts with weight, the most trained first; help from a mac
   fresh(l);const L=A.sfLifts(T);is([L.main.map(r=>r.id),L.more.map(r=>r.id)],[['s_deadlift'],['s_bench_press']]);
 });
 
-/* The real history, one lifter, 145 workouts, read as it stood on every Sunday from July 2025. The check is a plainer
+/* The whole made history, one lifter, read as it stood on every Sunday from July 2025. The check is a plainer
    one than the line itself: the middle of the last third of the sessions against the middle of the first third. */
-t('on the real history a lift called rising has its latest sessions above its first ones, and a goal stands only on a rise or no change',()=>{
-  fresh([],true);const FX=path.join(ROOT,'test','fixtures','real');A.hevyImport(fs.readFileSync(path.join(FX,'hevy-ivan-full-anon.csv'),'utf8'));A.measureImport(fs.readFileSync(path.join(FX,'hevy-measures-anon.csv'),'utf8'));
+t('on a whole year a lift called rising has its latest sessions above its first ones, and a goal stands only on a rise or no change',()=>{
+  fresh([],true);const MADE=path.join(ROOT,'test','fixtures','made');A.hevyImport(fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8'));A.measureImport(fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8'));
   const ids=[...new Set([].concat(...A.ST.sessions.map(s=>s.entries.map(e=>e.exId))))].filter(A.sfLiftable), mid=a=>{const s=a.slice().sort((x,y)=>x-y);return(s[(s.length-1)>>1]+s[s.length>>1])/2}, seen={}, bad=[];
-  ids.forEach(id=>{for(let o='2025-07-20';o<=T;o=A.addDays(o,7)){
+  ids.forEach(id=>{for(let o='2025-07-20';o<=T;o=A.addDays(o,6)){
     const r=A.sfLift(id,o), v=r.pts.map(p=>p.v), k=Math.max(2,Math.floor(v.length/3));seen[r.state]=(seen[r.state]||0)+1;
     if(r.state==='up'&&!(mid(v.slice(-k))>mid(v.slice(0,k))&&r.month>0&&r.gain>r.month))bad.push(id+' '+o);
     if(!!r.goal!==(r.state==='up'||r.state==='flat'))bad.push('goal '+id+' '+o);if(r.goal&&!(r.goal>=r.now+.05*r.load-1e-6))bad.push('low goal '+id+' '+o);

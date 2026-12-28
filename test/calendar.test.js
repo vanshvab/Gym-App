@@ -1,7 +1,7 @@
 /* OVERHUMAN — the training calendar (domain/calendar.js): plans, what was done of them, a pause or a shift
    Spec: docs/redesign/calendar.md 2–4, docs/team/specs/bike.md 2.8. The sync between two phones is in test/sync.test.js.
    Loads were worked out apart from the app, second by second in Python: sweet spot 73.332, short hard 61.358, easy 12.5.
-   The activities are the owner's real, de-identified Garmin history.
+   The activities are a Garmin history (test/fixtures/made/garmin.json).
      node test/calendar.test.js */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
@@ -90,13 +90,13 @@ t('a gym day answers by the program itself, whatever day it was done on',()=>{
   fresh();const x=put({date:day(-2),meso:{id:'M',w:1,d:0}});A.ST.sessions.push({id:'s1',date:day(-1),mesoId:'M',week:1,dayIdx:0,entries:[]});A.save();
   is(A.calStatus(x),'done');is(A.calItems(day(-3),T).map(i=>[!!i.plan,i.fact&&i.fact.id]),[[true,'s1']])});
 
-/* ---------- on the real history ---------- */
-const real=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/real/garmin-ivan-anon.json'),'utf8'));
+/* ---------- on a history of 31 months ---------- */
+const HIST=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/made/garmin.json'),'utf8'));
 let seed=7;const rnd=n=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed%n};
-t('400 random weeks of real rides with random plans: every plan and every workout stands there exactly once',()=>{
-  fresh();A.ST.activities=real.acts.map((a,i)=>Object.assign({id:'g'+i},a));A.ST.sessions=[];
-  const first=real.from;let seen=0,asks=0,links=0;
-  for(let i=0;i<400;i++){const a=real.acts[Math.floor(rnd(77000)/100)],d=i%4?a.date:A.addDays(first,rnd(900));A.ST.cal['c'+i]={id:'c'+i,at:1,off:false,date:d,t:rnd(3)?null:rnd(1440),sport:i%4?A.actSport(a.type):['bike','run','swim'][i%3],sub:'',src:'free',kind:'easy',dur:20+rnd(100),dist:null,zone:rnd(6)||null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:!rnd(9),fact:null,by:null}}
+t('400 random weeks of rides with random plans: every plan and every workout stands there exactly once',()=>{
+  fresh();A.ST.activities=HIST.acts.map((a,i)=>Object.assign({id:'g'+i},a));A.ST.sessions=[];
+  const first=HIST.from;let seen=0,asks=0,links=0;
+  for(let i=0;i<400;i++){const a=HIST.acts[Math.floor(rnd(HIST.acts.length*100)/100)],d=i%4?a.date:A.addDays(first,rnd(900));A.ST.cal['c'+i]={id:'c'+i,at:1,off:false,date:d,t:rnd(3)?null:rnd(1440),sport:i%4?A.actSport(a.type):['bike','run','swim'][i%3],sub:'',src:'free',kind:'easy',dur:20+rnd(100),dist:null,zone:rnd(6)||null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:!rnd(9),fact:null,by:null}}
   A.save();
   const all=A.calItems('2023-01-01','2027-01-01'), plans=all.filter(i=>i.plan).map(i=>i.plan.id), facts=all.flatMap(i=>i.fact?[i.fact.k+i.fact.id]:[]);
   is([plans.length,new Set(plans).size],[400,400]);is(facts.length,new Set(facts).size,'a workout twice');
@@ -141,7 +141,7 @@ t('without a race everything moves, over the end of a month and the change of th
 t('nonsense moves nothing',()=>{plan();[[day(1),0],[day(-3),4],['x',4],[day(1),-2]].forEach(([d,n])=>{const p=A.calPause(d,n,'shift');is([p.move,p.drop],[[],[]])});is(A.calPauseDo(A.calPause(day(30),3,'shift')),[]);is(A.calUndo([]),0)});
 
 t('two thousand plans, five years of them: the state and the reading stay light',()=>{
-  fresh();A.ST.activities=real.acts.map((a,i)=>Object.assign({id:'g'+i},a));const w=A.stwFromTpl('sweetspot','bike');
+  fresh();A.ST.activities=HIST.acts.map((a,i)=>Object.assign({id:'g'+i},a));const w=A.stwFromTpl('sweetspot','bike');
   for(let i=0;i<2000;i++){const p=A.calEntry({id:'c'+i,date:A.addDays('2024-01-01',i%1000),sport:'bike',dur:60},i%2?w:null);A.ST.cal[p.id]=p}
   let q=Date.now();A.save();const save=Date.now()-q, kb=Math.round(JSON.stringify(A.ST.cal).length/1024);
   q=Date.now();A.calItems(day(-31),day(31));const month=Date.now()-q;

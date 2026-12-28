@@ -18,7 +18,7 @@
         four is no usual week;
      5. growth: bench 100×5 → 105×5 and squat 140×3 → 140×5 are +5.0 % and
         +6.06 %, mean 5.53 → +6 %; one more point is +2.5 kg on the bench;
-     6. the real Hevy export (test/fixtures/real), imported through the real
+     6. the Hevy export (test/fixtures/made), imported through the real
         adapter: the heaviest working set of the barbell bench press and the
         barbell row as the CSV says them, read by a separate parse.
 
@@ -133,9 +133,9 @@ t('records: the week\'s lifts with a record mark, the heaviest such set',()=>{
   is(A.cpRecords(W,'2026-12-14','2026-12-20'),[{id:S,w:100}]);
 });
 
-/* 6. the real Hevy export */
-const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
-ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the real Hevy adapter refused the real file');
+/* 6. the Hevy export */
+const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
+ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the Hevy adapter refused the file');
 /* a separate reading of the file: the heaviest normal or failure set with reps, per Hevy title */
 function csvRows(s){const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];
   if(q){if(c==='"'&&s[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}
@@ -144,7 +144,7 @@ function csvRows(s){const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;
 const rows=csvRows(csv), H=rows[0];
 const col=n=>H.indexOf(n);
 const heaviest=title=>Math.max(...rows.slice(1).filter(r=>r[col('exercise_title')]===title&&r[col('set_type')]!=='warmup'&&+r[col('reps')]>0&&+r[col('weight_kg')]>0).map(r=>+r[col('weight_kg')]));
-t('the real export: the heaviest working set of the barbell bench press and row, as the file says',()=>{
+t('the export: the heaviest working set of the barbell bench press and row, as the file says',()=>{
   const W=A.ST.sessions.map(s=>({d:s.date,x:s.entries.map(e=>[e.exId,(e.sets||[]).filter(x=>!x.warm&&x.done!==false).map(x=>[+x.w||0,+x.reps||0,0]),0])}));
   const best=A.cpBest(W);
   const bench=heaviest('Bench Press (Barbell)'), row=heaviest('Bent Over Row (Barbell)');

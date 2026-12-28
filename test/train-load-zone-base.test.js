@@ -2,11 +2,10 @@
 
    What was wrong (A3 audit, D1): loadZones counted the watch's five zones at
    55/65/75/85/95 % of the APP's maximum heart rate (the third highest seen,
-   174–192 on the owner's history). A Garmin counts its zones against the
-   maximum set on the watch. On the owner's real history (fixture
-   garmin-ivan-anon.json, 770 activities, dates moved back 210 days) every
-   zone Load came out 12–23 % under the same activity's Load from its average
-   heart rate, and 633 of the 770 activities take the zone path.
+   174–194 on a real history). A Garmin counts its zones against the
+   maximum set on the watch. On the fixture (garmin.json, 580 activities) the
+   zone Load then comes out about 7 % under the same activities' Load from their average
+   heart rate, and 410 of the 580 activities take the zone path.
 
    The independent reference, written here from the fixture JSON alone (no
    app code): on an activity whose zones cover its duration (within 2 %),
@@ -14,7 +13,7 @@
    mid-point equals the average heart rate, so
        base = avgHR / (Σ zone_s × mid / Σ zone_s),  mid = .55 .65 .75 .85 .95
    The watch's base on a date is the median of those of the 24 months up to
-   it (at least 5). The figures named in the test titles (178, 199.3, 108.9)
+   it (at least 5). The figures named in the test titles (566, 195.0, 131.6)
    are what this reference gives on the fixture. Typed anchors as in train-load-real: max 190, threshold 169;
    rest = the mean of the 30 mornings to the date (one decimal).
 
@@ -24,7 +23,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js',
   'domain/activities.js','domain/endur-stats.js','domain/thresholds.js','domain/train-load.js'];
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 
 function boot(){
   const mem={};
@@ -70,21 +69,21 @@ const zoneLoad=(a,B)=>{const r=rest(a.date);let L=0;a.zones.forEach((z,i)=>{if(z
 const hrLoad=a=>a.dur/60*rate(a.hr,rest(a.date));
 
 load();
-t('the fixture holds 178 activities whose zones cover their whole duration',()=>{
-  ok(covered.length===178,'got '+covered.length);
+t('the fixture holds 566 activities whose zones cover their whole duration',()=>{
+  ok(covered.length===566,'got '+covered.length);
 });
-t('the watch\'s base at the end of the history is the median of its own records, 199.3 (the app\'s maximum is 192)',()=>{
+t('the watch\'s base at the end of the history is the median of its own records, 195.0 (the app\'s maximum is 190)',()=>{
   const want=base(FIX.to);
-  near(want,199.3,'reference',0.1);
+  near(want,195.0,'reference',0.1);
   near(A.loadZoneBase(FIX.to),want,'app',1e-9);
 });
-t('the 75-min hard run of 2025-01-05 counts its zones on the watch\'s base: 108.9, not 97.2',()=>{
-  const a=A.ST.activities.find(x=>x.date==='2025-01-05'&&x.type==='run');
+t('the 71-min hard run of 2025-02-09 counts its zones on the watch\'s base: 131.6, not 118.5',()=>{
+  const a=A.ST.activities.find(x=>x.date==='2025-02-09'&&x.type==='run');
   const want=zoneLoad(a,base(a.date));
   near(A.loadOfAct(a).load,want,'',1e-9);
-  near(want,108.9,'reference',0.1);
+  near(want,131.6,'reference',0.1);
 });
-t('zone Load and average-heart-rate Load agree within 3 % over the 178 covered activities (they were 9.6 % apart)',()=>{
+t('zone Load and average-heart-rate Load agree within 3 % over the 566 covered activities (against the typed maximum they are 7 % apart)',()=>{
   let z=0,h=0;
   covered.forEach(x=>{const a=A.ST.activities.find(y=>y.ext===x.a.ext);const r=A.loadOfAct(a);if(r.src==='zones'){z+=r.load;h+=hrLoad(x.a)}});
   ok(Math.abs(z/h-1)<=0.03,'zones '+z.toFixed(0)+' vs heart rate '+h.toFixed(0)+' ('+((z/h-1)*100).toFixed(1)+' %)');
@@ -96,7 +95,7 @@ t('every zone activity matches the reference walk',()=>{
     const B=base(a.date)||190;
     near(A.loadOfAct(a).load,zoneLoad(a,B),a.date+' '+a.type,1e-9); n++;
   });
-  ok(n>=600,'only '+n+' checked');
+  ok(n===410,'only '+n+' checked');
 });
 t('fewer than 5 covered activities: the person\'s maximum stands, as before',()=>{
   const first=covered.map(x=>x.date).sort()[0];

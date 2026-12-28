@@ -22,7 +22,7 @@ I have no task in hand.
 ## Decisions (with the reasons)
 - Lift direction needs both a step and agreement between sessions. On Ivan's history the real scatter from session to session is 8.2 %, so a step alone flags noise.
 - Body fat moves with the trend, never one weigh-in. Scale noise of ±1 kg used to read as ±0.5 pt of fat.
-  - At Ivan's own noise (σ 0.36 kg), 95 % of days move ≤ 0.1 pt.
+  - At an ordinary noise of the scale, 95 % of days move ≤ 0.1 pt.
   - At σ 1 kg, 95 % of days move ≤ 0.3 pt.
 - Tape and photo dependence: correlation 1, the upper bound. Nobody has measured the real correlation. A tape taken after the photo still narrows the ±.
 - A typed body-fat figure is never averaged in, because it may be the card's own number copied.
