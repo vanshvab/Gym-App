@@ -127,7 +127,7 @@ function pltNotes(r){
   const g=gpsState(), src=smoSource(), p=x=>'<p class="tiny muted">'+esc(x)+'</p>';
   return(g==='denied'?uiList([uiRow({raw:true,pic:uiPic('locate'),label:esc(t('ptile.gpsNone')),sub:esc(t('ptile.gpsHow')),chev:true,onclick:'gpsHelp()',attr:'id="plt_gps"'})]):'')+
     (g&&g!=='denied'?storeApp()?'':p(t('ptile.gpsLocked')):['w','rpm','hr','kmh'].some(k=>plfHas(k,pltSrc(r,null))!=='')?'':p(t('cardio.bg')))+
-    (src&&!trnFrom(['hr'])?p(t('ptile.hrLater',{src:src})):'');
+    (src&&!trnFrom(['hr'])?'<p class="tiny muted">'+smoTxt('ptile.hrLater',{},{src:src})+'</p>':'');
 }
 function gpsHelp(){
   sheet('<h3>'+esc(t('ptile.gpsHow'))+'</h3><p class="muted">'+esc(t('ptile.gpsWhy'))+'</p>'+(storeApp()?'<p>'+esc(t('ptile.gpsApp'))+'</p>':'<p>'+esc(t('ptile.gpsIos'))+'</p><p>'+esc(t('ptile.gpsAnd'))+'</p>')+

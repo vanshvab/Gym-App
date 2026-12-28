@@ -118,6 +118,12 @@ const gps=fix=>{
     await clean(); await start('ride'); await run(1500); await tap('#plt_lock'); await run(300); const b=await p.locator('#cd_pause').boundingBox(); await p.touchscreen.tap(b.x+b.width/2,b.y+4); await run(300); eq(await E(()=>!!smoRun().tp),false); await shot('t10-lock');
     await E(()=>pltHold(true)); await run(900); eq(await E(()=>!!document.querySelector('.plt-lockw')),false);
   });
+  await t('the sensors\' link goes away in the middle of a ride outdoors: the GPS and the figures go on, no error',async()=>{
+    await clean(); await start('ride'); await run(3000); const n=errs.length;
+    await E(()=>{TRNM.dev={z:{id:'z',st:'on',kinds:['hr']}};trnBeat();window.__w=trnLink;trnLink=()=>null;TRNM.dev={}}); await run(4000);
+    const a=await E(()=>[gpsOn(),TRNM.hold,TRNREC.s.length]); await run(3000); const b=await E(()=>TRNREC.s.length); await E(()=>{trnLink=window.__w});
+    eq([a[0],a[1],b>a[2],errs.slice(n)],[true,false,true,[]]);
+  });
   await t('no phone measures anything: the workout keeps its words of effort, with no tiles',async()=>{
     await clean(); await E(()=>{window.__w=trnLink;trnLink=()=>null}); await start('airbike','threshold'); eq(await E(()=>[document.querySelectorAll('.plt').length,!!document.getElementById('pl_feel'),!!document.getElementById('plt_open')]),[0,true,false]); await E(()=>{trnLink=window.__w});
   });

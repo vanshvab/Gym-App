@@ -355,6 +355,8 @@ const UK_ALLOWED=new Set([
   'NHS','Couch','ITRA',   // the sources a plan names by their own names: NHS Couch to 5K, the ITRA effort (ui/screen-free.js)
   'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
+  'OpenPowerlifting','openpowerlifting','org',   // whose competition data the strength score is read against, and its address (Analytics, 28 Dec)
+  'GPS','Bluetooth',   // the same in every language: the phone's position and the sensors' radio (Sport, 28 Dec)
   'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)
   'Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
@@ -380,6 +382,9 @@ const UK_KNOWN={
      and a packaged food passed to the food page by name. Data, not interface.
      (Exercise names are the catalogue's Ukrainian ones now — exNameIn.) */
   fixture:['Upper','Lower','Heavy','Light','Ivan','Fjordland','Proteinbowl'],
+  /* The trainer and the strap of the sweep (nd-trn-mine), as each names itself over Bluetooth: said again in the
+     label of the button that forgets it. */
+  devices:['KICKR','CORE','HRM-Dual'],
   /* The language picker (Settings → Theme, language, units; a screen of its own since 20 Dec, so the sweep
      draws it now): it names each language in that language, and its label carries "Language" beside «Мова»,
      so someone who cannot read Ukrainian still finds English. */
@@ -404,7 +409,10 @@ const nd=(go)=>"ST.settings.newDesign=true;"+go;
 /* a recipe of ours made one's own: chicken instead of the beef, a carrot added */
 const ndOwnRcp="ST.food.rswap={};ST.food.custom=ST.food.custom.filter(function(d){return!d.rcp});TAB='food';NAV=[{screen:'rcp',params:{id:'chili',n:1}}];rcpMake('chili');rcpOwnPut(0,baseById('chk-raw'));RC.items=RC.items.concat(rcpPart(baseById('carrot'),80));rcpOwnKeep();";
 /* a workout of these steps on today, run on this kind for so many seconds and paused */
-const PT="GPS_OPEN=true;window.__pt=window.__pt||{cal:ST.cal,thr:ST.thr,tl:ST.settings.tiles};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:175,from:'2020-01-01',at:1,src:'typed',off:false},m:{id:'m',kind:'max',sport:'all',v:186,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};TRNREC=null;";
+const PT="window.__pt=window.__pt||{cal:ST.cal,thr:ST.thr,tl:ST.settings.tiles};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:175,from:'2020-01-01',at:1,src:'typed',off:false},m:{id:'m',kind:'max',sport:'all',v:186,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};TRNREC=null;";
+/* The phone's GPS in a scene is what the scene says. A browser refuses the position a moment after it is asked, so a real watch
+   would turn the very same screen from "on" to "not allowed" between two drawings of it; -1 is a watch that never answers. */
+const PTGPS=st=>"if(GPSM.id>0)navigator.geolocation.clearWatch(GPSM.id);GPSM.id=-1;GPSM.st='"+st+"';";
 const PTREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000),out=r.c.k==='ride';for(let s=0;s<=n;s++)trnRecAdd(r,s*1000,{w:out?null:160+s%7,rpm:out?null:88+s%4,hr:Math.min(162,96+Math.round(s/12)),kmh:out?27:null,m:out?s*7.5:null,alt:out?110:null,up:out?Math.floor(s/14):null,dev:'KICKR'},0)}";
 const PLAY=(sp,k,steps,sec)=>"{const e=calPut({date:today()},{id:'sw-pl',name:'',sport:'"+sp+"',tpl:'',steps:stwIds("+steps+")}),n=Date.now(),t0=n-"+sec+"000;ST.settings.sportRun='"+sp+"@'+t0+'@0@c:"+k+":gym:'+t0+':::'+encodeURIComponent(e.id)+'@'+n}NAV=[{screen:'srun'}]";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
@@ -599,13 +607,13 @@ const ND_SCREENS=[
   ['nd-ptiles',        nd("viewSet('ride.page.bike','main');NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'bike'}}]")],
   ['nd-pset-run',      nd("NAV=[{screen:'srun'},{screen:'pset',params:{k:'bike'}}]")],
   ['nd-ptiles-all',    nd("NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'bike'}}];NAV.push({screen:'search',params:{id:'ptile'}})")],
-  ['nd-tiles-free',    nd(PT+"{const n=Date.now(),t0=n-1500000;ST.settings.sportRun='bike@'+t0+'@0@c:ride:out:'+t0+':::@'+n}GPSM.st='on';NAV=[{screen:'srun'}];"+PTREC)],
+  ['nd-tiles-free',    nd(PT+"{const n=Date.now(),t0=n-1500000;ST.settings.sportRun='bike@'+t0+'@0@c:ride:out:'+t0+':::@'+n}"+PTGPS('on')+"NAV=[{screen:'srun'}];"+PTREC)],
   ['nd-tiles-laps',    nd("viewSet('ride.page.ride','laps');NAV=[{screen:'srun'}]")],
-  ['nd-tiles-gps',     nd("viewSet('ride.page.ride','main');GPSM.st='denied';NAV=[{screen:'srun'}]")],
+  ['nd-tiles-gps',     nd("viewSet('ride.page.ride','main');"+PTGPS('denied')+"NAV=[{screen:'srun'}]")],
   ['nd-ptiles-out',    nd("NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'ride'}}]")],
-  ['nd-tiles-end',     nd("GPS_OPEN=false;ST.settings.sportRun='';TRNREC=null;GPSM.st='';if(window.__pt){ST.cal=window.__pt.cal;ST.thr=window.__pt.thr;ST.settings.tiles=window.__pt.tl;window.__pt=null}NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}}]")],
-  ['nd-pset',          nd("GPS_OPEN=true;NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}},{screen:'pset',params:{k:'ride'}}]")],
-  ['nd-play-end',      nd("GPS_OPEN=false;ST.settings.sportRun='';if(window.__pl){ST.cal=window.__pl.cal;ST.thr=window.__pl.thr;window.__pl=null}NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1}}]")],
+  ['nd-tiles-end',     nd("ST.settings.sportRun='';TRNREC=null;"+PTGPS('')+"if(window.__pt){ST.cal=window.__pt.cal;ST.thr=window.__pt.thr;ST.settings.tiles=window.__pt.tl}NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}}]")],
+  ['nd-pset',          nd("NAV=[{screen:'cready',params:{mode:'bike',k:'ride'}},{screen:'pset',params:{k:'ride'}}]")],
+  ['nd-play-end',      nd("ST.settings.sportRun='';if(window.__pl){ST.cal=window.__pl.cal;ST.thr=window.__pl.thr}NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1}}]")],
   /* Breathing with a rhythm (ui/breath.js): the screen that starts it, a session paused five breaths in (it stands
      still, so every pass measures the same picture), and Yoga with its way in. */
   ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],
