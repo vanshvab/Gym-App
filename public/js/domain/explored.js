@@ -108,11 +108,15 @@ function exploreTops(P,pts){
    The number of a piece: three bits for each sport, how many of its tracks passed it (7 is seven or more). So
    tracks may come in any order, each is read once in its life, and years of them cost what the newest one costs. */
 const EXPLORED=['run','bike','hike'];
-const exploreNew=(P,v)=>({v:v,n:P.n,near:P.near,ids:{},hit:new Map(),tops:{},open:{run:[],bike:[],hike:[]},own:false});
+const exploreNew=(P,v)=>({v:v,n:P.n,near:P.near,ids:{},hit:new Map(),tops:{},open:{run:[],bike:[],hike:[]},own:false,gain:{}});
 function exploreAdd(K,P,row,pts){
   const s=EXPLORED.indexOf(row.k), b=P.box;
   if(s<0||!pts.some(p=>p.lon>=b[0]&&p.lon<=b[2]&&p.lat>=b[1]&&p.lat<=b[3])){K.ids[row.id]='';return K}
-  explorePass(P,pts).forEach(function(id){const was=K.hit.get(id)||0;if((was>>3*s&7)<7)K.hit.set(id,was+(1<<3*s))});
+  /* What this track opened that no earlier one had: its metres and how many streets (lines of the file) they lie on.
+     Tracks are added oldest first (data/map-store.js), so "new" means new on the day it was done. */
+  const fresh={m:0,lines:new Set()};
+  explorePass(P,pts).forEach(function(id){const was=K.hit.get(id)||0;if(!was){fresh.m+=P.m[id];fresh.lines.add(P.seg[id])}if((was>>3*s&7)<7)K.hit.set(id,was+(1<<3*s))});
+  if(fresh.m)(K.gain||(K.gain={}))[row.id]={m:Math.round(fresh.m),n:fresh.lines.size,at:row.at||''};
   const tops=exploreTops(P,pts); if(tops.length)K.tops[row.id]=tops;
   exploreOpen([pts]).forEach(l=>K.open[row.k].push(l));
   K.ids[row.id]=row.k; if(!row.sample)K.own=true;

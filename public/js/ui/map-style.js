@@ -86,21 +86,22 @@ const MAP_NAMES={waterT:[62,24,24],fallT:[56,18,18],minorT:[56,18,18],peak:[66,1
 /* My map: the opened ground under the clouds, in graphite in dark and as light as Routes in light (Ivan, 23 Dec), one colour for where the person went. No building
    outlines in our data, so the shape of a town is its blocks: the ground lifted, its streets cut out of it. Zoomed out the
    cuts close and the town is one shape. look, the same number as in FOGS (ui/map-fog.js): 1 the lantern, 2 relief, 3 blocks, 4 on paper, no clouds;
-   5 the light page: the ground of Routes, a thin veil in place of the clouds. */
+   5 the light page: the ground of Routes, a thin veil in place of the clouds.
+   The walked lines are white, ink on the light page: violet is strength's alone since 27 Dec (ui/sport-hue.js). */
 const MINE_INK={
-  1:{land:'#2A2A31',dark:'#212127',water:'#08080B',street:'#74747F',glow:'#7C52F0',name:'#FFFFFF',halo:'#101014',up:.42,shade:'#060609',lit:'#8A8A99',cont:'rgba(255,255,255,.07)',trail:'#8D8D99',todo:'#A4A4B2'},
-  2:{land:'#34343C',dark:'#2A2A31',water:'#0A0B11',street:'#50505B',glow:'#7C52F0',name:'#FFFFFF',halo:'#121217',up:.85,shade:'#030305',lit:'#B4B4C4',cont:'rgba(255,255,255,.04)',trail:'#9C9CA8'},
-  3:{land:'#4A4A55',dark:'#1E1E24',water:'#050507',street:'#0A0A0D',glow:'#8A62F5',name:'#FFFFFF',halo:'#0A0A0D',up:.5,shade:'#050507',lit:'#9A9AAA',cont:'rgba(255,255,255,.06)',trail:'#8D8D99',cut:1},
-  4:{land:'#1B1B21',dark:'#A9A9B6',water:'#D3D4DE',street:'#F4F4F6',glow:'#7C52F0',name:'#0B0B0D',halo:'#F4F4F6',up:.3,shade:'#000000',lit:'#6A6A78',cont:'rgba(255,255,255,.1)',trail:'#DADAE2',cut:1},
-  5:{land:'#F4F2EC',dark:'#DCE8D6',water:'#B9D6EE',street:'#A9A59B',glow:'#6A3BE0',name:'#0B0B0D',halo:'#FBFAF7',up:.3,shade:'#8A8578',lit:'#FFFFFF',cont:'rgba(90,86,76,.22)',trail:'#6E6A60',todo:'#8C877B'}
+  1:{land:'#2A2A31',dark:'#212127',water:'#08080B',street:'#74747F',glow:'#F5F5F7',name:'#FFFFFF',halo:'#101014',up:.42,shade:'#060609',lit:'#8A8A99',cont:'rgba(255,255,255,.07)',trail:'#8D8D99',todo:'#A4A4B2'},
+  2:{land:'#34343C',dark:'#2A2A31',water:'#0A0B11',street:'#50505B',glow:'#F5F5F7',name:'#FFFFFF',halo:'#121217',up:.85,shade:'#030305',lit:'#B4B4C4',cont:'rgba(255,255,255,.04)',trail:'#9C9CA8'},
+  3:{land:'#4A4A55',dark:'#1E1E24',water:'#050507',street:'#0A0A0D',glow:'#F5F5F7',name:'#FFFFFF',halo:'#0A0A0D',up:.5,shade:'#050507',lit:'#9A9AAA',cont:'rgba(255,255,255,.06)',trail:'#8D8D99',cut:1},
+  4:{land:'#1B1B21',dark:'#A9A9B6',water:'#D3D4DE',street:'#F4F4F6',glow:'#F5F5F7',name:'#0B0B0D',halo:'#F4F4F6',up:.3,shade:'#000000',lit:'#6A6A78',cont:'rgba(255,255,255,.1)',trail:'#DADAE2',cut:1},
+  5:{land:'#F4F2EC',dark:'#DCE8D6',water:'#B9D6EE',street:'#A9A59B',glow:'#0B0B0D',name:'#0B0B0D',halo:'#FBFAF7',up:.3,shade:'#8A8578',lit:'#FFFFFF',cont:'rgba(90,86,76,.22)',trail:'#6E6A60',todo:'#8C877B'}
 };
-function mapMine(look,hills,tiles){
+function mapMine(look,hills,tiles,hue){
   const C=MINE_INK[look], is=(k,v)=>['==',['get',k],v], cut=C.cut&&!hills, z=(...a)=>['interpolate',['linear'],['zoom'],...a];
   const fill=(id,layer,color,filter)=>Object.assign({id:id,type:'fill',source:'base','source-layer':layer,paint:{'fill-color':color,'fill-antialias':false}},filter?{filter:filter}:{});
   const line=(id,layer,c,color,width,more)=>({id:id,type:'line',source:'base','source-layer':layer,filter:c,layout:{'line-cap':'round','line-join':'round'},paint:Object.assign({'line-color':color,'line-width':width},more||{})});
   const road=(id,c,w,o)=>line(id,'road',is('c',c),C.street,w,o?{'line-opacity':o}:null), bold=['Onest SemiBold','sans-serif'];
   /* walked: once, now and then, often (EXPLORE_OFTEN) - a stronger line, never another colour; far out only the strong ones stay */
-  const lit=(id,s,w,o)=>({id:id,type:'line',source:'lit',filter:is('s',s),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':C.glow,'line-width':w,'line-opacity':o}}), h=hills?1:0;
+  const lit=(id,s,w,o)=>({id:id,type:'line',source:'lit',filter:is('s',s),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':hue||C.glow,'line-width':w,'line-opacity':o}}), h=hills?1:0;
   const e=look===4||cut?'#FFFFFF':C.name;
   return{version:8,sources:{
     ln:{type:'geojson',data:{type:'FeatureCollection',features:[]}},

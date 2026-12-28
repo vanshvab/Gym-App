@@ -27,6 +27,10 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
     const P=await boot({lang:'en',seed:'none',session:!keep,page:{serviceWorkers:'block'},wire:async p=>{
       if(keep)await p.route('**/api/**',async r=>{const q=r.request(),u=new URL(q.url()),i={method:q.method(),headers:q.headers()},b=q.postData();if(b!=null&&!/^(GET|HEAD)$/.test(i.method))i.body=b;
         const a=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,i)),h={};a.headers.forEach((v,k)=>{h[k]=v});await r.fulfill({status:a.status,headers:h,body:Buffer.from(await a.arrayBuffer())})});
+      /* the places that travel with the app (public/data/explore/) are the fixtures here: Jotunheimen and a corner of Oslo, each with its box */
+      await p.route('**/data/explore/**',r=>{const n=decodeURIComponent(new URL(r.request().url()).pathname.split('/').pop()), X=path.join(DIR,'explore');
+        if(n==='index.json')return r.fulfill({contentType:'application/json',body:JSON.stringify({v:1,explore:fs.readdirSync(X).map(f=>{const d=JSON.parse(fs.readFileSync(path.join(X,f),'utf8'));return{id:d.id,n:d.n,uk:d.n,box:d.box}})})});
+        const f=path.join(X,n); if(!fs.existsSync(f))return r.fulfill({status:404,body:''}); r.fulfill({contentType:'application/json',body:fs.readFileSync(f)})});
       await p.route('**/api/map/**',r=>{const f=path.join(DIR,decodeURIComponent(new URL(r.request().url()).pathname.slice(9)));if(!fs.existsSync(f)||/pmtiles/.test(f))return r.fulfill({status:404,body:''});r.fulfill({contentType:'application/json',body:fs.readFileSync(f)})});
       p.on('request',r=>sent.push(r.url()+' '+(r.postData()||'')));
     }});
@@ -39,7 +43,7 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
     if(keep)await ev(()=>{window.gateOn=()=>false;render()});
     const off=async m=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-h');is(await ev(()=>exploring()),false,m||'off');await p.click('.ex .k-btn');await p.waitForSelector('.ex-big');is(await txt('.ex-big b'),'0%')};
     if(!keep){
-      await t('no way in until Ivan has chosen, and a file leaves no place behind',async()=>{is(await ev(()=>exploredEntry()),'');await bring();is(await ev(()=>acts().length),1);is(await ev(()=>trackIds()),[])});
+      await t('one quiet row on the sport pages, offering it while it is off, and a file leaves no place behind',async()=>{is(await ev(()=>{const d=document.createElement('div');d.innerHTML=exploredEntry();return[d.querySelector('.k-label').textContent,d.querySelector('.k-sub').textContent,exploredRow('run')!=='',exploredRow('swim')]}),['My map','Walk a city and see how much of it you know',true,'']);await bring();is(await ev(()=>acts().length),1);is(await ev(()=>trackIds()),[])});
       await t('off is how everybody starts: the screen says what it is and offers it, with no count and nothing to delete',async()=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-h');
         is(await ev(()=>[!!document.querySelector('.ex-big'),!!document.querySelector('.ex [role=switch]'),!!document.querySelector('.ex .k-row')]),[false,false,false])});
       await t('switched off, the note under the button stands whole above the tab bar on an iPhone 13; mountains are not called a city; the bars have a track to see in light',async()=>{
@@ -53,7 +57,7 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
       });
       await t('Glittertinden was named in light and not in dark: the ground stands clear of the title in both',async()=>{
         const at=await ev(async()=>{const o=document.documentElement.dataset.theme,out=[];for(const th of ['dark','light']){ST.settings.theme=th;applyTheme();render();await new Promise(r=>setTimeout(r,900));MAPV.key='';mapUpdate();
-          const b=MAPWANT.box,m=document.getElementById('ohmap').getBoundingClientRect(),h=document.querySelector('.k-seg').getBoundingClientRect(),q=MAPV.map.project([b[0],b[3]]);out.push(Math.round(m.top+q.y-h.bottom))}ST.settings.theme=o||'dark';applyTheme();render();return out});
+          const b=MAPWANT.box,m=document.getElementById('ohmap').getBoundingClientRect(),h=document.querySelector('.ex .k-head').getBoundingClientRect(),q=MAPV.map.project([b[0],b[3]]);out.push(Math.round(m.top+q.y-h.bottom))}ST.settings.theme=o||'dark';applyTheme();render();return out});
         ok(at[0]>=0&&at[1]>=0,'the north edge under the title, dark and light: '+at);
       });
       await t('ordinary routes never carry the clouds, switched on or off',async()=>{for(const v of ['0','1']){await ev(v=>{exSwitch(v);NAV=[];rtOpen('run')},v);await p.waitForTimeout(500);is(await ev(()=>[!!document.querySelector('.rt-map'),!!document.querySelector('#view .ex,#view .ex-map'),!!(typeof MAPV!=='undefined'&&MAPV&&MAPV.want&&MAPV.want.fog)]),[true,false,false],v)}await ev(()=>exSwitch('0'))});
@@ -80,7 +84,7 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
     });
     await t('"Delete the tracks" asks, then the fog is back and the workout stays',async()=>{
       await ev(()=>{ST.extGone=[];save()}); await bring(); await open(); ok((await txt('.ex-big b'))!=='0%','nothing opened');
-      await p.click('.ex .k-row'); await p.waitForSelector('#scrim .btn.danger'); ok(/1 track/.test(await txt('#sheet h3, #scrim h3')),await txt('#scrim h3')); await p.click('#scrim .btn.danger');
+      await p.click('.ex .k-row[onclick="exDrop()"]'); await p.waitForSelector('#scrim .btn.danger'); ok(/1 track/.test(await txt('#sheet h3, #scrim h3')),await txt('#scrim h3')); await p.click('#scrim .btn.danger');
       await p.waitForFunction(()=>EXP_M&&!EXP_M.wait&&document.querySelector('.ex-big b')&&document.querySelector('.ex-big b').innerText==='0%'); is(await ev(async()=>[(await trackIds()).length,acts().length]),[0,1]);
     });
     const kept=()=>ev(async()=>(await mapKeys()).map(String).filter(k=>/^(trk|exp)/.test(k)).sort()), gone=()=>p.waitForFunction(()=>document.querySelector('.ex-big b')&&document.querySelector('.ex-big b').innerText==='0%');

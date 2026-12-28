@@ -49,6 +49,30 @@ function mapJson(name){
 /* {v, world: the whole world far out, areas:[{id, box:[w,s,e,n], base, dem}], cells:['osm/10_119'…]} */
 const mapIndex=()=>mapJson('index.json');
 
+/* My map's places travel with the app, by country (public/data/explore/, scripts/maps/build_towns.py): nothing is
+   stored or paid for anywhere else (Ivan, 28 Dec: «по країнах на телефоні, щоб ми нічого не платили»). Network first,
+   the kept copy without it. */
+const EXPLORE_BASE='/data/explore/', EXP_MEM={};
+function exploreJson(name){
+  if(!EXP_MEM[name])EXP_MEM[name]=fetch(EXPLORE_BASE+name).then(function(r){if(!r.ok)throw new Error('explore '+r.status);return r.json()})
+    .then(function(d){mapKvPut('x/'+name,d).catch(()=>{});return d},e=>mapKv('x/'+name).then(function(d){EXP_MEM[name]=null;if(d)return d;throw e}));
+  return EXP_MEM[name];
+}
+/* {v, explore:[{id, n, uk, box:[w,s,e,n]}]} */
+const exploreIndex=()=>exploreJson('index.json');
+/* The box of each kept track, worked out once a session: which places it can have opened, before any place is read. */
+const TRACK_BOX={};
+async function trackBoxes(){
+  const out={}, own=photoOwner();
+  for(const id of await trackIds()){
+    if(!TRACK_BOX[id]){const r=await mapKv(trackKey(id)), p=r?routeUnpack({p:r.p},'',true)||[]:[];if(own!==photoOwner())return{};
+      TRACK_BOX[id]=p.length?{at:r.at||'',k:r.k,b:p.reduce((b,q)=>[Math.min(b[0],q.lon),Math.min(b[1],q.lat),Math.max(b[2],q.lon),Math.max(b[3],q.lat)],[180,90,-180,-90])}:{b:null}}
+    out[id]=TRACK_BOX[id];
+  }
+  return out;
+}
+const boxMeet=(a,b)=>!!a&&!!b&&a[0]<=b[2]&&b[0]<=a[2]&&a[1]<=b[3]&&b[1]<=a[3];
+
 /* The rows of every square round a place, each with its credit and square. */
 async function mapRoutes(at){
   const ix=await mapIndex(); if(!ix)return[];
@@ -186,9 +210,13 @@ const exploredKey=id=>'exp/'+(photoOwner()?'@'+photoOwner()+'/':'')+id;
 async function exploredCount(P,v){
   const ids=await trackIds(), key=exploredKey(P.id), own=photoOwner(), here={}; ids.forEach(id=>{here[id]=1});
   let K=await mapKv(key), n=0;
-  if(!K||K.v!==v||K.n!==P.n||K.near!==P.near||Object.keys(K.ids).some(id=>!here[id])){K=exploreNew(P,v);n=1}       // another file, or a track was removed: from the start
-  for(const id of ids)if(K.ids[id]===undefined){
-    const r=own===photoOwner()&&await mapKv(trackKey(id)); if(r){exploreAdd(K,P,r,routeUnpack({p:r.p},'',true)||[]);K.bytes=(K.bytes||0)+r.p.length*2}      // a number of a track is about two bytes in the store
+  if(!K||K.v!==v||K.n!==P.n||K.near!==P.near||!K.gain||Object.keys(K.ids).some(id=>!here[id])){K=exploreNew(P,v);n=1}       // another file, a track removed, or kept before new streets were counted: from the start
+  /* the new ones oldest first, so what a track opened is what was new on its day */
+  const rows=[];
+  for(const id of ids)if(K.ids[id]===undefined){const r=own===photoOwner()&&await mapKv(trackKey(id));if(r)rows.push(r);else K.ids[id]=''}
+  rows.sort((a,b)=>String(a.at||'')<String(b.at||'')?-1:1);
+  for(const r of rows){
+    exploreAdd(K,P,r,routeUnpack({p:r.p},'',true)||[]);K.bytes=(K.bytes||0)+r.p.length*2;      // a number of a track is about two bytes in the store
     if(++n%8===0)await new Promise(ok=>setTimeout(ok));        // the screen stays alive meanwhile
   }
   if(own!==photoOwner())return exploredCount(P,v);      // signed in or out meanwhile: this was the other one's

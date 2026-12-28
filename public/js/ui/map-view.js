@@ -64,7 +64,8 @@ function mapFlat(){
 const mapPale=(hue,land)=>{const n=parseInt(land.slice(1),16),a=(hue.match(/[\d.]+/g)||[0,0,0]).map(Number);return'rgb('+[n>>16,n>>8&255,n&255].map((g,i)=>Math.round(g+(a[i]-g)*.17)).join(',')+')'};
 function mapFull(dark){
   const at0={base:'ohm://base/{z}/{x}/{y}',dem:'ohm://dem/{z}/{x}/{y}',world:'ohm://world/{z}/{x}/{y}'}, fog=MAPWANT&&MAPWANT.fog;
-  if(fog){fogSet(fog);return mapMine(fog.v,fog.open>1,at0)}
+  /* My map's lines are white (ink on the light page); a sport chosen above the map draws them in that sport's colour (sport-hue.js) */
+  if(fog){fogSet(fog);const k=MAPWANT.sport, e=k&&document.createElement('i');let hue=null;if(e){e.style.color=sportHue(k);document.body.appendChild(e);hue=getComputedStyle(e).color;e.remove()}return mapMine(fog.v,fog.open>1,at0,hue)}
   const s=mapStyle(dark,at0,{m:t('map.m')});
   const edge=dark?'#FFFFFF':'#1A1A1D', hue=mapHue((MAPWANT&&MAPWANT.sport)||'hike'), on=['==',['get','on'],1], wen=['==',['get','w'],1], fade=(v,q)=>['case',['==',['get','q'],1],q,v], pale=mapPale(hue,MAP_INK[dark?'dark':'light'].land), at=s.layers.findIndex(l=>l.type==='symbol');
   s.sources.rt={type:'geojson',data:mapLines(),tolerance:0}; s.sources.acc={type:'geojson',data:mapAcc()};      // tolerance 0: every point of the trail, at every zoom
@@ -267,7 +268,8 @@ async function mapShow(slot){
   map.on('error',function(){});
   map.on('idle',function(){MAPV&&(MAPV.idle=(MAPV.idle||0)+1)});
   mapSay(now,'');
-  if(!ix)mapPlain(now);
+  /* My map draws its streets itself (the town's file travels with the app): no tiles is plain ground under them, not an empty map */
+  if(!ix&&!(MAPWANT&&MAPWANT.fog))mapPlain(now);
   mapUpdate();
 }
 /* What the style itself is made for: the sport's colour, and whether there is fog. */

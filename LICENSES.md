@@ -479,6 +479,11 @@ Licences read on 22 Dec 2026 unless said otherwise.
 
 `test/fixtures/maps/` is a small piece of the same files around Besseggen, under the same licences.
 
+The streets of the Norwegian towns of My map (`public/data/explore/*.json`, made by `scripts/maps/build_towns.py` from Overture release
+2026-12-16.0, themes transportation and divisions: the streets, the municipality's border and its districts) travel with the app
+rather than from the bucket. They are a database derived from OpenStreetMap and are offered under the ODbL 1.0 as they are, at the
+address the app reads them from; the credit is the one every map carries. Licence read on 28 Dec 2026.
+
 ## The tortoise on the page before deleting an account (`public/img/more/tortoise.webp`)
 
 Ours: made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result

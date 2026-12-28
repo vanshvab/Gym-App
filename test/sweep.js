@@ -37,7 +37,8 @@ const TR_SCREENS=[['routes',"NAV=[{screen:'routes',params:{}}]"],['route one',"N
 /* My map: real streets of Torshov and trails round Besseggen, a real street walked and the ridge */
 const EX_D=id=>JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures/maps/explore',id+'.json'),'utf8')));
 const EX_SEED=id=>"(()=>{const d="+EX_D(id)+",r="+JSON.stringify(TR_ROW)+",P=explorePlace(d),K=exploreNew(P,d.v);exploreAdd(K,P,{id:'a',k:'run',at:'2026-05-01'},routeUnpack({p:d.s[0].slice(1)},'',true));exploreAdd(K,P,{id:'b',k:'hike',at:'2026-06-01'},d.kind==='hills'?routeUnpack(r,'',true):routeUnpack({p:d.s[1].slice(1)},'',true));viewSet('explored.place',d.id);EXP_M={id:d.id,list:[{id:'oslo',n:'Oslo',uk:'Осло'},{id:'jotunheimen',n:'Jotunheimen',uk:'Ютунгеймен'}],P:P,kind:d.kind,K:K,n:2,sum:{},unit:null}})();TAB='sport';";
-TR_SCREENS.push(['my map city',EX_SEED('oslo')+"NAV=[{screen:'explored',params:{}}]"],['my map hills',EX_SEED('jotunheimen')+"NAV=[{screen:'explored',params:{}}]"],['my map full',EX_SEED('oslo')+"NAV=[{screen:'exploredMap',params:{}}]"]);
+TR_SCREENS.push(['my map city',EX_SEED('oslo')+"NAV=[{screen:'explored',params:{}}]"],['my map hills',EX_SEED('jotunheimen')+"NAV=[{screen:'explored',params:{}}]"],['my map full',EX_SEED('oslo')+"NAV=[{screen:'exploredMap',params:{}}]"],
+  ['my map all places',EX_SEED('oslo')+"EXP_ALL={wait:false,rows:[{id:'oslo',share:.011,m:14000,all:1241000}],km2:2.4};NAV=[{screen:'exploredAll',params:{}}]"]);
 const TR_SHEET=js=>'(()=>{'+TR_SEED+js+'})';
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[

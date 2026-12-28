@@ -237,6 +237,7 @@ function viewFor(cur,ob){
     if(cur.screen==='trailSafe')return viewTrailSafe(cur.params);
     if(cur.screen==='explored')return viewExplored();
     if(cur.screen==='exploredMap')return viewExploredMap();
+    if(cur.screen==='exploredAll')return viewExploredAll();
     if(cur.screen==='mapBy')return viewMapBy();
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);

@@ -27,6 +27,8 @@ OSLO = ['Alna', 'Bjerke', 'Frogner', 'Gamle Oslo', 'Grorud', 'Grünerløkka', 'N
 DISTRICTS = {'oslo': OSLO}
 SUMMIT = 2000        # metres: the height a summit of the mountain list has
 FLAT = 1.5e-5        # degrees: how much a line may move when it is thinned, about 1.5 m
+HOODS = .8           # share of a town's street length its districts must hold to be shown as its parts
+HOOD_KM2 = 111.2 * 111.2 * .5   # square degrees to km² near 60° N, only to drop districts under 1 km²
 
 
 def closed(r):
@@ -58,7 +60,39 @@ def outline(g):
     return pack(LineString(g.exterior.coords), 0)[1:]
 
 
+def streets(o):
+    for r in pq.read_table(o.segments).to_pylist():
+        if r['subtype'] != 'road' or r['class'] not in STREETS or r['subclass'] or closed(r): continue
+        if flags(r) & {'is_link', 'is_tunnel', 'is_under_construction', 'is_abandoned', 'is_indoor'}: continue
+        yield shapely.from_wkb(r['geometry'])
+
+
+def town(o):
+    """Any other town: its municipality, and its districts where the open data draws enough of them (HOODS) to hold
+    nearly all of its streets; otherwise the town is one part. A street outside every district goes to the nearest one."""
+    rows = pq.read_table(o.areas).to_pylist(); no = lambda r: (r['region'] or '').startswith(o.region)
+    muni = max((shapely.from_wkb(r['geometry']) for r in rows if r['subtype'] == 'county' and r['names']['primary'] == o.muni and r['is_land'] and no(r)), key=lambda g: g.area)
+    hoods = {}
+    for r in rows:
+        if r['subtype'] not in ('macrohood', 'neighborhood') or not no(r) or not r['is_land']: continue
+        g = shapely.from_wkb(r['geometry']); n = r['names']['primary']
+        if g.area * HOOD_KM2 < 1 or not g.representative_point().within(muni) or n in ('Marka',): continue
+        if n not in hoods or g.area > hoods[n].area: hoods[n] = g
+    lines_in = [g for g in streets(o) if g.interpolate(.5, normalized=True).within(muni)]
+    units = sorted(hoods.items()); tree = STRtree([g for _, g in units]) if units else None
+    at = [tree.query(g.interpolate(.5, normalized=True), predicate='within') if tree else [] for g in lines_in]
+    held = sum(g.length for g, a in zip(lines_in, at) if len(a)) / max(1e-9, sum(g.length for g in lines_in))
+    if len(units) < 3 or held < HOODS:
+        return [(o.name, muni)], [x for x in (pack(g, 0) for g in lines_in) if x], []
+    s = []
+    for g, a in zip(lines_in, at):
+        i = int(a[-1]) if len(a) else int(tree.nearest(g.interpolate(.5, normalized=True)))
+        s.append(pack(g, i))
+    return units, [x for x in s if x], []
+
+
 def city(o):
+    if o.id not in DISTRICTS: return town(o)
     want = DISTRICTS[o.id]; got = {}
     for r in pq.read_table(o.areas).to_pylist():
         n = r['names']['primary']; g = shapely.from_wkb(r['geometry'])
@@ -98,7 +132,8 @@ def hills(o):
 
 a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 for k in ('id', 'name', 'kind', 'out'): a.add_argument('--' + k, required=True)
-for k in ('segments', 'areas', 'trails', 'land-use', 'park', 'water', 'land'): a.add_argument('--' + k)
+for k in ('segments', 'areas', 'trails', 'land-use', 'park', 'water', 'land', 'muni'): a.add_argument('--' + k)
+a.add_argument('--region', default='NO')
 if __name__ == '__main__':
     o = a.parse_args(); units, s, p = (city if o.kind == 'city' else hills)(o)
     b = shapely.unary_union([g for _, g in units]).bounds

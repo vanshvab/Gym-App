@@ -52432,5 +52432,152 @@
   "screen": "explored",
   "block": "my map delete",
   "view": "як є"
+ },
+ "my map all places|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "exploredAll",
+  "block": "exploredAll",
+  "view": "новий"
+ },
+ "my map all places|button|Jotunheimen": {
+  "tab": "train",
+  "mode": null,
+  "screen": "exploredAll",
+  "block": "exploredAll",
+  "view": "новий"
+ },
+ "my map all places|button|Oslo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "exploredAll",
+  "block": "exploredAll",
+  "view": "новий"
+ },
+ "my map city|button|Start exploring": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Start exploring": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "nd-form-home|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-in|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-off|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-other|button|My map": {
+  "tab": "train",
+  "mode": "other",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|My map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "routes|button|Filter": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Gjendesheim – Besseggen – Memurubu": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Open Gjendesheim – Besseggen – Memurubu": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "sheet:my map delete|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "my map delete",
+  "view": "як є"
  }
 }
