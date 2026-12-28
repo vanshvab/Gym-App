@@ -71,13 +71,13 @@ strings('wx',{
   'd.thunder':['Lightning reaches you in the open. If you hear thunder, go indoors.','На відкритому місці блискавка небезпечна. Якщо чуєш грім, зайди в приміщення.'],
   'd.ice':   ['Snow, or water on frozen ground. The road can be slippery even where it only looks wet.','Сніг або вода на промерзлій землі. Дорога може бути слизькою, навіть якщо здається просто мокрою.'],
   'd.wind':  ['Gusts up to {v} m/s can push you sideways.','Пориви до {v} м/с можуть зсунути вбік.'],
-  'd.windN': ['Wind up to {v} m/s, and gusts are stronger.','Вітер до {v} м/с, а пориви сильніші.'],
+  windN:     ['Wind up to {v} m/s, and gusts are stronger.','Вітер до {v} м/с, а пориви сильніші.'],
   'd.heat':  ['It feels like up to {v}. Go early, take water, slow down or stay in.','Відчуватиметься до {v}. Виходь рано, візьми воду, сповільнись або залишся вдома.'],
   'd.cold':  ['It feels like down to {v}. Bare skin can freeze within half an hour.','Відчуватиметься до {v}. Відкрита шкіра може обморозитися за пів години.'],
   'd.rain':  ['More than 7 mm in an hour: water on the road and poor visibility.','Понад 7 мм за годину: вода на дорозі та погана видимість.'],
-  in_run:    ['Run on the treadmill instead','Бігти на доріжці'],
-  in_bike:   ['Ride on the trainer instead','Їхати на станку'],
-  in_swim:   ['Swim in the pool instead','Плисти в басейні'],
+  'in.run': ['Run on the treadmill instead','Бігти на доріжці'],
+  'in.bike': ['Ride on the trainer instead','Їхати на станку'],
+  'in.swim': ['Swim in the pool instead','Плисти в басейні'],
 
   /* another day for the long one */
   betterT:   ['Better weather: {day}','Краща погода: {day}'],

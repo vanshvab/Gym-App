@@ -17,6 +17,7 @@ const WX_RETRY_MS=10*60e3;
 const wxOutside=sc=>WX_SPORTS.indexOf(sc)>=0&&(spdPlace(sc)==='out'||spdPlace(sc)==='open');
 const wxT=t0=>{const d=new Date(t0);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
 const wxDeg=v=>{v=Math.round(v);return(v<0?'−':'')+Math.abs(v)+'°'};
+const wxK=(key,p)=>t(key,p);            // a key made from an id: wx.h.<hazard>, .s., .d., .in.<sport> (FAMILIES, test/strings.test.js)
 const wxMs=v=>t('wx.ms',{v:fmtNum(Math.round(v))});
 const wxMm=v=>v<0.05?t('wx.dry'):t('wx.mm',{v:fmtNum(Math.round(v*10)/10)});
 const wxMin=id=>{const x=id&&calGet(id);return x?calPlan(x).min:null};
@@ -73,7 +74,7 @@ function wxWhen(h,d){
 /* {ic, text, warn}: the day in a few words, the hazard first. */
 function wxSay(d,line){
   const h=d.haz[0], w=d.win, best=w?t('wx.best',{from:wxT(w.from),to:wxT(w.to)}):'';
-  if(h)return{ic:WX_HIC[h.k],warn:true,text:[line?t('wx.s.'+h.k):t('wx.h.'+h.k),best||wxWhen(h,d)].filter(Boolean).join(' · ')};
+  if(h)return{ic:WX_HIC[h.k],warn:true,text:[line?wxK('wx.s.'+h.k):wxK('wx.h.'+h.k),best||wxWhen(h,d)].filter(Boolean).join(' · ')};
   if(d.kind==='day')return{ic:d.p>=1?'rain':'cloud',text:[wxDeg(d.lo)+'…'+wxDeg(d.hi),d.p>=0.1?wxMm(d.p):''].filter(Boolean).join(' · ')};
   const r=w&&d.rows.find(x=>x.t===w.from);
   return w?{ic:wxIc(r),text:wxDeg(w.c)+' · '+best}:{ic:'cloud',text:t('wx.noneCap')};
@@ -127,15 +128,15 @@ function wxRow(sport){
 /* ---------- the screen ---------- */
 function wxHazCard(h,d,x,sport){
   const L=d.rows, hot=Math.max(...L.map(r=>Math.max(wxFelt(r),r.hi==null?-99:r.hi))), low=Math.min(...L.map(wxFelt)), g=L.filter(r=>r.g!=null).map(r=>r.g), top=Math.round(Math.max(...g,0)), when=wxWhen(h,d);
-  const say=h.k==='wind'?g.length?t('wx.d.wind',{v:fmtNum(top)}):t('wx.d.windN',{v:fmtNum(Math.round(Math.max(...L.map(r=>r.w))))}):t('wx.d.'+h.k,{v:wxDeg(h.k==='cold'?low:hot)});
-  return'<div class="card wx-haz"><b>'+icon(WX_HIC[h.k],20)+'<span>'+esc(when?t('wx.hAt',{what:t('wx.h.'+h.k),when:when}):t('wx.h.'+h.k))+'</span></b><p class="sm">'+esc(say)+'</p></div>';
+  const say=h.k==='wind'?g.length?t('wx.d.wind',{v:fmtNum(top)}):t('wx.windN',{v:fmtNum(Math.round(Math.max(...L.map(r=>r.w))))}):wxK('wx.d.'+h.k,{v:wxDeg(h.k==='cold'?low:hot)});
+  return'<div class="card wx-haz"><b>'+icon(WX_HIC[h.k],20)+'<span>'+esc(when?t('wx.hAt',{what:wxK('wx.h.'+h.k),when:when}):wxK('wx.h.'+h.k))+'</span></b><p class="sm">'+esc(say)+'</p></div>';
 }
 /* The same workout indoors. The place is one standing choice per sport, so it is offered on the day itself: made for Wednesday
    it would move today's workout inside too. The card of a plan turns to the indoor place, a workout of its own starts there. */
 function wxIndoorBtn(sport,x){
   if(!x||x.fact||x.skip||x.date!==today())return'';
   const P=SPD_PL[sport], to=sport==='swim'?P.def:P.alt, plan=stpOn(sport)&&x.prep;
-  return plan||!smoRun()?uiBtn(t('wx.in_'+sport),plan?"wxIndoor('"+sport+"')":"cardioOpen({k:'"+P.k[to]+"',plan:"+calArg(x.id)+'})','','id="wx_in"'):'';
+  return plan||!smoRun()?uiBtn(wxK('wx.in.'+sport),plan?"wxIndoor('"+sport+"')":"cardioOpen({k:'"+P.k[to]+"',plan:"+calArg(x.id)+'})','','id="wx_in"'):'';
 }
 function wxIndoor(sport){const P=SPD_PL[sport];back();spdPlaceTo(sport==='swim'?P.def:P.alt,sport)}
 function wxHours(d){
