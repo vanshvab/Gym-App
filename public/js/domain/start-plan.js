@@ -300,13 +300,17 @@ function stpBuild(o){
   const log=B.acts.slice(), nTap=Math.min(G.taper,n), nBase=clamp(Math.floor(whole/4),1,STP_LIGHT.EACH), out=[];
   /* nothing done or planned in the thirty days before: the shortest one */
   const lim=d=>STP_LONG.UP*Math.max(0,...log.filter(a=>a.date<d&&dayGap(a.date,d)<=STP_LONG.DAYS).map(a=>a.km))||STP_DAY.MIN[sp];
-  let full=B.week, topL=0, topW=0, big=false, tight=false, gone=0;
+  /* fullRun: full weeks in a row, so that lining up with another plan never leaves more than three of them */
+  let full=B.week, topL=0, topW=0, big=false, tight=false, gone=0, fullRun=0;
   for(let k=0;k<n;k++){
     const w=first+k, from=addDays(o.from,7*k), left=n-1-k, race=left===0, tap=left<nTap, off=days.filter(d=>away(addDays(from,d))), back=gone>=STP_AWAY.DAYS&&!off.length, eased=out.length&&out[out.length-1].light,
       /* the lighter week falls where the other plans have theirs, while they reach this far */
-      beat=lite&&from>=lite.from&&from<=lite.to?!!lite.on[from]:w%each===0, light=!tap&&(beat&&!eased||off.length>0||back);
+      beat=lite?(from>=lite.from&&from<=lite.to&&!!lite.on[from])||fullRun>=each-1:w%each===0, light=!tap&&(beat&&!eased||off.length>0||back);
+    /* fast work on the Sunday of the week before: none on this Monday (two fast days running across two weeks) */
+    const sunFast=out.length>0&&out[out.length-1].slots.some(s=>s.d===6&&s.hard>0);
     const bz=n=>busy[addDays(from,n)]||'', at=d=>({on:bz(d),before:bz(d-1),after:bz(d+1)}), raced=bz(ld)==='race'||bz(ld+1)==='race';
     const other=(o.races||[]).filter(r=>r.date>=from&&r.date<=addDays(from,6)&&r.date<o.date)[0], od=other?wdOf(other.date):null;
+    fullRun=light?0:fullRun+1;
     const phase=tap?'taper':w<=nBase?'base':left<nTap+2&&whole>=8?'peak':'build';
     if(back)full*=STP_LIGHT.WEEK;
     gone=off.length?gone+[0,1,2,3,4,5,6].filter(d=>away(addDays(from,d))).length:0;
@@ -334,7 +338,7 @@ function stpBuild(o){
     /* hard work: none in the first weeks of a beginner or after pain, none in the week of another start */
     const soft=B.level==='new'||o.pain, own=!tap&&!light&&!soft&&days.length>=4&&(diff==='hard'||diff==='mid'&&B.level==='adv'&&days.length>=5)?2:1,
       nh=other||off.length||soft&&phase==='base'||m<1?0:o.fast==null?own:Math.min(o.fast,tap||light?1:stpFastMax(B.level,o.pain,days));
-    const pick=stpPick(free,m,nh,hasL?ld:null,legs,left<2?rd+7*left:null,k===0&&o.lastHard?dayGap(from,o.lastHard)+1:null,{firm:!!firm,want:Q.fastOn,at:at}), units=Math.round(rest/step), base=m?Math.floor(units/m):0, over=m?units-base*m:0;
+    const pick=stpPick(free,m,nh,hasL?ld:null,legs,left<2?rd+7*left:null,k===0&&o.lastHard?dayGap(from,o.lastHard)+1:sunFast?0:null,{firm:!!firm,want:Q.fastOn,at:at}), units=Math.round(rest/step), base=m?Math.floor(units/m):0, over=m?units-base*m:0;
     const order=pick.hard.concat(pick.days.filter(d=>pick.hard.indexOf(d)<0)), kms={};
     order.forEach((d,i)=>{kms[d]=stpR(Math.min((base+(i<over?1:0))*step,stpDn(most,step)||base*step,room(d)===Infinity?1/0:stpDn(room(d),step)))});
     if(Q.tWk||Q.tWe)stpFill(kms,order,rest,d=>Math.min(stpDn(most,step),stpDn(room(d),step)),step);

@@ -117,10 +117,12 @@ const lite=Y=>{person(Y,{});const a=RUN(Y,[1,3,6]);Y.at(Y.addDays(T,14));
   /* the two weeks between were ridden as usual */
   [[2,25],[3,30],[5,60],[9,25],[10,30],[12,60]].forEach(([d,k])=>Y.ST.activities.unshift({id:'n'+d,type:'bike',date:Y.addDays(T,d),dist:k,dur:k*2.3,hr:140,source:'manual'}));Y.ST.activities.sort((x,y)=>x.date<y.date?1:-1);Y.save();
   const b=BIKE(Y,[2,4,5]);ok(b&&b.from===Y.addDays(T,14),'ASSUMPTION BROKEN: the second plan does not start two weeks later');
-  const A={};a.weeks.forEach(w=>{if(w.light)A[w.from]=1});const last=a.weeks[a.weeks.length-1].from;
-  const B=b.weeks.filter(w=>w.light&&w.from<=last).map(w=>w.from);ok(B.length>=2,'ASSUMPTION BROKEN: too few lighter weeks');eq(B.filter(d=>!A[d]),[],'lighter weeks of the second plan that are full weeks of the first')};
+  const A={};a.weeks.forEach(w=>{if(w.light)A[w.from]=1});const last=a.weeks.filter(w=>w.phase!=='taper').pop().from;
+  /* while the first plan still builds; in its last weeks before the start it has no lighter week to share */
+  const B=b.weeks.filter(w=>w.light&&w.from<=last).map(w=>w.from);
+  let run=0;b.weeks.forEach(w=>{if(w.light||w.phase==='taper')run=0;else ok(++run<=3,'four full weeks in a row from '+w.from)});ok(B.length>=2,'ASSUMPTION BROKEN: too few lighter weeks');eq(B.filter(d=>!A[d]),[],'lighter weeks of the second plan that are full weeks of the first')};
 t('a plan made two weeks after another takes its lighter weeks on the same calendar weeks',()=>lite(X));
-t('…proved: by its own count the lighter weeks fall two weeks apart',()=>broken('own count of lighter weeks','start-plan.js',"beat=lite&&from>=lite.from&&from<=lite.to?!!lite.on[from]:w%each===0","beat=w%each===0",lite));
+t('…proved: by its own count the lighter weeks fall two weeks apart',()=>broken('own count of lighter weeks','start-plan.js',"beat=lite?(from>=lite.from&&from<=lite.to&&!!lite.on[from])||fullRun>=each-1:w%each===0","beat=w%each===0",lite));
 
 console.log('a plan in force is asked, never changed');
 /* two plans made before they could see each other: the ride's long one put on the run's Sunday */
@@ -154,6 +156,12 @@ t('the person\'s own weekday for the longest is kept: said once, with the way ou
   ok(both(heavy(X,a),heavy(X,b)).length>=10,'ASSUMPTION BROKEN: the asked Sunday was not kept');
   const q=X.wkoClash(b);ok(q&&q.k==='clash'&&q.a&&q.free===true,'the offer does not say that the own weekday is let go: '+JSON.stringify(q&&[q.free,q.add]));
   eq(X.stpOn('bike').longOn,6,'the choice was changed by asking');
+});
+t('a start of another sport put on the calendar after the plan was made: the plan asks, and the recount clears its day and the day before',()=>{
+  const day=person(X,{});const p=RUN(X,[1,3,5,6]);ok(X.stpAsk(p)===null,'asked before the start exists');
+  const x=X.calPut({date:day(6),sport:'bike',kind:'race',dist:80,name:'r'});ok(x&&heavy(X,p)[day(6)]==='long','ASSUMPTION BROKEN: no long run on the day of the ride\'s start');
+  const q=X.stpAsk(X.stpOn('run'));ok(q&&q.k==='clash'&&q.start===day(6)&&q.other.kind==='race'&&q.other.sport==='bike'&&q.a,'asked: '+JSON.stringify(q&&[q.k,q.start,q.other,!!q.a]));
+  X.wkoApply(X.stpOn('run'),q);const H=heavy(X,X.stpOn('run'));eq([day(5),day(6)].filter(d=>H[d]),[]);ok((X.stpAsk(X.stpOn('run'))||{}).k!=='clash','asked again');
 });
 t('…proved: when nobody looks for a clash, nothing is asked',()=>broken('no clash looked for','one-week.js',"if(!hit)return null;","return null;",Y=>{const {b}=old(Y);ok((Y.stpAsk(b)||{}).k==='clash')}));
 

@@ -160,6 +160,16 @@ function wkoClash(p){
   const T=today(), sp=p.sports[0], to=addDays(T,WKO.AHEAD-1), busy=wkoBusy(sp,T,to);
   const rows=wkoRows(T,to), mine=rows.filter(r=>r.plan===p.id&&r.st==='plan'&&(r.kind==='long'||r.kind==='hard')&&(busy[r.date]==='long'||busy[r.date]==='hard'));
   const otherOf=r=>rows.find(y=>y.date===r.date&&y.sport!==sp&&y.sport!=='gym'&&y.kind===busy[r.date]);
+  /* a start of another sport comes before whose plan was made first: nothing long or hard on its day or the day before */
+  const far=wkoBusy(sp,T,addDays(to,1)), eve=d=>far[d]==='race'?d:far[addDays(d,1)]==='race'?addDays(d,1):'';
+  const rc=rows.find(r=>r.plan===p.id&&r.st==='plan'&&(r.kind==='long'||r.kind==='hard')&&eve(r.date));
+  if(rc){
+    const day=eve(rc.date), st=wkoRows(day,day).find(y=>y.kind==='race'&&y.sport!==sp), key='clash:'+p.id+':race:'+day;
+    if(st&&!wkoSaid(key)){
+      const x=stpAgain(p,{}), okx=x&&x.b&&!wkoHeavyOf(p,x.patch.weeks,T,to).some(h=>eve(h.date));
+      return{k:'clash',key:key,date:rc.date,kind:rc.kind,other:{sport:st.sport,kind:'race'},start:day,a:okx?x:null,change:okx?{}:null,add:null,free:false};
+    }
+  }
   const hit=mine.find(function(r){const o=otherOf(r), q=o&&o.plan&&prepGet(o.plan);return o&&!(q&&prepLive(q)&&q.made>p.made)});
   if(!hit)return null;
   const other=otherOf(hit);
