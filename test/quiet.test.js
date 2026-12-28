@@ -54,6 +54,10 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
     await fresh();await p.evaluate(()=>{let n=0;(function f(){if(++n<10)requestAnimationFrame(f);else LOG.push('ten frames')})()});
     is(await Q.quiet(p,2000),'quiet');is(await p.evaluate(()=>LOG),['ten frames']);
   });
+  await t('a step back in the history has landed when it returns',async function(){
+    await fresh();await p.evaluate(()=>{history.pushState({n:1},'');history.pushState({n:2},'');window.addEventListener('popstate',e=>LOG.push('back to '+(e.state&&e.state.n)));history.back()});
+    is(await Q.quiet(p,2000),'quiet');is(await p.evaluate(()=>LOG),['back to 1']);
+  });
   await t('a page that never rests gets the whole time, no less',async function(){
     await fresh();await p.evaluate(()=>{(function f(){requestAnimationFrame(f)})()});
     const v=await took(()=>Q.quiet(p,700));
