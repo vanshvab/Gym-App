@@ -182,7 +182,8 @@ function wkoClash(p){
       return{k:'clash',key:key,date:rc.date,kind:rc.kind,other:{sport:st.sport,kind:'race'},start:day,a:okx?x:null,change:okx?{}:null,add:null,free:false};
     }
   }
-  const hit=mine.find(function(r){const o=otherOf(r), q=o&&o.plan&&prepGet(o.plan);return o&&!(q&&prepLive(q)&&q.made>p.made)});
+  const hit=mine.find(function(r){const o=otherOf(r), q=o&&o.plan&&prepGet(o.plan);/* a hard one on the other's long day gives way whoever came first: the long one has fewer days to go to */
+    return o&&(r.kind==='hard'&&o.kind==='long'||!(q&&prepLive(q)&&q.made>p.made))});
   if(!hit)return null;
   const other=otherOf(hit);
   const key='clash:'+p.id+':'+wdOf(hit.date)+':'+other.sport; if(wkoSaid(key))return null;

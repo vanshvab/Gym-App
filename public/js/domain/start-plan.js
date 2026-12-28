@@ -172,7 +172,9 @@ const stpFastMax=(level,pain,days)=>level==='new'||pain||days.length<4?1:2;
 function stpPick(free,n,h,ld,legs,race,no,o){
   const firm=!!(o&&o.firm), like=o&&o.want!=null?o.want:null, at=o&&o.at||null, heavy=k=>k==='hard'||k==='long';
   let best=null;
-  const shut=d=>{const a=at&&at(d);return!!a&&(a.on==='race'||a.after==='race')}, other=d=>{const a=at&&at(d);return!a?0:(heavy(a.on)?30:0)+(heavy(a.before)||heavy(a.after)?8:0)+(a.before==='race'?20:0)};
+  const shut=d=>{const a=at&&at(d);return!!a&&(a.on==='race'||a.after==='race')}, /* a hard one left out costs 100: on the day of another sport's long or hard work, or beside it, it is not planned
+     at all when no other day is free — that workout is an easy one instead (coordinator's call for Ivan, 28 Dec) */
+    other=d=>{const a=at&&at(d);return!a?0:(heavy(a.on)?120:0)+(heavy(a.before)||heavy(a.after)?105:0)+(a.before==='race'?20:0)};
   const ok=d=>d!==no&&(ld==null||!stpAfter(d,ld)&&!(firm&&stpAfter(ld,d)))&&!(race!=null&&race-d<3)&&!shut(d), cost=d=>(like!=null&&d!==like?40:0)+(stpLeg(d,legs)?20:0)+(ld!=null&&stpAfter(ld,d)?6:0)+other(d);
   for(let m=0;m<1<<free.length;m++){
     const set=free.filter((_,i)=>m>>i&1); if(set.length!==n)continue;
