@@ -15,6 +15,7 @@
    3. The browser's back does the same as Back, and a deep link opened with no
       history behind it goes back to its logical parent, not out of the app. */
 const {boot,must,SIGNBACK}=require('./probe.js');
+const Q=require('./quiet.js');
 const {SCREENS}=require('./layout-lint.test.js');
 let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
@@ -25,7 +26,9 @@ const near=(a,b)=>Math.abs(a-b)<=4;
   const P=await boot({lang:'uk',seed:'lifter',clock:'2026-12-07T14:00:00+01:00',page:{viewport:{width:390,height:664},timezoneId:'Europe/Oslo'}});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page;
-  const settle=()=>pg.waitForTimeout(450);
+  /* what the page does in 450 ms, and no longer than it takes (test/quiet.js); watched again after a reload */
+  await Q.watch(pg);
+  const settle=()=>Q.quiet(pg,450);
   const at=()=>pg.evaluate(function(){return {tab:TAB,nav:NAV.map(function(x){return x.screen}),y:Math.round(window.scrollY),
     sheet:SHEET?((document.querySelector('#scrim .sheetc h3')||{}).textContent||'?'):null,
     sy:(document.querySelector('#scrim .sheet')||{}).scrollTop|0}});
