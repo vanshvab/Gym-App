@@ -2,6 +2,7 @@
    подобається», «Да, підходить тоді.»). English first, Ukrainian beside it (core/lang.js). */
 strings('set',{
   notIn:      ['Not signed in', 'Не увійдено'],
+  pick:       ['Choose a section', 'Обери розділ'],   // a computer: the right side of Settings while no section is open (ui/desktop.js)
   train:      ['Training', 'Тренування'],
   food:       ['Nutrition', 'Харчування'],
   health:     ['Health & cycle', 'Здоровʼя й цикл'],
@@ -46,6 +47,7 @@ strings('set',{
   nAllow:     ['Allow notifications', 'Дозволити сповіщення'],
   nHome:      ['On iPhone — once OVERHUMAN is on the home screen', 'На iPhone — коли OVERHUMAN на головному екрані'],
   nNone:      ['This browser cannot show notifications', 'Цей браузер не вміє сповіщень'],
+  nNoneApp:   ['Notifications are not available in this version of the app', 'Сповіщення в цій версії застосунку недоступні'],
   nDenied:    ['Blocked in the phone’s settings. Allow notifications for OVERHUMAN there.', 'Заборонено в налаштуваннях телефона. Дозволь там сповіщення для OVERHUMAN.'],
   nTrain:     ['Training', 'Тренування'],
   nRest:      ['End of rest', 'Кінець відпочинку'],

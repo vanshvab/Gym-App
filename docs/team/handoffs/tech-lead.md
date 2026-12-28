@@ -16,6 +16,20 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - Open, in order of worth: (1) the sweep tests (scrim-sweep, nav-back, layout-lint, a11y-lint, screen-stability …, ~45 files, about half of the suite's time) load every screen, so most UI changes still pick them: let them take a list of screens and run only the changed ones in a pull request; (2) `@serial` tests run uncovered and count by whole files; (3) a change to a table is followed by the table's name, not by the key that changed; (4) GitHub Pro (40 jobs at once in place of 20) is Ivan's call.
 - This session's Chrome is 159.0.8154.112, ci.yml pins 158.0.8127.107: `CI pins the browser this machine runs` is red HERE only.
 
+## 24 Dec — store review points 10, 12, 13 (Ivan: «теж виправляй»)
+- 10: deleting the account is `eraseStart` (one page, Stay and Delete equal) → `erase` (the code from the letter). `eraseStay` and the sentence typed by hand are gone; the server's rule is unchanged: no deletion without the emailed code.
+- 12: `settings.suppNames` (off at first). `POST supps {names:true}` is the only thing that lets a name into `supp_plans` and into the push; anything else, an old phone or an old row included, gives the nameless text. The app has no reminder built on the phone; a native shell that adds one must follow the same setting.
+- 13: `wordsRefused(text)` in `worker/moderation.js` is the one question for words others read: `text.sexual`, `text.abuse` or ''. A sentence judged wrongly goes first into a list of `test/moderation-threats.test.js`, then into the patterns.
+
+## 24 Dec — store sign-in: Apple, the reviewer, the age range (Ivan: «виправляй все», «теж виправляй»)
+- `worker/apple.js` + `ui/account.js` (`appleMay`, `googleMay`): in the App Store app Google shows only while Apple's button does (server secrets `APPLE_*` + the shell's sheet + Apple's logo file). `/api/auth/options` says what the server has. Refresh tokens in `apple_tokens`, revoked at deletion, retried by the cron.
+- `worker/review.js`: `REVIEW_EMAIL` + `REVIEW_CODE`. Ids of that account start with `rv`.
+- `account_age.store` ('under' | 'minor' | 'adult'): the phone's own answer, only ever closes. `domain/age-policy.js` `ageStoreRead`, `data/age.js` `ageStoreAsk`.
+- What the native shell has to give: `docs/team/specs/store-shell.md`.
+- Tests: worker-apple, signin-apple, worker-review, age-store.
+- Open: Ivan's secrets and Apple key; the wording of Apple's own Ukrainian button title (their page was not reachable); what a deleted Apple Account with a relay address should mean for the data; Google Play's Age Signals (not read); PermissionKit flows are the shell's; use without an account: Ivan, 24 Dec, no — the account is required, a guest mode only if Apple refuses.
+- `ui/screen-intro.js`: four introduction screens before the first sign-in, a sketch switched off (`INTRO_ON`) until Ivan's yes. Tests: `test/signin-intro.test.js`. Before it goes on: the swipe on a real phone. `SIGN_WAITS` (ui/screen-signin.js), also off: how many workouts wait on a phone of no account, and a button that saves them to a file.
+
 ## 21 Dec — pre-flight in ship-pr.sh (Ivan: «все постійно падає, і воно знову запускає ті перевірки довгі … Оптимізуй роботу»)
 - `scripts/ship-pr.sh` runs `scripts/preflight.js --rev <work merged with newest main>` after committing, before the push: the 29 no-browser guards of `scripts/preflight-tests.txt` (docs-match-code, strings, science-sources, cyrillic-literals, globals, sync, sync-picks, owners, ia-map …), in parallel, ~6-8 s on 4 cores. Red → the failing lines, exit 1, nothing pushed. A missing listed file, a crash, a timeout (60 s each) or SKIP is red. No skip switch (CLAUDE.md allows none). The merge is made with `git merge-tree`; when it conflicts the pre-flight runs on the branch alone and says so.
 - `main_ci` in ship-pr.sh warns (never stops) when main's newest completed full run (push/schedule; cancelled ignored) is red, naming the files from the shards' "Test failed" annotations; again at a red verdict.

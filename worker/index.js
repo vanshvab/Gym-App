@@ -23,7 +23,7 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
-import { photoRoute, photoResolve, photoRecheck, heldCount, sexualText } from './moderation.js';
+import { photoRoute, photoResolve, photoRecheck, heldCount, wordsRefused } from './moderation.js';
 import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
@@ -42,6 +42,7 @@ import { once } from './lib/db.js';
 import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEvents, appleSweep } from './apple.js';
+import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
 import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
@@ -372,7 +373,7 @@ async function consumeCode(env, email, code) {
 async function userForEmail(env, email) {
   let u = await env.DB.prepare('SELECT * FROM users WHERE email = ?1').bind(email).first();
   if (u) return u;
-  const id = uid();
+  const id = reviewId(env, email, uid());
   let handle = newHandle();
   for (let i = 0; i < 5; i++) {
     const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
@@ -1362,7 +1363,7 @@ async function usdaFood(env, id) {
 const OA_DEPS = { userForEmail, userById: (e, id) =>
   e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
 /* Deleting the account: the letter with its code. */
-const ERASE_DEP = env => ({ mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
+const ERASE_DEP = env => ({ fixed: me => reviewCode(env, me.email), mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
 /* A post as the feed and the post screen give it. `whole`: every set of every
    movement, each only {w, r, k, pr} — weight (for a body-weight movement the
    added kilos, `bw`; for an assisted one the help, `asst`), reps, the kind
@@ -1477,7 +1478,8 @@ const ROUTES = checkRoutes([
        picked between at random. */
     await env.DB.prepare('UPDATE login_codes SET expires_at = ?2 WHERE email = ?1 AND used_at IS NULL AND expires_at > ?2')
       .bind(email, now()).run();
-    const code = sixDigits(), token = randomHex(24), id = uid();
+    const fixed = await reviewCode(env, email);        // the store reviewer's account (worker/review.js)
+    const code = fixed || sixDigits(), token = randomHex(24), id = uid();
     /* `code` stays empty: the column predates hashing and is NOT NULL in the
        databases already made. Only the salted hash is kept. */
     await env.DB.prepare(
@@ -1488,7 +1490,7 @@ const ROUTES = checkRoutes([
        what makes a code typed from a log or from a letter that arrives late
        still work, and it costs nothing — the code expires on its own. What
        is not kept is the claim that a letter was sent. */
-    const sent = await sendLoginEmail(env, email, code, token, url.origin, body.lang === 'en' ? 'en' : 'uk');
+    const sent = fixed ? true : await sendLoginEmail(env, email, code, token, url.origin, body.lang === 'en' ? 'en' : 'uk');
     if (!sent) return bad('Лист не вдалось надіслати. Це не твоя помилка — пошта застосунку не відповідає. Спробуй за кілька хвилин.', 502);
     return json({ sent: true });
   } },
@@ -1881,8 +1883,8 @@ const ROUTES = checkRoutes([
     /* A name taken off is '', an answer no sign-in fills again (worker/oauth.js nameFill); one never given stays NULL. */
     const name = str(body.name, 40) || (me.name == null ? null : '');
     let handle = str(body.handle, 60).toLowerCase();
-    /* Others read both: nothing clearly sexual (worker/moderation.js). */
-    if (sexualText(name) || sexualText(handle && handle.replace(/_/g, ' '))) return fail('text.sexual');
+    /* Others read both: nothing clearly sexual, no threat, no hate (worker/moderation.js). */
+    const words = wordsRefused(name) || wordsRefused(handle && handle.replace(/_/g, ' ')); if (words) return fail(words);
     if (handle && handle !== me.handle) {
       if (!validHandle(handle)) return bad('Нікнейм: 3–20 символів, латиниця, цифри, _');
       const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
@@ -1948,10 +1950,10 @@ const ROUTES = checkRoutes([
          sets=excluded.sets, payload=excluded.payload
        WHERE workouts.user_id = excluded.user_id`
     );
-    /* A title friends would read that is clearly sexual is not shared: the
+    /* A title friends would read that is clearly sexual, a threat or hate is not shared: the
        workout is, under no title (worker/moderation.js). The sync runs in the
        background, so the answer names them (`untitled`) rather than failing the batch. */
-    const untitled = valid.filter(w => sexualText(str(w.title, 120)) || sexualText(str(w.meso, 60))).map(w => str(w.id, 40));
+    const untitled = valid.filter(w => wordsRefused(str(w.title, 120)) || wordsRefused(str(w.meso, 60))).map(w => str(w.id, 40));
     const batch = fit.map(([w, payload]) => stmt.bind(
       str(w.id, 40), me.id, str(w.date, 10),
       untitled.includes(str(w.id, 40)) ? '' : str(w.title, 120), untitled.includes(str(w.id, 40)) ? '' : str(w.meso, 60),
@@ -2072,7 +2074,7 @@ const ROUTES = checkRoutes([
       const text = String(body.body || '').trim().slice(0, 500);
       if (!text) return bad('Порожній коментар');
       if (!(await socialWithin(env, me, 'comment'))) return tooManyMine();
-      if (sexualText(text)) return fail('text.sexual');
+      const words = wordsRefused(text); if (words) return fail(words);
       const id = crypto.randomUUID();
       await env.DB.prepare(
         'INSERT INTO comments (id,workout_id,user_id,body,created_at) VALUES (?1,?2,?3,?4,?5)'
@@ -2296,7 +2298,7 @@ const ROUTES = checkRoutes([
     const held = await modRefusal(env, me); if (held) return held;
     const text = String(body.body || '').trim().slice(0, 2000);
     if (!text) return bad('Порожнє повідомлення');
-    if (sexualText(text)) return fail('text.sexual');
+    const words = wordsRefused(text); if (words) return fail(words);
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);
@@ -2313,7 +2315,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'messages/edit', auth: 'user', handler: async ({ env, body, me }) => {
     const held = await modRefusal(env, me); if (held) return held;
     const e = editText(body); if (e.error) return e.error;
-    if (sexualText(e.text)) return fail('text.sexual');
+    const words = wordsRefused(e.text); if (words) return fail(words);
     if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
     return msgEdit(env, me, body, e.text, { canMessage });
   } },
@@ -2353,10 +2355,12 @@ const ROUTES = checkRoutes([
     if (!at || at < now() - 3600 * 1000) return bad('Вкажи час у майбутньому');
     const handles = list(body.guests, 20).map(h => str(h, 60).toLowerCase()).filter(Boolean);
     if (!handles.length) return bad('Обери, кого кличеш');
+    const place = str(body.place, 80), note = str(body.note, 200);
+    const words = wordsRefused(place) || wordsRefused(note); if (words) return fail(words);
     const id = uid();
     const stmts = [env.DB.prepare(
       'INSERT INTO invites (id,host_id,starts_at,place,note,created_at) VALUES (?1,?2,?3,?4,?5,?6)'
-    ).bind(id, me.id, at, str(body.place, 80) || null, str(body.note, 200) || null, now())];
+    ).bind(id, me.id, at, place || null, note || null, now())];
     const guests = [];
     for (const h of handles) {
       const o = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
