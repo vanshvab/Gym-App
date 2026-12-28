@@ -94,8 +94,10 @@ const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile
    gym and the choices back, so no screen drawn later has two gyms. Put in again where a test has given back the state it began with. */
 const PLG="if(!window.__plg||!planFolders().length||!planLabels().length){window.__plg=JSON.stringify({g:ST.profile.gyms||null,c:ST.profile.gymCur,p:ST.plans||null,m:ST.mesos});"+
   "const a=programMeso('fb3',null,3),b=programMeso('ul4',null,4);a.active=b.active=false;ST.mesos.push(a,b);const h=gymAdd('Garage'),f=planFolderAdd('2029');"+
-  "planFolderLook(f,{pic:'f-sun'});planGymSet(a,h);planGymSet(b,h);planMove(a,f);const l=planLabelAdd('Light','green');planLabelSet([a.id,b.id],l,true);viewSet('plans.open',f)}";
-const PLG_UNDO="if(window.__plg){const k=JSON.parse(window.__plg);ST.profile.gyms=k.g||undefined;ST.profile.gymCur=k.c;ST.plans=k.p||undefined;ST.mesos=k.m;viewSet('plans.open','');viewSet('plans.gym','');window.__plg=null}";
+  "planFolderLook(f,{pic:'f-sun'});planGymSet(a,h);planGymSet(b,h);planMove(a,f);const l=planLabelAdd('Light','green');planLabelSet([a.id,b.id],l,true)}";
+/* The folder open on My programs is kept on the list's place in NAV (screen-plans.js plansOpenSet), not as a view choice. */
+const PLO="params:{open:(planFolderNamed('2029')||{}).id}";
+const PLG_UNDO="if(window.__plg){const k=JSON.parse(window.__plg);ST.profile.gyms=k.g||undefined;ST.profile.gymCur=k.c;ST.plans=k.p||undefined;ST.mesos=k.m;viewSet('plans.gym','');window.__plg=null}";
 const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profile.ms=k.ms;ST.profile.sex=k.sex;ST.profile.height=k.height;ST.settings.msRemind=k.rem;window.__rcKeep=null}";
 /* The check-in: a tape and photos of late November, Saturday the measuring day; CK_UNDO puts the fixture back. */
 const CK_SEED="if(!window.__ckKeep)window.__ckKeep=JSON.stringify({ms:ST.profile.ms||[],bp:ST.profile.bp||[],bw:ST.profile.bw||[],day:msSet().day});ST.settings.msDay=5;ST.profile.bw=[{date:'2026-12-01',kg:82.9}];";
@@ -116,7 +118,7 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
     {id:'sheet:plans plus',go:"NAV=[{screen:'plans'}];render();planPlusSheet()"},
-    {id:'sheet:plan gym',go:PLG+"NAV=[{screen:'plans'}];render();planGymSheet(ST.mesos[ST.mesos.length-1].id)"},
+    {id:'sheet:plan gym',go:PLG+"NAV=[{screen:'plans',"+PLO+"}];render();planGymSheet(ST.mesos[ST.mesos.length-1].id)"},
     {id:'sheet:plans to folder',go:PLG+"PLSEL={};PLSEL[ST.mesos[ST.mesos.length-1].id]=1;NAV=[{screen:'planSel'}];render();planSelMoveSheet()"},
     {id:'sheet:plan move',go:PLG_UNDO+"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
     {id:'sheet:plan switch',go:"NAV=[{screen:'plans'}];render();planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"},
@@ -267,14 +269,14 @@ const SCREENS=[
   {id:'histImport',go:"NAV=[{screen:'histImport',params:{}}]"},
   {id:'plans',     go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}]"},
   /* An open folder stands over the page (Vanshvab, 27 Dec): the card is what is measured; the page under it is 'plans'. */
-  {id:'plans-open',root:'#plfo',go:PLG+"NAV=[{screen:'plans'}]"},
-  {id:'plans-empty-folder',root:'#plfo',go:PLG+"viewSet('plans.open',planFolderNamed('2030')?planFolderNamed('2030').id:planFolderAdd('2030'));NAV=[{screen:'plans'}]"},
-  {id:'plans-gym', go:PLG+"viewSet('plans.gym',gymIds()[1]);viewSet('plans.open','');NAV=[{screen:'plans'}]"},
+  {id:'plans-open',root:'#plfo',go:PLG+"NAV=[{screen:'plans',"+PLO+"}]"},
+  {id:'plans-empty-folder',root:'#plfo',go:PLG+"NAV=[{screen:'plans',params:{open:planFolderNamed('2030')?planFolderNamed('2030').id:planFolderAdd('2030')}}]"},
+  {id:'plans-gym', go:PLG+"viewSet('plans.gym',gymIds()[1]);NAV=[{screen:'plans'}]"},
   {id:'planPic',   go:PLG+"NAV=[{screen:'planPic',params:{id:planFolders()[0].id}}]"},
   {id:'planTags',  go:PLG+"NAV=[{screen:'planTags',params:{id:ST.mesos[ST.mesos.length-1].id}}]"},
   {id:'planTag',   go:PLG+"NAV=[{screen:'planTag',params:{id:planLabels()[0].id}}]", input:'#pt_name'},
   {id:'planSel',   go:PLG+"PLSEL={};PLSEL[ST.mesos[ST.mesos.length-1].id]=1;NAV=[{screen:'planSel'}]"},
-  {id:'plans-none',go:PLG+"ST.mesos=[];ST.plans=null;NAV=[{screen:'plans'}]"},
+  {id:'plans-none',go:PLG+"ST.mesos=[];ST.plans=null;NAV=[{screen:'plans',"+PLO+"}]"},
   {id:'planFolder',go:PLG_UNDO+"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
   ...SHR_SCREENS.map(([id,go])=>({id:id.replace(' ','-'),go})),   // a program that was sent (ui/program-send.js)

@@ -48,7 +48,7 @@ const SCREEN_OF={
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search',foodBasics:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
   'splan asks':'splan','splanTune bike':'splanTune','splanPro len':'splanPro','splanPro fast':'splanPro','splanPro events':'splanPro','splanEvent race':'splanEvent','splanEvent away':'splanEvent','splanSet mine':'splanSet','splan bike':'splan','splan none':'splan','splan few':'splan','splanSet dist':'splanSet','splanSet date':'splanSet','splanSet days':'splanSet','splanSet pain':'splanSet','splanSet size':'splanSet','splanSet closed':'splanSet',
-  'splanSet free':'splanSet','splanSet trail':'splanSet','splanSet c25k':'splanSet','splanSet solo':'splanSet','splanSet base':'splanSet','splan c25k':'splan','splan trail':'splan','splan base':'splan','nd-sport-run-c25k':'viewTrain',
+  'splanSet free':'splanSet','splanSet trail':'splanSet','splanSet c25k':'splanSet','splanSet solo':'splanSet','splanSet base':'splanSet','splan c25k':'splan','splan trail':'splan','splan base':'splan','nd-sport-run-c25k':'viewTrain','splanSet bike':'splanSet','splanSet bike free':'splanSet','nd-sport-bike-day':'viewTrain',
   'sheet:plan to a start: menu':'splMore','sheet:plan to a start: the long day':'splanWeek','sheet:plan to a start: fast workouts':'splanPro','sheet:plan to a start: its size':'splanTune',   // their choices stand on these screens since 27 Dec
   'sheet:plan to a start: a day of the week':'splWeekTap','sheet:plan to a start: the long one by hand':'splWeekTap','sheet:plan to a start: a free day':'splWeekTap','sheet:plan to a start: how it is counted':'splHow','sheet:plan to a start: counted again':'splAgain',
   /* today of a plan on Sport › Run (Ivan, 27 Dec; ui/sport-day-card.js) */
@@ -153,7 +153,7 @@ const SCREEN_OF={
   'nd-sport-edit':'viewTrain','nd-sport-gym-edit':'viewTrain','nd-sport-padel':'viewTrain','nd-sport-meditate':'viewTrain',
   'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun',
   'nd-sport-reset':'viewTrain',   // the walk's step back to Gym after the modes
-  'nd-cstart':'cstart','nd-cready':'cready','nd-cardio-run':'srun','nd-cardio-done':'srun','nd-cardio-disp':'srun',   // cardio started in the app (ui/cardio.js)
+  'nd-cstart':'cstart','nd-cready':'cready','nd-cready-kind':'cready','nd-cstart-kind':'cstart','nd-cardio-run':'srun','nd-cardio-done':'srun','nd-cardio-disp':'srun',   // cardio started in the app (ui/cardio.js)
   'nd-breath':'breath','nd-breath-run':'srun','nd-sport-yoga':'viewTrain',   // breathing with a rhythm (ui/breath.js)
   'nd-runbar-fold':'viewFood','nd-runbar-two':'viewFood','nd-runbar':'viewFood',   // the bar back to a running session, over Food
   'nd-slog':'slog',
