@@ -212,15 +212,15 @@ function wkoClash(p){
   const T=today(), sp=p.sports[0], to=addDays(T,WKO.AHEAD-1), busy=wkoBusy(sp,T,to);
   const rows=wkoRows(T,to), mine=rows.filter(r=>r.plan===p.id&&r.st==='plan'&&(r.kind==='long'||r.kind==='hard')&&(busy[r.date]==='long'||busy[r.date]==='hard'));
   const otherOf=r=>rows.find(y=>y.date===r.date&&y.sport!==sp&&y.sport!=='gym'&&y.kind===busy[r.date]);
-  /* a start of another sport comes before whose plan was made first: nothing long or hard on its day or the day before */
-  const far=wkoBusy(sp,T,addDays(to,1)), eve=d=>far[d]==='race'?d:far[addDays(d,1)]==='race'?addDays(d,1):'';
-  const rc=rows.find(r=>r.plan===p.id&&r.st==='plan'&&(r.kind==='long'||r.kind==='hard')&&eve(r.date));
-  if(rc){
-    const day=eve(rc.date), st=wkoRows(day,day).find(y=>y.kind==='race'&&y.sport!==sp), key='clash:'+p.id+':race:'+day;
-    if(st&&!wkoSaid(key)){
-      const x=stpAgain(p,{}), okx=x&&x.b&&!wkoHeavyOf(p,x.patch.weeks,T,to).some(h=>eve(h.date));
-      return{k:'clash',key:key,date:rc.date,kind:rc.kind,other:{sport:st.sport,kind:'race'},start:day,a:okx?x:null,change:okx?{}:null,add:null,free:false};
-    }
+  /* a start of another sport comes before whose plan was made first: nothing long or hard on its day or the day before.
+     Looked for to the end of the plan, not two weeks ahead: asked on the day the start is added, while the weeks can
+     still be laid around it (coordinator's call for Ivan, 28 Dec: "offer the recount of the earlier plan in the same step") */
+  const legs=cardioMuscles(sp), sts=calList().filter(x=>x&&x.kind==='race'&&!x.off&&!x.skip&&x.sport!==sp&&x.sport!=='gym'&&x.date>=T&&x.date<=p.to&&cardioMuscles(x.sport).some(m=>legs.indexOf(m)>=0)).sort((a,b)=>a.date<b.date?-1:1);
+  for(const st of sts){
+    const eve=addDays(st.date,-1), from=eve<T?T:eve, rc=wkoHeavyOf(p,p.weeks,from,st.date)[0], key='clash:'+p.id+':race:'+st.date;
+    if(!rc||wkoSaid(key))continue;
+    const x=stpAgain(p,{}), okx=x&&x.b&&!wkoHeavyOf(p,x.patch.weeks,from,st.date).length;
+    return{k:'clash',key:key,date:rc.date,kind:rc.k,other:{sport:st.sport,kind:'race'},start:st.date,a:okx?x:null,change:okx?{}:null,add:null,free:false};
   }
   const hit=mine.find(function(r){const o=otherOf(r), q=o&&o.plan&&prepGet(o.plan);/* a hard one on the other's long day gives way whoever came first: the long one has fewer days to go to */
     return o&&(r.kind==='hard'&&o.kind==='long'||!(q&&prepLive(q)&&q.made>p.made))});

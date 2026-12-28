@@ -163,6 +163,14 @@ t('a start of another sport put on the calendar after the plan was made: the pla
   const q=X.stpAsk(X.stpOn('run'));ok(q&&q.k==='clash'&&q.start===day(6)&&q.other.kind==='race'&&q.other.sport==='bike'&&q.a,'asked: '+JSON.stringify(q&&[q.k,q.start,q.other,!!q.a]));
   X.wkoApply(X.stpOn('run'),q);const H=heavy(X,X.stpOn('run'));eq([day(5),day(6)].filter(d=>H[d]),[]);ok((X.stpAsk(X.stpOn('run'))||{}).k!=='clash','asked again');
 });
+/* The same ten weeks ahead: the ride's start on the Sunday of the eleventh week (day 76), a long run stands there. Asked on
+   the day the start is added, and the recount leaves nothing long or hard on that Sunday or the Saturday before. */
+const raceFar=Y=>{const day=person(Y,{});const p=RUN(Y,[1,3,5,6]);ok(Y.stpAsk(p)===null,'asked before the start exists');
+  const x=Y.calPut({date:day(76),sport:'bike',kind:'race',dist:80,name:'r'});ok(x&&heavy(Y,p)[day(76)]==='long','ASSUMPTION BROKEN: no long run on day 76');
+  const q=Y.stpAsk(Y.stpOn('run'));ok(q&&q.k==='clash'&&q.start===day(76)&&q.other.kind==='race'&&q.a,'asked: '+JSON.stringify(q&&[q.k,q.start,q.other,!!q.a]));
+  Y.wkoApply(Y.stpOn('run'),q);const H=heavy(Y,Y.stpOn('run'));eq([day(75),day(76)].filter(d=>H[d]),[]);ok((Y.stpAsk(Y.stpOn('run'))||{}).k!=='clash','asked again')};
+t('a start of another sport ten weeks ahead is asked about on the day it is added, and the recount clears its day and the eve',()=>raceFar(X));
+t('…proved: looking two weeks ahead only, a start ten weeks away is not asked about',()=>broken('two weeks ahead only','one-week.js',"x.date>=T&&x.date<=p.to&&cardioMuscles","x.date>=T&&x.date<=addDays(T,WKO.AHEAD)&&cardioMuscles",raceFar));
 t('…proved: when nobody looks for a clash, nothing is asked',()=>broken('no clash looked for','one-week.js',"if(!hit)return null;","return null;",Y=>{const {b}=old(Y);ok((Y.stpAsk(b)||{}).k==='clash')}));
 
 console.log('the week\'s Load in all sports');
