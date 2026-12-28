@@ -118,7 +118,6 @@ strings('food',{
   plateClear:     ['Clear the plate?', 'Очистити тарілку?'],
   plateClearP:    ['Everything on it goes. Nothing is added to the diary.', 'Усе з неї прибереться. У щоденник нічого не додасться.'],
   plateClearYes:  ['Clear', 'Очистити'],
-  plateEmpty:     ['The plate is empty', 'Тарілка порожня'],
   plateKcal:      ['kcal', 'ккал'],
   secBasic:       ['Basic foods', 'Базові продукти'],
   secRecent:      ['Recent', 'Нещодавні'],
