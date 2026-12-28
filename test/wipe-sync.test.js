@@ -99,19 +99,19 @@ const photo=(p,id)=>p.evaluate(id=>photoPut(id,new Blob(['x'],{type:'image/jpeg'
   await X.close();
 
   /* ---------- everything, on this phone only ---------- */
-  X=await two();
+  X=await two();const all0=await here(X.a);
   await t('"only on this phone" is offered with Everything alone; it signs out, and the account and the other phone keep it all',async()=>{
     await X.a.evaluate(()=>{TAB='me';NAV=[];wipe()});await X.a.waitForFunction(()=>!!WIPE.pics);
     is(await X.a.evaluate(()=>[...document.querySelectorAll('.wipe-w')].map(x=>x.getAttribute('aria-disabled'))),[null,'true']);
     await photo(X.a,'bp-2026-12-01-front');
     await erase(X.a,['all'],'phone');
     is(await X.a.evaluate(()=>[signedIn(),ST.sessions.length,gateOn()]),[false,0,true]);
-    is(sum(await server(X.W,X.u)),all,'account');await sync(X.b);is(await here(X.b),all,'the other phone');
+    is(sum(await server(X.W,X.u)),all0,'account');await sync(X.b);is(await here(X.b),all0,'the other phone');
     is(await X.a.evaluate(()=>photoTx('readonly',s=>s.count())),0);
     const S=await server(X.W,X.u);ok(!S.wiped||!Object.keys(S.wiped).length,'a mark went out');
   });
   await t('signing in again brings the account\'s copy back whole',async()=>{
-    await X.a.evaluate(r=>authLanded(r),reply(X.W,X.u));await synced(X.a);is(await here(X.a),all);is(sum(await server(X.W,X.u)),all)});
+    await X.a.evaluate(r=>authLanded(r),reply(X.W,X.u));await synced(X.a);is(await here(X.a),all0);is(sum(await server(X.W,X.u)),all0)});
   /* ---------- everything, everywhere ---------- */
   await t('"Everything" in the account: the account and the other phone hold no record, and stay so',async()=>{
     await erase(X.a,['all'],'acc');
