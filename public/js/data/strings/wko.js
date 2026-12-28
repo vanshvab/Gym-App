@@ -7,6 +7,7 @@ strings('wko',{
   clashHard: ['{day} has a hard workout of this plan and a long or hard one in {sport}.','{day}: важке тренування цього плану і довге або важке з іншого виду спорту — {sport}.'],
   raceT:     ['A start in another sport','Старт в іншому виді спорту'],
   clashRace: ['Your start in {sport} is on {day}. This plan has a long or hard workout on that day or the day before.','Твій старт ({sport}) — {day}. У цьому плані на цей день або напередодні стоїть довге чи важке тренування.'],
+  raceOther: ['Your {plan} plan has a long or hard workout on {day}, the day of this start, or the day before.','Твій план ({plan}) має довге чи важке тренування на день цього старту ({day}) або напередодні.'],
   clashGo:   ['The coming weeks can be counted again with them on different days. The size of a week stays.','Наступні тижні можна порахувати заново, щоб вони стояли в різні дні. Обсяг тижня не зміниться.'],
   clashAdd:  ['That takes one more day in the plan: {day}.','Для цього плану потрібен ще один день: {day}.'],
   clashFree: ['The day you chose for the longest workout would change.','Твій день для найдовшого тренування зміниться.'],
@@ -24,7 +25,7 @@ strings('wko',{
   /* a hard cut */
   cutT:      ['A fast cut and a big plan','Швидка сушка і великий план'],
   cutRate:   ['You are losing about {pct}% of your weight a week, which leaves little to recover with.','Ти втрачаєш близько {pct}% ваги за тиждень, тож на відновлення лишається мало.'],
-  cutFloor:  ['Your calorie target stands at its lowest, which leaves little to recover with.','Твоя ціль калорій стоїть на найнижчій межі, тож на відновлення лишається мало.'],
+  cutFloor:  ['On average you have been eating about {n} kcal a day, under the {floor} kcal this app holds as the lowest for you. That leaves little to recover with.','У середньому ти їси близько {n} ккал на день — менше за {floor} ккал, найнижчу межу для тебе в цьому застосунку. На відновлення лишається мало.'],
   cutP:      ['The smaller plan asks less: its biggest week is {to} instead of {from}.','Менший план вимагає менше: найбільший тиждень {to} замість {from}.'],
   smaller:   ['Take the smaller plan','Взяти менший план'],
   /* the gym program changed */
@@ -45,6 +46,13 @@ strings('wko',{
   awayT:     ['Back after a break','Повернення після перерви'],
   away:      {en:{one:'No workout of this plan for {n} day. Nothing is caught up: the coming weeks can be counted again from where you are now.',other:'No workout of this plan for {n} days. Nothing is caught up: the coming weeks can be counted again from where you are now.'},
               uk:{one:'Жодного тренування цього плану вже {n} день. Пропущене не надолужується: наступні тижні можна порахувати заново з того, що є зараз.',few:'Жодного тренування цього плану вже {n} дні. Пропущене не надолужується: наступні тижні можна порахувати заново з того, що є зараз.',many:'Жодного тренування цього плану вже {n} днів. Пропущене не надолужується: наступні тижні можна порахувати заново з того, що є зараз.',other:'Жодного тренування цього плану вже {n} дня. Пропущене не надолужується: наступні тижні можна порахувати заново з того, що є зараз.'}},
+  /* before a plan is made: where its longest stands */
+  longAt:    ['Longest workout: {day}. {was} already holds the longest one of your other plan.','Найдовше тренування: {day}. {was} — там уже найдовше тренування іншого плану.'],
+  longAtHard:['Longest workout: {day}. {was} already holds a hard workout of your other plan.','Найдовше тренування: {day}. {was} — там уже важке тренування іншого плану.'],
+  longBoth:  ['Longest workout: {day}, the same day as in your other plan. Your choice.','Найдовше тренування: {day}, той самий день, що в іншому плані. Це твій вибір.'],
+  longAdd:   ['Add {day} for it','Додати день: {day}'],
+  longSame:  ['Both on one day: {day}','Обидва в один день: {day}'],
+  longApart: ['Put them on different days','Розвести на різні дні'],
   /* a swap by hand */
   meets:     ['On {day} it meets a long or hard workout in {sport}.','{day}: збіг із довгим або важким тренуванням — {sport}.'],
   meetsRace: ['{day} is the day of your start in {sport}, or the day before it.','{day} — день твого старту ({sport}) або день перед ним.'],

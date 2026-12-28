@@ -135,11 +135,38 @@ function wkoNow(){
   });
 }
 /* The diet leaves little to recover with: the line the gym already stops adding sets at (dietTraining). */
-const wkoHardCut=()=>{const p=wkoNow().phase;return p&&p.kind==='cut'&&p.recovery==='low'?p:null};
+/* A goal that merely stands near the floor is not it: with any measured training the floor rises to the goal, and nearly
+   every person who cuts and trains was called hard (check 5; coordinator's call for Ivan, 28 Dec: "fire the offer only on a
+   true hard cut or real low energy"). True hard: the pace or the measured deficit is past dietTraining's own line, asked
+   without the floor. Real low energy: what was eaten, as the food log and the scale measure it, is under today's floor. */
+function wkoEatsLow(){
+  const e=expenditure(), w=trendAt(trendSeries(30),today()); if(!e||!w||!(e.intake>0))return null;
+  /* floorNow (pr/cut-limits-1228, agreed with the nutrition agent 28 Dec) also passes height and age; until it is on main, the same call as trainingLimits */
+  const lean=leanMass(), fl=(typeof floorNow==='function'?floorNow(w,lean):dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX(),exKcal:measuredExKcal()})).kcal;
+  return e.intake<fl?{intake:Math.round(e.intake),floor:Math.round(fl)}:null;
+}
+/* phaseNow (the same branch): a stored cut that is held reads 'maintain' there and its pace is the real one. Why a cut is
+   held is never said or stored here. */
+const wkoHardCut=()=>{const p=wkoNow().phase, ph=typeof phaseNow==='function'?phaseNow():null; if(!p||p.kind!=='cut'||ph&&ph.kind!=='cut')return null;
+  const fast=dietTraining({kind:'cut',pct:ph?ph.pct:p.pct,deficit:p.deficit,atFloor:false}).recovery==='low', low=fast?null:wkoEatsLow();
+  return fast||low?Object.assign({},p,{fast:fast,low:low}):null};
 
 /* ---------- what another sport already holds ---------- */
 /* {date: 'race' | 'long' | 'hard'} for a plan of `sport`: a start of any other sport, and long or hard work that loads
    the same muscles. Strength is not here: leg days are stpGym's. */
+/* Where the longest of a new plan stands when another sport's plan already holds the day it would have had, for the line
+   said before the plan is made (coordinator's call for Ivan, 28 Dec: "say where the long one stands and why, in one line,
+   with one tap to another day, including a weekend day not chosen before, and both on one day as a clear choice").
+   {on, was, hit:'long'|'hard', add}: the weekday it stands on, the one it would have had, what that day holds, and a free
+   weekend day not among the chosen ones when the longest went to a working day. null when nothing was moved. */
+function wkoLongAt(sport,days,date){
+  if(!days||!days.length||!calDay(date))return null;
+  const legs=stpGym().legs, B=stpBusyDays(wkoBusy(sport,stpFrom(),date)), was=stpLongDay(days,legs,null), on=stpLongDay(days,legs,B);
+  const hit=B.long.indexOf(was)>=0?'long':B.hard.indexOf(was)>=0?'hard':'';
+  if(!hit)return null;
+  const held=d=>B.long.indexOf(d)>=0||B.hard.indexOf(d)>=0, add=on>4?null:[5,6].find(d=>days.indexOf(d)<0&&!held(d));
+  return{on:on,was:was,hit:hit,add:add==null?null:add};
+}
 function wkoBusy(sport,from,to){
   const mine=cardioMuscles(sport), rank={hard:1,long:2,race:3}, out={};
   wkoRows(from,to).forEach(function(r){
@@ -212,7 +239,7 @@ function wkoCut(p){
   const c=wkoHardCut(), i=STP_SIZES.indexOf(p.size); if(!c||i<1||stfIs(p,'c25k'))return null;
   const key='cut:'+p.id+':'+c.id; if(wkoSaid(key))return null;
   const r=stpTune(p,{}).find(x=>x.size===STP_SIZES[i-1]); if(!r||r.shut||!r.a||!r.a.b.ok)return null;
-  return{k:'cut',key:key,size:r.size,from:p.size,pct:Math.abs(c.pct||0),deficit:c.deficit,atFloor:c.atFloor,a:r.a};
+  return{k:'cut',key:key,size:r.size,from:p.size,pct:Math.abs(c.pct||0),deficit:c.deficit,low:c.low||null,a:r.a};
 }
 /* The gym program was added or changed after the plan was made: its leg days are not the ones the plan was laid around,
    and a recount takes fewer long or hard ones onto a leg day or the day after. {k:'gym', key, legs, n, after, a} */

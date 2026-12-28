@@ -310,7 +310,9 @@ function stpBuild(o){
       beat=lite?(from>=lite.from&&from<=lite.to&&!!lite.on[from])||fullRun>=each-1:w%each===0, light=!tap&&(beat&&!eased||off.length>0||back);
     /* fast work on the Sunday of the week before: none on this Monday (two fast days running across two weeks) */
     const sunFast=out.length>0&&out[out.length-1].slots.some(s=>s.d===6&&s.hard>0);
-    const bz=n=>busy[addDays(from,n)]||'', at=d=>({on:bz(d),before:bz(d-1),after:bz(d+1)}), raced=bz(ld)==='race'||bz(ld+1)==='race';
+    /* the level's fast workouts a week are one count for every sport (WEEK_HARD_CAP, domain/week-build.js): what another
+       plan already holds this week is taken off what this one may plan */
+    const bz=n=>busy[addDays(from,n)]||'', at=d=>({on:bz(d),before:bz(d-1),after:bz(d+1)}), fastLeft=Math.max(0,(WEEK_HARD_CAP[B.level]||1)-[0,1,2,3,4,5,6].filter(d=>bz(d)==='hard').length), raced=bz(ld)==='race'||bz(ld+1)==='race';
     const other=(o.races||[]).filter(r=>r.date>=from&&r.date<=addDays(from,6)&&r.date<o.date)[0], od=other?wdOf(other.date):null;
     fullRun=light?0:fullRun+1;
     const phase=tap?'taper':w<=nBase?'base':left<nTap+2&&whole>=8?'peak':'build';
@@ -339,7 +341,7 @@ function stpBuild(o){
     rest=stpDn(Math.min(rest,m*most),step);
     /* hard work: none in the first weeks of a beginner or after pain, none in the week of another start */
     const soft=B.level==='new'||o.pain, own=!tap&&!light&&!soft&&days.length>=4&&(diff==='hard'||diff==='mid'&&B.level==='adv'&&days.length>=5)?2:1,
-      nh=other||off.length||soft&&phase==='base'||m<1?0:o.fast==null?own:Math.min(o.fast,tap||light?1:stpFastMax(B.level,o.pain,days));
+      nh=Math.min(fastLeft,other||off.length||soft&&phase==='base'||m<1?0:o.fast==null?own:Math.min(o.fast,tap||light?1:stpFastMax(B.level,o.pain,days)));
     const pick=stpPick(free,m,nh,hasL?ld:null,legs,left<2?rd+7*left:null,k===0&&o.lastHard?dayGap(from,o.lastHard)+1:sunFast?0:null,{firm:!!firm,want:Q.fastOn,at:at}), units=Math.round(rest/step), base=m?Math.floor(units/m):0, over=m?units-base*m:0;
     const order=pick.hard.concat(pick.days.filter(d=>pick.hard.indexOf(d)<0)), kms={};
     order.forEach((d,i)=>{kms[d]=stpR(Math.min((base+(i<over?1:0))*step,stpDn(most,step)||base*step,room(d)===Infinity?1/0:stpDn(room(d),step)))});
@@ -446,7 +448,7 @@ function stpMake(q){
   if(!x)x=calPut({date:q.date,sport:q.sport,kind:'race',dist:q.km,name:q.name||''}); if(!x)return null;
   if(old)prepStop(old.id);
   return prepMake(Object.assign({goal:Object.assign({km:q.km,sec:q.sec||null,name:x.name||''},up?{up:up}:{}),race:'c:'+x.id,sports:[q.sport],level:o.base.level,from:o.from,to:q.date,by:{[q.sport]:o.by},base:stpKeep(o.base),gym:o.gym,
-    size:q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:up?stfTrail(r.b.weeks,q.km,up):r.b.weeks},up?{own:stfTrailOwn(null)}:{},q.solo?{free:'solo'}:{}));
+    size:q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:up?stfTrail(r.b.weeks,q.km,up):r.b.weeks},up?{own:stfTrailOwn(null)}:{},q.solo?{free:'solo'}:{},q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{}));
 }
 
 /* ---------- on the way ---------- */
