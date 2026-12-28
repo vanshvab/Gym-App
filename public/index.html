@@ -4314,13 +4314,30 @@ video.exvid-frame{object-fit:cover;background:var(--tile-2)}
    rows; on the edit screen the reps are buttons and a set is added or taken off under the card. */
 .plvday{display:grid;gap:var(--sp-3)}
 .plvday>.k-sec{margin:0}
-.plsets .sethead,.plsets .setrow{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr)}
+.plsets .sethead,.plsets .setrow{grid-template-columns:32px minmax(0,1fr);gap:var(--sp-3)}
+.plxcard{background:var(--tile);border-radius:var(--r);padding:0 var(--sp-4)}
+.plxcard>.plxe{padding:var(--sp-3) 0}
+.plxcard>.plxe:last-child{border-bottom:0}
+.plxcard>.plxe.ss{padding-left:12px}
+.plxcard>.plxe.ss+.plxe.ss{border-bottom-color:var(--line)}
+.plxe .sstag{margin:var(--sp-1) 0 var(--sp-2)}
+.plxe .exhead{gap:var(--sp-2);align-items:flex-start}
+.plxe .plx-more{margin-top:-2px;align-self:flex-start}
+.plxe .plx-hb{display:flex;align-items:flex-start;gap:var(--sp-3);flex:1;min-width:0;min-height:44px;color:var(--fg);font:inherit;text-align:left;background:none;border:0;padding:0}
+.plxe .plx-t{display:grid;gap:2px;flex:1;min-width:0}
+.plxe .plx-t b{font-size:var(--fs-md);font-weight:600;overflow-wrap:anywhere}
+.plxe .plx-t small{color:var(--fg-2);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.plx-note{margin:var(--sp-2) 0 0}
+.plsets .plx-ro{border-color:transparent!important;font-weight:600}
 .plsets{margin-top:10px}
+.plsets .setrow{min-height:44px;padding:2px 0}
 .plsets .sethead>span:nth-child(n+2){text-align:center;display:block;padding-right:0}
-.plsets .setrow .n{display:flex;align-items:center;justify-content:center;color:var(--fg-2)}
-.plsets .plx-v{height:40px;border-radius:9px;border:1.5px solid var(--line-strong);background:transparent;color:var(--fg);
+.plsets .setrow .n{display:flex;align-items:center;justify-content:center}
+.plsets .setrow .n:not([data-t]){color:var(--fg-2)}
+.plsets .plx-v{height:40px;border-radius:9px;border:0;background:var(--ctl);color:var(--fg);
   font:inherit;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
 .plsets .plx-v:active{background:var(--ctl)}
+.plsets span.plx-v{display:flex;align-items:center;justify-content:center;color:var(--fg-2);font-weight:600;background:transparent;border:1.5px dashed var(--line-strong)}
 .pesh h3{margin:0;font-size:var(--fs-lg);line-height:1.2;overflow-wrap:anywhere}
 .peshpic{flex:none;padding:0;border-radius:24%}
 .peshhow{display:inline-flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg-2);font-size:var(--fs-sm)}
