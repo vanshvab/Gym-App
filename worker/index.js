@@ -1822,9 +1822,9 @@ const ROUTES = checkRoutes([
       ? 'You are a strength coach. Explain one verdict already reached by the app\'s own rules, to the lifter, in English, in at most 80 words.\n'
       : 'Ти тренер. Поясни один вердикт, який уже винесли правила застосунку, самому атлету, українською, не більше 80 слів.\n')
       + (lang === 'en'
-        ? 'Two parts: why it matters, then 1 to 3 concrete actions. Plain words, "ти"-level directness, no jargon.\n'
+        ? 'Two parts: why it matters, then 1 to 3 concrete actions. Plain words, "ти"-level directness, no jargon. Never name a coach, a brand, another app or a method called after them.\n'
           + 'USE ONLY THE NUMBERS GIVEN BELOW. Do not calculate, estimate or invent any other number — not a percentage, not a total, not a target.\n'
-        : 'Дві частини: чому це важливо, тоді 1–3 конкретні дії. Простими словами, на «ти», без жаргону.\n'
+        : 'Дві частини: чому це важливо, тоді 1–3 конкретні дії. Простими словами, на «ти», без жаргону. Не називай тренерів, брендів, інших застосунків і методів, названих на їхню честь.\n'
           + 'ВИКОРИСТОВУЙ ЛИШЕ ЧИСЛА, НАВЕДЕНІ НИЖЧЕ. Не рахуй, не оцінюй і не вигадуй жодного іншого числа — ні відсотка, ні суми, ні цілі.\n')
       + JSON.stringify(safe);
 

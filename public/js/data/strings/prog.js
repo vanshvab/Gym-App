@@ -2,6 +2,9 @@
    English first, Ukrainian beside it (core/lang.js). */
 strings('prog',{
   fewShort: ['Too few','Замало'],
+  /* why the focus program is laid out as it is (PROGRAMS in domain/programs.js) */
+  whyFocus: ['Specialization: the chosen area is trained 3–4 times a week and first in the session; everything else sits at maintenance volume, so recovery goes where it is wanted.',
+             'Спеціалізація: обрана зона тренується 3–4 рази на тиждень і першою в сесії; решта стоїть на підтримувальному обʼємі, щоб відновлення йшло туди, де воно потрібне.'],
   /* the list is a summary until it is opened */
   showAll:  {en:{one:'Show all {n} exercise',other:'Show all {n} exercises'},
              uk:{one:'Показати всі {n} вправу',few:'Показати всі {n} вправи',many:'Показати всі {n} вправ',other:'Показати всі {n} вправи'}},

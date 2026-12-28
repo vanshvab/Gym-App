@@ -168,7 +168,7 @@ t('first run, ready program, mesocycle: the advice is chosen already and explain
   /* the default, and why */
   is(a.ways(),['meso'],'the mesocycle is chosen when the screen opens');
   const why=a.js("runWhat(true)");
-  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Renaissance Periodization')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
+  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Навантаження не може рости без кінця')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
   ok(a.view.indexOf('Звичайне тренування')>=0,'the other choice is in plain sight');
   ok(a.has('Роздивитись застосунок'),'and so is the way past');
   const weeks=a.js('rampForecast(RUN.days).weeks');

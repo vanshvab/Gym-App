@@ -342,7 +342,7 @@ function stratDesign(){
     [['Білок',y.p,c.p+' г'],['Жири',y.f,c.f+' г'],['Вуглеводи',y.c,c.c+' г']].forEach(function(r){
       if(!r[1])return;
       mx+='<div class="sxrow"><b>'+esc(tr(r[0]))+' · '+esc(r[2])+'</b><p>'+esc(r[1].text&&r[1].text[0]?r[1].text[0]:'')+'</p>'+
-        '<span>'+esc((r[1].calc||'')+(r[1].src&&r[1].src.length?' · '+r[1].src.map(function(k){return DIET_SRC[k]||''}).join(' · '):''))+'</span></div>';
+        '<span>'+esc((r[1].calc||'')+(r[1].src&&r[1].src.length?' · '+dietSrcLine(r[1].src):''))+'</span></div>';
     });
   }
   const i3=sx('Макроси',g.p?fmtNum(fnum(g.p))+' Б · '+fmtNum(fnum(g.f))+' Ж · '+fmtNum(fnum(g.c))+' В':'—',

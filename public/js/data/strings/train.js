@@ -8,6 +8,8 @@ strings('train',{
   lbStim:    ['Stim. reps', 'Стим. повт.'],
   lbFinish:  ['Finish', 'Завершити'],
   setRemoved: ['Set {n} removed', 'Сет {n} прибрано'],
+  /* under the weekly volume: the neck's limits are ours, there is nothing published to lean on */
+  neckNote:   ['* There is no common guideline for the neck, so this is a cautious ceiling.', '* Для шиї поширеного орієнтира немає, тож це обережна стеля.'],
   /* the list under the days on the Training tab */
   manage:       ['Manage', 'Керування'],
   /* the Activity card */

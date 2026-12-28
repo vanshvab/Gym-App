@@ -42,13 +42,13 @@ function lrnCard(r,index){
   const rows=[], change=t('learn.change',{from:r.inForce,to:r.propose});
   if(r.type==='weeks'){
     rows.push(lrnRow(t('learn.weeksTitle'),t('learn.weeksSub'),change));
-    rows.push(lrnRow(t('learn.rpRange'),'',MESO_MIN+'–'+MESO_MAX));
+    rows.push(lrnRow(t('learn.typRange'),'',MESO_MIN+'–'+MESO_MAX));
   }else if(r.type==='start'){
     rows.push(lrnRow(tr(mn(r.mus)),t('learn.startSub'),change));
-    rows.push(lrnAbbrRow(t('learn.rpMev'),'',r.table,'MEV'));
+    rows.push(lrnAbbrRow(t('learn.typMev'),'',r.table,'MEV'));
   }else{
     rows.push(lrnAbbrRow(tr(mn(r.k)),t('learn.mrvSub'),change,'MRV'));
-    rows.push(lrnRow(t('learn.rpTable'),'',r.table));
+    rows.push(lrnRow(t('learn.typTable'),'',r.table));
   }
   r.obs.forEach(o=>{
     const blk=t('learn.block',{name:o.name||''});
@@ -65,8 +65,8 @@ function lrnCard(r,index){
 }
 function lrnInForceRow(r){
   const label=r.type==='weeks'?t('learn.weeksTitle'):tr(mn(r.mus||r.k))+' · '+(r.type==='start'?t('learn.startShort'):'MRV');
-  const base=r.type==='weeks'?t('learn.rpRange')+' '+MESO_MIN+'–'+MESO_MAX:
-    r.type==='start'?t('learn.rpMev')+' '+r.table:t('learn.rpTable')+' '+r.table;
+  const base=r.type==='weeks'?t('learn.typRange')+' '+MESO_MIN+'–'+MESO_MAX:
+    r.type==='start'?t('learn.typMev')+' '+r.table:t('learn.typTable')+' '+r.table;
   return uiRow({raw:true,label:esc(label),sub:esc(base),value:String(r.accepted),
     end:uiBtn(t('learn.reset'),"learnReset('"+r.k+"')",'ghost')});
 }
@@ -166,7 +166,7 @@ function lrnMuscle(k){
   const n=volumeOf(lrnWeekSessions()).dir[k]||0,L=lm(k);
   return uiScreen({title:tr(mn(k)),body:uiStack(uiList([uiRow({pic:bplPart('='+k),label:t('learn.week'),value:lrnQuantity(n),sub:n?lrnStatus(k,n):t('learn.noneWeek')})]),lrnScale(k,n),
     uiBtn(t('learn.counted'),"go('learnJournal',{k:'"+k+"'})"),
-    uiList([lrnRow(t('learn.lower'),'',L.mev),lrnRow(t('learn.best'),'',L.mav),lrnRow(t('learn.ceiling'),'',L.mrv)],t(L.set?'learn.srcHand':L.learned?'learn.srcLearned':L.prov?'learn.srcPlan':'learn.rpTable')),
+    uiList([lrnRow(t('learn.lower'),'',L.mev),lrnRow(t('learn.best'),'',L.mav),lrnRow(t('learn.ceiling'),'',L.mrv)],t(L.set?'learn.srcHand':L.learned?'learn.srcLearned':L.prov?'learn.srcPlan':'learn.srcTyp')),
     '<details><summary>'+esc(t('learn.limits'))+'</summary><p>'+esc(t('learn.limitsNote'))+'</p></details>',
     uiBtn(t('learn.edit'),"vcLmSheet('"+k+"')"))});
 }
