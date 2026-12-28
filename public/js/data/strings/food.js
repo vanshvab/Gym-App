@@ -716,6 +716,11 @@ strings('food',{
                  'Поширений орієнтир — підтримка приблизно на дві третини тривалості сушки, перш ніж різати знову.'],
   flagBfTopP:   ['Common guidelines are to stay within 10–20% and to end a bulk by 15%. The honest next step is a cut, not another month of bulking. There is no evidence that muscle grows worse above this line: the limit is practical — the further past it, the longer the cut that follows.',
                  'Поширені орієнтири — триматися в межах 10–20% і закінчувати набір до 15%. Чесний наступний крок — сушка, а не ще місяць набору. Доказів, що вище цієї межі мʼязи ростуть гірше, немає: межа практична — що далі за неї, то довша наступна сушка.'],
+  /* her own marks (BF_MARKS in domain/diet.js); the two above and below name the men's */
+  flagBfTopHer: ['Women naturally carry more body fat, so their marks are different: from {soft}% it is worth thinking about a cut, and {hard}% is the top for a bulk. The next step is a cut. This is advice from practice, not a proven threshold.',
+                 'Жінки природно мають більше жиру, тому межі для них інші: з {soft}% варто думати про сушку, а {hard}% — верх для набору. Наступний крок — сушка. Це порада з практики, а не доведений поріг.'],
+  flagBfHighHer:['Women naturally carry more body fat, so their marks are different: from {soft}% it is worth thinking about a cut, and {hard}% is the top for a bulk. This is advice from practice, not a proven threshold.',
+                 'Жінки природно мають більше жиру, тому межі для них інші: з {soft}% варто думати про сушку, а {hard}% — верх для набору. Це порада з практики, а не доведений поріг.'],
   flagBfHighP:  ['Common guidelines: from 15–20% fat loss becomes the main goal, and a bulk ends by 15%. This is advice from practice, not a proven threshold.',
                  'Поширені орієнтири: із 15–20% головною ціллю стає втрата жиру, а набір закінчують до 15%. Це порада з практики, а не доведений поріг.'],
   whyKcal:      ['Planned expenditure plus the energy of the chosen rate: {kg} kg a week at 7700 kcal per kilogram. The same figure is used in both directions: whatever a kilogram truly costs in energy, the loop settles on the same rate.',

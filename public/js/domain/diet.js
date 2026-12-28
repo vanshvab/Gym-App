@@ -59,6 +59,9 @@ const dietSrcLine=keys=>[...new Set((keys||[]).map(k=>DIET_SRC[k]).filter(Boolea
    each line has its paragraph in NUTRITION.md. */
 /* Weeks after which the phase card offers to stop and review (S145). */
 const DIET_REVIEW={cut:16,bulk:26};   // @source S145
+/* Body-fat marks per sex, in per cent: `low` is where a cut gets dear, `soft` where a bulk is worth ending, `hard` its
+   top. Practice in both cases; why hers are eight above his is in DIET.SEX's comment below. */
+const BF_MARKS={m:{low:10, soft:15, hard:20}, f:{low:18, soft:23, hard:28}};  // @source S546
 const DIET={  // @source S01
   PROTEIN:{
     lo:1.6, hi:2.2,         // g/kg bodyweight: the plateau and the top of its interval [morton2018]
@@ -163,9 +166,9 @@ const DIET={  // @source S01
      telling him 30 when NNR says 35. Sex not stated keeps 25: the floor only
      binds at low intake, and over-asking is worse than under-asking here. */
   SEX:{
-    m :{ea:25, bf:{low:10, soft:15, hard:20}, fibre:35},
-    f :{ea:30, bf:{low:18, soft:23, hard:28}, fibre:25},
-    '':{ea:30, bf:null,                       fibre:25}
+    m :{ea:25, bf:BF_MARKS.m, fibre:35},
+    f :{ea:30, bf:BF_MARKS.f, fibre:25},
+    '':{ea:30, bf:null,       fibre:25}
   },
   /* cutMax 12 → 16 and bulkReview 16 → 26 weeks (Ivan, 21 Dec, «твої
      рекомендації я всі приймаю»): a gentle offer to stop and review, not a
@@ -555,10 +558,12 @@ function dietPhaseFlags(o){
         p:t('food.flagMaintP')});
   }
   if(kind==='bulk'){
+    /* The marks are the person's own, so the words under them are too: hers name hers, his name his. */
+    const her=o.sex==='f'&&B?{soft:B.soft,hard:B.hard}:null;
     if(B&&bf&&bf.pct>=B.hard)out.push({k:'bad',code:'bfCeiling',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: верх розумного діапазону',
-      p:t('food.flagBfTopP')});
+      p:her?t('food.flagBfTopHer',her):t('food.flagBfTopP')});
     else if(B&&bf&&bf.pct>=B.soft)out.push({k:'cool',code:'bfHigh',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: зона, де варто думати про сушку',
-      p:t('food.flagBfHighP')});
+      p:her?t('food.flagBfHighHer',her):t('food.flagBfHighP')});
     if(wk!=null&&wk>L.bulkReview)out.push({k:'cool',code:'bulkReview',t:t('food.flagBulkLongT',{wk:wk}),
       p:t('food.flagBulkLongP')});
   }
