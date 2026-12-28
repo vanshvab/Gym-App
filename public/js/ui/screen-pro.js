@@ -123,9 +123,13 @@ function proTesterCard(){
     '<img src="/img/bring/hamster.webp" alt="" width="472" height="560" decoding="async"></span>'+
     '<span class="cells">'+cell('pro.testTo',day)+cell('pro.testNext',t(K.after))+'</span></button>';
 }
+/* Pro is the person's own and there is nothing left to buy or to settle: paid and renewing, or a gift. Then More keeps no card
+   for it, only the violet Pro beside the name, which opens the page about what is theirs (Vanshvab, 28 Dec: «Мені не потрібно
+   це бачити, і людям не потрібно це бачити, у кого вже все оплачено, лише по кліку на маленький фіолетовенький про зверху»). */
+const proMine=v=>!!v&&(v.k==='paid'||v.k==='gift')&&!v.buy&&proOwn();
 function proMoreRow(){
   proNeed();
-  if(storeApp()?!(signedIn()&&proHeld()):!proShown())return'';
+  if(storeApp()?!(signedIn()&&proHeld()):!proShown()||proMine(proNow()))return'';   // the store apps keep their row (#662)
   const [name,say]=proPlanSay();
   return uiBlocks(['<button type="button" class="pro-plan" id="p_plan" onclick="proOpen()"><span class="say"><span>'+esc(t('pro.row'))+'</span><b>'+proTag(name)+'</b><span>'+esc(say)+'</span></span>'+proPlanPic()+'</button>']);
 }
@@ -237,15 +241,17 @@ const PRO_IC={clients:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0
 const proLine=(d,cls,box,w)=>'<svg class="'+cls+'" viewBox="'+box+'" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PRO_INF='M14 8c-2.600-3.600-4.700-5.400-7.200-5.400a5.400 5.400 0 0 0 0 10.800C9.300 13.400 11.400 11.600 14 8s4.700-5.400 7.200-5.400a5.400 5.400 0 0 1 0 10.800C18.700 13.400 16.600 11.600 14 8z';
 /* One line of the comparison. free: what the free plan holds; pro: words, or nothing for "no limit". A sign is read out in words. */
-function proRow(id,title,text,free,pro){
+function proRowAt(id,title,text,free,pro,mine){
   const yes=free==null;   // a thing the plan has or has not: a tick, not a number
   const said=(cls,see,say)=>'<span class="'+cls+'" role="img" aria-label="'+esc(say)+'"><span aria-hidden="true">'+see+'</span></span>';
   return'<li class="pro-item pro-row" data-item="'+id+'">'+proLine(PRO_IC[id],'pro-ic','0 0 24 24',1.9)+'<div><b>'+esc(title)+'</b><p>'+esc(text)+'</p></div>'+
-    said('pro-f',esc(free==null?'–':free),t('pro.sayFree',{x:free==null?t('pro.sayNone'):free}))+
+    (mine?'':said('pro-f',esc(free==null?'–':free),t('pro.sayFree',{x:free==null?t('pro.sayNone'):free})))+
     said('pro-p',yes?proLine('M5 12.500l4.500 4.500L19 7.500','pro-has','0 0 24 24',3):pro?esc(pro):proLine(PRO_INF,'pro-inf','0 0 28 16',2.6),t('pro.sayPro',{x:yes?t('pro.sayIn'):pro||t('pro.sayAll')}))+'</li>';
 }
-function proList(){
-  const f=proFree()||{}, C=(k,id,pic,a,b)=>proAdds(k)?proCard(id,pic(),t(a),t(b,{n:f[k]})):'', R=(k,id,a,b)=>proAdds(k)?proRow(id,t(a),t(b),f[k]):'';
+/* mine: the page of someone whose Pro it is: what they have, without the free plan beside it and without the strip that sells it. */
+function proList(mine){
+  const proRow=(id,a,b,fr,pr)=>proRowAt(id,a,b,fr,pr,mine);
+  const f=proFree()||{}, C=(k,id,pic,a,b)=>!mine&&proAdds(k)?proCard(id,pic(),t(a),t(b,{n:f[k]})):'', R=(k,id,a,b)=>proAdds(k)?proRow(id,t(a),t(b),f[k]):'';
   /* swaps and the next block share a card; with one of them free for everybody it names the other alone */
   const sw=proAdds('swap'), dr=proAdds('draft'), why=proAdds('explain');
   const cards=[
@@ -279,7 +285,7 @@ function proList(){
   const nm=(CL().user&&CL().user.name||ST.profile.name||'').trim();
   return'<section class="pro-gets" id="pro_gets">'+
     (cards?'<h3 class="pro-h">'+proTag(t(why?'pro.getsWhy':'pro.gets'))+'</h3><ul class="pro-strip">'+cards+'</ul>':'')+
-    (G.length?'<h3 class="pro-h">'+proTag(t('pro.cmpT'))+'</h3><div class="pro-cmp"><div class="pro-cmph" aria-hidden="true"><span>'+esc(t('pro.cmpFree'))+'</span><span>'+uiPro({in:true})+'</span></div>'+
+    (G.length?'<h3 class="pro-h">'+proTag(t(mine?'pro.mineHas':'pro.cmpT'))+'</h3><div class="pro-cmp'+(mine?' mine':'')+'">'+(mine?'':'<div class="pro-cmph" aria-hidden="true"><span>'+esc(t('pro.cmpFree'))+'</span><span>'+uiPro({in:true})+'</span></div>')+
       G.map(g=>'<h4 class="pro-gh">'+esc(t(g[0]))+'</h4><ul class="pro-rowsl">'+g[1]+'</ul>').join('')+'</div>':'')+
     /* what the money is for and what friends see: no item of the plan, so it stands only beside some */
     '<div class="pro-item pro-seen" data-item="support">'+avaHtml('pro-face',(nm||'?').charAt(0).toUpperCase())+
@@ -493,6 +499,19 @@ function proBackBlock(){
   return'';
 }
 
+/* ---------- Pro that is the person's own ---------- */
+/* What it is and until when, in two cells; then giving it to a friend, what it opens, the subscription, what friends see. */
+function proMineTop(v,m){
+  const cell=(k,x)=>'<div><dt>'+esc(t(k))+'</dt><dd>'+esc(x)+'</dd></div>', sum=proSum(v,m), paid=v.k==='paid';
+  return'<p class="pro-now" id="pro_now" data-state="'+v.k+'" data-mine="1"><b>'+proTag(t('pro.mineT'))+'</b></p>'+
+    proP(paid?'pro.mineBy':'pro.mineGift')+
+    '<div class="pro-slip pro-mine"><dl class="pro-cells">'+
+      cell(paid?'pro.mineNext':'pro.mineTo',v.until?proDay(v.until):t('pro.mineGood'))+
+      cell('pro.minePay',paid&&sum?t(v.plan==='year'?'pro.everyYear':'pro.everyMonth',{price:sum}):t('pro.mineNone'))+'</dl></div>';
+}
+/* The door to giving Pro to a friend: drawn by the gift's own file once it is there (proGiftRow), nothing until then. */
+const proGiftDoor=()=>typeof proGiftRow==='function'?proGiftRow():'';
+
 /* ---------- the screen ---------- */
 function viewPro(){
   if(storeApp())return viewProStore();
@@ -503,12 +522,15 @@ function viewPro(){
   else if(!m&&proError())mid='<p class="pro-sub" role="status">'+esc(proError())+'</p>'+uiBtn(t('food.retry'),'proRetry(this)');
   else if(!m)mid=uiWait(t('pro.load'),{start:true});
   else if(!why&&proDone(v))mid=proPaid(v,m)+(m.pro&&aiAllOff()?proP('pro.aiOff'):'');
+  else if(!why&&!PROUI.back&&proMine(v))return'<div class="pro pro-mine-page">'+uiScreen({body:'<div class="pro-hero" data-pic="mine" aria-hidden="true">'+proImg('mine')+'</div>'+
+      '<div class="pro-top one"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+proMineTop(v,m)+(m.pro&&aiAllOff()?proP('pro.aiOff'):'')+'</div>'+
+      proGiftDoor()+proList(true)+proManage(v,m)})+'</div>';
   else mid=why?proGo(v):proStand(v,m);
   /* paid a moment ago or not gone through: the state is the whole screen, and what Pro adds is not sold again */
   const one=!!(m&&v)&&!why&&(proDone(v)||v.k==='failing'&&!PROUI.back);
   const body=proHero(v)+
     '<div class="pro-top'+(one?' one':'')+(one&&proDone(v)&&Date.now()-(PROUI.glad||0)<1200?' glad':'')+'"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
-    (m&&v?proManage(v,m):'')+(one?'':proList())+(m&&v?proAfterwards(v)+proAge(v):'');
+    (m&&v?proManage(v,m):'')+(m&&v&&!one?proGiftDoor():'')+(one?'':proList())+(m&&v?proAfterwards(v)+proAge(v):'');
   return'<div class="pro">'+uiScreen({body:body})+'</div>';
 }
 function proRetry(btn){uiBusy(btn,()=>proLoad()).then(render)}

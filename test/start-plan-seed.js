@@ -21,6 +21,8 @@ const RUN="stpMake({sport:'run',km:21.1,date:addDays(weekStart(today()),111),day
 /* on a day when this week's long ride is still ahead (the lints' Saturday) sixteen weeks are too few: four more */
 const BIKE="[111,139].some(n=>stpMake({sport:'bike',km:100,date:addDays(weekStart(today()),n),days:[2,5,6],size:'easy',name:''}));";
 /* the Sunday of the sixteenth week, 28 March 2027 from the fixture's day */
+/* the plan's first ride put on today */
+const BIKEDAY="{const p=stpOn('bike'),x=calList().find(x=>x.prep&&x.prep.id===p.id&&x.date>=today());if(x)calSet(x.id,{date:today()})};";
 const C25K="stfC25kMake([1,3,5]);", TRAIL="stpMake({sport:'run',km:21,up:800,date:addDays(weekStart(today()),111),days:[1,3,6],size:'easy',name:''});",
   BASE="stfBaseMake({sport:'run',days:[1,3,6],size:'mid',pain:false});";
 const at=(s,p)=>"NAV=[{screen:'"+s+"',params:"+JSON.stringify(p)+'}]';
@@ -76,6 +78,10 @@ const SCREENS=[
   {id:'splan trail',go:FILL+';'+ZERO+TRAIL+at('splan',{sc:'run'})},
   {id:'splan base',go:FILL+';'+ZERO+BASE+at('splan',{sc:'run'})},
   {id:'nd-sport-run-c25k',go:FILL+';'+ZERO+C25K+HOME},
+  /* the ride's programs and its day on Sport > Bike (Ivan, 28 Dec, of the picture bike-2026-12-28) */
+  {id:'splanSet bike',go:set('dist',{},'bike')+";viewSet('splan.prog','race')"},
+  {id:'splanSet bike free',go:set('dist',{},'bike')+";viewSet('splan.prog','free')"},
+  {id:'nd-sport-bike-day',go:FILL+';'+ZERO+BIKE+BIKEDAY+"NAV=[];TAB='train';viewSet('sport.scope','bike');"},
   /* last: it gives back what the others filled in, so no screen after the plans sees their runs */
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

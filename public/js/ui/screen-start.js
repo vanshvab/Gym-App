@@ -324,16 +324,16 @@ function viewSplanSet(q){
   else if(step!=='dist'&&step!=='trail'&&!(D.km>0))step='dist';else if(['days','pain','size'].indexOf(step)>=0&&!D.date)step='date';else if(step==='size'&&!D.pain)step='pain';
   let h='', body='', bar='', shown=[];
   if(step==='dist'){
-    h=b?t('splan.qDist_bike'):'';shown=['km'];
+    h='';shown=['km'];
     const T=today(), l=calList().filter(x=>x.kind==='race'&&!x.skip&&x.sport===sc&&x.date>T&&x.dist>0), std=stpGoals(sc).map(r=>r[0]), own=D.km&&std.indexOf(D.km)<0?D.km:'', ev=splEvent(sc,l);
-    const tab=b?'race':splProgTab(), mine=tab==='mine', cal=(l.length?uiList(l.map(x=>uiRow({raw:true,pic:uiPic('target'),label:x.name?'<span translate="no">'+esc(x.name)+'</span>':esc(splWhat(x.dist)),sub:esc((x.name?splWhat(x.dist)+', ':'')+splDate(x.date)),chev:true,onclick:"splRace('"+sc+"',"+calArg(x.id)+')'})),t('splan.inCal')):'')+(ev?uiList([ev]):'');
-    body=(b?'':splProgTabs())+(tab==='free'?splFree(sc):mine?splMine(sc):(b?cal+uiList(std.map(km=>uiRow({raw:true,label:esc(splWhat(km)),sub:splWhat(km)===splKm(km)?'':esc(splKm(km)),end:D.km===km?icon('check',18):'',chev:true,onclick:"splDist('"+sc+"',"+km+')'}))):splProgs(sc,D)+cal)+
-      (tab==='free'?'':'<div class="card spl-own">'+uiField({id:'sp_km',label:t('splan.other'),mode:'decimal',value:own||''})+uiBtn(t('splan.next'),"splDistOwn('"+sc+"')")+'</div>'));
+    const tab=splProgTab(), mine=tab==='mine', cal=(l.length?uiList(l.map(x=>uiRow({raw:true,pic:uiPic('target'),label:x.name?'<span translate="no">'+esc(x.name)+'</span>':esc(splWhat(x.dist)),sub:esc((x.name?splWhat(x.dist)+', ':'')+splDate(x.date)),chev:true,onclick:"splRace('"+sc+"',"+calArg(x.id)+')'})),t('splan.inCal')):'')+(ev?uiList([ev]):'');
+    body=splProgTabs()+(tab==='free'?splFree(sc):mine?splMine(sc):splProgs(sc,D)+cal)+
+      (tab==='free'?'':'<div class="card spl-own">'+uiField({id:'sp_km',label:t('splan.other'),mode:'decimal',value:own||''})+uiBtn(t('splan.next'),"splDistOwn('"+sc+"')")+'</div>');
   }else if(step==='trail'){
     h=t('sfree.qTrail');shown=['km','up'];body=stfTrailBody(D);
     bar=uiBtn(t('splan.next'),"stfTrailGo('"+sc+"')",'primary grow');
   }else if(step==='date'){
-    const solo=D.free==='solo', dv=D.date||(solo?stfSoloDay(D.km):'');
+    const solo=D.free==='solo', dv=D.date||(solo?stfSoloDay(D.km,sc):'');
     h=t(solo?'sfree.qSolo':'splan.qDate');shown=['date','name'];
     body=(solo?'<p class="spl-p">'+esc(t('sfree.soloP'))+'</p>':'')+'<div class="card spl-form"><label class="k-field"><span class="k-flabel">'+esc(t('splan.date'))+'</span><input type="date" id="sp_date" min="'+addDays(today(),1)+'" value="'+esc(dv)+'"></label>'+uiField({id:'sp_name',label:t('splan.name'),value:D.name})+'</div>';
     bar=uiBtn(t('splan.next'),"splDateGo('"+sc+"')",'primary grow');
@@ -367,7 +367,7 @@ function viewSplanSet(q){
       }
     }
   }
-  return splWrap(sc,{title:t(step==='dist'&&!b?'splan.progsT':'splan.setT'),body:'<div id="splform" class="spl-set">'+(h?'<h2 class="spl-qh">'+esc(h)+'</h2>':'')+splHid(D,shown)+body+'</div>',bar});
+  return splWrap(sc,{title:t(step==='dist'?(b?'splan.progsT_bike':'splan.progsT'):'splan.setT'),body:'<div id="splform" class="spl-set">'+(h?'<h2 class="spl-qh">'+esc(h)+'</h2>':'')+splHid(D,shown)+body+'</div>',bar});
 }
 const SPL_RISK=['splan.risk0','splan.risk1','splan.risk2'], SPL_SIZE={easy:'splan.easy',mid:'splan.mid',hard:'splan.hard'};
 function splSizeCard(sc,r,cur,pick){

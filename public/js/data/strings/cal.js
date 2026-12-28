@@ -144,6 +144,7 @@ strings('cal',{
   tomorrow:   ['Tomorrow','Завтра'],
   editCopy:   ['Change a copy','Змінити копію'],
   wGone:      ['This workout is no longer saved','Цього тренування вже немає серед збережених'],
+  onDay:      ['In the calendar','У календарі'],
   inCal:      ['In the calendar: {date}','У календарі: {date}'],
   repN:       [{one:'Every week, {n} week',other:'Every week, {n} weeks'},{one:'Щотижня, {n} тиждень',few:'Щотижня, {n} тижні',many:'Щотижня, {n} тижнів'}],
   addedN:     [{one:'Added: {n} week',other:'Added: {n} weeks'},{one:'Додано: {n} тиждень',few:'Додано: {n} тижні',many:'Додано: {n} тижнів'}],

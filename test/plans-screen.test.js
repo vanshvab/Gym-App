@@ -56,7 +56,7 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   if(!a){console.log('SKIP: playwright is not installed here');process.exit(1)}
   const p=a.page, v=e=>a.value(e), wait=ms=>p.waitForTimeout(ms), cdp=await p.context().newCDPSession(p);
   const P=await v('PT'), fol=await v("planFolders().map(f=>f.id)");
-  const open=async f=>{await v("(viewSet('plans.gym',''),viewSet('plans.open','"+(f||'')+"'),closeSheet(),window.scrollTo(0,0),1)");await a.screen(PLANS,'#plgroups');await wait(250)};
+  const open=async f=>{await v("(viewSet('plans.gym',''),closeSheet(),window.scrollTo(0,0),1)");await a.screen("TAB='train';NAV=[{screen:'plans',params:{open:'"+(f||'')+"'}}]",'#plgroups');await wait(250)};
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
   const at=async(sel,fx,fy)=>{const b=await (await p.$(sel)).boundingBox();must(b,'nothing at '+sel);return[b.x+b.width*(fx==null?.5:fx),b.y+b.height*(fy==null?.5:fy)]};
   /* a finger: down, held for `hold` ms, moved in steps, kept for `rest` ms, `see` read, up */
@@ -104,10 +104,20 @@ const PLANS="TAB='train';NAV=[{screen:'plans',params:{}}]";
   is(await v("[document.querySelectorAll('#plfolders .plft').length,document.querySelector('"+tile(1)+"').getAttribute('aria-expanded'),[...document.querySelectorAll('.plfolder .plrow')].map(r=>r.dataset.plan),!!document.getElementById('plloose')]"),[3,'true',[P.C],true],'a tap opens the folder over the page, whose tiles and list stay under it (Vanshvab, 27 Dec)');
   is(await v("(function(){const c=document.querySelector('#plfo .plfo-card').getBoundingClientRect(),e=document.elementFromPoint(c.left+c.width/2,c.top+20),w=document.elementFromPoint(4,innerHeight/2);return[!!e.closest('.plfo-card'),w.classList.contains('plfo-veil'),getComputedStyle(document.querySelector('.plfo-veil')).backdropFilter.indexOf('blur')>=0]})()"),[true,true,true],'the folder is a card on top, and the rest of the page is a blurred veil');
   await a.page.mouse.click(4,300);await wait(450);
-  is(await v("[!!document.querySelector('.plfolder'),!!document.getElementById('plloose'),viewOf('plans.open','')]"),[false,true,''],'a tap on the veil shuts it');
+  is(await v("[!!document.querySelector('.plfolder'),!!document.getElementById('plloose'),plansOpenId()]"),[false,true,''],'a tap on the veil shuts it');
   await a.tap(tile(1));await wait(450);
   await v("(history.back(),1)");await wait(500);
   is(await v("[!!document.querySelector('.plfolder'),NAV.length?NAV[NAV.length-1].screen:'']"),[false,'plans'],'the browser\'s back shuts the folder and stays on the list');
+  /* Vanshvab, 28 Dec: «коли я відкрив спорт і мої програми, ... папка показалася в відкритому стані по дефолту». */
+  await a.tap(tile(1));await wait(450);
+  await v("(go('planFolder',{id:'"+fol[1]+"'}),1)");await wait(400);
+  await v("(back(),1)");await wait(500);
+  is(await v("[!!document.querySelector('#plfo .plfolder'),plansOpenId()]"),[true,fol[1]],'back from a screen opened over the list: the folder is still open, where the person was');
+  await v("(back(),1)");await wait(400);
+  is(await v("[NAV.length,plansOpenId()]"),[0,''],'the list left with Back: the folder is shut with it');
+  await v("(ST.settings.view=Object.assign({},ST.settings.view,{'plans.open':'"+fol[1]+"'}),NAV=[],TAB='health',render(),1)");await wait(200);
+  await v("(TAB='train',go('plans'),1)");await wait(500);
+  is(await v("[!!document.getElementById('plfo'),plansOpenId()]"),[false,''],'a folder left open the day before, or on another device (the old stored choice): "My programs" opens with every folder shut');
 
   /* The list stands low under the card of the programme that is on: scrolled up from under the tab bar first, as a person does. */
   const low=async()=>{await v("(scrollTo(0,300),1)");await wait(120)};

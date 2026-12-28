@@ -56,5 +56,19 @@ strings('spd',{
   hurt:      ['Ill or something hurts','Хворію або щось болить'],
   hurtSub:   ['Leave several days out, the plan waits','Пропустити кілька днів, план почекає'],
   treadOn:   ['The goal is now in km/h','Ціль тепер у км/год'],
-  treadOff:  ['The goal is now a pace','Ціль тепер у темпі']
+  treadOff:  ['The goal is now a pace','Ціль тепер у темпі'],
+  /* a ride (Ivan, 28 Dec, of the picture bike-2026-12-28) */
+  trainer:   ['Indoor trainer','Велостанок'],
+  where_bike:['Where you ride','Де їздиш'],
+  whereSub_bike:['Start opens a ride outside or on the trainer.','«Почати» відкриє їзду надворі або на велостанку.'],
+  onTrainer: ['Ride on the trainer','Їхати на велостанку'],
+  onOut_bike:['Ride outside','Їхати надворі'],
+  trainerOn: ['Today is a ride on the trainer','Сьогодні їзда на велостанку'],
+  trainerOff:['Today is a ride outside','Сьогодні їзда надворі'],
+  noRun_bike:['No ride','Без їзди'],
+  nextOn_bike:['Next ride: {day}','Наступна їзда: {day}'],
+  nextTom_bike:['Next ride: tomorrow','Наступна їзда: завтра'],
+  seeNext_bike:['Open the next ride','Відкрити наступну їзду'],
+  swap_bike: ['Swap with another ride','Поміняти з іншою їздою'],
+  clash_bike:['Then hard work would stand right before another hard or long ride.','Тоді важке стане просто перед іншою важкою або довгою їздою.']
 });

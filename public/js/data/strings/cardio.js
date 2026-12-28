@@ -14,6 +14,7 @@ strings('cardio',{
   pool:           ['Pool','Басейн'],
   place:          ['Where','Де'],
   next:           ['Next','Далі'],
+  kind:           ['Activity','Вид'],
   'n.treadmill':  ['Treadmill','Доріжка'],
   'n.bike':       ['Exercise bike','Велотренажер'],
   'n.elliptical': ['Elliptical','Еліпс'],
