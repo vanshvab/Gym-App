@@ -113,7 +113,7 @@ Ivan, 28 Dec: «якість таблиці надто маштабовані, �
   about 30 screens. `test/desk-fit.test.js`.
 - The workout's set table: the weight and the reps keep a number's width side by side, last time's numbers take the rest;
   the side column shows a scroll bar under the pointer, «Add exercise» no longer sits unreachable under the window's edge.
-- `test/desk-nothing-lost.test.js`: every screen of the sweep (≈230) at 390 against 1024, 1440 and 1920: every control
+- `test/desk-nothing-lost.js` (run as `desk-nothing-lost-1024|1440|1920.test.js`): every screen of the sweep (≈230) at 390 against 1024, 1440 and 1920: every control
   the phone shows must be visible on the computer as many times. On 28 Dec nothing was lost anywhere.
 - Still open from section 6: groups 7–9 (Analytics/stats/weekly as an overview; history, activities, recipes, chat and
   settings/More as list and detail) are a 720 px strip today.
