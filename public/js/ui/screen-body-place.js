@@ -90,7 +90,7 @@ function viewMyBody(){
   const routine=uiList([uiRow({cls:'wk-wrap',pic:'<img src="img/places/suitcase-s.webp" alt="" width="48" height="48">',label:t('bodyplace.routine'),
     sub:t('bodyplace.routineSub'),onclick:"go('bodyRoutine')",chev:true})]);
   return uiScreen({title:t('bodyplace.title'),body:'<div class="bp-grid">'+visual+uiStack(
-    cards.length?'<h3>'+esc(t('bodyplace.count',{n:cards.length}))+'</h3>':'',...cards,
+    cards.length?'<h3>'+esc(t('bodyplace.count',{n:cards.length}))+'</h3>':'',...cards,docRow(),
     '<h3>'+esc(t('bodyplace.keep'))+'</h3>',keep,old.length?uiList(old):'',bpLimbs().length?bpNote(t('bodyplace.warn')):'',routine,about)+'</div>'});
 }
 function viewBodyAreas(){
@@ -116,7 +116,7 @@ function viewBodyPlace(p){
   return uiScreen({title:a?a.n:k,body:uiStack('<div class="bp-place">'+bpMini(k)+'<h3>'+esc(t('bodyplace.choose'))+'</h3></div>',
     injWide().includes(i)?injWideHtml(i,'body'):'',uiList(answers),
     current&&INJURY_HOW[current]?'<p class="tiny muted bp-effect">'+esc(INJURY_HOW[current].d(k))+'</p>':'',
-    note,bpNote(t('avoid.about'))),bar:x?uiBtn(t('gyms.done'),'navBack()','primary'):''});
+    note,docRow(),bpNote(t('avoid.about'))),bar:x?uiBtn(t('gyms.done'),'navBack()','primary'):''});
 }
 function bpChoose(h){
   const p=gyTop().params;
