@@ -174,9 +174,8 @@ function stpPick(free,n,h,ld,legs,race,no,o){
   let best=null;
   const shut=d=>{const a=at&&at(d);return!!a&&(a.on==='race'||a.after==='race')}, /* a hard one left out costs 100: on the day of another sport's long or hard work, or beside it, it is not planned
      at all when no other day is free — that workout is an easy one instead (coordinator's call for Ivan, 28 Dec) */
-    /* the day of another sport's long or hard one, the day before one and the day after a hard one are never taken; the
-       day after its longest only in a week the two plans agreed is this plan's turn (o.turn, domain/one-week.js wkoTurns) */
-    other=d=>{const a=at&&at(d);return!a?0:(heavy(a.on)?120:0)+(heavy(a.after)?105:0)+(a.before==='hard'?105:a.before==='long'?(o&&o.turn?55:105):0)+(a.before==='race'?20:0)};
+    /* the day of another sport's long or hard one and the days beside it are never taken, agreed turns or not */
+    other=d=>{const a=at&&at(d);return!a?0:(heavy(a.on)?120:0)+(heavy(a.before)||heavy(a.after)?105:0)+(a.before==='race'?20:0)};
   const ok=d=>d!==no&&(ld==null||!stpAfter(d,ld)&&!(firm&&stpAfter(ld,d)))&&!(race!=null&&race-d<3)&&!shut(d), cost=d=>(like!=null&&d!==like?40:0)+(stpLeg(d,legs)?20:0)+(ld!=null&&stpAfter(ld,d)?6:0)+other(d);
   for(let m=0;m<1<<free.length;m++){
     const set=free.filter((_,i)=>m>>i&1); if(set.length!==n)continue;
@@ -317,7 +316,7 @@ function stpBuild(o){
        plan already holds this week is taken off what this one may plan */
     const bz=n=>busy[addDays(from,n)]||'', at=d=>({on:bz(d),before:bz(d-1),after:bz(d+1)}), theirs=[0,1,2,3,4,5,6].filter(d=>bz(d)==='hard').length,
       /* two plans that agreed to take turns (o.turns, wkoTurns): fast work only in the plan's own weeks */
-      turn=!!(o.turns&&o.rival)&&wkoTurn(sp,o.date,o.rival,from), theirWeek=!!(o.turns&&o.rival)&&!turn,
+      theirWeek=!!(o.turns&&o.rival)&&!wkoTurn(sp,o.date,o.rival,from),
       fastLeft=theirWeek?0:Math.max(0,wkoCapOf(B.level,o.rival)-theirs), raced=bz(ld)==='race'||bz(ld+1)==='race';
     const other=(o.races||[]).filter(r=>r.date>=from&&r.date<=addDays(from,6)&&r.date<o.date)[0], od=other?wdOf(other.date):null;
     fullRun=light?0:fullRun+1;
@@ -348,7 +347,7 @@ function stpBuild(o){
     /* hard work: none in the first weeks of a beginner or after pain, none in the week of another start */
     const soft=B.level==='new'||o.pain, own=!tap&&!light&&!soft&&days.length>=4&&(diff==='hard'||diff==='mid'&&B.level==='adv'&&days.length>=5)?2:1,
       nh=Math.min(fastLeft,other||off.length||soft&&phase==='base'||m<1?0:o.fast==null?own:Math.min(o.fast,tap||light?1:stpFastMax(B.level,o.pain,days)));
-    const pick=stpPick(free,m,nh,hasL?ld:null,legs,left<2?rd+7*left:null,k===0&&o.lastHard?dayGap(from,o.lastHard)+1:sunFast?0:null,{firm:!!firm,want:Q.fastOn,at:at,turn:turn}), units=Math.round(rest/step), base=m?Math.floor(units/m):0, over=m?units-base*m:0;
+    const pick=stpPick(free,m,nh,hasL?ld:null,legs,left<2?rd+7*left:null,k===0&&o.lastHard?dayGap(from,o.lastHard)+1:sunFast?0:null,{firm:!!firm,want:Q.fastOn,at:at}), units=Math.round(rest/step), base=m?Math.floor(units/m):0, over=m?units-base*m:0;
     const order=pick.hard.concat(pick.days.filter(d=>pick.hard.indexOf(d)<0)), kms={};
     order.forEach((d,i)=>{kms[d]=stpR(Math.min((base+(i<over?1:0))*step,stpDn(most,step)||base*step,room(d)===Infinity?1/0:stpDn(room(d),step)))});
     if(Q.tWk||Q.tWe)stpFill(kms,order,rest,d=>Math.min(stpDn(most,step),stpDn(room(d),step)),step);

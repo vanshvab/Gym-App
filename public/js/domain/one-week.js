@@ -308,7 +308,7 @@ function wkoTurns(p){
   const lose=dp>=dq?p:q, give=lose===p?q:p, count=(x,weeks)=>weeks.reduce((s,w)=>s+(w.from>=from?fastW(x,w):0),0), shared=cardioMuscles(p.sports[0]).some(m=>cardioMuscles(q.sports[0]).indexOf(m)>=0);
   const g=stpAgain(give,{turns:true}); if(!g||!g.b||!g.b.ok)return null;
   /* the other is counted against the first one's new weeks, not the ones that stand */
-  const l=stpAgain(lose,{turns:true},shared?{was:wkoHeavyOf(give,give.weeks,addDays(from,-1),give.to),will:wkoHeavyOf(give,g.patch.weeks,addDays(from,-1),give.to)}:null); if(!l||!l.b||!l.b.ok)return null;
+  const l=stpAgain(lose,{turns:true},shared?{was:wkoHeavyOf(give,give.weeks,addDays(T,-1),give.to),will:wkoHeavyOf(give,g.patch.weeks,addDays(T,-1),give.to)}:null); if(!l||!l.b||!l.b.ok)return null;
   const was={[give.sports[0]]:count(give,give.weeks),[lose.sports[0]]:count(lose,lose.weeks)}, will={[give.sports[0]]:count(give,g.patch.weeks),[lose.sports[0]]:count(lose,l.patch.weeks)};
   if(!(will[lose.sports[0]]>was[lose.sports[0]]))return null;
   return{k:'turns',key:key,n:n,dry:lose.sports[0],other:{sport:rv.sport},was:was,will:will,a:p===give?g:l,also:{id:q.id,a:p===give?l:g}};

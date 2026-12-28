@@ -431,7 +431,7 @@ function gives(Y){
   return seen;
 }
 t('sixty people: the second plan has no hard workout on the day of the first plan\'s long or hard one, nor beside it',()=>{const n=gives(X);ok(n>=100,'too few hard workouts left to prove anything: '+n)});
-t('…proved: with the old price of a shared day (30 and 8), a hard one stands on or beside the other\'s',()=>broken('old price of a shared day','start-plan.js',"(heavy(a.on)?120:0)+(heavy(a.after)?105:0)+(a.before==='hard'?105:a.before==='long'?(o&&o.turn?55:105):0)","(heavy(a.on)?30:0)+(heavy(a.after)?8:0)+(heavy(a.before)?8:0)",gives));
+t('…proved: with the old price of a shared day (30 and 8), a hard one stands on or beside the other\'s',()=>broken('old price of a shared day','start-plan.js',"(heavy(a.on)?120:0)+(heavy(a.before)||heavy(a.after)?105:0)","(heavy(a.on)?30:0)+(heavy(a.before)||heavy(a.after)?8:0)",gives));
 /* The fast workouts of a week are one count for all sports: 1 for a beginner, 2 for the middle level, 3 for the
    experienced (WEEK_HARD_CAP), by the higher level of the person's two plans. Counted here per calendar week off both plans' rows; hard = not easy and not the longest. */
 function cap(Y){
