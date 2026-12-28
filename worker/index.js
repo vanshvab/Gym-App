@@ -47,6 +47,7 @@ import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
 import { billingRoute, stripeWebhook, billingCron, planRefuses, aiTimes, proGrantRoute, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { giftRoute } from './gift.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -2409,6 +2410,11 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'billing/portal', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/cancel', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/withdraw', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  /* Pro given to a friend or an email (worker/gift.js): only the account's own gifts, never anyone else's */
+  { method: 'GET', path: 'gift/inbox', auth: 'user', handler: async ({ env, p, body, me }) => giftRoute({ env, p, body, me }, { areFriends }) },
+  { method: 'POST', path: 'gift/create', auth: 'user', rate: 'billing', handler: async ({ env, p, body, me }) => giftRoute({ env, p, body, me }, { areFriends }) },
+  { method: 'POST', path: 'gift/open', auth: 'user', rate: 'billing', handler: async ({ env, p, body, me }) => giftRoute({ env, p, body, me }, { areFriends }) },
+  { method: 'POST', path: 'gift/claim', auth: 'user', rate: 'billing', handler: async ({ env, p, body, me }) => giftRoute({ env, p, body, me }, { areFriends }) },
   { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
   { method: 'GET', path: 'admin/pro/items', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
   { method: 'POST', path: 'admin/pro/switch', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },

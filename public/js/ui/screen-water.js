@@ -47,11 +47,14 @@ function waterCard(){
   const SEP='\u0001', fig=t('water.figure',{v:SEP,g:waterBig(goal),u:bu}).split(SEP);
   let h='<div class="card wcard'+(from!=null?' fx':'')+'" id="wcard">'+
     '<div class="whead"><span class="wdrop">'+icon('drop',20)+'</span><b class="wttl">'+esc(t('water.water'))+'</b>'+
+      /* another day is named here, beside the title: on the figure's row the date ran over the amount.
+         In edit mode the head is full of its tools; the day stands in the strip above */
+      (day&&!ced?'<span class="wpill" aria-hidden="true">'+esc(day)+'</span>':'')+
       /* its settings open from the screen's edit mode (Ivan, 21 Dec: one way in per page, at the page's end) */
       (ced?cedHidden('water')+cedSetBtn('waterOpen()',t('water.settings'))+cedEye('water'):'')+'</div>'+
     '<div class="wfig" role="text" aria-label="'+esc(waterFigText(d)+', '+(day?day+', ':'')+status)+'">'+
       '<span class="wnum" aria-hidden="true">'+esc(fig[0])+'<b class="num">'+esc(waterBig(ml))+'</b>'+esc(fig[1]||'')+'</span>'+
-      '<span class="wpill'+(left>0?'':' ok')+'" aria-hidden="true">'+esc(day?day+' · '+status:status)+'</span></div>'+
+      '<span class="wpill'+(left>0?'':' ok')+'" aria-hidden="true">'+esc(status)+'</span></div>'+
     '<div class="wbar'+(left>0?'':' ok')+'" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct*100)+'" aria-label="'+esc(t('water.water'))+'"'+
       ' style="--p:'+pct.toFixed(4)+(from!=null?';--p0:'+from.toFixed(4):'')+'"><i></i></div>';
   const dis=ahead?' disabled':'';
