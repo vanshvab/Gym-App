@@ -104,7 +104,9 @@ function gymDayCard(m,w,i){
     return'<div class="hero dc dy '+(D?'done'+(D.low?' low':''):'rest')+'" data-next="'+(n<0?i:n)+','+w+'">'+
       (D?dyFigure(D):'<div class="dy-pic" aria-hidden="true"><img class="gy-sc" src="/img/places/armchair.webp" alt=""></div>')+'<div class="dy-in">'+
       dyDay(P.day)+(D?dyName(t('train.restDone'),D.low):dyName(t('train.rest')))+
-      '<div class="dy-next"><span>'+esc(P.left===1?t('train.restNext1'):t('train.restNextN',{n:P.left}))+'</span><b'+(D?' style="font-size:'+dyNextFs(next)+'px"':'')+'>'+esc(next)+'</b></div></div>'+
+      '<div class="dy-next"><span>'+esc(P.left===1?t('train.restNext1'):t('train.restNextN',{n:P.left}))+'</span><b'+(D?' style="font-size:'+dyNextFs(next)+'px"':'')+'>'+esc(next)+'</b></div>'+
+      /* the gym rests for a start of today or tomorrow (domain/week-flow.js weekRaceRest): said in one line */
+      (P.race&&!D?'<div class="tiny muted" id="restrace">'+esc(t('ready.restRace',{sport:smoName(P.race.sport),when:t(P.race.date===today()?'ready.dayLater':'ready.dayTomorrow')}))+'</div>':'')+'</div>'+
       '<div class="dy-act one">'+dyOther(m,true)+'</div></div>';
   }
   const ex=(d.slots||[]).length, start=label=>'<button class="btn primary wkstart" onclick="startDay(\''+m.id+'\','+i+','+w+')">'+esc(label)+'</button>';

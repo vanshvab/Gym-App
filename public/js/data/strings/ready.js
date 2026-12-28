@@ -36,6 +36,8 @@ strings('ready',{
                'Довге або важке тренування заплановано {when} ({sport}). Робота на ноги сьогодні там відчується: краще полегшити день ніг або взяти інший день.'],
   aheadOnRace:['Your start ({sport}) is {when}. Leg work today will be felt there: a lighter leg day or another day fits better.',
                'Твій старт ({sport}) — {when}. Робота на ноги сьогодні там відчується: краще полегшити день ніг або взяти інший день.'],
+  restRace:   ['Your start ({sport}) is {when}: no leg work for the gym, and every workout left this week has legs.',
+               'Твій старт ({sport}) — {when}: у залі без роботи на ноги, а всі тренування, що лишилися на тижні, — з ногами.'],
   loadWhat:   ['What Load is','Що таке навантаження'],
   loadTitle:  ['Load and the legs','Навантаження і ноги'],
   loadText:   ['Load is how hard an activity was for the body: your pulse or pace against your own thresholds, times the minutes. A ride or a run of Load 20 to 50 leaves the legs recovering for about 8 hours, 50 to 100 for about 24 hours, over 100 on a run or a hike for about 48 hours.',

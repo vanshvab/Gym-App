@@ -9,6 +9,7 @@ function wkaCard(p,a,from){
   const keep=b('wko.keep','leave',a.a||a.k==='total'?'':'primary');
   if(a.k==='clash'){
     const race=a.other.kind==='race', sport=smoName(a.other.sport);
+    if(a.other.kind==='cap')return card(t('wko.capT'),[t('wko.cap',{n:a.n,cap:a.cap,sport:sport}),t('wko.capGo')],[keep,b('splan.recount','go','primary')]);
     return card(t(race?'wko.raceT':'wko.clashT'),[from?t('wko.raceOther',{plan:smoName(sc),day:day(a.start)}):race?t('wko.clashRace',{sport:sport,day:day(a.start)}):t(a.kind==='long'?'wko.clashLong':'wko.clashHard',{day:day(a.date),sport:sport}),
       a.a?t('wko.clashGo'):t('wko.clashNo'),a.a&&a.add!=null?t('wko.clashAdd',{day:calWd(addDays(weekStart(today()),a.add))}):'',a.a&&a.free?t('wko.clashFree'):''],a.a?[keep,b('wko.apart','go','primary')]:[b('wko.days','days'),keep]);
   }

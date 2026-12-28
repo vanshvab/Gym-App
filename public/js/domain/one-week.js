@@ -41,6 +41,15 @@ function wkoAhead(){
   const r=l.find(x=>!(x.date===T&&calFacts(T,T).some(f=>f.sport===x.sport)));
   return r?{date:r.date,sport:r.sport,kind:r.kind,mus:r.mus.filter(k=>CARDIO_REST.LEGS.indexOf(k)>=0)}:null;
 }
+/* A start of today (run already or not) or of tomorrow that loads the legs: on those two days the gym offers no leg work
+   at all (coordinator's coach call, 28 Dec: "gym on race day must not offer legs at all, even if leg day is the only one
+   left; the day before likewise. Offer rest or upper body"). Our own convention. {date, sport, mus} or null. */
+function wkoRaceNear(){
+  const T=today(), tm=addDays(T,1);
+  const r=calList().filter(x=>x&&!x.off&&!x.skip&&x.kind==='race'&&x.sport!=='gym'&&x.date>=T&&x.date<=tm).sort((a,b)=>a.date<b.date?-1:1)
+    .map(x=>({date:x.date,sport:x.sport,mus:cardioMuscles(x.sport).filter(k=>CARDIO_REST.LEGS.indexOf(k)>=0)})).find(x=>x.mus.length);
+  return r||null;
+}
 
 /* ---------- one workout ---------- */
 const wkoGymMus=l=>[...new Set([].concat(...(l||[]).map(e=>((e&&exById(e.exId))||{}).pri||[])))];
@@ -199,7 +208,28 @@ function wkoCalm(notId){
   return l.length?o:null;
 }
 /* What a build of `sport` takes from the week, in one place (domain/start-plan.js stpAll, stpAgain). */
-const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,from,to),calm:wkoCalm(notId)});
+/* The other plan a plan shares its legs with: the live plan to a start of another sport with the same muscles, the
+   nearest start first. {sport, to, level} or null. */
+function wkoRival(sport,notId){
+  const mine=cardioMuscles(sport);
+  const l=prepList().filter(q=>q.id!==notId&&prepLive(q)&&q.sports[0]!==sport&&q.to>=today()&&cardioMuscles(q.sports[0]).some(m=>mine.indexOf(m)>=0)).sort((a,b)=>a.to<b.to?-1:a.to>b.to?1:a.sports[0]<b.sports[0]?-1:1);
+  return l.length?{sport:l[0].sports[0],to:l[0].to,level:l[0].level}:null;
+}
+/* The level the week's count of fast workouts goes by. The first setup of a week has one endurance level for the person
+   (domain/week-build.js); two plans each carry their sport's own, so the higher of the two stands for the person here —
+   our own convention. What one plan may hold stays by its own sport's level (stpFastMax). */
+const wkoCapOf=(level,rival)=>{const r=['new','mid','adv'], a=r.indexOf(level), b=rival?r.indexOf(rival.level):-1;return WEEK_HARD_CAP[r[Math.max(a,b,0)]]||1};
+/* Whose week it is, where two plans cannot both have their fast workout (the level's count is used up, or no day is
+   clear of the other): they take turns by calendar week, the plan with the nearer start on the even weeks counted from
+   Monday 5 Jan 2026, the same date on the sport's name. With no other plan every week is one's own. Our own convention
+   (coordinator's coach call, 28 Dec: "no plan may lose all its fast work silently … they take turns by week, the nearer
+   start first"); no source gives the turn. */
+function wkoTurn(sport,date,rival,weekFrom){
+  if(!rival)return true;
+  const first=date<rival.to||date===rival.to&&sport<rival.sport, even=Math.round(dayGap('2026-01-05',weekFrom)/7)%2===0;
+  return first?even:!even;
+}
+const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,from,to),calm:wkoCalm(notId),rival:wkoRival(sport,notId)});
 
 /* ---------- a plan in force: what the week asks ---------- */
 const wkoSaid=k=>{const d=learnRead().dec[k];return!!(d&&d.choice==='plan')};
@@ -224,7 +254,18 @@ function wkoClash(p){
   }
   const hit=mine.find(function(r){const o=otherOf(r), q=o&&o.plan&&prepGet(o.plan);/* a hard one on the other's long day gives way whoever came first: the long one has fewer days to go to */
     return o&&(r.kind==='hard'&&o.kind==='long'||!(q&&prepLive(q)&&q.made>p.made))});
-  if(!hit)return null;
+  /* the level's count of fast workouts a week is over in all sports together, and the week is the other plan's turn
+     (wkoTurn): this plan is asked to give its fast one up there, by a recount. other.kind 'cap', n and cap for the words. */
+  if(!hit){
+    const rv=wkoRival(sp,p.id), cap=wkoCapOf(p.level,rv), fastIn=(ws,weeks)=>wkoHeavyOf(p,weeks,ws<T?T:ws,addDays(ws,6)).filter(x=>x.k==='hard');
+    for(const ws of rv?[weekStart(T),addDays(weekStart(T),7)]:[]){
+      const mineW=fastIn(ws,p.weeks), all=rows.filter(r=>r.date>=ws&&r.date<=addDays(ws,6)&&r.kind==='hard'&&r.sport!=='gym'&&r.st!=='missed').length, key='clash:'+p.id+':cap:'+ws;
+      if(!mineW.length||all<=cap||wkoTurn(sp,p.to,rv,ws)||wkoSaid(key))continue;
+      const x=stpAgain(p,{}), okx=x&&x.b&&fastIn(ws,x.patch.weeks).length<mineW.length;
+      if(okx)return{k:'clash',key:key,date:mineW[0].date,kind:'hard',other:{sport:rv.sport,kind:'cap'},n:all,cap:cap,a:x,change:{},add:null,free:false};
+    }
+    return null;
+  }
   const other=otherOf(hit);
   const key='clash:'+p.id+':'+wdOf(hit.date)+':'+other.sport; if(wkoSaid(key))return null;
   const clear=a=>a&&a.b&&!wkoHeavyOf(p,a.patch.weeks,T,to).some(x=>busy[x.date]==='long'||busy[x.date]==='hard');

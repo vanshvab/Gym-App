@@ -174,7 +174,10 @@ function stpPick(free,n,h,ld,legs,race,no,o){
   let best=null;
   const shut=d=>{const a=at&&at(d);return!!a&&(a.on==='race'||a.after==='race')}, /* a hard one left out costs 100: on the day of another sport's long or hard work, or beside it, it is not planned
      at all when no other day is free — that workout is an easy one instead (coordinator's call for Ivan, 28 Dec) */
-    other=d=>{const a=at&&at(d);return!a?0:(heavy(a.on)?120:0)+(heavy(a.before)||heavy(a.after)?105:0)+(a.before==='race'?20:0)};
+    /* in the plan's own turn week (o.turn) a hard one may stand on or beside the other sport's hard day, or the day
+       after its longest, rather than be left out; on the day of the other's longest or the day before it, never */
+    turn=!!(o&&o.turn), other=d=>{const a=at&&at(d);if(!a)return 0;const never=a.on==='long'||a.after==='long';
+      return(never?120:a.on==='hard'?(turn?70:120):0)+(!never&&(heavy(a.before)||a.after==='hard')?(turn?55:105):0)+(a.before==='race'?20:0)};
   const ok=d=>d!==no&&(ld==null||!stpAfter(d,ld)&&!(firm&&stpAfter(ld,d)))&&!(race!=null&&race-d<3)&&!shut(d), cost=d=>(like!=null&&d!==like?40:0)+(stpLeg(d,legs)?20:0)+(ld!=null&&stpAfter(ld,d)?6:0)+other(d);
   for(let m=0;m<1<<free.length;m++){
     const set=free.filter((_,i)=>m>>i&1); if(set.length!==n)continue;
@@ -313,7 +316,9 @@ function stpBuild(o){
     const sunFast=out.length>0&&out[out.length-1].slots.some(s=>s.d===6&&s.hard>0);
     /* the level's fast workouts a week are one count for every sport (WEEK_HARD_CAP, domain/week-build.js): what another
        plan already holds this week is taken off what this one may plan */
-    const bz=n=>busy[addDays(from,n)]||'', at=d=>({on:bz(d),before:bz(d-1),after:bz(d+1)}), fastLeft=Math.max(0,(WEEK_HARD_CAP[B.level]||1)-[0,1,2,3,4,5,6].filter(d=>bz(d)==='hard').length), raced=bz(ld)==='race'||bz(ld+1)==='race';
+    const bz=n=>busy[addDays(from,n)]||'', at=d=>({on:bz(d),before:bz(d-1),after:bz(d+1)}), theirs=[0,1,2,3,4,5,6].filter(d=>bz(d)==='hard').length, turn=!!o.rival&&wkoTurn(sp,o.date,o.rival,from),
+      /* …and where that leaves none, the two plans take turns by week (wkoTurn): no plan loses all its fast work */
+      fastLeft=Math.max(theirs&&turn?1:0,wkoCapOf(B.level,o.rival)-theirs), raced=bz(ld)==='race'||bz(ld+1)==='race';
     const other=(o.races||[]).filter(r=>r.date>=from&&r.date<=addDays(from,6)&&r.date<o.date)[0], od=other?wdOf(other.date):null;
     fullRun=light?0:fullRun+1;
     const phase=tap?'taper':w<=nBase?'base':left<nTap+2&&whole>=8?'peak':'build';
@@ -343,7 +348,7 @@ function stpBuild(o){
     /* hard work: none in the first weeks of a beginner or after pain, none in the week of another start */
     const soft=B.level==='new'||o.pain, own=!tap&&!light&&!soft&&days.length>=4&&(diff==='hard'||diff==='mid'&&B.level==='adv'&&days.length>=5)?2:1,
       nh=Math.min(fastLeft,other||off.length||soft&&phase==='base'||m<1?0:o.fast==null?own:Math.min(o.fast,tap||light?1:stpFastMax(B.level,o.pain,days)));
-    const pick=stpPick(free,m,nh,hasL?ld:null,legs,left<2?rd+7*left:null,k===0&&o.lastHard?dayGap(from,o.lastHard)+1:sunFast?0:null,{firm:!!firm,want:Q.fastOn,at:at}), units=Math.round(rest/step), base=m?Math.floor(units/m):0, over=m?units-base*m:0;
+    const pick=stpPick(free,m,nh,hasL?ld:null,legs,left<2?rd+7*left:null,k===0&&o.lastHard?dayGap(from,o.lastHard)+1:sunFast?0:null,{firm:!!firm,want:Q.fastOn,at:at,turn:turn}), units=Math.round(rest/step), base=m?Math.floor(units/m):0, over=m?units-base*m:0;
     const order=pick.hard.concat(pick.days.filter(d=>pick.hard.indexOf(d)<0)), kms={};
     order.forEach((d,i)=>{kms[d]=stpR(Math.min((base+(i<over?1:0))*step,stpDn(most,step)||base*step,room(d)===Infinity?1/0:stpDn(room(d),step)))});
     if(Q.tWk||Q.tWe)stpFill(kms,order,rest,d=>Math.min(stpDn(most,step),stpDn(room(d),step)),step);
@@ -450,7 +455,7 @@ function stpMake(q){
   if(!x)x=calPut({date:q.date,sport:q.sport,kind:'race',dist:q.km,name:q.name||''}); if(!x)return null;
   if(old)prepStop(old.id);
   return prepMake(Object.assign({goal:Object.assign({km:q.km,sec:q.sec||null,name:x.name||''},up?{up:up}:{}),race:'c:'+x.id,sports:[q.sport],level:o.base.level,from:o.from,to:q.date,by:{[q.sport]:o.by},base:stpKeep(o.base),gym:o.gym,
-    size:q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:up?stfTrail(r.b.weeks,q.km,up):r.b.weeks},up?{own:stfTrailOwn(null)}:{},q.solo?{free:'solo'}:{},q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{}));
+    size:q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:up?stfTrail(r.b.weeks,q.km,up):r.b.weeks},up?{own:stfTrailOwn(null)}:{},q.solo?{free:'solo'}:{},q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{},q.fast!=null?{fast:q.fast}:{}));
 }
 
 /* ---------- on the way ---------- */
@@ -491,7 +496,7 @@ function stpAgain(p,change){
   if(!G||!(B.week>0)||!B.acts.length||!(B.kmh>0))return null;
   const i=begun?stpWeekOf(p,T):0, by=stpBy(sp,T,c.own.aim), race=String(p.race||'').slice(2), done=begun?stpDone(sp,mon,T):0;
   const day=begun?(stpActs(sp,T,T).length?addDays(T,1):T):from, last=f=>[].concat(...p.weeks.map(w=>(w.slots||[]).filter(f).map(s=>addDays(w.from,s.d)))).filter(d=>d<day).pop()||'';
-  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:wkoBusy(sp,from,c.date),calm:wkoCalm(p.id),by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
+  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:wkoBusy(sp,from,c.date),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(p.goal.up>0)b.weeks=stfTrail(b.weeks,p.goal.km,p.goal.up);
   if(base){b.weeks=b.weeks.slice(0,Math.max(1,p.weeks.length-i));b.ok=true;c.date=p.to}

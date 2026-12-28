@@ -10,7 +10,7 @@
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
-  'wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
+  'coach,planToday,wkoRaceNear,wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 const T='2026-12-14';                                      // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -91,7 +91,7 @@ t('a reading writes nothing: the state is the same to the letter after every que
 console.log('two plans see each other');
 const sunday=Y=>{person(Y,{});const a=RUN(Y,[1,3,6]);BIKE(Y,[2,4,6]);return both(heavy(Y,a),heavy(Y,Y.stpOn('bike')))};
 t('Sunday chosen in both: no week has the long run and the long ride on one day (before: all 15 weeks did)',()=>eq(sunday(X),[]));
-t('…proved: a plan that does not look at the other one puts both on every Sunday',()=>broken('the other plan is not looked at','one-week.js',"const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,from,to),calm:wkoCalm(notId)});","const wkoFor=(sport,from,to,notId)=>({});",Y=>eq(sunday(Y),[])));
+t('…proved: a plan that does not look at the other one puts both on every Sunday',()=>broken('the other plan is not looked at','one-week.js',"const wkoFor=(sport,from,to,notId)=>({busy:wkoBusy(sport,from,to),calm:wkoCalm(notId),rival:wkoRival(sport,notId)});","const wkoFor=(sport,from,to,notId)=>({});",Y=>eq(sunday(Y),[])));
 const clearOf=Y=>{
   let clear=0;
   PEOPLE.forEach(P=>{
@@ -171,7 +171,7 @@ const raceFar=Y=>{const day=person(Y,{});const p=RUN(Y,[1,3,5,6]);ok(Y.stpAsk(p)
   Y.wkoApply(Y.stpOn('run'),q);const H=heavy(Y,Y.stpOn('run'));eq([day(75),day(76)].filter(d=>H[d]),[]);ok((Y.stpAsk(Y.stpOn('run'))||{}).k!=='clash','asked again')};
 t('a start of another sport ten weeks ahead is asked about on the day it is added, and the recount clears its day and the eve',()=>raceFar(X));
 t('…proved: looking two weeks ahead only, a start ten weeks away is not asked about',()=>broken('two weeks ahead only','one-week.js',"x.date>=T&&x.date<=p.to&&cardioMuscles","x.date>=T&&x.date<=addDays(T,WKO.AHEAD)&&cardioMuscles",raceFar));
-t('…proved: when nobody looks for a clash, nothing is asked',()=>broken('no clash looked for','one-week.js',"if(!hit)return null;","return null;",Y=>{const {b}=old(Y);ok((Y.stpAsk(b)||{}).k==='clash')}));
+t('…proved: when nobody looks for a clash, nothing is asked',()=>broken('no clash looked for','one-week.js',"const hit=mine.find(","const hit=[].find(",Y=>{const {b}=old(Y);ok((Y.stpAsk(b)||{}).k==='clash')}));
 
 console.log('the week\'s Load in all sports');
 /* three easy rides of three hours put on this week by hand, beside both plans */
@@ -420,46 +420,55 @@ const stop=Y=>{
 t('stopping a plan takes the workout moved by hand off the calendar too, as the question says; undo brings it back on its day',()=>stop(X));
 t('…proved: stopped the old way, the run moved to Friday stays on the calendar',()=>broken('hand-moved stay','prep.js',"hand.forEach(function(i){ST.cal[i]=Object.assign({},ST.cal[i],{off:true,at:at})});","",stop));
 
-console.log('a hard workout gives way to the other plan');
-/* Expected, by the rule: the second plan of every one of the sixty people has no hard workout on a day where the first
-   plan holds its longest or a hard one, nor on the day before or after one. Read off the plans' own rows. */
-const nextTo=(Y,d,o)=>!!(o[d]||o[Y.addDays(d,-1)]||o[Y.addDays(d,1)]);
+console.log('a hard workout gives way to the other plan, and the two take turns');
+/* Whose week it is, worked out here: both starts are on the same day, so the ride plan ("bike" before "run") has the
+   even weeks counted from Monday 5 Jan 2026 and the run plan the odd ones. */
+const weekNo=d=>Math.round((Date.parse(X.weekStart(d)+'T12:00:00Z')-Date.parse('2026-01-05T12:00:00Z'))/6048e5), turnOf=(sport,d)=>(weekNo(d)%2===0)===(sport==='bike');
+/* Expected, by the rule, for the second plan of every one of the sixty people: a hard workout never on the day of the
+   first plan's longest nor on the day before it; outside its own turn weeks on no day where the first plan holds a long
+   or hard one, nor beside one. Read off the plans' own rows. */
 function gives(Y){
-  let seen=0;
-  PEOPLE.forEach(P=>{person(Y,P);const M=made(Y,P), second=P.order==='bike'?M.run:M.bike, first=P.order==='bike'?M.bike:M.run, a=heavy(Y,first), b=heavy(Y,second);
-    Object.keys(b).forEach(d=>{if(b[d]!=='hard')return;seen++;ok(!nextTo(Y,d,a),'person '+P.id+': a hard one of the second plan on '+d+', on or beside '+JSON.stringify([-1,0,1].map(n=>a[Y.addDays(d,n)]||''))+' of the first')})});
-  return seen;
+  let seen=0, own=0;
+  PEOPLE.forEach(P=>{person(Y,P);const M=made(Y,P), sp=P.order==='bike'?'run':'bike', second=M[sp], first=P.order==='bike'?M.bike:M.run, a=heavy(Y,first), b=heavy(Y,second);
+    Object.keys(b).forEach(d=>{if(b[d]!=='hard')return;seen++;const on=a[d]||'', eve=a[Y.addDays(d,1)]||'', aft=a[Y.addDays(d,-1)]||'';
+      ok(on!=='long'&&eve!=='long','person '+P.id+': a hard one of the second plan on '+d+', the day of the first plan\'s longest or the day before it');
+      if(turnOf(sp,d)){if(on||eve||aft)own++}else ok(!on&&!eve&&!aft,'person '+P.id+': outside its turn a hard one of the second plan on '+d+', on or beside '+JSON.stringify([aft,on,eve])+' of the first')})});
+  return[seen,own];
 }
-t('sixty people: the second plan has no hard workout on the day of the first plan\'s long or hard one, nor beside it',()=>{const n=gives(X);ok(n>=100,'too few hard workouts left to prove anything: '+n)});
-t('…proved: with the old price of a shared day (30 and 8), a hard one stands on or beside the other\'s',()=>broken('old price of a shared day','start-plan.js',"(heavy(a.on)?120:0)+(heavy(a.before)||heavy(a.after)?105:0)","(heavy(a.on)?30:0)+(heavy(a.before)||heavy(a.after)?8:0)",gives));
-/* The fast workouts of a week are one count for all sports: 1 for a beginner, 2 for the middle level, 3 for the
-   experienced (WEEK_HARD_CAP). Counted here per calendar week off both plans' rows; hard = not easy and not the longest. */
-function cap(Y){
-  let most=0;
-  PEOPLE.forEach(P=>{person(Y,P);const M=made(Y,P), lv=(P.order==='bike'?M.run:M.bike).level, top={new:1,mid:2,adv:3}[lv], n={};
-    ok(top>0,'ASSUMPTION BROKEN: level '+lv);
-    [M.run,M.bike].forEach(p=>{const h=heavy(Y,p);Object.keys(h).forEach(d=>{if(h[d]==='hard'){const w=Y.weekStart(d);n[w]=(n[w]||0)+1}})});
-    /* the first plan was made alone and may hold its own two; the second adds only what is left */
-    const own={};const f=heavy(Y,P.order==='bike'?M.bike:M.run);Object.keys(f).forEach(d=>{if(f[d]==='hard'){const w=Y.weekStart(d);own[w]=(own[w]||0)+1}});
-    Object.keys(n).forEach(w=>{most=Math.max(most,n[w]);ok(n[w]<=Math.max(top,own[w]||0),'person '+P.id+' ('+lv+'): '+n[w]+' fast workouts in the week of '+w+', the level takes '+top+', the first plan alone had '+(own[w]||0))})});
-  return most;
-}
-t('sixty people: the second plan adds fast workouts only up to the level\'s count for the week, all sports together',()=>{const m=cap(X);ok(m>=2,'no week with two fast workouts: nothing was tested ('+m+')')});
-/* The count by itself, with a free day for the fast run: a rider of the middle level (fast ride on Thursday, longest on
-   Sunday) who has run 3 km twice a week for four weeks — a beginner in running, one fast workout a week. The run is asked
-   for Tue, Fri, Sat; Tuesday is clear of the ride's days. The ride's fast one is the week's one: no week has a fast run. */
-function capNew(Y){
+t('sixty people: the second plan\'s hard workout is never on the day of the first plan\'s longest or its eve, and outside its own turn weeks on or beside none of its key days',()=>{const [n,own]=gives(X);ok(n>=100&&own>0,'too few hard workouts to prove anything: '+n+', in a turn week beside a key day '+own)});
+t('…proved: with the old price of a neighbouring day, a hard one stands beside the other\'s outside its turn',()=>broken('old price of a neighbouring day','start-plan.js',"(turn?55:105)","8",gives));
+t('…proved: with the eve of the other\'s longest allowed, a hard one stands there',()=>broken('the eve of the longest allowed','start-plan.js',"const never=a.on==='long'||a.after==='long';","const never=false;",gives));
+/* The week's count. A beginner in both: two rides a week (15 and 24 km) for fourteen weeks, 3 km runs twice a week for
+   four; one fast workout a week for all sports together. The ride plan (Mon, Thu, Sun) has its fast ride on Thursday from
+   its fifth week. The run plan (Tue, Fri, Sat) comes second, and Tuesday is clear of the ride's days. By the rule the run
+   plan has a fast run only in its own turn weeks (the odd ones; both starts are on one day and "bike" comes first) and
+   does have some. The ride plan is then asked, and after its recount no coming week holds more than one fast workout in
+   both sports, and the ride plan still has fast work. */
+const fastOf=(Y,p)=>{const h=heavy(Y,p);return Object.keys(h).filter(d=>h[d]==='hard')};
+function capTurn(Y){
   Y.fresh(T);const S=Y.ST, day=n=>Y.addDays(T,n);S.profile.sex='m';S.profile.height=178;S.profile.bw=[{date:day(-1),kg:80}];
-  for(let w=1;w<=14;w++)[[2,25],[3,30],[5,60]].forEach(([d,k],i)=>S.activities.push({id:'b'+w+i,type:'bike',date:day(-7*w+d),dist:k,dur:k*2.3,hr:140,source:'manual'}));
+  for(let w=1;w<=14;w++)[[3,15],[6,24]].forEach(([d,k],i)=>S.activities.push({id:'b'+w+i,type:'bike',date:day(-7*w+d),dist:k,dur:k*2.6,hr:140,source:'manual'}));
   for(let w=1;w<=4;w++)[[1,3],[4,3]].forEach(([d,k],i)=>S.activities.push({id:'r'+w+i,type:'run',date:day(-7*w+d),dist:k,dur:k*7,hr:140,source:'manual'}));
-  const b=BIKE(Y,[0,3,6]), r=RUN(Y,[1,4,5],{km:5,size:'easy'});ok(b&&r,'ASSUMPTION BROKEN: no plans');eq(r.level,'new','ASSUMPTION BROKEN: the runner\'s level');
-  const hb=heavy(Y,b), hr=heavy(Y,r), fastB=Object.keys(hb).filter(d=>hb[d]==='hard');
-  ok(fastB.filter(d=>Y.wdOf(d)===3).length>=10,'ASSUMPTION BROKEN: fewer than ten fast rides on Thursdays');
-  const weeks={};fastB.forEach(d=>{weeks[Y.weekStart(d)]=1});
-  Object.keys(hr).forEach(d=>{if(hr[d]==='hard'&&weeks[Y.weekStart(d)])throw new Error('a fast run on '+d+' in a week that already holds the fast ride: two for a beginner')});
+  const b=BIKE(Y,[0,3,6],{km:60}), r=RUN(Y,[1,4,5],{km:5,size:'easy'});ok(b&&r,'ASSUMPTION BROKEN: no plans');eq([b.level,r.level],['new','new'],'ASSUMPTION BROKEN: levels');
+  const fb=fastOf(Y,b), fr=fastOf(Y,r), ride={};fb.forEach(d=>{ride[Y.weekStart(d)]=1});
+  ok(fb.length>=8,'ASSUMPTION BROKEN: fewer than eight fast rides');
+  fr.forEach(d=>{if(ride[Y.weekStart(d)])ok(turnOf('run',d),'a fast run on '+d+': the week holds the fast ride and is the ride plan\'s turn')});
+  ok(fr.filter(d=>ride[Y.weekStart(d)]).length>=2,'the run plan has no fast work in the weeks of the fast ride: '+fr.length);
 }
-t('a beginner in running beside a ride plan: the fast ride is the week\'s one fast workout, no fast run is added on the free Tuesday',()=>capNew(X));
-t('…proved: counted per plan, the beginner gets a fast run on Tuesday beside the fast ride',()=>broken('fast workouts counted per plan','start-plan.js',"nh=Math.min(fastLeft,","nh=Math.min(9,",capNew));
+t('two beginner plans: the run has its fast workout in its own turn weeks only, and does have some',()=>capTurn(X));
+t('…proved: counted per plan, the run gets its fast workout in the ride plan\'s weeks too',()=>broken('fast workouts counted per plan','start-plan.js',"fastLeft=Math.max(theirs&&turn?1:0,wkoCapOf(B.level,o.rival)-theirs),","fastLeft=9,",capTurn));
+t('…proved: without turns, the run plan loses all its fast work',()=>broken('no turns','start-plan.js',"fastLeft=Math.max(theirs&&turn?1:0,","fastLeft=Math.max(0,",capTurn));
+/* the weeks behind are done as planned, so that the plans are not asked about missed work first */
+const capDone=(Y,w)=>{['bike','run'].forEach(k=>{const p=Y.stpOn(k), x=p.weeks[w-1];if(w>0&&x)x.slots.forEach(s=>Y.ST.activities.push({id:'dn'+k+w+s.d,type:k,date:Y.addDays(x.from,s.d),dist:s.km,dur:s.min,hr:140,source:'manual'}))});Y.ST.activities.sort((a,b)=>a.date<b.date?1:-1);Y.save()};
+const capAsk=Y=>{capTurn(Y);let q=null;for(let w=0;w<16&&!q;w++){Y.at(Y.addDays(T,7*w));capDone(Y,w);q=Y.wkoClash(Y.stpOn('bike'))}return q};
+t('the ride plan is asked to take turns, and after its recount no coming week holds more than one fast workout in both sports',()=>{
+  const q=capAsk(X);ok(q,'the ride plan was never asked');eq([q.other.kind,q.cap,q.n],['cap',1,2]);ok(q.a,'no recount offered');X.wkoApply(X.stpOn('bike'),q);
+  const n={}, fb=fastOf(X,X.stpOn('bike')).filter(d=>d>=X.today());
+  fb.concat(fastOf(X,X.stpOn('run')).filter(d=>d>=X.today())).forEach(d=>{const k=X.weekStart(d);n[k]=(n[k]||0)+1});
+  Object.keys(n).forEach(k=>ok(n[k]<=1,n[k]+' fast workouts in the week of '+k));
+  ok(fb.length>=2,'the ride plan lost its fast work: '+fb.length);
+});
+t('…proved: when the count of the week is not looked at, the ride plan is never asked',()=>broken('the week\'s count is not asked about','one-week.js',"if(!mineW.length||all<=cap||","if(1||",Y=>ok(capAsk(Y))));
 
 console.log('where the longest stands, said before the plan is made');
 /* Ride on Tue, Thu, Sun (longest Sunday). A run asked for Mon, Wed, Sun: the longest would be Sunday; it goes to a working
@@ -501,6 +510,33 @@ function ahead(Y){
 }
 t('leg day goes behind when a long run stands tomorrow or a start within two days, and says why; an easy run, a swim or a start in three days change nothing',()=>ahead(X));
 t('…proved: when the gym does not look ahead, Lower is offered on the eve of the long run',()=>broken('the gym does not look ahead','week-flow.js',"(tired.length+kept(i).filter(k=>!rec[k]).length)/all.length","tired.length/all.length",ahead));
+
+/* The same Lower / Upper program on Thursday 17 Dec, Upper done on Monday: only Lower is open, and by the rhythm of two
+   workouts a week (days 1 and 4) Thursday is a day to train. By the rule: with a run start tomorrow the gym rests today
+   and tomorrow (the next workout in 2 days); with the start today, run already or not, it rests today (in 1 day); a
+   start in two days leaves Lower on offer with the line about the legs. With both days open and a start tomorrow or
+   today, Upper is the day. [day offered, the gym rests, the day card says rest, days to the next workout] */
+function raceRest(Y){
+  const set=(upperDone,put,ran)=>{Y.fresh(Y.addDays(T,3));const S=Y.ST;S.profile.sex='m';S.profile.height=178;S.profile.bw=[{date:T,kg:80}];
+    const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:4,repLow:6,repHigh:10}))});
+    const m=Y.newMeso({name:'LU',weeks:5,start:T,goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',['s_back_squat','s_romanian_deadlift','s_standing_calf_raise']),mk('Upper',['s_bench_press','s_barbell_row','s_overhead_press'])]});
+    S.mesos=[m];Y.activateMeso(m);if(upperDone)S.sessions.push({id:'u1',mesoId:m.id,week:1,dayIdx:1,date:T,exercises:[]});
+    if(put)ok(Y.calPut(put),'ASSUMPTION BROKEN: the entry was not taken');
+    if(ran)S.activities.push({id:'rc',type:'run',date:Y.today(),dist:10,dur:50,hr:170,source:'manual'});Y.save();
+    const w=Y.mesoWeek(m), r=Y.weekRecDay(m,w), P=Y.planToday(m,w);return[r.day,!!r.rest,P.rest,P.left]};
+  const D=n=>Y.addDays(T,3+n), race=n=>({date:D(n),sport:'run',kind:'race',dist:10,name:''});
+  eq(set(true,null),[0,false,false,0],'ASSUMPTION BROKEN: with no start, Thursday is not a day for Lower:');
+  eq(set(true,race(1)),[0,true,true,2],'only Lower open, a start tomorrow:');
+  eq(set(true,race(0)),[0,true,true,1],'only Lower open, a start today:');
+  eq(set(true,race(0),true),[0,true,true,1],'only Lower open, the start run this morning:');
+  eq(set(true,race(2)),[0,false,false,0],'only Lower open, a start in two days:');
+  eq(set(false,race(1)),[1,false,false,0],'both open, a start tomorrow:');
+  eq(set(false,race(0),true),[1,false,false,0],'both open, the start run this morning:');
+}
+t('a start today or tomorrow: the gym offers no leg day — Upper where it is open, a day of rest where only Lower is left',()=>raceRest(X));
+t('…proved: when leg days are not taken out, Lower is offered on the eve of the start',()=>broken('leg days stay on offer before a start','week-flow.js',"const free=rn?open.filter(i=>!kept(i).length):open,","const free=open,",raceRest));
+t('…proved: when the day card is not told, it says go on the eve of the start',()=>broken('the day card is not told','week-flow.js',"rr=d===today()?weekRaceRest(m,w):null;","rr=null;",raceRest));
+t('…proved: when a start already run is forgotten, Lower is back on offer that evening',()=>broken('a start already run is forgotten','one-week.js',"x.kind==='race'&&x.sport!=='gym'&&x.date>=T&&x.date<=tm)","x.kind==='race'&&x.sport!=='gym'&&x.date>T&&x.date<=tm)",raceRest));
 
 console.log('the diet and the sets');
 /* A Lower / Upper program in its first week, quads and chest at one set a week (under MEV), three workouts done.
@@ -589,6 +625,24 @@ function grows(Y){
 }
 t('Recount pressed in the plan\'s second week: the next week is not more than the step over the week just done',()=>grows(X));
 t('…proved: counted from the mean of four weeks where it is higher, week 2 jumps past the step',()=>broken('the mean of four weeks over the week held','start-plan.js',"if(begun){const held=stpHeld(p,mon);if(held>0)B.week=held}","if(begun)B.week=Math.max(B.week,stpHeld(p,mon));",grows));
+
+/* The coach's card "Fewer sets than MEV". A Lower / Upper program with one set of each movement: every muscle it trains
+   is far under its MEV. By the rule: on maintenance the card advises adding sets; on a fast cut (0.875 % a week, over the
+   0.75 line) the diet rule holds sets, so the same card says that sets are not added now and adds nothing. The words are
+   read by their key: this box holds no strings, so a text comes back as its key. */
+function coachHold(Y){
+  const card=phase=>{person(Y,{gym:true,phase:phase,preset:'fast'});
+    const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:1,repLow:6,repHigh:10}))});
+    const m=Y.newMeso({name:'LU1',weeks:5,start:T,goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',['s_back_squat','s_romanian_deadlift','s_standing_calf_raise']),mk('Upper',['s_bench_press','s_barbell_row','s_overhead_press'])]});
+    Y.ST.mesos=[m];Y.activateMeso(m);Y.save();
+    const c=Y.coach().find(x=>x.code==='undermev');ok(c,'ASSUMPTION BROKEN: no card about too few sets on '+phase);return c.p};
+  const calm=card('maintain');ok(/^coach\.undermevP(Run|Wk)/.test(calm),'ASSUMPTION BROKEN: on maintenance the card does not advise adding: '+calm);
+  ok(Y.dietSetsRule()===null,'ASSUMPTION BROKEN: a diet rule on maintenance');
+  const cut=card('cut');ok((Y.dietSetsRule()||{}).hold,'ASSUMPTION BROKEN: the fast cut does not hold sets');
+  eq(cut,'coach.undermevPHold','the card on a fast cut says:');
+}
+t('"Fewer sets than MEV" on a fast cut: the coach does not advise adding sets, it says they are held',()=>coachHold(X));
+t('…proved: when the coach does not ask the diet rule, it advises adding sets on a fast cut',()=>broken('the coach does not ask the diet rule','coach.js',"p:(dietSetsRule()||{}).hold?t('coach.undermevPHold'):t(","p:t(",coachHold));
 
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
