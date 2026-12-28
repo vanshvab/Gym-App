@@ -666,7 +666,7 @@ const CONTROLS=[
    read:"(function(){const s=duoSetNow();return{n:s.n,food:duoAreaOn(s,'food'),vol:duoFigOn(s,'gym','lvol'),far:duoFigOn(s,'run','far')}})()",
    also:x=>is(x,{n:'Mine',food:false,vol:true,far:true},'the set was not read back')},
   {name:'a new plan to a start left on the days: 100 km by bike, the date and Tuesday taken off',
-   do:"for(let w=0;w<14;w++)[[1,30],[3,30],[6,45]].forEach(([d,km],i)=>ST.activities.push({id:'sq'+w+i,type:'bike',date:addDays(weekStart(today()),d-7*(w+1)),dist:km,dur:km*2.4,source:'manual'}));save();TAB='train';NAV=[];render();splNew('bike');document.querySelector('#view .k-row[onclick*=\"100)\"]').click();document.getElementById('sp_date').value=addDays(today(),110);document.querySelector('#view .k-bar .k-btn').click();document.querySelectorAll('.spl-days button')[1].click()",
+   do:"for(let w=0;w<14;w++)[[1,30],[3,30],[6,45]].forEach(([d,km],i)=>ST.activities.push({id:'sq'+w+i,type:'bike',date:addDays(weekStart(today()),d-7*(w+1)),dist:km,dur:km*2.4,source:'manual'}));save();TAB='train';NAV=[];render();splNew('bike');document.querySelector('#view [onclick^=\"splDist\"][onclick*=\",100)\"]').click();document.getElementById('sp_date').value=addDays(today(),110);document.querySelector('#view .k-bar .k-btn').click();document.querySelectorAll('.spl-days button')[1].click()",
    read:"(function(){const D=splDraft('bike');return{km:D.km,left:dayGap(today(),D.date),days:D.days}})()",
    also:x=>is([x.km,x.left,x.days],[100,110,[3,6]],'the answers were not kept')},
   {name:'a plan to a start, made with its last button, with a goal of 1:55',

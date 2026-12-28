@@ -24,7 +24,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await run(S.FILL+';'+S.ZERO+"viewSet('splan.prog','race');NAV=[];splanOpen('run')");await tap('.k-bar .k-btn');
     await tap('#seg-splprog [data-v="free"]');is(await ev(()=>viewOf('splan.prog')),'free');
     ok(await pg.$('#stfc25k'),'no From zero to 5 km');ok(await pg.$('#stfbase'),'no Run regularly');
-    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent)),['Your own 5 km run','Your own 10 km run','Run regularly','Your own goal']);
+    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Your own 5 km run','Your own 10 km run','Run regularly','Your own goal']);
   });
   await t('from nothing: the three days used so far, then the plan; nine weeks of minutes, eight of running in week 1',async()=>{
     await tap('#stfc25k');is(await nav(),['splan','splanSet:dist','splanSet:days']);
@@ -71,7 +71,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   await t('a ride: the programs as tiles with the same three tabs; with no start, a ride of one\'s own of 50 and 100 km, riding regularly',async()=>{
     await run(S.SCREENS.find(x=>x.id==='splanSet bike').go);ok(await pg.$('#seg-splprog'),'no tabs on the ride');ok(await pg.$('.spw-top'),'no lead tile');
     await tap('#seg-splprog [data-v="free"]');ok(!await pg.$('#stfc25k'),'from nothing to 5 km is a run');
-    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent)),['Your own 50 km ride','Your own 100 km ride','Ride regularly','Your own goal']);
+    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Your own 50 km ride','Your own 100 km ride','Ride regularly','Your own goal']);
   });
   await t('the ride of the day on Sport > Bike: outside starts a ride, the trainer starts the indoor bike; the choice is the ride\'s own',async()=>{
     await run(S.SCREENS.find(x=>x.id==='nd-sport-bike-day').go+"viewSet('run.place','out');viewSet('bike.place','out')");
