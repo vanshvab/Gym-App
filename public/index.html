@@ -3580,6 +3580,8 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .gd-tb span{font-size:14px;line-height:1.4;color:var(--fg-2)}
 .gd-tip .gd-x{margin:calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0 0}
 .gd-help{color:var(--fg-2)}
+/* the 44 px tap stays, but the title row keeps its own height: the Health page does not move down while the ? is there */
+.k-trow>.gd-help{margin-block:calc((var(--tap) - 28px) / -2)}
 #gtour{position:fixed;inset:0;z-index:72}
 #gtour .gt-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:2px solid #fff;outline-offset:2px;pointer-events:none}
 #gtour .gt-dim{position:fixed;inset:0;background:rgba(0,0,0,.62)}
