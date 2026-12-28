@@ -15,7 +15,6 @@ const THINGS_ART={
   gorilla:'webp',
   grizzly:'webp',
   lion:'webp',
-  sealion:'webp',
   moose:'webp',
   piano:'webp',
   camel:'webp',

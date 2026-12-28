@@ -140,9 +140,6 @@ strings('share',{
   'thing.komodo': [{one:"{n} Komodo dragon",other:"{n} Komodo dragons"},
       {one:"{n} комодський варан",few:"{n} комодські варани",many:"{n} комодських варанів",other:"{n} комодського варана"}],
   'what.komodo': ["an average adult male, ≈ 80 kg (Guinness)","середній дорослий самець, ≈ 80 кг (Guinness)"],
-  'thing.sealion': [{one:"{n} California sea lion",other:"{n} California sea lions"},
-      {one:"{n} каліфорнійський морський лев",few:"{n} каліфорнійські морські леви",many:"{n} каліфорнійських морських левів",other:"{n} каліфорнійського морського лева"}],
-  'what.sealion': ["an average adult male, ≈ 315 kg (NOAA)","середній дорослий самець, ≈ 315 кг (NOAA)"],
   'thing.concorde': [{one:"{n} Concorde",other:"{n} Concordes"},
       {one:"{n} літак «Конкорд»",few:"{n} літаки «Конкорд»",many:"{n} літаків «Конкорд»",other:"{n} літака «Конкорд»"}],
   'what.concorde': ["empty, no fuel or passengers, 78.7 t","порожній, без пального й пасажирів, 78,7 т"],
@@ -306,7 +303,6 @@ strings('share',{
   'fact.bus': ['All 16,000 buses of Shenzhen run on electricity','Усі 16 000 автобусів Шеньчженя їздять на електриці'], // The Guardian, 2018
   'fact.humpback': ['A humpback\'s song can last 20 minutes','Пісня горбатого кита триває до 20 хвилин'], // NOAA Fisheries
   'fact.komodo': ['A Komodo dragon can eat 80% of its own weight in one meal','Комодський варан може зʼїсти за раз 80 % власної ваги'], // Smithsonian National Zoo
-  'fact.sealion': ['Male sea lions weigh about three times as much as females','Самці морських левів утричі важчі за самок'], // NOAA Fisheries
   'fact.concorde': ['Concorde cruised at twice the speed of sound','Крейсерська швидкість «Конкорда» — удвічі більша за звук'], // British Airways
   'fact.vasa': ['In 1628 the Vasa sank about 1,300 m into its first voyage','Перше плавання «Васи» 1628 року скінчилося на дні за 1 300 м'], // Vasa Museum
   'fact.b737': ['A Boeing 737 takes off or lands every 1.5 seconds','Boeing 737 злітає або сідає щопівтори секунди'], // Boeing
