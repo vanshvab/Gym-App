@@ -331,7 +331,7 @@ function viewSay(){
 }
 function sayLangSheet(){
   const c=sayLang();
-  sheet('<h3>'+esc(t('say.langT'))+'</h3>'+uiList(Object.keys(SAY_LANG).map(function(l){return uiRow({raw:true,label:esc(SAY_NAME[l]),onclick:"sayLangSet('"+l+"')",
+  sheet('<h3>'+esc(t('say.langT'))+'</h3>'+uiList(Object.keys(SAY_LANG).map(function(l){return uiRow({raw:true,label:usr(SAY_NAME[l]),onclick:"sayLangSet('"+l+"')",
     attr:'aria-pressed="'+(l===c)+'"',end:'<span class="pftick">'+(l===c?icon('check',18):'')+'</span>'})})));
 }
 function sayLangSet(l){const on=!!SAYR;viewSet('say.lang',l);closeSheet();const s=sayEdit();s.R=null;render();if(on)sayListen()}
