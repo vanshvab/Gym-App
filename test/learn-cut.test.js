@@ -1,15 +1,14 @@
 /* OVERHUMAN — strength falling on a cut → one step to a slower deficit (feature A, domain side)
    Spec docs/redesign/brain-ideas-2026-12-21.md §A; Ivan, 21 Dec: «Окей, тоді так і робимо». Rule S146.
 
-   Real data: the owner's Hevy history (test/fixtures/real/hevy-ivan-full-anon.csv, 145 workouts)
-   and made-up weigh-ins (bodyweight.json, placed by days before the last one, which is
+   The data: a Hevy history (test/fixtures/made/hevy-full.csv, 202 workouts)
+   and weigh-ins (bodyweight.json, placed by days before the last one, which is
    put on 1 Nov 2025). The cut phase is built here: the recommended preset (0.5–0.75 % a week),
    started 1 Oct 2025, so 31 days in and every main lift's last 3 sessions inside it.
 
-   On 1 Nov 2025 the compound lifts liftTrend reads (S13, its own tests) are six: barbell row,
-   incline press, dumbbell bench, seated cable row, iso-lateral row, one-arm dumbbell row. Three are
-   down (the barbell row, the seated cable row and the one-arm row), none up:
-     3 ≥ 2, 3 ≥ 6 × ½, 3 > 0 → broad enough.
+   Which compound lifts answer that day, and which of them are down, is worked out below by hand
+   (test/lift-hand.js): at least six answer and at least half are down, more than are up —
+   broad enough.
    The weigh-ins of the 21 days (x = day, 0 = 11 Oct): 2 → 80.6, 4 → 80.8, 5 → 79.9, 7 → 80.2,
    10 → 79.1, 11 → 79.5, 13 → 78.6, 21 → 77.2. The least-squares slope, by hand below, is about
    −0.188 kg a day, −1.32 kg a week: losing, far past the scale's noise, and faster than the
@@ -36,7 +35,7 @@ function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.lo
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),(m?m+': ':'')+JSON.stringify(a)+' ≠ '+JSON.stringify(b));
 
-A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
+A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
 const SESS=JSON.stringify(A.ST.sessions);
 const BW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8')).weighins;
 const ASOF='2025-11-01';
@@ -67,7 +66,7 @@ t('1 Nov 2025, 31 days into a cut: half the main lifts down and few up, losing 1
   const c=A.cutStrength(ASOF);
   ok(c,'nothing offered');
   eq([c.main,c.down,c.up,c.quiet,c.next],[MAIN.length,DOWN.length,MAIN.filter(x=>x.state==='up').length,null,{preset:'slow'}]);
-  ok(MAIN.length>=6&&DOWN.length>=MAIN.length/2,'the real day is a broad fall: '+DOWN.length+' of '+MAIN.length);
+  ok(MAIN.length>=6&&DOWN.length>=MAIN.length/2,'the day is a broad fall: '+DOWN.length+' of '+MAIN.length);
   eq(c.lifts.filter(x=>x.state==='down').map(x=>x.exId).sort(),DOWN);
   ok(Math.abs(c.pace.perWeek-handSlope()*7)<1e-9,c.pace.perWeek+' vs '+handSlope()*7);
   ok(Math.abs(handSlope()*7-(-1.32))<0.01,'hand slope '+handSlope()*7);
@@ -84,7 +83,7 @@ t('not a cut: nothing (maintenance, a bulk)',()=>{
 t('13 days in: too early to say anything',()=>{
   fresh({start:'2025-10-19'});ok(A.cutStrength(ASOF)===null,'13 days');
 });
-t('a lift whose last 3 sessions began before the cut is not counted: started 15 Oct, the rows from 2 and 9 Oct drop out',()=>{
+t('a lift whose last 3 sessions began before the cut is not counted: started 25 Oct, the rows from before it drop out',()=>{
   fresh({start:'2025-10-15'});const c=A.cutStrength(ASOF);
   /* Every main lift has one of its last 3 sessions before 15 Oct: none is left, so nothing is said. */
   ok(c===null,JSON.stringify(c&&[c.main,c.down]));
@@ -95,7 +94,7 @@ t('the weight not falling: the same weigh-ins held flat at 85 kg → nothing',()
 t('too few weigh-ins for a pace: nothing',()=>{
   fresh({bw:BW.slice(0,3)});ok(A.cutStrength(ASOF)===null,'3 weigh-ins');
 });
-/* Breadth, on the same real day, with liftTrend's answers stood in for by its own shape. */
+/* Breadth, on the same day, with liftTrend's answers stood in for by its own shape. */
 function withStates(states,fn){
   const real=ctx.liftTrend;
   ctx.liftTrend=(id,asOf)=>{const r=real(id,asOf);if(!r)return r;const k=MAIN.findIndex(x=>x.id===id), st=typeof states==='function'?states(id):k<0?r.state:states[k];return st==='none'?null:Object.assign({},r,{state:st})};
@@ -157,7 +156,7 @@ t('a deload week now: quiet, and no step offered',()=>{
 });
 t('two of the last three sessions after a flagged night: quiet "night"',()=>{
   fresh();
-  const real=ctx.nightOf, flagged={'2025-11-01':1,'2025-10-30':1};   // his last three: 30 Oct, 31 Oct, 1 Nov
+  const real=ctx.nightOf, flagged={'2025-10-31':1,'2025-10-30':1};   // the last three: 28 Oct, 30 Oct, 31 Oct
   ctx.nightOf=(d,noRun)=>flagged[d]?{date:d,ok:true,flag:true}:{date:d,ok:false,why:'nosync'};
   let c;try{c=A.cutStrength(ASOF)}finally{ctx.nightOf=real}
   ok(c&&c.quiet==='night'&&c.next===null,JSON.stringify(c&&[c.quiet,c.next]));

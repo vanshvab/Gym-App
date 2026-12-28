@@ -249,7 +249,7 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
 
 - **N6, protein thresholds.** g/kg on a cut vs maintenance; options in `claude/qa/algo-audit-nutrition.md`. No picture.
 - **Plan review card copy and look.** No pictures are kept, because the A2 workspace was not persistent. To regenerate them:
-  - Boot `test/probe.js` with `TAB='food'` and the state from `test/plan-review.test.js` (real weigh-ins from 2026-04-05, 2 800 kcal for 14 days, style 'manual').
+  - Boot `test/probe.js` with `TAB='food'` and the state from `test/plan-review.test.js` (weigh-ins and 14 days of food, style 'manual').
   - Screenshot `#planreview` on SE / 13 / Pro Max, dark/light, uk/en.
 
 ## Decisions (do not reopen)

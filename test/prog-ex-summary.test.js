@@ -3,7 +3,7 @@
 
    Closed (the default): four counts — rising, holding, falling, too few — and the first five rows; a button
    under them says how many there are. Opened: every row, grouped. The choice is kept across a reload (rule 8).
-   The counts are checked against the rows of the opened list counted from the page; the owner's real Hevy
+   The counts are checked against the rows of the opened list counted from the page; a Hevy
    export is imported so the list is the long one. Three iPhones, both languages, dark and light.
      node test/prog-ex-summary.test.js        (SHOTS=dir saves screenshots)                              */
 const fs=require('fs'),path=require('path');
@@ -11,7 +11,7 @@ const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
 const SEED="ST.settings.exProgAll=true;viewSet('prog.exOpen',0);TAB='prog';NAV=[];render()";
 (async()=>{
   for(const lang of['en','uk'])for(const vw of[[375,667],[390,844],[430,932]]){

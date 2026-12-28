@@ -1,4 +1,4 @@
-/* OVERHUMAN — speed budget of the tabs, on the owner's real history
+/* OVERHUMAN — speed budget of the tabs, on a whole history
    @serial: it times each draw against the cost of copying the state; with two other browsers beside it the copy and the draw are slowed unequally (14 Dec: train read 3.2 copies under load, under 3 alone)
 
    Ivan, 11 Dec (iPhone, beta, English): "the app is slow, it lags, pages
@@ -41,20 +41,20 @@
      node test/perf-budget.test.js                                            */
 const fs=require('fs'),path=require('path');
 const {boot,must}=require('./probe.js');
-const REAL=path.join(__dirname,'fixtures','real');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const RATIO=3, CLS_MAX=0.05, CPU=4, ROUNDS=9, WARM=2;
 
 /* The fixtures were moved back in time (README there); moved forward again
    by whole days so the history ends yesterday, as on the phone. */
 const DAY=864e5, M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const G0=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
+const G0=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
 const todayLocal=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
 const SH=Math.round((todayLocal()-DAY-Date.parse(G0.to+'T00:00:00Z'))/DAY)*DAY;
 const iso=d=>new Date(Date.parse(d+'T00:00:00Z')+SH).toISOString().slice(0,10);
 const hv=s=>s.replace(/"(\d{1,2}) (\w{3}) (\d{4}), (\d\d:\d\d)"/g,(m,d,mo,y,t)=>{
   const x=new Date(Date.UTC(+y,M.indexOf(mo),+d)+SH);return '"'+x.getUTCDate()+' '+M[x.getUTCMonth()]+' '+x.getUTCFullYear()+', '+t+'"'});
-const DATA={wk:hv(fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8')),
-  ms:hv(fs.readFileSync(path.join(REAL,'hevy-measures-anon.csv'),'utf8')),
+const DATA={wk:hv(fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8')),
+  ms:hv(fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8')),
   acts:G0.acts.map((a,i)=>Object.assign({},a,{id:'r'+i,date:iso(a.date)})),
   days:Object.fromEntries(Object.entries(G0.days).map(([d,v])=>[iso(d),v]))};
 
@@ -81,7 +81,7 @@ function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;consol
           tabs:TABS.filter(x=>x.bar).map(x=>x.id),sheet:!!document.querySelector('#scrim .sheetc')};
       },DATA);
       /* counted from the files: 145 workouts, 770 activities, 938 days, 43 weigh-ins (fixtures/real/README.md) */
-      must(got.s===145&&got.a===770&&got.d===938&&got.bw===43,'the real history did not go in whole: '+JSON.stringify(got));
+      must(got.s===145&&got.a===770&&got.d===938&&got.bw===43,'the history did not go in whole: '+JSON.stringify(got));
       must(!got.sheet,'a sheet is still open over the tab bar');
       must(got.tabs[0]==='health','not the one design\'s bar: '+got.tabs);
       must(got.tabs.includes('food'),'no Food tab in the bar: '+got.tabs);

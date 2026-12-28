@@ -2,7 +2,7 @@
 
 Status: **audit complete for the links between areas listed in (a). Fixes 1–5 + follow-up are ON MAIN (13 Dec 17:31, 392a2ba … ae6b2bd), after the full suite (296/296) and the merge queue's batch run.** The test loader was fixed at the root on 13 Dec (all scripts in index.html order, minus ui/ and app.js), after the Food base ticket added data/foods.js and blocked the queue overnight. Ivan, 11 Dec 23:34: "continue and FIX". The four area audits were read; their cross-area defects are merged into (b).
 
-Method: the app's own `core/` + `domain/` in a Node vm in `index.html` order; two devices over the real Worker and an in-memory D1 from `schema.sql`, every domain file loaded so the app's own writers run; the owner's real de-identified exports (`test/fixtures/real/`: 145 Hevy workouts, 43 + 9 weigh-ins, 770 Garmin activities, 938 Garmin days). The reproduction of every fixed defect now lives in the repo as `test/sync-integrity.test.js`.
+Method: the app's own `core/` + `domain/` in a Node vm in `index.html` order; two devices over the real Worker and an in-memory D1 from `schema.sql`, every domain file loaded so the app's own writers run; full Hevy and Garmin exports. The reproduction of every fixed defect now lives in the repo as `test/sync-integrity.test.js`.
 
 ## Fixed by A5 (one defect per commit, each test red before the fix, mutation-checked)
 
@@ -16,7 +16,7 @@ Method: the app's own `core/` + `domain/` in a Node vm in `index.html` order; tw
 
 How each works (all in `public/js/data/sync.js`, the only app file changed; tests touched: new `test/sync-integrity.test.js`, one line in each of two plan tests):
 1. `syncMerge(a,b,d,inRec)`: when two copies of the same record (matched by id) are merged, a list inside it is taken whole from the side that wins the record, never joined.
-2. `SYNC_RECS` (plans `mesos`, weigh-ins `profile.bw`): `save()` notes when an existing record changed (`stamps['rec:<list>:<key>']`), `syncSettleRecs` takes the later one whole on a merge. Cost per `save()` 0.3 ms on the owner's 967 KB state. Workouts and activities were left out on purpose: fingerprinting them cost 24 ms per save (doubles it) — see remaining R1.
+2. `SYNC_RECS` (plans `mesos`, weigh-ins `profile.bw`): `save()` notes when an existing record changed (`stamps['rec:<list>:<key>']`), `syncSettleRecs` takes the later one whole on a merge. Cost per `save()` 0.3 ms on a 967 KB state. Workouts and activities were left out on purpose: fingerprinting them cost 24 ms per save (doubles it) — see remaining R1.
 3. `syncFoldActs` in `syncTidy`: activities with the same `ext` are folded into the one with the smallest id (the same choice on every device); the others get an `act:` tombstone; import batches are repointed.
 4. `syncBaseline()` on the page's `load` event: the baseline of answered fields exists before anybody can tap.
 5. `syncEmpty` counts activities, `daily` days and imports as something on the device.
@@ -103,7 +103,7 @@ Fixed ones are in the table above. Source in brackets: A1 program, A2 nutrition,
 - Dates: every domain day is local (`iso`, `addDays`, `weekStart` Monday) and `weekStart`/`wdOf`/`dayWd` agree; DST weeks 29 Mar and 25 Oct correct [A2]; the Worker's reminders work in the person's IANA zone (`worker/push.js` `localNow`). The exceptions are the UTC lines above.
 - `stMemo` / `stMemoOf`: every cached reader is cleared by `save()`, by a section replaced on sync and by a new day; no stale number found through them.
 - `loadDays` de-duplicates sessions (hevy / ext / start) and watch-strength-on-a-logger-day; Fitness per sport adds up to the total [A3].
-- Trend weight gives the same value through every window length on the real weigh-ins (84.76 for 28 … 120 days).
+- Trend weight gives the same value through every window length (28 … 120 days).
 - Tombstones are read for every kind written (`GONE_KINDS` ↔ `SYNC_GONE`), and `test/sync-picks.test.js` holds the five list kinds.
 
 ### Not checked (stated, not assumed clean)

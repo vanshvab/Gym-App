@@ -5,9 +5,9 @@
    logged, the old Hevy history included, in no order.
 
    Data: the shared lifter fixture (an Upper/Lower block trained the last
-   three weeks) plus the owner's real, de-identified Hevy export
-   (test/fixtures/real/hevy-ivan-anon.csv, dated ~7 months back), imported
-   through the real Hevy adapter in the running app.
+   three weeks) plus a Hevy export
+   (test/fixtures/made/hevy-nine.csv, dated ~7 months back), imported
+   through the Hevy adapter in the running app.
 
    Expected values are computed here from the sessions themselves:
      current = the active plan's movements ∪ anything trained in 28 days;
@@ -29,7 +29,7 @@ let pass=0,fail=0;
 const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++;console.log('PASS '+what)}
   else{fail++;console.log('FAIL '+what+' — got '+JSON.stringify(got)+', want '+JSON.stringify(want))}};
 
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
 
 (async()=>{
   for(const lang of ['uk','en']){

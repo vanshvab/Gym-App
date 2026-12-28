@@ -1,6 +1,6 @@
 /* The weekly report.
 
-   Real data first: the owner's own Hevy history (test/fixtures/real, nine
+   The data first: a Hevy history (test/fixtures/made, nine
    workouts, de-identified) goes in through the app's verified importer, and
    every figure the report shows for it is counted again here from the
    imported sets with the published formulas — never read off weeklyFacts.
@@ -38,7 +38,7 @@ const plus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);retu
 (async()=>{
 const W=await import(path.join(__dirname,'..','worker','ai-coach.js'));
 const A=boot();
-const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
 ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the verified Hevy adapter refused the real file');
 const SS=A.ST.sessions;
 
@@ -107,7 +107,7 @@ t('the real week: a lift is read only with six sessions of evidence — the nine
   is(six,[],'a lift of the real nine workouts with six sessions');
   is(F.lifts,[],'no lift can be called on this file');
 });
-t('the real history has no weigh-ins, food, watch or photos: each part is "no data", never a guess',()=>{
+t('the history has no weigh-ins, food, watch or photos: each part is "no data", never a guess',()=>{
   is([F.weight,F.food,F.recovery,F.photos],[null,null,null,null]);
 });
 
@@ -131,7 +131,7 @@ t('the pace of any past week is the 21-day straight line ending that week — pr
   A.ST.profile.bw=keep;
 });
 
-/* ---------- decisions, on the real history inside a block ---------- */
+/* ---------- decisions, on the history inside a block ---------- */
 function blockFromReal(){
   /* The real movements as a one-day block in week 1, so next week is week 2. */
   const ex=[...new Set(inWeek.flatMap(s=>s.entries.map(e=>e.exId)))].filter(id=>A.CAT.some(e=>e.id===id)).slice(0,6);

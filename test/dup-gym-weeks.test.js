@@ -4,7 +4,7 @@
    «12 weeks», with three of Trend's five metrics (time, volume, sets) over the same twelve weeks. Trend stays.
 
    What the second card said has to be readable in Trend: each of the twelve weeks' time, volume and sets, and this
-   week's own figure (its headline). Checked on the real Hevy export; the expected figures are added up here, set by
+   week's own figure (its headline). Checked on the Hevy export; the expected figures are added up here, set by
    set, from the log, never taken from the screen's own functions. The clock stands on the evening of its last
    workout, Wednesday 6 May, so "this week" (from Monday 4 May) has something in it.
 
@@ -14,7 +14,7 @@ const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
 
 (async()=>{
   const P=await boot({lang:'uk',seed:'none',clock:'2026-05-06T20:00:00+02:00',page:{viewport:{width:390,height:844},timezoneId:'Europe/Oslo'}});
@@ -22,7 +22,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
   const pg=P.page;
   const n=await pg.evaluate(csv=>{importCommit([importInspect('workouts.csv',csv)],{});
     viewSet('stats.scope','gym');viewSet('prog.period','12w');TAB='prog';NAV=[];save();render();return ST.sessions.length},CSV);
-  must(n===9,'the real export brought only '+n+' sessions');
+  must(n===9,'the export brought only '+n+' sessions');
 
   await t('one card of the last twelve weeks, not two',async()=>{
     const r=await pg.evaluate(()=>({trend:document.querySelectorAll('#progtrend').length,

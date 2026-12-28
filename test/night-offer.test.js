@@ -1,6 +1,6 @@
 /* OVERHUMAN — the lighter-day offer in the running logger (Ivan, 14 Dec; spec claude/tasks/poor-night-readiness-spec.md)
 
-   The owner's real Hevy export and real Garmin nights, the clock at 14 Oct 2025 17:00 UTC — a
+   The owner's real Hevy export and Garmin nights, the clock at 14 Oct 2025 17:00 UTC — a
    flagged night (5 h 06, resting HR 54 over its 53 ceiling, the second running: test/night.test.js),
    and the workout he logged that evening laid out again as today's plan, nothing ticked.
      · his own history does not prove the cost (5 of 8 sessions): the logger says nothing;
@@ -13,8 +13,8 @@
      node test/night-offer.test.js                                                             */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
-const G=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
+const G=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 let pass=0,fail=0;
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}

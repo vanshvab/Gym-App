@@ -3,7 +3,7 @@
    Ivan, 15 Dec: «Чи вся статистика правильна і зрозуміла». What he saw on the exercise page: rep
    records dated "16 Dec" on 15 Dec 2026 — really December 2025, read as tomorrow. The dates there
    now carry the year when it is not this year. Worked by hand from
-   test/fixtures/real/hevy-ivan-full-anon.csv, Bench Press (Barbell), clock 15 Dec 2026:
+   test/fixtures/made/hevy-full.csv, Bench Press (Barbell), clock 15 Dec 2026:
      1 rep: 125 kg, first 18 Dec 2025 → "18 Dec 2025" (without the year: three days from now)
      9 reps: 100 kg, first 8 Feb 2026 → "08 Feb", this year, no year added
      real best 125 × 1, 18 Dec 2025 → "18 Dec 2025"
@@ -16,7 +16,7 @@
      node test/exercise-record-year.test.js                                                     */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 let pass=0,fail=0;
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}

@@ -239,7 +239,7 @@ save();`;
       });
     });
     /* The scale on numbers worked out by hand. Ivan's own April and March
-       (hevy-ivan-full-anon.csv, direct sets a week by group, distSets): the
+       (hevy-full.csv, direct sets a week by group, distSets): the
        largest of the twelve is April's arms, 8.9, so it reaches the edge and
        every other spoke is its sets / 8.9 — chest 6.6 / 8.9 = 0.742, March's
        back 7.4 / 8.9 = 0.831, March's shoulders 0 at the centre. */

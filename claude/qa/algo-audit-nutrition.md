@@ -49,7 +49,7 @@
 - **Side fix (reads-dont-write).** `measureFrom` and the readers of the limb/event lists no longer attach empty lists while drawing.
 - **Tests.**
   - `test/adaptive-expenditure.test.js`, 10 tests:
-    - Ivan's real weigh-ins with his stated 2 800 kcal, with the blend by hand;
+    - weigh-ins with a stated intake, with the blend by hand;
     - 200 generated worlds: the blend lies between its inputs and +100 eaten gives +100 measured;
     - 2 %/day on consecutive days;
     - the readiness rule;

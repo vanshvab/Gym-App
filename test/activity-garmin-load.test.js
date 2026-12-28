@@ -20,7 +20,7 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m)}
 
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 const RUN=FIX.acts.find(a=>a.date==='2025-01-05'&&a.type==='run');
 
 (async()=>{

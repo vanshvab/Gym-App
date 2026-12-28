@@ -11,28 +11,27 @@
    session in the 6 weeks before today) and above the real best: lower end the midpoint of the two
    rounded up to 2.5 kg, upper end the estimate rounded down to 2.5 kg, shown only if above the best.
 
-   Worked by hand from test/fixtures/real/hevy-ivan-full-anon.csv (Bench Press (Barbell), every
+   Worked by hand from test/fixtures/made/hevy-full.csv (Bench Press (Barbell), every
    non-warm-up row, RIR = 10 − RPE where logged, else 0):
-     as of 2026-02-12 — real best 125 × 1 (2025-12-18); reps ≥ 2: 120 (2025-05-20); ≥ 5: 110
-       (2025-12-18); ≥ 8: 100 (2025-08-15). Window 2026-01-01…02-12, reps ≤ 10: 100 × 9 on 8 and
-       11 Feb, 100 × 39/30 = 130.0 — the later one is quoted, 11 Feb. 130 − 125 = +5. Target
-       (125 + 130)/2 = 127.5 → 127.5 … 130.
-     as of 2026-05-07 — window 2026-03-26…05-06: best 100 × 7 on 29 Mar, 100 × 37/30 = 123.33,
-       below 125: no target.
-     as of 2025-08-10 — window 2025-06-29…08-07: 90 × 12 on 7 Aug would read 90 × 42/30 = 126.0,
-       but Epley is no longer a fair chart above 10 reps; the estimate is 100 × 6 the same day,
-       100 × 36/30 = 120.0. Real best then 120 × 2 (2025-05-20): no target (not above).
-
-   Deadlift (Barbell), one session in the file, 28 Dec 2025: real best 170 × 2; estimate 160 × 5,
-     160 × 35/30 = 186.67. On 5 Jan 2026 that is recent: target (170 + 186.67)/2 = 178.33 → 180,
-     186.67 → 185: a 180–185 single. On 14 Dec 2026 it is almost a year old: shown, no target.
-
-   Overhead Cable Extension, 12 Feb 2026 (the coordinator's question): 64 × 10 at 2 in reserve on
-     12 Jan is a 12-rep max and stays out; within 31 Dec…11 Feb the sets of 10 or fewer, reserve
-     counted: 64 × 10 on 2 Feb (no reserve logged) 64 × 40/30 = 85.33 is the best (54 × 9 = 70.2,
-     64 × 8 = 81.07). An isolation lift gets no "single within reach" line.
-
-     node test/lift-bests.test.js                                                             */
+     as of 2026-04-14 — real best 97.5 × 1 (2026-03-16); reps ≥ 2: 90 (2025-05-19); ≥ 4: 85
+       (2025-05-12); ≥ 8: 82.5 (2026-04-06). Window 2026-03-02…04-13, reps ≤ 10: 82.5 × 9 on 6 and
+       13 Apr, 82.5 × 39/30 = 107.25 — the later one is quoted, 13 Apr. 107.25 − 97.5 = +9.75. Target
+       (97.5 + 107.25)/2 = 102.375 → 102.5 … 107.25 → 105.
+     as of 2026-03-31 — window 2026-02-16…03-30: the single itself, 97.5 (82.5 × 5 on 23 Mar reads 96.25,
+       80 × 6 on 30 Mar 96.0): not above the best, no target.
+     as of 2025-05-14 — window to 05-12: 70 × 13 on 12 May would read 70 × 43/30 = 100.33,
+       but Epley is no longer a fair chart above 10 reps; the estimate is 85 × 4 the same day,
+       85 × 34/30 = 96.33. Real best then 85 × 4. Target (85 + 96.33)/2 = 90.67 → 92.5, 96.33 → 95.
+   Deadlift (Barbell), one session in the file, 6 Feb 2026: real best 127.5 × 2; estimate 120 × 5,
+     120 × 35/30 = 140. On 14 Feb 2026 that is recent: target (127.5 + 140)/2 = 133.75 → 135,
+     140: a 135–140 single. On 14 Dec 2026 it is most of a year old: shown, no target.
+   Overhead Cable Extension, 16 Dec 2025: 32.5 × 10 at 2 in reserve on
+     1 Dec is a 12-rep max and stays out; within 3 Nov…15 Dec the sets of 10 or fewer, reserve
+     counted: 32.5 × 9 on 17 Nov and on 15 Dec (no reserve logged) 32.5 × 39/30 = 42.25 is the best, the later
+     quoted.
+   Skull Crusher, 2 Aug 2025: within 20 Jun…1 Aug the sets of 10 or fewer, reserve
+     counted: 35 × 7 at 1 in reserve on 1 Aug, 35 × 38/30 = 44.33, is the best (32.5 × 9 on 11 Jul reads 42.25). An isolation lift gets no "single within reach" line.
+*/
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js');
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
@@ -52,77 +51,77 @@ let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 const near=(a,b)=>Math.abs(a-b)<0.005;
-A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
+A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
 const BENCH='s_bench_press';
 const B=d=>A.liftBests(BENCH,d);
 
-t('real best on 12 Feb 2026 is the 125 kg single of 18 Dec 2025, as logged',()=>{
-  const r=B('2026-02-12').real;
-  ok(r&&r.w===125&&r.reps===1&&r.date==='2025-12-18',JSON.stringify(r));
+t('real best on 14 Apr 2026 is the 97.5 kg single of 16 Mar 2026, as logged',()=>{
+  const r=B('2026-04-14').real;
+  ok(r&&r.w===97.5&&r.reps===1&&r.date==='2026-03-16',JSON.stringify(r));
 });
 t('rep records are the heaviest weight done for at least N reps, dated the first time',()=>{
-  const p=B('2026-02-12').reps;
-  const want={1:[125,'2025-12-18'],2:[120,'2025-05-20'],5:[110,'2025-12-18'],8:[100,'2025-08-15']};
+  const p=B('2026-04-14').reps;
+  const want={1:[97.5,'2026-03-16'],2:[90,'2025-05-19'],4:[85,'2025-05-12'],8:[82.5,'2026-04-06']};
   Object.keys(want).forEach(n=>ok(p[n]&&p[n].w===want[n][0]&&p[n].date===want[n][1],n+': '+JSON.stringify(p[n])));
 });
-t('estimate on 12 Feb 2026 is ~130 kg from 100 × 9 on 11 Feb, +5 kg above the real best',()=>{
-  const e=B('2026-02-12').est;
-  ok(e&&near(e.kg,130)&&e.w===100&&e.reps===9&&e.date==='2026-02-11',JSON.stringify(e));
-  ok(near(e.above,5)&&e.recent===true,JSON.stringify(e));
+t('estimate on 14 Apr 2026 is ~107.25 kg from 82.5 × 9 on 13 Apr, +9.75 kg above the real best',()=>{
+  const e=B('2026-04-14').est;
+  ok(e&&near(e.kg,107.25)&&e.w===82.5&&e.reps===9&&e.date==='2026-04-13',JSON.stringify(e));
+  ok(near(e.above,9.75)&&e.recent===true,JSON.stringify(e));
 });
-t('the target on 12 Feb 2026 is a 127.5–130 kg single',()=>{
-  const g=B('2026-02-12').target;
-  ok(g&&g.lo===127.5&&g.hi===130,JSON.stringify(g));
+t('the target on 14 Apr 2026 is a 102.5–105 kg single',()=>{
+  const g=B('2026-04-14').target;
+  ok(g&&g.lo===102.5&&g.hi===105,JSON.stringify(g));
 });
-t('7 May 2026: the estimate is the recent 123.3 (100 × 7, 29 Mar), below the best, so no target',()=>{
-  const b=B('2026-05-07');
-  ok(b.est&&near(b.est.kg,100*37/30)&&b.est.date==='2026-03-29',JSON.stringify(b.est));
+t('31 Mar 2026: the estimate is the single itself, 97.5, not above the best, so no target',()=>{
+  const b=B('2026-03-31');
+  ok(b.est&&near(b.est.kg,97.5)&&b.est.date==='2026-03-16',JSON.stringify(b.est));
   ok(b.target==null,JSON.stringify(b.target));
 });
-t('a set above 10 reps never feeds the estimate: 10 Aug 2025 reads 120.0 (100 × 6), not 126.0 (90 × 12)',()=>{
-  const b=B('2025-08-10');
-  ok(b.est&&near(b.est.kg,120)&&b.est.reps===6,JSON.stringify(b.est));
-  ok(b.real.w===120&&b.real.reps===2&&b.target==null,JSON.stringify(b));
+t('a set above 10 reps never feeds the estimate: 14 May 2025 reads 96.3 (85 × 4), not 100.3 (70 × 13)',()=>{
+  const b=B('2025-05-14');
+  ok(b.est&&near(b.est.kg,85*34/30)&&b.est.reps===4,JSON.stringify(b.est));
+  ok(b.real.w===85&&b.real.reps===4&&b.target&&b.target.lo===92.5&&b.target.hi===95,JSON.stringify(b));
 });
 t('a year on there is no estimate now, only the day the lift was last done, and no target',()=>{
   const b=B('2026-12-14');
   ok(b.est===null&&b.last&&b.target==null,JSON.stringify(b));
 });
-t('deadlift on 5 Jan 2026: ~186.7 from 160 × 5 the week before, a 180–185 single within reach',()=>{
-  const b=A.liftBests('s_deadlift','2026-01-05');
-  ok(b.real.w===170&&b.real.reps===2&&near(b.est.kg,160*35/30)&&b.est.reps===5,JSON.stringify(b));
-  ok(b.target&&b.target.lo===180&&b.target.hi===185,JSON.stringify(b.target));
+t('deadlift on 14 Feb 2026: ~140 from 120 × 5 the week before, a 135–140 single within reach',()=>{
+  const b=A.liftBests('s_deadlift','2026-02-14');
+  ok(b.real.w===127.5&&b.real.reps===2&&near(b.est.kg,120*35/30)&&b.est.reps===5,JSON.stringify(b));
+  ok(b.target&&b.target.lo===135&&b.target.hi===140,JSON.stringify(b.target));
 });
-t('the same deadlift a year later: no estimate now (last done 28 Dec 2025), no target; the best single stays',()=>{
+t('the same deadlift ten months later: no estimate now (last done 6 Feb 2026), no target; the best single stays',()=>{
   const b=A.liftBests('s_deadlift','2026-12-14');
-  ok(b.est===null&&b.last==='2025-12-28'&&b.target==null&&b.best&&Math.abs(b.best.kg-160*35/30)<0.05,JSON.stringify(b));
+  ok(b.est===null&&b.last==='2026-02-06'&&b.target==null&&b.best&&Math.abs(b.best.kg-120*35/30)<0.05,JSON.stringify(b));
 });
-t('the 18 Dec 2025 session set a real record: the 125 kg single beat 120 × 2',()=>{
-  const s=A.ST.sessions.find(x=>x.date==='2025-12-18'&&x.entries.some(e=>e.exId===BENCH));
+t('the 16 Mar 2026 session set a real record: the 97.5 kg single beat 90 × 2',()=>{
+  const s=A.ST.sessions.find(x=>x.date==='2026-03-16'&&x.entries.some(e=>e.exId===BENCH));
   const n=A.liftNewBests(BENCH,s);
-  ok(n.some(r=>r.kind==='top'&&r.w===125&&r.reps===1),JSON.stringify(n));
+  ok(n.some(r=>r.kind==='top'&&r.w===97.5&&r.reps===1),JSON.stringify(n));
 });
-t('11 Feb 2026 repeated 8 Feb\'s 100 × 9: equalling a record is not a new one',()=>{
-  const s=A.ST.sessions.find(x=>x.date==='2026-02-11'&&x.entries.some(e=>e.exId===BENCH));
+t('13 Apr 2026 repeated 6 Apr\'s 82.5 × 9: equalling a record is not a new one',()=>{
+  const s=A.ST.sessions.find(x=>x.date==='2026-04-13'&&x.entries.some(e=>e.exId===BENCH));
   const n=A.liftNewBests(BENCH,s);
   ok(n.length===0,JSON.stringify(n));
 });
 t('an estimate never makes a record: a session whose sets are all below the real best sets none',()=>{
-  const s=A.ST.sessions.find(x=>x.date==='2026-01-22'&&x.entries.some(e=>e.exId===BENCH));
-  ok(A.liftBests(BENCH,'2026-01-22').est.kg>125,'precondition: estimate above the best that day');
+  const s=A.ST.sessions.find(x=>x.date==='2026-04-20'&&x.entries.some(e=>e.exId===BENCH));
+  ok(A.liftBests(BENCH,'2026-04-20').est.kg>97.5,'precondition: estimate above the best that day');
   ok(!A.liftNewBests(BENCH,s).some(r=>r.kind==='top'),JSON.stringify(A.liftNewBests(BENCH,s)));
 });
-t('cable extension on 12 Feb 2026: ~85.3 from 64 × 10 on 2 Feb — not 89.6 from 64 × 10 with 2 in reserve',()=>{
-  const b=A.liftBests('s_overhead_cable_extension','2026-02-12');
-  ok(b.est&&near(b.est.kg,64*40/30)&&b.est.date==='2026-02-02',JSON.stringify(b.est));
-  ok(b.real.w===64&&b.real.reps===14,JSON.stringify(b.real));
+t('cable extension on 16 Dec 2025: ~42.3 from 32.5 × 9 on 15 Dec — not 45.5 from 32.5 × 10 with 2 in reserve',()=>{
+  const b=A.liftBests('s_overhead_cable_extension','2025-12-16');
+  ok(b.est&&near(b.est.kg,32.5*39/30)&&b.est.date==='2025-12-15',JSON.stringify(b.est));
+  ok(b.real.w===60&&b.real.reps===11,JSON.stringify(b.real));
 });
-t('an isolation lift gets no single to aim for, however far the estimate sits above',()=>{
-  const b=A.liftBests('s_overhead_cable_extension','2026-02-12');
+t('an isolation lift gets no single to aim for, even with its estimate above every set done',()=>{
+  const b=A.liftBests('s_skull_crusher','2025-08-02');
   ok(b.est.recent&&b.est.above>0&&b.target==null,JSON.stringify(b.target));
 });
 t('a lift never done has no real best and no estimate',()=>{
-  const b=A.liftBests('no_such_lift','2026-02-12');
+  const b=A.liftBests('no_such_lift','2026-04-14');
   ok(b.real==null&&b.est==null&&b.target==null,JSON.stringify(b));
 });
 console.log('\n'+pass+' passed, '+fail+' failed');

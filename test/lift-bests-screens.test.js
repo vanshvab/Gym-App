@@ -2,7 +2,7 @@
 
    Ivan, 14 Dec: one "1RM" mixed what he lifted with what a formula guessed. The exercise
    page, Analytics (the progress list) and the session summary now read one selector,
-   liftBests, and must say the same two numbers. On the owner's real Hevy export, the clock
+   liftBests, and must say the same two numbers. On a Hevy export, the clock
    at 12 Feb 2026, his bench (worked by hand in test/lift-bests.test.js):
      real best 125 kg × 1 (18 Dec 2025); estimate ~130 kg from 100 × 9 on 11 Feb, the best estimated
      single yet (100 × 39/30 = 130, first done 8 Feb; held against estimates, not the 125 kg set — Ivan, 15 Dec);
@@ -13,7 +13,7 @@
      node test/lift-bests-screens.test.js                                                     */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 let pass=0,fail=0;
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
@@ -33,7 +33,7 @@ const WANT={
     if(!a){console.log('SKIP no playwright');process.exit(1)}
     const W=WANT[lang];
     await a.page.evaluate(csv=>{hevyImport(csv);save();render()},CSV);
-    await t(lang+': precondition — the real export is in, the bench among it',async()=>{
+    await t(lang+': precondition — the export is in, the bench among it',async()=>{
       ok(await a.value("ST.sessions.some(s=>s.date==='2025-12-18'&&s.entries.some(e=>e.exId==='s_bench_press'&&e.sets.some(x=>x.w===125&&x.reps===1)))"),'the 18 Dec 2025 bench single is missing');
     });
 
@@ -84,7 +84,7 @@ const WANT={
     });
     /* What Ivan saw (15 Dec): the «☆ Новий рекорд» pill floating in the vertical middle of the row,
        beside the grey and green lines. Picked variant B: right after the name, on its line; under a
-       name too long to leave room. The long one is 68 × 10 beaten by 70 × 10 in the real export. */
+       name too long to leave room. The long one is 68 × 10 beaten by 70 × 10 in the export. */
     await t(lang+': the new-record badge sits on the name\'s line, not in the middle of the row',async()=>{
       const g=await a.value(`(function(){const r=document.querySelector('.finstr [data-ex="s_bench_press"]'),
         n=r.querySelector('.nm'),b=r.querySelector('.finpr,.pill');if(!b)return null;

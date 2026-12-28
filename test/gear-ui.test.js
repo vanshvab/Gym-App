@@ -4,7 +4,7 @@
      node test/gear-ui.test.js */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/real/garmin-ivan-anon.json'),'utf8')).acts;
+const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/made/garmin.json'),'utf8')).acts;
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+String(e.message).split('\n')[0])}}
 const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)};

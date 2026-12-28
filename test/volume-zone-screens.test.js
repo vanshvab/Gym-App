@@ -1,7 +1,7 @@
 /* OVERHUMAN — the volume review's statuses on screen (Ivan, 15 Dec: «А, підсвічувати»)
 
    The rule is test/volume-zone.test.js. This is what the person reads, in a
-   real browser, on Ivan's real Hevy export, in the week of 23 Mar 2026:
+   real browser, on a Hevy export, in the week of 23 Mar 2026:
 
      the zones card said "A muscle grows slowly" about Shoulders at 0 direct
      sets (front delts 0 + 5.5 assisting). Slow growth needs direct work; with
@@ -27,7 +27,7 @@ function t(n,f){return Promise.resolve().then(f).then(()=>{console.log('PASS '+n
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 
 (async()=>{
   for(const lang of ['en','uk']){
@@ -36,7 +36,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
       page:{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true}});
     if(!p){console.log('SKIP: no browser');process.exit(1)}
     try{
-      is(await p.value('ST.sessions.length'),145,'ASSUMPTION BROKEN: the real export imports 145 workouts ');
+      is(await p.value('ST.sessions.length'),145,'ASSUMPTION BROKEN: the export imports 145 workouts ');
       await p.page.evaluate(()=>{if(typeof closeSheet==='function')closeSheet()});
       /* the week on screen holds no direct shoulder set and 5.5 assisting front-delt sets: bench press 4, dumbbell
          bench press 2 + 3 and, since flat flies count toward the front delt (S24), cable fly 2 — 11 sets × 0.5 */

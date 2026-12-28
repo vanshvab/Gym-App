@@ -8,7 +8,7 @@
      - 10 reps with two of 30 kg: 10 × 60 = 600; a one-arm row, a goblet squat, a barbell: 300;
      - a session logged as "both together" keeps one dumbbell (30) and is the same 600; a goblet squat answered so was
        stored as half of what was typed (15 for 30), so it is 2 × 15 × 10 = 300, what was typed;
-     - the owner's 10 Jun 2025 (test/assisted-tonnage.test.js): Lateral Raise 12.5×12 + 15×12 + 12.5×12 = 480 of one.
+     - 9 Jun 2025 of hevy-full.csv: Lateral Raise 12×13 + 14×13 + 12×13 = 494 of one, 988 of the pair.
      - records of 30 × 10: heaviest 30, set 300, session 300; one rep max 30 × (1 + 10/30) = 40.
      node test/pair-tonnage.test.js                                       */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -62,11 +62,11 @@ t('records and the one rep max stay the weight of one dumbbell',()=>{
   is([P.hw,P.bsv,P.bses,Math.round(P.b1),Math.round(L.e1),T.bsv],[30,300,300,40,40,300],'records');
   is([L.vol,T.vol],[600,600],'volume');
 });
-t('the history from before is counted the same way: Lateral Raise on 10 Jun 2025 is 960 kg, and no point jumps',()=>{
+t('the history from before is counted the same way: Lateral Raise on 9 Jun 2025 is 988 kg, and no point jumps',()=>{
   A.ST.sessions=[];A.save();
-  A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
-  const s=A.ST.sessions.find(x=>x.date==='2025-06-10'), en=s.entries.find(e=>e.exId==='s_lateral_raise');
-  is(A.volOf(en),960,'the session');
+  A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
+  const s=A.ST.sessions.find(x=>x.date==='2025-06-09'), en=s.entries.find(e=>e.exId==='s_lateral_raise');
+  is(A.volOf(en),988,'the session');
   is(A.ST.sessions.every(x=>x.entries.filter(e=>e.exId==='s_lateral_raise').every(e=>A.volOf(e)===2*A.workSets(e).reduce((a,y)=>a+y.w*y.reps,0))),true,'every session');
 });
 t('workouts already shared with friends go once more with the new figure, and only those with a pair',()=>{

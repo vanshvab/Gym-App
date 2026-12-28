@@ -2,7 +2,7 @@
    Inputs are real: the count lines of Ivan's six-day Hevy picture as the
    phone's reader produced them (test/fixtures-hevy6-words.json), the day
    headings of the same program, and every logged set of the real Hevy
-   history (test/fixtures/real/hevy-ivan-anon.csv). The notation forms the
+   history (test/fixtures/made/hevy-nine.csv). The notation forms the
    import task names ("3×8–12", "4x6", "3 sets of 10", "8-10 @RIR2", "AMRAP",
    "до відмови", "A1/A2") are checked as written there.
 
@@ -113,8 +113,8 @@ t('nothing to read is null, and junk does not crash or hang',()=>{
 });
 
 /* ---------- the check ---------- */
-t('every logged set of the real Hevy history is inside the bounds',()=>{
-  const rows=IMP(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8'));
+t('every logged set of the Hevy history is inside the bounds',()=>{
+  const rows=IMP(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8'));
   const head=rows[0], col=k=>head.indexOf(k);
   const sets=rows.slice(1).filter(r=>r.length>5&&r[col('weight_kg')]!==''&&r[col('reps')]!=='');
   is(sets.length>150,true,'real sets read: '+sets.length+' ');

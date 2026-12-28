@@ -8,7 +8,7 @@
    comes in through the one pipeline like a CSV file; a document with none is offered to the
    AI read, with consent asked in place; anything else is refused with a reason. Never nothing.
 
-   The files are built by test/fixtures/any-file/make.js from the de-identified real Hevy
+   The files are built by test/fixtures/any-file/make.js from a Hevy
    export and the real program of test/import-fixtures.js. Each goes through the real file
    control of the running app (test/probe.js), in English and in Ukrainian.
      node test/import-any-file.test.js                                                  */

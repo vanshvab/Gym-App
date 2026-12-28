@@ -16,7 +16,7 @@
    open. A rebuild makes every node new: a new <img> loads its picture again,
    a new strip starts at its first card, a section opened in the DOM is closed.
 
-   Held here, through the running app (test/probe.js) on Ivan's real history
+   Held here, through the running app (test/probe.js) on a whole history
    (Hevy export, Garmin export, real photos), signed in against a stand-in
    server that answers /api/state the way worker/state.js does, new design,
    iPhone SE and iPhone 13, English and Ukrainian, on every tab and on Body
@@ -39,17 +39,17 @@
      node test/background-steady.test.js                                     */
 const fs=require('fs'),path=require('path');
 const {boot,must}=require('./probe.js');
-const REAL=path.join(__dirname,'fixtures','real');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const DAY=864e5, M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const G0=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
+const G0=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
 /* the fixtures were moved back in time (README there); forward again so the history ends yesterday, as on the phone */
 const todayLocal=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
 const SH=Math.round((todayLocal()-DAY-Date.parse(G0.to+'T00:00:00Z'))/DAY)*DAY;
 const iso=d=>new Date(Date.parse(d+'T00:00:00Z')+SH).toISOString().slice(0,10);
 const hv=s=>s.replace(/"(\d{1,2}) (\w{3}) (\d{4}), (\d\d:\d\d)"/g,(m,d,mo,y,t)=>{
   const x=new Date(Date.UTC(+y,M.indexOf(mo),+d)+SH);return '"'+x.getUTCDate()+' '+M[x.getUTCMonth()]+' '+x.getUTCFullYear()+', '+t+'"'});
-const DATA={wk:hv(fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8')),
-  ms:hv(fs.readFileSync(path.join(REAL,'hevy-measures-anon.csv'),'utf8')),
+const DATA={wk:hv(fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8')),
+  ms:hv(fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8')),
   acts:G0.acts.map((a,i)=>Object.assign({},a,{id:'r'+i,date:iso(a.date)})),
   days:Object.fromEntries(Object.entries(G0.days).map(([d,v])=>[iso(d),v])),
   /* three real photos (camera JPEGs with EXIF) for one photo day */
@@ -99,7 +99,7 @@ async function run(lang,phone){
       save();
       return{s:ST.sessions.length,a:ST.activities.length,bp:(ST.profile.bp||[]).length};
     },DATA);
-    must(got.s===145&&got.a===770&&got.bp===1,'the real history did not go in: '+JSON.stringify(got));
+    must(got.s===145&&got.a===770&&got.bp===1,'the history did not go in: '+JSON.stringify(got));
     const idle=async()=>{for(let i=0;i<120;i++){const busy=await pg.evaluate(()=>!!(SYNCING||(typeof PULSEBUSY!=='undefined'&&PULSEBUSY)));if(!busy&&!inflight)return;await pg.waitForTimeout(50)}};
     await pg.evaluate(()=>syncNow(true));await idle();
     must(acct.rev>0,'the device never seeded the account — nothing here would test the sync');

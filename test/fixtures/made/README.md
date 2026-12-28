@@ -13,3 +13,10 @@ To change a file, change its script and run it; do not edit the file.
 | `food-week.json` | `make-fixture-body.js` | day totals and targets of a week of food, as the app counts them |
 | `tape.json` | `make-fixture-body.js` | tape check-ins as the state keeps them (`ST.profile.ms`) |
 | `bodyweight.json` | `make-fixture-body.js` | weigh-ins from the Hevy API, each as days before the last one |
+| `hevy-full.csv` | `make-fixture-hevy.js` | Hevy's `workout_data.csv`: 202 workouts, 5742 rows, 14 Apr 2025 – 26 Apr 2026; RPE on 1226 sets, timed warm-ups, drop and failure sets, a carry in kilometres |
+| `hevy-measures.csv` | `make-fixture-hevy.js` | Hevy's `measurement_data.csv`: 43 dates, 41 with a weight, 9 with tape (one with the abdomen only) |
+| `hevy-nine.csv` | `make-fixture-hevy.js` | the same columns, nine workouts with no RPE on any set, as a history kept without it looks |
+| `garmin.json` | `make-fixture-garmin.js` | a Garmin Connect archive as the state holds it after an import: 580 activities, 942 days of sleep, HRV, resting pulse, Body Battery, readiness and load; effort as raw RPE × 10, as Garmin writes it |
+
+`hevy-full.csv`, `hevy-measures.csv`, `garmin.json` and `test/real-nutrition.js` are one lifter: the watch writes the
+gym sessions of the Hevy file, so after a change in `make-fixture-hevy.js` run both scripts.

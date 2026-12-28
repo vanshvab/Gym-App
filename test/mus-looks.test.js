@@ -17,7 +17,7 @@
    period: the report's week there, Analytics' ‹ week › here — the zone bars
    and the radar in Analytics draw the week its arrows choose.
 
-   Ivan's real Hevy export, the clock at Sat 18 Apr 2026 20:00 (the report
+   a Hevy export, the clock at Sat 18 Apr 2026 20:00 (the report
    week 11–17 Apr; Analytics' calendar week 13–19 Apr, one back 6–12 Apr).
    Boots through test/probe.js.        node test/mus-looks.test.js            */
 const fs=require('fs'),path=require('path');
@@ -26,7 +26,7 @@ let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 
 /* What is on screen, by selector. */
 const SEEN=function(place){
@@ -48,7 +48,7 @@ const SEEN=function(place){
   if(!P){console.log('SKIP: no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const n=await P.page.evaluate(function(csv){ST.sessions=[];hevyImport(csv);if(SHEET)closeSheet();ST.settings.distMode='group';
     ST.settings.newDesign=true;viewSet('stats.scope','gym');save();return ST.sessions.length},CSV);
-  t('the real history went in',function(){is(n,145)});
+  t('the history went in',function(){is(n,145)});
   const weekly=async()=>{await P.screen("TAB='prog';NAV=[{screen:'weekly',params:{}}]",'#seg-muslook-weekly');return P.page.evaluate(SEEN,'weekly')};
   const prog=async()=>{await P.screen("TAB='prog';NAV=[]",'#seg-muslook-prog');return P.page.evaluate(SEEN,'prog')};
 

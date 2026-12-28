@@ -6,7 +6,7 @@
    afterwards — on screen, or behind a tap that unfolds it.
 
    Before any change each block of block-moved's MOVED table was read on the
-   same fixture (the demo lifter from the real Hevy export, Garmin nights, a
+   same fixture (the demo lifter from the Hevy export, Garmin nights, a
    cycle, a run and a swim, the frozen afternoon of 7 Dec), in Ukrainian and in
    English, and every piece of text in it was kept
    (test/fixtures/blocks/<id>/content-<lang>.json):

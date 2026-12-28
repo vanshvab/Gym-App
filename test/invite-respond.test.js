@@ -1,5 +1,5 @@
 /* OVERHUMAN — "she taps Йду and nothing happens" (Ivan, 7 Dec, live):
-   Ivan invited his wife to a joint workout (Друзі → Разом); on her phone the
+   One person invited another to a joint workout (Друзі → Разом); on the other phone the
    card was there, but «Йду» changed nothing and said nothing, and Ivan kept
    seeing «Поки ніхто не підтвердив · запрошено 1».
 

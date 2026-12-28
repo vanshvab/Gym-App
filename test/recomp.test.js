@@ -14,16 +14,16 @@
      - strength is this file's own Epley (w · (1 + reps/30), the done work sets of each session, as
        test/lift-trend.test.js reads them), its median and MAD;
      - the window, R6 and the "visible after N" date are worked by hand.
-   Data: the owner's real exports — the Hevy workouts (hevy-ivan-full-anon.csv) and the Hevy body
-   measurements (hevy-measures-anon.csv) together; and a made-up man's tape check-ins (176 cm,
+   Data: a whole exports — the Hevy workouts (hevy-full.csv) and the Hevy body
+   measurements (hevy-measures.csv) together; and a made-up man's tape check-ins (176 cm,
    made/tape.json) and food week (made/food-week.json, day totals).
 
      node test/recomp.test.js                                                                       */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const FX=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
-const CSV=fs.readFileSync(path.join(FX,'hevy-ivan-full-anon.csv'),'utf8');
-const MS=fs.readFileSync(path.join(FX,'hevy-measures-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const MS=fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8');
 const TAPE=JSON.parse(fs.readFileSync(path.join(MADE,'tape.json'),'utf8'));
 const FOOD=JSON.parse(fs.readFileSync(path.join(MADE,'food-week.json'),'utf8'));
 let pass=0,fail=0;
@@ -126,12 +126,12 @@ const H=181;
     const med=v=>{const s=v.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
     const d=med(ch), mad=med(ch.map(v=>Math.abs(v-d))), sd=1.4826*mad/Math.sqrt(ch.length);
     const row=R.rows.find(r=>r.k==='strength');
-    ok(ch.length>=3,'three lifts at least on the real history: '+ch.length);
+    ok(ch.length>=3,'three lifts at least on the history: '+ch.length);
     ok(row&&row.n===ch.length,'lifts '+(row&&row.n)+', by hand '+ch.length);
     near(row.d,d,'median change %');near(row.sd,sd,'sd');
   });
 
-  await t('R6 by hand on every window of the real history: no "looks like recomposition" where any condition fails',async()=>{
+  await t('R6 by hand on every window of the history: no "looks like recomposition" where any condition fails',async()=>{
     const res=JSON.parse(await a.value("JSON.stringify((function(){const o=[];for(let d='2025-07-01';d<='2025-12-31';d=addDays(d,7))for(const p of [4,6,12]){const x=bfRecomp({sex:'m',height:181,ms:ST.profile.ms,bw:ST.profile.bw,asOf:d,per:p});if(x)o.push(x)}return o})())"));
     ok(res.length>5,'windows read: '+res.length);
     let cheers=0;
@@ -144,7 +144,7 @@ const H=181;
       ok(!!x.cheer===!!(low&&s&&s.lo>0),x.from+'→'+x.to+' cheer '+!!x.cheer+', by hand '+(low&&s&&s.lo>0));
       if(low&&s&&s.lo>0)cheers++;
     });
-    ok(cheers>0,'the real history has a window with strength above zero and nothing else showing, so the cheer rule is exercised');
+    ok(cheers>0,'the history has a window with strength above zero and nothing else showing, so the cheer rule is exercised');
   });
 
   await t('R6 itself, band by band (worked by hand): steady weight, waist below zero, strength not below zero — and nothing else',async()=>{
@@ -193,7 +193,7 @@ const H=181;
       "const c={kcal:2180,tdee:2600,noise:{tdeeSe:110},phase:{kind:'cut'}};const h=rcCheckBlock(c);const d=document.createElement('div');d.innerHTML=h;"+
       "return JSON.stringify({wp:weightPace(),why:(d.querySelector('[data-why]')||{}).dataset,ks:[...d.querySelectorAll('[data-k]')].map(e=>e.dataset.k),subs:[...d.querySelectorAll('.rcchoice .k-sub')].map(e=>e.textContent),decide:(d.querySelector('[data-k=decide]')||{}).textContent,"+
       "bulk:rcCheckBlock({kcal:2180,tdee:2600,phase:{kind:'bulk'}}),more:rcCheckBlock({kcal:2400,tdee:2600,phase:{kind:'cut'}})})})()"));
-    const wp=out.wp; ok(wp&&((wp.perWeek-1.96*wp.se<=0&&wp.perWeek+1.96*wp.se>=0)||Math.abs(wp.pct)<0.1),'the real weigh-ins stand: '+JSON.stringify(wp));
+    const wp=out.wp; ok(wp&&((wp.perWeek-1.96*wp.se<=0&&wp.perWeek+1.96*wp.se>=0)||Math.abs(wp.pct)<0.1),'the weigh-ins stand: '+JSON.stringify(wp));
     ok(out.why&&out.why.why==='water','no cause in the data, so the general line about water: '+JSON.stringify(out.why));
     ['stood','why','decide','keep','take','wait'].forEach(k=>ok(out.ks.indexOf(k)>=0,'missing '+k+' in '+out.ks));
     ok(out.ks.indexOf('progress')<0,'"progress is there" only under R6, and the real bands do not hold it');

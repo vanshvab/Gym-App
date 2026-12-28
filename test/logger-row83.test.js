@@ -13,7 +13,7 @@
    Expected values, worked out by hand:
      · dayBare: a leading day number (D1, Д1, Day 1, День 1, Dag 1) with its
        dash, dot, colon, slash or space is dropped; a name that is only the
-       number stays. Ivan's real Hevy titles (fixtures/real/hevy-ivan-anon.csv)
+       number stays. a Hevy titles (fixtures/made/hevy-nine.csv)
        begin "D1 / CUT MESO1 W1 / …" — that prefix goes too.
      · the header for day 1 "D1 - Upper Heavy", week 4: "Д1 · Upper Heavy · Т4" /
        "D1 · Upper Heavy · W4", and it fits its line on an iPhone SE (375 pt).
@@ -45,7 +45,7 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
 
 /* Ivan's real log: sessions of one movement's working sets, as profileOf reads them. */
 function realRows(title){
-  const lines=fs.readFileSync(path.join(__dirname,'fixtures/real/hevy-ivan-anon.csv'),'utf8').trim().split('\n');
+  const lines=fs.readFileSync(path.join(__dirname,'fixtures/made/hevy-nine.csv'),'utf8').trim().split('\n');
   const split=l=>{const o=[];let cur='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o};
   const head=split(lines[0]), ix=k=>head.indexOf(k), by={};
   lines.slice(1).map(split).forEach(r=>{
@@ -58,7 +58,7 @@ function realRows(title){
 (async()=>{
   const bench=realRows('Bench Press (Barbell)');
   must(bench.length>=3&&new Set([].concat(...bench.map(r=>r.sets.map(s=>s.w)))).size>=3,'Ivan\'s real bench log should hold 3+ sessions and 3+ loads, got '+JSON.stringify(bench));
-  const titles=[...new Set(fs.readFileSync(path.join(__dirname,'fixtures/real/hevy-ivan-anon.csv'),'utf8').split('\n').slice(1).map(l=>l.split(',')[0]))].filter(Boolean);
+  const titles=[...new Set(fs.readFileSync(path.join(__dirname,'fixtures/made/hevy-nine.csv'),'utf8').split('\n').slice(1).map(l=>l.split(',')[0]))].filter(Boolean);
   must(titles.indexOf('D1 / CUT MESO1 W1 / Upper Heavy / RIR 3')>=0,'the real titles changed: '+titles.join(' | '));
 
   for(const lang of ['uk','en']){

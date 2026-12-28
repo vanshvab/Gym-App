@@ -3,7 +3,7 @@
    What Ivan saw (22 Dec): cycling is green in the Sport menu, and its statistics were drawn in the area's blue, its
    history link in the gym's violet; running and swimming the same. «Якщо ми обрали, що велосипед зелений, то ж така
    логіка повинна бути там… велосипедні дані повинні бути зеленим… плавання синім… run, відповідно, червоним… щоб не
-   все було фіолетовим». A colour is read from the running app as painted, for the real Garmin history of the fixture.
+   все було фіолетовим». A colour is read from the running app as painted, for the Garmin history of the fixture.
 
    The hues are written here by hand: his four, in the shades of index.html. Contrast is the WCAG 2.x formula, the
    distance from the verdicts Björn Ottosson's OKLab. */
@@ -19,7 +19,7 @@ const FAM={bike:'bike',run:'run',swim:'swim',hike:'foot',walk:'foot',climb:'foot
   yoga:'mind',pilates:'mind',meditate:'mind',martial:'martial'};
 const TILE={dark:'#141417',light:'#FFFFFF'}, PAGE={dark:'#08080A',light:'#F4F4F6'};
 const JUDGE={dark:{ok:'#4FC08D',warn:'#E0B15C',bad:'#FF6B6B'},light:{ok:'#276B48',warn:'#7A5A1E',bad:'#8F2F2F'}};
-const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts
+const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8')).acts
   .filter(a=>a.date<='2025-02-28').map((a,i)=>Object.assign({id:'sh'+i},a));
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const rgb=s=>{const n=(String(s).match(/[\d.]+/g)||[]).map(Number);return/^color\(srgb/.test(s)?n.slice(0,3).map(v=>v*255):n.slice(0,3)};

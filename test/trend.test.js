@@ -1,7 +1,7 @@
 /* Analytics › Gym › Trend and Progress by exercise, as Ivan approved them on 14 Dec
    («Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»).
 
-   On Ivan's real Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv, 1 May 2025 – 6 May 2026), the page's
+   On a Hevy export (test/fixtures/made/hevy-full.csv, 1 May 2025 – 6 May 2026), the page's
    clock frozen the day after his last workout, so every number is fixed:
 
    - the headline (Ivan, 15 Dec: T1, and the one comparison rule of docs/team/specs/compare-rule.md): the average
@@ -30,7 +30,7 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function eq(a,b,m){if(a!==b)throw new Error((m||'')+': got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 const CLOCK='2026-05-07T12:00:00';                 // the Thursday after his last workout (Wed 6 May 2026)
 const TODAY='2026-05-07';
 
@@ -74,7 +74,7 @@ function csvWeek(a){
   const n=await pg.evaluate(csv=>{ST.sessions=[];hevyImport(csv);ST.settings.newDesign=true;ST.settings.exProgAll=true;
     viewSet('prog.exOpen',1);viewSet('prog.period','12w');viewSet('prog.metric','sets');viewSet('stats.scope','gym');save();
     if(typeof closeSheet==='function')closeSheet();return ST.sessions.length},CSV);
-  must(n===145,'the real history is not in: '+n+' sessions');
+  must(n===145,'the history is not in: '+n+' sessions');
   must(await pg.evaluate(()=>today())===TODAY,'the page clock is not '+TODAY);
   must(await pg.evaluate(()=>weekStart('2026-05-07'))==='2026-05-04','weeks do not start on Monday here');
   await P.screen("TAB='prog';NAV=[]",'#progtrend .tndchart');

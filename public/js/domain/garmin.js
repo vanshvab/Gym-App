@@ -1,7 +1,6 @@
 /* OVERHUMAN — the Garmin export, read
    What Garmin Connect's "Export your data" archive holds, and the part of it
-   worth keeping. Shaped from a real archive (Ivan's: 85 MB, 787 activities,
-   938 nights), not from documentation — Garmin publishes none for it.
+   worth keeping. Shaped from a real archive, not from documentation — Garmin publishes none for it.
 
    Of 263 files and 18 000 FIT files, the useful part comes from:
 

@@ -266,7 +266,7 @@ function exTrend(exId,lim){
    held one week's best against the best of the four weeks before: a single
    sample against the highest of several is lower even when nothing changed,
    so a lifter whose strength stood still read "going down" 58 % of the time
-   and the real history got "N lifts going down" in 44 of 45 weeks.
+   and a year of workouts got "N lifts going down" in 44 of 45 weeks.
 
    Now one rule, here (liftStep); it is one of the two readings inside the one answer every screen gives,
    liftTrend in domain/strength.js, where the other is a line through sixteen weeks:
@@ -283,8 +283,8 @@ function exTrend(exId,lim){
        ((30+11)/(30+10) = 1.025). A change of at least that is up or down;
        anything smaller is holding.
      - and the sessions must agree: at least 8 of the 9 pairs (each of the
-       last 3 against each of the 3 before) point the same way. On the
-       owner's real history one session's best scatters by 8 % around its
+       last 3 against each of the 3 before) point the same way. On a
+       year of workouts one session's best scatters by 8 % around its
        own line (median over 138 runs of six sessions), twice the textbook
        4 %, so a single best-against-best is close to a coin: a lifter whose
        strength stood still read up 38 % and down 37 % of the time. With the
@@ -659,7 +659,7 @@ function weightPace(asOf){
   const se=Math.sqrt(rss/(pts.length-2)/den)*7;
   return{perWeek,pct:perWeek/my*100,kg:my,n:pts.length,span:span+1,se};
 }
-/* The pace in words, the same on every screen: "−1.39 kg/week · −1.64% of
+/* The pace in words, the same on every screen: "−0.40 kg/week · −0.50% of
    bodyweight". The sign is taken from the rounded figure, so a weight that did
    not move reads "0 kg/week", never a minus that reads as a loss; the percent
    carries the same sign (it used to drop it: audit U5/N23). */

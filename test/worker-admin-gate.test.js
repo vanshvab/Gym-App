@@ -243,7 +243,7 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
 
   /* ---- the health read, on a state made of the owner's real fixtures ---- */
   function realState() {
-    const csv = fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'real', 'hevy-ivan-anon.csv'), 'utf8').trim().split('\n').slice(1);
+    const csv = fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','hevy-nine.csv'), 'utf8').trim().split('\n').slice(1);
     const cells = l => { const o = []; let c = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(c); c = ''; } else c += ch; } o.push(c); return o; };
     const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
     const by = {};
@@ -252,7 +252,7 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
       let e = s.entries.find(x => x.exId === c[4]); if (!e) s.entries.push(e = { exId: c[4], sets: [], note: 'felt it in the knee' });
       e.sets.push({ w: +c[9] || 0, reps: +c[10] || 0, rir: '', warm: c[8] === 'warmup' }); });
     const tape = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','tape.json'), 'utf8'));
-    const gm = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'real', 'garmin-ivan-anon.json'), 'utf8'));
+    const gm = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','garmin.json'), 'utf8'));
     return {
       sessions: Object.values(by).concat([{ id: 'gs1', date: '2026-04-01', dayName: 'Garmin strength', src: 'Garmin', ext: 'garmin:a9', entries: [{ exId: 'x', sets: [{ w: 1, reps: 1 }] }] }]),
       profile: { name: 'Ivan', ms: tape.ms, bw: [], bp: [{ date: '2026-12-07', poses: ['front'], img: 'data:image/jpeg;base64,/9j/4AAQSkZJRg' }] },

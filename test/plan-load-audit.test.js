@@ -15,7 +15,7 @@
      5. a) Training the deload's Day 4 first gave it the second half's half
         load; b) a recovery session opened at the full starting weight.
 
-   Real data: the owner's Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv)
+   The data: a Hevy export (test/fixtures/made/hevy-full.csv)
    through the real importer, read as pounds by Hevy's own column name; the real
    catalogue. Expected values are worked out by hand in each test; 1 lb is
    0.45359237 kg by definition.
@@ -46,7 +46,7 @@ let pass=0,fail=0;
 function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
 const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))};
 const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 /* on the 0.25 kg grid, in hundredths so float noise cannot pass for a plate */
 const onGrid=(w,step)=>Math.abs(Math.round(w*100)%Math.round(step*100))===0&&Math.abs(w*100-Math.round(w*100))<1e-6;
 const ex=(A,name)=>{const e=A.CAT.find(x=>x.name===name);ok(e,'ASSUMPTION BROKEN: no '+name+' in the catalogue');return e};

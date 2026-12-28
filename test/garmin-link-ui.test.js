@@ -6,8 +6,8 @@
    through all of them, and "add as new"; whichever is chosen is kept, the
    row reads as a movement of ours, and a real reload keeps it.
 
-   The session is a real one from Ivan's history (test/fixtures/real/
-   garmin-ivan-anon.json), the first strength session that has exercises. How
+   The session is a real one from Ivan's history (test/fixtures/made/
+   garmin.json), the first strength session that has exercises. How
    many of its rows should be tappable is counted from the text of
    domain/garmin-ex.js, not from the app's functions.
 
@@ -26,7 +26,7 @@ const CAT=lit('GX_CAT'), NAME=lit('GX_NAME'), MAP=lit('GX_MAP');
 const camel=x=>x.toLowerCase().replace(/_([a-z0-9])/g,(m,c)=>c.toUpperCase());
 const NAMED=new Set();
 Object.values(MAP).forEach(v=>{if(v.length!==2)return;const c=Object.keys(CAT).find(k=>CAT[k]===v[0]);NAMED.add(c+'|'+Object.keys(NAME[c]).find(k=>NAME[c][k]===v[1]))});
-const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 const ACT=Object.assign({id:'act_gx1'},F.acts.find(a=>a.type==='strength'&&a.ex&&a.ex.length>=5));
 /* typed by hand: the Ukrainian name a person gives the watch's movement */
 const UK_NAME='Моя вправа з годинника';

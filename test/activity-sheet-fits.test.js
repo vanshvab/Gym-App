@@ -1,14 +1,14 @@
 /* OVERHUMAN — one activity's figures are never cut
 
-   Seen on an iPhone SE, 22 Dec: the Time of a run read "27 min 1…" in the activity's sheet. On the real history it was
+   Seen on an iPhone SE, 22 Dec: the Time of a run read "27 min 1…" in the activity's sheet. On the history it was
    far more than that: the time and the pace on an iPhone 13 too, and in Ukrainian "1 год 21 …", "10,5 км/г…".
-   Every activity of the real Garmin history is opened, in both languages, on the three iPhones: no figure is cut, and
+   Every activity of the Garmin history is opened, in both languages, on the three iPhones: no figure is cut, and
    the row is no wider than its sheet.
 
      node test/activity-sheet-fits.test.js                                      */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts.map((a,i)=>Object.assign({id:'f'+i},a));
+const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8')).acts.map((a,i)=>Object.assign({id:'f'+i},a));
 let pass=0,fail=0;
 const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+' — '+(e&&e.message||e))}};
 const ok=(c,m)=>{if(!c)throw new Error(m)};

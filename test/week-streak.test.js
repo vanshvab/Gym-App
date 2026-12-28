@@ -9,7 +9,7 @@
    (domain/training.js), and the month report's run of weeks uses the same
    weekTrained().
 
-   On the owner's real data — the Hevy export (145 workouts) and the Garmin
+   On a whole data — the Hevy export (145 workouts) and the Garmin
    history (770 activities), test/fixtures/real — with the clock set to
    every day of the span the files cover:
      · weekStreak() equals the streak counted here from the files' dates alone,
@@ -46,8 +46,8 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
-const G=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
+const G=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 const ACTS=G.acts.map((a,i)=>Object.assign({id:'g'+i},a));
 const A=bootApp();
 A.hevyImport(CSV); A.ST.activities=ACTS.map(a=>Object.assign({},a));
@@ -74,7 +74,7 @@ function oldProfile(today){                       // the profile's old rule, for
 
 (async()=>{
   const first=[...LIFT,...MOVE].sort()[0], last=[...LIFT,...MOVE].sort().pop();
-  await t('the real data is what the files hold: 145 workouts, 770 activities',async()=>{
+  await t('the data is what the files hold: 145 workouts, 770 activities',async()=>{
     ok(A.ST.sessions.length===145&&A.ST.activities.length===770,A.ST.sessions.length+' / '+A.ST.activities.length);
   });
   const DIFF=[];

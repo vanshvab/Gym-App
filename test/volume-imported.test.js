@@ -1,7 +1,7 @@
 /* OVERHUMAN — imported training has to show up in the weekly volume.
 
-   Ivan's wife imported her Hevy history. The sessions were in the history
-   and nothing was in "Обʼєм за тиждень" when she paged back. I said the
+   A lifter imported a Hevy history. The sessions were in the history
+   and nothing was in "Обʼєм за тиждень" when they paged back. I said the
    screen worked, because my probe printed what looked like a working screen
    — it had searched for the Ukrainian heading while the app was rendering
    in English, found nothing either way, and I read the nothing as the

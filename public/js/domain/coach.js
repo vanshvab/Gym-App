@@ -264,8 +264,8 @@ function coach(){
   //    recommended one when the phase is of another kind), judged the way
   //    the phase judges it (dietPace: inside the band, or within the scale's
   //    own noise of it). These used to be fixed bands — a cut 0.5–1 %, a bulk
-  //    "ok" up to 0.6 % — while the rate chosen is narrower: the owner, on the
-  //    recommended cut of 0.5–0.75 %, was told 0.42–0.85 kg
+  //    "ok" up to 0.6 % — while the rate chosen is narrower: a person on the
+  //    recommended cut of 0.5–0.75 % was told a wider band
   //    (claude/qa/algo-audit-nutrition.md, N5).
   const bp=phasePace()?null:weightPace();
   if(bp&&(g==='cut'||g==='bulk')){

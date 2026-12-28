@@ -10,7 +10,7 @@
      - a model's candidate ids are taken only if the catalogue holds them.
 
    Names are real: every exercise title in Ivan's real Hevy history
-   (test/fixtures/real/hevy-ivan-anon.csv), and the shorthand gym notes use
+   (test/fixtures/made/hevy-nine.csv), and the shorthand gym notes use
    (DB, BB, RDL). The expected catalogue entries were checked by hand against
    the catalogue (movement and equipment), not copied from the output.
 
@@ -40,7 +40,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 const nm=r=>r.ex?r.ex.name+'|'+r.ex.eq:null;
 
-const ROWS=parseCSV(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8'));
+const ROWS=parseCSV(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8'));
 const TITLES=[...new Set(ROWS.slice(1).filter(r=>r.length>5).map(r=>r[ROWS[0].indexOf('exercise_title')]))];
 
 t('the real Hevy titles land where the history import puts them',()=>{

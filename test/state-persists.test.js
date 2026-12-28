@@ -35,9 +35,9 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 /* Order matters in one place only: what the profile says feeds the targets,
    so it is answered before the targets are read. Everything else is
    independent. */
-/* Ivan's real snow days (the de-identified Garmin export the domain tests read): two seasons, so the
+/* The snow days of the watch fixture the domain tests read: two seasons, so the
    season switch on Ski & snowboard has somewhere to go. */
-const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
+const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','made','garmin.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
   /* the year plan (ui/screen-year.js): a period of 6 weeks added to the suggestion, then the plan made */
@@ -199,7 +199,7 @@ const CONTROLS=[
    also:x=>{is(x.g,false,'the guide switched off must be stored as false');is(x.c,30,'the slider did not keep its place')}},
 
   {name:'the AI import: consent, and a page of workouts being checked',
-   /* The consent sheet's own Yes, then a real workout from Ivan's Hevy export
+   /* The consent sheet's own Yes, then a real workout from a Hevy export
       (D1, 29 Mar 2026: bench 20×12 and 60×12 warm-ups, 80×6) read into the
       check screen, and one workout ticked off the way its row does it. */
    do:"piConsentYes();"+

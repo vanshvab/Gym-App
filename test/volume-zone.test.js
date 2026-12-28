@@ -6,8 +6,8 @@
    docs/science/sources.md S20 (Pelland 2025: fractional counting, 4 sets a week
    the smallest dose) and S21 (RP's landmarks, direct sets only).
 
-   What the lifter saw before: glutes read "no sets" in 43 of 44 real weeks
-   although 34 of them held squats, leg presses or RDLs; biceps read "below MEV"
+   What the lifter saw before: glutes read "no sets" in nearly every week
+   although most of them held squats, leg presses or RDLs; biceps read "below MEV"
    with 4-8 sets of rows assisting them; Triceps Dip and Dip were two entries
    for one movement, and the dip counted the triceps as half a set.
 
@@ -42,9 +42,9 @@ const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
 
 const A=boot();
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 A.hevyImport(CSV);
-ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 workouts');
+ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: the export imports 202 workouts');
 
 /* ---------- the status, at its edges ---------- */
 t('back (MEV 10, MAV 20, MRV 25): each edge falls where the rule says',()=>{
@@ -88,11 +88,11 @@ t('RP\'s direct-set status is untouched: volStatus still reads direct sets only'
 /* ---------- the glute MEV switch ---------- */
 t('glutes: MEV 0 with a squat, leg press or deadlift in the week, 8 without; the 4-set floor still applies',()=>{
   const G=A.MUS.glutes; is([G.mv,G.mev,G.mav,G.mrv,G.mevAlone],[6,0,24,27,8],'glute row ');
-  is(A.volZone('glutes',0,6.5,true),'prod');   // 1 Sep 2025: leg press, RDL, back extensions
+  is(A.volZone('glutes',0,6.5,true),'prod');   // a week of leg press, RDL, back extensions
   is(A.volZone('glutes',0,6.5,false),'low');   // the same assisting work with no squat: no direct set, MEV 8
   is(A.volZone('glutes',8,0,false),'prod');
   is(A.volZone('glutes',7,1,false),'slow');    // MEV - 1
-  is(A.volZone('glutes',0,3,true),'low');      // 23 Mar 2026: 3 fractional
+  is(A.volZone('glutes',0,3,true),'low');      // 3 fractional
   is(A.volZone('glutes',0,6,undefined),'prod');// week unknown: the table's MEV
   is(A.mevFor('glutes',false),8); is(A.mevFor('glutes',true),0); is(A.mevFor('back',false),10);
 });
@@ -121,7 +121,7 @@ function ownFrac(sessions){
   }));
   return f;
 }
-t('every real week: volFrac(volumeOf) equals direct + half of each assisting set, counted independently',()=>{
+t('every week: volFrac(volumeOf) equals direct + half of each assisting set, counted independently',()=>{
   const by={}; A.ST.sessions.forEach(s=>{const w=A.weekStart(s.date);(by[w]=by[w]||[]).push(s)});
   const weeks=Object.keys(by); ok(weeks.length>40,'ASSUMPTION BROKEN: '+weeks.length+' weeks');
   let checked=0;
@@ -188,33 +188,33 @@ t('a saved state naming the old ids is rewritten where it arrives, with every se
   ok(!JSON.stringify(S).includes('s_triceps_dip')&&!JSON.stringify(S).includes('s_glute_focused_back_extension'),'an old id is left in the state');
   S.sessions=S.sessions.filter(x=>x.id!=='old1');
 });
-t('the real export: 25 Chest Dip and 7 Triceps Dip (Weighted) work sets all land on Dip, chest and triceps direct',()=>{
+t('the export: 39 Chest Dip and 9 Triceps Dip (Weighted) work sets all land on Dip, chest and triceps direct',()=>{
   const rows=CSV.split('\n').filter(l=>/,"?Chest Dip"?,|,"?Triceps Dip \(Weighted\)"?,/.test(l)&&!/,warmup,/.test(l));
-  is(rows.length,32,'ASSUMPTION BROKEN: work-set rows of the two dips in the CSV ');
+  is(rows.length,48,'ASSUMPTION BROKEN: work-set rows of the two dips in the CSV ');
   const ss=A.ST.sessions.map(s=>Object.assign({},s,{entries:s.entries.filter(en=>A.exById(en.exId).id==='s_dip')}));
   const v=A.volumeOf(ss);
-  is([v.dir.chest,v.dir.triceps,v.ind.fdelt],[32,32,16]);
+  is([v.dir.chest,v.dir.triceps,v.ind.fdelt],[48,48,24]);
 });
 
-/* ---------- Ivan's real weeks, worked by hand (proposal, section c) ---------- */
+/* ---------- weeks of it, worked by hand (proposal, section c) ---------- */
 function week(ws){const end=A.addDays(ws,7);return A.ST.sessions.filter(s=>s.date>=ws&&s.date<end)}
-t('the week of 23 Mar 2026: glutes too little (3), hamstrings too little (3), back slow (9), biceps slow (5 + 4.5)',()=>{
-  const ss=week('2026-03-23'); is(ss.length,4,'ASSUMPTION BROKEN: workouts that week ');
-  const v=A.volumeOf(ss), hip=A.hipDriveIn(ss); is(hip,true,'Smith and belt squats that week: ');
+t('the week of 28 Apr 2025: glutes too little (3), hamstrings too little (3), back slow (9), biceps slow (6 + 4.5)',()=>{
+  const ss=week('2025-04-28'); is(ss.length,3,'ASSUMPTION BROKEN: workouts that week ');
+  const v=A.volumeOf(ss), hip=A.hipDriveIn(ss); is(hip,true,'Smith squats that week: ');
   is([v.dir.glutes||0,v.ind.glutes],[0,3]); is([v.dir.hams,v.ind.hams||0],[3,0]);
-  is([v.dir.back,v.ind.back||0],[9,0]); is([v.dir.biceps,v.ind.biceps],[5,4.5]);
+  is([v.dir.back,v.ind.back||0],[9,0]); is([v.dir.biceps,v.ind.biceps],[6,4.5]);
   is(['glutes','hams','back','biceps'].map(k=>A.volZone(k,v.dir[k],v.ind[k],hip)),['low','low','slow','slow']);
 });
-t('Statistics says Below MEV while the zones card says slow growth (week of 23 Mar 2026)',()=>{
-  /* What Ivan would see: the same week, biceps 5 direct + 4.5 assisting, read
+t('Statistics says Below MEV while the zones card says slow growth (week of 25 Aug 2025)',()=>{
+  /* What the lifter would see: the same week, biceps 6 direct + 5.5 assisting, read
      "slow growth" on the zones card and "Below MEV" on Statistics; front delts
-     0 + 4.5 read "too little" there and "no sets" here. Both screens now read
-     the one rule. Expected by the rule, by hand: biceps 5 + 4.5 = 9.5 >= 4,
-     5 < MEV 10, direct > 0 -> slow; front delts 0 direct, 4.5 assisting ->
-     too little; back 9 + 0 >= 4, 9 < 10 -> slow; chest 11 >= MEV 6 -> growth. */
-  const v=A.statsWeekView('2026-03-23'), st=k=>(v.rows.find(r=>r.m===k)||{}).st;
+     0 + 6 read "too little" there and "no sets" here. Both screens now read
+     the one rule. Expected by the rule, by hand: biceps 6 + 5.5 = 11.5 >= 4,
+     6 < MEV 10, direct > 0 -> slow; front delts 0 direct, 6 assisting ->
+     too little; back 8 + 0 >= 4, 8 < 10 -> slow; chest 12 >= MEV 6 -> growth. */
+  const v=A.statsWeekView('2025-08-25'), st=k=>(v.rows.find(r=>r.m===k)||{}).st;
   is(['biceps','fdelt','back','chest'].map(st),['slow','low','slow','prod']);
-  const d=A.distSets(week('2026-03-23'),1);
+  const d=A.distSets(week('2025-08-25'),1);
   const zones={};A.distShape(d.dir,d.ind,'muscle',d.hip).forEach(a=>{zones[a.k]=a.state});
   ['biceps','back','chest'].forEach(k=>is([k,st(k)],[k,zones[k]],'Statistics against the zones card: '));
   /* the note's "under MEV" counts the too-little and the slow-growth rows */
@@ -222,9 +222,9 @@ t('Statistics says Below MEV while the zones card says slow growth (week of 23 M
   ok(under>0,'ASSUMPTION BROKEN: nothing under MEV that week');
   is(A.statsWeekNote(v).p.low,under,'the note: ');
 });
-t('the week of 1 Sep 2025: glutes grow on 6.5 assisting sets, biceps slow at 7 direct + 8 assisting',()=>{
-  const ss=week('2025-09-01'), v=A.volumeOf(ss), hip=A.hipDriveIn(ss);
-  is(hip,true); is([v.dir.glutes||0,v.ind.glutes],[0,6.5]); is([v.dir.biceps,v.ind.biceps],[7,8]);
+t('the week of 14 Jul 2025: glutes grow on 9.5 assisting sets, biceps slow at 6 direct + 7.5 assisting',()=>{
+  const ss=week('2025-07-14'), v=A.volumeOf(ss), hip=A.hipDriveIn(ss);
+  is(hip,true); is([v.dir.glutes||0,v.ind.glutes],[0,9.5]); is([v.dir.biceps,v.ind.biceps],[6,7.5]);
   is(['glutes','hams','back','biceps'].map(k=>A.volZone(k,v.dir[k],v.ind[k],hip)),['prod','prod','prod','slow']);
 });
 

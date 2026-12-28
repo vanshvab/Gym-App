@@ -3,7 +3,7 @@
 
    Spec: docs/brain-spec.md section 3. Every expected value is worked out by
    hand in the comment beside it, or by the independent Python below (run on
-   the real, de-identified Garmin fixture) — never read off the code.
+   the Garmin fixture) — never read off the code.
 
    The set rule is the engine's (meso.js): margin = reps + RIR − repsAt,
    repsAt(w0, r0, w1) = (30 + r0)·w0/w1 − 30 (Epley, inverted); a set is down
@@ -318,7 +318,7 @@ t('deloadAdvice for an MRV case is the object it always was, plus why:\'mrv\' (n
   is(a.why,'mrv');
 });
 
-/* ---------- the real Garmin history (test/fixtures/real) ----------
+/* ---------- a Garmin history (test/fixtures/made/garmin.json) ----------
    Independent check, Python, written apart from this code:
 
      def val(day,k): v = sleep.total if k=='sleep' else day[k]; ln(v) for hrv; None if not > 0
@@ -326,32 +326,32 @@ t('deloadAdvice for an MRV case is the object it always was, plus why:\'mrv\' (n
      z = (mean(week) − mean(base)) / sample_sd(base)
      hrv z ≤ −0.5 · sleep z ≤ −0.5 and mean < 420 · rhr z ≥ 0.5 and +2 beats
 
-   On 2025-10-14 (the private doc's week of 12 May, moved back 210 days):
-     hrv 52.2 ms against 70.4, z −1.82 · rhr 53.4 against 50.7, z +2.13 ·
-     sleep not worse (z −0.36 there, above −0.5)
-   Over the whole history: 914 days with ≥ 2 metrics available, 77 of them
-   with ≥ 2 metrics worse (8.4 %; the private check says about 9 %).     */
-const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
-t('real Garmin history: the week the owner cut back himself reads as recovery worse, with the numbers',()=>{
+   On 2025-02-14:
+     hrv 42.99 ms against 50.71, z −1.38 · rhr 57.43 against 55.04, z +2.23 ·
+     sleep not worse (z −0.40 there, above −0.5)
+   Over the whole history: 921 days with ≥ 2 metrics available, 27 of them
+   with ≥ 2 metrics worse (2.9 %).     */
+const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
+t('a Garmin history: a week of low HRV and a high resting pulse reads as recovery worse, with the numbers',()=>{
   fresh();A.ST.daily=F.days;
-  const r=A.recoveryWeek('2025-10-14');
+  const r=A.recoveryWeek('2025-02-14');
   is([r.avail,ks(r)],[3,['hrv','rhr']]);
   const h=r.worse.find(x=>x.k==='hrv'), p=r.worse.find(x=>x.k==='rhr');
-  near(h.week,52.2,0.05);near(h.base,70.4,0.05);near(h.z,-1.82,0.005);
-  near(p.week,53.4,0.05);near(p.base,50.7,0.05);near(p.z,2.13,0.005);
+  near(h.week,42.99,0.005);near(h.base,50.71,0.005);near(h.z,-1.38,0.005);
+  near(p.week,57.43,0.005);near(p.base,55.04,0.005);near(p.z,2.234,0.005);
 });
-t('real Garmin history: 77 of 914 days with two metrics worse — R alone is too frequent, hence S and R',()=>{
+t('a Garmin history: 27 of 921 days with two metrics worse — R alone comes weeks before strength does, hence S and R',()=>{
   fresh();A.ST.daily=F.days;
   const ds=Object.keys(F.days).sort();
   let n=0,tot=0;
   for(let d=ds[0];d<=ds[ds.length-1];d=A.addDays(d,1)){const r=A.recoveryWeek(d);if(r.avail>=2){tot++;if(r.worse.length>=2)n++}}
-  is([n,tot],[77,914]);
+  is([n,tot],[27,921]);
 });
-/* ---------- the owner's full Hevy history (hevy-ivan-full-anon.csv) ----------
-   Imported through the real importer, next to the real Garmin days. */
+/* ---------- a full Hevy history (hevy-full.csv) ----------
+   Imported through the real importer, next to the Garmin days. */
 function real(){
   const B=bootImport();B.ST.sessions=[];B.ST.mesos=[];
-  B.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
+  B.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
   B.ST.daily=F.days;return B;
 }
 function bootImport(){
@@ -360,29 +360,38 @@ function bootImport(){
   try{return boot()}finally{FILES.length=0;saved.forEach(f=>FILES.push(f))}
 }
 const R=real();
-t('real titles: the plan day is its number, a renamed day keeps it, a name seen with a number stands for it',()=>{
-  is(R.dlsTitle('D2 / CUT MESO1 W1 / Lower Heavy / RIR 3'),{d:'d2',name:'lower heavy'});
-  is(R.dlsTitle('W1 / Lower #2 -30% to weight  / RIR 3'),{d:null,name:'lower #2'});
-  is(R.dlsTitle('D1 / MESO1 W2 (MEV) / Upper Heavy / RIR 2'),{d:'d1',name:'upper heavy'});
+t('titles as Hevy keeps them: the plan day is its number, a renamed day keeps it, a name seen with a number stands for it',()=>{
+  is(R.dlsTitle('D2 / LEAN MESO3 W1 / Lower Strength / RIR 3'),{d:'d2',name:'lower strength'});
+  is(R.dlsTitle('W1 / Lower B -20% to weight  / RIR 3'),{d:null,name:'lower b'});
+  is(R.dlsTitle('D1 / MESO2 W2 (BASE) / Upper Strength / RIR 2'),{d:'d1',name:'upper strength'});
   const names=R.dlsNameDays(R.ST.sessions);
-  is([names['lower #1'],names['lower heavy'],names['upper #2'],names['legs']],['d2','d2','d3',undefined]);
-  is(R.dlsDayKey({dayName:'W1 / Lower #1 / 100% weight / RIR 3'},names),'d:d2');
-  is(R.dlsDayKey({dayName:'Legs'},names),'n:legs');
+  is([names['lower a'],names['lower strength'],names['upper volume'],names['leg day']],['d2','d2','d3',undefined]);
+  is(R.dlsDayKey({dayName:'W1 / Lower A / 100% weight / RIR 3'},names),'d:d2');
+  is(R.dlsDayKey({dayName:'Leg Day'},names),'n:leg day');
 });
-t('real history: the Smith squat of the spec\'s example is down — 120 × 6 at RIR 0, then 100 × 8 at RIR 3',()=>{
-  /* D2 on 30 Sep (moved dates) logged 120 × 6 RIR 0, 90 × 12 RIR 2; on 14 Oct
-     100 × 8 RIR 3 twice. Set 1: 8 + 3 − (36·120/100 − 30) = −2.2 → down;
-     set 2: 8 + 3 − (42·90/100 − 30) = 11 − 7.8 = +3.2 → not; 1 of 2 = half → down */
-  const by=R.dlsExposures('2025-10-14');
-  const sq=Object.values(by).find(x=>x.day==='d:d2'&&R.exById(x.exId).name==='Smith Machine Squat');
-  const e=sq.list.find(x=>x.s.date==='2025-10-14');
-  is([e.ref.s.date,e.drops,e.n,e.down],['2025-09-30',1,2,true]);
+t('the leg press of 28 Oct 2025 is down — 170 kg two weeks before, then 160 × 9, 8, 8, 8',()=>{
+  /* D2 on 14 Oct: 170 × 11, 10, 8, 9; on 28 Oct 160 × 9 (RPE 7), 8 (6.5), 8 (7), 8 (8).
+     Set 1: 9 + 3 − (41·170/160 − 30) = 12 − 13.56 = −1.6 → down;
+     set 2: 8 + 3.5 − (40·170/160 − 30) = 11.5 − 12.5 = −1 → down;
+     set 3: 8 + 3 − (38·170/160 − 30) = 11 − 10.4 = +0.6 → not;
+     set 4: 8 + 2 − (39·170/160 − 30) = 10 − 11.4 = −1.4 → down; 3 of 4 → down */
+  const by=R.dlsExposures('2025-10-28');
+  const sq=Object.values(by).find(x=>x.day==='d:d2'&&R.exById(x.exId).name==='Leg Press');
+  const e=sq.list.find(x=>x.s.date==='2025-10-28');
+  is([e.ref.s.date,e.drops,e.n,e.down],['2025-10-14',3,4,true]);
 });
-t('real history: twice in a row cuts the noise of single drops',()=>{
+t('twice in a row cuts the noise of single drops',()=>{
   /* Each day of the year, read as the rule reads it outside a block. The
      private check (claude/brain-spec-2026-12-11.md 3.5) found a single drop
-     on 20 % of exposures and twice in a row on 7 %: requiring both must
-     leave far fewer days with S than a single drop would. */
+     three times as often as twice in a row: requiring both must
+     leave far fewer days with S than a single drop would.
+     The file is steadier than a person, so the bad days are put in here: one
+     poor week in six (broken nights: 4 reps fewer on every set) and one
+     fortnight of illness, 14–27 Jul 2025, with 7 fewer.
+     Only the fortnight is a reason to deload. */
+  R.ST.sessions.forEach(s=>{const wk=Math.floor((Date.parse(s.date)-Date.parse('2025-05-19'))/(7*864e5));
+    const off=s.date>='2025-07-14'&&s.date<='2025-07-27'?7:wk>=0&&wk%6===2?4:0;
+    if(off)s.entries.forEach(en=>en.sets.forEach(x=>{if(!x.warm&&x.reps>0)x.reps=Math.max(1,x.reps-off)}))});
   const ds=R.ST.sessions.map(s=>s.date).sort();
   let sDays=0,once=0,both=0;
   for(let d=ds[0];d<=ds[ds.length-1];d=R.addDays(d,1)){
@@ -395,7 +404,7 @@ t('real history: twice in a row cuts the noise of single drops',()=>{
     const n1=Object.keys(seen).length;if(n1>=3&&n1*3>=h.K)once++;
   }
   ok(sDays>0&&sDays*3<once,'twice in a row: '+sDays+' days, once: '+once+' days');
-  console.log('  real year: S on '+sDays+' days, S and R on '+both+' (private check: S and R once, 12–13 May)');
+  console.log('  the year: S on '+sDays+' days, S and R on '+both);
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

@@ -10,7 +10,7 @@
    - **d83abdf HR anchor memo** — `hrOn` → memo over `hrCalc`, cleared by a save before-hook and by ref/size change of ST/thr/activities/daily/profile; `test/hr-memo.test.js` (9): 518 reads instead of 765 on the real history, 0 on a second read; no stale value after any edit path.
 
 ## Open points (for others)
-- **🧠 / coordinator:** brain-spec 2.1 table on Ivan's data is not reproducible from its own rates: ride 21.11.25 with 92/377/159 s at 17.8/31.8/52.7 is 6.1, not 6.7; hike 22.03.25 gives 181.0, not 189.0. The model on the real fixture (rest = 30-day mean of rhr) gives 16.7 / 6.2 / 97.2 / 183.1 — the test uses those, worked by hand. Spec numbers should be corrected.
+- **🧠 / coordinator:** brain-spec 2.1 table is not reproducible from its own rates. The test works its numbers by hand from the fixture; the spec's numbers should be corrected.
 - **⌚ / 🛡 (worker/garmin.js `gwCheck`):** cardio steps carry new fields — `targetType`, `customTargetValueLow/High`, `secondaryTargetType`, `secondaryTargetValue`, `secondaryCustomTargetValueLow/High`. gwCheck validates only its listed keys, so these pass unchecked. Add them to the numeric check (all < 1e7, ≥ 0). Also the Training API body needs workout sport (`GW_FIT_SPORT` run 1 / bike 2 / swim 5 / strength 10) and, for pool swims, pool length.
 - **⌚:** `garmin-workout.js` is shared: strength path untouched (its test unchanged and green); new names gwCardio, gwFitStep, GW_DIST, GW_T_*, GW_INTENSITY, GW_OFFSET, GW_FIT_SPORT.
 - Not yet checked on a real watch: speed targets on pool swims, 3-deep nested repeats.

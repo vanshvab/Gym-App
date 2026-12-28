@@ -8,7 +8,7 @@
    same place among that kind; a row whose kind changes takes that kind's numbers, in a box the lifter
    has not typed in.
 
-   Worked by hand from test/fixtures/real/hevy-ivan-full-anon.csv:
+   Worked by hand from test/fixtures/made/hevy-full.csv:
      Seated Leg Curl, last session 8 Apr 2026:  warmup 36×12, normal 54×10, normal 50×10.
        today W, 1, 2           → PREVIOUS 36 × 12 | 54 × 10 | 50 × 10
      Bench Press - Close Grip (Barbell), 9 Jun 2025 (history cut to that day, as it stood then):
@@ -25,7 +25,7 @@
      node test/logger-prev-types.test.js                                                     */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 let pass=0,fail=0;
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}

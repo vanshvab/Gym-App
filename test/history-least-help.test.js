@@ -7,14 +7,14 @@
    вказувати») help reads minus, and the best set is the highest signed value: −5 beats −13
    (the coordinator, 20 Dec).
 
-   Real data: Ivan's Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv), Assisted Pull
+   The data: a Hevy export (test/fixtures/made/hevy-full.csv), Assisted Pull
    Up on 10 Jun 2025: 13.6 kg × 9, 13.6 kg × 8, 20 kg × 8 (kg of help).
    Worked by hand: signed −13.6, −13.6, −20 → the highest is −13.6; of the two, 9 reps
    beats 8 → "3 sets · best −13.6 kg × 9" (en), "3 сети · найкращий −13,6 кг × 9" (uk; 3 is
    the "few" form). The heaviest-weight rule gave "20 kg × 8". */
 const fs=require('fs'), path=require('path');
 const {boot}=require('./probe.js');
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}

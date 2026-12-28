@@ -9,7 +9,7 @@
    opens every muscle with its own numbers and advice, the balance lines come
    exactly when the data calls for them — and adds the zone bars' own:
 
-     the real week, worked out by hand. Ivan's Hevy export, 11–17 Apr 2026
+     the real week, worked out by hand. a Hevy export, 11–17 Apr 2026
      (the report week at Sat 18 Apr 20:00): every row's sets, state and the
      length of its bar, from the CSV rows and the landmarks, not from the code;
      the period: the block starts at the active mesocycle (28 days without
@@ -64,7 +64,7 @@ ST.sessions.filter(s=>s.date>=cur&&s.date<=to).forEach(function(s,i){
   ST.sessions.push(c);
 });
 save();`;
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430,height:932}};
 
 (async function(){
@@ -182,7 +182,7 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
     const p=await boot({lang:lang,seed:'none',clock:'2026-04-18T20:00:00',
       page:{viewport:SIZES.i13,isMobile:true,hasTouch:true,reducedMotion:o.still?'reduce':'no-preference'}});
     const n=await p.page.evaluate(function(csv){ST.sessions=[];hevyImport(csv);if(SHEET)closeSheet();ST.settings.distMode='group';save();return ST.sessions.length},CSV);
-    if(n!==145)throw new Error('the real history did not go in: '+n+' workouts');
+    if(n!==145)throw new Error('the history did not go in: '+n+' workouts');
     return p;
   };
   for(const lang of ['en','uk']){

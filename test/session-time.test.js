@@ -2,13 +2,15 @@
    Ivan said yes to the rule on 10 Dec (claude/time-rule-t38.md): minutes =
    8 + sets × minutes per set by type (compound 6, isolation 3, unknown 4.5,
    superset 2) + 2 warm-up sets before the first compound of a muscle × 1.
-   The constants come from the rests in two real programs and are NOT fitted to
-   Ivan's sessions; his own sessions only calibrate the scale after 5 of them.
+   The constants come from the rests in two programs and are NOT fitted to
+   anyone's sessions; the lifter's own sessions only calibrate the scale after 5 of them.
 
    What is held here
      - the arithmetic, worked by hand on three days;
-     - the model against Ivan's 8 real sessions (hevy-ivan-anon.csv): the
-       claim in the document (mean error 14 min, bias about -2) must stay true;
+     - the model against 9 logged sessions (hevy-nine.csv): the limits the
+       document set on real sessions (mean error 14 min, bias about -2). The
+       lengths in the file are made up, a heavy set and its rest at 5½ to 6 minutes,
+       a small one at 3: a rate changed in the model shows here, a real gym does not;
      - fitting: the order things give (isolation sets to 2, then compound sets
        to 2, then whole exercises from the muscle with most room above MEV),
        never below 2 sets, nothing added, as a property over every library
@@ -60,27 +62,28 @@ t('the personal scale multiplies the whole day',()=>{
   is(A.dayMinutes({slots:[slot('s_bench_press',3),slot('s_lateral_raise',3)]},1.5),55.5);
 });
 
-/* ---- Ivan's real sessions ---- */
+/* ---- logged sessions ---- */
 const rows=(()=>{const p=new Function(fs.readFileSync(path.join(ROOT,'domain','imports.js'),'utf8').match(/^function parseCSV[\s\S]*?\n\}/m)[0]+';return parseCSV')();
-  const r=p(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8'));const h=r[0];return r.slice(1).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))})();
+  const r=p(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8'));const h=r[0];return r.slice(1).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))})();
 const real=(()=>{const S={};const f=s=>new Date(s.replace(',','')).getTime();
   rows.forEach(r=>{const k=r.title+'|'+r.start_time;const s=S[k]=S[k]||{durationMin:Math.round((f(r.end_time)-f(r.start_time))/60000),entries:[]};
     let e=s.entries.find(x=>x.name===r.exercise_title);if(!e){const m=A.matchExercise(r.exercise_title);e={name:r.exercise_title,exId:m.ex&&m.ex.id,sets:[]};s.entries.push(e)}
     e.sets.push({warm:r.set_type==='warmup'})});
   return Object.values(S)})();
-t('Ivan has 9 real sessions in the fixture',()=>is(real.length,9));
-t('one real session by hand: 11 Apr Arms & Core, 16 working + 2 warm-up sets',()=>{
-  const s=real.find(x=>x.durationMin===57);
+t('the fixture holds 9 sessions',()=>is(real.length,9));
+t('one logged session by hand: 10 Apr, Arms & Abs, 10 working + 4 warm-up sets',()=>{
+  const s=real.find(x=>x.durationMin===48);
   const work=s.entries.reduce((n,e)=>n+e.sets.filter(x=>!x.warm).length,0), warm=s.entries.reduce((n,e)=>n+e.sets.filter(x=>x.warm).length,0);
-  is([work,warm],[16,2]);
+  is([work,warm],[10,4]);
   const iso=s.entries.filter(e=>e.exId&&A.exById(e.exId).t==='isolation').reduce((n,e)=>n+e.sets.filter(x=>!x.warm).length,0);
   const unk=work-iso-s.entries.filter(e=>e.exId&&A.exById(e.exId).t==='compound').reduce((n,e)=>n+e.sets.filter(x=>!x.warm).length,0);
+  is([iso,unk],[5,0],'small movements of 2 + 2 + 1 sets, the bench of 5');
   is(A.sessionModelMinutes(s),8+iso*3+unk*4.5+warm*1+(work-iso-unk)*6);
 });
-t('against his real sessions the model keeps its documented accuracy (8 sessions without the 133-minute one with a break)',()=>{
+t('against logged sessions the model keeps its documented accuracy (9 sessions, none with a long break)',()=>{
   const L=real.filter(s=>s.durationMin<120), e=L.map(s=>A.sessionModelMinutes(s)-s.durationMin);
   const bias=e.reduce((a,b)=>a+b,0)/e.length, mae=e.reduce((a,b)=>a+Math.abs(b),0)/e.length;
-  is(L.length,8);
+  is(L.length,9);
   ok(Math.abs(bias)<=5,'bias '+bias.toFixed(1));
   ok(mae<=16,'mean error '+mae.toFixed(1));
   /* and better than one number for every set, which is the thing it replaced */
@@ -175,17 +178,17 @@ t('Upper/Lower at 60 minutes keeps chest on both upper days and leaves no minute
      week) while Upper A kept two curls. Expected, from the written week and the
      rule: both upper days have a chest movement in the written week, so both
      keep one; and a day under its budget by at least a compound set's 6 minutes
-     (× Ivan's own scale) has no compound set left cut. Ivan's scale is the one
-     the library applies for him: the median real/model over his full Hevy
-     history (hevy-ivan-full-anon.csv, 145 sessions through the real importer). */
+     (× the lifter's own scale) has no compound set left cut. The scale is the one
+     the library applies: the median real/model over a full Hevy
+     history (hevy-full.csv, 202 sessions through the real importer). */
   const P=new Function(fs.readFileSync(path.join(ROOT,'domain','imports.js'),'utf8').match(/^function parseCSV[\s\S]*?\n\}/m)[0]+';return parseCSV')();
-  const R=P(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8')),H=R[0],S={},tm=x=>new Date(x.replace(',','')).getTime();
+  const R=P(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8')),H=R[0],S={},tm=x=>new Date(x.replace(',','')).getTime();
   R.slice(1).map(x=>Object.fromEntries(H.map((k,i)=>[k,x[i]]))).forEach(r=>{const k=r.title+'|'+r.start_time;
     const q=S[k]=S[k]||{durationMin:Math.round((tm(r.end_time)-tm(r.start_time))/60000),entries:[]};
     let e=q.entries.find(x=>x.name===r.exercise_title);if(!e){const m=A.matchExercise(r.exercise_title);e={name:r.exercise_title,exId:m.ex&&m.ex.id,sets:[]};q.entries.push(e)}
     e.sets.push({warm:r.set_type==='warmup'})});
   const full=A.timeScale(Object.values(S));
-  is([full.n,full.ok],[145,true],'ASSUMPTION BROKEN: the full history calibrates the scale ');
+  is([full.n,full.ok],[202,true],'ASSUMPTION BROKEN: the full history calibrates the scale ');
   [1,full.scale].forEach(scale=>{
     const ds=week('ul4'), r=A.fitDaysToTime(ds,60,scale);
     const chestDays=d=>d.slots.some(s=>A.exById(s.exId).pri[0]==='chest');

@@ -1188,7 +1188,7 @@ function syncNoteChanges(){
    later one whole. Neither side changed it since it arrived: the ordinary merge, as before. */
 /* Plans and weigh-ins only, for now: they are what changes after it has synced, and they
    are small. Fingerprinting every workout and activity on each save() doubled its cost
-   (24 ms on the owner's real 967 KB state); a workout corrected afterwards still merges
+   (24 ms on a 967 KB state); a workout corrected afterwards still merges
    field by field, this device winning (audit A5, remaining). */
 const SYNC_RECS=[
   ['mesos',    s=>s.mesos],

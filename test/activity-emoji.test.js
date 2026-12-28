@@ -1,15 +1,14 @@
 /* OVERHUMAN — surfing shows its emoji, not a dot (domain/activities.js actEmoji)
 
-   Ivan, 15 Dec, with a screenshot of Sport › Other › Recent workouts: «Arona
-   Surfing», 25 Sep, 45:00, 1.2 km, drawn with a bare «•» — «Досі немає емоджі з
+   Ivan, 15 Dec, with a screenshot of Sport › Other › Recent workouts: a surf
+   session drawn with a bare «•» — «Досі немає емоджі з
    серфінгом». Garmin Connect calls it `surfing_v2`; GARMIN_TYPE has no row for
    it, so it is stored as type "other" with its word in `gtype`, and the row drew
    ACT.other's dot.
 
-   Real data: that very activity is in the owner's de-identified Garmin history
-   (test/fixtures/real/garmin-ivan-anon.json, acts[757]: other, surfing_v2,
-   45 min, 1.21 km, 27 Feb 2026 = 25 Sep 2026 − 210 days). Its name was removed
-   by the anonymiser; the test puts back the one in Ivan's screenshot.
+   The data: a surf session as Garmin Connect writes it is in the watch history
+   (test/fixtures/made/garmin.json: other, surfing_v2, 52 min, 1.64 km,
+   22 Feb 2026). The file carries no names; the test gives it one.
    Expected by hand: the row and its sheet carry 🏄 (U+1F3C4) and no «•»; the
    stored state is not touched by drawing it; every other activity of the
    history draws exactly what it drew before (its kind's emoji, or the dot for
@@ -19,7 +18,7 @@
 
      node test/activity-emoji.test.js                                          */
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=path.join(__dirname,'fixtures','real');
+const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const ALL=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]);
 /* every core, domain and data file in the page's order, then the screen that draws the rows */
@@ -60,25 +59,24 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
 function ok(c,m){if(!c)throw new Error(m)}
 
 const SURF='\u{1F3C4}', DOT='•';
-const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:addD(a.date,210)}));
+const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
+const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i}));
 const surfIdx=ACTS.findIndex(a=>a.gtype==='surfing_v2');
-ACTS[surfIdx].name='Arona Surfing';
+ACTS[surfIdx].name='Morning Surfing';
 /* the emoji in the row's own icon cell, read off the drawn HTML */
 const cell=h=>{const m=/<span class="actic[^>]*>([^<]*)</.exec(h);return m?m[1]:null};
 
 const X=boot();
 X.ST.activities=JSON.parse(JSON.stringify(ACTS));
 
-t('the fixture holds Ivan\'s surf session as he saw it: other, surfing_v2, 25 Sep, 45 min, 1.21 km',()=>{
+t('the fixture holds a surf session as the watch writes it: other, surfing_v2, 22 Feb, 52 min, 1.64 km',()=>{
   const a=X.ST.activities[surfIdx];
-  is([a.type,a.gtype,a.date,a.dur,a.dist],['other','surfing_v2','2026-09-25',45,1.21]);
+  is([a.type,a.gtype,a.date,a.dur,a.dist],['other','surfing_v2','2026-02-22',52,1.64]);
 });
-t('surfing shows its emoji, not a dot: Sport › Other › Recent workouts, the stored «Arona Surfing» row',()=>{
+t('surfing shows its emoji, not a dot: Sport › Other › Recent workouts, the stored «Morning Surfing» row',()=>{
   const a=X.ST.activities[surfIdx], h=X.actRowHtml(a);
   is(cell(h),SURF,'icon cell');
-  ok(h.indexOf('Arona Surfing')>=0,'the row still carries its own name');
+  ok(h.indexOf('Morning Surfing')>=0,'the row still carries its own name');
 });
 t('surfing shows its emoji, not a dot: the screen the row opens',()=>{
   sheetHtml=''; X.actDetail(X.ST.activities[surfIdx].id);
@@ -98,10 +96,10 @@ t('every other activity of the history draws what it drew before',()=>{
   is(X.actEmoji({type:'other',gtype:'fitness_equipment'}),DOT,'fitness_equipment');
 });
 t('a new Garmin Connect import of the same surf session comes in as other and draws a surfer',()=>{
-  /* the archive's summarizedActivities shape (test/garmin.test.js), numbers from acts[757] */
-  const r=X.garminActivity({activityId:758,activityType:'surfing_v2',name:'Arona Surfing',startTimeLocal:Date.UTC(2026,8,25,9,59),
-    duration:2700000,distance:121000,avgHr:125,maxHr:159});
-  is([r.type,r.gtype,r.dur,r.dist],['other','surfing_v2',45,1.21]);
+  /* the archive's summarizedActivities shape (test/garmin.test.js), an invented session */
+  const r=X.garminActivity({activityId:549,activityType:'surfing_v2',name:'Morning Surfing',startTimeLocal:Date.UTC(2026,1,22,9,35),
+    duration:3120000,distance:164000,avgHr:118,maxHr:151});
+  is([r.type,r.gtype,r.dur,r.dist],['other','surfing_v2',52,1.64]);
   is(X.actEmoji(r),SURF);
 });
 t('a FIT file\'s surf session (sport 38) is surfing, other, and draws a surfer',()=>{

@@ -2,11 +2,11 @@
 
    Ivan, 13 Dec: no duplicates in the catalogue. When two entries are the same
    movement, one is kept and the other is folded into it, and nothing the lifter
-   did may be lost. This holds the mechanism on the owner's real Hevy export
-   (test/fixtures/real/hevy-ivan-full-anon.csv, 145 workouts):
+   did may be lost. This holds the mechanism on a Hevy export
+   (test/fixtures/made/hevy-full.csv, 202 workouts):
 
-     - the export is imported first, so the state names the old id the way a
-       real history does; a program, a mesocycle, an override, a note and an
+     - the export is imported first, so the state names the old id the way an
+       imported history does; a program, a mesocycle, an override, a note and an
        import alias naming it are written by the app's own writers;
      - then the pair is folded and the state normalised where it arrives (boot,
        and a state arriving through the sync);
@@ -15,12 +15,12 @@
        exactly what the raw CSV holds.
 
    The pair is THIS TEST'S OWN choice, not a catalogue decision: Cable Fly
-   (s_cable_fly, which the export's 91 "Cable Fly Crossovers" rows land on)
+   (s_cable_fly, which the export's 145 "Cable Fly Crossovers" rows land on)
    folded into High-to-Low Cable Fly. The two share the search word "cable
    crossover", which is what test/catalog-dupes.test.js flags.
 
    Expected numbers come from parsing the CSV here, with a parser of this
-   file's own (quoted fields, no importer code): 91 rows, all weighted sets.
+   file's own (quoted fields, no importer code): 145 rows, all weighted sets.
    Mutation-checked by hand: dropping the state walk, the key move, the exById
    fallback, the Hevy old-name index or the sync call each turns a test red.
 
@@ -59,7 +59,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 /* ---------- the export, read independently ---------- */
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 function rows(text){
   const out=[];let row=[],f='',q=false;
   for(let i=0;i<text.length;i++){
@@ -78,7 +78,7 @@ const ton=list=>Math.round(list.reduce((a,r)=>a+(+r.weight_kg||0)*(+r.reps||0),0
 const FLY=rawOf('Cable Fly Crossovers');
 const ALL=RAW.filter(r=>!(+r.duration_seconds>0));
 
-/* ---------- the state, as the owner's history makes it ---------- */
+/* ---------- the state, as that history makes it ---------- */
 const setsOf=(A,id)=>{const l=[];A.ST.sessions.forEach(s=>(s.entries||[]).forEach(e=>{if(e.exId===id)(e.sets||[]).forEach(x=>{if(!x.sec)l.push(x)})}));return l};
 const allSets=A=>{const l=[];A.ST.sessions.forEach(s=>(s.entries||[]).forEach(e=>(e.sets||[]).forEach(x=>{if(!x.sec)l.push(x)})));return l};
 const tonOf=l=>Math.round(l.reduce((a,x)=>a+(+x.w||0)*(+x.reps||0),0)*100)/100;
@@ -91,7 +91,7 @@ function names(o,id,out,p){
 function owner(){
   const A=boot();
   const res=A.hevyImport(CSV);
-  ok(res.added===145,'the export did not import: '+JSON.stringify(res));
+  ok(res.added===202,'the export did not import: '+JSON.stringify(res));
   /* a program that trains the old movement, switched on as a plan */
   const prog=A.PROGRAMS.map(p=>p.id).find(id=>{const m=A.programMeso(id);return m&&m.days.some(d=>d.slots.some(s=>s.exId===OLD))});
   ok(prog,'no program trains '+OLD);
@@ -106,9 +106,9 @@ function owner(){
 }
 function fold(A){Object.assign(A.EX_MERGED,{[OLD]:KEEP});return A.exMergeApply()}
 
-t('the real export lands the 91 Cable Fly Crossovers rows on '+OLD+' (the state the fold starts from)',()=>{
+t('the export lands the 145 Cable Fly Crossovers rows on '+OLD+' (the state the fold starts from)',()=>{
   const {A}=owner();
-  is(FLY.length,91,'raw rows: ');
+  is(FLY.length,145,'raw rows: ');
   is(setsOf(A,OLD).length,FLY.length,'sets on the old id: ');
   is(tonOf(setsOf(A,OLD)),ton(FLY),'tonnage on the old id: ');
 });

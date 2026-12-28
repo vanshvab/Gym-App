@@ -5,8 +5,8 @@
    «Роби як вважаю за потрібним … буде професійно». What he saw: Assisted Pull Up's real best
    read "13.6 kg × 10", the same figure as a 13.6 kg belt, and its estimate "~0 kg".
 
-   Worked by hand from test/fixtures/real/hevy-ivan-full-anon.csv (bodyweight from
-   hevy-measures-anon.csv), the clock at 12 Apr 2026:
+   Worked by hand from test/fixtures/made/hevy-full.csv (bodyweight from
+   hevy-measures.csv), the clock at 12 Apr 2026:
      Assisted Pull Up: the least help is 13.6 kg, 10 reps, first on 3 May 2025 → −13.6 kg × 10.
        Estimate (Epley, S15; ≤ 10 reps, S16) from 13.6 × 10 on 20 May 2025, bodyweight 88:
        (88 − 13.6) × (1 + 10/30) − 88 = 74.4 × 4/3 − 88 = 99.2 − 88 = +11.2 kg.
@@ -23,9 +23,9 @@
      node test/assisted-signed.test.js                                                        */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const FX=path.join(__dirname,'fixtures','real');
-const CSV=fs.readFileSync(path.join(FX,'hevy-ivan-full-anon.csv'),'utf8');
-const MS=fs.readFileSync(path.join(FX,'hevy-measures-anon.csv'),'utf8');
+const FX=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
+const CSV=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const MS=fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8');
 let pass=0,fail=0;
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
