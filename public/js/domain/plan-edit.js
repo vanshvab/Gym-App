@@ -194,3 +194,55 @@ function planSetNote(m,di,si,note){
   const sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return false;
   sl.note=String(note||'').slice(0,300);return save();
 }
+
+/* ---------- a movement's set types in the plan (Ivan, 28 Dec: «налаштування суперсетів, розминочних … має бути повне
+   налаштування») ----------
+   Warm-up sets: sl.wu is how many the lifter asked for, 0 included; while it has never been set (null) the app decides
+   by its own rule (domain/warmup.js: the first heavy lift of a muscle, when Settings has them on). The ramp's weights
+   are always the app's: a plan has no working weight to take percentages of. */
+/* The warm-up rows this slot will get, as reps: what the lifter set, else what the app's rule would add. */
+function planWarmReps(m,di,si){
+  const d=m&&m.days[di], sl=d&&d.slots[si]; if(!sl)return[];
+  const ex=exById(sl.exId), last=planLast(m,di,si), W=+(sl.startW||(last&&last.sets[0]&&last.sets[0].w)||0);
+  const steps=(W>=WARM_HEAVY_KG?WARM_STEPS_HEAVY:WARM_STEPS_LIGHT).map(s=>s[1]);
+  if(typeof sl.wu==='number')return warmRepsFor(sl.wu,steps);
+  if(!autoWarmOn()||!warmupTargets(d.slots).includes(si))return[];
+  return W>0?warmupRamp(W,ex).map(r=>r.reps):steps;
+}
+/* n warm-up rows from the ramp's steps: the last ones when fewer (the heaviest are the ones that prepare), the first
+   repeated when more. */
+function warmRepsFor(n,steps){
+  const out=steps.slice(Math.max(0,steps.length-n));
+  while(out.length<n)out.unshift(steps[0]);
+  return out;
+}
+const planWarmOwn=(m,di,si)=>{const sl=m&&m.days[di]&&m.days[di].slots[si];return!!sl&&typeof sl.wu==='number'};
+function planSetWarm(m,di,si,n){
+  const sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return false;
+  sl.wu=n==null?null:clamp(Math.round(n),0,SLOT_MAX);
+  return save();
+}
+/* The finisher of a movement: to failure, drop set or myo-reps on its last set or on every set, or none (null, never deleted). */
+function planSetTech(m,di,si,kind,scope){
+  const sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return false;
+  sl.tech=kind&&(MINI_TECH[kind]||kind==='fail')&&finisherFits(kind,sl.exId)?{kind:kind,scope:scope==='all'?'all':'last'}:null;
+  return save();
+}
+/* Supersets: movements of one day that share sl.ss go one after another without rest. A pair is brought next to each
+   other, since a superset is only read from neighbours (ssPattern, session.js). Leaving writes null. */
+function planSsPair(m,di,si,sj){
+  const d=m&&m.days[di]; if(!d||!d.slots[si]||!d.slots[sj]||si===sj)return false;
+  const g=d.slots[sj].ss||d.slots[si].ss||('s'+uid().slice(0,6));
+  d.slots[si].ss=g;d.slots[sj].ss=g;
+  /* the group stands together: every member after the first one moved up behind it */
+  let at=d.slots.findIndex(s=>s.ss===g);
+  for(let i=at+1;i<d.slots.length;i++)if(d.slots[i].ss===g){if(i!==at+1)planMoveSlot(m,di,i,at+1);at++}
+  return save();
+}
+function planSsLeave(m,di,si){
+  const d=m&&m.days[di], sl=d&&d.slots[si]; if(!sl||!sl.ss)return false;
+  const g=sl.ss; sl.ss=null;
+  const left=d.slots.filter(s=>s.ss===g);
+  if(left.length===1)left[0].ss=null;   // a superset of one is no superset
+  return save();
+}

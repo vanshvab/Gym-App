@@ -275,6 +275,8 @@ const LANG_SCREENS=[
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],
   ['plan',          "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"],
+  ['program edit',  "NAV=[{screen:'plans',params:{}},{screen:'planView',params:{id:ST.mesos[0].id}},{screen:'planEdit',params:{id:ST.mesos[0].id}}]"],
+  ['program page',  "NAV=[{screen:'plans',params:{}},{screen:'planView',params:{id:ST.mesos[0].id}}]"],   // one program, looked at first (ui/plan-view.js)
   ['priority muscles', PRIO_SEED+"NAV=[{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"],
   ['swap',          "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"],
   ['new exercise',  "NAV=[];newExSheet({})"],
@@ -303,6 +305,7 @@ const LANG_SHEETS=[
      The fixture's block stands at its last week, so the switch sheet is the
      "finish the block" one; the stop one is drawn by test/plan-switch.test.js. */
   ['plan',          "planSheet(ST.mesos[0].id)"],
+  ['plan: exercise from its page', "NAV=[{screen:'plans',params:{}},{screen:'planView',params:{id:ST.mesos[0].id}}];render();planViewSlot(ST.mesos[0].id,0,0)"],
   ['plan: approach', "planWaySheet(ST.mesos[0].id)"],
   ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planMoveSheet(ST.mesos[0].id)"],
   ['plan: add',     "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planAddSheet(planFolders()[0].id)"],

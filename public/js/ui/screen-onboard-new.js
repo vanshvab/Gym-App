@@ -173,8 +173,8 @@ function obnFrame(o){
 /* ---------- the screens ---------- */
 function viewObNew(){
   const at=obnAt();
-  if(at==='auth')return'<div class="obn">'+uiBack('obnBack()')+obAuth()+'</div>';
-  if(at==='import')return'<div class="obn">'+uiBack('obnBack()')+obImport()+'</div>';
+  if(at==='auth')return'<div class="obn">'+uiBackRow('obnBack()')+obAuth()+'</div>';
+  if(at==='import')return'<div class="obn">'+uiBackRow('obnBack()')+obImport()+'</div>';
   const V={welcome:obnWelcome,sports:obnSports,goal:obnGoal,level:obnLevel,event:obnEvent,place:obnPlace,week:obnWeek,body:obnBody,plan:obnPlan};
   return(V[at]||obnWelcome)();
 }
