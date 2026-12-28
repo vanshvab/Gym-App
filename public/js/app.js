@@ -108,12 +108,14 @@ function viewFor(cur,ob){
     if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='proorder')return viewProOrder();
+    if(cur.screen==='gift')return viewGift(cur.params);           // giving Pro, and opening a gift (ui/screen-gift.js)
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
     if(cur.screen==='planDays')return viewPlanDays();       // the plan on another number of days (ui/plan-days.js)
     if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
     if(cur.screen==='loc')return viewLoc(cur.params);
+    if(cur.screen==='weather')return viewWeather(cur.params);   // the weather for a workout outside (ui/weather.js)
     if(cur.screen==='bpCmp')return viewBpCmp();
     if(cur.screen==='bpCam')return viewBpCam(cur.params);
     if(cur.screen==='bpSort')return viewBpSort();
@@ -127,6 +129,8 @@ function viewFor(cur,ob){
     if(cur.screen==='adminWhy')return viewAdminWhy(cur.params);
     if(cur.screen==='adminData')return viewAdminData(cur.params);
     if(cur.screen==='adminLog')return viewAdminLog(cur.params);
+    if(cur.screen==='adminGive')return viewAdminGive();     // a plan given by the owner (ui/screen-give.js)
+    if(cur.screen==='adminGiveTo')return viewAdminGiveTo(cur.params);
     if(cur.screen==='adminPro')return viewAdminPro();
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
@@ -201,6 +205,10 @@ function viewFor(cur,ob){
     if(cur.screen==='srun')return viewSrun();
     if(cur.screen==='cstart')return viewCardioStart(cur.params);
     if(cur.screen==='cready')return viewCardioReady(cur.params);
+    if(cur.screen==='trn')return viewTrn();
+    if(cur.screen==='ptiles')return viewPtiles();
+    if(cur.screen==='pset')return viewPset();
+    if(cur.screen==='swsets')return viewSwsets();
     if(cur.screen==='breath')return viewBreath();
     if(cur.screen==='slog')return viewSlog(cur.params);
     if(cur.screen==='smhist')return viewSmHist(cur.params);
@@ -226,6 +234,7 @@ function viewFor(cur,ob){
     if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    if(cur.screen==='wipe')return viewWipe();                    // Erase data (ui/screen-wipe.js)
     if(cur.screen==='ownapi')return viewOwnApi();                // the person's own keys (ui/screen-own-api.js)
     if(cur.screen==='ownapiNew')return viewOwnApiNew();
     if(cur.screen==='ownapiKey')return viewOwnApiKey();
@@ -370,6 +379,7 @@ function render(){
   viewPut(V(),tr(html),(BGNOW||TAPKEEP)&&now===was&&TAB===SCREENTAB);
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
+  try{backDock()}catch(e){}          // Back stands in the fixed layer beside the page (ui/kit.js)
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
      opened from a scrolled diary started part-way down and then jumped as
@@ -526,7 +536,8 @@ function renderBg(){
      the background redraw (every few seconds while signed in) would replace
      the player with its placeholder mid-clip. The redraw stays owed; the next
      tap (Back, another screen) draws everything fresh. ui/exercise-video.js */
-  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())){BGOWED=true;return false}
+  /* And so is what is held and dragged (ui/drag-sort.js): it runs once that has landed. */
+  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())||(typeof dragHolds==='function'&&dragHolds())){BGOWED=true;return false}
   /* Typed and not saved: differs from what the screen drew (the Save test, uiDirty). */
   const kept=[];
   document.querySelectorAll('#view input[id],#view textarea[id]').forEach(function(e){
@@ -548,6 +559,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 let THEMENOW=null;
 const THEME_BAR={dark:'#090909',light:'#F2F2F4'};
 function applyTheme(){
+  applyTextSize();             // the letters likewise (ui/text-size.js)
   const t=ST.settings.theme||'', h=document.documentElement;
   if(t===THEMENOW)return;      // every redraw asks (render): only a change is written
   THEMENOW=t;
@@ -609,7 +621,7 @@ try{refreshEstimate()}catch(e){}
 try{
   const broken=ST.sessions.filter(x=>(x.entries||[]).some(e=>!e.exId)).length;
   if(broken&&!ST.settings.brokenImportTold){ST.settings.brokenImportTold=1;save();
-    setTimeout(function(){toast(tr('Тренувань з імпорту без назв вправ')+': '+broken,{kind:'warn',sub:tr('Скасуй той імпорт в «Імпорт і дані» й імпортуй файл ще раз'),action:{label:tr('Відкрити'),fn:function(){TAB='me';NAV=[];render();dataSheet()}}})},1500)}
+    setTimeout(function(){toast(tr('Тренувань з імпорту без назв вправ')+': '+broken,{kind:'warn',sub:t('nd.ioBroken'),action:{label:tr('Відкрити'),fn:function(){TAB='me';NAV=[];go('dataio')}}})},1500)}
 }catch(e){}
 if(CL().token)cloudPush();
 navWrapSheets();   // the sheets that can be drawn again (ui/nav.js)

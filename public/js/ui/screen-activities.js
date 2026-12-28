@@ -119,7 +119,7 @@ function triCard(){
   let h='<div class="sectitle">'+esc(t('acts.triTitle'))+'</div><div class="card">'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
     TRI.map(k=>'<div><span class="triic"'+sportAttr(k)+' aria-hidden="true">'+icon(k,20)+'</span><div class="tiny dim">'+esc(name(k))+'</div>'+
-      '<b class="num" style="font-family:var(--font-display);font-size:22px">'+esc(num(k))+'</b>'+
+      '<b class="num" style="font-family:var(--font-display);font-size:calc(22px + 17px*(var(--ts,1) - 1))">'+esc(num(k))+'</b>'+
       '<span class="tiny dim"> '+esc(t(k==='swim'?'nd.m':'nd.km'))+'</span>'+
       '<div class="tiny dim num">'+esc(t('acts.times',{n:by[k].n}))+'</div></div>').join('')+'</div>';
   h+='<p class="tiny muted" style="margin:12px 0 0">'+
@@ -153,7 +153,9 @@ const REC_NK={sleep:'rec.n_sleep',hrv:'rec.n_hrv',rhr:'rec.n_rhr',stress:'rec.n_
 const recN=k=>k==='bb'?'Body Battery':t(REC_NK[k]);
 const REC_UNITK={hrv:'rec.u_hrv',rhr:'rec.u_rhr',bb:'rec.u_bb',stress:'rec.u_stress'};
 const recUnit=k=>REC_UNITK[k]?t(REC_UNITK[k]):'';
-const REC_V={go:['ok','rec.vGoT','rec.vGoS'],careful:['warn','rec.vCarefulT','rec.vCarefulS'],easy:['bad','rec.vEasyT','rec.vEasyS']};
+/* the wording of the one verdict of the morning, while it waits for the owner's yes (WKO_ON.verdict, domain/one-week.js) */
+const REC_S2={go:'rec.vGoS2',careful:'rec.vCarefulS2',easy:'rec.vEasyS2'};
+const REC_V={go:['ok','rec.vGoT','rec.vGoS'],careful:['warn','rec.vCarefulT','rec.vCarefulS'],easy:['bad','rec.vEasyT','rec.vEasyS'],ill:['bad','rec.vIllT','rec.vIllS']};
 const REC_MODES=[['day','rec.mDay'],['week','rec.mWeek'],['month','rec.mMonth'],['q','rec.mQ']];
 const REC_PREV={week:'rec.prevWeek',month:'rec.prevMonth',q:'rec.prevQ'};
 /* Which period the recovery card shows. The period is the person's choice
@@ -246,7 +248,7 @@ function recoveryCard(date,newest){
   const old=!!(newest&&R.stale), V=REC_V[R.verdict];
   let h='<div class="card rec">'+recAttr([R.date]);
   h+=old?'<div class="recv"><i></i><div><b>'+esc(t('rec.staleT',{date:fmtD(R.date)}))+'</b><span>'+esc(t('rec.staleS',{n:R.age}))+'</span></div></div>':
-    '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(t(V[2]))+'</span></div></div>';
+    '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(R.sets&&R.sets.after<R.sets.before&&R.verdict==='easy'?t('rec.vEasySets',{n:R.sets.after,of:R.sets.before}):t(WKO_ON.verdict&&REC_S2[R.verdict]||V[2]))+'</span></div></div>';
   h+=R.metrics.map(m=>{const lv=old?'':(m.lvl==='bad'||m.lvl==='warn'?m.lvl:'');
     return'<button class="recrow" onclick="recInfo(\''+m.k+'\''+(m.k==='sleep'&&!newest?',\''+R.date+'\'':'')+')"><span class="grow"><span class="recn">'+esc(recN(m.k))+''+uiInfoGlyph()+'</span>'+
       '<small class="'+lv+'">'+(m.man?esc(t('sleepfix.hand'))+' · ':'')+esc(recCmp(m))+'</small></span>'+recSpark(m.series,old?'':m.lvl)+
@@ -502,7 +504,7 @@ function recImproveHtml(P){
 /* The (i) of each reading says the rule the card colours by (F19: Body
    Battery said "below 25 is low" while 25–49 was amber; stress said Garmin's
    bands while How to improve used others; resting pulse said "at night"). */
-const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','rec.i_hrv'],rhr:['rec.n_rhr','rec.i_rhr'],
+const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','ready.hrvText'],rhr:['rec.n_rhr','rec.i_rhr'],
   bb:[null,'rec.i_bb',['rec.i_bbLim','rec.i_bbUsual','rec.i_day']],stress:['rec.i_stressT','rec.i_stress',['rec.i_stressLim','rec.i_day']],
   steps:['rec.n_steps','rec.i_steps',['rec.i_day']]};   // the third: what closes it where the limits are fixed, not one's own usual
 function recInfo(k,date){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?t(x[0]):recN(k))+'</h3><p class="anp" style="margin-top:4px">'+esc(t(x[1]))+'</p>'+

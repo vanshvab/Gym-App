@@ -151,7 +151,7 @@ strings('obn',{
   kvLoad:     ['Weight','Вага'], kvProg:['Progress','Прогрес'], kvRest:['Other exercises','Решта вправ'],
   vMev:       ['The least volume that grows','Найменший обсяг для росту'], vMid:['Middle volume','Середній обсяг'], vProg:['The sets the program is written with','Сети, як написано в програмі'],
   vGrow:      ['Grows weekly','Росте щотижня'], vHold:['Level','Рівний'],
-  vSets:      ['≈ {n} sets','≈ {n} сетів'], vOf:['{n} of {m}','{n} із {m}'],
+  vSets:      [{one:'≈ {n} set',other:'≈ {n} sets'},{one:'≈ {n} сет',few:'≈ {n} сети',many:'≈ {n} сетів',other:'≈ {n} сета'}], vOf:['{n} of {m}','{n} із {m}'],
   vLoad:      ['from {n}% of max','від {n} % максимуму'], vWeightFirst:['Weight first','Спершу вага'], vAsMuscle:['As for muscle growth','Як для росту мʼязів'],
   nothingBack:['For the back you need something to pull on: suspension straps, bands or a table edge.','Для спини потрібне місце, за що потягнути: петлі, гуми або край стола.'],
   focus:      ['Emphasis','Акцент'], focusNone:['No emphasis','Без акценту'], focusHint:['one or two zones','одна або дві зони'],

@@ -211,7 +211,7 @@ function smoClock(r){
   const s=Math.max(0,Math.floor(((r.t1||r.tp||Date.now())-r.t0)/1000)), h=Math.floor(s/3600), m=Math.floor(s/60)%60;
   return(h?h+':'+pad2(m):String(m))+':'+pad2(s%60);
 }
-function smoGo(k){if(cardioOf(k).length)return cardioOpen({mode:k});smoStart(k);go('srun')}
+function smoGo(k){if(cardioOf(k).length)return cardioOpen({mode:k});if(k!=='meditate'&&safetyFirst(()=>smoGo(k)))return;smoStart(k);go('srun')}
 function smoStopNow(){smoStop();haptic('success');render()}
 /* The clock on the running screen moves by itself; nothing is redrawn for it. */
 if(typeof setInterval==='function')setInterval(function(){
@@ -274,9 +274,9 @@ function smoSaveRun(){
   else{o.rpe=+(($('#sr_rpe')||{}).value||0);addAct(smoRecord(r.k,o))}
   uiFormDone('srun:'+r.t0); smoRunClear(); toast(t('smode.saved'),{kind:'ok'}); navBack();
 }
-function smoKeepWatch(){const r=smoRun();if(r)uiFormDone('srun:'+r.t0);smoRunClear();navBack()}
+function smoKeepWatch(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();navBack()}
 function smoDiscard(){
-  confirmSheet(t('smode.discardT'),t('smode.discardB'),t('smode.discardOk'),function(){const r=smoRun();if(r)uiFormDone('srun:'+r.t0);smoRunClear();navBack()});
+  confirmSheet(t('smode.discardT'),t('smode.discardB'),t('smode.discardOk'),function(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();navBack()});
 }
 
 /* ---------- a past session, by hand ---------- */
@@ -304,7 +304,7 @@ uiFormDef('slog',{get title(){return t('smode.pastT')},open:function(f,id){go('s
 uiFormDef('srun',{get title(){const r=smoRun();return r&&r.c?cardioName(r.c.k):t('smode.timer')},open:function(){go('srun')}});
 /* After a draw: the forms keep what is typed (ui/form-draft.js). */
 function smoAfterRender(now){
-  brMount();
+  brMount(); plrMount(); trnMount(); pltMount(); cardioPicsAhead();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   if(now==='slog'&&cur)uiFormDraft('slog:'+((cur.params||{}).k||'other'),'.k-screen');
   if(now==='srun'){const r=smoRun();if(r&&r.t1&&document.getElementById('sr_note'))uiFormDraft('srun:'+r.t0,'.k-screen');cardioCalc()}

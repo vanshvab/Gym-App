@@ -38,7 +38,7 @@ function checkInReasons(c){
   return'<div class="card stack wan-card">'+rows.filter(k=>y[k]).map(k=>{const r=y[k];
     return'<div class="wan-why"><b class="sm">'+esc(t(WAN_L[k]))+'</b><div class="num tiny">'+esc(r.calc)+'</div>'+
     r.text.map(x=>'<div class="tiny muted">'+esc(x)+'</div>').join('')+
-    '<div class="tiny dim">'+r.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</div></div>'}).join('')+'</div>';
+    '<div class="tiny dim">'+esc(dietSrcLine(r.src))+'</div></div>'}).join('')+'</div>';
 }
 /* Too little to measure from: how much is there, when the first number can come, and the two things that bring
    it — never a dead end (Ivan, 22 Dec: «взагалі нічого не дає»). */

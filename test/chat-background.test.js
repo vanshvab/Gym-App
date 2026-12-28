@@ -68,7 +68,9 @@ const settle=pg=>pg.evaluate(async()=>{document.getAnimations().forEach(a=>{try{
   t('every picture of the list is in the repository',pics.length===14&&!gone.length,gone.join(', '));t('none is over 60 KB',!big.length,big.join(', '));
   t('the five there were are still on the list',['plain','dots','lines','plates','dusk'].every(k=>list.some(b=>b.id===k)),list.map(b=>b.id).join());
   const sw=fs.readFileSync(path.join(__dirname,'../public/sw.js'),'utf8');
-  t('the service worker answers them from the store a new version keeps',/startsWith\('\/img\/chatbg\/'\)/.test(sw)&&/\(body\|bring\|chatbg\)/.test(sw),'not in sw.js');
+  /* the worker's own rule, run: which picture goes to the store that outlives a version */
+  const kept=(src,p)=>{const m=/caches\.open\(\/(.+?)\/\.test\(url\.pathname\) \? PICS : CACHE\)/.exec(src);return !!m&&new RegExp(m[1]).test(p)};
+  t('the service worker answers them from the store a new version keeps',/startsWith\('\/img\/chatbg\/'\)/.test(sw)&&kept(sw,'/img/chatbg/dusk-d.webp')&&!kept(sw,'/img/recipes/x.webp'),'not in sw.js');
 
   const run=async(lang,th,vp)=>{
     const wide=vp.width>=768,P=await boot({lang,seed:'lifter',page:{viewport:vp,deviceScaleFactor:SHOTS&&!wide?2:1,isMobile:!wide,hasTouch:!wide,colorScheme:th}});

@@ -51,6 +51,7 @@ const SCREEN_OF={
   'splanSet free':'splanSet','splanSet trail':'splanSet','splanSet c25k':'splanSet','splanSet solo':'splanSet','splanSet base':'splanSet','splan c25k':'splan','splan trail':'splan','splan base':'splan','nd-sport-run-c25k':'viewTrain','splanSet bike':'splanSet','splanSet bike free':'splanSet','nd-sport-bike-day':'viewTrain','splanSet swim':'splanSet','splanSet swim free':'splanSet','nd-sport-swim-day':'viewTrain','splan swim':'splan','splan swim0':'splan',
   'sheet:plan to a start: menu':'splMore','sheet:plan to a start: the long day':'splanWeek','sheet:plan to a start: fast workouts':'splanPro','sheet:plan to a start: its size':'splanTune',   // their choices stand on these screens since 27 Dec
   'sheet:plan to a start: a day of the week':'splWeekTap','sheet:plan to a start: the long one by hand':'splWeekTap','sheet:plan to a start: a free day':'splWeekTap','sheet:plan to a start: how it is counted':'splHow','sheet:plan to a start: counted again':'splAgain',
+  'weather ice':'weather','weather day':'weather','weather swim':'weather','weather first':'weather','weather off':'weather','nd-sport-bike-weather':'viewTrain',   // ui/weather.js
   /* today of a plan on Sport › Run (Ivan, 27 Dec; ui/sport-day-card.js) */
   'nd-sport-run-day':'viewTrain','nd-sport-run-off':'viewTrain','nd-sport-run-done':'viewTrain','sheet:plan today: another way':'spdChange','sheet:plan today: swap':'spdSwapSheet','sheet:plan today: where':'spdPlaceSheet',
   'periods table':'periods','periods lines':'periods','periods week':'periods','periodTune own':'periodTune','periodArea own':'periodArea','periodArea body':'periodArea','periodPick month':'periodPick','periodPick half':'periodPick','periodPick week':'periodPick','periodPick year':'periodPick','sheet:periods: what the chart shows':'periodsWhat','periods run':'periods','periods weight':'periods','periods own':'periods','periods few':'periods','periods short':'periods','periodPick own':'periodPick','periodPick second':'periodPick','periodPick second own':'periodPick','sheet:periods: more':'periodsMore','sheet:periods: how it is counted':'periodsHow',
@@ -70,7 +71,7 @@ const SCREEN_OF={
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
-  'adm-data':'adminData','adm-log':'adminLog','adm-pro':'adminPro','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
+  'adm-data':'adminData','adm-log':'adminLog','adm-pro':'adminPro','adm-give':'adminGive','adm-give-to':'adminGiveTo','adm-give-day':'adminGiveTo','adm-give-mail':'adminGiveTo','sheet:adm give':'adminGiveTo','sheet:adm give about':'adminGive','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
   'adm-push':'adminSec','adm-more':'viewMe','adm-row':'settings','more-friends':'viewMe','more-nofriends':'viewMe','adm-stale':'admin','adm-code':'adminCode',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
@@ -116,13 +117,16 @@ const SCREEN_OF={
   'nd-food-strategy':'viewFood','nd-food-recipes':'viewFood',
   'nd-recipe':'rcp','nd-recipe-two':'rcp','nd-recipe-own':'rcp','nd-recipe-cook':'rcp','nd-recipe-mine':'recipe','nd-recipe-kept':'recipe','nd-recipes-mine':'viewFood','nd-recipes-mine0':'viewFood','nd-recipes-meal':'viewFood','nd-recipes-none':'viewFood','nd-recipes-reset':'viewFood',
   'sheet:recipe meal':'viewFood','sheet:recipe level':'viewFood','sheet:recipe labels':'rcp','sheet:recipe swap':'rcp',
+  /* the volume card over any period and its three sheets (Ivan, 28 Dec; ui/volchart.js, test/vol-seed.js) */
+  'nd-vol radar month':'viewProg','nd-vol radar empty':'viewProg','nd-vol radar kg':'viewProg','nd-vol zones year':'viewProg','nd-vol zones detail':'viewProg','nd-vol first':'viewProg','nd-vol report cols':'weekly',
+  'sheet:vol settings':'viewProg','sheet:vol zones':'viewProg','sheet:vol dates':'viewProg','sheet:vol gym':'viewProg',
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
-  'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio','ownapi keys':'ownapi','ownapi full':'ownapi','ownapi first':'ownapi','ownapi new':'ownapiNew','ownapi key':'ownapiKey',
+  'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio','nd-wipe':'wipe','sheet:erase data':'wipe','ownapi keys':'ownapi','ownapi full':'ownapi','ownapi first':'ownapi','ownapi new':'ownapiNew','ownapi key':'ownapiKey',
   'nd-links':'connect','nd-link':'link','nd-link-on':'link','nd-link-lost':'link',   // one service: ready, connected, its access lost
   'nd-history-bike':'endurHist',
   'nd-doctor':'doctor','nd-doctor-local':'doctor',
-  'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','nd-cal-step':'calEdit','nd-cal-step-typed':'calEdit','nd-cal-step-more':'calEdit','nd-cal-step-lap':'calEdit','nd-cal-edit-more':'calEdit','nd-cal-edit-run':'calEdit','sheet:builder: more':'sbMore','sheet:builder: a step':'calEdit','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-strength':'strength','nd-strength-few':'strength','nd-strength-empty':'strength','sheet:strength: more':'sfcMore','sheet:strength: how it is counted':'sfcInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
+  'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','sheet:send to a watch':'wtSheet','sheet:send to a watch: Garmin asks':'wtGarminAsk','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','nd-cal-step':'calEdit','nd-cal-step-typed':'calEdit','nd-cal-step-more':'calEdit','nd-cal-step-lap':'calEdit','nd-cal-edit-more':'calEdit','nd-cal-edit-run':'calEdit','sheet:builder: more':'sbMore','sheet:builder: a step':'calEdit','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-strength':'strength','nd-strength-rel':'strength','nd-strength-all':'strength','sheet:strength: how the level is counted':'srInfo','nd-strength-few':'strength','nd-strength-empty':'strength','sheet:strength: more':'sfcMore','sheet:strength: how it is counted':'sfcInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
   /* gear (ui/screen-gear.js, GEAR_OPEN) */
   'nd-gear':'gear','nd-gear-none':'gear','nd-gear-in':'viewTrain','nd-gear-off':'viewTrain','nd-gear-bike':'gearItem','nd-gear-shoes':'gearItem','nd-gear-board':'gearItem','nd-gear-new':'gearEdit','nd-gear-set':'gearEdit',
   'nd-gear-kit':'gearKit','nd-gear-part':'gearPart','nd-gear-part-set':'gearPart','nd-gear-swap':'gearSwap','nd-gear-rem':'gearRem','nd-gear-rem-set':'gearRem','nd-gear-old':'gearOld','nd-gear-file':'gearFile','nd-gear-out':'gearOut','nd-gear-all':'gearAll',
@@ -136,6 +140,7 @@ const SCREEN_OF={
   /* a sheet with no function named …Sheet lives on the screen that opens it: a plan half built stands before the
      editor, where a file comes from is a row of the history from files, "⋯" of a friend's card is on More,
      the profile photo is the Profile's, the data on this phone is under the sign-in */
+  'sheet:consent copy':'consentHtml','sheet:consent copy again':'consentHtml','sheet:safety':'safetyFirst',
   'sheet:plan half built':'mesoNew','sheet:save changed day':'finProgSheet',
   'sheet:file from Hevy':'histImport','sheet:file from Garmin':'histImport','sheet:file from another app':'histImport',
   'sheet:friend card menu':'viewMe','sheet:data on this phone':'viewSignin',
@@ -155,6 +160,9 @@ const SCREEN_OF={
   'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun',
   'nd-sport-reset':'viewTrain',   // the walk's step back to Gym after the modes
   'nd-cstart':'cstart','nd-cready':'cready','nd-cready-kind':'cready','nd-cstart-kind':'cstart','nd-cardio-run':'srun','nd-cardio-done':'srun','nd-cardio-disp':'srun',   // cardio started in the app (ui/cardio.js)
+  'nd-trn':'trn','nd-trn-mine':'trn','nd-trn-off':'trn','nd-trn-ride':'srun','nd-trn-none':'trn',   // a trainer and the sensors (ui/trainer.js)
+  'nd-tiles':'srun','nd-tiles-hr':'srun','nd-tiles-big':'srun','nd-ptiles':'ptiles','nd-ptiles-all':'search','nd-tiles-free':'srun','nd-tiles-laps':'srun','nd-tiles-gps':'srun','nd-ptiles-out':'ptiles','nd-tiles-end':'cready',   // the figures of a running workout (ui/play-tiles.js)
+  'nd-cready-plan':'cready','nd-play-end':'cready','nd-cal-pick':'calAdd','nd-play':'srun','nd-play-dist':'srun','nd-play-swim':'srun','nd-swim-rest':'srun','nd-swim-sets':'swsets','nd-swim-end':'srun','nd-pset':'pset','nd-pset-run':'pset','nd-play-done':'srun',   // a planned workout as it is run (ui/step-play.js)
   'nd-breath':'breath','nd-breath-run':'srun','nd-sport-yoga':'viewTrain',   // breathing with a rhythm (ui/breath.js)
   'nd-runbar-fold':'viewFood','nd-runbar-two':'viewFood','nd-runbar':'viewFood',   // the bar back to a running session, over Food
   'nd-slog':'slog',
@@ -228,7 +236,7 @@ const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mod
   'sheet:recipe meal':{tab:'food',mode:'recipes'},'sheet:recipe level':{tab:'food',mode:'recipes'},
   'nd-stats-all':{tab:'prog',mode:'all'},'nd-stats-gym':{tab:'prog',mode:'gym'},'nd-stats-bike':{tab:'prog',mode:'bike'},
   'nd-stats-swim':{tab:'prog',mode:'swim'},'nd-stats-other':{tab:'prog',mode:'other'},
-  'nd-smode-search':{tab:'train',mode:null}};   // the sports picker opens from Sport's edit mode
+  'nd-ptiles-all':{tab:'train',mode:null},'nd-smode-search':{tab:'train',mode:null}};   // the sports picker opens from Sport's edit mode
 function rowFor(key,place){
   const scr=key.split('|')[0], name=SCREEN_OF[scr]||scr;
   const at=OPENED_FROM[scr]||ROOTS[name]||place[name];

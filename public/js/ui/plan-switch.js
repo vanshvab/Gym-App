@@ -166,6 +166,7 @@ function freeSheet(id){
 function freeAgain(id){
   const s=ST.sessions.find(x=>x.id===id); if(!s)return;
   if(ST.draft){planDraftFirst();return}
+  if(safetyFirst(()=>freeAgain(id)))return;               // the workout is filled in below, so it waits here
   const day=freeWorkoutDay(s,''); closeSheet(); beginEmpty();
   day.slots.forEach(sl=>{
     const tk=exTrack(exById(sl.exId)), timed=!trackHasReps(tk), sg=timed?null:suggestLoad(sl.exId,null,0,{}), sets=[];

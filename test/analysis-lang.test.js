@@ -7,8 +7,8 @@
    string the dictionary had never seen.
 
    This draws Progress through the real app (test/probe.js) for three states —
-   the shared lifter fixture (a block three weeks in), the owner's real
-   de-identified Hevy history with his weigh-ins, and a fresh install — in both
+   the shared lifter fixture (a block three weeks in), a full
+   Hevy history with weigh-ins, and a fresh install — in both
    languages, then opens every note's sheet. English must hold no Cyrillic;
    every Ukrainian title and line must be Ukrainian (not left in English).
    An exercise name from an imported file is the person's data and is skipped
@@ -19,7 +19,7 @@ const fs=require('fs'),path=require('path');
 const {boot,must}=require('./probe.js');
 
 const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
-const BW=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8');
+const BW=fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8');
 const CYR=/[Ѐ-ӿ]/;
 
 /* state: code run in the page after boot. */

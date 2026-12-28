@@ -48,11 +48,11 @@
       Missed logs: each first day is left out with the stated chance. The
       forecast is still scored against the period that really came next.
 
-   2. The REAL history in test/fixtures/real (one person, de-identified, with
-      consent). Walked forward: at every first day the forecast is made from
+   2. The Period Calendar FIXTURE (test/fixtures/made, one made-up person).
+      Walked forward: at every first day the forecast is made from
       what was logged up to then and scored against the next first day. Gaps
-      over 90 days are pauses in logging and are not scored. One person is an
-      anecdote, not a rate — it is here because it is real.
+      over 90 days are pauses in logging and are not scored. One made-up person
+      says nothing about women — it is here to run a whole file end to end.
 
    WHAT IS MEASURED
      next period   error in days (forecast − truth): mean absolute error,
@@ -184,9 +184,9 @@ function census(){
     rangeOver7:Math.round(100*wide/N),lutealOver3:Math.round(100*lwide/N),stableShare:Math.round(100*stable/N)};
 }
 
-/* ---------- the real history, walked forward ---------- */
-async function real(){
-  const ROOT=path.join(__dirname,'..','public','js'), FIX=path.join(__dirname,'fixtures','real','period-calendar-deidentified.pc');
+/* ---------- the fixture's history, walked forward ---------- */
+async function fixture(){
+  const ROOT=path.join(__dirname,'..','public','js'), FIX=path.join(__dirname,'fixtures','made','period-calendar.pc');
   if(!fs.existsSync(FIX))return null;
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Error,Promise,Uint8Array,DataView,Blob,Response,TextDecoder,DecompressionStream,isFinite,Infinity,
     loadScript:()=>{throw new Error('the engine is handed in')}};
@@ -212,14 +212,14 @@ async function real(){
 }
 
 (async()=>{
-  const out={file:path.relative(path.join(__dirname,'..'),FILE),people:PEOPLE,census:census(),sim:{},real:null};
+  const out={file:path.relative(path.join(__dirname,'..'),FILE),people:PEOPLE,census:census(),sim:{},fixture:null};
   [1,3,6,12].forEach(k=>{seed=1000+k;out.sim['known'+k]=runSim(k,0,false)});
   seed=2006;out.sim.missed6=runSim(6,0.10,false);
   seed=2012;out.sim.missed12=runSim(12,0.10,false);
   seed=3006;out.sim.lh6=runSim(6,0,true);
   seed=3106;out.sim.pastlh6=runSim(6,0,false,true);
   LONG=true;[1,3,6,12].forEach(k=>{seed=4000+k;out.sim['long'+k]=runSim(k,0,false)});LONG=false;
-  out.real=await real();
+  out.fixture=await fixture();
   if(JSON_OUT){console.log(JSON.stringify(out));return}
   const c=out.census;
   console.log('build: '+out.file+'   people per figure: '+PEOPLE+'\n');
@@ -244,6 +244,6 @@ async function real(){
   block('SIMULATED — 6 known cycles, asked on the day of a positive LH test',out.sim.lh6);
   block('SIMULATED — 6 known cycles with a positive LH test logged in each, asked before any test in this one',out.sim.pastlh6);
   [1,3,6,12].forEach(k=>block('SIMULATED STRESS CASE (not a published distribution) — long, scattered cycles, '+k+' known',{all:out.sim['long'+k].irregular}));
-  if(out.real){console.log('REAL — one de-identified history, walked forward (n '+out.real.forecast.n+' forecasts)');head();
-    row('next period',out.real.forecast);row('  always 28',out.real.always28);row('  median',out.real.median)}
+  if(out.fixture){console.log('FIXTURE — one made-up history, walked forward (n '+out.fixture.forecast.n+' forecasts)');head();
+    row('next period',out.fixture.forecast);row('  always 28',out.fixture.always28);row('  median',out.fixture.median)}
 })();

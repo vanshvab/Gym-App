@@ -192,6 +192,7 @@ function viewAdmin(){
     ],t('admin.overview'));
     const sec=uiList([
       uiRow({label:t('admin.people'),sub:t('admin.peopleSub'),pic:uiPic('crew'),value:fmtNum(o.accounts),chev:1,onclick:"go('adminPeople')"}),
+      uiRow({label:t('give.title'),sub:t('give.sub'),pic:uiPic('key'),chev:1,onclick:"go('adminGive')"}),
       uiRow({label:t('admin.where'),sub:t('admin.whereSub'),pic:uiPic('globe'),chev:1,onclick:"go('adminSec',{s:'locations'})"}),
       uiRow({label:t('admin.sync'),sub:t('admin.syncSub'),pic:uiPic('repeat'),value:o.sync.stuck?fmtNum(o.sync.stuck):'',chev:1,onclick:"go('adminSec',{s:'sync'})"}),
       uiRow({label:t('admin.ai'),sub:t('admin.aiSub'),pic:uiPic('flash'),value:admUsd(o.ai.week.usd),chev:1,onclick:"go('adminSec',{s:'ai'})"}),
@@ -242,8 +243,8 @@ searchDef('admin',{
     if(q.length<2){show('',true);return}
     api('admin/people?q='+encodeURIComponent(q)).then(function(d){
       const rows=(d&&d.people)||[];
-      show(rows.length?uiList(rows.map(admPersonRow)):'<p class="sm muted">'+esc(t('admin.nobody'))+'</p>',true);
-    }).catch(function(){show('<p class="sm muted">'+esc(t('admin.failed'))+'</p>',true)});
+      show(rows.length?uiList(rows.map(admPersonRow)):'<p class="sm muted">'+esc(t('admin.nobody'))+'</p>');
+    }).catch(function(){show('<p class="sm muted">'+esc(t('admin.failed'))+'</p>')});
   }
 });
 
@@ -267,6 +268,7 @@ function viewAdminPerson(p){
     uiRow({label:t('admin.age'),value:c.under18?t('admin.under18'):t('admin.adult')}),
     uiRow({label:t('admin.city'),value:c.city_id?admCity(c.city_id):t('admin.cityNone')})
   ],t('admin.account'));
+  const plan=c.plan?uiList([uiRow({label:t(c.plan.gift?'give.change':'give.title'),rawSub:1,sub:giveNow(c.plan),pic:uiPic('key'),chev:1,onclick:"giveOpen('"+id+"')"})],t('give.plan')):'';
   const feat=uiList([
     consRow('sync',t('admin.cSync')),
     consRow('ai',t('admin.cAi')),
@@ -280,7 +282,7 @@ function viewAdminPerson(p){
     uiRow({label:t('admin.exportRow'),sub:t('admin.exportSub'),pic:uiPic('download'),chev:1,onclick:go('adminWhy',",m:'export'")}),
     uiRow({label:t('admin.whoOpened'),pic:uiPic('clock'),chev:1,onclick:"go('adminLog',{target:'"+id+"'})"})
   ],t('admin.support'));
-  return uiScreen({title:c.name||c.handle,body:uiStack('<p class="muted sm">'+esc(t('admin.cardNote',{h:c.handle}))+'</p>',tiles,acc,feat,sup)});
+  return uiScreen({title:c.name||c.handle,body:uiStack('<p class="muted sm">'+esc(t('admin.cardNote',{h:c.handle}))+'</p>',tiles,plan,acc,feat,sup)});
 }
 
 /* ---------- 4 · the reason, before health data or an export ---------- */
@@ -351,11 +353,11 @@ function viewAdminData(p){
 /* ---------- 5 · the access log ---------- */
 function admLogRow(r){
   const sc=String(r.scope||''), what=sc==='aggregate'?t('admin.sAggregate'):sc==='account'?t('admin.sAccount'):sc==='health'?t('admin.sHealth'):sc==='export'?t('admin.sExport'):/^health:session:/.test(sc)?t('admin.sSession'):sc;
-  const route=String(r.route||''), sec={overview:'admin.overview',growth:'admin.overview',people:'admin.people',locations:'admin.where',sync:'admin.sync',ai:'admin.ai',garmin:'',push:'admin.push',access:'admin.log','pro/items':'admin.pro'}[route];
+  const route=String(r.route||''), sec={overview:'admin.overview',growth:'admin.overview',people:'admin.people',locations:'admin.where',sync:'admin.sync',ai:'admin.ai',garmin:'',push:'admin.push',access:'admin.log','pro/items':'admin.pro','pro/given':'give.title','pro/grant':'give.logGave','pro/revoke':'give.logBack'}[route];
   const who=r.handle?' · @'+r.handle:'';
-  const label=route==='garmin'?ADM_GARMIN:sec?t(sec):sc==='account'?t('admin.card')+who:sc==='export'?t('admin.lExport')+who:t('admin.lHealth')+who;
+  const label=route==='garmin'?ADM_GARMIN:sec?t(sec)+who:sc==='account'?t('admin.card')+who:sc==='export'?t('admin.lExport')+who:t('admin.lHealth')+who;
   const why=r.reason==='request'?t('admin.rReq'):r.reason==='legal'?t('admin.rLaw'):'';
-  return uiRow({label:label,rawSub:1,sub:[admTime(r.at),what,why,r.note||''].filter(Boolean).join(' · '),value:r.n>1?'×'+r.n:''});
+  return uiRow({label:label,rawSub:1,sub:[admTime(r.at),what,why,route==='pro/grant'?giveLogSay(r.note):r.note||''].filter(Boolean).join(' · '),value:r.n>1?'×'+r.n:''});
 }
 function viewAdminLog(p){
   const target=String((p&&p.target)||'').replace(/[^\w-]/g,''), route='access'+(target?'?target='+target:'');

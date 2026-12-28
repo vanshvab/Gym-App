@@ -129,7 +129,8 @@ function sfSets(exId,asOf){
 }
 
 /* ---------- which lifts ---------- */
-/* {main: the lifts with sessions enough for a line, the most trained first, SF_LIFTS at most; more: those on the way} */
+/* {main: the lifts with sessions enough for a line, the most trained first; more: those on the way}. All of them (Ivan, 28 Dec:
+   «а більше вправ»); the screen's switch shows the first SF_LIFTS, its list the others. */
 function sfLifts(asOf){
   const day=asOf||today();
   return stMemo('sfLifts',[day],()=>{
@@ -138,6 +139,6 @@ function sfLifts(asOf){
       new Set((s.entries||[]).filter(en=>en&&workSets(en).some(x=>x.w>0)).map(en=>en.exId)).forEach(id=>{n[id]=(n[id]||0)+1;if(!(last[id]>s.date))last[id]=s.date})});
     const rows=Object.keys(n).filter(sfLiftable).sort((a,b)=>n[b]-n[a]||(last[a]<last[b]?1:last[a]>last[b]?-1:a<b?-1:1)).map(id=>sfLift(id,day));
     const few=r=>r.state==='few'||r.n<LIFT_MIN;
-    return{main:rows.filter(r=>!few(r)).slice(0,SF_LIFTS),more:rows.filter(few).slice(0,SF_LIFTS/2)};
+    return{main:rows.filter(r=>!few(r)),more:rows.filter(few)};
   });
 }

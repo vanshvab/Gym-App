@@ -74,6 +74,8 @@ export const ERASE = [
      subscription is marked to end and the last order page is noted in the same
      transaction; Stripe is told after it (billingClose, below, then the cron). */
   ['billing_subs',     "UPDATE billing_subs SET user_id = 'erased', note = NULL, kill = CASE WHEN source = 'stripe' AND ended_at IS NULL THEN 1 ELSE kill END WHERE user_id = ?1"],
+  /* A gift keeps its money row without the person: the words, the address's hash and the link go. */
+  ['pro_gifts',        "UPDATE pro_gifts SET words = NULL, to_mail = NULL, claim = NULL, giver_id = CASE WHEN giver_id = ?1 THEN 'erased' ELSE giver_id END, to_user = CASE WHEN to_user = ?1 THEN 'erased' ELSE to_user END WHERE giver_id = ?1 OR to_user = ?1"],
   ['billing_closed',   'INSERT OR IGNORE INTO billing_closed (session_id, at) SELECT session_id, CAST(unixepoch() * 1000 AS INTEGER) FROM billing_ids WHERE user_id = ?1 AND session_id IS NOT NULL'],
   ['billing_ids',      'DELETE FROM billing_ids WHERE user_id = ?1'],
   ['ai_weekly',        'DELETE FROM ai_weekly WHERE user_id = ?1'],
@@ -109,6 +111,7 @@ export const ERASE = [
   ['garmin_oauth_flow','DELETE FROM garmin_oauth_flow WHERE user_id = ?1'],
   ['garmin_purges',    'DELETE FROM garmin_purges WHERE user_id = ?1'],
   ['garmin_capture',   'DELETE FROM garmin_capture WHERE user_id = ?1'],
+  ['garmin_workouts',  'DELETE FROM garmin_workouts WHERE user_id = ?1'],
   ['garmin_connections','DELETE FROM garmin_connections WHERE user_id = ?1'],
   ['link_waiting',     'DELETE FROM link_waiting WHERE user_id = ?1'],
   ['link_flow',        'DELETE FROM link_flow WHERE user_id = ?1'],
@@ -134,6 +137,7 @@ export const NOT_PERSONAL = {
   food_fix_shared:  'a product\'s agreed numbers per 100 g, how many agreed and the day; nothing about who (worker/food-fix.js)',
   food_fix_pending: 'a product\'s numbers waiting for agreement under an HMAC of account and product; no user id. An erased account\'s rows are found by recomputing that HMAC (foodFixForget, below) and go in the same batch',
   pro_switch: 'which items of Pro the owner has switched, for everybody; no user id',
+  pro_wait: 'a gift of a plan waiting for an address with no account yet, under an HMAC of that address with a secret key; no user id. Erased at the first sign-in with it, or after 90 days (worker/give.js)',
   pro_switch_log: 'when an item of Pro was switched; no user id',
   billing_events: 'numbers of the notifications from Stripe already handled, so one is not handled twice; no user id',
   billing_closed: 'the number of an order page whose account is gone, until Stripe says it is settled; no user id, no address, nothing about who',

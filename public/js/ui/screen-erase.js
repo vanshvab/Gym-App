@@ -100,5 +100,5 @@ async function eraseConfirm(btn){
      connection it does so at the next start (researchSettle). */
   if(typeof researchRevoke==='function'&&(researchOn()||researchCid(false)))researchRevoke().catch(function(){});
   NAV=[];render();
-  toast(t('account.done'),{kind:'ok'});
+  toast(t('account.done'),{kind:'ok',sub:t('account.doneSub')});
 }

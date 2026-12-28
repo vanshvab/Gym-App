@@ -32,6 +32,11 @@ Node 24. A change in `public/` reaches an app only with the next `npm run sync` 
 - **Safe areas.** The pages already keep clear of them; the page is drawn edge to edge. Android web views older than 140 get
   the room from Capacitor's SystemBars, and the strips behind the clock and the gesture bar take the page's colour (`BarPaint.java`).
 - **The site's own pages** (privacy, terms) open over the app from the site.
+- **Planned workouts on the Apple Watch.** A small plugin of ours (`native/ios/App/App/Watch`, registered in `AppBridge.swift`)
+  hands the week's planned rides, runs and swims to the watch's own Workout app through Apple's WorkoutKit. From iOS 17; on an
+  older iPhone the plugin is not there and neither is the row. The page builds the steps (`domain/watch-workout.js`) and sends
+  the whole list each time; the plugin adds, replaces and takes off by the plan's id. Job `watch` of `native.yml` builds every
+  ready workout with Apple's own types on a Mac (`native/ios/watch-check`). Not seen on a real watch yet.
 
 ## A build in TestFlight
 
@@ -54,6 +59,32 @@ Once, by Ivan (values are typed into Apple and GitHub only, never into a chat or
 Every build after that is one run of the workflow. The key can do much in the Apple account: if it is ever seen by anyone,
 revoke it in the same place and make a new one. The workflow has not been run with real keys yet.
 
+## Bluetooth: a trainer and the sensors
+
+- `native/phone-ble.js` gives the web part `OverhumanShell.ble` (the contract: `docs/team/specs/store-shell.md`) over
+  `@capacitor-community/bluetooth-le`. What is done with it is in `public/js/data/trainer.js`: one list of devices for every screen.
+- iPhone: `NSBluetoothAlwaysUsageDescription` in both languages and the background mode `bluetooth-central`, so a workout goes on
+  with the screen off. App Review asks what the mode is for: a trainer and a heart-rate strap during a workout.
+- Android 12 and later: `BLUETOOTH_SCAN` (never for location) and `BLUETOOTH_CONNECT`; before it Bluetooth needs the location
+  permission. `RideHoldService` is a foreground service of the type `connectedDevice` with a quiet notification, on only while a workout
+  with a device runs. Google Play wants this type declared in the Console, with a short video.
+- Not proven until a phone does it: that the steps change with the screen locked, on either system.
+- On a computer or Android in Chrome the same screens open after one visit to `/?trainer`; the site does not show them otherwise.
+- The release waits for the Bluetooth SIG's answer (`docs/partner-applications.md`).
+
+What to try on a real trainer, about 25 minutes:
+
+1. Update the trainer in its maker's app, then close that app and every other one that may hold the trainer.
+2. Sport > Bike > Trainer and sensors > Find. Turn the pedals. The trainer and the strap: green, with live figures.
+3. Turn Bluetooth off and on: the words change, both come back by themselves.
+4. Start a threshold workout. The watts climb to the target in a few seconds, not in one jerk. Load + and −: they move.
+5. Pause: the pedals are free. Go: the watts come back.
+6. Stop pedalling for 3 seconds: free. Pedal again: they climb.
+7. Unplug the trainer in the middle of a step, plug it in: "connection lost", the clock goes on, the same watts come back.
+8. Lock the phone before a step ends: does the next one start on time?
+9. The switch "Trainer follows the workout" off: free pedals, the watts are still shown.
+10. Finish, save: average watts, pulse, laps and the chart are there. A Garmin watch recording the same ride: one workout, not two.
+
 ## Not done yet, in this order
 
 1. Sign in with Google and with Apple. In the app only the code by letter shows: Google refuses its page inside an app, and
@@ -65,6 +96,6 @@ revoke it in the same place and make a new one. The workflow has not been run wi
 3. Saving and sharing files: a web view does not download, so exports need the phone's share sheet.
 4. Connecting Garmin, Wahoo and the others: the approval page opens in the browser and must come back into the app.
 5. Links `overhuman.app/?add=…` opening the app; notifications (APNs, FCM); Apple Health and Health Connect
-   (plan: `docs/health-store.md`); Bluetooth.
+   (plan: `docs/health-store.md`). Bluetooth is written, see below; it has not met a real device yet.
 6. Store texts, forms, the reviewer's sign-in. The privacy manifest names the one phone function we use that Apple asks a
    reason for (file dates, by the Filesystem plugin); what data we collect is still to be written in it and in the store form.

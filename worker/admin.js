@@ -32,7 +32,7 @@
    or a message (A4): a route that does not exist cannot leak, and the Art. 15
    export withholds them by name. No route here calls an AI provider (A5).
    Nothing here writes anything but the log (A6, read-only; giving someone Pro is
-   worker/billing.js proGrantRoute, behind this gate and in this log); the log itself is
+   worker/give.js, behind this gate and in this log); the log itself is
    append-only: a repeat raises n, the 12-month sweep deletes, erasure removes
    the person and the note, nothing else touches a row.
 
@@ -67,11 +67,13 @@ export const ADMIN = {
   trendDays: 8,             // daily totals drawn on the Active tile: a week and today
   sessions: 10,             // newest sessions listed on a health read
   /* The sync-consent version whose wording tells the person the owner can open
-     their copy when they ask (legal review §2). '1' and '2' are other wordings
-     ('2' is the cycle's own question, data/consent.js); this one and its
-     version come in their own change, after Ivan's yes. Until a consent
-     at this version exists, 'request' opens nobody's data. */
-  syncConsentV: 3,
+     their copy when they ask (legal review §2). No wording in use says so
+     ('1', '2' and '3' speak of other things, data/consent.js), so the number
+     stands far past them all and 'request' opens nobody's data. The wording
+     that does say it comes in its own change, after Ivan's yes, and sets this
+     to its own version; raising CONSENT_V.sync for any other reason must not
+     reach it (test/worker-admin-gate.test.js). */
+  syncConsentV: 1000,
 };
 export const HEALTH_REASONS = ['request', 'legal'];
 
@@ -328,7 +330,7 @@ async function pushSection(env) {
 
 /* 50 accounts, newest first; q matches handle, name or email. The cursor is
    the last row's "created_at:id". */
-async function people(env, url) {
+async function people(env, url, dep) {
   const q = String(url.searchParams.get('q') || '').trim().toLowerCase().slice(0, 80);
   const cur = String(url.searchParams.get('cursor') || '').match(/^(\d{1,15}):([\w-]{1,64})$/);
   const like = '%' + q.replace(/[\\%_]/g, c => '\\' + c) + '%';
@@ -348,13 +350,15 @@ async function people(env, url) {
     id: r.id, handle: r.handle, name: r.name || r.handle, created: r.created_at, last_seen: r.last_seen,
     flags: { sync: !!r.sync, garmin: !!r.garmin, push: (r.push || 0) > 0, ai30: cents(r.ai30) },
   }));
+  /* the page that gives a plan shows the one each person found has now */
+  if (q && url.searchParams.get('plan') && dep.plan) for (const p of list.slice(0, 12)) { const x = await dep.plan(env, p.id); p.plan = { pro: x.pro, tier: x.tier || (x.gift && x.gift.tier) || null, status: x.status }; }
   const last = list[list.length - 1];
   return { people: list, cursor: more && last ? last.created + ':' + last.id : null };
 }
 
 /* The account card (spec 2.2). Metadata only: the synced copy's size and
    revision, never its contents; no photo, no message. */
-async function card(env, id) {
+async function card(env, id, dep) {
   const t = Date.now();
   const u = await env.DB.prepare('SELECT id, handle, name, email, created_at, last_seen FROM users WHERE id = ?1').bind(id).first();
   if (!u) return null;
@@ -390,6 +394,7 @@ async function card(env, id) {
     reports: { by: rep.by || 0, about: rep.about || 0 },
     claude: { grants: mcp.n || 0, last_used: mcp.last || null },
     city_id: city ? city.city_id : null,
+    plan: dep && dep.plan ? await dep.plan(env, id) : null,       // which plan, until when, and the owner's gift (worker/give.js)
   };
 }
 
@@ -497,7 +502,7 @@ export const ADMIN_PATHS = {
 };
 
 /* One entry point for every admin route. The router has already let only the
-   owner through. dep: { readState(env, id), aiLimits(env) }. */
+   owner through. dep: { readState(env, id), aiLimits(env), plan(env, id) }. */
 export async function adminRoute({ env, url, p, body, me, m }, dep) {
   const sec = p.replace(/^admin\//, '');
   const agg = route => logged(env, me, { route, scope: 'aggregate' }, () => SECTIONS[route](env, dep, url));
@@ -508,7 +513,7 @@ export async function adminRoute({ env, url, p, body, me, m }, dep) {
     const id = mm[1];
     try { await adminLog(env, me, { route: 'people/:id', target: id, scope: 'account' }); }
     catch (e) { return fail('admin.log', 500); }
-    const c = await card(env, id);
+    const c = await card(env, id, dep);
     return c ? json(c) : fail('admin.none', 404);
   }
   if ((mm = p.match(ADMIN_PATHS.export))) {
@@ -561,7 +566,7 @@ async function accessLog(env, dep, url) {
 const SECTIONS = {
   overview: (env, dep) => overview(env, dep),
   growth: env => growth(env),
-  people: (env, dep, url) => people(env, url),
+  people: (env, dep, url) => people(env, url, dep),
   locations: env => locations(env),
   sync: env => syncSection(env),
   ai: (env, dep) => aiSection(env, dep),

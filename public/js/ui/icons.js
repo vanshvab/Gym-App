@@ -10,6 +10,25 @@
    icon(name,size,_,strong) returns the markup; an unknown name renders
    nothing rather than a broken box.                                        */
 const ICON={
+"plPace": "<path d=\"m5 6 6 6-6 6M13 6l6 6-6 6\" />",
+"plRoad": "<path d=\"M8 4 4 20M16 4l4 16M12 5v3M12 11v3M12 17v3\" />",
+"plCad": "<path d=\"m7 18 10-12M3.5 18h7M13.5 6h7\" />",
+"plAvg": "<path d=\"M4 15c3 0 3-6 6-6s3 6 6 6 2-3 4-3\" />",
+"plSteps": "<path d=\"M5 20V14M10 20V10M15 20v-7M20 20V6\" />",
+"plTime": "<path d=\"M7 4h10M7 20h10M8 4c0 5 8 11 8 16M16 4c0 5-8 11-8 16\" />",
+"plHill": "<path d=\"m3 19 6-11 4 7 2-3 6 7z\" />",
+"plDay": "<path d=\"M5 5h14v14H5zM12 8.5V12h3\" />",
+"plLap": "<path d=\"M6 21V4M6 5h12l-3 4 3 4H6\" />",
+"plStand": "<path d=\"M4 20h16M7 20l5-12 5 12M9 8h6\" />",
+"plUp": "<path d=\"M12 19V5M6 11l6-6 6 6\" />",
+"plGrip": "<path d=\"M5 9h14M5 15h14\" />",
+"sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4\" />",
+"night": "<path d=\"M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z\" />",
+"cloud": "<path d=\"M7 18.5a4.5 4.5 0 0 1-.4-9 5.6 5.6 0 0 1 10.8 1.2A4 4 0 0 1 17 18.5z\" />",
+"rain": "<path d=\"M7 14.5a4.3 4.3 0 0 1-.4-8.6 5.6 5.6 0 0 1 10.8 1.2 3.8 3.8 0 0 1-.4 7.4\" /><path d=\"m9 16.5-1.5 4M13 16.5l-1.5 4M17 16.5l-1.5 4\" />",
+"thunder": "<path d=\"M7 14.5a4.3 4.3 0 0 1-.4-8.6 5.6 5.6 0 0 1 10.8 1.2 3.8 3.8 0 0 1-.4 7.4\" /><path d=\"m12.8 11.5-3 5h4l-2.6 5\" />",
+"wind": "<path d=\"M3 9h10.5a2.7 2.7 0 1 0-2.6-3.4\" /><path d=\"M3 13h15.3a2.7 2.7 0 1 1-2.6 3.4\" /><path d=\"M3 17h7.5a2 2 0 1 1-1.9 2.6\" />",
+"snow": "<path d=\"M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8\" /><path d=\"m9.5 4 2.5 2 2.5-2M9.5 20l2.5-2 2.5 2\" />",
 "watch": "<rect x=\"6\" y=\"6.5\" width=\"12\" height=\"11\" rx=\"3\" /><path d=\"m8 6.5.7-3A1.3 1.3 0 0 1 10 2.5h4a1.3 1.3 0 0 1 1.3 1l.7 3\" /><path d=\"m8 17.5.7 3a1.3 1.3 0 0 0 1.3 1h4a1.3 1.3 0 0 0 1.3-1l.7-3\" /><path d=\"M20.5 11v2\" />",
 "pulse": "<path d=\"M12 20.5 4 12.3A5.2 5.2 0 0 1 12 5.7a5.2 5.2 0 0 1 8 6.6z\" /><path d=\"M3.5 11.5h4.7l1.8-3 2.7 6 1.8-3h5.9\" />",
 "bag": "<path d=\"M5.6 7.5h12.8a1.5 1.5 0 0 1 1.5 1.4l.7 9.8a2.6 2.6 0 0 1-2.6 2.8H6a2.6 2.6 0 0 1-2.6-2.8l.7-9.8a1.5 1.5 0 0 1 1.5-1.4z\" /><path d=\"M8.5 11V6a3.5 3.5 0 0 1 7 0v5\" />",
@@ -57,6 +76,8 @@ const ICON={
 "note": "<path d=\"M13.5 2.5H7.5A2.5 2.5 0 0 0 5 5v14a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 19V8z\" /><path d=\"M13.5 2.5V6.5A1.5 1.5 0 0 0 15 8h4\" /><path d=\"M9 13h6\" /><path d=\"M9 17h4\" />",
 "sound": "<path d=\"M3 10.5a1 1 0 0 1 1-1h3l4.3-4a.8.8 0 0 1 1.2.6v11.8a.8.8 0 0 1-1.2.6l-4.3-4H4a1 1 0 0 1-1-1z\" /><path d=\"M16 9a4.3 4.3 0 0 1 0 6\" /><path d=\"M18.7 6.2a8.3 8.3 0 0 1 0 11.6\" />",
 "soundoff": "<path d=\"M3 10.5a1 1 0 0 1 1-1h3l4.3-4a.8.8 0 0 1 1.2.6v11.8a.8.8 0 0 1-1.2.6l-4.3-4H4a1 1 0 0 1-1-1z\" /><path d=\"m16.5 9.5 5 5\" /><path d=\"m21.5 9.5-5 5\" />",
+"step": "<path d=\"M6 5.2v13.6a.8.8 0 0 0 1.25.66l9.6-6.8a.8.8 0 0 0 0-1.32l-9.6-6.8A.8.8 0 0 0 6 5.2z\" /><path d=\"M20 5v14\" />",
+"stepback": "<path d=\"M18 5.2v13.6a.8.8 0 0 1-1.25.66l-9.6-6.8a.8.8 0 0 1 0-1.32l9.6-6.8A.8.8 0 0 1 18 5.2z\" /><path d=\"M4 5v14\" />",
 "pause": "<rect x=\"5\" y=\"3.5\" width=\"4.5\" height=\"17\" rx=\"1.5\" /><rect x=\"14.5\" y=\"3.5\" width=\"4.5\" height=\"17\" rx=\"1.5\" />",
 "person": "<circle cx=\"12\" cy=\"4.3\" r=\"2\" /><path d=\"M4.5 8.5c2.5 1 5 1.5 7.5 1.5s5-.5 7.5-1.5\" /><path d=\"M12 10v4.5\" /><path d=\"m8 21.5 4-7 4 7\" />",
 "plate": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" /><circle cx=\"12\" cy=\"12\" r=\"2.2\" /><path d=\"M6.5 12A5.5 5.5 0 0 1 8.5 7.8\" /><path d=\"M17.5 12a5.5 5.5 0 0 1-2 4.2\" />",
@@ -82,6 +103,7 @@ const ICON={
 "up": "<path d=\"m5 15 7-7 7 7\" />",
 "upload": "<path d=\"M12 15.5v-12\" /><path d=\"m7 8 5-5 5 5\" /><path d=\"M3.5 16v2A2.5 2.5 0 0 0 6 20.5h12a2.5 2.5 0 0 0 2.5-2.5v-2\" />",
 "warn": "<path d=\"M10 3.7 2.3 17.5a2.3 2.3 0 0 0 2 3.5h15.4a2.3 2.3 0 0 0 2-3.5L14 3.7a2.3 2.3 0 0 0-4 0z\" /><path d=\"M12 9v4.5\" /><path d=\"M12 17.2h.01\" stroke-width=\"2.5\" />",
+"bscale": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4.5\" /><path d=\"M7.5 11a4.9 4.9 0 0 1 9 0z\" /><path d=\"M12 11l1.4-2.4\" />",
 "weight": "<path d=\"M12 3v18\" /><path d=\"M7.5 21h9\" /><path d=\"M4 5.5h16\" /><path d=\"M5.5 5.5 2.5 13.5a3 3 0 0 0 6 0z\" /><path d=\"M18.5 5.5l-3 8a3 3 0 0 0 6 0z\" />",
 "checkin": "<path d=\"M7.5 2.5v4\" /><path d=\"M16.5 2.5v4\" /><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"17\" rx=\"3\" /><path d=\"M3 10h18\" /><path d=\"m8.8 15.5 2.2 2.2 4.2-4.2\" />",
 "drop": "<path d=\"M12 2.5c3.2 3.9 6.5 7.6 6.5 12a6.5 6.5 0 0 1-13 0c0-4.4 3.3-8.1 6.5-12z\" />",
@@ -97,7 +119,9 @@ const ICON={
 "phoneUp": "<rect x=\"8\" y=\"3\" width=\"8\" height=\"14\" rx=\"2\" /> <path d=\"M11 14.5h2\" /> <path d=\"M4 21h16\" /> <path d=\"M12 17v4\" />",
 "lightEven": "<circle cx=\"12\" cy=\"12\" r=\"3.5\" /> <path d=\"M12 2.5v2\" /> <path d=\"M12 19.5v2\" /> <path d=\"m4.9 4.9 1.4 1.4\" /> <path d=\"m17.7 17.7 1.4 1.4\" /> <path d=\"M2.5 12h2\" /> <path d=\"M19.5 12h2\" /> <path d=\"m4.9 19.1 1.4-1.4\" /> <path d=\"m17.7 6.3 1.4-1.4\" />",
 "samePlace": "<path d=\"M12 21.5c-3.6-4.3-7-7.9-7-12a7 7 0 0 1 14 0c0 4.1-3.4 7.7-7 12z\" /><circle cx=\"12\" cy=\"9.5\" r=\"2.5\" />",
-"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />"
+"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />",
+/* giving Pro (ui/screen-gift.js): a box, its lid, the ribbon down the middle and a bow */
+"gift": "<rect x=\"3.5\" y=\"8\" width=\"17\" height=\"4.5\" rx=\"1.5\" /><path d=\"M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M12 8v12.5\" /><path d=\"M12 8C10.5 4.5 7 4 7 6.3S9.6 8 12 8zM12 8c1.5-3.5 5-4 5-1.7S14.4 8 12 8z\" />"
 };
 /* Sports and scopes for the mode switches (Ivan, 11 Dec: the glass switches carry icons). Our own drawings on the
    24-px grid in the tab bar's line (stroke 2, round caps). gym is the tab bar's own Sport glyph. */

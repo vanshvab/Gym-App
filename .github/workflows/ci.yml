@@ -95,7 +95,33 @@ jobs:
       known: ${{ steps.pick.outputs.known }}
       apt-key: ${{ steps.apt-key.outputs.key }}
     steps:
-      - uses: actions/checkout@v4
+      # Up to three tries, the first two a minute each: a checkout takes 4 s (10
+      # at the 99th percentile, 15 at most), but now and then its git fetch
+      # stands still on one machine while the others fetch the same commit in
+      # seconds: 11 of some 2,660 on 26-28 Dec took 3 to 24 minutes, and one ate
+      # a shard's whole 25 (PR #700). The last try has more room and is red if it
+      # fails. All three check out the same thing.
+      - name: Checkout
+        id: checkout1
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 300          # back to the impact map's commit on main
+          persist-credentials: false
+      - name: Checkout, second try
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 300          # back to the impact map's commit on main
+          persist-credentials: false
+      - name: Checkout, last try
+        if: steps.checkout2.outcome == 'failure'
+        timeout-minutes: 5
+        uses: actions/checkout@v4
         with:
           fetch-depth: 300          # back to the impact map's commit on main
           persist-credentials: false
@@ -229,7 +255,28 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      # Three tries, as in the job plan.
+      - name: Checkout
+        id: checkout1
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout, second try
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout, last try
+        if: steps.checkout2.outcome == 'failure'
+        timeout-minutes: 5
+        uses: actions/checkout@v4
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -353,7 +400,28 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      # Three tries, as in the job plan.
+      - name: Checkout
+        id: checkout1
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout, second try
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout, last try
+        if: steps.checkout2.outcome == 'failure'
+        timeout-minutes: 5
+        uses: actions/checkout@v4
         with:
           fetch-depth: 1
           persist-credentials: false

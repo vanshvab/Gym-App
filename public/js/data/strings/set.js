@@ -35,6 +35,10 @@ strings('set',{
   cycleNo:    ['No cycle', 'Немає циклу'],
   /* Theme, language, units */
   theme:      ['Theme', 'Тема'],
+  text:       ['Text size', 'Розмір тексту'],
+  textStd:    ['Standard', 'Стандартний'],
+  textL:      ['Larger', 'Більший'],
+  textXl:     ['Largest', 'Найбільший'],
   themeSys:   ['System', 'Як у системі'],
   themeDark:  ['Dark', 'Темна'],
   themeLight: ['Light', 'Світла'],

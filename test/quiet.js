@@ -1,7 +1,8 @@
 /* Not a test file: the wait a sweep takes between its steps. A sweep used to give every step a fixed time
    ("reset, 500 ms; open, 450 ms; leave, 900 ms") and spent two thirds of its run asleep. `quiet(page, most)`
    lets the page do what it would have done in those `most` ms, and returns the moment it has:
-     - animations that have an end, frame callbacks and requests run in their own real time and are waited for;
+     - animations that have an end, frame callbacks, requests and a step in the browser's history run in their own
+       real time and are waited for;
      - once none of those is going, a timer the page set that falls due within the `most` ms is run at once,
        the earliest first, and so is whatever it sets in turn that would still have been due in time, counted
        from when its parent was due (the sheet guard's 900 ms look, a 30 ms warm-up loop): nothing is skipped,
@@ -25,6 +26,10 @@ function watching(){
   window.clearTimeout=function(id){q.t.delete(id);return ct.call(window,id)};
   window.requestAnimationFrame=function(f){const id=rf.call(window,function(ts){q.raf.delete(id);return f(ts)});q.raf.add(id);return id};
   window.cancelAnimationFrame=function(id){q.raf.delete(id);return cf.call(window,id)};
+  /* a step back in the browser's history lands in a task of its own, some frames later: in the air until it has */
+  ['back','forward','go'].forEach(function(k){const h=history[k];history[k]=function(){
+    q.net++;let open=true;const done=function(){if(open){open=false;q.net--;window.removeEventListener('popstate',done,true)}};
+    window.addEventListener('popstate',done,true);st.call(window,done,2000);return h.apply(history,arguments)}});
   if(ft)window.fetch=function(){q.net++;const done=function(){q.net--};const p=ft.apply(window,arguments);p.then(done,done);return p};
 }
 async function watch(page){await page.evaluate(watching)}

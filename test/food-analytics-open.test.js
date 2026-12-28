@@ -3,8 +3,8 @@
    Ivan, 22 Dec: «Оця аналітика знизу біля Habits в Food: оці плитки треба зробити слайдером, раз, а по-друге, щоб вони
    відкривалися по кліку на них.» They were a two-by-two grid of cards that did nothing when tapped.
 
-   Real data: the owner's weigh-ins (Hevy export, moved so 25 Oct 2025 is 15 Dec 2026) and his four complete food days of
-   7–10 Dec 2026 laid in turn over 28 days: 2 888, 2 723, 2 823, 2 706 kcal, 2 785 a day on average.
+   The data: weigh-ins of a Hevy export (moved so 25 Oct 2025 is 15 Dec 2026) and the four complete days of the food week
+   laid in turn over 28 days: 2 596, 2 415, 2 538, 2 419 kcal, 2 492 a day on average.
 
      node test/food-analytics-open.test.js                                                                        */
 const {weighins}=require('./real-nutrition.js');
@@ -53,16 +53,16 @@ const KINDS=['exp','trend','bal','goal'];
         seg:document.querySelectorAll('#seg-foodan [role=tab]').length,next:document.querySelectorAll('#view .k-list button.k-row').length,y:scrollY}));
       is(o.nav,[['foodAn',k]],'the screen');is(o.v,was.v,'the figure');ok(/\d/.test(o.v),'no figure: '+o.v);
       ok(o.mean.length>40&&/\d/.test(o.mean),'no sentence with a number: '+o.mean);ok(o.chart,'no chart');is(o.seg,3,'periods');ok(o.next>0,'no next step');is(o.y,0,'opens at its top');
-      await pg.tap('#view .k-back');await settle();
+      await pg.tap(':is(#view,#pinhost) .k-back');await settle();
       const b=await ev(()=>({nav:NAV.length,y:Math.round(scrollY),x:Math.round(document.querySelector('#anstrip').scrollLeft)}));
       is(b.nav,0,'back');ok(Math.abs(b.y-was.y)<=1,'page at '+b.y+', left at '+was.y);ok(Math.abs(b.x-was.x)<=1,'strip at '+b.x+', left at '+was.x);
     });
   }
-  await t('the numbers inside add up: food 2,785 minus expenditure is the balance, and expenditure is the engine\'s',async()=>{
+  await t('the numbers inside add up: food 2,492 minus expenditure is the balance, and expenditure is the engine\'s',async()=>{
     await home();
     const r=await ev(()=>{go('foodAn',{k:'bal'});const q=[...document.querySelectorAll('#view .eqrow b')].map(b=>+b.textContent.replace(/[^\d−-]/g,'').replace('−','-'));
       return{q,e:checkIn().measured}});
-    is(r.q[0],2785,'food by hand');is(r.q[0]-r.q[1],r.q[2],'food − expenditure');is(r.q[1],r.e.tdee,'the engine\'s expenditure');
+    is(r.q[0],2492,'food by hand');is(r.q[0]-r.q[1],r.q[2],'food − expenditure');is(r.q[1],r.e.tdee,'the engine\'s expenditure');
   });
   await t('a longer period changes the chart, never the figure',async()=>{
     await home();
