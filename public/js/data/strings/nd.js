@@ -170,5 +170,5 @@ strings('nd',{
   ioNoteApp:  ['All your data lives only on this phone. Export a copy before you change phones.','Усі дані лежать лише на цьому телефоні. Роби експорт перед зміною телефона.'],
   fullApp:    ['Could not save: the phone’s storage for the app is full','Не вдалося зберегти: місце для застосунку на телефоні заповнене'],
   ioNote:     ['All your data lives only in this browser. Export a copy before you change phones.','Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.'],
-  ioWipe:     ['Erase everything','Очистити все'],
+  ioWipe:     ['Erase data','Стерти дані'],
 });
