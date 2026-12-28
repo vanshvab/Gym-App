@@ -70,7 +70,7 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 ## 🤖 AI in the app
 - `data/ai-coach.js`, `data/ai-limit.js`, `ui/screen-claude.js`, `ui/screen-weekly.js`, `domain/coach.js`, `domain/weekly.js`
 - comparing two periods: `ui/screen-periods.js`, `ui/screen-periods-set.js`, `domain/compare-periods.js`, `domain/compare-sets.js`
-- the plan to a start (run, bike): `ui/screen-start.js`, `domain/start-plan.js`, on `domain/prep.js`
+- the plan to a start (run, bike): `ui/screen-start.js`, `ui/screen-start-set.js`, `domain/start-plan.js`, `domain/start-own.js`, on `domain/prep.js`
 - `worker/ai-coach.js`, `worker/body-ai.js`, `worker/mcp.js`; 🛡 owns `worker/ai-guard.js`
 
 ## 📸 Body, photos, friends
