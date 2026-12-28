@@ -30,8 +30,8 @@ const ctx={console,Math,Object,Array,String,Number,JSON,RegExp};
 vm.createContext(ctx);
 ['domain/muscles.js','domain/catalog.js','domain/exercise-videos.js'].forEach(f=>
   vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f}));
-vm.runInContext('globalThis.__o={CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,EXVID_OWN,exVideo,exVideoUrl,exVideoChannel,exVideoOwn,exVideoOwnSrc,exVideoOwnPoster};',ctx);
-const {CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,EXVID_OWN,exVideo,exVideoUrl,exVideoChannel,exVideoOwn,exVideoOwnSrc,exVideoOwnPoster}=ctx.__o;
+vm.runInContext('globalThis.__o={CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,EXVID_OWN,EXVID_PIC,exVideo,exVideoUrl,exVideoChannel,exVideoOwn,exVideoOwnSrc,exVideoOwnPoster,exVideoPic};',ctx);
+const {CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,EXVID_OWN,EXVID_PIC,exVideo,exVideoUrl,exVideoChannel,exVideoOwn,exVideoOwnSrc,exVideoOwnPoster,exVideoPic}=ctx.__o;
 const byId={};CAT.forEach(e=>byId[e.id]=e);
 
 /* How many movements were verified: 159 on 11 Dec, 206 on 13 Dec (batch 2,
@@ -137,6 +137,17 @@ await t('our own clips: a catalogue movement, both files on disk, a safe file na
   is(exVideoOwnSrc({file:'../x'}),'','a file name that leaves the folder');
 });
 
+await t('our own stills (Ivan, 28 Dec): the seven he looked at, each a catalogue movement with a video, each file on disk',()=>{
+  is(EXVID_PIC.slice().sort(),['s_back_squat','s_barbell_row','s_deadlift','s_lat_pulldown','s_overhead_press','s_pull_up','s_seated_cable_row']);
+  EXVID_PIC.forEach(id=>{
+    ok(byId[id],id+' not in the catalogue');
+    ok(EXVID[id],id+' has no video box to stand in');
+    is(exVideoPic(id),'/media/ex/'+id+'.webp');
+    ok(fs.statSync(path.join(__dirname,'..','public','media','ex',id+'.webp')).size>5000,id+' still missing');
+  });
+  is(exVideoPic('s_cable_lateral_raise'),'');
+});
+
 await t('coverage does not fall: at least '+FLOOR+' of '+CAT.length,()=>{
   const have=CAT.filter(e=>EXVID[e.id]).length;
   console.log('  coverage '+have+'/'+CAT.length);
@@ -232,6 +243,17 @@ for(const lang of ['en','uk']){
     is(await P.page.$$eval('iframe',f=>f.length),0,'no YouTube player');
     is(yt.length,n,'requests to YouTube for our own clip');
     is(await P.page.evaluate(()=>renderBg()),false,'a background redraw leaves our clip playing');
+  });
+  await t(lang+': the lat pulldown box shows our own still under the play button, the channel still named, nothing from YouTube until the tap',async()=>{
+    await P.screen("go('ex',{id:'s_lat_pulldown'});exTabSet('tech')",'.exvid.pic');
+    const n=yt.length;
+    is(await P.page.getAttribute('.exvid.pic .exvid-own','src'),'/media/ex/s_lat_pulldown.webp');
+    await P.page.waitForFunction(()=>{const i=document.querySelector('.exvid.pic .exvid-own');return i&&i.complete&&i.naturalWidth>0},null,{timeout:5000});
+    ok((await P.page.textContent('.exvid.pic .exvid-cap')).includes('Renaissance Periodization'),'channel named');
+    is(yt.length,n,'requests before the tap');
+    await P.page.tap('.exvid.pic .exvid-play');
+    await P.page.waitForTimeout(300);
+    is(await P.page.$$eval('.exvid.pic iframe',f=>f.length),1,'the tap still plays the YouTube clip');
   });
   await t(lang+': a movement with no video draws no box',async()=>{
     await P.screen("go('ex',{id:'s_cable_lateral_raise'});exTabSet('tech')",'.exhead2');

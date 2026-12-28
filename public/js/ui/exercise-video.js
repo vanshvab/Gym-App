@@ -18,7 +18,11 @@ function exVideoHTML(ex){
   const v=ex&&!ex.custom?exVideo(ex.id):null;
   if(!v||!exVideoUrl(v))return '';
   const off=typeof navigator!=='undefined'&&navigator.onLine===false;
-  return '<div class="exvid">'+
+  /* Our own still of the movement (EXVID_PIC) is the face of the box: the mannequin doing it, from our own server,
+     under the play button, until the tap puts YouTube's player over it (Ivan, 13 Dec: with a video, the video alone). */
+  const pic=exVideoPic(ex.id);
+  return '<div class="exvid'+(pic?' pic':'')+'">'+
+    (pic?'<img class="exvid-poster exvid-own" src="'+esc(pic)+'" alt="" decoding="async" loading="lazy">':'')+
     '<button type="button" class="exvid-play'+(off?' off':'')+'" data-id="'+esc(ex.id)+'" onclick="exVideoPlay(this)" '+
       'aria-label="'+esc(t('exvid.play',{name:exShown(ex)}))+'">'+exVideoFace(v,off)+'</button></div>';
 }
