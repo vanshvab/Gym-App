@@ -149,3 +149,12 @@ Slopes (project files sports-real-apps-2026-12-28/). Ivan: «додай все, 
 - On a ready workout's card, Today / Tomorrow that it already stands on read "✓ In the calendar" and open that workout.
 - Not built: a ski / snowboard day summary. Our imports keep no runs, descent or top speed yet (import zone first).
 Tests: test/sport-library-sheet.test.js (42), cardio-start (one-tap start), desk-sport.
+
+## 28 Dec: Form and Fitness right under Start
+
+Ivan, of the form and fatigue chart: «Воно має бути». The tiles (`formTiles`) stood under the last workouts, 1254–2694 px down.
+- `viewEndur`: they stand under Start and logging; with a plan's day card (`sportDay`) under that card, before the days ahead. One place
+  on Bike, Run and Swim; the pair is as tall with a short history as with a full one, so nothing moves when the figures come.
+- The card "What appears, and when" of a short history stayed under the last workouts (`formSoonCard`), in one block with them: on a
+  computer that block is put away, as before (`dksEndPlaces`).
+- Test: `test/form-up.test.js`.
