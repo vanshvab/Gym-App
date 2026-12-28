@@ -12,7 +12,7 @@ import { readBody, readRaw, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
 import { appPreflight, appReadable } from './native.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
-import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
+import { suppLabelRoute } from './supp-lookup.js';
 import { gymFindRoute } from './gym-find.js';
 import { weatherRoute } from './weather.js';
 import { avatarRoute, avatarTables } from './avatar.js';
@@ -667,7 +667,7 @@ function aiContent(prompt, images) {
    The same happened to every short answer (27 Dec: "Look it up", the swap and
    "why" came back empty or shapeless on the live app), so every question asked
    through aiAsk is on the list. The switch for each model: worker/ai-think.js. */
-const AI_NO_THINK = ['import', 'explain', 'swap', 'supp', 'weekly', 'draft'];
+const AI_NO_THINK = ['import', 'explain', 'swap', 'weekly', 'draft'];
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
    the next provider should be tried instead. opt: {model} to ask a fixed
    model instead of the provider's configured one, {images}, {json} to ask
@@ -1805,8 +1805,9 @@ const ROUTES = checkRoutes([
   /* The coach's other AI features (worker/ai-coach.js): each checks its own
      body and reaches a model only through aiAsk(). */
   { method: 'POST', path: 'ai/swap', auth: 'user', handler: async ({ env, body, me }) => swapRoute(env, me, body, AI_DEP) },
-  /* what a supplement or medicine of one's own is, from its name only (worker/supp-lookup.js) */
-  { method: 'POST', path: 'ai/supp-lookup', auth: 'user', handler: async ({ env, body, me }) => suppLookupRoute(env, me, body, AI_DEP) },
+  /* The look-up of a name by AI is gone (Ivan, 24 Dec). An app still open on an older version asks for it: the answer it
+     shows as "not available now", with nothing sent to a model and the name not read. */
+  { method: 'POST', path: 'ai/supp-lookup', auth: 'user', handler: async ({ env }) => json({ off: true, reason: 'gone' }) },
   /* a supplement's label from a photo, Claude only (worker/supp-lookup.js) */
   { method: 'POST', path: 'ai/supp-label', auth: 'user', handler: async ({ env, body, me }) => suppLabelRoute(env, me, body, { aiAskImage, aiImageParts, aiHash: s => aiHash(s), json, bad }) },
   { method: 'POST', path: 'ai/weekly', auth: 'user', handler: async ({ env, body, me }) => weeklyRoute(env, me, body, AI_DEP) },
@@ -2473,17 +2474,19 @@ const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_
 const moving = env => env.MOVE_PAUSE === '1';
 const OWN_PATH = /^\/(api|login|mcp|oauth|\.well-known)(\/|$)/;
 
+const SUPP_CRON = '*/5 * * * *';
 export default {
-  /* Hourly (wrangler.toml [triggers]): the measurement reminders. */
+  /* wrangler.toml [triggers]: every 5 minutes the supplement times and nothing else, every 15 all the rest. */
   async scheduled(event, env, ctx) {
     if (moving(env)) return;
     const origin = env.APP_ORIGIN || 'https://overhuman.app';
     await schemaReady(env);   // the tables of this version first (worker/schema.js)
+    if (event && event.cron === SUPP_CRON) { ctx.waitUntil(runSupps(env, origin)); return; }
     /* The sweep rides along here: spent sign-in rows are useless within a
        minute and neither table should grow for ever. A failure must not
        stop the reminders, which are the reason this runs at all. */
     ctx.waitUntil(Promise.all([
-      runReminders(env, origin), runSupps(env, origin),
+      runReminders(env, origin),
       runPlans(env, origin).catch(e => console.log('plans', e && e.message)),
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),

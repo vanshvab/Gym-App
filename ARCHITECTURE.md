@@ -215,7 +215,7 @@ public/
 | `domain/energy.js` | Доступна енергія: (зʼїдено − тренування понад спокій) / безжирова маса; витрати тренування з годинника, потужності або MET (Compendium 2011, код біля кожного числа); стан тихо / мало даних / мало / триває; виміряні тренування для підлоги калорій (docs/brain-spec.md §5) |
 | `domain/meal-windows.js` | Коли їсти — без міфу про анаболічне вікно |
 | `domain/supplements.js` | Лише добавки з доказами, лише обрані людиною |
-| `domain/supp-safety.js` | Шар безпеки своїх засобів: курований довідник статусів, червоні прапорці й протипоказання класу з джерелами, взаємодії в стеку, надто швидке схуднення. Без жодної дози |
+| `domain/supp-safety.js` | Чим завершується розділ для ліків: повідомлення за 30 днів і ще раз наприкінці, доти перевірка поєднань і щоденник лише для записів, що вже їх мали; потім старі записи для перегляду. Нагадувань не чіпає |
 | `domain/water.js` | Трекер води |
 | `domain/wipe.js` | Види даних, які можна стерти в «Стерти дані»: які поля стану, сховища й фото належать кожному (`wipeState`, `wipeLater`) |
 | `domain/cycle.js` | Cycle forecast: next period, ovulation, fertile window, FIGO notes — from the person's own history |
@@ -344,7 +344,7 @@ public/
 | `worker/body-ai.js` | Оцінка жиру за фото — лише за згодою, лише Claude |
 | `worker/food-fix.js` | Server side of `domain/food-crowd.js`: takes a correction with an opaque token (no account id stored), applies it for everyone once 3 agree, serves `GET food/fix`, owner rollback, daily sweep of old tokens |
 | `worker/retention.js` | The periods `privacy.html` states, kept by the cron for every table that has one: cached AI answers, expired sign-ins and codes, the under-18 note, old planned weeks |
-| `worker/supp-lookup.js` | «Знайти дані» про свій засіб: лише назва йде в Claude, кеш за назвою; будь-яке число у відповіді — відмова |
+| `worker/supp-lookup.js` | Етикетка добавки з фото: лише в Claude, кеш за картинкою; упаковку ліків не читає |
 | `worker/gym-find.js` | «Знайти на карті» зал: лише слова пошуку йдуть в OpenStreetMap (Nominatim), лише на «Пошук», не частіше раз на секунду, кеш 30 днів |
 | `worker/weather.js` | `POST /api/weather`: прогноз MET Norway за заокругленим місцем, спільний кеш на клітинку до `Expires`, далі `If-Modified-Since`; хто питає, туди не йде |
 | `worker/router.js` | Таблиця маршрутів `/api`: кожен маршрут каже `auth` (`public` / `optional` / `user`) і ліміт; `dispatch()` для всіх однаково — сесія → ліміт → тіло → обробник; 404, 405 з `Allow`. Сама таблиця `ROUTES` — у `index.js` |
@@ -402,7 +402,7 @@ public/
 Так #86 (15 грудня) додав `comments` у файл, але не в живу базу, і стрічка казала
 «No connection».
 
-**Cron** (`*/15 * * * *`): нагадування про заміри й добавки, плани, запрошення,
+**Cron** (`*/5 * * * *`): лише нагадування про добавки. **Cron** (`*/15 * * * *`): нагадування про заміри, плани, запрошення,
 тижневий звіт, прибирання `rate_hits` і прострочених OAuth-рядків.
 
 **Два деплої.** Доки домен не переїхав, `overhuman.app` віддає старий акаунт:

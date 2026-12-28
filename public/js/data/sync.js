@@ -1096,6 +1096,8 @@ function syncArrive(user){
 const SYNC_FIELDS=['settings','water','supps','profile',['food','goals'],'food','learn',
   /* The set timer's interval beep, per movement: each value one answer, off (0) included. */
   ['settings','ibeep'],
+  /* The reminder of each supplement and a dose put off (domain/supplements.js): each one answer. */
+  ['supps','rem'],['supps','snz'],
   /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */
   ['settings','cards'],
   /* Learning the app (ui/guide.js): the start card closed, tips off, each tip closed — each key one answer, false included. */

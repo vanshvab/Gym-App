@@ -521,27 +521,19 @@ main{padding-block:8px 44px;
 .soform .sorow>.grow{flex:1 1 0;min-width:0}
 .soform .sodep{margin-top:var(--sp-3)}
 .soform .sotimes{display:flex;flex-direction:column;gap:var(--sp-3)}
-.soform .sotime{display:flex;flex-direction:column;gap:var(--sp-2)}
+.soform .sowhen{display:flex;align-items:flex-start;gap:var(--sp-2)}
+.soform .sowhen .dtf{flex:1 1 0}
+/* what scrolls up goes under a strip of the page's colour, not under the pinned Back; the one button of the bar is as wide as it */
+.k-screen:has(.soform)>.k-head{position:sticky;top:var(--topfree);z-index:18}
+.k-screen:has(.soform)>.k-head::before{content:"";position:absolute;inset:calc(-1 * var(--topfree)) -18px -18px;z-index:-1;background:var(--bg)}
+.k-screen:has(.soform)>.k-bar>.k-btn{flex:1 1 auto}
 .soform .soaddt{align-self:flex-start;padding:0 var(--sp-3)}
 .soform .somsg{margin:0}
 .soform select,.soform textarea{font:inherit}
-/* the lookup's answer and the safety block, under the name */
-.soform .solookrow{display:flex}
-.soform .solook{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-2)}
-.soform .sobadges{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.soform .sobadge{padding:4px 10px;border-radius:6px;background:var(--ctl);font-size:var(--fs-xs);font-weight:600}
-.soform .sobadge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--fg)}
-.soform .sowhat{margin:0}
-.soform .sosafe{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-3);padding:var(--sp-4);border-radius:var(--r-sm);background:var(--ctl)}
-.soform .sosafe ul{margin:var(--sp-1) 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:var(--sp-1)}
-.soform .sosafe-red b{color:var(--bad)}
-.soform .sogrey,.soform .sored{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0}
+/* the diary of an entry from before 24 Dec */
+.soform .sored{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0}
 .soform .sored{color:var(--bad)}
-.soform .sosrc{display:flex;flex-direction:column;gap:var(--sp-1)}
-.soform .sosrc a{min-height:var(--tap);display:flex;align-items:center;color:var(--fg);text-decoration:underline}
 .soform .sofx.red.on{background:var(--bad);color:#fff}
-/* the lookup is a kit row: its icon at the rows' leading inset (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
-.soform .solookrow>.k-list{flex:1 1 auto}
 /* a picker in the form draws its chevron at a kit row's trailing inset, not the browser's, which sat on the edge (Ivan, 20 Dec) */
 .soform select{-webkit-appearance:none;appearance:none;padding-right:calc(var(--sp-4) + 18px);
   /* two strokes drawn with the text shade, so the chevron follows the theme: the kit's "down" at 14 px */
@@ -578,6 +570,29 @@ main{padding-block:8px 44px;
 .soform .soai.low{color:var(--warn)}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
+.soform .sofold summary{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);cursor:pointer;list-style:none}
+.soform .sofold summary::-webkit-details-marker{display:none}
+.soform .sofold summary b{flex:none;max-width:60%;font-weight:500}
+.soform .sofold summary small{flex:1 1 0;min-width:0;text-align:right;font-size:var(--fs-sm);color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soform .sofold summary i{flex:none;display:grid;color:var(--fg-3);transition:transform .2s}
+.soform .sofold[open] summary i{transform:rotate(90deg)}
+.soform .sofold[open] summary small{visibility:hidden}
+.soform .sofoldin{padding:var(--sp-1) var(--sp-4) var(--sp-4)}
+.soform .sofold:not([open])>.sofoldin{display:none}
+.soform .sofoldin>textarea{width:100%}
+.soform .sorem{display:flex;flex-direction:column;gap:var(--sp-3)}
+.soform .sorepn{margin-top:var(--sp-2)}
+.soform .soswitch{position:relative;cursor:pointer;padding:0;border-bottom:0}
+.soform .soswitch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.soform .soswitch:has(input:checked) .sw{background:var(--ok)}
+.soform .soswitch:has(input:checked) .sw::after{transform:translateX(20px)}
+.soform .soswitch:focus-within .sw{outline:2px solid var(--fg);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.soform .sofold summary i{transition:none}}
+.spentl{margin:0 0 var(--sp-2);display:flex;align-items:center;gap:6px}
+.spentn{margin:0 0 var(--sp-3);white-space:pre-wrap;overflow-wrap:anywhere}
+.spsnz{display:flex;flex-direction:column;gap:var(--sp-2);margin:var(--sp-3) 0}
+.spsnz .somsg{margin:0}
+.spentb{margin-top:var(--sp-4)}
 /* Water (ui/screen-water.js), option A (Ivan, 14 Dec: «Цей, але з відкатом назад»): the title and the gear, the
    figure against the goal with what is left, one capsule, one row — two amounts and the back arrow. The capsule is
    the text colour and turns ok at the goal; it grows or shrinks from where it was when a tap changed it
@@ -980,6 +995,38 @@ button.bpslot{font:inherit;padding:0}
 .spfacts>div{padding:12px;border-radius:12px;background:var(--tile-2)}
 .spfacts span{display:block;font-size:var(--fs-xs);color:var(--fg-3)}
 .spfacts b{display:block;margin-top:4px;font-size:var(--fs-md)}
+.spfacts.two{grid-template-columns:repeat(2,1fr)}
+.soform:not(.siform) .soamt{display:flex;flex-direction:column;gap:var(--sp-2)}
+.soform:not(.siform) .sotime{display:flex;flex-direction:column;gap:var(--sp-2)}
+.siform .silead{margin:0 0 var(--sp-3);color:var(--fg-2)}
+.siform .sicard{margin:0;padding:4px 16px}
+.siform .sicard .setinline{min-height:52px;padding:6px 0;gap:8px}
+.siform .sicard .setrow2>span:first-child{margin-bottom:0;font-size:var(--fs-md);color:var(--fg);font-weight:400}
+.siform .sicard .setrow2:not(.setinline)>span:first-child{margin-bottom:8px}
+.siform .sicard .sptimein{width:84px!important;min-width:0;min-height:var(--tap);font-size:var(--fs-md);font-weight:600}
+.siform .sicard .siwide .sptimein,.siform .sicard .souo .sptimein{width:60%!important}
+.siform .sicard .siunit{width:auto;max-width:138px;min-height:var(--tap);padding:6px 32px 6px 12px;border:0;border-radius:9px;background-color:var(--ctl);color:var(--fg);font-size:var(--fs-md)}
+.siform .sicard .sowhen{align-items:flex-start;gap:0}
+.siform .sicard .sowhen .soclear{flex:none;margin-top:4px}
+.siform .sicard .sotime .dtf{border-bottom:0}
+.siform .sicard .sotime .sowhen{border-bottom:1px solid var(--line)}
+.siform .sicard .soaddt{padding:0;margin:0;width:100%;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;min-height:var(--tap);color:var(--fg-2)}
+.siform .soseg label{flex:1 1 0;display:grid;place-items:center;min-height:var(--tap);padding:0 6px;border-radius:9px;font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);text-align:center;position:relative}
+.siform .soseg label.on{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.siform .soseg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
+.siform .soseg label:focus-within{outline:2px solid var(--fg-3)}
+.siform .siwd{margin-top:var(--sp-3)}
+.siform .sicard .sigo{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:var(--fg);font:inherit}
+.siform .sigo small{color:var(--fg-3);font-size:var(--fs-sm)}
+.siform .sicard .sinote{border-bottom:0}
+.siform .sinote textarea{flex:1 1 60%;min-width:0;min-height:var(--tap);max-height:220px;padding:10px 0;border:0;background:none;text-align:right;resize:none;overflow:hidden;font-size:var(--fs-md);line-height:1.4;color:var(--fg)}
+.siform .sinote:focus-within{flex-direction:column;align-items:stretch;gap:0}
+.siform .sinote:focus-within textarea{text-align:left}
+.siform .soover{margin:var(--sp-3) 0 0}
+.silimit{margin:var(--sp-3) 0 0;display:flex;align-items:center;gap:6px}
+.siform .siend{display:flex;justify-content:center;gap:var(--sp-6);margin:var(--sp-3) 0 0}
+.siform .siend .linkbtn{min-height:var(--tap)}
+.siform .siend .danger{color:var(--bad)}
 .sppat{padding:14px 0;border-top:1px solid var(--line)}
 .sppath{display:flex;justify-content:space-between;align-items:baseline}
 .sppath b{font-size:var(--fs-md)}

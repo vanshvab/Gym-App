@@ -3,8 +3,15 @@
    timing and patterns live in sheets behind it, so the card stays a list of
    what to take today and nothing else.                                     */
 
-/* What a supplement is for, beside its dose. */
-const suppOnName=k=>({train:t('supp.on_train'),sleep:t('supp.on_sleep'),recovery:t('supp.on_recovery'),energy:t('supp.on_energy')})[k]||'';
+/* The name in markup: the person's own as typed, the list's in the language. */
+const suppNameH=id=>{const d=suppDef(id), n=suppName(id);return d&&!d.custom&&n===d.n?esc(tr(n)):usr(n)};
+const SUPP_FOOD_K={with:'supp.item.foodWith',without:'supp.item.foodWithout'};
+function suppFoodText(id){const d=suppDef(id), f=((d&&d.custom?d:suppEntryOf(id))||{}).food;return SUPP_FOOD_K[f]?t(SUPP_FOOD_K[f]).toLocaleLowerCase(LOC()):''}
+/* Under a name in the list: how much and when. The person's own once it is theirs, before that what the list starts with. */
+function suppRowText(d){
+  const x=suppEntryOf(d.id);
+  return[suppDoseText(d.id),x&&(x.auto===false||suppChanged(d.id))?suppSlots(x).join(', '):t(SUPP_AT_K[d.at]),suppFoodText(d.id)].filter(Boolean).join(' · ');
+}
 function suppCard(){
   const mine=suppMine();
   if(!mine.length)
@@ -26,7 +33,7 @@ function suppCard(){
     const def=suppDef(x.id), tk=suppTaken(x.id,d), late=isNow&&tk==null&&hm(x.time)!=null&&now>hm(x.time)+60, off=ahead?' disabled':'';
     h+='<div class="sprow'+(tk===true?' on':'')+'">'+
       '<span class="sptime num'+(late?' late':'')+'">'+esc(x.time)+'</span>'+
-      '<button class="spname" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(def.custom?def.n:tr(def.n))+'</b><span>'+esc(suppCardSub(x,d))+'</span></button>'+
+      '<button class="spname" onclick="suppDetail(\''+x.id+'\')"><b>'+suppNameH(x.id)+'</b><span>'+esc(suppCardSub(x,d))+'</span></button>'+
       /* Skipped | Taken as one segmented pair; only the answer given lights up
          (Ivan, 20 Dec, variant B: «мені подобається він»). */
       '<div class="spseg" role="group" aria-label="'+esc(t('supp.card.answer'))+'">'+
@@ -39,16 +46,15 @@ function suppCard(){
     h+='<button class="spwarn" onclick="suppOwn(\''+c.id+'\')">'+icon('warn',14)+'<span>'+
       esc(st.left<=0?t('supp.card.out',{name:c.n}):t('supp.card.low',{name:c.n,n:st.days}))+'</span></button>';
   });
-  /* a red-flag symptom ticked today, two of a kind, losing weight fast */
+  /* the old functions, only for the entries that had them and only until the notice has run out (domain/supp-safety.js) */
   suppCustom().forEach(function(c){
     if(suppFxRed(c.id,d).length)h+='<button class="spwarn" onclick="suppOwn(\''+c.id+'\')">'+icon('warn',14)+'<span>'+esc(t('supp.card.red',{name:c.n}))+'</span></button>';
   });
   suppStackNotes().forEach(function(n){
     h+='<div class="spwarn">'+icon('warn',14)+'<span>'+esc(t(n.k==='dupGlp1'?'supp.stack.dupGlp1':'supp.stack.hypoMix',{names:n.names.join(', ')}))+'</span></div>';
   });
-  const fast=suppFastLoss();
-  if(fast)h+='<div class="spnote"><b class="sm">'+esc(t('supp.fast.t',{pct:fmtNum(fast.pct,{maximumFractionDigits:1})}))+'</b><span class="tiny dim">'+
-    esc(fast.protein?t('supp.fast.p',{g:fast.protein}):t('supp.fast.p0'))+'</span></div>';
+  if(suppOldOn())h+='<button class="spwarn spold" onclick="suppOldNotice()">'+icon('info',14)+'<span>'+
+    esc(suppOldEnd()?t('supp.old.cardOn',{d:suppOldDay()}):t('supp.old.card'))+'</span>'+icon('fwd',14)+'</button>';
   const notes=suppNotes().filter(n=>n.k==='warn');
   if(notes.length)h+='<button class="spwarn" onclick="suppPick()">'+icon('warn',14)+'<span>'+esc(tr(notes[0].t))+(notes.length>1?' · +'+(notes.length-1):'')+'</span></button>';
   h+='<div class="spfoot"><button class="btn sm grow" onclick="suppPatterns()">'+icon('trendUp',16)+esc(t('supp.card.patterns'))+'</button>'+
@@ -58,8 +64,9 @@ function suppCard(){
 /* Under the name: the dose, how many of today's doses are in, and for an
    injection that rotates, the site the next one goes to. */
 function suppCardSub(x,d){
-  const id=x.id, k=suppSlots(x).length, parts=[suppDoseText(id)].concat(suppIngLine(suppDef(id)));
+  const id=x.id, k=suppSlots(x).length, parts=[suppDoseText(id),suppFoodText(id)].concat(suppIngLine(suppDef(id)));
   if(k>1)parts.push(t('supp.card.of',{done:suppDoneCount(id,d),n:k}));
+  const z=suppSnz(id,d); if(z&&d===today()&&suppTaken(id,d)==null)parts.push(t('supp.snz.card',{t:z.at}));
   const site=suppNextSite(id); if(site&&suppTaken(id,d)!==true)parts.push(t('supp.card.site',{s:t(SO_K.site[site])}));
   return parts.filter(Boolean).join(' · ');
 }
@@ -81,20 +88,24 @@ function suppPick(){
   if(notes.length)h+='<div class="spnotes">'+notes.map(n=>'<div class="spnote '+n.k+'"><b>'+esc(tr(n.t))+'</b><span>'+esc(tr(n.p))+'</span></div>').join('')+'</div>';
   SUPP_G.forEach(function(g){
     h+='<div class="setsec">'+esc(tr(g[1]))+'</div><div class="menu">';
-    SUPPS.filter(x=>x.g===g[0]).forEach(function(x){
+    SUPPS.filter(x=>x.g===g[0]&&(suppOffered(x)||suppHas(x.id))).forEach(function(x){
       const on=suppHas(x.id);
-      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(tr(suppTx(x.dose)))+' · '+esc(suppOnName(x.on))+'</span></button>'+
+      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+suppNameH(x.id)+'</b><span>'+esc(suppRowText(x))+'</span></button>'+
         '<button class="sptog" aria-pressed="'+on+'" aria-label="'+esc(t(on?'supp.pick.remove':'supp.pick.add'))+'" onclick="suppToggle(\''+x.id+'\')">'+icon(on?'check':'plus',18)+'</button></div>';
     });
     h+='</div>';
   });
-  /* The person's own: anything else, a prescription, a peptide. */
-  h+='<div class="setsec">'+esc(t('supp.pick.own'))+'</div><div class="menu">'+
+  if(suppMinor())h+='<p class="tiny dim" style="margin:8px 0 0">'+esc(t('supp.pick.young'))+'</p>';
+  /* The person's own: anything else, under any name; and an entry that left the ready list. */
+  const oldRow=mine.map(x=>suppDef(x.id)).filter(d=>d.old).map(d=>'<div class="sppick"><button class="grow spinfo" onclick="suppDetail(\''+d.id+'\')"><b>'+esc(tr(d.n))+'</b><span>'+esc(tr(suppDoseText(d.id)))+'</span></button>'+
+      '<button class="sptog" aria-pressed="true" aria-label="'+esc(t('supp.pick.delete'))+'" onclick="suppDropAsk(\''+d.id+'\')">'+icon('trash',16)+'</button></div>').join('');
+  h+='<div class="setsec">'+esc(t('supp.pick.own'))+'</div><div class="menu">'+oldRow+
     suppCustom().map(x=>'<div class="sppick"><button class="grow spinfo" onclick="suppOwn(\''+x.id+'\')"><b>'+esc(x.n)+'</b><span>'+esc([suppDoseText(x.id),suppSchedText(x.id)].filter(Boolean).join(' · '))+'</span></button>'+
       '<button class="sptog" aria-pressed="true" aria-label="'+esc(t('supp.pick.delete'))+'" onclick="suppDropAsk(\''+x.id+'\')">'+icon('trash',16)+'</button></div>').join('')+
     '<button class="spadd" onclick="suppOwn()">'+icon('plus',16)+esc(t('supp.own.addBtn'))+'</button>'+
     /* straight to the camera: the same screen, the label read into it (Ivan, 20 Dec) */
-    '<button class="spadd" onclick="suppOwnScan()">'+icon('camera',16)+esc(t('supp.scan.btn'))+'</button></div>';
+    (SUPP_AI.label?'<button class="spadd" onclick="suppOwnScan()">'+icon('camera',16)+esc(t('supp.scan.btn'))+'</button>':'')+
+    (suppFxDays().length?'<button class="spadd" onclick="suppOldRecords()">'+icon('diary',16)+esc(t('supp.old.records'))+'</button>':'')+'</div>';
   /* The hours are My day's (Settings → My day); here only a summary that
      leads there, and this list's own switch. */
   h+=dayLinkRow()+'<div class="card setcard">'+
@@ -104,48 +115,155 @@ function suppPick(){
     suppMedNote();
   sheet(h);
 }
-function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()}
+/* Taken off the list at once while nothing of the person's is on it; what they set or wrote is asked about first. */
+function suppToggle(id){
+  const x=suppEntryOf(id), go=function(){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()};
+  if(x&&(suppChanged(id)||x.note))suppReadyAsk(id,go);else go();
+}
+function suppReadyAsk(id,yes){const x=suppEntryOf(id);confirmSheet(t('supp.drop.title',{name:x&&x.name||tr(suppDef(id).n)}),t('supp.drop.body'),t('supp.pick.delete'),yes)}
 function suppAnchor(k,v){if(hm(v)==null)return;suppState()[k]=v;suppReanchor();save();suppPick();render();suppSync()}
 function suppRemindS(v){suppRemindSet(v==='1');save();suppPick();suppSync()}
-function suppDropAsk(id){const d=suppDef(id);confirmSheet(t('supp.drop.title',{name:d?d.n:''}),t('supp.drop.body'),t('supp.pick.delete'),function(){suppDropCustom(id);save();suppPick();render();suppSync()})}
+function suppDropAsk(id){const d=suppDef(id);confirmSheet(t('supp.drop.title',{name:d?(d.old?tr(d.n):d.n):''}),t('supp.drop.body'),t('supp.pick.delete'),function(){if(d&&d.old)suppRemove(id);else suppDropCustom(id);save();suppPick();render();suppSync()})}
 /* The names of what is taken, on a locked phone: only on the person's own yes (Ivan, 24 Dec: «теж виправляй»). The
    server is told and builds the notification without them otherwise (worker/push.js suppMsg). */
 function suppNamesOn(){return ST.settings.suppNames===true}
-function suppNamesSet(v){ST.settings.suppNames=v==='1';save();suppSync()}
+function suppNamesSet(v){ST.settings.suppNames=v==='1';suppRemShowAll();save();suppSync()}
 function suppNamesS(v){suppNamesSet(v);suppPick()}
 
-/* What it is, before choosing it. */
+/* What it is, before choosing it; one already chosen opens as the person's own card. */
 function suppAbout(id){
   const d=suppDef(id); if(!d)return;
-  const on=suppHas(id);
+  if(suppHas(id)){suppItemOpen(id);return}
   sheet('<h3>'+esc(tr(d.n))+'</h3>'+
-    '<div class="spfacts"><div><span>'+esc(t('supp.fact.dose'))+'</span><b>'+esc(tr(suppTx(d.dose)))+'</b></div><div><span>'+esc(t('supp.fact.ideal'))+'</span><b class="num">'+suppIdeal(id)+'</b></div>'+
-    '<div><span>'+esc(t('supp.fact.effect'))+'</span><b>'+esc(t(d.effect==='acute'?'supp.fact.acute':'supp.fact.chronic'))+'</b></div></div>'+
-    '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr(suppTx(d.why)))+'</p>'+
-    '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(suppTx(d.tip)))+'</p>'+
-    '<button class="btn block '+(on?'':'primary')+'" style="margin-top:16px" onclick="suppToggle(\''+id+'\')">'+esc(t(on?'supp.pick.remove':'supp.pick.add'))+'</button>'+
+    '<div class="spfacts two"><div><span>'+esc(t('supp.fact.dose'))+'</span><b>'+esc(suppStartText(d))+'</b></div><div><span>'+esc(t('supp.fact.time'))+'</span><b class="num">'+suppIdeal(id)+'</b></div></div>'+
+    '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(suppTx(suppOf(d,'why')))+'</p>'+suppLimitHtml(d)+
+    '<button class="btn block primary" style="margin-top:16px" onclick="suppToggle(\''+id+'\')">'+esc(t('supp.pick.add'))+'</button>'+
     '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(t('supp.about.back'))+'</button>'+
     suppMedNote());
 }
+/* The one line of a limit, and what else is known behind its (i): on a card not chosen yet it opens in the same sheet. */
+function suppLimitHtml(d){
+  const f=suppFact(d), more=suppTx(suppOf(d,'tip'))||suppYoung(d);
+  const line=f&&f.k==='max'?t('supp.item.limit',{v:f.v}):more?t('supp.item.know'):''; if(!line)return'';
+  return'<p class="tiny dim silimit">'+esc(line)+' '+uiInfo({label:t('supp.item.know'),onclick:"suppFacts('"+d.id+"')"})+'</p>';
+}
+function suppFacts(id){
+  const d=suppDef(id), f=suppFact(d), src=suppOf(d,'src'), p=x=>x?'<p class="sm" style="margin:10px 0 0;color:var(--fg-2)">'+esc(x)+'</p>':'';
+  sheet('<h3>'+suppNameH(id)+'</h3>'+p(suppTx(suppOf(d,'tip')))+p(f&&f.k==='max'?t('supp.item.limit',{v:f.v}):'')+p(suppYoung(d)?suppTx(suppOf(d,'note')):'')+p(src?t('supp.src.of',{s:t(src)}):'')+
+    (suppHas(id)?'':'<button class="linkbtn" style="display:block;margin:16px auto 0" onclick="suppAbout(\''+id+'\')">'+esc(t('supp.about.back'))+'</button>'));
+}
 /* Not medical advice — the same sentence wherever a dose is shown or typed. */
 function suppMedNote(){return'<p class="tiny dim spmed">'+esc(t('supp.note.medical'))+'</p>'}
-/* One of mine: time, dose, which days. */
-function suppDetail(id){
-  const d=suppDef(id), x=suppMine().find(y=>y.id===id); if(!d||!x)return;
-  if(d.custom){suppOwn(id);return}
-  const ideal=suppIdeal(id);
-  sheet('<h3>'+esc(tr(d.n))+'</h3>'+
-    (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(tr(suppTx(d.why)))+'</p>':
-      '<p class="tiny dim" style="margin:0 0 6px">'+esc(t('supp.detail.ownNote'))+'</p>')+
-    '<div class="card setcard" style="margin-top:10px">'+
-    dtField('sp_time',{kind:'time',value:x.time,label:t('supp.detail.time'),onpick:v=>{suppSet(id,{time:v});save();render();suppSync()}})+
-    (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+t('supp.detail.idealAt',{time:'<b class="num">'+ideal+'</b>',tip:esc(tr(suppTx(d.tip)))})+
-      (x.auto===false&&x.time!==ideal?' <button class="linkbtn" onclick="suppSet(\''+id+'\',{auto:true});save();suppDetail(\''+id+'\');render();suppSync()">'+esc(t('supp.detail.restore'))+'</button>':'')+'</p>':'')+
-    '<label class="setrow2 setinline"><span>'+esc(t('supp.fact.dose'))+'</span><input type="text" class="sptimein" value="'+esc(suppTx(x.dose||''))+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
-    pillRow(t('supp.detail.when'),[['all',t('supp.detail.daily')],['train',t('supp.detail.train')]],x.days,'suppDaysS_'+id.replace(/[^a-z0-9_]/gi,''))+
-    '</div><button class="btn block" style="margin-top:14px" onclick="closeSheet()">'+esc(t('supp.detail.done'))+'</button>');
-  window['suppDaysS_'+id.replace(/[^a-z0-9_]/gi,'')]=function(v){suppSet(id,{days:v});save();suppDetail(id);render();suppSync()};
+function suppDetail(id){const d=suppDef(id);if(!d||!suppHas(id))return;if(d.custom)suppEntry(id);else suppItemOpen(id)}
+/* ---------- one of the ready list ----------
+   Ivan, 28 Dec: «воно має не відрізнятися від того, що є зараз. Просто що має максимально бути кастомізовано». The card he
+   knows — a line of what it is, then rows with the name on the left and the value on the right — and every value is typed
+   over. It takes typing, so it is a screen with the draft layer and a Save that comes when something changed. Rules:
+   domain/supplements.js. */
+function suppItemOpen(id){
+  if(!suppDef(id))return;
+  SO_ID=id;SO_OPEN={};if(SHEET)closeSheet();
+  go('suppItem',{id:id});uiFormDraft('si:'+id,'.k-screen');soSync();
 }
+uiFormDef('si',{get title(){return t('supp.title')},open:function(f,id){const k=String(id||'').slice(3);if(suppDef(k))suppItemOpen(k)}});
+/* An amount and its measure: a number typed (a comma, 1/2 and ½ are fine), the unit, and a word of one's own. */
+function soAmtHtml(k,a,o){
+  o=o||{};
+  return'<div class="soamt"><div class="sorow">'+soField('so_amt'+k,o.label||t('supp.item.amtE'),a?soNumTxt(Math.round(a.amount*1000)/1000):'',{mode:'decimal',cls:'grow',place:o.place,sync:1})+
+    '<label class="k-field grow"><span class="k-flabel">'+esc(t('supp.own.unit'))+'</span><select id="so_unit'+k+'" onchange="soSync();uiDirty(this)">'+
+      SUPP_UNITS.map(u=>'<option value="'+u+'"'+((a?a.unit:o.unit||'mg')===u?' selected':'')+'>'+esc(t(SO_K.unit[u]))+'</option>').join('')+'</select></label></div>'+
+    '<div class="souo'+(a&&a.unit==='own'?'':' sohide')+'">'+soField('so_uo'+k,t('supp.item.uo'),a?a.uo||'':'',{max:20,place:t('supp.item.uoPh'),sync:1})+'</div></div>';
+}
+function soAmtRead(root,k){
+  const v=id=>{const e=root.querySelector('#'+id+k);return e?e.value:''}, n=suppNum(v('so_amt'));
+  return n==null?null:{amount:n,unit:v('so_unit')||'mg',uo:v('so_uo').trim()};
+}
+/* The hours of the day, each after the first with its own amount if it differs. */
+function soTimesHtml(times,amts,unit){
+  let h='';
+  for(let i=0;i<SO_TIMES;i++)h+='<div class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'">'+
+    soWhen('so_t'+i,'time',i?t('supp.own.timeN',{n:i+1}):t('supp.own.time'),times[i]||'',i?{clear:t('supp.own.timeX',{n:i+1})}:null)+
+    (i?soAmtHtml('_'+i,(amts||[])[i]||null,{label:t('supp.item.amtN'),place:t('supp.item.same'),unit:unit}):'')+'</div>';
+  return h+'<button type="button" class="k-btn ghost soaddt'+(times.length>=SO_TIMES?' sohide':'')+'" onclick="soMoreTime()">'+icon('plus',16)+esc(t('supp.own.addTime'))+'</button>';
+}
+/* {times, amts} of the hours that are shown. */
+function soTimesRead(root){
+  const l=[...root.querySelectorAll('.sotime:not(.sohide)')].map(r=>({t:r.querySelector('.sowhen input').value,a:+r.dataset.i?soAmtRead(root,'_'+r.dataset.i):null})).filter(x=>x.t);
+  return{times:l.map(x=>x.t),amts:l.map(x=>x.a)};
+}
+/* One row of the card: its name, and the fields on the right. */
+const siRow=(label,html,cls,attr)=>'<div class="setrow2 setinline'+(cls?' '+cls:'')+'"'+(attr||'')+'><span>'+esc(label)+'</span>'+html+'</div>';
+const siIn=(id,v,label,o)=>'<input type="text" class="sptimein" id="'+id+'" autocomplete="off" aria-label="'+esc(label)+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+' maxlength="'+(o.max||8)+'" placeholder="'+esc(o.place||'')+'" value="'+esc(v)+'" oninput="soSync();uiDirty(this)" onchange="uiDirty(this)">';
+const siSel=(id,items,cur,label)=>'<select class="siunit" id="'+id+'" aria-label="'+esc(label)+'" onchange="soSync();uiDirty(this)">'+items.map(o=>'<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
+function siAmt(k,label,a,o){
+  const say=o.say||label;
+  return'<div class="soamt">'+siRow(label,siIn('so_amt'+k,a?soNumTxt(Math.round(a.amount*1000)/1000):'',say,{mode:'decimal',place:o.place})+
+      siSel('so_unit'+k,SUPP_UNITS.map(u=>[u,t(SO_K.unit[u])]),a?a.unit:o.unit,t('supp.own.unit')))+
+    siRow(t('supp.item.uo'),siIn('so_uo'+k,a?a.uo||'':'',t('supp.item.uo'),{max:20,place:t('supp.item.uoPh')}),'souo'+(a&&a.unit==='own'?'':' sohide'))+'</div>';
+}
+/* Radios that look like the card's own switch of two or three. */
+function siSeg(name,items,cur,label){
+  return'<div class="setrow2"><span>'+esc(label)+'</span><div class="seg soseg" role="radiogroup" aria-label="'+esc(label)+'">'+items.map(it=>
+    '<label class="sochip'+(it[0]===cur?' on':'')+'"><input type="radio" name="so_'+name+'" id="so_'+name+'_'+it[0]+'" value="'+it[0]+'"'+(it[0]===cur?' checked':'')+' onchange="soSync();uiDirty(this)">'+esc(it[1])+'</label>').join('')+'</div>';
+}
+function siGrow(e){e.style.height='';e.style.height=e.scrollHeight+'px'}
+function viewSuppItem(p){
+  const id=p&&p.id, d=suppDef(id), x=suppEntryOf(id); if(!d||!x)return'';
+  SO_ID=id;
+  setTimeout(function(){const top=NAV.length?NAV[NAV.length-1]:null, key='si:'+id;
+    if(!top||top.screen!=='suppItem'||!document.querySelector('.siform'))return;
+    if(!(FORMNOW&&FORMNOW.id===key)&&formDraftOf(key))uiFormDraft(key,'.k-screen');soSync()},0);
+  const a=suppAmt(id,0), st=suppStart(d), times=suppSlots(x), wd=t('supp.own.wdShort').split(',');
+  let hours='';
+  for(let i=0;i<SO_TIMES;i++)hours+='<div class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'">'+
+    soWhen('so_t'+i,'time',i?t('supp.own.timeN',{n:i+1}):t('supp.own.time'),times[i]||'',i?{clear:t('supp.own.timeX',{n:i+1})}:null)+
+    (i?siAmt('_'+i,t('supp.fact.amt'),(x.amts||[])[i]||null,{say:t('supp.own.timeN',{n:i+1})+', '+t('supp.item.amtN'),place:t('supp.item.same'),unit:a?a.unit:'mg'}):'')+'</div>';
+  const body=(d.why?'<p class="sm silead">'+esc(suppTx(suppOf(d,'why')))+'</p>':'')+
+    '<div class="card setcard sicard">'+
+      siAmt('',t('supp.fact.amt'),a,{place:a?'':x.dose?suppDoseOn(d,x.dose):suppStartText(d),unit:st&&st.u||(/^(citrulline|betaalanine|omega3)$/.test(id)?'g':'mg')})+
+      hours+'<button type="button" class="linkbtn soaddt'+(times.length>=SO_TIMES?' sohide':'')+'" onclick="soMoreTime()">'+icon('plus',16)+esc(t('supp.own.addTime'))+'</button>'+
+      siSeg('days',[['all',t('supp.detail.daily')],['train',t('supp.detail.train')],['wd',t('supp.item.wd')]],x.days||'all',t('supp.detail.when'))+
+        '<div class="siwd'+(x.days==='wd'?'':' sohide')+'">'+soChips('wd',[1,2,3,4,5,6,7].map(n=>[String(n),wd[n-1]]),(x.wd||[]).map(String),'checkbox')+'</div></div>'+
+      siRow(t('supp.item.food'),siSel('so_food',[['',t('supp.item.foodAny')],['with',t('supp.item.foodWith')],['without',t('supp.item.foodWithout')]],x.food||'',t('supp.item.food')))+
+      siRow(t('supp.own.name'),siIn('so_nm',x.name||'',t('supp.item.name'),{max:40,place:tr(d.n)}),'siwide')+
+      '<button type="button" class="setrow2 setinline sigo" onclick="suppRemOpen(\''+id+'\')"><span>'+esc(t('supp.rem.title'))+'</span><small>'+esc(suppRemText(suppRem(id)))+'</small>'+icon('fwd',16)+'</button>'+
+      '<label class="setrow2 setinline sinote"><span>'+esc(t('supp.own.note'))+'</span><textarea id="so_note" rows="1" maxlength="200" placeholder="'+esc(t('supp.item.notePh'))+'" oninput="siGrow(this);uiDirty(this)">'+esc(x.note||'')+'</textarea></label>'+
+    '</div>'+
+    '<p class="sm soover sohide" id="so_over" role="status"></p>'+suppLimitHtml(d)+suppSnzHtml(id)+
+    '<div class="siend">'+(suppChanged(id)?'<button type="button" class="linkbtn" onclick="suppResetAsk(\''+id+'\')">'+esc(t('supp.item.reset'))+'</button>':'')+
+      '<button type="button" class="linkbtn danger" onclick="suppItemDrop(\''+id+'\')">'+esc(t('supp.pick.remove'))+'</button></div>'+
+    suppMedNote();
+  return uiScreen({title:x.name||tr(d.n),body:'<div class="soform siform" data-id="'+id+'">'+body+'</div>',
+    bar:uiBtn(t('supp.own.save'),'suppItemSave()','primary k-idle',' data-save')});
+}
+/* The form as suppReadySave takes it. The amount the list starts with is not the person's until they change it. */
+function siRead(){
+  const root=document.querySelector('.siform'), id=root.dataset.id, v=i=>{const e=root.querySelector('#'+i);return e?e.value.trim():''};
+  const pick=n=>{const c=root.querySelector('input[name="so_'+n+'"]:checked');return c?c.value:''};
+  const x=suppEntryOf(id)||{}, a=soAmtRead(root,''), was=suppAmt(id,0), tm=soTimesRead(root);
+  const same=x.amount==null&&a&&was&&a.amount===was.amount&&a.unit===was.unit;
+  return Object.assign({name:v('so_nm'),days:pick('days'),wd:[...root.querySelectorAll('input[name="so_wd"]:checked')].map(i=>+i.value),food:v('so_food'),note:v('so_note'),
+    dropDose:!a&&!!was},tm,a&&!same?a:{amount:null});
+}
+/* The weekdays when they are chosen, and a calm line when a day comes to more than a limit. */
+function siSync(root){
+  const id=root.dataset.id, o=siRead(), a=soAmtRead(root,'');
+  root.querySelector('.siwd').classList.toggle('sohide',o.days!=='wd');
+  const m=suppMax(id), l=m?o.times.map((tm,i)=>suppAs(id,i&&o.amts[i]||a,m.unit)):[], sum=l.length&&l.every(v=>v!=null)?l.reduce((p,v)=>p+v,0):null;
+  const over=root.querySelector('#so_over'), hit=m&&sum>m.max;
+  over.classList.toggle('sohide',!hit);
+  if(hit)over.textContent=t('supp.item.over',{v:suppUnitText(Math.round(sum*1000)/1000,m.unit),max:suppUnitText(m.max,m.unit)});
+  siGrow(root.querySelector('#so_note'));
+}
+function suppItemSave(){
+  const id=SO_ID, o=siRead(), err=suppReadyError(o);
+  if(err){toast(t(SO_K.err[err]),{kind:'warn'});return}
+  if(!suppReadySave(id,o))return;
+  uiFormDone('si:'+id);save();back();suppSync();
+}
+function suppResetAsk(id){confirmSheet(t('supp.item.resetQ'),t('supp.item.resetP'),t('supp.item.reset'),function(){uiFormDone('si:'+id);suppReadyReset(id);save();render();suppSync()})}
+function suppItemDrop(id){suppReadyAsk(id,function(){
+  uiFormDone('si:'+id);suppRemove(id);save();if(NAV.length&&NAV[NAV.length-1].screen==='suppItem')back();suppSync()})}
 /* ---------- something of the person's own ----------
    A screen of its own (it takes typing — CLAUDE.md, Search and sheets), built
    from the kit. Choices are radio buttons and checkboxes dressed as chips, so
@@ -156,15 +274,15 @@ function suppDetail(id){
 const SO_TIMES=4;
 /* code → key, each key written out whole (test/strings.test.js) */
 const SO_K={
-  unit:{mg:'supp.unit.mg',mcg:'supp.unit.mcg',g:'supp.unit.g',iu:'supp.unit.iu',ml:'supp.unit.ml',caps:'supp.unit.caps',tabs:'supp.unit.tabs',drops:'supp.unit.drops',scoops:'supp.unit.scoops'},
+  unit:{mg:'supp.unit.mg',mcg:'supp.unit.mcg',g:'supp.unit.g',iu:'supp.unit.iu',ml:'supp.unit.ml',caps:'supp.unit.caps',tabs:'supp.unit.tabs',drops:'supp.unit.drops',scoops:'supp.unit.scoops',tsp:'supp.unit.tsp',tbsp:'supp.unit.tbsp',sachet:'supp.unit.sachet',srv:'supp.unit.srv',own:'supp.unit.own'},
   form:{capsule:'supp.form.capsule',tablet:'supp.form.tablet',powder:'supp.form.powder',liquid:'supp.form.liquid',injection:'supp.form.injection',drops:'supp.form.drops',other:'supp.form.other'},
   kind:{daily:'supp.kind.daily',every:'supp.kind.every',weekdays:'supp.kind.weekdays',cycle:'supp.kind.cycle',train:'supp.kind.train',prn:'supp.kind.prn'},
   site:{abdL:'supp.site.abdL',abdR:'supp.site.abdR',thighL:'supp.site.thighL',thighR:'supp.site.thighR',armL:'supp.site.armL',armR:'supp.site.armR'},
   sched:{daily:'supp.sched.daily',train:'supp.sched.train',prn:'supp.sched.prn'},
-  err:{name:'supp.err.name',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock',caf:'supp.err.caf',ing:'supp.err.ing'}};
+  err:{name:'supp.err.name',uo:'supp.err.uo',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock',caf:'supp.err.caf',ing:'supp.err.ing'}};
 let SO_ID=null;                    // the record being edited, or null for a new one
 function suppOwn(id){
-  SO_ID=id||null;SO_INFO=null;
+  SO_ID=id||null;SO_OPEN={};
   if(SHEET)closeSheet();
   go('suppOwn',{id:SO_ID});
   uiFormDraft('so:'+(SO_ID||'new'),'.k-screen');
@@ -173,103 +291,20 @@ function suppOwn(id){
 /* Carried on from the start-up question: the same opener, so the draft is
    filled in and watched again. */
 uiFormDef('so',{get title(){return t('supp.pick.own')},open:function(f,id){const k=String(id||'').split(':')[1];suppOwn(k&&k!=='new'?k:null)}});
-/* ---------- what it is, and what to watch for ----------
-   "Look it up" beside the name. A known name (domain/supp-safety.js) is
-   recognised at once, without the network or an account; with an account the
-   AI adds a sentence of what it is, the evidence and the usual form
-   (worker/supp-lookup.js). The answer sits in one place under the name —
-   working, nothing found and the answer share it (CLAUDE.md, the kit's
-   states). What is filled in: the form, and for a supplement that it is
-   taken daily or weekly. For anything a doctor prescribes or nobody approved:
-   the form only, and the dose field says it comes from the doctor. */
-let SO_INFO=null;                  // {cls,status,what,evidence,side,src:'known'|'ai'} for the form on screen
-function soLookHtml(name,info,state){
-  if(state==='busy')return uiWaitIn(t('supp.look.busy'));
-  if(state==='off')return'<p class="tiny dim somsg">'+esc(t('supp.look.off'))+'</p>';
-  if(state==='none')return'<p class="tiny dim somsg">'+esc(t('supp.look.none'))+'</p>';
-  if(!info)return'<p class="tiny dim somsg">'+esc(t('supp.look.why'))+'</p>';
-  const ST_K={supplement:'supp.st.supplement',otc:'supp.st.otc',rx:'supp.st.rx',investigational:'supp.st.investigational',unapproved:'supp.st.unapproved',unknown:'supp.st.unknown'};
-  const EV_K={strong:'supp.ev.strong',moderate:'supp.ev.moderate',weak:'supp.ev.weak',none:'supp.ev.none'};
-  const warn=info.status==='investigational'||info.status==='unapproved';
-  let h='<div class="solook">'+
-    '<div class="sobadges"><span class="sobadge'+(warn?' warn':'')+'">'+esc(t(ST_K[info.status]||ST_K.unknown))+'</span>'+
-      (info.evidence?'<span class="sobadge">'+esc(t(EV_K[info.evidence]))+'</span>':'')+'</div>'+
-    (info.what?'<p class="sm sowhat">'+usr(info.what)+'</p>':'')+
-    (info.side&&info.side.length?'<p class="tiny dim somsg">'+esc(t('supp.look.side'))+': '+info.side.map(usr).join(', ')+'</p>':'')+
-    '<p class="tiny dim somsg">'+esc(t(info.src==='ai'?'supp.look.ai':'supp.look.known'))+'</p>'+
-    '</div>';
-  return h+soSafetyHtml(name,info);
-}
-/* The safety block: red flags first, then what to raise with the doctor,
-   what is common, the grey-market line, the sources. Facts from the labels,
-   the same for everyone; the only action is the doctor. */
-function soSafetyHtml(name,info){
-  const c=info&&SUPP_CLASSES[info.cls], grey=suppGrey(info);
-  if(!c&&!grey&&!(info&&(info.status==='rx'||info.status==='investigational')))return'';
-  const RED={abdpain:'supp.red.abdpain',vomit:'supp.red.vomit',hypo:'supp.red.hypo',gall:'supp.red.gall',neck:'supp.red.neck',allergy:'supp.red.allergy',jaund:'supp.red.jaund',chest:'supp.red.chest'};
-  const CON={mtc:'supp.contra.mtc',pancr:'supp.contra.pancr',preg:'supp.contra.preg',anaest:'supp.contra.anaest'};
-  const COM={nausea:'supp.com.nausea',diarr:'supp.com.diarr',constip:'supp.com.constip',appetite:'supp.com.appetite'};
-  const SRC={dailymed:'supp.src.dailymed',trials:'supp.src.trials',fda:'supp.src.fda',lillyReta:'supp.src.lillyReta',drugsReta:'supp.src.drugsReta'};
-  const list=(title,codes,keys,cls)=>codes&&codes.length?'<div class="sosafe-'+cls+'"><b class="sm">'+esc(t(title))+'</b><ul>'+codes.map(k=>'<li>'+esc(t(keys[k]))+'</li>').join('')+'</ul></div>':'';
-  let h='<div class="sosafe" role="note"><span class="k-flabel">'+esc(t('supp.safe.title'))+'</span>';
-  if(c)h+=list('supp.safe.red',c.red,RED,'red')+'<p class="tiny somsg">'+esc(t('supp.safe.emerg'))+'</p>'+
-    list('supp.safe.contra',c.contra,CON,'contra')+list('supp.safe.common',c.common,COM,'common');
-  if(grey)h+='<p class="sm sogrey">'+icon('warn',14)+'<span>'+esc(t('supp.safe.grey'))+'</span></p>';
-  h+='<div class="sosrc"><b class="tiny">'+esc(t('supp.safe.src'))+'</b>'+suppSources(name,info).map(s=>
-    '<a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(t(SRC[s.k]))+'</a>').join('')+
-    '<span class="tiny dim">'+esc(t('supp.safe.asof',{d:fmtDate(SUPP_SAFETY_ASOF)}))+'</span></div>'+
-    '<p class="tiny dim somsg">'+esc(t('supp.safe.disc'))+'</p></div>';
-  return h;
-}
-
-/* Tap "Look it up": the known list at once; then the AI with an account. */
-async function soLook(btn){
-  const box=document.querySelector('#so_look'), name=(document.querySelector('#so_n')||{}).value||'';
-  if(!box||!name.trim()){toast(t('supp.err.name'),{kind:'warn'});return}
-  const k=suppKnown(name);
-  let info=k?{cls:k.cls,status:k.status,form:k.form,src:'known'}:null;
-  if(info)soApply(name,info);
-  if(!signedIn()){if(!info)box.innerHTML='<p class="tiny dim somsg">'+esc(t('supp.look.signin'))+'</p>';return}
-  if(!info)box.innerHTML=tr(soLookHtml(name,null,'busy'));
-  try{
-    const r=await uiBusy(btn,()=>api('ai/supp-lookup',{method:'POST',body:{name:name.trim(),lang:LANGUAGE()}}));
-    const a=r&&r.info;
-    if(!a||a.cls==='other'&&a.status==='unknown'){if(!info)box.innerHTML=tr(soLookHtml(name,null,r&&r.off?'off':'none'));return}
-    /* a known name keeps its class and status from the app's own list */
-    info=Object.assign({},a,k?{cls:k.cls,status:k.status}:{},{form:(k&&k.form)||a.form,src:k?'known':'ai'});
-    soApply(name,info);
-  }catch(e){if(!info)box.innerHTML=tr(soLookHtml(name,null,'off'))}
-}
-/* Put the answer under the name and fill in what may be filled in: the form;
-   for a supplement, a daily or weekly schedule. Nothing else — no dose. */
-function soApply(name,info){
-  SO_INFO=info;
-  const root=document.querySelector('.soform'), box=document.querySelector('#so_look'); if(!root||!box)return;
-  box.innerHTML=tr(soLookHtml(name,info));
-  const set=(id)=>{const e=root.querySelector('#'+id);if(e&&!e.checked){e.checked=true;uiDirty(e)}};
-  if(info.form)set('so_form_'+info.form);
-  if(suppPrefillOk(info.status)){
-    if(info.sched==='daily')set('so_kind_daily');
-    if(info.sched==='weekly'){set('so_kind_every');const ev=root.querySelector('#so_every');if(ev&&!ev.value){ev.value='7';uiDirty(ev)}}
-  }
-  const amt=root.querySelector('#so_amt');
-  if(amt)amt.placeholder=suppPrefillOk(info.status)?'':t('supp.dose.doctor');
-  soSync();
-}
-/* The side-effect diary for today, on the item's own screen: its class's red
-   flags and common effects as switches. A tap is kept at once (it is a
-   diary, not part of the form); a red flag ticked says it is a reason to see
-   a doctor. */
+/* What each code of the diary means. */
+const SO_FX={abdpain:'supp.red.abdpain',vomit:'supp.red.vomit',hypo:'supp.red.hypo',gall:'supp.red.gall',neck:'supp.red.neck',allergy:'supp.red.allergy',jaund:'supp.red.jaund',chest:'supp.red.chest',
+  nausea:'supp.com.nausea',diarr:'supp.com.diarr',constip:'supp.com.constip',appetite:'supp.com.appetite'};
+/* The diary of an entry that had one, until the notice has run out: what usually passes first, then what is a reason
+   to see a doctor. A tap is kept at once (it is a diary, not part of the form). After that, a way to the old records. */
 function soFxHtml(d){
-  const c=d&&d.info&&SUPP_CLASSES[d.info.cls]; if(!c)return'';
-  const RED={abdpain:'supp.red.abdpain',vomit:'supp.red.vomit',hypo:'supp.red.hypo',gall:'supp.red.gall',neck:'supp.red.neck',allergy:'supp.red.allergy',jaund:'supp.red.jaund',chest:'supp.red.chest'};
-  const COM={nausea:'supp.com.nausea',diarr:'supp.com.diarr',constip:'supp.com.constip',appetite:'supp.com.appetite'};
+  const c=suppOldClass(d), days=suppFxDays(d.id);
+  if(!c||!suppOldOn())return days.length?'<div class="k-field" id="so_fx">'+uiList([uiRow({pic:uiPic('diary'),label:esc(t('supp.old.records')),raw:true,chev:1,onclick:'suppOldRecords()'})])+'</div>':'';
   const f=suppFx(d.id,today()), red=suppFxRed(d.id,today());
-  const chip=(code,key,isRed)=>'<button type="button" class="k-chip sofx'+(isRed?' red':'')+(f[code]===true?' on':'')+'" aria-pressed="'+(f[code]===true)+'" onclick="soFx(\''+d.id+'\',\''+code+'\')">'+esc(t(key))+'</button>';
+  const chips=(codes,isRed)=>codes.length?'<div class="k-chips">'+codes.map(code=>'<button type="button" class="k-chip sofx'+(isRed?' red':'')+(f[code]===true?' on':'')+'" aria-pressed="'+(f[code]===true)+'" onclick="soFx(\''+d.id+'\',\''+code+'\')">'+esc(t(SO_FX[code]))+'</button>').join('')+'</div>':'';
   return'<div class="k-field" id="so_fx"><span class="k-flabel">'+esc(t('supp.fx.title'))+'</span>'+
-    '<p class="tiny dim somsg">'+esc(t('supp.fx.note'))+'</p>'+
-    '<div class="k-chips">'+c.common.map(x=>chip(x,COM[x],false)).join('')+c.red.map(x=>chip(x,RED[x],true)).join('')+'</div>'+
-    (red.length?'<p class="sm sored" role="alert">'+icon('warn',14)+'<span>'+esc(t('supp.fx.red'))+' '+esc(t('supp.safe.emerg'))+'</span></p>':'')+'</div>';
+    '<p class="tiny dim somsg">'+esc(t('supp.fx.note'))+'</p>'+chips(c.common,false)+
+    '<b class="sm">'+esc(t('supp.safe.red'))+'</b>'+chips(c.red,true)+'<p class="tiny somsg">'+esc(t('supp.safe.emerg'))+'</p>'+
+    (red.length?'<p class="sm sored" role="alert">'+icon('warn',14)+'<span>'+esc(t('supp.fx.red'))+'</span></p>':'')+'</div>';
 }
 function soFx(id,code){
   const cur=suppFx(id,today())[code]===true;
@@ -277,6 +312,38 @@ function soFx(id,code){
   const d=suppCustom().find(x=>x.id===id), box=document.querySelector('#so_fx');
   if(box&&d)box.outerHTML=soFxHtml(d);
 }
+/* ---------- the notice and the old records (Ivan, 24 Dec; his pictures 2-supp-5 and 2-supp-6) ----------
+   What goes, from which day, and that the reminders stay. «Got it» starts the 30 days, and closes the second notice of
+   the last week (suppOldRead); nothing stops before both were read. */
+const suppOldDay=()=>fmtDate(suppOldEnd()||addDays(today(),SUPP_OLD_DAYS),{day:'numeric',month:'long'});
+function suppOldNotice(){go('suppNotice')}
+function viewSuppNotice(){
+  const its=suppOldItems(), rows=[['warn','supp.old.combo']];
+  if(its.some(suppOldClass))rows.push(['diary','supp.old.diary']);
+  if(its.some(d=>d.rotate&&d.form==='injection'))rows.push(['repeat','supp.old.sites']);
+  const due=suppOldDue();
+  return uiScreen({title:t('supp.old.title'),body:uiStack(
+    '<p class="muted">'+esc(t('supp.old.lead',{d:suppOldDay()}))+'</p>',
+    uiList(rows.map(r=>uiRow({pic:uiPic(r[0]),label:esc(t(r[1])),raw:true}))),
+    '<p><b>'+esc(t('supp.old.warn'))+'</b></p>',
+    '<p class="muted sm">'+esc(t('supp.old.keep'))+'</p>',
+    uiBtn(t('supp.old.save'),'exportData()','block')),
+    bar:uiBtn(t('supp.old.ok'),due?'suppOldOk()':'back()','primary')});
+}
+function suppOldOk(){suppOldRead();save();back()}
+function suppOldRecords(){if(SHEET)closeSheet();go('suppRecords')}
+/* Every day of the diary as it was ticked, to read, to download and to delete one by one; nothing new comes here. */
+function viewSuppRecords(){
+  const days=suppFxDays(), by=[];
+  days.forEach(x=>{let g=by.find(y=>y.id===x.id);if(!g)by.push(g={id:x.id,name:x.name,days:[]});g.days.push(x)});
+  return uiScreen({title:t('supp.old.records'),body:uiStack(
+    by.map(g=>uiList(g.days.map(x=>uiRow({raw:true,cls:'wk-wrap',label:esc(fmtDate(x.d,{day:'numeric',month:'long',year:'numeric'})),sub:x.codes.map(c=>esc(SO_FX[c]?t(SO_FX[c]):c)).join(', '),
+      end:'<button type="button" class="k-icon" aria-label="'+uiAttr(t('supp.old.delA',{d:fmtDate(x.d)}))+'" onclick="suppRecordAsk(\''+cafSid(x.id)+'\',\''+x.d+'\')">'+icon('trash',18)+'</button>'})),
+      g.name||t('supp.old.gone'))).join(''),
+    '<p class="muted sm">'+esc(t(days.length?'supp.old.readonly':'supp.old.empty'))+'</p>'),
+    bar:days.length?uiBtn(t('supp.old.save'),'exportData()','primary'):''});
+}
+function suppRecordAsk(id,d){confirmSheet(t('supp.old.delQ',{d:fmtDate(d)}),t('supp.old.delP'),t('supp.pick.delete'),function(){suppFxDrop(id,d);save();render()})}
 
 /* radio / checkbox chips: name groups them, id is what the draft keeps */
 function soChips(name,items,cur,type){
@@ -292,10 +359,101 @@ function soField(id,label,value,o){
     '<input type="'+(o.type||'text')+'" id="'+id+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+
     ' autocomplete="off"'+(o.place?' placeholder="'+esc(o.place)+'"':'')+' value="'+esc(value==null?'':String(value))+'" oninput="'+(o.sync?'soSync();':'')+'uiDirty(this)" onchange="uiDirty(this)"></label>';
 }
+/* A time or a day on the app's own wheels (ui/picker.js), 24 hours, the same in every language. `clear`: it may be empty again. */
+function soWhen(id,kind,label,value,o){
+  o=o||{};
+  return'<div class="sowhen">'+dtField(id,{kind:kind,value:value,label:label,min:o.min,empty:o.empty||'—',track:1,onpick:()=>soPicked(id)})+
+    (o.clear?'<button type="button" class="k-icon soclear'+(value?'':' sohide')+'" data-of="'+id+'" aria-label="'+esc(o.clear)+'" onclick="soClear(\''+id+'\')">'+icon('close',18)+'</button>':'')+'</div>';
+}
+function soPicked(id){soSync();uiDirty(document.getElementById(id));uiFormKeep()}
+/* A second time goes with its row, a day only becomes empty. */
+function soClear(id){
+  const e=document.getElementById(id), w=$('#dtw_'+id), r=e&&e.closest('.sotime'); if(!e)return;
+  if(w&&!w.hidden){w.hidden=true;w.innerHTML='';$('#dtb_'+id).setAttribute('aria-expanded','false')}
+  e.value='';if(r)r.classList.add('sohide');soPicked(id);
+}
+/* One fold of the form: its name, what is chosen in it now, and what is inside. */
+/* What is open stays open when the form is drawn again under the reader: the sync, a list that arrived. A form opened anew starts folded. */
+let SO_OPEN={};
+function soFold(k,title,html){
+  return'<details class="sofold" data-fold="'+k+'"'+(SO_OPEN[k]?' open':'')+' ontoggle="SO_OPEN[this.dataset.fold]=this.open"><summary><b>'+esc(t(title))+'</b><small id="so_f_'+k+'"></small><i aria-hidden="true">'+icon('fwd',16)+'</i></summary><div class="sofoldin">'+html+'</div></details>';
+}
+/* The reminder of one entry (domain/supplements.js suppRem), the same block in the form and on a ready one's own screen. */
+function soRemHtml(id){
+  const r=id?suppRem(id):suppRemClean(), show=r.show||(suppNamesOn()?'name':'none');
+  return'<div class="sorem">'+(suppState().remind?'':'<p class="tiny dim somsg">'+esc(t('supp.rem.allOff'))+'</p>')+
+    '<label class="swrow soswitch"><span class="grow"><span class="swl">'+esc(t('supp.rem.on'))+'</span></span><input type="checkbox" role="switch" id="so_remon"'+(r.on?' checked':'')+' onchange="soSync();uiDirty(this)"><i class="sw" aria-hidden="true"></i></label>'+
+    '<div class="soremon'+(r.on?'':' sohide')+'">'+uiStack(
+      '<div class="k-field"><span class="k-flabel">'+esc(t('supp.rem.rep'))+'</span>'+
+        soChips('rep',[['0',t('supp.rem.repNo')]].concat(suppRepMins.map(n=>[String(n),n===60?t('supp.snz.h'):t('supp.snz.m',{n:n})])),r.repN?String(r.rep):'0')+
+        '<div class="sorepn'+(r.repN?'':' sohide')+'">'+soChips('repn',[['1',t('supp.rem.once')],['2',t('supp.rem.twice')]],r.repN===2?'2':'1')+'</div></div>',
+      '<div class="k-field"><span class="k-flabel">'+esc(t('supp.rem.show'))+'</span>'+
+        soChips('show',[['none',t('supp.rem.showNone')],['name',t('supp.rem.showName')]],show)+
+        '<p class="tiny dim somsg">'+esc(t('supp.rem.showSub'))+'</p></div>',
+      '<div class="k-field">'+soWhen('so_until','date',t('supp.rem.until'),r.until&&r.until>today()?r.until:'',{min:addDays(today(),1),clear:t('supp.rem.untilX')})+'<p class="tiny dim somsg">'+esc(t('supp.rem.untilSub'))+'</p></div>',
+      '<p class="tiny dim somsg">'+esc(t('supp.own.remindNote'))+' '+esc(t('supp.rem.sound'))+'</p>')+'</div></div>';
+}
+function soRemRead(id){
+  const root=document.querySelector('.sorem'), v=n=>{const c=root.querySelector('input[name="so_'+n+'"]:checked');return c?c.value:''};
+  const was=id?suppRem(id):suppRemClean(), rep=+v('rep'), show=v('show');
+  /* the common switch goes on answering for an entry whose own choice was not touched */
+  return{on:root.querySelector('#so_remon').checked,show:!was.show&&show===(suppNamesOn()?'name':'none')?'':show,
+    rep:rep||was.rep,repN:rep?+v('repn'):0,until:root.querySelector('#so_until').value||''};
+}
+/* The reminder in a few words. */
+function suppRemText(r){
+  if(!r.on)return t('supp.rem.offS');
+  if(r.until&&r.until>today())return t('supp.rem.pausedS',{d:fmtDate(r.until,{day:'numeric',month:'long'})});
+  return !r.repN?t('supp.rem.plainS'):r.repN===2?t('supp.rem.twiceS',{n:r.rep}):t('supp.rem.onceS',{when:r.rep===60?t('supp.rem.inH'):t('supp.rem.inM',{n:r.rep})});
+}
+/* What each fold says on its right, from the fields as they stand. */
+function soFolds(){
+  const root=document.querySelector('.soform'); if(!root||!root.querySelector('.sofolds'))return;
+  const o=soRead(), put=(k,v)=>{const e=root.querySelector('#so_f_'+k);if(e&&e.textContent!==v)e.textContent=v};
+  put('note',o.note||t('supp.own.notePh'));
+  put('sched',suppSched(o.sched)?soSchedText(suppSched(o.sched)):t(SO_K.kind[o.sched.kind]));
+  put('rem',suppRemText(suppRemClean(soRemRead(SO_ID))));
+  put('dose',[o.amount>0?suppUnitText(o.amount,o.unit,o.uo):'',(o.ing||[]).filter(x=>x.n).map(x=>x.n).join(', ')].filter(Boolean).join(' · ')||t('supp.fold.none'));
+  put('pat',t(SO_WATCH[o.on]||SO_WATCH.energy));
+}
+const SO_WATCH={sleep:'supp.watch.sleep',recovery:'supp.watch.recovery',train:'supp.watch.train',energy:'supp.watch.energy'};
+const soFoldOpen=k=>{SO_OPEN[k]=true;const e=document.querySelector('.soform [data-fold="'+k+'"]');if(e)e.open=true};
+/* A ready one's reminder: the same block on a screen of its own. */
+function suppRemOpen(id){SO_ID=id;if(SHEET)closeSheet();go('suppRem',{id:id});uiFormDraft('sr:'+id,'.k-screen');soSync()}
+uiFormDef('sr',{get title(){return t('supp.rem.title')},open:function(f,id){const k=String(id||'').slice(3);if(suppHas(k))suppRemOpen(k)}});
+function viewSuppRem(p){
+  const id=p&&p.id, d=suppDef(id); SO_ID=id;
+  setTimeout(function(){const top=NAV.length?NAV[NAV.length-1]:null, key='sr:'+id;
+    if(top&&top.screen==='suppRem'&&!(FORMNOW&&FORMNOW.id===key)&&formDraftOf(key)){uiFormDraft(key,'.k-screen');soSync()}},0);
+  return uiScreen({title:t('supp.rem.title'),body:'<div class="soform"><p class="muted somsg">'+(d?(d.custom?usr(d.n):esc(tr(d.n))):'')+'</p>'+soRemHtml(id)+'</div>',
+    bar:uiBtn(t('supp.own.save'),'suppRemSave()','primary k-idle',' data-save')});
+}
+function suppRemSave(){suppRemPut(SO_ID,soRemRead(SO_ID));uiFormDone('sr:'+SO_ID);save();back();suppSync()}
+
+/* ---------- one of the person's own, from today's card ----------
+   Their note, when it comes, and "later" while a dose waits. Changing it is one tap further. */
+function suppEntry(id){
+  const d=suppCustom().find(x=>x.id===id), x=suppMine().find(y=>y.id===id); if(!d||!x)return;
+  const line=[suppDoseText(id),suppSchedText(id),suppSlots(x).join(', ')].filter(Boolean).join(' · ');
+  sheet('<h3>'+usr(d.n)+'</h3><p class="sm muted spentl">'+esc(line)+'</p>'+
+    (d.note?'<p class="spentn">'+usr(d.note)+'</p>':'')+
+    (d.sched&&d.sched.kind==='prn'?'':'<p class="tiny dim spentl">'+icon('bell',14)+' '+esc(suppRemText(suppRem(id)))+'</p>')+
+    suppSnzHtml(id)+
+    '<div class="spentb">'+uiStack(uiBtn(t('supp.own.edit'),"suppOwn('"+id+"')",'block'))+'</div>');
+}
+function suppSnzHtml(id){
+  if(!suppState().remind||suppWaiting(id)==null)return'';
+  const z=suppSnz(id);
+  return'<div class="spsnz"><span class="k-flabel">'+esc(t('supp.snz.title'))+'</span><div class="k-chips">'+suppRepMins.map(n=>
+    '<button type="button" class="k-chip" onclick="suppSnzTap(\''+id+'\','+n+')">'+esc(n===60?t('supp.snz.h'):t('supp.snz.m',{n:n}))+'</button>').join('')+'</div>'+
+    (z?'<p class="tiny dim somsg" role="status">'+esc(t('supp.snz.set',{t:z.at}))+'</p>':'')+'</div>';
+}
+function suppSnzTap(id,n){
+  if(suppSnooze(id,n)==null)return;
+  save();const d=suppDef(id);if(d&&d.custom)suppEntry(id);render();suppSync();
+}
 function viewSuppOwn(p){
   const id=p&&p.id||null, d=id?suppCustom().find(x=>x.id===id):null, x=id?suppMine().find(y=>y.id===id):null;
-  /* what is known about it: kept on the record, or found on this screen */
-  if(!SO_INFO||SO_INFO._for!==(id||'new'))SO_INFO=d&&d.info?Object.assign({},d.info,{src:suppKnown(d.n)?'known':'ai',_for:id||'new'}):null;
   /* Drawn without its opener — the start came back to this screen after iOS
      stopped the app or the photo picker reloaded it — so what was typed, and what the label gave, comes back from the draft once
      the page is on screen (as meRestore does for a meal). */
@@ -308,42 +466,38 @@ function viewSuppOwn(p){
   /* what belongs to another kind or form starts hidden in the markup itself,
      so a redraw never flashes it; soSync() keeps it right as choices change */
   const form=d?d.form:'capsule', dep=kinds=>' sodep'+(kinds.split(' ').indexOf(sc.kind)<0?' sohide':'')+'" data-for="'+kinds;
-  let tf='';
-  for(let i=0;i<SO_TIMES;i++)tf+='<label class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'"><span class="k-flabel">'+esc(t('supp.own.timeN',{n:i+1}))+'</span>'+
-    '<input type="time" id="so_t'+i+'" value="'+esc(times[i]||'')+'" aria-label="'+esc(t('supp.own.timeN',{n:i+1}))+'" oninput="uiDirty(this)" onchange="uiDirty(this)"></label>';
+  /* A name and a time are enough (Ivan, 28 Dec: «щоб людина сама могла писати»). The rest is under folds, each saying
+     what is chosen in it now (soFolds), so the form is one screen. */
   const body=uiStack(
-    '<div id="so_scan">'+soScanHtml('idle')+'</div>',
     soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh'),sync:1,mark:'n'}),
-    /* a kit row: its icon at the rows' leading inset, nothing of its own around it (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
-    '<div class="solookrow">'+uiList([uiRow({pic:uiPic('search'),label:t('supp.look.btn'),raw:true,onclick:'soLook(this)',cls:'solookbtn'})])+'</div><div id="so_look">'+soLookHtml(d?d.n:'',SO_INFO)+'</div>',
-    proMark('supp'),
-    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+soMark('form')+'</span>'+soChips('form',SUPP_FORMS.map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
-    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+soMark('dose')+'</span><div class="sorow">'+
-      soField('so_amt',t('supp.own.amount'),d&&d.amount!=null?String(d.amount).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal',cls:'grow',
-        place:SO_INFO&&!suppPrefillOk(SO_INFO.status)?t('supp.dose.doctor'):''})+
-      '<label class="k-field grow"><span class="k-flabel">'+esc(t('supp.own.unit'))+'</span><select id="so_unit" onchange="uiDirty(this)">'+
-        SUPP_UNITS.map(u=>'<option value="'+u+'"'+((d?d.unit:'mg')===u?' selected':'')+'>'+esc(t(SO_K.unit[u]))+'</option>').join('')+'</select></label></div>'+
+    '<div class="k-field sotimes'+dep('daily every weekdays cycle train')+'">'+soTimesHtml(times,d&&d.amts,d?d.unit:'mg')+'</div>',
+    '<div class="sofolds k-list">'+
+    soFold('note','supp.own.note','<textarea id="so_note" rows="3" maxlength="200" aria-label="'+esc(t('supp.own.note'))+'" placeholder="'+esc(t('supp.own.notePh'))+'" oninput="uiDirty(this);soFolds()">'+esc(d?d.note||'':'')+'</textarea>')+
+    soFold('sched','supp.own.sched',soChips('kind',SUPP_KINDS.map(k=>[k,t(SO_K.kind[k])]),sc.kind)+
+      '<div class="'+dep('every')+'">'+soField('so_every',t('supp.own.every'),sc.every||7,{mode:'numeric',sync:1})+'</div>'+
+      '<div class="'+dep('weekdays')+'">'+soChips('wd',[1,2,3,4,5,6,7].map(n=>[String(n),wd[n-1]]),(sc.days||[]).map(String),'checkbox')+'</div>'+
+      '<div class="sorow'+dep('cycle')+'">'+soField('so_on',t('supp.own.on'),sc.on||8,{mode:'numeric',cls:'grow',sync:1})+soField('so_off',t('supp.own.off'),sc.off||4,{mode:'numeric',cls:'grow',sync:1})+'</div>'+
+      '<div class="'+dep('every cycle weekdays daily')+'">'+soWhen('so_start','date',t('supp.own.start'),sc.start||today())+'</div>'+
+      '<p class="tiny dim somsg'+dep('prn')+'">'+esc(t('supp.own.prnNote'))+'</p>')+
+    '<div class="'+dep('daily every weekdays cycle train').replace('sodep','')+'">'+soFold('rem','supp.rem.title',soRemHtml(id))+'</div>'+
+    soFold('dose','supp.fold.dose',uiStack(
+    SUPP_AI.label?'<div id="so_scan">'+soScanHtml('idle')+'</div>':'',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+soMark('form')+'</span>'+soChips('form',SUPP_FORMS_NEW.concat(form==='injection'?form:[]).map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+soMark('dose')+'</span>'+soAmtHtml('',d&&d.amount!=null?d:null,{label:t('supp.own.amount'),unit:d?d.unit:'mg'})+
       '<p class="tiny dim somsg">'+esc(t('supp.own.doseNote'))+'</p>'+
       '<p class="tiny dim somsg'+(d&&d.srv?'':' sohide')+'" id="so_srvline">'+esc(soSrvText(d&&d.srv))+'</p>'+
       '<input id="so_srv" class="sohide" aria-hidden="true" tabindex="-1" value="'+esc(d&&d.srv?JSON.stringify(d.srv):'')+'"></div>',
     soCompHtml(d),
-    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.sched'))+'</span>'+soChips('kind',SUPP_KINDS.map(k=>[k,t(SO_K.kind[k])]),sc.kind)+
-      '<div class="'+dep('every')+'">'+soField('so_every',t('supp.own.every'),sc.every||7,{mode:'numeric'})+'</div>'+
-      '<div class="'+dep('weekdays')+'">'+soChips('wd',[1,2,3,4,5,6,7].map(n=>[String(n),wd[n-1]]),(sc.days||[]).map(String),'checkbox')+'</div>'+
-      '<div class="sorow'+dep('cycle')+'">'+soField('so_on',t('supp.own.on'),sc.on||8,{mode:'numeric',cls:'grow'})+soField('so_off',t('supp.own.off'),sc.off||4,{mode:'numeric',cls:'grow'})+'</div>'+
-      '<div class="'+dep('every cycle weekdays daily')+'">'+soField('so_start',t('supp.own.start'),sc.start||today(),{type:'date'})+'</div>'+
-      '<div class="sotimes'+dep('daily every weekdays cycle train')+'">'+tf+
-        '<button type="button" class="k-btn ghost soaddt'+(times.length>=SO_TIMES?' sohide':'')+'" onclick="soMoreTime()">'+icon('plus',16)+esc(t('supp.own.addTime'))+'</button></div>'+
-      '<p class="tiny dim somsg'+dep('prn')+'">'+esc(t('supp.own.prnNote'))+'</p></div>',
-    '<div class="sodep'+(form==='injection'?'':' sohide')+'" data-for-form="injection">'+soChips('rot',[['1',t('supp.own.rotate')]],d&&d.rotate?'1':'','checkbox')+'</div>',
+    /* the turn of injection sites: only on an entry that had it, until the notice has run out */
+    d&&suppNextSite(d.id)?'<div class="sodep'+(form==='injection'?'':' sohide')+'" data-for-form="injection">'+soChips('rot',[['1',t('supp.own.rotate')]],'1','checkbox')+'</div>':'',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.stock'))+soMark('stock')+'</span>'+
       soField('so_left',t('supp.own.leftAny'),d&&d.stock?String(d.stock.left).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal'})+
-      '<p class="tiny dim somsg">'+esc(t('supp.own.stockNote'))+'</p></div>',
+      '<p class="tiny dim somsg">'+esc(t('supp.own.stockNote'))+'</p></div>'))+
+    soFold('pat','supp.fold.pat',uiStack(
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.watch'))+'</span>'+
       soChips('on',[['sleep',t('supp.watch.sleep')],['recovery',t('supp.watch.recovery')],['train',t('supp.watch.train')],['energy',t('supp.watch.energy')]],d?d.on:'energy')+'</div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.effect'))+'</span>'+
-      soChips('eff',[['chronic',t('supp.eff.chronic')],['acute',t('supp.eff.acute')]],d?d.effect:'chronic')+'</div>',
-    '<label class="k-field"><span class="k-flabel">'+esc(t('supp.own.note'))+'</span><textarea id="so_note" rows="2" maxlength="200" placeholder="'+esc(t('supp.own.notePh'))+'" oninput="uiDirty(this)">'+esc(d?d.note||'':'')+'</textarea></label>',
+      soChips('eff',[['chronic',t('supp.eff.chronic')],['acute',t('supp.eff.acute')]],d?d.effect:'chronic')+'</div>'))+'</div>',
     d?soFxHtml(d):'',
     d?suppStackNotes().filter(n=>n.names.indexOf(d.n)>=0).map(n=>'<p class="sm sored">'+icon('warn',14)+'<span>'+esc(t(n.k==='dupGlp1'?'supp.stack.dupGlp1':'supp.stack.hypoMix',{names:n.names.join(', ')}))+'</span></p>').join(''):'',
     d?uiBtn(t('supp.own.del'),"suppDropAsk('"+d.id+"')",'danger'):'',
@@ -385,7 +539,7 @@ function suppIngLine(def){
 function soSrvText(sv){
   if(!sv||!SUPP_UNIT_N[sv.unit])return'';
   const SRV_N={scoops:'supp.srvN.scoops',caps:'supp.srvN.caps',tabs:'supp.srvN.tabs',drops:'supp.srvN.drops'};
-  const one=SRV_N[sv.unit]&&Number.isInteger(sv.amount)?t(SRV_N[sv.unit],{n:sv.amount}):t(SUPP_UNIT_N[sv.unit],{v:fmtNum(sv.amount,{maximumFractionDigits:2})});
+  const one=SRV_N[sv.unit]&&Number.isInteger(sv.amount)?t(SRV_N[sv.unit],{n:sv.amount}):suppUnitText(sv.amount,sv.unit);
   return t(sv.g?'supp.srv.lineG':'supp.srv.line',{srv:one,g:sv.g?fmtNum(sv.g,{maximumFractionDigits:1}):''});
 }
 /* The small mark beside a field's label, filled by soMarksSync. */
@@ -524,7 +678,7 @@ function soMarksSync(root){
 
 /* ---------- the scan ---------- */
 /* From the list: the form opens and the camera at once, in the same tap. */
-function suppOwnScan(){suppOwn();soScan()}
+function suppOwnScan(){if(!SUPP_AI.label)return;suppOwn();soFoldOpen('dose');soScan()}
 /* The camera, or the photo library where the phone offers it: a file input,
    the one way a home-screen app gets a photo on iOS. */
 function soScan(){
@@ -534,11 +688,11 @@ function soScan(){
   document.body.appendChild(i);i.click();
 }
 const SO_SCAN_FAIL={offline:'supp.scan.fail.offline',signin:'supp.scan.fail.signin',consent:'supp.scan.fail.consent',limit:'supp.scan.fail.limit',
-  age:'supp.scan.fail.age',unset:'supp.scan.fail.unset',none:'supp.scan.fail.none',photo:'supp.scan.fail.photo',down:'supp.scan.fail.down'};
+  age:'supp.scan.fail.age',unset:'supp.scan.fail.unset',none:'supp.scan.fail.none',med:'supp.scan.fail.med',photo:'supp.scan.fail.photo',down:'supp.scan.fail.down'};
 function soScanState(state,o){const b=document.querySelector('.soform #so_scan');if(b)b.innerHTML=soScanHtml(state,o)}
 function soScanFail(why,limit){soScanState('fail',{say:why==='limit'&&limit&&typeof aiLimitText==='function'?aiLimitText(limit):t(SO_SCAN_FAIL[why]||SO_SCAN_FAIL.down)});haptic('bad')}
 async function soScanRead(blob){
-  if(!blob)return;
+  if(!blob||!SUPP_AI.label)return;
   SO_PHOTO=blob;
   if(SO_PHOTO_URL){try{URL.revokeObjectURL(SO_PHOTO_URL)}catch(e){}}
   try{SO_PHOTO_URL=URL.createObjectURL(blob)}catch(e){SO_PHOTO_URL=''}
@@ -555,6 +709,7 @@ async function soScanRead(blob){
   if(!live())return;                             // the form was left or replaced: nothing lands behind the person's back
   if(j&&j.off){soScanFail(SO_SCAN_FAIL[j.reason]?j.reason:'down',j.reason==='limit'?j:null);return}
   const r=j&&j.text?suppLabelRead(j.text):null;
+  if(r&&r.medicine){soScanFail('med');return}
   if(!r||(!r.items.length&&!r.name)){soScanFail('none');return}
   soScanApply(r);
 }
@@ -597,44 +752,59 @@ function soSync(){
   root.querySelectorAll('.sochip').forEach(l=>{const i=l.querySelector('input');l.classList.toggle('on',i.checked)});
   root.querySelectorAll('[data-for]').forEach(e=>e.classList.toggle('sohide',e.dataset.for.split(' ').indexOf(kind)<0));
   root.querySelectorAll('[data-for-form]').forEach(e=>e.classList.toggle('sohide',e.dataset.forForm!==form));
+  /* the words beside a time or a day, which a draft fills in without them */
+  root.querySelectorAll('.sowhen').forEach(w=>{const i=w.querySelector('input'),o=DTF[i.id],b=w.querySelector('.dtbtn b'),c=w.querySelector('.soclear');
+    b.textContent=dtShow(o.kind,i.value)||o.empty;if(c)c.classList.toggle('sohide',!i.value)});
   /* a time field with a value is always shown, so a draft brings all of them back */
-  root.querySelectorAll('.sotime').forEach(l=>{if(l.querySelector('input').value)l.classList.remove('sohide')});
+  root.querySelectorAll('.sotime').forEach(l=>{if(l.querySelector('.sowhen input').value)l.classList.remove('sohide')});
   const more=root.querySelector('.soaddt'); if(more)more.classList.toggle('sohide',!root.querySelector('.sotime.sohide'));
   /* caffeine a serving: asked the moment a caffeine pill or a pre-workout is named (Ivan, 20 Dec: «питання в момент»),
      or once it has a value or was added; it is the first row of what one serving holds */
   const nm=root.querySelector('#so_n'), cf=root.querySelector('#so_caf'), cb=root.querySelector('#so_cafrow');
   if(cb)cb.classList.toggle('sohide',!(nm&&CAF_SUPP_RX.test(nm.value))&&!(cf&&cf.value)&&!cb.dataset.on);
+  /* the reminder's own choices */
+  const rem=root.querySelector('.sorem');
+  if(rem){rem.querySelector('.soremon').classList.toggle('sohide',!rem.querySelector('#so_remon').checked);
+    rem.querySelector('.sorepn').classList.toggle('sohide',v('rep')==='0')}
+  root.querySelectorAll('.soamt').forEach(a=>a.querySelector('.souo').classList.toggle('sohide',a.querySelector('select').value!=='own'));
+  root.querySelectorAll('.sotime[data-i]:not([data-i="0"]) .soamt').forEach(a=>a.classList.toggle('sohide',a.closest('.sotime').classList.contains('sohide')));
+  if(root.classList.contains('siform')){siSync(root);return}
+  if(!nm)return;                       // a ready one's reminder screen has nothing more
   soCompSync(root);
   soMarksSync(root);
+  soFolds();
 }
-function soMoreTime(){const l=document.querySelector('.soform .sotime.sohide');if(l){l.classList.remove('sohide');const i=l.querySelector('input');i.focus()}soSync()}
+function soMoreTime(){const l=document.querySelector('.soform .sotime.sohide');if(l){l.classList.remove('sohide');dtOpen(l.querySelector('input').id)}soSync()}
 /* The form as the model takes it. Numbers typed with a comma are numbers. */
 function soRead(){
   const root=document.querySelector('.soform'), $v=id=>{const e=root.querySelector('#'+id);return e?e.value.trim():''};
   const num=s=>s===''?null:+String(s).replace(',','.').replace(/\s/g,'');
   const pick=n=>{const c=root.querySelector('input[name="so_'+n+'"]:checked');return c?c.value:''};
   const kind=pick('kind');
-  const times=[...root.querySelectorAll('.sotime:not(.sohide) input')].map(i=>i.value).filter(Boolean);
-  return{n:$v('so_n'),form:pick('form'),amount:num($v('so_amt')),unit:$v('so_unit'),
+  const tm=soTimesRead(root), am=soAmtRead(root,'');
+  return{n:$v('so_n'),form:pick('form'),amount:am?am.amount:null,unit:$v('so_unit'),uo:$v('so_uo'),amts:kind==='prn'?null:tm.amts,
     sched:{kind,start:$v('so_start')||today(),every:num($v('so_every')),on:num($v('so_on')),off:num($v('so_off')),
       days:[...root.querySelectorAll('input[name="so_wd"]:checked')].map(i=>+i.value)},
-    times:kind==='prn'?[]:times,rotate:!!(root.querySelector('#so_rot_1')||{}).checked,
+    times:kind==='prn'?[]:tm.times,rotate:root.querySelector('#so_rot_1')?root.querySelector('#so_rot_1').checked:undefined,
     stock:{left:num($v('so_left'))},note:$v('so_note'),on:pick('on'),effect:pick('eff'),caf:num($v('so_caf')),
-    ing:soIngOut(root,num($v('so_caf'))),srv:soJson($v('so_srv')),
-    info:SO_INFO&&SO_INFO.cls?{cls:SO_INFO.cls,status:SO_INFO.status}:(SO_INFO===null?null:undefined)};
+    ing:soIngOut(root,num($v('so_caf'))),srv:soJson($v('so_srv'))};
 }
 /* The schedule in a few words: "раз на 7 днів", "Пн, Чт · 2 рази на день". */
 function suppSchedText(id){
   const d=suppCustom().find(x=>x.id===id), x=suppMine().find(y=>y.id===id); if(!d||!d.sched)return'';
-  const sc=d.sched, wd=t('supp.own.wdShort').split(','), k=x?suppSlots(x).length:1;
-  const base=sc.kind==='every'?t('supp.sched.every',{n:sc.every}):sc.kind==='cycle'?t('supp.sched.cycle',{on:sc.on,off:sc.off}):
+  const sc=d.sched, k=x?suppSlots(x).length:1;
+  return soSchedText(sc)+(k>1?' · '+t('supp.sched.times',{n:k}):'');
+}
+function soSchedText(sc){
+  const wd=t('supp.own.wdShort').split(',');
+  return sc.kind==='every'?t('supp.sched.every',{n:sc.every}):sc.kind==='cycle'?t('supp.sched.cycle',{on:sc.on,off:sc.off}):
     sc.kind==='weekdays'?sc.days.map(n=>wd[n-1]).join(', '):t(SO_K.sched[sc.kind]);
-  return base+(k>1?' · '+t('supp.sched.times',{n:k}):'');
 }
 function suppOwnSave(){
   const o=soRead(), err=suppCustomError(o);
   if(err){toast(t(SO_K.err[err],{lim:CAF_ODD}),{kind:'warn'});return}
-  const d=suppSaveCustom(o,SO_ID); if(!d)return;
+  const rem=soRemRead(SO_ID), d=suppSaveCustom(o,SO_ID); if(!d)return;
+  suppRemPut(d.id,rem);
   uiFormDone('so:'+(SO_ID||'new'));
   save();back();suppSync();
 }
@@ -646,7 +816,7 @@ function suppPatterns(){
     esc(t('supp.pat.lead'))+'</p>';
   mine.forEach(function(x){
     const def=suppDef(x.id), p=suppPattern(x.id);
-    h+='<div class="sppat"><div class="sppath"><b>'+esc(tr(def.n))+'</b><span class="num">'+(p.adherence!=null?p.adherence+'%':'—')+'</span></div>'+
+    h+='<div class="sppat"><div class="sppath"><b>'+suppNameH(x.id)+'</b><span class="num">'+(p.adherence!=null?p.adherence+'%':'—')+'</span></div>'+
       '<div class="spbar"><i style="width:'+(p.adherence||0)+'%"></i></div>'+
       '<span class="tiny dim">'+esc(t('supp.pat.count',{yes:p.yes,no:p.no}))+'</span>';
     const ready=p.metrics.filter(m=>m.enough);
@@ -688,7 +858,7 @@ let SUPPSYNC=null;
    worded in whatever language the person reads the app in when it is sent.
    One the person added keeps the name they typed. */
 function suppPushName(x){
-  const own=!SUPPS.some(function(c){return c.id===x.id});
+  const own=!SUPPS.concat(SUPPS_OLD).some(function(c){return c.id===x.id&&c.n===x.name});   // the person's own name for a ready one goes as typed
   return Object.assign({},x,{name:own?x.name:bothLangs(x.name,'supp.name.'+x.id)});
 }
 function suppSync(){
@@ -696,10 +866,13 @@ function suppSync(){
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
     const run=SUPPSYNC, s=suppState();            // reading, to decide what to send
-    /* The times go only while the reminder is on, and the names only when the person wants them on the lock screen. */
+    /* The times go only while the reminder is on, and the names only when the person wants them on the lock screen;
+       without its name an entry is a time and nothing that says which it is. A note never goes. */
     const on=!!s.remind&&suppMine().length>0, names=suppNamesOn();
-    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),names:names,
-      items:on?suppSchedule().map(function(x){return names?suppPushName(x):Object.assign({},x,{name:''})}):[]}})
+    /* An entry may say for itself what a locked phone shows (x.show); without that the common switch answers. */
+    const plan=on?suppSchedule():[], named=x=>x.show?x.show!=='none':names, any=plan.some(named)||names;
+    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),names:any,
+      items:plan.map(function(x){const o=named(x)?suppPushName(x):Object.assign({},x,{name:'',id:''});delete o.show;if(any&&!named(x))o.show=false;return o})}})
       /* An older plan answered after a newer one was sent may have landed on top of it: sent once more. */
       .then(function(){if(SUPPSYNC===run)suppOwe(false);else suppSync()},function(){suppOwe(true)}).catch(function(){});
   },800);

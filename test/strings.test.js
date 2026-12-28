@@ -115,7 +115,7 @@ const FAMILIES={
   'supp.name.':()=>{const c={console,Math,Date,JSON,Object,Array,String,Number,RegExp,localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
     vm.createContext(c);
     vm.runInContext(['core/dates.js','core/store.js','domain/supplements.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-      ';globalThis.IDS=SUPPS.map(x=>x.id)',c);
+      ';globalThis.IDS=SUPPS.concat(SUPPS_OLD).map(x=>x.id)',c);
     return c.IDS;},
   'mus.name.':()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
     vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/muscles.js'),'utf8')+';globalThis.IDS=Object.keys(MUS)',c);
