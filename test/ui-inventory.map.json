@@ -729,20 +729,6 @@
   "block": "adminSec",
   "view": "як є"
  },
- "adm-give-day|button|+# month": {
-  "tab": "me",
-  "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adminGiveTo",
-  "view": "як є"
- },
- "adm-give-day|button|+# months": {
-  "tab": "me",
-  "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adminGiveTo",
-  "view": "як є"
- },
  "adm-give-day|button|Back": {
   "tab": "me",
   "mode": null,
@@ -750,28 +736,14 @@
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-day|button|For good": {
+ "adm-give-day|button|Give Pro until # January #": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-day|button|Last day": {
-  "tab": "me",
-  "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adminGiveTo",
-  "view": "як є"
- },
- "adm-give-day|button|Next": {
-  "tab": "me",
-  "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adminGiveTo",
-  "view": "як є"
- },
- "adm-give-day|button|Own date": {
+ "adm-give-day|button|Note for yourself": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
@@ -785,35 +757,28 @@
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-day|tab|Max": {
+ "adm-give-day|button|until # January #, Own date": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-day|tab|Pro": {
+ "adm-give-day|radio|Max": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-day|textbox|e.g. helped with the exercises": {
+ "adm-give-day|radio|Pro": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-mail|button|# month": {
-  "tab": "me",
-  "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adminGiveTo",
-  "view": "як є"
- },
- "adm-give-mail|button|# months": {
+ "adm-give-day|range|For how long": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
@@ -827,56 +792,42 @@
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-mail|button|For good": {
+ "adm-give-mail|button|Give Max for # months": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-mail|button|Next": {
+ "adm-give-mail|button|Note for yourself": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-mail|button|Own date": {
+ "adm-give-mail|button|from the first sign-in, Own date": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-mail|tab|Max": {
+ "adm-give-mail|radio|Max": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-mail|tab|Pro": {
+ "adm-give-mail|radio|Pro": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-mail|textbox|e.g. helped with the exercises": {
-  "tab": "me",
-  "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adminGiveTo",
-  "view": "як є"
- },
- "adm-give-to|button|+# month": {
-  "tab": "me",
-  "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adminGiveTo",
-  "view": "як є"
- },
- "adm-give-to|button|+# months": {
+ "adm-give-mail|range|For how long": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
@@ -890,14 +841,7 @@
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-to|button|For good": {
-  "tab": "me",
-  "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adminGiveTo",
-  "view": "як є"
- },
- "adm-give-to|button|Own date": {
+ "adm-give-to|button|Give Max for # months": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
@@ -911,21 +855,35 @@
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-to|tab|Max": {
+ "adm-give-to|button|until # June #, Own date": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-to|tab|Pro": {
+ "adm-give-to|radio|Max": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
   "block": "adminGiveTo",
   "view": "як є"
  },
- "adm-give-to|textbox|e.g. helped with the exercises": {
+ "adm-give-to|radio|Pro": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|range|For how long": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adminGiveTo",
+  "view": "як є"
+ },
+ "adm-give-to|textbox|Note for yourself": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",
@@ -939,7 +897,7 @@
   "block": "adminGive",
   "view": "як є"
  },
- "adm-give|button|Find a person": {
+ "adm-give|button|How it works": {
   "tab": "me",
   "mode": null,
   "screen": "adminGive",
@@ -961,6 +919,13 @@
   "view": "як є"
  },
  "adm-give|button|Олена К.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGive",
+  "block": "adminGive",
+  "view": "як є"
+ },
+ "adm-give|textbox|Nickname, name or email": {
   "tab": "me",
   "mode": null,
   "screen": "adminGive",
@@ -41896,21 +41861,35 @@
   "block": "activity",
   "view": "як є"
  },
- "sheet:adm give|button|Cancel": {
+ "sheet:adm give about|button|Close": {
   "tab": "me",
   "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adm give",
+  "screen": "adminGive",
+  "block": "adm give about",
   "view": "як є"
  },
- "sheet:adm give|button|Change": {
+ "sheet:adm give about|button|OK": {
   "tab": "me",
   "mode": null,
-  "screen": "adminGiveTo",
-  "block": "adm give",
+  "screen": "adminGive",
+  "block": "adm give about",
   "view": "як є"
  },
  "sheet:adm give|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adm give",
+  "view": "як є"
+ },
+ "sheet:adm give|button|Done": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminGiveTo",
+  "block": "adm give",
+  "view": "як є"
+ },
+ "sheet:adm give|button|Last day": {
   "tab": "me",
   "mode": null,
   "screen": "adminGiveTo",

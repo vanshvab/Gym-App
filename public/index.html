@@ -7069,13 +7069,14 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .gv-tile .who b{font-size:17px;font-weight:650;line-height:1.3}.gv-tile .who small{font-size:14px;line-height:1.35;color:var(--fg-2)}
 .gv-tile .left{grid-column:2/-1;display:flex;align-items:center;gap:12px;margin-top:9px}
 .gv-tile .left>i{flex:1;height:3px;border-radius:2px;background:var(--ctl);overflow:hidden}.gv-tile .left>i>i{display:block;height:100%;border-radius:2px;background:var(--fg-2)}
-.gv-tile .left em{flex:none;margin-left:auto;font-style:normal;font-size:14px;line-height:1.3;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.gv-tile .left em{flex:none;margin-left:auto;font-style:normal;font-size:14px;line-height:1.3;color:var(--fg-2)}
 .gv-tile.soon .left>i>i{background:var(--warn)}.gv-tile.soon .left em{color:var(--warn)}
 html:has(#view .gv-to){--nav-h:0px}html:has(#view .gv-to) nav.tabbar{display:none}
 .gv-to .k-screen{--k-gap:0px;gap:0}.gv-to .k-head{position:relative;z-index:1}
 .gv-to .k-body{display:flex;flex-direction:column;gap:18px}
-.gv-hero{position:relative;height:min(300px,34.5vh);margin:calc(-1*var(--tap)) calc(-1*var(--sp-4)) -8px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.gv-hero{position:relative;overflow:hidden;height:min(300px,34.5vh);margin:calc(-1*var(--tap)) calc(-1*var(--sp-4)) -8px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 .gv-hero>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .28s ease}.gv-hero img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;background:none;border:0}
+.gv-hero .max{transform:translateX(34px)}
 .gv-to[data-tier="pro"] .gv-hero .pro,.gv-to[data-tier="max"] .gv-hero .max{opacity:1}
 .gv-who{display:flex;align-items:center;gap:14px}.gv-who>div{min-width:0}
 .gv-who h2{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere}
@@ -7085,13 +7086,13 @@ html:has(#view .gv-to){--nav-h:0px}html:has(#view .gv-to) nav.tabbar{display:non
 .gv-plan b{font-size:19px;font-weight:700;line-height:1.25}.gv-plan small{font-size:14px;line-height:1.35;color:var(--fg-2)}
 .gv-plan[aria-checked="true"]{background:#7650E8;color:#fff}.gv-plan[aria-checked="true"] small{color:#fff}
 .gv-time{text-align:center}
-.gv-big{display:block;height:46px;font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:46px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.gv-day{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:var(--tap);padding:0 14px;font-size:16px;line-height:1.3;color:var(--fg-2);background:none;font-variant-numeric:tabular-nums}
+.gv-big{display:block;font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1.15}
+.gv-day{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--tap);padding:0 14px;font-size:16px;line-height:1.3;color:var(--fg-2);background:none;font-variant-numeric:tabular-nums}
 .gv-tr{position:relative;height:var(--tap)}
 .gv-marks{position:relative;height:28px;margin-top:-6px}
-.gv-marks i{position:absolute;top:0;width:36px;font-style:normal;height:28px;margin-left:-18px;padding:0;background:none;font-size:14px;font-weight:500;line-height:28px;color:var(--fg-2);text-align:center;font-variant-numeric:tabular-nums}.gv-marks i.on{color:var(--fg);font-weight:700}.gv-marks i:last-child{font-size:21px}
+.gv-marks i{position:absolute;top:0;width:36px;font-style:normal;height:28px;margin-left:-18px;padding:0;background:none;font-size:14px;font-weight:500;line-height:28px;color:var(--fg-2);text-align:center;font-variant-numeric:tabular-nums}.gv-marks i.on{color:var(--fg);font-weight:700}.gv-marks i:last-child{font-size:19px}
 .gv .gv-mind{margin-top:8px;font-size:14px;line-height:1.4;color:var(--fg-2);text-align:left}
-.gv-more{display:flex;flex-direction:column}
+.gv-more{display:flex;flex-direction:column;gap:var(--sp-2)}
 .gv-row{padding:0;display:flex;align-items:center;gap:10px;min-height:var(--tap);background:none;color:var(--fg-2);font-size:15px;text-align:left}.gv-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gv-row.bad{color:var(--bad)}
 .gv-row[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.gv-hero>*,.gv-plan{transition:none}}

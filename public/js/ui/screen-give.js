@@ -119,7 +119,7 @@ function giveDraw(id){
   const L=giveLook(id), box=$('#give_to'); if(!box)return;
   box.dataset.tier=L.s.tier;
   box.querySelectorAll('.gv-plan').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.tier===L.s.tier)));
-  $('#give_big').textContent=L.big;$('#give_day_t').textContent=L.day;
+  $('#give_big').textContent=L.big;$('#give_day_t').textContent=L.day;$('#give_dayb').setAttribute('aria-label',L.day+', '+t('give.own'));
   const r=$('#give_r');r.value=L.at;r.style.setProperty('--at',givePct(L.at)+'%');r.setAttribute('aria-valuetext',L.big+', '+L.day);
   box.querySelectorAll('.gv-marks i').forEach(b=>b.classList.toggle('on',+b.dataset.v===L.at));
   const m=$('#give_mind');m.textContent=L.mind;m.hidden=!L.mind;
@@ -148,7 +148,7 @@ function viewAdminGiveTo(p){
       '<div class="gv-who">'+(mail?'<span class="k-ic">'+icon('mail',22)+'</span>':avaFor(c.handle,c.name))+'<div><h2>'+usr(c.name||c.handle)+'</h2><p>'+(mail?'':'@'+usr(c.handle))+(now?'<span>'+esc(now)+'</span>':'')+'</p></div></div>'+
       '<div class="gv-plans" role="radiogroup" aria-label="'+esc(t('give.plan'))+'">'+card('pro','give.proSub')+card('max','give.maxSub')+'</div>'+
       '<section class="gv-time" aria-label="'+esc(t('give.long'))+'"><b class="gv-big" id="give_big">'+esc(L.big)+'</b>'+
-        '<button type="button" class="gv-day" onclick="giveDate('+A+')"><span id="give_day_t">'+esc(L.day)+'</span>'+icon('calendar',16)+'<span class="vh">'+esc(t('give.own'))+'</span></button>'+
+        '<button type="button" class="gv-day" id="give_dayb" aria-label="'+uiAttr(L.day+', '+t('give.own'))+'" onclick="giveDate('+A+')"><span id="give_day_t">'+esc(L.day)+'</span>'+icon('calendar',16)+'</button>'+
         '<div class="gv-tr"><input type="range" class="spw-r" id="give_r" data-nodraft min="1" max="'+GIVE_TOP+'" step="1" value="'+L.at+'" style="--at:'+givePct(L.at)+'%" aria-label="'+esc(t('give.long'))+'" aria-valuetext="'+esc(L.big+', '+L.day)+'" oninput="giveSlide('+A+',this.value)"></div>'+
         '<div class="gv-marks" aria-hidden="true">'+GIVE_MARKS.map(v=>'<i data-v="'+v+'"'+(v===L.at?' class="on"':'')+' style="left:'+giveEdge(v)+'">'+(v===GIVE_TOP?'∞':v)+'</i>').join('')+'</div>'+
         '<p class="gv-mind" id="give_mind"'+(L.mind?'':' hidden')+'>'+esc(L.mind)+'</p></section>'+

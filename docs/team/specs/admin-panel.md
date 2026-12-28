@@ -250,6 +250,11 @@ All `auth:'owner'`, all `GET` unless said, all in `worker/admin.js` (🛡):
 - An address with no account: the server can keep it as HMAC-SHA256 for 90 days, opened by the first sign-in and erased
   then. Off until the secret `PRO_WAIT_KEY` (32 characters or more) is set, which waits for a sentence in the privacy
   policy and Ivan's yes to it.
+- The page: the plan's figure, the person, two plan cards, one slider of whole months 1–12 whose last stop is for good, and
+  the day behind the date (Ivan, 28 Dec: "періоди маю вибирати слайдером"). Months count from today. One tap gives; the toast
+  offers Undo, which puts back the gift of before or none. Taking back asks first.
+- The search answers with each person's plan now (`admin/people?plan=1`, the first 12). Photos are only those the app
+  already shows the owner as a friend; everybody else is drawn as their animal.
 - No letter and no notification goes to the person. They see the gift on their plan page.
 
 ---

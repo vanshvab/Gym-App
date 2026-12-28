@@ -396,7 +396,7 @@ const ADM_SCREENS=[
   {id:'adm-pro',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminPro'}]"},
   /* a plan given by the owner (ui/screen-give.js): the list, a gift that runs, a person's own date, an address that waits, the last question */
   {id:'adm-give',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminGive'}]"},
-  {id:'adm-give-to',  go:ADM_SIGN+"GIVEN_={};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}]", input:'#give_note'},
+  {id:'adm-give-to',  go:ADM_SIGN+"GIVEN_={"+ADM_P+":{tier:'max',per:'6',date:'',note:'',open:true}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}]", input:'#give_note'},
   {id:'adm-give-day', go:ADM_SIGN+"GIVEN_={"+ADM_P+":{tier:'pro',per:'date',date:addDays(today(),40),note:''}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}]"},
   {id:'adm-give-mail',go:ADM_SIGN+"GIVEMAIL='oleksandra.bondarenko-hrytsenko@example.no';GIVEN_={mail:{tier:'max',per:'6',date:'',note:''}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'mail'}}]"},
   {id:'adm-places',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'locations'}}]"},
@@ -504,7 +504,8 @@ const CREW_SCREENS=[
 SHEETS.find(x=>x.id==='sheet:label camera').go=PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')";
 const CREW_SHEETS=[
   /* the owner gives a plan: the last question */
-  {id:'sheet:adm give',go:ADM_SIGN+"GIVEN_={"+ADM_P+":{tier:'max',per:'good',date:'',note:''}};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}];render();giveAsk('"+ADM_P+"')"},
+  {id:'sheet:adm give',go:ADM_SIGN+"GIVEN_={};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}];render();giveDate('"+ADM_P+"')"},
+  {id:'sheet:adm give about',go:ADM_SIGN+"NAV=[{screen:'adminGive'}];render();giveAbout()"},
   {id:'sheet:shown in a program', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('prog')"},
   {id:'sheet:shown in a workout', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('work')"},
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
