@@ -212,7 +212,7 @@ function calGymForecast(m,to,now){
       const mark=planMark(d);
       return(mark===null?usual.indexOf(wdOf(d))>=0:mark)&&!(F.day[d]||[]).some(f=>f.sport==='gym')&&!(I.day[d]||[]).some(x=>x.sport==='gym'&&!x.skip);
     };
-    const legsShut=typeof wkoRaceLegs==='function'&&typeof dayMuscles==='function'?function(d,date){const mus=wkoRaceLegs(date);return mus.length>0&&dayMuscles(m,d).some(k=>mus.indexOf(k)>=0)}:function(){return false};
+    const legsShut=typeof WKO_ON==='object'&&WKO_ON.cal&&typeof wkoRaceLegs==='function'&&typeof dayMuscles==='function'?function(d,date){const mus=wkoRaceLegs(date);return mus.length>0&&dayMuscles(m,d).some(k=>mus.indexOf(k)>=0)}:function(){return false};
     let at=t;
     for(let w=w0;w<=end&&at<=to;w++){
       const open=openDays(m,w), rec=w===w0?weekRecDay(m,w,now).day:-1;

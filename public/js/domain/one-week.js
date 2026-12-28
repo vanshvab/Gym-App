@@ -38,10 +38,12 @@
      need     the week's training days taken from the program before anything is trained (the energy estimate)
      ill      an illness left open stops the plans and the food of a workout day until "I am better"
      diet     no "add sets" while the diet rule holds them
+     cal      the calendar's likely gym days laid without a leg day on the day of a start and the day before (the gym's
+              card keeps the legs off those two days either way); it renames likely days the inventory test holds
      stop     stopping a plan takes the workouts moved by hand off the calendar too, with Undo (test/prep-sync.test.js
               holds the opposite today: a workout changed by hand stays)
    Tests switch all of them on (test/one-week.test.js) and hold the off state in a check of its own. */
-const WKO_ON={ask:false,why:false,ahead:false,verdict:false,food:false,need:false,ill:false,diet:false,stop:false};
+const WKO_ON={ask:false,why:false,ahead:false,verdict:false,food:false,need:false,ill:false,diet:false,stop:false,cal:false};
 /* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
    that mean must be at least this much Load; how many days ahead a clash is looked for. @source S540 */
 const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2,LAST:8,DRY:3};
