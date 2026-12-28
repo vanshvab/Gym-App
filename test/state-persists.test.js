@@ -420,10 +420,11 @@ const CONTROLS=[
    read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&(planFolderById(planFolderOf(m))||{}).name==='Cut 2027');return[planFolders().filter(f=>f.name==='Cut 2027').map(f=>[f.name,f.pic,f.shut]),P?planLook(P):null,planSort()]})()",
    also:x=>is(x,[[['Cut 2027','f-arm',true]],{color:'#ff0000',icon:'plates',note:'Main block',goal:'Bench 100 kg'},'recent'],'the folder, the programme in it with its look, and the sorting')},
 
-  {name:'the gym chosen above My programs and the folder left open on it',
+  /* The folder open on it is not kept: a popup is open for one visit (Vanshvab, 28 Dec; plans-screen.test.js). */
+  {name:'the gym chosen above My programs',
    do:"(function(){const g=gymAdd('Garage'),f=planFolderAdd('Light'),x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);planGymSet(x,g);planMove(x,f);go('plans');plansGymSet(g);plansOpen(f);NAV=[]})()",
-   read:"[gymFace(plansGym()).name,(plansShown().open||{folder:{}}).folder.name]",
-   also:x=>is(x,['Garage','Light'],'the gym and the open folder')},
+   read:"[gymFace(plansGym()).name]",
+   also:x=>is(x,['Garage'],'the gym')},
 
   {name:'a folder\'s picture, a programme\'s gym and its label',
    do:"(function(){const f=planFolderAdd('Look'),m=programMeso('ul4',null,4);m.active=false;m.name='Labelled';ST.mesos.push(m);planMove(m,f);go('plans');go('planPic',{id:f});planPicSet(f,'f-ghost');planGymDo(m.id,'');"+

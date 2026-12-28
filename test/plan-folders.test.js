@@ -142,8 +142,13 @@ async function twoDevices(A,base,a,b,read){
 
     /* 4. Move, from the programme's own sheet. The open folder stands over the page (Vanshvab, 27 Dec): its ✕ shuts it first. */
     await tap('#plfo .plfo-x',360);
+<<<<<<< HEAD
     is(await a.value("[!!document.getElementById('plfo'),viewOf('plans.open','')]"),[false,''],lang+': the folder\'s ✕ shuts it');
     await tap('.plrow[data-plan="'+UL+'"]');await tap('#plvmore');
+=======
+    is(await a.value("[!!document.getElementById('plfo'),plansOpenId()]"),[false,''],lang+': the folder\'s ✕ shuts it');
+    await tap('.plrow[data-plan="'+UL+'"]');
+>>>>>>> origin/main
     is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','note','archive','delete'],
       lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, move, labels, archive, delete');
     await tap('#scrim [data-act="folder"]');
@@ -160,7 +165,7 @@ async function twoDevices(A,base,a,b,read){
     is([await a.value(top),await a.value(inF(G))],['plans',[U4]],lang+': "New folder…" from Move makes the folder and files that programme in it, with no list to tick');
 
     /* 5. Name, colour, icon — the folder's, then a programme's. */
-    const openF=async id=>{await a.value("(viewSet('plans.open','"+id+"'),NAV=[{screen:'plans',params:{}}],render(),1)");await p.waitForTimeout(250)};
+    const openF=async id=>{await a.value("(NAV=[{screen:'plans',params:{open:'"+id+"'}}],render(),1)");await p.waitForTimeout(250)};
     await openF(F);
     await tap('.plfolder[data-folder="'+F+'"] .plfmore');
     is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['new','existing','send','image','edit','drag','delete'],lang+': a folder\'s menu: add new, add existing, send (Ivan, 23 Dec), its look (24 Dec), edit, reorder, delete');
@@ -252,7 +257,9 @@ async function twoDevices(A,base,a,b,read){
     is(names,names.slice().sort((x,y)=>x.localeCompare(y)),lang+': sorted by name, the folder\'s programmes stand in alphabetical order');
     await a.value("(planFolderShut('"+G+"',true),1)");
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
-    await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'.plfolder');
+    /* A reload finds every folder shut: a folder is open for one visit (Vanshvab, 28 Dec). */
+    await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'#plgroups');
+    is(await a.value("!!document.getElementById('plfo')"),false,lang+': after a reload no folder stands open by itself');
     is(await a.value("({f:planFolders().map(f=>[f.name,f.pic,f.shut]),inF:ST.mesos.filter(m=>planFolderOf(m)==='"+F+"').length,sort:planSort(),look:planLook(ST.mesos.find(x=>x.id==='"+UL+"')),name:ST.mesos.find(x=>x.id==='"+UL+"').name})"),
       {f:[['Cut spring','f-eyes',false],['Home gym','',true]],inF:3,sort:'name',look:{color:'#99bf99',icon:'crown',note:'Four days',goal:'Bench <100> kg'},name:'UL heavy'},
       lang+': names, pictures, the fold, the places and the sorting are all there after a reload');
