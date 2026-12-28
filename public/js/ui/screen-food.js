@@ -1905,7 +1905,8 @@ searchDef('food',{
   title:function(){return t('food.addTitle')},
   placeholder:function(){return t('food.searchPh')},
   focus:true,
-  tool:{icon:'scan',label:function(){return t('food.wayBarcode')},onclick:"scanSheet('barcode')"},
+  tool:[{icon:'mic',label:function(){return t('say.open')},onclick:'sayOpen()',when:function(){return!rcPicking()&&!rcpPicking()}},   // ui/screen-say.js
+    {icon:'scan',label:function(){return t('food.wayBarcode')},onclick:"scanSheet('barcode')"}],
   head:function(){
     return'<div class="fways">'+
       /* beside the label as well as in the field (Ivan, 22 Dec: «лишити сканер з пошуку і ще раз продублювати біля лейбл») */

@@ -1998,6 +1998,7 @@ body.sheet-open:has(.cl-bgsheet) main{transform:none;filter:none;border-radius:0
 .srch .searchbox:focus-within{box-shadow:inset 0 0 0 2px var(--fg)}
 .srch .searchbox input{font-size:17px;padding:13px 0!important}
 .srch .searchbox input::placeholder{color:var(--fg-2)}
+.srch .searchbox input{text-overflow:ellipsis}
 /* An iPhone SE is 15 px narrower: 16 px (still no zoom on focus) keeps the
    food search's placeholder whole there. */
 @media (max-width:389px){.srch .searchbox input{font-size:16px}}
@@ -2005,7 +2006,8 @@ body.sheet-open:has(.cl-bgsheet) main{transform:none;filter:none;border-radius:0
 .srchslot>*{grid-area:1/1}
 .srchtool{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   border:0;background:transparent;color:var(--fg);border-radius:14px}
-.srchtool.off{visibility:hidden;pointer-events:none}
+.srchtools{display:flex;justify-self:end}
+.srchtools.off{visibility:hidden;pointer-events:none}
 .srchclr{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   border:0;background:transparent;color:var(--fg-3);border-radius:14px}
 /* Off, it keeps its place: the field must not change width when the first
@@ -5099,6 +5101,38 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .bzst{display:flex;align-items:center;border-radius:14px;background:var(--ctl);flex:0 0 auto}
 .bzst button{width:44px;height:44px;display:grid;place-items:center;color:var(--fg)}
 .bzst input{width:48px;height:44px;padding:0!important;border:0;background:transparent;text-align:center;font-size:17px;font-weight:700;color:var(--fg)}
+/* ---- food said in one sentence (ui/screen-say.js) ---- */
+.syscr{--acc:var(--acc-food)}
+.sybox{position:relative}
+.sybox .k-area{font-size:22px;line-height:1.35;font-weight:600;padding-right:52px;resize:none}
+.sybox .srchclr{position:absolute;right:4px;top:4px}
+.sybox .k-area{padding-bottom:36px}
+.systat{position:absolute;left:16px;bottom:10px;color:var(--fg-2);font-size:15px;line-height:1.4;pointer-events:none}
+.synote{margin:0 0 var(--sp-3);color:var(--fg-2);font-size:15px;line-height:1.45}
+.systat .k-spin{color:var(--acc)}
+.sylang{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-size:15px;font-weight:600;color:var(--fg)}
+.syfirst{color:var(--fg-2);font-size:15px;line-height:1.5}
+.syfirst b{display:block;color:var(--fg);font-size:17px}
+.syfirst p{margin:var(--sp-1) 0 0}
+.syrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-3);padding:var(--sp-1) var(--sp-3) var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line)}
+.syrow:last-child{border-bottom:0}
+.syn{grid-column:1/-1;margin-bottom:-4px;display:flex;align-items:center;gap:var(--sp-3);min-height:44px;text-align:left;color:var(--fg)}
+.syname{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.syk{font-size:15px;font-weight:600;white-space:nowrap}
+.sya{font-size:14px;color:var(--fg-2);line-height:1.35}
+.syg{display:block}
+.syq{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sych{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
+.sych .k-chip{max-width:100%;display:inline-flex;align-items:center;gap:6px}
+.syask{padding-top:var(--sp-2);padding-bottom:var(--sp-3)}
+.sybar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.sywhen{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--fg);min-width:0;text-align:left}
+.sywhen span{color:var(--fg-2)}
+.symac{font-size:13px;color:var(--fg-2);white-space:nowrap}
+.sybtns{display:flex;gap:var(--sp-2)}
+.sybtns .primary{flex:1}
+.sybtns .sym{flex:0 0 56px;padding:0;color:var(--acc)}
+#sy_bar{display:flex;flex-direction:column;gap:var(--sp-2);width:100%}
 .hstrip.bzth{gap:0;margin:0;padding:0;flex:1;min-width:0;overflow-y:hidden;scroll-snap-type:none}
 .bzth>button{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .bzth>button.on{background:var(--ctl)}
@@ -8438,6 +8472,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/exvid.js"></script>
 <script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
+<script src="js/data/strings/say.js"></script>
 <script src="js/data/strings/food-an.js"></script>
 <script src="js/data/strings/form.js"></script>
 <script src="js/data/strings/forwork.js"></script>
@@ -8557,6 +8592,8 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/food-label.js"></script>
 <script src="js/domain/nutrients.js"></script>
 <script src="js/domain/food-basic.js"></script>
+<script src="js/data/food-say.js"></script>
+<script src="js/domain/food-say.js"></script>
 <script src="js/data/recipes.js"></script>
 <script src="js/domain/recipe-rules.js"></script>
 <script src="js/domain/food-sources.js"></script>
@@ -8749,6 +8786,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/basic-foods.js"></script>
 <script src="js/ui/screen-food.js"></script>
+<script src="js/ui/screen-say.js"></script>
 <script src="js/ui/screen-food-an.js"></script>
 <script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>

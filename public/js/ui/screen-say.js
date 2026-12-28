@@ -1,0 +1,298 @@
+/* OVERHUMAN — food said in one sentence: "two eggs, toast and coffee" into the diary
+   Ivan, 28 Dec 2026: «Окей, можна почати розробляти таку штуку. Додати в план розробки.»
+
+   The microphone in the food search opens this screen and listens at once. The words come into a field that can be
+   edited, the foods come under it with their amounts (domain/food-say.js, on the phone, no AI), and one button puts
+   them all in the diary with one Undo. Nothing is written before that button.
+
+   WHO HEARS IT. The browser's own SpeechRecognition turns the sound into text; it may send the sound to its maker
+   (Apple, Google). This app never receives, sends or keeps a recording: it has only the words. The first time, the
+   screen says so before the microphone is asked for.
+
+   THE KEYBOARD'S OWN MICROPHONE is the other way, not a fallback to apologise for: it types into the same field, works
+   where SpeechRecognition does not, and the foods are found as the words come.
+
+   What Safari does with SpeechRecognition differs by version and by whether the app stands on the home screen: the
+   constructor may be there and say nothing at all (WebKit bugs 225298, 321436). So nothing here waits for the browser
+   to finish: silence with no event ends in SAY_DEAF ms, a sentence with no end in SAY_REST ms after its last word, and
+   the way that worked last (say.way) is the one the next visit starts with. */
+const SAY_LANG={uk:'uk-UA',en:'en-US',no:'nb-NO'}, SAY_NAME={uk:'Українська',en:'English',no:'Norsk'};   /* cyr-ok a language's own name */
+const SAY_DEAF=8000, SAY_REST=2500, SAY_LINES=12;
+/* t the text · ed what the person changed, by what was said · w the meal chosen by hand · on '' | 'wait' | 'hear' ·
+   err the key of what went wrong · R the last reading */
+let SAY=null, SAYR=null, SAYT=0;
+function sayNow(){
+  if(SAY)return SAY;
+  const d=formDraftOf('say'), f=d&&d.f||{}; let k={};
+  try{k=JSON.parse(f.sy_e||'{}')||{}}catch(e){k={}}
+  return{t:String(f.sy_t||''),ed:k.ed||{},w:k.w||null,on:'',err:'',R:null};
+}
+const sayEdit=()=>SAY||(SAY=sayNow());
+function sayKeep(){
+  const s=sayEdit(), any=s.w||Object.keys(s.ed).length;
+  if(s.t.trim())formDraftPut('say',{sy_t:s.t,sy_e:any?JSON.stringify({ed:s.ed,w:s.w}):''});else formDraftDrop('say');
+}
+const sayLang=()=>{const l=viewOf('say.lang','');return SAY_LANG[l]?l:LANGUAGE()==='uk'?'uk':'en'};
+const sayCtor=()=>typeof window==='undefined'?null:window.SpeechRecognition||window.webkitSpeechRecognition||null;
+const sayHere=()=>!!NAV.length&&NAV[NAV.length-1].screen==='say';
+if(typeof uiFormDef==='function')uiFormDef('say',{get title(){return t('say.title')},open:function(){go('say')}});
+
+/* ---------- the way in ---------- */
+function sayOpen(){
+  const i=$('#sq'); if(i)i.blur();
+  SAY=null; SAY=sayNow();
+  foodMoreLoad();
+  go('say');
+  if(SAY.t)return;                                   // a sentence was left here: it is shown, not talked over
+  if(!sayCtor()||viewOf('say.way','')==='keys'){sayField();return}
+  if(viewOf('say.way','')==='mic')sayListen();       // inside the tap, as Safari asks; the first time the screen explains itself
+}
+function sayField(){const f=$('#sy_t');if(f){try{f.focus({preventScroll:true})}catch(e){f.focus()}f.setSelectionRange(f.value.length,f.value.length)}}
+
+/* ---------- listening ---------- */
+function sayListen(){
+  const C=sayCtor(), s=sayEdit(); if(!C){s.err='errNone';sayPaint();sayField();return}
+  sayHush();
+  const f=$('#sy_t'); if(f)f.blur();
+  if(typeof navigator!=='undefined'&&navigator.onLine===false&&!/^ap/i.test(navigator.vendor||'')){s.err='errNet';sayPaint();return}
+  const r=new C(), me={r:r,base:s.t.trim(),heard:'',any:false,timer:0,over:false};
+  SAYR=me;
+  r.lang=SAY_LANG[sayLang()];r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  const mine=function(fn){return function(e){if(SAYR===me&&!me.over)fn(e)}};
+  const wait=function(ms,fn){clearTimeout(me.timer);me.timer=setTimeout(mine(fn),ms)};
+  r.onstart=r.onaudiostart=mine(function(){me.any=true;if(s.on!=='hear'){s.on='hear';sayPaint()}});
+  r.onresult=mine(function(e){
+    let x='';for(let i=0;i<e.results.length;i++)x+=(x&&!/\s$/.test(x)?' ':'')+e.results[i][0].transcript;
+    me.any=true;me.heard=x.trim();s.on='hear';
+    sayText((me.base?me.base.replace(/[,.\s]+$/,'')+', ':'')+me.heard);
+    wait(SAY_REST,function(){sayEnd('')});
+  });
+  r.onerror=mine(function(e){
+    const c=e&&e.error;
+    if(c==='aborted'){sayEnd('');return}
+    sayEnd(me.heard?'':c==='not-allowed'?'errDenied':c==='audio-capture'?'errMic':c==='network'?'errNet':c==='language-not-supported'?'errLang':
+      c==='no-speech'?'errQuiet':'errNone');
+  });
+  r.onend=mine(function(){sayEnd(me.heard?'':'errQuiet')});
+  s.on='wait';s.err='';
+  try{r.start()}catch(e){sayEnd('errNone');return}
+  wait(SAY_DEAF,function(){sayEnd('errNone')});
+  sayPaint();
+}
+/* The end of listening, whoever said it: the browser, the person, or the time that ran out. */
+function sayEnd(err){
+  const s=sayEdit(), heard=SAYR&&SAYR.heard;
+  sayHush();
+  s.err=err;
+  if(heard)viewSet('say.way','mic');
+  else if(/^err(None|Lang|Denied|Mic)$/.test(err))viewSet('say.way','keys');
+  if(heard)haptic('ok');else if(err)haptic('bad');
+  sayKeep();sayPaint();
+}
+function sayHush(){
+  const me=SAYR; if(!me)return;
+  SAYR=null;me.over=true;clearTimeout(me.timer);
+  if(SAY)SAY.on='';
+  try{me.r.abort()}catch(e){/* it was not running */}
+}
+function sayStop(){sayEnd('')}
+if(typeof document!=='undefined'&&document.addEventListener)
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&SAY){const was=!!SAYR;sayHush();sayKeep();if(was&&sayHere())sayPaint()}});
+
+/* ---------- the words and what they are ---------- */
+function sayText(v){
+  const s=sayEdit(), f=$('#sy_t'); s.t=String(v).slice(0,400);
+  if(f&&f.value!==s.t){f.value=s.t;f.scrollTop=f.scrollHeight}
+  s.R=null;sayPaint();
+}
+function sayTyped(el){
+  const s=sayEdit(); if(SAYR)sayHush();
+  s.t=el.value.slice(0,400);s.R=null;s.err='';
+  clearTimeout(SAYT);SAYT=setTimeout(function(){sayKeep();if(sayHere())sayPaint()},250);
+}
+function sayClear(){const s=sayEdit();sayHush();s.t='';s.ed={};s.w=null;s.R=null;s.err='';const f=$('#sy_t');if(f)f.value='';sayKeep();sayPaint();sayField()}
+/* The lines as they stand: read from the words, then what the person changed. */
+function sayRows(s){
+  if(!s.R){s.R=s.t.trim()?sayRead(s.t,[sayLang()]):{when:{},lines:[]}}
+  const seen={};
+  return s.R.lines.slice(0,SAY_LINES).map(function(l){
+    const n=seen[l.said]=(seen[l.said]||0)+1, k=l.said+(n>1?'#'+n:''), e=s.ed[k];
+    let o=Object.assign({},l,{k:k});
+    if(e&&e.off)return null;
+    if(e&&e.f){const it=sayBack(e.f);if(it)o=Object.assign(sayChoose(o,it),{k:k,mine:true})}
+    if(e&&o.state==='ok'&&+e.g>0)Object.assign(o,{o:Object.assign({},o.o,{unit:e.u||null,ug:+e.ug||1,step:+e.st||1}),q:+e.g/(+e.ug||1),guess:false});
+    return o;
+  }).filter(Boolean);
+}
+/* A chosen food is kept whole, as a dish keeps its parts: it may be a shop's product no list here holds. */
+const sayFood=o=>o.b?{b:o.b}:o.d?{d:o.d}:{x:foodCore(o.x)};
+const sayBack=f=>f.b?basicItem('b:'+f.b):f.d?basicItem('d:'+f.d):f.x?sayItem(f.x):null;
+const sayG=l=>l.q*l.o.ug;
+const sayLine=k=>sayRows(sayEdit()).find(function(l){return l.k===k});
+function saySet(k,v){const s=sayEdit();s.ed[k]=Object.assign({},s.ed[k],v);sayKeep();sayPaint()}
+function sayStep(i,d){
+  const l=sayRows(sayEdit())[i]; if(!l||l.state!=='ok')return;
+  const st=l.o.step, q=d>0?l.q+st:l.q-st>0?l.q-st:l.q/2;
+  if(q*l.o.ug>=1&&foodAmountOk(q*l.o.ug))sayAmt(l,q);
+}
+function sayAmt(l,q){saySet(l.k,{g:Math.round(q*l.o.ug*10)/10,u:l.o.unit,ug:l.o.ug,st:l.o.step})}
+/* Typed on the pad: only the sums change, the field under the finger stays. */
+function sayPad(i,v){
+  const s=sayEdit(), l=sayRows(s)[i], n=decNum(v); if(!l||!(n>0))return;
+  const q=l.o.d?n/l.o.ug:n; if(!foodAmountOk(q*l.o.ug))return;
+  s.ed[l.k]=Object.assign({},s.ed[l.k],{g:Math.round(q*l.o.ug*10)/10,u:l.o.unit,ug:l.o.ug,st:l.o.step});
+  sayKeep();
+  const r=$('#sy_r'+i), n2=sayRows(s)[i]; if(r)r.querySelector('.syk').textContent=sayKcal(n2),r.querySelector('.sya').innerHTML=tr(sayAmtHtml(n2));
+  sayFoot();
+}
+function sayPick(i,j){const l=sayRows(sayEdit())[i], o=l&&l.alts[j];closeSheet();if(o)saySet(l.k,{f:sayFood(o),g:null})}
+function sayOff(i){const l=sayRows(sayEdit())[i];closeSheet();if(l)saySet(l.k,{off:true})}
+/* Another food for a line, from the search as it is; the amount said stays. The line rides on the stack, so it is
+   still known after iOS has stopped the app. */
+function saySearch(i){
+  const l=sayRows(sayEdit())[i]; if(!l)return;
+  closeSheet();SEARCHQ.food=l.said.length>40?'':l.said;FRECO=null;
+  openSearch('food',{say:l.k});
+}
+function sayPicking(){const n=NAV.length, a=NAV[n-1], b=NAV[n-2];return!!(a&&b&&a.screen==='search'&&a.params&&a.params.say!=null&&b.screen==='say')}
+function sayPicked(f){
+  const k=NAV[NAV.length-1].params.say, o=sayItem(f);
+  if(SHEET)closeSheet();
+  SEARCHQ.food='';NAV.pop();
+  const s=sayEdit(); if(o)s.ed[k]=Object.assign({},s.ed[k],{f:sayFood(o),g:null});
+  sayKeep();render();
+}
+
+/* ---------- which meal ---------- */
+function sayWhere(s){
+  const w=s.R&&s.R.when||{}, d=w.day!=null?addDays(today(),w.day):foodDay(), now=d===today()?minsNow():null;
+  const ms=dayMeals(d).filter(function(m){return!m.none}), of=function(id){return ms.find(function(m){return m.id===id})};
+  let m=null, at=null;
+  if(s.w&&s.w.d===d){if(s.w.now)at=now;else{m=of(s.w.mid)||null;at=m?pfMealT(m):null}}
+  else{
+    if(w.meal)m=of(w.meal)||ms.find(function(x){return x.id.indexOf(w.meal)===0})||null;
+    if(w.t!=null)at=sayClock(w,now);
+    else if(m)at=pfMealT(m);
+    else if(d===foodDay()){m=FMEAL?of(FMEAL):null;at=pickTime()}
+  }
+  const time=at==null?minsNow():at, id=m?m.id:mealOfEntry({t:time},ms), shown=m||of(id);
+  return{d:d,t:time,mid:m?m.id:null,ms:ms,meal:shown?mealName(shown):'',on:m?m.id:null};
+}
+const sayDay=d=>d===today()?t('say.today'):d===addDays(today(),-1)?t('say.yesterday'):fmtDate(d,{day:'numeric',month:'long'});
+function sayWhenSheet(){
+  const s=sayEdit();sayRows(s);const w=sayWhere(s);
+  const row=function(id,label,time){return uiRow({raw:true,label:esc(label),value:time,onclick:"sayWhen1('"+safeId(id)+"')",attr:'aria-pressed="'+(w.on===id)+'"',
+    end:'<span class="pftick">'+(w.on===id?icon('check',18):'')+'</span>'})};
+  sheet('<h3>'+esc(t('say.whenT'))+'</h3><div class="pfwsh">'+uiList((w.d===today()?[row('now',t('food.whenNow'),hmOf(minsNow()))]:[])
+    .concat(w.ms.map(function(m){return row(m.id,mealName(m),hmOf(pfMealT(m)))})))+'</div>');
+}
+function sayWhen1(id){const s=sayEdit(), w=sayWhere(s);s.w=id==='now'?{d:w.d,now:1}:{d:w.d,mid:id};closeSheet();sayKeep();sayPaint()}
+
+/* ---------- into the diary ---------- */
+function sayAdd(){
+  const s=sayEdit(); if(SAYR)sayHush();
+  const all=sayRows(s), list=all.filter(function(l){return l.state==='ok'}), w=sayWhere(s); if(!list.length)return;
+  const ids=[], keep={t:s.t,ed:s.ed,w:s.w}; let tip=null;
+  list.forEach(function(l){
+    LASTADD=null;
+    tip=logFood(Object.assign(foodCore(l.o.x),{name:bzName(l.o),date:w.d,t:w.t,g:Math.round(sayG(l)*10)/10,qty:l.o.unit?l.q:null,unit:l.o.unit,mid:w.mid}))||tip;
+    if(LASTADD)ids.push(LASTADD.id);
+  });
+  formDraftDrop('say');SAY=null;
+  while(NAV.length&&/^(say|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
+  render();
+  if(tip){junkSheet(tip);return}
+  toast(t('food.bzAdded',{n:ids.length}),{sub:list.map(function(l){return bzName(l.o)}).join(', '),kind:'ok',
+    /* back as it was a moment ago: the diary without them, the sentence still here to be put right */
+    action:{label:t('train.undo'),fn:function(){SAY=Object.assign({on:'',err:'',R:null},keep);sayKeep();SAY=null;bzUndo(ids)}}});
+}
+
+/* ---------- the screen ---------- */
+const sayKcal=l=>t('food.kcalN',{n:fmtNum(Math.round(l.o.x.per.kcal*sayG(l)/100))});
+function sayAmtHtml(l){
+  const a=bzAmt(l.o,l.q)+(l.o.unit?' · '+fmtNum(fnum(sayG(l)))+' '+t('food.wrG'):'');
+  return esc(a)+(l.guess?' <span class="syg">'+esc(t(l.last?'say.last':'say.usual'))+'</span>':'');
+}
+function sayRowHtml(l,i){
+  const q='«'+esc(l.said)+'»';
+  if(l.state==='ok'){
+    const nm=esc(bzName(l.o));
+    return'<div class="syrow" id="sy_r'+i+'" data-padrow><button type="button" class="syn" aria-label="'+esc(t('say.change',{name:bzName(l.o)}))+'" onclick="sayChange('+i+')">'+
+        foodPic(l.o.x,34)+'<span class="syname">'+fName(l.o.x)+'</span><span class="syk num">'+esc(sayKcal(l))+'</span></button>'+
+      '<span class="sya num">'+sayAmtHtml(l)+'</span>'+
+      '<span class="bzst"><button type="button" aria-label="'+esc(t('food.bzLess',{name:bzName(l.o)}))+'" onclick="sayStep('+i+',-1)">'+icon('minus',18)+'</button>'+
+        uiPadField({id:'sy_q'+i,value:fmtNum(fnum(l.o.d?sayG(l):l.q,1)),label:t('food.bzQty',{name:bzName(l.o)}),max:5,oninput:'sayPad('+i+',this.value)'})+
+        '<button type="button" aria-label="'+esc(t('food.bzMoreA',{name:bzName(l.o)}))+'" onclick="sayStep('+i+',1)">'+icon('plus',18)+'</button></span></div>';
+  }
+  const x='<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.drop',{name:l.said}))+'" onclick="sayOff('+i+')">'+icon('close',18)+'</button>';
+  const b=function(txt,js,pic){return'<button type="button" class="k-chip" onclick="'+js+'">'+(pic||'')+'<span>'+txt+'</span></button>'};
+  return'<div class="syrow syask"><span class="syq"><span class="syname">'+q+'</span><span class="sya">'+esc(t(l.state==='ask'?'say.which':'say.noneRow'))+'</span></span>'+x+
+    '<span class="sych">'+(l.state==='ask'?l.alts.slice(0,3).map(function(o,j){return b(esc(bzName(o)),'sayPick('+i+','+j+')',foodPic(o.x,22))}).join(''):'')+
+      b(esc(t(l.state==='ask'?'say.other':'say.search')),'saySearch('+i+')',icon('search',16))+'</span></div>';
+}
+function sayChange(i){
+  const l=sayRows(sayEdit())[i]; if(!l)return;
+  const cur=foodKey(l.o.x);
+  sheet('<h3>'+esc(t('say.changeT'))+'</h3>'+uiStack('<p class="sm muted">'+esc(t('say.asSaid',{text:l.said}))+'</p>',
+    uiList(l.alts.map(function(o,j){return foodKey(o.x)===cur?'':uiRow({raw:true,pic:foodPic(o.x,30),label:fName(o.x),onclick:'sayPick('+i+','+j+')'})}).concat(
+      [uiRow({pic:uiPic('search'),label:t('say.find'),chev:true,onclick:'saySearch('+i+')'}),
+       uiRow({pic:uiPic('trash'),label:t('say.dropRow'),onclick:'sayOff('+i+')'})]))));
+}
+function sayStat(s){
+  return s.on?uiWaitIn(t(s.on==='wait'?'say.starting':'say.listening')):'';
+}
+/* What went wrong, or how the keyboard's own microphone is used: under the field, over whatever was found. */
+function sayNote(s){
+  const k=s.on?'':s.err||(!s.t&&(!sayCtor()||viewOf('say.way','')==='keys')?'keys':'');
+  return k?'<p class="synote">'+esc(t('say.'+k))+'</p>':'';
+}
+function sayListHtml(s){return'<div class="k-stack" role="status">'+sayNote(s)+'</div>'+sayFound(s)}
+function sayFound(s){
+  const L=sayRows(s);
+  /* half a word is no question yet: while it listens, only what is known is shown */
+  const h=L.map(function(l,i){return s.on&&l.state!=='ok'?'':sayRowHtml(l,i)}).join('');
+  if(h)return'<div class="k-list sylist">'+h+'</div>';
+  if(s.t.trim()&&!s.on)return'<p class="sm muted">'+esc(t('say.nothing'))+'</p>';
+  if(!s.t.trim()&&!s.on&&!s.err&&sayCtor()&&!viewOf('say.way',''))
+    return uiStack('<div class="syfirst"><b>'+esc(t('say.firstT'))+'</b><p>'+esc(t('say.firstB'))+'</p></div>');
+  return'';
+}
+function sayBarHtml(s){
+  const L=sayRows(s).filter(function(l){return l.state==='ok'}), C=sayCtor();
+  if(!L.length){
+    if(s.on)return uiBtn(t('say.stop'),'sayStop()','primary');
+    return C?'<button type="button" class="k-btn primary" id="sy_go" onclick="sayListen()">'+icon('mic',20)+'<span>'+esc(t(s.t?'say.more':'say.speak'))+'</span></button>'+
+      (s.t?'':uiBtn(t('say.type'),'sayField()','ghost')):'';
+  }
+  const w=sayWhere(s), sum=function(k){return L.reduce(function(a,l){return a+(macroKnown(l.o.x.per[k])?l.o.x.per[k]:0)*sayG(l)/100},0)}, g=function(k){return fmtNum(Math.round(sum(k)))};
+  return'<div class="sybar"><button type="button" class="sywhen" aria-label="'+esc(t('say.when',{when:w.meal+', '+sayDay(w.d)+', '+hmOf(w.t)}))+'" onclick="sayWhenSheet()">'+
+      '<b>'+esc(w.meal)+'</b><span>'+esc(w.d===today()?hmOf(w.t):sayDay(w.d))+'</span>'+icon('down',14)+'</button>'+
+      '<span class="num symac">'+esc(t('say.macros',{p:g('p'),f:g('f'),c:g('c')}))+'</span></div>'+
+    '<div class="sybtns">'+(C?'<button type="button" class="k-btn sym" aria-label="'+esc(t(s.on?'say.stop':'say.more'))+'" onclick="'+(s.on?'sayStop()':'sayListen()')+'">'+icon(s.on?'check':'mic',22)+'</button>':'')+
+      '<button type="button" class="k-btn primary" id="sy_add" onclick="sayAdd()">'+esc(t('say.add',{kcal:g('kcal')}))+'</button></div>';
+}
+function sayFoot(){const b=$('#sy_bar');if(b)b.innerHTML=tr(sayBarHtml(sayEdit()))}
+/* Only what is under the field is drawn again: the field itself, and the keyboard with it, never moves. */
+function sayPaint(){
+  if(!sayHere()||!$('#sy_list'))return;
+  const s=sayEdit(), x=$('#sy_x');
+  $('#sy_stat').innerHTML=sayStat(s);$('#sy_list').innerHTML=tr(sayListHtml(s));
+  if(x)x.classList.toggle('off',!s.t);
+  sayFoot();
+}
+function viewSay(){
+  const s=sayNow(), l=sayLang();
+  foodMoreLoad();
+  return'<div class="syscr">'+uiScreen({title:t('say.title'),compact:true,
+    right:'<button type="button" class="sylang" aria-label="'+esc(t('say.lang',{lang:SAY_NAME[l]}))+'" onclick="sayLangSheet()">'+l.toUpperCase()+icon('down',14)+'</button>',
+    body:'<div class="sybox">'+uiField({id:'sy_t',rows:2,aria:t('say.field'),place:t('say.place'),value:s.t,oninput:'sayTyped(this)'})+
+        '<button type="button" id="sy_x" class="srchclr'+(s.t?'':' off')+'" aria-label="'+esc(t('say.clear'))+'" onclick="sayClear()">'+icon('close',18)+'</button>'+
+        '<div id="sy_stat" class="systat">'+sayStat(s)+'</div></div><div id="sy_list">'+sayListHtml(s)+'</div>',
+    bar:'<div id="sy_bar">'+sayBarHtml(s)+'</div>'})+'</div>';
+}
+function sayLangSheet(){
+  const c=sayLang();
+  sheet('<h3>'+esc(t('say.langT'))+'</h3>'+uiList(Object.keys(SAY_LANG).map(function(l){return uiRow({raw:true,label:esc(SAY_NAME[l]),onclick:"sayLangSet('"+l+"')",
+    attr:'aria-pressed="'+(l===c)+'"',end:'<span class="pftick">'+(l===c?icon('check',18):'')+'</span>'})})));
+}
+function sayLangSet(l){const on=!!SAYR;viewSet('say.lang',l);closeSheet();const s=sayEdit();s.R=null;render();if(on)sayListen()}

@@ -1,0 +1,405 @@
+/* OVERHUMAN — a sentence about food, read into foods and amounts
+
+   Ivan, 28 Dec 2026: «Окей, можна почати розробляти таку штуку» — "two eggs, toast and coffee" said, and it is in the
+   diary. This file is the reading: text in, a list to look over out. It is spoken or typed, the reading is the same.
+   Nothing here asks a server, and nothing is written: the screen (ui/screen-say.js) shows the list and the person adds it.
+
+   sayRead(text, langs) -> {lang, when:{day, meal, t}, lines:[…]}
+     day   0, -1, -2: today, yesterday, the day before; null when not said
+     meal  b l d s, or null         t   minutes from midnight, or null
+   A line: {said, state, o, q, guess, last, alts, part, need}
+     state  'ok' a food is chosen; 'ask' several could be meant, alts are the choices; 'none' not known here
+     o      the food in the shape the basics have ({k, x, unit, ug, q0, step}, domain/food-basic.js), q how many units
+     guess  the amount was not said, or not in a measure this food has: the screen marks it
+     last   that amount is the one eaten last time
+     alts   the other foods it may be, best first
+     part   the words that were heard beside the food and not understood
+     need   what was said of the amount, kept until a food is chosen
+
+   How it reads. The day, the meal and the clock come out first. Commas and "and" cut the rest into pieces; dictation
+   leaves them out, so a run of words is also cut where a number begins and where the words split best into foods
+   (sayCut: the longest names the base knows win). A name is known when every word of it is a word of the food, in any
+   of its endings; words that only begin alike are not enough, so «кавун» is never coffee. The words lists are
+   data/food-say.js. The person's own foods come before the base.
+
+   Layer rule: files under domain/ never touch the DOM. */
+let SAYV={};   // the lists of a language, folded once
+const sayLow=s=>String(s||'').toLowerCase().replace(/['\u2019\u02bc`]/g,'');
+function sayVocab(l){
+  if(SAYV[l])return SAYV[l];
+  const D=FOOD_SAY[l], seq=function(s){return sayTok(s).map(function(x){return x.w})};
+  const list=function(a){return(a||[]).map(seq).filter(function(x){return x.length})}, set=function(a){const o={};(a||[]).forEach(function(w){o[sayLow(w)]=1});return o};
+  const V={num:{},unit:[],join:set(D.join),with:set(D.with),less:set(D.less),skip:set(D.skip),not:set(D.not),half:set(D.half),soft:(D.soft||[]).map(foodFold),
+    ends:{'':1},halfAfter:list(D.halfAfter),halfTo:list(D.halfTo),halfPast:list(D.halfPast),at:set(D.at),am:list(D.am),pm:list(D.pm),hour:{},meal:{},day:{},plain:[]};
+  D.ends.split(' ').forEach(function(e){V.ends[foodFold(e)]=1});
+  Object.keys(D.num).forEach(function(k){V.num[sayLow(k)]=D.num[k]});
+  D.unit.forEach(function(u){u[1].split(' ').forEach(function(w){V.unit.push([seq(w.replace(/_/g,' ')),u[0]])})});
+  V.unit.sort(function(a,b){return b[0].length-a[0].length});
+  D.hours.forEach(function(ws,i){ws.forEach(function(w){V.hour[sayLow(w)]=i+1})});
+  ['b','l','d','s'].forEach(function(k){V.meal[k]=list(D.meal[k])});
+  Object.keys(D.day).forEach(function(k){V.day[k]=list(D.day[k])});
+  D.plain.forEach(function(p){p[0].split(' ').forEach(function(w){V.plain.push([w.split('_').map(foodFold),p[1].split('|')])})});
+  return SAYV[l]=V;
+}
+/* The words of a text: {w: the word, raw, i, j: where it stood}, a comma or a full stop as {sep}. "2x200", "200г" and
+   "кока-кола" come apart; the dot of "ст. л." ends nothing. */
+function sayTok(text){
+  const out=[], re=/\d+:\d\d|\d+\/\d+|\d+(?:[.,]\d+)?|[\u00bd\u00bc\u00be]|[\p{L}\p{M}'\u2019\u02bc`]+|[,;.!?\n&+]/gu;
+  let m;
+  while((m=re.exec(String(text||'')))){
+    const s=m[0], prev=out[out.length-1];
+    if(/^[,;.!?\n+]$/.test(s)){if(!(s==='.'&&prev&&!prev.sep&&prev.w.length<=2&&/\p{L}/u.test(prev.w)))out.push({sep:1,w:','});continue}
+    out.push({w:sayLow(s),raw:s,i:m.index,j:m.index+s.length});
+  }
+  return out;
+}
+/* The longest phrase of a list standing at i, by length; 0 when none does. */
+function sayAt(T,i,list){
+  let n=0;
+  (list||[]).forEach(function(p){if(p.length>n&&p.every(function(w,k){return T[i+k]&&!T[i+k].sep&&T[i+k].w===w}))n=p.length});
+  return n;
+}
+function sayDigits(w){
+  if(w==='\u00bd')return .5;if(w==='\u00bc')return .25;if(w==='\u00be')return .75;
+  if(/^\d+\/\d+$/.test(w)){const p=w.split('/');return +p[1]?p[0]/p[1]:null}
+  return/^\d+(?:[.,]\d+)?$/.test(w)?+w.replace(',','.'):null;
+}
+/* A number at i, in digits or in words ("two hundred fifty", "півтора", "half a") -> {n, len} or null. */
+function sayNum(T,i,V,L){
+  const x=T[i]; if(!x||x.sep)return null;
+  const own=Object.prototype.hasOwnProperty, word=function(k){const y=T[k];return y&&!y.sep&&own.call(V.num,y.w)?V.num[y.w]:null};
+  const half=function(k,n){const h=sayAt(T,k,V.halfAfter);return h?{n:n+.5,len:k+h-i}:{n:n,len:k-i}};
+  if(V.half[x.w]){return{n:.5,len:word(i+1)===1&&L!=='uk'?2:1}}
+  const d=sayDigits(x.w); if(d!=null)return half(i+1,d);
+  let n=word(i); if(n==null)return null;
+  let k=i+1, last=n;
+  for(;;){
+    let v=word(k), a=0;
+    if(v==null&&L==='en'&&last>=100&&T[k]&&T[k].w==='and'&&word(k+1)!=null&&word(k+1)>1){v=word(k+1);a=1}
+    if(v==null)break;
+    if(v===100&&last<10&&last>=1){n=last*100}
+    else if(last===1&&L!=='uk'&&v>1){n=v}                     // "a couple", "et par"
+    else if(v<last&&last>=20&&Number.isInteger(v)&&v>0&&(last>=100||v<10))n+=v;
+    else break;
+    last=v===100?100:v;k+=1+a;
+  }
+  if(L!=='uk'&&T[k]&&V.half[T[k].w]&&n===1)return{n:.5,len:k+1-i};   // "a half", "en halv"
+  return half(k,n);
+}
+/* A measure at i -> {u, len} or null. */
+function sayUnit(T,i,V){
+  for(const p of V.unit)if(p[0].every(function(w,k){return T[i+k]&&!T[i+k].sep&&T[i+k].w===w}))return{u:p[1],len:p[0].length};
+  return null;
+}
+/* An hour at i: "восьмій", "8", "8:30", "8 30" -> {t, len}. */
+function sayHour(T,i,V,strict){
+  const x=T[i]; if(!x||x.sep)return null;
+  const c=/^(\d{1,2}):(\d\d)$/.exec(x.w); if(c&&+c[1]<24&&+c[2]<60)return{t:+c[1]*60+ +c[2],len:1};
+  let h=V.hour[x.w]||null; const dig=/^\d{1,2}$/.test(x.w)&&+x.w<24;
+  if(h==null&&dig&&!strict)h=+x.w;
+  if(h==null)return null;
+  /* a number with a measure or a food after it is an amount, not a clock */
+  if(sayUnit(T,i+1,V))return null;
+  const m=T[i+1]&&!T[i+1].sep?(/^\d\d$/.test(T[i+1].w)?+T[i+1].w:V.num[T[i+1].w]):null;
+  return m>=10&&m<60&&!sayUnit(T,i+2,V)?{t:h*60+m,len:2}:{t:h*60,len:1};
+}
+/* The day, the meal and the clock, taken out of the words; each leaves a cut where it stood. */
+function sayWhen(T,V){
+  const when={day:null,meal:null,t:null,half:false}, out=[];
+  const cut=function(){if(out.length&&!out[out.length-1].sep)out.push({sep:1,w:','})};
+  for(let i=0;i<T.length;){
+    if(T[i].sep){out.push(T[i++]);continue}
+    let n=0;
+    for(const d in V.day){const k=sayAt(T,i,V.day[d]);if(k>n){n=k;when.day=+d}}
+    if(!n)for(const m in V.meal){const k=sayAt(T,i,V.meal[m]);if(k>n){n=k;when.meal=m}}
+    if(!n){
+      const back=sayAt(T,i,V.halfTo), past=sayAt(T,i,V.halfPast), at=V.at[T[i].w]?1:0;
+      let h=null, from=0;
+      if(back){h=sayHour(T,i+back,V,true)||(at?sayHour(T,i+back,V):null);from=back;if(h)h.t-=30}
+      else if(past){h=sayHour(T,i+past,V);from=past;if(h)h.t+=30}
+      else if(at){
+        const b=sayAt(T,i+1,V.halfTo), p=sayAt(T,i+1,V.halfPast);
+        h=sayHour(T,i+1+b+p,V,/^[\u0432\u0443]$/.test(T[i].w));from=1+b+p;if(h&&b)h.t-=30;if(h&&p)h.t+=30;
+      }else if(/^\d{1,2}:\d\d$/.test(T[i].w))h=sayHour(T,i,V);
+      if(h){
+        n=from+h.len;when.t=h.t;when.half=h.t<=12*60+59;
+        const p=sayAt(T,i+n,V.pm), a=p?0:sayAt(T,i+n,V.am);
+        if(p){if(when.t<12*60)when.t+=12*60;when.half=false}
+        if(a){if(when.t>=12*60)when.t-=12*60;when.half=false}
+        n+=p||a;
+      }
+    }
+    if(n){cut();i+=n;continue}
+    out.push(T[i++]);
+  }
+  return{when:when,T:out};
+}
+/* "At eight" with no morning or evening: the evening one for dinner, else the last eight o'clock that has passed.
+   now: minutes of the day, or null for another day. */
+function sayClock(when,now){
+  if(when.t==null)return null;
+  if(!when.half)return when.t;
+  const a=when.t%(12*60), b=a+12*60;
+  if(when.meal==='d')return b;
+  if(when.meal==='b')return a;
+  if(when.meal==='l')return a>=10*60?a:b;
+  return now!=null&&b<=now?b:a;
+}
+
+/* ---------- a word and a food ---------- */
+/* One word in two endings: what is left of each past the letters they share is an ending of the language. */
+function saySame(a,b,V){
+  if(a===b)return true;
+  let p=0; while(p<a.length&&p<b.length&&a[p]===b[p])p++;
+  return p>=3&&!!V.ends[a.slice(p)]&&!!V.ends[b.slice(p)];
+}
+/* Whether every word of the query is a word of the food, and the food is what the first of them names. */
+function sayFits(x,ws,V,joined){
+  const ix=foodIndex(x), forms=ws.map(function(w){return wordForms(w,true)});
+  const hit=function(j,h){
+    if(saySame(ws[j],h,V))return true;
+    return forms[j].some(function(f){return f.wt<.9&&f.v.length>=3&&h.indexOf(f.v)===0&&V.ends[h.slice(f.v.length)]});
+  };
+  if(!ws.every(function(w,j){return ix.words.some(function(p){return hit(j,p[0])})}))return false;
+  /* what the food is, before a comma and before what it is made with: «торт» is a chocolate cake, «молоко» no rice pudding */
+  const own=[x.name,x.en,x.no].map(function(n){return foodFold(String(n||'').split(',')[0].split(FOOD_WITH)[0].split(FOOD_IN)[0]).split(' ')});
+  if(x.src==='base'&&!own.some(function(l){return l.some(function(h){return ws.some(function(w,j){return hit(j,h)})})}))return false;
+  /* "chicken with rice" is a chicken curry with rice only when the curry was said */
+  if(joined&&x.src==='base'&&![x.name,x.en,x.no].some(function(s){
+    const own=foodFold(String(s||'').split(',')[0].split(FOOD_WITH)[0]).split(' ');
+    return own[0]&&own.every(function(h){return V.with[h]||ws.some(function(w,j){return hit(j,h)})})}))return false;
+  /* a dish made WITH the second food is not two foods said one after the other */
+  if(x.more&&!joined&&ws.length>1&&FOOD_WITH.test(' '+(x.en||'')+' ')){
+    const head=foodFold(String(x.en||'').split(FOOD_WITH)[0]+' '+String(x.name||'').split(FOOD_WITH)[0]+' '+String(x.no||'').split(FOOD_WITH)[0]).split(' ');
+    if(!ws.every(function(w,j){return own.some(function(h){return hit(j,h)})}))return false;
+  }
+  return true;
+}
+const FOOD_IN=/ (?:on|in|i|p\u00e5|\u043d\u0430|\u0443|\u0432) /i;
+const SAY_RAW=/\b(raw|dry|frozen|uncooked)\b/i;
+function sayMine(){
+  const f=ST.food||{}, own=f.custom||[], seen={};
+  return(f.recent||[]).concat(f.fav||[],own).filter(function(x){
+    const k=foodKey(x); if(!x||!x.per||foodNameless(x)||seen[k])return false;seen[k]=1;return true});
+}
+/* Any food in the shape of the basics' pick: a base food and a drink by their key, one of the person's own as it is. */
+function sayItem(x){
+  if(typeof x==='string')return basicItem(x);
+  if(x.base&&!x.code&&baseById(x.base))return basicItem('b:'+x.base);
+  const us=foodUnits(x), u=us.find(function(v){return v.n===x.unit&&v.g!==1});
+  const o={k:'f:'+foodKey(x),x:x,unit:null,ug:1,q0:lastPortion(x),step:50};
+  const v=u||(!(+x.g>0)?basicUnit(x):null);
+  if(v){o.unit=v.n;o.ug=+v.g;o.q0=u&&+x.qty>0?+x.qty:1;o.step=1}
+  return o;
+}
+/* What a run of words names -> {list: foods best first, sure} or null. */
+function sayFind(words,V,memo){
+  const key=words.map(function(w){return w.w}).join(' '); if(key in memo)return memo[key];
+  const all=words.map(function(w){return foodFold(w.w)}).filter(Boolean), ws=words.filter(function(w){return!V.with[w.w]&&!V.less[w.w]}).map(function(w){return foodFold(w.w)});
+  const joined=ws.length<all.length;
+  const plain=V.plain.find(function(p){return p[0].length===all.length&&p[0].every(function(s,i){return all[i].indexOf(s)===0&&V.ends[all[i].slice(s.length)]})});
+  const q=ws.join(' '), mine=foodMatches(q,memo.mine).filter(function(x){return sayFits(x,ws,V,joined)});
+  let r=null;
+  if(plain){
+    const keys=plain[1], items=keys.map(sayItem).filter(Boolean), names=items.map(function(o){return o.k});
+    const near=foodMatches(q,FOOD_BASE).filter(function(x){return!SAY_RAW.test(x.en)&&sayFits(x,ws,V)}).slice(0,4).map(sayItem);
+    /* The person's own food of exactly this name, or, where the word means several, the one of them eaten last. */
+    const eaten=mine.map(sayItem).filter(Boolean), exact=eaten.filter(function(o){return foodFold(baseName(o.x))===q});
+    const last=keys.length>1?eaten.slice(0,1):exact.slice(0,1);
+    const seen={}, list=last.concat(items,eaten.slice(0,2),near).filter(function(o){return o&&!seen[o.k]&&(seen[o.k]=1)});
+    if(names.length)r={list:list,sure:!!last.length||keys.length===1};
+  }else if(q.length>=3){
+    const base=foodMatches(q,FOOD_ALL).slice(0,60).filter(function(x){return sayFits(x,ws,V,joined)});
+    const ready=base.filter(function(x){return!SAY_RAW.test(x.en||'')}), cold=base.filter(function(x){return SAY_RAW.test(x.en||'')});
+    const list=mine.slice(0,3).concat(ready,cold).map(sayItem).filter(Boolean), seen={};
+    const uniq=list.filter(function(o){return!seen[o.k]&&(seen[o.k]=1)});
+    /* One word that names foods far apart ("soup"): which of them is asked, unless one was eaten before. */
+    const kc=ready.slice(0,8).map(function(x){return x.per.kcal}).filter(function(k){return k>0});
+    const wide=ws.length===1&&!mine.length&&kc.length>=3&&Math.max.apply(null,kc)>SAY_WIDE*Math.min.apply(null,kc)&&foodFamily(ready[0]).split(' ').length>1;
+    if(uniq.length)r={list:uniq,sure:!wide};
+  }
+  return memo[key]=r;
+}
+const SAY_SPAN=5, SAY_WIDE=2;  // @source S495
+/* A run of words cut into foods: the cut that names the most words with the fewest foods. -> [{words, hit}] */
+function sayCut(W,V,memo){
+  const n=W.length, best=[{v:0,prev:-1,hit:null}];
+  const link=function(w){return V.with[w.w]||V.less[w.w]};
+  for(let j=1;j<=n;j++){
+    best[j]={v:best[j-1].v,prev:j-1,hit:null};
+    for(let i=Math.max(0,j-SAY_SPAN);i<j;i++){
+      const span=W.slice(i,j);
+      if(link(span[0])||link(span[span.length-1])||span[0].soft&&span.length>1)continue;
+      const words=span.filter(function(w){return!w.soft}); if(!words.length)continue;
+      const h=sayFind(words,V,memo); if(!h)continue;
+      const c=words.filter(function(w){return!link(w)}).length, v=best[i].v+c-.3;
+      if(v>best[j].v)best[j]={v:v,prev:i,hit:h};
+    }
+  }
+  const out=[];
+  for(let j=n;j>0;j=best[j].prev)out.unshift({words:W.slice(best[j].prev,j),hit:best[j].hit});
+  return out;
+}
+
+/* ---------- how much ---------- */
+/* What was said of the amount, on a food -> {o, q, guess, last}. `q`: {n, u} or null when nothing was said. */
+function sayAmount(o0,q,beside){
+  const x=o0.x, us=foodUnits(x), o=Object.assign({},o0), recent=(ST.food&&ST.food.recent||[]).some(function(f){return foodKey(f)===foodKey(x)});
+  const out=function(unit,ug,n,guess){
+    if(!foodAmountOk(n*ug))return usual();
+    return{o:Object.assign(o,{unit:unit,ug:ug,step:unit===LIQ_ML?50:unit||o0.d?1:n*ug<100?10:50}),q:n,guess:!!guess,last:false};
+  };
+  const usual=function(k){
+    /* A little of a drink beside another food ("coffee with milk") is a spoon of it, not a glass. */
+    if(beside&&isLiquidFood(x)&&!recent){const m=us.find(function(u){return u.g>0&&u.n===FOOD_SAY_UNITS.tbsp[0]});
+      return{o:Object.assign({},o0,{unit:null,ug:1,step:10}),q:Math.round(m?m.g:ML_OF.tbsp*liquidDensity(x)),guess:true,last:false}}
+    /* A drink no table gives a cup for: a cup, not 100 g. */
+    if(!recent&&!o0.unit&&!o0.d&&isLiquidFood(x))return{o:Object.assign({},o0,{unit:LIQ_ML,ug:foodUnits(x)[0].g,step:50}),q:Math.round(ML_OF.cup*(k||1)),guess:true,last:false};
+    const n=o0.q0*(k||1);
+    return{o:Object.assign({},o0),q:foodAmountOk(n*o0.ug)?n:o0.q0,guess:true,last:recent&&!k};
+  };
+  const has=function(names){for(const n of names||[]){const u=us.find(function(v){return v.n===n||v.n.indexOf(n+' ')===0});if(u)return u}return null};
+  if(!q)return usual();
+  const n=q.n==null?1:q.n;
+  if(!(n>0))return usual();
+  const ml=function(v,rough){const u=us.find(function(y){return y.n===LIQ_ML});return u?out(LIQ_ML,+u.g,Math.round(v),rough):out(null,1,Math.round(v),true)};
+  if(q.u==='g')return out(null,1,n);
+  if(q.u==='kg')return out(null,1,n*1000);
+  if(q.u==='oz')return isLiquidFood(x)?ml(n*ML_OF['fl oz']):out(null,1,Math.round(n*28.35));
+  if(q.u==='ml'||q.u==='dl'||q.u==='l')return ml(n*(q.u==='ml'?1:q.u==='dl'?100:1000));
+  if(q.u){
+    if(o0.d&&/^(glass|cup|portion|can|bottle|piece)$/.test(q.u))return out(null,o0.ug,n);
+    const u=has(FOOD_SAY_UNITS[q.u]);
+    if(u)return out(u.n,+u.g,n,q.u==='spoon'||(q.u==='piece'&&!/^\u0448\u0442/.test(u.n)));
+    if(q.u==='tbsp'||q.u==='spoon'||q.u==='tsp')return ml(n*ML_OF[q.u==='tsp'?'tsp':'tbsp'],true);
+    if((q.u==='glass'||q.u==='cup')&&isLiquidFood(x))return ml(n*ML_OF.cup,true);
+    return usual(n);
+  }
+  if(o0.d)return n>=20?ml(n,true):out(null,o0.ug,n);
+  /* A bare number: pieces where the food is counted, grams where it could not be a count. */
+  if(n>=20)return out(null,1,n,true);
+  const c=us.find(function(u){return u.g!==1&&u.n!==LIQ_ML&&FOOD_SAY_UNITS.spoons.indexOf(u.n)<0});
+  return c?out(c.n,+c.g,n,!Number.isInteger(n)&&n>1):usual(n);
+}
+const LIQ_ML='\u043c\u043b';
+/* A line given a food: the one chosen from its choices, or the first. */
+function sayChoose(line,o){
+  const a=sayAmount(o,line.need,line.beside);
+  return Object.assign({},line,{state:'ok',o:a.o,q:a.q,guess:a.guess,last:a.last});
+}
+
+/* ---------- the reading ---------- */
+function sayReadIn(text,L){
+  const V=sayVocab(L), all=sayTok(text), W0=sayWhen(all,V), T=W0.T, lines=[], memo={mine:sayMine()};
+  /* "I did not eat the bread": left out up to the next cut */
+  const K=[]; let off=false;
+  for(let i=0;i<T.length;i++){
+    if(T[i].sep){off=false;K.push(T[i]);continue}
+    if(V.not[T[i].w])off=true;
+    if(!off)K.push(T[i]);
+  }
+  /* words -> numbers, measures, cuts and names */
+  const E=[];
+  for(let i=0;i<K.length;){
+    const x=K[i];
+    if(x.sep){E.push({k:'cut'});i++;continue}
+    /* one word that is a half and its measure or food: «півсклянки», «півбанана» */
+    if(L==='uk'&&x.w.length>5&&x.w.indexOf('\u043f\u0456\u0432')===0){
+      const rest={w:x.w.slice(3),raw:x.raw.slice(3),i:x.i+3,j:x.j};
+      if(sayUnit([rest],0,V)||sayFind([rest],V,memo)){K.splice(i,1,{w:'\u043f\u0456\u0432',raw:x.raw.slice(0,3),i:x.i,j:x.i+3},rest);continue}
+    }
+    const n=sayNum(K,i,V,L);
+    if(n){const u=sayUnit(K,i+n.len,V);let len=n.len+(u?u.len:0);E.push({k:'q',n:n.n,u:u?u.u:null,i:x.i,j:K[i+len-1].j});i+=len;continue}
+    const u=sayUnit(K,i,V);
+    if(u&&(x.w.length>2||!/^(g|kg|ml|l|dl|oz)$/.test(u.u))){E.push({k:'q',n:null,u:u.u,i:x.i,j:K[i+u.len-1].j});i+=u.len;continue}
+    if(V.join[x.w]||x.w==='&'){E.push({k:'cut'});i++;continue}
+    const said=E.length&&E[E.length-1].k==='q'&&sayFind([x],V,memo);
+    if(V.skip[x.w]&&!said){i++;continue}
+    x.soft=V.soft.some(function(s){const f=foodFold(x.w);return f.indexOf(s)===0&&(V.ends[f.slice(s.length)]||/^(\u043d|\u0435\u043d)/.test(f.slice(s.length)))});
+    E.push({k:'w',x:x});i++;
+  }
+  const chunks=[[]];
+  E.forEach(function(e){if(e.k==='cut')chunks.push([]);else chunks[chunks.length-1].push(e)});
+  const put=function(words,hit,q,beside){
+    const real=words.filter(function(w){return w.raw});
+    const l={said:text.slice(real[0].i,real[real.length-1].j).trim(),state:'none',o:null,q:null,guess:false,last:false,alts:[],part:'',need:q||null,beside:!!beside,from:real[0].i};
+    if(hit){
+      l.alts=hit.list.slice(0,4);
+      if(hit.sure)Object.assign(l,sayChoose(l,hit.list[0]));else l.state='ask';
+    }
+    lines.push(l);return l;
+  };
+  chunks.forEach(function(C){
+    if(!C.length)return;
+    const lastQ=C[C.length-1].k==='q', post=C[0].k==='w'&&lastQ;
+    let need=null;
+    const back=function(q){
+      const l=lines[lines.length-1]; if(!l||l.need||l.state==='none')return false;
+      l.need=q;if(l.state==='ok')Object.assign(l,sayChoose(l,l.alts[0]));return true;
+    };
+    for(let i=0;i<C.length;){
+      if(C[i].k==='q'){
+        const q={n:C[i].n,u:C[i].u}, more=C[i+1]&&C[i+1].k==='w';
+        if((!more||(post&&q.u&&q.n!=null&&i>0))&&!need&&back(q)){i++;continue}
+        /* "2 glasses 200 ml": the nearer one counts; "a glass" after a number is its measure */
+        need=need&&q.n==null?{n:need.n,u:q.u}:q;i++;continue;
+      }
+      let j=i; while(C[j]&&C[j].k==='w')j++;
+      const run=C.slice(i,j).map(function(e){return e.x}); i=j;
+      const cut=sayCut(run,V,memo);
+      let lost=[], beside=false, before=[];
+      const adj=function(w){return L!=='uk'||/^[a-z]+$/.test(w.w)||/(\u0438\u0439|\u0456\u0439|\u043e\u0433\u043e|\u043e\u043c\u0443|\u043e\u0457|\u043d\u0430|\u043d\u0435|\u043d\u0443|\u043d\u043e\u044e|\u043d\u0456|\u043d\u0438\u0445|\u043e\u0432\u0430|\u043e\u0432\u0435|\u0441\u044c\u043a\u0430|\u0441\u044c\u043a\u0435)$/.test(w.w)};
+      const flush=function(){if(lost.length){const p=put(lost,null,need);if(need)need=null;p.words=lost.map(function(w){return w.w});lost=[]}};
+      for(let c=0;c<cut.length;c++){
+        const p=cut[c], w=p.words[0];
+        if(p.hit){
+          if(lost.length&&lost.every(adj)){before=lost;lost=[]}else flush();
+          const l=put(before.concat(p.words),p.hit,need,beside);need=null;beside=false;
+          if(before.length){l.part=before.map(function(y){return y.raw}).join(' ');before=[]}
+          continue;
+        }
+        if(V.less[w.w]){flush();const nx=cut[c+1], pv=lines[lines.length-1];
+          if(nx){c++;if(pv&&c>1)pv.said=text.slice(pv.from,nx.words[nx.words.length-1].j).trim()}continue}   // "without sugar"
+        if(V.with[w.w]){flush();beside=lines.length>0;continue}
+        if(w.soft)continue;
+        const prev=lines[lines.length-1];
+        if(!lost.length&&prev&&prev.state!=='none'&&c>0&&/^[a-z]+$/.test(w.w)&&L==='uk'){prev.part=(prev.part?prev.part+' ':'')+w.raw;continue}   // a brand after its food
+        lost.push(w);
+      }
+      flush();
+    }
+  });
+  /* What is not known here, but is one slip away from what is: offered as a question, never taken. */
+  lines.forEach(function(l){
+    if(l.state!=='none')return;
+    const w=(l.words||[]).filter(function(y){return y.length>=3}); if(!w.length||w.length>2)return;
+    const s=foodSuggest(w.join(' '),memo.mine.concat(FOOD_ALL)), q=foodFold(w.join(' '));
+    if(!s.fix||wordDist(q,foodFold(s.fix))>1)return;
+    if(q.length<5&&foodFold(s.fix)[0]!==q[0])return;   // a short word beginning otherwise is another word
+    const hit=sayFind(sayTok(s.fix),V,{mine:memo.mine});
+    if(hit){l.alts=hit.list.slice(0,3);l.state='ask'}
+  });
+  lines.forEach(function(l){delete l.words});
+  return{lang:L,when:W0.when,lines:lines};
+}
+/* The language a text is in is not always the one chosen: Cyrillic is Ukrainian, and Latin letters are read in each of
+   the two others, the first given winning a tie. */
+function sayRead(text,langs){
+  const cyr=/[\u0400-\u04ff]/.test(String(text||''));
+  const ls=cyr?['uk']:(langs||[]).concat(['en','no']).filter(function(l,i,a){return l!=='uk'&&FOOD_SAY[l]&&a.indexOf(l)===i});
+  const T=sayTok(text).filter(function(x){return!x.sep});
+  let best=ls[0], top=-1;
+  ls.forEach(function(l){const n=sayKnows(T,sayVocab(l));if(n>top){top=n;best=l}});
+  return sayReadIn(String(text||''),best);
+}
+/* How many of the words are words of this language's lists. */
+function sayKnows(T,V){
+  const own=Object.prototype.hasOwnProperty, phr=V.unit.map(function(u){return u[0]}).concat(V.halfAfter,V.halfPast,V.am,V.pm,V.meal.b,V.meal.l,V.meal.d,V.meal.s,V.day['0'],V.day['-1'],V.day['-2']);
+  let n=0;
+  for(let i=0;i<T.length;i++){
+    const w=T[i].w, f=foodFold(w);
+    if(V.join[w]||V.with[w]||V.less[w]||V.skip[w]||V.not[w]||V.half[w]||V.at[w]||own.call(V.num,w)||sayAt(T,i,phr)||
+      V.plain.some(function(p){return p[0].some(function(s){return f.indexOf(s)===0&&V.ends[f.slice(s.length)]})}))n++;
+  }
+  return n;
+}

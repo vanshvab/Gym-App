@@ -34,6 +34,7 @@ function viewFor(cur,ob){
     if(cur.screen==='newEx')return viewNewEx();
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
+    if(cur.screen==='say')return viewSay();   // food said in one sentence (ui/screen-say.js)
     if(cur.screen==='portion')return viewPortion();
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
@@ -302,6 +303,7 @@ function render(){
      (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
   /* Leaving the recipe that is cooking lets the screen sleep again (ui/screen-recipes.js). */
   if(was==='rcp'&&now!=='rcp'&&typeof rcpWake==='function')rcpWake(false);
+  if(was==='say'&&now!=='say'&&typeof sayHush==='function')sayHush();   // the microphone never outlives its screen
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);
