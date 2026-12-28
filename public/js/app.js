@@ -230,6 +230,7 @@ function viewFor(cur,ob){
     if(cur.screen==='bodyAreas')return viewBodyAreas();
     if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
     if(cur.screen==='bodyRoutine')return viewBodyRoutine();
+    if(cur.screen==='doctor')return viewDoctor();              // when to see a doctor (ui/screen-doctor.js)
     /* my gyms (ui/screen-gyms.js) */
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
@@ -238,6 +239,8 @@ function viewFor(cur,ob){
     if(cur.screen==='gymPic')return viewGymPic(cur.params);
     if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
     if(cur.screen==='gymCat')return viewGymCat(cur.params);
+    if(cur.screen==='guide')return viewGuide();                // Settings → Learn the app (ui/guide.js)
+    if(cur.screen==='guideStart')return viewGuideStart();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab

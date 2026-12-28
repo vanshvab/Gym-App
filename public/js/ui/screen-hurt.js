@@ -10,7 +10,7 @@ function viewHurt(p){
   return uiScreen({title:t('avoid.title'),body:uiStack(
     uiList([uiRow({pic:exPic(exById(en.exId),40,{place:'swap'}),label:esc(exTitle(en.exId)),sub:n?esc(t('avoid.done',{n:n})):'',raw:true,cls:'wk-wrap'})]),
     uiList([row('pause',t('avoid.stop'),t('avoid.stopSub'),'hurtStop('+ei+')'),row('repeat',t('avoid.swap'),t('avoid.swapSub'),'hurtSwap('+ei+')')]),
-    uiList([row('person',t('avoid.where',{area:area}),t('avoid.whereSub',{m:injMus(at)}),'hurtPlace('+ei+')')]),
+    uiList([row('person',t('avoid.where',{area:area}),t('avoid.whereSub',{m:injMus(at)}),'hurtPlace('+ei+')')]),docRow(),
     '<p class="tiny muted">'+esc(t('avoid.note'))+'</p>')});
 }
 function hurtMark(ei){

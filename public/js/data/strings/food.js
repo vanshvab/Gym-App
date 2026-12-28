@@ -120,6 +120,10 @@ strings('food',{
   rcPer100:       ['{kcal} kcal per 100 g', '{kcal} ккал на 100 г'],
   rcWhole:        ['Whole dish: {g} g · {kcal} kcal', 'Уся страва: {g} г · {kcal} ккал'],
   rcServing:      ['One serving: {g} g · {kcal} kcal', 'Одна порція: {g} г · {kcal} ккал'],
+  /* the dish's card at the top: one serving's figures first (Ivan, 28 Dec, after Lose It!: «давай, да») */
+  rcTopServing:   ['1 serving · {g} g', '1 порція · {g} г'],
+  rcTopOf:        ['of {n}', 'з {n}'],
+  rcTopWhole:     ['The whole dish · {g} g', 'Уся страва · {g} г'],
   rcSave:         ['Save dish', 'Зберегти страву'],
   /* a drink of one's own (Ivan, 22 Dec): the dish's builder, by the glass */
   drinkNew:       ['New drink', 'Новий напій'],
