@@ -1,0 +1,13 @@
+# The tests every pull request with code in it runs on GitHub, whatever it
+# touches (scripts/ci-select.js). Everything else is picked by what the change
+# can reach; these are the net under the pick. Keep it short: every pull
+# request pays for it. "@file" takes the tests listed in that file.
+
+# the repo-wide guards that need no browser (about half a minute together)
+@scripts/preflight-tests.txt
+
+# every screen and every sheet drawn in English and in Ukrainian: a script that
+# throws while it loads, or a screen that no longer draws, is seen here even
+# when no picked test opens it
+test/ui-en.test.js
+test/ui-uk.test.js

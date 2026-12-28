@@ -2,7 +2,7 @@
    passed, and — after another session's push arrives — which tests could see
    a difference and must run again. A wrong "skip" ships an untested tree;
    a wrong "passed" ships a broken one. */
-const {affected,verdict,failReport,FAIL_TAIL}=require('../scripts/run-tests.js');
+const {affected,verdict,failReport,FAIL_TAIL,keepTrace}=require('../scripts/run-tests.js');
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
@@ -29,6 +29,20 @@ t('a new or removed file in a directory it listed counts as a change',()=>{
 t('the test itself changing, or a test never traced, always runs',()=>{
   is(affected('test/swipe-row.test.js',['test/swipe-row.test.js'],DEPS),true);
   is(affected('test/brand-new.test.js',['README.md'],DEPS),true);
+});
+/* 28 Dec: the impact map is drawn from red runs on main too (a red main used
+   to leave every pull request with no map, so with the whole suite). A test
+   that failed there stopped early: here one that died on its second line had
+   read only its harness. Keeping that as its trace would leave it out of a
+   change to worker/index.js, which it does read when it runs to the end. */
+t('a test that failed keeps no trace, so it is picked for every change until it is green',()=>{
+  const deps={'test/worker-security.test.js':DEPS['test/worker-security.test.js'].slice()},fns={'test/worker-security.test.js':{fn:{}}};
+  keepTrace(deps,fns,'test/worker-security.test.js',false,{files:['test/worker-harness.js'],fns:{fn:{}}},[]);
+  is(deps,{},'the short trace of a failed run was kept');is(fns,{});
+  is(affected('test/worker-security.test.js',['README.md'],deps),true,'a red test with no trace is run');
+  keepTrace(deps,fns,'test/worker-security.test.js',true,{files:['worker/index.js','test/worker-harness.js'],fns:{fn:{'worker/index.js':['route']}}},['schema.sql']);
+  is(deps['test/worker-security.test.js'],['schema.sql','test/worker-harness.js','test/worker-security.test.js','worker/index.js'],'a passing run: what it read, what its source names, and itself');
+  is(fns['test/worker-security.test.js'].fn['worker/index.js'],['route']);
 });
 t('a test passes only on a "0 failed" summary',()=>{
   is(verdict('PASS a\nPASS b\n\n2 passed, 0 failed\n').ok,true);
