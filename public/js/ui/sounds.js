@@ -145,6 +145,12 @@ function sndFile(){
   const i=document.createElement('input');i.type='file';i.accept='audio/*,.mp3,.m4a,.wav';
   i.onchange=function(){sndTake(i.files&&i.files[0])};i.click();
 }
+/* "Erase data" (data/wipe.js): the person's own sound file leaves the phone. */
+async function sndWipe(){
+  SNDOWN=null; if(!await sndGet(SNDKEY))return;
+  const db=await sndDb();
+  await new Promise(function(ok,no){const tx=db.transaction('s','readwrite');tx.objectStore('s').clear();tx.oncomplete=ok;tx.onerror=function(){no(tx.error)}});
+}
 async function sndOwnLoad(){const r=await sndGet(SNDKEY);SNDOWN=r?{name:r.name,sec:r.sec}:null;return SNDOWN}
 
 /* ---------- the sheet ---------- */

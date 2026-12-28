@@ -223,6 +223,7 @@ function viewFor(cur,ob){
     if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    if(cur.screen==='wipe')return viewWipe();                    // Erase data (ui/screen-wipe.js)
     if(cur.screen==='ownapi')return viewOwnApi();                // the person's own keys (ui/screen-own-api.js)
     if(cur.screen==='ownapiNew')return viewOwnApiNew();
     if(cur.screen==='ownapiKey')return viewOwnApiKey();

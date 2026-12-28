@@ -518,6 +518,7 @@ const ND_SCREENS=[
   ['partner-mat', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}},{screen:'partnerMat',params:{id:'vcard'}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
+  ['nd-wipe',          nd("NAV=[{screen:'dataio'},{screen:'wipe'}];WIPE={on:{},where:'acc',pics:[]}")],
   /* My API (ui/screen-own-api.js): the keys, three of them (no more room), a new one, the key shown once. The answers
      are the shapes worker/own-api.js gives; the last puts it all back. */
   ...require('./own-api-seed.js').SCREENS.map(s=>[s.id,nd(s.go)]),

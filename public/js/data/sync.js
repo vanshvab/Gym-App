@@ -104,6 +104,9 @@ async function syncPack(json){
   for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
   return{enc:'gzip64',data:btoa(bin)};
 }
+/* What arrives, unpacked: what was erased by choice goes from both copies first, before either is compared with the other
+   (data/wipe.js). */
+const syncOpen=async(enc,data)=>{const s=await syncUnpack(enc,data);return typeof wipeSettle==='function'?wipeSettle(s):s};
 async function syncUnpack(enc,data){
   if(enc!=='gzip64')return JSON.parse(data);
   const bin=atob(data), b=new Uint8Array(bin.length);
@@ -826,7 +829,7 @@ async function syncPush(){
     try{
       const got=await api('state');
       if(got&&got.rev){
-        const server=await syncUnpack(got.enc,got.data), seen=syncShown();
+        const seen=syncShown(), server=await syncOpen(got.enc,got.data);
         syncApply(syncCombine(server));
         /* This device now holds everything the account held as well, so the
            count it remembers can be no higher than what is here: what is still
@@ -869,7 +872,7 @@ async function syncPush(){
       return;
     }
     if(err.status===409&&err.data&&err.data.rev){
-      const server=await syncUnpack(err.data.enc,err.data.data), seen=syncShown();
+      const seen=syncShown(), server=await syncOpen(err.data.enc,err.data.data);
       syncApply(syncCombine(server));
       CL().rev=err.data.rev; CL().hash=null; save();
       if(syncShown()!==seen&&typeof renderBg==='function')renderBg();
@@ -886,7 +889,7 @@ async function syncPull(){
   const r=await api('state');
   if(!r.rev){return syncPush()}                         // the account has nothing yet: this device seeds it
   if(r.rev===CL().rev)return syncPush();                // up to date; send anything changed here
-  const server=await syncUnpack(r.enc,r.data), seen=syncShown();
+  const seen=syncShown(), server=await syncOpen(r.enc,r.data);
   const local=syncSnapshot();
   /* Nothing changed here since the last sync, or nothing here at all: the
      account's copy is simply taken. Otherwise the two are merged and sent. */

@@ -564,22 +564,15 @@ function doImport(inp){
        with those the next sync would join the server's copy back into what
        the person just chose to replace. With this device's own revision the
        restored copy is sent as the newer one and replaces the server's. */
-    const cloud=ST.cloud;
+    const cloud=ST.cloud, wiped=ST.wiped;
     ST=syncFill(blank(),o); ST.cloud=cloud;
+    /* What was erased before is brought back on purpose: the marks this phone knows stay, or the next sync would erase it again (data/wipe.js). */
+    if(wiped)ST.wiped=wiped;else delete ST.wiped;
     if(ST.cloud)ST.cloud.hash=null;
     (ST.mesos||[]).forEach(function(m){delete m.viewWeek});
     save();if(typeof syncSoon==='function')syncSoon();closeSheet();VW=null;NAV=[];applyTheme();toast('Дані відновлено');render();
   }catch(e){toast('Файл не читається')}};
   r.readAsText(f);
-}
-/* "Clear everything" has to mean everything. The intimate store is separate so
-   that it does not travel by accident — but separate must not turn into left
-   behind: a person who wipes the app and finds their period dates still on the
-   device has been told a lie by the button. */
-function wipe(){
-  confirmSheet('Очистити все?','Буде стерто всі тренування, їжу, налаштування й усі записи про цикл і самопочуття. Дію не відмінити.','Стерти все',function(){
-    ST=blank();save();wipePrivate();VW=null;MB=null;NAV=[];TAB='train';applyTheme();render();
-  });
 }
 
 function gymCard(){
