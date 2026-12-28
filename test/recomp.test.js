@@ -15,17 +15,17 @@
        test/lift-trend.test.js reads them), its median and MAD;
      - the window, R6 and the "visible after N" date are worked by hand.
    Data: the owner's real exports — the Hevy workouts (hevy-ivan-full-anon.csv) and the Hevy body
-   measurements (hevy-measures-anon.csv) together, and his tape check-ins read from the app
-   (tape-ivan.json) and his real food week (food-week-ivan.json, day totals).
+   measurements (hevy-measures-anon.csv) together; and a made-up man's tape check-ins (176 cm,
+   made/tape.json) and food week (made/food-week.json, day totals).
 
      node test/recomp.test.js                                                                       */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const FX=path.join(__dirname,'fixtures','real');
+const FX=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const CSV=fs.readFileSync(path.join(FX,'hevy-ivan-full-anon.csv'),'utf8');
 const MS=fs.readFileSync(path.join(FX,'hevy-measures-anon.csv'),'utf8');
-const TAPE=JSON.parse(fs.readFileSync(path.join(FX,'tape-ivan.json'),'utf8'));
-const FOOD=JSON.parse(fs.readFileSync(path.join(FX,'food-week-ivan.json'),'utf8'));
+const TAPE=JSON.parse(fs.readFileSync(path.join(MADE,'tape.json'),'utf8'));
+const FOOD=JSON.parse(fs.readFileSync(path.join(MADE,'food-week.json'),'utf8'));
 let pass=0,fail=0;
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function near(a,b,m,eps){if(!(Math.abs(a-b)<=(eps||1e-6)))throw new Error((m||'')+' got '+a+' want '+b)}
@@ -210,24 +210,24 @@ const H=181;
     ok(out.bulk===''&&out.more==='','only on a cut, and only when the model asks for fewer calories');
   });
 
-  await t('the reason for a standing weight is never invented: the owner\'s real food week names no carbohydrate jump (too few days before it)',async()=>{
+  await t('the reason for a standing weight is never invented: a week of food names no carbohydrate jump (too few days before it)',async()=>{
     const r=await a.value("(function(){const f="+JSON.stringify(FOOD.days)+";ST.food.log=ST.food.log.filter(x=>!x.rcT);Object.keys(f).forEach(d=>ST.food.log.push({id:'rc'+d,rcT:1,date:d,name:'',g:100,per:{kcal:f[d].kcal,p:f[d].p,c:f[d].c,f:f[d].f}}));"+
-      "return JSON.stringify(rcStallCause('2026-12-11'))})()");
+      "return JSON.stringify(rcStallCause('2026-11-20'))})()");
     ok(r==='null','got '+r);
   });
   await a.close();
 
-  /* ===== the owner's own tape (tape-ivan.json), today: «not visible yet» ===== */
+  /* ===== two tape check-ins a month apart (tape.json): «not visible yet» ===== */
   for(const lang of ['uk','en']){
-    const b=await boot({lang,clock:'2026-12-21T09:00:00'});
-    await b.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=181;save()},{ms:TAPE.ms});
-    await t(lang+': Ivan\'s real tape 1 Nov → 7 Dec (abdomen 87 → 86, neck 42 → 41) reads «not visible yet», with no verdict',async()=>{
+    const b=await boot({lang,clock:'2026-12-06T09:00:00'});
+    await b.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=176;save()},{ms:TAPE.ms});
+    await t(lang+': a tape 18 Oct → 22 Nov (abdomen 82 → 81, neck 38.5 → 37.5) reads «not visible yet», with no verdict',async()=>{
       const R2=await b.value("rcReading()");
-      ok(R2&&R2.from==='2026-11-01'&&R2.to==='2026-12-07','window '+(R2&&R2.from)+' → '+(R2&&R2.to));
+      ok(R2&&R2.from==='2026-10-18'&&R2.to==='2026-11-22','window '+(R2&&R2.from)+' → '+(R2&&R2.to));
       const ab=R2.rows.find(r=>r.k==='abdomen'), fat=R2.rows.find(r=>r.k==='fat');
-      /* two measurements: −1 cm, sd √2 · 1; fat: 87 − 42 = 86 − 41 = 45 cm, so 0 change, sd √2 · slope · √1.25 */
+      /* two measurements: −1 cm, sd √2 · 1; fat: 82 − 38.5 = 81 − 37.5 = 43.5 cm, so 0 change, sd √2 · slope · √1.25 */
       near(ab.d,-1,'abdomen');near(ab.sd,Math.SQRT2,'abdomen sd');
-      near(fat.d,0,'fat',1e-9);near(fat.sd,Math.SQRT2*slopeNavy(86,41,181)*Math.sqrt(1.25),'fat sd',1e-3);
+      near(fat.d,0,'fat',1e-9);near(fat.sd,Math.SQRT2*slopeNavy(81,37.5,176)*Math.sqrt(1.25),'fat sd',1e-3);
       near(fat.sd,1.27,'the 1.3 points of the plan',0.01);
       ok(!ab.seen&&!fat.seen&&R2.low&&!R2.verdict,'not visible, no verdict');
       await b.screen("NAV=[];go('body')",'#rccard');
@@ -238,13 +238,13 @@ const H=181;
     });
     await t(lang+': when it would show, by hand: one check-in a week from the next due date, until the band of the line leaves zero',async()=>{
       const R2=await b.value("rcReading()"), due=await b.value("msDue()");
-      const xs=[0,36]; let n=null,day=null;
-      for(let k=1;k<=8;k++){const d=plus(due,(k-1)*7);xs.push(gap('2026-11-01',d));
+      const xs=[0,35]; let n=null,day=null;
+      for(let k=1;k<=8;k++){const d=plus(due,(k-1)*7);xs.push(gap('2026-10-18',d));
         const m=mean(xs), sxx=xs.reduce((s,x)=>s+(x-m)**2,0), span=Math.max(...xs)-Math.min(...xs);
-        if((1/36)*span>1.96*span/Math.sqrt(sxx)){n=k;day=d;break}}
+        if((1/35)*span>1.96*span/Math.sqrt(sxx)){n=k;day=d;break}}
       ok(R2.next&&R2.next.n===n&&R2.next.date===day,'next '+JSON.stringify(R2.next)+', by hand '+n+' '+day);
     });
-    await t(lang+': no strength band above zero in his data here, so no encouraging line — never invented',async()=>{
+    await t(lang+': no strength band above zero in the data here, so no encouraging line — never invented',async()=>{
       ok(await b.value("!document.querySelector('#rccard [data-k=cheer]')"),'a cheer with nothing behind it');
     });
     await t(lang+': tips against measuring error sit behind a tap, not on the card',async()=>{
@@ -258,8 +258,8 @@ const H=181;
 
   /* ===== a minor: no photo estimate on the card, ever ===== */
   const m=await boot({lang:'en',clock:'2026-12-21T09:00:00'});
-  await m.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=181;ST.profile.born=2009;
-    ST.profile.bfAi=[{id:'x',date:'2026-12-07',prev:'2026-11-01',src:'2026-12-07',lo:12,hi:17,pt:14,conf:'medium',comparable:true,trend:'leaner',poses:['front']}];save()},{ms:TAPE.ms});
+  await m.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=176;ST.profile.born=2009;
+    ST.profile.bfAi=[{id:'x',date:'2026-11-22',prev:'2026-10-18',src:'2026-11-22',lo:12,hi:17,pt:14,conf:'medium',comparable:true,trend:'leaner',poses:['front']}];save()},{ms:TAPE.ms});
   await t('under 18 (born 2009, 17 in Dec 2026) the card draws no photo reading even if one is stored',async()=>{
     await m.screen("NAV=[];go('body')",'#rccard');
     ok(await m.value("!document.querySelector('#rccard [data-k=photo]')"),'photo chip for a minor');

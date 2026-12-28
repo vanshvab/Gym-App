@@ -3,7 +3,7 @@
    domain/cycle.js answers three questions for the other domains, and each is
    checked here on data put together: the Period Calendar history
    (test/fixtures/made/period-calendar.pc, a made-up person, through the real
-   reader) with real weigh-ins (hevy-bodyweight-anon.json) and a real watch
+   reader) with real weigh-ins (bodyweight.json) and a real watch
    history (garmin-ivan-anon.json, resting pulse and HRV, 2023-10 … 2026-05,
    which overlaps the cycle history day for day).
 
@@ -20,7 +20,7 @@
      node test/cycle-links.test.js                                           */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const REAL=path.join(__dirname,'fixtures','real');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const initSqlJs=require(path.join(ROOT,'vendor','sqljs-1.17.0','sql-wasm.js'));
 function boot(){
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Error,Promise,Uint8Array,DataView,
@@ -67,7 +67,7 @@ t('phases agree with the calendar on every day of seven years',()=>{
   ok(checked>270,'too few fertile days compared: '+checked);
 });
 t('every real weigh-in is sorted into water or not, the same as by hand',()=>{
-  const bw=JSON.parse(fs.readFileSync(path.join(REAL,'hevy-bodyweight-anon.json'),'utf8')).weighins;
+  const bw=JSON.parse(fs.readFileSync(path.join(MADE,'bodyweight.json'),'utf8')).weighins;
   /* the last weigh-in placed on 22 Apr 2026, the day after the last first day */
   const dates=bw.map(w=>plus('2026-04-22',-w.daysAgo));
   const spans=A.cycWaterSpans(M,A.cycPredict(M,'2026-04-22'));
@@ -132,7 +132,7 @@ t('3 bpm added to the luteal days of the real pulse is found, as about +3',()=>{
   ok(Math.abs(r.diff-(base.diff+3))<1e-9,'diff '+r.diff+' vs '+(base.diff+3));
 });
 t('too little data is silence',()=>{
-  const bw=JSON.parse(fs.readFileSync(path.join(REAL,'hevy-bodyweight-anon.json'),'utf8')).weighins, v={};
+  const bw=JSON.parse(fs.readFileSync(path.join(MADE,'bodyweight.json'),'utf8')).weighins, v={};
   bw.forEach(w=>v[plus('2026-04-22',-w.daysAgo)]=w.kg);
   const r=A.cycPattern(M,v);
   is([r.found,r.why],[false,'few'],'nine weigh-ins');

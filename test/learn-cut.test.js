@@ -2,7 +2,7 @@
    Spec docs/redesign/brain-ideas-2026-12-21.md §A; Ivan, 21 Dec: «Окей, тоді так і робимо». Rule S146.
 
    Real data: the owner's Hevy history (test/fixtures/real/hevy-ivan-full-anon.csv, 145 workouts)
-   and his real weigh-ins (hevy-bodyweight-anon.json, placed by days before the last one, which is
+   and made-up weigh-ins (bodyweight.json, placed by days before the last one, which is
    put on 1 Nov 2025). The cut phase is built here: the recommended preset (0.5–0.75 % a week),
    started 1 Oct 2025, so 31 days in and every main lift's last 3 sessions inside it.
 
@@ -10,10 +10,10 @@
    incline press, dumbbell bench, seated cable row, iso-lateral row, one-arm dumbbell row. Three are
    down (the barbell row, the seated cable row and the one-arm row), none up:
      3 ≥ 2, 3 ≥ 6 × ½, 3 > 0 → broad enough.
-   The weigh-ins of the 21 days (x = day, 0 = 11 Oct): 3 → 86.5, 4 → 85.8, 5 → 86.0, 6 → 85.6,
-   7 → 84.8, 8 → 85.4, 13 → 84.4, 21 → 82.6. The least-squares slope, by hand below, is about
-   −0.199 kg a day, −1.39 kg a week: losing, far past the scale's noise, and faster than the
-   preset's band at ~85 kg (−0.43 to −0.64) — 'fast', not 'edge'. The step: rec → slow.
+   The weigh-ins of the 21 days (x = day, 0 = 11 Oct): 2 → 80.6, 4 → 80.8, 5 → 79.9, 7 → 80.2,
+   10 → 79.1, 11 → 79.5, 13 → 78.6, 21 → 77.2. The least-squares slope, by hand below, is about
+   −0.188 kg a day, −1.32 kg a week: losing, far past the scale's noise, and faster than the
+   preset's band at ~79.5 kg (−0.40 to −0.60) — 'fast', not 'edge'. The step: rec → slow.
 
      node test/learn-cut.test.js                                                            */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -38,7 +38,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),(m?m+': ':'')+JSON.st
 
 A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
 const SESS=JSON.stringify(A.ST.sessions);
-const BW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8')).weighins;
+const BW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8')).weighins;
 const ASOF='2025-11-01';
 function fresh(o){
   o=o||{};
@@ -62,7 +62,7 @@ function handMain(start){
 }
 const MAIN=handMain('2025-10-01'), DOWN=MAIN.filter(x=>x.state==='down').map(x=>x.id).sort();
 
-t('1 Nov 2025, 31 days into a cut: half the main lifts down and few up, losing 1.39 kg a week — one step slower, rec → slow',()=>{
+t('1 Nov 2025, 31 days into a cut: half the main lifts down and few up, losing 1.32 kg a week — one step slower, rec → slow',()=>{
   fresh();
   const c=A.cutStrength(ASOF);
   ok(c,'nothing offered');
@@ -70,7 +70,7 @@ t('1 Nov 2025, 31 days into a cut: half the main lifts down and few up, losing 1
   ok(MAIN.length>=6&&DOWN.length>=MAIN.length/2,'the real day is a broad fall: '+DOWN.length+' of '+MAIN.length);
   eq(c.lifts.filter(x=>x.state==='down').map(x=>x.exId).sort(),DOWN);
   ok(Math.abs(c.pace.perWeek-handSlope()*7)<1e-9,c.pace.perWeek+' vs '+handSlope()*7);
-  ok(Math.abs(handSlope()*7-(-1.39))<0.01,'hand slope '+handSlope()*7);
+  ok(Math.abs(handSlope()*7-(-1.32))<0.01,'hand slope '+handSlope()*7);
   eq(c.days,31);
 });
 t('the ladder: fast → rec, slow → a diet break',()=>{

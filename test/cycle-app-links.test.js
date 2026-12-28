@@ -3,7 +3,7 @@
    The four places a logged cycle reaches outside its own screen, each on
    data put together: the Period Calendar history (a made-up person, through the real
    reader into the real private store) and the real weigh-ins
-   (hevy-bodyweight-anon.json), with the clock frozen.
+   (bodyweight.json), with the clock frozen.
      the weight chart   a red mark on a first day, a grey one on a weigh-in
                         taken on a water day — sorted again here by hand;
      the Today strip    one card: the cycle day and what comes next;
@@ -15,7 +15,7 @@
      node test/cycle-app-links.test.js                                       */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const REAL=path.join(__dirname,'fixtures','real');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const initSqlJs=require(path.join(ROOT,'vendor','sqljs-1.17.0','sql-wasm.js'));
 const FILES=['core/dates.js','core/store.js','core/lang.js','data/strings/cycle.js','core/private.js','data/zip.js','domain/cycle.js','data/cycle-import.js','ui/screen-cycle.js'];
 function boot(nowIso,lang){
@@ -47,7 +47,7 @@ async function her(nowIso,lang,opts){
     r.periods.forEach(p=>{A.addPeriod(p.start);if(p.end){A.PRIV.ends[p.start]=p.end}});}
   return{A,r};
 }
-const BW=JSON.parse(fs.readFileSync(path.join(REAL,'hevy-bodyweight-anon.json'),'utf8')).weighins;
+const BW=JSON.parse(fs.readFileSync(path.join(MADE,'bodyweight.json'),'utf8')).weighins;
 
 t('weight chart: a first-day mark in the cycle\'s own colour (it was red, the colour that judges: audit C19), a grey one on each water-day weigh-in',async()=>{
   const {A,r}=await her('2026-04-22');

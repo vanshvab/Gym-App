@@ -13,12 +13,6 @@ What it is evidence of: a real history as Hevy stores it carries **no RIR or RPE
 single set** and no per-muscle soreness or pump. `test/learn.test.js` holds the learning
 engine to that fact: such a history must teach the MRV nothing.
 
-`hevy-bodyweight-anon.json` — the owner's real weigh-ins from Hevy (read 6 Dec 2026
-through hevy-mcp). Weights exact; each date replaced by its distance in days from the
-last weigh-in, which both removes the calendar dates and lets a test put the history
-right before its own today. `test/weight-pace.test.js` uses it: every screen that
-shows a weight pace has to show the same one.
-
 `garmin-ivan-anon.json` — the owner's real Garmin Connect history (export of
 3 Dec 2026) as the state holds it after an import: 770 activities and 938 days of
 sleep, HRV, resting pulse, Body Battery, readiness and training load. Built by
@@ -48,16 +42,6 @@ What it is evidence of: unlike the nine-workout file, this history has an RPE on
 (6 to 10, halves included), 146 timed blocks, drop sets and failure sets, and 8 tape days
 with all 14 body columns. `test/hevy-real-full.test.js` imports both through the real
 importers. The nine-workout file stays: other tests hold exact numbers from it.
-
-`food-week-ivan.json` — the owner's real food week (Mon 7 – Fri 11 Dec 2026) as day totals
-and targets, read from the live app on 11 Dec. No food names, only the totals the week card
-draws. Dates are kept: the test freezes its clock on that Friday. `test/food-week-card.test.js`
-holds the week card to it — four days 396–578 kcal over the target that the old grid drew as
-merely "full".
-
-`tape-ivan.json` — the owner's real tape check-ins (9, 19 Jan – 7 Dec 2026) as `msRows()` held them on
-11 Dec; Hevy import ids and source tags dropped, every value exact. The 25 Oct check-in has the abdomen
-only. `test/body-tape.test.js` holds the Measurements card to it: the waist 84 → 84 read blank.
 
 `usda-sr-legacy.txt` — the USDA FoodData Central SR Legacy rows (April 2018, public domain)
 for every food of the app's base list (`data/foods.js`), recorded on 11 Dec 2026 from the
