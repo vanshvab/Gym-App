@@ -679,8 +679,8 @@ const CONTROLS=[
    read:"(function(){const p=stpOn('run'),N=splTuneNow(p);return{fast:N.c.fast,long:N.c.longOn,goal:N.goal,own:[N.c.own.kinds,N.c.own.diff],tab:scopeOf('splan.pro',['len','fast','ev'],'len'),plan:[p.fast==null,p.goal.sec]}})()",
    also:x=>is([x.fast,x.long,x.goal,x.own,x.tab,x.plan],[0,1,'1:50',[['hill'],'mid'],'fast',[true,6900]],'the choices were lost, or taken before Save')},
   {name:'how a run of the plan felt, and the other list of programs',
-   do:"const e=prepEntries(stpOn('run'))[0];TAB='train';NAV=[{screen:'splanFeel',params:{id:e.id}}];render();document.querySelector('#view [onclick*=\"splFeel\"][onclick*=\"hard\"]').click();go('splanSet',{sc:'run',step:'dist'});document.querySelectorAll('#seg-splprog button')[1].click()",
-   read:"[prepEntries(stpOn('run')).map(x=>x.feel).filter(Boolean).join(),splProgTab()]",also:x=>is(x,['hard','mine'],'the answer was lost')},
+   do:"const e=prepEntries(stpOn('run'))[0];TAB='train';NAV=[{screen:'splanFeel',params:{id:e.id}}];render();document.querySelector('#view [onclick*=\"splFeel\"][onclick*=\"hard\"]').click();go('splanSet',{sc:'run',step:'dist'});document.querySelector('#seg-splprog [data-v=\"free\"]').click()",
+   read:"[prepEntries(stpOn('run')).map(x=>x.feel).filter(Boolean).join(),splProgTab()]",also:x=>is(x,['hard','free'],'the answer was lost')},   // the tab with no start (28 Dec)
   {name:'where a workout file went last',
    do:"ST.cal=Object.assign({},ST.cal,{wsp:{id:'wsp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}});wsGo('wsp','karoo')",
    read:"({v:viewOf('send.to','')})",
