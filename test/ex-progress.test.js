@@ -78,7 +78,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv')
     const ids=Object.keys(want);
     is(ids.length>0&&ids.every(id=>got[id]&&got[id].dir===want[id].dir),true,lang+': every movement sits in the group the rule gives it ('+ids.filter(id=>!got[id]||got[id].dir!==want[id].dir).join(',')+')');
     is(ids.filter(id=>!(got[id]&&got[id].pct===want[id].pct)),[],lang+': every percent is the change worked out by hand: along the line in a month, or the last 3 sessions against the 3 before');
-    /* The verdicts themselves are held on the owner's full export, every
+    /* The verdicts themselves are held on a full export, every
        third week, against the same rule: test/lift-trend.test.js. Here it is
        the screen: the group, the percent and how a fall is written. */
     const falls=ids.filter(id=>want[id].pct<0);

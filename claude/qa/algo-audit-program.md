@@ -131,7 +131,7 @@ The reproduction and the fix of every P0 and P1 are in its commit message and in
 
 | Defect | Commit (main) | Red test first (real data) |
 |---|---|---|
-| P0-1 | `d1f295a` | `test/session-muscles-direct.test.js`: owner's export, 22 Dec 2025, triceps 17 under 18; every real week against a separate direct count |
+| P0-1 | `d1f295a` | `test/session-muscles-direct.test.js`: triceps one set under the line; every week against a separate direct count |
 | P0-2 | `e369ec7` | `test/load-repeat-rir.test.js`: week 2 asks one rep more; 6 movements × 5/6/8-week blocks never repeat a set |
 | P1-1 | `2615056` | `test/body-band-direct.test.js`: on every real week, the picture's zone equals the bars' zone on direct sets |
 | P1-4 | `ff8906a` | `draft.test.js` (weeks by level 6/5/4); `block-length.test.js` (level as the draft screen stores it) |

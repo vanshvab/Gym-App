@@ -2,7 +2,7 @@
 
 **Status (13 Dec ~21:00): audit complete. 4 P1 fixed and IN MAIN** — fc09976 (D6) · 60cedc1 (D1) · d430963 (D4) · afd0b83 (D3), pushed by the merge queue in batch 37fdb1a (v478). Suite: 306/306 on the rebased branch, 324/324 on the batch of 11 (perf-budget green both times). Not yet checked on the live app: overhuman.app is blocked from this session's network. The side branch `a3-endurance-fixes` could not be deleted from here (the session's git proxy refuses branch deletion) — someone with GitHub access can delete it; it is fully merged. **3 P1 open** (2 cross-area for A5, 1 needs a decision).
 
-Method: the domain booted in Node from the repo's own script list, run on `test/fixtures/made/garmin.json` (770 activities, 938 days) and `hevy-full.csv` (145 sessions) in a scratch folder outside the repo. Fixture dates are shifted back 210 days; dates below are fixture dates. Graphify's index (8eebfa3) predates the new modules and a repo-wide reference search was refused by the session's permission check, so consumers come from reading the files named.
+Method: the domain booted in Node from the repo's own script list, run on `test/fixtures/made/garmin.json` and `hevy-full.csv` in a scratch folder outside the repo. Fixture dates are shifted back 210 days; dates below are fixture dates. Graphify's index (8eebfa3) predates the new modules and a repo-wide reference search was refused by the session's permission check, so consumers come from reading the files named.
 
 Counts: 26 algorithms checked, 16 executed on real data, 10 by reading. Defects: **P0 0 · P1 7 (4 fixed, in main) · P2 8**.
 

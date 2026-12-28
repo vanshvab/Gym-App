@@ -5,7 +5,7 @@
 2. 06b30e7 — builder step 1: `domain/workout-build.js` (model, totals, zones, checks, 5 templates, `ST.stw` stamped). Test `workout-build` 17.
 3. c600b78 / 3b3b2d4 — BLE: `domain/ble.js` parsers + FTMS control point; `domain/ble-session.js`. Tests `ble` 20, `ble-session` 11.
 4. 🚴 (2), shipped v443 (full suite 260/260, after rebase 170/170 green; live thresholds.js on overhuman.app carries the memo):
-   - **3c960cb P1 real fixture** — `test/train-load-real.test.js` (9): 4 sessions by hand (run 16.74, ride 6.19, hard run 97.18, hike 183.05; rest = 30-morning mean, max 190, thr 169), anchors with nothing typed (max 192 past spikes 202/199, rest 59.9, thr 172.185 est), every activity vs an independent walk (6 unknown), Fitness/Fatigue on all 938 days vs a separate walk.
+   - **3c960cb P1 real fixture** — `test/train-load-real.test.js` (9): sessions by hand, anchors with nothing typed, every activity vs an independent walk, Fitness/Fatigue on every day vs a separate walk.
    - **fa38d93 Builder → Garmin** — `gwCardio(w,date)` + recursive `gwFitSteps` in `domain/garmin-workout.js`; `test/garmin-workout-cardio.test.js` (10, incl. property 300 random nested workouts). FIT SDK round trip done outside repo (`/home/claude/qa/fit/rt.mjs`, @garmin/fitsdk): all fields back as written.
    - **d83abdf HR anchor memo** — `hrOn` → memo over `hrCalc`, cleared by a save before-hook and by ref/size change of ST/thr/activities/daily/profile; `test/hr-memo.test.js` (9): 518 reads instead of 765 on the real history, 0 on a second read; no stale value after any edit path.
 

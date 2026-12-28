@@ -374,7 +374,7 @@ function lastPerf(exId,beforeId,o){
    that kind — the 1st warm-up with the 1st warm-up, the 2nd drop with the
    2nd drop. A set to failure stays among the working sets: in this engine
    "F" is a working set with a reserve of zero (setMark, ui/screen-train.js),
-   and 144 of the rows of Ivan's Hevy history carry RPE 10, so splitting it
+   and a Hevy export carries many rows at RPE 10, so splitting it
    off would leave a working row with no "last time" whenever the set at its
    place last time went to zero in reserve. Which set is shown is all this
    decides: no number is computed from it here. */

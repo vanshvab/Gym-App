@@ -786,7 +786,7 @@ function workoutsRun(text,batch,a){
       /* RPE 8.5 is 1.5 in reserve, not 2 (audit H6). RPE 10 is no rep left in
          reserve, which is not the same as a rep failed: `fail` is Hevy's own
          "failure" set type only. A drop set keeps its type (it counts as it
-         always did: some of Ivan's "dropset" rows are not drops). */
+         always did: some "dropset" rows are not drops). */
       const st={w,reps,
         rir:isNaN(rpe)?'':clamp(Math.round((10-rpe)*2)/2,0,5),   /* RPE 8.5 is 1.5 in reserve, not 2 (audit T15) */
         done:true, warm:type.indexOf('warm')>=0,

@@ -17,8 +17,8 @@
    period: the report's week there, Analytics' ‹ week › here — the zone bars
    and the radar in Analytics draw the week its arrows choose.
 
-   a Hevy export, the clock at Sat 18 Apr 2026 20:00 (the report
-   week 11–17 Apr; Analytics' calendar week 13–19 Apr, one back 6–12 Apr).
+   A Hevy export, the clock at Sat 18 Apr 2026 20:00 (the report
+   week 10–16 Apr; Analytics' calendar week 13–19 Apr, one back 6–12 Apr).
    Boots through test/probe.js.        node test/mus-looks.test.js            */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
@@ -48,7 +48,7 @@ const SEEN=function(place){
   if(!P){console.log('SKIP: no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const n=await P.page.evaluate(function(csv){ST.sessions=[];hevyImport(csv);if(SHEET)closeSheet();ST.settings.distMode='group';
     ST.settings.newDesign=true;viewSet('stats.scope','gym');save();return ST.sessions.length},CSV);
-  t('the history went in',function(){is(n,145)});
+  t('the history went in',function(){is(n,202)});
   const weekly=async()=>{await P.screen("TAB='prog';NAV=[{screen:'weekly',params:{}}]",'#seg-muslook-weekly');return P.page.evaluate(SEEN,'weekly')};
   const prog=async()=>{await P.screen("TAB='prog';NAV=[]",'#seg-muslook-prog');return P.page.evaluate(SEEN,'prog')};
 
@@ -111,18 +111,19 @@ const SEEN=function(place){
   w=await weekly();
   t('and the report follows the pick, on its own week',function(){is(w.on,1);ok(w.zones&&!w.radar&&!w.cols)});
   const wl=await P.page.evaluate(function(){return document.querySelector('#dzcard .dz-lead').textContent});
-  t('the latest report (11–17 Apr) is this week\'s, and says so',function(){ok(/ led this week$/.test(wl),'reads: '+wl)});
+  t('the latest report (10–16 Apr) is this week\'s, and says so',function(){ok(/ led this week$/.test(wl),'reads: '+wl)});
 
   /* Columns on the report: volchart, drawn on the report's week. */
   await P.page.tap('#seg-muslook-weekly [role=tab][data-i="0"]'); await P.page.waitForTimeout(200);
   const c=await P.page.evaluate(function(){
+    /* by hand: 10 Apr incline dumbbell press 3, dumbbell press 2; 13 Apr bench 2, dumbbell press 3, dip 3, fly 3 */
     const f=weeklyFacts(weeklyWindow(new Date()).from), b=document.querySelector('.vccol[data-k="chest"]');
     return{chest:b?b.getAttribute('aria-label'):null,want:f.dist.dir.chest};
   });
   const cs=await P.page.evaluate(SEEN,'weekly');
-  t('Columns on the report is volchart, with its chip, on the report\'s week (chest 9 sets, 11–17 Apr)',function(){
+  t('Columns on the report is volchart, with its chip, on the report\'s week (chest 16 sets, 10–16 Apr)',function(){
     ok(cs.cols&&cs.chips>0,'no columns or no chip'); ok(!cs.ring,'the ring line is drawn under Columns');
-    is(c.want,9); ok(/ 9$/.test(c.chest||''),'the chest column reads '+c.chest);
+    is(c.want,16); ok(/ 16$/.test(c.chest||''),'the chest column reads '+c.chest);
   });
   t('nothing drew with an error',function(){ok(P.clean(),P.errors.join(' ; '))});
   await P.close();

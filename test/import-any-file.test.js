@@ -127,7 +127,7 @@ const mine=(files,n)=>files.filter(f=>f.name===n||f.name.indexOf(n+' › ')===0)
       await pg.waitForFunction(()=>typeof ST!=='undefined'&&!!document.querySelector('#tabbar'));
       const s=await pg.evaluate(()=>(ST.sessions||[]).map(x=>({date:x.date,src:x.src||null,imp:!!x.imp})));
       eq(s.length-before,1,'one workout: ');
-      eq([s[s.length-1].date,s[s.length-1].src,s[s.length-1].imp],['2026-03-29','Hevy',true],'the workout, its source (the app, as What came from where names it), its import batch: ');
+      eq([s[s.length-1].date,s[s.length-1].src,s[s.length-1].imp],['2026-04-28','Hevy',true],'the workout, its source (the app, as What came from where names it), its import batch: ');
     });
     await P.close();
   }

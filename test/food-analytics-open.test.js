@@ -58,11 +58,11 @@ const KINDS=['exp','trend','bal','goal'];
       is(b.nav,0,'back');ok(Math.abs(b.y-was.y)<=1,'page at '+b.y+', left at '+was.y);ok(Math.abs(b.x-was.x)<=1,'strip at '+b.x+', left at '+was.x);
     });
   }
-  await t('the numbers inside add up: food 2,785 minus expenditure is the balance, and expenditure is the engine\'s',async()=>{
+  await t('the numbers inside add up: food 2,492 minus expenditure is the balance, and expenditure is the engine\'s',async()=>{
     await home();
     const r=await ev(()=>{go('foodAn',{k:'bal'});const q=[...document.querySelectorAll('#view .eqrow b')].map(b=>+b.textContent.replace(/[^\d−-]/g,'').replace('−','-'));
       return{q,e:checkIn().measured}});
-    is(r.q[0],2785,'food by hand');is(r.q[0]-r.q[1],r.q[2],'food − expenditure');is(r.q[1],r.e.tdee,'the engine\'s expenditure');
+    is(r.q[0],2492,'food by hand');is(r.q[0]-r.q[1],r.q[2],'food − expenditure');is(r.q[1],r.e.tdee,'the engine\'s expenditure');
   });
   await t('a longer period changes the chart, never the figure',async()=>{
     await home();

@@ -13,17 +13,17 @@
    Expected values, worked out by hand:
      · dayBare: a leading day number (D1, Д1, Day 1, День 1, Dag 1) with its
        dash, dot, colon, slash or space is dropped; a name that is only the
-       number stays. a Hevy titles (fixtures/made/hevy-nine.csv)
-       begin "D1 / CUT MESO1 W1 / …" — that prefix goes too.
+       number stays. The Hevy titles (fixtures/made/hevy-nine.csv)
+       begin "D1 / LEAN MESO3 W1 / …" — that prefix goes too.
      · the header for day 1 "D1 - Upper Heavy", week 4: "Д1 · Upper Heavy · Т4" /
        "D1 · Upper Heavy · W4", and it fits its line on an iPhone SE (375 pt).
      · a barbell warm-up is a load the gym's bar and plates make. Bar 20, the
        usual plates down to 1.25: 40 % of 70 = 28 → 27.5 (20 + 2 × 3.75).
        The same gym without 1.25 kg plates loads in 5 kg steps: 28 → 30.
-       60 % of 70 = 42 → 42.5 / 40; 80 % = 56 → 55 / 55. (The 70 kg is from
-       Ivan's real log: his Bent Over Row working sets are 70 kg.)
-     · Ivan's real Bench Press (Barbell) working sets are 80/90/100/110 kg, so
-       his step there is 10 kg (gcd). A warm-up before 80 kg is 32.5 / 47.5 /
+       60 % of 70 = 42 → 42.5 / 40; 80 % = 56 → 55 / 55. (70 kg is the
+       top working set of the export's Bent Over Row.)
+     · a bench log with working sets of 60/70/80/90 kg (BENCH below, typed here)
+       has a step of 10 kg (gcd). A warm-up before 80 kg is 32.5 / 47.5 /
        65 — none on a 10 kg step — and the check stays silent on all of them.
        A working set of 85 kg typed by hand is still questioned (the check
        itself is not switched off), and a hand-typed 32.3 kg warm-up is
@@ -43,23 +43,13 @@ let pass=0,fail=0;
 const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++;console.log('PASS '+what)}
   else{fail++;console.log('FAIL '+what+' — got '+JSON.stringify(got)+', want '+JSON.stringify(want))}};
 
-/* Ivan's real log: sessions of one movement's working sets, as profileOf reads them. */
-function realRows(title){
-  const lines=fs.readFileSync(path.join(__dirname,'fixtures/made/hevy-nine.csv'),'utf8').trim().split('\n');
-  const split=l=>{const o=[];let cur='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o};
-  const head=split(lines[0]), ix=k=>head.indexOf(k), by={};
-  lines.slice(1).map(split).forEach(r=>{
-    if(r[ix('exercise_title')]!==title||r[ix('set_type')]!=='normal')return;
-    const k=r[ix('start_time')];(by[k]=by[k]||{date:k,easy:false,sets:[]}).sets.push({w:+r[ix('weight_kg')],reps:+r[ix('reps')],rir:''});
-  });
-  return Object.values(by);
-}
-
+/* Three made-up sessions of one movement's working sets, as profileOf reads them. */
+const BENCH=[['2026-04-02',[[80,8],[90,5],[70,10]]],['2026-04-09',[[80,9],[90,6],[70,11]]],['2026-04-16',[[90,7],[80,9],[60,14]]]]
+  .map(([date,s])=>({date,easy:false,sets:s.map(([w,reps])=>({w,reps,rir:''}))}));
 (async()=>{
-  const bench=realRows('Bench Press (Barbell)');
-  must(bench.length>=3&&new Set([].concat(...bench.map(r=>r.sets.map(s=>s.w)))).size>=3,'Ivan\'s real bench log should hold 3+ sessions and 3+ loads, got '+JSON.stringify(bench));
+  const bench=BENCH;
   const titles=[...new Set(fs.readFileSync(path.join(__dirname,'fixtures/made/hevy-nine.csv'),'utf8').split('\n').slice(1).map(l=>l.split(',')[0]))].filter(Boolean);
-  must(titles.indexOf('D1 / CUT MESO1 W1 / Upper Heavy / RIR 3')>=0,'the real titles changed: '+titles.join(' | '));
+  must(titles.indexOf('D1 / LEAN MESO3 W1 / Upper Strength / RIR 3')>=0,'the titles changed: '+titles.join(' | '));
 
   for(const lang of ['uk','en']){
     const a=await boot({lang,seed:'lifter',page:{viewport:{width:375,height:667},serviceWorkers:'block'}});
@@ -68,7 +58,7 @@ function realRows(title){
 
     /* ---- 1. the day's number once ---- */
     if(lang==='uk'){
-      const cases=[['D1 - Upper Heavy','Upper Heavy'],['D1 / CUT MESO1 W1 / Upper Heavy / RIR 3','CUT MESO1 W1 / Upper Heavy / RIR 3'],
+      const cases=[['D1 - Upper Heavy','Upper Heavy'],['D1 / LEAN MESO3 W1 / Upper Strength / RIR 3','LEAN MESO3 W1 / Upper Strength / RIR 3'],
         ['Д2 · Низ','Низ'],['Day 3 – Push','Push'],['День 4: Ноги','Ноги'],['d5 Arms','Arms'],
         ['D1','D1'],['Day 2','Day 2'],['Deadlift day','Deadlift day'],['Upper Heavy','Upper Heavy'],['D2D','D2D']];
       is(await a.value("("+JSON.stringify(cases)+").map(c=>dayBare(c[0]))"),cases.map(c=>c[1]),'dayBare drops a leading day number and nothing else');
@@ -92,7 +82,7 @@ function realRows(title){
       "return{step:P.step,ramp:warmupRamp(80,exById('s_bench_press')).map(r=>r.w),gen:warmupRamp(80,exById('s_bench_press')).map(r=>j({w:r.w,reps:8,warm:true,gw:r.w})),"+
       "hand:j({w:32.5,reps:8,warm:true}),work85:j({w:85,reps:8}),odd:j({w:32.3,reps:8,warm:true})}})";
     const v=await a.page.evaluate(new Function('rows','return '+J+'(rows)'),bench);
-    is(v.step,10,lang+': Ivan\'s real bench log moves in 10 kg steps');
+    is(v.step,10,lang+': a bench log of 60, 70, 80 and 90 kg moves in 10 kg steps');
     is(v.ramp,[32.5,47.5,65],lang+': the bench warm-ups before 80 kg');
     is(v.gen,[[],[],[]],lang+': no warning on a warm-up the app chose, off the 10 kg step');
     is(v.hand,[],lang+': nor on the same warm-up typed by hand (a warm-up is not held to the working step)');

@@ -4,13 +4,13 @@
    What the owner saw: two different "weeks in a row" on two screens. The
    Training card's Activity streak counted a week with a workout OR another
    activity (its (i) says so); the profile counted workouts only, and any
-   session at all. With the owner's real rides and runs between lifting
+   session at all. With rides and runs between lifting
    blocks, the two numbers parted on many weeks. Now both read weekStreak()
    (domain/training.js), and the month report's run of weeks uses the same
    weekTrained().
 
-   On a whole data — the Hevy export (145 workouts) and the Garmin
-   history (770 activities), test/fixtures/real — with the clock set to
+   On a whole history — the Hevy export (202 workouts) and the Garmin
+   history (580 activities), test/fixtures/made — with the clock set to
    every day of the span the files cover:
      · weekStreak() equals the streak counted here from the files' dates alone,
        by the rule the (i) states: a week with a workout or another activity;
@@ -74,8 +74,8 @@ function oldProfile(today){                       // the profile's old rule, for
 
 (async()=>{
   const first=[...LIFT,...MOVE].sort()[0], last=[...LIFT,...MOVE].sort().pop();
-  await t('the data is what the files hold: 145 workouts, 770 activities',async()=>{
-    ok(A.ST.sessions.length===145&&A.ST.activities.length===770,A.ST.sessions.length+' / '+A.ST.activities.length);
+  await t('the data is what the files hold: 202 workouts, 580 activities',async()=>{
+    ok(A.ST.sessions.length===202&&A.ST.activities.length===580,A.ST.sessions.length+' / '+A.ST.activities.length);
   });
   const DIFF=[];
   await t('weekStreak() is the hand count on every day of the real span, '+first+' to 3 weeks after '+last,async()=>{
@@ -89,7 +89,7 @@ function oldProfile(today){                       // the profile's old rule, for
     ok(days>900,'precondition: '+days+' days');
     ok(!bad.length,bad.length+' of '+days+' days disagree, e.g. '+bad.slice(0,4).join(' | '));
   });
-  await t('the profile\'s old rule really was a different number on the owner\'s data',async()=>{
+  await t('the profile\'s old rule really was a different number on this data',async()=>{
     ok(DIFF.length>20,'precondition: only '+DIFF.length+' real days where the two rules parted');
   });
 

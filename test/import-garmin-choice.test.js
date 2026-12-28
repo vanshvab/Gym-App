@@ -13,7 +13,7 @@
 
        "Усе, що є в цьому файлі, уже імпортовано. Записувати нічого."
 
-   Of 938 nights it held none of. He pressed "Добре", which is what that
+   Of the nights in the file it held none of. He pressed "Добре", which is what that
    sentence leaves a person to press, and three weeks of data went nowhere.
 
    Two faults, and the second is the worse one: a control that reads as a
@@ -103,7 +103,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     ok(!off.on,'the switch did not move');
     ok(/вимкнено/.test(off.txt),'it does not say that everything is switched off: '+off.txt);
     ok(!/уже імпортовано/.test(off.txt),
-      'it still tells him the archive is already imported, which is the sentence that lost him 938 nights');
+      'it still tells him the archive is already imported, which is the sentence that lost the nights');
   });
   t('and does not offer "Добре" as the way out of a choice he can undo',function(){
     ok(!off.buttons.some(function(x){return x==='Добре'}),

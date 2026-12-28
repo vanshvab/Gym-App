@@ -4,8 +4,8 @@
    Ivan, 11 Dec (iPhone, beta, English): "the app is slow, it lags, pages
    jump"; the target: a tab change that looks instant, a tap with no long
    task, no shift. Measured (claude/qa/perf-2026-12-11.md) at 4× CPU slowdown
-   on his de-identified data — 145 Hevy workouts, 43 weigh-ins, 770 Garmin
-   activities and 938 days: Food 190–325 ms and Health 114–192 ms a draw,
+   on a whole history — 202 Hevy workouts, 41 weigh-ins, 580 Garmin
+   activities and 942 days: Food 190–325 ms and Health 114–192 ms a draw,
    because the Food strip of 42 days worked out each day's training load again
    for every day, and Health walked every session on every draw. Both are kept
    between draws now (stMemo, core/store.js; test/st-memo.test.js holds that
@@ -19,8 +19,8 @@
       state through JSON takes in the same page at the same moment. Measured
       against the machine's own speed because ship.sh runs three browsers on
       two cores: in milliseconds the same draw took 40 alone and 130 in the
-      suite. On a quiet machine at 4× one copy of Ivan's 1 MB state takes
-      25–40 ms, so 3 copies is about his 100 ms target; Food took 3.6 before
+      suite. On a quiet machine at 4× one copy of a 1 MB state takes
+      25–40 ms, so 3 copies is about the 100 ms target; Food took 3.6 before
       the fix. A draw over it is measured twice more before it counts. The
       sharp guard is 2., which no load can blur.
       How it is read (20 Dec): ROUNDS rounds, each a copy and then a draw
@@ -80,8 +80,8 @@ function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;consol
         return{s:ST.sessions.length,a:ST.activities.length,d:Object.keys(ST.daily).length,bw:(ST.profile.bw||[]).length,
           tabs:TABS.filter(x=>x.bar).map(x=>x.id),sheet:!!document.querySelector('#scrim .sheetc')};
       },DATA);
-      /* counted from the files: 145 workouts, 770 activities, 938 days, 43 weigh-ins (fixtures/real/README.md) */
-      must(got.s===145&&got.a===770&&got.d===938&&got.bw===43,'the history did not go in whole: '+JSON.stringify(got));
+      /* counted from the files: 202 workouts, 580 activities, 942 days, 41 weigh-ins (fixtures/made/README.md) */
+      must(got.s===202&&got.a===580&&got.d===942&&got.bw===41,'the history did not go in whole: '+JSON.stringify(got));
       must(!got.sheet,'a sheet is still open over the tab bar');
       must(got.tabs[0]==='health','not the one design\'s bar: '+got.tabs);
       must(got.tabs.includes('food'),'no Food tab in the bar: '+got.tabs);

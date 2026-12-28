@@ -9,7 +9,7 @@
        time, across a reload;
      - a model's candidate ids are taken only if the catalogue holds them.
 
-   Names are real: every exercise title in Ivan's real Hevy history
+   Names are real: every exercise title of a Hevy history
    (test/fixtures/made/hevy-nine.csv), and the shorthand gym notes use
    (DB, BB, RDL). The expected catalogue entries were checked by hand against
    the catalogue (movement and equipment), not copied from the output.

@@ -90,7 +90,7 @@ t('a Hevy history in pounds (135, 140, 145 lb) suggests 65 kg, not 65.77 to the 
   const g=A.suggestLoad(b.id,null,0,{lo:8,hi:12,date:'2026-11-10'});
   is(g.w,65);
 });
-t('the owner\'s whole Hevy export read as pounds is suggested on the plates', ()=>{
+t('a whole Hevy export read as pounds is suggested on the plates', ()=>{
   const A=boot(); A.ST=A.blank();
   const lines=CSV.split('\n'); ok(/(^|,)weight_kg(,|$)/.test(lines[0]),'ASSUMPTION BROKEN: no weight_kg column');
   lines[0]=lines[0].replace('weight_kg','weight_lbs');

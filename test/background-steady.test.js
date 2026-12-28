@@ -17,7 +17,7 @@
    a new strip starts at its first card, a section opened in the DOM is closed.
 
    Held here, through the running app (test/probe.js) on a whole history
-   (Hevy export, Garmin export, real photos), signed in against a stand-in
+   (Hevy export, Garmin export, photos), signed in against a stand-in
    server that answers /api/state the way worker/state.js does, new design,
    iPhone SE and iPhone 13, English and Ukrainian, on every tab and on Body
    with its photos (brief docs/team/p0/background-redraw.md, point 3):
@@ -42,7 +42,7 @@ const {boot,must}=require('./probe.js');
 const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const DAY=864e5, M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const G0=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
-/* the fixtures were moved back in time (README there); forward again so the history ends yesterday, as on the phone */
+/* the fixtures end in 2026; moved so that the history ends yesterday, as on a phone */
 const todayLocal=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
 const SH=Math.round((todayLocal()-DAY-Date.parse(G0.to+'T00:00:00Z'))/DAY)*DAY;
 const iso=d=>new Date(Date.parse(d+'T00:00:00Z')+SH).toISOString().slice(0,10);
@@ -52,7 +52,7 @@ const DATA={wk:hv(fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8')),
   ms:hv(fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8')),
   acts:G0.acts.map((a,i)=>Object.assign({},a,{id:'r'+i,date:iso(a.date)})),
   days:Object.fromEntries(Object.entries(G0.days).map(([d,v])=>[iso(d),v])),
-  /* three real photos (camera JPEGs with EXIF) for one photo day */
+  /* three photos (camera JPEGs with EXIF) for one photo day */
   jpg:['photo-exif-2025-10-12.jpg','photo-exif-ifd0-2024-03-05.jpg','avatar-1024.jpg'].map(f=>fs.readFileSync(path.join(__dirname,'fixtures',f)).toString('base64'))};
 
 let pass=0,fail=0;
@@ -99,7 +99,7 @@ async function run(lang,phone){
       save();
       return{s:ST.sessions.length,a:ST.activities.length,bp:(ST.profile.bp||[]).length};
     },DATA);
-    must(got.s===145&&got.a===770&&got.bp===1,'the history did not go in: '+JSON.stringify(got));
+    must(got.s===202&&got.a===580&&got.bp===1,'the history did not go in: '+JSON.stringify(got));
     const idle=async()=>{for(let i=0;i<120;i++){const busy=await pg.evaluate(()=>!!(SYNCING||(typeof PULSEBUSY!=='undefined'&&PULSEBUSY)));if(!busy&&!inflight)return;await pg.waitForTimeout(50)}};
     await pg.evaluate(()=>syncNow(true));await idle();
     must(acct.rev>0,'the device never seeded the account — nothing here would test the sync');
@@ -134,7 +134,10 @@ async function run(lang,phone){
       const closed=[].filter.call(v.querySelectorAll('details'),function(d){return !d.open}).length;
       return{fresh:fresh,imgFresh:imgFresh,moved:moved,closed:closed,cls:+window.__bgCls.toFixed(3),nodes:all.length};
     });
-    const open=async js=>{await pg.evaluate(new Function(js+';render();'));await P.settled()};
+    /* The body map takes its place once its picture is decoded (bplOr, ui/body-figure.js): that first arrival is
+       waited for, or on a loaded machine it falls between the mark and the check and reads as a redraw. */
+    const open=async js=>{await pg.evaluate(new Function(js+';render();'));
+      await pg.waitForFunction(()=>!document.querySelector('#view [data-bpl]'),null,{timeout:30000});await P.settled()};
 
     /* 1. 15 s on every screen with the timers and the sync running */
     for(const [name,js] of SCREENS){

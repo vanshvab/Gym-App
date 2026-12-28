@@ -364,8 +364,8 @@ function syncSweepGone(out,local,server){
 /* ---------- an import taken back stays taken back ----------
    A weigh-in, a day's tape and a watch's day have no id of their own — they
    are joined by date — so no tombstone can name them, and an undone import
-   came back whole with the next sync (audit G1, 15 Dec: 43 weigh-ins, 938
-   nights). The import's entry is kept instead, marked `undone`
+   came back whole with the next sync (audit G1, 15 Dec: weigh-ins and
+   nights alike). The import's entry is kept instead, marked `undone`
    (data/hevy.js), and it is the tombstone: whatever still carries that
    import's `imp` is taken out here, on every path a state arrives by. A
    record put back from what the file had displaced carries another `imp`,

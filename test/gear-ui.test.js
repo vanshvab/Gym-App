@@ -1,5 +1,5 @@
 /* OVERHUMAN — gear as a person uses it (ui/screen-gear.js): adding a bike, its usual parts, a ride that takes it, a chain
-   replaced, past rides given to it many at once. In the running app, on the owner's real, de-identified rides.
+   replaced, past rides given to it many at once. In the running app, on the rides of the watch fixture.
    Ivan, 24 Dec: «слідкувати за одометром. Щоб все було професійно». Every expected distance is added up here from the file.
      node test/gear-ui.test.js */
 const fs=require('fs'),path=require('path');

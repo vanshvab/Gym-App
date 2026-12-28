@@ -1,6 +1,6 @@
 /* OVERHUMAN — reads kept between draws (stMemo / stMemoOf, core/store.js)
 
-   Why: on a long history (770 watch activities, 938 days) the Food
+   Why: on a long history (hundreds of watch activities, years of days) the Food
    tab's strip of 42 days asked each day's kind of training, and every answer
    walked 7 weeks of activities again — 42 × the load of the same weeks, 220 ms
    of a 265 ms draw on a phone at 4× CPU slowdown (claude/qa/perf-2026-12-11.md).

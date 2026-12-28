@@ -24,7 +24,7 @@
        otherwise the kept entry's own value stays.
 
    Layer rule: files under domain/ never touch the DOM.
-   test/exercise-merge.test.js holds the mechanism on the owner's real Hevy
+   test/exercise-merge.test.js holds the mechanism on a full Hevy
    export; test/catalog-dupes.test.js fails on two entries that share a name, a
    search word or a Garmin exercise. */
 

@@ -49,9 +49,9 @@ const when=s=>{const m=/(\d+) (\w+) (\d+), (\d+):(\d+)/.exec(s);return new Date(
 (async()=>{
 const A=boot();
 const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
-ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the verified Hevy adapter refused the real file');
+ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the verified Hevy adapter refused the file');
 const R=rows(csv), LAST=A.ST.sessions.reduce((a,s)=>s.date>a?s.date:a,'');
-ok(R.length>50&&LAST,'the real file read as nothing');
+ok(R.length>50&&LAST,'the file read as nothing');
 
 /* ---------- 1. the period's totals ---------- */
 t('all time on the export: workouts, minutes, kilograms and sets, counted again from the CSV rows',()=>{
@@ -88,7 +88,7 @@ t('the change: up, down, the same, and none against a period with no record',()=
   is(A.statsDelta({sets:7},{sets:10},'sets'),{d:-3,dir:'down'});
   is(A.statsDelta({sets:7},{sets:7},'sets'),{d:0,dir:'same'});
   is(A.statsDelta({sets:7},null,'sets'),null);
-  /* The 30 days before the first real workout hold nothing: no change shown. */
+  /* The 30 days before the first workout hold nothing: no change shown. */
   const first=A.ST.sessions.reduce((a,s)=>s.date<a?s.date:a,LAST);
   is(A.statsSummary('d30',plus(first,3)).prev,null,'"+N against nothing" was offered');
 });
@@ -102,10 +102,10 @@ t('the summary note: workouts first, then sets, silent with nothing before',()=>
 });
 
 /* ---------- 2. the body, by day ---------- */
-t('a real week on the body: the colour is the week\'s band, a day lights only its own muscles, every muscle is in the table or the folded zeros',()=>{
+t('a week on the body: the colour is the week\'s band, a day lights only its own muscles, every muscle is in the table or the folded zeros',()=>{
   const ws=monday(LAST), v=A.statsWeekView(ws);
   const wk=A.volumeOf(A.ST.sessions.filter(s=>s.date>=ws&&s.date<=plus(ws,6)));
-  ok(v.rows.length,'the real week trained nothing — nothing checked');
+  ok(v.rows.length,'the week trained nothing — nothing checked');
   v.rows.forEach(r=>{
     is(r.week,wk.dir[r.m]||0,r.m+' week sets');
     if(r.week>0)is(v.tone[r.m],A.bodyBand(r.m,r.week).k,r.m+' coloured by its week');
@@ -142,7 +142,7 @@ t('the week note counts the trained muscles in the zone, under and over it',()=>
   const low=hit.filter(r=>frac(r)<4||r.week<mev(r)).length, hi=hit.filter(r=>r.week>A.lm(r.m).mrv).length;
   is(A.statsWeekNote(v),{k:'stats.noteWeek',p:{n:zone,of:hit.length,low:low,hi:hi}});
   /* The week still going: the same counts, but no "under MEV" — on a Tuesday
-     half the plan is still to come (audit A4 D11). The real last week, read as
+     half the plan is still to come (audit A4 D11). The last week, read as
      if it were this one. */
   const cur=Object.assign({},v,{ws:monday(A.today())});
   is(A.statsWeekNote(cur),{k:'stats.noteWeekSoFar',p:{n:zone,of:hit.length,hi:hi}},'this week');

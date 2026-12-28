@@ -260,7 +260,7 @@ function exTrend(exId,lim){
 }
 /* ---------- is a lift moving: the one rule ----------
    The Analysis card, the progress list and the weekly report each used to
-   answer this with a rule of their own, and on the owner's real history the
+   answer this with a rule of their own, and on a full year of training the
    card and the list disagreed on 58 % of the same lifts on the same day, in
    opposite directions on 169 of 788 (audit A4, 11 Dec). The weekly report
    held one week's best against the best of the four weeks before: a single

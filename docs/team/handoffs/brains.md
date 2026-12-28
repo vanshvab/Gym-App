@@ -45,12 +45,12 @@ A new user and the owner's real Hevy history give 0 proposals and 48 h rest for 
 - b1 One "all good" soreness tap cuts a muscle's wait to 24 h (soreness.js `soreTired`), even when the
   lifter's own performance set 72 h; contradicts muscle-rest.js ("never shorter than 48 h") and DOMS is
   a weak signal (Nosaka 2002). Proposal: "fresh" never below the learned window / 48 h.
-- b3 Patterns compares groups of 5+ days with fixed gaps, no sample-size test: 43 of 158 short-night
-  findings on the owner's history have Welch |t| < 2. Proposal: a t ≥ 2 (or n-scaled) gate.
+- b3 Patterns compares groups of 5+ days with fixed gaps, no sample-size test: many short-night
+  findings on a long history have Welch |t| < 2. Proposal: a t ≥ 2 (or n-scaled) gate.
 - b4 `lrnBadNight` (learn-obs.js) is a second bad-night rule (raw HRV, 10 readings, no 180-min floor)
-  next to `hrvState`/`sleepState`; differs on 17 of 938 real nights.
-- c4 `dayReady`/`readyAdjust`/`readyLines` have no caller (dead). As written they would fire on 97 of
-  358 real days (27 %). The live hint is `nightOf` (domain/night.js, personal proof gate). Remove or
+  next to `hrvState`/`sleepState`; differs on a few nights.
+- c4 `dayReady`/`readyAdjust`/`readyLines` have no caller (dead). As written they would fire on about
+  a quarter of days. The live hint is `nightOf` (domain/night.js, personal proof gate). Remove or
   point at `nightOf`.
 - c8 Default rest by effort: to failure 72 h, short of failure 48 h (Morán-Navarro 2017).
 - c10 (languages zone) explain.js `EXPLAIN_RULES` still Ukrainian literals through DICT.

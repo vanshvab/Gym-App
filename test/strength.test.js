@@ -102,7 +102,7 @@ t('the list: compound lifts with weight, the most trained first; help from a mac
   fresh(l);const L=A.sfLifts(T);is([L.main.map(r=>r.id),L.more.map(r=>r.id)],[['s_deadlift'],['s_bench_press']]);
 });
 
-/* The real history, one lifter, 145 workouts, read as it stood on every Sunday from July 2025. The check is a plainer
+/* The whole made history, one lifter, read as it stood on every Sunday from July 2025. The check is a plainer
    one than the line itself: the middle of the last third of the sessions against the middle of the first third. */
 t('on a whole year a lift called rising has its latest sessions above its first ones, and a goal stands only on a rise or no change',()=>{
   fresh([],true);const MADE=path.join(ROOT,'test','fixtures','made');A.hevyImport(fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8'));A.measureImport(fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8'));

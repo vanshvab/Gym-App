@@ -103,8 +103,9 @@ const text=html=>"(function(){var d=document.createElement('div');d.innerHTML="+
   const m={win:await p.value('usableWindow()'),
     sheet:await p.value("(function(){NAV=[];weekAnOpen();var s=document.querySelector('.k-screen').textContent;navBack();return s})()"),
     an:await p.value(text('insights(checkIn())')),
-    bar:await p.value("(function(){var d=document.createElement('div');d.innerHTML=insights(checkIn());var b=d.querySelectorAll('.mfill');return b[b.length-1].style.background})()"),
-    bal:await p.value('energyBalance()'),
+    /* a surplus: the same weigh-ins turned over about 80 kg, so that they rise as much as they fell */
+    up:await p.value("(function(){var w=ST.profile.bw;ST.profile.bw=w.map(function(x){return Object.assign({},x,{kg:Math.round((160-x.kg)*10)/10})});save();"+
+      "var d=document.createElement('div');d.innerHTML=insights(checkIn());var b=d.querySelectorAll('.mfill'),r={bar:b[b.length-1].style.background,bal:energyBalance()};ST.profile.bw=w;save();return r})()"),
     spark:await p.value("(function(){var d=document.createElement('div');d.innerHTML=insights(checkIn());return d.querySelector('polyline').getAttribute('points').trim().split(/\\s+/).length})()"),
     due:await p.value("(function(){NAV=[];TAB='food';render();var b=document.querySelector('button[onclick=\"weekAnOpen()\"]');return b?b.textContent:null})()"),
     offer:await p.value('[ST.food.goals.kcal,checkIn().kcal]'),
@@ -135,8 +136,8 @@ const text=html=>"(function(){var d=document.createElement('div');d.innerHTML="+
     is(m.spark,28);
   });
   T('N14: a surplus is not drawn amber: the balance bar is neutral without a target',()=>{
-    ok(m.bal&&m.bal.diff>0,'precondition: a surplus ('+(m.bal&&m.bal.diff)+')');
-    is(m.bar,'var(--cool)');
+    ok(m.up.bal&&m.up.bal.diff>0,'precondition: a surplus ('+(m.up.bal&&m.up.bal.diff)+')');
+    is(m.up.bar,'var(--cool)');
   });
   T('N7: the app\'s own estimate is called an estimate, not "set by hand"',()=>{
     ok(/starting estimate/.test(m.phase)&&!/set by hand/.test(m.phase),m.phase);

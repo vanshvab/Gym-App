@@ -20,7 +20,7 @@ const FAM={bike:'bike',run:'run',swim:'swim',hike:'foot',walk:'foot',climb:'foot
 const TILE={dark:'#141417',light:'#FFFFFF'}, PAGE={dark:'#08080A',light:'#F4F4F6'};
 const JUDGE={dark:{ok:'#4FC08D',warn:'#E0B15C',bad:'#FF6B6B'},light:{ok:'#276B48',warn:'#7A5A1E',bad:'#8F2F2F'}};
 const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8')).acts
-  .filter(a=>a.date<='2025-02-28').map((a,i)=>Object.assign({id:'sh'+i},a));
+  .filter(a=>a.date<='2025-04-11').map((a,i)=>Object.assign({id:'sh'+i},a));
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const rgb=s=>{const n=(String(s).match(/[\d.]+/g)||[]).map(Number);return/^color\(srgb/.test(s)?n.slice(0,3).map(v=>v*255):n.slice(0,3)};
 const near=(s,h)=>{const a=rgb(s),b=hex(h);return a.length===3&&a.every((v,i)=>Math.abs(v-b[i])<=1.5)};
@@ -36,7 +36,7 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
 
 (async()=>{
   for(const th of ['dark','light']){
-    const P=await boot({lang:'en',seed:'lifter',clock:'2025-02-27T12:00:00',page:{colorScheme:th},
+    const P=await boot({lang:'en',seed:'lifter',clock:'2025-04-11T12:00:00',page:{colorScheme:th},
       state:'ST.settings.newDesign=true;ST.settings.theme="'+th+'";ST.activities='+JSON.stringify(ACTS)});
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
     const pg=P.page, H=HUE[th];
