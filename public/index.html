@@ -5259,6 +5259,7 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .dtw{padding:8px 0 4px}
 /* Opened near the bottom, the wheels and their Done scroll up clear of the floating tab bar, not under it. */
 .dtw{scroll-margin-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
+.has-bar .dtw{scroll-margin-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + var(--tap) + var(--sp-4)*3)}   /* its Done clear of the bar */
 .dtwheels{display:flex;justify-content:center;margin-bottom:10px}
 /* Fill the rest of the day (ui/day-fill.js; Ivan, 21 Dec, v3) */
 .dfib{width:44px;height:44px;margin:-10px -12px -10px 0;display:grid;place-items:center;color:var(--fg-3);background:none;border:0}
@@ -8447,6 +8448,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/forwork.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gear.js"></script>
+<script src="js/data/strings/give.js"></script>
 <script src="js/data/strings/guide.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/ill.js"></script>
@@ -8799,6 +8801,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/export-tables.js"></script>
 <script src="js/ui/screen-erase.js"></script>
 <script src="js/ui/screen-admin.js"></script>
+<script src="js/ui/screen-give.js"></script>
 <script src="js/ui/screen-consent.js"></script>
 <script src="js/ui/screen-access.js"></script>
 <script src="js/ui/profile-view.js"></script>

@@ -798,6 +798,20 @@ CREATE TABLE IF NOT EXISTS pro_switch_log (
   at   INTEGER NOT NULL
 );
 
+-- A plan the owner gives to an address that has no account yet (worker/give.js; empty while PRO_WAIT_KEY is not set).
+-- hash: an HMAC of the address, never the address. months counts from the first sign-in, until is a fixed end, neither
+-- is for good. The row goes at that sign-in or at expires_at (90 days).
+CREATE TABLE IF NOT EXISTS pro_wait (
+  id          TEXT PRIMARY KEY,
+  hash        TEXT NOT NULL UNIQUE,
+  plan        TEXT NOT NULL,
+  months      INTEGER,
+  until       INTEGER,
+  note        TEXT,
+  made_at     INTEGER NOT NULL,
+  expires_at  INTEGER NOT NULL
+);
+
 -- A person's own keys to their own records (worker/own-api.js): the key itself is shown once and never kept, only its
 -- SHA-256. health 1 = sleep and heart rate go with it; used_day is the last day it was used, not the time.
 CREATE TABLE IF NOT EXISTS api_keys (
