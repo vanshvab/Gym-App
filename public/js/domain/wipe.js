@@ -34,7 +34,7 @@ const WIPE_LOG={'sessions':'work','activities':'work','meditation':'work','measu
 const WIPE_FORMS={se:'work',slog:'work',srun:'work',cm:'me',checkin:'food',me:'food',fe:'food',fc:'food',rc:'food',nf:'food',cafmore:'food',yearper:'food',yearorder:'food',water:'water',
   ms:'body',so:'supps',gymname:'gyms',gymfee:'gyms',gear:'gyms',gearpart:'gyms',gearswap:'gyms',gearrem:'gyms',
   pf:'plans',pt:'plans',pl:'plans',sb:'plans',splan:'plans',splanTune:'plans',splanDays:'plans',splanEvent:'plans',nx:'plans',
-  thr:'work',thrT:'work',pid:'me',profabout:'me',periods:'me',pset:'me',ownapi:'me',onboard:'me',signin:'me'};
+  thr:'work',thrT:'work',pid:'me',profabout:'me',periods:'me',pset:'me',ownapi:'me',onboard:'me',signin:'me',gift:'me'};
 /* Outside the state: localStorage and sessionStorage keys, databases, and the pictures' database by the start of the name.
    'all' goes with "Everything" and with nothing less: the state itself, and a copy of it that could not be read. */
 const WIPE_KEYS={'overhuman.v1':'all','overhuman.v1.broken':'all','meso.v1':'all','overhuman.private.v1':'cycle','overhuman.gymplaces.v1':'gyms','overhuman.gear.v1':'gyms',
