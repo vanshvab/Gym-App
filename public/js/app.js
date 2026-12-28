@@ -134,7 +134,7 @@ function viewFor(cur,ob){
     if(cur.screen==='profVis')return viewProfVis();
     if(cur.screen==='profAbout')return viewProfAbout();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
+    if(cur.screen==='crew')return uiBackRow()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
     /* For trainers and partners, the application by letter (ui/screen-forwork.js) */
@@ -153,6 +153,8 @@ function viewFor(cur,ob){
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
     if(cur.screen==='prog')return viewProgram(cur.params);
+    if(cur.screen==='planView')return viewPlanView(cur.params);   // one program, looked at first (ui/plan-view.js)
+    if(cur.screen==='planEdit')return viewPlanEdit(cur.params);   // the same program, its cards editable, Save or Cancel (ui/plan-view.js)
     if(cur.screen==='mesoNew')return viewMesoNew();
     if(cur.screen==='mesoEdit')return viewMesoEdit(cur.params);
     /* peak for a record (ui/plan-peak-screen.js) */
