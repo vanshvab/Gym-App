@@ -6410,6 +6410,17 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .hero.dy.spt{min-height:0}.hero.dy.spt::before{background:radial-gradient(120% 74% at 86% 30%,color-mix(in srgb,var(--sport) 46%,var(--tile)),var(--tile) 78%)}
 .spt .dy-pic{right:6px;top:14px;width:min(170px,44vw);height:min(262px,68vw);-webkit-mask-image:none;mask-image:none}.spt .dy-pic img{width:100%;height:100%;object-fit:contain;object-position:right top}
 .spt :is(.dy-n,.gy-at .gy-pin){color:var(--sport)}.spt.off .dy-pic{width:130px;height:200px}.spt.off .dy-next{padding-top:104px}.spd-st{margin-top:var(--sp-2)}
+/* the weather for a workout outside (ui/weather.js) */
+.wx-line{display:flex;align-items:center;gap:var(--sp-2);width:100%;height:var(--tap);padding:0;border:0;background:none;color:var(--fg);font:inherit;font-size:15px;text-align:left}
+.wx-line>svg{flex:none;color:var(--sport)}.wx-line>svg:last-child{color:var(--fg-2)}.wx-line>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wx-line.warn>svg:first-child{color:var(--warn)}
+.wx-at,.wx-cap{margin:0;font-size:15px;color:var(--fg-2)}.wx-top{display:flex;flex-direction:column;gap:var(--sp-1)}.wx-big{min-height:54px;font-size:44px;line-height:54px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.wx-big.none{display:flex;align-items:center;font-size:22px;line-height:1.25;letter-spacing:0;white-space:normal}
+.wx-why{margin:0;font-size:22px;line-height:1.25}
+.wx-haz{display:flex;flex-direction:column;gap:var(--sp-1)}.wx-haz b{display:flex;align-items:center;gap:var(--sp-2);font-size:16px}.wx-haz b svg{flex:none;color:var(--warn)}.wx-haz p{margin:0;color:var(--fg-2)}
+.wx-better{display:flex;flex-direction:column;gap:var(--sp-2)}.wx-better p{margin:0}
+.wx-facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3) var(--sp-4)}.wx-facts div{display:flex;flex-direction:column;min-width:0}.wx-facts span{font-size:13px;color:var(--fg-2)}.wx-facts b{font-size:19px;font-weight:700}
+.wx-hrs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));row-gap:var(--sp-2);padding-left:var(--sp-1);padding-right:var(--sp-1)}.wx-h{display:flex;flex-direction:column;align-items:center;gap:4px;padding:var(--sp-1) 0;color:var(--fg)}.wx-h small{font-size:12px;color:var(--fg-2)}.wx-h b{font-size:13px;font-weight:600}.wx-h svg{color:var(--fg-2)}
+.wx-h.on{background:color-mix(in srgb,var(--sport) 18%,transparent)}.wx-h.on svg{color:var(--sport)}.wx-h.on small{color:var(--fg)}.wx-h.warn svg,.wx-day.warn .k-ic{color:var(--warn)}
+.wx-foot .spl-note{margin:0}.wx-foot a{color:inherit}
 .spd-goal{padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--tile) 82%,var(--fg) 9%)}.spd-goal{position:relative}button.spd-goal{display:block;width:100%;border:0;font:inherit;color:inherit;text-align:left}button.spd-goal>b:first-child{padding-right:24px}button.spd-goal>svg:last-child{position:absolute;right:12px;top:14px;color:var(--fg-2)}.spd-goal>b{display:block;font-size:var(--fs-md);font-weight:600;line-height:1.35}.spd-goal>.cal-g{display:block;width:100%;margin-top:10px}.spd-goal>small{display:block;margin-top:8px;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
 .spd-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);padding:0 var(--sp-1);margin-bottom:var(--sp-2)}.spd-h h3{margin:0;font-size:20px;font-weight:700}.spd-h span{font-size:14px;color:var(--fg-2)}
 #spdahead .card{margin:0;padding-block:var(--sp-1)}#spdahead .spl-r{margin:0;padding-block:12px}#spdahead .spl-r:first-child{background:none}
@@ -8499,6 +8510,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/data/strings/time.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/water.js"></script>
+<script src="js/data/strings/weather.js"></script>
 <script src="js/data/strings/week-an.js"></script>
 <script src="js/data/strings/weekly.js"></script>
 <script src="js/data/strings/wsend.js"></script>
@@ -8507,6 +8519,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/core/private.js"></script>
 <script src="js/core/gear-keep.js"></script>
 <script src="js/core/gym-place.js"></script>
+<script src="js/core/weather-place.js"></script>
 <script src="js/domain/muscles.js"></script>
 <script src="js/domain/body-map.js"></script>
 <script src="js/domain/catalog.js"></script>
@@ -8593,6 +8606,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/start-plan.js"></script>
 <script src="js/domain/start-own.js"></script>
 <script src="js/domain/start-free.js"></script>
+<script src="js/domain/weather.js"></script>
 <script src="js/domain/year-plan.js"></script>
 <script src="js/domain/workout-file.js"></script>
 <script src="js/domain/workout-read.js"></script>
@@ -8819,6 +8833,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/ui/screen-start-set.js"></script>
 <script src="js/ui/sport-day-card.js"></script>
 <script src="js/ui/screen-free.js"></script>
+<script src="js/ui/weather.js"></script>
 <script src="js/ui/screen-year.js"></script>
 <script src="js/ui/screen-gear.js"></script>
 <script src="js/ui/cal-views.js"></script>

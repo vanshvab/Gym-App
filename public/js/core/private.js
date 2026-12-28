@@ -289,6 +289,7 @@ function privOwner(next,how){
   POWN=next;
   PLOCAL=mine||pblank();
   if(typeof gymSpotOwner==='function')gymSpotOwner(prev,next,how);     // where the gyms are (core/gym-place.js)
+  if(typeof wxOwner==='function')wxOwner(prev,next,how);               // the place of the forecast (core/weather-place.js)
 }
 
 /* ---------- the questions ---------- */
@@ -354,6 +355,7 @@ function wipePrivate(){
     ks.forEach(function(k){localStorage.removeItem(k)});
   }catch(e){}
   if(typeof gymSpotWipe==='function')gymSpotWipe();
+  if(typeof wxWipe==='function')wxWipe();
   if(typeof gearKeepWipe==='function')gearKeepWipe();
   if(typeof seenWipe==='function')seenWipe();
   return true;

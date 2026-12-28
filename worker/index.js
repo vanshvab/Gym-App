@@ -14,6 +14,7 @@ import { appPreflight, appReadable } from './native.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
 import { gymFindRoute } from './gym-find.js';
+import { weatherRoute } from './weather.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentByAge, aiSeat, aiSeatMove, aiMonthOver, aiVendor } from './ai-guard.js';
@@ -279,6 +280,7 @@ const RATE = {
   hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   gymfind:  { max: 30, win: 15 * 60 * 1000 },             // a gym on the map, on Search only (worker/gym-find.js)
+  weather:  { max: 30, win: 15 * 60 * 1000 },             // the forecast for a workout outside (worker/weather.js)
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   ownkey:   { max: 60, win: 15 * 60 * 1000 },             // wrong keys to a person's own API (worker/own-api.js)
   links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
@@ -1699,6 +1701,8 @@ const ROUTES = checkRoutes([
      when the two agree. Nothing is stored here; XX (unknown) and T1 (Tor) are no country. */
   /* a gym on OpenStreetMap by its name or street: only the words go out (worker/gym-find.js) */
   { method: 'GET', path: 'gym/find', auth: 'user', rate: 'gymfind', handler: async ({ url }) => gymFindRoute(url) },
+  /* the forecast for a workout outside: a rounded place in the body, and the handler is not told who asks (worker/weather.js) */
+  { method: 'POST', path: 'weather', auth: 'user', rate: 'weather', handler: async ({ body }) => weatherRoute(body) },
   { method: 'GET', path: 'location/guess', auth: 'user', handler: async ({ req }) => {
     const cc = String((req.cf && req.cf.country) || '').toUpperCase();
     return json({ country: /^[A-Z]{2}$/.test(cc) && cc !== 'XX' && cc !== 'T1' ? cc : '' });
