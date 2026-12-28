@@ -10,9 +10,11 @@
      4. A section of a section (Training › Effort) keeps Training lit.
      5. Narrowed to 1000 px the page is the phone's again: one screen, no list beside it; widened, the list comes back.
      6. At 390 nothing of it: the phone is untouched.
+     7. Activities the same way: the log on the left, an activity's page on the right, its row lit, a row swaps it.
 
      node test/desk-list-detail.test.js */
 const {boot}=require('./probe.js');
+const require_acts=require('./sweep.js').SCREENS.find(x=>x[0]==='activities: swim and run')[1];
 let pass=0,fail=0;
 const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+String(e&&e.message||e).split('\n')[0])}};
 const ok=(c,m)=>{if(!c)throw new Error(m||'not ok')};
@@ -20,7 +22,7 @@ const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.
   list:!!document.querySelector('#view>.dkld-l'),own:!!document.querySelector('#view>.dkld-l.own'),
   pick:!!document.querySelector('#view>.dkld-d .dkld-pick'),
   lit:[...document.querySelectorAll('#view>.dkld-l .dkld-on')].map(e=>e.id).join(','),
-  listBack:[...document.querySelectorAll('#view>.dkld-l .k-back')].filter(b=>b.getClientRects().length).length,
+  listBack:[...document.querySelectorAll('#view>.dkld-l .k-back')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').length,
   detBack:[...document.querySelectorAll('#view>.dkld-d .k-back')].filter(b=>b.getClientRects().length).length,
   title:(document.querySelector('#view>.dkld-d .k-title')||{}).textContent||''});
 
@@ -53,6 +55,16 @@ const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.
     await t(at+' 5: widened, the list comes back',async()=>{const s=await S();ok(s.ld&&s.own&&s.lit==='p_train',JSON.stringify(s))});
     await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{NAV=[];go('settings');go('setFood')});await p.waitForTimeout(400);
     await t(at+' 6: at 390 nothing of it',async()=>{const s=await S();ok(!s.ld&&!s.list,JSON.stringify(s))});
+    /* Activities: the same, the log on the left and one activity's page on the right. */
+    await p.setViewportSize({width:1440,height:900});
+    await p.evaluate(js=>{NAV=[];TAB='prog';(0,eval)(js);render()},require_acts);await p.waitForTimeout(400);
+    await t(at+' activities: the log is the list, the right asks to choose',async()=>{const s=await S();ok(s.ld&&!s.own&&s.pick,JSON.stringify(s))});
+    await p.click('#view .actrow');await p.waitForTimeout(400);
+    await t(at+' activities: one opens on the right, its row lit',async()=>{const s=await S();ok(/^acts>act$/.test(s.nav)&&s.own&&s.lit!==undefined&&
+      await p.evaluate(()=>document.querySelectorAll('#view>.dkld-l .actrow.dkld-on').length===1),JSON.stringify(s))});
+    await p.click('#view>.dkld-l .actrow:nth-child(2)');await p.waitForTimeout(400);
+    await t(at+' activities: another opens in the same place, its row lit',async()=>{const s=await S();ok(s.nav==='acts>act'&&
+      await p.evaluate(()=>{const r=document.querySelector('#view>.dkld-l .actrow.dkld-on');return!!r&&r===document.querySelectorAll('#view>.dkld-l .actrow')[1]}),JSON.stringify(s))});
     await t(at+' no page errors',async()=>ok(P.clean(),P.errors.join(' | ')));
     await P.close();
   }

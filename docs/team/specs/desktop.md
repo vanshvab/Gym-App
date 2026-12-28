@@ -119,4 +119,4 @@ Ivan, 28 Dec: «якість таблиці надто маштабовані, �
   settings/More as list and detail) are a 720 px strip today.
 - List and detail, first place: Settings (Ivan, 28 Dec, of the picture: «гарно робимо так»). `deskLd` in `ui/desktop.js`,
   places in `DESK_LD` (root screen, list, its sections, the row of each). From 1024 px; a row swaps the open section, so
-  Back is one step; `test/desk-list-detail.test.js`. Next in the same registry: More, History, Activities, Recipes, Chat.
+  Back is one step; `test/desk-list-detail.test.js`. Activities joined it the same day (acts → act). Next: More, History, Recipes, Chat.

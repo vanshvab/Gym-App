@@ -583,6 +583,7 @@ strings('deload',{
 
 /* activities: the history sheet with nothing in it (ui/screen-activities.js) */
 strings('acts',{
+  pick:       ['Choose an activity', 'Обери активність'],   // a computer: the right side of Activities while none is open (ui/desktop.js)
   none: ['No activities yet. Strength sessions live on the Training tab; here go runs, rides, swims, walks — logged by hand or brought in from Garmin.', 'Активностей ще немає. Силові — на вкладці «Тренування»; тут біг, вело, плавання, ходьба — записані вручну або з Garmin.'],
   add:  ['Log an activity', 'Записати активність'],
   srcFile: ['File', 'Файл'],

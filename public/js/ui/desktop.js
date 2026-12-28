@@ -198,17 +198,22 @@ function deskCols(){
      root     the screen that is the list
      list()   draws the list, its rows carrying ids
      of       the screens that are its sections
-     row      a section → the id of its row in the list */
+     lit(e)   the open section's stack entry → the selector of its row in the list, or '' */
 const DESK_LD_W='(min-width:1024px)';
 const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
   of:function(){return typeof SET_SCREENS!=='undefined'?SET_SCREENS:[]},
-  row:{setTrain:'p_train',setFood:'p_food',setHealth:'p_health',setApp:'p_look',setNotif:'p_notif',setId:'p_me',access:'p_access',accAi:'p_ai'},
-  pick:function(){return t('set.pick')}}};
+  lit:function(e){const r={setTrain:'p_train',setFood:'p_food',setHealth:'p_health',setApp:'p_look',setNotif:'p_notif',setId:'p_me',access:'p_access',accAi:'p_ai'}[e.screen];return r?'#'+r:''},
+  pick:function(){return t('set.pick')}},
+  /* Activities (Analytics › Overall › All activities): the log on the left, one activity's own page on the right.
+     A strength record of a watch is a short sheet, as everywhere. */
+  acts:{root:'acts',list:function(){return viewActs()},of:function(){return['act']},
+    lit:function(e){const id=e.params&&e.params.id;return id?'.actrow[onclick="actDetail(\''+String(id).replace(/[^\w-]/g,'')+'\')"]':''},
+    pick:function(){return t('acts.pick')}}};
 /* Which place the stack is in, and where its root stands in it, or null. */
 function deskLdAt(){
   if(typeof NAV==='undefined'||!NAV.length||!deskOn(DESK_LD_W))return null;
   for(const k in DESK_LD){const P=DESK_LD[k], i=NAV.map(function(x){return x.screen}).lastIndexOf(P.root);
-    if(i>=0&&NAV.slice(i).every(function(x){return x.screen===P.root||P.of().indexOf(x.screen)>=0}))return{P:P,i:i,sec:NAV[i+1]?NAV[i+1].screen:null}}
+    if(i>=0&&NAV.slice(i).every(function(x){return x.screen===P.root||P.of().indexOf(x.screen)>=0}))return{P:P,i:i,sec:NAV[i+1]||null}}
   return null;
 }
 function deskLdOff(v){
@@ -228,8 +233,8 @@ function deskLd(v){
   if(at.sec){
     l.classList.add('own');l.innerHTML=at.P.list();
     /* The list's own Back is not the screen's: the section on the right has its Back. */
-    l.querySelectorAll('.k-back').forEach(function(b){b.hidden=true});
-    const r=at.P.row[at.sec]&&l.querySelector('#'+at.P.row[at.sec]);
+    l.querySelectorAll('.k-back').forEach(function(b){b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true')});   // its room kept: the two titles stay level
+    const q=at.P.lit(at.sec), r=q&&l.querySelector(q);
     if(r){r.classList.add('dkld-on');r.setAttribute('aria-current','true')}
     /* Swap, not stack: a row opens its section where the open one stands. */
     l.addEventListener('click',function(){
