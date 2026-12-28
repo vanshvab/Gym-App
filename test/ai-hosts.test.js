@@ -122,10 +122,10 @@ t('the deployed settings and every fixed plan name Claude only', () => {
   is([...new Set((imp[1].match(/up:\s*'([a-z]+)'/g) || []).map(x => /'([a-z]+)'/.exec(x)[1]))], ['claude'], 'IMP_PLAN providers:');
   const sup = [...rd('worker/supp-lookup.js').matchAll(/aiAskImage\(env, me, '[a-z]+', ('[a-z]+')/g)].map(x => x[1]);
   ok(sup.length && sup.every(x => /'claude'/.test(x)), 'supp-lookup plan: ' + sup.join(', '));
-  /* the phone names the label reader's model; it may only be Claude */
-  const lm = /const LABEL_MODEL=\{([^}]*)\}/.exec(rd('public/js/ui/screen-food.js'));
-  ok(lm, 'LABEL_MODEL is gone from the food screen');
-  is((lm[1].match(/([a-z]+):/g) || []).map(x => x.slice(0, -1)), ['claude'], 'LABEL_MODEL:');
+  /* a picture (a food's label, a supplement's) is read by Claude: the provider is named in each call on the server */
+  const pics = [...(rd('worker/index.js') + rd('worker/supp-lookup.js')).matchAll(/aiAskImage\(env, me, '([a-z]+)', '([a-z]+)'/g)].map(m => [m[1], m[2]]);
+  ok(pics.some(x => x[0] === 'label'), 'the food label reader is gone from the server (self-check)');
+  is([...new Set(pics.map(x => x[1]))], ['claude'], 'who reads a picture:');
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
