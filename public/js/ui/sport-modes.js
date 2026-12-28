@@ -211,7 +211,7 @@ function smoClock(r){
   const s=Math.max(0,Math.floor(((r.t1||r.tp||Date.now())-r.t0)/1000)), h=Math.floor(s/3600), m=Math.floor(s/60)%60;
   return(h?h+':'+pad2(m):String(m))+':'+pad2(s%60);
 }
-function smoGo(k){if(cardioOf(k).length)return cardioOpen({mode:k});smoStart(k);go('srun')}
+function smoGo(k){if(cardioOf(k).length)return cardioOpen({mode:k});if(k!=='meditate'&&safetyFirst(()=>smoGo(k)))return;smoStart(k);go('srun')}
 function smoStopNow(){smoStop();haptic('success');render()}
 /* The clock on the running screen moves by itself; nothing is redrawn for it. */
 if(typeof setInterval==='function')setInterval(function(){

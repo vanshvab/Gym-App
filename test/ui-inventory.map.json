@@ -50499,6 +50499,27 @@
   "block": "recomp tips",
   "view": "як є"
  },
+ "sheet:safety|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
+  "view": "як є"
+ },
+ "sheet:safety|button|I understand, continue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
+  "view": "як є"
+ },
+ "sheet:safety|button|Not now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "safetyFirst",
+  "block": "safety",
+  "view": "як є"
+ },
  "sheet:save changed day|button|Close": {
   "tab": "train",
   "mode": "gym",

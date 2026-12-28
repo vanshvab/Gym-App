@@ -258,13 +258,14 @@ function fsEnd(){const o=onboard();o.auth=true;o.you=true;o.imp=true;o.done=true
    account that arrives with a history ends it too. */
 const fsFirst=n=>onboard().first===true&&ST.sessions.filter(s=>!s.imp&&!s.hevy).length===(n||0);
 function fsBegin(){
+  if(safetyFirst(fsBegin))return;                          // before the programme is made: Not now leaves this step as it is
   const P=fsRun(fsCur());
   dayEdit().train.days=obRunWeek(P.per,fsNow()).slice().sort((a,b)=>a-b);
   const r=startPlan({name:programName(P.id,null),days:obRunDays(P,fsMyo()),run:fsMeso()?'meso':'plain',weeks:P.weeks,startRIR:3,endRIR:0,kind:'library',tpl:P.id});
   fsEnd();save();
   beginDay(r.meso,0,1);
 }
-function fsEmpty(){fsEnd();save();beginEmpty()}
+function fsEmpty(){if(safetyFirst(fsEmpty))return;fsEnd();save();beginEmpty()}
 
 /* ---------- an empty workout before its first exercise, for a person with nothing logged yet ---------- */
 const FS_COMMON={gym:['s_bench_press','s_back_squat','s_lat_pulldown','s_leg_press'],home:['s_push_up','s_goblet_squat','s_dumbbell_curl','s_dumbbell_romanian_deadlift'],
